@@ -1,0 +1,24 @@
+{
+  "name": "daggerheart-reference",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Schema-validated JSON dataset and typed accessors for the Daggerheart SRD",
+  "type": "module",
+  "main": "./lib/index.ts",
+  "types": "./lib/index.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.ts",
+      "default": "./lib/index.ts"
+    },
+    "./data/*": "./data/*"
+  },
+  "scripts": {
+    "validate": "bun tools/validate.ts",
+    "test": "bun test"
+  },
+  "license": "SEE LICENSE IN ../../LICENSE.md",
+  "dependencies": {
+    "zod": "catalog:"
+  }
+}

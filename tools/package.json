@@ -1,0 +1,9 @@
+{
+  "name": "tools",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "dependencies": {
+    "daggerheart-reference": "workspace:*"
+  }
+}

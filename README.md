@@ -1,0 +1,20 @@
+# daggerheart-town
+
+The code behind [daggerheart.town](https://daggerheart.town): a searchable, linkable reference for
+the Daggerheart SRD, and later a character builder (`/build`) and campaign manager (`/campaign`).
+Modelled on [salvageunion.io](https://salvageunion.io) (`SalvageUnion-io/SU-SRD`).
+
+| Workspace | What it is |
+| --- | --- |
+| [`apps/web`](apps/web) | The site: Astro pre-renders the SRD pages; one Cloudflare Worker on Workers Static Assets serves it. |
+| [`packages/daggerheart-reference`](packages/daggerheart-reference) | The schema-validated SRD dataset (zod) and its typed accessors. |
+| [`tools`](tools) | The gate registry (`check.ts`) and rules extraction and search. |
+
+```bash
+bun install
+bun run dev     # http://localhost:4321
+bun run check   # every gate
+```
+
+[AGENTS.md](AGENTS.md) is the command reference, [docs/PLAN.md](docs/PLAN.md) the roadmap and
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) the decisions. Licence: [LICENSE.md](LICENSE.md).

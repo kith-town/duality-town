@@ -1,0 +1,26 @@
+{
+  "name": "web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "wrangler dev",
+    "typecheck": "tsc -b",
+    "test": "bun test",
+    "deploy": "wrangler deploy",
+    "worker:bundle": "wrangler deploy --dry-run"
+  },
+  "dependencies": {
+    "daggerheart-reference": "workspace:*",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@astrojs/cloudflare": "14.4.2",
+    "@astrojs/react": "7.1.1",
+    "@astrojs/sitemap": "3.7.4",
+    "astro": "7.4.10"
+  }
+}

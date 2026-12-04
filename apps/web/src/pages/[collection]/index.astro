@@ -1,0 +1,22 @@
+---
+import { all, type CollectionName } from 'daggerheart-reference'
+import Base from '../../layouts/Base.astro'
+import { SECTIONS } from '../../lib/collections'
+
+export function getStaticPaths() {
+  return SECTIONS.map(({ collection, title }) => ({
+    params: { collection },
+    props: { collection, title },
+  }))
+}
+
+const { collection, title } = Astro.props as { collection: CollectionName; title: string }
+const entities = all(collection)
+---
+<Base title={title}>
+  <h1>{title}</h1>
+  {entities.length === 0 && <p>Coming soon: this section is waiting on the SRD import.</p>}
+  <ul>
+    {entities.map((e) => <li><a href={`/${collection}/${e.slug}/`}>{e.name}</a></li>)}
+  </ul>
+</Base>

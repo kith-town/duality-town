@@ -1,0 +1,24 @@
+---
+import { all, type CollectionName } from 'daggerheart-reference'
+import Base from '../../layouts/Base.astro'
+import { SECTIONS } from '../../lib/collections'
+
+export function getStaticPaths() {
+  return SECTIONS.flatMap(({ collection }) =>
+    all(collection).map((entity) => ({
+      params: { collection, slug: entity.slug },
+      props: { collection, entity },
+    })),
+  )
+}
+
+const { entity } = Astro.props as {
+  collection: CollectionName
+  entity: { name: string; source: { book: string; page: number } }
+}
+---
+<Base title={entity.name}>
+  <h1>{entity.name}</h1>
+  <p class="source">{entity.source.book}, p. {entity.source.page}</p>
+  <pre>{JSON.stringify(entity, null, 2)}</pre>
+</Base>

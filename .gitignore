@@ -1,0 +1,19 @@
+*.log
+node_modules
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+dist
+.astro
+.wrangler
+.dev.vars
+*.local
+*.tsbuildinfo
+**/coverage/
+.DS_Store
+.env
+
+# Rules text and PDFs: copyright-bearing. Their source of record is the
+# private daggerheart-town/dh-rules repo; never commit them here.
+rules/*
+!rules/.gitkeep

@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "target": "ESNext",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "verbatimModuleSyntax": true,
+    "jsx": "react-jsx",
+    "types": ["node", "bun-types", "@cloudflare/workers-types"]
+  },
+  "include": ["src/**/*", "*.config.ts", ".astro/types.d.ts"],
+  "exclude": ["dist"]
+}

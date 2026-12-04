@@ -1,0 +1,24 @@
+{
+  // daggerheart.town on Workers Static Assets: one Worker for the whole site,
+  // as salvageunion.io (SU-SRD ADR-033). Built in GitHub Actions, deployed with
+  // `wrangler deploy` (deploy-cloudflare.yml). The Astro adapter writes the
+  // built config to dist/server/wrangler.json, which deploy uses.
+  "name": "daggerheart-town",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-07-13",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": "./dist/client", "binding": "ASSETS" },
+
+  // The zone is on this Cloudflare account (registered there). `www` is
+  // attached so a Redirect Rule can 301 it to the apex.
+  "routes": [
+    { "pattern": "daggerheart.town", "custom_domain": true },
+    { "pattern": "www.daggerheart.town", "custom_domain": true }
+  ],
+  "workers_dev": true,
+  "observability": { "enabled": true }
+
+  // Later, for Build and Campaign (docs/PLAN.md): a D1 `dh-shared` binding,
+  // Durable Object rooms, R2 for photos and backups, and the
+  // `previews` block so a Preview never touches production data.
+}

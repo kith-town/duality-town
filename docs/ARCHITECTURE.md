@@ -1,0 +1,27 @@
+# Architecture
+
+What is true now. The roadmap is [PLAN.md](PLAN.md).
+
+## Areas
+
+- **Reference data** (`packages/daggerheart-reference`): one JSON file per SRD collection in
+  `data/`, one zod schema per collection in `lib/schemas.ts`. `all(collection)` parses on read, so
+  bad data fails the build and the `reference` gate.
+- **Site** (`apps/web`): Astro 7 with React islands. Every reference page is pre-rendered at
+  `/<collection>/` and `/<collection>/<slug>/`. Output goes to `dist/client` (static assets) and
+  `dist/server` (the Worker the Cloudflare adapter builds).
+- **Gates** (`tools/check.ts`): biome, typecheck, reference validation, no tracked rules text,
+  tests, build. `bun run check`, pre-push (`--fast`) and CI run the one list.
+
+## Cloudflare
+
+- One Worker, `daggerheart-town`, on Workers Static Assets, routed to `daggerheart.town` and
+  `www.daggerheart.town` as custom domains. The zone was registered on Cloudflare.
+- The Astro adapter adds `SESSION` (KV) and `IMAGES` bindings; wrangler provisions them on first
+  deploy. Drop them if Astro sessions and image transforms stay unused.
+- Deploys run from GitHub Actions on push to `main` (`deploy-cloudflare.yml`) with
+  `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from the `production` Environment.
+
+## Decisions
+
+- [ADR-001](adr/001-mirror-su-srd.md): mirror SU-SRD's stack and conventions.
