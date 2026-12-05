@@ -1,6 +1,7 @@
-/** `bun run validate`: parse every collection against its schema and check slugs are unique. */
+/** `bun run validate`: parse every collection against its schema, check slugs are unique and links resolve. */
 
 import { all } from '../lib/index'
+import { brokenLinks } from '../lib/links'
 import { COLLECTIONS, type CollectionName } from '../lib/schemas'
 
 let failed = 0
@@ -18,4 +19,6 @@ for (const name of Object.keys(COLLECTIONS) as CollectionName[]) {
     console.error(`✗ ${name}: ${err instanceof Error ? err.message : String(err)}`)
   }
 }
-process.exit(failed ? 1 : 0)
+const broken = failed ? [] : brokenLinks()
+for (const b of broken) console.error(`✗ broken link ${b}`)
+process.exit(failed || broken.length ? 1 : 0)

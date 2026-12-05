@@ -8,7 +8,7 @@ Modelled on [salvageunion.io](https://salvageunion.io) (`SalvageUnion-io/SU-SRD`
 | --- | --- |
 | [`apps/web`](apps/web) | The site: Astro pre-renders the SRD pages; one Cloudflare Worker on Workers Static Assets serves it. |
 | [`packages/daggerheart-reference`](packages/daggerheart-reference) | The schema-validated SRD dataset (zod) and its typed accessors. |
-| [`tools`](tools) | The gate registry (`check.ts`) and rules extraction and search. |
+| [`tools`](tools) | The gate registry (`check.ts`), rules extraction and search, and the one-pass SRD importer ([`srd-import`](tools/srd-import)). |
 
 ```bash
 bun install

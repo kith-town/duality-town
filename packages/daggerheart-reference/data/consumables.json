@@ -1,0 +1,1322 @@
+[
+  {
+    "slug": "stride-potion",
+    "name": "Stride Potion",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 80
+    },
+    "roll": 1,
+    "coreSet": true,
+    "text": "You gain a +1 bonus to your next Agility Roll."
+  },
+  {
+    "slug": "bolster-potion",
+    "name": "Bolster Potion",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 80
+    },
+    "roll": 2,
+    "coreSet": true,
+    "text": "You gain a +1 bonus to your next Strength Roll."
+  },
+  {
+    "slug": "control-potion",
+    "name": "Control Potion",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 80
+    },
+    "roll": 3,
+    "coreSet": true,
+    "text": "You gain a +1 bonus to your next Finesse Roll."
+  },
+  {
+    "slug": "attune-potion",
+    "name": "Attune Potion",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 80
+    },
+    "roll": 4,
+    "coreSet": true,
+    "text": "You gain a +1 bonus to your next Instinct Roll."
+  },
+  {
+    "slug": "charm-potion",
+    "name": "Charm Potion",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 80
+    },
+    "roll": 5,
+    "coreSet": true,
+    "text": "You gain a +1 bonus to your next Presence Roll."
+  },
+  {
+    "slug": "enlighten-potion",
+    "name": "Enlighten Potion",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 80
+    },
+    "roll": 6,
+    "coreSet": true,
+    "text": "You gain a +1 bonus to your next Knowledge Roll."
+  },
+  {
+    "slug": "minor-health-potion",
+    "name": "Minor Health Potion",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 80
+    },
+    "roll": 7,
+    "coreSet": true,
+    "text": "Clear 1d4 HP."
+  },
+  {
+    "slug": "minor-stamina-potion",
+    "name": "Minor Stamina Potion",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 80
+    },
+    "roll": 8,
+    "coreSet": true,
+    "text": "Clear 1d4 Stress."
+  },
+  {
+    "slug": "grindletooth-venom",
+    "name": "Grindletooth Venom",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 80
+    },
+    "roll": 9,
+    "coreSet": true,
+    "text": "You can apply this venom to a weapon that deals physical damage to add a d6 to your next damage roll with that weapon."
+  },
+  {
+    "slug": "varik-leaves",
+    "name": "Varik Leaves",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 80
+    },
+    "roll": 10,
+    "coreSet": true,
+    "text": "You can eat these paired leaves to immediately gain 2 Hope."
+  },
+  {
+    "slug": "vial-of-moondrip",
+    "name": "Vial of Moondrip",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 80
+    },
+    "roll": 11,
+    "coreSet": true,
+    "text": "When you drink the contents of this vial, you can see in total darkness until your next rest."
+  },
+  {
+    "slug": "unstable-arcane-shard",
+    "name": "Unstable Arcane Shard",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 80
+    },
+    "roll": 12,
+    "coreSet": true,
+    "text": "You can make a Finesse Roll to throw this shard at a group of adversaries within Far range. Targets you succeed against take 1d20 magic damage."
+  },
+  {
+    "slug": "potion-of-stability",
+    "name": "Potion of Stability",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 80
+    },
+    "roll": 13,
+    "coreSet": true,
+    "text": "You can drink this potion to choose one additional downtime move."
+  },
+  {
+    "slug": "improved-grindletooth-venom",
+    "name": "Improved Grindletooth Venom",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 80
+    },
+    "roll": 14,
+    "coreSet": true,
+    "text": "You can apply this venom to a weapon that deals physical damage to add a d8 to your next damage roll with that weapon."
+  },
+  {
+    "slug": "morphing-clay",
+    "name": "Morphing Clay",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 80
+    },
+    "roll": 15,
+    "coreSet": true,
+    "text": "You can spend a Hope to use this clay, altering your face enough to make you unrecognizable until your next rest."
+  },
+  {
+    "slug": "vial-of-darksmoke",
+    "name": "Vial of Darksmoke",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 80
+    },
+    "roll": 16,
+    "coreSet": true,
+    "text": "When an adversary attacks you, use this vial and roll a number of d6s equal to your Agility. Add the highest result to your Evasion against the attack."
+  },
+  {
+    "slug": "jumping-root",
+    "name": "Jumping Root",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 80
+    },
+    "roll": 17,
+    "coreSet": true,
+    "text": "Eat this root to leap up to Far range once without needing to roll."
+  },
+  {
+    "slug": "snap-powder",
+    "name": "Snap Powder",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 80
+    },
+    "roll": 18,
+    "coreSet": true,
+    "text": "Mark a Stress and clear a HP."
+  },
+  {
+    "slug": "health-potion",
+    "name": "Health Potion",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 80
+    },
+    "roll": 19,
+    "coreSet": true,
+    "text": "Clear 1d4+1 HP."
+  },
+  {
+    "slug": "stamina-potion",
+    "name": "Stamina Potion",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 80
+    },
+    "roll": 20,
+    "coreSet": true,
+    "text": "Clear 1d4+1 Stress."
+  },
+  {
+    "slug": "armor-stitcher",
+    "name": "Armor Stitcher",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 80
+    },
+    "roll": 21,
+    "coreSet": true,
+    "text": "You can use this stitcher to spend any number of Hope and clear that many Armor Slots."
+  },
+  {
+    "slug": "gill-salve",
+    "name": "Gill Salve",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 80
+    },
+    "roll": 22,
+    "coreSet": true,
+    "text": "You can apply this salve to your neck to breathe underwater for a number of minutes equal to your level."
+  },
+  {
+    "slug": "replication-parchment",
+    "name": "Replication Parchment",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 80
+    },
+    "roll": 23,
+    "coreSet": true,
+    "text": "By touching this piece of parchment to another, you can perfectly copy the second parchment’s contents. Once used, this parchment becomes mundane paper."
+  },
+  {
+    "slug": "improved-arcane-shard",
+    "name": "Improved Arcane Shard",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 80
+    },
+    "roll": 24,
+    "coreSet": true,
+    "text": "You can make a Finesse Roll to throw this shard at a group of adversaries within Far range. Targets you succeed against take 2d20 magic damage."
+  },
+  {
+    "slug": "major-stride-potion",
+    "name": "Major Stride Potion",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 80
+    },
+    "roll": 25,
+    "coreSet": true,
+    "text": "You gain a +1 bonus to your Agility until your next rest."
+  },
+  {
+    "slug": "major-bolster-potion",
+    "name": "Major Bolster Potion",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 80
+    },
+    "roll": 26,
+    "coreSet": true,
+    "text": "You gain a +1 bonus to your Strength until your next rest."
+  },
+  {
+    "slug": "major-control-potion",
+    "name": "Major Control Potion",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 80
+    },
+    "roll": 27,
+    "coreSet": true,
+    "text": "You gain a +1 bonus to your Finesse until your next rest."
+  },
+  {
+    "slug": "major-attune-potion",
+    "name": "Major Attune Potion",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 80
+    },
+    "roll": 28,
+    "coreSet": true,
+    "text": "You gain a +1 bonus to your Instinct until your next rest."
+  },
+  {
+    "slug": "major-charm-potion",
+    "name": "Major Charm Potion",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 80
+    },
+    "roll": 29,
+    "coreSet": true,
+    "text": "You gain a +1 bonus to your Presence until your next rest."
+  },
+  {
+    "slug": "major-enlighten-potion",
+    "name": "Major Enlighten Potion",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 80
+    },
+    "roll": 30,
+    "coreSet": true,
+    "text": "You gain a +1 bonus to your Knowledge until your next rest."
+  },
+  {
+    "slug": "blood-of-the-yorgi",
+    "name": "Blood of the Yorgi",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 81
+    },
+    "roll": 31,
+    "coreSet": true,
+    "text": "You can drink this blood to disappear from where you are and immediately reappear at a point you can see within Very Far range."
+  },
+  {
+    "slug": "homets-secret-potion",
+    "name": "Homet’s Secret Potion",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 81
+    },
+    "roll": 32,
+    "coreSet": true,
+    "text": "After drinking this potion, the next successful attack you make critically succeeds."
+  },
+  {
+    "slug": "redthorn-saliva",
+    "name": "Redthorn Saliva",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 81
+    },
+    "roll": 33,
+    "coreSet": true,
+    "text": "You can apply this saliva to a weapon that deals physical damage to add a d12 to your next damage roll with that weapon."
+  },
+  {
+    "slug": "channelstone",
+    "name": "Channelstone",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 81
+    },
+    "roll": 34,
+    "coreSet": true,
+    "text": "You can use this stone to take a spell or grimoire from your vault, use it once, and return it to your vault."
+  },
+  {
+    "slug": "mythic-dust",
+    "name": "Mythic Dust",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 81
+    },
+    "roll": 35,
+    "coreSet": true,
+    "text": "You can apply this dust to a weapon that deals magic damage to add a d12 to your next damage roll with that weapon."
+  },
+  {
+    "slug": "acidpaste",
+    "name": "Acidpaste",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 81
+    },
+    "roll": 36,
+    "coreSet": true,
+    "text": "This paste eats away walls and other surfaces in bright flashes."
+  },
+  {
+    "slug": "hopehold-flare",
+    "name": "Hopehold Flare",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 81
+    },
+    "roll": 37,
+    "coreSet": true,
+    "text": "When you use this flare, allies within Close range roll a d6 when they spend a Hope. On a result of 6, they gain the effect of that Hope without spending it. The flare lasts until the end of the scene."
+  },
+  {
+    "slug": "major-arcane-shard",
+    "name": "Major Arcane Shard",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 81
+    },
+    "roll": 38,
+    "coreSet": true,
+    "text": "You can make a Finesse Roll to throw this shard at a group of adversaries within Far range. Targets you succeed against take 4d20 magic damage."
+  },
+  {
+    "slug": "featherbone",
+    "name": "Featherbone",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 81
+    },
+    "roll": 39,
+    "coreSet": true,
+    "text": "You can use this bone to control your falling speed for a number of minutes equal to your level."
+  },
+  {
+    "slug": "circle-of-the-void",
+    "name": "Circle of the Void",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 81
+    },
+    "roll": 40,
+    "coreSet": true,
+    "text": "Mark a Stress to create a void that extends up to Far range. No magic can be cast inside the void, and creatures within the void are immune to magic damage."
+  },
+  {
+    "slug": "sun-tree-sap",
+    "name": "Sun Tree Sap",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 81
+    },
+    "roll": 41,
+    "coreSet": true,
+    "text": "Consume this sap to roll a d6. On a result of 5–6, clear 2 HP. On a result of 2–4, clear 3 Stress. On a result of 1, see through the veil of death and return changed, gaining one scar."
+  },
+  {
+    "slug": "dripfang-poison",
+    "name": "Dripfang Poison",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 81
+    },
+    "roll": 42,
+    "coreSet": true,
+    "text": "A creature who consumes this poison takes 8d10 direct magic damage."
+  },
+  {
+    "slug": "major-health-potion",
+    "name": "Major Health Potion",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 81
+    },
+    "roll": 43,
+    "coreSet": true,
+    "text": "Clear 1d4+2 HP."
+  },
+  {
+    "slug": "major-stamina-potion",
+    "name": "Major Stamina Potion",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 81
+    },
+    "roll": 44,
+    "coreSet": true,
+    "text": "Clear 1d4+2 Stress."
+  },
+  {
+    "slug": "ogre-musk",
+    "name": "Ogre Musk",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 81
+    },
+    "roll": 45,
+    "coreSet": true,
+    "text": "You can use this musk to prevent anyone from tracking you by mundane or magical means until your next rest."
+  },
+  {
+    "slug": "wingsprout",
+    "name": "Wingsprout",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 81
+    },
+    "roll": 46,
+    "coreSet": true,
+    "text": "You gain magic wings that allow you to fly for a number of minutes equal to your level."
+  },
+  {
+    "slug": "jar-of-lost-voices",
+    "name": "Jar of Lost Voices",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 81
+    },
+    "roll": 47,
+    "coreSet": true,
+    "text": "You can open this jar to release a deafening echo of voices for a number of minutes equal to your Instinct. Creatures within Far range unprepared for the sound take 6d8 magic damage."
+  },
+  {
+    "slug": "dragonbloom-tea",
+    "name": "Dragonbloom Tea",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 81
+    },
+    "roll": 48,
+    "coreSet": true,
+    "text": "You can drink this tea to unleash a fiery breath attack. Make an Instinct Roll against all adversaries in front of you within Close range. Targets you succeed against take d20 physical damage using your Proficiency."
+  },
+  {
+    "slug": "bridge-seed",
+    "name": "Bridge Seed",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 81
+    },
+    "roll": 49,
+    "coreSet": true,
+    "text": "Thick vines grow from your location to a point of your choice within Far range, allowing you to climb up or across them. The vines dissipate on your next short rest."
+  },
+  {
+    "slug": "sleeping-sap",
+    "name": "Sleeping Sap",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 81
+    },
+    "roll": 50,
+    "coreSet": true,
+    "text": "You can drink this potion to fall asleep for a full night’s rest. You clear all Stress upon waking."
+  },
+  {
+    "slug": "feast-of-xuria",
+    "name": "Feast of Xuria",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 81
+    },
+    "roll": 51,
+    "coreSet": true,
+    "text": "You can eat this meal to clear all HP and Stress and gain 1d4 Hope."
+  },
+  {
+    "slug": "bonding-honey",
+    "name": "Bonding Honey",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 81
+    },
+    "roll": 52,
+    "coreSet": true,
+    "text": "This honey can be used to glue two objects together permanently."
+  },
+  {
+    "slug": "shrinking-potion",
+    "name": "Shrinking Potion",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 81
+    },
+    "roll": 53,
+    "coreSet": true,
+    "text": "You can drink this potion to halve your size until you choose to drop this form or your next rest. While in this form, you have a +2 bonus to Agility and a −1 penalty to your Proficiency."
+  },
+  {
+    "slug": "growing-potion",
+    "name": "Growing Potion",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 81
+    },
+    "roll": 54,
+    "coreSet": true,
+    "text": "You can drink this potion to double your size until you choose to drop this form or your next rest. While in this form, you have a +2 bonus to Strength and a +1 bonus to your Proficiency."
+  },
+  {
+    "slug": "knowledge-stone",
+    "name": "Knowledge Stone",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 81
+    },
+    "roll": 55,
+    "coreSet": true,
+    "text": "If you die while holding this stone, an ally can take a card from your loadout to place in their loadout or vault. After they take this knowledge, the stone crumbles."
+  },
+  {
+    "slug": "sweet-moss",
+    "name": "Sweet Moss",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 81
+    },
+    "roll": 56,
+    "coreSet": true,
+    "text": "You can consume this moss during a rest to clear 1d10 HP or 1d10 Stress."
+  },
+  {
+    "slug": "blinding-orb",
+    "name": "Blinding Orb",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 81
+    },
+    "roll": 57,
+    "coreSet": true,
+    "text": "You can activate this orb to create a flash of bright light. All targets within Close range become *Vulnerable* until they mark HP."
+  },
+  {
+    "slug": "death-tea",
+    "name": "Death Tea",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 81
+    },
+    "roll": 58,
+    "coreSet": true,
+    "text": "After you drink this tea, you instantly kill your target when you critically succeed on an attack. If you don’t critically succeed on an attack before your next long rest, you die."
+  },
+  {
+    "slug": "mirror-of-marigold",
+    "name": "Mirror of Marigold",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 81
+    },
+    "roll": 59,
+    "coreSet": true,
+    "text": "When you take damage, you can spend a Hope to negate that damage, after which the mirror shatters."
+  },
+  {
+    "slug": "stardrop",
+    "name": "Stardrop",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 81
+    },
+    "roll": 60,
+    "coreSet": true,
+    "text": "You can use this stardrop to summon a hailstorm of comets that deals 8d20 physical damage to all targets within Very Far range."
+  },
+  {
+    "slug": "warding-candle",
+    "name": "Warding Candle",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 82
+    },
+    "roll": 1,
+    "coreSet": false,
+    "text": "You can light this candle to fill an area within Close range with a halo of light. A creature outside the halo can’t enter it if they have ill intent toward a creature within it. The candle burns for an hour."
+  },
+  {
+    "slug": "iridian-dust",
+    "name": "Iridian Dust",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 82
+    },
+    "roll": 2,
+    "coreSet": false,
+    "text": "This multicolored powder sticks to everything and prevents creatures covered in it from becoming *Hidden*."
+  },
+  {
+    "slug": "verglasian-seed",
+    "name": "Verglasian Seed",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 82
+    },
+    "roll": 3,
+    "coreSet": false,
+    "text": "You can use this ice shard to instantly freeze an area of water up to Close range."
+  },
+  {
+    "slug": "cupbearers-bezoar",
+    "name": "Cupbearer’s Bezoar",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 82
+    },
+    "roll": 4,
+    "coreSet": false,
+    "text": "You can swallow this bezoar to become immune to poisons until your next long rest."
+  },
+  {
+    "slug": "mossmantle-potion",
+    "name": "Mossmantle Potion",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 82
+    },
+    "roll": 5,
+    "coreSet": false,
+    "text": "You can drink this tea to perfectly blend into natural environments until your next rest."
+  },
+  {
+    "slug": "lyrebird-lozenge",
+    "name": "Lyrebird Lozenge",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 82
+    },
+    "roll": 6,
+    "coreSet": false,
+    "text": "You can dissolve this lozenge in your mouth to perfectly mimic any voice you’ve heard until the end of the scene."
+  },
+  {
+    "slug": "vial-of-featherfall",
+    "name": "Vial of Featherfall",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 82
+    },
+    "roll": 7,
+    "coreSet": false,
+    "text": "You can drink this potion to ignore damage from falling for the next 10 minutes."
+  },
+  {
+    "slug": "chimeric-saliva",
+    "name": "Chimeric Saliva",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 82
+    },
+    "roll": 8,
+    "coreSet": false,
+    "text": "You can apply this saliva to a weapon that deals physical damage to change its damage type to magic until your next rest."
+  },
+  {
+    "slug": "packet-of-space-dust",
+    "name": "Packet of Space Dust",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 82
+    },
+    "roll": 9,
+    "coreSet": false,
+    "text": "This dust causes anything it covers to become lighter than air. One packet contains enough dust to cover the contents of a picnic basket, and the effects last for an hour."
+  },
+  {
+    "slug": "pipeweed",
+    "name": "Pipeweed",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 82
+    },
+    "roll": 10,
+    "coreSet": false,
+    "text": "When you choose the Clear Stress downtime move during a short rest, you can smoke this non-intoxicating leaf to clear an additional Stress. Any other PCs who chose the Clear Stress downtime move also gain this benefit."
+  },
+  {
+    "slug": "deathseers-powder",
+    "name": "Deathseer’s Powder",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 82
+    },
+    "roll": 11,
+    "coreSet": false,
+    "text": "You can sprinkle this powder over a recently deceased corpse to conjure a spectral reprise of their final minute of life."
+  },
+  {
+    "slug": "slayers-salt",
+    "name": "Slayer’s Salt",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 82
+    },
+    "roll": 12,
+    "coreSet": false,
+    "text": "You can spread this salt in a line along windowsills or thresholds to create a magical barrier that undead creatures can’t cross until the line is broken."
+  },
+  {
+    "slug": "yakamel-milk",
+    "name": "Yakamel Milk",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 82
+    },
+    "roll": 13,
+    "coreSet": false,
+    "text": "After consuming this milk, the next time you clear 1 or more Hit Points, you clear an additional Hit Point."
+  },
+  {
+    "slug": "glowmoss-mushroom",
+    "name": "Glowmoss Mushroom",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 82
+    },
+    "roll": 14,
+    "coreSet": false,
+    "text": "You can break this mushroom into pieces, causing it to glow bright blue until your next long rest."
+  },
+  {
+    "slug": "red-ooze-oil",
+    "name": "Red Ooze Oil",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 82
+    },
+    "roll": 15,
+    "coreSet": false,
+    "text": "You can coat your weapon in this oil. The next successful attack you make with this weapon deals an extra 1d8 magic damage and temporarily *Ignites* the target. While *Ignited*, the target takes 1d4 magic damage when they take the spotlight."
+  },
+  {
+    "slug": "instant-camp",
+    "name": "Instant Camp",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 82
+    },
+    "roll": 16,
+    "coreSet": false,
+    "text": "You can unfold this small mechanical box into a camping tent large enough to safely house six people. The tent collapses at the end of your next long rest."
+  },
+  {
+    "slug": "bundle-of-spiderlegs",
+    "name": "Bundle of Spiderlegs",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 82
+    },
+    "roll": 17,
+    "coreSet": false,
+    "text": "You can eat these spiderlegs to walk on walls until your next rest."
+  },
+  {
+    "slug": "ciscan-fog-bottle",
+    "name": "Ciscan Fog Bottle",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 82
+    },
+    "roll": 18,
+    "coreSet": false,
+    "text": "You can break this jar to fill the area within Close range with magical mist. A creature who enters the mist clears a Stress and becomes *Hidden*."
+  },
+  {
+    "slug": "snapthorn-seed",
+    "name": "Snapthorn Seed",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 82
+    },
+    "roll": 19,
+    "coreSet": false,
+    "text": "You can throw this seed at a point you can see. It explodes into a tangle of binding vines that temporarily *Restrains* all creatures within Close range of that point."
+  },
+  {
+    "slug": "sprite-bottle",
+    "name": "Sprite Bottle",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 82
+    },
+    "roll": 20,
+    "coreSet": false,
+    "text": "When you mark your last Hit Point, this bottle shatters to release the Sprite inside. The Sprite clears all your Hit Points before fading from the Mortal Realm."
+  },
+  {
+    "slug": "gravity-bomb",
+    "name": "Gravity Bomb",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 82
+    },
+    "roll": 21,
+    "coreSet": false,
+    "text": "You can throw this peach-sized mechanical orb at a point within Far range. It implodes and pulls all creatures and objects within Close range of that point into Melee range with it."
+  },
+  {
+    "slug": "gossip-flower",
+    "name": "Gossip Flower",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 82
+    },
+    "roll": 22,
+    "coreSet": false,
+    "text": "You can plant this seed in soil. It instantly grows into a small flower that records everything it hears for up to one week. When plucked, the flower recites what it recorded in real time, then withers."
+  },
+  {
+    "slug": "displacement-token",
+    "name": "Displacement Token",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 82
+    },
+    "roll": 23,
+    "coreSet": false,
+    "text": "You can swallow this token to conjure two illusions of yourself that you can control. Each illusion lasts until it takes damage or until your next rest."
+  },
+  {
+    "slug": "night-hags-dust",
+    "name": "Night Hag’s Dust",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 82
+    },
+    "roll": 24,
+    "coreSet": false,
+    "text": "You can blow this dust in an adversary’s face to prevent them from clearing Stress until your next long rest."
+  },
+  {
+    "slug": "self-sewing-thread",
+    "name": "Self-Sewing Thread",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 82
+    },
+    "roll": 25,
+    "coreSet": false,
+    "text": "You can use this thread to clear either a Hit Point or 2 Armor Slots."
+  },
+  {
+    "slug": "stonemasons-fortune",
+    "name": "Stonemason’s Fortune",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 82
+    },
+    "roll": 26,
+    "coreSet": false,
+    "text": "When you throw this gray brick on the ground, it immediately grows into a 6-foot-tall, 10-foot-wide, and 2-foot-deep wall of solid stone."
+  },
+  {
+    "slug": "mnemonic-potion",
+    "name": "Mnemonic Potion",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 83
+    },
+    "roll": 27,
+    "coreSet": false,
+    "text": "You can drink this potion to Utilize an Experience without spending a Hope."
+  },
+  {
+    "slug": "salamander-salve",
+    "name": "Salamander Salve",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 83
+    },
+    "roll": 28,
+    "coreSet": false,
+    "text": "You can apply this salve to your skin to make yourself immune to heat until your next rest."
+  },
+  {
+    "slug": "green-ooze-oil",
+    "name": "Green Ooze Oil",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 83
+    },
+    "roll": 29,
+    "coreSet": false,
+    "text": "You can coat your weapon in this oil. The next successful attack you make with this weapon deals an extra 1d8 magic damage and temporarily *Corrodes* the target. While *Corroded,* the target gains a −2 penalty to their damage thresholds."
+  },
+  {
+    "slug": "sunlight-orb",
+    "name": "Sunlight Orb",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 83
+    },
+    "roll": 30,
+    "coreSet": false,
+    "text": "You can shatter this orb to make the area within Very Far range appear as though it’s sunlit daytime for the next 24 hours."
+  },
+  {
+    "slug": "moonlight-orb",
+    "name": "Moonlight Orb",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 83
+    },
+    "roll": 31,
+    "coreSet": false,
+    "text": "You can shatter this orb to make the area within Very Far range appear as though it’s moonlit nighttime for the next 24 hours."
+  },
+  {
+    "slug": "midas-flask",
+    "name": "Midas Flask",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 83
+    },
+    "roll": 32,
+    "coreSet": false,
+    "text": "You can pour this small flask of alchemical liquid over a mundane item to instantly transmute it into a handful of gold."
+  },
+  {
+    "slug": "staff-of-reversal",
+    "name": "Staff of Reversal",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 83
+    },
+    "roll": 33,
+    "coreSet": false,
+    "text": "You can break this staff against the ground to reverse one magical transformation or effect within Far range."
+  },
+  {
+    "slug": "berserkers-brew",
+    "name": "Berserker’s Brew",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 83
+    },
+    "roll": 34,
+    "coreSet": false,
+    "text": "When you drink this dram of liquid, you gain a bonus to your Strength and a penalty to your Finesse and Knowledge equal to your Instinct (minimum 1). This effect lasts until you make a death move or until your next rest."
+  },
+  {
+    "slug": "emberite-shard",
+    "name": "Emberite Shard",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 83
+    },
+    "roll": 35,
+    "coreSet": false,
+    "text": "Choose a point within Far range. All targets within Close range of that point must succeed on a Reaction Roll (16) or take 3d6 magic damage and become temporarily *Ablaze*. While *Ablaze*, a creature must roll a d4 whenever they make an action roll. On a result of 1, they mark a Hit Point. On a result of 4, they clear the *Ablaze* condition."
+  },
+  {
+    "slug": "arcticite-shard",
+    "name": "Arcticite Shard",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 83
+    },
+    "roll": 36,
+    "coreSet": false,
+    "text": "Choose a point within Far range. All targets within Close range of that point must succeed on a Reaction Roll (16) or take 3d6 magic damage and become temporarily *Restrained* by ice."
+  },
+  {
+    "slug": "fulgurite-shard",
+    "name": "Fulgurite Shard",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 83
+    },
+    "roll": 37,
+    "coreSet": false,
+    "text": "Choose a point within Far range. All targets within Close range of that point must succeed on a Reaction Roll (16) or take 3d6 magic damage and mark 1d4 Stress as lightning crackles through the area."
+  },
+  {
+    "slug": "demiurges-draught",
+    "name": "Demiurge’s Draught",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 83
+    },
+    "roll": 38,
+    "coreSet": false,
+    "text": "You can drink this draught to gain a +1 bonus to your Proficiency for your next successful attack roll."
+  },
+  {
+    "slug": "cockerel-claw-tea",
+    "name": "Cockerel Claw Tea",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 83
+    },
+    "roll": 39,
+    "coreSet": false,
+    "text": "You can drink this tea to refresh your features as if you had taken a long rest."
+  },
+  {
+    "slug": "potion-of-vigilance",
+    "name": "Potion of Vigilance",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 83
+    },
+    "roll": 40,
+    "coreSet": false,
+    "text": "You can drink this potion to gain a +1 bonus to your Evasion until you mark a Hit Point."
+  },
+  {
+    "slug": "cacophonous-concoction",
+    "name": "Cacophonous Concoction",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 83
+    },
+    "roll": 41,
+    "coreSet": false,
+    "text": "When you drink this potion, anything you say or do in the next hour becomes impossible for a witness to recount. Any attempts they make to communicate what they saw, heard, or otherwise sensed comes out garbled or nonsensical."
+  },
+  {
+    "slug": "nightmare-mead",
+    "name": "Nightmare Mead",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 83
+    },
+    "roll": 42,
+    "coreSet": false,
+    "text": "You can drink this potion to discover the deepest fear of the next person you make eye contact with. When you do, the GM gains a Fear."
+  },
+  {
+    "slug": "stake-of-abjuration",
+    "name": "Stake of Abjuration",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 83
+    },
+    "roll": 43,
+    "coreSet": false,
+    "text": "You can hammer this stake into the ground and make a proclamation. Until your next rest, a creature within Far range of the stake who transgresses that proclamation must mark a Stress. The stake lasts until your next rest, then it shatters."
+  },
+  {
+    "slug": "psychopomps-shroud",
+    "name": "Psychopomp’s Shroud",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 83
+    },
+    "roll": 44,
+    "coreSet": false,
+    "text": "You can place this shroud over the corpse of a recently deceased creature. The creature’s spirit enters the shroud and becomes your spectral assistant until the next sunrise, when they pass through the veil of death and take the shroud with them."
+  },
+  {
+    "slug": "phial-of-deep-ink",
+    "name": "Phial of Deep Ink",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 83
+    },
+    "roll": 45,
+    "coreSet": false,
+    "text": "You can drink this bottle of ink to transform into a cephalopod of roughly your size for the next hour. You gain rubbery skin, soft bones, the ability to breathe underwater, and new limbs until you have eight total."
+  },
+  {
+    "slug": "mesmers-tonic",
+    "name": "Mesmer’s Tonic",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 83
+    },
+    "roll": 46,
+    "coreSet": false,
+    "text": "When you drink this tonic, the only thing you can hear until your next rest are the surface thoughts of creatures within Very Close range."
+  },
+  {
+    "slug": "invisibility-potion",
+    "name": "Invisibility Potion",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 83
+    },
+    "roll": 47,
+    "coreSet": false,
+    "text": "You are *Hidden* until you deal damage to another creature or until your next rest."
+  },
+  {
+    "slug": "formoid-serum",
+    "name": "Formoid Serum",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 83
+    },
+    "roll": 48,
+    "coreSet": false,
+    "text": "You can drink this potion to become a swarm of 16 million ants until the end of the scene. You keep and have access to all equipment, loot, and features."
+  },
+  {
+    "slug": "steelskin-salve",
+    "name": "Steelskin Salve",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 83
+    },
+    "roll": 49,
+    "coreSet": false,
+    "text": "You can apply this salve to your skin to gain a bonus to your damage thresholds equal to your tier until the end of the scene."
+  },
+  {
+    "slug": "godlings-pomelo",
+    "name": "Godling’s Pomelo",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 83
+    },
+    "roll": 50,
+    "coreSet": false,
+    "text": "You can eat this citrus fruit to clear all Hit Points and Stress."
+  },
+  {
+    "slug": "snakeskin-spirit",
+    "name": "Snakeskin Spirit",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 83
+    },
+    "roll": 51,
+    "coreSet": false,
+    "text": "You can drink this potion to slough off your outer layer of skin and heal a scar."
+  },
+  {
+    "slug": "magic-users-malison",
+    "name": "Magic-User’s Malison",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 84
+    },
+    "roll": 52,
+    "coreSet": false,
+    "text": "When you release this spellcaster’s trapped soul, you can cast one spell from a card in your vault as if it were in your loadout. This doesn’t work for permanently vaulted cards."
+  },
+  {
+    "slug": "quintessential-severant",
+    "name": "Quintessential Severant",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 84
+    },
+    "roll": 53,
+    "coreSet": false,
+    "text": "You can use this magic blade to cut one magical or metaphysical bond, such as an enchantment, contract, magical tether, or divine oath. When you do, the blade shatters."
+  },
+  {
+    "slug": "mask-of-the-echoed-self",
+    "name": "Mask of the Echoed Self",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 84
+    },
+    "roll": 54,
+    "coreSet": false,
+    "text": "You can wear this mask during your next level up to swap the values of any of your traits. When you do, the mask becomes your permanent face."
+  },
+  {
+    "slug": "necroprancers-bell",
+    "name": "Necroprancer’s Bell",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 84
+    },
+    "roll": 55,
+    "coreSet": false,
+    "text": "You can break this rusted, clapperless bell against the ground to summon a skeletal steed that climbs out of the earth and serves you until the next sunrise."
+  },
+  {
+    "slug": "drakemantle",
+    "name": "Drakemantle",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 84
+    },
+    "roll": 56,
+    "coreSet": false,
+    "text": "You can use this enchanted ancient dragon hide to gain draconic characteristics until the end of the scene, when the hide falls aways in tatters. Until then, you can fly and gain a +5 bonus to your damage thresholds and a +1 bonus to your Proficiency."
+  },
+  {
+    "slug": "gamblers-fallacy",
+    "name": "Gambler’s Fallacy",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 84
+    },
+    "roll": 57,
+    "coreSet": false,
+    "text": "You can spend any number of handfuls of gold by placing them into this slotted ceramic jar shaped like a pig. When you throw the jar at a point within Far range, it explodes and deals 1d20 magic damage for each handful of gold spent to all creatures within Close range of that point. All gold within the jar is destroyed."
+  },
+  {
+    "slug": "lionheart-tonic",
+    "name": "Lionheart Tonic",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 84
+    },
+    "roll": 58,
+    "coreSet": false,
+    "text": "You can drink this tonic to gain a +1 bonus to your Proficiency until you roll with Fear."
+  },
+  {
+    "slug": "tears-of-the-undying-hero",
+    "name": "Tears of the Undying Hero",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 84
+    },
+    "roll": 59,
+    "coreSet": false,
+    "text": "When you drink this potion, death can’t touch you until your next long rest. When you would mark your last Hit Point, instead of making a death move, you make one final action roll before falling into a dreamless slumber until an ally chooses the Tend to Wounds downtime move to clear your Hit Points."
+  },
+  {
+    "slug": "featherstep-potion",
+    "name": "Featherstep Potion",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 84
+    },
+    "roll": 60,
+    "coreSet": false,
+    "text": "You can drink this potion to sprout small wings from your ankles that give you a bonus to your Evasion equal to your tier until your next rest."
+  }
+]
