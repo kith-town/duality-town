@@ -4,20 +4,31 @@
 
 .bld,
 .sheet,
+.lvl,
 .roster {
   font-size: 0.9rem;
   line-height: 1.4;
   --tint: rgb(232 195 106 / 0.22);
 }
-:where(.bld, .sheet, .roster) :where(button, input, textarea) {
+:where(.bld, .sheet, .lvl, .roster) :where(button, input, textarea) {
   font: inherit;
   color: inherit;
 }
 .bld :focus-visible,
 .sheet :focus-visible,
+.lvl :focus-visible,
 .roster :focus-visible {
   outline: 2px solid var(--teal);
   outline-offset: 1px;
+}
+/* On plum the teal ring disappears: use gold there. */
+.sheet-ident :focus-visible,
+.quickbar :focus-visible,
+.box-label :focus-visible {
+  outline-color: var(--gold);
+}
+.box.hope .box-label :focus-visible {
+  outline-color: var(--plum);
 }
 
 /* ---- Marks: one shape per resource ---- */
@@ -67,7 +78,7 @@ span.track[role="img"] {
 }
 
 .stat-label {
-  font-size: 0.64rem;
+  font-size: 0.69rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1040,7 +1051,7 @@ tr.on .feat-cell {
   flex-wrap: wrap;
   gap: 0.2rem 1rem;
   padding: 0.4rem 0.7rem 0.4rem 0.4rem;
-  border-radius: var(--radius) var(--radius) 0 0;
+  border-radius: var(--radius);
   background: var(--plum);
   color: var(--plum-tint);
 }
@@ -1068,91 +1079,331 @@ tr.on .feat-cell {
 .sheet-lines span:first-child {
   color: var(--paper-raised);
 }
-.sheet-domains {
+.sheet-level {
   display: flex;
-  gap: 0.35rem;
-  margin-left: auto;
-}
-.domain-pill {
-  display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.05rem 0.55rem 0.05rem 0.2rem;
-  border-radius: 999px;
-  background: var(--paper-raised);
-  color: var(--plum);
-  font-size: 0.78rem;
+  gap: 0.4rem;
+  margin-left: auto;
+  font-size: 0.69rem;
   font-weight: 700;
-  text-decoration: none;
+  letter-spacing: 0.1em;
+  line-height: 1.25;
+  text-transform: uppercase;
 }
-.domain-pill .domain-icon {
-  width: 1.25rem;
-  height: 1.25rem;
+.sheet-level b {
+  display: grid;
+  place-items: center;
+  min-width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 6px 6px 14px 14px;
+  background: var(--gold);
+  color: var(--plum);
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
+  letter-spacing: 0;
+}
+.sheet-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+.btn.on-plum-ghost {
+  background: transparent;
+  border-color: var(--plum-tint);
+  color: var(--paper-raised);
+}
+.btn:disabled,
+.mini:disabled,
+.facet:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btn.wide {
+  width: 100%;
 }
 .notice {
-  margin: 0;
+  margin: 0.5rem 0 0;
   padding: 0.3rem 0.75rem;
+  border-radius: 6px;
   background: var(--gold);
   color: var(--plum);
   font-size: 0.82rem;
   font-weight: 600;
-  border-inline: 2px solid var(--plum);
 }
 .notice a {
   color: var(--plum);
 }
+.notice.inline {
+  margin: 0 0 0.6rem;
+}
+.hint {
+  margin: 0.25rem 0 0;
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
 
-.vitals {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) minmax(15rem, 21rem);
-  border: 2px solid var(--plum);
-  border-top: 0;
-  background: var(--paper-raised);
-}
-.vitals > div {
-  padding: 0.5rem 0.75rem;
-}
-.vitals > div + div {
-  border-left: 1px solid var(--rule);
-}
-.v-defence {
+/* The compact bar: the four tracks as numbers, once the cards above have scrolled away. */
+.quickbar {
+  position: sticky;
+  top: 0;
+  z-index: 6;
   display: flex;
   align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  padding: 0 0.75rem;
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: var(--plum);
+  color: var(--plum-tint);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.quickbar.show {
+  height: auto;
+  visibility: visible;
+  padding-block: 0.3rem;
+  box-shadow: 0 6px 12px -8px rgb(36 26 51 / 0.7);
+}
+.qb-fixed {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.qb-undo {
+  min-height: 26px;
+  padding: 0 0.6rem;
+  border: 1.5px solid var(--gold);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--gold);
+  font-weight: 700;
+  cursor: pointer;
+}
+.qb-undo:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.qb-fixed b {
+  color: var(--gold);
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+}
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.stepper button {
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid var(--plum-tint);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--paper-raised);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.stepper button:disabled {
+  opacity: 0.35;
+}
+.stepper-val {
+  display: grid;
+  justify-items: center;
+  min-width: 2.6rem;
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+.stepper-val b {
+  color: var(--paper-raised);
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  letter-spacing: 0;
+}
+.stepper.is-hope .stepper-val b {
+  color: var(--gold);
+}
+
+/* The stat line: every number you roll with or are rolled against, as shields. */
+.statline {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.9rem;
+  margin-top: 0.6rem;
+}
+.defence,
+.traits {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 0.5rem;
 }
-.stat-shield {
+.defence {
+  grid-auto-columns: 6.4rem;
+}
+.sheet .defence .shield-label {
+  letter-spacing: 0.02em;
+}
+.sheet .defence .shield {
+  align-self: start;
+}
+.sheet .shield .shield-label :is(.full, abbr) {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-decoration: none;
+}
+.sheet .shield abbr {
+  display: none;
+}
+.sheet .shield {
+  position: relative;
   display: grid;
   justify-items: center;
   align-content: start;
-  width: 4.5rem;
-  height: 4.6rem;
-  padding-top: 0.3rem;
-  border: 2px solid var(--plum);
-  border-radius: 8px 8px 26px 26px;
-  background: var(--paper);
+  gap: 0;
+  padding: 0.35rem 0.3rem 0.7rem;
+  border-radius: 10px 10px 30px 30px;
+  letter-spacing: 0;
+  text-transform: none;
 }
-.stat-num {
-  font-family: var(--font-heading);
-  font-weight: 800;
-  font-size: 2.1rem;
-  line-height: 1.05;
+.sheet .shield .shield-label {
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink-soft);
+}
+.sheet .shield .shield-num {
+  font-size: 3rem;
+  line-height: 1;
+}
+.sheet .defence .shield-num {
+  font-size: 2.4rem;
+  line-height: 1.25;
+}
+.sheet .shield .shield-verbs {
+  font-family: var(--font-body);
+  font-size: 0.69rem;
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+.sheet .shield.solid {
+  background: var(--plum);
+}
+.sheet .shield.solid .shield-label {
+  color: var(--plum-tint);
+}
+.sheet .shield.solid .shield-num {
+  color: var(--gold);
+}
+.sheet .shield.spellcast {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+.sheet .shield .shield-badge {
+  position: absolute;
+  top: -0.55rem;
+  right: 0.5rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--plum);
+  font-family: var(--font-body);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+/* Vitals: three cards for what is marked during play. */
+.vitals {
+  display: grid;
+  grid-template-columns: minmax(0, 2.3fr) minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+.vitals .box + .box,
+.pane .box + .box {
+  margin-top: 0;
+}
+.box-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.sheet .box-label,
+.lvl .box-label {
+  padding-block: 3px;
+}
+.vcard-body,
+.ecard-body {
+  padding: 0.5rem 0.65rem 0.55rem;
+  font-size: 0.84rem;
+}
+.strip-btn,
+.strip-fold {
+  border: 0;
+  background: none;
+  padding: 0;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.strip-btn {
+  margin-block: -3px;
+  padding: 3px 0.5rem;
+  border-radius: 4px;
+  background: var(--gold);
   color: var(--plum);
 }
-.v-armor-slots {
-  display: grid;
-  gap: 0.15rem;
-  max-width: 9.5rem;
+/* The strip says what kind of thing a card is: class cards carry the class's two
+   domain colours, heritage is tinted plum, gear is sunk paper, the rest is plain plum. */
+.ecard[data-kind="class"] > .box-label {
+  box-shadow: inset 0 -3px 0 0 var(--d1);
+  background-image: linear-gradient(90deg, transparent 50%, var(--d2) 50%);
+  background-size: 100% 3px;
+  background-position: bottom;
+  background-repeat: no-repeat;
 }
-.v-damage {
-  display: grid;
-  gap: 0.4rem;
-  align-content: center;
+.ecard[data-kind="heritage"] > .box-label {
+  background: var(--plum-tint);
+  color: var(--plum);
+}
+.ecard[data-kind="gear"] > .box-label {
+  background: var(--paper-sunk);
+  color: var(--plum);
+  border-bottom: 1.5px solid var(--plum);
+}
+.strip-fold .caret {
+  display: inline-block;
+  width: 1em;
+}
+.strip-src {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  opacity: 0.75;
 }
 /* The threshold rail: three bands of damage, parted by the two numbers that divide them. */
 .thresholds {
   display: flex;
   align-items: stretch;
-  height: 36px;
+  height: 40px;
+}
+.th-part {
+  flex: 1 1 0;
+  display: flex;
 }
 .th-band {
   flex: 1 1 0;
@@ -1165,26 +1416,31 @@ tr.on .feat-cell {
   line-height: 1.1;
   cursor: pointer;
 }
-.th-band:first-child {
+.th-part:first-child .th-band {
   border-radius: 8px 0 0 8px;
 }
-.th-band:last-child {
+.th-part:last-child .th-band {
   border-radius: 0 8px 8px 0;
 }
 .th-band b {
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--plum);
 }
 .th-band span {
-  font-size: 0.64rem;
-  color: var(--ink-muted);
+  font-size: 0.69rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.th-band:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 .th-band:hover {
   background: var(--tint);
 }
-.th-band:active {
+.th-band[aria-pressed="true"] {
   background: var(--gold);
 }
 .th-num {
@@ -1198,177 +1454,319 @@ tr.on .feat-cell {
   color: var(--gold);
   font-family: var(--font-heading);
   font-weight: 800;
-  font-size: 1.35rem;
+  font-size: 1.45rem;
   clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%, 9px 50%);
+}
+.damage {
+  position: relative;
+}
+.damage-ask {
+  /* The prompt takes the rail's place: the tracks it is about to change stay in view. */
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  min-height: 100%;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.2rem 0.5rem;
+  border: 2px solid var(--plum);
+  border-radius: 8px;
+  background: var(--paper-raised);
+  box-shadow: 0 8px 18px -8px rgb(36 26 51 / 0.6);
+}
+.notice.last-hp {
+  margin-top: 0.45rem;
+  background: var(--plum);
+  color: var(--paper-raised);
+}
+.notice.last-hp a {
+  color: var(--gold);
 }
 .v-tracks {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3rem 1.5rem;
+  gap: 0.35rem 1.4rem;
+  margin-top: 0.5rem;
 }
 .v-track {
   display: grid;
   gap: 0.1rem;
+  align-content: start;
 }
-.v-hope {
+.conditions {
+  display: flex;
+  gap: 0.25rem;
+}
+.sheet .facet,
+.lvl .facet {
+  min-height: 26px;
+  font-size: 0.76rem;
+}
+.box.hope .vcard-body {
   background: var(--tint);
-  font-size: 0.82rem;
+  height: 100%;
 }
-.v-hope-head {
+.box.hope .mark {
+  width: 24px;
+  height: 24px;
+}
+.box.hope .feat {
+  margin-top: 0.35rem;
+  font-size: 0.8rem;
+}
+.box.hope .feat .stat-label {
+  display: block;
+  color: var(--ink-soft);
+}
+.mini.use {
+  min-height: 22px;
+  margin-left: 0.3rem;
+  vertical-align: baseline;
+}
+.exps li {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.2rem 0.5rem;
+  gap: 0.3rem;
+  min-height: 26px;
 }
-.v-hope .mark {
-  width: 22px;
-  height: 22px;
+.exps li span {
+  flex: 1;
+  min-width: 0;
 }
-
-.traits-band {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr)) auto minmax(11rem, 15rem);
-  border: 2px solid var(--plum);
-  border-top-width: 1px;
-  border-radius: 0 0 var(--radius) var(--radius);
-  background: var(--paper-raised);
+.exps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
-.traits-band > * {
-  padding: 0.35rem 0.5rem;
-}
-.traits-band > * + * {
-  border-left: 1px solid var(--rule);
-}
-.trait {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 0.45rem;
-  align-items: center;
-}
-.trait .trait-val {
-  grid-row: span 2;
-  min-width: 2.2rem;
-  font-size: 1.6rem;
-  text-align: center;
-}
-.trait .trait-verbs {
-  font-size: 0.62rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.trait abbr {
-  margin-left: 0.2rem;
-  color: var(--domain-splendor);
-  text-decoration: none;
-}
-.band-cell {
-  display: grid;
-  align-content: center;
-  gap: 0.15rem;
-}
-.band-cell .mark {
-  width: 14px;
-  height: 14px;
-}
-.band-exp {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  align-content: center;
-  gap: 0 0.9rem;
-}
-.band-exp .stat-label {
-  flex-basis: 100%;
-}
-.exp b {
+.exps b {
+  display: inline-block;
+  min-width: 1.7rem;
   font-family: var(--font-heading);
   font-size: 1.05rem;
   color: var(--plum);
 }
 
+/* Columns of cards */
 .sheet-tabs {
   display: none;
 }
 .sheet-cols {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.1fr);
   gap: 0.75rem;
   align-items: start;
   margin-top: 0.75rem;
 }
-.pane[data-pane="story"] {
-  grid-column: 1 / -1;
+.pane {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
 }
-.panel-body {
-  padding: 0.45rem 0.65rem 0.55rem;
-  font-size: 0.84rem;
+/* The first column holds two panes (combat, then story) so each column packs on its own. */
+.sheet-col {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+  min-width: 0;
 }
-.panel-body > :first-child {
-  margin-top: 0;
-}
-.panel-body > :last-child {
-  margin-bottom: 0;
-}
-.panel .box-label {
-  display: flex;
-  justify-content: space-between;
-  padding-block: 3px;
-}
-.count-pill {
-  color: var(--gold);
-  letter-spacing: 0.04em;
-}
-
-.gear-line + .gear-line {
-  margin-top: 0.45rem;
-  padding-top: 0.45rem;
-  border-top: 1px solid var(--rule);
-}
-.gear-top {
+.pane-head {
   display: flex;
   align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0 0.5rem;
-}
-.gear-top a,
-.gear-top > b {
+  justify-content: space-between;
+  margin: 0;
+  padding: 3px 0.75rem;
+  border-radius: 8px;
+  background: var(--plum);
+  color: var(--paper-raised);
+  font-family: var(--font-body);
+  font-size: 11px;
   font-weight: 700;
-  font-size: 0.95rem;
-  color: var(--plum);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.pane-head .stat-label,
+.pane-head .stat-label b {
+  color: var(--plum-tint);
+}
+* + .pane-head {
+  margin-top: 0.3rem;
+}
+.ecard-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.6rem;
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+}
+.ecard-name a {
+  color: inherit;
   text-decoration: none;
 }
-.gear-top a:hover {
+.ecard-name a:hover {
   text-decoration: underline;
 }
-.gear-stats {
+.ecard-chips {
+  display: inline-flex;
   margin-left: auto;
+  font-family: var(--font-body);
+  text-transform: none;
+}
+.ecard-chips .chip {
+  margin: 0 0 0 0.3rem;
+  font-size: 0.74rem;
+}
+.ecard-meta {
+  margin-left: auto;
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: none;
+  color: var(--ink-muted);
+}
+.ecard.shut .ecard-feats {
+  display: none;
+}
+.ecard.shut .ecard-name {
+  margin-bottom: 0;
+}
+.ecard-names {
+  margin: 0.1rem 0 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.ecard-body > :last-child,
+.ecard-feats > :last-child {
+  margin-bottom: 0;
+}
+/* The reference pages' stat pills, tightened for a card. */
+.stats.compact {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(4.4rem, 1fr));
+  gap: 0.35rem;
+  margin: 0.2rem 0 0.35rem;
+}
+.stats.compact > div {
+  min-width: 0;
+  flex: 1 1 auto;
+  padding: 0.2rem 0.5rem 0.3rem;
+  border-width: 1.5px;
+  border-radius: 8px 8px 14px 14px;
+}
+.stats.compact dt {
+  font-size: 0.69rem;
+  color: var(--ink-soft);
+}
+.stats.compact dd {
+  font-size: 1rem;
+  line-height: 1.15;
+}
+.stats.compact dd small {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.stats.compact .key {
+  background: var(--tint);
+}
+.stats.compact .key dd {
+  font-size: 1.3rem;
+}
+
+/* A domain card in the hand: the reference .dcard without art or the fixed 5:7 shape. */
+.dcard.hand {
+  aspect-ratio: auto;
+  border-width: 2.5px;
+  border-radius: 12px;
+  font-size: 0.82rem;
+}
+.dcard.hand .dcard-title {
+  padding: 0.4rem 3.2rem 0.3rem;
+  border-radius: 9px 9px 0 0;
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--domain) 22%, var(--paper-raised)),
+    color-mix(in srgb, var(--domain) 8%, var(--paper-raised))
+  );
+}
+.dcard.hand h3 {
+  font-size: 1rem;
+}
+.dcard.hand .dcard-level {
+  left: 0.6rem;
+  width: 2.1rem;
+  font-size: 1.15rem;
+}
+.dcard.hand .dcard-recall {
+  top: 0.45rem;
+  right: 0.5rem;
+  font-size: 0.95rem;
+}
+.dcard.hand .dcard-text {
+  padding: 0.45rem 0.7rem 0.3rem;
+}
+.dcard.hand .dcard-text .md ul {
+  margin: 0.2rem 0;
+  padding-left: 1.1rem;
+}
+.dcard-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  padding: 0.3rem 0.6rem 0.4rem;
+  border-top: 1px solid var(--rule);
+}
+.dcard-foot .src {
+  margin-right: auto;
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+}
+.dcard.hand.on {
+  box-shadow: 0 0 0 3px var(--gold);
+}
+.dcard.hand.shut .dcard-foot {
+  border-top: 0;
+}
+.dcard.hand .dcard-type {
+  font-size: 0.69rem;
+  color: color-mix(in srgb, var(--domain) 70%, var(--ink));
+}
+.dcard.hand .dcard-type .domain-icon {
+  width: 0.9em;
+  height: 0.9em;
+  vertical-align: -0.1em;
+}
+.undo-ask {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem;
   font-size: 0.78rem;
   font-weight: 600;
 }
-.attack {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.1rem 1rem;
-  margin-top: 0.15rem;
+.mini[aria-pressed="true"] {
+  background: var(--plum);
+  color: var(--gold);
 }
-.attack-cell {
-  display: grid;
-  font-weight: 700;
-}
-.attack-cell i {
-  font-style: normal;
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+.hand-empty {
+  margin: 0;
+  padding: 0.5rem;
+  border: 2px dashed var(--plum-tint);
+  border-radius: 12px;
+  text-align: center;
+  font-size: 0.78rem;
   color: var(--ink-muted);
 }
-.gear-feat {
-  margin: 0.2rem 0 0;
-  font-size: 0.8rem;
-  color: var(--ink-soft);
+.pane .compat-mark {
+  text-align: center;
 }
 
 .inv {
@@ -1433,71 +1831,9 @@ tr.on .feat-cell {
 .gold-row .slot {
   padding: 1px;
 }
-
-.fgroup + .fgroup {
-  margin-top: 0.55rem;
-  padding-top: 0.45rem;
-  border-top: 1px solid var(--rule);
-}
-.fgroup-head {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  margin: 0 0 0.1rem;
-  font-family: var(--font-body);
-  font-size: 0.64rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--ink-muted);
-}
-.fgroup-head small {
-  font-weight: 600;
-  letter-spacing: 0.04em;
-}
-.cardline {
-  padding-left: 0.5rem;
-  border-left: 4px solid var(--domain);
-}
-.cardline + .cardline {
-  margin-top: 0.6rem;
-}
-.cardline header {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0 0.4rem;
-}
-.cardline header a {
-  font-weight: 700;
-  font-size: 0.95rem;
-  color: var(--plum);
-  text-decoration: none;
-}
-.cardline .domain-icon {
-  width: 1.2rem;
-  height: 1.2rem;
-}
-.cardline-meta {
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--ink-muted);
-}
-.cardline .mini {
-  margin-left: auto;
-  min-height: 20px;
-}
-.cardline .md p {
-  margin: 0.2rem 0 0;
-}
-.cardline .md ul {
-  margin: 0.2rem 0;
-  padding-left: 1.1rem;
-}
-
 .story-cols {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
+  gap: 0.5rem;
 }
 .answers p {
   margin: 0.2rem 0 0.4rem;
@@ -1510,9 +1846,179 @@ tr.on .feat-cell {
   gap: 0.2rem;
   align-content: start;
 }
-.sheet > .compat-mark {
+
+/* ---- Level up ---- */
+
+.lvl-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19rem;
+  gap: 0.9rem;
+  align-items: start;
   margin-top: 0.75rem;
-  text-align: center;
+}
+.lvl-main {
+  display: grid;
+  gap: 0.75rem;
+}
+.lvl-main .box + .box {
+  margin-top: 0;
+}
+.lvl-sec {
+  padding: 0.55rem 0.7rem 0.65rem;
+}
+.lvl-sec > p:first-child {
+  margin-top: 0;
+}
+.lvl-side {
+  position: sticky;
+  top: 0.5rem;
+}
+.lvl-done {
+  margin-top: 1rem;
+}
+.picks {
+  list-style: none;
+  margin: 0 0 0.6rem;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+.picks li {
+  padding: 0.35rem 0.5rem;
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  background: var(--tint);
+}
+.pick-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+.pick-head .mini {
+  margin-left: auto;
+}
+.pick-detail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0.3rem 0 0;
+}
+.opt-tier h3 {
+  margin: 0.5rem 0 0.2rem;
+  font-size: 0.9rem;
+}
+.opt-tier h3 small {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: none;
+  color: var(--ink-muted);
+}
+.opts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  columns: 2;
+  column-gap: 1.25rem;
+}
+.opts li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 30px;
+  break-inside: avoid;
+  border-bottom: 1px solid var(--rule);
+}
+.opt-gain {
+  font-weight: 600;
+}
+.opt-gain i {
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+.opts li.blocked .opt-gain {
+  color: var(--ink-muted);
+}
+.opt-why {
+  margin-left: auto;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  text-align: right;
+}
+.opts .track {
+  flex: none;
+}
+.opts .mark {
+  width: 14px;
+  height: 14px;
+}
+.diff {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+.diff th {
+  text-align: left;
+  font-weight: 600;
+  padding: 0.15rem 0;
+}
+.diff td {
+  padding: 0.15rem 0.3rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.diff tr + tr {
+  border-top: 1px solid var(--rule);
+}
+.diff b {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  color: var(--plum);
+}
+.todo {
+  margin: 0.6rem 0;
+  padding: 0.4rem 0.5rem 0.4rem 1.5rem;
+  border-radius: 8px;
+  background: var(--tint);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.lvl-side .btn {
+  margin-top: 0.5rem;
+}
+.diff-toggle {
+  display: none;
+}
+.todo-count {
+  color: var(--gold);
+}
+.lvl-side-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.5rem;
+}
+
+/* Column widths for the pick tables, which are fixed-layout so a long feature cannot push them wide. */
+table.pick th:nth-child(1) {
+  width: 31%;
+}
+table.pick th:nth-child(2) {
+  width: 3.4rem;
+}
+table.pick th:nth-child(3) {
+  width: 4.6rem;
+}
+table.pick th:nth-child(4) {
+  width: 6.2rem;
+}
+table.pick.armor th:nth-child(2) {
+  width: 6.5rem;
+}
+table.pick.armor th:nth-child(3) {
+  width: 3.6rem;
+}
+table.pick.armor th:nth-child(4) {
+  width: auto;
 }
 
 /* ---- Narrow screens ---- */
@@ -1526,44 +2032,102 @@ tr.on .feat-cell {
   .gear-cols {
     grid-template-columns: 1fr;
   }
-  .vitals {
-    grid-template-columns: auto minmax(0, 1fr);
+  .statline {
+    gap: 0.4rem;
   }
-  .vitals > .v-hope {
-    grid-column: 1 / -1;
-    border-left: 0;
-    border-top: 1px solid var(--rule);
+  .defence,
+  .traits {
+    gap: 0.3rem;
   }
-  .traits-band {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+  .defence {
+    grid-auto-columns: 5.4rem;
   }
-  .traits-band .band-cell {
-    border-top: 1px solid var(--rule);
-    border-left: 0;
+  .sheet .shield .shield-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.04em;
   }
-  .traits-band .band-cell:not(.band-exp) {
-    grid-column: span 2;
-  }
-  .traits-band .band-exp {
-    grid-column: span 4;
-    border-left: 1px solid var(--rule);
-  }
-  .trait {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    text-align: center;
-  }
-  .trait .trait-val {
-    grid-row: auto;
-  }
-  .trait .trait-verbs {
+  .sheet .shield .shield-verbs {
     display: none;
   }
+  .vitals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vitals > :first-child {
+    grid-column: 1 / -1;
+  }
+  /* Two columns: gear beside the hand of cards, the class and heritage cards below. */
   .sheet-cols {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .pane[data-pane="gear"] {
-    grid-row: span 2;
+  .pane[data-pane="cards"] {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .pane[data-pane="character"] {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .lvl-body {
+    grid-template-columns: 1fr;
+  }
+  /* The panel becomes a bar at the foot of the screen; the table opens on demand. */
+  .lvl-side {
+    position: sticky;
+    bottom: 0;
+    z-index: 4;
+    max-height: 70vh;
+    overflow-y: auto;
+    box-shadow: 0 -8px 18px -10px rgb(36 26 51 / 0.6);
+  }
+  .diff-toggle {
+    display: inline-block;
+  }
+  .lvl-side:not(.open) :is(.diff, .todo, .lvl-side-foot) {
+    display: none;
+  }
+  .lvl-side .lvl-sec {
+    padding-block: 0.4rem;
+  }
+  .lvl-side .todo {
+    margin-top: 0;
+  }
+  .lvl-side .btn {
+    margin-top: 0.3rem;
+  }
+}
+@media (pointer: coarse) {
+  .stepper button,
+  .qb-undo {
+    min-width: 36px;
+    min-height: 36px;
+  }
+  .sheet .facet,
+  .lvl .facet,
+  .mini.use {
+    min-height: 36px;
+  }
+  .strip-fold,
+  .strip-btn {
+    min-height: 32px;
+  }
+  .back {
+    min-width: 36px;
+    min-height: 36px;
+  }
+  .exp-input input {
+    min-height: 40px;
+  }
+  .x {
+    min-width: 36px;
+    min-height: 36px;
+  }
+  .gold-row .mark {
+    width: 22px;
+    height: 22px;
+  }
+  .gold-row .slot {
+    padding: 4px 3px;
   }
 }
 @media (max-width: 46rem) {
@@ -1598,12 +2162,6 @@ tr.on .feat-cell {
   }
   table.pick th:nth-child(1) {
     width: 44%;
-  }
-  .trait-long {
-    display: none;
-  }
-  .trait-short {
-    display: inline;
   }
   .hide-narrow,
   .vdomains {
@@ -1671,57 +2229,136 @@ tr.on .feat-cell {
   .sheet-ident {
     gap: 0.15rem 0.6rem;
   }
-  .sheet-domains {
+  .sheet-ident .btn {
+    min-height: 32px;
+  }
+  .sheet-level {
     margin-left: 0;
   }
-  .sheet-ident .btn {
+  .sheet-actions {
     margin-left: auto;
-    min-height: 32px;
+  }
+  .statline {
+    grid-template-columns: 1fr;
+  }
+  .defence {
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  .sheet .shield .shield-label {
+    font-size: 0.69rem;
+    letter-spacing: 0.08em;
+  }
+  .sheet .shield .full {
+    display: none;
+  }
+  .sheet .shield abbr {
+    display: inline;
+  }
+  .sheet-name {
+    flex: 1 1 50%;
+    min-width: 0;
+  }
+  .sheet-ident .sheet-level {
+    order: 1;
+    margin-left: auto;
+  }
+  .sheet-ident .sheet-level span {
+    display: none;
+  }
+  .sheet-ident .sheet-lines {
+    order: 2;
+    flex: 1 1 40%;
+  }
+  .sheet-ident .sheet-actions {
+    order: 3;
+  }
+  .sheet-name h1 {
+    font-size: 1.35rem;
+  }
+  .pane[data-pane="cards"],
+  .pane[data-pane="character"] {
+    grid-column: auto;
+    grid-row: auto;
+    grid-template-columns: 1fr;
+  }
+  .sheet-name h1 {
+    overflow-wrap: anywhere;
+  }
+  .traits {
+    gap: 0.25rem;
+  }
+  .sheet .shield {
+    padding: 0.25rem 0 0.45rem;
+    border-radius: 8px 8px 18px 18px;
+  }
+  .sheet .shield .shield-num {
+    font-size: 1.7rem;
+    line-height: 1.1;
+  }
+  .sheet .defence .shield-num {
+    font-size: 1.6rem;
+    line-height: 1.1;
+  }
+  .sheet .shield .shield-badge {
+    display: none;
+  }
+  .sheet .defence .shield {
+    padding: 0.25rem 0 0.3rem;
+    border-radius: 10px;
+  }
+  .defence {
+    gap: 0.25rem;
   }
   .vitals {
     grid-template-columns: 1fr;
   }
-  .vitals > div + div {
-    border-left: 0;
-    border-top: 1px solid var(--rule);
+  .th-num {
+    min-width: 2.9rem;
+    padding: 0 0.6rem;
+    font-size: 1.25rem;
   }
-  .v-defence .stat-shield {
-    width: 3.9rem;
-    height: 4rem;
+  .quickbar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.25rem 0.2rem;
+    justify-items: center;
+    padding-inline: 0.2rem;
   }
-  .v-defence .stat-num {
-    font-size: 1.75rem;
-  }
-  .traits-band {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    border-radius: 0;
-  }
-  .traits-band > * {
-    padding-inline: 0.15rem;
-  }
-  .trait .trait-val {
-    font-size: 1.35rem;
-  }
-  .traits-band .band-cell:not(.band-exp),
-  .traits-band .band-exp {
+  .qb-fixed {
     grid-column: 1 / -1;
-    border-left: 0;
-    padding-inline: 0.75rem;
+    width: 100%;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-inline: 0.4rem;
   }
-  .traits-band .band-cell:not(.band-exp) {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
+  .stepper {
+    gap: 0;
   }
-  /* Tabs: one pane at a time, so the marks above never scroll far away. */
+  .stepper button {
+    min-width: 0;
+    width: 24px;
+    height: 36px;
+  }
+  .stepper-val {
+    min-width: 2.1rem;
+    font-size: 0.52rem;
+    letter-spacing: 0.04em;
+  }
+  .stepper-val b {
+    font-size: 0.95rem;
+  }
+  .sheet-col {
+    display: contents;
+  }
+  /* Tabs: one column of cards at a time, so the marks above never scroll far away. */
   .sheet-tabs {
-    display: flex;
     position: sticky;
     top: 0;
-    z-index: 4;
+    z-index: 5;
+    display: flex;
+    margin-top: 0.6rem;
     border: 2px solid var(--plum);
-    border-top-width: 1px;
-    border-radius: 0 0 var(--radius) var(--radius);
+    border-radius: var(--radius);
     overflow: hidden;
     background: var(--paper-raised);
   }
@@ -1730,15 +2367,19 @@ tr.on .feat-cell {
     min-height: 40px;
     border: 0;
     background: none;
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     font-weight: 700;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--plum);
     cursor: pointer;
   }
   .sheet-tabs button + button {
     border-left: 1px solid var(--rule);
+  }
+  .quickbar.show ~ .sheet-tabs {
+    top: var(--qb, 5.2rem);
+    border-radius: 0 0 var(--radius) var(--radius);
   }
   .sheet-tabs button[aria-selected="true"] {
     background: var(--plum);
@@ -1748,33 +2389,16 @@ tr.on .feat-cell {
     grid-template-columns: 1fr;
     margin-top: 0.6rem;
   }
-  .sheet[data-tab="gear"] .pane:not([data-pane="gear"]),
-  .sheet[data-tab="features"] .pane:not([data-pane="features"]),
+  .pane[data-pane="cards"] {
+    grid-template-columns: 1fr;
+  }
+  .sheet[data-tab="combat"] .pane:not([data-pane="combat"]),
+  .sheet[data-tab="character"] .pane:not([data-pane="character"]),
   .sheet[data-tab="cards"] .pane:not([data-pane="cards"]),
-  .sheet[data-tab="story"] .pane:not([data-pane="story"]) {
+  .sheet[data-tab="notes"] .pane:not([data-pane="notes"]) {
     display: none;
   }
-}
-
-/* Column widths for the pick tables, which are fixed-layout so a long feature cannot push them wide. */
-table.pick th:nth-child(1) {
-  width: 31%;
-}
-table.pick th:nth-child(2) {
-  width: 3.4rem;
-}
-table.pick th:nth-child(3) {
-  width: 4.6rem;
-}
-table.pick th:nth-child(4) {
-  width: 6.2rem;
-}
-table.pick.armor th:nth-child(2) {
-  width: 6.5rem;
-}
-table.pick.armor th:nth-child(3) {
-  width: 3.6rem;
-}
-table.pick.armor th:nth-child(4) {
-  width: auto;
+  .opts {
+    columns: 1;
+  }
 }

@@ -77,16 +77,26 @@ export function Track({
 export function Shield({
   label,
   stat,
+  signed: withSign,
+  className,
   children,
 }: {
-  label: string
+  label: ReactNode
   stat: Stat | null
+  signed?: boolean
+  className?: string
   children?: ReactNode
 }) {
+  const n = stat?.value ?? 0
   return (
-    <div className="stat-shield" title={stat ? explain(stat) : undefined}>
-      <span className="stat-label">{label}</span>
-      <span className="stat-num">{stat ? stat.value : '–'}</span>
+    <div
+      className={`shield${className ? ` ${className}` : ''}`}
+      title={stat ? explain(stat) : undefined}
+    >
+      <span className="shield-label">{label}</span>
+      <span className="shield-num">
+        {!stat ? '–' : withSign ? (n < 0 ? `−${-n}` : `+${n}`) : n}
+      </span>
       {children}
     </div>
   )
@@ -112,6 +122,67 @@ export function Md({ text, inline }: { text: string; inline?: boolean }) {
   const html = inline ? mdInline(text) : mdToHtml(text)
   const Tag = inline ? 'span' : 'div'
   return <Tag className="md" dangerouslySetInnerHTML={{ __html: html }} />
+}
+
+/**
+ * A domain card in the hand: the reference site's `.dcard` (level banner, recall
+ * badge, domain border, title, type) without the art panel or the fixed 5:7 shape.
+ */
+export function HandCard({
+  card,
+  on,
+  shut,
+  children,
+}: {
+  card: {
+    slug: string
+    name: string
+    domain: string
+    level: number
+    type: string
+    recallCost: number
+    text: string
+    source: { page: number }
+  }
+  on?: boolean
+  /** Folded to its title strip, as cards in the vault are until opened. */
+  shut?: boolean
+  children?: ReactNode
+}) {
+  return (
+    <article
+      className={`dcard hand${on ? ' on' : ''}${shut ? ' shut' : ''}`}
+      style={{ '--domain': `var(--domain-${card.domain})` } as React.CSSProperties}
+    >
+      <span className="dcard-level" title="Level">
+        <small>Lvl</small>
+        {card.level}
+      </span>
+      <span className="dcard-recall" title="Recall Cost">
+        {card.recallCost}
+        <span className="bolt" aria-hidden="true">
+          ⚡
+        </span>
+      </span>
+      <div className="dcard-title">
+        <h3>
+          <a href={`/domain-cards/${card.slug}/`}>{card.name}</a>
+        </h3>
+        <p className="dcard-type">
+          <DomainIcon domain={card.domain} /> {cap(card.domain)} {card.type}
+        </p>
+      </div>
+      {!shut && (
+        <div className="dcard-text">
+          <Md text={card.text} />
+        </div>
+      )}
+      <footer className="dcard-foot">
+        <span className="src">SRD p.{card.source.page}</span>
+        {children}
+      </footer>
+    </article>
+  )
 }
 
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)

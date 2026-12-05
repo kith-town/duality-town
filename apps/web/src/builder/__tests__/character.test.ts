@@ -7,6 +7,7 @@ import {
   derive,
   explain,
   gearMods,
+  type LevelUp,
   newCharacter,
   progress,
   setClass,
@@ -19,6 +20,15 @@ import {
   UNARMORED,
 } from '../character'
 import { find } from '../data'
+import {
+  advancementOptions,
+  applyLevelUp,
+  cardPool,
+  emptyLevelUp,
+  levelUpProblems,
+  lockedTraits,
+  undoLevel,
+} from '../leveling'
 
 const build = (patch: Partial<Character>): Character => ({ ...newCharacter('t'), ...patch })
 
@@ -159,5 +169,155 @@ describe('progress', () => {
     const c = build({ class: 'bard' })
     const marked = { ...c, play: { ...c.play, hp: 9, stress: 9, armor: 4 } }
     expect(clampPlay(marked).play).toMatchObject({ hp: 5, stress: 6, armor: 0 })
+  })
+})
+
+const hero = (): Character =>
+  build({
+    class: 'guardian',
+    subclass: 'stalwart',
+    ancestry: 'giant',
+    armor: 'chainmail-armor',
+    traits: { agility: 1, strength: 2, finesse: -1, instinct: 0, presence: 1, knowledge: 0 },
+    experiences: ['Bodyguard', 'Hold the Line'],
+    cards: ['bare-bones', 'whirlwind'],
+  })
+const level2: LevelUp = {
+  experience: 'Siege Veteran',
+  advancements: [
+    { kind: 'traits', tier: 2, traits: ['strength', 'agility'] },
+    { kind: 'hp', tier: 2 },
+  ],
+  card: 'forceful-push',
+}
+
+describe('levelling up', () => {
+  test('a draft lists what it still needs, in order', () => {
+    expect(levelUpProblems(hero(), emptyLevelUp())).toEqual([
+      'Name your new Experience',
+      'Choose two advancements',
+      'Pick this level’s domain card',
+    ])
+    expect(levelUpProblems(hero(), level2)).toEqual([])
+    expect(applyLevelUp(hero(), emptyLevelUp()).levels).toHaveLength(0)
+  })
+
+  test('level 2: achievement, advancements, thresholds and a card', () => {
+    const before = derive(hero())
+    const d = derive(applyLevelUp(hero(), level2))
+    expect([d.level, d.tier, d.proficiency]).toEqual([2, 2, 2])
+    expect(d.major.value).toBe(before.major.value + 1)
+    expect(d.severe.value).toBe(before.severe.value + 1)
+    expect(d.hp?.value).toBe((before.hp?.value ?? 0) + 1)
+    expect(d.traits.strength?.value).toBe(3)
+    expect(d.markedTraits).toEqual(['strength', 'agility'])
+    expect(d.experiences.map((e) => e.name)).toContain('Siege Veteran')
+    expect(d.loadout.map((k) => k.slug)).toContain('forceful-push')
+  })
+
+  test('raised traits stay locked until the next tier', () => {
+    const c = applyLevelUp(hero(), level2)
+    expect(lockedTraits(c, emptyLevelUp())).toEqual(['strength', 'agility'])
+    const l4 = {
+      ...c,
+      levels: [...c.levels, { advancements: [], card: null }, { advancements: [], card: null }],
+    }
+    // gaining level 5 enters tier 3, which clears the marks
+    expect(lockedTraits(l4, emptyLevelUp())).toEqual([])
+  })
+
+  test('slots run out per tier, and tier 3 options open at level 5', () => {
+    const c = applyLevelUp(hero(), level2)
+    const at3 = advancementOptions(c, emptyLevelUp())
+    expect(at3.every((o) => o.tier === 2)).toBe(true)
+    expect(at3.find((o) => o.kind === 'hp')).toMatchObject({ used: 1, slots: 2 })
+    expect(at3.some((o) => o.kind === 'proficiency')).toBe(false)
+    const l4 = {
+      ...c,
+      levels: [...c.levels, { advancements: [], card: null }, { advancements: [], card: null }],
+    }
+    const at5 = advancementOptions(l4, emptyLevelUp())
+    expect(at5.filter((o) => o.kind === 'proficiency').map((o) => o.tier)).toEqual([3])
+    const one: LevelUp = { advancements: [{ kind: 'hp', tier: 3 }], card: null }
+    expect(advancementOptions(l4, one).find((o) => o.kind === 'proficiency')?.blocked).toBe(
+      'Needs both picks',
+    )
+  })
+
+  test('the card pool is the class’s domains at the new level or lower, minus cards held', () => {
+    const pool = cardPool(hero(), emptyLevelUp())
+    expect(pool.every((k) => ['valor', 'blade'].includes(k.domain) && k.level <= 2)).toBe(true)
+    expect(pool.some((k) => k.slug === 'bare-bones')).toBe(false)
+  })
+
+  test('a subclass upgrade adds the next card, and a level can be undone', () => {
+    const c = applyLevelUp(hero(), level2)
+    const l4 = {
+      ...c,
+      levels: [...c.levels, { advancements: [], card: null }, { advancements: [], card: null }],
+    }
+    const l5 = applyLevelUp(l4, {
+      experience: 'Shield Wall',
+      advancements: [
+        { kind: 'subclass', tier: 3 },
+        { kind: 'evasion', tier: 3 },
+      ],
+      card: 'armorer',
+    })
+    const d = derive(l5)
+    expect(d.subclassCards.map((s) => s.stage)).toEqual(['Foundation', 'Specialization'])
+    expect([d.level, d.proficiency]).toEqual([5, 3])
+    expect(d.markedTraits).toEqual([])
+    expect(derive(undoLevel(l5)).level).toBe(4)
+  })
+
+  test('Bare Bones thresholds follow the tier', () => {
+    const c = { ...applyLevelUp(hero(), level2), armor: UNARMORED }
+    // tier 2: 11/24 base, +2 level, +1 Unwavering
+    expect([derive(c).major.value, derive(c).severe.value]).toEqual([14, 27])
+  })
+})
+
+describe('gear wording and draft checks', () => {
+  test('gear wording: Severe-only, bare "+1 Evasion" and all-traits features are applied', () => {
+    expect(
+      gearMods({ name: 'Brave', text: '−1 to Evasion; +3 to Severe damage threshold' }),
+    ).toEqual([
+      { target: 'evasion', value: -1, label: 'Brave' },
+      { target: 'severe', value: 3, label: 'Brave' },
+    ])
+    expect(
+      gearMods({ name: 'Flexible', text: '+1 Evasion; you can walk on walls.' })[0]?.target,
+    ).toBe('evasion')
+    expect(
+      gearMods({ name: 'Difficult', text: '−1 to all character traits and Evasion' }),
+    ).toHaveLength(7)
+    expect(gearMods({ name: 'Protective', text: '+1 to your Armor Score' })[0]?.target).toBe(
+      'armor',
+    )
+    expect(
+      gearMods({ name: 'x', text: 'You gain a −1 penalty to attack rolls for each step.' }),
+    ).toEqual([])
+  })
+
+  test('a draft cannot name one card twice, or hang a card on another advancement', () => {
+    const c = applyLevelUp(hero(), level2)
+    const pool = cardPool(c, emptyLevelUp()).map((k) => k.slug)
+    const twice: LevelUp = {
+      advancements: [
+        { kind: 'card', tier: 2, card: pool[0] },
+        { kind: 'hp', tier: 2 },
+      ],
+      card: pool[0] ?? null,
+    }
+    expect(levelUpProblems(c, twice)).toContain('The same domain card is chosen twice')
+    const smuggled: LevelUp = {
+      advancements: [
+        { kind: 'hp', tier: 2, card: 'adjust-reality' },
+        { kind: 'stress', tier: 2 },
+      ],
+      card: pool[0] ?? null,
+    }
+    expect(levelUpProblems(c, smuggled)).toContain('An advancement is not open at this level')
   })
 })

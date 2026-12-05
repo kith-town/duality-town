@@ -41,7 +41,7 @@ import {
   WEAPONS,
   type Weapon,
 } from './data'
-import { cap, DomainIcon, Mark, Md, Track } from './marks'
+import { cap, DomainIcon, HandCard, Mark, Md, Track } from './marks'
 import { href, updateCharacter } from './store'
 
 export type ExampleGroup = { group: string; items: string[] }
@@ -312,6 +312,7 @@ function FeatureList({ features }: { features: { name: string; text: string }[] 
 /* ---- 1 Class ---- */
 
 function ClassStep({ c, d, set }: StepProps) {
+  const [asking, setAsking] = useState<string | null>(null)
   const cls = d.cls
   const subs = SUBCLASSES.filter((s) => s.class === cls?.slug)
   return (
@@ -320,6 +321,13 @@ function ClassStep({ c, d, set }: StepProps) {
         title="Class and subclass"
         rule="Your class sets your domains, starting Evasion and Hit Points. Then take one of its two subclasses."
       />
+      {c.levels.length > 0 && (
+        <p className="notice inline" role="status">
+          {asking
+            ? `Choose ${CLASSES.find((k) => k.slug === asking)?.name} again to confirm: every level above 1 and its cards will be lost.`
+            : `This character is level ${d.level}. Choosing a different class takes them back to level 1.`}
+        </p>
+      )}
       <div className="tiles-pick">
         {CLASSES.map((k) => (
           <button
@@ -327,7 +335,12 @@ function ClassStep({ c, d, set }: StepProps) {
             type="button"
             className="tile"
             aria-pressed={c.class === k.slug}
-            onClick={() => set((x) => setClass(x, k.slug))}
+            onClick={() => {
+              if (c.levels.length > 0 && c.class !== k.slug && asking !== k.slug)
+                return setAsking(k.slug)
+              setAsking(null)
+              set((x) => setClass(x, k.slug))
+            }}
           >
             <span className="tile-name">{k.name}</span>
             <span className="tile-meta">
@@ -555,7 +568,6 @@ function TraitsStep({ c, d, set }: StepProps) {
 
 /* ---- 4 Gear ---- */
 
-const TIER1 = WEAPONS.filter((w) => w.tier === 1)
 const TRAIT_ABBR = (t: string) => (t === 'spellcast' ? 'Spell' : cap(t).slice(0, 3))
 const RANGE_ABBR: Record<string, string> = {
   Melee: 'Melee',
@@ -683,8 +695,9 @@ function GearStep({ c, d, set }: StepProps) {
     ((!trait || w.trait === trait) &&
       (!type || w.damage.type.includes(type)) &&
       (!hands || w.burden === hands))
-  const primaries = TIER1.filter((w) => w.slot === 'primary' && shown(w))
-  const secondaries = TIER1.filter((w) => w.slot === 'secondary' && shown(w))
+  const usable = WEAPONS.filter((w) => w.tier <= d.tier)
+  const primaries = usable.filter((w) => w.slot === 'primary' && shown(w))
+  const secondaries = usable.filter((w) => w.slot === 'secondary' && shown(w))
   const twoHanded = find.weapon(c.primary)?.burden === 'Two-Handed'
   const noOffhand = twoHanded || c.primary === UNARMED
   const items = classItems(d.cls)
@@ -765,7 +778,7 @@ function GearStep({ c, d, set }: StepProps) {
                 </tr>
               </thead>
               <tbody>
-                {ARMOR.filter((a) => a.tier === 1).map((a) => (
+                {ARMOR.filter((a) => a.tier <= d.tier).map((a) => (
                   <tr key={a.slug} className={c.armor === a.slug ? 'on' : undefined}>
                     <td className="name">
                       <button
@@ -923,6 +936,7 @@ function ExperiencesStep({ c, d, set, examples }: StepProps & { examples: Exampl
 /* ---- 6 Domain cards ---- */
 
 function CardsStep({ c, d, set }: StepProps) {
+  const fromLevels = c.levels.flatMap((l) => [l.card, ...l.advancements.map((a) => a.card)])
   if (!d.cls)
     return (
       <>
@@ -952,18 +966,25 @@ function CardsStep({ c, d, set }: StepProps) {
             <DomainIcon domain={domain} /> {cap(domain)}
           </h2>
           <div className="card-picks">
-            {DOMAIN_CARDS.filter((k) => k.domain === domain && k.level === 1).map((k) => (
-              <PickBox
-                key={k.slug}
-                domain={domain}
-                title={k.name}
-                meta={`${cap(k.type)} · Recall ${k.recallCost}`}
-                on={c.cards.includes(k.slug)}
-                onPick={() => set((x) => toggleCard(x, k.slug))}
-              >
-                <Md text={k.text} />
-              </PickBox>
-            ))}
+            {DOMAIN_CARDS.filter((k) => k.domain === domain && k.level === 1).map((k) => {
+              const later = fromLevels.includes(k.slug)
+              return (
+                <HandCard key={k.slug} card={k} on={later || c.cards.includes(k.slug)}>
+                  {later ? (
+                    <span className="hint">Taken when levelling up</span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="mini"
+                      aria-pressed={c.cards.includes(k.slug)}
+                      onClick={() => set((x) => toggleCard(x, k.slug))}
+                    >
+                      {c.cards.includes(k.slug) ? 'Chosen ✓' : 'Choose'}
+                    </button>
+                  )}
+                </HandCard>
+              )
+            })}
           </div>
         </div>
       ))}

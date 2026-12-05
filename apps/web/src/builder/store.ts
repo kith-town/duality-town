@@ -4,7 +4,7 @@
  * component and every tab sees the same list.
  */
 import { useSyncExternalStore } from 'react'
-import { type Character, clampPlay, newCharacter } from './character'
+import { type Character, clampPlay, newCharacter, upgrade } from './character'
 
 const KEY = 'duality.characters.v1'
 
@@ -15,7 +15,9 @@ function read(): Character[] {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? '[]')
     if (!Array.isArray(raw)) return []
-    return raw.filter((c): c is Character => c?.version === 1 && typeof c.id === 'string')
+    return raw
+      .filter((c): c is Character => c?.version === 1 && typeof c.id === 'string')
+      .map(upgrade)
   } catch {
     return []
   }
@@ -80,10 +82,12 @@ export type Route =
   | { view: 'roster' }
   | { view: 'sheet'; id: string }
   | { view: 'build'; id: string; step: string | undefined }
+  | { view: 'level'; id: string }
 
 function parse(hash: string): Route {
   const [, c, id, build, step] = hash.replace(/^#/, '').split('/')
   if (c !== 'c' || !id) return { view: 'roster' }
+  if (build === 'level') return { view: 'level', id }
   return build === 'build' ? { view: 'build', id, step } : { view: 'sheet', id }
 }
 
@@ -107,5 +111,6 @@ export function useRoute(): Route {
 export const href = {
   roster: '#/',
   sheet: (id: string) => `#/c/${id}`,
+  level: (id: string) => `#/c/${id}/level`,
   build: (id: string, step?: string) => `#/c/${id}/build${step ? `/${step}` : ''}`,
 }

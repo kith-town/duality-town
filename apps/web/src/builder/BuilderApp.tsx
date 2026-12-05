@@ -5,6 +5,7 @@
 import { useState } from 'react'
 import Builder, { type ExampleGroup } from './Builder'
 import { type Character, derive, REQUIRED_STEPS, stepsDone } from './character'
+import LevelUp from './LevelUp'
 import { Track } from './marks'
 import Sheet from './Sheet'
 import { createCharacter, deleteCharacter, href, useCharacters, useRoute } from './store'
@@ -24,10 +25,14 @@ export default function BuilderApp({ examples }: { examples: ExampleGroup[] }) {
         </p>
       </div>
     )
+  // Levelling up needs a finished level 1 character: send an unfinished one to its builder.
+  if (route.view === 'level' && stepsDone(c) < REQUIRED_STEPS.length)
+    return <Builder c={c} step={undefined} examples={examples} />
+  if (route.view === 'level') return <LevelUp key={`${c.id}-${c.levels.length}`} c={c} />
   return route.view === 'build' ? (
     <Builder c={c} step={route.step} examples={examples} />
   ) : (
-    <Sheet c={c} />
+    <Sheet key={c.id} c={c} />
   )
 }
 
@@ -71,7 +76,7 @@ function Roster({ characters }: { characters: Character[] }) {
                   <span className="roster-name">{c.name || 'Unnamed'}</span>
                   <span className="roster-line">
                     {[
-                      `Level ${c.level}`,
+                      `Level ${d.level}`,
                       d.cls?.name,
                       d.subclass?.name,
                       d.ancestryName,

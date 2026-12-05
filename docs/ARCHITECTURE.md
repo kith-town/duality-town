@@ -19,11 +19,15 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   loads it on first open). Output goes to `dist/client` (static assets) and
   `dist/server` (the Worker the Cloudflare adapter builds).
 - **Builder** (`apps/web/src/builder`, served at `/build/`): one React island (`client:only`) with
-  three views switched by the URL hash: the roster (`#/`), the builder (`#/c/<id>/build/<step>`) and
+  four views switched by the URL hash: the roster (`#/`), the builder (`#/c/<id>/build/<step>`),
+  level up (`#/c/<id>/level`) and
   the sheet (`#/c/<id>`). Characters are saved in the browser's localStorage (`store.ts`); there
   are no accounts yet. A character stores only choices and table state. `character.ts` derives
   Evasion, thresholds, slots and the rest from the SRD data, keeps the parts of each sum for the
-  tooltip, and is the only place a rule is written. Level 1 only. The symbols (`marks.tsx`) give
+  tooltip, and is the only place a rule is written. Levels are a list of level-ups (`leveling.ts` checks a draft and appends it); multiclassing and
+  cards that change the sheet when chosen are not built. The sheet is cards: each weapon, the armor,
+  the class, each subclass card, heritage and each domain card is the same object as on its reference
+  page. The symbols (`marks.tsx`) give
   each resource one shape: Hope a diamond, a Hit Point a rounded square, Stress a slanted box, an
   Armor Slot a shield, Proficiency a dot, gold a coin. Styles are in `builder/builder.css`.
 - **Gates** (`tools/check.ts`): biome, typecheck, reference validation, no tracked rules text,
