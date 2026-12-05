@@ -1,15 +1,40 @@
-/* Tokens first: the design threads' chosen style replaces these values. */
+/* Duality.town design tokens: style E "Hero's Sheet" (/mnt/project-files/design/design-spec.md).
+   League Spartan stands in for Eveleth Clean until a web licence is bought. */
+@import "@fontsource/league-spartan/800.css";
+@import "@fontsource/montserrat/400.css";
+@import "@fontsource/montserrat/600.css";
+@import "@fontsource/montserrat/700.css";
+@import "@fontsource/merriweather/400-italic.css";
+
 :root {
-  --dh-bg: #15121c;
-  --dh-surface: #1f1a29;
-  --dh-ink: #f3ecdf;
-  --dh-muted: #b9afc6;
-  --dh-hope: #e8b54a;
-  --dh-fear: #7b5bd6;
-  --dh-radius: 10px;
-  --dh-font-body: system-ui, sans-serif;
-  --dh-font-display: Georgia, "Times New Roman", serif;
-  color-scheme: dark;
+  --paper: #f5f0e4;
+  --paper-raised: #fffdf8;
+  --paper-sunk: #eae2d0;
+  --rule: #ddd3bd;
+  --ink: #241a33;
+  --ink-soft: #3d3350;
+  --ink-muted: #5e5470;
+  --plum: #2e2147;
+  --plum-tint: #c5bbda;
+  --gold: #e8c36a;
+  --teal: #0f6b70;
+
+  --domain-arcana: #7b4fd6;
+  --domain-blade: #c4372f;
+  --domain-bone: #8c939e;
+  --domain-codex: #2f6fd0;
+  --domain-grace: #d6479a;
+  --domain-midnight: #4a4f78;
+  --domain-sage: #3f9b58;
+  --domain-splendor: #d9a520;
+  --domain-valor: #e0782a;
+  /* Dread is not in the spec yet: plum until it is chosen. */
+  --domain-dread: #2e2147;
+
+  --font-heading: "League Spartan", "Eveleth Clean", sans-serif;
+  --font-body: "Montserrat", system-ui, sans-serif;
+  --font-flavour: "Merriweather", Georgia, serif;
+  --radius: 10px;
 }
 
 * {
@@ -17,17 +42,51 @@
 }
 body {
   margin: 0;
-  background: var(--dh-bg);
-  color: var(--dh-ink);
-  font-family: var(--dh-font-body);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
   line-height: 1.55;
 }
 a {
-  color: var(--dh-hope);
+  color: var(--teal);
 }
 h1,
 h2,
 h3 {
-  font-family: var(--dh-font-display);
-  line-height: 1.2;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 1.15;
+  color: var(--plum);
+}
+
+/* Box: 2px plum border, plum header strip with an uppercase label. */
+.box {
+  border: 2px solid var(--plum);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+  overflow: hidden;
+}
+.box > .box-label {
+  background: var(--plum);
+  color: var(--paper-raised);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 6px 12px;
+}
+.box.hope > .box-label {
+  background: var(--gold);
+  color: var(--plum);
+}
+
+/* A Domain icon, recoloured by mask: <span class="domain-icon" style="--icon:url(/domains/sage.png);--domain:var(--domain-sage)"> */
+.domain-icon {
+  display: inline-block;
+  width: 1.5em;
+  height: 1.5em;
+  background: var(--domain, currentColor);
+  mask: var(--icon) center / contain no-repeat;
+  vertical-align: middle;
 }

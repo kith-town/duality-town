@@ -2,13 +2,67 @@
 import { all } from 'daggerheart-reference'
 import Base from '../layouts/Base.astro'
 import { SECTIONS } from '../lib/collections'
+
+const DOMAINS = [
+  'arcana',
+  'blade',
+  'bone',
+  'codex',
+  'dread',
+  'grace',
+  'midnight',
+  'sage',
+  'splendor',
+  'valor',
+]
 ---
-<Base title="SRD reference">
+<Base title="SRD and Character Manager">
   <h1>Duality.town</h1>
-  <p>A searchable, linkable reference for the Daggerheart™ Compatible System Reference Document 2.0: every rule, card and stat block.</p>
-  <ul class="sections">
-    {SECTIONS.map(({ collection, title }) => (
-      <li><a href={`/${collection}/`}>{title}</a> <span>({all(collection).length})</span></li>
+  <p class="lede">
+    A searchable, linkable reference for the Daggerheart™ Compatible System Reference Document 2.0:
+    every rule, card and stat block.
+  </p>
+  <section class="box">
+    <div class="box-label">Reference</div>
+    <ul class="sections">
+      {SECTIONS.map(({ collection, title }) => (
+        <li><a href={`/${collection}/`}>{title}</a> <span>({all(collection).length})</span></li>
+      ))}
+    </ul>
+  </section>
+  <ul class="domains" aria-label="Domains">
+    {DOMAINS.map((d) => (
+      <li>
+        <span class="domain-icon" style={`--icon:url(/domains/${d}.png);--domain:var(--domain-${d})`}></span>
+        {d}
+      </li>
     ))}
   </ul>
 </Base>
+
+<style>
+  .lede {
+    font-family: var(--font-flavour);
+    font-style: italic;
+    color: var(--ink-soft);
+  }
+  .sections {
+    padding: 1rem 2rem;
+    margin: 0;
+  }
+  .domains {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
+    list-style: none;
+    padding: 0;
+    margin-top: 2rem;
+    text-transform: capitalize;
+    font-weight: 600;
+  }
+  .domains .domain-icon {
+    width: 2rem;
+    height: 2rem;
+    margin-right: 0.35rem;
+  }
+</style>

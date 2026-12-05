@@ -13,6 +13,13 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
 - **Gates** (`tools/check.ts`): biome, typecheck, reference validation, no tracked rules text,
   tests, build. `bun run check`, pre-push (`--fast`) and CI run the one list.
 
+## Design
+
+Style E "Hero's Sheet" from the design spec (project files `design/design-spec.md`): tokens in
+`apps/web/src/styles/global.css`, the split-d12 icon as `public/favicon.svg`, League Spartan as the
+stand-in for Eveleth Clean, Montserrat and Merriweather from `@fontsource`. Domain icons are CSS
+masks (`.domain-icon`) recoloured with the `--domain-*` tokens.
+
 ## Cloudflare
 
 - One Worker, `duality-town`, on Workers Static Assets, routed to `duality.town` and

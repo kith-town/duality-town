@@ -5,7 +5,10 @@ interface Props {
   title: string
   description?: string
 }
-const { title, description = 'A community SRD reference. Daggerheart™ Compatible.' } = Astro.props
+const {
+  title,
+  description = 'An unofficial rules reference built on the Daggerheart™ Compatible System Reference Document 2.0.',
+} = Astro.props
 ---
 <!doctype html>
 <html lang="en">
@@ -18,26 +21,109 @@ const { title, description = 'A community SRD reference. Daggerheart™ Compatib
   </head>
   <body>
     <header class="site-header">
-      <a href="/">Duality.town</a>
+      <div class="inner">
+        <a class="lockup" href="/">
+          <img src="/favicon.svg" alt="" width="36" height="36" />
+          <span>DUALITY<span class="tld">.TOWN</span></span>
+        </a>
+        <nav>
+          <a href="/">Reference</a>
+          <span class="soon" title="Coming later">Builder</span>
+          <span class="soon" title="Coming later">Campaigns</span>
+        </nav>
+      </div>
     </header>
+    <p class="compat">
+      Daggerheart™ Compatible. An unofficial rules reference built on the Daggerheart System Reference
+      Document 2.0.
+    </p>
     <main>
       <slot />
     </main>
     <footer class="site-footer">
-      <p>
-        Unofficial fan site, not affiliated with or endorsed by Darrington Press or Critical Role.
-        Daggerheart™ Compatible. This product includes materials from the Daggerheart System
-        Reference Document 2.0, © Critical Role, LLC. under the terms of the Darrington Press
-        Community Gaming (DPCGL) License. More information can be found at
-        <a href="https://www.daggerheart.com">https://www.daggerheart.com</a>. There are no previous
-        modifications by others. See <a href="/license/">License</a>.
-      </p>
+      <div class="inner">
+        <p>
+          This product includes materials from the Daggerheart System Reference Document 2.0, © Critical
+          Role, LLC. under the terms of the Darrington Press Community Gaming (DPCGL) License. More
+          information can be found at <a href="https://www.daggerheart.com">https://www.daggerheart.com</a>.
+          There are no previous modifications by others.
+        </p>
+        <p>
+          Duality.town is an independent fan project. It is not endorsed or sponsored by, or associated
+          with, Darrington Press or Critical Role.
+        </p>
+        <nav><a href="/license/">License</a></nav>
+      </div>
     </footer>
   </body>
 </html>
 
 <style>
-  .site-header, main, .site-footer { max-width: 72rem; margin: 0 auto; padding: 1rem 1.25rem; }
-  .site-header a { font-family: var(--dh-font-display); font-size: 1.4rem; text-decoration: none; }
-  .site-footer { color: var(--dh-muted); font-size: 0.85rem; }
+  .inner,
+  main,
+  .compat {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 0 1.25rem;
+  }
+  .site-header {
+    background: var(--plum);
+    border-bottom: 4px solid var(--gold);
+  }
+  .site-header .inner {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    min-height: 64px;
+  }
+  .lockup {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--paper-raised);
+    text-decoration: none;
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.4rem;
+  }
+  .lockup .tld {
+    opacity: 0.75;
+  }
+  nav {
+    display: flex;
+    gap: 1.25rem;
+  }
+  .site-header nav a,
+  .site-header nav .soon {
+    color: var(--plum-tint);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .site-header nav a:hover {
+    color: var(--gold);
+  }
+  .soon {
+    opacity: 0.6;
+  }
+  .compat {
+    background: var(--paper-sunk);
+    max-width: none;
+    text-align: center;
+    padding: 0.5rem 1.25rem;
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+  }
+  main {
+    padding-block: 2rem;
+  }
+  .site-footer {
+    background: var(--plum);
+    color: var(--plum-tint);
+    font-size: 0.85rem;
+    padding-block: 1.5rem;
+  }
+  .site-footer a {
+    color: var(--gold);
+  }
 </style>

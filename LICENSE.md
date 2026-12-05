@@ -26,7 +26,10 @@ summary.
 What this means for contributors:
 
 - Only text that appears in the SRD may go in `packages/daggerheart-reference/data/`.
-- No Darrington Press or Critical Role logos, art, maps, card frames or trade dress.
+- No Darrington Press or Critical Role logos, art, maps, card frames or trade dress (§1.5).
+  The one exception is the ten Domain icons, which are part of SRD 2.0 (§1.6). They are in
+  `apps/web/public/domains/`, cropped from SRD p.7 in `DhSRD/dh-rules` (`srd/images/domains/`)
+  with their alpha strengthened so they can be recoloured.
 - "Daggerheart" (a Name Mark) never in a title, chapter title, logo or front page; in
   descriptive text always as "Daggerheart™ Compatible" (§2.5).
 - Websites and apps are not a listed Permitted Format (§1.9): written permission from Darrington
