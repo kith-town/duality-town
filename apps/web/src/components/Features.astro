@@ -1,0 +1,22 @@
+---
+import type { Feature } from 'daggerheart-reference'
+import Md from './Md.astro'
+
+interface Props {
+  features: Feature[]
+}
+const { features } = Astro.props
+---
+<div class="features">
+  {features.map((f) => (
+    <div class="feature">
+      {f.name && (
+        <p class="feature-name">
+          {f.name}
+          {f.kind && <span class={`tag tag-${f.kind}`}>{f.kind}</span>}
+        </p>
+      )}
+      <Md text={f.text} />
+    </div>
+  ))}
+</div>

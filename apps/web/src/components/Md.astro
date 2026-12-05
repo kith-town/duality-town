@@ -1,0 +1,10 @@
+---
+import { md, mdInline } from '../lib/md'
+
+interface Props {
+  text: string
+  inline?: boolean
+}
+const { text, inline = false } = Astro.props
+---
+{inline ? <span set:html={mdInline(text)} /> : <div class="md" set:html={md(text)} />}

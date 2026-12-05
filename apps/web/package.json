@@ -17,6 +17,7 @@
     "@fontsource/merriweather": "5.3.0",
     "@fontsource/montserrat": "5.3.0",
     "daggerheart-reference": "workspace:*",
+    "marked": "18.4.0",
     "react": "catalog:",
     "react-dom": "catalog:"
   },

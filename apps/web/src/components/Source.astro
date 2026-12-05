@@ -1,0 +1,7 @@
+---
+interface Props {
+  source: { book: string; page: number }
+}
+const { source } = Astro.props
+---
+<p class="source">{source.book}, p. {source.page}</p>
