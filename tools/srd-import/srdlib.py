@@ -148,6 +148,8 @@ def paragraphs(lines, gap=3.5):
             p = cur[-1]
             if BULLET.match(l.text) or is_label_start(l) or l.kind != 'P' or p.kind != 'P':
                 new = True
+            elif BULLET.match(cur[0].text) and l.page == p.page and l.y0 > p.y0 and cur[0].x0 - 10 < l.x0 < cur[0].x0 - 1:
+                new = True  # back out to the margin after a bullet: a new paragraph, not a wrapped bullet
             elif all_ital(l) and not all_ital(p) and p.text.rstrip().endswith(('.', '?', '!', ')')):
                 new = True
             elif l.page != p.page or l.y0 < p.y0 - 5 or abs(l.x0 - p.x0) > 60:

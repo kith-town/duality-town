@@ -400,7 +400,7 @@
     "level": 5,
     "type": "ability",
     "recallCost": 1,
-    "text": "When you critically succeed on an attack, you can **spend up to 3 Hope** and choose one of the following options for each Hope spent:\n\n- You clear a Hit Point.\n- You clear an Armor Slot.\n- The target must mark an additional Hit Point. You can’t choose the same option more than once."
+    "text": "When you critically succeed on an attack, you can **spend up to 3 Hope** and choose one of the following options for each Hope spent:\n\n- You clear a Hit Point.\n- You clear an Armor Slot.\n- The target must mark an additional Hit Point.\n\nYou can’t choose the same option more than once."
   },
   {
     "slug": "vitality",
@@ -413,7 +413,7 @@
     "level": 5,
     "type": "ability",
     "recallCost": 0,
-    "text": "When you choose this card, permanently gain two of the following benefits:\n\n- One Stress slot\n- One Hit Point slot\n- +2 bonus to your damage thresholds Then place this card in your vault permanently."
+    "text": "When you choose this card, permanently gain two of the following benefits:\n\n- One Stress slot\n- One Hit Point slot\n- +2 bonus to your damage thresholds\n\nThen place this card in your vault permanently."
   },
   {
     "slug": "battlehardened",
@@ -608,7 +608,7 @@
     "level": 2,
     "type": "ability",
     "recallCost": 1,
-    "text": "After a long rest, place a number of tokens equal to your Knowledge on this card (minimum 1). The first time you move within Close range of an adversary and make an attack against them, you can spend one token to choose one of the following options:\n\n- You make the attack with advantage.\n- You clear a Stress on an ally within Melee range of the adversary.\n- You add a **d8** to your damage roll. When you take a long rest, clear all unspent tokens."
+    "text": "After a long rest, place a number of tokens equal to your Knowledge on this card (minimum 1). The first time you move within Close range of an adversary and make an attack against them, you can spend one token to choose one of the following options:\n\n- You make the attack with advantage.\n- You clear a Stress on an ally within Melee range of the adversary.\n- You add a **d8** to your damage roll.\n\nWhen you take a long rest, clear all unspent tokens."
   },
   {
     "slug": "brace",
@@ -673,7 +673,7 @@
     "level": 5,
     "type": "ability",
     "recallCost": 1,
-    "text": "When observing a creature, you can make an **Instinct Roll** against them. On a success, **spend a Hope** and ask the GM for one set of information about the target from the following options:\n\n- Their unmarked Hit Points and Stress.\n- Their Difficulty and damage thresholds.\n- Their tactics and standard attack damage dice.\n- Their features and Experiences. Additionally on a success, you can **mark a Stress** to remove a Fear from the GM’s Fear Pool."
+    "text": "When observing a creature, you can make an **Instinct Roll** against them. On a success, **spend a Hope** and ask the GM for one set of information about the target from the following options:\n\n- Their unmarked Hit Points and Stress.\n- Their Difficulty and damage thresholds.\n- Their tactics and standard attack damage dice.\n- Their features and Experiences.\n\nAdditionally on a success, you can **mark a Stress** to remove a Fear from the GM’s Fear Pool."
   },
   {
     "slug": "signature-move",
@@ -959,7 +959,7 @@
     "level": 5,
     "type": "spell",
     "recallCost": 2,
-    "text": "Once per long rest, you can instantly teleport yourself and any number of willing targets within Close range to a place you’ve been before. Choose one of the following options, then make a **Spellcast Roll (16)**:\n\n- If you know the place very well, gain a +3 bonus.\n- If you’ve visited the place frequently, gain a +1 bonus.\n- If you’ve visited the place infrequently, gain no modifier.\n- If you’ve only been there once, gain a −2 penalty. On a success, you appear where you were intending to go. On a failure, you appear off course, with the range of failure determining how far off course."
+    "text": "Once per long rest, you can instantly teleport yourself and any number of willing targets within Close range to a place you’ve been before. Choose one of the following options, then make a **Spellcast Roll (16)**:\n\n- If you know the place very well, gain a +3 bonus.\n- If you’ve visited the place frequently, gain a +1 bonus.\n- If you’ve visited the place infrequently, gain no modifier.\n- If you’ve only been there once, gain a −2 penalty.\n\nOn a success, you appear where you were intending to go. On a failure, you appear off course, with the range of failure determining how far off course."
   },
   {
     "slug": "banish",
@@ -1102,7 +1102,7 @@
     "level": 1,
     "type": "spell",
     "recallCost": 1,
-    "text": "Make a **Spellcast Roll** against a target within Far range. On a success:\n\n- On a roll with Hope, deal **d6+1** magic damage using your Proficiency. On a roll with Fear, deal **d10+1** magic damage using your Proficiency.\n- The target’s next successful attack deals half damage. On a failure, you must spend a Hope or mark a Stress."
+    "text": "Make a **Spellcast Roll** against a target within Far range. On a success:\n\n- On a roll with Hope, deal **d6+1** magic damage using your Proficiency. On a roll with Fear, deal **d10+1** magic damage using your Proficiency.\n- The target’s next successful attack deals half damage.\n\nOn a failure, you must spend a Hope or mark a Stress."
   },
   {
     "slug": "umbral-veil",
@@ -1401,7 +1401,7 @@
     "level": 1,
     "type": "ability",
     "recallCost": 1,
-    "text": "Your speech is imbued with power. After a long rest, place a number of tokens on this card equal to your Presence. When you speak with an ally, you can spend a token from this card to give them one benefit from the following options:\n\n- Your ally clears a Stress.\n- Your ally clears a Hit Point.\n- Your ally gains a Hope. When you take a long rest, clear all unspent tokens."
+    "text": "Your speech is imbued with power. After a long rest, place a number of tokens on this card equal to your Presence. When you speak with an ally, you can spend a token from this card to give them one benefit from the following options:\n\n- Your ally clears a Stress.\n- Your ally clears a Hit Point.\n- Your ally gains a Hope.\n\nWhen you take a long rest, clear all unspent tokens."
   },
   {
     "slug": "tell-no-lies",
@@ -1921,7 +1921,7 @@
     "level": 1,
     "type": "ability",
     "recallCost": 0,
-    "text": "When you’re tracking a specific creature or group of creatures based on signs of their passage, you can **spend any number of Hope** and ask the GM that many questions from the following list.\n\n- What direction did they go?\n- How long ago did they pass through?\n- What were they doing in this location?\n- How many of them were here? When you encounter creatures you’ve tracked in this way, gain a +1 bonus to your Evasion against them."
+    "text": "When you’re tracking a specific creature or group of creatures based on signs of their passage, you can **spend any number of Hope** and ask the GM that many questions from the following list.\n\n- What direction did they go?\n- How long ago did they pass through?\n- What were they doing in this location?\n- How many of them were here?\n\nWhen you encounter creatures you’ve tracked in this way, gain a +1 bonus to your Evasion against them."
   },
   {
     "slug": "natures-tongue",
@@ -2012,7 +2012,7 @@
     "level": 4,
     "type": "spell",
     "recallCost": 1,
-    "text": "Make a **Spellcast Roll** against a target within Close range and choose one of the following options:\n\n- You pull the target into Melee range or pull yourself into Melee range of them.\n- You constrict the target and force them to mark 2 Stress.\n- All adversaries between you and the target must succeed on a Reaction Roll (13) or be hit by vines, taking **3d6+2** physical damage. On a success, vines reach out from your hands, causing the chosen effect and temporarily *Restraining* the target."
+    "text": "Make a **Spellcast Roll** against a target within Close range and choose one of the following options:\n\n- You pull the target into Melee range or pull yourself into Melee range of them.\n- You constrict the target and force them to mark 2 Stress.\n- All adversaries between you and the target must succeed on a Reaction Roll (13) or be hit by vines, taking **3d6+2** physical damage.\n\nOn a success, vines reach out from your hands, causing the chosen effect and temporarily *Restraining* the target."
   },
   {
     "slug": "healing-field",
@@ -2116,7 +2116,7 @@
     "level": 8,
     "type": "spell",
     "recallCost": 2,
-    "text": "Make a **Spellcast Roll (13)**. On a success, **spend any number of Hope** to create an equal number of small forest sprites who appear at points you choose within Far range, providing the following benefits:\n\n- Your allies gain a +3 bonus to attack rolls against adversaries within Melee range of a sprite.\n- An ally who marks an Armor Slot while within Melee range of a sprite can mark an additional Armor Slot. A sprite vanishes after granting a benefit or taking any damage."
+    "text": "Make a **Spellcast Roll (13)**. On a success, **spend any number of Hope** to create an equal number of small forest sprites who appear at points you choose within Far range, providing the following benefits:\n\n- Your allies gain a +3 bonus to attack rolls against adversaries within Melee range of a sprite.\n- An ally who marks an Armor Slot while within Melee range of a sprite can mark an additional Armor Slot.\n\nA sprite vanishes after granting a benefit or taking any damage."
   },
   {
     "slug": "rejuvenation-barrier",
@@ -2168,7 +2168,7 @@
     "level": 10,
     "type": "spell",
     "recallCost": 2,
-    "text": "**Mark a Stress** to transform into a hulking nature spirit, gaining the following benefits:\n\n- When you succeed on an attack or Spellcast Roll, gain a +10 bonus to the damage roll.\n- When you deal enough damage to defeat a creature within Close range, you absorb them and clear an Armor Slot.\n- You can’t be *Restrained*. Before you make an action roll, you must **spend a Hope**. If you can’t, you revert to your normal form."
+    "text": "**Mark a Stress** to transform into a hulking nature spirit, gaining the following benefits:\n\n- When you succeed on an attack or Spellcast Roll, gain a +10 bonus to the damage roll.\n- When you deal enough damage to defeat a creature within Close range, you absorb them and clear an Armor Slot.\n- You can’t be *Restrained*.\n\nBefore you make an action roll, you must **spend a Hope**. If you can’t, you revert to your normal form."
   },
   {
     "slug": "tempest",

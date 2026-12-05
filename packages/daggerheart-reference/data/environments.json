@@ -57,7 +57,7 @@
       {
         "name": "Labyrinth",
         "kind": "passive",
-        "text": "The party must complete a Progress Countdown (4) to find their way through the mines. Each time a PC rolls with Hope while finding their way through, they discover one of the curiosities below.\n\n- An unmined vein of precious metals or gemstones\n- Various mining tools, including a broken (but mendable) mine cart made of adamantine\n- Psychic echoes of the miners’ tragic end\n- The desiccated corpses of miners who lost their way in the tunnels\n- Tattered remnants of darkweave spider silk *What did miners previously extract here? Who in the party knows how to navigate below ground? What are the PCs most afraid might happen to them down here?*"
+        "text": "The party must complete a Progress Countdown (4) to find their way through the mines. Each time a PC rolls with Hope while finding their way through, they discover one of the curiosities below.\n\n- An unmined vein of precious metals or gemstones\n- Various mining tools, including a broken (but mendable) mine cart made of adamantine\n- Psychic echoes of the miners’ tragic end\n- The desiccated corpses of miners who lost their way in the tunnels\n- Tattered remnants of darkweave spider silk\n\n*What did miners previously extract here? Who in the party knows how to navigate below ground? What are the PCs most afraid might happen to them down here?*"
       },
       {
         "name": "Into the Spider’s Web",
@@ -243,7 +243,7 @@
       {
         "name": "The Climb",
         "kind": "passive",
-        "text": "Climbing up the cliffside uses a Progress Countdown (12). It ticks down according to the following criteria when the PCs make an action roll to climb:\n\n- **Critical Success:** Tick down 3\n- **Success with Hope:** Tick down 2\n- **Success with Fear:** Tick down 1\n- **Failure with Hope:** No advancement\n- **Failure with Fear:** Tick up 1 When the countdown triggers, the party has made it to the top of the cliff .\n\n*What strange formations are the stones arranged in? What ominous warnings did previous adventurers leave?*"
+        "text": "Climbing up the cliffside uses a Progress Countdown (12). It ticks down according to the following criteria when the PCs make an action roll to climb:\n\n- **Critical Success:** Tick down 3\n- **Success with Hope:** Tick down 2\n- **Success with Fear:** Tick down 1\n- **Failure with Hope:** No advancement\n- **Failure with Fear:** Tick up 1\n\nWhen the countdown triggers, the party has made it to the top of the cliff .\n\n*What strange formations are the stones arranged in? What ominous warnings did previous adventurers leave?*"
       },
       {
         "name": "Pitons Left Behind",
@@ -423,7 +423,7 @@
       {
         "name": "What’s the Talk of the Town?",
         "kind": "passive",
-        "text": "A PC can ask the bartender, staff , or patrons about local events, rumors, and potential work with a Presence Roll. On a success, they can pick two of the below details to learn—or three if they critically succeed. On a failure, they can pick one and mark a Stress as the local carries on about something irrelevant.\n\n- A fascinating rumor with a connection to a PC’s background\n- A promising job for the party involving a nearby threat or situation\n- Local folklore that relates to something they’ve seen\n- Town gossip that hints at a community problem *Who has what kind of information? What gossip do the locals start spreading about the PCs?*"
+        "text": "A PC can ask the bartender, staff , or patrons about local events, rumors, and potential work with a Presence Roll. On a success, they can pick two of the below details to learn—or three if they critically succeed. On a failure, they can pick one and mark a Stress as the local carries on about something irrelevant.\n\n- A fascinating rumor with a connection to a PC’s background\n- A promising job for the party involving a nearby threat or situation\n- Local folklore that relates to something they’ve seen\n- Town gossip that hints at a community problem\n\n*Who has what kind of information? What gossip do the locals start spreading about the PCs?*"
       },
       {
         "name": "Sing For Your Supper",
