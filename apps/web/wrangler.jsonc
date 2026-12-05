@@ -9,11 +9,16 @@
   "compatibility_flags": ["nodejs_compat"],
   "assets": { "directory": "./dist/client", "binding": "ASSETS" },
 
-  // The zone is on this Cloudflare account (registered there). `www` is
-  // attached so a Redirect Rule can 301 it to the apex.
+  // `www` is attached so a Redirect Rule can 301 it to the apex.
+  // daggerheart.town, the first name (registered on this account), is attached
+  // for the same reason: its zone's Redirect Rule 301s every path to
+  // https://duality.town, so nothing is ever served under the Daggerheart Name
+  // Mark (DPCGL §2.5). The rules live in the dashboard (docs/ARCHITECTURE.md).
   "routes": [
     { "pattern": "duality.town", "custom_domain": true },
-    { "pattern": "www.duality.town", "custom_domain": true }
+    { "pattern": "www.duality.town", "custom_domain": true },
+    { "pattern": "daggerheart.town", "custom_domain": true },
+    { "pattern": "www.daggerheart.town", "custom_domain": true }
   ],
   "workers_dev": true,
   "observability": { "enabled": true }
