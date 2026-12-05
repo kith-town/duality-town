@@ -11,11 +11,16 @@
       "types": "./lib/index.ts",
       "default": "./lib/index.ts"
     },
+    "./api": {
+      "types": "./lib/api.ts",
+      "default": "./lib/api.ts"
+    },
     "./data/*": "./data/*"
   },
   "scripts": {
     "validate": "bun tools/validate.ts",
-    "test": "bun test"
+    "test": "bun test",
+    "api:contract": "bun tools/api-contract.ts"
   },
   "license": "SEE LICENSE IN ../../LICENSE.md",
   "dependencies": {

@@ -1,0 +1,399 @@
+{
+  "rules": {
+    "required": ["body", "chapter", "name", "order", "slug", "source"],
+    "properties": {
+      "body": "string",
+      "chapter": "string",
+      "name": "string",
+      "order": "integer",
+      "slug": "string",
+      "source": {
+        "required": ["book", "page"],
+        "properties": {
+          "book": "string",
+          "page": "integer"
+        }
+      }
+    }
+  },
+  "domains": {
+    "required": ["description", "name", "slug", "source"],
+    "properties": {
+      "description": "string",
+      "name": "string",
+      "slug": "string",
+      "source": {
+        "required": ["book", "page"],
+        "properties": {
+          "book": "string",
+          "page": "integer"
+        }
+      }
+    }
+  },
+  "domain-cards": {
+    "required": ["domain", "level", "name", "recallCost", "slug", "source", "text", "type"],
+    "properties": {
+      "domain": "string",
+      "level": "integer",
+      "name": "string",
+      "recallCost": "integer",
+      "slug": "string",
+      "source": {
+        "required": ["book", "page"],
+        "properties": {
+          "book": "string",
+          "page": "integer"
+        }
+      },
+      "text": "string",
+      "type": "string"
+    }
+  },
+  "classes": {
+    "required": [
+      "backgroundQuestions",
+      "classFeatures",
+      "classItems",
+      "connections",
+      "description",
+      "domains",
+      "hopeFeature",
+      "name",
+      "slug",
+      "source",
+      "startingEvasion",
+      "startingHitPoints",
+      "subclasses"
+    ],
+    "properties": {
+      "backgroundQuestions": "array",
+      "classFeatures": "array",
+      "classItems": "string",
+      "connections": "array",
+      "description": "string",
+      "domains": "array",
+      "hopeFeature": {
+        "required": ["name", "text"],
+        "properties": {
+          "kind": "string",
+          "name": "string",
+          "text": "string"
+        }
+      },
+      "name": "string",
+      "sections": "array",
+      "slug": "string",
+      "source": {
+        "required": ["book", "page"],
+        "properties": {
+          "book": "string",
+          "page": "integer"
+        }
+      },
+      "startingEvasion": "integer",
+      "startingHitPoints": "integer",
+      "subclasses": "array"
+    }
+  },
+  "subclasses": {
+    "required": [
+      "class",
+      "description",
+      "foundation",
+      "mastery",
+      "name",
+      "slug",
+      "source",
+      "specialization"
+    ],
+    "properties": {
+      "class": "string",
+      "description": "string",
+      "foundation": "array",
+      "mastery": "array",
+      "name": "string",
+      "slug": "string",
+      "source": {
+        "required": ["book", "page"],
+        "properties": {
+          "book": "string",
+          "page": "integer"
+        }
+      },
+      "specialization": "array",
+      "spellcastTrait": "string"
+    }
+  },
+  "beastforms": {
+    "required": ["examples", "features", "name", "slug", "source", "tier"],
+    "properties": {
+      "advantages": "array",
+      "attack": {
+        "required": ["damage", "damageType", "range", "trait"],
+        "properties": {
+          "damage": "string",
+          "damageType": "string",
+          "range": "string",
+          "trait": "string"
+        }
+      },
+      "evasionBonus": "integer",
+      "examples": "string",
+      "features": "array",
+      "name": "string",
+      "slug": "string",
+      "source": {
+        "required": ["book", "page"],
+        "properties": {
+          "book": "string",
+          "page": "integer"
+        }
+      },
+      "tier": "integer",
+      "traitBonus": {
+        "required": ["bonus", "trait"],
+        "properties": {
+          "bonus": "integer",
+          "trait": "string"
+        }
+      }
+    }
+  },
+  "ancestries": {
+    "required": ["description", "features", "name", "slug", "source"],
+    "properties": {
+      "description": "string",
+      "features": "array",
+      "name": "string",
+      "slug": "string",
+      "source": {
+        "required": ["book", "page"],
+        "properties": {
+          "book": "string",
+          "page": "integer"
+        }
+      },
+      "variantOf": "string"
+    }
+  },
+  "communities": {
+    "required": ["adjectives", "description", "features", "name", "slug", "source"],
+    "properties": {
+      "adjectives": "array",
+      "description": "string",
+      "features": "array",
+      "name": "string",
+      "slug": "string",
+      "source": {
+        "required": ["book", "page"],
+        "properties": {
+          "book": "string",
+          "page": "integer"
+        }
+      }
+    }
+  },
+  "transformations": {
+    "required": ["description", "features", "name", "questions", "slug", "source"],
+    "properties": {
+      "description": "string",
+      "features": "array",
+      "name": "string",
+      "questions": "array",
+      "slug": "string",
+      "source": {
+        "required": ["book", "page"],
+        "properties": {
+          "book": "string",
+          "page": "integer"
+        }
+      }
+    }
+  },
+  "weapons": {
+    "required": [
+      "burden",
+      "damage",
+      "feature",
+      "name",
+      "range",
+      "slot",
+      "slug",
+      "source",
+      "tier",
+      "trait"
+    ],
+    "properties": {
+      "burden": "string",
+      "damage": {
+        "required": ["dice", "type"],
+        "properties": {
+          "dice": "string",
+          "type": "string"
+        }
+      },
+      "feature": "anyOf",
+      "name": "string",
+      "range": "string",
+      "slot": "string",
+      "slug": "string",
+      "source": {
+        "required": ["book", "page"],
+        "properties": {
+          "book": "string",
+          "page": "integer"
+        }
+      },
+      "tier": "integer",
+      "trait": "anyOf",
+      "wheelchair": "string"
+    }
+  },
+  "armor": {
+    "required": ["baseScore", "feature", "name", "slug", "source", "thresholds", "tier"],
+    "properties": {
+      "baseScore": "integer",
+      "feature": "anyOf",
+      "name": "string",
+      "slug": "string",
+      "source": {
+        "required": ["book", "page"],
+        "properties": {
+          "book": "string",
+          "page": "integer"
+        }
+      },
+      "thresholds": {
+        "required": ["major", "severe"],
+        "properties": {
+          "major": "integer",
+          "severe": "integer"
+        }
+      },
+      "tier": "integer"
+    }
+  },
+  "items": {
+    "required": ["coreSet", "name", "roll", "slug", "source", "text"],
+    "properties": {
+      "coreSet": "boolean",
+      "name": "string",
+      "roll": "integer",
+      "slug": "string",
+      "source": {
+        "required": ["book", "page"],
+        "properties": {
+          "book": "string",
+          "page": "integer"
+        }
+      },
+      "text": "string"
+    }
+  },
+  "consumables": {
+    "required": ["coreSet", "name", "roll", "slug", "source", "text"],
+    "properties": {
+      "coreSet": "boolean",
+      "name": "string",
+      "roll": "integer",
+      "slug": "string",
+      "source": {
+        "required": ["book", "page"],
+        "properties": {
+          "book": "string",
+          "page": "integer"
+        }
+      },
+      "text": "string"
+    }
+  },
+  "adversaries": {
+    "required": [
+      "attack",
+      "description",
+      "difficulty",
+      "features",
+      "hp",
+      "motives",
+      "name",
+      "slug",
+      "source",
+      "stress",
+      "thresholds",
+      "tier",
+      "type"
+    ],
+    "properties": {
+      "attack": {
+        "required": ["damage", "damageType", "modifier", "name", "range"],
+        "properties": {
+          "damage": "string",
+          "damageType": "string",
+          "direct": "boolean",
+          "modifier": "string",
+          "name": "string",
+          "range": "string"
+        }
+      },
+      "description": "string",
+      "difficulty": "anyOf",
+      "experiences": "array",
+      "features": "array",
+      "hordeHp": "integer",
+      "hp": "anyOf",
+      "motives": "string",
+      "name": "string",
+      "slug": "string",
+      "source": {
+        "required": ["book", "page"],
+        "properties": {
+          "book": "string",
+          "page": "integer"
+        }
+      },
+      "stress": "anyOf",
+      "thresholds": {
+        "required": ["major", "severe"],
+        "properties": {
+          "major": "anyOf",
+          "severe": "anyOf"
+        }
+      },
+      "tier": "integer",
+      "type": "string"
+    }
+  },
+  "environments": {
+    "required": [
+      "description",
+      "difficulty",
+      "features",
+      "impulses",
+      "name",
+      "potentialAdversaries",
+      "slug",
+      "source",
+      "tier",
+      "type"
+    ],
+    "properties": {
+      "description": "string",
+      "difficulty": "anyOf",
+      "features": "array",
+      "impulses": "string",
+      "name": "string",
+      "potentialAdversaries": "string",
+      "slug": "string",
+      "source": {
+        "required": ["book", "page"],
+        "properties": {
+          "book": "string",
+          "page": "integer"
+        }
+      },
+      "tier": "integer",
+      "type": "string"
+    }
+  }
+}

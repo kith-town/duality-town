@@ -15,7 +15,8 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   Witherwild campaign frame is left out until Darrington Press confirms it.
 - **Site** (`apps/web`): Astro 7 with React islands. Every reference page is pre-rendered at
   `/<collection>/` and `/<collection>/<slug>/`, rules at `/rules/<slug>/`, each collection as
-  JSON at `/api/<collection>.json`, and the ⌘K search index at `/search.json` (a React island
+  versioned JSON and JSON Schema at `/api/v1/<srd version>/` ([spec](architecture/dataset-api.md)),
+  the older unversioned `/api/<collection>.json`, and the ⌘K search index at `/search.json` (a React island
   loads it on first open). Output goes to `dist/client` (static assets) and
   `dist/server` (the Worker the Cloudflare adapter builds).
 - **Gates** (`tools/check.ts`): biome, typecheck, reference validation, no tracked rules text,
@@ -50,3 +51,4 @@ masks (`.domain-icon`) recoloured with the `--domain-*` tokens.
 ## Decisions
 
 - [ADR-001](adr/001-mirror-su-srd.md): mirror SU-SRD's stack and conventions.
+- [ADR-002](adr/002-dataset-api.md): a versioned dataset API, keyed by SRD version.
