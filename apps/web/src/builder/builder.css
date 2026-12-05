@@ -601,7 +601,7 @@ span.track[role="img"] {
   min-height: 22px;
   padding: 0 0.5rem 0 0.15rem;
   border: 1.5px solid var(--plum-tint);
-  border-radius: 999px;
+  border-radius: var(--sq);
   background: var(--paper-raised);
   font-size: 0.76rem;
   font-weight: 600;
@@ -932,7 +932,7 @@ tr.on .feat-cell {
   min-height: 24px;
   padding: 0 0.5rem;
   border: 1px solid var(--rule);
-  border-radius: 999px;
+  border-radius: var(--sq);
   background: var(--paper-raised);
   font-size: 0.78rem;
   cursor: pointer;
@@ -1273,7 +1273,7 @@ tr.on .feat-cell {
 }
 .tstat-badge {
   padding: 0 0.35rem;
-  border-radius: 999px;
+  border-radius: var(--sq);
   background: var(--gold);
   color: var(--plum);
   font-size: 0.56rem;
@@ -1818,7 +1818,7 @@ tr.on .feat-cell {
   align-items: center;
   gap: 0.15rem;
   padding: 0.1rem 0.5rem;
-  border-radius: 999px;
+  border-radius: var(--sq);
   background: var(--paper-raised);
   color: var(--plum);
   font-family: var(--font-heading);
@@ -2278,9 +2278,6 @@ table.pick.armor th:nth-child(4) {
   .vitals {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .vitals > :first-child {
-    grid-column: 1 / -1;
-  }
   /* Two columns: gear, then who you are, beside the hand of cards. */
   .sheet-cols {
     grid-template-columns: minmax(0, 21rem) minmax(0, 1fr);
@@ -2702,48 +2699,72 @@ table.pick.armor th:nth-child(4) {
 .sheet .conditions {
   flex-wrap: wrap;
 }
-/* Stats and Hope share a line: two headers, six traits and the Hope track. */
-.statline {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.4rem 0.5rem;
+/* Vitals: everything marked in a fight stacks at the left; Experiences are the right column. */
+.sheet .vitals {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
 }
 .statline .pane-head {
-  margin: 0;
+  margin: 0 0 0.4rem;
 }
 .statline .traits {
   margin: 0;
 }
-.hope-head b {
-  color: var(--gold);
-}
-.hope-cell {
-  display: flex;
-  align-items: center;
-  padding: 0 0.6rem;
-  border: 2px solid var(--gold);
-  border-radius: var(--radius);
-  background: var(--tint);
-}
-.hope-cell .mark {
+.hope-sec .mark {
   width: 24px;
   height: 24px;
 }
-@media (max-width: 68rem) {
-  .statline {
+@media (max-width: 46rem) {
+  .sheet .vitals {
     grid-template-columns: minmax(0, 1fr);
   }
-  .statline .traits {
-    grid-row: 2;
-  }
-  .statline .hope-head {
-    grid-row: 3;
-  }
-  .hope-cell {
-    justify-content: center;
-    padding-block: 0.2rem;
+}
+
+/* One corner for every small shape: a squircle, never a pill. The stat shields keep
+   their half-round foot, which is theirs alone. */
+.bld,
+.sheet,
+.lvl,
+.roster {
+  --sq: 5px;
+}
+.sheet .pane-head,
+.bld .pane-head,
+.lvl .pane-head,
+.sheet .box > .box-label,
+.sheet .vcard > .box-label {
+  border-radius: var(--sq);
+}
+:is(.bld, .sheet, .lvl) :is(.facet, .mini, .type, .token, .equip-empty) {
+  border-radius: var(--sq);
+}
+/* The sign is a mark on the number, not half of it. */
+:is(.tstat-num, .trait-val) small {
+  font-size: 0.5em;
+  margin-right: 0.06em;
+  transform: translateY(-0.12em);
+}
+.tstat-num {
+  grid-auto-flow: column;
+  justify-content: center;
+}
+.sheet-ident .sheet-level {
+  margin-left: 0;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 46rem) {
+  .sheet-ident .sheet-level {
+    order: 0;
+    margin-left: 0;
   }
 }
+
 /* The threshold rail points the way damage climbs: at or past a number, read to its right.
    Each piece is a chevron that nests into the next; the outline is drawn on the rail,
    because a clipped piece cannot carry its own border. */
@@ -2797,25 +2818,4 @@ table.pick.armor th:nth-child(4) {
 /* Opaque, because the rail's outline is a shadow that would show through a tint. */
 .sheet .th-band:hover:not(:disabled, [aria-pressed="true"]) {
   background: color-mix(in srgb, var(--gold) 30%, var(--paper-raised));
-}
-
-.hope-alt {
-  display: none;
-}
-@media (min-width: 46.01rem) and (max-width: 68rem) {
-  .statline :is(.hope-head, .hope-cell) {
-    display: none;
-  }
-  .hp-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.5rem;
-  }
-  .sheet .hope-alt {
-    display: block;
-    min-width: 13rem;
-  }
-  .hope-alt .mark.on {
-    fill: var(--gold);
-  }
 }

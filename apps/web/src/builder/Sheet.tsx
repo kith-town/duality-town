@@ -133,12 +133,17 @@ export default function Sheet({ c }: { c: Character }) {
         <a className="back" href={href.roster} aria-label="All characters">
           ‹
         </a>
+        <span className="sheet-level" title={`Level ${d.level}, tier ${d.tier}`}>
+          <b>{d.level}</b>
+          <span className="sr-only">Level</span>
+        </span>
         <div className="sheet-name">
           <h1>{c.name || 'Unnamed'}</h1>
         </div>
         <p className="sheet-lines">
           <span>
-            {[d.cls?.name, d.subclass?.name].filter(Boolean).join(' · ') || 'No class yet'}
+            {[d.subclass?.name, d.cls?.name].filter(Boolean).join(' ') || 'No class yet'}
+            {` · Tier ${d.tier}`}
           </span>
           <span>{[d.ancestryName, d.community?.name, c.pronouns].filter(Boolean).join(' · ')}</span>
         </p>
@@ -178,14 +183,6 @@ export default function Sheet({ c }: { c: Character }) {
             </span>
           </span>
         </div>
-        <span className="sheet-level">
-          <b>{d.level}</b>
-          <span>
-            Level
-            <br />
-            Tier {d.tier}
-          </span>
-        </span>
         <span className="sheet-actions">
           {ready && d.level < MAX_LEVEL && (
             <a className="btn on-plum" href={href.level(c.id)}>
@@ -257,14 +254,8 @@ export default function Sheet({ c }: { c: Character }) {
         />
       </div>
 
-      <section className="statline" aria-label="Stats and Hope">
+      <section className="statline" aria-label="Stats">
         <h2 className="pane-head">Stats</h2>
-        <h2 className="pane-head hope-head">
-          Hope
-          <b>
-            {c.play.hope}/{MAX_HOPE}
-          </b>
-        </h2>
         <div className="traits">
           {TRAITS.map((t, i) => {
             const stat = d.traits[t]
@@ -273,7 +264,8 @@ export default function Sheet({ c }: { c: Character }) {
             return (
               <div key={t} className={`tstat${spell ? ' spellcast' : ''}`}>
                 <Calc className="tstat-num" lines={working(stat)} total={shown} end={i > 3}>
-                  {shown}
+                  <small>{shown.slice(0, 1)}</small>
+                  {shown.slice(1)}
                 </Calc>
                 <span className="tstat-label">
                   <b>
@@ -287,19 +279,27 @@ export default function Sheet({ c }: { c: Character }) {
             )
           })}
         </div>
-        <div className="hope-cell">
-          <Track
-            kind="hope"
-            label="Hope"
-            value={c.play.hope}
-            max={MAX_HOPE}
-            onChange={(hope) => play({ hope })}
-          />
-        </div>
       </section>
 
       <section className="vitals" aria-label="Damage, Hope and Experiences">
         <div className="vstack">
+          <div className="box vcard hope-sec">
+            <div className="box-label">
+              Hope
+              <b>
+                {c.play.hope}/{MAX_HOPE}
+              </b>
+            </div>
+            <div className="vcard-body">
+              <Track
+                kind="hope"
+                label="Hope"
+                value={c.play.hope}
+                max={MAX_HOPE}
+                onChange={(hope) => play({ hope })}
+              />
+            </div>
+          </div>
           <div className="box vcard" ref={vitals}>
             <div className="box-label">
               <span>Damage Thresholds</span>
@@ -313,43 +313,23 @@ export default function Sheet({ c }: { c: Character }) {
               <DamageRail c={c} d={d} play={play} />
             </div>
           </div>
-          <div className="hp-row">
-            <div className="box vcard meter">
-              <div className="box-label">
-                Hit Points
-                <Calc lines={working(d.hp)} total={`${hpMax} slots`}>
-                  <b>
-                    {c.play.hp}/{hpMax}
-                  </b>
-                </Calc>
-              </div>
-              <div className="vcard-body">
-                <Track
-                  kind="hp"
-                  label="Hit Points"
-                  value={c.play.hp}
-                  max={hpMax}
-                  onChange={(hp) => play({ hp })}
-                />
-              </div>
-            </div>
-            {/* At tablet width Hope sits here; elsewhere it is on the Stats line. */}
-            <div className="box vcard hope-alt">
-              <div className="box-label">
-                Hope
+          <div className="box vcard meter">
+            <div className="box-label">
+              Hit Points
+              <Calc lines={working(d.hp)} total={`${hpMax} slots`}>
                 <b>
-                  {c.play.hope}/{MAX_HOPE}
+                  {c.play.hp}/{hpMax}
                 </b>
-              </div>
-              <div className="vcard-body">
-                <Track
-                  kind="hope"
-                  label="Hope"
-                  value={c.play.hope}
-                  max={MAX_HOPE}
-                  onChange={(hope) => play({ hope })}
-                />
-              </div>
+              </Calc>
+            </div>
+            <div className="vcard-body">
+              <Track
+                kind="hp"
+                label="Hit Points"
+                value={c.play.hp}
+                max={hpMax}
+                onChange={(hp) => play({ hp })}
+              />
             </div>
           </div>
           {hpMax > 0 && c.play.hp >= hpMax && (
@@ -357,8 +337,6 @@ export default function Sheet({ c }: { c: Character }) {
               Last Hit Point marked. <a href="/rules/death/">Make a death move</a>
             </p>
           )}
-        </div>
-        <div className="vstack">
           <div className="box vcard meter">
             <div className="box-label">
               Stress
