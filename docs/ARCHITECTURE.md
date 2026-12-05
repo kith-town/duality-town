@@ -43,7 +43,9 @@ masks (`.domain-icon`) recoloured with the `--domain-*` tokens.
   | `daggerheart.town` | `daggerheart.town` or `www.daggerheart.town` | 301 to `https://duality.town` + path, query |
 
 - Deploys run from GitHub Actions on push to `main` (`deploy-cloudflare.yml`) with
-  `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from the `production` Environment.
+  `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` loaded from 1Password (vault
+  `DualityTown`); the `production` Environment holds only `OP_SERVICE_ACCOUNT_TOKEN`.
+  See [ops/secrets.md](ops/secrets.md).
 
 ## Decisions
 
