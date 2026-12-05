@@ -419,15 +419,17 @@ kbd {
 .dcard-text .md p {
   margin: 0 0 0.45rem;
 }
-.dcard .compat-mark {
-  padding: 0.3rem 0.85rem 0.45rem;
-  text-align: center;
-  border-top: 1px solid var(--rule);
-}
 .compat-mark {
-  font-size: 0.68rem;
+  font-size: 0.5rem;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
   color: var(--ink-muted);
+  opacity: 0.85;
   margin: 0;
+}
+.dcard .compat-mark {
+  padding: 0.15rem 0.85rem 0.3rem;
+  text-align: center;
 }
 .narrow {
   max-width: 26rem;
@@ -923,4 +925,40 @@ html[data-card-view="cards"] .view-rows {
 .view-toggle button[aria-pressed="true"] {
   background: var(--plum);
   color: var(--paper-raised);
+}
+
+/* Links out to the official free PDFs */
+.official-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.9rem;
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+}
+.official-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+}
+.official-tag {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.1rem 0.35rem;
+  border-radius: 3px;
+  background: var(--plum);
+  color: var(--paper-raised);
+}
+.source-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  font-size: 0.85rem;
+}
+.source-row .source {
+  margin: 0;
 }

@@ -46,6 +46,7 @@ const chapters = [...new Set(rules.map((r) => r.chapter))].map((c) => ({
           <li><a href={first ? `/rules/${first.slug}/` : '/rules/'}>{chapter}</a></li>
         ))}
         <li><a href="/rules/">All {rules.length} sections</a></li>
+        <li><a href="/downloads/">Official downloads to print</a></li>
       </ul>
     </section>
   </div>

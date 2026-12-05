@@ -1,6 +1,8 @@
 ---
 import { all } from 'daggerheart-reference'
+import OfficialLink from '../../components/OfficialLink.astro'
 import Base from '../../layouts/Base.astro'
+import { OFFICIAL } from '../../lib/official'
 
 const rules = all('rules')
 const chapters = [...new Set(rules.map((r) => r.chapter))].map((c) => ({
@@ -15,6 +17,10 @@ const chapters = [...new Set(rules.map((r) => r.chapter))].map((c) => ({
       <h1>Rules</h1>
       <span class="count">{rules.length} sections of the SRD 2.0, in book order</span>
     </div>
+    <p class="official-links">
+      <OfficialLink file={OFFICIAL.srd} />
+      <a href="/downloads/#rules">Errata and more official downloads</a>
+    </p>
   </header>
   <div class="chapters">
     {chapters.map((c, i) => (
