@@ -31,6 +31,14 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   vault cards), Full adds the text. The symbols (`marks.tsx`) give
   each resource one shape: Hope a diamond, a Hit Point a rounded square, Stress a slanted box, an
   Armor Slot a shield, Proficiency a dot, gold a coin. Styles are in `builder/builder.css`.
+- **Campaigns** (`apps/web/src/campaigns`, served at `/campaigns/`): one React island with
+  hash routes: the list (`#/`), a campaign (`#/g/<id>`), an encounter (`#/g/<id>/e/<eid>`) and
+  running it (`.../run`). A campaign holds the party (members can link a Builder character in the
+  same browser, read live), Fear, countdowns, encounters, NPCs, a session log and notes, saved in
+  localStorage (`duality.campaigns.v1`) until Discord sign-in and D1. The encounter maths
+  (`encounter.ts`) is the SRD's Battle Points (p.94), adjustments that follow from the roster are
+  applied automatically, and countdowns follow p.91. It reuses the Builder's card frame
+  (`PlayCard`), marks and section headers; its own styles are `campaigns/campaigns.css`.
 - **Gates** (`tools/check.ts`): biome, typecheck, reference validation, no tracked rules text,
   tests, build. `bun run check`, pre-push (`--fast`) and CI run the one list.
 

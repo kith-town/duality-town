@@ -1,0 +1,640 @@
+/**
+ * The Campaigns island: the GM's list of campaigns, a campaign's dashboard,
+ * and its encounters, switched by the URL hash.
+ */
+import { useState } from 'react'
+import { useCharacters } from '../builder/store'
+import {
+  type Campaign,
+  MAX_FEAR,
+  type Npc,
+  newCountdown,
+  newEncounter,
+  type Session,
+  uid,
+} from './campaign'
+import { findAdversary } from './data'
+import EncounterView from './EncounterView'
+import { budget, type CountdownKind, type Pick, tierOf } from './encounter'
+import { Bubble, CountdownRow, FearTrack, Head } from './parts'
+import { type Pc, partyLevel, partyTier, resolve } from './party'
+import RunView from './RunView'
+import {
+  createCampaign,
+  deleteCampaign,
+  href,
+  updateCampaign,
+  useCampaigns,
+  useRoute,
+} from './store'
+
+export default function CampaignsApp() {
+  const campaigns = useCampaigns()
+  const route = useRoute()
+  if (route.view === 'list') return <List campaigns={campaigns} />
+  const c = campaigns.find((x) => x.id === route.id)
+  if (!c)
+    return (
+      <div className="camp-missing">
+        <h1>Campaign not found</h1>
+        <p>
+          Campaigns are saved in the browser they were made in.{' '}
+          <a href={href.list}>All campaigns</a>
+        </p>
+      </div>
+    )
+  if (route.view === 'campaign') return <Dashboard c={c} />
+  const e = c.encounters.find((x) => x.id === route.eid)
+  if (!e)
+    return (
+      <div className="camp-missing">
+        <h1>Encounter not found</h1>
+        <p>
+          <a href={href.campaign(c.id)}>Back to {c.name || 'the campaign'}</a>
+        </p>
+      </div>
+    )
+  return route.view === 'run' ? <RunView c={c} e={e} /> : <EncounterView c={c} e={e} />
+}
+
+/** Points spent and available, for an encounter in a list. */
+export function encounterBudget(e: Campaign['encounters'][number]) {
+  const picks: Pick[] = e.roster.flatMap((l) => {
+    const a = findAdversary(l.slug)
+    return a ? [{ slug: l.slug, type: a.type, tier: a.tier, count: l.count }] : []
+  })
+  return budget(e.partySize, e.tier, picks, e.choices)
+}
+
+function List({ campaigns }: { campaigns: Campaign[] }) {
+  const characters = useCharacters()
+  const [confirm, setConfirm] = useState<string | null>(null)
+  const create = () => {
+    window.location.hash = href.campaign(createCampaign().id)
+  }
+  return (
+    <div className="camp-list">
+      <div className="title-row">
+        <h1>Campaigns</h1>
+        <p className="count">
+          {campaigns.length ? `${campaigns.length} saved in this browser` : 'Saved in this browser'}
+        </p>
+        <button type="button" className="btn" onClick={create}>
+          New campaign
+        </button>
+      </div>
+      {campaigns.length === 0 ? (
+        <div className="camp-start">
+          <p>
+            Run a game from one screen: the party, Fear, countdowns, NPCs, a session log, and
+            encounters built with the SRD's Battle Points from its adversaries and environments.
+          </p>
+          <ol className="camp-steps">
+            <li>
+              <b>Start a campaign</b>
+              <span>Name it and set the party's level.</span>
+            </li>
+            <li>
+              <b>Add the party</b>
+              <span>Link characters from the Builder, or add them by name and level.</span>
+            </li>
+            <li>
+              <b>Build an encounter</b>
+              <span>Spend Battle Points on adversaries, then run it with live HP and Stress.</span>
+            </li>
+          </ol>
+          <button type="button" className="btn" onClick={create}>
+            Start a campaign
+          </button>
+        </div>
+      ) : (
+        <div className="camp-grid">
+          {campaigns.map((c) => {
+            const pcs = c.party.map((m) => resolve(m, characters))
+            const running = c.encounters.find((e) => e.status === 'running')
+            const last = [...c.sessions].sort((a, b) => b.number - a.number)[0]
+            return (
+              <article key={c.id} className="camp-card">
+                <a className="camp-card-head" href={href.campaign(c.id)}>
+                  <span className="pcard-banner">
+                    <small>Tier</small>
+                    {partyTier(c, pcs)}
+                  </span>
+                  <span className="camp-card-title">
+                    <b>{c.name || 'Untitled campaign'}</b>
+                    <small>{pcs.length ? pcs.map((p) => p.name).join(', ') : 'No party yet'}</small>
+                  </span>
+                </a>
+                <div className="camp-card-body">
+                  <FearTrack value={c.fear} />
+                  <p className="camp-card-line">
+                    {[
+                      `${c.encounters.length} ${c.encounters.length === 1 ? 'encounter' : 'encounters'}`,
+                      last ? `Session ${last.number}${last.title ? `: ${last.title}` : ''}` : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
+                  {running && (
+                    <a className="mini gold" href={href.run(c.id, running.id)}>
+                      Running: {running.name}
+                    </a>
+                  )}
+                </div>
+                <footer className="camp-card-foot">
+                  <a className="mini" href={href.campaign(c.id)}>
+                    Open
+                  </a>
+                  {confirm === c.id ? (
+                    <button
+                      type="button"
+                      className="mini danger"
+                      onClick={() => deleteCampaign(c.id)}
+                    >
+                      Delete for good
+                    </button>
+                  ) : (
+                    <button type="button" className="mini" onClick={() => setConfirm(c.id)}>
+                      Delete
+                    </button>
+                  )}
+                </footer>
+              </article>
+            )
+          })}
+        </div>
+      )}
+      <p className="camp-fine">
+        Sharing a campaign with players, and live party sheets, come with Discord sign-in.
+      </p>
+    </div>
+  )
+}
+
+function Dashboard({ c }: { c: Campaign }) {
+  const characters = useCharacters()
+  const pcs = c.party.map((m) => resolve(m, characters))
+  const level = partyLevel(c, pcs)
+  const tier = tierOf(level)
+  const set = (change: (c: Campaign) => Campaign) => updateCampaign(c.id, change)
+  const patch = (p: Partial<Campaign>) => set((x) => ({ ...x, ...p }))
+
+  const addEncounter = () => {
+    const e = newEncounter(pcs.length || 4, tier, c.encounters.length + 1)
+    set((x) => ({ ...x, encounters: [...x.encounters, e] }))
+    window.location.hash = href.encounter(c.id, e.id)
+  }
+
+  return (
+    <div className="camp">
+      <header className="camp-bar">
+        <a className="camp-back" href={href.list} aria-label="All campaigns">
+          ‹
+        </a>
+        <div className="camp-bar-name">
+          <input
+            className="camp-name"
+            value={c.name}
+            placeholder="Name the campaign"
+            aria-label="Campaign name"
+            onChange={(e) => patch({ name: e.target.value })}
+          />
+          <input
+            className="camp-pitch"
+            value={c.pitch}
+            placeholder="A one-line pitch"
+            aria-label="Campaign pitch"
+            onChange={(e) => patch({ pitch: e.target.value })}
+          />
+        </div>
+        <div className="camp-bar-stats">
+          <Bubble value={pcs.length} label="PCs" sub="in the party" />
+          <Bubble
+            value={level}
+            label="Level"
+            sub={`Tier ${tier}`}
+            lines={
+              pcs.length
+                ? [...pcs.map((p) => `${p.level} ${p.name}`), `÷ ${pcs.length}, rounded`]
+                : ['Set by the campaign until a PC is added']
+            }
+            total={level}
+          />
+          <Bubble value={`${c.fear}`} label="Fear" sub={`of ${MAX_FEAR}`} gold />
+        </div>
+        <button type="button" className="btn gold" onClick={addEncounter}>
+          New encounter
+        </button>
+      </header>
+
+      <div className="camp-cols">
+        <section className="camp-col" aria-label="Table">
+          <Head aside={`${c.fear}/${MAX_FEAR}`}>Fear</Head>
+          <div className="camp-fear">
+            <FearTrack value={c.fear} onChange={(fear) => patch({ fear })} big />
+            {c.fear === 0 && pcs.length > 0 && (
+              <button
+                type="button"
+                className="mini"
+                onClick={() => patch({ fear: Math.min(MAX_FEAR, pcs.length) })}
+                title="You start a campaign with 1 Fear per PC (SRD p.87)"
+              >
+                Starting Fear: {pcs.length}
+              </button>
+            )}
+          </div>
+
+          <Head aside={pcs.length ? `${pcs.length} PCs` : undefined}>Party</Head>
+          <Party c={c} pcs={pcs} characters={characters} />
+
+          <Head aside={c.countdowns.length || undefined}>Countdowns</Head>
+          <Countdowns c={c} />
+        </section>
+
+        <section className="camp-col" aria-label="Encounters and sessions">
+          <Head aside={c.encounters.length || undefined}>Encounters</Head>
+          {c.encounters.length === 0 ? (
+            <button type="button" className="camp-empty" onClick={addEncounter}>
+              Build the first encounter
+            </button>
+          ) : (
+            <ul className="enc-list">
+              {c.encounters.map((e) => {
+                const b = encounterBudget(e)
+                const count = e.roster.reduce((n, l) => n + l.count, 0)
+                return (
+                  <li key={e.id} className={`enc-row s-${e.status}`}>
+                    <a className="enc-row-main" href={href.encounter(c.id, e.id)}>
+                      <span className="pcard-banner">
+                        <small>Tier</small>
+                        {e.tier}
+                      </span>
+                      <span className="enc-row-title">
+                        <b>{e.name || 'Untitled encounter'}</b>
+                        <small>
+                          {count} {count === 1 ? 'adversary' : 'adversaries'} · {e.partySize} PCs
+                        </small>
+                      </span>
+                      <span
+                        className={`bp-chip${b.left < 0 ? ' over' : ''}`}
+                        title="Battle Points spent of the budget"
+                      >
+                        {b.spent}/{b.total}
+                        <small> BP</small>
+                      </span>
+                    </a>
+                    <span className="enc-row-status">{e.status}</span>
+                    <a className="mini" href={href.run(c.id, e.id)}>
+                      {e.status === 'running' ? 'Resume' : 'Run'}
+                    </a>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+
+          <Head aside={c.sessions.length || undefined}>Sessions</Head>
+          <Sessions c={c} />
+        </section>
+
+        <section className="camp-col" aria-label="NPCs and notes">
+          <Head aside={c.npcs.length || undefined}>NPCs</Head>
+          <Npcs c={c} />
+          <Head>Notes</Head>
+          <textarea
+            className="camp-notes"
+            value={c.notes}
+            placeholder="Threads, secrets, names to remember"
+            aria-label="Campaign notes"
+            onChange={(e) => patch({ notes: e.target.value })}
+          />
+          {pcs.length === 0 && (
+            <label className="camp-level">
+              Party level
+              <input
+                type="number"
+                min={1}
+                max={10}
+                value={c.partyLevel}
+                onChange={(e) =>
+                  patch({ partyLevel: Math.max(1, Math.min(10, Number(e.target.value) || 1)) })
+                }
+              />
+            </label>
+          )}
+        </section>
+      </div>
+    </div>
+  )
+}
+
+function Party({
+  c,
+  pcs,
+  characters,
+}: {
+  c: Campaign
+  pcs: Pc[]
+  characters: ReturnType<typeof useCharacters>
+}) {
+  const [name, setName] = useState('')
+  const [level, setLevel] = useState(c.partyLevel)
+  const linked = new Set(c.party.map((m) => m.characterId))
+  const free = characters.filter((x) => !linked.has(x.id))
+  const set = (party: Campaign['party']) => updateCampaign(c.id, (x) => ({ ...x, party }))
+  return (
+    <div className="party">
+      {pcs.map((p) => (
+        <div key={p.member.id} className="pc-row">
+          <span className="pc-level" title={`Level ${p.level}`}>
+            {p.level}
+          </span>
+          <span className="pc-name">
+            {p.character ? <a href={`/build/#/c/${p.character.id}`}>{p.name}</a> : <b>{p.name}</b>}
+            <small>{p.line}</small>
+          </span>
+          {p.evasion !== undefined && (
+            <span className="pc-stat" title="Evasion: what an adversary's attack roll must meet">
+              <b>{p.evasion}</b>
+              <small>Eva</small>
+            </span>
+          )}
+          {p.hp && (
+            <span className="pc-stat" title="Hit Points marked">
+              <b>
+                {p.hp.value}/{p.hp.max}
+              </b>
+              <small>HP</small>
+            </span>
+          )}
+          {p.stress && (
+            <span className="pc-stat" title="Stress marked">
+              <b>
+                {p.stress.value}/{p.stress.max}
+              </b>
+              <small>Str</small>
+            </span>
+          )}
+          {!p.character && (
+            <input
+              className="pc-level-input"
+              type="number"
+              min={1}
+              max={10}
+              aria-label={`${p.name}'s level`}
+              value={p.member.level}
+              onChange={(e) =>
+                set(
+                  c.party.map((m) =>
+                    m.id === p.member.id
+                      ? { ...m, level: Math.max(1, Math.min(10, Number(e.target.value) || 1)) }
+                      : m,
+                  ),
+                )
+              }
+            />
+          )}
+          <button
+            type="button"
+            className="x"
+            aria-label={`Remove ${p.name}`}
+            onClick={() => set(c.party.filter((m) => m.id !== p.member.id))}
+          >
+            ×
+          </button>
+        </div>
+      ))}
+      {free.length > 0 && (
+        <select
+          className="party-link"
+          value=""
+          aria-label="Add a character from the Builder"
+          onChange={(e) => {
+            const ch = characters.find((x) => x.id === e.target.value)
+            if (ch) set([...c.party, { id: uid(), name: ch.name, level: 1, characterId: ch.id }])
+          }}
+        >
+          <option value="">Add a character from the Builder…</option>
+          {free.map((x) => (
+            <option key={x.id} value={x.id}>
+              {x.name || 'Unnamed'}
+            </option>
+          ))}
+        </select>
+      )}
+      <form
+        className="party-add"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (!name.trim()) return
+          set([...c.party, { id: uid(), name: name.trim(), level, characterId: null }])
+          setName('')
+        }}
+      >
+        <input
+          value={name}
+          placeholder="Add a PC by name"
+          aria-label="PC name"
+          onChange={(e) => setName(e.target.value)}
+        />
+        <input
+          type="number"
+          min={1}
+          max={10}
+          value={level}
+          aria-label="Level"
+          onChange={(e) => setLevel(Math.max(1, Math.min(10, Number(e.target.value) || 1)))}
+        />
+        <button type="submit" className="mini">
+          Add
+        </button>
+      </form>
+    </div>
+  )
+}
+
+export function Countdowns({ c, compact }: { c: Campaign; compact?: boolean }) {
+  const [name, setName] = useState('')
+  const [start, setStart] = useState(4)
+  const [kind, setKind] = useState<CountdownKind>('standard')
+  const [loop, setLoop] = useState(false)
+  const set = (countdowns: Campaign['countdowns']) =>
+    updateCampaign(c.id, (x) => ({ ...x, countdowns }))
+  return (
+    <div className="countdowns">
+      {c.countdowns.map((cd) => (
+        <CountdownRow
+          key={cd.id}
+          c={cd}
+          onChange={(n) => set(c.countdowns.map((x) => (x.id === cd.id ? n : x)))}
+          onRemove={compact ? undefined : () => set(c.countdowns.filter((x) => x.id !== cd.id))}
+        />
+      ))}
+      <form
+        className="cd-add"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (!name.trim()) return
+          set([...c.countdowns, { ...newCountdown(name.trim(), start, kind), loop }])
+          setName('')
+        }}
+      >
+        <input
+          value={name}
+          placeholder="New countdown"
+          aria-label="Countdown name"
+          onChange={(e) => setName(e.target.value)}
+        />
+        <input
+          type="number"
+          min={1}
+          max={12}
+          value={start}
+          aria-label="Starting value"
+          onChange={(e) => setStart(Math.max(1, Math.min(12, Number(e.target.value) || 1)))}
+        />
+        <select
+          value={kind}
+          aria-label="Kind"
+          onChange={(e) => setKind(e.target.value as CountdownKind)}
+        >
+          <option value="standard">Standard</option>
+          <option value="progress">Progress</option>
+          <option value="consequence">Consequence</option>
+          <option value="long-term">Long-term</option>
+        </select>
+        <label className="cd-loop">
+          <input type="checkbox" checked={loop} onChange={(e) => setLoop(e.target.checked)} />
+          Loop
+        </label>
+        <button type="submit" className="mini">
+          Add
+        </button>
+      </form>
+    </div>
+  )
+}
+
+function Sessions({ c }: { c: Campaign }) {
+  const sorted = [...c.sessions].sort((a, b) => b.number - a.number)
+  const set = (sessions: Session[]) => updateCampaign(c.id, (x) => ({ ...x, sessions }))
+  const edit = (id: string, p: Partial<Session>) =>
+    set(c.sessions.map((s) => (s.id === id ? { ...s, ...p } : s)))
+  const add = () =>
+    set([
+      ...c.sessions,
+      {
+        id: uid(),
+        number: (sorted[0]?.number ?? 0) + 1,
+        date: new Date().toISOString().slice(0, 10),
+        title: '',
+        notes: '',
+      },
+    ])
+  return (
+    <div className="sessions">
+      <button type="button" className="camp-empty" onClick={add}>
+        Log session {(sorted[0]?.number ?? 0) + 1}
+      </button>
+      {sorted.map((s) => (
+        <div key={s.id} className="session">
+          <div className="session-top">
+            <span className="session-num">{s.number}</span>
+            <input
+              className="session-title"
+              value={s.title}
+              placeholder="What happened"
+              aria-label={`Session ${s.number} title`}
+              onChange={(e) => edit(s.id, { title: e.target.value })}
+            />
+            <input
+              type="date"
+              value={s.date}
+              aria-label={`Session ${s.number} date`}
+              onChange={(e) => edit(s.id, { date: e.target.value })}
+            />
+            <button
+              type="button"
+              className="x"
+              aria-label={`Delete session ${s.number}`}
+              onClick={() => set(c.sessions.filter((x) => x.id !== s.id))}
+            >
+              ×
+            </button>
+          </div>
+          <textarea
+            value={s.notes}
+            placeholder="Recap, loot, Fear at the end"
+            aria-label={`Session ${s.number} notes`}
+            onChange={(e) => edit(s.id, { notes: e.target.value })}
+          />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function Npcs({ c }: { c: Campaign }) {
+  const set = (npcs: Npc[]) => updateCampaign(c.id, (x) => ({ ...x, npcs }))
+  const edit = (id: string, p: Partial<Npc>) =>
+    set(c.npcs.map((n) => (n.id === id ? { ...n, ...p } : n)))
+  return (
+    <div className="npcs">
+      {c.npcs.map((n) => (
+        <div key={n.id} className="npc">
+          <div className="npc-top">
+            <input
+              className="npc-name"
+              value={n.name}
+              placeholder="Name"
+              aria-label="NPC name"
+              onChange={(e) => edit(n.id, { name: e.target.value })}
+            />
+            <label className="npc-diff" title="Difficulty, if the PCs might roll against them">
+              <small>Diff</small>
+              <input
+                type="number"
+                min={1}
+                max={30}
+                value={n.difficulty ?? ''}
+                onChange={(e) =>
+                  edit(n.id, { difficulty: e.target.value ? Number(e.target.value) : null })
+                }
+              />
+            </label>
+            <button
+              type="button"
+              className="x"
+              aria-label={`Remove ${n.name || 'NPC'}`}
+              onClick={() => set(c.npcs.filter((x) => x.id !== n.id))}
+            >
+              ×
+            </button>
+          </div>
+          <input
+            value={n.description}
+            placeholder="Description"
+            aria-label="Description"
+            onChange={(e) => edit(n.id, { description: e.target.value })}
+          />
+          <input
+            value={n.motive}
+            placeholder="Motive"
+            aria-label="Motive"
+            onChange={(e) => edit(n.id, { motive: e.target.value })}
+          />
+        </div>
+      ))}
+      <button
+        type="button"
+        className="camp-empty"
+        onClick={() =>
+          set([...c.npcs, { id: uid(), name: '', description: '', motive: '', difficulty: null }])
+        }
+        title="An NPC needs a name, description and motive (SRD p.91)"
+      >
+        Add an NPC
+      </button>
+    </div>
+  )
+}
