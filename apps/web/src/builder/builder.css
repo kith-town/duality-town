@@ -2798,3 +2798,24 @@ table.pick.armor th:nth-child(4) {
 .sheet .th-band:hover:not(:disabled, [aria-pressed="true"]) {
   background: color-mix(in srgb, var(--gold) 30%, var(--paper-raised));
 }
+
+.hope-alt {
+  display: none;
+}
+@media (min-width: 46.01rem) and (max-width: 68rem) {
+  .statline :is(.hope-head, .hope-cell) {
+    display: none;
+  }
+  .hp-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem;
+  }
+  .sheet .hope-alt {
+    display: block;
+    min-width: 13rem;
+  }
+  .hope-alt .mark.on {
+    fill: var(--gold);
+  }
+}

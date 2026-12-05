@@ -313,23 +313,43 @@ export default function Sheet({ c }: { c: Character }) {
               <DamageRail c={c} d={d} play={play} />
             </div>
           </div>
-          <div className="box vcard meter">
-            <div className="box-label">
-              Hit Points
-              <Calc lines={working(d.hp)} total={`${hpMax} slots`}>
-                <b>
-                  {c.play.hp}/{hpMax}
-                </b>
-              </Calc>
+          <div className="hp-row">
+            <div className="box vcard meter">
+              <div className="box-label">
+                Hit Points
+                <Calc lines={working(d.hp)} total={`${hpMax} slots`}>
+                  <b>
+                    {c.play.hp}/{hpMax}
+                  </b>
+                </Calc>
+              </div>
+              <div className="vcard-body">
+                <Track
+                  kind="hp"
+                  label="Hit Points"
+                  value={c.play.hp}
+                  max={hpMax}
+                  onChange={(hp) => play({ hp })}
+                />
+              </div>
             </div>
-            <div className="vcard-body">
-              <Track
-                kind="hp"
-                label="Hit Points"
-                value={c.play.hp}
-                max={hpMax}
-                onChange={(hp) => play({ hp })}
-              />
+            {/* At tablet width Hope sits here; elsewhere it is on the Stats line. */}
+            <div className="box vcard hope-alt">
+              <div className="box-label">
+                Hope
+                <b>
+                  {c.play.hope}/{MAX_HOPE}
+                </b>
+              </div>
+              <div className="vcard-body">
+                <Track
+                  kind="hope"
+                  label="Hope"
+                  value={c.play.hope}
+                  max={MAX_HOPE}
+                  onChange={(hope) => play({ hope })}
+                />
+              </div>
             </div>
           </div>
           {hpMax > 0 && c.play.hp >= hpMax && (
