@@ -12,7 +12,7 @@ Duality.town is an unofficial fan project. It uses Public Game Content from the
 [Darrington Press Community Gaming License](https://darringtonpress.com/license) (DPCGL).
 It is not affiliated with, sponsored by, or endorsed by Darrington Press or Critical Role.
 
-Required attribution (DPCGL 2.0 §4.4):
+Required attribution (DPCGL 2.0 §4.1):
 
 > This product includes materials from the Daggerheart System Reference Document 2.0, © Critical
 > Role, LLC. under the terms of the Darrington Press Community Gaming (DPCGL) License. More
