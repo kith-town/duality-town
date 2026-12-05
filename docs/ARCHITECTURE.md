@@ -15,8 +15,8 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
 
 ## Cloudflare
 
-- One Worker, `daggerheart-town`, on Workers Static Assets, routed to `daggerheart.town` and
-  `www.daggerheart.town` as custom domains. The zone was registered on Cloudflare.
+- One Worker, `duality-town`, on Workers Static Assets, routed to `duality.town` and
+  `www.duality.town` as custom domains. The zone was registered on Cloudflare.
 - The Astro adapter adds `SESSION` (KV) and `IMAGES` bindings; wrangler provisions them on first
   deploy. Drop them if Astro sessions and image transforms stay unused.
 - Deploys run from GitHub Actions on push to `main` (`deploy-cloudflare.yml`) with

@@ -3,9 +3,9 @@ import { all } from 'daggerheart-reference'
 import Base from '../layouts/Base.astro'
 import { SECTIONS } from '../lib/collections'
 ---
-<Base title="Daggerheart SRD">
-  <h1>The Daggerheart SRD</h1>
-  <p>Every rule, card and stat block in the Daggerheart System Reference Document, searchable and linkable.</p>
+<Base title="SRD reference">
+  <h1>Duality.town</h1>
+  <p>A searchable, linkable reference for the Daggerheart™ Compatible System Reference Document 2.0: every rule, card and stat block.</p>
   <ul class="sections">
     {SECTIONS.map(({ collection, title }) => (
       <li><a href={`/${collection}/`}>{title}</a> <span>({all(collection).length})</span></li>

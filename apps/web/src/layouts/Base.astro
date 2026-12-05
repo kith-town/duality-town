@@ -5,30 +5,32 @@ interface Props {
   title: string
   description?: string
 }
-const { title, description = 'A community reference for the Daggerheart SRD.' } = Astro.props
+const { title, description = 'A community SRD reference. Daggerheart™ Compatible.' } = Astro.props
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title} · Daggerheart.town</title>
+    <title>{title} · Duality.town</title>
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
     <header class="site-header">
-      <a href="/">Daggerheart.town</a>
+      <a href="/">Duality.town</a>
     </header>
     <main>
       <slot />
     </main>
     <footer class="site-footer">
       <p>
-        Unofficial fan site. Daggerheart™ Compatible. Not affiliated with or endorsed by
-        Darrington Press or Critical Role. Rules text is the Daggerheart SRD, used under the
-        <a href="https://darringtonpress.com/license">Darrington Press Community Gaming License</a>.
-        See <a href="/license/">License</a>.
+        Unofficial fan site, not affiliated with or endorsed by Darrington Press or Critical Role.
+        Daggerheart™ Compatible. This product includes materials from the Daggerheart System
+        Reference Document 2.0, © Critical Role, LLC. under the terms of the Darrington Press
+        Community Gaming (DPCGL) License. More information can be found at
+        <a href="https://www.daggerheart.com">https://www.daggerheart.com</a>. There are no previous
+        modifications by others. See <a href="/license/">License</a>.
       </p>
     </footer>
   </body>

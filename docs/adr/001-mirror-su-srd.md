@@ -2,7 +2,7 @@
 
 ## Decision
 
-daggerheart-town takes SU-SRD's (salvageunion.io) stack and conventions, scaled down to what an
+duality-town takes SU-SRD's (salvageunion.io) stack and conventions, scaled down to what an
 SRD-only site needs on day one:
 
 1. **Bun monorepo**: `apps/*`, `packages/*`, `tools`; exact pins; a 3-day `minimumReleaseAge`

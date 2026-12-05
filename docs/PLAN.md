@@ -1,6 +1,6 @@
 # Plan
 
-The living plan is the "Daggerheart.town app plan" doc
+The living plan is the "Duality.town app plan" doc
 (https://claude.ai/artifact/QWTwi4aUfd2UhEdeFhxwjy). In short:
 
 1. **Phase 0, Foundations:** this repo, `dh-rules`, CI, Cloudflare deploy.

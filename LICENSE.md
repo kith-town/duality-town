@@ -3,20 +3,31 @@
 ## Site code
 
 The source code in this repository (everything except the game data described below) is
-© Daggerheart.town contributors. A code licence has not been chosen yet.
+© Duality.town contributors. A code licence has not been chosen yet.
 
 ## Game content
 
-Daggerheart.town is an unofficial fan project. It uses Public Game Content from the
+Duality.town is an unofficial fan project. It uses Public Game Content from the
 **Daggerheart System Reference Document 2.0** under the
 [Darrington Press Community Gaming License](https://darringtonpress.com/license) (DPCGL).
 It is not affiliated with, sponsored by, or endorsed by Darrington Press or Critical Role.
 
-TODO before launch: paste the DPCGL's required attribution notice verbatim from the license PDF.
+Required attribution (DPCGL 2.0 §4.4):
+
+> This product includes materials from the Daggerheart System Reference Document 2.0, © Critical
+> Role, LLC. under the terms of the Darrington Press Community Gaming (DPCGL) License. More
+> information can be found at https://www.daggerheart.com. There are no previous modifications by
+> others.
+
+**The source of truth is the license itself**, kept in the private `DhSRD/dh-rules` repo
+(`license/` and its extracted text). Check it there before any licensing decision; this file is a
+summary.
 
 What this means for contributors:
 
 - Only text that appears in the SRD may go in `packages/daggerheart-reference/data/`.
 - No Darrington Press or Critical Role logos, art, maps, card frames or trade dress.
-- "Daggerheart™ Compatible" may be used in descriptions; check the DPCGL before using
-  "Daggerheart" in a title, logo or branding.
+- "Daggerheart" (a Name Mark) never in a title, chapter title, logo or front page; in
+  descriptive text always as "Daggerheart™ Compatible" (§2.5).
+- Websites and apps are not a listed Permitted Format (§1.9): written permission from Darrington
+  Press is being sought.

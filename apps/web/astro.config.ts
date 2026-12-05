@@ -10,7 +10,7 @@ import sitemap from '@astrojs/sitemap'
 import { defineConfig } from 'astro/config'
 
 export default defineConfig({
-  site: 'https://daggerheart.town',
+  site: 'https://duality.town',
   output: 'static',
   trailingSlash: 'always',
   adapter: cloudflare(),
