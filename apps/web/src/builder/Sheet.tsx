@@ -178,6 +178,21 @@ export default function Sheet({ c }: { c: Character }) {
             </span>
           </span>
         </div>
+        <span className="sheet-hope">
+          <span className="def-label">
+            Hope
+            <small>
+              {c.play.hope} of {MAX_HOPE}
+            </small>
+          </span>
+          <Track
+            kind="hope"
+            label="Hope"
+            value={c.play.hope}
+            max={MAX_HOPE}
+            onChange={(hope) => play({ hope })}
+          />
+        </span>
         <span className="sheet-level">
           <b>{d.level}</b>
           <span>
@@ -257,7 +272,8 @@ export default function Sheet({ c }: { c: Character }) {
         />
       </div>
 
-      <section className="statline" aria-label="Traits">
+      <section className="statline" aria-label="Stats">
+        <h2 className="pane-head">Stats</h2>
         <div className="traits">
           {TRAITS.map((t, i) => {
             const stat = d.traits[t]
@@ -283,11 +299,23 @@ export default function Sheet({ c }: { c: Character }) {
       </section>
 
       <section className="vitals" aria-label="Damage, Hope and Experiences">
-        <div className="box vcard" ref={vitals}>
-          <div className="box-label">
-            <span>Damage and Health</span>
-            {/* biome-ignore lint/a11y/useSemanticElements: a fieldset cannot sit in the strip */}
-            <span className="strip-conditions" role="group" aria-label="Conditions">
+        <div className="vstack">
+          <div className="box vcard" ref={vitals}>
+            <div className="box-label">
+              <span>Damage Thresholds</span>
+              {undo && (
+                <button type="button" className="strip-btn" onClick={takeBack}>
+                  Undo last mark
+                </button>
+              )}
+            </div>
+            <div className="vcard-body">
+              <DamageRail c={c} d={d} play={play} />
+            </div>
+          </div>
+          <div className="box vcard">
+            <div className="box-label">Conditions</div>
+            <div className="vcard-body">
               <span className="conditions">
                 {CONDITIONS.map((name) => {
                   // The last Stress makes you Vulnerable until one is cleared (SRD p.40).
@@ -314,125 +342,76 @@ export default function Sheet({ c }: { c: Character }) {
                   )
                 })}
               </span>
-            </span>
-            {undo && (
-              <button type="button" className="strip-btn" onClick={takeBack}>
-                Undo last mark
-              </button>
-            )}
-          </div>
-          <div className="vcard-body">
-            <DamageRail c={c} d={d} play={play} />
-            <div className="v-tracks">
-              <div className="v-track">
-                <span className="stat-label">
-                  Hit Points{' '}
-                  <Calc lines={working(d.hp)} total={`${hpMax} slots`}>
-                    <b>
-                      {c.play.hp}/{hpMax}
-                    </b>
-                  </Calc>
-                </span>
-                <Track
-                  kind="hp"
-                  label="Hit Points"
-                  value={c.play.hp}
-                  max={hpMax}
-                  onChange={(hp) => play({ hp })}
-                />
-              </div>
-              <div className="v-track">
-                <span className="stat-label">
-                  Stress{' '}
-                  <Calc lines={working(d.stress)} total={`${d.stress.value} slots`}>
-                    <b>
-                      {c.play.stress}/{d.stress.value}
-                    </b>
-                  </Calc>
-                </span>
-                <Track
-                  kind="stress"
-                  label="Stress"
-                  value={c.play.stress}
-                  max={d.stress.value}
-                  onChange={(stress) => play({ stress })}
-                />
-              </div>
-              <div className="v-track">
-                <span className="stat-label">
-                  Armor Slots{' '}
-                  <Calc lines={working(d.armorScore)} total={`${d.armorScore.value} slots`}>
-                    <b>
-                      {c.play.armor}/{d.armorScore.value}
-                    </b>
-                  </Calc>
-                </span>
-                {d.armorScore.value ? (
-                  <Track
-                    kind="armor"
-                    label="Armor Slots"
-                    value={c.play.armor}
-                    max={d.armorScore.value}
-                    onChange={(armor) => play({ armor })}
-                  />
-                ) : (
-                  <span className="muted">None</span>
-                )}
-              </div>
             </div>
-            {hpMax > 0 && c.play.hp >= hpMax && (
-              <p className="notice last-hp">
-                Last Hit Point marked. <a href="/rules/death/">Make a death move</a>
-              </p>
-            )}
           </div>
         </div>
-
         <div className="vstack">
-          <div className="box hope vcard">
+          <div className="box vcard meter">
             <div className="box-label">
-              Hope
-              <span>
-                {c.play.hope}/{MAX_HOPE}
-              </span>
+              Hit Points
+              <Calc lines={working(d.hp)} total={`${hpMax} slots`}>
+                <b>
+                  {c.play.hp}/{hpMax}
+                </b>
+              </Calc>
             </div>
             <div className="vcard-body">
               <Track
-                kind="hope"
-                label="Hope"
-                value={c.play.hope}
-                max={MAX_HOPE}
-                onChange={(hope) => play({ hope })}
+                kind="hp"
+                label="Hit Points"
+                value={c.play.hp}
+                max={hpMax}
+                onChange={(hp) => play({ hp })}
               />
             </div>
           </div>
-          {d.cls && (
-            <PlayCard
-              color="var(--kind-hope)"
-              glyph="hope"
-              name={d.cls.hopeFeature.name}
-              type={`Hope Feature · ${d.cls.name}`}
-              badge={hopeCost > 0 ? `${hopeCost} Hope` : undefined}
-              badgeTitle="Hope this feature costs"
-              page={d.cls.source.page}
-              shut={folded('hope-feature')}
-              fold={() => fold('hope-feature')}
-              foot={
-                hopeCost > 0 ? (
-                  <button
-                    type="button"
-                    className="mini"
-                    disabled={c.play.hope < hopeCost}
-                    onClick={() => play({ hope: c.play.hope - hopeCost })}
-                  >
-                    Use
-                  </button>
-                ) : undefined
-              }
-            >
-              <Md text={d.cls.hopeFeature.text} />
-            </PlayCard>
+          {hpMax > 0 && c.play.hp >= hpMax && (
+            <p className="notice last-hp">
+              Last Hit Point marked. <a href="/rules/death/">Make a death move</a>
+            </p>
           )}
+          <div className="box vcard meter">
+            <div className="box-label">
+              Stress
+              <Calc lines={working(d.stress)} total={`${d.stress.value} slots`}>
+                <b>
+                  {c.play.stress}/{d.stress.value}
+                </b>
+              </Calc>
+            </div>
+            <div className="vcard-body">
+              <Track
+                kind="stress"
+                label="Stress"
+                value={c.play.stress}
+                max={d.stress.value}
+                onChange={(stress) => play({ stress })}
+              />
+            </div>
+          </div>
+          <div className="box vcard meter">
+            <div className="box-label">
+              Armor Slots
+              <Calc lines={working(d.armorScore)} total={`${d.armorScore.value} slots`}>
+                <b>
+                  {c.play.armor}/{d.armorScore.value}
+                </b>
+              </Calc>
+            </div>
+            <div className="vcard-body">
+              {d.armorScore.value ? (
+                <Track
+                  kind="armor"
+                  label="Armor Slots"
+                  value={c.play.armor}
+                  max={d.armorScore.value}
+                  onChange={(armor) => play({ armor })}
+                />
+              ) : (
+                <span className="muted">None</span>
+              )}
+            </div>
+          </div>
         </div>
 
         <div className="vstack">
@@ -447,7 +426,6 @@ export default function Sheet({ c }: { c: Character }) {
                   color="var(--kind-experience)"
                   glyph="experience"
                   name={e.name}
-                  type="Experience"
                   shut
                   badge={
                     <Calc
@@ -510,18 +488,13 @@ export default function Sheet({ c }: { c: Character }) {
       <div className="sheet-cols">
         <section className="pane" id="pane-combat" data-pane="combat" aria-label="Combat">
           <div className="slots">
-            <h2 className="pane-head">
-              Active Equipment
-              <a className="stat-label" href={href.build(c.id, 'gear')}>
-                Change
-              </a>
-            </h2>
             <WeaponSlot
               slot="Primary"
               w={d.primary}
               d={d}
               shut={short('primary')}
               fold={() => open('primary')}
+              change={href.build(c.id, 'gear')}
             />
             <WeaponSlot
               slot="Secondary"
@@ -529,13 +502,19 @@ export default function Sheet({ c }: { c: Character }) {
               d={d}
               shut={short('secondary')}
               fold={() => open('secondary')}
+              change={href.build(c.id, 'gear')}
               empty={
                 d.primary?.burden === 'Two-Handed'
                   ? `${d.primary.name} takes both hands`
                   : undefined
               }
             />
-            <ArmorSlot d={d} shut={short('armor')} fold={() => open('armor')} />
+            <ArmorSlot
+              d={d}
+              shut={short('armor')}
+              fold={() => open('armor')}
+              change={href.build(c.id, 'gear')}
+            />
           </div>
           <Inventory c={c} d={d} play={play} />
           <ECard kind="gear" type="Gold">
@@ -658,6 +637,33 @@ export default function Sheet({ c }: { c: Character }) {
               fold={() => fold('class')}
             >
               <Features list={d.cls.classFeatures} />
+            </PlayCard>
+          )}
+          {d.cls && (
+            <PlayCard
+              color="var(--kind-hope)"
+              glyph="hope"
+              name={d.cls.hopeFeature.name}
+              type={`Hope Feature · ${d.cls.name}`}
+              badge={hopeCost > 0 ? `${hopeCost} Hope` : undefined}
+              badgeTitle="Hope this feature costs"
+              page={d.cls.source.page}
+              shut={folded('hope-feature')}
+              fold={() => fold('hope-feature')}
+              foot={
+                hopeCost > 0 ? (
+                  <button
+                    type="button"
+                    className="mini"
+                    disabled={c.play.hope < hopeCost}
+                    onClick={() => play({ hope: c.play.hope - hopeCost })}
+                  >
+                    Use
+                  </button>
+                ) : undefined
+              }
+            >
+              <Md text={d.cls.hopeFeature.text} />
             </PlayCard>
           )}
           {d.subclass &&
@@ -961,15 +967,25 @@ export function Features({
 function EquipSlot({
   slot,
   empty,
+  change,
   children,
 }: {
   slot: string
   empty: string
+  /** Where this slot's item is chosen. */
+  change?: string
   children?: ReactNode
 }) {
   return (
     <div className={`equip-slot${children ? '' : ' is-empty'}`}>
-      <span className="equip-tag">{slot}</span>
+      <h2 className="pane-head">
+        {slot}
+        {change && (
+          <a className="stat-label" href={change}>
+            Change
+          </a>
+        )}
+      </h2>
       {children || <p className="equip-empty">{empty}</p>}
     </div>
   )
@@ -1031,6 +1047,7 @@ export function WeaponSlot({
   empty,
   shut,
   fold,
+  change,
 }: {
   slot: string
   w: SheetWeapon | undefined
@@ -1038,8 +1055,9 @@ export function WeaponSlot({
   empty?: string
   shut?: boolean
   fold?: () => void
+  change?: string
 }) {
-  if (!w) return <EquipSlot slot={slot} empty={empty ?? 'Nothing equipped'} />
+  if (!w) return <EquipSlot slot={slot} change={change} empty={empty ?? 'Nothing equipped'} />
   const trait =
     TRAITS.find((t) => t === w.trait) ?? (w.trait === 'spellcast' ? d.spellcastTrait : undefined)
   const mod = trait ? d.traits[trait] : null
@@ -1052,7 +1070,7 @@ export function WeaponSlot({
     : ['Uses a trait of your choice']
   const kind = w.type === 'physical or magic' ? 'phy or mag' : w.type === 'physical' ? 'phy' : 'mag'
   return (
-    <EquipSlot slot={slot} empty="">
+    <EquipSlot slot={slot} change={change} empty="">
       <ItemCard
         kind="weapon"
         name={w.name}
@@ -1102,9 +1120,23 @@ export function WeaponSlot({
   )
 }
 
-export function ArmorSlot({ d, shut, fold }: { d: Derived; shut?: boolean; fold?: () => void }) {
+export function ArmorSlot({
+  d,
+  shut,
+  fold,
+  change,
+}: {
+  d: Derived
+  shut?: boolean
+  fold?: () => void
+  change?: string
+}) {
   return (
-    <EquipSlot slot="Armor" empty="Unarmored: Major is your level, Severe is twice your level">
+    <EquipSlot
+      slot="Armor"
+      change={change}
+      empty="Unarmored: Major is your level, Severe is twice your level"
+    >
       {d.armor && (
         <ItemCard
           kind="armor"

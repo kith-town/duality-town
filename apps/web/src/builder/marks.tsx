@@ -249,7 +249,7 @@ export function PlayCard({
   glyph?: keyof typeof GLYPHS
   name: ReactNode
   href?: string
-  type: ReactNode
+  type?: ReactNode
   badge?: ReactNode
   badgeTitle?: string
   page?: number
@@ -291,7 +291,7 @@ export function PlayCard({
         )}
         <div className="pcard-title">
           <h3>{link ? <a href={link}>{name}</a> : name}</h3>
-          <p className="pcard-type">{type}</p>
+          {type && <p className="pcard-type">{type}</p>}
         </div>
         {badge && (
           <span className="pcard-badge" title={badgeTitle}>

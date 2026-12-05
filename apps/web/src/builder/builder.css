@@ -27,9 +27,6 @@
 .box-label :focus-visible {
   outline-color: var(--gold);
 }
-.box.hope .box-label :focus-visible {
-  outline-color: var(--plum);
-}
 
 /* ---- Marks: one shape per resource ---- */
 .mark {
@@ -1216,9 +1213,8 @@ tr.on .feat-cell {
 .traits {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  border: 2px solid var(--plum);
-  border-radius: var(--radius);
-  background: var(--paper-raised);
+  gap: 0.4rem;
+  margin-top: 0.4rem;
 }
 .tstat {
   display: flex;
@@ -1226,9 +1222,9 @@ tr.on .feat-cell {
   gap: 0.5rem;
   min-width: 0;
   padding: 0.35rem 0.55rem;
-}
-.tstat + .tstat {
-  border-left: 1px solid var(--rule);
+  border: 2px solid var(--plum);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
 }
 .tstat-num {
   flex: none;
@@ -1255,10 +1251,12 @@ tr.on .feat-cell {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.1rem 0.35rem;
-  font-size: 0.72rem;
-  letter-spacing: 0.1em;
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
   text-transform: uppercase;
-  color: var(--ink);
+  color: var(--plum);
 }
 .tstat-label abbr {
   display: none;
@@ -1306,7 +1304,7 @@ tr.on .feat-cell {
 /* Vitals: three cards for what is marked during play. */
 .vitals {
   display: grid;
-  grid-template-columns: minmax(0, 2.3fr) minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1.3fr) minmax(0, 1.15fr);
   align-items: start;
   gap: 0.5rem;
   margin-top: 0.5rem;
@@ -1455,24 +1453,14 @@ tr.on .feat-cell {
   box-shadow: 0 8px 18px -8px rgb(36 26 51 / 0.6);
 }
 .notice.last-hp {
-  margin-top: 0.45rem;
+  margin: 0;
   background: var(--plum);
   color: var(--paper-raised);
 }
 .notice.last-hp a {
   color: var(--gold);
 }
-.v-tracks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 1.4rem;
-  margin-top: 0.5rem;
-}
-.v-track {
-  display: grid;
-  gap: 0.1rem;
-  align-content: start;
-}
+/* Hit Points, Stress and Armor Slots: one section each, name at the left, marks at the right. */
 .conditions {
   display: flex;
   gap: 0.25rem;
@@ -1481,14 +1469,6 @@ tr.on .feat-cell {
 .lvl .facet {
   min-height: 26px;
   font-size: 0.76rem;
-}
-.box.hope .vcard-body {
-  background: var(--tint);
-  height: 100%;
-}
-.box.hope .mark {
-  width: 24px;
-  height: 24px;
 }
 .mini.use {
   min-height: 22px;
@@ -1675,31 +1655,17 @@ tr.on .feat-cell {
   text-decoration: underline;
 }
 .equip-slot {
-  padding: 0.25rem;
-  border-radius: 14px;
-  background: var(--paper-sunk);
-  box-shadow: inset 0 1px 4px rgb(36 26 51 / 0.22);
-}
-.equip-slot:not(.is-empty) .equip-tag {
-  display: none;
+  display: grid;
+  gap: 0.3rem;
 }
 /* An empty slot is a dashed row the height of a card's header, never taller. */
-.equip-slot.is-empty {
+.equip-slot.is-empty .equip-empty {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
   min-height: 2.3rem;
   padding: 0 0.7rem;
   border: 2px dashed var(--plum-tint);
-  background: none;
-  box-shadow: none;
-}
-.equip-tag {
-  font-size: 0.69rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
+  border-radius: 10px;
 }
 .equip-empty {
   margin: 0;
@@ -2668,8 +2634,7 @@ table.pick.armor th:nth-child(4) {
     font-size: 1.5rem;
   }
   .tstat-label b {
-    font-size: 0.66rem;
-    letter-spacing: 0.06em;
+    font-size: 0.92rem;
   }
 }
 @media (max-width: 46rem) {
@@ -2686,9 +2651,12 @@ table.pick.armor th:nth-child(4) {
     background: none;
     font-size: 1.5rem;
   }
+  .traits {
+    gap: 0.25rem;
+  }
   .tstat.spellcast {
-    background: var(--tint);
-    box-shadow: inset 0 -3px 0 var(--gold);
+    border-color: var(--gold);
+    box-shadow: 0 0 0 1px var(--plum);
   }
   .tstat.spellcast .tstat-num {
     box-shadow: none;
@@ -2701,5 +2669,88 @@ table.pick.armor th:nth-child(4) {
   }
   .tstat-label abbr {
     display: inline;
+  }
+}
+
+/* Every section of the sheet is a pill header over its content: no boxes. */
+.sheet .box {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+.sheet .box > .box-label,
+.sheet .vcard > .box-label {
+  padding: 3px 0.75rem;
+  border-radius: 8px;
+  background: var(--plum);
+  color: var(--paper-raised);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.sheet .box > .box-label b {
+  color: var(--gold);
+}
+.sheet .box > :is(.vcard-body, .ecard-body) {
+  padding: 0.35rem 0.1rem 0;
+  background: none;
+}
+.sheet .conditions {
+  flex-wrap: wrap;
+}
+/* Hope rides in the name bar, beside the numbers it is spent against. */
+.sheet-hope {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.sheet-hope .mark {
+  width: 19px;
+  height: 19px;
+  fill: transparent;
+  stroke: var(--gold);
+}
+.sheet-hope .mark.on {
+  fill: var(--gold);
+}
+.sheet-hope .slot:hover .mark {
+  stroke: var(--paper-raised);
+}
+@media (max-width: 68rem) {
+  .sheet-hope .def-label small {
+    display: block;
+  }
+}
+@media (max-width: 46rem) {
+  .sheet-ident .sheet-hope {
+    order: 5;
+    flex: 1 1 100%;
+    justify-content: space-between;
+    padding: 0.35rem 0.3rem 0;
+    border-top: 1px solid color-mix(in srgb, var(--plum-tint) 35%, transparent);
+  }
+}
+/* Mid widths: the name bar takes two rows on purpose, numbers under the name. */
+@media (min-width: 46.01rem) and (max-width: 68rem) {
+  .sheet-ident .sheet-level {
+    margin-left: auto;
+  }
+  .sheet-ident .sheet-def {
+    order: 4;
+    flex: 1 1 55%;
+    margin-left: 0;
+    padding-left: 0.3rem;
+    border-right: 0;
+  }
+  .sheet-ident .sheet-def .def-label small {
+    display: block;
+  }
+  .sheet-ident .sheet-hope {
+    order: 5;
+    padding-right: 0.3rem;
   }
 }
