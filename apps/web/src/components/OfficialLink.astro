@@ -1,0 +1,12 @@
+---
+import type { OfficialFile } from '../lib/official'
+
+interface Props {
+  file: OfficialFile
+  label?: string
+}
+const { file, label } = Astro.props
+---
+<a class="official-link" href={file.url} target="_blank" rel="noopener" title={`${file.note} Opens daggerheart.com.`}>
+  <span class="official-tag">Official</span>{label ?? file.title}<span aria-hidden="true"> ↗</span>
+</a>

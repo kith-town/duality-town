@@ -4,10 +4,12 @@ import DomainCard from '../../components/DomainCard.astro'
 import DomainChip from '../../components/DomainChip.astro'
 import Features from '../../components/Features.astro'
 import Md from '../../components/Md.astro'
+import OfficialLink from '../../components/OfficialLink.astro'
 import Source from '../../components/Source.astro'
 import StatBlock from '../../components/StatBlock.astro'
 import Base from '../../layouts/Base.astro'
 import { cap, SECTIONS, sectionOf, TIER_LEVELS } from '../../lib/collections'
+import { OFFICIAL } from '../../lib/official'
 
 export function getStaticPaths() {
   return SECTIONS.flatMap(({ collection }) =>
@@ -51,7 +53,11 @@ const description =
 <Base title={entity.name} description={description}>
   <nav class="crumbs"><a href="/">Reference</a> / <a href={`/${collection}/`}>{section.title}</a></nav>
   <h1>{entity.name}</h1>
-  <Source source={entity.source} />
+  <div class="source-row">
+    <Source source={entity.source} />
+    {card && <OfficialLink file={OFFICIAL.cards} label="Printable cards" />}
+    {(cls || sub) && <OfficialLink file={OFFICIAL.sheets} label="Character sheets" />}
+  </div>
 
   {cls && (
     <div class="detail class-detail">
