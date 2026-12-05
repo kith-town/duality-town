@@ -3,7 +3,9 @@
  * and its encounters, switched by the URL hash.
  */
 import { useState } from 'react'
+import { cap } from '../builder/marks'
 import { useCharacters } from '../builder/store'
+import { signIn } from '../lib/auth/session'
 import {
   type Campaign,
   MAX_FEAR,
@@ -27,18 +29,21 @@ import {
   useCampaigns,
   useRoute,
 } from './store'
+import { type SyncStatus, useSyncStatus } from './sync'
 
 export default function CampaignsApp() {
   const campaigns = useCampaigns()
   const route = useRoute()
-  if (route.view === 'list') return <List campaigns={campaigns} />
+  // Read here, not in the list, so a campaign opened by its link syncs too.
+  const sync = useSyncStatus()
+  if (route.view === 'list') return <List campaigns={campaigns} sync={sync} />
   const c = campaigns.find((x) => x.id === route.id)
   if (!c)
     return (
       <div className="camp-missing">
         <h1>Campaign not found</h1>
         <p>
-          Campaigns are saved in the browser they were made in.{' '}
+          Campaigns are saved in the browser they were made in, or in your account once you sign in.{' '}
           <a href={href.list}>All campaigns</a>
         </p>
       </div>
@@ -66,7 +71,14 @@ export function encounterBudget(e: Campaign['encounters'][number]) {
   return budget(e.partySize, e.tier, picks, e.choices)
 }
 
-function List({ campaigns }: { campaigns: Campaign[] }) {
+const WHERE: Record<SyncStatus, string> = {
+  local: 'saved in this browser',
+  syncing: 'saving to your account…',
+  saved: 'saved to your account',
+  failed: 'kept in this browser: your account could not be reached',
+}
+
+function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) {
   const characters = useCharacters()
   const [confirm, setConfirm] = useState<string | null>(null)
   const create = () => {
@@ -76,8 +88,17 @@ function List({ campaigns }: { campaigns: Campaign[] }) {
     <div className="camp-list">
       <div className="title-row">
         <h1>Campaigns</h1>
-        <p className="count">
-          {campaigns.length ? `${campaigns.length} saved in this browser` : 'Saved in this browser'}
+        <p className="count" role="status">
+          {campaigns.length ? `${campaigns.length} ${WHERE[sync]}` : cap(WHERE[sync])}
+          {sync === 'local' && (
+            <>
+              .{' '}
+              <button type="button" className="linkish" onClick={signIn}>
+                Sign in with Discord
+              </button>{' '}
+              to keep them on every device
+            </>
+          )}
         </p>
         <button type="button" className="btn" onClick={create}>
           New campaign
@@ -165,7 +186,7 @@ function List({ campaigns }: { campaigns: Campaign[] }) {
         </div>
       )}
       <p className="camp-fine">
-        Sharing a campaign with players, and live party sheets, come with Discord sign-in.
+        Sharing a campaign with players, and a live party view, come next.
       </p>
     </div>
   )

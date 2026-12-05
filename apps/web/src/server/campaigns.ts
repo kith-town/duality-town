@@ -1,0 +1,124 @@
+/**
+ * An account's saved campaigns, in D1 (`migrations/0003_campaigns.sql`).
+ *
+ *   - `GET /api/campaigns` → `{ campaigns, deleted }`: every saved body, and
+ *     the ids deleted on some device, so this one drops its copy.
+ *   - `PUT /api/campaigns/<id>` → saves the body, unless the saved one is
+ *     newer (`updatedAt`): the answer is the one kept, so the last edit wins
+ *     and a stale device learns it lost.
+ *   - `DELETE /api/campaigns/<id>` → gone, for every device.
+ *
+ * Campaigns keep working signed out, from the browser's own copy
+ * (`src/campaigns/store.ts`); these routes answer 401 then.
+ */
+
+import { type Identity, json, sameOrigin } from './auth/index'
+import type { Sql } from './db'
+
+export const CAMPAIGNS_PATH = '/api/campaigns'
+/** A campaign with a long session log is tens of kilobytes; this leaves room. */
+export const MAX_BODY_BYTES = 256 * 1024
+export const MAX_CAMPAIGNS = 100
+
+const ID = /^[a-z0-9-]{4,40}$/
+
+type Saved = { id: string; version: number; updatedAt: number }
+
+type Row = { id: string; body: string; updated_at: number; deleted_at: number | null }
+
+export type CampaignsAnswer = { campaigns: unknown[]; deleted: string[] }
+
+/** The answer for an `/api/campaigns*` request, or `null` for a path that is not one. */
+export async function handleCampaigns(
+  request: Request,
+  sql: Sql,
+  who: (request: Request) => Promise<Identity | null>,
+  now = Date.now(),
+): Promise<Response | null> {
+  const url = new URL(request.url)
+  const path = url.pathname.replace(/(.)\/$/, '$1')
+  if (path !== CAMPAIGNS_PATH && !path.startsWith(`${CAMPAIGNS_PATH}/`)) return null
+  const id = path.slice(CAMPAIGNS_PATH.length + 1)
+  const method = request.method
+  if (method !== 'GET' && !sameOrigin(request, url))
+    return new Response('Forbidden', { status: 403 })
+  const me = await who(request)
+  if (me === null) return json({ errorMessage: 'Not signed in' }, 401)
+
+  if (id === '') return method === 'GET' ? list(sql, me.accountId) : null
+  if (!ID.test(id)) return json({ errorMessage: 'No such campaign' }, 404)
+  if (method === 'PUT') return save(request, sql, me.accountId, id)
+  if (method === 'DELETE') {
+    await sql.run(
+      `insert into campaigns (account_id, id, body, updated_at, deleted_at) values (?, ?, '', ?, ?)
+       on conflict (account_id, id) do update set body = '', updated_at = excluded.updated_at,
+         deleted_at = excluded.deleted_at`,
+      me.accountId,
+      id,
+      now,
+      now,
+    )
+    return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } })
+  }
+  return null
+}
+
+async function list(sql: Sql, accountId: string): Promise<Response> {
+  const rows = await sql.all<Row>(
+    'select id, body, updated_at, deleted_at from campaigns where account_id = ? order by updated_at desc',
+    accountId,
+  )
+  const answer: CampaignsAnswer = { campaigns: [], deleted: [] }
+  for (const row of rows) {
+    if (row.deleted_at !== null) answer.deleted.push(row.id)
+    else answer.campaigns.push(JSON.parse(row.body))
+  }
+  return json(answer)
+}
+
+async function save(request: Request, sql: Sql, accountId: string, id: string): Promise<Response> {
+  const text = await request.text()
+  if (new TextEncoder().encode(text).length > MAX_BODY_BYTES)
+    return json({ errorMessage: 'That campaign is too large to save' }, 413)
+  let body: Saved
+  try {
+    body = JSON.parse(text) as Saved
+  } catch {
+    return json({ errorMessage: 'Not a campaign' }, 400)
+  }
+  if (
+    body === null ||
+    typeof body !== 'object' ||
+    body.id !== id ||
+    body.version !== 1 ||
+    typeof body.updatedAt !== 'number'
+  )
+    return json({ errorMessage: 'Not a campaign' }, 400)
+
+  const existing = await sql.first<Row>(
+    'select id, body, updated_at, deleted_at from campaigns where account_id = ? and id = ?',
+    accountId,
+    id,
+  )
+  // Deleted on another device: it stays deleted, and this device is told so.
+  if (existing?.deleted_at != null) return json({ errorMessage: 'Deleted' }, 410)
+  // The saved one is newer: it is kept, and answered, so the caller takes it.
+  if (existing && existing.updated_at > body.updatedAt) return json(JSON.parse(existing.body))
+  if (!existing) {
+    const count = await sql.first<{ n: number }>(
+      'select count(*) as n from campaigns where account_id = ? and deleted_at is null',
+      accountId,
+    )
+    if ((count?.n ?? 0) >= MAX_CAMPAIGNS)
+      return json({ errorMessage: `An account holds ${MAX_CAMPAIGNS} campaigns at most` }, 409)
+  }
+  await sql.run(
+    `insert into campaigns (account_id, id, body, updated_at, deleted_at) values (?, ?, ?, ?, null)
+     on conflict (account_id, id) do update set body = excluded.body, updated_at = excluded.updated_at`,
+    accountId,
+    id,
+    text,
+    body.updatedAt,
+  )
+  return json(body)
+}

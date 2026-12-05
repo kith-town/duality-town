@@ -1,0 +1,15 @@
+import { env } from 'cloudflare:workers'
+import type { APIRoute } from 'astro'
+import { identityOf } from '../../../server/auth/index'
+import { handleCampaigns } from '../../../server/campaigns'
+import { d1Sql } from '../../../server/db'
+import type { Env } from '../../../server/env'
+
+/** `/api/campaigns*`, answered by the Worker at request time (`src/server/campaigns.ts`). */
+export const prerender = false
+
+export const ALL: APIRoute = async ({ request }) => {
+  const sql = d1Sql((env as unknown as Env).SHARED)
+  const res = await handleCampaigns(request, sql, (r) => identityOf(r, sql))
+  return res ?? new Response('Not found', { status: 404 })
+}

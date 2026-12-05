@@ -1,7 +1,8 @@
 /**
  * Campaigns live in this browser's localStorage, like the Builder's characters,
- * until Discord sign-in and D1 arrive. One external store for every component
- * and tab; hash routes so a campaign and an encounter have a link.
+ * and, for someone signed in, in their account too (`sync.ts` listens here).
+ * One external store for every component and tab; hash routes so a campaign
+ * and an encounter have a link.
  */
 import { useSyncExternalStore } from 'react'
 import { type Campaign, newCampaign, uid, upgrade } from './campaign'
@@ -52,6 +53,29 @@ function subscribe(listener: () => void) {
   }
 }
 
+/** What `sync.ts` hears: a campaign saved or deleted on this device. */
+export type LocalChange = { kind: 'save'; campaign: Campaign } | { kind: 'delete'; id: string }
+const changeListeners = new Set<(change: LocalChange) => void>()
+export function onLocalChange(listener: (change: LocalChange) => void): () => void {
+  changeListeners.add(listener)
+  return () => changeListeners.delete(listener)
+}
+const tell = (change: LocalChange) => {
+  for (const l of changeListeners) l(change)
+}
+
+export const allCampaigns = (): Campaign[] => snapshot()
+
+/** The list as a sync settled it: written here without being reported back as a local change. */
+export function replaceCampaigns(list: unknown[]): void {
+  write(
+    list
+      .filter((c): c is Campaign => (c as Campaign)?.version === 1)
+      .map(upgrade)
+      .sort((a, b) => b.updatedAt - a.updatedAt),
+  )
+}
+
 export function useCampaigns(): Campaign[] {
   return useSyncExternalStore(subscribe, snapshot)
 }
@@ -59,21 +83,27 @@ export function useCampaigns(): Campaign[] {
 export function createCampaign(): Campaign {
   const c = newCampaign(uid())
   write([c, ...snapshot()])
+  tell({ kind: 'save', campaign: c })
   return c
 }
 
 export function updateCampaign(id: string, change: (c: Campaign) => Campaign) {
+  let saved: Campaign | undefined
   write(
     snapshot().map((c) => {
       if (c.id !== id) return c
       const next = change(c)
-      return next === c ? c : { ...next, updatedAt: Date.now() }
+      if (next === c) return c
+      saved = { ...next, updatedAt: Date.now() }
+      return saved
     }),
   )
+  if (saved) tell({ kind: 'save', campaign: saved })
 }
 
 export function deleteCampaign(id: string) {
   write(snapshot().filter((c) => c.id !== id))
+  tell({ kind: 'delete', id })
 }
 
 /* ---- Hash routes: #/ list, #/g/<id> campaign, #/g/<id>/e/<eid>[/run] ---- */

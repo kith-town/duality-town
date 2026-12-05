@@ -35,7 +35,8 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   hash routes: the list (`#/`), a campaign (`#/g/<id>`), an encounter (`#/g/<id>/e/<eid>`) and
   running it (`.../run`). A campaign holds the party (members can link a Builder character in the
   same browser, read live), Fear, countdowns, encounters, NPCs, a session log and notes, saved in
-  localStorage (`duality.campaigns.v1`) until Discord sign-in and D1. The encounter maths
+  localStorage (`duality.campaigns.v1`) and, signed in, to the account (`/api/campaigns`,
+  `migrations/0003_campaigns.sql`, synced by `campaigns/sync.ts` the way characters are). The encounter maths
   (`encounter.ts`) is the SRD's Battle Points (p.94), adjustments that follow from the roster are
   applied automatically, and countdowns follow p.91. It reuses the Builder's card frame
   (`PlayCard`), marks and section headers; its own styles are `campaigns/campaigns.css`.
