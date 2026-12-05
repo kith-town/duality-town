@@ -178,21 +178,6 @@ export default function Sheet({ c }: { c: Character }) {
             </span>
           </span>
         </div>
-        <span className="sheet-hope">
-          <span className="def-label">
-            Hope
-            <small>
-              {c.play.hope} of {MAX_HOPE}
-            </small>
-          </span>
-          <Track
-            kind="hope"
-            label="Hope"
-            value={c.play.hope}
-            max={MAX_HOPE}
-            onChange={(hope) => play({ hope })}
-          />
-        </span>
         <span className="sheet-level">
           <b>{d.level}</b>
           <span>
@@ -272,8 +257,14 @@ export default function Sheet({ c }: { c: Character }) {
         />
       </div>
 
-      <section className="statline" aria-label="Stats">
+      <section className="statline" aria-label="Stats and Hope">
         <h2 className="pane-head">Stats</h2>
+        <h2 className="pane-head hope-head">
+          Hope
+          <b>
+            {c.play.hope}/{MAX_HOPE}
+          </b>
+        </h2>
         <div className="traits">
           {TRAITS.map((t, i) => {
             const stat = d.traits[t]
@@ -296,6 +287,15 @@ export default function Sheet({ c }: { c: Character }) {
             )
           })}
         </div>
+        <div className="hope-cell">
+          <Track
+            kind="hope"
+            label="Hope"
+            value={c.play.hope}
+            max={MAX_HOPE}
+            onChange={(hope) => play({ hope })}
+          />
+        </div>
       </section>
 
       <section className="vitals" aria-label="Damage, Hope and Experiences">
@@ -313,39 +313,6 @@ export default function Sheet({ c }: { c: Character }) {
               <DamageRail c={c} d={d} play={play} />
             </div>
           </div>
-          <div className="box vcard">
-            <div className="box-label">Conditions</div>
-            <div className="vcard-body">
-              <span className="conditions">
-                {CONDITIONS.map((name) => {
-                  // The last Stress makes you Vulnerable until one is cleared (SRD p.40).
-                  const forced = name === 'Vulnerable' && stressFull
-                  const on = forced || c.play.conditions.includes(name)
-                  return (
-                    <button
-                      key={name}
-                      type="button"
-                      className="facet"
-                      aria-pressed={on}
-                      disabled={forced}
-                      title={forced ? 'Every Stress is marked: clear one to end this' : undefined}
-                      onClick={() =>
-                        play({
-                          conditions: on
-                            ? c.play.conditions.filter((x) => x !== name)
-                            : [...c.play.conditions, name],
-                        })
-                      }
-                    >
-                      {name}
-                    </button>
-                  )
-                })}
-              </span>
-            </div>
-          </div>
-        </div>
-        <div className="vstack">
           <div className="box vcard meter">
             <div className="box-label">
               Hit Points
@@ -370,6 +337,8 @@ export default function Sheet({ c }: { c: Character }) {
               Last Hit Point marked. <a href="/rules/death/">Make a death move</a>
             </p>
           )}
+        </div>
+        <div className="vstack">
           <div className="box vcard meter">
             <div className="box-label">
               Stress
@@ -410,6 +379,37 @@ export default function Sheet({ c }: { c: Character }) {
               ) : (
                 <span className="muted">None</span>
               )}
+            </div>
+          </div>
+          <div className="box vcard">
+            <div className="box-label">Conditions</div>
+            <div className="vcard-body">
+              <span className="conditions">
+                {CONDITIONS.map((name) => {
+                  // The last Stress makes you Vulnerable until one is cleared (SRD p.40).
+                  const forced = name === 'Vulnerable' && stressFull
+                  const on = forced || c.play.conditions.includes(name)
+                  return (
+                    <button
+                      key={name}
+                      type="button"
+                      className="facet"
+                      aria-pressed={on}
+                      disabled={forced}
+                      title={forced ? 'Every Stress is marked: clear one to end this' : undefined}
+                      onClick={() =>
+                        play({
+                          conditions: on
+                            ? c.play.conditions.filter((x) => x !== name)
+                            : [...c.play.conditions, name],
+                        })
+                      }
+                    >
+                      {name}
+                    </button>
+                  )
+                })}
+              </span>
             </div>
           </div>
         </div>
@@ -624,6 +624,7 @@ export default function Sheet({ c }: { c: Character }) {
         </section>
 
         <section className="pane" id="pane-character" data-pane="character" aria-label="Character">
+          {d.cls && <h2 className="pane-head">Class</h2>}
           {d.cls && (
             <PlayCard
               color={`var(--domain-${d.cls.domains[0]})`}
@@ -689,6 +690,7 @@ export default function Sheet({ c }: { c: Character }) {
                 <Features list={sc.features} />
               </PlayCard>
             ))}
+          {d.ancestryFeatures.length > 0 && <h2 className="pane-head">Ancestry</h2>}
           {d.ancestryFeatures.length > 0 && (
             <PlayCard
               color="var(--kind-heritage)"
@@ -714,6 +716,7 @@ export default function Sheet({ c }: { c: Character }) {
               />
             </PlayCard>
           )}
+          {d.community && <h2 className="pane-head">Community</h2>}
           {d.community && (
             <PlayCard
               color="var(--kind-heritage)"

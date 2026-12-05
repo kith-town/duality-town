@@ -2702,55 +2702,99 @@ table.pick.armor th:nth-child(4) {
 .sheet .conditions {
   flex-wrap: wrap;
 }
-/* Hope rides in the name bar, beside the numbers it is spent against. */
-.sheet-hope {
+/* Stats and Hope share a line: two headers, six traits and the Hope track. */
+.statline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.4rem 0.5rem;
+}
+.statline .pane-head {
+  margin: 0;
+}
+.statline .traits {
+  margin: 0;
+}
+.hope-head b {
+  color: var(--gold);
+}
+.hope-cell {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  padding: 0 0.6rem;
+  border: 2px solid var(--gold);
+  border-radius: var(--radius);
+  background: var(--tint);
 }
-.sheet-hope .mark {
-  width: 19px;
-  height: 19px;
-  fill: transparent;
-  stroke: var(--gold);
-}
-.sheet-hope .mark.on {
-  fill: var(--gold);
-}
-.sheet-hope .slot:hover .mark {
-  stroke: var(--paper-raised);
+.hope-cell .mark {
+  width: 24px;
+  height: 24px;
 }
 @media (max-width: 68rem) {
-  .sheet-hope .def-label small {
-    display: block;
+  .statline {
+    grid-template-columns: minmax(0, 1fr);
   }
+  .statline .traits {
+    grid-row: 2;
+  }
+  .statline .hope-head {
+    grid-row: 3;
+  }
+  .hope-cell {
+    justify-content: center;
+    padding-block: 0.2rem;
+  }
+}
+/* The threshold rail points the way damage climbs: at or past a number, read to its right.
+   Each piece is a chevron that nests into the next; the outline is drawn on the rail,
+   because a clipped piece cannot carry its own border. */
+.sheet .thresholds {
+  --d: 11px;
+  gap: 0;
+  filter: drop-shadow(1px 0 0 var(--plum)) drop-shadow(-1px 0 0 var(--plum))
+    drop-shadow(0 1px 0 var(--plum)) drop-shadow(0 -1px 0 var(--plum));
+}
+.sheet .th-part {
+  gap: 0;
+}
+.sheet .th-band,
+.sheet .th-num {
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--d)) 0,
+    100% 50%,
+    calc(100% - var(--d)) 100%,
+    0 100%,
+    var(--d) 50%
+  );
+}
+.sheet .th-num {
+  padding: 0 calc(var(--d) + 0.45rem);
+}
+.sheet .th-part + .th-part,
+.sheet .th-num + .th-band {
+  margin-left: calc(4px - var(--d));
+}
+.sheet .th-part:first-child .th-band {
+  clip-path: polygon(0 0, calc(100% - var(--d)) 0, 100% 50%, calc(100% - var(--d)) 100%, 0 100%);
+}
+.sheet .th-part:last-child .th-band {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, var(--d) 50%);
+}
+.sheet .th-band:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 3px var(--teal);
 }
 @media (max-width: 46rem) {
-  .sheet-ident .sheet-hope {
-    order: 5;
-    flex: 1 1 100%;
-    justify-content: space-between;
-    padding: 0.35rem 0.3rem 0;
-    border-top: 1px solid color-mix(in srgb, var(--plum-tint) 35%, transparent);
+  .sheet .thresholds {
+    --d: 8px;
+  }
+  .sheet .th-num {
+    padding: 0 calc(var(--d) + 0.2rem);
   }
 }
-/* Mid widths: the name bar takes two rows on purpose, numbers under the name. */
-@media (min-width: 46.01rem) and (max-width: 68rem) {
-  .sheet-ident .sheet-level {
-    margin-left: auto;
-  }
-  .sheet-ident .sheet-def {
-    order: 4;
-    flex: 1 1 55%;
-    margin-left: 0;
-    padding-left: 0.3rem;
-    border-right: 0;
-  }
-  .sheet-ident .sheet-def .def-label small {
-    display: block;
-  }
-  .sheet-ident .sheet-hope {
-    order: 5;
-    padding-right: 0.3rem;
-  }
+/* Opaque, because the rail's outline is a shadow that would show through a tint. */
+.sheet .th-band:hover:not(:disabled, [aria-pressed="true"]) {
+  background: color-mix(in srgb, var(--gold) 30%, var(--paper-raised));
 }
