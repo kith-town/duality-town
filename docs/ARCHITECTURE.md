@@ -18,6 +18,14 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   JSON at `/api/<collection>.json`, and the ⌘K search index at `/search.json` (a React island
   loads it on first open). Output goes to `dist/client` (static assets) and
   `dist/server` (the Worker the Cloudflare adapter builds).
+- **Builder** (`apps/web/src/builder`, served at `/build/`): one React island (`client:only`) with
+  three views switched by the URL hash: the roster (`#/`), the builder (`#/c/<id>/build/<step>`) and
+  the sheet (`#/c/<id>`). Characters are saved in the browser's localStorage (`store.ts`); there
+  are no accounts yet. A character stores only choices and table state. `character.ts` derives
+  Evasion, thresholds, slots and the rest from the SRD data, keeps the parts of each sum for the
+  tooltip, and is the only place a rule is written. Level 1 only. The symbols (`marks.tsx`) give
+  each resource one shape: Hope a diamond, a Hit Point a rounded square, Stress a slanted box, an
+  Armor Slot a shield, Proficiency a dot, gold a coin. Styles are in `builder/builder.css`.
 - **Gates** (`tools/check.ts`): biome, typecheck, reference validation, no tracked rules text,
   tests, build. `bun run check`, pre-push (`--fast`) and CI run the one list.
 

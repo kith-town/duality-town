@@ -5,8 +5,11 @@ import Search from '../components/Search'
 interface Props {
   title: string
   description?: string
+  /** A working surface (the builder), wider than a reading page. */
+  wide?: boolean
 }
 const {
+  wide = false,
   title,
   description = 'An unofficial rules reference built on the Daggerheart™ Compatible System Reference Document 2.0.',
 } = Astro.props
@@ -20,7 +23,7 @@ const {
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
-  <body>
+  <body class:list={{ wide }}>
     <header class="site-header">
       <div class="inner">
         <a class="lockup" href="/">
@@ -30,7 +33,7 @@ const {
         <nav>
           <a href="/">Reference</a>
           <a href="/rules/">Rules</a>
-          <span class="soon" title="Coming later">Builder</span>
+          <a href="/build/">Builder</a>
           <span class="soon" title="Coming later">Campaigns</span>
         </nav>
         <div class="header-search"><Search client:idle /></div>
@@ -78,6 +81,10 @@ const {
     max-width: 76rem;
     margin: 0 auto;
     padding-inline: 1.25rem;
+  }
+  .wide .inner,
+  .wide main {
+    max-width: 88rem;
   }
   .site-header {
     background: var(--plum);
