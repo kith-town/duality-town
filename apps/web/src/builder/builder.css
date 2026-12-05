@@ -1211,10 +1211,89 @@ tr.on .feat-cell {
 .statline {
   margin-top: 0.5rem;
 }
+/* The six traits: one strip, each a number in a shield beside its name and verbs,
+   the same lockup as the level and defences in the name bar. */
 .traits {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
+  border: 2px solid var(--plum);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+}
+.tstat {
+  display: flex;
+  align-items: center;
   gap: 0.5rem;
+  min-width: 0;
+  padding: 0.35rem 0.55rem;
+}
+.tstat + .tstat {
+  border-left: 1px solid var(--rule);
+}
+.tstat-num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 3rem;
+  height: 2.6rem;
+  padding: 0 0.25rem;
+  border: 2px solid var(--plum);
+  border-radius: 7px 7px 17px 17px;
+  color: var(--plum);
+  font-family: var(--font-heading);
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.tstat-label {
+  display: grid;
+  min-width: 0;
+  line-height: 1.2;
+}
+.tstat-label b {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem 0.35rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.tstat-label abbr {
+  display: none;
+  text-decoration: none;
+}
+.tstat-label small {
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+}
+.tstat.spellcast .tstat-num {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px var(--plum);
+  background: var(--tint);
+}
+.tstat-badge {
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--plum);
+  font-size: 0.56rem;
+  letter-spacing: 0.06em;
+}
+/* A column of the vitals row that stacks its own cards. */
+.vstack {
+  display: grid;
+  align-content: start;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.vstack .pane-head {
+  margin: 0;
+}
+.pcard-use {
+  flex: none;
+  min-height: 22px;
 }
 /* A card whose numbers show their working must let the working hang outside it. */
 .sheet .vcard {
@@ -1224,85 +1303,11 @@ tr.on .feat-cell {
   border-radius: 8px 8px 0 0;
 }
 
-.sheet .shield .shield-label :is(.full, abbr) {
-  font: inherit;
-  letter-spacing: inherit;
-  color: inherit;
-  text-decoration: none;
-}
-.sheet .shield abbr {
-  display: none;
-}
-.sheet .shield {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: 0;
-  padding: 0.3rem 0.3rem 0.55rem;
-  border-radius: 10px 10px 26px 26px;
-  letter-spacing: 0;
-  text-transform: none;
-}
-.sheet .shield .shield-label {
-  font-family: var(--font-body);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--ink-soft);
-}
-.sheet .shield .shield-num {
-  font-size: 2.6rem;
-  line-height: 1;
-}
-.sheet .shield .shield-verbs {
-  font-family: var(--font-body);
-  font-size: 0.69rem;
-  font-weight: 400;
-  padding-inline: 0.3rem;
-  line-height: 1.2;
-  text-align: center;
-  white-space: nowrap;
-  color: var(--ink-muted);
-}
-.sheet .shield.solid .shield-verbs {
-  color: var(--plum-tint);
-}
-.sheet .shield.solid {
-  background: var(--plum);
-}
-.sheet .shield.solid .shield-label {
-  color: var(--plum-tint);
-}
-.sheet .shield.solid .shield-num {
-  color: var(--gold);
-}
-.sheet .shield.spellcast {
-  border-color: var(--gold);
-  box-shadow: inset 0 0 0 2px var(--gold);
-}
-.sheet .shield .shield-badge {
-  position: absolute;
-  top: -0.55rem;
-  right: 0.5rem;
-  padding: 0 0.4rem;
-  border-radius: 999px;
-  background: var(--gold);
-  color: var(--plum);
-  font-family: var(--font-body);
-  font-size: 0.58rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  line-height: 1.6;
-  text-transform: uppercase;
-}
-
 /* Vitals: three cards for what is marked during play. */
 .vitals {
   display: grid;
   grid-template-columns: minmax(0, 2.3fr) minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: start;
   gap: 0.5rem;
   margin-top: 0.5rem;
 }
@@ -1485,28 +1490,10 @@ tr.on .feat-cell {
   width: 24px;
   height: 24px;
 }
-.box.hope .feat {
-  margin-top: 0.35rem;
-  font-size: 0.8rem;
-}
-.box.hope .feat .stat-label {
-  display: block;
-  color: var(--ink-soft);
-}
 .mini.use {
   min-height: 22px;
   margin-left: 0.3rem;
   vertical-align: baseline;
-}
-.exps li {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  min-height: 26px;
-}
-.exps li > span:not(.calc) {
-  flex: 1;
-  min-width: 0;
 }
 /* Conditions ride in the Damage and Health strip, so the card stays two rows tall. */
 .strip-conditions {
@@ -1527,18 +1514,6 @@ tr.on .feat-cell {
   background: var(--gold);
   color: var(--plum);
   opacity: 1;
-}
-.exps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.exps b {
-  display: inline-block;
-  min-width: 1.7rem;
-  font-family: var(--font-heading);
-  font-size: 1.05rem;
-  color: var(--plum);
 }
 
 /* Columns of cards */
@@ -1753,6 +1728,8 @@ tr.on .feat-cell {
   --kind-weapon: #4b4a5e;
   --kind-armor: var(--teal);
   --kind-heritage: #77609e;
+  --kind-experience: #7d5a3a;
+  --kind-hope: #a07a1f;
 }
 .pcard {
   --head: color-mix(in srgb, var(--c) 55%, var(--ink));
@@ -2311,10 +2288,6 @@ table.pick.armor th:nth-child(4) {
   .traits {
     gap: 0.4rem;
   }
-  .sheet .shield .shield-verbs {
-    white-space: normal;
-    text-wrap: balance;
-  }
   .def-label small,
   .sheet-ident .sheet-level span {
     display: none;
@@ -2539,19 +2512,6 @@ table.pick.armor th:nth-child(4) {
     letter-spacing: 0.04em;
     white-space: normal;
   }
-  .sheet .shield .shield-verbs {
-    display: none;
-  }
-  .sheet .shield .shield-label {
-    font-size: 0.69rem;
-    letter-spacing: 0.08em;
-  }
-  .sheet .shield .full {
-    display: none;
-  }
-  .sheet .shield abbr {
-    display: inline;
-  }
   .sheet-name {
     flex: 1 1 50%;
     min-width: 0;
@@ -2585,17 +2545,6 @@ table.pick.armor th:nth-child(4) {
   }
   .traits {
     gap: 0.25rem;
-  }
-  .sheet .shield {
-    padding: 0.25rem 0 0.45rem;
-    border-radius: 8px 8px 18px 18px;
-  }
-  .sheet .shield .shield-num {
-    font-size: 1.7rem;
-    line-height: 1.1;
-  }
-  .sheet .shield .shield-badge {
-    display: none;
   }
   .vitals {
     grid-template-columns: 1fr;
@@ -2708,4 +2657,49 @@ table.pick.armor th:nth-child(4) {
 /* With no defence stats before it (the level-up bar), the level badge takes the right edge. */
 .sheet-ident .sheet-lines + .sheet-level {
   margin-left: auto;
+}
+@media (max-width: 68rem) {
+  .tstat {
+    gap: 0.4rem;
+    padding: 0.3rem 0.4rem;
+  }
+  .tstat-num {
+    min-width: 2.6rem;
+    font-size: 1.5rem;
+  }
+  .tstat-label b {
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+  }
+}
+@media (max-width: 46rem) {
+  .tstat {
+    flex-direction: column-reverse;
+    gap: 0.1rem;
+    padding: 0.25rem 0 0.3rem;
+  }
+  .tstat-num {
+    min-width: 0;
+    height: auto;
+    border: 0;
+    box-shadow: none;
+    background: none;
+    font-size: 1.5rem;
+  }
+  .tstat.spellcast {
+    background: var(--tint);
+    box-shadow: inset 0 -3px 0 var(--gold);
+  }
+  .tstat.spellcast .tstat-num {
+    box-shadow: none;
+    background: none;
+  }
+  .tstat-label small,
+  .tstat-label .full,
+  .tstat-badge {
+    display: none;
+  }
+  .tstat-label abbr {
+    display: inline;
+  }
 }

@@ -207,6 +207,8 @@ const GLYPHS = {
     </>
   ),
   community: <path d="M2.5 10 10 3.2 17.5 10v7.300h-5v-4.600h-5v4.600h-5Z" />,
+  experience: <path d="M5 2.500h10v15.200l-5-3.900-5 3.900Z" />,
+  hope: <path d="M10 1.800 18.200 10 10 18.200 1.800 10Z" />,
 } as const
 
 /**
@@ -231,6 +233,7 @@ export function PlayCard({
   on,
   shut,
   fold,
+  action,
   foot,
   className,
   children,
@@ -255,6 +258,8 @@ export function PlayCard({
   shut?: boolean
   /** A card that switches between Shortform (the header alone) and Full. */
   fold?: () => void
+  /** A button in the header, for a card that is its header alone. */
+  action?: ReactNode
   foot?: ReactNode
   className?: string
   children?: ReactNode
@@ -293,6 +298,7 @@ export function PlayCard({
             {badge}
           </span>
         )}
+        {action}
         {fold && (
           <button
             type="button"

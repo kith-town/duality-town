@@ -25,7 +25,7 @@ import {
   stepsDone,
   TRAITS,
 } from './character'
-import { Calc, cap, HandCard, Mark, Md, PlayCard, Shield, Track, working } from './marks'
+import { Calc, cap, HandCard, Mark, Md, PlayCard, Track, working } from './marks'
 import { href, updateCharacter } from './store'
 
 const TABS = [
@@ -259,24 +259,26 @@ export default function Sheet({ c }: { c: Character }) {
 
       <section className="statline" aria-label="Traits">
         <div className="traits">
-          {TRAITS.map((t, i) => (
-            <Shield
-              key={t}
-              end={i > 3}
-              className={`trait${d.spellcastTrait === t ? ' spellcast' : ''}`}
-              label={
-                <>
-                  <span className="full">{cap(t)}</span>
-                  <abbr title={cap(t)}>{t.slice(0, 3)}</abbr>
-                </>
-              }
-              stat={d.traits[t]}
-              signed
-            >
-              <span className="shield-verbs">{TRAIT_VERBS[t]}</span>
-              {d.spellcastTrait === t && <span className="shield-badge">Spellcast</span>}
-            </Shield>
-          ))}
+          {TRAITS.map((t, i) => {
+            const stat = d.traits[t]
+            const shown = stat ? signed(stat.value) : '–'
+            const spell = d.spellcastTrait === t
+            return (
+              <div key={t} className={`tstat${spell ? ' spellcast' : ''}`}>
+                <Calc className="tstat-num" lines={working(stat)} total={shown} end={i > 3}>
+                  {shown}
+                </Calc>
+                <span className="tstat-label">
+                  <b>
+                    <span className="full">{cap(t)}</span>
+                    <abbr title={cap(t)}>{t.slice(0, 3)}</abbr>
+                    {spell && <span className="tstat-badge">Spellcast</span>}
+                  </b>
+                  <small>{TRAIT_VERBS[t]}</small>
+                </span>
+              </div>
+            )
+          })}
         </div>
       </section>
 
@@ -386,65 +388,84 @@ export default function Sheet({ c }: { c: Character }) {
           </div>
         </div>
 
-        <div className="box hope vcard">
-          <div className="box-label">
-            Hope
-            <span>
-              {c.play.hope}/{MAX_HOPE}
-            </span>
+        <div className="vstack">
+          <div className="box hope vcard">
+            <div className="box-label">
+              Hope
+              <span>
+                {c.play.hope}/{MAX_HOPE}
+              </span>
+            </div>
+            <div className="vcard-body">
+              <Track
+                kind="hope"
+                label="Hope"
+                value={c.play.hope}
+                max={MAX_HOPE}
+                onChange={(hope) => play({ hope })}
+              />
+            </div>
           </div>
-          <div className="vcard-body">
-            <Track
-              kind="hope"
-              label="Hope"
-              value={c.play.hope}
-              max={MAX_HOPE}
-              onChange={(hope) => play({ hope })}
-            />
-            {d.cls && (
-              <div className="feat">
-                <span className="stat-label">Hope Feature</span>
-                <b>{d.cls.hopeFeature.name}.</b> <Md text={d.cls.hopeFeature.text} inline />
-                {hopeCost > 0 && (
+          {d.cls && (
+            <PlayCard
+              color="var(--kind-hope)"
+              glyph="hope"
+              name={d.cls.hopeFeature.name}
+              type={`Hope Feature · ${d.cls.name}`}
+              badge={hopeCost > 0 ? `${hopeCost} Hope` : undefined}
+              badgeTitle="Hope this feature costs"
+              page={d.cls.source.page}
+              shut={folded('hope-feature')}
+              fold={() => fold('hope-feature')}
+              foot={
+                hopeCost > 0 ? (
                   <button
                     type="button"
-                    className="mini use"
+                    className="mini"
                     disabled={c.play.hope < hopeCost}
                     onClick={() => play({ hope: c.play.hope - hopeCost })}
                   >
                     Use
                   </button>
-                )}
-              </div>
-            )}
-          </div>
+                ) : undefined
+              }
+            >
+              <Md text={d.cls.hopeFeature.text} />
+            </PlayCard>
+          )}
         </div>
 
-        <div className="box vcard">
-          <div className="box-label">Experiences</div>
-          <div className="vcard-body">
-            {d.experiences.length ? (
-              <ul className="exps">
-                {d.experiences.map((e) => (
-                  <li key={e.index}>
+        <div className="vstack">
+          <h2 className="pane-head">Experiences</h2>
+          {d.experiences.length ? (
+            d.experiences.map((e) => {
+              const boost = c.boostedExperience === e.index ? 1 : 0
+              return (
+                <PlayCard
+                  key={e.index}
+                  className="exp"
+                  color="var(--kind-experience)"
+                  glyph="experience"
+                  name={e.name}
+                  type="Experience"
+                  shut
+                  badge={
                     <Calc
+                      end
                       total={signed(e.value)}
                       lines={[
                         '+2 Experience',
-                        ...(c.boostedExperience === e.index ? ['+1 Purposeful Design'] : []),
-                        ...(e.value - 2 - (c.boostedExperience === e.index ? 1 : 0)
-                          ? [
-                              `+${e.value - 2 - (c.boostedExperience === e.index ? 1 : 0)} advancements`,
-                            ]
-                          : []),
+                        ...(boost ? ['+1 Purposeful Design'] : []),
+                        ...(e.value - 2 - boost ? [`+${e.value - 2 - boost} advancements`] : []),
                       ]}
                     >
-                      <b>{signed(e.value)}</b>
-                    </Calc>{' '}
-                    <span>{e.name}</span>
+                      {signed(e.value)}
+                    </Calc>
+                  }
+                  action={
                     <button
                       type="button"
-                      className="mini use"
+                      className="mini pcard-use"
                       disabled={c.play.hope < 1}
                       title="Spend a Hope to add this Experience to a roll it fits"
                       aria-label={`Use ${e.name}: spend a Hope`}
@@ -452,13 +473,13 @@ export default function Sheet({ c }: { c: Character }) {
                     >
                       Use
                     </button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="muted">None yet.</p>
-            )}
-          </div>
+                  }
+                />
+              )
+            })
+          ) : (
+            <p className="muted">None yet.</p>
+          )}
         </div>
       </section>
 
