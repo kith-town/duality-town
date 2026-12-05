@@ -1,22 +1,164 @@
 ---
-import { all, type CollectionName } from 'daggerheart-reference'
+import { all, type CollectionName, type Entity } from 'daggerheart-reference'
+import DomainCard from '../../components/DomainCard.astro'
+import DomainChip from '../../components/DomainChip.astro'
+import Md from '../../components/Md.astro'
 import Base from '../../layouts/Base.astro'
-import { SECTIONS } from '../../lib/collections'
+import { cap, SECTIONS, sectionOf, TIER_LEVELS } from '../../lib/collections'
 
 export function getStaticPaths() {
-  return SECTIONS.map(({ collection, title }) => ({
-    params: { collection },
-    props: { collection, title },
-  }))
+  return SECTIONS.map(({ collection }) => ({ params: { collection }, props: { collection } }))
 }
 
-const { collection, title } = Astro.props as { collection: CollectionName; title: string }
+const { collection } = Astro.props as { collection: CollectionName }
+const section = sectionOf(collection)
 const entities = all(collection)
+const list = <C extends CollectionName>(c: C) =>
+  collection === c ? (entities as Entity<C>[]) : undefined
+const byName = <T extends { name: string }>(xs: T[]) =>
+  [...xs].sort((a, b) => a.name.localeCompare(b.name))
+const tiers = [1, 2, 3, 4]
+
+const classes = list('classes')
+const cards = list('domain-cards')
+const weapons = list('weapons')
+const armor = list('armor')
+const loot = list('items') ?? list('consumables')
+const stats = list('adversaries') ?? list('environments')
+const beasts = list('beastforms')
+const simple =
+  classes || cards || weapons || armor || loot || stats || beasts ? undefined : byName(entities)
+const blurb = (e: unknown) => {
+  const o = e as Record<string, unknown>
+  const d = (o.description ?? o.examples ?? o.class ?? '') as string
+  return d.replace(/[*#]/g, '').split(/(?<=[.!?])\s/)[0] ?? ''
+}
 ---
-<Base title={title}>
-  <h1>{title}</h1>
-  {entities.length === 0 && <p>Coming soon: this section is waiting on the SRD import.</p>}
-  <ul>
-    {entities.map((e) => <li><a href={`/${collection}/${e.slug}/`}>{e.name}</a></li>)}
-  </ul>
+<Base title={section.title}>
+  <nav class="crumbs"><a href="/">Reference</a></nav>
+  <h1>{section.title}</h1>
+  <p class="count">{entities.length} in the SRD</p>
+  <input class="filter" type="search" placeholder={`Filter ${section.title.toLowerCase()}…`} aria-label="Filter" data-filter />
+
+  {classes && (
+    <ul class="tiles" data-filterable>
+      {classes.map((c) => (
+        <li data-name={c.name}>
+          <a href={`/classes/${c.slug}/`}>{c.name}</a>
+          <span>{c.domains.map((d) => <DomainChip domain={d} link={false} />)}</span>
+          <span class="meta">Evasion {c.startingEvasion} · HP {c.startingHitPoints}</span>
+        </li>
+      ))}
+    </ul>
+  )}
+
+  {simple && (
+    <ul class="tiles" data-filterable>
+      {simple.map((e) => (
+        <li data-name={e.name}><a href={`/${collection}/${e.slug}/`}>{e.name}</a><span>{blurb(e)}</span></li>
+      ))}
+    </ul>
+  )}
+
+  {beasts && tiers.map((t) => (
+    <section data-filterable>
+      <h2>Tier {t} <small>{TIER_LEVELS[t]}</small></h2>
+      <ul class="tiles">
+        {beasts.filter((b) => b.tier === t).map((b) => (
+          <li data-name={b.name}><a href={`/beastforms/${b.slug}/`}>{b.name}</a><span>{b.examples}</span></li>
+        ))}
+      </ul>
+    </section>
+  ))}
+
+  {cards && (
+    <div class="card-grid" data-filterable>
+      {[...cards].sort((a, b) => a.domain.localeCompare(b.domain) || a.level - b.level || a.name.localeCompare(b.name)).map((c) => (
+        <div data-name={`${c.name} ${c.domain} ${c.type}`}><DomainCard card={c} /></div>
+      ))}
+    </div>
+  )}
+
+  {weapons && ['primary', 'secondary'].map((slot) => tiers.map((t) => (
+    <section data-filterable>
+      <h2>{cap(slot)} weapons · Tier {t} <small>{TIER_LEVELS[t]}</small></h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Trait</th><th>Range</th><th>Damage</th><th>Burden</th><th>Feature</th></tr></thead>
+          <tbody>
+            {weapons.filter((w) => w.slot === slot && w.tier === t).map((w) => (
+              <tr data-name={`${w.name} ${w.trait} ${w.range}`}>
+                <td><a href={`/weapons/${w.slug}/`}>{w.name}</a></td><td>{cap(w.trait)}</td><td>{w.range}</td>
+                <td>{w.damage.dice} {w.damage.type === 'physical' ? 'phy' : w.damage.type === 'magic' ? 'mag' : 'phy/mag'}</td>
+                <td>{w.burden}</td>
+                <td>{w.feature ? <><strong><em>{w.feature.name}:</em></strong> <Md text={w.feature.text} inline /></> : '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )))}
+
+  {armor && tiers.map((t) => (
+    <section data-filterable>
+      <h2>Tier {t} <small>{TIER_LEVELS[t]}</small></h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Base thresholds</th><th>Base score</th><th>Feature</th></tr></thead>
+          <tbody>
+            {armor.filter((a) => a.tier === t).map((a) => (
+              <tr data-name={a.name}>
+                <td><a href={`/armor/${a.slug}/`}>{a.name}</a></td><td>{a.thresholds.major} / {a.thresholds.severe}</td><td>{a.baseScore}</td>
+                <td>{a.feature ? <><strong><em>{a.feature.name}:</em></strong> <Md text={a.feature.text} inline /></> : '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  ))}
+
+  {loot && [true, false].map((core) => (
+    <section data-filterable>
+      <h2>{core ? 'Core Set' : 'Additional'} {section.title.toLowerCase()} <small>roll d60</small></h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Roll</th><th>Name</th><th>Description</th></tr></thead>
+          <tbody>
+            {loot.filter((x) => x.coreSet === core).map((x) => (
+              <tr data-name={x.name}><td>{x.roll}</td><td><a href={`/${collection}/${x.slug}/`}>{x.name}</a></td><td><Md text={x.text} inline /></td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  ))}
+
+  {stats && tiers.map((t) => (
+    <section data-filterable>
+      <h2>Tier {t} <small>{TIER_LEVELS[t]}</small></h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Type</th><th>Difficulty</th><th>Description</th></tr></thead>
+          <tbody>
+            {byName(stats.filter((s) => s.tier === t)).map((s) => (
+              <tr data-name={`${s.name} ${s.type}`}><td><a href={`/${collection}/${s.slug}/`}>{s.name}</a></td><td>{s.type}</td><td>{s.difficulty}</td><td>{s.description}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  ))}
 </Base>
+
+<script>
+  // Progressive enhancement: hide entries whose name does not match the filter box.
+  const input = document.querySelector<HTMLInputElement>('[data-filter]')
+  input?.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase()
+    for (const el of document.querySelectorAll<HTMLElement>('[data-name]')) {
+      el.hidden = !!q && !(el.dataset.name ?? '').toLowerCase().includes(q)
+    }
+  })
+</script>

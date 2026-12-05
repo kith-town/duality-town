@@ -1,0 +1,1322 @@
+[
+  {
+    "slug": "premium-bedroll",
+    "name": "Premium Bedroll",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 75
+    },
+    "roll": 1,
+    "coreSet": true,
+    "text": "During downtime, you automatically clear a Stress."
+  },
+  {
+    "slug": "piper-whistle",
+    "name": "Piper Whistle",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 75
+    },
+    "roll": 2,
+    "coreSet": true,
+    "text": "This handcrafted whistle has a distinctive sound. When you blow this whistle, its piercing tone can be heard within a 1-mile radius."
+  },
+  {
+    "slug": "charging-quiver",
+    "name": "Charging Quiver",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 75
+    },
+    "roll": 3,
+    "coreSet": true,
+    "text": "When you succeed on an attack with an arrow stored in this quiver, gain a bonus to the damage roll equal to your current tier."
+  },
+  {
+    "slug": "alistairs-torch",
+    "name": "Alistair’s Torch",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 75
+    },
+    "roll": 4,
+    "coreSet": true,
+    "text": "You can light this magic torch at will. The flame’s light fills a much larger space than it should, enough to illuminate a cave bright as day."
+  },
+  {
+    "slug": "speaking-orbs",
+    "name": "Speaking Orbs",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 75
+    },
+    "roll": 5,
+    "coreSet": true,
+    "text": "This pair of orbs allows any creatures holding them to communicate with each other across any distance."
+  },
+  {
+    "slug": "manacles",
+    "name": "Manacles",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 75
+    },
+    "roll": 6,
+    "coreSet": true,
+    "text": "This pair of locking cuffs comes with a key."
+  },
+  {
+    "slug": "arcane-cloak",
+    "name": "Arcane Cloak",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 75
+    },
+    "roll": 7,
+    "coreSet": true,
+    "text": "A creature with a Spellcast trait wearing this cloak can adjust its color, texture, and size at will."
+  },
+  {
+    "slug": "woven-net",
+    "name": "Woven Net",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 75
+    },
+    "roll": 8,
+    "coreSet": true,
+    "text": "You can make a Finesse Roll using this net to trap a small creature. A trapped target can break free with a successful Attack Roll (16)."
+  },
+  {
+    "slug": "fire-jar",
+    "name": "Fire Jar",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 75
+    },
+    "roll": 9,
+    "coreSet": true,
+    "text": "You can pour out the strange liquid contents of this jar to instantly produce fire. The contents regenerate when you take a long rest."
+  },
+  {
+    "slug": "suspended-rod",
+    "name": "Suspended Rod",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 75
+    },
+    "roll": 10,
+    "coreSet": true,
+    "text": "This flat rod is inscribed with runes. When you activate the rod, it is immediately suspended in place. Until the rod is deactivated, it can’t move, doesn’t abide by the rules of gravity, and remains in place."
+  },
+  {
+    "slug": "glamour-stone",
+    "name": "Glamour Stone",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 75
+    },
+    "roll": 11,
+    "coreSet": true,
+    "text": "Activate this pebble-sized stone to memorize the appearance of someone you can see. Spend a Hope to magically recreate this guise on yourself as an illusion."
+  },
+  {
+    "slug": "empty-chest",
+    "name": "Empty Chest",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 75
+    },
+    "roll": 12,
+    "coreSet": true,
+    "text": "This magical chest appears empty. When you speak a specific trigger word or action and open the chest, you can see the items stored within it."
+  },
+  {
+    "slug": "companion-case",
+    "name": "Companion Case",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 75
+    },
+    "roll": 13,
+    "coreSet": true,
+    "text": "This case can fit a small animal companion. While the companion is inside, the animal and case are immune to all damage and harmful effects."
+  },
+  {
+    "slug": "piercing-arrows",
+    "name": "Piercing Arrows",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 75
+    },
+    "roll": 14,
+    "coreSet": true,
+    "text": "Three times per rest when you succeed on an attack with one of these arrows, you can add your Proficiency to the damage roll."
+  },
+  {
+    "slug": "valorstone",
+    "name": "Valorstone",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 75
+    },
+    "roll": 15,
+    "coreSet": true,
+    "text": "You can attach this stone to armor that doesn’t already have a feature. The armor gains the following feature. ***Resilient:*** Before you mark your last Armor Slot, roll a d6. On a result of 6, reduce the severity by one threshold without marking an Armor Slot."
+  },
+  {
+    "slug": "skeleton-key",
+    "name": "Skeleton Key",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 75
+    },
+    "roll": 16,
+    "coreSet": true,
+    "text": "When you use this key to open a locked door, you gain advantage on the Finesse Roll."
+  },
+  {
+    "slug": "arcane-prism",
+    "name": "Arcane Prism",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 75
+    },
+    "roll": 17,
+    "coreSet": true,
+    "text": "Position this prism in a location of your choosing and activate it. All allies within Close range of it gain a +1 bonus to their Spellcast Rolls. While activated, the prism can’t be moved. Once the prism is deactivated, it can’t be activated again until your next long rest."
+  },
+  {
+    "slug": "minor-stamina-potion-recipe",
+    "name": "Minor Stamina Potion Recipe",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 75
+    },
+    "roll": 18,
+    "coreSet": true,
+    "text": "As a downtime move, you can use the bone of a creature to craft a Minor Stamina Potion."
+  },
+  {
+    "slug": "minor-health-potion-recipe",
+    "name": "Minor Health Potion Recipe",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 76
+    },
+    "roll": 19,
+    "coreSet": true,
+    "text": "As a downtime move, you can use a vial of blood to craft a Minor Health Potion."
+  },
+  {
+    "slug": "homing-compasses",
+    "name": "Homing Compasses",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 76
+    },
+    "roll": 20,
+    "coreSet": true,
+    "text": "These two compasses point toward each other no matter how far apart they are."
+  },
+  {
+    "slug": "corrector-sprite",
+    "name": "Corrector Sprite",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 76
+    },
+    "roll": 21,
+    "coreSet": true,
+    "text": "This tiny sprite sits in the curve of your ear canal and whispers helpful advice during combat. Once per short rest, you can gain advantage on an attack roll."
+  },
+  {
+    "slug": "gecko-gloves",
+    "name": "Gecko Gloves",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 76
+    },
+    "roll": 22,
+    "coreSet": true,
+    "text": "You can climb up vertical surfaces and across ceilings."
+  },
+  {
+    "slug": "lorekeeper",
+    "name": "Lorekeeper",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 76
+    },
+    "roll": 23,
+    "coreSet": true,
+    "text": "You can store the name and details of up to three hostile creatures inside this book. You gain a +1 bonus to action rolls against those creatures."
+  },
+  {
+    "slug": "vial-of-darksmoke-recipe",
+    "name": "Vial of Darksmoke Recipe",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 76
+    },
+    "roll": 24,
+    "coreSet": true,
+    "text": "As a downtime move, you can mark a Stress to craft a Vial of Darksmoke."
+  },
+  {
+    "slug": "bloodstone",
+    "name": "Bloodstone",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 76
+    },
+    "roll": 25,
+    "coreSet": true,
+    "text": "You can attach this stone to a weapon that doesn’t already have a feature. The weapon gains the following feature. ***Brutal:*** When you roll the maximum value on a damage die, roll an additional damage die."
+  },
+  {
+    "slug": "greatstone",
+    "name": "Greatstone",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 76
+    },
+    "roll": 26,
+    "coreSet": true,
+    "text": "You can attach this stone to a weapon that doesn’t already have a feature. The weapon gains the following feature. ***Powerful:*** On a successful attack, roll an additional damage die and discard the lowest result."
+  },
+  {
+    "slug": "glider",
+    "name": "Glider",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 76
+    },
+    "roll": 27,
+    "coreSet": true,
+    "text": "While falling, you can mark a Stress to deploy this small parachute and glide safely to the ground."
+  },
+  {
+    "slug": "ring-of-silence",
+    "name": "Ring of Silence",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 76
+    },
+    "roll": 28,
+    "coreSet": true,
+    "text": "Spend a Hope to activate this ring. Your footsteps are silent until your next rest."
+  },
+  {
+    "slug": "calming-pendant",
+    "name": "Calming Pendant",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 76
+    },
+    "roll": 29,
+    "coreSet": true,
+    "text": "When you would mark your last Stress, roll a d6. On a result of 5 or higher, don’t mark it."
+  },
+  {
+    "slug": "dual-flask",
+    "name": "Dual Flask",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 76
+    },
+    "roll": 30,
+    "coreSet": true,
+    "text": "This flask can hold two different liquids. You can swap between them by flipping a small switch on the flask’s side."
+  },
+  {
+    "slug": "bag-of-ficklesand",
+    "name": "Bag of Ficklesand",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 76
+    },
+    "roll": 31,
+    "coreSet": true,
+    "text": "You can convince this small bag of sand to be much heavier or lighter with a successful Presence Roll (10). Additionally, on a successful Finesse Roll (10), you can blow a bit of sand into a target’s face to make them temporarily *Vulnerable*."
+  },
+  {
+    "slug": "ring-of-resistance",
+    "name": "Ring of Resistance",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 76
+    },
+    "roll": 32,
+    "coreSet": true,
+    "text": "Once per long rest, you can activate this ring after a successful attack against you to halve the damage."
+  },
+  {
+    "slug": "phoenix-feather",
+    "name": "Phoenix Feather",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 76
+    },
+    "roll": 33,
+    "coreSet": true,
+    "text": "If you have at least one Phoenix Feather on you when you fall unconscious, you gain a +1 bonus to the roll you make to determine whether you gain a scar."
+  },
+  {
+    "slug": "box-of-many-goods",
+    "name": "Box of Many Goods",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 76
+    },
+    "roll": 34,
+    "coreSet": true,
+    "text": "Once per long rest, you can open this small box and roll a d12. On a result of 1–6, it’s empty. On a result of 7–10, it contains one random common consumable. On a result of 11–12, it contains two random common consumables."
+  },
+  {
+    "slug": "airblade-charm",
+    "name": "Airblade Charm",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 76
+    },
+    "roll": 35,
+    "coreSet": true,
+    "text": "You can attach this charm to a weapon with a Melee range. Three times per rest, you can activate the charm and attack a target within Close range."
+  },
+  {
+    "slug": "portal-seed",
+    "name": "Portal Seed",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 76
+    },
+    "roll": 36,
+    "coreSet": true,
+    "text": "You can plant this seed in the ground to grow a portal in that spot. The portal is ready to use in 24 hours. You can use this portal to travel to any other location where you planted a portal seed. A portal can be destroyed by dealing any amount of magic damage to it."
+  },
+  {
+    "slug": "paragons-chain",
+    "name": "Paragon’s Chain",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 76
+    },
+    "roll": 37,
+    "coreSet": true,
+    "text": "As a downtime move, you can meditate on an ideal or principle you hold dear and focus your will into this chain. Once per long rest, you can spend a Hope to roll a d20 as your Hope Die for rolls that directly align with that principle."
+  },
+  {
+    "slug": "elusive-amulet",
+    "name": "Elusive Amulet",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 76
+    },
+    "roll": 38,
+    "coreSet": true,
+    "text": "Once per long rest, you can activate this amulet to become *Hidden* until you move. While *Hidden* in this way, you remain unseen even if an adversary moves to where they would normally see you."
+  },
+  {
+    "slug": "hopekeeper-locket",
+    "name": "Hopekeeper Locket",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 76
+    },
+    "roll": 39,
+    "coreSet": true,
+    "text": "During a long rest, if you have 6 Hope, you can spend a Hope to imbue this locket with your bountiful resolve. When you have 0 Hope, you can use the locket to immediately gain a Hope. The locket must be re-imbued before it can be used this way again."
+  },
+  {
+    "slug": "infinite-bag",
+    "name": "Infinite Bag",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 76
+    },
+    "roll": 40,
+    "coreSet": true,
+    "text": "When you store items in this bag, they are kept in a pocket dimension that never runs out of space. You can retrieve an item at any time."
+  },
+  {
+    "slug": "stride-relic",
+    "name": "Stride Relic",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 76
+    },
+    "roll": 41,
+    "coreSet": true,
+    "text": "You gain a +1 bonus to your Agility. You can only carry one relic."
+  },
+  {
+    "slug": "bolster-relic",
+    "name": "Bolster Relic",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 76
+    },
+    "roll": 42,
+    "coreSet": true,
+    "text": "You gain a +1 bonus to your Strength. You can only carry one relic."
+  },
+  {
+    "slug": "control-relic",
+    "name": "Control Relic",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 76
+    },
+    "roll": 43,
+    "coreSet": true,
+    "text": "You gain a +1 bonus to your Finesse. You can only carry one relic."
+  },
+  {
+    "slug": "attune-relic",
+    "name": "Attune Relic",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 76
+    },
+    "roll": 44,
+    "coreSet": true,
+    "text": "You gain a +1 bonus to your Instinct. You can only carry one relic."
+  },
+  {
+    "slug": "charm-relic",
+    "name": "Charm Relic",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 77
+    },
+    "roll": 45,
+    "coreSet": true,
+    "text": "You gain a +1 bonus to your Presence. You can only carry one relic."
+  },
+  {
+    "slug": "enlighten-relic",
+    "name": "Enlighten Relic",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 77
+    },
+    "roll": 46,
+    "coreSet": true,
+    "text": "You gain a +1 bonus to your Knowledge. You can only carry one relic."
+  },
+  {
+    "slug": "honing-relic",
+    "name": "Honing Relic",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 77
+    },
+    "roll": 47,
+    "coreSet": true,
+    "text": "You gain a +1 bonus to an Experience of your choice. You can only carry one relic."
+  },
+  {
+    "slug": "flickerfly-pendant",
+    "name": "Flickerfly Pendant",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 77
+    },
+    "roll": 48,
+    "coreSet": true,
+    "text": "While you carry this pendant, your weapons with a Melee range that deal physical damage have a gossamer sheen and can attack targets within Very Close range."
+  },
+  {
+    "slug": "lakestrider-boots",
+    "name": "Lakestrider Boots",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 77
+    },
+    "roll": 49,
+    "coreSet": true,
+    "text": "You can walk on the surface of water as if it were soft ground."
+  },
+  {
+    "slug": "clay-companion",
+    "name": "Clay Companion",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 77
+    },
+    "roll": 50,
+    "coreSet": true,
+    "text": "When you sculpt this ball of clay into a clay animal companion, it behaves as that animal. For example, a clay spider can spin clay webs, while a clay bird can fly. The clay companion retains memory and identity across different shapes, but they can adopt new mannerisms with each form."
+  },
+  {
+    "slug": "mythic-dust-recipe",
+    "name": "Mythic Dust Recipe",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 77
+    },
+    "roll": 51,
+    "coreSet": true,
+    "text": "As a downtime move, you can use a handful of fine gold dust to craft Mythic Dust."
+  },
+  {
+    "slug": "shard-of-memory",
+    "name": "Shard of Memory",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 77
+    },
+    "roll": 52,
+    "coreSet": true,
+    "text": "Once per long rest, you can spend 2 Hope to recall a domain card from your vault instead of paying its Recall Cost."
+  },
+  {
+    "slug": "gem-of-alacrity",
+    "name": "Gem of Alacrity",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 77
+    },
+    "roll": 53,
+    "coreSet": true,
+    "text": "You can attach this gem to a weapon, allowing you to use your Agility when making an attack with that weapon."
+  },
+  {
+    "slug": "gem-of-might",
+    "name": "Gem of Might",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 77
+    },
+    "roll": 54,
+    "coreSet": true,
+    "text": "You can attach this gem to a weapon, allowing you to use your Strength when making an attack with that weapon."
+  },
+  {
+    "slug": "gem-of-precision",
+    "name": "Gem of Precision",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 77
+    },
+    "roll": 55,
+    "coreSet": true,
+    "text": "You can attach this gem to a weapon, allowing you to use your Finesse when making an attack with that weapon."
+  },
+  {
+    "slug": "gem-of-insight",
+    "name": "Gem of Insight",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 77
+    },
+    "roll": 56,
+    "coreSet": true,
+    "text": "You can attach this gem to a weapon, allowing you to use your Instinct when making an attack with that weapon."
+  },
+  {
+    "slug": "gem-of-audacity",
+    "name": "Gem of Audacity",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 77
+    },
+    "roll": 57,
+    "coreSet": true,
+    "text": "You can attach this gem to a weapon, allowing you to use your Presence when making an attack with that weapon."
+  },
+  {
+    "slug": "gem-of-sagacity",
+    "name": "Gem of Sagacity",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 77
+    },
+    "roll": 58,
+    "coreSet": true,
+    "text": "You can attach this gem to a weapon, allowing you to use your Knowledge when making an attack with that weapon."
+  },
+  {
+    "slug": "ring-of-unbreakable-resolve",
+    "name": "Ring of Unbreakable Resolve",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 77
+    },
+    "roll": 59,
+    "coreSet": true,
+    "text": "Once per session, when the GM spends a Fear, you can spend 4 Hope to cancel the effects of that spent Fear."
+  },
+  {
+    "slug": "belt-of-unity",
+    "name": "Belt of Unity",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 77
+    },
+    "roll": 60,
+    "coreSet": true,
+    "text": "Once per session, you can spend 5 Hope to lead a Tag Team Roll with three PCs instead of two."
+  },
+  {
+    "slug": "caltrops",
+    "name": "Caltrops",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 77
+    },
+    "roll": 1,
+    "coreSet": false,
+    "text": "You can spread these caltrops in a Very Close area around you. A creature hastening through that area must mark a Stress."
+  },
+  {
+    "slug": "grapnel",
+    "name": "Grapnel",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 77
+    },
+    "roll": 2,
+    "coreSet": false,
+    "text": "You gain advantage on action rolls to climb sheer surfaces."
+  },
+  {
+    "slug": "ball-bearings",
+    "name": "Ball Bearings",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 77
+    },
+    "roll": 3,
+    "coreSet": false,
+    "text": "This pouch contains perfectly smooth metal spheres."
+  },
+  {
+    "slug": "box-of-dragon-dust",
+    "name": "Box of Dragon Dust",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 77
+    },
+    "roll": 4,
+    "coreSet": false,
+    "text": "This snuffbox is filled with combustible powder."
+  },
+  {
+    "slug": "nighthawkers-ring",
+    "name": "Nighthawker’s Ring",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 77
+    },
+    "roll": 5,
+    "coreSet": false,
+    "text": "Spend a Hope to activate the gemstone in this ring until the end of the scene. While active, the gemstone changes color to indicate the wearer’s proximity to hidden treasure: warm colors for near, cool colors for far."
+  },
+  {
+    "slug": "elven-spyglass",
+    "name": "Elven Spyglass",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 77
+    },
+    "roll": 6,
+    "coreSet": false,
+    "text": "You can use this spyglass to magnify your vision a hundredfold."
+  },
+  {
+    "slug": "gourmet-granules",
+    "name": "Gourmet Granules",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 77
+    },
+    "roll": 7,
+    "coreSet": false,
+    "text": "This savory powder makes any food it’s sprinkled on delicious and healthy, no matter how bland or rotten it is."
+  },
+  {
+    "slug": "collapsible-pole",
+    "name": "Collapsible Pole",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 77
+    },
+    "roll": 8,
+    "coreSet": false,
+    "text": "You can break down this 18-foot pole into six interlinked 3-foot segments."
+  },
+  {
+    "slug": "blackwing-quill",
+    "name": "Blackwing Quill",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 77
+    },
+    "roll": 9,
+    "coreSet": false,
+    "text": "This writing quill never runs out of ink or needs to be sharpened."
+  },
+  {
+    "slug": "silees-folding-knife",
+    "name": "Silee’s Folding Knife",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 77
+    },
+    "roll": 10,
+    "coreSet": false,
+    "text": "This 3-inch blade has an edge that easily cuts through anything except the handle it’s stored in."
+  },
+  {
+    "slug": "windup-toy",
+    "name": "Windup Toy",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 78
+    },
+    "roll": 11,
+    "coreSet": false,
+    "text": "This small mechanical device is shaped like a strixwolf pup and can be programmed to perform simple tricks."
+  },
+  {
+    "slug": "loaded-dice",
+    "name": "Loaded Dice",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 78
+    },
+    "roll": 12,
+    "coreSet": false,
+    "text": "You can choose what result this set of weighted dice rolls with a successful Finesse Roll (14). If you roll with Fear, anyone watching knows the dice are loaded."
+  },
+  {
+    "slug": "hollowbark-horn",
+    "name": "Hollowbark Horn",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 78
+    },
+    "roll": 13,
+    "coreSet": false,
+    "text": "You can blow this horn to summon a small woodland creature to perform a simple task."
+  },
+  {
+    "slug": "self-tying-rope",
+    "name": "Self-Tying Rope",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 78
+    },
+    "roll": 14,
+    "coreSet": false,
+    "text": "You can command this rope to tie or untie itself."
+  },
+  {
+    "slug": "thiefs-compass",
+    "name": "Thief’s Compass",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 78
+    },
+    "roll": 15,
+    "coreSet": false,
+    "text": "This compass points the way toward the nearest exit while indoors and the closest entrance while outdoors."
+  },
+  {
+    "slug": "travelers-bell",
+    "name": "Traveler’s Bell",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 78
+    },
+    "roll": 16,
+    "coreSet": false,
+    "text": "Once per long rest, you can ring this bell to magically open the shortest safe path through rough terrain for 1 hour."
+  },
+  {
+    "slug": "mandragorian-torch",
+    "name": "Mandragorian Torch",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 78
+    },
+    "roll": 17,
+    "coreSet": false,
+    "text": "This torch gives off light only the bearer can see."
+  },
+  {
+    "slug": "boots-of-supple-mystique",
+    "name": "Boots of Supple Mystique",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 78
+    },
+    "roll": 18,
+    "coreSet": false,
+    "text": "While wearing these boots, you don’t leave tracks or footprints."
+  },
+  {
+    "slug": "zephyrs-jar",
+    "name": "Zephyr’s Jar",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 78
+    },
+    "roll": 19,
+    "coreSet": false,
+    "text": "You can open this empty jar during inclement weather to capture the storm and leave behind clear skies. The storm remains inside until unleashed by reopening the jar."
+  },
+  {
+    "slug": "returning-ring",
+    "name": "Returning Ring",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 78
+    },
+    "roll": 20,
+    "coreSet": false,
+    "text": "When you throw your primary weapon while wearing this ring, the weapon appears in your hand immediately after the attack."
+  },
+  {
+    "slug": "kingfishers-net",
+    "name": "Kingfisher’s Net",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 78
+    },
+    "roll": 21,
+    "coreSet": false,
+    "text": "Once per long rest, you can use this net to scoop one live fish out of any amount of water, no matter how unlikely it is for that water to have fish in it."
+  },
+  {
+    "slug": "titans-girdle",
+    "name": "Titan’s Girdle",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 78
+    },
+    "roll": 22,
+    "coreSet": false,
+    "text": "Once per scene, you can activate this girdle to gain a +1 bonus to your Proficiency for your next attack."
+  },
+  {
+    "slug": "iron-veil",
+    "name": "Iron Veil",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 78
+    },
+    "roll": 23,
+    "coreSet": false,
+    "text": "This chain-link head covering renders the wearer invisible to fey creatures."
+  },
+  {
+    "slug": "furball-bag",
+    "name": "Furball Bag",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 78
+    },
+    "roll": 24,
+    "coreSet": false,
+    "text": "Once per rest, you can produce 2d20 harmless, cat-sized fur creatures of indeterminate origin and species from this bag."
+  },
+  {
+    "slug": "whisperstep-anklet",
+    "name": "Whisperstep Anklet",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 78
+    },
+    "roll": 25,
+    "coreSet": false,
+    "text": "This anklet makes your steps silent as long as you don’t move faster than walking speed."
+  },
+  {
+    "slug": "enchanters-loupe",
+    "name": "Enchanter’s Loupe",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 78
+    },
+    "roll": 26,
+    "coreSet": false,
+    "text": "You can use this loupe to see through illusions and enchantments."
+  },
+  {
+    "slug": "eschers-mirrorball",
+    "name": "Escher’s Mirrorball",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 78
+    },
+    "roll": 27,
+    "coreSet": false,
+    "text": "Once per long rest, you can command this fist-sized silver orb to capture an omnidirectional image of its surroundings on its surface. This image lasts until your next long rest."
+  },
+  {
+    "slug": "cheaters-coin",
+    "name": "Cheater’s Coin",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 78
+    },
+    "roll": 28,
+    "coreSet": false,
+    "text": "When you flip this coin, you can spend a Hope to determine which side it lands on."
+  },
+  {
+    "slug": "gravewardens-bell",
+    "name": "Gravewarden’s Bell",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 78
+    },
+    "roll": 29,
+    "coreSet": false,
+    "text": "This bell rings when a ghost or undead creature moves within Far range of it."
+  },
+  {
+    "slug": "reliquary-of-the-sightless-saint",
+    "name": "Reliquary of the Sightless Saint",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 78
+    },
+    "roll": 30,
+    "coreSet": false,
+    "text": "You gain a +1 bonus to your Hope Die when you make the Risk It All death move."
+  },
+  {
+    "slug": "map-of-revelation",
+    "name": "Map of Revelation",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 78
+    },
+    "roll": 31,
+    "coreSet": false,
+    "text": "You can attune this map to one creature at a time. The map always shows the attuned creature’s location."
+  },
+  {
+    "slug": "dagginaes-obsidian-slate",
+    "name": "Dagginae’s Obsidian Slate",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 78
+    },
+    "roll": 32,
+    "coreSet": false,
+    "text": "This wafer-thin sheet of volcanic glass is used by archivists to keep notes. Any information etched onto its surface disappears but can be recalled via a command you set."
+  },
+  {
+    "slug": "gadimans-backpack",
+    "name": "Gadiman’s Backpack",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 78
+    },
+    "roll": 33,
+    "coreSet": false,
+    "text": "Once per rest, you can spend a Hope to conjure a mundane item up to a cubic foot in size inside this satchel."
+  },
+  {
+    "slug": "eclipse-coin",
+    "name": "Eclipse Coin",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 78
+    },
+    "roll": 34,
+    "coreSet": false,
+    "text": "Once per rest, flip a coin. On heads, you gain a +1 bonus to attack rolls until your next successful attack. On tails, you gain +1 to your Evasion until an attack fails against you."
+  },
+  {
+    "slug": "sorcerers-hat",
+    "name": "Sorcerer’s Hat",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 78
+    },
+    "roll": 35,
+    "coreSet": false,
+    "text": "This conical blue hat is covered in silver stars. Once per rest, you can cast a spell from your vault with a Recall Cost equal to or less than your tier. This doesn’t work for permanently vaulted cards."
+  },
+  {
+    "slug": "ghoulskin-gloves",
+    "name": "Ghoulskin Gloves",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 78
+    },
+    "roll": 36,
+    "coreSet": false,
+    "text": "When you attack with a physical weapon while wearing these gloves, the damage is considered both physical and magic."
+  },
+  {
+    "slug": "gloves-of-alacrity",
+    "name": "Gloves of Alacrity",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 78
+    },
+    "roll": 37,
+    "coreSet": false,
+    "text": "When you would mark a Stress to reload a weapon, you don’t mark it."
+  },
+  {
+    "slug": "insomniacs-periapt",
+    "name": "Insomniac’s Periapt",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 78
+    },
+    "roll": 38,
+    "coreSet": false,
+    "text": "When you take a rest without clearing Hit Points or Stress, you gain a +2 bonus to attack and damage rolls until your next rest."
+  },
+  {
+    "slug": "wildriders-saddle",
+    "name": "Wildrider’s Saddle",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 78
+    },
+    "roll": 39,
+    "coreSet": false,
+    "text": "This saddle grants any animal it’s strapped onto the ability to understand their rider’s commands."
+  },
+  {
+    "slug": "soul-twin-circlets",
+    "name": "Soul-Twin Circlets",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 79
+    },
+    "roll": 40,
+    "coreSet": false,
+    "text": "Two creatures can wear this pair of circlets. You can spend a Hope to switch places with whoever is wearing the other circlet."
+  },
+  {
+    "slug": "namers-oracle",
+    "name": "Namer’s Oracle",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 79
+    },
+    "roll": 41,
+    "coreSet": false,
+    "text": "Once per session, you can roll this set of runic dice to reveal the full name of the last person you touched."
+  },
+  {
+    "slug": "crucible-frames",
+    "name": "Crucible Frames",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 79
+    },
+    "roll": 42,
+    "coreSet": false,
+    "text": "These eyeglasses reveal weak points in objects and creatures. Three times per rest, you can spend a Hope to gain advantage on an attack roll."
+  },
+  {
+    "slug": "two-faced-aegis-brooch",
+    "name": "Two-Faced Aegis Brooch",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 79
+    },
+    "roll": 43,
+    "coreSet": false,
+    "text": "Once per rest, flip a coin. On heads, you become immune to the next physical damage you take. On tails, you become immune to the next magic damage you take."
+  },
+  {
+    "slug": "knockback-bracelets",
+    "name": "Knockback Bracelets",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 79
+    },
+    "roll": 44,
+    "coreSet": false,
+    "text": "On a successful weapon attack, you can knock your target back up to Close range from their location."
+  },
+  {
+    "slug": "force-disc",
+    "name": "Force Disc",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 79
+    },
+    "roll": 45,
+    "coreSet": false,
+    "text": "This shimmering two-dimensional disc of magical force has a 4-foot diameter and is magically tethered to a pebble. The disc always floats 3 feet north of, and at the same elevation as, the pebble. The pebble has a mass equal to one-hundredth of the total mass carried by the disc."
+  },
+  {
+    "slug": "molepaw-mittens",
+    "name": "Molepaw Mittens",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 79
+    },
+    "roll": 46,
+    "coreSet": false,
+    "text": "Spend a Hope to swim through earth as if it were water for the next 10 minutes."
+  },
+  {
+    "slug": "timekeepers-pendant",
+    "name": "Timekeeper’s Pendant",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 79
+    },
+    "roll": 47,
+    "coreSet": false,
+    "text": "You can choose an additional downtime move each rest."
+  },
+  {
+    "slug": "iron-dagger-pendant",
+    "name": "Iron Dagger Pendant",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 79
+    },
+    "roll": 48,
+    "coreSet": false,
+    "text": "Once per long rest, you can spend a Hope to tell the pendant a creature’s name. The pendant gently pulls you toward that creature’s current location until your next long rest."
+  },
+  {
+    "slug": "collar-of-ascendancy",
+    "name": "Collar of Ascendancy",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 79
+    },
+    "roll": 49,
+    "coreSet": false,
+    "text": "An animal who wears this collar gains the ability to speak and understand common speech."
+  },
+  {
+    "slug": "temporal-sanctuary",
+    "name": "Temporal Sanctuary",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 79
+    },
+    "roll": 50,
+    "coreSet": false,
+    "text": "A PC who takes a rest in the temporal sanctuary can choose an additional downtime move."
+  },
+  {
+    "slug": "heros-helm",
+    "name": "Hero’s Helm",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 79
+    },
+    "roll": 51,
+    "coreSet": false,
+    "text": "When you critically succeed on an attack, all allies within Close range gain a Hope."
+  },
+  {
+    "slug": "rings-of-friendship",
+    "name": "Rings of Friendship",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 79
+    },
+    "roll": 52,
+    "coreSet": false,
+    "text": "Two creatures can wear this pair of rings shaped like coiled snakes. You can spend the Hope of whoever is wearing the other ring (with their permission) as if it were your own."
+  },
+  {
+    "slug": "rings-of-camaraderie",
+    "name": "Rings of Camaraderie",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 79
+    },
+    "roll": 53,
+    "coreSet": false,
+    "text": "Two creatures can wear this pair of wooden rings. You can mark the Stress of whoever is wearing the other ring (with their permission) as if it were your own."
+  },
+  {
+    "slug": "rings-of-alliance",
+    "name": "Rings of Alliance",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 79
+    },
+    "roll": 54,
+    "coreSet": false,
+    "text": "Two creatures can wear this pair of rose gold rings. Once per session, you can initiate a Tag Team Roll with whoever is wearing the other ring without spending Hope or counting against your session limit for Tag Team Rolls."
+  },
+  {
+    "slug": "phobophages-circlet",
+    "name": "Phobophage’s Circlet",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 79
+    },
+    "roll": 55,
+    "coreSet": false,
+    "text": "When the GM spends a Fear, roll a d4. Once per scene on a result of 4, you clear a Stress."
+  },
+  {
+    "slug": "quillshawl",
+    "name": "Quillshawl",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 79
+    },
+    "roll": 56,
+    "coreSet": false,
+    "text": "If an adversary attacks you within Melee range, they must succeed on a Reaction Roll (12) or mark a Hit Point."
+  },
+  {
+    "slug": "warp-pendant",
+    "name": "Warp Pendant",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 79
+    },
+    "roll": 57,
+    "coreSet": false,
+    "text": "Once per rest, mark a Stress to teleport to a location you can clearly see."
+  },
+  {
+    "slug": "portal-frames",
+    "name": "Portal Frames",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 79
+    },
+    "roll": 58,
+    "coreSet": false,
+    "text": "This pair of small ornate frames, one red and one blue, are connected. Anything that passes into one exits from the other."
+  },
+  {
+    "slug": "communion-relic",
+    "name": "Communion Relic",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 79
+    },
+    "roll": 59,
+    "coreSet": false,
+    "text": "Once per rest, you can spend a Hope to use an ally’s Experience as if it were your own. You can carry only one relic."
+  },
+  {
+    "slug": "augurs-relic",
+    "name": "Augur’s Relic",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 79
+    },
+    "roll": 60,
+    "coreSet": false,
+    "text": "Once per long rest, you can activate your Hope feature without spending Hope. You can carry only one relic."
+  }
+]

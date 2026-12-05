@@ -39,6 +39,7 @@
     "test": "bun --filter '*' test",
     "check": "bun tools/check.ts",
     "rules:extract": "bun tools/extract-rules.ts",
-    "rules:find": "bun tools/rules-find.ts"
+    "rules:find": "bun tools/rules-find.ts",
+    "reference:import": "python3 tools/srd-import/normalize.py ../dh-rules/srd/DH_SRD_2_2026_08_25.pdf packages/daggerheart-reference/data && biome format --write packages/daggerheart-reference/data"
   }
 }

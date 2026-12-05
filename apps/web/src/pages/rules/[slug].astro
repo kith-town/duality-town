@@ -1,0 +1,37 @@
+---
+import { all } from 'daggerheart-reference'
+import Md from '../../components/Md.astro'
+import Source from '../../components/Source.astro'
+import Base from '../../layouts/Base.astro'
+import { anchor } from '../../lib/md'
+
+export function getStaticPaths() {
+  const rules = all('rules')
+  return rules.map((rule, i) => ({
+    params: { slug: rule.slug },
+    props: { rule, prev: rules[i - 1], next: rules[i + 1] },
+  }))
+}
+
+type R = ReturnType<typeof all<'rules'>>[number]
+const { rule, prev, next } = Astro.props as { rule: R; prev?: R; next?: R }
+const toc = [...rule.body.matchAll(/^### (.+)$/gm)].map((m) => m[1] ?? '')
+---
+<Base title={rule.name}>
+  <nav class="crumbs"><a href="/rules/">Rules</a> / {rule.chapter}</nav>
+  <h1>{rule.name}</h1>
+  <Source source={rule.source} />
+  <div class="rules-layout">
+    {toc.length > 2 && (
+      <aside class="box toc-box">
+        <div class="box-label">On this page</div>
+        <ul class="box-body">{toc.map((t) => <li><a href={`#${anchor(t)}`}>{t.replace(/[*_]/g, '')}</a></li>)}</ul>
+      </aside>
+    )}
+    <article class="rules-body"><Md text={rule.body} /></article>
+  </div>
+  <nav class="pager">
+    {prev ? <a href={`/rules/${prev.slug}/`}>← {prev.name}</a> : <span></span>}
+    {next && <a href={`/rules/${next.slug}/`}>{next.name} →</a>}
+  </nav>
+</Base>

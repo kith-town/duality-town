@@ -1,0 +1,1052 @@
+[
+  {
+    "slug": "mage-robes",
+    "name": "Mage Robes",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 72
+    },
+    "tier": 1,
+    "thresholds": {
+      "major": 4,
+      "severe": 10
+    },
+    "baseScore": 2,
+    "feature": {
+      "name": "Enchanted",
+      "text": "Gain a bonus to your damage thresholds equal to your Spellcast trait."
+    }
+  },
+  {
+    "slug": "gambeson-armor",
+    "name": "Gambeson Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 72
+    },
+    "tier": 1,
+    "thresholds": {
+      "major": 5,
+      "severe": 11
+    },
+    "baseScore": 3,
+    "feature": {
+      "name": "Flexible",
+      "text": "+1 to Evasion"
+    }
+  },
+  {
+    "slug": "brigandine-armor",
+    "name": "Brigandine Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 72
+    },
+    "tier": 1,
+    "thresholds": {
+      "major": 6,
+      "severe": 12
+    },
+    "baseScore": 3,
+    "feature": {
+      "name": "Lined",
+      "text": "Mark a Stress to negate Minor damage."
+    }
+  },
+  {
+    "slug": "leather-armor",
+    "name": "Leather Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 72
+    },
+    "tier": 1,
+    "thresholds": {
+      "major": 6,
+      "severe": 13
+    },
+    "baseScore": 3,
+    "feature": null
+  },
+  {
+    "slug": "scale-mail-armor",
+    "name": "Scale Mail Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 72
+    },
+    "tier": 1,
+    "thresholds": {
+      "major": 7,
+      "severe": 14
+    },
+    "baseScore": 3,
+    "feature": {
+      "name": "Cumbersome",
+      "text": "−1 to Finesse"
+    }
+  },
+  {
+    "slug": "chainmail-armor",
+    "name": "Chainmail Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 72
+    },
+    "tier": 1,
+    "thresholds": {
+      "major": 7,
+      "severe": 15
+    },
+    "baseScore": 4,
+    "feature": {
+      "name": "Heavy",
+      "text": "−1 to Evasion"
+    }
+  },
+  {
+    "slug": "banded-armor",
+    "name": "Banded Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 72
+    },
+    "tier": 1,
+    "thresholds": {
+      "major": 8,
+      "severe": 16
+    },
+    "baseScore": 4,
+    "feature": {
+      "name": "Bulky",
+      "text": "−1 to Evasion; when you take Severe damage, you must mark a Stress."
+    }
+  },
+  {
+    "slug": "full-plate-armor",
+    "name": "Full Plate Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 72
+    },
+    "tier": 1,
+    "thresholds": {
+      "major": 8,
+      "severe": 17
+    },
+    "baseScore": 4,
+    "feature": {
+      "name": "Very Heavy",
+      "text": "−2 to Evasion; −1 to Agility"
+    }
+  },
+  {
+    "slug": "improved-mage-robes",
+    "name": "Improved Mage Robes",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 72
+    },
+    "tier": 2,
+    "thresholds": {
+      "major": 6,
+      "severe": 15
+    },
+    "baseScore": 3,
+    "feature": {
+      "name": "Enchanted",
+      "text": "Gain a bonus to your damage thresholds equal to your Spellcast trait."
+    }
+  },
+  {
+    "slug": "improved-gambeson-armor",
+    "name": "Improved Gambeson Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 72
+    },
+    "tier": 2,
+    "thresholds": {
+      "major": 7,
+      "severe": 16
+    },
+    "baseScore": 4,
+    "feature": {
+      "name": "Flexible",
+      "text": "+1 to Evasion"
+    }
+  },
+  {
+    "slug": "improved-brigandine-armor",
+    "name": "Improved Brigandine Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 72
+    },
+    "tier": 2,
+    "thresholds": {
+      "major": 9,
+      "severe": 19
+    },
+    "baseScore": 4,
+    "feature": {
+      "name": "Lined",
+      "text": "Mark a Stress to negate Minor damage."
+    }
+  },
+  {
+    "slug": "improved-leather-armor",
+    "name": "Improved Leather Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 72
+    },
+    "tier": 2,
+    "thresholds": {
+      "major": 9,
+      "severe": 20
+    },
+    "baseScore": 4,
+    "feature": null
+  },
+  {
+    "slug": "improved-scale-mail-armor",
+    "name": "Improved Scale Mail Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 72
+    },
+    "tier": 2,
+    "thresholds": {
+      "major": 11,
+      "severe": 23
+    },
+    "baseScore": 4,
+    "feature": {
+      "name": "Cumbersome",
+      "text": "−1 to Finesse"
+    }
+  },
+  {
+    "slug": "improved-chainmail-armor",
+    "name": "Improved Chainmail Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 72
+    },
+    "tier": 2,
+    "thresholds": {
+      "major": 11,
+      "severe": 24
+    },
+    "baseScore": 5,
+    "feature": {
+      "name": "Heavy",
+      "text": "−1 to Evasion"
+    }
+  },
+  {
+    "slug": "improved-banded-armor",
+    "name": "Improved Banded Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 72
+    },
+    "tier": 2,
+    "thresholds": {
+      "major": 13,
+      "severe": 27
+    },
+    "baseScore": 5,
+    "feature": {
+      "name": "Bulky",
+      "text": "−1 to Evasion; when you take Severe damage, you must mark a Stress."
+    }
+  },
+  {
+    "slug": "improved-full-plate-armor",
+    "name": "Improved Full Plate Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 72
+    },
+    "tier": 2,
+    "thresholds": {
+      "major": 13,
+      "severe": 28
+    },
+    "baseScore": 5,
+    "feature": {
+      "name": "Very Heavy",
+      "text": "−2 to Evasion; −1 to Agility"
+    }
+  },
+  {
+    "slug": "enchanters-robes",
+    "name": "Enchanter’s Robes",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 72
+    },
+    "tier": 2,
+    "thresholds": {
+      "major": 9,
+      "severe": 20
+    },
+    "baseScore": 4,
+    "feature": {
+      "name": "Mnemonic",
+      "text": "Once per scene, you can recall a domain card from your vault without paying its Recall Cost."
+    }
+  },
+  {
+    "slug": "hawkguards-mantle",
+    "name": "Hawkguard’s Mantle",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 72
+    },
+    "tier": 2,
+    "thresholds": {
+      "major": 9,
+      "severe": 20
+    },
+    "baseScore": 4,
+    "feature": {
+      "name": "Gliding",
+      "text": "You can glide up to Far range and are immune to damage from falling."
+    }
+  },
+  {
+    "slug": "spidersilk-tunic",
+    "name": "Spidersilk Tunic",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 72
+    },
+    "tier": 2,
+    "thresholds": {
+      "major": 9,
+      "severe": 20
+    },
+    "baseScore": 4,
+    "feature": {
+      "name": "Wall-Crawling",
+      "text": "+1 Evasion; you can walk on walls as easily as on the ground."
+    }
+  },
+  {
+    "slug": "advanced-mage-robes",
+    "name": "Advanced Mage Robes",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 73
+    },
+    "tier": 3,
+    "thresholds": {
+      "major": 8,
+      "severe": 22
+    },
+    "baseScore": 4,
+    "feature": {
+      "name": "Enchanted",
+      "text": "Gain a bonus to your damage thresholds equal to your Spellcast trait."
+    }
+  },
+  {
+    "slug": "advanced-gambeson-armor",
+    "name": "Advanced Gambeson Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 73
+    },
+    "tier": 3,
+    "thresholds": {
+      "major": 9,
+      "severe": 23
+    },
+    "baseScore": 5,
+    "feature": {
+      "name": "Flexible",
+      "text": "+1 to Evasion"
+    }
+  },
+  {
+    "slug": "advanced-brigandine-armor",
+    "name": "Advanced Brigandine Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 73
+    },
+    "tier": 3,
+    "thresholds": {
+      "major": 11,
+      "severe": 26
+    },
+    "baseScore": 5,
+    "feature": {
+      "name": "Lined",
+      "text": "Mark a Stress to negate Minor damage."
+    }
+  },
+  {
+    "slug": "advanced-leather-armor",
+    "name": "Advanced Leather Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 73
+    },
+    "tier": 3,
+    "thresholds": {
+      "major": 11,
+      "severe": 27
+    },
+    "baseScore": 5,
+    "feature": null
+  },
+  {
+    "slug": "advanced-scale-mail-armor",
+    "name": "Advanced Scale Mail Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 73
+    },
+    "tier": 3,
+    "thresholds": {
+      "major": 13,
+      "severe": 30
+    },
+    "baseScore": 5,
+    "feature": {
+      "name": "Cumbersome",
+      "text": "−1 to Finesse"
+    }
+  },
+  {
+    "slug": "advanced-chainmail-armor",
+    "name": "Advanced Chainmail Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 73
+    },
+    "tier": 3,
+    "thresholds": {
+      "major": 13,
+      "severe": 31
+    },
+    "baseScore": 6,
+    "feature": {
+      "name": "Heavy",
+      "text": "−1 to Evasion"
+    }
+  },
+  {
+    "slug": "advanced-banded-armor",
+    "name": "Advanced Banded Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 73
+    },
+    "tier": 3,
+    "thresholds": {
+      "major": 15,
+      "severe": 34
+    },
+    "baseScore": 6,
+    "feature": {
+      "name": "Bulky",
+      "text": "−1 to Evasion; when you take Severe damage, you must mark a Stress."
+    }
+  },
+  {
+    "slug": "advanced-full-plate-armor",
+    "name": "Advanced Full Plate Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 73
+    },
+    "tier": 3,
+    "thresholds": {
+      "major": 15,
+      "severe": 35
+    },
+    "baseScore": 6,
+    "feature": {
+      "name": "Very Heavy",
+      "text": "−2 to Evasion; −1 to Agility"
+    }
+  },
+  {
+    "slug": "granminsters-finery",
+    "name": "Granminster’s Finery",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 73
+    },
+    "tier": 3,
+    "thresholds": {
+      "major": 11,
+      "severe": 27
+    },
+    "baseScore": 2,
+    "feature": {
+      "name": "Magnificent",
+      "text": "Gain a bonus to your Armor Score equal to your Presence."
+    }
+  },
+  {
+    "slug": "spiked-plate-armor",
+    "name": "Spiked Plate Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 73
+    },
+    "tier": 3,
+    "thresholds": {
+      "major": 10,
+      "severe": 25
+    },
+    "baseScore": 5,
+    "feature": {
+      "name": "Sharp",
+      "text": "On a successful attack against a target within Melee range, add a d4 to the damage roll."
+    }
+  },
+  {
+    "slug": "astral-raiment",
+    "name": "Astral Raiment",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 73
+    },
+    "tier": 3,
+    "thresholds": {
+      "major": 11,
+      "severe": 27
+    },
+    "baseScore": 5,
+    "feature": {
+      "name": "Stellar",
+      "text": "Mark a Stress to gain advantage on a Spellcast roll."
+    }
+  },
+  {
+    "slug": "bellamoi-fine-armor",
+    "name": "Bellamoi Fine Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 73
+    },
+    "tier": 3,
+    "thresholds": {
+      "major": 11,
+      "severe": 27
+    },
+    "baseScore": 5,
+    "feature": {
+      "name": "Gilded",
+      "text": "+1 to Presence"
+    }
+  },
+  {
+    "slug": "cloverweave-cloak",
+    "name": "Cloverweave Cloak",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 73
+    },
+    "tier": 3,
+    "thresholds": {
+      "major": 11,
+      "severe": 27
+    },
+    "baseScore": 5,
+    "feature": {
+      "name": "Fortune-Favored",
+      "text": "Once per scene, you can change a failure with Hope into a success with Fear."
+    }
+  },
+  {
+    "slug": "dragonscale-armor",
+    "name": "Dragonscale Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 73
+    },
+    "tier": 3,
+    "thresholds": {
+      "major": 11,
+      "severe": 27
+    },
+    "baseScore": 5,
+    "feature": {
+      "name": "Impenetrable",
+      "text": "Once per short rest, when you would mark your last Hit Point, you can instead mark a Stress."
+    }
+  },
+  {
+    "slug": "skywardens-lamellar",
+    "name": "Skywarden’s Lamellar",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 73
+    },
+    "tier": 3,
+    "thresholds": {
+      "major": 11,
+      "severe": 27
+    },
+    "baseScore": 5,
+    "feature": {
+      "name": "Vigilant",
+      "text": "+2 to Evasion"
+    }
+  },
+  {
+    "slug": "bloodstone-plate-armor",
+    "name": "Bloodstone Plate Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 73
+    },
+    "tier": 3,
+    "thresholds": {
+      "major": 13,
+      "severe": 35
+    },
+    "baseScore": 6,
+    "feature": {
+      "name": "Bloodthirsty",
+      "text": "When you critically succeed on a weapon attack within Melee range, clear a Hit Point."
+    }
+  },
+  {
+    "slug": "deep-forged-coral-armor",
+    "name": "Deep-Forged Coral Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 73
+    },
+    "tier": 3,
+    "thresholds": {
+      "major": 13,
+      "severe": 35
+    },
+    "baseScore": 6,
+    "feature": {
+      "name": "Aquatic",
+      "text": "You can breathe underwater and gain advantage on Agility Rolls while submerged."
+    }
+  },
+  {
+    "slug": "bladefare-armor",
+    "name": "Bladefare Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 73
+    },
+    "tier": 3,
+    "thresholds": {
+      "major": 16,
+      "severe": 39
+    },
+    "baseScore": 6,
+    "feature": {
+      "name": "Physical",
+      "text": "You can’t mark an Armor Slot to reduce magic damage."
+    }
+  },
+  {
+    "slug": "monetts-cloak",
+    "name": "Monett’s Cloak",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 73
+    },
+    "tier": 3,
+    "thresholds": {
+      "major": 16,
+      "severe": 39
+    },
+    "baseScore": 6,
+    "feature": {
+      "name": "Magic",
+      "text": "You can’t mark an Armor Slot to reduce physical damage."
+    }
+  },
+  {
+    "slug": "runes-of-fortification",
+    "name": "Runes of Fortification",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 73
+    },
+    "tier": 3,
+    "thresholds": {
+      "major": 17,
+      "severe": 43
+    },
+    "baseScore": 6,
+    "feature": {
+      "name": "Painful",
+      "text": "Each time you mark an Armor Slot, you must mark a Stress."
+    }
+  },
+  {
+    "slug": "legendary-mage-robes",
+    "name": "Legendary Mage Robes",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 74
+    },
+    "tier": 4,
+    "thresholds": {
+      "major": 10,
+      "severe": 31
+    },
+    "baseScore": 5,
+    "feature": {
+      "name": "Enchanted",
+      "text": "Gain a bonus to your damage thresholds equal to your Spellcast trait."
+    }
+  },
+  {
+    "slug": "legendary-gambeson-armor",
+    "name": "Legendary Gambeson Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 74
+    },
+    "tier": 4,
+    "thresholds": {
+      "major": 11,
+      "severe": 32
+    },
+    "baseScore": 6,
+    "feature": {
+      "name": "Flexible",
+      "text": "+1 to Evasion"
+    }
+  },
+  {
+    "slug": "legendary-brigandine-armor",
+    "name": "Legendary Brigandine Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 74
+    },
+    "tier": 4,
+    "thresholds": {
+      "major": 13,
+      "severe": 35
+    },
+    "baseScore": 6,
+    "feature": {
+      "name": "Lined",
+      "text": "Mark a Stress to negate Minor damage."
+    }
+  },
+  {
+    "slug": "legendary-leather-armor",
+    "name": "Legendary Leather Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 74
+    },
+    "tier": 4,
+    "thresholds": {
+      "major": 13,
+      "severe": 36
+    },
+    "baseScore": 6,
+    "feature": null
+  },
+  {
+    "slug": "legendary-scale-mail-armor",
+    "name": "Legendary Scale Mail Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 74
+    },
+    "tier": 4,
+    "thresholds": {
+      "major": 15,
+      "severe": 39
+    },
+    "baseScore": 6,
+    "feature": {
+      "name": "Cumbersome",
+      "text": "−1 to Finesse"
+    }
+  },
+  {
+    "slug": "legendary-chainmail-armor",
+    "name": "Legendary Chainmail Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 74
+    },
+    "tier": 4,
+    "thresholds": {
+      "major": 15,
+      "severe": 40
+    },
+    "baseScore": 7,
+    "feature": {
+      "name": "Heavy",
+      "text": "−1 to Evasion"
+    }
+  },
+  {
+    "slug": "legendary-banded-armor",
+    "name": "Legendary Banded Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 74
+    },
+    "tier": 4,
+    "thresholds": {
+      "major": 17,
+      "severe": 43
+    },
+    "baseScore": 7,
+    "feature": {
+      "name": "Bulky",
+      "text": "−1 to Evasion; when you take Severe damage, you must mark a Stress."
+    }
+  },
+  {
+    "slug": "legendary-full-plate-armor",
+    "name": "Legendary Full Plate Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 74
+    },
+    "tier": 4,
+    "thresholds": {
+      "major": 17,
+      "severe": 44
+    },
+    "baseScore": 7,
+    "feature": {
+      "name": "Very Heavy",
+      "text": "−2 to Evasion; −1 to Agility"
+    }
+  },
+  {
+    "slug": "full-fortified-armor",
+    "name": "Full Fortified Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 74
+    },
+    "tier": 4,
+    "thresholds": {
+      "major": 15,
+      "severe": 40
+    },
+    "baseScore": 4,
+    "feature": {
+      "name": "Fortified",
+      "text": "When you mark an Armor Slot, you reduce the severity of an attack by two thresholds instead of one."
+    }
+  },
+  {
+    "slug": "channeling-armor",
+    "name": "Channeling Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 74
+    },
+    "tier": 4,
+    "thresholds": {
+      "major": 13,
+      "severe": 36
+    },
+    "baseScore": 5,
+    "feature": {
+      "name": "Channeling",
+      "text": "+1 to Spellcast Rolls"
+    }
+  },
+  {
+    "slug": "darkweave-shroud",
+    "name": "Darkweave Shroud",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 74
+    },
+    "tier": 4,
+    "thresholds": {
+      "major": 13,
+      "severe": 36
+    },
+    "baseScore": 5,
+    "feature": {
+      "name": "Ghostwalker",
+      "text": "Once per rest, mark a Stress to move up to Close range through solid objects."
+    }
+  },
+  {
+    "slug": "emberwoven-armor",
+    "name": "Emberwoven Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 74
+    },
+    "tier": 4,
+    "thresholds": {
+      "major": 13,
+      "severe": 36
+    },
+    "baseScore": 6,
+    "feature": {
+      "name": "Burning",
+      "text": "When an adversary attacks you within Melee range, they mark a Stress."
+    }
+  },
+  {
+    "slug": "godbound-laminar",
+    "name": "Godbound Laminar",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 74
+    },
+    "tier": 4,
+    "thresholds": {
+      "major": 13,
+      "severe": 36
+    },
+    "baseScore": 6,
+    "feature": {
+      "name": "Divine",
+      "text": "When you mark an Armor Slot, gain a Hope."
+    }
+  },
+  {
+    "slug": "veritas-opal-armor",
+    "name": "Veritas Opal Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 74
+    },
+    "tier": 4,
+    "thresholds": {
+      "major": 13,
+      "severe": 36
+    },
+    "baseScore": 6,
+    "feature": {
+      "name": "Truthseeking",
+      "text": "This armor glows when another creature within Close range tells a lie."
+    }
+  },
+  {
+    "slug": "circle-forged-dreadplate",
+    "name": "Circle-Forged Dreadplate",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 74
+    },
+    "tier": 4,
+    "thresholds": {
+      "major": 14,
+      "severe": 38
+    },
+    "baseScore": 6,
+    "feature": {
+      "name": "Accursed",
+      "text": "When you mark any number of Hit Points from an attack, roll a d4. On a result of 4, the attacker must mark an equal number of Stress."
+    }
+  },
+  {
+    "slug": "rune-forged-exosuit",
+    "name": "Rune-Forged Exosuit",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 74
+    },
+    "tier": 4,
+    "thresholds": {
+      "major": 12,
+      "severe": 39
+    },
+    "baseScore": 7,
+    "feature": {
+      "name": "Attuned",
+      "text": "The maximum number of domain cards in your loadout is reduced by one, but you gain a bonus to your damage thresholds equal to your tier."
+    }
+  },
+  {
+    "slug": "dunamis-silkchain",
+    "name": "Dunamis Silkchain",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 74
+    },
+    "tier": 4,
+    "thresholds": {
+      "major": 13,
+      "severe": 36
+    },
+    "baseScore": 7,
+    "feature": {
+      "name": "Timeslowing",
+      "text": "Mark an Armor Slot to roll a d4 and add its result as a bonus to your Evasion against an incoming attack."
+    }
+  },
+  {
+    "slug": "hallowed-heroplate",
+    "name": "Hallowed Heroplate",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 74
+    },
+    "tier": 4,
+    "thresholds": {
+      "major": 13,
+      "severe": 35
+    },
+    "baseScore": 7,
+    "feature": {
+      "name": "Blessed",
+      "text": "Once per long rest, you can spend any number of Hope before you make the Risk It All death move. You gain a bonus to the result of your Hope Die equal to the number of Hope spent."
+    }
+  },
+  {
+    "slug": "resonant-harness",
+    "name": "Resonant Harness",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 74
+    },
+    "tier": 4,
+    "thresholds": {
+      "major": 15,
+      "severe": 40
+    },
+    "baseScore": 7,
+    "feature": {
+      "name": "Vitreous",
+      "text": "When you would take Severe or greater damage, you can mark 2 Armor Slots to negate that damage. If you do, you gain a −5 penalty to your damage thresholds until you choose to repair your armor as a downtime move."
+    }
+  },
+  {
+    "slug": "savior-chainmail",
+    "name": "Savior Chainmail",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 74
+    },
+    "tier": 4,
+    "thresholds": {
+      "major": 18,
+      "severe": 48
+    },
+    "baseScore": 8,
+    "feature": {
+      "name": "Difficult",
+      "text": "−1 to all character traits and Evasion"
+    }
+  }
+]

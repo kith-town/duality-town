@@ -1,15 +1,40 @@
-/* Tokens first: the design threads' chosen style replaces these values. */
+/* Duality.town design tokens: style E "Hero's Sheet" (/mnt/project-files/design/design-spec.md).
+   League Spartan stands in for Eveleth Clean until a web licence is bought. */
+@import "@fontsource/league-spartan/800.css";
+@import "@fontsource/montserrat/400.css";
+@import "@fontsource/montserrat/600.css";
+@import "@fontsource/montserrat/700.css";
+@import "@fontsource/merriweather/400-italic.css";
+
 :root {
-  --dh-bg: #15121c;
-  --dh-surface: #1f1a29;
-  --dh-ink: #f3ecdf;
-  --dh-muted: #b9afc6;
-  --dh-hope: #e8b54a;
-  --dh-fear: #7b5bd6;
-  --dh-radius: 10px;
-  --dh-font-body: system-ui, sans-serif;
-  --dh-font-display: Georgia, "Times New Roman", serif;
-  color-scheme: dark;
+  --paper: #f5f0e4;
+  --paper-raised: #fffdf8;
+  --paper-sunk: #eae2d0;
+  --rule: #ddd3bd;
+  --ink: #241a33;
+  --ink-soft: #3d3350;
+  --ink-muted: #5e5470;
+  --plum: #2e2147;
+  --plum-tint: #c5bbda;
+  --gold: #e8c36a;
+  --teal: #0f6b70;
+
+  --domain-arcana: #7b4fd6;
+  --domain-blade: #c4372f;
+  --domain-bone: #8c939e;
+  --domain-codex: #2f6fd0;
+  --domain-grace: #d6479a;
+  --domain-midnight: #4a4f78;
+  --domain-sage: #3f9b58;
+  --domain-splendor: #d9a520;
+  --domain-valor: #e0782a;
+  /* Dread is not in the spec yet: plum until it is chosen. */
+  --domain-dread: #2e2147;
+
+  --font-heading: "League Spartan", "Eveleth Clean", sans-serif;
+  --font-body: "Montserrat", system-ui, sans-serif;
+  --font-flavour: "Merriweather", Georgia, serif;
+  --radius: 10px;
 }
 
 * {
@@ -17,17 +42,528 @@
 }
 body {
   margin: 0;
-  background: var(--dh-bg);
-  color: var(--dh-ink);
-  font-family: var(--dh-font-body);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
   line-height: 1.55;
 }
 a {
-  color: var(--dh-hope);
+  color: var(--teal);
 }
 h1,
 h2,
 h3 {
-  font-family: var(--dh-font-display);
-  line-height: 1.2;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 1.15;
+  color: var(--plum);
+}
+
+/* Box: 2px plum border, plum header strip with an uppercase label. */
+.box {
+  border: 2px solid var(--plum);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+  overflow: hidden;
+}
+.box > .box-label {
+  background: var(--plum);
+  color: var(--paper-raised);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 6px 12px;
+}
+.box.hope > .box-label {
+  background: var(--gold);
+  color: var(--plum);
+}
+
+/* A Domain icon, recoloured by mask: <span class="domain-icon" style="--icon:url(/domains/sage.png);--domain:var(--domain-sage)"> */
+.domain-icon {
+  display: inline-block;
+  width: 1.5em;
+  height: 1.5em;
+  background: var(--domain, currentColor);
+  mask: var(--icon) center / contain no-repeat;
+  vertical-align: middle;
+}
+
+/* ---- Shared reference components ---- */
+.box > .box-body,
+.box-body {
+  padding: 0.75rem 1rem;
+  margin: 0;
+}
+.box + .box,
+.detail > .box {
+  margin-top: 1rem;
+}
+.crumbs {
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  margin-bottom: 0.25rem;
+}
+h1 {
+  margin: 0.25rem 0 0.25rem;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+}
+h2 {
+  margin-top: 2rem;
+}
+h2 small {
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  text-transform: none;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-left: 0.5rem;
+}
+.source,
+.count,
+.tier-note {
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  margin-top: 0;
+}
+.flavour {
+  font-family: var(--font-flavour);
+  font-style: italic;
+  color: var(--ink-soft);
+}
+kbd {
+  font-family: var(--font-body);
+  font-size: 0.75em;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 0 0.3em;
+  opacity: 0.8;
+}
+.ribbon {
+  display: inline-block;
+  background: var(--plum);
+  color: var(--paper-raised);
+  padding: 0.3rem 2rem;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 0 100%, 12px 50%);
+  font-size: 1.1rem;
+}
+
+/* Markdown from the SRD */
+.md > :first-child {
+  margin-top: 0;
+}
+.md > :last-child {
+  margin-bottom: 0;
+}
+.md h3 {
+  font-size: 1.05rem;
+  margin: 1.5rem 0 0.5rem;
+  scroll-margin-top: 1rem;
+}
+.md table,
+.table-wrap table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.9rem;
+  background: var(--paper-raised);
+}
+.md th,
+.md td,
+.table-wrap th,
+.table-wrap td {
+  border: 1px solid var(--rule);
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+.md th,
+.table-wrap th {
+  background: var(--plum);
+  color: var(--paper-raised);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.md {
+  overflow-wrap: anywhere;
+}
+.md table {
+  display: block;
+  overflow-x: auto;
+}
+.table-wrap {
+  overflow-x: auto;
+}
+tr[hidden],
+li[hidden],
+div[hidden] {
+  display: none;
+}
+
+/* Features */
+.features {
+  display: grid;
+  gap: 0.75rem;
+}
+.feature-name {
+  font-weight: 700;
+  font-style: italic;
+  margin: 0 0 0.15rem;
+  color: var(--plum);
+}
+.tag {
+  font-style: normal;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  background: var(--paper-sunk);
+  color: var(--ink-soft);
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+  margin-left: 0.5rem;
+  vertical-align: middle;
+}
+.tag-action {
+  background: var(--gold);
+  color: var(--plum);
+}
+.tag-reaction {
+  background: var(--plum-tint);
+  color: var(--plum);
+}
+
+/* Lists */
+.filter {
+  width: min(100%, 24rem);
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--plum);
+  border-radius: 6px;
+  background: var(--paper-raised);
+  font: inherit;
+  margin-bottom: 1rem;
+}
+.tiles {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.75rem;
+}
+.tiles li {
+  background: var(--paper-raised);
+  border: 2px solid var(--plum);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+  display: grid;
+  gap: 0.3rem;
+  align-content: start;
+}
+.tiles li > a {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 1.1rem;
+  text-decoration: none;
+  color: var(--plum);
+}
+.tiles li > span {
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+.tiles .meta {
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+}
+
+/* Domain chip and card */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+  border: 2px solid var(--domain);
+  border-radius: 999px;
+  padding: 0.15rem 0.65rem 0.15rem 0.3rem;
+  margin: 0 0.35rem 0.35rem 0;
+  background: var(--paper-raised);
+}
+.chip .domain-icon {
+  width: 1.3em;
+  height: 1.3em;
+}
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 1rem;
+}
+.dcard {
+  border: 2px solid var(--plum);
+  border-top: 8px solid var(--domain);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  font-size: 0.9rem;
+}
+.dcard header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+}
+.dcard-level,
+.dcard-recall {
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+  color: var(--plum);
+}
+.dcard-type {
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  color: var(--ink-muted);
+}
+.dcard h3 {
+  margin: 0.25rem 0 0.5rem;
+  font-size: 1.15rem;
+}
+.dcard h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+.dcard footer {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+.compat-mark {
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+  margin: 0;
+}
+.narrow {
+  max-width: 26rem;
+}
+
+/* Stats and stat blocks */
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+}
+.stats > div {
+  border: 2px solid var(--plum);
+  border-radius: 10px 10px 24px 24px;
+  background: var(--paper-raised);
+  padding: 0.4rem 0.9rem 0.6rem;
+  text-align: center;
+  min-width: 5.5rem;
+}
+.stats dt {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.stats dd {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 1.35rem;
+  color: var(--plum);
+}
+.statblock {
+  max-width: 46rem;
+}
+.statblock-body {
+  padding: 0.75rem 1rem 1rem;
+}
+.statblock-body p {
+  margin: 0.35rem 0;
+}
+.sub {
+  font-size: 0.95rem;
+  margin: 1rem 0 0.5rem;
+}
+
+/* Class page */
+.class-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18rem;
+  gap: 1.5rem;
+  align-items: start;
+}
+@media (max-width: 52rem) {
+  .class-detail {
+    grid-template-columns: 1fr;
+  }
+}
+.shields {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.shield {
+  flex: 1;
+  border: 2px solid var(--plum);
+  border-radius: 10px 10px 40px 40px;
+  background: var(--paper-raised);
+  text-align: center;
+  padding: 0.5rem 0 1rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.shield span {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 2.2rem;
+  color: var(--plum);
+  letter-spacing: 0;
+}
+.col-side .box-body ul {
+  padding-left: 1.1rem;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+/* Rules */
+.chapters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 1.25rem;
+}
+.toc {
+  padding-left: 2rem;
+}
+.toc .page {
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+}
+.rules-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 46rem) 15rem;
+  gap: 2rem;
+  align-items: start;
+}
+.rules-body {
+  grid-row: 1;
+}
+.toc-box {
+  position: sticky;
+  top: 1rem;
+  font-size: 0.85rem;
+}
+.toc-box ul {
+  list-style: none;
+}
+@media (max-width: 60rem) {
+  .rules-layout {
+    grid-template-columns: 1fr;
+  }
+  .toc-box {
+    position: static;
+  }
+}
+.pager {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2.5rem;
+  font-weight: 700;
+}
+
+/* Header search */
+.header-search {
+  margin-left: auto;
+}
+.search-button {
+  min-height: 40px;
+  padding: 0.3rem 0.9rem;
+  border: 1px solid var(--plum-tint);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--paper-raised);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.search-button:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.search-dialog {
+  width: min(40rem, 92vw);
+  margin-top: 10vh;
+  padding: 0;
+  border: 2px solid var(--plum);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+}
+.search-dialog::backdrop {
+  background: rgb(36 26 51 / 0.55);
+}
+.search-dialog input {
+  width: 100%;
+  border: 0;
+  border-bottom: 2px solid var(--plum);
+  padding: 1rem;
+  font: inherit;
+  font-size: 1.1rem;
+  background: var(--paper-raised);
+}
+.search-dialog input:focus {
+  outline: none;
+}
+.search-dialog ul {
+  list-style: none;
+  margin: 0;
+  padding: 0.25rem 0;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+.search-dialog li a {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 1rem;
+  text-decoration: none;
+  color: var(--ink);
+}
+.search-dialog li.active a,
+.search-dialog li a:hover {
+  background: var(--paper-sunk);
+}
+.search-dialog small {
+  color: var(--ink-muted);
+}
+.search-dialog .empty {
+  padding: 0.75rem 1rem;
+  color: var(--ink-muted);
+}
+
+.groups > .box,
+.chapters > .box {
+  margin-top: 0;
+}
+.groups,
+.chapters {
+  align-items: start;
+}
+.detail > .md + .box {
+  margin-top: 1.25rem;
 }

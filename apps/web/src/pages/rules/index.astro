@@ -1,0 +1,24 @@
+---
+import { all } from 'daggerheart-reference'
+import Base from '../../layouts/Base.astro'
+
+const rules = all('rules')
+const chapters = [...new Set(rules.map((r) => r.chapter))]
+---
+<Base title="Rules">
+  <nav class="crumbs"><a href="/">Reference</a></nav>
+  <h1>Rules</h1>
+  <p class="count">Every rules section of the SRD 2.0, in book order.</p>
+  <div class="chapters">
+    {chapters.map((c) => (
+      <section class="box">
+        <div class="box-label">{c}</div>
+        <ol class="box-body toc">
+          {rules.filter((r) => r.chapter === c).map((r) => (
+            <li><a href={`/rules/${r.slug}/`}>{r.name}</a> <span class="page">p. {r.source.page}</span></li>
+          ))}
+        </ol>
+      </section>
+    ))}
+  </div>
+</Base>

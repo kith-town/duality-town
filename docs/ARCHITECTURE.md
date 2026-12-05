@@ -6,12 +6,27 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
 
 - **Reference data** (`packages/daggerheart-reference`): one JSON file per SRD collection in
   `data/`, one zod schema per collection in `lib/schemas.ts`. `all(collection)` parses on read, so
-  bad data fails the build and the `reference` gate.
+  bad data fails the build and the `reference` gate, which also checks that every cross-reference
+  (class to domain, subclass to class, card to domain) resolves. Rules text is Markdown.
+  Collections: rules, domains, domain-cards, classes, subclasses, beastforms, ancestries,
+  communities, transformations, weapons, armor, items, consumables, adversaries, environments.
+- **Import** (`tools/srd-import`): a one-pass Python normalizer from the SRD 2.0 PDF in
+  `dh-rules`. After import the JSON is the source; re-run only for a new SRD edition. The
+  Witherwild campaign frame is left out until Darrington Press confirms it.
 - **Site** (`apps/web`): Astro 7 with React islands. Every reference page is pre-rendered at
-  `/<collection>/` and `/<collection>/<slug>/`. Output goes to `dist/client` (static assets) and
+  `/<collection>/` and `/<collection>/<slug>/`, rules at `/rules/<slug>/`, each collection as
+  JSON at `/api/<collection>.json`, and the ⌘K search index at `/search.json` (a React island
+  loads it on first open). Output goes to `dist/client` (static assets) and
   `dist/server` (the Worker the Cloudflare adapter builds).
 - **Gates** (`tools/check.ts`): biome, typecheck, reference validation, no tracked rules text,
   tests, build. `bun run check`, pre-push (`--fast`) and CI run the one list.
+
+## Design
+
+Style E "Hero's Sheet" from the design spec (project files `design/design-spec.md`): tokens in
+`apps/web/src/styles/global.css`, the split-d12 icon as `public/favicon.svg`, League Spartan as the
+stand-in for Eveleth Clean, Montserrat and Merriweather from `@fontsource`. Domain icons are CSS
+masks (`.domain-icon`) recoloured with the `--domain-*` tokens.
 
 ## Cloudflare
 
@@ -28,7 +43,9 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   | `daggerheart.town` | `daggerheart.town` or `www.daggerheart.town` | 301 to `https://duality.town` + path, query |
 
 - Deploys run from GitHub Actions on push to `main` (`deploy-cloudflare.yml`) with
-  `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from the `production` Environment.
+  `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` loaded from 1Password (vault
+  `DualityTown`); the `production` Environment holds only `OP_SERVICE_ACCOUNT_TOKEN`.
+  See [ops/secrets.md](ops/secrets.md).
 
 ## Decisions
 
