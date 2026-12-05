@@ -1,5 +1,6 @@
 ---
 import { all, bySlug, type CollectionName, type Entity } from 'daggerheart-reference'
+import DomainCard from '../../components/DomainCard.astro'
 import DomainChip from '../../components/DomainChip.astro'
 import Md from '../../components/Md.astro'
 import Base from '../../layouts/Base.astro'
@@ -92,6 +93,12 @@ const jumps: { href: string; label: string }[] =
       <span class="count">{entities.length} in the SRD</span>
     </div>
     <div class="toolbar">
+      {cards && (
+        <div class="view-toggle" role="group" aria-label="View as">
+          <button type="button" data-view="rows" aria-pressed="true">Rows</button>
+          <button type="button" data-view="cards" aria-pressed="false">Cards</button>
+        </div>
+      )}
       <input class="filter" type="search" placeholder={`Filter ${section.title.toLowerCase()}…`} aria-label="Filter" data-filter />
       {facets && (
         <div class="facets" role="group" aria-label={`Filter by ${facets.label.toLowerCase()}`}>
@@ -188,7 +195,12 @@ const jumps: { href: string; label: string }[] =
   {cards && DOMAIN_SLUGS.map((d) => (
     <section data-group id={d} style={`--domain:var(--domain-${d})`}>
       <h2 class="group-head"><span class="domain-icon" style={`--icon:url(/domains/${d}.png)`}></span><a href={`/domains/${d}/`}>{cap(d)}</a></h2>
-      <div class="table-wrap">
+      <div class="card-grid view-cards">
+        {cards.filter((c) => c.domain === d).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name)).map((c) => (
+          <div data-name={`${c.name} ${c.type}`} data-facet={c.domain}><DomainCard card={c} /></div>
+        ))}
+      </div>
+      <div class="table-wrap view-rows">
         <table class="list fixed">
           <colgroup><col style="width:5%" /><col style="width:19%" /><col style="width:8%" /><col style="width:7%" /><col style="width:61%" /></colgroup><thead><tr><th class="num">Lvl</th><th>Card</th><th>Type</th><th class="num">Recall</th><th class="hide-sm">Text</th></tr></thead>
           <tbody>
@@ -362,6 +374,25 @@ const jumps: { href: string; label: string }[] =
     if (empty) empty.hidden = shown > 0
   }
   input?.addEventListener('input', apply)
+
+  // Domain cards: Rows or Cards, remembered, and settable with ?view=cards.
+  const views = [...document.querySelectorAll<HTMLButtonElement>('[data-view]')]
+  function setView(v: string) {
+    document.documentElement.dataset.cardView = v
+    for (const b of views) b.setAttribute('aria-pressed', String(b.dataset.view === v))
+    try {
+      localStorage.setItem('cardView', v)
+    } catch {}
+  }
+  if (views.length) {
+    const fromUrl = new URLSearchParams(location.search).get('view')
+    let saved: string | null = null
+    try {
+      saved = localStorage.getItem('cardView')
+    } catch {}
+    setView(fromUrl === 'cards' || fromUrl === 'rows' ? fromUrl : (saved ?? 'rows'))
+    for (const b of views) b.addEventListener('click', () => setView(b.dataset.view ?? 'rows'))
+  }
   for (const chip of chips) {
     chip.addEventListener('click', () => {
       const v = chip.dataset.facetValue ?? ''

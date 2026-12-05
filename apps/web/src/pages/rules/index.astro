@@ -3,22 +3,106 @@ import { all } from 'daggerheart-reference'
 import Base from '../../layouts/Base.astro'
 
 const rules = all('rules')
-const chapters = [...new Set(rules.map((r) => r.chapter))]
+const chapters = [...new Set(rules.map((r) => r.chapter))].map((c) => ({
+  name: c,
+  sections: rules.filter((r) => r.chapter === c),
+}))
 ---
 <Base title="Rules">
-  <nav class="crumbs"><a href="/">Reference</a></nav>
-  <h1>Rules</h1>
-  <p class="count">Every rules section of the SRD 2.0, in book order.</p>
+  <header class="page-head">
+    <nav class="crumbs"><a href="/">Reference</a></nav>
+    <div class="title-row">
+      <h1>Rules</h1>
+      <span class="count">{rules.length} sections of the SRD 2.0, in book order</span>
+    </div>
+  </header>
   <div class="chapters">
-    {chapters.map((c) => (
-      <section class="box">
-        <div class="box-label">{c}</div>
-        <ol class="box-body toc">
-          {rules.filter((r) => r.chapter === c).map((r) => (
-            <li><a href={`/rules/${r.slug}/`}>{r.name}</a> <span class="page">p. {r.source.page}</span></li>
+    {chapters.map((c, i) => (
+      <section class="box chapter">
+        <h2 class="box-label"><span class="ch-num">{i + 1}</span>{c.name}<span class="ch-count">{c.sections.length}</span></h2>
+        <ol class="toc">
+          {c.sections.map((r) => (
+            <li>
+              <a href={`/rules/${r.slug}/`}>{r.name}</a>
+              <span class="page">p. {r.source.page}</span>
+            </li>
           ))}
         </ol>
       </section>
     ))}
   </div>
 </Base>
+
+<style>
+  /* Masonry by columns, so a short chapter doesn't leave a hole under it. */
+  .chapters {
+    columns: 20rem;
+    column-gap: 1.25rem;
+  }
+  .chapter {
+    break-inside: avoid;
+    margin: 0 0 1.25rem;
+  }
+  h2.box-label {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    font-family: var(--font-body);
+    line-height: 1.3;
+  }
+  .ch-num {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    background: var(--gold);
+    color: var(--plum);
+    letter-spacing: 0;
+  }
+  .ch-count {
+    margin-left: auto;
+    opacity: 0.7;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .toc {
+    list-style: none;
+    counter-reset: sec;
+    margin: 0;
+    padding: 0.35rem 0;
+  }
+  .toc li {
+    counter-increment: sec;
+    display: grid;
+    grid-template-columns: 2rem 1fr auto;
+    align-items: baseline;
+    gap: 0 0.5rem;
+    padding: 0.4rem 0.85rem;
+    border-top: 1px solid var(--rule);
+  }
+  .toc li:first-child {
+    border-top: 0;
+  }
+  .toc li::before {
+    content: counter(sec);
+    color: var(--ink-muted);
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .toc a {
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .toc a:hover {
+    text-decoration: underline;
+  }
+  .toc .page {
+    color: var(--ink-muted);
+    font-size: 0.78rem;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+</style>

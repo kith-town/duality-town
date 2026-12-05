@@ -1,6 +1,5 @@
 ---
 import type { Entity } from 'daggerheart-reference'
-import DomainChip from './DomainChip.astro'
 import Md from './Md.astro'
 
 interface Props {
@@ -8,17 +7,24 @@ interface Props {
   link?: boolean
 }
 const { card, link = true } = Astro.props
+const domain = card.domain.charAt(0).toUpperCase() + card.domain.slice(1)
+/*
+ * Laid out like a printed domain card: portrait, level banner top left, recall
+ * cost top right, a domain-coloured panel where the art would be, then name,
+ * type and text. The panel uses only our own domain icon: the DPCGL (§1.5)
+ * bars the official card art and trade dress.
+ */
 ---
 <article class="dcard" style={`--domain:var(--domain-${card.domain})`}>
-  <header>
-    <span class="dcard-level" title="Level">{card.level}</span>
-    <span class="dcard-type">{card.type}</span>
-    <span class="dcard-recall" title="Recall Cost">{card.recallCost}<span aria-hidden="true">⚡</span></span>
-  </header>
-  <h3>{link ? <a href={`/domain-cards/${card.slug}/`}>{card.name}</a> : card.name}</h3>
-  <Md text={card.text} />
-  <footer>
-    <DomainChip domain={card.domain} link={false} />
-    <span class="compat-mark">Daggerheart™ Compatible. Terms at Daggerheart.com.</span>
-  </footer>
+  <div class="dcard-art" aria-hidden="true">
+    <span class="dcard-glyph domain-icon" style={`--icon:url(/domains/${card.domain}.png)`}></span>
+  </div>
+  <span class="dcard-level" title="Level"><small>Lvl</small>{card.level}</span>
+  <span class="dcard-recall" title="Recall Cost">{card.recallCost}<span class="bolt" aria-hidden="true">⚡</span></span>
+  <div class="dcard-title">
+    <h3>{link ? <a href={`/domain-cards/${card.slug}/`}>{card.name}</a> : card.name}</h3>
+    <p class="dcard-type">{domain} {card.type}</p>
+  </div>
+  <div class="dcard-text"><Md text={card.text} /></div>
+  <p class="compat-mark">Daggerheart™ Compatible. Terms at Daggerheart.com.</p>
 </article>
