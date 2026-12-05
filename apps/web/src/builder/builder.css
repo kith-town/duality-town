@@ -1049,8 +1049,8 @@ tr.on .feat-cell {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.2rem 1rem;
-  padding: 0.4rem 0.7rem 0.4rem 0.4rem;
+  gap: 0.4rem 1rem;
+  padding: 0.55rem 0.7rem 0.55rem 0.4rem;
   border-radius: var(--radius);
   background: var(--plum);
   color: var(--plum-tint);
@@ -1079,11 +1079,51 @@ tr.on .feat-cell {
 .sheet-lines span:first-child {
   color: var(--paper-raised);
 }
+/* Evasion, Armor Score and Proficiency ride in the name bar: what you are, then what you have. */
+.sheet-def {
+  display: flex;
+  gap: 0.2rem 1.1rem;
+  margin-left: auto;
+  padding-right: 1rem;
+  border-right: 1px solid color-mix(in srgb, var(--plum-tint) 35%, transparent);
+}
+.def {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.def-num {
+  display: grid;
+  place-items: center;
+  min-width: 2.1rem;
+  height: 2.1rem;
+  padding: 0 0.3rem;
+  border: 2px solid var(--gold);
+  border-radius: 6px 6px 14px 14px;
+  color: var(--gold);
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+.def-label {
+  display: grid;
+  color: var(--paper-raised);
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.25;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.def-label small {
+  color: var(--plum-tint);
+  font-size: inherit;
+  font-weight: 600;
+}
 .sheet-level {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  margin-left: auto;
   font-size: 0.69rem;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -1232,20 +1272,12 @@ tr.on .feat-cell {
 
 /* The stat line: every number you roll with or are rolled against, as shields. */
 .statline {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 0.5rem;
   margin-top: 0.5rem;
 }
-.defence,
 .traits {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 0.5rem;
-}
-.defence {
-  grid-auto-columns: 6.9rem;
 }
 /* A card whose numbers show their working must let the working hang outside it. */
 .sheet .vcard {
@@ -1253,9 +1285,6 @@ tr.on .feat-cell {
 }
 .sheet .vcard > .box-label {
   border-radius: 8px 8px 0 0;
-}
-.sheet .defence .shield-label {
-  letter-spacing: 0.02em;
 }
 
 .sheet .shield .shield-label :is(.full, abbr) {
@@ -1273,8 +1302,8 @@ tr.on .feat-cell {
   justify-items: center;
   align-content: start;
   gap: 0;
-  padding: 0.35rem 0.3rem 0.7rem;
-  border-radius: 10px 10px 30px 30px;
+  padding: 0.3rem 0.3rem 0.55rem;
+  border-radius: 10px 10px 26px 26px;
   letter-spacing: 0;
   text-transform: none;
 }
@@ -1288,12 +1317,8 @@ tr.on .feat-cell {
   color: var(--ink-soft);
 }
 .sheet .shield .shield-num {
-  font-size: 3rem;
+  font-size: 2.6rem;
   line-height: 1;
-}
-.sheet .defence .shield-num {
-  font-size: 2.4rem;
-  line-height: 1.25;
 }
 .sheet .shield .shield-verbs {
   font-family: var(--font-body);
@@ -1302,7 +1327,7 @@ tr.on .feat-cell {
   padding-inline: 0.3rem;
   line-height: 1.2;
   text-align: center;
-  text-wrap: balance;
+  white-space: nowrap;
   color: var(--ink-muted);
 }
 .sheet .shield.solid .shield-verbs {
@@ -2349,22 +2374,33 @@ table.pick.armor th:nth-child(4) {
   .gear-cols {
     grid-template-columns: 1fr;
   }
-  .statline {
+  .traits {
     gap: 0.4rem;
   }
-  .defence,
-  .traits {
+  .sheet .shield .shield-verbs {
+    white-space: normal;
+    text-wrap: balance;
+  }
+  .def-label small,
+  .sheet-ident .sheet-level span {
+    display: none;
+  }
+  .sheet-def {
+    gap: 0.2rem 0.6rem;
+    padding-right: 0.6rem;
+  }
+  .sheet-ident {
+    gap: 0.4rem 0.6rem;
+  }
+  .sheet-ident .btn {
+    padding-inline: 0.7rem;
+  }
+  .def {
     gap: 0.3rem;
   }
-  .defence {
-    grid-auto-columns: 5.4rem;
-  }
-  .sheet .shield .shield-label {
-    font-size: 0.6rem;
+  .def-label {
+    font-size: 0.64rem;
     letter-spacing: 0.04em;
-  }
-  .sheet .shield .shield-verbs {
-    display: none;
   }
   .vitals {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2547,17 +2583,29 @@ table.pick.armor th:nth-child(4) {
   .sheet-ident .btn {
     min-height: 32px;
   }
-  .sheet-level {
-    margin-left: 0;
+  .sheet-ident .sheet-def {
+    order: 4;
+    flex: 1 1 100%;
+    justify-content: space-between;
+    gap: 0.4rem;
+    margin: 0.2rem 0 0;
+    padding: 0.4rem 0.3rem 0;
+    border-right: 0;
+    border-top: 1px solid color-mix(in srgb, var(--plum-tint) 35%, transparent);
   }
-  .sheet-actions {
-    margin-left: auto;
+  .sheet-def .def {
+    flex: 1 1 0;
+    justify-content: center;
+    gap: 0.35rem;
+    min-width: 0;
   }
-  .statline {
-    grid-template-columns: 1fr;
+  .def-label {
+    font-size: 0.62rem;
+    letter-spacing: 0.04em;
+    white-space: normal;
   }
-  .defence {
-    grid-auto-columns: minmax(0, 1fr);
+  .sheet .shield .shield-verbs {
+    display: none;
   }
   .sheet .shield .shield-label {
     font-size: 0.69rem;
@@ -2611,19 +2659,8 @@ table.pick.armor th:nth-child(4) {
     font-size: 1.7rem;
     line-height: 1.1;
   }
-  .sheet .defence .shield-num {
-    font-size: 1.6rem;
-    line-height: 1.1;
-  }
   .sheet .shield .shield-badge {
     display: none;
-  }
-  .sheet .defence .shield {
-    padding: 0.25rem 0 0.3rem;
-    border-radius: 10px;
-  }
-  .defence {
-    gap: 0.25rem;
   }
   .vitals {
     grid-template-columns: 1fr;

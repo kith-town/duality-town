@@ -142,6 +142,42 @@ export default function Sheet({ c }: { c: Character }) {
           </span>
           <span>{[d.ancestryName, d.community?.name, c.pronouns].filter(Boolean).join(' · ')}</span>
         </p>
+        <div className="sheet-def">
+          <span className="def">
+            <Calc className="def-num" lines={working(d.evasion)} total={d.evasion?.value}>
+              {d.evasion?.value ?? '–'}
+            </Calc>
+            <span className="def-label">
+              Evasion<small>To hit you</small>
+            </span>
+          </span>
+          <span className="def">
+            <Calc className="def-num" lines={working(d.armorScore)} total={d.armorScore.value}>
+              {d.armorScore.value}
+            </Calc>
+            <span className="def-label">
+              Armor Score<small>Armor Slots</small>
+            </span>
+          </span>
+          <span className="def">
+            <Calc
+              className="def-num"
+              total={d.proficiency}
+              lines={[
+                '1 at level 1',
+                ...(achievements ? [`+${achievements} tier achievements`] : []),
+                ...(d.proficiency - 1 - achievements
+                  ? [`+${d.proficiency - 1 - achievements} advancements`]
+                  : []),
+              ]}
+            >
+              {d.proficiency}
+            </Calc>
+            <span className="def-label">
+              Proficiency<small>Damage dice</small>
+            </span>
+          </span>
+        </div>
         <span className="sheet-level">
           <b>{d.level}</b>
           <span>
@@ -221,32 +257,7 @@ export default function Sheet({ c }: { c: Character }) {
         />
       </div>
 
-      <section className="statline" aria-label="Evasion, Armor Score and traits">
-        <div className="defence">
-          <Shield className="solid" label="Evasion" stat={d.evasion}>
-            <span className="shield-verbs">To hit you</span>
-          </Shield>
-          <Shield className="solid" label="Armor Score" stat={d.armorScore}>
-            <span className="shield-verbs">Armor Slots</span>
-          </Shield>
-          <div className="shield solid">
-            <span className="shield-label">Proficiency</span>
-            <Calc
-              className="shield-num"
-              total={d.proficiency}
-              lines={[
-                '1 at level 1',
-                ...(achievements ? [`+${achievements} tier achievements`] : []),
-                ...(d.proficiency - 1 - achievements
-                  ? [`+${d.proficiency - 1 - achievements} advancements`]
-                  : []),
-              ]}
-            >
-              {d.proficiency}
-            </Calc>
-            <span className="shield-verbs">Damage dice</span>
-          </div>
-        </div>
+      <section className="statline" aria-label="Traits">
         <div className="traits">
           {TRAITS.map((t, i) => (
             <Shield

@@ -228,7 +228,6 @@ export function PlayCard({
   badge,
   badgeTitle,
   page,
-  compat,
   on,
   shut,
   fold,
@@ -252,7 +251,6 @@ export function PlayCard({
   badgeTitle?: string
   page?: number
   /** Domain cards carry the licence's fine print. */
-  compat?: boolean
   on?: boolean
   shut?: boolean
   /** A card that switches between Shortform (the header alone) and Full. */
@@ -310,15 +308,12 @@ export function PlayCard({
       {!shut && (
         <div className="pcard-body">
           {children}
-          {page && !foot && !compat && <span className="pcard-src">SRD p.{page}</span>}
+          {page && !foot && <span className="pcard-src">SRD p.{page}</span>}
         </div>
       )}
-      {!shut && (foot || compat) && (
+      {!shut && foot && (
         <footer className="pcard-foot">
-          <span className="src">
-            {page && `SRD p.${page}`}
-            {compat && ' · Daggerheart™ Compatible. Terms at Daggerheart.com.'}
-          </span>
+          <span className="src">{page && `SRD p.${page}`}</span>
           {foot}
         </footer>
       )}
@@ -368,7 +363,6 @@ export function HandCard({
       }
       badgeTitle="Recall Cost"
       page={card.source.page}
-      compat
       on={on}
       shut={shut}
       fold={fold}
