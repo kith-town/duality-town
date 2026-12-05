@@ -1,14 +1,24 @@
 ---
-import { all, type CollectionName, type Entity } from 'daggerheart-reference'
+import { all, bySlug, type CollectionName, type Entity } from 'daggerheart-reference'
 import DomainCard from '../../components/DomainCard.astro'
 import DomainChip from '../../components/DomainChip.astro'
 import Md from '../../components/Md.astro'
 import Base from '../../layouts/Base.astro'
-import { cap, SECTIONS, sectionOf, TIER_LEVELS } from '../../lib/collections'
+import { cap, DOMAIN_SLUGS, SECTIONS, sectionOf, TIER_LEVELS } from '../../lib/collections'
 
 export function getStaticPaths() {
   return SECTIONS.map(({ collection }) => ({ params: { collection }, props: { collection } }))
 }
+
+/*
+ * One list page per collection, each laid out for how it is used at the table:
+ * - compare side by side (classes, weapons, armor, beastforms, adversaries,
+ *   environments): dense tables, grouped by tier, with type chips to narrow;
+ * - pick one of a few (ancestries, communities, transformations, domains):
+ *   a light entry grid, name plus one line and feature names;
+ * - look up by parent (subclasses by class, domain cards by domain).
+ * Full text lives on each entry's page.
+ */
 
 const { collection } = Astro.props as { collection: CollectionName }
 const section = sectionOf(collection)
@@ -18,80 +28,234 @@ const list = <C extends CollectionName>(c: C) =>
 const byName = <T extends { name: string }>(xs: T[]) =>
   [...xs].sort((a, b) => a.name.localeCompare(b.name))
 const tiers = [1, 2, 3, 4]
+/** Alphabetical, with variants (the Elemental Kin) right after their parent. */
+const ordered = <T extends { name: string; slug: string; variantOf?: string }>(xs: T[]) => {
+  const top = byName(xs.filter((x) => !x.variantOf))
+  return top.flatMap((x) => [x, ...byName(xs.filter((v) => v.variantOf === x.slug))])
+}
 
 const classes = list('classes')
+const subclasses = list('subclasses')
 const cards = list('domain-cards')
+const domains = list('domains')
 const weapons = list('weapons')
 const armor = list('armor')
 const loot = list('items') ?? list('consumables')
-const stats = list('adversaries') ?? list('environments')
+const adversaries = list('adversaries')
+const environments = list('environments')
 const beasts = list('beastforms')
-const simple =
-  classes || cards || weapons || armor || loot || stats || beasts ? undefined : byName(entities)
-const blurb = (e: unknown) => {
-  const o = e as Record<string, unknown>
-  const d = (o.description ?? o.examples ?? o.class ?? '') as string
-  return d.replace(/[*#]/g, '').split(/(?<=[.!?])\s/)[0] ?? ''
+const heritage = list('ancestries') ?? list('communities') ?? list('transformations')
+
+/** First sentence of a Markdown string, without emphasis marks. */
+const first = (s: string) => (s.replace(/[*#_]/g, '').split(/(?<=[.!?])\s/)[0] ?? '').trim()
+/** About 150 characters of a card's text, cut at a word. */
+const excerpt = (s: string) => {
+  const t = s
+    .replace(/[*#_]/g, '')
+    .replace(/\s*\n\s*-?\s*/g, ' ')
+    .trim()
+  return t.length <= 150 ? t : `${t.slice(0, t.lastIndexOf(' ', 150))}…`
 }
+const dmg = (t: string) => (t === 'physical' ? 'phy' : t === 'magic' ? 'mag' : 'phy/mag')
+const slugOf = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+
+// Chips that narrow the list (data-facet on each row).
+const facets: { label: string; values: string[] } | undefined = cards
+  ? { label: 'Domain', values: [...DOMAIN_SLUGS] }
+  : adversaries
+    ? { label: 'Type', values: [...new Set(adversaries.map((a) => a.type))].sort() }
+    : environments
+      ? { label: 'Type', values: [...new Set(environments.map((e) => e.type))].sort() }
+      : weapons
+        ? { label: 'Trait', values: [...new Set(weapons.map((w) => w.trait))].sort() }
+        : undefined
+
+// Jump links to each group on long pages.
+const jumps: { href: string; label: string }[] =
+  adversaries || environments || armor || beasts
+    ? tiers.map((t) => ({ href: `#tier-${t}`, label: `Tier ${t}` }))
+    : weapons
+      ? ['primary', 'secondary'].flatMap((s) =>
+          tiers.map((t) => ({ href: `#${s}-${t}`, label: `${cap(s)} T${t}` })),
+        )
+      : loot
+        ? [
+            { href: '#core', label: 'Core Set' },
+            { href: '#additional', label: 'Additional' },
+          ]
+        : []
 ---
 <Base title={section.title}>
-  <nav class="crumbs"><a href="/">Reference</a></nav>
-  <h1>{section.title}</h1>
-  <p class="count">{entities.length} in the SRD</p>
-  <input class="filter" type="search" placeholder={`Filter ${section.title.toLowerCase()}…`} aria-label="Filter" data-filter />
+  <header class="page-head">
+    <nav class="crumbs"><a href="/">Reference</a></nav>
+    <div class="title-row">
+      <h1>{section.title}</h1>
+      <span class="count">{entities.length} in the SRD</span>
+    </div>
+    <div class="toolbar">
+      {cards && (
+        <div class="view-toggle" role="group" aria-label="View as">
+          <button type="button" data-view="rows" aria-pressed="true">Rows</button>
+          <button type="button" data-view="cards" aria-pressed="false">Cards</button>
+        </div>
+      )}
+      <input class="filter" type="search" placeholder={`Filter ${section.title.toLowerCase()}…`} aria-label="Filter" data-filter />
+      {facets && (
+        <div class="facets" role="group" aria-label={`Filter by ${facets.label.toLowerCase()}`}>
+          {facets.values.map((v) => (
+            <button type="button" class="facet" data-facet-value={v} aria-pressed="false"
+              style={cards ? `--domain:var(--domain-${v})` : undefined}>
+              {cards && <span class="domain-icon" style={`--icon:url(/domains/${v}.png)`}></span>}{cap(v)}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+    {jumps.length > 0 && (
+      <nav class="jumps" aria-label="Jump to">{jumps.map((j) => <a href={j.href}>{j.label}</a>)}</nav>
+    )}
+  </header>
 
   {classes && (
-    <ul class="tiles" data-filterable>
-      {classes.map((c) => (
-        <li data-name={c.name}>
-          <a href={`/classes/${c.slug}/`}>{c.name}</a>
-          <span>{c.domains.map((d) => <DomainChip domain={d} link={false} />)}</span>
-          <span class="meta">Evasion {c.startingEvasion} · HP {c.startingHitPoints}</span>
+    <div class="table-wrap">
+      <table class="list">
+        <thead><tr><th>Class</th><th>Domains</th><th class="num">Evasion</th><th class="num">HP</th><th>Subclasses</th></tr></thead>
+        <tbody>
+          {classes.map((c) => (
+            <tr data-name={`${c.name} ${c.domains.join(' ')} ${c.subclasses.join(' ')}`}>
+              <td class="name"><a href={`/classes/${c.slug}/`}>{c.name}</a></td>
+              <td class="nowrap">{c.domains.map((d) => <DomainChip domain={d} />)}</td>
+              <td class="num">{c.startingEvasion}</td>
+              <td class="num">{c.startingHitPoints}</td>
+              <td>{c.subclasses.map((s, i) => <>{i > 0 && ' · '}<a href={`/subclasses/${s}/`}>{bySlug('subclasses', s)?.name ?? s}</a></>)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+
+  {subclasses && (
+    <div class="table-wrap">
+      <table class="list">
+        <thead><tr><th>Class</th><th>Subclass</th><th>Spellcast</th><th class="hide-sm">Play it if you want to…</th></tr></thead>
+        {all('classes').map((c) => {
+          const subs = subclasses.filter((s) => s.class === c.slug)
+          return (
+            <tbody class="group" data-group>
+              {subs.map((s, i) => (
+                <tr data-name={`${s.name} ${c.name}`}>
+                  {i === 0 && <th scope="rowgroup" rowspan={subs.length} class="name"><a href={`/classes/${c.slug}/`}>{c.name}</a></th>}
+                  <td class="name"><a href={`/subclasses/${s.slug}/`}>{s.name}</a></td>
+                  <td class="nowrap">{s.spellcastTrait ? cap(s.spellcastTrait) : '—'}</td>
+                  <td class="muted hide-sm">{first(s.description).replace(/^Play the .+? if you want to /, '').replace(/^./, (m) => m.toUpperCase())}</td>
+                </tr>
+              ))}
+            </tbody>
+          )
+        })}
+      </table>
+    </div>
+  )}
+
+  {heritage && (
+    <ul class="entries">
+      {ordered(heritage).map((h) => {
+        const variant = 'variantOf' in h && h.variantOf ? bySlug('ancestries', h.variantOf) : undefined
+        return (
+          <li class={variant ? "variant" : undefined} data-name={`${h.name} ${h.features.map((f) => f.name).join(' ')}`}>
+            <a class="entry-name" href={`/${collection}/${h.slug}/`}>{h.name}</a>
+            {variant && <span class="entry-tag">{variant.name}</span>}
+            <p>{first(h.description)}</p>
+            {'adjectives' in h && h.adjectives.length > 0 && <p class="entry-meta">{h.adjectives.join(', ')}</p>}
+            <p class="entry-feats">{h.features.map((f) => f.name).join(' · ')}</p>
+          </li>
+        )
+      })}
+    </ul>
+  )}
+
+  {domains && (
+    <ul class="entries domains-list">
+      {domains.map((d) => (
+        <li data-name={d.name} style={`--domain:var(--domain-${d.slug})`}>
+          <a class="entry-name" href={`/domains/${d.slug}/`}>
+            <span class="domain-icon" style={`--icon:url(/domains/${d.slug}.png)`}></span>{d.name}
+          </a>
+          <p>{first(d.description)}</p>
+          <p class="entry-feats">
+            {all('classes').filter((c) => c.domains.includes(d.slug)).map((c, i) => <>{i > 0 && ' · '}<a href={`/classes/${c.slug}/`}>{c.name}</a></>)}
+            <span class="muted"> · {all('domain-cards').filter((c) => c.domain === d.slug).length} cards</span>
+          </p>
         </li>
       ))}
     </ul>
   )}
 
-  {simple && (
-    <ul class="tiles" data-filterable>
-      {simple.map((e) => (
-        <li data-name={e.name}><a href={`/${collection}/${e.slug}/`}>{e.name}</a><span>{blurb(e)}</span></li>
-      ))}
-    </ul>
-  )}
-
-  {beasts && tiers.map((t) => (
-    <section data-filterable>
-      <h2>Tier {t} <small>{TIER_LEVELS[t]}</small></h2>
-      <ul class="tiles">
-        {beasts.filter((b) => b.tier === t).map((b) => (
-          <li data-name={b.name}><a href={`/beastforms/${b.slug}/`}>{b.name}</a><span>{b.examples}</span></li>
+  {cards && DOMAIN_SLUGS.map((d) => (
+    <section data-group id={d} style={`--domain:var(--domain-${d})`}>
+      <h2 class="group-head"><span class="domain-icon" style={`--icon:url(/domains/${d}.png)`}></span><a href={`/domains/${d}/`}>{cap(d)}</a></h2>
+      <div class="card-grid view-cards">
+        {cards.filter((c) => c.domain === d).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name)).map((c) => (
+          <div data-name={`${c.name} ${c.type}`} data-facet={c.domain}><DomainCard card={c} /></div>
         ))}
-      </ul>
+      </div>
+      <div class="table-wrap view-rows">
+        <table class="list fixed">
+          <colgroup><col style="width:5%" /><col style="width:19%" /><col style="width:8%" /><col style="width:7%" /><col style="width:61%" /></colgroup><thead><tr><th class="num">Lvl</th><th>Card</th><th>Type</th><th class="num">Recall</th><th class="hide-sm">Text</th></tr></thead>
+          <tbody>
+            {cards.filter((c) => c.domain === d).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name)).map((c) => (
+              <tr data-name={`${c.name} ${c.type}`} data-facet={c.domain}>
+                <td class="num">{c.level}</td>
+                <td class="name"><a href={`/domain-cards/${c.slug}/`}>{c.name}</a></td>
+                <td class="nowrap">{cap(c.type)}</td>
+                <td class="num">{c.recallCost}</td>
+                <td class="muted hide-sm">{excerpt(c.text)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   ))}
 
-  {cards && (
-    <div class="card-grid" data-filterable>
-      {[...cards].sort((a, b) => a.domain.localeCompare(b.domain) || a.level - b.level || a.name.localeCompare(b.name)).map((c) => (
-        <div data-name={`${c.name} ${c.domain} ${c.type}`}><DomainCard card={c} /></div>
-      ))}
-    </div>
-  )}
+  {beasts && tiers.map((t) => (
+    <section data-group id={`tier-${t}`}>
+      <h2 class="group-head">Tier {t} <small>{TIER_LEVELS[t]}</small></h2>
+      <div class="table-wrap">
+        <table class="list fixed">
+          <colgroup><col style="width:22%" /><col style="width:30%" /><col style="width:14%" /><col style="width:10%" /><col style="width:24%" /></colgroup><thead><tr><th>Beastform</th><th class="hide-sm">Examples</th><th>Trait</th><th class="num">Evasion</th><th>Attack</th></tr></thead>
+          <tbody>
+            {beasts.filter((b) => b.tier === t).map((b) => (
+              <tr data-name={`${b.name} ${b.examples}`}>
+                <td class="name"><a href={`/beastforms/${b.slug}/`}>{b.name}</a></td>
+                <td class="muted hide-sm">{b.examples}</td>
+                <td class="nowrap">{b.traitBonus ? `${cap(b.traitBonus.trait)} +${b.traitBonus.bonus}` : '—'}</td>
+                <td class="num">{b.evasionBonus ? `+${b.evasionBonus}` : '—'}</td>
+                <td class="nowrap">{b.attack ? `${b.attack.range} · ${b.attack.damage} ${dmg(b.attack.damageType)}` : '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  ))}
 
   {weapons && ['primary', 'secondary'].map((slot) => tiers.map((t) => (
-    <section data-filterable>
-      <h2>{cap(slot)} weapons · Tier {t} <small>{TIER_LEVELS[t]}</small></h2>
+    <section data-group id={`${slot}-${t}`}>
+      <h2 class="group-head">{cap(slot)} · Tier {t} <small>{TIER_LEVELS[t]}</small></h2>
       <div class="table-wrap">
-        <table>
-          <thead><tr><th>Name</th><th>Trait</th><th>Range</th><th>Damage</th><th>Burden</th><th>Feature</th></tr></thead>
+        <table class="list fixed wide">
+          <colgroup><col style="width:16%" /><col style="width:9%" /><col style="width:10%" /><col style="width:10%" /><col style="width:11%" /><col style="width:44%" /></colgroup><thead><tr><th>Weapon</th><th>Trait</th><th>Range</th><th>Damage</th><th>Burden</th><th>Feature</th></tr></thead>
           <tbody>
             {weapons.filter((w) => w.slot === slot && w.tier === t).map((w) => (
-              <tr data-name={`${w.name} ${w.trait} ${w.range}`}>
-                <td><a href={`/weapons/${w.slug}/`}>{w.name}</a></td><td>{cap(w.trait)}</td><td>{w.range}</td>
-                <td>{w.damage.dice} {w.damage.type === 'physical' ? 'phy' : w.damage.type === 'magic' ? 'mag' : 'phy/mag'}</td>
-                <td>{w.burden}</td>
-                <td>{w.feature ? <><strong><em>{w.feature.name}:</em></strong> <Md text={w.feature.text} inline /></> : '—'}</td>
+              <tr data-name={`${w.name} ${w.trait} ${w.range} ${w.feature?.name ?? ''}`} data-facet={w.trait}>
+                <td class="name"><a href={`/weapons/${w.slug}/`}>{w.name}</a></td>
+                <td class="nowrap">{cap(w.trait)}</td>
+                <td class="nowrap">{w.range}</td>
+                <td class="nowrap">{w.damage.dice} {dmg(w.damage.type)}</td>
+                <td class="nowrap">{w.burden}</td>
+                <td>{w.feature ? <><strong><em>{w.feature.name}:</em></strong> <Md text={w.feature.text} inline /></> : <span class="muted">—</span>}</td>
               </tr>
             ))}
           </tbody>
@@ -101,16 +265,18 @@ const blurb = (e: unknown) => {
   )))}
 
   {armor && tiers.map((t) => (
-    <section data-filterable>
-      <h2>Tier {t} <small>{TIER_LEVELS[t]}</small></h2>
+    <section data-group id={`tier-${t}`}>
+      <h2 class="group-head">Tier {t} <small>{TIER_LEVELS[t]}</small></h2>
       <div class="table-wrap">
-        <table>
-          <thead><tr><th>Name</th><th>Base thresholds</th><th>Base score</th><th>Feature</th></tr></thead>
+        <table class="list fixed wide">
+          <colgroup><col style="width:22%" /><col style="width:11%" /><col style="width:7%" /><col style="width:60%" /></colgroup><thead><tr><th>Armor</th><th class="num">Thresholds</th><th class="num">Score</th><th>Feature</th></tr></thead>
           <tbody>
             {armor.filter((a) => a.tier === t).map((a) => (
-              <tr data-name={a.name}>
-                <td><a href={`/armor/${a.slug}/`}>{a.name}</a></td><td>{a.thresholds.major} / {a.thresholds.severe}</td><td>{a.baseScore}</td>
-                <td>{a.feature ? <><strong><em>{a.feature.name}:</em></strong> <Md text={a.feature.text} inline /></> : '—'}</td>
+              <tr data-name={`${a.name} ${a.feature?.name ?? ''}`}>
+                <td class="name"><a href={`/armor/${a.slug}/`}>{a.name}</a></td>
+                <td class="num">{a.thresholds.major} / {a.thresholds.severe}</td>
+                <td class="num">{a.baseScore}</td>
+                <td>{a.feature ? <><strong><em>{a.feature.name}:</em></strong> <Md text={a.feature.text} inline /></> : <span class="muted">—</span>}</td>
               </tr>
             ))}
           </tbody>
@@ -120,14 +286,14 @@ const blurb = (e: unknown) => {
   ))}
 
   {loot && [true, false].map((core) => (
-    <section data-filterable>
-      <h2>{core ? 'Core Set' : 'Additional'} {section.title.toLowerCase()} <small>roll d60</small></h2>
+    <section data-group id={core ? 'core' : 'additional'}>
+      <h2 class="group-head">{core ? 'Core Set' : 'Additional'} <small>roll d60</small></h2>
       <div class="table-wrap">
-        <table>
-          <thead><tr><th>Roll</th><th>Name</th><th>Description</th></tr></thead>
+        <table class="list fixed">
+          <colgroup><col style="width:6%" /><col style="width:22%" /><col style="width:72%" /></colgroup><thead><tr><th class="num">d60</th><th>Name</th><th>Effect</th></tr></thead>
           <tbody>
             {loot.filter((x) => x.coreSet === core).map((x) => (
-              <tr data-name={x.name}><td>{x.roll}</td><td><a href={`/${collection}/${x.slug}/`}>{x.name}</a></td><td><Md text={x.text} inline /></td></tr>
+              <tr data-name={x.name}><td class="num">{x.roll}</td><td class="name"><a href={`/${collection}/${x.slug}/`}>{x.name}</a></td><td><Md text={x.text} inline /></td></tr>
             ))}
           </tbody>
         </table>
@@ -135,30 +301,105 @@ const blurb = (e: unknown) => {
     </section>
   ))}
 
-  {stats && tiers.map((t) => (
-    <section data-filterable>
-      <h2>Tier {t} <small>{TIER_LEVELS[t]}</small></h2>
+  {adversaries && tiers.map((t) => (
+    <section data-group id={`tier-${t}`}>
+      <h2 class="group-head">Tier {t} <small>{TIER_LEVELS[t]}</small></h2>
       <div class="table-wrap">
-        <table>
-          <thead><tr><th>Name</th><th>Type</th><th>Difficulty</th><th>Description</th></tr></thead>
+        <table class="list fixed">
+          <colgroup><col style="width:20%" /><col style="width:11%" /><col style="width:6%" /><col style="width:5%" /><col style="width:7%" /><col style="width:51%" /></colgroup><thead><tr><th>Adversary</th><th>Type</th><th class="num">Diff</th><th class="num">HP</th><th class="num">Stress</th><th class="hide-sm">Description</th></tr></thead>
           <tbody>
-            {byName(stats.filter((s) => s.tier === t)).map((s) => (
-              <tr data-name={`${s.name} ${s.type}`}><td><a href={`/${collection}/${s.slug}/`}>{s.name}</a></td><td>{s.type}</td><td>{s.difficulty}</td><td>{s.description}</td></tr>
+            {byName(adversaries.filter((s) => s.tier === t)).map((s) => (
+              <tr data-name={`${s.name} ${s.type}`} data-facet={s.type}>
+                <td class="name"><a href={`/adversaries/${s.slug}/`}>{s.name}</a></td>
+                <td class="nowrap"><span class={`type type-${slugOf(s.type)}`}>{s.type}</span></td>
+                <td class="num">{s.difficulty}</td>
+                <td class="num">{s.hp ?? '—'}</td>
+                <td class="num">{s.stress ?? '—'}</td>
+                <td class="muted hide-sm">{s.description}</td>
+              </tr>
             ))}
           </tbody>
         </table>
       </div>
     </section>
   ))}
+
+  {environments && tiers.map((t) => (
+    <section data-group id={`tier-${t}`}>
+      <h2 class="group-head">Tier {t} <small>{TIER_LEVELS[t]}</small></h2>
+      <div class="table-wrap">
+        <table class="list fixed">
+          <colgroup><col style="width:24%" /><col style="width:12%" /><col style="width:7%" /><col style="width:57%" /></colgroup><thead><tr><th>Environment</th><th>Type</th><th class="num">Diff</th><th class="hide-sm">Description</th></tr></thead>
+          <tbody>
+            {byName(environments.filter((s) => s.tier === t)).map((s) => (
+              <tr data-name={`${s.name} ${s.type}`} data-facet={s.type}>
+                <td class="name"><a href={`/environments/${s.slug}/`}>{s.name}</a></td>
+                <td class="nowrap"><span class="type">{s.type}</span></td>
+                <td class="num">{s.difficulty}</td>
+                <td class="muted hide-sm">{s.description}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  ))}
+
+  <p class="empty-note" data-empty hidden>Nothing matches. Clear the filter to see everything.</p>
 </Base>
 
 <script>
-  // Progressive enhancement: hide entries whose name does not match the filter box.
+  // Progressive enhancement: text filter plus facet chips. Groups with no visible
+  // rows hide, and so does their jump link.
   const input = document.querySelector<HTMLInputElement>('[data-filter]')
-  input?.addEventListener('input', () => {
-    const q = input.value.trim().toLowerCase()
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-facet-value]')]
+  const active = new Set<string>()
+  function apply() {
+    const q = (input?.value ?? '').trim().toLowerCase()
+    let shown = 0
     for (const el of document.querySelectorAll<HTMLElement>('[data-name]')) {
-      el.hidden = !!q && !(el.dataset.name ?? '').toLowerCase().includes(q)
+      const textOk = !q || (el.dataset.name ?? '').toLowerCase().includes(q)
+      const facetOk = active.size === 0 || active.has(el.dataset.facet ?? '')
+      el.hidden = !(textOk && facetOk)
+      if (!el.hidden) shown++
     }
-  })
+    for (const g of document.querySelectorAll<HTMLElement>('[data-group]')) {
+      g.hidden = !g.querySelector('[data-name]:not([hidden])')
+      if (g.id) {
+        const link = document.querySelector<HTMLElement>(`.jumps a[href="#${g.id}"]`)
+        if (link) link.hidden = g.hidden
+      }
+    }
+    const empty = document.querySelector<HTMLElement>('[data-empty]')
+    if (empty) empty.hidden = shown > 0
+  }
+  input?.addEventListener('input', apply)
+
+  // Domain cards: Rows or Cards, remembered, and settable with ?view=cards.
+  const views = [...document.querySelectorAll<HTMLButtonElement>('[data-view]')]
+  function setView(v: string) {
+    document.documentElement.dataset.cardView = v
+    for (const b of views) b.setAttribute('aria-pressed', String(b.dataset.view === v))
+    try {
+      localStorage.setItem('cardView', v)
+    } catch {}
+  }
+  if (views.length) {
+    const fromUrl = new URLSearchParams(location.search).get('view')
+    let saved: string | null = null
+    try {
+      saved = localStorage.getItem('cardView')
+    } catch {}
+    setView(fromUrl === 'cards' || fromUrl === 'rows' ? fromUrl : (saved ?? 'rows'))
+    for (const b of views) b.addEventListener('click', () => setView(b.dataset.view ?? 'rows'))
+  }
+  for (const chip of chips) {
+    chip.addEventListener('click', () => {
+      const v = chip.dataset.facetValue ?? ''
+      if (active.has(v)) active.delete(v)
+      else active.add(v)
+      chip.setAttribute('aria-pressed', String(active.has(v)))
+      apply()
+    })
+  }
 </script>
