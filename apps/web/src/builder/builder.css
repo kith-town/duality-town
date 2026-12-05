@@ -2819,3 +2819,13 @@ table.pick.armor th:nth-child(4) {
 .sheet .th-band:hover:not(:disabled, [aria-pressed="true"]) {
   background: color-mix(in srgb, var(--gold) 30%, var(--paper-raised));
 }
+.linkish {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--teal);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}

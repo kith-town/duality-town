@@ -21,9 +21,26 @@
     { "pattern": "www.daggerheart.town", "custom_domain": true }
   ],
   "workers_dev": true,
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
 
-  // Later, for Build and Campaign (docs/PLAN.md): a D1 `dh-shared` binding,
-  // Durable Object rooms, R2 for photos and backups, and the
-  // `previews` block so a Preview never touches production data.
+  // Secrets, set once with `wrangler secret put` (docs/ops/secrets.md), both
+  // optional: DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET, the Discord
+  // application's OAuth client (its redirect: <origin>/auth/callback/). Without
+  // them /auth/sign-in answers 503 and nobody signs in (src/server/auth/).
+
+  // SHARED: the shared database (D1): accounts, sessions and saved characters
+  // (src/server/). Its tables are migrations/*.sql, applied by the deploy
+  // before the Worker ships (deploy-cloudflare.yml).
+  "d1_databases": [
+    {
+      "binding": "SHARED",
+      "database_name": "dh-shared",
+      "database_id": "b6bfe2cb-33d9-41d1-af14-d43c92292a4c",
+      "migrations_dir": "migrations"
+    }
+  ]
+
+  // Later, for Campaign (docs/PLAN.md): Durable Object rooms, R2 for photos
+  // and backups, and the `previews` block so a Preview never touches
+  // production data.
 }

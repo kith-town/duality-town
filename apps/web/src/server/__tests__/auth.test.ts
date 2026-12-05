@@ -1,0 +1,196 @@
+import { afterEach, beforeEach, describe, expect, it, spyOn } from 'bun:test'
+import type { SessionAnswer } from '../../lib/auth/paths'
+import { AUTH_PATHS } from '../../lib/auth/paths'
+import type { AuthDeps } from '../auth/index'
+import { discordAvatar, handleAuth, identityOf } from '../auth/index'
+import { SESSION_MS } from '../auth/store'
+import { handleCharacters } from '../characters'
+import { testSql } from './db'
+
+/** Sign-in on the Worker (`src/server/auth/`): Discord's round trip, the cookie, who it signs in. */
+
+const ORIGIN = 'https://duality.town'
+type Call = { url: string; authorization: string | null }
+let calls: Call[]
+let discordUser: Record<string, unknown>
+
+beforeEach(() => {
+  calls = []
+  discordUser = { id: '80351110224678912', username: 'rae', global_name: 'Rae Voss', avatar: null }
+  spyOn(globalThis, 'fetch').mockImplementation((async (
+    input: string | URL | Request,
+    init?: RequestInit,
+  ) => {
+    const request = new Request(input, init)
+    calls.push({ url: request.url, authorization: request.headers.get('authorization') })
+    if (request.url === 'https://discord.com/api/oauth2/token')
+      return Response.json({ access_token: 'discord-token', token_type: 'Bearer' })
+    if (request.url === 'https://discord.com/api/users/@me') return Response.json(discordUser)
+    return new Response('unexpected', { status: 500 })
+  }) as unknown as typeof fetch)
+})
+afterEach(() => {
+  ;(globalThis.fetch as unknown as { mockRestore: () => void }).mockRestore()
+})
+
+function deps(overrides: Partial<AuthDeps> = {}): AuthDeps {
+  return { sql: testSql(), discord: { clientId: 'client', clientSecret: 'secret' }, ...overrides }
+}
+
+const get = (path: string, cookie = '') => new Request(`${ORIGIN}${path}`, { headers: { cookie } })
+const post = (path: string, cookie = '', origin = ORIGIN) =>
+  new Request(`${ORIGIN}${path}`, { method: 'POST', headers: { cookie, origin } })
+
+async function answer(request: Request, d: AuthDeps): Promise<Response> {
+  const res = await handleAuth(request, d)
+  if (res === null) throw new Error(`no answer for ${request.url}`)
+  return res
+}
+
+const cookies = (res: Response) => res.headers.getSetCookie().map((c) => c.split(';')[0] ?? '')
+
+/** The whole round trip: the session cookie it ends with. */
+async function signedIn(d: AuthDeps, to = '/build/#/c/abc12345'): Promise<string> {
+  const start = await answer(get(`${AUTH_PATHS.signIn}?to=${encodeURIComponent(to)}`), d)
+  const oauth = cookies(start).find((c) => c.startsWith('dt_oauth=')) ?? ''
+  const state = new URL(start.headers.get('location') ?? '').searchParams.get('state')
+  const back = await answer(get(`${AUTH_PATHS.callback}?code=abc&state=${state}`, oauth), d)
+  expect(back.headers.get('location')).toBe(to)
+  return cookies(back).find((c) => c.startsWith('dt_session=')) ?? ''
+}
+
+describe('signing in with Discord', () => {
+  it('answers 503 where the Discord application is not configured', async () => {
+    const res = await answer(get(AUTH_PATHS.signIn), deps({ discord: undefined }))
+    expect(res.status).toBe(503)
+  })
+
+  it('sends the player to Discord with PKCE and this origin’s callback', async () => {
+    const res = await answer(get(AUTH_PATHS.signIn), deps())
+    const to = new URL(res.headers.get('location') ?? '')
+    expect(to.origin + to.pathname).toBe('https://discord.com/oauth2/authorize')
+    expect(to.searchParams.get('redirect_uri')).toBe(`${ORIGIN}/auth/callback/`)
+    expect(to.searchParams.get('code_challenge_method')).toBe('S256')
+    expect(to.searchParams.get('scope')).toBe('identify email')
+    expect(res.headers.get('set-cookie')).toContain('HttpOnly; SameSite=Lax; Secure')
+  })
+
+  it('opens a session and comes back to the page the player left', async () => {
+    const d = deps()
+    const session = await signedIn(d)
+    expect(session).toMatch(/^dt_session=[0-9a-f]{64}$/)
+    expect(calls.map((c) => c.url)).toEqual([
+      'https://discord.com/api/oauth2/token',
+      'https://discord.com/api/users/@me',
+    ])
+    const res = await answer(get(AUTH_PATHS.session, session), d)
+    const who = (await res.json()) as SessionAnswer
+    expect(who.name).toBe('Rae Voss')
+    expect(who.avatarUrl).toStartWith('https://cdn.discordapp.com/embed/avatars/')
+  })
+
+  it('answers with or without the closing slash', async () => {
+    const d = deps()
+    const session = await signedIn(d)
+    expect((await answer(get('/auth/session', session), d)).status).toBe(200)
+  })
+
+  it('signs the same Discord account in to the same account', async () => {
+    const d = deps()
+    const a = await identityOf(get('/', await signedIn(d)), d.sql)
+    const b = await identityOf(get('/', await signedIn(d)), d.sql)
+    expect(a?.accountId).toBeDefined()
+    expect(b?.accountId).toBe(a?.accountId)
+    expect(a?.discordId).toBe('80351110224678912')
+  })
+
+  it('never returns to another site', async () => {
+    const d = deps()
+    for (const to of ['https://evil.example/', '//evil.example/', '/\\evil.example']) {
+      const start = await answer(get(`${AUTH_PATHS.signIn}?to=${encodeURIComponent(to)}`), d)
+      const oauth = cookies(start).find((c) => c.startsWith('dt_oauth=')) ?? ''
+      const state = new URL(start.headers.get('location') ?? '').searchParams.get('state')
+      const back = await answer(get(`${AUTH_PATHS.callback}?code=abc&state=${state}`, oauth), d)
+      expect(back.headers.get('location')).toBe('/build/')
+    }
+  })
+
+  it('opens nothing for a forged or cancelled round trip', async () => {
+    const d = deps()
+    const start = await answer(get(AUTH_PATHS.signIn), d)
+    const oauth = cookies(start).find((c) => c.startsWith('dt_oauth=')) ?? ''
+    const forged = await answer(get(`${AUTH_PATHS.callback}?code=abc&state=nope`, oauth), d)
+    expect(cookies(forged).some((c) => c.startsWith('dt_session='))).toBe(false)
+    const cancelled = await answer(get(`${AUTH_PATHS.callback}?error=access_denied`, oauth), d)
+    expect(cookies(cancelled).some((c) => c.startsWith('dt_session='))).toBe(false)
+    expect(calls).toEqual([])
+  })
+
+  it('keeps only a hash of the session token', async () => {
+    const d = deps()
+    const token = (await signedIn(d)).split('=')[1] ?? ''
+    const rows = await d.sql.all<{ id: string }>('select id from sessions')
+    expect(rows).toHaveLength(1)
+    expect(rows[0]?.id).not.toBe(token)
+  })
+})
+
+describe('a session', () => {
+  it('is nobody without a cookie, or with one that names no session', async () => {
+    const d = deps()
+    expect((await answer(get(AUTH_PATHS.session), d)).status).toBe(401)
+    expect((await answer(get(AUTH_PATHS.session, 'dt_session=nope'), d)).status).toBe(401)
+    expect(await identityOf(get('/', 'dt_session=nope'), d.sql)).toBeNull()
+  })
+
+  it('ends after thirty days unused, and is renewed when used in its second half', async () => {
+    let now = 1_000_000
+    const d = deps({ now: () => now })
+    const session = await signedIn(d)
+    now += SESSION_MS * 0.6
+    const renewed = await answer(get(AUTH_PATHS.session, session), d)
+    expect(renewed.headers.get('set-cookie')).toContain('dt_session=')
+    now += SESSION_MS * 0.9
+    expect((await answer(get(AUTH_PATHS.session, session), d)).status).toBe(200)
+    now += SESSION_MS * 1.1
+    expect((await answer(get(AUTH_PATHS.session, session), d)).status).toBe(401)
+  })
+
+  it('is closed by sign-out, which another origin cannot ask for', async () => {
+    const d = deps()
+    const session = await signedIn(d)
+    const foreign = await answer(post(AUTH_PATHS.signOut, session, 'https://evil.example'), d)
+    expect(foreign.status).toBe(403)
+    expect((await answer(get(AUTH_PATHS.session, session), d)).status).toBe(200)
+    expect((await answer(post(AUTH_PATHS.signOut, session), d)).status).toBe(204)
+    expect((await answer(get(AUTH_PATHS.session, session), d)).status).toBe(401)
+  })
+})
+
+describe('deleting an account', () => {
+  it('removes the account, its sessions and its characters', async () => {
+    const d = deps()
+    const session = await signedIn(d)
+    const who = (r: Request) => identityOf(r, d.sql)
+    const body = JSON.stringify({ id: 'abc12345', version: 1, updatedAt: 5 })
+    const put = new Request(`${ORIGIN}/api/characters/abc12345`, {
+      method: 'PUT',
+      headers: { cookie: session, origin: ORIGIN },
+      body,
+    })
+    expect((await handleCharacters(put, d.sql, who))?.status).toBe(200)
+    expect((await answer(post(AUTH_PATHS.deleteAccount, session), d)).status).toBe(204)
+    for (const table of ['accounts', 'sessions', 'characters'])
+      expect(await d.sql.all(`select * from ${table}`)).toEqual([])
+  })
+})
+
+describe('discordAvatar', () => {
+  it('reads an animated avatar as a gif and draws a default otherwise', () => {
+    expect(discordAvatar({ id: '1', username: 'a', avatar: 'a_ff' })).toEndWith('/1/a_ff.gif')
+    expect(discordAvatar({ id: '1', username: 'a', avatar: 'ff' })).toEndWith('/1/ff.png')
+    expect(discordAvatar({ id: '80351110224678912', username: 'a' })).toMatch(
+      /embed\/avatars\/\d\.png$/,
+    )
+  })
+})

@@ -7,6 +7,7 @@ references only, and a test fails on anything else.
 | Where | What |
 | --- | --- |
 | 1Password vault `DualityTown` | Item `cloudflare`: `credential` (API token "duality-town GitHub deploy": Workers Scripts, Workers KV, Workers Routes edit on duality.town and daggerheart.town) and `account_id`. |
+| 1Password vault `DualityTown` | Item `discord`: `client_id` and `client_secret` of the Discord application "Duality.town" (OAuth2 redirect `https://duality.town/auth/callback/`). The Worker reads them as the secrets `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET`. |
 | 1Password Environment `duality-town` | The same variables (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) for local `.env` mounting. Created in the 1Password desktop app. |
 | 1Password service account `duality-town-github` | Read-only on the `DualityTown` vault (and the Environment). Can't be edited: revoke and recreate to change it. |
 | GitHub Environment `production` (main only) | One secret, `OP_SERVICE_ACCOUNT_TOKEN`: the service account's token. |
@@ -19,6 +20,25 @@ runs `bun run check`, loads the references in `ops/production.op.env` with
 needs no secrets and gets none: a pull request never sees production tokens.
 
 Locally: `op run --env-file=ops/production.op.env -- bunx wrangler deploy`.
+
+## Worker secrets
+
+Sign-in's two secrets live on the Worker, not in the deploy: set them once, and again after a
+rotation.
+
+```bash
+cd apps/web
+op read op://DualityTown/discord/client_id | bunx wrangler secret put DISCORD_CLIENT_ID
+op read op://DualityTown/discord/client_secret | bunx wrangler secret put DISCORD_CLIENT_SECRET
+```
+
+The deploy token also needs **D1 edit**: the deploy applies `apps/web/migrations` to `dh-shared`
+before it ships the Worker.
+
+Local sign-in: add `http://localhost:8788/auth/callback/` to the Discord application's redirects,
+put the two values in `apps/web/dist/server/.dev.vars` after a build, apply the migrations with
+`bunx wrangler d1 migrations apply dh-shared --local -c dist/server/wrangler.json`, and run
+`bunx wrangler dev -c dist/server/wrangler.json --port 8788 --local-upstream localhost:8788`.
 
 ## Add a secret
 
