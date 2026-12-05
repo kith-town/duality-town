@@ -1,0 +1,18 @@
+---
+interface Props {
+  domain: string
+  link?: boolean
+}
+const { domain, link = true } = Astro.props
+const name = domain.charAt(0).toUpperCase() + domain.slice(1)
+const style = `--icon:url(/domains/${domain}.png);--domain:var(--domain-${domain})`
+---
+{link ? (
+  <a class="chip" href={`/domains/${domain}/`} style={`--domain:var(--domain-${domain})`}>
+    <span class="domain-icon" style={style}></span>{name}
+  </a>
+) : (
+  <span class="chip" style={`--domain:var(--domain-${domain})`}>
+    <span class="domain-icon" style={style}></span>{name}
+  </span>
+)}

@@ -1,0 +1,24 @@
+---
+import type { Entity } from 'daggerheart-reference'
+import DomainChip from './DomainChip.astro'
+import Md from './Md.astro'
+
+interface Props {
+  card: Entity<'domain-cards'>
+  link?: boolean
+}
+const { card, link = true } = Astro.props
+---
+<article class="dcard" style={`--domain:var(--domain-${card.domain})`}>
+  <header>
+    <span class="dcard-level" title="Level">{card.level}</span>
+    <span class="dcard-type">{card.type}</span>
+    <span class="dcard-recall" title="Recall Cost">{card.recallCost}<span aria-hidden="true">⚡</span></span>
+  </header>
+  <h3>{link ? <a href={`/domain-cards/${card.slug}/`}>{card.name}</a> : card.name}</h3>
+  <Md text={card.text} />
+  <footer>
+    <DomainChip domain={card.domain} link={false} />
+    <span class="compat-mark">Daggerheart™ Compatible. Terms at Daggerheart.com.</span>
+  </footer>
+</article>

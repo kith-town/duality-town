@@ -1,0 +1,40 @@
+---
+import type { Entity } from 'daggerheart-reference'
+import { TIER_LEVELS } from '../lib/collections'
+import Features from './Features.astro'
+
+interface Props {
+  entity: Entity<'adversaries'> | Entity<'environments'>
+}
+const { entity } = Astro.props
+const adv = 'motives' in entity ? entity : undefined
+const env = 'impulses' in entity ? entity : undefined
+const th = (n: number | null) => (n === null ? '—' : String(n))
+---
+<article class="box statblock">
+  <div class="box-label">
+    Tier {entity.tier} {entity.type}{adv?.hordeHp ? ` (${adv.hordeHp}/HP)` : ''} · {TIER_LEVELS[entity.tier]}
+  </div>
+  <div class="statblock-body">
+    <p class="flavour">{entity.description}</p>
+    {adv && <p><strong>Motives & Tactics:</strong> {adv.motives}</p>}
+    {env && <p><strong>Impulses:</strong> {env.impulses}</p>}
+    <dl class="stats">
+      <div><dt>Difficulty</dt><dd>{entity.difficulty}</dd></div>
+      {adv && <div><dt>Thresholds</dt><dd>{th(adv.thresholds.major)}/{th(adv.thresholds.severe)}</dd></div>}
+      {adv && <div><dt>HP</dt><dd>{adv.hp ?? '—'}</dd></div>}
+      {adv && <div><dt>Stress</dt><dd>{adv.stress ?? '—'}</dd></div>}
+    </dl>
+    {adv && (
+      <p class="attack">
+        <strong>ATK:</strong> {adv.attack.modifier} | <strong>{adv.attack.name}:</strong> {adv.attack.range} |{' '}
+        {adv.attack.damage} {adv.attack.direct ? 'direct ' : ''}{adv.attack.damageType}
+      </p>
+    )}
+    {adv?.experiences && <p><strong>Experience:</strong> {adv.experiences.join(', ')}</p>}
+    {env && <p><strong>Potential Adversaries:</strong> {env.potentialAdversaries}</p>}
+    <h3 class="sub">Features</h3>
+    <Features features={entity.features} />
+    <p class="compat-mark">Daggerheart™ Compatible. Terms at Daggerheart.com.</p>
+  </div>
+</article>

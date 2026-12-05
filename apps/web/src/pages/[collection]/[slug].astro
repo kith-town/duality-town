@@ -1,24 +1,193 @@
 ---
-import { all, type CollectionName } from 'daggerheart-reference'
+import { all, bySlug, type CollectionName, type Entity } from 'daggerheart-reference'
+import DomainCard from '../../components/DomainCard.astro'
+import DomainChip from '../../components/DomainChip.astro'
+import Features from '../../components/Features.astro'
+import Md from '../../components/Md.astro'
+import Source from '../../components/Source.astro'
+import StatBlock from '../../components/StatBlock.astro'
 import Base from '../../layouts/Base.astro'
-import { SECTIONS } from '../../lib/collections'
+import { cap, SECTIONS, sectionOf, TIER_LEVELS } from '../../lib/collections'
 
 export function getStaticPaths() {
   return SECTIONS.flatMap(({ collection }) =>
     all(collection).map((entity) => ({
       params: { collection, slug: entity.slug },
-      props: { collection, entity },
+      props: { collection, slug: entity.slug },
     })),
   )
 }
 
-const { entity } = Astro.props as {
-  collection: CollectionName
-  entity: { name: string; source: { book: string; page: number } }
-}
+const { collection, slug } = Astro.props as { collection: CollectionName; slug: string }
+const entity = bySlug(collection, slug)
+if (!entity) throw new Error(`${collection}/${slug} not found`)
+const section = sectionOf(collection)
+
+// Narrowed views of the entity, one per collection that needs its own layout.
+const is = <C extends CollectionName>(c: C) =>
+  collection === c ? (entity as Entity<C>) : undefined
+const cls = is('classes')
+const sub = is('subclasses')
+const card = is('domain-cards')
+const domain = is('domains')
+const beast = is('beastforms')
+const heritage = is('ancestries') ?? is('communities') ?? is('transformations')
+const weapon = is('weapons')
+const armor = is('armor')
+const loot = is('items') ?? is('consumables')
+const stat = is('adversaries') ?? is('environments')
+
+const parentClass = sub ? bySlug('classes', sub.class) : undefined
+const subclasses = cls ? cls.subclasses.map((s) => bySlug('subclasses', s)).filter((s) => !!s) : []
+const domainCards = domain ? all('domain-cards').filter((c) => c.domain === domain.slug) : []
+const domainClasses = domain ? all('classes').filter((c) => c.domains.includes(domain.slug)) : []
+const variants =
+  collection === 'ancestries' ? all('ancestries').filter((a) => a.variantOf === slug) : []
+const description =
+  'description' in entity && typeof entity.description === 'string'
+    ? entity.description.replace(/[*#]/g, '').slice(0, 155)
+    : undefined
 ---
-<Base title={entity.name}>
+<Base title={entity.name} description={description}>
+  <nav class="crumbs"><a href="/">Reference</a> / <a href={`/${collection}/`}>{section.title}</a></nav>
   <h1>{entity.name}</h1>
-  <p class="source">{entity.source.book}, p. {entity.source.page}</p>
-  <pre>{JSON.stringify(entity, null, 2)}</pre>
+  <Source source={entity.source} />
+
+  {cls && (
+    <div class="detail class-detail">
+      <div class="col-main">
+        <Md text={cls.description} />
+        <section class="box hope">
+          <div class="box-label">Hope feature</div>
+          <div class="box-body"><Features features={[cls.hopeFeature]} /></div>
+        </section>
+        <section class="box">
+          <div class="box-label">Class features</div>
+          <div class="box-body"><Features features={cls.classFeatures} /></div>
+        </section>
+        <h2>Subclasses</h2>
+        <ul class="tiles">
+          {subclasses.map((s) => (
+            <li><a href={`/subclasses/${s.slug}/`}>{s.name}</a><span><Md text={s.description} inline /></span></li>
+          ))}
+        </ul>
+        {cls.sections?.map((s) => (
+          <section class="extra">
+            <h2>{s.title}</h2>
+            <Md text={s.body} />
+            {s.title === 'Beastform Options' && <p><a href="/beastforms/">All {all('beastforms').length} Beastforms, by tier →</a></p>}
+          </section>
+        ))}
+      </div>
+      <aside class="col-side">
+        <div class="shields">
+          <div class="shield"><span>{cls.startingEvasion}</span>Evasion</div>
+          <div class="shield"><span>{cls.startingHitPoints}</span>Hit Points</div>
+        </div>
+        <section class="box">
+          <div class="box-label">Domains</div>
+          <div class="box-body">{cls.domains.map((d) => <DomainChip domain={d} />)}</div>
+        </section>
+        <section class="box">
+          <div class="box-label">Class items</div>
+          <div class="box-body"><p>{cls.classItems}</p></div>
+        </section>
+        <section class="box">
+          <div class="box-label">Background questions</div>
+          <div class="box-body"><ul>{cls.backgroundQuestions.map((q) => <li>{q}</li>)}</ul></div>
+        </section>
+        <section class="box">
+          <div class="box-label">Connections</div>
+          <div class="box-body"><ul>{cls.connections.map((q) => <li>{q}</li>)}</ul></div>
+        </section>
+      </aside>
+    </div>
+  )}
+
+  {sub && (
+    <div class="detail">
+      <p>Subclass of <a href={`/classes/${sub.class}/`}>{parentClass?.name}</a>{sub.spellcastTrait && <> · Spellcast trait: <strong>{cap(sub.spellcastTrait)}</strong></>}</p>
+      <Md text={sub.description} />
+      <section class="box"><div class="box-label">Foundation</div><div class="box-body"><Features features={sub.foundation} /></div></section>
+      <section class="box"><div class="box-label">Specialization</div><div class="box-body"><Features features={sub.specialization} /></div></section>
+      <section class="box hope"><div class="box-label">Mastery</div><div class="box-body"><Features features={sub.mastery} /></div></section>
+    </div>
+  )}
+
+  {card && <div class="detail narrow"><DomainCard card={card} link={false} /></div>}
+
+  {domain && (
+    <div class="detail">
+      <p class="domain-hero"><DomainChip domain={domain.slug} link={false} /></p>
+      <Md text={domain.description} />
+      <p>Classes: {domainClasses.map((c, i) => <>{i > 0 && ', '}<a href={`/classes/${c.slug}/`}>{c.name}</a></>)}</p>
+      <h2>Cards</h2>
+      <div class="card-grid">{domainCards.map((c) => <DomainCard card={c} />)}</div>
+    </div>
+  )}
+
+  {beast && (
+    <div class="detail">
+      <p class="flavour">{beast.examples}</p>
+      <dl class="stats">
+        <div><dt>Tier</dt><dd>{beast.tier}</dd></div>
+        {beast.traitBonus && <div><dt>{cap(beast.traitBonus.trait)}</dt><dd>+{beast.traitBonus.bonus}</dd></div>}
+        {beast.evasionBonus !== undefined && <div><dt>Evasion</dt><dd>+{beast.evasionBonus}</dd></div>}
+      </dl>
+      {beast.attack && <p><strong>Attack:</strong> {beast.attack.range}, {cap(beast.attack.trait)}, {beast.attack.damage} {beast.attack.damageType}</p>}
+      {beast.advantages && <p><strong>Gain advantage on:</strong> {beast.advantages.join(', ')}</p>}
+      <Features features={beast.features} />
+    </div>
+  )}
+
+  {heritage && (
+    <div class="detail">
+      <Md text={heritage.description} />
+      {'adjectives' in heritage && <p class="flavour">Often {heritage.adjectives.join(', ')}.</p>}
+      {variants.length > 0 && (
+        <ul class="tiles">{variants.map((v) => <li><a href={`/ancestries/${v.slug}/`}>{v.name}</a></li>)}</ul>
+      )}
+      {heritage.features.length > 0 && (
+        <section class="box"><div class="box-label">Features</div><div class="box-body"><Features features={heritage.features} /></div></section>
+      )}
+      {'questions' in heritage && (
+        <section class="box"><div class="box-label">Questions</div><div class="box-body"><ul>{heritage.questions.map((q) => <li>{q}</li>)}</ul></div></section>
+      )}
+    </div>
+  )}
+
+  {weapon && (
+    <div class="detail">
+      <dl class="stats">
+        <div><dt>Tier</dt><dd>{weapon.tier}</dd></div>
+        <div><dt>Slot</dt><dd>{cap(weapon.slot)}</dd></div>
+        <div><dt>Trait</dt><dd>{cap(weapon.trait)}</dd></div>
+        <div><dt>Range</dt><dd>{weapon.range}</dd></div>
+        <div><dt>Damage</dt><dd>{weapon.damage.dice} {weapon.damage.type}</dd></div>
+        <div><dt>Burden</dt><dd>{weapon.burden}</dd></div>
+      </dl>
+      <p class="tier-note">Tier {weapon.tier}: {TIER_LEVELS[weapon.tier]}{weapon.wheelchair && ` · Combat wheelchair, ${weapon.wheelchair} frame`}</p>
+      {weapon.feature && <Features features={[weapon.feature]} />}
+    </div>
+  )}
+
+  {armor && (
+    <div class="detail">
+      <dl class="stats">
+        <div><dt>Tier</dt><dd>{armor.tier}</dd></div>
+        <div><dt>Thresholds</dt><dd>{armor.thresholds.major} / {armor.thresholds.severe}</dd></div>
+        <div><dt>Base score</dt><dd>{armor.baseScore}</dd></div>
+      </dl>
+      {armor.feature && <Features features={[armor.feature]} />}
+    </div>
+  )}
+
+  {loot && (
+    <div class="detail">
+      <p class="tier-note">Roll {loot.roll} on the {loot.coreSet ? 'Core Set' : 'additional'} {section.title.toLowerCase()} table</p>
+      <Md text={loot.text} />
+    </div>
+  )}
+
+  {stat && <div class="detail"><StatBlock entity={stat} /></div>}
 </Base>

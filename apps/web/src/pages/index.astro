@@ -1,68 +1,105 @@
 ---
 import { all } from 'daggerheart-reference'
+import DomainChip from '../components/DomainChip.astro'
 import Base from '../layouts/Base.astro'
-import { SECTIONS } from '../lib/collections'
+import { DOMAIN_SLUGS, GROUPS } from '../lib/collections'
 
-const DOMAINS = [
-  'arcana',
-  'blade',
-  'bone',
-  'codex',
-  'dread',
-  'grace',
-  'midnight',
-  'sage',
-  'splendor',
-  'valor',
-]
+const rules = all('rules')
+const chapters = [...new Set(rules.map((r) => r.chapter))].map((c) => ({
+  chapter: c,
+  first: rules.find((r) => r.chapter === c),
+}))
 ---
 <Base title="SRD and Character Manager">
-  <h1>Duality.town</h1>
-  <p class="lede">
-    A searchable, linkable reference for the Daggerheart™ Compatible System Reference Document 2.0:
-    every rule, card and stat block.
-  </p>
-  <section class="box">
-    <div class="box-label">Reference</div>
-    <ul class="sections">
-      {SECTIONS.map(({ collection, title }) => (
-        <li><a href={`/${collection}/`}>{title}</a> <span>({all(collection).length})</span></li>
-      ))}
-    </ul>
+  <section class="hero">
+    <h1>Duality.town</h1>
+    <p class="lede">
+      A searchable, linkable reference for the Daggerheart™ Compatible System Reference Document 2.0:
+      every rule, card and stat block. Press <kbd>⌘K</kbd> to search.
+    </p>
   </section>
-  <ul class="domains" aria-label="Domains">
-    {DOMAINS.map((d) => (
-      <li>
-        <span class="domain-icon" style={`--icon:url(/domains/${d}.png);--domain:var(--domain-${d})`}></span>
-        {d}
-      </li>
+
+  <div class="groups">
+    {GROUPS.map((g) => (
+      <section class="box">
+        <div class="box-label">{g.title}</div>
+        <ul class="box-body sections">
+          {g.sections.map(({ collection, title, blurb }) => (
+            <li>
+              <a href={`/${collection}/`}>{title}</a>
+              <span class="n">{all(collection).length}</span>
+              <small>{blurb}</small>
+            </li>
+          ))}
+        </ul>
+      </section>
     ))}
+    <section class="box hope">
+      <div class="box-label">Rules</div>
+      <ul class="box-body sections">
+        {chapters.map(({ chapter, first }) => (
+          <li><a href={first ? `/rules/${first.slug}/` : '/rules/'}>{chapter}</a></li>
+        ))}
+        <li><a href="/rules/">All {rules.length} sections</a></li>
+      </ul>
+    </section>
+  </div>
+
+  <h2 class="ribbon">Domains</h2>
+  <ul class="domains" aria-label="Domains">
+    {DOMAIN_SLUGS.map((d) => <li><DomainChip domain={d} /></li>)}
   </ul>
 </Base>
 
 <style>
+  .hero {
+    padding-block: 1rem 0.5rem;
+  }
+  .hero h1 {
+    font-size: clamp(2.2rem, 6vw, 3.4rem);
+    margin: 0;
+  }
   .lede {
     font-family: var(--font-flavour);
     font-style: italic;
     color: var(--ink-soft);
+    max-width: 44rem;
+  }
+  .groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: 1.25rem;
+    margin-block: 1.5rem 2rem;
   }
   .sections {
-    padding: 1rem 2rem;
+    list-style: none;
     margin: 0;
+  }
+  .sections li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding-block: 0.35rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .sections li:last-child {
+    border-bottom: 0;
+  }
+  .sections a {
+    font-weight: 700;
+  }
+  .sections .n {
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .sections small {
+    grid-column: 1 / -1;
+    color: var(--ink-muted);
   }
   .domains {
     display: flex;
     flex-wrap: wrap;
-    gap: 1rem 1.5rem;
+    gap: 0.75rem;
     list-style: none;
     padding: 0;
-    margin-top: 2rem;
-    text-transform: capitalize;
-    font-weight: 600;
-  }
-  .domains .domain-icon {
-    width: 2rem;
-    height: 2rem;
-    margin-right: 0.35rem;
   }
 </style>
