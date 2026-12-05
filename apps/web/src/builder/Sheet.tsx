@@ -498,7 +498,6 @@ function Inventory({
           </li>
         ))}
         {c.play.inventory.map((item, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: free-text items can repeat
           <li key={`${item}-${i}`}>
             {item}
             <button

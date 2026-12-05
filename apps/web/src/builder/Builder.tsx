@@ -115,7 +115,6 @@ export default function Builder({
   const props = { c, d, set }
   // On a phone the rail is a strip that scrolls sideways: keep the current step in view.
   const rail = useRef<HTMLElement>(null)
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the step changes
   useEffect(() => {
     rail.current
       ?.querySelector('[aria-current]')
@@ -511,7 +510,6 @@ function TraitsStep({ c, d, set }: StepProps) {
           aria-label={`Left to assign: ${left.map(signed).join(', ') || 'none'}`}
         >
           {pool.map((token, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: the pool is a fixed list with repeats
             <span key={i} className={token.open ? 'token' : 'token spent'}>
               {signed(token.v)}
             </span>
