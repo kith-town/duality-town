@@ -1248,8 +1248,7 @@ tr.on .feat-cell {
   grid-auto-columns: 6.9rem;
 }
 /* A card whose numbers show their working must let the working hang outside it. */
-.sheet .vcard,
-.sheet .dcard.item {
+.sheet .vcard {
   overflow: visible;
 }
 .sheet .vcard > .box-label {
@@ -1584,24 +1583,31 @@ tr.on .feat-cell {
 .sheet-tabs {
   display: none;
 }
+/* Three stacks: what you carry, the hand of domain cards (two across), who you are.
+   Story and notes run along the bottom. */
 .sheet-cols {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.8fr) minmax(0, 1.15fr);
   gap: 0.75rem;
   align-items: start;
   margin-top: 0.75rem;
+}
+.pane[data-pane="cards"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.pane[data-pane="cards"] > :is(.pane-head, .hand-empty) {
+  grid-column: 1 / -1;
+}
+.pane[data-pane="notes"] {
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
 }
 .pane {
   display: grid;
   gap: 0.5rem;
   align-content: start;
-}
-/* The first column holds two panes (combat, then story) so each column packs on its own. */
-.sheet-col {
-  display: grid;
-  gap: 0.5rem;
-  align-content: start;
-  min-width: 0;
 }
 .pane-head {
   display: flex;
@@ -1710,70 +1716,6 @@ tr.on .feat-cell {
   font-size: 1.3rem;
 }
 
-/* A domain card in the hand: the reference .dcard without art or the fixed 5:7 shape. */
-.dcard.hand {
-  aspect-ratio: auto;
-  border-width: 2.5px;
-  border-radius: 12px;
-  font-size: 0.82rem;
-}
-.dcard.hand .dcard-title {
-  padding: 0.4rem 3.2rem 0.3rem;
-  border-radius: 9px 9px 0 0;
-  background: linear-gradient(
-    160deg,
-    color-mix(in srgb, var(--domain) 22%, var(--paper-raised)),
-    color-mix(in srgb, var(--domain) 8%, var(--paper-raised))
-  );
-}
-.dcard.hand h3 {
-  font-size: 1rem;
-}
-.dcard.hand .dcard-level {
-  left: 0.6rem;
-  width: 2.1rem;
-  font-size: 1.15rem;
-}
-.dcard.hand .dcard-recall {
-  top: 0.45rem;
-  right: 0.5rem;
-  font-size: 0.95rem;
-}
-.dcard.hand .dcard-text {
-  padding: 0.45rem 0.7rem 0.3rem;
-}
-.dcard.hand .dcard-text .md ul {
-  margin: 0.2rem 0;
-  padding-left: 1.1rem;
-}
-.dcard-foot {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.3rem;
-  padding: 0.3rem 0.6rem 0.4rem;
-  border-top: 1px solid var(--rule);
-}
-.dcard-foot .src {
-  margin-right: auto;
-  font-size: 0.68rem;
-  color: var(--ink-muted);
-}
-.dcard.hand.on {
-  box-shadow: 0 0 0 3px var(--gold);
-}
-.dcard.hand.shut .dcard-foot {
-  border-top: 0;
-}
-.dcard.hand .dcard-type {
-  font-size: 0.69rem;
-  color: color-mix(in srgb, var(--domain) 70%, var(--ink));
-}
-.dcard.hand .dcard-type .domain-icon {
-  width: 0.9em;
-  height: 0.9em;
-  vertical-align: -0.1em;
-}
 .undo-ask {
   display: inline-flex;
   align-items: center;
@@ -1796,21 +1738,26 @@ tr.on .feat-cell {
   text-decoration: underline;
 }
 .equip-slot {
-  position: relative;
-  padding: 1.25rem 0.4rem 0.4rem;
+  padding: 0.25rem;
   border-radius: 14px;
   background: var(--paper-sunk);
   box-shadow: inset 0 1px 4px rgb(36 26 51 / 0.22);
 }
+.equip-slot:not(.is-empty) .equip-tag {
+  display: none;
+}
+/* An empty slot is a dashed row the height of a card's header, never taller. */
 .equip-slot.is-empty {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.3rem;
+  padding: 0 0.7rem;
+  border: 2px dashed var(--plum-tint);
   background: none;
   box-shadow: none;
-  border: 2px dashed var(--plum-tint);
 }
 .equip-tag {
-  position: absolute;
-  top: 0.22rem;
-  left: 0.75rem;
   font-size: 0.69rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -1819,44 +1766,224 @@ tr.on .feat-cell {
 }
 .equip-empty {
   margin: 0;
-  padding: 0.2rem 0.4rem 0.35rem;
-  text-align: center;
   font-size: 0.78rem;
   color: var(--ink-muted);
 }
-.dcard.item {
-  --domain: var(--plum);
+.item-line {
+  margin: 0 0 0.3rem;
 }
-.dcard.held.item .dcard-art {
-  height: 1.1rem;
+.feat-from {
+  margin-right: 0.35rem;
+  padding: 0 0.35rem;
+  border-radius: 4px;
+  background: var(--paper-sunk);
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
 }
-.dcard.held.item .dcard-title {
-  padding-block: 0.3rem 0.25rem;
+/* The one card frame. The colour band is the header and holds the card's whole
+   identity; the colour is a domain's, or the kind's own. */
+.sheet,
+.bld,
+.lvl {
+  --kind-weapon: #4b4a5e;
+  --kind-armor: var(--teal);
+  --kind-heritage: #77609e;
 }
-.dcard.held.item .dcard-level,
-.dcard.held.shut .dcard-level {
-  width: 2.1rem;
-  font-size: 1.15rem;
+.pcard {
+  --head: color-mix(in srgb, var(--c) 55%, var(--ink));
+  --head2: color-mix(in srgb, var(--c2) 55%, var(--ink));
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 2px solid var(--head);
+  border-radius: 12px;
+  background: var(--paper-raised);
+  font-size: 0.82rem;
+  line-height: 1.4;
+  box-shadow: 0 6px 14px -10px rgb(36 26 51 / 0.45);
 }
-.dcard.item-armor {
-  --domain: var(--teal);
+.pcard-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.3rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 9px 9px 0 0;
+  background: linear-gradient(100deg, var(--head) 35%, var(--head2));
+  color: #fff;
 }
-.dcard.item .dcard-recall {
-  gap: 0.2rem;
+/* Shortform: the header alone. */
+.pcard.shut .pcard-head {
+  border-radius: 9px;
 }
-.dcard.item .dcard-recall .mark {
+.pcard-glyph {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: #fff;
+  stroke: #fff;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pcard-src {
+  display: block;
+  margin-top: 0.15rem;
+  text-align: right;
+  font-size: 0.66rem;
+  color: var(--ink-muted);
+}
+.pcard-banner {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  align-self: stretch;
+  align-content: center;
+  min-width: 1.9rem;
+  margin: -0.2rem 0 -0.2rem -0.5rem;
+  padding: 0 0.3rem;
+  border-radius: 9px 0 0 0;
+  background: rgb(0 0 0 / 0.28);
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  line-height: 1;
+}
+.pcard-banner small {
+  font-family: var(--font-body);
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+.pcard .pcard-icon {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  background: #fff;
+}
+.pcard .pcard-icon + .pcard-icon {
+  margin-left: -0.25rem;
+}
+.pcard-title {
+  flex: 1;
+  min-width: 0;
+}
+.pcard-title h3 {
+  margin: 0;
+  color: #fff;
+  font-size: 1rem;
+  line-height: 1.1;
+}
+.pcard-title a {
+  color: inherit;
+  text-decoration: none;
+}
+.pcard-title a:hover {
+  text-decoration: underline;
+}
+.pcard-type {
+  margin: 0.1rem 0 0;
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+.pcard-badge small {
+  font-family: var(--font-body);
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+.pcard-foot .src {
+  flex: 1 1 8rem;
+  min-width: 0;
+  font-size: 0.62rem;
+  line-height: 1.3;
+}
+.pcard-type .calc {
+  white-space: nowrap;
+}
+.pcard-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--paper-raised);
+  color: var(--plum);
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.pcard-badge .bolt {
+  font-size: 0.75rem;
+}
+.pcard-badge .mark {
   width: 14px;
   height: 14px;
 }
-.dcard.item .stats.compact {
-  margin-top: 0;
+.pcard-fold {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 0.22);
+  color: #fff;
+  cursor: pointer;
 }
-.dcard.item .dcard-text > :last-child {
+.pcard-head :focus-visible {
+  outline-color: #fff;
+}
+.pcard-body {
+  padding: 0.45rem 0.65rem 0.4rem;
+}
+.pcard-body > :last-child,
+.pcard-body .md > :last-child {
   margin-bottom: 0;
 }
-.dcard.item .dcard-foot {
-  padding-block: 0.15rem 0.25rem;
+.pcard-body .md p {
+  margin: 0 0 0.4rem;
 }
+.pcard-body .md ul {
+  margin: 0.2rem 0;
+  padding-left: 1.1rem;
+}
+.pcard-body .stats.compact {
+  margin-top: 0;
+}
+.pcard-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  padding: 0.2rem 0.55rem 0.25rem;
+  border-top: 1px solid var(--rule);
+}
+.pcard.shut .pcard-foot {
+  border-top: 0;
+}
+.pcard-foot .src {
+  margin-right: auto;
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+}
+.pcard.on {
+  box-shadow: 0 0 0 3px var(--gold);
+}
+@media (pointer: coarse) {
+  .pcard-fold {
+    width: 36px;
+    height: 36px;
+  }
+}
+
 /* A number that shows its working on hover or focus. */
 .calc {
   position: relative;
@@ -1941,41 +2068,6 @@ tr.on .feat-cell {
 
 /* A domain card held by a character: the reference card as it is, without the fixed
    5:7 shape, with a lower art band and a row of actions above the fine print. */
-.dcard.held {
-  aspect-ratio: auto;
-}
-.dcard.held .dcard-art {
-  height: 3.4rem;
-}
-.dcard.held .dcard-glyph {
-  width: 2.6rem;
-  height: 2.6rem;
-}
-.dcard.held .dcard-text {
-  padding-block: 0.45rem 0.3rem;
-}
-.dcard.held .dcard-text .md ul {
-  margin: 0.2rem 0;
-  padding-left: 1.1rem;
-}
-.dcard.held .compat-mark {
-  padding-block: 0.2rem 0.3rem;
-}
-.dcard.held.on {
-  box-shadow: 0 0 0 3px var(--gold);
-}
-.dcard.held.shut :is(.compat-mark) {
-  display: none;
-}
-.dcard.held.shut .dcard-art {
-  height: 1.1rem;
-}
-.dcard.held.shut .dcard-glyph {
-  display: none;
-}
-.dcard.held.shut .dcard-title {
-  border-bottom: 0;
-}
 
 .hand-empty {
   margin: 0;
@@ -2045,8 +2137,8 @@ tr.on .feat-cell {
   flex: 0 0 5.4rem;
 }
 .gold-row .mark {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   stroke-width: 1.5;
 }
 .gold-row .mark.on {
@@ -2280,18 +2372,16 @@ table.pick.armor th:nth-child(4) {
   .vitals > :first-child {
     grid-column: 1 / -1;
   }
-  /* Two columns: gear beside the hand of cards, the class and heritage cards below. */
+  /* Two columns: gear, then who you are, beside the hand of cards. */
   .sheet-cols {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 21rem) minmax(0, 1fr);
   }
   .pane[data-pane="cards"] {
     grid-column: 2;
-    grid-row: 1;
+    grid-row: 1 / span 2;
   }
   .pane[data-pane="character"] {
-    grid-column: 1 / -1;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
+    grid-column: 1;
   }
   .lvl-body {
     grid-template-columns: 1fr;
@@ -2501,7 +2591,8 @@ table.pick.armor th:nth-child(4) {
     font-size: 1.35rem;
   }
   .pane[data-pane="cards"],
-  .pane[data-pane="character"] {
+  .pane[data-pane="character"],
+  .pane[data-pane="notes"] {
     grid-column: auto;
     grid-row: auto;
     grid-template-columns: 1fr;
@@ -2572,9 +2663,6 @@ table.pick.armor th:nth-child(4) {
   .stepper-val b {
     font-size: 0.95rem;
   }
-  .sheet-col {
-    display: contents;
-  }
   .thresholds,
   .th-part {
     gap: 3px;
@@ -2641,4 +2729,7 @@ table.pick.armor th:nth-child(4) {
   .opts {
     columns: 1;
   }
+}
+.pcard.item .pcard-type {
+  letter-spacing: 0.04em;
 }

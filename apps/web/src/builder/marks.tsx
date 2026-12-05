@@ -191,14 +191,147 @@ export function Md({ text, inline }: { text: string; inline?: boolean }) {
   return <Tag className="md" dangerouslySetInnerHTML={{ __html: html }} />
 }
 
+/** Marks for the kinds of card that have no domain icon. Our own drawings. */
+const GLYPHS = {
+  weapon: (
+    <>
+      <path d="M17.5 2.500h-3.200L6.8 10l3.2 3.2 7.5-7.500Z" />
+      <path d="M4.5 9.500l6 6M6.5 13.500l-3.5 3.5" fill="none" />
+    </>
+  ),
+  armor: <path d="M3 2.800h14v7.400c0 4.2-3.2 6.9-7 8-3.8-1.1-7-3.8-7-8Z" />,
+  ancestry: (
+    <>
+      <circle cx="10" cy="6" r="3.4" />
+      <path d="M3.5 17.500c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6Z" />
+    </>
+  ),
+  community: <path d="M2.5 10 10 3.2 17.5 10v7.300h-5v-4.600h-5v4.600h-5Z" />,
+} as const
+
 /**
- * A domain card in the hand: the reference site's `.dcard` (level banner, recall
- * badge, domain border, title, type) without the art panel or the fixed 5:7 shape.
+ * The one card frame. Everything a character holds is drawn with it: domain
+ * cards, weapons, armor, the class, each subclass stage, ancestry, community.
+ * The header is the colour band and carries the whole identity of the card:
+ * a banner number (level or tier), icons, the name, the kind of thing, a badge.
+ * Below it the rules text, then one footer line: source, fine print, actions.
  */
+export function PlayCard({
+  color,
+  color2,
+  banner,
+  icons,
+  glyph,
+  name,
+  href: link,
+  type,
+  badge,
+  badgeTitle,
+  page,
+  compat,
+  on,
+  shut,
+  fold,
+  foot,
+  className,
+  children,
+}: {
+  /** A CSS colour: a domain's, or the kind's own. */
+  color: string
+  /** A second colour for a class, whose band runs from one domain to the other. */
+  color2?: string
+  banner?: { label: string; value: number | string }
+  /** Domain slugs whose icons sit in the header. */
+  icons?: string[]
+  /** Our own mark for a kind that has no domain: it tells kinds apart without colour. */
+  glyph?: keyof typeof GLYPHS
+  name: ReactNode
+  href?: string
+  type: ReactNode
+  badge?: ReactNode
+  badgeTitle?: string
+  page?: number
+  /** Domain cards carry the licence's fine print. */
+  compat?: boolean
+  on?: boolean
+  shut?: boolean
+  /** A card that switches between Shortform (the header alone) and Full. */
+  fold?: () => void
+  foot?: ReactNode
+  className?: string
+  children?: ReactNode
+}) {
+  return (
+    <article
+      className={`pcard${on ? ' on' : ''}${shut ? ' shut' : ''}${className ? ` ${className}` : ''}`}
+      style={{ '--c': color, '--c2': color2 ?? color } as React.CSSProperties}
+    >
+      <header className="pcard-head">
+        {banner && (
+          <span className="pcard-banner" title={banner.label}>
+            <small>{banner.label}</small>
+            {banner.value}
+          </span>
+        )}
+        {icons?.map((x) => (
+          <span
+            key={x}
+            className="domain-icon pcard-icon"
+            title={cap(x)}
+            style={{ '--icon': `url(/domains/${x}.png)` } as React.CSSProperties}
+          />
+        ))}
+        {glyph && (
+          <svg className="pcard-glyph" viewBox="0 0 20 20" aria-hidden="true">
+            {GLYPHS[glyph]}
+          </svg>
+        )}
+        <div className="pcard-title">
+          <h3>{link ? <a href={link}>{name}</a> : name}</h3>
+          <p className="pcard-type">{type}</p>
+        </div>
+        {badge && (
+          <span className="pcard-badge" title={badgeTitle}>
+            {badge}
+          </span>
+        )}
+        {fold && (
+          <button
+            type="button"
+            className="pcard-fold"
+            aria-expanded={!shut}
+            aria-label={shut ? 'Show the full card' : 'Show the short card'}
+            onClick={fold}
+          >
+            {shut ? '▸' : '▾'}
+          </button>
+        )}
+      </header>
+      {!shut && (
+        <div className="pcard-body">
+          {children}
+          {page && !foot && !compat && <span className="pcard-src">SRD p.{page}</span>}
+        </div>
+      )}
+      {!shut && (foot || compat) && (
+        <footer className="pcard-foot">
+          <span className="src">
+            {page && `SRD p.${page}`}
+            {compat && ' · Daggerheart™ Compatible. Terms at Daggerheart.com.'}
+          </span>
+          {foot}
+        </footer>
+      )}
+    </article>
+  )
+}
+
+/** A domain card held by a character. */
 export function HandCard({
   card,
   on,
   shut,
+  fold,
   children,
 }: {
   card: {
@@ -212,50 +345,37 @@ export function HandCard({
     source: { page: number }
   }
   on?: boolean
-  /** Folded to its title strip, as cards in the vault are until opened. */
+  /** Shortform: the header alone, as cards in the vault are until opened. */
   shut?: boolean
+  fold?: () => void
   children?: ReactNode
 }) {
   return (
-    <article
-      className={`dcard held${on ? ' on' : ''}${shut ? ' shut' : ''}`}
-      style={{ '--domain': `var(--domain-${card.domain})` } as React.CSSProperties}
+    <PlayCard
+      color={`var(--domain-${card.domain})`}
+      banner={{ label: 'Lvl', value: card.level }}
+      icons={[card.domain]}
+      name={card.name}
+      href={`/domain-cards/${card.slug}/`}
+      type={`${cap(card.domain)} ${card.type}`}
+      badge={
+        <>
+          {card.recallCost}
+          <span className="bolt" aria-hidden="true">
+            ⚡
+          </span>
+        </>
+      }
+      badgeTitle="Recall Cost"
+      page={card.source.page}
+      compat
+      on={on}
+      shut={shut}
+      fold={fold}
+      foot={children}
     >
-      <div className="dcard-art" aria-hidden="true">
-        <span
-          className="dcard-glyph domain-icon"
-          style={{ '--icon': `url(/domains/${card.domain}.png)` } as React.CSSProperties}
-        />
-      </div>
-      <span className="dcard-level" title="Level">
-        <small>Lvl</small>
-        {card.level}
-      </span>
-      <span className="dcard-recall" title="Recall Cost">
-        {card.recallCost}
-        <span className="bolt" aria-hidden="true">
-          ⚡
-        </span>
-      </span>
-      <div className="dcard-title">
-        <h3>
-          <a href={`/domain-cards/${card.slug}/`}>{card.name}</a>
-        </h3>
-        <p className="dcard-type">
-          {cap(card.domain)} {card.type}
-        </p>
-      </div>
-      {!shut && (
-        <div className="dcard-text">
-          <Md text={card.text} />
-        </div>
-      )}
-      <footer className="dcard-foot">
-        <span className="src">SRD p.{card.source.page}</span>
-        {children}
-      </footer>
-      <p className="compat-mark">Daggerheart™ Compatible. Terms at Daggerheart.com.</p>
-    </article>
+      <Md text={card.text} />
+    </PlayCard>
   )
 }
 

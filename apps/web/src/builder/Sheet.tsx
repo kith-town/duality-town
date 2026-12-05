@@ -25,7 +25,7 @@ import {
   stepsDone,
   TRAITS,
 } from './character'
-import { Calc, cap, DomainIcon, HandCard, Mark, Md, Shield, Track, working } from './marks'
+import { Calc, cap, HandCard, Mark, Md, PlayCard, Shield, Track, working } from './marks'
 import { href, updateCharacter } from './store'
 
 const TABS = [
@@ -70,7 +70,6 @@ export default function Sheet({ c }: { c: Character }) {
   const d = derive(c)
   const [tab, setTab] = useState<Tab>('combat')
   const [undo, setUndo] = useState<Marks | null>(null)
-  const [openVault, setOpenVault] = useState<string[]>([])
   /** A change made at the table: one step of it can be taken back. */
   const play: PlayFn = (patch) => {
     if (MARKED.every((k) => !(k in patch) || patch[k] === c.play[k])) return
@@ -85,13 +84,20 @@ export default function Sheet({ c }: { c: Character }) {
     updateCharacter(c.id, (x) => ({ ...x, play: { ...x.play, ...undo } }))
     setUndo(null)
   }
-  const folded = (key: string) => c.play.collapsed.includes(key)
-  const fold = (key: string) =>
+  const toggle = (key: string) =>
     quiet({
-      collapsed: folded(key)
+      collapsed: c.play.collapsed.includes(key)
         ? c.play.collapsed.filter((k) => k !== key)
         : [...c.play.collapsed, key],
     })
+  /**
+   * Shortform or Full. Class, heritage and loadout cards are Full until folded;
+   * weapons, armor and vault cards are Shortform until opened.
+   */
+  const folded = (key: string) => c.play.collapsed.includes(key)
+  const fold = (key: string) => toggle(key)
+  const short = (key: string) => !c.play.collapsed.includes(`open:${key}`)
+  const open = (key: string) => toggle(`open:${key}`)
 
   // The compact bar appears once the Damage and Health card has scrolled out of view.
   const vitals = useRef<HTMLDivElement>(null)
@@ -116,7 +122,6 @@ export default function Sheet({ c }: { c: Character }) {
   const hopeCost = Number(d.cls?.hopeFeature.text.match(/spend (\d+) Hope/i)?.[1] ?? 0)
   const done = stepsDone(c)
   const ready = done === REQUIRED_STEPS.length
-  const card = { folded, fold }
 
   return (
     <div
@@ -471,198 +476,94 @@ export default function Sheet({ c }: { c: Character }) {
       </div>
 
       <div className="sheet-cols">
-        <div className="sheet-col">
-          <section className="pane" id="pane-combat" data-pane="combat" aria-label="Combat">
-            <div className="slots">
-              <h2 className="pane-head">
-                Active Equipment
-                <a className="stat-label" href={href.build(c.id, 'gear')}>
-                  Change
-                </a>
-              </h2>
-              <WeaponSlot slot="Primary" w={d.primary} d={d} />
-              <WeaponSlot
-                slot="Secondary"
-                w={d.secondary}
-                d={d}
-                empty={
-                  d.primary?.burden === 'Two-Handed'
-                    ? `${d.primary.name} takes both hands`
-                    : undefined
-                }
-              />
-              <EquipSlot
-                slot="Armor"
-                empty="Unarmored: Major is your level, Severe is twice your level"
-              >
-                {d.armor && (
-                  <ItemCard
-                    kind="armor"
-                    name={d.armor.name}
-                    href={`/armor/${d.armor.slug}/`}
-                    tier={d.armor.tier}
-                    type="Armor"
-                    badge={
-                      <>
-                        {d.armor.baseScore}
-                        <Mark kind="armor" on />
-                      </>
-                    }
-                    badgeTitle="Base Armor Score"
-                    page={d.armor.source.page}
-                  >
-                    <dl className="stats compact">
-                      <div>
-                        <dt>Base Thresholds</dt>
-                        <dd>
-                          {d.armor.thresholds.major} / {d.armor.thresholds.severe}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>Base Score</dt>
-                        <dd>{d.armor.baseScore}</dd>
-                      </div>
-                    </dl>
-                    {d.armor.feature && (
-                      <div className="feat">
-                        <b>{d.armor.feature.name}.</b> {d.armor.feature.text}
-                      </div>
-                    )}
-                  </ItemCard>
-                )}
-              </EquipSlot>
-            </div>
-            <Inventory c={c} d={d} play={play} />
-            <ECard kind="gear" type="Gold">
-              <div className="gold">
-                {GOLD.map(([key, label, max, kind]) => (
-                  <div key={key} className="gold-row">
-                    <span className="stat-label">
-                      {label} <b>{c.play.gold[key]}</b>
-                    </span>
-                    <Track
-                      kind={kind}
-                      label={label}
-                      value={c.play.gold[key]}
-                      max={max}
-                      onChange={(n) => play({ gold: { ...c.play.gold, [key]: n } })}
-                    />
-                  </div>
-                ))}
-              </div>
-            </ECard>
-          </section>
-          <section className="pane" id="pane-notes" data-pane="notes" aria-label="Story and notes">
-            <ECard kind="gear" type="Background">
-              <Answers questions={d.cls?.backgroundQuestions} answers={c.background} />
-            </ECard>
-            <ECard kind="gear" type="Connections">
-              <Answers questions={d.cls?.connections} answers={c.connections} />
-            </ECard>
-            <ECard kind="gear" type="Notes">
-              <textarea
-                className="notes"
-                rows={3}
-                value={c.play.notes}
-                aria-label="Notes"
-                placeholder="Temporary effects, session notes, names to remember"
-                onChange={(e) => quiet({ notes: e.target.value })}
-              />
-            </ECard>
-          </section>
-        </div>
-
-        <section className="pane" id="pane-character" data-pane="character" aria-label="Character">
-          {d.cls && (
-            <ECard
-              kind="class"
-              domains={d.cls.domains}
-              type="Class"
-              page={d.cls.source.page}
-              k="class"
-              {...card}
-              names={d.cls.classFeatures}
+        <section className="pane" id="pane-combat" data-pane="combat" aria-label="Combat">
+          <div className="slots">
+            <h2 className="pane-head">
+              Active Equipment
+              <a className="stat-label" href={href.build(c.id, 'gear')}>
+                Change
+              </a>
+            </h2>
+            <WeaponSlot
+              slot="Primary"
+              w={d.primary}
+              d={d}
+              shut={short('primary')}
+              fold={() => open('primary')}
+            />
+            <WeaponSlot
+              slot="Secondary"
+              w={d.secondary}
+              d={d}
+              shut={short('secondary')}
+              fold={() => open('secondary')}
+              empty={
+                d.primary?.burden === 'Two-Handed'
+                  ? `${d.primary.name} takes both hands`
+                  : undefined
+              }
+            />
+            <EquipSlot
+              slot="Armor"
+              empty="Unarmored: Major is your level, Severe is twice your level"
             >
-              <h3 className="ecard-name">
-                <a href={`/classes/${d.cls.slug}/`}>{d.cls.name}</a>
-                <span className="ecard-chips">
-                  {d.cls.domains.map((x) => (
-                    <a
-                      key={x}
-                      className="chip"
-                      href={`/domains/${x}/`}
-                      style={{ '--domain': `var(--domain-${x})` } as React.CSSProperties}
-                    >
-                      <DomainIcon domain={x} />
-                      {cap(x)}
-                    </a>
-                  ))}
-                </span>
-              </h3>
-              <Features list={d.cls.classFeatures} />
-            </ECard>
-          )}
-          {d.subclass &&
-            d.subclassCards.map((sc) => (
-              <ECard
-                key={sc.stage}
-                kind="class"
-                domains={d.cls?.domains}
-                type={`Subclass · ${sc.stage}`}
-                page={d.subclass?.source.page}
-                k={`subclass-${sc.stage}`}
-                {...card}
-                names={sc.features}
-              >
-                <h3 className="ecard-name">
-                  <a href={`/subclasses/${d.subclass?.slug}/`}>{d.subclass?.name}</a>
-                  {d.spellcastTrait && sc.stage === 'Foundation' && (
-                    <span className="ecard-meta">Spellcast trait: {cap(d.spellcastTrait)}</span>
+              {d.armor && (
+                <ItemCard
+                  kind="armor"
+                  name={d.armor.name}
+                  href={`/armor/${d.armor.slug}/`}
+                  tier={d.armor.tier}
+                  type={
+                    <>
+                      Armor · Base {d.armor.thresholds.major} / {d.armor.thresholds.severe}
+                    </>
+                  }
+                  badge={
+                    <>
+                      {d.armor.baseScore}
+                      <Mark kind="armor" on />
+                    </>
+                  }
+                  badgeTitle="Base Armor Score"
+                  page={d.armor.source.page}
+                  shut={short('armor')}
+                  fold={() => open('armor')}
+                >
+                  <p className="item-line">
+                    Base thresholds{' '}
+                    <b>
+                      {d.armor.thresholds.major} / {d.armor.thresholds.severe}
+                    </b>
+                    , base Armor Score <b>{d.armor.baseScore}</b>.
+                  </p>
+                  {d.armor.feature && (
+                    <div className="feat">
+                      <b>{d.armor.feature.name}.</b> {d.armor.feature.text}
+                    </div>
                   )}
-                </h3>
-                <Features list={sc.features} />
-              </ECard>
-            ))}
-          {d.ancestryFeatures.length > 0 && (
-            <ECard
-              kind="heritage"
-              type={d.ancestries.length > 1 ? 'Mixed Ancestry' : 'Ancestry'}
-              page={d.ancestries[0]?.page}
-              k="ancestry"
-              {...card}
-              names={d.ancestryFeatures}
-            >
-              <h3 className="ecard-name">
-                <span>
-                  {d.ancestries.map((a, i) => (
-                    <span key={a.slug}>
-                      {i > 0 && ' / '}
-                      <a href={`/ancestries/${a.slug}/`}>{a.name}</a>
-                    </span>
-                  ))}
-                </span>
-              </h3>
-              <Features list={d.ancestryFeatures} />
-            </ECard>
-          )}
-          {d.community && (
-            <ECard
-              kind="heritage"
-              type="Community"
-              page={d.community.source.page}
-              k="community"
-              {...card}
-              names={d.community.features}
-            >
-              <h3 className="ecard-name">
-                <a href={`/communities/${d.community.slug}/`}>{d.community.name}</a>
-              </h3>
-              <Features list={d.community.features} />
-            </ECard>
-          )}
-          {!d.cls && !d.community && !d.ancestryFeatures.length && (
-            <p className="muted">Class and heritage cards appear here as you choose them.</p>
-          )}
+                </ItemCard>
+              )}
+            </EquipSlot>
+          </div>
+          <Inventory c={c} d={d} play={play} />
+          <ECard kind="gear" type="Gold">
+            <div className="gold">
+              {GOLD.map(([key, label, max, kind]) => (
+                <div key={key} className="gold-row">
+                  <span className="stat-label">
+                    {label} <b>{c.play.gold[key]}</b>
+                  </span>
+                  <Track
+                    kind={kind}
+                    label={label}
+                    value={c.play.gold[key]}
+                    max={max}
+                    onChange={(n) => play({ gold: { ...c.play.gold, [key]: n } })}
+                  />
+                </div>
+              ))}
+            </div>
+          </ECard>
         </section>
 
         <section className="pane" id="pane-cards" data-pane="cards" aria-label="Domain cards">
@@ -676,7 +577,12 @@ export default function Sheet({ c }: { c: Character }) {
             </span>
           </h2>
           {d.loadout.map((k) => (
-            <HandCard key={k.slug} card={k}>
+            <HandCard
+              key={k.slug}
+              card={k}
+              shut={folded(`card:${k.slug}`)}
+              fold={() => fold(`card:${k.slug}`)}
+            >
               <button
                 type="button"
                 className="mini"
@@ -704,21 +610,13 @@ export default function Sheet({ c }: { c: Character }) {
                 const full = d.loadout.length >= MAX_LOADOUT
                 const stressLeft = d.stress.value - c.play.stress
                 const back = c.play.vault.filter((s) => s !== k.slug)
-                const open = openVault.includes(k.slug)
                 return (
-                  <HandCard key={k.slug} card={k} shut={!open}>
-                    <button
-                      type="button"
-                      className="mini"
-                      aria-expanded={open}
-                      onClick={() =>
-                        setOpenVault(
-                          open ? openVault.filter((s) => s !== k.slug) : [...openVault, k.slug],
-                        )
-                      }
-                    >
-                      {open ? 'Hide text' : 'Read'}
-                    </button>
+                  <HandCard
+                    key={k.slug}
+                    card={k}
+                    shut={short(`vault:${k.slug}`)}
+                    fold={() => open(`vault:${k.slug}`)}
+                  >
                     {full ? (
                       <span className="hint">Loadout is full</span>
                     ) : k.recallCost === 0 ? (
@@ -752,6 +650,108 @@ export default function Sheet({ c }: { c: Character }) {
               })}
             </>
           )}
+        </section>
+
+        <section className="pane" id="pane-character" data-pane="character" aria-label="Character">
+          {d.cls && (
+            <PlayCard
+              color={`var(--domain-${d.cls.domains[0]})`}
+              color2={`var(--domain-${d.cls.domains[1] ?? d.cls.domains[0]})`}
+              icons={d.cls.domains}
+              name={d.cls.name}
+              href={`/classes/${d.cls.slug}/`}
+              type={`Class · ${d.cls.domains.map(cap).join(' and ')}`}
+              page={d.cls.source.page}
+              shut={folded('class')}
+              fold={() => fold('class')}
+            >
+              <Features list={d.cls.classFeatures} />
+            </PlayCard>
+          )}
+          {d.subclass &&
+            d.subclassCards.map((sc, i) => (
+              <PlayCard
+                key={sc.stage}
+                color={`var(--domain-${d.cls?.domains[0]})`}
+                color2={`var(--domain-${d.cls?.domains[1] ?? d.cls?.domains[0]})`}
+                banner={{ label: 'Stage', value: 'I'.repeat(i + 1) }}
+                name={d.subclass?.name}
+                href={`/subclasses/${d.subclass?.slug}/`}
+                type={`Subclass · ${sc.stage}`}
+                badge={
+                  d.spellcastTrait && sc.stage === 'Foundation'
+                    ? `Spellcast ${cap(d.spellcastTrait)}`
+                    : undefined
+                }
+                badgeTitle="Spellcast trait"
+                page={d.subclass?.source.page}
+                shut={folded(`subclass-${sc.stage}`)}
+                fold={() => fold(`subclass-${sc.stage}`)}
+              >
+                <Features list={sc.features} />
+              </PlayCard>
+            ))}
+          {d.ancestryFeatures.length > 0 && (
+            <PlayCard
+              color="var(--kind-heritage)"
+              glyph="ancestry"
+              name={
+                <>
+                  {d.ancestries.map((a, i) => (
+                    <span key={a.slug}>
+                      {i > 0 && ' / '}
+                      <a href={`/ancestries/${a.slug}/`}>{a.name}</a>
+                    </span>
+                  ))}
+                </>
+              }
+              type={d.ancestries.length > 1 ? 'Mixed Ancestry' : 'Ancestry'}
+              page={d.ancestries[0]?.page}
+              shut={folded('ancestry')}
+              fold={() => fold('ancestry')}
+            >
+              <Features
+                list={d.ancestryFeatures}
+                from={d.ancestries.length > 1 ? d.ancestries.map((x) => x.name) : undefined}
+              />
+            </PlayCard>
+          )}
+          {d.community && (
+            <PlayCard
+              color="var(--kind-heritage)"
+              glyph="community"
+              name={d.community.name}
+              href={`/communities/${d.community.slug}/`}
+              type="Community"
+              page={d.community.source.page}
+              shut={folded('community')}
+              fold={() => fold('community')}
+            >
+              <Features list={d.community.features} />
+            </PlayCard>
+          )}
+          {!d.cls && !d.community && !d.ancestryFeatures.length && (
+            <p className="muted">Class and heritage cards appear here as you choose them.</p>
+          )}
+        </section>
+
+        <section className="pane" id="pane-notes" data-pane="notes" aria-label="Story and notes">
+          <ECard kind="gear" type="Background">
+            <Answers questions={d.cls?.backgroundQuestions} answers={c.background} />
+          </ECard>
+          <ECard kind="gear" type="Connections">
+            <Answers questions={d.cls?.connections} answers={c.connections} />
+          </ECard>
+          <ECard kind="gear" type="Notes">
+            <textarea
+              className="notes"
+              rows={3}
+              value={c.play.notes}
+              aria-label="Notes"
+              placeholder="Temporary effects, session notes, names to remember"
+              onChange={(e) => quiet({ notes: e.target.value })}
+            />
+          </ECard>
         </section>
       </div>
     </div>
@@ -938,10 +938,17 @@ function ECard({
   )
 }
 
-function Features({ list }: { list: { name: string; text: string }[] }) {
+function Features({
+  list,
+  from,
+}: {
+  list: { name: string; text: string }[]
+  /** For Mixed Ancestry: which ancestry each feature came from. */
+  from?: string[]
+}) {
   return (
     <div className="ecard-feats">
-      {list.map((f) =>
+      {list.map((f, i) =>
         f.name === 'Tip' ? (
           <details key={f.name} className="tip">
             <summary>Tip</summary>
@@ -949,6 +956,7 @@ function Features({ list }: { list: { name: string; text: string }[] }) {
           </details>
         ) : (
           <div key={f.name} className="feat">
+            {from?.[i] && <span className="feat-from">{from[i]}</span>}
             <b>{f.name}.</b> <Md text={f.text} />
           </div>
         ),
@@ -976,8 +984,8 @@ function EquipSlot({
 }
 
 /**
- * A weapon or armor as a card of its own: the domain card's frame (tier banner,
- * badge, title, type line, footer), in the item's colour instead of a domain's.
+ * A weapon or armor as a card of its own, in the shared frame. Its header alone
+ * (Shortform) says everything needed in a fight; Full adds the feature text.
  */
 function ItemCard({
   kind,
@@ -988,41 +996,39 @@ function ItemCard({
   badge,
   badgeTitle,
   page,
+  shut,
+  fold,
   children,
 }: {
   kind: 'weapon' | 'armor'
   name: string
   href?: string
   tier: number
-  type: string
+  type: ReactNode
   badge?: ReactNode
   badgeTitle?: string
   page?: number
+  shut?: boolean
+  fold?: () => void
   children: ReactNode
 }) {
   return (
-    <article className={`dcard held item item-${kind}`}>
-      <div className="dcard-art" aria-hidden="true" />
-      <span className="dcard-level" title="Tier">
-        <small>Tier</small>
-        {tier}
-      </span>
-      {badge && (
-        <span className="dcard-recall" title={badgeTitle}>
-          {badge}
-        </span>
-      )}
-      <div className="dcard-title">
-        <h3>{link ? <a href={link}>{name}</a> : name}</h3>
-        <p className="dcard-type">{type}</p>
-      </div>
-      <div className="dcard-text">{children}</div>
-      {page && (
-        <footer className="dcard-foot">
-          <span className="src">SRD p.{page}</span>
-        </footer>
-      )}
-    </article>
+    <PlayCard
+      className="item"
+      color={`var(--kind-${kind})`}
+      glyph={kind}
+      banner={{ label: 'Tier', value: tier }}
+      name={name}
+      href={link}
+      type={type}
+      badge={badge}
+      badgeTitle={badgeTitle}
+      page={page}
+      shut={shut}
+      fold={fold}
+    >
+      {children}
+    </PlayCard>
   )
 }
 
@@ -1031,11 +1037,15 @@ function WeaponSlot({
   w,
   d,
   empty,
+  shut,
+  fold,
 }: {
   slot: string
   w: SheetWeapon | undefined
   d: Derived
   empty?: string
+  shut?: boolean
+  fold?: () => void
 }) {
   if (!w) return <EquipSlot slot={slot} empty={empty ?? 'Nothing equipped'} />
   const trait =
@@ -1048,7 +1058,7 @@ function WeaponSlot({
         ...(w.attackBonus ? [`${signed(w.attackBonus)} ${w.feature?.name}`] : []),
       ]
     : ['Uses a trait of your choice']
-  const hands = w.burden === 'Two-Handed' ? 2 : w.burden === 'One-Handed' ? 1 : 0
+  const kind = w.type === 'physical or magic' ? 'phy or mag' : w.type === 'physical' ? 'phy' : 'mag'
   return (
     <EquipSlot slot={slot} empty="">
       <ItemCard
@@ -1056,41 +1066,34 @@ function WeaponSlot({
         name={w.name}
         href={w.slug ? `/weapons/${w.slug}/` : undefined}
         tier={w.tier}
-        type={`Weapon · ${w.type === 'physical or magic' ? 'Physical or Magic' : cap(w.type)}`}
-        badge={hands ? `${hands}H` : undefined}
-        badgeTitle={w.burden}
+        type={
+          <>
+            {slot} ·{' '}
+            <Calc lines={why} total={attack === null ? undefined : signed(attack)}>
+              {attack === null ? 'Any trait' : `${signed(attack)} ${cap(trait ?? '')}`}
+            </Calc>{' '}
+            · {w.range}
+          </>
+        }
+        badge={
+          <Calc
+            end
+            lines={[`${w.dice} on the weapon`, `Proficiency ${d.proficiency} multiplies the dice`]}
+            total={w.damage}
+          >
+            {w.damage} <small>{kind}</small>
+          </Calc>
+        }
+        badgeTitle={undefined}
         page={w.page}
+        shut={shut}
+        fold={fold}
       >
-        <dl className="stats compact">
-          <div className="key">
-            <dt>Attack</dt>
-            <dd>
-              <Calc lines={why} total={attack === null ? undefined : signed(attack)}>
-                {attack === null ? 'Any trait' : signed(attack)}
-              </Calc>
-              {trait && <small>{cap(trait)}</small>}
-            </dd>
-          </div>
-          <div>
-            <dt>Range</dt>
-            <dd>{w.range}</dd>
-          </div>
-          <div className="key">
-            <dt>Damage</dt>
-            <dd>
-              <Calc
-                lines={[
-                  `${w.dice} on the weapon`,
-                  `Proficiency ${d.proficiency} multiplies the dice`,
-                ]}
-                total={w.damage}
-              >
-                {w.damage}
-              </Calc>
-              <small>{w.type === 'physical or magic' ? 'phy or mag' : w.type}</small>
-            </dd>
-          </div>
-        </dl>
+        <p className="item-line">
+          {slot} weapon{w.burden ? `, ${w.burden.toLowerCase()}` : ''}. Attack with{' '}
+          <b>{attack === null ? 'any trait' : `${cap(trait ?? '')} ${signed(attack)}`}</b> at{' '}
+          <b>{w.range}</b> range for <b>{w.damage}</b> {w.type} damage.
+        </p>
         {w.feature && (
           <div className="feat">
             <b>{w.feature.name}.</b> {w.feature.text}
