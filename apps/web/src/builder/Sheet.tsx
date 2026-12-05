@@ -26,7 +26,7 @@ import {
   stepsDone,
   TRAITS,
 } from './character'
-import { cap, DomainIcon, HandCard, Md, Shield, Track } from './marks'
+import { cap, DomainIcon, HandCard, Mark, Md, Shield, Track } from './marks'
 import { href, updateCharacter } from './store'
 
 const TABS = [
@@ -435,43 +435,65 @@ export default function Sheet({ c }: { c: Character }) {
       <div className="sheet-cols">
         <div className="sheet-col">
           <section className="pane" id="pane-combat" data-pane="combat" aria-label="Combat">
-            <WeaponCard slot="Primary Weapon" w={d.primary} d={d} />
-            <WeaponCard slot="Secondary Weapon" w={d.secondary} d={d} />
-            <ECard
-              kind="gear"
-              type={`Active Armor${d.armor ? ` · Tier ${d.armor.tier}` : ''}`}
-              page={d.armor?.source.page}
-            >
-              {d.armor ? (
-                <>
-                  <h3 className="ecard-name">
-                    <a href={`/armor/${d.armor.slug}/`}>{d.armor.name}</a>
-                  </h3>
-                  <dl className="stats compact">
-                    <div>
-                      <dt>Base Thresholds</dt>
-                      <dd>
-                        {d.armor.thresholds.major} / {d.armor.thresholds.severe}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Base Score</dt>
-                      <dd>{d.armor.baseScore}</dd>
-                    </div>
-                  </dl>
-                  {d.armor.feature && (
-                    <div className="feat">
-                      <b>{d.armor.feature.name}.</b> {d.armor.feature.text}
-                    </div>
-                  )}
-                </>
-              ) : (
-                <>
-                  <h3 className="ecard-name">Unarmored</h3>
-                  <p className="hint">Major is your level, Severe is twice your level.</p>
-                </>
-              )}
-            </ECard>
+            <div className="slots">
+              <h2 className="pane-head">
+                Active Equipment
+                <a className="stat-label" href={href.build(c.id, 'gear')}>
+                  Change
+                </a>
+              </h2>
+              <WeaponSlot slot="Primary" w={d.primary} d={d} />
+              <WeaponSlot
+                slot="Secondary"
+                w={d.secondary}
+                d={d}
+                empty={
+                  d.primary?.burden === 'Two-Handed'
+                    ? `${d.primary.name} takes both hands`
+                    : undefined
+                }
+              />
+              <EquipSlot
+                slot="Armor"
+                empty="Unarmored: Major is your level, Severe is twice your level"
+              >
+                {d.armor && (
+                  <ItemCard
+                    kind="armor"
+                    name={d.armor.name}
+                    href={`/armor/${d.armor.slug}/`}
+                    tier={d.armor.tier}
+                    type="Armor"
+                    badge={
+                      <>
+                        {d.armor.baseScore}
+                        <Mark kind="armor" on />
+                      </>
+                    }
+                    badgeTitle="Base Armor Score"
+                    page={d.armor.source.page}
+                  >
+                    <dl className="stats compact">
+                      <div>
+                        <dt>Base Thresholds</dt>
+                        <dd>
+                          {d.armor.thresholds.major} / {d.armor.thresholds.severe}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Base Score</dt>
+                        <dd>{d.armor.baseScore}</dd>
+                      </div>
+                    </dl>
+                    {d.armor.feature && (
+                      <div className="feat">
+                        <b>{d.armor.feature.name}.</b> {d.armor.feature.text}
+                      </div>
+                    )}
+                  </ItemCard>
+                )}
+              </EquipSlot>
+            </div>
             <Inventory c={c} d={d} play={play} />
           </section>
           <section className="pane" id="pane-notes" data-pane="notes" aria-label="Story and notes">
@@ -876,13 +898,86 @@ function Features({ list }: { list: { name: string; text: string }[] }) {
   )
 }
 
-function WeaponCard({ slot, w, d }: { slot: string; w: SheetWeapon | undefined; d: Derived }) {
-  if (!w)
-    return slot.startsWith('Primary') ? (
-      <ECard kind="gear" type={slot}>
-        <p className="muted">None equipped.</p>
-      </ECard>
-    ) : null
+/** A slot on the sheet for one piece of equipment: a well that an item card sits in. */
+function EquipSlot({
+  slot,
+  empty,
+  children,
+}: {
+  slot: string
+  empty: string
+  children?: ReactNode
+}) {
+  return (
+    <div className={`equip-slot${children ? '' : ' is-empty'}`}>
+      <span className="equip-tag">{slot}</span>
+      {children || <p className="equip-empty">{empty}</p>}
+    </div>
+  )
+}
+
+/**
+ * A weapon or armor as a card of its own: the domain card's frame (tier banner,
+ * badge, title, type line, footer), in the item's colour instead of a domain's.
+ */
+function ItemCard({
+  kind,
+  name,
+  href: link,
+  tier,
+  type,
+  badge,
+  badgeTitle,
+  page,
+  children,
+}: {
+  kind: 'weapon' | 'armor'
+  name: string
+  href?: string
+  tier: number
+  type: string
+  badge?: ReactNode
+  badgeTitle?: string
+  page?: number
+  children: ReactNode
+}) {
+  return (
+    <article className={`dcard hand item item-${kind}`}>
+      <span className="dcard-level" title="Tier">
+        <small>Tier</small>
+        {tier}
+      </span>
+      {badge && (
+        <span className="dcard-recall" title={badgeTitle}>
+          {badge}
+        </span>
+      )}
+      <div className="dcard-title">
+        <h3>{link ? <a href={link}>{name}</a> : name}</h3>
+        <p className="dcard-type">{type}</p>
+      </div>
+      <div className="dcard-text">{children}</div>
+      {page && (
+        <footer className="dcard-foot">
+          <span className="src">SRD p.{page}</span>
+        </footer>
+      )}
+    </article>
+  )
+}
+
+function WeaponSlot({
+  slot,
+  w,
+  d,
+  empty,
+}: {
+  slot: string
+  w: SheetWeapon | undefined
+  d: Derived
+  empty?: string
+}) {
+  if (!w) return <EquipSlot slot={slot} empty={empty ?? 'Nothing equipped'} />
   const trait =
     TRAITS.find((t) => t === w.trait) ?? (w.trait === 'spellcast' ? d.spellcastTrait : undefined)
   const mod = trait ? d.traits[trait] : null
@@ -890,49 +985,52 @@ function WeaponCard({ slot, w, d }: { slot: string; w: SheetWeapon | undefined; 
   const why = mod
     ? `${signed(mod.value)} ${cap(trait ?? '')}${w.attackBonus ? `, ${signed(w.attackBonus)} ${w.feature?.name}` : ''}`
     : 'Uses a trait of your choice'
+  const hands = w.burden === 'Two-Handed' ? 2 : w.burden === 'One-Handed' ? 1 : 0
   return (
-    <ECard kind="gear" type={`${slot} · Tier ${w.tier}`} page={w.page}>
-      <h3 className="ecard-name">
-        {w.slug ? <a href={`/weapons/${w.slug}/`}>{w.name}</a> : w.name}
-      </h3>
-      <dl className="stats compact">
-        <div title={why} className="key">
-          <dt>Attack</dt>
-          <dd>
-            {attack === null ? 'Any trait' : signed(attack)}
-            {trait && <small>{cap(trait)}</small>}
-          </dd>
-        </div>
-        <div>
-          <dt>Range</dt>
-          <dd>{w.range}</dd>
-        </div>
-        <div className="key">
-          <dt>Damage</dt>
-          <dd>
-            {w.damage}
-            <small>{w.type === 'physical or magic' ? 'phy or mag' : w.type}</small>
-          </dd>
-        </div>
-        {w.burden && (
+    <EquipSlot slot={slot} empty="">
+      <ItemCard
+        kind="weapon"
+        name={w.name}
+        href={w.slug ? `/weapons/${w.slug}/` : undefined}
+        tier={w.tier}
+        type={`Weapon · ${w.type === 'physical or magic' ? 'Physical or Magic' : cap(w.type)}`}
+        badge={hands ? `${hands}H` : undefined}
+        badgeTitle={w.burden}
+        page={w.page}
+      >
+        <dl className="stats compact">
+          <div title={why} className="key">
+            <dt>Attack</dt>
+            <dd>
+              {attack === null ? 'Any trait' : signed(attack)}
+              {trait && <small>{cap(trait)}</small>}
+            </dd>
+          </div>
           <div>
-            <dt>Burden</dt>
-            <dd>{w.burden}</dd>
+            <dt>Range</dt>
+            <dd>{w.range}</dd>
+          </div>
+          <div className="key">
+            <dt>Damage</dt>
+            <dd>
+              {w.damage}
+              <small>{w.type === 'physical or magic' ? 'phy or mag' : w.type}</small>
+            </dd>
+          </div>
+        </dl>
+        {w.feature && (
+          <div className="feat">
+            <b>{w.feature.name}.</b> {w.feature.text}
           </div>
         )}
-      </dl>
-      {w.feature && (
-        <div className="feat">
-          <b>{w.feature.name}.</b> {w.feature.text}
-        </div>
-      )}
-      {w.notes.map((n) => (
-        <div key={n.name} className="feat">
-          <b>{n.name}</b> <i>(from your secondary)</i>
-          <b>.</b> {n.text}
-        </div>
-      ))}
-    </ECard>
+        {w.notes.map((n) => (
+          <div key={n.name} className="feat">
+            <b>{n.name}</b> <i>(from your secondary)</i>
+            <b>.</b> {n.text}
+          </div>
+        ))}
+      </ItemCard>
+    </EquipSlot>
   )
 }
 
