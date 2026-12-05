@@ -160,7 +160,7 @@ export default function LevelUp({ c }: { c: Character }) {
 
   return (
     <div className="lvl">
-      <Head c={c} title={`Level ${level} to ${next}`} />
+      <Head c={c} title={`Level ${level} to ${next}`} to={next} />
       <div className="lvl-body">
         <div className="lvl-main">
           {achievement && (
@@ -469,7 +469,7 @@ function restore(key: string): Draft {
   return emptyLevelUp()
 }
 
-function Head({ c, title }: { c: Character; title: string }) {
+function Head({ c, title, to }: { c: Character; title: string; to?: number }) {
   return (
     <header className="sheet-ident">
       <a className="back" href={href.sheet(c.id)} aria-label="Back to the sheet">
@@ -482,6 +482,18 @@ function Head({ c, title }: { c: Character; title: string }) {
       <p className="sheet-lines">
         <span>{title}</span>
       </p>
+      {to && (
+        <span className="sheet-level">
+          <b className="was">{to - 1}</b>
+          <span aria-hidden="true">›</span>
+          <b>{to}</b>
+          <span>
+            Level
+            <br />
+            Tier {tierOf(to)}
+          </span>
+        </span>
+      )}
     </header>
   )
 }

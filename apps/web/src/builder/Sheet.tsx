@@ -514,47 +514,7 @@ export default function Sheet({ c }: { c: Character }) {
                   : undefined
               }
             />
-            <EquipSlot
-              slot="Armor"
-              empty="Unarmored: Major is your level, Severe is twice your level"
-            >
-              {d.armor && (
-                <ItemCard
-                  kind="armor"
-                  name={d.armor.name}
-                  href={`/armor/${d.armor.slug}/`}
-                  tier={d.armor.tier}
-                  type={
-                    <>
-                      Armor · Base {d.armor.thresholds.major} / {d.armor.thresholds.severe}
-                    </>
-                  }
-                  badge={
-                    <>
-                      {d.armor.baseScore}
-                      <Mark kind="armor" on />
-                    </>
-                  }
-                  badgeTitle="Base Armor Score"
-                  page={d.armor.source.page}
-                  shut={short('armor')}
-                  fold={() => open('armor')}
-                >
-                  <p className="item-line">
-                    Base thresholds{' '}
-                    <b>
-                      {d.armor.thresholds.major} / {d.armor.thresholds.severe}
-                    </b>
-                    , base Armor Score <b>{d.armor.baseScore}</b>.
-                  </p>
-                  {d.armor.feature && (
-                    <div className="feat">
-                      <b>{d.armor.feature.name}.</b> {d.armor.feature.text}
-                    </div>
-                  )}
-                </ItemCard>
-              )}
-            </EquipSlot>
+            <ArmorSlot d={d} shut={short('armor')} fold={() => open('armor')} />
           </div>
           <Inventory c={c} d={d} play={play} />
           <ECard kind="gear" type="Gold">
@@ -949,7 +909,7 @@ function ECard({
   )
 }
 
-function Features({
+export function Features({
   list,
   from,
 }: {
@@ -1043,7 +1003,7 @@ function ItemCard({
   )
 }
 
-function WeaponSlot({
+export function WeaponSlot({
   slot,
   w,
   d,
@@ -1117,6 +1077,49 @@ function WeaponSlot({
           </div>
         ))}
       </ItemCard>
+    </EquipSlot>
+  )
+}
+
+export function ArmorSlot({ d, shut, fold }: { d: Derived; shut?: boolean; fold?: () => void }) {
+  return (
+    <EquipSlot slot="Armor" empty="Unarmored: Major is your level, Severe is twice your level">
+      {d.armor && (
+        <ItemCard
+          kind="armor"
+          name={d.armor.name}
+          href={`/armor/${d.armor.slug}/`}
+          tier={d.armor.tier}
+          type={
+            <>
+              Armor · Base {d.armor.thresholds.major} / {d.armor.thresholds.severe}
+            </>
+          }
+          badge={
+            <>
+              {d.armor.baseScore}
+              <Mark kind="armor" on />
+            </>
+          }
+          badgeTitle="Base Armor Score"
+          page={d.armor.source.page}
+          shut={shut}
+          fold={fold}
+        >
+          <p className="item-line">
+            Base thresholds{' '}
+            <b>
+              {d.armor.thresholds.major} / {d.armor.thresholds.severe}
+            </b>
+            , base Armor Score <b>{d.armor.baseScore}</b>.
+          </p>
+          {d.armor.feature && (
+            <div className="feat">
+              <b>{d.armor.feature.name}.</b> {d.armor.feature.text}
+            </div>
+          )}
+        </ItemCard>
+      )}
     </EquipSlot>
   )
 }

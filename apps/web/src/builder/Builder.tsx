@@ -41,7 +41,8 @@ import {
   WEAPONS,
   type Weapon,
 } from './data'
-import { cap, DomainIcon, HandCard, Mark, Md, Track } from './marks'
+import { cap, DomainIcon, HandCard, Mark, Md, PlayCard, Track } from './marks'
+import { ArmorSlot, Features, WeaponSlot } from './Sheet'
 import { href, updateCharacter } from './store'
 
 export type ExampleGroup = { group: string; items: string[] }
@@ -264,39 +265,6 @@ function StepHead({
   )
 }
 
-/** A box whose header strip is the button that chooses it. */
-function PickBox({
-  title,
-  meta,
-  on,
-  onPick,
-  domain,
-  children,
-}: {
-  title: ReactNode
-  meta?: ReactNode
-  on: boolean
-  onPick: () => void
-  domain?: string
-  children: ReactNode
-}) {
-  return (
-    <article
-      className={`pickbox${on ? ' on' : ''}`}
-      style={
-        domain ? ({ '--domain': `var(--domain-${domain})` } as React.CSSProperties) : undefined
-      }
-    >
-      <button type="button" className="pickbox-head" aria-pressed={on} onClick={onPick}>
-        <span className="pickbox-title">{title}</span>
-        {meta && <span className="pickbox-meta">{meta}</span>}
-        <span className="pickbox-state">{on ? 'Chosen' : 'Choose'}</span>
-      </button>
-      <div className="pickbox-body">{children}</div>
-    </article>
-  )
-}
-
 function FeatureList({ features }: { features: { name: string; text: string }[] }) {
   return (
     <>
@@ -356,32 +324,52 @@ function ClassStep({ c, d, set }: StepProps) {
       </div>
       {cls && (
         <div className="class-cols">
-          <div className="class-info">
-            <h2>
-              {cls.name}
-              <a className="ref" href={`/classes/${cls.slug}/`} target="_blank" rel="noreferrer">
-                SRD p.{cls.source.page}
-              </a>
-            </h2>
+          <PlayCard
+            color={`var(--domain-${cls.domains[0]})`}
+            color2={`var(--domain-${cls.domains[1] ?? cls.domains[0]})`}
+            icons={cls.domains}
+            name={cls.name}
+            href={`/classes/${cls.slug}/`}
+            type={`Class · ${cls.domains.map(cap).join(' and ')}`}
+            badge={`${cls.startingEvasion} Eva · ${cls.startingHitPoints} HP`}
+            badgeTitle="Starting Evasion and Hit Points"
+            page={cls.source.page}
+          >
             <div className="hopebox">
               <span className="hopebox-label">
                 <Mark kind="hope" on /> Hope feature
               </span>
               <FeatureList features={[cls.hopeFeature]} />
             </div>
-            <FeatureList features={cls.classFeatures} />
-          </div>
+            <Features list={cls.classFeatures} />
+          </PlayCard>
           {subs.map((s) => (
-            <PickBox
+            <PlayCard
               key={s.slug}
-              title={s.name}
-              meta={s.spellcastTrait ? `Spellcast: ${cap(s.spellcastTrait)}` : undefined}
+              color={`var(--domain-${cls.domains[0]})`}
+              color2={`var(--domain-${cls.domains[1] ?? cls.domains[0]})`}
+              banner={{ label: 'Stage', value: 'I' }}
+              name={s.name}
+              href={`/subclasses/${s.slug}/`}
+              type="Subclass · Foundation"
+              badge={s.spellcastTrait ? `Spellcast ${cap(s.spellcastTrait)}` : undefined}
+              badgeTitle="Spellcast trait"
+              page={s.source.page}
               on={c.subclass === s.slug}
-              onPick={() => set((x) => ({ ...x, subclass: s.slug }))}
+              foot={
+                <button
+                  type="button"
+                  className={c.subclass === s.slug ? 'mini on' : 'mini'}
+                  aria-pressed={c.subclass === s.slug}
+                  onClick={() => set((x) => ({ ...x, subclass: s.slug }))}
+                >
+                  {c.subclass === s.slug ? 'Chosen ✓' : 'Choose'}
+                </button>
+              }
             >
               <p className="flavour">{s.description}</p>
-              <FeatureList features={s.foundation} />
-            </PickBox>
+              <Features list={s.foundation} />
+            </PlayCard>
           ))}
         </div>
       )}
@@ -533,10 +521,10 @@ function TraitsStep({ c, d, set }: StepProps) {
       <div className="trait-grid">
         {TRAITS.map((t) => (
           <div key={t} className={`trait-pick${c.traits[t] === null ? '' : ' set'}`}>
+            <span className="trait-name">{cap(t)}</span>
             <span className="trait-val">
               {c.traits[t] === null ? '·' : signed(c.traits[t] ?? 0)}
             </span>
-            <span className="trait-name">{cap(t)}</span>
             <span className="trait-verbs">{TRAIT_VERBS[t]}</span>
             {/* biome-ignore lint/a11y/useSemanticElements: a fieldset cannot be a flex row here */}
             <span className="seg" role="group" aria-label={`${cap(t)} modifier`}>
@@ -702,6 +690,9 @@ function GearStep({ c, d, set }: StepProps) {
   const noOffhand = twoHanded || c.primary === UNARMED
   const items = classItems(d.cls)
   const brawler = d.cls?.slug === 'brawler'
+  // Slotted cards sit in Shortform, as on the sheet; these are the ones opened here.
+  const [full, setFull] = useState<string[]>([])
+  const flip = (k: string) => setFull((f) => (f.includes(k) ? f.filter((x) => x !== k) : [...f, k]))
 
   return (
     <>
@@ -715,6 +706,25 @@ function GearStep({ c, d, set }: StepProps) {
           <Facets label="Hands" options={HAND_FACETS} value={hands} onChange={setHands} />
         </div>
       </StepHead>
+      <div className="gear-slots">
+        <WeaponSlot
+          slot="Primary"
+          w={d.primary}
+          d={d}
+          shut={!full.includes('primary')}
+          fold={() => flip('primary')}
+          empty="Choose a primary weapon below"
+        />
+        <WeaponSlot
+          slot="Secondary"
+          w={d.secondary}
+          d={d}
+          shut={!full.includes('secondary')}
+          fold={() => flip('secondary')}
+          empty={twoHanded ? `${d.primary?.name} takes both hands` : 'Optional'}
+        />
+        <ArmorSlot d={d} shut={!full.includes('armor')} fold={() => flip('armor')} />
+      </div>
       <div className="gear-cols">
         <div>
           <h2 className="col-head">
