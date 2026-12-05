@@ -389,6 +389,8 @@ export type SheetWeapon = {
   feature: { name: string; text: string } | null
   /** Flat bonus to attack rolls from the weapon's own feature. */
   attackBonus: number
+  /** The dice as printed on the weapon, before Proficiency. */
+  dice: string
   /** Features of the other weapon that change this one, such as Paired. */
   notes: { name: string; text: string }[]
   page?: number
@@ -437,6 +439,7 @@ function sheetWeapon(w: Weapon | undefined, proficiency: number): SheetWeapon | 
     trait: w.trait,
     range: w.range,
     damage: damageRoll(w.damage.dice, proficiency),
+    dice: w.damage.dice,
     type: w.damage.type,
     burden: w.burden,
     tier: w.tier,
@@ -610,6 +613,7 @@ export function derive(c: Character): Derived {
         trait: 'your choice',
         range: 'Melee',
         damage: damageRoll('d8+d6', proficiency),
+        dice: 'd8+d6',
         type: 'physical',
         burden: '',
         tier,

@@ -1234,8 +1234,8 @@ tr.on .feat-cell {
 .statline {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 0.9rem;
-  margin-top: 0.6rem;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
 }
 .defence,
 .traits {
@@ -1245,14 +1245,20 @@ tr.on .feat-cell {
   gap: 0.5rem;
 }
 .defence {
-  grid-auto-columns: 6.4rem;
+  grid-auto-columns: 6.9rem;
+}
+/* A card whose numbers show their working must let the working hang outside it. */
+.sheet .vcard,
+.sheet .dcard.item {
+  overflow: visible;
+}
+.sheet .vcard > .box-label {
+  border-radius: 8px 8px 0 0;
 }
 .sheet .defence .shield-label {
   letter-spacing: 0.02em;
 }
-.sheet .defence .shield {
-  align-self: start;
-}
+
 .sheet .shield .shield-label :is(.full, abbr) {
   font: inherit;
   letter-spacing: inherit;
@@ -1294,7 +1300,14 @@ tr.on .feat-cell {
   font-family: var(--font-body);
   font-size: 0.69rem;
   font-weight: 400;
+  padding-inline: 0.3rem;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
   color: var(--ink-muted);
+}
+.sheet .shield.solid .shield-verbs {
+  color: var(--plum-tint);
 }
 .sheet .shield.solid {
   background: var(--plum);
@@ -1329,8 +1342,8 @@ tr.on .feat-cell {
 .vitals {
   display: grid;
   grid-template-columns: minmax(0, 2.3fr) minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: 0.75rem;
-  margin-top: 0.75rem;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
 }
 .vitals .box + .box,
 .pane .box + .box {
@@ -1399,11 +1412,13 @@ tr.on .feat-cell {
 .thresholds {
   display: flex;
   align-items: stretch;
+  gap: 5px;
   height: 40px;
 }
 .th-part {
   flex: 1 1 0;
   display: flex;
+  gap: 5px;
 }
 .th-band {
   flex: 1 1 0;
@@ -1416,11 +1431,8 @@ tr.on .feat-cell {
   line-height: 1.1;
   cursor: pointer;
 }
-.th-part:first-child .th-band {
-  border-radius: 8px 0 0 8px;
-}
-.th-part:last-child .th-band {
-  border-radius: 0 8px 8px 0;
+.th-band {
+  border-radius: 8px;
 }
 .th-band b {
   font-size: 0.74rem;
@@ -1446,16 +1458,14 @@ tr.on .feat-cell {
 .th-num {
   display: grid;
   place-items: center;
-  min-width: 3.4rem;
-  margin: -3px -7px;
-  padding: 0 0.9rem;
-  z-index: 1;
+  min-width: 3.2rem;
+  padding: 0 0.7rem;
+  border-radius: 8px;
   background: var(--plum);
   color: var(--gold);
   font-family: var(--font-heading);
   font-weight: 800;
   font-size: 1.45rem;
-  clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%, 9px 50%);
 }
 .damage {
   position: relative;
@@ -1533,9 +1543,29 @@ tr.on .feat-cell {
   gap: 0.3rem;
   min-height: 26px;
 }
-.exps li span {
+.exps li > span:not(.calc) {
   flex: 1;
   min-width: 0;
+}
+/* Conditions ride in the Damage and Health strip, so the card stays two rows tall. */
+.strip-conditions {
+  margin-left: auto;
+}
+.sheet .strip-conditions .facet {
+  min-height: 20px;
+  padding: 0 0.5rem;
+  border-color: var(--plum-tint);
+  background: transparent;
+  color: var(--paper-raised);
+  font-size: 0.69rem;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+.sheet .strip-conditions .facet[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--plum);
+  opacity: 1;
 }
 .exps {
   list-style: none;
@@ -1563,13 +1593,13 @@ tr.on .feat-cell {
 }
 .pane {
   display: grid;
-  gap: 0.6rem;
+  gap: 0.5rem;
   align-content: start;
 }
 /* The first column holds two panes (combat, then story) so each column packs on its own. */
 .sheet-col {
   display: grid;
-  gap: 0.6rem;
+  gap: 0.5rem;
   align-content: start;
   min-width: 0;
 }
@@ -1797,6 +1827,17 @@ tr.on .feat-cell {
 .dcard.item {
   --domain: var(--plum);
 }
+.dcard.held.item .dcard-art {
+  height: 1.1rem;
+}
+.dcard.held.item .dcard-title {
+  padding-block: 0.3rem 0.25rem;
+}
+.dcard.held.item .dcard-level,
+.dcard.held.shut .dcard-level {
+  width: 2.1rem;
+  font-size: 1.15rem;
+}
 .dcard.item-armor {
   --domain: var(--teal);
 }
@@ -1816,6 +1857,126 @@ tr.on .feat-cell {
 .dcard.item .dcard-foot {
   padding-block: 0.15rem 0.25rem;
 }
+/* A number that shows its working on hover or focus. */
+.calc {
+  position: relative;
+  cursor: help;
+}
+.calc:focus-visible {
+  outline-offset: 2px;
+}
+.calc > .calc-tip {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  translate: -50% 0;
+  z-index: 30;
+  display: none;
+  width: max-content;
+  max-width: 16rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--paper-raised);
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.45;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+  box-shadow: 0 8px 18px -8px rgb(36 26 51 / 0.7);
+}
+.calc.end .calc-tip {
+  left: auto;
+  right: 0;
+  translate: none;
+}
+.calc:hover > .calc-tip,
+.calc:focus > .calc-tip {
+  display: grid;
+}
+.calc > .calc-tip > b {
+  margin-top: 0.15rem;
+  padding-top: 0.15rem;
+  border-top: 1px solid rgb(255 255 255 / 0.3);
+  color: var(--gold);
+  font-family: var(--font-body);
+  font-size: inherit;
+}
+.calc > .calc-tip > span {
+  display: block;
+  font: inherit;
+  letter-spacing: 0;
+  color: inherit;
+}
+.stats.compact dd .calc {
+  display: inline-block;
+}
+
+/* A tip: set into the card it belongs to, shut until asked for. */
+.tip {
+  margin: 0.35rem 0 0;
+  border-radius: 8px;
+  background: var(--paper-sunk);
+  box-shadow: inset 0 1px 3px rgb(36 26 51 / 0.18);
+  font-size: 0.8rem;
+}
+.tip summary {
+  padding: 0.2rem 0.6rem;
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.tip > .md {
+  padding: 0 0.6rem 0.4rem;
+}
+.tip > .md > :last-child {
+  margin-bottom: 0;
+}
+
+/* A domain card held by a character: the reference card as it is, without the fixed
+   5:7 shape, with a lower art band and a row of actions above the fine print. */
+.dcard.held {
+  aspect-ratio: auto;
+}
+.dcard.held .dcard-art {
+  height: 3.4rem;
+}
+.dcard.held .dcard-glyph {
+  width: 2.6rem;
+  height: 2.6rem;
+}
+.dcard.held .dcard-text {
+  padding-block: 0.45rem 0.3rem;
+}
+.dcard.held .dcard-text .md ul {
+  margin: 0.2rem 0;
+  padding-left: 1.1rem;
+}
+.dcard.held .compat-mark {
+  padding-block: 0.2rem 0.3rem;
+}
+.dcard.held.on {
+  box-shadow: 0 0 0 3px var(--gold);
+}
+.dcard.held.shut :is(.compat-mark) {
+  display: none;
+}
+.dcard.held.shut .dcard-art {
+  height: 1.1rem;
+}
+.dcard.held.shut .dcard-glyph {
+  display: none;
+}
+.dcard.held.shut .dcard-title {
+  border-bottom: 0;
+}
+
 .hand-empty {
   margin: 0;
   padding: 0.5rem;
@@ -1872,9 +2033,8 @@ tr.on .feat-cell {
   background: var(--paper-raised);
 }
 .gold {
-  margin-top: 0.5rem;
-  padding-top: 0.4rem;
-  border-top: 1px solid var(--rule);
+  display: grid;
+  gap: 0.1rem;
 }
 .gold-row {
   display: flex;
@@ -1882,11 +2042,15 @@ tr.on .feat-cell {
   gap: 0.4rem;
 }
 .gold-row .stat-label {
-  flex: 0 0 4.2rem;
+  flex: 0 0 5.4rem;
 }
 .gold-row .mark {
-  width: 16px;
-  height: 16px;
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.5;
+}
+.gold-row .mark.on {
+  fill: var(--gold);
 }
 .gold-row .slot {
   padding: 1px;
@@ -1901,10 +2065,11 @@ tr.on .feat-cell {
 .answers i {
   color: var(--ink-muted);
 }
-.notes {
-  display: grid;
-  gap: 0.2rem;
-  align-content: start;
+.sheet textarea.notes {
+  display: block;
+}
+.answers > :last-child {
+  margin-bottom: 0;
 }
 
 /* ---- Level up ---- */
@@ -2373,8 +2538,8 @@ table.pick.armor th:nth-child(4) {
     grid-template-columns: 1fr;
   }
   .th-num {
-    min-width: 2.9rem;
-    padding: 0 0.6rem;
+    min-width: 2.3rem;
+    padding: 0 0.3rem;
     font-size: 1.25rem;
   }
   .quickbar {
@@ -2409,6 +2574,21 @@ table.pick.armor th:nth-child(4) {
   }
   .sheet-col {
     display: contents;
+  }
+  .thresholds,
+  .th-part {
+    gap: 3px;
+  }
+  .th-band span {
+    white-space: nowrap;
+    letter-spacing: -0.02em;
+  }
+  .sheet .vcard > .box-label {
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+  }
+  .strip-conditions {
+    margin-left: 0;
   }
   /* Tabs: one column of cards at a time, so the marks above never scroll far away. */
   .sheet-tabs {

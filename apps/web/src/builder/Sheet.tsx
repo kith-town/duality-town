@@ -15,7 +15,6 @@ import {
   CONDITIONS,
   type Derived,
   derive,
-  explain,
   MAX_HOPE,
   MAX_LEVEL,
   MAX_LOADOUT,
@@ -26,7 +25,7 @@ import {
   stepsDone,
   TRAITS,
 } from './character'
-import { cap, DomainIcon, HandCard, Mark, Md, Shield, Track } from './marks'
+import { Calc, cap, DomainIcon, HandCard, Mark, Md, Shield, Track, working } from './marks'
 import { href, updateCharacter } from './store'
 
 const TABS = [
@@ -38,9 +37,9 @@ const TABS = [
 type Tab = (typeof TABS)[number][0]
 
 const GOLD = [
-  ['handfuls', 'Handfuls', 9],
-  ['bags', 'Bags', 9],
-  ['chest', 'Chest', 1],
+  ['handfuls', 'Handfuls', 9, 'handful'],
+  ['bags', 'Bags', 9, 'bag'],
+  ['chest', 'Chest', 1, 'chest'],
 ] as const
 
 const SEVERITY = [
@@ -112,6 +111,7 @@ export default function Sheet({ c }: { c: Character }) {
   }, [])
 
   const hpMax = d.hp?.value ?? 0
+  const achievements = [2, 5, 8].filter((l) => l <= d.level).length
   const stressFull = d.stress.value > 0 && c.play.stress >= d.stress.value
   const hopeCost = Number(d.cls?.hopeFeature.text.match(/spend (\d+) Hope/i)?.[1] ?? 0)
   const done = stepsDone(c)
@@ -218,17 +218,35 @@ export default function Sheet({ c }: { c: Character }) {
 
       <section className="statline" aria-label="Evasion, Armor Score and traits">
         <div className="defence">
-          <Shield className="solid" label="Evasion" stat={d.evasion} />
-          <Shield className="solid" label="Armor Score" stat={d.armorScore} />
-          <div className="shield solid" title="Proficiency: how many damage dice you roll">
+          <Shield className="solid" label="Evasion" stat={d.evasion}>
+            <span className="shield-verbs">To hit you</span>
+          </Shield>
+          <Shield className="solid" label="Armor Score" stat={d.armorScore}>
+            <span className="shield-verbs">Armor Slots</span>
+          </Shield>
+          <div className="shield solid">
             <span className="shield-label">Proficiency</span>
-            <span className="shield-num">{d.proficiency}</span>
+            <Calc
+              className="shield-num"
+              total={d.proficiency}
+              lines={[
+                '1 at level 1',
+                ...(achievements ? [`+${achievements} tier achievements`] : []),
+                ...(d.proficiency - 1 - achievements
+                  ? [`+${d.proficiency - 1 - achievements} advancements`]
+                  : []),
+              ]}
+            >
+              {d.proficiency}
+            </Calc>
+            <span className="shield-verbs">Damage dice</span>
           </div>
         </div>
         <div className="traits">
-          {TRAITS.map((t) => (
+          {TRAITS.map((t, i) => (
             <Shield
               key={t}
+              end={i > 3}
               className={`trait${d.spellcastTrait === t ? ' spellcast' : ''}`}
               label={
                 <>
@@ -249,7 +267,36 @@ export default function Sheet({ c }: { c: Character }) {
       <section className="vitals" aria-label="Damage, Hope and Experiences">
         <div className="box vcard" ref={vitals}>
           <div className="box-label">
-            Damage and Health
+            <span>Damage and Health</span>
+            {/* biome-ignore lint/a11y/useSemanticElements: a fieldset cannot sit in the strip */}
+            <span className="strip-conditions" role="group" aria-label="Conditions">
+              <span className="conditions">
+                {CONDITIONS.map((name) => {
+                  // The last Stress makes you Vulnerable until one is cleared (SRD p.40).
+                  const forced = name === 'Vulnerable' && stressFull
+                  const on = forced || c.play.conditions.includes(name)
+                  return (
+                    <button
+                      key={name}
+                      type="button"
+                      className="facet"
+                      aria-pressed={on}
+                      disabled={forced}
+                      title={forced ? 'Every Stress is marked: clear one to end this' : undefined}
+                      onClick={() =>
+                        play({
+                          conditions: on
+                            ? c.play.conditions.filter((x) => x !== name)
+                            : [...c.play.conditions, name],
+                        })
+                      }
+                    >
+                      {name}
+                    </button>
+                  )
+                })}
+              </span>
+            </span>
             {undo && (
               <button type="button" className="strip-btn" onClick={takeBack}>
                 Undo last mark
@@ -259,12 +306,14 @@ export default function Sheet({ c }: { c: Character }) {
           <div className="vcard-body">
             <DamageRail c={c} d={d} play={play} />
             <div className="v-tracks">
-              <div className="v-track" title={d.hp ? explain(d.hp) : undefined}>
+              <div className="v-track">
                 <span className="stat-label">
                   Hit Points{' '}
-                  <b>
-                    {c.play.hp}/{hpMax}
-                  </b>
+                  <Calc lines={working(d.hp)} total={`${hpMax} slots`}>
+                    <b>
+                      {c.play.hp}/{hpMax}
+                    </b>
+                  </Calc>
                 </span>
                 <Track
                   kind="hp"
@@ -274,12 +323,14 @@ export default function Sheet({ c }: { c: Character }) {
                   onChange={(hp) => play({ hp })}
                 />
               </div>
-              <div className="v-track" title={explain(d.stress)}>
+              <div className="v-track">
                 <span className="stat-label">
                   Stress{' '}
-                  <b>
-                    {c.play.stress}/{d.stress.value}
-                  </b>
+                  <Calc lines={working(d.stress)} total={`${d.stress.value} slots`}>
+                    <b>
+                      {c.play.stress}/{d.stress.value}
+                    </b>
+                  </Calc>
                 </span>
                 <Track
                   kind="stress"
@@ -289,12 +340,14 @@ export default function Sheet({ c }: { c: Character }) {
                   onChange={(stress) => play({ stress })}
                 />
               </div>
-              <div className="v-track" title={explain(d.armorScore)}>
+              <div className="v-track">
                 <span className="stat-label">
                   Armor Slots{' '}
-                  <b>
-                    {c.play.armor}/{d.armorScore.value}
-                  </b>
+                  <Calc lines={working(d.armorScore)} total={`${d.armorScore.value} slots`}>
+                    <b>
+                      {c.play.armor}/{d.armorScore.value}
+                    </b>
+                  </Calc>
                 </span>
                 {d.armorScore.value ? (
                   <Track
@@ -307,35 +360,6 @@ export default function Sheet({ c }: { c: Character }) {
                 ) : (
                   <span className="muted">None</span>
                 )}
-              </div>
-              <div className="v-track">
-                <span className="stat-label">Conditions</span>
-                <span className="conditions">
-                  {CONDITIONS.map((name) => {
-                    // The last Stress makes you Vulnerable until one is cleared (SRD p.40).
-                    const forced = name === 'Vulnerable' && stressFull
-                    const on = forced || c.play.conditions.includes(name)
-                    return (
-                      <button
-                        key={name}
-                        type="button"
-                        className="facet"
-                        aria-pressed={on}
-                        disabled={forced}
-                        title={forced ? 'Every Stress is marked: clear one to end this' : undefined}
-                        onClick={() =>
-                          play({
-                            conditions: on
-                              ? c.play.conditions.filter((x) => x !== name)
-                              : [...c.play.conditions, name],
-                          })
-                        }
-                      >
-                        {name}
-                      </button>
-                    )
-                  })}
-                </span>
               </div>
             </div>
             {hpMax > 0 && c.play.hp >= hpMax && (
@@ -372,7 +396,7 @@ export default function Sheet({ c }: { c: Character }) {
                     disabled={c.play.hope < hopeCost}
                     onClick={() => play({ hope: c.play.hope - hopeCost })}
                   >
-                    Spend {hopeCost} Hope
+                    Use
                   </button>
                 )}
               </div>
@@ -387,7 +411,21 @@ export default function Sheet({ c }: { c: Character }) {
               <ul className="exps">
                 {d.experiences.map((e) => (
                   <li key={e.index}>
-                    <b>{signed(e.value)}</b> <span>{e.name}</span>
+                    <Calc
+                      total={signed(e.value)}
+                      lines={[
+                        '+2 Experience',
+                        ...(c.boostedExperience === e.index ? ['+1 Purposeful Design'] : []),
+                        ...(e.value - 2 - (c.boostedExperience === e.index ? 1 : 0)
+                          ? [
+                              `+${e.value - 2 - (c.boostedExperience === e.index ? 1 : 0)} advancements`,
+                            ]
+                          : []),
+                      ]}
+                    >
+                      <b>{signed(e.value)}</b>
+                    </Calc>{' '}
+                    <span>{e.name}</span>
                     <button
                       type="button"
                       className="mini use"
@@ -396,7 +434,7 @@ export default function Sheet({ c }: { c: Character }) {
                       aria-label={`Use ${e.name}: spend a Hope`}
                       onClick={() => play({ hope: c.play.hope - 1 })}
                     >
-                      Use · 1 Hope
+                      Use
                     </button>
                   </li>
                 ))}
@@ -495,30 +533,41 @@ export default function Sheet({ c }: { c: Character }) {
               </EquipSlot>
             </div>
             <Inventory c={c} d={d} play={play} />
+            <ECard kind="gear" type="Gold">
+              <div className="gold">
+                {GOLD.map(([key, label, max, kind]) => (
+                  <div key={key} className="gold-row">
+                    <span className="stat-label">
+                      {label} <b>{c.play.gold[key]}</b>
+                    </span>
+                    <Track
+                      kind={kind}
+                      label={label}
+                      value={c.play.gold[key]}
+                      max={max}
+                      onChange={(n) => play({ gold: { ...c.play.gold, [key]: n } })}
+                    />
+                  </div>
+                ))}
+              </div>
+            </ECard>
           </section>
           <section className="pane" id="pane-notes" data-pane="notes" aria-label="Story and notes">
-            <ECard kind="gear" type="Story and Notes">
-              <div className="story-cols">
-                <Answers
-                  title="Background"
-                  questions={d.cls?.backgroundQuestions}
-                  answers={c.background}
-                />
-                <Answers
-                  title="Connections"
-                  questions={d.cls?.connections}
-                  answers={c.connections}
-                />
-                <label className="notes">
-                  <span className="stat-label">Notes</span>
-                  <textarea
-                    rows={4}
-                    value={c.play.notes}
-                    placeholder="Temporary effects, session notes, names to remember"
-                    onChange={(e) => quiet({ notes: e.target.value })}
-                  />
-                </label>
-              </div>
+            <ECard kind="gear" type="Background">
+              <Answers questions={d.cls?.backgroundQuestions} answers={c.background} />
+            </ECard>
+            <ECard kind="gear" type="Connections">
+              <Answers questions={d.cls?.connections} answers={c.connections} />
+            </ECard>
+            <ECard kind="gear" type="Notes">
+              <textarea
+                className="notes"
+                rows={3}
+                value={c.play.notes}
+                aria-label="Notes"
+                placeholder="Temporary effects, session notes, names to remember"
+                onChange={(e) => quiet({ notes: e.target.value })}
+              />
             </ECard>
           </section>
         </div>
@@ -703,7 +752,6 @@ export default function Sheet({ c }: { c: Character }) {
               })}
             </>
           )}
-          <p className="compat-mark">Daggerheart™ Compatible. Terms at Daggerheart.com.</p>
         </section>
       </div>
     </div>
@@ -783,9 +831,13 @@ function DamageRail({ c, d, play }: { c: Character; d: Derived; play: PlayFn }) 
         {SEVERITY.map((s, i) => (
           <span key={s.name} className="th-part">
             {i > 0 && (
-              <span className="th-num" title={explain(i === 1 ? d.major : d.severe)}>
+              <Calc
+                className="th-num"
+                lines={working(i === 1 ? d.major : d.severe)}
+                total={(i === 1 ? d.major : d.severe).value}
+              >
                 {(i === 1 ? d.major : d.severe).value}
-              </span>
+              </Calc>
             )}
             <button
               type="button"
@@ -889,11 +941,18 @@ function ECard({
 function Features({ list }: { list: { name: string; text: string }[] }) {
   return (
     <div className="ecard-feats">
-      {list.map((f) => (
-        <div key={f.name} className="feat">
-          <b>{f.name}.</b> <Md text={f.text} />
-        </div>
-      ))}
+      {list.map((f) =>
+        f.name === 'Tip' ? (
+          <details key={f.name} className="tip">
+            <summary>Tip</summary>
+            <Md text={f.text} />
+          </details>
+        ) : (
+          <div key={f.name} className="feat">
+            <b>{f.name}.</b> <Md text={f.text} />
+          </div>
+        ),
+      )}
     </div>
   )
 }
@@ -942,7 +1001,8 @@ function ItemCard({
   children: ReactNode
 }) {
   return (
-    <article className={`dcard hand item item-${kind}`}>
+    <article className={`dcard held item item-${kind}`}>
+      <div className="dcard-art" aria-hidden="true" />
       <span className="dcard-level" title="Tier">
         <small>Tier</small>
         {tier}
@@ -983,8 +1043,11 @@ function WeaponSlot({
   const mod = trait ? d.traits[trait] : null
   const attack = mod ? mod.value + w.attackBonus : null
   const why = mod
-    ? `${signed(mod.value)} ${cap(trait ?? '')}${w.attackBonus ? `, ${signed(w.attackBonus)} ${w.feature?.name}` : ''}`
-    : 'Uses a trait of your choice'
+    ? [
+        `${signed(mod.value)} ${cap(trait ?? '')}`,
+        ...(w.attackBonus ? [`${signed(w.attackBonus)} ${w.feature?.name}`] : []),
+      ]
+    : ['Uses a trait of your choice']
   const hands = w.burden === 'Two-Handed' ? 2 : w.burden === 'One-Handed' ? 1 : 0
   return (
     <EquipSlot slot={slot} empty="">
@@ -999,10 +1062,12 @@ function WeaponSlot({
         page={w.page}
       >
         <dl className="stats compact">
-          <div title={why} className="key">
+          <div className="key">
             <dt>Attack</dt>
             <dd>
-              {attack === null ? 'Any trait' : signed(attack)}
+              <Calc lines={why} total={attack === null ? undefined : signed(attack)}>
+                {attack === null ? 'Any trait' : signed(attack)}
+              </Calc>
               {trait && <small>{cap(trait)}</small>}
             </dd>
           </div>
@@ -1013,7 +1078,15 @@ function WeaponSlot({
           <div className="key">
             <dt>Damage</dt>
             <dd>
-              {w.damage}
+              <Calc
+                lines={[
+                  `${w.dice} on the weapon`,
+                  `Proficiency ${d.proficiency} multiplies the dice`,
+                ]}
+                total={w.damage}
+              >
+                {w.damage}
+              </Calc>
               <small>{w.type === 'physical or magic' ? 'phy or mag' : w.type}</small>
             </dd>
           </div>
@@ -1044,7 +1117,7 @@ function Inventory({ c, d, play }: { c: Character; d: Derived; play: PlayFn }) {
     setDraft('')
   }
   return (
-    <ECard kind="gear" type="Inventory and Gold">
+    <ECard kind="gear" type="Inventory">
       <ul className="inv">
         {starting.map((item) => (
           <li key={item}>
@@ -1091,39 +1164,16 @@ function Inventory({ c, d, play }: { c: Character; d: Derived; play: PlayFn }) {
           Add
         </button>
       </form>
-      <div className="gold">
-        {GOLD.map(([key, label, max]) => (
-          <div key={key} className="gold-row">
-            <span className="stat-label">{label}</span>
-            <Track
-              kind="coin"
-              label={label}
-              value={c.play.gold[key]}
-              max={max}
-              onChange={(n) => play({ gold: { ...c.play.gold, [key]: n } })}
-            />
-          </div>
-        ))}
-      </div>
     </ECard>
   )
 }
 
-function Answers({
-  title,
-  questions,
-  answers,
-}: {
-  title: string
-  questions: string[] | undefined
-  answers: string[]
-}) {
+function Answers({ questions, answers }: { questions: string[] | undefined; answers: string[] }) {
   const rows = (questions ?? [])
     .map((q, i) => [q, (answers[i] ?? '').trim()] as const)
     .filter(([, a]) => a)
   return (
     <div className="answers">
-      <span className="stat-label">{title}</span>
       {rows.length ? (
         rows.map(([q, a]) => (
           <p key={q}>

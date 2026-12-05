@@ -7,9 +7,18 @@
  */
 import type { ReactNode } from 'react'
 import { mdInline, md as mdToHtml } from '../lib/md'
-import { explain, type Stat } from './character'
+import type { Stat } from './character'
 
-export type MarkKind = 'hope' | 'hp' | 'stress' | 'armor' | 'dot' | 'coin'
+export type MarkKind =
+  | 'hope'
+  | 'hp'
+  | 'stress'
+  | 'armor'
+  | 'dot'
+  | 'coin'
+  | 'handful'
+  | 'bag'
+  | 'chest'
 
 const SHAPES: Record<MarkKind, ReactNode> = {
   hope: <path d="M10 1.8 18.2 10 10 18.2 1.8 10Z" />,
@@ -18,7 +27,65 @@ const SHAPES: Record<MarkKind, ReactNode> = {
   armor: <path d="M3 2.8h14v7.4c0 4.2-3.2 6.9-7 8-3.8-1.1-7-3.8-7-8Z" />,
   dot: <circle cx="10" cy="10" r="6" />,
   coin: <circle cx="10" cy="10" r="7.2" />,
+  // Gold, as the SRD counts it: a handful of loose coins, a tied bag, a chest.
+  handful: (
+    <>
+      <circle cx="6.3" cy="13" r="4.3" />
+      <circle cx="13.7" cy="13" r="4.3" />
+      <circle cx="10" cy="6.8" r="4.3" />
+    </>
+  ),
+  bag: (
+    <>
+      <path d="M7.2 6.4C4.6 8 3 10.6 3 13.2c0 3 2.7 4.8 7 4.8s7-1.8 7-4.8c0-2.6-1.6-5.2-4.2-6.800Z" />
+      <path d="M6.6 2.200h6.800l-1.6 4.200H8.200Z" />
+    </>
+  ),
+  chest: (
+    <>
+      <path d="M2.5 9.500a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5V17h-15Z" />
+      <path d="M2.5 10.500h15M10 9v3.2" fill="none" />
+    </>
+  ),
 }
+
+/**
+ * A number that shows its working. Hover or focus it and the parts of the sum
+ * appear, one to a line, with the total last.
+ */
+export function Calc({
+  lines,
+  total,
+  end,
+  className,
+  children,
+}: {
+  lines: string[]
+  total?: string | number
+  /** Anchor the working to the right edge, for numbers near the page's right side. */
+  end?: boolean
+  className?: string
+  children: ReactNode
+}) {
+  if (!lines.length) return <span className={className}>{children}</span>
+  return (
+    // biome-ignore lint/a11y/noNoninteractiveTabindex: focus is how a keyboard or a tap opens the working
+    <span className={`calc${end ? ' end' : ''}${className ? ` ${className}` : ''}`} tabIndex={0}>
+      {children}
+      <span className="calc-tip" role="tooltip">
+        {lines.map((l) => (
+          <span key={l}>{l}</span>
+        ))}
+        {total !== undefined && <b>= {total}</b>}
+      </span>
+    </span>
+  )
+}
+
+/** The parts of a derived number as lines for `Calc`. */
+export const working = (s: Stat | null | undefined): string[] =>
+  s ? s.parts.map((p, i) => `${i === 0 ? p.value : signedNum(p.value)} ${p.label}`) : []
+const signedNum = (n: number) => (n < 0 ? `−${-n}` : `+${n}`)
 
 export function Mark({ kind, on }: { kind: MarkKind; on: boolean }) {
   return (
@@ -79,24 +146,24 @@ export function Shield({
   stat,
   signed: withSign,
   className,
+  end,
   children,
 }: {
   label: ReactNode
   stat: Stat | null
   signed?: boolean
   className?: string
+  end?: boolean
   children?: ReactNode
 }) {
   const n = stat?.value ?? 0
+  const shown = !stat ? '–' : withSign ? signedNum(n) : n
   return (
-    <div
-      className={`shield${className ? ` ${className}` : ''}`}
-      title={stat ? explain(stat) : undefined}
-    >
+    <div className={`shield${className ? ` ${className}` : ''}`}>
       <span className="shield-label">{label}</span>
-      <span className="shield-num">
-        {!stat ? '–' : withSign ? (n < 0 ? `−${-n}` : `+${n}`) : n}
-      </span>
+      <Calc className="shield-num" lines={working(stat)} total={shown} end={end}>
+        {shown}
+      </Calc>
       {children}
     </div>
   )
@@ -151,9 +218,15 @@ export function HandCard({
 }) {
   return (
     <article
-      className={`dcard hand${on ? ' on' : ''}${shut ? ' shut' : ''}`}
+      className={`dcard held${on ? ' on' : ''}${shut ? ' shut' : ''}`}
       style={{ '--domain': `var(--domain-${card.domain})` } as React.CSSProperties}
     >
+      <div className="dcard-art" aria-hidden="true">
+        <span
+          className="dcard-glyph domain-icon"
+          style={{ '--icon': `url(/domains/${card.domain}.png)` } as React.CSSProperties}
+        />
+      </div>
       <span className="dcard-level" title="Level">
         <small>Lvl</small>
         {card.level}
@@ -169,7 +242,7 @@ export function HandCard({
           <a href={`/domain-cards/${card.slug}/`}>{card.name}</a>
         </h3>
         <p className="dcard-type">
-          <DomainIcon domain={card.domain} /> {cap(card.domain)} {card.type}
+          {cap(card.domain)} {card.type}
         </p>
       </div>
       {!shut && (
@@ -181,6 +254,7 @@ export function HandCard({
         <span className="src">SRD p.{card.source.page}</span>
         {children}
       </footer>
+      <p className="compat-mark">Daggerheart™ Compatible. Terms at Daggerheart.com.</p>
     </article>
   )
 }
