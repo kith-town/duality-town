@@ -1,7 +1,8 @@
 /**
  * Characters live in this browser's localStorage (local-first, as PLAN.md's
- * Phase 3 says); accounts and sharing come later. One external store, so every
- * component and every tab sees the same list.
+ * Phase 3 says), and, for someone signed in, in their account too (`sync.ts`
+ * listens here). One external store, so every component and every tab sees
+ * the same list.
  */
 import { useSyncExternalStore } from 'react'
 import { type Character, clampPlay, newCharacter, upgrade } from './character'
@@ -52,6 +53,29 @@ function subscribe(listener: () => void) {
   }
 }
 
+/** What `sync.ts` hears: a character saved or deleted on this device. */
+export type LocalChange = { kind: 'save'; character: Character } | { kind: 'delete'; id: string }
+const changeListeners = new Set<(change: LocalChange) => void>()
+export function onLocalChange(listener: (change: LocalChange) => void): () => void {
+  changeListeners.add(listener)
+  return () => changeListeners.delete(listener)
+}
+const tell = (change: LocalChange) => {
+  for (const l of changeListeners) l(change)
+}
+
+export const allCharacters = (): Character[] => snapshot()
+
+/** The list as a sync settled it: written here without being reported back as a local change. */
+export function replaceCharacters(list: unknown[]): void {
+  write(
+    list
+      .filter((c): c is Character => (c as Character)?.version === 1)
+      .map(upgrade)
+      .sort((a, b) => b.updatedAt - a.updatedAt),
+  )
+}
+
 export function useCharacters(): Character[] {
   return useSyncExternalStore(subscribe, snapshot)
 }
@@ -59,21 +83,27 @@ export function useCharacters(): Character[] {
 export function createCharacter(): Character {
   const c = newCharacter(crypto.randomUUID().slice(0, 8))
   write([c, ...snapshot()])
+  tell({ kind: 'save', character: c })
   return c
 }
 
 export function updateCharacter(id: string, change: (c: Character) => Character) {
+  let saved: Character | undefined
   write(
     snapshot().map((c) => {
       if (c.id !== id) return c
       const next = change(c)
-      return next === c ? c : { ...clampPlay(next), updatedAt: Date.now() }
+      if (next === c) return c
+      saved = { ...clampPlay(next), updatedAt: Date.now() }
+      return saved
     }),
   )
+  if (saved) tell({ kind: 'save', character: saved })
 }
 
 export function deleteCharacter(id: string) {
   write(snapshot().filter((c) => c.id !== id))
+  tell({ kind: 'delete', id })
 }
 
 /* ---- Hash routes: #/ (roster), #/c/<id> (sheet), #/c/<id>/build/<step> ---- */

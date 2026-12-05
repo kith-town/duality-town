@@ -523,7 +523,14 @@ function TraitsStep({ c, d, set }: StepProps) {
           <div key={t} className={`trait-pick${c.traits[t] === null ? '' : ' set'}`}>
             <span className="trait-name">{cap(t)}</span>
             <span className="trait-val">
-              {c.traits[t] === null ? '·' : signed(c.traits[t] ?? 0)}
+              {c.traits[t] === null ? (
+                '·'
+              ) : (
+                <>
+                  <small>{signed(c.traits[t] ?? 0).slice(0, 1)}</small>
+                  {signed(c.traits[t] ?? 0).slice(1)}
+                </>
+              )}
             </span>
             <span className="trait-verbs">{TRAIT_VERBS[t]}</span>
             {/* biome-ignore lint/a11y/useSemanticElements: a fieldset cannot be a flex row here */}

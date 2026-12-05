@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css'
 import Search from '../components/Search'
+import SignIn from '../components/SignIn.astro'
 
 interface Props {
   title: string
@@ -37,6 +38,7 @@ const {
           <a href="/campaigns/">Campaigns</a>
         </nav>
         <div class="header-search"><Search client:idle /></div>
+        <SignIn />
       </div>
     </header>
     <p class="compat">
