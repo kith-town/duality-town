@@ -1,6 +1,7 @@
 ---
 import { bySlug } from 'daggerheart-reference'
 import '../../builder/builder.css'
+import '../../builder/wizard.css'
 import BuilderApp from '../../builder/BuilderApp'
 import Base from '../../layouts/Base.astro'
 
@@ -10,13 +11,33 @@ const examples = [...creation.matchAll(/^\*\*([A-Z][a-z]+):\*\* \*(.+)\*$/gm)].m
   group: m[1] ?? '',
   items: (m[2] ?? '').split(', '),
 }))
+
+/* Each creation step's own words, and each trait's, for the builder's detail pane. */
+const steps = Object.fromEntries(
+  creation
+    .split(/^### Step /m)
+    .slice(1)
+    .map((part) => [
+      part.match(/^\d+/)?.[0] ?? '',
+      part
+        .replace(/^\d+\s*/, '')
+        .split('EXAMPLE EXPERIENCES')[0]
+        ?.trim() ?? '',
+    ]),
+)
+const traits = Object.fromEntries(
+  [...creation.matchAll(/^- \*\*(\w+)\*\* (\(Use it to .+)$/gm)].map((m) => [
+    (m[1] ?? '').toLowerCase(),
+    m[2] ?? '',
+  ]),
+)
 ---
 <Base
   wide
   title="Character builder"
   description="Build and play a Daggerheart™ Compatible character from the System Reference Document 2.0, saved in your browser."
 >
-  <BuilderApp client:only="react" examples={examples}>
+  <BuilderApp client:only="react" examples={examples} notes={{ steps, traits }}>
     <p slot="fallback" class="muted">Loading the builder…</p>
   </BuilderApp>
 </Base>

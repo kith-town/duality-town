@@ -492,7 +492,7 @@ export default function Sheet({ c }: { c: Character }) {
               d={d}
               shut={short('primary')}
               fold={() => open('primary')}
-              change={href.build(c.id, 'gear')}
+              change={href.build(c.id, 'primary')}
             />
             <WeaponSlot
               slot="Secondary"
@@ -500,7 +500,7 @@ export default function Sheet({ c }: { c: Character }) {
               d={d}
               shut={short('secondary')}
               fold={() => open('secondary')}
-              change={href.build(c.id, 'gear')}
+              change={href.build(c.id, 'secondary')}
               empty={
                 d.primary?.burden === 'Two-Handed'
                   ? `${d.primary.name} takes both hands`
@@ -511,7 +511,7 @@ export default function Sheet({ c }: { c: Character }) {
               d={d}
               shut={short('armor')}
               fold={() => open('armor')}
-              change={href.build(c.id, 'gear')}
+              change={href.build(c.id, 'armor')}
             />
           </div>
           <Inventory c={c} d={d} play={play} />

@@ -8,7 +8,9 @@ import ancestriesJson from 'daggerheart-reference/data/ancestries.json'
 import armorJson from 'daggerheart-reference/data/armor.json'
 import classesJson from 'daggerheart-reference/data/classes.json'
 import communitiesJson from 'daggerheart-reference/data/communities.json'
+import consumablesJson from 'daggerheart-reference/data/consumables.json'
 import domainCardsJson from 'daggerheart-reference/data/domain-cards.json'
+import domainsJson from 'daggerheart-reference/data/domains.json'
 import subclassesJson from 'daggerheart-reference/data/subclasses.json'
 import weaponsJson from 'daggerheart-reference/data/weapons.json'
 
@@ -23,10 +25,25 @@ export type Armor = Entity<'armor'>
 export const CLASSES = classesJson as unknown as Class[]
 export const SUBCLASSES = subclassesJson as unknown as Subclass[]
 /** Ancestries a character can take: Elemental Kin is only the heading for its four kinds. */
-export const ANCESTRIES = (ancestriesJson as unknown as Ancestry[]).filter(
-  (a) => a.features.length === 2,
-)
+export const ANCESTRIES = (ancestriesJson as unknown as Ancestry[])
+  .filter((a) => a.features.length === 2)
+  .sort((a, b) => a.name.localeCompare(b.name))
 export const COMMUNITIES = communitiesJson as unknown as Community[]
+/** What each domain is, in the SRD's first sentence about it. */
+export const DOMAIN_GLOSS: Record<string, string> = Object.fromEntries(
+  (domainsJson as unknown as Entity<'domains'>[]).map((x) => [
+    x.slug,
+    x.description.match(/^.*?\.(\*\*)?(?=\s|$)/)?.[0] ?? '',
+  ]),
+)
+const consumable = (slug: string) =>
+  (consumablesJson as unknown as { slug: string; text: string }[]).find((x) => x.slug === slug)
+    ?.text ?? ''
+/** What each starting potion does, in the SRD's words. */
+export const POTION_RULE = {
+  health: consumable('minor-health-potion'),
+  stamina: consumable('minor-stamina-potion'),
+}
 export const DOMAIN_CARDS = domainCardsJson as unknown as DomainCard[]
 export const WEAPONS = weaponsJson as unknown as Weapon[]
 export const ARMOR = armorJson as unknown as Armor[]

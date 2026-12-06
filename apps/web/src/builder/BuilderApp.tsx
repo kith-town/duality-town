@@ -5,7 +5,7 @@
  */
 import { useState } from 'react'
 import { signIn } from '../lib/auth/session'
-import Builder, { type ExampleGroup } from './Builder'
+import Builder, { type ExampleGroup, type SrdNotes } from './Builder'
 import { type Character, derive, REQUIRED_STEPS, stepsDone } from './character'
 import LevelUp from './LevelUp'
 import { cap, Track } from './marks'
@@ -13,7 +13,13 @@ import Sheet from './Sheet'
 import { createCharacter, deleteCharacter, href, useCharacters, useRoute } from './store'
 import { type SyncStatus, useSyncStatus } from './sync'
 
-export default function BuilderApp({ examples }: { examples: ExampleGroup[] }) {
+export default function BuilderApp({
+  examples,
+  notes,
+}: {
+  examples: ExampleGroup[]
+  notes?: SrdNotes
+}) {
   const characters = useCharacters()
   const route = useRoute()
   // Read here, not in the roster, so a sheet opened by its link syncs too.
@@ -32,10 +38,10 @@ export default function BuilderApp({ examples }: { examples: ExampleGroup[] }) {
     )
   // Levelling up needs a finished level 1 character: send an unfinished one to its builder.
   if (route.view === 'level' && stepsDone(c) < REQUIRED_STEPS.length)
-    return <Builder c={c} step={undefined} examples={examples} />
+    return <Builder c={c} step={undefined} examples={examples} notes={notes} />
   if (route.view === 'level') return <LevelUp key={`${c.id}-${c.levels.length}`} c={c} />
   return route.view === 'build' ? (
-    <Builder c={c} step={route.step} examples={examples} />
+    <Builder c={c} step={route.step} examples={examples} notes={notes} />
   ) : (
     <Sheet key={c.id} c={c} />
   )
