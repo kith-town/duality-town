@@ -1,0 +1,190 @@
+/**
+ * Running an encounter from one screen: Fear, the party's defences, each
+ * adversary's HP and Stress, the environment, countdowns.
+ */
+import { useState } from 'react'
+import { Track } from '../builder/marks'
+import { useCharacters } from '../builder/store'
+import { Countdowns } from './CampaignsApp'
+import { type Campaign, type Combatant, type Encounter, MAX_FEAR } from './campaign'
+import { findAdversary, findEnvironment, TYPE_COLOR } from './data'
+import { setTable } from './EncounterView'
+import { INTENSITY } from './encounter'
+import { AdversaryCard, Bubble, EnvironmentCard, FearTrack, Head } from './parts'
+import { resolve } from './party'
+import { href, updateCampaign } from './store'
+
+export default function RunView({ c, e }: { c: Campaign; e: Encounter }) {
+  const characters = useCharacters()
+  const pcs = c.party.map((m) => resolve(m, characters))
+  const env = findEnvironment(e.environment)
+  const [open, setOpen] = useState<Record<string, boolean>>({})
+  const [envShut, setEnvShut] = useState(true)
+  const intensity = INTENSITY.find((i) => i.key === e.intensity)
+
+  const setE = (change: (e: Encounter) => Encounter) =>
+    updateCampaign(c.id, (x) => ({
+      ...x,
+      encounters: x.encounters.map((y) => (y.id === e.id ? change(y) : y)),
+    }))
+  const table = e.table.length ? e.table : setTable(e)
+  const setC = (key: string, p: Partial<Combatant>) =>
+    setE((x) => ({
+      ...x,
+      status: 'running',
+      table: (x.table.length ? x.table : table).map((t) => (t.key === key ? { ...t, ...p } : t)),
+    }))
+
+  const standing = table.filter((t) => {
+    const a = findAdversary(t.slug)
+    const max = t.size > 1 || a?.type === 'Minion' ? t.size : (a?.hp ?? 0)
+    return max === 0 || t.hp < max
+  }).length
+
+  return (
+    <div className="camp run">
+      <header className="camp-bar">
+        <a className="camp-back" href={href.encounter(c.id, e.id)} aria-label="Back to the builder">
+          ‹
+        </a>
+        <div className="camp-bar-name">
+          <span className="camp-name static">{e.name || 'Encounter'}</span>
+          <span className="camp-pitch-static">
+            {c.name || 'Untitled campaign'} · {intensity?.label} scene, spend {intensity?.fear} Fear
+          </span>
+        </div>
+        <div className="run-fear">
+          <span className="run-fear-label">
+            Fear <b>{c.fear}</b>/{MAX_FEAR}
+          </span>
+          <FearTrack
+            value={c.fear}
+            onChange={(fear) => updateCampaign(c.id, (x) => ({ ...x, fear }))}
+          />
+        </div>
+        <Bubble value={standing} label="Standing" sub={`of ${table.length}`} />
+        <button
+          type="button"
+          className="btn"
+          onClick={() => {
+            setE((x) => ({ ...x, status: 'done' }))
+            window.location.hash = href.campaign(c.id)
+          }}
+        >
+          End
+        </button>
+      </header>
+
+      {pcs.length > 0 && (
+        <section className="run-party" aria-label="Party">
+          {pcs.map((p) => (
+            <div key={p.member.id} className="run-pc">
+              <b>{p.name}</b>
+              {p.evasion !== undefined ? (
+                <span title="Evasion: an attack roll that meets it hits">
+                  Evasion <b>{p.evasion}</b>
+                </span>
+              ) : (
+                <span className="muted">Level {p.level}</span>
+              )}
+              {p.major !== undefined && (
+                <span title="Damage thresholds: Major / Severe">
+                  Thr {p.major}/{p.severe}
+                </span>
+              )}
+              {p.hp && <Track kind="hp" label="HP" value={p.hp.value} max={p.hp.max} />}
+              {p.stress && (
+                <Track kind="stress" label="Stress" value={p.stress.value} max={p.stress.max} />
+              )}
+            </div>
+          ))}
+        </section>
+      )}
+
+      <div className="run-cols">
+        <section className="run-table" aria-label="Adversaries">
+          <Head aside={`${standing} standing`}>Adversaries</Head>
+          <div className="run-grid">
+            {table.map((t) => {
+              const a = findAdversary(t.slug)
+              if (!a) return null
+              const minion = a.type === 'Minion'
+              const hpMax = minion ? t.size : (a.hp ?? 0)
+              const down = hpMax > 0 && t.hp >= hpMax
+              const n = table.filter((x) => x.slug === t.slug).length
+              return (
+                <div
+                  key={t.key}
+                  className={`run-card${down ? ' down' : ''}`}
+                  style={{ '--c': TYPE_COLOR[a.type] } as React.CSSProperties}
+                >
+                  <AdversaryCard
+                    a={
+                      minion
+                        ? { ...a, name: `${a.name} ×${t.size}` }
+                        : n > 1
+                          ? { ...a, name: `${a.name} ${t.key.split('-').pop()}` }
+                          : a
+                    }
+                    partySize={e.partySize}
+                    short
+                    shut={!open[t.key]}
+                    fold={() => setOpen((o) => ({ ...o, [t.key]: !o[t.key] }))}
+                  />
+                  <div className="run-tracks">
+                    {hpMax > 0 && (
+                      <div className="run-track">
+                        <span>{minion ? 'Defeated' : 'HP'}</span>
+                        <Track
+                          kind="hp"
+                          label={minion ? 'Minions defeated' : 'Hit Points'}
+                          value={t.hp}
+                          max={hpMax}
+                          onChange={(hp) => setC(t.key, { hp })}
+                        />
+                      </div>
+                    )}
+                    {!!a.stress && (
+                      <div className="run-track">
+                        <span>Stress</span>
+                        <Track
+                          kind="stress"
+                          label="Stress"
+                          value={t.stress}
+                          max={a.stress}
+                          onChange={(stress) => setC(t.key, { stress })}
+                        />
+                      </div>
+                    )}
+                    <p className="run-line">
+                      <b>Diff {a.difficulty}</b> · {a.thresholds.major ?? '–'}/
+                      {a.thresholds.severe ?? '–'} · <b>ATK {a.attack.modifier}</b>{' '}
+                      {a.attack.damage}
+                    </p>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+          {table.length === 0 && (
+            <p className="camp-empty static">
+              No adversaries yet. <a href={href.encounter(c.id, e.id)}>Build the encounter</a>
+            </p>
+          )}
+        </section>
+        <section className="run-side" aria-label="Scene">
+          {env && (
+            <>
+              <Head>Environment</Head>
+              <EnvironmentCard e={env} shut={envShut} fold={() => setEnvShut((x) => !x)} />
+            </>
+          )}
+          <Head aside={c.countdowns.length || undefined}>Countdowns</Head>
+          <Countdowns c={c} compact />
+          <Head>Notes</Head>
+          <p className="run-notes">{e.notes || 'No notes for this encounter.'}</p>
+        </section>
+      </div>
+    </div>
+  )
+}

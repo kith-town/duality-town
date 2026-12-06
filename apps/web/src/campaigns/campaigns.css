@@ -1,0 +1,1091 @@
+/* Campaigns: the GM's side of the working sheet. Same tokens, card frame, section headers
+   and marks as the Builder (builder.css loads first). Corners are squircles, never pills:
+   8px on bars and chips, the card frame's 12px on cards. */
+
+.camp,
+.camp-list,
+.camp-missing {
+  font-size: 0.9rem;
+  line-height: 1.4;
+  --tint: rgb(232 195 106 / 0.22);
+}
+:where(.camp, .camp-list) :where(button, input, textarea, select) {
+  font: inherit;
+  color: inherit;
+}
+.camp :focus-visible,
+.camp-list :focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 1px;
+}
+.camp-bar :focus-visible {
+  outline-color: var(--gold);
+}
+.camp .pane-head,
+.camp-list .pane-head {
+  border-radius: 8px;
+  margin-top: 0.6rem;
+}
+.camp .pane-head:first-child {
+  margin-top: 0;
+}
+.camp input:not([type="checkbox"]),
+.camp select,
+.camp textarea {
+  min-height: 30px;
+  padding: 0.15rem 0.45rem;
+  border: 1.5px solid var(--rule);
+  border-radius: 6px;
+  background: var(--paper-raised);
+}
+.camp textarea {
+  width: 100%;
+  min-height: 4.5rem;
+  resize: vertical;
+}
+.mini.gold,
+.btn.gold {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--plum);
+}
+.mini:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.mini small {
+  margin-left: 0.2rem;
+  opacity: 0.75;
+}
+
+/* ---- The bar: a plum name bar like the sheet's ---- */
+.camp-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding: 0.5rem 0.7rem 0.5rem 0.35rem;
+  margin-bottom: 0.6rem;
+  border-radius: var(--radius);
+  background: var(--plum);
+  color: var(--plum-tint);
+}
+.camp-back {
+  padding: 0 0.4rem;
+  color: var(--plum-tint);
+  font-size: 1.6rem;
+  line-height: 1;
+  text-decoration: none;
+}
+.camp-bar-name {
+  flex: 1 1 16rem;
+  display: grid;
+  min-width: 0;
+}
+.camp .camp-bar .camp-name,
+.camp-name.static {
+  min-height: 0;
+  padding: 0 0.2rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--paper-raised);
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+.camp .camp-bar .camp-pitch,
+.camp-pitch-static {
+  min-height: 0;
+  padding: 0 0.2rem;
+  border: 0;
+  background: transparent;
+  color: var(--plum-tint);
+  font-size: 0.82rem;
+}
+.camp-bar input::placeholder {
+  color: color-mix(in srgb, var(--plum-tint) 60%, transparent);
+}
+.camp .camp-bar input:focus {
+  background: rgb(255 255 255 / 0.08);
+}
+.camp-bar-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+}
+
+/* A stat bubble: round on the left, a squircle on the right; a small sign. */
+.bubble {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--paper-raised);
+}
+.bubble-num {
+  display: inline-grid;
+  grid-auto-flow: column;
+  align-items: center;
+  place-content: center;
+  min-width: 2.1rem;
+  height: 2.1rem;
+  padding: 0 0.35rem 0 0.45rem;
+  border: 2px solid var(--gold);
+  border-radius: 999px 8px 8px 999px;
+  color: var(--gold);
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.bubble.gold .bubble-num {
+  background: var(--gold);
+  color: var(--plum);
+}
+.bubble-num .sign {
+  margin-right: 0.05rem;
+  font-size: 0.55em;
+}
+.bubble-label {
+  display: grid;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--paper-raised);
+}
+.bubble-label small {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--plum-tint);
+}
+.stepper .step-btns {
+  display: grid;
+}
+.stepper .step-btns button {
+  border: 0;
+  background: none;
+  padding: 0 0.2rem;
+  color: var(--gold);
+  font-size: 0.7rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.stepper .step-btns button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* ---- Fear: plum diamonds (Hope is gold, Fear is plum) ---- */
+.fear {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.5rem;
+}
+.fear .mark-hope.on {
+  fill: var(--plum);
+}
+.fear.big .mark {
+  width: 24px;
+  height: 24px;
+}
+.fear-btns {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+.camp-bar .fear .mark {
+  fill: transparent;
+  stroke: var(--plum-tint);
+}
+.camp-bar .fear .mark-hope.on {
+  fill: var(--gold);
+  stroke: var(--gold);
+}
+.camp-fear {
+  display: grid;
+  justify-items: start;
+  gap: 0.35rem;
+  padding: 0.4rem 0.1rem;
+}
+
+/* ---- Campaign list ---- */
+.camp-list .title-row {
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+.camp-list .title-row .btn {
+  margin-left: auto;
+}
+.camp-start {
+  display: grid;
+  justify-items: start;
+  gap: 0.6rem;
+  max-width: 46rem;
+  padding: 1rem 1.1rem;
+  border: 2px dashed var(--plum-tint);
+  border-radius: var(--radius);
+}
+.camp-start p {
+  margin: 0;
+}
+.camp-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.5rem;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.camp-steps li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.5rem;
+  counter-increment: step;
+}
+.camp-steps li::before {
+  content: counter(step);
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 999px 8px 8px 999px;
+  background: var(--plum);
+  color: var(--gold);
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+}
+.camp-steps span {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+.camp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 0.75rem;
+}
+.camp-card {
+  display: flex;
+  flex-direction: column;
+  border: 2px solid var(--plum);
+  border-radius: 12px;
+  background: var(--paper-raised);
+  box-shadow: 0 6px 14px -10px rgb(36 26 51 / 0.45);
+}
+.camp-card-head {
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 9px 9px 0 0;
+  background: var(--plum);
+  color: #fff;
+  text-decoration: none;
+}
+.camp-card-title {
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  padding: 0.25rem 0;
+}
+.camp-card-title b {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  text-transform: uppercase;
+}
+.camp-card-title small {
+  overflow: hidden;
+  font-size: 0.72rem;
+  color: var(--plum-tint);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.camp-card-body {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.5rem 0.65rem;
+  justify-items: start;
+}
+.camp-card-line {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+.camp-card-foot {
+  display: flex;
+  gap: 0.3rem;
+  justify-content: flex-end;
+  padding: 0.25rem 0.55rem 0.3rem;
+  border-top: 1px solid var(--rule);
+}
+.camp-fine {
+  margin-top: 1rem;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+/* ---- Campaign dashboard ---- */
+.camp-cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  align-items: start;
+}
+.camp-col {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.camp-empty {
+  display: block;
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  border: 1.5px dashed var(--plum-tint);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  text-align: center;
+  cursor: pointer;
+}
+button.camp-empty:hover {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+.camp-empty.static {
+  cursor: default;
+  text-align: left;
+}
+.camp-level {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.camp-level input {
+  width: 4rem;
+}
+
+/* Party rows */
+.party {
+  display: grid;
+  gap: 0.3rem;
+}
+.pc-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.25rem 0.3rem;
+  border-bottom: 1px solid var(--rule);
+}
+.pc-level {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.8rem;
+  height: 1.8rem;
+  border: 2px solid var(--plum);
+  border-radius: 999px 8px 8px 999px;
+  color: var(--plum);
+  font-family: var(--font-heading);
+  font-size: 1rem;
+}
+.pc-name {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+  line-height: 1.2;
+}
+.pc-name b,
+.pc-name a {
+  font-weight: 700;
+}
+.pc-name small {
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+.pc-stat {
+  display: grid;
+  justify-items: center;
+  line-height: 1.1;
+}
+.pc-stat b {
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  color: var(--plum);
+}
+.pc-stat small {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.camp .pc-level-input {
+  width: 3.4rem;
+}
+.party-add,
+.cd-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.party-add input:first-child,
+.cd-add input:first-child {
+  flex: 1 1 8rem;
+}
+.party-add input[type="number"],
+.cd-add input[type="number"] {
+  width: 3.6rem;
+}
+.cd-loop {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.78rem;
+}
+
+/* Countdowns */
+.countdowns {
+  display: grid;
+  gap: 0.35rem;
+}
+.countdown {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.35rem 0.45rem;
+  border: 1.5px solid var(--rule);
+  border-left: 5px solid var(--plum);
+  border-radius: 8px;
+  background: var(--paper-raised);
+}
+.countdown.k-progress {
+  border-left-color: var(--teal);
+}
+.countdown.k-consequence {
+  border-left-color: #a3261f;
+}
+.countdown.k-long-term {
+  border-left-color: var(--gold);
+}
+.countdown.done {
+  background: var(--tint);
+}
+.cd-top {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.cd-num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 999px 8px 8px 999px;
+  background: var(--plum);
+  color: var(--gold);
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+}
+.cd-name {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+  line-height: 1.2;
+}
+.cd-name small {
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+}
+.cd-boxes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  max-width: 8rem;
+}
+.cd-boxes i {
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid var(--plum);
+  border-radius: 3px;
+}
+.cd-boxes i.on {
+  background: var(--plum);
+}
+.cd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+}
+.cd-actions .mini {
+  min-height: 22px;
+  padding: 0 0.35rem;
+  font-size: 0.66rem;
+}
+
+/* Encounter rows */
+.enc-list {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.enc-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding-right: 0.4rem;
+  border: 2px solid var(--plum);
+  border-radius: 12px;
+  background: var(--paper-raised);
+  overflow: hidden;
+}
+.enc-row.s-running {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px var(--tint);
+}
+.enc-row.s-done {
+  opacity: 0.7;
+}
+.enc-row-main {
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+.enc-row .pcard-banner,
+.camp-card .pcard-banner {
+  margin: 0;
+  border-radius: 0;
+  background: var(--plum);
+  color: #fff;
+  padding: 0.2rem 0.4rem;
+}
+.camp-card .pcard-banner {
+  margin: -0.2rem 0 -0.2rem -0.5rem;
+  border-radius: 9px 0 0 0;
+  background: rgb(0 0 0 / 0.28);
+}
+.enc-row-title {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  padding: 0.3rem 0;
+  line-height: 1.2;
+}
+.enc-row-title b {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  text-transform: uppercase;
+  color: var(--plum);
+}
+.enc-row-title small {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+.bp-chip {
+  align-self: center;
+  padding: 0.05rem 0.45rem;
+  border: 1.5px solid var(--plum);
+  border-radius: 8px;
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  color: var(--plum);
+  white-space: nowrap;
+}
+.bp-chip small {
+  font-family: var(--font-body);
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+.bp-chip.over {
+  border-color: #a3261f;
+  color: #a3261f;
+}
+.enc-row-status {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+/* Sessions and NPCs */
+.sessions,
+.npcs {
+  display: grid;
+  gap: 0.4rem;
+}
+.session,
+.npc {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.4rem;
+  border: 1.5px solid var(--rule);
+  border-radius: 8px;
+  background: var(--paper-raised);
+}
+.session-top,
+.npc-top {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.session-num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 999px 8px 8px 999px;
+  background: var(--plum);
+  color: var(--gold);
+  font-family: var(--font-heading);
+}
+.session-title,
+.npc-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+}
+.camp .session textarea {
+  min-height: 3rem;
+}
+.npc-diff {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+.npc-diff small {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.camp .npc-diff input {
+  width: 3.4rem;
+}
+
+/* ---- Encounter builder ---- */
+.enc-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(19rem, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+}
+.enc-browse,
+.enc-side {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.enc-side {
+  position: sticky;
+  top: 0.5rem;
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.filters input[type="search"] {
+  flex: 1 1 12rem;
+}
+.seg {
+  display: inline-flex;
+  border: 1.5px solid var(--plum);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.seg.wrap {
+  flex-wrap: wrap;
+}
+.camp .seg button {
+  min-height: 28px;
+  padding: 0 0.6rem;
+  border: 0;
+  border-left: 1.5px solid var(--plum);
+  background: var(--paper-raised);
+  color: var(--plum);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.camp .seg button:first-child {
+  border-left: 0;
+}
+.camp .seg button.on {
+  background: var(--plum);
+  color: var(--gold);
+}
+.camp .seg button small {
+  opacity: 0.8;
+}
+.type-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.type-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 26px;
+  padding: 0 0.25rem 0 0.5rem;
+  border: 1.5px solid var(--c);
+  border-radius: 8px;
+  background: var(--paper-raised);
+  color: color-mix(in srgb, var(--c) 70%, var(--ink));
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.type-chip small {
+  display: grid;
+  place-items: center;
+  min-width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--c) 18%, transparent);
+  font-size: 0.65rem;
+}
+.type-chip.on {
+  background: color-mix(in srgb, var(--c) 70%, var(--ink));
+  color: #fff;
+}
+.type-chip.on small {
+  background: rgb(255 255 255 / 0.25);
+}
+.adv-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr));
+  gap: 0.4rem;
+  align-items: start;
+}
+.adv-list .pcard:not(.shut) {
+  grid-column: 1 / -1;
+}
+.pcard .pcard-use.mini {
+  border-color: #fff;
+  background: rgb(255 255 255 / 0.92);
+}
+
+/* Battle Points: one squircle cell per point. */
+.bp-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.bp-bar i {
+  flex: 1 0 14px;
+  max-width: 26px;
+  height: 14px;
+  border: 1.5px solid var(--plum);
+  border-radius: 4px;
+  background: var(--paper-raised);
+}
+.bp-bar i.on {
+  background: var(--gold);
+  border-color: color-mix(in srgb, var(--gold) 60%, var(--plum));
+}
+.bp-bar i.over {
+  background: #a3261f;
+  border-color: #a3261f;
+}
+.adjust {
+  display: grid;
+  gap: 0.25rem;
+}
+.adj-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 0.8rem;
+}
+.adj-row span:not(.auto-tag) {
+  flex: 1;
+}
+.adj-row b {
+  font-family: var(--font-heading);
+  color: var(--plum);
+}
+.auto-tag {
+  padding: 0 0.3rem;
+  border-radius: 4px;
+  background: var(--paper-sunk);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.roster-lines {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.roster-lines li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 32px;
+  padding: 0.1rem 0 0.1rem 0.45rem;
+  border-left: 4px solid var(--c);
+  border-bottom: 1px solid var(--rule);
+}
+.rl-type {
+  width: 4.6rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--c) 70%, var(--ink));
+}
+.rl-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+}
+.rl-name:hover {
+  text-decoration: underline;
+}
+.rl-name small {
+  color: var(--ink-muted);
+}
+.rl-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+}
+.rl-count b {
+  min-width: 1.4rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.rl-cost {
+  min-width: 2rem;
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  text-align: right;
+  color: var(--plum);
+}
+.enc-warn {
+  margin: 0;
+  padding: 0.3rem 0.5rem;
+  border-radius: 8px;
+  background: #f7dcd8;
+  color: #7c1d17;
+  font-size: 0.8rem;
+}
+.enc-warn.soft {
+  background: var(--tint);
+  color: var(--ink-soft);
+}
+.camp .env-pick {
+  width: 100%;
+}
+
+/* Stat blocks inside cards */
+.sb-desc {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-flavour);
+  font-style: italic;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+.sb-motives,
+.sb-attack,
+.sb-exp {
+  margin: 0.15rem 0;
+}
+.sb-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.9rem;
+  margin: 0.3rem 0;
+  padding: 0.25rem 0.4rem;
+  border-radius: 6px;
+  background: var(--paper-sunk);
+}
+.sb-stats div {
+  display: flex;
+  gap: 0.3rem;
+  align-items: baseline;
+}
+.sb-stats dt {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.sb-stats dd {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  color: var(--plum);
+}
+.sb-features {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 0.35rem;
+}
+.sb-feature .md p {
+  margin: 0;
+}
+
+/* ---- Running an encounter ---- */
+.run-fear {
+  display: grid;
+  gap: 0.15rem;
+}
+.run-fear-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--paper-raised);
+}
+.run-fear-label b {
+  color: var(--gold);
+  font-size: 0.9rem;
+}
+.run-party {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+}
+.run-pc {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.6rem;
+  padding: 0.3rem 0.55rem;
+  border: 1.5px solid var(--plum);
+  border-radius: 8px;
+  background: var(--paper-raised);
+  font-size: 0.8rem;
+}
+.run-party .run-pc .mark {
+  width: 14px;
+  height: 14px;
+}
+.run-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(17rem, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+}
+.run-table,
+.run-side {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.run-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
+  gap: 0.5rem;
+  align-items: start;
+}
+.run-card {
+  display: grid;
+  border-radius: 12px;
+  background: var(--paper-raised);
+}
+.run-card .pcard.shut {
+  border-radius: 12px 12px 0 0;
+}
+.run-card .pcard.shut .pcard-head {
+  border-radius: 9px 9px 0 0;
+}
+.run-tracks {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.35rem 0.55rem 0.4rem;
+  border: 2px solid color-mix(in srgb, var(--c) 55%, var(--ink));
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+}
+.run-card .pcard:not(.shut) {
+  border-radius: 12px 12px 0 0;
+  border-bottom: 0;
+}
+.run-track {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.run-track .track {
+  flex: 1;
+  min-width: 0;
+}
+.run-track > span {
+  width: 3.8rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.run-line {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+.run-card.down {
+  opacity: 0.5;
+}
+.run-card.down .pcard-title h3 {
+  text-decoration: line-through;
+}
+.run-notes {
+  margin: 0;
+  white-space: pre-wrap;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 1100px) {
+  .camp-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 860px) {
+  .camp-cols,
+  .enc-cols,
+  .run-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .enc-side {
+    position: static;
+    order: -1;
+  }
+  .camp .camp-bar .camp-name,
+  .camp-name.static {
+    font-size: 1.3rem;
+  }
+}
