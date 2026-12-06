@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro'
+import { OFFICIAL_GROUPS, OFFICIAL_PAGES } from '../lib/official'
+---
+<Base title="Official downloads" description="Free official PDFs for printing: the SRD, character sheets, cards and more, on daggerheart.com.">
+  <header class="page-head">
+    <nav class="crumbs"><a href="/">Reference</a></nav>
+    <div class="title-row">
+      <h1>Official downloads</h1>
+      <span class="count">free PDFs from Darrington Press</span>
+    </div>
+    <p class="lede">
+      For the table, print the real thing. These links go straight to the free files on{' '}
+      <a href={OFFICIAL_PAGES.downloads} target="_blank" rel="noopener">daggerheart.com</a>; Duality.town doesn't
+      host or change them. Check the{' '}
+      <a href={OFFICIAL_PAGES.downloads} target="_blank" rel="noopener">downloads page</a> and the{' '}
+      <a href={OFFICIAL_PAGES.srd} target="_blank" rel="noopener">SRD page</a> for newer editions.
+    </p>
+  </header>
+  <div class="downloads">
+    {OFFICIAL_GROUPS.map((g) => (
+      <section class="box" id={g.id}>
+        <h2 class="box-label dl-head">{g.title}</h2>
+        <ul class="box-body dl-list">
+          {g.files.map((f) => (
+            <li>
+              <a href={f.url} target="_blank" rel="noopener">{f.title}<span aria-hidden="true"> ↗</span></a>
+              <small>{f.note}</small>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</Base>
+
+<style>
+  .dl-head {
+    margin: 0;
+  }
+  .lede {
+    max-width: 44rem;
+    margin: 0.4rem 0 0;
+    color: var(--ink-soft);
+  }
+  .downloads {
+    columns: 22rem;
+    column-gap: 1rem;
+    margin-top: 1rem;
+  }
+  .downloads > .box {
+    break-inside: avoid;
+    margin: 0 0 1rem;
+  }
+  .dl-list {
+    list-style: none;
+    padding: 0;
+  }
+  .dl-list li {
+    display: flex;
+    flex-direction: column;
+    padding: 0.45rem 0.85rem;
+    border-top: 1px solid var(--rule);
+  }
+  .dl-list li:first-child {
+    border-top: 0;
+  }
+  .dl-list a {
+    font-weight: 600;
+  }
+  .dl-list small {
+    color: var(--ink-muted);
+  }
+</style>
