@@ -1075,19 +1075,31 @@ function ClassStep({ c, d, set: _set }: StepProps) {
                     card the {cls.name} cannot use. You can undo it.
                   </p>
                 )}
-                <ClassCard cls={cls} />
-                <h2 className="wz-sub">
-                  Domains <small>where your cards come from</small>
-                </h2>
-                {cls.domains.map((x) => (
-                  <p key={x} className="wz-prose wz-domain">
-                    <DomainIcon domain={x} /> <Md inline text={DOMAIN_GLOSS[x] ?? cap(x)} />
-                  </p>
-                ))}
-                <details className="wz-more">
-                  <summary>About the {cls.name}</summary>
-                  <p>{cls.description}</p>
-                </details>
+                <div className="wz-class-top">
+                  <ClassCard cls={cls} />
+                  <div className="wz-view-col">
+                    <Sets
+                      items={[
+                        ['Evasion', cls.startingEvasion],
+                        ['Hit Points', cls.startingHitPoints],
+                        ['Stress', BASE_STRESS],
+                        ['Hope', START_HOPE],
+                      ]}
+                    />
+                    <h2 className="wz-sub">
+                      Domains <small>where your cards come from</small>
+                    </h2>
+                    {cls.domains.map((x) => (
+                      <p key={x} className="wz-prose wz-domain">
+                        <DomainIcon domain={x} /> <Md inline text={DOMAIN_GLOSS[x] ?? cap(x)} />
+                      </p>
+                    ))}
+                    <details className="wz-more">
+                      <summary>About the {cls.name}</summary>
+                      <p>{cls.description}</p>
+                    </details>
+                  </div>
+                </div>
               </div>
               {subs.map((s) => {
                 const on = chosen && c.subclass === s.slug
@@ -1178,18 +1190,6 @@ function ClassCard({ cls }: { cls: Class }) {
           <b>Class item.</b> {cls.classItems}.
         </p>
       </PlayCard>
-      <Sets
-        items={[
-          ['Evasion', cls.startingEvasion],
-          ['Hit Points', cls.startingHitPoints],
-          ['Stress', BASE_STRESS],
-          ['Hope', START_HOPE],
-        ]}
-      />
-      <p className="wz-prose">
-        An attack must roll your <b>Evasion</b> or higher to hit you. A <b>Spellcast</b> trait is
-        the one a subclass rolls for its magic.
-      </p>
     </>
   )
 }
