@@ -218,27 +218,19 @@ function summary(page: Page, c: Character, d: Derived): string {
  */
 function usePeek() {
   const [peek, setPeek] = useState<string | null>(null)
-  const timer = useRef<number | undefined>(undefined)
-  const last = useRef({ x: 0, y: 0, dx: 0, dy: 0 })
-  useEffect(() => () => window.clearTimeout(timer.current), [])
+  /** Where the index was scrolled to when a view opened, to come back to. */
+  const from = useRef({ id: '', el: 0, win: 0 })
   return {
     peek,
-    track(e: { clientX: number; clientY: number }) {
-      const p = last.current
-      last.current = { x: e.clientX, y: e.clientY, dx: e.clientX - p.x, dy: e.clientY - p.y }
-    },
-    hover(id: string) {
-      const { dx, dy } = last.current
-      const towardPane = dx > 1 && Math.abs(dy) < dx * 2.5
-      window.clearTimeout(timer.current)
-      timer.current = window.setTimeout(() => setPeek(id), towardPane ? 380 : 110)
-    },
+    from,
     now(id: string | null) {
-      window.clearTimeout(timer.current)
+      if (id && !peek)
+        from.current = {
+          id,
+          el: document.querySelector('.wz-scroll')?.scrollTop ?? 0,
+          win: window.scrollY,
+        }
       setPeek(id)
-    },
-    rest() {
-      window.clearTimeout(timer.current)
     },
   }
 }
@@ -287,10 +279,6 @@ type FrameCtx = {
   sheetHref: string
   navSum: string
   notes: { step: string; title: string; text: string }[]
-  /** Narrow screens: the detail pane is a sheet over the page, opened from a row. */
-  sheetMode: boolean
-  sheetOpen: boolean
-  openSheet: (open: boolean) => void
   /** True once the player has moved between pages: a new page then takes the focus. */
   moved: boolean
   dense: boolean
@@ -310,136 +298,135 @@ type Notice = { text: string; undo?: Partial<Character> }
 type Inspect = {
   /** "Class", "Ancestry": the kind of thing shown. */
   kind: string
-  /** Chosen already, a preview of something else, or neither (a page with no pick). */
+  /** The name of the thing being read. */
+  title?: string
+  /** Chosen already, or being read before choosing. */
   status?: 'chosen' | 'preview'
   body: ReactNode
-  /** Take the previewed thing, from the pane. */
+  /** Take the thing being read. */
   choose?: { label: string; run: () => void }
 }
 
-/** The detail pane: a region beside the work, or a dialog over it on a narrow screen. */
-function Pane({ sheet, open, children }: { sheet: boolean; open: boolean; children: ReactNode }) {
-  return sheet ? (
-    <div
-      className={`wz-insp${open ? ' open' : ''}`}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Details"
-    >
-      {children}
-    </div>
-  ) : (
-    <aside className="wz-insp" aria-label="Details">
-      {children}
-    </aside>
-  )
-}
-
 /**
- * A page: its title and one line of rule, the work area (which scrolls on its
- * own), the detail pane and the Back and Next buttons, each in a fixed place.
+ * A page is one thing to look at: its index (a title, a line of rule and the
+ * list, which scrolls on its own), or one entry of that list read in full, with
+ * Select and the way back. Back and Next keep their place under both.
  */
 function PageFrame({
   title,
   rule,
   tools,
   insp,
+  aside,
   peek,
   children,
 }: {
   title: string
   rule: ReactNode
   tools?: ReactNode
-  insp: Inspect
+  /** The entry a row opens, read in full in place of the index. */
+  insp?: Inspect
+  /** What the page has to say beyond its list, set under it. */
+  aside?: ReactNode
   peek?: Peek
   children: ReactNode
 }) {
   const f = useContext(Frame)
   const heading = useRef<HTMLHeadingElement>(null)
-  const closer = useRef<HTMLButtonElement>(null)
+  const back = useRef<HTMLButtonElement>(null)
+  const scroll = useRef<HTMLDivElement>(null)
   const moved = f?.moved
   useEffect(() => {
     if (moved) heading.current?.focus({ preventScroll: true })
   }, [moved])
-  const open = !!f?.sheetMode && !!f.sheetOpen
-  const openSheet = f?.openSheet
-  // The sheet is a dialog: it takes the focus, Escape shuts it, the page behind holds still.
-  useEffect(() => {
-    if (!open) return
-    const opener = document.activeElement as HTMLElement | null
-    closer.current?.focus()
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && openSheet?.(false)
-    const was = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    window.addEventListener('keydown', key)
-    // Everything behind the sheet is out of reach until it shuts.
-    const behind = [
-      ...document.querySelectorAll<HTMLElement>('.wz-top, .wz-rail, .wz-main, .wz-nav'),
-    ]
-    for (const el of behind) el.inert = true
-    return () => {
-      document.body.style.overflow = was
-      window.removeEventListener('keydown', key)
-      for (const el of behind) el.inert = false
-      if (opener?.isConnected) opener.focus({ preventScroll: true })
+  const viewing = !!insp && !!peek?.peek
+  const shut = peek?.now
+  const from = peek?.from
+  const was = useRef(false)
+  // A view opens at its top with the way back in reach; the index comes back where it was left.
+  useLayoutEffect(() => {
+    const el = scroll.current
+    if (viewing) {
+      if (el) el.scrollTop = 0
+      const top = (el?.getBoundingClientRect().top ?? 0) + window.scrollY
+      if (window.scrollY > top) window.scrollTo(0, Math.max(0, top - 120))
+      back.current?.focus({ preventScroll: true })
+    } else if (was.current && from) {
+      if (el) el.scrollTop = from.current.el
+      window.scrollTo(0, from.current.win)
+      const row = [...(el?.querySelectorAll<HTMLElement>('.mx-row') ?? [])].find(
+        (x) => x.dataset.id === from.current.id,
+      )
+      row?.querySelector<HTMLElement>('button.mx-pick')?.focus({ preventScroll: true })
     }
-  }, [open, openSheet])
+    was.current = viewing
+  }, [viewing, from])
+  useEffect(() => {
+    if (!viewing) return
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && shut?.(null)
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [viewing, shut])
   if (!f) return null
-  const close = () => f.openSheet(false)
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: the pointer's path only times a preview
-    <div className="wz-work" onMouseMove={peek?.track} onMouseLeave={() => peek?.now(null)}>
-      <section className="wz-main" aria-label={title}>
-        <header className="wz-head">
-          <h1 ref={heading} tabIndex={-1}>
-            {title}
-          </h1>
-          <p>{rule}</p>
-          {tools && <div className="wz-tools">{tools}</div>}
-        </header>
-        <div className="wz-scroll">{children}</div>
-      </section>
-      {open && <button type="button" className="wz-veil" aria-label="Close" onClick={close} />}
-      <Pane sheet={f.sheetMode} open={open}>
-        <header className="wz-insp-head">
-          <span className="wz-kind">{insp.kind}</span>
-          {insp.status && (
-            <span className={`wz-status ${insp.status}`}>
-              {insp.status === 'chosen' ? 'Chosen' : 'Preview'}
-            </span>
-          )}
-          {insp.choose && (
+    <div className="wz-work">
+      <section className="wz-main" aria-label={viewing ? (insp.title ?? insp.kind) : title}>
+        {viewing ? (
+          <header className="wz-head">
             <button
               type="button"
-              className="mini wz-choose"
-              onClick={() => {
-                insp.choose?.run()
-                close()
-              }}
+              className="btn ghost wz-back"
+              ref={back}
+              onClick={() => shut?.(null)}
             >
-              {insp.choose.label}
+              ‹ Back
             </button>
+            <h1>{insp.title ?? insp.kind}</h1>
+            <p>{insp.kind}</p>
+            <div className="wz-tools">
+              {insp.choose ? (
+                <button type="button" className="btn wz-select" onClick={insp.choose.run}>
+                  {insp.choose.label}
+                </button>
+              ) : (
+                insp.status === 'chosen' && (
+                  <span className="btn wz-select on" role="status">
+                    Selected ✓
+                  </span>
+                )
+              )}
+            </div>
+          </header>
+        ) : (
+          <header className="wz-head">
+            <h1 ref={heading} tabIndex={-1}>
+              {title}
+            </h1>
+            <p>{rule}</p>
+            {tools && <div className="wz-tools">{tools}</div>}
+          </header>
+        )}
+        <div className={viewing ? 'wz-scroll wz-reading' : 'wz-scroll'} ref={scroll}>
+          {viewing ? (
+            <div className="wz-view-body">{insp.body}</div>
+          ) : (
+            <>
+              {children}
+              {(aside || f.notes.length > 0) && (
+                <div className="wz-aside">
+                  {aside}
+                  {f.notes.map((note) => (
+                    <details key={note.step} className="wz-srd">
+                      <summary>From the SRD: {note.title}</summary>
+                      <Md text={note.text} />
+                    </details>
+                  ))}
+                </div>
+              )}
+            </>
           )}
-          <button
-            type="button"
-            className="wz-close"
-            aria-label="Close details"
-            ref={closer}
-            onClick={close}
-          >
-            ×
-          </button>
-        </header>
-        <div className="wz-insp-body">
-          {insp.body}
-          {f.notes.map((note) => (
-            <details key={note.step} className="wz-srd">
-              <summary>From the SRD: {note.title}</summary>
-              <Md text={note.text} />
-            </details>
-          ))}
         </div>
-      </Pane>
+      </section>
       <nav className="wz-nav" aria-label="Pages">
         {f.prev ? (
           <a className="btn ghost" href={href.build(f.id, f.prev)}>
@@ -484,16 +471,15 @@ type Row = {
   /** What sits where the mark would be, on a row that is not itself a choice. */
   lead?: ReactNode
   onPick?: () => void
+  /** Chosen where it stands: the row says all there is to read. */
+  direct?: boolean
   /** The name cell first, then one per column after it. */
   cells: ReactNode[]
 }
 
 const STOPS = 'button.mx-pick:not(:disabled), button.mx-cell:not(:disabled)'
 /** The same, with the info button where it shows: the keyboard's way to a row's details. */
-const stopsOf = (row: Element) =>
-  [...row.querySelectorAll<HTMLElement>(`${STOPS}, button.mx-info`)].filter(
-    (b) => !b.matches('.mx-info') || b.offsetParent !== null,
-  )
+const stopsOf = (row: HTMLElement) => [...row.querySelectorAll<HTMLElement>(STOPS)]
 
 /**
  * The one selection matrix. A row is an option; its first cell is the button
@@ -521,7 +507,8 @@ function Matrix({
   /** grid-template-columns for the wide layout, name column first. */
   tpl: string
   rows: Row[]
-  peek: Peek
+  /** With it, a row opens to be read in full; without, a row is chosen where it stands. */
+  peek?: Peek
   /** Short rules text in each row; off, text runs as long as it is. */
   dense?: boolean
   /** How many lines "short" is for this list. */
@@ -532,8 +519,8 @@ function Matrix({
   /** Rows that say everything themselves: no info button. */
   plain?: boolean
 }) {
-  const f = useContext(Frame)
   const box = useRef<HTMLDivElement>(null)
+  const act = (row: Row) => (peek && !plain && !row.direct ? () => peek.now(row.id) : row.onPick)
   const [tab, setTab] = useState<string | null>(null)
   const open = rows.filter((r) => !r.disabled)
   const home = open.find((r) => r.id === tab)?.id ?? open.find((r) => r.state)?.id ?? open[0]?.id
@@ -548,7 +535,7 @@ function Matrix({
   })
   const onKey = (e: React.KeyboardEvent) => {
     const at = e.target as HTMLElement
-    if (!at.matches?.(`${STOPS}, button.mx-info`)) return
+    if (!at.matches?.(STOPS)) return
     const row = at.closest<HTMLElement>('.mx-row')
     const area = at.closest('.wz-scroll') ?? box.current
     if (!row || !area) return
@@ -602,11 +589,9 @@ function Matrix({
           key={row.id}
           data-id={row.id}
           className={`mx-row${row.state ? ` ${row.state}` : ''}${row.disabled ? ' off' : ''}${
-            peek.peek === row.id ? ' peek' : ''
-          }${row.onPick ? ' pickable' : ''}`}
-          onMouseEnter={() => peek.hover(row.id)}
-          onMouseLeave={peek.rest}
-          onClick={row.disabled ? undefined : row.onPick}
+            row.onPick ? ' pickable' : ''
+          }${row.onPick && peek && !plain && !row.direct ? ' opens' : ''}`}
+          onClick={row.disabled ? undefined : act(row)}
         >
           <div className="mx-c c-name">
             {row.onPick ? (
@@ -616,10 +601,9 @@ function Matrix({
                 aria-pressed={row.state === 'on' ? true : row.state === 'part' ? 'mixed' : false}
                 aria-disabled={row.disabled}
                 disabled={row.disabled}
-                onFocus={() => peek.now(row.id)}
                 onClick={(e) => {
                   e.stopPropagation()
-                  row.onPick?.()
+                  act(row)?.()
                 }}
               >
                 <Mark kind="hope" on={!!row.state} />
@@ -630,21 +614,6 @@ function Matrix({
                 {row.lead}
                 <span className="mx-name">{row.cells[0]}</span>
               </span>
-            )}
-            {!plain && (
-              <button
-                type="button"
-                className="mx-info"
-                aria-label={`About ${row.label}`}
-                tabIndex={-1}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  peek.now(row.id)
-                  f?.openSheet(true)
-                }}
-              >
-                i
-              </button>
             )}
           </div>
           {cols.map((col, i) => (
@@ -665,7 +634,6 @@ function CellPick({
   disabled,
   label,
   onPick,
-  onPeek,
   className,
   children,
 }: {
@@ -673,7 +641,6 @@ function CellPick({
   disabled?: boolean
   label?: string
   onPick: () => void
-  onPeek?: () => void
   className?: string
   children: ReactNode
 }) {
@@ -683,8 +650,6 @@ function CellPick({
       className={`mx-cell${className ? ` ${className}` : ''}`}
       aria-pressed={on}
       disabled={disabled}
-      onFocus={onPeek}
-      onMouseEnter={onPeek}
       onClick={(e) => {
         e.stopPropagation()
         onPick()
@@ -759,14 +724,9 @@ export default function Builder({
   const skip = (p: Page | undefined, dir: 1 | -1): Page | undefined =>
     p === 'secondary' && noOffhand(c) ? PAGES[PAGES.indexOf(p) + dir] : p
   const props = { c, d, set }
-  const sheetMode = useMedia('(max-width: 1100px)')
-  const [sheetOpen, openSheet] = useState(false)
   const [dense, setDense] = useDense()
   const [toast, setToast] = useState<Notice | null>(null)
   const first = useRef(page)
-  useEffect(() => {
-    if (!sheetMode) openSheet(false)
-  }, [sheetMode])
   const [moved, setMoved] = useState(false)
 
   // The work area fills the window below the site's header, so only it scrolls.
@@ -784,7 +744,6 @@ export default function Builder({
   // A new page starts shut, said and at its top; the strip of pages keeps the current one in view.
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the page changes
   useEffect(() => {
-    openSheet(false)
     if (page !== first.current) setMoved(true)
     const el = rail.current?.querySelector<HTMLElement>('[aria-current]')
     const strip = rail.current
@@ -815,9 +774,6 @@ export default function Builder({
         ? [{ step: n, title: text.match(/^\*\*(.+?)\.?\*\*/)?.[1] ?? `Step ${n}`, text }]
         : []
     }),
-    sheetMode,
-    sheetOpen,
-    openSheet,
     moved,
     dense,
     setDense,
@@ -1033,22 +989,17 @@ function ClassStep({ c, d, set: _set }: StepProps) {
   const f = useContext(Frame)
   const pk = usePeek()
   const [asking, setAsking] = useState<string | null>(null)
+  const cls = find.class(pk.peek)
   /** Take a class, and with it a subclass when one was clicked. */
-  const take = (cls: string, subclass?: string) => {
-    if (c.levels.length > 0 && c.class !== cls && asking !== cls) {
-      setAsking(cls)
-      f?.say(
-        `Choose ${find.class(cls)?.name} again to confirm: every level above 1 and its cards will be lost.`,
-      )
-      return pk.now(subclass ? `${cls}/${subclass}` : cls)
-    }
+  const take = (slug: string, subclass?: string) => {
+    if (c.levels.length > 0 && c.class !== slug && asking !== slug) return setAsking(slug)
     setAsking(null)
     f?.act((x) => {
-      const next = setClass(x, cls)
+      const next = setClass(x, slug)
       return subclass && next.subclass !== subclass ? { ...next, subclass } : next
     }, classCost)
-    pk.now(subclass ? `${cls}/${subclass}` : cls)
   }
+
   const rows: Row[] = CLASSES.map((k) => {
     const subs = SUBCLASSES.filter((s) => s.class === k.slug)
     const mine = c.class === k.slug
@@ -1057,7 +1008,7 @@ function ClassStep({ c, d, set: _set }: StepProps) {
       id: k.slug,
       label: k.name,
       state: mine ? (c.subclass ? 'on' : 'part') : undefined,
-      onPick: () => take(k.slug),
+      onPick: () => pk.now(k.slug),
       cells: [
         <>
           {k.name}
@@ -1072,12 +1023,9 @@ function ClassStep({ c, d, set: _set }: StepProps) {
         k.startingEvasion,
         k.startingHitPoints,
         ...subs.map((s) => (
-          <CellPick
+          <span
             key={s.slug}
-            on={mine && c.subclass === s.slug}
-            label={`${k.name} with the subclass`}
-            onPick={() => take(k.slug, s.slug)}
-            onPeek={() => pk.hover(`${k.slug}/${s.slug}`)}
+            className={mine && c.subclass === s.slug ? 'wz-subcell on' : 'wz-subcell'}
           >
             <span className="mx-cell-name" title={s.name}>
               {s.name}
@@ -1085,120 +1033,101 @@ function ClassStep({ c, d, set: _set }: StepProps) {
             <small>
               {s.spellcastTrait ? `Spellcast ${cap(s.spellcastTrait)}` : 'No Spellcast'}
             </small>
-          </CellPick>
+          </span>
         )),
       ],
     }
   })
 
-  const [peekClass, peekSub] = (pk.peek ?? '').split('/')
-  const cls = find.class(peekClass ?? null) ?? d.cls
   const subs = SUBCLASSES.filter((s) => s.class === cls?.slug)
   const chosen = !!cls && cls.slug === c.class
-  // Resting on a subclass cell brings its card to the top of the pane.
-  const subRef = useRef<HTMLDivElement>(null)
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the previewed subclass changes
-  useEffect(() => {
-    const body = document.querySelector<HTMLElement>('.wz-insp-body')
-    const card = subRef.current
-    if (!body) return
-    // Scroll the pane alone: scrollIntoView would move the window too.
-    body.scrollTop =
-      peekSub && card
-        ? card.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - 4
-        : 0
-  }, [peekClass, peekSub])
   const atStake =
     !chosen && (c.cards.length > 0 || c.classItem !== null || c.background.some((a) => a?.trim()))
   return (
     <PageFrame
       title="Class and subclass"
-      rule="A class sets your domains, Evasion and Hit Points. Pick a subclass and its class comes with it."
+      rule="A class sets your domains, Evasion and Hit Points. Open one to read it in full and select it."
       peek={pk}
-      insp={{
-        kind: 'Class',
-        status: cls ? (chosen ? 'chosen' : 'preview') : undefined,
-        choose:
-          cls && !chosen
-            ? { label: `Choose ${cls.name}`, run: () => take(cls.slug, peekSub) }
-            : undefined,
-        body: cls ? (
-          <>
-            {c.levels.length > 0 && (
-              <p className="notice inline" role="status">
-                {asking
-                  ? `Choose ${find.class(asking)?.name} again to confirm: every level above 1 and its cards will be lost.`
-                  : `This character is level ${d.level}. A different class takes them back to level 1.`}
-              </p>
-            )}
-            {atStake && c.class && (
-              <p className="wz-warn">
-                Changing class leaves behind your class item, your story answers and any domain card
-                the {cls.name} cannot use. You can undo it.
-              </p>
-            )}
-            <ClassCard cls={cls} />
-            <h2 className="wz-sub">
-              Subclass <small>choose one</small>
-            </h2>
-            {subs.map((s) => {
-              const on = chosen && c.subclass === s.slug
-              return (
-                <div
-                  key={s.slug}
-                  ref={s.slug === peekSub ? subRef : undefined}
-                  className="wz-anchor"
-                >
-                  <PlayCard
-                    color={`var(--domain-${cls.domains[0]})`}
-                    color2={`var(--domain-${cls.domains[1] ?? cls.domains[0]})`}
-                    banner={{ label: 'Stage', value: 'I' }}
-                    name={s.name}
-                    href={`/subclasses/${s.slug}/`}
-                    type="Subclass · Foundation"
-                    badge={s.spellcastTrait ? `Spellcast ${cap(s.spellcastTrait)}` : undefined}
-                    badgeTitle="Spellcast trait"
-                    page={s.source.page}
-                    on={on}
-                    foot={
-                      <button
-                        type="button"
-                        className={on ? 'mini on' : 'mini'}
-                        aria-pressed={on}
-                        onClick={() => {
-                          take(cls.slug, s.slug)
-                          f?.openSheet(false)
-                        }}
-                      >
-                        {on ? 'Chosen ✓' : `Choose ${s.name}`}
-                      </button>
-                    }
-                  >
-                    <p className="flavour">{s.description}</p>
-                    <Features list={s.foundation} />
-                  </PlayCard>
-                </div>
-              )
-            })}
-            <h2 className="wz-sub">
-              Domains <small>where your cards come from</small>
-            </h2>
-            {cls.domains.map((x) => (
-              <p key={x} className="wz-prose wz-domain">
-                <DomainIcon domain={x} /> <Md inline text={DOMAIN_GLOSS[x] ?? cap(x)} />
-              </p>
-            ))}
-            <details className="wz-more">
-              <summary>About the {cls.name}</summary>
-              <p>{cls.description}</p>
-            </details>
-          </>
-        ) : (
-          <Empty>
-            Hover a class to read it here: its features, both subclasses and what it starts with.
-          </Empty>
-        ),
-      }}
+      insp={
+        cls && {
+          kind: `Class · ${cls.domains.map(cap).join(' and ')}`,
+          title: cls.name,
+          status: chosen ? 'chosen' : 'preview',
+          choose: chosen
+            ? undefined
+            : {
+                label: asking === cls.slug ? 'Confirm' : 'Select',
+                run: () => take(cls.slug),
+              },
+          body: (
+            <div className="wz-view">
+              <div className="wz-view-col">
+                {c.levels.length > 0 && !chosen && (
+                  <p className="notice inline" role="status">
+                    {asking
+                      ? 'Select again to confirm: every level above 1 and its cards will be lost.'
+                      : `This character is level ${d.level}. A different class takes them back to level 1.`}
+                  </p>
+                )}
+                {atStake && c.class && (
+                  <p className="wz-warn">
+                    Changing class leaves behind your class item, your story answers and any domain
+                    card the {cls.name} cannot use. You can undo it.
+                  </p>
+                )}
+                <ClassCard cls={cls} />
+                <h2 className="wz-sub">
+                  Domains <small>where your cards come from</small>
+                </h2>
+                {cls.domains.map((x) => (
+                  <p key={x} className="wz-prose wz-domain">
+                    <DomainIcon domain={x} /> <Md inline text={DOMAIN_GLOSS[x] ?? cap(x)} />
+                  </p>
+                ))}
+                <details className="wz-more">
+                  <summary>About the {cls.name}</summary>
+                  <p>{cls.description}</p>
+                </details>
+              </div>
+              {subs.map((s) => {
+                const on = chosen && c.subclass === s.slug
+                return (
+                  <div key={s.slug} className="wz-view-col">
+                    <h2 className="wz-sub">
+                      Subclass <small>choose one</small>
+                    </h2>
+                    <PlayCard
+                      color={`var(--domain-${cls.domains[0]})`}
+                      color2={`var(--domain-${cls.domains[1] ?? cls.domains[0]})`}
+                      banner={{ label: 'Stage', value: 'I' }}
+                      name={s.name}
+                      href={`/subclasses/${s.slug}/`}
+                      type="Subclass · Foundation"
+                      badge={s.spellcastTrait ? `Spellcast ${cap(s.spellcastTrait)}` : undefined}
+                      badgeTitle="Spellcast trait"
+                      page={s.source.page}
+                      on={on}
+                      foot={
+                        <button
+                          type="button"
+                          className={on ? 'mini on' : 'mini'}
+                          aria-pressed={on}
+                          onClick={() => take(cls.slug, s.slug)}
+                        >
+                          {on ? 'Selected ✓' : `Select ${s.name}`}
+                        </button>
+                      }
+                    >
+                      <p className="flavour">{s.description}</p>
+                      <Features list={s.foundation} />
+                    </PlayCard>
+                  </div>
+                )
+              })}
+            </div>
+          ),
+        }
+      }
     >
       <Matrix
         label="Classes"
@@ -1209,8 +1138,8 @@ function ClassStep({ c, d, set: _set }: StepProps) {
           { head: 'Domains', kind: 'tag' },
           { head: 'Eva', kind: 'num', label: 'Evasion', show: true },
           { head: 'HP', kind: 'num', label: 'HP', show: true },
-          { head: 'Subclass', kind: 'cell' },
-          { head: 'Subclass', kind: 'cell' },
+          { head: 'Subclass', kind: 'text' },
+          { head: 'Subclass', kind: 'text' },
         ]}
         rows={rows}
         peek={pk}
@@ -1326,16 +1255,14 @@ function AncestryStep({ c, d, set }: StepProps) {
   return (
     <PageFrame
       title="Ancestry"
-      rule="Choose a name to take both of its features. For a Mixed Ancestry, choose the first feature of one and the second feature of another."
+      rule="Open an ancestry to read and select it. For a Mixed Ancestry, pick the first feature of one and the second feature of another."
       tools={<Density />}
       peek={pk}
       insp={{
         kind: 'Ancestry',
+        title: shown?.name,
         status: shown ? (whole ? 'chosen' : 'preview') : d.ancestryName ? 'chosen' : undefined,
-        choose:
-          shown && !whole
-            ? { label: `Choose ${shown.name}`, run: () => takeBoth(shown.slug) }
-            : undefined,
+        choose: shown && !whole ? { label: 'Select', run: () => takeBoth(shown.slug) } : undefined,
         body: shown ? (
           <>
             <PlayCard
@@ -1411,7 +1338,7 @@ function AncestryStep({ c, d, set }: StepProps) {
   )
 }
 
-function CommunityStep({ c, d, set }: StepProps) {
+function CommunityStep({ c, set }: StepProps) {
   const f = useContext(Frame)
   const pk = usePeek()
   const rows: Row[] = COMMUNITIES.map((k) => ({
@@ -1425,7 +1352,7 @@ function CommunityStep({ c, d, set }: StepProps) {
       <span className="mx-text mx-aside">{k.adjectives.join(', ')}</span>,
     ],
   }))
-  const shown = find.community(pk.peek) ?? d.community
+  const shown = find.community(pk.peek)
   const chosen = !!shown && shown.slug === c.community
   return (
     <PageFrame
@@ -1435,11 +1362,12 @@ function CommunityStep({ c, d, set }: StepProps) {
       peek={pk}
       insp={{
         kind: 'Community',
+        title: shown?.name,
         status: shown ? (chosen ? 'chosen' : 'preview') : undefined,
         choose:
           shown && !chosen
             ? {
-                label: `Choose ${shown.name}`,
+                label: 'Select',
                 run: () => set((x) => ({ ...x, community: shown.slug })),
               }
             : undefined,
@@ -1508,7 +1436,6 @@ function useSuggested(c: Character) {
 
 function TraitsStep({ c, d, set, traitNotes }: StepProps & { traitNotes: Record<string, string> }) {
   const f = useContext(Frame)
-  const pk = usePeek()
   const left = traitsLeft(c)
   const { sug, matches, apply } = useSuggested(c)
   const blank = TRAITS.every((t) => c.traits[t] === null)
@@ -1559,7 +1486,6 @@ function TraitsStep({ c, d, set, traitNotes }: StepProps & { traitNotes: Record<
       ],
     }
   })
-  const shown = TRAITS.find((t) => t === pk.peek)
   return (
     <PageFrame
       title="Traits"
@@ -1594,51 +1520,34 @@ function TraitsStep({ c, d, set, traitNotes }: StepProps & { traitNotes: Record<
           <Density />
         </>
       }
-      peek={pk}
-      insp={{
-        kind: 'Suggested spread',
-        body: (
-          <>
-            {shown && (
-              <div className="wz-trait-note">
-                <h2 className="wz-sub">
-                  {cap(shown)} <small>{TRAIT_VERBS[shown]}</small>
-                </h2>
-                <p className="wz-prose">{note(shown)}</p>
-              </div>
-            )}
+      aside={
+        <>
+          <h2 className="wz-sub">Suggested spread</h2>
+          <p className="wz-prose">
+            Duality.town’s own suggestion, worked out from this build. It is not an official spread.{' '}
+            {sug.fromBuild
+              ? 'The highest values go to the trait your primary weapon attacks with and to your Spellcast trait, then to traits your features name.'
+              : 'Nothing chosen yet points at a trait, so this is a general spread.'}
+          </p>
+          <ul className="wz-suggested">
+            {[...TRAITS]
+              .sort((a, b) => sug.traits[b] - sug.traits[a])
+              .map((t) => (
+                <li key={t} className={c.traits[t] === sug.traits[t] ? 'same' : undefined}>
+                  <b>{signed(sug.traits[t])}</b>
+                  <span>{cap(t)}</span>
+                  <small>{sug.reasons[t].join(', ') || 'nothing in this build uses it yet'}</small>
+                </li>
+              ))}
+          </ul>
+          {!d.primary && (
             <p className="wz-prose">
-              Duality.town’s own suggestion, worked out from this build. It is not an official
-              spread.{' '}
-              {sug.fromBuild
-                ? 'The highest values go to the trait your primary weapon attacks with and to your Spellcast trait, then to traits your features name.'
-                : 'Nothing chosen yet points at a trait, so this is a general spread.'}
+              No primary weapon yet. A weapon attacks with the trait it names, so the suggestion
+              will follow the one you choose: the Primary page offers it again.
             </p>
-            <ul className="wz-suggested">
-              {[...TRAITS]
-                .sort((a, b) => sug.traits[b] - sug.traits[a])
-                .map((t) => (
-                  <li
-                    key={t}
-                    className={`${c.traits[t] === sug.traits[t] ? 'same' : ''}${shown === t ? ' peek' : ''}`}
-                  >
-                    <b>{signed(sug.traits[t])}</b>
-                    <span>{cap(t)}</span>
-                    <small>
-                      {sug.reasons[t].join(', ') || 'nothing in this build uses it yet'}
-                    </small>
-                  </li>
-                ))}
-            </ul>
-            {!d.primary && (
-              <p className="wz-prose">
-                No primary weapon yet. A weapon attacks with the trait it names, so the suggestion
-                will follow the one you choose: the Primary page offers it again.
-              </p>
-            )}
-          </>
-        ),
-      }}
+          )}
+        </>
+      }
     >
       <Matrix
         label="Traits"
@@ -1653,7 +1562,6 @@ function TraitsStep({ c, d, set, traitNotes }: StepProps & { traitNotes: Record<
           { head: '−1', kind: 'cell' },
         ]}
         rows={rows}
-        peek={pk}
         dense={f?.dense}
         lines={2}
         note={
@@ -1827,11 +1735,12 @@ function WeaponStep({ c, d, set, slot }: StepProps & { slot: 'primary' | 'second
       label: 'Nothing',
       state: !closed && c.secondary === null ? 'on' : undefined,
       disabled: closed,
+      direct: true,
       onPick: () => pick(null),
       cells: ['Nothing', '', '', '', <span className="mx-text">Leave your off hand free.</span>],
     })
-  const shownW = find.weapon(pk.peek) ?? (pk.peek ? undefined : find.weapon(held))
-  const shownUnarmed = pk.peek === UNARMED || (!pk.peek && held === UNARMED)
+  const shownW = find.weapon(pk.peek)
+  const shownUnarmed = pk.peek === UNARMED
   const sw =
     shownUnarmed && primary
       ? derive({ ...c, primary: UNARMED }).primary
@@ -1859,11 +1768,12 @@ function WeaponStep({ c, d, set, slot }: StepProps & { slot: 'primary' | 'second
       peek={pk}
       insp={{
         kind: primary ? 'Primary weapon' : 'Secondary weapon',
+        title: sw?.name,
         status: sw ? (chosen ? 'chosen' : 'preview') : undefined,
         choose:
           sw && !chosen && !closed
             ? {
-                label: `Choose ${sw.name}`,
+                label: 'Select',
                 run: () => pick(shownUnarmed ? UNARMED : (sw.slug ?? '')),
               }
             : undefined,
@@ -1984,7 +1894,7 @@ function ArmorStep({ c, d, set }: StepProps) {
   }))
   // Only armor has more to say than its row: other rows leave the pane on the armor.
   const peeked = pk.peek === UNARMORED || find.armor(pk.peek) ? pk.peek : null
-  const slug = peeked ?? c.armor
+  const slug = peeked
   const shown: Armor | undefined = find.armor(slug)
   const chosen = !!slug && slug === c.armor
   const w = slug ? worn(slug) : null
@@ -1996,11 +1906,12 @@ function ArmorStep({ c, d, set }: StepProps) {
       peek={pk}
       insp={{
         kind: 'Armor',
+        title: shown?.name ?? 'Unarmored',
         status: w ? (chosen ? 'chosen' : 'preview') : undefined,
         choose:
           w && slug && !chosen
             ? {
-                label: `Choose ${shown?.name ?? 'Unarmored'}`,
+                label: 'Select',
                 run: () => set((x) => ({ ...x, armor: slug })),
               }
             : undefined,
@@ -2148,27 +2059,24 @@ function ExperiencesStep({ c, d, set, examples }: StepProps & { examples: Exampl
     <PageFrame
       title="Experiences"
       rule="Two words or phrases for what your character has lived through, each at +2. Type your own or choose an example."
-      insp={{
-        kind: 'Experiences',
-        body: (
-          <>
+      aside={
+        <>
+          <p className="wz-prose">
+            When an Experience fits what you are doing, <b>spend a Hope</b> to add its modifier to
+            the roll.
+          </p>
+          <p className="wz-prose">
+            Keep each one narrow. “Lucky” fits every roll, so it is too broad; one that grants a
+            spell or a power is not an Experience.
+          </p>
+          {clank && (
             <p className="wz-prose">
-              When an Experience fits what you are doing, <b>spend a Hope</b> to add its modifier to
-              the roll.
+              <b>Purposeful Design.</b> As a Clank, mark the Experience that fits your purpose: it
+              is +3 for good.
             </p>
-            <p className="wz-prose">
-              Keep each one narrow. “Lucky” fits every roll, so it is too broad; one that grants a
-              spell or a power is not an Experience.
-            </p>
-            {clank && (
-              <p className="wz-prose">
-                <b>Purposeful Design.</b> As a Clank, mark the Experience that fits your purpose: it
-                is +3 for good.
-              </p>
-            )}
-          </>
-        ),
-      }}
+          )}
+        </>
+      }
     >
       <div className="exp-inputs">
         {[0, 1].map((i) => (
@@ -2265,12 +2173,12 @@ function CardsStep({ c, d, set }: StepProps) {
       ],
     }
   })
-  const shown = find.card(pk.peek) ?? find.card(c.cards[c.cards.length - 1] ?? null)
+  const shown = find.card(pk.peek)
   const chosen = !!shown && c.cards.includes(shown.slug)
   return (
     <PageFrame
       title="Domain cards"
-      rule="Two level 1 cards from your class’s domains, in any mix. Choose one again to put it back; a third replaces your earliest."
+      rule="Two level 1 cards from your class’s domains, in any mix. Open a card to read and select it; a third replaces your earliest."
       tools={
         <>
           <span className="wz-count">
@@ -2284,10 +2192,14 @@ function CardsStep({ c, d, set }: StepProps) {
       peek={pk}
       insp={{
         kind: 'Domain card',
+        title: shown?.name,
         status: shown ? (chosen ? 'chosen' : 'preview') : undefined,
         choose:
-          shown && !chosen && !fromLevels.includes(shown.slug)
-            ? { label: `Choose ${shown.name}`, run: () => set((x) => toggleCard(x, shown.slug)) }
+          shown && !fromLevels.includes(shown.slug)
+            ? {
+                label: chosen ? 'Put back' : 'Select',
+                run: () => set((x) => toggleCard(x, shown.slug)),
+              }
             : undefined,
         body: shown ? (
           <>
@@ -2362,47 +2274,41 @@ function StoryStep({ c, d, set }: StepProps) {
     <PageFrame
       title="Story"
       rule="Background questions and connections change no numbers. Answer them now, at the table, or not at all."
-      insp={{
-        kind: 'Your character',
-        body: (
-          <>
-            <Sets
-              text
-              items={[
-                ['Class', summary('class', c, d) || '—'],
-                [
-                  'Heritage',
-                  [d.ancestryName, d.community?.name].filter(Boolean).join(' · ') || '—',
-                ],
-                ['Traits', summary('traits', c, d) || '—'],
-                [
-                  'Gear',
-                  [d.primary?.name, d.secondary?.name, d.armor?.name].filter(Boolean).join(', ') ||
-                    '—',
-                ],
-                ['Experiences', summary('experiences', c, d) || '—'],
-                ['Cards', summary('cards', c, d) || '—'],
-              ]}
-            />
-            {open.length > 0 ? (
-              <>
-                <h2 className="wz-sub">Still to choose</h2>
-                <ul className="wz-open">
-                  {open.map((p) => (
-                    <li key={p}>
-                      <a href={href.build(c.id, p)}>{PAGE_LABEL[p]}</a>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : (
-              <p className="wz-prose">
-                Everything the SRD asks for is chosen. The sheet is ready to play from.
-              </p>
-            )}
-          </>
-        ),
-      }}
+      aside={
+        <>
+          <Sets
+            text
+            items={[
+              ['Class', summary('class', c, d) || '—'],
+              ['Heritage', [d.ancestryName, d.community?.name].filter(Boolean).join(' · ') || '—'],
+              ['Traits', summary('traits', c, d) || '—'],
+              [
+                'Gear',
+                [d.primary?.name, d.secondary?.name, d.armor?.name].filter(Boolean).join(', ') ||
+                  '—',
+              ],
+              ['Experiences', summary('experiences', c, d) || '—'],
+              ['Cards', summary('cards', c, d) || '—'],
+            ]}
+          />
+          {open.length > 0 ? (
+            <>
+              <h2 className="wz-sub">Still to choose</h2>
+              <ul className="wz-open">
+                {open.map((p) => (
+                  <li key={p}>
+                    <a href={href.build(c.id, p)}>{PAGE_LABEL[p]}</a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p className="wz-prose">
+              Everything the SRD asks for is chosen. The sheet is ready to play from.
+            </p>
+          )}
+        </>
+      }
     >
       {cls ? (
         <div className="two-col">
