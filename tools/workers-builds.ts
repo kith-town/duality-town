@@ -1,0 +1,103 @@
+#!/usr/bin/env bun
+/**
+ * workers-builds — the commands Cloudflare Workers Builds runs for the
+ * duality-town Worker, as SU-SRD's tools/workers-builds.ts. The dashboard
+ * holds one line per command, each a call to this file, so what a build does
+ * is reviewed here, in git:
+ *
+ *   duality-town   build    bun tools/workers-builds.ts build
+ *                  deploy   bun tools/workers-builds.ts deploy
+ *
+ * - `build`: the site's one build (`bun --filter web build`).
+ * - `deploy` (`main` only): the shared database's migrations first, so the
+ *   Worker never runs ahead of its tables, then `wrangler deploy`.
+ *
+ * Builds hold Cloudflare's build token (`CLOUDFLARE_API_TOKEN`, D1 Edit
+ * included); nothing here prints a secret. Setup: docs/ops/deploys.md.
+ *
+ * Usage: bun tools/workers-builds.ts <build|deploy>
+ */
+
+import { join, resolve } from 'node:path'
+
+const ROOT = resolve(import.meta.dir, '..')
+const WEB = join(ROOT, 'apps/web')
+
+/** The branch Workers Builds deploys to production. */
+export const PRODUCTION_BRANCH = 'main'
+
+/** The shared database (apps/web/wrangler.jsonc, binding SHARED). */
+export const DATABASE = 'dh-shared'
+
+type Env = Record<string, string | undefined>
+
+/** What the commands touch outside themselves, so the tests can stand in for it. */
+export type Shell = {
+  /** Run a command with the build's output; throws when it fails. */
+  run(cmd: string[], opts?: { cwd?: string }): void
+  /** A command's output, or null when it fails. */
+  read(cmd: string[]): string | null
+}
+
+/** The real one: Bun's processes, from the repo root. */
+export const SHELL: Shell = {
+  run(cmd, opts = {}) {
+    console.log(`$ ${cmd.join(' ')}`)
+    const proc = Bun.spawnSync(cmd, {
+      cwd: opts.cwd ?? ROOT,
+      env: process.env,
+      stdout: 'inherit',
+      stderr: 'inherit',
+    })
+    if (proc.exitCode !== 0) throw new Error(`${cmd.join(' ')} exited ${proc.exitCode}`)
+  },
+  read(cmd) {
+    const proc = Bun.spawnSync(cmd, { cwd: ROOT, stdout: 'pipe', stderr: 'pipe' })
+    return proc.exitCode === 0 ? proc.stdout.toString().trim() : null
+  },
+}
+
+/** The branch being built: Workers Builds names it, else git does. */
+export function branchOf(env: Env, sh: Shell): string {
+  const branch = env.WORKERS_CI_BRANCH || sh.read(['git', 'rev-parse', '--abbrev-ref', 'HEAD'])
+  if (!branch) throw new Error('could not tell which branch this is')
+  return branch
+}
+
+function build(env: Env, sh: Shell): void {
+  const sha = env.WORKERS_CI_COMMIT_SHA || sh.read(['git', 'rev-parse', 'HEAD']) || 'unknown'
+  console.log(`Building ${branchOf(env, sh)} at ${sha}`)
+  sh.run(['bun', '--filter', 'web', 'build'])
+}
+
+function deploy(env: Env, sh: Shell): void {
+  const branch = branchOf(env, sh)
+  if (branch !== PRODUCTION_BRANCH) {
+    throw new Error(`deploy runs only on ${PRODUCTION_BRANCH} (this is ${branch})`)
+  }
+  sh.run(['bunx', 'wrangler', 'd1', 'migrations', 'apply', DATABASE, '--remote'], { cwd: WEB })
+  sh.run(['bunx', 'wrangler', 'deploy'], { cwd: WEB })
+}
+
+const COMMANDS: Record<string, (env: Env, sh: Shell) => void> = { build, deploy }
+
+export function cli(
+  argv: readonly string[] = process.argv.slice(2),
+  env: Env = process.env,
+  sh: Shell = SHELL,
+): number {
+  const command = COMMANDS[argv[0] ?? '']
+  if (!command) {
+    console.error(`usage: bun tools/workers-builds.ts <${Object.keys(COMMANDS).join('|')}>`)
+    return 2
+  }
+  try {
+    command(env, sh)
+    return 0
+  } catch (error) {
+    console.error(`FATAL: ${(error as Error).message}`)
+    return 1
+  }
+}
+
+if (import.meta.main) process.exit(cli())

@@ -1,6 +1,6 @@
 /**
  * Committed `*.op.env` files hold only 1Password references (as SU-SRD's
- * op-env-files test), and the deploy workflow loads exactly those references.
+ * op-env-files test).
  */
 import { describe, expect, test } from 'bun:test'
 import { readdirSync, readFileSync } from 'node:fs'
@@ -35,11 +35,4 @@ describe('op.env files', () => {
         expect([key, value]).toEqual([key, expect.stringMatching(REF)])
     })
   }
-
-  test('deploy-cloudflare.yml loads the production references', () => {
-    const workflow = readFileSync(join(root, '.github/workflows/deploy-cloudflare.yml'), 'utf8')
-    const env = entries(readFileSync(join(root, 'ops/production.op.env'), 'utf8'))
-    for (const [key, value] of Object.entries(env)) expect(workflow).toContain(`${key}: ${value}`)
-    expect(workflow).not.toContain('secrets.CLOUDFLARE_')
-  })
 })
