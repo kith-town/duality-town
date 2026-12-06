@@ -15,6 +15,7 @@ import transformations from '../data/transformations.json'
 import weapons from '../data/weapons.json'
 import { COLLECTIONS, type CollectionName, type Entity } from './schemas'
 
+export * from './edition'
 export * from './schemas'
 
 const RAW: Record<CollectionName, unknown> = {

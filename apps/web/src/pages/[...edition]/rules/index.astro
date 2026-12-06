@@ -1,8 +1,10 @@
 ---
-import { all } from 'daggerheart-reference'
-import OfficialLink from '../../components/OfficialLink.astro'
-import Base from '../../layouts/Base.astro'
-import { OFFICIAL } from '../../lib/official'
+import OfficialLink from '../../../components/OfficialLink.astro'
+import Base from '../../../layouts/Base.astro'
+import { OFFICIAL } from '../../../lib/official'
+import { all, EDITION_SEGMENTS, ref } from '../../../lib/srd'
+
+export const getStaticPaths = () => EDITION_SEGMENTS.map((edition) => ({ params: { edition } }))
 
 const rules = all('rules')
 const chapters = [...new Set(rules.map((r) => r.chapter))].map((c) => ({
@@ -29,7 +31,7 @@ const chapters = [...new Set(rules.map((r) => r.chapter))].map((c) => ({
         <ol class="toc">
           {c.sections.map((r) => (
             <li>
-              <a href={`/rules/${r.slug}/`}>{r.name}</a>
+              <a href={ref('rules', r.slug)}>{r.name}</a>
               <span class="page">p. {r.source.page}</span>
             </li>
           ))}

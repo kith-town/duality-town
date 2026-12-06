@@ -1,8 +1,8 @@
 ---
-import { all } from 'daggerheart-reference'
 import DomainChip from '../components/DomainChip.astro'
 import Base from '../layouts/Base.astro'
 import { DOMAIN_SLUGS, GROUPS } from '../lib/collections'
+import { all, ref } from '../lib/srd'
 
 const rules = all('rules')
 const chapters = [...new Set(rules.map((r) => r.chapter))].map((c) => ({
@@ -26,7 +26,7 @@ const chapters = [...new Set(rules.map((r) => r.chapter))].map((c) => ({
         <ul class="box-body sections">
           {g.sections.map(({ collection, title, blurb }) => (
             <li>
-              <a href={`/${collection}/`}>{title}</a>
+              <a href={ref(collection)}>{title}</a>
               <span class="n">{all(collection).length}</span>
               <small>{blurb}</small>
             </li>
@@ -43,9 +43,9 @@ const chapters = [...new Set(rules.map((r) => r.chapter))].map((c) => ({
       <div class="box-label">Rules</div>
       <ul class="box-body sections">
         {chapters.map(({ chapter, first }) => (
-          <li><a href={first ? `/rules/${first.slug}/` : '/rules/'}>{chapter}</a></li>
+          <li><a href={first ? ref('rules', first.slug) : ref('rules')}>{chapter}</a></li>
         ))}
-        <li><a href="/rules/">All {rules.length} sections</a></li>
+        <li><a href={ref('rules')}>All {rules.length} sections</a></li>
         <li><a href="/downloads/">Official downloads to print</a></li>
       </ul>
     </section>

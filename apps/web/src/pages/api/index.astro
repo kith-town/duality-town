@@ -1,25 +1,56 @@
 ---
-import { all, COLLECTIONS, type CollectionName } from 'daggerheart-reference'
+import { all, COLLECTIONS, type CollectionName, EDITION, LICENSE } from 'daggerheart-reference'
 import Base from '../../layouts/Base.astro'
 
 const names = Object.keys(COLLECTIONS) as CollectionName[]
+const v = `/api/v1/${EDITION.version}`
 ---
 <Base title="API">
   <h1>API</h1>
   <p>
-    Every SRD collection as static JSON, the same data the site renders. Text fields are Markdown.
-    Every entity has a <code>slug</code> and a <code>source</code> (<code>book</code>, <code>page</code>).
-    The content is Public Game Content under the Darrington Press Community Gaming License: keep the
-    attribution in the footer of this page with anything you build from it.
+    Every SRD collection as static JSON, the same data the site renders, with a JSON Schema for
+    each. The path names the API version and then the SRD version the data comes from:
+    <code>{v}/</code> is {EDITION.book} ({EDITION.date}), and <code>/api/v1/latest/</code> is the
+    newest SRD version served. CORS is open; files are cached for an hour.
   </p>
+  <ul>
+    <li><a href="/api/v1/index.json"><code>/api/v1/index.json</code></a>: the SRD versions served.</li>
+    <li><a href={`${v}/index.json`}><code>{v}/index.json</code></a>: the manifest, with each collection's count, the sha256 of its items and its URLs, and the SRD file it was imported from.</li>
+    <li><code>{v}/&lt;collection&gt;.json</code>: the whole collection, in <code>items</code>.</li>
+    <li><code>{v}/&lt;collection&gt;.schema.json</code>: the JSON Schema of one item.</li>
+    <li><code>{v}/&lt;collection&gt;/&lt;slug&gt;.json</code>: one entity, in <code>item</code>.</li>
+  </ul>
+  <p>
+    Text fields are Markdown. Every entity has a <code>slug</code> and a <code>source</code>
+    (<code>book</code>, <code>page</code>). Within v1 and one SRD version a change only adds:
+    fields are never removed, renamed or retyped, and published slugs stay. A new SRD version gets
+    its own path beside this one.
+  </p>
+  <h2>License</h2>
+  <p>
+    The content is Public Game Content under the {LICENSE.name}, offered under that license and no
+    other terms. Every file carries a <code>license</code> object with the attribution: keep it with
+    anything you build from the data.
+  </p>
+  <p>{LICENSE.attribution}</p>
+  <p>{LICENSE.modifications}</p>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Collection</th><th>Entries</th><th>URL</th></tr></thead>
+      <thead><tr><th>Collection</th><th>Entries</th><th>Data</th><th>Schema</th></tr></thead>
       <tbody>
         {names.map((n) => (
-          <tr><td>{n}</td><td>{all(n).length}</td><td><a href={`/api/${n}.json`}><code>/api/{n}.json</code></a></td></tr>
+          <tr>
+            <td>{n}</td>
+            <td>{all(n).length}</td>
+            <td><a href={`${v}/${n}.json`}><code>{n}.json</code></a></td>
+            <td><a href={`${v}/${n}.schema.json`}><code>{n}.schema.json</code></a></td>
+          </tr>
         ))}
       </tbody>
     </table>
   </div>
+  <p>
+    The older unversioned files at <code>/api/&lt;collection&gt;.json</code> (a bare array) still
+    work but carry no version; use v1.
+  </p>
 </Base>

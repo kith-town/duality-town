@@ -1,22 +1,25 @@
 ---
-import { all, bySlug, type CollectionName, type Entity } from 'daggerheart-reference'
-import DomainCard from '../../components/DomainCard.astro'
-import DomainChip from '../../components/DomainChip.astro'
-import Features from '../../components/Features.astro'
-import Md from '../../components/Md.astro'
-import OfficialLink from '../../components/OfficialLink.astro'
-import Source from '../../components/Source.astro'
-import StatBlock from '../../components/StatBlock.astro'
-import Base from '../../layouts/Base.astro'
-import { cap, SECTIONS, sectionOf, TIER_LEVELS } from '../../lib/collections'
-import { OFFICIAL } from '../../lib/official'
+import type { CollectionName, Entity } from 'daggerheart-reference'
+import DomainCard from '../../../components/DomainCard.astro'
+import DomainChip from '../../../components/DomainChip.astro'
+import Features from '../../../components/Features.astro'
+import Md from '../../../components/Md.astro'
+import OfficialLink from '../../../components/OfficialLink.astro'
+import Source from '../../../components/Source.astro'
+import StatBlock from '../../../components/StatBlock.astro'
+import Base from '../../../layouts/Base.astro'
+import { cap, SECTIONS, sectionOf, TIER_LEVELS } from '../../../lib/collections'
+import { OFFICIAL } from '../../../lib/official'
+import { all, bySlug, EDITION_SEGMENTS, ref } from '../../../lib/srd'
 
 export function getStaticPaths() {
-  return SECTIONS.flatMap(({ collection }) =>
-    all(collection).map((entity) => ({
-      params: { collection, slug: entity.slug },
-      props: { collection, slug: entity.slug },
-    })),
+  return EDITION_SEGMENTS.flatMap((edition) =>
+    SECTIONS.flatMap(({ collection }) =>
+      all(collection).map((entity) => ({
+        params: { edition, collection, slug: entity.slug },
+        props: { collection, slug: entity.slug },
+      })),
+    ),
   )
 }
 
@@ -51,7 +54,7 @@ const description =
     : undefined
 ---
 <Base title={entity.name} description={description}>
-  <nav class="crumbs"><a href="/">Reference</a> / <a href={`/${collection}/`}>{section.title}</a></nav>
+  <nav class="crumbs"><a href="/">Reference</a> / <a href={ref(collection)}>{section.title}</a></nav>
   <h1>{entity.name}</h1>
   <div class="source-row">
     <Source source={entity.source} />
@@ -74,7 +77,7 @@ const description =
         <h2>Subclasses</h2>
         <ul class="tiles">
           {subclasses.map((s) => (
-            <li><a href={`/subclasses/${s.slug}/`}>{s.name}</a><span><Md text={s.description} inline /></span></li>
+            <li><a href={ref('subclasses', s.slug)}>{s.name}</a><span><Md text={s.description} inline /></span></li>
           ))}
         </ul>
         {cls.sections?.map((s) => (
@@ -112,7 +115,7 @@ const description =
 
   {sub && (
     <div class="detail">
-      <p>Subclass of <a href={`/classes/${sub.class}/`}>{parentClass?.name}</a>{sub.spellcastTrait && <> · Spellcast trait: <strong>{cap(sub.spellcastTrait)}</strong></>}</p>
+      <p>Subclass of <a href={ref('classes', sub.class)}>{parentClass?.name}</a>{sub.spellcastTrait && <> · Spellcast trait: <strong>{cap(sub.spellcastTrait)}</strong></>}</p>
       <Md text={sub.description} />
       <section class="box"><div class="box-label">Foundation</div><div class="box-body"><Features features={sub.foundation} /></div></section>
       <section class="box"><div class="box-label">Specialization</div><div class="box-body"><Features features={sub.specialization} /></div></section>
@@ -126,7 +129,7 @@ const description =
     <div class="detail">
       <p class="domain-hero"><DomainChip domain={domain.slug} link={false} /></p>
       <Md text={domain.description} />
-      <p>Classes: {domainClasses.map((c, i) => <>{i > 0 && ', '}<a href={`/classes/${c.slug}/`}>{c.name}</a></>)}</p>
+      <p>Classes: {domainClasses.map((c, i) => <>{i > 0 && ', '}<a href={ref('classes', c.slug)}>{c.name}</a></>)}</p>
       <h2>Cards</h2>
       <div class="card-grid">{domainCards.map((c) => <DomainCard card={c} />)}</div>
     </div>
@@ -151,7 +154,7 @@ const description =
       <Md text={heritage.description} />
       {'adjectives' in heritage && <p class="flavour">Often {heritage.adjectives.join(', ')}.</p>}
       {variants.length > 0 && (
-        <ul class="tiles">{variants.map((v) => <li><a href={`/ancestries/${v.slug}/`}>{v.name}</a></li>)}</ul>
+        <ul class="tiles">{variants.map((v) => <li><a href={ref('ancestries', v.slug)}>{v.name}</a></li>)}</ul>
       )}
       {heritage.features.length > 0 && (
         <section class="box"><div class="box-label">Features</div><div class="box-body"><Features features={heritage.features} /></div></section>
