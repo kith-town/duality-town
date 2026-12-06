@@ -1,0 +1,55 @@
+/**
+ * The SRD collections the builder reads, imported as JSON so the island does not
+ * pull zod or the collections it never shows (rules, adversaries, environments).
+ * The `reference` gate has already parsed every file against its schema.
+ */
+import type { Entity } from 'daggerheart-reference'
+import ancestriesJson from 'daggerheart-reference/data/ancestries.json'
+import armorJson from 'daggerheart-reference/data/armor.json'
+import classesJson from 'daggerheart-reference/data/classes.json'
+import communitiesJson from 'daggerheart-reference/data/communities.json'
+import domainCardsJson from 'daggerheart-reference/data/domain-cards.json'
+import subclassesJson from 'daggerheart-reference/data/subclasses.json'
+import weaponsJson from 'daggerheart-reference/data/weapons.json'
+
+export type Class = Entity<'classes'>
+export type Subclass = Entity<'subclasses'>
+export type Ancestry = Entity<'ancestries'>
+export type Community = Entity<'communities'>
+export type DomainCard = Entity<'domain-cards'>
+export type Weapon = Entity<'weapons'>
+export type Armor = Entity<'armor'>
+
+export const CLASSES = classesJson as unknown as Class[]
+export const SUBCLASSES = subclassesJson as unknown as Subclass[]
+/** Ancestries a character can take: Elemental Kin is only the heading for its four kinds. */
+export const ANCESTRIES = (ancestriesJson as unknown as Ancestry[]).filter(
+  (a) => a.features.length === 2,
+)
+export const COMMUNITIES = communitiesJson as unknown as Community[]
+export const DOMAIN_CARDS = domainCardsJson as unknown as DomainCard[]
+export const WEAPONS = weaponsJson as unknown as Weapon[]
+export const ARMOR = armorJson as unknown as Armor[]
+
+function index<T extends { slug: string }>(list: T[]): Map<string, T> {
+  return new Map(list.map((e) => [e.slug, e]))
+}
+const BY = {
+  classes: index(CLASSES),
+  subclasses: index(SUBCLASSES),
+  ancestries: index(ANCESTRIES),
+  communities: index(COMMUNITIES),
+  cards: index(DOMAIN_CARDS),
+  weapons: index(WEAPONS),
+  armor: index(ARMOR),
+}
+
+export const find = {
+  class: (slug: string | null) => (slug ? BY.classes.get(slug) : undefined),
+  subclass: (slug: string | null) => (slug ? BY.subclasses.get(slug) : undefined),
+  ancestry: (slug: string | null) => (slug ? BY.ancestries.get(slug) : undefined),
+  community: (slug: string | null) => (slug ? BY.communities.get(slug) : undefined),
+  card: (slug: string | null) => (slug ? BY.cards.get(slug) : undefined),
+  weapon: (slug: string | null) => (slug ? BY.weapons.get(slug) : undefined),
+  armor: (slug: string | null) => (slug ? BY.armor.get(slug) : undefined),
+}

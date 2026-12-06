@@ -19,6 +19,28 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   the older unversioned `/api/<collection>.json`, and the ⌘K search index at `/search.json` (a React island
   loads it on first open). Output goes to `dist/client` (static assets) and
   `dist/server` (the Worker the Cloudflare adapter builds).
+- **Builder** (`apps/web/src/builder`, served at `/build/`): one React island (`client:only`) with
+  four views switched by the URL hash: the roster (`#/`), the builder (`#/c/<id>/build/<step>`),
+  level up (`#/c/<id>/level`) and
+  the sheet (`#/c/<id>`). Characters are saved in the browser's localStorage (`store.ts`)
+  and, signed in, in the account (`sync.ts`, below). A character stores only choices and table state. `character.ts` derives
+  Evasion, thresholds, slots and the rest from the SRD data, keeps the parts of each sum for the
+  tooltip, and is the only place a rule is written. Levels are a list of level-ups (`leveling.ts` checks a draft and appends it); multiclassing and
+  cards that change the sheet when chosen are not built. Everything a character holds is drawn with one card frame (`PlayCard` in `marks.tsx`): domain
+  cards, weapons, armor, the class, each subclass stage, ancestry and community. The colour header
+  carries the card's identity; Shortform is the header alone (the default for weapons, armor and
+  vault cards), Full adds the text. The symbols (`marks.tsx`) give
+  each resource one shape: Hope a diamond, a Hit Point a rounded square, Stress a slanted box, an
+  Armor Slot a shield, Proficiency a dot, gold a coin. Styles are in `builder/builder.css`.
+- **Campaigns** (`apps/web/src/campaigns`, served at `/campaigns/`): one React island with
+  hash routes: the list (`#/`), a campaign (`#/g/<id>`), an encounter (`#/g/<id>/e/<eid>`) and
+  running it (`.../run`). A campaign holds the party (members can link a Builder character in the
+  same browser, read live), Fear, countdowns, encounters, NPCs, a session log and notes, saved in
+  localStorage (`duality.campaigns.v1`) and, signed in, to the account (`/api/campaigns`,
+  `migrations/0003_campaigns.sql`, synced by `campaigns/sync.ts` the way characters are). The encounter maths
+  (`encounter.ts`) is the SRD's Battle Points (p.94), adjustments that follow from the roster are
+  applied automatically, and countdowns follow p.91. It reuses the Builder's card frame
+  (`PlayCard`), marks and section headers; its own styles are `campaigns/campaigns.css`.
 - **Gates** (`tools/check.ts`): biome, typecheck, reference validation, no tracked rules text,
   tests, build. `bun run check`, pre-push (`--fast`) and CI run the one list.
 
@@ -29,10 +51,34 @@ Style E "Hero's Sheet" from the design spec (project files `design/design-spec.m
 stand-in for Eveleth Clean, Montserrat and Merriweather from `@fontsource`. Domain icons are CSS
 masks (`.domain-icon`) recoloured with the `--domain-*` tokens.
 
+## Accounts and the server routes
+
+- **Sign-in is Discord OAuth and nothing else**, as on salvageunion.io (`apps/web/src/server/auth`):
+  `/auth/sign-in/`, `/auth/callback/`, `/auth/session/`, `/auth/sign-out/`,
+  `/auth/delete-account/`. PKCE, a random session token in an HttpOnly `SameSite=Lax` cookie
+  (`dt_session`), only its SHA-256 in the database, thirty days and renewed in use. A write from
+  another origin is refused.
+- **Every signed-in route asks `identityOf(request, sql)`** (`server/auth/index.ts`) who is calling.
+  New server code (Campaigns) uses it and adds its own migration; it does not make a second sign-in.
+- **Server routes are Astro endpoints with `prerender = false`** (`src/pages/auth/[...path].ts`,
+  `src/pages/api/characters/[...path].ts`) that hand the request to a plain function of
+  `(Request, Sql)`, so the logic is tested on `bun:sqlite` with every migration applied
+  (`server/__tests__/db.ts`). Bindings come from `cloudflare:workers`. Addresses end in a slash.
+- **`SHARED` is the D1 database `dh-shared`**: `accounts`, `sessions`, `characters`
+  (`apps/web/migrations/*.sql`, applied by the deploy before the Worker ships).
+- **Characters stay local-first.** The builder reads and writes the browser's copy; for someone
+  signed in, `builder/sync.ts` merges it with the account's on sign-in (newest edit of each
+  character wins) and sends every later save. Signed out, nothing leaves the browser.
+- The client's session store is `src/lib/auth/session.ts`; the header's control is
+  `components/SignIn.astro`.
+
 ## Cloudflare
 
 - One Worker, `duality-town`, on Workers Static Assets, routed to `duality.town` and
   `www.duality.town` as custom domains. The zone was registered on Cloudflare.
+- Secrets on the Worker, set once with `wrangler secret put`: `DISCORD_CLIENT_ID` and
+  `DISCORD_CLIENT_SECRET` (docs/ops/secrets.md). Without them sign-in answers 503 and the site
+  works signed out.
 - The Astro adapter adds `SESSION` (KV) and `IMAGES` bindings; wrangler provisions them on first
   deploy. Drop them if Astro sessions and image transforms stay unused.
 - `daggerheart.town` (and `www.`) are attached to the same Worker only so their zone can redirect.

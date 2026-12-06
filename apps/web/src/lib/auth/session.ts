@@ -1,0 +1,65 @@
+/**
+ * The site's session, as the Worker keeps it (`src/server/auth/`): an HttpOnly
+ * cookie this code never sees, and who it signs in, from `/auth/session`.
+ * One store for the header, the builder and Campaigns.
+ */
+
+import type { SessionAnswer } from './paths'
+import { AUTH_PATHS } from './paths'
+
+export type SessionState =
+  /** Not answered yet, or the Worker could not be reached. */
+  { status: 'loading' } | { status: 'signedOut' } | { status: 'signedIn'; account: SessionAnswer }
+
+let state: SessionState = { status: 'loading' }
+let started = false
+const listeners = new Set<() => void>()
+
+function settle(next: SessionState): void {
+  state = next
+  for (const listener of listeners) listener()
+}
+
+async function ask(): Promise<void> {
+  let res: Response
+  try {
+    res = await fetch(AUTH_PATHS.session, { credentials: 'same-origin', cache: 'no-store' })
+  } catch {
+    return
+  }
+  if (res.ok) return settle({ status: 'signedIn', account: (await res.json()) as SessionAnswer })
+  await res.text().catch(() => '')
+  // 401 is the answer "nobody"; anything else (a static preview with no Worker,
+  // a 5xx) is treated the same, since the site works signed out.
+  settle({ status: 'signedOut' })
+}
+
+function start(): void {
+  if (started || typeof window === 'undefined') return
+  started = true
+  void ask()
+  window.addEventListener('online', () => {
+    if (state.status === 'loading') void ask()
+  })
+}
+
+export function subscribeSession(listener: () => void): () => void {
+  start()
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
+export const sessionState = (): SessionState => state
+
+/** Off to Discord, and back to the page the press was on. */
+export function signIn(): void {
+  const here = `${window.location.pathname}${window.location.search}${window.location.hash}`
+  window.location.assign(`${AUTH_PATHS.signIn}?to=${encodeURIComponent(here)}`)
+}
+
+/** Ends the session; throws when the Worker could not. */
+export async function signOut(): Promise<void> {
+  const res = await fetch(AUTH_PATHS.signOut, { method: 'POST', credentials: 'same-origin' })
+  if (!res.ok) throw new Error(`sign-out answered ${res.status}`)
+  settle({ status: 'signedOut' })
+}

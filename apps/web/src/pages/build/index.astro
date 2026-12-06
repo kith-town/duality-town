@@ -1,0 +1,22 @@
+---
+import { bySlug } from 'daggerheart-reference'
+import '../../builder/builder.css'
+import BuilderApp from '../../builder/BuilderApp'
+import Base from '../../layouts/Base.astro'
+
+/* The SRD's example Experiences (Character Creation, Step 7): "**Group:** *a, b, c*" lines. */
+const creation = bySlug('rules', 'character-creation')?.body ?? ''
+const examples = [...creation.matchAll(/^\*\*([A-Z][a-z]+):\*\* \*(.+)\*$/gm)].map((m) => ({
+  group: m[1] ?? '',
+  items: (m[2] ?? '').split(', '),
+}))
+---
+<Base
+  wide
+  title="Character builder"
+  description="Build and play a Daggerheart™ Compatible character from the System Reference Document 2.0, saved in your browser."
+>
+  <BuilderApp client:only="react" examples={examples}>
+    <p slot="fallback" class="muted">Loading the builder…</p>
+  </BuilderApp>
+</Base>

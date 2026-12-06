@@ -47,6 +47,10 @@ jobs:
           OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
           CLOUDFLARE_API_TOKEN: op://DualityTown/cloudflare/credential
           CLOUDFLARE_ACCOUNT_ID: op://DualityTown/cloudflare/account_id
+      # The shared database's tables first, so the Worker never runs ahead of them.
+      - name: Apply database migrations
+        working-directory: apps/web
+        run: bunx wrangler d1 migrations apply dh-shared --remote
       - name: Deploy
         working-directory: apps/web
         run: bunx wrangler deploy

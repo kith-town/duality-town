@@ -289,7 +289,7 @@
       },
       {
         "name": "Sneak Attack",
-        "text": "When you succeed on an attack while *Cloaked* or while an ally is within Melee range of your target, add a number of **d6s** equal to your tier to your damage roll.\n\n- Level 1  Tier 1\n- Levels 2–4  Tier 2\n- Levels 5–7  Tier 3\n- Levels 8–10  Tier 4"
+        "text": "When you succeed on an attack while *Cloaked* or while an ally is within Melee range of your target, add a number of **d6s** equal to your tier to your damage roll.\n\n- Level 1 → Tier 1\n- Levels 2–4 → Tier 2\n- Levels 5–7 → Tier 3\n- Levels 8–10 → Tier 4"
       }
     ],
     "backgroundQuestions": [

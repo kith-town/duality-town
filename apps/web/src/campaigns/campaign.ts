@@ -1,0 +1,126 @@
+/**
+ * A campaign as the GM keeps it: the party, Fear, countdowns, encounters,
+ * NPCs, a session log and notes. Saved in this browser for now; Discord
+ * sign-in and D1 will carry the same shape to an account.
+ */
+import type { Choices, Countdown, Intensity, Line } from './encounter'
+
+export type PartyMember = {
+  id: string
+  name: string
+  level: number
+  /** A character from the Builder in this browser, read live for name, level and stats. */
+  characterId: string | null
+}
+
+/** One adversary on the table while an encounter runs. */
+export type Combatant = {
+  key: string
+  slug: string
+  /** Hit Points marked; for a Minion group, Minions defeated. */
+  hp: number
+  stress: number
+  /** Minions in the group, or 1. */
+  size: number
+}
+
+export type Encounter = {
+  id: string
+  name: string
+  /** PCs in this fight, which can differ from the whole party. */
+  partySize: number
+  tier: number
+  choices: Choices
+  roster: Line[]
+  environment: string | null
+  intensity: Intensity
+  notes: string
+  status: 'planned' | 'running' | 'done'
+  /** Set when the encounter starts. */
+  table: Combatant[]
+}
+
+export type Npc = {
+  id: string
+  name: string
+  description: string
+  motive: string
+  difficulty: number | null
+}
+
+export type Session = {
+  id: string
+  number: number
+  date: string
+  title: string
+  notes: string
+}
+
+export type Campaign = {
+  version: 1
+  id: string
+  name: string
+  pitch: string
+  /** Used when no party member is linked to a level. */
+  partyLevel: number
+  party: PartyMember[]
+  fear: number
+  countdowns: Countdown[]
+  encounters: Encounter[]
+  npcs: Npc[]
+  sessions: Session[]
+  notes: string
+  createdAt: number
+  updatedAt: number
+}
+
+export const MAX_FEAR = 12
+
+export const uid = () => crypto.randomUUID().slice(0, 8)
+
+export function newCampaign(id: string): Campaign {
+  const now = Date.now()
+  return {
+    version: 1,
+    id,
+    name: '',
+    pitch: '',
+    partyLevel: 1,
+    party: [],
+    fear: 0,
+    countdowns: [],
+    encounters: [],
+    npcs: [],
+    sessions: [],
+    notes: '',
+    createdAt: now,
+    updatedAt: now,
+  }
+}
+
+export function newEncounter(partySize: number, tier: number, n: number): Encounter {
+  return {
+    id: uid(),
+    name: `Encounter ${n}`,
+    partySize: Math.max(1, partySize),
+    tier,
+    choices: { pace: 'standard', damageBoost: false },
+    roster: [],
+    environment: null,
+    intensity: 'standard',
+    notes: '',
+    status: 'planned',
+    table: [],
+  }
+}
+
+export function newCountdown(name: string, start: number, kind: Countdown['kind']): Countdown {
+  return { id: uid(), name, kind, start, value: start, loop: false, triggered: 0 }
+}
+
+/** Fill in fields an older save lacks. */
+export function upgrade(c: Campaign): Campaign {
+  return { ...newCampaign(c.id), ...c }
+}
+
+export const clampFear = (n: number) => Math.max(0, Math.min(MAX_FEAR, n))
