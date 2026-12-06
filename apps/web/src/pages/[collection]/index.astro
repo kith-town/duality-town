@@ -3,8 +3,10 @@ import { all, bySlug, type CollectionName, type Entity } from 'daggerheart-refer
 import DomainCard from '../../components/DomainCard.astro'
 import DomainChip from '../../components/DomainChip.astro'
 import Md from '../../components/Md.astro'
+import OfficialLink from '../../components/OfficialLink.astro'
 import Base from '../../layouts/Base.astro'
 import { cap, DOMAIN_SLUGS, SECTIONS, sectionOf, TIER_LEVELS } from '../../lib/collections'
+import { OFFICIAL } from '../../lib/official'
 
 export function getStaticPaths() {
   return SECTIONS.map(({ collection }) => ({ params: { collection }, props: { collection } }))
@@ -84,6 +86,13 @@ const jumps: { href: string; label: string }[] =
             { href: '#additional', label: 'Additional' },
           ]
         : []
+// Where the official printable version helps, link it (DPCGL: link, never mirror).
+const official =
+  collection === 'domain-cards'
+    ? OFFICIAL.cards
+    : ['classes', 'subclasses', 'ancestries', 'communities'].includes(collection)
+      ? OFFICIAL.sheets
+      : undefined
 ---
 <Base title={section.title}>
   <header class="page-head">
@@ -92,6 +101,12 @@ const jumps: { href: string; label: string }[] =
       <h1>{section.title}</h1>
       <span class="count">{entities.length} in the SRD</span>
     </div>
+    {official && (
+      <p class="official-links">
+        <OfficialLink file={official} />
+        <a href="/downloads/">More official downloads</a>
+      </p>
+    )}
     <div class="toolbar">
       {cards && (
         <div class="view-toggle" role="group" aria-label="View as">
