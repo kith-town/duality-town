@@ -307,14 +307,6 @@
   height: 15px;
 }
 
-.wz-empty {
-  margin: auto 1rem;
-  text-align: center;
-  color: var(--ink-muted);
-  font-family: var(--font-flavour);
-  font-style: italic;
-  font-size: 0.85rem;
-}
 .wz-prose {
   font-size: 0.82rem;
   color: var(--ink-soft);

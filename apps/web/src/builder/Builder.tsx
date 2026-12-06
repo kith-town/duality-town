@@ -960,10 +960,6 @@ function Sets({ items, text }: { items: [string, ReactNode][]; text?: boolean })
   )
 }
 
-function Empty({ children }: { children: ReactNode }) {
-  return <p className="wz-empty">{children}</p>
-}
-
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
 
 /* ---- 1 Class and subclass ---- */
@@ -1325,12 +1321,7 @@ function AncestryStep({ c, d, set }: StepProps) {
               </details>
             ))}
           </>
-        ) : (
-          <Empty>
-            Every ancestry gives two features. Hover a row to read them in full here, with what its
-            people are like.
-          </Empty>
-        ),
+        ) : null,
       }}
     >
       {short && dense ? (
@@ -1395,11 +1386,7 @@ function CommunityStep({ c, set }: StepProps) {
             </PlayCard>
             <p className="wz-prose">{shown.description}</p>
           </>
-        ) : (
-          <Empty>
-            Fifteen communities, one feature each. Hover a row to read about its people.
-          </Empty>
-        ),
+        ) : null,
       }}
     >
       <Matrix
@@ -1808,13 +1795,7 @@ function WeaponStep({ c, d, set, slot }: StepProps & { slot: 'primary' | 'second
               )
             )}
           </>
-        ) : (
-          <Empty>
-            {closed
-              ? `${d.primary?.name ?? 'Your primary'} takes both hands, so there is no secondary to choose.`
-              : 'Hover a weapon to see it as it will sit on your sheet, with your attack modifier and damage roll.'}
-          </Empty>
-        ),
+        ) : null,
       }}
     >
       <Matrix
@@ -1986,12 +1967,7 @@ function ArmorStep({ c, d, set }: StepProps) {
               how many Armor Slots you have: mark one to take 1 fewer.
             </p>
           </>
-        ) : (
-          <Empty>
-            Hover a set of armor to see the thresholds and Armor Score it gives you at level{' '}
-            {d.level}.
-          </Empty>
-        ),
+        ) : null,
       }}
     >
       <Matrix
@@ -2217,13 +2193,7 @@ function CardsStep({ c, d, set }: StepProps) {
               loadout.
             </p>
           </>
-        ) : (
-          <Empty>
-            {d.cls
-              ? 'Hover a card to see it as it will sit on your sheet.'
-              : 'Your class decides which two domains you draw from.'}
-          </Empty>
-        ),
+        ) : null,
       }}
     >
       {d.cls ? (
