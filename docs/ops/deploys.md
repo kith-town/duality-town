@@ -17,10 +17,11 @@ does is reviewed in git:
 | Root directory | `/` (the repo root) |
 | Build command | `bun tools/workers-builds.ts build` |
 | Deploy command | `bun tools/workers-builds.ts deploy` |
-| Builds for non-production branches | Off (no Preview database yet) |
-| API token | The account's Workers Builds token, with **D1 Edit** added |
+| Enable Preview builds | Off (no Preview database yet) |
+| API token (Advanced settings) | `workers-builds-su`, the account's build token salvageunion.io uses (D1 Edit included) |
 
-Bun comes from `packageManager` in `package.json`.
+Bun comes from `packageManager` in `package.json`. Connecting does not build: the first build
+waits for the next push to `main`.
 
 `deploy` applies `apps/web/migrations` to `dh-shared` first, so the Worker never
 runs ahead of its tables, then runs `wrangler deploy` from `apps/web`. It refuses
