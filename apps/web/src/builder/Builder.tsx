@@ -1103,7 +1103,14 @@ function ClassStep({ c, d, set: _set }: StepProps) {
                       name={s.name}
                       href={`/subclasses/${s.slug}/`}
                       type="Subclass · Foundation"
-                      badge={s.spellcastTrait ? `Spellcast ${cap(s.spellcastTrait)}` : undefined}
+                      badge={
+                        s.spellcastTrait ? (
+                          <span className="wz-labelled">
+                            <small>Spellcast</small>
+                            {cap(s.spellcastTrait)}
+                          </span>
+                        ) : undefined
+                      }
                       badgeTitle="Spellcast trait"
                       page={s.source.page}
                       on={on}
@@ -1151,18 +1158,6 @@ function ClassStep({ c, d, set: _set }: StepProps) {
 function ClassCard({ cls }: { cls: Class }) {
   return (
     <>
-      <Sets
-        items={[
-          ['Evasion', cls.startingEvasion],
-          ['Hit Points', cls.startingHitPoints],
-          ['Stress', BASE_STRESS],
-          ['Hope', START_HOPE],
-        ]}
-      />
-      <p className="wz-prose">
-        An attack must roll your <b>Evasion</b> or higher to hit you. A <b>Spellcast</b> trait is
-        the one a subclass rolls for its magic.
-      </p>
       <PlayCard
         color={`var(--domain-${cls.domains[0]})`}
         color2={`var(--domain-${cls.domains[1] ?? cls.domains[0]})`}
@@ -1183,6 +1178,18 @@ function ClassCard({ cls }: { cls: Class }) {
           <b>Class item.</b> {cls.classItems}.
         </p>
       </PlayCard>
+      <Sets
+        items={[
+          ['Evasion', cls.startingEvasion],
+          ['Hit Points', cls.startingHitPoints],
+          ['Stress', BASE_STRESS],
+          ['Hope', START_HOPE],
+        ]}
+      />
+      <p className="wz-prose">
+        An attack must roll your <b>Evasion</b> or higher to hit you. A <b>Spellcast</b> trait is
+        the one a subclass rolls for its magic.
+      </p>
     </>
   )
 }

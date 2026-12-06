@@ -1207,8 +1207,15 @@
   color: var(--teal);
   cursor: default;
 }
+/* A view is the page itself: no frame around it. */
 .wz-scroll.wz-reading {
-  background: var(--paper);
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.wz-reading .wz-view-body {
+  margin-top: 0.3rem;
+  padding-inline: 0;
 }
 .wz-view-body {
   display: grid;
@@ -1296,4 +1303,24 @@
   .wz-view-body {
     padding: 0 0.6rem;
   }
+}
+
+/* In a full view a number's box is as wide as its label, no wider. */
+.wz-view-body .wz-sets:not(.text) > div {
+  flex: none;
+  min-width: 4.2rem;
+}
+/* A badge that is a label and its value: the label small above, the value below. */
+.wz-labelled {
+  display: grid;
+  justify-items: center;
+  line-height: 1.05;
+}
+.wz-labelled small {
+  font-family: var(--font-body);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
 }
