@@ -7,7 +7,7 @@ references only, and a test fails on anything else.
 | Where | What |
 | --- | --- |
 | 1Password vault `DualityTown` | Item `cloudflare`: `credential` (API token "duality-town GitHub deploy": Workers Scripts, Workers KV, Workers Routes edit on duality.town and daggerheart.town) and `account_id`. |
-| 1Password vault `DualityTown` | Item `discord`: fields `key name` (the client ID) and `token` (the client secret) of the Discord application "Duality.town" (OAuth2 redirect `https://duality.town/auth/callback/`). The Worker reads them as the secrets `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET`. |
+| 1Password vault `DualityTown` | Item `discord`: an API Credential whose `username` is the client ID and `credential` the client secret of the Discord application "Duality.town" (OAuth2 redirect `https://duality.town/auth/callback/`). The Worker reads them as the secrets `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET`. |
 | 1Password Environment `duality-town` | The same variables (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) for local `.env` mounting. Created in the 1Password desktop app. |
 | 1Password service account `duality-town-github` | Read-only on the `DualityTown` vault (and the Environment). Can't be edited: revoke and recreate to change it. |
 | GitHub Environment `production` (main only) | One secret, `OP_SERVICE_ACCOUNT_TOKEN`: the service account's token. |
@@ -28,8 +28,8 @@ rotation.
 
 ```bash
 cd apps/web
-op read "op://DualityTown/discord/key name" | bunx wrangler secret put DISCORD_CLIENT_ID --name duality-town
-op read "op://DualityTown/discord/token" | bunx wrangler secret put DISCORD_CLIENT_SECRET --name duality-town
+op read "op://DualityTown/discord/username" | bunx wrangler secret put DISCORD_CLIENT_ID --name duality-town
+op read "op://DualityTown/discord/credential" | bunx wrangler secret put DISCORD_CLIENT_SECRET --name duality-town
 ```
 
 The deploy token also needs **D1 edit**: the deploy applies `apps/web/migrations` to `dh-shared`
