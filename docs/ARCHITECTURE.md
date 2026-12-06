@@ -88,10 +88,9 @@ masks (`.domain-icon`) recoloured with the `--domain-*` tokens.
   | `duality.town` | `www.duality.town` | 301 to `https://duality.town` + path, query |
   | `daggerheart.town` | `daggerheart.town` or `www.daggerheart.town` | 301 to `https://duality.town` + path, query |
 
-- Deploys run from GitHub Actions on push to `main` (`deploy-cloudflare.yml`) with
-  `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` loaded from 1Password (vault
-  `DualityTown`); the `production` Environment holds only `OP_SERVICE_ACCOUNT_TOKEN`.
-  See [ops/secrets.md](ops/secrets.md).
+- Deploys run on Cloudflare Workers Builds, connected to this repo, as salvageunion.io's: a push
+  to `main` runs `bun tools/workers-builds.ts build`, then `deploy` (D1 migrations, then
+  `wrangler deploy`). PRs are gated by GitHub CI (`CI Success`). See [ops/deploys.md](ops/deploys.md).
 
 ## Decisions
 
