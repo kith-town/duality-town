@@ -185,9 +185,6 @@ function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) 
           })}
         </div>
       )}
-      <p className="camp-fine">
-        Sharing a campaign with players, and a live party view, come next.
-      </p>
     </div>
   )
 }
@@ -229,7 +226,6 @@ function Dashboard({ c }: { c: Campaign }) {
           />
         </div>
         <div className="camp-bar-stats">
-          <Bubble value={pcs.length} label="PCs" sub="in the party" />
           <Bubble
             value={level}
             label="Level"
@@ -241,7 +237,6 @@ function Dashboard({ c }: { c: Campaign }) {
             }
             total={level}
           />
-          <Bubble value={`${c.fear}`} label="Fear" sub={`of ${MAX_FEAR}`} gold />
         </div>
         <button type="button" className="btn gold" onClick={addEncounter}>
           New encounter
@@ -304,7 +299,7 @@ function Dashboard({ c }: { c: Campaign }) {
                         <small> BP</small>
                       </span>
                     </a>
-                    <span className="enc-row-status">{e.status}</span>
+                    {e.status !== 'planned' && <span className="enc-row-status">{e.status}</span>}
                     <a className="mini" href={href.run(c.id, e.id)}>
                       {e.status === 'running' ? 'Resume' : 'Run'}
                     </a>

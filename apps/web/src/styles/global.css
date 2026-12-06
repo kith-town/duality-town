@@ -384,7 +384,10 @@ kbd {
   box-shadow: 0 0 0 2px var(--plum);
 }
 .dcard-recall .bolt {
-  font-size: 0.8rem;
+  width: 0.55em;
+  height: 0.8em;
+  margin-left: 0.1em;
+  color: var(--domain-splendor);
 }
 .dcard-title {
   padding: 0.55rem 0.85rem 0.4rem;
@@ -937,20 +940,7 @@ html[data-card-view="cards"] .view-rows {
   font-size: 0.85rem;
 }
 .official-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
   font-weight: 600;
-}
-.official-tag {
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding: 0.1rem 0.35rem;
-  border-radius: 3px;
-  background: var(--plum);
-  color: var(--paper-raised);
 }
 .source-row {
   display: flex;

@@ -103,7 +103,7 @@ export default function RunView({ c, e }: { c: Campaign; e: Encounter }) {
 
       <div className="run-cols">
         <section className="run-table" aria-label="Adversaries">
-          <Head aside={`${standing} standing`}>Adversaries</Head>
+          <Head>Adversaries</Head>
           <div className="run-grid">
             {table.map((t) => {
               const a = findAdversary(t.slug)
@@ -181,8 +181,12 @@ export default function RunView({ c, e }: { c: Campaign; e: Encounter }) {
           )}
           <Head aside={c.countdowns.length || undefined}>Countdowns</Head>
           <Countdowns c={c} compact />
-          <Head>Notes</Head>
-          <p className="run-notes">{e.notes || 'No notes for this encounter.'}</p>
+          {e.notes && (
+            <>
+              <Head>Notes</Head>
+              <p className="run-notes">{e.notes}</p>
+            </>
+          )}
         </section>
       </div>
     </div>
