@@ -14,12 +14,14 @@ import {
   setPrimary,
   setTrait,
   stepsDone,
+  suggestTraits,
+  TRAIT_POOL,
   toggleCard,
   traitsLeft,
   UNARMED,
   UNARMORED,
 } from '../character'
-import { find } from '../data'
+import { DOMAIN_CARDS, find, WEAPONS } from '../data'
 import {
   advancementOptions,
   applyLevelUp,
@@ -319,5 +321,75 @@ describe('gear wording and draft checks', () => {
       card: pool[0] ?? null,
     }
     expect(levelUpProblems(c, smuggled)).toContain('An advancement is not open at this level')
+  })
+})
+
+const level1 = (domain: string) =>
+  DOMAIN_CARDS.find((k) => k.domain === domain && k.level === 1)?.slug ?? ''
+
+describe('changing class', () => {
+  test('a card stays when the new class shares its domain', () => {
+    const bard = build({ class: 'bard', cards: [level1('grace'), level1('codex')] })
+    expect(setClass(bard, 'rogue').cards).toEqual([level1('grace')])
+    expect(setClass(bard, 'warrior').cards).toEqual([])
+  })
+
+  test('the same class changes nothing', () => {
+    const bard = build({ class: 'bard', subclass: 'troubadour' })
+    expect(setClass(bard, 'bard')).toBe(bard)
+  })
+
+  test('what belonged to the old class goes with it', () => {
+    const c = build({ class: 'brawler', primary: UNARMED, classItem: 1 })
+    const next = setClass({ ...c, play: { ...c.play, vault: ['x'] } }, 'bard')
+    expect(next.primary).toBeNull()
+    expect(next.classItem).toBeNull()
+    expect(next.subclass).toBeNull()
+    expect(next.levels).toEqual([])
+    expect(next.play.vault).toEqual([])
+  })
+})
+
+describe('suggested traits', () => {
+  const sorted = (c: Character) => Object.values(suggestTraits(c).traits).sort((a, b) => b - a)
+
+  test('every spread uses the whole pool once', () => {
+    const pool = [...TRAIT_POOL].sort((a, b) => b - a)
+    expect(sorted(newCharacter('t'))).toEqual(pool)
+    expect(sorted(build({ class: 'witch', primary: WEAPONS[0]?.slug ?? null }))).toEqual(pool)
+  })
+
+  test('a blank character has nothing to go on', () => {
+    expect(suggestTraits(newCharacter('t')).fromBuild).toBe(false)
+    expect(suggestTraits(build({ class: 'bard' })).fromBuild).toBe(true)
+  })
+
+  test('the Spellcast trait gets the +2', () => {
+    const s = suggestTraits(build({ class: 'wizard' }))
+    expect(s.traits.knowledge).toBe(2)
+    expect(s.reasons.knowledge).toEqual(['Spellcast'])
+  })
+
+  test('subclasses that cast differently split it until one is chosen', () => {
+    const open = suggestTraits(build({ class: 'witch' }))
+    expect(open.reasons.instinct).toEqual(['Spellcast (Moon)'])
+    expect(open.reasons.knowledge).toEqual(['Spellcast (Hedge)'])
+    const moon = suggestTraits(build({ class: 'witch', subclass: 'moon' }))
+    expect(moon.traits.instinct).toBe(2)
+    expect(moon.reasons.knowledge).toEqual([])
+  })
+
+  test('the primary weapon outranks the secondary', () => {
+    const primary = WEAPONS.find((w) => w.slot === 'primary' && w.trait === 'strength')
+    const secondary = WEAPONS.find((w) => w.slot === 'secondary' && w.trait === 'agility')
+    if (!primary || !secondary) throw new Error('weapons missing')
+    const s = suggestTraits(build({ primary: primary.slug, secondary: secondary.slug }))
+    expect(s.traits.strength).toBe(2)
+    expect(s.traits.agility).toBe(1)
+    expect(s.reasons.strength).toEqual([primary.name])
+  })
+
+  test('a feature named for something else adds no trait', () => {
+    expect(suggestTraits(build({ class: 'warlock' })).reasons.strength).toEqual([])
   })
 })
