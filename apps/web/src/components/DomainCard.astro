@@ -20,7 +20,7 @@ const domain = card.domain.charAt(0).toUpperCase() + card.domain.slice(1)
     <span class="dcard-glyph domain-icon" style={`--icon:url(/domains/${card.domain}.png)`}></span>
   </div>
   <span class="dcard-level" title="Level"><small>Lvl</small>{card.level}</span>
-  <span class="dcard-recall" title="Recall Cost">{card.recallCost}<span class="bolt" aria-hidden="true">⚡</span></span>
+  <span class="dcard-recall" title="Recall Cost">{card.recallCost}<svg class="bolt" viewBox="0 0 10 14" aria-hidden="true"><path d="M6 0 0 8h4l-1 6 7-8.5H6L7 0z" fill="currentColor"/></svg></span>
   <div class="dcard-title">
     <h3>{link ? <a href={`/domain-cards/${card.slug}/`}>{card.name}</a> : card.name}</h3>
     <p class="dcard-type">{domain} {card.type}</p>

@@ -8,7 +8,7 @@ import { signIn } from '../lib/auth/session'
 import Builder, { type ExampleGroup } from './Builder'
 import { type Character, derive, REQUIRED_STEPS, stepsDone } from './character'
 import LevelUp from './LevelUp'
-import { cap, Track } from './marks'
+import { cap } from './marks'
 import Sheet from './Sheet'
 import { createCharacter, deleteCharacter, href, useCharacters, useRoute } from './store'
 import { type SyncStatus, useSyncStatus } from './sync'
@@ -105,11 +105,8 @@ function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatu
                       .join(' · ')}
                   </span>
                 </a>
-                <span
-                  className="roster-progress"
-                  title={`${done} of ${REQUIRED_STEPS.length} steps done`}
-                >
-                  <Track kind="hope" label="Steps done" value={done} max={REQUIRED_STEPS.length} />
+                <span className="roster-progress">
+                  {ready ? null : `Unfinished: ${done} of ${REQUIRED_STEPS.length} steps`}
                 </span>
                 <span className="roster-actions">
                   <a className="mini" href={href.sheet(c.id)}>

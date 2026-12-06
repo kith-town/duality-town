@@ -6,7 +6,10 @@ interface Props {
   label?: string
 }
 const { file, label } = Astro.props
+const text = label ?? file.title
+// "Official" reads as part of the link text: "Official character sheets ↗", "Official SRD 2.0 (PDF) ↗".
+const lower = /^[A-Z][a-z]/.test(text) ? text.charAt(0).toLowerCase() + text.slice(1) : text
 ---
 <a class="official-link" href={file.url} target="_blank" rel="noopener" title={`${file.note} Opens daggerheart.com.`}>
-  <span class="official-tag">Official</span>{label ?? file.title}<span aria-hidden="true"> ↗</span>
+  Official {lower}<span aria-hidden="true"> ↗</span>
 </a>

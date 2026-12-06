@@ -199,6 +199,10 @@ span.track[role="img"] {
   text-transform: uppercase;
   color: var(--plum);
 }
+.roster-progress {
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
 .roster-actions {
   display: flex;
   gap: 0.3rem;
@@ -1827,7 +1831,10 @@ tr.on .feat-cell {
   white-space: nowrap;
 }
 .pcard-badge .bolt {
-  font-size: 0.75rem;
+  width: 0.55em;
+  height: 0.8em;
+  margin-left: 0.1em;
+  color: var(--domain-splendor);
 }
 .pcard-badge .mark {
   width: 14px;

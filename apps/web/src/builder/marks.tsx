@@ -362,9 +362,9 @@ export function HandCard({
       badge={
         <>
           {card.recallCost}
-          <span className="bolt" aria-hidden="true">
-            ⚡
-          </span>
+          <svg className="bolt" viewBox="0 0 10 14" aria-hidden="true">
+            <path d="M6 0 0 8h4l-1 6 7-8.5H6L7 0z" fill="currentColor" />
+          </svg>
         </>
       }
       badgeTitle="Recall Cost"
