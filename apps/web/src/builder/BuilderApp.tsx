@@ -1,0 +1,142 @@
+/**
+ * The Builder island: the roster of characters (in this browser, and in the
+ * account of someone signed in), the
+ * builder and the sheet, switched by the URL hash so a character has a link.
+ */
+import { useState } from 'react'
+import { signIn } from '../lib/auth/session'
+import Builder, { type ExampleGroup } from './Builder'
+import { type Character, derive, REQUIRED_STEPS, stepsDone } from './character'
+import LevelUp from './LevelUp'
+import { cap, Track } from './marks'
+import Sheet from './Sheet'
+import { createCharacter, deleteCharacter, href, useCharacters, useRoute } from './store'
+import { type SyncStatus, useSyncStatus } from './sync'
+
+export default function BuilderApp({ examples }: { examples: ExampleGroup[] }) {
+  const characters = useCharacters()
+  const route = useRoute()
+  // Read here, not in the roster, so a sheet opened by its link syncs too.
+  const sync = useSyncStatus()
+  if (route.view === 'roster') return <Roster characters={characters} sync={sync} />
+  const c = characters.find((x) => x.id === route.id)
+  if (!c)
+    return (
+      <div className="roster">
+        <h1>Character not found</h1>
+        <p>
+          Characters are saved in the browser they were made in, and in your account when you are
+          signed in. <a href={href.roster}>All characters</a>
+        </p>
+      </div>
+    )
+  // Levelling up needs a finished level 1 character: send an unfinished one to its builder.
+  if (route.view === 'level' && stepsDone(c) < REQUIRED_STEPS.length)
+    return <Builder c={c} step={undefined} examples={examples} />
+  if (route.view === 'level') return <LevelUp key={`${c.id}-${c.levels.length}`} c={c} />
+  return route.view === 'build' ? (
+    <Builder c={c} step={route.step} examples={examples} />
+  ) : (
+    <Sheet key={c.id} c={c} />
+  )
+}
+
+const WHERE: Record<SyncStatus, string> = {
+  local: 'saved in this browser',
+  syncing: 'saving to your account…',
+  saved: 'saved to your account',
+  failed: 'kept in this browser: your account could not be reached',
+}
+
+function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatus }) {
+  const [confirm, setConfirm] = useState<string | null>(null)
+  const create = () => {
+    window.location.hash = href.build(createCharacter().id)
+  }
+  return (
+    <div className="roster">
+      <div className="title-row">
+        <h1>Characters</h1>
+        <p className="count" role="status">
+          {characters.length ? `${characters.length} ${WHERE[sync]}` : cap(WHERE[sync])}
+          {sync === 'local' && (
+            <>
+              .{' '}
+              <button type="button" className="linkish" onClick={signIn}>
+                Sign in with Discord
+              </button>{' '}
+              to keep them on every device
+            </>
+          )}
+        </p>
+        <button type="button" className="btn" onClick={create}>
+          New character
+        </button>
+      </div>
+      {characters.length === 0 ? (
+        <div className="roster-empty">
+          <p>
+            Build a level 1 character from the SRD: class, heritage, traits, gear, Experiences and
+            domain cards. The sheet tracks Hit Points, Stress, Armor Slots and Hope at the table.
+          </p>
+          <button type="button" className="btn" onClick={create}>
+            Start a character
+          </button>
+        </div>
+      ) : (
+        <ul className="roster-list">
+          {characters.map((c) => {
+            const d = derive(c)
+            const done = stepsDone(c)
+            const ready = done === REQUIRED_STEPS.length
+            return (
+              <li key={c.id}>
+                <a className="roster-main" href={ready ? href.sheet(c.id) : href.build(c.id)}>
+                  <span className="roster-name">{c.name || 'Unnamed'}</span>
+                  <span className="roster-line">
+                    {[
+                      `Level ${d.level}`,
+                      d.cls?.name,
+                      d.subclass?.name,
+                      d.ancestryName,
+                      d.community?.name,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>
+                </a>
+                <span
+                  className="roster-progress"
+                  title={`${done} of ${REQUIRED_STEPS.length} steps done`}
+                >
+                  <Track kind="hope" label="Steps done" value={done} max={REQUIRED_STEPS.length} />
+                </span>
+                <span className="roster-actions">
+                  <a className="mini" href={href.sheet(c.id)}>
+                    Sheet
+                  </a>
+                  <a className="mini" href={href.build(c.id)}>
+                    Edit
+                  </a>
+                  {confirm === c.id ? (
+                    <button
+                      type="button"
+                      className="mini danger"
+                      onClick={() => deleteCharacter(c.id)}
+                    >
+                      Delete for good
+                    </button>
+                  ) : (
+                    <button type="button" className="mini" onClick={() => setConfirm(c.id)}>
+                      Delete
+                    </button>
+                  )}
+                </span>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </div>
+  )
+}

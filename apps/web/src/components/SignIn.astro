@@ -1,0 +1,95 @@
+---
+/**
+ * The header's account control, on every page: "Sign in with Discord", or the
+ * signed-in name with "Sign out". Plain script, no framework: the reference
+ * pages ship no React for it.
+ */
+---
+
+<div class="account" data-account hidden>
+  <button type="button" class="account-in" data-sign-in>Sign in with Discord</button>
+  <span class="account-who" data-who hidden>
+    <img alt="" width="22" height="22" data-avatar />
+    <span data-name></span>
+    <button type="button" class="account-out" data-sign-out>Sign out</button>
+  </span>
+</div>
+
+<script>
+  import { sessionState, signIn, signOut, subscribeSession } from '../lib/auth/session'
+
+  const root = document.querySelector<HTMLElement>('[data-account]')
+  if (root) {
+    const inButton = root.querySelector<HTMLButtonElement>('[data-sign-in]')
+    const who = root.querySelector<HTMLElement>('[data-who]')
+    const name = root.querySelector<HTMLElement>('[data-name]')
+    const avatar = root.querySelector<HTMLImageElement>('[data-avatar]')
+    const render = () => {
+      const s = sessionState()
+      // Nothing shows until the answer is in: no flash of "Sign in" for someone signed in.
+      root.hidden = s.status === 'loading'
+      if (!inButton || !who || !name || !avatar) return
+      inButton.hidden = s.status !== 'signedOut'
+      who.hidden = s.status !== 'signedIn'
+      if (s.status === 'signedIn') {
+        name.textContent = s.account.name ?? 'Signed in'
+        if (s.account.avatarUrl) avatar.src = s.account.avatarUrl
+        avatar.hidden = !s.account.avatarUrl
+      }
+    }
+    subscribeSession(render)
+    render()
+    inButton?.addEventListener('click', () => signIn())
+    root.querySelector('[data-sign-out]')?.addEventListener('click', () => void signOut())
+  }
+</script>
+
+<style>
+  .account {
+    display: flex;
+    align-items: center;
+  }
+  .account[hidden],
+  .account [hidden] {
+    display: none;
+  }
+  .account button {
+    min-height: 34px;
+    padding: 0 0.8rem;
+    border: 2px solid var(--plum-tint);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--paper-raised);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .account button:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  .account-who {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--paper-raised);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .account-who img {
+    border-radius: 6px;
+  }
+  .account-who [data-name] {
+    max-width: 9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  @media (max-width: 46rem) {
+    .account-who [data-name] {
+      display: none;
+    }
+  }
+</style>

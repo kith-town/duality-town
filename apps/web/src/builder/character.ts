@@ -1,0 +1,743 @@
+/**
+ * A player character: what the player chose (the build), what has happened at
+ * the table since (play), and everything the SRD derives from the two.
+ *
+ * Only choices are stored. Evasion, thresholds, slots and the rest are worked
+ * out by `derive`, each with the parts it was added up from, so the sheet can
+ * show its working. Levels 2 to 10 are a list of level-ups, each holding what
+ * was chosen at that level, so the whole sheet can be worked out again from scratch.
+ */
+import type { Feature } from 'daggerheart-reference'
+import {
+  type Armor,
+  type Class,
+  type Community,
+  type DomainCard,
+  find,
+  type Subclass,
+  type Weapon,
+} from './data'
+
+export const TRAITS = [
+  'agility',
+  'strength',
+  'finesse',
+  'instinct',
+  'presence',
+  'knowledge',
+] as const
+export type Trait = (typeof TRAITS)[number]
+
+/** The modifiers a new character assigns, one to each trait (SRD 2.0 p.4). */
+export const TRAIT_POOL = [2, 1, 1, 0, 0, -1] as const
+
+export const MAX_HOPE = 6
+export const START_HOPE = 2
+export const BASE_STRESS = 6
+export const MAX_ARMOR_SCORE = 12
+export const MAX_SLOTS = 12
+export const START_CARDS = 2
+export const MAX_LOADOUT = 5
+
+/** `armor` when the character chose to wear none. */
+export const UNARMORED = 'unarmored'
+/** `primary` when a Brawler fights with no weapon. */
+export const UNARMED = 'unarmed'
+
+export type Potion = 'health' | 'stamina'
+export const POTIONS: Record<Potion, string> = {
+  health: 'Minor Health Potion',
+  stamina: 'Minor Stamina Potion',
+}
+
+export type Play = {
+  hp: number
+  stress: number
+  armor: number
+  hope: number
+  gold: { handfuls: number; bags: number; chest: number }
+  /** Starting items the character no longer has, by their text. */
+  spent: string[]
+  /** Items picked up since creation. */
+  inventory: string[]
+  /** Acquired cards kept out of the loadout. */
+  vault: string[]
+  notes: string
+  /** Conditions the character has now: Hidden, Restrained, Vulnerable. */
+  conditions: string[]
+  /** Cards on the sheet the player folded shut, by key. */
+  collapsed: string[]
+}
+
+/** The tiers' advancement options. `cost: 2` takes both of a level's picks. */
+export const ADVANCEMENTS = {
+  traits: { label: 'Two traits', gain: '+1 to two unmarked traits', slots: 3, cost: 1, from: 2 },
+  hp: { label: 'Hit Point slot', gain: '+1 Hit Point slot', slots: 2, cost: 1, from: 2 },
+  stress: { label: 'Stress slot', gain: '+1 Stress slot', slots: 2, cost: 1, from: 2 },
+  experiences: {
+    label: 'Two Experiences',
+    gain: '+1 to two Experiences',
+    slots: 1,
+    cost: 1,
+    from: 2,
+  },
+  card: { label: 'Domain card', gain: 'An additional domain card', slots: 1, cost: 1, from: 2 },
+  evasion: { label: 'Evasion', gain: '+1 Evasion', slots: 1, cost: 1, from: 2 },
+  subclass: { label: 'Subclass card', gain: 'Your next subclass card', slots: 1, cost: 1, from: 3 },
+  proficiency: { label: 'Proficiency', gain: '+1 Proficiency', slots: 1, cost: 2, from: 3 },
+} as const
+export type AdvancementKind = keyof typeof ADVANCEMENTS
+export const ADVANCEMENT_KINDS = Object.keys(ADVANCEMENTS) as AdvancementKind[]
+
+/** One advancement taken at a level, from a tier's list (your tier or a lower one). */
+export type Advancement = {
+  kind: AdvancementKind
+  /** The tier list whose slot it marks. */
+  tier: number
+  /** `traits`: the two traits raised. */
+  traits?: Trait[]
+  /** `experiences`: the two Experiences raised, by position. */
+  experiences?: number[]
+  /** `card`: the extra card taken. */
+  card?: string | null
+}
+
+export type LevelUp = {
+  /** Levels 2, 5 and 8: the new Experience the tier achievement grants. */
+  experience?: string
+  advancements: Advancement[]
+  /** The domain card every level grants. */
+  card: string | null
+}
+
+export const MAX_LEVEL = 10
+export const CONDITIONS = ['Hidden', 'Restrained', 'Vulnerable'] as const
+export const tierOf = (level: number) => (level <= 1 ? 1 : level <= 4 ? 2 : level <= 7 ? 3 : 4)
+/** Levels whose tier achievement grants an Experience and +1 Proficiency. */
+export const isAchievementLevel = (level: number) => level === 2 || level === 5 || level === 8
+
+export type Character = {
+  id: string
+  version: 1
+  updatedAt: number
+  name: string
+  pronouns: string
+  /** One entry per level gained: `levels[0]` is level 2. */
+  levels: LevelUp[]
+  class: string | null
+  subclass: string | null
+  /** The ancestry the first feature comes from. */
+  ancestry: string | null
+  /** Mixed Ancestry: the ancestry the second feature comes from. Null means the same one. */
+  ancestry2: string | null
+  community: string | null
+  traits: Record<Trait, number | null>
+  primary: string | null
+  secondary: string | null
+  armor: string | null
+  potion: Potion | null
+  /** Which of the class's two items, 0 or 1. */
+  classItem: number | null
+  experiences: [string, string]
+  /** Clank's Purposeful Design: the Experience that gets +1. */
+  boostedExperience: number | null
+  cards: string[]
+  background: string[]
+  connections: string[]
+  play: Play
+}
+
+export function newCharacter(id: string): Character {
+  return {
+    id,
+    version: 1,
+    updatedAt: Date.now(),
+    name: '',
+    pronouns: '',
+    levels: [],
+    class: null,
+    subclass: null,
+    ancestry: null,
+    ancestry2: null,
+    community: null,
+    traits: {
+      agility: null,
+      strength: null,
+      finesse: null,
+      instinct: null,
+      presence: null,
+      knowledge: null,
+    },
+    primary: null,
+    secondary: null,
+    armor: null,
+    potion: null,
+    classItem: null,
+    experiences: ['', ''],
+    boostedExperience: null,
+    cards: [],
+    background: [],
+    connections: [],
+    play: {
+      hp: 0,
+      stress: 0,
+      armor: 0,
+      hope: START_HOPE,
+      gold: { handfuls: 1, bags: 0, chest: 0 },
+      spent: [],
+      inventory: [],
+      vault: [],
+      notes: '',
+      conditions: [],
+      collapsed: [],
+    },
+  }
+}
+
+/** Fill in what an older save lacks. */
+export function upgrade(c: Character): Character {
+  const fresh = newCharacter(c.id)
+  const levels = (Array.isArray(c.levels) ? c.levels : []).map((l) => ({
+    ...l,
+    advancements: Array.isArray(l?.advancements) ? l.advancements : [],
+    card: l?.card ?? null,
+  }))
+  return { ...fresh, ...c, levels, play: { ...fresh.play, ...c.play } }
+}
+
+export const levelOf = (c: Character) => 1 + c.levels.length
+
+/* ---- Choices ---- */
+
+/** Picking a class clears what belonged to the old one. */
+export function setClass(c: Character, slug: string): Character {
+  if (c.class === slug) return c
+  return {
+    ...c,
+    class: slug,
+    subclass: null,
+    cards: [],
+    levels: [],
+    classItem: null,
+    background: [],
+    connections: [],
+    primary: c.primary === UNARMED ? null : c.primary,
+    play: { ...c.play, vault: [] },
+  }
+}
+
+/**
+ * Give a trait a modifier from the pool. If the pool has none of that value
+ * left, the trait holding it takes this trait's old value, so a click always lands.
+ */
+export function setTrait(c: Character, trait: Trait, value: number): Character {
+  const traits = { ...c.traits }
+  const old = traits[trait]
+  if (old === value) {
+    traits[trait] = null
+    return { ...c, traits }
+  }
+  const allowed = TRAIT_POOL.filter((v) => v === value).length
+  const holders = TRAITS.filter((t) => t !== trait && traits[t] === value)
+  if (holders.length >= allowed) {
+    const give = holders[holders.length - 1]
+    if (give) traits[give] = old
+  }
+  traits[trait] = value
+  return { ...c, traits }
+}
+
+/** The pool values not yet assigned, in pool order. */
+export function traitsLeft(c: Character): number[] {
+  const left: number[] = [...TRAIT_POOL]
+  for (const t of TRAITS) {
+    const v = c.traits[t]
+    const i = v === null ? -1 : left.indexOf(v)
+    if (i >= 0) left.splice(i, 1)
+  }
+  return left
+}
+
+/** A two-handed primary leaves no hand for a secondary. */
+export function setPrimary(c: Character, slug: string | null): Character {
+  const two = find.weapon(slug)?.burden === 'Two-Handed'
+  return { ...c, primary: slug, secondary: two || slug === UNARMED ? null : c.secondary }
+}
+
+/** Take a level 1 card, or put it back. A third pick replaces the oldest. */
+export function toggleCard(c: Character, slug: string): Character {
+  if (c.cards.includes(slug)) {
+    return {
+      ...c,
+      cards: c.cards.filter((s) => s !== slug),
+      play: { ...c.play, vault: c.play.vault.filter((s) => s !== slug) },
+    }
+  }
+  const gained = c.levels.flatMap((l) => [l.card, ...l.advancements.map((a) => a.card)])
+  if (gained.includes(slug)) return c
+  return { ...c, cards: [...c.cards, slug].slice(-START_CARDS) }
+}
+
+/** The two class items, from the SRD's "A or B" line. */
+export function classItems(cls: Class | undefined): string[] {
+  if (!cls) return []
+  const parts = cls.classItems.split(' or ')
+  if (parts.length !== 2) return [cls.classItems]
+  return parts.map((p) => p.charAt(0).toUpperCase() + p.slice(1))
+}
+
+/* ---- Derived sheet ---- */
+
+export type Part = { label: string; value: number }
+export type Stat = { value: number; parts: Part[] }
+
+function stat(parts: Part[], max = Number.POSITIVE_INFINITY): Stat {
+  const kept = parts.filter((p, i) => i === 0 || p.value !== 0)
+  return { value: Math.min(max, sum(kept)), parts: kept }
+}
+const sum = (parts: Part[]) => parts.reduce((n, p) => n + p.value, 0)
+
+/** "12 Rogue, +1 Flexible, −1 Heavy" for a tooltip. */
+export function explain(s: Stat): string {
+  return s.parts
+    .map((p, i) => `${i === 0 ? p.value : signed(p.value)} ${p.label}`)
+    .join(', ')
+    .trim()
+}
+
+export function signed(n: number): string {
+  return n < 0 ? `−${-n}` : `+${n}`
+}
+
+/** "d8+1" at Proficiency 2 is "2d8+1": Proficiency multiplies the dice, not the flat bonus. */
+export function damageRoll(dice: string, proficiency: number): string {
+  return dice.replace(/(?<!\d)d(\d+)/g, `${proficiency}d$1`)
+}
+
+type Target = 'evasion' | 'armor' | 'thresholds' | 'severe' | 'attack' | Trait
+const TARGETS: Record<string, Target> = {
+  Evasion: 'evasion',
+  'Armor Score': 'armor',
+  'damage thresholds': 'thresholds',
+  'attack rolls': 'attack',
+  Agility: 'agility',
+  Strength: 'strength',
+  Finesse: 'finesse',
+  Instinct: 'instinct',
+  Presence: 'presence',
+  Knowledge: 'knowledge',
+}
+const GEAR_MOD =
+  /([+−-])(\d+) (?:to )?(?:your )?(all character traits and Evasion|Evasion|Armor Score|damage thresholds|Severe damage threshold|attack rolls|Agility|Strength|Finesse|Instinct|Presence|Knowledge)\b/g
+
+/** The flat bonuses a weapon or armor feature states, such as "+2 to Armor Score; −1 to Evasion". */
+export function gearMods(
+  feature: { name: string; text: string } | null,
+): { target: Target; value: number; label: string }[] {
+  if (!feature) return []
+  return [...feature.text.matchAll(GEAR_MOD)].flatMap((m) => {
+    const value = (m[1] === '+' ? 1 : -1) * Number(m[2])
+    const targets: Target[] =
+      m[3] === 'all character traits and Evasion'
+        ? [...TRAITS, 'evasion']
+        : m[3] === 'Severe damage threshold'
+          ? ['severe']
+          : [TARGETS[m[3] ?? '']].filter((t): t is Target => !!t)
+    return targets.map((target) => ({ target, value, label: feature.name }))
+  })
+}
+
+/**
+ * Features that change a number on the sheet for good, by the feature's name.
+ * Ancestry features are keyed by name because Mixed Ancestry takes them one at a time.
+ */
+type Bonus = Partial<Record<'evasion' | 'armor' | 'major' | 'severe' | 'hp' | 'stress', number>>
+const ANCESTRY_BONUS: Record<string, Bonus> = {
+  Stoneskin: { armor: 1, major: 1, severe: 1 },
+  Endurance: { hp: 1 },
+  'High Stamina': { stress: 1 },
+  Nimble: { evasion: 1 },
+}
+/** Subclass features, on any of the three cards, by name. */
+const SUBCLASS_BONUS: Record<string, Bonus> = {
+  Rugged: { severe: 3 },
+  Unwavering: { major: 1, severe: 1 },
+  Unrelenting: { major: 2, severe: 2 },
+  Undaunted: { major: 3, severe: 3 },
+  'At Ease': { stress: 1 },
+  Battlemage: { hp: 1 },
+  'Fleeting Shadow': { evasion: 1 },
+  Ascendant: { severe: 4 },
+}
+/** Bare Bones (Valor 1): base thresholds while unarmored, by tier. */
+const BARE_BONES = [
+  { major: 9, severe: 19 },
+  { major: 11, severe: 24 },
+  { major: 13, severe: 31 },
+  { major: 15, severe: 38 },
+]
+
+export type SheetWeapon = {
+  name: string
+  slug: string | null
+  trait: string
+  range: string
+  damage: string
+  type: string
+  burden: string
+  tier: number
+  feature: { name: string; text: string } | null
+  /** Flat bonus to attack rolls from the weapon's own feature. */
+  attackBonus: number
+  /** The dice as printed on the weapon, before Proficiency. */
+  dice: string
+  /** Features of the other weapon that change this one, such as Paired. */
+  notes: { name: string; text: string }[]
+  page?: number
+}
+
+export type Derived = {
+  level: number
+  tier: number
+  cls: Class | undefined
+  subclass: Subclass | undefined
+  /** The subclass cards held: Foundation, then Specialization, then Mastery. */
+  subclassCards: { stage: string; features: Feature[] }[]
+  /** Traits raised in this tier, which cannot be raised again until the next. */
+  markedTraits: Trait[]
+  community: Community | undefined
+  /** "Elf", or "Elf / Orc" for a Mixed Ancestry. */
+  ancestryName: string
+  /** One ancestry, or the two halves of a mixed one, for links. */
+  ancestries: { name: string; slug: string; page: number }[]
+  ancestryFeatures: Feature[]
+  spellcastTrait: Trait | undefined
+  proficiency: number
+  traits: Record<Trait, Stat | null>
+  evasion: Stat | null
+  armorScore: Stat
+  hp: Stat | null
+  stress: Stat
+  major: Stat
+  severe: Stat
+  primary: SheetWeapon | undefined
+  secondary: SheetWeapon | undefined
+  armor: Armor | undefined
+  unarmored: boolean
+  loadout: DomainCard[]
+  vault: DomainCard[]
+  experiences: { index: number; name: string; value: number }[]
+  /** Starting inventory from the build, before anything is spent. */
+  startingItems: string[]
+}
+
+function sheetWeapon(w: Weapon | undefined, proficiency: number): SheetWeapon | undefined {
+  if (!w) return undefined
+  return {
+    name: w.name,
+    slug: w.slug,
+    trait: w.trait,
+    range: w.range,
+    damage: damageRoll(w.damage.dice, proficiency),
+    dice: w.damage.dice,
+    type: w.damage.type,
+    burden: w.burden,
+    tier: w.tier,
+    feature: w.feature,
+    attackBonus: gearMods(w.feature)
+      .filter((m) => m.target === 'attack')
+      .reduce((n, m) => n + m.value, 0),
+    notes: [],
+    page: w.source.page,
+  }
+}
+
+/** How many times each advancement has been taken from each tier's list, as "tier:kind". */
+export function slotsUsed(levels: LevelUp[]): Record<string, number> {
+  const used: Record<string, number> = {}
+  for (const l of levels)
+    for (const a of l.advancements) {
+      const key = `${a.tier}:${a.kind}`
+      used[key] = (used[key] ?? 0) + 1
+    }
+  return used
+}
+
+export function derive(c: Character): Derived {
+  const cls = find.class(c.class)
+  const subclass = find.subclass(c.subclass)
+  const community = find.community(c.community)
+  const first = find.ancestry(c.ancestry)
+  const second = find.ancestry(c.ancestry2) ?? first
+  const ancestryFeatures = [first?.features[0], second?.features[1]].filter(
+    (f): f is Feature => !!f,
+  )
+  const ancestryName =
+    first && second && first !== second ? `${first.name} / ${second.name}` : (first?.name ?? '')
+
+  const level = levelOf(c)
+  const tier = tierOf(level)
+  const advs = c.levels.flatMap((l, i) => l.advancements.map((a) => ({ ...a, level: i + 2 })))
+  const count = (kind: AdvancementKind) => advs.filter((a) => a.kind === kind).length
+  const fromLevels = (kind: AdvancementKind): Part[] =>
+    count(kind) ? [{ label: 'advancements', value: count(kind) }] : []
+  const proficiency =
+    1 + c.levels.filter((_, i) => isAchievementLevel(i + 2)).length + count('proficiency')
+  const markedTraits = advs
+    .filter((a) => a.kind === 'traits' && tierOf(a.level) === tier)
+    .flatMap((a) => a.traits ?? [])
+  const armor = find.armor(c.armor)
+  const unarmored = !armor
+  const unarmed = c.primary === UNARMED && cls?.slug === 'brawler'
+  const primaryW = find.weapon(c.primary)
+  const secondaryW = find.weapon(c.secondary)
+  const cards = [
+    ...c.cards,
+    ...c.levels.flatMap((l) => [l.card, ...l.advancements.map((a) => a.card)]),
+  ]
+    .map((s) => find.card(s ?? null))
+    .filter((x): x is DomainCard => !!x)
+  const loadout = cards.filter((k) => !c.play.vault.includes(k.slug))
+  const vault = cards.filter((k) => c.play.vault.includes(k.slug))
+  const has = (slug: string) => loadout.some((k) => k.slug === slug)
+
+  const gear = [armor?.feature, primaryW?.feature, secondaryW?.feature].flatMap((f) =>
+    gearMods(f ?? null),
+  )
+  const fromGear = (target: Target): Part[] =>
+    gear.filter((m) => m.target === target).map((m) => ({ label: m.label, value: m.value }))
+
+  const bonuses: { label: string; bonus: Bonus }[] = ancestryFeatures.flatMap((f) => {
+    const bonus = ANCESTRY_BONUS[f.name]
+    return bonus ? [{ label: f.name, bonus }] : []
+  })
+  const stages = ['Foundation', 'Specialization', 'Mastery'] as const
+  const subclassCards = subclass
+    ? stages.slice(0, 1 + Math.min(2, count('subclass'))).map((stage) => ({
+        stage,
+        features: subclass[stage.toLowerCase() as 'foundation' | 'specialization' | 'mastery'],
+      }))
+    : []
+  for (const f of subclassCards.flatMap((s) => s.features)) {
+    const bonus = SUBCLASS_BONUS[f.name]
+    if (bonus) bonuses.push({ label: f.name, bonus })
+  }
+  const fromBonus = (key: keyof Bonus): Part[] =>
+    bonuses.flatMap((b) => (b.bonus[key] ? [{ label: b.label, value: b.bonus[key] }] : []))
+
+  const traits = Object.fromEntries(
+    TRAITS.map((t) => {
+      const v = c.traits[t]
+      const raised = advs.filter((a) => a.kind === 'traits' && a.traits?.includes(t)).length
+      return [
+        t,
+        v === null
+          ? null
+          : stat([
+              { label: 'assigned', value: v },
+              { label: 'advancements', value: raised },
+              ...fromGear(t),
+            ]),
+      ]
+    }),
+  ) as Record<Trait, Stat | null>
+  const traitValue = (t: Trait | undefined) => (t ? (traits[t]?.value ?? 0) : 0)
+  const spellcastTrait = subclass?.spellcastTrait
+
+  const evasion = cls
+    ? stat([
+        { label: cls.name, value: cls.startingEvasion },
+        ...fromBonus('evasion'),
+        ...fromLevels('evasion'),
+        ...fromGear('evasion'),
+        ...(unarmed ? [{ label: 'I Am the Weapon', value: 1 }] : []),
+        ...(has('untouchable')
+          ? [{ label: 'Untouchable', value: Math.ceil(traitValue('agility') / 2) }]
+          : []),
+      ])
+    : null
+
+  const bareBones = unarmored && has('bare-bones')
+  const armorScore = stat(
+    [
+      bareBones
+        ? { label: 'Bare Bones', value: 3 + traitValue('strength') }
+        : { label: armor?.name ?? 'Unarmored', value: armor?.baseScore ?? 0 },
+      ...fromBonus('armor'),
+      ...fromGear('armor'),
+      ...(armor && has('armorer') ? [{ label: 'Armorer', value: 1 }] : []),
+    ],
+    MAX_ARMOR_SCORE,
+  )
+
+  const threshold = (key: 'major' | 'severe'): Stat => {
+    const base: Part = armor
+      ? { label: armor.name, value: armor.thresholds[key] }
+      : bareBones
+        ? { label: 'Bare Bones', value: BARE_BONES[tier - 1]?.[key] ?? 0 }
+        : { label: 'Unarmored', value: key === 'major' ? 0 : level }
+    const shell = ancestryFeatures.some((f) => f.name === 'Shell')
+    const enchanted = armor?.feature?.name === 'Enchanted'
+    return stat([
+      base,
+      { label: 'level', value: level },
+      ...fromBonus(key),
+      ...fromGear('thresholds'),
+      ...(key === 'severe' ? fromGear('severe') : []),
+      ...(armor && has('fortified-armor') ? [{ label: 'Fortified Armor', value: 2 }] : []),
+      ...(key === 'severe' && has('rise-up') ? [{ label: 'Rise Up', value: proficiency }] : []),
+      ...(shell ? [{ label: 'Shell', value: proficiency }] : []),
+      ...(enchanted ? [{ label: 'Enchanted', value: traitValue(spellcastTrait) }] : []),
+    ])
+  }
+
+  const hp = cls
+    ? stat(
+        [
+          { label: cls.name, value: cls.startingHitPoints },
+          ...fromBonus('hp'),
+          ...fromLevels('hp'),
+        ],
+        MAX_SLOTS,
+      )
+    : null
+  const stress = stat(
+    [{ label: 'base', value: BASE_STRESS }, ...fromBonus('stress'), ...fromLevels('stress')],
+    MAX_SLOTS,
+  )
+
+  const primary: SheetWeapon | undefined = unarmed
+    ? {
+        name: 'Brawler’s Strike',
+        slug: null,
+        trait: 'your choice',
+        range: 'Melee',
+        damage: damageRoll('d8+d6', proficiency),
+        dice: 'd8+d6',
+        type: 'physical',
+        burden: '',
+        tier,
+        feature: null,
+        attackBonus: 0,
+        notes: [],
+      }
+    : sheetWeapon(primaryW, proficiency)
+
+  const boost = ancestryFeatures.some((f) => f.name === 'Purposeful Design')
+    ? c.boostedExperience
+    : null
+  const experiences = [
+    ...c.experiences,
+    ...c.levels.flatMap((l, i) => (isAchievementLevel(i + 2) ? [l.experience ?? ''] : [])),
+  ]
+    .map((name, index) => ({
+      index,
+      name: name.trim(),
+      value:
+        2 +
+        (boost === index ? 1 : 0) +
+        advs.filter((a) => a.kind === 'experiences' && a.experiences?.includes(index)).length,
+    }))
+    .filter((e) => e.name)
+  if (primary && secondaryW?.feature && /primary weapon/.test(secondaryW.feature.text))
+    primary.notes.push(secondaryW.feature)
+
+  const items = classItems(cls)
+  const startingItems = [
+    'A torch',
+    '50 feet of rope',
+    'Basic supplies',
+    ...(c.potion ? [POTIONS[c.potion]] : []),
+    ...(c.classItem !== null && items[c.classItem] ? [items[c.classItem] as string] : []),
+  ]
+
+  return {
+    level,
+    tier,
+    cls,
+    subclass,
+    subclassCards,
+    markedTraits,
+    community,
+    ancestryName,
+    ancestries: [...new Set([first, second])]
+      .filter((a) => !!a)
+      .map((a) => ({ name: a.name, slug: a.slug, page: a.source.page })),
+    ancestryFeatures,
+    spellcastTrait,
+    proficiency,
+    traits,
+    evasion,
+    armorScore,
+    hp,
+    stress,
+    major: threshold('major'),
+    severe: threshold('severe'),
+    primary,
+    secondary: sheetWeapon(secondaryW, proficiency),
+    armor,
+    unarmored,
+    loadout,
+    vault,
+    experiences,
+    startingItems,
+  }
+}
+
+/* ---- Progress ---- */
+
+export const STEPS = [
+  'class',
+  'heritage',
+  'traits',
+  'gear',
+  'experiences',
+  'cards',
+  'story',
+] as const
+export type Step = (typeof STEPS)[number]
+
+/** Whether each builder step has everything the SRD asks for. Story is never required. */
+export function progress(c: Character): Record<Step, boolean> {
+  const cls = find.class(c.class)
+  return {
+    class: !!cls && !!find.subclass(c.subclass),
+    heritage: !!find.ancestry(c.ancestry) && !!find.community(c.community),
+    traits: traitsLeft(c).length === 0,
+    gear:
+      (!!find.weapon(c.primary) || (c.primary === UNARMED && cls?.slug === 'brawler')) &&
+      (!!find.armor(c.armor) || c.armor === UNARMORED) &&
+      c.potion !== null &&
+      c.classItem !== null,
+    experiences: c.experiences.every((e) => e.trim() !== ''),
+    cards: c.cards.length === START_CARDS,
+    story:
+      !!cls &&
+      cls.backgroundQuestions.every((_, i) => (c.background[i] ?? '').trim() !== '') &&
+      c.connections.some((a) => (a ?? '').trim() !== ''),
+  }
+}
+
+export const REQUIRED_STEPS: Step[] = STEPS.filter((s) => s !== 'story')
+
+export function stepsDone(c: Character): number {
+  const p = progress(c)
+  return REQUIRED_STEPS.filter((s) => p[s]).length
+}
+
+/** Keep marks inside the slots the character has now (a new class can shrink them). */
+export function clampPlay(c: Character): Character {
+  const d = derive(c)
+  // More than five cards in hand: the newest go to the vault.
+  const overflow = d.loadout.slice(MAX_LOADOUT).map((k) => k.slug)
+  const play = {
+    ...c.play,
+    vault: overflow.length ? [...c.play.vault, ...overflow] : c.play.vault,
+    hp: Math.min(c.play.hp, d.hp?.value ?? 0),
+    stress: Math.min(c.play.stress, d.stress.value),
+    armor: Math.min(c.play.armor, d.armorScore.value),
+    hope: Math.min(c.play.hope, MAX_HOPE),
+  }
+  const same = (Object.keys(play) as (keyof Play)[]).every((k) => play[k] === c.play[k])
+  return same ? c : { ...c, play }
+}
