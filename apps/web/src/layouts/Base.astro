@@ -2,6 +2,7 @@
 import '../styles/global.css'
 import Search from '../components/Search'
 import SignIn from '../components/SignIn.astro'
+import { canonicalOf, ref } from '../lib/srd'
 
 interface Props {
   title: string
@@ -14,6 +15,7 @@ const {
   title,
   description = 'An unofficial rules reference built on the Daggerheart™ Compatible System Reference Document 2.0.',
 } = Astro.props
+const canonical = canonicalOf(Astro.url.pathname)
 ---
 <!doctype html>
 <html lang="en">
@@ -23,6 +25,7 @@ const {
     <title>{title} · Duality.town</title>
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {canonical && <link rel="canonical" href={new URL(canonical, Astro.site).href} />}
   </head>
   <body class:list={{ wide }}>
     <header class="site-header">
@@ -33,7 +36,7 @@ const {
         </a>
         <nav>
           <a href="/">Reference</a>
-          <a href="/rules/">Rules</a>
+          <a href={ref('rules')}>Rules</a>
           <a href="/build/">Builder</a>
           <a href="/campaigns/">Campaigns</a>
         </nav>

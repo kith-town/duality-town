@@ -1,5 +1,6 @@
 ---
 import type { Entity } from 'daggerheart-reference'
+import { ref } from '../lib/srd'
 import Md from './Md.astro'
 
 interface Props {
@@ -22,7 +23,7 @@ const domain = card.domain.charAt(0).toUpperCase() + card.domain.slice(1)
   <span class="dcard-level" title="Level"><small>Lvl</small>{card.level}</span>
   <span class="dcard-recall" title="Recall Cost">{card.recallCost}<span class="bolt" aria-hidden="true">⚡</span></span>
   <div class="dcard-title">
-    <h3>{link ? <a href={`/domain-cards/${card.slug}/`}>{card.name}</a> : card.name}</h3>
+    <h3>{link ? <a href={ref('domain-cards', card.slug)}>{card.name}</a> : card.name}</h3>
     <p class="dcard-type">{domain} {card.type}</p>
   </div>
   <div class="dcard-text"><Md text={card.text} /></div>

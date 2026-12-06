@@ -14,7 +14,9 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   `dh-rules`. After import the JSON is the source; re-run only for a new SRD edition. The
   Witherwild campaign frame is left out until Darrington Press confirms it.
 - **Site** (`apps/web`): Astro 7 with React islands. Every reference page is pre-rendered at
-  `/<collection>/` and `/<collection>/<slug>/`, rules at `/rules/<slug>/`, each collection as
+  `/<srd version>/<collection>/<slug>/` (rules at `/<srd version>/rules/<slug>/`) from the same JSON
+  the dataset API serves (`src/lib/srd.ts`); the unversioned `/<collection>/<slug>/` renders the
+  latest SRD with the versioned page as canonical, and only versioned pages are in the sitemap; each collection as
   versioned JSON and JSON Schema at `/api/v1/<srd version>/` ([spec](architecture/dataset-api.md)),
   the older unversioned `/api/<collection>.json`, and the ⌘K search index at `/search.json` (a React island
   loads it on first open). Output goes to `dist/client` (static assets) and

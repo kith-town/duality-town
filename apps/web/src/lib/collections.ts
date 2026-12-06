@@ -49,11 +49,6 @@ export function sectionOf(collection: CollectionName): Section {
   return s
 }
 
-/** The URL of an entity. Rules live at /rules/. */
-export function href(collection: CollectionName, slug?: string): string {
-  return slug ? `/${collection}/${slug}/` : `/${collection}/`
-}
-
 export const DOMAIN_SLUGS = [
   'arcana',
   'blade',

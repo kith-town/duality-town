@@ -25,5 +25,9 @@ Worker from `dist/client`. The files' contents come from `daggerheart-reference/
    rewrites it for an additive change only. A breaking shape change is `/api/v2/`, beside v1.
 6. **New SRD version** — add its `EDITION`, re-import, and serve it at `/api/v1/<version>/` beside
    the old one; `latest` moves. (Serving two at once needs the data split by edition first.)
-7. **No package** — nothing is published to npm, as in SU-SRD: the deployed commit is the release
+7. **Pages follow the API** — reference pages live at `/<srd>/<collection>/<slug>/` and read the
+   API's collection files (`apps/web/src/lib/srd.ts`), so a page and its JSON cannot disagree.
+   `/<collection>/<slug>/` is the latest-SRD alias, as `/api/v1/latest/` is, with a canonical link
+   to the versioned page.
+8. **No package** — nothing is published to npm, as in SU-SRD: the deployed commit is the release
    and the manifest's hashes say what changed.
