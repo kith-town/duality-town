@@ -3,7 +3,7 @@
  * Rolled by @randsum/roller, with a cap so one command cannot ask for a million dice.
  */
 import { isDiceNotation, roll } from '@randsum/roller'
-import { ACCENT, type Block, type Card, die, ROLL_ATTRIBUTION, signed, title } from './components'
+import { ACCENT, type Block, type Card, die, ROLL_FOOTER, signed, title } from './components'
 
 export const MAX_DICE = 100
 export const MAX_SIDES = 1000
@@ -73,13 +73,12 @@ export function diceCard(r: DiceResult, who: string | null, buttons: Block[] = [
       { kind: 'separator' },
       {
         kind: 'text',
-        content: [
-          diceLine(r),
-          ...(r.steps?.length ? [`-# ${r.steps.join(' · ')}`] : []),
-          ROLL_ATTRIBUTION,
-        ].join('\n'),
+        content: [diceLine(r), ...(r.steps?.length ? [`-# ${r.steps.join(' · ')}`] : [])].join(
+          '\n',
+        ),
       },
       ...buttons,
+      ROLL_FOOTER,
     ],
   }
 }

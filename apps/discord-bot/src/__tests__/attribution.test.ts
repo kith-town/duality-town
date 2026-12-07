@@ -3,14 +3,13 @@ import { message, ROLL_ATTRIBUTION } from '../components'
 import { diceCard, rollDice } from '../dice'
 import { dualityCard, rollDuality } from '../duality'
 import { lootCard } from '../loot'
-import { textOf } from './helpers'
 
 describe('every roll credits RANDSUM', () => {
   test('the credit line', () => {
-    expect(ROLL_ATTRIBUTION).toBe('-# Rolled with 🎲 with [RANDSUM](https://randsum.dev)')
+    expect(ROLL_ATTRIBUTION).toBe('-# Rolled with 👹 with [RANDSUM](https://randsum.dev)')
   })
 
-  test('Duality roll, dice roll and loot roll all carry it', () => {
+  test('Duality, dice and loot rolls all end with it, below the buttons', () => {
     const dice = rollDice('2d6')
     if (!dice) throw new Error('2d6 did not roll')
     for (const card of [
@@ -18,7 +17,9 @@ describe('every roll credits RANDSUM', () => {
       diceCard(dice, 'Ana'),
       lootCard('items', [1], 'Ana'),
       lootCard('items', [99], 'Ana'),
-    ])
-      expect(textOf(message(card))).toContain(ROLL_ATTRIBUTION)
+    ]) {
+      const box = message(card).components[0].components
+      expect(box.at(-1)).toEqual({ type: 10, content: ROLL_ATTRIBUTION })
+    }
   })
 })
