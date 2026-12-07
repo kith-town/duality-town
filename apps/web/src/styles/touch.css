@@ -69,6 +69,14 @@
     align-items: center;
     min-height: 40px;
   }
+  /* "Change" in a section's label strip: the press area grows past the strip
+     without making it taller. */
+  :root .pane-head a.stat-label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    margin-block: -14px;
+  }
   :root .wz-srd > summary {
     display: flex;
     align-items: center;

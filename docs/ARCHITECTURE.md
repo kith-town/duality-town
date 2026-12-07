@@ -85,7 +85,13 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   site's `/bot/` page lists the commands from `apps/web/src/generated/discordCommands.ts`, which the bot
   generates (`gen:command-list`) and a test keeps current.
 - **Gates** (`tools/check.ts`): biome, typecheck, reference validation, no tracked rules text,
-  tests, build, and a parse of the built `/sw.js`. `bun run check`, pre-push (`--fast`) and CI run the one list.
+  tests, build, a parse of the built `/sw.js`, and the Playwright specs (`apps/web/e2e`, run on
+  the built Worker in CI, on a desktop and a phone). `bun run check`, pre-push (`--fast`) and CI
+  run the one list.
+- **Themes:** light and dark share one set of tokens (`styles/global.css`); a colour that sits
+  under light text is `--band`, the text on it `--on-band`, a box's line `--frame`, a link
+  `--link`. `<html data-theme>` is set before the first paint (Base.astro); print is always light.
+  Touch sizes (40px) are `styles/touch.css`.
 
 ## Design
 
