@@ -29,7 +29,7 @@ describe('duality dice (SRD p.47-49)', () => {
   test('matching dice are a Critical Success, whatever the Difficulty', () => {
     const crit = r({ hope: 3, fear: 3, difficulty: 30 })
     expect(outcomeOf(crit)).toBe('critical')
-    expect(headline(crit)).toBe('7 · Critical Success!')
+    expect(headline(crit)).toBe('Critical Success!')
     expect(consequence(crit)).toContain('clear a Stress')
   })
 
@@ -43,7 +43,7 @@ describe('duality dice (SRD p.47-49)', () => {
   test('the advantage die counts toward the total and is shown signed', () => {
     const d = r({ advantage: 'disadvantage', die: -4 })
     expect(totalOf(d)).toBe(9)
-    expect(breakdown(d)).toContain('Disadvantage −4')
+    expect(breakdown(d)).toContain('Disadvantage `−4`')
   })
 
   test('a real roll stays in range and keeps the request', () => {

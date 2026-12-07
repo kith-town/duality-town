@@ -9,12 +9,12 @@ describe('/duality roll', () => {
   test('rolls publicly with a re-roll for the roller only', async () => {
     const res = await handle(slash('roll', [{ name: 'modifier', type: 4, value: 2 }]), none)
     expect(res.type).toBe(4)
-    expect(textOf(res)).toContain('DUALITY ROLL · ANA')
+    expect(textOf(res)).toContain('Ana · Duality Roll')
     const [again] = customIds(res)
     expect(again).toStartWith(`roll:${USER.id}:0:2`)
     const other = await handle(button(again ?? '', { ...USER, id: '999' }), none)
     expect(textOf(other)).toContain('Not your roll')
-    expect(textOf(await handle(button(again ?? ''), none))).toContain('DUALITY ROLL')
+    expect(textOf(await handle(button(again ?? ''), none))).toContain('Duality Roll')
   })
 
   test('a private roll is ephemeral and posts the same result', async () => {
@@ -24,7 +24,7 @@ describe('/duality roll', () => {
     const [, hope, fear] = post.split(':')
     const posted = await handle(button(post), none)
     expect(((posted as { data: { flags: number } }).data.flags & 64) === 0).toBe(true)
-    expect(textOf(posted)).toContain(`Hope **${hope}** · Fear **${fear}**`)
+    expect(textOf(posted)).toContain(`Hope \`${hope}\` · Fear \`${fear}\``)
   })
 })
 
@@ -32,7 +32,7 @@ describe('/duality dice and loot', () => {
   test('dice rolls notation and refuses what it can’t roll', async () => {
     expect(
       textOf(await handle(slash('dice', [{ name: 'notation', type: 3, value: '2d8 + 3' }]), none)),
-    ).toContain('2D8+3')
+    ).toContain('Ana · 2d8+3')
     expect(
       textOf(await handle(slash('dice', [{ name: 'notation', type: 3, value: '999d6' }]), none)),
     ).toContain('At most 100 dice')
@@ -49,8 +49,8 @@ describe('/duality dice and loot', () => {
       ]),
       none,
     )
-    expect(textOf(res)).toContain('LOOT · CONSUMABLES (CORE SET)')
-    expect(textOf(res)).toContain('2d12 [')
+    expect(textOf(res)).toContain('Loot · Consumables (Core Set)')
+    expect(textOf(res)).toContain('2d12 Common or Uncommon')
   })
 })
 
@@ -91,7 +91,7 @@ describe('/duality lookup', () => {
       } as never,
       none,
     )
-    expect(textOf(res)).toContain('FOUND IN BO’S MESSAGE (1)')
+    expect(textOf(res)).toContain('Found in bo’s message')
     expect(customIds(res)).toEqual([encode({ action: 'show', key: 'domain-cards/rune-ward' })])
     expect(textOf(await handle(button(customIds(res)[0] ?? ''), none))).toContain('## Rune Ward')
   })
@@ -137,7 +137,7 @@ describe('account commands', () => {
 
   test('me lists characters and campaigns, privately', async () => {
     const res = await handle(slash('me'), seeded())
-    expect(textOf(res)).toContain('Characters (1)')
+    expect(textOf(res)).toContain('1 character')
     expect(textOf(res)).toContain(
       '[Marlowe](https://duality.town/build/#/c/c1) · Level 2 Stalwart Guardian',
     )
@@ -158,15 +158,15 @@ describe('account commands', () => {
       await handle(slash('sheet', [{ name: 'character', type: 3, value: 'c1' }]), ctx),
     )
     expect(text).toContain('Ridgeborne Dwarf')
-    expect(text).toContain('Strength +2')
-    expect(text).toContain('Bodyguard, Old Soldier')
+    expect(text).toContain('Strength\u00a0`+2`')
+    expect(text).toContain('Bodyguard +2 · Old Soldier +2')
   })
 
   test('campaign shows the party and Fear', async () => {
     const text = textOf(
       await handle(slash('campaign', [{ name: 'campaign', type: 3, value: 'g1' }]), seeded()),
     )
-    expect(text).toContain('Fear **4**')
-    expect(text).toContain('**Party:** Marlowe')
+    expect(text).toContain('**Fear** ◆◆◆◆◇◇◇◇◇◇◇◇ 4/12')
+    expect(text).toContain('**Party** Marlowe')
   })
 })

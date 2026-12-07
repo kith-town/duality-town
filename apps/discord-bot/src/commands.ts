@@ -31,7 +31,7 @@ import {
   noAccountCard,
   type Sql,
 } from './account'
-import { type Button, type Card, message, notice } from './components'
+import { ACCENT, type Button, type Card, message, notice, title } from './components'
 import { decode, encode } from './customId'
 import { type DiceResult, diceCard, notationProblem, rollDice } from './dice'
 import {
@@ -45,10 +45,10 @@ import { lootCard, rollLoot } from './loot'
 import {
   choiceOf,
   entryCard,
-  KIND,
   keyOf,
   LOOT_TABLES,
   type LootTable,
+  metaOf,
   RARITY_DICE,
   resolve,
   search,
@@ -441,30 +441,33 @@ async function accountReply(
 
 /** The message menu's answer: every SRD entry the message names, each with a way to post it. */
 export function termsCard(text: string, author: string | null): Card {
-  const whose = author ? `${author.toUpperCase()}’S MESSAGE` : 'THAT MESSAGE'
+  const whose = author ? `${author}’s message` : 'that message'
   const terms = findTerms(text)
   if (terms.length === 0)
     return {
-      accent: 0x8c939e,
+      accent: ACCENT.error,
       blocks: [
-        { kind: 'text', content: `-# NOTHING FOUND IN ${whose}` },
         {
           kind: 'text',
-          content: 'No SRD name in it, as the book capitalises one. Try `/duality lookup`.',
+          content: `${title('Nothing to look up', [`In ${whose}`])}\nNo SRD name in it, as the book capitalises one. Try \`/duality lookup\`.`,
         },
       ],
     }
+  const count = `${terms.length}${terms.length === MAX_TERMS ? '+' : ''}`
   return {
-    accent: 0x2e2147,
+    accent: ACCENT.plum,
     blocks: [
       {
         kind: 'text',
-        content: `-# FOUND IN ${whose} (${terms.length}${terms.length === MAX_TERMS ? '+' : ''})`,
+        content: title(`Found in ${whose}`, [
+          `${count} SRD ${terms.length === 1 ? 'entry' : 'entries'}`,
+        ]),
       },
+      { kind: 'separator' },
       ...terms.map((e) => ({
         kind: 'section' as const,
-        content: `**[${e.name}](${urlOf(e)})** · ${KIND[e.collection]}`,
-        button: { label: 'Post to channel', customId: encode({ action: 'show', key: keyOf(e) }) },
+        content: `**[${e.name}](${urlOf(e)})**\n-# ${metaOf(e)}`,
+        button: { label: 'Post', customId: encode({ action: 'show', key: keyOf(e) }) },
       })),
     ],
   }
