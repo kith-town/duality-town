@@ -6,9 +6,7 @@ The bot (`apps/discord-bot`, [ADR-003](../adr/003-discord-bot.md)) is the Discor
 
 ## Once
 
-1. **Public key.** Discord Developer Portal > Duality.town > General Information: copy the Public Key
-   into `DISCORD_PUBLIC_KEY` in `apps/discord-bot/wrangler.jsonc` (public, not a secret) and merge.
-   Until it is set the Worker refuses every request and `/health` answers 503.
+1. **Public key.** Set in `apps/discord-bot/wrangler.jsonc` from Developer Portal > General Information (public, not a secret). Change it there if the app is ever replaced.
 2. **Interactions Endpoint URL.** Same page: `https://duality-discord-bot.<account subdomain>.workers.dev/`.
    Discord checks it on save (a signed ping, then a bad signature it expects a 401 for), so the Worker
    must be deployed with the key first.

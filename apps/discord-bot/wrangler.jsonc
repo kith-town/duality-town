@@ -15,7 +15,7 @@
   // answers every interaction in its HTTP response.
   "vars": {
     "DISCORD_APPLICATION_ID": "1578917041828663308",
-    "DISCORD_PUBLIC_KEY": "",
+    "DISCORD_PUBLIC_KEY": "137ebf67cff7e686b5695fffd748d12bfd2c87e6c795c4cb0f218b5ae01b895b",
     "SITE": "https://duality.town"
   },
 
