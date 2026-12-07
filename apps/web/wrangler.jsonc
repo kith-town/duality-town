@@ -43,7 +43,12 @@
   // PORTRAITS: character artwork a signed-in player uploads to their sheet
   // (src/server/portraits.ts). The bucket must exist before a deploy that
   // carries this binding: `wrangler r2 bucket create dh-portraits`.
-  "r2_buckets": [{ "binding": "PORTRAITS", "bucket_name": "dh-portraits" }]
+  "r2_buckets": [{ "binding": "PORTRAITS", "bucket_name": "dh-portraits" }],
+
+  // SESSION: the KV namespace the Astro adapter asks for. Pinned to the
+  // namespace wrangler provisioned on the first deploy, so a deploy never tries
+  // to create it again (it did, and failed, after a version without the binding).
+  "kv_namespaces": [{ "binding": "SESSION", "id": "7553cb1ada024822a5b0b303bb4d262f" }]
 
   // Later, for Campaign (docs/PLAN.md): Durable Object rooms, R2 for backups, and the
   // `previews` block so a Preview never touches production data.
