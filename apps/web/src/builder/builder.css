@@ -152,13 +152,13 @@ span.track[role="img"] {
   align-items: center;
   margin-bottom: 0.75rem;
 }
-.roster .title-row .roster-new {
-  margin-left: auto;
-}
 .roster-new {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 0.4rem;
+}
+.roster .title-row .roster-new {
+  margin-left: auto;
 }
 .roster-empty {
   border: 2px dashed var(--plum-tint);
@@ -275,7 +275,7 @@ span.track[role="img"] {
   display: grid;
   gap: 0.2rem;
 }
-.quick-preview dl > div {
+.quick-row {
   display: grid;
   grid-template-columns: 6.5rem minmax(0, 1fr);
   gap: 0.5rem;

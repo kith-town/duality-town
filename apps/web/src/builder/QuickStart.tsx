@@ -192,7 +192,7 @@ function Preview({ c }: { c: Character }) {
       </p>
       <dl>
         {rows.map(([k, v]) => (
-          <div key={k}>
+          <div className="quick-row" key={k}>
             <dt>{k}</dt>
             <dd>{v}</dd>
           </div>
