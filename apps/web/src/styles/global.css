@@ -1348,3 +1348,26 @@ html[data-card-view="cards"] .view-rows {
     print-color-adjust: exact;
   }
 }
+
+/* Import / Export all beside a list's title (components/BackupTools.tsx). */
+.title-row .backup-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  margin-left: auto;
+}
+.title-row .backup-tools ~ .btn,
+.roster .title-row .backup-tools ~ .btn,
+.camp-list .title-row .backup-tools ~ .btn {
+  margin-left: 0;
+}
+.title-row .backup-said {
+  order: 1;
+  flex-basis: 100%;
+  font-size: 0.875rem;
+  text-align: right;
+}
+.title-row .backup-said.bad {
+  color: #a3261f;
+}

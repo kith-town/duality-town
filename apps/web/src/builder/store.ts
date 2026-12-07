@@ -88,6 +88,13 @@ export function createCharacter(): Character {
   return c
 }
 
+/** Characters from an imported file, already given ids of their own, put first in the list. */
+export function addCharacters(list: Character[]) {
+  const added = list.map((c) => clampPlay(upgrade(c)))
+  write([...added, ...snapshot()])
+  for (const character of added) tell({ kind: 'save', character })
+}
+
 export function updateCharacter(id: string, change: (c: Character) => Character) {
   let saved: Character | undefined
   write(
