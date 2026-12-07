@@ -1,7 +1,8 @@
 /**
- * The live table (docs/adr/004-live-table.md): the GM opens a campaign's table
- * and shares an invite link; players sign in, join and bring a character from
- * the Builder. Everyone sees the party, Fear and countdowns as they change.
+ * Players in a campaign (docs/adr/004-live-table.md): the GM invites players
+ * with a link; they sign in, join and bring a character from the Builder, and
+ * stay members until the GM removes them. Everyone sees the party, Fear and
+ * countdowns as they change, through the campaign's live table (its room).
  *
  * The GM's campaign stays the one they edit (in this browser and their
  * account): `GmSync` sends its name, Fear and countdowns to the room whenever
@@ -13,6 +14,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { type Character, derive, MAX_HOPE, upgrade } from '../builder/character'
 import { Track } from '../builder/marks'
 import { updateCharacter, useCharacters } from '../builder/store'
+import { useSyncStatus as useCharacterSync } from '../builder/sync'
 import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
 import type { Seat } from '../table/protocol'
 import { sendTo, type TableState, useTable } from '../table/socket'
@@ -118,8 +120,12 @@ export function GmSync({ c }: { c: Campaign }) {
   return null
 }
 
-/** The dashboard's panel: open the table, share the invite, see who is here, close it. */
-export function LiveTablePanel({ c }: { c: Campaign }) {
+/**
+ * The party's invite: the GM makes one link for the campaign and shares it.
+ * Players who join stay members until the GM removes them or deletes the
+ * campaign; the link can be replaced without removing anyone.
+ */
+export function InvitePlayers({ c }: { c: Campaign }) {
   const session = useSession()
   const { loaded } = useTables()
   const info = useCampaignTable(c)
@@ -127,7 +133,6 @@ export function LiveTablePanel({ c }: { c: Campaign }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
-  const [confirm, setConfirm] = useState(false)
 
   const run = async (f: () => Promise<unknown>) => {
     setBusy(true)
@@ -144,33 +149,30 @@ export function LiveTablePanel({ c }: { c: Campaign }) {
   if (session.status === 'loading') return null
   if (session.status === 'signedOut')
     return (
-      <div className="live">
-        <p className="live-line">
-          Players join from their own devices and accounts.{' '}
-          <button type="button" className="linkish" onClick={signIn}>
-            Sign in with Discord
-          </button>{' '}
-          to open a live table.
-        </p>
-      </div>
+      <p className="live-line">
+        <button type="button" className="linkish" onClick={signIn}>
+          Sign in with Discord
+        </button>{' '}
+        to invite players: they join from their own accounts and bring their characters.
+      </p>
     )
   if (!loaded) return null
 
   if (!info)
     return (
       <div className="live">
-        <p className="live-line">
-          Invite your players: they bring their characters, and everyone sees the party, Fear and
-          countdowns as they change.
-        </p>
         <button
           type="button"
           className="btn gold"
           disabled={busy}
           onClick={() => run(() => openTable(c))}
         >
-          Open a live table
+          Invite players
         </button>
+        <p className="live-line">
+          Get a link to send your players. They join with their own account, bring a character, and
+          see the party, Fear and countdowns as you change them.
+        </p>
         {error && <p className="live-error">{error}</p>}
       </div>
     )
@@ -183,10 +185,10 @@ export function LiveTablePanel({ c }: { c: Campaign }) {
         <span className={`live-dot ${status === 'live' ? 'on' : ''}`} aria-hidden="true" />
         {status === 'live'
           ? seats.length
-            ? `Live · ${seats.filter((s) => s.online).length} of ${seats.length} here`
-            : 'Live · nobody has joined yet'
+            ? `${seats.length} ${seats.length === 1 ? 'player' : 'players'} · ${seats.filter((s) => s.online).length} here now`
+            : 'No players have joined yet'
           : status === 'ended'
-            ? 'Closed'
+            ? 'Not connected'
             : 'Connecting…'}
       </p>
       <div className="live-invite">
@@ -201,7 +203,7 @@ export function LiveTablePanel({ c }: { c: Campaign }) {
             })
           }
         >
-          {copied ? 'Copied' : 'Copy'}
+          {copied ? 'Copied' : 'Copy invite'}
         </button>
       </div>
       <div className="live-actions">
@@ -209,7 +211,7 @@ export function LiveTablePanel({ c }: { c: Campaign }) {
           type="button"
           className="mini"
           disabled={busy}
-          title="The old link stops working; players already at the table stay"
+          title="The old link stops working; players who joined stay"
           onClick={() => run(() => newInvite(info.id))}
         >
           New link
@@ -221,21 +223,7 @@ export function LiveTablePanel({ c }: { c: Campaign }) {
             disabled={busy}
             onClick={() => run(() => openTable(c))}
           >
-            Reopen
-          </button>
-        )}
-        {confirm ? (
-          <button
-            type="button"
-            className="mini danger"
-            disabled={busy}
-            onClick={() => run(() => closeTable(info.id)).then(() => setConfirm(false))}
-          >
-            Close for everyone
-          </button>
-        ) : (
-          <button type="button" className="mini" onClick={() => setConfirm(true)}>
-            Close table
+            Reconnect
           </button>
         )}
       </div>
@@ -262,14 +250,14 @@ export function useOnline(c: Campaign): Set<string> {
 
 /* ------------------------------------------------------------ Players ---- */
 
-/** The tables this account sits at, for the campaigns list. */
+/** The campaigns this account plays in, for the campaigns list. */
 export function JoinedTables() {
   const { tables } = useTables()
   const joined = tables.filter((t) => t.role === 'player')
   if (!joined.length) return null
   return (
-    <section className="live-joined" aria-label="Tables you have joined">
-      <Head aside={joined.length}>Tables you have joined</Head>
+    <section className="live-joined" aria-label="Campaigns you play in">
+      <Head aside={joined.length}>Campaigns you play in</Head>
       <ul>
         {joined.map((t) => (
           <li key={t.id}>
@@ -306,12 +294,12 @@ export function JoinView({ invite }: { invite: string }) {
 
   return (
     <div className="camp-missing">
-      <h1>Join a table</h1>
+      <h1>Join a campaign</h1>
       {session.status === 'signedOut' ? (
         <>
           <p>
-            Your GM invited you to their campaign's live table. Sign in to take your seat and bring
-            a character from the Builder.
+            Your GM invited you to their campaign. Sign in to join, then bring a character from the
+            Builder.
           </p>
           <button type="button" className="btn gold" onClick={signIn}>
             Sign in with Discord
@@ -322,59 +310,62 @@ export function JoinView({ invite }: { invite: string }) {
           {error}. Ask your GM for a new link. <a href={href.list}>All campaigns</a>
         </p>
       ) : (
-        <p className="muted">Taking your seat…</p>
+        <p className="muted">Joining…</p>
       )}
     </div>
   )
 }
 
-const CHOICE_KEY = (table: string) => `duality.table.${table}.character`
-
 /** What leaves the browser: the character as the Builder saves it, the player's notes left out. */
 const forTable = (c: Character) => ({ ...c, play: { ...c.play, notes: '' } })
 
-/** `#/t/<id>`: the table as a player sees it. */
+/**
+ * `#/t/<id>`: a campaign as one of its players sees it. The player assigns one
+ * of their own characters to it; the room keeps that assignment, so it holds
+ * on every device they sign in on, and every change to the character is sent.
+ */
 export function TableView({ id }: { id: string }) {
   const session = useSession()
   const state = useTable(session.status === 'signedIn' ? id : null)
+  // The account's characters, so one made on another device can be assigned here.
+  useCharacterSync()
   const characters = useCharacters()
-  const [choice, setChoice] = useState<string | null>(() => localStorage.getItem(CHOICE_KEY(id)))
-  const mine = characters.find((c) => c.id === choice) ?? null
   const live = state.status === 'live'
+  const table = state.table
+  const assigned = table?.seats.find((s) => s.accountId === table.you.accountId)?.character as
+    | Character
+    | null
+    | undefined
+  const mine = assigned ? (characters.find((c) => c.id === assigned.id) ?? null) : null
 
-  // Bring the chosen character, and send it again after every change.
+  // Every change to the assigned character goes to the campaign.
   useEffect(() => {
-    if (!live) return
-    const t = setTimeout(
-      () => sendTo(id, { type: 'character', character: mine ? forTable(mine) : null }),
-      250,
-    )
+    if (!live || !mine) return
+    const t = setTimeout(() => sendTo(id, { type: 'character', character: forTable(mine) }), 250)
     return () => clearTimeout(t)
   }, [id, live, mine])
 
-  const pick = (next: string) => {
-    setChoice(next || null)
-    if (next) localStorage.setItem(CHOICE_KEY(id), next)
-    else localStorage.removeItem(CHOICE_KEY(id))
+  const assign = (next: string) => {
+    const c = characters.find((x) => x.id === next)
+    sendTo(id, { type: 'character', character: c ? forTable(c) : null })
   }
 
   if (session.status === 'signedOut')
     return (
       <div className="camp-missing">
-        <h1>Live table</h1>
-        <p>A live table needs you signed in.</p>
+        <h1>Campaign</h1>
+        <p>Sign in to play in this campaign.</p>
         <button type="button" className="btn gold" onClick={signIn}>
           Sign in with Discord
         </button>
       </div>
     )
-  const table = state.table
   if (state.status === 'ended' || state.status === 'refused' || (table && table.you.role === 'gm'))
     return <TableGone state={state} />
   if (!table)
     return (
       <div className="camp-missing">
-        <p className="muted">Joining the table…</p>
+        <p className="muted">Opening the campaign…</p>
       </div>
     )
 
@@ -404,13 +395,16 @@ export function TableView({ id }: { id: string }) {
           <Head>Your character</Head>
           <select
             className="party-link"
-            value={mine?.id ?? ''}
-            aria-label="Bring a character from the Builder"
-            onChange={(e) => pick(e.target.value)}
+            value={assigned?.id ?? ''}
+            aria-label="Assign one of your characters to this campaign"
+            onChange={(e) => assign(e.target.value)}
           >
             <option value="">
-              {characters.length ? 'Bring a character…' : 'No characters yet'}
+              {characters.length ? 'Assign a character…' : 'No characters yet'}
             </option>
+            {assigned && !mine && (
+              <option value={assigned.id}>{assigned.name || 'Unnamed'} (on another device)</option>
+            )}
             {characters.map((x) => (
               <option key={x.id} value={x.id}>
                 {x.name || 'Unnamed'}
@@ -419,10 +413,19 @@ export function TableView({ id }: { id: string }) {
           </select>
           {mine ? (
             <PcCard c={mine} editable />
+          ) : assigned ? (
+            <>
+              <PcCard c={upgrade(assigned)} />
+              <p className="live-line">
+                This character was made on another device. Open the <a href="/build/">Builder</a>{' '}
+                there once while signed in, and it can be marked here.
+              </p>
+            </>
           ) : (
             <p className="camp-empty static">
-              Pick a character to bring. Characters come from the <a href="/build/">Builder</a>.
-              Signed in, the ones you made on other devices are here too.
+              Assign one of your characters to this campaign: the GM and the party see it, and what
+              you mark here is saved to its sheet. Characters come from the{' '}
+              <a href="/build/">Builder</a>.
             </p>
           )}
         </section>
@@ -459,7 +462,7 @@ export function TableView({ id }: { id: string }) {
 
         <section className="camp-col" aria-label="The party">
           <Head aside={others.length || undefined}>The party</Head>
-          {others.length === 0 && <p className="camp-empty static">Nobody else is here yet.</p>}
+          {others.length === 0 && <p className="camp-empty static">Nobody else has joined yet.</p>}
           {others.map((s) => {
             const ch = chars.get(s.accountId)
             return ch ? (
@@ -484,13 +487,13 @@ function TableGone({ state }: { state: TableState }) {
   const gm = state.table?.you.role === 'gm'
   return (
     <div className="camp-missing">
-      <h1>{gm ? 'This is your table' : 'This table is closed'}</h1>
+      <h1>{gm ? 'This is your campaign' : 'You are not in this campaign'}</h1>
       <p>
         {gm
-          ? 'You run this table from its campaign.'
+          ? 'You run it from your campaigns.'
           : state.status === 'refused'
-            ? 'You are not seated at this table. Ask your GM for an invite link.'
-            : 'The GM closed it, or you are no longer seated at it.'}{' '}
+            ? 'Ask your GM for an invite link.'
+            : 'The GM removed you, or deleted the campaign.'}{' '}
         <a href={href.list}>All campaigns</a>
       </p>
     </div>
@@ -502,7 +505,7 @@ function LeaveButton({ id }: { id: string }) {
   if (!confirm)
     return (
       <button type="button" className="mini" onClick={() => setConfirm(true)}>
-        Leave table
+        Leave campaign
       </button>
     )
   return (
