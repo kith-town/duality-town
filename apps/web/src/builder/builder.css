@@ -18,7 +18,7 @@
 .sheet :focus-visible,
 .lvl :focus-visible,
 .roster :focus-visible {
-  outline: 2px solid var(--teal);
+  outline: 2px solid var(--link);
   outline-offset: 1px;
 }
 /* On plum the teal ring disappears: use gold there. */
@@ -62,7 +62,7 @@ span.track[role="img"] {
   cursor: pointer;
 }
 .slot:hover .mark {
-  stroke: var(--teal);
+  stroke: var(--link);
 }
 @media (pointer: coarse) {
   .slot {
@@ -99,7 +99,7 @@ span.track[role="img"] {
   border: 2px solid var(--teal);
   border-radius: 6px;
   background: var(--teal);
-  color: var(--paper-raised);
+  color: var(--on-band);
   font-weight: 700;
   font-size: 0.85rem;
   text-decoration: none;
@@ -108,19 +108,19 @@ span.track[role="img"] {
 }
 .btn.ghost {
   background: transparent;
-  color: var(--teal);
+  color: var(--link);
 }
 .btn.on-plum {
   background: var(--gold);
   border-color: var(--gold);
-  color: var(--plum);
+  color: var(--on-gold);
 }
 .mini {
   display: inline-flex;
   align-items: center;
   min-height: 24px;
   padding: 0 0.5rem;
-  border: 1.5px solid var(--plum);
+  border: 1.5px solid var(--frame);
   border-radius: 5px;
   background: var(--paper-raised);
   color: var(--plum);
@@ -165,7 +165,7 @@ span.track[role="img"] {
   list-style: none;
   margin: 0;
   padding: 0;
-  border: 2px solid var(--plum);
+  border: 2px solid var(--frame);
   border-radius: var(--radius);
   background: var(--paper-raised);
   overflow: hidden;
@@ -228,7 +228,7 @@ span.track[role="img"] {
   display: flex;
   flex-direction: column;
   gap: 0;
-  border: 2px solid var(--plum);
+  border: 2px solid var(--frame);
   border-radius: var(--radius);
   background: var(--paper-raised);
   overflow: hidden;
@@ -309,7 +309,7 @@ span.track[role="img"] {
   list-style: none;
   margin: 0;
   padding: 0;
-  border: 2px solid var(--plum);
+  border: 2px solid var(--frame);
   border-radius: var(--radius);
   background: var(--paper-raised);
   overflow: hidden;
@@ -322,7 +322,7 @@ span.track[role="img"] {
   border-top: 1px solid var(--rule);
 }
 .rows li.on {
-  border-left-color: var(--plum);
+  border-left-color: var(--frame);
   background: var(--tint);
 }
 /* Traits */
@@ -336,10 +336,10 @@ span.track[role="img"] {
   place-items: center;
   min-width: 2.1rem;
   height: 1.6rem;
-  border: 1.5px solid var(--plum);
+  border: 1.5px solid var(--frame);
   border-radius: 5px;
   background: var(--gold);
-  color: var(--plum);
+  color: var(--on-gold);
   font-family: var(--font-heading);
   font-weight: 800;
   font-size: 0.95rem;
@@ -367,7 +367,7 @@ span.track[role="img"] {
 table.pick {
   table-layout: fixed;
   font-size: 0.8rem;
-  border: 2px solid var(--plum);
+  border: 2px solid var(--frame);
 }
 table.pick th,
 table.pick td {
@@ -397,7 +397,7 @@ table.pick td.name button::after {
 }
 table.pick tr.on {
   background: var(--tint);
-  box-shadow: inset 4px 0 0 var(--plum);
+  box-shadow: inset 4px 0 0 var(--frame);
 }
 .hands {
   margin-left: 0.3rem;
@@ -428,7 +428,7 @@ table.pick tr.on {
   background: var(--paper-raised);
 }
 .exp-input.active {
-  border-color: var(--plum);
+  border-color: var(--frame);
 }
 .exp-mod {
   font-family: var(--font-heading);
@@ -481,7 +481,7 @@ table.pick tr.on {
   cursor: pointer;
 }
 .example:hover {
-  border-color: var(--plum);
+  border-color: var(--frame);
   background: var(--tint);
 }
 
@@ -513,7 +513,7 @@ table.pick tr.on {
 .bld textarea:focus,
 .sheet textarea:focus {
   outline: none;
-  border-color: var(--plum);
+  border-color: var(--frame);
 }
 
 /* ---- Sheet ---- */
@@ -524,7 +524,7 @@ table.pick tr.on {
   gap: 0.4rem 1rem;
   padding: 0.55rem 0.7rem 0.55rem 0.4rem;
   border-radius: var(--radius);
-  background: var(--plum);
+  background: var(--band);
   color: var(--plum-tint);
 }
 .sheet-name {
@@ -534,7 +534,7 @@ table.pick tr.on {
 }
 .sheet-name h1 {
   margin: 0;
-  color: var(--paper-raised);
+  color: var(--on-band);
   font-size: 1.6rem;
   line-height: 1;
 }
@@ -549,7 +549,7 @@ table.pick tr.on {
   line-height: 1.3;
 }
 .sheet-lines span:first-child {
-  color: var(--paper-raised);
+  color: var(--on-band);
 }
 /* Evasion, Armor Score and Proficiency ride in the name bar: what you are, then what you have. */
 .sheet-def {
@@ -579,7 +579,7 @@ table.pick tr.on {
 }
 .def-label {
   display: grid;
-  color: var(--paper-raised);
+  color: var(--on-band);
   font-size: 0.69rem;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -609,7 +609,7 @@ table.pick tr.on {
   height: 2.1rem;
   border-radius: 6px 6px 14px 14px;
   background: var(--gold);
-  color: var(--plum);
+  color: var(--on-gold);
   font-family: var(--font-heading);
   font-size: 1.4rem;
   letter-spacing: 0;
@@ -621,7 +621,7 @@ table.pick tr.on {
 .btn.on-plum-ghost {
   background: transparent;
   border-color: var(--plum-tint);
-  color: var(--paper-raised);
+  color: var(--on-band);
 }
 .btn:disabled,
 .mini:disabled,
@@ -637,7 +637,7 @@ table.pick tr.on {
   padding: 0.3rem 0.75rem;
   border-radius: 6px;
   background: var(--gold);
-  color: var(--plum);
+  color: var(--on-gold);
   font-size: 0.82rem;
   font-weight: 600;
 }
@@ -668,7 +668,7 @@ table.pick tr.on {
   visibility: hidden;
   padding: 0 0.75rem;
   border-radius: 0 0 var(--radius) var(--radius);
-  background: var(--plum);
+  background: var(--band);
   color: var(--plum-tint);
   font-size: 0.72rem;
   font-weight: 600;
@@ -714,7 +714,7 @@ table.pick tr.on {
   border: 1.5px solid var(--plum-tint);
   border-radius: 6px;
   background: transparent;
-  color: var(--paper-raised);
+  color: var(--on-band);
   font-size: 1rem;
   font-weight: 700;
   line-height: 1;
@@ -733,7 +733,7 @@ table.pick tr.on {
   text-transform: uppercase;
 }
 .stepper-val b {
-  color: var(--paper-raised);
+  color: var(--on-band);
   font-family: var(--font-heading);
   font-size: 1.05rem;
   letter-spacing: 0;
@@ -760,7 +760,7 @@ table.pick tr.on {
   gap: 0.5rem;
   min-width: 0;
   padding: 0.35rem 0.55rem;
-  border: 2px solid var(--plum);
+  border: 2px solid var(--frame);
   border-radius: var(--radius);
   background: var(--paper-raised);
 }
@@ -771,7 +771,7 @@ table.pick tr.on {
   min-width: 3rem;
   height: 2.6rem;
   padding: 0 0.25rem;
-  border: 2px solid var(--plum);
+  border: 2px solid var(--frame);
   border-radius: 7px 7px 17px 17px;
   color: var(--plum);
   font-family: var(--font-heading);
@@ -806,14 +806,14 @@ table.pick tr.on {
 }
 .tstat.spellcast .tstat-num {
   border-color: var(--gold);
-  box-shadow: 0 0 0 2px var(--plum);
+  box-shadow: 0 0 0 2px var(--frame);
   background: var(--tint);
 }
 .tstat-badge {
   padding: 0 0.35rem;
   border-radius: var(--sq);
   background: var(--gold);
-  color: var(--plum);
+  color: var(--on-gold);
   font-size: 0.56rem;
   letter-spacing: 0.06em;
 }
@@ -881,7 +881,7 @@ table.pick tr.on {
   padding: 3px 0.5rem;
   border-radius: 4px;
   background: var(--gold);
-  color: var(--plum);
+  color: var(--on-gold);
 }
 /* The strip says what kind of thing a card is: class cards carry the class's two
    domain colours, heritage is tinted plum, gear is sunk paper, the rest is plain plum. */
@@ -894,12 +894,12 @@ table.pick tr.on {
 }
 .ecard[data-kind="heritage"] > .box-label {
   background: var(--plum-tint);
-  color: var(--plum);
+  color: var(--on-tint);
 }
 .ecard[data-kind="gear"] > .box-label {
   background: var(--paper-sunk);
   color: var(--plum);
-  border-bottom: 1.5px solid var(--plum);
+  border-bottom: 1.5px solid var(--frame);
 }
 .strip-fold .caret {
   display: inline-block;
@@ -928,7 +928,7 @@ table.pick tr.on {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border: 1.5px solid var(--plum);
+  border: 1.5px solid var(--frame);
   background: var(--paper-sunk);
   line-height: 1.1;
   cursor: pointer;
@@ -963,7 +963,7 @@ table.pick tr.on {
   min-width: 3.2rem;
   padding: 0 0.7rem;
   border-radius: 8px;
-  background: var(--plum);
+  background: var(--band);
   color: var(--gold);
   font-family: var(--font-heading);
   font-weight: 800;
@@ -985,15 +985,15 @@ table.pick tr.on {
   flex-wrap: wrap;
   gap: 0.35rem;
   padding: 0.2rem 0.5rem;
-  border: 2px solid var(--plum);
+  border: 2px solid var(--frame);
   border-radius: 8px;
   background: var(--paper-raised);
   box-shadow: 0 8px 18px -8px rgb(36 26 51 / 0.6);
 }
 .notice.last-hp {
   margin: 0;
-  background: var(--plum);
-  color: var(--paper-raised);
+  background: var(--band);
+  color: var(--on-band);
 }
 .notice.last-hp a {
   color: var(--gold);
@@ -1022,7 +1022,7 @@ table.pick tr.on {
   padding: 0 0.5rem;
   border-color: var(--plum-tint);
   background: transparent;
-  color: var(--paper-raised);
+  color: var(--on-band);
   font-size: 0.69rem;
   letter-spacing: 0.04em;
   text-transform: none;
@@ -1030,7 +1030,7 @@ table.pick tr.on {
 .sheet .strip-conditions .facet[aria-pressed="true"] {
   border-color: var(--gold);
   background: var(--gold);
-  color: var(--plum);
+  color: var(--on-gold);
   opacity: 1;
 }
 
@@ -1071,8 +1071,8 @@ table.pick tr.on {
   margin: 0;
   padding: 3px 0.75rem;
   border-radius: 8px;
-  background: var(--plum);
-  color: var(--paper-raised);
+  background: var(--band);
+  color: var(--on-band);
   font-family: var(--font-body);
   font-size: 11px;
   font-weight: 700;
@@ -1180,7 +1180,7 @@ table.pick tr.on {
   font-weight: 600;
 }
 .mini[aria-pressed="true"] {
-  background: var(--plum);
+  background: var(--band);
   color: var(--gold);
 }
 /* Active equipment: each slot is a well, and the item in it is a card of its own
@@ -1236,8 +1236,8 @@ table.pick tr.on {
   --kind-hope: #a07a1f;
 }
 .pcard {
-  --head: color-mix(in srgb, var(--c) 55%, var(--ink));
-  --head2: color-mix(in srgb, var(--c2) 55%, var(--ink));
+  --head: color-mix(in srgb, var(--c) 55%, var(--shade));
+  --head2: color-mix(in srgb, var(--c2) 55%, var(--shade));
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -1453,8 +1453,8 @@ table.pick tr.on {
   max-width: 16rem;
   padding: 0.35rem 0.6rem;
   border-radius: 8px;
-  background: var(--ink);
-  color: var(--paper-raised);
+  background: var(--shade);
+  color: var(--on-band);
   font-family: var(--font-body);
   font-size: 0.76rem;
   font-weight: 500;
@@ -2048,7 +2048,7 @@ table.pick.armor th:nth-child(4) {
     z-index: 5;
     display: flex;
     margin-top: 0.6rem;
-    border: 2px solid var(--plum);
+    border: 2px solid var(--frame);
     border-radius: var(--radius);
     overflow: hidden;
     background: var(--paper-raised);
@@ -2073,7 +2073,7 @@ table.pick.armor th:nth-child(4) {
     border-radius: 0 0 var(--radius) var(--radius);
   }
   .sheet-tabs button[aria-selected="true"] {
-    background: var(--plum);
+    background: var(--band);
     color: var(--gold);
   }
   .sheet-cols {
@@ -2132,7 +2132,7 @@ table.pick.armor th:nth-child(4) {
   }
   .tstat.spellcast {
     border-color: var(--gold);
-    box-shadow: 0 0 0 1px var(--plum);
+    box-shadow: 0 0 0 1px var(--frame);
   }
   .tstat.spellcast .tstat-num {
     box-shadow: none;
@@ -2160,8 +2160,8 @@ table.pick.armor th:nth-child(4) {
 .sheet .vcard > .box-label {
   padding: 3px 0.75rem;
   border-radius: 8px;
-  background: var(--plum);
-  color: var(--paper-raised);
+  background: var(--band);
+  color: var(--on-band);
   font-family: var(--font-body);
   font-size: 11px;
   font-weight: 700;
@@ -2296,7 +2296,7 @@ table.pick.armor th:nth-child(4) {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--teal);
+  color: var(--link);
   font: inherit;
   font-weight: 600;
   text-decoration: underline;
@@ -2325,7 +2325,7 @@ table.pick.armor th:nth-child(4) {
 .strip-btn.ghost {
   background: transparent;
   box-shadow: inset 0 0 0 1px var(--plum-tint);
-  color: var(--paper-raised);
+  color: var(--on-band);
 }
 .art-frame {
   position: relative;
@@ -2346,7 +2346,7 @@ table.pick.armor th:nth-child(4) {
   display: grid;
   place-content: center;
   gap: 0.15rem;
-  border: 2px dashed color-mix(in srgb, var(--plum) 35%, transparent);
+  border: 2px dashed color-mix(in srgb, var(--frame) 35%, transparent);
   color: var(--plum);
   font: inherit;
   text-align: center;
@@ -2360,7 +2360,7 @@ table.pick.armor th:nth-child(4) {
   font-size: 0.72rem;
 }
 .art-empty:hover:not(:disabled) {
-  border-color: var(--plum);
+  border-color: var(--frame);
 }
 .art-empty:focus-visible {
   outline: 2px solid var(--plum);
@@ -2374,7 +2374,7 @@ table.pick.armor th:nth-child(4) {
   padding: 0.2rem 0.5rem;
   border-radius: var(--sq);
   background: var(--gold);
-  color: var(--plum);
+  color: var(--on-gold);
   font-weight: 600;
 }
 @media (max-width: 46rem) {
@@ -2395,7 +2395,7 @@ table.pick.armor th:nth-child(4) {
   gap: 0.4rem;
 }
 .skin-deep .mini[aria-pressed="true"] {
-  background: var(--plum);
+  background: var(--band);
   color: var(--paper);
 }
 
@@ -2432,7 +2432,7 @@ table.pick.armor th:nth-child(4) {
   padding: 0 0.8rem;
   border: 2px solid var(--gold);
   border-radius: var(--radius);
-  background: var(--plum);
+  background: var(--band);
   color: var(--gold);
   font-family: var(--font-heading);
   font-size: 0.95rem;
@@ -2456,7 +2456,7 @@ table.pick.armor th:nth-child(4) {
   flex-direction: column;
   width: min(22rem, calc(100vw - 1.5rem));
   max-height: min(34rem, calc(100dvh - 1.5rem));
-  border: 2px solid var(--plum);
+  border: 2px solid var(--frame);
   border-radius: var(--radius);
   background: var(--paper-raised);
   overflow: hidden;
@@ -2466,7 +2466,7 @@ table.pick.armor th:nth-child(4) {
   align-items: center;
   gap: 0.45rem;
   padding: 0.35rem 0.4rem 0.35rem 0.6rem;
-  background: var(--plum);
+  background: var(--band);
   color: var(--gold);
 }
 .dice-head h2 {
@@ -2522,7 +2522,7 @@ table.pick.armor th:nth-child(4) {
   width: 4rem;
   min-height: 28px;
   padding: 0 0.35rem;
-  border: 1.5px solid var(--plum);
+  border: 1.5px solid var(--frame);
   border-radius: 5px;
   background: var(--paper-raised);
   color: var(--ink);
@@ -2584,7 +2584,7 @@ table.pick.armor th:nth-child(4) {
   justify-items: center;
   min-width: 2.7rem;
   padding: 0.15rem 0.3rem 0.2rem;
-  border: 2px solid var(--plum);
+  border: 2px solid var(--frame);
   border-radius: 7px;
   font-family: var(--font-heading);
   font-size: 1.25rem;
@@ -2604,7 +2604,7 @@ table.pick.armor th:nth-child(4) {
   background: var(--gold);
 }
 .face.fear {
-  background: var(--plum);
+  background: var(--band);
   color: #fff;
 }
 .face.flat {
@@ -2622,7 +2622,7 @@ table.pick.armor th:nth-child(4) {
 .dice-damage {
   margin: 0;
   padding: 0.3rem 0.5rem;
-  border-left: 4px solid var(--kind-weapon, var(--plum));
+  border-left: 4px solid var(--kind-weapon, var(--frame));
   background: var(--paper-sunk);
   font-size: 0.85rem;
 }
@@ -2657,7 +2657,7 @@ table.pick.armor th:nth-child(4) {
   grid-template-columns: 1fr auto;
   gap: 0 0.5rem;
   padding-left: 0.4rem;
-  border-left: 3px solid var(--plum);
+  border-left: 3px solid var(--frame);
 }
 .dice-log li.hope,
 .dice-log li.critical {
@@ -2742,7 +2742,7 @@ dialog.rest {
   width: min(30rem, calc(100vw - 1.5rem));
   max-height: calc(100dvh - 1.5rem);
   padding: 0;
-  border: 2px solid var(--plum);
+  border: 2px solid var(--frame);
   border-radius: var(--radius);
   background: var(--paper-raised);
   color: var(--ink);
@@ -2755,7 +2755,7 @@ dialog.rest::backdrop {
   display: flex;
   align-items: center;
   padding: 0.35rem 0.4rem 0.35rem 0.75rem;
-  background: var(--plum);
+  background: var(--band);
 }
 .rest-head h2 {
   flex: 1;
@@ -3042,7 +3042,7 @@ dialog.beast-pick {
   min-width: 0;
   min-height: 30px;
   padding: 0 0.4rem;
-  border: 1.5px solid var(--plum);
+  border: 1.5px solid var(--frame);
   border-radius: 5px;
   background: var(--paper-raised);
   color: var(--ink);

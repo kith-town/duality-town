@@ -4,6 +4,7 @@ import InstallApp from '../components/InstallApp.astro'
 import Pwa from '../components/Pwa.astro'
 import Search from '../components/Search'
 import SignIn from '../components/SignIn.astro'
+import Theme from '../components/Theme.astro'
 import { canonicalOf, ref } from '../lib/srd'
 
 interface Props {
@@ -50,6 +51,16 @@ const footerLinks = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
+    <!-- Before the first paint, so a dark page never flashes light (components/Theme.astro). -->
+    <script is:inline>
+      try {
+        const theme =
+          localStorage.getItem('duality.theme') ||
+          (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+        document.documentElement.dataset.theme = theme
+        document.querySelector('meta[name="color-scheme"]').content = theme
+      } catch {}
+    </script>
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
@@ -106,6 +117,7 @@ const footerLinks = [
           {footerLinks.map(({ href, label }) => (
             <a href={href} aria-current={pathname === href ? 'page' : undefined}>{label}</a>
           ))}
+          <Theme />
           <InstallApp />
         </nav>
       </div>
@@ -149,7 +161,7 @@ const footerLinks = [
     padding: 0.5rem 0.9rem;
     border-radius: 6px;
     background: var(--gold);
-    color: var(--plum);
+    color: var(--on-gold);
     font-weight: 700;
     font-size: 0.9rem;
     text-decoration: none;
@@ -161,7 +173,7 @@ const footerLinks = [
   }
 
   .site-header {
-    background: var(--plum);
+    background: var(--band);
     border-bottom: 3px solid var(--gold);
   }
   .site-header .inner {
@@ -174,7 +186,7 @@ const footerLinks = [
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    color: var(--paper-raised);
+    color: var(--on-band);
     text-decoration: none;
     font-family: var(--font-heading);
     font-weight: 800;
@@ -210,7 +222,7 @@ const footerLinks = [
   }
   /* The section this page is in: brighter, and underlined so it does not rest on colour. */
   .site-header nav a[aria-current] {
-    color: var(--paper-raised);
+    color: var(--on-band);
   }
   .site-header nav a[aria-current] span {
     box-shadow: 0 2px 0 var(--gold);
@@ -226,7 +238,7 @@ const footerLinks = [
 
   /* Footer: the licence text at a reading width, the site's links in their own column. */
   .site-footer {
-    background: var(--plum);
+    background: var(--band);
     color: var(--plum-tint);
     font-size: 0.78rem;
     line-height: 1.55;
