@@ -13,6 +13,14 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
 - **Import** (`tools/srd-import`): a one-pass Python normalizer from the SRD 2.0 PDF in
   `dh-rules`. After import the JSON is the source; re-run only for a new SRD edition. The
   Witherwild campaign frame is left out until Darrington Press confirms it.
+- **SRD upkeep** (`packages/daggerheart-reference`): `data/errata.json` maps each official errata to
+  the SRD entries it corrects, with a note in our own words (the errata PDFs are not Public Game
+  Content, so they are never quoted) and whether the SRD carries it (`lib/errata.ts`). Superseded
+  editions are frozen in `data/editions/` by `edition:snapshot`; `lib/editions.ts` reads every
+  edition alike and `lib/diff.ts` compares two, entity by entity and field by field. Both stay out
+  of the package barrel (`daggerheart-reference/editions`, `/diff`) so snapshots never reach a
+  client bundle. The site shows an errata mark on each corrected page (`ErrataNote.astro`), the
+  changelog at `/changelog/` and an edition diff at `/changelog/<from>-to-<to>/`.
 - **Site** (`apps/web`): Astro 7 with React islands. Every reference page is pre-rendered at
   `/<srd version>/<collection>/<slug>/` (rules at `/<srd version>/rules/<slug>/`) from the same JSON
   the dataset API serves (`src/lib/srd.ts`); the unversioned `/<collection>/<slug>/` renders the
@@ -21,6 +29,12 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   the older unversioned `/api/<collection>.json`, and the ⌘K search index at `/search.json` (a React island
   loads it on first open). Output goes to `dist/client` (static assets) and
   `dist/server` (the Worker the Cloudflare adapter builds).
+- **Link previews and embeds** (`apps/web/src/og`): every reference page and rules section has a
+  1200×630 `og:image` at `/og/<collection>/<slug>.png` (`/og/site.png` for the rest), drawn in the
+  site's own style by Satori and resvg in Node after the build (an Astro integration; the dev server
+  draws them on request), never in the Worker. Domain cards, adversaries and environments also have
+  an iframe page at `/embed/<collection>/<slug>/` with an oEmbed file beside it; `/embed/*` is the
+  only path another site may frame (`public/_headers`), and `public/embed.js` fits the iframe's height.
 - **Builder** (`apps/web/src/builder`, served at `/build/`): one React island (`client:only`) with
   four views switched by the URL hash: the roster (`#/`), the builder (`#/c/<id>/build/<step>`),
   level up (`#/c/<id>/level`) and
@@ -73,6 +87,12 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   (`encounter.ts`) is the SRD's Battle Points (p.94), adjustments that follow from the roster are
   applied automatically, and countdowns follow p.91. It reuses the Builder's card frame
   (`PlayCard`), marks and section headers; its own styles are `campaigns/campaigns.css`.
+- **Live table** ([ADR-004](adr/004-live-table.md), `campaigns/LiveTable.tsx`, `src/table/`,
+  `src/server/table/`): a GM opens a campaign's table and shares an invite (`#/join/<invite>`);
+  signed-in players take a seat (`#/t/<id>`) and bring a Builder character. One SQLite Durable
+  Object per table (`TableRoom`) holds Fear, countdowns and the characters, and answers every
+  change with a snapshot over hibernating WebSockets; D1 (`live_tables`, `table_seats`) says who
+  may connect. The campaign itself stays the GM's, local-first.
 - **Offline and install** (`apps/web/src/pwa`, `public/manifest.webmanifest`): a hand-written
   service worker, written into `/sw.js` by `src/pages/sw.js.ts` with the build time as its version.
   Pages are network-first (offline, or after four seconds of a stalled connection: the copy last
@@ -85,13 +105,21 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   deletes the `dt-*` caches. Icons are drawn from `favicon.svg` by `bun tools/make-icons.cjs`.
 - **Discord bot** (`apps/discord-bot`, [ADR-003](adr/003-discord-bot.md), [setup](ops/discord-bot.md)):
   its own Worker, `duality-discord-bot`, on Discord's HTTP interactions. `/duality roll | dice | loot |
-  lookup | me | sheet | campaign` and the message menu "Look up in the SRD"; every reply is a
+  lookup | me | sheet | campaign`, play from a saved sheet (`trait | attack | mark | damage | rest`),
+  `bind | unbind` a channel to a campaign, and the message menu "Look up in the SRD"; every reply is a
   Components V2 card answered in the HTTP response, so the Worker holds no token. It reads the SRD from
-  `daggerheart-reference` and accounts, characters and campaigns from `dh-shared` (read only). The
+  `daggerheart-reference` and accounts, characters and campaigns from `dh-shared`, and writes a
+  player's own marks, a bound campaign's Fear and channel bindings there. The
   site's `/bot/` page lists the commands from `apps/web/src/generated/discordCommands.ts`, which the bot
   generates (`gen:command-list`) and a test keeps current.
 - **Gates** (`tools/check.ts`): biome, typecheck, reference validation, no tracked rules text,
-  tests, build, and a parse of the built `/sw.js`. `bun run check`, pre-push (`--fast`) and CI run the one list.
+  tests, build, a parse of the built `/sw.js`, and the Playwright specs (`apps/web/e2e`, run on
+  the built Worker in CI, on a desktop and a phone). `bun run check`, pre-push (`--fast`) and CI
+  run the one list.
+- **Themes:** light and dark share one set of tokens (`styles/global.css`); a colour that sits
+  under light text is `--band`, the text on it `--on-band`, a box's line `--frame`, a link
+  `--link`. `<html data-theme>` is set before the first paint (Base.astro); print is always light.
+  Touch sizes (40px) are `styles/touch.css`.
 
 ## Design
 
@@ -113,11 +141,17 @@ masks (`.domain-icon`) recoloured with the `--domain-*` tokens.
   `src/pages/api/characters/[...path].ts`) that hand the request to a plain function of
   `(Request, Sql)`, so the logic is tested on `bun:sqlite` with every migration applied
   (`server/__tests__/db.ts`). Bindings come from `cloudflare:workers`. Addresses end in a slash.
+- **`TableRoom` is a SQLite Durable Object** declared in `wrangler.jsonc`'s `exports` (no binding);
+  `src/worker.ts` is the Worker's `main`: the adapter's handler, the room class, and the tables'
+  sockets served ahead of Astro.
 - **`SHARED` is the D1 database `dh-shared`**: `accounts`, `sessions`, `characters`,
   `character_shares` (`apps/web/migrations/*.sql`, applied by the deploy before the Worker ships).
 - **`PORTRAITS` is the R2 bucket `dh-portraits`**: character artwork, one file per upload under a
-  fresh UUID key, served back with a year's cache. Nothing deletes a file no character holds yet
-  (as on salvageunion.io). The bucket must exist before a deploy that carries the binding.
+  fresh UUID key, served back with a year's cache. A file is deleted when its account lets go of
+  it: a save that replaces the picture, a deleted character, a deleted account. One that another
+  of the account's characters names, or that another account uploaded, stays
+  (`server/portraits.ts`, `dropPortraits`). Files uploaded before this rule are not swept. The
+  bucket must exist before a deploy that carries the binding.
 - **Characters stay local-first.** The builder reads and writes the browser's copy; for someone
   signed in, `builder/sync.ts` merges it with the account's on sign-in (newest edit of each
   character wins) and sends every later save. Signed out, nothing leaves the browser.
@@ -151,3 +185,4 @@ masks (`.domain-icon`) recoloured with the `--domain-*` tokens.
 - [ADR-001](adr/001-mirror-su-srd.md): mirror SU-SRD's stack and conventions.
 - [ADR-002](adr/002-dataset-api.md): a versioned dataset API, keyed by SRD version.
 - [ADR-003](adr/003-discord-bot.md): the Discord bot, on HTTP interactions and its own Worker.
+- [ADR-004](adr/004-live-table.md): the live table, a Durable Object room per campaign.

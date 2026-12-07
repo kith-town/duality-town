@@ -1,0 +1,143 @@
+/**
+ * The stored character as a zod schema: what an exported file holds, what an
+ * import is checked against, and the JSON Schema published at
+ * `/api/v1/character.schema.json` so other tools can read our sheets.
+ *
+ * It mirrors the `Character` type in `character.ts`; the type checks at the
+ * end of this file fail the build if the two drift apart. A field added to
+ * `Character` goes here too, optional, so older files still import.
+ */
+import { z } from 'zod'
+import { ADVANCEMENT_KINDS, type AdvancementKind, type Character, TRAITS } from './character'
+import { TRAINING, type TrainingId } from './wilds'
+
+/** `SITE` in `daggerheart-reference/api`, which this browser code cannot import (it hashes with node:crypto). */
+const SITE = 'https://duality.town'
+export const CHARACTER_SCHEMA_PATH = '/api/v1/character.schema.json'
+export const CHARACTER_SCHEMA_URL = `${SITE}${CHARACTER_SCHEMA_PATH}`
+
+const slug = z.string().describe('An SRD slug, as in the data API')
+const maybe = slug.nullable()
+const trait = z.enum(TRAITS)
+const count = z.number().int().min(0)
+const score = z.number().int().nullable()
+
+const advancement = z.object({
+  kind: z.enum(ADVANCEMENT_KINDS as [AdvancementKind, ...AdvancementKind[]]),
+  tier: z.number().int().min(1).max(4),
+  traits: z.array(trait).optional(),
+  experiences: z.array(count).optional(),
+  card: maybe.optional(),
+  multiclass: z.object({ class: maybe, domain: maybe, subclass: maybe }).optional(),
+})
+
+const levelUp = z.object({
+  experience: z.string().optional(),
+  advancements: z.array(advancement),
+  card: maybe,
+  exchange: z.object({ out: maybe, in: maybe }).nullable().optional(),
+})
+
+const training = z.object({
+  option: z.enum(Object.keys(TRAINING) as [TrainingId, ...TrainingId[]]),
+  experience: count.optional(),
+  step: z.enum(['damage', 'range']).optional(),
+})
+
+const companion = z.object({
+  name: z.string(),
+  animal: z.string(),
+  attack: z.string(),
+  damageType: z.enum(['physical', 'magic']),
+  experiences: z.array(z.string()),
+  stressSlots: count,
+  training: z.array(training),
+})
+
+const play = z.object({
+  hp: count,
+  stress: count,
+  armor: count,
+  hope: count,
+  gold: z.object({ handfuls: count, bags: count, chest: count }),
+  spent: z.array(z.string()),
+  inventory: z.array(z.string()),
+  vault: z.array(slug),
+  notes: z.string(),
+  conditions: z.array(z.string()),
+  collapsed: z.array(z.string()),
+  feed: count,
+  loadoutMax: count,
+  used: z.array(z.string()),
+  shortRests: count,
+  beastform: maybe,
+  beastBase: maybe,
+  beastTrait: trait.nullable(),
+  companionStress: count,
+})
+
+export const characterSchema = z
+  .object({
+    id: z.string().min(1),
+    version: z.literal(1),
+    updatedAt: z.number().describe('Milliseconds since 1970, when it last changed'),
+    name: z.string(),
+    pronouns: z.string(),
+    levels: z.array(levelUp).describe('One entry per level gained: the first is level 2'),
+    class: maybe,
+    subclass: maybe,
+    ancestry: maybe,
+    ancestry2: maybe.describe('Mixed Ancestry: where the second feature comes from'),
+    community: maybe,
+    transformation: maybe,
+    transformationAnswers: z.array(z.string()),
+    skinDeep: count.nullable(),
+    traits: z.object({
+      agility: score,
+      strength: score,
+      finesse: score,
+      instinct: score,
+      presence: score,
+      knowledge: score,
+    }),
+    primary: maybe,
+    secondary: maybe,
+    armor: maybe,
+    potion: z.enum(['health', 'stamina']).nullable(),
+    classItem: count.nullable(),
+    experiences: z.tuple([z.string(), z.string()]),
+    boostedExperience: count.nullable(),
+    cards: z.array(slug),
+    background: z.array(z.string()),
+    connections: z.array(z.string()),
+    portrait: z
+      .union([
+        z.object({ kind: z.literal('upload'), key: z.string() }),
+        z.object({ kind: z.literal('local') }),
+      ])
+      .nullable(),
+    companion: companion.nullable(),
+    cardChoices: z.object({
+      vitality: z.array(z.enum(['stress', 'hp', 'thresholds'])).optional(),
+      craft: z.array(count).optional(),
+    }),
+    play,
+  })
+  .describe(
+    'A Duality.town character: the choices made and what has happened at the table. Everything else is derived from the SRD data.',
+  )
+
+/** `/api/v1/character.schema.json`. */
+export function characterJsonSchema() {
+  return {
+    ...z.toJSONSchema(characterSchema),
+    $id: CHARACTER_SCHEMA_URL,
+    title: 'Character (Duality.town)',
+  }
+}
+
+/* ---- The schema and the type must agree both ways. ---- */
+type Parsed = z.infer<typeof characterSchema>
+type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false
+const _agree: Same<Parsed, Character> = true
+void _agree

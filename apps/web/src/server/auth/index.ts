@@ -17,6 +17,7 @@ import { Discord, generateCodeVerifier, generateState, OAuth2RequestError } from
 import type { SessionAnswer } from '../../lib/auth/paths'
 import { AUTH_PATHS } from '../../lib/auth/paths'
 import type { Sql } from '../db'
+import { dropPortraits, type PortraitStore, portraitKeys } from '../portraits'
 import { base64urlJson } from './crypto'
 import type { Account } from './store'
 import {
@@ -34,6 +35,10 @@ export type AuthDeps = {
   /** Unset, nobody can sign in with Discord. */
   discord?: { clientId: string; clientSecret: string }
   now?: () => number
+  /** Run before an account is deleted, for what lives outside the database (its tables' rooms). */
+  beforeForget?: (accountId: string) => Promise<void>
+  /** Character artwork, deleted with the account (`../portraits.ts`). */
+  portraits?: PortraitStore
 }
 
 const SESSION_COOKIE = 'dt_session'
@@ -279,6 +284,19 @@ async function deleteAccount(request: Request, url: URL, deps: AuthDeps): Promis
   const raw = readCookie(request, SESSION_COOKIE)
   const found = raw ? await readSession(deps.sql, raw, (deps.now ?? Date.now)()) : null
   if (found === null) return json({ errorMessage: 'Not signed in' }, 401)
-  await forgetAccount(deps.sql, found.account.accountId)
+  const accountId = found.account.accountId
+  await deps.beforeForget?.(accountId)
+  // The pictures its characters name, read before the rows go.
+  const bodies = await deps.sql.all<{ body: string }>(
+    'select body from characters where account_id = ?',
+    accountId,
+  )
+  await forgetAccount(deps.sql, accountId)
+  await dropPortraits(
+    deps.sql,
+    deps.portraits,
+    accountId,
+    bodies.flatMap((row) => portraitKeys(row.body)),
+  )
   return closed(url)
 }

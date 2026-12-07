@@ -111,6 +111,12 @@ export async function closeSession(sql: Sql, token: string): Promise<void> {
 export async function forgetAccount(sql: Sql, accountId: string): Promise<void> {
   await sql.run('delete from characters where account_id = ?', accountId)
   await sql.run('delete from campaigns where account_id = ?', accountId)
+  await sql.run(
+    'delete from table_seats where account_id = ? or table_id in (select id from live_tables where owner_id = ?)',
+    accountId,
+    accountId,
+  )
+  await sql.run('delete from live_tables where owner_id = ?', accountId)
   await sql.run('delete from sessions where account_id = ?', accountId)
   await sql.run('delete from accounts where account_id = ?', accountId)
 }

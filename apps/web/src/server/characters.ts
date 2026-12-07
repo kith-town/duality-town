@@ -9,12 +9,16 @@
  *   - `DELETE /api/characters/<id>` → gone, for every device.
  *   - `/api/characters/<id>/share` → its read-only link (`shares.ts`).
  *
+ * A save that lets go of an uploaded picture, and a delete, also delete the
+ * picture's file when nothing else holds it (`portraits.ts`).
+ *
  * The builder keeps working signed out, from the browser's own copy
  * (`src/builder/store.ts`); these routes answer 401 then.
  */
 
 import { type Identity, json, sameOrigin } from './auth/index'
 import type { Sql } from './db'
+import { dropPortraits, type PortraitStore, portraitKeys } from './portraits'
 import { dropShare, handleShare } from './shares'
 
 export const CHARACTERS_PATH = '/api/characters'
@@ -36,6 +40,7 @@ export async function handleCharacters(
   sql: Sql,
   who: (request: Request) => Promise<Identity | null>,
   now = Date.now(),
+  portraits?: PortraitStore,
 ): Promise<Response | null> {
   const url = new URL(request.url)
   const path = url.pathname.replace(/(.)\/$/, '$1')
@@ -54,8 +59,13 @@ export async function handleCharacters(
       ? handleShare(request, sql, me, share, now)
       : json({ errorMessage: 'No such character' }, 404)
   if (!ID.test(id)) return json({ errorMessage: 'No such character' }, 404)
-  if (method === 'PUT') return save(request, sql, me.accountId, id)
+  if (method === 'PUT') return save(request, sql, me.accountId, id, portraits)
   if (method === 'DELETE') {
+    const before = await sql.first<{ body: string }>(
+      'select body from characters where account_id = ? and id = ?',
+      me.accountId,
+      id,
+    )
     await sql.run(
       `insert into characters (account_id, id, body, updated_at, deleted_at) values (?, ?, '', ?, ?)
        on conflict (account_id, id) do update set body = '', updated_at = excluded.updated_at,
@@ -65,6 +75,7 @@ export async function handleCharacters(
       now,
       now,
     )
+    await dropPortraits(sql, portraits, me.accountId, portraitKeys(before?.body))
     await dropShare(sql, me.accountId, id)
     return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } })
   }
@@ -84,7 +95,13 @@ async function list(sql: Sql, accountId: string): Promise<Response> {
   return json(answer)
 }
 
-async function save(request: Request, sql: Sql, accountId: string, id: string): Promise<Response> {
+async function save(
+  request: Request,
+  sql: Sql,
+  accountId: string,
+  id: string,
+  portraits: PortraitStore | undefined,
+): Promise<Response> {
   const text = await request.text()
   if (new TextEncoder().encode(text).length > MAX_BODY_BYTES)
     return json({ errorMessage: 'That character is too large to save' }, 413)
@@ -128,5 +145,8 @@ async function save(request: Request, sql: Sql, accountId: string, id: string): 
     text,
     body.updatedAt,
   )
+  const kept = portraitKeys(text)
+  const gone = portraitKeys(existing?.body).filter((key) => !kept.includes(key))
+  await dropPortraits(sql, portraits, accountId, gone)
   return json(body)
 }

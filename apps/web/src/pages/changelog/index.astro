@@ -1,0 +1,198 @@
+---
+import { type CollectionName, errata } from 'daggerheart-reference'
+import { editionPairs, editions } from 'daggerheart-reference/editions'
+import Base from '../../layouts/Base.astro'
+import { COLLECTION_ORDER, collectionTitle, diffUrl, formatDate } from '../../lib/changelog'
+import { all, ref } from '../../lib/srd'
+
+const list = editions().slice().reverse()
+const pairs = new Map(
+  editionPairs().map((p) => [p.after.edition.version, p.before.edition.version]),
+)
+const { sources, entries } = errata()
+const nameOf = (c: CollectionName, slug: string) =>
+  all(c).find((e) => e.slug === slug)?.name ?? slug
+
+const ledger = sources
+  .slice()
+  .sort((a, b) => b.date.localeCompare(a.date))
+  .map((source) => {
+    const mine = entries.filter((e) => e.errata === source.id)
+    const groups = COLLECTION_ORDER.map((collection) => ({
+      collection,
+      rows: mine.filter((e) => e.collection === collection),
+    })).filter((g) => g.rows.length)
+    return {
+      source,
+      count: mine.length,
+      pending: mine.filter((e) => e.status === 'not-in-srd').length,
+      groups,
+    }
+  })
+---
+<Base title="Changelog" description="Each SRD edition this site is built from, the official errata it folds in, and every entry the errata corrected.">
+  <header class="page-head">
+    <nav class="crumbs"><a href="/">Reference</a></nav>
+    <div class="title-row"><h1>Changelog</h1></div>
+    <p class="lede">
+      What changed in the rules this site is built from. Each SRD edition below, the official errata it folds in,
+      and every entry those errata touched. Errata pages carry a mark that links back here.
+    </p>
+  </header>
+
+  <section class="box">
+    <h2 class="box-label">SRD editions</h2>
+    <ul class="box-body rows">
+      {list.map(({ edition, current }) => {
+        const from = pairs.get(edition.version)
+        return (
+          <li id={`srd-${edition.version}`}>
+            <div class="row-head">
+              <strong>{edition.book}</strong>
+              <span class="date">{formatDate(edition.date)}</span>
+              {current && <span class="tag">Current</span>}
+            </div>
+            <p>
+              {from ? <a href={diffUrl(from, edition.version)}>What changed from SRD {from}</a> : 'The first edition this site serves.'}
+              {current && <>{' · '}<a href={`/api/v1/${edition.version}/`}>Data</a></>}
+              {' · '}
+              <a href={edition.pdf.url} target="_blank" rel="noopener">Official PDF<span aria-hidden="true"> ↗</span></a>
+            </p>
+            {edition.errata.length > 0 && (
+              <p class="muted">Folds in: {edition.errata.map((e, i) => <>{i > 0 && '; '}{e.title}</>)}.</p>
+            )}
+          </li>
+        )
+      })}
+    </ul>
+  </section>
+
+  {ledger.map(({ source, count, pending, groups }) => (
+    <section class="box errata" id={source.id}>
+      <h2 class="box-label">{source.title}</h2>
+      <div class="box-body">
+        <p class="errata-head">
+          Corrects the {source.corrects}, {formatDate(source.date)}.{' '}
+          {count} {count === 1 ? 'entry' : 'entries'} on this site{pending > 0 && <>, {pending} not yet in the SRD</>}.{' '}
+          <a href={source.url} target="_blank" rel="noopener">Official errata<span aria-hidden="true"> ↗</span></a>
+        </p>
+        {groups.map(({ collection, rows }) => (
+          <>
+            <h3>{collectionTitle(collection)}</h3>
+            <ul class="ledger">
+              {rows.map((e) => (
+                <li class:list={{ pending: e.status === 'not-in-srd' }}>
+                  <a href={ref(collection, e.slug)}>{nameOf(collection, e.slug)}</a>
+                  <span>{e.note}</span>
+                  {e.status === 'not-in-srd' && <span class="tag warn">Not in the SRD</span>}
+                </li>
+              ))}
+            </ul>
+          </>
+        ))}
+      </div>
+    </section>
+  ))}
+
+  <p class="muted foot">
+    Notes are ours: the errata documents correct the rulebooks and are not part of the SRD, so this site applies a
+    correction only once the SRD carries it, and says so where it does not.
+  </p>
+</Base>
+
+<style>
+  .lede {
+    max-width: 44rem;
+    margin: 0.4rem 0 0;
+    color: var(--ink-soft);
+  }
+  .box {
+    margin-top: 1rem;
+  }
+  .box-label {
+    margin: 0;
+  }
+  .rows {
+    list-style: none;
+    padding: 0;
+  }
+  .rows li {
+    padding: 0.6rem 0.85rem;
+    border-top: 1px solid var(--rule);
+  }
+  .rows li:first-child {
+    border-top: 0;
+  }
+  .rows p {
+    margin: 0.2rem 0 0;
+    font-size: 0.9rem;
+  }
+  .row-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+  .date,
+  .muted {
+    color: var(--ink-muted);
+  }
+  .tag {
+    padding: 0.05rem 0.45rem;
+    border-radius: 4px;
+    background: var(--gold);
+    color: var(--plum);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .tag.warn {
+    background: none;
+    border: 1px solid var(--domain-blade);
+    color: var(--domain-blade);
+  }
+  .errata .box-body {
+    padding: 0.6rem 0.85rem 0.85rem;
+  }
+  .errata-head {
+    margin: 0 0 0.4rem;
+    font-size: 0.9rem;
+  }
+  h3 {
+    margin: 0.9rem 0 0.2rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+  }
+  .ledger {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .ledger li {
+    display: grid;
+    grid-template-columns: minmax(9rem, 14rem) 1fr auto;
+    gap: 0.2rem 1rem;
+    align-items: baseline;
+    padding: 0.3rem 0;
+    border-top: 1px solid var(--rule);
+    font-size: 0.9rem;
+  }
+  .ledger a {
+    font-weight: 600;
+  }
+  @media (max-width: 40rem) {
+    .ledger li {
+      grid-template-columns: 1fr auto;
+    }
+    .ledger li > span:not(.tag) {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+  }
+  .foot {
+    max-width: 44rem;
+    margin-top: 1rem;
+    font-size: 0.85rem;
+  }
+</style>

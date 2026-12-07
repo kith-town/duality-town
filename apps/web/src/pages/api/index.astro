@@ -19,6 +19,7 @@ const v = `/api/v1/${EDITION.version}`
     <li><code>{v}/&lt;collection&gt;.json</code>: the whole collection, in <code>items</code>.</li>
     <li><code>{v}/&lt;collection&gt;.schema.json</code>: the JSON Schema of one item.</li>
     <li><code>{v}/&lt;collection&gt;/&lt;slug&gt;.json</code>: one entity, in <code>item</code>.</li>
+    <li><a href="/api/v1/character.schema.json"><code>/api/v1/character.schema.json</code></a>: the JSON Schema of one character as the Builder exports it (<code>characters</code> in a file whose <code>format</code> is <code>duality.town/characters</code>). Its class, cards and gear are slugs from the collections above.</li>
   </ul>
   <p>
     Text fields are Markdown. Every entity has a <code>slug</code> and a <code>source</code>

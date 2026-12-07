@@ -6,6 +6,15 @@
  */
 import { useSyncExternalStore } from 'react'
 import { type Campaign, newCampaign, uid, upgrade } from './campaign'
+import type { SrdAdversary, SrdEnvironment } from './data'
+import {
+  adaptAdversary,
+  adaptEnvironment,
+  type HomebrewKind,
+  newAdversary,
+  newEnvironment,
+  withoutEntry,
+} from './homebrew'
 
 const KEY = 'duality.campaigns.v1'
 
@@ -87,6 +96,12 @@ export function createCampaign(): Campaign {
   return c
 }
 
+/** Campaigns from an imported file, already given ids of their own, put first in the list. */
+export function addCampaigns(list: Campaign[]) {
+  write([...list, ...snapshot()])
+  for (const campaign of list) tell({ kind: 'save', campaign })
+}
+
 export function updateCampaign(id: string, change: (c: Campaign) => Campaign) {
   let saved: Campaign | undefined
   write(
@@ -106,17 +121,63 @@ export function deleteCampaign(id: string) {
   tell({ kind: 'delete', id })
 }
 
-/* ---- Hash routes: #/ list, #/g/<id> campaign, #/g/<id>/e/<eid>[/run] ---- */
+/* ---- Homebrew, kept inside its campaign ---- */
+
+/** Add a homebrew entry, blank or adapted from an SRD one, and answer its slug. */
+export function addHomebrew(
+  id: string,
+  kind: HomebrewKind,
+  tier: number,
+  from?: SrdAdversary | SrdEnvironment,
+): string {
+  let slug = ''
+  updateCampaign(id, (c) => {
+    if (kind === 'adversary') {
+      const a = from ? adaptAdversary(from as SrdAdversary) : newAdversary(tier)
+      slug = a.slug
+      return { ...c, homebrew: { ...c.homebrew, adversaries: [a, ...c.homebrew.adversaries] } }
+    }
+    const e = from ? adaptEnvironment(from as SrdEnvironment) : newEnvironment(tier)
+    slug = e.slug
+    return { ...c, homebrew: { ...c.homebrew, environments: [e, ...c.homebrew.environments] } }
+  })
+  return slug
+}
+
+/** Remove a homebrew entry, and take it out of every encounter that used it. */
+export function deleteHomebrew(id: string, slug: string) {
+  updateCampaign(id, (c) => ({
+    ...c,
+    homebrew: {
+      adversaries: c.homebrew.adversaries.filter((a) => a.slug !== slug),
+      environments: c.homebrew.environments.filter((e) => e.slug !== slug),
+    },
+    encounters: withoutEntry(c.encounters, slug),
+  }))
+}
+
+/*
+ * ---- Hash routes: #/ list, #/g/<id> campaign, #/g/<id>/e/<eid>[/run],
+ * #/g/<id>/h/<slug>[/e/<eid>] a homebrew entry (opened from an encounter),
+ * #/t/<table id> a live table as a player sees it, #/join/<invite> ----
+ */
 
 export type Route =
   | { view: 'list' }
   | { view: 'campaign'; id: string }
   | { view: 'encounter'; id: string; eid: string }
   | { view: 'run'; id: string; eid: string }
+  | { view: 'homebrew'; id: string; slug: string; back: string | null }
+  | { view: 'table'; table: string }
+  | { view: 'join'; invite: string }
 
 export function parse(hash: string): Route {
-  const [, g, id, e, eid, run] = hash.replace(/^#/, '').split('/')
+  const [, g, id, e, eid, run, back] = hash.replace(/^#/, '').split('/')
+  if (g === 't' && id) return { view: 'table', table: id }
+  if (g === 'join' && id) return { view: 'join', invite: id }
   if (g !== 'g' || !id) return { view: 'list' }
+  if (e === 'h' && eid)
+    return { view: 'homebrew', id, slug: eid, back: run === 'e' && back ? back : null }
   if (e === 'e' && eid)
     return run === 'run' ? { view: 'run', id, eid } : { view: 'encounter', id, eid }
   return { view: 'campaign', id }
@@ -144,4 +205,7 @@ export const href = {
   campaign: (id: string) => `#/g/${id}`,
   encounter: (id: string, eid: string) => `#/g/${id}/e/${eid}`,
   run: (id: string, eid: string) => `#/g/${id}/e/${eid}/run`,
+  homebrew: (id: string, slug: string, back?: string) =>
+    `#/g/${id}/h/${slug}${back ? `/e/${back}` : ''}`,
+  table: (table: string) => `#/t/${table}`,
 }

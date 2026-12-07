@@ -186,6 +186,10 @@ function start() {
   }
   subscribeSession(onSession)
   if (was === 'signedIn') void pull()
+  // A sheet marked elsewhere, as the Discord bot does, shows when the tab comes back.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && signedIn() && waiting.size === 0) void pull()
+  })
 }
 
 function subscribe(listener: () => void) {

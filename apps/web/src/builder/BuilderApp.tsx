@@ -5,15 +5,26 @@
  * has a link.
  */
 import { useState } from 'react'
+import BackupTools from '../components/BackupTools'
 import { signIn } from '../lib/auth/session'
+import { download, fileName, parseJson } from '../lib/backup'
 import Builder, { type ExampleGroup, type SrdNotes } from './Builder'
+import { exportCharacters, importCharacters } from './backup'
 import { type Character, derive, REQUIRED_STEPS, stepsDone } from './character'
 import LevelUp from './LevelUp'
 import { cap } from './marks'
 import PrintCards from './PrintCards'
+import QuickStart from './QuickStart'
 import Shared from './Shared'
 import Sheet from './Sheet'
-import { createCharacter, deleteCharacter, href, useCharacters, useRoute } from './store'
+import {
+  addCharacters,
+  createCharacter,
+  deleteCharacter,
+  href,
+  useCharacters,
+  useRoute,
+} from './store'
 import { type SyncStatus, useSyncStatus } from './sync'
 
 export default function BuilderApp({
@@ -29,6 +40,7 @@ export default function BuilderApp({
   const sync = useSyncStatus()
   if (route.view === 'roster') return <Roster characters={characters} sync={sync} />
   if (route.view === 'shared') return <Shared token={route.token} />
+  if (route.view === 'quick') return <QuickStart examples={examples} />
   const c = characters.find((x) => x.id === route.id)
   if (!c)
     return (
@@ -64,6 +76,17 @@ function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatu
   const create = () => {
     window.location.hash = href.build(createCharacter().id)
   }
+  const exportOne = (c: Character) =>
+    download(fileName(c.name || 'character'), exportCharacters([c]))
+  const importFile = (text: string) => {
+    const { items, rejected } = importCharacters(parseJson(text), newId)
+    addCharacters(items)
+    const added =
+      items.length === 1
+        ? `Added ${items[0]?.name || 'an unnamed character'}`
+        : `Added ${items.length} characters`
+    return rejected ? `${added}; ${rejected} could not be read.` : `${added}.`
+  }
   return (
     <div className="roster">
       <div className="title-row">
@@ -80,9 +103,23 @@ function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatu
             </>
           )}
         </p>
-        <button type="button" className="btn" onClick={create}>
-          New character
-        </button>
+        <BackupTools
+          noun="characters"
+          count={characters.length}
+          onExport={() => download(fileName('duality-characters'), exportCharacters(characters))}
+          onImport={importFile}
+        />
+        {/* With none yet, the empty state below holds the buttons. */}
+        {characters.length > 0 && (
+          <span className="roster-new">
+            <a className="btn ghost" href={href.quick}>
+              Quick start
+            </a>
+            <button type="button" className="btn" onClick={create}>
+              New character
+            </button>
+          </span>
+        )}
       </div>
       {characters.length === 0 ? (
         <div className="roster-empty">
@@ -90,9 +127,18 @@ function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatu
             Build a level 1 character from the SRD: class, heritage, traits, gear, Experiences and
             domain cards. The sheet tracks Hit Points, Stress, Armor Slots and Hope at the table.
           </p>
-          <button type="button" className="btn" onClick={create}>
-            Start a character
-          </button>
+          <p>
+            New to the game, or need someone for a one-shot? The quick start rolls a finished
+            character in a minute, or hands you one of ours.
+          </p>
+          <span className="roster-new">
+            <button type="button" className="btn" onClick={create}>
+              Start a character
+            </button>
+            <a className="btn ghost" href={href.quick}>
+              Quick start
+            </a>
+          </span>
         </div>
       ) : (
         <ul className="roster-list">
@@ -126,6 +172,14 @@ function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatu
                   <a className="mini" href={href.build(c.id)}>
                     Edit
                   </a>
+                  <button
+                    type="button"
+                    className="mini"
+                    onClick={() => exportOne(c)}
+                    title="Save this character to a JSON file"
+                  >
+                    Export
+                  </button>
                   {confirm === c.id ? (
                     <button
                       type="button"
@@ -148,3 +202,5 @@ function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatu
     </div>
   )
 }
+
+const newId = () => crypto.randomUUID().slice(0, 8)

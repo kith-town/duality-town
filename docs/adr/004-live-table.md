@@ -1,0 +1,45 @@
+# ADR-004: The live table, a Durable Object room per campaign
+
+## Decision
+
+A GM opens a live table for one of their campaigns and shares an invite link
+(`/campaigns/#/join/<invite>`). Players sign in with Discord, take a seat and bring a character
+from the Builder. Everyone sees the party, Fear and countdowns change as they happen. This is
+PLAN.md's Phase 4, built the way salvageunion.io builds its Game rooms (SU-SRD ADR-064), cut down:
+
+- **One SQLite Durable Object per table** (`TableRoom`, `src/server/table/durable.ts`), named by
+  the table's id and reached through `exports` from `cloudflare:workers` (`wrangler.jsonc`), as SU's
+  rooms are. Sockets use hibernation, and a `ping` is answered by the room's auto-response, so an
+  idle table costs nothing. The rules are `TableLogic` (`room.ts`), plain TypeScript over a small
+  SQL interface, tested on `bun:sqlite`.
+- **D1 says who may connect** (`migrations/0004_live_tables.sql`): `live_tables` (one per GM and
+  campaign, with its invite) and `table_seats`. The Worker checks the session and the seat, then
+  forwards the socket with the account in a header it always overwrites; the room trusts that and
+  enforces roles itself. Sockets are served in `src/worker.ts`, ahead of Astro, so the room's `101`
+  reaches the browser untouched; the REST doors (`/api/tables/`, `src/server/tables.ts`) are an
+  Astro endpoint like every other route.
+- **The room holds only what the table shares now:** the campaign's name, Fear, the countdowns and
+  each player's character. The campaign (encounters, NPCs, notes) stays the GM's, local-first as
+  before; `GmSync` sends name, Fear and countdowns after every change, and folds seats into the
+  party as members with a `seat`, so encounter maths uses the real levels. A player's character
+  stays theirs in the Builder; the table view marks HP, Stress, Hope and Armor through the Builder's
+  store and sends the body after every change, with the player's notes left out.
+- **The whole table is one snapshot.** Every change answers every socket with the table as that
+  account sees it. A table is a GM and up to twelve players, a few kilobytes; a diff protocol would
+  buy nothing.
+- **Closing wipes the room** (`deleteAll`), and deleting an account closes the tables it runs and
+  takes its seats (`forgetTables`, before `forgetAccount`).
+
+## Licence
+
+Play inside a private group is not Sharing (DPCGL §1.8). Nothing here publishes content; the room
+carries only SRD-derived characters the players made.
+
+## Not done
+
+- **Rolls on the GM's screen** wait for dice on the sheet.
+- **No room backups to R2** and no `previews` block yet: Previews are off for this Worker
+  (docs/ops/deploys.md). Add both before turning Previews on.
+- **Cross-device edits for a player** go through the Builder's account sync, which merges on
+  sign-in only; the table follows whichever browser has the table open.
+- **The GM cannot edit a player's character.** They see it; the player marks it.

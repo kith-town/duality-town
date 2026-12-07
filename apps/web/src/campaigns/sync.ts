@@ -173,6 +173,10 @@ function start() {
   }
   subscribeSession(onSession)
   if (was === 'signedIn') void pull()
+  // Fear the Discord bot gives a bound campaign shows when the tab comes back.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && signedIn() && waiting.size === 0) void pull()
+  })
 }
 
 function subscribe(listener: () => void) {

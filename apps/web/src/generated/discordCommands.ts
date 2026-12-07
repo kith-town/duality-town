@@ -108,4 +108,144 @@ export const DISCORD_COMMANDS: readonly DiscordCommand[] = [
     ],
     needsAccount: true,
   },
+  {
+    name: 'trait',
+    description: 'Roll a trait from your sheet; Hope and Stress are marked for you',
+    options: [
+      {
+        name: 'trait',
+        required: true,
+      },
+      {
+        name: 'character',
+        required: false,
+      },
+      {
+        name: 'experience',
+        required: false,
+      },
+      {
+        name: 'with',
+        required: false,
+      },
+      {
+        name: 'difficulty',
+        required: false,
+      },
+      {
+        name: 'reaction',
+        required: false,
+      },
+    ],
+    needsAccount: true,
+  },
+  {
+    name: 'attack',
+    description: 'Attack with a weapon on your sheet, damage included',
+    options: [
+      {
+        name: 'weapon',
+        required: true,
+      },
+      {
+        name: 'character',
+        required: false,
+      },
+      {
+        name: 'experience',
+        required: false,
+      },
+      {
+        name: 'with',
+        required: false,
+      },
+      {
+        name: 'difficulty',
+        required: false,
+      },
+      {
+        name: 'trait',
+        required: false,
+      },
+    ],
+    needsAccount: true,
+  },
+  {
+    name: 'mark',
+    description: 'Mark or clear Hit Points, Stress, Hope or Armor Slots on your sheet',
+    options: [
+      {
+        name: 'what',
+        required: true,
+      },
+      {
+        name: 'amount',
+        required: true,
+      },
+      {
+        name: 'character',
+        required: false,
+      },
+    ],
+    needsAccount: true,
+  },
+  {
+    name: 'damage',
+    description: 'Take damage: Hit Points are marked by your thresholds',
+    options: [
+      {
+        name: 'amount',
+        required: true,
+      },
+      {
+        name: 'armor',
+        required: false,
+      },
+      {
+        name: 'character',
+        required: false,
+      },
+    ],
+    needsAccount: true,
+  },
+  {
+    name: 'rest',
+    description: 'Take a short or long rest with up to two downtime moves',
+    options: [
+      {
+        name: 'kind',
+        required: true,
+      },
+      {
+        name: 'first',
+        required: false,
+      },
+      {
+        name: 'second',
+        required: false,
+      },
+      {
+        name: 'character',
+        required: false,
+      },
+    ],
+    needsAccount: true,
+  },
+  {
+    name: 'bind',
+    description: 'GM: bind this channel to your campaign, so rolls here give you Fear',
+    options: [
+      {
+        name: 'campaign',
+        required: true,
+      },
+    ],
+    needsAccount: true,
+  },
+  {
+    name: 'unbind',
+    description: 'Stop this channel feeding a campaign',
+    options: [],
+    needsAccount: true,
+  },
 ]

@@ -1,6 +1,6 @@
 /**
  * Read-only links to a character's sheet, kept in D1
- * (`migrations/0005_character_shares.sql`).
+ * (`migrations/0006_character_shares.sql`).
  *
  *   - `GET /api/characters/<id>/share` → `{ token }`, or `{ token: null }`
  *     when the character is not shared.

@@ -81,11 +81,24 @@ export function useCharacters(): Character[] {
   return useSyncExternalStore(subscribe, snapshot)
 }
 
+export const newId = () => crypto.randomUUID().slice(0, 8)
+
 export function createCharacter(): Character {
-  const c = newCharacter(crypto.randomUUID().slice(0, 8))
+  return addCharacter(newCharacter(newId()))
+}
+
+/** Save a character made elsewhere (the quick start) as a new one. */
+export function addCharacter(c: Character): Character {
   write([c, ...snapshot()])
   tell({ kind: 'save', character: c })
   return c
+}
+
+/** Characters from an imported file, already given ids of their own, put first in the list. */
+export function addCharacters(list: Character[]) {
+  const added = list.map((c) => clampPlay(upgrade(c)))
+  write([...added, ...snapshot()])
+  for (const character of added) tell({ kind: 'save', character })
 }
 
 export function updateCharacter(id: string, change: (c: Character) => Character) {
@@ -109,12 +122,13 @@ export function deleteCharacter(id: string) {
 }
 
 /*
- * ---- Hash routes: #/ (roster), #/c/<id> (sheet), #/c/<id>/build/<step>,
+ * ---- Hash routes: #/ (roster), #/quick (quick start), #/c/<id> (sheet), #/c/<id>/build/<step>,
  * #/c/<id>/cards (print-and-play cards), #/s/<token> (someone's shared sheet) ----
  */
 
 export type Route =
   | { view: 'roster' }
+  | { view: 'quick' }
   | { view: 'sheet'; id: string }
   | { view: 'build'; id: string; step: string | undefined }
   | { view: 'level'; id: string }
@@ -124,6 +138,7 @@ export type Route =
 function parse(hash: string): Route {
   const [, c, id, build, step] = hash.replace(/^#/, '').split('/')
   if (c === 's' && id) return { view: 'shared', token: id }
+  if (c === 'quick') return { view: 'quick' }
   if (c !== 'c' || !id) return { view: 'roster' }
   if (build === 'level') return { view: 'level', id }
   if (build === 'cards') return { view: 'cards', id }
@@ -149,6 +164,7 @@ export function useRoute(): Route {
 
 export const href = {
   roster: '#/',
+  quick: '#/quick',
   sheet: (id: string) => `#/c/${id}`,
   level: (id: string) => `#/c/${id}/level`,
   cards: (id: string) => `#/c/${id}/cards`,

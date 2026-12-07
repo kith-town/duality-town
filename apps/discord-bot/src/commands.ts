@@ -8,6 +8,7 @@
  * bot needs no token at runtime.
  */
 import {
+  type APIApplicationCommandBasicOption,
   type APIApplicationCommandInteractionDataBasicOption,
   type APIApplicationCommandInteractionDataOption,
   type APIApplicationCommandOptionChoice,
@@ -31,7 +32,7 @@ import {
   noAccountCard,
   type Sql,
 } from './account'
-import { ACCENT, type Button, type Card, message, notice, title } from './components'
+import { ACCENT, type Button, type Card, message, notice, signed, title } from './components'
 import { decode, encode } from './customId'
 import { type DiceResult, diceCard, notationProblem, rollDice } from './dice'
 import {
@@ -42,6 +43,21 @@ import {
   rollDuality,
 } from './duality'
 import { lootCard, rollLoot } from './loot'
+import {
+  bind,
+  characterOf,
+  experiencesOf,
+  isRefusal,
+  MOVE_IDS,
+  mark,
+  type Refusal,
+  rest,
+  type SheetRoll,
+  sheetRoll,
+  type TrackName,
+  takeDamage,
+  unbind,
+} from './play'
 import {
   choiceOf,
   entryCard,
@@ -72,6 +88,58 @@ const REACH = {
     InteractionContextType.PrivateChannel,
   ],
 }
+
+/** The character a sheet command plays; without it, the one saved most recently. */
+const characterOption = {
+  type: S.String,
+  name: 'character',
+  description: 'Which of your characters (default: the one you saved last)',
+  autocomplete: true,
+} as const
+
+const TRAIT_CHOICES = [
+  ...['agility', 'strength', 'finesse', 'instinct', 'presence', 'knowledge'].map((t) => ({
+    name: t.charAt(0).toUpperCase() + t.slice(1),
+    value: t,
+  })),
+  { name: 'Spellcast', value: 'spellcast' },
+]
+
+const withOption: APIApplicationCommandBasicOption = {
+  type: S.String,
+  name: 'with',
+  description: 'Advantage adds a d6, disadvantage subtracts one',
+  choices: [
+    { name: 'Advantage', value: 'advantage' },
+    { name: 'Disadvantage', value: 'disadvantage' },
+  ],
+}
+
+const difficultyOption = {
+  type: S.Integer,
+  name: 'difficulty',
+  description: 'Say whether it succeeds',
+  min_value: 1,
+  max_value: 40,
+} as const
+
+const experienceOption = {
+  type: S.String,
+  name: 'experience',
+  description: 'Spend a Hope to add an Experience',
+  autocomplete: true,
+} as const
+
+const MOVE_CHOICES = MOVE_IDS.map((id) => ({
+  name: {
+    wounds: 'Tend to Wounds',
+    stress: 'Clear Stress',
+    armor: 'Repair Armor',
+    prepare: 'Prepare',
+    project: 'Work on a Project (long rest)',
+  }[id],
+  value: id,
+}))
 
 const privateOption = {
   type: S.Boolean,
@@ -200,19 +268,180 @@ export const COMMANDS: RESTPutAPIApplicationCommandsJSONBody = [
           },
         ],
       },
+      {
+        type: S.Subcommand,
+        name: 'trait',
+        description: 'Roll a trait from your sheet; Hope and Stress are marked for you',
+        options: [
+          {
+            type: S.String,
+            name: 'trait',
+            description: 'Which trait',
+            required: true,
+            choices: TRAIT_CHOICES,
+          },
+          characterOption,
+          experienceOption,
+          withOption,
+          difficultyOption,
+          {
+            type: S.Boolean,
+            name: 'reaction',
+            description: 'A reaction roll: no Hope gained, no Fear for the GM',
+          },
+        ],
+      },
+      {
+        type: S.Subcommand,
+        name: 'attack',
+        description: 'Attack with a weapon on your sheet, damage included',
+        options: [
+          {
+            type: S.String,
+            name: 'weapon',
+            description: 'Which weapon',
+            required: true,
+            choices: [
+              { name: 'Primary', value: 'primary' },
+              { name: 'Secondary', value: 'secondary' },
+              { name: 'Beastform', value: 'beastform' },
+            ],
+          },
+          characterOption,
+          experienceOption,
+          withOption,
+          difficultyOption,
+          {
+            type: S.String,
+            name: 'trait',
+            description: 'For a weapon that attacks with any trait',
+            choices: TRAIT_CHOICES.slice(0, 6),
+          },
+        ],
+      },
+      {
+        type: S.Subcommand,
+        name: 'mark',
+        description: 'Mark or clear Hit Points, Stress, Hope or Armor Slots on your sheet',
+        options: [
+          {
+            type: S.String,
+            name: 'what',
+            description: 'Which track',
+            required: true,
+            choices: [
+              { name: 'Hit Points', value: 'hp' },
+              { name: 'Stress', value: 'stress' },
+              { name: 'Hope', value: 'hope' },
+              { name: 'Armor Slots', value: 'armor' },
+            ],
+          },
+          {
+            type: S.Integer,
+            name: 'amount',
+            description: 'How many to mark; negative clears',
+            required: true,
+            min_value: -12,
+            max_value: 12,
+          },
+          characterOption,
+        ],
+      },
+      {
+        type: S.Subcommand,
+        name: 'damage',
+        description: 'Take damage: Hit Points are marked by your thresholds',
+        options: [
+          {
+            type: S.Integer,
+            name: 'amount',
+            description: 'The damage rolled against you',
+            required: true,
+            min_value: 0,
+            max_value: 200,
+          },
+          {
+            type: S.Boolean,
+            name: 'armor',
+            description: 'Mark an Armor Slot to take it down one threshold',
+          },
+          characterOption,
+        ],
+      },
+      {
+        type: S.Subcommand,
+        name: 'rest',
+        description: 'Take a short or long rest with up to two downtime moves',
+        options: [
+          {
+            type: S.String,
+            name: 'kind',
+            description: 'Short or long',
+            required: true,
+            choices: [
+              { name: 'Short rest', value: 'short' },
+              { name: 'Long rest', value: 'long' },
+            ],
+          },
+          { type: S.String, name: 'first', description: 'A downtime move', choices: MOVE_CHOICES },
+          {
+            type: S.String,
+            name: 'second',
+            description: 'Another downtime move',
+            choices: MOVE_CHOICES,
+          },
+          characterOption,
+        ],
+      },
+      {
+        type: S.Subcommand,
+        name: 'bind',
+        description: 'GM: bind this channel to your campaign, so rolls here give you Fear',
+        options: [
+          {
+            type: S.String,
+            name: 'campaign',
+            description: 'Which of your campaigns',
+            required: true,
+            autocomplete: true,
+          },
+        ],
+      },
+      {
+        type: S.Subcommand,
+        name: 'unbind',
+        description: 'Stop this channel feeding a campaign',
+      },
     ],
   },
   { name: MESSAGE_MENU, type: ApplicationCommandType.Message, ...REACH },
 ]
 
 /** The subcommands that need a Duality.town account. */
-export const NEEDS_ACCOUNT = new Set(['me', 'sheet', 'campaign'])
+export const NEEDS_ACCOUNT = new Set([
+  'me',
+  'sheet',
+  'campaign',
+  'trait',
+  'attack',
+  'mark',
+  'damage',
+  'rest',
+  'bind',
+  'unbind',
+])
 
 // ---- Reading an interaction ----------------------------------------------------------------
 
 type Ctx = { sql: Sql | null }
 
 const userOf = (i: APIInteraction) => i.member?.user ?? i.user
+/** Where it was asked: the channel, its server, and what the asker may do there. */
+const placeOf = (i: APIInteraction) => ({
+  channelId: i.channel?.id ?? i.channel_id ?? null,
+  guildId: i.guild_id ?? null,
+  permissions: i.member?.permissions,
+})
 const whoOf = (i: APIInteraction) => {
   const u = userOf(i)
   return i.member?.nick ?? u?.global_name ?? u?.username ?? null
@@ -399,6 +628,14 @@ async function execute(i: APIInteraction, ctx: Ctx): Promise<APIInteractionRespo
         owner,
         ctx,
       )
+    case 'trait':
+    case 'attack':
+    case 'mark':
+    case 'damage':
+    case 'rest':
+    case 'bind':
+    case 'unbind':
+      return playReply(sub.name, o, i, owner, who, ctx)
     default:
       return denial('Unknown command', 'Try `/duality lookup` or `/duality roll`.')
   }
@@ -437,6 +674,80 @@ async function accountReply(
     list.find((x) => x.name.toLowerCase() === id.trim().toLowerCase())
   if (!g) return denial('No such campaign', 'Pick one of yours from the list as you type.')
   return reply(campaignCard(g), true)
+}
+
+type Options = Map<string, APIApplicationCommandInteractionDataBasicOption>
+
+const TRAIT_VALUES = new Set(TRAIT_CHOICES.map((c) => c.value))
+const TRACKS = new Set<TrackName>(['hp', 'stress', 'hope', 'armor'])
+
+/** Play from a sheet (play.ts): rolls and rests post to the channel, marks only to you. */
+async function playReply(
+  name: string,
+  o: Options,
+  i: APIInteraction,
+  discordId: string,
+  who: string | null,
+  ctx: Ctx,
+): Promise<APIInteractionResponse> {
+  if (!ctx.sql)
+    return denial('Not available', 'Duality.town accounts can’t be reached from here right now.')
+  const account = await accountOf(ctx.sql, discordId)
+  if (!account) return reply(noAccountCard(), true)
+  const place = placeOf(i)
+  const pick = optString(o, 'character')
+  const answer = (card: Card | Refusal, ephemeral = false) =>
+    isRefusal(card) ? denial(card.refused, card.why) : reply(card, ephemeral)
+  switch (name) {
+    case 'trait':
+    case 'attack': {
+      const trait = optString(o, 'trait')
+      const weapon = optString(o, 'weapon')
+      const req: SheetRoll = {
+        trait: trait && TRAIT_VALUES.has(trait) ? (trait as SheetRoll['trait']) : null,
+        weapon:
+          name === 'attack' &&
+          (weapon === 'primary' || weapon === 'secondary' || weapon === 'beastform')
+            ? weapon
+            : null,
+        experience: optString(o, 'experience'),
+        advantage: ADVANTAGE[optString(o, 'with') ?? ''] ?? null,
+        difficulty: optNumber(o, 'difficulty'),
+        reaction: optBool(o, 'reaction'),
+      }
+      if (name === 'attack' && !req.weapon)
+        return denial('Which weapon?', 'Pick Primary, Secondary or Beastform.')
+      return answer(await sheetRoll(ctx.sql, account, pick, req, place.channelId, who))
+    }
+    case 'mark': {
+      const what = optString(o, 'what') as TrackName | null
+      if (!what || !TRACKS.has(what)) return denial('Which track?', 'Pick one from the list.')
+      return answer(await mark(ctx.sql, account, pick, what, optNumber(o, 'amount') ?? 0), true)
+    }
+    case 'damage':
+      return answer(
+        await takeDamage(ctx.sql, account, pick, optNumber(o, 'amount') ?? 0, optBool(o, 'armor')),
+      )
+    case 'rest': {
+      const moves = [optString(o, 'first'), optString(o, 'second')].filter(
+        (m): m is (typeof MOVE_IDS)[number] => MOVE_IDS.some((id) => id === m),
+      )
+      return answer(
+        await rest(
+          ctx.sql,
+          account,
+          pick,
+          optString(o, 'kind') === 'long' ? 'long' : 'short',
+          moves,
+          place.channelId,
+        ),
+      )
+    }
+    case 'bind':
+      return answer(await bind(ctx.sql, account, place, optString(o, 'campaign') ?? ''))
+    default:
+      return answer(await unbind(ctx.sql, account, place))
+  }
 }
 
 /** The message menu's answer: every SRD entry the message names, each with a way to post it. */
@@ -485,17 +796,28 @@ async function autocomplete(
   const query = String(value(focused) ?? '').trim()
   if (sub.name === 'lookup') return query ? search(query).map(choiceOf) : []
   const discordId = userOf(i)?.id
-  if (!ctx.sql || !discordId || (sub.name !== 'sheet' && sub.name !== 'campaign')) return []
+  if (!ctx.sql || !discordId || !NEEDS_ACCOUNT.has(sub.name)) return []
   const account = await accountOf(ctx.sql, discordId)
   if (!account) return []
+  const q = query.toLowerCase()
+  if (focused?.name === 'experience') {
+    const loaded = await characterOf(
+      ctx.sql,
+      account.accountId,
+      optString(sub.options, 'character'),
+    )
+    return (loaded ? experiencesOf(loaded.d) : [])
+      .filter((e) => e.name.toLowerCase().includes(q))
+      .slice(0, 25)
+      .map((e) => ({ name: `${e.name} ${signed(e.value)}`.slice(0, 100), value: String(e.index) }))
+  }
   const list =
-    sub.name === 'sheet'
+    focused?.name === 'character'
       ? (await charactersOf(ctx.sql, account.accountId)).map((c) => ({
           name: `${c.name} · Level ${c.level}${c.calling ? ` ${c.calling}` : ''}`,
           value: c.id,
         }))
       : (await campaignsOf(ctx.sql, account.accountId)).map((g) => ({ name: g.name, value: g.id }))
-  const q = query.toLowerCase()
   return list
     .filter((c) => c.name.toLowerCase().includes(q))
     .slice(0, 25)
