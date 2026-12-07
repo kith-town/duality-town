@@ -44,6 +44,13 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   undoable step. A feature whose text names a limit ("once per rest", "per long rest", "per
   session") gets a mark to press when used; spent marks are `play.used`, a rest clears the ones it
   refreshes, and `play.shortRests` makes the rest after three short ones a long one.
+  Beastform and the Ranger's companion (`Wild.tsx`, rules in `wilds.ts`, SRD p.14-22): a Druid's
+  form is `play.beastform` (with `beastBase` for a Legendary or Mythic Beast and `beastTrait` for
+  Evolution), and `derive` adds its trait bonus, Evasion and attack; marking the last Hit Point
+  drops it. A Beastbound Ranger's companion is `Character.companion` (name, attack, Experiences,
+  training options) with its Stress in `play.companionStress`; one training option is earned per
+  level plus the subclass's own, and Light in the Dark makes `hopeMax` seven. The hybrids' chosen
+  advantages and features are not tracked.
   The sheet's Artwork card (`Artwork.tsx`, `portrait.ts`) takes the player's own picture, scaled
   and re-encoded in the browser (WebP, EXIF dropped). Signed in it goes to R2
   (`/api/portraits/`, `server/portraits.ts`) and the character holds its key; signed out a

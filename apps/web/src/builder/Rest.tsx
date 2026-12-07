@@ -90,7 +90,13 @@ export function RestDialog({
   const patchChoice = (i: number, patch: Partial<Choice>) =>
     setChoices(choices.map((x, j) => (j === i ? { ...x, ...patch } : x)))
   const take = () => {
-    const r = takeRest(c.play, d.tier, rest, choices, () => roll('1d4').total)
+    const r = takeRest(
+      c.play,
+      { tier: d.tier, hopeMax: d.hopeMax, companionSlots: d.companion?.stressSlots ?? 0 },
+      rest,
+      choices,
+      () => roll('1d4').total,
+    )
     mark(r.patch)
     setDone(r.lines)
   }

@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { newCharacter } from '../character'
 import { limitsIn, movesFor, refreshed, takeRest, useKey } from '../rests'
 
+const sheet = (tier: number, companionSlots = 0) => ({ tier, hopeMax: 6, companionSlots })
 const play = (patch = {}) => ({ ...newCharacter('t').play, ...patch })
 
 describe('limited uses', () => {
@@ -36,7 +37,7 @@ describe('taking a rest', () => {
   test('a short rest clears 1d4 + tier, never below zero, and counts itself', () => {
     const r = takeRest(
       play({ hp: 5, stress: 2 }),
-      2,
+      sheet(2),
       'short',
       [{ move: 'wounds' }, { move: 'stress' }],
       () => 3,
@@ -47,7 +48,13 @@ describe('taking a rest', () => {
   })
 
   test('a move spent on an ally leaves this sheet alone', () => {
-    const r = takeRest(play({ hp: 4 }), 1, 'short', [{ move: 'wounds', ally: true }], () => 4)
+    const r = takeRest(
+      play({ hp: 4 }),
+      sheet(1),
+      'short',
+      [{ move: 'wounds', ally: true }],
+      () => 4,
+    )
     expect(r.patch.hp).toBe(4)
     expect(r.lines[0]).toContain('an ally clears 5 Hit Points')
   })
@@ -55,7 +62,7 @@ describe('taking a rest', () => {
   test('a long rest clears everything chosen and resets the short rest count', () => {
     const r = takeRest(
       play({ hp: 6, armor: 3, shortRests: 3, used: [useKey('long', 'x', 0)] }),
-      1,
+      sheet(1),
       'long',
       [{ move: 'wounds' }, { move: 'armor' }],
       () => 1,
@@ -67,7 +74,7 @@ describe('taking a rest', () => {
   test('Prepare gains a Hope, two together, and stops at six', () => {
     const r = takeRest(
       play({ hope: 4 }),
-      1,
+      sheet(1),
       'short',
       [{ move: 'prepare', together: true }, { move: 'prepare' }],
       () => 1,
@@ -79,7 +86,7 @@ describe('taking a rest', () => {
   test('only two moves count, and projects are a long rest move', () => {
     const r = takeRest(
       play({ hp: 3, stress: 3, armor: 3 }),
-      1,
+      sheet(1),
       'long',
       [{ move: 'wounds' }, { move: 'stress' }, { move: 'armor' }],
       () => 1,
@@ -87,5 +94,19 @@ describe('taking a rest', () => {
     expect(r.patch).toMatchObject({ hp: 0, stress: 0, armor: 3 })
     expect(movesFor('short')).not.toContain('project')
     expect(movesFor('long')).toContain('project')
+  })
+
+  test('a companion clears Stress with you and returns at a long rest', () => {
+    const short = takeRest(
+      play({ stress: 4, companionStress: 2 }),
+      sheet(1, 3),
+      'short',
+      [{ move: 'stress' }],
+      () => 2,
+    )
+    expect(short.patch).toMatchObject({ stress: 1, companionStress: 0 })
+    const long = takeRest(play({ companionStress: 3 }), sheet(1, 3), 'long', [], () => 1)
+    expect(long.patch.companionStress).toBe(2)
+    expect(long.lines).toContain('Your companion returns with 1 Stress cleared')
   })
 })

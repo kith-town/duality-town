@@ -2837,3 +2837,155 @@ dialog.rest::backdrop {
   padding-left: 0.5rem;
   border-left: 4px solid var(--gold);
 }
+
+/* Beastform and the companion. */
+.as-link {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.equip-empty .mini {
+  margin-left: 0.3rem;
+}
+dialog.beast-pick {
+  width: min(38rem, calc(100vw - 1.5rem));
+}
+.back-row {
+  justify-self: start;
+}
+.beast-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.beast-list button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.3rem 0.75rem;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.beast-list button:hover,
+.beast-list button:focus-visible {
+  background: var(--tint);
+}
+.beast-list button > span:nth-child(2) {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+}
+.beast-list small {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+.beast-tier {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 6px;
+  background: var(--domain-sage);
+  color: #fff;
+  font-family: var(--font-heading);
+  font-weight: 800;
+}
+.beast-nums {
+  flex: none;
+  max-width: 45%;
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-align: right;
+}
+.companion-stress {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.3rem;
+}
+.companion-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.35rem 0.6rem;
+  margin-bottom: 0.5rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: 7px;
+  background: var(--paper-sunk);
+}
+.companion-form label {
+  display: grid;
+  gap: 0.1rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+.companion-form label small {
+  font-weight: 500;
+}
+.companion-form input,
+.companion-form select,
+.training select {
+  min-width: 0;
+  min-height: 28px;
+  padding: 0 0.4rem;
+  border: 1.5px solid var(--plum-tint);
+  border-radius: 5px;
+  background: var(--paper-raised);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+.training ul {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0.2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.training li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.5rem;
+  font-size: 0.82rem;
+}
+.training li > span {
+  flex: 1 1 12rem;
+}
+.training .tstat-badge {
+  margin-left: 0.4rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.training-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.35rem;
+}
+@media (max-width: 46rem) {
+  .beast-list button {
+    flex-wrap: wrap;
+  }
+  .beast-nums {
+    flex-basis: 100%;
+    max-width: none;
+    padding-left: 2.5rem;
+    text-align: left;
+  }
+}

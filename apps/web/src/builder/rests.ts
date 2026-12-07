@@ -7,7 +7,7 @@
  * player says a new session has started. After three short rests in a row the
  * next rest is a long one.
  */
-import { MAX_HOPE, type Play } from './character'
+import type { Play } from './character'
 
 export type Rest = 'short' | 'long'
 export type Limit = 'rest' | 'long' | 'session'
@@ -84,13 +84,31 @@ export const MOVES_PER_REST = 2
  */
 export function takeRest(
   play: Play,
-  tier: number,
+  sheet: {
+    tier: number
+    hopeMax: number
+    /** A companion's Stress slots; 0 without one. */
+    companionSlots: number
+  },
   rest: Rest,
   choices: Choice[],
   d4: () => number,
 ): { patch: Partial<Play>; lines: string[] } {
+  const { tier, hopeMax } = sheet
   const now = { hp: play.hp, stress: play.stress, armor: play.armor, hope: play.hope }
   const lines: string[] = []
+  let companion = Math.min(play.companionStress ?? 0, sheet.companionSlots)
+  // A companion who marked their last Stress comes back at a long rest with one cleared (p.22).
+  if (rest === 'long' && sheet.companionSlots > 0 && companion >= sheet.companionSlots) {
+    companion -= 1
+    lines.push('Your companion returns with 1 Stress cleared')
+  }
+  /** Stress you clear on yourself with a downtime move, they clear too (p.22). */
+  const share = (cleared: number) => {
+    const theirs = Math.min(cleared, companion)
+    companion -= theirs
+    if (theirs) lines.push(`Your companion clears ${theirs} Stress with you`)
+  }
   for (const c of choices.slice(0, MOVES_PER_REST)) {
     const m = MOVES[c.move]
     const name = moveName(c.move, rest)
@@ -100,6 +118,7 @@ export function takeRest(
         if (c.ally) lines.push(`${name}: an ally clears all ${noun}`)
         else {
           lines.push(`${name}: cleared all ${noun} (${now[m.clears]})`)
+          if (m.clears === 'stress') share(now.stress)
           now[m.clears] = 0
         }
         continue
@@ -111,10 +130,11 @@ export function takeRest(
         const cleared = Math.min(amount, now[m.clears])
         now[m.clears] -= cleared
         lines.push(`${name}: rolled ${die} + ${tier}, cleared ${cleared} ${noun}`)
+        if (m.clears === 'stress') share(cleared)
       }
     } else if (c.move === 'prepare') {
       const gain = c.together ? 2 : 1
-      const got = Math.min(gain, MAX_HOPE - now.hope)
+      const got = Math.min(gain, hopeMax - now.hope)
       now.hope += got
       lines.push(
         `${name}${c.together ? ' together' : ''}: gained ${got} Hope${got < gain ? ' (Hope is full)' : ''}`,
@@ -125,7 +145,12 @@ export function takeRest(
   const back = (play.used ?? []).length - used.length
   if (back) lines.push(`${back} limited ${back === 1 ? 'use' : 'uses'} refreshed`)
   return {
-    patch: { ...now, used, shortRests: rest === 'short' ? (play.shortRests ?? 0) + 1 : 0 },
+    patch: {
+      ...now,
+      used,
+      shortRests: rest === 'short' ? (play.shortRests ?? 0) + 1 : 0,
+      companionStress: companion,
+    },
     lines,
   }
 }

@@ -18,7 +18,6 @@ import {
   type Derived,
   derive,
   MAX_FEED,
-  MAX_HOPE,
   MAX_LEVEL,
   MAX_LOADOUT,
   type Play,
@@ -32,6 +31,7 @@ import { DiceTray, type RollAsk } from './Dice'
 import { Calc, cap, HandCard, Mark, Md, PlayCard, Track, working } from './marks'
 import { RestDialog, Uses } from './Rest'
 import { href, updateCharacter } from './store'
+import { BeastSlot, CompanionCard } from './Wild'
 
 const TABS = [
   ['combat', 'Combat'],
@@ -69,6 +69,10 @@ const MARKED = [
   'feed',
   'used',
   'shortRests',
+  'beastform',
+  'beastBase',
+  'beastTrait',
+  'companionStress',
 ] as const
 type Marks = Pick<Play, (typeof MARKED)[number]>
 const marksOf = (p: Play): Marks =>
@@ -82,7 +86,10 @@ export default function Sheet({ c }: { c: Character }) {
   const [ask, setAsk] = useState<RollAsk | null>(null)
   const [resting, setResting] = useState(false)
   /** A change made at the table: one step of it can be taken back. */
-  const play: PlayFn = (patch) => {
+  const play: PlayFn = (marks) => {
+    // Marking the last Hit Point drops a Druid out of Beastform (SRD p.14).
+    const lastHp = c.play.beastform && marks.hp !== undefined && marks.hp >= (d.hp?.value ?? 0)
+    const patch = lastHp ? { ...marks, beastform: null, beastBase: null, beastTrait: null } : marks
     if (MARKED.every((k) => !(k in patch) || patch[k] === c.play[k])) return
     setUndo(marksOf(c.play))
     updateCharacter(c.id, (x) => ({ ...x, play: { ...x.play, ...patch } }))
@@ -270,7 +277,7 @@ export default function Sheet({ c }: { c: Character }) {
         <Stepper
           label="Hope"
           value={c.play.hope}
-          max={MAX_HOPE}
+          max={d.hopeMax}
           onChange={(hope) => play({ hope })}
           tabbable={away}
           hope
@@ -325,7 +332,7 @@ export default function Sheet({ c }: { c: Character }) {
             <div className="box-label">
               Hope
               <b>
-                {c.play.hope}/{MAX_HOPE}
+                {c.play.hope}/{d.hopeMax}
               </b>
             </div>
             <div className="vcard-body">
@@ -333,7 +340,7 @@ export default function Sheet({ c }: { c: Character }) {
                 kind="hope"
                 label="Hope"
                 value={c.play.hope}
-                max={MAX_HOPE}
+                max={d.hopeMax}
                 onChange={(hope) => play({ hope })}
               />
             </div>
@@ -525,6 +532,17 @@ export default function Sheet({ c }: { c: Character }) {
       <div className="sheet-cols">
         <section className="pane" id="pane-combat" data-pane="combat" aria-label="Combat">
           <div className="slots">
+            {d.canBeast && (
+              <BeastSlot
+                c={c}
+                d={d}
+                play={play}
+                roll={setAsk}
+                uses={uses}
+                shut={folded('beast')}
+                fold={() => fold('beast')}
+              />
+            )}
             <WeaponSlot
               slot="Primary"
               w={d.primary}
@@ -532,7 +550,7 @@ export default function Sheet({ c }: { c: Character }) {
               shut={short('primary')}
               fold={() => open('primary')}
               change={href.build(c.id, 'primary')}
-              roll={setAsk}
+              roll={d.beast ? undefined : setAsk}
             />
             <WeaponSlot
               slot="Secondary"
@@ -541,7 +559,7 @@ export default function Sheet({ c }: { c: Character }) {
               shut={short('secondary')}
               fold={() => open('secondary')}
               change={href.build(c.id, 'secondary')}
-              roll={setAsk}
+              roll={d.beast ? undefined : setAsk}
               empty={
                 d.primary?.burden === 'Two-Handed'
                   ? `${d.primary.name} takes both hands`
@@ -745,6 +763,17 @@ export default function Sheet({ c }: { c: Character }) {
                 <Features list={sc.features} uses={{ ...uses, owner: `subclass:${sc.stage}` }} />
               </PlayCard>
             ))}
+          {d.hasCompanion && (
+            <CompanionCard
+              c={c}
+              d={d}
+              play={play}
+              roll={setAsk}
+              uses={uses}
+              shut={folded('companion')}
+              fold={() => fold('companion')}
+            />
+          )}
           {d.ancestryFeatures.length > 0 && <h2 className="pane-head">Ancestry</h2>}
           {d.ancestryFeatures.length > 0 && (
             <PlayCard

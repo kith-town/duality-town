@@ -18,6 +18,7 @@ import {
   type Transformation,
   type Weapon,
 } from './data'
+import { type Companion, type CompanionSheet, companionSheet, type Shape, shapeOf } from './wilds'
 
 export const TRAITS = [
   'agility',
@@ -81,6 +82,14 @@ export type Play = {
   used: string[]
   /** Short rests taken since the last long one: after three, the next is long. */
   shortRests: number
+  /** The Beastform a Druid is in now, by slug. */
+  beastform: string | null
+  /** The lower-tier form a Legendary or Mythic Beast is built on. */
+  beastBase: string | null
+  /** Evolution: the trait raised by 1 until the form is dropped. */
+  beastTrait: Trait | null
+  /** Stress marked on a Beastbound Ranger's companion. */
+  companionStress: number
 }
 
 /** The tiers' advancement options. `cost: 2` takes both of a level's picks. */
@@ -169,6 +178,8 @@ export type Character = {
   connections: string[]
   /** The player's own artwork for the sheet (`portrait.ts`), or none. */
   portrait: Portrait | null
+  /** A Beastbound Ranger's animal companion (`wilds.ts`), once set up. */
+  companion: Companion | null
   play: Play
 }
 
@@ -214,6 +225,7 @@ export function newCharacter(id: string): Character {
     background: [],
     connections: [],
     portrait: null,
+    companion: null,
     play: {
       hp: 0,
       stress: 0,
@@ -230,6 +242,10 @@ export function newCharacter(id: string): Character {
       loadoutMax: MAX_LOADOUT,
       used: [],
       shortRests: 0,
+      beastform: null,
+      beastBase: null,
+      beastTrait: null,
+      companionStress: 0,
     },
   }
 }
@@ -593,6 +609,17 @@ export type Derived = {
   experiences: { index: number; name: string; value: number }[]
   /** Starting inventory from the build, before anything is spent. */
   startingItems: string[]
+  /** The class has the Beastform feature. */
+  canBeast: boolean
+  /** The Beastform the character is in now. */
+  beast: Shape | null
+  /** That form's attack, drawn and rolled as a weapon is. */
+  beastAttack: SheetWeapon | undefined
+  /** The subclass grants an animal companion. */
+  hasCompanion: boolean
+  companion: CompanionSheet | null
+  /** Six, or seven with a companion's Light in the Dark. */
+  hopeMax: number
 }
 
 export function sheetWeapon(w: Weapon | undefined, proficiency: number): SheetWeapon | undefined {
@@ -648,6 +675,8 @@ export function derive(c: Character): Derived {
 
   const level = levelOf(c)
   const tier = tierOf(level)
+  const canBeast = !!cls?.classFeatures.some((f) => f.name === 'Beastform')
+  const beast = canBeast ? shapeOf(c.play.beastform ?? null, c.play.beastBase ?? null) : null
   const advs = c.levels.flatMap((l, i) => l.advancements.map((a) => ({ ...a, level: i + 2 })))
   const count = (kind: AdvancementKind) => advs.filter((a) => a.kind === kind).length
   const fromLevels = (kind: AdvancementKind): Part[] =>
@@ -822,6 +851,20 @@ export function derive(c: Character): Derived {
     ...(c.classItem !== null && items[c.classItem] ? [items[c.classItem] as string] : []),
   ]
 
+  const owned = subclassCards.flatMap((s) => s.features.map((f) => f.name))
+  const hasCompanion = owned.includes('Companion')
+  const companion =
+    hasCompanion && c.companion
+      ? companionSheet(
+          c.companion,
+          level -
+            1 +
+            (owned.includes('Expert Training') ? 1 : 0) +
+            (owned.includes('Advanced Training') ? 2 : 0),
+          experiences.length,
+        )
+      : null
+
   return {
     level,
     tier,
@@ -843,15 +886,54 @@ export function derive(c: Character): Derived {
     proficiency,
     // Gifted adds to every action and reaction roll, which a trait is rolled with,
     // so the shield shows it; Evasion and the rest above used the trait alone.
-    traits: gifted
-      ? (Object.fromEntries(
-          TRAITS.map((t) => {
-            const s = traits[t]
-            return [t, s ? stat([...s.parts, { label: 'Gifted', value: gifted }]) : null]
-          }),
-        ) as Record<Trait, Stat | null>)
-      : traits,
-    evasion,
+    traits:
+      gifted || beast
+        ? (Object.fromEntries(
+            TRAITS.map((t) => {
+              const s = traits[t]
+              return [
+                t,
+                s
+                  ? stat([
+                      ...s.parts,
+                      { label: 'Gifted', value: gifted },
+                      {
+                        label: beast?.name ?? '',
+                        value: beast?.trait === t ? beast.traitBonus : 0,
+                      },
+                      { label: 'Evolution', value: beast && c.play.beastTrait === t ? 1 : 0 },
+                    ])
+                  : null,
+              ]
+            }),
+          ) as Record<Trait, Stat | null>)
+        : traits,
+    evasion:
+      evasion && beast?.evasion
+        ? stat([...evasion.parts, { label: beast.name, value: beast.evasion }])
+        : evasion,
+    canBeast,
+    beast,
+    beastAttack: beast
+      ? {
+          name: beast.name,
+          slug: null,
+          trait: beast.trait,
+          range: beast.attack.range,
+          damage: damageRoll(beast.attack.dice, proficiency),
+          dice: beast.attack.dice,
+          type: beast.attack.type,
+          burden: '',
+          tier: beast.tier,
+          feature: null,
+          attackBonus: 0,
+          notes: [],
+          page: beast.page,
+        }
+      : undefined,
+    hasCompanion,
+    companion,
+    hopeMax: MAX_HOPE + (companion?.hopeSlot ? 1 : 0),
     armorScore,
     hp,
     stress,
@@ -922,7 +1004,13 @@ export function clampPlay(c: Character): Character {
     hp: Math.min(c.play.hp, d.hp?.value ?? 0),
     stress: Math.min(c.play.stress, d.stress.value),
     armor: Math.min(c.play.armor, d.armorScore.value),
-    hope: Math.min(c.play.hope, MAX_HOPE),
+    hope: Math.min(c.play.hope, d.hopeMax),
+    companionStress: Math.max(
+      0,
+      Math.min(c.play.companionStress ?? 0, d.companion?.stressSlots ?? 0),
+    ),
+    // A character who can no longer take a form is not in one.
+    beastform: d.beast ? c.play.beastform : null,
     feed: Math.max(0, Math.min(c.play.feed ?? 0, MAX_FEED)),
   }
   const same = (Object.keys(play) as (keyof Play)[]).every((k) => play[k] === c.play[k])

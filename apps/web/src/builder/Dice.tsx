@@ -7,7 +7,7 @@
  * rolls of the session stay listed underneath.
  */
 import { useEffect, useRef, useState } from 'react'
-import { type Character, type Derived, MAX_HOPE, type Play, signed } from './character'
+import { type Character, type Derived, type Play, signed } from './character'
 import {
   type Advantage,
   type Damage,
@@ -26,6 +26,8 @@ export type RollAsk = {
   parts: { label: string; value: number }[]
   /** An attack's damage: rolled after the attack, on request. */
   damage?: { notation: string; type: string }
+  /** Experiences to offer in place of the character's own: a companion's. */
+  experiences?: { index: number; name: string; value: number }[]
 }
 
 type Entry = {
@@ -124,7 +126,8 @@ export function DiceTray({
   }
 
   const current: RollAsk = ask ?? { label: 'Duality Roll', parts: [] }
-  const chosen = d.experiences.filter((e) => exps.includes(e.index))
+  const offered = (current.experiences ?? d.experiences).filter((e) => e.name)
+  const chosen = offered.filter((e) => exps.includes(e.index))
   const modifier =
     current.parts.reduce((n, p) => n + p.value, 0) + chosen.reduce((n, e) => n + e.value, 0) + other
 
@@ -132,12 +135,12 @@ export function DiceTray({
     const r = rollDuality(modifier, advantage)
     const gain = gains(r.outcome, reaction)
     const spent = chosen.length
-    const hope = Math.max(0, Math.min(MAX_HOPE, c.play.hope - spent + gain.hope))
+    const hope = Math.max(0, Math.min(d.hopeMax, c.play.hope - spent + gain.hope))
     const stress = Math.max(0, c.play.stress - gain.stress)
     const changes = [
       ...(spent ? [`${spent} Hope spent on ${chosen.map((e) => e.name).join(' and ')}`] : []),
       ...(gain.hope
-        ? [c.play.hope - spent >= MAX_HOPE ? 'Hope is already full' : 'Gained a Hope']
+        ? [c.play.hope - spent >= d.hopeMax ? 'Hope is already full' : 'Gained a Hope']
         : []),
       ...(gain.stress && c.play.stress > 0 ? ['Cleared a Stress'] : []),
       ...(r.outcome === 'fear' && !reaction ? ['The GM gains a Fear'] : []),
@@ -272,12 +275,12 @@ export function DiceTray({
               />
             </li>
           </ul>
-          {d.experiences.length > 0 && (
+          {offered.length > 0 && (
             <fieldset className="dice-opts">
               <legend>
                 Experiences <small>a Hope each, {c.play.hope} held</small>
               </legend>
-              {d.experiences.map((e) => {
+              {offered.map((e) => {
                 const on = exps.includes(e.index)
                 return (
                   <button
