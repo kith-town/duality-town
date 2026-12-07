@@ -38,9 +38,13 @@
       "database_id": "b6bfe2cb-33d9-41d1-af14-d43c92292a4c",
       "migrations_dir": "migrations"
     }
-  ]
+  ],
 
-  // Later, for Campaign (docs/PLAN.md): Durable Object rooms, R2 for photos
-  // and backups, and the `previews` block so a Preview never touches
-  // production data.
+  // PORTRAITS: character artwork a signed-in player uploads to their sheet
+  // (src/server/portraits.ts). The bucket must exist before a deploy that
+  // carries this binding: `wrangler r2 bucket create dh-portraits`.
+  "r2_buckets": [{ "binding": "PORTRAITS", "bucket_name": "dh-portraits" }]
+
+  // Later, for Campaign (docs/PLAN.md): Durable Object rooms, R2 for backups, and the
+  // `previews` block so a Preview never touches production data.
 }

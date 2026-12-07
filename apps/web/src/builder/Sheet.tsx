@@ -3,12 +3,14 @@
  *
  * Top to bottom: who this is; the numbers rolled against (Evasion, Armor Score
  * and the six traits, each a shield); what is marked every few minutes (damage,
- * Hit Points, Stress, Armor Slots, Hope); then one card per thing the character
+ * Hit Points, Stress, Armor Slots, Hope), beside the Experiences and the
+ * character's artwork; then one card per thing the character
  * owns: each weapon, the armor, the class, each subclass card, ancestry,
  * community and each domain card in the loadout. A card here is the same object
  * as on its reference page: same strip, same badges, same link.
  */
 import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { Artwork } from './Artwork'
 import { TRAIT_VERBS } from './Builder'
 import {
   type Character,
@@ -281,7 +283,7 @@ export default function Sheet({ c }: { c: Character }) {
         </div>
       </section>
 
-      <section className="vitals" aria-label="Damage, Hope and Experiences">
+      <section className="vitals" aria-label="Damage, Hope, Experiences and artwork">
         <div className="vstack">
           <div className="box vcard hope-sec">
             <div className="box-label">
@@ -412,7 +414,7 @@ export default function Sheet({ c }: { c: Character }) {
           </div>
         </div>
 
-        <div className="vstack">
+        <div className="vstack side">
           <h2 className="pane-head">Experiences</h2>
           {d.experiences.length ? (
             d.experiences.map((e) => {
@@ -456,6 +458,7 @@ export default function Sheet({ c }: { c: Character }) {
           ) : (
             <p className="muted">None yet.</p>
           )}
+          <Artwork c={c} />
         </div>
       </section>
 

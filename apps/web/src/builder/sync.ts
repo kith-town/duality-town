@@ -11,7 +11,14 @@
 import { useSyncExternalStore } from 'react'
 import { sessionState, subscribeSession } from '../lib/auth/session'
 import type { Character } from './character'
-import { allCharacters, type LocalChange, onLocalChange, replaceCharacters } from './store'
+import { uploadLocal } from './portrait'
+import {
+  allCharacters,
+  type LocalChange,
+  onLocalChange,
+  replaceCharacters,
+  updateCharacter,
+} from './store'
 
 const API = '/api/characters/'
 /** Ids deleted on this device that the account has not been told about yet. */
@@ -120,6 +127,9 @@ async function pull(): Promise<void> {
     await Promise.all([...plan.send.map(put), ...plan.remove.map(remove)])
     setPendingDeletes([])
     setStatus('saved')
+    // Artwork kept in this browser while signed out goes to the account now.
+    const uploaded = await uploadLocal(allCharacters())
+    for (const [id, portrait] of uploaded) updateCharacter(id, (c) => ({ ...c, portrait }))
   } catch {
     setStatus('failed')
   }

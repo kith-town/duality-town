@@ -144,8 +144,17 @@ export type Character = {
   cards: string[]
   background: string[]
   connections: string[]
+  /** The player's own artwork for the sheet (`portrait.ts`), or none. */
+  portrait: Portrait | null
   play: Play
 }
+
+/**
+ * Where a character's artwork is. `upload`: in the account's storage (R2),
+ * served at `/api/portraits/<key>/`. `local`: in this browser only, beside
+ * the character in localStorage, until the player signs in and it is uploaded.
+ */
+export type Portrait = { kind: 'upload'; key: string } | { kind: 'local' }
 
 export function newCharacter(id: string): Character {
   return {
@@ -178,6 +187,7 @@ export function newCharacter(id: string): Character {
     cards: [],
     background: [],
     connections: [],
+    portrait: null,
     play: {
       hp: 0,
       stress: 0,
