@@ -10,11 +10,16 @@
  *     reused, so a new picture is a new address.
  *
  * Nothing here writes a character: the sheet stores the key through the
- * character's own save. Nothing yet deletes a file no character holds (as on
- * salvageunion.io): another device's copy may still name it.
+ * character's own save. A file is deleted once its account no longer needs it
+ * (`dropPortraits`): when a save replaces or removes the picture, when the
+ * character is deleted, and when the account is. A file another of the
+ * account's characters still names stays, and so does one another account
+ * uploaded. A stale device that later saves an old key shows no picture (the
+ * sheet's Artwork card falls back to "Add artwork"), not a broken one.
  */
 
 import { type Identity, json, sameOrigin } from './auth/index'
+import type { Sql } from './db'
 
 export const PORTRAITS_PATH = '/api/portraits'
 
@@ -30,6 +35,12 @@ export type PortraitBucket = {
     httpMetadata?: { contentType?: string }
     httpEtag: string
   } | null>
+}
+
+/** The bucket with the calls clean-up needs too. */
+export type PortraitStore = PortraitBucket & {
+  head(key: string): Promise<{ customMetadata?: Record<string, string> } | null>
+  delete(key: string): Promise<unknown>
 }
 
 /** The types a picture may be, each with the extension its key takes. */
@@ -105,4 +116,50 @@ export async function handlePortraits(
 
 function refused(): Response {
   return json({ errorMessage: 'Artwork must be a WebP, JPEG or PNG image under 2 MB' }, 415)
+}
+
+/** The uploaded picture a saved character body names, as a list of none or one key. */
+export function portraitKeys(body: string | null | undefined): string[] {
+  if (!body) return []
+  try {
+    const portrait = (JSON.parse(body) as { portrait?: { kind?: unknown; key?: unknown } | null })
+      ?.portrait
+    return portrait?.kind === 'upload' && typeof portrait.key === 'string' && KEY.test(portrait.key)
+      ? [portrait.key]
+      : []
+  } catch {
+    return []
+  }
+}
+
+/**
+ * Deletes each of `keys` that none of the account's characters still names and
+ * that this account uploaded. A failure is swallowed: a file left behind costs
+ * a little storage, and must never fail the save that let it go.
+ */
+export async function dropPortraits(
+  sql: Sql,
+  bucket: PortraitStore | undefined,
+  accountId: string,
+  keys: string[],
+): Promise<void> {
+  if (!bucket) return
+  for (const key of new Set(keys)) {
+    if (!KEY.test(key)) continue
+    try {
+      // A key is a UUID and an extension: nothing in it is a LIKE wildcard.
+      const held = await sql.first<{ n: number }>(
+        `select count(*) as n from characters
+         where account_id = ? and deleted_at is null and body like ?`,
+        accountId,
+        `%${key}%`,
+      )
+      if ((held?.n ?? 0) > 0) continue
+      const file = await bucket.head(key)
+      if (file?.customMetadata?.account !== accountId) continue
+      await bucket.delete(key)
+    } catch {
+      /* Left for a later save to try again. */
+    }
+  }
 }

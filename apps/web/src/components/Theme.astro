@@ -1,0 +1,72 @@
+---
+/**
+ * Light or dark. The head script (Base.astro, `THEME_SCRIPT`) sets
+ * `<html data-theme>` before the first paint: the reader's own choice, kept in
+ * localStorage `duality.theme`, or else the system's. This is the footer's
+ * switch: it names the theme it moves to, and a choice that matches the
+ * system is forgotten, so the site follows the system again from then on.
+ */
+---
+<button type="button" class="theme-switch js-only" data-theme-switch>Dark theme</button>
+
+<script>
+  const KEY = 'duality.theme'
+  const button = document.querySelector<HTMLButtonElement>('[data-theme-switch]')
+  const system = matchMedia('(prefers-color-scheme: dark)')
+  const root = document.documentElement
+  const label = () => {
+    if (button) button.textContent = root.dataset.theme === 'dark' ? 'Light theme' : 'Dark theme'
+  }
+  const apply = (theme: string) => {
+    root.dataset.theme = theme
+    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', theme)
+    label()
+  }
+  label()
+  button?.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark'
+    try {
+      if (next === (system.matches ? 'dark' : 'light')) localStorage.removeItem(KEY)
+      else localStorage.setItem(KEY, next)
+    } catch {
+      /* No storage: the switch still works for this page. */
+    }
+    apply(next)
+  })
+  /* No choice of the reader's: follow the system as it changes. */
+  system.addEventListener('change', (event) => {
+    let chosen: string | null = null
+    try {
+      chosen = localStorage.getItem(KEY)
+    } catch {}
+    if (!chosen) apply(event.matches ? 'dark' : 'light')
+  })
+</script>
+
+<style>
+  /* One of the footer nav's links (Base.astro), as "Install app" is. */
+  .theme-switch {
+    appearance: none;
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: var(--gold);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .theme-switch:hover {
+    text-decoration: underline;
+  }
+  .theme-switch:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  @media (max-width: 52rem) {
+    .theme-switch {
+      min-height: 44px;
+    }
+  }
+</style>
