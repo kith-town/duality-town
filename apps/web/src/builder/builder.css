@@ -2437,91 +2437,6 @@ table.pick.armor th:nth-child(4) {
   cursor: pointer;
 }
 
-/* Artwork: the right column of the vitals stretches to the left one's height, and the
-   frame takes what the Experiences leave, so a picture costs no extra height. */
-.sheet .vitals {
-  align-items: stretch;
-}
-.vstack.side {
-  display: flex;
-  flex-direction: column;
-}
-.art {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  min-height: 15rem;
-}
-.art-actions {
-  display: flex;
-  gap: 0.3rem;
-}
-.strip-btn.ghost {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--plum-tint);
-  color: var(--on-band);
-}
-.art-frame {
-  position: relative;
-  flex: 1 1 auto;
-  margin: 0.4rem;
-  border-radius: var(--sq);
-  background: var(--paper-sunk);
-  overflow: hidden;
-}
-.art-frame img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.art-empty {
-  display: grid;
-  place-content: center;
-  gap: 0.15rem;
-  border: 2px dashed color-mix(in srgb, var(--frame) 35%, transparent);
-  color: var(--plum);
-  font: inherit;
-  text-align: center;
-  cursor: pointer;
-}
-.art-empty b {
-  font-size: 0.9rem;
-}
-.art-empty small {
-  color: var(--ink-muted);
-  font-size: 0.72rem;
-}
-.art-empty:hover:not(:disabled) {
-  border-color: var(--frame);
-}
-.art-empty:focus-visible {
-  outline: 2px solid var(--frame);
-  outline-offset: 2px;
-}
-.art-note {
-  margin: 0 0.5rem 0.4rem;
-  font-size: 0.74rem;
-}
-.art-note.error {
-  padding: 0.2rem 0.5rem;
-  border-radius: var(--sq);
-  background: var(--gold);
-  color: var(--on-gold);
-  font-weight: 600;
-}
-@media (max-width: 46rem) {
-  .art {
-    min-height: 0;
-  }
-  .art-frame {
-    flex: none;
-    aspect-ratio: 1;
-    max-height: 50vh;
-  }
-}
-
 /* Shapeshifter's Only Skin Deep, in the builder: one button per ancestry feature. */
 .skin-deep {
   display: flex;
@@ -3250,13 +3165,290 @@ dialog.beast-pick {
   .sheet-actions .btn {
     padding-inline: 0.7rem;
   }
-  /* No picture yet: a short "Add artwork" row, not an empty square. */
-  .art-frame.art-empty {
-    aspect-ratio: auto;
-    min-height: 4.5rem;
-  }
   /* The bar that follows the scroll: two trackers a row, so each keeps 40px buttons. */
   .quickbar {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---- Layout pass: artwork top left, vitals sized to what they hold ---- */
+/* The top of the sheet reads as most character sheets do: the portrait at the top
+   left, beside the name bar and the six traits. */
+.sheet-top {
+  display: grid;
+  grid-template-columns: 10.5rem minmax(0, 1fr);
+  grid-template-areas:
+    "art ident"
+    "art rest";
+  grid-template-rows: auto 1fr;
+  column-gap: 0.5rem;
+  align-items: start;
+}
+.sheet-top.no-art {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "ident"
+    "rest";
+}
+.sheet-top > .art {
+  grid-area: art;
+  align-self: stretch;
+}
+.sheet-top > .sheet-ident {
+  grid-area: ident;
+}
+/* The fieldset around the traits is display: contents, so the stat line is the grid item. */
+.sheet-top > .notice,
+.top-stats > .statline {
+  grid-column: -2;
+}
+.top-stats > .statline {
+  align-self: end;
+}
+.art {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 9rem;
+}
+.art-frame {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 9rem;
+  border: 2px solid var(--frame);
+  border-radius: var(--radius);
+  background: var(--paper-sunk);
+  overflow: hidden;
+}
+.art-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.art-empty {
+  display: grid;
+  place-content: center;
+  gap: 0.15rem;
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--frame) 45%, transparent);
+  color: var(--plum);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.art-empty b {
+  font-size: 0.85rem;
+}
+.art-empty small {
+  color: var(--ink-muted);
+  font-size: 0.68rem;
+}
+.art-empty:hover:not(:disabled) {
+  border-color: var(--frame);
+}
+.art-empty:focus-visible {
+  outline: 2px solid var(--frame);
+  outline-offset: 2px;
+}
+/* Replace and Remove sit along the picture's foot, on a band so they read on any picture. */
+.art-actions {
+  position: absolute;
+  inset: auto 2px 2px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 0 0 calc(var(--radius) - 2px) calc(var(--radius) - 2px);
+  background: color-mix(in srgb, var(--band) 85%, transparent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.art-actions .strip-btn {
+  margin: 0;
+  border: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+.art-local {
+  margin-right: auto;
+  color: var(--plum-tint);
+  cursor: help;
+}
+.art-note {
+  margin: 0.25rem 0 0;
+  font-size: 0.72rem;
+}
+.art-note.error {
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--sq);
+  background: var(--gold);
+  color: var(--on-gold);
+  font-weight: 600;
+}
+
+/* Vitals: Hope, the threshold rail and the three meters side by side at the left;
+   Experiences and Conditions at the right. Seven to twelve slots need no full row each. */
+.meters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.75rem, 1fr));
+  gap: 0.4rem 0.75rem;
+}
+.meters > .box + .box {
+  margin-top: 0;
+}
+.sheet .vitals {
+  align-items: start;
+}
+
+/* Ability cards: one card per ability of a class, subclass, ancestry, community or
+   transformation. What the ability tracks sits in its foot. */
+.counter {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 0.45rem;
+  font-size: 0.78rem;
+}
+.counter-label b {
+  color: var(--plum);
+}
+.counter .stepper button {
+  border-color: var(--frame);
+  color: var(--plum);
+}
+.counter .stepper-val {
+  color: var(--ink-muted);
+}
+.counter .stepper-val b {
+  color: var(--plum);
+}
+.pcard-body > .counter {
+  margin-top: 0.3rem;
+}
+/* What applies to a group of ability cards rather than one: Only Skin Deep, Reanimated's
+   loadout limit, a transformation's questions. */
+.ab-note {
+  margin: 0;
+  font-size: 0.8rem;
+}
+.pane-head .stat-label {
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+@media (max-width: 68rem) {
+  .sheet-top {
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+  }
+}
+/* Beside the portrait a trait has less room: its name goes on top, its verbs and Roll
+   below, so nothing overlaps however narrow the six get. */
+@media screen and (min-width: 46.01rem) {
+  .top-stats > .statline {
+    container: stats / inline-size;
+  }
+  @container stats (max-width: 95rem) {
+    .tstat {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        "num name name"
+        "num verbs roll";
+      gap: 0.1rem 0.45rem;
+      align-items: center;
+    }
+    .tstat-num {
+      grid-area: num;
+    }
+    .tstat-label {
+      display: contents;
+    }
+    .tstat-label b {
+      grid-area: name;
+      font-size: 1rem;
+    }
+    .tstat-label small {
+      grid-area: verbs;
+      line-height: 1.2;
+    }
+    .tstat-roll {
+      grid-area: roll;
+      align-self: end;
+    }
+  }
+}
+@media (max-width: 46rem) {
+  /* Phone: a small portrait beside the name bar; the traits run full width below. */
+  .sheet-top {
+    grid-template-columns: 4.75rem minmax(0, 1fr);
+    grid-template-areas:
+      "art ident"
+      "rest rest";
+    grid-template-rows: auto;
+  }
+  .sheet-top > .notice,
+  .top-stats > .statline {
+    grid-column: 1 / -1;
+  }
+  .art,
+  .art-frame {
+    min-height: 4.75rem;
+  }
+  .art-empty small,
+  .art-local {
+    display: none;
+  }
+  /* Beside the portrait the defences stand as number over name, three across. */
+  .sheet-top:not(.no-art) .sheet-def .def {
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+  .sheet-top:not(.no-art) .def-label {
+    font-size: 0.56rem;
+    text-align: center;
+  }
+  .art-actions {
+    position: static;
+    margin-top: 0.2rem;
+    padding: 0;
+    background: none;
+    justify-content: stretch;
+  }
+  .art-actions .strip-btn {
+    flex: 1;
+    padding: 0.25rem;
+  }
+  .art-actions .strip-btn.ghost {
+    box-shadow: inset 0 0 0 1px var(--frame);
+    color: var(--plum);
+  }
+  .meters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media print {
+  /* No picture to print: the name bar and traits take the full width. */
+  .sheet-top:has(> .art .art-empty) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "ident"
+      "rest";
+  }
+  .sheet-top:has(> .art .art-empty) > .notice,
+  .sheet-top:has(> .art .art-empty) .statline {
+    grid-column: 1;
+  }
+  .print-blank .sheet .counter .mark.on {
+    fill: #fff;
+  }
+  .print-blank .sheet .counter b {
+    visibility: hidden;
   }
 }

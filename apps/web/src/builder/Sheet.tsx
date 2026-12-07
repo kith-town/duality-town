@@ -11,6 +11,7 @@
  */
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Artwork } from './Artwork'
+import { abilities, type Counter, type CounterContext, counterFor } from './abilities'
 import { TRAIT_VERBS } from './Builder'
 import {
   type Character,
@@ -33,6 +34,7 @@ import {
 import { DiceButton, DiceTray, type RollAsk, useRollLog } from './Dice'
 import { Calc, cap, HandCard, Mark, Md, PlayCard, Track, working } from './marks'
 import { RestDialog, Uses } from './Rest'
+import { limitsIn } from './rests'
 import { ShareDialog } from './Share'
 import { href, updateCharacter } from './store'
 import { BeastSlot, CompanionCard } from './Wild'
@@ -77,6 +79,7 @@ const MARKED = [
   'beastBase',
   'beastTrait',
   'companionStress',
+  'counters',
 ] as const
 type Marks = Pick<Play, (typeof MARKED)[number]>
 const marksOf = (p: Play): Marks =>
@@ -165,6 +168,16 @@ export default function Sheet({ c, readOnly = false }: { c: Character; readOnly?
   const spellStat = spellTrait ? d.traits[spellTrait] : null
   const done = stepsDone(c)
   const ready = done === REQUIRED_STEPS.length
+  /** What a counter on an ability card is worked out from. */
+  const counterContext: CounterContext = {
+    level: d.level,
+    traits: Object.fromEntries(TRAITS.map((t) => [t, d.traits[t]?.value ?? null])),
+    spellcast: d.spellcastTrait,
+  }
+  const counters = c.play.counters ?? {}
+  const setCounter = (key: string, n: number) => play({ counters: { ...counters, [key]: n } })
+  /** What every ability card needs from the sheet. */
+  const deal = { x: counterContext, counters, setCounter, uses, folded, fold }
 
   return (
     <div
@@ -172,101 +185,150 @@ export default function Sheet({ c, readOnly = false }: { c: Character; readOnly?
       data-tab={tab}
       style={{ '--qb': `${barHeight}px` } as React.CSSProperties}
     >
-      <header className="sheet-ident">
-        {!readOnly && (
-          <a className="back" href={href.roster} aria-label="All characters">
-            ‹
-          </a>
-        )}
-        <span className="sheet-level" title={`Level ${d.level}, tier ${d.tier}`}>
-          <b>{d.level}</b>
-          <span className="sr-only">Level</span>
-        </span>
-        <div className="sheet-name">
-          <h1>{c.name || 'Unnamed'}</h1>
-        </div>
-        <p className="sheet-lines">
-          <span>
-            {[d.subclass?.name, d.cls?.name].filter(Boolean).join(' ') || 'No class yet'}
-            {` · Tier ${d.tier}`}
-          </span>
-          <span>{[d.ancestryName, d.community?.name, c.pronouns].filter(Boolean).join(' · ')}</span>
-        </p>
-        <div className="sheet-def">
-          <span className="def">
-            <Calc className="def-num" lines={working(d.evasion)} total={d.evasion?.value}>
-              {d.evasion?.value ?? '–'}
-            </Calc>
-            <span className="def-label">
-              Evasion<small>To hit you</small>
-            </span>
-          </span>
-          <span className="def">
-            <Calc className="def-num" lines={working(d.armorScore)} total={d.armorScore.value}>
-              {d.armorScore.value}
-            </Calc>
-            <span className="def-label">
-              Armor Score<small>Armor Slots</small>
-            </span>
-          </span>
-          <span className="def">
-            <Calc
-              className="def-num"
-              total={d.proficiency}
-              lines={[
-                '1 at level 1',
-                ...(achievements ? [`+${achievements} tier achievements`] : []),
-                ...(d.proficiency - 1 - achievements
-                  ? [`+${d.proficiency - 1 - achievements} advancements`]
-                  : []),
-              ]}
-            >
-              {d.proficiency}
-            </Calc>
-            <span className="def-label">
-              Proficiency<small>Damage dice</small>
-            </span>
-          </span>
-        </div>
-        {readOnly ? (
-          <span className="sheet-actions">
-            <button type="button" className="btn on-plum-ghost" onClick={() => window.print()}>
-              Print
-            </button>
-          </span>
-        ) : (
-          <span className="sheet-actions">
-            <DiceButton log={rolls.log} onOpen={() => setDiceOpen(true)} />
-            {ready && d.level < MAX_LEVEL && (
-              <a className="btn on-plum" href={href.level(c.id)}>
-                Level up
-              </a>
-            )}
-            <button type="button" className="btn on-plum-ghost" onClick={() => setResting(true)}>
-              Rest
-            </button>
-            <a className="btn on-plum-ghost" href={href.build(c.id)}>
-              Edit
+      <div className={`sheet-top${readOnly && !c.portrait ? ' no-art' : ''}`}>
+        {!(readOnly && !c.portrait) && <Artwork c={c} readOnly={readOnly} />}
+        <header className="sheet-ident">
+          {!readOnly && (
+            <a className="back" href={href.roster} aria-label="All characters">
+              ‹
             </a>
-            <button
-              type="button"
-              className="btn on-plum-ghost"
-              aria-label="Print and share"
-              onClick={() => setSharing(true)}
-            >
-              <span className="act-long">Print and share</span>
-              <span className="act-short">Share</span>
-            </button>
+          )}
+          <span className="sheet-level" title={`Level ${d.level}, tier ${d.tier}`}>
+            <b>{d.level}</b>
+            <span className="sr-only">Level</span>
           </span>
-        )}
-      </header>
+          <div className="sheet-name">
+            <h1>{c.name || 'Unnamed'}</h1>
+          </div>
+          <p className="sheet-lines">
+            <span>
+              {[d.subclass?.name, d.cls?.name].filter(Boolean).join(' ') || 'No class yet'}
+              {` · Tier ${d.tier}`}
+            </span>
+            <span>
+              {[d.ancestryName, d.community?.name, c.pronouns].filter(Boolean).join(' · ')}
+            </span>
+          </p>
+          <div className="sheet-def">
+            <span className="def">
+              <Calc className="def-num" lines={working(d.evasion)} total={d.evasion?.value}>
+                {d.evasion?.value ?? '–'}
+              </Calc>
+              <span className="def-label">
+                Evasion<small>To hit you</small>
+              </span>
+            </span>
+            <span className="def">
+              <Calc className="def-num" lines={working(d.armorScore)} total={d.armorScore.value}>
+                {d.armorScore.value}
+              </Calc>
+              <span className="def-label">
+                Armor Score<small>Armor Slots</small>
+              </span>
+            </span>
+            <span className="def">
+              <Calc
+                className="def-num"
+                total={d.proficiency}
+                lines={[
+                  '1 at level 1',
+                  ...(achievements ? [`+${achievements} tier achievements`] : []),
+                  ...(d.proficiency - 1 - achievements
+                    ? [`+${d.proficiency - 1 - achievements} advancements`]
+                    : []),
+                ]}
+              >
+                {d.proficiency}
+              </Calc>
+              <span className="def-label">
+                Proficiency<small>Damage dice</small>
+              </span>
+            </span>
+          </div>
+          {readOnly ? (
+            <span className="sheet-actions">
+              <button type="button" className="btn on-plum-ghost" onClick={() => window.print()}>
+                Print
+              </button>
+            </span>
+          ) : (
+            <span className="sheet-actions">
+              <DiceButton log={rolls.log} onOpen={() => setDiceOpen(true)} />
+              {ready && d.level < MAX_LEVEL && (
+                <a className="btn on-plum" href={href.level(c.id)}>
+                  Level up
+                </a>
+              )}
+              <button type="button" className="btn on-plum-ghost" onClick={() => setResting(true)}>
+                Rest
+              </button>
+              <a className="btn on-plum-ghost" href={href.build(c.id)}>
+                Edit
+              </a>
+              <button
+                type="button"
+                className="btn on-plum-ghost"
+                aria-label="Print and share"
+                onClick={() => setSharing(true)}
+              >
+                <span className="act-long">Print and share</span>
+                <span className="act-short">Share</span>
+              </button>
+            </span>
+          )}
+        </header>
 
-      {!ready && !readOnly && (
-        <p className="notice">
-          This character is not finished: {done} of {REQUIRED_STEPS.length} steps done.{' '}
-          <a href={href.build(c.id)}>Keep building</a>
-        </p>
-      )}
+        {!ready && !readOnly && (
+          <p className="notice">
+            This character is not finished: {done} of {REQUIRED_STEPS.length} steps done.{' '}
+            <a href={href.build(c.id)}>Keep building</a>
+          </p>
+        )}
+
+        <fieldset className="ro-lock top-stats" disabled={readOnly}>
+          <section className="statline" aria-label="Stats">
+            <h2 className="pane-head">Stats</h2>
+            <div className="traits">
+              {TRAITS.map((t, i) => {
+                const stat = d.traits[t]
+                const shown = stat ? signed(stat.value) : '–'
+                const spell = d.spellcastTrait === t
+                return (
+                  <div key={t} className={`tstat${spell ? ' spellcast' : ''}`}>
+                    <Calc className="tstat-num" lines={working(stat)} total={shown} end={i > 3}>
+                      <small>{shown.slice(0, 1)}</small>
+                      {shown.slice(1)}
+                    </Calc>
+                    <span className="tstat-label">
+                      <b>
+                        <span className="full">{cap(t)}</span>
+                        <abbr title={cap(t)}>{t.slice(0, 3)}</abbr>
+                        {spell && <span className="tstat-badge">Spellcast</span>}
+                      </b>
+                      <small>{TRAIT_VERBS[t]}</small>
+                    </span>
+                    {stat && (
+                      <button
+                        type="button"
+                        className="mini tstat-roll"
+                        aria-label={`Roll ${cap(t)}`}
+                        onClick={() =>
+                          setAsk({
+                            label: spell ? `${cap(t)} or Spellcast` : cap(t),
+                            parts: [{ label: cap(t), value: stat.value }],
+                          })
+                        }
+                      >
+                        Roll
+                      </button>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          </section>
+        </fieldset>
+      </div>
 
       {/* A shared sheet: its controls are there to read, not to press. */}
       <fieldset className="ro-lock" disabled={readOnly}>
@@ -330,48 +392,6 @@ export default function Sheet({ c, readOnly = false }: { c: Character; readOnly?
           />
         </div>
 
-        <section className="statline" aria-label="Stats">
-          <h2 className="pane-head">Stats</h2>
-          <div className="traits">
-            {TRAITS.map((t, i) => {
-              const stat = d.traits[t]
-              const shown = stat ? signed(stat.value) : '–'
-              const spell = d.spellcastTrait === t
-              return (
-                <div key={t} className={`tstat${spell ? ' spellcast' : ''}`}>
-                  <Calc className="tstat-num" lines={working(stat)} total={shown} end={i > 3}>
-                    <small>{shown.slice(0, 1)}</small>
-                    {shown.slice(1)}
-                  </Calc>
-                  <span className="tstat-label">
-                    <b>
-                      <span className="full">{cap(t)}</span>
-                      <abbr title={cap(t)}>{t.slice(0, 3)}</abbr>
-                      {spell && <span className="tstat-badge">Spellcast</span>}
-                    </b>
-                    <small>{TRAIT_VERBS[t]}</small>
-                  </span>
-                  {stat && (
-                    <button
-                      type="button"
-                      className="mini tstat-roll"
-                      aria-label={`Roll ${cap(t)}`}
-                      onClick={() =>
-                        setAsk({
-                          label: spell ? `${cap(t)} or Spellcast` : cap(t),
-                          parts: [{ label: cap(t), value: stat.value }],
-                        })
-                      }
-                    >
-                      Roll
-                    </button>
-                  )}
-                </div>
-              )
-            })}
-          </div>
-        </section>
-
         <section className="vitals" aria-label="Damage, Hope, Experiences and artwork">
           <div className="vstack">
             <div className="box vcard hope-sec">
@@ -404,23 +424,67 @@ export default function Sheet({ c, readOnly = false }: { c: Character; readOnly?
                 <DamageRail c={c} d={d} play={play} />
               </div>
             </div>
-            <div className="box vcard meter">
-              <div className="box-label">
-                Hit Points
-                <Calc lines={working(d.hp)} total={`${hpMax} slots`}>
-                  <b>
-                    {c.play.hp}/{hpMax}
-                  </b>
-                </Calc>
+            <div className="meters">
+              <div className="box vcard meter">
+                <div className="box-label">
+                  Hit Points
+                  <Calc lines={working(d.hp)} total={`${hpMax} slots`}>
+                    <b>
+                      {c.play.hp}/{hpMax}
+                    </b>
+                  </Calc>
+                </div>
+                <div className="vcard-body">
+                  <Track
+                    kind="hp"
+                    label="Hit Points"
+                    value={c.play.hp}
+                    max={hpMax}
+                    onChange={(hp) => play({ hp })}
+                  />
+                </div>
               </div>
-              <div className="vcard-body">
-                <Track
-                  kind="hp"
-                  label="Hit Points"
-                  value={c.play.hp}
-                  max={hpMax}
-                  onChange={(hp) => play({ hp })}
-                />
+              <div className="box vcard meter">
+                <div className="box-label">
+                  Stress
+                  <Calc lines={working(d.stress)} total={`${d.stress.value} slots`}>
+                    <b>
+                      {c.play.stress}/{d.stress.value}
+                    </b>
+                  </Calc>
+                </div>
+                <div className="vcard-body">
+                  <Track
+                    kind="stress"
+                    label="Stress"
+                    value={c.play.stress}
+                    max={d.stress.value}
+                    onChange={(stress) => play({ stress })}
+                  />
+                </div>
+              </div>
+              <div className="box vcard meter">
+                <div className="box-label">
+                  Armor Slots
+                  <Calc lines={working(d.armorScore)} total={`${d.armorScore.value} slots`}>
+                    <b>
+                      {c.play.armor}/{d.armorScore.value}
+                    </b>
+                  </Calc>
+                </div>
+                <div className="vcard-body">
+                  {d.armorScore.value ? (
+                    <Track
+                      kind="armor"
+                      label="Armor Slots"
+                      value={c.play.armor}
+                      max={d.armorScore.value}
+                      onChange={(armor) => play({ armor })}
+                    />
+                  ) : (
+                    <span className="muted">None</span>
+                  )}
+                </div>
               </div>
             </div>
             {hpMax > 0 && c.play.hp >= hpMax && (
@@ -428,79 +492,6 @@ export default function Sheet({ c, readOnly = false }: { c: Character; readOnly?
                 Last Hit Point marked. <a href="/rules/death/">Make a death move</a>
               </p>
             )}
-            <div className="box vcard meter">
-              <div className="box-label">
-                Stress
-                <Calc lines={working(d.stress)} total={`${d.stress.value} slots`}>
-                  <b>
-                    {c.play.stress}/{d.stress.value}
-                  </b>
-                </Calc>
-              </div>
-              <div className="vcard-body">
-                <Track
-                  kind="stress"
-                  label="Stress"
-                  value={c.play.stress}
-                  max={d.stress.value}
-                  onChange={(stress) => play({ stress })}
-                />
-              </div>
-            </div>
-            <div className="box vcard meter">
-              <div className="box-label">
-                Armor Slots
-                <Calc lines={working(d.armorScore)} total={`${d.armorScore.value} slots`}>
-                  <b>
-                    {c.play.armor}/{d.armorScore.value}
-                  </b>
-                </Calc>
-              </div>
-              <div className="vcard-body">
-                {d.armorScore.value ? (
-                  <Track
-                    kind="armor"
-                    label="Armor Slots"
-                    value={c.play.armor}
-                    max={d.armorScore.value}
-                    onChange={(armor) => play({ armor })}
-                  />
-                ) : (
-                  <span className="muted">None</span>
-                )}
-              </div>
-            </div>
-            <div className="box vcard">
-              <div className="box-label">Conditions</div>
-              <div className="vcard-body">
-                <span className="conditions">
-                  {CONDITIONS.map((name) => {
-                    // The last Stress makes you Vulnerable until one is cleared (SRD p.40).
-                    const forced = name === 'Vulnerable' && stressFull
-                    const on = forced || c.play.conditions.includes(name)
-                    return (
-                      <button
-                        key={name}
-                        type="button"
-                        className="facet"
-                        aria-pressed={on}
-                        disabled={forced}
-                        title={forced ? 'Every Stress is marked: clear one to end this' : undefined}
-                        onClick={() =>
-                          play({
-                            conditions: on
-                              ? c.play.conditions.filter((x) => x !== name)
-                              : [...c.play.conditions, name],
-                          })
-                        }
-                      >
-                        {name}
-                      </button>
-                    )
-                  })}
-                </span>
-              </div>
-            </div>
           </div>
 
           <div className="vstack side">
@@ -547,7 +538,37 @@ export default function Sheet({ c, readOnly = false }: { c: Character; readOnly?
             ) : (
               <p className="muted">None yet.</p>
             )}
-            <Artwork c={c} />
+            <div className="box vcard">
+              <div className="box-label">Conditions</div>
+              <div className="vcard-body">
+                <span className="conditions">
+                  {CONDITIONS.map((name) => {
+                    // The last Stress makes you Vulnerable until one is cleared (SRD p.40).
+                    const forced = name === 'Vulnerable' && stressFull
+                    const on = forced || c.play.conditions.includes(name)
+                    return (
+                      <button
+                        key={name}
+                        type="button"
+                        className="facet"
+                        aria-pressed={on}
+                        disabled={forced}
+                        title={forced ? 'Every Stress is marked: clear one to end this' : undefined}
+                        onClick={() =>
+                          play({
+                            conditions: on
+                              ? c.play.conditions.filter((x) => x !== name)
+                              : [...c.play.conditions, name],
+                          })
+                        }
+                      >
+                        {name}
+                      </button>
+                    )
+                  })}
+                </span>
+              </div>
+            </div>
           </div>
         </section>
       </fieldset>
@@ -660,6 +681,18 @@ export default function Sheet({ c, readOnly = false }: { c: Character; readOnly?
                 shut={folded(`card:${k.slug}`)}
                 fold={() => fold(`card:${k.slug}`)}
               >
+                {(() => {
+                  const counter = counterFor(k, counterContext)
+                  return (
+                    counter && (
+                      <CounterMarks
+                        counter={counter}
+                        value={counters[`card:${k.slug}`]}
+                        onChange={(n) => setCounter(`card:${k.slug}`, n)}
+                      />
+                    )
+                  )
+                })()}
                 <Uses owner={`card:${k.slug}`} text={k.text} {...uses} />
                 {spellTrait && spellStat && /Spellcast Roll/i.test(k.text) && (
                   <button
@@ -756,28 +789,33 @@ export default function Sheet({ c, readOnly = false }: { c: Character; readOnly?
             data-pane="character"
             aria-label="Character"
           >
-            {d.cls && <h2 className="pane-head">Class</h2>}
             {d.cls && (
-              <PlayCard
-                color={`var(--domain-${d.cls.domains[0]})`}
-                color2={`var(--domain-${d.cls.domains[1] ?? d.cls.domains[0]})`}
-                icons={d.cls.domains}
-                name={d.cls.name}
-                href={`/classes/${d.cls.slug}/`}
-                type={`Class · ${d.cls.domains.map(cap).join(' and ')}`}
-                page={d.cls.source.page}
-                shut={folded('class')}
-                fold={() => fold('class')}
-              >
-                <Features list={d.cls.classFeatures} uses={{ ...uses, owner: 'class' }} />
-              </PlayCard>
+              <h2 className="pane-head">
+                Class
+                <span className="stat-label">{d.cls.name}</span>
+              </h2>
+            )}
+            {d.cls && (
+              <Abilities
+                list={d.cls.classFeatures}
+                owner="class"
+                {...deal}
+                look={() => ({
+                  color: `var(--domain-${d.cls?.domains[0]})`,
+                  color2: `var(--domain-${d.cls?.domains[1] ?? d.cls?.domains[0]})`,
+                  icons: d.cls?.domains,
+                  type: 'Class feature',
+                  href: `/classes/${d.cls?.slug}/`,
+                  page: d.cls?.source.page,
+                })}
+              />
             )}
             {d.cls && (
               <PlayCard
                 color="var(--kind-hope)"
                 glyph="hope"
                 name={d.cls.hopeFeature.name}
-                type={`Hope Feature · ${d.cls.name}`}
+                type="Hope Feature"
                 badge={hopeCost > 0 ? `${hopeCost} Hope` : undefined}
                 badgeTitle="Hope this feature costs"
                 page={d.cls.source.page}
@@ -800,65 +838,75 @@ export default function Sheet({ c, readOnly = false }: { c: Character; readOnly?
                 <Uses owner="hope-feature" text={d.cls.hopeFeature.text} {...uses} />
               </PlayCard>
             )}
+            {d.subclass && (
+              <h2 className="pane-head">
+                Subclass
+                <span className="stat-label">{d.subclass.name}</span>
+              </h2>
+            )}
             {d.subclass &&
               d.subclassCards.map((sc, i) => (
-                <PlayCard
+                <Abilities
                   key={sc.stage}
-                  color={`var(--domain-${d.cls?.domains[0]})`}
-                  color2={`var(--domain-${d.cls?.domains[1] ?? d.cls?.domains[0]})`}
-                  banner={{ label: 'Stage', value: 'I'.repeat(i + 1) }}
-                  name={d.subclass?.name}
-                  href={`/subclasses/${d.subclass?.slug}/`}
-                  type={`Subclass · ${sc.stage}`}
-                  badge={
-                    d.spellcastTrait && sc.stage === 'Foundation'
-                      ? `Spellcast ${cap(d.spellcastTrait)}`
-                      : undefined
-                  }
-                  badgeTitle="Spellcast trait"
-                  page={d.subclass?.source.page}
-                  shut={folded(`subclass-${sc.stage}`)}
-                  fold={() => fold(`subclass-${sc.stage}`)}
-                >
-                  <Features list={sc.features} uses={{ ...uses, owner: `subclass:${sc.stage}` }} />
-                </PlayCard>
-              ))}
-            {d.multi && <h2 className="pane-head">Multiclass</h2>}
-            {d.multi && (
-              <PlayCard
-                color={`var(--domain-${d.multi.domain})`}
-                icons={[d.multi.domain]}
-                name={d.multi.cls.name}
-                href={`/classes/${d.multi.cls.slug}/`}
-                type={`Multiclass · ${cap(d.multi.domain)} cards to level ${Math.ceil(d.level / 2)}`}
-                page={d.multi.cls.source.page}
-                shut={folded('multi-class')}
-                fold={() => fold('multi-class')}
-              >
-                <Features
-                  list={d.multi.cls.classFeatures}
-                  uses={{ ...uses, owner: 'multi-class' }}
+                  list={sc.features}
+                  owner={`subclass:${sc.stage}`}
+                  {...deal}
+                  look={(_, j) => ({
+                    color: `var(--domain-${d.cls?.domains[0]})`,
+                    color2: `var(--domain-${d.cls?.domains[1] ?? d.cls?.domains[0]})`,
+                    banner: { label: 'Stage', value: 'I'.repeat(i + 1) },
+                    type: sc.stage,
+                    href: `/subclasses/${d.subclass?.slug}/`,
+                    page: d.subclass?.source.page,
+                    badge:
+                      d.spellcastTrait && sc.stage === 'Foundation' && j === 0
+                        ? `Spellcast ${cap(d.spellcastTrait)}`
+                        : undefined,
+                    badgeTitle: 'Spellcast trait',
+                  })}
                 />
-              </PlayCard>
+              ))}
+            {d.multi && (
+              <h2 className="pane-head">
+                Multiclass
+                <span className="stat-label">
+                  {d.multi.cls.name} · {cap(d.multi.domain)} cards to level {Math.ceil(d.level / 2)}
+                </span>
+              </h2>
             )}
             {d.multi && (
-              <PlayCard
-                color={`var(--domain-${d.multi.domain})`}
-                banner={{ label: 'Stage', value: 'I' }}
-                name={d.multi.subclass.name}
-                href={`/subclasses/${d.multi.subclass.slug}/`}
-                type="Multiclass subclass · Foundation"
-                badge={`Spellcast ${cap(d.multi.subclass.spellcastTrait ?? '')}`}
-                badgeTitle="This foundation's Spellcast trait: use either one when you make a Spellcast Roll"
-                page={d.multi.subclass.source.page}
-                shut={folded('multi-subclass')}
-                fold={() => fold('multi-subclass')}
-              >
-                <Features
-                  list={d.multi.subclass.foundation}
-                  uses={{ ...uses, owner: 'multi-subclass' }}
-                />
-              </PlayCard>
+              <Abilities
+                list={d.multi.cls.classFeatures}
+                owner="multi-class"
+                {...deal}
+                look={() => ({
+                  color: `var(--domain-${d.multi?.domain})`,
+                  icons: d.multi ? [d.multi.domain] : undefined,
+                  type: `${d.multi?.cls.name} · Class feature`,
+                  href: `/classes/${d.multi?.cls.slug}/`,
+                  page: d.multi?.cls.source.page,
+                })}
+              />
+            )}
+            {d.multi && (
+              <Abilities
+                list={d.multi.subclass.foundation}
+                owner="multi-subclass"
+                {...deal}
+                look={(_, j) => ({
+                  color: `var(--domain-${d.multi?.domain})`,
+                  banner: { label: 'Stage', value: 'I' },
+                  type: `${d.multi?.subclass.name} · Foundation`,
+                  href: `/subclasses/${d.multi?.subclass.slug}/`,
+                  page: d.multi?.subclass.source.page,
+                  badge:
+                    j === 0
+                      ? `Spellcast ${cap(d.multi?.subclass.spellcastTrait ?? '')}`
+                      : undefined,
+                  badgeTitle:
+                    "This foundation's Spellcast trait: use either one when you make a Spellcast Roll",
+                })}
+              />
             )}
             {d.hasCompanion && (
               <CompanionCard
@@ -871,143 +919,145 @@ export default function Sheet({ c, readOnly = false }: { c: Character; readOnly?
                 fold={() => fold('companion')}
               />
             )}
-            {d.ancestryFeatures.length > 0 && <h2 className="pane-head">Ancestry</h2>}
             {d.ancestryFeatures.length > 0 && (
-              <PlayCard
-                color="var(--kind-heritage)"
-                glyph="ancestry"
-                name={
-                  <>
-                    {d.ancestries.map((a, i) => (
-                      <span key={a.slug}>
-                        {i > 0 && ' / '}
-                        <a href={`/ancestries/${a.slug}/`}>{a.name}</a>
-                      </span>
-                    ))}
-                  </>
-                }
-                type={d.ancestries.length > 1 ? 'Mixed Ancestry' : 'Ancestry'}
-                page={d.ancestries[0]?.page}
-                shut={folded('ancestry')}
-                fold={() => fold('ancestry')}
-              >
-                <Features
-                  list={d.ancestryFeatures}
-                  uses={{ ...uses, owner: 'ancestry' }}
-                  from={
-                    d.ancestries.length > 1
-                      ? d.ancestries
-                          .map((x) => x.name)
-                          .filter((_, i) => !d.skinDeepAside || i !== d.skinDeepAside.index)
-                      : undefined
-                  }
-                />
-                {d.skinDeepAside && (
-                  <p className="item-line">
-                    <b>Only Skin Deep:</b> {d.skinDeepAside.feature.name} is set aside.{' '}
-                    <button
-                      type="button"
-                      className="mini"
-                      onClick={() =>
-                        updateCharacter(c.id, (x) => ({
-                          ...x,
-                          skinDeep: d.skinDeepAside?.index ?? 0,
-                        }))
-                      }
-                    >
-                      Use it instead (downtime move)
-                    </button>{' '}
-                    <a className="mini" href={href.build(c.id, 'ancestry')}>
-                      Change shape
-                    </a>
-                  </p>
-                )}
-              </PlayCard>
+              <h2 className="pane-head">
+                {d.ancestries.length > 1 ? 'Mixed Ancestry' : 'Ancestry'}
+                <span className="stat-label">{d.ancestries.map((a) => a.name).join(' / ')}</span>
+              </h2>
             )}
-            {d.community && <h2 className="pane-head">Community</h2>}
+            {d.skinDeepAside && (
+              <p className="ab-note">
+                <b>Only Skin Deep:</b> {d.skinDeepAside.feature.name} is set aside.{' '}
+                <button
+                  type="button"
+                  className="mini"
+                  onClick={() =>
+                    updateCharacter(c.id, (x) => ({
+                      ...x,
+                      skinDeep: d.skinDeepAside?.index ?? 0,
+                    }))
+                  }
+                >
+                  Use it instead (downtime move)
+                </button>{' '}
+                <a className="mini" href={href.build(c.id, 'ancestry')}>
+                  Change shape
+                </a>
+              </p>
+            )}
+            {d.ancestryFeatures.length > 0 && (
+              <Abilities
+                list={d.ancestryFeatures}
+                owner="ancestry"
+                {...deal}
+                look={(_, i) => {
+                  // Mixed Ancestry: each feature says which ancestry it came from.
+                  const shown = d.ancestries.filter(
+                    (_, k) => !d.skinDeepAside || k !== d.skinDeepAside.index,
+                  )
+                  const from = d.ancestries.length > 1 ? shown[i] : d.ancestries[0]
+                  return {
+                    color: 'var(--kind-heritage)',
+                    glyph: 'ancestry',
+                    type: d.ancestries.length > 1 ? `From ${from?.name}` : 'Ancestry feature',
+                    href: from && `/ancestries/${from.slug}/`,
+                    page: from?.page,
+                  }
+                }}
+              />
+            )}
             {d.community && (
-              <PlayCard
-                color="var(--kind-heritage)"
-                glyph="community"
-                name={d.community.name}
-                href={`/communities/${d.community.slug}/`}
-                type="Community"
-                page={d.community.source.page}
-                shut={folded('community')}
-                fold={() => fold('community')}
-              >
-                <Features list={d.community.features} uses={{ ...uses, owner: 'community' }} />
-              </PlayCard>
+              <h2 className="pane-head">
+                Community
+                <span className="stat-label">{d.community.name}</span>
+              </h2>
+            )}
+            {d.community && (
+              <Abilities
+                list={d.community.features}
+                owner="community"
+                {...deal}
+                look={() => ({
+                  color: 'var(--kind-heritage)',
+                  glyph: 'community',
+                  type: 'Community feature',
+                  href: `/communities/${d.community?.slug}/`,
+                  page: d.community?.source.page,
+                })}
+              />
             )}
             {(d.transformation || d.community || d.ancestryFeatures.length > 0) && (
               <h2 className="pane-head">
-                Transformation
+                <span>
+                  Transformation
+                  {d.transformation && (
+                    <span className="stat-label"> · {d.transformation.name}</span>
+                  )}
+                </span>
                 <a className="stat-label" href={href.build(c.id, 'transformation')}>
                   {d.transformation ? 'Change' : 'Add'}
                 </a>
               </h2>
             )}
+            {d.transformation?.slug === 'reanimated' && (
+              <p className="ab-note">
+                Loadout limit{' '}
+                <b>
+                  {d.loadoutMax}/{MAX_LOADOUT}
+                </b>{' '}
+                <button
+                  type="button"
+                  className="mini"
+                  disabled={d.loadoutMax >= MAX_LOADOUT}
+                  onClick={() => quiet({ loadoutMax: d.loadoutMax + 1 })}
+                >
+                  Raise by one (downtime move)
+                </button>
+              </p>
+            )}
             {d.transformation ? (
-              <PlayCard
-                color="var(--kind-heritage)"
-                glyph="transformation"
-                name={d.transformation.name}
-                href={`/transformations/${d.transformation.slug}/`}
-                type="Transformation"
-                page={d.transformation.source.page}
-                shut={folded('transformation')}
-                fold={() => fold('transformation')}
-                foot={
-                  d.transformation.slug === 'vampire' ? (
-                    <span className="feed">
-                      <Track
-                        kind="dot"
-                        label="Feed tokens"
-                        value={c.play.feed}
-                        max={MAX_FEED}
-                        onChange={(feed) => play({ feed })}
-                      />
-                      <span>
-                        <b>
-                          {c.play.feed}/{MAX_FEED}
-                        </b>{' '}
-                        tokens
-                        {c.play.feed === 0 && ': disadvantage on action and reaction rolls'}
-                      </span>
-                      <button
-                        type="button"
-                        className="mini"
-                        disabled={c.play.feed === 0}
-                        onClick={() => play({ feed: c.play.feed - 1 })}
-                      >
-                        Spend: Fear Die d20
-                      </button>
-                    </span>
-                  ) : d.transformation.slug === 'reanimated' ? (
-                    <span className="feed">
-                      <span>
-                        Loadout limit{' '}
-                        <b>
-                          {d.loadoutMax}/{MAX_LOADOUT}
-                        </b>
-                      </span>
-                      <button
-                        type="button"
-                        className="mini"
-                        disabled={d.loadoutMax >= MAX_LOADOUT}
-                        onClick={() => quiet({ loadoutMax: d.loadoutMax + 1 })}
-                      >
-                        Raise by one (downtime move)
-                      </button>
-                    </span>
-                  ) : undefined
-                }
-              >
-                <Features
+              <>
+                <Abilities
                   list={d.transformation.features}
-                  uses={{ ...uses, owner: 'transformation' }}
+                  owner="transformation"
+                  {...deal}
+                  look={() => ({
+                    color: 'var(--kind-heritage)',
+                    glyph: 'transformation',
+                    type: 'Transformation feature',
+                    href: `/transformations/${d.transformation?.slug}/`,
+                    page: d.transformation?.source.page,
+                  })}
+                  extra={(a) =>
+                    a.name === 'Feed' && d.transformation?.slug === 'vampire' ? (
+                      <span className="feed">
+                        <Track
+                          kind="dot"
+                          label="Feed tokens"
+                          value={c.play.feed}
+                          max={MAX_FEED}
+                          onChange={(feed) => play({ feed })}
+                        />
+                        <span>
+                          <b>
+                            {c.play.feed}/{MAX_FEED}
+                          </b>{' '}
+                          tokens
+                          {c.play.feed === 0 && ': disadvantage on action and reaction rolls'}
+                        </span>
+                        <button
+                          type="button"
+                          className="mini"
+                          disabled={c.play.feed === 0}
+                          onClick={() => play({ feed: c.play.feed - 1 })}
+                        >
+                          Spend: Fear Die d20
+                        </button>
+                      </span>
+                    ) : undefined
+                  }
                 />
-                <details className="tip">
+                <details className="tip ab-note">
                   <summary>Questions</summary>
                   <Answers
                     questions={d.transformation.questions}
@@ -1018,7 +1068,7 @@ export default function Sheet({ c, readOnly = false }: { c: Character; readOnly?
                     Answer in the builder
                   </a>
                 </details>
-              </PlayCard>
+              </>
             ) : (
               (d.community || d.ancestryFeatures.length > 0) && (
                 <p className="hand-empty">
@@ -1286,6 +1336,147 @@ export function Features({
         ),
       )}
     </div>
+  )
+}
+
+type CardLook = Pick<
+  React.ComponentProps<typeof PlayCard>,
+  | 'color'
+  | 'color2'
+  | 'icons'
+  | 'glyph'
+  | 'banner'
+  | 'type'
+  | 'href'
+  | 'page'
+  | 'badge'
+  | 'badgeTitle'
+>
+
+/**
+ * A card with several features, dealt as one card per ability. Each card holds
+ * what its ability tracks: limited uses, and a counter for tokens, Favor, a die.
+ * Tips and Notes fold into the ability they follow.
+ */
+function Abilities({
+  list,
+  owner,
+  look,
+  extra,
+  x,
+  counters,
+  setCounter,
+  uses,
+  folded,
+  fold,
+}: {
+  list: { name: string; text: string }[]
+  /** Who the abilities belong to, as uses are keyed: "class", "subclass:Foundation". */
+  owner: string
+  look: (a: { name: string }, index: number) => CardLook
+  /** Anything else an ability tracks that is kept elsewhere (Vampire's Feed). */
+  extra?: (a: { name: string }) => ReactNode
+  x: CounterContext
+  counters: Record<string, number>
+  setCounter: (key: string, n: number) => void
+  uses: { used: string[]; toggle: (key: string) => void }
+  folded: (key: string) => boolean
+  fold: (key: string) => void
+}) {
+  return (
+    <>
+      {abilities(list).map((a, i) => {
+        const key = `${owner}:${a.name}`
+        const counter = counterFor(a, x)
+        const more = extra?.(a)
+        const tracks = !!counter || limitsIn(a.text).length > 0 || !!more
+        return (
+          <PlayCard
+            key={key}
+            className="ability"
+            {...look(a, i)}
+            name={a.name}
+            shut={folded(`ab:${key}`)}
+            fold={() => fold(`ab:${key}`)}
+            foot={
+              tracks ? (
+                <>
+                  {counter && (
+                    <CounterMarks
+                      counter={counter}
+                      value={counters[key]}
+                      onChange={(n) => setCounter(key, n)}
+                    />
+                  )}
+                  {more}
+                  <Uses owner={key} text={a.text} {...uses} />
+                </>
+              ) : undefined
+            }
+          >
+            <Md text={a.text} />
+            {a.asides.map((t) => (
+              <details key={t.name} className="tip">
+                <summary>{t.name}</summary>
+                <Md text={t.text} />
+              </details>
+            ))}
+          </PlayCard>
+        )
+      })}
+    </>
+  )
+}
+
+/** An ability's counter: dots when it holds a few, a number with − and + otherwise. */
+export function CounterMarks({
+  counter,
+  value: stored,
+  onChange,
+}: {
+  counter: Counter
+  value: number | undefined
+  onChange: (n: number) => void
+}) {
+  const { label, max, min, start } = counter
+  const value = Math.max(min, Math.min(max ?? Number.POSITIVE_INFINITY, stored ?? start))
+  if (max !== null && min === 0 && max <= 12)
+    return (
+      <span className="counter">
+        <Track kind="dot" label={label} value={value} max={max} onChange={onChange} />
+        <span className="counter-label">
+          {label}{' '}
+          <b>
+            {value}/{max}
+          </b>
+        </span>
+      </span>
+    )
+  return (
+    <span className="counter">
+      <span className="stepper">
+        <button
+          type="button"
+          disabled={value <= min}
+          aria-label={`${label}: one fewer`}
+          onClick={() => onChange(value - 1)}
+        >
+          −
+        </button>
+        <span className="stepper-val">
+          <b>{max === null ? value : `${value}/${max}`}</b>
+          {label}
+        </span>
+        <button
+          type="button"
+          disabled={max !== null && value >= max}
+          aria-label={`${label}: one more`}
+          onClick={() => onChange(value + 1)}
+        >
+          +
+        </button>
+      </span>
+    </span>
   )
 }
 
