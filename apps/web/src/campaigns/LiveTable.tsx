@@ -421,8 +421,8 @@ export function TableView({ id }: { id: string }) {
             <PcCard c={mine} editable />
           ) : (
             <p className="camp-empty static">
-              Pick a character to bring. Characters come from the <a href="/build/">Builder</a>;
-              signed in, the ones you made on other devices are here too.
+              Pick a character to bring. Characters come from the <a href="/build/">Builder</a>.
+              Signed in, the ones you made on other devices are here too.
             </p>
           )}
         </section>
