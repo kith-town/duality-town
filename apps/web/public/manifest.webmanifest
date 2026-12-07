@@ -1,0 +1,30 @@
+{
+  "id": "/",
+  "name": "Duality.town",
+  "short_name": "Duality",
+  "description": "An unofficial rules reference and character manager. Daggerheart™ Compatible.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f0e4",
+  "theme_color": "#2e2147",
+  "categories": ["games", "entertainment", "utilities"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Rules", "url": "/rules/" },
+    { "name": "Builder", "short_name": "Builder", "url": "/build/" },
+    { "name": "Campaigns", "url": "/campaigns/" }
+  ]
+}

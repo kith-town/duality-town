@@ -1,0 +1,33 @@
+---
+/** Head tags that make the site installable, and the service worker's registration. */
+---
+<link rel="manifest" href="/manifest.webmanifest" />
+<meta name="theme-color" content="#2e2147" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-title" content="Duality" />
+
+<script>
+  /* Production only, so `astro dev` never has a worker between it and the page. */
+  if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+    const container = navigator.serviceWorker
+    /* No controller: this page loaded without the worker, so the worker kept nothing of it. */
+    const uncontrolled = !container.controller
+    const register = async () => {
+      try {
+        await container.register('/sw.js', { scope: '/', updateViaCache: 'none' })
+        if (!uncontrolled) return
+        const { active } = await container.ready
+        active?.postMessage({
+          type: 'warm',
+          page: location.href,
+          urls: performance.getEntriesByType('resource').map((entry) => entry.name),
+        })
+      } catch {
+        /* No worker (private mode, blocked storage): the site works as it did without one. */
+      }
+    }
+    /* After load, so registering never competes with the page's own requests. */
+    if (document.readyState === 'complete') register()
+    else addEventListener('load', register, { once: true })
+  }
+</script>

@@ -48,8 +48,18 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   (`encounter.ts`) is the SRD's Battle Points (p.94), adjustments that follow from the roster are
   applied automatically, and countdowns follow p.91. It reuses the Builder's card frame
   (`PlayCard`), marks and section headers; its own styles are `campaigns/campaigns.css`.
+- **Offline and install** (`apps/web/src/pwa`, `public/manifest.webmanifest`): a hand-written
+  service worker, written into `/sw.js` by `src/pages/sw.js.ts` with the build time as its version.
+  Pages are network-first (offline, or after four seconds of a stalled connection: the copy last
+  seen, then `/offline/`); `/_astro/` is cache-first; icons, `/search.json` and the dataset API are
+  served from the cache and refreshed behind it; `/auth/` and every other `/api/` route are never
+  touched (`pwa/routes.ts`). The shell (`/`, `/build/`, `/campaigns/`, `/rules/`, `/offline/`,
+  search and the icons) is fetched on install into a per-build cache; pages opened, hashed files
+  and data are kept across builds, bounded by count. Registered in production builds only
+  (`components/Pwa.astro`). To remove the worker, ship a `/sw.js` that unregisters itself and
+  deletes the `dt-*` caches. Icons are drawn from `favicon.svg` by `bun tools/make-icons.cjs`.
 - **Gates** (`tools/check.ts`): biome, typecheck, reference validation, no tracked rules text,
-  tests, build. `bun run check`, pre-push (`--fast`) and CI run the one list.
+  tests, build, and a parse of the built `/sw.js`. `bun run check`, pre-push (`--fast`) and CI run the one list.
 
 ## Design
 

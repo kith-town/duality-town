@@ -1,0 +1,84 @@
+---
+/** The footer's "Install app" control: shown only when the browser offers an install. */
+---
+<button type="button" class="install-app" data-install-app hidden>Install app</button>
+
+<script>
+  /** Chromium's event; not in TypeScript's DOM library. */
+  interface BeforeInstallPromptEvent extends Event {
+    prompt(): Promise<unknown>
+    userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
+  }
+
+  const button = document.querySelector<HTMLButtonElement>('[data-install-app]')
+  const standalone = matchMedia('(display-mode: standalone)')
+
+  if (button && !standalone.matches) {
+    let offer: BeforeInstallPromptEvent | undefined
+
+    /* The browser says an install is possible: keep its prompt for the button, and show the button. */
+    addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault()
+      offer = event as BeforeInstallPromptEvent
+      button.hidden = false
+    })
+
+    button.addEventListener('click', async () => {
+      if (!offer || button.getAttribute('aria-disabled') === 'true') return
+      /* An offer prompts once. aria-disabled, not disabled, so the button keeps focus meanwhile. */
+      const asked = offer
+      offer = undefined
+      button.setAttribute('aria-disabled', 'true')
+      try {
+        await asked.prompt()
+        await asked.userChoice
+      } catch {
+        /* The prompt could not be shown; the browser's own install menu still works. */
+      } finally {
+        button.removeAttribute('aria-disabled')
+        /* Hidden until the browser offers again, so the button never does nothing. */
+        if (!offer) button.hidden = true
+      }
+    })
+
+    const hide = () => {
+      offer = undefined
+      button.hidden = true
+    }
+    addEventListener('appinstalled', hide)
+    standalone.addEventListener('change', (event) => event.matches && hide())
+  }
+</script>
+
+<style>
+  /* A button that reads as one of the footer nav's links (Base.astro): gold, underlined on hover. */
+  .install-app {
+    appearance: none;
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: var(--gold);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .install-app:hover {
+    text-decoration: underline;
+  }
+  .install-app:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  .install-app[aria-disabled='true'] {
+    cursor: default;
+    opacity: 0.7;
+  }
+  /* The footer's links are 44px touch targets where its nav is a row. */
+  @media (max-width: 52rem) {
+    .install-app {
+      min-height: 44px;
+    }
+  }
+</style>

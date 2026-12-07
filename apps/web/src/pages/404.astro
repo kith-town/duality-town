@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro'
+import { ref } from '../lib/srd'
+---
+<Base title="Page not found" description="There is no page at this address." noindex>
+  <div class="not-found">
+    <h1>Page not found</h1>
+    <p>
+      There is no page at this address. It may have been mistyped, or the link that brought you here
+      may be out of date.
+    </p>
+    <p>
+      To find a rule, class, card or adversary by name, use Search in the header. Or
+      start from one of these:
+    </p>
+    <ul>
+      <li><a href="/">Reference</a>: every collection in the SRD</li>
+      <li><a href={ref('rules')}>Rules</a></li>
+      <li><a href="/build/">Builder</a></li>
+      <li><a href="/campaigns/">Campaigns</a></li>
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .not-found {
+    max-width: 38rem;
+  }
+  ul {
+    padding-left: 1.1rem;
+  }
+  li {
+    margin-block: 0.25rem;
+  }
+</style>

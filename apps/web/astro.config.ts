@@ -18,5 +18,13 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'always',
   adapter: cloudflare(),
-  integrations: [react(), sitemap({ filter: (page) => !ALIAS.test(new URL(page).pathname) })],
+  integrations: [
+    react(),
+    sitemap({
+      filter: (page) => {
+        const { pathname } = new URL(page)
+        return !ALIAS.test(pathname) && pathname !== '/offline/'
+      },
+    }),
+  ],
 })
