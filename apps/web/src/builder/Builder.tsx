@@ -53,6 +53,7 @@ import {
   find,
   POTION_RULE,
   SUBCLASSES,
+  TRANSFORMATIONS,
   WEAPONS,
   type Weapon,
 } from './data'
@@ -60,8 +61,8 @@ import { Calc, cap, DomainIcon, HandCard, Mark, Md, PlayCard, working } from './
 import { Features, WeaponSlot } from './Sheet'
 import { href, updateCharacter } from './store'
 
-/** Pages the SRD asks for a choice on: every page but Secondary and Story. */
-const OPTIONAL: readonly string[] = ['secondary', 'story']
+/** Pages the SRD asks for a choice on: every page but Transformation, Secondary and Story. */
+const OPTIONAL: readonly string[] = ['transformation', 'secondary', 'story']
 
 export type ExampleGroup = { group: string; items: string[] }
 /** SRD text the page hands in: each creation step's own words, and each trait's. */
@@ -83,6 +84,7 @@ const PAGES = [
   'class',
   'ancestry',
   'community',
+  'transformation',
   'traits',
   'primary',
   'secondary',
@@ -97,6 +99,7 @@ const PAGE_LABEL: Record<Page, string> = {
   class: 'Class',
   ancestry: 'Ancestry',
   community: 'Community',
+  transformation: 'Transformation',
   traits: 'Traits',
   primary: 'Primary',
   secondary: 'Secondary',
@@ -108,7 +111,7 @@ const PAGE_LABEL: Record<Page, string> = {
 /** The rail: the SRD's steps, some with the sub-pages they are split into. */
 const RAIL: { label: string; pages: Page[] }[] = [
   { label: 'Class', pages: ['class'] },
-  { label: 'Heritage', pages: ['ancestry', 'community'] },
+  { label: 'Heritage', pages: ['ancestry', 'community', 'transformation'] },
   { label: 'Traits', pages: ['traits'] },
   { label: 'Gear', pages: ['primary', 'secondary', 'armor'] },
   { label: 'Experiences', pages: ['experiences'] },
@@ -122,6 +125,7 @@ const SRD_STEP: Record<Page, string[]> = {
   class: ['1'],
   ancestry: ['2'],
   community: ['2'],
+  transformation: [],
   traits: ['3'],
   primary: ['5'],
   secondary: ['5'],
@@ -147,6 +151,9 @@ function pageDone(page: Page, c: Character): boolean {
       return !!find.ancestry(c.ancestry)
     case 'community':
       return !!find.community(c.community)
+    case 'transformation':
+      // Optional: its mark fills once one is taken.
+      return !!find.transformation(c.transformation)
     case 'primary':
       return !!find.weapon(c.primary) || (c.primary === UNARMED && cls?.slug === 'brawler')
     case 'secondary':
@@ -173,6 +180,8 @@ function summary(page: Page, c: Character, d: Derived): string {
       return d.ancestryName
     case 'community':
       return d.community?.name ?? ''
+    case 'transformation':
+      return d.transformation?.name ?? 'None (optional)'
     case 'traits': {
       const left = traitsLeft(c).length
       if (left === TRAIT_POOL.length) return ''
@@ -841,6 +850,7 @@ export default function Builder({
           {page === 'class' && <ClassStep {...props} />}
           {page === 'ancestry' && <AncestryStep {...props} />}
           {page === 'community' && <CommunityStep {...props} />}
+          {page === 'transformation' && <TransformationStep {...props} />}
           {page === 'traits' && <TraitsStep {...props} traitNotes={notes?.traits ?? {}} />}
           {page === 'primary' && <WeaponStep {...props} slot="primary" />}
           {page === 'secondary' && <WeaponStep {...props} slot="secondary" />}
@@ -1396,6 +1406,88 @@ function CommunityStep({ c, set }: StepProps) {
         cols={[
           { head: 'Feature', kind: 'text' },
           { head: 'Often', kind: 'text' },
+        ]}
+        rows={rows}
+        peek={pk}
+        dense={f?.dense}
+        lines={2}
+      />
+    </PageFrame>
+  )
+}
+
+/**
+ * Transformations (SRD 2.0 p.42): optional, given by the GM during play or
+ * offered at creation. One at most, so taking another replaces it.
+ */
+function TransformationStep({ c, set }: StepProps) {
+  const f = useContext(Frame)
+  const pk = usePeek()
+  const take = (slug: string | null) => set((x) => ({ ...x, transformation: slug }))
+  const rows: Row[] = [
+    {
+      id: NONE,
+      label: 'None',
+      state: c.transformation === null ? 'on' : undefined,
+      direct: true,
+      onPick: () => take(null),
+      cells: ['None', <span className="mx-text">No transformation.</span>, ''],
+    },
+    ...TRANSFORMATIONS.map(
+      (t): Row => ({
+        id: t.slug,
+        label: t.name,
+        state: c.transformation === t.slug ? 'on' : undefined,
+        onPick: () => take(t.slug),
+        cells: [t.name, <Rule f={t.features[0]} />, <Rule f={t.features[1]} />],
+      }),
+    ),
+  ]
+  const shown = find.transformation(pk.peek)
+  const chosen = !!shown && shown.slug === c.transformation
+  return (
+    <PageFrame
+      title="Transformation"
+      rule="Optional, and only with your GM: a benefit with a drawback, held beside your heritage and outside your loadout. A character can have one."
+      tools={<Density />}
+      peek={pk}
+      insp={{
+        kind: 'Transformation',
+        title: shown?.name,
+        status: shown ? (chosen ? 'chosen' : 'preview') : undefined,
+        choose: shown && !chosen ? { label: 'Select', run: () => take(shown.slug) } : undefined,
+        body: shown ? (
+          <>
+            <PlayCard
+              color="var(--kind-heritage)"
+              glyph="transformation"
+              name={shown.name}
+              href={`/transformations/${shown.slug}/`}
+              type="Transformation"
+              page={shown.source.page}
+            >
+              <Features list={shown.features} />
+            </PlayCard>
+            <div className="wz-prose">
+              <Md text={shown.description} />
+            </div>
+            <h2 className="wz-sub">Questions</h2>
+            <ul className="wz-prose">
+              {shown.questions.map((q) => (
+                <li key={q}>{q}</li>
+              ))}
+            </ul>
+          </>
+        ) : null,
+      }}
+    >
+      <Matrix
+        label="Transformations"
+        name="Transformation"
+        tpl="minmax(7.5rem, 0.4fr) minmax(0, 1.25fr) minmax(0, 1.25fr)"
+        cols={[
+          { head: 'Feature', kind: 'text' },
+          { head: 'Feature', kind: 'text' },
         ]}
         rows={rows}
         peek={pk}
@@ -2257,7 +2349,12 @@ function StoryStep({ c, d, set }: StepProps) {
             text
             items={[
               ['Class', summary('class', c, d) || '—'],
-              ['Heritage', [d.ancestryName, d.community?.name].filter(Boolean).join(' · ') || '—'],
+              [
+                'Heritage',
+                [d.ancestryName, d.community?.name, d.transformation?.name]
+                  .filter(Boolean)
+                  .join(' · ') || '—',
+              ],
               ['Traits', summary('traits', c, d) || '—'],
               [
                 'Gear',

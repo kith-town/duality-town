@@ -6,8 +6,8 @@
  * Hit Points, Stress, Armor Slots, Hope), beside the Experiences and the
  * character's artwork; then one card per thing the character
  * owns: each weapon, the armor, the class, each subclass card, ancestry,
- * community and each domain card in the loadout. A card here is the same object
- * as on its reference page: same strip, same badges, same link.
+ * community, a transformation and each domain card in the loadout. A card here
+ * is the same object as on its reference page: same strip, same badges, same link.
  */
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Artwork } from './Artwork'
@@ -731,6 +731,42 @@ export default function Sheet({ c }: { c: Character }) {
             >
               <Features list={d.community.features} />
             </PlayCard>
+          )}
+          {(d.transformation || d.community || d.ancestryFeatures.length > 0) && (
+            <h2 className="pane-head">
+              Transformation
+              <a className="stat-label" href={href.build(c.id, 'transformation')}>
+                {d.transformation ? 'Change' : 'Add'}
+              </a>
+            </h2>
+          )}
+          {d.transformation ? (
+            <PlayCard
+              color="var(--kind-heritage)"
+              glyph="transformation"
+              name={d.transformation.name}
+              href={`/transformations/${d.transformation.slug}/`}
+              type="Transformation"
+              page={d.transformation.source.page}
+              shut={folded('transformation')}
+              fold={() => fold('transformation')}
+            >
+              <Features list={d.transformation.features} />
+              <details className="tip">
+                <summary>Questions</summary>
+                <ul>
+                  {d.transformation.questions.map((q) => (
+                    <li key={q}>{q}</li>
+                  ))}
+                </ul>
+              </details>
+            </PlayCard>
+          ) : (
+            (d.community || d.ancestryFeatures.length > 0) && (
+              <p className="hand-empty">
+                None. Your GM may offer one at creation or grant one in play.
+              </p>
+            )
           )}
           {!d.cls && !d.community && !d.ancestryFeatures.length && (
             <p className="muted">Class and heritage cards appear here as you choose them.</p>

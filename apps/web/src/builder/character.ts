@@ -15,6 +15,7 @@ import {
   type DomainCard,
   find,
   type Subclass,
+  type Transformation,
   type Weapon,
 } from './data'
 
@@ -131,6 +132,11 @@ export type Character = {
   /** Mixed Ancestry: the ancestry the second feature comes from. Null means the same one. */
   ancestry2: string | null
   community: string | null
+  /**
+   * A transformation card (SRD 2.0 p.42), held as if part of the heritage and
+   * outside the loadout's five. Optional, by the GM's leave; a PC has at most one.
+   */
+  transformation: string | null
   traits: Record<Trait, number | null>
   primary: string | null
   secondary: string | null
@@ -169,6 +175,7 @@ export function newCharacter(id: string): Character {
     ancestry: null,
     ancestry2: null,
     community: null,
+    transformation: null,
     traits: {
       agility: null,
       strength: null,
@@ -503,6 +510,7 @@ export type Derived = {
   /** Traits raised in this tier, which cannot be raised again until the next. */
   markedTraits: Trait[]
   community: Community | undefined
+  transformation: Transformation | undefined
   /** "Elf", or "Elf / Orc" for a Mixed Ancestry. */
   ancestryName: string
   /** One ancestry, or the two halves of a mixed one, for links. */
@@ -756,6 +764,7 @@ export function derive(c: Character): Derived {
     subclassCards,
     markedTraits,
     community,
+    transformation: find.transformation(c.transformation),
     ancestryName,
     ancestries: [...new Set([first, second])]
       .filter((a) => !!a)

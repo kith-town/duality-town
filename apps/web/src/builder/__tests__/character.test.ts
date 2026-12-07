@@ -20,6 +20,7 @@ import {
   traitsLeft,
   UNARMED,
   UNARMORED,
+  upgrade,
 } from '../character'
 import { DOMAIN_CARDS, find, WEAPONS } from '../data'
 import {
@@ -391,5 +392,26 @@ describe('suggested traits', () => {
 
   test('a feature named for something else adds no trait', () => {
     expect(suggestTraits(build({ class: 'warlock' })).reasons.strength).toEqual([])
+  })
+})
+
+describe('transformations', () => {
+  test('a new character has none, and an older save gains the empty field', () => {
+    expect(newCharacter('t').transformation).toBeNull()
+    const old = { ...newCharacter('t') } as Partial<Character>
+    delete old.transformation
+    expect(upgrade(old as Character).transformation).toBeNull()
+  })
+
+  test('the sheet holds the card taken, with its SRD page', () => {
+    const d = derive(build({ transformation: 'vampire' }))
+    expect(d.transformation?.name).toBe('Vampire')
+    expect(d.transformation?.features.map((f) => f.name)).toEqual(['Fangs', 'Feed'])
+    expect(d.transformation?.source.page).toBe(45)
+  })
+
+  test('it sits outside the loadout of five', () => {
+    const d = derive(build({ transformation: 'werewolf' }))
+    expect(d.loadout).toEqual([])
   })
 })
