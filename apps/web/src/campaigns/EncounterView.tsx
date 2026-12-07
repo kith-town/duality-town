@@ -11,25 +11,26 @@ import {
   ENVIRONMENTS,
   findAdversary,
   findEnvironment,
+  pageOf,
   TYPE_COLOR,
   TYPE_NOTES,
   TYPES,
 } from './data'
 import { type AdversaryType, BP_COST, budget, INTENSITY, lineCost, type Pick } from './encounter'
 import { AdversaryCard, Bubble, EnvironmentCard, Head } from './parts'
-import { href, updateCampaign } from './store'
+import { addHomebrew, href, updateCampaign } from './store'
 
-export function picksOf(e: Encounter): (Pick & { a: Adversary })[] {
+export function picksOf(c: Campaign, e: Encounter): (Pick & { a: Adversary })[] {
   return e.roster.flatMap((l) => {
-    const a = findAdversary(l.slug)
+    const a = findAdversary(l.slug, c.homebrew)
     return a ? [{ slug: l.slug, type: a.type, tier: a.tier, count: l.count, a }] : []
   })
 }
 
 /** The table at the start of a fight: one combatant per adversary, Minions as groups. */
-export function setTable(e: Encounter): Combatant[] {
+export function setTable(c: Campaign, e: Encounter): Combatant[] {
   const out: Combatant[] = []
-  for (const p of picksOf(e)) {
+  for (const p of picksOf(c, e)) {
     if (p.type === 'Minion') {
       out.push({ key: `${p.slug}-g`, slug: p.slug, hp: 0, stress: 0, size: p.count })
       continue
@@ -48,9 +49,9 @@ export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
     }))
   const patch = (p: Partial<Encounter>) => set((x) => ({ ...x, ...p }))
 
-  const picks = picksOf(e)
+  const picks = picksOf(c, e)
   const b = budget(e.partySize, e.tier, picks, e.choices)
-  const env = findEnvironment(e.environment)
+  const env = findEnvironment(e.environment, c.homebrew)
 
   const setCount = (slug: string, count: number) =>
     set((x) => {
@@ -70,7 +71,7 @@ export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
   }
 
   const run = () => {
-    if (e.status !== 'running') patch({ status: 'running', table: setTable(e) })
+    if (e.status !== 'running') patch({ status: 'running', table: setTable(c, e) })
     window.location.hash = href.run(c.id, e.id)
   }
 
@@ -125,7 +126,7 @@ export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
 
       <div className="enc-cols">
         <section className="enc-browse" aria-label="Adversaries">
-          <Browser e={e} onAdd={add} />
+          <Browser c={c} e={e} onAdd={add} />
         </section>
 
         <section className="enc-side" aria-label="This encounter">
@@ -205,8 +206,12 @@ export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
               {picks.map((p) => (
                 <li key={p.slug} style={{ '--c': TYPE_COLOR[p.type] } as React.CSSProperties}>
                   <span className="rl-type">{p.type}</span>
-                  <a className="rl-name" href={`/adversaries/${p.slug}/`}>
-                    {p.a.name}
+                  <a
+                    className="rl-name"
+                    href={pageOf('adversaries', p.a) ?? href.homebrew(c.id, p.slug, e.id)}
+                  >
+                    {p.a.name || 'Unnamed adversary'}
+                    {p.a.homebrew && <small> HB</small>}
                     {p.tier !== e.tier && <small> T{p.tier}</small>}
                   </a>
                   <span className="rl-count">
@@ -284,6 +289,15 @@ export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
             onChange={(ev) => patch({ environment: ev.target.value || null })}
           >
             <option value="">No environment</option>
+            {c.homebrew.environments.length > 0 && (
+              <optgroup label="Homebrew">
+                {c.homebrew.environments.map((x) => (
+                  <option key={x.slug} value={x.slug}>
+                    {x.name || 'Unnamed environment'} (Tier {x.tier} {x.type})
+                  </option>
+                ))}
+              </optgroup>
+            )}
             {[1, 2, 3, 4].map((t) => (
               <optgroup key={t} label={`Tier ${t}`}>
                 {ENVIRONMENTS.filter((x) => x.tier === t).map((x) => (
@@ -366,14 +380,21 @@ function BpBar({ spent, total }: { spent: number; total: number }) {
   )
 }
 
-function Browser({ e, onAdd }: { e: Encounter; onAdd: (a: Adversary) => void }) {
+type From = 'all' | 'srd' | 'homebrew'
+
+function Browser({ c, e, onAdd }: { c: Campaign; e: Encounter; onAdd: (a: Adversary) => void }) {
   const [tier, setTier] = useState<number | 'all'>(e.tier)
   const [types, setTypes] = useState<AdversaryType[]>([])
   const [q, setQ] = useState('')
+  const [from, setFrom] = useState<From>('all')
   const [open, setOpen] = useState<string | null>(null)
+  const mine = c.homebrew.adversaries
   const list = useMemo(() => {
     const needle = q.trim().toLowerCase()
-    return ADVERSARIES.filter(
+    // The campaign's own come first: they are why the GM is here.
+    const pool: Adversary[] =
+      from === 'srd' ? ADVERSARIES : from === 'homebrew' ? mine : [...mine, ...ADVERSARIES]
+    return pool.filter(
       (a) =>
         (tier === 'all' || a.tier === tier) &&
         (!types.length || types.includes(a.type)) &&
@@ -381,7 +402,7 @@ function Browser({ e, onAdd }: { e: Encounter; onAdd: (a: Adversary) => void }) 
           a.name.toLowerCase().includes(needle) ||
           a.description.toLowerCase().includes(needle)),
     )
-  }, [tier, types, q])
+  }, [tier, types, q, from, mine])
   const inRoster = new Map(e.roster.map((l) => [l.slug, l.count]))
   const toggle = (t: AdversaryType) =>
     setTypes((x) => (x.includes(t) ? x.filter((y) => y !== t) : [...x, t]))
@@ -396,6 +417,27 @@ function Browser({ e, onAdd }: { e: Encounter; onAdd: (a: Adversary) => void }) 
           aria-label="Search adversaries"
           onChange={(ev) => setQ(ev.target.value)}
         />
+        {mine.length > 0 && (
+          <div className="seg">
+            {(
+              [
+                ['all', 'All'],
+                ['srd', 'SRD'],
+                ['homebrew', 'Homebrew'],
+              ] as const
+            ).map(([k, label]) => (
+              <button
+                key={k}
+                type="button"
+                aria-pressed={from === k}
+                className={from === k ? 'on' : ''}
+                onClick={() => setFrom(k)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="seg">
           {(['all', 1, 2, 3, 4] as const).map((t) => (
             <button
@@ -434,6 +476,13 @@ function Browser({ e, onAdd }: { e: Encounter; onAdd: (a: Adversary) => void }) 
             partySize={e.partySize}
             shut={open !== a.slug}
             fold={() => setOpen((x) => (x === a.slug ? null : a.slug))}
+            foot={
+              a.homebrew ? (
+                <a className="mini" href={href.homebrew(c.id, a.slug, e.id)}>
+                  Edit
+                </a>
+              ) : undefined
+            }
             action={
               <button
                 type="button"
@@ -447,6 +496,16 @@ function Browser({ e, onAdd }: { e: Encounter; onAdd: (a: Adversary) => void }) 
           />
         ))}
         {list.length === 0 && <p className="camp-empty static">No adversaries match.</p>}
+        <button
+          type="button"
+          className="camp-empty"
+          onClick={() => {
+            const slug = addHomebrew(c.id, 'adversary', tier === 'all' ? e.tier : tier)
+            window.location.hash = href.homebrew(c.id, slug, e.id)
+          }}
+        >
+          Write your own adversary
+        </button>
       </div>
     </>
   )
