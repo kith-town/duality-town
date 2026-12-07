@@ -18,6 +18,7 @@ import {
 import { findAdversary } from './data'
 import EncounterView from './EncounterView'
 import { budget, type CountdownKind, type Pick, tierOf } from './encounter'
+import HomebrewView, { HomebrewList } from './HomebrewView'
 import { Bubble, CountdownRow, FearTrack, Head } from './parts'
 import { type Pc, partyLevel, partyTier, resolve } from './party'
 import RunView from './RunView'
@@ -49,6 +50,7 @@ export default function CampaignsApp() {
       </div>
     )
   if (route.view === 'campaign') return <Dashboard c={c} />
+  if (route.view === 'homebrew') return <HomebrewView c={c} slug={route.slug} back={route.back} />
   const e = c.encounters.find((x) => x.id === route.eid)
   if (!e)
     return (
@@ -63,9 +65,9 @@ export default function CampaignsApp() {
 }
 
 /** Points spent and available, for an encounter in a list. */
-export function encounterBudget(e: Campaign['encounters'][number]) {
+export function encounterBudget(c: Campaign, e: Campaign['encounters'][number]) {
   const picks: Pick[] = e.roster.flatMap((l) => {
-    const a = findAdversary(l.slug)
+    const a = findAdversary(l.slug, c.homebrew)
     return a ? [{ slug: l.slug, type: a.type, tier: a.tier, count: l.count }] : []
   })
   return budget(e.partySize, e.tier, picks, e.choices)
@@ -100,9 +102,12 @@ function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) 
             </>
           )}
         </p>
-        <button type="button" className="btn" onClick={create}>
-          New campaign
-        </button>
+        {/* With none yet, the empty state below holds the one button. */}
+        {campaigns.length > 0 && (
+          <button type="button" className="btn" onClick={create}>
+            New campaign
+          </button>
+        )}
       </div>
       {campaigns.length === 0 ? (
         <div className="camp-start">
@@ -238,9 +243,12 @@ function Dashboard({ c }: { c: Campaign }) {
             total={level}
           />
         </div>
-        <button type="button" className="btn gold" onClick={addEncounter}>
-          New encounter
-        </button>
+        {/* With none yet, "Build the first encounter" in its column is the one button. */}
+        {c.encounters.length > 0 && (
+          <button type="button" className="btn gold" onClick={addEncounter}>
+            New encounter
+          </button>
+        )}
       </header>
 
       <div className="camp-cols">
@@ -276,7 +284,7 @@ function Dashboard({ c }: { c: Campaign }) {
           ) : (
             <ul className="enc-list">
               {c.encounters.map((e) => {
-                const b = encounterBudget(e)
+                const b = encounterBudget(c, e)
                 const count = e.roster.reduce((n, l) => n + l.count, 0)
                 return (
                   <li key={e.id} className={`enc-row s-${e.status}`}>
@@ -316,6 +324,10 @@ function Dashboard({ c }: { c: Campaign }) {
         <section className="camp-col" aria-label="NPCs and notes">
           <Head aside={c.npcs.length || undefined}>NPCs</Head>
           <Npcs c={c} />
+          <Head aside={c.homebrew.adversaries.length + c.homebrew.environments.length || undefined}>
+            Homebrew
+          </Head>
+          <HomebrewList c={c} tier={tier} />
           <Head>Notes</Head>
           <textarea
             className="camp-notes"

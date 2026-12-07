@@ -6,7 +6,7 @@ import type { ReactNode } from 'react'
 import { Calc, Md, PlayCard, Track } from '../builder/marks'
 import { clampFear, MAX_FEAR } from './campaign'
 import type { Adversary, Environment } from './data'
-import { TYPE_COLOR } from './data'
+import { pageOf, TYPE_COLOR } from './data'
 import {
   type Countdown,
   dynamicTicks,
@@ -117,8 +117,8 @@ const DMG = { physical: 'phy', magic: 'mag', 'physical or magic': 'phy or mag' }
 function Features({ list }: { list: { name: string; kind?: string | null; text: string }[] }) {
   return (
     <div className="sb-features">
-      {list.map((f) => (
-        <div key={f.name} className="sb-feature">
+      {list.map((f, i) => (
+        <div key={i} className="sb-feature">
           <Md
             text={`**${f.name}${f.kind ? ` - ${KIND_LABEL[f.kind as keyof typeof KIND_LABEL] ?? f.kind}` : ''}:** ${f.text}`}
           />
@@ -201,9 +201,9 @@ export function AdversaryCard({
     <PlayCard
       color={TYPE_COLOR[a.type]}
       banner={{ label: 'Tier', value: a.tier }}
-      name={a.name}
-      href={`/adversaries/${a.slug}/`}
-      type={`${a.type}${a.hordeHp ? ` (${a.hordeHp}/HP)` : ''}${short ? '' : ` · Diff ${a.difficulty} · HP ${a.hp ?? '–'}`}`}
+      name={a.name || 'Unnamed adversary'}
+      href={pageOf('adversaries', a)}
+      type={`${a.homebrew ? 'Homebrew ' : ''}${a.type}${a.hordeHp ? ` (${a.hordeHp}/HP)` : ''}${short ? '' : ` · Diff ${a.difficulty} · HP ${a.hp ?? '–'}`}`}
       badge={
         <>
           {cost}
@@ -211,7 +211,7 @@ export function AdversaryCard({
         </>
       }
       badgeTitle={a.type === 'Minion' ? `Battle Points for ${partySize} Minions` : 'Battle Points'}
-      page={a.source.page}
+      page={a.homebrew ? undefined : a.source.page}
       shut={shut}
       fold={fold}
       action={action}
@@ -237,10 +237,10 @@ export function EnvironmentCard({
     <PlayCard
       color="var(--teal)"
       banner={{ label: 'Tier', value: e.tier }}
-      name={e.name}
-      href={`/environments/${e.slug}/`}
-      type={`${e.type} environment · Diff ${e.difficulty}`}
-      page={e.source.page}
+      name={e.name || 'Unnamed environment'}
+      href={pageOf('environments', e)}
+      type={`${e.homebrew ? 'Homebrew ' : ''}${e.type} environment · Diff ${e.difficulty}`}
+      page={e.homebrew ? undefined : e.source.page}
       shut={shut}
       fold={fold}
       action={action}

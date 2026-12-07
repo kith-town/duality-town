@@ -27,7 +27,7 @@ bun install          # also installs the git hooks
 bun run dev          # the site on the Astro dev server
 bun run check        # every gate, ending in a pass/fail table (CI runs the same)
 bun run check --fast # no tests, no build (pre-push)
-bun run test | lint | format | typecheck | build
+bun run test | e2e | lint | format | typecheck | build
 ```
 
 A new gate goes in the registry in `tools/check.ts`, which `check`, pre-push and CI all read.

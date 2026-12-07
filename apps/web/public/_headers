@@ -13,3 +13,13 @@
 
 /manifest.webmanifest
   Cache-Control: no-cache
+
+# Link preview images change only with the SRD data: a day in caches is plenty.
+/og/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# Embeds (src/pages/embed/) are the only pages another site may frame.
+/embed/*
+  ! X-Frame-Options
+  Content-Security-Policy: frame-ancestors *
+  Access-Control-Allow-Origin: *

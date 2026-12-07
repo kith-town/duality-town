@@ -18,7 +18,6 @@ import {
   type Derived,
   derive,
   MAX_FEED,
-  MAX_HOPE,
   MAX_LEVEL,
   MAX_LOADOUT,
   type Play,
@@ -27,9 +26,15 @@ import {
   signed,
   stepsDone,
   TRAITS,
+  VAULT_FOR_GOOD,
+  VITALITY,
+  type VitalityGain,
 } from './character'
+import { DiceTray, type RollAsk } from './Dice'
 import { Calc, cap, HandCard, Mark, Md, PlayCard, Track, working } from './marks'
+import { RestDialog, Uses } from './Rest'
 import { href, updateCharacter } from './store'
+import { BeastSlot, CompanionCard } from './Wild'
 
 const TABS = [
   ['combat', 'Combat'],
@@ -65,6 +70,12 @@ const MARKED = [
   'inventory',
   'spent',
   'feed',
+  'used',
+  'shortRests',
+  'beastform',
+  'beastBase',
+  'beastTrait',
+  'companionStress',
 ] as const
 type Marks = Pick<Play, (typeof MARKED)[number]>
 const marksOf = (p: Play): Marks =>
@@ -74,8 +85,14 @@ export default function Sheet({ c }: { c: Character }) {
   const d = derive(c)
   const [tab, setTab] = useState<Tab>('combat')
   const [undo, setUndo] = useState<Marks | null>(null)
+  /** What the dice tray has been asked to roll. */
+  const [ask, setAsk] = useState<RollAsk | null>(null)
+  const [resting, setResting] = useState(false)
   /** A change made at the table: one step of it can be taken back. */
-  const play: PlayFn = (patch) => {
+  const play: PlayFn = (marks) => {
+    // Marking the last Hit Point drops a Druid out of Beastform (SRD p.14).
+    const lastHp = c.play.beastform && marks.hp !== undefined && marks.hp >= (d.hp?.value ?? 0)
+    const patch = lastHp ? { ...marks, beastform: null, beastBase: null, beastTrait: null } : marks
     if (MARKED.every((k) => !(k in patch) || patch[k] === c.play[k])) return
     setUndo(marksOf(c.play))
     updateCharacter(c.id, (x) => ({ ...x, play: { ...x.play, ...patch } }))
@@ -124,6 +141,19 @@ export default function Sheet({ c }: { c: Character }) {
   const achievements = [2, 5, 8].filter((l) => l <= d.level).length
   const stressFull = d.stress.value > 0 && c.play.stress >= d.stress.value
   const hopeCost = Number(d.cls?.hopeFeature.text.match(/spend (\d+) Hope/i)?.[1] ?? 0)
+  const used = c.play.used ?? []
+  /** A limited use, spent or given back. */
+  const uses = {
+    used,
+    toggle: (key: string) =>
+      play({ used: used.includes(key) ? used.filter((k) => k !== key) : [...used, key] }),
+  }
+  /** A card that asks for a choice when taken, with the choice still to make: it stays open. */
+  const unchosen = (slug: string) =>
+    (slug === 'vitality' && (c.cardChoices?.vitality ?? []).length < 2) ||
+    (slug === 'master-of-the-craft' && (c.cardChoices?.craft ?? []).length === 0)
+  const spellTrait = d.spellcastTrait
+  const spellStat = spellTrait ? d.traits[spellTrait] : null
   const done = stepsDone(c)
   const ready = done === REQUIRED_STEPS.length
 
@@ -193,6 +223,9 @@ export default function Sheet({ c }: { c: Character }) {
               Level up
             </a>
           )}
+          <button type="button" className="btn on-plum-ghost" onClick={() => setResting(true)}>
+            Rest
+          </button>
           <a className="btn on-plum-ghost" href={href.build(c.id)}>
             Edit
           </a>
@@ -251,7 +284,7 @@ export default function Sheet({ c }: { c: Character }) {
         <Stepper
           label="Hope"
           value={c.play.hope}
-          max={MAX_HOPE}
+          max={d.hopeMax}
           onChange={(hope) => play({ hope })}
           tabbable={away}
           hope
@@ -279,6 +312,21 @@ export default function Sheet({ c }: { c: Character }) {
                   </b>
                   <small>{TRAIT_VERBS[t]}</small>
                 </span>
+                {stat && (
+                  <button
+                    type="button"
+                    className="mini tstat-roll"
+                    aria-label={`Roll ${cap(t)}`}
+                    onClick={() =>
+                      setAsk({
+                        label: spell ? `${cap(t)} or Spellcast` : cap(t),
+                        parts: [{ label: cap(t), value: stat.value }],
+                      })
+                    }
+                  >
+                    Roll
+                  </button>
+                )}
               </div>
             )
           })}
@@ -291,7 +339,7 @@ export default function Sheet({ c }: { c: Character }) {
             <div className="box-label">
               Hope
               <b>
-                {c.play.hope}/{MAX_HOPE}
+                {c.play.hope}/{d.hopeMax}
               </b>
             </div>
             <div className="vcard-body">
@@ -299,7 +347,7 @@ export default function Sheet({ c }: { c: Character }) {
                 kind="hope"
                 label="Hope"
                 value={c.play.hope}
-                max={MAX_HOPE}
+                max={d.hopeMax}
                 onChange={(hope) => play({ hope })}
               />
             </div>
@@ -491,6 +539,17 @@ export default function Sheet({ c }: { c: Character }) {
       <div className="sheet-cols">
         <section className="pane" id="pane-combat" data-pane="combat" aria-label="Combat">
           <div className="slots">
+            {d.canBeast && (
+              <BeastSlot
+                c={c}
+                d={d}
+                play={play}
+                roll={setAsk}
+                uses={uses}
+                shut={folded('beast')}
+                fold={() => fold('beast')}
+              />
+            )}
             <WeaponSlot
               slot="Primary"
               w={d.primary}
@@ -498,6 +557,7 @@ export default function Sheet({ c }: { c: Character }) {
               shut={short('primary')}
               fold={() => open('primary')}
               change={href.build(c.id, 'primary')}
+              roll={d.beast ? undefined : setAsk}
             />
             <WeaponSlot
               slot="Secondary"
@@ -506,6 +566,7 @@ export default function Sheet({ c }: { c: Character }) {
               shut={short('secondary')}
               fold={() => open('secondary')}
               change={href.build(c.id, 'secondary')}
+              roll={d.beast ? undefined : setAsk}
               empty={
                 d.primary?.burden === 'Two-Handed'
                   ? `${d.primary.name} takes both hands`
@@ -557,6 +618,21 @@ export default function Sheet({ c }: { c: Character }) {
               shut={folded(`card:${k.slug}`)}
               fold={() => fold(`card:${k.slug}`)}
             >
+              <Uses owner={`card:${k.slug}`} text={k.text} {...uses} />
+              {spellTrait && spellStat && /Spellcast Roll/i.test(k.text) && (
+                <button
+                  type="button"
+                  className="mini"
+                  onClick={() =>
+                    setAsk({
+                      label: `Spellcast: ${k.name}`,
+                      parts: [{ label: cap(spellTrait), value: spellStat.value }],
+                    })
+                  }
+                >
+                  Spellcast Roll
+                </button>
+              )}
               <button
                 type="button"
                 className="mini"
@@ -588,10 +664,12 @@ export default function Sheet({ c }: { c: Character }) {
                   <HandCard
                     key={k.slug}
                     card={k}
-                    shut={short(`vault:${k.slug}`)}
+                    shut={short(`vault:${k.slug}`) && !unchosen(k.slug)}
                     fold={() => open(`vault:${k.slug}`)}
                   >
-                    {full ? (
+                    {VAULT_FOR_GOOD.includes(k.slug) ? (
+                      <ForGood c={c} d={d} slug={k.slug} />
+                    ) : full ? (
                       <span className="hint">Loadout is full</span>
                     ) : k.recallCost === 0 ? (
                       <button type="button" className="mini" onClick={() => play({ vault: back })}>
@@ -640,7 +718,7 @@ export default function Sheet({ c }: { c: Character }) {
               shut={folded('class')}
               fold={() => fold('class')}
             >
-              <Features list={d.cls.classFeatures} />
+              <Features list={d.cls.classFeatures} uses={{ ...uses, owner: 'class' }} />
             </PlayCard>
           )}
           {d.cls && (
@@ -668,6 +746,7 @@ export default function Sheet({ c }: { c: Character }) {
               }
             >
               <Md text={d.cls.hopeFeature.text} />
+              <Uses owner="hope-feature" text={d.cls.hopeFeature.text} {...uses} />
             </PlayCard>
           )}
           {d.subclass &&
@@ -690,9 +769,54 @@ export default function Sheet({ c }: { c: Character }) {
                 shut={folded(`subclass-${sc.stage}`)}
                 fold={() => fold(`subclass-${sc.stage}`)}
               >
-                <Features list={sc.features} />
+                <Features list={sc.features} uses={{ ...uses, owner: `subclass:${sc.stage}` }} />
               </PlayCard>
             ))}
+          {d.multi && <h2 className="pane-head">Multiclass</h2>}
+          {d.multi && (
+            <PlayCard
+              color={`var(--domain-${d.multi.domain})`}
+              icons={[d.multi.domain]}
+              name={d.multi.cls.name}
+              href={`/classes/${d.multi.cls.slug}/`}
+              type={`Multiclass · ${cap(d.multi.domain)} cards to level ${Math.ceil(d.level / 2)}`}
+              page={d.multi.cls.source.page}
+              shut={folded('multi-class')}
+              fold={() => fold('multi-class')}
+            >
+              <Features list={d.multi.cls.classFeatures} uses={{ ...uses, owner: 'multi-class' }} />
+            </PlayCard>
+          )}
+          {d.multi && (
+            <PlayCard
+              color={`var(--domain-${d.multi.domain})`}
+              banner={{ label: 'Stage', value: 'I' }}
+              name={d.multi.subclass.name}
+              href={`/subclasses/${d.multi.subclass.slug}/`}
+              type="Multiclass subclass · Foundation"
+              badge={`Spellcast ${cap(d.multi.subclass.spellcastTrait ?? '')}`}
+              badgeTitle="This foundation's Spellcast trait: use either one when you make a Spellcast Roll"
+              page={d.multi.subclass.source.page}
+              shut={folded('multi-subclass')}
+              fold={() => fold('multi-subclass')}
+            >
+              <Features
+                list={d.multi.subclass.foundation}
+                uses={{ ...uses, owner: 'multi-subclass' }}
+              />
+            </PlayCard>
+          )}
+          {d.hasCompanion && (
+            <CompanionCard
+              c={c}
+              d={d}
+              play={play}
+              roll={setAsk}
+              uses={uses}
+              shut={folded('companion')}
+              fold={() => fold('companion')}
+            />
+          )}
           {d.ancestryFeatures.length > 0 && <h2 className="pane-head">Ancestry</h2>}
           {d.ancestryFeatures.length > 0 && (
             <PlayCard
@@ -715,6 +839,7 @@ export default function Sheet({ c }: { c: Character }) {
             >
               <Features
                 list={d.ancestryFeatures}
+                uses={{ ...uses, owner: 'ancestry' }}
                 from={
                   d.ancestries.length > 1
                     ? d.ancestries
@@ -757,7 +882,7 @@ export default function Sheet({ c }: { c: Character }) {
               shut={folded('community')}
               fold={() => fold('community')}
             >
-              <Features list={d.community.features} />
+              <Features list={d.community.features} uses={{ ...uses, owner: 'community' }} />
             </PlayCard>
           )}
           {(d.transformation || d.community || d.ancestryFeatures.length > 0) && (
@@ -824,7 +949,10 @@ export default function Sheet({ c }: { c: Character }) {
                 ) : undefined
               }
             >
-              <Features list={d.transformation.features} />
+              <Features
+                list={d.transformation.features}
+                uses={{ ...uses, owner: 'transformation' }}
+              />
               <details className="tip">
                 <summary>Questions</summary>
                 <Answers
@@ -868,6 +996,8 @@ export default function Sheet({ c }: { c: Character }) {
           </ECard>
         </section>
       </div>
+      <DiceTray c={c} d={d} ask={ask} setAsk={setAsk} mark={play} />
+      {resting && <RestDialog c={c} d={d} mark={play} close={() => setResting(false)} />}
     </div>
   )
 }
@@ -1055,10 +1185,13 @@ function ECard({
 export function Features({
   list,
   from,
+  uses,
 }: {
   list: { name: string; text: string }[]
   /** For Mixed Ancestry: which ancestry each feature came from. */
   from?: string[]
+  /** On the sheet: each feature's limited uses can be marked spent. */
+  uses?: { owner: string; used: string[]; toggle: (key: string) => void }
 }) {
   return (
     <div className="ecard-feats">
@@ -1072,6 +1205,14 @@ export function Features({
           <div key={f.name} className="feat">
             {from?.[i] && <span className="feat-from">{from[i]}</span>}
             <b>{f.name}.</b> <Md text={f.text} />
+            {uses && (
+              <Uses
+                owner={`${uses.owner}:${f.name}`}
+                text={f.text}
+                used={uses.used}
+                toggle={uses.toggle}
+              />
+            )}
           </div>
         ),
       )}
@@ -1124,6 +1265,7 @@ function ItemCard({
   fold,
   note,
   foot,
+  action,
   children,
 }: {
   kind: 'weapon' | 'armor'
@@ -1138,6 +1280,7 @@ function ItemCard({
   fold?: () => void
   note?: ReactNode
   foot?: ReactNode
+  action?: ReactNode
   children: ReactNode
 }) {
   return (
@@ -1156,6 +1299,7 @@ function ItemCard({
       fold={fold}
       note={note}
       foot={foot}
+      action={action}
     >
       {children}
     </PlayCard>
@@ -1172,6 +1316,7 @@ export function WeaponSlot({
   change,
   note,
   foot,
+  roll,
 }: {
   slot: string
   w: SheetWeapon | undefined
@@ -1182,6 +1327,8 @@ export function WeaponSlot({
   change?: string
   note?: ReactNode
   foot?: ReactNode
+  /** On the sheet: hands an attack with this weapon to the dice tray. */
+  roll?: (ask: RollAsk) => void
 }) {
   if (!w) return <EquipSlot slot={slot} change={change} empty={empty ?? 'Nothing equipped'} />
   const trait =
@@ -1230,6 +1377,28 @@ export function WeaponSlot({
         fold={fold}
         note={note}
         foot={foot}
+        action={
+          roll && (
+            <button
+              type="button"
+              className="mini pcard-roll"
+              onClick={() =>
+                roll({
+                  label: `${w.name} attack`,
+                  parts: [
+                    ...(mod && trait ? [{ label: cap(trait), value: mod.value }] : []),
+                    ...(w.attackBonus
+                      ? [{ label: w.feature?.name ?? 'Weapon', value: w.attackBonus }]
+                      : []),
+                  ],
+                  damage: { notation: w.damage, type: kind },
+                })
+              }
+            >
+              Attack
+            </button>
+          )
+        }
       >
         <p className="item-line">
           {slot} weapon{w.burden ? `, ${w.burden.toLowerCase()}` : ''}. Attack with{' '}
@@ -1395,5 +1564,58 @@ function Answers({
         <p className="muted">Nothing written yet.</p>
       )}
     </div>
+  )
+}
+
+/** A card that changed the sheet when taken: its choices, made here, last for good. */
+function ForGood({ c, d, slug }: { c: Character; d: Derived; slug: string }) {
+  const choose = (patch: Character['cardChoices']) =>
+    updateCharacter(c.id, (x) => ({ ...x, cardChoices: { ...x.cardChoices, ...patch } }))
+  const pick = <T,>(list: T[], item: T): T[] =>
+    list.includes(item) ? list.filter((x) => x !== item) : [...list, item].slice(-2)
+  if (slug === 'vitality') {
+    const mine = c.cardChoices?.vitality ?? []
+    return (
+      <span className="for-good">
+        <span className="hint">
+          In your vault for good. {mine.length < 2 ? `Choose ${2 - mine.length} more:` : 'Chosen:'}
+        </span>
+        {(Object.keys(VITALITY) as VitalityGain[]).map((k) => (
+          <button
+            key={k}
+            type="button"
+            className="facet"
+            aria-pressed={mine.includes(k)}
+            onClick={() => choose({ vitality: pick(mine, k) })}
+          >
+            {VITALITY[k]}
+          </button>
+        ))}
+      </span>
+    )
+  }
+  const mine = c.cardChoices?.craft ?? []
+  return (
+    <span className="for-good">
+      <span className="hint">
+        In your vault for good.{' '}
+        {mine.length === 0
+          ? 'Choose two Experiences for +2 each, or one for +3:'
+          : mine.length === 1
+            ? '+3 to one Experience:'
+            : '+2 to two Experiences:'}
+      </span>
+      {d.experiences.map((e) => (
+        <button
+          key={e.index}
+          type="button"
+          className="facet"
+          aria-pressed={mine.includes(e.index)}
+          onClick={() => choose({ craft: pick(mine, e.index) })}
+        >
+          {e.name} {signed(e.value)}
+        </button>
+      ))}
+    </span>
   )
 }
