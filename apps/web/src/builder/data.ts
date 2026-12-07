@@ -12,6 +12,7 @@ import consumablesJson from 'daggerheart-reference/data/consumables.json'
 import domainCardsJson from 'daggerheart-reference/data/domain-cards.json'
 import domainsJson from 'daggerheart-reference/data/domains.json'
 import subclassesJson from 'daggerheart-reference/data/subclasses.json'
+import transformationsJson from 'daggerheart-reference/data/transformations.json'
 import weaponsJson from 'daggerheart-reference/data/weapons.json'
 
 export type Class = Entity<'classes'>
@@ -21,6 +22,7 @@ export type Community = Entity<'communities'>
 export type DomainCard = Entity<'domain-cards'>
 export type Weapon = Entity<'weapons'>
 export type Armor = Entity<'armor'>
+export type Transformation = Entity<'transformations'>
 
 export const CLASSES = classesJson as unknown as Class[]
 export const SUBCLASSES = subclassesJson as unknown as Subclass[]
@@ -47,6 +49,8 @@ export const POTION_RULE = {
 export const DOMAIN_CARDS = domainCardsJson as unknown as DomainCard[]
 export const WEAPONS = weaponsJson as unknown as Weapon[]
 export const ARMOR = armorJson as unknown as Armor[]
+/** Optional cards held beside heritage (SRD 2.0 p.42): at most one per character. */
+export const TRANSFORMATIONS = transformationsJson as unknown as Transformation[]
 
 function index<T extends { slug: string }>(list: T[]): Map<string, T> {
   return new Map(list.map((e) => [e.slug, e]))
@@ -59,6 +63,7 @@ const BY = {
   cards: index(DOMAIN_CARDS),
   weapons: index(WEAPONS),
   armor: index(ARMOR),
+  transformations: index(TRANSFORMATIONS),
 }
 
 export const find = {
@@ -69,4 +74,5 @@ export const find = {
   card: (slug: string | null) => (slug ? BY.cards.get(slug) : undefined),
   weapon: (slug: string | null) => (slug ? BY.weapons.get(slug) : undefined),
   armor: (slug: string | null) => (slug ? BY.armor.get(slug) : undefined),
+  transformation: (slug: string | null) => (slug ? BY.transformations.get(slug) : undefined),
 }

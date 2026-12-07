@@ -209,11 +209,13 @@ const GLYPHS = {
   community: <path d="M2.5 10 10 3.2 17.5 10v7.300h-5v-4.600h-5v4.600h-5Z" />,
   experience: <path d="M5 2.500h10v15.200l-5-3.900-5 3.900Z" />,
   hope: <path d="M10 1.800 18.200 10 10 18.200 1.800 10Z" />,
+  transformation: <path d="M12.5 2.200a8 8 0 1 0 5.300 13.600A6.400 6.400 0 0 1 12.500 2.200Z" />,
 } as const
 
 /**
  * The one card frame. Everything a character holds is drawn with it: domain
- * cards, weapons, armor, the class, each subclass stage, ancestry, community.
+ * cards, weapons, armor, the class, each subclass stage, ancestry, community,
+ * transformation.
  * The header is the colour band and carries the whole identity of the card:
  * a banner number (level or tier), icons, the name, the kind of thing, a badge.
  * Below it the rules text, then one footer line: source, fine print, actions.
