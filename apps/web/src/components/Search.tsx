@@ -74,7 +74,11 @@ export default function Search() {
   return (
     <>
       <button type="button" className="search-button" onClick={open}>
-        Search <kbd>{mac ? '⌘K' : 'Ctrl K'}</kbd>
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <circle cx="6.75" cy="6.75" r="4.75" fill="none" stroke="currentColor" strokeWidth="2" />
+          <path d="m10.5 10.5 4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+        <span className="search-label">Search</span> <kbd>{mac ? '⌘K' : 'Ctrl K'}</kbd>
       </button>
       <dialog
         ref={dialog}

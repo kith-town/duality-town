@@ -6,6 +6,7 @@
 import type { Entity } from 'daggerheart-reference'
 import ancestriesJson from 'daggerheart-reference/data/ancestries.json'
 import armorJson from 'daggerheart-reference/data/armor.json'
+import beastformsJson from 'daggerheart-reference/data/beastforms.json'
 import classesJson from 'daggerheart-reference/data/classes.json'
 import communitiesJson from 'daggerheart-reference/data/communities.json'
 import consumablesJson from 'daggerheart-reference/data/consumables.json'
@@ -23,6 +24,7 @@ export type DomainCard = Entity<'domain-cards'>
 export type Weapon = Entity<'weapons'>
 export type Armor = Entity<'armor'>
 export type Transformation = Entity<'transformations'>
+export type Beastform = Entity<'beastforms'>
 
 export const CLASSES = classesJson as unknown as Class[]
 export const SUBCLASSES = subclassesJson as unknown as Subclass[]
@@ -51,6 +53,8 @@ export const WEAPONS = weaponsJson as unknown as Weapon[]
 export const ARMOR = armorJson as unknown as Armor[]
 /** Optional cards held beside heritage (SRD 2.0 p.42): at most one per character. */
 export const TRANSFORMATIONS = transformationsJson as unknown as Transformation[]
+/** The Druid's Beastform options (SRD 2.0 p.15-18), in the SRD's order. */
+export const BEASTFORMS = beastformsJson as unknown as Beastform[]
 
 function index<T extends { slug: string }>(list: T[]): Map<string, T> {
   return new Map(list.map((e) => [e.slug, e]))
@@ -64,6 +68,7 @@ const BY = {
   weapons: index(WEAPONS),
   armor: index(ARMOR),
   transformations: index(TRANSFORMATIONS),
+  beastforms: index(BEASTFORMS),
 }
 
 export const find = {
@@ -75,4 +80,5 @@ export const find = {
   weapon: (slug: string | null) => (slug ? BY.weapons.get(slug) : undefined),
   armor: (slug: string | null) => (slug ? BY.armor.get(slug) : undefined),
   transformation: (slug: string | null) => (slug ? BY.transformations.get(slug) : undefined),
+  beastform: (slug: string | null) => (slug ? BY.beastforms.get(slug) : undefined),
 }

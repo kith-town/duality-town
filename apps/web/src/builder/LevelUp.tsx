@@ -18,12 +18,15 @@ import {
   TRAITS,
   tierOf,
 } from './character'
+import { CLASSES, find, SUBCLASSES } from './data'
 import {
   advancementOptions,
   applyLevelUp,
   cardAllowed,
   cardPool,
   emptyLevelUp,
+  exchangeable,
+  exchangePool,
   levelUpProblems,
   lockedTraits,
   picksUsed,
@@ -251,6 +254,13 @@ export default function LevelUp({ c }: { c: Character }) {
                           ))}
                         </div>
                       )}
+                      {a.kind === 'multiclass' && (
+                        <MulticlassPick
+                          own={c.class}
+                          value={a.multiclass}
+                          set={(multiclass) => setAdv(i, { multiclass })}
+                        />
+                      )}
                       {a.kind === 'card' && (
                         <p className="pick-detail muted">
                           {a.card
@@ -297,17 +307,6 @@ export default function LevelUp({ c }: { c: Character }) {
                           <Track kind="dot" label="Slots used" value={o.used} max={o.slots} />
                         </li>
                       ))}
-                    {t >= 3 && (
-                      <li className="blocked">
-                        <button type="button" className="mini" disabled>
-                          Take
-                        </button>
-                        <span className="opt-gain">
-                          Multiclass<i> (uses both picks)</i>
-                        </span>
-                        <span className="opt-why">Not available in this builder yet</span>
-                      </li>
-                    )}
                   </ul>
                 </div>
               ))}
@@ -387,6 +386,58 @@ export default function LevelUp({ c }: { c: Character }) {
                       </HandCard>
                     )
                   })}
+              </div>
+              <div className="exchange">
+                <h3>
+                  Exchange a card{' '}
+                  <small>optional: one you hold for another of its level or lower</small>
+                </h3>
+                <label>
+                  Give up
+                  <select
+                    value={draft.exchange?.out ?? ''}
+                    onChange={(e) =>
+                      setDraft((x) => ({
+                        ...x,
+                        exchange: e.target.value ? { out: e.target.value, in: null } : null,
+                      }))
+                    }
+                  >
+                    <option value="">No exchange</option>
+                    {exchangeable(c).map((k) => (
+                      <option key={k.slug} value={k.slug}>
+                        {k.name} ({cap(k.domain)} {k.level})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {draft.exchange?.out && (
+                  <label>
+                    Take instead
+                    <select
+                      value={draft.exchange.in ?? ''}
+                      onChange={(e) =>
+                        setDraft((x) => ({
+                          ...x,
+                          exchange: { out: x.exchange?.out ?? null, in: e.target.value || null },
+                        }))
+                      }
+                    >
+                      <option value="">Choose a card</option>
+                      {exchangePool(c, draft, draft.exchange.out).map((k) => (
+                        <option key={k.slug} value={k.slug}>
+                          {k.name} ({cap(k.domain)} {k.level})
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                {draft.exchange?.in && (
+                  <HandCard
+                    card={find.card(draft.exchange.in) as NonNullable<ReturnType<typeof find.card>>}
+                    on
+                  />
+                )}
               </div>
             </div>
           </section>
@@ -495,5 +546,90 @@ function Head({ c, title, to }: { c: Character; title: string; to?: number }) {
         </span>
       )}
     </header>
+  )
+}
+
+/** The three choices a multiclass needs: the class, one of its domains, one of its subclasses. */
+function MulticlassPick({
+  own,
+  value,
+  set,
+}: {
+  own: string | null
+  value: Advancement['multiclass']
+  set: (value: NonNullable<Advancement['multiclass']>) => void
+}) {
+  const cls = find.class(value?.class ?? null)
+  const sub = find.subclass(value?.subclass ?? null)
+  return (
+    <div className="multi-pick">
+      <fieldset className="dice-opts">
+        <legend>Class</legend>
+        {CLASSES.filter((k) => k.slug !== own).map((k) => (
+          <button
+            key={k.slug}
+            type="button"
+            className="facet"
+            aria-pressed={cls?.slug === k.slug}
+            onClick={() => set({ class: k.slug, domain: null, subclass: null })}
+          >
+            {k.name}
+          </button>
+        ))}
+      </fieldset>
+      {cls && (
+        <fieldset className="dice-opts">
+          <legend>
+            Domain <small>cards at or below half your level</small>
+          </legend>
+          {cls.domains.map((x) => (
+            <button
+              key={x}
+              type="button"
+              className="facet"
+              aria-pressed={value?.domain === x}
+              onClick={() => set({ class: cls.slug, domain: x, subclass: value?.subclass ?? null })}
+            >
+              {cap(x)}
+            </button>
+          ))}
+        </fieldset>
+      )}
+      {cls && (
+        <fieldset className="dice-opts">
+          <legend>
+            Subclass <small>you take its foundation card</small>
+          </legend>
+          {SUBCLASSES.filter((x) => x.class === cls.slug).map((x) => (
+            <button
+              key={x.slug}
+              type="button"
+              className="facet"
+              aria-pressed={sub?.slug === x.slug}
+              onClick={() =>
+                set({ class: cls.slug, domain: value?.domain ?? null, subclass: x.slug })
+              }
+            >
+              {x.name}
+            </button>
+          ))}
+        </fieldset>
+      )}
+      {cls && (
+        <div className="multi-gain">
+          {cls.classFeatures.map((f) => (
+            <p key={f.name}>
+              <b>{f.name}.</b> {f.text.replace(/\*\*|\*/g, '').split('\n')[0]}
+            </p>
+          ))}
+          {sub?.foundation.map((f) => (
+            <p key={f.name}>
+              <b>{f.name}</b> <i>({sub.name})</i>
+              <b>.</b> {f.text.replace(/\*\*|\*/g, '').split('\n')[0]}
+            </p>
+          ))}
+        </div>
+      )}
+    </div>
   )
 }

@@ -27,13 +27,32 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   the sheet (`#/c/<id>`). Characters are saved in the browser's localStorage (`store.ts`)
   and, signed in, in the account (`sync.ts`, below). A character stores only choices and table state. `character.ts` derives
   Evasion, thresholds, slots and the rest from the SRD data, keeps the parts of each sum for the
-  tooltip, and is the only place a rule is written. Levels are a list of level-ups (`leveling.ts` checks a draft and appends it); multiclassing and
-  cards that change the sheet when chosen are not built. Everything a character holds is drawn with one card frame (`PlayCard` in `marks.tsx`): domain
+  tooltip, and is the only place a rule is written. Levels are a list of level-ups (`leveling.ts` checks a draft and appends it); multiclassing is an
+  advancement from level 5 (`multiclassOf`), a level can exchange one held card (`LevelUp.exchange`,
+  `ownedCards`), and the two cards that change the sheet when taken, Vitality and Master of the
+  Craft, keep their choices in `Character.cardChoices` and stay in the vault. Everything a character holds is drawn with one card frame (`PlayCard` in `marks.tsx`): domain
   cards, weapons, armor, the class, each subclass stage, ancestry and community. The colour header
   carries the card's identity; Shortform is the header alone (the default for weapons, armor and
   vault cards), Full adds the text. The symbols (`marks.tsx`) give
   each resource one shape: Hope a diamond, a Hit Point a rounded square, Stress a slanted box, an
   Armor Slot a shield, Proficiency a dot, gold a coin. Styles are in `builder/builder.css`.
+  The sheet rolls its own dice (`Dice.tsx`, rules in `rolls.ts`): a trait, a weapon's Attack or a
+  card's Spellcast Roll opens one tray that shows the modifier's parts, takes an Experience for a
+  Hope, advantage and "reaction roll", rolls the Duality Dice with `@randsum/daggerheart` and marks
+  the Hope gained or Stress cleared as one undoable step; damage (`@randsum/roller`) adds the
+  critical's extra. The session's last twenty rolls sit in sessionStorage, never in the character.
+  Rests (`Rest.tsx`, rules in `rests.ts`, SRD p.52): the sheet's Rest button opens one dialog for a
+  short or long rest and its two downtime moves, rolls what a move clears and marks it as one
+  undoable step. A feature whose text names a limit ("once per rest", "per long rest", "per
+  session") gets a mark to press when used; spent marks are `play.used`, a rest clears the ones it
+  refreshes, and `play.shortRests` makes the rest after three short ones a long one.
+  Beastform and the Ranger's companion (`Wild.tsx`, rules in `wilds.ts`, SRD p.14-22): a Druid's
+  form is `play.beastform` (with `beastBase` for a Legendary or Mythic Beast and `beastTrait` for
+  Evolution), and `derive` adds its trait bonus, Evasion and attack; marking the last Hit Point
+  drops it. A Beastbound Ranger's companion is `Character.companion` (name, attack, Experiences,
+  training options) with its Stress in `play.companionStress`; one training option is earned per
+  level plus the subclass's own, and Light in the Dark makes `hopeMax` seven. The hybrids' chosen
+  advantages and features are not tracked.
   The sheet's Artwork card (`Artwork.tsx`, `portrait.ts`) takes the player's own picture, scaled
   and re-encoded in the browser (WebP, EXIF dropped). Signed in it goes to R2
   (`/api/portraits/`, `server/portraits.ts`) and the character holds its key; signed out a
@@ -66,7 +85,13 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   site's `/bot/` page lists the commands from `apps/web/src/generated/discordCommands.ts`, which the bot
   generates (`gen:command-list`) and a test keeps current.
 - **Gates** (`tools/check.ts`): biome, typecheck, reference validation, no tracked rules text,
-  tests, build, and a parse of the built `/sw.js`. `bun run check`, pre-push (`--fast`) and CI run the one list.
+  tests, build, a parse of the built `/sw.js`, and the Playwright specs (`apps/web/e2e`, run on
+  the built Worker in CI, on a desktop and a phone). `bun run check`, pre-push (`--fast`) and CI
+  run the one list.
+- **Themes:** light and dark share one set of tokens (`styles/global.css`); a colour that sits
+  under light text is `--band`, the text on it `--on-band`, a box's line `--frame`, a link
+  `--link`. `<html data-theme>` is set before the first paint (Base.astro); print is always light.
+  Touch sizes (40px) are `styles/touch.css`.
 
 ## Design
 
@@ -91,8 +116,11 @@ masks (`.domain-icon`) recoloured with the `--domain-*` tokens.
 - **`SHARED` is the D1 database `dh-shared`**: `accounts`, `sessions`, `characters`
   (`apps/web/migrations/*.sql`, applied by the deploy before the Worker ships).
 - **`PORTRAITS` is the R2 bucket `dh-portraits`**: character artwork, one file per upload under a
-  fresh UUID key, served back with a year's cache. Nothing deletes a file no character holds yet
-  (as on salvageunion.io). The bucket must exist before a deploy that carries the binding.
+  fresh UUID key, served back with a year's cache. A file is deleted when its account lets go of
+  it: a save that replaces the picture, a deleted character, a deleted account. One that another
+  of the account's characters names, or that another account uploaded, stays
+  (`server/portraits.ts`, `dropPortraits`). Files uploaded before this rule are not swept. The
+  bucket must exist before a deploy that carries the binding.
 - **Characters stay local-first.** The builder reads and writes the browser's copy; for someone
   signed in, `builder/sync.ts` merges it with the account's on sign-in (newest edit of each
   character wins) and sends every later save. Signed out, nothing leaves the browser.

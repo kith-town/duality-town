@@ -21,6 +21,19 @@
   --plum-tint: #c5bbda;
   --gold: #e8c36a;
   --teal: #0f6b70;
+  /* Roles that differ between light and dark (the dark values are below). In
+     light they are the palette above. --band fills the strips and bars that
+     carry light text (--on-band); --frame is the line round a box; --shade
+     darkens a colour to make a card's head; --link is a link and the focus ring. */
+  --band: #2e2147;
+  --frame: #2e2147;
+  --on-band: #fffdf8;
+  --shade: #241a33;
+  --link: #0f6b70;
+  /* Text on gold: dark in both themes. */
+  --on-gold: #241a33;
+  /* Text on --plum-tint: plum in both themes. */
+  --on-tint: #2e2147;
 
   --domain-arcana: #7b4fd6;
   --domain-blade: #c4372f;
@@ -45,6 +58,32 @@
   color-scheme: light;
 }
 
+/* Dark: the same sheet by lamplight. Deep plum paper, the bands a step lighter
+   than the page, the ink a pale lavender. Set on <html> by the head script in
+   Base.astro, from the reader's choice or else the system's; print stays light. */
+@media screen {
+  :root[data-theme="dark"] {
+    --page: #16111d;
+    --page-grain: none;
+    --paper: #1e1828;
+    --paper-raised: #251e31;
+    --paper-sunk: #1a1522;
+    --rule: #3b3249;
+    --ink: #eee8f5;
+    --ink-soft: #d5cde2;
+    --ink-muted: #a99fba;
+    --plum: #cdbcf2;
+    --plum-tint: #c5bbda;
+    --band: #3b2b5e;
+    --frame: #54437e;
+    --on-band: #fffdf8;
+    --shade: #241a33;
+    --link: #62c6cb;
+    --domain-dread: #7a68ad;
+    color-scheme: dark;
+  }
+}
+
 * {
   box-sizing: border-box;
 }
@@ -62,7 +101,7 @@ body {
 }
 ::selection {
   background: var(--gold);
-  color: var(--ink);
+  color: var(--on-gold);
 }
 p {
   margin-block: 0.5rem;
@@ -73,7 +112,7 @@ dd {
   text-wrap: pretty;
 }
 a {
-  color: var(--teal);
+  color: var(--link);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.15em;
 }
@@ -99,7 +138,7 @@ h3 {
 /* Keyboard focus: teal on paper, gold on plum. `:where` keeps this the weakest rule,
    so a component that draws its own ring still does. */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--teal);
+  outline: 2px solid var(--link);
   outline-offset: 2px;
 }
 :where(a):focus-visible {
@@ -141,14 +180,14 @@ h3 {
 
 /* Box: 2px plum border, plum header strip with an uppercase label. */
 .box {
-  border: 2px solid var(--plum);
+  border: 2px solid var(--frame);
   border-radius: var(--radius);
   background: var(--paper-raised);
   overflow: hidden;
 }
 .box > .box-label {
-  background: var(--plum);
-  color: var(--paper-raised);
+  background: var(--band);
+  color: var(--on-band);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -157,7 +196,7 @@ h3 {
 }
 .box.hope > .box-label {
   background: var(--gold);
-  color: var(--plum);
+  color: var(--on-gold);
 }
 
 /* A Domain icon, recoloured by mask: <span class="domain-icon" style="--icon:url(/domains/sage.png);--domain:var(--domain-sage)"> */
@@ -236,8 +275,8 @@ kbd {
 }
 .ribbon {
   display: inline-block;
-  background: var(--plum);
-  color: var(--paper-raised);
+  background: var(--band);
+  color: var(--on-band);
   padding: 0.3rem 2rem;
   clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 0 100%, 12px 50%);
   font-size: 1.1rem;
@@ -273,8 +312,8 @@ kbd {
 }
 .md th,
 .table-wrap thead th {
-  background: var(--plum);
-  color: var(--paper-raised);
+  background: var(--band);
+  color: var(--on-band);
   font-size: 0.68rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -300,7 +339,7 @@ kbd {
     top: 0;
     z-index: 1;
     /* Covers the hairline above the row, where scrolling text would show through. */
-    box-shadow: 0 -1px 0 var(--plum);
+    box-shadow: 0 -1px 0 var(--frame);
   }
 }
 
@@ -329,11 +368,11 @@ kbd {
 }
 .tag-action {
   background: var(--gold);
-  color: var(--plum);
+  color: var(--on-gold);
 }
 .tag-reaction {
   background: var(--plum-tint);
-  color: var(--plum);
+  color: var(--on-tint);
 }
 
 /* Lists */
@@ -341,7 +380,7 @@ kbd {
   width: min(100%, 20rem);
   min-height: 36px;
   padding: 0.35rem 0.65rem;
-  border: 2px solid var(--plum);
+  border: 2px solid var(--frame);
   border-radius: 6px;
   background: var(--paper-raised);
   font: inherit;
@@ -356,7 +395,7 @@ kbd {
 }
 .tiles li {
   background: var(--paper-raised);
-  border: 2px solid var(--plum);
+  border: 2px solid var(--frame);
   border-radius: var(--radius);
   padding: 0.6rem 0.8rem;
   display: grid;
@@ -454,8 +493,8 @@ a.chip:hover {
   justify-items: center;
   width: 2.4rem;
   padding: 0.2rem 0 0.55rem;
-  background: var(--plum);
-  color: var(--paper-raised);
+  background: var(--band);
+  color: var(--on-band);
   font-family: var(--font-heading);
   font-size: 1.35rem;
   line-height: 1;
@@ -483,7 +522,7 @@ a.chip:hover {
   font-family: var(--font-heading);
   font-size: 1.05rem;
   line-height: 1.2;
-  box-shadow: 0 0 0 2px var(--plum);
+  box-shadow: 0 0 0 2px var(--frame);
 }
 .dcard-recall .bolt {
   width: 0.55em;
@@ -548,7 +587,7 @@ a.chip:hover {
   margin: 0.75rem 0;
 }
 .stats > div {
-  border: 2px solid var(--plum);
+  border: 2px solid var(--frame);
   border-radius: 10px 10px 24px 24px;
   background: var(--paper-raised);
   padding: 0.4rem 0.9rem 0.6rem;
@@ -603,7 +642,7 @@ a.chip:hover {
 }
 .shield {
   flex: 1;
-  border: 2px solid var(--plum);
+  border: 2px solid var(--frame);
   border-radius: 10px 10px 40px 40px;
   background: var(--paper-raised);
   text-align: center;
@@ -665,12 +704,15 @@ a.chip:hover {
   margin-left: auto;
 }
 .search-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   min-height: 34px;
   padding: 0.2rem 0.75rem;
   border: 1.5px solid var(--plum-tint);
   border-radius: 6px;
   background: transparent;
-  color: var(--paper-raised);
+  color: var(--on-band);
   font: inherit;
   font-size: 0.85rem;
   font-weight: 600;
@@ -692,6 +734,10 @@ a.chip:hover {
 .search-button kbd {
   margin-left: 0.2rem;
 }
+/* The glass shows only where the word cannot: the smallest phones, below. */
+.search-button svg {
+  display: none;
+}
 /* Phone: no keyboard to press ⌘K on, and the row is short of room. */
 @media (max-width: 40rem) {
   .search-button {
@@ -701,12 +747,31 @@ a.chip:hover {
     display: none;
   }
 }
+/* The smallest phones: a square glass, so the lockup, search and account share one row. */
+@media (max-width: 22.5rem) {
+  .search-button {
+    min-width: 40px;
+    justify-content: center;
+    padding-inline: 0;
+  }
+  .search-button svg {
+    display: block;
+  }
+  .search-button .search-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 .search-dialog {
   width: min(40rem, 92vw);
   max-height: 80dvh;
   margin-top: 10vh;
   padding: 0;
-  border: 2px solid var(--plum);
+  border: 2px solid var(--frame);
   border-radius: var(--radius);
   background: var(--paper-raised);
   color: var(--ink);
@@ -744,7 +809,7 @@ a.chip:hover {
 .search-field {
   display: flex;
   align-items: center;
-  border-bottom: 2px solid var(--plum);
+  border-bottom: 2px solid var(--frame);
 }
 .search-dialog input {
   flex: 1;
@@ -759,7 +824,7 @@ a.chip:hover {
 }
 /* The dialog sits in the header's markup but is paper: its rings are teal again. */
 .search-dialog :focus-visible {
-  outline-color: var(--teal);
+  outline-color: var(--link);
 }
 /* The field is the dialog's whole top edge: its ring is drawn inside it. */
 .search-dialog input:focus-visible {
@@ -816,7 +881,7 @@ a.chip:hover {
   color: var(--ink);
 }
 .search-dialog li a:hover {
-  background: rgb(234 226 208 / 0.5);
+  background: color-mix(in srgb, var(--paper-sunk) 50%, transparent);
 }
 /* The row Enter opens: marked by a bar as well as a tint. */
 .search-dialog li.active a {
@@ -873,7 +938,7 @@ a.chip:hover {
   gap: 0.25rem;
   min-height: 30px;
   padding: 0.1rem 0.6rem;
-  border: 1.5px solid var(--domain, var(--plum));
+  border: 1.5px solid var(--domain, var(--frame));
   border-radius: 999px;
   background: var(--paper-raised);
   color: var(--ink);
@@ -890,8 +955,8 @@ a.chip:hover {
   height: 1.1em;
 }
 .facet[aria-pressed="true"] {
-  background: var(--domain, var(--plum));
-  color: var(--paper-raised);
+  background: var(--domain, var(--band));
+  color: var(--on-band);
 }
 .facet[aria-pressed="true"] .domain-icon {
   background: var(--paper-raised);
@@ -955,7 +1020,7 @@ table.list th.name a:hover {
   text-decoration: underline;
 }
 table.list tbody tr:nth-child(even) {
-  background: rgb(234 226 208 / 0.35);
+  background: color-mix(in srgb, var(--paper-sunk) 35%, transparent);
 }
 table.list tbody tr:hover {
   background: rgb(232 195 106 / 0.18);
@@ -970,7 +1035,7 @@ table.list tbody.group th {
   letter-spacing: 0;
 }
 table.list tbody.group + tbody.group {
-  border-top: 2px solid var(--plum);
+  border-top: 2px solid var(--frame);
 }
 .num {
   text-align: right !important;
@@ -999,13 +1064,13 @@ td.clamp {
 }
 .type-solo,
 .type-leader {
-  background: var(--plum);
-  color: var(--paper-raised);
+  background: var(--band);
+  color: var(--on-band);
 }
 .type-minion,
 .type-horde {
   background: var(--plum-tint);
-  color: var(--plum);
+  color: var(--on-tint);
 }
 .empty-note {
   color: var(--ink-muted);
@@ -1059,7 +1124,7 @@ td.clamp {
 .entries .entry-feats {
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--teal);
+  color: var(--link);
 }
 .domains-list li {
   border-top: 3px solid var(--domain);
@@ -1123,7 +1188,7 @@ html[data-card-view="cards"] .view-rows {
 }
 .view-toggle {
   display: inline-flex;
-  border: 2px solid var(--plum);
+  border: 2px solid var(--frame);
   border-radius: 6px;
   overflow: hidden;
 }
@@ -1139,14 +1204,14 @@ html[data-card-view="cards"] .view-rows {
   cursor: pointer;
 }
 .view-toggle button + button {
-  border-left: 2px solid var(--plum);
+  border-left: 2px solid var(--frame);
 }
 .view-toggle button:hover:not([aria-pressed="true"]) {
   background: var(--paper-sunk);
 }
 .view-toggle button[aria-pressed="true"] {
-  background: var(--plum);
-  color: var(--paper-raised);
+  background: var(--band);
+  color: var(--on-band);
 }
 
 /* Domain cards: Deck lays the cards out by level instead of by domain */
