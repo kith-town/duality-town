@@ -6,8 +6,8 @@
  * Hit Points, Stress, Armor Slots, Hope), beside the Experiences and the
  * character's artwork; then one card per thing the character
  * owns: each weapon, the armor, the class, each subclass card, ancestry,
- * community and each domain card in the loadout. A card here is the same object
- * as on its reference page: same strip, same badges, same link.
+ * community, a transformation and each domain card in the loadout. A card here
+ * is the same object as on its reference page: same strip, same badges, same link.
  */
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Artwork } from './Artwork'
@@ -17,6 +17,7 @@ import {
   CONDITIONS,
   type Derived,
   derive,
+  MAX_FEED,
   MAX_HOPE,
   MAX_LEVEL,
   MAX_LOADOUT,
@@ -63,6 +64,7 @@ const MARKED = [
   'gold',
   'inventory',
   'spent',
+  'feed',
 ] as const
 type Marks = Pick<Play, (typeof MARKED)[number]>
 const marksOf = (p: Play): Marks =>
@@ -543,7 +545,7 @@ export default function Sheet({ c }: { c: Character }) {
             Loadout
             <span className="stat-label">
               <b>
-                {d.loadout.length}/{MAX_LOADOUT}
+                {d.loadout.length}/{d.loadoutMax}
               </b>{' '}
               cards in hand
             </span>
@@ -564,10 +566,10 @@ export default function Sheet({ c }: { c: Character }) {
               </button>
             </HandCard>
           ))}
-          {d.loadout.length < MAX_LOADOUT && (
+          {d.loadout.length < d.loadoutMax && (
             <p className="hand-empty">
-              {MAX_LOADOUT - d.loadout.length} open{' '}
-              {MAX_LOADOUT - d.loadout.length === 1 ? 'slot' : 'slots'}
+              {d.loadoutMax - d.loadout.length} open{' '}
+              {d.loadoutMax - d.loadout.length === 1 ? 'slot' : 'slots'}
             </p>
           )}
           {d.vault.length > 0 && (
@@ -579,7 +581,7 @@ export default function Sheet({ c }: { c: Character }) {
                 </span>
               </h2>
               {d.vault.map((k) => {
-                const full = d.loadout.length >= MAX_LOADOUT
+                const full = d.loadout.length >= d.loadoutMax
                 const stressLeft = d.stress.value - c.play.stress
                 const back = c.play.vault.filter((s) => s !== k.slug)
                 return (
@@ -713,8 +715,34 @@ export default function Sheet({ c }: { c: Character }) {
             >
               <Features
                 list={d.ancestryFeatures}
-                from={d.ancestries.length > 1 ? d.ancestries.map((x) => x.name) : undefined}
+                from={
+                  d.ancestries.length > 1
+                    ? d.ancestries
+                        .map((x) => x.name)
+                        .filter((_, i) => !d.skinDeepAside || i !== d.skinDeepAside.index)
+                    : undefined
+                }
               />
+              {d.skinDeepAside && (
+                <p className="item-line">
+                  <b>Only Skin Deep:</b> {d.skinDeepAside.feature.name} is set aside.{' '}
+                  <button
+                    type="button"
+                    className="mini"
+                    onClick={() =>
+                      updateCharacter(c.id, (x) => ({
+                        ...x,
+                        skinDeep: d.skinDeepAside?.index ?? 0,
+                      }))
+                    }
+                  >
+                    Use it instead (downtime move)
+                  </button>{' '}
+                  <a className="mini" href={href.build(c.id, 'ancestry')}>
+                    Change shape
+                  </a>
+                </p>
+              )}
             </PlayCard>
           )}
           {d.community && <h2 className="pane-head">Community</h2>}
@@ -731,6 +759,90 @@ export default function Sheet({ c }: { c: Character }) {
             >
               <Features list={d.community.features} />
             </PlayCard>
+          )}
+          {(d.transformation || d.community || d.ancestryFeatures.length > 0) && (
+            <h2 className="pane-head">
+              Transformation
+              <a className="stat-label" href={href.build(c.id, 'transformation')}>
+                {d.transformation ? 'Change' : 'Add'}
+              </a>
+            </h2>
+          )}
+          {d.transformation ? (
+            <PlayCard
+              color="var(--kind-heritage)"
+              glyph="transformation"
+              name={d.transformation.name}
+              href={`/transformations/${d.transformation.slug}/`}
+              type="Transformation"
+              page={d.transformation.source.page}
+              shut={folded('transformation')}
+              fold={() => fold('transformation')}
+              foot={
+                d.transformation.slug === 'vampire' ? (
+                  <span className="feed">
+                    <Track
+                      kind="dot"
+                      label="Feed tokens"
+                      value={c.play.feed}
+                      max={MAX_FEED}
+                      onChange={(feed) => play({ feed })}
+                    />
+                    <span>
+                      <b>
+                        {c.play.feed}/{MAX_FEED}
+                      </b>{' '}
+                      tokens
+                      {c.play.feed === 0 && ': disadvantage on action and reaction rolls'}
+                    </span>
+                    <button
+                      type="button"
+                      className="mini"
+                      disabled={c.play.feed === 0}
+                      onClick={() => play({ feed: c.play.feed - 1 })}
+                    >
+                      Spend: Fear Die d20
+                    </button>
+                  </span>
+                ) : d.transformation.slug === 'reanimated' ? (
+                  <span className="feed">
+                    <span>
+                      Loadout limit{' '}
+                      <b>
+                        {d.loadoutMax}/{MAX_LOADOUT}
+                      </b>
+                    </span>
+                    <button
+                      type="button"
+                      className="mini"
+                      disabled={d.loadoutMax >= MAX_LOADOUT}
+                      onClick={() => quiet({ loadoutMax: d.loadoutMax + 1 })}
+                    >
+                      Raise by one (downtime move)
+                    </button>
+                  </span>
+                ) : undefined
+              }
+            >
+              <Features list={d.transformation.features} />
+              <details className="tip">
+                <summary>Questions</summary>
+                <Answers
+                  questions={d.transformation.questions}
+                  answers={c.transformationAnswers}
+                  all
+                />
+                <a className="mini" href={href.build(c.id, 'transformation')}>
+                  Answer in the builder
+                </a>
+              </details>
+            </PlayCard>
+          ) : (
+            (d.community || d.ancestryFeatures.length > 0) && (
+              <p className="hand-empty">
+                None. Your GM may offer one at creation or grant one in play.
+              </p>
+            )
           )}
           {!d.cls && !d.community && !d.ancestryFeatures.length && (
             <p className="muted">Class and heritage cards appear here as you choose them.</p>
@@ -1092,7 +1204,11 @@ export function WeaponSlot({
         badge={
           <Calc
             end
-            lines={[`${w.dice} on the weapon`, `Proficiency ${d.proficiency} multiplies the dice`]}
+            lines={[
+              `${w.dice} on the weapon`,
+              `Proficiency ${d.proficiency} multiplies the dice`,
+              ...(d.rollBonus ? [`${signed(d.rollBonus)} Gifted`] : []),
+            ]}
             total={w.damage}
           >
             {w.damage} <small>{kind}</small>
@@ -1242,10 +1358,19 @@ function Inventory({ c, d, play }: { c: Character; d: Derived; play: PlayFn }) {
   )
 }
 
-function Answers({ questions, answers }: { questions: string[] | undefined; answers: string[] }) {
+function Answers({
+  questions,
+  answers,
+  all,
+}: {
+  questions: string[] | undefined
+  answers: string[]
+  /** Show the questions not yet answered too. */
+  all?: boolean
+}) {
   const rows = (questions ?? [])
     .map((q, i) => [q, (answers[i] ?? '').trim()] as const)
-    .filter(([, a]) => a)
+    .filter(([, a]) => all || a)
   return (
     <div className="answers">
       {rows.length ? (

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import {
+  addFlat,
   type Character,
   clampPlay,
   classItems,
@@ -13,6 +14,7 @@ import {
   setClass,
   setPrimary,
   setTrait,
+  setTransformation,
   stepsDone,
   suggestTraits,
   TRAIT_POOL,
@@ -20,6 +22,7 @@ import {
   traitsLeft,
   UNARMED,
   UNARMORED,
+  upgrade,
 } from '../character'
 import { DOMAIN_CARDS, find, WEAPONS } from '../data'
 import {
@@ -391,5 +394,84 @@ describe('suggested traits', () => {
 
   test('a feature named for something else adds no trait', () => {
     expect(suggestTraits(build({ class: 'warlock' })).reasons.strength).toEqual([])
+  })
+})
+
+describe('transformations', () => {
+  test('a new character has none, and an older save gains the empty field', () => {
+    expect(newCharacter('t').transformation).toBeNull()
+    const old = { ...newCharacter('t') } as Partial<Character>
+    delete old.transformation
+    expect(upgrade(old as Character).transformation).toBeNull()
+  })
+
+  test('the sheet holds the card taken, with its SRD page', () => {
+    const d = derive(build({ transformation: 'vampire' }))
+    expect(d.transformation?.name).toBe('Vampire')
+    expect(d.transformation?.features.map((f) => f.name)).toEqual(['Fangs', 'Feed'])
+    expect(d.transformation?.source.page).toBe(45)
+  })
+
+  test('it sits outside the loadout of five', () => {
+    const d = derive(build({ transformation: 'werewolf' }))
+    expect(d.loadout).toEqual([])
+  })
+
+  test('a new transformation clears what the old one held', () => {
+    let c = build({ transformation: 'vampire', transformationAnswers: ['Mira'] })
+    c = { ...c, play: { ...c.play, feed: 4 } }
+    c = setTransformation(c, 'ghost')
+    expect(c.transformationAnswers).toEqual([])
+    expect(c.play.feed).toBe(0)
+  })
+
+  test('Feed holds at most six tokens', () => {
+    const c = build({ transformation: 'vampire' })
+    expect(clampPlay({ ...c, play: { ...c.play, feed: 9 } }).play.feed).toBe(6)
+  })
+
+  test('Reanimated starts the loadout at one card; the rest go to the vault', () => {
+    const cards = DOMAIN_CARDS.filter((k) => k.domain === 'midnight' && k.level === 1)
+      .slice(0, 2)
+      .map((k) => k.slug)
+    const c = clampPlay(setTransformation(build({ class: 'rogue', cards }), 'reanimated'))
+    expect(c.play.loadoutMax).toBe(1)
+    const d = derive(c)
+    expect(d.loadoutMax).toBe(1)
+    expect(d.loadout.length).toBe(1)
+    expect(d.vault.length).toBe(1)
+    expect(derive(setTransformation(c, null)).loadoutMax).toBe(5)
+  })
+
+  test('a Shapeshifter keeps one ancestry feature, and only its bonus counts', () => {
+    const base = build({ class: 'rogue', ancestry: 'simiah' })
+    const nimbleFirst = derive(base).ancestryFeatures.map((f) => f.name)
+    const c = setTransformation(base, 'shapeshifter')
+    const nimble = nimbleFirst.indexOf('Nimble')
+    const kept = derive({ ...c, skinDeep: nimble })
+    expect(kept.ancestryFeatures.map((f) => f.name)).toEqual(['Nimble'])
+    expect(kept.skinDeepAside?.index).toBe(1 - nimble)
+    const without = derive({ ...c, skinDeep: 1 - nimble })
+    expect((kept.evasion?.value ?? 0) - (without.evasion?.value ?? 0)).toBe(1)
+  })
+
+  test('a Demigod adds 1 to trait rolls and to damage, not to Evasion', () => {
+    const base = build({
+      class: 'rogue',
+      primary: 'dagger',
+      traits: { ...build({}).traits, agility: 2 },
+    })
+    const plain = derive(base)
+    const god = derive({ ...base, transformation: 'demigod' })
+    expect(god.traits.agility?.value).toBe(3)
+    expect(god.evasion?.value).toBe(plain.evasion?.value)
+    expect(god.primary?.damage).toBe(addFlat(plain.primary?.damage ?? '', 1))
+  })
+
+  test('a flat bonus joins the one the dice already have', () => {
+    expect(addFlat('d8+1', 1)).toBe('d8+2')
+    expect(addFlat('2d10', 1)).toBe('2d10+1')
+    expect(addFlat('d6−1', 1)).toBe('d6')
+    expect(addFlat('d8+d6', 1)).toBe('d8+d6+1')
   })
 })
