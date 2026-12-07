@@ -4,7 +4,9 @@
   // Workers Builds (tools/workers-builds.ts). The Astro adapter writes the
   // built config to dist/server/wrangler.json, which deploy uses.
   "name": "duality-town",
-  "main": "@astrojs/cloudflare/entrypoints/server",
+  // The adapter's handler, wrapped so the Worker also exports the table rooms
+  // and serves their sockets (src/worker.ts).
+  "main": "src/worker.ts",
   "compatibility_date": "2026-07-13",
   "compatibility_flags": ["nodejs_compat"],
   "assets": { "directory": "./dist/client", "binding": "ASSETS" },
@@ -48,8 +50,17 @@
   // SESSION: the KV namespace the Astro adapter asks for. Pinned to the
   // namespace wrangler provisioned on the first deploy, so a deploy never tries
   // to create it again (it did, and failed, after a version without the binding).
-  "kv_namespaces": [{ "binding": "SESSION", "id": "7553cb1ada024822a5b0b303bb4d262f" }]
+  "kv_namespaces": [{ "binding": "SESSION", "id": "7553cb1ada024822a5b0b303bb4d262f" }],
 
-  // Later, for Campaign (docs/PLAN.md): Durable Object rooms, R2 for backups, and the
-  // `previews` block so a Preview never touches production data.
+  // The live tables' rooms (docs/adr/004-live-table.md, src/server/table/),
+  // SQLite Durable Objects reached through `exports` from `cloudflare:workers`,
+  // as salvageunion.io's rooms, so no `durable_objects` binding is needed.
+  // A class is retired with a `deleted` tombstone, which drops every table's
+  // data: never without Jrvs's go.
+  "exports": {
+    "TableRoom": { "type": "durable-object", "storage": "sqlite" }
+  }
+
+  // Later (docs/PLAN.md): R2 for room backups, and the `previews` block so a
+  // Preview never touches production data.
 }

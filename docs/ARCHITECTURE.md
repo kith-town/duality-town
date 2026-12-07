@@ -81,6 +81,12 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   (`encounter.ts`) is the SRD's Battle Points (p.94), adjustments that follow from the roster are
   applied automatically, and countdowns follow p.91. It reuses the Builder's card frame
   (`PlayCard`), marks and section headers; its own styles are `campaigns/campaigns.css`.
+- **Live table** ([ADR-004](adr/004-live-table.md), `campaigns/LiveTable.tsx`, `src/table/`,
+  `src/server/table/`): a GM opens a campaign's table and shares an invite (`#/join/<invite>`);
+  signed-in players take a seat (`#/t/<id>`) and bring a Builder character. One SQLite Durable
+  Object per table (`TableRoom`) holds Fear, countdowns and the characters, and answers every
+  change with a snapshot over hibernating WebSockets; D1 (`live_tables`, `table_seats`) says who
+  may connect. The campaign itself stays the GM's, local-first.
 - **Offline and install** (`apps/web/src/pwa`, `public/manifest.webmanifest`): a hand-written
   service worker, written into `/sw.js` by `src/pages/sw.js.ts` with the build time as its version.
   Pages are network-first (offline, or after four seconds of a stalled connection: the copy last
@@ -127,6 +133,9 @@ masks (`.domain-icon`) recoloured with the `--domain-*` tokens.
   `src/pages/api/characters/[...path].ts`) that hand the request to a plain function of
   `(Request, Sql)`, so the logic is tested on `bun:sqlite` with every migration applied
   (`server/__tests__/db.ts`). Bindings come from `cloudflare:workers`. Addresses end in a slash.
+- **`TableRoom` is a SQLite Durable Object** declared in `wrangler.jsonc`'s `exports` (no binding);
+  `src/worker.ts` is the Worker's `main`: the adapter's handler, the room class, and the tables'
+  sockets served ahead of Astro.
 - **`SHARED` is the D1 database `dh-shared`**: `accounts`, `sessions`, `characters`
   (`apps/web/migrations/*.sql`, applied by the deploy before the Worker ships).
 - **`PORTRAITS` is the R2 bucket `dh-portraits`**: character artwork, one file per upload under a
@@ -168,3 +177,4 @@ masks (`.domain-icon`) recoloured with the `--domain-*` tokens.
 - [ADR-001](adr/001-mirror-su-srd.md): mirror SU-SRD's stack and conventions.
 - [ADR-002](adr/002-dataset-api.md): a versioned dataset API, keyed by SRD version.
 - [ADR-003](adr/003-discord-bot.md): the Discord bot, on HTTP interactions and its own Worker.
+- [ADR-004](adr/004-live-table.md): the live table, a Durable Object room per campaign.
