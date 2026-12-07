@@ -39,6 +39,8 @@ export const MAX_ARMOR_SCORE = 12
 export const MAX_SLOTS = 12
 export const START_CARDS = 2
 export const MAX_LOADOUT = 5
+/** Vampire's Feed: the most tokens its card holds (SRD 2.0 p.45). */
+export const MAX_FEED = 6
 
 /** `armor` when the character chose to wear none. */
 export const UNARMORED = 'unarmored'
@@ -68,6 +70,13 @@ export type Play = {
   conditions: string[]
   /** Cards on the sheet the player folded shut, by key. */
   collapsed: string[]
+  /** Vampire's Feed: tokens on the card, 0 to 6. */
+  feed: number
+  /**
+   * The most cards the loadout holds. Five, unless Reanimated cut it to one
+   * (SRD 2.0 p.202); each downtime move spent on it raises it by one.
+   */
+  loadoutMax: number
 }
 
 /** The tiers' advancement options. `cost: 2` takes both of a level's picks. */
@@ -137,6 +146,10 @@ export type Character = {
    * outside the loadout's five. Optional, by the GM's leave; a PC has at most one.
    */
   transformation: string | null
+  /** Answers to the transformation's questions, by position. */
+  transformationAnswers: string[]
+  /** Shapeshifter's Only Skin Deep: which ancestry feature is kept, 0 or 1. */
+  skinDeep: number | null
   traits: Record<Trait, number | null>
   primary: string | null
   secondary: string | null
@@ -176,6 +189,8 @@ export function newCharacter(id: string): Character {
     ancestry2: null,
     community: null,
     transformation: null,
+    transformationAnswers: [],
+    skinDeep: null,
     traits: {
       agility: null,
       strength: null,
@@ -207,6 +222,8 @@ export function newCharacter(id: string): Character {
       notes: '',
       conditions: [],
       collapsed: [],
+      feed: 0,
+      loadoutMax: MAX_LOADOUT,
     },
   }
 }
@@ -242,6 +259,27 @@ export function setClass(c: Character, slug: string): Character {
     connections: [],
     primary: c.primary === UNARMED ? null : c.primary,
     play: { ...c.play, vault: [] },
+  }
+}
+
+/**
+ * Take a transformation, or none. A character holds one at most, so a new one
+ * replaces the old, and what belonged to the old one (answers, Feed tokens,
+ * the kept ancestry feature) goes with it. Reanimated starts the loadout at
+ * one card, as the SRD's rule for gaining it says (SRD 2.0 p.202).
+ */
+export function setTransformation(c: Character, slug: string | null): Character {
+  if (c.transformation === slug) return c
+  return {
+    ...c,
+    transformation: slug,
+    transformationAnswers: [],
+    skinDeep: slug === 'shapeshifter' ? 0 : null,
+    play: {
+      ...c.play,
+      feed: 0,
+      loadoutMax: slug === 'reanimated' ? 1 : MAX_LOADOUT,
+    },
   }
 }
 
@@ -413,6 +451,15 @@ export function signed(n: number): string {
   return n < 0 ? `−${-n}` : `+${n}`
 }
 
+/** "d8+1" with 1 more is "d8+2"; "d10" is "d10+1". */
+export function addFlat(dice: string, n: number): string {
+  if (!n) return dice
+  const m = dice.match(/^(.*?)([+−-])(\d+)$/)
+  const flat = m ? (m[2] === '+' ? 1 : -1) * Number(m[3]) + n : n
+  const head = m ? (m[1] ?? '') : dice
+  return flat === 0 ? head : `${head}${flat < 0 ? '−' : '+'}${Math.abs(flat)}`
+}
+
 /** "d8+1" at Proficiency 2 is "2d8+1": Proficiency multiplies the dice, not the flat bonus. */
 export function damageRoll(dice: string, proficiency: number): string {
   return dice.replace(/(?<!\d)d(\d+)/g, `${proficiency}d$1`)
@@ -511,6 +558,12 @@ export type Derived = {
   markedTraits: Trait[]
   community: Community | undefined
   transformation: Transformation | undefined
+  /** Shapeshifter: the ancestry feature set aside by Only Skin Deep, and where it came from. */
+  skinDeepAside: { feature: Feature; index: number } | undefined
+  /** Demigod's Gifted: the bonus to action, reaction and damage rolls. */
+  rollBonus: number
+  /** The most cards the loadout holds now. */
+  loadoutMax: number
   /** "Elf", or "Elf / Orc" for a Mixed Ancestry. */
   ancestryName: string
   /** One ancestry, or the two halves of a mixed one, for links. */
@@ -574,9 +627,16 @@ export function derive(c: Character): Derived {
   const community = find.community(c.community)
   const first = find.ancestry(c.ancestry)
   const second = find.ancestry(c.ancestry2) ?? first
-  const ancestryFeatures = [first?.features[0], second?.features[1]].filter(
-    (f): f is Feature => !!f,
-  )
+  const transformation = find.transformation(c.transformation)
+  const heritage = [first?.features[0], second?.features[1]].filter((f): f is Feature => !!f)
+  // Only Skin Deep: a Shapeshifter has the benefit of one ancestry feature.
+  const keep =
+    transformation?.slug === 'shapeshifter' && heritage.length > 1 ? (c.skinDeep ?? 0) : null
+  const ancestryFeatures = keep === null ? heritage : heritage.filter((_, i) => i === keep)
+  const asideIndex = keep === null ? -1 : 1 - keep
+  const asideFeature = heritage[asideIndex]
+  const skinDeepAside = asideFeature ? { feature: asideFeature, index: asideIndex } : undefined
+  const gifted = transformation?.features.some((f) => f.name === 'Gifted') ? 1 : 0
   const ancestryName =
     first && second && first !== second ? `${first.name} / ${second.name}` : (first?.name ?? '')
 
@@ -764,7 +824,10 @@ export function derive(c: Character): Derived {
     subclassCards,
     markedTraits,
     community,
-    transformation: find.transformation(c.transformation),
+    transformation,
+    skinDeepAside,
+    rollBonus: gifted,
+    loadoutMax: Math.max(1, Math.min(MAX_LOADOUT, c.play.loadoutMax ?? MAX_LOADOUT)),
     ancestryName,
     ancestries: [...new Set([first, second])]
       .filter((a) => !!a)
@@ -772,15 +835,26 @@ export function derive(c: Character): Derived {
     ancestryFeatures,
     spellcastTrait,
     proficiency,
-    traits,
+    // Gifted adds to every action and reaction roll, which a trait is rolled with,
+    // so the shield shows it; Evasion and the rest above used the trait alone.
+    traits: gifted
+      ? (Object.fromEntries(
+          TRAITS.map((t) => {
+            const s = traits[t]
+            return [t, s ? stat([...s.parts, { label: 'Gifted', value: gifted }]) : null]
+          }),
+        ) as Record<Trait, Stat | null>)
+      : traits,
     evasion,
     armorScore,
     hp,
     stress,
     major: threshold('major'),
     severe: threshold('severe'),
-    primary,
-    secondary: sheetWeapon(secondaryW, proficiency),
+    primary: gifted && primary ? { ...primary, damage: addFlat(primary.damage, gifted) } : primary,
+    secondary: ((w) => (gifted && w ? { ...w, damage: addFlat(w.damage, gifted) } : w))(
+      sheetWeapon(secondaryW, proficiency),
+    ),
     armor,
     unarmored,
     loadout,
@@ -835,7 +909,7 @@ export function stepsDone(c: Character): number {
 export function clampPlay(c: Character): Character {
   const d = derive(c)
   // More than five cards in hand: the newest go to the vault.
-  const overflow = d.loadout.slice(MAX_LOADOUT).map((k) => k.slug)
+  const overflow = d.loadout.slice(d.loadoutMax).map((k) => k.slug)
   const play = {
     ...c.play,
     vault: overflow.length ? [...c.play.vault, ...overflow] : c.play.vault,
@@ -843,6 +917,7 @@ export function clampPlay(c: Character): Character {
     stress: Math.min(c.play.stress, d.stress.value),
     armor: Math.min(c.play.armor, d.armorScore.value),
     hope: Math.min(c.play.hope, MAX_HOPE),
+    feed: Math.max(0, Math.min(c.play.feed ?? 0, MAX_FEED)),
   }
   const same = (Object.keys(play) as (keyof Play)[]).every((k) => play[k] === c.play[k])
   return same ? c : { ...c, play }

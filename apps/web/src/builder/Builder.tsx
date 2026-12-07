@@ -30,6 +30,7 @@ import {
   setClass,
   setPrimary,
   setTrait,
+  setTransformation,
   sheetWeapon,
   signed,
   suggestTraits,
@@ -1423,7 +1424,16 @@ function CommunityStep({ c, set }: StepProps) {
 function TransformationStep({ c, set }: StepProps) {
   const f = useContext(Frame)
   const pk = usePeek()
-  const take = (slug: string | null) => set((x) => ({ ...x, transformation: slug }))
+  const take = (slug: string | null) => set((x) => setTransformation(x, slug))
+  const held = find.transformation(c.transformation)
+  const first = find.ancestry(c.ancestry)
+  const heritage = [first?.features[0], (find.ancestry(c.ancestry2) ?? first)?.features[1]]
+  const answer = (i: number, text: string) =>
+    set((x) => {
+      const list = [...x.transformationAnswers]
+      list[i] = text
+      return { ...x, transformationAnswers: Array.from(list, (a) => a ?? '') }
+    })
   const rows: Row[] = [
     {
       id: NONE,
@@ -1451,6 +1461,55 @@ function TransformationStep({ c, set }: StepProps) {
       rule="Optional, and only with your GM: a benefit with a drawback, held beside your heritage and outside your loadout. A character can have one."
       tools={<Density />}
       peek={pk}
+      aside={
+        held ? (
+          <>
+            {held.slug === 'shapeshifter' && (
+              <>
+                <h2 className="wz-sub">Only Skin Deep: the ancestry feature you keep</h2>
+                {heritage.every((x) => x) ? (
+                  <div className="skin-deep">
+                    {heritage.map((x, i) =>
+                      x ? (
+                        <button
+                          key={x.name}
+                          type="button"
+                          className="mini"
+                          aria-pressed={(c.skinDeep ?? 0) === i}
+                          onClick={() => set((y) => ({ ...y, skinDeep: i }))}
+                        >
+                          {x.name}
+                        </button>
+                      ) : null,
+                    )}
+                  </div>
+                ) : (
+                  <p className="empty-note">
+                    Choose an <a href={href.build(c.id, 'ancestry')}>ancestry</a> first.
+                  </p>
+                )}
+              </>
+            )}
+            {held.slug === 'reanimated' && (
+              <p className="wz-prose">
+                Your loadout starts at one card. Each downtime move spent on it raises it by one, up
+                to five: raise it from the sheet.
+              </p>
+            )}
+            <h2 className="wz-sub">{held.name}: questions</h2>
+            {held.questions.map((q, i) => (
+              <label key={q} className="question">
+                <span>{q}</span>
+                <textarea
+                  rows={2}
+                  value={c.transformationAnswers[i] ?? ''}
+                  onChange={(e) => answer(i, e.target.value)}
+                />
+              </label>
+            ))}
+          </>
+        ) : undefined
+      }
       insp={{
         kind: 'Transformation',
         title: shown?.name,
