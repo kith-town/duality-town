@@ -1086,6 +1086,10 @@ function ClassStep({ c, d, set: _set }: StepProps) {
               },
           body: (
             <div className="wz-view">
+              <section className="wz-about">
+                <h2 className="wz-sub">About the {cls.name}</h2>
+                <p>{cls.description}</p>
+              </section>
               <ClassCard
                 cls={cls}
                 note={
@@ -1129,10 +1133,6 @@ function ClassStep({ c, d, set: _set }: StepProps) {
                 }
                 foot={<Chooser />}
               />
-              <section className="wz-about">
-                <h2 className="wz-sub">About the {cls.name}</h2>
-                <p>{cls.description}</p>
-              </section>
               <h2 className="wz-sub wz-subs-head">
                 Subclass <small>choose one</small>
               </h2>
@@ -1320,6 +1320,10 @@ function AncestryStep({ c, d, set }: StepProps) {
         choose: shown && !whole ? { label: 'Select', run: () => takeBoth(shown.slug) } : undefined,
         body: shown ? (
           <>
+            <section className="wz-about">
+              <h2 className="wz-sub">About the {shown.name}</h2>
+              <p>{shown.description}</p>
+            </section>
             <PlayCard
               color="var(--kind-heritage)"
               glyph="ancestry"
@@ -1351,10 +1355,6 @@ function AncestryStep({ c, d, set }: StepProps) {
             >
               <Features list={shown.features} from={['First', 'Second']} />
             </PlayCard>
-            <section className="wz-about">
-              <h2 className="wz-sub">About the {shown.name}</h2>
-              <p>{shown.description}</p>
-            </section>
           </>
         ) : d.ancestryFeatures.length ? (
           <PlayCard
@@ -1425,6 +1425,10 @@ function CommunityStep({ c, set }: StepProps) {
             : undefined,
         body: shown ? (
           <>
+            <section className="wz-about">
+              <h2 className="wz-sub">About the {shown.name}</h2>
+              <p>{shown.description}</p>
+            </section>
             <PlayCard
               color="var(--kind-heritage)"
               glyph="community"
@@ -1439,10 +1443,6 @@ function CommunityStep({ c, set }: StepProps) {
                 <b>Often:</b> {shown.adjectives.join(', ')}.
               </p>
             </PlayCard>
-            <section className="wz-about">
-              <h2 className="wz-sub">About the {shown.name}</h2>
-              <p>{shown.description}</p>
-            </section>
           </>
         ) : null,
       }}
@@ -1564,6 +1564,10 @@ function TransformationStep({ c, set }: StepProps) {
         choose: shown && !chosen ? { label: 'Select', run: () => take(shown.slug) } : undefined,
         body: shown ? (
           <>
+            <section className="wz-about">
+              <h2 className="wz-sub">About the {shown.name}</h2>
+              <Md text={shown.description} />
+            </section>
             <PlayCard
               color="var(--kind-heritage)"
               glyph="transformation"
@@ -1581,10 +1585,6 @@ function TransformationStep({ c, set }: StepProps) {
                 ))}
               </ul>
             </PlayCard>
-            <section className="wz-about">
-              <h2 className="wz-sub">About the {shown.name}</h2>
-              <Md text={shown.description} />
-            </section>
           </>
         ) : null,
       }}
