@@ -1124,14 +1124,14 @@ function ClassStep({ c, d, set: _set }: StepProps) {
                         <DomainIcon domain={x} /> <Md inline text={DOMAIN_GLOSS[x] ?? cap(x)} />
                       </p>
                     ))}
-                    <details className="wz-more">
-                      <summary>About the {cls.name}</summary>
-                      <p>{cls.description}</p>
-                    </details>
                   </>
                 }
                 foot={<Chooser />}
               />
+              <section className="wz-about">
+                <h2 className="wz-sub">About the {cls.name}</h2>
+                <p>{cls.description}</p>
+              </section>
               <h2 className="wz-sub wz-subs-head">
                 Subclass <small>choose one</small>
               </h2>
@@ -1318,41 +1318,43 @@ function AncestryStep({ c, d, set }: StepProps) {
         status: shown ? (whole ? 'chosen' : 'preview') : d.ancestryName ? 'chosen' : undefined,
         choose: shown && !whole ? { label: 'Select', run: () => takeBoth(shown.slug) } : undefined,
         body: shown ? (
-          <PlayCard
-            color="var(--kind-heritage)"
-            glyph="ancestry"
-            name={shown.name}
-            href={`/ancestries/${shown.slug}/`}
-            type="Ancestry"
-            page={shown.source.page}
-            foot={
-              <>
-                <button
-                  type="button"
-                  className={firstOf === shown.slug ? 'mini on' : 'mini'}
-                  aria-pressed={firstOf === shown.slug}
-                  onClick={() => takeFirst(shown.slug)}
-                >
-                  First only
-                </button>
-                <button
-                  type="button"
-                  className={secondOf === shown.slug ? 'mini on' : 'mini'}
-                  aria-pressed={secondOf === shown.slug}
-                  onClick={() => takeSecond(shown.slug)}
-                >
-                  Second only
-                </button>
-                <Chooser />
-              </>
-            }
-          >
-            <Features list={shown.features} from={['First', 'Second']} />
-            <details className="wz-more">
-              <summary>About the {shown.name}</summary>
+          <>
+            <PlayCard
+              color="var(--kind-heritage)"
+              glyph="ancestry"
+              name={shown.name}
+              href={`/ancestries/${shown.slug}/`}
+              type="Ancestry"
+              page={shown.source.page}
+              foot={
+                <>
+                  <button
+                    type="button"
+                    className={firstOf === shown.slug ? 'mini on' : 'mini'}
+                    aria-pressed={firstOf === shown.slug}
+                    onClick={() => takeFirst(shown.slug)}
+                  >
+                    First only
+                  </button>
+                  <button
+                    type="button"
+                    className={secondOf === shown.slug ? 'mini on' : 'mini'}
+                    aria-pressed={secondOf === shown.slug}
+                    onClick={() => takeSecond(shown.slug)}
+                  >
+                    Second only
+                  </button>
+                  <Chooser />
+                </>
+              }
+            >
+              <Features list={shown.features} from={['First', 'Second']} />
+            </PlayCard>
+            <section className="wz-about">
+              <h2 className="wz-sub">About the {shown.name}</h2>
               <p>{shown.description}</p>
-            </details>
-          </PlayCard>
+            </section>
+          </>
         ) : d.ancestryFeatures.length ? (
           <PlayCard
             color="var(--kind-heritage)"
@@ -1421,24 +1423,26 @@ function CommunityStep({ c, set }: StepProps) {
               }
             : undefined,
         body: shown ? (
-          <PlayCard
-            color="var(--kind-heritage)"
-            glyph="community"
-            name={shown.name}
-            href={`/communities/${shown.slug}/`}
-            type="Community"
-            page={shown.source.page}
-            foot={<Chooser />}
-          >
-            <Features list={shown.features} />
-            <p className="item-line">
-              <b>Often:</b> {shown.adjectives.join(', ')}.
-            </p>
-            <details className="wz-more">
-              <summary>About the {shown.name}</summary>
+          <>
+            <PlayCard
+              color="var(--kind-heritage)"
+              glyph="community"
+              name={shown.name}
+              href={`/communities/${shown.slug}/`}
+              type="Community"
+              page={shown.source.page}
+              foot={<Chooser />}
+            >
+              <Features list={shown.features} />
+              <p className="item-line">
+                <b>Often:</b> {shown.adjectives.join(', ')}.
+              </p>
+            </PlayCard>
+            <section className="wz-about">
+              <h2 className="wz-sub">About the {shown.name}</h2>
               <p>{shown.description}</p>
-            </details>
-          </PlayCard>
+            </section>
+          </>
         ) : null,
       }}
     >
@@ -1558,29 +1562,29 @@ function TransformationStep({ c, set }: StepProps) {
         status: shown ? (chosen ? 'chosen' : 'preview') : undefined,
         choose: shown && !chosen ? { label: 'Select', run: () => take(shown.slug) } : undefined,
         body: shown ? (
-          <PlayCard
-            color="var(--kind-heritage)"
-            glyph="transformation"
-            name={shown.name}
-            href={`/transformations/${shown.slug}/`}
-            type="Transformation"
-            page={shown.source.page}
-            foot={<Chooser />}
-          >
-            <Features list={shown.features} />
-            <h4 className="wz-sub">Questions</h4>
-            <ul className="wz-prose">
-              {shown.questions.map((q) => (
-                <li key={q}>{q}</li>
-              ))}
-            </ul>
-            <details className="wz-more">
-              <summary>About the {shown.name}</summary>
-              <div className="wz-prose">
-                <Md text={shown.description} />
-              </div>
-            </details>
-          </PlayCard>
+          <>
+            <PlayCard
+              color="var(--kind-heritage)"
+              glyph="transformation"
+              name={shown.name}
+              href={`/transformations/${shown.slug}/`}
+              type="Transformation"
+              page={shown.source.page}
+              foot={<Chooser />}
+            >
+              <Features list={shown.features} />
+              <h4 className="wz-sub">Questions</h4>
+              <ul className="wz-prose">
+                {shown.questions.map((q) => (
+                  <li key={q}>{q}</li>
+                ))}
+              </ul>
+            </PlayCard>
+            <section className="wz-about">
+              <h2 className="wz-sub">About the {shown.name}</h2>
+              <Md text={shown.description} />
+            </section>
+          </>
         ) : null,
       }}
     >

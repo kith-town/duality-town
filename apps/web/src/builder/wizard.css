@@ -1,7 +1,8 @@
 /* The creation wizard. One frame, the same size on every page and at every
-   width: the band of the character's numbers across its top, the rail of pages,
-   the page's title, the work area (the only part that scrolls) and Back and Next
-   along its foot. Pages, lists and cards change inside it; the frame never does.
+   width, made of three sections: the band of the character's numbers across the
+   top, the rail of pages, and the content (the page's title, the work area that
+   is the only part that scrolls, and Back and Next along its foot). Pages, lists
+   and cards change inside the content; no section ever changes size.
    Every choice is a row of the same selection matrix (.mx). */
 
 .wz {
@@ -9,14 +10,22 @@
   --wz-gap: 0.6rem;
   --wz-pad: 0.75rem;
   --wz-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  /* Warm paper with a fine grain, so the content reads as a page, not a white box. */
+  --wz-texture:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.36 0 0 0 0 0.27 0 0 0 0 0.16 0 0 0 0.11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 0%, rgb(255 253 248 / 0.55), transparent 70%);
   display: flex;
   flex-direction: column;
+  gap: var(--wz-gap);
   height: calc(100dvh - var(--wz-top) - 0.75rem);
   min-height: 30rem;
+}
+/* Each of the three sections is a frame of its own. */
+.wz-top,
+.wz-rail,
+.wz-work {
   border: 2px solid var(--plum);
   border-radius: var(--radius);
-  background: var(--paper-raised);
-  overflow: hidden;
 }
 
 /* ---- The band: name, then the numbers ---- */
@@ -134,10 +143,10 @@
   min-height: 0;
   display: grid;
   grid-template-columns: 11rem minmax(0, 1fr);
+  gap: var(--wz-gap);
 }
 .wz-rail {
   overflow: auto;
-  border-right: 1px solid var(--rule);
   background: var(--paper);
 }
 .wz-rail-group + .wz-rail-group {
@@ -223,6 +232,8 @@
 
 .wz-work {
   min-height: 0;
+  overflow: hidden;
+  background: var(--wz-texture), #efe6d1;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
@@ -242,7 +253,7 @@
   gap: 0.2rem 0.75rem;
   height: 2.9rem;
   padding: 0 var(--wz-pad);
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid rgb(46 33 71 / 0.16);
 }
 .wz-head h1:focus {
   outline: none;
@@ -434,8 +445,7 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.45rem var(--wz-pad);
-  border-top: 1px solid var(--rule);
-  background: var(--paper-raised);
+  border-top: 1px solid rgb(46 33 71 / 0.16);
 }
 .wz-nav .btn,
 .wz-back {
@@ -959,6 +969,9 @@
     display: flex;
     flex-direction: column;
   }
+  .wz-body {
+    gap: var(--wz-gap);
+  }
   .wz-rail {
     flex: none;
     display: flex;
@@ -966,8 +979,6 @@
     overflow-x: auto;
     overflow-y: hidden;
     scrollbar-width: none;
-    border-right: 0;
-    border-bottom: 1px solid var(--rule);
   }
   .wz-work {
     flex: 1;
@@ -1398,4 +1409,25 @@
 .pcard-body > ul.wz-prose {
   margin: 0 0 0.4rem;
   padding-left: 1.1rem;
+}
+
+/* An entry's own story, read around its card rather than folded inside it. */
+.wz-about {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.wz-about > *,
+.wz-about .md > * {
+  margin: 0;
+}
+.wz-about .md {
+  display: grid;
+  gap: 0.4rem;
+}
+.wz-view > .wz-about {
+  grid-column: 1 / -1;
+  max-width: 46rem;
 }
