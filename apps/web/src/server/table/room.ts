@@ -1,0 +1,182 @@
+/**
+ * A live table's state and rules, as plain TypeScript over a small SQL
+ * interface (as SU-SRD's rooms, ADR-064 §6), so `bun test` runs it on
+ * `bun:sqlite`. The Durable Object (`./durable.ts`) is a thin wrapper that
+ * holds the sockets.
+ *
+ * The room keeps what the table shares now: the campaign's name, Fear, the
+ * countdowns and the character each player brought. The GM's campaign itself
+ * (encounters, NPCs, notes) stays the GM's, in their browser and account: it
+ * never enters the room. Who may connect is the shared database's to say
+ * (`src/server/tables.ts`); the room trusts the identity the Worker hands it
+ * and enforces roles itself.
+ */
+import type { Countdown } from '../../campaigns/encounter'
+import type { ClientMessage, Role, Seat, TableSnapshot } from '../../table/protocol'
+
+/** The Durable Object's SQLite (`ctx.storage.sql`), or `bun:sqlite` in a test. */
+export type RoomSql = {
+  exec<Row>(query: string, ...bindings: (string | number | null)[]): Row[]
+}
+
+/** Each entry runs once, in order; the room's schema version is how many have run. */
+const MIGRATIONS = [
+  `create table if not exists meta (key text primary key, value text not null);
+   create table if not exists seats (
+     account_id text primary key,
+     name text not null,
+     character text,
+     joined_at integer not null
+   );`,
+]
+
+export type Person = { accountId: string; name: string }
+
+/** Set by the Worker, never by a client: the account a socket belongs to (`src/server/tables.ts`). */
+export const ACCOUNT_HEADER = 'x-dt-account'
+
+/** What a table room offers the Worker over RPC (`./durable.ts`). */
+export type TableRoomApi = {
+  open(init: Parameters<TableLogic['open']>[0]): void
+  seat(player: Person): void
+  unseat(accountId: string): void
+  close(): Promise<void>
+}
+
+type Meta = {
+  id: string
+  name: string
+  fear: number
+  countdowns: Countdown[]
+  gm: Person
+}
+
+/** What `apply` did with a message: changed the table, or refused it. */
+export type Applied = 'changed' | 'refused'
+
+export class TableLogic {
+  constructor(private readonly sql: RoomSql) {
+    this.sql.exec('create table if not exists room_schema (version integer not null)')
+    const row = this.sql.exec<{ version: number }>('select version from room_schema')[0]
+    let version = row?.version ?? 0
+    if (!row) this.sql.exec('insert into room_schema (version) values (0)')
+    for (; version < MIGRATIONS.length; version++) {
+      for (const statement of (MIGRATIONS[version] ?? '').split(';').filter((s) => s.trim()))
+        this.sql.exec(statement)
+      this.sql.exec('update room_schema set version = ?', version + 1)
+    }
+  }
+
+  private get<K extends keyof Meta>(key: K): Meta[K] | undefined {
+    const row = this.sql.exec<{ value: string }>('select value from meta where key = ?', key)[0]
+    return row ? (JSON.parse(row.value) as Meta[K]) : undefined
+  }
+
+  private set<K extends keyof Meta>(key: K, value: Meta[K]): void {
+    this.sql.exec(
+      'insert into meta (key, value) values (?, ?) on conflict (key) do update set value = excluded.value',
+      key,
+      JSON.stringify(value),
+    )
+  }
+
+  /** Whether the GM has opened this table and not closed it. */
+  isOpen(): boolean {
+    return this.get('gm') !== undefined
+  }
+
+  /**
+   * The GM opens the table, or opens it again: the name, Fear and countdowns
+   * they hold now become the table's. Seats are kept.
+   */
+  open(init: {
+    id: string
+    gm: Person
+    name: string
+    fear: number
+    countdowns: Countdown[]
+  }): void {
+    this.set('id', init.id)
+    this.set('gm', init.gm)
+    this.set('name', init.name)
+    this.set('fear', init.fear)
+    this.set('countdowns', init.countdowns)
+  }
+
+  /** A player joins (or joins again, with their name as Discord has it now). */
+  seat(player: Person, now: number): void {
+    this.sql.exec(
+      `insert into seats (account_id, name, character, joined_at) values (?, ?, null, ?)
+       on conflict (account_id) do update set name = excluded.name`,
+      player.accountId,
+      player.name,
+      now,
+    )
+  }
+
+  /** A player leaves, or the GM removes them: their character goes with them. */
+  unseat(accountId: string): void {
+    this.sql.exec('delete from seats where account_id = ?', accountId)
+  }
+
+  /** The GM closed the table: nothing is kept. */
+  wipe(): void {
+    this.sql.exec('delete from meta')
+    this.sql.exec('delete from seats')
+  }
+
+  roleOf(accountId: string): Role | null {
+    if (this.get('gm')?.accountId === accountId) return 'gm'
+    const seated = this.sql.exec('select 1 from seats where account_id = ?', accountId)
+    return seated.length ? 'player' : null
+  }
+
+  /** One message from `accountId`'s socket. */
+  apply(accountId: string, m: ClientMessage): Applied {
+    const role = this.roleOf(accountId)
+    if (role === null) return 'refused'
+    if (m.type === 'character') {
+      if (role !== 'player') return 'refused'
+      this.sql.exec(
+        'update seats set character = ? where account_id = ?',
+        m.character === null ? null : JSON.stringify(m.character),
+        accountId,
+      )
+      return 'changed'
+    }
+    if (role !== 'gm') return 'refused'
+    if (m.type === 'name') this.set('name', m.name)
+    else if (m.type === 'fear') this.set('fear', m.fear)
+    else this.set('countdowns', m.countdowns)
+    return 'changed'
+  }
+
+  /** The table as `you` sees it, with `online` the accounts that have a socket open. */
+  snapshot(you: string, online: ReadonlySet<string>): TableSnapshot | null {
+    const gm = this.get('gm')
+    const role = this.roleOf(you)
+    if (gm === undefined || role === null) return null
+    const seats = this.sql
+      .exec<{ account_id: string; name: string; character: string | null }>(
+        'select account_id, name, character from seats order by joined_at, account_id',
+      )
+      .map(
+        (s): Seat => ({
+          accountId: s.account_id,
+          name: s.name,
+          character: s.character === null ? null : JSON.parse(s.character),
+          online: online.has(s.account_id),
+        }),
+      )
+    return {
+      type: 'table',
+      id: this.get('id') ?? '',
+      name: this.get('name') ?? '',
+      fear: this.get('fear') ?? 0,
+      countdowns: this.get('countdowns') ?? [],
+      gm: { ...gm, online: online.has(gm.accountId) },
+      seats,
+      you: { accountId: you, role },
+    }
+  }
+}

@@ -24,6 +24,7 @@ import {
   POTIONS,
   type Potion,
   progress,
+  REQUIRED_STEPS,
   START_CARDS,
   START_HOPE,
   type Stat,
@@ -33,6 +34,7 @@ import {
   setTransformation,
   sheetWeapon,
   signed,
+  stepsDone,
   suggestTraits,
   TRAIT_POOL,
   TRAITS,
@@ -787,8 +789,8 @@ export default function Builder({
     return () => window.clearTimeout(t)
   }, [toast])
 
-  const required = PAGES.filter((p) => !OPTIONAL.includes(p))
-  const done = required.filter((p) => pageDone(p, c)).length
+  // One count everywhere (the roster, the sheet, here): the SRD's six steps, Story left out.
+  const done = stepsDone(c)
   const frame: FrameCtx = {
     prev: skip(PAGES[at - 1], -1),
     next: skip(PAGES[at + 1], 1),
@@ -830,8 +832,10 @@ export default function Builder({
 
   return (
     <div className="bld wz" ref={root}>
-      <h1 className="wz-title">{done === required.length ? 'Edit character' : 'New character'}</h1>
-      <Top c={c} d={d} set={set} done={done} of={required.length} />
+      <h1 className="wz-title">
+        {done === REQUIRED_STEPS.length ? 'Edit character' : 'New character'}
+      </h1>
+      <Top c={c} d={d} set={set} done={done} of={REQUIRED_STEPS.length} />
       <div className="wz-body">
         <nav className="wz-rail" aria-label="Creation steps" ref={rail}>
           {RAIL.map((group, i) => (
@@ -963,9 +967,9 @@ function Top({ c, d, set, done, of }: StepProps & { done: number; of: number }) 
           </span>
         </div>
       </div>
-      <span className="wz-progress" title={`${done} of ${of} pages chosen`}>
+      <span className="wz-progress" title={`${done} of ${of} steps done`}>
         {done}/{of}
-        <span className="sr"> pages chosen</span>
+        <span className="sr"> steps done</span>
       </span>
       <a className="btn on-plum" href={href.sheet(c.id)}>
         <span className="long">Open sheet</span>

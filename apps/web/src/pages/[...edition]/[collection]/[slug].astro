@@ -2,6 +2,7 @@
 import type { CollectionName, Entity } from 'daggerheart-reference'
 import DomainCard from '../../../components/DomainCard.astro'
 import DomainChip from '../../../components/DomainChip.astro'
+import ErrataNote from '../../../components/ErrataNote.astro'
 import Features from '../../../components/Features.astro'
 import Md from '../../../components/Md.astro'
 import OfficialLink from '../../../components/OfficialLink.astro'
@@ -11,6 +12,8 @@ import Base from '../../../layouts/Base.astro'
 import { cap, SECTIONS, sectionOf, TIER_LEVELS } from '../../../lib/collections'
 import { OFFICIAL } from '../../../lib/official'
 import { all, bySlug, EDITION_SEGMENTS, ref } from '../../../lib/srd'
+import { embedSnippet, isEmbeddable, oembedPath } from '../../../og/embed'
+import { clip, ogPath, previewOf } from '../../../og/preview'
 
 export function getStaticPaths() {
   return EDITION_SEGMENTS.flatMap((edition) =>
@@ -48,19 +51,30 @@ const domainCards = domain ? all('domain-cards').filter((c) => c.domain === doma
 const domainClasses = domain ? all('classes').filter((c) => c.domains.includes(domain.slug)) : []
 const variants =
   collection === 'ancestries' ? all('ancestries').filter((a) => a.variantOf === slug) : []
-const description =
-  'description' in entity && typeof entity.description === 'string'
-    ? entity.description.replace(/[*#]/g, '').slice(0, 155)
-    : undefined
+const description = clip(previewOf(collection, entity).body, 155) || undefined
+const embed = isEmbeddable(collection)
+  ? { snippet: embedSnippet(collection, entity as never), oembed: oembedPath(collection, slug) }
+  : undefined
 ---
-<Base title={entity.name} description={description}>
+<Base title={entity.name} description={description} image={ogPath(collection, slug)}>
+  {embed && <link slot="head" rel="alternate" type="application/json+oembed" href={new URL(embed.oembed, Astro.site).href} title={entity.name} />}
   <nav class="crumbs"><a href="/">Reference</a> / <a href={ref(collection)}>{section.title}</a></nav>
   <h1>{entity.name}</h1>
   <div class="source-row">
     <Source source={entity.source} />
     {card && <OfficialLink file={OFFICIAL.cards} label="Printable cards" />}
     {(cls || sub) && <OfficialLink file={OFFICIAL.sheets} label="Character sheets" />}
+    {embed && (
+      <details class="embed-code">
+        <summary>Embed</summary>
+        <label>
+          Paste this on your site to show this {card ? 'card' : 'stat block'}, with a link back here.
+          <textarea readonly rows="4" onfocus="this.select()">{embed.snippet}</textarea>
+        </label>
+      </details>
+    )}
   </div>
+  <ErrataNote collection={collection} slug={slug} />
 
   {cls && (
     <div class="detail class-detail">

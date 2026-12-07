@@ -1,5 +1,6 @@
 /** `bun run validate`: parse every collection against its schema, check slugs are unique and links resolve. */
 
+import { brokenErrata } from '../lib/errata'
 import { all } from '../lib/index'
 import { brokenLinks } from '../lib/links'
 import { COLLECTIONS, type CollectionName } from '../lib/schemas'
@@ -21,4 +22,12 @@ for (const name of Object.keys(COLLECTIONS) as CollectionName[]) {
 }
 const broken = failed ? [] : brokenLinks()
 for (const b of broken) console.error(`✗ broken link ${b}`)
-process.exit(failed || broken.length ? 1 : 0)
+let badErrata: string[] = []
+try {
+  badErrata = failed ? [] : brokenErrata()
+  if (!failed && !badErrata.length) console.log('✓ errata ledger')
+} catch (err) {
+  badErrata = [err instanceof Error ? err.message : String(err)]
+}
+for (const b of badErrata) console.error(`✗ errata ${b}`)
+process.exit(failed || broken.length || badErrata.length ? 1 : 0)

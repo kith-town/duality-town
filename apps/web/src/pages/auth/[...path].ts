@@ -3,18 +3,23 @@ import type { APIRoute } from 'astro'
 import { handleAuth } from '../../server/auth/index'
 import { d1Sql } from '../../server/db'
 import type { Env } from '../../server/env'
+import { tableRooms } from '../../server/table/rooms'
+import { forgetTables } from '../../server/tables'
 
 /** `/auth/*`, answered by the Worker at request time (`src/server/auth/`). */
 export const prerender = false
 
 export const ALL: APIRoute = async ({ request }) => {
   const e = env as unknown as Env
+  const sql = d1Sql(e.SHARED)
   const res = await handleAuth(request, {
-    sql: d1Sql(e.SHARED),
+    sql,
+    beforeForget: (accountId) => forgetTables(sql, accountId, tableRooms),
     discord:
       e.DISCORD_CLIENT_ID && e.DISCORD_CLIENT_SECRET
         ? { clientId: e.DISCORD_CLIENT_ID, clientSecret: e.DISCORD_CLIENT_SECRET }
         : undefined,
+    portraits: e.PORTRAITS,
   })
   return res ?? new Response('Not found', { status: 404 })
 }

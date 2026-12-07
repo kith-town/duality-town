@@ -37,6 +37,13 @@ const GATES: Gate[] = [
     slow: true,
     fix: 'keep serviceWorker and strategyFor self-contained (apps/web/src/pwa)',
   },
+  {
+    // After `build`: in CI the specs run against the built Worker (apps/web/playwright.config.ts).
+    id: 'e2e',
+    cmd: ['bun', 'run', 'e2e'],
+    slow: true,
+    fix: 'read the failing spec in apps/web/e2e (bun run e2e -- <file> to run one)',
+  },
 ]
 
 const args = process.argv.slice(2)
