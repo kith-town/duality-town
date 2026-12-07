@@ -16,6 +16,16 @@
         "wrangler": "4.147.0",
       },
     },
+    "apps/discord-bot": {
+      "name": "discord-bot",
+      "version": "0.0.0",
+      "dependencies": {
+        "@randsum/daggerheart": "1.1.1",
+        "@randsum/roller": "1.1.2",
+        "daggerheart-reference": "workspace:*",
+        "discord-api-types": "0.38.62",
+      },
+    },
     "apps/web": {
       "name": "web",
       "version": "0.0.0",
@@ -321,6 +331,10 @@
 
     "@poppinss/exception": ["@poppinss/exception@1.2.3", "", {}, "sha512-dCED+QRChTVatE9ibtoaxc+WkdzOSjYTKi/+uacHWIsfodVfpsueo3+DKpgU5Px8qXjgmXkSvhXvSCz3fnP9lw=="],
 
+    "@randsum/daggerheart": ["@randsum/daggerheart@1.1.1", "", { "dependencies": { "@randsum/roller": "~1.1.2" } }, "sha512-JvyXxKNpWD50H1T5qutmOmvLEFuPyewBWSbfSQBA3fF57yjZ+fTywojyUqF5FpRhVGpCAZDB7m3ifV1k4O7aqA=="],
+
+    "@randsum/roller": ["@randsum/roller@1.1.2", "", { "bin": { "roller": "bin/randsum" } }, "sha512-b/kt8/6MBKEw3t5TQT3LtnggTREPobqVDC0spjtbBhpiLXJ0oT/qs2BZpiQ5OF/jUCXVhbNdEQgZwcgbDfYZeA=="],
+
     "@rolldown/binding-android-arm-eabi": ["@rolldown/binding-android-arm-eabi@1.2.19", "", { "os": "android", "cpu": "arm" }, "sha512-e+Ebe0WT+9tbXmNKPIiC8YrWAHYwug3m6i4p3rZGGulfZri1jtI4HslT+OZnFf/OIHowWF71DTlHwXBP2SiA7A=="],
 
     "@rolldown/binding-android-arm64": ["@rolldown/binding-android-arm64@1.2.19", "", { "os": "android", "cpu": "arm64" }, "sha512-hOombrTJ+szt2ciEzS7oCA78lMPBgF5UMQWCJIyNfnrI7GLl8HYoFqCnpL2gcPOaXMqryGCU5ExdQKyDDcC+yA=="],
@@ -536,6 +550,10 @@
     "devtools-protocol": ["devtools-protocol@0.0.1182435", "", {}, "sha512-EmlkWb62wSbQNE1gRZZsi4KZYRaF5Skpp183LhRU7+sadKR06O1dHCjZmFSEG6Kv7P6S/UYLxcY3NlYwqKM99w=="],
 
     "diff": ["diff@9.0.0", "", {}, "sha512-svtcdpS8CgJyqAjEQIXdb3OjhFVVYjzGAPO8WGCmRbrml64SPw/jJD4GoE98aR7r25A0XcgrK3F02yw9R/vhQw=="],
+
+    "discord-api-types": ["discord-api-types@0.38.62", "", {}, "sha512-HaBNBR5/IexJZg4Cvehcvf4jJ1d/0eXkPz0B+qeDTDcgG8t3UAqzRq2Ve9FaJbSbGPHliAAYMEwakSOB0fM79Q=="],
+
+    "discord-bot": ["discord-bot@workspace:apps/discord-bot"],
 
     "dom-serializer": ["dom-serializer@2.0.0", "", { "dependencies": { "domelementtype": "^2.3.0", "domhandler": "^5.0.2", "entities": "^4.2.0" } }, "sha512-wIkAryiqt/nV5EQKqQpo3SToSOV9J0DnbJqwK7Wv/Trc92zIAYZ4FlMu+JPFW1DfGFt81ZTCGgDEabffXeLyJg=="],
 

@@ -21,13 +21,21 @@ describe('workers-builds', () => {
     expect(ran).toEqual(['bun --filter web build'])
   })
 
-  test('deploy migrates the shared database before it ships the Worker', () => {
+  test('deploy migrates the shared database before it ships the Workers', () => {
     const { sh, ran } = fake()
     expect(cli(['deploy'], { WORKERS_CI_BRANCH: 'main' }, sh)).toBe(0)
     expect(ran).toEqual([
       'bunx wrangler d1 migrations apply dh-shared --remote',
       'bunx wrangler deploy',
+      'bunx wrangler deploy',
     ])
+  })
+
+  test('deploy registers the bot’s commands only when the build holds the Discord client', () => {
+    const { sh, ran } = fake()
+    const env = { WORKERS_CI_BRANCH: 'main', DISCORD_CLIENT_ID: 'id', DISCORD_CLIENT_SECRET: 's' }
+    expect(cli(['deploy'], env, sh)).toBe(0)
+    expect(ran.at(-1)).toBe('bun run register')
   })
 
   test('a failed migration stops the deploy', () => {

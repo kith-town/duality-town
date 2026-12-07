@@ -1,0 +1,32 @@
+{
+  // The Discord bot: HTTP interactions on its own Worker, as salvageunion.io's
+  // su-discord-bot (docs/adr/003-discord-bot.md). The Discord application's
+  // Interactions Endpoint URL points at this Worker's workers.dev address.
+  // Deployed by tools/workers-builds.ts `deploy`, after the site.
+  "name": "duality-discord-bot",
+  "main": "src/worker.ts",
+  "workers_dev": true,
+  // No `nodejs_compat`: nothing here needs Node, and the shim would hide a Node-only import.
+  "compatibility_date": "2026-07-13",
+  "observability": { "enabled": true },
+
+  // Public, not secrets: the application id is in every invite link, and the
+  // public key only verifies Discord's signatures. The bot needs no token: it
+  // answers every interaction in its HTTP response.
+  "vars": {
+    "DISCORD_APPLICATION_ID": "1578917041828663308",
+    "DISCORD_PUBLIC_KEY": "",
+    "SITE": "https://duality.town"
+  },
+
+  // SHARED: the site's database (apps/web/wrangler.jsonc), read only, for
+  // `/duality me`, `sheet` and `campaigns`. Its tables are apps/web/migrations;
+  // the site's deploy applies them, never this Worker's.
+  "d1_databases": [
+    {
+      "binding": "SHARED",
+      "database_name": "dh-shared",
+      "database_id": "b6bfe2cb-33d9-41d1-af14-d43c92292a4c"
+    }
+  ]
+}

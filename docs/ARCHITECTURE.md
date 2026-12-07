@@ -58,6 +58,13 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   and data are kept across builds, bounded by count. Registered in production builds only
   (`components/Pwa.astro`). To remove the worker, ship a `/sw.js` that unregisters itself and
   deletes the `dt-*` caches. Icons are drawn from `favicon.svg` by `bun tools/make-icons.cjs`.
+- **Discord bot** (`apps/discord-bot`, [ADR-003](adr/003-discord-bot.md), [setup](ops/discord-bot.md)):
+  its own Worker, `duality-discord-bot`, on Discord's HTTP interactions. `/duality roll | dice | loot |
+  lookup | me | sheet | campaign` and the message menu "Look up in the SRD"; every reply is a
+  Components V2 card answered in the HTTP response, so the Worker holds no token. It reads the SRD from
+  `daggerheart-reference` and accounts, characters and campaigns from `dh-shared` (read only). The
+  site's `/bot/` page lists the commands from `apps/web/src/generated/discordCommands.ts`, which the bot
+  generates (`gen:command-list`) and a test keeps current.
 - **Gates** (`tools/check.ts`): biome, typecheck, reference validation, no tracked rules text,
   tests, build, and a parse of the built `/sw.js`. `bun run check`, pre-push (`--fast`) and CI run the one list.
 
@@ -117,3 +124,4 @@ masks (`.domain-icon`) recoloured with the `--domain-*` tokens.
 
 - [ADR-001](adr/001-mirror-su-srd.md): mirror SU-SRD's stack and conventions.
 - [ADR-002](adr/002-dataset-api.md): a versioned dataset API, keyed by SRD version.
+- [ADR-003](adr/003-discord-bot.md): the Discord bot, on HTTP interactions and its own Worker.
