@@ -64,6 +64,7 @@ const MARKED = [
   'gold',
   'inventory',
   'spent',
+  'feed',
 ] as const
 type Marks = Pick<Play, (typeof MARKED)[number]>
 const marksOf = (p: Play): Marks =>
