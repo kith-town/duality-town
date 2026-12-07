@@ -163,6 +163,9 @@ export function message(card: Card, ephemeral = false): Message {
 /** The fine print every card with SRD text carries (DPCGL; project branding rules). */
 export const FINE_PRINT = 'Daggerheart™ Compatible. Terms at Daggerheart.com.'
 
+/** The credit every roll carries: the dice come from RANDSUM (randsum.dev). */
+export const ROLL_ATTRIBUTION = '-# Rolled with 🎲 with [RANDSUM](https://randsum.dev)'
+
 /** A short card for a denial or an error: always ephemeral. */
 export function notice(title: string, text: string): Message {
   return message(

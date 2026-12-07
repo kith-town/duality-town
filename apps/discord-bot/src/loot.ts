@@ -3,7 +3,7 @@
  * d12s, sum them, and read the table at the total.
  */
 import { roll } from '@randsum/roller'
-import { ACCENT, type Button, type Card, FINE_PRINT } from './components'
+import { ACCENT, type Button, type Card, FINE_PRINT, ROLL_ATTRIBUTION } from './components'
 import {
   discordMarkdown,
   entityOf,
@@ -28,7 +28,7 @@ export function lootCard(
   const entry = lootEntry(table, total)
   const e = entry && entityOf(entry)
   const kicker = `-# LOOT · ${tableName.toUpperCase()}${who ? ` · ${who.toUpperCase()}` : ''}`
-  const dice = `${rolls.length}d12 [${rolls.join(', ')}] = **${total}**`
+  const dice = `${rolls.length}d12 [${rolls.join(', ')}] = **${total}**\n${ROLL_ATTRIBUTION}`
   if (!entry || !e || !('text' in e))
     return {
       accent: ACCENT.plum,
