@@ -96,6 +96,12 @@ export function createCampaign(): Campaign {
   return c
 }
 
+/** Campaigns from an imported file, already given ids of their own, put first in the list. */
+export function addCampaigns(list: Campaign[]) {
+  write([...list, ...snapshot()])
+  for (const campaign of list) tell({ kind: 'save', campaign })
+}
+
 export function updateCampaign(id: string, change: (c: Campaign) => Campaign) {
   let saved: Campaign | undefined
   write(

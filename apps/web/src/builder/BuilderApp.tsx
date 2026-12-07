@@ -4,14 +4,24 @@
  * builder and the sheet, switched by the URL hash so a character has a link.
  */
 import { useState } from 'react'
+import BackupTools from '../components/BackupTools'
 import { signIn } from '../lib/auth/session'
+import { download, fileName, parseJson } from '../lib/backup'
 import Builder, { type ExampleGroup, type SrdNotes } from './Builder'
+import { exportCharacters, importCharacters } from './backup'
 import { type Character, derive, REQUIRED_STEPS, stepsDone } from './character'
 import LevelUp from './LevelUp'
 import { cap } from './marks'
 import QuickStart from './QuickStart'
 import Sheet from './Sheet'
-import { createCharacter, deleteCharacter, href, useCharacters, useRoute } from './store'
+import {
+  addCharacters,
+  createCharacter,
+  deleteCharacter,
+  href,
+  useCharacters,
+  useRoute,
+} from './store'
 import { type SyncStatus, useSyncStatus } from './sync'
 
 export default function BuilderApp({
@@ -61,6 +71,17 @@ function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatu
   const create = () => {
     window.location.hash = href.build(createCharacter().id)
   }
+  const exportOne = (c: Character) =>
+    download(fileName(c.name || 'character'), exportCharacters([c]))
+  const importFile = (text: string) => {
+    const { items, rejected } = importCharacters(parseJson(text), newId)
+    addCharacters(items)
+    const added =
+      items.length === 1
+        ? `Added ${items[0]?.name || 'an unnamed character'}`
+        : `Added ${items.length} characters`
+    return rejected ? `${added}; ${rejected} could not be read.` : `${added}.`
+  }
   return (
     <div className="roster">
       <div className="title-row">
@@ -77,6 +98,12 @@ function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatu
             </>
           )}
         </p>
+        <BackupTools
+          noun="characters"
+          count={characters.length}
+          onExport={() => download(fileName('duality-characters'), exportCharacters(characters))}
+          onImport={importFile}
+        />
         {/* With none yet, the empty state below holds the buttons. */}
         {characters.length > 0 && (
           <span className="roster-new">
@@ -140,6 +167,14 @@ function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatu
                   <a className="mini" href={href.build(c.id)}>
                     Edit
                   </a>
+                  <button
+                    type="button"
+                    className="mini"
+                    onClick={() => exportOne(c)}
+                    title="Save this character to a JSON file"
+                  >
+                    Export
+                  </button>
                   {confirm === c.id ? (
                     <button
                       type="button"
@@ -162,3 +197,5 @@ function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatu
     </div>
   )
 }
+
+const newId = () => crypto.randomUUID().slice(0, 8)

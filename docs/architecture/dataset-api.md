@@ -35,3 +35,9 @@ Worker from `dist/client`. The files' contents come from `daggerheart-reference/
    to the versioned page.
 8. **No package** — nothing is published to npm, as in SU-SRD: the deployed commit is the release
    and the manifest's hashes say what changed.
+9. **Character schema** — `/api/v1/character.schema.json` is the JSON Schema of one stored
+   character (`apps/web/src/builder/schema.ts`, zod, type-checked against `Character`), not
+   edition-scoped: its slugs point into the collections. The Builder's Export writes
+   `{ format: "duality.town/characters", version: 1, exportedAt, schema, characters }`; Import
+   checks each entry against it and gives it a new id. Campaign files have the same envelope
+   (`duality.town/campaigns`) with no published schema.

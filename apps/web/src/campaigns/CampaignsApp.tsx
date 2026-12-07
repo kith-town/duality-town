@@ -5,7 +5,10 @@
 import { useState } from 'react'
 import { cap } from '../builder/marks'
 import { useCharacters } from '../builder/store'
+import BackupTools from '../components/BackupTools'
 import { signIn } from '../lib/auth/session'
+import { download, fileName, parseJson } from '../lib/backup'
+import { exportCampaigns, importCampaigns } from './backup'
 import {
   type Campaign,
   MAX_FEAR,
@@ -34,6 +37,7 @@ import { Bubble, CountdownRow, FearTrack, Head } from './parts'
 import { type Pc, partyLevel, partyTier, resolve } from './party'
 import RunView from './RunView'
 import {
+  addCampaigns,
   createCampaign,
   deleteCampaign,
   href,
@@ -110,6 +114,16 @@ function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) 
   const create = () => {
     window.location.hash = href.campaign(createCampaign().id)
   }
+  const importFile = (text: string) => {
+    const ids = new Set(characters.map((x) => x.id))
+    const { items, rejected } = importCampaigns(parseJson(text), uid, ids)
+    addCampaigns(items)
+    const added =
+      items.length === 1
+        ? `Added ${items[0]?.name || 'an untitled campaign'}`
+        : `Added ${items.length} campaigns`
+    return rejected ? `${added}; ${rejected} could not be read.` : `${added}.`
+  }
   return (
     <div className="camp-list">
       <div className="title-row">
@@ -126,6 +140,12 @@ function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) 
             </>
           )}
         </p>
+        <BackupTools
+          noun="campaigns"
+          count={campaigns.length}
+          onExport={() => download(fileName('duality-campaigns'), exportCampaigns(campaigns))}
+          onImport={importFile}
+        />
         {/* With none yet, the empty state below holds the one button. */}
         {campaigns.length > 0 && (
           <button type="button" className="btn" onClick={create}>
@@ -196,6 +216,14 @@ function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) 
                   <a className="mini" href={href.campaign(c.id)}>
                     Open
                   </a>
+                  <button
+                    type="button"
+                    className="mini"
+                    onClick={() => download(fileName(c.name || 'campaign'), exportCampaigns([c]))}
+                    title="Save this campaign to a JSON file"
+                  >
+                    Export
+                  </button>
                   {confirm === c.id ? (
                     <button
                       type="button"

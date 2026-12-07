@@ -41,6 +41,7 @@
         "marked": "18.4.0",
         "react": "catalog:",
         "react-dom": "catalog:",
+        "zod": "catalog:",
       },
       "devDependencies": {
         "@astrojs/cloudflare": "14.4.2",
