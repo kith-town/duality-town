@@ -30,6 +30,13 @@ const GATES: Gate[] = [
   },
   { id: 'test', cmd: ['bun', 'run', 'test'], slow: true, fix: 'fix the failing test' },
   { id: 'build', cmd: ['bun', 'run', 'build'], slow: true, fix: 'read the Astro error' },
+  {
+    // The worker is written into /sw.js as source (apps/web/src/pwa/source.ts): parse what was built.
+    id: 'sw',
+    cmd: ['node', '--check', 'apps/web/dist/client/sw.js'],
+    slow: true,
+    fix: 'keep serviceWorker and strategyFor self-contained (apps/web/src/pwa)',
+  },
 ]
 
 const args = process.argv.slice(2)

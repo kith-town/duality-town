@@ -19,14 +19,24 @@ export default function Search() {
   const [rows, setRows] = useState<Row[] | null>(null)
   const [q, setQ] = useState('')
   const [active, setActive] = useState(0)
+  const [failed, setFailed] = useState(false)
+  // The shortcut as this keyboard names it; ⌘ until the browser says it is not a Mac.
+  const [mac, setMac] = useState(true)
+  useEffect(() => setMac(/Mac|iPhone|iPad/.test(navigator.platform)), [])
+  const list = useRef<HTMLUListElement>(null)
 
   const open = () => {
     dialog.current?.showModal()
     input.current?.focus()
-    if (!rows)
+    // The last query is still there: typing replaces it.
+    input.current?.select()
+    if (!rows) {
+      setFailed(false)
       fetch('/search.json')
         .then((r) => r.json())
         .then((d) => setRows(d as Row[]))
+        .catch(() => setFailed(true))
+    }
   }
 
   useEffect(() => {
@@ -51,6 +61,12 @@ export default function Search() {
       .map(([, r]) => r)
   }, [rows, q])
 
+  // Arrowing past the fold brings the active row with it.
+  useEffect(() => {
+    list.current?.children[active]?.scrollIntoView({ block: 'nearest' })
+  }, [active])
+
+  const query = q.trim()
   const go = (r: Row | undefined) => {
     if (r) window.location.href = r[2]
   }
@@ -58,30 +74,40 @@ export default function Search() {
   return (
     <>
       <button type="button" className="search-button" onClick={open}>
-        Search <kbd>⌘K</kbd>
+        Search <kbd>{mac ? '⌘K' : 'Ctrl K'}</kbd>
       </button>
       <dialog
         ref={dialog}
         className="search-dialog"
+        aria-label="Search"
         onClick={(e) => e.target === dialog.current && dialog.current?.close()}
         onKeyDown={(e) => {
-          if (e.key === 'ArrowDown') setActive((a) => Math.min(a + 1, hits.length - 1))
-          else if (e.key === 'ArrowUp') setActive((a) => Math.max(a - 1, 0))
-          else if (e.key === 'Enter') go(hits[active])
+          if (e.key === 'ArrowDown') {
+            e.preventDefault()
+            setActive((a) => Math.min(a + 1, hits.length - 1))
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault()
+            setActive((a) => Math.max(a - 1, 0))
+          } else if (e.key === 'Enter' && e.target === input.current) go(hits[active])
         }}
       >
-        <input
-          ref={input}
-          type="search"
-          placeholder="Search classes, cards, adversaries, rules…"
-          aria-label="Search the SRD"
-          value={q}
-          onChange={(e) => {
-            setQ(e.target.value)
-            setActive(0)
-          }}
-        />
-        <ul>
+        <div className="search-field">
+          <input
+            ref={input}
+            type="search"
+            placeholder="Search classes, cards, adversaries, rules…"
+            aria-label="Search the SRD"
+            value={q}
+            onChange={(e) => {
+              setQ(e.target.value)
+              setActive(0)
+            }}
+          />
+          <button type="button" className="search-close" onClick={() => dialog.current?.close()}>
+            Close
+          </button>
+        </div>
+        <ul ref={list}>
           {hits.map((r, i) => (
             <li key={r[2]} className={i === active ? 'active' : undefined}>
               <a href={r[2]}>
@@ -90,7 +116,12 @@ export default function Search() {
               </a>
             </li>
           ))}
-          {rows && q.trim() && hits.length === 0 && <li className="empty">No matches</li>}
+          {rows && query && hits.length === 0 && <li className="empty">No matches</li>}
+          {!rows && query && (
+            <li className="empty">
+              {failed ? 'Search could not load. Check your connection.' : 'Loading…'}
+            </li>
+          )}
         </ul>
       </dialog>
     </>

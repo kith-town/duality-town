@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro'
+---
+<Base title="Offline" description="You're offline." noindex>
+  <div class="offline">
+    <h1>You're offline</h1>
+    <p>
+      This page hasn't been opened on this device before, so there is no saved copy of it to show.
+      It will load when you're connected again.
+    </p>
+    <p>
+      Pages you have opened before still work, and so do your characters and campaigns: they are
+      saved in this browser.
+    </p>
+    <ul>
+      <li><a href="/">Home</a></li>
+      <li><a href="/build/">Builder</a></li>
+      <li><a href="/campaigns/">Campaigns</a></li>
+      <li><a href="/rules/">Rules</a></li>
+    </ul>
+    <p><button type="button" class="retry" data-retry>Try this page again</button></p>
+  </div>
+</Base>
+
+<script>
+  document.querySelector('[data-retry]')?.addEventListener('click', () => location.reload())
+</script>
+
+<style>
+  .offline {
+    max-width: 38rem;
+  }
+  ul {
+    padding-left: 1.1rem;
+  }
+  .retry {
+    appearance: none;
+    border: 0;
+    padding: 0;
+    background: none;
+    font: inherit;
+    color: var(--teal);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  li {
+    margin-block: 0.25rem;
+  }
+</style>

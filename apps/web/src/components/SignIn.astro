@@ -6,8 +6,8 @@
  */
 ---
 
-<div class="account" data-account hidden>
-  <button type="button" class="account-in" data-sign-in>Sign in with Discord</button>
+<div class="account js-only" data-account>
+  <button type="button" class="account-in" data-sign-in hidden>Sign in<span class="account-long"> with Discord</span></button>
   <span class="account-who" data-who hidden>
     <img alt="" width="22" height="22" data-avatar />
     <span data-name></span>
@@ -26,8 +26,7 @@
     const avatar = root.querySelector<HTMLImageElement>('[data-avatar]')
     const render = () => {
       const s = sessionState()
-      // Nothing shows until the answer is in: no flash of "Sign in" for someone signed in.
-      root.hidden = s.status === 'loading'
+      // Neither shows until the answer is in: no flash of "Sign in" for someone signed in.
       if (!inButton || !who || !name || !avatar) return
       inButton.hidden = s.status !== 'signedOut'
       who.hidden = s.status !== 'signedIn'
@@ -45,19 +44,19 @@
 </script>
 
 <style>
+  /* The room "Sign in with Discord" takes is held from the start, so the search
+     button beside it does not jump when the answer arrives. */
   .account {
     display: flex;
     align-items: center;
-  }
-  .account[hidden],
-  .account [hidden] {
-    display: none;
+    justify-content: flex-end;
+    min-width: 10.4rem;
   }
   .account button {
     min-height: 34px;
     padding: 0 0.8rem;
-    border: 2px solid var(--plum-tint);
-    border-radius: 8px;
+    border: 1.5px solid var(--plum-tint);
+    border-radius: 6px;
     background: transparent;
     color: var(--paper-raised);
     font: inherit;
@@ -65,10 +64,17 @@
     font-weight: 600;
     white-space: nowrap;
     cursor: pointer;
+    transition:
+      color var(--ease),
+      border-color var(--ease),
+      background-color var(--ease);
   }
   .account button:hover {
     border-color: var(--gold);
     color: var(--gold);
+  }
+  .account button:active {
+    background: rgb(255 253 248 / 0.1);
   }
   .account-who {
     display: flex;
@@ -87,9 +93,35 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  @media (max-width: 46rem) {
+  /* Tablet and phone: "Sign in" and no name, so the row fits; the full label stays for screen readers. */
+  @media (max-width: 58rem) {
+    .account {
+      min-width: 4.6rem;
+    }
     .account-who [data-name] {
       display: none;
+    }
+    .account-long {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+  @media (max-width: 40rem) {
+    .account button {
+      min-height: 40px;
+    }
+  }
+  /* The smallest phones: tighter, so the lockup, Search and this still share one row. */
+  @media (max-width: 24rem) {
+    .account {
+      min-width: 0;
+    }
+    .account button {
+      padding-inline: 0.55rem;
     }
   }
 </style>

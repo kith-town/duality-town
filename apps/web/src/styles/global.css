@@ -35,6 +35,11 @@
   --font-body: "Montserrat", system-ui, sans-serif;
   --font-flavour: "Merriweather", Georgia, serif;
   --radius: 10px;
+  /* The widest a column of prose runs: the rules pages' text column. */
+  --measure: 46rem;
+  /* One timing for every hover and press. */
+  --ease: 120ms ease-out;
+  color-scheme: light;
 }
 
 * {
@@ -52,11 +57,25 @@ body {
 [hidden] {
   display: none !important;
 }
+::selection {
+  background: var(--gold);
+  color: var(--ink);
+}
 p {
   margin-block: 0.5rem;
 }
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
 a {
   color: var(--teal);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+a:hover {
+  text-decoration-thickness: 2px;
 }
 h1,
 h2,
@@ -66,6 +85,55 @@ h3 {
   text-transform: uppercase;
   line-height: 1.15;
   color: var(--plum);
+  text-wrap: balance;
+}
+/* A heading reached by its link keeps clear of the top edge. */
+:target {
+  scroll-margin-top: 1rem;
+}
+
+/* ---- States: one focus ring, one hover, one press, everywhere ---- */
+/* Keyboard focus: teal on paper, gold on plum. `:where` keeps this the weakest rule,
+   so a component that draws its own ring still does. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+:where(a):focus-visible {
+  border-radius: 2px;
+}
+:where(.site-header, .site-footer, .box-label, thead) :focus-visible {
+  outline-color: var(--gold);
+}
+:where(button, .btn, .chip, .facet) {
+  transition:
+    color var(--ease),
+    background-color var(--ease),
+    border-color var(--ease),
+    filter var(--ease);
+}
+/* Filled buttons darken a step under the pointer and another when pressed. */
+.btn:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+.btn:active:not(:disabled) {
+  filter: brightness(0.84);
+}
+.btn.ghost:hover:not(:disabled) {
+  filter: none;
+  background: rgb(15 107 112 / 0.08);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  /* A page change is a quick cross-fade where the browser can do one. */
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-group(root) {
+    animation-duration: 140ms;
+  }
 }
 
 /* Box: 2px plum border, plum header strip with an uppercase label. */
@@ -112,7 +180,12 @@ h3 {
 .crumbs {
   font-size: 0.8rem;
   color: var(--ink-muted);
-  margin-bottom: 0.1rem;
+  margin-bottom: 0.25rem;
+}
+/* Prose outside a box stops at the measure, however wide the page. */
+main > :is(p, ul, ol),
+.detail > :is(p, .md, .box, .features) {
+  max-width: var(--measure);
 }
 h1 {
   margin: 0.1rem 0 0.25rem;
@@ -137,10 +210,18 @@ h2 small {
   font-size: 0.85rem;
   margin-top: 0;
 }
+/* The citation closes the page head: the body starts a clear step below it. */
+h1 + .source,
+.source-row {
+  margin-bottom: 1rem;
+}
 .flavour {
   font-family: var(--font-flavour);
   font-style: italic;
   color: var(--ink-soft);
+}
+code {
+  overflow-wrap: anywhere;
 }
 kbd {
   font-family: var(--font-body);
@@ -169,7 +250,6 @@ kbd {
 .md h3 {
   font-size: 1.05rem;
   margin: 1.5rem 0 0.5rem;
-  scroll-margin-top: 1rem;
 }
 .md table,
 .table-wrap table {
@@ -206,6 +286,19 @@ kbd {
 }
 .table-wrap {
   overflow-x: auto;
+}
+/* Wide screens: the table fits, so its header row can stay in view down a long tier. */
+@media (min-width: 60rem) {
+  .table-wrap {
+    overflow-x: visible;
+  }
+  .table-wrap thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    /* Covers the hairline above the row, where scrolling text would show through. */
+    box-shadow: 0 -1px 0 var(--plum);
+  }
 }
 
 /* Features */
@@ -275,6 +368,9 @@ kbd {
   text-decoration: none;
   color: var(--plum);
 }
+.tiles li > a:hover {
+  text-decoration: underline;
+}
 .tiles li > span {
   font-size: 0.88rem;
   color: var(--ink-soft);
@@ -299,6 +395,9 @@ kbd {
   padding: 0.05rem 0.55rem 0.05rem 0.25rem;
   margin: 0.1rem 0.3rem 0.1rem 0;
   background: var(--paper-raised);
+}
+a.chip:hover {
+  background: color-mix(in srgb, var(--domain) 14%, var(--paper-raised));
 }
 .chip .domain-icon {
   width: 1.3em;
@@ -468,7 +567,7 @@ kbd {
   color: var(--plum);
 }
 .statblock {
-  max-width: 46rem;
+  max-width: var(--measure);
 }
 .statblock-body {
   padding: 0.75rem 1rem 1rem;
@@ -484,8 +583,9 @@ kbd {
 /* Class page */
 .class-detail {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 18rem;
-  gap: 1.5rem;
+  /* The side column takes the rest, so the page ends where the header and footer do. */
+  grid-template-columns: minmax(0, var(--measure)) minmax(18rem, 1fr);
+  gap: 2rem;
   align-items: start;
 }
 @media (max-width: 52rem) {
@@ -527,7 +627,7 @@ kbd {
 /* Rules */
 .rules-layout {
   display: grid;
-  grid-template-columns: minmax(0, 46rem) 15rem;
+  grid-template-columns: minmax(0, var(--measure)) 15rem;
   gap: 2rem;
   align-items: start;
 }
@@ -564,62 +664,167 @@ kbd {
 .search-button {
   min-height: 34px;
   padding: 0.2rem 0.75rem;
-  border: 1px solid var(--plum-tint);
+  border: 1.5px solid var(--plum-tint);
   border-radius: 6px;
   background: transparent;
   color: var(--paper-raised);
   font: inherit;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
+}
+@media (max-width: 24rem) {
+  .search-button {
+    padding-inline: 0.55rem;
+  }
 }
 .search-button:hover {
   border-color: var(--gold);
   color: var(--gold);
 }
+.search-button:active {
+  background: rgb(255 253 248 / 0.1);
+}
+.search-button kbd {
+  margin-left: 0.2rem;
+}
+/* Phone: no keyboard to press ⌘K on, and the row is short of room. */
+@media (max-width: 40rem) {
+  .search-button {
+    min-height: 40px;
+  }
+  .search-button kbd {
+    display: none;
+  }
+}
 .search-dialog {
   width: min(40rem, 92vw);
+  max-height: 80dvh;
   margin-top: 10vh;
   padding: 0;
   border: 2px solid var(--plum);
   border-radius: var(--radius);
   background: var(--paper-raised);
+  color: var(--ink);
+  overflow: hidden;
+  box-shadow: 0 12px 32px -12px rgb(36 26 51 / 0.5);
+}
+.search-dialog[open] {
+  display: flex;
+  flex-direction: column;
 }
 .search-dialog::backdrop {
   background: rgb(36 26 51 / 0.55);
 }
-.search-dialog input {
-  width: 100%;
-  border: 0;
+/* Opens and closes with a short fade, where the browser can transition a dialog. */
+@media (prefers-reduced-motion: no-preference) {
+  .search-dialog,
+  .search-dialog::backdrop {
+    opacity: 0;
+    transition-property: opacity, display, overlay;
+    transition-duration: 120ms;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+  }
+  .search-dialog[open],
+  .search-dialog[open]::backdrop {
+    opacity: 1;
+  }
+  @starting-style {
+    .search-dialog[open],
+    .search-dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+.search-field {
+  display: flex;
+  align-items: center;
   border-bottom: 2px solid var(--plum);
+}
+.search-dialog input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  border-radius: 8px 0 0 0;
   padding: 1rem;
   font: inherit;
   font-size: 1.1rem;
+  color: var(--ink);
   background: var(--paper-raised);
 }
-.search-dialog input:focus {
-  outline: none;
+/* The dialog sits in the header's markup but is paper: its rings are teal again. */
+.search-dialog :focus-visible {
+  outline-color: var(--teal);
+}
+/* The field is the dialog's whole top edge: its ring is drawn inside it. */
+.search-dialog input:focus-visible {
+  outline-offset: -3px;
+}
+.search-dialog input::-webkit-search-cancel-button {
+  /* Close is the one way out; the browser's own clear mark beside it read as a second. */
+  display: none;
+}
+@media (forced-colors: active) {
+  .search-dialog li.active a {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+.search-dialog input::placeholder {
+  color: var(--ink-muted);
+}
+.search-close {
+  flex: none;
+  min-height: 44px;
+  margin-right: 0.5rem;
+  padding: 0 0.6rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.search-close:hover {
+  color: var(--plum);
+  background: var(--paper-sunk);
 }
 .search-dialog ul {
   list-style: none;
   margin: 0;
   padding: 0.25rem 0;
-  max-height: 60vh;
   overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.search-dialog ul:empty {
+  display: none;
 }
 .search-dialog li a {
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
   gap: 1rem;
   padding: 0.5rem 1rem;
   text-decoration: none;
   color: var(--ink);
 }
-.search-dialog li.active a,
 .search-dialog li a:hover {
+  background: rgb(234 226 208 / 0.5);
+}
+/* The row Enter opens: marked by a bar as well as a tint. */
+.search-dialog li.active a {
   background: var(--paper-sunk);
+  box-shadow: inset 3px 0 0 var(--teal);
+}
+.search-dialog li a:focus-visible {
+  outline-offset: -2px;
 }
 .search-dialog small {
+  flex: none;
   color: var(--ink-muted);
 }
 .search-dialog .empty {
@@ -674,6 +879,9 @@ kbd {
   font-weight: 600;
   cursor: pointer;
 }
+.facet:hover:not(:disabled, [aria-pressed="true"]) {
+  background: var(--paper-sunk);
+}
 .facet .domain-icon {
   width: 1.1em;
   height: 1.1em;
@@ -701,16 +909,21 @@ kbd {
 .jumps a:hover {
   text-decoration: underline;
 }
+/* Touch: the filter chips and tier links get a taller target. */
+@media (pointer: coarse) {
+  .facet {
+    min-height: 38px;
+  }
+  .jumps a {
+    padding-block: 0.45rem;
+  }
+}
 .group-head {
   display: flex;
   align-items: center;
   gap: 0.4rem;
   margin: 1.25rem 0 0.4rem;
   font-size: 1.05rem;
-  scroll-margin-top: 0.75rem;
-}
-section[data-group] {
-  scroll-margin-top: 0.75rem;
 }
 .group-head a {
   color: inherit;
@@ -925,6 +1138,9 @@ html[data-card-view="cards"] .view-rows {
 .view-toggle button + button {
   border-left: 2px solid var(--plum);
 }
+.view-toggle button:hover:not([aria-pressed="true"]) {
+  background: var(--paper-sunk);
+}
 .view-toggle button[aria-pressed="true"] {
   background: var(--plum);
   color: var(--paper-raised);
@@ -951,4 +1167,181 @@ html[data-card-view="cards"] .view-rows {
 }
 .source-row .source {
   margin: 0;
+}
+
+/* ---- The builder and Campaigns before their script runs ---- */
+/* The line waits a moment before it shows, so a fast load never flashes it. */
+.island-wait .js-only {
+  animation: late 0s 0.4s backwards;
+}
+@keyframes late {
+  from {
+    visibility: hidden;
+  }
+}
+
+/* ---- Print: ink on white, no chrome, nothing split that is read as one piece ---- */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  :root {
+    --paper: #fff;
+    --paper-raised: #fff;
+    --ink: #000;
+    --ink-soft: #222;
+    --ink-muted: #444;
+    --rule: #bbb;
+  }
+  body {
+    font-size: 10.5pt;
+  }
+  /* The header, footer and page frame set their own print rules in the layout. */
+  .crumbs,
+  .toolbar,
+  .jumps,
+  .pager,
+  .toc-box,
+  .view-toggle,
+  .official-links,
+  .official-link {
+    display: none;
+  }
+  .statblock,
+  .narrow {
+    max-width: 100%;
+  }
+  /* On paper a link is only its words; one that leaves the site prints its address. */
+  a,
+  table.list :is(td, th).name a,
+  .tiles li > a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .md a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.85em;
+    overflow-wrap: anywhere;
+  }
+  h1,
+  h2,
+  h3,
+  .feature-name,
+  .box-label {
+    break-after: avoid;
+  }
+  p,
+  li {
+    orphans: 3;
+    widows: 3;
+  }
+  .box,
+  .statblock,
+  .dcard,
+  .feature,
+  .stats,
+  .tiles li,
+  .entries li,
+  tr {
+    break-inside: avoid;
+  }
+  /* Fills become outlines: a label strip is a ruled line, a tag a hairline box. */
+  .box,
+  .tiles li,
+  .stats > div,
+  .shield {
+    border-width: 1px;
+    border-color: #000;
+  }
+  .box > .box-label,
+  .box.hope > .box-label {
+    background: none;
+    color: #000;
+    border-bottom: 1px solid #000;
+  }
+  .md th,
+  .table-wrap thead th,
+  table.list tbody.group th {
+    position: static;
+    background: none;
+    color: #000;
+    border-bottom: 1.5px solid #000;
+  }
+  table.list tbody tr:nth-child(even),
+  table.list tbody tr:hover {
+    background: none;
+  }
+  .md table {
+    display: table;
+  }
+  .table-wrap {
+    overflow: visible;
+  }
+  /* A wide table on paper: columns sized by their content, in smaller type, so none overprint. */
+  table.list.fixed {
+    table-layout: auto;
+  }
+  table.list.wide {
+    min-width: 0;
+  }
+  table.list :is(td, th) {
+    font-size: 8.5pt;
+    overflow-wrap: break-word;
+  }
+  table.list td {
+    white-space: normal;
+  }
+  table.list col {
+    width: auto !important;
+  }
+  .tag,
+  .type {
+    background: none;
+    color: #000;
+    border: 1px solid #000;
+  }
+  .ribbon {
+    background: none;
+    color: #000;
+    clip-path: none;
+    padding-inline: 0;
+  }
+  /* A domain card without its colour block: level and recall cost as plain marks. */
+  .dcard {
+    aspect-ratio: auto;
+    box-shadow: none;
+    border-width: 1.5px;
+  }
+  .dcard-art {
+    display: none;
+  }
+  .dcard-title {
+    padding-inline: 3.4rem;
+  }
+  .dcard-level {
+    background: none;
+    color: #000;
+    clip-path: none;
+  }
+  .dcard-recall {
+    box-shadow: 0 0 0 1px #000;
+  }
+  .dcard-type {
+    color: #000;
+    filter: none;
+  }
+  .compat-mark {
+    opacity: 1;
+    font-size: 6pt;
+  }
+  /* Small marks that are only a fill: these keep their ink. */
+  .domain-icon,
+  .chip,
+  .facet {
+    print-color-adjust: exact;
+  }
+  /* The builder and Campaigns are sheets, drawn with fills: they print as they look. */
+  body.wide main {
+    print-color-adjust: exact;
+  }
 }

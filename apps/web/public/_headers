@@ -6,3 +6,10 @@
 /api/*
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+# The service worker and the manifest are checked on every load, so a deploy is seen at once.
+/sw.js
+  Cache-Control: no-cache
+
+/manifest.webmanifest
+  Cache-Control: no-cache

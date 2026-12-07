@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css'
+import InstallApp from '../components/InstallApp.astro'
+import Pwa from '../components/Pwa.astro'
 import Search from '../components/Search'
 import SignIn from '../components/SignIn.astro'
 import { canonicalOf, ref } from '../lib/srd'
@@ -9,38 +11,72 @@ interface Props {
   description?: string
   /** A working surface (the builder), wider than a reading page. */
   wide?: boolean
+  /** A page that is no destination of its own (not found, offline): kept out of search engines. */
+  noindex?: boolean
 }
 const {
   wide = false,
+  noindex = false,
   title,
   description = 'An unofficial rules reference built on the Daggerheart™ Compatible System Reference Document 2.0.',
 } = Astro.props
-const canonical = canonicalOf(Astro.url.pathname)
+const { pathname } = Astro.url
+const canonical = canonicalOf(pathname)
+const canonicalUrl = canonical && new URL(canonical, Astro.site).href
+const pageTitle = `${title} · Duality.town`
+
+/* The header's sections, and which one this page is in. */
+const top = pathname.split('/').filter(Boolean)[0]
+const rulesPage = /^\/(?:[^/]+\/)?rules\//.test(canonical ?? '')
+const sections = [
+  { href: '/', label: 'Reference', here: pathname === '/' || (!!canonical && !rulesPage) },
+  { href: ref('rules'), label: 'Rules', here: rulesPage },
+  { href: '/build/', label: 'Builder', here: top === 'build' },
+  { href: '/campaigns/', label: 'Campaigns', here: top === 'campaigns' },
+]
+/** `page` on the section's own front page, `true` on a page inside it. */
+const current = (href: string, here: boolean) =>
+  here ? (pathname === href || canonical === href ? 'page' : 'true') : undefined
+const footerLinks = [
+  { href: '/downloads/', label: 'Official downloads' },
+  { href: '/license/', label: 'License' },
+  { href: '/api/', label: 'API' },
+]
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title} · Duality.town</title>
+    <meta name="color-scheme" content="light" />
+    <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    {canonical && <link rel="canonical" href={new URL(canonical, Astro.site).href} />}
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    <meta property="og:site_name" content="Duality.town" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+    <meta name="twitter:card" content="summary" />
+    <Pwa />
+    <noscript><style>.js-only { display: none !important; }</style></noscript>
   </head>
   <body class:list={{ wide }}>
+    <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="inner">
         <a class="lockup" href="/">
           <img src="/favicon.svg" alt="" width="28" height="28" />
           <span>DUALITY<span class="tld">.TOWN</span></span>
         </a>
-        <nav>
-          <a href="/">Reference</a>
-          <a href={ref('rules')}>Rules</a>
-          <a href="/build/">Builder</a>
-          <a href="/campaigns/">Campaigns</a>
+        <nav aria-label="Sections">
+          {sections.map(({ href, label, here }) => (
+            <a href={href} aria-current={current(href, here)}><span>{label}</span></a>
+          ))}
         </nav>
-        <div class="header-search"><Search client:idle /></div>
+        <div class="header-search js-only"><Search client:idle /></div>
         <SignIn />
       </div>
     </header>
@@ -48,22 +84,29 @@ const canonical = canonicalOf(Astro.url.pathname)
       Daggerheart™ Compatible.<span class="compat-more"> An unofficial rules reference built on the Daggerheart
       System Reference Document 2.0.</span>
     </p>
-    <main>
+    <main id="main" tabindex="-1">
       <slot />
     </main>
     <footer class="site-footer">
       <div class="inner">
-        <p>
-          This product includes materials from the Daggerheart System Reference Document 2.0, © Critical
-          Role, LLC. under the terms of the Darrington Press Community Gaming (DPCGL) License. More
-          information can be found at <a href="https://www.daggerheart.com">https://www.daggerheart.com</a>.
-          There are no previous modifications by others.
-        </p>
-        <p>
-          Duality.town is an independent fan project. It is not endorsed or sponsored by, or associated
-          with, Darrington Press or Critical Role.
-        </p>
-        <nav><a href="/downloads/">Official downloads</a><a href="/license/">License</a><a href="/api/">API</a></nav>
+        <div class="legal">
+          <p>
+            This product includes materials from the Daggerheart System Reference Document 2.0, © Critical
+            Role, LLC. under the terms of the Darrington Press Community Gaming (DPCGL) License. More
+            information can be found at <a href="https://www.daggerheart.com">https://www.daggerheart.com</a>.
+            There are no previous modifications by others.
+          </p>
+          <p>
+            Duality.town is an independent fan project. It is not endorsed or sponsored by, or associated
+            with, Darrington Press or Critical Role.
+          </p>
+        </div>
+        <nav aria-label="Site">
+          {footerLinks.map(({ href, label }) => (
+            <a href={href} aria-current={pathname === href ? 'page' : undefined}>{label}</a>
+          ))}
+          <InstallApp />
+        </nav>
       </div>
     </footer>
   </body>
@@ -81,6 +124,10 @@ const canonical = canonicalOf(Astro.url.pathname)
     flex: 1 0 auto;
     width: 100%;
   }
+  /* Focus lands here from the skip link; the page itself needs no ring. */
+  main:focus {
+    outline: none;
+  }
   .inner,
   main {
     max-width: 76rem;
@@ -91,6 +138,27 @@ const canonical = canonicalOf(Astro.url.pathname)
   .wide main {
     max-width: 88rem;
   }
+
+  /* Off-screen until a keyboard reaches it: the first Tab stop on every page. */
+  .skip {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 10;
+    padding: 0.5rem 0.9rem;
+    border-radius: 6px;
+    background: var(--gold);
+    color: var(--plum);
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-decoration: none;
+    translate: 0 -200%;
+  }
+  .skip:focus {
+    translate: 0;
+    outline-color: var(--paper-raised);
+  }
+
   .site-header {
     background: var(--plum);
     border-bottom: 3px solid var(--gold);
@@ -121,23 +189,36 @@ const canonical = canonicalOf(Astro.url.pathname)
   }
   nav {
     display: flex;
+  }
+  /* Each link is as tall as the bar, so the whole height is its target. */
+  .site-header nav {
+    align-self: stretch;
     gap: 1.1rem;
   }
-  .site-header nav a,
-  .site-header nav .soon {
+  .site-header nav a {
+    display: flex;
+    align-items: center;
     color: var(--plum-tint);
     font-weight: 600;
     font-size: 0.92rem;
     text-decoration: none;
+    transition: color var(--ease);
   }
   .site-header nav a:hover {
     color: var(--gold);
   }
-  .soon {
-    opacity: 0.6;
+  /* The section this page is in: brighter, and underlined so it does not rest on colour. */
+  .site-header nav a[aria-current] {
+    color: var(--paper-raised);
+  }
+  .site-header nav a[aria-current] span {
+    box-shadow: 0 2px 0 var(--gold);
+    padding-bottom: 3px;
+    margin-bottom: -3px;
   }
   .compat {
     background: var(--paper-sunk);
+    border-bottom: 1px solid var(--rule);
     text-align: center;
     padding: 0.3rem 1.25rem;
     margin: 0;
@@ -145,37 +226,141 @@ const canonical = canonicalOf(Astro.url.pathname)
     color: var(--ink-muted);
   }
   main {
-    padding-block: 1.25rem 2.5rem;
+    padding-block: 1.25rem 3rem;
   }
+
+  /* Footer: the licence text at a reading width, the site's links in their own column. */
   .site-footer {
     background: var(--plum);
     color: var(--plum-tint);
     font-size: 0.78rem;
-    line-height: 1.5;
-    padding-block: 1rem;
+    line-height: 1.55;
+    padding-block: 1.5rem;
   }
-  .site-footer p {
-    margin: 0 0 0.5rem;
-    max-width: 62rem;
+  .site-footer .inner {
+    display: grid;
+    grid-template-columns: minmax(0, 46rem) auto;
+    justify-content: space-between;
+    gap: 1rem 3rem;
   }
-  .site-footer nav {
-    gap: 1rem;
+  .legal p {
+    margin: 0;
+  }
+  .legal p + p {
+    margin-top: 0.5rem;
   }
   .site-footer a {
     color: var(--gold);
   }
-  @media (max-width: 40rem) {
+  .site-footer nav {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .site-footer nav a {
+    text-decoration: none;
+  }
+  .site-footer nav a:hover,
+  .site-footer nav a[aria-current] {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 52rem) {
+    .site-footer .inner {
+      grid-template-columns: 1fr;
+    }
+    .site-footer nav {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 1.25rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid rgb(197 187 218 / 0.3);
+    }
+    .site-footer nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  }
+  /* Narrow: the lockup, search and account on one row, the sections on a second. */
+  @media (max-width: 50rem) {
     .site-header .inner {
       flex-wrap: wrap;
-      gap: 0.25rem 1rem;
-      padding-block: 0.5rem;
+      gap: 0 0.5rem;
+      padding-top: 0.5rem;
+    }
+    .lockup {
+      min-height: 40px;
     }
     .site-header nav {
       order: 3;
       width: 100%;
+      gap: 1.25rem;
     }
+    .site-header nav a {
+      min-height: 44px;
+    }
+  }
+  @media (max-width: 40rem) {
     .compat-more {
       display: none;
+    }
+  }
+  @media (max-width: 24rem) {
+    .lockup {
+      font-size: 1.05rem;
+      gap: 0.4rem;
+    }
+  }
+  /* The smallest phones: the four sections spread across the row instead of running off it. */
+  @media (max-width: 22.5rem) {
+    .site-header nav {
+      gap: 0;
+      justify-content: space-between;
+    }
+  }
+
+  /* Print: the page without its chrome; the licence text stays, as plain ink. */
+  @media print {
+    body {
+      display: block;
+      min-height: 0;
+    }
+    .skip,
+    .site-header,
+    .site-footer nav {
+      display: none;
+    }
+    main {
+      max-width: none;
+      padding: 0;
+    }
+    .compat,
+    .site-footer {
+      background: none;
+      color: var(--ink-muted);
+      text-align: left;
+      padding-inline: 0;
+    }
+    .compat {
+      border-bottom: 0;
+    }
+    .site-footer {
+      margin-top: 1.5rem;
+      border-top: 1px solid var(--rule);
+      break-inside: avoid;
+    }
+    .site-footer .inner {
+      display: block;
+      max-width: none;
+      padding: 0;
+    }
+    .site-footer a {
+      color: inherit;
+      text-decoration: none;
     }
   }
 </style>
