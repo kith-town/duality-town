@@ -81,16 +81,16 @@ const footerLinks = [
         <SignIn />
       </div>
     </header>
-    <p class="compat">
-      Daggerheart™ Compatible.<span class="compat-more"> An unofficial rules reference built on the Daggerheart
-      System Reference Document 2.0.</span>
-    </p>
     <main id="main" tabindex="-1">
       <slot />
     </main>
     <footer class="site-footer">
       <div class="inner">
         <div class="legal">
+          <p class="compat">
+            Daggerheart™ Compatible. An unofficial rules reference built on the Daggerheart System Reference
+            Document 2.0.
+          </p>
           <p>
             This product includes materials from the Daggerheart System Reference Document 2.0, © Critical
             Role, LLC. under the terms of the Darrington Press Community Gaming (DPCGL) License. More
@@ -217,14 +217,8 @@ const footerLinks = [
     padding-bottom: 3px;
     margin-bottom: -3px;
   }
-  .compat {
-    background: var(--paper-sunk);
-    border-bottom: 1px solid var(--rule);
-    text-align: center;
-    padding: 0.3rem 1.25rem;
-    margin: 0;
-    font-size: 0.75rem;
-    color: var(--ink-muted);
+  .legal .compat {
+    font-weight: 700;
   }
   main {
     padding-block: 1.25rem 3rem;
@@ -305,11 +299,6 @@ const footerLinks = [
       min-height: 44px;
     }
   }
-  @media (max-width: 40rem) {
-    .compat-more {
-      display: none;
-    }
-  }
   @media (max-width: 24rem) {
     .lockup {
       font-size: 1.05rem;
@@ -339,15 +328,11 @@ const footerLinks = [
       max-width: none;
       padding: 0;
     }
-    .compat,
     .site-footer {
       background: none;
       color: var(--ink-muted);
       text-align: left;
       padding-inline: 0;
-    }
-    .compat {
-      border-bottom: 0;
     }
     .site-footer {
       margin-top: 1.5rem;

@@ -1122,6 +1122,8 @@ function ItemCard({
   page,
   shut,
   fold,
+  note,
+  foot,
   children,
 }: {
   kind: 'weapon' | 'armor'
@@ -1134,6 +1136,8 @@ function ItemCard({
   page?: number
   shut?: boolean
   fold?: () => void
+  note?: ReactNode
+  foot?: ReactNode
   children: ReactNode
 }) {
   return (
@@ -1150,6 +1154,8 @@ function ItemCard({
       page={page}
       shut={shut}
       fold={fold}
+      note={note}
+      foot={foot}
     >
       {children}
     </PlayCard>
@@ -1164,6 +1170,8 @@ export function WeaponSlot({
   shut,
   fold,
   change,
+  note,
+  foot,
 }: {
   slot: string
   w: SheetWeapon | undefined
@@ -1172,6 +1180,8 @@ export function WeaponSlot({
   shut?: boolean
   fold?: () => void
   change?: string
+  note?: ReactNode
+  foot?: ReactNode
 }) {
   if (!w) return <EquipSlot slot={slot} change={change} empty={empty ?? 'Nothing equipped'} />
   const trait =
@@ -1218,6 +1228,8 @@ export function WeaponSlot({
         page={w.page}
         shut={shut}
         fold={fold}
+        note={note}
+        foot={foot}
       >
         <p className="item-line">
           {slot} weapon{w.burden ? `, ${w.burden.toLowerCase()}` : ''}. Attack with{' '}
