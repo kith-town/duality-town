@@ -2,6 +2,8 @@
 export type Env = {
   /** The shared D1 database: accounts, sessions and saved characters (`migrations/`). */
   SHARED: D1Database
+  /** Character artwork, the R2 bucket `dh-portraits` (`portraits.ts`). Unset, uploads answer 503. */
+  PORTRAITS?: R2Bucket
   /** The Discord application's OAuth client, secrets both. Unset, sign-in answers 503. */
   DISCORD_CLIENT_ID?: string
   DISCORD_CLIENT_SECRET?: string

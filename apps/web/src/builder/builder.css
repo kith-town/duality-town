@@ -2284,3 +2284,88 @@ table.pick.armor th:nth-child(4) {
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* Artwork: the right column of the vitals stretches to the left one's height, and the
+   frame takes what the Experiences leave, so a picture costs no extra height. */
+.sheet .vitals {
+  align-items: stretch;
+}
+.vstack.side {
+  display: flex;
+  flex-direction: column;
+}
+.art {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 15rem;
+}
+.art-actions {
+  display: flex;
+  gap: 0.3rem;
+}
+.strip-btn.ghost {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--plum-tint);
+  color: var(--paper-raised);
+}
+.art-frame {
+  position: relative;
+  flex: 1 1 auto;
+  margin: 0.4rem;
+  border-radius: var(--sq);
+  background: var(--paper-sunk);
+  overflow: hidden;
+}
+.art-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.art-empty {
+  display: grid;
+  place-content: center;
+  gap: 0.15rem;
+  border: 2px dashed color-mix(in srgb, var(--plum) 35%, transparent);
+  color: var(--plum);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.art-empty b {
+  font-size: 0.9rem;
+}
+.art-empty small {
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+}
+.art-empty:hover:not(:disabled) {
+  border-color: var(--plum);
+}
+.art-empty:focus-visible {
+  outline: 2px solid var(--plum);
+  outline-offset: 2px;
+}
+.art-note {
+  margin: 0 0.5rem 0.4rem;
+  font-size: 0.74rem;
+}
+.art-note.error {
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--sq);
+  background: var(--gold);
+  color: var(--plum);
+  font-weight: 600;
+}
+@media (max-width: 46rem) {
+  .art {
+    min-height: 0;
+  }
+  .art-frame {
+    flex: none;
+    aspect-ratio: 1;
+    max-height: 50vh;
+  }
+}

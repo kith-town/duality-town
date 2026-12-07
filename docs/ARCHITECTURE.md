@@ -34,6 +34,11 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   vault cards), Full adds the text. The symbols (`marks.tsx`) give
   each resource one shape: Hope a diamond, a Hit Point a rounded square, Stress a slanted box, an
   Armor Slot a shield, Proficiency a dot, gold a coin. Styles are in `builder/builder.css`.
+  The sheet's Artwork card (`Artwork.tsx`, `portrait.ts`) takes the player's own picture, scaled
+  and re-encoded in the browser (WebP, EXIF dropped). Signed in it goes to R2
+  (`/api/portraits/`, `server/portraits.ts`) and the character holds its key; signed out a
+  smaller copy sits in localStorage beside the character (`duality.portrait.<id>`), never in
+  its body, and is uploaded at the next sign-in.
 - **Campaigns** (`apps/web/src/campaigns`, served at `/campaigns/`): one React island with
   hash routes: the list (`#/`), a campaign (`#/g/<id>`), an encounter (`#/g/<id>/e/<eid>`) and
   running it (`.../run`). A campaign holds the party (members can link a Builder character in the
@@ -78,6 +83,9 @@ masks (`.domain-icon`) recoloured with the `--domain-*` tokens.
   (`server/__tests__/db.ts`). Bindings come from `cloudflare:workers`. Addresses end in a slash.
 - **`SHARED` is the D1 database `dh-shared`**: `accounts`, `sessions`, `characters`
   (`apps/web/migrations/*.sql`, applied by the deploy before the Worker ships).
+- **`PORTRAITS` is the R2 bucket `dh-portraits`**: character artwork, one file per upload under a
+  fresh UUID key, served back with a year's cache. Nothing deletes a file no character holds yet
+  (as on salvageunion.io). The bucket must exist before a deploy that carries the binding.
 - **Characters stay local-first.** The builder reads and writes the browser's copy; for someone
   signed in, `builder/sync.ts` merges it with the account's on sign-in (newest edit of each
   character wins) and sends every later save. Signed out, nothing leaves the browser.
