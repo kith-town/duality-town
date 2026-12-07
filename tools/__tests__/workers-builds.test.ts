@@ -21,21 +21,29 @@ describe('workers-builds', () => {
     expect(ran).toEqual(['bun --filter web build'])
   })
 
-  test('deploy migrates the shared database before it ships the Workers', () => {
+  test('deploy migrates the shared database before it ships the site, and ships nothing else', () => {
     const { sh, ran } = fake()
     expect(cli(['deploy'], { WORKERS_CI_BRANCH: 'main' }, sh)).toBe(0)
     expect(ran).toEqual([
       'bunx wrangler d1 migrations apply dh-shared --remote',
       'bunx wrangler deploy',
-      'bunx wrangler deploy',
     ])
   })
 
-  test('deploy registers the bot’s commands only when the build holds the Discord client', () => {
+  test('deploy-bot ships the bot, and registers commands only with the Discord client', () => {
     const { sh, ran } = fake()
-    const env = { WORKERS_CI_BRANCH: 'main', DISCORD_CLIENT_ID: 'id', DISCORD_CLIENT_SECRET: 's' }
-    expect(cli(['deploy'], env, sh)).toBe(0)
-    expect(ran.at(-1)).toBe('bun run register')
+    expect(cli(['deploy-bot'], { WRANGLER_CI_OVERRIDE_NAME: 'duality-discord-bot' }, sh)).toBe(0)
+    expect(ran).toEqual(['bunx wrangler deploy'])
+    const env = { DISCORD_CLIENT_ID: 'id', DISCORD_CLIENT_SECRET: 's' }
+    const second = fake()
+    expect(cli(['deploy-bot'], env, second.sh)).toBe(0)
+    expect(second.ran.at(-1)).toBe('bun run register')
+  })
+
+  test('deploy-bot refuses to run in the site’s build, where it would replace the site', () => {
+    const { sh, ran } = fake()
+    expect(cli(['deploy-bot'], { WRANGLER_CI_OVERRIDE_NAME: 'duality-town' }, sh)).toBe(1)
+    expect(ran).toEqual([])
   })
 
   test('a failed migration stops the deploy', () => {
