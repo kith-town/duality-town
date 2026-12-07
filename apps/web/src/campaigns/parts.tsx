@@ -118,7 +118,6 @@ function Features({ list }: { list: { name: string; kind?: string | null; text: 
   return (
     <div className="sb-features">
       {list.map((f, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: homebrew features can share a name, or have none yet
         <div key={i} className="sb-feature">
           <Md
             text={`**${f.name}${f.kind ? ` - ${KIND_LABEL[f.kind as keyof typeof KIND_LABEL] ?? f.kind}` : ''}:** ${f.text}`}

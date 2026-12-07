@@ -542,8 +542,6 @@ function Features({ list, set }: { list: Feature[]; set: (f: Feature[]) => void 
   return (
     <div className="hb-features">
       {list.map((f, i) => (
-        // Features have no id of their own; their place in the list is it.
-        // biome-ignore lint/suspicious/noArrayIndexKey: see above
         <div key={i} className="npc hb-feature">
           <div className="npc-top">
             <input
