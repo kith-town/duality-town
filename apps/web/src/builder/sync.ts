@@ -91,6 +91,9 @@ export function merge(
   }
 }
 
+/** Send one character to the account now: the share link needs it saved there first. */
+export const saveToAccount = (c: Character): Promise<void> => put(c)
+
 async function put(c: Character): Promise<void> {
   const res = await fetch(`${API}${c.id}/`, {
     method: 'PUT',

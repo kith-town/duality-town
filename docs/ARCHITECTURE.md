@@ -58,6 +58,12 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   (`/api/portraits/`, `server/portraits.ts`) and the character holds its key; signed out a
   smaller copy sits in localStorage beside the character (`duality.portrait.<id>`), never in
   its body, and is uploaded at the next sign-in.
+  Print and share (`Share.tsx`, `print.css`): the sheet prints on two pages without its controls
+  (tracks optionally empty, for pencil); `#/c/<id>/cards` (`PrintCards.tsx`) lays everything the
+  character holds out as poker-size cards in the site's own frame, nine to a page; a signed-in
+  player can make a read-only link, `#/s/<token>` (`Shared.tsx`), which reads the account's saved
+  copy from `/api/shared/<token>` (`server/shares.ts`, table `character_shares`) without the
+  player's notes and follows their edits. Stopping or deleting the character ends the link.
 - **Campaigns** (`apps/web/src/campaigns`, served at `/campaigns/`): one React island with
   hash routes: the list (`#/`), a campaign (`#/g/<id>`), an encounter (`#/g/<id>/e/<eid>`) and
   running it (`.../run`). A campaign holds the party (members can link a Builder character in the
@@ -107,8 +113,8 @@ masks (`.domain-icon`) recoloured with the `--domain-*` tokens.
   `src/pages/api/characters/[...path].ts`) that hand the request to a plain function of
   `(Request, Sql)`, so the logic is tested on `bun:sqlite` with every migration applied
   (`server/__tests__/db.ts`). Bindings come from `cloudflare:workers`. Addresses end in a slash.
-- **`SHARED` is the D1 database `dh-shared`**: `accounts`, `sessions`, `characters`
-  (`apps/web/migrations/*.sql`, applied by the deploy before the Worker ships).
+- **`SHARED` is the D1 database `dh-shared`**: `accounts`, `sessions`, `characters`,
+  `character_shares` (`apps/web/migrations/*.sql`, applied by the deploy before the Worker ships).
 - **`PORTRAITS` is the R2 bucket `dh-portraits`**: character artwork, one file per upload under a
   fresh UUID key, served back with a year's cache. Nothing deletes a file no character holds yet
   (as on salvageunion.io). The bucket must exist before a deploy that carries the binding.
