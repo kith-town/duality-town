@@ -187,7 +187,7 @@ const official =
   )}
 
   {heritage && (
-    <ul class="entries">
+    <ul class="entries masonry">
       {ordered(heritage).map((h) => {
         const variant = 'variantOf' in h && h.variantOf ? bySlug('ancestries', h.variantOf) : undefined
         return (
@@ -204,7 +204,7 @@ const official =
   )}
 
   {domains && (
-    <ul class="entries domains-list">
+    <ul class="entries domains-list masonry">
       {domains.map((d) => (
         <li data-name={d.name} style={`--domain:var(--domain-${d.slug})`}>
           <a class="entry-name" href={ref('domains', d.slug)}>
@@ -223,7 +223,7 @@ const official =
   {cards && DOMAIN_SLUGS.map((d) => (
     <section class="by-domain" data-group id={d} style={`--domain:var(--domain-${d})`}>
       <h2 class="group-head"><span class="domain-icon" style={`--icon:url(/domains/${d}.png)`}></span><a href={ref('domains', d)}>{cap(d)}</a></h2>
-      <div class="card-grid view-cards">
+      <div class="card-grid view-cards masonry">
         {cards.filter((c) => c.domain === d).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name)).map((c) => (
           <div data-name={`${c.name} ${c.type}`} data-f={tokens(c)} data-level={c.level} data-order={`${c.domain} ${c.name}`}><DomainCard card={c} /></div>
         ))}
@@ -474,7 +474,7 @@ const official =
       head.className = 'group-head'
       head.textContent = `Level ${level}`
       const grid = document.createElement('div')
-      grid.className = 'card-grid'
+      grid.className = 'card-grid masonry'
       grid.append(...at.map((c) => c.cloneNode(true)))
       section.append(head, grid)
       deck.append(section)

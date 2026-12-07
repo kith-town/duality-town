@@ -1714,3 +1714,27 @@ html[data-card-view="deck"] .by-domain {
 .title-row .backup-said.bad {
   color: var(--domain-blade);
 }
+
+/* ---- Masonry: every grid of cards (lib/masonry.ts) ---- */
+/* Cards keep their own height and stack into the column that frees up first, in
+   reading order, so tabbing runs as the eye does: top to bottom, left to right.
+   Each grid keeps its own columns and gap. Grid lanes where the browser has them;
+   elsewhere the script gives each card a row span from its height. Without script
+   it is the plain grid. Print keeps its own layouts: all of this is screen only. */
+@media screen {
+  :root .masonry {
+    align-items: start;
+  }
+  @supports (display: grid-lanes) {
+    :root .masonry {
+      display: grid-lanes;
+    }
+  }
+  :root .masonry[data-lanes] {
+    grid-auto-rows: var(--lane, 4px);
+    row-gap: 0;
+  }
+  :root .masonry[data-lanes] > * {
+    grid-row-end: span var(--rows, 1);
+  }
+}

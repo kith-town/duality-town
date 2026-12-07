@@ -468,7 +468,7 @@ function Browser({ c, e, onAdd }: { c: Campaign; e: Encounter; onAdd: (a: Advers
           </button>
         ))}
       </div>
-      <div className="adv-list">
+      <div className="adv-list masonry">
         {list.map((a) => (
           <AdversaryCard
             key={a.slug}

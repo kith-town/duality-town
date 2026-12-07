@@ -122,7 +122,7 @@ export default function RunView({ c, e }: { c: Campaign; e: Encounter }) {
       <div className="run-cols">
         <section className="run-table" aria-label="Adversaries">
           <Head>Adversaries</Head>
-          <div className="run-grid">
+          <div className="run-grid masonry">
             {table.map((t) => {
               const a = findAdversary(t.slug, c.homebrew)
               if (!a) return null

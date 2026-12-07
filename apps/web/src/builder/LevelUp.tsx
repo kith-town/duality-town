@@ -343,7 +343,7 @@ export default function LevelUp({ c }: { c: Character }) {
                     {Math.min(next, a.tier === 2 ? 4 : a.tier === 3 ? 7 : 10)} or lower.
                   </p>
                 ))}
-              <div className="card-picks">
+              <div className="card-picks masonry">
                 {[...after.loadout, ...after.vault]
                   .filter((k) => k.slug === draft.card || extraCards.includes(k.slug))
                   .concat(pool.filter((k) => k.level === shownLevel))
