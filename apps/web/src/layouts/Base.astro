@@ -6,6 +6,7 @@ import Search from '../components/Search'
 import SignIn from '../components/SignIn.astro'
 import Theme from '../components/Theme.astro'
 import { canonicalOf, ref } from '../lib/srd'
+import { ogPath } from '../og/preview'
 
 interface Props {
   title: string
@@ -14,10 +15,13 @@ interface Props {
   wide?: boolean
   /** A page that is no destination of its own (not found, offline): kept out of search engines. */
   noindex?: boolean
+  /** The link preview image (`ogPath`); the site's own by default. */
+  image?: string
 }
 const {
   wide = false,
   noindex = false,
+  image = ogPath('site'),
   title,
   description = 'An unofficial rules reference built on the Daggerheart™ Compatible System Reference Document 2.0.',
 } = Astro.props
@@ -25,6 +29,7 @@ const { pathname } = Astro.url
 const canonical = canonicalOf(pathname)
 const canonicalUrl = canonical && new URL(canonical, Astro.site).href
 const pageTitle = `${title} · Duality.town`
+const imageUrl = new URL(image, Astro.site).href
 
 /* The header's sections, and which one this page is in. */
 const top = pathname.split('/').filter(Boolean)[0]
@@ -71,7 +76,13 @@ const footerLinks = [
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${title}: ${description}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <slot name="head" />
     <Pwa />
     <noscript><style>.js-only { display: none !important; }</style></noscript>
   </head>

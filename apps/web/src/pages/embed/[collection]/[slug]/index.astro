@@ -1,0 +1,104 @@
+---
+import type { Entity } from 'daggerheart-reference'
+import '../../../../styles/global.css'
+import DomainCard from '../../../../components/DomainCard.astro'
+import StatBlock from '../../../../components/StatBlock.astro'
+import { all, ref } from '../../../../lib/srd'
+import { EMBEDDABLE, type Embeddable, oembedPath } from '../../../../og/embed'
+
+export function getStaticPaths() {
+  return EMBEDDABLE.flatMap((collection) =>
+    all(collection).map((entity) => ({
+      params: { collection, slug: entity.slug },
+      props: { collection, entity },
+    })),
+  )
+}
+
+const { collection, entity } = Astro.props as { collection: Embeddable; entity: Entity<Embeddable> }
+const page = new URL(ref(collection, entity.slug), Astro.site).href
+const card = collection === 'domain-cards' ? (entity as Entity<'domain-cards'>) : undefined
+const stat = card ? undefined : (entity as Entity<'adversaries'> | Entity<'environments'>)
+/*
+ * The card alone, for an iframe on another site: no header or footer, links open in a new tab,
+ * and the page tells its parent its height (public/embed.js fits the iframe to it).
+ * Only /embed/ may be framed (public/_headers).
+ */
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{entity.name} · Duality.town</title>
+    <link rel="canonical" href={page} />
+    <link rel="alternate" type="application/json+oembed" href={new URL(oembedPath(collection, entity.slug), Astro.site).href} title={entity.name} />
+    <base target="_blank" />
+  </head>
+  <body class:list={['embed', card ? 'embed-card' : 'embed-stat']}>
+    {card && <DomainCard card={card} link={false} />}
+    {stat && (
+      <>
+        <h1 class="embed-name">{entity.name}</h1>
+        <StatBlock entity={stat} />
+      </>
+    )}
+    <footer class="embed-foot">
+      <a href={page} rel="noopener">{entity.name} on <strong>Duality.town</strong> ↗</a>
+      <p>
+        This product includes materials from the Daggerheart System Reference Document 2.0, © Critical Role, LLC.
+        under the terms of the Darrington Press Community Gaming (DPCGL) License. More information can be found
+        at{' '}<a href="https://www.daggerheart.com" rel="noopener">https://www.daggerheart.com</a>. There are no
+        previous modifications by others.
+      </p>
+    </footer>
+    <script>
+      // Tell the page that frames this one how tall it is, whenever that changes.
+      if (window.parent !== window) {
+        const post = () =>
+          window.parent.postMessage({ dualityTown: 'embed-height', height: document.documentElement.scrollHeight }, '*')
+        new ResizeObserver(post).observe(document.body)
+      }
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  body.embed {
+    margin: 0;
+    padding: 8px;
+    background: transparent;
+  }
+  .embed-card .dcard {
+    max-width: 320px;
+  }
+  .embed-name {
+    margin: 0 0 0.4rem;
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.6rem;
+    line-height: 1.1;
+    color: var(--plum);
+  }
+  .embed-stat .statblock {
+    margin: 0;
+  }
+  .embed-foot {
+    max-width: 544px;
+    margin-top: 0.5rem;
+    font-size: 0.68rem;
+    line-height: 1.4;
+    color: var(--ink-muted);
+  }
+  .embed-foot > a {
+    font-size: 0.8rem;
+    color: var(--plum);
+  }
+  .embed-foot p {
+    margin: 0.3rem 0 0;
+  }
+  .embed-foot p a {
+    color: inherit;
+  }
+</style>

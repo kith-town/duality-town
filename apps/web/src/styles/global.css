@@ -1658,3 +1658,35 @@ html[data-card-view="deck"] .by-domain {
     print-color-adjust: exact;
   }
 }
+
+/* "Embed" on a card or stat block page: the iframe code to copy, folded away until asked for. */
+.embed-code summary {
+  cursor: pointer;
+  color: var(--teal);
+  font-weight: 600;
+}
+.embed-code[open] {
+  flex-basis: 100%;
+}
+.embed-code label {
+  display: block;
+  max-width: var(--measure);
+  margin-top: 0.35rem;
+  color: var(--ink-muted);
+}
+.embed-code textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.35rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--paper-raised);
+  color: var(--ink);
+  font:
+    0.78rem / 1.45 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  resize: vertical;
+}
