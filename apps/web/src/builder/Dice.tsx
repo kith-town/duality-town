@@ -94,7 +94,6 @@ export function DiceTray({
   const go = useRef<HTMLButtonElement>(null)
 
   // A new ask opens the tray with a clean slate.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: only a new ask resets the choices
   useEffect(() => {
     if (!ask) return
     setOpen(true)
