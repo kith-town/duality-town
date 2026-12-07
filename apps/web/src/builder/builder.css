@@ -2394,3 +2394,664 @@ table.pick.armor th:nth-child(4) {
   background: var(--plum);
   color: var(--paper);
 }
+
+/* The dice tray: asks, rolls and the session's log, in the corner of the sheet. */
+.tstat-roll {
+  flex: none;
+  margin-left: auto;
+}
+.pcard-roll {
+  flex: none;
+  min-height: 22px;
+}
+.die-glyph {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.dice-open,
+.dice {
+  position: fixed;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 20;
+}
+.dice-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0 0.8rem;
+  border: 2px solid var(--gold);
+  border-radius: var(--radius);
+  background: var(--plum);
+  color: var(--gold);
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.dice-open small {
+  padding-left: 0.5rem;
+  border-left: 1px solid rgb(232 195 106 / 0.5);
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.dice {
+  display: flex;
+  flex-direction: column;
+  width: min(22rem, calc(100vw - 1.5rem));
+  max-height: min(34rem, calc(100dvh - 1.5rem));
+  border: 2px solid var(--plum);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+  overflow: hidden;
+}
+.dice-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.4rem 0.35rem 0.6rem;
+  background: var(--plum);
+  color: var(--gold);
+}
+.dice-head h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: #fff;
+  font-size: 1rem;
+  line-height: 1.15;
+}
+.dice-close {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #fff;
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.dice-close:hover {
+  background: rgb(255 255 255 / 0.15);
+}
+.dice-head :focus-visible {
+  outline-color: #fff;
+}
+.dice-body {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.55rem 0.6rem;
+  overflow-y: auto;
+}
+.dice-parts {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.82rem;
+}
+.dice-parts li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.dice-parts b {
+  font-variant-numeric: tabular-nums;
+}
+.dice-parts input {
+  width: 4rem;
+  min-height: 28px;
+  padding: 0 0.35rem;
+  border: 1.5px solid var(--plum);
+  border-radius: 5px;
+  background: var(--paper-raised);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  text-align: right;
+}
+.dice-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.dice-opts legend {
+  margin-bottom: 0.2rem;
+  padding: 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.dice-opts legend small {
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.dice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.dice-actions .btn {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+.dice-result {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--plum);
+}
+.dice-result.fear {
+  color: var(--domain-blade);
+}
+.dice-faces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0;
+}
+.face {
+  display: grid;
+  justify-items: center;
+  min-width: 2.7rem;
+  padding: 0.15rem 0.3rem 0.2rem;
+  border: 2px solid var(--plum);
+  border-radius: 7px;
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--plum);
+}
+.face small {
+  font-family: var(--font-body);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.face.hope {
+  border-color: var(--gold);
+  background: var(--gold);
+}
+.face.fear {
+  background: var(--plum);
+  color: #fff;
+}
+.face.flat {
+  border-style: dashed;
+}
+.face.total {
+  margin-left: auto;
+  background: var(--tint);
+}
+.dice-changes {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.8rem;
+}
+.dice-damage {
+  margin: 0;
+  padding: 0.3rem 0.5rem;
+  border-left: 4px solid var(--kind-weapon, var(--plum));
+  background: var(--paper-sunk);
+  font-size: 0.85rem;
+}
+.dice-damage b {
+  font-size: 1.05rem;
+}
+.dice-damage span {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+.dice-log {
+  border-top: 1px solid var(--rule);
+  font-size: 0.78rem;
+  min-height: 0;
+  overflow-y: auto;
+}
+.dice-log summary {
+  padding: 0.35rem 0.6rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.dice-log ol {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0 0.6rem 0.45rem;
+  list-style: none;
+}
+.dice-log li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 0.5rem;
+  padding-left: 0.4rem;
+  border-left: 3px solid var(--plum);
+}
+.dice-log li.hope,
+.dice-log li.critical {
+  border-left-color: var(--gold);
+}
+.dice-log li.damage {
+  border-left-color: var(--kind-weapon, var(--ink-muted));
+}
+.dice-log li small {
+  grid-column: 1 / -1;
+  color: var(--ink-muted);
+}
+.dice-credit {
+  margin: 0;
+  padding: 0.25rem 0.6rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+}
+/* Room under the sheet so the Dice button never covers its last card. */
+.sheet {
+  padding-bottom: 3.5rem;
+}
+@media (max-width: 46rem) {
+  .tstat-roll {
+    margin: 0;
+    min-height: 22px;
+    padding: 0 0.35rem;
+    font-size: 0.64rem;
+  }
+  .tstat {
+    flex-direction: column;
+  }
+  .tstat > .tstat-num {
+    order: 2;
+  }
+  .tstat > .tstat-label {
+    order: 1;
+  }
+  .tstat > .tstat-roll {
+    order: 3;
+  }
+  .dice {
+    right: 0;
+    bottom: 0;
+    width: 100vw;
+    max-height: 80dvh;
+    border-width: 2px 0 0;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+}
+@media print {
+  .dice,
+  .dice-open,
+  .tstat-roll,
+  .pcard-roll {
+    display: none;
+  }
+}
+
+/* Limited uses: a mark per "once per rest", pressed when spent. */
+.uses {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.2rem;
+}
+.feat > .uses,
+.pcard-body > .uses {
+  display: flex;
+}
+.facet.use {
+  min-height: 22px;
+  font-size: 0.68rem;
+}
+.facet.use[aria-pressed="true"] {
+  text-decoration: line-through;
+}
+
+/* The rest: one dialog, choose, take, read what happened. */
+dialog.rest {
+  width: min(30rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  padding: 0;
+  border: 2px solid var(--plum);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+  color: var(--ink);
+  overflow: hidden auto;
+}
+dialog.rest::backdrop {
+  background: rgb(36 26 51 / 0.55);
+}
+.rest-head {
+  display: flex;
+  align-items: center;
+  padding: 0.35rem 0.4rem 0.35rem 0.75rem;
+  background: var(--plum);
+}
+.rest-head h2 {
+  flex: 1;
+  margin: 0;
+  color: #fff;
+  font-size: 1.1rem;
+}
+.rest-head :focus-visible {
+  outline-color: #fff;
+}
+.rest-body {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.65rem 0.75rem 0.75rem;
+}
+.rest-body .hint {
+  margin: 0;
+}
+.rest-kind {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.4rem;
+}
+.rest-sub {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.rest-sub small {
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.rest-moves,
+.rest-chosen,
+.rest-lines {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rest-moves li,
+.rest-chosen li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.5rem;
+}
+.rest-moves li > span {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+  font-size: 0.86rem;
+  line-height: 1.25;
+}
+.rest-moves small {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+.rest-chosen {
+  padding: 0.4rem 0.5rem;
+  border-radius: 7px;
+  background: var(--paper-sunk);
+  font-size: 0.86rem;
+  counter-reset: move;
+}
+.rest-chosen li > b {
+  flex: 1;
+}
+.rest-chosen li::before {
+  counter-increment: move;
+  content: counter(move) ".";
+  font-weight: 700;
+}
+.rest-lines {
+  font-size: 0.9rem;
+}
+.rest-lines li {
+  padding-left: 0.5rem;
+  border-left: 4px solid var(--gold);
+}
+
+/* Beastform and the companion. */
+.as-link {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.equip-empty .mini {
+  margin-left: 0.3rem;
+}
+dialog.beast-pick {
+  width: min(38rem, calc(100vw - 1.5rem));
+}
+.back-row {
+  justify-self: start;
+}
+.beast-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.beast-list button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.3rem 0.75rem;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.beast-list button:hover,
+.beast-list button:focus-visible {
+  background: var(--tint);
+}
+.beast-list button > span:nth-child(2) {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+}
+.beast-list small {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+.beast-tier {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 6px;
+  background: var(--domain-sage);
+  color: #fff;
+  font-family: var(--font-heading);
+  font-weight: 800;
+}
+.beast-nums {
+  flex: none;
+  max-width: 45%;
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-align: right;
+}
+.companion-stress {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.3rem;
+}
+.companion-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.35rem 0.6rem;
+  margin-bottom: 0.5rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: 7px;
+  background: var(--paper-sunk);
+}
+.companion-form label {
+  display: grid;
+  gap: 0.1rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+.companion-form label small {
+  font-weight: 500;
+}
+.companion-form input,
+.companion-form select,
+.training select {
+  min-width: 0;
+  min-height: 28px;
+  padding: 0 0.4rem;
+  border: 1.5px solid var(--plum-tint);
+  border-radius: 5px;
+  background: var(--paper-raised);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+.training ul {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0.2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.training li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.5rem;
+  font-size: 0.82rem;
+}
+.training li > span {
+  flex: 1 1 12rem;
+}
+.training .tstat-badge {
+  margin-left: 0.4rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.training-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.35rem;
+}
+@media (max-width: 46rem) {
+  .beast-list button {
+    flex-wrap: wrap;
+  }
+  .beast-nums {
+    flex-basis: 100%;
+    max-width: none;
+    padding-left: 2.5rem;
+    text-align: left;
+  }
+}
+
+/* Multiclass, card exchange and the cards that stay in the vault for good. */
+.multi-pick {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.35rem;
+}
+.multi-gain {
+  padding: 0.35rem 0.55rem;
+  border-left: 4px solid var(--gold);
+  background: var(--paper-sunk);
+  font-size: 0.8rem;
+}
+.multi-gain p {
+  margin: 0 0 0.25rem;
+}
+.multi-gain p:last-child {
+  margin-bottom: 0;
+}
+.exchange {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--rule);
+}
+.exchange h3 {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.exchange h3 small {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+.exchange label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.exchange select {
+  flex: 1 1 14rem;
+  min-width: 0;
+  min-height: 30px;
+  padding: 0 0.4rem;
+  border: 1.5px solid var(--plum);
+  border-radius: 5px;
+  background: var(--paper-raised);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+}
+.for-good {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+.for-good .hint {
+  flex-basis: 100%;
+  margin: 0;
+}
