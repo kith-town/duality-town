@@ -4,6 +4,7 @@
  * sign-in and D1 will carry the same shape to an account.
  */
 import type { Choices, Countdown, Intensity, Line } from './encounter'
+import { cleanHomebrew, emptyHomebrew, type Homebrew } from './homebrew'
 
 export type PartyMember = {
   id: string
@@ -70,6 +71,8 @@ export type Campaign = {
   npcs: Npc[]
   sessions: Session[]
   notes: string
+  /** The GM's own adversaries and environments, private to this campaign (`homebrew.ts`). */
+  homebrew: Homebrew
   createdAt: number
   updatedAt: number
 }
@@ -93,6 +96,7 @@ export function newCampaign(id: string): Campaign {
     npcs: [],
     sessions: [],
     notes: '',
+    homebrew: emptyHomebrew(),
     createdAt: now,
     updatedAt: now,
   }
@@ -120,7 +124,7 @@ export function newCountdown(name: string, start: number, kind: Countdown['kind'
 
 /** Fill in fields an older save lacks. */
 export function upgrade(c: Campaign): Campaign {
-  return { ...newCampaign(c.id), ...c }
+  return { ...newCampaign(c.id), ...c, homebrew: cleanHomebrew(c.homebrew) }
 }
 
 export const clampFear = (n: number) => Math.max(0, Math.min(MAX_FEAR, n))

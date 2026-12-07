@@ -17,7 +17,7 @@ import { href, updateCampaign } from './store'
 export default function RunView({ c, e }: { c: Campaign; e: Encounter }) {
   const characters = useCharacters()
   const pcs = c.party.map((m) => resolve(m, characters))
-  const env = findEnvironment(e.environment)
+  const env = findEnvironment(e.environment, c.homebrew)
   const [open, setOpen] = useState<Record<string, boolean>>({})
   const [envShut, setEnvShut] = useState(true)
   const intensity = INTENSITY.find((i) => i.key === e.intensity)
@@ -27,7 +27,7 @@ export default function RunView({ c, e }: { c: Campaign; e: Encounter }) {
       ...x,
       encounters: x.encounters.map((y) => (y.id === e.id ? change(y) : y)),
     }))
-  const table = e.table.length ? e.table : setTable(e)
+  const table = e.table.length ? e.table : setTable(c, e)
   const setC = (key: string, p: Partial<Combatant>) =>
     setE((x) => ({
       ...x,
@@ -36,7 +36,7 @@ export default function RunView({ c, e }: { c: Campaign; e: Encounter }) {
     }))
 
   const standing = table.filter((t) => {
-    const a = findAdversary(t.slug)
+    const a = findAdversary(t.slug, c.homebrew)
     const max = t.size > 1 || a?.type === 'Minion' ? t.size : (a?.hp ?? 0)
     return max === 0 || t.hp < max
   }).length
@@ -106,7 +106,7 @@ export default function RunView({ c, e }: { c: Campaign; e: Encounter }) {
           <Head>Adversaries</Head>
           <div className="run-grid">
             {table.map((t) => {
-              const a = findAdversary(t.slug)
+              const a = findAdversary(t.slug, c.homebrew)
               if (!a) return null
               const minion = a.type === 'Minion'
               const hpMax = minion ? t.size : (a.hp ?? 0)
