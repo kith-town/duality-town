@@ -172,8 +172,11 @@ export function message(card: Card, ephemeral = false): Message {
 /** The fine print every card with SRD text carries (DPCGL; project branding rules). */
 export const FINE_PRINT = 'Daggerheart™ Compatible. Terms at Daggerheart.com.'
 
-/** The credit every roll carries: the dice come from RANDSUM (randsum.dev). */
-export const ROLL_ATTRIBUTION = '-# Rolled with 🎲 with [RANDSUM](https://randsum.dev)'
+/** The credit every roll carries, as the card's last line: the dice come from RANDSUM (randsum.dev). */
+export const ROLL_ATTRIBUTION = '-# Rolled with 👹 with [RANDSUM](https://randsum.dev)'
+
+/** The footer block every roll card ends with, below its buttons. */
+export const ROLL_FOOTER: Block = { kind: 'text', content: ROLL_ATTRIBUTION }
 
 // ---- Shared pieces: every card is a title, a meta line, a body, and a footer ----------------
 
