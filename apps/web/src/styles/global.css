@@ -1319,7 +1319,7 @@ html[data-card-view="deck"] .by-domain {
   gap: 0.5rem 0.75rem;
   margin-top: 1rem;
   padding: 0.55rem 0.75rem;
-  border: 2px solid var(--plum);
+  border: 2px solid var(--frame);
   border-radius: var(--radius);
   background: var(--paper-raised);
   box-shadow: 0 8px 24px -12px rgb(36 26 51 / 0.5);
@@ -1337,7 +1337,7 @@ html[data-card-view="deck"] .by-domain {
   width: min(64rem, 94vw);
   max-height: 86dvh;
   padding: 0;
-  border: 2px solid var(--plum);
+  border: 2px solid var(--frame);
   border-radius: var(--radius);
   background: var(--paper-raised);
   color: var(--ink);
@@ -1361,7 +1361,7 @@ html[data-card-view="deck"] .by-domain {
   justify-content: space-between;
   gap: 1rem;
   padding: 0.6rem 0.9rem;
-  border-bottom: 2px solid var(--plum);
+  border-bottom: 2px solid var(--frame);
 }
 .compare-head h2 {
   margin: 0;
