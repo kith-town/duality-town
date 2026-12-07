@@ -75,9 +75,12 @@ function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatu
             </>
           )}
         </p>
-        <button type="button" className="btn" onClick={create}>
-          New character
-        </button>
+        {/* With none yet, the empty state below holds the one button. */}
+        {characters.length > 0 && (
+          <button type="button" className="btn" onClick={create}>
+            New character
+          </button>
+        )}
       </div>
       {characters.length === 0 ? (
         <div className="roster-empty">

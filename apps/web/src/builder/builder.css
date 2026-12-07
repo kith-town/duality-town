@@ -1255,7 +1255,11 @@ table.pick tr.on {
   min-height: 2.3rem;
   padding: 0.2rem 0.5rem;
   border-radius: 9px 9px 0 0;
-  background: linear-gradient(100deg, var(--head) 35%, var(--head2));
+  /* One flat colour; a card of two colours shows the second as half of a rule
+     along the foot of the head, as the class strip does, never as a fade. */
+  background:
+    linear-gradient(90deg, transparent 50%, var(--head2) 50%) bottom / 100% 3px no-repeat,
+    var(--head);
   color: #fff;
 }
 /* Shortform: the header alone. */

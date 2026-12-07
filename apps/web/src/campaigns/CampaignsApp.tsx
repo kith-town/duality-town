@@ -100,9 +100,12 @@ function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) 
             </>
           )}
         </p>
-        <button type="button" className="btn" onClick={create}>
-          New campaign
-        </button>
+        {/* With none yet, the empty state below holds the one button. */}
+        {campaigns.length > 0 && (
+          <button type="button" className="btn" onClick={create}>
+            New campaign
+          </button>
+        )}
       </div>
       {campaigns.length === 0 ? (
         <div className="camp-start">
@@ -238,9 +241,12 @@ function Dashboard({ c }: { c: Campaign }) {
             total={level}
           />
         </div>
-        <button type="button" className="btn gold" onClick={addEncounter}>
-          New encounter
-        </button>
+        {/* With none yet, "Build the first encounter" in its column is the one button. */}
+        {c.encounters.length > 0 && (
+          <button type="button" className="btn gold" onClick={addEncounter}>
+            New encounter
+          </button>
+        )}
       </header>
 
       <div className="camp-cols">
