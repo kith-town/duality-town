@@ -21,6 +21,18 @@ import {
 import { findAdversary } from './data'
 import EncounterView from './EncounterView'
 import { budget, type CountdownKind, type Pick, tierOf } from './encounter'
+import HomebrewView, { HomebrewList } from './HomebrewView'
+import {
+  GmSync,
+  JoinedTables,
+  JoinView,
+  LiveTablePanel,
+  removeFromTable,
+  TableView,
+  useCampaignTable,
+  useOnline,
+  useSeats,
+} from './LiveTable'
 import { Bubble, CountdownRow, FearTrack, Head } from './parts'
 import { type Pc, partyLevel, partyTier, resolve } from './party'
 import RunView from './RunView'
@@ -41,6 +53,8 @@ export default function CampaignsApp() {
   // Read here, not in the list, so a campaign opened by its link syncs too.
   const sync = useSyncStatus()
   if (route.view === 'list') return <List campaigns={campaigns} sync={sync} />
+  if (route.view === 'table') return <TableView id={route.table} />
+  if (route.view === 'join') return <JoinView invite={route.invite} />
   const c = campaigns.find((x) => x.id === route.id)
   if (!c)
     return (
@@ -52,7 +66,14 @@ export default function CampaignsApp() {
         </p>
       </div>
     )
-  if (route.view === 'campaign') return <Dashboard c={c} />
+  if (route.view === 'campaign')
+    return (
+      <>
+        <GmSync c={c} />
+        <Dashboard c={c} />
+      </>
+    )
+  if (route.view === 'homebrew') return <HomebrewView c={c} slug={route.slug} back={route.back} />
   const e = c.encounters.find((x) => x.id === route.eid)
   if (!e)
     return (
@@ -63,13 +84,18 @@ export default function CampaignsApp() {
         </p>
       </div>
     )
-  return route.view === 'run' ? <RunView c={c} e={e} /> : <EncounterView c={c} e={e} />
+  return (
+    <>
+      <GmSync c={c} />
+      {route.view === 'run' ? <RunView c={c} e={e} /> : <EncounterView c={c} e={e} />}
+    </>
+  )
 }
 
 /** Points spent and available, for an encounter in a list. */
-export function encounterBudget(e: Campaign['encounters'][number]) {
+export function encounterBudget(c: Campaign, e: Campaign['encounters'][number]) {
   const picks: Pick[] = e.roster.flatMap((l) => {
-    const a = findAdversary(l.slug)
+    const a = findAdversary(l.slug, c.homebrew)
     return a ? [{ slug: l.slug, type: a.type, tier: a.tier, count: l.count }] : []
   })
   return budget(e.partySize, e.tier, picks, e.choices)
@@ -120,10 +146,14 @@ function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) 
           onExport={() => download(fileName('duality-campaigns'), exportCampaigns(campaigns))}
           onImport={importFile}
         />
-        <button type="button" className="btn" onClick={create}>
-          New campaign
-        </button>
+        {/* With none yet, the empty state below holds the one button. */}
+        {campaigns.length > 0 && (
+          <button type="button" className="btn" onClick={create}>
+            New campaign
+          </button>
+        )}
       </div>
+      <JoinedTables />
       {campaigns.length === 0 ? (
         <div className="camp-start">
           <p>
@@ -219,7 +249,8 @@ function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) 
 
 function Dashboard({ c }: { c: Campaign }) {
   const characters = useCharacters()
-  const pcs = c.party.map((m) => resolve(m, characters))
+  const seats = useSeats(c)
+  const pcs = c.party.map((m) => resolve(m, characters, seats))
   const level = partyLevel(c, pcs)
   const tier = tierOf(level)
   const set = (change: (c: Campaign) => Campaign) => updateCampaign(c.id, change)
@@ -266,13 +297,19 @@ function Dashboard({ c }: { c: Campaign }) {
             total={level}
           />
         </div>
-        <button type="button" className="btn gold" onClick={addEncounter}>
-          New encounter
-        </button>
+        {/* With none yet, "Build the first encounter" in its column is the one button. */}
+        {c.encounters.length > 0 && (
+          <button type="button" className="btn gold" onClick={addEncounter}>
+            New encounter
+          </button>
+        )}
       </header>
 
       <div className="camp-cols">
         <section className="camp-col" aria-label="Table">
+          <Head>Live table</Head>
+          <LiveTablePanel c={c} />
+
           <Head aside={`${c.fear}/${MAX_FEAR}`}>Fear</Head>
           <div className="camp-fear">
             <FearTrack value={c.fear} onChange={(fear) => patch({ fear })} big />
@@ -304,7 +341,7 @@ function Dashboard({ c }: { c: Campaign }) {
           ) : (
             <ul className="enc-list">
               {c.encounters.map((e) => {
-                const b = encounterBudget(e)
+                const b = encounterBudget(c, e)
                 const count = e.roster.reduce((n, l) => n + l.count, 0)
                 return (
                   <li key={e.id} className={`enc-row s-${e.status}`}>
@@ -344,6 +381,10 @@ function Dashboard({ c }: { c: Campaign }) {
         <section className="camp-col" aria-label="NPCs and notes">
           <Head aside={c.npcs.length || undefined}>NPCs</Head>
           <Npcs c={c} />
+          <Head aside={c.homebrew.adversaries.length + c.homebrew.environments.length || undefined}>
+            Homebrew
+          </Head>
+          <HomebrewList c={c} tier={tier} />
           <Head>Notes</Head>
           <textarea
             className="camp-notes"
@@ -383,6 +424,8 @@ function Party({
 }) {
   const [name, setName] = useState('')
   const [level, setLevel] = useState(c.partyLevel)
+  const table = useCampaignTable(c)
+  const online = useOnline(c)
   const linked = new Set(c.party.map((m) => m.characterId))
   const free = characters.filter((x) => !linked.has(x.id))
   const set = (party: Campaign['party']) => updateCampaign(c.id, (x) => ({ ...x, party }))
@@ -394,8 +437,20 @@ function Party({
             {p.level}
           </span>
           <span className="pc-name">
-            {p.character ? <a href={`/build/#/c/${p.character.id}`}>{p.name}</a> : <b>{p.name}</b>}
-            <small>{p.line}</small>
+            {p.character && !p.member.seat ? (
+              <a href={`/build/#/c/${p.character.id}`}>{p.name}</a>
+            ) : (
+              <b>{p.name}</b>
+            )}
+            <small>
+              {p.member.seat && (
+                <span
+                  className={`live-dot ${online.has(p.member.seat) ? 'on' : ''}`}
+                  title={online.has(p.member.seat) ? 'At the table now' : 'Away from the table'}
+                />
+              )}
+              {p.line}
+            </small>
           </span>
           {p.evasion !== undefined && (
             <span className="pc-stat" title="Evasion: what an adversary's attack roll must meet">
@@ -419,7 +474,13 @@ function Party({
               <small>Str</small>
             </span>
           )}
-          {!p.character && (
+          {p.hope !== undefined && (
+            <span className="pc-stat" title="Hope">
+              <b>{p.hope}</b>
+              <small>Hope</small>
+            </span>
+          )}
+          {!p.character && !p.member.seat && (
             <input
               className="pc-level-input"
               type="number"
@@ -441,8 +502,12 @@ function Party({
           <button
             type="button"
             className="x"
-            aria-label={`Remove ${p.name}`}
-            onClick={() => set(c.party.filter((m) => m.id !== p.member.id))}
+            aria-label={p.member.seat ? `Remove ${p.name} from the table` : `Remove ${p.name}`}
+            onClick={() => {
+              const seat = p.member.seat
+              if (seat) removeFromTable(c, table, seat)
+              else set(c.party.filter((m) => m.id !== p.member.id))
+            }}
           >
             ×
           </button>

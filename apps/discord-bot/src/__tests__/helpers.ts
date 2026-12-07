@@ -21,6 +21,9 @@ export function testSql(): Sql & { sqlite: Database } {
     async all<Row>(q: string, ...b: (string | number | null)[]) {
       return sqlite.query(q).all(...b) as Row[]
     },
+    async run(q: string, ...b: (string | number | null)[]) {
+      return sqlite.query(q).run(...b).changes
+    },
   }
 }
 

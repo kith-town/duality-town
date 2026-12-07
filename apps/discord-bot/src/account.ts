@@ -1,7 +1,8 @@
 /**
  * A player's own duality.town data, found by their Discord id: the account
  * sign-in made (apps/web/migrations/0001_sign_in.sql), its characters and its
- * campaigns. Read only; replies about it are always ephemeral.
+ * campaigns. Read here; the few writes (marks from play, a campaign's Fear,
+ * channel bindings) are in play.ts. Replies about it are always ephemeral.
  *
  * The bodies are the apps' own JSON (apps/web/src/builder/character.ts,
  * apps/web/src/campaigns/campaign.ts). The bot reads the few fields it shows and
@@ -16,6 +17,8 @@ import { SITE, urlOf } from './reference'
 export type Sql = {
   first<Row>(query: string, ...bindings: (string | number | null)[]): Promise<Row | null>
   all<Row>(query: string, ...bindings: (string | number | null)[]): Promise<Row[]>
+  /** A write: how many rows it changed. */
+  run(query: string, ...bindings: (string | number | null)[]): Promise<number>
 }
 
 export function d1Sql(db: D1Database): Sql {
@@ -32,6 +35,14 @@ export function d1Sql(db: D1Database): Sql {
           .bind(...b)
           .all<Row>()
       ).results
+    },
+    async run(query, ...b) {
+      return (
+        await db
+          .prepare(query)
+          .bind(...b)
+          .run()
+      ).meta.changes
     },
   }
 }

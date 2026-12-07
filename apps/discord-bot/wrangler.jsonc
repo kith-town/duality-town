@@ -19,9 +19,11 @@
     "SITE": "https://duality.town"
   },
 
-  // SHARED: the site's database (apps/web/wrangler.jsonc), read only, for
-  // `/duality me`, `sheet` and `campaigns`. Its tables are apps/web/migrations;
-  // the site's deploy applies them, never this Worker's.
+  // SHARED: the site's database (apps/web/wrangler.jsonc), for `/duality me`,
+  // `sheet` and `campaign`, and for play from a sheet (src/play.ts), which writes
+  // a player's own marks, a bound campaign's Fear and channel bindings. Its
+  // tables are apps/web/migrations; the site's deploy applies them, never this
+  // Worker's.
   "d1_databases": [
     {
       "binding": "SHARED",

@@ -17,3 +17,7 @@ dist
 # private DhSRD/dh-rules repo; never commit them here.
 rules/*
 !rules/.gitkeep
+
+# Playwright output (apps/web/playwright.config.ts)
+test-results/
+playwright-report/

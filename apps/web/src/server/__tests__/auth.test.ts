@@ -5,6 +5,7 @@ import type { AuthDeps } from '../auth/index'
 import { discordAvatar, handleAuth, identityOf } from '../auth/index'
 import { SESSION_MS } from '../auth/store'
 import { handleCharacters } from '../characters'
+import { memoryStore } from './bucket'
 import { testSql } from './db'
 
 /** Sign-in on the Worker (`src/server/auth/`): Discord's round trip, the cookie, who it signs in. */
@@ -168,18 +169,31 @@ describe('a session', () => {
 })
 
 describe('deleting an account', () => {
-  it('removes the account, its sessions and its characters', async () => {
-    const d = deps()
+  it('removes the account, its sessions, its characters and their pictures', async () => {
+    const picture = '00000000-0000-4000-8000-00000000000a.webp'
+    const files = memoryStore()
+    const d = deps({ portraits: files.store })
     const session = await signedIn(d)
     const who = (r: Request) => identityOf(r, d.sql)
-    const body = JSON.stringify({ id: 'abc12345', version: 1, updatedAt: 5 })
+    const body = JSON.stringify({
+      id: 'abc12345',
+      version: 1,
+      updatedAt: 5,
+      portrait: { kind: 'upload', key: picture },
+    })
     const put = new Request(`${ORIGIN}/api/characters/abc12345`, {
       method: 'PUT',
       headers: { cookie: session, origin: ORIGIN },
       body,
     })
     expect((await handleCharacters(put, d.sql, who))?.status).toBe(200)
+    const me = await who(put)
+    await files.store.put(picture, new ArrayBuffer(1), {
+      httpMetadata: { contentType: 'image/webp' },
+      customMetadata: { account: me?.accountId ?? '' },
+    })
     expect((await answer(post(AUTH_PATHS.deleteAccount, session), d)).status).toBe(204)
+    expect(files.has(picture)).toBe(false)
     for (const table of ['accounts', 'sessions', 'characters'])
       expect(await d.sql.all(`select * from ${table}`)).toEqual([])
   })

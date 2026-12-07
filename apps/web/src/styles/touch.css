@@ -1,0 +1,85 @@
+/* Touch screens: every control a finger presses is at least 40px in both
+   directions (an inline link in running text is the exception, as in WCAG
+   2.5.8). The look stays the same; only the room around each control grows.
+   Imported last by the pages that have these controls (/build, /campaigns),
+   and `:root` keeps these ahead of the per-component sizes they replace. */
+@media (pointer: coarse) {
+  /* Buttons with a word on them: the height grows, the width follows the word. */
+  :root
+  :is(
+    .btn,
+    .mini,
+    .facet,
+    .strip-btn,
+    .strip-fold,
+    .type-chip,
+    .seg button,
+    .camp-empty,
+    .wz-rail-step,
+    .mx-cell,
+    .qb-undo
+  ) {
+    min-height: 40px;
+  }
+  /* Buttons that are only a mark or a sign: a 40px square around it. */
+  :root
+  :is(
+    .back,
+    .camp-back,
+    .x,
+    .pcard-fold,
+    .stepper button,
+    .step-btns button,
+    .tstat-roll,
+    .fear-btns .mini,
+    .seg button
+  ) {
+    min-width: 40px;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  /* Small buttons inside a card's head: the head is a row of them, so they
+     grow with it rather than overflow. */
+  :root :is(.pcard-use, .pcard-roll, .facet.use) {
+    min-height: 40px;
+  }
+  /* A row of slots (Hope, Hit Points, Stress, Armor, Fear): each slot a 40px square. */
+  :root .track .slot {
+    min-width: 40px;
+    min-height: 40px;
+    display: inline-grid;
+    place-items: center;
+    padding: 0;
+  }
+  :root .track {
+    gap: 0;
+  }
+  /* Fields and pickers: one height for every text box, number and select. The
+     campaign's name and pitch in its bar stay as they are: they run the width
+     of the screen, so they are easy to reach as they are. */
+  :root main :is(input:not([type="checkbox"], [type="radio"], .sr-only), select) {
+    min-height: 40px;
+  }
+  /* A checkbox is pressed by its whole label. */
+  :root :is(.cd-loop, .adj-row) label,
+  :root label:has(> input[type="checkbox"]) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+  /* "Change" in a section's label strip: the press area grows past the strip
+     without making it taller. */
+  :root .pane-head a.stat-label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    margin-block: -14px;
+  }
+  :root .wz-srd > summary {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+  }
+}

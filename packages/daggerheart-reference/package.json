@@ -15,12 +15,21 @@
       "types": "./lib/api.ts",
       "default": "./lib/api.ts"
     },
-    "./data/*": "./data/*"
+    "./data/*": "./data/*",
+    "./diff": {
+      "types": "./lib/diff.ts",
+      "default": "./lib/diff.ts"
+    },
+    "./editions": {
+      "types": "./lib/editions.ts",
+      "default": "./lib/editions.ts"
+    }
   },
   "scripts": {
     "validate": "bun tools/validate.ts",
     "test": "bun test",
-    "api:contract": "bun tools/api-contract.ts"
+    "api:contract": "bun tools/api-contract.ts",
+    "edition:snapshot": "bun tools/snapshot-edition.ts && biome format --write lib/snapshots.ts data/editions"
   },
   "license": "SEE LICENSE IN ../../LICENSE.md",
   "dependencies": {

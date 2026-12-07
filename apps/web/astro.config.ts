@@ -9,6 +9,7 @@ import react from '@astrojs/react'
 import sitemap from '@astrojs/sitemap'
 import { defineConfig } from 'astro/config'
 import { COLLECTIONS } from 'daggerheart-reference'
+import ogImages from './src/og/integration'
 
 /** Unversioned reference pages (`/classes/bard/`) alias the versioned ones; only those go in the sitemap. */
 const ALIAS = new RegExp(`^/(${[...Object.keys(COLLECTIONS), 'rules'].join('|')})/`)
@@ -20,10 +21,11 @@ export default defineConfig({
   adapter: cloudflare(),
   integrations: [
     react(),
+    ogImages(),
     sitemap({
       filter: (page) => {
         const { pathname } = new URL(page)
-        return !ALIAS.test(pathname) && pathname !== '/offline/'
+        return !ALIAS.test(pathname) && pathname !== '/offline/' && !pathname.startsWith('/embed/')
       },
     }),
   ],

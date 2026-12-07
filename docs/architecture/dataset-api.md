@@ -23,8 +23,12 @@ Worker from `dist/client`. The files' contents come from `daggerheart-reference/
    `tools/baselines/api-v1-contract.json` holds each collection's properties, types and required
    set; `api.test.ts` fails on a break. `bun --filter daggerheart-reference api:contract --update`
    rewrites it for an additive change only. A breaking shape change is `/api/v2/`, beside v1.
-6. **New SRD version** — add its `EDITION`, re-import, and serve it at `/api/v1/<version>/` beside
-   the old one; `latest` moves. (Serving two at once needs the data split by edition first.)
+6. **New SRD version** — first freeze the current data with
+   `bun --filter daggerheart-reference edition:snapshot` (`data/editions/<version>.json`), then add
+   the new `EDITION`, re-import, and review the edition diff at `/changelog/<old>-to-<new>/`.
+   Serve it at `/api/v1/<version>/` beside the old one; `latest` moves. (Serving the old edition's
+   pages and API from its snapshot is not built yet.) Update `data/errata.json` for what the new
+   SRD folds in.
 7. **Pages follow the API** — reference pages live at `/<srd>/<collection>/<slug>/` and read the
    API's collection files (`apps/web/src/lib/srd.ts`), so a page and its JSON cannot disagree.
    `/<collection>/<slug>/` is the latest-SRD alias, as `/api/v1/latest/` is, with a canonical link
