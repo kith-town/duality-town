@@ -10,7 +10,11 @@
  *
  * - `build`: the site's one build (`bun --filter web build`).
  * - `deploy` (`main` only): the shared database's migrations first, so the
- *   Worker never runs ahead of its tables, then `wrangler deploy`.
+ *   Worker never runs ahead of its tables, then `wrangler deploy`, then the
+ *   Discord bot's Worker (apps/discord-bot) and, when the build holds the
+ *   Discord client (`DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` build
+ *   secrets), its slash commands. Without them the commands are left as they
+ *   are: register them by hand (docs/ops/discord-bot.md).
  *
  * Builds hold Cloudflare's build token (`CLOUDFLARE_API_TOKEN`, D1 Edit
  * included); nothing here prints a secret. Setup: docs/ops/deploys.md.
@@ -22,6 +26,7 @@ import { join, resolve } from 'node:path'
 
 const ROOT = resolve(import.meta.dir, '..')
 const WEB = join(ROOT, 'apps/web')
+const BOT = join(ROOT, 'apps/discord-bot')
 
 /** The branch Workers Builds deploys to production. */
 export const PRODUCTION_BRANCH = 'main'
@@ -77,6 +82,10 @@ function deploy(env: Env, sh: Shell): void {
   }
   sh.run(['bunx', 'wrangler', 'd1', 'migrations', 'apply', DATABASE, '--remote'], { cwd: WEB })
   sh.run(['bunx', 'wrangler', 'deploy'], { cwd: WEB })
+  sh.run(['bunx', 'wrangler', 'deploy'], { cwd: BOT })
+  if (env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET)
+    sh.run(['bun', 'run', 'register'], { cwd: BOT })
+  else console.log('Discord client not set: slash commands left as registered.')
 }
 
 const COMMANDS: Record<string, (env: Env, sh: Shell) => void> = { build, deploy }

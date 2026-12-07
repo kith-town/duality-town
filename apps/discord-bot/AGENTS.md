@@ -1,0 +1,26 @@
+# Discord bot
+
+`/duality` rolls, lookups and a signed-in player's characters, on Discord's HTTP
+interactions: one Cloudflare Worker (`src/worker.ts`), no gateway, no token at runtime.
+The decision is [ADR-003](../../docs/adr/003-discord-bot.md); setup is
+[docs/ops/discord-bot.md](../../docs/ops/discord-bot.md).
+
+- **Never add `discord.js`** (it cannot run on workerd). Wire types come from
+  `discord-api-types`; nothing else from Discord.
+- Every command is one subcommand of `/duality` (`src/commands.ts`), plus the message
+  menu "Look up in the SRD". Every reply is a Components V2 container built by
+  `src/components.ts`, which alone enforces Discord's limits and empties
+  `allowed_mentions`, so player text never pings.
+- Data comes from `daggerheart-reference`; the bot never imports `apps/web`. It reads
+  the site's D1 (`SHARED`) and never writes it.
+- Errors and denials are ephemeral. A private roll is posted from the result in its
+  button, never re-rolled; only the roller can press "Roll again".
+- Posted buttons live forever: never reuse a retired `customId` action (`src/customId.ts`).
+- Rules text in a reply is SRD text only, with its page, and the fine print
+  "Daggerheart™ Compatible. Terms at Daggerheart.com.". Never "Daggerheart" in a name.
+
+```bash
+bun --filter discord-bot test
+bun --filter discord-bot gen:command-list   # after changing a command: the /bot/ page's list
+op run --env-file=ops/discord-bot.op.env -- bun --filter discord-bot register
+```

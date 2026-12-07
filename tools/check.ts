@@ -15,7 +15,7 @@ const GATES: Gate[] = [
   },
   {
     id: 'typecheck',
-    cmd: ['bunx', 'tsc', '-b', '.', 'apps/web'],
+    cmd: ['bunx', 'tsc', '-b', '.', 'apps/web', 'apps/discord-bot'],
     fix: 'fix the type errors printed',
   },
   {

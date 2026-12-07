@@ -1,0 +1,65 @@
+import { describe, expect, test } from 'bun:test'
+import { message, TEXT_LIMIT } from '../components'
+import { lootCard } from '../loot'
+import {
+  discordMarkdown,
+  entries,
+  entryCard,
+  LOOT_TABLES,
+  lootEntry,
+  resolve,
+  search,
+  urlOf,
+} from '../reference'
+import { textOf } from './helpers'
+
+describe('the SRD index', () => {
+  test('search puts the exact name first, then prefixes', () => {
+    expect(search('bard')[0]).toMatchObject({ collection: 'classes', slug: 'bard' })
+    expect(search('acid b')[0]?.name).toBe('Acid Burrower')
+    expect(search('')).toEqual([])
+  })
+
+  test('a typed name or an autocomplete key resolves to the same entry', () => {
+    expect(resolve('classes/bard')).toEqual(resolve('Bard'))
+    expect(resolve('nothing like this at all')).toBeUndefined()
+  })
+
+  test('links go to the versioned page', () => {
+    expect(urlOf({ collection: 'classes', slug: 'bard' })).toBe(
+      'https://duality.town/2.0/classes/bard/',
+    )
+  })
+})
+
+describe('entry cards', () => {
+  test('every entry renders under Discord limits, with its page and the fine print', () => {
+    for (const e of entries()) {
+      const card = entryCard(e)
+      if (!card) throw new Error(`no card for ${e.collection}/${e.slug}`)
+      const msg = message(card)
+      const text = textOf(msg)
+      expect(text.length).toBeLessThanOrEqual(TEXT_LIMIT + 200)
+      expect(text).toContain('Daggerheart™ Compatible. Terms at Daggerheart.com.')
+      expect(text).toMatch(/SRD 2\.0 p\.\d+/)
+      expect(msg.allowed_mentions).toEqual({ parse: [] })
+    }
+  })
+
+  test('tables become lines Discord can show', () => {
+    expect(discordMarkdown('| A | B |\n| --- | --- |\n| 1 | 2 |')).toBe('A · B\n1 · 2')
+  })
+})
+
+describe('loot (SRD p.75, p.80)', () => {
+  test('every table has an entry for every total from 1 to 60', () => {
+    for (const t of LOOT_TABLES)
+      for (let roll = 1; roll <= 60; roll++) expect(lootEntry(t.value, roll)).toBeDefined()
+  })
+
+  test('a roll shows the dice, the sum and the entry', () => {
+    const text = textOf(message(lootCard('items', [1], 'Ana')))
+    expect(text).toContain('Premium Bedroll')
+    expect(text).toContain('1d12 [1] = **1**')
+  })
+})

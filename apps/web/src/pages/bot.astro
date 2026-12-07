@@ -1,0 +1,98 @@
+---
+/**
+ * The Discord bot (apps/discord-bot): what it does and how to add it. The list
+ * is generated from the bot's registered commands (src/generated/discordCommands.ts),
+ * so it can't fall behind the bot.
+ */
+import {
+  COMMAND,
+  DISCORD_COMMANDS,
+  type DiscordCommand,
+  MESSAGE_MENU,
+} from '../generated/discordCommands'
+import Base from '../layouts/Base.astro'
+
+/** The Discord application "Duality.town" (the same one sign-in uses). */
+const APP_ID = '1578917041828663308'
+const install = (type: 0 | 1) =>
+  `https://discord.com/oauth2/authorize?client_id=${APP_ID}&scope=applications.commands&integration_type=${type}`
+const commands = DISCORD_COMMANDS
+const usage = (c: DiscordCommand) =>
+  [`/${COMMAND} ${c.name}`, ...c.options.map((o) => (o.required ? o.name : `[${o.name}]`))].join(
+    ' ',
+  )
+---
+<Base title="Discord bot" description="Duality.town's Discord bot: Duality Dice, loot, SRD lookups and your characters, in any server. Daggerheart™ Compatible.">
+  <header class="page-head">
+    <nav class="crumbs"><a href="/">Reference</a></nav>
+    <div class="title-row">
+      <h1>Discord bot</h1>
+      <span class="count">Daggerheart™ Compatible</span>
+    </div>
+    <p class="lede">
+      Roll the Duality Dice, roll loot and look up anything in the SRD without leaving Discord. Sign in
+      here with the same Discord account and the bot shows your characters and campaigns too.
+    </p>
+    <p class="bot-add">
+      <a class="btn" href={install(0)} target="_blank" rel="noopener">Add to a server</a>
+      <a class="btn" href={install(1)} target="_blank" rel="noopener">Add to your apps</a>
+    </p>
+  </header>
+  <section class="box">
+    <h2 class="box-label bot-head">Commands</h2>
+    <dl class="box-body bot-commands">
+      {commands.map((c) => (
+        <div>
+          <dt><code>{usage(c)}</code>{c.needsAccount && <small> needs sign-in</small>}</dt>
+          <dd>{c.description}</dd>
+        </div>
+      ))}
+      <div>
+        <dt><code>{MESSAGE_MENU}</code></dt>
+        <dd>On any message, under Apps: every SRD entry it names, only for you, each with a button to post it.</dd>
+      </div>
+    </dl>
+  </section>
+  <p class="fine">
+    Rolls marked private are only shown to you, with a button to post the same result to the channel.
+    Replies about your account are always private. The bot reads your saved characters and campaigns and
+    never changes them.
+  </p>
+</Base>
+<style>
+  .bot-add {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .bot-add .btn {
+    display: inline-block;
+    padding: 0.5rem 0.9rem;
+    border-radius: 0.6rem;
+    background: var(--plum);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .bot-head,
+  .bot-commands {
+    margin: 0;
+  }
+  .bot-commands > div + div {
+    margin-top: 0.75rem;
+  }
+  .bot-commands dd {
+    margin: 0.15rem 0 0;
+  }
+  .bot-commands small {
+    opacity: 0.7;
+  }
+  .lede,
+  .fine {
+    max-width: 44rem;
+  }
+  .fine {
+    font-size: 0.85rem;
+    opacity: 0.8;
+  }
+</style>

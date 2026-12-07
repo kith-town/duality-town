@@ -1,0 +1,91 @@
+/**
+ * The bot's Worker: Discord's HTTP interactions endpoint (the application's
+ * Interactions Endpoint URL points here), as salvageunion.io's su-discord-bot.
+ *
+ * Every request is verified against the application's public key before it is
+ * parsed (`verify.ts`); every answer goes back in the HTTP response, so the bot
+ * holds no token. `GET /health` says whether it is configured.
+ *
+ * Nothing runs at module scope: workerd forbids randomness and I/O there, and
+ * the SRD index is built on first use (`reference.ts`).
+ */
+import {
+  type APIInteraction,
+  InteractionResponseType,
+  InteractionType,
+} from 'discord-api-types/v10'
+import { d1Sql } from './account'
+import { handle } from './commands'
+import { notice } from './components'
+import { isValidDiscordRequest, SIGNATURE_HEADER, TIMESTAMP_HEADER } from './verify'
+
+export type Env = {
+  DISCORD_APPLICATION_ID: string
+  DISCORD_PUBLIC_KEY: string
+  SHARED?: D1Database
+}
+
+/** One log line per interaction, so usage can be counted per command; never who. */
+function nameOf(i: APIInteraction): string | null {
+  const d = i.data as
+    | { name?: string; custom_id?: string; options?: { name: string }[] }
+    | undefined
+  if (!d) return null
+  if (d.custom_id) return `button:${d.custom_id.split(':')[0]}`
+  return [d.name, d.options?.[0]?.name].filter(Boolean).join(' ') || null
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const { pathname } = new URL(request.url)
+    if (request.method === 'GET' && pathname === '/health') {
+      const configured = {
+        applicationId: Boolean(env.DISCORD_APPLICATION_ID),
+        publicKey: Boolean(env.DISCORD_PUBLIC_KEY),
+        database: Boolean(env.SHARED),
+      }
+      const ok = configured.applicationId && configured.publicKey
+      return Response.json({ ok, configured }, { status: ok ? 200 : 503 })
+    }
+    if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 })
+
+    // The raw body, verified before it is parsed: a re-serialised body need not match its signature.
+    const body = await request.text()
+    const valid = await isValidDiscordRequest(
+      body,
+      request.headers.get(SIGNATURE_HEADER),
+      request.headers.get(TIMESTAMP_HEADER),
+      env.DISCORD_PUBLIC_KEY ?? '',
+    )
+    // Discord probes this when the URL is saved: a bad signature must get a 401.
+    if (!valid) return new Response('invalid request signature', { status: 401 })
+
+    let interaction: APIInteraction
+    try {
+      interaction = JSON.parse(body) as APIInteraction
+    } catch {
+      return new Response('Bad request', { status: 400 })
+    }
+    console.log(
+      JSON.stringify({ evt: 'interaction', type: interaction.type, name: nameOf(interaction) }),
+    )
+    try {
+      return Response.json(
+        await handle(interaction, { sql: env.SHARED ? d1Sql(env.SHARED) : null }),
+      )
+    } catch (error) {
+      console.error(
+        JSON.stringify({ evt: 'error', name: nameOf(interaction), error: String(error) }),
+      )
+      if (interaction.type === InteractionType.ApplicationCommandAutocomplete)
+        return Response.json({
+          type: InteractionResponseType.ApplicationCommandAutocompleteResult,
+          data: { choices: [] },
+        })
+      return Response.json({
+        type: InteractionResponseType.ChannelMessageWithSource,
+        data: notice('Something went wrong', 'That didn’t work. Try again in a moment.'),
+      })
+    }
+  },
+}
