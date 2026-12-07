@@ -65,6 +65,14 @@ const footerLinks = [
           (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
         document.documentElement.dataset.theme = theme
         document.querySelector('meta[name="color-scheme"]').content = theme
+        // Reference lists: Table (the default), Cards or Deck, for the whole site.
+        const old = localStorage.getItem('cardView')
+        let view =
+          new URLSearchParams(location.search).get('view') ||
+          localStorage.getItem('duality.listView') ||
+          (old === 'rows' ? 'table' : old)
+        if (view === 'rows') view = 'table'
+        if (view === 'cards' || view === 'deck') document.documentElement.dataset.listView = view
       } catch {}
     </script>
     <title>{pageTitle}</title>

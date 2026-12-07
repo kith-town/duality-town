@@ -29,3 +29,23 @@ test('domain cards pack as masonry, in reading and tab order', async ({ page, is
   // Cards keep their own height instead of stretching to the tallest in a row.
   expect(new Set(boxes.map((b) => b.height)).size).toBeGreaterThan(1)
 })
+
+test('every list offers Table and Cards, and the choice holds across the site', async ({
+  page,
+}) => {
+  await page.goto('/weapons/')
+  await expect(page.locator('.view-rows').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Cards', exact: true }).click()
+  await expect(page.locator('.ref-grid').first()).toBeVisible()
+  await page.goto('/ancestries/')
+  await expect(page.getByRole('button', { name: 'Cards', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expect(page.locator('.ref-grid .rcard').first()).toBeVisible()
+  await expect(page.locator('.view-rows').first()).toBeHidden()
+  await page.getByRole('button', { name: 'Table', exact: true }).click()
+  await page.goto('/adversaries/')
+  await expect(page.locator('.view-rows').first()).toBeVisible()
+  await expect(page.locator('.ref-grid').first()).toBeHidden()
+})
