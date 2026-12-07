@@ -2,6 +2,7 @@
 import type { CollectionName, Entity } from 'daggerheart-reference'
 import DomainCard from '../../../components/DomainCard.astro'
 import DomainChip from '../../../components/DomainChip.astro'
+import ErrataNote from '../../../components/ErrataNote.astro'
 import Features from '../../../components/Features.astro'
 import Md from '../../../components/Md.astro'
 import OfficialLink from '../../../components/OfficialLink.astro'
@@ -73,6 +74,7 @@ const embed = isEmbeddable(collection)
       </details>
     )}
   </div>
+  <ErrataNote collection={collection} slug={slug} />
 
   {cls && (
     <div class="detail class-detail">

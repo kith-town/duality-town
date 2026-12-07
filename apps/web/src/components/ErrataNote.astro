@@ -1,0 +1,70 @@
+---
+/**
+ * The errata mark on a reference page: which official errata corrected this entry and whether
+ * the SRD carries the correction. The note is ours; the errata's own text is never quoted.
+ */
+import { type CollectionName, errataFor } from 'daggerheart-reference'
+import { errataUrl, formatDate } from '../lib/changelog'
+
+interface Props {
+  collection: CollectionName
+  slug: string
+}
+const { collection, slug } = Astro.props
+const notes = errataFor(collection, slug)
+---
+{notes.length > 0 && (
+  <aside class="errata-note" aria-label="Errata">
+    {notes.map(({ entry, source }) => (
+      <p class:list={{ pending: entry.status === 'not-in-srd' }}>
+        <a class="errata-tag" href={errataUrl(source.id)}>
+          {entry.status === 'in-srd' ? 'Errata applied' : 'Errata not in the SRD'}
+        </a>
+        <span>{entry.note} <small>{source.title}, {formatDate(source.date)}.</small></span>
+      </p>
+    ))}
+  </aside>
+)}
+
+<style>
+  .errata-note {
+    max-width: var(--measure);
+    margin: -0.4rem 0 1rem;
+    font-size: 0.85rem;
+  }
+  .errata-note p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem 0.6rem;
+    margin: 0 0 0.3rem;
+    color: var(--ink-soft);
+  }
+  .errata-tag {
+    flex: none;
+    padding: 0.05rem 0.45rem;
+    border: 1px solid var(--frame);
+    border-radius: 4px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--plum);
+    text-decoration: none;
+  }
+  .errata-tag:hover {
+    background: var(--band);
+    color: var(--on-band);
+  }
+  .pending .errata-tag {
+    border-color: var(--domain-blade);
+    color: var(--domain-blade);
+  }
+  .pending .errata-tag:hover {
+    background: var(--domain-blade);
+    color: var(--paper-raised);
+  }
+  small {
+    color: var(--ink-muted);
+  }
+</style>

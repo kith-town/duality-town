@@ -13,6 +13,14 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
 - **Import** (`tools/srd-import`): a one-pass Python normalizer from the SRD 2.0 PDF in
   `dh-rules`. After import the JSON is the source; re-run only for a new SRD edition. The
   Witherwild campaign frame is left out until Darrington Press confirms it.
+- **SRD upkeep** (`packages/daggerheart-reference`): `data/errata.json` maps each official errata to
+  the SRD entries it corrects, with a note in our own words (the errata PDFs are not Public Game
+  Content, so they are never quoted) and whether the SRD carries it (`lib/errata.ts`). Superseded
+  editions are frozen in `data/editions/` by `edition:snapshot`; `lib/editions.ts` reads every
+  edition alike and `lib/diff.ts` compares two, entity by entity and field by field. Both stay out
+  of the package barrel (`daggerheart-reference/editions`, `/diff`) so snapshots never reach a
+  client bundle. The site shows an errata mark on each corrected page (`ErrataNote.astro`), the
+  changelog at `/changelog/` and an edition diff at `/changelog/<from>-to-<to>/`.
 - **Site** (`apps/web`): Astro 7 with React islands. Every reference page is pre-rendered at
   `/<srd version>/<collection>/<slug>/` (rules at `/<srd version>/rules/<slug>/`) from the same JSON
   the dataset API serves (`src/lib/srd.ts`); the unversioned `/<collection>/<slug>/` renders the
