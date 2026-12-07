@@ -21,8 +21,9 @@ export type Button =
 export type Block =
   | { kind: 'text'; content: string }
   | { kind: 'separator' }
-  /** Text with one button beside it. */
+  /** Text with one button, or a picture, beside it. */
   | { kind: 'section'; content: string; button: Button }
+  | { kind: 'section'; content: string; thumbnail: string }
   | { kind: 'buttons'; buttons: Button[] }
 
 export type Card = { accent: number; blocks: Block[] }
@@ -119,6 +120,14 @@ function component(b: Block): APIComponentInContainer[] {
     case 'separator':
       return [{ type: ComponentType.Separator, divider: true, spacing: 1 }]
     case 'section': {
+      if ('thumbnail' in b)
+        return [
+          {
+            type: ComponentType.Section,
+            components: [{ type: ComponentType.TextDisplay, content: b.content }],
+            accessory: { type: ComponentType.Thumbnail, media: { url: b.thumbnail } },
+          },
+        ]
       const accessory = button(b.button)
       if (!accessory) return [{ type: ComponentType.TextDisplay, content: b.content }]
       return [
@@ -165,6 +174,36 @@ export const FINE_PRINT = 'Daggerheart™ Compatible. Terms at Daggerheart.com.'
 
 /** The credit every roll carries: the dice come from RANDSUM (randsum.dev). */
 export const ROLL_ATTRIBUTION = '-# Rolled with 🎲 with [RANDSUM](https://randsum.dev)'
+
+// ---- Shared pieces: every card is a title, a meta line, a body, and a footer ----------------
+
+/** A card's title: the name, then one small line saying what it is. */
+export const title = (name: string, meta: (string | null | false | undefined)[]) =>
+  [`## ${name}`, ...(meta.some(Boolean) ? [`-# ${meta.filter(Boolean).join(' · ')}`] : [])].join(
+    '\n',
+  )
+
+/** `**Evasion** 10 · **Hit Points** 5`: labelled numbers on one line. */
+export const stats = (pairs: [string, string | number | null | undefined][]) =>
+  pairs
+    .filter(([, v]) => v !== null && v !== undefined && v !== '')
+    .map(([k, v]) => `**${k}** ${v}`)
+    .join(' · ')
+
+/** A die as it landed: a chip, as Discord draws inline code. */
+export const die = (n: number | string) => `\`${n}\``
+
+/** A track the way the sheet draws it: `■■□□□ 2/5`. */
+export function track(marked: number, total: number, on = '■', off = '□'): string {
+  const n = Math.max(0, Math.min(total, marked))
+  return `${on.repeat(n)}${off.repeat(Math.max(0, total - n))} ${marked}/${total}`
+}
+
+export const signed = (n: number) => (n < 0 ? `−${-n}` : `+${n}`)
+
+/** The fine print under SRD text: its page, then the licence line. */
+export const sourceLine = (s: { book: string; page: number }) =>
+  `-# ${s.book} p.${s.page} · ${FINE_PRINT}`
 
 /** A short card for a denial or an error: always ephemeral. */
 export function notice(title: string, text: string): Message {

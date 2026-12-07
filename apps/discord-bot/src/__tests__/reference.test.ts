@@ -60,6 +60,6 @@ describe('loot (SRD p.75, p.80)', () => {
   test('a roll shows the dice, the sum and the entry', () => {
     const text = textOf(message(lootCard('items', [1], 'Ana')))
     expect(text).toContain('Premium Bedroll')
-    expect(text).toContain('1d12 [1] = **1**')
+    expect(text).toContain('`1` → **1**')
   })
 })

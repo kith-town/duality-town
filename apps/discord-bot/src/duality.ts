@@ -5,7 +5,7 @@
  * subtracts one, and they cancel (p.49). Rolled by @randsum/daggerheart.
  */
 import { roll } from '@randsum/daggerheart'
-import { ACCENT, type Block, type Card, ROLL_ATTRIBUTION } from './components'
+import { ACCENT, type Block, type Card, die, ROLL_ATTRIBUTION, signed, title } from './components'
 
 export type Advantage = 'advantage' | 'disadvantage' | null
 
@@ -52,16 +52,13 @@ export function totalOf(r: DualityResult): number {
   return r.hope + r.fear + r.die + r.modifier
 }
 
-const signed = (n: number) => (n < 0 ? `−${-n}` : `+${n}`)
-
 /** The headline, as the SRD has a player announce it (p.48): "13 with Fear", "Critical Success!". */
 export function headline(r: DualityResult): string {
-  const total = totalOf(r)
   const outcome = outcomeOf(r)
-  if (outcome === 'critical') return `${total} · Critical Success!`
+  if (outcome === 'critical') return 'Critical Success!'
   const name = outcome === 'hope' ? 'Hope' : 'Fear'
-  if (r.difficulty === null) return `${total} with ${name}`
-  return `${total >= r.difficulty ? 'Success' : 'Failure'} with ${name}`
+  if (r.difficulty === null) return `${totalOf(r)} with ${name}`
+  return `${totalOf(r) >= r.difficulty ? 'Success' : 'Failure'} with ${name}`
 }
 
 /** What happens next (p.47), in a line. */
@@ -83,14 +80,20 @@ export function consequence(r: DualityResult): string {
       : 'The GM gains a Fear.'
 }
 
-/** The dice, one by one: `Hope 9 · Fear 6 · Advantage +4 · Modifier +2 = 21 vs 15`. */
+/** The dice, one by one: `Hope `9` · Fear `6` · Advantage `+4` · Modifier +2 → **21**, beats 15 by 6`. */
 export function breakdown(r: DualityResult): string {
-  const parts = [`Hope **${r.hope}**`, `Fear **${r.fear}**`]
-  if (r.advantage === 'advantage') parts.push(`Advantage ${signed(r.die)}`)
-  if (r.advantage === 'disadvantage') parts.push(`Disadvantage ${signed(r.die)}`)
+  const parts = [`Hope ${die(r.hope)}`, `Fear ${die(r.fear)}`]
+  if (r.advantage === 'advantage') parts.push(`Advantage ${die(signed(r.die))}`)
+  if (r.advantage === 'disadvantage') parts.push(`Disadvantage ${die(signed(r.die))}`)
   if (r.modifier !== 0) parts.push(`Modifier ${signed(r.modifier)}`)
-  const total = `= **${totalOf(r)}**`
-  return `${parts.join(' · ')} ${total}${r.difficulty === null ? '' : ` vs Difficulty ${r.difficulty}`}`
+  const total = totalOf(r)
+  const margin =
+    r.difficulty === null
+      ? ''
+      : total >= r.difficulty
+        ? `, beats ${r.difficulty} by ${total - r.difficulty}`
+        : `, misses ${r.difficulty} by ${r.difficulty - total}`
+  return `${parts.join(' · ')} → **${total}**${margin}`
 }
 
 export function accentOf(r: DualityResult): number {
@@ -102,11 +105,9 @@ export function dualityCard(r: DualityResult, who: string | null, buttons: Block
   return {
     accent: accentOf(r),
     blocks: [
-      { kind: 'text', content: `-# DUALITY ROLL${who ? ` · ${who.toUpperCase()}` : ''}` },
-      {
-        kind: 'text',
-        content: `## ${headline(r)}\n${breakdown(r)}\n-# ${consequence(r)}\n${ROLL_ATTRIBUTION}`,
-      },
+      { kind: 'text', content: title(headline(r), [who, 'Duality Roll']) },
+      { kind: 'separator' },
+      { kind: 'text', content: `${breakdown(r)}\n${consequence(r)}\n${ROLL_ATTRIBUTION}` },
       ...buttons,
     ],
   }

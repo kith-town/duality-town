@@ -10,7 +10,15 @@ import {
   type Entity,
   type Feature,
 } from 'daggerheart-reference'
-import { ACCENT, type Button, type Card, DOMAIN_ACCENT, FINE_PRINT } from './components'
+import {
+  ACCENT,
+  type Button,
+  type Card,
+  DOMAIN_ACCENT,
+  sourceLine,
+  stats,
+  title,
+} from './components'
 
 export const SITE = 'https://duality.town'
 
@@ -124,36 +132,36 @@ const features = (fs: Feature[]) => fs.map(feature).join('\n')
 const nameOf = <C extends CollectionName>(c: C, slug: string) =>
   all(c).find((e) => e.slug === slug)?.name ?? slug
 
-/** An entry's facts line and body, by collection. */
-function describe(
-  collection: CollectionName,
-  e: Entity<CollectionName>,
-): { facts: string[]; body: string } {
+/**
+ * An entry, by collection: `meta` says what it is (the title's small line),
+ * `stats` are its numbers (bold labels, one line), `body` is its SRD text.
+ */
+export type Described = { meta: string[]; stats: string; body: string }
+
+function describe(collection: CollectionName, e: Entity<CollectionName>): Described {
   switch (collection) {
     case 'rules': {
       const r = e as Entity<'rules'>
-      return { facts: [r.chapter], body: r.body }
+      return { meta: ['Rules', r.chapter], stats: '', body: r.body }
     }
     case 'domains':
-      return { facts: [], body: (e as Entity<'domains'>).description }
+      return { meta: ['Domain'], stats: '', body: (e as Entity<'domains'>).description }
     case 'domain-cards': {
       const c = e as Entity<'domain-cards'>
       return {
-        facts: [
-          `Level ${c.level} ${nameOf('domains', c.domain)} ${c.type}`,
-          `Recall Cost ${c.recallCost}`,
-        ],
+        meta: [`Level ${c.level} ${nameOf('domains', c.domain)} ${cap(c.type)}`],
+        stats: stats([['Recall Cost', c.recallCost]]),
         body: c.text,
       }
     }
     case 'classes': {
       const c = e as Entity<'classes'>
       return {
-        facts: [
-          `Domains ${c.domains.map((d) => nameOf('domains', d)).join(' & ')}`,
-          `Evasion ${c.startingEvasion}`,
-          `Hit Points ${c.startingHitPoints}`,
-        ],
+        meta: ['Class', c.domains.map((d) => nameOf('domains', d)).join(' & ')],
+        stats: stats([
+          ['Evasion', c.startingEvasion],
+          ['Hit Points', c.startingHitPoints],
+        ]),
         body: [
           c.description,
           `**Subclasses:** ${c.subclasses.map((s) => nameOf('subclasses', s)).join(', ')}`,
@@ -165,10 +173,8 @@ function describe(
     case 'subclasses': {
       const s = e as Entity<'subclasses'>
       return {
-        facts: [
-          `${nameOf('classes', s.class)} subclass`,
-          ...(s.spellcastTrait ? [`Spellcast: ${cap(s.spellcastTrait)}`] : []),
-        ],
+        meta: [`${nameOf('classes', s.class)} subclass`],
+        stats: stats([['Spellcast', s.spellcastTrait ? cap(s.spellcastTrait) : null]]),
         body: [
           s.description,
           `### Foundation\n${features(s.foundation)}`,
@@ -179,15 +185,21 @@ function describe(
     }
     case 'beastforms': {
       const b = e as Entity<'beastforms'>
-      const facts = [`Tier ${b.tier}`]
-      if (b.traitBonus) facts.push(`${cap(b.traitBonus.trait)} +${b.traitBonus.bonus}`)
-      if (b.evasionBonus) facts.push(`Evasion +${b.evasionBonus}`)
-      if (b.attack)
-        facts.push(
-          `${b.attack.range} ${cap(b.attack.trait)} ${b.attack.damage} ${b.attack.damageType}`,
-        )
       return {
-        facts,
+        meta: [`Tier ${b.tier} Beastform`],
+        stats: stats([
+          [
+            b.traitBonus ? cap(b.traitBonus.trait) : '',
+            b.traitBonus ? `+${b.traitBonus.bonus}` : null,
+          ],
+          ['Evasion', b.evasionBonus ? `+${b.evasionBonus}` : null],
+          [
+            'Attack',
+            b.attack
+              ? `${b.attack.range} · ${cap(b.attack.trait)} · ${b.attack.damage} ${b.attack.damageType}`
+              : null,
+          ],
+        ]),
         body: [
           `*${b.examples}*`,
           ...(b.advantages?.length ? [`**Gain advantage on:** ${b.advantages.join(', ')}`] : []),
@@ -198,36 +210,41 @@ function describe(
     case 'ancestries':
     case 'transformations': {
       const a = e as Entity<'ancestries'>
-      return { facts: [], body: [a.description, features(a.features)].join('\n\n') }
+      return {
+        meta: [KIND[collection]],
+        stats: '',
+        body: [a.description, features(a.features)].join('\n\n'),
+      }
     }
     case 'communities': {
       const c = e as Entity<'communities'>
       return {
-        facts: [c.adjectives.join(', ')],
+        meta: ['Community', c.adjectives.join(', ')],
+        stats: '',
         body: [c.description, features(c.features)].join('\n\n'),
       }
     }
     case 'weapons': {
       const w = e as Entity<'weapons'>
       return {
-        facts: [
-          `Tier ${w.tier} ${w.slot}`,
-          cap(w.trait),
-          w.range,
-          `${w.damage.dice} ${w.damage.type}`,
-          w.burden,
-        ],
+        meta: [`Tier ${w.tier} ${cap(w.slot)} Weapon`],
+        stats: stats([
+          ['Trait', cap(w.trait)],
+          ['Range', w.range],
+          ['Damage', `${w.damage.dice} ${w.damage.type}`],
+          ['Burden', w.burden],
+        ]),
         body: w.feature ? `**${w.feature.name}:** ${w.feature.text}` : '',
       }
     }
     case 'armor': {
       const a = e as Entity<'armor'>
       return {
-        facts: [
-          `Tier ${a.tier}`,
-          `Thresholds ${a.thresholds.major} / ${a.thresholds.severe}`,
-          `Base Score ${a.baseScore}`,
-        ],
+        meta: [`Tier ${a.tier} Armor`],
+        stats: stats([
+          ['Thresholds', `${a.thresholds.major} / ${a.thresholds.severe}`],
+          ['Base Score', a.baseScore],
+        ]),
         body: a.feature ? `**${a.feature.name}:** ${a.feature.text}` : '',
       }
     }
@@ -235,29 +252,28 @@ function describe(
     case 'consumables': {
       const l = e as Entity<'items'>
       return {
-        facts: [
-          `Loot roll ${String(l.roll).padStart(2, '0')}`,
-          l.coreSet ? 'Core Set' : 'Expansion Set',
-        ],
+        meta: [KIND[collection], l.coreSet ? 'Core Set' : 'Expansion Set'],
+        stats: stats([['Loot roll', String(l.roll).padStart(2, '0')]]),
         body: l.text,
       }
     }
     case 'adversaries': {
       const a = e as Entity<'adversaries'>
       const t = a.thresholds
-      const facts = [
-        `Tier ${a.tier} ${a.type}${a.hordeHp ? ` (${a.hordeHp}/HP)` : ''}`,
-        `Difficulty ${a.difficulty}`,
-        `Thresholds ${t.major ?? 'None'} / ${t.severe ?? 'None'}`,
-        `HP ${a.hp ?? '–'}`,
-        `Stress ${a.stress ?? '–'}`,
-      ]
       const atk = a.attack
       return {
-        facts,
+        meta: [`Tier ${a.tier} ${a.type}${a.hordeHp ? ` (${a.hordeHp}/HP)` : ''} Adversary`],
+        stats: [
+          stats([
+            ['Difficulty', a.difficulty],
+            ['Thresholds', `${t.major ?? 'None'} / ${t.severe ?? 'None'}`],
+            ['HP', a.hp ?? '–'],
+            ['Stress', a.stress ?? '–'],
+          ]),
+          `**ATK** ${atk.modifier} · **${atk.name}** ${atk.range} · ${atk.damage} ${atk.damageType}`,
+        ].join('\n'),
         body: [
           `*${a.description}*\n**Motives & Tactics:** ${a.motives}`,
-          `**ATK ${atk.modifier}** | **${atk.name}:** ${atk.range} | ${atk.damage} ${atk.damageType}`,
           ...(a.experiences?.length ? [`**Experience:** ${a.experiences.join(', ')}`] : []),
           `### Features\n${features(a.features)}`,
         ].join('\n\n'),
@@ -266,7 +282,8 @@ function describe(
     case 'environments': {
       const v = e as Entity<'environments'>
       return {
-        facts: [`Tier ${v.tier} ${v.type}`, `Difficulty ${v.difficulty}`],
+        meta: [`Tier ${v.tier} ${v.type} Environment`],
+        stats: stats([['Difficulty', v.difficulty]]),
         body: [
           `*${v.description}*\n**Impulses:** ${v.impulses}`,
           `**Potential Adversaries:** ${v.potentialAdversaries}`,
@@ -275,6 +292,12 @@ function describe(
       }
     }
   }
+}
+
+/** The small line under an entry's name, for lists that name many entries. */
+export function metaOf(entry: Entry): string {
+  const e = entityOf(entry)
+  return e ? describe(entry.collection, e).meta.join(' · ') : KIND[entry.collection]
 }
 
 export function entityOf(entry: Entry): Entity<CollectionName> | undefined {
@@ -290,21 +313,23 @@ function accentOf(collection: CollectionName, e: Entity<CollectionName>): number
   return ACCENT.plum
 }
 
-/** An entry's card: kicker, name, facts, its SRD text, its page, and a link to it. */
+/** An entry's card: its name and what it is, its numbers, its SRD text, its page, and a link. */
 export function entryCard(entry: Entry, buttons: Button[] = []): Card | null {
   const e = entityOf(entry)
   if (!e) return null
-  const { facts, body } = describe(entry.collection, e)
+  const d = describe(entry.collection, e)
   return {
     accent: accentOf(entry.collection, e),
     blocks: [
-      { kind: 'text', content: `-# ${KIND[entry.collection].toUpperCase()}` },
-      {
-        kind: 'text',
-        content: [`## ${e.name}`, ...(facts.length ? [facts.join(' · ')] : [])].join('\n'),
-      },
-      ...(body ? [{ kind: 'text' as const, content: discordMarkdown(body) }] : []),
-      { kind: 'text', content: `-# ${e.source.book} p.${e.source.page} · ${FINE_PRINT}` },
+      { kind: 'text', content: [title(e.name, d.meta), d.stats].filter(Boolean).join('\n') },
+      ...(d.body
+        ? [
+            { kind: 'separator' as const },
+            { kind: 'text' as const, content: discordMarkdown(d.body) },
+          ]
+        : []),
+      { kind: 'separator' },
+      { kind: 'text', content: sourceLine(e.source) },
       {
         kind: 'buttons',
         buttons: [{ label: 'Open on Duality.town', url: urlOf(entry) }, ...buttons],

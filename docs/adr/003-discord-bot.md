@@ -27,6 +27,12 @@ Three choices differ from SU's, each smaller:
 
 - **Game features SU has and we don't:** `bind`/`unbind` and `play` (SU's live Play Activity) have
   no Duality.town counterpart yet. `feedback` (a GitHub issue) waits for a public issue tracker.
-- **No full sheet.** `sheet` shows what a character stores (level, heritage, traits, marks); the
-  derived numbers (Evasion, thresholds, maxima) live in `apps/web/src/builder/character.ts`, which the
-  bot may not import. Move them to a package if the bot should show them.
+- **The full sheet comes from the Builder's own code.** `sheet` runs `upgrade` and `derive` from
+  `apps/web/src/builder/character.ts`, so Evasion, thresholds, maxima, weapon damage and the loadout
+  match the site exactly. That file and its `data.ts` are plain TypeScript over the reference JSON, so
+  the Worker bundles them; if they ever need the browser, move them to a package first. A body
+  `derive` can't read falls back to a short card instead of an error.
+- **Card layout (2026-12 design pass).** Every card is: `## Name`, one `-#` line saying what it is,
+  its numbers in bold labels, a separator, the body, a separator, the fine print, then buttons.
+  No kicker line above the name; dice faces are inline-code chips; tracks are drawn as on the sheet
+  (`■□` for Hit Points, Stress and Armor Slots, `◆◇` for Hope and Fear).
