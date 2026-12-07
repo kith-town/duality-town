@@ -19,6 +19,7 @@ export const ALL: APIRoute = async ({ request }) => {
       e.DISCORD_CLIENT_ID && e.DISCORD_CLIENT_SECRET
         ? { clientId: e.DISCORD_CLIENT_ID, clientSecret: e.DISCORD_CLIENT_SECRET }
         : undefined,
+    portraits: e.PORTRAITS,
   })
   return res ?? new Response('Not found', { status: 404 })
 }

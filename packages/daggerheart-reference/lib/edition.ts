@@ -14,8 +14,9 @@ export interface Edition {
   date: string
   pdf: { url: string; sha256: string }
   /**
-   * Official errata whose corrections this data carries. Empty: the errata PDFs correct the
-   * rulebooks and are not Public Game Content, so a correction appears only once the SRD carries it.
+   * Official errata this SRD edition folds in. The errata PDFs correct the rulebooks and are not
+   * Public Game Content, so a correction appears only once the SRD carries it; `data/errata.json`
+   * maps each one to the entries it touches, including the few the SRD does not carry.
    */
   errata: { title: string; url: string }[]
 }
@@ -28,7 +29,16 @@ export const EDITION: Edition = {
     url: 'https://www.daggerheart.com/wp-content/uploads/2026/08/DH_SRD_2_2026_08_25.pdf',
     sha256: '55d8b92b7e58aa1da99a4a59aa77352483ef4fbda71baddb9af9bfc1f333bd2a',
   },
-  errata: [],
+  errata: [
+    {
+      title: 'Daggerheart Errata (Sep 9, 2025)',
+      url: 'https://www.daggerheart.com/wp-content/uploads/2025/09/Daggerheart-Errata-September9th2025.pdf',
+    },
+    {
+      title: 'Hope & Fear Errata (Aug 25, 2026)',
+      url: 'https://www.daggerheart.com/wp-content/uploads/2026/08/Daggerheart-Hope-and-Fear-08-25-2026.pdf',
+    },
+  ],
 }
 
 /**

@@ -1,0 +1,108 @@
+/**
+ * The dice a sheet rolls, and what a roll does to the sheet.
+ *
+ * Duality Dice (SRD 2.0 p.47-49): a Hope d12 and a Fear d12 plus modifiers.
+ * Matching dice are a Critical Success; otherwise the higher die names the roll.
+ * An action roll with Hope gains a Hope, a critical also clears a Stress, and a
+ * reaction roll does neither (p.49). Critical damage adds the most the damage
+ * dice could show (p.50). Every die comes from RANDSUM.
+ */
+import { roll as rollDualityDice } from '@randsum/daggerheart'
+import { roll } from '@randsum/roller'
+
+export type Advantage = 'advantage' | 'disadvantage' | null
+export type Outcome = 'critical' | 'hope' | 'fear'
+
+export type Duality = {
+  hope: number
+  fear: number
+  /** The advantage d6, signed: negative for disadvantage, 0 for none. */
+  die: number
+  modifier: number
+  total: number
+  outcome: Outcome
+}
+
+type Details = { hope: { roll: number }; fear: { roll: number }; advantage?: { roll: number } }
+
+export function outcomeOf(hope: number, fear: number): Outcome {
+  if (hope === fear) return 'critical'
+  return hope > fear ? 'hope' : 'fear'
+}
+
+export function rollDuality(modifier: number, advantage: Advantage): Duality {
+  const r = rollDualityDice({
+    modifier,
+    ...(advantage ? { rollingWith: advantage === 'advantage' ? 'Advantage' : 'Disadvantage' } : {}),
+  })
+  const d = (r as unknown as { details: Details }).details
+  const hope = d.hope.roll
+  const fear = d.fear.roll
+  const die = d.advantage?.roll ?? 0
+  return {
+    hope,
+    fear,
+    die,
+    modifier,
+    total: hope + fear + die + modifier,
+    outcome: outcomeOf(hope, fear),
+  }
+}
+
+/** As the SRD has a player say it (p.48): "13 with Fear", "Critical Success!". */
+export function headline(r: Pick<Duality, 'total' | 'outcome'>): string {
+  if (r.outcome === 'critical') return 'Critical Success!'
+  return `${r.total} with ${r.outcome === 'hope' ? 'Hope' : 'Fear'}`
+}
+
+/** What the roll gives the character: Hope gained and Stress cleared. */
+export function gains(outcome: Outcome, reaction: boolean): { hope: number; stress: number } {
+  if (reaction || outcome === 'fear') return { hope: 0, stress: 0 }
+  return { hope: 1, stress: outcome === 'critical' ? 1 : 0 }
+}
+
+export type DamageDice = { dice: { count: number; sides: number }[]; flat: number }
+
+/** "2d8+d6+3" as its dice and its flat part; null when it is not dice. */
+export function parseDamage(notation: string): DamageDice | null {
+  const terms = notation.replace(/\s+/g, '').match(/[+-]?[^+-]+/g)
+  if (!terms) return null
+  const out: DamageDice = { dice: [], flat: 0 }
+  for (const term of terms) {
+    const die = term.match(/^\+?(\d*)d(\d+)$/)
+    if (die) {
+      out.dice.push({ count: Number(die[1] || 1), sides: Number(die[2]) })
+      continue
+    }
+    if (!/^[+-]?\d+$/.test(term)) return null
+    out.flat += Number(term)
+  }
+  return out.dice.length ? out : null
+}
+
+export type Damage = {
+  /** Each die as it fell, with its size. */
+  rolled: { sides: number; value: number }[]
+  flat: number
+  /** The critical's extra: the most the dice could show. */
+  critical: number
+  total: number
+}
+
+export function rollDamage(notation: string, critical: boolean): Damage | null {
+  const parsed = parseDamage(notation)
+  if (!parsed) return null
+  const rolled = parsed.dice.flatMap(({ count, sides }) => {
+    const r = roll(`${count}d${sides}`)
+    const values = (r.rolls[0] as unknown as { rolls: number[] } | undefined)?.rolls ?? []
+    return values.map((value) => ({ sides, value }))
+  })
+  const most = parsed.dice.reduce((n, x) => n + x.count * x.sides, 0)
+  const extra = critical ? most : 0
+  return {
+    rolled,
+    flat: parsed.flat,
+    critical: extra,
+    total: rolled.reduce((n, x) => n + x.value, 0) + parsed.flat + extra,
+  }
+}

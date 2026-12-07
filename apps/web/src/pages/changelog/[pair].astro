@@ -1,0 +1,148 @@
+---
+import type { CollectionName } from 'daggerheart-reference'
+import { diffEditions, wordDiff } from 'daggerheart-reference/diff'
+import { type EditionData, editionPairs } from 'daggerheart-reference/editions'
+import Base from '../../layouts/Base.astro'
+import {
+  CHANGELOG,
+  COLLECTION_ORDER,
+  collectionTitle,
+  fieldLabel,
+  formatDate,
+  pairSlug,
+  plain,
+} from '../../lib/changelog'
+import { ref } from '../../lib/srd'
+
+export function getStaticPaths() {
+  return editionPairs().map(({ before, after }) => ({
+    params: { pair: pairSlug(before.edition.version, after.edition.version) },
+    props: { before, after },
+  }))
+}
+
+const { before, after } = Astro.props as { before: EditionData; after: EditionData }
+const order = (c: CollectionName) => COLLECTION_ORDER.indexOf(c)
+const diff = diffEditions(before, after).sort((a, b) => order(a.collection) - order(b.collection))
+const total = (k: 'added' | 'removed' | 'changed') => diff.reduce((n, d) => n + d[k].length, 0)
+// Pages of the newer edition: the current edition is served unversioned too, so link the versioned page.
+const link = (c: CollectionName, slug: string) => ref(c, slug, after.edition.version)
+const v = { from: before.edition.version, to: after.edition.version }
+---
+<Base title={`SRD ${v.from} to ${v.to}`} description={`Every entry that changed between SRD ${v.from} and SRD ${v.to}, field by field.`}>
+  <header class="page-head">
+    <nav class="crumbs"><a href={CHANGELOG}>Changelog</a></nav>
+    <div class="title-row">
+      <h1>SRD {v.from} to {v.to}</h1>
+      <span class="count">{formatDate(before.edition.date)} → {formatDate(after.edition.date)}</span>
+    </div>
+    <p class="lede">
+      {total('changed')} changed, {total('added')} new and {total('removed')} removed, compared entry by entry. Page
+      numbers are left out: they move whenever anything before them does.
+    </p>
+  </header>
+
+  {diff.length === 0 && <p>No entry differs between these editions.</p>}
+
+  {diff.map((d) => (
+    <section class="box" id={d.collection}>
+      <h2 class="box-label">{collectionTitle(d.collection)} <small>{d.changed.length + d.added.length + d.removed.length}</small></h2>
+      <div class="box-body">
+        {d.added.length > 0 && (
+          <p class="list"><strong>New:</strong> {d.added.map((e, i) => <>{i > 0 && ', '}<a href={link(d.collection, e.slug)}>{e.name}</a></>)}</p>
+        )}
+        {d.removed.length > 0 && (
+          <p class="list"><strong>Removed:</strong> {d.removed.map((e, i) => <>{i > 0 && ', '}{e.name}</>)}</p>
+        )}
+        {d.changed.map((e) => (
+          <article class="entity">
+            <h3><a href={link(d.collection, e.slug)}>{e.name}</a></h3>
+            <dl>
+              {e.fields.map((f) => (
+                <div>
+                  <dt>{fieldLabel(f.path)}</dt>
+                  <dd>
+                    {f.before !== undefined && f.after !== undefined
+                      ? wordDiff(plain(f.before), plain(f.after)).map((w) =>
+                          w.op === '=' ? w.text : w.op === '-' ? <del>{w.text}</del> : <ins>{w.text}</ins>,
+                        )
+                      : f.after !== undefined
+                        ? <ins>{plain(f.after)}</ins>
+                        : <del>{plain(f.before)}</del>}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </article>
+        ))}
+      </div>
+    </section>
+  ))}
+</Base>
+
+<style>
+  .lede {
+    max-width: 44rem;
+    margin: 0.4rem 0 0;
+    color: var(--ink-soft);
+  }
+  .box {
+    margin-top: 1rem;
+  }
+  .box-label {
+    margin: 0;
+  }
+  .box-body {
+    padding: 0.4rem 0.85rem 0.85rem;
+  }
+  .list {
+    margin: 0.4rem 0;
+  }
+  .entity {
+    padding: 0.5rem 0;
+    border-top: 1px solid var(--rule);
+  }
+  .entity:first-child {
+    border-top: 0;
+  }
+  h3 {
+    margin: 0 0 0.3rem;
+    font-size: 0.95rem;
+  }
+  dl {
+    margin: 0;
+  }
+  dl > div {
+    display: grid;
+    grid-template-columns: minmax(7rem, 12rem) 1fr;
+    gap: 0.1rem 1rem;
+    padding: 0.15rem 0;
+    font-size: 0.9rem;
+  }
+  dt {
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+  dd {
+    margin: 0;
+    max-width: var(--measure);
+    white-space: pre-line;
+  }
+  del {
+    background: #f6d9d6;
+    color: #7a1f19;
+  }
+  del + ins,
+  ins + del {
+    margin-left: 0.2em;
+  }
+  ins {
+    background: #d7ecdc;
+    color: #1d5a2c;
+  }
+  @media (max-width: 40rem) {
+    dl > div {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

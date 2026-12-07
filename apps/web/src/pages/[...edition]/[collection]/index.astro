@@ -4,8 +4,16 @@ import DomainCard from '../../../components/DomainCard.astro'
 import DomainChip from '../../../components/DomainChip.astro'
 import Md from '../../../components/Md.astro'
 import OfficialLink from '../../../components/OfficialLink.astro'
+import Pick from '../../../components/Pick.astro'
 import Base from '../../../layouts/Base.astro'
 import { cap, DOMAIN_SLUGS, SECTIONS, sectionOf, TIER_LEVELS } from '../../../lib/collections'
+import {
+  COMPARE_MAX,
+  compareTable,
+  facetsFor,
+  isComparable,
+  tokensFor,
+} from '../../../lib/listTools'
 import { OFFICIAL } from '../../../lib/official'
 import { all, bySlug, EDITION_SEGMENTS, ref } from '../../../lib/srd'
 
@@ -64,16 +72,10 @@ const excerpt = (s: string) => {
 const dmg = (t: string) => (t === 'physical' ? 'phy' : t === 'magic' ? 'mag' : 'phy/mag')
 const slugOf = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 
-// Chips that narrow the list (data-facet on each row).
-const facets: { label: string; values: string[] } | undefined = cards
-  ? { label: 'Domain', values: [...DOMAIN_SLUGS] }
-  : adversaries
-    ? { label: 'Type', values: [...new Set(adversaries.map((a) => a.type))].sort() }
-    : environments
-      ? { label: 'Type', values: [...new Set(environments.map((e) => e.type))].sort() }
-      : weapons
-        ? { label: 'Trait', values: [...new Set(weapons.map((w) => w.trait))].sort() }
-        : undefined
+// Chip groups that narrow the list (data-f on each row), and what compare can show.
+const facets = facetsFor(collection)
+const tokens = (e: Entity<CollectionName>) => tokensFor(collection, e)
+const compare = isComparable(collection) ? compareTable(collection) : undefined
 
 // Jump links to each group on long pages.
 const jumps: { href: string; label: string }[] =
@@ -115,20 +117,28 @@ const official =
         <div class="view-toggle" role="group" aria-label="View as">
           <button type="button" data-view="rows" aria-pressed="true">Rows</button>
           <button type="button" data-view="cards" aria-pressed="false">Cards</button>
+          <button type="button" data-view="deck" aria-pressed="false">Deck</button>
         </div>
       )}
       <input class="filter" type="search" placeholder={`Filter ${section.title.toLowerCase()}…`} aria-label="Filter" data-filter />
-      {facets && (
-        <div class="facets" role="group" aria-label={`Filter by ${facets.label.toLowerCase()}`}>
-          {facets.values.map((v) => (
-            <button type="button" class="facet" data-facet-value={v} aria-pressed="false"
-              style={cards ? `--domain:var(--domain-${v})` : undefined}>
-              {cards && <span class="domain-icon" style={`--icon:url(/domains/${v}.png)`}></span>}{cap(v)}
-            </button>
-          ))}
-        </div>
-      )}
+      {compare && <p class="compare-hint">Tick up to {COMPARE_MAX} to compare side by side.</p>}
     </div>
+    {facets.length > 0 && (
+      <div class="facet-groups js-only">
+        {facets.map((f) => (
+          <div class="facets" role="group" aria-label={`Filter by ${f.label.toLowerCase()}`} data-facet-key={f.key}>
+            <span class="facet-label" aria-hidden="true">{f.label}</span>
+            {f.values.map((v) => (
+              <button type="button" class="facet" data-facet-value={v.value} aria-pressed="false"
+                style={f.key === 'domain' ? `--domain:var(--domain-${v.value})` : undefined}>
+                {f.key === 'domain' && <span class="domain-icon" style={`--icon:url(/domains/${v.value}.png)`}></span>}{v.label}
+              </button>
+            ))}
+          </div>
+        ))}
+        <button type="button" class="facet-clear" data-facet-clear hidden>Clear filters</button>
+      </div>
+    )}
     {jumps.length > 0 && (
       <nav class="jumps" aria-label="Jump to">{jumps.map((j) => <a href={j.href}>{j.label}</a>)}</nav>
     )}
@@ -211,11 +221,11 @@ const official =
   )}
 
   {cards && DOMAIN_SLUGS.map((d) => (
-    <section data-group id={d} style={`--domain:var(--domain-${d})`}>
+    <section class="by-domain" data-group id={d} style={`--domain:var(--domain-${d})`}>
       <h2 class="group-head"><span class="domain-icon" style={`--icon:url(/domains/${d}.png)`}></span><a href={ref('domains', d)}>{cap(d)}</a></h2>
       <div class="card-grid view-cards">
         {cards.filter((c) => c.domain === d).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name)).map((c) => (
-          <div data-name={`${c.name} ${c.type}`} data-facet={c.domain}><DomainCard card={c} /></div>
+          <div data-name={`${c.name} ${c.type}`} data-f={tokens(c)} data-level={c.level} data-order={`${c.domain} ${c.name}`}><DomainCard card={c} /></div>
         ))}
       </div>
       <div class="table-wrap view-rows">
@@ -223,7 +233,7 @@ const official =
           <colgroup><col style="width:5%" /><col style="width:19%" /><col style="width:8%" /><col style="width:7%" /><col style="width:61%" /></colgroup><thead><tr><th class="num">Lvl</th><th>Card</th><th>Type</th><th class="num">Recall</th><th class="hide-sm">Text</th></tr></thead>
           <tbody>
             {cards.filter((c) => c.domain === d).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name)).map((c) => (
-              <tr data-name={`${c.name} ${c.type}`} data-facet={c.domain}>
+              <tr data-name={`${c.name} ${c.type}`} data-f={tokens(c)}>
                 <td class="num">{c.level}</td>
                 <td class="name"><a href={ref('domain-cards', c.slug)}>{c.name}</a></td>
                 <td class="nowrap">{cap(c.type)}</td>
@@ -237,6 +247,8 @@ const official =
     </section>
   ))}
 
+  {cards && <div class="view-deck" data-deck></div>}
+
   {beasts && tiers.map((t) => (
     <section data-group id={`tier-${t}`}>
       <h2 class="group-head">Tier {t} <small>{TIER_LEVELS[t]}</small></h2>
@@ -245,8 +257,8 @@ const official =
           <colgroup><col style="width:22%" /><col style="width:30%" /><col style="width:14%" /><col style="width:10%" /><col style="width:24%" /></colgroup><thead><tr><th>Beastform</th><th class="hide-sm">Examples</th><th>Trait</th><th class="num">Evasion</th><th>Attack</th></tr></thead>
           <tbody>
             {beasts.filter((b) => b.tier === t).map((b) => (
-              <tr data-name={`${b.name} ${b.examples}`}>
-                <td class="name"><a href={ref('beastforms', b.slug)}>{b.name}</a></td>
+              <tr data-name={`${b.name} ${b.examples}`} data-f={tokens(b)}>
+                <td class="name"><Pick slug={b.slug} name={b.name} /><a href={ref('beastforms', b.slug)}>{b.name}</a></td>
                 <td class="muted hide-sm">{b.examples}</td>
                 <td class="nowrap">{b.traitBonus ? `${cap(b.traitBonus.trait)} +${b.traitBonus.bonus}` : '—'}</td>
                 <td class="num">{b.evasionBonus ? `+${b.evasionBonus}` : '—'}</td>
@@ -267,8 +279,8 @@ const official =
           <colgroup><col style="width:16%" /><col style="width:9%" /><col style="width:10%" /><col style="width:10%" /><col style="width:11%" /><col style="width:44%" /></colgroup><thead><tr><th>Weapon</th><th>Trait</th><th>Range</th><th>Damage</th><th>Burden</th><th>Feature</th></tr></thead>
           <tbody>
             {weapons.filter((w) => w.slot === slot && w.tier === t).map((w) => (
-              <tr data-name={`${w.name} ${w.trait} ${w.range} ${w.feature?.name ?? ''}`} data-facet={w.trait}>
-                <td class="name"><a href={ref('weapons', w.slug)}>{w.name}</a></td>
+              <tr data-name={`${w.name} ${w.trait} ${w.range} ${w.feature?.name ?? ''}`} data-f={tokens(w)}>
+                <td class="name"><Pick slug={w.slug} name={w.name} /><a href={ref('weapons', w.slug)}>{w.name}</a></td>
                 <td class="nowrap">{cap(w.trait)}</td>
                 <td class="nowrap">{w.range}</td>
                 <td class="nowrap">{w.damage.dice} {dmg(w.damage.type)}</td>
@@ -290,8 +302,8 @@ const official =
           <colgroup><col style="width:22%" /><col style="width:11%" /><col style="width:7%" /><col style="width:60%" /></colgroup><thead><tr><th>Armor</th><th class="num">Thresholds</th><th class="num">Score</th><th>Feature</th></tr></thead>
           <tbody>
             {armor.filter((a) => a.tier === t).map((a) => (
-              <tr data-name={`${a.name} ${a.feature?.name ?? ''}`}>
-                <td class="name"><a href={ref('armor', a.slug)}>{a.name}</a></td>
+              <tr data-name={`${a.name} ${a.feature?.name ?? ''}`} data-f={tokens(a)}>
+                <td class="name"><Pick slug={a.slug} name={a.name} /><a href={ref('armor', a.slug)}>{a.name}</a></td>
                 <td class="num">{a.thresholds.major} / {a.thresholds.severe}</td>
                 <td class="num">{a.baseScore}</td>
                 <td>{a.feature ? <><strong><em>{a.feature.name}:</em></strong> <Md text={a.feature.text} inline /></> : <span class="muted">—</span>}</td>
@@ -327,8 +339,8 @@ const official =
           <colgroup><col style="width:20%" /><col style="width:11%" /><col style="width:6%" /><col style="width:5%" /><col style="width:7%" /><col style="width:51%" /></colgroup><thead><tr><th>Adversary</th><th>Type</th><th class="num">Diff</th><th class="num">HP</th><th class="num">Stress</th><th class="hide-sm">Description</th></tr></thead>
           <tbody>
             {byName(adversaries.filter((s) => s.tier === t)).map((s) => (
-              <tr data-name={`${s.name} ${s.type}`} data-facet={s.type}>
-                <td class="name"><a href={ref('adversaries', s.slug)}>{s.name}</a></td>
+              <tr data-name={`${s.name} ${s.type}`} data-f={tokens(s)}>
+                <td class="name"><Pick slug={s.slug} name={s.name} /><a href={ref('adversaries', s.slug)}>{s.name}</a></td>
                 <td class="nowrap"><span class={`type type-${slugOf(s.type)}`}>{s.type}</span></td>
                 <td class="num">{s.difficulty}</td>
                 <td class="num">{s.hp ?? '—'}</td>
@@ -350,8 +362,8 @@ const official =
           <colgroup><col style="width:24%" /><col style="width:12%" /><col style="width:7%" /><col style="width:57%" /></colgroup><thead><tr><th>Environment</th><th>Type</th><th class="num">Diff</th><th class="hide-sm">Description</th></tr></thead>
           <tbody>
             {byName(environments.filter((s) => s.tier === t)).map((s) => (
-              <tr data-name={`${s.name} ${s.type}`} data-facet={s.type}>
-                <td class="name"><a href={ref('environments', s.slug)}>{s.name}</a></td>
+              <tr data-name={`${s.name} ${s.type}`} data-f={tokens(s)}>
+                <td class="name"><Pick slug={s.slug} name={s.name} /><a href={ref('environments', s.slug)}>{s.name}</a></td>
                 <td class="nowrap"><span class="type">{s.type}</span></td>
                 <td class="num">{s.difficulty}</td>
                 <td class="muted hide-sm">{s.description}</td>
@@ -364,21 +376,51 @@ const official =
   ))}
 
   <p class="empty-note" data-empty hidden>Nothing matches. Clear the filter to see everything.</p>
+
+  {compare && (
+    <>
+      <script type="application/json" id="compare-data" set:html={JSON.stringify(compare).replace(/</g, '\\u003c')}></script>
+      <div class="compare-tray js-only" data-compare-tray hidden>
+        <p class="compare-picked" data-compare-picked></p>
+        <button type="button" class="tool-btn" data-compare-open>Compare</button>
+        <button type="button" class="tool-btn ghost" data-compare-clear>Clear</button>
+      </div>
+      <dialog class="compare-dialog" closedby="any" aria-labelledby="compare-title" data-compare-dialog>
+        <div class="compare-head">
+          <h2 id="compare-title">Compare {section.title.toLowerCase()}</h2>
+          <button type="button" class="tool-btn ghost" data-compare-close>Close</button>
+        </div>
+        <div class="compare-body"><table class="list compare-table" data-compare-table></table></div>
+      </dialog>
+    </>
+  )}
 </Base>
 
 <script>
-  // Progressive enhancement: text filter plus facet chips. Groups with no visible
-  // rows hide, and so does their jump link.
+  import { type Active, COMPARE_MAX, type CompareTable, matches } from '../../../lib/listFilter'
+
+  // Progressive enhancement: text filter plus chip groups. Within a group chips widen
+  // (Bruiser or Solo); across groups they narrow (Tier 2 and Bruiser). Groups with no
+  // visible rows hide, and so does their jump link.
   const input = document.querySelector<HTMLInputElement>('[data-filter]')
   const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-facet-value]')]
-  const active = new Set<string>()
+  const clear = document.querySelector<HTMLButtonElement>('[data-facet-clear]')
+  const active: Active = new Map()
+  const tokensOf = new WeakMap<HTMLElement, string[]>()
+  const tokens = (el: HTMLElement) => {
+    let t = tokensOf.get(el)
+    if (!t) {
+      t = (el.dataset.f ?? '').split(' ').filter(Boolean)
+      tokensOf.set(el, t)
+    }
+    return t
+  }
   function apply() {
     const q = (input?.value ?? '').trim().toLowerCase()
     let shown = 0
     for (const el of document.querySelectorAll<HTMLElement>('[data-name]')) {
       const textOk = !q || (el.dataset.name ?? '').toLowerCase().includes(q)
-      const facetOk = active.size === 0 || active.has(el.dataset.facet ?? '')
-      el.hidden = !(textOk && facetOk)
+      el.hidden = !(textOk && matches(tokens(el), active))
       if (!el.hidden) shown++
     }
     for (const g of document.querySelectorAll<HTMLElement>('[data-group]')) {
@@ -390,17 +432,62 @@ const official =
     }
     const empty = document.querySelector<HTMLElement>('[data-empty]')
     if (empty) empty.hidden = shown > 0
+    if (clear) clear.hidden = ![...active.values()].some((v) => v.size > 0)
   }
   input?.addEventListener('input', apply)
+  for (const chip of chips) {
+    const key = chip.closest<HTMLElement>('[data-facet-key]')?.dataset.facetKey ?? ''
+    chip.addEventListener('click', () => {
+      const v = chip.dataset.facetValue ?? ''
+      const set = active.get(key) ?? new Set<string>()
+      if (set.has(v)) set.delete(v)
+      else set.add(v)
+      active.set(key, set)
+      chip.setAttribute('aria-pressed', String(set.has(v)))
+      apply()
+    })
+  }
+  clear?.addEventListener('click', () => {
+    active.clear()
+    for (const chip of chips) chip.setAttribute('aria-pressed', 'false')
+    apply()
+  })
 
-  // Domain cards: Rows or Cards, remembered, and settable with ?view=cards.
+  // Domain cards: Rows, Cards or Deck, remembered, and settable with ?view=.
+  // Deck lays the same cards out by level, so with a class picked it reads as that
+  // class's deck from level 1 up. It is built from the Cards view on first use.
   const views = [...document.querySelectorAll<HTMLButtonElement>('[data-view]')]
+  const VIEWS = ['rows', 'cards', 'deck']
+  function buildDeck() {
+    const deck = document.querySelector<HTMLElement>('[data-deck]')
+    if (!deck || deck.childElementCount) return
+    const cards = [...document.querySelectorAll<HTMLElement>('.view-cards > [data-level]')]
+    for (let level = 1; level <= 10; level++) {
+      const at = cards
+        .filter((c) => c.dataset.level === String(level))
+        .sort((a, b) => (a.dataset.order ?? '').localeCompare(b.dataset.order ?? ''))
+      if (!at.length) continue
+      const section = document.createElement('section')
+      section.dataset.group = ''
+      section.id = `level-${level}`
+      const head = document.createElement('h2')
+      head.className = 'group-head'
+      head.textContent = `Level ${level}`
+      const grid = document.createElement('div')
+      grid.className = 'card-grid'
+      grid.append(...at.map((c) => c.cloneNode(true)))
+      section.append(head, grid)
+      deck.append(section)
+    }
+  }
   function setView(v: string) {
+    if (v === 'deck') buildDeck()
     document.documentElement.dataset.cardView = v
     for (const b of views) b.setAttribute('aria-pressed', String(b.dataset.view === v))
     try {
       localStorage.setItem('cardView', v)
     } catch {}
+    apply()
   }
   if (views.length) {
     const fromUrl = new URLSearchParams(location.search).get('view')
@@ -408,16 +495,109 @@ const official =
     try {
       saved = localStorage.getItem('cardView')
     } catch {}
-    setView(fromUrl === 'cards' || fromUrl === 'rows' ? fromUrl : (saved ?? 'rows'))
+    setView(fromUrl && VIEWS.includes(fromUrl) ? fromUrl : saved && VIEWS.includes(saved) ? saved : 'rows')
     for (const b of views) b.addEventListener('click', () => setView(b.dataset.view ?? 'rows'))
   }
-  for (const chip of chips) {
-    chip.addEventListener('click', () => {
-      const v = chip.dataset.facetValue ?? ''
-      if (active.has(v)) active.delete(v)
-      else active.add(v)
-      chip.setAttribute('aria-pressed', String(active.has(v)))
-      apply()
+
+  // Compare: tick rows, then see them side by side, one column each.
+  const dataEl = document.getElementById('compare-data')
+  if (dataEl) {
+    const data = JSON.parse(dataEl.textContent ?? '{}') as CompareTable
+    const picks = [...document.querySelectorAll<HTMLInputElement>('[data-pick]')]
+    const tray = document.querySelector<HTMLElement>('[data-compare-tray]')
+    const picked = document.querySelector<HTMLElement>('[data-compare-picked]')
+    const openBtn = document.querySelector<HTMLButtonElement>('[data-compare-open]')
+    const dialog = document.querySelector<HTMLDialogElement>('[data-compare-dialog]')
+    const table = document.querySelector<HTMLTableElement>('[data-compare-table]')
+    const chosen: string[] = []
+
+    const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text?: string) => {
+      const e = document.createElement(tag)
+      if (text !== undefined) e.textContent = text
+      return e
+    }
+    function render() {
+      for (const p of picks) {
+        p.checked = chosen.includes(p.dataset.pick ?? '')
+        p.disabled = !p.checked && chosen.length >= COMPARE_MAX
+      }
+      if (tray) tray.hidden = chosen.length === 0
+      if (picked) {
+        picked.textContent =
+          chosen.length === 1
+            ? `${data.items[chosen[0] ?? '']?.name}: tick one more to compare.`
+            : chosen.map((s) => data.items[s]?.name).join(', ')
+      }
+      if (openBtn) openBtn.disabled = chosen.length < 2
+      if (!table) return
+      table.replaceChildren()
+      const items = chosen.flatMap((s) => (data.items[s] ? [{ slug: s, ...data.items[s] }] : []))
+      const head = el('tr')
+      head.append(el('th'))
+      for (const it of items) {
+        const th = el('th')
+        th.scope = 'col'
+        const a = el('a', it.name)
+        a.href = it.href
+        const drop = el('button', '×')
+        drop.type = 'button'
+        drop.className = 'compare-drop'
+        drop.setAttribute('aria-label', `Remove ${it.name}`)
+        drop.addEventListener('click', () => toggle(it.slug))
+        const cell = el('div')
+        cell.className = 'compare-name'
+        cell.append(a, drop)
+        th.append(cell)
+        head.append(th)
+      }
+      const thead = el('thead')
+      thead.append(head)
+      const tbody = el('tbody')
+      data.rows.forEach((label, i) => {
+        const tr = el('tr')
+        const th = el('th', label)
+        th.scope = 'row'
+        tr.append(th)
+        const cells = items.map((it) => it.cells[i] ?? '—')
+        const same = cells.every((c) => c === cells[0])
+        for (const c of cells) {
+          const td = el('td', c)
+          if (!same) td.className = 'differs'
+          tr.append(td)
+        }
+        tbody.append(tr)
+      })
+      table.append(thead, tbody)
+      if (dialog?.open && items.length < 2) dialog.close()
+    }
+    function toggle(slug: string) {
+      const i = chosen.indexOf(slug)
+      if (i >= 0) chosen.splice(i, 1)
+      else if (chosen.length < COMPARE_MAX) chosen.push(slug)
+      render()
+    }
+    for (const p of picks) p.addEventListener('change', () => toggle(p.dataset.pick ?? ''))
+    document.querySelector('[data-compare-clear]')?.addEventListener('click', () => {
+      chosen.length = 0
+      render()
     })
+    openBtn?.addEventListener('click', () => dialog?.showModal())
+    document.querySelector('[data-compare-close]')?.addEventListener('click', () => dialog?.close())
+    // Light dismiss where the browser has no closedby yet: a click on the backdrop closes.
+    if (dialog && !('closedBy' in HTMLDialogElement.prototype)) {
+      dialog.addEventListener('click', (event) => {
+        if (event.target !== dialog) return
+        const r = dialog.getBoundingClientRect()
+        const inside =
+          r.top <= event.clientY && event.clientY <= r.bottom && r.left <= event.clientX && event.clientX <= r.right
+        if (!inside) dialog.close()
+      })
+    }
+    // A page restored from the back/forward cache keeps its ticks: read them back.
+    for (const p of picks) {
+      const slug = p.dataset.pick ?? ''
+      if (p.checked && !chosen.includes(slug) && chosen.length < COMPARE_MAX) chosen.push(slug)
+    }
+    render()
   }
 </script>

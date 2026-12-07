@@ -15,7 +15,7 @@
 }
 .camp :focus-visible,
 .camp-list :focus-visible {
-  outline: 2px solid var(--teal);
+  outline: 2px solid var(--link);
   outline-offset: 1px;
 }
 .camp-bar :focus-visible {
@@ -47,7 +47,7 @@
 .btn.gold {
   background: var(--gold);
   border-color: var(--gold);
-  color: var(--plum);
+  color: var(--on-gold);
 }
 .mini:disabled {
   opacity: 0.4;
@@ -67,7 +67,7 @@
   padding: 0.5rem 0.7rem 0.5rem 0.35rem;
   margin-bottom: 0.6rem;
   border-radius: var(--radius);
-  background: var(--plum);
+  background: var(--band);
   color: var(--plum-tint);
 }
 .camp-back {
@@ -89,7 +89,7 @@
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: var(--paper-raised);
+  color: var(--on-band);
   font-family: var(--font-heading);
   font-size: 1.6rem;
   font-weight: 800;
@@ -122,7 +122,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  color: var(--paper-raised);
+  color: var(--on-band);
 }
 .bubble-num {
   display: inline-grid;
@@ -142,7 +142,7 @@
 }
 .bubble.gold .bubble-num {
   background: var(--gold);
-  color: var(--plum);
+  color: var(--on-gold);
 }
 .bubble-num .sign {
   margin-right: 0.05rem;
@@ -155,7 +155,7 @@
   letter-spacing: 0.12em;
   line-height: 1.2;
   text-transform: uppercase;
-  color: var(--paper-raised);
+  color: var(--on-band);
 }
 .bubble-label small {
   font-size: 0.66rem;
@@ -258,7 +258,7 @@
   width: 1.9rem;
   height: 1.9rem;
   border-radius: 999px 8px 8px 999px;
-  background: var(--plum);
+  background: var(--band);
   color: var(--gold);
   font-family: var(--font-heading);
   font-size: 1.1rem;
@@ -275,7 +275,7 @@
 .camp-card {
   display: flex;
   flex-direction: column;
-  border: 2px solid var(--plum);
+  border: 2px solid var(--frame);
   border-radius: 12px;
   background: var(--paper-raised);
   box-shadow: 0 6px 14px -10px rgb(36 26 51 / 0.45);
@@ -286,7 +286,7 @@
   gap: 0.5rem;
   padding: 0.2rem 0.5rem;
   border-radius: 9px 9px 0 0;
-  background: var(--plum);
+  background: var(--band);
   color: #fff;
   text-decoration: none;
 }
@@ -353,7 +353,7 @@
 }
 button.camp-empty:hover {
   border-color: var(--teal);
-  color: var(--teal);
+  color: var(--link);
 }
 .camp-empty.static {
   cursor: default;
@@ -391,7 +391,7 @@ button.camp-empty:hover {
   flex: none;
   width: 1.8rem;
   height: 1.8rem;
-  border: 2px solid var(--plum);
+  border: 2px solid var(--frame);
   border-radius: 999px 8px 8px 999px;
   color: var(--plum);
   font-family: var(--font-heading);
@@ -462,7 +462,7 @@ button.camp-empty:hover {
   gap: 0.3rem;
   padding: 0.35rem 0.45rem;
   border: 1.5px solid var(--rule);
-  border-left: 5px solid var(--plum);
+  border-left: 5px solid var(--frame);
   border-radius: 8px;
   background: var(--paper-raised);
 }
@@ -490,7 +490,7 @@ button.camp-empty:hover {
   width: 1.8rem;
   height: 1.8rem;
   border-radius: 999px 8px 8px 999px;
-  background: var(--plum);
+  background: var(--band);
   color: var(--gold);
   font-family: var(--font-heading);
   font-size: 1.05rem;
@@ -514,11 +514,11 @@ button.camp-empty:hover {
 .cd-boxes i {
   width: 11px;
   height: 11px;
-  border: 1.5px solid var(--plum);
+  border: 1.5px solid var(--frame);
   border-radius: 3px;
 }
 .cd-boxes i.on {
-  background: var(--plum);
+  background: var(--band);
 }
 .cd-actions {
   display: flex;
@@ -544,7 +544,7 @@ button.camp-empty:hover {
   align-items: center;
   gap: 0.4rem;
   padding-right: 0.4rem;
-  border: 2px solid var(--plum);
+  border: 2px solid var(--frame);
   border-radius: 12px;
   background: var(--paper-raised);
   overflow: hidden;
@@ -569,7 +569,7 @@ button.camp-empty:hover {
 .camp-card .pcard-banner {
   margin: 0;
   border-radius: 0;
-  background: var(--plum);
+  background: var(--band);
   color: #fff;
   padding: 0.2rem 0.4rem;
 }
@@ -599,7 +599,7 @@ button.camp-empty:hover {
 .bp-chip {
   align-self: center;
   padding: 0.05rem 0.45rem;
-  border: 1.5px solid var(--plum);
+  border: 1.5px solid var(--frame);
   border-radius: 8px;
   font-family: var(--font-heading);
   font-size: 0.95rem;
@@ -651,7 +651,7 @@ button.camp-empty:hover {
   width: 1.8rem;
   height: 1.8rem;
   border-radius: 999px 8px 8px 999px;
-  background: var(--plum);
+  background: var(--band);
   color: var(--gold);
   font-family: var(--font-heading);
 }
@@ -707,7 +707,7 @@ button.camp-empty:hover {
 }
 .seg {
   display: inline-flex;
-  border: 1.5px solid var(--plum);
+  border: 1.5px solid var(--frame);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -718,7 +718,7 @@ button.camp-empty:hover {
   min-height: 28px;
   padding: 0 0.6rem;
   border: 0;
-  border-left: 1.5px solid var(--plum);
+  border-left: 1.5px solid var(--frame);
   background: var(--paper-raised);
   color: var(--plum);
   font-size: 0.75rem;
@@ -729,7 +729,7 @@ button.camp-empty:hover {
   border-left: 0;
 }
 .camp .seg button.on {
-  background: var(--plum);
+  background: var(--band);
   color: var(--gold);
 }
 .camp .seg button small {
@@ -764,7 +764,7 @@ button.camp-empty:hover {
   font-size: 0.65rem;
 }
 .type-chip.on {
-  background: color-mix(in srgb, var(--c) 70%, var(--ink));
+  background: color-mix(in srgb, var(--c) 70%, var(--shade));
   color: #fff;
 }
 .type-chip.on small {
@@ -782,6 +782,7 @@ button.camp-empty:hover {
 .pcard .pcard-use.mini {
   border-color: #fff;
   background: rgb(255 255 255 / 0.92);
+  color: var(--on-tint);
 }
 
 /* Battle Points: one squircle cell per point. */
@@ -794,13 +795,13 @@ button.camp-empty:hover {
   flex: 1 0 14px;
   max-width: 26px;
   height: 14px;
-  border: 1.5px solid var(--plum);
+  border: 1.5px solid var(--frame);
   border-radius: 4px;
   background: var(--paper-raised);
 }
 .bp-bar i.on {
   background: var(--gold);
-  border-color: color-mix(in srgb, var(--gold) 60%, var(--plum));
+  border-color: color-mix(in srgb, var(--gold) 60%, var(--frame));
 }
 .bp-bar i.over {
   background: #a3261f;
@@ -962,7 +963,7 @@ button.camp-empty:hover {
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--paper-raised);
+  color: var(--on-band);
 }
 .run-fear-label b {
   color: var(--gold);
@@ -980,7 +981,7 @@ button.camp-empty:hover {
   flex-wrap: wrap;
   gap: 0.2rem 0.6rem;
   padding: 0.3rem 0.55rem;
-  border: 1.5px solid var(--plum);
+  border: 1.5px solid var(--frame);
   border-radius: 8px;
   background: var(--paper-raised);
   font-size: 0.8rem;
@@ -1022,7 +1023,7 @@ button.camp-empty:hover {
   display: grid;
   gap: 0.2rem;
   padding: 0.35rem 0.55rem 0.4rem;
-  border: 2px solid color-mix(in srgb, var(--c) 55%, var(--ink));
+  border: 2px solid color-mix(in srgb, var(--c) 55%, var(--shade));
   border-top: 0;
   border-radius: 0 0 12px 12px;
 }
@@ -1083,6 +1084,155 @@ button.camp-empty:hover {
   .camp-name.static {
     font-size: 1.3rem;
   }
+}
+
+/* ---- Homebrew ---- */
+.hb-list {
+  display: grid;
+  gap: 0.3rem;
+}
+.hb-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.45rem;
+  border: 1.5px solid var(--rule);
+  border-left: 4px solid var(--c);
+  border-radius: 8px;
+  background: var(--paper-raised);
+  color: inherit;
+  text-decoration: none;
+}
+.hb-row:hover {
+  border-color: var(--c);
+}
+.hb-row-title {
+  display: grid;
+  min-width: 0;
+}
+.hb-row-title b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hb-row-title small {
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+}
+.hb-new,
+.hb-adapt {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.3rem;
+}
+.hb-adapt select {
+  min-width: 0;
+  font-size: 0.78rem;
+}
+.hb-private {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+.hb-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(19rem, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+}
+.hb-form,
+.hb-preview {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.hb-preview {
+  position: sticky;
+  top: 0.5rem;
+}
+.hb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.4rem 0.5rem;
+}
+.hb-f {
+  display: grid;
+  gap: 0.15rem;
+  align-content: start;
+  min-width: 0;
+}
+.hb-f.wide {
+  grid-column: 1 / -1;
+}
+.hb-f > label,
+.hb-f > span {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.hb-f input,
+.hb-f select {
+  width: 100%;
+  min-width: 0;
+}
+.hb-f .seg {
+  width: max-content;
+}
+.hb-check {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  align-self: end;
+  min-height: 30px;
+}
+.hb-check input {
+  width: auto;
+}
+.hb-check > span {
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: inherit;
+}
+.hb-features {
+  display: grid;
+  gap: 0.35rem;
+}
+.hb-feature .npc-name {
+  flex: 1 1 5rem;
+  width: 0;
+}
+.hb-feature select {
+  flex: 0 1 8rem;
+  min-width: 0;
+}
+.hb-used {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+.hb-delete {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.hb-delete small {
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+}
+@media (max-width: 860px) {
+  .hb-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hb-preview {
+    position: static;
+  }
+}
+.adv-list > .camp-empty {
+  grid-column: 1 / -1;
 }
 
 /* ---- Live table (LiveTable.tsx): the GM's panel and the players' view ---- */
@@ -1150,7 +1300,7 @@ button.camp-empty:hover {
   font-weight: 400;
 }
 .live-table .camp-bar .live-dot {
-  border-color: var(--plum-tint);
+  border-color: var(--on-band);
 }
 .live-table .camp-bar .live-dot.on {
   border-color: var(--gold);
