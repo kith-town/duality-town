@@ -152,8 +152,13 @@ span.track[role="img"] {
   align-items: center;
   margin-bottom: 0.75rem;
 }
-.roster .title-row .btn {
+.roster .title-row .roster-new {
   margin-left: auto;
+}
+.roster-new {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
 }
 .roster-empty {
   border: 2px dashed var(--plum-tint);
@@ -206,6 +211,119 @@ span.track[role="img"] {
 .roster-actions {
   display: flex;
   gap: 0.3rem;
+}
+
+/* ---- Quick start ---- */
+.quick .title-row .mini {
+  margin-left: auto;
+}
+.quick h2 {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  color: var(--plum);
+  margin: 1.25rem 0 0.4rem;
+}
+.quick-lede,
+.quick-note {
+  max-width: 40rem;
+  color: var(--ink-soft);
+}
+.quick-note {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+.quick-roll {
+  max-width: 44rem;
+}
+.quick-pins {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.6rem;
+}
+.quick-pin {
+  display: grid;
+  gap: 0.15rem;
+}
+.quick-pin select {
+  min-height: 32px;
+  min-width: 10rem;
+  padding: 0 0.4rem;
+  border: 1.5px solid var(--plum);
+  border-radius: var(--sq);
+  background: var(--paper-raised);
+  color: var(--ink);
+  font: inherit;
+}
+.quick-preview {
+  border: 2px solid var(--plum);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+  padding: 0.6rem 0.85rem;
+}
+.quick-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.6rem;
+  margin: 0 0 0.35rem;
+  color: var(--ink-soft);
+}
+.quick-preview dl {
+  margin: 0;
+  display: grid;
+  gap: 0.2rem;
+}
+.quick-preview dl > div {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 0.5rem;
+}
+.quick-preview dt {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  padding-top: 0.15rem;
+}
+.quick-preview dd {
+  margin: 0;
+}
+.quick-cards {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.9rem;
+}
+.quick-cards > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+.quick-ready {
+  max-width: 44rem;
+}
+.quick-pitch {
+  flex-basis: 100%;
+  font-size: 0.85rem;
+}
+.quick-ease {
+  white-space: nowrap;
+  color: var(--ink-muted);
+  margin-left: 0.3rem;
+}
+@media (pointer: coarse) {
+  .quick-pin select {
+    min-height: 44px;
+  }
 }
 
 .back {
