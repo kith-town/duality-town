@@ -99,9 +99,11 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   deletes the `dt-*` caches. Icons are drawn from `favicon.svg` by `bun tools/make-icons.cjs`.
 - **Discord bot** (`apps/discord-bot`, [ADR-003](adr/003-discord-bot.md), [setup](ops/discord-bot.md)):
   its own Worker, `duality-discord-bot`, on Discord's HTTP interactions. `/duality roll | dice | loot |
-  lookup | me | sheet | campaign` and the message menu "Look up in the SRD"; every reply is a
+  lookup | me | sheet | campaign`, play from a saved sheet (`trait | attack | mark | damage | rest`),
+  `bind | unbind` a channel to a campaign, and the message menu "Look up in the SRD"; every reply is a
   Components V2 card answered in the HTTP response, so the Worker holds no token. It reads the SRD from
-  `daggerheart-reference` and accounts, characters and campaigns from `dh-shared` (read only). The
+  `daggerheart-reference` and accounts, characters and campaigns from `dh-shared`, and writes a
+  player's own marks, a bound campaign's Fear and channel bindings there. The
   site's `/bot/` page lists the commands from `apps/web/src/generated/discordCommands.ts`, which the bot
   generates (`gen:command-list`) and a test keeps current.
 - **Gates** (`tools/check.ts`): biome, typecheck, reference validation, no tracked rules text,

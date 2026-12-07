@@ -18,15 +18,16 @@ Three choices differ from SU's, each smaller:
 - **Commands registered with the sign-in OAuth client** (client credentials,
   `applications.commands.update`), so the one Discord application "Duality.town" serves sign-in and
   the bot, and there is no bot token to keep.
-- **D1 directly, read only.** The bot binds the site's `dh-shared` and reads accounts, characters and
+- **D1 directly.** The bot binds the site's `dh-shared` and reads accounts, characters and
   campaigns by Discord id. SU asks its site through an RPC service binding because its bot also
-  writes (channel bindings, Play); ours never writes, so the binding stays the simpler one. Add a
-  service binding the day the bot needs to change something.
+  writes (channel bindings, Play). Ours writes too since play from a sheet (below), but only three
+  narrow things, so it keeps the direct binding: see "Play from a sheet".
 
 ## Not done
 
-- **Game features SU has and we don't:** `bind`/`unbind` and `play` (SU's live Play Activity) have
-  no Duality.town counterpart yet. `feedback` (a GitHub issue) waits for a public issue tracker.
+- **Game features SU has and we don't:** `play` (SU's live Play Activity) has no Duality.town
+  counterpart yet. `feedback` (a GitHub issue) waits for a public issue tracker. Our `bind` feeds a
+  campaign's Fear, where SU's posts a Game's site rolls to the channel, which needs a bot token.
 - **The full sheet comes from the Builder's own code.** `sheet` runs `upgrade` and `derive` from
   `apps/web/src/builder/character.ts`, so Evasion, thresholds, maxima, weapon damage and the loadout
   match the site exactly. That file and its `data.ts` are plain TypeScript over the reference JSON, so
@@ -36,3 +37,26 @@ Three choices differ from SU's, each smaller:
   its numbers in bold labels, a separator, the body, a separator, the fine print, then buttons.
   No kicker line above the name; dice faces are inline-code chips; tracks are drawn as on the sheet
   (`■□` for Hit Points, Stress and Armor Slots, `◆◇` for Hope and Fear).
+
+## Play from a sheet (2026-12)
+
+`trait`, `attack`, `mark`, `damage` and `rest` play a signed-in player's saved character, and
+`bind`/`unbind` tie a server channel to one of the GM's campaigns (`src/play.ts`).
+
+- **The Builder's rules, not a copy.** Rolls, gains, damage dice and rests come from
+  `apps/web/src/builder/rolls.ts` and `rests.ts`, and the sheet from `character.ts`, so a roll in
+  Discord marks the sheet as its dice tray does. Every die is RANDSUM's, and every roll card ends
+  with the RANDSUM footer.
+- **What the bot writes.** The asker's own character (its `play` only, through `clampPlay`), the
+  bound campaign's `fear`, and `discord_channels` (migration 0005). Each write bumps `updatedAt`, so
+  the site's sync takes it as the newest edit, and is conditional on the row's `updated_at` being
+  the one read, so it never overwrites an edit it didn't see. A signed-in tab pulls again when it
+  comes back into view, so a mark made in Discord shows up there.
+- **Who may do what.** Only your own characters. Binding needs a server channel and Manage
+  Channels, and the campaign must be yours; unbinding needs either. In a bound channel a sheet roll
+  with Fear (not a reaction) gives the GM a Fear, and a rest gives the 1d4 (short) or 1d4 + PCs
+  (long) the SRD names (p.52), up to 12. Plain `/duality roll` feeds nothing, since its buttons
+  re-roll and re-post.
+- **Left out.** A live table's Fear (ADR-004, when it lands) is held in its room while it runs; the
+  bot writes the campaign, not the room. Companion Experiences, ally and together options on
+  downtime moves, and per-rest uses of cards are on the site only.

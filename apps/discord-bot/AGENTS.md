@@ -11,8 +11,10 @@ The decision is [ADR-003](../../docs/adr/003-discord-bot.md); setup is
   menu "Look up in the SRD". Every reply is a Components V2 container built by
   `src/components.ts`, which alone enforces Discord's limits and empties
   `allowed_mentions`, so player text never pings.
-- Data comes from `daggerheart-reference`; the bot never imports `apps/web`. It reads
-  the site's D1 (`SHARED`) and never writes it.
+- Data comes from `daggerheart-reference`. From `apps/web` it imports only the Builder's
+  plain rules (`builder/character.ts`, `rolls.ts`, `rests.ts`) and `campaigns/campaign.ts`
+  constants, never React or browser code. It reads the site's D1 (`SHARED`) and writes only
+  what `src/play.ts` writes (ADR-003, "Play from a sheet").
 - Errors and denials are ephemeral. A private roll is posted from the result in its
   button, never re-rolled; only the roller can press "Roll again".
 - Posted buttons live forever: never reuse a retired `customId` action (`src/customId.ts`).
