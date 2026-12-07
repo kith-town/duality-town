@@ -28,6 +28,7 @@ import {
   stepsDone,
   TRAITS,
 } from './character'
+import { DiceTray, type RollAsk } from './Dice'
 import { Calc, cap, HandCard, Mark, Md, PlayCard, Track, working } from './marks'
 import { href, updateCharacter } from './store'
 
@@ -74,6 +75,8 @@ export default function Sheet({ c }: { c: Character }) {
   const d = derive(c)
   const [tab, setTab] = useState<Tab>('combat')
   const [undo, setUndo] = useState<Marks | null>(null)
+  /** What the dice tray has been asked to roll. */
+  const [ask, setAsk] = useState<RollAsk | null>(null)
   /** A change made at the table: one step of it can be taken back. */
   const play: PlayFn = (patch) => {
     if (MARKED.every((k) => !(k in patch) || patch[k] === c.play[k])) return
@@ -124,6 +127,8 @@ export default function Sheet({ c }: { c: Character }) {
   const achievements = [2, 5, 8].filter((l) => l <= d.level).length
   const stressFull = d.stress.value > 0 && c.play.stress >= d.stress.value
   const hopeCost = Number(d.cls?.hopeFeature.text.match(/spend (\d+) Hope/i)?.[1] ?? 0)
+  const spellTrait = d.spellcastTrait
+  const spellStat = spellTrait ? d.traits[spellTrait] : null
   const done = stepsDone(c)
   const ready = done === REQUIRED_STEPS.length
 
@@ -279,6 +284,21 @@ export default function Sheet({ c }: { c: Character }) {
                   </b>
                   <small>{TRAIT_VERBS[t]}</small>
                 </span>
+                {stat && (
+                  <button
+                    type="button"
+                    className="mini tstat-roll"
+                    aria-label={`Roll ${cap(t)}`}
+                    onClick={() =>
+                      setAsk({
+                        label: spell ? `${cap(t)} or Spellcast` : cap(t),
+                        parts: [{ label: cap(t), value: stat.value }],
+                      })
+                    }
+                  >
+                    Roll
+                  </button>
+                )}
               </div>
             )
           })}
@@ -498,6 +518,7 @@ export default function Sheet({ c }: { c: Character }) {
               shut={short('primary')}
               fold={() => open('primary')}
               change={href.build(c.id, 'primary')}
+              roll={setAsk}
             />
             <WeaponSlot
               slot="Secondary"
@@ -506,6 +527,7 @@ export default function Sheet({ c }: { c: Character }) {
               shut={short('secondary')}
               fold={() => open('secondary')}
               change={href.build(c.id, 'secondary')}
+              roll={setAsk}
               empty={
                 d.primary?.burden === 'Two-Handed'
                   ? `${d.primary.name} takes both hands`
@@ -557,6 +579,20 @@ export default function Sheet({ c }: { c: Character }) {
               shut={folded(`card:${k.slug}`)}
               fold={() => fold(`card:${k.slug}`)}
             >
+              {spellTrait && spellStat && /Spellcast Roll/i.test(k.text) && (
+                <button
+                  type="button"
+                  className="mini"
+                  onClick={() =>
+                    setAsk({
+                      label: `Spellcast: ${k.name}`,
+                      parts: [{ label: cap(spellTrait), value: spellStat.value }],
+                    })
+                  }
+                >
+                  Spellcast Roll
+                </button>
+              )}
               <button
                 type="button"
                 className="mini"
@@ -868,6 +904,7 @@ export default function Sheet({ c }: { c: Character }) {
           </ECard>
         </section>
       </div>
+      <DiceTray c={c} d={d} ask={ask} setAsk={setAsk} mark={play} />
     </div>
   )
 }
@@ -1124,6 +1161,7 @@ function ItemCard({
   fold,
   note,
   foot,
+  action,
   children,
 }: {
   kind: 'weapon' | 'armor'
@@ -1138,6 +1176,7 @@ function ItemCard({
   fold?: () => void
   note?: ReactNode
   foot?: ReactNode
+  action?: ReactNode
   children: ReactNode
 }) {
   return (
@@ -1156,6 +1195,7 @@ function ItemCard({
       fold={fold}
       note={note}
       foot={foot}
+      action={action}
     >
       {children}
     </PlayCard>
@@ -1172,6 +1212,7 @@ export function WeaponSlot({
   change,
   note,
   foot,
+  roll,
 }: {
   slot: string
   w: SheetWeapon | undefined
@@ -1182,6 +1223,8 @@ export function WeaponSlot({
   change?: string
   note?: ReactNode
   foot?: ReactNode
+  /** On the sheet: hands an attack with this weapon to the dice tray. */
+  roll?: (ask: RollAsk) => void
 }) {
   if (!w) return <EquipSlot slot={slot} change={change} empty={empty ?? 'Nothing equipped'} />
   const trait =
@@ -1230,6 +1273,28 @@ export function WeaponSlot({
         fold={fold}
         note={note}
         foot={foot}
+        action={
+          roll && (
+            <button
+              type="button"
+              className="mini pcard-roll"
+              onClick={() =>
+                roll({
+                  label: `${w.name} attack`,
+                  parts: [
+                    ...(mod && trait ? [{ label: cap(trait), value: mod.value }] : []),
+                    ...(w.attackBonus
+                      ? [{ label: w.feature?.name ?? 'Weapon', value: w.attackBonus }]
+                      : []),
+                  ],
+                  damage: { notation: w.damage, type: kind },
+                })
+              }
+            >
+              Attack
+            </button>
+          )
+        }
       >
         <p className="item-line">
           {slot} weapon{w.burden ? `, ${w.burden.toLowerCase()}` : ''}. Attack with{' '}
