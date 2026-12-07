@@ -2989,3 +2989,69 @@ dialog.beast-pick {
     text-align: left;
   }
 }
+
+/* Multiclass, card exchange and the cards that stay in the vault for good. */
+.multi-pick {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.35rem;
+}
+.multi-gain {
+  padding: 0.35rem 0.55rem;
+  border-left: 4px solid var(--gold);
+  background: var(--paper-sunk);
+  font-size: 0.8rem;
+}
+.multi-gain p {
+  margin: 0 0 0.25rem;
+}
+.multi-gain p:last-child {
+  margin-bottom: 0;
+}
+.exchange {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--rule);
+}
+.exchange h3 {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.exchange h3 small {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+.exchange label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.exchange select {
+  flex: 1 1 14rem;
+  min-width: 0;
+  min-height: 30px;
+  padding: 0 0.4rem;
+  border: 1.5px solid var(--plum);
+  border-radius: 5px;
+  background: var(--paper-raised);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+}
+.for-good {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+.for-good .hint {
+  flex-basis: 100%;
+  margin: 0;
+}

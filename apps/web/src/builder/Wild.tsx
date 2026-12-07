@@ -500,7 +500,6 @@ function CompanionForm({
         </select>
       </label>
       {Array.from({ length: names }, (_, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: Experiences are held by position
         <label key={i}>
           Experience {i + 1}
           <input value={k.experiences[i] ?? ''} onChange={(e) => setName(i, e.target.value)} />
@@ -561,7 +560,6 @@ function TrainingList({
       {k.training.length > 0 && (
         <ul>
           {k.training.map((t, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: the same option can be taken twice
             <li key={i}>
               <span>
                 <b>{TRAINING[t.option].name}.</b> {TRAINING[t.option].gain}

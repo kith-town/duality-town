@@ -26,6 +26,9 @@ import {
   signed,
   stepsDone,
   TRAITS,
+  VAULT_FOR_GOOD,
+  VITALITY,
+  type VitalityGain,
 } from './character'
 import { DiceTray, type RollAsk } from './Dice'
 import { Calc, cap, HandCard, Mark, Md, PlayCard, Track, working } from './marks'
@@ -145,6 +148,10 @@ export default function Sheet({ c }: { c: Character }) {
     toggle: (key: string) =>
       play({ used: used.includes(key) ? used.filter((k) => k !== key) : [...used, key] }),
   }
+  /** A card that asks for a choice when taken, with the choice still to make: it stays open. */
+  const unchosen = (slug: string) =>
+    (slug === 'vitality' && (c.cardChoices?.vitality ?? []).length < 2) ||
+    (slug === 'master-of-the-craft' && (c.cardChoices?.craft ?? []).length === 0)
   const spellTrait = d.spellcastTrait
   const spellStat = spellTrait ? d.traits[spellTrait] : null
   const done = stepsDone(c)
@@ -657,10 +664,12 @@ export default function Sheet({ c }: { c: Character }) {
                   <HandCard
                     key={k.slug}
                     card={k}
-                    shut={short(`vault:${k.slug}`)}
+                    shut={short(`vault:${k.slug}`) && !unchosen(k.slug)}
                     fold={() => open(`vault:${k.slug}`)}
                   >
-                    {full ? (
+                    {VAULT_FOR_GOOD.includes(k.slug) ? (
+                      <ForGood c={c} d={d} slug={k.slug} />
+                    ) : full ? (
                       <span className="hint">Loadout is full</span>
                     ) : k.recallCost === 0 ? (
                       <button type="button" className="mini" onClick={() => play({ vault: back })}>
@@ -763,6 +772,40 @@ export default function Sheet({ c }: { c: Character }) {
                 <Features list={sc.features} uses={{ ...uses, owner: `subclass:${sc.stage}` }} />
               </PlayCard>
             ))}
+          {d.multi && <h2 className="pane-head">Multiclass</h2>}
+          {d.multi && (
+            <PlayCard
+              color={`var(--domain-${d.multi.domain})`}
+              icons={[d.multi.domain]}
+              name={d.multi.cls.name}
+              href={`/classes/${d.multi.cls.slug}/`}
+              type={`Multiclass · ${cap(d.multi.domain)} cards to level ${Math.ceil(d.level / 2)}`}
+              page={d.multi.cls.source.page}
+              shut={folded('multi-class')}
+              fold={() => fold('multi-class')}
+            >
+              <Features list={d.multi.cls.classFeatures} uses={{ ...uses, owner: 'multi-class' }} />
+            </PlayCard>
+          )}
+          {d.multi && (
+            <PlayCard
+              color={`var(--domain-${d.multi.domain})`}
+              banner={{ label: 'Stage', value: 'I' }}
+              name={d.multi.subclass.name}
+              href={`/subclasses/${d.multi.subclass.slug}/`}
+              type="Multiclass subclass · Foundation"
+              badge={`Spellcast ${cap(d.multi.subclass.spellcastTrait ?? '')}`}
+              badgeTitle="This foundation's Spellcast trait: use either one when you make a Spellcast Roll"
+              page={d.multi.subclass.source.page}
+              shut={folded('multi-subclass')}
+              fold={() => fold('multi-subclass')}
+            >
+              <Features
+                list={d.multi.subclass.foundation}
+                uses={{ ...uses, owner: 'multi-subclass' }}
+              />
+            </PlayCard>
+          )}
           {d.hasCompanion && (
             <CompanionCard
               c={c}
@@ -1521,5 +1564,58 @@ function Answers({
         <p className="muted">Nothing written yet.</p>
       )}
     </div>
+  )
+}
+
+/** A card that changed the sheet when taken: its choices, made here, last for good. */
+function ForGood({ c, d, slug }: { c: Character; d: Derived; slug: string }) {
+  const choose = (patch: Character['cardChoices']) =>
+    updateCharacter(c.id, (x) => ({ ...x, cardChoices: { ...x.cardChoices, ...patch } }))
+  const pick = <T,>(list: T[], item: T): T[] =>
+    list.includes(item) ? list.filter((x) => x !== item) : [...list, item].slice(-2)
+  if (slug === 'vitality') {
+    const mine = c.cardChoices?.vitality ?? []
+    return (
+      <span className="for-good">
+        <span className="hint">
+          In your vault for good. {mine.length < 2 ? `Choose ${2 - mine.length} more:` : 'Chosen:'}
+        </span>
+        {(Object.keys(VITALITY) as VitalityGain[]).map((k) => (
+          <button
+            key={k}
+            type="button"
+            className="facet"
+            aria-pressed={mine.includes(k)}
+            onClick={() => choose({ vitality: pick(mine, k) })}
+          >
+            {VITALITY[k]}
+          </button>
+        ))}
+      </span>
+    )
+  }
+  const mine = c.cardChoices?.craft ?? []
+  return (
+    <span className="for-good">
+      <span className="hint">
+        In your vault for good.{' '}
+        {mine.length === 0
+          ? 'Choose two Experiences for +2 each, or one for +3:'
+          : mine.length === 1
+            ? '+3 to one Experience:'
+            : '+2 to two Experiences:'}
+      </span>
+      {d.experiences.map((e) => (
+        <button
+          key={e.index}
+          type="button"
+          className="facet"
+          aria-pressed={mine.includes(e.index)}
+          onClick={() => choose({ craft: pick(mine, e.index) })}
+        >
+          {e.name} {signed(e.value)}
+        </button>
+      ))}
+    </span>
   )
 }

@@ -27,8 +27,10 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   the sheet (`#/c/<id>`). Characters are saved in the browser's localStorage (`store.ts`)
   and, signed in, in the account (`sync.ts`, below). A character stores only choices and table state. `character.ts` derives
   Evasion, thresholds, slots and the rest from the SRD data, keeps the parts of each sum for the
-  tooltip, and is the only place a rule is written. Levels are a list of level-ups (`leveling.ts` checks a draft and appends it); multiclassing and
-  cards that change the sheet when chosen are not built. Everything a character holds is drawn with one card frame (`PlayCard` in `marks.tsx`): domain
+  tooltip, and is the only place a rule is written. Levels are a list of level-ups (`leveling.ts` checks a draft and appends it); multiclassing is an
+  advancement from level 5 (`multiclassOf`), a level can exchange one held card (`LevelUp.exchange`,
+  `ownedCards`), and the two cards that change the sheet when taken, Vitality and Master of the
+  Craft, keep their choices in `Character.cardChoices` and stay in the vault. Everything a character holds is drawn with one card frame (`PlayCard` in `marks.tsx`): domain
   cards, weapons, armor, the class, each subclass stage, ancestry and community. The colour header
   carries the card's identity; Shortform is the header alone (the default for weapons, armor and
   vault cards), Full adds the text. The symbols (`marks.tsx`) give

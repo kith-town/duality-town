@@ -108,6 +108,13 @@ export const ADVANCEMENTS = {
   evasion: { label: 'Evasion', gain: '+1 Evasion', slots: 1, cost: 1, from: 2 },
   subclass: { label: 'Subclass card', gain: 'Your next subclass card', slots: 1, cost: 1, from: 3 },
   proficiency: { label: 'Proficiency', gain: '+1 Proficiency', slots: 1, cost: 2, from: 3 },
+  multiclass: {
+    label: 'Multiclass',
+    gain: 'A second class: its class feature, one of its domains and a foundation card',
+    slots: 1,
+    cost: 2,
+    from: 3,
+  },
 } as const
 export type AdvancementKind = keyof typeof ADVANCEMENTS
 export const ADVANCEMENT_KINDS = Object.keys(ADVANCEMENTS) as AdvancementKind[]
@@ -123,6 +130,8 @@ export type Advancement = {
   experiences?: number[]
   /** `card`: the extra card taken. */
   card?: string | null
+  /** `multiclass`: the class added, the one domain taken from it and the subclass whose foundation card is held. */
+  multiclass?: { class: string | null; domain: string | null; subclass: string | null }
 }
 
 export type LevelUp = {
@@ -131,6 +140,48 @@ export type LevelUp = {
   advancements: Advancement[]
   /** The domain card every level grants. */
   card: string | null
+  /** A card held before this level, given up for another of its level or lower (SRD p.54). */
+  exchange?: { out: string | null; in: string | null } | null
+}
+
+/** Vitality (Blade 5): two of these, for good. */
+export const VITALITY = {
+  stress: 'One Stress slot',
+  hp: 'One Hit Point slot',
+  thresholds: '+2 to damage thresholds',
+} as const
+export type VitalityGain = keyof typeof VITALITY
+export type CardChoices = {
+  /** Vitality: the two benefits taken. */
+  vitality?: VitalityGain[]
+  /** Master of the Craft (Grace 9): two Experiences for +2 each, or one for +3, by position. */
+  craft?: number[]
+}
+/** Cards whose text sends them to the vault for good once taken. */
+export const VAULT_FOR_GOOD = ['vitality', 'master-of-the-craft']
+
+/**
+ * Every card the character holds, in the order gained. A level's exchange
+ * puts the new card where the old one was.
+ */
+export function ownedCards(c: Pick<Character, 'cards'>, levels: LevelUp[]): string[] {
+  let held = [...c.cards]
+  for (const l of levels) {
+    const swap = l.exchange
+    if (swap?.out && swap.in) held = held.map((s) => (s === swap.out ? (swap.in as string) : s))
+    for (const s of [l.card, ...l.advancements.map((a) => a.card)]) if (s) held.push(s)
+  }
+  return held
+}
+
+/** The multiclass a character has taken, once all three of its choices are made. */
+export function multiclassOf(levels: LevelUp[]) {
+  const m = levels.flatMap((l) => l.advancements).find((a) => a.kind === 'multiclass')?.multiclass
+  const cls = find.class(m?.class ?? null)
+  const subclass = find.subclass(m?.subclass ?? null)
+  if (!cls || !subclass || !m?.domain) return null
+  if (subclass.class !== cls.slug || !(cls.domains as string[]).includes(m.domain)) return null
+  return { cls, subclass, domain: m.domain }
 }
 
 export const MAX_LEVEL = 10
@@ -180,6 +231,8 @@ export type Character = {
   portrait: Portrait | null
   /** A Beastbound Ranger's animal companion (`wilds.ts`), once set up. */
   companion: Companion | null
+  /** What was chosen for the cards that change the sheet when taken. */
+  cardChoices: CardChoices
   play: Play
 }
 
@@ -226,6 +279,7 @@ export function newCharacter(id: string): Character {
     connections: [],
     portrait: null,
     companion: null,
+    cardChoices: {},
     play: {
       hp: 0,
       stress: 0,
@@ -615,6 +669,8 @@ export type Derived = {
   beast: Shape | null
   /** That form's attack, drawn and rolled as a weapon is. */
   beastAttack: SheetWeapon | undefined
+  /** The second class, its chosen domain and the subclass whose foundation card is held. */
+  multi: { cls: Class; subclass: Subclass; domain: string } | null
   /** The subclass grants an animal companion. */
   hasCompanion: boolean
   companion: CompanionSheet | null
@@ -675,7 +731,9 @@ export function derive(c: Character): Derived {
 
   const level = levelOf(c)
   const tier = tierOf(level)
-  const canBeast = !!cls?.classFeatures.some((f) => f.name === 'Beastform')
+  const canBeast = [cls, multiclassOf(c.levels)?.cls].some((k) =>
+    k?.classFeatures.some((f) => f.name === 'Beastform'),
+  )
   const beast = canBeast ? shapeOf(c.play.beastform ?? null, c.play.beastBase ?? null) : null
   const advs = c.levels.flatMap((l, i) => l.advancements.map((a) => ({ ...a, level: i + 2 })))
   const count = (kind: AdvancementKind) => advs.filter((a) => a.kind === kind).length
@@ -691,14 +749,15 @@ export function derive(c: Character): Derived {
   const unarmed = c.primary === UNARMED && cls?.slug === 'brawler'
   const primaryW = find.weapon(c.primary)
   const secondaryW = find.weapon(c.secondary)
-  const cards = [
-    ...c.cards,
-    ...c.levels.flatMap((l) => [l.card, ...l.advancements.map((a) => a.card)]),
-  ]
+  const cards = ownedCards(c, c.levels)
     .map((s) => find.card(s ?? null))
     .filter((x): x is DomainCard => !!x)
-  const loadout = cards.filter((k) => !c.play.vault.includes(k.slug))
-  const vault = cards.filter((k) => c.play.vault.includes(k.slug))
+  const vaulted = (k: DomainCard) =>
+    c.play.vault.includes(k.slug) || VAULT_FOR_GOOD.includes(k.slug)
+  const loadout = cards.filter((k) => !vaulted(k))
+  const vault = cards.filter(vaulted)
+  const holds = (slug: string) => cards.some((k) => k.slug === slug)
+  const multi = multiclassOf(c.levels)
   const has = (slug: string) => loadout.some((k) => k.slug === slug)
 
   const gear = [armor?.feature, primaryW?.feature, secondaryW?.feature].flatMap((f) =>
@@ -718,10 +777,27 @@ export function derive(c: Character): Derived {
         features: subclass[stage.toLowerCase() as 'foundation' | 'specialization' | 'mastery'],
       }))
     : []
-  for (const f of subclassCards.flatMap((s) => s.features)) {
+  for (const f of [
+    ...subclassCards.flatMap((s) => s.features),
+    ...(multi?.subclass.foundation ?? []),
+  ]) {
     const bonus = SUBCLASS_BONUS[f.name]
     if (bonus) bonuses.push({ label: f.name, bonus })
   }
+  // Vitality's two benefits last for good, wherever the card sits.
+  const vitality = holds('vitality') ? [...new Set(c.cardChoices?.vitality ?? [])].slice(0, 2) : []
+  if (vitality.length)
+    bonuses.push({
+      label: 'Vitality',
+      bonus: {
+        ...(vitality.includes('stress') ? { stress: 1 } : {}),
+        ...(vitality.includes('hp') ? { hp: 1 } : {}),
+        ...(vitality.includes('thresholds') ? { major: 2, severe: 2 } : {}),
+      },
+    })
+  const craft = holds('master-of-the-craft')
+    ? [...new Set(c.cardChoices?.craft ?? [])].slice(0, 2)
+    : []
   const fromBonus = (key: keyof Bonus): Part[] =>
     bonuses.flatMap((b) => (b.bonus[key] ? [{ label: b.label, value: b.bonus[key] }] : []))
 
@@ -836,6 +912,7 @@ export function derive(c: Character): Derived {
       value:
         2 +
         (boost === index ? 1 : 0) +
+        (craft.includes(index) ? (craft.length === 1 ? 3 : 2) : 0) +
         advs.filter((a) => a.kind === 'experiences' && a.experiences?.includes(index)).length,
     }))
     .filter((e) => e.name)
@@ -851,7 +928,10 @@ export function derive(c: Character): Derived {
     ...(c.classItem !== null && items[c.classItem] ? [items[c.classItem] as string] : []),
   ]
 
-  const owned = subclassCards.flatMap((s) => s.features.map((f) => f.name))
+  const owned = [
+    ...subclassCards.flatMap((s) => s.features),
+    ...(multi?.subclass.foundation ?? []),
+  ].map((f) => f.name)
   const hasCompanion = owned.includes('Companion')
   const companion =
     hasCompanion && c.companion
@@ -933,6 +1013,7 @@ export function derive(c: Character): Derived {
       : undefined,
     hasCompanion,
     companion,
+    multi,
     hopeMax: MAX_HOPE + (companion?.hopeSlot ? 1 : 0),
     armorScore,
     hp,
