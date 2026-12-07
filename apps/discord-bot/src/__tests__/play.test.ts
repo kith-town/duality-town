@@ -1,0 +1,278 @@
+import { describe, expect, test } from 'bun:test'
+import type { APIInteraction } from 'discord-api-types/v10'
+import { handle } from '../commands'
+import { canManage, damageMarks } from '../play'
+import { slash, testSql, textOf, USER } from './helpers'
+
+const CHANNEL = '555555555555555555'
+const GUILD = '444444444444444444'
+const MANAGE = String(1 << 4)
+
+/** A slash command asked in a server channel, by a member with `permissions`. */
+function inChannel(
+  sub: string,
+  options: { name: string; type: number; value: unknown; focused?: boolean }[] = [],
+  permissions = '0',
+  type = 2,
+) {
+  const i = slash(sub, options, type) as unknown as Record<string, unknown>
+  delete i.user
+  return {
+    ...i,
+    guild_id: GUILD,
+    channel: { id: CHANNEL, type: 0 },
+    channel_id: CHANNEL,
+    member: { user: USER, permissions, roles: [] },
+  } as unknown as APIInteraction
+}
+
+const opt = (name: string, value: unknown, type = 3) => ({ name, type, value })
+
+function seeded(play: Record<string, unknown> = {}) {
+  const sql = testSql()
+  sql.sqlite.run("insert into accounts values ('acc', ?, 'Ana', null, null, 0, 0)", [USER.id])
+  const body = {
+    id: 'c1',
+    updatedAt: 1,
+    name: 'Marlowe',
+    levels: [],
+    class: 'guardian',
+    subclass: 'stalwart',
+    ancestry: 'dwarf',
+    community: 'ridgeborne',
+    traits: { agility: 1, strength: 2, finesse: 0, instinct: -1, presence: 1, knowledge: 0 },
+    primary: 'battleaxe',
+    armor: 'gambeson-armor',
+    experiences: ['Bodyguard', 'Old Soldier'],
+    play: { hp: 2, stress: 1, hope: 3, armor: 0, ...play },
+  }
+  sql.sqlite.run("insert into characters values ('acc', 'c1', ?, 1, null)", [JSON.stringify(body)])
+  sql.sqlite.run("insert into campaigns values ('acc', 'g1', ?, 1, null)", [
+    JSON.stringify({ id: 'g1', name: 'Sablewood', party: [{ name: 'Marlowe' }], fear: 4 }),
+  ])
+  const sheet = async () => {
+    const row = sql.sqlite.query("select body from characters where id = 'c1'").get() as {
+      body: string
+    }
+    return JSON.parse(row.body) as { play: Record<string, number>; updatedAt: number }
+  }
+  const fear = () =>
+    (
+      JSON.parse(
+        (sql.sqlite.query("select body from campaigns where id = 'g1'").get() as { body: string })
+          .body,
+      ) as { fear: number }
+    ).fear
+  return { ctx: { sql }, sql, sheet, fear }
+}
+
+describe('damage by thresholds (SRD 2.0 p.50, p.72)', () => {
+  const d = { major: { value: 6, parts: [] }, severe: { value: 12, parts: [] } }
+  test('Minor, Major and Severe mark 1, 2 and 3', () => {
+    expect(damageMarks(0, d, false).hp).toBe(0)
+    expect(damageMarks(5, d, false)).toEqual({ hp: 1, severity: 'Minor', armorUsed: false })
+    expect(damageMarks(6, d, false).hp).toBe(2)
+    expect(damageMarks(12, d, false).hp).toBe(3)
+  })
+  test('an Armor Slot takes it down one threshold', () => {
+    expect(damageMarks(12, d, true)).toEqual({ hp: 2, severity: 'Severe', armorUsed: true })
+    expect(damageMarks(3, d, true).hp).toBe(0)
+    expect(damageMarks(0, d, true).armorUsed).toBe(false)
+  })
+})
+
+test('Manage Channels is read from the permission bit field', () => {
+  expect(canManage(MANAGE)).toBe(true)
+  expect(canManage('8')).toBe(false)
+  expect(canManage(undefined)).toBe(false)
+  expect(canManage('nonsense')).toBe(false)
+})
+
+describe('rolls from the sheet', () => {
+  test('a trait roll adds the trait and marks Hope as the sheet does', async () => {
+    for (let n = 0; n < 20; n++) {
+      const s = seeded()
+      const res = await handle(slash('trait', [opt('trait', 'strength')]), s.ctx)
+      const text = textOf(res)
+      expect(text).toContain('Marlowe')
+      expect(text).toContain('Strength roll')
+      expect(text).toContain('Strength +2')
+      expect(text).toContain('Rolled with 👹 with [RANDSUM]')
+      const hope = (await s.sheet()).play.hope
+      if (text.includes('with Fear')) expect(hope).toBe(3)
+      else expect(hope).toBe(4)
+      if (text.includes('Critical Success')) expect((await s.sheet()).play.stress).toBe(0)
+    }
+  })
+
+  test('an Experience costs a Hope and adds its value', async () => {
+    const s = seeded()
+    const text = textOf(
+      await handle(slash('trait', [opt('trait', 'agility'), opt('experience', '0')]), s.ctx),
+    )
+    expect(text).toContain('Spent a Hope on Bodyguard')
+    expect(text).toContain('Agility +1 · Bodyguard +2')
+    const hope = (await s.sheet()).play.hope
+    expect(hope).toBe(text.includes('with Fear') ? 2 : 3)
+  })
+
+  test('no Hope, no Experience', async () => {
+    const s = seeded({ hope: 0 })
+    const text = textOf(
+      await handle(slash('trait', [opt('trait', 'agility'), opt('experience', '0')]), s.ctx),
+    )
+    expect(text).toContain('No Hope to spend')
+    expect((await s.sheet()).play.hope).toBe(0)
+  })
+
+  test('a reaction roll changes nothing on the sheet', async () => {
+    const s = seeded()
+    const text = textOf(
+      await handle(slash('trait', [opt('trait', 'agility'), opt('reaction', true, 5)]), s.ctx),
+    )
+    expect(text).toContain('Agility reaction roll')
+    expect((await s.sheet()).play.hope).toBe(3)
+    expect((await s.sheet()).updatedAt).toBe(1)
+  })
+
+  test('an attack rolls the weapon’s trait and its damage', async () => {
+    const s = seeded()
+    const text = textOf(await handle(slash('attack', [opt('weapon', 'primary')]), s.ctx))
+    expect(text).toContain('Battleaxe attack roll')
+    expect(text).toContain('Strength +2')
+    expect(text).toMatch(/\*\*Damage on a hit\*\* \*\*\d+\*\* phy · d10 `\d+`/)
+  })
+
+  test('no secondary weapon, a plain refusal', async () => {
+    const text = textOf(await handle(slash('attack', [opt('weapon', 'secondary')]), seeded().ctx))
+    expect(text).toContain('Marlowe has no secondary weapon equipped.')
+  })
+
+  test('Experiences autocomplete from the chosen character', async () => {
+    const res = await handle(
+      slash(
+        'trait',
+        [opt('trait', 'agility'), { name: 'experience', type: 3, value: 'old', focused: true }],
+        4,
+      ),
+      seeded().ctx,
+    )
+    expect((res as { data: { choices: unknown[] } }).data.choices).toEqual([
+      { name: 'Old Soldier +2', value: '1' },
+    ])
+  })
+})
+
+describe('marks, damage and rests', () => {
+  test('mark and clear a track, privately', async () => {
+    const s = seeded()
+    const res = await handle(slash('mark', [opt('what', 'stress'), opt('amount', 2, 4)]), s.ctx)
+    expect(textOf(res)).toContain('Marked 2 Stress')
+    expect(((res as { data: { flags: number } }).data.flags & 64) !== 0).toBe(true)
+    expect((await s.sheet()).play.stress).toBe(3)
+    await handle(slash('mark', [opt('what', 'hope'), opt('amount', -1, 4)]), s.ctx)
+    expect((await s.sheet()).play.hope).toBe(2)
+  })
+
+  test('Stress that can’t be marked marks a Hit Point instead (p.50)', async () => {
+    const s = seeded({ stress: 6 })
+    const text = textOf(
+      await handle(slash('mark', [opt('what', 'stress'), opt('amount', 1, 4)]), s.ctx),
+    )
+    expect(text).toContain('marked a Hit Point instead')
+    expect((await s.sheet()).play.hp).toBe(3)
+  })
+
+  test('damage marks Hit Points by threshold, with an Armor Slot if asked', async () => {
+    const s = seeded()
+    const text = textOf(
+      await handle(slash('damage', [opt('amount', 40, 4), opt('armor', true, 5)]), s.ctx),
+    )
+    expect(text).toContain('Severe damage')
+    expect(text).toContain('Marked an Armor Slot')
+    const after = (await s.sheet()).play
+    expect(after.hp).toBe(4)
+    expect(after.armor).toBe(1)
+  })
+
+  test('a long rest clears all Stress and says what the GM gains', async () => {
+    const s = seeded({ stress: 4 })
+    const text = textOf(
+      await handle(slash('rest', [opt('kind', 'long'), opt('first', 'stress')]), s.ctx),
+    )
+    expect(text).toContain('Clear All Stress: cleared all Stress (4)')
+    expect(text).toContain('The GM gains 1d4 + the number of PCs in Fear')
+    expect((await s.sheet()).play.stress).toBe(0)
+  })
+
+  test('the fourth short rest in a row is a long one', async () => {
+    const s = seeded({ shortRests: 3, stress: 2 })
+    const text = textOf(
+      await handle(slash('rest', [opt('kind', 'short'), opt('first', 'stress')]), s.ctx),
+    )
+    expect(text).toContain('Three short rests in a row')
+    expect((await s.sheet()).play.shortRests).toBe(0)
+  })
+
+  test('a write is refused when the sheet changed after it was read', async () => {
+    const s = seeded()
+    // Another device saves between the read and the write.
+    const run = s.sql.run.bind(s.sql)
+    s.sql.run = async (q, ...b) => {
+      s.sql.sqlite.run("update characters set updated_at = 99 where id = 'c1'")
+      return run(q, ...b)
+    }
+    const text = textOf(
+      await handle(slash('mark', [opt('what', 'hope'), opt('amount', 1, 4)]), s.ctx),
+    )
+    expect(text).toContain('Your sheet just changed')
+    expect((await s.sheet()).play.hope).toBe(3)
+  })
+})
+
+describe('a channel bound to a campaign', () => {
+  test('bind needs a server and Manage Channels', async () => {
+    const s = seeded()
+    expect(textOf(await handle(slash('bind', [opt('campaign', 'g1')]), s.ctx))).toContain(
+      'Bind it in a server',
+    )
+    expect(textOf(await handle(inChannel('bind', [opt('campaign', 'g1')]), s.ctx))).toContain(
+      'Manage Channels',
+    )
+  })
+
+  test('rolls with Fear give the GM Fear; unbind stops it', async () => {
+    const s = seeded()
+    const bound = textOf(await handle(inChannel('bind', [opt('campaign', 'g1')], MANAGE), s.ctx))
+    expect(bound).toContain('This channel plays Sablewood')
+    let fears = 0
+    for (let n = 0; n < 30; n++) {
+      const text = textOf(await handle(inChannel('trait', [opt('trait', 'agility')]), s.ctx))
+      if (text.includes('with Fear')) {
+        fears++
+        expect(text).toContain(
+          4 + fears <= 12 ? '**Sablewood** The GM gains 1 Fear' : 'Fear is already full',
+        )
+      }
+    }
+    expect(s.fear()).toBe(Math.min(12, 4 + fears))
+    expect(textOf(await handle(inChannel('unbind'), s.ctx))).toContain('Unbound')
+    const before = s.fear()
+    for (let n = 0; n < 10; n++) await handle(inChannel('trait', [opt('trait', 'agility')]), s.ctx)
+    expect(s.fear()).toBe(before)
+  })
+
+  test('a rest in a bound channel rolls the GM’s Fear', async () => {
+    const s = seeded()
+    s.sql.sqlite.run('insert into discord_channels values (?, ?, ?, ?, 0)', [
+      CHANNEL,
+      GUILD,
+      'acc',
+      'g1',
+    ])
+    const text = textOf(await handle(inChannel('rest', [opt('kind', 'short')]), s.ctx))
+    expect(text).toMatch(/\*\*Sablewood\*\* The GM gains [1-4] Fear/)
+    expect(s.fear()).toBeGreaterThanOrEqual(5)
+    expect(s.fear()).toBeLessThanOrEqual(8)
+  })
+})
