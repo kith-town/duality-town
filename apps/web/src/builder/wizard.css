@@ -1390,3 +1390,12 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* A small heading inside a card, and the list under it. */
+.pcard-body > .wz-sub {
+  margin: 0.5rem 0 0.15rem;
+}
+.pcard-body > ul.wz-prose {
+  margin: 0 0 0.4rem;
+  padding-left: 1.1rem;
+}

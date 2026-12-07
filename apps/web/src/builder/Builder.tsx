@@ -1558,27 +1558,29 @@ function TransformationStep({ c, set }: StepProps) {
         status: shown ? (chosen ? 'chosen' : 'preview') : undefined,
         choose: shown && !chosen ? { label: 'Select', run: () => take(shown.slug) } : undefined,
         body: shown ? (
-          <>
-            <PlayCard
-              color="var(--kind-heritage)"
-              glyph="transformation"
-              name={shown.name}
-              href={`/transformations/${shown.slug}/`}
-              type="Transformation"
-              page={shown.source.page}
-            >
-              <Features list={shown.features} />
-            </PlayCard>
-            <div className="wz-prose">
-              <Md text={shown.description} />
-            </div>
-            <h2 className="wz-sub">Questions</h2>
+          <PlayCard
+            color="var(--kind-heritage)"
+            glyph="transformation"
+            name={shown.name}
+            href={`/transformations/${shown.slug}/`}
+            type="Transformation"
+            page={shown.source.page}
+            foot={<Chooser />}
+          >
+            <Features list={shown.features} />
+            <h4 className="wz-sub">Questions</h4>
             <ul className="wz-prose">
               {shown.questions.map((q) => (
                 <li key={q}>{q}</li>
               ))}
             </ul>
-          </>
+            <details className="wz-more">
+              <summary>About the {shown.name}</summary>
+              <div className="wz-prose">
+                <Md text={shown.description} />
+              </div>
+            </details>
+          </PlayCard>
         ) : null,
       }}
     >
