@@ -81,8 +81,14 @@ export function useCharacters(): Character[] {
   return useSyncExternalStore(subscribe, snapshot)
 }
 
+export const newId = () => crypto.randomUUID().slice(0, 8)
+
 export function createCharacter(): Character {
-  const c = newCharacter(crypto.randomUUID().slice(0, 8))
+  return addCharacter(newCharacter(newId()))
+}
+
+/** Save a character made elsewhere (the quick start) as a new one. */
+export function addCharacter(c: Character): Character {
   write([c, ...snapshot()])
   tell({ kind: 'save', character: c })
   return c
@@ -108,16 +114,18 @@ export function deleteCharacter(id: string) {
   tell({ kind: 'delete', id })
 }
 
-/* ---- Hash routes: #/ (roster), #/c/<id> (sheet), #/c/<id>/build/<step> ---- */
+/* ---- Hash routes: #/ (roster), #/quick (quick start), #/c/<id> (sheet), #/c/<id>/build/<step> ---- */
 
 export type Route =
   | { view: 'roster' }
+  | { view: 'quick' }
   | { view: 'sheet'; id: string }
   | { view: 'build'; id: string; step: string | undefined }
   | { view: 'level'; id: string }
 
 function parse(hash: string): Route {
   const [, c, id, build, step] = hash.replace(/^#/, '').split('/')
+  if (c === 'quick') return { view: 'quick' }
   if (c !== 'c' || !id) return { view: 'roster' }
   if (build === 'level') return { view: 'level', id }
   return build === 'build' ? { view: 'build', id, step } : { view: 'sheet', id }
@@ -142,6 +150,7 @@ export function useRoute(): Route {
 
 export const href = {
   roster: '#/',
+  quick: '#/quick',
   sheet: (id: string) => `#/c/${id}`,
   level: (id: string) => `#/c/${id}/level`,
   build: (id: string, step?: string) => `#/c/${id}/build${step ? `/${step}` : ''}`,
