@@ -7,6 +7,6 @@
     "jsx": "react-jsx",
     "types": ["node", "bun-types", "@cloudflare/workers-types"]
   },
-  "include": ["src/**/*", "*.config.ts", ".astro/types.d.ts"],
+  "include": ["src/**/*", "e2e/**/*", "*.config.ts", ".astro/types.d.ts"],
   "exclude": ["dist"]
 }

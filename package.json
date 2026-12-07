@@ -20,6 +20,7 @@
   "devDependencies": {
     "@biomejs/biome": "2.5.10",
     "@cloudflare/workers-types": "5.20261001.1",
+    "@playwright/test": "1.63.0",
     "@types/node": "26.2.0",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.4",
@@ -38,6 +39,7 @@
     "format": "biome format --write .",
     "test": "bun --filter '*' test",
     "check": "bun tools/check.ts",
+    "e2e": "bun --filter web e2e",
     "rules:extract": "bun tools/extract-rules.ts",
     "rules:find": "bun tools/rules-find.ts",
     "reference:import": "python3 tools/srd-import/normalize.py ../dh-rules/srd/DH_SRD_2_2026_08_25.pdf packages/daggerheart-reference/data && biome format --write packages/daggerheart-reference/data"
