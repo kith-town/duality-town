@@ -10,22 +10,29 @@
   --wz-gap: 0.6rem;
   --wz-pad: 0.75rem;
   --wz-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
-  /* Warm paper with a fine grain, so the content reads as a page, not a white box. */
-  --wz-texture:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.36 0 0 0 0 0.27 0 0 0 0 0.16 0 0 0 0.11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    radial-gradient(ellipse at 50% 0%, rgb(255 253 248 / 0.55), transparent 70%);
   display: flex;
   flex-direction: column;
   gap: var(--wz-gap);
   height: calc(100dvh - var(--wz-top) - 0.75rem);
   min-height: 30rem;
 }
-/* Each of the three sections is a frame of its own. */
+/* Each of the three sections is a frame of its own, lighter than the page under it. */
 .wz-top,
 .wz-rail,
 .wz-work {
   border: 2px solid var(--plum);
   border-radius: var(--radius);
+  box-shadow: 0 10px 24px -18px rgb(36 26 51 / 0.55);
+}
+/* What this page is for, over the frames. */
+.wz-title {
+  flex: none;
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--plum);
 }
 
 /* ---- The band: name, then the numbers ---- */
@@ -145,8 +152,12 @@
   grid-template-columns: 11rem minmax(0, 1fr);
   gap: var(--wz-gap);
 }
+/* The rail is as tall as its pages, no taller. */
 .wz-rail {
+  align-self: start;
+  max-height: 100%;
   overflow: auto;
+  padding-block: 0.2rem;
   background: var(--paper);
 }
 .wz-rail-group + .wz-rail-group {
@@ -231,12 +242,13 @@
 }
 
 .wz-work {
+  position: relative;
   min-height: 0;
   overflow: hidden;
-  background: var(--wz-texture), #efe6d1;
+  background: var(--paper);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr);
 }
 .wz-main {
   grid-row: 1;
@@ -255,10 +267,10 @@
   padding: 0 var(--wz-pad);
   border-bottom: 1px solid rgb(46 33 71 / 0.16);
 }
-.wz-head h1:focus {
+.wz-head h2:focus {
   outline: none;
 }
-.wz-head h1 {
+.wz-head h2 {
   margin: 0;
   font-size: 1.25rem;
   white-space: nowrap;
@@ -439,13 +451,36 @@
 
 /* Back and Next along the frame's foot. Each keeps its width on every page, so
    Next is always under the same finger, whatever the next page is called. */
+/* Back and Next float over the foot of the content; the list scrolls on under them. */
 .wz-nav {
+  position: absolute;
+  inset: auto var(--wz-pad) var(--wz-pad);
+  z-index: 3;
   display: grid;
   grid-template-columns: 11rem minmax(0, 1fr) 14rem;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.45rem var(--wz-pad);
-  border-top: 1px solid rgb(46 33 71 / 0.16);
+  pointer-events: none;
+}
+.wz-nav > * {
+  pointer-events: auto;
+}
+.wz-nav .btn {
+  min-height: 40px;
+  border-radius: 999px;
+  box-shadow: 0 8px 18px -8px rgb(36 26 51 / 0.55);
+}
+.wz-nav .btn.ghost {
+  background: var(--paper-raised);
+}
+.wz-nav-gap {
+  visibility: hidden;
+}
+/* Room under the last row, so nothing ends hidden behind the buttons. */
+.wz-scroll::after {
+  content: "";
+  display: block;
+  height: 4.25rem;
 }
 .wz-nav .btn,
 .wz-back {
@@ -463,6 +498,10 @@
 }
 .wz-nav-sum {
   visibility: hidden;
+}
+/* Back to the list sits at the right end of the title row. */
+.wz-back {
+  margin-left: auto;
 }
 /* ---- The selection matrix ---- */
 .mx {
@@ -1030,7 +1069,7 @@
     height: 2.75rem;
     gap: 0.5rem;
   }
-  .wz-head h1 {
+  .wz-head h2 {
     flex: 1;
     min-width: 0;
     overflow: hidden;
@@ -1038,19 +1077,12 @@
   }
   .wz-nav {
     grid-template-columns: 2.75rem minmax(0, 1fr) 9.5rem;
-    padding-bottom: calc(0.45rem + env(safe-area-inset-bottom));
   }
   .wz-nav-word {
     display: none;
   }
-  .wz-nav-sum {
-    visibility: visible;
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--ink-muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .wz-title {
+    font-size: 1.2rem;
   }
   .wz-toast {
     left: 0.5rem;
@@ -1109,7 +1141,7 @@
     width: 1rem;
     height: 1rem;
   }
-  .wz-head h1 {
+  .wz-head h2 {
     font-size: 1.15rem;
   }
 
@@ -1430,4 +1462,15 @@
 .wz-view > .wz-about {
   grid-column: 1 / -1;
   max-width: 46rem;
+}
+
+/* The list fades out under the floating buttons instead of running hard into them. */
+.wz-work::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  height: 4.5rem;
+  background: linear-gradient(to bottom, rgb(245 240 228 / 0), var(--paper) 85%);
+  pointer-events: none;
 }

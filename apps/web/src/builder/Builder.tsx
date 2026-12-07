@@ -404,9 +404,9 @@ function PageFrame({
     <div className="wz-work">
       <section className="wz-main" aria-label={viewing ? (insp.title ?? insp.kind) : title}>
         <header className="wz-head">
-          <h1 ref={heading} tabIndex={-1}>
+          <h2 ref={heading} tabIndex={-1}>
             {title}
-          </h1>
+          </h2>
           {viewing ? (
             <button
               type="button"
@@ -830,6 +830,7 @@ export default function Builder({
 
   return (
     <div className="bld wz" ref={root}>
+      <h1 className="wz-title">{done === required.length ? 'Edit character' : 'New character'}</h1>
       <Top c={c} d={d} set={set} done={done} of={required.length} />
       <div className="wz-body">
         <nav className="wz-rail" aria-label="Creation steps" ref={rail}>
