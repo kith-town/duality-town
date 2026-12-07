@@ -77,6 +77,10 @@ export type Play = {
    * (SRD 2.0 p.202); each downtime move spent on it raises it by one.
    */
   loadoutMax: number
+  /** Limited uses spent and not yet refreshed, as `rests.ts` keys them. */
+  used: string[]
+  /** Short rests taken since the last long one: after three, the next is long. */
+  shortRests: number
 }
 
 /** The tiers' advancement options. `cost: 2` takes both of a level's picks. */
@@ -224,6 +228,8 @@ export function newCharacter(id: string): Character {
       collapsed: [],
       feed: 0,
       loadoutMax: MAX_LOADOUT,
+      used: [],
+      shortRests: 0,
     },
   }
 }

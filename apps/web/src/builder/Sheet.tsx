@@ -30,6 +30,7 @@ import {
 } from './character'
 import { DiceTray, type RollAsk } from './Dice'
 import { Calc, cap, HandCard, Mark, Md, PlayCard, Track, working } from './marks'
+import { RestDialog, Uses } from './Rest'
 import { href, updateCharacter } from './store'
 
 const TABS = [
@@ -66,6 +67,8 @@ const MARKED = [
   'inventory',
   'spent',
   'feed',
+  'used',
+  'shortRests',
 ] as const
 type Marks = Pick<Play, (typeof MARKED)[number]>
 const marksOf = (p: Play): Marks =>
@@ -77,6 +80,7 @@ export default function Sheet({ c }: { c: Character }) {
   const [undo, setUndo] = useState<Marks | null>(null)
   /** What the dice tray has been asked to roll. */
   const [ask, setAsk] = useState<RollAsk | null>(null)
+  const [resting, setResting] = useState(false)
   /** A change made at the table: one step of it can be taken back. */
   const play: PlayFn = (patch) => {
     if (MARKED.every((k) => !(k in patch) || patch[k] === c.play[k])) return
@@ -127,6 +131,13 @@ export default function Sheet({ c }: { c: Character }) {
   const achievements = [2, 5, 8].filter((l) => l <= d.level).length
   const stressFull = d.stress.value > 0 && c.play.stress >= d.stress.value
   const hopeCost = Number(d.cls?.hopeFeature.text.match(/spend (\d+) Hope/i)?.[1] ?? 0)
+  const used = c.play.used ?? []
+  /** A limited use, spent or given back. */
+  const uses = {
+    used,
+    toggle: (key: string) =>
+      play({ used: used.includes(key) ? used.filter((k) => k !== key) : [...used, key] }),
+  }
   const spellTrait = d.spellcastTrait
   const spellStat = spellTrait ? d.traits[spellTrait] : null
   const done = stepsDone(c)
@@ -198,6 +209,9 @@ export default function Sheet({ c }: { c: Character }) {
               Level up
             </a>
           )}
+          <button type="button" className="btn on-plum-ghost" onClick={() => setResting(true)}>
+            Rest
+          </button>
           <a className="btn on-plum-ghost" href={href.build(c.id)}>
             Edit
           </a>
@@ -579,6 +593,7 @@ export default function Sheet({ c }: { c: Character }) {
               shut={folded(`card:${k.slug}`)}
               fold={() => fold(`card:${k.slug}`)}
             >
+              <Uses owner={`card:${k.slug}`} text={k.text} {...uses} />
               {spellTrait && spellStat && /Spellcast Roll/i.test(k.text) && (
                 <button
                   type="button"
@@ -676,7 +691,7 @@ export default function Sheet({ c }: { c: Character }) {
               shut={folded('class')}
               fold={() => fold('class')}
             >
-              <Features list={d.cls.classFeatures} />
+              <Features list={d.cls.classFeatures} uses={{ ...uses, owner: 'class' }} />
             </PlayCard>
           )}
           {d.cls && (
@@ -704,6 +719,7 @@ export default function Sheet({ c }: { c: Character }) {
               }
             >
               <Md text={d.cls.hopeFeature.text} />
+              <Uses owner="hope-feature" text={d.cls.hopeFeature.text} {...uses} />
             </PlayCard>
           )}
           {d.subclass &&
@@ -726,7 +742,7 @@ export default function Sheet({ c }: { c: Character }) {
                 shut={folded(`subclass-${sc.stage}`)}
                 fold={() => fold(`subclass-${sc.stage}`)}
               >
-                <Features list={sc.features} />
+                <Features list={sc.features} uses={{ ...uses, owner: `subclass:${sc.stage}` }} />
               </PlayCard>
             ))}
           {d.ancestryFeatures.length > 0 && <h2 className="pane-head">Ancestry</h2>}
@@ -751,6 +767,7 @@ export default function Sheet({ c }: { c: Character }) {
             >
               <Features
                 list={d.ancestryFeatures}
+                uses={{ ...uses, owner: 'ancestry' }}
                 from={
                   d.ancestries.length > 1
                     ? d.ancestries
@@ -793,7 +810,7 @@ export default function Sheet({ c }: { c: Character }) {
               shut={folded('community')}
               fold={() => fold('community')}
             >
-              <Features list={d.community.features} />
+              <Features list={d.community.features} uses={{ ...uses, owner: 'community' }} />
             </PlayCard>
           )}
           {(d.transformation || d.community || d.ancestryFeatures.length > 0) && (
@@ -860,7 +877,10 @@ export default function Sheet({ c }: { c: Character }) {
                 ) : undefined
               }
             >
-              <Features list={d.transformation.features} />
+              <Features
+                list={d.transformation.features}
+                uses={{ ...uses, owner: 'transformation' }}
+              />
               <details className="tip">
                 <summary>Questions</summary>
                 <Answers
@@ -905,6 +925,7 @@ export default function Sheet({ c }: { c: Character }) {
         </section>
       </div>
       <DiceTray c={c} d={d} ask={ask} setAsk={setAsk} mark={play} />
+      {resting && <RestDialog c={c} d={d} mark={play} close={() => setResting(false)} />}
     </div>
   )
 }
@@ -1092,10 +1113,13 @@ function ECard({
 export function Features({
   list,
   from,
+  uses,
 }: {
   list: { name: string; text: string }[]
   /** For Mixed Ancestry: which ancestry each feature came from. */
   from?: string[]
+  /** On the sheet: each feature's limited uses can be marked spent. */
+  uses?: { owner: string; used: string[]; toggle: (key: string) => void }
 }) {
   return (
     <div className="ecard-feats">
@@ -1109,6 +1133,14 @@ export function Features({
           <div key={f.name} className="feat">
             {from?.[i] && <span className="feat-from">{from[i]}</span>}
             <b>{f.name}.</b> <Md text={f.text} />
+            {uses && (
+              <Uses
+                owner={`${uses.owner}:${f.name}`}
+                text={f.text}
+                used={uses.used}
+                toggle={uses.toggle}
+              />
+            )}
           </div>
         ),
       )}

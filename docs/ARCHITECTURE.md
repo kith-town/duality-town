@@ -39,6 +39,11 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   Hope, advantage and "reaction roll", rolls the Duality Dice with `@randsum/daggerheart` and marks
   the Hope gained or Stress cleared as one undoable step; damage (`@randsum/roller`) adds the
   critical's extra. The session's last twenty rolls sit in sessionStorage, never in the character.
+  Rests (`Rest.tsx`, rules in `rests.ts`, SRD p.52): the sheet's Rest button opens one dialog for a
+  short or long rest and its two downtime moves, rolls what a move clears and marks it as one
+  undoable step. A feature whose text names a limit ("once per rest", "per long rest", "per
+  session") gets a mark to press when used; spent marks are `play.used`, a rest clears the ones it
+  refreshes, and `play.shortRests` makes the rest after three short ones a long one.
   The sheet's Artwork card (`Artwork.tsx`, `portrait.ts`) takes the player's own picture, scaled
   and re-encoded in the browser (WebP, EXIF dropped). Signed in it goes to R2
   (`/api/portraits/`, `server/portraits.ts`) and the character holds its key; signed out a

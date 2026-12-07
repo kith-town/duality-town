@@ -1,0 +1,137 @@
+/**
+ * Rests and what refreshes at them (SRD 2.0 p.52).
+ *
+ * A rest is a short or a long one, with up to two downtime moves each. At its
+ * end, features with a number of uses "per rest" come back; a long rest also
+ * brings back those "per long rest". Uses "per session" come back when the
+ * player says a new session has started. After three short rests in a row the
+ * next rest is a long one.
+ */
+import { MAX_HOPE, type Play } from './character'
+
+export type Rest = 'short' | 'long'
+export type Limit = 'rest' | 'long' | 'session'
+
+/** The limits a feature's text names, in order: "Once per rest", "3 times per long rest". */
+export function limitsIn(text: string): { kind: Limit; label: string }[] {
+  const found = text.matchAll(
+    /\b(once|twice|\w+ times?)?\s*per (short rest|long rest|rest|session)\b/gi,
+  )
+  return [...found].map((m) => {
+    const what = (m[2] ?? '').toLowerCase()
+    const label = `${m[1] ?? ''} per ${what}`.trim()
+    return {
+      kind: what === 'long rest' ? 'long' : what === 'session' ? 'session' : 'rest',
+      label: label.charAt(0).toUpperCase() + label.slice(1),
+    }
+  })
+}
+
+/** A spent use is stored as "<limit>:<what it belongs to>#<which limit in its text>". */
+export const useKey = (kind: Limit, owner: string, index: number) => `${kind}:${owner}#${index}`
+
+/** The uses still spent after a rest or at a new session. */
+export function refreshed(used: string[], at: Rest | 'session'): string[] {
+  const back: Limit[] = at === 'session' ? ['session'] : at === 'long' ? ['rest', 'long'] : ['rest']
+  return used.filter((k) => !back.some((kind) => k.startsWith(`${kind}:`)))
+}
+
+export const SHORT_RESTS_IN_A_ROW = 3
+
+export type MoveId = 'wounds' | 'stress' | 'armor' | 'prepare' | 'project'
+
+export const MOVES: Record<
+  MoveId,
+  { short: string | null; long: string; clears?: 'hp' | 'stress' | 'armor'; ally?: boolean }
+> = {
+  wounds: { short: 'Tend to Wounds', long: 'Tend to All Wounds', clears: 'hp', ally: true },
+  stress: { short: 'Clear Stress', long: 'Clear All Stress', clears: 'stress' },
+  armor: { short: 'Repair Armor', long: 'Repair All Armor', clears: 'armor', ally: true },
+  prepare: { short: 'Prepare', long: 'Prepare' },
+  project: { short: null, long: 'Work on a Project' },
+}
+
+export const movesFor = (rest: Rest) =>
+  (Object.keys(MOVES) as MoveId[]).filter((id) => rest === 'long' || MOVES[id].short)
+
+export const moveName = (id: MoveId, rest: Rest) =>
+  rest === 'long' ? MOVES[id].long : (MOVES[id].short ?? MOVES[id].long)
+
+export const NOUN = { hp: 'Hit Points', stress: 'Stress', armor: 'Armor Slots' } as const
+
+/** What a move does, before it is rolled: "Clear 1d4+2 Hit Points". */
+export function moveGain(id: MoveId, rest: Rest, tier: number): string {
+  const m = MOVES[id]
+  if (m.clears)
+    return rest === 'long' ? `Clear all ${NOUN[m.clears]}` : `Clear 1d4+${tier} ${NOUN[m.clears]}`
+  if (id === 'prepare') return 'Gain a Hope, or 2 if you prepare with someone'
+  return 'Advance a long-term project, as the GM decides'
+}
+
+export type Choice = {
+  move: MoveId
+  /** Tend to Wounds or Repair Armor spent on someone else: nothing changes here. */
+  ally?: boolean
+  /** Prepare with one or more of the party: 2 Hope. */
+  together?: boolean
+}
+
+export const MOVES_PER_REST = 2
+
+/**
+ * Take the rest: the marks it clears, the uses it brings back, and each thing
+ * that happened as a line to read out. `d4` rolls one four-sided die.
+ */
+export function takeRest(
+  play: Play,
+  tier: number,
+  rest: Rest,
+  choices: Choice[],
+  d4: () => number,
+): { patch: Partial<Play>; lines: string[] } {
+  const now = { hp: play.hp, stress: play.stress, armor: play.armor, hope: play.hope }
+  const lines: string[] = []
+  for (const c of choices.slice(0, MOVES_PER_REST)) {
+    const m = MOVES[c.move]
+    const name = moveName(c.move, rest)
+    if (m.clears) {
+      const noun = NOUN[m.clears]
+      if (rest === 'long') {
+        if (c.ally) lines.push(`${name}: an ally clears all ${noun}`)
+        else {
+          lines.push(`${name}: cleared all ${noun} (${now[m.clears]})`)
+          now[m.clears] = 0
+        }
+        continue
+      }
+      const die = d4()
+      const amount = die + tier
+      if (c.ally) lines.push(`${name}: rolled ${die} + ${tier}, an ally clears ${amount} ${noun}`)
+      else {
+        const cleared = Math.min(amount, now[m.clears])
+        now[m.clears] -= cleared
+        lines.push(`${name}: rolled ${die} + ${tier}, cleared ${cleared} ${noun}`)
+      }
+    } else if (c.move === 'prepare') {
+      const gain = c.together ? 2 : 1
+      const got = Math.min(gain, MAX_HOPE - now.hope)
+      now.hope += got
+      lines.push(
+        `${name}${c.together ? ' together' : ''}: gained ${got} Hope${got < gain ? ' (Hope is full)' : ''}`,
+      )
+    } else lines.push(`${name}: advance its countdown, or roll for it, as the GM decides`)
+  }
+  const used = refreshed(play.used ?? [], rest)
+  const back = (play.used ?? []).length - used.length
+  if (back) lines.push(`${back} limited ${back === 1 ? 'use' : 'uses'} refreshed`)
+  return {
+    patch: { ...now, used, shortRests: rest === 'short' ? (play.shortRests ?? 0) + 1 : 0 },
+    lines,
+  }
+}
+
+/** What the GM gets from the rest (p.52), to say at the table. */
+export const consequence = (rest: Rest) =>
+  rest === 'short'
+    ? 'The GM gains 1d4 Fear.'
+    : 'The GM gains Fear equal to 1d4 + the number of PCs, and can advance a long-term countdown.'
