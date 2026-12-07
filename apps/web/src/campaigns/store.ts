@@ -106,16 +106,23 @@ export function deleteCampaign(id: string) {
   tell({ kind: 'delete', id })
 }
 
-/* ---- Hash routes: #/ list, #/g/<id> campaign, #/g/<id>/e/<eid>[/run] ---- */
+/*
+ * ---- Hash routes: #/ list, #/g/<id> campaign, #/g/<id>/e/<eid>[/run],
+ * #/t/<table id> a live table as a player sees it, #/join/<invite> ----
+ */
 
 export type Route =
   | { view: 'list' }
   | { view: 'campaign'; id: string }
   | { view: 'encounter'; id: string; eid: string }
   | { view: 'run'; id: string; eid: string }
+  | { view: 'table'; table: string }
+  | { view: 'join'; invite: string }
 
 export function parse(hash: string): Route {
   const [, g, id, e, eid, run] = hash.replace(/^#/, '').split('/')
+  if (g === 't' && id) return { view: 'table', table: id }
+  if (g === 'join' && id) return { view: 'join', invite: id }
   if (g !== 'g' || !id) return { view: 'list' }
   if (e === 'e' && eid)
     return run === 'run' ? { view: 'run', id, eid } : { view: 'encounter', id, eid }
@@ -144,4 +151,5 @@ export const href = {
   campaign: (id: string) => `#/g/${id}`,
   encounter: (id: string, eid: string) => `#/g/${id}/e/${eid}`,
   run: (id: string, eid: string) => `#/g/${id}/e/${eid}/run`,
+  table: (table: string) => `#/t/${table}`,
 }

@@ -34,6 +34,8 @@ export type AuthDeps = {
   /** Unset, nobody can sign in with Discord. */
   discord?: { clientId: string; clientSecret: string }
   now?: () => number
+  /** Run before an account is deleted, for what lives outside the database (its tables' rooms). */
+  beforeForget?: (accountId: string) => Promise<void>
 }
 
 const SESSION_COOKIE = 'dt_session'
@@ -279,6 +281,7 @@ async function deleteAccount(request: Request, url: URL, deps: AuthDeps): Promis
   const raw = readCookie(request, SESSION_COOKIE)
   const found = raw ? await readSession(deps.sql, raw, (deps.now ?? Date.now)()) : null
   if (found === null) return json({ errorMessage: 'Not signed in' }, 401)
+  await deps.beforeForget?.(found.account.accountId)
   await forgetAccount(deps.sql, found.account.accountId)
   return closed(url)
 }

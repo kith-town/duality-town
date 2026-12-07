@@ -10,13 +10,15 @@ import { type Campaign, type Combatant, type Encounter, MAX_FEAR } from './campa
 import { findAdversary, findEnvironment, TYPE_COLOR } from './data'
 import { setTable } from './EncounterView'
 import { INTENSITY } from './encounter'
+import { useSeats } from './LiveTable'
 import { AdversaryCard, Bubble, EnvironmentCard, FearTrack, Head } from './parts'
 import { resolve } from './party'
 import { href, updateCampaign } from './store'
 
 export default function RunView({ c, e }: { c: Campaign; e: Encounter }) {
   const characters = useCharacters()
-  const pcs = c.party.map((m) => resolve(m, characters))
+  const seats = useSeats(c)
+  const pcs = c.party.map((m) => resolve(m, characters, seats))
   const env = findEnvironment(e.environment)
   const [open, setOpen] = useState<Record<string, boolean>>({})
   const [envShut, setEnvShut] = useState(true)

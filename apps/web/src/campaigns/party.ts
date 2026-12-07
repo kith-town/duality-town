@@ -20,8 +20,20 @@ export type Pc = {
   severe?: number
 }
 
-export function resolve(m: PartyMember, characters: Character[]): Pc {
-  const c = m.characterId ? characters.find((x) => x.id === m.characterId) : undefined
+/**
+ * A member as the campaign shows them. `seats` holds the characters players
+ * brought to the live table, by account (`src/table/`).
+ */
+export function resolve(
+  m: PartyMember,
+  characters: Character[],
+  seats?: ReadonlyMap<string, Character>,
+): Pc {
+  const c = m.seat
+    ? seats?.get(m.seat)
+    : m.characterId
+      ? characters.find((x) => x.id === m.characterId)
+      : undefined
   if (!c) return { member: m, name: m.name || 'Unnamed', level: m.level, line: `Level ${m.level}` }
   const d = derive(c)
   return {

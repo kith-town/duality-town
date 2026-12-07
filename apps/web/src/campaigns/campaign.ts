@@ -11,6 +11,11 @@ export type PartyMember = {
   level: number
   /** A character from the Builder in this browser, read live for name, level and stats. */
   characterId: string | null
+  /**
+   * A player at the campaign's live table (`src/table/`), by account: their
+   * character is read live from the table. Name and level are kept as last seen.
+   */
+  seat?: string
 }
 
 /** One adversary on the table while an encounter runs. */

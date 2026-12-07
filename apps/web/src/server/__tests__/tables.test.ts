@@ -1,0 +1,295 @@
+import { Database } from 'bun:sqlite'
+import { describe, expect, it } from 'bun:test'
+import type { Countdown } from '../../campaigns/encounter'
+import { readClientMessage } from '../../table/protocol'
+import type { Identity } from '../auth/index'
+import { forgetAccount } from '../auth/store'
+import { ACCOUNT_HEADER, type RoomSql, TableLogic } from '../table/room'
+import {
+  forgetTables,
+  handleTables,
+  MAX_SEATS,
+  type TableInfo,
+  type TableRooms,
+  tableSocket,
+} from '../tables'
+import { testSql } from './db'
+
+/** Live tables: the doors (`src/server/tables.ts`) and the room's rules (`src/server/table/room.ts`). */
+
+const ORIGIN = 'https://duality.town'
+const GM: Identity = { accountId: 'acct-gm', discordId: '1', name: 'Morgan', avatarUrl: null }
+const RAE: Identity = { accountId: 'acct-rae', discordId: '2', name: 'Rae', avatarUrl: null }
+const KIT: Identity = { accountId: 'acct-kit', discordId: '3', name: 'Kit', avatarUrl: null }
+
+const roomSql = (): RoomSql => {
+  const db = new Database(':memory:')
+  return { exec: (q, ...b) => db.query(q).all(...b) as never[] }
+}
+
+const clock: Countdown = {
+  id: 'cd1',
+  name: 'The bridge burns',
+  kind: 'standard',
+  start: 4,
+  value: 4,
+  loop: false,
+  triggered: 0,
+}
+
+function world() {
+  const sql = testSql()
+  for (const who of [GM, RAE, KIT])
+    sql.sqlite
+      .query(
+        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)',
+      )
+      .run(who.accountId, who.discordId)
+  const logics = new Map<string, TableLogic>()
+  const closed: string[] = []
+  const logic = (id: string) => {
+    let l = logics.get(id)
+    if (!l) {
+      l = new TableLogic(roomSql())
+      logics.set(id, l)
+    }
+    return l
+  }
+  const rooms: TableRooms = (id) => ({
+    open: async (init) => logic(id).open(init),
+    seat: async (p) => logic(id).seat(p, 1),
+    unseat: async (a) => logic(id).unseat(a),
+    close: async () => {
+      closed.push(id)
+      logic(id).wipe()
+    },
+    fetch: async (r) => new Response(r.headers.get(ACCOUNT_HEADER), { status: 200 }),
+  })
+  const call = async (who: Identity | null, method: string, path = '', body?: unknown) => {
+    const res = await handleTables(
+      new Request(`${ORIGIN}/api/tables/${path}`, {
+        method,
+        headers: { origin: ORIGIN },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      }),
+      sql,
+      async () => who,
+      rooms,
+      1000,
+    )
+    if (res === null) throw new Error('no answer')
+    return res
+  }
+  const open = async (campaignId = 'camp1', extra: object = {}) =>
+    (await (
+      await call(GM, 'POST', '', {
+        campaignId,
+        name: 'Marlowe',
+        fear: 2,
+        countdowns: [clock],
+        ...extra,
+      })
+    ).json()) as TableInfo
+  const list = async (who: Identity) =>
+    ((await (await call(who, 'GET')).json()) as { tables: TableInfo[] }).tables
+  const socket = (who: Identity | null, id: string, origin = ORIGIN) =>
+    tableSocket(
+      new Request(`${ORIGIN}/api/tables/${id}/socket/`, {
+        headers: { upgrade: 'websocket', origin, [ACCOUNT_HEADER]: 'forged' },
+      }),
+      id,
+      sql,
+      async () => who,
+      rooms,
+    )
+  return { sql, call, open, list, socket, logic, closed, rooms }
+}
+
+describe('live tables', () => {
+  it('need sign-in, and refuse writes from another site', async () => {
+    const { call } = world()
+    expect((await call(null, 'GET')).status).toBe(401)
+    const res = await handleTables(
+      new Request(`${ORIGIN}/api/tables/`, { method: 'POST', headers: { origin: 'https://x.y' } }),
+      testSql(),
+      async () => GM,
+      () => {
+        throw new Error('no room')
+      },
+    )
+    expect(res?.status).toBe(403)
+  })
+
+  it('open one table per campaign, with an invite only the GM sees', async () => {
+    const { open, list, logic } = world()
+    const t = await open()
+    expect(t.role).toBe('gm')
+    expect(t.invite?.length).toBeGreaterThan(16)
+    expect((await open()).id).toBe(t.id)
+    expect(await list(GM)).toHaveLength(1)
+    const snap = logic(t.id).snapshot(GM.accountId, new Set())
+    expect(snap?.fear).toBe(2)
+    expect(snap?.countdowns).toEqual([clock])
+    expect(snap?.gm.name).toBe('Morgan')
+  })
+
+  it('seat a player by invite, and list the table for them without its invite', async () => {
+    const { call, open, list, logic } = world()
+    const t = await open()
+    const joined = (await (
+      await call(RAE, 'POST', 'join/', { invite: t.invite })
+    ).json()) as TableInfo
+    expect(joined).toEqual({ id: t.id, name: 'Marlowe', role: 'player', gmName: 'Morgan' })
+    expect(await list(RAE)).toEqual([joined])
+    expect(logic(t.id).roleOf(RAE.accountId)).toBe('player')
+    expect((await call(KIT, 'POST', 'join/', { invite: 'nope-nope-nope-nope' })).status).toBe(404)
+  })
+
+  it('stop the old invite when the GM makes a new one, keeping who is seated', async () => {
+    const { call, open, list } = world()
+    const t = await open()
+    await call(RAE, 'POST', 'join/', { invite: t.invite })
+    expect((await call(RAE, 'POST', `${t.id}/invite/`)).status).toBe(403)
+    const fresh = (await (await call(GM, 'POST', `${t.id}/invite/`)).json()) as TableInfo
+    expect(fresh.invite).not.toBe(t.invite)
+    expect((await call(KIT, 'POST', 'join/', { invite: t.invite })).status).toBe(404)
+    expect((await call(KIT, 'POST', 'join/', { invite: fresh.invite })).status).toBe(200)
+    expect(await list(RAE)).toHaveLength(1)
+  })
+
+  it(`seat ${MAX_SEATS} players at most`, async () => {
+    const { sql, call, open } = world()
+    const t = await open()
+    for (let i = 0; i < MAX_SEATS; i++) {
+      sql.sqlite
+        .query(
+          'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)',
+        )
+        .run(`p${i}`, `d${i}`)
+      const who = { accountId: `p${i}`, discordId: `d${i}`, name: `P${i}`, avatarUrl: null }
+      expect((await call(who, 'POST', 'join/', { invite: t.invite })).status).toBe(200)
+    }
+    expect((await call(RAE, 'POST', 'join/', { invite: t.invite })).status).toBe(409)
+  })
+
+  it('let a player leave, the GM remove a player, and the GM close the table', async () => {
+    const { call, open, list, logic, closed } = world()
+    const t = await open()
+    await call(RAE, 'POST', 'join/', { invite: t.invite })
+    await call(KIT, 'POST', 'join/', { invite: t.invite })
+    expect((await call(RAE, 'DELETE', `${t.id}/`)).status).toBe(204)
+    expect(await list(RAE)).toEqual([])
+    expect(logic(t.id).roleOf(RAE.accountId)).toBeNull()
+    expect((await call(KIT, 'DELETE', `${t.id}/seats/${GM.accountId}/`)).status).toBe(403)
+    expect((await call(GM, 'DELETE', `${t.id}/seats/${KIT.accountId}/`)).status).toBe(204)
+    expect(await list(KIT)).toEqual([])
+    expect((await call(GM, 'DELETE', `${t.id}/`)).status).toBe(204)
+    expect(closed).toEqual([t.id])
+    expect(await list(GM)).toEqual([])
+  })
+
+  it('open a socket only for the GM and seated players, as their own account', async () => {
+    const { call, open, socket } = world()
+    const t = await open()
+    await call(RAE, 'POST', 'join/', { invite: t.invite })
+    expect(await (await socket(GM, t.id)).text()).toBe(GM.accountId)
+    expect(await (await socket(RAE, t.id)).text()).toBe(RAE.accountId)
+    expect((await socket(KIT, t.id)).status).toBe(403)
+    expect((await socket(null, t.id)).status).toBe(403)
+    expect((await socket(RAE, t.id, 'https://evil.example')).status).toBe(403)
+  })
+
+  it('go with an account that is deleted', async () => {
+    const { sql, call, open, list, closed, rooms, logic } = world()
+    const t = await open()
+    const other = await open('camp2')
+    await call(RAE, 'POST', 'join/', { invite: t.invite })
+    await forgetTables(sql, RAE.accountId, rooms)
+    await forgetAccount(sql, RAE.accountId)
+    expect(logic(t.id).roleOf(RAE.accountId)).toBeNull()
+    await call(KIT, 'POST', 'join/', { invite: other.invite })
+    await forgetTables(sql, GM.accountId, rooms)
+    await forgetAccount(sql, GM.accountId)
+    expect(closed.sort()).toEqual([t.id, other.id].sort())
+    expect(await list(KIT)).toEqual([])
+  })
+})
+
+describe('a table room', () => {
+  const opened = () => {
+    const room = new TableLogic(roomSql())
+    room.open({
+      id: 't1',
+      gm: { accountId: 'gm', name: 'Morgan' },
+      name: 'Marlowe',
+      fear: 0,
+      countdowns: [],
+    })
+    room.seat({ accountId: 'rae', name: 'Rae' }, 1)
+    return room
+  }
+  const character = { id: 'c1', version: 1, name: 'Ash', play: { hp: 1 } }
+
+  it('lets the GM set the name, Fear and countdowns, and nobody else', () => {
+    const room = opened()
+    expect(room.apply('gm', { type: 'fear', fear: 5 })).toBe('changed')
+    expect(room.apply('rae', { type: 'fear', fear: 0 })).toBe('refused')
+    expect(room.apply('gm', { type: 'countdowns', countdowns: [clock] })).toBe('changed')
+    expect(room.apply('stranger', { type: 'name', name: 'x' })).toBe('refused')
+    const snap = room.snapshot('rae', new Set(['gm']))
+    expect(snap?.fear).toBe(5)
+    expect(snap?.countdowns).toEqual([clock])
+    expect(snap?.gm.online).toBe(true)
+    expect(snap?.you).toEqual({ accountId: 'rae', role: 'player' })
+  })
+
+  it('lets a player bring their own character, and only theirs', () => {
+    const room = opened()
+    expect(room.apply('gm', { type: 'character', character })).toBe('refused')
+    expect(room.apply('rae', { type: 'character', character })).toBe('changed')
+    expect(room.snapshot('gm', new Set(['rae']))?.seats).toEqual([
+      { accountId: 'rae', name: 'Rae', character, online: true },
+    ])
+    room.unseat('rae')
+    expect(room.snapshot('rae', new Set())).toBeNull()
+    expect(room.snapshot('gm', new Set())?.seats).toEqual([])
+  })
+
+  it('keeps nothing once wiped, and migrates a room once', () => {
+    const sql = roomSql()
+    const room = new TableLogic(sql)
+    room.open({ id: 't', gm: { accountId: 'gm', name: 'M' }, name: '', fear: 1, countdowns: [] })
+    new TableLogic(sql)
+    expect(room.isOpen()).toBe(true)
+    room.wipe()
+    expect(room.isOpen()).toBe(false)
+    expect(room.snapshot('gm', new Set())).toBeNull()
+  })
+})
+
+describe('what a socket may say', () => {
+  const read = (x: unknown) => readClientMessage(JSON.stringify(x))
+  it('takes Fear 0 to 12 only', () => {
+    expect(read({ type: 'fear', fear: 12 })).toEqual({ type: 'fear', fear: 12 })
+    expect(read({ type: 'fear', fear: 13 })).toBeNull()
+    expect(read({ type: 'fear', fear: 1.5 })).toBeNull()
+  })
+  it('takes countdowns in their shape, and nothing else', () => {
+    expect(read({ type: 'countdowns', countdowns: [clock] })).toEqual({
+      type: 'countdowns',
+      countdowns: [clock],
+    })
+    expect(read({ type: 'countdowns', countdowns: [{ ...clock, kind: 'evil' }] })).toBeNull()
+    expect(read({ type: 'other' })).toBeNull()
+    expect(readClientMessage('{')).toBeNull()
+  })
+  it('takes a character body in the Builder’s shape, under the size limit', () => {
+    expect(read({ type: 'character', character: null })).toEqual({
+      type: 'character',
+      character: null,
+    })
+    expect(read({ type: 'character', character: { id: 'x' } })).toBeNull()
+    const big = { id: 'x', version: 1, play: {}, notes: 'x'.repeat(70_000) }
+    expect(read({ type: 'character', character: big })).toBeNull()
+  })
+})

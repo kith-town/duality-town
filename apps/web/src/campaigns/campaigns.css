@@ -1084,3 +1084,140 @@ button.camp-empty:hover {
     font-size: 1.3rem;
   }
 }
+
+/* ---- Live table (LiveTable.tsx): the GM's panel and the players' view ---- */
+.live {
+  display: grid;
+  justify-items: start;
+  gap: 0.4rem;
+  padding: 0.3rem 0.1rem 0.2rem;
+}
+.live-line {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+.live-status {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.live-dot {
+  display: inline-block;
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.3rem;
+  border: 1.5px solid var(--ink-muted);
+  border-radius: 3px;
+  background: transparent;
+  vertical-align: 0.05em;
+}
+.live-dot.on {
+  border-color: var(--teal);
+  background: var(--teal);
+}
+.live-invite {
+  display: flex;
+  gap: 0.3rem;
+  width: 100%;
+}
+.live-invite input {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.75rem;
+}
+.live-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.live-error {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--domain-blade);
+}
+.live-table h1.camp-name {
+  margin: 0;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+.live-table .camp-bar .live-status {
+  font-weight: 400;
+}
+.live-table .camp-bar .live-dot {
+  border-color: var(--plum-tint);
+}
+.live-table .camp-bar .live-dot.on {
+  border-color: var(--gold);
+  background: var(--gold);
+}
+.live-pc {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.5rem 0.55rem;
+  border: 1.5px solid var(--rule);
+  border-radius: 12px;
+  background: var(--paper-raised);
+}
+.live-pc-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.live-pc-tracks {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+}
+.live-pc-tracks > div {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr;
+  align-items: center;
+}
+.live-pc-tracks dt {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.live-pc-tracks dd {
+  margin: 0;
+}
+.live-pc-conditions {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--domain-blade);
+}
+.live-pc > .mini {
+  justify-self: start;
+}
+.live-joined ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.5rem;
+  margin: 0.4rem 0 0.8rem;
+  padding: 0;
+  list-style: none;
+}
+.live-joined a {
+  display: grid;
+  padding: 0.5rem 0.7rem;
+  border: 1.5px solid var(--rule);
+  border-radius: 12px;
+  background: var(--paper-raised);
+  color: inherit;
+  text-decoration: none;
+}
+.live-joined a:hover {
+  border-color: var(--teal);
+}
+.live-joined small {
+  color: var(--ink-muted);
+}
