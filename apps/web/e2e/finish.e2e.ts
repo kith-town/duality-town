@@ -51,8 +51,8 @@ test('the footer switch changes the theme, and the choice is kept', async ({ pag
   await expect(html).toHaveAttribute('data-theme', 'light')
 })
 
-test('with no choice made, the theme follows the system', async ({ page }) => {
+test('with no choice made, the site is light, even on a dark system', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.goto('/')
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
 })
