@@ -110,8 +110,11 @@ masks (`.domain-icon`) recoloured with the `--domain-*` tokens.
 - **`SHARED` is the D1 database `dh-shared`**: `accounts`, `sessions`, `characters`
   (`apps/web/migrations/*.sql`, applied by the deploy before the Worker ships).
 - **`PORTRAITS` is the R2 bucket `dh-portraits`**: character artwork, one file per upload under a
-  fresh UUID key, served back with a year's cache. Nothing deletes a file no character holds yet
-  (as on salvageunion.io). The bucket must exist before a deploy that carries the binding.
+  fresh UUID key, served back with a year's cache. A file is deleted when its account lets go of
+  it: a save that replaces the picture, a deleted character, a deleted account. One that another
+  of the account's characters names, or that another account uploaded, stays
+  (`server/portraits.ts`, `dropPortraits`). Files uploaded before this rule are not swept. The
+  bucket must exist before a deploy that carries the binding.
 - **Characters stay local-first.** The builder reads and writes the browser's copy; for someone
   signed in, `builder/sync.ts` merges it with the account's on sign-in (newest edit of each
   character wins) and sends every later save. Signed out, nothing leaves the browser.
