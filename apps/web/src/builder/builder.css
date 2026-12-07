@@ -812,6 +812,20 @@ table.pick tr.on {
   font-weight: 700;
   cursor: pointer;
 }
+/* The Dice button in the compact bar: the Undo button's size, in gold. */
+.qb-dice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 26px;
+  padding: 0 0.6rem;
+  border: 1.5px solid var(--gold);
+  border-radius: 6px;
+  background: var(--gold);
+  color: var(--on-gold);
+  font-weight: 700;
+  cursor: pointer;
+}
 .qb-undo:disabled {
   opacity: 0.35;
   cursor: default;
@@ -1987,7 +2001,8 @@ table.pick.armor th:nth-child(4) {
 }
 @media (pointer: coarse) {
   .stepper button,
-  .qb-undo {
+  .qb-undo,
+  .qb-dice {
     min-width: 36px;
     min-height: 36px;
   }
@@ -2536,39 +2551,25 @@ table.pick.armor th:nth-child(4) {
   stroke-width: 1.8;
   stroke-linejoin: round;
 }
-.dice-open,
 .dice {
   position: fixed;
   right: 0.75rem;
   bottom: 0.75rem;
   z-index: 20;
 }
-.dice-open {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-height: 40px;
-  padding: 0 0.8rem;
-  border: 2px solid var(--gold);
-  border-radius: var(--radius);
-  background: var(--band);
-  color: var(--gold);
-  font-family: var(--font-heading);
-  font-size: 0.95rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  cursor: pointer;
+/* The Dice button in the name bar: a button like its neighbours, in gold. */
+.btn.dice-btn {
+  gap: 0.35rem;
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--on-gold);
 }
-.dice-open small {
-  padding-left: 0.5rem;
-  border-left: 1px solid rgb(232 195 106 / 0.5);
-  color: #fff;
-  font-family: var(--font-body);
+.dice-btn small,
+.qb-dice small {
+  padding-left: 0.35rem;
+  border-left: 1px solid currentColor;
   font-size: 0.74rem;
   font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
 }
 .dice {
   display: flex;
@@ -2830,7 +2831,8 @@ table.pick.armor th:nth-child(4) {
 }
 @media print {
   .dice,
-  .dice-open,
+  .dice-btn,
+  .qb-dice,
   .tstat-roll,
   .pcard-roll {
     display: none;
@@ -3222,7 +3224,7 @@ dialog.beast-pick {
 .act-short {
   display: none;
 }
-/* The Dice button needs clearance at the foot; the page's own margin gives most of it. */
+/* A little room at the foot of the sheet. */
 .sheet {
   padding-bottom: 1rem;
 }
@@ -3232,6 +3234,21 @@ dialog.beast-pick {
   }
   .act-short {
     display: inline;
+  }
+  /* On a phone the Dice button is its die alone, so the bars keep to one row. */
+  .dice-word,
+  .dice-btn small,
+  .qb-dice small {
+    display: none;
+  }
+  .qb-dice {
+    justify-content: center;
+  }
+  .sheet-actions {
+    gap: 0.3rem;
+  }
+  .sheet-actions .btn {
+    padding-inline: 0.7rem;
   }
   /* No picture yet: a short "Add artwork" row, not an empty square. */
   .art-frame.art-empty {

@@ -17,7 +17,8 @@
     .camp-empty,
     .wz-rail-step,
     .mx-cell,
-    .qb-undo
+    .qb-undo,
+    .qb-dice
   ) {
     min-height: 40px;
   }
@@ -32,7 +33,8 @@
     .step-btns button,
     .tstat-roll,
     .fear-btns .mini,
-    .seg button
+    .seg button,
+    .qb-dice
   ) {
     min-width: 40px;
     min-height: 40px;

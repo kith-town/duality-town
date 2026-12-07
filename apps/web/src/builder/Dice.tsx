@@ -1,5 +1,6 @@
 /**
- * The sheet's dice: one tray in the corner of the sheet.
+ * The sheet's dice: a Dice button in the sheet's name bar (and in its compact bar
+ * once that has scrolled away), opening one tray in the corner of the screen.
  *
  * A trait, a weapon or a card asks for a roll; the tray shows what goes into it,
  * takes the choices made at the table (an Experience for a Hope, advantage, a
@@ -50,6 +51,50 @@ function readLog(id: string): Entry[] {
   }
 }
 
+/** The session's rolls for a character, newest first, kept in sessionStorage. */
+export function useRollLog(id: string) {
+  const [log, setLog] = useState<Entry[]>(() => readLog(id))
+  const keep = (entry: Omit<Entry, 'id'>) =>
+    setLog((old) => {
+      const next = [{ ...entry, id: Date.now() + Math.random() }, ...old].slice(0, KEEP)
+      try {
+        sessionStorage.setItem(logKey(id), JSON.stringify(next))
+      } catch {
+        // A full or blocked store only costs the log.
+      }
+      return next
+    })
+  return { log, keep }
+}
+export type RollLog = ReturnType<typeof useRollLog>
+
+/** Opens the tray from a fixed place on the sheet; shows the last result. */
+export function DiceButton({
+  log,
+  onOpen,
+  className = 'btn dice-btn',
+  tabbable = true,
+}: {
+  log: RollLog['log']
+  onOpen: () => void
+  className?: string
+  tabbable?: boolean
+}) {
+  return (
+    <button
+      type="button"
+      className={className}
+      tabIndex={tabbable ? 0 : -1}
+      aria-label={log[0] ? `Dice, last roll ${log[0].result}` : 'Dice'}
+      onClick={onOpen}
+    >
+      <DieGlyph />
+      <span className="dice-word">Dice</span>
+      {log[0] && <small>{log[0].result}</small>}
+    </button>
+  )
+}
+
 const dualityDetail = (r: Duality, advantage: Advantage) =>
   [
     `Hope ${r.hope}`,
@@ -73,6 +118,9 @@ export function DiceTray({
   ask,
   setAsk,
   mark,
+  open,
+  setOpen,
+  rolls: { log, keep },
 }: {
   c: Character
   d: Derived
@@ -80,9 +128,10 @@ export function DiceTray({
   setAsk: (ask: RollAsk | null) => void
   /** Marks the sheet, as one step Undo can take back. */
   mark: (patch: Partial<Play>) => void
+  open: boolean
+  setOpen: (open: boolean) => void
+  rolls: RollLog
 }) {
-  const [open, setOpen] = useState(false)
-  const [log, setLog] = useState<Entry[]>(() => readLog(c.id))
   const [exps, setExps] = useState<number[]>([])
   const [advantage, setAdvantage] = useState<Advantage>(null)
   const [reaction, setReaction] = useState(false)
@@ -107,17 +156,6 @@ export function DiceTray({
     setDamage(null)
     go.current?.focus()
   }, [ask])
-
-  const keep = (entry: Omit<Entry, 'id'>) =>
-    setLog((old) => {
-      const next = [{ ...entry, id: Date.now() + Math.random() }, ...old].slice(0, KEEP)
-      try {
-        sessionStorage.setItem(logKey(c.id), JSON.stringify(next))
-      } catch {
-        // A full or blocked store only costs the log.
-      }
-      return next
-    })
 
   const close = () => {
     setOpen(false)
@@ -179,14 +217,7 @@ export function DiceTray({
     </p>
   )
 
-  if (!open)
-    return (
-      <button type="button" className="dice-open" onClick={() => setOpen(true)}>
-        <DieGlyph />
-        Dice
-        {log[0] && <small>{log[0].result}</small>}
-      </button>
-    )
+  if (!open) return null
 
   return (
     <section className="dice" aria-label="Dice">

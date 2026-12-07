@@ -30,7 +30,7 @@ import {
   VITALITY,
   type VitalityGain,
 } from './character'
-import { DiceTray, type RollAsk } from './Dice'
+import { DiceButton, DiceTray, type RollAsk, useRollLog } from './Dice'
 import { Calc, cap, HandCard, Mark, Md, PlayCard, Track, working } from './marks'
 import { RestDialog, Uses } from './Rest'
 import { ShareDialog } from './Share'
@@ -93,6 +93,8 @@ export default function Sheet({ c, readOnly = false }: { c: Character; readOnly?
   const [undo, setUndo] = useState<Marks | null>(null)
   /** What the dice tray has been asked to roll. */
   const [ask, setAsk] = useState<RollAsk | null>(null)
+  const [diceOpen, setDiceOpen] = useState(false)
+  const rolls = useRollLog(c.id)
   const [resting, setResting] = useState(false)
   const [sharing, setSharing] = useState(false)
   /** A change made at the table: one step of it can be taken back. */
@@ -234,6 +236,7 @@ export default function Sheet({ c, readOnly = false }: { c: Character; readOnly?
           </span>
         ) : (
           <span className="sheet-actions">
+            <DiceButton log={rolls.log} onOpen={() => setDiceOpen(true)} />
             {ready && d.level < MAX_LEVEL && (
               <a className="btn on-plum" href={href.level(c.id)}>
                 Level up
@@ -287,6 +290,14 @@ export default function Sheet({ c, readOnly = false }: { c: Character; readOnly?
             >
               Undo
             </button>
+            {!readOnly && (
+              <DiceButton
+                log={rolls.log}
+                onOpen={() => setDiceOpen(true)}
+                className="qb-dice"
+                tabbable={away}
+              />
+            )}
           </span>
           <Stepper
             label="HP"
@@ -1042,7 +1053,18 @@ export default function Sheet({ c, readOnly = false }: { c: Character; readOnly?
           </section>
         </div>
       </fieldset>
-      {!readOnly && <DiceTray c={c} d={d} ask={ask} setAsk={setAsk} mark={play} />}
+      {!readOnly && (
+        <DiceTray
+          c={c}
+          d={d}
+          ask={ask}
+          setAsk={setAsk}
+          mark={play}
+          open={diceOpen}
+          setOpen={setDiceOpen}
+          rolls={rolls}
+        />
+      )}
       {resting && <RestDialog c={c} d={d} mark={play} close={() => setResting(false)} />}
       {sharing && <ShareDialog c={c} close={() => setSharing(false)} />}
     </div>
