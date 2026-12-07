@@ -1307,64 +1307,60 @@ function AncestryStep({ c, d, set }: StepProps) {
         status: shown ? (whole ? 'chosen' : 'preview') : d.ancestryName ? 'chosen' : undefined,
         choose: shown && !whole ? { label: 'Select', run: () => takeBoth(shown.slug) } : undefined,
         body: shown ? (
-          <>
-            <PlayCard
-              color="var(--kind-heritage)"
-              glyph="ancestry"
-              name={shown.name}
-              href={`/ancestries/${shown.slug}/`}
-              type="Ancestry"
-              page={shown.source.page}
-              foot={
-                <>
-                  <button
-                    type="button"
-                    className={firstOf === shown.slug ? 'mini on' : 'mini'}
-                    aria-pressed={firstOf === shown.slug}
-                    onClick={() => takeFirst(shown.slug)}
-                  >
-                    First only
-                  </button>
-                  <button
-                    type="button"
-                    className={secondOf === shown.slug ? 'mini on' : 'mini'}
-                    aria-pressed={secondOf === shown.slug}
-                    onClick={() => takeSecond(shown.slug)}
-                  >
-                    Second only
-                  </button>
-                  <Chooser />
-                </>
-              }
-            >
-              <Features list={shown.features} from={['First', 'Second']} />
-              <details className="wz-more">
-                <summary>About the {shown.name}</summary>
-                <p>{shown.description}</p>
-              </details>
-            </PlayCard>
-          </>
+          <PlayCard
+            color="var(--kind-heritage)"
+            glyph="ancestry"
+            name={shown.name}
+            href={`/ancestries/${shown.slug}/`}
+            type="Ancestry"
+            page={shown.source.page}
+            foot={
+              <>
+                <button
+                  type="button"
+                  className={firstOf === shown.slug ? 'mini on' : 'mini'}
+                  aria-pressed={firstOf === shown.slug}
+                  onClick={() => takeFirst(shown.slug)}
+                >
+                  First only
+                </button>
+                <button
+                  type="button"
+                  className={secondOf === shown.slug ? 'mini on' : 'mini'}
+                  aria-pressed={secondOf === shown.slug}
+                  onClick={() => takeSecond(shown.slug)}
+                >
+                  Second only
+                </button>
+                <Chooser />
+              </>
+            }
+          >
+            <Features list={shown.features} from={['First', 'Second']} />
+            <details className="wz-more">
+              <summary>About the {shown.name}</summary>
+              <p>{shown.description}</p>
+            </details>
+          </PlayCard>
         ) : d.ancestryFeatures.length ? (
-          <>
-            <PlayCard
-              color="var(--kind-heritage)"
-              glyph="ancestry"
-              name={d.ancestryName}
-              type={mixed ? 'Mixed Ancestry' : 'Ancestry'}
-              page={d.ancestries[0]?.page}
-            >
-              <Features
-                list={d.ancestryFeatures}
-                from={mixed ? d.ancestries.map((x) => x.name) : undefined}
-              />
-              {d.ancestries.map((a) => (
-                <details key={a.slug} className="wz-more" open={!mixed}>
-                  <summary>About the {a.name}</summary>
-                  <p>{find.ancestry(a.slug)?.description}</p>
-                </details>
-              ))}
-            </PlayCard>
-          </>
+          <PlayCard
+            color="var(--kind-heritage)"
+            glyph="ancestry"
+            name={d.ancestryName}
+            type={mixed ? 'Mixed Ancestry' : 'Ancestry'}
+            page={d.ancestries[0]?.page}
+          >
+            <Features
+              list={d.ancestryFeatures}
+              from={mixed ? d.ancestries.map((x) => x.name) : undefined}
+            />
+            {d.ancestries.map((a) => (
+              <details key={a.slug} className="wz-more" open={!mixed}>
+                <summary>About the {a.name}</summary>
+                <p>{find.ancestry(a.slug)?.description}</p>
+              </details>
+            ))}
+          </PlayCard>
         ) : null,
       }}
     >
@@ -1414,26 +1410,24 @@ function CommunityStep({ c, set }: StepProps) {
               }
             : undefined,
         body: shown ? (
-          <>
-            <PlayCard
-              color="var(--kind-heritage)"
-              glyph="community"
-              name={shown.name}
-              href={`/communities/${shown.slug}/`}
-              type="Community"
-              page={shown.source.page}
-              foot={<Chooser />}
-            >
-              <Features list={shown.features} />
-              <p className="item-line">
-                <b>Often:</b> {shown.adjectives.join(', ')}.
-              </p>
-              <details className="wz-more">
-                <summary>About the {shown.name}</summary>
-                <p>{shown.description}</p>
-              </details>
-            </PlayCard>
-          </>
+          <PlayCard
+            color="var(--kind-heritage)"
+            glyph="community"
+            name={shown.name}
+            href={`/communities/${shown.slug}/`}
+            type="Community"
+            page={shown.source.page}
+            foot={<Chooser />}
+          >
+            <Features list={shown.features} />
+            <p className="item-line">
+              <b>Often:</b> {shown.adjectives.join(', ')}.
+            </p>
+            <details className="wz-more">
+              <summary>About the {shown.name}</summary>
+              <p>{shown.description}</p>
+            </details>
+          </PlayCard>
         ) : null,
       }}
     >
@@ -1820,33 +1814,31 @@ function WeaponStep({ c, d, set, slot }: StepProps & { slot: 'primary' | 'second
               }
             : undefined,
         body: sw ? (
-          <>
-            <WeaponSlot
-              slot={primary ? 'Primary' : 'Secondary'}
-              w={sw}
-              d={d}
-              foot={<Chooser />}
-              note={
-                unset ? (
+          <WeaponSlot
+            slot={primary ? 'Primary' : 'Secondary'}
+            w={sw}
+            d={d}
+            foot={<Chooser />}
+            note={
+              unset ? (
+                <p className="wz-prose">
+                  Your traits are not assigned yet, so no attack modifier shows. A weapon attacks
+                  with the trait it names.
+                </p>
+              ) : behind ? (
+                <div className="wz-hint">
                   <p className="wz-prose">
-                    Your traits are not assigned yet, so no attack modifier shows. A weapon attacks
-                    with the trait it names.
+                    This weapon attacks with {cap(behind)}, where you have{' '}
+                    {signed(c.traits[behind] ?? 0)}. The suggested spread would make it{' '}
+                    {signed(sug.traits[behind])}.
                   </p>
-                ) : behind ? (
-                  <div className="wz-hint">
-                    <p className="wz-prose">
-                      This weapon attacks with {cap(behind)}, where you have{' '}
-                      {signed(c.traits[behind] ?? 0)}. The suggested spread would make it{' '}
-                      {signed(sug.traits[behind])}.
-                    </p>
-                    <button type="button" className="mini" onClick={apply}>
-                      Use suggested traits
-                    </button>
-                  </div>
-                ) : undefined
-              }
-            />
-          </>
+                  <button type="button" className="mini" onClick={apply}>
+                    Use suggested traits
+                  </button>
+                </div>
+              ) : undefined
+            }
+          />
         ) : null,
       }}
     >
@@ -2246,21 +2238,19 @@ function CardsStep({ c, d, set }: StepProps) {
               }
             : undefined,
         body: shown ? (
-          <>
-            <HandCard
-              card={shown}
-              on={chosen}
-              note={
-                <p className="wz-prose">
-                  The number with the bolt is the <b>Recall Cost</b>: the Stress you mark to bring
-                  the card back from your vault outside a rest. Both of your first cards start in
-                  your loadout.
-                </p>
-              }
-            >
-              <Chooser />
-            </HandCard>
-          </>
+          <HandCard
+            card={shown}
+            on={chosen}
+            note={
+              <p className="wz-prose">
+                The number with the bolt is the <b>Recall Cost</b>: the Stress you mark to bring the
+                card back from your vault outside a rest. Both of your first cards start in your
+                loadout.
+              </p>
+            }
+          >
+            <Chooser />
+          </HandCard>
         ) : null,
       }}
     >
