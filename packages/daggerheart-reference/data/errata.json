@@ -1,0 +1,322 @@
+{
+  "about": "Official errata mapped to the SRD entries they correct, with a note in our own words. The errata PDFs are not Public Game Content: quote the SRD, never the errata. status in-srd: the SRD already carries the correction; not-in-srd: it does not, and the site follows the SRD.",
+  "sources": [
+    {
+      "id": "core-2025-09-09",
+      "title": "Daggerheart Errata",
+      "corrects": "core rulebook",
+      "date": "2025-09-09",
+      "url": "https://www.daggerheart.com/wp-content/uploads/2025/09/Daggerheart-Errata-September9th2025.pdf"
+    },
+    {
+      "id": "hope-and-fear-2026-08-25",
+      "title": "Hope & Fear Errata",
+      "corrects": "Hope & Fear expansion",
+      "date": "2026-08-25",
+      "url": "https://www.daggerheart.com/wp-content/uploads/2026/08/Daggerheart-Hope-and-Fear-08-25-2026.pdf"
+    }
+  ],
+  "entries": [
+    {
+      "errata": "core-2025-09-09",
+      "collection": "classes",
+      "slug": "rogue",
+      "status": "in-srd",
+      "note": "Clearer wording for when Cloaked ends, and the Hope feature’s bonus now lasts until your next rest."
+    },
+    {
+      "errata": "core-2025-09-09",
+      "collection": "rules",
+      "slug": "combat",
+      "status": "in-srd",
+      "note": "Hit Points: how many you mark when you take damage, and the maximum of 12 slots, are spelled out."
+    },
+    {
+      "errata": "core-2025-09-09",
+      "collection": "rules",
+      "slug": "stress",
+      "status": "in-srd",
+      "note": "Every class starts with 6 Stress slots, up to a maximum of 12."
+    },
+    {
+      "errata": "core-2025-09-09",
+      "collection": "rules",
+      "slug": "conditions",
+      "status": "in-srd",
+      "note": "Hidden ends when an adversary moves to where they would see you, you move into their line of sight, or you attack."
+    },
+    {
+      "errata": "core-2025-09-09",
+      "collection": "rules",
+      "slug": "leveling-up",
+      "status": "in-srd",
+      "note": "Increasing your Experiences: pick two, and each gains a permanent +1."
+    },
+    {
+      "errata": "core-2025-09-09",
+      "collection": "rules",
+      "slug": "ranger-companion",
+      "status": "in-srd",
+      "note": "You choose whether your companion deals physical or magic damage."
+    },
+    {
+      "errata": "core-2025-09-09",
+      "collection": "rules",
+      "slug": "adversaries-and-environments",
+      "status": "in-srd",
+      "note": "Team-Up reads “within Very Close range of this adversary”."
+    },
+    {
+      "errata": "core-2025-09-09",
+      "collection": "beastforms",
+      "slug": "powerful-beast",
+      "status": "in-srd",
+      "note": "Bonuses are Strength +3 and Evasion +1."
+    },
+    {
+      "errata": "core-2025-09-09",
+      "collection": "beastforms",
+      "slug": "striking-serpent",
+      "status": "in-srd",
+      "note": "Venomous Strike deals direct physical damage."
+    },
+    {
+      "errata": "core-2025-09-09",
+      "collection": "beastforms",
+      "slug": "legendary-hybrid",
+      "status": "in-srd",
+      "note": "Its attack deals physical damage."
+    },
+    {
+      "errata": "core-2025-09-09",
+      "collection": "weapons",
+      "slug": "spear",
+      "status": "in-srd",
+      "note": "Damage raised (d8+3 at Tier 1, +3 per tier), and Cumbersome removed."
+    },
+    {
+      "errata": "core-2025-09-09",
+      "collection": "weapons",
+      "slug": "improved-spear",
+      "status": "in-srd",
+      "note": "Damage raised (d8+3 at Tier 1, +3 per tier), and Cumbersome removed."
+    },
+    {
+      "errata": "core-2025-09-09",
+      "collection": "weapons",
+      "slug": "advanced-spear",
+      "status": "in-srd",
+      "note": "Damage raised (d8+3 at Tier 1, +3 per tier), and Cumbersome removed."
+    },
+    {
+      "errata": "core-2025-09-09",
+      "collection": "weapons",
+      "slug": "legendary-spear",
+      "status": "in-srd",
+      "note": "Damage raised (d8+3 at Tier 1, +3 per tier), and Cumbersome removed."
+    },
+    {
+      "errata": "core-2025-09-09",
+      "collection": "weapons",
+      "slug": "longsword",
+      "status": "in-srd",
+      "note": "Damage raised to d10+3 at Tier 1, +3 per tier."
+    },
+    {
+      "errata": "core-2025-09-09",
+      "collection": "weapons",
+      "slug": "improved-longsword",
+      "status": "in-srd",
+      "note": "Damage raised to d10+3 at Tier 1, +3 per tier."
+    },
+    {
+      "errata": "core-2025-09-09",
+      "collection": "weapons",
+      "slug": "advanced-longsword",
+      "status": "in-srd",
+      "note": "Damage raised to d10+3 at Tier 1, +3 per tier."
+    },
+    {
+      "errata": "core-2025-09-09",
+      "collection": "weapons",
+      "slug": "legendary-longsword",
+      "status": "in-srd",
+      "note": "Damage raised to d10+3 at Tier 1, +3 per tier."
+    },
+    {
+      "errata": "core-2025-09-09",
+      "collection": "weapons",
+      "slug": "glowing-rings",
+      "status": "in-srd",
+      "note": "Damage raised to d10+2."
+    },
+    {
+      "errata": "core-2025-09-09",
+      "collection": "weapons",
+      "slug": "knuckle-claws",
+      "status": "in-srd",
+      "note": "One-handed, not two-handed."
+    },
+    {
+      "errata": "core-2025-09-09",
+      "collection": "weapons",
+      "slug": "buckler",
+      "status": "not-in-srd",
+      "note": "The errata sets the Evasion bonus by your available Armor Slots. SRD 2.0 still says available Armor Score, so this page follows the SRD."
+    },
+    {
+      "errata": "core-2025-09-09",
+      "collection": "consumables",
+      "slug": "sweet-moss",
+      "status": "in-srd",
+      "note": "Clears 1d10 HP or 1d10 Stress during a rest."
+    },
+    {
+      "errata": "core-2025-09-09",
+      "collection": "adversaries",
+      "slug": "glass-snake",
+      "status": "in-srd",
+      "note": "Armor-Shredding Shards: the attacker marks an HP when they can’t mark an Armor Slot."
+    },
+    {
+      "errata": "core-2025-09-09",
+      "collection": "adversaries",
+      "slug": "battle-box",
+      "status": "in-srd",
+      "note": "Relentless (2) names the Box and its spotlight limit."
+    },
+    {
+      "errata": "core-2025-09-09",
+      "collection": "adversaries",
+      "slug": "secret-keeper",
+      "status": "in-srd",
+      "note": "Summoning Ritual ticks down, not up."
+    },
+    {
+      "errata": "core-2025-09-09",
+      "collection": "adversaries",
+      "slug": "adult-flickerfly",
+      "status": "in-srd",
+      "note": "Hallucinatory Breath is a reaction, not an action."
+    },
+    {
+      "errata": "core-2025-09-09",
+      "collection": "adversaries",
+      "slug": "high-seraph",
+      "status": "in-srd",
+      "note": "Relentless (3) names the Seraph and its spotlight limit."
+    },
+    {
+      "errata": "core-2025-09-09",
+      "collection": "adversaries",
+      "slug": "zombie-legion",
+      "status": "in-srd",
+      "note": "Its standard attack is Undead Hands."
+    },
+    {
+      "errata": "core-2025-09-09",
+      "collection": "domain-cards",
+      "slug": "whirlwind",
+      "status": "in-srd",
+      "note": "Clearer first sentence: spend a Hope to use the attack against every other target within Very Close range."
+    },
+    {
+      "errata": "core-2025-09-09",
+      "collection": "domain-cards",
+      "slug": "i-see-it-coming",
+      "status": "in-srd",
+      "note": "Clearer wording: it works against attacks from beyond Melee range."
+    },
+    {
+      "errata": "core-2025-09-09",
+      "collection": "domain-cards",
+      "slug": "splintering-strike",
+      "status": "in-srd",
+      "note": "Clearer wording for how the damage is rolled and shared between targets."
+    },
+    {
+      "errata": "core-2025-09-09",
+      "collection": "domain-cards",
+      "slug": "book-of-grynn",
+      "status": "in-srd",
+      "note": "Wall of Flame is temporary."
+    },
+    {
+      "errata": "hope-and-fear-2026-08-25",
+      "collection": "transformations",
+      "slug": "werewolf",
+      "status": "in-srd",
+      "note": "In Wolf Form you mark a Stress when you roll with Hope, not when you gain Hope."
+    },
+    {
+      "errata": "hope-and-fear-2026-08-25",
+      "collection": "adversaries",
+      "slug": "darkweave-queen",
+      "status": "in-srd",
+      "note": "Terrifying is a passive, not a reaction."
+    },
+    {
+      "errata": "hope-and-fear-2026-08-25",
+      "collection": "adversaries",
+      "slug": "entombed-skin-beetles",
+      "status": "in-srd",
+      "note": "Momentum is a passive, not a reaction."
+    },
+    {
+      "errata": "hope-and-fear-2026-08-25",
+      "collection": "adversaries",
+      "slug": "hill-titan",
+      "status": "in-srd",
+      "note": "Momentum is a passive, not a reaction."
+    },
+    {
+      "errata": "hope-and-fear-2026-08-25",
+      "collection": "adversaries",
+      "slug": "cryptimoth",
+      "status": "in-srd",
+      "note": "Psychic Screech and Paranoia Glare use Instinct, not Insight."
+    },
+    {
+      "errata": "hope-and-fear-2026-08-25",
+      "collection": "adversaries",
+      "slug": "wyvern",
+      "status": "in-srd",
+      "note": "Terrifying Shriek affects all PCs, not all creatures."
+    },
+    {
+      "errata": "hope-and-fear-2026-08-25",
+      "collection": "adversaries",
+      "slug": "cephilith-titan",
+      "status": "in-srd",
+      "note": "Summon Worshippers summons Cephilith Abominations."
+    },
+    {
+      "errata": "hope-and-fear-2026-08-25",
+      "collection": "domain-cards",
+      "slug": "summon-horror",
+      "status": "in-srd",
+      "note": "Once per scene."
+    },
+    {
+      "errata": "hope-and-fear-2026-08-25",
+      "collection": "domain-cards",
+      "slug": "darkfire",
+      "status": "in-srd",
+      "note": "Once per scene."
+    },
+    {
+      "errata": "hope-and-fear-2026-08-25",
+      "collection": "domain-cards",
+      "slug": "savor-the-anguish",
+      "status": "in-srd",
+      "note": "An ability, not a spell."
+    },
+    {
+      "errata": "hope-and-fear-2026-08-25",
+      "collection": "domain-cards",
+      "slug": "invoke-torment",
+      "status": "in-srd",
+      "note": "An ability, not a spell."
+    }
+  ]
+}

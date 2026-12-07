@@ -9,7 +9,14 @@ import type { Env } from '../../../server/env'
 export const prerender = false
 
 export const ALL: APIRoute = async ({ request }) => {
-  const sql = d1Sql((env as unknown as Env).SHARED)
-  const res = await handleCharacters(request, sql, (r) => identityOf(r, sql))
+  const bindings = env as unknown as Env
+  const sql = d1Sql(bindings.SHARED)
+  const res = await handleCharacters(
+    request,
+    sql,
+    (r) => identityOf(r, sql),
+    Date.now(),
+    bindings.PORTRAITS,
+  )
   return res ?? new Response('Not found', { status: 404 })
 }

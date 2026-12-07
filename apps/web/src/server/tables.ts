@@ -1,0 +1,325 @@
+/**
+ * Live tables (docs/adr/004-live-table.md): the doors to a campaign's room.
+ * The shared database says who sits at which table (`migrations/0004_live_tables.sql`);
+ * the room (`./table/durable.ts`) holds what the table shares while it plays.
+ *
+ *   - `GET /api/tables/` → `{ tables }`: the tables this account runs or sits at.
+ *   - `POST /api/tables/` `{ campaignId, name, fear, countdowns }` → the GM opens
+ *     (or opens again) the table for one of their campaigns; answers it with its invite.
+ *   - `POST /api/tables/join/` `{ invite }` → a player takes a seat; answers the table.
+ *   - `POST /api/tables/<id>/invite/` → the GM makes a new invite; the old one stops working.
+ *   - `DELETE /api/tables/<id>/` → the GM closes the table, or a player leaves it.
+ *   - `DELETE /api/tables/<id>/seats/<accountId>/` → the GM removes a player.
+ *   - `GET /api/tables/<id>/socket/` (WebSocket) → the room, for the GM or a seated
+ *     player; served by the Worker ahead of Astro (`src/worker.ts`).
+ *
+ * Everything needs sign-in: a table is people, and people are accounts.
+ */
+
+import { MAX_NAME, readClientMessage } from '../table/protocol'
+import { type Identity, json, sameOrigin } from './auth/index'
+import type { Sql } from './db'
+import { ACCOUNT_HEADER, type TableRoomApi } from './table/room'
+
+export const TABLES_PATH = '/api/tables'
+export const MAX_TABLES = 100
+export const MAX_SEATS = 12
+
+/** A table's room as this code reaches it: its RPC methods and its socket door. */
+export type TableRoomStub = {
+  [K in keyof TableRoomApi]: (...a: Parameters<TableRoomApi[K]>) => Promise<unknown>
+} & {
+  fetch(request: Request): Promise<Response>
+}
+export type TableRooms = (id: string) => TableRoomStub
+
+export type TableInfo = {
+  id: string
+  name: string
+  role: 'gm' | 'player'
+  gmName: string
+  /** The GM's own: which campaign the table is for, and its invite. */
+  campaignId?: string
+  invite?: string
+}
+
+type Row = {
+  id: string
+  owner_id: string
+  campaign_id: string
+  invite: string
+  name: string
+  gm_name: string
+}
+
+const ID = /^[a-z0-9]{8,40}$/
+const CAMPAIGN_ID = /^[a-z0-9-]{4,40}$/
+const INVITE = /^[A-Za-z0-9_-]{16,64}$/
+
+const noStore = { 'cache-control': 'no-store' }
+
+function randomToken(bytes: number): string {
+  const b = crypto.getRandomValues(new Uint8Array(bytes))
+  return btoa(String.fromCharCode(...b))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '')
+}
+const newId = () => crypto.randomUUID().replace(/-/g, '')
+
+const nameOf = (who: Identity) => (who.name ?? '').trim() || 'Someone'
+
+function info(row: Row, me: string): TableInfo {
+  const gm = row.owner_id === me
+  return {
+    id: row.id,
+    name: row.name,
+    role: gm ? 'gm' : 'player',
+    gmName: row.gm_name,
+    ...(gm ? { campaignId: row.campaign_id, invite: row.invite } : {}),
+  }
+}
+
+/** The answer for an `/api/tables*` request, or `null` for a path that is not one. */
+export async function handleTables(
+  request: Request,
+  sql: Sql,
+  who: (request: Request) => Promise<Identity | null>,
+  rooms: TableRooms,
+  now = Date.now(),
+): Promise<Response | null> {
+  const url = new URL(request.url)
+  const path = url.pathname.replace(/(.)\/$/, '$1')
+  if (path !== TABLES_PATH && !path.startsWith(`${TABLES_PATH}/`)) return null
+  const parts = path
+    .slice(TABLES_PATH.length + 1)
+    .split('/')
+    .filter(Boolean)
+  const method = request.method
+  if (method !== 'GET' && !sameOrigin(request, url))
+    return new Response('Forbidden', { status: 403 })
+  const me = await who(request)
+  if (me === null) return json({ errorMessage: 'Not signed in' }, 401)
+
+  if (parts.length === 0) {
+    if (method === 'GET') return list(sql, me.accountId)
+    if (method === 'POST') return open(request, sql, me, rooms, now)
+    return null
+  }
+  if (parts.length === 1 && parts[0] === 'join' && method === 'POST')
+    return join(request, sql, me, rooms, now)
+
+  const [id = '', sub, accountId] = parts
+  if (!ID.test(id)) return json({ errorMessage: 'No such table' }, 404)
+  const row = await sql.first<Row>('select * from live_tables where id = ?', id)
+  if (!row) return json({ errorMessage: 'No such table' }, 404)
+  const isGm = row.owner_id === me.accountId
+
+  if (sub === undefined && method === 'DELETE') {
+    if (isGm) {
+      await sql.run('delete from table_seats where table_id = ?', id)
+      await sql.run('delete from live_tables where id = ?', id)
+      await rooms(id).close()
+    } else {
+      await sql.run(
+        'delete from table_seats where table_id = ? and account_id = ?',
+        id,
+        me.accountId,
+      )
+      await rooms(id).unseat(me.accountId)
+    }
+    return new Response(null, { status: 204, headers: noStore })
+  }
+  if (sub === 'invite' && accountId === undefined && method === 'POST') {
+    if (!isGm) return json({ errorMessage: 'Only the GM can do that' }, 403)
+    const invite = randomToken(18)
+    await sql.run('update live_tables set invite = ? where id = ?', invite, id)
+    return json(info({ ...row, invite }, me.accountId))
+  }
+  if (sub === 'seats' && accountId !== undefined && method === 'DELETE') {
+    if (!isGm) return json({ errorMessage: 'Only the GM can do that' }, 403)
+    await sql.run('delete from table_seats where table_id = ? and account_id = ?', id, accountId)
+    await rooms(id).unseat(accountId)
+    return new Response(null, { status: 204, headers: noStore })
+  }
+  return null
+}
+
+async function list(sql: Sql, me: string): Promise<Response> {
+  const rows = await sql.all<Row>(
+    `select t.* from live_tables t where t.owner_id = ?
+     union
+     select t.* from live_tables t join table_seats s on s.table_id = t.id where s.account_id = ?
+     order by name`,
+    me,
+    me,
+  )
+  return json({ tables: rows.map((r) => info(r, me)) })
+}
+
+async function body(request: Request): Promise<Record<string, unknown> | null> {
+  const text = await request.text()
+  if (text.length > 32 * 1024) return null
+  try {
+    const x = JSON.parse(text)
+    return x !== null && typeof x === 'object' && !Array.isArray(x) ? x : null
+  } catch {
+    return null
+  }
+}
+
+async function open(
+  request: Request,
+  sql: Sql,
+  me: Identity,
+  rooms: TableRooms,
+  now: number,
+): Promise<Response> {
+  const b = await body(request)
+  const campaignId = b?.campaignId
+  if (typeof campaignId !== 'string' || !CAMPAIGN_ID.test(campaignId))
+    return json({ errorMessage: 'Not a campaign' }, 400)
+  const name = typeof b?.name === 'string' ? b.name.slice(0, MAX_NAME) : ''
+  // The table starts from the GM's own Fear and countdowns, checked as a socket's would be.
+  const fear = readClientMessage(JSON.stringify({ type: 'fear', fear: b?.fear }))
+  const countdowns = readClientMessage(
+    JSON.stringify({ type: 'countdowns', countdowns: b?.countdowns ?? [] }),
+  )
+  if (fear?.type !== 'fear' || countdowns?.type !== 'countdowns')
+    return json({ errorMessage: 'Not a campaign' }, 400)
+
+  let row = await sql.first<Row>(
+    'select * from live_tables where owner_id = ? and campaign_id = ?',
+    me.accountId,
+    campaignId,
+  )
+  if (!row) {
+    const count = await sql.first<{ n: number }>(
+      'select count(*) as n from live_tables where owner_id = ?',
+      me.accountId,
+    )
+    if ((count?.n ?? 0) >= MAX_TABLES)
+      return json({ errorMessage: `An account runs ${MAX_TABLES} tables at most` }, 409)
+    row = {
+      id: newId(),
+      owner_id: me.accountId,
+      campaign_id: campaignId,
+      invite: randomToken(18),
+      name,
+      gm_name: nameOf(me),
+    }
+    await sql.run(
+      `insert into live_tables (id, owner_id, campaign_id, invite, name, gm_name, created_at)
+       values (?, ?, ?, ?, ?, ?, ?)`,
+      row.id,
+      row.owner_id,
+      row.campaign_id,
+      row.invite,
+      row.name,
+      row.gm_name,
+      now,
+    )
+  } else {
+    row = { ...row, name, gm_name: nameOf(me) }
+    await sql.run(
+      'update live_tables set name = ?, gm_name = ? where id = ?',
+      name,
+      row.gm_name,
+      row.id,
+    )
+  }
+  await rooms(row.id).open({
+    id: row.id,
+    gm: { accountId: me.accountId, name: row.gm_name },
+    name,
+    fear: fear.fear,
+    countdowns: countdowns.countdowns,
+  })
+  return json(info(row, me.accountId))
+}
+
+async function join(
+  request: Request,
+  sql: Sql,
+  me: Identity,
+  rooms: TableRooms,
+  now: number,
+): Promise<Response> {
+  const invite = (await body(request))?.invite
+  if (typeof invite !== 'string' || !INVITE.test(invite))
+    return json({ errorMessage: 'That invite is not valid' }, 404)
+  const row = await sql.first<Row>('select * from live_tables where invite = ?', invite)
+  if (!row) return json({ errorMessage: 'That invite is not valid any more' }, 404)
+  if (row.owner_id === me.accountId) return json(info(row, me.accountId))
+  const seated = await sql.first(
+    'select 1 from table_seats where table_id = ? and account_id = ?',
+    row.id,
+    me.accountId,
+  )
+  if (!seated) {
+    const count = await sql.first<{ n: number }>(
+      'select count(*) as n from table_seats where table_id = ?',
+      row.id,
+    )
+    if ((count?.n ?? 0) >= MAX_SEATS)
+      return json({ errorMessage: `A table seats ${MAX_SEATS} players at most` }, 409)
+    await sql.run(
+      'insert into table_seats (table_id, account_id, joined_at) values (?, ?, ?)',
+      row.id,
+      me.accountId,
+      now,
+    )
+  }
+  await rooms(row.id).seat({ accountId: me.accountId, name: nameOf(me) })
+  return json(info(row, me.accountId))
+}
+
+/** `/api/tables/<id>/socket/`: the table id, or null for any other path. */
+export function socketTableId(pathname: string): string | null {
+  const m = /^\/api\/tables\/([a-z0-9]{8,40})\/socket\/?$/.exec(pathname)
+  return m?.[1] ?? null
+}
+
+/**
+ * The GM's or a seated player's socket to the table's room; anyone else, or
+ * another site's page, a 403. The one place the Worker decides who may connect.
+ */
+export async function tableSocket(
+  request: Request,
+  id: string,
+  sql: Sql,
+  who: (request: Request) => Promise<Identity | null>,
+  rooms: TableRooms,
+): Promise<Response> {
+  if (request.headers.get('upgrade') !== 'websocket') return new Response(null, { status: 426 })
+  // A browser always sends Origin on a WebSocket: another site's page cannot ride the cookie.
+  if (!sameOrigin(request)) return new Response(null, { status: 403 })
+  const me = await who(request)
+  if (me === null) return new Response(null, { status: 403 })
+  const allowed = await sql.first(
+    `select 1 from live_tables where id = ? and owner_id = ?
+     union select 1 from table_seats where table_id = ? and account_id = ?`,
+    id,
+    me.accountId,
+    id,
+    me.accountId,
+  )
+  if (!allowed) return new Response(null, { status: 403 })
+  const headers = new Headers(request.headers)
+  headers.set(ACCOUNT_HEADER, me.accountId)
+  return rooms(id).fetch(new Request(request, { headers }))
+}
+
+/** What an account's deletion takes from tables: the ones it runs close, its seats go. */
+export async function forgetTables(sql: Sql, accountId: string, rooms: TableRooms): Promise<void> {
+  const owned = await sql.all<{ id: string }>(
+    'select id from live_tables where owner_id = ?',
+    accountId,
+  )
+  const seats = await sql.all<{ table_id: string }>(
+    'select table_id from table_seats where account_id = ?',
+    accountId,
+  )
+  for (const t of owned) await rooms(t.id).close()
+  for (const s of seats) await rooms(s.table_id).unseat(accountId)
+}
