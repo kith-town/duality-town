@@ -1,16 +1,22 @@
-/* The creation wizard. One frame for every page, and nothing in it moves when a
-   choice is made: a one-line band of the character's numbers, the rail of pages,
-   the work area (the only part that scrolls) and a detail pane of fixed size.
+/* The creation wizard. One frame, the same size on every page and at every
+   width: the band of the character's numbers across its top, the rail of pages,
+   the page's title, the work area (the only part that scrolls) and Back and Next
+   along its foot. Pages, lists and cards change inside it; the frame never does.
    Every choice is a row of the same selection matrix (.mx). */
 
 .wz {
   --wz-top: 13rem;
   --wz-gap: 0.6rem;
+  --wz-pad: 0.75rem;
+  --wz-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
   display: flex;
   flex-direction: column;
-  gap: var(--wz-gap);
   height: calc(100dvh - var(--wz-top) - 0.75rem);
   min-height: 30rem;
+  border: 2px solid var(--plum);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+  overflow: hidden;
 }
 
 /* ---- The band: name, then the numbers ---- */
@@ -21,7 +27,6 @@
   gap: 0.5rem;
   min-height: 46px;
   padding: 0.25rem 0.5rem;
-  border-radius: var(--radius);
   background: var(--plum);
   color: var(--paper-raised);
 }
@@ -129,15 +134,11 @@
   min-height: 0;
   display: grid;
   grid-template-columns: 11rem minmax(0, 1fr);
-  gap: var(--wz-gap);
 }
 .wz-rail {
-  align-self: start;
-  max-height: 100%;
   overflow: auto;
-  border: 2px solid var(--plum);
-  border-radius: var(--radius);
-  background: var(--paper-raised);
+  border-right: 1px solid var(--rule);
+  background: var(--paper);
 }
 .wz-rail-group + .wz-rail-group {
   border-top: 1px solid var(--rule);
@@ -159,6 +160,10 @@
   border-left: 4px solid transparent;
   color: var(--ink);
   text-decoration: none;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
 }
 .wz-rail-group.split .wz-rail-step {
   padding-block: 0.16rem;
@@ -221,12 +226,6 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
-  gap: var(--wz-gap);
-}
-/* Back and Next keep one place, under the right end of the work area. */
-.wz-work .wz-nav {
-  justify-self: end;
-  width: clamp(19rem, 30%, 27rem);
 }
 .wz-main {
   grid-row: 1;
@@ -234,14 +233,16 @@
   display: flex;
   flex-direction: column;
 }
-/* The same height on every page, so the first row never starts higher or lower. */
+/* The same height on every page, and in a list or one entry of it, so the
+   first row never starts higher or lower and the title never moves. */
 .wz-head {
   flex: none;
   display: flex;
   align-items: center;
   gap: 0.2rem 0.75rem;
-  height: 2.2rem;
-  margin-bottom: 0.3rem;
+  height: 2.9rem;
+  padding: 0 var(--wz-pad);
+  border-bottom: 1px solid var(--rule);
 }
 .wz-head h1:focus {
   outline: none;
@@ -250,6 +251,10 @@
   margin: 0;
   font-size: 1.25rem;
   white-space: nowrap;
+}
+.wz-head p,
+.wz-back {
+  animation: wz-fade 200ms ease both;
 }
 .wz-head p {
   flex: 1;
@@ -282,13 +287,41 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
+  overscroll-behavior: contain;
   scrollbar-gutter: stable;
-  border: 2px solid var(--plum);
-  border-radius: var(--radius);
-  background: var(--paper-raised);
+  /* A new page, or an entry opened or closed, fades in where the last one was. */
+  animation: wz-fade 200ms ease both;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: wz-in 260ms var(--wz-ease) both;
+  }
 }
 .wz-scroll > :not(.mx, .wz-aside, .wz-view-body) {
   margin: 0.6rem 0.7rem;
+}
+/* On a narrow frame the page's line of rule and its tools leave the title row
+   and open the list, so the title row is one height on every page. */
+.wz-lead {
+  display: none;
+}
+.wz-lead > p {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+.wz-lead .wz-tools {
+  flex-wrap: wrap;
+}
+@keyframes wz-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes wz-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
 }
 .wz-scroll > .mx + .mx {
   border-top: 2px solid var(--plum);
@@ -393,16 +426,33 @@
   padding-left: 1.1rem;
 }
 
+/* Back and Next along the frame's foot. Each keeps its width on every page, so
+   Next is always under the same finger, whatever the next page is called. */
 .wz-nav {
-  display: flex;
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr) 14rem;
   align-items: center;
   gap: 0.5rem;
+  padding: 0.45rem var(--wz-pad);
+  border-top: 1px solid var(--rule);
+  background: var(--paper-raised);
 }
-.wz-nav .btn:last-child {
-  flex: 1;
+.wz-nav .btn,
+.wz-back {
+  gap: 0.3em;
+}
+.wz-nav .btn {
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wz-nav > :last-child {
+  grid-column: 3;
 }
 .wz-nav-sum {
-  display: none;
+  visibility: hidden;
 }
 /* ---- The selection matrix ---- */
 .mx {
@@ -464,6 +514,9 @@
   min-height: 1.5rem;
   border-left: 4px solid transparent;
   border-top: 1px solid var(--rule);
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease;
 }
 .mx-row.pickable {
   cursor: pointer;
@@ -663,6 +716,10 @@
   background: var(--paper-raised);
   text-align: left;
   cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
 }
 .mx-cell:hover:not(:disabled) {
   border-color: var(--plum);
@@ -831,6 +888,12 @@
   font-size: 0.84rem;
   box-shadow: 0 6px 18px rgb(36 26 51 / 0.35);
 }
+.wz-toast:not(.empty) {
+  animation: wz-fade 200ms ease both;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: wz-in 240ms var(--wz-ease) both;
+  }
+}
 .wz-toast.empty {
   display: none;
 }
@@ -885,25 +948,36 @@
   }
 }
 
-/* ---- Up to 1100px: the page scrolls, the rail is a strip, the detail pane is a
-   sheet opened from a row, Back and Next sit in a bar at the foot ---- */
+/* ---- Up to 1100px: the same frame, with the rail as a strip under the band
+   and the page's line of rule moved down into its list ---- */
 @media (max-width: 1100px) {
-  body:has(.wz) {
-    padding-bottom: 3.6rem;
-  }
   .wz {
-    height: auto;
-    min-height: 0;
+    --wz-pad: 0.55rem;
+    min-height: 28rem;
   }
   .wz-body {
-    display: block;
+    display: flex;
+    flex-direction: column;
   }
   .wz-rail {
+    flex: none;
     display: flex;
     max-width: 100%;
-    margin-bottom: var(--wz-gap);
     overflow-x: auto;
+    overflow-y: hidden;
     scrollbar-width: none;
+    border-right: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .wz-work {
+    flex: 1;
+  }
+  .wz-head > :is(p, .wz-tools) {
+    display: none;
+  }
+  .wz-scroll > .wz-lead {
+    display: grid;
+    gap: 0.45rem;
   }
   .wz-rail-group {
     display: flex;
@@ -941,49 +1015,25 @@
   .wz .short {
     display: inline;
   }
-  .wz-work {
-    display: block;
-  }
   .wz-head {
-    height: auto;
-    flex-wrap: wrap;
+    height: 2.75rem;
+    gap: 0.5rem;
   }
-  .wz-head p {
-    flex: 1 1 60%;
-    display: block;
-  }
-  .wz-tools {
-    flex: 1 1 100%;
-    flex-wrap: wrap;
-    gap: 0.3rem;
-  }
-  .wz-tools .facets {
-    flex-wrap: wrap;
-  }
-  .wz-scroll {
-    overflow: visible;
-  }
-  .mx-head {
-    top: 0;
-  }
-  .wz-nav {
-    position: fixed;
-    inset: auto 0 0 0;
-    z-index: 20;
-    padding: 0.4rem 0.6rem calc(0.4rem + env(safe-area-inset-bottom));
-    border-top: 2px solid var(--plum);
-    background: var(--paper-raised);
-  }
-  .wz-nav .btn:last-child {
-    flex: none;
-  }
-  .wz-nav-gap {
-    width: 2.5rem;
-  }
-  .wz-nav-sum {
-    display: block;
+  .wz-head h1 {
     flex: 1;
     min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .wz-nav {
+    grid-template-columns: 2.75rem minmax(0, 1fr) 9.5rem;
+    padding-bottom: calc(0.45rem + env(safe-area-inset-bottom));
+  }
+  .wz-nav-word {
+    display: none;
+  }
+  .wz-nav-sum {
+    visibility: visible;
     font-size: 0.78rem;
     font-weight: 600;
     color: var(--ink-muted);
@@ -994,7 +1044,7 @@
   .wz-toast {
     left: 0.5rem;
     right: 0.5rem;
-    bottom: 4.2rem;
+    bottom: 4.6rem;
     translate: none;
     max-width: none;
   }
@@ -1050,16 +1100,6 @@
   }
   .wz-head h1 {
     font-size: 1.15rem;
-  }
-  .wz-head p {
-    flex-basis: 100%;
-    order: 3;
-  }
-  .wz-tools {
-    order: 4;
-  }
-  .wz-nav-word {
-    display: none;
   }
 
   /* The name on a line, its numbers on the next, text beneath (cut short),
@@ -1199,16 +1239,6 @@
   color: var(--teal);
   cursor: default;
 }
-/* A view is the page itself: no frame around it. */
-.wz-scroll.wz-reading {
-  border: 0;
-  border-radius: 0;
-  background: none;
-}
-.wz-reading .wz-view-body {
-  margin-top: 0.3rem;
-  padding-inline: 0;
-}
 .wz-view-body {
   display: grid;
   gap: 0.6rem;
@@ -1231,8 +1261,29 @@
   max-width: 62rem;
   margin-inline: auto;
 }
-.wz-view > .wz-view-col:first-child {
+.wz-view > :is(.wz-class-card, .wz-subs-head) {
   grid-column: 1 / -1;
+}
+.wz-subs-head {
+  margin: 0.2rem 0 -0.4rem;
+}
+/* What the page says about a card, inside the card, under its rules. */
+.pcard-note {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+  padding-top: 0.45rem;
+  border-top: 1px dashed var(--rule);
+}
+.pcard-note > * {
+  margin: 0;
+}
+.pcard .wz-sets {
+  margin: 0 0 0.45rem;
+}
+.pcard-foot .wz-select {
+  min-height: 30px;
+  margin-block: 0.15rem;
 }
 .wz-view-col {
   display: grid;
@@ -1288,10 +1339,6 @@
   .wz-view {
     grid-template-columns: minmax(0, 1fr);
   }
-  .wz-work .wz-nav {
-    justify-self: stretch;
-    width: auto;
-  }
   .wz-view-body {
     padding: 0 0.6rem;
   }
@@ -1317,12 +1364,26 @@
   color: var(--ink-muted);
 }
 
-/* The class card, with its starting numbers and domains to its right. */
+/* Inside the class card: its rules, with its starting numbers and domains to their right. */
 .wz-class-top {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: 0.9rem;
   align-items: start;
+}
+.wz-class-side {
+  padding-left: 0.9rem;
+  border-left: 1px solid var(--rule);
+}
+.wz-class-side > .wz-sub {
+  margin: 0.2rem 0 0;
+}
+@media (max-width: 1100px) {
+  .wz-class-side {
+    padding: 0.6rem 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
 }
 @media (max-width: 1100px) {
   .wz-class-top {

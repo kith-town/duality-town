@@ -307,6 +307,27 @@ type Inspect = {
   choose?: { label: string; run: () => void }
 }
 
+/** The entry being read: whether it can be taken, and how. */
+const Choice = createContext<Pick<Inspect, 'choose' | 'status'>>({})
+
+/** Select, or Selected, for the entry being read: it sits in that entry's card, with the rest of it. */
+function Chooser() {
+  const { choose, status } = useContext(Choice)
+  if (choose)
+    return (
+      <button type="button" className="btn wz-select" onClick={choose.run}>
+        {choose.label}
+      </button>
+    )
+  if (status === 'chosen')
+    return (
+      <span className="btn wz-select on" role="status">
+        Selected ✓
+      </span>
+    )
+  return null
+}
+
 /**
  * A page is one thing to look at: its index (a title, a line of rule and the
  * list, which scrolls on its own), or one entry of that list read in full, with
@@ -368,49 +389,45 @@ function PageFrame({
     return () => window.removeEventListener('keydown', key)
   }, [viewing, shut])
   if (!f) return null
+  // The title keeps its place whether the index or one entry is shown; only what is under it changes.
   return (
     <div className="wz-work">
       <section className="wz-main" aria-label={viewing ? (insp.title ?? insp.kind) : title}>
-        {viewing ? (
-          <header className="wz-head">
+        <header className="wz-head">
+          <h1 ref={heading} tabIndex={-1}>
+            {title}
+          </h1>
+          {viewing ? (
             <button
               type="button"
               className="btn ghost wz-back"
               ref={back}
               onClick={() => shut?.(null)}
             >
-              ‹ Back
+              ‹ Back<span className="long">to the list</span>
             </button>
-            <h1>{insp.title ?? insp.kind}</h1>
-            <p>{insp.kind}</p>
-            <div className="wz-tools">
-              {insp.choose ? (
-                <button type="button" className="btn wz-select" onClick={insp.choose.run}>
-                  {insp.choose.label}
-                </button>
-              ) : (
-                insp.status === 'chosen' && (
-                  <span className="btn wz-select on" role="status">
-                    Selected ✓
-                  </span>
-                )
-              )}
-            </div>
-          </header>
-        ) : (
-          <header className="wz-head">
-            <h1 ref={heading} tabIndex={-1}>
-              {title}
-            </h1>
-            <p>{rule}</p>
-            {tools && <div className="wz-tools">{tools}</div>}
-          </header>
-        )}
-        <div className={viewing ? 'wz-scroll wz-reading' : 'wz-scroll'} ref={scroll}>
-          {viewing ? (
-            <div className="wz-view-body">{insp.body}</div>
           ) : (
             <>
+              <p className="wz-rule">{rule}</p>
+              {tools && <div className="wz-tools">{tools}</div>}
+            </>
+          )}
+        </header>
+        <div
+          key={viewing ? `view:${peek?.peek}` : 'index'}
+          className={viewing ? 'wz-scroll wz-reading' : 'wz-scroll'}
+          ref={scroll}
+        >
+          {viewing ? (
+            <Choice.Provider value={{ choose: insp.choose, status: insp.status }}>
+              <div className="wz-view-body">{insp.body}</div>
+            </Choice.Provider>
+          ) : (
+            <>
+              <div className="wz-lead">
+                <p>{rule}</p>
+                {tools && <div className="wz-tools">{tools}</div>}
+              </div>
               {children}
               {(aside || f.notes.length > 0) && (
                 <div className="wz-aside">
@@ -1057,23 +1074,29 @@ function ClassStep({ c, d, set: _set }: StepProps) {
               },
           body: (
             <div className="wz-view">
-              <div className="wz-view-col">
-                {c.levels.length > 0 && !chosen && (
-                  <p className="notice inline" role="status">
-                    {asking
-                      ? 'Select again to confirm: every level above 1 and its cards will be lost.'
-                      : `This character is level ${d.level}. A different class takes them back to level 1.`}
-                  </p>
-                )}
-                {atStake && c.class && (
-                  <p className="wz-warn">
-                    Changing class leaves behind your class item, your story answers and any domain
-                    card the {cls.name} cannot use. You can undo it.
-                  </p>
-                )}
-                <div className="wz-class-top">
-                  <ClassCard cls={cls} />
-                  <div className="wz-view-col">
+              <ClassCard
+                cls={cls}
+                note={
+                  (c.levels.length > 0 && !chosen) || (atStake && c.class) ? (
+                    <>
+                      {c.levels.length > 0 && !chosen && (
+                        <p className="notice inline" role="status">
+                          {asking
+                            ? 'Select again to confirm: every level above 1 and its cards will be lost.'
+                            : `This character is level ${d.level}. A different class takes them back to level 1.`}
+                        </p>
+                      )}
+                      {atStake && c.class && (
+                        <p className="wz-warn">
+                          Changing class leaves behind your class item, your story answers and any
+                          domain card the {cls.name} cannot use. You can undo it.
+                        </p>
+                      )}
+                    </>
+                  ) : undefined
+                }
+                side={
+                  <>
                     <Sets
                       items={[
                         ['Evasion', cls.startingEvasion],
@@ -1082,9 +1105,9 @@ function ClassStep({ c, d, set: _set }: StepProps) {
                         ['Hope', START_HOPE],
                       ]}
                     />
-                    <h2 className="wz-sub">
+                    <h4 className="wz-sub">
                       Domains <small>where your cards come from</small>
-                    </h2>
+                    </h4>
                     {cls.domains.map((x) => (
                       <p key={x} className="wz-prose wz-domain">
                         <DomainIcon domain={x} /> <Md inline text={DOMAIN_GLOSS[x] ?? cap(x)} />
@@ -1094,49 +1117,49 @@ function ClassStep({ c, d, set: _set }: StepProps) {
                       <summary>About the {cls.name}</summary>
                       <p>{cls.description}</p>
                     </details>
-                  </div>
-                </div>
-              </div>
+                  </>
+                }
+                foot={<Chooser />}
+              />
+              <h2 className="wz-sub wz-subs-head">
+                Subclass <small>choose one</small>
+              </h2>
               {subs.map((s) => {
                 const on = chosen && c.subclass === s.slug
                 return (
-                  <div key={s.slug} className="wz-view-col">
-                    <h2 className="wz-sub">
-                      Subclass <small>choose one</small>
-                    </h2>
-                    <PlayCard
-                      color={`var(--domain-${cls.domains[0]})`}
-                      color2={`var(--domain-${cls.domains[1] ?? cls.domains[0]})`}
-                      banner={{ label: 'Stage', value: 'I' }}
-                      name={s.name}
-                      href={`/subclasses/${s.slug}/`}
-                      type="Subclass · Foundation"
-                      badge={
-                        s.spellcastTrait ? (
-                          <span className="wz-labelled">
-                            <small>Spellcast</small>
-                            {cap(s.spellcastTrait)}
-                          </span>
-                        ) : undefined
-                      }
-                      badgeTitle="Spellcast trait"
-                      page={s.source.page}
-                      on={on}
-                      foot={
-                        <button
-                          type="button"
-                          className={on ? 'mini on' : 'mini'}
-                          aria-pressed={on}
-                          onClick={() => take(cls.slug, s.slug)}
-                        >
-                          {on ? 'Selected ✓' : `Select ${s.name}`}
-                        </button>
-                      }
-                    >
-                      <p className="flavour">{s.description}</p>
-                      <Features list={s.foundation} />
-                    </PlayCard>
-                  </div>
+                  <PlayCard
+                    key={s.slug}
+                    color={`var(--domain-${cls.domains[0]})`}
+                    color2={`var(--domain-${cls.domains[1] ?? cls.domains[0]})`}
+                    banner={{ label: 'Stage', value: 'I' }}
+                    name={s.name}
+                    href={`/subclasses/${s.slug}/`}
+                    type="Subclass · Foundation"
+                    badge={
+                      s.spellcastTrait ? (
+                        <span className="wz-labelled">
+                          <small>Spellcast</small>
+                          {cap(s.spellcastTrait)}
+                        </span>
+                      ) : undefined
+                    }
+                    badgeTitle="Spellcast trait"
+                    page={s.source.page}
+                    on={on}
+                    foot={
+                      <button
+                        type="button"
+                        className={on ? 'mini on' : 'mini'}
+                        aria-pressed={on}
+                        onClick={() => take(cls.slug, s.slug)}
+                      >
+                        {on ? 'Selected ✓' : `Select ${s.name}`}
+                      </button>
+                    }
+                  >
+                    <p className="flavour">{s.description}</p>
+                    <Features list={s.foundation} />
+                  </PlayCard>
                 )
               })}
             </div>
@@ -1163,30 +1186,47 @@ function ClassStep({ c, d, set: _set }: StepProps) {
   )
 }
 
-function ClassCard({ cls }: { cls: Class }) {
+/** A class in full: its rules on the left, what it starts you with on the right, Select at its foot. */
+function ClassCard({
+  cls,
+  side,
+  note,
+  foot,
+}: {
+  cls: Class
+  side: ReactNode
+  note?: ReactNode
+  foot?: ReactNode
+}) {
   return (
-    <>
-      <PlayCard
-        color={`var(--domain-${cls.domains[0]})`}
-        color2={`var(--domain-${cls.domains[1] ?? cls.domains[0]})`}
-        icons={cls.domains}
-        name={cls.name}
-        href={`/classes/${cls.slug}/`}
-        type={`Class · ${cls.domains.map(cap).join(' and ')}`}
-        page={cls.source.page}
-      >
-        <div className="hopebox">
-          <span className="hopebox-label">
-            <Mark kind="hope" on /> Hope feature
-          </span>
-          <Features list={[cls.hopeFeature]} />
+    <PlayCard
+      className="wz-class-card"
+      color={`var(--domain-${cls.domains[0]})`}
+      color2={`var(--domain-${cls.domains[1] ?? cls.domains[0]})`}
+      icons={cls.domains}
+      name={cls.name}
+      href={`/classes/${cls.slug}/`}
+      type={`Class · ${cls.domains.map(cap).join(' and ')}`}
+      page={cls.source.page}
+      note={note}
+      foot={foot}
+    >
+      <div className="wz-class-top">
+        <div className="wz-view-col">
+          <div className="hopebox">
+            <span className="hopebox-label">
+              <Mark kind="hope" on /> Hope feature
+            </span>
+            <Features list={[cls.hopeFeature]} />
+          </div>
+          <Features list={cls.classFeatures} />
+          <p className="item-line">
+            <b>Class item.</b> {cls.classItems}.
+          </p>
         </div>
-        <Features list={cls.classFeatures} />
-        <p className="item-line">
-          <b>Class item.</b> {cls.classItems}.
-        </p>
-      </PlayCard>
-    </>
+        <div className="wz-view-col wz-class-side">{side}</div>
+      </div>
+    </PlayCard>
   )
 }
 
@@ -1293,12 +1333,16 @@ function AncestryStep({ c, d, set }: StepProps) {
                   >
                     Second only
                   </button>
+                  <Chooser />
                 </>
               }
             >
               <Features list={shown.features} from={['First', 'Second']} />
+              <details className="wz-more">
+                <summary>About the {shown.name}</summary>
+                <p>{shown.description}</p>
+              </details>
             </PlayCard>
-            <p className="wz-prose">{shown.description}</p>
           </>
         ) : d.ancestryFeatures.length ? (
           <>
@@ -1313,13 +1357,13 @@ function AncestryStep({ c, d, set }: StepProps) {
                 list={d.ancestryFeatures}
                 from={mixed ? d.ancestries.map((x) => x.name) : undefined}
               />
+              {d.ancestries.map((a) => (
+                <details key={a.slug} className="wz-more" open={!mixed}>
+                  <summary>About the {a.name}</summary>
+                  <p>{find.ancestry(a.slug)?.description}</p>
+                </details>
+              ))}
             </PlayCard>
-            {d.ancestries.map((a) => (
-              <details key={a.slug} className="wz-more" open={!mixed}>
-                <summary>About the {a.name}</summary>
-                <p>{find.ancestry(a.slug)?.description}</p>
-              </details>
-            ))}
           </>
         ) : null,
       }}
@@ -1378,13 +1422,17 @@ function CommunityStep({ c, set }: StepProps) {
               href={`/communities/${shown.slug}/`}
               type="Community"
               page={shown.source.page}
+              foot={<Chooser />}
             >
               <Features list={shown.features} />
               <p className="item-line">
                 <b>Often:</b> {shown.adjectives.join(', ')}.
               </p>
+              <details className="wz-more">
+                <summary>About the {shown.name}</summary>
+                <p>{shown.description}</p>
+              </details>
             </PlayCard>
-            <p className="wz-prose">{shown.description}</p>
           </>
         ) : null,
       }}
@@ -1742,11 +1790,11 @@ function WeaponStep({ c, d, set, slot }: StepProps & { slot: 'primary' | 'second
   const chosen = !!sw && (shownUnarmed ? held === UNARMED : shownW?.slug === held)
   const unset = TRAITS.every((t) => c.traits[t] === null)
   const { sug, apply } = useSuggested(c)
-  // The trait the held weapon attacks with, when the suggested spread would raise it.
+  // The trait the weapon being read attacks with, when the suggested spread would raise it.
+  // It shows before Select as after, so selecting never pushes the card's foot down.
+  const readW = shownW ?? find.weapon(held)
   const heldTrait = TRAITS.find(
-    (t) =>
-      t ===
-      (find.weapon(held)?.trait === 'spellcast' ? d.spellcastTrait : find.weapon(held)?.trait),
+    (t) => t === (readW?.trait === 'spellcast' ? d.spellcastTrait : readW?.trait),
   )
   const behind =
     primary && heldTrait && (c.traits[heldTrait] ?? 0) < sug.traits[heldTrait] ? heldTrait : null
@@ -1773,27 +1821,31 @@ function WeaponStep({ c, d, set, slot }: StepProps & { slot: 'primary' | 'second
             : undefined,
         body: sw ? (
           <>
-            <WeaponSlot slot={primary ? 'Primary' : 'Secondary'} w={sw} d={d} />
-            {unset ? (
-              <p className="wz-prose">
-                Your traits are not assigned yet, so no attack modifier shows. A weapon attacks with
-                the trait it names.
-              </p>
-            ) : (
-              chosen &&
-              behind && (
-                <div className="wz-hint">
+            <WeaponSlot
+              slot={primary ? 'Primary' : 'Secondary'}
+              w={sw}
+              d={d}
+              foot={<Chooser />}
+              note={
+                unset ? (
                   <p className="wz-prose">
-                    This weapon attacks with {cap(behind)}, where you have{' '}
-                    {signed(c.traits[behind] ?? 0)}. The suggested spread would make it{' '}
-                    {signed(sug.traits[behind])}.
+                    Your traits are not assigned yet, so no attack modifier shows. A weapon attacks
+                    with the trait it names.
                   </p>
-                  <button type="button" className="mini" onClick={apply}>
-                    Use suggested traits
-                  </button>
-                </div>
-              )
-            )}
+                ) : behind ? (
+                  <div className="wz-hint">
+                    <p className="wz-prose">
+                      This weapon attacks with {cap(behind)}, where you have{' '}
+                      {signed(c.traits[behind] ?? 0)}. The suggested spread would make it{' '}
+                      {signed(sug.traits[behind])}.
+                    </p>
+                    <button type="button" className="mini" onClick={apply}>
+                      Use suggested traits
+                    </button>
+                  </div>
+                ) : undefined
+              }
+            />
           </>
         ) : null,
       }}
@@ -1904,7 +1956,37 @@ function ArmorStep({ c, d, set }: StepProps) {
               }
             : undefined,
         body: w ? (
-          <>
+          <PlayCard
+            className="item"
+            color="var(--kind-armor)"
+            glyph="armor"
+            banner={shown ? { label: 'Tier', value: shown.tier } : undefined}
+            name={shown?.name ?? 'Unarmored'}
+            href={shown ? `/armor/${shown.slug}/` : undefined}
+            type={
+              shown
+                ? `Armor · Base ${shown.thresholds.major} / ${shown.thresholds.severe}`
+                : 'No armor'
+            }
+            badge={
+              shown ? (
+                <>
+                  {shown.baseScore}
+                  <Mark kind="armor" on />
+                </>
+              ) : undefined
+            }
+            badgeTitle="Base Armor Score"
+            page={shown?.source.page}
+            note={
+              <p className="wz-prose">
+                The numbers at the top are yours with this armor on. Damage at or above <b>Major</b>{' '}
+                marks 2 Hit Points; at or above <b>Severe</b>, 3; below Major, 1. Your{' '}
+                <b>Armor Score</b> is how many Armor Slots you have: mark one to take 1 fewer.
+              </p>
+            }
+            foot={<Chooser />}
+          >
             <dl className="wz-sets">
               {(
                 [
@@ -1925,23 +2007,7 @@ function ArmorStep({ c, d, set }: StepProps) {
               ))}
             </dl>
             {shown ? (
-              <PlayCard
-                className="item"
-                color="var(--kind-armor)"
-                glyph="armor"
-                banner={{ label: 'Tier', value: shown.tier }}
-                name={shown.name}
-                href={`/armor/${shown.slug}/`}
-                type={`Armor · Base ${shown.thresholds.major} / ${shown.thresholds.severe}`}
-                badge={
-                  <>
-                    {shown.baseScore}
-                    <Mark kind="armor" on />
-                  </>
-                }
-                badgeTitle="Base Armor Score"
-                page={shown.source.page}
-              >
+              <>
                 <p className="item-line">
                   Base thresholds{' '}
                   <b>
@@ -1954,19 +2020,14 @@ function ArmorStep({ c, d, set }: StepProps) {
                     <b>{shown.feature.name}.</b> {shown.feature.text}
                   </div>
                 )}
-              </PlayCard>
+              </>
             ) : (
-              <p className="wz-prose">
+              <p className="item-line">
                 Unarmored, your Major threshold is your level and your Severe threshold is twice
                 your level.
               </p>
             )}
-            <p className="wz-prose">
-              The numbers above are yours with this armor on. Damage at or above <b>Major</b> marks
-              2 Hit Points; at or above <b>Severe</b>, 3; below Major, 1. Your <b>Armor Score</b> is
-              how many Armor Slots you have: mark one to take 1 fewer.
-            </p>
-          </>
+          </PlayCard>
         ) : null,
       }}
     >
@@ -2186,12 +2247,19 @@ function CardsStep({ c, d, set }: StepProps) {
             : undefined,
         body: shown ? (
           <>
-            <HandCard card={shown} on={chosen} />
-            <p className="wz-prose">
-              The number with the bolt is the <b>Recall Cost</b>: the Stress you mark to bring the
-              card back from your vault outside a rest. Both of your first cards start in your
-              loadout.
-            </p>
+            <HandCard
+              card={shown}
+              on={chosen}
+              note={
+                <p className="wz-prose">
+                  The number with the bolt is the <b>Recall Cost</b>: the Stress you mark to bring
+                  the card back from your vault outside a rest. Both of your first cards start in
+                  your loadout.
+                </p>
+              }
+            >
+              <Chooser />
+            </HandCard>
           </>
         ) : null,
       }}

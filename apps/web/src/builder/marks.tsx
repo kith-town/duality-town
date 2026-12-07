@@ -234,6 +234,7 @@ export function PlayCard({
   shut,
   fold,
   action,
+  note,
   foot,
   className,
   children,
@@ -260,6 +261,8 @@ export function PlayCard({
   fold?: () => void
   /** A button in the header, for a card that is its header alone. */
   action?: ReactNode
+  /** What the page says about this card: kept inside the card, under its rules text. */
+  note?: ReactNode
   foot?: ReactNode
   className?: string
   children?: ReactNode
@@ -314,6 +317,7 @@ export function PlayCard({
       {!shut && (
         <div className="pcard-body">
           {children}
+          {note && <div className="pcard-note">{note}</div>}
           {page && !foot && <span className="pcard-src">SRD p.{page}</span>}
         </div>
       )}
@@ -333,6 +337,7 @@ export function HandCard({
   on,
   shut,
   fold,
+  note,
   children,
 }: {
   card: {
@@ -349,6 +354,7 @@ export function HandCard({
   /** Shortform: the header alone, as cards in the vault are until opened. */
   shut?: boolean
   fold?: () => void
+  note?: ReactNode
   children?: ReactNode
 }) {
   return (
@@ -372,6 +378,7 @@ export function HandCard({
       on={on}
       shut={shut}
       fold={fold}
+      note={note}
       foot={children}
     >
       <Md text={card.text} />
