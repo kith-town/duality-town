@@ -245,8 +245,14 @@ export default function Sheet({ c, readOnly = false }: { c: Character; readOnly?
             <a className="btn on-plum-ghost" href={href.build(c.id)}>
               Edit
             </a>
-            <button type="button" className="btn on-plum-ghost" onClick={() => setSharing(true)}>
-              Print and share
+            <button
+              type="button"
+              className="btn on-plum-ghost"
+              aria-label="Print and share"
+              onClick={() => setSharing(true)}
+            >
+              <span className="act-long">Print and share</span>
+              <span className="act-short">Share</span>
             </button>
           </span>
         )}
