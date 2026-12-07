@@ -3178,3 +3178,68 @@ dialog.beast-pick {
   flex-basis: 100%;
   margin: 0;
 }
+
+/* ---- Whitespace: the sheet flows as cards, with no tall empty columns ---- */
+/* Tablet and desktop: gear, the hand of cards and who you are flow down two or
+   three balanced columns in reading order, so a long class column never leaves
+   the others empty beside it. Story and notes still run along the bottom. */
+@media screen and (min-width: 46.01rem) {
+  .sheet-cols {
+    display: block;
+    columns: 3 21rem;
+    column-gap: 0.75rem;
+  }
+  .sheet-cols > .pane:not([data-pane="notes"]) {
+    display: contents;
+  }
+  .sheet-cols > .pane:not([data-pane="notes"]) > * {
+    break-inside: avoid;
+    margin-bottom: 0.5rem;
+  }
+  .sheet-cols .pane-head {
+    break-after: avoid;
+  }
+  .sheet-cols > .pane[data-pane="notes"] {
+    column-span: all;
+    margin-top: 0.25rem;
+  }
+}
+/* Tablet: the six traits as two rows of three, so each name fits beside its Roll. */
+@media screen and (min-width: 46.01rem) and (max-width: 68rem) {
+  .traits {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* A card's foot: its page on the left, its buttons together on the right, also
+   when they wrap. */
+.pcard-foot {
+  justify-content: flex-end;
+}
+/* The name bar's buttons wrap rather than run out of the bar, and a phone says "Share". */
+.sheet-actions {
+  flex-wrap: wrap;
+}
+.act-short {
+  display: none;
+}
+/* The Dice button needs clearance at the foot; the page's own margin gives most of it. */
+.sheet {
+  padding-bottom: 1rem;
+}
+@media (max-width: 46rem) {
+  .act-long {
+    display: none;
+  }
+  .act-short {
+    display: inline;
+  }
+  /* No picture yet: a short "Add artwork" row, not an empty square. */
+  .art-frame.art-empty {
+    aspect-ratio: auto;
+    min-height: 4.5rem;
+  }
+  /* The bar that follows the scroll: two trackers a row, so each keeps 40px buttons. */
+  .quickbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
