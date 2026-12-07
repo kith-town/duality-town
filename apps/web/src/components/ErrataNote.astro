@@ -43,7 +43,7 @@ const notes = errataFor(collection, slug)
   .errata-tag {
     flex: none;
     padding: 0.05rem 0.45rem;
-    border: 1px solid var(--plum);
+    border: 1px solid var(--frame);
     border-radius: 4px;
     font-size: 0.72rem;
     font-weight: 700;
@@ -53,9 +53,8 @@ const notes = errataFor(collection, slug)
     text-decoration: none;
   }
   .errata-tag:hover {
-    /* --band / --on-band come with the dark theme; the fallbacks are today's light values. */
-    background: var(--band, var(--plum));
-    color: var(--on-band, var(--paper-raised));
+    background: var(--band);
+    color: var(--on-band);
   }
   .pending .errata-tag {
     border-color: var(--domain-blade);
