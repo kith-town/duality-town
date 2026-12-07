@@ -6,6 +6,7 @@
  */
 import { useSyncExternalStore } from 'react'
 import { type Character, clampPlay, newCharacter, upgrade } from './character'
+import { forgetLocal } from './portrait'
 
 const KEY = 'duality.characters.v1'
 
@@ -103,6 +104,7 @@ export function updateCharacter(id: string, change: (c: Character) => Character)
 
 export function deleteCharacter(id: string) {
   write(snapshot().filter((c) => c.id !== id))
+  forgetLocal(id)
   tell({ kind: 'delete', id })
 }
 
