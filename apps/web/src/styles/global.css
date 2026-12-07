@@ -1702,7 +1702,6 @@ html[data-card-view="deck"] .by-domain {
 .title-row .backup-tools ~ .btn,
 .roster .title-row .backup-tools ~ .roster-new,
 .roster .title-row .backup-tools ~ .btn,
-.roster .title-row .backup-tools ~ .roster-new,
 .camp-list .title-row .backup-tools ~ .btn {
   margin-left: 0;
 }

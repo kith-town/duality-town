@@ -2,7 +2,8 @@
  * Running an encounter from one screen: Fear, the party's defences, each
  * adversary's HP and Stress, the environment, countdowns.
  */
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Track } from '../builder/marks'
 import { useCharacters } from '../builder/store'
 import { Countdowns } from './CampaignsApp'
@@ -22,6 +23,18 @@ export default function RunView({ c, e }: { c: Campaign; e: Encounter }) {
   const env = findEnvironment(e.environment, c.homebrew)
   const [open, setOpen] = useState<Record<string, boolean>>({})
   const [envShut, setEnvShut] = useState(true)
+  /** Printing (the button or the browser's own Print): every stat block opens for the paper. */
+  const [printing, setPrinting] = useState(false)
+  useEffect(() => {
+    const before = () => flushSync(() => setPrinting(true))
+    const after = () => setPrinting(false)
+    window.addEventListener('beforeprint', before)
+    window.addEventListener('afterprint', after)
+    return () => {
+      window.removeEventListener('beforeprint', before)
+      window.removeEventListener('afterprint', after)
+    }
+  }, [])
   const intensity = INTENSITY.find((i) => i.key === e.intensity)
 
   const setE = (change: (e: Encounter) => Encounter) =>
@@ -65,6 +78,9 @@ export default function RunView({ c, e }: { c: Campaign; e: Encounter }) {
           />
         </div>
         <Bubble value={standing} label="Standing" sub={`of ${table.length}`} />
+        <button type="button" className="btn ghost run-print" onClick={() => window.print()}>
+          Print stat blocks
+        </button>
         <button
           type="button"
           className="btn"
@@ -130,7 +146,7 @@ export default function RunView({ c, e }: { c: Campaign; e: Encounter }) {
                     }
                     partySize={e.partySize}
                     short
-                    shut={!open[t.key]}
+                    shut={!open[t.key] && !printing}
                     fold={() => setOpen((o) => ({ ...o, [t.key]: !o[t.key] }))}
                   />
                   <div className="run-tracks">
@@ -178,7 +194,11 @@ export default function RunView({ c, e }: { c: Campaign; e: Encounter }) {
           {env && (
             <>
               <Head>Environment</Head>
-              <EnvironmentCard e={env} shut={envShut} fold={() => setEnvShut((x) => !x)} />
+              <EnvironmentCard
+                e={env}
+                shut={envShut && !printing}
+                fold={() => setEnvShut((x) => !x)}
+              />
             </>
           )}
           <Head aside={c.countdowns.length || undefined}>Countdowns</Head>

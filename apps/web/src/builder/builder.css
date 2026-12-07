@@ -1346,7 +1346,8 @@ table.pick tr.on {
    identity; the colour is a domain's, or the kind's own. */
 .sheet,
 .bld,
-.lvl {
+.lvl,
+.pp-page {
   --kind-weapon: #4b4a5e;
   --kind-armor: var(--teal);
   --kind-heritage: #77609e;

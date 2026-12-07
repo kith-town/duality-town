@@ -7,6 +7,7 @@
  *     newer (`updatedAt`): the answer is the one kept, so the last edit wins
  *     and a stale device learns it lost.
  *   - `DELETE /api/characters/<id>` → gone, for every device.
+ *   - `/api/characters/<id>/share` → its read-only link (`shares.ts`).
  *
  * A save that lets go of an uploaded picture, and a delete, also delete the
  * picture's file when nothing else holds it (`portraits.ts`).
@@ -18,6 +19,7 @@
 import { type Identity, json, sameOrigin } from './auth/index'
 import type { Sql } from './db'
 import { dropPortraits, type PortraitStore, portraitKeys } from './portraits'
+import { dropShare, handleShare } from './shares'
 
 export const CHARACTERS_PATH = '/api/characters'
 /** A sheet is a few kilobytes; this is room for long notes, not for a file. */
@@ -51,6 +53,11 @@ export async function handleCharacters(
   if (me === null) return json({ errorMessage: 'Not signed in' }, 401)
 
   if (id === '') return method === 'GET' ? list(sql, me.accountId) : null
+  const share = id.endsWith('/share') ? id.slice(0, -'/share'.length) : null
+  if (share !== null)
+    return ID.test(share)
+      ? handleShare(request, sql, me, share, now)
+      : json({ errorMessage: 'No such character' }, 404)
   if (!ID.test(id)) return json({ errorMessage: 'No such character' }, 404)
   if (method === 'PUT') return save(request, sql, me.accountId, id, portraits)
   if (method === 'DELETE') {
@@ -69,6 +76,7 @@ export async function handleCharacters(
       now,
     )
     await dropPortraits(sql, portraits, me.accountId, portraitKeys(before?.body))
+    await dropShare(sql, me.accountId, id)
     return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } })
   }
   return null

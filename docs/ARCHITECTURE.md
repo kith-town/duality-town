@@ -72,6 +72,12 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   (`/api/portraits/`, `server/portraits.ts`) and the character holds its key; signed out a
   smaller copy sits in localStorage beside the character (`duality.portrait.<id>`), never in
   its body, and is uploaded at the next sign-in.
+  Print and share (`Share.tsx`, `print.css`): the sheet prints on two pages without its controls
+  (tracks optionally empty, for pencil); `#/c/<id>/cards` (`PrintCards.tsx`) lays everything the
+  character holds out as poker-size cards in the site's own frame, nine to a page; a signed-in
+  player can make a read-only link, `#/s/<token>` (`Shared.tsx`), which reads the account's saved
+  copy from `/api/shared/<token>` (`server/shares.ts`, table `character_shares`) without the
+  player's notes and follows their edits. Stopping or deleting the character ends the link.
 - **Campaigns** (`apps/web/src/campaigns`, served at `/campaigns/`): one React island with
   hash routes: the list (`#/`), a campaign (`#/g/<id>`), an encounter (`#/g/<id>/e/<eid>`) and
   running it (`.../run`). A campaign holds the party (members can link a Builder character in the
@@ -138,8 +144,8 @@ masks (`.domain-icon`) recoloured with the `--domain-*` tokens.
 - **`TableRoom` is a SQLite Durable Object** declared in `wrangler.jsonc`'s `exports` (no binding);
   `src/worker.ts` is the Worker's `main`: the adapter's handler, the room class, and the tables'
   sockets served ahead of Astro.
-- **`SHARED` is the D1 database `dh-shared`**: `accounts`, `sessions`, `characters`
-  (`apps/web/migrations/*.sql`, applied by the deploy before the Worker ships).
+- **`SHARED` is the D1 database `dh-shared`**: `accounts`, `sessions`, `characters`,
+  `character_shares` (`apps/web/migrations/*.sql`, applied by the deploy before the Worker ships).
 - **`PORTRAITS` is the R2 bucket `dh-portraits`**: character artwork, one file per upload under a
   fresh UUID key, served back with a year's cache. A file is deleted when its account lets go of
   it: a save that replaces the picture, a deleted character, a deleted account. One that another

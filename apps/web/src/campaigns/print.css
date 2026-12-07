@@ -1,0 +1,50 @@
+/*
+ * An encounter's stat blocks on paper (Run view, "Print stat blocks"): every
+ * adversary's full card with its HP and Stress boxes, two to a row, then the
+ * environment. Fear, the party and the screen's controls stay off the paper.
+ */
+@media print {
+  html body {
+    background: #fff;
+  }
+  .run .camp-bar :is(.camp-back, .run-fear, .bubble, .btn),
+  .run .run-party,
+  .run .pcard-fold,
+  .run .run-side > :not(.pcard, .pane-head:first-child) {
+    display: none !important;
+  }
+  .run .camp-bar {
+    background: none;
+    color: #000;
+    print-color-adjust: exact;
+  }
+  .run .camp-bar :is(.camp-name, .camp-pitch-static) {
+    color: #000;
+  }
+  .run .run-cols {
+    display: block;
+  }
+  /* Columns, not a grid: a long stat block does not leave a hole beside it. */
+  .run .run-grid {
+    display: block;
+    columns: 2;
+    column-gap: 0.5rem;
+  }
+  .run .run-card {
+    margin-bottom: 0.5rem;
+    break-inside: avoid;
+    print-color-adjust: exact;
+  }
+  .run .run-card.down {
+    opacity: 1;
+  }
+  .run .run-card .pcard {
+    box-shadow: none;
+  }
+  .run .run-side {
+    margin-top: 0.75rem;
+  }
+  .run .run-side .pcard {
+    break-inside: avoid;
+  }
+}

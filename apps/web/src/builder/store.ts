@@ -121,7 +121,10 @@ export function deleteCharacter(id: string) {
   tell({ kind: 'delete', id })
 }
 
-/* ---- Hash routes: #/ (roster), #/quick (quick start), #/c/<id> (sheet), #/c/<id>/build/<step> ---- */
+/*
+ * ---- Hash routes: #/ (roster), #/quick (quick start), #/c/<id> (sheet), #/c/<id>/build/<step>,
+ * #/c/<id>/cards (print-and-play cards), #/s/<token> (someone's shared sheet) ----
+ */
 
 export type Route =
   | { view: 'roster' }
@@ -129,12 +132,16 @@ export type Route =
   | { view: 'sheet'; id: string }
   | { view: 'build'; id: string; step: string | undefined }
   | { view: 'level'; id: string }
+  | { view: 'cards'; id: string }
+  | { view: 'shared'; token: string }
 
 function parse(hash: string): Route {
   const [, c, id, build, step] = hash.replace(/^#/, '').split('/')
+  if (c === 's' && id) return { view: 'shared', token: id }
   if (c === 'quick') return { view: 'quick' }
   if (c !== 'c' || !id) return { view: 'roster' }
   if (build === 'level') return { view: 'level', id }
+  if (build === 'cards') return { view: 'cards', id }
   return build === 'build' ? { view: 'build', id, step } : { view: 'sheet', id }
 }
 
@@ -160,5 +167,7 @@ export const href = {
   quick: '#/quick',
   sheet: (id: string) => `#/c/${id}`,
   level: (id: string) => `#/c/${id}/level`,
+  cards: (id: string) => `#/c/${id}/cards`,
+  shared: (token: string) => `#/s/${token}`,
   build: (id: string, step?: string) => `#/c/${id}/build${step ? `/${step}` : ''}`,
 }

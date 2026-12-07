@@ -1,0 +1,289 @@
+/*
+ * Print and share: the read-only sheet, the Print and share dialog, the
+ * print-and-play cards page, and how the sheet prints.
+ */
+
+/* ---- A shared sheet: everything to read, nothing to press ---- */
+.ro-lock {
+  display: contents;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.sheet.readonly :disabled {
+  opacity: 1;
+  cursor: default;
+}
+.sheet.readonly
+  :is(
+    .mini,
+    .x,
+    .strip-btn,
+    .pcard-fold,
+    .pcard-roll,
+    .tstat-roll,
+    .art-empty,
+    .art-actions,
+    .hand-empty,
+    .inv-add,
+    .qb-undo,
+    a.stat-label
+  ),
+.sheet.readonly .equip-slot.is-empty,
+.sheet.readonly .pane-head:has(+ .hand-empty),
+.sheet.readonly .art:has(.art-empty) {
+  display: none;
+}
+.shared-note {
+  margin: 0.5rem 0 0;
+  padding: 0.35rem 0.65rem;
+  border-left: 4px solid var(--gold);
+  border-radius: 0 7px 7px 0;
+  background: var(--paper-sunk);
+  font-size: 0.84rem;
+}
+
+/* ---- The Print and share dialog (it borrows the rest dialog's frame) ---- */
+.share-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.share-url {
+  flex: 1 1 14rem;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 0.5rem;
+  border: 1.5px solid var(--frame);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.84rem;
+}
+.share-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  font-size: 0.86rem;
+}
+.share-check input {
+  margin-top: 0.2rem;
+}
+dialog.share .rest-sub:not(:first-child) {
+  margin-top: 0.4rem;
+}
+
+/* ---- Print-and-play cards ---- */
+.pp-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  margin: 0.75rem 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius);
+  background: var(--band);
+  color: var(--on-band);
+}
+.pp-bar h1 {
+  flex: 1 1 auto;
+  margin: 0;
+  color: var(--on-band);
+  font-size: 1.3rem;
+}
+.pp-bar h1 small {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--gold);
+}
+.pp-bar .back {
+  color: var(--on-band);
+  font-size: 1.6rem;
+  text-decoration: none;
+}
+.pp-bar .hint {
+  flex-basis: 100%;
+  margin: 0;
+  color: #e9e3f2;
+  font-size: 0.8rem;
+}
+.pp-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.8rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 0.84rem;
+}
+.pp-groups label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.pp-groups small {
+  color: var(--gold);
+  font-weight: 700;
+}
+/* Cards at their real size, nine to a Letter or A4 page, cut lines between. */
+.pp-sheet {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 63mm);
+  justify-content: center;
+}
+.pp {
+  width: 63mm;
+  height: 88mm;
+  padding: 1.5mm;
+  outline: 0.25mm dashed #9a90a8;
+  outline-offset: -0.125mm;
+  background: #fff;
+  overflow: hidden;
+  break-inside: avoid;
+}
+/* `--s` is set per card (PrintCards.tsx): the contents shrink until they fit. */
+.pp-card {
+  --s: 0.95;
+  display: flex;
+  flex-direction: column;
+  width: calc(60mm / var(--s));
+  height: calc(85mm / var(--s));
+  zoom: var(--s);
+  overflow: hidden;
+}
+.pp-card > .pcard,
+.pp-card > .equip-slot,
+.pp-card > .equip-slot > .pcard {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+.pp-card .pcard {
+  box-shadow: none;
+}
+.pp-card .pcard-body {
+  flex: 1 0 auto;
+}
+.pp-card :is(.pane-head, .pcard-fold, .mini, .tip) {
+  display: none;
+}
+.pp-card .compat-mark {
+  flex: none;
+  margin: 0.2rem 0 0;
+  font-size: 0.6rem;
+  text-align: center;
+  color: var(--ink-muted);
+}
+
+/* ---- Print ---- */
+/* Narrow margins, so nine poker-size cards fit a Letter page. Important:
+   the site's own `@page` rule (global.css) comes later. */
+@page {
+  margin: 6mm !important;
+}
+@media print {
+  .pp-bar,
+  .shared-note {
+    display: none;
+  }
+  .pp-sheet {
+    grid-template-columns: repeat(3, 63mm);
+  }
+  .pp,
+  .pp-card .pcard {
+    print-color-adjust: exact;
+  }
+
+  /* The sheet on paper: every section at once, no controls, two pages. */
+  .sheet {
+    zoom: 0.82;
+  }
+  .sheet
+    :is(
+      .back,
+      .sheet-actions,
+      .sheet-tabs,
+      .quickbar,
+      .notice,
+      .mini,
+      .x,
+      .strip-btn,
+      .strip-fold,
+      .pcard-fold,
+      .pcard-roll,
+      .tstat-roll,
+      .qb-undo,
+      .art-empty,
+      .art-actions,
+      .hand-empty,
+      .inv-add,
+      a.stat-label
+    ),
+  .sheet .equip-slot.is-empty {
+    display: none !important;
+  }
+  .sheet .pane {
+    display: grid !important;
+  }
+  .sheet .pcard {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+  .sheet textarea {
+    resize: none;
+  }
+  html body {
+    background: #fff;
+  }
+  .sheet .tip,
+  .sheet .pane-head:has(+ .hand-empty) {
+    display: none;
+  }
+  /* Page 1: who, stats, vitals, gear and the hand. Page 2: class, heritage, story. */
+  .sheet-cols {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  }
+  .sheet .pane[data-pane="character"] {
+    display: block !important;
+    grid-column: 1 / -1;
+    columns: 2;
+    column-gap: 0.75rem;
+    break-before: page;
+  }
+  .sheet .pane[data-pane="character"] > * {
+    margin: 0 0 0.5rem;
+    break-inside: avoid;
+  }
+  .sheet .pane[data-pane="character"] > .pane-head {
+    break-after: avoid;
+  }
+  .sheet .traits {
+    gap: 0.25rem;
+  }
+  .sheet .tstat {
+    gap: 0.3rem;
+    padding: 0.3rem;
+  }
+  .sheet .tstat-num {
+    min-width: 2.4rem;
+  }
+  .sheet .tstat-label b {
+    font-size: 0.85rem;
+  }
+  .sheet .art:has(.art-empty) {
+    display: none;
+  }
+  /* For pencil: the tracks print empty, every slot still drawn, no counts. */
+  .print-blank .sheet .vitals .box-label b {
+    visibility: hidden;
+  }
+  .print-blank .sheet .vitals .mark.on,
+  .print-blank .sheet .quickbar .mark.on {
+    fill: #fff;
+  }
+}

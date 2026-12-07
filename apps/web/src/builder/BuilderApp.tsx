@@ -1,7 +1,8 @@
 /**
  * The Builder island: the roster of characters (in this browser, and in the
- * account of someone signed in), the
- * builder and the sheet, switched by the URL hash so a character has a link.
+ * account of someone signed in), the builder, the sheet, its print-and-play
+ * cards and a sheet someone shared, switched by the URL hash so a character
+ * has a link.
  */
 import { useState } from 'react'
 import BackupTools from '../components/BackupTools'
@@ -12,7 +13,9 @@ import { exportCharacters, importCharacters } from './backup'
 import { type Character, derive, REQUIRED_STEPS, stepsDone } from './character'
 import LevelUp from './LevelUp'
 import { cap } from './marks'
+import PrintCards from './PrintCards'
 import QuickStart from './QuickStart'
+import Shared from './Shared'
 import Sheet from './Sheet'
 import {
   addCharacters,
@@ -36,6 +39,7 @@ export default function BuilderApp({
   // Read here, not in the roster, so a sheet opened by its link syncs too.
   const sync = useSyncStatus()
   if (route.view === 'roster') return <Roster characters={characters} sync={sync} />
+  if (route.view === 'shared') return <Shared token={route.token} />
   if (route.view === 'quick') return <QuickStart examples={examples} />
   const c = characters.find((x) => x.id === route.id)
   if (!c)
@@ -52,6 +56,7 @@ export default function BuilderApp({
   if (route.view === 'level' && stepsDone(c) < REQUIRED_STEPS.length)
     return <Builder c={c} step={undefined} examples={examples} notes={notes} />
   if (route.view === 'level') return <LevelUp key={`${c.id}-${c.levels.length}`} c={c} />
+  if (route.view === 'cards') return <PrintCards c={c} />
   return route.view === 'build' ? (
     <Builder c={c} step={route.step} examples={examples} notes={notes} />
   ) : (
