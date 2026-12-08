@@ -22,7 +22,7 @@ test('every control on a phone sheet is at least 40px to press', async ({ page, 
   expect(small).toEqual([])
 })
 
-test('the header keeps the lockup, search and sign-in on one row at 320px', async ({
+test('the header keeps the lockup, search, theme and sign-in on one row at 320px', async ({
   page,
   isMobile,
 }) => {
@@ -36,19 +36,31 @@ test('the header keeps the lockup, search and sign-in on one row at 320px', asyn
   await expect(page.locator('.search-button')).toBeVisible()
   expect(Math.abs((await top('.search-button')) - lockup)).toBeLessThan(12)
   expect(Math.abs((await top('.account')) - lockup)).toBeLessThan(12)
+  expect(Math.abs((await top('.theme-toggle')) - lockup)).toBeLessThan(12)
+  const account = await page.locator('.account').boundingBox()
+  expect(account && account.x + account.width <= 320).toBe(true)
 })
 
-test('the footer switch changes the theme, and the choice is kept', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'light' })
+test('the header toggle moves Light, Dark, System, and the choice is kept', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
   await page.goto('/')
   const html = page.locator('html')
+  const toggle = page.locator('.site-header [data-theme-toggle]')
   await expect(html).toHaveAttribute('data-theme', 'light')
-  await page.getByRole('button', { name: 'Dark theme' }).click()
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-label', /^Theme: Dark/)
   await expect(html).toHaveAttribute('data-theme', 'dark')
   await page.reload()
   await expect(html).toHaveAttribute('data-theme', 'dark')
-  await page.getByRole('button', { name: 'Light theme' }).click()
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-label', /^Theme: System/)
+  await expect(html).toHaveAttribute('data-theme', 'dark')
+  await page.emulateMedia({ colorScheme: 'light' })
   await expect(html).toHaveAttribute('data-theme', 'light')
+  await page.reload()
+  await expect(html).toHaveAttribute('data-theme', 'light')
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-label', /^Theme: Light/)
 })
 
 test('with no choice made, the site is light, even on a dark system', async ({ page }) => {

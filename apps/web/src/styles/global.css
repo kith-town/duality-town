@@ -734,7 +734,7 @@ a.chip:hover {
 .search-button kbd {
   margin-left: 0.2rem;
 }
-/* The glass shows only where the word cannot: the smallest phones, below. */
+/* The glass shows only where the word cannot: phones, below. */
 .search-button svg {
   display: none;
 }
@@ -747,8 +747,8 @@ a.chip:hover {
     display: none;
   }
 }
-/* The smallest phones: a square glass, so the lockup, search and account share one row. */
-@media (max-width: 22.5rem) {
+/* Phone: a square glass, so the lockup, search, theme and account share one row. */
+@media (max-width: 40rem) {
   .search-button {
     min-width: 40px;
     justify-content: center;
