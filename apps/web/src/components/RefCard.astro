@@ -1,0 +1,40 @@
+---
+import Pick from './Pick.astro'
+
+/*
+ * One entry of a reference list in Cards view: a coloured head with the name and
+ * what it is, a row of stats, then a short body. The full text is on its page.
+ * `data-name` and `data-f` pass through, so the list's filter and chips work on
+ * cards as they do on table rows.
+ */
+interface Props {
+  href: string
+  name: string
+  slug: string
+  /** What it is, under the name: "Tier 2 Bruiser", "Primary weapon". */
+  kicker?: string
+  /** A domain slug colours the head with that domain. */
+  domain?: string
+  stats?: { label: string; value: string | number }[]
+  /** With a compare tick, like the table's rows. */
+  pick?: boolean
+  [data: `data-${string}`]: string | undefined
+}
+const { href, name, slug, kicker, domain, stats = [], pick = false, ...rest } = Astro.props
+---
+<article class="rcard" style={domain ? `--domain:var(--domain-${domain})` : undefined} {...rest}>
+  <header class:list={['rcard-head', { 'rcard-domain': domain }]}>
+    {domain && <span class="domain-icon" style={`--icon:url(/domains/${domain}.png)`}></span>}
+    <div class="rcard-title">
+      <a class="rcard-name" href={href}>{name}</a>
+      {kicker && <span class="rcard-kicker">{kicker}</span>}
+    </div>
+    {pick && <Pick slug={slug} name={name} />}
+  </header>
+  {stats.length > 0 && (
+    <dl class="rcard-stats">
+      {stats.map((s) => <div><dt>{s.label}</dt><dd>{s.value}</dd></div>)}
+    </dl>
+  )}
+  <div class="rcard-body"><slot /></div>
+</article>

@@ -179,7 +179,7 @@ function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) 
           </button>
         </div>
       ) : (
-        <div className="camp-grid">
+        <div className="camp-grid masonry">
           {campaigns.map((c) => {
             const pcs = c.party.map((m) => resolve(m, characters))
             const running = c.encounters.find((e) => e.status === 'running')

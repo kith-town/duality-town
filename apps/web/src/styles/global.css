@@ -1077,38 +1077,6 @@ td.clamp {
   font-style: italic;
 }
 
-/* Entry grid: a light list for "pick one of a few" collections */
-.entries {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-  gap: 0 1.5rem;
-}
-.entries li {
-  padding: 0.6rem 0 0.7rem;
-  border-top: 1px solid var(--rule);
-}
-.entries p {
-  margin: 0.15rem 0 0;
-  font-size: 0.875rem;
-  color: var(--ink-soft);
-}
-.entry-name {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-family: var(--font-heading);
-  font-weight: 800;
-  font-size: 1.05rem;
-  text-transform: uppercase;
-  color: var(--plum);
-  text-decoration: none;
-}
-.entry-name:hover {
-  text-decoration: underline;
-}
 .entry-tag {
   margin-left: 0.4rem;
   font-size: 0.7rem;
@@ -1116,21 +1084,6 @@ td.clamp {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--ink-muted);
-}
-.entries .entry-meta {
-  font-style: italic;
-  color: var(--ink-muted);
-}
-.entries .entry-feats {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--link);
-}
-.domains-list li {
-  border-top: 3px solid var(--domain);
-}
-.domains-list .domain-icon {
-  background: var(--domain);
 }
 
 .box-body > :first-child {
@@ -1141,10 +1094,6 @@ td.clamp {
 }
 .col-main > .md + .box {
   margin-top: 0.85rem;
-}
-.entries li.variant {
-  padding-left: 0.75rem;
-  border-left: 3px solid var(--rule);
 }
 @media (max-width: 40rem) {
   .hide-sm {
@@ -1176,14 +1125,16 @@ td.clamp {
   }
 }
 
-/* Domain cards: Rows or Cards */
+/* Reference lists: Table or Cards (and Deck on domain cards), <html data-list-view>.
+   Table is the default and what shows without script. A list without Deck shows
+   Deck as Cards. */
 .view-cards {
   display: none;
 }
-html[data-card-view="cards"] .view-cards {
+html:is([data-list-view="cards"], [data-list-view="deck"]) .view-cards {
   display: grid;
 }
-html[data-card-view="cards"] .view-rows {
+html:is([data-list-view="cards"], [data-list-view="deck"]) .view-rows {
   display: none;
 }
 .view-toggle {
@@ -1218,10 +1169,130 @@ html[data-card-view="cards"] .view-rows {
 .view-deck {
   display: none;
 }
-html[data-card-view="deck"] .view-deck {
+html[data-list-view="deck"] .view-deck {
   display: block;
 }
-html[data-card-view="deck"] .by-domain {
+html[data-list-view="deck"] .by-domain {
+  display: none;
+}
+
+/* A reference entry as a card (components/RefCard.astro), in a masonry grid. */
+.ref-grid {
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 0.75rem;
+}
+.rcard {
+  border: 2px solid var(--frame);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  overflow: hidden;
+}
+.rcard-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.65rem 0.5rem;
+  background: var(--band);
+  color: var(--on-band);
+}
+.rcard-head.rcard-domain {
+  background: color-mix(in srgb, var(--domain) 85%, var(--shade));
+}
+.rcard-head .domain-icon {
+  flex: none;
+  background: var(--on-band);
+}
+.rcard-title {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+.rcard-name {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 1.05rem;
+  line-height: 1.15;
+  text-transform: uppercase;
+  color: inherit;
+  text-decoration: none;
+}
+.rcard-name:hover {
+  text-decoration: underline;
+}
+.rcard-kicker {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+.rcard-head .pick {
+  flex: none;
+  margin: 0;
+}
+.rcard-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 1rem;
+  margin: 0;
+  padding: 0.4rem 0.65rem;
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper-sunk);
+}
+.rcard-stats div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem;
+}
+.rcard-stats dt {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.rcard-stats dd {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: var(--plum);
+}
+.rcard-body {
+  padding: 0.5rem 0.65rem 0.6rem;
+}
+.rcard-body > * {
+  margin: 0;
+}
+.rcard-body > * + * {
+  margin-top: 0.35rem;
+}
+.rcard-flavour {
+  font-family: var(--font-flavour);
+  font-style: italic;
+  color: var(--ink-soft);
+}
+.rcard-meta {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+.rcard-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.rcard .features .feature + .feature {
+  margin-top: 0.35rem;
+}
+.rcard .feature-name {
+  margin: 0;
+}
+.rcard .feature p {
+  margin: 0.1rem 0 0;
+}
+.rcard-body:not(:has(*)) {
   display: none;
 }
 
@@ -1551,10 +1622,10 @@ html[data-card-view="deck"] .by-domain {
   .box,
   .statblock,
   .dcard,
+  .rcard,
   .feature,
   .stats,
   .tiles li,
-  .entries li,
   tr {
     break-inside: avoid;
   }
@@ -1713,4 +1784,28 @@ html[data-card-view="deck"] .by-domain {
 }
 .title-row .backup-said.bad {
   color: var(--domain-blade);
+}
+
+/* ---- Masonry: every grid of cards (lib/masonry.ts) ---- */
+/* Cards keep their own height and stack into the column that frees up first, in
+   reading order, so tabbing runs as the eye does: top to bottom, left to right.
+   Each grid keeps its own columns and gap. Grid lanes where the browser has them;
+   elsewhere the script gives each card a row span from its height. Without script
+   it is the plain grid. Print keeps its own layouts: all of this is screen only. */
+@media screen {
+  :root .masonry {
+    align-items: start;
+  }
+  @supports (display: grid-lanes) {
+    :root .masonry {
+      display: grid-lanes;
+    }
+  }
+  :root .masonry[data-lanes] {
+    grid-auto-rows: var(--lane, 4px);
+    row-gap: 0;
+  }
+  :root .masonry[data-lanes] > * {
+    grid-row-end: span var(--rows, 1);
+  }
 }
