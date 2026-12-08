@@ -119,8 +119,8 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   run the one list.
 - **Themes:** light and dark share one set of tokens (`styles/global.css`); a colour that sits
   under light text is `--band`, the text on it `--on-band`, a box's line `--frame`, a link
-  `--link`. `<html data-theme>` is set before the first paint (Base.astro): light unless dark was
-  picked in the footer (the system setting is not followed); print is always light.
+  `--link`. `<html data-theme>` is set before the first paint (Base.astro): light unless Dark or
+  System (the device's setting) was picked with the header's theme toggle; print is always light.
   Touch sizes (40px) are `styles/touch.css`.
 
 ## Design

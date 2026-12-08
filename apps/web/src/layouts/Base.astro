@@ -58,10 +58,15 @@ const footerLinks = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
     <!-- Before the first paint, so a dark page never flashes light (components/Theme.astro).
-         Light unless the reader picked dark in the footer; the system setting is not followed. -->
+         Light unless the reader picked Dark, or System (the device's setting), in the header. -->
     <script is:inline>
       try {
-        const theme = localStorage.getItem('duality.theme') === 'dark' ? 'dark' : 'light'
+        const chosen = localStorage.getItem('duality.theme')
+        const theme =
+          chosen === 'dark' ||
+          (chosen === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
+            ? 'dark'
+            : 'light'
         document.documentElement.dataset.theme = theme
         document.querySelector('meta[name="color-scheme"]').content = theme
         // Reference lists: Table (the default), Cards or Deck, for the whole site.
@@ -108,6 +113,7 @@ const footerLinks = [
           ))}
         </nav>
         <div class="header-search js-only"><Search client:idle /></div>
+        <Theme />
         <SignIn />
       </div>
     </header>
@@ -136,7 +142,6 @@ const footerLinks = [
           {footerLinks.map(({ href, label }) => (
             <a href={href} aria-current={pathname === href ? 'page' : undefined}>{label}</a>
           ))}
-          <Theme />
           <InstallApp />
         </nav>
       </div>
@@ -315,7 +320,7 @@ const footerLinks = [
       min-height: 44px;
     }
   }
-  /* Narrow: the lockup, search and account on one row, the sections on a second. */
+  /* Narrow: the lockup, search, theme and account on one row, the sections on a second. */
   @media (max-width: 50rem) {
     .site-header .inner {
       flex-wrap: wrap;
@@ -334,6 +339,12 @@ const footerLinks = [
       min-height: 44px;
     }
   }
+  /* Phone: Search and the theme are two squares, a little closer together. */
+  @media (max-width: 40rem) {
+    .site-header .inner {
+      column-gap: 0.4rem;
+    }
+  }
   @media (max-width: 24rem) {
     .lockup {
       font-size: 1.05rem;
@@ -342,6 +353,10 @@ const footerLinks = [
   }
   /* The smallest phones: the four sections spread across the row instead of running off it. */
   @media (max-width: 22.5rem) {
+    /* The wordmark alone, so the four controls keep one row. */
+    .lockup img {
+      display: none;
+    }
     .site-header nav {
       gap: 0;
       justify-content: space-between;

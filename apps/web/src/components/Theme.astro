@@ -1,62 +1,120 @@
 ---
 /**
- * Light or dark. The head script (Base.astro) sets `<html data-theme>` before
- * the first paint: dark only when the reader picked it here (localStorage
- * `duality.theme`), light otherwise, whatever the system setting. This is the
- * footer's switch: it names the theme it moves to.
+ * Light, Dark or System, in the site header. The head script (Base.astro) sets
+ * `<html data-theme>` before the first paint from localStorage
+ * `duality.theme`: "dark", "system" (the device's setting), or nothing, which
+ * is light. Each press moves to the next choice; the icon shows the current one.
  */
 ---
-<button type="button" class="theme-switch js-only" data-theme-switch>Dark theme</button>
+<button type="button" class="theme-toggle js-only" data-theme-toggle aria-label="Theme: Light">
+  <svg data-icon="light" viewBox="0 0 20 20" aria-hidden="true">
+    <circle cx="10" cy="10" r="3.6" />
+    <path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7" />
+  </svg>
+  <svg data-icon="dark" viewBox="0 0 20 20" aria-hidden="true" hidden>
+    <path d="M16.5 12.6A7 7 0 0 1 7.4 3.5a7 7 0 1 0 9.1 9.1z" />
+  </svg>
+  <svg data-icon="system" viewBox="0 0 20 20" aria-hidden="true" hidden>
+    <rect x="2.2" y="3.2" width="15.6" height="10.6" rx="1.4" />
+    <path d="M7 17h6M10 13.8V17" />
+  </svg>
+</button>
 
 <script>
   const KEY = 'duality.theme'
-  const button = document.querySelector<HTMLButtonElement>('[data-theme-switch]')
+  const ORDER = ['light', 'dark', 'system'] as const
+  type Choice = (typeof ORDER)[number]
+  const NAME: Record<Choice, string> = { light: 'Light', dark: 'Dark', system: 'System' }
+  const button = document.querySelector<HTMLButtonElement>('[data-theme-toggle]')
+  const system = matchMedia('(prefers-color-scheme: dark)')
   const root = document.documentElement
-  const label = () => {
-    if (button) button.textContent = root.dataset.theme === 'dark' ? 'Light theme' : 'Dark theme'
+
+  const read = (): Choice => {
+    try {
+      const v = localStorage.getItem(KEY)
+      return v === 'dark' || v === 'system' ? v : 'light'
+    } catch {
+      return 'light'
+    }
   }
-  const apply = (theme: string) => {
+  let choice: Choice = read()
+
+  const apply = () => {
+    const theme = choice === 'system' ? (system.matches ? 'dark' : 'light') : choice
     root.dataset.theme = theme
     document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', theme)
-    label()
-  }
-  label()
-  button?.addEventListener('click', () => {
-    const next = root.dataset.theme === 'dark' ? 'light' : 'dark'
-    try {
-      if (next === 'dark') localStorage.setItem(KEY, next)
-      else localStorage.removeItem(KEY)
-    } catch {
-      /* No storage: the switch still works for this page. */
+    if (!button) return
+    const next = ORDER[(ORDER.indexOf(choice) + 1) % ORDER.length] as Choice
+    button.setAttribute('aria-label', `Theme: ${NAME[choice]}. Switch to ${NAME[next]}`)
+    button.title = `Theme: ${NAME[choice]}`
+    for (const icon of button.querySelectorAll<SVGElement>('[data-icon]')) {
+      icon.toggleAttribute('hidden', icon.dataset.icon !== choice)
     }
-    apply(next)
+  }
+  apply()
+
+  button?.addEventListener('click', () => {
+    choice = ORDER[(ORDER.indexOf(choice) + 1) % ORDER.length] as Choice
+    try {
+      if (choice === 'light') localStorage.removeItem(KEY)
+      else localStorage.setItem(KEY, choice)
+    } catch {
+      /* No storage: the choice still holds on this page. */
+    }
+    apply()
+  })
+  /* On System, follow the device as it changes. */
+  system.addEventListener('change', () => {
+    if (choice === 'system') apply()
   })
 </script>
 
 <style>
-  /* One of the footer nav's links (Base.astro), as "Install app" is. */
-  .theme-switch {
-    appearance: none;
-    background: none;
-    border: 0;
+  /* A square beside Search, in the header's own button look. */
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
     padding: 0;
-    margin: 0;
-    font: inherit;
-    color: var(--gold);
-    text-decoration: none;
+    border: 1.5px solid var(--plum-tint);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--on-band);
     cursor: pointer;
   }
-  .theme-switch:hover {
-    text-decoration: underline;
+  .theme-toggle:hover {
+    border-color: var(--gold);
+    color: var(--gold);
   }
-  .theme-switch:focus-visible {
+  .theme-toggle:focus-visible {
     outline: 2px solid var(--gold);
     outline-offset: 2px;
-    border-radius: 2px;
   }
-  @media (max-width: 52rem) {
-    .theme-switch {
-      min-height: 44px;
+  .theme-toggle svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .theme-toggle svg[hidden] {
+    display: none;
+  }
+  @media (max-width: 40rem) {
+    .theme-toggle {
+      width: 40px;
+      height: 40px;
+    }
+  }
+  /* Wide: close beside Search rather than a full header gap away. */
+  @media (min-width: 50.01rem) {
+    .theme-toggle {
+      margin-left: -0.9rem;
     }
   }
 </style>
