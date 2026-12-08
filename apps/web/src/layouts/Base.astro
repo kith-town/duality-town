@@ -148,7 +148,9 @@ const footerLinks = [
       </div>
     </footer>
     <script>
+      import { initBrowserObservability } from '../lib/observability'
       import { startMasonry } from '../lib/masonry'
+      initBrowserObservability()
       startMasonry()
     </script>
   </body>

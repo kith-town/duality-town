@@ -23,7 +23,27 @@
     { "pattern": "www.daggerheart.town", "custom_domain": true }
   ],
   "workers_dev": true,
-  "observability": { "enabled": true },
+  // Workers Logs, traces, and Issues: the error tracker. Issues groups
+  // uncaught exceptions, 5xx answers and every `console.error` (`reportError`
+  // and the browser's reports, src/server/errors.ts) and alerts on them from
+  // the dashboard (docs/ops/observability.md). tools/check-observability.ts
+  // requires all three.
+  "observability": {
+    "enabled": true,
+    "traces": { "enabled": true },
+    "issues": { "enabled": true }
+  },
+  // Issues' stacks point at the source, not the bundle.
+  "upload_source_maps": true,
+
+  // ERROR_REPORT_LIMIT: at most 30 browser error reports a minute per address.
+  "ratelimits": [
+    {
+      "name": "ERROR_REPORT_LIMIT",
+      "namespace_id": "1001",
+      "simple": { "limit": 30, "period": 60 }
+    }
+  ],
 
   // Secrets, set once with `wrangler secret put` (docs/ops/secrets.md), both
   // optional: DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET, the Discord

@@ -116,8 +116,12 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   site's `/bot/` page lists the commands from `apps/web/src/generated/discordCommands.ts` and draws a
   roll and a lookup reply from `apps/web/src/generated/discordSamples.ts`; the bot generates both
   (`gen:command-list`, `gen:sample-replies`) and a test keeps them current.
+- **Errors** ([ops/observability.md](ops/observability.md)): Workers Issues on both Workers is the
+  error tracker. Caught server errors go through `reportError` (`server/errors.ts`); the browser
+  (`lib/observability.ts`, started in `Base.astro`) posts its errors to `/__errors`, which the
+  Worker logs for Issues. No page query or hash and nothing a player wrote is ever sent.
 - **Gates** (`tools/check.ts`): biome, typecheck, reference validation, no tracked rules text,
-  tests, build, a parse of the built `/sw.js`, and the Playwright specs (`apps/web/e2e`, run on
+  observability wiring, tests, build, a parse of the built `/sw.js`, and the Playwright specs (`apps/web/e2e`, run on
   the built Worker in CI, on a desktop and a phone). `bun run check`, pre-push (`--fast`) and CI
   run the one list.
 - **Themes:** light and dark share one set of tokens (`styles/global.css`); a colour that sits

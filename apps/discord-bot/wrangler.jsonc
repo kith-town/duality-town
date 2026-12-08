@@ -8,7 +8,18 @@
   "workers_dev": true,
   // No `nodejs_compat`: nothing here needs Node, and the shim would hide a Node-only import.
   "compatibility_date": "2026-07-13",
-  "observability": { "enabled": true },
+  // Workers Logs, traces, and Issues: the error tracker. Issues groups
+  // uncaught exceptions, 5xx answers and every `console.error` (`reportError`,
+  // src/errors.ts) and alerts on them from
+  // the dashboard (docs/ops/observability.md). tools/check-observability.ts
+  // requires all three.
+  "observability": {
+    "enabled": true,
+    "traces": { "enabled": true },
+    "issues": { "enabled": true }
+  },
+  // Issues' stacks point at the source, not the bundle.
+  "upload_source_maps": true,
 
   // Public, not secrets: the application id is in every invite link, and the
   // public key only verifies Discord's signatures. The bot needs no token: it

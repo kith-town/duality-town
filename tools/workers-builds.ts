@@ -10,7 +10,8 @@
  *   duality-discord-bot  build    (none)
  *                        deploy   bun tools/workers-builds.ts deploy-bot
  *
- * - `build`: the site's one build (`bun --filter web build`).
+ * - `build`: the site's one build (`bun --filter web build`), with the commit
+ *   as `PUBLIC_COMMIT_REF`, the release every browser error report carries.
  * - `deploy` (`main` only): the shared database's migrations first, so the
  *   Worker never runs ahead of its tables, then `wrangler deploy`.
  * - `deploy-bot` (`main` only): the Discord bot's Worker (apps/discord-bot)
@@ -46,7 +47,7 @@ type Env = Record<string, string | undefined>
 /** What the commands touch outside themselves, so the tests can stand in for it. */
 export type Shell = {
   /** Run a command with the build's output; throws when it fails. */
-  run(cmd: string[], opts?: { cwd?: string }): void
+  run(cmd: string[], opts?: { cwd?: string; env?: Env }): void
   /** A command's output, or null when it fails. */
   read(cmd: string[]): string | null
 }
@@ -57,7 +58,7 @@ export const SHELL: Shell = {
     console.log(`$ ${cmd.join(' ')}`)
     const proc = Bun.spawnSync(cmd, {
       cwd: opts.cwd ?? ROOT,
-      env: process.env,
+      env: { ...process.env, ...opts.env },
       stdout: 'inherit',
       stderr: 'inherit',
     })
@@ -79,7 +80,8 @@ export function branchOf(env: Env, sh: Shell): string {
 function build(env: Env, sh: Shell): void {
   const sha = env.WORKERS_CI_COMMIT_SHA || sh.read(['git', 'rev-parse', 'HEAD']) || 'unknown'
   console.log(`Building ${branchOf(env, sh)} at ${sha}`)
-  sh.run(['bun', '--filter', 'web', 'build'])
+  // Each browser error report names the deploy it came from (src/lib/observability.ts).
+  sh.run(['bun', '--filter', 'web', 'build'], { env: { PUBLIC_COMMIT_REF: sha.slice(0, 12) } })
 }
 
 function deploy(env: Env, sh: Shell): void {
