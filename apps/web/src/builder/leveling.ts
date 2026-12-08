@@ -15,6 +15,7 @@ import {
   type AdvancementKind,
   type Character,
   derive,
+  hasCombo,
   isAchievementLevel,
   type LevelUp,
   levelOf,
@@ -133,6 +134,7 @@ export function advancementOptions(c: Character, draft: LevelUp): Option[] {
     for (const kind of ADVANCEMENT_KINDS) {
       const def = ADVANCEMENTS[kind]
       if (def.from > t) continue
+      if (kind === 'combo' && !hasCombo(previewLevelUp(c, draft))) continue
       const n = used[`${t}:${kind}`] ?? 0
       let blocked: string | undefined
       if (n >= def.slots) blocked = 'No slots left'
@@ -222,6 +224,8 @@ export function levelUpProblems(c: Character, draft: LevelUp): string[] {
       )
         problems.add('The multiclass is not one you can take')
     }
+    if (a.kind === 'combo' && !hasCombo(previewLevelUp(c, { ...draft, advancements: advs })))
+      problems.add('An advancement is not open at this level')
     if (a.kind === 'multiclass' && (taken[`${a.tier}:subclass`] ?? 0) > 0)
       problems.add('An advancement is not open at this level')
     if (a.kind === 'subclass' && (taken[`${a.tier}:multiclass`] ?? 0) > 0)
