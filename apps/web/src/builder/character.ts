@@ -8,6 +8,7 @@
  * was chosen at that level, so the whole sheet can be worked out again from scratch.
  */
 import type { Feature } from 'daggerheart-reference'
+import { type CampaignLink, has as hasRule, readLink } from '../campaigns/rulesets'
 import {
   type Armor,
   type Class,
@@ -119,6 +120,18 @@ export type Play = {
    * its uses are: "class:Unstoppable", "card:spellcharge". See `abilities.ts`.
    */
   counters: Record<string, number>
+  /**
+   * Scars (SRD p.53), each a crossed-out Hope slot, held as the note of its
+   * lasting mark and how it might heal.
+   */
+  scars: string[]
+  /**
+   * What the campaign's rules track (`builder/RulesPanel.tsx`): Wither tokens,
+   * Credits, Scrap, switches as 0 or 1, and a GM's trackers as "hb:<rule>:<tracker>".
+   */
+  rules: Record<string, number>
+  /** Words a campaign rule asks for, such as the flight artifact. */
+  ruleText: Record<string, string>
   /** Long-term projects worked on in downtime, each with its countdown. See `projects.ts`. */
   projects: Project[]
 }
@@ -269,6 +282,8 @@ export type Character = {
   cardChoices: CardChoices
   /** What an import (`demiplane.ts`) says to check, until the player deletes each one. */
   importNotes?: string[]
+  /** The campaign this character plays in and its rules, as last seen (`campaigns/rulesets.ts`). */
+  campaign?: CampaignLink | null
   play: Play
 }
 
@@ -316,6 +331,7 @@ export function newCharacter(id: string): Character {
     portrait: null,
     companion: null,
     cardChoices: {},
+    campaign: null,
     play: {
       hp: 0,
       stress: 0,
@@ -338,6 +354,9 @@ export function newCharacter(id: string): Character {
       beastTrait: null,
       companionStress: 0,
       counters: {},
+      scars: [],
+      rules: {},
+      ruleText: {},
       projects: [],
     },
   }
@@ -358,11 +377,13 @@ export function upgrade(c: Character): Character {
       typeof i === 'string' ? item(i) : item(String(i?.name ?? ''), String(i?.note ?? ''), i?.qty),
     )
     .filter((i) => i.name)
+  const scars = Array.isArray(play.scars) ? play.scars.map((x) => String(x ?? '')) : []
   return {
     ...fresh,
     ...c,
     levels,
-    play: { ...play, inventory, projects: cleanProjects(play.projects) },
+    campaign: readLink(c.campaign),
+    play: { ...play, inventory, scars, projects: cleanProjects(play.projects) },
   }
 }
 
@@ -750,8 +771,12 @@ export type Derived = {
   /** The subclass grants an animal companion. */
   hasCompanion: boolean
   companion: CompanionSheet | null
-  /** Six, or seven with a companion's Light in the Dark. */
+  /** Six, or seven with a companion's Light in the Dark, less a slot per scar. */
   hopeMax: number
+  /** Hope slots crossed out by scars. */
+  scarred: number
+  /** Grimdark's Shadow-Touched: damage bonus equal to the scars (SRD p.195), or 0. */
+  shadowBonus: number
   /** Combo Strike's die: a d4, one step larger for each Combo Die advancement. Null without it. */
   comboDie: string | null
 }
@@ -856,6 +881,13 @@ export function derive(c: Character): Derived {
   const asideFeature = heritage[asideIndex]
   const skinDeepAside = asideFeature ? { feature: asideFeature, index: asideIndex } : undefined
   const gifted = transformation?.features.some((f) => f.name === 'Gifted') ? 1 : 0
+  const scarred = (c.play.scars ?? []).length
+  // Shadow-Touched adds the scars to damage, while the campaign plays by that rule.
+  const shadow =
+    hasRule(c.campaign?.rules, 'grimdark.shadow-pcs') && c.play.rules?.shadow ? scarred : 0
+  /** A weapon's damage with Gifted and Shadow-Touched added. */
+  const boosted = (w: SheetWeapon | undefined): SheetWeapon | undefined =>
+    w && gifted + shadow ? { ...w, damage: addFlat(w.damage, gifted + shadow) } : w
   const ancestryName =
     first && second && first !== second ? `${first.name} / ${second.name}` : (first?.name ?? '')
 
@@ -1148,7 +1180,9 @@ export function derive(c: Character): Derived {
     hasCompanion,
     companion,
     multi,
-    hopeMax: MAX_HOPE + (companion?.hopeSlot ? 1 : 0),
+    hopeMax: Math.max(0, MAX_HOPE + (companion?.hopeSlot ? 1 : 0) - scarred),
+    scarred,
+    shadowBonus: shadow,
     comboDie: hasCombo(c)
       ? (COMBO_DICE[Math.min(COMBO_DICE.length - 1, count('combo'))] ?? null)
       : null,
@@ -1157,10 +1191,8 @@ export function derive(c: Character): Derived {
     stress,
     major: threshold('major'),
     severe: threshold('severe'),
-    primary: gifted && primary ? { ...primary, damage: addFlat(primary.damage, gifted) } : primary,
-    secondary: ((w) => (gifted && w ? { ...w, damage: addFlat(w.damage, gifted) } : w))(
-      sheetWeapon(secondaryW, proficiency),
-    ),
+    primary: boosted(primary),
+    secondary: boosted(sheetWeapon(secondaryW, proficiency)),
     armor,
     unarmored,
     loadout,

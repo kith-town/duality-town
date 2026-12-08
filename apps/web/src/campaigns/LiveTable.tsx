@@ -13,10 +13,11 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { type Character, derive, upgrade } from '../builder/character'
 import { seatCharacters } from '../builder/party'
-import { useCharacters } from '../builder/store'
+import { allCharacters, useCharacters } from '../builder/store'
 import { useSyncStatus as useCharacterSync } from '../builder/sync'
 import { catchUp } from '../builder/useParty'
 import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
+import { forTable, stamp, usePlayerSeat } from '../table/seat'
 import { sendTo, type TableState, useTable } from '../table/socket'
 import {
   closeTable,
@@ -68,7 +69,20 @@ export function GmSync({ c }: { c: Campaign }) {
     if (table.fear !== c.fear) sendTo(info.id, { type: 'fear', fear: c.fear })
     if (JSON.stringify(table.countdowns) !== JSON.stringify(c.countdowns))
       sendTo(info.id, { type: 'countdowns', countdowns: c.countdowns })
-  }, [info, status, table, c.name, c.fear, c.countdowns])
+    if (JSON.stringify(table.rules) !== JSON.stringify(c.rules))
+      sendTo(info.id, { type: 'rules', rules: c.rules })
+  }, [info, status, table, c.name, c.fear, c.countdowns, c.rules])
+
+  // The GM's own characters in the party carry the campaign's rules to their sheets.
+  const characters = useCharacters()
+  useEffect(() => {
+    const linked = new Set(c.party.map((m) => m.characterId).filter(Boolean))
+    for (const ch of characters) {
+      if (linked.has(ch.id)) stamp(ch.id, { id: c.id, table: null, name: c.name, rules: c.rules })
+      else if (ch.campaign && ch.campaign.table === null && ch.campaign.id === c.id)
+        stamp(ch.id, null)
+    }
+  }, [characters, c.id, c.name, c.rules, c.party])
 
   // Seats become party members; a member whose seat is gone stays, by name and level.
   useEffect(() => {
@@ -394,39 +408,26 @@ export function JoinView({ invite }: { invite: string }) {
   )
 }
 
-/** What leaves the browser: the character as the Builder saves it, the player's notes left out. */
-const forTable = (c: Character) => ({ ...c, play: { ...c.play, notes: '' } })
-
 /**
  * `#/t/<id>`: a campaign as one of its players sees it. The player assigns one
  * of their own characters to it; the room keeps that assignment, so it holds
- * on every device they sign in on, and every change to the character is sent.
+ * on every device they sign in on, and every change to the character is sent
+ * (`table/seat.ts`).
  */
 export function TableView({ id }: { id: string }) {
   const session = useSession()
-  const state = useTable(session.status === 'signedIn' ? id : null)
   // The account's characters, so one made on another device can be assigned here.
   useCharacterSync()
-  const characters = useCharacters()
+  const { state, characters, assigned, mine } = usePlayerSeat(
+    session.status === 'signedIn' ? id : null,
+  )
   const live = state.status === 'live'
   const table = state.table
-  const assigned = table?.seats.find((s) => s.accountId === table.you.accountId)?.character as
-    | Character
-    | null
-    | undefined
-  const mine = assigned ? (characters.find((c) => c.id === assigned.id) ?? null) : null
 
   // A session the GM started: the assigned character starts it too, once.
   useEffect(() => {
     if (live && mine && table) catchUp(id, table, mine.id)
   }, [id, live, mine?.id, table?.session])
-
-  // Every change to the assigned character goes to the campaign.
-  useEffect(() => {
-    if (!live || !mine) return
-    const t = setTimeout(() => sendTo(id, { type: 'character', character: forTable(mine) }), 250)
-    return () => clearTimeout(t)
-  }, [id, live, mine])
 
   const assign = (next: string) => {
     const c = characters.find((x) => x.id === next)
@@ -605,6 +606,8 @@ function LeaveButton({ id }: { id: string }) {
       className="mini danger"
       onClick={() =>
         void closeTable(id).then(() => {
+          // The character no longer plays by this campaign's rules.
+          for (const c of allCharacters()) if (c.campaign?.table === id) stamp(c.id, null)
           window.location.hash = href.list
         })
       }

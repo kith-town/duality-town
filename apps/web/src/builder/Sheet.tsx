@@ -10,6 +10,7 @@
  * is the same object as on its reference page: same strip, same badges, same link.
  */
 import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { has, ruleConditions } from '../campaigns/rulesets'
 import { Artwork } from './Artwork'
 import { abilities, type Counter, type CounterContext, counterFor } from './abilities'
 import { TRAIT_VERBS } from './Builder'
@@ -40,6 +41,7 @@ import { AllyExperiences, PartyPane } from './PartyPane'
 import { Projects } from './ProjectsCard'
 import type { Party } from './party'
 import { RestDialog, Uses } from './Rest'
+import { hasRulesPanel, RulesPanel } from './RulesPanel'
 import { limitsIn } from './rests'
 import { ShareDialog } from './Share'
 import { href, updateCharacter } from './store'
@@ -87,6 +89,8 @@ const MARKED = [
   'beastTrait',
   'companionStress',
   'counters',
+  'scars',
+  'rules',
   'projects',
 ] as const
 type Marks = Pick<Play, (typeof MARKED)[number]>
@@ -424,6 +428,12 @@ export default function Sheet({
                 Hope
                 <b>
                   {c.play.hope}/{d.hopeMax}
+                  {d.scarred > 0 && (
+                    <small className="scarred">
+                      {' '}
+                      · {d.scarred} {d.scarred === 1 ? 'slot' : 'slots'} scarred
+                    </small>
+                  )}
                 </b>
               </div>
               <div className="vcard-body">
@@ -515,6 +525,8 @@ export default function Sheet({
             {hpMax > 0 && c.play.hp >= hpMax && (
               <p className="notice last-hp">
                 Last Hit Point marked. <a href="/rules/death/">Make a death move</a>
+                {has(c.campaign?.rules, 'school.less-lethal') &&
+                  '. This campaign is less lethal: a move that would end the character sends them to the infirmary for a while instead.'}
               </p>
             )}
           </div>
@@ -567,7 +579,15 @@ export default function Sheet({
               <div className="box-label">Conditions</div>
               <div className="vcard-body">
                 <span className="conditions">
-                  {CONDITIONS.map((name) => {
+                  {[
+                    ...CONDITIONS,
+                    ...new Set([
+                      ...ruleConditions(c.campaign?.rules),
+                      ...c.play.conditions.filter(
+                        (x) => !(CONDITIONS as readonly string[]).includes(x),
+                      ),
+                    ]),
+                  ].map((name) => {
                     // The last Stress makes you Vulnerable until one is cleared (SRD p.40).
                     const forced = name === 'Vulnerable' && stressFull
                     const on = forced || c.play.conditions.includes(name)
@@ -687,6 +707,7 @@ export default function Sheet({
             )}
           </div>
         </section>
+        {hasRulesPanel(c) && <RulesPanel c={c} d={d} play={play} quiet={quiet} />}
         <div className="sheet-cols">
           <section className="pane" id="pane-combat" data-pane="combat" aria-label="Combat">
             <div className="slots">
@@ -732,24 +753,27 @@ export default function Sheet({
               />
             </div>
             <Inventory c={c} d={d} play={play} />
-            <ECard kind="gear" type="Gold">
-              <div className="gold">
-                {GOLD.map(([key, label, max, kind]) => (
-                  <div key={key} className="gold-row">
-                    <span className="stat-label">
-                      {label} <b>{c.play.gold[key]}</b>
-                    </span>
-                    <Track
-                      kind={kind}
-                      label={label}
-                      value={c.play.gold[key]}
-                      max={max}
-                      onChange={(n) => play({ gold: { ...c.play.gold, [key]: n } })}
-                    />
-                  </div>
-                ))}
-              </div>
-            </ECard>
+            {/* Tech-based campaigns trade in Credits instead (SRD p.196). */}
+            {!has(c.campaign?.rules, 'tech.credits') && (
+              <ECard kind="gear" type="Gold">
+                <div className="gold">
+                  {GOLD.map(([key, label, max, kind]) => (
+                    <div key={key} className="gold-row">
+                      <span className="stat-label">
+                        {label} <b>{c.play.gold[key]}</b>
+                      </span>
+                      <Track
+                        kind={kind}
+                        label={label}
+                        value={c.play.gold[key]}
+                        max={max}
+                        onChange={(n) => play({ gold: { ...c.play.gold, [key]: n } })}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </ECard>
+            )}
           </section>
 
           <section

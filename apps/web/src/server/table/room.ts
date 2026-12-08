@@ -12,6 +12,7 @@
  * and enforces roles itself.
  */
 import type { Countdown } from '../../campaigns/encounter'
+import { emptyRules, type Rules } from '../../campaigns/rulesets'
 import type { ClientMessage, Role, Seat, Suggestion, TableSnapshot } from '../../table/protocol'
 
 /** The Durable Object's SQLite (`ctx.storage.sql`), or `bun:sqlite` in a test. */
@@ -59,6 +60,7 @@ type Meta = {
   name: string
   fear: number
   countdowns: Countdown[]
+  rules: Rules
   gm: Person
   /** Sessions the GM has started at this table. */
   session: number
@@ -213,6 +215,7 @@ export class TableLogic {
     if (role !== 'gm') return 'refused'
     if (m.type === 'name') this.set('name', m.name)
     else if (m.type === 'fear') this.set('fear', m.fear)
+    else if (m.type === 'rules') this.set('rules', m.rules)
     else if (m.type === 'session') this.set('session', (this.get('session') ?? 0) + 1)
     else this.set('countdowns', m.countdowns)
     return 'changed'
@@ -257,6 +260,7 @@ export class TableLogic {
       name: this.get('name') ?? '',
       fear: this.get('fear') ?? 0,
       countdowns: this.get('countdowns') ?? [],
+      rules: this.get('rules') ?? emptyRules(),
       gm: { ...gm, online: online.has(gm.accountId) },
       seats,
       suggestions,

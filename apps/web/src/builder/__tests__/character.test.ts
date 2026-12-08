@@ -548,6 +548,51 @@ describe('Combo Die (Brawler)', () => {
   })
 })
 
+describe('scars and Shadow-Touched', () => {
+  const grimdark = (on: string[]) => ({
+    id: 'g',
+    table: null,
+    name: 'Umbra',
+    rules: { on, homebrew: [] },
+  })
+  const base = newCharacter('t')
+  const scarred = (n: number, extra: Partial<Character['play']> = {}) => ({
+    ...base.play,
+    scars: Array.from({ length: n }, () => ''),
+    ...extra,
+  })
+
+  test('each scar crosses out a Hope slot, and Hope above it is cleared', () => {
+    const c = build({ play: scarred(2, { hope: 6 }) })
+    expect(derive(c).hopeMax).toBe(4)
+    expect(derive(c).scarred).toBe(2)
+    expect(clampPlay(c).play.hope).toBe(4)
+  })
+
+  test('Shadow-Touched adds the scars to damage, only with the rule on and the switch set', () => {
+    const play = scarred(2, { rules: { shadow: 1 } })
+    const dmg = (c: Character) => derive(c).primary?.damage
+    const plain = dmg(build({ class: 'guardian', primary: 'broadsword' }))
+    expect(dmg(build({ class: 'guardian', primary: 'broadsword', play }))).toBe(plain)
+    const on = build({
+      class: 'guardian',
+      primary: 'broadsword',
+      play,
+      campaign: grimdark(['grimdark.shadow-pcs']),
+    })
+    expect(dmg(on)).toBe(addFlat(plain ?? '', 2))
+    expect(derive(on).shadowBonus).toBe(2)
+  })
+
+  test('an older save gains empty scars and rules', () => {
+    const { scars: _, rules: __, ...old } = base.play
+    const c = upgrade({ ...base, play: old as Character['play'] })
+    expect(c.play.scars).toEqual([])
+    expect(c.play.rules).toEqual({})
+    expect(c.campaign).toBeNull()
+  })
+})
+
 describe('what the character carries', () => {
   const item = (name: string, note = '') => ({ name, note, qty: 1 })
   const carrying = (...inventory: ReturnType<typeof item>[]) =>

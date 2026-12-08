@@ -10,6 +10,7 @@
 import { CONDITIONS } from '../builder/character'
 import { MAX_PROJECT_NAME, MAX_PROJECTS, MAX_START } from '../builder/projects'
 import type { Countdown } from '../campaigns/encounter'
+import { type Rules, readRules } from '../campaigns/rulesets'
 
 /** The subprotocol a table socket speaks; the room refuses a socket without it. */
 export const TABLE_PROTOCOL = 'duality-table.v1'
@@ -31,6 +32,8 @@ export const MAX_COUNTDOWNS = 40
 /** A character body, the Builder's JSON: a full level 10 sheet is well under this. */
 export const MAX_CHARACTER_BYTES = 64 * 1024
 export const MAX_NAME = 80
+/** A campaign's rules, the GM's own text included. */
+export const MAX_RULES_BYTES = 96 * 1024
 
 export type Role = 'gm' | 'player'
 
@@ -86,6 +89,8 @@ export type TableSnapshot = {
   name: string
   fear: number
   countdowns: Countdown[]
+  /** The optional rules the campaign plays by (`campaigns/rulesets.ts`). */
+  rules: Rules
   gm: { accountId: string; name: string; online: boolean }
   seats: Seat[]
   /** Suggestions waiting: all of them for the GM, a player's own for a player. */
@@ -107,6 +112,7 @@ export type ClientMessage =
   | { type: 'name'; name: string }
   | { type: 'fear'; fear: number }
   | { type: 'countdowns'; countdowns: Countdown[] }
+  | { type: 'rules'; rules: Rules }
   | { type: 'character'; character: unknown | null }
   | ({ type: 'suggest' } & Omit<Suggestion, 'id' | 'at'>)
   | { type: 'resolve'; id: string }
@@ -212,6 +218,12 @@ export function readClientMessage(raw: string | ArrayBuffer): ClientMessage | nu
       if (!Array.isArray(m.countdowns) || m.countdowns.length > MAX_COUNTDOWNS) return null
       const list = m.countdowns.map(countdown)
       return list.every((c) => c !== null) ? { type: 'countdowns', countdowns: list } : null
+    }
+    case 'rules': {
+      const rules = readRules(m.rules)
+      return new TextEncoder().encode(JSON.stringify(rules)).length <= MAX_RULES_BYTES
+        ? { type: 'rules', rules }
+        : null
     }
     case 'character': {
       const c = character(m.character)

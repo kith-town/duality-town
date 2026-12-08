@@ -8,6 +8,7 @@ import { useState } from 'react'
 import BackupTools from '../components/BackupTools'
 import { signIn } from '../lib/auth/session'
 import { download, fileName, parseJson } from '../lib/backup'
+import { SeatSync } from '../table/seat'
 import Builder, { type ExampleGroup, type SrdNotes } from './Builder'
 import { exportCharacters, importCharacters } from './backup'
 import { type Character, derive, REQUIRED_STEPS, stepsDone } from './character'
@@ -62,7 +63,10 @@ export default function BuilderApp({
   return route.view === 'build' ? (
     <Builder c={c} step={route.step} examples={examples} notes={notes} />
   ) : (
-    <OwnSheet key={c.id} c={c} />
+    <>
+      {c.campaign?.table && <SeatSync table={c.campaign.table} />}
+      <OwnSheet key={c.id} c={c} />
+    </>
   )
 }
 

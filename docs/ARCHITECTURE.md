@@ -12,7 +12,12 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   communities, transformations, weapons, armor, items, consumables, adversaries, environments.
 - **Import** (`tools/srd-import`): a one-pass Python normalizer from the SRD 2.0 PDF in
   `dh-rules`. After import the JSON is the source; re-run only for a new SRD edition. The
-  Witherwild campaign frame is left out until Darrington Press confirms it.
+  Witherwild campaign frame's text is left out of the reference; its Wither tokens mechanic is a
+  campaign ruleset (below), since SRD 2.0 p.1 names the frame Public Game Content.
+- **Campaign rulesets** (`apps/web/src/campaigns/rulesets.ts`): a campaign adopts the SRD's
+  optional rulesets (Supplemental Campaign Mechanics pp.190-205, Witherwild p.189) whole or rule
+  by rule, plus rules the GM writes. They travel through the live table to each assigned
+  character (`Character.campaign`, `table/seat.ts`), whose sheet shows them (`builder/RulesPanel.tsx`).
 - **SRD upkeep** (`packages/daggerheart-reference`): `data/errata.json` maps each official errata to
   the SRD entries it corrects, with a note in our own words (the errata PDFs are not Public Game
   Content, so they are never quoted) and whether the SRD carries it (`lib/errata.ts`). Superseded

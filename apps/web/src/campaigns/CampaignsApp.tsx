@@ -37,7 +37,9 @@ import {
 import { PartyCard } from './PartyCard'
 import { Bubble, CountdownRow, FearTrack, Head } from './parts'
 import { type Pc, partyLevel, partyTier, resolve } from './party'
+import RulesView, { RulesList } from './RulesView'
 import RunView from './RunView'
+import { adopted } from './rulesets'
 import { GmSeatSheet, TableSeatSheet } from './SeatSheet'
 import {
   addCampaigns,
@@ -79,6 +81,13 @@ export default function CampaignsApp() {
       </>
     )
   if (route.view === 'pc') return <GmSeatSheet c={c} account={route.account} />
+  if (route.view === 'rules')
+    return (
+      <>
+        <GmSync c={c} />
+        <RulesView c={c} />
+      </>
+    )
   if (route.view === 'homebrew') return <HomebrewView c={c} slug={route.slug} back={route.back} />
   const e = c.encounters.find((x) => x.id === route.eid)
   if (!e)
@@ -392,7 +401,9 @@ function Dashboard({ c }: { c: Campaign }) {
           <Sessions c={c} />
         </section>
 
-        <section className="camp-col" aria-label="NPCs and notes">
+        <section className="camp-col" aria-label="Rules, NPCs and notes">
+          <Head aside={adopted(c.rules).length + c.rules.homebrew.length || undefined}>Rules</Head>
+          <RulesList c={c} />
           <Head aside={c.npcs.length || undefined}>NPCs</Head>
           <Npcs c={c} />
           <Head aside={c.homebrew.adversaries.length + c.homebrew.environments.length || undefined}>

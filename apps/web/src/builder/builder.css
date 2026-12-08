@@ -3823,6 +3823,75 @@ dialog.beast-pick {
   background: color-mix(in srgb, var(--gold) 30%, var(--paper-raised));
 }
 
+/* ---- Campaign rules on the sheet (RulesPanel.tsx) ---- */
+.rules-pane .pane-head .stat-label a {
+  color: inherit;
+}
+.rule-card .pcard-body > p {
+  margin: 0 0 0.35rem;
+}
+.scar-list {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0 0 0.35rem;
+  padding-left: 1.3rem;
+}
+.scar-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+.scar-list textarea,
+.rule-in {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  font-size: 0.85rem;
+}
+.rule-in {
+  margin-bottom: 0.35rem;
+}
+.rule-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  margin-top: 0.3rem;
+}
+.rule-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.rule-count b {
+  min-width: 1.8rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.rule-roll {
+  margin: 0.35rem 0 0;
+  padding: 0.25rem 0.45rem;
+  border-radius: var(--sq, 5px);
+  background: var(--paper-sunk);
+  font-size: 0.82rem;
+}
+.hope-sec .scarred {
+  font-weight: 400;
+  color: inherit;
+  opacity: 0.8;
+}
+.scar-list textarea {
+  font: inherit;
+  resize: vertical;
+}
+.rules-pane .pane-head {
+  flex-wrap: wrap;
+}
+.rules-pane .pane-head .stat-label {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 /* ---- The party on the sheet (PartyPane.tsx, party.ts) ---- */
 .party-grid {
   display: grid;
