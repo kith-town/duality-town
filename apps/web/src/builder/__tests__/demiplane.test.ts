@@ -209,8 +209,29 @@ describe('fromDemiplane', () => {
     expect(d.level).toBe(4)
     expect(d.traits.knowledge?.value).toBe(3)
     expect(notes.some((n) => n.includes('closest level 4 build'))).toBe(true)
-    expect(notes).toContain('Knowledge is 3 here; Demiplane’s sheet showed 4.')
-    expect(notes.some((n) => n.startsWith('Evasion is') && n.endsWith('showed 19.'))).toBe(true)
+    const knowledge = notes.find((n) =>
+      n.startsWith('Knowledge is 3 here; Demiplane’s sheet showed 4.'),
+    )
+    // Each difference names the rule the sheet breaks, and what could have allowed it.
+    expect(knowledge).toContain('a marked trait can’t rise again until the next tier')
+    expect(knowledge).toContain('an Enlighten Relic (+1 Knowledge, SRD p.76)')
+    expect(knowledge).toContain('the sheet shows none')
+    const evasion = notes.find((n) =>
+      n.startsWith('Evasion is 13 here; Demiplane’s sheet showed 19.'),
+    )
+    expect(evasion).toContain('two advancements (SRD p.54)')
+    // The notes stay on the character for the builder, to delete one by one.
+    expect(c.importNotes).toEqual(notes)
+  })
+
+  test('a relic the sheet carries is named as the reason for a trait above the rules', () => {
+    const { notes } = fromDemiplane(
+      wizard({ knowledge: '4', inventory: 'Torch, Enlighten Relic' }),
+      'new5b',
+    )
+    expect(notes.find((n) => n.startsWith('Knowledge is 3 here'))).toContain(
+      'The sheet carries an Enlighten Relic',
+    )
   })
 
   test('any other PDF is turned away', () => {
@@ -218,7 +239,7 @@ describe('fromDemiplane', () => {
   })
 })
 
-test('a Brawler fighting barehanded, with the Combo Die taken from the picks left over', () => {
+test('a Brawler fighting barehanded, with the Combo Die and the picks the sheet leaves out', () => {
   const { character: c, notes } = fromDemiplane(
     wizard({
       class: 'Brawler - Juggernaut',
@@ -251,7 +272,20 @@ test('a Brawler fighting barehanded, with the Combo Die taken from the picks lef
   )
   const d = derive(c)
   expect(c.primary).toBe('unarmed')
-  expect([d.level, d.evasion?.value, d.hp?.value, d.stress.value]).toEqual([4, 12, 7, 7])
+  // The sheet shows two picks fewer than level 4 has: they go to Hit Points and Stress, one
+  // number off each, not to trait picks that would move four traits off the sheet.
+  expect([d.level, d.evasion?.value, d.hp?.value, d.stress.value]).toEqual([4, 12, 8, 8])
+  expect(Object.fromEntries(Object.entries(d.traits).map(([t, v]) => [t, v?.value]))).toEqual({
+    agility: 1,
+    strength: 2,
+    finesse: 1,
+    instinct: 1,
+    presence: 0,
+    knowledge: 0,
+  })
+  expect(
+    notes.some((n) => n.startsWith('Hit Points are 8 here; Demiplane’s sheet showed 7.')),
+  ).toBe(true)
   expect(d.comboDie).toBe('d6')
   expect(notes.some((n) => n.includes('Combo Die is a d6'))).toBe(true)
 })

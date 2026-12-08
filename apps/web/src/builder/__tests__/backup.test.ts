@@ -116,7 +116,10 @@ describe('character files', () => {
       required: string[]
     }
     expect(s.$id).toBe(CHARACTER_SCHEMA_URL)
-    expect(Object.keys(s.properties).sort()).toEqual(Object.keys(newCharacter('x')).sort())
+    // importNotes is optional: only an import sets it.
+    expect(Object.keys(s.properties).sort()).toEqual(
+      [...Object.keys(newCharacter('x')), 'importNotes'].sort(),
+    )
     expect(s.required).toContain('play')
   })
 

@@ -46,6 +46,7 @@ import {
   UNARMED,
   UNARMORED,
 } from './character'
+import { ImportNotes } from './DemiplaneImport'
 import {
   ANCESTRIES,
   ARMOR,
@@ -838,6 +839,7 @@ export default function Builder({
         {done === REQUIRED_STEPS.length ? 'Edit character' : 'New character'}
       </h1>
       <Top c={c} d={d} set={set} done={done} of={REQUIRED_STEPS.length} />
+      <ImportNotes c={c} set={set} />
       <div className="wz-body">
         <nav className="wz-rail" aria-label="Creation steps" ref={rail}>
           {RAIL.map((group, i) => (

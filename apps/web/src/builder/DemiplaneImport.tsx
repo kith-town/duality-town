@@ -5,7 +5,7 @@
  */
 
 import { captureException } from '../lib/observability'
-import { derive } from './character'
+import { type Character, derive } from './character'
 import { DemiplaneError, type DemiplaneImport, fromDemiplane } from './demiplane'
 import { addCharacter, href, newId } from './store'
 
@@ -109,5 +109,47 @@ export function Help() {
       In Demiplane, open the character’s sheet, choose the menu beside its name, then Export to PDF.
       Pick that file here: it is read in this browser and not uploaded.
     </p>
+  )
+}
+
+/**
+ * On the creation steps: what the import said to check, kept on the
+ * character until the player deletes each note.
+ */
+export function ImportNotes({
+  c,
+  set,
+}: {
+  c: Character
+  set: (change: (c: Character) => Character) => void
+}) {
+  const notes = c.importNotes ?? []
+  if (!notes.length) return null
+  const drop = (i: number) =>
+    set((x) => {
+      const left = (x.importNotes ?? []).filter((_, j) => j !== i)
+      const { importNotes: _, ...rest } = x
+      return left.length ? { ...x, importNotes: left } : rest
+    })
+  return (
+    <section className="dp-notes" aria-label="Import notes">
+      <h2>From Demiplane: check these</h2>
+      <ul>
+        {notes.map((n, i) => (
+          <li key={n}>
+            <span>{n}</span>
+            <button
+              type="button"
+              className="mini"
+              aria-label="Delete this note"
+              title="Delete this note"
+              onClick={() => drop(i)}
+            >
+              ×
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
