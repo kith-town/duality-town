@@ -6,6 +6,7 @@ import { buildBard } from './_wizard'
 test('a custom item is added with a count and note, edited, kept and removed', async ({ page }) => {
   await buildBard(page)
   await page.locator('.wz-top').getByRole('link', { name: /sheet/i }).click()
+  await page.getByRole('tab', { name: 'Gear' }).click()
   const inv = page.locator('.ecard:has(.inv)')
   const add = inv.getByRole('form', { name: 'Add an item' })
 
@@ -27,6 +28,7 @@ test('a custom item is added with a count and note, edited, kept and removed', a
   await expect(inv.getByRole('button', { name: 'Edit Lamp oil' })).toContainText('Lamp oil ×2')
 
   await page.reload()
+  await page.getByRole('tab', { name: 'Gear' }).click()
   await expect(inv.getByRole('button', { name: 'Edit Lamp oil' })).toContainText('Lamp oil ×2')
 
   await inv.getByRole('button', { name: 'Remove Lamp oil' }).click()

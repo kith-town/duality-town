@@ -74,7 +74,12 @@ export function RulesPanel({
   }
 
   return (
-    <section className="pane loadout rules-pane" data-pane="combat" aria-label="Campaign rules">
+    <section
+      className="scol pane rules-pane"
+      id="pane-rules"
+      data-pane="rules"
+      aria-label="Campaign rules"
+    >
       <h2 className="pane-head">
         {c.campaign ? 'Campaign rules' : 'Scars'}
         {c.campaign && (
@@ -90,7 +95,7 @@ export function RulesPanel({
           </span>
         )}
       </h2>
-      <div className="hand masonry">
+      <div className="hand">
         {(scars.length > 0 || usesScars(r)) && (
           <PlayCard
             className="rule-card"

@@ -971,14 +971,6 @@ table.pick tr.on {
   border-radius: 8px 8px 0 0;
 }
 
-/* Vitals: three cards for what is marked during play. */
-.vitals {
-  display: grid;
-  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1.3fr) minmax(0, 1.15fr);
-  align-items: start;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-}
 .vitals .box + .box,
 .pane .box + .box {
   margin-top: 0;
@@ -1166,35 +1158,7 @@ table.pick tr.on {
   opacity: 1;
 }
 
-/* Columns of cards */
-.sheet-tabs {
-  display: none;
-}
-/* Three stacks: what you carry, the hand of domain cards (two across), who you are.
-   Story and notes run along the bottom. */
-.sheet-cols {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.8fr) minmax(0, 1.15fr);
-  gap: 0.75rem;
-  align-items: start;
-  margin-top: 0.75rem;
-}
-.pane[data-pane="cards"] {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-}
-.pane[data-pane="cards"] > :is(.pane-head, .hand-empty) {
-  grid-column: 1 / -1;
-}
-.pane[data-pane="notes"] {
-  grid-column: 1 / -1;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: start;
-}
-/* The campaign's other characters (PartyPane.tsx), along the bottom above the notes. */
-.pane[data-pane="party"] {
-  grid-column: 1 / -1;
-}
+/* Columns of cards: the layout is at the end of this file ("Three columns"). */
 .pane {
   display: grid;
   gap: 0.5rem;
@@ -2048,20 +2012,6 @@ table.pick.armor th:nth-child(4) {
     font-size: 0.64rem;
     letter-spacing: 0.04em;
   }
-  .vitals {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  /* Two columns: gear, then who you are, beside the hand of cards. */
-  .sheet-cols {
-    grid-template-columns: minmax(0, 21rem) minmax(0, 1fr);
-  }
-  .pane[data-pane="cards"] {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-  }
-  .pane[data-pane="character"] {
-    grid-column: 1;
-  }
   .lvl-body {
     grid-template-columns: 1fr;
   }
@@ -2200,21 +2150,11 @@ table.pick.armor th:nth-child(4) {
   .sheet-name h1 {
     font-size: 1.35rem;
   }
-  .pane[data-pane="cards"],
-  .pane[data-pane="character"],
-  .pane[data-pane="notes"] {
-    grid-column: auto;
-    grid-row: auto;
-    grid-template-columns: 1fr;
-  }
   .sheet-name h1 {
     overflow-wrap: anywhere;
   }
   .traits {
     gap: 0.25rem;
-  }
-  .vitals {
-    grid-template-columns: 1fr;
   }
   .th-num {
     min-width: 2.3rem;
@@ -2265,55 +2205,6 @@ table.pick.armor th:nth-child(4) {
   }
   .strip-conditions {
     margin-left: 0;
-  }
-  /* Tabs: one column of cards at a time, so the marks above never scroll far away. */
-  .sheet-tabs {
-    position: sticky;
-    top: 0;
-    z-index: 5;
-    display: flex;
-    margin-top: 0.6rem;
-    border: 2px solid var(--frame);
-    border-radius: var(--radius);
-    overflow: hidden;
-    background: var(--paper-raised);
-  }
-  .sheet-tabs button {
-    flex: 1;
-    min-height: 40px;
-    border: 0;
-    background: none;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--plum);
-    cursor: pointer;
-  }
-  .sheet-tabs button + button {
-    border-left: 1px solid var(--rule);
-  }
-  .quickbar.show ~ .sheet-tabs {
-    top: var(--qb, 5.2rem);
-    border-radius: 0 0 var(--radius) var(--radius);
-  }
-  .sheet-tabs button[aria-selected="true"] {
-    background: var(--band);
-    color: var(--gold);
-  }
-  .sheet-cols {
-    grid-template-columns: 1fr;
-    margin-top: 0.6rem;
-  }
-  .pane[data-pane="cards"] {
-    grid-template-columns: 1fr;
-  }
-  .sheet[data-tab="combat"] .pane:not([data-pane="combat"]),
-  .sheet[data-tab="character"] .pane:not([data-pane="character"]),
-  .sheet[data-tab="cards"] .pane:not([data-pane="cards"]),
-  .sheet[data-tab="notes"] .pane:not([data-pane="notes"]),
-  .sheet[data-tab="party"] .pane:not([data-pane="party"]) {
-    display: none;
   }
   .opts {
     columns: 1;
@@ -2404,10 +2295,6 @@ table.pick.armor th:nth-child(4) {
 .sheet .conditions {
   flex-wrap: wrap;
 }
-/* Vitals: everything marked in a fight stacks at the left; Experiences are the right column. */
-.sheet .vitals {
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-}
 .statline .pane-head {
   margin: 0 0 0.4rem;
 }
@@ -2417,11 +2304,6 @@ table.pick.armor th:nth-child(4) {
 .hope-sec .mark {
   width: 24px;
   height: 24px;
-}
-@media (max-width: 46rem) {
-  .sheet .vitals {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 /* One corner for every small shape: a squircle, never a pill. The stat shields keep
@@ -3325,31 +3207,6 @@ dialog.beast-pick {
   margin: 0;
 }
 
-/* ---- Whitespace: the sheet flows as cards, with no tall empty columns ---- */
-/* Tablet and desktop: gear, the hand of cards and who you are flow down two or
-   three balanced columns in reading order, so a long class column never leaves
-   the others empty beside it. Story and notes still run along the bottom. */
-@media screen and (min-width: 46.01rem) {
-  .sheet-cols {
-    display: block;
-    columns: 3 21rem;
-    column-gap: 0.75rem;
-  }
-  .sheet-cols > .pane:not([data-pane="notes"]) {
-    display: contents;
-  }
-  .sheet-cols > .pane:not([data-pane="notes"]) > * {
-    break-inside: avoid;
-    margin-bottom: 0.5rem;
-  }
-  .sheet-cols .pane-head {
-    break-after: avoid;
-  }
-  .sheet-cols > .pane[data-pane="notes"] {
-    column-span: all;
-    margin-top: 0.25rem;
-  }
-}
 /* Tablet: the six traits as two rows of three, so each name fits beside its Roll. */
 @media screen and (min-width: 46.01rem) and (max-width: 68rem) {
   .traits {
@@ -3531,9 +3388,6 @@ dialog.beast-pick {
 }
 .meters > .box + .box {
   margin-top: 0;
-}
-.sheet .vitals {
-  align-items: start;
 }
 
 /* Ability cards: one card per ability of a class, subclass, ancestry, community or
@@ -3780,29 +3634,14 @@ dialog.beast-pick {
   font-size: 0.84rem;
 }
 
-/* ---- The hand in play comes first; the vault waits at the end ---- */
-/* The loadout runs full width under the vitals, its cards in full, so what can be
-   played is in reach. Vaulted cards follow the other columns, short and quiet. */
-.pane.loadout {
-  display: block;
-  margin-top: 0.75rem;
-}
+/* The hand of domain cards, and a campaign's rule cards: one card under another. */
 .hand {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.5rem;
-  margin-top: 0.4rem;
 }
 .hand > .hand-empty {
   margin: 0;
-}
-.sheet .vault > .pane-head {
-  background: var(--paper-sunk);
-  color: var(--ink-muted);
-}
-.sheet .vault > .pane-head .stat-label,
-.sheet .vault > .pane-head .stat-label b {
-  color: var(--ink-muted);
 }
 
 /* Damage thresholds: each band its own fill, deepening from Minor to Severe, so the
@@ -3895,7 +3734,7 @@ dialog.beast-pick {
 /* ---- The party on the sheet (PartyPane.tsx, party.ts) ---- */
 .party-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.5rem;
   align-items: start;
 }
@@ -3982,4 +3821,204 @@ dialog.beast-pick {
 }
 .dice-opts .facet small {
   opacity: 0.75;
+}
+
+/* ---- Three columns, each with one job ---- */
+/* Left: what is marked (Hope, damage, Hit Points, Stress, Armor Slots, Experiences,
+   Conditions); it stays in view while the rest scrolls. Middle: what the character
+   does on a turn (weapons, armor, the hand of domain cards, with the vault behind a
+   switch). Right: the book, one section at a time (Features, Gear, Story, Party,
+   Rules). Every column is one stack, so a card that opens, folds, comes or goes
+   moves only what is under it in its own column. */
+.sheet-body {
+  display: grid;
+  grid-template-columns: minmax(0, 20.5rem) minmax(0, 1.08fr) minmax(0, 1fr);
+  grid-template-areas:
+    "state act tabs"
+    "state act book";
+  grid-template-rows: auto 1fr;
+  gap: 0.5rem 0.75rem;
+  align-items: start;
+  margin-top: 0.6rem;
+}
+.scol {
+  min-width: 0;
+}
+.scol-state {
+  grid-area: state;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.4rem;
+}
+.sheet-body .pane {
+  grid-area: book;
+}
+.sheet-body .pane[data-pane="act"] {
+  grid-area: act;
+}
+.sheet-tabs {
+  grid-area: tabs;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  border: 2px solid var(--frame);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--paper-raised);
+}
+.sheet-tabs button {
+  flex: 1;
+  min-height: 30px;
+  padding: 0 0.3rem;
+  border: 0;
+  background: none;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--plum);
+  cursor: pointer;
+}
+.sheet-tabs button + button {
+  border-left: 1px solid var(--rule);
+}
+.sheet-tabs button[aria-selected="true"] {
+  background: var(--band);
+  color: var(--gold);
+}
+/* Loadout or Vault: the two piles of domain cards share one place in the column. */
+.deck-tabs {
+  display: flex;
+  gap: 2px;
+  margin-top: 0.3rem;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--band);
+}
+.deck-tabs button {
+  flex: 1;
+  min-height: 20px;
+  padding: 1px 0.75rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--on-band);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.deck-tabs button b {
+  color: var(--plum-tint);
+}
+.deck-tabs button[aria-selected="true"] {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+.deck-tabs button[aria-selected="true"] b {
+  color: inherit;
+}
+@media screen {
+  .deck-pane.off {
+    display: none;
+  }
+}
+@media screen and (min-width: 46.01rem) {
+  .scol-state.stick {
+    position: sticky;
+    top: 0.5rem;
+  }
+}
+@media screen and (min-width: 68.01rem) {
+  .sheet-tabs [data-tab-id="act"] {
+    display: none;
+  }
+  .sheet-tabs [data-tab-id="act"] + button {
+    border-left: 0;
+  }
+  .sheet[data-book="features"] .scol.pane:not([data-pane="features"], [data-pane="act"]),
+  .sheet[data-book="gear"] .scol.pane:not([data-pane="gear"], [data-pane="act"]),
+  .sheet[data-book="story"] .scol.pane:not([data-pane="story"], [data-pane="act"]),
+  .sheet[data-book="party"] .scol.pane:not([data-pane="party"], [data-pane="act"]),
+  .sheet[data-book="rules"] .scol.pane:not([data-pane="rules"], [data-pane="act"]) {
+    display: none;
+  }
+}
+/* Tablet: what is marked at the left; Actions joins the book as its first tab. */
+@media (max-width: 68rem) {
+  .sheet-body {
+    grid-template-columns: minmax(0, 17.5rem) minmax(0, 1fr);
+    grid-template-areas:
+      "state tabs"
+      "state book";
+  }
+  .sheet-body .pane[data-pane="act"] {
+    grid-area: book;
+  }
+}
+@media screen and (max-width: 68rem) {
+  .sheet[data-tab="act"] .scol.pane:not([data-pane="act"]),
+  .sheet[data-tab="features"] .scol.pane:not([data-pane="features"]),
+  .sheet[data-tab="gear"] .scol.pane:not([data-pane="gear"]),
+  .sheet[data-tab="story"] .scol.pane:not([data-pane="story"]),
+  .sheet[data-tab="party"] .scol.pane:not([data-pane="party"]),
+  .sheet[data-tab="rules"] .scol.pane:not([data-pane="rules"]) {
+    display: none;
+  }
+}
+/* Phone: one column. The tabs stick under the compact bar. */
+@media (max-width: 46rem) {
+  .sheet-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "state"
+      "tabs"
+      "book";
+  }
+  .sheet-tabs {
+    top: 0;
+  }
+  .sheet-tabs button {
+    min-height: 40px;
+    font-size: 0.66rem;
+    letter-spacing: 0.02em;
+  }
+  .sheet.qb-on .sheet-tabs {
+    top: var(--qb, 5.2rem);
+    border-radius: 0 0 var(--radius) var(--radius);
+  }
+}
+/* In the left column the damage rail has a third of the page, not half: tighter points. */
+@media (min-width: 46.01rem) {
+  .scol-state .thresholds {
+    --d: 8px;
+  }
+  .scol-state .th-num {
+    min-width: 0;
+    padding: 0 calc(var(--d) + 0.15rem);
+    font-size: 1.2rem;
+  }
+  .scol-state .th-band b {
+    font-size: 0.66rem;
+    letter-spacing: 0.05em;
+  }
+  .scol-state .th-band span {
+    font-size: 0.62rem;
+    white-space: nowrap;
+  }
+}
+/* Story has the column to itself: the notes get room to be read. */
+@media screen {
+  .pane[data-pane="story"] textarea.notes {
+    min-height: 14rem;
+  }
+}
+@media (pointer: coarse) {
+  .sheet-tabs button,
+  .deck-tabs button {
+    min-height: 40px;
+  }
 }
