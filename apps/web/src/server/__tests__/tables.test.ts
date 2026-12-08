@@ -4,7 +4,7 @@ import type { Countdown } from '../../campaigns/encounter'
 import { readClientMessage } from '../../table/protocol'
 import type { Identity } from '../auth/index'
 import { forgetAccount } from '../auth/store'
-import { ACCOUNT_HEADER, type RoomSql, TableLogic } from '../table/room'
+import { ACCOUNT_HEADER, MAX_SUGGESTIONS, type RoomSql, TableLogic } from '../table/room'
 import {
   forgetTables,
   handleTables,
@@ -255,6 +255,50 @@ describe('a table room', () => {
     expect(room.snapshot('gm', new Set())?.seats).toEqual([])
   })
 
+  it('lets the GM suggest changes that only the owner sees and settles', () => {
+    const room = opened()
+    room.seat({ accountId: 'bo', name: 'Bo' }, 2)
+    const ids = ['s1', 's2', 's3']
+    const next = () => ids.shift() ?? 'sx'
+    const suggestion = {
+      type: 'suggest',
+      to: 'rae',
+      marks: { hp: 2 },
+      note: 'The ogre hits',
+    } as const
+    expect(room.apply('rae', suggestion, 5, next)).toBe('refused')
+    expect(room.apply('gm', { ...suggestion, to: 'stranger' }, 5, next)).toBe('refused')
+    expect(room.apply('gm', suggestion, 5, next)).toBe('changed')
+    expect(room.apply('gm', { type: 'suggest', to: 'bo', conditions: [] }, 6, next)).toBe('changed')
+    expect(room.snapshot('rae', new Set())?.suggestions).toEqual([
+      { id: 's1', to: 'rae', at: 5, marks: { hp: 2 }, note: 'The ogre hits' },
+    ])
+    expect(room.snapshot('gm', new Set())?.suggestions.map((x) => x.id)).toEqual(['s1', 's2'])
+    // Bo cannot settle Rae's; Rae can; the GM can withdraw Bo's.
+    expect(room.apply('bo', { type: 'resolve', id: 's1' })).toBe('refused')
+    expect(room.apply('rae', { type: 'resolve', id: 's1' })).toBe('changed')
+    expect(room.apply('gm', { type: 'resolve', id: 's2' })).toBe('changed')
+    expect(room.apply('gm', { type: 'resolve', id: 's2' })).toBe('refused')
+    expect(room.snapshot('gm', new Set())?.suggestions).toEqual([])
+  })
+
+  it('drops a player’s suggestions when they leave', () => {
+    const room = opened()
+    room.apply('gm', { type: 'suggest', to: 'rae', note: 'Mark a Stress' }, 1, () => 's1')
+    room.unseat('rae')
+    room.seat({ accountId: 'rae', name: 'Rae' }, 2)
+    expect(room.snapshot('rae', new Set())?.suggestions).toEqual([])
+  })
+
+  it('caps the suggestions waiting for one player', () => {
+    const room = opened()
+    let n = 0
+    const next = () => `s${n++}`
+    for (let i = 0; i < MAX_SUGGESTIONS; i++)
+      expect(room.apply('gm', { type: 'suggest', to: 'rae', note: 'x' }, i, next)).toBe('changed')
+    expect(room.apply('gm', { type: 'suggest', to: 'rae', note: 'x' }, 99, next)).toBe('refused')
+  })
+
   it('keeps nothing once wiped, and migrates a room once', () => {
     const sql = roomSql()
     const room = new TableLogic(sql)
@@ -291,5 +335,34 @@ describe('what a socket may say', () => {
     expect(read({ type: 'character', character: { id: 'x' } })).toBeNull()
     const big = { id: 'x', version: 1, play: {}, notes: 'x'.repeat(70_000) }
     expect(read({ type: 'character', character: big })).toBeNull()
+  })
+  it('takes a suggestion with known marks and conditions and a note', () => {
+    expect(
+      read({
+        type: 'suggest',
+        to: 'rae',
+        marks: { hp: 3, stress: 1 },
+        conditions: ['Vulnerable', 'Hidden'],
+        note: '  Mark it  ',
+      }),
+    ).toEqual({
+      type: 'suggest',
+      to: 'rae',
+      marks: { hp: 3, stress: 1 },
+      conditions: ['Hidden', 'Vulnerable'],
+      note: 'Mark it',
+    })
+    expect(read({ type: 'suggest', to: 'rae', conditions: [] })).toEqual({
+      type: 'suggest',
+      to: 'rae',
+      conditions: [],
+    })
+    expect(read({ type: 'suggest', to: 'rae' })).toBeNull()
+    expect(read({ type: 'suggest', to: 'rae', note: '   ' })).toBeNull()
+    expect(read({ type: 'suggest', to: 'rae', marks: { gold: 3 } })).toBeNull()
+    expect(read({ type: 'suggest', to: 'rae', marks: { hp: -1 } })).toBeNull()
+    expect(read({ type: 'suggest', to: 'rae', conditions: ['Asleep'] })).toBeNull()
+    expect(read({ type: 'resolve', id: 's1' })).toEqual({ type: 'resolve', id: 's1' })
+    expect(read({ type: 'resolve' })).toBeNull()
   })
 })

@@ -159,7 +159,9 @@ export function deleteHomebrew(id: string, slug: string) {
 /*
  * ---- Hash routes: #/ list, #/g/<id> campaign, #/g/<id>/e/<eid>[/run],
  * #/g/<id>/h/<slug>[/e/<eid>] a homebrew entry (opened from an encounter),
- * #/t/<table id> a live table as a player sees it, #/join/<invite> ----
+ * #/g/<id>/pc/<account> a player's sheet as the GM sees it,
+ * #/t/<table id> a live table as a player sees it, #/t/<table id>/pc/<account>
+ * a fellow player's sheet, #/join/<invite> ----
  */
 
 export type Route =
@@ -168,14 +170,20 @@ export type Route =
   | { view: 'encounter'; id: string; eid: string }
   | { view: 'run'; id: string; eid: string }
   | { view: 'homebrew'; id: string; slug: string; back: string | null }
+  | { view: 'pc'; id: string; account: string }
   | { view: 'table'; table: string }
+  | { view: 'tablePc'; table: string; account: string }
   | { view: 'join'; invite: string }
 
 export function parse(hash: string): Route {
   const [, g, id, e, eid, run, back] = hash.replace(/^#/, '').split('/')
-  if (g === 't' && id) return { view: 'table', table: id }
+  if (g === 't' && id)
+    return e === 'pc' && eid
+      ? { view: 'tablePc', table: id, account: eid }
+      : { view: 'table', table: id }
   if (g === 'join' && id) return { view: 'join', invite: id }
   if (g !== 'g' || !id) return { view: 'list' }
+  if (e === 'pc' && eid) return { view: 'pc', id, account: eid }
   if (e === 'h' && eid)
     return { view: 'homebrew', id, slug: eid, back: run === 'e' && back ? back : null }
   if (e === 'e' && eid)
@@ -207,5 +215,8 @@ export const href = {
   run: (id: string, eid: string) => `#/g/${id}/e/${eid}/run`,
   homebrew: (id: string, slug: string, back?: string) =>
     `#/g/${id}/h/${slug}${back ? `/e/${back}` : ''}`,
+  /** A player's sheet: from the GM's campaign, or from a table the viewer plays at. */
+  pc: (id: string, account: string) => `#/g/${id}/pc/${account}`,
   table: (table: string) => `#/t/${table}`,
+  tablePc: (table: string, account: string) => `#/t/${table}/pc/${account}`,
 }

@@ -44,6 +44,18 @@ PLAN.md's Phase 4, built the way salvageunion.io builds its Game rooms (SU-SRD A
   (`/og/invite.png`) is drawn once at build, like every other: images are never drawn in the
   Worker, so it says "Join the campaign" without the name.
 
+- **Everyone in the campaign reads every sheet; only its owner changes it**
+  (`src/campaigns/SeatSheet.tsx`). A party card opens the character's full sheet from the room's
+  copy (`#/g/<id>/pc/<account>` for the GM, `#/t/<table>/pc/<account>` for a player), drawn by the
+  Builder's `Sheet` in its read-only mode, the same one a shared link uses. Notes never reach the
+  room, so nobody else sees them.
+- **The GM suggests; the owner decides.** On a player's sheet the GM drafts new values for Hit
+  Points, Stress, Hope and Armor Slots, the conditions, and a note (`suggestions.ts`). The room keeps
+  it (`suggestions`, the room's second migration, at most twenty waiting per player) and shows it
+  only to the GM and that player. The player applies it, which changes their own sheet through the
+  Builder's store and so reaches the room like any mark, or turns it down; the GM can withdraw it.
+  The room never writes a character: a suggestion is a message, not an edit.
+
 ## Licence
 
 Play inside a private group is not Sharing (DPCGL §1.8). Nothing here publishes content; the room
@@ -56,4 +68,5 @@ carries only SRD-derived characters the players made.
   (docs/ops/deploys.md). Add both before turning Previews on.
 - **Cross-device edits for a player** go through the Builder's account sync, which merges on
   sign-in only; the table follows whichever browser has the table open.
-- **The GM cannot edit a player's character.** They see it; the player marks it.
+- **The GM cannot edit a player's character.** They suggest; the player applies. Suggestions
+  cover marks, conditions and a note only; anything else (gold, items, cards) goes in the note.

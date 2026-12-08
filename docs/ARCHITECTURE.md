@@ -93,7 +93,9 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   members until they leave or are removed. One SQLite Durable
   Object per table (`TableRoom`) holds Fear, countdowns and the characters, and answers every
   change with a snapshot over hibernating WebSockets; D1 (`live_tables`, `table_seats`) says who
-  may connect. The campaign itself stays the GM's, local-first.
+  may connect. The campaign itself stays the GM's, local-first. Everyone in a campaign opens each
+  other's full sheets read-only (`campaigns/SeatSheet.tsx`); the GM suggests changes that only the
+  owner applies (`campaigns/suggestions.ts`).
 - **Offline and install** (`apps/web/src/pwa`, `public/manifest.webmanifest`): a hand-written
   service worker, written into `/sw.js` by `src/pages/sw.js.ts` with the build time as its version.
   Pages are network-first (offline, or after four seconds of a stalled connection: the copy last
