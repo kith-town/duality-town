@@ -74,6 +74,7 @@ const play = z.object({
   beastBase: maybe,
   beastTrait: trait.nullable(),
   companionStress: count,
+  counters: z.record(z.string(), count),
 })
 
 export const characterSchema = z

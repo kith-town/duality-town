@@ -1,9 +1,9 @@
 /**
  * The character's artwork on the sheet: the player's own picture, or an empty
- * frame that takes one. The picture is shown whole (never cropped) on sunk
- * paper, and the frame fills the column it sits in, so it uses the room beside
- * the vitals rather than adding height. Add, Replace and Remove ride in the
- * card's strip. Where a picture is kept is `portrait.ts`'s business.
+ * frame that takes one. It sits at the top left, beside the name bar and the
+ * traits, as a portrait does on most character sheets. The picture is shown
+ * whole (never cropped) on sunk paper; Replace and Remove sit along its foot.
+ * Where a picture is kept is `portrait.ts`'s business.
  */
 import { useRef, useState } from 'react'
 import { sessionState } from '../lib/auth/session'
@@ -11,7 +11,7 @@ import type { Character, Portrait } from './character'
 import { forgetLocal, keep, PortraitRefused, portraitSrc } from './portrait'
 import { updateCharacter } from './store'
 
-export function Artwork({ c }: { c: Character }) {
+export function Artwork({ c, readOnly = false }: { c: Character; readOnly?: boolean }) {
   const input = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -46,32 +46,7 @@ export function Artwork({ c }: { c: Character }) {
   const local = c.portrait?.kind === 'local'
 
   return (
-    <div className="box vcard art">
-      <div className="box-label">
-        <span>Artwork</span>
-        {c.portrait && (
-          <span className="art-actions">
-            <button
-              type="button"
-              className="strip-btn"
-              disabled={busy}
-              onClick={choose}
-              aria-label={`Replace the artwork of ${name}`}
-            >
-              {busy ? 'Saving…' : 'Replace'}
-            </button>
-            <button
-              type="button"
-              className="strip-btn ghost"
-              disabled={busy}
-              onClick={remove}
-              aria-label={`Remove the artwork of ${name}`}
-            >
-              Remove
-            </button>
-          </span>
-        )}
-      </div>
+    <div className="art">
       {shown ? (
         <div className="art-frame">
           <img src={src} alt={`Artwork of ${name}`} onError={() => setFailed(src)} />
@@ -82,9 +57,39 @@ export function Artwork({ c }: { c: Character }) {
           <small>JPEG, PNG or WebP</small>
         </button>
       )}
-      {(error || (local && shown)) && (
-        <p className={`art-note${error ? ' error' : ''}`} role={error ? 'alert' : undefined}>
-          {error ?? 'Kept in this browser only. Sign in to keep it with the character.'}
+      {c.portrait && !readOnly && (
+        <span className="art-actions">
+          {local && shown && (
+            <span
+              className="art-local"
+              title="Kept in this browser only. Sign in to keep it with the character."
+            >
+              This browser
+            </span>
+          )}
+          <button
+            type="button"
+            className="strip-btn"
+            disabled={busy}
+            onClick={choose}
+            aria-label={`Replace the artwork of ${name}`}
+          >
+            {busy ? 'Saving…' : 'Replace'}
+          </button>
+          <button
+            type="button"
+            className="strip-btn ghost"
+            disabled={busy}
+            onClick={remove}
+            aria-label={`Remove the artwork of ${name}`}
+          >
+            Remove
+          </button>
+        </span>
+      )}
+      {error && (
+        <p className="art-note error" role="alert">
+          {error}
         </p>
       )}
       <input

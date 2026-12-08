@@ -90,6 +90,11 @@ export type Play = {
   beastTrait: Trait | null
   /** Stress marked on a Beastbound Ranger's companion. */
   companionStress: number
+  /**
+   * What an ability card counts (tokens, Favor, an Unstoppable Die), keyed as
+   * its uses are: "class:Unstoppable", "card:spellcharge". See `abilities.ts`.
+   */
+  counters: Record<string, number>
 }
 
 /** The tiers' advancement options. `cost: 2` takes both of a level's picks. */
@@ -300,6 +305,7 @@ export function newCharacter(id: string): Character {
       beastBase: null,
       beastTrait: null,
       companionStress: 0,
+      counters: {},
     },
   }
 }
