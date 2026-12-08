@@ -668,27 +668,42 @@ function rebuild(
     ? Math.min(spare, slotsBy('combo', level))
     : 0
   const marked = tierOf(level) >= 2 && markedNow.length ? markedNow : null
-  type Try = { combo: number; spread: number[]; raises: number[]; miss: number }
+  // In the closest build, a pick left over can also go to a slot the sheet shows no sign of
+  // (Hit Points first, then Stress, then Evasion), each counted as one number off: one
+  // number off beats a trait pick that moves two traits away from the sheet.
+  const PADS = ['hp', 'stress', 'evasion'] as const
+  const room = exact ? 0 : PADS.reduce((n, k) => n + slotsBy(k, level) - need[k], 0)
+  const pad = (extra: number) => {
+    const out = { hp: 0, stress: 0, evasion: 0 }
+    for (const k of PADS) {
+      const take = Math.min(extra, slotsBy(k, level) - need[k])
+      out[k] = take
+      extra -= take
+    }
+    return out
+  }
+  type Try = { combo: number; extra: number; spread: number[]; raises: number[]; miss: number }
   const buckets: Try[][] = []
   const all = spreads()
-  for (let combo = 0; combo <= combos; combo++) {
-    const picks = spare - combo
-    if (picks > 3 * (tierOf(level) - 1)) continue
-    for (const raises of raiseVectors(picks, raisesBy(level))) {
-      if (exact && marked?.some((t) => (raises[TRAITS.indexOf(t)] ?? 0) === 0)) continue
-      for (const spread of all) {
-        let miss = 0
-        for (let i = 0; i < TRAITS.length; i++)
-          miss += Math.abs((target[i] ?? 0) - (spread[i] ?? 0) - (raises[i] ?? 0))
-        if (exact && miss > 0) continue
-        const unmarked = marked?.some((t) => (raises[TRAITS.indexOf(t)] ?? 0) === 0) ? 1 : 0
-        const rank = 2 * miss + unmarked
-        const bucket = buckets[rank] ?? []
-        buckets[rank] = bucket
-        if (bucket.length < 40) bucket.push({ combo, spread, raises, miss })
+  for (let combo = 0; combo <= combos; combo++)
+    for (let extra = 0; extra <= Math.min(room, spare - combo); extra++) {
+      const picks = spare - combo - extra
+      if (picks > 3 * (tierOf(level) - 1)) continue
+      for (const raises of raiseVectors(picks, raisesBy(level))) {
+        if (exact && marked?.some((t) => (raises[TRAITS.indexOf(t)] ?? 0) === 0)) continue
+        for (const spread of all) {
+          let miss = 0
+          for (let i = 0; i < TRAITS.length; i++)
+            miss += Math.abs((target[i] ?? 0) - (spread[i] ?? 0) - (raises[i] ?? 0))
+          if (exact && miss > 0) continue
+          const unmarked = marked?.some((t) => (raises[TRAITS.indexOf(t)] ?? 0) === 0) ? 1 : 0
+          const rank = 2 * (miss + extra) + unmarked
+          const bucket = buckets[rank] ?? []
+          buckets[rank] = bucket
+          if (bucket.length < 40) bucket.push({ combo, extra, spread, raises, miss })
+        }
       }
     }
-  }
   let tries = 0
   for (const t of buckets.flat()) {
     if (++tries > 200) break
@@ -696,6 +711,9 @@ function rebuild(
       level,
       {
         ...need,
+        hp: need.hp + pad(t.extra).hp,
+        stress: need.stress + pad(t.extra).stress,
+        evasion: need.evasion + pad(t.extra).evasion,
         combo: t.combo,
         traits: Object.fromEntries(TRAITS.map((x, i) => [x, t.raises[i]])) as Record<Trait, number>,
       },
@@ -864,7 +882,9 @@ function check(c: Character, f: PdfFields, notes: string[]) {
     ].join(' '),
   )
   const say = (label: string, theirs: number, ours: number, why: string) =>
-    notes.push(`${label} is ${ours} here; Demiplane’s sheet showed ${theirs}. ${why}`)
+    notes.push(
+      `${label} ${label === 'Hit Points' ? 'are' : 'is'} ${ours} here; Demiplane’s sheet showed ${theirs}. ${why}`,
+    )
   for (const [label, theirs, stat] of [
     ['Evasion', int(f, 'evasion'), d.evasion?.value],
     ['Hit Points', int(f, 'hp_max'), d.hp?.value],
@@ -910,7 +930,7 @@ function check(c: Character, f: PdfFields, notes: string[]) {
             (carried.includes(norm(relic))
               ? `The sheet carries ${an(relic)} (+1 ${label}, SRD p.76), which explains it: add it to Inventory and count its +1 at the table.`
               : `Only ${an(relic)} (+1 ${label}, SRD p.76)${t === 'presence' ? ' or Gilded armor (p.73)' : ''} lasts long enough to explain it, and the sheet shows none.`)
-        : `Demiplane’s traits don’t add up to the starting spread (+2, +1, +1, +0, +0, −1, SRD p.4) plus ${LEVEL_UP}, so the closest legal build raises it.`,
+        : `Demiplane’s traits don’t come from the starting spread (+2, +1, +1, +0, +0, −1, SRD p.4) and the trait picks its level allows (${LEVEL_UP}), so the closest legal build has this one.`,
     )
   }
   d.experiences.forEach((e, i) => {
