@@ -36,6 +36,14 @@ PLAN.md's Phase 4, built the way salvageunion.io builds its Game rooms (SU-SRD A
   and deleting an account closes the tables it runs and takes its seats (`forgetTables`, before
   `forgetAccount`).
 
+- **The invite link is a path, `/join/<invite>/`** (`src/server/invitePage.ts`), not the app's
+  `#/join/<invite>`: a chat app never sees what follows `#`. The Worker writes the campaign's name
+  and the GM's display name into the page's title and Open Graph tags, so Discord's preview names
+  the campaign, and sends a browser on to `/campaigns/#/join/<invite>`. Nothing else of the
+  campaign is shown, and an invite that is not valid says only that. The preview image
+  (`/og/invite.png`) is drawn once at build, like every other: images are never drawn in the
+  Worker, so it says "Join the campaign" without the name.
+
 ## Licence
 
 Play inside a private group is not Sharing (DPCGL §1.8). Nothing here publishes content; the room

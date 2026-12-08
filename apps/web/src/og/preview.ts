@@ -29,9 +29,22 @@ export const SITE_PREVIEW: Preview = {
   stats: [],
 }
 
+/**
+ * The image on a campaign invite link (`src/server/invitePage.ts`). The campaign's name is in the
+ * preview's title and text, which the Worker writes per invite; the image is drawn once, at build.
+ */
+export const INVITE_PREVIEW: Preview = {
+  kicker: 'Campaign invite',
+  title: 'Join the campaign',
+  body: 'Your GM invited you to play. Sign in with Discord, bring a character from the Builder, and follow the party, Fear and countdowns as they change.',
+  stats: [],
+}
+
 /** The served path of a page's preview image. */
-export function ogPath(kind: PreviewKind | 'site', slug?: string): string {
-  return kind === 'site' ? '/og/site.png' : `/og/${kind}/${slug}.png`
+export function ogPath(kind: PreviewKind | 'site' | 'invite', slug?: string): string {
+  if (kind === 'site') return '/og/site.png'
+  if (kind === 'invite') return '/og/invite.png'
+  return `/og/${kind}/${slug}.png`
 }
 
 /** SRD Markdown to one line of plain text: no emphasis, headings, list marks or table rows. */

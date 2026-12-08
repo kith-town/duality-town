@@ -7,12 +7,20 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import type { AstroIntegration } from 'astro'
 import { SECTIONS } from '../lib/collections'
 import { all, bySlug } from '../lib/srd'
-import { ogPath, type Preview, type PreviewKind, previewOf, SITE_PREVIEW } from './preview'
+import {
+  INVITE_PREVIEW,
+  ogPath,
+  type Preview,
+  type PreviewKind,
+  previewOf,
+  SITE_PREVIEW,
+} from './preview'
 import { renderPreview } from './render'
 
 /** Every preview image: its served path and what it shows. */
 export function* previews(): Generator<[string, Preview]> {
   yield [ogPath('site'), SITE_PREVIEW]
+  yield [ogPath('invite'), INVITE_PREVIEW]
   for (const r of all('rules')) yield [ogPath('rules', r.slug), previewOf('rules', r)]
   for (const { collection } of SECTIONS)
     for (const e of all(collection)) yield [ogPath(collection, e.slug), previewOf(collection, e)]
@@ -21,6 +29,7 @@ export function* previews(): Generator<[string, Preview]> {
 /** The preview a path names, or undefined. */
 function previewAt(path: string): Preview | undefined {
   if (path === ogPath('site')) return SITE_PREVIEW
+  if (path === ogPath('invite')) return INVITE_PREVIEW
   const m = /^\/og\/([a-z-]+)\/([a-z0-9-]+)\.png$/.exec(path)
   if (!m) return undefined
   const [, kind, slug] = m as unknown as [string, PreviewKind, string]
