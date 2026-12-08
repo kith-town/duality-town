@@ -3,6 +3,8 @@
  * "Export to PDF" wrote, the browser reads its form fields, and the character
  * is added with a list of what did not come across. The file is not uploaded.
  */
+
+import { captureException } from '../lib/observability'
 import { derive } from './character'
 import { DemiplaneError, type DemiplaneImport, fromDemiplane } from './demiplane'
 import { addCharacter, href, newId } from './store'
@@ -33,6 +35,10 @@ export function DemiplaneButton({ onSaid }: { onSaid: (said: Said | null) => voi
       addCharacter(done.character)
       onSaid({ done })
     } catch (e) {
+      // A refusal we wrote is the player's to fix; anything else is ours. The
+      // file and its fields are never sent, only the error.
+      if (!(e instanceof DemiplaneError))
+        captureException(e, undefined, { tags: { step: 'demiplane-import' } })
       onSaid({
         error:
           e instanceof DemiplaneError

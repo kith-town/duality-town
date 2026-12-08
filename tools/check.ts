@@ -28,6 +28,11 @@ const GATES: Gate[] = [
     cmd: ['bash', '-c', "! git ls-files | grep -E '^rules/.+' | grep -v '^rules/.gitkeep$'"],
     fix: 'rules text belongs in dh-rules: git rm --cached it',
   },
+  {
+    id: 'observability',
+    cmd: ['bun', 'tools/check-observability.ts'],
+    fix: 'wire errors back up: tools/check-observability.ts names what is missing',
+  },
   { id: 'test', cmd: ['bun', 'run', 'test'], slow: true, fix: 'fix the failing test' },
   { id: 'build', cmd: ['bun', 'run', 'build'], slow: true, fix: 'read the Astro error' },
   {

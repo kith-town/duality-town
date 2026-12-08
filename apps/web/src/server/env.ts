@@ -1,4 +1,6 @@
 /** The Worker's bindings and secrets (`wrangler.jsonc`), as the server routes read them. */
+import type { RateLimiter } from './errors'
+
 export type Env = {
   /** The shared D1 database: accounts, sessions and saved characters (`migrations/`). */
   SHARED: D1Database
@@ -7,4 +9,6 @@ export type Env = {
   /** The Discord application's OAuth client, secrets both. Unset, sign-in answers 503. */
   DISCORD_CLIENT_ID?: string
   DISCORD_CLIENT_SECRET?: string
+  /** Rate limit on the browser's error reports, per address (`errors.ts`). */
+  ERROR_REPORT_LIMIT?: RateLimiter
 }
