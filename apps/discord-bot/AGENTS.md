@@ -24,5 +24,6 @@ The decision is [ADR-003](../../docs/adr/003-discord-bot.md); setup is
 ```bash
 bun --filter discord-bot test
 bun --filter discord-bot gen:command-list   # after changing a command: the /bot/ page's list
+bun --filter discord-bot gen:sample-replies # after changing a roll or lookup card: the /bot/ page's pictures
 op run --env-file=ops/discord-bot.op.env -- bun --filter discord-bot register
 ```

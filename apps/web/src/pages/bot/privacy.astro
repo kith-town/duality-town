@@ -1,0 +1,83 @@
+---
+/**
+ * /bot/privacy/: the Discord bot's Privacy Policy, the address the Discord
+ * developer portal names, as salvageunion.io's /bot/privacy/. The bot and the
+ * site's Discord sign-in are one Discord application, so it covers both. Keep it
+ * true to the code: apps/discord-bot/src/worker.ts (the usage log line),
+ * play.ts (what the bot writes), apps/web/migrations (what an account holds).
+ */
+import LegalDoc from '../../components/LegalDoc.astro'
+import { CONTACT } from '../../lib/botLegal'
+---
+<LegalDoc title="Privacy Policy" description="Privacy Policy for the Duality.town Discord bot and Discord sign-in: what is stored, what is counted, and how to remove it.">
+  <p>
+    <strong>Short version:</strong> rolling dice and looking things up store nothing about you. If you
+    sign in to Duality.town with Discord, the Bot can show and play your characters and campaigns, and
+    a GM can bind a channel to a campaign. We store only what those features need.
+  </p>
+
+  <h2>What we collect</h2>
+  <ul>
+    <li>
+      <strong>Rolls and lookups</strong> (<code>/duality roll</code>, <code>dice</code>, <code>loot</code>, <code>lookup</code> and “Look up in the SRD”): we keep no record; they answer
+      in real time. A roll’s card names who rolled, and its “Roll again” button carries the roller’s
+      Discord ID so only they can press it. The message you pick for “Look up in the SRD” is read to
+      answer you and never stored.
+    </li>
+    <li>
+      <strong>Usage counts:</strong> each interaction writes one log line with the command’s name and
+      kind, never who ran it or where. We use these to see which commands are used.
+    </li>
+    <li>
+      <strong>Your account:</strong> when you sign in to Duality.town with Discord, your account keeps
+      your Discord user ID, name, avatar and the email address Discord gives us, and a session for each
+      browser you sign in on, plus what you save with it: characters, campaigns, the artwork you upload
+      and any share links you make. The Bot uses that ID to recognise you in <code>me</code>, <code>sheet</code> and <code>campaign</code>, and shows only what your account holds.
+    </li>
+    <li>
+      <strong>Playing from your sheet</strong> (<code>trait</code>, <code>attack</code>, <code>mark</code>, <code>damage</code>, <code>rest</code>): these change the character you saved,
+      as the sheet on Duality.town would (Hope, Stress, Hit Points, Armor Slots).
+    </li>
+    <li>
+      <strong>Bound channels</strong> (<code>bind</code>, <code>unbind</code>): the channel’s ID, its
+      server’s ID, the campaign it plays, who bound it and when. A roll with Fear or a rest there adds
+      Fear to that campaign. <code>/duality unbind</code> deletes the binding; the campaign’s GM or
+      anyone who can manage the channel can run it.
+    </li>
+  </ul>
+
+  <h2>Error diagnostics</h2>
+  <p>
+    To keep the Bot and Duality.town working, unexpected errors are logged by our host, Cloudflare,
+    with the command that hit them. We use these logs only to find and fix bugs, and Cloudflare keeps
+    them for its standard retention.
+  </p>
+
+  <h2>What the Bot does not do</h2>
+  <p>
+    It does not read messages, except the one you choose for “Look up in the SRD”, and never stores
+    them. It asks for no server permissions and never sells or shares your data.
+  </p>
+
+  <h2>Third parties</h2>
+  <ul>
+    <li>
+      <strong>Discord</strong> carries every command and signs you in; your use of Discord is governed
+      by its own Privacy Policy.
+    </li>
+    <li>
+      <strong>Cloudflare</strong> hosts the Bot and Duality.town, logs their errors, and stores
+      accounts, characters, campaigns and bound channels (in D1) and the artwork you upload (in R2).
+    </li>
+  </ul>
+
+  <h2>Your data</h2>
+  <p>
+    The Builder and Campaigns can export everything you saved as a file. To delete your
+    account and everything it holds, including your bound channels and uploaded artwork, or for
+    anything else, write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. To stop the Bot entirely,
+    remove it from your server’s Integrations settings or your own Authorized Apps.
+  </p>
+
+  <p class="legal-see">See also the <a href="/bot/terms/">Terms of Service</a>.</p>
+</LegalDoc>

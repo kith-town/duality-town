@@ -111,8 +111,9 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   Components V2 card answered in the HTTP response, so the Worker holds no token. It reads the SRD from
   `daggerheart-reference` and accounts, characters and campaigns from `dh-shared`, and writes a
   player's own marks, a bound campaign's Fear and channel bindings there. The
-  site's `/bot/` page lists the commands from `apps/web/src/generated/discordCommands.ts`, which the bot
-  generates (`gen:command-list`) and a test keeps current.
+  site's `/bot/` page lists the commands from `apps/web/src/generated/discordCommands.ts` and draws a
+  roll and a lookup reply from `apps/web/src/generated/discordSamples.ts`; the bot generates both
+  (`gen:command-list`, `gen:sample-replies`) and a test keeps them current.
 - **Gates** (`tools/check.ts`): biome, typecheck, reference validation, no tracked rules text,
   tests, build, a parse of the built `/sw.js`, and the Playwright specs (`apps/web/e2e`, run on
   the built Worker in CI, on a desktop and a phone). `bun run check`, pre-push (`--fast`) and CI
