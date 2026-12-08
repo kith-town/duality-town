@@ -38,7 +38,7 @@ export function refreshed(used: string[], at: Rest | 'session'): string[] {
 
 export const SHORT_RESTS_IN_A_ROW = 3
 
-export type MoveId = 'wounds' | 'stress' | 'armor' | 'prepare' | 'project'
+export type MoveId = 'wounds' | 'stress' | 'armor' | 'prepare' | 'project' | 'martial'
 
 export const MOVES: Record<
   MoveId,
@@ -49,10 +49,15 @@ export const MOVES: Record<
   armor: { short: 'Repair Armor', long: 'Repair All Armor', clears: 'armor', ally: true },
   prepare: { short: 'Prepare', long: 'Prepare' },
   project: { short: null, long: 'Work on a Project' },
+  // Call of the Slayer (SRD p.28): the whole party may take it while the Slayer is in it.
+  martial: { short: 'Martial Preparation', long: 'Martial Preparation' },
 }
 
-export const movesFor = (rest: Rest) =>
-  (Object.keys(MOVES) as MoveId[]).filter((id) => rest === 'long' || MOVES[id].short)
+/** The moves a rest offers; Martial Preparation only when someone in the party holds it. */
+export const movesFor = (rest: Rest, martial = false) =>
+  (Object.keys(MOVES) as MoveId[]).filter(
+    (id) => (rest === 'long' || MOVES[id].short) && (id !== 'martial' || martial),
+  )
 
 export const moveName = (id: MoveId, rest: Rest) =>
   rest === 'long' ? MOVES[id].long : (MOVES[id].short ?? MOVES[id].long)
@@ -65,6 +70,7 @@ export function moveGain(id: MoveId, rest: Rest, tier: number): string {
   if (m.clears)
     return rest === 'long' ? `Clear all ${NOUN[m.clears]}` : `Clear 1d4+${tier} ${NOUN[m.clears]}`
   if (id === 'prepare') return 'Gain a Hope, or 2 if you prepare with someone'
+  if (id === 'martial') return 'Train with the party: gain a d6 Slayer Die'
   return 'Advance a long-term project, as the GM decides'
 }
 
@@ -139,7 +145,9 @@ export function takeRest(
       lines.push(
         `${name}${c.together ? ' together' : ''}: gained ${got} Hope${got < gain ? ' (Hope is full)' : ''}`,
       )
-    } else lines.push(`${name}: advance its countdown, or roll for it, as the GM decides`)
+    } else if (c.move === 'martial')
+      lines.push(`${name}: gained a d6 Slayer Die, to add to an attack or damage roll`)
+    else lines.push(`${name}: advance its countdown, or roll for it, as the GM decides`)
   }
   const used = refreshed(play.used ?? [], rest)
   const back = (play.used ?? []).length - used.length

@@ -8,6 +8,7 @@
 import { useState, useSyncExternalStore } from 'react'
 import { type Character, CONDITIONS, derive, MAX_HOPE } from '../builder/character'
 import { Track } from '../builder/marks'
+import { partyOf } from '../builder/party'
 import Sheet from '../builder/Sheet'
 import { updateCharacter, useCharacters } from '../builder/store'
 import { useSyncStatus as useCharacterSync } from '../builder/sync'
@@ -38,7 +39,13 @@ export function GmSeatSheet({ c, account }: { c: Campaign; account: string }) {
     <>
       <GmSync c={c} />
       {info && table ? (
-        <SeatSheet tableId={info.id} table={table} account={account} back={back} />
+        <SeatSheet
+          tableId={info.id}
+          table={table}
+          account={account}
+          back={back}
+          pc={(a) => href.pc(c.id, a)}
+        />
       ) : (
         <Missing
           back={back}
@@ -67,7 +74,15 @@ export function TableSeatSheet({ table: id, account }: { table: string; account:
   if (status === 'ended' || status === 'refused')
     return <Missing back={href.list} text="You are not in this campaign." />
   if (!table) return <Missing back={back} text="Opening the campaign…" />
-  return <SeatSheet tableId={id} table={table} account={account} back={back} />
+  return (
+    <SeatSheet
+      tableId={id}
+      table={table}
+      account={account}
+      back={back}
+      pc={(a) => href.tablePc(id, a)}
+    />
+  )
 }
 
 function Missing({ back, text }: { back: string; text: string }) {
@@ -85,11 +100,14 @@ function SeatSheet({
   table,
   account,
   back,
+  pc,
 }: {
   tableId: string
   table: TableSnapshot
   account: string
   back: string
+  /** A party member's sheet in this campaign. */
+  pc: (account: string) => string
 }) {
   const seat = table.seats.find((s) => s.accountId === account)
   const c = seat ? (seatCharacters([seat]).get(account) ?? null) : null
@@ -127,7 +145,12 @@ function SeatSheet({
           {own && waiting.length > 0 && (
             <Suggestions tableId={tableId} waiting={waiting} assigned={c} />
           )}
-          <Sheet key={c.id} c={c} readOnly />
+          <Sheet
+            key={c.id}
+            c={c}
+            readOnly
+            party={partyOf(table, account, { campaign: back, sheet: pc })}
+          />
         </>
       )}
     </div>

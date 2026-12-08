@@ -615,7 +615,14 @@ export async function takeDamage(
   return playCard(saved, c.name, `Takes ${amount} damage`, lines)
 }
 
-export const MOVE_IDS: MoveId[] = ['wounds', 'stress', 'armor', 'prepare', 'project']
+/** The moves the bot offers; Martial Preparation needs the party, which the bot does not see. */
+export const MOVE_IDS: Exclude<MoveId, 'martial'>[] = [
+  'wounds',
+  'stress',
+  'armor',
+  'prepare',
+  'project',
+]
 
 /** The GM's Fear from a rest (SRD 2.0 p.52): 1d4, plus the party's size on a long rest. */
 function restFear(rest: Rest, partySize: number): { n: number; why: string } {

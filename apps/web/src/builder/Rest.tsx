@@ -8,6 +8,7 @@
 import { roll } from '@randsum/roller'
 import { useEffect, useRef, useState } from 'react'
 import type { Character, Derived, Play } from './character'
+import { giftsFrom, heldFeatures, type Party } from './party'
 import {
   type Choice,
   consequence,
@@ -68,12 +69,15 @@ export function RestDialog({
   d,
   mark,
   close,
+  party,
 }: {
   c: Character
   d: Derived
   /** Marks the sheet, as one step Undo can take back. */
   mark: (patch: Partial<Play>) => void
   close: () => void
+  /** The campaign's other characters: their features can add a downtime move or a Hope. */
+  party?: Party | null
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const mustBeLong = (c.play.shortRests ?? 0) >= SHORT_RESTS_IN_A_ROW
@@ -83,6 +87,28 @@ export function RestDialog({
   useEffect(() => dialog.current?.showModal(), [])
 
   const sessionUses = (c.play.used ?? []).filter((k) => k.startsWith('session:')).length
+  const mine = heldFeatures(d).map((f) => f.name)
+  const gifts = giftsFrom(party?.allies ?? [])
+  const martial =
+    mine.includes('Martial Preparation') || gifts.some((g) => g.rule.name === 'Martial Preparation')
+  /** Luckbringer (SRD p.36): everyone in the party gains a Hope as a session starts, one per Halfling. */
+  const luck = [
+    ...(mine.includes('Luckbringer') ? [c.name || 'You'] : []),
+    ...gifts
+      .filter((g) => g.rule.name === 'Luckbringer')
+      .map((g) => g.ally.c.name || g.ally.player),
+  ]
+  const [started, setStarted] = useState<string | null>(null)
+  const startSession = () => {
+    const hope = Math.min(d.hopeMax, c.play.hope + luck.length)
+    mark({ used: refreshed(c.play.used ?? [], 'session'), hope })
+    setStarted(
+      luck.length
+        ? `Gained ${hope - c.play.hope} Hope from ${luck.join(' and ')}'s Luckbringer.`
+        : 'New session started.',
+    )
+  }
+
   const pick = (r: Rest) => {
     setRest(r)
     setChoices(choices.filter((x) => MOVES[x.move].short || r === 'long'))
@@ -158,7 +184,7 @@ export function RestDialog({
             </small>
           </h3>
           <ul className="rest-moves">
-            {movesFor(rest).map((id) => (
+            {movesFor(rest, martial).map((id) => (
               <li key={id}>
                 <span>
                   <b>{moveName(id, rest)}</b>
@@ -218,17 +244,21 @@ export function RestDialog({
               Take the {rest} rest
             </button>
           </div>
-          {sessionUses > 0 && (
-            <p className="hint">
-              {sessionUses} once-per-session {sessionUses === 1 ? 'use is' : 'uses are'} spent.{' '}
-              <button
-                type="button"
-                className="mini"
-                onClick={() => mark({ used: refreshed(c.play.used ?? [], 'session') })}
-              >
-                Start a new session
-              </button>
+          {started ? (
+            <p className="hint" role="status">
+              {started}
             </p>
+          ) : (
+            (sessionUses > 0 || luck.length > 0) && (
+              <p className="hint">
+                {sessionUses > 0 &&
+                  `${sessionUses} once-per-session ${sessionUses === 1 ? 'use is' : 'uses are'} spent. `}
+                {luck.length > 0 && `Luckbringer: a Hope as the session starts. `}
+                <button type="button" className="mini" onClick={startSession}>
+                  Start a new session
+                </button>
+              </p>
+            )
           )}
         </div>
       )}

@@ -7,8 +7,10 @@
  * reaction roll), rolls, and marks the sheet with what the roll gives. The last
  * rolls of the session stay listed underneath.
  */
-import { useEffect, useRef, useState } from 'react'
+import { roll } from '@randsum/roller'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { type Character, type Derived, type Play, signed } from './character'
+import { borrowable, type Gift, giftsFrom, type Party, rallyDie, tagTeam } from './party'
 import {
   type Advantage,
   type Damage,
@@ -121,6 +123,7 @@ export function DiceTray({
   open,
   setOpen,
   rolls: { log, keep },
+  party,
 }: {
   c: Character
   d: Derived
@@ -131,8 +134,16 @@ export function DiceTray({
   open: boolean
   setOpen: (open: boolean) => void
   rolls: RollLog
+  /** The campaign's other characters, when this one is assigned to a campaign. */
+  party?: Party | null
 }) {
   const [exps, setExps] = useState<number[]>([])
+  /** An ally's Experience, through Found Family, a Communion Relic or their Tactician. */
+  const [borrow, setBorrow] = useState<string | null>(null)
+  /** A Rally Die from a Bard in the party: the Bard's account. */
+  const [rallier, setRallier] = useState<string | null>(null)
+  /** The ally a Tag Team Roll is made with: their account. */
+  const [partner, setPartner] = useState<string | null>(null)
   const [advantage, setAdvantage] = useState<Advantage>(null)
   const [reaction, setReaction] = useState(false)
   const [other, setOther] = useState(0)
@@ -140,6 +151,7 @@ export function DiceTray({
     roll: Duality
     advantage: Advantage
     changes: string[]
+    reaction: boolean
   } | null>(null)
   const [damage, setDamage] = useState<Damage | null>(null)
   const go = useRef<HTMLButtonElement>(null)
@@ -152,6 +164,9 @@ export function DiceTray({
     setAdvantage(null)
     setReaction(false)
     setOther(0)
+    setBorrow(null)
+    setRallier(null)
+    setPartner(null)
     setRolled(null)
     setDamage(null)
     go.current?.focus()
@@ -166,34 +181,69 @@ export function DiceTray({
   const current: RollAsk = ask ?? { label: 'Duality Roll', parts: [] }
   const offered = (current.experiences ?? d.experiences).filter((e) => e.name)
   const chosen = offered.filter((e) => exps.includes(e.index))
+  const allies = party?.allies ?? []
+  const gifts = useMemo(() => giftsFrom(party?.allies ?? []), [party])
+  const borrowed = party ? borrowable(c, d, allies) : []
+  const lent = borrowed.find((b) => b.key === borrow) ?? null
+  const rallies = gifts.filter((g) => g.rule.moment === 'rally')
+  const rallyFrom = rallies.find((g) => g.ally.account === rallier)
+  const rally = rallyFrom ? rallyDie(rallyFrom.ally.c) : null
+  const team = allies.find((a) => a.account === partner) ?? null
+  const teamTerms = team ? tagTeam(c, d, team) : null
+  /** Hope this roll spends before it is rolled. */
+  const cost = chosen.length + (lent ? 1 : 0) + (teamTerms?.cost ?? 0)
   const modifier =
-    current.parts.reduce((n, p) => n + p.value, 0) + chosen.reduce((n, e) => n + e.value, 0) + other
+    current.parts.reduce((n, p) => n + p.value, 0) +
+    chosen.reduce((n, e) => n + e.value, 0) +
+    (lent?.value ?? 0) +
+    other
 
   const doRoll = () => {
-    const r = rollDuality(modifier, advantage)
+    const rallied = rally ? roll(`1d${rally}`).total : 0
+    const r = rollDuality(modifier + rallied, advantage)
     const gain = gains(r.outcome, reaction)
-    const spent = chosen.length
+    const spent = cost
     const hope = Math.max(0, Math.min(d.hopeMax, c.play.hope - spent + gain.hope))
     const stress = Math.max(0, c.play.stress - gain.stress)
+    const teamName = team ? team.c.name || team.player : ''
+    const used = [
+      ...(c.play.used ?? []),
+      ...(lent?.use ? [lent.use] : []),
+      ...(teamTerms?.use ? [teamTerms.use] : []),
+    ]
     const changes = [
-      ...(spent ? [`${spent} Hope spent on ${chosen.map((e) => e.name).join(' and ')}`] : []),
+      ...(chosen.length
+        ? [`${chosen.length} Hope spent on ${chosen.map((e) => e.name).join(' and ')}`]
+        : []),
+      ...(lent ? [`A Hope spent on ${lent.ally}'s ${lent.name} (${lent.via})`] : []),
+      ...(rally ? [`Rally Die d${rally}: ${signed(rallied)}`] : []),
+      ...(team && teamTerms
+        ? [
+            `Tag Team with ${teamName}: ${teamTerms.cost} Hope spent. They roll too; choose one roll for both`,
+          ]
+        : []),
       ...(gain.hope
         ? [c.play.hope - spent >= d.hopeMax ? 'Hope is already full' : 'Gained a Hope']
         : []),
+      ...(team && r.outcome !== 'fear' ? [`${teamName} gains a Hope too, on their sheet`] : []),
       ...(gain.stress && c.play.stress > 0 ? ['Cleared a Stress'] : []),
-      ...(r.outcome === 'fear' && !reaction ? ['The GM gains a Fear'] : []),
+      ...(r.outcome === 'fear' && !reaction
+        ? [team ? 'The GM gains a Fear for each of you (2)' : 'The GM gains a Fear']
+        : []),
       ...(reaction ? ['Reaction roll: no Hope or Fear'] : []),
     ]
-    mark({ hope, stress })
-    setRolled({ roll: r, advantage, changes })
+    mark({ hope, stress, ...(used.length !== (c.play.used ?? []).length ? { used } : {}) })
+    setRolled({ roll: r, advantage, changes, reaction })
     setDamage(null)
     keep({
-      label: current.label,
+      label: team ? `${current.label} (Tag Team)` : current.label,
       result: headline(r),
       detail: dualityDetail(r, advantage),
       tone: r.outcome,
     })
   }
+  /** The allies whose features can still change this result. */
+  const helpers = rolled ? helpersFor(gifts, rolled.roll, rolled.reaction) : []
 
   const doDamage = () => {
     if (!current.damage) return
@@ -263,6 +313,24 @@ export function DiceTray({
               ))}
             </ul>
           )}
+          {helpers.length > 0 && (
+            <div className="dice-allies">
+              <h3>The party can step in</h3>
+              <ul>
+                {helpers.map(({ gift: g, when }) => (
+                  <li key={`${g.ally.account}:${g.rule.name}`} className={g.blocked ? 'off' : ''}>
+                    <b>
+                      {g.ally.c.name || g.ally.player}: {g.rule.name}
+                    </b>
+                    <span>
+                      {when}
+                      {g.blocked ? ` (${g.blocked})` : ''}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {shownDamage}
           <div className="dice-actions">
             {current.damage && !damage && (
@@ -319,12 +387,82 @@ export function DiceTray({
                     type="button"
                     className="facet"
                     aria-pressed={on}
-                    disabled={!on && exps.length >= c.play.hope}
+                    disabled={!on && cost >= c.play.hope}
                     onClick={() =>
                       setExps(on ? exps.filter((i) => i !== e.index) : [...exps, e.index])
                     }
                   >
                     {e.name} {signed(e.value)}
+                  </button>
+                )
+              })}
+            </fieldset>
+          )}
+          {borrowed.length > 0 && (
+            <fieldset className="dice-opts">
+              <legend>
+                An ally's Experience <small>a Hope, one at a time</small>
+              </legend>
+              {borrowed.map((b) => {
+                const on = borrow === b.key
+                return (
+                  <button
+                    key={b.key}
+                    type="button"
+                    className="facet"
+                    aria-pressed={on}
+                    disabled={!on && (cost >= c.play.hope || (!!lent && !on))}
+                    title={
+                      b.via === 'Tactician'
+                        ? `When ${b.ally} Helps you (their Tactician)`
+                        : `${b.via}: once per rest`
+                    }
+                    onClick={() => setBorrow(on ? null : b.key)}
+                  >
+                    {b.name} {signed(b.value)} <small>{b.ally}</small>
+                  </button>
+                )
+              })}
+            </fieldset>
+          )}
+          {(rallies.length > 0 || allies.length > 0) && (
+            <fieldset className="dice-opts">
+              <legend>With the party</legend>
+              {rallies.map((g) => {
+                const sides = rallyDie(g.ally.c)
+                const on = rallier === g.ally.account
+                return (
+                  <button
+                    key={g.ally.account}
+                    type="button"
+                    className="facet"
+                    aria-pressed={on}
+                    title={`Spend the Rally Die ${g.ally.c.name || g.ally.player} gave you: it is added to the roll`}
+                    onClick={() => setRallier(on ? null : g.ally.account)}
+                  >
+                    Rally Die d{sides} <small>{g.ally.c.name || g.ally.player}</small>
+                  </button>
+                )
+              })}
+              {allies.map((a) => {
+                const t = tagTeam(c, d, a)
+                const on = partner === a.account
+                const name = a.c.name || a.player
+                return (
+                  <button
+                    key={a.account}
+                    type="button"
+                    className="facet"
+                    aria-pressed={on}
+                    disabled={!on && (!t.use || cost + t.cost > c.play.hope || !!partner)}
+                    title={
+                      t.use
+                        ? `Tag Team Roll with ${name}: ${t.cost} Hope`
+                        : 'Your Tag Team Rolls this session are spent'
+                    }
+                    onClick={() => setPartner(on ? null : a.account)}
+                  >
+                    Tag Team: {name} <small>{t.cost} Hope</small>
                   </button>
                 )
               })}
@@ -357,6 +495,7 @@ export function DiceTray({
           <div className="dice-actions">
             <button type="button" className="btn" ref={go} onClick={doRoll}>
               Roll 2d12{modifier ? signed(modifier) : ''}
+              {rally ? ` + d${rally}` : ''}
             </button>
             {current.damage && (
               <button type="button" className="btn ghost" onClick={doDamage}>
@@ -389,6 +528,29 @@ export function DiceTray({
       </p>
     </section>
   )
+}
+
+/**
+ * After a roll, the allies' features that can still change it (SRD 2.0): on
+ * Fear, Hallowed Aura; after any action roll, Luckbender, Reassurance and
+ * Adjust Reality; if it fails, Witch's Charm and Support Tank. The tray does
+ * not know the Difficulty, so a failure's helpers say "If it fails".
+ */
+export function helpersFor(
+  gifts: Gift[],
+  r: Pick<Duality, 'outcome'>,
+  reaction: boolean,
+): { gift: Gift; when: string }[] {
+  if (r.outcome === 'critical') return []
+  const out: { gift: Gift; when: string }[] = []
+  for (const g of gifts) {
+    const anyRoll = g.rule.name === 'Adjust Reality' || g.rule.name === 'Support Tank'
+    if (reaction && !anyRoll) continue
+    if (g.rule.moment === 'fear' && r.outcome === 'fear') out.push({ gift: g, when: g.rule.gives })
+    if (g.rule.moment === 'roll') out.push({ gift: g, when: g.rule.gives })
+    if (g.rule.moment === 'fail') out.push({ gift: g, when: `If it fails: ${g.rule.gives}` })
+  }
+  return out
 }
 
 /** Our split d12, as the site's mark draws it. */

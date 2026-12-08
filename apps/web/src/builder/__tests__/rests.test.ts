@@ -94,6 +94,9 @@ describe('taking a rest', () => {
     expect(r.patch).toMatchObject({ hp: 0, stress: 0, armor: 3 })
     expect(movesFor('short')).not.toContain('project')
     expect(movesFor('long')).toContain('project')
+    // Martial Preparation (SRD p.28) only while a Slayer is in the party.
+    expect(movesFor('short')).not.toContain('martial')
+    expect(movesFor('short', true)).toContain('martial')
   })
 
   test('a companion clears Stress with you and returns at a long rest', () => {
