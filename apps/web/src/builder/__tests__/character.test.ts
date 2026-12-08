@@ -547,3 +547,29 @@ describe('Combo Die (Brawler)', () => {
     ).toBe('No slots left')
   })
 })
+
+describe('what the character carries', () => {
+  const item = (name: string, note = '') => ({ name, note, qty: 1 })
+  const carrying = (...inventory: ReturnType<typeof item>[]) =>
+    derive({
+      ...newCharacter('t'),
+      traits: { agility: 2, strength: 1, finesse: 1, instinct: 0, presence: 0, knowledge: -1 },
+      play: { ...newCharacter('t').play, inventory },
+    }).traits
+
+  test('a trait relic adds +1, and only one relic counts (SRD p.76)', () => {
+    const t = carrying(item('Bolster Relic'), item('Enlighten Relic'))
+    expect(t.strength?.value).toBe(2)
+    expect(t.knowledge?.value).toBe(-1)
+  })
+
+  test('a homebrew item whose note is a lasting trait bonus counts', () => {
+    const t = carrying(
+      item('Principia Coleoptera', 'You gain a +1 bonus to your Knowledge.'),
+      item('Lantern', 'You gain a +1 bonus to your Agility until your next rest.'),
+    )
+    expect(t.knowledge?.value).toBe(0)
+    expect(t.knowledge?.parts).toContainEqual({ label: 'Principia Coleoptera', value: 1 })
+    expect(t.agility?.value).toBe(2)
+  })
+})
