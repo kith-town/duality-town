@@ -57,12 +57,11 @@ const footerLinks = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
-    <!-- Before the first paint, so a dark page never flashes light (components/Theme.astro). -->
+    <!-- Before the first paint, so a dark page never flashes light (components/Theme.astro).
+         Light unless the reader picked dark in the footer; the system setting is not followed. -->
     <script is:inline>
       try {
-        const theme =
-          localStorage.getItem('duality.theme') ||
-          (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+        const theme = localStorage.getItem('duality.theme') === 'dark' ? 'dark' : 'light'
         document.documentElement.dataset.theme = theme
         document.querySelector('meta[name="color-scheme"]').content = theme
         // Reference lists: Table (the default), Cards or Deck, for the whole site.
