@@ -13,8 +13,8 @@ bun --filter daggerheart-reference validate
 ```
 
 After the import, **the JSON is the source**: fix a typo in the JSON, not here, and only re-run
-this for a new SRD edition, then review the diff. It skips the Witherwild campaign frame
-(pp. 184-189) on purpose, until Darrington Press confirms it may be published.
+this for a new SRD edition, then review the diff. The Witherwild campaign frame (pp. 184-189)
+is a rules section, `the-witherwild`: SRD 2.0 p.1 names it Public Game Content.
 
 | Module | Pages | Writes |
 | --- | --- | --- |

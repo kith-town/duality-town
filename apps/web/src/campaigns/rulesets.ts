@@ -53,6 +53,21 @@ const set = (
 
 export const RULESETS: Ruleset[] = [
   set(
+    'core',
+    'Optional core rules',
+    50,
+    'combat',
+    'Optional rules from the core mechanics.',
+    [
+      {
+        name: 'Massive damage',
+        summary: 'Damage equal to twice a character’s Severe threshold marks 4 HP instead of 3.',
+        sheet: 'A Massive band on the damage rail: mark 4 HP',
+      },
+    ],
+    ['massive'],
+  ),
+  set(
     'grimdark',
     'Grimdark',
     195,
@@ -88,8 +103,8 @@ export const RULESETS: Ruleset[] = [
   set(
     'witherwild',
     'Witherwild',
-    189,
-    null,
+    184,
+    'the-witherwild',
     'A blight of overgrowth that corrupts what it touches (the Witherwild frame).',
     [
       {

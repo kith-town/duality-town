@@ -2,7 +2,6 @@
 
     python3 tools/normalize/normalize.py srd/DH_SRD_2_2026_08_25.pdf <out dir>
 
-The Witherwild campaign frame (pp. 184-189) is left out on purpose.
 Run `bun run format` afterwards: Biome owns the JSON layout.
 """
 import json, os, re, sys

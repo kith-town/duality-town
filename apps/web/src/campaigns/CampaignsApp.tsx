@@ -4,6 +4,7 @@
  */
 import { useState } from 'react'
 import { cap } from '../builder/marks'
+import { rollDamage } from '../builder/rolls'
 import { useCharacters } from '../builder/store'
 import BackupTools from '../components/BackupTools'
 import { signIn } from '../lib/auth/session'
@@ -11,6 +12,10 @@ import { download, fileName, parseJson } from '../lib/backup'
 import { exportCampaigns, importCampaigns } from './backup'
 import {
   type Campaign,
+  clampFear,
+  DOWNTIME,
+  type Downtime,
+  downtimeFear,
   MAX_FEAR,
   type Npc,
   newCountdown,
@@ -344,6 +349,7 @@ function Dashboard({ c }: { c: Campaign }) {
                 Starting Fear: {pcs.length}
               </button>
             )}
+            <DowntimeFear c={c} pcs={pcs.length} />
           </div>
 
           <Head aside={pcs.length ? `${pcs.length} PCs` : undefined}>Party</Head>
@@ -434,6 +440,47 @@ function Dashboard({ c }: { c: Campaign }) {
           )}
         </section>
       </div>
+    </div>
+  )
+}
+
+/**
+ * The Fear a rest or a jump in time gives the GM (SRD pp.52, 184): one button
+ * each, which rolls the dice and adds the Fear, up to 12.
+ */
+function DowntimeFear({ c, pcs }: { c: Campaign; pcs: number }) {
+  const [last, setLast] = useState<string | null>(null)
+  const gain = (kind: Downtime) => {
+    const notation = downtimeFear(kind, pcs)
+    const r = rollDamage(notation, false)
+    if (!r) return
+    const fear = clampFear(c.fear + r.total)
+    updateCampaign(c.id, (x) => ({ ...x, fear: clampFear(x.fear + r.total) }))
+    const label = DOWNTIME.find((d) => d.key === kind)?.label ?? ''
+    const capped = c.fear + r.total > MAX_FEAR ? ` (capped at ${MAX_FEAR})` : ''
+    const later =
+      kind === 'short' ? '' : ' Advance any long-term countdowns as the story calls for.'
+    setLast(`${label}: ${notation} rolled ${r.total}. Fear is ${fear}${capped}.${later}`)
+  }
+  return (
+    <div className="downtime-fear">
+      <span className="muted">The party rests:</span>
+      {DOWNTIME.map((d) => (
+        <button
+          key={d.key}
+          type="button"
+          className="mini"
+          onClick={() => gain(d.key)}
+          title={`Gain ${downtimeFear(d.key, pcs)} Fear (SRD p.${d.page})`}
+        >
+          {d.label} <small>+{downtimeFear(d.key, pcs)}</small>
+        </button>
+      ))}
+      {last && (
+        <p className="muted" role="status">
+          {last}
+        </p>
+      )}
     </div>
   )
 }
