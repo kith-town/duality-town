@@ -1,0 +1,207 @@
+---
+/**
+ * A picture of the bot's reply, drawn: the command as typed, then the card the
+ * bot's own builders return (`DISCORD_SAMPLES`, generated from
+ * apps/discord-bot/src/sampleReplies.ts), in Discord's dark theme, so it cannot
+ * drift from what the bot sends. Its colours are Discord's, not the site's. The
+ * controls are pictures of controls, so the figure reads as one image.
+ */
+import type { SampleBlock, SampleReply } from '../generated/discordSamples'
+
+interface Props {
+  sample: SampleReply
+  /** What the picture shows, for screen readers. */
+  label: string
+}
+const { sample, label } = Astro.props
+
+/** Discord's markdown, the part the bot writes: links, bold, italic, code chips. */
+const INLINE = /\[([^\]]+)\]\(([^)]+)\)|\*\*\*([^*]+)\*\*\*|\*\*([^*]+)\*\*|\*([^*]+)\*|`([^`]+)`/g
+type Piece = { text: string; as?: 'a' | 'strong' | 'em' | 'strong-em' | 'code' }
+function inline(text: string): Piece[] {
+  const out: Piece[] = []
+  let at = 0
+  for (const m of text.matchAll(INLINE)) {
+    const i = m.index ?? 0
+    if (i > at) out.push({ text: text.slice(at, i) })
+    if (m[1] !== undefined) out.push({ text: m[1], as: 'a' })
+    else if (m[3] !== undefined) out.push({ text: m[3], as: 'strong-em' })
+    else if (m[4] !== undefined) out.push({ text: m[4], as: 'strong' })
+    else if (m[5] !== undefined) out.push({ text: m[5], as: 'em' })
+    else if (m[6] !== undefined) out.push({ text: m[6], as: 'code' })
+    at = i + m[0].length
+  }
+  if (at < text.length) out.push({ text: text.slice(at) })
+  return out
+}
+
+/** One line of a text block: a heading, small print, or prose. */
+function line(raw: string): { kind: 'h2' | 'small' | 'p'; pieces: Piece[] } {
+  if (raw.startsWith('## ')) return { kind: 'h2', pieces: inline(raw.slice(3)) }
+  if (raw.startsWith('-# ')) return { kind: 'small', pieces: inline(raw.slice(3)) }
+  return { kind: 'p', pieces: inline(raw) }
+}
+const lines = (b: SampleBlock) =>
+  'content' in b
+    ? b.content
+        .split('\n')
+        .filter((l) => l !== '')
+        .map(line)
+    : []
+const accent = `#${sample.accent.toString(16).padStart(6, '0')}`
+---
+<figure class="dc" role="img" aria-label={label}>
+  <div class="dc-command"><span class="dc-slash">{sample.command}</span></div>
+  <div class="dc-msg">
+    <img class="dc-avatar" src="/favicon.svg" alt="" width="40" height="40" />
+    <div class="dc-body">
+      <p class="dc-author">Duality.town <span class="dc-tag">App</span></p>
+      <div class="dc-card" style={`--accent:${accent}`}>
+        {sample.blocks.map((b) =>
+          b.kind === 'separator' ? (
+            <hr />
+          ) : b.kind === 'buttons' ? (
+            <div class="dc-buttons">
+              {b.buttons.map((x) => (
+                <span class:list={['dc-button', { primary: x.primary, link: x.link }]}>
+                  {x.label}
+                  {x.link && <span aria-hidden="true"> ↗</span>}
+                </span>
+              ))}
+            </div>
+          ) : (
+            <div class="dc-text">
+              {lines(b).map((l) => (
+                  <p class={`dc-${l.kind}`}>
+                    {l.pieces.map((p) =>
+                      p.as === 'a' ? (
+                        <span class="dc-link">{p.text}</span>
+                      ) : p.as === 'strong' ? (
+                        <strong>{p.text}</strong>
+                      ) : p.as === 'em' ? (
+                        <em>{p.text}</em>
+                      ) : p.as === 'strong-em' ? (
+                        <strong>
+                          <em>{p.text}</em>
+                        </strong>
+                      ) : p.as === 'code' ? (
+                        <code>{p.text}</code>
+                      ) : (
+                        p.text
+                      ),
+                    )}
+                  </p>
+              ))}
+            </div>
+          ),
+        )}
+      </div>
+    </div>
+  </div>
+</figure>
+<style>
+  /* Discord's dark theme, so the picture looks like the app it pictures. */
+  .dc {
+    margin: 0;
+    padding: 0.75rem 0.9rem 0.9rem;
+    border-radius: var(--radius);
+    background: #313338;
+    color: #dbdee1;
+    font-family: "gg sans", "Noto Sans", system-ui, sans-serif;
+    font-size: 0.875rem;
+    line-height: 1.375;
+  }
+  .dc :is(p, hr) {
+    margin: 0;
+  }
+  .dc-command {
+    margin-bottom: 0.5rem;
+    font-size: 0.8rem;
+    color: #b5bac1;
+  }
+  .dc-slash {
+    color: #c9cdfb;
+    background: rgba(88, 101, 242, 0.3);
+    border-radius: 3px;
+    padding: 0 2px;
+  }
+  .dc-msg {
+    display: flex;
+    gap: 0.75rem;
+  }
+  .dc-avatar {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #fffdf8;
+    padding: 6px;
+    box-sizing: border-box;
+  }
+  .dc-body {
+    min-width: 0;
+    flex: 1;
+  }
+  .dc-author {
+    font-weight: 600;
+    color: #f2f3f5;
+  }
+  .dc-tag {
+    margin-left: 0.25rem;
+    padding: 0 0.275rem;
+    border-radius: 3px;
+    background: #5865f2;
+    color: #fff;
+    font-size: 0.625rem;
+    font-weight: 600;
+    vertical-align: 0.1em;
+  }
+  .dc-card {
+    margin-top: 0.25rem;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    border-left: 4px solid var(--accent);
+    background: #2b2d31;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .dc-card hr {
+    border: 0;
+    border-top: 1px solid #3f4147;
+  }
+  .dc-h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #f2f3f5;
+  }
+  .dc-small {
+    font-size: 0.8125rem;
+    color: #949ba4;
+  }
+  .dc code {
+    padding: 0 0.2em;
+    border-radius: 4px;
+    background: #1e1f22;
+    font-size: 0.85em;
+  }
+  .dc-link {
+    color: #00a8fc;
+  }
+  .dc-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .dc-button {
+    padding: 0.2rem 0.9rem;
+    border-radius: 8px;
+    background: #4e5058;
+    color: #fff;
+    font-weight: 500;
+    line-height: 1.6;
+  }
+  .dc-button.primary {
+    background: #5865f2;
+  }
+</style>

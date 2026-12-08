@@ -489,7 +489,11 @@ const denial = (title: string, text: string): APIInteractionResponse => ({
 
 // ---- Rolls -----------------------------------------------------------------------------------
 
-function dualityButtons(r: DualityResult, owner: string, isPrivate: boolean): Card['blocks'] {
+export function dualityButtons(
+  r: DualityResult,
+  owner: string,
+  isPrivate: boolean,
+): Card['blocks'] {
   const buttons: Button[] = [
     {
       label: '↻ Roll again',
