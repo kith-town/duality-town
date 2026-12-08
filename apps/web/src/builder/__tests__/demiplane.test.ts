@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { derive } from '../character'
-import { DemiplaneError, fromDemiplane, type PdfFields } from '../demiplane'
+import { DemiplaneError, fromDemiplane, likeness, type PdfFields } from '../demiplane'
 import { characterSchema } from '../schema'
 
 /**
@@ -79,8 +79,9 @@ function wizard(over: PdfFields = {}): PdfFields {
     background_q_1:
       'What responsibilities did your community once count on you for? How did you let them down?',
     background_a_1: 'Keeping the maps. I lost them.',
-    background_q_2: 'A question Demiplane asks that the SRD does not',
-    background_a_2: 'An answer to it.',
+    // After the class's three, Demiplane lists a campaign frame's questions.
+    background_q_4: 'A question Demiplane asks that the SRD does not',
+    background_a_4: 'An answer to it.',
     connection_q_1: 'What favor have I asked of you that youre not sure you can fulfill?',
     connection_a_1: 'Carry my books.',
     notes: '',
@@ -290,4 +291,193 @@ test('a Brawler fighting barehanded, with the Combo Die and the picks the sheet 
   ).toBe(true)
   expect(d.comboDie).toBe('d6')
   expect(notes.some((n) => n.includes('Combo Die is a d6'))).toBe(true)
+})
+
+/**
+ * What earlier imports needed fixing by hand, so the importer now does it:
+ * each case is made up, shaped like a sheet that needed it.
+ */
+describe('what the importer fills in on its own', () => {
+  test('SRD gear gets what it does as its note; other items keep an empty one', () => {
+    const { character: c } = fromDemiplane(
+      wizard({
+        inventory: 'Lorekeeper, Dagger, Full Plate Armor, Mirror of Marigold, Lucky Pebble',
+      }),
+      'g1',
+    )
+    const notes = Object.fromEntries(c.play.inventory.map((x) => [x.name, x.note]))
+    expect(notes.Lorekeeper).toContain('up to three hostile creatures')
+    expect(notes.Dagger).toBe('Finesse Melee, d8+1 Physical, One-Handed')
+    expect(notes['Full Plate Armor']).toBe(
+      'Armor 4, Thresholds 8/17, Very Heavy: −2 to Evasion; −1 to Agility',
+    )
+    expect(notes['Mirror of Marigold']).toContain('negate that damage')
+    expect(notes['Lucky Pebble']).toBe('')
+  })
+
+  test('a trait one over, with one homebrew item and no relic: the item gives the +1', () => {
+    const { character: c, notes } = fromDemiplane(
+      wizard({ knowledge: '4', inventory: 'Nomadic Pack, Principia Imaginaria' }),
+      'g2',
+    )
+    const d = derive(c)
+    expect(d.traits.knowledge?.value).toBe(4)
+    expect(c.play.inventory.find((x) => x.name === 'Principia Imaginaria')?.note).toBe(
+      'You gain a +1 bonus to your Knowledge.',
+    )
+    // Wanderborne's own Nomadic Pack is never the GM's item.
+    expect(c.play.inventory.find((x) => x.name === 'Nomadic Pack')?.note).toBe('')
+    expect(notes).toContain(
+      'Knowledge +4 is Knowledge +3 from the build plus Principia Imaginaria in Inventory. It isn’t an SRD item, so its +1 is read as your GM’s own item from its note: delete the note if it gives no bonus.',
+    )
+    expect(notes.some((n) => n.includes('closest level'))).toBe(false)
+  })
+
+  test('with several homebrew items, the note names them and the closest build stays', () => {
+    const { character: c, notes } = fromDemiplane(
+      wizard({ knowledge: '4', inventory: 'Odd Bell, Odd Book' }),
+      'g3',
+    )
+    expect(derive(c).traits.knowledge?.value).toBe(3)
+    expect(c.play.inventory.filter((x) => x.name.startsWith('Odd')).map((x) => x.note)).toEqual([
+      '',
+      '',
+    ])
+    expect(notes).toContain(
+      'Knowledge +4 fits the SRD’s level-up rules only with a lasting +1 from an item. If one of Odd Bell, Odd Book is your GM’s item that gives it, write “You gain a +1 bonus to your Knowledge.” in its note in Inventory.',
+    )
+  })
+
+  test('a homebrew ancestry with SRD features comes in as the mixed ancestry they make', () => {
+    const { character: c, notes } = fromDemiplane(
+      wizard({
+        ancestry_name: 'Mossback',
+        ancestry_feature_1: 'Endurance: Gain an additional Hit Point slot…',
+        ancestry_feature_2: 'Death Connection: While touching a corpse…',
+      }),
+      'g4',
+    )
+    expect([c.ancestry, c.ancestry2]).toEqual(['giant', 'fungril'])
+    expect(notes).toContain(
+      'Mossback isn’t in the SRD. Its features are Giant’s Endurance and Fungril’s Death Connection, so here Quill has a mixed ancestry of the two.',
+    )
+  })
+
+  test('a starting card the sheet doesn’t show stays open, and the levels still fit exactly', () => {
+    const { character: c, notes } = fromDemiplane(
+      wizard({
+        name: 'Ember',
+        class: 'Sorcerer - Elemental Origin',
+        subclass_name_1: 'Elemental Origin',
+        subclass_class_1: 'Sorcerer',
+        evasion: '12',
+        hp_max: '7',
+        stress_max: '7',
+        majorDamage: '9',
+        severeDamage: '15',
+        agility: '2',
+        agility_marked: false,
+        strength: '-1',
+        finesse: '1',
+        instinct: '3',
+        presence: '0',
+        knowledge: '0',
+        knowledge_marked: false,
+        ancestry_name: 'Drakona',
+        ancestry_feature_1: 'Scales: x',
+        ancestry_feature_2: 'Elemental Breath: x',
+        community_name: 'Orderborne',
+        primary_weapon_name: 'Shortstaff',
+        armor_name: 'Gambeson Armor',
+        inventory: 'Minor Health Potion, A whispering orb',
+        'inventory_weapon_name.0': '',
+        'experience_bonus.0': '2',
+        'experience_bonus.1': '3',
+        'domain_card_name.0.0': 'Counterspell',
+        'domain_card_name.0.1': 'Rain of Blades',
+        'domain_card_name.1.0': 'Shadowbind',
+        'domain_card_name.1.1': 'Cinder Grasp',
+        'domain_card_name.2.0': 'Flight',
+        'domain_card_name.3.0': '',
+        'domain_card_name.4.0': '',
+      }),
+      'g5',
+    )
+    const d = derive(c)
+    expect([d.level, d.evasion?.value, d.hp?.value, d.stress.value]).toEqual([4, 12, 7, 7])
+    expect(c.cards).toEqual(['rain-of-blades'])
+    // One of the level 2 cards is the extra card from a domain card advancement.
+    const extra = c.levels.flatMap((l) => l.advancements.map((a) => a.card)).filter(Boolean)
+    expect(extra).toHaveLength(1)
+    expect(['cinder-grasp', 'shadowbind']).toContain(extra[0] as string)
+    expect(notes).toContain(
+      'The sheet shows only 1 level 1 card (Rain of Blades), and a Sorcerer starts with 2, so a starting card is likely in Demiplane’s vault. Pick it in Cards.',
+    )
+    expect(notes.some((n) => n.includes('closest level'))).toBe(false)
+  })
+
+  test('questions worded differently go to the class’s slots; a frame’s go to Notes', () => {
+    const { character: c } = fromDemiplane(
+      wizard({
+        background_q_2:
+          'You have spent years searching for an object of great significance. What is it and why does it matter?',
+        background_a_2: 'A map of the stars.',
+        background_q_3: 'Name the person you swore to beat.',
+        background_a_3: 'My sister.',
+        connection_q_1: 'Something I asked that you may not manage?',
+        connection_a_1: 'Carry my books.',
+      }),
+      'g6',
+    )
+    expect(c.background).toEqual([
+      'Keeping the maps. I lost them.',
+      'A map of the stars.',
+      'My sister.',
+    ])
+    expect(c.connections[0]).toBe('Carry my books.')
+    expect(c.play.notes).toContain(
+      'A question Demiplane asks that the SRD does not\nAn answer to it.',
+    )
+    expect(likeness('What organization hunts you?', 'Which organization hunts you now?')).toBe(
+      2 / 3,
+    )
+  })
+
+  test('a playtest subclass’s older numbers are named as such', () => {
+    const { notes } = fromDemiplane(
+      wizard({
+        class: 'Brawler - Juggernaut',
+        subclass_name_1: 'Juggernaut',
+        subclass_class_1: 'Brawler',
+        evasion: '12',
+        hp_max: '8',
+        stress_max: '8',
+        agility: '1',
+        agility_marked: false,
+        strength: '2',
+        finesse: '1',
+        instinct: '1',
+        presence: '0',
+        knowledge: '0',
+        knowledge_marked: false,
+        primary_weapon_name: 'Brawler’s Strike',
+        armor_name: '',
+        majorDamage: '15',
+        severeDamage: '28',
+        'experience_bonus.0': '2',
+        'experience_bonus.2': '2',
+        'domain_card_name.0.0': 'Bare Bones',
+        'domain_card_name.0.1': 'Untouchable',
+        'domain_card_name.1.0': 'Deft Maneuvers',
+        'domain_card_name.1.1': 'Body Basher',
+        'domain_card_name.2.0': 'Bold Presence',
+        'domain_card_name.3.0': '',
+        'domain_card_name.4.0': '',
+      }),
+      'g7',
+    )
+    const severe = notes.find((n) => n.startsWith('Severe threshold is'))
+    expect(severe).toContain('Rugged adds +3')
+    expect(severe).toContain('older playtest version')
+  })
 })
