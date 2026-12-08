@@ -3606,3 +3606,46 @@ dialog.beast-pick {
   background: var(--paper-sunk);
   font-size: 0.84rem;
 }
+
+/* ---- The hand in play comes first; the vault waits at the end ---- */
+/* The loadout runs full width under the vitals, its cards in full, so what can be
+   played is in reach. Vaulted cards follow the other columns, short and quiet. */
+.pane.loadout {
+  display: block;
+  margin-top: 0.75rem;
+}
+.hand {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+.hand > .hand-empty {
+  margin: 0;
+}
+.sheet .vault > .pane-head {
+  background: var(--paper-sunk);
+  color: var(--ink-muted);
+}
+.sheet .vault > .pane-head .stat-label,
+.sheet .vault > .pane-head .stat-label b {
+  color: var(--ink-muted);
+}
+
+/* Damage thresholds: each band its own fill, deepening from Minor to Severe, so the
+   rail stands off the sheet's paper in either theme. */
+.sheet .th-part:nth-child(1) .th-band {
+  background: var(--paper-raised);
+}
+.sheet .th-part:nth-child(2) .th-band {
+  background: color-mix(in srgb, var(--band) 12%, var(--paper-raised));
+}
+.sheet .th-part:nth-child(3) .th-band {
+  background: color-mix(in srgb, var(--band) 24%, var(--paper-raised));
+}
+.sheet .th-part .th-band[aria-pressed="true"] {
+  background: var(--gold);
+}
+.sheet .th-part .th-band:hover:not(:disabled, [aria-pressed="true"]) {
+  background: color-mix(in srgb, var(--gold) 30%, var(--paper-raised));
+}

@@ -602,6 +602,69 @@ export default function Sheet({ c, readOnly = false }: { c: Character; readOnly?
 
       {/* A shared sheet: its controls are there to read, not to press. */}
       <fieldset className="ro-lock" disabled={readOnly}>
+        {/* The hand of cards in play comes first, full width; the vault waits at the end. */}
+        <section className="pane loadout" id="pane-cards" data-pane="cards" aria-label="Loadout">
+          <h2 className="pane-head">
+            Loadout
+            <span className="stat-label">
+              <b>
+                {d.loadout.length}/{d.loadoutMax}
+              </b>{' '}
+              cards in hand
+            </span>
+          </h2>
+          <div className="hand masonry">
+            {d.loadout.map((k) => (
+              <HandCard
+                key={k.slug}
+                card={k}
+                shut={folded(`card:${k.slug}`)}
+                fold={() => fold(`card:${k.slug}`)}
+              >
+                {(() => {
+                  const counter = counterFor(k, counterContext)
+                  return (
+                    counter && (
+                      <CounterMarks
+                        counter={counter}
+                        value={counters[`card:${k.slug}`]}
+                        onChange={(n) => setCounter(`card:${k.slug}`, n)}
+                      />
+                    )
+                  )
+                })()}
+                <Uses owner={`card:${k.slug}`} text={k.text} {...uses} />
+                {spellTrait && spellStat && /Spellcast Roll/i.test(k.text) && (
+                  <button
+                    type="button"
+                    className="mini"
+                    onClick={() =>
+                      setAsk({
+                        label: `Spellcast: ${k.name}`,
+                        parts: [{ label: cap(spellTrait), value: spellStat.value }],
+                      })
+                    }
+                  >
+                    Spellcast Roll
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="mini"
+                  onClick={() => play({ vault: [...c.play.vault, k.slug] })}
+                >
+                  To vault
+                </button>
+              </HandCard>
+            ))}
+            {d.loadout.length < d.loadoutMax && (
+              <p className="hand-empty">
+                {d.loadoutMax - d.loadout.length} open{' '}
+                {d.loadoutMax - d.loadout.length === 1 ? 'slot' : 'slots'}
+              </p>
+            )}
+          </div>
+        </section>
         <div className="sheet-cols">
           <section className="pane" id="pane-combat" data-pane="combat" aria-label="Combat">
             <div className="slots">
@@ -665,125 +728,6 @@ export default function Sheet({ c, readOnly = false }: { c: Character; readOnly?
                 ))}
               </div>
             </ECard>
-          </section>
-
-          <section className="pane" id="pane-cards" data-pane="cards" aria-label="Domain cards">
-            <h2 className="pane-head">
-              Loadout
-              <span className="stat-label">
-                <b>
-                  {d.loadout.length}/{d.loadoutMax}
-                </b>{' '}
-                cards in hand
-              </span>
-            </h2>
-            {d.loadout.map((k) => (
-              <HandCard
-                key={k.slug}
-                card={k}
-                shut={folded(`card:${k.slug}`)}
-                fold={() => fold(`card:${k.slug}`)}
-              >
-                {(() => {
-                  const counter = counterFor(k, counterContext)
-                  return (
-                    counter && (
-                      <CounterMarks
-                        counter={counter}
-                        value={counters[`card:${k.slug}`]}
-                        onChange={(n) => setCounter(`card:${k.slug}`, n)}
-                      />
-                    )
-                  )
-                })()}
-                <Uses owner={`card:${k.slug}`} text={k.text} {...uses} />
-                {spellTrait && spellStat && /Spellcast Roll/i.test(k.text) && (
-                  <button
-                    type="button"
-                    className="mini"
-                    onClick={() =>
-                      setAsk({
-                        label: `Spellcast: ${k.name}`,
-                        parts: [{ label: cap(spellTrait), value: spellStat.value }],
-                      })
-                    }
-                  >
-                    Spellcast Roll
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className="mini"
-                  onClick={() => play({ vault: [...c.play.vault, k.slug] })}
-                >
-                  To vault
-                </button>
-              </HandCard>
-            ))}
-            {d.loadout.length < d.loadoutMax && (
-              <p className="hand-empty">
-                {d.loadoutMax - d.loadout.length} open{' '}
-                {d.loadoutMax - d.loadout.length === 1 ? 'slot' : 'slots'}
-              </p>
-            )}
-            {d.vault.length > 0 && (
-              <>
-                <h2 className="pane-head">
-                  Vault
-                  <span className="stat-label">
-                    <b>{d.vault.length}</b> set aside
-                  </span>
-                </h2>
-                {d.vault.map((k) => {
-                  const full = d.loadout.length >= d.loadoutMax
-                  const stressLeft = d.stress.value - c.play.stress
-                  const back = c.play.vault.filter((s) => s !== k.slug)
-                  return (
-                    <HandCard
-                      key={k.slug}
-                      card={k}
-                      shut={short(`vault:${k.slug}`) && !unchosen(k.slug)}
-                      fold={() => open(`vault:${k.slug}`)}
-                    >
-                      {VAULT_FOR_GOOD.includes(k.slug) ? (
-                        <ForGood c={c} d={d} slug={k.slug} />
-                      ) : full ? (
-                        <span className="hint">Loadout is full</span>
-                      ) : k.recallCost === 0 ? (
-                        <button
-                          type="button"
-                          className="mini"
-                          onClick={() => play({ vault: back })}
-                        >
-                          Move to loadout
-                        </button>
-                      ) : (
-                        <>
-                          <button
-                            type="button"
-                            className="mini"
-                            onClick={() => play({ vault: back })}
-                          >
-                            Swap in at a rest
-                          </button>
-                          <button
-                            type="button"
-                            className="mini"
-                            disabled={k.recallCost > stressLeft}
-                            title={`Recall Cost ${k.recallCost}`}
-                            onClick={() =>
-                              play({ vault: back, stress: c.play.stress + k.recallCost })
-                            }
-                          >
-                            Recall now: mark {k.recallCost} Stress
-                          </button>
-                        </>
-                      )}
-                    </HandCard>
-                  )
-                })}
-              </>
-            )}
           </section>
 
           <section
@@ -1083,6 +1027,61 @@ export default function Sheet({ c, readOnly = false }: { c: Character; readOnly?
               <p className="muted">Class and heritage cards appear here as you choose them.</p>
             )}
           </section>
+
+          {d.vault.length > 0 && (
+            <section className="pane vault" data-pane="cards" aria-label="Vault">
+              <h2 className="pane-head">
+                Vault
+                <span className="stat-label">
+                  <b>{d.vault.length}</b> set aside
+                </span>
+              </h2>
+              {d.vault.map((k) => {
+                const full = d.loadout.length >= d.loadoutMax
+                const stressLeft = d.stress.value - c.play.stress
+                const back = c.play.vault.filter((s) => s !== k.slug)
+                return (
+                  <HandCard
+                    key={k.slug}
+                    card={k}
+                    shut={short(`vault:${k.slug}`) && !unchosen(k.slug)}
+                    fold={() => open(`vault:${k.slug}`)}
+                  >
+                    {VAULT_FOR_GOOD.includes(k.slug) ? (
+                      <ForGood c={c} d={d} slug={k.slug} />
+                    ) : full ? (
+                      <span className="hint">Loadout is full</span>
+                    ) : k.recallCost === 0 ? (
+                      <button type="button" className="mini" onClick={() => play({ vault: back })}>
+                        Move to loadout
+                      </button>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          className="mini"
+                          onClick={() => play({ vault: back })}
+                        >
+                          Swap in at a rest
+                        </button>
+                        <button
+                          type="button"
+                          className="mini"
+                          disabled={k.recallCost > stressLeft}
+                          title={`Recall Cost ${k.recallCost}`}
+                          onClick={() =>
+                            play({ vault: back, stress: c.play.stress + k.recallCost })
+                          }
+                        >
+                          Recall now: mark {k.recallCost} Stress
+                        </button>
+                      </>
+                    )}
+                  </HandCard>
+                )
+              })}
+            </section>
+          )}
 
           <section className="pane" id="pane-notes" data-pane="notes" aria-label="Story and notes">
             <ECard kind="gear" type="Background">
