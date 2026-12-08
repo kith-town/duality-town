@@ -87,9 +87,10 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   (`encounter.ts`) is the SRD's Battle Points (p.94), adjustments that follow from the roster are
   applied automatically, and countdowns follow p.91. It reuses the Builder's card frame
   (`PlayCard`), marks and section headers; its own styles are `campaigns/campaigns.css`.
-- **Live table** ([ADR-004](adr/004-live-table.md), `campaigns/LiveTable.tsx`, `src/table/`,
-  `src/server/table/`): a GM opens a campaign's table and shares an invite (`#/join/<invite>`);
-  signed-in players take a seat (`#/t/<id>`) and bring a Builder character. One SQLite Durable
+- **Players and the live table** ([ADR-004](adr/004-live-table.md), `campaigns/LiveTable.tsx`,
+  `src/table/`, `src/server/table/`): the GM invites players from the Party ("Invite players", a
+  link to `#/join/<invite>`); signed-in players join (`#/t/<id>`), bring a Builder character and stay
+  members until they leave or are removed. One SQLite Durable
   Object per table (`TableRoom`) holds Fear, countdowns and the characters, and answers every
   change with a snapshot over hibernating WebSockets; D1 (`live_tables`, `table_seats`) says who
   may connect. The campaign itself stays the GM's, local-first.
