@@ -1495,6 +1495,87 @@ html[data-list-view="deck"] .by-domain {
   justify-content: space-between;
   gap: 0.4rem;
 }
+/* Compare as Cards (the default) or Table: the dialog shows one. */
+.compare-dialog[data-mode="cards"] .compare-table,
+.compare-dialog[data-mode="table"] .compare-cards {
+  display: none;
+}
+.compare-dialog[data-mode="cards"] {
+  width: min(88rem, 96vw);
+}
+.compare-head {
+  flex-wrap: wrap;
+}
+.compare-head .view-toggle {
+  margin-left: auto;
+}
+@media (max-width: 40rem) {
+  .compare-head h2 {
+    flex: 1 0 100%;
+  }
+  /* A phone shows one card and the edge of the next: swipe across. */
+  .compare-body:has(.compare-cards) {
+    scroll-snap-type: x proximity;
+  }
+  .compare-col {
+    scroll-snap-align: start;
+  }
+}
+/* The picks' cards side by side, one column each, top-aligned; sideways scroll when narrow. */
+.compare-cards {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 2), minmax(17rem, 1fr));
+  gap: 0.9rem;
+  align-items: start;
+  padding: 0.9rem;
+  background: var(--paper-sunk);
+}
+.compare-col-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.3rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.compare-slot {
+  font-size: 0.85rem;
+}
+.compare-col:has(.dcard) {
+  max-width: 22rem;
+}
+
+/* An SRD entry's full card (components/SrdCard.astro): RefCard's frame with all the text. */
+.scard-body .md p,
+.scard-body .md ul {
+  margin: 0 0 0.35rem;
+}
+.scard-body .md > :last-child {
+  margin-bottom: 0;
+}
+.scard-sub {
+  margin: 0.6rem 0 0.1rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.scard-compat {
+  padding: 0.15rem 0.65rem 0.35rem;
+}
+.scard-dcard {
+  display: flex;
+}
+/* A domain card's compare tick sits under its art, by the name. */
+.dcard .pick {
+  position: absolute;
+  top: 6.95rem;
+  right: 0.6rem;
+  margin: 0;
+}
 @media (max-width: 40rem) {
   .compare-table thead th + th {
     min-width: 8.5rem;

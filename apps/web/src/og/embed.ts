@@ -1,5 +1,6 @@
 /**
- * Embeddable cards: a domain card or stat block on its own page at `/embed/<collection>/<slug>/`,
+ * Embeddable cards: any SRD entry's card (components/SrdCard.astro) on its own page at
+ * `/embed/<collection>/<slug>/`,
  * for an iframe on someone else's site, with an oEmbed file beside it so blogs and wikis that
  * speak oEmbed can embed a pasted link. Every embed carries the compatibility line and the
  * DPCGL attribution, and links back to its page.
@@ -8,7 +9,23 @@ import type { CollectionName, Entity } from 'daggerheart-reference'
 
 export const SITE = 'https://duality.town'
 
-export const EMBEDDABLE = ['domain-cards', 'adversaries', 'environments'] as const
+/** Every reference collection: each entry has a card. The compare dialog reads them too. */
+export const EMBEDDABLE = [
+  'classes',
+  'subclasses',
+  'ancestries',
+  'communities',
+  'transformations',
+  'beastforms',
+  'domains',
+  'domain-cards',
+  'weapons',
+  'armor',
+  'items',
+  'consumables',
+  'adversaries',
+  'environments',
+] as const
 export type Embeddable = (typeof EMBEDDABLE)[number]
 
 export const isEmbeddable = (c: CollectionName): c is Embeddable =>
@@ -19,7 +36,7 @@ export const oembedPath = (c: Embeddable, slug: string) => `/embed/${c}/${slug}/
 
 /**
  * The iframe's starting size, before `/embed.js` fits its height to the content. Domain cards are
- * a fixed shape; a stat block's height follows its text, so it is estimated from the length
+ * a fixed shape; any other card's height follows its text, so it is estimated from the length
  * (fitted to the built pages, erring tall: a short frame scrolls, a tall one only leaves space).
  */
 export function embedSize(
@@ -28,7 +45,7 @@ export function embedSize(
 ): { width: number; height: number } {
   if (c === 'domain-cards') return { width: 340, height: 600 }
   const chars = JSON.stringify(entity).length
-  return { width: 560, height: Math.min(2000, Math.round(360 + chars * 0.45)) }
+  return { width: 560, height: Math.min(2400, Math.round(360 + chars * 0.45)) }
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')

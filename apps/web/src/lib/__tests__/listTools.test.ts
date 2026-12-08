@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
+import { SECTIONS } from '../collections'
 import { matches } from '../listFilter'
-import { compareTable, facetsFor, tokensFor } from '../listTools'
+import { COMPARABLE, compareTable, facetsFor, tokensFor } from '../listTools'
 import { all, bySlug } from '../srd'
 
 const active = (o: Record<string, string[]>) =>
@@ -52,11 +53,14 @@ describe('facets and tokens', () => {
 
 describe('compareTable', () => {
   test('every entry has one cell per row', () => {
-    for (const c of ['adversaries', 'environments', 'weapons', 'armor', 'beastforms'] as const) {
+    for (const c of COMPARABLE) {
       const t = compareTable(c)
       expect(Object.keys(t.items)).toHaveLength(all(c).length)
       for (const it of Object.values(t.items)) expect(it.cells).toHaveLength(t.rows.length)
     }
+  })
+  test('every reference list can compare', () => {
+    expect([...COMPARABLE].sort() as string[]).toEqual(SECTIONS.map((s) => s.collection).sort())
   })
   test('cells are plain text', () => {
     const t = compareTable('weapons')

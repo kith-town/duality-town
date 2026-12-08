@@ -152,8 +152,27 @@ export function tokensFor<C extends CollectionName>(collection: C, entity: Entit
   return t.join(' ')
 }
 
-/** Collections whose list page lets you pick entries to compare side by side. */
-export const COMPARABLE = ['adversaries', 'environments', 'weapons', 'armor', 'beastforms'] as const
+/**
+ * Collections whose list page lets you pick entries to compare side by side: all of them.
+ * The dialog shows the picks' cards (components/SrdCard.astro) by default; these specs
+ * are its Table mode.
+ */
+export const COMPARABLE = [
+  'classes',
+  'subclasses',
+  'ancestries',
+  'communities',
+  'transformations',
+  'beastforms',
+  'domains',
+  'domain-cards',
+  'weapons',
+  'armor',
+  'items',
+  'consumables',
+  'adversaries',
+  'environments',
+] as const
 export type Comparable = (typeof COMPARABLE)[number]
 export const isComparable = (c: CollectionName): c is Comparable =>
   (COMPARABLE as readonly string[]).includes(c)
@@ -165,8 +184,84 @@ const dmg = (t: string) => (t === 'physical' ? 'phy' : t === 'magic' ? 'mag' : '
 const feature = (f?: { name: string; text: string } | null) =>
   f ? `${f.name}: ${plain(f.text)}` : '—'
 const names = (fs: { name: string }[]) => (fs.length ? fs.map((f) => f.name).join('\n') : '—')
+const features = (fs: { name: string; text: string }[]) =>
+  fs.length
+    ? fs.map((f) => (f.name ? `${f.name}: ${plain(f.text)}` : plain(f.text))).join('\n\n')
+    : '—'
+const firstPara = (s: string) => plain(s.split(/\n\s*\n/)[0] ?? '').trim()
+const heritage = {
+  rows: ['Description', 'Features'],
+  cells: (h: { description: string; features: { name: string; text: string }[] }) => [
+    firstPara(h.description),
+    features(h.features),
+  ],
+}
+const loot = {
+  rows: ['Table', 'd60', 'Effect'],
+  cells: (x: Entity<'items'>) => [
+    x.coreSet ? 'Core Set' : 'Additional',
+    String(x.roll),
+    plain(x.text),
+  ],
+}
 
 const SPECS: { [C in Comparable]: { rows: string[]; cells: (e: Entity<C>) => string[] } } = {
+  classes: {
+    rows: [
+      'Domains',
+      'Evasion',
+      'HP',
+      'Class Items',
+      'Hope Feature',
+      'Class Features',
+      'Subclasses',
+    ],
+    cells: (c) => [
+      c.domains.map(cap).join(' & '),
+      String(c.startingEvasion),
+      String(c.startingHitPoints),
+      c.classItems,
+      feature(c.hopeFeature),
+      names(c.classFeatures),
+      c.subclasses.map((s) => all('subclasses').find((x) => x.slug === s)?.name ?? s).join('\n'),
+    ],
+  },
+  subclasses: {
+    rows: ['Class', 'Spellcast', 'Foundation', 'Specialization', 'Mastery'],
+    cells: (s) => [
+      all('classes').find((c) => c.slug === s.class)?.name ?? s.class,
+      s.spellcastTrait ? cap(s.spellcastTrait) : '—',
+      names(s.foundation),
+      names(s.specialization),
+      names(s.mastery),
+    ],
+  },
+  ancestries: heritage,
+  communities: heritage,
+  transformations: heritage,
+  domains: {
+    rows: ['Description', 'Classes', 'Cards'],
+    cells: (d) => [
+      firstPara(d.description),
+      all('classes')
+        .filter((c) => c.domains.includes(d.slug))
+        .map((c) => c.name)
+        .join('\n'),
+      String(all('domain-cards').filter((c) => c.domain === d.slug).length),
+    ],
+  },
+  'domain-cards': {
+    rows: ['Domain', 'Level', 'Type', 'Recall', 'Text'],
+    cells: (c) => [
+      cap(c.domain),
+      String(c.level),
+      cap(c.type),
+      String(c.recallCost),
+      plain(c.text),
+    ],
+  },
+  items: loot,
+  consumables: loot,
   adversaries: {
     rows: [
       'Tier',
