@@ -7,6 +7,7 @@
  * table holds a GM and a handful of players, so the whole state is a few
  * kilobytes and a diff protocol would buy nothing.
  */
+import { CONDITIONS } from '../builder/character'
 import type { Countdown } from '../campaigns/encounter'
 
 /** The subprotocol a table socket speaks; the room refuses a socket without it. */
@@ -42,6 +43,26 @@ export type Seat = {
   online: boolean
 }
 
+/** The marks a suggestion may set, as the sheet keeps them. */
+export const SUGGESTED_MARKS = ['hp', 'stress', 'hope', 'armor'] as const
+export type SuggestedMark = (typeof SUGGESTED_MARKS)[number]
+export const MAX_NOTE = 500
+
+/**
+ * A change the GM suggests to a player's character. Only the owner applies
+ * it, to their own sheet, or turns it down. Each part is optional: new values
+ * for some marks, the whole list of conditions, a note in the GM's words.
+ */
+export type Suggestion = {
+  id: string
+  /** The player whose character it is. */
+  to: string
+  at: number
+  marks?: Partial<Record<SuggestedMark, number>>
+  conditions?: string[]
+  note?: string
+}
+
 /** The room as every socket sees it. */
 export type TableSnapshot = {
   type: 'table'
@@ -52,16 +73,23 @@ export type TableSnapshot = {
   countdowns: Countdown[]
   gm: { accountId: string; name: string; online: boolean }
   seats: Seat[]
+  /** Suggestions waiting: all of them for the GM, a player's own for a player. */
+  suggestions: Suggestion[]
   /** The account this socket belongs to, and its role. */
   you: { accountId: string; role: Role }
 }
 
-/** What a socket may send. The GM sets the table; a player sets only their own character. */
+/**
+ * What a socket may send. The GM sets the table and suggests changes; a player
+ * sets only their own character and settles suggestions made to it.
+ */
 export type ClientMessage =
   | { type: 'name'; name: string }
   | { type: 'fear'; fear: number }
   | { type: 'countdowns'; countdowns: Countdown[] }
   | { type: 'character'; character: unknown | null }
+  | ({ type: 'suggest' } & Omit<Suggestion, 'id' | 'at'>)
+  | { type: 'resolve'; id: string }
 
 export type ServerMessage = TableSnapshot | { type: 'refused'; reason: string }
 
@@ -96,6 +124,33 @@ function character(x: unknown): unknown | null | undefined {
   return x
 }
 
+/** A suggestion's parts, checked: null when it has none or a part is wrong. */
+function suggest(m: Record<string, unknown>): ClientMessage | null {
+  if (typeof m.to !== 'string' || !m.to || m.to.length > 80) return null
+  const out: { type: 'suggest' } & Omit<Suggestion, 'id' | 'at'> = { type: 'suggest', to: m.to }
+  if (m.marks !== undefined) {
+    if (m.marks === null || typeof m.marks !== 'object' || Array.isArray(m.marks)) return null
+    const marks: Partial<Record<SuggestedMark, number>> = {}
+    for (const [k, v] of Object.entries(m.marks)) {
+      if (!(SUGGESTED_MARKS as readonly string[]).includes(k) || !int(v, 0, 99)) return null
+      marks[k as SuggestedMark] = v
+    }
+    if (Object.keys(marks).length) out.marks = marks
+  }
+  if (m.conditions !== undefined) {
+    if (!Array.isArray(m.conditions)) return null
+    const known = CONDITIONS as readonly string[]
+    if (!m.conditions.every((x) => typeof x === 'string' && known.includes(x))) return null
+    out.conditions = known.filter((x) => (m.conditions as string[]).includes(x))
+  }
+  if (m.note !== undefined) {
+    if (typeof m.note !== 'string') return null
+    const note = m.note.trim().slice(0, MAX_NOTE)
+    if (note) out.note = note
+  }
+  return out.marks || out.conditions || out.note ? out : null
+}
+
 /** A socket's message, checked, or null for one the room does not take. */
 export function readClientMessage(raw: string | ArrayBuffer): ClientMessage | null {
   if (typeof raw !== 'string') return null
@@ -121,6 +176,10 @@ export function readClientMessage(raw: string | ArrayBuffer): ClientMessage | nu
       const c = character(m.character)
       return c === undefined ? null : { type: 'character', character: c }
     }
+    case 'suggest':
+      return suggest(m)
+    case 'resolve':
+      return typeof m.id === 'string' && m.id.length <= 80 ? { type: 'resolve', id: m.id } : null
     default:
       return null
   }

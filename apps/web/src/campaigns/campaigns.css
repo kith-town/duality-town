@@ -1465,3 +1465,80 @@ button.camp-empty:hover {
 .party-card .bubble-label small {
   color: var(--ink-muted);
 }
+
+/* ---- A player's sheet in a campaign (SeatSheet.tsx) and the GM's suggestions ---- */
+.seat-sheet .shared-note {
+  margin: 0 0 0.6rem;
+}
+.suggest {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 0.8rem;
+}
+.suggest-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.suggest-form {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.7rem;
+  border: 1.5px solid var(--frame);
+  border-radius: 12px;
+  background: var(--paper-raised);
+}
+.suggest-form .party-card-tracks {
+  margin: 0;
+}
+.suggestions {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.suggestion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.8rem;
+  padding: 0.5rem 0.65rem;
+  border: 1.5px solid var(--frame);
+  border-left: 4px solid var(--gold);
+  border-radius: 8px;
+  background: var(--paper-raised);
+}
+.suggestion-text {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+.suggestion-text q {
+  color: var(--ink-soft);
+  font-style: italic;
+}
+.suggestion-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+.live-table .suggest.mine {
+  margin-bottom: 0.4rem;
+}
+.seat-crumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 1rem;
+  margin-bottom: 0.5rem;
+}
+.seat-crumb > a:first-child {
+  font-weight: 700;
+}
+.seat-crumb .mini {
+  margin-left: auto;
+}
