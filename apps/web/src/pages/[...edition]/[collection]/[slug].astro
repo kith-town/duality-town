@@ -145,7 +145,7 @@ const embed = isEmbeddable(collection)
       <Md text={domain.description} />
       <p>Classes: {domainClasses.map((c, i) => <>{i > 0 && ', '}<a href={ref('classes', c.slug)}>{c.name}</a></>)}</p>
       <h2>Cards</h2>
-      <div class="card-grid">{domainCards.map((c) => <DomainCard card={c} />)}</div>
+      <div class="card-grid masonry">{domainCards.map((c) => <DomainCard card={c} />)}</div>
     </div>
   )}
 

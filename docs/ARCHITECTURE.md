@@ -129,6 +129,13 @@ Style E "Hero's Sheet" from the design spec (project files `design/design-spec.m
 stand-in for Eveleth Clean, Montserrat and Merriweather from `@fontsource`. Domain icons are CSS
 masks (`.domain-icon`) recoloured with the `--domain-*` tokens.
 
+Every grid of cards is masonry: add `masonry` to the grid (`.card-grid`, `.ref-grid`,
+`.card-picks`, `.camp-grid`, `.adv-list`, `.run-grid`). Each card keeps its own height and goes
+into the column that frees up first, in source order, so tab order is reading order. CSS grid
+lanes where the browser has them; elsewhere `lib/masonry.ts` (started in Base.astro) gives each
+card a row span from its height. One column, no script and print are the plain layout. The
+sheet's cards already flow down CSS columns (`.sheet-cols`), which suits a few short sections.
+
 ## Accounts and the server routes
 
 - **Sign-in is Discord OAuth and nothing else**, as on salvageunion.io (`apps/web/src/server/auth`):
