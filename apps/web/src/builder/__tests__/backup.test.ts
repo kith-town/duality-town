@@ -169,3 +169,7 @@ describe('custom items in files', () => {
     expect(bad([{ name: 'Rope', note: '', qty: 2 }])).toBe(true)
   })
 })
+
+test('a PDF picked as a backup points to the Demiplane import', () => {
+  expect(() => parseJson('%PDF-1.7\n…')).toThrow('From Demiplane')
+})
