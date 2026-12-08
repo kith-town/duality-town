@@ -1,10 +1,9 @@
 ---
 /**
- * Light or dark. The head script (Base.astro, `THEME_SCRIPT`) sets
- * `<html data-theme>` before the first paint: the reader's own choice, kept in
- * localStorage `duality.theme`, or else the system's. This is the footer's
- * switch: it names the theme it moves to, and a choice that matches the
- * system is forgotten, so the site follows the system again from then on.
+ * Light or dark. The head script (Base.astro) sets `<html data-theme>` before
+ * the first paint: dark only when the reader picked it here (localStorage
+ * `duality.theme`), light otherwise, whatever the system setting. This is the
+ * footer's switch: it names the theme it moves to.
  */
 ---
 <button type="button" class="theme-switch js-only" data-theme-switch>Dark theme</button>
@@ -12,7 +11,6 @@
 <script>
   const KEY = 'duality.theme'
   const button = document.querySelector<HTMLButtonElement>('[data-theme-switch]')
-  const system = matchMedia('(prefers-color-scheme: dark)')
   const root = document.documentElement
   const label = () => {
     if (button) button.textContent = root.dataset.theme === 'dark' ? 'Light theme' : 'Dark theme'
@@ -26,20 +24,12 @@
   button?.addEventListener('click', () => {
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark'
     try {
-      if (next === (system.matches ? 'dark' : 'light')) localStorage.removeItem(KEY)
-      else localStorage.setItem(KEY, next)
+      if (next === 'dark') localStorage.setItem(KEY, next)
+      else localStorage.removeItem(KEY)
     } catch {
       /* No storage: the switch still works for this page. */
     }
     apply(next)
-  })
-  /* No choice of the reader's: follow the system as it changes. */
-  system.addEventListener('change', (event) => {
-    let chosen: string | null = null
-    try {
-      chosen = localStorage.getItem(KEY)
-    } catch {}
-    if (!chosen) apply(event.matches ? 'dark' : 'light')
   })
 </script>
 
