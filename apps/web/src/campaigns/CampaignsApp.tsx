@@ -24,9 +24,9 @@ import { budget, type CountdownKind, type Pick, tierOf } from './encounter'
 import HomebrewView, { HomebrewList } from './HomebrewView'
 import {
   GmSync,
+  InvitePlayers,
   JoinedTables,
   JoinView,
-  LiveTablePanel,
   removeFromTable,
   TableView,
   useCampaignTable,
@@ -179,7 +179,7 @@ function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) 
           </button>
         </div>
       ) : (
-        <div className="camp-grid">
+        <div className="camp-grid masonry">
           {campaigns.map((c) => {
             const pcs = c.party.map((m) => resolve(m, characters))
             const running = c.encounters.find((e) => e.status === 'running')
@@ -307,9 +307,6 @@ function Dashboard({ c }: { c: Campaign }) {
 
       <div className="camp-cols">
         <section className="camp-col" aria-label="Table">
-          <Head>Live table</Head>
-          <LiveTablePanel c={c} />
-
           <Head aside={`${c.fear}/${MAX_FEAR}`}>Fear</Head>
           <div className="camp-fear">
             <FearTrack value={c.fear} onChange={(fear) => patch({ fear })} big />
@@ -327,6 +324,7 @@ function Dashboard({ c }: { c: Campaign }) {
 
           <Head aside={pcs.length ? `${pcs.length} PCs` : undefined}>Party</Head>
           <Party c={c} pcs={pcs} characters={characters} />
+          <InvitePlayers c={c} />
 
           <Head aside={c.countdowns.length || undefined}>Countdowns</Head>
           <Countdowns c={c} />

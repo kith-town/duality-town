@@ -87,9 +87,10 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   (`encounter.ts`) is the SRD's Battle Points (p.94), adjustments that follow from the roster are
   applied automatically, and countdowns follow p.91. It reuses the Builder's card frame
   (`PlayCard`), marks and section headers; its own styles are `campaigns/campaigns.css`.
-- **Live table** ([ADR-004](adr/004-live-table.md), `campaigns/LiveTable.tsx`, `src/table/`,
-  `src/server/table/`): a GM opens a campaign's table and shares an invite (`#/join/<invite>`);
-  signed-in players take a seat (`#/t/<id>`) and bring a Builder character. One SQLite Durable
+- **Players and the live table** ([ADR-004](adr/004-live-table.md), `campaigns/LiveTable.tsx`,
+  `src/table/`, `src/server/table/`): the GM invites players from the Party ("Invite players", a
+  link to `#/join/<invite>`); signed-in players join (`#/t/<id>`), bring a Builder character and stay
+  members until they leave or are removed. One SQLite Durable
   Object per table (`TableRoom`) holds Fear, countdowns and the characters, and answers every
   change with a snapshot over hibernating WebSockets; D1 (`live_tables`, `table_seats`) says who
   may connect. The campaign itself stays the GM's, local-first.
@@ -118,7 +119,8 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   run the one list.
 - **Themes:** light and dark share one set of tokens (`styles/global.css`); a colour that sits
   under light text is `--band`, the text on it `--on-band`, a box's line `--frame`, a link
-  `--link`. `<html data-theme>` is set before the first paint (Base.astro); print is always light.
+  `--link`. `<html data-theme>` is set before the first paint (Base.astro): light unless dark was
+  picked in the footer (the system setting is not followed); print is always light.
   Touch sizes (40px) are `styles/touch.css`.
 
 ## Design
@@ -127,6 +129,13 @@ Style E "Hero's Sheet" from the design spec (project files `design/design-spec.m
 `apps/web/src/styles/global.css`, the split-d12 icon as `public/favicon.svg`, League Spartan as the
 stand-in for Eveleth Clean, Montserrat and Merriweather from `@fontsource`. Domain icons are CSS
 masks (`.domain-icon`) recoloured with the `--domain-*` tokens.
+
+Every grid of cards is masonry: add `masonry` to the grid (`.card-grid`, `.ref-grid`,
+`.card-picks`, `.camp-grid`, `.adv-list`, `.run-grid`). Each card keeps its own height and goes
+into the column that frees up first, in source order, so tab order is reading order. CSS grid
+lanes where the browser has them; elsewhere `lib/masonry.ts` (started in Base.astro) gives each
+card a row span from its height. One column, no script and print are the plain layout. The
+sheet's cards already flow down CSS columns (`.sheet-cols`), which suits a few short sections.
 
 ## Accounts and the server routes
 

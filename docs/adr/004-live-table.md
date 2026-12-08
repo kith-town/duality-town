@@ -21,14 +21,20 @@ PLAN.md's Phase 4, built the way salvageunion.io builds its Game rooms (SU-SRD A
 - **The room holds only what the table shares now:** the campaign's name, Fear, the countdowns and
   each player's character. The campaign (encounters, NPCs, notes) stays the GM's, local-first as
   before; `GmSync` sends name, Fear and countdowns after every change, and folds seats into the
-  party as members with a `seat`, so encounter maths uses the real levels. A player's character
-  stays theirs in the Builder; the table view marks HP, Stress, Hope and Armor through the Builder's
+  party as members with a `seat`, so encounter maths uses the real levels. A player assigns one of
+  their own characters to the campaign, on joining or later; the room keeps the assignment, so it
+  holds on every device (the view runs the Builder's account sync to find the character there). The
+  character stays theirs in the Builder; the table view marks HP, Stress, Hope and Armor through the Builder's
   store and sends the body after every change, with the player's notes left out.
 - **The whole table is one snapshot.** Every change answers every socket with the table as that
   account sees it. A table is a GM and up to twelve players, a few kilobytes; a diff protocol would
   buy nothing.
-- **Closing wipes the room** (`deleteAll`), and deleting an account closes the tables it runs and
-  takes its seats (`forgetTables`, before `forgetAccount`).
+- **Membership lasts.** Inviting players is part of the campaign: "Invite players" under the
+  Party makes the table and its link. A player stays a member, listed under "Campaigns you play in",
+  until they leave or the GM removes them; a new link stops the old one without removing anyone.
+  The GM has no "close" button: the room is wiped (`deleteAll`) only when the campaign is deleted,
+  and deleting an account closes the tables it runs and takes its seats (`forgetTables`, before
+  `forgetAccount`).
 
 ## Licence
 
