@@ -8,6 +8,8 @@
 import { useState, useSyncExternalStore } from 'react'
 import { type Character, CONDITIONS, derive, MAX_HOPE } from '../builder/character'
 import { Track } from '../builder/marks'
+import { ProjectBoxes } from '../builder/ProjectsCard'
+import { leftText, MAX_START } from '../builder/projects'
 import Sheet from '../builder/Sheet'
 import { updateCharacter, useCharacters } from '../builder/store'
 import { useSyncStatus as useCharacterSync } from '../builder/sync'
@@ -25,6 +27,7 @@ import {
   linesOf,
   MARK_LABEL,
   partsOf,
+  resize,
 } from './suggestions'
 
 const useSession = () => useSyncExternalStore(subscribeSession, sessionState)
@@ -208,7 +211,8 @@ function Suggest({
       ) : (
         <div className="suggest-form">
           <p className="live-line">
-            Set the marks as they should be after the change, or write what you suggest.
+            Set the marks and project countdowns as they should be after the change, or write what
+            you suggest.
           </p>
           <dl className="party-card-tracks">
             {SUGGESTED_MARKS.filter((k) => max[k] > 0).map((k) => (
@@ -249,6 +253,54 @@ function Suggest({
               )
             })}
           </span>
+          {draft.projects.length > 0 && (
+            <ul className="suggest-projects" aria-label="Projects">
+              {draft.projects.map((p) => {
+                const put = (next: typeof p) =>
+                  setDraft({
+                    ...draft,
+                    projects: draft.projects.map((x) => (x.id === p.id ? next : x)),
+                  })
+                return (
+                  <li key={p.id}>
+                    <span className="suggest-project-name">
+                      <b>{p.name}</b>
+                      <small>{leftText(p)}</small>
+                    </span>
+                    <ProjectBoxes p={p} set={put} />
+                    <span className="inv-count" title="The countdown you set for it">
+                      <span className="stat-label">Countdown</span>
+                      <button
+                        type="button"
+                        aria-label={`Shorter countdown for ${p.name}`}
+                        disabled={p.start <= 1}
+                        onClick={() => put(resize(p, p.start - 1))}
+                      >
+                        −
+                      </button>
+                      <b className="suggest-size">{p.start}</b>
+                      <button
+                        type="button"
+                        aria-label={`Longer countdown for ${p.name}`}
+                        disabled={p.start >= MAX_START}
+                        onClick={() => put(resize(p, p.start + 1))}
+                      >
+                        +
+                      </button>
+                    </span>
+                    <button
+                      type="button"
+                      className="facet"
+                      aria-pressed={p.roll}
+                      onClick={() => put({ ...p, roll: !p.roll })}
+                    >
+                      Action roll to advance
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
           <textarea
             aria-label="A note for the player"
             placeholder="A note for the player (optional): what happened, or a change to make by hand"

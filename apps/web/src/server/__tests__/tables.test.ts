@@ -364,6 +364,18 @@ describe('what a socket may say', () => {
     expect(read({ type: 'suggest', to: 'rae', marks: { hp: -1 } })).toBeNull()
     expect(read({ type: 'suggest', to: 'rae', conditions: ['Asleep'] })).toBeNull()
     expect(read({ type: 'resolve', id: 's1' })).toEqual({ type: 'resolve', id: 's1' })
+  })
+  it('takes a suggested project countdown, and refuses one out of bounds', () => {
+    const p = { id: 'p1', name: 'Mend the bridge', start: 6, value: 4, roll: true }
+    expect(read({ type: 'suggest', to: 'rae', projects: [p] })).toEqual({
+      type: 'suggest',
+      to: 'rae',
+      projects: [p],
+    })
+    expect(read({ type: 'suggest', to: 'rae', projects: [] })).toBeNull()
+    expect(read({ type: 'suggest', to: 'rae', projects: [{ ...p, value: 7 }] })).toBeNull()
+    expect(read({ type: 'suggest', to: 'rae', projects: [{ ...p, start: 0 }] })).toBeNull()
+    expect(read({ type: 'suggest', to: 'rae', projects: [{ ...p, roll: 'yes' }] })).toBeNull()
     expect(read({ type: 'resolve' })).toBeNull()
   })
 })

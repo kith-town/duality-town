@@ -18,6 +18,7 @@ import {
   type Transformation,
   type Weapon,
 } from './data'
+import { cleanProjects, type Project } from './projects'
 import { type Companion, type CompanionSheet, companionSheet, type Shape, shapeOf } from './wilds'
 
 export const TRAITS = [
@@ -113,6 +114,8 @@ export type Play = {
    * its uses are: "class:Unstoppable", "card:spellcharge". See `abilities.ts`.
    */
   counters: Record<string, number>
+  /** Long-term projects worked on in downtime, each with its countdown. See `projects.ts`. */
+  projects: Project[]
 }
 
 /** The tiers' advancement options. `cost: 2` takes both of a level's picks. */
@@ -329,6 +332,7 @@ export function newCharacter(id: string): Character {
       beastTrait: null,
       companionStress: 0,
       counters: {},
+      projects: [],
     },
   }
 }
@@ -348,7 +352,12 @@ export function upgrade(c: Character): Character {
       typeof i === 'string' ? item(i) : item(String(i?.name ?? ''), String(i?.note ?? ''), i?.qty),
     )
     .filter((i) => i.name)
-  return { ...fresh, ...c, levels, play: { ...play, inventory } }
+  return {
+    ...fresh,
+    ...c,
+    levels,
+    play: { ...play, inventory, projects: cleanProjects(play.projects) },
+  }
 }
 
 export const levelOf = (c: Character) => 1 + c.levels.length
