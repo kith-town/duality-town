@@ -8,6 +8,7 @@
  * kilobytes and a diff protocol would buy nothing.
  */
 import { CONDITIONS } from '../builder/character'
+import { MAX_PROJECT_NAME, MAX_PROJECTS, MAX_START } from '../builder/projects'
 import type { Countdown } from '../campaigns/encounter'
 
 /** The subprotocol a table socket speaks; the room refuses a socket without it. */
@@ -49,6 +50,18 @@ export type SuggestedMark = (typeof SUGGESTED_MARKS)[number]
 export const MAX_NOTE = 500
 
 /**
+ * A project's countdown as the GM would set it: its size, what is left, and
+ * whether working on it takes an action roll. The name is for reading only.
+ */
+export type ProjectChange = {
+  id: string
+  name: string
+  start: number
+  value: number
+  roll: boolean
+}
+
+/**
  * A change the GM suggests to a player's character. Only the owner applies
  * it, to their own sheet, or turns it down. Each part is optional: new values
  * for some marks, the whole list of conditions, a note in the GM's words.
@@ -60,6 +73,8 @@ export type Suggestion = {
   at: number
   marks?: Partial<Record<SuggestedMark, number>>
   conditions?: string[]
+  /** Changes to the countdowns of projects the character has. */
+  projects?: ProjectChange[]
   note?: string
 }
 
@@ -143,12 +158,31 @@ function suggest(m: Record<string, unknown>): ClientMessage | null {
     if (!m.conditions.every((x) => typeof x === 'string' && known.includes(x))) return null
     out.conditions = known.filter((x) => (m.conditions as string[]).includes(x))
   }
+  if (m.projects !== undefined) {
+    if (!Array.isArray(m.projects) || m.projects.length > MAX_PROJECTS) return null
+    const list: ProjectChange[] = []
+    for (const x of m.projects) {
+      if (x === null || typeof x !== 'object') return null
+      const p = x as Record<string, unknown>
+      if (typeof p.id !== 'string' || !p.id || p.id.length > 40) return null
+      if (typeof p.name !== 'string' || typeof p.roll !== 'boolean') return null
+      if (!int(p.start, 1, MAX_START) || !int(p.value, 0, p.start)) return null
+      list.push({
+        id: p.id,
+        name: p.name.slice(0, MAX_PROJECT_NAME),
+        start: p.start,
+        value: p.value,
+        roll: p.roll,
+      })
+    }
+    if (list.length) out.projects = list
+  }
   if (m.note !== undefined) {
     if (typeof m.note !== 'string') return null
     const note = m.note.trim().slice(0, MAX_NOTE)
     if (note) out.note = note
   }
-  return out.marks || out.conditions || out.note ? out : null
+  return out.marks || out.conditions || out.projects || out.note ? out : null
 }
 
 /** A socket's message, checked, or null for one the room does not take. */

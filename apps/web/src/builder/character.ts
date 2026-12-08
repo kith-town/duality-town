@@ -18,6 +18,7 @@ import {
   type Transformation,
   type Weapon,
 } from './data'
+import { cleanProjects, type Project } from './projects'
 import { type Companion, type CompanionSheet, companionSheet, type Shape, shapeOf } from './wilds'
 
 export const TRAITS = [
@@ -113,6 +114,8 @@ export type Play = {
    * its uses are: "class:Unstoppable", "card:spellcharge". See `abilities.ts`.
    */
   counters: Record<string, number>
+  /** Long-term projects worked on in downtime, each with its countdown. See `projects.ts`. */
+  projects: Project[]
 }
 
 /** The tiers' advancement options. `cost: 2` takes both of a level's picks. */
@@ -329,6 +332,7 @@ export function newCharacter(id: string): Character {
       beastTrait: null,
       companionStress: 0,
       counters: {},
+      projects: [],
     },
   }
 }
@@ -348,7 +352,12 @@ export function upgrade(c: Character): Character {
       typeof i === 'string' ? item(i) : item(String(i?.name ?? ''), String(i?.note ?? ''), i?.qty),
     )
     .filter((i) => i.name)
-  return { ...fresh, ...c, levels, play: { ...play, inventory } }
+  return {
+    ...fresh,
+    ...c,
+    levels,
+    play: { ...play, inventory, projects: cleanProjects(play.projects) },
+  }
 }
 
 export const levelOf = (c: Character) => 1 + c.levels.length
@@ -781,6 +790,50 @@ export function slotsUsed(levels: LevelUp[]): Record<string, number> {
   return used
 }
 
+/** The relic that gives a lasting +1 to each trait (SRD p.76). */
+export const TRAIT_RELICS: Record<Trait, string> = {
+  agility: 'Stride Relic',
+  strength: 'Bolster Relic',
+  finesse: 'Control Relic',
+  instinct: 'Attune Relic',
+  presence: 'Charm Relic',
+  knowledge: 'Enlighten Relic',
+}
+
+/**
+ * Lasting trait bonuses from what the character carries: one trait relic,
+ * matched by name ("You can only carry one relic", SRD p.76), and any other
+ * item whose note is a lasting bonus in the SRD's own words, such as
+ * "You gain a +1 bonus to your Knowledge." (a GM's homebrew item).
+ */
+export function itemBonuses(
+  c: Pick<Character, 'play'>,
+): { trait: Trait; name: string; value: number }[] {
+  const simple = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '')
+  const out: { trait: Trait; name: string; value: number }[] = []
+  let relic = false
+  for (const item of c.play?.inventory ?? []) {
+    const name = simple(item.name)
+    const t = TRAITS.find((x) => name === simple(TRAIT_RELICS[x]))
+    if (t) {
+      if (!relic) out.push({ trait: t, name: TRAIT_RELICS[t], value: 1 })
+      relic = true
+      continue
+    }
+    const m =
+      /^you gain a \+(\d) bonus to your (agility|strength|finesse|instinct|presence|knowledge)\.?$/i.exec(
+        (item.note ?? '').trim(),
+      )
+    if (m)
+      out.push({
+        trait: (m[2] as string).toLowerCase() as Trait,
+        name: item.name,
+        value: Number(m[1]),
+      })
+  }
+  return out
+}
+
 export function derive(c: Character): Derived {
   const cls = find.class(c.class)
   const subclass = find.subclass(c.subclass)
@@ -872,6 +925,7 @@ export function derive(c: Character): Derived {
   const fromBonus = (key: keyof Bonus): Part[] =>
     bonuses.flatMap((b) => (b.bonus[key] ? [{ label: b.label, value: b.bonus[key] }] : []))
 
+  const carried = itemBonuses(c)
   const traits = Object.fromEntries(
     TRAITS.map((t) => {
       const v = c.traits[t]
@@ -884,6 +938,9 @@ export function derive(c: Character): Derived {
               { label: 'assigned', value: v },
               { label: 'advancements', value: raised },
               ...fromGear(t),
+              ...carried
+                .filter((b) => b.trait === t)
+                .map((b) => ({ label: b.name, value: b.value })),
             ]),
       ]
     }),

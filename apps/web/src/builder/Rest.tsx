@@ -10,6 +10,16 @@ import { useEffect, useRef, useState } from 'react'
 import type { Character, Derived, Play } from './character'
 import { giftsFrom, heldFeatures, type Party } from './party'
 import {
+  isDone,
+  leftText,
+  MAX_PROJECT_NAME,
+  MAX_START,
+  modeText,
+  PROJECT_RESULTS,
+  type Project,
+  project,
+} from './projects'
+import {
   type Choice,
   consequence,
   limitsIn,
@@ -22,8 +32,10 @@ import {
   refreshed,
   SHORT_RESTS_IN_A_ROW,
   takeRest,
+  unready,
   useKey,
 } from './rests'
+import { newId } from './store'
 
 const UNTIL = { rest: 'your next rest', long: 'your next long rest', session: 'next session' }
 
@@ -115,12 +127,26 @@ export function RestDialog({
   }
   const patchChoice = (i: number, patch: Partial<Choice>) =>
     setChoices(choices.map((x, j) => (j === i ? { ...x, ...patch } : x)))
+  const projects = c.play.projects ?? []
+  const open = projects.filter((p) => !isDone(p))
+  /** Work on a Project picks the first project still going, or starts a new one. */
+  const add = (move: Choice['move']) =>
+    setChoices([
+      ...choices,
+      move !== 'project'
+        ? { move }
+        : open[0]
+          ? { move, project: open[0].id }
+          : { move, fresh: project({ id: newId(), name: '' }) },
+    ])
+  const missing = choices.map((x) => unready(x, projects))
   const take = () => {
+    if (missing.some(Boolean)) return
     const r = takeRest(
       c.play,
       { tier: d.tier, hopeMax: d.hopeMax, companionSlots: d.companion?.stressSlots ?? 0 },
       rest,
-      choices,
+      choices.map((x) => (x.fresh ? { ...x, fresh: project(x.fresh) } : x)),
       () => roll('1d4').total,
     )
     mark(r.patch)
@@ -195,7 +221,7 @@ export function RestDialog({
                   className="mini"
                   disabled={choices.length >= MOVES_PER_REST}
                   aria-label={`Add ${moveName(id, rest)}`}
-                  onClick={() => setChoices([...choices, { move: id }])}
+                  onClick={() => add(id)}
                 >
                   Add
                 </button>
@@ -227,6 +253,14 @@ export function RestDialog({
                       With the party: 2 Hope
                     </button>
                   )}
+                  {x.move === 'project' && (
+                    <ProjectChoice
+                      choice={x}
+                      open={open}
+                      set={(patch) => patchChoice(i, patch)}
+                      missing={missing[i] ?? null}
+                    />
+                  )}
                   <button
                     type="button"
                     className="mini"
@@ -240,7 +274,13 @@ export function RestDialog({
             </ol>
           )}
           <div className="dice-actions">
-            <button type="button" className="btn" onClick={take}>
+            <button
+              type="button"
+              className="btn"
+              disabled={missing.some(Boolean)}
+              title={missing.find(Boolean) ?? undefined}
+              onClick={take}
+            >
               Take the {rest} rest
             </button>
           </div>
@@ -263,5 +303,103 @@ export function RestDialog({
         </div>
       )}
     </dialog>
+  )
+}
+
+const NEW = '+new'
+
+/**
+ * Work on a Project, in the rest: which project, or a new one with the
+ * countdown the GM gives it, and how the action roll came out when the GM
+ * asks for one.
+ */
+function ProjectChoice({
+  choice,
+  open,
+  set,
+  missing,
+}: {
+  choice: Choice
+  /** The character's projects still going. */
+  open: Project[]
+  set: (patch: Partial<Choice>) => void
+  missing: string | null
+}) {
+  const fresh = choice.fresh
+  const p = fresh ?? open.find((x) => x.id === choice.project)
+  const setFresh = (patch: Partial<Project>) => fresh && set({ fresh: { ...fresh, ...patch } })
+  return (
+    <div className="rest-project">
+      <select
+        aria-label="Project"
+        value={fresh ? NEW : (choice.project ?? '')}
+        onChange={(e) =>
+          set(
+            e.target.value === NEW
+              ? { project: undefined, result: undefined, fresh: project({ id: newId(), name: '' }) }
+              : { project: e.target.value, result: undefined, fresh: undefined },
+          )
+        }
+      >
+        {open.map((x) => (
+          <option key={x.id} value={x.id}>
+            {x.name} ({leftText(x)})
+          </option>
+        ))}
+        <option value={NEW}>Start a new project…</option>
+      </select>
+      {fresh && (
+        <span className="rest-project-new">
+          <input
+            value={fresh.name}
+            placeholder="What the project is"
+            aria-label="New project"
+            maxLength={MAX_PROJECT_NAME}
+            onChange={(e) => setFresh({ name: e.target.value })}
+          />
+          <label className="proj-size">
+            Countdown
+            <input
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={MAX_START}
+              value={fresh.start}
+              onChange={(e) => {
+                const n = Math.min(MAX_START, Math.max(1, Number(e.target.value) || 1))
+                setFresh({ start: n, value: n })
+              }}
+            />
+          </label>
+          <button
+            type="button"
+            className="facet"
+            aria-pressed={fresh.roll}
+            title="The GM chooses: the move advances it by 1, or you make an action roll"
+            onClick={() => set({ fresh: { ...fresh, roll: !fresh.roll }, result: undefined })}
+          >
+            Action roll to advance
+          </button>
+        </span>
+      )}
+      {p && !fresh && <small>{modeText(p)}</small>}
+      {p?.roll && (
+        // biome-ignore lint/a11y/useSemanticElements: a row of toggles inside a list item
+        <span className="rest-results" role="group" aria-label="How the action roll came out">
+          {PROJECT_RESULTS.map((r) => (
+            <button
+              key={r.key}
+              type="button"
+              className="facet"
+              aria-pressed={choice.result === r.key}
+              onClick={() => set({ result: r.key })}
+            >
+              {r.label}
+            </button>
+          ))}
+        </span>
+      )}
+      {missing && <small className="rest-missing">{missing}</small>}
+    </div>
   )
 }

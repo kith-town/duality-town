@@ -1315,6 +1315,37 @@ button.camp-empty:hover {
 .suggest-form .party-card-tracks {
   margin: 0;
 }
+.suggest-projects {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.suggest-projects li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.6rem;
+  padding: 0.3rem 0.45rem;
+  border: 1.5px solid var(--rule);
+  border-left: 5px solid var(--teal);
+  border-radius: 8px;
+  background: var(--paper-raised);
+}
+.suggest-project-name {
+  display: grid;
+  flex: 1 1 10rem;
+  line-height: 1.2;
+}
+.suggest-project-name small {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+.suggest-size {
+  min-width: 1.6rem;
+  text-align: center;
+}
 .suggestions {
   display: grid;
   gap: 0.4rem;

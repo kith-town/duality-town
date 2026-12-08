@@ -26,6 +26,7 @@ import {
   newCharacter,
   startCards,
   TRAIT_POOL,
+  TRAIT_RELICS,
   TRAITS,
   type Trait,
   tierOf,
@@ -850,15 +851,6 @@ function assemble(
 }
 
 /** Say where the site's numbers differ from the ones on the PDF. */
-/** The relic that gives a lasting +1 to each trait (SRD p.76). */
-const RELIC: Record<Trait, string> = {
-  agility: 'Stride Relic',
-  strength: 'Bolster Relic',
-  finesse: 'Control Relic',
-  instinct: 'Attune Relic',
-  presence: 'Charm Relic',
-  knowledge: 'Enlighten Relic',
-}
 
 const an = (s: string) => `${/^[aeiou]/i.test(s) ? 'an' : 'a'} ${s}`
 
@@ -920,7 +912,7 @@ function check(c: Character, f: PdfFields, notes: string[]) {
     const ours = d.traits[t]?.value
     if (theirs === null || ours === undefined || theirs === ours) continue
     const label = t.charAt(0).toUpperCase() + t.slice(1)
-    const relic = RELIC[t]
+    const relic = TRAIT_RELICS[t]
     say(
       label,
       theirs,
@@ -928,7 +920,7 @@ function check(c: Character, f: PdfFields, notes: string[]) {
       theirs > ours
         ? `The rule it breaks: a level-up raises two unmarked traits by +1 and marks them, and a marked trait can’t rise again until the next tier clears the marks (SRD p.54), so in tier ${level < 5 ? 2 : level < 8 ? 3 : 4} a trait goes at most ${level < 5 ? 1 : level < 8 ? 2 : 3} above where it started (+2, +1, +1, +0, +0, −1, SRD p.4). ` +
             (carried.includes(norm(relic))
-              ? `The sheet carries ${an(relic)} (+1 ${label}, SRD p.76), which explains it: add it to Inventory and count its +1 at the table.`
+              ? `The sheet carries ${an(relic)} (+1 ${label}, SRD p.76), but another relic in Inventory counts instead: you can carry only one.`
               : `Only ${an(relic)} (+1 ${label}, SRD p.76)${t === 'presence' ? ' or Gilded armor (p.73)' : ''} lasts long enough to explain it, and the sheet shows none.`)
         : `Demiplane’s traits don’t come from the starting spread (+2, +1, +1, +0, +0, −1, SRD p.4) and the trait picks its level allows (${LEVEL_UP}), so the closest legal build has this one.`,
     )

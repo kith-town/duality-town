@@ -224,14 +224,16 @@ describe('fromDemiplane', () => {
     expect(c.importNotes).toEqual(notes)
   })
 
-  test('a relic the sheet carries is named as the reason for a trait above the rules', () => {
-    const { notes } = fromDemiplane(
+  test('a relic the sheet carries counts, so the build fits the sheet exactly', () => {
+    const { character: c, notes } = fromDemiplane(
       wizard({ knowledge: '4', inventory: 'Torch, Enlighten Relic' }),
       'new5b',
     )
-    expect(notes.find((n) => n.startsWith('Knowledge is 3 here'))).toContain(
-      'The sheet carries an Enlighten Relic',
-    )
+    const d = derive(c)
+    expect(d.traits.knowledge?.value).toBe(4)
+    expect(d.traits.knowledge?.parts).toContainEqual({ label: 'Enlighten Relic', value: 1 })
+    expect(notes.some((n) => n.includes('closest level'))).toBe(false)
+    expect(notes.some((n) => n.startsWith('Knowledge is'))).toBe(false)
   })
 
   test('any other PDF is turned away', () => {
