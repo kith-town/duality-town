@@ -30,10 +30,12 @@ import {
   type Stat,
   setClass,
   setPrimary,
+  setSubclass,
   setTrait,
   setTransformation,
   sheetWeapon,
   signed,
+  startCards,
   stepsDone,
   suggestTraits,
   TRAIT_POOL,
@@ -1025,7 +1027,7 @@ function ClassStep({ c, d, set: _set }: StepProps) {
     setAsking(null)
     f?.act((x) => {
       const next = setClass(x, slug)
-      return subclass && next.subclass !== subclass ? { ...next, subclass } : next
+      return subclass && next.subclass !== subclass ? setSubclass(next, subclass) : next
     }, classCost)
   }
 
@@ -2376,13 +2378,19 @@ function CardsStep({ c, d, set }: StepProps) {
   return (
     <PageFrame
       title="Domain cards"
-      rule="Two level 1 cards from your class’s domains, in any mix. Open a card to read and select it; a third replaces your earliest."
+      rule={
+        startCards(c) > START_CARDS
+          ? 'Three level 1 cards from your class’s domains, in any mix: two, and one more from Prepared. Open a card to read and select it; a fourth replaces your earliest.'
+          : 'Two level 1 cards from your class’s domains, in any mix. Open a card to read and select it; a third replaces your earliest.'
+      }
       tools={
         <>
           <span className="wz-count">
-            <Mark kind="hope" on={c.cards.length > 0} />
-            <Mark kind="hope" on={c.cards.length > 1} />
-            {c.cards.length} of {START_CARDS}
+            {Array.from({ length: startCards(c) }, (_, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: a fixed row of marks
+              <Mark key={i} kind="hope" on={c.cards.length > i} />
+            ))}
+            {c.cards.length} of {startCards(c)}
           </span>
           <Density />
         </>

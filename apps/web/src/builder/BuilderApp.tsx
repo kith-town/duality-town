@@ -11,6 +11,7 @@ import { download, fileName, parseJson } from '../lib/backup'
 import Builder, { type ExampleGroup, type SrdNotes } from './Builder'
 import { exportCharacters, importCharacters } from './backup'
 import { type Character, derive, REQUIRED_STEPS, stepsDone } from './character'
+import { DemiplaneButton, DemiplaneSaid, type DemiplaneSaidState } from './DemiplaneImport'
 import LevelUp from './LevelUp'
 import { cap } from './marks'
 import PrintCards from './PrintCards'
@@ -73,6 +74,7 @@ const WHERE: Record<SyncStatus, string> = {
 
 function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatus }) {
   const [confirm, setConfirm] = useState<string | null>(null)
+  const [demiplane, setDemiplane] = useState<DemiplaneSaidState | null>(null)
   const create = () => {
     window.location.hash = href.build(createCharacter().id)
   }
@@ -115,12 +117,14 @@ function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatu
             <a className="btn ghost" href={href.quick}>
               Quick start
             </a>
+            <DemiplaneButton onSaid={setDemiplane} />
             <button type="button" className="btn" onClick={create}>
               New character
             </button>
           </span>
         )}
       </div>
+      {demiplane && <DemiplaneSaid said={demiplane} onClose={() => setDemiplane(null)} />}
       {characters.length === 0 ? (
         <div className="roster-empty">
           <p>
@@ -138,6 +142,7 @@ function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatu
             <a className="btn ghost" href={href.quick}>
               Quick start
             </a>
+            <DemiplaneButton onSaid={setDemiplane} />
           </span>
         </div>
       ) : (

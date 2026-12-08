@@ -1,0 +1,107 @@
+/**
+ * "From Demiplane" on the roster: the player picks the PDF Demiplane's
+ * "Export to PDF" wrote, the browser reads its form fields, and the character
+ * is added with a list of what did not come across. The file is not uploaded.
+ */
+import { derive } from './character'
+import { DemiplaneError, type DemiplaneImport, fromDemiplane } from './demiplane'
+import { addCharacter, href, newId } from './store'
+
+function pickPdf(): Promise<File | null> {
+  return new Promise((resolve) => {
+    const input = document.createElement('input')
+    input.type = 'file'
+    input.accept = 'application/pdf,.pdf'
+    input.onchange = () => resolve(input.files?.[0] ?? null)
+    input.oncancel = () => resolve(null)
+    input.click()
+  })
+}
+
+export type DemiplaneSaidState = { done: DemiplaneImport } | { error: string } | { busy: true }
+type Said = DemiplaneSaidState
+
+export function DemiplaneButton({ onSaid }: { onSaid: (said: Said | null) => void }) {
+  const pick = async () => {
+    const file = await pickPdf()
+    if (!file) return
+    onSaid({ busy: true })
+    try {
+      const { readPdfFields } = await import('./demiplane-pdf')
+      const fields = await readPdfFields(await file.arrayBuffer())
+      const done = fromDemiplane(fields, newId())
+      addCharacter(done.character)
+      onSaid({ done })
+    } catch (e) {
+      onSaid({
+        error:
+          e instanceof DemiplaneError
+            ? e.message
+            : 'This file could not be read as a PDF. Export it from Demiplane again and retry.',
+      })
+    }
+  }
+  return (
+    <button
+      type="button"
+      className="btn ghost"
+      onClick={pick}
+      title="Add a character from the PDF Demiplane exports"
+    >
+      From Demiplane
+    </button>
+  )
+}
+
+export function DemiplaneSaid({ said, onClose }: { said: Said; onClose: () => void }) {
+  if ('busy' in said)
+    return (
+      <div className="dp-said" role="status">
+        Reading the PDF…
+      </div>
+    )
+  if ('error' in said)
+    return (
+      <div className="dp-said bad" role="status">
+        <p>{said.error}</p>
+        <Help />
+        <button type="button" className="mini" onClick={onClose}>
+          Close
+        </button>
+      </div>
+    )
+  const c = said.done.character
+  const d = derive(c)
+  const line = [`level ${d.level}`, d.cls?.name, d.subclass?.name].filter(Boolean).join(' ')
+  return (
+    <div className="dp-said" role="status">
+      <p>
+        <strong>Added {c.name || 'an unnamed character'}</strong>
+        {line ? `, ${line},` : ''} from Demiplane. <a href={href.sheet(c.id)}>Open the sheet</a> or{' '}
+        <a href={href.build(c.id)}>check the build</a>.
+      </p>
+      {said.done.notes.length > 0 && (
+        <>
+          <p>What to check:</p>
+          <ul>
+            {said.done.notes.map((n) => (
+              <li key={n}>{n}</li>
+            ))}
+          </ul>
+        </>
+      )}
+      <button type="button" className="mini" onClick={onClose}>
+        Close
+      </button>
+    </div>
+  )
+}
+
+export function Help() {
+  return (
+    <p className="dp-help">
+      In Demiplane, open the character’s sheet, choose the menu beside its name, then Export to PDF.
+      Pick that file here: it is read in this browser and not uploaded.
+    </p>
+  )
+}

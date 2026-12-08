@@ -3540,6 +3540,32 @@ dialog.beast-pick {
   }
 }
 
+/* "From Demiplane" on the roster: what was imported and what to check (DemiplaneImport.tsx). */
+.dp-said {
+  border: 1px solid var(--plum-tint);
+  border-radius: var(--radius);
+  background: var(--paper);
+  padding: 0.75rem 1rem;
+  margin: 0.75rem 0;
+  max-width: 48rem;
+}
+.dp-said.bad {
+  border-color: var(--domain-blade);
+}
+.dp-said p {
+  margin: 0 0 0.5rem;
+}
+.dp-said ul {
+  margin: 0 0 0.75rem;
+  padding-left: 1.25rem;
+}
+.dp-said li {
+  margin-bottom: 0.25rem;
+}
+.dp-help {
+  font-size: 0.875rem;
+}
+
 /* ---- A read-only sheet (a shared link, or a campaign member's): everything to read, nothing to press ---- */
 .ro-lock {
   display: contents;

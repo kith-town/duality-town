@@ -47,6 +47,10 @@ export function entriesOf(raw: unknown, kind: BackupKind): unknown[] {
 }
 
 export function parseJson(text: string): unknown {
+  if (text.startsWith('%PDF'))
+    throw new ImportError(
+      'This is a PDF. Import takes JSON backups; for a Demiplane sheet, use From Demiplane.',
+    )
   try {
     return JSON.parse(text)
   } catch {
