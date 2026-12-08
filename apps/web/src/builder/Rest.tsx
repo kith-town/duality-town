@@ -29,12 +29,12 @@ import {
   moveName,
   movesFor,
   type Rest,
-  refreshed,
   SHORT_RESTS_IN_A_ROW,
   takeRest,
   unready,
   useKey,
 } from './rests'
+import { luckbringers, newSession } from './sessions'
 import { newId } from './store'
 
 const UNTIL = { rest: 'your next rest', long: 'your next long rest', session: 'next session' }
@@ -103,20 +103,16 @@ export function RestDialog({
   const gifts = giftsFrom(party?.allies ?? [])
   const martial =
     mine.includes('Martial Preparation') || gifts.some((g) => g.rule.name === 'Martial Preparation')
-  /** Luckbringer (SRD p.36): everyone in the party gains a Hope as a session starts, one per Halfling. */
-  const luck = [
-    ...(mine.includes('Luckbringer') ? [c.name || 'You'] : []),
-    ...gifts
-      .filter((g) => g.rule.name === 'Luckbringer')
-      .map((g) => g.ally.c.name || g.ally.player),
-  ]
+  /** Luckbringer (SRD p.36): a Hope as a session starts, one per Halfling in the party. */
+  const luck = luckbringers(c, d, party?.allies ?? [])
   const [started, setStarted] = useState<string | null>(null)
   const startSession = () => {
-    const hope = Math.min(d.hopeMax, c.play.hope + luck.length)
-    mark({ used: refreshed(c.play.used ?? [], 'session'), hope })
+    const patch = newSession(c, d, party?.allies ?? [])
+    mark(patch)
+    const gained = (patch.hope ?? c.play.hope) - c.play.hope
     setStarted(
       luck.length
-        ? `Gained ${hope - c.play.hope} Hope from ${luck.join(' and ')}'s Luckbringer.`
+        ? `Gained ${gained} Hope from ${luck.join(' and ')}'s Luckbringer.`
         : 'New session started.',
     )
   }

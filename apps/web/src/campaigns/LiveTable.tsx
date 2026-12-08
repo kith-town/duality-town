@@ -15,6 +15,7 @@ import { type Character, derive, upgrade } from '../builder/character'
 import { seatCharacters } from '../builder/party'
 import { useCharacters } from '../builder/store'
 import { useSyncStatus as useCharacterSync } from '../builder/sync'
+import { catchUp } from '../builder/useParty'
 import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
 import { sendTo, type TableState, useTable } from '../table/socket'
 import {
@@ -219,6 +220,52 @@ export function InvitePlayers({ c }: { c: Campaign }) {
   )
 }
 
+/**
+ * The GM starts a new session for the whole table: every player's sheet gets
+ * its once-per-session uses back (and a Hope per Luckbringer), applied by the
+ * player's own browser (`builder/sessions.ts`). Today's session goes in the
+ * log unless one is logged already.
+ */
+export function StartSession({ c }: { c: Campaign }) {
+  const info = useCampaignTable(c)
+  const { status, table } = useTable(info?.id ?? null)
+  const [said, setSaid] = useState<string | null>(null)
+  if (!info || !table || table.seats.length === 0) return null
+  const start = () => {
+    if (!sendTo(info.id, { type: 'session' })) {
+      setSaid('Not connected: try again in a moment.')
+      return
+    }
+    const today = new Date().toISOString().slice(0, 10)
+    const last = [...c.sessions].sort((a, b) => b.number - a.number)[0]
+    const number = last && last.date === today ? last.number : (last?.number ?? 0) + 1
+    if (!last || last.date !== today)
+      updateCampaign(c.id, (x) => ({
+        ...x,
+        sessions: [...x.sessions, { id: uid(), number, date: today, title: '', notes: '' }],
+      }))
+    setSaid(`Session ${number} started: once-per-session uses come back on every player's sheet.`)
+  }
+  return (
+    <div className="live-actions start-session">
+      <button
+        type="button"
+        className="btn"
+        disabled={status !== 'live'}
+        title="Refreshes once-per-session uses on every player's sheet"
+        onClick={start}
+      >
+        Start a new session
+      </button>
+      {said && (
+        <span className="live-line" role="status">
+          {said}
+        </span>
+      )}
+    </div>
+  )
+}
+
 /** The GM removes a player from the table (their character leaves with them). */
 export function removeFromTable(c: Campaign, info: TableInfo | null, accountId: string) {
   if (info) void removeSeat(info.id, accountId).catch(() => {})
@@ -325,6 +372,11 @@ export function TableView({ id }: { id: string }) {
     | null
     | undefined
   const mine = assigned ? (characters.find((c) => c.id === assigned.id) ?? null) : null
+
+  // A session the GM started: the assigned character starts it too, once.
+  useEffect(() => {
+    if (live && mine && table) catchUp(id, table, mine.id)
+  }, [id, live, mine?.id, table?.session])
 
   // Every change to the assigned character goes to the campaign.
   useEffect(() => {

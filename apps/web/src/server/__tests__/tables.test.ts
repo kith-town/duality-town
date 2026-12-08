@@ -231,6 +231,15 @@ describe('a table room', () => {
   }
   const character = { id: 'c1', version: 1, name: 'Ash', play: { hp: 1 } }
 
+  it('counts the sessions the GM starts; a player cannot start one', () => {
+    const room = opened()
+    expect(room.snapshot('rae', new Set())?.session).toBe(0)
+    expect(room.apply('gm', { type: 'session' })).toBe('changed')
+    expect(room.apply('rae', { type: 'session' })).toBe('refused')
+    expect(room.apply('gm', { type: 'session' })).toBe('changed')
+    expect(room.snapshot('rae', new Set())?.session).toBe(2)
+  })
+
   it('lets the GM set the name, Fear and countdowns, and nobody else', () => {
     const room = opened()
     expect(room.apply('gm', { type: 'fear', fear: 5 })).toBe('changed')

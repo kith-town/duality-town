@@ -59,6 +59,8 @@ type Meta = {
   fear: number
   countdowns: Countdown[]
   gm: Person
+  /** Sessions the GM has started at this table. */
+  session: number
 }
 
 /** What `apply` did with a message: changed the table, or refused it. */
@@ -210,6 +212,7 @@ export class TableLogic {
     if (role !== 'gm') return 'refused'
     if (m.type === 'name') this.set('name', m.name)
     else if (m.type === 'fear') this.set('fear', m.fear)
+    else if (m.type === 'session') this.set('session', (this.get('session') ?? 0) + 1)
     else this.set('countdowns', m.countdowns)
     return 'changed'
   }
@@ -256,6 +259,7 @@ export class TableLogic {
       gm: { ...gm, online: online.has(gm.accountId) },
       seats,
       suggestions,
+      session: this.get('session') ?? 0,
       you: { accountId: you, role },
     }
   }

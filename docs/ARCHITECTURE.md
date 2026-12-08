@@ -85,6 +85,10 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   Experiences in the dice tray; `PARTY_FEATURES` lists the allies' features that reach this
   character (Rally Die, Tag Team cost, rerolls after a roll, Luckbringer, Martial Preparation),
   each with its SRD page. Nothing writes to an ally's sheet.
+  The GM's "Start a new session" (`StartSession` in `LiveTable.tsx`) raises the room's session
+  count; each player's browser that holds the assigned character starts the session on it once
+  (`sessions.ts`: once-per-session uses back, a Hope per Luckbringer) and keeps the count in
+  `play.sessions`, so a character seeing a table for the first time starts nothing.
 - **Campaigns** (`apps/web/src/campaigns`, served at `/campaigns/`): one React island with
   hash routes: the list (`#/`), a campaign (`#/g/<id>`), an encounter (`#/g/<id>/e/<eid>`) and
   running it (`.../run`). A campaign holds the party (members can link a Builder character in the

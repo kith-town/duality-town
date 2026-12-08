@@ -28,6 +28,7 @@ import {
   JoinedTables,
   JoinView,
   removeFromTable,
+  StartSession,
   TableView,
   useCampaignTable,
   usePlayers,
@@ -378,6 +379,7 @@ function Dashboard({ c }: { c: Campaign }) {
           )}
 
           <Head aside={c.sessions.length || undefined}>Sessions</Head>
+          <StartSession c={c} />
           <Sessions c={c} />
         </section>
 
