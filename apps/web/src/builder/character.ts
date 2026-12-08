@@ -131,6 +131,9 @@ export const ADVANCEMENTS = {
   evasion: { label: 'Evasion', gain: '+1 Evasion', slots: 1, cost: 1, from: 2 },
   subclass: { label: 'Subclass card', gain: 'Your next subclass card', slots: 1, cost: 1, from: 3 },
   proficiency: { label: 'Proficiency', gain: '+1 Proficiency', slots: 1, cost: 2, from: 3 },
+  // Brawler (SRD 2.0 p.10): "Once per tier, you can increase your Combo Die by one step as a
+  // level advancement option." One slot in each tier's list, for a character with Combo Strike.
+  combo: { label: 'Combo Die', gain: 'Your Combo Die one step larger', slots: 1, cost: 1, from: 2 },
   multiclass: {
     label: 'Multiclass',
     gain: 'A second class: its class feature, one of its domains and a foundation card',
@@ -732,7 +735,17 @@ export type Derived = {
   companion: CompanionSheet | null
   /** Six, or seven with a companion's Light in the Dark. */
   hopeMax: number
+  /** Combo Strike's die: a d4, one step larger for each Combo Die advancement. Null without it. */
+  comboDie: string | null
 }
+
+/** Whether a class (or a multiclass) gives Combo Strike, and so the Combo Die advancement. */
+export function hasCombo(c: Pick<Character, 'class' | 'levels'>): boolean {
+  return [find.class(c.class), multiclassOf(c.levels)?.cls].some((k) =>
+    k?.classFeatures.some((f) => f.name === 'Combo Strike'),
+  )
+}
+const COMBO_DICE = ['d4', 'd6', 'd8', 'd10', 'd12']
 
 export function sheetWeapon(w: Weapon | undefined, proficiency: number): SheetWeapon | undefined {
   if (!w) return undefined
@@ -1071,6 +1084,9 @@ export function derive(c: Character): Derived {
     companion,
     multi,
     hopeMax: MAX_HOPE + (companion?.hopeSlot ? 1 : 0),
+    comboDie: hasCombo(c)
+      ? (COMBO_DICE[Math.min(COMBO_DICE.length - 1, count('combo'))] ?? null)
+      : null,
     armorScore,
     hp,
     stress,

@@ -201,15 +201,57 @@ describe('fromDemiplane', () => {
     expect(notes).toContain('The domain card “Homebrew Hex” is not in the SRD, so it was left out.')
   })
 
-  test('a sheet whose numbers do not add up imports the level 1 build and says so', () => {
-    const { character: c, notes } = fromDemiplane(wizard({ evasion: '19' }), 'new5')
-    expect(c.levels).toEqual([])
-    expect(c.traits.knowledge).toBe(2)
-    expect(notes.some((n) => n.includes('don’t add up to a level 4 Wizard'))).toBe(true)
-    expect(notes.some((n) => n.startsWith('Not placed:'))).toBe(true)
+  test('a sheet that breaks the rules comes in as the closest legal build, with what changed', () => {
+    // Evasion 19 is more than three levels can give; Knowledge 4 is one more than tier 2 allows.
+    const { character: c, notes } = fromDemiplane(wizard({ evasion: '19', knowledge: '4' }), 'new5')
+    expect(characterSchema.safeParse(c).success).toBe(true)
+    const d = derive(c)
+    expect(d.level).toBe(4)
+    expect(d.traits.knowledge?.value).toBe(3)
+    expect(notes.some((n) => n.includes('closest level 4 build'))).toBe(true)
+    expect(notes).toContain('Knowledge is 3 here; Demiplane’s sheet showed 4.')
+    expect(notes.some((n) => n.startsWith('Evasion is') && n.endsWith('showed 19.'))).toBe(true)
   })
 
   test('any other PDF is turned away', () => {
     expect(() => fromDemiplane({ title: 'Invoice' }, 'x')).toThrow(DemiplaneError)
   })
+})
+
+test('a Brawler fighting barehanded, with the Combo Die taken from the picks left over', () => {
+  const { character: c, notes } = fromDemiplane(
+    wizard({
+      class: 'Brawler - Juggernaut',
+      subclass_name_1: 'Juggernaut',
+      subclass_class_1: 'Brawler',
+      evasion: '12',
+      hp_max: '7',
+      stress_max: '7',
+      agility: '1',
+      agility_marked: false,
+      strength: '2',
+      finesse: '1',
+      instinct: '1',
+      presence: '0',
+      knowledge: '0',
+      knowledge_marked: false,
+      primary_weapon_name: 'Brawler’s Strike',
+      armor_name: '',
+      'experience_bonus.0': '2',
+      'experience_bonus.2': '2',
+      'domain_card_name.0.0': 'Bare Bones',
+      'domain_card_name.0.1': 'Untouchable',
+      'domain_card_name.1.0': 'Deft Maneuvers',
+      'domain_card_name.1.1': 'Body Basher',
+      'domain_card_name.2.0': 'Bold Presence',
+      'domain_card_name.3.0': '',
+      'domain_card_name.4.0': '',
+    }),
+    'new6',
+  )
+  const d = derive(c)
+  expect(c.primary).toBe('unarmed')
+  expect([d.level, d.evasion?.value, d.hp?.value, d.stress.value]).toEqual([4, 12, 7, 7])
+  expect(d.comboDie).toBe('d6')
+  expect(notes.some((n) => n.includes('Combo Die is a d6'))).toBe(true)
 })

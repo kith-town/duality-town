@@ -181,6 +181,13 @@ export default function Sheet({ c, readOnly = false }: { c: Character; readOnly?
   const setCounter = (key: string, n: number) => play({ counters: { ...counters, [key]: n } })
   /** What every ability card needs from the sheet. */
   const deal = { x: counterContext, counters, setCounter, uses, folded, fold }
+  // Combo Strike's die, wherever the class card that carries it is dealt.
+  const combo = (a: { name: string }) =>
+    a.name === 'Combo Strike' && d.comboDie ? (
+      <span className="feed">
+        Combo Die <b>{d.comboDie}</b>
+      </span>
+    ) : null
 
   return (
     <div
@@ -747,6 +754,7 @@ export default function Sheet({ c, readOnly = false }: { c: Character; readOnly?
                 list={d.cls.classFeatures}
                 owner="class"
                 {...deal}
+                extra={combo}
                 look={() => ({
                   color: `var(--domain-${d.cls?.domains[0]})`,
                   color2: `var(--domain-${d.cls?.domains[1] ?? d.cls?.domains[0]})`,
@@ -826,6 +834,7 @@ export default function Sheet({ c, readOnly = false }: { c: Character; readOnly?
                 list={d.multi.cls.classFeatures}
                 owner="multi-class"
                 {...deal}
+                extra={combo}
                 look={() => ({
                   color: `var(--domain-${d.multi?.domain})`,
                   icons: d.multi ? [d.multi.domain] : undefined,

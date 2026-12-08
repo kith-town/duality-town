@@ -524,3 +524,26 @@ describe('Prepared (School of Knowledge)', () => {
     expect(progress(war).cards).toBe(true)
   })
 })
+
+describe('Combo Die (Brawler)', () => {
+  test('only a Brawler can take it, once per tier list, a step at a time', () => {
+    const brawler = { ...setClass(newCharacter('b'), 'brawler'), subclass: 'juggernaut' }
+    expect(derive(brawler).comboDie).toBe('d4')
+    const combo = { kind: 'combo' as const, tier: 2 }
+    const evasion = { kind: 'evasion' as const, tier: 2 }
+    expect(advancementOptions(brawler, emptyLevelUp()).some((o) => o.kind === 'combo')).toBe(true)
+    const wizard = setClass(newCharacter('w'), 'wizard')
+    expect(advancementOptions(wizard, emptyLevelUp()).some((o) => o.kind === 'combo')).toBe(false)
+    expect(
+      levelUpProblems(wizard, { advancements: [combo, evasion], card: null, experience: 'x' }),
+    ).toContain('An advancement is not open at this level')
+    const leveled = {
+      ...brawler,
+      levels: [{ experience: 'x', advancements: [combo, evasion], card: null }],
+    }
+    expect(derive(leveled).comboDie).toBe('d6')
+    expect(
+      advancementOptions(leveled, emptyLevelUp()).find((o) => o.kind === 'combo')?.blocked,
+    ).toBe('No slots left')
+  })
+})

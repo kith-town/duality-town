@@ -17,6 +17,7 @@ import {
   type Character,
   clampPlay,
   derive,
+  hasCombo,
   type Item,
   isAchievementLevel,
   item,
@@ -28,6 +29,7 @@ import {
   TRAITS,
   type Trait,
   tierOf,
+  UNARMED,
   UNARMORED,
   upgrade,
 } from './character'
@@ -113,6 +115,7 @@ type Need = {
   subclass: number
   proficiency: number
   multiclass: number
+  combo: number
 }
 
 type Plan = { level: number; picks: Advancement[] }[]
@@ -139,6 +142,7 @@ function schedule(level: number, need: Need, marked: Trait[] | null): Plan | nul
       'proficiency',
       'subclass',
       'card',
+      'combo',
       'evasion',
       'hp',
       'stress',
@@ -195,9 +199,9 @@ function schedule(level: number, need: Need, marked: Trait[] | null): Plan | nul
   const done = () =>
     Object.values(left.traits).every((n) => n === 0) &&
     left.experiences.every((n) => n === 0) &&
-    (['hp', 'stress', 'evasion', 'card', 'subclass', 'proficiency', 'multiclass'] as const).every(
-      (k) => left[k] === 0,
-    ) &&
+    (
+      ['hp', 'stress', 'evasion', 'card', 'subclass', 'proficiency', 'multiclass', 'combo'] as const
+    ).every((k) => left[k] === 0) &&
     (!marked || last < 2 || [...(raisedIn[last] ?? [])].sort().join() === [...marked].sort().join())
 
   const keyOf = (a: Advancement) =>
@@ -275,6 +279,8 @@ function placeCards(
 }
 
 const TIER_TOP = [1, 1, 4, 7, 10]
+/** Level up's problems that only say a card is still to pick. */
+const OPEN_CARD = ['Pick this level’s domain card', 'Pick your additional domain card']
 
 /** Read a Demiplane Daggerheart sheet's form fields into a character with a new id. */
 export function fromDemiplane(f: PdfFields, id: string): DemiplaneImport {
@@ -323,7 +329,14 @@ export function fromDemiplane(f: PdfFields, id: string): DemiplaneImport {
     if (!w) miss(what, name)
     return w?.slug ?? null
   }
-  c.primary = weapon('primary_weapon_name', 'The primary weapon')
+  // A Brawler fighting barehanded: Demiplane names the weapon "Brawler’s Strike".
+  const barehanded = ['brawlersstrike', 'unarmed', 'unarmedstrike'].includes(
+    norm(text(f, 'primary_weapon_name')),
+  )
+  c.primary =
+    barehanded && cls?.slug === 'brawler'
+      ? UNARMED
+      : weapon('primary_weapon_name', 'The primary weapon')
   c.secondary = weapon('secondary_weapon_name', 'The secondary weapon')
   const armorName = text(f, 'armor_name')
   const armor = armorName && armorName !== '-' ? byName(ARMOR, armorName) : undefined
@@ -438,7 +451,10 @@ export function fromDemiplane(f: PdfFields, id: string): DemiplaneImport {
     number | null
   >
   const markedNow = TRAITS.filter((t) => ticked(f, `${t}_marked`))
-  const built = cls ? rebuild(c, { level, traitsNow, markedNow, exps, cards, f, notes }) : null
+  const args = { level, traitsNow, markedNow, exps, cards, f, notes }
+  const built = cls
+    ? (rebuild(c, { ...args, exact: true }) ?? rebuild(c, { ...args, exact: false }))
+    : null
   if (built) c = built
   else {
     if (level > 1 && cls)
@@ -498,10 +514,27 @@ function levelOneTraits(
   return empty
 }
 
+/** Every way to raise traits `picks` times two, at most `most` per trait. */
+function raiseVectors(picks: number, most: number): number[][] {
+  const out: number[][] = []
+  const walk = (i: number, left: number, acc: number[]) => {
+    if (i === TRAITS.length) return void (left === 0 && out.push(acc))
+    for (let n = 0; n <= Math.min(most, left); n++) walk(i + 1, left - n, [...acc, n])
+  }
+  walk(0, 2 * picks, [])
+  return out
+}
+
+/** How many of an advancement the tier lists up to a level hold. */
+const slotsBy = (kind: AdvancementKind, level: number) =>
+  Math.max(0, tierOf(level) - ADVANCEMENTS[kind].from + 1) * ADVANCEMENTS[kind].slots
+
 /**
  * Levels 2 to `level` worked back from the sheet: the advancements that make
  * its numbers, in an order the rules allow, each level checked as Level up
- * checks it. Null when nothing fits.
+ * checks it. `exact` asks for the sheet's numbers to the point; otherwise the
+ * closest build the rules allow is taken, and the differences are listed.
+ * Null when nothing fits.
  */
 function rebuild(
   base: Character,
@@ -513,6 +546,7 @@ function rebuild(
     cards,
     f,
     notes,
+    exact,
   }: {
     level: number
     traitsNow: Record<Trait, number | null>
@@ -521,6 +555,7 @@ function rebuild(
     cards: DomainCard[]
     f: PdfFields
     notes: string[]
+    exact: boolean
   },
 ): Character | null {
   if (TRAITS.some((t) => traitsNow[t] === null)) return null
@@ -564,6 +599,16 @@ function rebuild(
     boostedExperience: boosted,
     traits: traitsNow as Character['traits'],
   })
+  // The sheet's traits include what armor and weapons add; the build holds them without.
+  const gear = Object.fromEntries(
+    TRAITS.map((t) => [
+      t,
+      (d0.traits[t]?.parts ?? [])
+        .filter((p) => p.label !== 'assigned' && p.label !== 'advancements')
+        .reduce((n, p) => n + p.value, 0),
+    ]),
+  ) as Record<Trait, number>
+  const target = TRAITS.map((t) => (traitsNow[t] as number) - gear[t])
 
   const stages = [ticked(f, 'subclass_specialization_1'), ticked(f, 'subclass_mastery_1')].filter(
     Boolean,
@@ -576,61 +621,117 @@ function rebuild(
     evasion: (int(f, 'evasion') ?? d0.evasion?.value ?? 0) - (d0.evasion?.value ?? 0),
     card: cards.length - startCards(base) - (level - 1),
     subclass: stages,
+    // Demiplane may tick fewer Proficiency dots than the level gives; only more counts.
     proficiency: Math.max(0, tally(f, 'proficiency') - d0.proficiency),
     multiclass: multiSub ? 1 : 0,
+    combo: 0,
   }
-  // Demiplane may tick fewer Proficiency dots than the level gives; only more counts.
-  if (Object.values(need).some((v) => typeof v === 'number' && v < 0)) return null
-  if (need.experiences.some((n) => n < 0)) return null
-  const otherCost =
-    need.experiences.reduce((n, e) => n + e, 0) / 2 +
-    need.hp +
-    need.stress +
-    need.evasion +
-    need.card +
-    need.subclass +
-    2 * need.proficiency +
-    2 * need.multiclass
-  const traitPicks = 2 * (level - 1) - otherCost
-  if (!Number.isInteger(traitPicks) || traitPicks < 0) return null
+  const budget = 2 * (level - 1)
+  const cost = (n: Need) =>
+    n.experiences.reduce((a, e) => a + e, 0) / 2 +
+    n.hp +
+    n.stress +
+    n.evasion +
+    n.card +
+    n.subclass +
+    n.combo +
+    2 * n.proficiency +
+    2 * n.multiclass
+  if (exact) {
+    if ((['hp', 'stress', 'evasion', 'card'] as const).some((k) => need[k] < 0)) return null
+    if (need.experiences.some((n) => n < 0)) return null
+    if (!Number.isInteger(cost(need)) || cost(need) > budget) return null
+  } else {
+    // The closest legal build: each count inside what the tier lists hold, Experiences in
+    // pairs, and the whole inside the level's picks, dropping the least telling first.
+    for (const k of ['hp', 'stress', 'evasion', 'card', 'subclass', 'proficiency'] as const)
+      need[k] = Math.max(0, Math.min(need[k], slotsBy(k, level)))
+    need.experiences = need.experiences.map((n) => Math.max(0, Math.min(n, tierOf(level) - 1)))
+    const sum = () => need.experiences.reduce((a, e) => a + e, 0)
+    while (sum() > 2 * slotsBy('experiences', level) || sum() % 2) {
+      const i = need.experiences.indexOf(Math.max(...need.experiences))
+      need.experiences[i] = (need.experiences[i] ?? 1) - 1
+    }
+    const drop = ['card', 'stress', 'hp', 'evasion', 'subclass', 'proficiency'] as const
+    for (const k of drop) while (cost(need) > budget && need[k] > 0) need[k]--
+    while (cost(need) > budget && sum() > 0) {
+      const i = need.experiences.indexOf(Math.max(...need.experiences))
+      need.experiences[i] = (need.experiences[i] ?? 2) - 2
+    }
+    if (cost(need) > budget) return null
+  }
 
-  const marked = tierOf(level) >= 2 ? markedNow : null
-  for (const s of spreads()) {
-    const raises = TRAITS.map((t, i) => (traitsNow[t] as number) - (s[i] as number))
-    if (raises.some((n) => n < 0 || n > raisesBy(level))) continue
-    if (raises.reduce((a, b) => a + b, 0) !== 2 * traitPicks) continue
-    if (marked?.some((t) => (raises[TRAITS.indexOf(t)] ?? 0) === 0)) continue
+  // What is left goes to traits, and for a Brawler, to the Combo Die: the split that fits
+  // the sheet's traits best is tried first.
+  const spare = budget - cost(need)
+  const combos = hasCombo({ class: base.class, levels: [] })
+    ? Math.min(spare, slotsBy('combo', level))
+    : 0
+  const marked = tierOf(level) >= 2 && markedNow.length ? markedNow : null
+  type Try = { combo: number; spread: number[]; raises: number[]; miss: number }
+  const buckets: Try[][] = []
+  const all = spreads()
+  for (let combo = 0; combo <= combos; combo++) {
+    const picks = spare - combo
+    if (picks > 3 * (tierOf(level) - 1)) continue
+    for (const raises of raiseVectors(picks, raisesBy(level))) {
+      if (exact && marked?.some((t) => (raises[TRAITS.indexOf(t)] ?? 0) === 0)) continue
+      for (const spread of all) {
+        let miss = 0
+        for (let i = 0; i < TRAITS.length; i++)
+          miss += Math.abs((target[i] ?? 0) - (spread[i] ?? 0) - (raises[i] ?? 0))
+        if (exact && miss > 0) continue
+        const unmarked = marked?.some((t) => (raises[TRAITS.indexOf(t)] ?? 0) === 0) ? 1 : 0
+        const rank = 2 * miss + unmarked
+        const bucket = buckets[rank] ?? []
+        buckets[rank] = bucket
+        if (bucket.length < 40) bucket.push({ combo, spread, raises, miss })
+      }
+    }
+  }
+  let tries = 0
+  for (const t of buckets.flat()) {
+    if (++tries > 200) break
     const plan = schedule(
       level,
       {
         ...need,
-        traits: Object.fromEntries(TRAITS.map((t, i) => [t, raises[i]])) as Record<Trait, number>,
+        combo: t.combo,
+        traits: Object.fromEntries(TRAITS.map((x, i) => [x, t.raises[i]])) as Record<Trait, number>,
       },
-      marked,
+      exact ? marked : null,
     )
     if (!plan) continue
     const built = assemble(
       base,
       plan,
-      s,
+      t.spread,
       cards,
       boosted,
       multiSub?.slug ?? null,
       multiDomain,
       exps,
       notes,
+      exact,
     )
-    if (built) {
-      if (extraExps.length)
-        notes.push(
-          `More Experiences than level ${level} gives: ${extraExps.map((e) => e.name).join(', ')} left out.`,
-        )
-      if (multiSub && multiDomain && !cards.some((k) => k.domain === multiDomain))
-        notes.push(
-          `Multiclass domain “${multiDomain}” is a best guess: change it with Level up if it’s wrong.`,
-        )
-      return built
-    }
+    if (!built) continue
+    if (!exact)
+      notes.push(
+        `Demiplane’s sheet doesn’t follow the SRD’s level-up rules to the point, so this is the closest level ${level} build they allow. Check the numbers listed here.`,
+      )
+    if (t.combo && !exact)
+      notes.push(
+        `The Combo Die is a d${4 + 2 * t.combo}: read from the advancements left over, so check it.`,
+      )
+    if (extraExps.length)
+      notes.push(
+        `More Experiences than level ${level} gives: ${extraExps.map((e) => e.name).join(', ')} left out.`,
+      )
+    if (multiSub && multiDomain && !cards.some((k) => k.domain === multiDomain))
+      notes.push(
+        `Multiclass domain “${multiDomain}” is a best guess: change it with Level up if it’s wrong.`,
+      )
+    return built
   }
   return null
 }
@@ -646,6 +747,7 @@ function assemble(
   multiDomain: string | null,
   exps: { name: string; value: number }[],
   notes: string[],
+  exact: boolean,
 ): Character | null {
   const cls = find.class(base.class)
   if (!cls) return null
@@ -673,7 +775,7 @@ function assemble(
   const placed = placeCards(cards, slots, cls.domains as string[], base.play.vault)
   const slotOf = (at: string) => placed[slots.findIndex((s) => s.at === at)]?.slug ?? null
   const left = cards.filter((k) => !placed.includes(k))
-  if (left.length) return null
+  if (left.length && exact) return null
 
   let c: Character = {
     ...base,
@@ -702,9 +804,26 @@ function assemble(
       })),
       card: slotOf(`level:${p.level}`),
     }
-    if (levelUpProblems(c, draft).length) return null
-    c = applyLevelUp(c, draft)
+    // The closest build may have a level whose card the sheet does not hold: it stays open.
+    const problems = levelUpProblems(c, draft).filter((x) => exact || !OPEN_CARD.includes(x))
+    if (problems.length) return null
+    c = levelUpProblems(c, draft).length
+      ? { ...c, levels: [...c.levels, draft] }
+      : applyLevelUp(c, draft)
   }
+  const open = c.levels.flatMap((l, i) =>
+    [l.card, ...l.advancements.filter((a) => a.kind === 'card').map((a) => a.card)].some((k) => !k)
+      ? [i + 2]
+      : [],
+  )
+  if (open.length)
+    notes.push(
+      `No card on the sheet fits level ${open.join(', ')}'s domain card: undo back to it and level up again to pick one.`,
+    )
+  if (left.length)
+    notes.push(
+      `Not placed: ${left.map((k) => k.name).join(', ')}. They don’t fit the levels the rules allow.`,
+    )
   if (plan.length)
     notes.push(
       `Levels 2 to ${plan.length + 1} were worked back from the sheet. What each level took fits the rules; the order is a best reading.`,
@@ -722,6 +841,12 @@ function check(c: Character, f: PdfFields, notes: string[]) {
     ['Major threshold', int(f, 'majorDamage'), d.major.value],
     ['Severe threshold', int(f, 'severeDamage'), d.severe.value],
   ]
+  for (const t of TRAITS)
+    pairs.push([t.charAt(0).toUpperCase() + t.slice(1), int(f, t), d.traits[t]?.value])
+  d.experiences.forEach((e, i) => {
+    if (norm(text(f, `experience_name.${i}`)) === norm(e.name))
+      pairs.push([`“${e.name}”`, int(f, `experience_bonus.${i}`), e.value])
+  })
   for (const [label, theirs, ours] of pairs)
     if (theirs !== null && ours !== undefined && theirs !== ours)
       notes.push(`${label} is ${ours} here; Demiplane’s sheet showed ${theirs}.`)
