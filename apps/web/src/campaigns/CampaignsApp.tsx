@@ -30,9 +30,10 @@ import {
   removeFromTable,
   TableView,
   useCampaignTable,
-  useOnline,
+  usePlayers,
   useSeats,
 } from './LiveTable'
+import { PartyCard } from './PartyCard'
 import { Bubble, CountdownRow, FearTrack, Head } from './parts'
 import { type Pc, partyLevel, partyTier, resolve } from './party'
 import RunView from './RunView'
@@ -423,94 +424,75 @@ function Party({
   const [name, setName] = useState('')
   const [level, setLevel] = useState(c.partyLevel)
   const table = useCampaignTable(c)
-  const online = useOnline(c)
+  const players = usePlayers(c)
   const linked = new Set(c.party.map((m) => m.characterId))
   const free = characters.filter((x) => !linked.has(x.id))
   const set = (party: Campaign['party']) => updateCampaign(c.id, (x) => ({ ...x, party }))
   return (
     <div className="party">
-      {pcs.map((p) => (
-        <div key={p.member.id} className="pc-row">
-          <span className="pc-level" title={`Level ${p.level}`}>
-            {p.level}
-          </span>
-          <span className="pc-name">
-            {p.character && !p.member.seat ? (
-              <a href={`/build/#/c/${p.character.id}`}>{p.name}</a>
-            ) : (
-              <b>{p.name}</b>
-            )}
-            <small>
-              {p.member.seat && (
-                <span
-                  className={`live-dot ${online.has(p.member.seat) ? 'on' : ''}`}
-                  title={online.has(p.member.seat) ? 'At the table now' : 'Away from the table'}
-                />
-              )}
-              {p.line}
-            </small>
-          </span>
-          {p.evasion !== undefined && (
-            <span className="pc-stat" title="Evasion: what an adversary's attack roll must meet">
-              <b>{p.evasion}</b>
-              <small>Eva</small>
-            </span>
-          )}
-          {p.hp && (
-            <span className="pc-stat" title="Hit Points marked">
-              <b>
-                {p.hp.value}/{p.hp.max}
-              </b>
-              <small>HP</small>
-            </span>
-          )}
-          {p.stress && (
-            <span className="pc-stat" title="Stress marked">
-              <b>
-                {p.stress.value}/{p.stress.max}
-              </b>
-              <small>Str</small>
-            </span>
-          )}
-          {p.hope !== undefined && (
-            <span className="pc-stat" title="Hope">
-              <b>{p.hope}</b>
-              <small>Hope</small>
-            </span>
-          )}
-          {!p.character && !p.member.seat && (
-            <input
-              className="pc-level-input"
-              type="number"
-              min={1}
-              max={10}
-              aria-label={`${p.name}'s level`}
-              value={p.member.level}
-              onChange={(e) =>
-                set(
-                  c.party.map((m) =>
-                    m.id === p.member.id
-                      ? { ...m, level: Math.max(1, Math.min(10, Number(e.target.value) || 1)) }
-                      : m,
-                  ),
-                )
+      {pcs.map((p) => {
+        const remove = () => {
+          const seat = p.member.seat
+          if (seat) removeFromTable(c, table, seat)
+          else set(c.party.filter((m) => m.id !== p.member.id))
+        }
+        const label = p.member.seat ? `Remove ${p.name} from the campaign` : `Remove ${p.name}`
+        if (p.character)
+          return (
+            <PartyCard
+              key={p.member.id}
+              c={p.character}
+              sheet={p.member.seat ? undefined : `/build/#/c/${p.character.id}`}
+              player={p.member.seat ? players.get(p.member.seat) : undefined}
+              action={
+                <button type="button" className="pcard-x" aria-label={label} onClick={remove}>
+                  ×
+                </button>
               }
             />
-          )}
-          <button
-            type="button"
-            className="x"
-            aria-label={p.member.seat ? `Remove ${p.name} from the table` : `Remove ${p.name}`}
-            onClick={() => {
-              const seat = p.member.seat
-              if (seat) removeFromTable(c, table, seat)
-              else set(c.party.filter((m) => m.id !== p.member.id))
-            }}
-          >
-            ×
-          </button>
-        </div>
-      ))}
+          )
+        return (
+          <div key={p.member.id} className="pc-row">
+            <span className="pc-level" title={`Level ${p.level}`}>
+              {p.level}
+            </span>
+            <span className="pc-name">
+              <b>{p.name}</b>
+              <small>
+                {p.member.seat && (
+                  <span
+                    className={`live-dot ${players.get(p.member.seat)?.online ? 'on' : ''}`}
+                    title={players.get(p.member.seat)?.online ? 'Here now' : 'Away'}
+                  />
+                )}
+                {p.member.seat ? 'Choosing a character' : p.line}
+              </small>
+            </span>
+            {!p.character && !p.member.seat && (
+              <input
+                className="pc-level-input"
+                type="number"
+                min={1}
+                max={10}
+                aria-label={`${p.name}'s level`}
+                value={p.member.level}
+                onChange={(e) =>
+                  set(
+                    c.party.map((m) =>
+                      m.id === p.member.id
+                        ? { ...m, level: Math.max(1, Math.min(10, Number(e.target.value) || 1)) }
+                        : m,
+                    ),
+                  )
+                }
+              />
+            )}
+            <button type="button" className="x" aria-label={label} onClick={remove}>
+              ×
+            </button>
+          </div>
+        )
+      })}
       {free.length > 0 && (
         <select
           className="party-link"
