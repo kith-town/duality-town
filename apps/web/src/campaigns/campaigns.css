@@ -1244,30 +1244,6 @@ button.camp-empty:hover {
   border-color: var(--gold);
   background: var(--gold);
 }
-.live-joined ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-  gap: 0.5rem;
-  margin: 0.4rem 0 0.8rem;
-  padding: 0;
-  list-style: none;
-}
-.live-joined a {
-  display: grid;
-  padding: 0.5rem 0.7rem;
-  border: 1.5px solid var(--rule);
-  border-radius: 12px;
-  background: var(--paper-raised);
-  color: inherit;
-  text-decoration: none;
-}
-.live-joined a:hover {
-  border-color: var(--teal);
-}
-.live-joined small {
-  color: var(--ink-muted);
-}
-
 .pcard-x {
   flex: none;
   display: grid;
@@ -1395,4 +1371,12 @@ button.camp-empty:hover {
 }
 .seat-crumb .mini {
   margin-left: auto;
+}
+
+/* ---- The list's two sections: campaigns you GM, campaigns you play in ---- */
+.camp-section + .camp-section {
+  margin-top: 1.2rem;
+}
+.camp-section > .pane-head {
+  margin-bottom: 0.6rem;
 }

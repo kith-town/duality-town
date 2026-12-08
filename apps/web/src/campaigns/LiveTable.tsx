@@ -29,6 +29,7 @@ import {
   useTables,
 } from '../table/tables'
 import { type Campaign, type PartyMember, uid } from './campaign'
+import { tierOf } from './encounter'
 import { PartyCard } from './PartyCard'
 import { FearTrack, Head } from './parts'
 import { Suggestions } from './SeatSheet'
@@ -285,25 +286,67 @@ export function usePlayers(c: Campaign): Map<string, { name: string; online: boo
 
 /* ------------------------------------------------------------ Players ---- */
 
-/** The campaigns this account plays in, for the campaigns list. */
+/** The campaigns this account plays in, for the campaigns list: cards like the GM's own. */
 export function JoinedTables() {
   const { tables } = useTables()
   const joined = tables.filter((t) => t.role === 'player')
   if (!joined.length) return null
   return (
-    <section className="live-joined" aria-label="Campaigns you play in">
+    <section className="camp-section" aria-label="Campaigns you play in">
       <Head aside={joined.length}>Campaigns you play in</Head>
-      <ul>
+      <div className="camp-grid masonry">
         {joined.map((t) => (
-          <li key={t.id}>
-            <a href={href.table(t.id)}>
-              <b>{t.name || 'Untitled campaign'}</b>
-              <small>GM: {t.gmName}</small>
-            </a>
-          </li>
+          <JoinedCard key={t.id} t={t} />
         ))}
-      </ul>
+      </div>
     </section>
+  )
+}
+
+/**
+ * A campaign this account plays in, drawn as the GM's campaign cards are: the
+ * party's tier, the name and the party, then Fear. It reads the table live,
+ * so Fear and the party are as the GM has them now.
+ */
+function JoinedCard({ t }: { t: TableInfo }) {
+  const { status, table } = useTable(t.id)
+  const gone = status === 'ended' || status === 'refused'
+  const me = table?.you.accountId
+  const chars = seatCharacters(table?.seats)
+  const party = (table?.seats ?? []).map((s) => chars.get(s.accountId)?.name || s.name)
+  const levels = [...chars.values()].map((c) => derive(c).level)
+  const level = levels.length ? Math.round(levels.reduce((a, b) => a + b, 0) / levels.length) : 1
+  const mine = me ? chars.get(me) : undefined
+  const name = table?.name || t.name || 'Untitled campaign'
+  return (
+    <article className="camp-card">
+      <a className="camp-card-head" href={href.table(t.id)}>
+        <span className="pcard-banner">
+          <small>Tier</small>
+          {tierOf(level)}
+        </span>
+        <span className="camp-card-title">
+          <b>{name}</b>
+          <small>{party.length ? party.join(', ') : 'No party yet'}</small>
+        </span>
+      </a>
+      <div className="camp-card-body">
+        {table && <FearTrack value={table.fear} />}
+        <p className="camp-card-line">
+          {gone
+            ? 'You are no longer in this campaign.'
+            : [
+                `GM ${table?.gm.name || t.gmName}`,
+                mine ? `Playing ${mine.name || 'an unnamed character'}` : 'No character assigned',
+              ].join(' · ')}
+        </p>
+      </div>
+      <footer className="camp-card-foot">
+        <a className="mini" href={href.table(t.id)}>
+          Open
+        </a>
+      </footer>
+    </article>
   )
 }
 
