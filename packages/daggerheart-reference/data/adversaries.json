@@ -527,17 +527,17 @@
       {
         "name": "Terrifying",
         "kind": "passive",
-        "text": "When a PC fails an attack roll against the Queen, you gain a Fear*.*"
+        "text": "When a PC fails an attack roll against the Queen, you gain a Fear."
       },
       {
         "name": "Den Mother",
         "kind": "action",
-        "text": "Once per scene, **spend 2 Fear** to summon up to two Darkweave adversaries (other than Darkweave Queens), who appear within Close range and immediately take the spotlight*.*"
+        "text": "Once per scene, **spend 2 Fear** to summon up to two Darkweave adversaries (other than Darkweave Queens), who appear within Close range and immediately take the spotlight."
       },
       {
         "name": "Quicker Than She Looks",
         "kind": "action",
-        "text": "**Spend a Fear** to move up to Far range and make a standard attack with advantage*.*"
+        "text": "**Spend a Fear** to move up to Far range and make a standard attack with advantage."
       },
       {
         "name": "Darkfang Envenomation",
@@ -1256,7 +1256,7 @@
       {
         "name": "Toxic Aura",
         "kind": "passive",
-        "text": "The Harpy emits a foul stench that renders all non-Harpies *Vulnerable* while within Very Close range*.*"
+        "text": "The Harpy emits a foul stench that renders all non-Harpies *Vulnerable* while within Very Close range."
       },
       {
         "name": "Swooping Attack",
@@ -3286,7 +3286,7 @@
       {
         "name": "Splutch!",
         "kind": "reaction",
-        "text": "When a PC within Melee range of the Creation makes a weapon attack against it, roll a **d6**. On a 5 or higher, the attacker’s weapon gets stuck in the Creation and can be removed only with a successful Strength Roll (15)*.*"
+        "text": "When a PC within Melee range of the Creation makes a weapon attack against it, roll a **d6**. On a 5 or higher, the attacker’s weapon gets stuck in the Creation and can be removed only with a successful Strength Roll (15)."
       },
       {
         "name": "Smothering Grapple",
@@ -10333,7 +10333,7 @@
       {
         "name": "Horrifying",
         "kind": "reaction",
-        "text": "When a PC fails an attack against Berzug, you gain a Fear*.*"
+        "text": "When a PC fails an attack against Berzug, you gain a Fear."
       }
     ]
   },

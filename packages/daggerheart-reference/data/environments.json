@@ -274,7 +274,7 @@
       {
         "name": "Room for One More",
         "kind": "passive",
-        "text": "If a PC marks their last HP while in the graveyard, they become a *Specter* instead of making a death move*.* While a *Specter*, a PC can communicate with the living but can’t interact with the physical world, and they must stay within Close range of their corpse or cross through the veil of death. This condition is cleared when the PC clears a HP.\n\n*What new information or experience does a PC gain from becoming a specter? How can the party reunite the PC’s spirit with their flesh? What happens if their ritual goes wrong?*"
+        "text": "If a PC marks their last HP while in the graveyard, they become a *Specter* instead of making a death move. While a *Specter*, a PC can communicate with the living but can’t interact with the physical world, and they must stay within Close range of their corpse or cross through the veil of death. This condition is cleared when the PC clears a HP.\n\n*What new information or experience does a PC gain from becoming a specter? How can the party reunite the PC’s spirit with their flesh? What happens if their ritual goes wrong?*"
       },
       {
         "name": "Hallowed Ground",
