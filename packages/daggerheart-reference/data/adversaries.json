@@ -171,7 +171,7 @@
       {
         "name": "Stone of Omens",
         "kind": "passive",
-        "text": "Inside the Atototl is a stone that foretells good or ill fortune, depending on its color. A PC who searches the Atototl’s remains fi nds the stone and makes a fate roll. On an even result, the PC gains Hope equal to half the result, which they can distribute among the PCs however they wish. On an odd result, you gain Fear equal to half the result."
+        "text": "Inside the Atototl is a stone that foretells good or ill fortune, depending on its color. A PC who searches the Atototl’s remains finds the stone and makes a fate roll. On an even result, the PC gains Hope equal to half the result, which they can distribute among the PCs however they wish. On an odd result, you gain Fear equal to half the result."
       },
       {
         "name": "Archer’s Bane",
@@ -308,7 +308,7 @@
       {
         "name": "Survival Instinct",
         "kind": "reaction",
-        "text": "When the Ruffian marks half their HP, roll a **d6**. On a result of 4 or higher, the Ruffian fl ees the scene. Otherwise, you gain a Fear."
+        "text": "When the Ruffian marks half their HP, roll a **d6**. On a result of 4 or higher, the Ruffian flees the scene. Otherwise, you gain a Fear."
       }
     ]
   },
@@ -881,7 +881,7 @@
     "type": "Horde",
     "hordeHp": 4,
     "description": "A cluster of small, strange creatures wearing armor fashioned from trash and stolen housewares.",
-    "motives": "Ambush, celebrate a little too early, hit and run, infi ght, sabotage, sow chaos",
+    "motives": "Ambush, celebrate a little too early, hit and run, infight, sabotage, sow chaos",
     "difficulty": 12,
     "thresholds": {
       "major": 5,
@@ -906,7 +906,7 @@
       {
         "name": "Cowardly",
         "kind": "reaction",
-        "text": "When the Warband marks its last Stress or an allied Leader is defeated, roll a **d6**. On a result of 2 or lower, the Warband fl ees the scene."
+        "text": "When the Warband marks its last Stress or an allied Leader is defeated, roll a **d6**. On a result of 2 or lower, the Warband flees the scene."
       }
     ]
   },
@@ -962,7 +962,7 @@
     },
     "tier": 1,
     "type": "Ranged",
-    "description": "A tall guard bearing a longbow and quiver with arrows fl etched in the settlement’s colors.",
+    "description": "A tall guard bearing a longbow and quiver with arrows fletched in the settlement’s colors.",
     "motives": "Arrest, close gates, make it through the day, pin down",
     "difficulty": 10,
     "thresholds": {
@@ -1466,7 +1466,7 @@
       {
         "name": "Shapeshifter",
         "kind": "action",
-        "text": "**Mark a Stress** to change the Kelpie’s physical form into any creature or object smaller than a wagon. A creature has disadvantage on rolls against the Kelpie while the Kelpie is in a form the creature fi nds pleasing or alluring."
+        "text": "**Mark a Stress** to change the Kelpie’s physical form into any creature or object smaller than a wagon. A creature has disadvantage on rolls against the Kelpie while the Kelpie is in a form the creature finds pleasing or alluring."
       },
       {
         "name": "Enchant",
@@ -1577,8 +1577,8 @@
     },
     "tier": 1,
     "type": "Social",
-    "description": "A finely dressed trader with a keen eye for fi nancial gain.",
-    "motives": "Buy low and sell high, create demand, infl ate prices, seek profit",
+    "description": "A finely dressed trader with a keen eye for financial gain.",
+    "motives": "Buy low and sell high, create demand, inflate prices, seek profit",
     "difficulty": 12,
     "thresholds": {
       "major": 4,
@@ -1704,7 +1704,7 @@
       {
         "name": "Consume Kindling",
         "kind": "reaction",
-        "text": "Three times per scene, when the Elemental moves onto objects that are highly fl ammable, consume them to clear a HP or a Stress."
+        "text": "Three times per scene, when the Elemental moves onto objects that are highly flammable, consume them to clear a HP or a Stress."
       },
       {
         "name": "Momentum",
@@ -1750,9 +1750,9 @@
         "text": "When a PC rolls a failure with Fear while within Close range of the Demon, they lose a Hope."
       },
       {
-        "name": "Hellfi re",
+        "name": "Hellfire",
         "kind": "action",
-        "text": "**Spend a Fear** to rain down hellfi re within Far range. All targets within the area must make an Agility Reaction Roll. Targets who fail take **1d20+3** magic damage. Targets who succeed take half damage."
+        "text": "**Spend a Fear** to rain down hellfire within Far range. All targets within the area must make an Agility Reaction Roll. Targets who fail take **1d20+3** magic damage. Targets who succeed take half damage."
       },
       {
         "name": "Reaper",
@@ -2009,7 +2009,7 @@
       {
         "name": "Creeping Fire",
         "kind": "passive",
-        "text": "The Ooze can only move within Very Close range as their normal movement. They light any fl ammable object they touch on fire."
+        "text": "The Ooze can only move within Very Close range as their normal movement. They light any flammable object they touch on fire."
       },
       {
         "name": "Ignite",
@@ -3919,7 +3919,7 @@
     "tier": 2,
     "type": "Standard",
     "description": "A six-legged monitor lizard that has the head of a vulture, a spiked backbone, and a petrifying gaze.",
-    "motives": "Move slow and steady, savor petrifi ed prey, turn everyone to stone, watch and wait",
+    "motives": "Move slow and steady, savor petrified prey, turn everyone to stone, watch and wait",
     "difficulty": 14,
     "thresholds": {
       "major": 8,
@@ -3938,12 +3938,12 @@
       {
         "name": "Petrify",
         "kind": "action",
-        "text": "**Spend a Fear** to force a PC within Far range to make an Instinct Reaction Roll. On a success, the target marks a Stress. On a failure, the target becomes *Stiff* . If the target is already *Stiff ,* they become *Petrifi ed.* While *Stiff* , the PC must mark a Stress each time they act until they take a rest or the Basilisk is defeated. While *Petrifi ed*, the PC can’t act. The *Petrifi ed* condition can be cleared only by applying Basilisk saliva to the target."
+        "text": "**Spend a Fear** to force a PC within Far range to make an Instinct Reaction Roll. On a success, the target marks a Stress. On a failure, the target becomes *Stiff* . If the target is already *Stiff ,* they become *Petrified.* While *Stiff* , the PC must mark a Stress each time they act until they take a rest or the Basilisk is defeated. While *Petrified*, the PC can’t act. The *Petrified* condition can be cleared only by applying Basilisk saliva to the target."
       },
       {
         "name": "CRONCH!",
         "kind": "action",
-        "text": "**Mark a Stress** to have the Basilisk chomp down on a *Petrifi ed* PC within Melee range. The target must make a death move."
+        "text": "**Mark a Stress** to have the Basilisk chomp down on a *Petrified* PC within Melee range. The target must make a death move."
       }
     ]
   },
@@ -4351,7 +4351,7 @@
     "tier": 2,
     "type": "Skulk",
     "description": "A professional killer-turned-cultist.",
-    "motives": "Capture sacrifi ces, isolate prey, rise in the ranks",
+    "motives": "Capture sacrifices, isolate prey, rise in the ranks",
     "difficulty": 15,
     "thresholds": {
       "major": 9,
@@ -4427,7 +4427,7 @@
     "tier": 2,
     "type": "Horde",
     "hordeHp": 1,
-    "description": "Unnatural hounds lit from within by hellfi re.",
+    "description": "Unnatural hounds lit from within by hellfire.",
     "motives": "Cause fear, consume flesh, please masters",
     "difficulty": 15,
     "thresholds": {
@@ -4502,7 +4502,7 @@
       {
         "name": "Blade Fling",
         "kind": "action",
-        "text": "**Mark a Stress** to have the Pangolati fl ick its tail and fling a razor-edged armor plate. Make an attack against a target within Far range. On a success, the attack deals **2d6+10** physical damage."
+        "text": "**Mark a Stress** to have the Pangolati flick its tail and fling a razor-edged armor plate. Make an attack against a target within Far range. On a success, the attack deals **2d6+10** physical damage."
       },
       {
         "name": "Keratin Scales",
@@ -5006,7 +5006,7 @@
     "type": "Horde",
     "hordeHp": 3,
     "description": "A flock of undead crow corpses, eyes aglow with necroplasmic light.",
-    "motives": "Caw incessantly, claw faces, fl utter through the air, peck eyes",
+    "motives": "Caw incessantly, claw faces, flutter through the air, peck eyes",
     "difficulty": 14,
     "thresholds": {
       "major": 10,
@@ -5492,7 +5492,7 @@
     },
     "tier": 2,
     "type": "Solo",
-    "description": "A fl eshy, floating ball of teeth that has numerous eyes and a bundle of questing mouth tentacles that shoot magic beams.",
+    "description": "A fleshy, floating ball of teeth that has numerous eyes and a bundle of questing mouth tentacles that shoot magic beams.",
     "motives": "Ambush rivals, seek riches, shoot beams",
     "difficulty": 15,
     "thresholds": {
@@ -5577,7 +5577,7 @@
       {
         "name": "Petrifying Gaze",
         "kind": "reaction",
-        "text": "When the Gorgon takes damage from an attack within Close range, you can **spend a Fear** to force the attacker to make an Instinct Reaction Roll. On a failure, they begin to turn to stone, marking a HP and starting a Petrifi cation Countdown (4). This countdown ticks down when the Gorgon is attacked. When it triggers, the target must make a death move. If the Gorgon is defeated, all petrifi cation countdowns end."
+        "text": "When the Gorgon takes damage from an attack within Close range, you can **spend a Fear** to force the attacker to make an Instinct Reaction Roll. On a failure, they begin to turn to stone, marking a HP and starting a Petrification Countdown (4). This countdown ticks down when the Gorgon is attacked. When it triggers, the target must make a death move. If the Gorgon is defeated, all petrification countdowns end."
       },
       {
         "name": "Momentum",
@@ -6160,7 +6160,7 @@
     },
     "tier": 2,
     "type": "Skulk",
-    "description": "A cunning thief with acrobatic skill and a fl air for the dramatic.",
+    "description": "A cunning thief with acrobatic skill and a flair for the dramatic.",
     "motives": "Evade, hide, pilfer, profit",
     "difficulty": 14,
     "thresholds": {
@@ -6438,7 +6438,7 @@
     "experiences": ["Snuffle +3"],
     "features": [
       {
-        "name": "Stifl ing Pheromones",
+        "name": "Stifling Pheromones",
         "kind": "passive",
         "text": "A PC who makes an action roll within Very Close range of the Rust Eater must succeed on an Instinct Reaction Roll or mark a Stress."
       },
@@ -6826,7 +6826,7 @@
       {
         "name": "Fly on the Wall",
         "kind": "reaction",
-        "text": "When a PC or group is discussing something sensitive, you can **mark a Stress** to reveal that the Spy is present in the scene, observing them. If the Spy escapes the scene to report their fi ndings, you gain **1d4** Fear."
+        "text": "When a PC or group is discussing something sensitive, you can **mark a Stress** to reveal that the Spy is present in the scene, observing them. If the Spy escapes the scene to report their findings, you gain **1d4** Fear."
       }
     ]
   },
@@ -7681,7 +7681,7 @@
     },
     "tier": 3,
     "type": "Leader",
-    "description": "A perfectly beautiful and infi nitely cruel demon with a gleaming spear and elegant robes.",
+    "description": "A perfectly beautiful and infinitely cruel demon with a gleaming spear and elegant robes.",
     "motives": "Condescend, declare premature victory, prove superiority",
     "difficulty": 18,
     "thresholds": {
@@ -7735,7 +7735,7 @@
     },
     "tier": 3,
     "type": "Ranged",
-    "description": "A fi ckle creature of spindly limbs and insatiable desires.",
+    "description": "A fickle creature of spindly limbs and insatiable desires.",
     "motives": "Join in on others’ success, take what belongs to others, hold grudges",
     "difficulty": 17,
     "thresholds": {
@@ -8728,7 +8728,7 @@
       {
         "name": "Pleasure and Pain",
         "kind": "reaction",
-        "text": "When a PC within Close range of the Priest gains a Hope or marks HP, roll a **d8**. On a result of 8, the Priest opens a portal to their original dimension and fl ees there with the closest party member. You gain **1d6** Fear. The portal remains open until the Priest is defeated or spotlighted again."
+        "text": "When a PC within Close range of the Priest gains a Hope or marks HP, roll a **d8**. On a result of 8, the Priest opens a portal to their original dimension and flees there with the closest party member. You gain **1d6** Fear. The portal remains open until the Priest is defeated or spotlighted again."
       }
     ]
   },
@@ -8785,7 +8785,7 @@
     },
     "tier": 3,
     "type": "Standard",
-    "description": "A canoe-length marine lizard that has a long neck and four fl ippers.",
+    "description": "A canoe-length marine lizard that has a long neck and four flippers.",
     "motives": "Dive deeper, eat fish, swim peacefully",
     "difficulty": 16,
     "thresholds": {
@@ -9446,9 +9446,9 @@
         "text": "When the Vampire Lord makes a successful attack roll, all PCs within Close range lose a Hope, and you gain a Fear."
       },
       {
-        "name": "Unleash Hellfi re",
+        "name": "Unleash Hellfire",
         "kind": "action",
-        "text": "**Mark a Stress** to have the Vampire Lord momentarily conjure **1d4** bursts of hellfi re within Far range. Each burst deals **3d6** magic damage to each target within Very Close range. If a target takes damage from multiple bursts, combine the damage."
+        "text": "**Mark a Stress** to have the Vampire Lord momentarily conjure **1d4** bursts of hellfire within Far range. Each burst deals **3d6** magic damage to each target within Very Close range. If a target takes damage from multiple bursts, combine the damage."
       },
       {
         "name": "Resurgence",
@@ -9664,7 +9664,7 @@
     },
     "tier": 3,
     "type": "Skulk",
-    "description": "The echoes of broken promises and dreams unfulfi lled, manifesting as a floating, translucent shroud of tattered black velvet in a vaguely humanoid shape.",
+    "description": "The echoes of broken promises and dreams unfulfilled, manifesting as a floating, translucent shroud of tattered black velvet in a vaguely humanoid shape.",
     "motives": "Bind limbs, drop from a great height, lift off the ground, swirl through the air, wrap around heads",
     "difficulty": 16,
     "thresholds": {
@@ -9734,7 +9734,7 @@
       {
         "name": "Terrifying Shriek",
         "kind": "action",
-        "text": "**Spend a Fear** to have the Wyvern let out a spine-chilling screech. All PCs within Far range are *Terrifi ed* until they succeed on a Presence Roll (18) to clear the condition or the Wyvern is defeated. While *Terrifi ed*, a PC doesn’t gain a Hope when they roll with Hope."
+        "text": "**Spend a Fear** to have the Wyvern let out a spine-chilling screech. All PCs within Far range are *Terrified* until they succeed on a Presence Roll (18) to clear the condition or the Wyvern is defeated. While *Terrified*, a PC doesn’t gain a Hope when they roll with Hope."
       },
       {
         "name": "Clutch",
@@ -10233,7 +10233,7 @@
     },
     "tier": 4,
     "type": "Social",
-    "description": "A devastatingly attractive, blue-skinned goliath dressed in the fi nest silks and dripping with jewelry. They luxuriate in the fi ner things and dwell in a sky palace filled with treasure.",
+    "description": "A devastatingly attractive, blue-skinned goliath dressed in the finest silks and dripping with jewelry. They luxuriate in the finer things and dwell in a sky palace filled with treasure.",
     "motives": "Acquire rare and valuable things, celebrate beauty, never pass up an interesting wager",
     "difficulty": 18,
     "thresholds": {
@@ -10269,7 +10269,7 @@
       {
         "name": "Unleash the Menagerie",
         "kind": "action",
-        "text": "Once per scene, **mark any number of Stress** to summon an equal number of Griffi ns, which appear at Close range."
+        "text": "Once per scene, **mark any number of Stress** to summon an equal number of Griffins, which appear at Close range."
       },
       {
         "name": "Wind Worker",
@@ -10467,9 +10467,9 @@
     "experiences": ["Ancient Knowledge +2"],
     "features": [
       {
-        "name": "Confl agration",
+        "name": "Conflagration",
         "kind": "action",
-        "text": "**Spend a Fear** to unleash an all-consuming fi restorm and make an attack against all targets within Close range. Targets the Sorcerer succeeds against take **2d10+6** direct magic damage."
+        "text": "**Spend a Fear** to unleash an all-consuming firestorm and make an attack against all targets within Close range. Targets the Sorcerer succeeds against take **2d10+6** direct magic damage."
       },
       {
         "name": "Nightmare Tableau",
@@ -10557,7 +10557,7 @@
     "tier": 4,
     "type": "Solo",
     "description": "That which only the most feared have a chance to fear.",
-    "motives": "Dispatch merciless death, punish the defi ant, secure victory at any cost",
+    "motives": "Dispatch merciless death, punish the defiant, secure victory at any cost",
     "difficulty": 18,
     "thresholds": {
       "major": 35,
@@ -10595,7 +10595,7 @@
         "text": "**Spend a Fear** to summon a number of Fallen Shock Troops equal to twice the number of PCs. The Shock Troops appear at Far range."
       },
       {
-        "name": "Circle of Defi lement",
+        "name": "Circle of Defilement",
         "kind": "reaction",
         "text": "*Countdown (1d8)*. When the Undefeated Champion is in the spotlight for the first time, activate the countdown. When it triggers, activate a magical circle covering an area within Far range of the Champion. A target within that area is *Vulnerable* until they leave the circle. The circle can be removed by dealing Severe damage to the Undefeated Champion."
       },
@@ -10812,7 +10812,7 @@
     },
     "tier": 4,
     "type": "Ranged",
-    "description": "Spirit soldiers with sanctifi ed bows.",
+    "description": "Spirit soldiers with sanctified bows.",
     "motives": "Focus fire, obey, reposition, volley",
     "difficulty": 19,
     "thresholds": {
@@ -10823,7 +10823,7 @@
     "stress": 2,
     "attack": {
       "modifier": "+4",
-      "name": "Sanctifi ed Longbow",
+      "name": "Sanctified Longbow",
       "range": "Far",
       "damage": "4d8+8",
       "damageType": "physical"
@@ -11496,7 +11496,7 @@
       {
         "name": "Visions of a Violent End",
         "kind": "reaction",
-        "text": "When the Owl Witch is targeted by an attack, you can **spend a Fear** to force the attacker to make a Presence Reaction Roll. On a failure, they must mark **1d4** Stress as their mind is fl ooded with harrowing imagery."
+        "text": "When the Owl Witch is targeted by an attack, you can **spend a Fear** to force the attacker to make a Presence Reaction Roll. On a failure, they must mark **1d4** Stress as their mind is flooded with harrowing imagery."
       }
     ]
   },
@@ -11545,7 +11545,7 @@
       {
         "name": "Volcanic Fissure",
         "kind": "action",
-        "text": "**Spend a Fear** to have the Dragon snap its tail against the ground, opening a lava rift that fl ows over the area within Close range. Each PC within that area must make an Agility Reaction Roll. Targets who succeed immediately move out of the area. Targets who fail take **4d8+5** magic damage. Until the Dragon is defeated, a creature who enters the area takes **4d8+5** magic damage."
+        "text": "**Spend a Fear** to have the Dragon snap its tail against the ground, opening a lava rift that flows over the area within Close range. Each PC within that area must make an Agility Reaction Roll. Targets who succeed immediately move out of the area. Targets who fail take **4d8+5** magic damage. Until the Dragon is defeated, a creature who enters the area takes **4d8+5** magic damage."
       },
       {
         "name": "Hot-Blooded",
@@ -11951,7 +11951,7 @@
     },
     "tier": 4,
     "type": "Minion",
-    "description": "A reptilian biped created by mysterious and ancient dragon magic. Wyrmfi ends exist more as extensions of their draconic master’s will than as individual beings.",
+    "description": "A reptilian biped created by mysterious and ancient dragon magic. Wyrmfiends exist more as extensions of their draconic master’s will than as individual beings.",
     "motives": "Hold the line, sacrifice, serve, swarm",
     "difficulty": 17,
     "thresholds": {
@@ -11982,7 +11982,7 @@
       {
         "name": "Group Attack",
         "kind": "action",
-        "text": "**Spend a Fear** to choose a target and spotlight all Wyrmfi ends within Close range of them. Those Minions move into Melee range of the target and make one shared attack roll. On a success, they deal 11 physical damage each. Combine this damage."
+        "text": "**Spend a Fear** to choose a target and spotlight all Wyrmfiends within Close range of them. Those Minions move into Melee range of the target and make one shared attack roll. On a success, they deal 11 physical damage each. Combine this damage."
       }
     ]
   },

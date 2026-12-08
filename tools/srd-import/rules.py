@@ -33,7 +33,7 @@ def strip_regions(lines):
     return out
 
 CHAPTERS = [(190, 'Supplemental Campaign Mechanics'), (85, 'Running an Adventure'), (46, 'Core Mechanics'), (7, 'Core Materials'), (4, 'Character Creation'), (1, 'Introduction')]
-RANGES = [(3, 8), (9, 9), (46, 96), (158, 159), (183, 183), (190, 205)]
+RANGES = [(3, 8), (9, 9), (46, 96), (158, 159), (183, 189), (190, 205)]
 STOP = {9: 'ASSASSIN'}
 
 def parse(pages):

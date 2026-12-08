@@ -1237,8 +1237,11 @@ function DamageRail({ c, d, play }: { c: Character; d: Derived; play: PlayFn }) 
   const [taken, setTaken] = useState<number | null>(null)
   const hpMax = d.hp?.value ?? 0
   const armorLeft = d.armorScore.value - c.play.armor
-  const hit = taken === null ? undefined : SEVERITY[taken]
-  const lower = taken === null ? undefined : SEVERITY[taken - 1]
+  // Massive damage (SRD p.50, optional): twice the Severe threshold marks 4 HP.
+  const massive = has(c.campaign?.rules, 'core.massive')
+  const bands = massive ? [...SEVERITY, { name: 'Massive', hp: 4 } as const] : SEVERITY
+  const hit = taken === null ? undefined : bands[taken]
+  const lower = taken === null ? undefined : bands[taken - 1]
   const mark = (hp: number, armor: number) => {
     play({ hp: Math.min(hpMax, c.play.hp + hp), armor: c.play.armor + armor })
     setTaken(null)
@@ -1252,15 +1255,24 @@ function DamageRail({ c, d, play }: { c: Character; d: Derived; play: PlayFn }) 
     // biome-ignore lint/a11y/noStaticElementInteractions: Escape closes the prompt from any button in it
     <div className="damage" onKeyDown={(e) => e.key === 'Escape' && setTaken(null)}>
       <div className="thresholds">
-        {SEVERITY.map((s, i) => (
+        {bands.map((s, i) => (
           <span key={s.name} className="th-part">
-            {i > 0 && (
+            {(i === 1 || i === 2) && (
               <Calc
                 className="th-num"
                 lines={working(i === 1 ? d.major : d.severe)}
                 total={(i === 1 ? d.major : d.severe).value}
               >
                 {(i === 1 ? d.major : d.severe).value}
+              </Calc>
+            )}
+            {i === 3 && (
+              <Calc
+                className="th-num"
+                lines={[`${d.severe.value} Severe × 2`]}
+                total={d.severe.value * 2}
+              >
+                {d.severe.value * 2}
               </Calc>
             )}
             <button

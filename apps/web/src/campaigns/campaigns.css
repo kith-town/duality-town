@@ -1505,3 +1505,16 @@ a.camp-empty {
 .camp-section > .pane-head {
   margin-bottom: 0.6rem;
 }
+
+/* The party rests: one button per kind of downtime, each rolling the GM's Fear. */
+.downtime-fear {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+}
+.downtime-fear p {
+  flex-basis: 100%;
+  margin: 0;
+}

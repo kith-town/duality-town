@@ -142,3 +142,24 @@ export function upgrade(c: Campaign): Campaign {
 }
 
 export const clampFear = (n: number) => Math.max(0, Math.min(MAX_FEAR, n))
+
+/**
+ * Fear the GM gains when the party rests (SRD 2.0 p.52) or the story jumps
+ * ahead (p.184): 1d4 on a short rest, 1d4 + the number of PCs on a long rest,
+ * 1d6 per PC across extended downtime.
+ */
+export type Downtime = 'short' | 'long' | 'extended'
+
+export const DOWNTIME: { key: Downtime; label: string; page: number }[] = [
+  { key: 'short', label: 'Short rest', page: 52 },
+  { key: 'long', label: 'Long rest', page: 52 },
+  { key: 'extended', label: 'Extended downtime', page: 184 },
+]
+
+/** The dice the GM rolls for Fear, as notation: "1d4", "1d4+4", "4d6". */
+export function downtimeFear(kind: Downtime, pcs: number): string {
+  const n = Math.max(1, pcs)
+  if (kind === 'short') return '1d4'
+  if (kind === 'long') return `1d4+${n}`
+  return `${n}d6`
+}

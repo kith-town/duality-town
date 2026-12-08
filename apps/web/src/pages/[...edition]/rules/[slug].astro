@@ -34,7 +34,19 @@ const toc = [...rule.body.matchAll(/^### (.+)$/gm)].map((m) => m[1] ?? '')
         <ul class="box-body">{toc.map((t) => <li><a href={`#${anchor(t)}`}>{t.replace(/[*_]/g, '')}</a></li>)}</ul>
       </aside>
     )}
-    <article class="rules-body"><Md text={rule.body} /></article>
+    <article class="rules-body">
+      {/* The loot tables the text points to are the Items and Consumables lists. */}
+      {rule.slug === 'loot' && (
+        <p class="tier-note">
+          The tables:{' '}
+          <a href={`${ref('items')}#core`}>Core Set items</a>,{' '}
+          <a href={`${ref('items')}#additional`}>additional items</a>,{' '}
+          <a href={`${ref('consumables')}#core`}>Core Set consumables</a> and{' '}
+          <a href={`${ref('consumables')}#additional`}>additional consumables</a>.
+        </p>
+      )}
+      <Md text={rule.body} />
+    </article>
   </div>
   <nav class="pager">
     {prev ? <a href={ref('rules', prev.slug)}>← {prev.name}</a> : <span></span>}
