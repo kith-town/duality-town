@@ -1191,6 +1191,10 @@ table.pick tr.on {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: start;
 }
+/* The campaign's other characters (PartyPane.tsx), along the bottom above the notes. */
+.pane[data-pane="party"] {
+  grid-column: 1 / -1;
+}
 .pane {
   display: grid;
   gap: 0.5rem;
@@ -2307,7 +2311,8 @@ table.pick.armor th:nth-child(4) {
   .sheet[data-tab="combat"] .pane:not([data-pane="combat"]),
   .sheet[data-tab="character"] .pane:not([data-pane="character"]),
   .sheet[data-tab="cards"] .pane:not([data-pane="cards"]),
-  .sheet[data-tab="notes"] .pane:not([data-pane="notes"]) {
+  .sheet[data-tab="notes"] .pane:not([data-pane="notes"]),
+  .sheet[data-tab="party"] .pane:not([data-pane="party"]) {
     display: none;
   }
   .opts {
@@ -2963,6 +2968,143 @@ dialog.rest::backdrop {
 .rest-lines li {
   padding-left: 0.5rem;
   border-left: 4px solid var(--gold);
+}
+
+/* Work on a Project, in the rest: below the move's name and Remove. */
+.rest-project {
+  order: 1;
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  padding-left: 1.1rem;
+}
+.rest-project select,
+.rest-project input {
+  min-height: 28px;
+  padding: 0 0.4rem;
+  border: 1.5px solid var(--plum-tint);
+  border-radius: var(--sq, 5px);
+  background: var(--paper-raised);
+  color: inherit;
+  font: inherit;
+  font-size: 0.84rem;
+}
+.rest-project select {
+  max-width: 100%;
+}
+.rest-project small {
+  flex-basis: 100%;
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+.rest-project small.rest-missing {
+  color: #a3261f;
+}
+.rest-project-new,
+.rest-results {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+.rest-project-new > input {
+  flex: 1 1 10rem;
+}
+.proj-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+.proj-size input {
+  width: 3.4rem;
+  text-align: center;
+}
+
+/* Projects on the sheet: each a countdown of boxes ticked as progress is made. */
+.proj-hint {
+  margin: 0 0 0.2rem;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+.proj-list {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.proj {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.15rem 0.5rem;
+  padding: 0.3rem 0.4rem;
+  border: 1.5px solid var(--rule);
+  border-left: 5px solid var(--teal, var(--plum));
+  border-radius: 8px;
+  background: var(--paper-raised);
+}
+.proj.editing {
+  display: block;
+  border-left-color: var(--plum);
+}
+.proj.done {
+  border-left-color: var(--gold);
+  background: var(--tint, var(--paper-sunk));
+}
+.proj-num {
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 999px 8px 8px 999px;
+  background: var(--band);
+  color: var(--gold);
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+}
+.proj-name small {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+.proj-boxes {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.proj-box {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  min-height: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.proj-box:disabled {
+  cursor: default;
+}
+.proj-boxes i {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--frame);
+  border-radius: 3px;
+}
+.proj-boxes i.on {
+  background: var(--band);
+}
+.proj-card .inv-add {
+  margin-top: 0.45rem;
+}
+.proj-form .stat-label {
+  margin-right: 0.15rem;
 }
 
 /* Beastform and the companion. */
@@ -3749,4 +3891,95 @@ dialog.beast-pick {
   min-width: 0;
   white-space: normal;
   overflow-wrap: anywhere;
+}
+/* ---- The party on the sheet (PartyPane.tsx, party.ts) ---- */
+.party-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 0.5rem;
+  align-items: start;
+}
+.party-gifts ul {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.5rem 0.6rem;
+  list-style: none;
+  font-size: 0.8rem;
+}
+.party-gifts li {
+  display: grid;
+  gap: 0.1rem;
+}
+.party-gifts li > span:first-child a {
+  font-weight: 700;
+}
+.party-gifts small,
+.ally-exps-none {
+  color: var(--ink-muted);
+}
+.party-gifts li.off > span:last-child,
+.dice-allies li.off {
+  color: var(--ink-muted);
+}
+/* Found Family: the allies' Experiences, on the card's foot. */
+.ally-exps {
+  display: grid;
+  flex-basis: 100%;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.78rem;
+}
+.ally-exps li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.4rem;
+}
+.ally-exps li > a {
+  font-weight: 700;
+}
+.ally-exps li > span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.ally-exp {
+  padding: 0.05rem 0.4rem;
+  border: 1.5px solid var(--kind-experience, var(--frame));
+  border-radius: 6px;
+  background: var(--paper);
+}
+.ally-exps-none {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.75rem;
+}
+/* After a roll: the allies whose features can still change it. */
+.dice-allies {
+  padding: 0.35rem 0.5rem;
+  border-left: 4px solid var(--teal);
+  background: var(--paper-sunk);
+  font-size: 0.78rem;
+}
+.dice-allies h3 {
+  margin: 0 0 0.2rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.dice-allies ul {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dice-allies li {
+  display: grid;
+}
+.dice-opts .facet small {
+  opacity: 0.75;
 }

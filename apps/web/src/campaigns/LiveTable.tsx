@@ -12,10 +12,11 @@
  */
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { type Character, derive, upgrade } from '../builder/character'
+import { seatCharacters } from '../builder/party'
 import { allCharacters, useCharacters } from '../builder/store'
 import { useSyncStatus as useCharacterSync } from '../builder/sync'
+import { catchUp } from '../builder/useParty'
 import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
-import type { Seat } from '../table/protocol'
 import { forTable, stamp, usePlayerSeat } from '../table/seat'
 import { sendTo, type TableState, useTable } from '../table/socket'
 import {
@@ -29,6 +30,7 @@ import {
   useTables,
 } from '../table/tables'
 import { type Campaign, type PartyMember, uid } from './campaign'
+import { tierOf } from './encounter'
 import { PartyCard } from './PartyCard'
 import { FearTrack, Head } from './parts'
 import { Suggestions } from './SeatSheet'
@@ -42,21 +44,7 @@ export function useCampaignTable(c: Campaign): TableInfo | null {
   return tables.find((t) => t.role === 'gm' && t.campaignId === c.id) ?? null
 }
 
-/** The characters the players brought, by account, read as the Builder reads its own. */
-export function seatCharacters(seats: Seat[] | undefined): Map<string, Character> {
-  const map = new Map<string, Character>()
-  for (const s of seats ?? []) {
-    if (!s.character) continue
-    try {
-      const c = upgrade(s.character as Character)
-      derive(c)
-      map.set(s.accountId, c)
-    } catch {
-      // A body this version cannot read: the player shows by name only.
-    }
-  }
-  return map
-}
+export { seatCharacters }
 
 /** The seats' characters for campaign `c`'s table, while it is open here. */
 export function useSeats(c: Campaign): Map<string, Character> {
@@ -247,6 +235,52 @@ export function InvitePlayers({ c }: { c: Campaign }) {
   )
 }
 
+/**
+ * The GM starts a new session for the whole table: every player's sheet gets
+ * its once-per-session uses back (and a Hope per Luckbringer), applied by the
+ * player's own browser (`builder/sessions.ts`). Today's session goes in the
+ * log unless one is logged already.
+ */
+export function StartSession({ c }: { c: Campaign }) {
+  const info = useCampaignTable(c)
+  const { status, table } = useTable(info?.id ?? null)
+  const [said, setSaid] = useState<string | null>(null)
+  if (!info || !table || table.seats.length === 0) return null
+  const start = () => {
+    if (!sendTo(info.id, { type: 'session' })) {
+      setSaid('Not connected: try again in a moment.')
+      return
+    }
+    const today = new Date().toISOString().slice(0, 10)
+    const last = [...c.sessions].sort((a, b) => b.number - a.number)[0]
+    const number = last && last.date === today ? last.number : (last?.number ?? 0) + 1
+    if (!last || last.date !== today)
+      updateCampaign(c.id, (x) => ({
+        ...x,
+        sessions: [...x.sessions, { id: uid(), number, date: today, title: '', notes: '' }],
+      }))
+    setSaid(`Session ${number} started: once-per-session uses come back on every player's sheet.`)
+  }
+  return (
+    <div className="live-actions start-session">
+      <button
+        type="button"
+        className="btn"
+        disabled={status !== 'live'}
+        title="Refreshes once-per-session uses on every player's sheet"
+        onClick={start}
+      >
+        Start a new session
+      </button>
+      {said && (
+        <span className="live-line" role="status">
+          {said}
+        </span>
+      )}
+    </div>
+  )
+}
+
 /** The GM removes a player from the table (their character leaves with them). */
 export function removeFromTable(c: Campaign, info: TableInfo | null, accountId: string) {
   if (info) void removeSeat(info.id, accountId).catch(() => {})
@@ -266,25 +300,67 @@ export function usePlayers(c: Campaign): Map<string, { name: string; online: boo
 
 /* ------------------------------------------------------------ Players ---- */
 
-/** The campaigns this account plays in, for the campaigns list. */
+/** The campaigns this account plays in, for the campaigns list: cards like the GM's own. */
 export function JoinedTables() {
   const { tables } = useTables()
   const joined = tables.filter((t) => t.role === 'player')
   if (!joined.length) return null
   return (
-    <section className="live-joined" aria-label="Campaigns you play in">
+    <section className="camp-section" aria-label="Campaigns you play in">
       <Head aside={joined.length}>Campaigns you play in</Head>
-      <ul>
+      <div className="camp-grid masonry">
         {joined.map((t) => (
-          <li key={t.id}>
-            <a href={href.table(t.id)}>
-              <b>{t.name || 'Untitled campaign'}</b>
-              <small>GM: {t.gmName}</small>
-            </a>
-          </li>
+          <JoinedCard key={t.id} t={t} />
         ))}
-      </ul>
+      </div>
     </section>
+  )
+}
+
+/**
+ * A campaign this account plays in, drawn as the GM's campaign cards are: the
+ * party's tier, the name and the party, then Fear. It reads the table live,
+ * so Fear and the party are as the GM has them now.
+ */
+function JoinedCard({ t }: { t: TableInfo }) {
+  const { status, table } = useTable(t.id)
+  const gone = status === 'ended' || status === 'refused'
+  const me = table?.you.accountId
+  const chars = seatCharacters(table?.seats)
+  const party = (table?.seats ?? []).map((s) => chars.get(s.accountId)?.name || s.name)
+  const levels = [...chars.values()].map((c) => derive(c).level)
+  const level = levels.length ? Math.round(levels.reduce((a, b) => a + b, 0) / levels.length) : 1
+  const mine = me ? chars.get(me) : undefined
+  const name = table?.name || t.name || 'Untitled campaign'
+  return (
+    <article className="camp-card">
+      <a className="camp-card-head" href={href.table(t.id)}>
+        <span className="pcard-banner">
+          <small>Tier</small>
+          {tierOf(level)}
+        </span>
+        <span className="camp-card-title">
+          <b>{name}</b>
+          <small>{party.length ? party.join(', ') : 'No party yet'}</small>
+        </span>
+      </a>
+      <div className="camp-card-body">
+        {table && <FearTrack value={table.fear} />}
+        <p className="camp-card-line">
+          {gone
+            ? 'You are no longer in this campaign.'
+            : [
+                `GM ${table?.gm.name || t.gmName}`,
+                mine ? `Playing ${mine.name || 'an unnamed character'}` : 'No character assigned',
+              ].join(' · ')}
+        </p>
+      </div>
+      <footer className="camp-card-foot">
+        <a className="mini" href={href.table(t.id)}>
+          Open
+        </a>
+      </footer>
+    </article>
   )
 }
 
@@ -347,6 +423,11 @@ export function TableView({ id }: { id: string }) {
   )
   const live = state.status === 'live'
   const table = state.table
+
+  // A session the GM started: the assigned character starts it too, once.
+  useEffect(() => {
+    if (live && mine && table) catchUp(id, table, mine.id)
+  }, [id, live, mine?.id, table?.session])
 
   const assign = (next: string) => {
     const c = characters.find((x) => x.id === next)

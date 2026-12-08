@@ -83,6 +83,17 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   player can make a read-only link, `#/s/<token>` (`Shared.tsx`), which reads the account's saved
   copy from `/api/shared/<token>` (`server/shares.ts`, table `character_shares`) without the
   player's notes and follows their edits. Stopping or deleting the character ends the link.
+  The party (`party.ts`, `useParty.ts`, `PartyPane.tsx`): signed in, the sheet watches every
+  campaign its player sits at and finds the one its character is assigned to; the other seats'
+  characters (the room never holds notes) become read-only allies. The sheet shows them in a
+  Party pane linked to their campaign sheets; Found Family and a Communion Relic offer their
+  Experiences in the dice tray; `PARTY_FEATURES` lists the allies' features that reach this
+  character (Rally Die, Tag Team cost, rerolls after a roll, Luckbringer, Martial Preparation),
+  each with its SRD page. Nothing writes to an ally's sheet.
+  The GM's "Start a new session" (`StartSession` in `LiveTable.tsx`) raises the room's session
+  count; each player's browser that holds the assigned character starts the session on it once
+  (`sessions.ts`: once-per-session uses back, a Hope per Luckbringer) and keeps the count in
+  `play.sessions`, so a character seeing a table for the first time starts nothing.
 - **Campaigns** (`apps/web/src/campaigns`, served at `/campaigns/`): one React island with
   hash routes: the list (`#/`), a campaign (`#/g/<id>`), an encounter (`#/g/<id>/e/<eid>`) and
   running it (`.../run`). A campaign holds the party (members can link a Builder character in the

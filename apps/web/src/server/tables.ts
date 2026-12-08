@@ -305,10 +305,33 @@ export async function tableSocket(
     me.accountId,
   )
   if (!allowed) return new Response(null, { status: 403 })
+  await wake(sql, id, rooms)
   await bringPending(sql, id, rooms)
   const headers = new Headers(request.headers)
   headers.set(ACCOUNT_HEADER, me.accountId)
   return rooms(id).fetch(new Request(request, { headers }))
+}
+
+/**
+ * The room as the shared database has it, for a table set up there alone: it
+ * opens with the table's name and GM, Fear 0, and every seat in `table_seats`.
+ * A room that is open already is left as it is.
+ */
+export async function wake(sql: Sql, id: string, rooms: TableRooms): Promise<void> {
+  const t = await sql.first<{ owner_id: string; name: string; gm_name: string }>(
+    'select owner_id, name, gm_name from live_tables where id = ?',
+    id,
+  )
+  if (!t) return
+  const seats = await sql.all<{ account_id: string; name: string | null }>(
+    `select s.account_id, a.name from table_seats s join accounts a on a.account_id = s.account_id
+     where s.table_id = ? order by s.joined_at`,
+    id,
+  )
+  await rooms(id).ensure(
+    { id, gm: { accountId: t.owner_id, name: t.gm_name }, name: t.name, fear: 0, countdowns: [] },
+    seats.map((s) => ({ accountId: s.account_id, name: s.name ?? 'Player' })),
+  )
 }
 
 /**

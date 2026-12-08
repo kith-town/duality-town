@@ -50,6 +50,17 @@ export class TableRoom extends DurableObject implements TableRoomApi {
     this.broadcast()
   }
 
+  /**
+   * A table set up in the shared database alone (a one-time fix): the room
+   * opens from it, its players seated, unless it is open already.
+   */
+  ensure(init: Parameters<TableLogic['open']>[0], players: Person[]): void {
+    if (this.logic.isOpen()) return
+    this.logic.open(init)
+    for (const p of players) this.logic.seat(p, Date.now())
+    this.broadcast()
+  }
+
   assign(accountId: string, character: unknown): void {
     if (this.logic.assign(accountId, character)) this.broadcast()
   }

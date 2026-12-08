@@ -1,0 +1,51 @@
+/**
+ * A new session, started by the player or by the GM for the whole campaign.
+ *
+ * Once-per-session uses come back (SRD 2.0 p.52's limits, `rests.ts`), and
+ * each Luckbringer in the party, the character's own included, gives a Hope
+ * (Halfling, SRD p.36). The GM's button raises the campaign's session count
+ * (`TableSnapshot.session`); each player's sheet that sees it rise starts the
+ * session on its own character, once, and remembers the count in
+ * `play.sessions`. A character seeing a table for the first time only
+ * remembers the count, so joining never starts a session.
+ */
+import type { Character, Derived, Play } from './character'
+import { type Ally, giftsFrom, heldFeatures } from './party'
+import { refreshed } from './rests'
+
+/** Who gives this character a Hope at the start of a session: names, one per Luckbringer. */
+export function luckbringers(c: Character, d: Derived, allies: Ally[]): string[] {
+  return [
+    ...(heldFeatures(d).some((f) => f.name === 'Luckbringer') ? [c.name || 'You'] : []),
+    ...giftsFrom(allies)
+      .filter((g) => g.rule.name === 'Luckbringer')
+      .map((g) => g.ally.c.name || g.ally.player),
+  ]
+}
+
+/** What starting a session changes on the sheet. */
+export function newSession(c: Character, d: Derived, allies: Ally[]): Partial<Play> {
+  const luck = luckbringers(c, d, allies)
+  return {
+    used: refreshed(c.play.used ?? [], 'session'),
+    hope: Math.min(d.hopeMax, c.play.hope + luck.length),
+  }
+}
+
+/**
+ * The character after it catches up with table `table`'s session count `n`,
+ * or null when nothing changes.
+ */
+export function catchSession(
+  c: Character,
+  d: Derived,
+  table: string,
+  n: number,
+  allies: Ally[],
+): Character | null {
+  const seen = c.play.sessions?.[table]
+  if (seen !== undefined && seen >= n) return null
+  const sessions = { ...(c.play.sessions ?? {}), [table]: n }
+  if (seen === undefined) return { ...c, play: { ...c.play, sessions } }
+  return { ...c, play: { ...c.play, ...newSession(c, d, allies), sessions } }
+}

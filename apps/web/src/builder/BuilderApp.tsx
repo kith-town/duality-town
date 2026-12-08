@@ -28,6 +28,7 @@ import {
   useRoute,
 } from './store'
 import { type SyncStatus, useSyncStatus } from './sync'
+import { useParty } from './useParty'
 
 export default function BuilderApp({
   examples,
@@ -64,9 +65,15 @@ export default function BuilderApp({
   ) : (
     <>
       {c.campaign?.table && <SeatSync table={c.campaign.table} />}
-      <Sheet key={c.id} c={c} />
+      <OwnSheet key={c.id} c={c} />
     </>
   )
+}
+
+/** The player's own sheet, with the party of the campaign it is assigned to. */
+function OwnSheet({ c }: { c: Character }) {
+  const party = useParty(c.id)
+  return <Sheet c={c} party={party} />
 }
 
 const WHERE: Record<SyncStatus, string> = {

@@ -28,6 +28,7 @@ import {
   JoinedTables,
   JoinView,
   removeFromTable,
+  StartSession,
   TableView,
   useCampaignTable,
   usePlayers,
@@ -167,96 +168,105 @@ function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) 
           </button>
         )}
       </div>
-      <JoinedTables />
-      {campaigns.length === 0 ? (
-        <div className="camp-start">
-          <p>
-            Run a game from one screen: the party, Fear, countdowns, NPCs, a session log, and
-            encounters built with the SRD's Battle Points from its adversaries and environments.
-          </p>
-          <ol className="camp-steps">
-            <li>
-              <b>Start a campaign</b>
-              <span>Name it and set the party's level.</span>
-            </li>
-            <li>
-              <b>Add the party</b>
-              <span>Link characters from the Builder, or add them by name and level.</span>
-            </li>
-            <li>
-              <b>Build an encounter</b>
-              <span>Spend Battle Points on adversaries, then run it with live HP and Stress.</span>
-            </li>
-          </ol>
-          <button type="button" className="btn" onClick={create}>
-            Start a campaign
-          </button>
-        </div>
-      ) : (
-        <div className="camp-grid masonry">
-          {campaigns.map((c) => {
-            const pcs = c.party.map((m) => resolve(m, characters))
-            const running = c.encounters.find((e) => e.status === 'running')
-            const last = [...c.sessions].sort((a, b) => b.number - a.number)[0]
-            return (
-              <article key={c.id} className="camp-card">
-                <a className="camp-card-head" href={href.campaign(c.id)}>
-                  <span className="pcard-banner">
-                    <small>Tier</small>
-                    {partyTier(c, pcs)}
-                  </span>
-                  <span className="camp-card-title">
-                    <b>{c.name || 'Untitled campaign'}</b>
-                    <small>{pcs.length ? pcs.map((p) => p.name).join(', ') : 'No party yet'}</small>
-                  </span>
-                </a>
-                <div className="camp-card-body">
-                  <FearTrack value={c.fear} />
-                  <p className="camp-card-line">
-                    {[
-                      `${c.encounters.length} ${c.encounters.length === 1 ? 'encounter' : 'encounters'}`,
-                      last ? `Session ${last.number}${last.title ? `: ${last.title}` : ''}` : null,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </p>
-                  {running && (
-                    <a className="mini gold" href={href.run(c.id, running.id)}>
-                      Running: {running.name}
-                    </a>
-                  )}
-                </div>
-                <footer className="camp-card-foot">
-                  <a className="mini" href={href.campaign(c.id)}>
-                    Open
+      <section className="camp-section" aria-label="Campaigns you GM">
+        <Head aside={campaigns.length || undefined}>Campaigns you GM</Head>
+        {campaigns.length === 0 ? (
+          <div className="camp-start">
+            <p>
+              Run a game from one screen: the party, Fear, countdowns, NPCs, a session log, and
+              encounters built with the SRD's Battle Points from its adversaries and environments.
+            </p>
+            <ol className="camp-steps">
+              <li>
+                <b>Start a campaign</b>
+                <span>Name it and set the party's level.</span>
+              </li>
+              <li>
+                <b>Add the party</b>
+                <span>Link characters from the Builder, or add them by name and level.</span>
+              </li>
+              <li>
+                <b>Build an encounter</b>
+                <span>
+                  Spend Battle Points on adversaries, then run it with live HP and Stress.
+                </span>
+              </li>
+            </ol>
+            <button type="button" className="btn" onClick={create}>
+              Start a campaign
+            </button>
+          </div>
+        ) : (
+          <div className="camp-grid masonry">
+            {campaigns.map((c) => {
+              const pcs = c.party.map((m) => resolve(m, characters))
+              const running = c.encounters.find((e) => e.status === 'running')
+              const last = [...c.sessions].sort((a, b) => b.number - a.number)[0]
+              return (
+                <article key={c.id} className="camp-card">
+                  <a className="camp-card-head" href={href.campaign(c.id)}>
+                    <span className="pcard-banner">
+                      <small>Tier</small>
+                      {partyTier(c, pcs)}
+                    </span>
+                    <span className="camp-card-title">
+                      <b>{c.name || 'Untitled campaign'}</b>
+                      <small>
+                        {pcs.length ? pcs.map((p) => p.name).join(', ') : 'No party yet'}
+                      </small>
+                    </span>
                   </a>
-                  <button
-                    type="button"
-                    className="mini"
-                    onClick={() => download(fileName(c.name || 'campaign'), exportCampaigns([c]))}
-                    title="Save this campaign to a JSON file"
-                  >
-                    Export
-                  </button>
-                  {confirm === c.id ? (
+                  <div className="camp-card-body">
+                    <FearTrack value={c.fear} />
+                    <p className="camp-card-line">
+                      {[
+                        `${c.encounters.length} ${c.encounters.length === 1 ? 'encounter' : 'encounters'}`,
+                        last
+                          ? `Session ${last.number}${last.title ? `: ${last.title}` : ''}`
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </p>
+                    {running && (
+                      <a className="mini gold" href={href.run(c.id, running.id)}>
+                        Running: {running.name}
+                      </a>
+                    )}
+                  </div>
+                  <footer className="camp-card-foot">
+                    <a className="mini" href={href.campaign(c.id)}>
+                      Open
+                    </a>
                     <button
                       type="button"
-                      className="mini danger"
-                      onClick={() => deleteCampaign(c.id)}
+                      className="mini"
+                      onClick={() => download(fileName(c.name || 'campaign'), exportCampaigns([c]))}
+                      title="Save this campaign to a JSON file"
                     >
-                      Delete for good
+                      Export
                     </button>
-                  ) : (
-                    <button type="button" className="mini" onClick={() => setConfirm(c.id)}>
-                      Delete
-                    </button>
-                  )}
-                </footer>
-              </article>
-            )
-          })}
-        </div>
-      )}
+                    {confirm === c.id ? (
+                      <button
+                        type="button"
+                        className="mini danger"
+                        onClick={() => deleteCampaign(c.id)}
+                      >
+                        Delete for good
+                      </button>
+                    ) : (
+                      <button type="button" className="mini" onClick={() => setConfirm(c.id)}>
+                        Delete
+                      </button>
+                    )}
+                  </footer>
+                </article>
+              )
+            })}
+          </div>
+        )}
+      </section>
+      <JoinedTables />
     </div>
   )
 }
@@ -387,6 +397,7 @@ function Dashboard({ c }: { c: Campaign }) {
           )}
 
           <Head aside={c.sessions.length || undefined}>Sessions</Head>
+          <StartSession c={c} />
           <Sessions c={c} />
         </section>
 

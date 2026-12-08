@@ -12,6 +12,7 @@ import communitiesJson from 'daggerheart-reference/data/communities.json'
 import consumablesJson from 'daggerheart-reference/data/consumables.json'
 import domainCardsJson from 'daggerheart-reference/data/domain-cards.json'
 import domainsJson from 'daggerheart-reference/data/domains.json'
+import itemsJson from 'daggerheart-reference/data/items.json'
 import subclassesJson from 'daggerheart-reference/data/subclasses.json'
 import transformationsJson from 'daggerheart-reference/data/transformations.json'
 import weaponsJson from 'daggerheart-reference/data/weapons.json'
@@ -40,9 +41,14 @@ export const DOMAIN_GLOSS: Record<string, string> = Object.fromEntries(
     x.description.match(/^.*?\.(\*\*)?(?=\s|$)/)?.[0] ?? '',
   ]),
 )
-const consumable = (slug: string) =>
-  (consumablesJson as unknown as { slug: string; text: string }[]).find((x) => x.slug === slug)
-    ?.text ?? ''
+/** Loot and consumables (SRD p.76-81), by name and rules text. */
+export const ITEMS = itemsJson as unknown as { slug: string; name: string; text: string }[]
+export const CONSUMABLES = consumablesJson as unknown as {
+  slug: string
+  name: string
+  text: string
+}[]
+const consumable = (slug: string) => CONSUMABLES.find((x) => x.slug === slug)?.text ?? ''
 /** What each starting potion does, in the SRD's words. */
 export const POTION_RULE = {
   health: consumable('minor-health-potion'),

@@ -37,6 +37,9 @@ import {
 } from './character'
 import { DiceButton, DiceTray, type RollAsk, useRollLog } from './Dice'
 import { Calc, cap, HandCard, Mark, Md, PlayCard, Track, working } from './marks'
+import { AllyExperiences, PartyPane } from './PartyPane'
+import { Projects } from './ProjectsCard'
+import type { Party } from './party'
 import { RestDialog, Uses } from './Rest'
 import { hasRulesPanel, RulesPanel } from './RulesPanel'
 import { limitsIn } from './rests'
@@ -49,6 +52,7 @@ const TABS = [
   ['character', 'Character'],
   ['cards', 'Cards'],
   ['notes', 'Notes'],
+  ['party', 'Party'],
 ] as const
 type Tab = (typeof TABS)[number][0]
 
@@ -87,6 +91,7 @@ const MARKED = [
   'counters',
   'scars',
   'rules',
+  'projects',
 ] as const
 type Marks = Pick<Play, (typeof MARKED)[number]>
 const marksOf = (p: Play): Marks =>
@@ -97,9 +102,19 @@ const marksOf = (p: Play): Marks =>
  * reads as it does for the owner, but nothing can be marked or changed, and
  * the owner's own controls (rest, level up, edit, dice) are not there.
  */
-export default function Sheet({ c, readOnly = false }: { c: Character; readOnly?: boolean }) {
+export default function Sheet({
+  c,
+  readOnly = false,
+  party = null,
+}: {
+  c: Character
+  readOnly?: boolean
+  /** The other characters in the campaign this one is assigned to (`party.ts`). */
+  party?: Party | null
+}) {
   const d = derive(c)
   const [tab, setTab] = useState<Tab>('combat')
+  const tabs = party ? TABS : TABS.filter(([id]) => id !== 'party')
   const [undo, setUndo] = useState<Marks | null>(null)
   /** What the dice tray has been asked to roll. */
   const [ask, setAsk] = useState<RollAsk | null>(null)
@@ -604,7 +619,7 @@ export default function Sheet({ c, readOnly = false }: { c: Character; readOnly?
       </fieldset>
 
       <div className="sheet-tabs" role="tablist" aria-label="Sheet sections">
-        {TABS.map(([id, label]) => (
+        {tabs.map(([id, label]) => (
           <button
             key={id}
             type="button"
@@ -616,10 +631,10 @@ export default function Sheet({ c, readOnly = false }: { c: Character; readOnly?
             onKeyDown={(e) => {
               const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
               if (!step) return
-              const i = (TABS.findIndex(([x]) => x === tab) + step + TABS.length) % TABS.length
-              setTab(TABS[i]?.[0] ?? 'combat')
-              const tabs = e.currentTarget.parentElement?.children
-              ;(tabs?.[i] as HTMLElement | undefined)?.focus()
+              const i = (tabs.findIndex(([x]) => x === tab) + step + tabs.length) % tabs.length
+              setTab(tabs[i]?.[0] ?? 'combat')
+              const buttons = e.currentTarget.parentElement?.children
+              ;(buttons?.[i] as HTMLElement | undefined)?.focus()
             }}
           >
             {label}
@@ -957,6 +972,11 @@ export default function Sheet({ c, readOnly = false }: { c: Character; readOnly?
                 list={d.community.features}
                 owner="community"
                 {...deal}
+                extra={(a) =>
+                  a.name === 'Found Family' ? (
+                    <AllyExperiences party={party} readOnly={readOnly} />
+                  ) : undefined
+                }
                 look={() => ({
                   color: 'var(--kind-heritage)',
                   glyph: 'community',
@@ -1116,7 +1136,10 @@ export default function Sheet({ c, readOnly = false }: { c: Character; readOnly?
             </section>
           )}
 
+          {party && <PartyPane party={party} />}
+
           <section className="pane" id="pane-notes" data-pane="notes" aria-label="Story and notes">
+            <Projects list={c.play.projects ?? []} play={play} readOnly={readOnly} />
             <ECard kind="gear" type="Background">
               <Answers questions={d.cls?.backgroundQuestions} answers={c.background} />
             </ECard>
@@ -1148,9 +1171,12 @@ export default function Sheet({ c, readOnly = false }: { c: Character; readOnly?
           open={diceOpen}
           setOpen={setDiceOpen}
           rolls={rolls}
+          party={party}
         />
       )}
-      {resting && <RestDialog c={c} d={d} mark={play} close={() => setResting(false)} />}
+      {resting && (
+        <RestDialog c={c} d={d} mark={play} close={() => setResting(false)} party={party} />
+      )}
       {sharing && <ShareDialog c={c} close={() => setSharing(false)} />}
     </div>
   )

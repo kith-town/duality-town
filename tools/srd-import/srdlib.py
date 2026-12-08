@@ -93,8 +93,19 @@ def load(pdf_path):
         pages.append(lines)
     return pages
 
+def _wrap(text, mark):
+    """Mark the core of text, keeping its outer whitespace outside the marks."""
+    core = text.strip()
+    if not core or not mark:
+        return text
+    lead = text[: len(text) - len(text.lstrip())]
+    trail = text[len(text.rstrip()):]
+    return lead + mark + core + mark + trail
+
 def render(runs) -> str:
-    """Runs to Markdown with **bold** and *italic*, merging neighbours of one style."""
+    """Runs to Markdown with **bold** and *italic*, merging neighbours of one style.
+    Neighbours that share italic (or bold) nest inside one outer mark, so an italic run
+    against a bold-italic one gives "*a **b**:*", never the unclosable "***b****:*"."""
     merged = []
     for r in runs:
         if merged and (merged[-1][1], merged[-1][2]) == (r.bold, r.ital):
@@ -103,16 +114,43 @@ def render(runs) -> str:
             merged[-1][0] += r.text
         else:
             merged.append([r.text, r.bold, r.ital])
-    out = ''
-    for text, b, i in merged:
-        core = text.strip()
-        if not core:
+    for k, m in enumerate(merged):
+        # a mark around punctuation alone ("Fear*.*") cannot open: leave the punctuation plain
+        if m[0].strip() and not re.search(r'\w', m[0]):
+            m[1] = m[2] = False
+        # "**weapon.**Then": the PDF drops the space after a styled sentence end, and a mark
+        # closing after punctuation must be followed by a space or punctuation to close
+        if (m[1] or m[2]) and k + 1 < len(merged) and re.search(r'[.,;:!?]$', m[0]) and re.match(r'\w', merged[k + 1][0]):
+            m[0] += ' '
+    # re-merge neighbours made one style by the punctuation rule
+    flat = []
+    for m in merged:
+        if flat and (flat[-1][1], flat[-1][2]) == (m[1], m[2]):
+            flat[-1][0] += m[0]
+        else:
+            flat.append(m)
+    merged = flat
+    out, k = '', 0
+    while k < len(merged):
+        text, b, i = merged[k]
+        if not text.strip():
             out += text
+            k += 1
             continue
-        lead = text[: len(text) - len(text.lstrip())]
-        trail = text[len(text.rstrip()):]
-        mark = '***' if b and i else '**' if b else '*' if i else ''
-        out += lead + mark + core + mark + trail
+        # the outer style: italic if this run is italic, else bold
+        attr, outer, inner = (2, '*', '**') if i else (1, '**', '*') if b else (0, '', '')
+        j = k + 1
+        if attr:
+            while j < len(merged) and merged[j][attr]:
+                j += 1
+        span = merged[k:j]
+        if len(span) == 1:
+            out += _wrap(text, '***' if b and i else outer)
+        else:
+            other = 3 - attr  # the attribute not shared by the span
+            body = ''.join(_wrap(m[0], inner if m[other] else '') for m in span)
+            out += _wrap(body, outer)
+        k = j
     out = re.sub(r'[  ]+', ' ', out).strip()
     return out
 
@@ -129,7 +167,7 @@ def join_runs(lines):
         runs.extend(Run(r.text, r.bold, r.ital, r.font, r.size) for r in l.runs)
     return runs
 
-BULLET = re.compile(r'^\s*[•◦▪●]\s*')
+BULLET = re.compile(r'^\s*[•◦▪●→]\s*')
 
 def is_label_start(line):
     """A paragraph that opens with a bold-italic label ("Name:" or "Name - Kind:")."""
@@ -146,8 +184,12 @@ def paragraphs(lines, gap=3.5):
     for l in lines:
         if cur:
             p = cur[-1]
-            if BULLET.match(l.text) or is_label_start(l) or l.kind != 'P' or p.kind != 'P':
+            if BULLET.match(l.text) or l.kind != 'P' or p.kind != 'P':
                 new = True
+            elif is_label_start(l):
+                # a bullet whose bold-italic label wraps: the next line sits at the bullet's text indent
+                new = not (BULLET.match(cur[0].text) and l.page == p.page and -3 <= l.y0 - p.y1 <= gap
+                           and l.x0 > cur[0].x0 + 1 and not p.text.rstrip().endswith(('.', ':')))
             elif BULLET.match(cur[0].text) and l.page == p.page and l.y0 > p.y0 and cur[0].x0 - 10 < l.x0 < cur[0].x0 - 1:
                 new = True  # back out to the margin after a bullet: a new paragraph, not a wrapped bullet
             elif all_ital(l) and not all_ital(p) and p.text.rstrip().endswith(('.', '?', '!', ')')):

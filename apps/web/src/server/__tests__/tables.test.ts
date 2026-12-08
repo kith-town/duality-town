@@ -60,6 +60,12 @@ function world() {
     seat: async (p) => logic(id).seat(p, 1),
     unseat: async (a) => logic(id).unseat(a),
     assign: async (a, c) => logic(id).assign(a, c),
+    ensure: async (init, players) => {
+      const l = logic(id)
+      if (l.isOpen()) return
+      l.open(init)
+      for (const p of players) l.seat(p, 1)
+    },
     close: async () => {
       closed.push(id)
       logic(id).wipe()
@@ -231,6 +237,15 @@ describe('a table room', () => {
   }
   const character = { id: 'c1', version: 1, name: 'Ash', play: { hp: 1 } }
 
+  it('counts the sessions the GM starts; a player cannot start one', () => {
+    const room = opened()
+    expect(room.snapshot('rae', new Set())?.session).toBe(0)
+    expect(room.apply('gm', { type: 'session' })).toBe('changed')
+    expect(room.apply('rae', { type: 'session' })).toBe('refused')
+    expect(room.apply('gm', { type: 'session' })).toBe('changed')
+    expect(room.snapshot('rae', new Set())?.session).toBe(2)
+  })
+
   it('lets the GM set the name, Fear and countdowns, and nobody else', () => {
     const room = opened()
     expect(room.apply('gm', { type: 'fear', fear: 5 })).toBe('changed')
@@ -378,6 +393,18 @@ describe('what a socket may say', () => {
     expect(read({ type: 'suggest', to: 'rae', marks: { hp: -1 } })).toBeNull()
     expect(read({ type: 'suggest', to: 'rae', conditions: ['Asleep'] })).toBeNull()
     expect(read({ type: 'resolve', id: 's1' })).toEqual({ type: 'resolve', id: 's1' })
+  })
+  it('takes a suggested project countdown, and refuses one out of bounds', () => {
+    const p = { id: 'p1', name: 'Mend the bridge', start: 6, value: 4, roll: true }
+    expect(read({ type: 'suggest', to: 'rae', projects: [p] })).toEqual({
+      type: 'suggest',
+      to: 'rae',
+      projects: [p],
+    })
+    expect(read({ type: 'suggest', to: 'rae', projects: [] })).toBeNull()
+    expect(read({ type: 'suggest', to: 'rae', projects: [{ ...p, value: 7 }] })).toBeNull()
+    expect(read({ type: 'suggest', to: 'rae', projects: [{ ...p, start: 0 }] })).toBeNull()
+    expect(read({ type: 'suggest', to: 'rae', projects: [{ ...p, roll: 'yes' }] })).toBeNull()
     expect(read({ type: 'resolve' })).toBeNull()
   })
 })
@@ -426,5 +453,28 @@ describe('a character waiting for a seat', () => {
     })
     expect(l.assign(RAE.accountId, { id: 'x' })).toBe(false)
     expect(l.assign(GM.accountId, { id: 'x' })).toBe(false)
+  })
+})
+
+describe('a table set up in the database alone', () => {
+  it('opens its room at the first socket, with its seats, and leaves an open room alone', async () => {
+    const { sql, socket, logic } = world()
+    sql.sqlite
+      .query(
+        `insert into live_tables (id, owner_id, campaign_id, invite, name, gm_name, created_at)
+         values ('tablenad1', ?, 'camp9', 'invite-nor-any-drop-1', 'Nor Any Drop', 'Morgan', 0)`,
+      )
+      .run(GM.accountId)
+    sql.sqlite
+      .query("insert into table_seats (table_id, account_id, joined_at) values ('tablenad1', ?, 1)")
+      .run(RAE.accountId)
+    expect(logic('tablenad1').isOpen()).toBe(false)
+    await socket(RAE, 'tablenad1')
+    const snap = logic('tablenad1').snapshot(GM.accountId, new Set())
+    expect(snap?.name).toBe('Nor Any Drop')
+    expect(snap?.seats.map((s) => s.accountId)).toEqual([RAE.accountId])
+    logic('tablenad1').apply(GM.accountId, { type: 'fear', fear: 5 })
+    await socket(GM, 'tablenad1')
+    expect(logic('tablenad1').snapshot(GM.accountId, new Set())?.fear).toBe(5)
   })
 })

@@ -51,6 +51,7 @@ export type TableRoomApi = {
   seat(player: Person): void
   unseat(accountId: string): void
   assign(accountId: string, character: unknown): void
+  ensure(init: Parameters<TableLogic['open']>[0], players: Person[]): void
   close(): Promise<void>
 }
 
@@ -61,6 +62,8 @@ type Meta = {
   countdowns: Countdown[]
   rules: Rules
   gm: Person
+  /** Sessions the GM has started at this table. */
+  session: number
 }
 
 /** What `apply` did with a message: changed the table, or refused it. */
@@ -213,6 +216,7 @@ export class TableLogic {
     if (m.type === 'name') this.set('name', m.name)
     else if (m.type === 'fear') this.set('fear', m.fear)
     else if (m.type === 'rules') this.set('rules', m.rules)
+    else if (m.type === 'session') this.set('session', (this.get('session') ?? 0) + 1)
     else this.set('countdowns', m.countdowns)
     return 'changed'
   }
@@ -260,6 +264,7 @@ export class TableLogic {
       gm: { ...gm, online: online.has(gm.accountId) },
       seats,
       suggestions,
+      session: this.get('session') ?? 0,
       you: { accountId: you, role },
     }
   }
