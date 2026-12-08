@@ -34,13 +34,33 @@ function accountOf(row: AccountRow): Account {
 /** How long a session lasts; one used in its second half is renewed for as long again. */
 export const SESSION_MS = 30 * 24 * 60 * 60 * 1000
 
-/** The id of the account this sign-in signs in to, or `null` for its first. */
-export async function accountIdOf(sql: Sql, discordId: string): Promise<string | null> {
+/**
+ * An account made ahead for someone who has not signed in yet, so their
+ * characters and seats wait for them: its `discord_id` is this, with their
+ * Discord username, until their first sign-in takes it over.
+ */
+export const waitingFor = (username: string) => `pending:${username.trim().toLowerCase()}`
+
+/**
+ * The id of the account this sign-in signs in to, or `null` for its first.
+ * A first sign-in takes over the account made ahead under its Discord
+ * username (Discord usernames are unique), if there is one.
+ */
+export async function accountIdOf(
+  sql: Sql,
+  discordId: string,
+  username?: string,
+): Promise<string | null> {
   const row = await sql.first<{ account_id: string }>(
     'select account_id from accounts where discord_id = ?',
     discordId,
   )
-  return row?.account_id ?? null
+  if (row || !username) return row?.account_id ?? null
+  const ahead = await sql.first<{ account_id: string }>(
+    'select account_id from accounts where discord_id = ?',
+    waitingFor(username),
+  )
+  return ahead?.account_id ?? null
 }
 
 /** Saves the account under its id, its profile refreshed from the sign-in. */

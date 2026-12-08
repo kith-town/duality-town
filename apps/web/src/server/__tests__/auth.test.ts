@@ -3,7 +3,7 @@ import type { SessionAnswer } from '../../lib/auth/paths'
 import { AUTH_PATHS } from '../../lib/auth/paths'
 import type { AuthDeps } from '../auth/index'
 import { discordAvatar, handleAuth, identityOf } from '../auth/index'
-import { SESSION_MS } from '../auth/store'
+import { SESSION_MS, waitingFor } from '../auth/store'
 import { handleCharacters } from '../characters'
 import { memoryStore } from './bucket'
 import { testSql } from './db'
@@ -206,5 +206,35 @@ describe('discordAvatar', () => {
     expect(discordAvatar({ id: '80351110224678912', username: 'a' })).toMatch(
       /embed\/avatars\/\d\.png$/,
     )
+  })
+})
+
+describe('an account made ahead', () => {
+  it('is taken over by the first sign-in with its Discord username, and only by it', async () => {
+    const d = deps()
+    const sqlite = (d.sql as unknown as { sqlite: import('bun:sqlite').Database }).sqlite
+    sqlite
+      .query(
+        `insert into accounts (account_id, discord_id, name, created_at, updated_at)
+         values ('acct-ahead', ?, 'rae', 0, 0)`,
+      )
+      .run(waitingFor('Rae'))
+    sqlite
+      .query(
+        "insert into characters (account_id, id, body, updated_at) values ('acct-ahead', 'cal1', '{}', 1)",
+      )
+      .run()
+    const session = await signedIn(d)
+    const me = await identityOf(get('/', session), d.sql)
+    expect(me?.accountId).toBe('acct-ahead')
+    const row = sqlite
+      .query("select discord_id, name from accounts where account_id = 'acct-ahead'")
+      .get()
+    expect(row).toEqual({ discord_id: '80351110224678912', name: 'Rae Voss' })
+
+    // Someone else signing in after makes their own account.
+    discordUser = { id: '999', username: 'kit', avatar: null }
+    const other = await identityOf(get('/', await signedIn(d)), d.sql)
+    expect(other?.accountId).not.toBe('acct-ahead')
   })
 })
