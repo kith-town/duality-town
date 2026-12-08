@@ -29,7 +29,7 @@
         "text": "A Young Dryad, two Sylvan Soldiers, and a number of Minor Treants equal to the number of PCs appear to confront the party for their intrusion.\n\n*What are the grove guardians concealing? What threat to the forest could the PCs confront to appease the Dryad?*"
       },
       {
-        "name": "Defi ler",
+        "name": "Defiler",
         "kind": "action",
         "text": "**Spend a Fear** to summon a Minor Chaos Elemental drawn to the echoes of violence and discord. They appear within Far range of a chosen PC and immediately take the spotlight.\n\n*What color does the grass turn as the elemental appears? How does the chaos warp insects and small wildlife within the grove?*"
       }
@@ -67,7 +67,7 @@
       {
         "name": "Impending Collapse",
         "kind": "reaction",
-        "text": "*Countdown (2).* The first time the PCs roll with Fear, describe how the ground subtly vibrates as rocks shift overhead and activate the countdown. It ticks down when a PC rolls with Fear. When it triggers, each PC must succeed on an Agility Reaction Roll or take **1d8+3** physical damage and become temporarily *Restrained* by the rubble.\n\n*What other signs of instability does the mine offer the party? What new dangers does the tunnel system’s new confi guration expose the party to?*"
+        "text": "*Countdown (2).* The first time the PCs roll with Fear, describe how the ground subtly vibrates as rocks shift overhead and activate the countdown. It ticks down when a PC rolls with Fear. When it triggers, each PC must succeed on an Agility Reaction Roll or take **1d8+3** physical damage and become temporarily *Restrained* by the rubble.\n\n*What other signs of instability does the mine offer the party? What new dangers does the tunnel system’s new configuration expose the party to?*"
       }
     ]
   },
@@ -140,7 +140,7 @@
       {
         "name": "Cabinet of Curiosities",
         "kind": "passive",
-        "text": "The workshop’s shelves, cupboards, and tables are cluttered with macabre bric-a-brac, including body parts in jars of formaldehyde and bloody surgical implements. Once per scene, a PC can make an Instinct Roll to look for something useful in the chaos.\n\n*What was the alchemist studying? What smell overwhelms you as you shuffl e through their things?*"
+        "text": "The workshop’s shelves, cupboards, and tables are cluttered with macabre bric-a-brac, including body parts in jars of formaldehyde and bloody surgical implements. Once per scene, a PC can make an Instinct Roll to look for something useful in the chaos.\n\n*What was the alchemist studying? What smell overwhelms you as you shuffle through their things?*"
       },
       {
         "name": "Strange Machinery",
@@ -279,7 +279,7 @@
       {
         "name": "Hallowed Ground",
         "kind": "passive",
-        "text": "At the center of the graveyard is a seemingly undisturbed chapel. On a successful Instinct Roll, a PC can discover this structure is sanctifi ed against the cemetery’s denizens. While inside the chapel, the PCs have advantage on action rolls to fight or drive off spirits and undead.\n\n*Who sanctifi ed this place, and what happened to them? What holy relics can be found here?*"
+        "text": "At the center of the graveyard is a seemingly undisturbed chapel. On a successful Instinct Roll, a PC can discover this structure is sanctified against the cemetery’s denizens. While inside the chapel, the PCs have advantage on action rolls to fight or drive off spirits and undead.\n\n*Who sanctified this place, and what happened to them? What holy relics can be found here?*"
       },
       {
         "name": "Misty Miasma",
@@ -330,7 +330,7 @@
       {
         "name": "Last Call",
         "kind": "reaction",
-        "text": "After a long night, the partygoers start fi ltering out. When the feast concludes, all PCs who participated in the festivities clear all Stress and gain a Hope. Additionally, each *Honored Guest* clears all HP and gains an additional Hope, then clears the condition. Each PC who overindulged must succeed on a Strength Reaction Roll or become *Hungover* until their next rest. While *Hungover*, a PC gains a −1 penalty to action rolls.\n\n*What crazy stories do the PCs share with one another as they leave the party? Who do the PCs see unexpectedly canoodling afterward?*"
+        "text": "After a long night, the partygoers start filtering out. When the feast concludes, all PCs who participated in the festivities clear all Stress and gain a Hope. Additionally, each *Honored Guest* clears all HP and gains an additional Hope, then clears the condition. Each PC who overindulged must succeed on a Strength Reaction Roll or become *Hungover* until their next rest. While *Hungover*, a PC gains a −1 penalty to action rolls.\n\n*What crazy stories do the PCs share with one another as they leave the party? Who do the PCs see unexpectedly canoodling afterward?*"
       }
     ]
   },
@@ -351,12 +351,12 @@
       {
         "name": "Bodyguards",
         "kind": "passive",
-        "text": "The PCs must protect an NPC (their “Charge”) long enough for the Charge to complete a task, such as fi nishing a magical ritual or repairing a mechanical device. At the start of the scene, activate a Task Countdown with a value equal to the number of PCs in the scene. It ticks down when the PCs defeat a wave of adversaries. When it triggers, the Charge completes their task.\n\n*Who are the PCs protecting, and what is the Charge trying to do? Who wants to stop them? What will happen if the Charge isn’t able to complete their task?*"
+        "text": "The PCs must protect an NPC (their “Charge”) long enough for the Charge to complete a task, such as finishing a magical ritual or repairing a mechanical device. At the start of the scene, activate a Task Countdown with a value equal to the number of PCs in the scene. It ticks down when the PCs defeat a wave of adversaries. When it triggers, the Charge completes their task.\n\n*Who are the PCs protecting, and what is the Charge trying to do? Who wants to stop them? What will happen if the Charge isn’t able to complete their task?*"
       },
       {
         "name": "“I Must Not Fail!”",
         "kind": "passive",
-        "text": "When the first wave of adversaries appears, place a Resolve Countdown next to the Charge with a value equal to the number of PCs in the scene. When an adversary makes an attack against the Charge, the attack automatically succeeds and ticks down the Resolve Countdown. When it triggers, the Charge either fl ees, dies, or becomes incapacitated.\n\n*Why is this task so important to the Charge? What has the power to break their resolve?*"
+        "text": "When the first wave of adversaries appears, place a Resolve Countdown next to the Charge with a value equal to the number of PCs in the scene. When an adversary makes an attack against the Charge, the attack automatically succeeds and ticks down the Resolve Countdown. When it triggers, the Charge either flees, dies, or becomes incapacitated.\n\n*Why is this task so important to the Charge? What has the power to break their resolve?*"
       },
       {
         "name": "Swarming Multitudes",
@@ -572,7 +572,7 @@
       {
         "name": "R&R",
         "kind": "passive",
-        "text": "The party fi nds themselves in a location where the concerns and conflicts of the outside world melt away. When the PCs rest here, they gain an additional downtime move, the GM doesn’t gain Fear, and no long-term countdowns advance.\n\n*What’s so relaxing about this place? Does it remind you of somewhere you’ve been before?*"
+        "text": "The party finds themselves in a location where the concerns and conflicts of the outside world melt away. When the PCs rest here, they gain an additional downtime move, the GM doesn’t gain Fear, and no long-term countdowns advance.\n\n*What’s so relaxing about this place? Does it remind you of somewhere you’ve been before?*"
       },
       {
         "name": "“Our Story So Far…”",
@@ -762,7 +762,7 @@
       {
         "name": "Ghostly Form",
         "kind": "passive",
-        "text": "Adversaries who appear here are of a ghostly form. They have resistance to physical damage and can **mark a Stress** to move up to Close range through solid objects.\n\n*What injuries to their physical form speak to their cause of death? What unfulfi lled purpose holds them in the Mortal Plane?*"
+        "text": "Adversaries who appear here are of a ghostly form. They have resistance to physical damage and can **mark a Stress** to move up to Close range through solid objects.\n\n*What injuries to their physical form speak to their cause of death? What unfulfilled purpose holds them in the Mortal Plane?*"
       },
       {
         "name": "Dead Ends",
@@ -832,9 +832,9 @@
         "text": "Prior to the Heist, each PC has the opportunity to gather a key piece of information, surveil the location, or acquire a helpful tool or resource. Give each player the opportunity to describe one obstacle they expect to encounter and how they set themselves up to overcome it, then have them make an action roll. On a success, they get the information or asset they sought. On a success with Fear, it’s less useful than they expected (for example, they discover the location of a hidden access point but learn that breaching it will likely be difficult and noisy).\n\n*How does the PC gain this advantage? Do they go it alone or ask for help? What unforeseen complications arise during the heist itself?*"
       },
       {
-        "name": "Infi ltration",
+        "name": "Infiltration",
         "kind": "passive",
-        "text": "Establish the goal of the Heist and start two dynamic countdowns: a Progress Countdown (12) to represent the party’s work toward their goal and a Consequence Countdown (10) to represent the rising risk of discovery and capture. Advance both according to the Dynamic Countdown Advancement table as the PCs make action rolls to complete the Heist. If the Progress Countdown triggers first, spotlight this environment to use the “Exfi ltration” feature. If the Consequence Countdown triggers first, gain **1d4** Fear, spotlight this environment, and use the “Sound the Alarm” feature.\n\n*What is the party going after, and where is it located? What unexpected obstacles will they encounter? What happens if the party gets caught?*"
+        "text": "Establish the goal of the Heist and start two dynamic countdowns: a Progress Countdown (12) to represent the party’s work toward their goal and a Consequence Countdown (10) to represent the rising risk of discovery and capture. Advance both according to the Dynamic Countdown Advancement table as the PCs make action rolls to complete the Heist. If the Progress Countdown triggers first, spotlight this environment to use the “Exfiltration” feature. If the Consequence Countdown triggers first, gain **1d4** Fear, spotlight this environment, and use the “Sound the Alarm” feature.\n\n*What is the party going after, and where is it located? What unexpected obstacles will they encounter? What happens if the party gets caught?*"
       },
       {
         "name": "Saw This Coming",
@@ -842,7 +842,7 @@
         "text": "Once per session, a PC can spend a Hope to explain how they prepared for the current situation and reveal a key piece of information (such as the location of a hidden passage or the password to a restricted area) or produce a helpful item (such as a cultist’s uniform left unattended or a common consumable hidden in their boot).\n\n*What did the PC prepare in advance? How did they know they’d need it? What did it cost them to set up, or whom do they owe a favor to?*"
       },
       {
-        "name": "Exfi ltration",
+        "name": "Exfiltration",
         "kind": "reaction",
         "text": "When the Progress Countdown triggers, the party acquires the object of the Heist and must succeed on a group action roll to escape without capture. On a failure, each PC takes **2d12** direct physical damage and must mark a Stress.\n\n*What makes getting out even more dangerous than getting in? What unforeseen developments stymie the party’s original escape plan?*"
       },
@@ -1003,7 +1003,7 @@
       {
         "name": "Sandstorm",
         "kind": "action",
-        "text": "**Spend a Fear** to summon a sandstorm that disorients and harries travelers. Each PC takes **2d6+3** physical damage. Until the sandstorm dissipates, a PC who makes an action roll must succeed on an Agility Reaction Roll to avoid the swirl of rocks and debris or take **2d6+3** physical damage.\n\n*What do the dwellers of this desert wear to weather the sandstorms? How are the dwelling places the party fi nds here designed to withstand the winds?*"
+        "text": "**Spend a Fear** to summon a sandstorm that disorients and harries travelers. Each PC takes **2d6+3** physical damage. Until the sandstorm dissipates, a PC who makes an action roll must succeed on an Agility Reaction Roll to avoid the swirl of rocks and debris or take **2d6+3** physical damage.\n\n*What do the dwellers of this desert wear to weather the sandstorms? How are the dwelling places the party finds here designed to withstand the winds?*"
       }
     ]
   },
@@ -1024,7 +1024,7 @@
       {
         "name": "Mystical Defenses",
         "kind": "passive",
-        "text": "*Countdown (12)*. To climb the tower, the PCs must complete the countdown. On a failure or a roll with Fear, they trigger one of the archmage’s many arcane traps and hazards, taking **3d10** magic damage. On a failure with Fear, the damage dealt gains a bonus equal to the PC’s level.\n\n*What do the designs of the archmage’s defenses tell you about their specific area of expertise? What signature style or fl ourish do the traps and hazards all share?*"
+        "text": "*Countdown (12)*. To climb the tower, the PCs must complete the countdown. On a failure or a roll with Fear, they trigger one of the archmage’s many arcane traps and hazards, taking **3d10** magic damage. On a failure with Fear, the damage dealt gains a bonus equal to the PC’s level.\n\n*What do the designs of the archmage’s defenses tell you about their specific area of expertise? What signature style or flourish do the traps and hazards all share?*"
       },
       {
         "name": "Archmage’s Aerie",
@@ -1060,12 +1060,12 @@
       {
         "name": "Mental Manifestations",
         "kind": "passive",
-        "text": "With a successful Knowledge Roll, PCs can alter the psychic environment, such as by inverting gravity or conjuring a rapidly self-assembling staircase. A PC can use a mental manifestation once per scene to gain advantage on a roll to navigate the Astral Realm.\n\n*Is the construct you manifest a memory from real life or a fi gment of your own imagination? What key detail do you focus on to make it more stable?*"
+        "text": "With a successful Knowledge Roll, PCs can alter the psychic environment, such as by inverting gravity or conjuring a rapidly self-assembling staircase. A PC can use a mental manifestation once per scene to gain advantage on a roll to navigate the Astral Realm.\n\n*Is the construct you manifest a memory from real life or a figment of your own imagination? What key detail do you focus on to make it more stable?*"
       },
       {
         "name": "Matter Is Illusion",
         "kind": "passive",
-        "text": "*Countdown (10)*. Time and distance are relative here, and simply moving through the space requires an act of will. To cross the Astral Realm, the party must complete the countdown using only Knowledge, Instinct, or Presence Rolls. On a failure with Fear, a PC takes **3d8** direct magic damage.\n\n*Do you think or feel your way through this place? What diff erence does it make here?*"
+        "text": "*Countdown (10)*. Time and distance are relative here, and simply moving through the space requires an act of will. To cross the Astral Realm, the party must complete the countdown using only Knowledge, Instinct, or Presence Rolls. On a failure with Fear, a PC takes **3d8** direct magic damage.\n\n*Do you think or feel your way through this place? What difference does it make here?*"
       },
       {
         "name": "Astral Adversaries",
@@ -1096,7 +1096,7 @@
       {
         "name": "Siege Weapons (Environment Change)",
         "kind": "action",
-        "text": "*Consequence Countdown (6)*. The attacking force deploys siege weapons to try to raze the defenders’ fortifi cations. Activate the countdown when the siege begins (for a protracted siege, make this a long-term countdown instead). When it triggers, the defenders’ fortifi cations have been breached and the attackers fl ood inside. You gain 2 Fear, then shift to the Pitched Battle environment and spotlight it.\n\n*What siege weapons are being deployed? Are they magical, mundane, or a mixture of both? What defenses must the characters overcome to storm the castle?*"
+        "text": "*Consequence Countdown (6)*. The attacking force deploys siege weapons to try to raze the defenders’ fortifications. Activate the countdown when the siege begins (for a protracted siege, make this a long-term countdown instead). When it triggers, the defenders’ fortifications have been breached and the attackers flood inside. You gain 2 Fear, then shift to the Pitched Battle environment and spotlight it.\n\n*What siege weapons are being deployed? Are they magical, mundane, or a mixture of both? What defenses must the characters overcome to storm the castle?*"
       },
       {
         "name": "Reinforcements!",
@@ -1186,9 +1186,9 @@
         "text": "When a PC fails a roll to navigate the wasteland, they must make a Finesse Reaction Roll. On a failure, they cut themselves on the sharp edges of the terrain. Shards of magic crystal become embedded in their wound and slowly grow, *Crystallizing* them. Activate a Crystal Countdown (1) for that PC. Until they remove the condition with a successful Knowledge Roll, a *Crystallizing* PC ticks up their Crystal Countdown at the start of each rest and gains a penalty to their Evasion equal to its value. The countdown ends when the condition is cleared.\n\n*What does the crystal look like as it grows? What does it feel like?*"
       },
       {
-        "name": "Psychic Shuffl e",
+        "name": "Psychic Shuffle",
         "kind": "reaction",
-        "text": "When the PCs take a long rest, you can **spend a Fear** to swap their psyches. Collect all the players’ character sheets, then shuffl e and randomly redistribute them. Each character sheet comes with that PC’s Domain cards and player aids. A PC can regain their psyche with a successful Knowledge Roll, at which point they trade sheets with the player who has their original character sheet.\n\n*How does it feel being in someone else’s skin? If you could choose to stay like them in one way, what would it be?*"
+        "text": "When the PCs take a long rest, you can **spend a Fear** to swap their psyches. Collect all the players’ character sheets, then shuffle and randomly redistribute them. Each character sheet comes with that PC’s Domain cards and player aids. A PC can regain their psyche with a successful Knowledge Roll, at which point they trade sheets with the player who has their original character sheet.\n\n*How does it feel being in someone else’s skin? If you could choose to stay like them in one way, what would it be?*"
       }
     ]
   },
@@ -1219,7 +1219,7 @@
       {
         "name": "Volcanic Activity",
         "kind": "action",
-        "text": "**Spend a Fear** to trigger a volcanic eruption. Each character must make an Agility Reaction Roll. Targets who fail are burned by gouts of lava and flame as the earth breaks around them and take **3d8+5** physical damage. Targets who succeed take half damage.\n\n*What paths of egress are blocked by the volcano’s shifting confi guration? How do the PCs protect themselves from the stifl ing heat?*"
+        "text": "**Spend a Fear** to trigger a volcanic eruption. Each character must make an Agility Reaction Roll. Targets who fail are burned by gouts of lava and flame as the earth breaks around them and take **3d8+5** physical damage. Targets who succeed take half damage.\n\n*What paths of egress are blocked by the volcano’s shifting configuration? How do the PCs protect themselves from the stifling heat?*"
       },
       {
         "name": "Watchdogs",
@@ -1245,7 +1245,7 @@
       {
         "name": "Adrift on a Sea of Steel",
         "kind": "passive",
-        "text": "Traversing a battlefield during an active combat is extremely dangerous. A PC must succeed on an Agility Roll to move at all, and can only go up to Close range on a success. If an adversary is within Melee range of them, they must mark a Stress to make an Agility Roll to move.\n\n*Do the combatants mistake you for the enemy or consider you interlopers? Can you tell the diff erence between friend and foe in the fray?*"
+        "text": "Traversing a battlefield during an active combat is extremely dangerous. A PC must succeed on an Agility Roll to move at all, and can only go up to Close range on a success. If an adversary is within Melee range of them, they must mark a Stress to make an Agility Roll to move.\n\n*Do the combatants mistake you for the enemy or consider you interlopers? Can you tell the difference between friend and foe in the fray?*"
       },
       {
         "name": "Raze and Pillage",
@@ -1274,7 +1274,7 @@
     "tier": 3,
     "type": "Event",
     "description": "An extreme weather event suddenly manifests, forcing the party to balance their own survival against the safety of others.",
-    "impulses": "Blow hurricane winds, choke with mudslides, crumble structures, fl ood, throw debris, light up the sky",
+    "impulses": "Blow hurricane winds, choke with mudslides, crumble structures, flood, throw debris, light up the sky",
     "difficulty": 16,
     "potentialAdversaries": "Greater Water Elemental, Storm Titan",
     "features": [
@@ -1399,7 +1399,7 @@
       {
         "name": "Impossible Architecture",
         "kind": "passive",
-        "text": "Up is down, down is right, right is starward. Gravity and directionality themselves are in flux, and any attempt to move through this realm is an odyssey unto itself, requiring a Progress Countdown (8). On a failure, a PC must mark a Stress in addition to the roll’s other consequences.\n\n*What does it feel like to move in a space so alien to the Mortal Realm? What landmark or point do you fi xate on to maintain your balance? What bizarre landmarks do you traverse on your journey?*"
+        "text": "Up is down, down is right, right is starward. Gravity and directionality themselves are in flux, and any attempt to move through this realm is an odyssey unto itself, requiring a Progress Countdown (8). On a failure, a PC must mark a Stress in addition to the roll’s other consequences.\n\n*What does it feel like to move in a space so alien to the Mortal Realm? What landmark or point do you fixate on to maintain your balance? What bizarre landmarks do you traverse on your journey?*"
       },
       {
         "name": "Everything You Are This Place Will Take from You",
@@ -1414,7 +1414,7 @@
       {
         "name": "Outer Realms Predators",
         "kind": "action",
-        "text": "**Spend a Fear** to summon an Outer Realms Abomination, an Outer Realms Corruptor, and **2d6** Outer Realms Thralls, who appear at Close range of a chosen PC in defi ance of logic and causality. Immediately spotlight one of these adversaries, and you can **spend an additional Fear** to automatically succeed on that adversary’s standard attack.\n\n*What half-consumed remnants of the shattered world do these monstrosities cast aside in pursuit of living flesh? What jagged refl ections of former personhood do you catch between moments of unquestioning malice?*"
+        "text": "**Spend a Fear** to summon an Outer Realms Abomination, an Outer Realms Corruptor, and **2d6** Outer Realms Thralls, who appear at Close range of a chosen PC in defiance of logic and causality. Immediately spotlight one of these adversaries, and you can **spend an additional Fear** to automatically succeed on that adversary’s standard attack.\n\n*What half-consumed remnants of the shattered world do these monstrosities cast aside in pursuit of living flesh? What jagged reflections of former personhood do you catch between moments of unquestioning malice?*"
       },
       {
         "name": "Disorienting Reality",
@@ -1463,7 +1463,7 @@
     },
     "tier": 4,
     "type": "Social",
-    "description": "A sprawling metropolis at the nexus of creation, where infl uential figures from across the realms gather.",
+    "description": "A sprawling metropolis at the nexus of creation, where influential figures from across the realms gather.",
     "impulses": "Confront them with alien customs, dazzle them with infinite variety, tempt them with the impossible",
     "difficulty": 20,
     "potentialAdversaries": "Power Players (Arch-Necromancer, Demon Lord Berzug, Fire Titan Warlord, High Seraph, Monarch, Oracle of Doom, Vampire Lord), Travelers and Residents (Any)",
@@ -1481,12 +1481,12 @@
       {
         "name": "Infinite Inventory",
         "kind": "passive",
-        "text": "This city has the solution to any problem, if you can find it. A PC seeking a particular item with wondrous properties can make an Instinct or Presence Roll to find it in the city’s pandimensional marketplace.\n\n- **Critical Success:** The PC fi nds the perfect item, and the merchant who has it only wants something the PC considers inconsequential in exchange.\n- **Success with Hope:** The PC fi nds the perfect item and can exchange something of equal value for it.\n- **Success with Fear:** The PC fi nds the perfect item, but the merchant who has it will only exchange it for something the party can’t give them... *yet*.\n- **Any Failure:** The PC must mark a Stress as they go on a wild goose chase but come up empty-handed. The PC can mark an additional Stress to change this result into a success with Fear.\n\n*Who has the item the party needs? What do they want in return?*"
+        "text": "This city has the solution to any problem, if you can find it. A PC seeking a particular item with wondrous properties can make an Instinct or Presence Roll to find it in the city’s pandimensional marketplace.\n\n- **Critical Success:** The PC finds the perfect item, and the merchant who has it only wants something the PC considers inconsequential in exchange.\n- **Success with Hope:** The PC finds the perfect item and can exchange something of equal value for it.\n- **Success with Fear:** The PC finds the perfect item, but the merchant who has it will only exchange it for something the party can’t give them... *yet*.\n- **Any Failure:** The PC must mark a Stress as they go on a wild goose chase but come up empty-handed. The PC can mark an additional Stress to change this result into a success with Fear.\n\n*Who has the item the party needs? What do they want in return?*"
       },
       {
         "name": "Don’t Make Waves",
         "kind": "passive",
-        "text": "*Countdown (6).* Because anything is possible in Convergence, the city maintains a labyrinthine bureaucracy that issues and enforces ordinances regarding all exchanges and interactions between the realms. When the party arrives in Convergence, activate the countdown. It ticks down when a PC does something that upsets the city’s delicate political equilibrium. When it triggers, the PCs become *Wanted* until they clear their names with the authorities. When a *Wanted* PC rolls with Fear, you can summon **1d4** Temporal Enforcers who appear within Very Close range, immediately take the spotlight, and try to apprehend the party.\n\n*What has the party done (or what do they plan to do) that draws the attention and ire of the city officials? How can they fi x the problem they caused?*"
+        "text": "*Countdown (6).* Because anything is possible in Convergence, the city maintains a labyrinthine bureaucracy that issues and enforces ordinances regarding all exchanges and interactions between the realms. When the party arrives in Convergence, activate the countdown. It ticks down when a PC does something that upsets the city’s delicate political equilibrium. When it triggers, the PCs become *Wanted* until they clear their names with the authorities. When a *Wanted* PC rolls with Fear, you can summon **1d4** Temporal Enforcers who appear within Very Close range, immediately take the spotlight, and try to apprehend the party.\n\n*What has the party done (or what do they plan to do) that draws the attention and ire of the city officials? How can they fix the problem they caused?*"
       },
       {
         "name": "An Offer You Can’t Refuse",
@@ -1520,7 +1520,7 @@
         "text": "When a PC critically succeeds, they can spend 2 Hope to refresh an ability normally limited by uses (such as once per rest, once per session).\n\n*What god favors you as you fight against this usurpation? How does your renewed power reflect their influence?*"
       },
       {
-        "name": "Defi lers Abound",
+        "name": "Defilers Abound",
         "kind": "action",
         "text": "**Spend 2 Fear** to summon **1d4+2** Fallen Shock Troops that appear within Close range of the Usurper to assist their divine siege. Immediately spotlight the Shock Troops to use a “Group Attack” action.\n\n*Which High Fallen do these troops serve? Which god’s flesh do they wish to feast upon?*"
       },
@@ -1558,7 +1558,7 @@
       {
         "name": "Dreamlike Atmosphere",
         "kind": "passive",
-        "text": "Everything in the Moon Kingdom feels dreamlike and fl oaty. A leap carries you far, and the sound is muted. The air is full of an iridescent crystalline dust that shifts in response to thoughts or emotions and might record memories of the past or visions of the future. Once per scene, a PC can make an Instinct Roll to read the psychic impressions left by past events.\n\n*What ethereal scents or sensations do the PCs experience? How does the atmosphere affect the interactions between them?*"
+        "text": "Everything in the Moon Kingdom feels dreamlike and floaty. A leap carries you far, and the sound is muted. The air is full of an iridescent crystalline dust that shifts in response to thoughts or emotions and might record memories of the past or visions of the future. Once per scene, a PC can make an Instinct Roll to read the psychic impressions left by past events.\n\n*What ethereal scents or sensations do the PCs experience? How does the atmosphere affect the interactions between them?*"
       },
       {
         "name": "Silent Ruins",
@@ -1573,7 +1573,7 @@
       {
         "name": "The Moon Queen’s Tomb",
         "kind": "reaction",
-        "text": "The Moon Kingdom’s final ruler has been preserved in a selenite coffi n deep within the citadel. On a roll with Fear to investigate her chamber, her baleful shade awakens and attacks the party. Summon the Moon Queen’s Spirit (Arch-Necromancer) next to her coffi n and immediately spotlight her.\n\n*Who buried her here, and why? Can she be resurrected, or is destroying her spirit the only path forward?*"
+        "text": "The Moon Kingdom’s final ruler has been preserved in a selenite coffin deep within the citadel. On a roll with Fear to investigate her chamber, her baleful shade awakens and attacks the party. Summon the Moon Queen’s Spirit (Arch-Necromancer) next to her coffin and immediately spotlight her.\n\n*Who buried her here, and why? Can she be resurrected, or is destroying her spirit the only path forward?*"
       }
     ]
   },
