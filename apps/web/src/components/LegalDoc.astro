@@ -1,0 +1,51 @@
+---
+/** A legal page (the bot's terms and privacy): a plain column of prose under a title. */
+import Base from '../layouts/Base.astro'
+import { LAST_UPDATED } from '../lib/botLegal'
+
+interface Props {
+  title: string
+  description: string
+}
+const { title, description } = Astro.props
+---
+<Base title={`Discord bot ${title}`} description={description}>
+  <header class="page-head">
+    <nav class="crumbs"><a href="/">Reference</a> / <a href="/bot/">Discord bot</a></nav>
+    <h1>{title}</h1>
+    <p class="legal-updated">Duality.town Discord bot · Last updated {LAST_UPDATED}</p>
+  </header>
+  <article class="legal">
+    <slot />
+  </article>
+</Base>
+<style>
+  .legal-updated {
+    margin: 0.25rem 0 0;
+    color: var(--ink-muted);
+    font-size: 0.85rem;
+  }
+  .legal {
+    max-width: var(--measure);
+  }
+  .legal :global(h2) {
+    margin: 1.5rem 0 0.4rem;
+  }
+  .legal :global(h3) {
+    margin: 1rem 0 0.3rem;
+    font-size: 1rem;
+  }
+  .legal :global(:is(p, ul)) {
+    margin: 0 0 0.75rem;
+  }
+  .legal :global(li + li) {
+    margin-top: 0.4rem;
+  }
+  .legal :global(.legal-see) {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--rule);
+    color: var(--ink-muted);
+    font-size: 0.9rem;
+  }
+</style>

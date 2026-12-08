@@ -7,15 +7,15 @@
  * fall behind the bot. A command the groups below don't name still shows, under
  * the last group.
  */
-import DiscordReply from '../components/DiscordReply.astro'
+import DiscordReply from '../../components/DiscordReply.astro'
 import {
   COMMAND,
   DISCORD_COMMANDS,
   type DiscordCommand,
   MESSAGE_MENU,
-} from '../generated/discordCommands'
-import { DISCORD_SAMPLES } from '../generated/discordSamples'
-import Base from '../layouts/Base.astro'
+} from '../../generated/discordCommands'
+import { DISCORD_SAMPLES } from '../../generated/discordSamples'
+import Base from '../../layouts/Base.astro'
 
 /** The Discord application "Duality.town" (the same one sign-in uses). */
 const APP_ID = '1578917041828663308'
@@ -210,6 +210,9 @@ const groups = GROUPS.map((g, i) => ({
       <p class="bot-credit">
         Dice rolling powered by <a href="https://randsum.dev" target="_blank" rel="noopener noreferrer"><strong>RANDSUM</strong></a>.
       </p>
+      <p class="bot-legal">
+        <a href="/bot/terms/">Terms of Service</a><span aria-hidden="true"> · </span><a href="/bot/privacy/">Privacy Policy</a>
+      </p>
     </div>
 
     <aside class="bot-side" aria-label="In your server">
@@ -319,6 +322,11 @@ const groups = GROUPS.map((g, i) => ({
     margin: 0.5rem 0 0;
     padding-left: 1.25rem;
     max-width: var(--measure);
+  }
+  .bot-legal {
+    margin: 0;
+    text-align: center;
+    font-size: 0.85rem;
   }
   .bot-credit {
     margin-top: 0.5rem;
