@@ -300,6 +300,15 @@ describe('a table room', () => {
     expect(room.apply('gm', { type: 'suggest', to: 'rae', note: 'x' }, 99, next)).toBe('refused')
   })
 
+  it('takes the campaign rules from the GM only, and shows them to everyone', () => {
+    const room = opened()
+    expect(room.snapshot('rae', new Set())?.rules).toEqual({ on: [], homebrew: [] })
+    const rules = { on: ['grimdark.scars'], homebrew: [] }
+    expect(room.apply('rae', { type: 'rules', rules })).toBe('refused')
+    expect(room.apply('gm', { type: 'rules', rules })).toBe('changed')
+    expect(room.snapshot('rae', new Set())?.rules).toEqual(rules)
+  })
+
   it('keeps nothing once wiped, and migrates a room once', () => {
     const sql = roomSql()
     const room = new TableLogic(sql)
@@ -314,6 +323,11 @@ describe('a table room', () => {
 
 describe('what a socket may say', () => {
   const read = (x: unknown) => readClientMessage(JSON.stringify(x))
+  it('takes rules, keeping only known SRD rules', () => {
+    expect(
+      read({ type: 'rules', rules: { on: ['grimdark.scars', 'nope'], homebrew: 'x' } }),
+    ).toEqual({ type: 'rules', rules: { on: ['grimdark.scars'], homebrew: [] } })
+  })
   it('takes Fear 0 to 12 only', () => {
     expect(read({ type: 'fear', fear: 12 })).toEqual({ type: 'fear', fear: 12 })
     expect(read({ type: 'fear', fear: 13 })).toBeNull()

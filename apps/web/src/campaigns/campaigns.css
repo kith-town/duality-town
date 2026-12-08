@@ -1542,3 +1542,129 @@ button.camp-empty:hover {
 .seat-crumb .mini {
   margin-left: auto;
 }
+
+/* ---- Rules (RulesView.tsx) ---- */
+a.camp-empty {
+  text-decoration: none;
+}
+.rules-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+}
+.rset-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 0.5rem;
+  align-items: start;
+}
+.rset {
+  padding: 0.45rem 0.6rem 0.5rem;
+  border: 1.5px solid var(--rule);
+  border-left: 4px solid var(--plum-tint);
+  border-radius: 8px;
+  background: var(--paper-raised);
+}
+.rset.on {
+  border-left-color: var(--plum);
+}
+.rset-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.rset-all {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.rset-src {
+  flex: none;
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+}
+.rset-pitch {
+  margin: 0.15rem 0 0.35rem;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+.rset-rules {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rset-rules label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  cursor: pointer;
+}
+.rset-rules input {
+  margin-top: 0.2rem;
+}
+.rset-rules span {
+  display: grid;
+  gap: 0.05rem;
+}
+.rset-rules b {
+  font-size: 0.86rem;
+}
+.rset-rules small {
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+}
+.rset-rules .rset-sheet {
+  color: var(--plum);
+  font-weight: 600;
+}
+.hbr-list {
+  display: grid;
+  gap: 0.5rem;
+}
+.hbr {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.45rem 0.55rem;
+  border: 1.5px solid var(--rule);
+  border-left: 4px solid var(--ink-soft);
+  border-radius: 8px;
+  background: var(--paper-raised);
+}
+.hbr textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 0.85rem;
+  resize: vertical;
+}
+.hbr-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.hbr-row input:not([type="number"]) {
+  flex: 1;
+  min-width: 0;
+}
+.hbr-name {
+  font-weight: 700;
+}
+.hbr-tracker input[type="number"] {
+  width: 4.5rem;
+}
+.hbr-check {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+}
+@media (max-width: 860px) {
+  .rules-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

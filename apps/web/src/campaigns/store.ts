@@ -159,7 +159,8 @@ export function deleteHomebrew(id: string, slug: string) {
 /*
  * ---- Hash routes: #/ list, #/g/<id> campaign, #/g/<id>/e/<eid>[/run],
  * #/g/<id>/h/<slug>[/e/<eid>] a homebrew entry (opened from an encounter),
- * #/g/<id>/pc/<account> a player's sheet as the GM sees it,
+ * #/g/<id>/pc/<account> a player's sheet as the GM sees it, #/g/<id>/rules the
+ * campaign's rules,
  * #/t/<table id> a live table as a player sees it, #/t/<table id>/pc/<account>
  * a fellow player's sheet, #/join/<invite> ----
  */
@@ -171,6 +172,7 @@ export type Route =
   | { view: 'run'; id: string; eid: string }
   | { view: 'homebrew'; id: string; slug: string; back: string | null }
   | { view: 'pc'; id: string; account: string }
+  | { view: 'rules'; id: string }
   | { view: 'table'; table: string }
   | { view: 'tablePc'; table: string; account: string }
   | { view: 'join'; invite: string }
@@ -184,6 +186,7 @@ export function parse(hash: string): Route {
   if (g === 'join' && id) return { view: 'join', invite: id }
   if (g !== 'g' || !id) return { view: 'list' }
   if (e === 'pc' && eid) return { view: 'pc', id, account: eid }
+  if (e === 'rules') return { view: 'rules', id }
   if (e === 'h' && eid)
     return { view: 'homebrew', id, slug: eid, back: run === 'e' && back ? back : null }
   if (e === 'e' && eid)
@@ -217,6 +220,7 @@ export const href = {
     `#/g/${id}/h/${slug}${back ? `/e/${back}` : ''}`,
   /** A player's sheet: from the GM's campaign, or from a table the viewer plays at. */
   pc: (id: string, account: string) => `#/g/${id}/pc/${account}`,
+  rules: (id: string) => `#/g/${id}/rules`,
   table: (table: string) => `#/t/${table}`,
   tablePc: (table: string, account: string) => `#/t/${table}/pc/${account}`,
 }

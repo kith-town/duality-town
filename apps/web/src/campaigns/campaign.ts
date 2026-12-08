@@ -5,6 +5,7 @@
  */
 import type { Choices, Countdown, Intensity, Line } from './encounter'
 import { cleanHomebrew, emptyHomebrew, type Homebrew } from './homebrew'
+import { emptyRules, type Rules, readRules } from './rulesets'
 
 export type PartyMember = {
   id: string
@@ -78,6 +79,8 @@ export type Campaign = {
   notes: string
   /** The GM's own adversaries and environments, private to this campaign (`homebrew.ts`). */
   homebrew: Homebrew
+  /** The optional rules it plays by, SRD and the GM's own (`rulesets.ts`). */
+  rules: Rules
   createdAt: number
   updatedAt: number
 }
@@ -102,6 +105,7 @@ export function newCampaign(id: string): Campaign {
     sessions: [],
     notes: '',
     homebrew: emptyHomebrew(),
+    rules: emptyRules(),
     createdAt: now,
     updatedAt: now,
   }
@@ -129,7 +133,12 @@ export function newCountdown(name: string, start: number, kind: Countdown['kind'
 
 /** Fill in fields an older save lacks. */
 export function upgrade(c: Campaign): Campaign {
-  return { ...newCampaign(c.id), ...c, homebrew: cleanHomebrew(c.homebrew) }
+  return {
+    ...newCampaign(c.id),
+    ...c,
+    homebrew: cleanHomebrew(c.homebrew),
+    rules: readRules(c.rules),
+  }
 }
 
 export const clampFear = (n: number) => Math.max(0, Math.min(MAX_FEAR, n))

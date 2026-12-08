@@ -83,6 +83,28 @@ const play = z.object({
   beastTrait: trait.nullable(),
   companionStress: count,
   counters: z.record(z.string(), count),
+  scars: z
+    .array(z.string())
+    .describe('Scars, each a crossed-out Hope slot, as the note of its mark and how it might heal'),
+  rules: z
+    .record(z.string(), count)
+    .describe("What the campaign's rules track: Wither tokens, Credits, Scrap, switches as 0 or 1"),
+  ruleText: z.record(z.string(), z.string()).describe('Words a campaign rule asks for'),
+})
+
+const homebrewRule = z.object({
+  id: z.string(),
+  name: z.string(),
+  text: z.string().describe("The GM's own words"),
+  scars: z.boolean(),
+  trackers: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      kind: z.enum(['counter', 'toggle', 'condition']),
+      max: count,
+    }),
+  ),
 })
 
 export const characterSchema = z
@@ -131,6 +153,19 @@ export const characterSchema = z
       craft: z.array(count).optional(),
     }),
     importNotes: z.array(z.string()).optional(),
+    campaign: z
+      .object({
+        id: z.string(),
+        table: z.string().nullable(),
+        name: z.string(),
+        rules: z.object({
+          on: z.array(z.string()).describe('SRD campaign rules adopted, as "<ruleset>.<rule>"'),
+          homebrew: z.array(homebrewRule),
+        }),
+      })
+      .nullable()
+      .optional()
+      .describe('The campaign this character plays in, and its rules as last seen'),
     play,
   })
   .describe(
