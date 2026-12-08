@@ -50,6 +50,7 @@ export type TableRoomApi = {
   seat(player: Person): void
   unseat(accountId: string): void
   assign(accountId: string, character: unknown): void
+  ensure(init: Parameters<TableLogic['open']>[0], players: Person[]): void
   close(): Promise<void>
 }
 

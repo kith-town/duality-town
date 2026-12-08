@@ -60,6 +60,12 @@ function world() {
     seat: async (p) => logic(id).seat(p, 1),
     unseat: async (a) => logic(id).unseat(a),
     assign: async (a, c) => logic(id).assign(a, c),
+    ensure: async (init, players) => {
+      const l = logic(id)
+      if (l.isOpen()) return
+      l.open(init)
+      for (const p of players) l.seat(p, 1)
+    },
     close: async () => {
       closed.push(id)
       logic(id).wipe()
@@ -424,5 +430,28 @@ describe('a character waiting for a seat', () => {
     })
     expect(l.assign(RAE.accountId, { id: 'x' })).toBe(false)
     expect(l.assign(GM.accountId, { id: 'x' })).toBe(false)
+  })
+})
+
+describe('a table set up in the database alone', () => {
+  it('opens its room at the first socket, with its seats, and leaves an open room alone', async () => {
+    const { sql, socket, logic } = world()
+    sql.sqlite
+      .query(
+        `insert into live_tables (id, owner_id, campaign_id, invite, name, gm_name, created_at)
+         values ('tablenad1', ?, 'camp9', 'invite-nor-any-drop-1', 'Nor Any Drop', 'Morgan', 0)`,
+      )
+      .run(GM.accountId)
+    sql.sqlite
+      .query("insert into table_seats (table_id, account_id, joined_at) values ('tablenad1', ?, 1)")
+      .run(RAE.accountId)
+    expect(logic('tablenad1').isOpen()).toBe(false)
+    await socket(RAE, 'tablenad1')
+    const snap = logic('tablenad1').snapshot(GM.accountId, new Set())
+    expect(snap?.name).toBe('Nor Any Drop')
+    expect(snap?.seats.map((s) => s.accountId)).toEqual([RAE.accountId])
+    logic('tablenad1').apply(GM.accountId, { type: 'fear', fear: 5 })
+    await socket(GM, 'tablenad1')
+    expect(logic('tablenad1').snapshot(GM.accountId, new Set())?.fear).toBe(5)
   })
 })

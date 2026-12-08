@@ -194,7 +194,7 @@ async function callback(request: Request, url: URL, deps: AuthDeps): Promise<Res
     if (!res.ok) throw new Error(`Discord /users/@me answered ${res.status}`)
     const user = (await res.json()) as DiscordUser
     const now = (deps.now ?? Date.now)()
-    const accountId = (await accountIdOf(deps.sql, user.id)) ?? crypto.randomUUID()
+    const accountId = (await accountIdOf(deps.sql, user.id, user.username)) ?? crypto.randomUUID()
     await saveAccount(
       deps.sql,
       {
