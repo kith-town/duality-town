@@ -8,6 +8,7 @@ import {
   derive,
   explain,
   gearMods,
+  item,
   type LevelUp,
   newCharacter,
   progress,
@@ -473,5 +474,26 @@ describe('transformations', () => {
     expect(addFlat('2d10', 1)).toBe('2d10+1')
     expect(addFlat('d6−1', 1)).toBe('d6')
     expect(addFlat('d8+d6', 1)).toBe('d8+d6+1')
+  })
+})
+
+describe('custom items', () => {
+  test('an item is trimmed and counts a whole number from 1 to 999', () => {
+    expect(item('  Rope ', ' 50 feet ', 2.6)).toEqual({ name: 'Rope', note: '50 feet', qty: 3 })
+    expect(item('Rope', '', 0).qty).toBe(1)
+    expect(item('Rope', '', 5000).qty).toBe(999)
+    expect(item('Rope', '', Number.NaN).qty).toBe(1)
+  })
+
+  test('an older save keeps its plain item names as items of one', () => {
+    const old = newCharacter('t')
+    const saved = {
+      ...old,
+      play: { ...old.play, inventory: ['Rope', '', { name: 'Torch', qty: 4 }] },
+    }
+    expect(upgrade(saved as unknown as Character).play.inventory).toEqual([
+      { name: 'Rope', note: '', qty: 1 },
+      { name: 'Torch', note: '', qty: 4 },
+    ])
   })
 })

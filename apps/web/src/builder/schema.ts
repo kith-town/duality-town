@@ -61,7 +61,15 @@ const play = z.object({
   hope: count,
   gold: z.object({ handfuls: count, bags: count, chest: count }),
   spent: z.array(z.string()),
-  inventory: z.array(z.string()),
+  inventory: z
+    .array(
+      z.object({
+        name: z.string().min(1),
+        note: z.string().describe("What it is or does, in the player's words"),
+        qty: z.number().int().min(1).max(999),
+      }),
+    )
+    .describe('Items the player added, beyond the starting gear'),
   vault: z.array(slug),
   notes: z.string(),
   conditions: z.array(z.string()),

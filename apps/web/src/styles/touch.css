@@ -30,6 +30,7 @@
     .x,
     .pcard-fold,
     .stepper button,
+    .inv-count button,
     .step-btns button,
     .tstat-roll,
     .fear-btns .mini,
@@ -46,6 +47,11 @@
      grow with it rather than overflow. */
   :root :is(.pcard-use, .pcard-roll, .facet.use) {
     min-height: 40px;
+  }
+  /* A custom item in the inventory is pressed to edit it. */
+  :root .inv-item {
+    min-height: 40px;
+    align-content: center;
   }
   /* A row of slots (Hope, Hit Points, Stress, Armor, Fear): each slot a 40px square. */
   :root .track .slot {
