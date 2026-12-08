@@ -49,6 +49,7 @@ export type TableRoomApi = {
   open(init: Parameters<TableLogic['open']>[0]): void
   seat(player: Person): void
   unseat(accountId: string): void
+  assign(accountId: string, character: unknown): void
   close(): Promise<void>
 }
 
@@ -121,6 +122,21 @@ export class TableLogic {
       player.name,
       now,
     )
+  }
+
+  /**
+   * A seated player's character, set from their own saved copy by the Worker
+   * (`tables.ts`), as their own socket's 'character' message would. False if
+   * they are not seated.
+   */
+  assign(accountId: string, character: unknown): boolean {
+    if (this.roleOf(accountId) !== 'player') return false
+    this.sql.exec(
+      'update seats set character = ? where account_id = ?',
+      JSON.stringify(character),
+      accountId,
+    )
+    return true
   }
 
   /** A player leaves, or the GM removes them: their character and its suggestions go with them. */

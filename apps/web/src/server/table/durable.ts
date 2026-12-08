@@ -50,6 +50,10 @@ export class TableRoom extends DurableObject implements TableRoomApi {
     this.broadcast()
   }
 
+  assign(accountId: string, character: unknown): void {
+    if (this.logic.assign(accountId, character)) this.broadcast()
+  }
+
   unseat(accountId: string): void {
     this.logic.unseat(accountId)
     for (const ws of this.ctx.getWebSockets(accountId)) quietClose(ws, CLOSED.removed, 'Removed')

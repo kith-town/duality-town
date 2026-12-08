@@ -305,9 +305,37 @@ export async function tableSocket(
     me.accountId,
   )
   if (!allowed) return new Response(null, { status: 403 })
+  await bringPending(sql, id, rooms)
   const headers = new Headers(request.headers)
   headers.set(ACCOUNT_HEADER, me.accountId)
   return rooms(id).fetch(new Request(request, { headers }))
+}
+
+/**
+ * Characters waiting for a seat (`table_seats.pending_character`, migration 0007):
+ * each goes to the room from its owner's saved copy, notes left out as the
+ * player's own browser sends it, and the wait is cleared. Only the seated
+ * player's own character can be brought.
+ */
+export async function bringPending(sql: Sql, id: string, rooms: TableRooms): Promise<void> {
+  const waiting = await sql.all<{ account_id: string; body: string | null }>(
+    `select s.account_id, c.body from table_seats s
+     left join characters c on c.account_id = s.account_id and c.id = s.pending_character
+       and c.deleted_at is null
+     where s.table_id = ? and s.pending_character is not null`,
+    id,
+  )
+  for (const w of waiting) {
+    if (w.body) {
+      const c = JSON.parse(w.body) as { play?: Record<string, unknown> }
+      await rooms(id).assign(w.account_id, { ...c, play: { ...c.play, notes: '' } })
+    }
+    await sql.run(
+      'update table_seats set pending_character = null where table_id = ? and account_id = ?',
+      id,
+      w.account_id,
+    )
+  }
 }
 
 /** What an account's deletion takes from tables: the ones it runs close, its seats go. */

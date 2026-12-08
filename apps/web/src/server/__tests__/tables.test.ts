@@ -59,6 +59,7 @@ function world() {
     open: async (init) => logic(id).open(init),
     seat: async (p) => logic(id).seat(p, 1),
     unseat: async (a) => logic(id).unseat(a),
+    assign: async (a, c) => logic(id).assign(a, c),
     close: async () => {
       closed.push(id)
       logic(id).wipe()
@@ -364,5 +365,52 @@ describe('what a socket may say', () => {
     expect(read({ type: 'suggest', to: 'rae', conditions: ['Asleep'] })).toBeNull()
     expect(read({ type: 'resolve', id: 's1' })).toEqual({ type: 'resolve', id: 's1' })
     expect(read({ type: 'resolve' })).toBeNull()
+  })
+})
+
+describe('a character waiting for a seat', () => {
+  it('goes to the room from its owner’s saved copy at the next socket, notes left out', async () => {
+    const { sql, call, open, socket, logic } = world()
+    const t = await open()
+    await call(RAE, 'POST', 'join/', { invite: t.invite })
+    const body = { id: 'raechar1', name: 'Altesse', play: { notes: 'private', hope: 3 } }
+    const save = (account: string, id: string, b: object) =>
+      sql.sqlite
+        .query(
+          'insert into characters (account_id, id, body, updated_at, deleted_at) values (?, ?, ?, 1, null)',
+        )
+        .run(account, id, JSON.stringify(b))
+    save(RAE.accountId, 'raechar1', body)
+    // Another account's character is never brought, even if named.
+    save(KIT.accountId, 'kitchar1', { id: 'kitchar1', name: 'Not Rae’s', play: {} })
+    sql.sqlite
+      .query('update table_seats set pending_character = ? where table_id = ? and account_id = ?')
+      .run('kitchar1', t.id, RAE.accountId)
+    await socket(GM, t.id)
+    expect(logic(t.id).snapshot(GM.accountId, new Set())?.seats[0]?.character).toBeNull()
+
+    sql.sqlite
+      .query('update table_seats set pending_character = ? where table_id = ? and account_id = ?')
+      .run('raechar1', t.id, RAE.accountId)
+    await socket(GM, t.id)
+    const seat = logic(t.id).snapshot(GM.accountId, new Set())?.seats[0]
+    expect(seat?.character).toEqual({ ...body, play: { notes: '', hope: 3 } })
+    const left = sql.sqlite
+      .query('select pending_character from table_seats where table_id = ?')
+      .all(t.id) as { pending_character: string | null }[]
+    expect(left).toEqual([{ pending_character: null }])
+  })
+
+  it('is refused by the room for anyone not seated', () => {
+    const l = new TableLogic(roomSql())
+    l.open({
+      id: 't',
+      gm: { accountId: GM.accountId, name: 'Morgan' },
+      name: '',
+      fear: 0,
+      countdowns: [],
+    })
+    expect(l.assign(RAE.accountId, { id: 'x' })).toBe(false)
+    expect(l.assign(GM.accountId, { id: 'x' })).toBe(false)
   })
 })
