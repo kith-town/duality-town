@@ -259,6 +259,8 @@ export type Character = {
   companion: Companion | null
   /** What was chosen for the cards that change the sheet when taken. */
   cardChoices: CardChoices
+  /** What an import (`demiplane.ts`) says to check, until the player deletes each one. */
+  importNotes?: string[]
   play: Play
 }
 

@@ -130,6 +130,7 @@ export const characterSchema = z
       vitality: z.array(z.enum(['stress', 'hp', 'thresholds'])).optional(),
       craft: z.array(count).optional(),
     }),
+    importNotes: z.array(z.string()).optional(),
     play,
   })
   .describe(

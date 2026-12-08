@@ -3565,6 +3565,37 @@ dialog.beast-pick {
 .dp-help {
   font-size: 0.875rem;
 }
+/* The same notes on the creation steps, kept until the player deletes each one. */
+.dp-notes {
+  border: 1px solid var(--plum-tint);
+  border-radius: var(--radius);
+  background: var(--paper);
+  padding: 0.75rem 1rem;
+  margin: 0 0 1rem;
+}
+.dp-notes h2 {
+  font-size: 1rem;
+  margin: 0 0 0.5rem;
+}
+.dp-notes ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.dp-notes li {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 0.375rem 0;
+  border-top: 1px solid var(--plum-tint);
+}
+.dp-notes li:first-child {
+  border-top: 0;
+}
+.dp-notes li button {
+  flex: none;
+}
 
 /* ---- A read-only sheet (a shared link, or a campaign member's): everything to read, nothing to press ---- */
 .ro-lock {

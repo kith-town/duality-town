@@ -209,8 +209,29 @@ describe('fromDemiplane', () => {
     expect(d.level).toBe(4)
     expect(d.traits.knowledge?.value).toBe(3)
     expect(notes.some((n) => n.includes('closest level 4 build'))).toBe(true)
-    expect(notes).toContain('Knowledge is 3 here; Demiplane’s sheet showed 4.')
-    expect(notes.some((n) => n.startsWith('Evasion is') && n.endsWith('showed 19.'))).toBe(true)
+    const knowledge = notes.find((n) =>
+      n.startsWith('Knowledge is 3 here; Demiplane’s sheet showed 4.'),
+    )
+    // Each difference names the rule the sheet breaks, and what could have allowed it.
+    expect(knowledge).toContain('a marked trait can’t rise again until the next tier')
+    expect(knowledge).toContain('an Enlighten Relic (+1 Knowledge, SRD p.76)')
+    expect(knowledge).toContain('the sheet shows none')
+    const evasion = notes.find((n) =>
+      n.startsWith('Evasion is 13 here; Demiplane’s sheet showed 19.'),
+    )
+    expect(evasion).toContain('two advancements (SRD p.54)')
+    // The notes stay on the character for the builder, to delete one by one.
+    expect(c.importNotes).toEqual(notes)
+  })
+
+  test('a relic the sheet carries is named as the reason for a trait above the rules', () => {
+    const { notes } = fromDemiplane(
+      wizard({ knowledge: '4', inventory: 'Torch, Enlighten Relic' }),
+      'new5b',
+    )
+    expect(notes.find((n) => n.startsWith('Knowledge is 3 here'))).toContain(
+      'The sheet carries an Enlighten Relic',
+    )
   })
 
   test('any other PDF is turned away', () => {

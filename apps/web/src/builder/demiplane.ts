@@ -486,7 +486,7 @@ export function fromDemiplane(f: PdfFields, id: string): DemiplaneImport {
 
   c = clampPlay(upgrade(c))
   check(c, f, notes)
-  return { character: { ...c, updatedAt: Date.now() }, notes }
+  return { character: { ...c, importNotes: [...notes], updatedAt: Date.now() }, notes }
 }
 
 /** A level 1 spread for these traits: the sheet's values less what was marked. */
@@ -832,22 +832,96 @@ function assemble(
 }
 
 /** Say where the site's numbers differ from the ones on the PDF. */
+/** The relic that gives a lasting +1 to each trait (SRD p.76). */
+const RELIC: Record<Trait, string> = {
+  agility: 'Stride Relic',
+  strength: 'Bolster Relic',
+  finesse: 'Control Relic',
+  instinct: 'Attune Relic',
+  presence: 'Charm Relic',
+  knowledge: 'Enlighten Relic',
+}
+
+const an = (s: string) => `${/^[aeiou]/i.test(s) ? 'an' : 'a'} ${s}`
+
+const LEVEL_UP = 'each level from 2 takes two advancements (SRD p.54)'
+
+/**
+ * Each number the build and the sheet disagree on, with the rule the sheet
+ * breaks. The SRD's only lasting trait bonuses are the relics (p.76) and
+ * Gilded armor (p.73); potions, forms, auras and Transcendence end at a rest
+ * or sooner, so a sheet can't count them.
+ */
 function check(c: Character, f: PdfFields, notes: string[]) {
   const d = derive(c)
-  const pairs: [string, number | null, number | undefined][] = [
+  const level = d.level
+  const carried = norm(
+    [
+      text(f, 'inventory'),
+      ...Object.keys(f)
+        .filter((k) => k.startsWith('inventory_'))
+        .map((k) => text(f, k)),
+    ].join(' '),
+  )
+  const say = (label: string, theirs: number, ours: number, why: string) =>
+    notes.push(`${label} is ${ours} here; Demiplane’s sheet showed ${theirs}. ${why}`)
+  for (const [label, theirs, stat] of [
     ['Evasion', int(f, 'evasion'), d.evasion?.value],
     ['Hit Points', int(f, 'hp_max'), d.hp?.value],
     ['Stress', int(f, 'stress_max'), d.stress.value],
-    ['Major threshold', int(f, 'majorDamage'), d.major.value],
-    ['Severe threshold', int(f, 'severeDamage'), d.severe.value],
-  ]
-  for (const t of TRAITS)
-    pairs.push([t.charAt(0).toUpperCase() + t.slice(1), int(f, t), d.traits[t]?.value])
+  ] as const)
+    if (theirs !== null && stat !== undefined && theirs !== stat)
+      say(
+        label,
+        theirs,
+        stat,
+        theirs > stat
+          ? `The sheet has more than a level ${level} build can take: ${LEVEL_UP}, and its other numbers already use them.`
+          : `The sheet has fewer advancements than level ${level} gives: ${LEVEL_UP}, so the one left over went here.`,
+      )
+  for (const [label, theirs, stat] of [
+    ['Major threshold', int(f, 'majorDamage'), d.major],
+    ['Severe threshold', int(f, 'severeDamage'), d.severe],
+  ] as const) {
+    if (theirs === null || theirs === stat.value) continue
+    const gap = stat.value - theirs
+    const part = stat.parts.find((p) => p.label !== 'level' && p.value === gap)
+    say(
+      label,
+      theirs,
+      stat.value,
+      part && gap > 0
+        ? `${part.label} adds +${gap}, and Demiplane’s sheet leaves it out.`
+        : 'Thresholds are the armor’s base plus your level plus features (SRD p.72); nothing else changes them for good.',
+    )
+  }
+  for (const t of TRAITS) {
+    const theirs = int(f, t)
+    const ours = d.traits[t]?.value
+    if (theirs === null || ours === undefined || theirs === ours) continue
+    const label = t.charAt(0).toUpperCase() + t.slice(1)
+    const relic = RELIC[t]
+    say(
+      label,
+      theirs,
+      ours,
+      theirs > ours
+        ? `The rule it breaks: a level-up raises two unmarked traits by +1 and marks them, and a marked trait can’t rise again until the next tier clears the marks (SRD p.54), so in tier ${level < 5 ? 2 : level < 8 ? 3 : 4} a trait goes at most ${level < 5 ? 1 : level < 8 ? 2 : 3} above where it started (+2, +1, +1, +0, +0, −1, SRD p.4). ` +
+            (carried.includes(norm(relic))
+              ? `The sheet carries ${an(relic)} (+1 ${label}, SRD p.76), which explains it: add it to Inventory and count its +1 at the table.`
+              : `Only ${an(relic)} (+1 ${label}, SRD p.76)${t === 'presence' ? ' or Gilded armor (p.73)' : ''} lasts long enough to explain it, and the sheet shows none.`)
+        : `Demiplane’s traits don’t add up to the starting spread (+2, +1, +1, +0, +0, −1, SRD p.4) plus ${LEVEL_UP}, so the closest legal build raises it.`,
+    )
+  }
   d.experiences.forEach((e, i) => {
-    if (norm(text(f, `experience_name.${i}`)) === norm(e.name))
-      pairs.push([`“${e.name}”`, int(f, `experience_bonus.${i}`), e.value])
+    if (norm(text(f, `experience_name.${i}`)) !== norm(e.name)) return
+    const theirs = int(f, `experience_bonus.${i}`)
+    if (theirs !== null && theirs !== e.value)
+      say(
+        `“${e.name}”`,
+        theirs,
+        e.value,
+        `An Experience starts at +2 and rises only by +1 from an Experience advancement (SRD p.54).`,
+      )
   })
-  for (const [label, theirs, ours] of pairs)
-    if (theirs !== null && ours !== undefined && theirs !== ours)
-      notes.push(`${label} is ${ours} here; Demiplane’s sheet showed ${theirs}.`)
 }
