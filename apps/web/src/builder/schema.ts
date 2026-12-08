@@ -78,6 +78,9 @@ const play = z.object({
   feed: count,
   loadoutMax: count,
   used: z.array(z.string()),
+  sessions: z
+    .record(z.string(), count)
+    .describe('The last session the GM started at each campaign table, by table id'),
   shortRests: count,
   beastform: maybe,
   beastBase: maybe,

@@ -90,6 +90,11 @@ export type TableSnapshot = {
   seats: Seat[]
   /** Suggestions waiting: all of them for the GM, a player's own for a player. */
   suggestions: Suggestion[]
+  /**
+   * How many sessions the GM has started here. A player's sheet that sees it
+   * rise starts a new session itself (`builder/sessions.ts`).
+   */
+  session: number
   /** The account this socket belongs to, and its role. */
   you: { accountId: string; role: Role }
 }
@@ -105,6 +110,8 @@ export type ClientMessage =
   | { type: 'character'; character: unknown | null }
   | ({ type: 'suggest' } & Omit<Suggestion, 'id' | 'at'>)
   | { type: 'resolve'; id: string }
+  /** The GM starts a new session for the whole table. */
+  | { type: 'session' }
 
 export type ServerMessage = TableSnapshot | { type: 'refused'; reason: string }
 
@@ -214,6 +221,8 @@ export function readClientMessage(raw: string | ArrayBuffer): ClientMessage | nu
       return suggest(m)
     case 'resolve':
       return typeof m.id === 'string' && m.id.length <= 80 ? { type: 'resolve', id: m.id } : null
+    case 'session':
+      return { type: 'session' }
     default:
       return null
   }

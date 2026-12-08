@@ -99,6 +99,11 @@ export type Play = {
   loadoutMax: number
   /** Limited uses spent and not yet refreshed, as `rests.ts` keys them. */
   used: string[]
+  /**
+   * The last session caught at each campaign table this character sat at, by
+   * table id: a higher number in the campaign starts a new session here.
+   */
+  sessions: Record<string, number>
   /** Short rests taken since the last long one: after three, the next is long. */
   shortRests: number
   /** The Beastform a Druid is in now, by slug. */
@@ -326,6 +331,7 @@ export function newCharacter(id: string): Character {
       feed: 0,
       loadoutMax: MAX_LOADOUT,
       used: [],
+      sessions: {},
       shortRests: 0,
       beastform: null,
       beastBase: null,
