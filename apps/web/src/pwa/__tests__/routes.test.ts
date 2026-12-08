@@ -49,6 +49,8 @@ describe('strategyFor', () => {
       '/api/portraits/abc.png',
       '/api/portraits/abc.json',
       '/api/anything-new/',
+      '/api/tables/abc/',
+      '/join/AbCdEfGhIjKlMnOpQr/',
     ]) {
       expect(get(path, 'cors')).toBe('bypass')
       expect(open(path)).toBe('bypass')

@@ -1306,48 +1306,6 @@ button.camp-empty:hover {
   border-color: var(--gold);
   background: var(--gold);
 }
-.live-pc {
-  display: grid;
-  gap: 0.35rem;
-  padding: 0.5rem 0.55rem;
-  border: 1.5px solid var(--rule);
-  border-radius: 12px;
-  background: var(--paper-raised);
-}
-.live-pc-head {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-.live-pc-tracks {
-  display: grid;
-  gap: 0.25rem;
-  margin: 0;
-}
-.live-pc-tracks > div {
-  display: grid;
-  grid-template-columns: 3.5rem 1fr;
-  align-items: center;
-}
-.live-pc-tracks dt {
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-}
-.live-pc-tracks dd {
-  margin: 0;
-}
-.live-pc-conditions {
-  margin: 0;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--domain-blade);
-}
-.live-pc > .mini {
-  justify-self: start;
-}
 .live-joined ul {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
@@ -1369,5 +1327,141 @@ button.camp-empty:hover {
   border-color: var(--teal);
 }
 .live-joined small {
+  color: var(--ink-muted);
+}
+
+/* ---- A player character on a campaign (PartyCard.tsx): the sheet's card frame ---- */
+.party-card .pcard-body {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.55rem 0.6rem 0.5rem;
+}
+.party-card-top {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+.party-card-art {
+  flex: none;
+  width: 4.5rem;
+  height: 4.5rem;
+  border: 2px solid var(--head);
+  border-radius: 10px;
+  object-fit: cover;
+  background: var(--paper-sunk);
+}
+.party-card-art.empty {
+  display: grid;
+  place-items: center;
+  background: var(--head);
+  color: #fff;
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  line-height: 1;
+}
+.party-card-facts {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.party-card-heritage {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.party-card-bubbles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.8rem;
+}
+.party-card-tracks {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  padding-top: 0.4rem;
+  border-top: 1px solid var(--rule);
+}
+.party-card-tracks > div {
+  display: grid;
+  grid-template-columns: 3.4rem 1fr;
+  align-items: center;
+}
+.party-card-tracks dt {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.party-card-tracks dd {
+  margin: 0;
+}
+.party-card-conditions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0;
+}
+.party-card-conditions span {
+  padding: 0.05rem 0.45rem;
+  border-radius: 6px;
+  background: var(--domain-blade);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.party-card .pcard-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.party-card .pcard-foot .src:empty {
+  display: none;
+}
+.party-card-player {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.pcard-x {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 1.5px solid rgb(255 255 255 / 0.55);
+  border-radius: 6px;
+  background: transparent;
+  color: #fff;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.pcard-x:hover {
+  background: rgb(255 255 255 / 0.15);
+}
+.party {
+  gap: 0.5rem;
+}
+/* Stat bubbles on paper: the frame's colour instead of the bar's gold. */
+.party-card .bubble,
+.party-card .bubble-label {
+  color: var(--ink);
+}
+.party-card .bubble-num {
+  height: 1.9rem;
+  border-color: var(--frame);
+  color: var(--plum);
+  font-size: 1.15rem;
+}
+.party-card .bubble-label small {
   color: var(--ink-muted);
 }

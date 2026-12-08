@@ -11,9 +11,8 @@
  * the Builder's own store and sends it to the room after every change.
  */
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
-import { type Character, derive, MAX_HOPE, upgrade } from '../builder/character'
-import { Track } from '../builder/marks'
-import { updateCharacter, useCharacters } from '../builder/store'
+import { type Character, derive, upgrade } from '../builder/character'
+import { useCharacters } from '../builder/store'
 import { useSyncStatus as useCharacterSync } from '../builder/sync'
 import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
 import type { Seat } from '../table/protocol'
@@ -29,6 +28,7 @@ import {
   useTables,
 } from '../table/tables'
 import { type Campaign, type PartyMember, uid } from './campaign'
+import { PartyCard } from './PartyCard'
 import { FearTrack, Head } from './parts'
 import { href, updateCampaign } from './store'
 
@@ -238,12 +238,13 @@ export function removeFromTable(c: Campaign, info: TableInfo | null, accountId: 
   updateCampaign(c.id, (x) => ({ ...x, party: x.party.filter((m) => m.seat !== accountId) }))
 }
 
-/** Whether a party member's player has the table open now. */
-export function useOnline(c: Campaign): Set<string> {
+/** The players at campaign `c`'s table, by account: their name and whether they are here now. */
+export function usePlayers(c: Campaign): Map<string, { name: string; online: boolean }> {
   const info = useCampaignTable(c)
   const { table } = useTable(info?.id ?? null)
   return useMemo(
-    () => new Set((table?.seats ?? []).filter((s) => s.online).map((s) => s.accountId)),
+    () =>
+      new Map((table?.seats ?? []).map((s) => [s.accountId, { name: s.name, online: s.online }])),
     [table],
   )
 }
@@ -412,10 +413,10 @@ export function TableView({ id }: { id: string }) {
             ))}
           </select>
           {mine ? (
-            <PcCard c={mine} editable />
+            <PartyCard c={mine} editable />
           ) : assigned ? (
             <>
-              <PcCard c={upgrade(assigned)} />
+              <PartyCard c={upgrade(assigned)} />
               <p className="live-line">
                 This character was made on another device. Open the <a href="/build/">Builder</a>{' '}
                 there once while signed in, and it can be marked here.
@@ -466,7 +467,7 @@ export function TableView({ id }: { id: string }) {
           {others.map((s) => {
             const ch = chars.get(s.accountId)
             return ch ? (
-              <PcCard key={s.accountId} c={ch} player={s} />
+              <PartyCard key={s.accountId} c={ch} player={s} />
             ) : (
               <div key={s.accountId} className="pc-row">
                 <span className={`live-dot ${s.online ? 'on' : ''}`} aria-hidden="true" />
@@ -520,105 +521,5 @@ function LeaveButton({ id }: { id: string }) {
     >
       Leave for good
     </button>
-  )
-}
-
-/** A character at the table: who they are, and the tracks the table watches. */
-function PcCard({ c, editable, player }: { c: Character; editable?: boolean; player?: Seat }) {
-  const d = derive(c)
-  const mark = (key: 'hp' | 'stress' | 'hope' | 'armor') =>
-    editable
-      ? (n: number) => updateCharacter(c.id, (x) => ({ ...x, play: { ...x.play, [key]: n } }))
-      : undefined
-  return (
-    <article className="live-pc">
-      <header className="live-pc-head">
-        {player && <span className={`live-dot ${player.online ? 'on' : ''}`} aria-hidden="true" />}
-        <span className="pc-level" title={`Level ${d.level}`}>
-          {d.level}
-        </span>
-        <span className="pc-name">
-          <b>{c.name || 'Unnamed'}</b>
-          <small>
-            {[d.subclass?.name, d.cls?.name].filter(Boolean).join(' ')}
-            {player ? ` · ${player.name}` : ''}
-          </small>
-        </span>
-        {d.evasion && (
-          <span className="pc-stat" title="Evasion">
-            <b>{d.evasion.value}</b>
-            <small>Eva</small>
-          </span>
-        )}
-        <span className="pc-stat" title="Damage thresholds: Major / Severe">
-          <b>
-            {d.major.value}/{d.severe.value}
-          </b>
-          <small>Thr</small>
-        </span>
-      </header>
-      <dl className="live-pc-tracks">
-        {d.hp && (
-          <div>
-            <dt>HP</dt>
-            <dd>
-              <Track
-                kind="hp"
-                label="Hit Points"
-                value={c.play.hp}
-                max={d.hp.value}
-                onChange={mark('hp')}
-              />
-            </dd>
-          </div>
-        )}
-        <div>
-          <dt>Stress</dt>
-          <dd>
-            <Track
-              kind="stress"
-              label="Stress"
-              value={c.play.stress}
-              max={d.stress.value}
-              onChange={mark('stress')}
-            />
-          </dd>
-        </div>
-        <div>
-          <dt>Hope</dt>
-          <dd>
-            <Track
-              kind="hope"
-              label="Hope"
-              value={c.play.hope}
-              max={MAX_HOPE}
-              onChange={mark('hope')}
-            />
-          </dd>
-        </div>
-        {d.armorScore.value > 0 && (
-          <div>
-            <dt>Armor</dt>
-            <dd>
-              <Track
-                kind="armor"
-                label="Armor Slots"
-                value={c.play.armor}
-                max={d.armorScore.value}
-                onChange={mark('armor')}
-              />
-            </dd>
-          </div>
-        )}
-      </dl>
-      {c.play.conditions.length > 0 && (
-        <p className="live-pc-conditions">{c.play.conditions.join(' · ')}</p>
-      )}
-      {editable && (
-        <a className="mini" href={`/build/#/c/${c.id}`}>
-          Open the full sheet
-        </a>
-      )}
-    </article>
   )
 }

@@ -22,13 +22,14 @@ describe('preview text', () => {
 })
 
 describe('previews', () => {
-  test('one image per reference page and rules section, plus the site image, all distinct', () => {
+  test('one image per reference page and rules section, plus the site and invite images, all distinct', () => {
     const paths = [...previews()].map(([p]) => p)
     const expected =
-      1 + all('rules').length + SECTIONS.reduce((n, s) => n + all(s.collection).length, 0)
+      2 + all('rules').length + SECTIONS.reduce((n, s) => n + all(s.collection).length, 0)
     expect(paths.length).toBe(expected)
     expect(new Set(paths).size).toBe(paths.length)
     expect(paths[0]).toBe(ogPath('site'))
+    expect(paths[1]).toBe(ogPath('invite'))
   })
 
   test('every preview has a kind line, a name and text that fits', () => {
