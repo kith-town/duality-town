@@ -37,6 +37,7 @@ import { PartyCard } from './PartyCard'
 import { Bubble, CountdownRow, FearTrack, Head } from './parts'
 import { type Pc, partyLevel, partyTier, resolve } from './party'
 import RunView from './RunView'
+import { GmSeatSheet, TableSeatSheet } from './SeatSheet'
 import {
   addCampaigns,
   createCampaign,
@@ -55,6 +56,8 @@ export default function CampaignsApp() {
   const sync = useSyncStatus()
   if (route.view === 'list') return <List campaigns={campaigns} sync={sync} />
   if (route.view === 'table') return <TableView id={route.table} />
+  if (route.view === 'tablePc')
+    return <TableSeatSheet table={route.table} account={route.account} />
   if (route.view === 'join') return <JoinView invite={route.invite} />
   const c = campaigns.find((x) => x.id === route.id)
   if (!c)
@@ -74,6 +77,7 @@ export default function CampaignsApp() {
         <Dashboard c={c} />
       </>
     )
+  if (route.view === 'pc') return <GmSeatSheet c={c} account={route.account} />
   if (route.view === 'homebrew') return <HomebrewView c={c} slug={route.slug} back={route.back} />
   const e = c.encounters.find((x) => x.id === route.eid)
   if (!e)
@@ -442,7 +446,7 @@ function Party({
             <PartyCard
               key={p.member.id}
               c={p.character}
-              sheet={p.member.seat ? undefined : `/build/#/c/${p.character.id}`}
+              sheet={p.member.seat ? href.pc(c.id, p.member.seat) : `/build/#/c/${p.character.id}`}
               player={p.member.seat ? players.get(p.member.seat) : undefined}
               action={
                 <button type="button" className="pcard-x" aria-label={label} onClick={remove}>

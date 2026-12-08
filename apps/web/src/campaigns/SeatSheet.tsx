@@ -1,0 +1,341 @@
+/**
+ * A player's full sheet inside a campaign (docs/adr/004-live-table.md):
+ * everyone in the campaign can read every character the players brought, as
+ * the room has it (notes are never sent), but only its owner changes it, in
+ * the Builder. The GM can suggest a change; the owner applies it to their own
+ * sheet or turns it down (`Suggestions`).
+ */
+import { useState, useSyncExternalStore } from 'react'
+import { type Character, CONDITIONS, derive, MAX_HOPE } from '../builder/character'
+import { Track } from '../builder/marks'
+import Sheet from '../builder/Sheet'
+import { updateCharacter, useCharacters } from '../builder/store'
+import { useSyncStatus as useCharacterSync } from '../builder/sync'
+import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
+import { SUGGESTED_MARKS, type Suggestion, type TableSnapshot } from '../table/protocol'
+import { sendTo, useTable } from '../table/socket'
+import type { Campaign } from './campaign'
+import { GmSync, seatCharacters, useCampaignTable } from './LiveTable'
+import { href } from './store'
+import {
+  applySuggestion,
+  changesSheet,
+  type Draft,
+  draftOf,
+  linesOf,
+  MARK_LABEL,
+  partsOf,
+} from './suggestions'
+
+const useSession = () => useSyncExternalStore(subscribeSession, sessionState)
+
+/** `#/g/<id>/pc/<account>`: a player's sheet, opened from the GM's party. */
+export function GmSeatSheet({ c, account }: { c: Campaign; account: string }) {
+  const info = useCampaignTable(c)
+  const { table } = useTable(info?.id ?? null)
+  const back = href.campaign(c.id)
+  return (
+    <>
+      <GmSync c={c} />
+      {info && table ? (
+        <SeatSheet tableId={info.id} table={table} account={account} back={back} />
+      ) : (
+        <Missing
+          back={back}
+          text={info ? 'Opening the campaign…' : 'This campaign has no players.'}
+        />
+      )}
+    </>
+  )
+}
+
+/** `#/t/<table>/pc/<account>`: a fellow player's sheet, opened from the party. */
+export function TableSeatSheet({ table: id, account }: { table: string; account: string }) {
+  const session = useSession()
+  const { status, table } = useTable(session.status === 'signedIn' ? id : null)
+  const back = href.table(id)
+  if (session.status === 'signedOut')
+    return (
+      <div className="camp-missing">
+        <h1>Campaign</h1>
+        <p>Sign in to see the party's sheets.</p>
+        <button type="button" className="btn gold" onClick={signIn}>
+          Sign in with Discord
+        </button>
+      </div>
+    )
+  if (status === 'ended' || status === 'refused')
+    return <Missing back={href.list} text="You are not in this campaign." />
+  if (!table) return <Missing back={back} text="Opening the campaign…" />
+  return <SeatSheet tableId={id} table={table} account={account} back={back} />
+}
+
+function Missing({ back, text }: { back: string; text: string }) {
+  return (
+    <div className="camp-missing">
+      <p className="muted">
+        {text} <a href={back}>Back</a>
+      </p>
+    </div>
+  )
+}
+
+function SeatSheet({
+  tableId,
+  table,
+  account,
+  back,
+}: {
+  tableId: string
+  table: TableSnapshot
+  account: string
+  back: string
+}) {
+  const seat = table.seats.find((s) => s.accountId === account)
+  const c = seat ? (seatCharacters([seat]).get(account) ?? null) : null
+  const gm = table.you.role === 'gm'
+  const own = table.you.accountId === account
+  const waiting = table.suggestions.filter((s) => s.to === account)
+  if (!seat) return <Missing back={back} text="This player has left the campaign." />
+  return (
+    <div className="camp seat-sheet">
+      <nav className="seat-crumb" aria-label="Campaign">
+        <a href={back}>‹ {table.name || 'Untitled campaign'}</a>
+        <span className="live-status">
+          <span className={`live-dot ${seat.online ? 'on' : ''}`} aria-hidden="true" />
+          Played by {seat.name}
+          {seat.online ? '' : ' (away)'}
+        </span>
+        {own && c && (
+          <a className="mini" href={`/build/#/c/${c.id}`}>
+            Edit in the Builder
+          </a>
+        )}
+      </nav>
+      {!c ? (
+        <p className="camp-empty static">{seat.name} has not chosen a character yet.</p>
+      ) : (
+        <>
+          <p className="shared-note">
+            {own
+              ? 'Your character as the party sees it. Your notes stay private.'
+              : gm
+                ? `Only ${seat.name} can change this sheet. You can suggest a change, and they choose whether to apply it.`
+                : `Only ${seat.name} can change this sheet. It follows their changes.`}
+          </p>
+          {gm && <Suggest tableId={tableId} to={account} c={c} waiting={waiting} />}
+          {own && waiting.length > 0 && (
+            <Suggestions tableId={tableId} waiting={waiting} assigned={c} />
+          )}
+          <Sheet key={c.id} c={c} readOnly />
+        </>
+      )}
+    </div>
+  )
+}
+
+/* ---------------------------------------------------------------- GM ---- */
+
+/** The GM's draft of a change to a player's character, and what is waiting for the player. */
+function Suggest({
+  tableId,
+  to,
+  c,
+  waiting,
+}: {
+  tableId: string
+  to: string
+  c: Character
+  waiting: Suggestion[]
+}) {
+  const [draft, setDraft] = useState<Draft | null>(null)
+  const [sent, setSent] = useState(false)
+  const d = derive(c)
+  const max = {
+    hp: d.hp?.value ?? 0,
+    stress: d.stress.value,
+    hope: MAX_HOPE,
+    armor: d.armorScore.value,
+  }
+  const parts = draft ? partsOf(c, draft) : null
+  const send = () => {
+    if (!parts) return
+    if (sendTo(tableId, { type: 'suggest', to, ...parts })) {
+      setDraft(null)
+      setSent(true)
+    }
+  }
+  const name = c.name || 'this character'
+  return (
+    <section className="suggest" aria-label="Suggest a change">
+      {waiting.length > 0 && (
+        <ul className="suggestions">
+          {waiting.map((s) => (
+            <li key={s.id} className="suggestion">
+              <SuggestionText s={s} c={c} />
+              <span className="suggestion-acts">
+                <span className="stat-label">Waiting for the player</span>
+                <button
+                  type="button"
+                  className="mini"
+                  onClick={() => sendTo(tableId, { type: 'resolve', id: s.id })}
+                >
+                  Withdraw
+                </button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {!draft ? (
+        <div className="suggest-start">
+          <button
+            type="button"
+            className="btn gold"
+            onClick={() => {
+              setDraft(draftOf(c))
+              setSent(false)
+            }}
+          >
+            Suggest a change
+          </button>
+          {sent && (
+            <span className="live-line" role="status">
+              Sent. It waits on their sheet until they apply it or turn it down.
+            </span>
+          )}
+        </div>
+      ) : (
+        <div className="suggest-form">
+          <p className="live-line">
+            Set the marks as they should be after the change, or write what you suggest.
+          </p>
+          <dl className="party-card-tracks">
+            {SUGGESTED_MARKS.filter((k) => max[k] > 0).map((k) => (
+              <div key={k}>
+                <dt>{MARK_LABEL[k].replace(' marked', '')}</dt>
+                <dd>
+                  <Track
+                    kind={k}
+                    label={`Suggested ${MARK_LABEL[k]} for ${name}`}
+                    value={draft.marks[k]}
+                    max={max[k]}
+                    onChange={(n) => setDraft({ ...draft, marks: { ...draft.marks, [k]: n } })}
+                  />
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <span className="conditions">
+            {CONDITIONS.map((x) => {
+              const on = draft.conditions.includes(x)
+              return (
+                <button
+                  key={x}
+                  type="button"
+                  className="facet"
+                  aria-pressed={on}
+                  onClick={() =>
+                    setDraft({
+                      ...draft,
+                      conditions: on
+                        ? draft.conditions.filter((y) => y !== x)
+                        : [...draft.conditions, x],
+                    })
+                  }
+                >
+                  {x}
+                </button>
+              )
+            })}
+          </span>
+          <textarea
+            aria-label="A note for the player"
+            placeholder="A note for the player (optional): what happened, or a change to make by hand"
+            maxLength={500}
+            value={draft.note}
+            onChange={(e) => setDraft({ ...draft, note: e.target.value })}
+          />
+          <div className="live-actions">
+            <button type="button" className="btn gold" disabled={!parts} onClick={send}>
+              Send suggestion
+            </button>
+            <button type="button" className="btn ghost" onClick={() => setDraft(null)}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}
+
+/* ------------------------------------------------------------- Player ---- */
+
+function SuggestionText({ s, c }: { s: Suggestion; c: Character | null }) {
+  const lines = linesOf(s, c)
+  return (
+    <span className="suggestion-text">
+      {lines.map((l) => (
+        <b key={l}>{l}</b>
+      ))}
+      {s.note && <q>{s.note}</q>}
+    </span>
+  )
+}
+
+/**
+ * The GM's suggestions for the player's own character. Applying one changes
+ * the sheet in the Builder (which sends it on to the campaign); turning it
+ * down only clears it.
+ */
+export function Suggestions({
+  tableId,
+  waiting,
+  assigned,
+}: {
+  tableId: string
+  waiting: Suggestion[]
+  /** The character the player brought, as the room has it. */
+  assigned: Character
+}) {
+  useCharacterSync()
+  const characters = useCharacters()
+  const mine = characters.find((x) => x.id === assigned.id) ?? null
+  const settle = (s: Suggestion, apply: boolean) => {
+    if (apply && mine && changesSheet(s)) updateCharacter(mine.id, (x) => applySuggestion(x, s))
+    sendTo(tableId, { type: 'resolve', id: s.id })
+  }
+  return (
+    <section className="suggest mine" aria-label="Suggestions from your GM">
+      <h2 className="pane-head">
+        Suggested by your GM<span className="stat-label">{waiting.length}</span>
+      </h2>
+      <ul className="suggestions">
+        {waiting.map((s) => (
+          <li key={s.id} className="suggestion">
+            <SuggestionText s={s} c={mine ?? assigned} />
+            <span className="suggestion-acts">
+              <button
+                type="button"
+                className="mini gold"
+                disabled={changesSheet(s) && !mine}
+                title={
+                  changesSheet(s) && !mine
+                    ? 'This character is on another device: apply it there'
+                    : undefined
+                }
+                onClick={() => settle(s, true)}
+              >
+                {changesSheet(s) ? 'Apply' : 'Done'}
+              </button>
+              <button type="button" className="mini" onClick={() => settle(s, false)}>
+                Turn down
+              </button>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

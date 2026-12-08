@@ -12,7 +12,7 @@
  * and enforces roles itself.
  */
 import type { Countdown } from '../../campaigns/encounter'
-import type { ClientMessage, Role, Seat, TableSnapshot } from '../../table/protocol'
+import type { ClientMessage, Role, Seat, Suggestion, TableSnapshot } from '../../table/protocol'
 
 /** The Durable Object's SQLite (`ctx.storage.sql`), or `bun:sqlite` in a test. */
 export type RoomSql = {
@@ -28,7 +28,16 @@ const MIGRATIONS = [
      character text,
      joined_at integer not null
    );`,
+  `create table if not exists suggestions (
+     id text primary key,
+     account_id text not null,
+     body text not null,
+     at integer not null
+   );`,
 ]
+
+/** The most suggestions one player may have waiting. */
+export const MAX_SUGGESTIONS = 20
 
 export type Person = { accountId: string; name: string }
 
@@ -114,15 +123,17 @@ export class TableLogic {
     )
   }
 
-  /** A player leaves, or the GM removes them: their character goes with them. */
+  /** A player leaves, or the GM removes them: their character and its suggestions go with them. */
   unseat(accountId: string): void {
     this.sql.exec('delete from seats where account_id = ?', accountId)
+    this.sql.exec('delete from suggestions where account_id = ?', accountId)
   }
 
   /** The GM closed the table: nothing is kept. */
   wipe(): void {
     this.sql.exec('delete from meta')
     this.sql.exec('delete from seats')
+    this.sql.exec('delete from suggestions')
   }
 
   roleOf(accountId: string): Role | null {
@@ -131,10 +142,46 @@ export class TableLogic {
     return seated.length ? 'player' : null
   }
 
-  /** One message from `accountId`'s socket. */
-  apply(accountId: string, m: ClientMessage): Applied {
+  /**
+   * One message from `accountId`'s socket. `now` and `newId` stamp a GM's
+   * suggestion.
+   */
+  apply(
+    accountId: string,
+    m: ClientMessage,
+    now: number = Date.now(),
+    newId: () => string = () => crypto.randomUUID(),
+  ): Applied {
     const role = this.roleOf(accountId)
     if (role === null) return 'refused'
+    if (m.type === 'suggest') {
+      // The GM suggests a change to a seated player's character; only its owner applies it.
+      if (role !== 'gm' || this.roleOf(m.to) !== 'player') return 'refused'
+      const waiting = this.sql.exec<{ n: number }>(
+        'select count(*) as n from suggestions where account_id = ?',
+        m.to,
+      )[0]
+      if ((waiting?.n ?? 0) >= MAX_SUGGESTIONS) return 'refused'
+      const { type: _, to, ...body } = m
+      this.sql.exec(
+        'insert into suggestions (id, account_id, body, at) values (?, ?, ?, ?)',
+        newId(),
+        to,
+        JSON.stringify(body),
+        now,
+      )
+      return 'changed'
+    }
+    if (m.type === 'resolve') {
+      // The owner took it or turned it down, or the GM withdrew it.
+      const row = this.sql.exec<{ account_id: string }>(
+        'select account_id from suggestions where id = ?',
+        m.id,
+      )[0]
+      if (!row || (role !== 'gm' && row.account_id !== accountId)) return 'refused'
+      this.sql.exec('delete from suggestions where id = ?', m.id)
+      return 'changed'
+    }
     if (m.type === 'character') {
       if (role !== 'player') return 'refused'
       this.sql.exec(
@@ -168,6 +215,22 @@ export class TableLogic {
           online: online.has(s.account_id),
         }),
       )
+    // The GM sees every suggestion; a player sees only those for their own character.
+    const suggestions = this.sql
+      .exec<{ id: string; account_id: string; body: string; at: number }>(
+        role === 'gm'
+          ? 'select id, account_id, body, at from suggestions order by at, id'
+          : 'select id, account_id, body, at from suggestions where account_id = ? order by at, id',
+        ...(role === 'gm' ? [] : [you]),
+      )
+      .map(
+        (r): Suggestion => ({
+          ...(JSON.parse(r.body) as Omit<Suggestion, 'id' | 'to' | 'at'>),
+          id: r.id,
+          to: r.account_id,
+          at: r.at,
+        }),
+      )
     return {
       type: 'table',
       id: this.get('id') ?? '',
@@ -176,6 +239,7 @@ export class TableLogic {
       countdowns: this.get('countdowns') ?? [],
       gm: { ...gm, online: online.has(gm.accountId) },
       seats,
+      suggestions,
       you: { accountId: you, role },
     }
   }

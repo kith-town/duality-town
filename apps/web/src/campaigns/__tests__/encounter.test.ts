@@ -107,5 +107,8 @@ describe('routes', () => {
     expect(parse('#/g/abc')).toEqual({ view: 'campaign', id: 'abc' })
     expect(parse('#/g/abc/e/x1')).toEqual({ view: 'encounter', id: 'abc', eid: 'x1' })
     expect(parse('#/g/abc/e/x1/run')).toEqual({ view: 'run', id: 'abc', eid: 'x1' })
+    expect(parse('#/g/abc/pc/acct')).toEqual({ view: 'pc', id: 'abc', account: 'acct' })
+    expect(parse('#/t/t1')).toEqual({ view: 'table', table: 't1' })
+    expect(parse('#/t/t1/pc/acct')).toEqual({ view: 'tablePc', table: 't1', account: 'acct' })
   })
 })

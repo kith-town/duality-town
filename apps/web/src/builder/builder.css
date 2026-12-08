@@ -3539,3 +3539,44 @@ dialog.beast-pick {
     visibility: hidden;
   }
 }
+
+/* ---- A read-only sheet (a shared link, or a campaign member's): everything to read, nothing to press ---- */
+.ro-lock {
+  display: contents;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.sheet.readonly :disabled {
+  opacity: 1;
+  cursor: default;
+}
+.sheet.readonly
+  :is(
+    .mini,
+    .x,
+    .strip-btn,
+    .pcard-fold,
+    .pcard-roll,
+    .tstat-roll,
+    .art-empty,
+    .art-actions,
+    .hand-empty,
+    .inv-add,
+    .qb-undo,
+    a.stat-label
+  ),
+.sheet.readonly .equip-slot.is-empty,
+.sheet.readonly .pane-head:has(+ .hand-empty),
+.sheet.readonly .art:has(.art-empty) {
+  display: none;
+}
+.shared-note {
+  margin: 0.5rem 0 0;
+  padding: 0.35rem 0.65rem;
+  border-left: 4px solid var(--gold);
+  border-radius: 0 7px 7px 0;
+  background: var(--paper-sunk);
+  font-size: 0.84rem;
+}

@@ -31,7 +31,7 @@ export function PartyCard({
   player?: { name: string; online: boolean }
   /** The player's own: the tracks mark the character in the Builder. */
   editable?: boolean
-  /** A link to the full sheet, when this browser holds it. */
+  /** A link to the full sheet: the Builder's, or the campaign's read-only copy. */
   sheet?: string
   /** A control in the header, such as the GM's remove button. */
   action?: React.ReactNode
@@ -61,7 +61,7 @@ export function PartyCard({
       type={[d.subclass?.name, d.cls?.name].filter(Boolean).join(' ') || 'No class yet'}
       action={action}
       foot={
-        player || editable ? (
+        player || editable || sheet ? (
           <>
             {player && (
               <span className="party-card-player">
@@ -72,10 +72,16 @@ export function PartyCard({
                 {player.name}
               </span>
             )}
-            {editable && (
+            {editable ? (
               <a className="mini" href={`/build/#/c/${c.id}`}>
                 Open the full sheet
               </a>
+            ) : (
+              sheet && (
+                <a className="mini" href={sheet}>
+                  View the full sheet
+                </a>
+              )
             )}
           </>
         ) : undefined

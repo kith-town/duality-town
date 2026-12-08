@@ -30,6 +30,7 @@ import {
 import { type Campaign, type PartyMember, uid } from './campaign'
 import { PartyCard } from './PartyCard'
 import { FearTrack, Head } from './parts'
+import { Suggestions } from './SeatSheet'
 import { href, updateCampaign } from './store'
 
 const useSession = () => useSyncExternalStore(subscribeSession, sessionState)
@@ -412,6 +413,9 @@ export function TableView({ id }: { id: string }) {
               </option>
             ))}
           </select>
+          {assigned && table.suggestions.length > 0 && (
+            <Suggestions tableId={id} waiting={table.suggestions} assigned={upgrade(assigned)} />
+          )}
           {mine ? (
             <PartyCard c={mine} editable />
           ) : assigned ? (
@@ -467,7 +471,12 @@ export function TableView({ id }: { id: string }) {
           {others.map((s) => {
             const ch = chars.get(s.accountId)
             return ch ? (
-              <PartyCard key={s.accountId} c={ch} player={s} />
+              <PartyCard
+                key={s.accountId}
+                c={ch}
+                player={s}
+                sheet={href.tablePc(id, s.accountId)}
+              />
             ) : (
               <div key={s.accountId} className="pc-row">
                 <span className={`live-dot ${s.online ? 'on' : ''}`} aria-hidden="true" />
