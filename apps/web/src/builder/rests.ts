@@ -7,7 +7,9 @@
  * player says a new session has started. After three short rests in a row the
  * next rest is a long one.
  */
+import type { RollResult } from '../campaigns/encounter'
 import type { Play } from './character'
+import { advance, isDone, type Project, progressFor } from './projects'
 
 export type Rest = 'short' | 'long'
 export type Limit = 'rest' | 'long' | 'session'
@@ -65,7 +67,7 @@ export function moveGain(id: MoveId, rest: Rest, tier: number): string {
   if (m.clears)
     return rest === 'long' ? `Clear all ${NOUN[m.clears]}` : `Clear 1d4+${tier} ${NOUN[m.clears]}`
   if (id === 'prepare') return 'Gain a Hope, or 2 if you prepare with someone'
-  return 'Advance a long-term project, as the GM decides'
+  return 'Advance a project’s countdown, or roll to, as the GM decides'
 }
 
 export type Choice = {
@@ -74,6 +76,23 @@ export type Choice = {
   ally?: boolean
   /** Prepare with one or more of the party: 2 Hope. */
   together?: boolean
+  /** Work on a Project: the project worked on, by id. */
+  project?: string
+  /** A project the move starts, its countdown as the GM set it. */
+  fresh?: Project
+  /** Work on a Project, when the GM asks for an action roll: how it came out. */
+  result?: RollResult
+}
+
+/** Whether a chosen move still lacks what it needs before the rest can be taken. */
+export function unready(c: Choice, projects: Project[]): string | null {
+  if (c.move !== 'project') return null
+  const p = c.fresh ?? projects.find((x) => x.id === c.project)
+  if (!p) return 'Pick the project you work on'
+  if (c.fresh && !c.fresh.name.trim()) return 'Name the new project'
+  if (!c.fresh && isDone(p)) return 'That project is done'
+  if (p.roll && !c.result) return 'Say how the action roll came out'
+  return null
 }
 
 export const MOVES_PER_REST = 2
@@ -97,6 +116,7 @@ export function takeRest(
   const { tier, hopeMax } = sheet
   const now = { hp: play.hp, stress: play.stress, armor: play.armor, hope: play.hope }
   const lines: string[] = []
+  let projects = play.projects ?? []
   let companion = Math.min(play.companionStress ?? 0, sheet.companionSlots)
   // A companion who marked their last Stress comes back at a long rest with one cleared (p.22).
   if (rest === 'long' && sheet.companionSlots > 0 && companion >= sheet.companionSlots) {
@@ -139,7 +159,25 @@ export function takeRest(
       lines.push(
         `${name}${c.together ? ' together' : ''}: gained ${got} Hope${got < gain ? ' (Hope is full)' : ''}`,
       )
-    } else lines.push(`${name}: advance its countdown, or roll for it, as the GM decides`)
+    } else {
+      if (c.fresh && !projects.some((p) => p.id === c.fresh?.id)) projects = [...projects, c.fresh]
+      const p = projects.find((x) => x.id === (c.fresh?.id ?? c.project))
+      if (!p) {
+        lines.push(`${name}: no project picked`)
+        continue
+      }
+      const by = Math.min(progressFor(p, c.result), p.value)
+      const next = advance(p, by)
+      projects = projects.map((x) => (x.id === p.id ? next : x))
+      const started = c.fresh ? ' (started)' : ''
+      lines.push(
+        by === 0
+          ? `${name}: ${p.name}${started}, no progress (${next.value} of ${next.start} left)`
+          : isDone(next)
+            ? `${name}: ${p.name}${started} advanced ${by}, and it is done`
+            : `${name}: ${p.name}${started} advanced ${by} (${next.value} of ${next.start} left)`,
+      )
+    }
   }
   const used = refreshed(play.used ?? [], rest)
   const back = (play.used ?? []).length - used.length
@@ -150,6 +188,7 @@ export function takeRest(
       used,
       shortRests: rest === 'short' ? (play.shortRests ?? 0) + 1 : 0,
       companionStress: companion,
+      ...(projects !== (play.projects ?? []) ? { projects } : {}),
     },
     lines,
   }

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { newCharacter } from '../../builder/character'
-import { applySuggestion, changesSheet, draftOf, linesOf, partsOf } from '../suggestions'
+import { project } from '../../builder/projects'
+import { applySuggestion, changesSheet, draftOf, linesOf, partsOf, resize } from '../suggestions'
 
 const ash = () => {
   const c = newCharacter('c1')
@@ -39,5 +40,27 @@ describe('GM suggestions', () => {
     expect(
       linesOf({ id: 's', to: 'r', at: 1, marks: { hp: 3, stress: 2 }, conditions: [] }, c),
     ).toEqual(['Hit Points marked: 1 → 3', 'Stress marked: 2', 'Clear every condition'])
+  })
+
+  test('the GM sets a project’s countdown; progress made is kept', () => {
+    const c = ash()
+    const tome = project({ id: 'p1', name: 'Read the tome', note: 'Old', start: 6, value: 4 })
+    const withTome = { ...c, play: { ...c.play, projects: [tome] } }
+    const d = draftOf(withTome)
+    expect(partsOf(withTome, d)).toBeNull()
+    const bigger = resize(d.projects[0] as NonNullable<(typeof d.projects)[0]>, 8)
+    expect(bigger).toMatchObject({ start: 8, value: 6 })
+    const parts = partsOf(withTome, { ...d, projects: [{ ...bigger, roll: true }] })
+    expect(parts).toEqual({
+      projects: [{ id: 'p1', name: 'Read the tome', start: 8, value: 6, roll: true }],
+    })
+    const s = { id: 's', to: 'rae', at: 1, ...parts }
+    expect(changesSheet(s)).toBe(true)
+    expect(linesOf(s, withTome)).toEqual([
+      'Project Read the tome: 4 of 6 left → 6 of 8, action roll to advance',
+    ])
+    expect(applySuggestion(withTome, s).play.projects).toEqual([
+      { ...tome, start: 8, value: 6, roll: true },
+    ])
   })
 })

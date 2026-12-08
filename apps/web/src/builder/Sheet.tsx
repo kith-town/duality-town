@@ -36,6 +36,7 @@ import {
 } from './character'
 import { DiceButton, DiceTray, type RollAsk, useRollLog } from './Dice'
 import { Calc, cap, HandCard, Mark, Md, PlayCard, Track, working } from './marks'
+import { Projects } from './ProjectsCard'
 import { RestDialog, Uses } from './Rest'
 import { limitsIn } from './rests'
 import { ShareDialog } from './Share'
@@ -83,6 +84,7 @@ const MARKED = [
   'beastTrait',
   'companionStress',
   'counters',
+  'projects',
 ] as const
 type Marks = Pick<Play, (typeof MARKED)[number]>
 const marksOf = (p: Play): Marks =>
@@ -1093,6 +1095,7 @@ export default function Sheet({ c, readOnly = false }: { c: Character; readOnly?
           )}
 
           <section className="pane" id="pane-notes" data-pane="notes" aria-label="Story and notes">
+            <Projects list={c.play.projects ?? []} play={play} readOnly={readOnly} />
             <ECard kind="gear" type="Background">
               <Answers questions={d.cls?.backgroundQuestions} answers={c.background} />
             </ECard>

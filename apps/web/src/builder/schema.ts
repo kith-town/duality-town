@@ -9,6 +9,7 @@
  */
 import { z } from 'zod'
 import { ADVANCEMENT_KINDS, type AdvancementKind, type Character, TRAITS } from './character'
+import { MAX_PROJECT_NAME, MAX_PROJECT_NOTE, MAX_PROJECTS, MAX_START } from './projects'
 import { TRAINING, type TrainingId } from './wilds'
 
 /** `SITE` in `daggerheart-reference/api`, which this browser code cannot import (it hashes with node:crypto). */
@@ -83,6 +84,21 @@ const play = z.object({
   beastTrait: trait.nullable(),
   companionStress: count,
   counters: z.record(z.string(), count),
+  projects: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(40),
+        name: z.string().min(1).max(MAX_PROJECT_NAME),
+        note: z.string().max(MAX_PROJECT_NOTE).describe("What it is, in the player's words"),
+        start: z.number().int().min(1).max(MAX_START).describe('The countdown the GM set'),
+        value: count.describe('What is left of the countdown: the project is done at 0'),
+        roll: z
+          .boolean()
+          .describe('The GM chose an action roll to advance it, rather than 1 each time'),
+      }),
+    )
+    .max(MAX_PROJECTS)
+    .describe('Long-term projects for the Work on a Project downtime move (SRD 2.0 p.52)'),
 })
 
 export const characterSchema = z

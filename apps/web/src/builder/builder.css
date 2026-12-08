@@ -2965,6 +2965,143 @@ dialog.rest::backdrop {
   border-left: 4px solid var(--gold);
 }
 
+/* Work on a Project, in the rest: below the move's name and Remove. */
+.rest-project {
+  order: 1;
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  padding-left: 1.1rem;
+}
+.rest-project select,
+.rest-project input {
+  min-height: 28px;
+  padding: 0 0.4rem;
+  border: 1.5px solid var(--plum-tint);
+  border-radius: var(--sq, 5px);
+  background: var(--paper-raised);
+  color: inherit;
+  font: inherit;
+  font-size: 0.84rem;
+}
+.rest-project select {
+  max-width: 100%;
+}
+.rest-project small {
+  flex-basis: 100%;
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+.rest-project small.rest-missing {
+  color: #a3261f;
+}
+.rest-project-new,
+.rest-results {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+.rest-project-new > input {
+  flex: 1 1 10rem;
+}
+.proj-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+.proj-size input {
+  width: 3.4rem;
+  text-align: center;
+}
+
+/* Projects on the sheet: each a countdown of boxes ticked as progress is made. */
+.proj-hint {
+  margin: 0 0 0.2rem;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+.proj-list {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.proj {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.15rem 0.5rem;
+  padding: 0.3rem 0.4rem;
+  border: 1.5px solid var(--rule);
+  border-left: 5px solid var(--teal, var(--plum));
+  border-radius: 8px;
+  background: var(--paper-raised);
+}
+.proj.editing {
+  display: block;
+  border-left-color: var(--plum);
+}
+.proj.done {
+  border-left-color: var(--gold);
+  background: var(--tint, var(--paper-sunk));
+}
+.proj-num {
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 999px 8px 8px 999px;
+  background: var(--band);
+  color: var(--gold);
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+}
+.proj-name small {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+.proj-boxes {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.proj-box {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  min-height: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.proj-box:disabled {
+  cursor: default;
+}
+.proj-boxes i {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--frame);
+  border-radius: 3px;
+}
+.proj-boxes i.on {
+  background: var(--band);
+}
+.proj-card .inv-add {
+  margin-top: 0.45rem;
+}
+.proj-form .stat-label {
+  margin-right: 0.15rem;
+}
+
 /* Beastform and the companion. */
 .as-link {
   border: 0;
