@@ -20,6 +20,7 @@
 
 import { type Identity, json, sameOrigin } from './auth/index'
 import type { Sql } from './db'
+import { reportError } from './errors'
 
 export const PORTRAITS_PATH = '/api/portraits'
 
@@ -158,8 +159,9 @@ export async function dropPortraits(
       const file = await bucket.head(key)
       if (file?.customMetadata?.account !== accountId) continue
       await bucket.delete(key)
-    } catch {
-      /* Left for a later save to try again. */
+    } catch (error) {
+      // Left for a later save to try again; reported so a broken bucket is seen.
+      reportError(error, { step: 'portrait-cleanup' })
     }
   }
 }

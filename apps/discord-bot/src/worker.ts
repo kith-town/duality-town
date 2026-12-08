@@ -17,6 +17,7 @@ import {
 import { d1Sql } from './account'
 import { handle } from './commands'
 import { notice } from './components'
+import { reportError } from './errors'
 import { isValidDiscordRequest, SIGNATURE_HEADER, TIMESTAMP_HEADER } from './verify'
 
 export type Env = {
@@ -74,9 +75,8 @@ export default {
         await handle(interaction, { sql: env.SHARED ? d1Sql(env.SHARED) : null }),
       )
     } catch (error) {
-      console.error(
-        JSON.stringify({ evt: 'error', name: nameOf(interaction), error: String(error) }),
-      )
+      // A Workers Issue, with the stack: the command's name, never who or what they typed.
+      reportError(error, { evt: 'error', name: nameOf(interaction) })
       if (interaction.type === InteractionType.ApplicationCommandAutocomplete)
         return Response.json({
           type: InteractionResponseType.ApplicationCommandAutocompleteResult,

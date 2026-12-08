@@ -6,6 +6,7 @@
  */
 import { useState } from 'react'
 import { ImportError, pickFile } from '../lib/backup'
+import { captureException } from '../lib/observability'
 
 export default function BackupTools({
   noun,
@@ -27,6 +28,8 @@ export default function BackupTools({
     try {
       say({ text: onImport(text) })
     } catch (e) {
+      if (!(e instanceof ImportError))
+        captureException(e, undefined, { tags: { step: 'backup-import' } })
       say({
         text: e instanceof ImportError ? e.message : `This file could not be imported.`,
         bad: true,

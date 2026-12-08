@@ -21,6 +21,13 @@ describe('workers-builds', () => {
     expect(ran).toEqual(['bun --filter web build'])
   })
 
+  test('build names the commit, the release each browser error report carries', () => {
+    const envs: unknown[] = []
+    const sh: Shell = { run: (_cmd, opts) => void envs.push(opts?.env), read: () => 'main' }
+    expect(cli(['build'], { WORKERS_CI_COMMIT_SHA: '0123456789abcdef' }, sh)).toBe(0)
+    expect(envs).toEqual([{ PUBLIC_COMMIT_REF: '0123456789ab' }])
+  })
+
   test('deploy migrates the shared database before it ships the site, and ships nothing else', () => {
     const { sh, ran } = fake()
     expect(cli(['deploy'], { WORKERS_CI_BRANCH: 'main' }, sh)).toBe(0)

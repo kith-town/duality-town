@@ -17,6 +17,7 @@ import { Discord, generateCodeVerifier, generateState, OAuth2RequestError } from
 import type { SessionAnswer } from '../../lib/auth/paths'
 import { AUTH_PATHS } from '../../lib/auth/paths'
 import type { Sql } from '../db'
+import { reportError } from '../errors'
 import { dropPortraits, type PortraitStore, portraitKeys } from '../portraits'
 import { base64urlJson } from './crypto'
 import type { Account } from './store'
@@ -212,7 +213,7 @@ async function callback(request: Request, url: URL, deps: AuthDeps): Promise<Res
     // (`invalid_client` is a wrong secret), not just its stack.
     const reason =
       err instanceof OAuth2RequestError ? `: ${err.code} ${err.description ?? ''}`.trimEnd() : ''
-    console.error(`Discord sign-in failed${reason}`, err)
+    reportError(err, { step: 'discord-sign-in', message: `Discord sign-in failed${reason}` })
     return redirect(to, [clear])
   }
 }

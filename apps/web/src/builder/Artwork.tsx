@@ -7,6 +7,7 @@
  */
 import { useRef, useState } from 'react'
 import { sessionState } from '../lib/auth/session'
+import { captureException } from '../lib/observability'
 import type { Character, Portrait } from './character'
 import { forgetLocal, keep, PortraitRefused, portraitSrc } from './portrait'
 import { updateCharacter } from './store'
@@ -30,6 +31,8 @@ export function Artwork({ c, readOnly = false }: { c: Character; readOnly?: bool
       save(await keep(c.id, file, sessionState().status === 'signedIn'))
       setFailed(null)
     } catch (err) {
+      if (!(err instanceof PortraitRefused))
+        captureException(err, undefined, { tags: { step: 'artwork' } })
       setError(
         err instanceof PortraitRefused ? err.message : 'The picture was not saved. Try again.',
       )
