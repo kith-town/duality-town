@@ -158,7 +158,10 @@ Every grid of cards is masonry: add `masonry` to the grid (`.card-grid`, `.ref-g
 into the column that frees up first, in source order, so tab order is reading order. CSS grid
 lanes where the browser has them; elsewhere `lib/masonry.ts` (started in Base.astro) gives each
 card a row span from its height. One column, no script and print are the plain layout. The
-sheet's cards already flow down CSS columns (`.sheet-cols`), which suits a few short sections.
+character sheet is the exception: three columns with one job each (`.sheet-body`: what is marked,
+which stays in view; weapons, armor and the hand of cards; a tabbed book of Features, Gear, Story,
+Party and Rules), every column one stack, so a change in one never moves a card in another. On a
+tablet the second column joins the tabs; a phone is one column under what is marked.
 
 ## Accounts and the server routes
 

@@ -13,7 +13,7 @@ const nameOf = (g: Gift) => g.ally.c.name || g.ally.player
 export function PartyPane({ party }: { party: Party }) {
   const gifts = giftsFrom(party.allies)
   return (
-    <section className="pane party-pane" id="pane-party" data-pane="party" aria-label="Party">
+    <section className="scol pane party-pane" id="pane-party" data-pane="party" aria-label="Party">
       <h2 className="pane-head">
         Party
         <a className="stat-label" href={party.href}>
@@ -21,7 +21,7 @@ export function PartyPane({ party }: { party: Party }) {
         </a>
       </h2>
       {party.allies.length ? (
-        <div className="party-grid masonry">
+        <div className="party-grid">
           {party.allies.map((a) => (
             <PartyCard
               key={a.account}

@@ -204,22 +204,31 @@ dialog.share .rest-sub:not(:first-child) {
   .sheet .pane-head:has(+ .hand-empty) {
     display: none;
   }
-  /* Page 1: who, stats, vitals, gear and the hand. Page 2: class, heritage, story. */
-  .sheet-cols {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  /* Page 1: who, stats, what is marked, weapons and the cards. Page 2: features, gear, story. */
+  .sheet-body {
+    display: block;
   }
-  .sheet .pane[data-pane="character"] {
+  .sheet-body .scol {
+    margin-top: 0.5rem;
+  }
+  .scol-state {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .sheet .deck-tabs {
+    display: none;
+  }
+  .sheet .pane[data-pane="features"] {
     display: block !important;
-    grid-column: 1 / -1;
     columns: 2;
     column-gap: 0.75rem;
     break-before: page;
   }
-  .sheet .pane[data-pane="character"] > * {
+  .sheet .pane[data-pane="features"] > * {
     margin: 0 0 0.5rem;
     break-inside: avoid;
   }
-  .sheet .pane[data-pane="character"] > .pane-head {
+  .sheet .pane[data-pane="features"] > .pane-head {
     break-after: avoid;
   }
   .sheet .traits {
