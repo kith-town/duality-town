@@ -129,9 +129,9 @@ describe('fromDemiplane', () => {
       ['Night Owl', 3],
     ])
     expect(d.loadout.map((k) => k.name).sort()).toEqual(['Healing Hands', 'Mending Touch'])
-    // Six of the seven cards have a place; Prepared's extra one is named, not dropped silently.
-    expect(d.loadout.length + d.vault.length).toBe(6)
-    expect(notes.some((n) => n.includes('Prepared'))).toBe(true)
+    // All seven: two at level 1, Prepared's third, one a level and one advancement.
+    expect(c.cards).toHaveLength(3)
+    expect(d.loadout.length + d.vault.length).toBe(7)
     expect(c.play.inventory).toEqual([
       { name: 'Wand', note: 'Knowledge Far, 1d6+1 Magical', qty: 1 },
       { name: 'Nomadic Pack', note: '', qty: 1 },
@@ -163,7 +163,7 @@ describe('fromDemiplane', () => {
         'experience_bonus.2': '',
         'domain_card_name.0.1': '',
         'domain_card_name.1.1': '',
-        'domain_card_name.2.0': '',
+        'domain_card_name.2.0': 'Book of Illiat',
         'domain_card_name.3.0': '',
         'domain_card_name.4.0': '',
         majorDamage: '7',
@@ -172,9 +172,9 @@ describe('fromDemiplane', () => {
       'new2',
     )
     expect(c.levels).toEqual([])
-    expect(c.cards.sort()).toEqual(['book-of-tyfar', 'mending-touch'])
+    expect(c.cards.sort()).toEqual(['book-of-illiat', 'book-of-tyfar', 'mending-touch'])
     expect(c.experiences).toEqual(['Bookbinder', 'Street Smarts'])
-    expect(notes.filter((n) => !n.includes('Prepared'))).toEqual([])
+    expect(notes).toEqual([])
   })
 
   test('a Mixed Ancestry is read from the features the sheet lists', () => {

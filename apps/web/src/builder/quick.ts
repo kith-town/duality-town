@@ -16,7 +16,7 @@ import {
   type Potion,
   progress,
   REQUIRED_STEPS,
-  START_CARDS,
+  startCards,
   suggestTraits,
   TRAITS,
 } from './character'
@@ -109,6 +109,19 @@ export function quickCharacter(
         rng,
       ).slug,
   )
+  // Prepared: a third level 1 card, from either domain.
+  if (startCards({ subclass: subclass?.slug ?? null }) > cards.length)
+    cards.push(
+      pick(
+        DOMAIN_CARDS.filter(
+          (k) =>
+            (cls.domains as string[]).includes(k.domain) &&
+            k.level === 1 &&
+            !cards.includes(k.slug),
+        ),
+        rng,
+      ).slug,
+    )
   const groups = [...examples].filter((g) => g.items.length)
   const first = groups.length ? pick(groups, rng) : undefined
   const second =
@@ -144,7 +157,7 @@ export function quickCharacter(
     potion: pick(Object.keys(POTIONS) as Potion[], rng),
     classItem: rng() < 0.5 ? 0 : 1,
     experiences: [exp1, exp2],
-    cards: cards.slice(0, START_CARDS),
+    cards: cards.slice(0, startCards({ subclass: subclass?.slug ?? null })),
   }
   return withTraits(c)
 }
@@ -295,7 +308,7 @@ export const READY_MADE: ReadyMade[] = [
       potion: 'stamina',
       classItem: 1,
       experiences: ['Archivist of Forgotten Maps', 'Knows Someone Who Knows'],
-      cards: ['book-of-illiat', 'mending-touch'],
+      cards: ['book-of-illiat', 'mending-touch', 'book-of-tyfar'],
       background: [],
     },
   },

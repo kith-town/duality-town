@@ -14,8 +14,10 @@ import {
   progress,
   setClass,
   setPrimary,
+  setSubclass,
   setTrait,
   setTransformation,
+  startCards,
   stepsDone,
   suggestTraits,
   TRAIT_POOL,
@@ -495,5 +497,30 @@ describe('custom items', () => {
       { name: 'Rope', note: '', qty: 1 },
       { name: 'Torch', note: '', qty: 4 },
     ])
+  })
+})
+
+describe('Prepared (School of Knowledge)', () => {
+  const wizard = (subclass: string) => setSubclass(setClass(newCharacter('p'), 'wizard'), subclass)
+  test('takes a third level 1 card, and the build needs it', () => {
+    let c = wizard('school-of-knowledge')
+    expect(startCards(c)).toBe(3)
+    for (const k of ['book-of-illiat', 'mending-touch', 'book-of-tyfar']) c = toggleCard(c, k)
+    expect(c.cards).toEqual(['book-of-illiat', 'mending-touch', 'book-of-tyfar'])
+    expect(progress(c).cards).toBe(true)
+    // A fourth replaces the earliest.
+    c = toggleCard(c, 'book-of-ava')
+    expect(c.cards).toEqual(['mending-touch', 'book-of-tyfar', 'book-of-ava'])
+    expect(progress(toggleCard(c, 'book-of-ava')).cards).toBe(false)
+  })
+  test('another subclass keeps the two newest', () => {
+    let c = wizard('school-of-knowledge')
+    for (const k of ['book-of-illiat', 'mending-touch', 'book-of-tyfar']) c = toggleCard(c, k)
+    c = { ...c, play: { ...c.play, vault: ['book-of-illiat'] } }
+    const war = setSubclass(c, 'school-of-war')
+    expect(startCards(war)).toBe(2)
+    expect(war.cards).toEqual(['mending-touch', 'book-of-tyfar'])
+    expect(war.play.vault).toEqual([])
+    expect(progress(war).cards).toBe(true)
   })
 })

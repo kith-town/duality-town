@@ -513,7 +513,32 @@ export function setPrimary(c: Character, slug: string | null): Character {
   return { ...c, primary: slug, secondary: two || slug === UNARMED ? null : c.secondary }
 }
 
-/** Take a level 1 card, or put it back. A third pick replaces the oldest. */
+/**
+ * Subclass features that add a level 1 card at creation: School of Knowledge's
+ * Prepared ("Take an additional domain card of your level or lower…", SRD 2.0 p.31).
+ */
+const EXTRA_START_CARD = ['Prepared']
+
+/** How many level 1 cards the build takes: two, or three with Prepared. */
+export function startCards(c: Pick<Character, 'subclass'>): number {
+  const sub = find.subclass(c.subclass)
+  return START_CARDS + (sub?.foundation.some((f) => EXTRA_START_CARD.includes(f.name)) ? 1 : 0)
+}
+
+/** Take a subclass of the class. One that holds fewer level 1 cards keeps the newest. */
+export function setSubclass(c: Character, slug: string | null): Character {
+  const next = { ...c, subclass: slug }
+  const keep = startCards(next)
+  if (c.cards.length <= keep) return next
+  const dropped = c.cards.slice(0, c.cards.length - keep)
+  return {
+    ...next,
+    cards: c.cards.slice(-keep),
+    play: { ...c.play, vault: c.play.vault.filter((s) => !dropped.includes(s)) },
+  }
+}
+
+/** Take a level 1 card, or put it back. A pick past the build's count replaces the oldest. */
 export function toggleCard(c: Character, slug: string): Character {
   if (c.cards.includes(slug)) {
     return {
@@ -524,7 +549,7 @@ export function toggleCard(c: Character, slug: string): Character {
   }
   const gained = c.levels.flatMap((l) => [l.card, ...l.advancements.map((a) => a.card)])
   if (gained.includes(slug)) return c
-  return { ...c, cards: [...c.cards, slug].slice(-START_CARDS) }
+  return { ...c, cards: [...c.cards, slug].slice(-startCards(c)) }
 }
 
 /** The two class items, from the SRD's "A or B" line. */
@@ -1090,7 +1115,7 @@ export function progress(c: Character): Record<Step, boolean> {
       c.potion !== null &&
       c.classItem !== null,
     experiences: c.experiences.every((e) => e.trim() !== ''),
-    cards: c.cards.length === START_CARDS,
+    cards: c.cards.length === startCards(c),
     story:
       !!cls &&
       cls.backgroundQuestions.every((_, i) => (c.background[i] ?? '').trim() !== '') &&

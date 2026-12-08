@@ -23,7 +23,7 @@ import {
   type LevelUp,
   MAX_LEVEL,
   newCharacter,
-  START_CARDS,
+  startCards,
   TRAIT_POOL,
   TRAITS,
   type Trait,
@@ -449,7 +449,7 @@ export function fromDemiplane(f: PdfFields, id: string): DemiplaneImport {
     if (c.traits.agility === null && Object.values(traitsNow).some((v) => v !== null))
       notes.push('The traits don’t fit the starting spread, so assign them again.')
     const starters = cards.filter((k) => k.level === 1 && cls?.domains.includes(k.domain))
-    c.cards = starters.slice(0, START_CARDS).map((k) => k.slug)
+    c.cards = starters.slice(0, startCards(c)).map((k) => k.slug)
     const left = cards.filter((k) => !c.cards.includes(k.slug))
     if (left.length)
       notes.push(`Not placed: ${left.map((k) => k.name).join(', ')}. Take them as you level up.`)
@@ -568,14 +568,13 @@ function rebuild(
   const stages = [ticked(f, 'subclass_specialization_1'), ticked(f, 'subclass_mastery_1')].filter(
     Boolean,
   ).length
-  const prepared = d0.subclassCards[0]?.features.some((x) => x.name === 'Prepared') ? 1 : 0
   const need: Need = {
     traits: Object.fromEntries(TRAITS.map((t) => [t, 0])) as Record<Trait, number>,
     experiences: usedExps.map((e, i) => e.value - 2 - (boosted === i ? 1 : 0)),
     hp: (int(f, 'hp_max') ?? d0.hp?.value ?? 0) - (d0.hp?.value ?? 0),
     stress: (int(f, 'stress_max') ?? d0.stress.value) - d0.stress.value,
     evasion: (int(f, 'evasion') ?? d0.evasion?.value ?? 0) - (d0.evasion?.value ?? 0),
-    card: cards.length - START_CARDS - (level - 1) - prepared,
+    card: cards.length - startCards(base) - (level - 1),
     subclass: stages,
     proficiency: Math.max(0, tally(f, 'proficiency') - d0.proficiency),
     multiclass: multiSub ? 1 : 0,
@@ -616,7 +615,6 @@ function rebuild(
       s,
       cards,
       boosted,
-      prepared,
       multiSub?.slug ?? null,
       multiDomain,
       exps,
@@ -644,7 +642,6 @@ function assemble(
   spread: number[],
   cards: DomainCard[],
   boosted: number | null,
-  prepared: number,
   multiSub: string | null,
   multiDomain: string | null,
   exps: { name: string; value: number }[],
@@ -653,10 +650,13 @@ function assemble(
   const cls = find.class(base.class)
   if (!cls) return null
   const multiAt = plan.find((p) => p.picks.some((a) => a.kind === 'multiclass'))?.level ?? 99
-  const slots: { level: number; cap: number; multiDomain: string | null; at: string }[] = [
-    { level: 1, cap: 1, multiDomain: null, at: 'start' },
-    { level: 1, cap: 1, multiDomain: null, at: 'start' },
-  ]
+  const slots: { level: number; cap: number; multiDomain: string | null; at: string }[] =
+    Array.from({ length: startCards(base) }, () => ({
+      level: 1,
+      cap: 1,
+      multiDomain: null,
+      at: 'start',
+    }))
   for (const p of plan) {
     const md = p.level >= multiAt ? multiDomain : null
     slots.push({ level: p.level, cap: p.level, multiDomain: md, at: `level:${p.level}` })
@@ -673,13 +673,13 @@ function assemble(
   const placed = placeCards(cards, slots, cls.domains as string[], base.play.vault)
   const slotOf = (at: string) => placed[slots.findIndex((s) => s.at === at)]?.slug ?? null
   const left = cards.filter((k) => !placed.includes(k))
-  if (left.length > prepared) return null
+  if (left.length) return null
 
   let c: Character = {
     ...base,
     traits: Object.fromEntries(TRAITS.map((t, i) => [t, spread[i]])) as Character['traits'],
     boostedExperience: boosted,
-    cards: placed.slice(0, 2).flatMap((k) => (k ? [k.slug] : [])),
+    cards: placed.slice(0, startCards(base)).flatMap((k) => (k ? [k.slug] : [])),
     levels: [],
   }
   for (const p of plan) {
@@ -705,10 +705,6 @@ function assemble(
     if (levelUpProblems(c, draft).length) return null
     c = applyLevelUp(c, draft)
   }
-  if (left.length)
-    notes.push(
-      `${left.map((k) => k.name).join(', ')}: the extra card from Prepared isn’t tracked on the sheet yet, so it was left out.`,
-    )
   if (plan.length)
     notes.push(
       `Levels 2 to ${plan.length + 1} were worked back from the sheet. What each level took fits the rules; the order is a best reading.`,

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { derive, progress, REQUIRED_STEPS } from '../character'
+import { derive, progress, REQUIRED_STEPS, startCards } from '../character'
 import { find } from '../data'
 import { finished, quickCharacter, READY_MADE, type Rng, readyMade } from '../quick'
 
@@ -48,12 +48,20 @@ describe('quickCharacter', () => {
     }
   })
 
-  test('one level 1 card from each of the class’s domains', () => {
+  test('one level 1 card from each of the class’s domains, and Prepared’s third', () => {
     for (const c of rolls) {
       const domains = find.class(c.class)?.domains as string[]
       const cards = c.cards.map((s) => find.card(s))
-      expect(cards.map((k) => k?.level)).toEqual([1, 1])
-      expect(cards.map((k) => k?.domain).sort()).toEqual([...domains].sort())
+      expect(cards.map((k) => k?.level)).toEqual(c.cards.length === 3 ? [1, 1, 1] : [1, 1])
+      expect(c.cards.length).toBe(startCards(c))
+      expect(new Set(c.cards).size).toBe(c.cards.length)
+      expect(
+        cards
+          .slice(0, 2)
+          .map((k) => k?.domain)
+          .sort(),
+      ).toEqual([...domains].sort())
+      for (const k of cards) expect(domains).toContain(k?.domain as string)
     }
   })
 
