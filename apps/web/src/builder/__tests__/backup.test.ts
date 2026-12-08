@@ -32,6 +32,7 @@ function played(): Character {
       hp: 2,
       gold: { handfuls: 3, bags: 1, chest: 0 },
       notes: 'Owes Moss a favour',
+      inventory: [{ name: 'Lantern oil', note: 'Burns an hour a flask', qty: 3 }],
     },
   }
 }
@@ -150,4 +151,21 @@ describe('campaign files', () => {
 test('the schema URL is on the site the data API names', async () => {
   const { SITE } = await import('daggerheart-reference/api')
   expect(CHARACTER_SCHEMA_URL.startsWith(`${SITE}/`)).toBe(true)
+})
+
+describe('custom items in files', () => {
+  test('an older file with plain item names imports as items of one', () => {
+    const old = { ...played(), play: { ...played().play, inventory: ['Rope', ' '] } }
+    const file = roundTrip({ ...exportCharacters([played()]), characters: [old] })
+    const { items } = importCharacters(file, newId)
+    expect(items[0]?.play.inventory).toEqual([{ name: 'Rope', note: '', qty: 1 }])
+  })
+
+  test('the schema refuses an item with no name or a count below one', () => {
+    const bad = (inventory: unknown) =>
+      characterSchema.safeParse({ ...played(), play: { ...played().play, inventory } }).success
+    expect(bad([{ name: '', note: '', qty: 1 }])).toBe(false)
+    expect(bad([{ name: 'Rope', note: '', qty: 0 }])).toBe(false)
+    expect(bad([{ name: 'Rope', note: '', qty: 2 }])).toBe(true)
+  })
 })

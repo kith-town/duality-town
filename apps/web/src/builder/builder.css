@@ -1707,10 +1707,64 @@ table.pick tr.on {
 .x:hover {
   color: #a3261f;
 }
+.inv li.inv-own {
+  align-items: stretch;
+}
+.inv li.inv-editing {
+  display: block;
+  column-span: all;
+  padding-bottom: 0.3rem;
+}
+/* A custom item is its own edit button: tap the name to change it. */
+.inv-item {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  padding: 0.1rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.inv-item:disabled {
+  cursor: default;
+}
+.inv-item:enabled:hover .inv-name {
+  color: var(--plum);
+}
+.inv-qty {
+  color: var(--plum);
+  font-weight: 700;
+}
+.inv-note {
+  color: var(--ink-muted);
+  font-size: 0.78em;
+  line-height: 1.25;
+}
 .inv-add {
-  display: flex;
+  display: grid;
   gap: 0.3rem;
   margin-top: 0.4rem;
+}
+.inv li .inv-add {
+  margin-top: 0.3rem;
+}
+.inv-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  align-items: center;
+}
+.inv-row > .inv-in {
+  flex: 1 1 8rem;
+}
+.inv-actions {
+  justify-content: flex-end;
+}
+.inv-remove {
+  margin-right: auto;
 }
 .inv-add input {
   flex: 1;
@@ -1718,8 +1772,41 @@ table.pick tr.on {
   min-height: 26px;
   padding: 0 0.4rem;
   border: 1.5px solid var(--plum-tint);
-  border-radius: 5px;
+  border-radius: var(--sq, 5px);
   background: var(--paper-raised);
+  color: inherit;
+}
+.inv-count {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.15rem;
+}
+.inv-add .inv-count input {
+  flex: none;
+  width: 3.2rem;
+  text-align: center;
+  appearance: textfield;
+}
+.inv-count input::-webkit-inner-spin-button,
+.inv-count input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.inv-count button {
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid var(--plum-tint);
+  border-radius: var(--sq, 5px);
+  background: var(--paper-raised);
+  color: var(--plum);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.inv-count button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 .gold {
   display: grid;

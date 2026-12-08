@@ -18,9 +18,12 @@ import {
   CONDITIONS,
   type Derived,
   derive,
+  type Item,
+  item,
   MAX_FEED,
   MAX_LEVEL,
   MAX_LOADOUT,
+  MAX_QTY,
   type Play,
   REQUIRED_STEPS,
   type SheetWeapon,
@@ -1739,63 +1742,192 @@ export function ArmorSlot({
 }
 
 function Inventory({ c, d, play }: { c: Character; d: Derived; play: PlayFn }) {
-  const [draft, setDraft] = useState('')
+  const [editing, setEditing] = useState<number | null>(null)
   const starting = d.startingItems.filter((item) => !c.play.spent.includes(item))
-  const add = () => {
-    const item = draft.trim()
-    if (!item) return
-    play({ inventory: [...c.play.inventory, item] })
-    setDraft('')
-  }
+  const items = c.play.inventory
+  const put = (next: Item[]) => play({ inventory: next })
   return (
     <ECard kind="gear" type="Inventory">
       <ul className="inv">
-        {starting.map((item) => (
-          <li key={item}>
-            {item}
+        {starting.map((name) => (
+          <li key={name}>
+            <span className="inv-name">{name}</span>
             <button
               type="button"
               className="x"
-              aria-label={`Remove ${item}`}
-              onClick={() => play({ spent: [...c.play.spent, item] })}
+              aria-label={`Remove ${name}`}
+              onClick={() => play({ spent: [...c.play.spent, name] })}
             >
               ×
             </button>
           </li>
         ))}
-        {c.play.inventory.map((item, i) => (
-          <li key={`${item}-${i}`}>
-            {item}
-            <button
-              type="button"
-              className="x"
-              aria-label={`Remove ${item}`}
-              onClick={() => play({ inventory: c.play.inventory.filter((_, j) => j !== i) })}
-            >
-              ×
-            </button>
-          </li>
-        ))}
+        {items.map((it, i) =>
+          editing === i ? (
+            <li key={`${it.name}-${i}`} className="inv-editing">
+              <ItemForm
+                start={it}
+                label={`Edit ${it.name}`}
+                submit="Save"
+                onSubmit={(next) => {
+                  put(items.map((x, j) => (j === i ? next : x)))
+                  setEditing(null)
+                }}
+                onCancel={() => setEditing(null)}
+                onRemove={() => {
+                  put(items.filter((_, j) => j !== i))
+                  setEditing(null)
+                }}
+              />
+            </li>
+          ) : (
+            <li key={`${it.name}-${i}`} className="inv-own">
+              <button
+                type="button"
+                className="inv-item"
+                aria-label={`Edit ${it.name}`}
+                onClick={() => setEditing(i)}
+              >
+                <span className="inv-name">
+                  {it.name}
+                  {it.qty > 1 && <span className="inv-qty"> ×{it.qty}</span>}
+                </span>
+                {it.note && <span className="inv-note">{it.note}</span>}
+              </button>
+              <button
+                type="button"
+                className="x"
+                aria-label={`Remove ${it.name}`}
+                onClick={() => {
+                  put(items.filter((_, j) => j !== i))
+                  setEditing(null)
+                }}
+              >
+                ×
+              </button>
+            </li>
+          ),
+        )}
       </ul>
-      <form
-        className="inv-add"
-        onSubmit={(e) => {
-          e.preventDefault()
-          add()
-        }}
-      >
-        <input
-          value={draft}
-          placeholder="Add an item"
-          aria-label="Add an item"
-          maxLength={80}
-          onChange={(e) => setDraft(e.target.value)}
-        />
-        <button type="submit" className="mini">
-          Add
-        </button>
-      </form>
+      {editing === null && (
+        <ItemForm label="Add an item" submit="Add" onSubmit={(next) => put([...items, next])} />
+      )}
     </ECard>
+  )
+}
+
+/** Name, count and note for an item the player writes in, new or already held. */
+function ItemForm({
+  start,
+  label,
+  submit,
+  onSubmit,
+  onCancel,
+  onRemove,
+}: {
+  start?: Item
+  label: string
+  submit: string
+  onSubmit: (it: Item) => void
+  onCancel?: () => void
+  onRemove?: () => void
+}) {
+  const [name, setName] = useState(start?.name ?? '')
+  const [note, setNote] = useState(start?.note ?? '')
+  const [qty, setQty] = useState(start?.qty ?? 1)
+  const ok = name.trim() !== ''
+  return (
+    <form
+      className="inv-add"
+      aria-label={label}
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (!ok) return
+        onSubmit(item(name, note, qty))
+        if (!start) {
+          setName('')
+          setNote('')
+          setQty(1)
+        }
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && onCancel) onCancel()
+      }}
+    >
+      <div className="inv-row">
+        <input
+          className="inv-in"
+          value={name}
+          placeholder={start ? 'Name' : 'Add an item'}
+          aria-label={start ? 'Item name' : 'Add an item'}
+          maxLength={80}
+          // biome-ignore lint/a11y/noAutofocus: the player just asked to edit this item
+          autoFocus={!!start}
+          onChange={(e) => setName(e.target.value)}
+        />
+        {!start && (
+          <button type="submit" className="mini" disabled={!ok}>
+            {submit}
+          </button>
+        )}
+      </div>
+      {(start || ok) && (
+        <div className="inv-row">
+          <span className="inv-count">
+            <button
+              type="button"
+              aria-label="One fewer"
+              disabled={qty <= 1}
+              onClick={() => setQty((n) => Math.max(1, n - 1))}
+            >
+              −
+            </button>
+            <input
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={MAX_QTY}
+              value={qty}
+              aria-label="How many"
+              onChange={(e) => setQty(Number(e.target.value) || 1)}
+            />
+            <button
+              type="button"
+              aria-label="One more"
+              disabled={qty >= MAX_QTY}
+              onClick={() => setQty((n) => Math.min(MAX_QTY, n + 1))}
+            >
+              +
+            </button>
+          </span>
+          <input
+            className="inv-in"
+            value={note}
+            placeholder="Note (optional)"
+            aria-label="Note"
+            maxLength={200}
+            onChange={(e) => setNote(e.target.value)}
+          />
+        </div>
+      )}
+      {start && (
+        <div className="inv-row inv-actions">
+          {onRemove && (
+            <button type="button" className="mini inv-remove" onClick={onRemove}>
+              Remove
+            </button>
+          )}
+          {onCancel && (
+            <button type="button" className="mini" onClick={onCancel}>
+              Cancel
+            </button>
+          )}
+          <button type="submit" className="mini" disabled={!ok}>
+            {submit}
+          </button>
+        </div>
+      )}
+    </form>
   )
 }
 

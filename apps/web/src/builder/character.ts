@@ -54,6 +54,24 @@ export const POTIONS: Record<Potion, string> = {
   stamina: 'Minor Stamina Potion',
 }
 
+/** Something the player wrote onto the sheet themselves: no SRD entry behind it. */
+export type Item = {
+  name: string
+  /** What it is or does, in the player's words. Empty when there is none. */
+  note: string
+  /** How many the character carries: 1 unless the player says otherwise. */
+  qty: number
+}
+
+/** The most of one item the sheet counts. */
+export const MAX_QTY = 999
+
+/** A custom item, tidied: trimmed text and a whole quantity from 1 to 999. */
+export function item(name: string, note = '', qty = 1): Item {
+  const n = Number.isFinite(qty) ? Math.round(qty) : 1
+  return { name: name.trim(), note: note.trim(), qty: Math.min(MAX_QTY, Math.max(1, n)) }
+}
+
 export type Play = {
   hp: number
   stress: number
@@ -62,8 +80,8 @@ export type Play = {
   gold: { handfuls: number; bags: number; chest: number }
   /** Starting items the character no longer has, by their text. */
   spent: string[]
-  /** Items picked up since creation. */
-  inventory: string[]
+  /** Items picked up since creation, written by the player. */
+  inventory: Item[]
   /** Acquired cards kept out of the loadout. */
   vault: string[]
   notes: string
@@ -318,7 +336,14 @@ export function upgrade(c: Character): Character {
     advancements: Array.isArray(l?.advancements) ? l.advancements : [],
     card: l?.card ?? null,
   }))
-  return { ...fresh, ...c, levels, play: { ...fresh.play, ...c.play } }
+  const play = { ...fresh.play, ...c.play }
+  // Saves before custom items had notes and counts held plain names.
+  const inventory = (Array.isArray(play.inventory) ? play.inventory : [])
+    .map((i: Item | string) =>
+      typeof i === 'string' ? item(i) : item(String(i?.name ?? ''), String(i?.note ?? ''), i?.qty),
+    )
+    .filter((i) => i.name)
+  return { ...fresh, ...c, levels, play: { ...play, inventory } }
 }
 
 export const levelOf = (c: Character) => 1 + c.levels.length
