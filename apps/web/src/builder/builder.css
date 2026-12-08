@@ -1191,6 +1191,10 @@ table.pick tr.on {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: start;
 }
+/* The campaign's other characters (PartyPane.tsx), along the bottom above the notes. */
+.pane[data-pane="party"] {
+  grid-column: 1 / -1;
+}
 .pane {
   display: grid;
   gap: 0.5rem;
@@ -2307,7 +2311,8 @@ table.pick.armor th:nth-child(4) {
   .sheet[data-tab="combat"] .pane:not([data-pane="combat"]),
   .sheet[data-tab="character"] .pane:not([data-pane="character"]),
   .sheet[data-tab="cards"] .pane:not([data-pane="cards"]),
-  .sheet[data-tab="notes"] .pane:not([data-pane="notes"]) {
+  .sheet[data-tab="notes"] .pane:not([data-pane="notes"]),
+  .sheet[data-tab="party"] .pane:not([data-pane="party"]) {
     display: none;
   }
   .opts {
@@ -3816,4 +3821,96 @@ dialog.beast-pick {
 }
 .sheet .th-part .th-band:hover:not(:disabled, [aria-pressed="true"]) {
   background: color-mix(in srgb, var(--gold) 30%, var(--paper-raised));
+}
+
+/* ---- The party on the sheet (PartyPane.tsx, party.ts) ---- */
+.party-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 0.5rem;
+  align-items: start;
+}
+.party-gifts ul {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.5rem 0.6rem;
+  list-style: none;
+  font-size: 0.8rem;
+}
+.party-gifts li {
+  display: grid;
+  gap: 0.1rem;
+}
+.party-gifts li > span:first-child a {
+  font-weight: 700;
+}
+.party-gifts small,
+.ally-exps-none {
+  color: var(--ink-muted);
+}
+.party-gifts li.off > span:last-child,
+.dice-allies li.off {
+  color: var(--ink-muted);
+}
+/* Found Family: the allies' Experiences, on the card's foot. */
+.ally-exps {
+  display: grid;
+  flex-basis: 100%;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.78rem;
+}
+.ally-exps li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.4rem;
+}
+.ally-exps li > a {
+  font-weight: 700;
+}
+.ally-exps li > span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.ally-exp {
+  padding: 0.05rem 0.4rem;
+  border: 1.5px solid var(--kind-experience, var(--frame));
+  border-radius: 6px;
+  background: var(--paper);
+}
+.ally-exps-none {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.75rem;
+}
+/* After a roll: the allies whose features can still change it. */
+.dice-allies {
+  padding: 0.35rem 0.5rem;
+  border-left: 4px solid var(--teal);
+  background: var(--paper-sunk);
+  font-size: 0.78rem;
+}
+.dice-allies h3 {
+  margin: 0 0 0.2rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.dice-allies ul {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dice-allies li {
+  display: grid;
+}
+.dice-opts .facet small {
+  opacity: 0.75;
 }

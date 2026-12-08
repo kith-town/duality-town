@@ -4,7 +4,7 @@
  * pause when the connection drops, and kept open with a ping the room
  * answers without waking.
  */
-import { useEffect, useSyncExternalStore } from 'react'
+import { useEffect, useReducer, useSyncExternalStore } from 'react'
 import {
   CLOSED,
   type ClientMessage,
@@ -136,6 +136,24 @@ export function useTable(id: string | null): TableState {
   const c = id ? connection(id) : null
   useEffect(() => c?.use(), [c])
   return useSyncExternalStore(c ? c.subscribe : noop, () => (c ? c.state : IDLE))
+}
+
+/**
+ * Several live tables at once, opened while a component holds them: the
+ * Builder's sheet watches every campaign its player sits at, to find the one
+ * its character is assigned to and read the party there.
+ */
+export function useTablesLive(ids: string[]): { id: string; state: TableState }[] {
+  const key = ids.join(',')
+  const [, bump] = useReducer((n: number) => n + 1, 0)
+  useEffect(() => {
+    const held = key ? key.split(',').map(connection) : []
+    const offs = held.flatMap((c) => [c.subscribe(bump), c.use()])
+    return () => {
+      for (const off of offs) off()
+    }
+  }, [key])
+  return ids.map((id) => ({ id, state: connection(id).state }))
 }
 
 /** Send to table `id`'s room; false when its socket is not open. */

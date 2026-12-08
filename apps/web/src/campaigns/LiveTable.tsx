@@ -12,10 +12,10 @@
  */
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { type Character, derive, upgrade } from '../builder/character'
+import { seatCharacters } from '../builder/party'
 import { useCharacters } from '../builder/store'
 import { useSyncStatus as useCharacterSync } from '../builder/sync'
 import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
-import type { Seat } from '../table/protocol'
 import { sendTo, type TableState, useTable } from '../table/socket'
 import {
   closeTable,
@@ -41,21 +41,7 @@ export function useCampaignTable(c: Campaign): TableInfo | null {
   return tables.find((t) => t.role === 'gm' && t.campaignId === c.id) ?? null
 }
 
-/** The characters the players brought, by account, read as the Builder reads its own. */
-export function seatCharacters(seats: Seat[] | undefined): Map<string, Character> {
-  const map = new Map<string, Character>()
-  for (const s of seats ?? []) {
-    if (!s.character) continue
-    try {
-      const c = upgrade(s.character as Character)
-      derive(c)
-      map.set(s.accountId, c)
-    } catch {
-      // A body this version cannot read: the player shows by name only.
-    }
-  }
-  return map
-}
+export { seatCharacters }
 
 /** The seats' characters for campaign `c`'s table, while it is open here. */
 export function useSeats(c: Campaign): Map<string, Character> {
