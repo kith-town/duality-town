@@ -86,7 +86,7 @@ export function RestDialog({
   c: Character
   d: Derived
   /** Marks the sheet, as one step Undo can take back. */
-  mark: (patch: Partial<Play>) => void
+  mark: (patch: Partial<Play>, say?: string) => void
   close: () => void
   /** The campaign's other characters: their features can add a downtime move or a Hope. */
   party?: Party | null
@@ -108,7 +108,7 @@ export function RestDialog({
   const [started, setStarted] = useState<string | null>(null)
   const startSession = () => {
     const patch = newSession(c, d, party?.allies ?? [])
-    mark(patch)
+    mark(patch, 'New session started')
     const gained = (patch.hope ?? c.play.hope) - c.play.hope
     setStarted(
       luck.length
@@ -145,7 +145,7 @@ export function RestDialog({
       choices.map((x) => (x.fresh ? { ...x, fresh: project(x.fresh) } : x)),
       () => roll('1d4').total,
     )
-    mark(r.patch)
+    mark(r.patch, `${rest === 'long' ? 'Long' : 'Short'} rest taken`)
     setDone(r.lines)
   }
 
