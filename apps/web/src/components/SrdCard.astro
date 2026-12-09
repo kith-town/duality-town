@@ -1,0 +1,223 @@
+---
+import type { CollectionName, Entity } from 'daggerheart-reference'
+import { cap, TIER_LEVELS } from '../lib/collections'
+import { all, bySlug, ref } from '../lib/srd'
+import DomainCard from './DomainCard.astro'
+import DomainChip from './DomainChip.astro'
+import Features from './Features.astro'
+import Md from './Md.astro'
+
+/*
+ * Any SRD entry as one self-contained card: everything you need to use it at the table,
+ * in the frame of the list's Cards view (components/RefCard.astro), with the
+ * compatibility line at the foot. Domain cards keep their printed-card shape
+ * (DomainCard). The compare dialog lays these side by side, and /embed/ serves each
+ * one on its own; `data-srd-card` marks the card in those pages.
+ */
+interface Props {
+  collection: CollectionName
+  entity: Entity<CollectionName>
+  /** Link the name to its page. Off on the page itself. */
+  link?: boolean
+}
+const { collection, entity, link = true } = Astro.props
+const is = <C extends CollectionName>(c: C) =>
+  collection === c ? (entity as Entity<C>) : undefined
+const cls = is('classes')
+const sub = is('subclasses')
+const card = is('domain-cards')
+const domain = is('domains')
+const beast = is('beastforms')
+const heritage = is('ancestries') ?? is('communities') ?? is('transformations')
+const weapon = is('weapons')
+const armor = is('armor')
+const loot = is('items') ?? is('consumables')
+const adv = is('adversaries')
+const env = is('environments')
+
+const dmg = (t: string) => (t === 'physical' ? 'phy' : t === 'magic' ? 'mag' : 'phy/mag')
+const th = (n: number | null) => (n === null ? '—' : String(n))
+const variant =
+  heritage && 'variantOf' in heritage && heritage.variantOf
+    ? bySlug('ancestries', heritage.variantOf)
+    : undefined
+const parent = sub ? bySlug('classes', sub.class) : undefined
+const singular: Partial<Record<CollectionName, string>> = {
+  ancestries: 'Ancestry',
+  communities: 'Community',
+  transformations: 'Transformation',
+  items: 'Item',
+  consumables: 'Consumable',
+}
+
+const kicker = cls
+  ? 'Class'
+  : sub
+    ? `${parent?.name ?? cap(sub.class)} subclass`
+    : domain
+      ? 'Domain'
+      : beast
+        ? `Tier ${beast.tier} beastform · ${TIER_LEVELS[beast.tier]}`
+        : heritage
+          ? variant
+            ? `Kind of ${variant.name}`
+            : singular[collection]
+          : weapon
+            ? `Tier ${weapon.tier} ${weapon.slot} weapon`
+            : armor
+              ? `Tier ${armor.tier} armor · ${TIER_LEVELS[armor.tier]}`
+              : loot
+                ? `${singular[collection]} · ${loot.coreSet ? 'Core Set' : 'Additional'} d60: ${loot.roll}`
+                : adv
+                  ? `Tier ${adv.tier} ${adv.type}${adv.hordeHp ? ` (${adv.hordeHp}/HP)` : ''}`
+                  : env
+                    ? `Tier ${env.tier} ${env.type} environment`
+                    : undefined
+
+const stats: { label: string; value: string | number }[] = cls
+  ? [
+      { label: 'Evasion', value: cls.startingEvasion },
+      { label: 'HP', value: cls.startingHitPoints },
+    ]
+  : sub
+    ? [{ label: 'Spellcast', value: sub.spellcastTrait ? cap(sub.spellcastTrait) : '—' }]
+    : domain
+      ? [
+          {
+            label: 'Cards',
+            value: all('domain-cards').filter((c) => c.domain === domain.slug).length,
+          },
+        ]
+      : beast
+        ? [
+            {
+              label: 'Trait',
+              value: beast.traitBonus
+                ? `${cap(beast.traitBonus.trait)} +${beast.traitBonus.bonus}`
+                : '—',
+            },
+            { label: 'Evasion', value: beast.evasionBonus ? `+${beast.evasionBonus}` : '—' },
+          ]
+        : weapon
+          ? [
+              { label: 'Trait', value: cap(weapon.trait) },
+              { label: 'Range', value: weapon.range },
+              { label: 'Damage', value: `${weapon.damage.dice} ${dmg(weapon.damage.type)}` },
+              { label: 'Burden', value: weapon.burden },
+            ]
+          : armor
+            ? [
+                {
+                  label: 'Thresholds',
+                  value: `${armor.thresholds.major} / ${armor.thresholds.severe}`,
+                },
+                { label: 'Score', value: armor.baseScore },
+              ]
+            : adv
+              ? [
+                  { label: 'Diff', value: adv.difficulty },
+                  {
+                    label: 'Thresholds',
+                    value: `${th(adv.thresholds.major)}/${th(adv.thresholds.severe)}`,
+                  },
+                  { label: 'HP', value: adv.hp ?? '—' },
+                  { label: 'Stress', value: adv.stress ?? '—' },
+                ]
+              : env
+                ? [{ label: 'Diff', value: env.difficulty }]
+                : []
+const tint = domain?.slug
+const classesOf = (d: string) => all('classes').filter((c) => c.domains.includes(d))
+---
+{card ? (
+  <div class="scard-dcard" data-srd-card><DomainCard card={card} link={link} /></div>
+) : (
+  <article class="rcard scard" data-srd-card style={tint ? `--domain:var(--domain-${tint})` : undefined}>
+    <header class:list={['rcard-head', { 'rcard-domain': tint }]}>
+      {tint && <span class="domain-icon" style={`--icon:url(/domains/${tint}.png)`}></span>}
+      <div class="rcard-title">
+        {link ? <a class="rcard-name" href={ref(collection, entity.slug)}>{entity.name}</a> : <span class="rcard-name">{entity.name}</span>}
+        {kicker && <span class="rcard-kicker">{kicker}</span>}
+      </div>
+    </header>
+    {stats.length > 0 && (
+      <dl class="rcard-stats">
+        {stats.map((s) => <div><dt>{s.label}</dt><dd>{s.value}</dd></div>)}
+      </dl>
+    )}
+    <div class="rcard-body scard-body">
+      {cls && (
+        <>
+          <p class="rcard-chips">{cls.domains.map((d) => <DomainChip domain={d} />)}</p>
+          <Md text={cls.description} />
+          <p class="rcard-meta"><strong>Class items:</strong> {cls.classItems}</p>
+          <h4 class="scard-sub">Hope feature</h4>
+          <Features features={[cls.hopeFeature]} />
+          <h4 class="scard-sub">Class features</h4>
+          <Features features={cls.classFeatures} />
+          <p class="rcard-meta"><strong>Subclasses:</strong> {cls.subclasses.map((s, i) => <>{i > 0 && ' · '}<a href={ref('subclasses', s)}>{bySlug('subclasses', s)?.name ?? s}</a></>)}</p>
+        </>
+      )}
+      {sub && (
+        <>
+          <Md text={sub.description} />
+          <h4 class="scard-sub">Foundation</h4>
+          <Features features={sub.foundation} />
+          <h4 class="scard-sub">Specialization</h4>
+          <Features features={sub.specialization} />
+          <h4 class="scard-sub">Mastery</h4>
+          <Features features={sub.mastery} />
+        </>
+      )}
+      {domain && (
+        <>
+          <Md text={domain.description} />
+          <p class="rcard-meta"><strong>Classes:</strong> {classesOf(domain.slug).map((c, i) => <>{i > 0 && ' · '}<a href={ref('classes', c.slug)}>{c.name}</a></>)}</p>
+        </>
+      )}
+      {beast && (
+        <>
+          <p class="rcard-flavour">{beast.examples}</p>
+          {beast.attack && <p><strong>Attack:</strong> {cap(beast.attack.trait)} · {beast.attack.range} · {beast.attack.damage} {dmg(beast.attack.damageType)}</p>}
+          {beast.advantages && beast.advantages.length > 0 && <p><strong>Gain advantage on:</strong> {beast.advantages.join(', ')}</p>}
+          <Features features={beast.features} />
+        </>
+      )}
+      {heritage && (
+        <>
+          <Md text={heritage.description} />
+          {'adjectives' in heritage && heritage.adjectives.length > 0 && <p class="rcard-meta"><em>Often {heritage.adjectives.join(', ')}.</em></p>}
+          <Features features={heritage.features} />
+        </>
+      )}
+      {weapon && (
+        <>
+          {weapon.wheelchair && <p class="rcard-meta">Combat wheelchair, {weapon.wheelchair} frame</p>}
+          {weapon.feature ? <Features features={[weapon.feature]} /> : <p class="rcard-meta">No feature.</p>}
+        </>
+      )}
+      {armor && (armor.feature ? <Features features={[armor.feature]} /> : <p class="rcard-meta">No feature.</p>)}
+      {loot && <Md text={loot.text} />}
+      {adv && (
+        <>
+          <p class="rcard-flavour">{adv.description}</p>
+          <p><strong>Motives & Tactics:</strong> {adv.motives}</p>
+          <p><strong>ATK {adv.attack.modifier}</strong> · {adv.attack.name} · {adv.attack.range} · {adv.attack.damage} {adv.attack.direct ? 'direct ' : ''}{dmg(adv.attack.damageType)}</p>
+          {adv.experiences && adv.experiences.length > 0 && <p><strong>Experience:</strong> {adv.experiences.join(', ')}</p>}
+          <h4 class="scard-sub">Features</h4>
+          <Features features={adv.features} />
+        </>
+      )}
+      {env && (
+        <>
+          <p class="rcard-flavour">{env.description}</p>
+          <p><strong>Impulses:</strong> {env.impulses}</p>
+          <p><strong>Potential Adversaries:</strong> {env.potentialAdversaries}</p>
+          <h4 class="scard-sub">Features</h4>
+          <Features features={env.features} />
+        </>
+      )}
+    </div>
+    <p class="compat-mark scard-compat">Daggerheart™ Compatible. Terms at Daggerheart.com.</p>
+  </article>
+)}

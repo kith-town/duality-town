@@ -67,9 +67,10 @@ describe('previews', () => {
 })
 
 describe('embeds', () => {
-  test('cards and stat blocks embed; other pages do not', () => {
-    expect(EMBEDDABLE).toEqual(['domain-cards', 'adversaries', 'environments'])
-    expect(isEmbeddable('weapons')).toBe(false)
+  test('every reference collection embeds as a card; rules pages do not', () => {
+    expect([...EMBEDDABLE].sort() as string[]).toEqual(SECTIONS.map((s) => s.collection).sort())
+    expect(isEmbeddable('weapons')).toBe(true)
+    expect(isEmbeddable('rules')).toBe(false)
   })
 
   test('the snippet frames the embed page and escapes the name', () => {

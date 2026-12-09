@@ -2,12 +2,15 @@
 import type { Entity } from 'daggerheart-reference'
 import { ref } from '../lib/srd'
 import Md from './Md.astro'
+import Pick from './Pick.astro'
 
 interface Props {
   card: Entity<'domain-cards'>
   link?: boolean
+  /** With a compare tick, as on the list pages. */
+  pick?: boolean
 }
-const { card, link = true } = Astro.props
+const { card, link = true, pick = false } = Astro.props
 const domain = card.domain.charAt(0).toUpperCase() + card.domain.slice(1)
 /*
  * Laid out like a printed domain card: portrait, level banner top left, recall
@@ -25,6 +28,7 @@ const domain = card.domain.charAt(0).toUpperCase() + card.domain.slice(1)
   <div class="dcard-title">
     <h3>{link ? <a href={ref('domain-cards', card.slug)}>{card.name}</a> : card.name}</h3>
     <p class="dcard-type">{domain} {card.type}</p>
+    {pick && <Pick slug={card.slug} name={card.name} />}
   </div>
   <div class="dcard-text"><Md text={card.text} /></div>
   <p class="compat-mark">Daggerheart™ Compatible. Terms at Daggerheart.com.</p>

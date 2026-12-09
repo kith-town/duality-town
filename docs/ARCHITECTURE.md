@@ -37,9 +37,11 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
 - **Link previews and embeds** (`apps/web/src/og`): every reference page and rules section has a
   1200×630 `og:image` at `/og/<collection>/<slug>.png` (`/og/site.png` for the rest), drawn in the
   site's own style by Satori and resvg in Node after the build (an Astro integration; the dev server
-  draws them on request), never in the Worker. Domain cards, adversaries and environments also have
-  an iframe page at `/embed/<collection>/<slug>/` with an oEmbed file beside it; `/embed/*` is the
-  only path another site may frame (`public/_headers`), and `public/embed.js` fits the iframe's height.
+  draws them on request), never in the Worker. Every reference entry also has its full card
+  (`components/SrdCard.astro`; domain cards keep `DomainCard`) on an iframe page at
+  `/embed/<collection>/<slug>/` with an oEmbed file beside it; `/embed/*` is the only path another
+  site may frame (`public/_headers`), and `public/embed.js` fits the iframe's height. Every list's
+  compare dialog fetches those pages to show the picks' cards side by side (Table is the other mode).
 - **Builder** (`apps/web/src/builder`, served at `/build/`): one React island (`client:only`) with
   four views switched by the URL hash: the roster (`#/`), the builder (`#/c/<id>/build/<step>`),
   level up (`#/c/<id>/level`) and

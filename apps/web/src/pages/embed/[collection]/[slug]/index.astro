@@ -1,8 +1,7 @@
 ---
 import type { Entity } from 'daggerheart-reference'
 import '../../../../styles/global.css'
-import DomainCard from '../../../../components/DomainCard.astro'
-import StatBlock from '../../../../components/StatBlock.astro'
+import SrdCard from '../../../../components/SrdCard.astro'
 import { all, ref } from '../../../../lib/srd'
 import { EMBEDDABLE, type Embeddable, oembedPath } from '../../../../og/embed'
 
@@ -17,8 +16,7 @@ export function getStaticPaths() {
 
 const { collection, entity } = Astro.props as { collection: Embeddable; entity: Entity<Embeddable> }
 const page = new URL(ref(collection, entity.slug), Astro.site).href
-const card = collection === 'domain-cards' ? (entity as Entity<'domain-cards'>) : undefined
-const stat = card ? undefined : (entity as Entity<'adversaries'> | Entity<'environments'>)
+const card = collection === 'domain-cards'
 /*
  * The card alone, for an iframe on another site: no header or footer, links open in a new tab,
  * and the page tells its parent its height (public/embed.js fits the iframe to it).
@@ -37,13 +35,7 @@ const stat = card ? undefined : (entity as Entity<'adversaries'> | Entity<'envir
     <base target="_blank" />
   </head>
   <body class:list={['embed', card ? 'embed-card' : 'embed-stat']}>
-    {card && <DomainCard card={card} link={false} />}
-    {stat && (
-      <>
-        <h1 class="embed-name">{entity.name}</h1>
-        <StatBlock entity={stat} />
-      </>
-    )}
+    <SrdCard collection={collection} entity={entity} link={false} />
     <footer class="embed-foot">
       <a href={page} rel="noopener">{entity.name} on <strong>Duality.town</strong> ↗</a>
       <p>
@@ -73,16 +65,8 @@ const stat = card ? undefined : (entity as Entity<'adversaries'> | Entity<'envir
   .embed-card .dcard {
     max-width: 320px;
   }
-  .embed-name {
-    margin: 0 0 0.4rem;
-    font-family: var(--font-heading);
-    font-weight: 800;
-    font-size: 1.6rem;
-    line-height: 1.1;
-    color: var(--plum);
-  }
-  .embed-stat .statblock {
-    margin: 0;
+  .embed-stat .scard {
+    max-width: 544px;
   }
   .embed-foot {
     max-width: 544px;
