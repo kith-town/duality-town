@@ -180,9 +180,15 @@
   justify-items: start;
   gap: 0.6rem;
   max-width: 46rem;
-  padding: 1rem 1.1rem;
-  border: 2px dashed var(--plum-tint);
+  padding: 1.25rem;
+  border: 1px solid var(--line);
   border-radius: var(--radius);
+  background: var(--paper-raised);
+}
+.camp-start-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
 }
 .camp-start p {
   margin: 0;

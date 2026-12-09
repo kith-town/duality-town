@@ -1,19 +1,21 @@
 ---
-/** A legal page (the bot's terms and privacy): a plain column of prose under a title. */
+/** A legal page (the site's privacy, the bot's terms and privacy): a plain column of prose under a title. */
 import Base from '../layouts/Base.astro'
 import { LAST_UPDATED } from '../lib/botLegal'
 
 interface Props {
   title: string
   description: string
+  /** The whole site's page, not the Discord bot's. */
+  site?: boolean
 }
-const { title, description } = Astro.props
+const { title, description, site = false } = Astro.props
 ---
-<Base title={`Discord bot ${title}`} description={description}>
+<Base title={site ? title : `Discord bot ${title}`} description={description}>
   <header class="page-head">
-    <nav class="crumbs"><a href="/">Reference</a> / <a href="/bot/">Discord bot</a></nav>
+    <nav class="crumbs"><a href="/">Reference</a>{!site && <> / <a href="/bot/">Discord bot</a></>}</nav>
     <h1>{title}</h1>
-    <p class="legal-updated">Duality.town Discord bot · Last updated {LAST_UPDATED}</p>
+    <p class="legal-updated">{site ? 'Duality.town' : 'Duality.town Discord bot'} · Last updated {LAST_UPDATED}</p>
   </header>
   <article class="legal">
     <slot />

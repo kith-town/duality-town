@@ -13,6 +13,7 @@ export default function BackupTools({
   count,
   onExport,
   onImport,
+  button = false,
 }: {
   /** Plural, lower case: "characters". */
   noun: string
@@ -20,6 +21,8 @@ export default function BackupTools({
   onExport: () => void
   /** Adds what the file holds and says what was added, or throws an ImportError. */
   onImport: (text: string) => string
+  /** A full-size button among others (an empty list's), not a small one beside a title. */
+  button?: boolean
 }) {
   const [said, say] = useState<{ text: string; bad?: boolean } | null>(null)
   const pick = async () => {
@@ -41,11 +44,11 @@ export default function BackupTools({
       <span className="backup-tools">
         <button
           type="button"
-          className="mini"
+          className={button ? 'btn ghost' : 'mini'}
           onClick={pick}
           title={`Add ${noun} from a JSON file`}
         >
-          Import
+          {button ? 'Import a file' : 'Import'}
         </button>
         {count > 0 && (
           <button

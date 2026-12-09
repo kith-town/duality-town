@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css'
+import { EDITION } from 'daggerheart-reference'
 import InstallApp from '../components/InstallApp.astro'
 import Pwa from '../components/Pwa.astro'
 import Search from '../components/Search'
@@ -50,7 +51,15 @@ const footerLinks = [
   { href: '/api/', label: 'API' },
   { href: '/bot/', label: 'Discord bot' },
   { href: '/about/', label: 'About' },
+  { href: '/privacy/', label: 'Privacy' },
 ]
+/* The footer's dates: the SRD file the data comes from, and this build, so a
+   reader can see the site is kept up. */
+const longDate = (d: Date) =>
+  d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+const srdDate = longDate(new Date(`${EDITION.date}T00:00:00Z`))
+const builtOn = new Date()
+const built = longDate(builtOn)
 ---
 <!doctype html>
 <html lang="en">
@@ -124,6 +133,10 @@ const footerLinks = [
     <footer class="site-footer">
       <div class="inner">
         <div class="legal">
+          <a class="footer-lockup" href="/">
+            <img src="/favicon.svg" alt="" width="22" height="22" />
+            <span>DUALITY<span class="tld">.TOWN</span></span>
+          </a>
           <p class="compat">
             Daggerheart™ Compatible. An unofficial rules reference built on the Daggerheart System Reference
             Document 2.0.
@@ -137,6 +150,11 @@ const footerLinks = [
           <p>
             Duality.town is an independent fan project. It is not endorsed or sponsored by, or associated
             with, Darrington Press or Critical Role.
+          </p>
+          <p class="versions">
+            <a href="/changelog/">{EDITION.book} of {srdDate}, with the official errata</a>
+            <span aria-hidden="true"> · </span>
+            Site updated <time datetime={builtOn.toISOString().slice(0, 10)}>{built}</time>
           </p>
         </div>
         <nav aria-label="Site">
@@ -178,8 +196,10 @@ const footerLinks = [
     margin: 0 auto;
     padding-inline: 1.25rem;
   }
-  .wide .inner,
-  .wide main {
+  /* The header and footer keep one width on every page, so the logo and the
+     sections never move. Only a working surface (a sheet, the wizard, a
+     campaign) is let wider than them. */
+  .wide main:has(:is(.sheet, .bld, .wz, .lvl, .camp, .pp)) {
     max-width: 88rem;
   }
 
@@ -263,6 +283,32 @@ const footerLinks = [
   .legal .compat {
     font-weight: 700;
   }
+  .footer-lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.75rem;
+    color: var(--on-band);
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1rem;
+    line-height: 1;
+    text-decoration: none;
+  }
+  .site-footer .footer-lockup {
+    color: var(--on-band);
+  }
+  .footer-lockup .tld {
+    opacity: 0.75;
+  }
+  .legal .versions {
+    margin-top: 0.75rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid rgb(197 187 218 / 0.25);
+  }
+  .site-footer .versions a {
+    color: inherit;
+  }
   main {
     padding-block: 1.25rem 3rem;
   }
@@ -290,10 +336,12 @@ const footerLinks = [
   .site-footer a {
     color: var(--gold);
   }
+  /* The site's links in two short columns, level with the logo. */
   .site-footer nav {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.3rem;
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    align-content: start;
+    gap: 0.35rem 2rem;
     font-size: 0.85rem;
     font-weight: 600;
   }
@@ -310,6 +358,7 @@ const footerLinks = [
       grid-template-columns: 1fr;
     }
     .site-footer nav {
+      display: flex;
       flex-direction: row;
       flex-wrap: wrap;
       align-items: center;

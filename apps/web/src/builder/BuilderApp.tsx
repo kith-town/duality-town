@@ -103,7 +103,7 @@ function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatu
   return (
     <div className="roster">
       <div className="title-row">
-        <h1>Characters</h1>
+        <h1>Character builder</h1>
         <p className="count" role="status">
           {characters.length ? `${characters.length} ${WHERE[sync]}` : cap(WHERE[sync])}
           {sync === 'local' && (
@@ -112,16 +112,19 @@ function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatu
               <button type="button" className="linkish" onClick={signIn}>
                 Sign in with Discord
               </button>{' '}
-              to keep them on every device
+              to keep them on every device (<a href="/privacy/">privacy</a>)
             </>
           )}
         </p>
-        <BackupTools
-          noun="characters"
-          count={characters.length}
-          onExport={() => download(fileName('duality-characters'), exportCharacters(characters))}
-          onImport={importFile}
-        />
+        {/* With none yet, Import sits with the empty state's other buttons. */}
+        {characters.length > 0 && (
+          <BackupTools
+            noun="characters"
+            count={characters.length}
+            onExport={() => download(fileName('duality-characters'), exportCharacters(characters))}
+            onImport={importFile}
+          />
+        )}
         {/* With none yet, the empty state below holds the buttons. */}
         {characters.length > 0 && (
           <span className="roster-new">
@@ -154,6 +157,13 @@ function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatu
               Quick start
             </a>
             <DemiplaneButton onSaid={setDemiplane} />
+            <BackupTools
+              noun="characters"
+              count={0}
+              onExport={() => {}}
+              onImport={importFile}
+              button
+            />
           </span>
         </div>
       ) : (

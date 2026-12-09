@@ -156,16 +156,19 @@ function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) 
               <button type="button" className="linkish" onClick={signIn}>
                 Sign in with Discord
               </button>{' '}
-              to keep them on every device
+              to keep them on every device (<a href="/privacy/">privacy</a>)
             </>
           )}
         </p>
-        <BackupTools
-          noun="campaigns"
-          count={campaigns.length}
-          onExport={() => download(fileName('duality-campaigns'), exportCampaigns(campaigns))}
-          onImport={importFile}
-        />
+        {/* With none yet, Import sits beside the empty state's button. */}
+        {campaigns.length > 0 && (
+          <BackupTools
+            noun="campaigns"
+            count={campaigns.length}
+            onExport={() => download(fileName('duality-campaigns'), exportCampaigns(campaigns))}
+            onImport={importFile}
+          />
+        )}
         {/* With none yet, the empty state below holds the one button. */}
         {campaigns.length > 0 && (
           <button type="button" className="btn" onClick={create}>
@@ -197,9 +200,18 @@ function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) 
                 </span>
               </li>
             </ol>
-            <button type="button" className="btn" onClick={create}>
-              Start a campaign
-            </button>
+            <span className="camp-start-buttons">
+              <button type="button" className="btn" onClick={create}>
+                Start a campaign
+              </button>
+              <BackupTools
+                noun="campaigns"
+                count={0}
+                onExport={() => {}}
+                onImport={importFile}
+                button
+              />
+            </span>
           </div>
         ) : (
           <div className="camp-grid masonry">
