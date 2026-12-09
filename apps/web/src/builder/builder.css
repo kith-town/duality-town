@@ -3836,19 +3836,19 @@ dialog.beast-pick {
   opacity: 0.75;
 }
 
-/* ---- Three columns, each with one job ---- */
-/* Left: what is marked (Hope, damage, Hit Points, Stress, Armor Slots, Experiences,
-   Conditions); it stays in view while the rest scrolls. Middle: what the character
-   does on a turn (weapons, armor, the hand of domain cards, with the vault behind a
-   switch). Right: the book, one section at a time (Features, Gear, Story, Party,
-   Rules). Every column is one stack, so a card that opens, folds, comes or goes
-   moves only what is under it in its own column. */
+/* ---- The paper sheet's layout ---- */
+/* As on the official character sheet: the left column is Damage & Health, Hope,
+   Experience, gold and the class feature; the right is the active weapons, the
+   active armor and the inventory. What the paper sheet keeps elsewhere is a book
+   of tabs (domain cards, features, story, party, rules): a third column on a wide
+   screen, under the two on a tablet. Every column is one stack, so a card that
+   opens, folds, comes or goes moves only what is under it in its own column. */
 .sheet-body {
   display: grid;
-  grid-template-columns: minmax(0, 20.5rem) minmax(0, 1.08fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr);
   grid-template-areas:
-    "state act tabs"
-    "state act book";
+    "state gear tabs"
+    "state gear book";
   grid-template-rows: auto 1fr;
   gap: 0.5rem 0.75rem;
   align-items: start;
@@ -3866,8 +3866,82 @@ dialog.beast-pick {
 .sheet-body .pane {
   grid-area: book;
 }
-.sheet-body .pane[data-pane="act"] {
-  grid-area: act;
+.sheet-body .pane[data-pane="gear"] {
+  grid-area: gear;
+}
+/* A section of the paper sheet: its name centred on the band. */
+.sheet .pane-head.sheet-banner {
+  justify-content: center;
+  gap: 0.6rem;
+  text-align: center;
+}
+* + .pane-head.sheet-banner {
+  margin-top: 0.35rem;
+}
+/* Proficiency as the paper sheet draws it: six dots on the Active Weapons band. */
+.pane-head .prof {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.prof-dots {
+  display: inline-flex;
+  gap: 3px;
+  vertical-align: middle;
+}
+.prof-dots i {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--plum-tint);
+  border-radius: 50%;
+}
+.prof-dots i.on {
+  border-color: var(--gold);
+  background: var(--gold);
+}
+/* Evasion and Armor lead the row of traits; the Armor Slots sit under the Armor shield. */
+.stat-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.4rem;
+  align-items: stretch;
+}
+.defs {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-content: center;
+  gap: 0.25rem 0.6rem;
+  padding: 0.35rem 0.6rem;
+  border: 2px solid var(--frame);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+}
+.defs .def {
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.defs .def-num {
+  min-width: 2.6rem;
+  height: 2.6rem;
+  border-color: var(--frame);
+  color: var(--plum);
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+.defs .def-label {
+  color: var(--plum);
+  font-size: 0.66rem;
+}
+.def-slots {
+  grid-column: 1 / -1;
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+}
+.def-slots small {
+  color: var(--ink-muted);
+  font-size: 0.66rem;
+  font-weight: 600;
 }
 .sheet-tabs {
   grid-area: tabs;
@@ -3900,11 +3974,10 @@ dialog.beast-pick {
   background: var(--band);
   color: var(--gold);
 }
-/* Loadout or Vault: the two piles of domain cards share one place in the column. */
+/* Loadout or Vault: the two piles of domain cards share one place in the book. */
 .deck-tabs {
   display: flex;
   gap: 2px;
-  margin-top: 0.3rem;
   padding: 2px;
   border-radius: 8px;
   background: var(--band);
@@ -3939,50 +4012,50 @@ dialog.beast-pick {
     display: none;
   }
 }
-@media screen and (min-width: 46.01rem) {
+/* Beside the paper sheet's columns: Gear is a column, the rest are the book. */
+/* Wide: the left column stays in view while it fits the window. Narrower, the book
+   is under it, so it scrolls with the page. */
+@media screen and (min-width: 68.01rem) {
   .scol-state.stick {
     position: sticky;
     top: 0.5rem;
   }
 }
-@media screen and (min-width: 68.01rem) {
-  .sheet-tabs [data-tab-id="act"] {
+@media screen and (min-width: 46.01rem) {
+  .sheet-tabs [data-tab-id="gear"] {
     display: none;
   }
-  .sheet-tabs [data-tab-id="act"] + button {
+  .sheet-tabs [data-tab-id="gear"] + button {
     border-left: 0;
   }
-  .sheet[data-book="features"] .scol.pane:not([data-pane="features"], [data-pane="act"]),
-  .sheet[data-book="gear"] .scol.pane:not([data-pane="gear"], [data-pane="act"]),
-  .sheet[data-book="story"] .scol.pane:not([data-pane="story"], [data-pane="act"]),
-  .sheet[data-book="party"] .scol.pane:not([data-pane="party"], [data-pane="act"]),
-  .sheet[data-book="rules"] .scol.pane:not([data-pane="rules"], [data-pane="act"]) {
+  .sheet[data-book="cards"] .scol.pane:not([data-pane="cards"], [data-pane="gear"]),
+  .sheet[data-book="features"] .scol.pane:not([data-pane="features"], [data-pane="gear"]),
+  .sheet[data-book="story"] .scol.pane:not([data-pane="story"], [data-pane="gear"]),
+  .sheet[data-book="party"] .scol.pane:not([data-pane="party"], [data-pane="gear"]),
+  .sheet[data-book="rules"] .scol.pane:not([data-pane="rules"], [data-pane="gear"]) {
     display: none;
   }
 }
-/* Tablet: what is marked at the left; Actions joins the book as its first tab. */
+/* Tablet: the paper sheet's two columns, and the book under them, full width. */
 @media (max-width: 68rem) {
   .sheet-body {
-    grid-template-columns: minmax(0, 17.5rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
-      "state tabs"
-      "state book";
+      "state gear"
+      "tabs tabs"
+      "book book";
+    grid-template-rows: auto;
   }
-  .sheet-body .pane[data-pane="act"] {
-    grid-area: book;
+  .sheet-body .pane:is([data-pane="cards"], [data-pane="rules"]) .hand,
+  .sheet-body .pane[data-pane="features"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
   }
-}
-@media screen and (max-width: 68rem) {
-  .sheet[data-tab="act"] .scol.pane:not([data-pane="act"]),
-  .sheet[data-tab="features"] .scol.pane:not([data-pane="features"]),
-  .sheet[data-tab="gear"] .scol.pane:not([data-pane="gear"]),
-  .sheet[data-tab="story"] .scol.pane:not([data-pane="story"]),
-  .sheet[data-tab="party"] .scol.pane:not([data-pane="party"]),
-  .sheet[data-tab="rules"] .scol.pane:not([data-pane="rules"]) {
-    display: none;
+  .sheet-body .pane[data-pane="features"] > :not(.pcard) {
+    grid-column: 1 / -1;
   }
 }
-/* Phone: one column. The tabs stick under the compact bar. */
+/* Phone: one column. Under what is marked, one tab at a time, Gear first. */
 @media (max-width: 46rem) {
   .sheet-body {
     grid-template-columns: minmax(0, 1fr);
@@ -3991,8 +4064,12 @@ dialog.beast-pick {
       "tabs"
       "book";
   }
-  .sheet-tabs {
-    top: 0;
+  .sheet-body .pane[data-pane="gear"] {
+    grid-area: book;
+  }
+  .sheet-body .pane:is([data-pane="cards"], [data-pane="rules"]) .hand,
+  .sheet-body .pane[data-pane="features"] {
+    grid-template-columns: minmax(0, 1fr);
   }
   .sheet-tabs button {
     min-height: 40px;
@@ -4002,6 +4079,26 @@ dialog.beast-pick {
   .sheet.qb-on .sheet-tabs {
     top: var(--qb, 5.2rem);
     border-radius: 0 0 var(--radius) var(--radius);
+  }
+  .stat-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .defs {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    align-items: center;
+  }
+  .def-slots {
+    grid-column: auto;
+  }
+}
+@media screen and (max-width: 46rem) {
+  .sheet[data-tab="gear"] .scol.pane:not([data-pane="gear"]),
+  .sheet[data-tab="cards"] .scol.pane:not([data-pane="cards"]),
+  .sheet[data-tab="features"] .scol.pane:not([data-pane="features"]),
+  .sheet[data-tab="story"] .scol.pane:not([data-pane="story"]),
+  .sheet[data-tab="party"] .scol.pane:not([data-pane="party"]),
+  .sheet[data-tab="rules"] .scol.pane:not([data-pane="rules"]) {
+    display: none;
   }
 }
 /* In the left column the damage rail has a third of the page, not half: tighter points. */
@@ -4033,5 +4130,37 @@ dialog.beast-pick {
   .sheet-tabs button,
   .deck-tabs button {
     min-height: 40px;
+  }
+}
+/* The paper sheet's sections in the two columns: names centred on their bands. */
+.scol-state > .box > .box-label,
+.scol-state > .ecard > .box-label,
+.sheet-body .pane[data-pane="gear"] > .ecard > .box-label {
+  justify-content: center;
+  gap: 0.6rem;
+}
+/* A trait beside Evasion and Armor has less room: a smaller number, so its verbs fit. */
+@media screen and (min-width: 46.01rem) {
+  .stat-row .tstat {
+    column-gap: 0.35rem;
+    padding: 0.3rem 0.4rem;
+  }
+  .stat-row .tstat-num {
+    min-width: 2.3rem;
+    height: 2.3rem;
+    font-size: 1.35rem;
+  }
+  .stat-row .tstat-label b {
+    letter-spacing: 0.02em;
+  }
+  .stat-row .tstat-label small {
+    font-size: 0.64rem;
+    hyphens: auto;
+  }
+}
+/* Tablet: Hit Points and Stress each take the column's width. */
+@media (max-width: 68rem) {
+  .scol-state .meters {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -206,14 +206,20 @@ dialog.share .rest-sub:not(:first-child) {
   }
   /* Page 1: who, stats, what is marked, weapons and the cards. Page 2: features, gear, story. */
   .sheet-body {
-    display: block;
-  }
-  .sheet-body .scol {
-    margin-top: 0.5rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: none;
   }
   .scol-state {
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    align-items: start;
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .sheet-body .pane[data-pane="gear"] {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .sheet-body .pane:not([data-pane="gear"]) {
+    grid-column: 1 / -1;
+    grid-area: auto / 1 / auto / -1;
   }
   .sheet .deck-tabs {
     display: none;

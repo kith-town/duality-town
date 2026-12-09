@@ -160,10 +160,14 @@ Every grid of cards is masonry: add `masonry` to the grid (`.card-grid`, `.ref-g
 into the column that frees up first, in source order, so tab order is reading order. CSS grid
 lanes where the browser has them; elsewhere `lib/masonry.ts` (started in Base.astro) gives each
 card a row span from its height. One column, no script and print are the plain layout. The
-character sheet is the exception: three columns with one job each (`.sheet-body`: what is marked,
-which stays in view; weapons, armor and the hand of cards; a tabbed book of Features, Gear, Story,
-Party and Rules), every column one stack, so a change in one never moves a card in another. On a
-tablet the second column joins the tabs; a phone is one column under what is marked.
+character sheet is the exception: it follows the official character sheet's layout (`.sheet-body`).
+Evasion, Armor and its Armor Slots lead the traits; the left column is Damage & Health, Hope (with
+the Hope feature), Experience, gold and the class feature; the right is the active weapons (with
+Proficiency), armor and inventory; a book of tabs (Cards, Features, Story, Party, Rules) holds what
+the paper sheet keeps elsewhere. Each column is one stack, so a change in one never moves a card in
+another. A tablet puts the book under the two columns; a phone is one column with Gear as a tab.
+Only the layout follows the paper sheet: its art, frames and trade dress are Prohibited Content
+(DPCGL §1.5).
 
 ## Accounts and the server routes
 
