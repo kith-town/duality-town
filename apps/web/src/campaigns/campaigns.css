@@ -299,24 +299,43 @@
   min-width: 0;
 }
 .camp-empty {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
   width: 100%;
-  padding: 0.4rem 0.6rem;
-  border: 1.5px dashed var(--plum-tint);
+  min-height: 34px;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: transparent;
-  color: var(--ink-soft);
-  font-size: 0.8rem;
-  text-align: center;
+  background: var(--paper-raised);
+  color: var(--plum);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: left;
   cursor: pointer;
 }
-button.camp-empty:hover {
-  border-color: var(--teal);
+:is(button, a).camp-empty::before {
+  content: "+";
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 6px;
+  background: var(--band);
+  color: var(--gold);
+  font-size: 0.95rem;
+  line-height: 1;
+}
+:is(button, a).camp-empty:hover {
+  border-color: var(--frame);
   color: var(--link);
 }
 .camp-empty.static {
+  display: block;
+  color: var(--ink-soft);
+  font-weight: 400;
   cursor: default;
-  text-align: left;
 }
 .camp-level {
   display: flex;
@@ -390,14 +409,21 @@ button.camp-empty:hover {
 .camp .pc-level-input {
   width: 3.4rem;
 }
-.party-add,
-.cd-add {
+.party-add {
   display: flex;
   flex-wrap: wrap;
   gap: 0.3rem;
 }
-.party-add input:first-child,
+.cd-add {
+  display: grid;
+  grid-template-columns: 3.6rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.3rem;
+}
 .cd-add input:first-child {
+  grid-column: 1 / -1;
+}
+.party-add input:first-child {
   flex: 1 1 8rem;
 }
 .party-add input[type="number"],
@@ -420,7 +446,7 @@ button.camp-empty:hover {
   display: grid;
   gap: 0.3rem;
   padding: 0.35rem 0.45rem;
-  border: 1.5px solid var(--rule);
+  border: 1px solid var(--line);
   border-left: 5px solid var(--frame);
   border-radius: 8px;
   background: var(--paper-raised);
@@ -482,12 +508,47 @@ button.camp-empty:hover {
 .cd-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.2rem;
+  gap: 0.25rem;
+}
+.cd-actions.rolls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .cd-actions .mini {
-  min-height: 22px;
+  min-height: 24px;
   padding: 0 0.35rem;
-  font-size: 0.66rem;
+  font-size: 0.68rem;
+}
+.cd-actions.rolls .mini {
+  justify-content: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cd-tools {
+  display: inline-flex;
+  gap: 0.15rem;
+}
+.cd-tool {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.cd-tool:hover:not(:disabled) {
+  background: var(--paper-sunk);
+  color: var(--ink);
+}
+.cd-tool:disabled {
+  opacity: 0.3;
+  cursor: default;
 }
 
 /* Encounter rows */
@@ -593,7 +654,7 @@ button.camp-empty:hover {
   display: grid;
   gap: 0.3rem;
   padding: 0.4rem;
-  border: 1.5px solid var(--rule);
+  border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--paper-raised);
 }
@@ -928,22 +989,46 @@ button.camp-empty:hover {
   color: var(--gold);
   font-size: 0.9rem;
 }
+.camp-bar .btn.ghost {
+  border-color: rgb(255 255 255 / 0.45);
+  background: transparent;
+  color: var(--on-band);
+}
+.camp-bar .btn.ghost:hover:not(:disabled) {
+  border-color: var(--gold);
+  color: var(--gold);
+}
 .run-party {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
   gap: 0.4rem;
   margin-bottom: 0.6rem;
 }
 .run-pc {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.2rem 0.6rem;
-  padding: 0.3rem 0.55rem;
-  border: 1.5px solid var(--frame);
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.35rem 0.55rem 0.4rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--frame);
   border-radius: 8px;
   background: var(--paper-raised);
   font-size: 0.8rem;
+}
+.run-pc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 0.75rem;
+  color: var(--ink-soft);
+}
+.run-pc-head > b {
+  flex: 1 1 auto;
+  color: var(--ink);
+  font-size: 0.88rem;
+}
+.run-pc-head span b {
+  font-family: var(--font-heading);
+  color: var(--plum);
 }
 .run-party .run-pc .mark {
   width: 14px;
@@ -1028,6 +1113,9 @@ button.camp-empty:hover {
   .camp-cols {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .camp-cols > .camp-col:last-child {
+    grid-column: 1 / -1;
+  }
 }
 @media (max-width: 860px) {
   .camp-cols,
@@ -1055,7 +1143,7 @@ button.camp-empty:hover {
   align-items: center;
   gap: 0.5rem;
   padding: 0.3rem 0.45rem;
-  border: 1.5px solid var(--rule);
+  border: 1px solid var(--line);
   border-left: 4px solid var(--c);
   border-radius: 8px;
   background: var(--paper-raised);
@@ -1310,7 +1398,7 @@ button.camp-empty:hover {
   align-items: center;
   gap: 0.3rem 0.6rem;
   padding: 0.3rem 0.45rem;
-  border: 1.5px solid var(--rule);
+  border: 1px solid var(--line);
   border-left: 5px solid var(--teal);
   border-radius: 8px;
   background: var(--paper-raised);
@@ -1397,7 +1485,7 @@ a.camp-empty {
 }
 .rset {
   padding: 0.45rem 0.6rem 0.5rem;
-  border: 1.5px solid var(--rule);
+  border: 1px solid var(--line);
   border-left: 4px solid var(--plum-tint);
   border-radius: 8px;
   background: var(--paper-raised);
@@ -1467,7 +1555,7 @@ a.camp-empty {
   display: grid;
   gap: 0.35rem;
   padding: 0.45rem 0.55rem;
-  border: 1.5px solid var(--rule);
+  border: 1px solid var(--line);
   border-left: 4px solid var(--ink-soft);
   border-radius: 8px;
   background: var(--paper-raised);
@@ -1523,4 +1611,135 @@ a.camp-empty {
 .downtime-fear p {
   flex-basis: 100%;
   margin: 0;
+}
+
+/* ---- Dashboard: the party across the top, then three columns with fixed roles ----
+   Fear and countdowns | encounters and sessions | rules, NPCs, homebrew, notes. */
+.camp-party {
+  display: grid;
+  gap: 0.4rem;
+  margin-bottom: 0.9rem;
+}
+.camp .party {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  gap: 0.6rem;
+  align-items: start;
+}
+.camp .pc-row {
+  min-height: 3rem;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--frame);
+  border-radius: 8px;
+  background: var(--paper-raised);
+}
+.camp-none {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper-raised);
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+.party-tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 0.5rem 1.25rem;
+  align-items: start;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.party-adds {
+  display: grid;
+  gap: 0.3rem;
+}
+.party-tools .live {
+  padding: 0;
+}
+.party-tools .live-line {
+  margin: 0;
+}
+.camp-col > .pane-head + * {
+  margin-top: 0.1rem;
+}
+.camp-col > * + .pane-head {
+  margin-top: 0.75rem;
+}
+
+/* An NPC: the name reads as a title; description and motive carry labels. */
+.camp .npc-name {
+  border-color: transparent;
+  background: transparent;
+  font-size: 0.95rem;
+}
+.camp .npc-name:hover,
+.camp .npc-name:focus {
+  border-color: var(--line);
+  background: var(--paper);
+}
+.npc-f {
+  display: grid;
+  grid-template-columns: 5.2rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.4rem;
+}
+.npc-f small {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.npc-f input {
+  min-width: 0;
+}
+
+/* The list's cards: Fear says what it is. */
+.camp-card-fear {
+  display: grid;
+  gap: 0.15rem;
+}
+.camp-card-fear > span {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.camp-card-fear > span b {
+  color: var(--plum);
+  font-size: 0.8rem;
+}
+
+/* Phones: Fear and countdowns come before the party, as the GM reaches for them most. */
+@media (max-width: 860px) {
+  .camp-dash {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .camp-dash > .camp-bar,
+  .camp-party {
+    margin: 0;
+  }
+  .camp-dash > .camp-cols {
+    display: contents;
+  }
+  .camp-dash > .camp-cols > .camp-col:first-child {
+    order: 1;
+  }
+  .camp-dash > .camp-party {
+    order: 2;
+  }
+  .camp-dash > .camp-cols > .camp-col {
+    order: 3;
+  }
+}
+@media (max-width: 480px) {
+  .cd-actions.rolls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

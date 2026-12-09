@@ -234,10 +234,17 @@ function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) 
                     </span>
                   </a>
                   <div className="camp-card-body">
-                    <FearTrack value={c.fear} />
+                    <div className="camp-card-fear">
+                      <span>
+                        Fear <b>{c.fear}</b>/{MAX_FEAR}
+                      </span>
+                      <FearTrack value={c.fear} />
+                    </div>
                     <p className="camp-card-line">
                       {[
-                        `${c.encounters.length} ${c.encounters.length === 1 ? 'encounter' : 'encounters'}`,
+                        c.encounters.length
+                          ? `${c.encounters.length} ${c.encounters.length === 1 ? 'encounter' : 'encounters'}`
+                          : 'No encounters yet',
                         last
                           ? `Session ${last.number}${last.title ? `: ${last.title}` : ''}`
                           : null,
@@ -304,7 +311,7 @@ function Dashboard({ c }: { c: Campaign }) {
   }
 
   return (
-    <div className="camp">
+    <div className="camp camp-dash">
       <header className="camp-bar">
         <a className="camp-back" href={href.list} aria-label="All campaigns">
           ‹
@@ -346,8 +353,13 @@ function Dashboard({ c }: { c: Campaign }) {
         )}
       </header>
 
+      <section className="camp-party" aria-label="Party">
+        <Head aside={pcs.length ? `${pcs.length} PCs` : undefined}>Party</Head>
+        <Party c={c} pcs={pcs} characters={characters} />
+      </section>
+
       <div className="camp-cols">
-        <section className="camp-col" aria-label="Table">
+        <section className="camp-col" aria-label="Fear and countdowns">
           <Head aside={`${c.fear}/${MAX_FEAR}`}>Fear</Head>
           <div className="camp-fear">
             <FearTrack value={c.fear} onChange={(fear) => patch({ fear })} big />
@@ -363,10 +375,6 @@ function Dashboard({ c }: { c: Campaign }) {
             )}
             <DowntimeFear c={c} pcs={pcs.length} />
           </div>
-
-          <Head aside={pcs.length ? `${pcs.length} PCs` : undefined}>Party</Head>
-          <Party c={c} pcs={pcs} characters={characters} />
-          <InvitePlayers c={c} />
 
           <Head aside={c.countdowns.length || undefined}>Countdowns</Head>
           <Countdowns c={c} />
@@ -514,116 +522,136 @@ function Party({
   const free = characters.filter((x) => !linked.has(x.id))
   const set = (party: Campaign['party']) => updateCampaign(c.id, (x) => ({ ...x, party }))
   return (
-    <div className="party">
-      {pcs.map((p) => {
-        const remove = () => {
-          const seat = p.member.seat
-          if (seat) removeFromTable(c, table, seat)
-          else set(c.party.filter((m) => m.id !== p.member.id))
-        }
-        const label = p.member.seat ? `Remove ${p.name} from the campaign` : `Remove ${p.name}`
-        if (p.character)
-          return (
-            <PartyCard
-              key={p.member.id}
-              c={p.character}
-              sheet={p.member.seat ? href.pc(c.id, p.member.seat) : `/build/#/c/${p.character.id}`}
-              player={p.member.seat ? players.get(p.member.seat) : undefined}
-              action={
-                <button type="button" className="pcard-x" aria-label={label} onClick={remove}>
-                  ×
-                </button>
-              }
-            />
-          )
-        return (
-          <div key={p.member.id} className="pc-row">
-            <span className="pc-level" title={`Level ${p.level}`}>
-              {p.level}
-            </span>
-            <span className="pc-name">
-              <b>{p.name}</b>
-              <small>
-                {p.member.seat && (
-                  <span
-                    className={`live-dot ${players.get(p.member.seat)?.online ? 'on' : ''}`}
-                    title={players.get(p.member.seat)?.online ? 'Here now' : 'Away'}
+    <>
+      {pcs.length > 0 ? (
+        <div className="party masonry">
+          {pcs.map((p) => {
+            const remove = () => {
+              const seat = p.member.seat
+              if (seat) removeFromTable(c, table, seat)
+              else set(c.party.filter((m) => m.id !== p.member.id))
+            }
+            const label = p.member.seat ? `Remove ${p.name} from the campaign` : `Remove ${p.name}`
+            if (p.character)
+              return (
+                <PartyCard
+                  key={p.member.id}
+                  c={p.character}
+                  sheet={
+                    p.member.seat ? href.pc(c.id, p.member.seat) : `/build/#/c/${p.character.id}`
+                  }
+                  player={p.member.seat ? players.get(p.member.seat) : undefined}
+                  action={
+                    <button type="button" className="pcard-x" aria-label={label} onClick={remove}>
+                      ×
+                    </button>
+                  }
+                />
+              )
+            return (
+              <div key={p.member.id} className="pc-row">
+                <span className="pc-level" title={`Level ${p.level}`}>
+                  {p.level}
+                </span>
+                <span className="pc-name">
+                  <b>{p.name}</b>
+                  <small>
+                    {p.member.seat && (
+                      <span
+                        className={`live-dot ${players.get(p.member.seat)?.online ? 'on' : ''}`}
+                        title={players.get(p.member.seat)?.online ? 'Here now' : 'Away'}
+                      />
+                    )}
+                    {p.member.seat ? 'Choosing a character' : p.line}
+                  </small>
+                </span>
+                {!p.character && !p.member.seat && (
+                  <input
+                    className="pc-level-input"
+                    type="number"
+                    min={1}
+                    max={10}
+                    aria-label={`${p.name}'s level`}
+                    value={p.member.level}
+                    onChange={(e) =>
+                      set(
+                        c.party.map((m) =>
+                          m.id === p.member.id
+                            ? {
+                                ...m,
+                                level: Math.max(1, Math.min(10, Number(e.target.value) || 1)),
+                              }
+                            : m,
+                        ),
+                      )
+                    }
                   />
                 )}
-                {p.member.seat ? 'Choosing a character' : p.line}
-              </small>
-            </span>
-            {!p.character && !p.member.seat && (
-              <input
-                className="pc-level-input"
-                type="number"
-                min={1}
-                max={10}
-                aria-label={`${p.name}'s level`}
-                value={p.member.level}
-                onChange={(e) =>
-                  set(
-                    c.party.map((m) =>
-                      m.id === p.member.id
-                        ? { ...m, level: Math.max(1, Math.min(10, Number(e.target.value) || 1)) }
-                        : m,
-                    ),
-                  )
-                }
-              />
-            )}
-            <button type="button" className="x" aria-label={label} onClick={remove}>
-              ×
-            </button>
-          </div>
-        )
-      })}
-      {free.length > 0 && (
-        <select
-          className="party-link"
-          value=""
-          aria-label="Add a character from the Builder"
-          onChange={(e) => {
-            const ch = characters.find((x) => x.id === e.target.value)
-            if (ch) set([...c.party, { id: uid(), name: ch.name, level: 1, characterId: ch.id }])
-          }}
-        >
-          <option value="">Add a character from the Builder…</option>
-          {free.map((x) => (
-            <option key={x.id} value={x.id}>
-              {x.name || 'Unnamed'}
-            </option>
-          ))}
-        </select>
+                <button type="button" className="x" aria-label={label} onClick={remove}>
+                  ×
+                </button>
+              </div>
+            )
+          })}
+        </div>
+      ) : (
+        <p className="camp-none">
+          No one in the party yet. Add characters from the Builder or by name, or invite your
+          players.
+        </p>
       )}
-      <form
-        className="party-add"
-        onSubmit={(e) => {
-          e.preventDefault()
-          if (!name.trim()) return
-          set([...c.party, { id: uid(), name: name.trim(), level, characterId: null }])
-          setName('')
-        }}
-      >
-        <input
-          value={name}
-          placeholder="Add a PC by name"
-          aria-label="PC name"
-          onChange={(e) => setName(e.target.value)}
-        />
-        <input
-          type="number"
-          min={1}
-          max={10}
-          value={level}
-          aria-label="Level"
-          onChange={(e) => setLevel(Math.max(1, Math.min(10, Number(e.target.value) || 1)))}
-        />
-        <button type="submit" className="mini">
-          Add
-        </button>
-      </form>
-    </div>
+      <div className="party-tools">
+        <div className="party-adds">
+          {free.length > 0 && (
+            <select
+              className="party-link"
+              value=""
+              aria-label="Add a character from the Builder"
+              onChange={(e) => {
+                const ch = characters.find((x) => x.id === e.target.value)
+                if (ch)
+                  set([...c.party, { id: uid(), name: ch.name, level: 1, characterId: ch.id }])
+              }}
+            >
+              <option value="">Add a character from the Builder…</option>
+              {free.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name || 'Unnamed'}
+                </option>
+              ))}
+            </select>
+          )}
+          <form
+            className="party-add"
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (!name.trim()) return
+              set([...c.party, { id: uid(), name: name.trim(), level, characterId: null }])
+              setName('')
+            }}
+          >
+            <input
+              value={name}
+              placeholder="Add a PC by name"
+              aria-label="PC name"
+              onChange={(e) => setName(e.target.value)}
+            />
+            <input
+              type="number"
+              min={1}
+              max={10}
+              value={level}
+              aria-label="Level"
+              onChange={(e) => setLevel(Math.max(1, Math.min(10, Number(e.target.value) || 1)))}
+            />
+            <button type="submit" className="mini">
+              Add
+            </button>
+          </form>
+        </div>
+        <InvitePlayers c={c} />
+      </div>
+    </>
   )
 }
 
@@ -785,18 +813,22 @@ function Npcs({ c }: { c: Campaign }) {
               ×
             </button>
           </div>
-          <input
-            value={n.description}
-            placeholder="Description"
-            aria-label="Description"
-            onChange={(e) => edit(n.id, { description: e.target.value })}
-          />
-          <input
-            value={n.motive}
-            placeholder="Motive"
-            aria-label="Motive"
-            onChange={(e) => edit(n.id, { motive: e.target.value })}
-          />
+          <label className="npc-f">
+            <small>Description</small>
+            <input
+              value={n.description}
+              placeholder="Who they are, at a glance"
+              onChange={(e) => edit(n.id, { description: e.target.value })}
+            />
+          </label>
+          <label className="npc-f">
+            <small>Motive</small>
+            <input
+              value={n.motive}
+              placeholder="What they want"
+              onChange={(e) => edit(n.id, { motive: e.target.value })}
+            />
+          </label>
         </div>
       ))}
       <button

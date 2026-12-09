@@ -97,22 +97,35 @@ export default function RunView({ c, e }: { c: Campaign; e: Encounter }) {
         <section className="run-party" aria-label="Party">
           {pcs.map((p) => (
             <div key={p.member.id} className="run-pc">
-              <b>{p.name}</b>
-              {p.evasion !== undefined ? (
-                <span title="Evasion: an attack roll that meets it hits">
-                  Evasion <b>{p.evasion}</b>
-                </span>
-              ) : (
-                <span className="muted">Level {p.level}</span>
+              <div className="run-pc-head">
+                <b>{p.name}</b>
+                {p.evasion !== undefined ? (
+                  <span title="Evasion: an attack roll that meets it hits">
+                    Evasion <b>{p.evasion}</b>
+                  </span>
+                ) : (
+                  <span>Level {p.level}</span>
+                )}
+                {p.major !== undefined && (
+                  <span title="Damage thresholds: Major / Severe">
+                    Thresholds{' '}
+                    <b>
+                      {p.major}/{p.severe}
+                    </b>
+                  </span>
+                )}
+              </div>
+              {p.hp && (
+                <div className="run-track">
+                  <span>HP</span>
+                  <Track kind="hp" label="HP" value={p.hp.value} max={p.hp.max} />
+                </div>
               )}
-              {p.major !== undefined && (
-                <span title="Damage thresholds: Major / Severe">
-                  Thr {p.major}/{p.severe}
-                </span>
-              )}
-              {p.hp && <Track kind="hp" label="HP" value={p.hp.value} max={p.hp.max} />}
               {p.stress && (
-                <Track kind="stress" label="Stress" value={p.stress.value} max={p.stress.max} />
+                <div className="run-track">
+                  <span>Stress</span>
+                  <Track kind="stress" label="Stress" value={p.stress.value} max={p.stress.max} />
+                </div>
               )}
             </div>
           ))}
