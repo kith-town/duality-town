@@ -681,22 +681,193 @@ a.chip:hover {
   top: 1rem;
   font-size: 0.85rem;
 }
-.toc-box ul {
+/* A long contents list scrolls inside the rail, never past the window. */
+.toc-box[open] {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 2rem);
+}
+.toc-box > summary {
   list-style: none;
+  cursor: default;
+}
+.toc-box > summary::-webkit-details-marker {
+  display: none;
+}
+.toc-box ul.box-body {
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.toc-box li a {
+  display: block;
+  padding: 0.2rem 0.85rem 0.2rem 7px;
+  border-left: 3px solid transparent;
+  text-decoration: none;
+  line-height: 1.3;
+}
+.toc-box li a:hover {
+  text-decoration: underline;
+}
+/* The section being read (lib/sections.ts): a gold edge, like a ribbon in the book. */
+.toc-box li a[aria-current] {
+  border-left-color: var(--gold);
+  color: var(--ink);
+  font-weight: 700;
+}
+.toc-top {
+  display: block;
+  border-top: 1px solid var(--rule);
+  padding: 0.45rem 0.85rem;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
 }
 @media (max-width: 60rem) {
   .rules-layout {
     grid-template-columns: 1fr;
   }
+  /* Narrow: the contents come before the text, folded, and open on a tap. */
+  .rules-body {
+    grid-row: auto;
+  }
   .toc-box {
     position: static;
   }
+  .toc-box[open] {
+    max-height: none;
+  }
+  .toc-box > summary {
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+  }
+  .toc-box > summary::after {
+    content: "Show";
+    letter-spacing: 0.08em;
+  }
+  .toc-box[open] > summary::after {
+    content: "Hide";
+  }
+  .toc-top {
+    display: none;
+  }
 }
+
+/* Section links: a "#" after a rules heading, shown on hover or focus; it copies the address. */
+.md :is(h2, h3, h4)[id] {
+  position: relative;
+}
+.permalink {
+  margin-left: 0.4em;
+  padding-inline: 0.15em;
+  color: var(--ink-muted);
+  text-decoration: none;
+  font-weight: 600;
+  opacity: 0;
+}
+:is(h2, h3, h4):hover > .permalink,
+.permalink:focus-visible,
+.permalink[data-copied] {
+  opacity: 1;
+}
+.permalink:hover {
+  color: var(--link);
+}
+.permalink[data-copied]::after {
+  content: "Link copied";
+  margin-left: 0.5em;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-muted);
+}
+/* On a phone there is no hover: the mark stays, faint. */
+@media (hover: none) {
+  .permalink {
+    opacity: 0.45;
+  }
+}
+/* Arrived by a link: the heading carries a gold mark that fades, so the eye finds it. */
+.md :is(h2, h3, h4):target {
+  box-shadow: inset 0 -0.35em 0 color-mix(in srgb, var(--gold) 55%, transparent);
+}
+.chapter:target {
+  box-shadow: 0 0 0 4px var(--gold);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .md :is(h2, h3, h4):target {
+    animation: target-fade 2.4s ease-out 0.6s both;
+  }
+  .chapter:target {
+    animation: target-ring 2.4s ease-out 0.6s both;
+  }
+}
+@keyframes target-fade {
+  to {
+    box-shadow: inset 0 -0.35em 0 transparent;
+  }
+}
+@keyframes target-ring {
+  to {
+    box-shadow: 0 0 0 4px transparent;
+  }
+}
+.chapter:target {
+  scroll-margin-top: 1rem;
+}
+
+/* Previous and next: two framed links, the way a book's running foot points on. */
 .pager {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 2rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 2.5rem;
+  max-width: calc(var(--measure) + 17rem);
+}
+.pager a {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.65rem 0.9rem;
+  border: 2px solid var(--frame);
+  border-radius: 10px;
+  background: var(--paper-raised);
+  text-decoration: none;
+}
+.pager a:hover {
+  border-color: var(--link);
+}
+.pager a:hover .pager-name {
+  text-decoration: underline;
+}
+.pager-next {
+  text-align: right;
+}
+.pager-dir {
+  font-size: 0.72rem;
   font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.pager-name {
+  font-weight: 700;
+  font-size: 1.02rem;
+}
+.pager-chapter {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+@media (max-width: 30rem) {
+  .pager {
+    grid-template-columns: 1fr;
+  }
+  .pager-next {
+    grid-row: 1;
+  }
 }
 
 /* Header search */

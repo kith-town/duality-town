@@ -9,6 +9,10 @@ import { ref } from '../lib/srd'
       There is no page at this address. It may have been mistyped, or the link that brought you here
       may be out of date.
     </p>
+    <div class="did-you-mean" hidden>
+      <p>Did you mean:</p>
+      <ul></ul>
+    </div>
     <p>
       To find a rule, class, card or adversary by name, use Search in the header. Or
       start from one of these:
@@ -22,6 +26,65 @@ import { ref } from '../lib/srd'
   </div>
 </Base>
 
+<script>
+  /* A mistyped or old address: offer the SRD pages whose address is nearest to it. */
+  type Row = [name: string, section: string, url: string]
+
+  function distance(a: string, b: string): number {
+    let prev = Array.from({ length: b.length + 1 }, (_, i) => i)
+    for (let i = 1; i <= a.length; i++) {
+      const row = [i]
+      for (let j = 1; j <= b.length; j++) {
+        row[j] = Math.min(
+          (prev[j] ?? 0) + 1,
+          (row[j - 1] ?? 0) + 1,
+          (prev[j - 1] ?? 0) + (a[i - 1] === b[j - 1] ? 0 : 1),
+        )
+      }
+      prev = row
+    }
+    return prev[b.length] ?? 0
+  }
+
+  const parts = decodeURIComponent(location.pathname)
+    .toLowerCase()
+    .split('/')
+    .filter(Boolean)
+    .map((p) => p.replace(/\.html?$/, '').replace(/[^a-z0-9]+/g, '-'))
+  const wanted = parts.at(-1)
+  const box = document.querySelector<HTMLElement>('.did-you-mean')
+  if (wanted && box) {
+    fetch('/search.json')
+      .then((r) => r.json())
+      .then((rows: Row[]) => {
+        const limit = Math.max(2, Math.floor(wanted.length / 3))
+        const near = rows
+          .map((row) => {
+            const segs = row[2].split('/').filter(Boolean)
+            const slug = segs.at(-1) ?? ''
+            // Same collection as the address asked for: a small head start.
+            const same = parts.slice(0, -1).some((p) => segs.includes(p)) ? -0.5 : 0
+            return { row, d: distance(wanted, slug) + same }
+          })
+          .filter(({ d }) => d <= limit)
+          .sort((a, b) => a.d - b.d)
+          .slice(0, 4)
+        const list = box.querySelector('ul')
+        if (!list || near.length === 0) return
+        for (const { row } of near) {
+          const li = document.createElement('li')
+          const a = document.createElement('a')
+          a.href = row[2]
+          a.textContent = row[0]
+          li.append(a, document.createTextNode(` (${row[1]})`))
+          list.append(li)
+        }
+        box.hidden = false
+      })
+      .catch(() => {})
+  }
+</script>
+
 <style>
   .not-found {
     max-width: 38rem;
@@ -31,5 +94,18 @@ import { ref } from '../lib/srd'
   }
   li {
     margin-block: 0.25rem;
+  }
+  .did-you-mean {
+    margin-block: 1rem;
+    padding: 0.6rem 0.9rem;
+    border-left: 3px solid var(--gold);
+    background: var(--paper-raised);
+  }
+  .did-you-mean p {
+    margin: 0 0 0.25rem;
+    font-weight: 700;
+  }
+  .did-you-mean ul {
+    margin: 0;
   }
 </style>
