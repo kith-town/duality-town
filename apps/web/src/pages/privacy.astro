@@ -1,0 +1,84 @@
+---
+/**
+ * /privacy/: the whole site's Privacy Policy (the Discord bot keeps its own at
+ * /bot/privacy/). Keep it true to the code: builder/store.ts and
+ * campaigns/store.ts (what stays in the browser), server/auth (the session
+ * cookie), apps/web/migrations (what an account holds), server/portraits.ts
+ * (artwork in R2), lib/observability.ts (error reports).
+ */
+import LegalDoc from '../components/LegalDoc.astro'
+import { CONTACT } from '../lib/botLegal'
+---
+<LegalDoc site title="Privacy Policy" description="What Duality.town stores, where, and how to take it back: the reference, the Builder, Campaigns and Discord sign-in.">
+  <p>
+    <strong>Short version:</strong> reading the reference stores nothing about you. Characters and
+    campaigns stay in your browser until you sign in with Discord to keep them on every device. There
+    are no ads, no analytics trackers of our own and no third-party cookies, and nothing is sold or
+    shared.
+  </p>
+
+  <h2>Without an account</h2>
+  <ul>
+    <li>
+      <strong>Reading the reference and the rules</strong> sends nothing but the page request.
+    </li>
+    <li>
+      <strong>The Builder and Campaigns</strong> save your characters, campaigns and the artwork you pick
+      in your browser’s own storage, on your device. We never see them unless you sign in.
+    </li>
+    <li>
+      <strong>Your choices</strong> (light or dark, Table or Cards) are kept in the same storage.
+    </li>
+  </ul>
+
+  <h2>With a Discord account</h2>
+  <ul>
+    <li>
+      <strong>Your account</strong> keeps your Discord user ID, name, avatar and the email address
+      Discord gives us. We ask Discord for nothing else, and we never post as you.
+    </li>
+    <li>
+      <strong>A session cookie</strong> (<code>dt_session</code>) keeps you signed in on that browser
+      for up to 30 days. It is the only cookie the site sets, and it is used for nothing else.
+    </li>
+    <li>
+      <strong>What you save</strong> while signed in: characters, campaigns, the artwork you upload,
+      the share links you make and the tables you open for your players.
+    </li>
+    <li>
+      <strong>Share links and live tables</strong> show what you choose to share to anyone you give the
+      link or invite to. Turning a share link off stops it working.
+    </li>
+  </ul>
+
+  <h2>Error reports</h2>
+  <p>
+    When something breaks in your browser, the page sends us the error and the address of the page,
+    without the part after <code>#</code> or <code>?</code>, which can name a character. It never sends
+    what you typed or any file. Our host logs server errors the same way. We use these reports only to
+    find and fix bugs.
+  </p>
+
+  <h2>Who handles it</h2>
+  <ul>
+    <li>
+      <strong>Cloudflare</strong> hosts the site and stores accounts, characters and campaigns (in D1)
+      and uploaded artwork (in R2).
+    </li>
+    <li>
+      <strong>Discord</strong> signs you in, under its own Privacy Policy.
+    </li>
+  </ul>
+  <p>
+    The Discord bot has <a href="/bot/privacy/">its own Privacy Policy</a>, for the commands you run
+    in Discord.
+  </p>
+
+  <h2>Your data</h2>
+  <p>
+    The Builder and Campaigns export everything you saved as a file at any time. Clearing your
+    browser’s site data removes what is kept there. To delete your account and everything it holds,
+    including uploaded artwork, or for anything else, write to{' '}
+    <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
+  </p>
+</LegalDoc>

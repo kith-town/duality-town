@@ -161,10 +161,23 @@ span.track[role="img"] {
   margin-left: auto;
 }
 .roster-empty {
-  border: 2px dashed var(--plum-tint);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
+  background: var(--paper-raised);
   padding: 1.25rem;
   max-width: 40rem;
+}
+.roster-empty p:first-child {
+  margin-top: 0;
+}
+.roster-new .backup-tools,
+.camp-start-buttons .backup-tools {
+  display: contents;
+}
+.roster-new .backup-said,
+.camp-start-buttons .backup-said {
+  flex-basis: 100%;
+  font-size: 0.875rem;
 }
 .roster-list {
   list-style: none;

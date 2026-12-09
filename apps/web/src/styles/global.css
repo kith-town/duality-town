@@ -27,6 +27,9 @@
      darkens a colour to make a card's head; --link is a link and the focus ring. */
   --band: #2e2147;
   --frame: #2e2147;
+  /* A quiet line round a secondary box (a tile, a stat, a pager link), so the
+     heavy --frame is kept for what carries weight: stat blocks, cards, labelled boxes. */
+  --line: rgb(46 33 71 / 0.28);
   --on-band: #fffdf8;
   --shade: #241a33;
   --link: #0f6b70;
@@ -50,7 +53,7 @@
   --font-heading: "League Spartan", "Eveleth Clean", sans-serif;
   --font-body: "Montserrat", system-ui, sans-serif;
   --font-flavour: "Merriweather", Georgia, serif;
-  --radius: 10px;
+  --radius: 8px;
   /* The widest a column of prose runs: the rules pages' text column. */
   --measure: 46rem;
   /* One timing for every hover and press. */
@@ -76,6 +79,7 @@
     --plum-tint: #c5bbda;
     --band: #3b2b5e;
     --frame: #54437e;
+    --line: rgb(140 120 190 / 0.4);
     --on-band: #fffdf8;
     --shade: #241a33;
     --link: #62c6cb;
@@ -124,10 +128,14 @@ h2,
 h3 {
   font-family: var(--font-heading);
   font-weight: 800;
-  text-transform: uppercase;
   line-height: 1.15;
   color: var(--plum);
   text-wrap: balance;
+}
+/* Capitals for the page's title only; section headings are set in title case,
+   as a book sets them, so a page does not shout at every level. */
+h1 {
+  text-transform: uppercase;
 }
 /* A heading reached by its link keeps clear of the top edge. */
 :target {
@@ -224,6 +232,16 @@ h3 {
   color: var(--ink-muted);
   margin-bottom: 0.25rem;
 }
+/* Breadcrumbs and links inside a table are plainly links by place and colour;
+   they underline on hover only, so a table does not read as a wall of rules. */
+.crumbs a,
+table.list td a {
+  text-decoration: none;
+}
+.crumbs a:hover,
+table.list td a:hover {
+  text-decoration: underline;
+}
 /* Prose outside a box stops at the measure, however wide the page. */
 main > :is(p, ul, ol),
 .detail > :is(p, .md, .box, .features) {
@@ -235,7 +253,7 @@ h1 {
 }
 h2 {
   margin: 1.5rem 0 0.5rem;
-  font-size: 1.25rem;
+  font-size: 1.4rem;
 }
 h2 small {
   font-family: var(--font-body);
@@ -290,7 +308,7 @@ kbd {
   margin-bottom: 0;
 }
 .md h3 {
-  font-size: 1.05rem;
+  font-size: 1.25rem;
   margin: 1.5rem 0 0.5rem;
 }
 .md table,
@@ -362,6 +380,7 @@ kbd {
   background: var(--paper-sunk);
   color: var(--ink-soft);
   border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--line);
   padding: 0.1rem 0.5rem;
   margin-left: 0.5rem;
   vertical-align: middle;
@@ -380,7 +399,7 @@ kbd {
   width: min(100%, 20rem);
   min-height: 36px;
   padding: 0.35rem 0.65rem;
-  border: 2px solid var(--frame);
+  border: 1.5px solid var(--ink-muted);
   border-radius: 6px;
   background: var(--paper-raised);
   font: inherit;
@@ -395,7 +414,7 @@ kbd {
 }
 .tiles li {
   background: var(--paper-raised);
-  border: 2px solid var(--frame);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 0.6rem 0.8rem;
   display: grid;
@@ -405,8 +424,7 @@ kbd {
 .tiles li > a {
   font-family: var(--font-heading);
   font-weight: 800;
-  text-transform: uppercase;
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   text-decoration: none;
   color: var(--plum);
 }
@@ -579,20 +597,21 @@ a.chip:hover {
   max-width: 26rem;
 }
 
-/* Stats and stat blocks */
+/* Stats and stat blocks: tiles of one width, so a row that wraps on a phone
+   wraps into an even grid. */
 .stats {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.75rem, 1fr));
   gap: 0.75rem;
+  max-width: var(--measure);
   margin: 0.75rem 0;
 }
 .stats > div {
-  border: 2px solid var(--frame);
+  border: 1px solid var(--line);
   border-radius: 10px 10px 24px 24px;
   background: var(--paper-raised);
   padding: 0.4rem 0.9rem 0.6rem;
   text-align: center;
-  min-width: 5.5rem;
 }
 .stats dt {
   font-size: 0.7rem;
@@ -618,7 +637,7 @@ a.chip:hover {
   margin: 0.35rem 0;
 }
 .sub {
-  font-size: 0.95rem;
+  font-size: 1.1rem;
   margin: 1rem 0 0.5rem;
 }
 
@@ -642,7 +661,7 @@ a.chip:hover {
 }
 .shield {
   flex: 1;
-  border: 2px solid var(--frame);
+  border: 1px solid var(--line);
   border-radius: 10px 10px 40px 40px;
   background: var(--paper-raised);
   text-align: center;
@@ -669,7 +688,7 @@ a.chip:hover {
 /* Rules */
 .rules-layout {
   display: grid;
-  grid-template-columns: minmax(0, var(--measure)) 15rem;
+  grid-template-columns: minmax(0, var(--measure)) minmax(15rem, 1fr);
   gap: 2rem;
   align-items: start;
 }
@@ -820,19 +839,62 @@ a.chip:hover {
   scroll-margin-top: 1rem;
 }
 
+/* Entity pages: the entry at the reading width, a rail of related entries and
+   the embed code beside it, so a stat block does not leave half the page bare. */
+.entity-layout {
+  display: grid;
+  /* The rail takes the rest, so the page ends where the header and footer do. */
+  grid-template-columns: minmax(0, var(--measure)) minmax(14rem, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+.entity-rail {
+  display: grid;
+  gap: 0.75rem;
+}
+.entity-rail .box + .box {
+  margin-top: 0;
+}
+.rail-list {
+  list-style: none;
+  font-size: 0.9rem;
+}
+.rail-list li {
+  padding-block: 0.2rem;
+}
+.rail-list a {
+  text-decoration: none;
+}
+.rail-list a:hover {
+  text-decoration: underline;
+}
+.box > .rail-more {
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.box-body .embed-code label {
+  font-size: 0.82rem;
+}
+@media (max-width: 52rem) {
+  .entity-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* Previous and next: two framed links, the way a book's running foot points on. */
 .pager {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.75rem;
   margin-top: 2.5rem;
-  max-width: calc(var(--measure) + 17rem);
 }
 .pager a {
   display: grid;
   gap: 0.1rem;
   padding: 0.65rem 0.9rem;
-  border: 2px solid var(--frame);
+  border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--paper-raised);
   text-decoration: none;
@@ -1985,7 +2047,7 @@ html[data-list-view="deck"] .by-domain {
 /* "Embed" on a card or stat block page: the iframe code to copy, folded away until asked for. */
 .embed-code summary {
   cursor: pointer;
-  color: var(--teal);
+  color: var(--link);
   font-weight: 600;
 }
 .embed-code[open] {
