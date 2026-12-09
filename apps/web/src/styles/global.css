@@ -840,9 +840,6 @@ a.chip:hover {
 .pager a:hover {
   border-color: var(--link);
 }
-.pager a:hover .pager-name {
-  text-decoration: underline;
-}
 .pager-next {
   text-align: right;
 }
@@ -856,6 +853,9 @@ a.chip:hover {
 .pager-name {
   font-weight: 700;
   font-size: 1.02rem;
+}
+.pager a:hover .pager-name {
+  text-decoration: underline;
 }
 .pager-chapter {
   font-size: 0.8rem;
