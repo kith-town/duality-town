@@ -29,7 +29,7 @@ import {
   type TableInfo,
   useTables,
 } from '../table/tables'
-import { type Campaign, type PartyMember, uid } from './campaign'
+import { type Campaign, MAX_FEAR, type PartyMember, uid } from './campaign'
 import { tierOf } from './encounter'
 import { PartyCard } from './PartyCard'
 import { FearTrack, Head } from './parts'
@@ -345,7 +345,14 @@ function JoinedCard({ t }: { t: TableInfo }) {
         </span>
       </a>
       <div className="camp-card-body">
-        {table && <FearTrack value={table.fear} />}
+        {table && (
+          <div className="camp-card-fear">
+            <span>
+              Fear <b>{table.fear}</b>/{MAX_FEAR}
+            </span>
+            <FearTrack value={table.fear} />
+          </div>
+        )}
         <p className="camp-card-line">
           {gone
             ? 'You are no longer in this campaign.'

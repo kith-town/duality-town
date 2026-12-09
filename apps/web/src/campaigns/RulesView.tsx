@@ -95,7 +95,7 @@ export default function RulesView({ c }: { c: Campaign }) {
       <div className="rules-cols">
         <section className="camp-col" aria-label="SRD rulesets">
           <Head aside="SRD 2.0">Rulesets</Head>
-          <div className="rset-list">
+          <div className="rset-list masonry">
             {RULESETS.map((s) => (
               <RulesetCard key={s.id} c={c} s={s} />
             ))}

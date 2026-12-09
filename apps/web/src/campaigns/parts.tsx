@@ -295,8 +295,31 @@ export function CountdownRow({
             <i key={i} className={i < ticked ? 'on' : ''} />
           ))}
         </span>
+        <span className="cd-tools">
+          <button
+            type="button"
+            className="cd-tool"
+            onClick={() => onChange({ ...c, value: c.start })}
+            disabled={c.value === c.start}
+            aria-label={`Reset ${c.name}`}
+            title="Reset to the start"
+          >
+            ↺
+          </button>
+          {onRemove && (
+            <button
+              type="button"
+              className="cd-tool"
+              onClick={onRemove}
+              aria-label={`Remove ${c.name}`}
+              title="Remove"
+            >
+              ×
+            </button>
+          )}
+        </span>
       </div>
-      <div className="cd-actions">
+      <div className={`cd-actions${dynamic ? ' rolls' : ''}`}>
         {dynamic ? (
           ROLL_RESULTS.map((r) => {
             const n = dynamicTicks(c.kind as 'progress' | 'consequence', r.key as RollResult)
@@ -322,19 +345,6 @@ export function CountdownRow({
             onClick={() => onChange(tick(c))}
           >
             {c.kind === 'long-term' ? 'Rest taken' : 'Action roll'} <small>−1</small>
-          </button>
-        )}
-        <button
-          type="button"
-          className="mini"
-          onClick={() => onChange({ ...c, value: c.start })}
-          disabled={c.value === c.start}
-        >
-          Reset
-        </button>
-        {onRemove && (
-          <button type="button" className="mini" onClick={onRemove}>
-            Remove
           </button>
         )}
       </div>
