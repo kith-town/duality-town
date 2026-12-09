@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { all, COLLECTIONS, type CollectionName } from 'daggerheart-reference'
-import { md } from '../md'
+import { anchor, md } from '../md'
 
 /** Every string in the SRD data, with where it came from. */
 function strings(value: unknown, path: string, out: [string, string][] = []): [string, string][] {
@@ -43,5 +43,29 @@ describe('SRD Markdown', () => {
       .filter(([, s]) => /(^|\n)[•◦▪●→]|[•◦▪●]/.test(s))
       .map(([path]) => path)
     expect(glyphs).toEqual([])
+  })
+})
+
+describe('anchor', () => {
+  test('the raw heading and its rendered HTML give the same anchor', () => {
+    for (const raw of [
+      'Hit Points & Damage Thresholds',
+      'An Adversary’s Experience',
+      "The GM's Turn",
+    ]) {
+      const id = md(`### ${raw}`).match(/id="([^"]+)"/)?.[1]
+      expect(id).toBe(anchor(raw))
+    }
+  })
+
+  test('every rules heading in the contents and search lands on a heading id', () => {
+    const missed = all('rules').flatMap((r) => {
+      const ids = new Set([...md(r.body).matchAll(/id="([^"]+)"/g)].map((m) => m[1]))
+      return [...r.body.matchAll(/^### (.+)$/gm)]
+        .map((m) => anchor(m[1] ?? ''))
+        .filter((a) => !ids.has(a))
+        .map((a) => `${r.slug}#${a}`)
+    })
+    expect(missed).toEqual([])
   })
 })

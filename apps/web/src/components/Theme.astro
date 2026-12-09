@@ -43,6 +43,10 @@
     const theme = choice === 'system' ? (system.matches ? 'dark' : 'light') : choice
     root.dataset.theme = theme
     document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', theme)
+    // The browser's own bar matches the header band (Pwa.astro).
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', theme === 'dark' ? '#3b2b5e' : '#2e2147')
     if (!button) return
     const next = ORDER[(ORDER.indexOf(choice) + 1) % ORDER.length] as Choice
     button.setAttribute('aria-label', `Theme: ${NAME[choice]}. Switch to ${NAME[next]}`)

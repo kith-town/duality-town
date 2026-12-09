@@ -1,6 +1,7 @@
 ---
 import OfficialLink from '../../../components/OfficialLink.astro'
 import Base from '../../../layouts/Base.astro'
+import { anchor } from '../../../lib/md'
 import { OFFICIAL } from '../../../lib/official'
 import { all, EDITION_SEGMENTS, ref } from '../../../lib/srd'
 
@@ -26,7 +27,7 @@ const chapters = [...new Set(rules.map((r) => r.chapter))].map((c) => ({
   </header>
   <div class="chapters">
     {chapters.map((c, i) => (
-      <section class="box chapter">
+      <section class="box chapter" id={anchor(c.name)}>
         <h2 class="box-label"><span class="ch-num">{i + 1}</span>{c.name}<span class="ch-count">{c.sections.length}</span></h2>
         <ol class="toc">
           {c.sections.map((r) => (

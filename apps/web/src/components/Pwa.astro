@@ -3,6 +3,11 @@
 ---
 <link rel="manifest" href="/manifest.webmanifest" />
 <meta name="theme-color" content="#2e2147" />
+<!-- The browser's bar is the header band: the dark band when the page is dark (Base.astro's head script). -->
+<script is:inline>
+  if (document.documentElement.dataset.theme === 'dark')
+    document.querySelector('meta[name="theme-color"]').content = '#3b2b5e'
+</script>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <meta name="apple-mobile-web-app-title" content="Duality" />
 

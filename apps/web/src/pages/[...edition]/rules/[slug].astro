@@ -23,16 +23,17 @@ const description = clip(previewOf('rules', rule).body, 155) || undefined
 const toc = [...rule.body.matchAll(/^### (.+)$/gm)].map((m) => m[1] ?? '')
 ---
 <Base title={rule.name} description={description} image={ogPath('rules', rule.slug)}>
-  <nav class="crumbs"><a href={ref('rules')}>Rules</a> / {rule.chapter}</nav>
+  <nav class="crumbs"><a href={ref('rules')}>Rules</a> / <a href={`${ref('rules')}#${anchor(rule.chapter)}`}>{rule.chapter}</a></nav>
   <h1>{rule.name}</h1>
   <Source source={rule.source} />
   <ErrataNote collection="rules" slug={rule.slug} />
   <div class="rules-layout">
-    {toc.length > 2 && (
-      <aside class="box toc-box">
-        <div class="box-label">On this page</div>
+    {toc.length > 1 && (
+      <details class="box toc-box" open>
+        <summary class="box-label">On this page</summary>
         <ul class="box-body">{toc.map((t) => <li><a href={`#${anchor(t)}`}>{t.replace(/[*_]/g, '')}</a></li>)}</ul>
-      </aside>
+        <a class="toc-top" href="#main">Back to top</a>
+      </details>
     )}
     <article class="rules-body">
       {/* The loot tables the text points to are the Items and Consumables lists. */}
@@ -48,8 +49,25 @@ const toc = [...rule.body.matchAll(/^### (.+)$/gm)].map((m) => m[1] ?? '')
       <Md text={rule.body} />
     </article>
   </div>
-  <nav class="pager">
-    {prev ? <a href={ref('rules', prev.slug)}>← {prev.name}</a> : <span></span>}
-    {next && <a href={ref('rules', next.slug)}>{next.name} →</a>}
+  <nav class="pager" aria-label="Rules, in book order">
+    {prev ? (
+      <a class="pager-prev" href={ref('rules', prev.slug)} rel="prev">
+        <span class="pager-dir">← Previous</span>
+        <span class="pager-name">{prev.name}</span>
+        {prev.chapter !== rule.chapter && <span class="pager-chapter">{prev.chapter}</span>}
+      </a>
+    ) : <span></span>}
+    {next && (
+      <a class="pager-next" href={ref('rules', next.slug)} rel="next">
+        <span class="pager-dir">Next →</span>
+        <span class="pager-name">{next.name}</span>
+        {next.chapter !== rule.chapter && <span class="pager-chapter">{next.chapter}</span>}
+      </a>
+    )}
   </nav>
 </Base>
+
+<script>
+  import { startSections } from '../../../lib/sections'
+  startSections()
+</script>
