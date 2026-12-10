@@ -1026,6 +1026,10 @@ a.chip:hover {
   }
 }
 /* The kit's dialog and search box (st-dialog, st-search) in Duality Town's look. */
+/* Until its script defines it, the closed dialog's field and Close stay out of the header. */
+.search-dialog:not(:defined) {
+  display: none;
+}
 .search-dialog::part(dialog) {
   width: min(40rem, 92vw);
   max-height: 80dvh;
