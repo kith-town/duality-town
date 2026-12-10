@@ -17,6 +17,7 @@ import { has, ruleConditions } from '../campaigns/rulesets'
 import { Artwork } from './Artwork'
 import { abilities, type Counter, type CounterContext, counterFor } from './abilities'
 import { TRAIT_VERBS } from './Builder'
+import { describeMarks, summarize } from './changes'
 import {
   type Character,
   CONDITIONS,
@@ -48,7 +49,9 @@ import { hasRulesPanel, RulesPanel } from './RulesPanel'
 import { limitsIn } from './rests'
 import { ShareDialog } from './Share'
 import { href, updateCharacter } from './store'
+import { type Toast, UndoToast } from './UndoToast'
 import { BeastSlot, CompanionCard } from './Wild'
+import { shapeOf } from './wilds'
 
 /**
  * The sheet's sections. From a tablet up Gear is the paper sheet's right-hand
@@ -91,7 +94,8 @@ const SEVERITY = [
   { name: 'Severe', hp: 3 },
 ] as const
 
-type PlayFn = (patch: Partial<Play>) => void
+/** A mark. `say` names it ahead of what changed, in the Undo toast's line. */
+export type PlayFn = (patch: Partial<Play>, say?: string) => void
 
 /** What a mark changes. Undo puts these back and leaves notes and folded cards alone. */
 const MARKED = [
@@ -159,13 +163,27 @@ export default function Sheet({
   const [resting, setResting] = useState(false)
   const [sharing, setSharing] = useState(false)
   /** A change made at the table: one step of it can be taken back. */
-  const play: PlayFn = (marks) => {
+  const [toast, setToast] = useState<Toast | null>(null)
+  const play: PlayFn = (marks, say) => {
     // Marking the last Hit Point drops a Druid out of Beastform (SRD p.14).
     const lastHp = c.play.beastform && marks.hp !== undefined && marks.hp >= (d.hp?.value ?? 0)
     const patch = lastHp ? { ...marks, beastform: null, beastBase: null, beastTrait: null } : marks
     if (MARKED.every((k) => !(k in patch) || patch[k] === c.play[k])) return
     setUndo(marksOf(c.play))
     updateCharacter(c.id, (x) => ({ ...x, play: { ...x.play, ...patch } }))
+    setToast((t) => ({
+      text: summarize([...(say ? [say] : []), ...describeMarks(c.play, patch, namer)]),
+      n: (t?.n ?? 0) + 1,
+    }))
+  }
+  /** Card, ability and campaign-rule names, for the toast's line. */
+  const namer = (owner: string) => {
+    if (owner.startsWith('card:')) {
+      const slug = owner.slice(5)
+      return [...d.loadout, ...d.vault].find((k) => k.slug === slug)?.name
+    }
+    if (owner.startsWith('beastform:')) return shapeOf(owner.slice(10), null)?.name
+    return undefined
   }
   /** A change that is not a mark (typing, folding a card): no undo step. */
   const quiet: PlayFn = (patch) =>
@@ -174,6 +192,7 @@ export default function Sheet({
     if (!undo) return
     updateCharacter(c.id, (x) => ({ ...x, play: { ...x.play, ...undo } }))
     setUndo(null)
+    setToast(null)
   }
   const toggle = (key: string) =>
     quiet({
@@ -1274,6 +1293,7 @@ export default function Sheet({
         <RestDialog c={c} d={d} mark={play} close={() => setResting(false)} party={party} />
       )}
       {sharing && <ShareDialog c={c} close={() => setSharing(false)} />}
+      {!readOnly && <UndoToast toast={toast} onUndo={takeBack} onClose={() => setToast(null)} />}
     </div>
   )
 }

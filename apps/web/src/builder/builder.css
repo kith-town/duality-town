@@ -4164,3 +4164,71 @@ dialog.beast-pick {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---- Undo toast: what a mark did, with a way back ----
+   Bottom left, clear of the dice tray in the bottom right corner. */
+.undo-toast {
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: min(34rem, calc(100vw - 25rem));
+  padding: 0.45rem 0.5rem 0.45rem 0.8rem;
+  border-radius: 8px;
+  background: var(--shade);
+  color: var(--on-band);
+  font-size: 0.84rem;
+  box-shadow: 0 6px 18px rgb(36 26 51 / 0.35);
+}
+.undo-toast:not(.empty) {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: undo-toast-in 200ms ease-out both;
+  }
+}
+.undo-toast.empty {
+  display: none;
+}
+.undo-toast-text {
+  min-width: 0;
+}
+.undo-toast .mini {
+  flex: none;
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--on-gold);
+}
+.undo-toast-x {
+  flex: none;
+  border: 0;
+  background: none;
+  color: var(--plum-tint);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+@keyframes undo-toast-in {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+/* Narrow screens: full width along the foot, over the dice tray's last line. */
+@media (max-width: 52rem) {
+  .undo-toast {
+    left: 0.5rem;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    max-width: none;
+  }
+  .undo-toast-text {
+    flex: 1;
+  }
+}
+@media print {
+  .undo-toast {
+    display: none;
+  }
+}

@@ -502,7 +502,7 @@ export function TableView({ id }: { id: string }) {
               </option>
             ))}
           </select>
-          {assigned && table.suggestions.length > 0 && (
+          {assigned && (
             <Suggestions tableId={id} waiting={table.suggestions} assigned={upgrade(assigned)} />
           )}
           {mine ? (

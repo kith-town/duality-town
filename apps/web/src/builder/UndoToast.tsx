@@ -1,0 +1,60 @@
+import { useEffect, useRef, useState } from 'react'
+
+/** How long a toast stays when nobody is pointing at it or tabbed into it. */
+export const TOAST_MS = 6000
+
+export type Toast = {
+  text: string
+  /** A new number for each change, so the same words twice still restart the clock. */
+  n: number
+}
+
+/**
+ * A line at the foot of the screen saying what a change did, with Undo.
+ * It goes after a few seconds, but waits while the pointer or focus is on it.
+ */
+export function UndoToast({
+  toast,
+  onUndo,
+  onClose,
+}: {
+  toast: Toast | null
+  onUndo: () => void
+  onClose: () => void
+}) {
+  const [held, setHeld] = useState(false)
+  const close = useRef(onClose)
+  close.current = onClose
+  useEffect(() => {
+    if (!toast || held) return
+    const t = window.setTimeout(() => close.current(), TOAST_MS)
+    return () => window.clearTimeout(t)
+  }, [toast, held])
+  // A fresh toast starts its own clock, even if the last one was being held.
+  useEffect(() => setHeld(false), [toast?.n])
+
+  return (
+    <div
+      className={toast ? 'undo-toast' : 'undo-toast empty'}
+      role="status"
+      onPointerEnter={() => setHeld(true)}
+      onPointerLeave={() => setHeld(false)}
+      onFocus={() => setHeld(true)}
+      onBlur={() => setHeld(false)}
+    >
+      {toast && (
+        <>
+          <span className="undo-toast-text" key={toast.n}>
+            {toast.text}
+          </span>
+          <button type="button" className="mini" onClick={onUndo}>
+            Undo
+          </button>
+          <button type="button" className="undo-toast-x" aria-label="Dismiss" onClick={onClose}>
+            ×
+          </button>
+        </>
+      )}
+    </div>
+  )
+}

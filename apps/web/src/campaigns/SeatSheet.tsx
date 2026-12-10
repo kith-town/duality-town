@@ -6,7 +6,8 @@
  * sheet or turns it down (`Suggestions`).
  */
 import { useState, useSyncExternalStore } from 'react'
-import { type Character, CONDITIONS, derive, MAX_HOPE } from '../builder/character'
+import { describeMarks, summarize } from '../builder/changes'
+import { type Character, CONDITIONS, derive, MAX_HOPE, type Play } from '../builder/character'
 import { Track } from '../builder/marks'
 import { ProjectBoxes } from '../builder/ProjectsCard'
 import { partyOf } from '../builder/party'
@@ -14,6 +15,7 @@ import { leftText, MAX_START } from '../builder/projects'
 import Sheet from '../builder/Sheet'
 import { updateCharacter, useCharacters } from '../builder/store'
 import { useSyncStatus as useCharacterSync } from '../builder/sync'
+import { type Toast, UndoToast } from '../builder/UndoToast'
 import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
 import { SUGGESTED_MARKS, type Suggestion, type TableSnapshot } from '../table/protocol'
 import { sendTo, useTable } from '../table/socket'
@@ -145,9 +147,7 @@ function SeatSheet({
                 : `Only ${seat.name} can change this sheet. It follows their changes.`}
           </p>
           {gm && <Suggest tableId={tableId} to={account} c={c} waiting={waiting} />}
-          {own && waiting.length > 0 && (
-            <Suggestions tableId={tableId} waiting={waiting} assigned={c} />
-          )}
+          {own && <Suggestions tableId={tableId} waiting={waiting} assigned={c} />}
           <Sheet
             key={c.id}
             c={c}
@@ -377,40 +377,64 @@ export function Suggestions({
   useCharacterSync()
   const characters = useCharacters()
   const mine = characters.find((x) => x.id === assigned.id) ?? null
+  /** The marks the last applied suggestion changed, as they were before: Undo puts them back. */
+  const [back, setBack] = useState<{ id: string; play: Partial<Play> } | null>(null)
+  const [toast, setToast] = useState<Toast | null>(null)
   const settle = (s: Suggestion, apply: boolean) => {
-    if (apply && mine && changesSheet(s)) updateCharacter(mine.id, (x) => applySuggestion(x, s))
+    if (apply && mine && changesSheet(s)) {
+      const was = mine.play
+      const now = applySuggestion(mine, s).play
+      const keys = (Object.keys(now) as (keyof Play)[]).filter((k) => now[k] !== was[k])
+      updateCharacter(mine.id, (x) => applySuggestion(x, s))
+      setBack({ id: mine.id, play: Object.fromEntries(keys.map((k) => [k, was[k]])) })
+      setToast((t) => ({
+        text: summarize(['Applied your GM’s suggestion', ...describeMarks(was, now)]),
+        n: (t?.n ?? 0) + 1,
+      }))
+    }
     sendTo(tableId, { type: 'resolve', id: s.id })
   }
+  const undo = () => {
+    if (back) updateCharacter(back.id, (x) => ({ ...x, play: { ...x.play, ...back.play } }))
+    setBack(null)
+    setToast(null)
+  }
+  // The toast outlives the list: applying the last suggestion empties it.
+  const toastEl = <UndoToast toast={toast} onUndo={undo} onClose={() => setToast(null)} />
+  if (!waiting.length) return toastEl
   return (
-    <section className="suggest mine" aria-label="Suggestions from your GM">
-      <h2 className="pane-head">
-        Suggested by your GM<span className="stat-label">{waiting.length}</span>
-      </h2>
-      <ul className="suggestions">
-        {waiting.map((s) => (
-          <li key={s.id} className="suggestion">
-            <SuggestionText s={s} c={mine ?? assigned} />
-            <span className="suggestion-acts">
-              <button
-                type="button"
-                className="mini gold"
-                disabled={changesSheet(s) && !mine}
-                title={
-                  changesSheet(s) && !mine
-                    ? 'This character is on another device: apply it there'
-                    : undefined
-                }
-                onClick={() => settle(s, true)}
-              >
-                {changesSheet(s) ? 'Apply' : 'Done'}
-              </button>
-              <button type="button" className="mini" onClick={() => settle(s, false)}>
-                Turn down
-              </button>
-            </span>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <>
+      <section className="suggest mine" aria-label="Suggestions from your GM">
+        <h2 className="pane-head">
+          Suggested by your GM<span className="stat-label">{waiting.length}</span>
+        </h2>
+        <ul className="suggestions">
+          {waiting.map((s) => (
+            <li key={s.id} className="suggestion">
+              <SuggestionText s={s} c={mine ?? assigned} />
+              <span className="suggestion-acts">
+                <button
+                  type="button"
+                  className="mini gold"
+                  disabled={changesSheet(s) && !mine}
+                  title={
+                    changesSheet(s) && !mine
+                      ? 'This character is on another device: apply it there'
+                      : undefined
+                  }
+                  onClick={() => settle(s, true)}
+                >
+                  {changesSheet(s) ? 'Apply' : 'Done'}
+                </button>
+                <button type="button" className="mini" onClick={() => settle(s, false)}>
+                  Turn down
+                </button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      {toastEl}
+    </>
   )
 }
