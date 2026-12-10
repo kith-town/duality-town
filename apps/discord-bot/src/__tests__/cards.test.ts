@@ -64,7 +64,7 @@ describe('cards', () => {
 
   test('dropped dice are struck through and the flat bonus shown', () => {
     const r = rollDice('4d6L+2')
-    if (!r) throw new Error('no roll')
+    if ('problem' in r) throw new Error(r.problem)
     const text = textOf(message(diceCard(r, null)))
     expect(text).toMatch(/~~`\d`~~/)
     expect(text).toContain('+2 → **')

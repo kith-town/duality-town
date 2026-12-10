@@ -34,7 +34,7 @@ import {
 } from './account'
 import { ACCENT, type Button, type Card, message, notice, signed, title } from './components'
 import { decode, encode } from './customId'
-import { type DiceResult, diceCard, notationProblem, rollDice } from './dice'
+import { type DiceResult, diceCard, rollDice } from './dice'
 import {
   type Advantage,
   type DualityRequest,
@@ -528,9 +528,8 @@ function diceButtons(r: DiceResult, owner: string, isPrivate: boolean): Card['bl
 }
 
 function diceReply(notation: string, owner: string, who: string | null, isPrivate: boolean) {
-  const problem = notationProblem(notation)
-  const r = problem ? null : rollDice(notation)
-  if (!r) return denial('Can’t roll that', problem ?? 'Try `2d8+3` or `1d20`.')
+  const r = rollDice(notation)
+  if ('problem' in r) return denial('Can’t roll that', r.problem)
   return reply(diceCard(r, who, diceButtons(r, owner, isPrivate)), isPrivate)
 }
 
