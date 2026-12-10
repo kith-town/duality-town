@@ -172,7 +172,8 @@ licence column leaves, so it is no taller than before (below 17.5rem, where they
 the logo, they take a row of their own). The kit's elements render on
 the server with `@lit-labs/ssr`, whose DOM shim needs Node, so pages prerender under Node
 (`prerenderEnvironment: 'node'` in `astro.config.ts`), not workerd: a prerendered page cannot
-use workerd-only APIs. `@srdtown/*` packages are exempt from the install cooldown (`bunfig.toml`).
+use workerd-only APIs. The owner's own libraries (`@srdtown/*`, `@randsum/*`) are exempt from the install cooldown
+(`bunfig.toml`). The Rolls by RANDSUM stamp is `@randsum/ui`'s `<randsum-rolls-by>`.
 The footer's tab order is the kit's (links, then the licence, then the stamps), not its visual
 order on a wide screen (licence left, links right).
 

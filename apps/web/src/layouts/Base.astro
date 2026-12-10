@@ -1,10 +1,10 @@
 ---
 import '../styles/global.css'
+import RollsBy from '@randsum/ui/astro/rolls-by'
 import Footer from '@srdtown/ui/astro/footer'
 import { EDITION } from 'daggerheart-reference'
 import InstallApp from '../components/InstallApp.astro'
 import Pwa from '../components/Pwa.astro'
-import RollsByRandsum from '../components/RollsByRandsum.astro'
 import Search from '../components/Search'
 import SignIn from '../components/SignIn.astro'
 import Theme from '../components/Theme.astro'
@@ -163,7 +163,7 @@ const built = longDate(builtOn)
           Site updated <time datetime={builtOn.toISOString().slice(0, 10)}>{built}</time>
         </p>
       </div>
-      <RollsByRandsum slot="stamps" />
+      <RollsBy slot="stamps" />
     </Footer>
     <script>
       import { initBrowserObservability } from '../lib/observability'
