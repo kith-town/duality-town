@@ -26,7 +26,8 @@ beforeEach(() => {
     calls.push({ url: request.url, authorization: request.headers.get('authorization') })
     if (request.url === 'https://discord.com/api/oauth2/token')
       return Response.json({ access_token: 'discord-token', token_type: 'Bearer' })
-    if (request.url === 'https://discord.com/api/users/@me') return Response.json(discordUser)
+    // The kit asks Discord's versioned API.
+    if (request.url === 'https://discord.com/api/v10/users/@me') return Response.json(discordUser)
     return new Response('unexpected', { status: 500 })
   }) as unknown as typeof fetch)
 })
@@ -82,7 +83,7 @@ describe('signing in with Discord', () => {
     expect(session).toMatch(/^dt_session=[0-9a-f]{64}$/)
     expect(calls.map((c) => c.url)).toEqual([
       'https://discord.com/api/oauth2/token',
-      'https://discord.com/api/users/@me',
+      'https://discord.com/api/v10/users/@me',
     ])
     const res = await answer(get(AUTH_PATHS.session, session), d)
     const who = (await res.json()) as SessionAnswer

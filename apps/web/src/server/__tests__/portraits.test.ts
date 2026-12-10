@@ -11,7 +11,13 @@ import {
 /** Character artwork in R2 (`src/server/portraits.ts`). */
 
 const ORIGIN = 'https://duality.town'
-const RAE: Identity = { accountId: 'acct-rae', discordId: '1', name: 'Rae', avatarUrl: null }
+const RAE: Identity = {
+  accountId: 'acct-rae',
+  discordId: '1',
+  name: 'Rae',
+  avatarUrl: null,
+  admin: false,
+}
 const KEY = '00000000-0000-4000-8000-000000000001'
 
 const WEBP = new Uint8Array([

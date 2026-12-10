@@ -11,8 +11,20 @@ import { testSql } from './db'
 /** An account's saved characters (`src/server/characters.ts`). */
 
 const ORIGIN = 'https://duality.town'
-const RAE: Identity = { accountId: 'acct-rae', discordId: '1', name: 'Rae', avatarUrl: null }
-const KIT: Identity = { accountId: 'acct-kit', discordId: '2', name: 'Kit', avatarUrl: null }
+const RAE: Identity = {
+  accountId: 'acct-rae',
+  discordId: '1',
+  name: 'Rae',
+  avatarUrl: null,
+  admin: false,
+}
+const KIT: Identity = {
+  accountId: 'acct-kit',
+  discordId: '2',
+  name: 'Kit',
+  avatarUrl: null,
+  admin: false,
+}
 
 function table() {
   const sql = testSql()

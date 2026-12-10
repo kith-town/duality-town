@@ -18,9 +18,27 @@ import { testSql } from './db'
 /** Live tables: the doors (`src/server/tables.ts`) and the room's rules (`src/server/table/room.ts`). */
 
 const ORIGIN = 'https://duality.town'
-const GM: Identity = { accountId: 'acct-gm', discordId: '1', name: 'Morgan', avatarUrl: null }
-const RAE: Identity = { accountId: 'acct-rae', discordId: '2', name: 'Rae', avatarUrl: null }
-const KIT: Identity = { accountId: 'acct-kit', discordId: '3', name: 'Kit', avatarUrl: null }
+const GM: Identity = {
+  accountId: 'acct-gm',
+  discordId: '1',
+  name: 'Morgan',
+  avatarUrl: null,
+  admin: false,
+}
+const RAE: Identity = {
+  accountId: 'acct-rae',
+  discordId: '2',
+  name: 'Rae',
+  avatarUrl: null,
+  admin: false,
+}
+const KIT: Identity = {
+  accountId: 'acct-kit',
+  discordId: '3',
+  name: 'Kit',
+  avatarUrl: null,
+  admin: false,
+}
 
 const roomSql = (): RoomSql => {
   const db = new Database(':memory:')
@@ -174,7 +192,13 @@ describe('live tables', () => {
           'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)',
         )
         .run(`p${i}`, `d${i}`)
-      const who = { accountId: `p${i}`, discordId: `d${i}`, name: `P${i}`, avatarUrl: null }
+      const who = {
+        accountId: `p${i}`,
+        discordId: `d${i}`,
+        name: `P${i}`,
+        avatarUrl: null,
+        admin: false,
+      }
       expect((await call(who, 'POST', 'join/', { invite: t.invite })).status).toBe(200)
     }
     expect((await call(RAE, 'POST', 'join/', { invite: t.invite })).status).toBe(409)
