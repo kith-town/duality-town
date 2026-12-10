@@ -1,12 +1,18 @@
 /**
  * Export and import of what lives in this browser (characters, campaigns) as
- * JSON files. A file is an envelope naming its kind, so a campaign file is not
- * read as characters; an import also takes a bare object or array of them.
+ * JSON files, in the SrdTown kit's backup format (`@srdtown/worker/backup`). A
+ * file is an envelope naming its kind, so a campaign file is not read as
+ * characters; an import also takes a bare object or array of them.
  */
+import { backupFileName, backupFormat, ImportError, parseBackupText } from '@srdtown/worker/backup'
+
+export { ImportError }
+
 export type BackupKind = 'characters' | 'campaigns'
 
 export const FORMAT_VERSION = 1
 
+/** A file as this site writes it: the kit's envelope, with each kind's list typed. */
 export type Backup<T> = {
   format: `duality.town/${BackupKind}`
   version: typeof FORMAT_VERSION
@@ -15,60 +21,32 @@ export type Backup<T> = {
   schema?: string
 } & Partial<Record<BackupKind, T[]>>
 
-export function backupOf<T>(kind: BackupKind, items: T[], schema?: string): Backup<T> {
-  return {
-    format: `duality.town/${kind}`,
-    version: FORMAT_VERSION,
-    exportedAt: new Date().toISOString(),
-    ...(schema ? { schema } : {}),
-    [kind]: items,
-  }
-}
+const format = backupFormat({
+  site: 'duality.town',
+  kinds: ['characters', 'campaigns'],
+  version: FORMAT_VERSION,
+})
 
-/** Thrown with a message fit to show the person importing. */
-export class ImportError extends Error {}
+export function backupOf<T>(kind: BackupKind, items: T[], schema?: string): Backup<T> {
+  return format.backupOf(kind, items, schema) as Backup<T>
+}
 
 /** The entries a parsed file holds for `kind`, or an ImportError saying why not. */
 export function entriesOf(raw: unknown, kind: BackupKind): unknown[] {
-  if (Array.isArray(raw)) return raw
-  if (!raw || typeof raw !== 'object') throw new ImportError('This file holds no JSON object.')
-  const o = raw as Record<string, unknown>
-  if (typeof o.format === 'string') {
-    if (o.format !== `duality.town/${kind}`)
-      throw new ImportError(`This is a ${o.format.replace('duality.town/', '')} file, not ${kind}.`)
-    if (typeof o.version === 'number' && o.version > FORMAT_VERSION)
-      throw new ImportError(
-        'This file comes from a newer version of the site. Reload and try again.',
-      )
-    if (!Array.isArray(o[kind])) throw new ImportError(`This file lists no ${kind}.`)
-    return o[kind] as unknown[]
-  }
-  return [raw]
+  return format.entriesOf(raw, kind)
 }
 
 export function parseJson(text: string): unknown {
-  if (text.startsWith('%PDF'))
+  if (text.replace(/^\uFEFF/, '').startsWith('%PDF'))
     throw new ImportError(
       'This is a PDF. Import takes JSON backups; for a Demiplane sheet, use From Demiplane.',
     )
-  try {
-    return JSON.parse(text)
-  } catch {
-    throw new ImportError('This file is not JSON.')
-  }
+  return parseBackupText(text)
 }
 
-/** `aria-the-bold-2026-12-07.json`. */
+/** `aria-the-bold-2026-12-07.json`, dated on the player's own calendar. */
 export function fileName(base: string): string {
-  const stem =
-    base
-      .toLowerCase()
-      .normalize('NFKD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '')
-      .slice(0, 48) || 'export'
-  return `${stem}-${new Date().toISOString().slice(0, 10)}.json`
+  return backupFileName(base)
 }
 
 /** Hand the browser a JSON file to save. */
