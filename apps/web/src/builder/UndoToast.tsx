@@ -1,3 +1,4 @@
+import { Button } from '@srdtown/ui/react/button'
 import { useEffect, useRef, useState } from 'react'
 
 /** How long a toast stays when nobody is pointing at it or tabbed into it. */
@@ -47,12 +48,16 @@ export function UndoToast({
           <span className="undo-toast-text" key={toast.n}>
             {toast.text}
           </span>
-          <button type="button" className="mini" onClick={onUndo}>
-            Undo
-          </button>
-          <button type="button" className="undo-toast-x" aria-label="Dismiss" onClick={onClose}>
-            ×
-          </button>
+          <Button native size="sm">
+            <button type="button" className="mini" onClick={onUndo}>
+              Undo
+            </button>
+          </Button>
+          <Button native>
+            <button type="button" className="undo-toast-x" aria-label="Dismiss" onClick={onClose}>
+              ×
+            </button>
+          </Button>
         </>
       )}
     </div>

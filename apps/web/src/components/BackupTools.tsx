@@ -4,6 +4,7 @@
  * (`builder/backup.ts`, `campaigns/backup.ts`); this reads the file and says
  * what happened.
  */
+import { Button } from '@srdtown/ui/react/button'
 import { useState } from 'react'
 import { ImportError, pickFile } from '../lib/backup'
 import { captureException } from '../lib/observability'
@@ -42,23 +43,27 @@ export default function BackupTools({
   return (
     <>
       <span className="backup-tools">
-        <button
-          type="button"
-          className={button ? 'btn ghost' : 'mini'}
-          onClick={pick}
-          title={`Add ${noun} from a JSON file`}
-        >
-          {button ? 'Import a file' : 'Import'}
-        </button>
-        {count > 0 && (
+        <Button native>
           <button
             type="button"
-            className="mini"
-            onClick={onExport}
-            title={`Save every one of these ${noun} to a JSON file`}
+            className={button ? 'btn ghost' : 'mini'}
+            onClick={pick}
+            title={`Add ${noun} from a JSON file`}
           >
-            Export all
+            {button ? 'Import a file' : 'Import'}
           </button>
+        </Button>
+        {count > 0 && (
+          <Button native size="sm">
+            <button
+              type="button"
+              className="mini"
+              onClick={onExport}
+              title={`Save every one of these ${noun} to a JSON file`}
+            >
+              Export all
+            </button>
+          </Button>
         )}
       </span>
       {said && (

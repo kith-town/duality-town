@@ -5,6 +5,7 @@
  * own, to play at once or to change in the builder.
  */
 
+import { Button } from '@srdtown/ui/react/button'
 import { type ReactNode, useState } from 'react'
 import { navigate } from '../lib/router'
 import type { ExampleGroup } from './Builder'
@@ -67,15 +68,21 @@ export default function QuickStart({ examples }: { examples: ExampleGroup[] }) {
         </div>
         <Preview c={c} />
         <div className="quick-actions">
-          <button type="button" className="btn" onClick={() => keep(c, 'sheet')}>
-            Play {c.name.split(' ')[0]}
-          </button>
-          <button type="button" className="btn ghost" onClick={() => setC(roll(pins))}>
-            Roll again
-          </button>
-          <button type="button" className="mini" onClick={() => keep(c, 'build')}>
-            Change in the builder
-          </button>
+          <Button native>
+            <button type="button" className="btn" onClick={() => keep(c, 'sheet')}>
+              Play {c.name.split(' ')[0]}
+            </button>
+          </Button>
+          <Button native variant="quiet">
+            <button type="button" className="btn ghost" onClick={() => setC(roll(pins))}>
+              Roll again
+            </button>
+          </Button>
+          <Button native size="sm">
+            <button type="button" className="mini" onClick={() => keep(c, 'build')}>
+              Change in the builder
+            </button>
+          </Button>
         </div>
       </section>
 
@@ -106,13 +113,15 @@ export default function QuickStart({ examples }: { examples: ExampleGroup[] }) {
                   </span>
                 </div>
                 <span className="roster-actions">
-                  <button
-                    type="button"
-                    className="mini"
-                    onClick={() => keep(readyMade(newId(), r), 'sheet')}
-                  >
-                    Play {r.build.name.split(' ')[0]}
-                  </button>
+                  <Button native size="sm">
+                    <button
+                      type="button"
+                      className="mini"
+                      onClick={() => keep(readyMade(newId(), r), 'sheet')}
+                    >
+                      Play {r.build.name.split(' ')[0]}
+                    </button>
+                  </Button>
                 </span>
               </li>
             )

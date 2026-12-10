@@ -12,6 +12,7 @@
  * moves a card in another. A card here
  * is the same object as on its reference page: same strip, same badges, same link.
  */
+import { Button } from '@srdtown/ui/react/button'
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { has, ruleConditions } from '../campaigns/rulesets'
 import { Artwork } from './Artwork'
@@ -319,9 +320,11 @@ export default function Sheet({
           </p>
           {readOnly ? (
             <span className="sheet-actions">
-              <button type="button" className="btn on-plum-ghost" onClick={() => window.print()}>
-                Print
-              </button>
+              <Button native variant="quiet">
+                <button type="button" className="btn on-plum-ghost" onClick={() => window.print()}>
+                  Print
+                </button>
+              </Button>
             </span>
           ) : (
             <span className="sheet-actions">
@@ -331,21 +334,29 @@ export default function Sheet({
                   Level up
                 </a>
               )}
-              <button type="button" className="btn on-plum-ghost" onClick={() => setResting(true)}>
-                Rest
-              </button>
+              <Button native variant="quiet">
+                <button
+                  type="button"
+                  className="btn on-plum-ghost"
+                  onClick={() => setResting(true)}
+                >
+                  Rest
+                </button>
+              </Button>
               <a className="btn on-plum-ghost" href={href.build(c.id)}>
                 Edit
               </a>
-              <button
-                type="button"
-                className="btn on-plum-ghost"
-                aria-label="Print and share"
-                onClick={() => setSharing(true)}
-              >
-                <span className="act-long">Print and share</span>
-                <span className="act-short">Share</span>
-              </button>
+              <Button native variant="quiet">
+                <button
+                  type="button"
+                  className="btn on-plum-ghost"
+                  aria-label="Print and share"
+                  onClick={() => setSharing(true)}
+                >
+                  <span className="act-long">Print and share</span>
+                  <span className="act-short">Share</span>
+                </button>
+              </Button>
             </span>
           )}
         </header>
@@ -415,19 +426,21 @@ export default function Sheet({
                         <small>{TRAIT_VERBS[t]}</small>
                       </span>
                       {stat && (
-                        <button
-                          type="button"
-                          className="mini tstat-roll"
-                          aria-label={`Roll ${cap(t)}`}
-                          onClick={() =>
-                            setAsk({
-                              label: spell ? `${cap(t)} or Spellcast` : cap(t),
-                              parts: [{ label: cap(t), value: stat.value }],
-                            })
-                          }
-                        >
-                          Roll
-                        </button>
+                        <Button native size="sm">
+                          <button
+                            type="button"
+                            className="mini tstat-roll"
+                            aria-label={`Roll ${cap(t)}`}
+                            onClick={() =>
+                              setAsk({
+                                label: spell ? `${cap(t)} or Spellcast` : cap(t),
+                                parts: [{ label: cap(t), value: stat.value }],
+                              })
+                            }
+                          >
+                            Roll
+                          </button>
+                        </Button>
                       )}
                     </div>
                   )
@@ -451,15 +464,17 @@ export default function Sheet({
               </b>{' '}
               Major / Severe
             </span>
-            <button
-              type="button"
-              className="qb-undo"
-              tabIndex={away ? 0 : -1}
-              disabled={!undo}
-              onClick={takeBack}
-            >
-              Undo
-            </button>
+            <Button native>
+              <button
+                type="button"
+                className="qb-undo"
+                tabIndex={away ? 0 : -1}
+                disabled={!undo}
+                onClick={takeBack}
+              >
+                Undo
+              </button>
+            </Button>
             {!readOnly && (
               <DiceButton
                 log={rolls.log}
@@ -514,9 +529,11 @@ export default function Sheet({
               <div className="box-label">
                 <span>Damage &amp; Health</span>
                 {undo && (
-                  <button type="button" className="strip-btn" onClick={takeBack}>
-                    Undo last mark
-                  </button>
+                  <Button native>
+                    <button type="button" className="strip-btn" onClick={takeBack}>
+                      Undo last mark
+                    </button>
+                  </Button>
                 )}
               </div>
               <div className="vcard-body">
@@ -587,23 +604,26 @@ export default function Sheet({
                     const forced = name === 'Vulnerable' && stressFull
                     const on = forced || c.play.conditions.includes(name)
                     return (
-                      <button
-                        key={name}
-                        type="button"
-                        className="facet"
-                        aria-pressed={on}
-                        disabled={forced}
-                        title={forced ? 'Every Stress is marked: clear one to end this' : undefined}
-                        onClick={() =>
-                          play({
-                            conditions: on
-                              ? c.play.conditions.filter((x) => x !== name)
-                              : [...c.play.conditions, name],
-                          })
-                        }
-                      >
-                        {name}
-                      </button>
+                      <Button native key={name}>
+                        <button
+                          type="button"
+                          className="facet"
+                          aria-pressed={on}
+                          disabled={forced}
+                          title={
+                            forced ? 'Every Stress is marked: clear one to end this' : undefined
+                          }
+                          onClick={() =>
+                            play({
+                              conditions: on
+                                ? c.play.conditions.filter((x) => x !== name)
+                                : [...c.play.conditions, name],
+                            })
+                          }
+                        >
+                          {name}
+                        </button>
+                      </Button>
                     )
                   })}
                 </span>
@@ -645,14 +665,16 @@ export default function Sheet({
                 fold={() => fold('hope-feature')}
                 foot={
                   hopeCost > 0 ? (
-                    <button
-                      type="button"
-                      className="mini"
-                      disabled={c.play.hope < hopeCost}
-                      onClick={() => play({ hope: c.play.hope - hopeCost })}
-                    >
-                      Use
-                    </button>
+                    <Button native size="sm">
+                      <button
+                        type="button"
+                        className="mini"
+                        disabled={c.play.hope < hopeCost}
+                        onClick={() => play({ hope: c.play.hope - hopeCost })}
+                      >
+                        Use
+                      </button>
+                    </Button>
                   ) : undefined
                 }
               >
@@ -686,16 +708,18 @@ export default function Sheet({
                       </Calc>
                     }
                     action={
-                      <button
-                        type="button"
-                        className="mini pcard-use"
-                        disabled={c.play.hope < 1}
-                        title="Spend a Hope to add this Experience to a roll it fits"
-                        aria-label={`Use ${e.name}: spend a Hope`}
-                        onClick={() => play({ hope: c.play.hope - 1 })}
-                      >
-                        Use
-                      </button>
+                      <Button native size="sm">
+                        <button
+                          type="button"
+                          className="mini pcard-use"
+                          disabled={c.play.hope < 1}
+                          title="Spend a Hope to add this Experience to a roll it fits"
+                          aria-label={`Use ${e.name}: spend a Hope`}
+                          onClick={() => play({ hope: c.play.hope - 1 })}
+                        >
+                          Use
+                        </button>
+                      </Button>
                     }
                   />
                 )
@@ -915,26 +939,30 @@ export default function Sheet({
                   })()}
                   <Uses owner={`card:${k.slug}`} text={k.text} {...uses} />
                   {spellTrait && spellStat && /Spellcast Roll/i.test(k.text) && (
+                    <Button native size="sm">
+                      <button
+                        type="button"
+                        className="mini"
+                        onClick={() =>
+                          setAsk({
+                            label: `Spellcast: ${k.name}`,
+                            parts: [{ label: cap(spellTrait), value: spellStat.value }],
+                          })
+                        }
+                      >
+                        Spellcast Roll
+                      </button>
+                    </Button>
+                  )}
+                  <Button native size="sm">
                     <button
                       type="button"
                       className="mini"
-                      onClick={() =>
-                        setAsk({
-                          label: `Spellcast: ${k.name}`,
-                          parts: [{ label: cap(spellTrait), value: spellStat.value }],
-                        })
-                      }
+                      onClick={() => play({ vault: [...c.play.vault, k.slug] })}
                     >
-                      Spellcast Roll
+                      To vault
                     </button>
-                  )}
-                  <button
-                    type="button"
-                    className="mini"
-                    onClick={() => play({ vault: [...c.play.vault, k.slug] })}
-                  >
-                    To vault
-                  </button>
+                  </Button>
                 </HandCard>
               ))}
               {d.loadout.length < d.loadoutMax && (
@@ -966,29 +994,39 @@ export default function Sheet({
                     ) : full ? (
                       <span className="hint">Loadout is full</span>
                     ) : k.recallCost === 0 ? (
-                      <button type="button" className="mini" onClick={() => play({ vault: back })}>
-                        Move to loadout
-                      </button>
-                    ) : (
-                      <>
+                      <Button native size="sm">
                         <button
                           type="button"
                           className="mini"
                           onClick={() => play({ vault: back })}
                         >
-                          Swap in at a rest
+                          Move to loadout
                         </button>
-                        <button
-                          type="button"
-                          className="mini"
-                          disabled={k.recallCost > stressLeft}
-                          title={`Recall Cost ${k.recallCost}`}
-                          onClick={() =>
-                            play({ vault: back, stress: c.play.stress + k.recallCost })
-                          }
-                        >
-                          Recall now: mark {k.recallCost} Stress
-                        </button>
+                      </Button>
+                    ) : (
+                      <>
+                        <Button native size="sm">
+                          <button
+                            type="button"
+                            className="mini"
+                            onClick={() => play({ vault: back })}
+                          >
+                            Swap in at a rest
+                          </button>
+                        </Button>
+                        <Button native size="sm">
+                          <button
+                            type="button"
+                            className="mini"
+                            disabled={k.recallCost > stressLeft}
+                            title={`Recall Cost ${k.recallCost}`}
+                            onClick={() =>
+                              play({ vault: back, stress: c.play.stress + k.recallCost })
+                            }
+                          >
+                            Recall now: mark {k.recallCost} Stress
+                          </button>
+                        </Button>
                       </>
                     )}
                   </HandCard>
@@ -1087,18 +1125,20 @@ export default function Sheet({
             {d.skinDeepAside && (
               <p className="ab-note">
                 <b>Only Skin Deep:</b> {d.skinDeepAside.feature.name} is set aside.{' '}
-                <button
-                  type="button"
-                  className="mini"
-                  onClick={() =>
-                    updateCharacter(c.id, (x) => ({
-                      ...x,
-                      skinDeep: d.skinDeepAside?.index ?? 0,
-                    }))
-                  }
-                >
-                  Use it instead (downtime move)
-                </button>{' '}
+                <Button native size="sm">
+                  <button
+                    type="button"
+                    className="mini"
+                    onClick={() =>
+                      updateCharacter(c.id, (x) => ({
+                        ...x,
+                        skinDeep: d.skinDeepAside?.index ?? 0,
+                      }))
+                    }
+                  >
+                    Use it instead (downtime move)
+                  </button>
+                </Button>{' '}
                 <a className="mini" href={href.build(c.id, 'ancestry')}>
                   Change shape
                 </a>
@@ -1169,14 +1209,16 @@ export default function Sheet({
                 <b>
                   {d.loadoutMax}/{MAX_LOADOUT}
                 </b>{' '}
-                <button
-                  type="button"
-                  className="mini"
-                  disabled={d.loadoutMax >= MAX_LOADOUT}
-                  onClick={() => quiet({ loadoutMax: d.loadoutMax + 1 })}
-                >
-                  Raise by one (downtime move)
-                </button>
+                <Button native size="sm">
+                  <button
+                    type="button"
+                    className="mini"
+                    disabled={d.loadoutMax >= MAX_LOADOUT}
+                    onClick={() => quiet({ loadoutMax: d.loadoutMax + 1 })}
+                  >
+                    Raise by one (downtime move)
+                  </button>
+                </Button>
               </p>
             )}
             {d.transformation ? (
@@ -1209,14 +1251,16 @@ export default function Sheet({
                           tokens
                           {c.play.feed === 0 && ': disadvantage on action and reaction rolls'}
                         </span>
-                        <button
-                          type="button"
-                          className="mini"
-                          disabled={c.play.feed === 0}
-                          onClick={() => play({ feed: c.play.feed - 1 })}
-                        >
-                          Spend: Fear Die d20
-                        </button>
+                        <Button native size="sm">
+                          <button
+                            type="button"
+                            className="mini"
+                            disabled={c.play.feed === 0}
+                            onClick={() => play({ feed: c.play.feed - 1 })}
+                          >
+                            Spend: Fear Die d20
+                          </button>
+                        </Button>
                       </span>
                     ) : undefined
                   }
@@ -1317,30 +1361,34 @@ function Stepper({
   const tabIndex = tabbable ? 0 : -1
   return (
     <span className={`stepper${hope ? ' is-hope' : ''}`}>
-      <button
-        type="button"
-        tabIndex={tabIndex}
-        disabled={value <= 0}
-        aria-label={`${label}: one fewer`}
-        onClick={() => onChange(value - 1)}
-      >
-        −
-      </button>
+      <Button native>
+        <button
+          type="button"
+          tabIndex={tabIndex}
+          disabled={value <= 0}
+          aria-label={`${label}: one fewer`}
+          onClick={() => onChange(value - 1)}
+        >
+          −
+        </button>
+      </Button>
       <span className="stepper-val">
         <b>
           {value}/{max}
         </b>
         {label}
       </span>
-      <button
-        type="button"
-        tabIndex={tabIndex}
-        disabled={value >= max}
-        aria-label={`${label}: one more`}
-        onClick={() => onChange(value + 1)}
-      >
-        +
-      </button>
+      <Button native>
+        <button
+          type="button"
+          tabIndex={tabIndex}
+          disabled={value >= max}
+          aria-label={`${label}: one more`}
+          onClick={() => onChange(value + 1)}
+        >
+          +
+        </button>
+      </Button>
     </span>
   )
 }
@@ -1391,33 +1439,41 @@ function DamageRail({ c, d, play }: { c: Character; d: Derived; play: PlayFn }) 
                 {d.severe.value * 2}
               </Calc>
             )}
-            <button
-              type="button"
-              className="th-band"
-              disabled={hpMax === 0}
-              aria-pressed={taken === i}
-              onClick={() => setTaken(taken === i ? null : i)}
-            >
-              <b>{s.name}</b>
-              <span>mark {s.hp} HP</span>
-            </button>
+            <Button native>
+              <button
+                type="button"
+                className="th-band"
+                disabled={hpMax === 0}
+                aria-pressed={taken === i}
+                onClick={() => setTaken(taken === i ? null : i)}
+              >
+                <b>{s.name}</b>
+                <span>mark {s.hp} HP</span>
+              </button>
+            </Button>
           </span>
         ))}
       </div>
       {hit && (
         <div className="damage-ask" ref={ask}>
           <b>{hit.name} damage.</b>
-          <button type="button" className="btn" onClick={() => mark(hit.hp, 0)}>
-            Mark {hit.hp} HP
-          </button>
-          {armorLeft > 0 && (
-            <button type="button" className="btn ghost" onClick={() => mark(lower?.hp ?? 0, 1)}>
-              Mark an Armor Slot: {lower ? `${lower.name}, ${lower.hp} HP` : 'no HP'}
+          <Button native>
+            <button type="button" className="btn" onClick={() => mark(hit.hp, 0)}>
+              Mark {hit.hp} HP
             </button>
+          </Button>
+          {armorLeft > 0 && (
+            <Button native variant="quiet">
+              <button type="button" className="btn ghost" onClick={() => mark(lower?.hp ?? 0, 1)}>
+                Mark an Armor Slot: {lower ? `${lower.name}, ${lower.hp} HP` : 'no HP'}
+              </button>
+            </Button>
           )}
-          <button type="button" className="mini" onClick={() => setTaken(null)}>
-            Cancel
-          </button>
+          <Button native size="sm">
+            <button type="button" className="mini" onClick={() => setTaken(null)}>
+              Cancel
+            </button>
+          </Button>
         </div>
       )}
     </div>
@@ -1466,17 +1522,19 @@ function ECard({
     >
       <div className="box-label">
         {k && fold ? (
-          <button
-            type="button"
-            className="strip-fold"
-            aria-expanded={!shut}
-            onClick={() => fold(k)}
-          >
-            <span className="caret" aria-hidden="true">
-              {shut ? '▸' : '▾'}
-            </span>
-            {type}
-          </button>
+          <Button native>
+            <button
+              type="button"
+              className="strip-fold"
+              aria-expanded={!shut}
+              onClick={() => fold(k)}
+            >
+              <span className="caret" aria-hidden="true">
+                {shut ? '▸' : '▾'}
+              </span>
+              {type}
+            </button>
+          </Button>
         ) : (
           <span>{type}</span>
         )}
@@ -1644,26 +1702,30 @@ export function CounterMarks({
   return (
     <span className="counter">
       <span className="stepper">
-        <button
-          type="button"
-          disabled={value <= min}
-          aria-label={`${label}: one fewer`}
-          onClick={() => onChange(value - 1)}
-        >
-          −
-        </button>
+        <Button native>
+          <button
+            type="button"
+            disabled={value <= min}
+            aria-label={`${label}: one fewer`}
+            onClick={() => onChange(value - 1)}
+          >
+            −
+          </button>
+        </Button>
         <span className="stepper-val">
           <b>{max === null ? value : `${value}/${max}`}</b>
           {label}
         </span>
-        <button
-          type="button"
-          disabled={max !== null && value >= max}
-          aria-label={`${label}: one more`}
-          onClick={() => onChange(value + 1)}
-        >
-          +
-        </button>
+        <Button native>
+          <button
+            type="button"
+            disabled={max !== null && value >= max}
+            aria-label={`${label}: one more`}
+            onClick={() => onChange(value + 1)}
+          >
+            +
+          </button>
+        </Button>
       </span>
     </span>
   )
@@ -1828,24 +1890,26 @@ export function WeaponSlot({
         foot={foot}
         action={
           roll && (
-            <button
-              type="button"
-              className="mini pcard-roll"
-              onClick={() =>
-                roll({
-                  label: `${w.name} attack`,
-                  parts: [
-                    ...(mod && trait ? [{ label: cap(trait), value: mod.value }] : []),
-                    ...(w.attackBonus
-                      ? [{ label: w.feature?.name ?? 'Weapon', value: w.attackBonus }]
-                      : []),
-                  ],
-                  damage: { notation: w.damage, type: kind },
-                })
-              }
-            >
-              Attack
-            </button>
+            <Button native size="sm">
+              <button
+                type="button"
+                className="mini pcard-roll"
+                onClick={() =>
+                  roll({
+                    label: `${w.name} attack`,
+                    parts: [
+                      ...(mod && trait ? [{ label: cap(trait), value: mod.value }] : []),
+                      ...(w.attackBonus
+                        ? [{ label: w.feature?.name ?? 'Weapon', value: w.attackBonus }]
+                        : []),
+                    ],
+                    damage: { notation: w.damage, type: kind },
+                  })
+                }
+              >
+                Attack
+              </button>
+            </Button>
           )
         }
       >
@@ -1938,14 +2002,16 @@ function Inventory({ c, d, play }: { c: Character; d: Derived; play: PlayFn }) {
         {starting.map((name) => (
           <li key={name}>
             <span className="inv-name">{name}</span>
-            <button
-              type="button"
-              className="x"
-              aria-label={`Remove ${name}`}
-              onClick={() => play({ spent: [...c.play.spent, name] })}
-            >
-              ×
-            </button>
+            <Button native size="sm">
+              <button
+                type="button"
+                className="x"
+                aria-label={`Remove ${name}`}
+                onClick={() => play({ spent: [...c.play.spent, name] })}
+              >
+                ×
+              </button>
+            </Button>
           </li>
         ))}
         {items.map((it, i) =>
@@ -1968,29 +2034,33 @@ function Inventory({ c, d, play }: { c: Character; d: Derived; play: PlayFn }) {
             </li>
           ) : (
             <li key={`${it.name}-${i}`} className="inv-own">
-              <button
-                type="button"
-                className="inv-item"
-                aria-label={`Edit ${it.name}`}
-                onClick={() => setEditing(i)}
-              >
-                <span className="inv-name">
-                  {it.name}
-                  {it.qty > 1 && <span className="inv-qty"> ×{it.qty}</span>}
-                </span>
-                {it.note && <span className="inv-note">{it.note}</span>}
-              </button>
-              <button
-                type="button"
-                className="x"
-                aria-label={`Remove ${it.name}`}
-                onClick={() => {
-                  put(items.filter((_, j) => j !== i))
-                  setEditing(null)
-                }}
-              >
-                ×
-              </button>
+              <Button native>
+                <button
+                  type="button"
+                  className="inv-item"
+                  aria-label={`Edit ${it.name}`}
+                  onClick={() => setEditing(i)}
+                >
+                  <span className="inv-name">
+                    {it.name}
+                    {it.qty > 1 && <span className="inv-qty"> ×{it.qty}</span>}
+                  </span>
+                  {it.note && <span className="inv-note">{it.note}</span>}
+                </button>
+              </Button>
+              <Button native size="sm">
+                <button
+                  type="button"
+                  className="x"
+                  aria-label={`Remove ${it.name}`}
+                  onClick={() => {
+                    put(items.filter((_, j) => j !== i))
+                    setEditing(null)
+                  }}
+                >
+                  ×
+                </button>
+              </Button>
             </li>
           ),
         )}
@@ -2052,22 +2122,26 @@ function ItemForm({
           onChange={(e) => setName(e.target.value)}
         />
         {!start && (
-          <button type="submit" className="mini" disabled={!ok}>
-            {submit}
-          </button>
+          <Button native size="sm">
+            <button type="submit" className="mini" disabled={!ok}>
+              {submit}
+            </button>
+          </Button>
         )}
       </div>
       {(start || ok) && (
         <div className="inv-row">
           <span className="inv-count">
-            <button
-              type="button"
-              aria-label="One fewer"
-              disabled={qty <= 1}
-              onClick={() => setQty((n) => Math.max(1, n - 1))}
-            >
-              −
-            </button>
+            <Button native>
+              <button
+                type="button"
+                aria-label="One fewer"
+                disabled={qty <= 1}
+                onClick={() => setQty((n) => Math.max(1, n - 1))}
+              >
+                −
+              </button>
+            </Button>
             <input
               type="number"
               inputMode="numeric"
@@ -2077,14 +2151,16 @@ function ItemForm({
               aria-label="How many"
               onChange={(e) => setQty(Number(e.target.value) || 1)}
             />
-            <button
-              type="button"
-              aria-label="One more"
-              disabled={qty >= MAX_QTY}
-              onClick={() => setQty((n) => Math.min(MAX_QTY, n + 1))}
-            >
-              +
-            </button>
+            <Button native>
+              <button
+                type="button"
+                aria-label="One more"
+                disabled={qty >= MAX_QTY}
+                onClick={() => setQty((n) => Math.min(MAX_QTY, n + 1))}
+              >
+                +
+              </button>
+            </Button>
           </span>
           <input
             className="inv-in"
@@ -2099,18 +2175,24 @@ function ItemForm({
       {start && (
         <div className="inv-row inv-actions">
           {onRemove && (
-            <button type="button" className="mini inv-remove" onClick={onRemove}>
-              Remove
-            </button>
+            <Button native size="sm">
+              <button type="button" className="mini inv-remove" onClick={onRemove}>
+                Remove
+              </button>
+            </Button>
           )}
           {onCancel && (
-            <button type="button" className="mini" onClick={onCancel}>
-              Cancel
-            </button>
+            <Button native size="sm">
+              <button type="button" className="mini" onClick={onCancel}>
+                Cancel
+              </button>
+            </Button>
           )}
-          <button type="submit" className="mini" disabled={!ok}>
-            {submit}
-          </button>
+          <Button native size="sm">
+            <button type="submit" className="mini" disabled={!ok}>
+              {submit}
+            </button>
+          </Button>
         </div>
       )}
     </form>
@@ -2159,15 +2241,16 @@ function ForGood({ c, d, slug }: { c: Character; d: Derived; slug: string }) {
           In your vault for good. {mine.length < 2 ? `Choose ${2 - mine.length} more:` : 'Chosen:'}
         </span>
         {(Object.keys(VITALITY) as VitalityGain[]).map((k) => (
-          <button
-            key={k}
-            type="button"
-            className="facet"
-            aria-pressed={mine.includes(k)}
-            onClick={() => choose({ vitality: pick(mine, k) })}
-          >
-            {VITALITY[k]}
-          </button>
+          <Button native key={k}>
+            <button
+              type="button"
+              className="facet"
+              aria-pressed={mine.includes(k)}
+              onClick={() => choose({ vitality: pick(mine, k) })}
+            >
+              {VITALITY[k]}
+            </button>
+          </Button>
         ))}
       </span>
     )
@@ -2184,15 +2267,16 @@ function ForGood({ c, d, slug }: { c: Character; d: Derived; slug: string }) {
             : '+2 to two Experiences:'}
       </span>
       {d.experiences.map((e) => (
-        <button
-          key={e.index}
-          type="button"
-          className="facet"
-          aria-pressed={mine.includes(e.index)}
-          onClick={() => choose({ craft: pick(mine, e.index) })}
-        >
-          {e.name} {signed(e.value)}
-        </button>
+        <Button native key={e.index}>
+          <button
+            type="button"
+            className="facet"
+            aria-pressed={mine.includes(e.index)}
+            onClick={() => choose({ craft: pick(mine, e.index) })}
+          >
+            {e.name} {signed(e.value)}
+          </button>
+        </Button>
       ))}
     </span>
   )

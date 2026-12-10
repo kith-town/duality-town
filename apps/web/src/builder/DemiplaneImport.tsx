@@ -4,6 +4,7 @@
  * is added with a list of what did not come across. The file is not uploaded.
  */
 
+import { Button } from '@srdtown/ui/react/button'
 import { captureException } from '../lib/observability'
 import { type Character, derive } from './character'
 import { DemiplaneError, type DemiplaneImport, fromDemiplane } from './demiplane'
@@ -48,14 +49,16 @@ export function DemiplaneButton({ onSaid }: { onSaid: (said: Said | null) => voi
     }
   }
   return (
-    <button
-      type="button"
-      className="btn ghost"
-      onClick={pick}
-      title="Add a character from the PDF Demiplane exports"
-    >
-      From Demiplane
-    </button>
+    <Button native variant="quiet">
+      <button
+        type="button"
+        className="btn ghost"
+        onClick={pick}
+        title="Add a character from the PDF Demiplane exports"
+      >
+        From Demiplane
+      </button>
+    </Button>
   )
 }
 
@@ -71,9 +74,11 @@ export function DemiplaneSaid({ said, onClose }: { said: Said; onClose: () => vo
       <div className="dp-said bad" role="status">
         <p>{said.error}</p>
         <Help />
-        <button type="button" className="mini" onClick={onClose}>
-          Close
-        </button>
+        <Button native size="sm">
+          <button type="button" className="mini" onClick={onClose}>
+            Close
+          </button>
+        </Button>
       </div>
     )
   const c = said.done.character
@@ -96,9 +101,11 @@ export function DemiplaneSaid({ said, onClose }: { said: Said; onClose: () => vo
           </ul>
         </>
       )}
-      <button type="button" className="mini" onClick={onClose}>
-        Close
-      </button>
+      <Button native size="sm">
+        <button type="button" className="mini" onClick={onClose}>
+          Close
+        </button>
+      </Button>
     </div>
   )
 }
@@ -138,15 +145,17 @@ export function ImportNotes({
         {notes.map((n, i) => (
           <li key={n}>
             <span>{n}</span>
-            <button
-              type="button"
-              className="mini"
-              aria-label="Delete this note"
-              title="Delete this note"
-              onClick={() => drop(i)}
-            >
-              ×
-            </button>
+            <Button native size="sm">
+              <button
+                type="button"
+                className="mini"
+                aria-label="Delete this note"
+                title="Delete this note"
+                onClick={() => drop(i)}
+              >
+                ×
+              </button>
+            </Button>
           </li>
         ))}
       </ul>

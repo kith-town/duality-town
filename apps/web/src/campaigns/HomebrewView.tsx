@@ -4,6 +4,7 @@
  * Everything here stays inside the campaign (see `homebrew.ts` for why).
  */
 
+import { Button } from '@srdtown/ui/react/button'
 import { cloneElement, type ReactElement, useId, useState } from 'react'
 import { navigate } from '../lib/router'
 import type { Campaign } from './campaign'
@@ -83,12 +84,16 @@ export function HomebrewList({ c, tier }: { c: Campaign; tier: number }) {
         </a>
       ))}
       <div className="hb-new">
-        <button type="button" className="camp-empty" onClick={() => go('adversary')}>
-          New adversary
-        </button>
-        <button type="button" className="camp-empty" onClick={() => go('environment')}>
-          New environment
-        </button>
+        <Button native>
+          <button type="button" className="camp-empty" onClick={() => go('adversary')}>
+            New adversary
+          </button>
+        </Button>
+        <Button native>
+          <button type="button" className="camp-empty" onClick={() => go('environment')}>
+            New environment
+          </button>
+        </Button>
       </div>
       <div className="hb-adapt">
         <select
@@ -236,9 +241,11 @@ function Delete({ used, onDelete }: { used: string[]; onDelete: () => void }) {
   const [sure, setSure] = useState(false)
   if (!sure)
     return (
-      <button type="button" className="btn" onClick={() => setSure(true)}>
-        Delete
-      </button>
+      <Button native>
+        <button type="button" className="btn" onClick={() => setSure(true)}>
+          Delete
+        </button>
+      </Button>
     )
   return (
     <span className="hb-delete">
@@ -247,12 +254,16 @@ function Delete({ used, onDelete }: { used: string[]; onDelete: () => void }) {
           Also leaves {used.length === 1 ? 'one encounter' : `${used.length} encounters`}.
         </small>
       )}
-      <button type="button" className="mini danger" onClick={onDelete}>
-        Delete for good
-      </button>
-      <button type="button" className="mini" onClick={() => setSure(false)}>
-        Keep
-      </button>
+      <Button native size="sm" variant="danger">
+        <button type="button" className="mini danger" onClick={onDelete}>
+          Delete for good
+        </button>
+      </Button>
+      <Button native size="sm">
+        <button type="button" className="mini" onClick={() => setSure(false)}>
+          Keep
+        </button>
+      </Button>
     </span>
   )
 }
@@ -283,15 +294,16 @@ function TierPick({ value, onChange }: { value: number; onChange: (n: number) =>
   return (
     <div className="seg">
       {[1, 2, 3, 4].map((t) => (
-        <button
-          key={t}
-          type="button"
-          aria-pressed={value === t}
-          className={value === t ? 'on' : ''}
-          onClick={() => onChange(t)}
-        >
-          T{t}
-        </button>
+        <Button native key={t}>
+          <button
+            type="button"
+            aria-pressed={value === t}
+            className={value === t ? 'on' : ''}
+            onClick={() => onChange(t)}
+          >
+            T{t}
+          </button>
+        </Button>
       ))}
     </div>
   )
@@ -567,32 +579,38 @@ function Features({ list, set }: { list: Feature[]; set: (f: Feature[]) => void 
                 </option>
               ))}
             </select>
-            <button
-              type="button"
-              className="x"
-              aria-label="Move up"
-              disabled={i === 0}
-              onClick={() => move(i, -1)}
-            >
-              ▴
-            </button>
-            <button
-              type="button"
-              className="x"
-              aria-label="Move down"
-              disabled={i === list.length - 1}
-              onClick={() => move(i, 1)}
-            >
-              ▾
-            </button>
-            <button
-              type="button"
-              className="x"
-              aria-label={`Remove ${f.name || 'feature'}`}
-              onClick={() => set(list.filter((_, j) => j !== i))}
-            >
-              ×
-            </button>
+            <Button native size="sm">
+              <button
+                type="button"
+                className="x"
+                aria-label="Move up"
+                disabled={i === 0}
+                onClick={() => move(i, -1)}
+              >
+                ▴
+              </button>
+            </Button>
+            <Button native size="sm">
+              <button
+                type="button"
+                className="x"
+                aria-label="Move down"
+                disabled={i === list.length - 1}
+                onClick={() => move(i, 1)}
+              >
+                ▾
+              </button>
+            </Button>
+            <Button native size="sm">
+              <button
+                type="button"
+                className="x"
+                aria-label={`Remove ${f.name || 'feature'}`}
+                onClick={() => set(list.filter((_, j) => j !== i))}
+              >
+                ×
+              </button>
+            </Button>
           </div>
           <textarea
             value={f.text}
@@ -602,13 +620,15 @@ function Features({ list, set }: { list: Feature[]; set: (f: Feature[]) => void 
           />
         </div>
       ))}
-      <button
-        type="button"
-        className="camp-empty"
-        onClick={() => set([...list, { name: '', kind: 'action', text: '' }])}
-      >
-        Add a feature
-      </button>
+      <Button native>
+        <button
+          type="button"
+          className="camp-empty"
+          onClick={() => set([...list, { name: '', kind: 'action', text: '' }])}
+        >
+          Add a feature
+        </button>
+      </Button>
     </div>
   )
 }

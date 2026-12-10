@@ -745,7 +745,7 @@
   font-weight: 700;
   cursor: pointer;
 }
-.camp .seg button:first-child {
+.camp .seg st-button:first-child > button {
   border-left: 0;
 }
 .camp .seg button.on {

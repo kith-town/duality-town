@@ -5,6 +5,7 @@
  * has a link.
  */
 
+import { Button } from '@srdtown/ui/react/button'
 import { useState } from 'react'
 import BackupTools from '../components/BackupTools'
 import { signIn } from '../lib/auth/session'
@@ -103,9 +104,11 @@ function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatu
           {sync === 'local' && (
             <>
               .{' '}
-              <button type="button" className="linkish" onClick={signIn}>
-                Sign in with Discord
-              </button>{' '}
+              <Button native>
+                <button type="button" className="linkish" onClick={signIn}>
+                  Sign in with Discord
+                </button>
+              </Button>{' '}
               to keep them on every device (<a href="/privacy/">privacy</a>)
             </>
           )}
@@ -126,9 +129,11 @@ function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatu
               Quick start
             </a>
             <DemiplaneButton onSaid={setDemiplane} />
-            <button type="button" className="btn" onClick={create}>
-              New character
-            </button>
+            <Button native>
+              <button type="button" className="btn" onClick={create}>
+                New character
+              </button>
+            </Button>
           </span>
         )}
       </div>
@@ -144,9 +149,11 @@ function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatu
             character in a minute, or hands you one of ours.
           </p>
           <span className="roster-new">
-            <button type="button" className="btn" onClick={create}>
-              Start a character
-            </button>
+            <Button native>
+              <button type="button" className="btn" onClick={create}>
+                Start a character
+              </button>
+            </Button>
             <a className="btn ghost" href={href.quick}>
               Quick start
             </a>
@@ -192,26 +199,32 @@ function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatu
                   <a className="mini" href={href.build(c.id)}>
                     Edit
                   </a>
-                  <button
-                    type="button"
-                    className="mini"
-                    onClick={() => exportOne(c)}
-                    title="Save this character to a JSON file"
-                  >
-                    Export
-                  </button>
-                  {confirm === c.id ? (
+                  <Button native size="sm">
                     <button
                       type="button"
-                      className="mini danger"
-                      onClick={() => deleteCharacter(c.id)}
+                      className="mini"
+                      onClick={() => exportOne(c)}
+                      title="Save this character to a JSON file"
                     >
-                      Delete for good
+                      Export
                     </button>
+                  </Button>
+                  {confirm === c.id ? (
+                    <Button native size="sm" variant="danger">
+                      <button
+                        type="button"
+                        className="mini danger"
+                        onClick={() => deleteCharacter(c.id)}
+                      >
+                        Delete for good
+                      </button>
+                    </Button>
                   ) : (
-                    <button type="button" className="mini" onClick={() => setConfirm(c.id)}>
-                      Delete
-                    </button>
+                    <Button native size="sm">
+                      <button type="button" className="mini" onClick={() => setConfirm(c.id)}>
+                        Delete
+                      </button>
+                    </Button>
                   )}
                 </span>
               </li>

@@ -5,6 +5,7 @@
  * size of a poker card, nine to a page with cut lines. A card with a lot of
  * text is drawn smaller until it fits.
  */
+import { Button } from '@srdtown/ui/react/button'
 import { type ReactNode, useLayoutEffect, useRef, useState } from 'react'
 import { type Character, derive } from './character'
 import { cap, HandCard, Md, PlayCard } from './marks'
@@ -191,9 +192,11 @@ export default function PrintCards({ c }: { c: Character }) {
             ) : null,
           )}
         </fieldset>
-        <button type="button" className="btn" onClick={() => window.print()}>
-          Print {shown.length} {shown.length === 1 ? 'card' : 'cards'}
-        </button>
+        <Button native>
+          <button type="button" className="btn" onClick={() => window.print()}>
+            Print {shown.length} {shown.length === 1 ? 'card' : 'cards'}
+          </button>
+        </Button>
         <p className="hint">
           Poker-card size (63 × 88 mm), nine to a page. Print at 100% scale, then cut on the lines.
         </p>

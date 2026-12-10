@@ -3,6 +3,7 @@
  * and its encounters, switched by the URL hash.
  */
 
+import { Button } from '@srdtown/ui/react/button'
 import { useState } from 'react'
 import { cap } from '../builder/marks'
 import { rollDamage } from '../builder/rolls'
@@ -155,9 +156,11 @@ function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) 
           {sync === 'local' && (
             <>
               .{' '}
-              <button type="button" className="linkish" onClick={signIn}>
-                Sign in with Discord
-              </button>{' '}
+              <Button native>
+                <button type="button" className="linkish" onClick={signIn}>
+                  Sign in with Discord
+                </button>
+              </Button>{' '}
               to keep them on every device (<a href="/privacy/">privacy</a>)
             </>
           )}
@@ -173,9 +176,11 @@ function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) 
         )}
         {/* With none yet, the empty state below holds the one button. */}
         {campaigns.length > 0 && (
-          <button type="button" className="btn" onClick={create}>
-            New campaign
-          </button>
+          <Button native>
+            <button type="button" className="btn" onClick={create}>
+              New campaign
+            </button>
+          </Button>
         )}
       </div>
       <section className="camp-section" aria-label="Campaigns you GM">
@@ -203,9 +208,11 @@ function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) 
               </li>
             </ol>
             <span className="camp-start-buttons">
-              <button type="button" className="btn" onClick={create}>
-                Start a campaign
-              </button>
+              <Button native>
+                <button type="button" className="btn" onClick={create}>
+                  Start a campaign
+                </button>
+              </Button>
               <BackupTools
                 noun="campaigns"
                 count={0}
@@ -264,26 +271,34 @@ function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) 
                     <a className="mini" href={href.campaign(c.id)}>
                       Open
                     </a>
-                    <button
-                      type="button"
-                      className="mini"
-                      onClick={() => download(fileName(c.name || 'campaign'), exportCampaigns([c]))}
-                      title="Save this campaign to a JSON file"
-                    >
-                      Export
-                    </button>
-                    {confirm === c.id ? (
+                    <Button native size="sm">
                       <button
                         type="button"
-                        className="mini danger"
-                        onClick={() => deleteCampaign(c.id)}
+                        className="mini"
+                        onClick={() =>
+                          download(fileName(c.name || 'campaign'), exportCampaigns([c]))
+                        }
+                        title="Save this campaign to a JSON file"
                       >
-                        Delete for good
+                        Export
                       </button>
+                    </Button>
+                    {confirm === c.id ? (
+                      <Button native size="sm" variant="danger">
+                        <button
+                          type="button"
+                          className="mini danger"
+                          onClick={() => deleteCampaign(c.id)}
+                        >
+                          Delete for good
+                        </button>
+                      </Button>
                     ) : (
-                      <button type="button" className="mini" onClick={() => setConfirm(c.id)}>
-                        Delete
-                      </button>
+                      <Button native size="sm">
+                        <button type="button" className="mini" onClick={() => setConfirm(c.id)}>
+                          Delete
+                        </button>
+                      </Button>
                     )}
                   </footer>
                 </article>
@@ -349,9 +364,11 @@ function Dashboard({ c }: { c: Campaign }) {
         </div>
         {/* With none yet, "Build the first encounter" in its column is the one button. */}
         {c.encounters.length > 0 && (
-          <button type="button" className="btn gold" onClick={addEncounter}>
-            New encounter
-          </button>
+          <Button native variant="primary">
+            <button type="button" className="btn gold" onClick={addEncounter}>
+              New encounter
+            </button>
+          </Button>
         )}
       </header>
 
@@ -366,14 +383,16 @@ function Dashboard({ c }: { c: Campaign }) {
           <div className="camp-fear">
             <FearTrack value={c.fear} onChange={(fear) => patch({ fear })} big />
             {c.fear === 0 && pcs.length > 0 && (
-              <button
-                type="button"
-                className="mini"
-                onClick={() => patch({ fear: Math.min(MAX_FEAR, pcs.length) })}
-                title="You start a campaign with 1 Fear per PC (SRD p.87)"
-              >
-                Starting Fear: {pcs.length}
-              </button>
+              <Button native size="sm">
+                <button
+                  type="button"
+                  className="mini"
+                  onClick={() => patch({ fear: Math.min(MAX_FEAR, pcs.length) })}
+                  title="You start a campaign with 1 Fear per PC (SRD p.87)"
+                >
+                  Starting Fear: {pcs.length}
+                </button>
+              </Button>
             )}
             <DowntimeFear c={c} pcs={pcs.length} />
           </div>
@@ -385,9 +404,11 @@ function Dashboard({ c }: { c: Campaign }) {
         <section className="camp-col" aria-label="Encounters and sessions">
           <Head aside={c.encounters.length || undefined}>Encounters</Head>
           {c.encounters.length === 0 ? (
-            <button type="button" className="camp-empty" onClick={addEncounter}>
-              Build the first encounter
-            </button>
+            <Button native>
+              <button type="button" className="camp-empty" onClick={addEncounter}>
+                Build the first encounter
+              </button>
+            </Button>
           ) : (
             <ul className="enc-list">
               {c.encounters.map((e) => {
@@ -488,15 +509,16 @@ function DowntimeFear({ c, pcs }: { c: Campaign; pcs: number }) {
     <div className="downtime-fear">
       <span className="muted">The party rests:</span>
       {DOWNTIME.map((d) => (
-        <button
-          key={d.key}
-          type="button"
-          className="mini"
-          onClick={() => gain(d.key)}
-          title={`Gain ${downtimeFear(d.key, pcs)} Fear (SRD p.${d.page})`}
-        >
-          {d.label} <small>+{downtimeFear(d.key, pcs)}</small>
-        </button>
+        <Button native size="sm" key={d.key}>
+          <button
+            type="button"
+            className="mini"
+            onClick={() => gain(d.key)}
+            title={`Gain ${downtimeFear(d.key, pcs)} Fear (SRD p.${d.page})`}
+          >
+            {d.label} <small>+{downtimeFear(d.key, pcs)}</small>
+          </button>
+        </Button>
       ))}
       {last && (
         <p className="muted" role="status">
@@ -544,9 +566,11 @@ function Party({
                   }
                   player={p.member.seat ? players.get(p.member.seat) : undefined}
                   action={
-                    <button type="button" className="pcard-x" aria-label={label} onClick={remove}>
-                      ×
-                    </button>
+                    <Button native>
+                      <button type="button" className="pcard-x" aria-label={label} onClick={remove}>
+                        ×
+                      </button>
+                    </Button>
                   }
                 />
               )
@@ -589,9 +613,11 @@ function Party({
                     }
                   />
                 )}
-                <button type="button" className="x" aria-label={label} onClick={remove}>
-                  ×
-                </button>
+                <Button native size="sm">
+                  <button type="button" className="x" aria-label={label} onClick={remove}>
+                    ×
+                  </button>
+                </Button>
               </div>
             )
           })}
@@ -646,9 +672,11 @@ function Party({
               aria-label="Level"
               onChange={(e) => setLevel(Math.max(1, Math.min(10, Number(e.target.value) || 1)))}
             />
-            <button type="submit" className="mini">
-              Add
-            </button>
+            <Button native size="sm">
+              <button type="submit" className="mini">
+                Add
+              </button>
+            </Button>
           </form>
         </div>
         <InvitePlayers c={c} />
@@ -711,9 +739,11 @@ export function Countdowns({ c, compact }: { c: Campaign; compact?: boolean }) {
           <input type="checkbox" checked={loop} onChange={(e) => setLoop(e.target.checked)} />
           Loop
         </label>
-        <button type="submit" className="mini">
-          Add
-        </button>
+        <Button native size="sm">
+          <button type="submit" className="mini">
+            Add
+          </button>
+        </Button>
       </form>
     </div>
   )
@@ -737,9 +767,11 @@ function Sessions({ c }: { c: Campaign }) {
     ])
   return (
     <div className="sessions">
-      <button type="button" className="camp-empty" onClick={add}>
-        Log session {(sorted[0]?.number ?? 0) + 1}
-      </button>
+      <Button native>
+        <button type="button" className="camp-empty" onClick={add}>
+          Log session {(sorted[0]?.number ?? 0) + 1}
+        </button>
+      </Button>
       {sorted.map((s) => (
         <div key={s.id} className="session">
           <div className="session-top">
@@ -757,14 +789,16 @@ function Sessions({ c }: { c: Campaign }) {
               aria-label={`Session ${s.number} date`}
               onChange={(e) => edit(s.id, { date: e.target.value })}
             />
-            <button
-              type="button"
-              className="x"
-              aria-label={`Delete session ${s.number}`}
-              onClick={() => set(c.sessions.filter((x) => x.id !== s.id))}
-            >
-              ×
-            </button>
+            <Button native size="sm">
+              <button
+                type="button"
+                className="x"
+                aria-label={`Delete session ${s.number}`}
+                onClick={() => set(c.sessions.filter((x) => x.id !== s.id))}
+              >
+                ×
+              </button>
+            </Button>
           </div>
           <textarea
             value={s.notes}
@@ -806,14 +840,16 @@ function Npcs({ c }: { c: Campaign }) {
                 }
               />
             </label>
-            <button
-              type="button"
-              className="x"
-              aria-label={`Remove ${n.name || 'NPC'}`}
-              onClick={() => set(c.npcs.filter((x) => x.id !== n.id))}
-            >
-              ×
-            </button>
+            <Button native size="sm">
+              <button
+                type="button"
+                className="x"
+                aria-label={`Remove ${n.name || 'NPC'}`}
+                onClick={() => set(c.npcs.filter((x) => x.id !== n.id))}
+              >
+                ×
+              </button>
+            </Button>
           </div>
           <label className="npc-f">
             <small>Description</small>
@@ -833,16 +869,18 @@ function Npcs({ c }: { c: Campaign }) {
           </label>
         </div>
       ))}
-      <button
-        type="button"
-        className="camp-empty"
-        onClick={() =>
-          set([...c.npcs, { id: uid(), name: '', description: '', motive: '', difficulty: null }])
-        }
-        title="An NPC needs a name, description and motive (SRD p.91)"
-      >
-        Add an NPC
-      </button>
+      <Button native>
+        <button
+          type="button"
+          className="camp-empty"
+          onClick={() =>
+            set([...c.npcs, { id: uid(), name: '', description: '', motive: '', difficulty: null }])
+          }
+          title="An NPC needs a name, description and motive (SRD p.91)"
+        >
+          Add an NPC
+        </button>
+      </Button>
     </div>
   )
 }
