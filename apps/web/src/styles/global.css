@@ -284,14 +284,18 @@ h2 small {
   color: var(--ink-muted);
   margin-left: 0.5rem;
 }
-.source,
 .count,
 .tier-note {
   color: var(--ink-muted);
   font-size: 0.85rem;
   margin-top: 0;
 }
-/* The citation closes the page head: the body starts a clear step below it. */
+/* The citation (the kit's st-citation chip) closes the page head: the body
+   starts a clear step below it. */
+h1 + .source {
+  display: flex;
+  inline-size: fit-content;
+}
 h1 + .source,
 .source-row {
   margin-bottom: 1rem;
