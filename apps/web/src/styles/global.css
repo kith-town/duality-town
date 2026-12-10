@@ -1025,7 +1025,12 @@ a.chip:hover {
     white-space: nowrap;
   }
 }
-.search-dialog {
+/* The kit's dialog and search box (st-dialog, st-search) in Duality Town's look. */
+/* Until its script defines it, the closed dialog's field and Close stay out of the header. */
+.search-dialog:not(:defined) {
+  display: none;
+}
+.search-dialog::part(dialog) {
   width: min(40rem, 92vw);
   max-height: 80dvh;
   margin-top: 10vh;
@@ -1036,43 +1041,66 @@ a.chip:hover {
   color: var(--ink);
   overflow: hidden;
   box-shadow: 0 12px 32px -12px rgb(36 26 51 / 0.5);
+  font: inherit;
 }
-.search-dialog[open] {
+.search-dialog[open]::part(dialog) {
   display: flex;
   flex-direction: column;
 }
-.search-dialog::backdrop {
+.search-dialog::part(dialog)::backdrop {
   background: rgb(36 26 51 / 0.55);
+}
+/* The field is the dialog's top edge: the kit's heading bar stays for screen readers only. */
+.search-dialog::part(header) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.search-dialog::part(body) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
 }
 /* Opens and closes with a short fade, where the browser can transition a dialog. */
 @media (prefers-reduced-motion: no-preference) {
-  .search-dialog,
-  .search-dialog::backdrop {
+  .search-dialog::part(dialog),
+  .search-dialog::part(dialog)::backdrop {
     opacity: 0;
     transition-property: opacity, display, overlay;
     transition-duration: 120ms;
     transition-timing-function: ease-out;
     transition-behavior: allow-discrete;
   }
-  .search-dialog[open],
-  .search-dialog[open]::backdrop {
+  .search-dialog[open]::part(dialog),
+  .search-dialog[open]::part(dialog)::backdrop {
     opacity: 1;
   }
   @starting-style {
-    .search-dialog[open],
-    .search-dialog[open]::backdrop {
+    .search-dialog[open]::part(dialog),
+    .search-dialog[open]::part(dialog)::backdrop {
       opacity: 0;
     }
   }
 }
 .search-field {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  border-bottom: 2px solid var(--frame);
+  min-height: 0;
 }
-.search-dialog input {
+.search-field st-search {
+  display: contents;
+}
+.search-field st-search::part(input) {
   flex: 1;
+  order: 0;
   min-width: 0;
+  min-height: 0;
   border: 0;
   border-radius: 8px 0 0 0;
   padding: 1rem;
@@ -1081,29 +1109,25 @@ a.chip:hover {
   color: var(--ink);
   background: var(--paper-raised);
 }
-/* The dialog sits in the header's markup but is paper: its rings are teal again. */
-.search-dialog :focus-visible {
-  outline-color: var(--link);
+/* The dialog is paper inside the header's markup: its rings are teal again. */
+.search-dialog :focus-visible,
+.search-field st-search::part(input):focus-visible {
+  outline: 2px solid var(--link);
 }
 /* The field is the dialog's whole top edge: its ring is drawn inside it. */
-.search-dialog input:focus-visible {
+.search-field st-search::part(input):focus-visible {
   outline-offset: -3px;
 }
-.search-dialog input::-webkit-search-cancel-button {
+.search-field st-search::part(input)::-webkit-search-cancel-button {
   /* Close is the one way out; the browser's own clear mark beside it read as a second. */
   display: none;
 }
-@media (forced-colors: active) {
-  .search-dialog li.active a {
-    outline: 2px solid Highlight;
-    outline-offset: -2px;
-  }
-}
-.search-dialog input::placeholder {
+.search-field st-search::part(input)::placeholder {
   color: var(--ink-muted);
 }
 .search-close {
   flex: none;
+  order: 1;
   min-height: 44px;
   margin-right: 0.5rem;
   padding: 0 0.6rem;
@@ -1120,41 +1144,49 @@ a.chip:hover {
   color: var(--plum);
   background: var(--paper-sunk);
 }
-.search-dialog ul {
-  list-style: none;
+.search-field st-search::part(results) {
+  position: static;
+  order: 2;
+  flex-basis: 100%;
+  max-height: calc(80dvh - 4rem);
   margin: 0;
   padding: 0.25rem 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  border: 0;
+  border-top: 2px solid var(--frame);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 }
-.search-dialog ul:empty {
-  display: none;
-}
-.search-dialog li a {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
+.search-field st-search::part(result) {
   gap: 1rem;
+  min-height: 0;
   padding: 0.5rem 1rem;
-  text-decoration: none;
+  border-radius: 0;
   color: var(--ink);
 }
-.search-dialog li a:hover {
+.search-field st-search::part(result):hover {
   background: color-mix(in srgb, var(--paper-sunk) 50%, transparent);
 }
 /* The row Enter opens: marked by a bar as well as a tint. */
-.search-dialog li.active a {
+.search-field st-search::part(active) {
   background: var(--paper-sunk);
   box-shadow: inset 3px 0 0 var(--teal);
+  outline: 0;
 }
-.search-dialog li a:focus-visible {
-  outline-offset: -2px;
+@media (forced-colors: active) {
+  .search-field st-search::part(active) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
 }
-.search-dialog small {
+.search-field st-search::part(kicker) {
   flex: none;
+  font-size: 0.8em;
   color: var(--ink-muted);
 }
-.search-dialog .empty {
+.search-field st-search::part(none) {
   padding: 0.75rem 1rem;
   color: var(--ink-muted);
 }
