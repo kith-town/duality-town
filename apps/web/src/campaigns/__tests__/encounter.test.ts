@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import adversaries from 'daggerheart-reference/data/adversaries.json'
+import { legacyPath, routeParts } from '../../lib/router'
 import {
   BP_COST,
   budget,
@@ -10,7 +11,7 @@ import {
   tick,
   tierOf,
 } from '../encounter'
-import { parse } from '../store'
+import { BASE, href, parse } from '../store'
 
 const plain: Choices = { pace: 'standard', damageBoost: false }
 const pick = (type: Pick['type'], count = 1, tier = 1): Pick => ({ slug: type, type, tier, count })
@@ -103,12 +104,28 @@ describe('countdowns (SRD p.91)', () => {
 
 describe('routes', () => {
   test('parse', () => {
-    expect(parse('#/')).toEqual({ view: 'list' })
-    expect(parse('#/g/abc')).toEqual({ view: 'campaign', id: 'abc' })
-    expect(parse('#/g/abc/e/x1')).toEqual({ view: 'encounter', id: 'abc', eid: 'x1' })
-    expect(parse('#/g/abc/e/x1/run')).toEqual({ view: 'run', id: 'abc', eid: 'x1' })
-    expect(parse('#/g/abc/pc/acct')).toEqual({ view: 'pc', id: 'abc', account: 'acct' })
-    expect(parse('#/t/t1')).toEqual({ view: 'table', table: 't1' })
-    expect(parse('#/t/t1/pc/acct')).toEqual({ view: 'tablePc', table: 't1', account: 'acct' })
+    const at = (pathname: string) => parse(routeParts(BASE, { pathname }))
+    expect(at('/campaigns/')).toEqual({ view: 'list' })
+    expect(at('/campaigns/g/abc/')).toEqual({ view: 'campaign', id: 'abc' })
+    expect(at('/campaigns/g/abc')).toEqual({ view: 'campaign', id: 'abc' })
+    expect(at('/campaigns/g/abc/e/x1/')).toEqual({ view: 'encounter', id: 'abc', eid: 'x1' })
+    expect(at('/campaigns/g/abc/e/x1/run/')).toEqual({ view: 'run', id: 'abc', eid: 'x1' })
+    expect(at('/campaigns/g/abc/pc/acct/')).toEqual({ view: 'pc', id: 'abc', account: 'acct' })
+    expect(at('/campaigns/t/t1/')).toEqual({ view: 'table', table: 't1' })
+    expect(at('/campaigns/t/t1/pc/acct/')).toEqual({
+      view: 'tablePc',
+      table: 't1',
+      account: 'acct',
+    })
+    expect(at('/campaigns/join/inv/')).toEqual({ view: 'join', invite: 'inv' })
+    for (const path of [href.campaign('a'), href.run('a', 'e'), href.rules('a'), href.table('t')])
+      expect(at(path).view).not.toBe('list')
+  })
+
+  test('an old # address becomes its path', () => {
+    expect(legacyPath(BASE, '#/g/abc/e/x1')).toBe('/campaigns/g/abc/e/x1/')
+    expect(legacyPath(BASE, '#/')).toBe('/campaigns/')
+    expect(legacyPath(BASE, '#section')).toBeNull()
+    expect(legacyPath('/build/', '#/c/abcd/level')).toBe('/build/c/abcd/level/')
   })
 })

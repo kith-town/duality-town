@@ -2,6 +2,7 @@
  * The Campaigns island: the GM's list of campaigns, a campaign's dashboard,
  * and its encounters, switched by the URL hash.
  */
+
 import { useState } from 'react'
 import { cap } from '../builder/marks'
 import { rollDamage } from '../builder/rolls'
@@ -9,6 +10,7 @@ import { useCharacters } from '../builder/store'
 import BackupTools from '../components/BackupTools'
 import { signIn } from '../lib/auth/session'
 import { download, fileName, parseJson } from '../lib/backup'
+import { navigate } from '../lib/router'
 import { exportCampaigns, importCampaigns } from './backup'
 import {
   type Campaign,
@@ -132,7 +134,7 @@ function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) 
   const characters = useCharacters()
   const [confirm, setConfirm] = useState<string | null>(null)
   const create = () => {
-    window.location.hash = href.campaign(createCampaign().id)
+    navigate(href.campaign(createCampaign().id))
   }
   const importFile = (text: string) => {
     const ids = new Set(characters.map((x) => x.id))
@@ -307,7 +309,7 @@ function Dashboard({ c }: { c: Campaign }) {
   const addEncounter = () => {
     const e = newEncounter(pcs.length || 4, tier, c.encounters.length + 1)
     set((x) => ({ ...x, encounters: [...x.encounters, e] }))
-    window.location.hash = href.encounter(c.id, e.id)
+    navigate(href.encounter(c.id, e.id))
   }
 
   return (
@@ -538,7 +540,7 @@ function Party({
                   key={p.member.id}
                   c={p.character}
                   sheet={
-                    p.member.seat ? href.pc(c.id, p.member.seat) : `/build/#/c/${p.character.id}`
+                    p.member.seat ? href.pc(c.id, p.member.seat) : `/build/c/${p.character.id}/`
                   }
                   player={p.member.seat ? players.get(p.member.seat) : undefined}
                   action={

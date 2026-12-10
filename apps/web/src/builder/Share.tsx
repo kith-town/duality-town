@@ -1,23 +1,20 @@
 /**
  * Print and share, from the sheet: print the sheet (marks as they stand, or
- * blank for pencil), open the print-and-play cards, and copy the sheet's
- * read-only link, `/c/<token>/`, that anyone can open and a chat app previews
- * (`server/shares.ts`, `server/characterPage.ts`). Every character's link is
- * public unless its player makes the character private.
+ * blank for pencil), open the print-and-play cards, and copy the sheet's link.
  *
- * A link shows the account's saved copy, so it needs a signed-in player; the
- * character is sent to the account first, so the link never shows a stale sheet.
+ * The link is the sheet's own address, `/build/c/<id>/`: anyone else who opens
+ * it reads the copy saved in the player's account, read-only and without
+ * notes, and a chat app previews it with the character (`server/shares.ts`,
+ * `server/appPage.ts`). A private character (`Character.private`) is read by
+ * nobody else.
  */
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
 import type { Character } from './character'
-import { href } from './store'
-import { saveToAccount } from './sync'
+import { href, updateCharacter } from './store'
 
-const API = '/api/characters/'
-
-/** The address someone else opens to read this sheet: a path, so chat apps can preview it. */
-export const sharedUrl = (token: string) => `${window.location.origin}/c/${token}/`
+/** The address someone else opens to read this sheet: the sheet's own. */
+export const sheetUrl = (id: string) => `${window.location.origin}${href.sheet(id)}`
 
 /** Print the page; with `blank`, the tracks print empty for marking in pencil. */
 export function printSheet(blank: boolean) {
@@ -31,74 +28,21 @@ export function printSheet(blank: boolean) {
   window.print()
 }
 
-type Link =
-  | { state: 'loading' }
-  | { state: 'failed' }
-  | { state: 'on'; token: string; private: boolean }
-
-type Answer = { token: string | null; private: boolean; errorMessage?: string }
-
 export function ShareDialog({ c, close }: { c: Character; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => dialog.current?.showModal(), [])
   const session = useSyncExternalStore(subscribeSession, sessionState, sessionState)
   const signedIn = session.status === 'signedIn'
-  const [link, setLink] = useState<Link>({ state: 'loading' })
   const [error, setError] = useState<string | null>(null)
   const [blank, setBlank] = useState(true)
   const [copied, setCopied] = useState(false)
 
-  /** The link, made the first time: the character is saved to the account first. */
-  const ask = async (method: 'POST' | 'PATCH', hide?: boolean): Promise<Link> => {
-    await saveToAccount(c)
-    const res = await fetch(`${API}${c.id}/share/`, {
-      method,
-      credentials: 'same-origin',
-      ...(hide === undefined
-        ? {}
-        : {
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ private: hide }),
-          }),
+  const setPrivate = (hide: boolean) =>
+    updateCharacter(c.id, (x) => {
+      const { private: _, ...rest } = x
+      return hide ? { ...rest, private: true } : rest
     })
-    const body = (await res.json()) as Answer
-    if (!res.ok || !body.token) throw new Error(body.errorMessage ?? '')
-    return { state: 'on', token: body.token, private: body.private }
-  }
-
-  useEffect(() => {
-    if (!signedIn) return
-    let live = true
-    const fail = (e: unknown) => {
-      if (!live) return
-      setLink({ state: 'failed' })
-      setError((e as Error).message || 'Your account could not be reached. Try again.')
-    }
-    fetch(`${API}${c.id}/share/`, { credentials: 'same-origin', cache: 'no-store' })
-      .then((r) => (r.ok ? (r.json() as Promise<Answer>) : Promise.reject(new Error(''))))
-      .then(async (got) => {
-        const next: Link = got.token
-          ? { state: 'on', token: got.token, private: got.private }
-          : await ask('POST')
-        if (live) setLink(next)
-      })
-      .catch(fail)
-    return () => {
-      live = false
-    }
-  }, [c.id, signedIn])
-
-  const setPrivate = async (hide: boolean) => {
-    setError(null)
-    const was = link
-    setLink({ state: 'loading' })
-    try {
-      setLink(await ask('PATCH', hide))
-    } catch (e) {
-      setLink(was)
-      setError((e as Error).message || 'Your account could not be reached. Try again.')
-    }
-  }
+  const url = sheetUrl(c.id)
   const copy = async (url: string) => {
     try {
       await navigator.clipboard.writeText(url)
@@ -140,54 +84,45 @@ export function ShareDialog({ c, close }: { c: Character; close: () => void }) {
           </a>
         </div>
 
-        <p className="rest-sub">Read-only link</p>
-        {!signedIn ? (
+        <p className="rest-sub">Link</p>
+        <div className="share-row">
+          <input
+            className="share-url"
+            readOnly
+            value={url}
+            aria-label="This sheet's link"
+            onFocus={(e) => e.currentTarget.select()}
+          />
+          <button type="button" className="btn" onClick={() => copy(url)}>
+            {copied ? 'Copied' : 'Copy'}
+          </button>
+        </div>
+        <label className="share-check">
+          <input
+            type="checkbox"
+            checked={c.private === true}
+            onChange={(e) => setPrivate(e.target.checked)}
+          />
+          Private: only you can open this sheet
+        </label>
+        {c.private ? (
           <p className="hint">
-            A link shows the copy saved in your account.{' '}
+            Anyone else who opens the link sees nothing. Your campaign's GM and party still see the
+            character at the table.
+          </p>
+        ) : signedIn ? (
+          <p className="hint">
+            It is this page's address. Anyone who opens it reads the sheet as you play it, without
+            your notes, and cannot change it. Pasted in Discord, it shows the character's name,
+            class and artwork.
+          </p>
+        ) : (
+          <p className="hint">
+            Others can open it once the sheet is saved to your account.{' '}
             <button type="button" className="linkish" onClick={signIn}>
               Sign in with Discord
-            </button>{' '}
-            to share this sheet.
+            </button>
           </p>
-        ) : link.state === 'loading' ? (
-          <p className="hint">Asking your account…</p>
-        ) : link.state === 'failed' ? null : (
-          <>
-            {link.private ? (
-              <p className="hint">
-                This character is private: its link shows nothing, to anyone. Your campaign's GM and
-                party still see it at the table.
-              </p>
-            ) : (
-              <>
-                <div className="share-row">
-                  <input
-                    className="share-url"
-                    readOnly
-                    value={sharedUrl(link.token)}
-                    aria-label="Read-only link"
-                    onFocus={(e) => e.currentTarget.select()}
-                  />
-                  <button type="button" className="btn" onClick={() => copy(sharedUrl(link.token))}>
-                    {copied ? 'Copied' : 'Copy'}
-                  </button>
-                </div>
-                <p className="hint">
-                  Anyone with the link sees this sheet as you play it, and cannot change it. It
-                  follows your changes and leaves out your notes. Pasted in Discord, it shows the
-                  character's name, class and artwork.
-                </p>
-              </>
-            )}
-            <label className="share-check">
-              <input
-                type="checkbox"
-                checked={link.private}
-                onChange={(e) => setPrivate(e.target.checked)}
-              />
-              Private: nobody else can open this sheet from a link
-            </label>
-          </>
         )}
         {error && (
           <p className="notice" role="alert">

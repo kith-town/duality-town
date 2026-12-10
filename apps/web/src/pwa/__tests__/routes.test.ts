@@ -51,8 +51,6 @@ describe('strategyFor', () => {
       '/api/anything-new/',
       '/api/tables/abc/',
       '/join/AbCdEfGhIjKlMnOpQr/',
-      '/c/AbCdEfGhIjKlMnOpQrStUv/',
-      '/t/0123456789abcdef0123456789abcdef/',
     ]) {
       expect(get(path, 'cors')).toBe('bypass')
       expect(open(path)).toBe('bypass')

@@ -60,6 +60,7 @@ function world() {
     seat: async (p) => logic(id).seat(p, 1),
     unseat: async (a) => logic(id).unseat(a),
     assign: async (a, c) => logic(id).assign(a, c),
+    characterOf: async (a) => logic(id).characterOf(a),
     ensure: async (init, players) => {
       const l = logic(id)
       if (l.isOpen()) return

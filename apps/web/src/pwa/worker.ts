@@ -245,7 +245,11 @@ export function serviceWorker(
       event.waitUntil(network.catch(() => undefined))
       return response
     } catch (error) {
-      const cached = (await saved()) ?? (await read('page', new URL(config.offline, origin)))
+      // An address inside an app (`/build/c/<id>/`) is that app's one page: offline, its shell.
+      const app = /^\/(build|campaigns)\//.exec(url.pathname)?.[0]
+      const shell = app ? await read('page', new URL(app, origin)) : undefined
+      const cached =
+        (await saved()) ?? shell ?? (await read('page', new URL(config.offline, origin)))
       if (cached) return cached
       throw error
     } finally {

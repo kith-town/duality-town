@@ -4,10 +4,12 @@
  * cards and a sheet someone shared, switched by the URL hash so a character
  * has a link.
  */
+
 import { useState } from 'react'
 import BackupTools from '../components/BackupTools'
 import { signIn } from '../lib/auth/session'
 import { download, fileName, parseJson } from '../lib/backup'
+import { navigate } from '../lib/router'
 import { SeatSync } from '../table/seat'
 import Builder, { type ExampleGroup, type SrdNotes } from './Builder'
 import { exportCharacters, importCharacters } from './backup'
@@ -45,16 +47,8 @@ export default function BuilderApp({
   if (route.view === 'shared') return <Shared token={route.token} />
   if (route.view === 'quick') return <QuickStart examples={examples} />
   const c = characters.find((x) => x.id === route.id)
-  if (!c)
-    return (
-      <div className="roster">
-        <h1>Character not found</h1>
-        <p>
-          Characters are saved in the browser they were made in, and in your account when you are
-          signed in. <a href={href.roster}>All characters</a>
-        </p>
-      </div>
-    )
+  // Not this browser's: someone else's sheet, opened from its address, read-only.
+  if (!c) return <Shared key={route.id} id={route.id} />
   // Levelling up needs a finished level 1 character: send an unfinished one to its builder.
   if (route.view === 'level' && stepsDone(c) < REQUIRED_STEPS.length)
     return <Builder c={c} step={undefined} examples={examples} notes={notes} />
@@ -87,7 +81,7 @@ function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatu
   const [confirm, setConfirm] = useState<string | null>(null)
   const [demiplane, setDemiplane] = useState<DemiplaneSaidState | null>(null)
   const create = () => {
-    window.location.hash = href.build(createCharacter().id)
+    navigate(href.build(createCharacter().id))
   }
   const exportOne = (c: Character) =>
     download(fileName(c.name || 'character'), exportCharacters([c]))

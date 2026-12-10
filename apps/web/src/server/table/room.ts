@@ -51,6 +51,7 @@ export type TableRoomApi = {
   seat(player: Person): void
   unseat(accountId: string): void
   assign(accountId: string, character: unknown): void
+  characterOf(accountId: string): string | null
   ensure(init: Parameters<TableLogic['open']>[0], players: Person[]): void
   close(): Promise<void>
 }
@@ -127,6 +128,20 @@ export class TableLogic {
       player.name,
       now,
     )
+  }
+
+  /**
+   * The id of the character a seated player brought, or null: what their seat's address names to
+   * someone outside the campaign (`src/server/appPage.ts`), who is sent to its own sheet.
+   */
+  characterOf(accountId: string): string | null {
+    const row = this.sql.exec<{ character: string | null }>(
+      'select character from seats where account_id = ?',
+      accountId,
+    )[0]
+    if (!row?.character) return null
+    const id = (JSON.parse(row.character) as { id?: unknown }).id
+    return typeof id === 'string' ? id : null
   }
 
   /**

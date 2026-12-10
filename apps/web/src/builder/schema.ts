@@ -172,6 +172,7 @@ export const characterSchema = z
       craft: z.array(count).optional(),
     }),
     importNotes: z.array(z.string()).optional(),
+    private: z.boolean().optional().describe('Nobody else reads this sheet from its address'),
     campaign: z
       .object({
         id: z.string(),

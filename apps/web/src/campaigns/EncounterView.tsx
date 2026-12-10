@@ -2,8 +2,10 @@
  * The encounter builder: browse the SRD's adversaries, spend Battle Points on
  * them, pick an environment and a scene's weight, then run it.
  */
+
 import { useMemo, useState } from 'react'
 import { Calc } from '../builder/marks'
+import { navigate } from '../lib/router'
 import type { Campaign, Combatant, Encounter } from './campaign'
 import {
   ADVERSARIES,
@@ -72,7 +74,7 @@ export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
 
   const run = () => {
     if (e.status !== 'running') patch({ status: 'running', table: setTable(c, e) })
-    window.location.hash = href.run(c.id, e.id)
+    navigate(href.run(c.id, e.id))
   }
 
   const higher = picks.filter((p) => p.tier > e.tier)
@@ -501,7 +503,7 @@ function Browser({ c, e, onAdd }: { c: Campaign; e: Encounter; onAdd: (a: Advers
           className="camp-empty"
           onClick={() => {
             const slug = addHomebrew(c.id, 'adversary', tier === 'all' ? e.tier : tier)
-            window.location.hash = href.homebrew(c.id, slug, e.id)
+            navigate(href.homebrew(c.id, slug, e.id))
           }}
         >
           Write your own adversary

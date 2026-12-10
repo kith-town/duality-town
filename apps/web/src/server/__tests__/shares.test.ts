@@ -85,10 +85,10 @@ describe('shared sheets', () => {
   it('the owner sees the link; nobody else can stop it', async () => {
     const { call, read, share, body } = table()
     await call(RAE, 'PUT', '/abcd', sheet('abcd', 5))
-    expect(await body(call(RAE, 'GET', '/abcd/share'))).toEqual({ token: null, private: false })
+    expect(await body(call(RAE, 'GET', '/abcd/share'))).toEqual({ token: null })
     const token = await share(RAE, 'abcd')
-    expect(await body(call(RAE, 'GET', '/abcd/share'))).toEqual({ token, private: false })
-    expect(await body(call(KIT, 'GET', '/abcd/share'))).toEqual({ token: null, private: false })
+    expect(await body(call(RAE, 'GET', '/abcd/share'))).toEqual({ token })
+    expect(await body(call(KIT, 'GET', '/abcd/share'))).toEqual({ token: null })
     await call(KIT, 'DELETE', '/abcd/share')
     expect((await read(token)).status).toBe(200)
   })
@@ -104,37 +104,5 @@ describe('shared sheets', () => {
     await call(RAE, 'DELETE', '/abcd')
     expect((await read(second)).status).toBe(404)
     expect((await read('not-a-token')).status).toBe(404)
-  })
-
-  it('a private character shows nothing to anyone, and the same link comes back', async () => {
-    const { call, read, share, body } = table()
-    await call(RAE, 'PUT', '/abcd', sheet('abcd', 5))
-    const token = await share(RAE, 'abcd')
-    const hide = (who: Identity, value: unknown) =>
-      call(who, 'PATCH', '/abcd/share', { private: value })
-    expect(await body(hide(RAE, true))).toEqual({ token, private: true })
-    expect((await read(token)).status).toBe(404)
-    expect(await body(call(RAE, 'GET', '/abcd/share'))).toEqual({ token, private: true })
-    // Sharing again does not make it public; only the owner's choice does.
-    expect(await body(call(RAE, 'POST', '/abcd/share'))).toEqual({ token, private: true })
-    expect((await read(token)).status).toBe(404)
-    // Someone else's choice changes nothing of Rae's.
-    await hide(KIT, false)
-    expect((await read(token)).status).toBe(404)
-    expect(await body(hide(RAE, false))).toEqual({ token, private: false })
-    expect((await read(token)).status).toBe(200)
-    expect((await hide(RAE, 'yes')).status).toBe(400)
-  })
-
-  it('a character can be made private before it has a link', async () => {
-    const { call, read, body } = table()
-    expect((await call(RAE, 'PATCH', '/abcd/share', { private: true })).status).toBe(409)
-    await call(RAE, 'PUT', '/abcd', sheet('abcd', 5))
-    const made = (await body(call(RAE, 'PATCH', '/abcd/share', { private: true }))) as {
-      token: string
-      private: boolean
-    }
-    expect(made.private).toBe(true)
-    expect((await read(made.token)).status).toBe(404)
   })
 })

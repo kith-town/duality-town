@@ -230,8 +230,8 @@ export async function campaignsOf(sql: Sql, accountId: string): Promise<Campaign
 
 // ---- Cards ---------------------------------------------------------------------------------
 
-export const sheetUrl = (id: string) => `${SITE}/build/#/c/${id}`
-export const campaignUrl = (id: string) => `${SITE}/campaigns/#/g/${id}`
+export const sheetUrl = (id: string) => `${SITE}/build/c/${id}/`
+export const campaignUrl = (id: string) => `${SITE}/campaigns/g/${id}/`
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`

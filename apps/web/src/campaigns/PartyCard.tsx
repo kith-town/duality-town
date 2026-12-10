@@ -73,7 +73,7 @@ export function PartyCard({
               </span>
             )}
             {editable ? (
-              <a className="mini" href={`/build/#/c/${c.id}`}>
+              <a className="mini" href={`/build/c/${c.id}/`}>
                 Open the full sheet
               </a>
             ) : (

@@ -136,14 +136,7 @@ export async function removeSeat(id: string, accountId: string): Promise<void> {
 }
 
 /**
- * The link a GM shares: a real path, so a chat app's preview can name the campaign
- * (`src/server/invitePage.ts`); it sends the browser on to `#/join/<invite>`.
+ * The link a GM shares: the join screen's own address, whose preview names the campaign
+ * (`src/server/appPage.ts`). Older invites, `/join/<invite>/`, still lead there.
  */
-export const inviteLink = (invite: string) => `${window.location.origin}/join/${invite}/`
-
-/**
- * The campaign's own link, for its GM and players to paste where they talk: a chat app previews it
- * with the campaign's name (`src/server/tablePage.ts`), and it opens the campaign for whoever is in
- * it. It lets nobody in: that is the invite's job.
- */
-export const tableLink = (id: string) => `${window.location.origin}/t/${id}/`
+export const inviteLink = (invite: string) => `${window.location.origin}/campaigns/join/${invite}/`
