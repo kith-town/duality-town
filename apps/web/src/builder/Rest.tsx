@@ -5,7 +5,9 @@
  * moves, then what happened. `Uses` draws a feature's "once per rest" limits as
  * marks to press when the feature is used.
  */
+
 import { roll } from '@randsum/roller'
+import { Button } from '@srdtown/ui/react/button'
 import { useEffect, useRef, useState } from 'react'
 import type { Character, Derived, Play } from './character'
 import { giftsFrom, heldFeatures, type Party } from './party'
@@ -60,16 +62,17 @@ export function Uses({
         const key = useKey(l.kind, owner, i)
         const on = used.includes(key)
         return (
-          <button
-            key={i}
-            type="button"
-            className="facet use"
-            aria-pressed={on}
-            title={on ? 'Press to make it available again' : 'Press when you use it'}
-            onClick={() => toggle(key)}
-          >
-            {on ? `Used until ${UNTIL[l.kind]}` : l.label}
-          </button>
+          <Button native key={i}>
+            <button
+              type="button"
+              className="facet use"
+              aria-pressed={on}
+              title={on ? 'Press to make it available again' : 'Press when you use it'}
+              onClick={() => toggle(key)}
+            >
+              {on ? `Used until ${UNTIL[l.kind]}` : l.label}
+            </button>
+          </Button>
         )
       })}
     </span>
@@ -155,9 +158,11 @@ export function RestDialog({
         <h2 id="rest-title">
           {done ? `${rest === 'long' ? 'Long' : 'Short'} rest taken` : 'Rest'}
         </h2>
-        <button type="button" className="dice-close" aria-label="Close" onClick={close}>
-          ×
-        </button>
+        <Button native>
+          <button type="button" className="dice-close" aria-label="Close" onClick={close}>
+            ×
+          </button>
+        </Button>
       </header>
       {done ? (
         <div className="rest-body">
@@ -173,25 +178,28 @@ export function RestDialog({
             and vault for free.
           </p>
           <div className="dice-actions">
-            <button type="button" className="btn" onClick={close}>
-              Done
-            </button>
+            <Button native>
+              <button type="button" className="btn" onClick={close}>
+                Done
+              </button>
+            </Button>
           </div>
         </div>
       ) : (
         <div className="rest-body">
           <div className="rest-kind">
             {(['short', 'long'] as const).map((r) => (
-              <button
-                key={r}
-                type="button"
-                className="facet"
-                aria-pressed={rest === r}
-                disabled={r === 'short' && mustBeLong}
-                onClick={() => pick(r)}
-              >
-                {r === 'short' ? 'Short rest' : 'Long rest'}
-              </button>
+              <Button native key={r}>
+                <button
+                  type="button"
+                  className="facet"
+                  aria-pressed={rest === r}
+                  disabled={r === 'short' && mustBeLong}
+                  onClick={() => pick(r)}
+                >
+                  {r === 'short' ? 'Short rest' : 'Long rest'}
+                </button>
+              </Button>
             ))}
             <span className="hint">
               {mustBeLong
@@ -212,15 +220,17 @@ export function RestDialog({
                   <b>{moveName(id, rest)}</b>
                   <small>{moveGain(id, rest, d.tier)}</small>
                 </span>
-                <button
-                  type="button"
-                  className="mini"
-                  disabled={choices.length >= MOVES_PER_REST}
-                  aria-label={`Add ${moveName(id, rest)}`}
-                  onClick={() => add(id)}
-                >
-                  Add
-                </button>
+                <Button native size="sm">
+                  <button
+                    type="button"
+                    className="mini"
+                    disabled={choices.length >= MOVES_PER_REST}
+                    aria-label={`Add ${moveName(id, rest)}`}
+                    onClick={() => add(id)}
+                  >
+                    Add
+                  </button>
+                </Button>
               </li>
             ))}
           </ul>
@@ -230,24 +240,28 @@ export function RestDialog({
                 <li key={i}>
                   <b>{moveName(x.move, rest)}</b>
                   {MOVES[x.move].ally && (
-                    <button
-                      type="button"
-                      className="facet"
-                      aria-pressed={!!x.ally}
-                      onClick={() => patchChoice(i, { ally: !x.ally })}
-                    >
-                      For an ally
-                    </button>
+                    <Button native>
+                      <button
+                        type="button"
+                        className="facet"
+                        aria-pressed={!!x.ally}
+                        onClick={() => patchChoice(i, { ally: !x.ally })}
+                      >
+                        For an ally
+                      </button>
+                    </Button>
                   )}
                   {x.move === 'prepare' && (
-                    <button
-                      type="button"
-                      className="facet"
-                      aria-pressed={!!x.together}
-                      onClick={() => patchChoice(i, { together: !x.together })}
-                    >
-                      With the party: 2 Hope
-                    </button>
+                    <Button native>
+                      <button
+                        type="button"
+                        className="facet"
+                        aria-pressed={!!x.together}
+                        onClick={() => patchChoice(i, { together: !x.together })}
+                      >
+                        With the party: 2 Hope
+                      </button>
+                    </Button>
                   )}
                   {x.move === 'project' && (
                     <ProjectChoice
@@ -257,28 +271,32 @@ export function RestDialog({
                       missing={missing[i] ?? null}
                     />
                   )}
-                  <button
-                    type="button"
-                    className="mini"
-                    aria-label={`Remove ${moveName(x.move, rest)}`}
-                    onClick={() => setChoices(choices.filter((_, j) => j !== i))}
-                  >
-                    Remove
-                  </button>
+                  <Button native size="sm">
+                    <button
+                      type="button"
+                      className="mini"
+                      aria-label={`Remove ${moveName(x.move, rest)}`}
+                      onClick={() => setChoices(choices.filter((_, j) => j !== i))}
+                    >
+                      Remove
+                    </button>
+                  </Button>
                 </li>
               ))}
             </ol>
           )}
           <div className="dice-actions">
-            <button
-              type="button"
-              className="btn"
-              disabled={missing.some(Boolean)}
-              title={missing.find(Boolean) ?? undefined}
-              onClick={take}
-            >
-              Take the {rest} rest
-            </button>
+            <Button native>
+              <button
+                type="button"
+                className="btn"
+                disabled={missing.some(Boolean)}
+                title={missing.find(Boolean) ?? undefined}
+                onClick={take}
+              >
+                Take the {rest} rest
+              </button>
+            </Button>
           </div>
           {started ? (
             <p className="hint" role="status">
@@ -290,9 +308,11 @@ export function RestDialog({
                 {sessionUses > 0 &&
                   `${sessionUses} once-per-session ${sessionUses === 1 ? 'use is' : 'uses are'} spent. `}
                 {luck.length > 0 && `Luckbringer: a Hope as the session starts. `}
-                <button type="button" className="mini" onClick={startSession}>
-                  Start a new session
-                </button>
+                <Button native size="sm">
+                  <button type="button" className="mini" onClick={startSession}>
+                    Start a new session
+                  </button>
+                </Button>
               </p>
             )
           )}
@@ -367,15 +387,17 @@ function ProjectChoice({
               }}
             />
           </label>
-          <button
-            type="button"
-            className="facet"
-            aria-pressed={fresh.roll}
-            title="The GM chooses: the move advances it by 1, or you make an action roll"
-            onClick={() => set({ fresh: { ...fresh, roll: !fresh.roll }, result: undefined })}
-          >
-            Action roll to advance
-          </button>
+          <Button native>
+            <button
+              type="button"
+              className="facet"
+              aria-pressed={fresh.roll}
+              title="The GM chooses: the move advances it by 1, or you make an action roll"
+              onClick={() => set({ fresh: { ...fresh, roll: !fresh.roll }, result: undefined })}
+            >
+              Action roll to advance
+            </button>
+          </Button>
         </span>
       )}
       {p && !fresh && <small>{modeText(p)}</small>}
@@ -383,15 +405,16 @@ function ProjectChoice({
         // biome-ignore lint/a11y/useSemanticElements: a row of toggles inside a list item
         <span className="rest-results" role="group" aria-label="How the action roll came out">
           {PROJECT_RESULTS.map((r) => (
-            <button
-              key={r.key}
-              type="button"
-              className="facet"
-              aria-pressed={choice.result === r.key}
-              onClick={() => set({ result: r.key })}
-            >
-              {r.label}
-            </button>
+            <Button native key={r.key}>
+              <button
+                type="button"
+                className="facet"
+                aria-pressed={choice.result === r.key}
+                onClick={() => set({ result: r.key })}
+              >
+                {r.label}
+              </button>
+            </Button>
           ))}
         </span>
       )}

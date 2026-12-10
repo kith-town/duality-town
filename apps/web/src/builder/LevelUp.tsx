@@ -5,6 +5,7 @@
  * before the level can be confirmed. Nothing is saved until then.
  */
 
+import { Button } from '@srdtown/ui/react/button'
 import { useEffect, useState } from 'react'
 import { navigate } from '../lib/router'
 import {
@@ -61,21 +62,27 @@ export default function LevelUp({ c }: { c: Character }) {
     (undoing ? (
       <span className="undo-ask">
         Lose level {level} and its cards?
-        <button
-          type="button"
-          className="mini danger"
-          onClick={() => updateCharacter(c.id, undoLevel)}
-        >
-          Undo level {level}
-        </button>
-        <button type="button" className="mini" onClick={() => setUndoing(false)}>
-          Keep it
-        </button>
+        <Button native size="sm" variant="danger">
+          <button
+            type="button"
+            className="mini danger"
+            onClick={() => updateCharacter(c.id, undoLevel)}
+          >
+            Undo level {level}
+          </button>
+        </Button>
+        <Button native size="sm">
+          <button type="button" className="mini" onClick={() => setUndoing(false)}>
+            Keep it
+          </button>
+        </Button>
       </span>
     ) : (
-      <button type="button" className="mini" onClick={() => setUndoing(true)}>
-        Undo level {level}
-      </button>
+      <Button native size="sm">
+        <button type="button" className="mini" onClick={() => setUndoing(true)}>
+          Undo level {level}
+        </button>
+      </Button>
     ))
 
   if (level >= MAX_LEVEL)
@@ -206,35 +213,38 @@ export default function LevelUp({ c }: { c: Character }) {
                       <div className="pick-head">
                         <b>{ADVANCEMENTS[a.kind].gain}</b>
                         <span className="muted">Tier {a.tier} list</span>
-                        <button
-                          type="button"
-                          className="mini"
-                          onClick={() =>
-                            setDraft((x) => ({
-                              ...x,
-                              advancements: x.advancements.filter((_, j) => j !== i),
-                            }))
-                          }
-                        >
-                          Remove
-                        </button>
+                        <Button native size="sm">
+                          <button
+                            type="button"
+                            className="mini"
+                            onClick={() =>
+                              setDraft((x) => ({
+                                ...x,
+                                advancements: x.advancements.filter((_, j) => j !== i),
+                              }))
+                            }
+                          >
+                            Remove
+                          </button>
+                        </Button>
                       </div>
                       {a.kind === 'traits' && (
                         <div className="pick-detail">
                           {TRAITS.map((t) => {
                             const locked = lockedTraits(c, draft, a).includes(t)
                             return (
-                              <button
-                                key={t}
-                                type="button"
-                                className="facet"
-                                disabled={locked}
-                                title={locked ? 'Already raised in this tier' : undefined}
-                                aria-pressed={!!a.traits?.includes(t)}
-                                onClick={() => setAdv(i, { traits: toggle(a.traits, t) })}
-                              >
-                                {cap(t)} {signed(now.traits[t]?.value ?? 0)}
-                              </button>
+                              <Button native key={t}>
+                                <button
+                                  type="button"
+                                  className="facet"
+                                  disabled={locked}
+                                  title={locked ? 'Already raised in this tier' : undefined}
+                                  aria-pressed={!!a.traits?.includes(t)}
+                                  onClick={() => setAdv(i, { traits: toggle(a.traits, t) })}
+                                >
+                                  {cap(t)} {signed(now.traits[t]?.value ?? 0)}
+                                </button>
+                              </Button>
                             )
                           })}
                         </div>
@@ -242,17 +252,18 @@ export default function LevelUp({ c }: { c: Character }) {
                       {a.kind === 'experiences' && (
                         <div className="pick-detail">
                           {expChoices.map((e) => (
-                            <button
-                              key={e.index}
-                              type="button"
-                              className="facet"
-                              aria-pressed={!!a.experiences?.includes(e.index)}
-                              onClick={() =>
-                                setAdv(i, { experiences: toggle(a.experiences, e.index) })
-                              }
-                            >
-                              {e.name} {signed(e.value)}
-                            </button>
+                            <Button native key={e.index}>
+                              <button
+                                type="button"
+                                className="facet"
+                                aria-pressed={!!a.experiences?.includes(e.index)}
+                                onClick={() =>
+                                  setAdv(i, { experiences: toggle(a.experiences, e.index) })
+                                }
+                              >
+                                {e.name} {signed(e.value)}
+                              </button>
+                            </Button>
                           ))}
                         </div>
                       )}
@@ -288,19 +299,21 @@ export default function LevelUp({ c }: { c: Character }) {
                       .filter((o) => o.tier === t)
                       .map((o) => (
                         <li key={o.kind} className={o.blocked ? 'blocked' : undefined}>
-                          <button
-                            type="button"
-                            className="mini"
-                            disabled={!!o.blocked}
-                            onClick={() =>
-                              setDraft((x) => ({
-                                ...x,
-                                advancements: [...x.advancements, { kind: o.kind, tier: o.tier }],
-                              }))
-                            }
-                          >
-                            Take
-                          </button>
+                          <Button native size="sm">
+                            <button
+                              type="button"
+                              className="mini"
+                              disabled={!!o.blocked}
+                              onClick={() =>
+                                setDraft((x) => ({
+                                  ...x,
+                                  advancements: [...x.advancements, { kind: o.kind, tier: o.tier }],
+                                }))
+                              }
+                            >
+                              Take
+                            </button>
+                          </Button>
                           <span className="opt-gain">
                             {ADVANCEMENTS[o.kind].gain}
                             {o.cost === 2 && <i> (uses both picks)</i>}
@@ -325,15 +338,16 @@ export default function LevelUp({ c }: { c: Character }) {
                 {/* biome-ignore lint/a11y/useSemanticElements: a fieldset cannot sit inline in the toolbar */}
                 <span className="facets" role="group" aria-label="Card level">
                   {levels.map((l) => (
-                    <button
-                      key={l}
-                      type="button"
-                      className="facet"
-                      aria-pressed={shownLevel === l}
-                      onClick={() => setCardLevel(l)}
-                    >
-                      Level {l}
-                    </button>
+                    <Button native key={l}>
+                      <button
+                        type="button"
+                        className="facet"
+                        aria-pressed={shownLevel === l}
+                        onClick={() => setCardLevel(l)}
+                      >
+                        Level {l}
+                      </button>
+                    </Button>
                   ))}
                 </span>
               </div>
@@ -360,30 +374,34 @@ export default function LevelUp({ c }: { c: Character }) {
                     return (
                       <HandCard key={k.slug} card={k} on={isLevel || isExtra}>
                         {!isExtra && (
-                          <button
-                            type="button"
-                            className="mini"
-                            aria-pressed={isLevel}
-                            onClick={() =>
-                              setDraft((x) => ({ ...x, card: isLevel ? null : k.slug }))
-                            }
-                          >
-                            {isLevel ? 'Chosen ✓ level card' : 'Choose as level card'}
-                          </button>
+                          <Button native size="sm">
+                            <button
+                              type="button"
+                              className="mini"
+                              aria-pressed={isLevel}
+                              onClick={() =>
+                                setDraft((x) => ({ ...x, card: isLevel ? null : k.slug }))
+                              }
+                            >
+                              {isLevel ? 'Chosen ✓ level card' : 'Choose as level card'}
+                            </button>
+                          </Button>
                         )}
                         {!isLevel && (mine || open) && (
-                          <button
-                            type="button"
-                            className="mini"
-                            aria-pressed={isExtra}
-                            onClick={() =>
-                              setAdv(draft.advancements.indexOf((mine ?? open) as Advancement), {
-                                card: isExtra ? null : k.slug,
-                              })
-                            }
-                          >
-                            {isExtra ? 'Chosen ✓ additional card' : 'Choose as additional card'}
-                          </button>
+                          <Button native size="sm">
+                            <button
+                              type="button"
+                              className="mini"
+                              aria-pressed={isExtra}
+                              onClick={() =>
+                                setAdv(draft.advancements.indexOf((mine ?? open) as Advancement), {
+                                  card: isExtra ? null : k.slug,
+                                })
+                              }
+                            >
+                              {isExtra ? 'Chosen ✓ additional card' : 'Choose as additional card'}
+                            </button>
+                          </Button>
                         )}
                       </HandCard>
                     )
@@ -453,14 +471,16 @@ export default function LevelUp({ c }: { c: Character }) {
                 <span className="todo-count"> · {problems.length} to do</span>
               )}
             </span>
-            <button
-              type="button"
-              className="strip-btn diff-toggle"
-              aria-expanded={showDiff}
-              onClick={() => setShowDiff(!showDiff)}
-            >
-              {showDiff ? 'Hide' : 'Show'}
-            </button>
+            <Button native>
+              <button
+                type="button"
+                className="strip-btn diff-toggle"
+                aria-expanded={showDiff}
+                onClick={() => setShowDiff(!showDiff)}
+              >
+                {showDiff ? 'Hide' : 'Show'}
+              </button>
+            </Button>
           </div>
           <div className="lvl-sec">
             <table className="diff">
@@ -486,14 +506,16 @@ export default function LevelUp({ c }: { c: Character }) {
                 ))}
               </ul>
             )}
-            <button
-              type="button"
-              className="btn wide"
-              disabled={problems.length > 0}
-              onClick={confirm}
-            >
-              Confirm level {next}
-            </button>
+            <Button native>
+              <button
+                type="button"
+                className="btn wide"
+                disabled={problems.length > 0}
+                onClick={confirm}
+              >
+                Confirm level {next}
+              </button>
+            </Button>
             <div className="lvl-side-foot">
               <a className="mini" href={href.sheet(c.id)}>
                 Cancel
@@ -568,15 +590,16 @@ function MulticlassPick({
       <fieldset className="dice-opts">
         <legend>Class</legend>
         {CLASSES.filter((k) => k.slug !== own).map((k) => (
-          <button
-            key={k.slug}
-            type="button"
-            className="facet"
-            aria-pressed={cls?.slug === k.slug}
-            onClick={() => set({ class: k.slug, domain: null, subclass: null })}
-          >
-            {k.name}
-          </button>
+          <Button native key={k.slug}>
+            <button
+              type="button"
+              className="facet"
+              aria-pressed={cls?.slug === k.slug}
+              onClick={() => set({ class: k.slug, domain: null, subclass: null })}
+            >
+              {k.name}
+            </button>
+          </Button>
         ))}
       </fieldset>
       {cls && (
@@ -585,15 +608,18 @@ function MulticlassPick({
             Domain <small>cards at or below half your level</small>
           </legend>
           {cls.domains.map((x) => (
-            <button
-              key={x}
-              type="button"
-              className="facet"
-              aria-pressed={value?.domain === x}
-              onClick={() => set({ class: cls.slug, domain: x, subclass: value?.subclass ?? null })}
-            >
-              {cap(x)}
-            </button>
+            <Button native key={x}>
+              <button
+                type="button"
+                className="facet"
+                aria-pressed={value?.domain === x}
+                onClick={() =>
+                  set({ class: cls.slug, domain: x, subclass: value?.subclass ?? null })
+                }
+              >
+                {cap(x)}
+              </button>
+            </Button>
           ))}
         </fieldset>
       )}
@@ -603,17 +629,18 @@ function MulticlassPick({
             Subclass <small>you take its foundation card</small>
           </legend>
           {SUBCLASSES.filter((x) => x.class === cls.slug).map((x) => (
-            <button
-              key={x.slug}
-              type="button"
-              className="facet"
-              aria-pressed={sub?.slug === x.slug}
-              onClick={() =>
-                set({ class: cls.slug, domain: value?.domain ?? null, subclass: x.slug })
-              }
-            >
-              {x.name}
-            </button>
+            <Button native key={x.slug}>
+              <button
+                type="button"
+                className="facet"
+                aria-pressed={sub?.slug === x.slug}
+                onClick={() =>
+                  set({ class: cls.slug, domain: value?.domain ?? null, subclass: x.slug })
+                }
+              >
+                {x.name}
+              </button>
+            </Button>
           ))}
         </fieldset>
       )}

@@ -5,6 +5,7 @@
  * card, or the way into one. `CompanionCard` is the companion sheet as one card.
  * The rules are in `wilds.ts`.
  */
+import { Button } from '@srdtown/ui/react/button'
 import { useEffect, useRef, useState } from 'react'
 import { type Character, type Derived, type Play, signed, TRAITS, type Trait } from './character'
 import type { RollAsk } from './Dice'
@@ -59,9 +60,11 @@ export function BeastSlot({
       <h2 className="pane-head">
         Beastform
         {b && (
-          <button type="button" className="stat-label as-link" onClick={() => setPicking(true)}>
-            Change
-          </button>
+          <Button native>
+            <button type="button" className="stat-label as-link" onClick={() => setPicking(true)}>
+              Change
+            </button>
+          </Button>
         )}
       </h2>
       {b && w ? (
@@ -82,28 +85,32 @@ export function BeastSlot({
           shut={shut}
           fold={fold}
           action={
-            <button
-              type="button"
-              className="mini pcard-roll"
-              onClick={() =>
-                roll({
-                  label: `${b.name} attack`,
-                  parts: mod ? [{ label: cap(b.trait), value: mod.value }] : [],
-                  damage: { notation: w.damage, type: typeShort(w.type) },
-                })
-              }
-            >
-              Attack
-            </button>
+            <Button native size="sm">
+              <button
+                type="button"
+                className="mini pcard-roll"
+                onClick={() =>
+                  roll({
+                    label: `${b.name} attack`,
+                    parts: mod ? [{ label: cap(b.trait), value: mod.value }] : [],
+                    damage: { notation: w.damage, type: typeShort(w.type) },
+                  })
+                }
+              >
+                Attack
+              </button>
+            </Button>
           }
           foot={
-            <button
-              type="button"
-              className="mini"
-              onClick={() => play({ beastform: null, beastBase: null, beastTrait: null })}
-            >
-              Drop out of Beastform
-            </button>
+            <Button native size="sm">
+              <button
+                type="button"
+                className="mini"
+                onClick={() => play({ beastform: null, beastBase: null, beastTrait: null })}
+              >
+                Drop out of Beastform
+              </button>
+            </Button>
           }
         >
           <p className="item-line">
@@ -138,9 +145,11 @@ export function BeastSlot({
       ) : (
         <p className="equip-empty">
           In your own form.{' '}
-          <button type="button" className="mini" onClick={() => setPicking(true)}>
-            Transform
-          </button>
+          <Button native size="sm">
+            <button type="button" className="mini" onClick={() => setPicking(true)}>
+              Transform
+            </button>
+          </Button>
         </p>
       )}
       {picking && <BeastPicker c={c} d={d} play={play} close={() => setPicking(false)} />}
@@ -191,35 +200,40 @@ function BeastPicker({
     <dialog className="rest beast-pick" ref={dialog} onClose={close} aria-labelledby="beast-title">
       <header className="rest-head">
         <h2 id="beast-title">{form ? form.name : 'Choose a Beastform'}</h2>
-        <button type="button" className="dice-close" aria-label="Close" onClick={close}>
-          ×
-        </button>
+        <Button native>
+          <button type="button" className="dice-close" aria-label="Close" onClick={close}>
+            ×
+          </button>
+        </Button>
       </header>
       {form ? (
         <div className="rest-body">
-          <button
-            type="button"
-            className="mini back-row"
-            onClick={() => {
-              setSlug(null)
-              setBase(null)
-            }}
-          >
-            ‹ All forms
-          </button>
+          <Button native size="sm">
+            <button
+              type="button"
+              className="mini back-row"
+              onClick={() => {
+                setSlug(null)
+                setBase(null)
+              }}
+            >
+              ‹ All forms
+            </button>
+          </Button>
           {isEvolved(form.slug) && (
             <fieldset className="dice-opts">
               <legend>Built on</legend>
               {basesFor(form.slug).map((x) => (
-                <button
-                  key={x.slug}
-                  type="button"
-                  className="facet"
-                  aria-pressed={base === x.slug}
-                  onClick={() => setBase(x.slug)}
-                >
-                  {x.name}
-                </button>
+                <Button native key={x.slug}>
+                  <button
+                    type="button"
+                    className="facet"
+                    aria-pressed={base === x.slug}
+                    onClick={() => setBase(x.slug)}
+                  >
+                    {x.name}
+                  </button>
+                </Button>
               ))}
             </fieldset>
           )}
@@ -250,42 +264,47 @@ function BeastPicker({
                 Evolution <small>3 Hope: raise one trait by 1 in this form</small>
               </legend>
               {TRAITS.map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  className="facet"
-                  aria-pressed={trait === t}
-                  onClick={() => setTrait(trait === t ? null : t)}
-                >
-                  {cap(t)}
-                </button>
+                <Button native key={t}>
+                  <button
+                    type="button"
+                    className="facet"
+                    aria-pressed={trait === t}
+                    onClick={() => setTrait(trait === t ? null : t)}
+                  >
+                    {cap(t)}
+                  </button>
+                </Button>
               ))}
             </fieldset>
           )}
           <div className="dice-actions">
-            <button
-              type="button"
-              className="btn"
-              disabled={!shape || (byStress?.stress ?? 0) > stressLeft}
-              onClick={() => transform(false)}
-            >
-              Transform: mark {byStress?.stress} Stress
-            </button>
-            {hasEvolution && (
+            <Button native>
               <button
                 type="button"
-                className="btn ghost"
-                disabled={
-                  !shape ||
-                  !trait ||
-                  c.play.hope < (byHope?.hope ?? 0) ||
-                  (byHope?.stress ?? 0) > stressLeft
-                }
-                onClick={() => transform(true)}
+                className="btn"
+                disabled={!shape || (byStress?.stress ?? 0) > stressLeft}
+                onClick={() => transform(false)}
               >
-                Evolution: spend 3 Hope
-                {byHope?.stress ? ` and mark ${byHope.stress} Stress` : ''}
+                Transform: mark {byStress?.stress} Stress
               </button>
+            </Button>
+            {hasEvolution && (
+              <Button native variant="quiet">
+                <button
+                  type="button"
+                  className="btn ghost"
+                  disabled={
+                    !shape ||
+                    !trait ||
+                    c.play.hope < (byHope?.hope ?? 0) ||
+                    (byHope?.stress ?? 0) > stressLeft
+                  }
+                  onClick={() => transform(true)}
+                >
+                  Evolution: spend 3 Hope
+                  {byHope?.stress ? ` and mark ${byHope.stress} Stress` : ''}
+                </button>
+              </Button>
             )}
           </div>
         </div>
@@ -293,24 +312,26 @@ function BeastPicker({
         <ul className="beast-list">
           {forms.map((f) => (
             <li key={f.slug}>
-              <button type="button" onClick={() => setSlug(f.slug)}>
-                <span className="beast-tier">T{f.tier}</span>
-                <span>
-                  <b>{f.name}</b>
-                  <small>{f.examples}</small>
-                </span>
-                <span className="beast-nums">
-                  {f.traitBonus && f.attack ? (
-                    <>
-                      {cap(f.traitBonus.trait)} {signed(f.traitBonus.bonus)} · Evasion{' '}
-                      {signed(f.evasionBonus ?? 0)} · {f.attack.damage}{' '}
-                      {typeShort(f.attack.damageType)}
-                    </>
-                  ) : (
-                    'Builds on a lower form'
-                  )}
-                </span>
-              </button>
+              <Button native>
+                <button type="button" onClick={() => setSlug(f.slug)}>
+                  <span className="beast-tier">T{f.tier}</span>
+                  <span>
+                    <b>{f.name}</b>
+                    <small>{f.examples}</small>
+                  </span>
+                  <span className="beast-nums">
+                    {f.traitBonus && f.attack ? (
+                      <>
+                        {cap(f.traitBonus.trait)} {signed(f.traitBonus.bonus)} · Evasion{' '}
+                        {signed(f.evasionBonus ?? 0)} · {f.attack.damage}{' '}
+                        {typeShort(f.attack.damageType)}
+                      </>
+                    ) : (
+                      'Builds on a lower form'
+                    )}
+                  </span>
+                </button>
+              </Button>
             </li>
           ))}
         </ul>
@@ -353,16 +374,18 @@ export function CompanionCard({
         <h2 className="pane-head">Companion</h2>
         <p className="equip-empty">
           No companion yet.{' '}
-          <button
-            type="button"
-            className="mini"
-            onClick={() => {
-              save({})
-              setEditing(true)
-            }}
-          >
-            Set up your companion
-          </button>
+          <Button native size="sm">
+            <button
+              type="button"
+              className="mini"
+              onClick={() => {
+                save({})
+                setEditing(true)
+              }}
+            >
+              Set up your companion
+            </button>
+          </Button>
         </p>
       </>
     )
@@ -377,9 +400,11 @@ export function CompanionCard({
     <>
       <h2 className="pane-head">
         Companion
-        <button type="button" className="stat-label as-link" onClick={() => setEditing(!editing)}>
-          {editing ? 'Done' : 'Edit'}
-        </button>
+        <Button native>
+          <button type="button" className="stat-label as-link" onClick={() => setEditing(!editing)}>
+            {editing ? 'Done' : 'Edit'}
+          </button>
+        </Button>
       </h2>
       <PlayCard
         className="companion"
@@ -397,21 +422,23 @@ export function CompanionCard({
         shut={shut && !editing}
         fold={fold}
         action={
-          <button
-            type="button"
-            className="mini pcard-roll"
-            disabled={out}
-            onClick={() =>
-              roll({
-                label: `${k.name || 'Companion'}: Spellcast Roll`,
-                parts: spell ? [{ label: `${cap(spell)} (Spellcast)`, value: spellValue }] : [],
-                damage: { notation: damage, type },
-                experiences: s.experiences,
-              })
-            }
-          >
-            Command
-          </button>
+          <Button native size="sm">
+            <button
+              type="button"
+              className="mini pcard-roll"
+              disabled={out}
+              onClick={() =>
+                roll({
+                  label: `${k.name || 'Companion'}: Spellcast Roll`,
+                  parts: spell ? [{ label: `${cap(spell)} (Spellcast)`, value: spellValue }] : [],
+                  damage: { notation: damage, type },
+                  experiences: s.experiences,
+                })
+              }
+            >
+              Command
+            </button>
+          </Button>
         }
       >
         {editing && <CompanionForm k={k} names={s.experiences.length} save={save} />}
@@ -588,14 +615,16 @@ function TrainingList({
                   <option value="range">Range</option>
                 </select>
               )}
-              <button
-                type="button"
-                className="mini"
-                aria-label={`Remove ${TRAINING[t.option].name}`}
-                onClick={() => setTraining(k.training.filter((_, j) => j !== i))}
-              >
-                Remove
-              </button>
+              <Button native size="sm">
+                <button
+                  type="button"
+                  className="mini"
+                  aria-label={`Remove ${TRAINING[t.option].name}`}
+                  onClick={() => setTraining(k.training.filter((_, j) => j !== i))}
+                >
+                  Remove
+                </button>
+              </Button>
             </li>
           ))}
         </ul>
@@ -603,15 +632,16 @@ function TrainingList({
       {toChoose > 0 && (
         <span className="training-add">
           {openTraining(k).map((id) => (
-            <button
-              key={id}
-              type="button"
-              className="facet"
-              title={TRAINING[id].gain}
-              onClick={() => add(id)}
-            >
-              {TRAINING[id].name}
-            </button>
+            <Button native key={id}>
+              <button
+                type="button"
+                className="facet"
+                title={TRAINING[id].gain}
+                onClick={() => add(id)}
+              >
+                {TRAINING[id].name}
+              </button>
+            </Button>
           ))}
         </span>
       )}

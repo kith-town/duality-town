@@ -3,6 +3,7 @@
  * (`projects.ts`). The player starts one with the GM's approval, ticks it by
  * hand, or works on it in a long rest (`Rest.tsx`).
  */
+import { Button } from '@srdtown/ui/react/button'
 import { useState } from 'react'
 import type { Play } from './character'
 import {
@@ -39,16 +40,17 @@ export function ProjectBoxes<P extends Boxed>({ p, set }: { p: P; set?: (p: P) =
     // biome-ignore lint/a11y/useSemanticElements: a fieldset cannot sit inline in a row
     <span className="proj-boxes" role="group" aria-label={label}>
       {boxes.map((i) => (
-        <button
-          key={i}
-          type="button"
-          className="proj-box"
-          aria-pressed={i < done}
-          aria-label={`${p.name}, tick ${i + 1}`}
-          onClick={() => set(withTicked(p, i + 1 === done ? i : i + 1))}
-        >
-          <i className={i < done ? 'on' : ''} />
-        </button>
+        <Button native key={i}>
+          <button
+            type="button"
+            className="proj-box"
+            aria-pressed={i < done}
+            aria-label={`${p.name}, tick ${i + 1}`}
+            onClick={() => set(withTicked(p, i + 1 === done ? i : i + 1))}
+          >
+            <i className={i < done ? 'on' : ''} />
+          </button>
+        </Button>
       ))}
     </span>
   )
@@ -105,18 +107,20 @@ export function Projects({
                   <span className="proj-num" title={leftText(p)}>
                     {isDone(p) ? '✓' : p.value}
                   </span>
-                  <button
-                    type="button"
-                    className="inv-item proj-name"
-                    aria-label={`Edit ${p.name}`}
-                    onClick={() => setEditing(p.id)}
-                  >
-                    <b className="inv-name">{p.name}</b>
-                    <small>
-                      {leftText(p)} · {modeText(p)}
-                    </small>
-                    {p.note && <span className="inv-note">{p.note}</span>}
-                  </button>
+                  <Button native>
+                    <button
+                      type="button"
+                      className="inv-item proj-name"
+                      aria-label={`Edit ${p.name}`}
+                      onClick={() => setEditing(p.id)}
+                    >
+                      <b className="inv-name">{p.name}</b>
+                      <small>
+                        {leftText(p)} · {modeText(p)}
+                      </small>
+                      {p.note && <span className="inv-note">{p.note}</span>}
+                    </button>
+                  </Button>
                   <ProjectBoxes p={p} set={readOnly ? undefined : set} />
                 </li>
               ),
@@ -194,9 +198,11 @@ function ProjectForm({
           onChange={(e) => setName(e.target.value)}
         />
         {!start && (
-          <button type="submit" className="mini" disabled={!ok}>
-            {submit}
-          </button>
+          <Button native size="sm">
+            <button type="submit" className="mini" disabled={!ok}>
+              {submit}
+            </button>
+          </Button>
         )}
       </div>
       {(start || ok) && (
@@ -204,14 +210,16 @@ function ProjectForm({
           <div className="inv-row">
             <span className="inv-count" title="The countdown the GM sets">
               <span className="stat-label">Countdown</span>
-              <button
-                type="button"
-                aria-label="Shorter countdown"
-                disabled={size <= 1}
-                onClick={() => setSize((n) => Math.max(1, n - 1))}
-              >
-                −
-              </button>
+              <Button native>
+                <button
+                  type="button"
+                  aria-label="Shorter countdown"
+                  disabled={size <= 1}
+                  onClick={() => setSize((n) => Math.max(1, n - 1))}
+                >
+                  −
+                </button>
+              </Button>
               <input
                 type="number"
                 inputMode="numeric"
@@ -223,24 +231,28 @@ function ProjectForm({
                   setSize(Math.min(MAX_START, Math.max(1, Number(e.target.value) || 1)))
                 }
               />
+              <Button native>
+                <button
+                  type="button"
+                  aria-label="Longer countdown"
+                  disabled={size >= MAX_START}
+                  onClick={() => setSize((n) => Math.min(MAX_START, n + 1))}
+                >
+                  +
+                </button>
+              </Button>
+            </span>
+            <Button native>
               <button
                 type="button"
-                aria-label="Longer countdown"
-                disabled={size >= MAX_START}
-                onClick={() => setSize((n) => Math.min(MAX_START, n + 1))}
+                className="facet"
+                aria-pressed={roll}
+                title="The GM chooses: each time you work on it, it advances by 1, or you make an action roll"
+                onClick={() => setRoll(!roll)}
               >
-                +
+                Action roll to advance
               </button>
-            </span>
-            <button
-              type="button"
-              className="facet"
-              aria-pressed={roll}
-              title="The GM chooses: each time you work on it, it advances by 1, or you make an action roll"
-              onClick={() => setRoll(!roll)}
-            >
-              Action roll to advance
-            </button>
+            </Button>
           </div>
           <div className="inv-row">
             <input
@@ -257,18 +269,24 @@ function ProjectForm({
       {start && (
         <div className="inv-row inv-actions">
           {onRemove && (
-            <button type="button" className="mini inv-remove" onClick={onRemove}>
-              Remove
-            </button>
+            <Button native size="sm">
+              <button type="button" className="mini inv-remove" onClick={onRemove}>
+                Remove
+              </button>
+            </Button>
           )}
           {onCancel && (
-            <button type="button" className="mini" onClick={onCancel}>
-              Cancel
-            </button>
+            <Button native size="sm">
+              <button type="button" className="mini" onClick={onCancel}>
+                Cancel
+              </button>
+            </Button>
           )}
-          <button type="submit" className="mini" disabled={!ok}>
-            {submit}
-          </button>
+          <Button native size="sm">
+            <button type="submit" className="mini" disabled={!ok}>
+              {submit}
+            </button>
+          </Button>
         </div>
       )}
     </form>

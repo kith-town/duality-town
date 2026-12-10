@@ -5,6 +5,7 @@
  * whole (never cropped) on sunk paper; Replace and Remove sit along its foot.
  * Where a picture is kept is `portrait.ts`'s business.
  */
+import { Button } from '@srdtown/ui/react/button'
 import { useRef, useState } from 'react'
 import { sessionState } from '../lib/auth/session'
 import { captureException } from '../lib/observability'
@@ -55,10 +56,12 @@ export function Artwork({ c, readOnly = false }: { c: Character; readOnly?: bool
           <img src={src} alt={`Artwork of ${name}`} onError={() => setFailed(src)} />
         </div>
       ) : (
-        <button type="button" className="art-frame art-empty" disabled={busy} onClick={choose}>
-          <b>{busy ? 'Saving…' : 'Add artwork'}</b>
-          <small>JPEG, PNG or WebP</small>
-        </button>
+        <Button native>
+          <button type="button" className="art-frame art-empty" disabled={busy} onClick={choose}>
+            <b>{busy ? 'Saving…' : 'Add artwork'}</b>
+            <small>JPEG, PNG or WebP</small>
+          </button>
+        </Button>
       )}
       {c.portrait && !readOnly && (
         <span className="art-actions">
@@ -70,24 +73,28 @@ export function Artwork({ c, readOnly = false }: { c: Character; readOnly?: bool
               This browser
             </span>
           )}
-          <button
-            type="button"
-            className="strip-btn"
-            disabled={busy}
-            onClick={choose}
-            aria-label={`Replace the artwork of ${name}`}
-          >
-            {busy ? 'Saving…' : 'Replace'}
-          </button>
-          <button
-            type="button"
-            className="strip-btn ghost"
-            disabled={busy}
-            onClick={remove}
-            aria-label={`Remove the artwork of ${name}`}
-          >
-            Remove
-          </button>
+          <Button native>
+            <button
+              type="button"
+              className="strip-btn"
+              disabled={busy}
+              onClick={choose}
+              aria-label={`Replace the artwork of ${name}`}
+            >
+              {busy ? 'Saving…' : 'Replace'}
+            </button>
+          </Button>
+          <Button native variant="quiet">
+            <button
+              type="button"
+              className="strip-btn ghost"
+              disabled={busy}
+              onClick={remove}
+              aria-label={`Remove the artwork of ${name}`}
+            >
+              Remove
+            </button>
+          </Button>
         </span>
       )}
       {error && (

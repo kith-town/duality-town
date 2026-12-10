@@ -2,6 +2,7 @@
  * Pieces the campaign screens share: section headers, stat bubbles, the Fear
  * track, stat blocks drawn in the Builder's card frame, countdowns.
  */
+import { Button } from '@srdtown/ui/react/button'
 import type { ReactNode } from 'react'
 import { Calc, Md, PlayCard, Track } from '../builder/marks'
 import { clampFear, MAX_FEAR } from './campaign'
@@ -83,22 +84,26 @@ export function FearTrack({
       />
       {onChange && (
         <span className="fear-btns">
-          <button
-            type="button"
-            className="mini"
-            onClick={() => onChange(clampFear(value - 1))}
-            aria-label="Spend a Fear"
-          >
-            −1
-          </button>
-          <button
-            type="button"
-            className="mini"
-            onClick={() => onChange(clampFear(value + 1))}
-            aria-label="Gain a Fear"
-          >
-            +1
-          </button>
+          <Button native size="sm">
+            <button
+              type="button"
+              className="mini"
+              onClick={() => onChange(clampFear(value - 1))}
+              aria-label="Spend a Fear"
+            >
+              −1
+            </button>
+          </Button>
+          <Button native size="sm">
+            <button
+              type="button"
+              className="mini"
+              onClick={() => onChange(clampFear(value + 1))}
+              aria-label="Gain a Fear"
+            >
+              +1
+            </button>
+          </Button>
         </span>
       )}
     </div>
@@ -296,26 +301,30 @@ export function CountdownRow({
           ))}
         </span>
         <span className="cd-tools">
-          <button
-            type="button"
-            className="cd-tool"
-            onClick={() => onChange({ ...c, value: c.start })}
-            disabled={c.value === c.start}
-            aria-label={`Reset ${c.name}`}
-            title="Reset to the start"
-          >
-            ↺
-          </button>
-          {onRemove && (
+          <Button native>
             <button
               type="button"
               className="cd-tool"
-              onClick={onRemove}
-              aria-label={`Remove ${c.name}`}
-              title="Remove"
+              onClick={() => onChange({ ...c, value: c.start })}
+              disabled={c.value === c.start}
+              aria-label={`Reset ${c.name}`}
+              title="Reset to the start"
             >
-              ×
+              ↺
             </button>
+          </Button>
+          {onRemove && (
+            <Button native>
+              <button
+                type="button"
+                className="cd-tool"
+                onClick={onRemove}
+                aria-label={`Remove ${c.name}`}
+                title="Remove"
+              >
+                ×
+              </button>
+            </Button>
           )}
         </span>
       </div>
@@ -324,28 +333,31 @@ export function CountdownRow({
           ROLL_RESULTS.map((r) => {
             const n = dynamicTicks(c.kind as 'progress' | 'consequence', r.key as RollResult)
             return (
-              <button
-                key={r.key}
-                type="button"
-                className="mini"
-                disabled={n === 0 || c.value === 0}
-                title={n ? `Tick down ${n}` : 'No advancement'}
-                onClick={() => onChange(tick(c, n))}
-              >
-                {r.label}
-                {n ? <small> −{n}</small> : null}
-              </button>
+              <Button native size="sm" key={r.key}>
+                <button
+                  type="button"
+                  className="mini"
+                  disabled={n === 0 || c.value === 0}
+                  title={n ? `Tick down ${n}` : 'No advancement'}
+                  onClick={() => onChange(tick(c, n))}
+                >
+                  {r.label}
+                  {n ? <small> −{n}</small> : null}
+                </button>
+              </Button>
             )
           })
         ) : (
-          <button
-            type="button"
-            className="mini"
-            disabled={c.value === 0}
-            onClick={() => onChange(tick(c))}
-          >
-            {c.kind === 'long-term' ? 'Rest taken' : 'Action roll'} <small>−1</small>
-          </button>
+          <Button native size="sm">
+            <button
+              type="button"
+              className="mini"
+              disabled={c.value === 0}
+              onClick={() => onChange(tick(c))}
+            >
+              {c.kind === 'long-term' ? 'Rest taken' : 'Action roll'} <small>−1</small>
+            </button>
+          </Button>
         )}
       </div>
     </div>

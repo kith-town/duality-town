@@ -11,6 +11,7 @@
  * the Builder's own store and sends it to the room after every change.
  */
 
+import { Button } from '@srdtown/ui/react/button'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { type Character, derive, upgrade } from '../builder/character'
 import { seatCharacters } from '../builder/party'
@@ -155,9 +156,11 @@ export function InvitePlayers({ c }: { c: Campaign }) {
   if (session.status === 'signedOut')
     return (
       <p className="live-line">
-        <button type="button" className="linkish" onClick={signIn}>
-          Sign in with Discord
-        </button>{' '}
+        <Button native>
+          <button type="button" className="linkish" onClick={signIn}>
+            Sign in with Discord
+          </button>
+        </Button>{' '}
         to invite players: they join from their own accounts and bring their characters.
       </p>
     )
@@ -166,14 +169,16 @@ export function InvitePlayers({ c }: { c: Campaign }) {
   if (!info)
     return (
       <div className="live">
-        <button
-          type="button"
-          className="btn gold"
-          disabled={busy}
-          onClick={() => run(() => openTable(c))}
-        >
-          Invite players
-        </button>
+        <Button native variant="primary">
+          <button
+            type="button"
+            className="btn gold"
+            disabled={busy}
+            onClick={() => run(() => openTable(c))}
+          >
+            Invite players
+          </button>
+        </Button>
         <p className="live-line">
           Get a link to send your players. They join with their own account, bring a character, and
           see the party, Fear and countdowns as you change them.
@@ -198,38 +203,44 @@ export function InvitePlayers({ c }: { c: Campaign }) {
       </p>
       <div className="live-invite">
         <input readOnly value={link} aria-label="Invite link" onFocus={(e) => e.target.select()} />
-        <button
-          type="button"
-          className="mini"
-          onClick={() =>
-            void navigator.clipboard?.writeText(link).then(() => {
-              setCopied(true)
-              setTimeout(() => setCopied(false), 1500)
-            })
-          }
-        >
-          {copied ? 'Copied' : 'Copy invite'}
-        </button>
+        <Button native size="sm">
+          <button
+            type="button"
+            className="mini"
+            onClick={() =>
+              void navigator.clipboard?.writeText(link).then(() => {
+                setCopied(true)
+                setTimeout(() => setCopied(false), 1500)
+              })
+            }
+          >
+            {copied ? 'Copied' : 'Copy invite'}
+          </button>
+        </Button>
       </div>
       <div className="live-actions">
-        <button
-          type="button"
-          className="mini"
-          disabled={busy}
-          title="The old link stops working; players who joined stay"
-          onClick={() => run(() => newInvite(info.id))}
-        >
-          New link
-        </button>
-        {status === 'ended' && (
+        <Button native size="sm">
           <button
             type="button"
             className="mini"
             disabled={busy}
-            onClick={() => run(() => openTable(c))}
+            title="The old link stops working; players who joined stay"
+            onClick={() => run(() => newInvite(info.id))}
           >
-            Reconnect
+            New link
           </button>
+        </Button>
+        {status === 'ended' && (
+          <Button native size="sm">
+            <button
+              type="button"
+              className="mini"
+              disabled={busy}
+              onClick={() => run(() => openTable(c))}
+            >
+              Reconnect
+            </button>
+          </Button>
         )}
       </div>
       {error && <p className="live-error">{error}</p>}
@@ -265,15 +276,17 @@ export function StartSession({ c }: { c: Campaign }) {
   }
   return (
     <div className="live-actions start-session">
-      <button
-        type="button"
-        className="btn"
-        disabled={status !== 'live'}
-        title="Refreshes once-per-session uses on every player's sheet"
-        onClick={start}
-      >
-        Start a new session
-      </button>
+      <Button native>
+        <button
+          type="button"
+          className="btn"
+          disabled={status !== 'live'}
+          title="Refreshes once-per-session uses on every player's sheet"
+          onClick={start}
+        >
+          Start a new session
+        </button>
+      </Button>
       {said && (
         <span className="live-line" role="status">
           {said}
@@ -402,9 +415,11 @@ export function JoinView({ invite }: { invite: string }) {
             Your GM invited you to their campaign. Sign in to join, then bring a character from the
             Builder.
           </p>
-          <button type="button" className="btn gold" onClick={signIn}>
-            Sign in with Discord
-          </button>
+          <Button native variant="primary">
+            <button type="button" className="btn gold" onClick={signIn}>
+              Sign in with Discord
+            </button>
+          </Button>
         </>
       ) : error ? (
         <p>
@@ -448,9 +463,11 @@ export function TableView({ id }: { id: string }) {
       <div className="camp-missing">
         <h1>Campaign</h1>
         <p>Sign in to play in this campaign.</p>
-        <button type="button" className="btn gold" onClick={signIn}>
-          Sign in with Discord
-        </button>
+        <Button native variant="primary">
+          <button type="button" className="btn gold" onClick={signIn}>
+            Sign in with Discord
+          </button>
+        </Button>
       </div>
     )
   if (state.status === 'ended' || state.status === 'refused' || (table && table.you.role === 'gm'))
@@ -605,23 +622,27 @@ function LeaveButton({ id }: { id: string }) {
   const [confirm, setConfirm] = useState(false)
   if (!confirm)
     return (
-      <button type="button" className="mini" onClick={() => setConfirm(true)}>
-        Leave campaign
-      </button>
+      <Button native size="sm">
+        <button type="button" className="mini" onClick={() => setConfirm(true)}>
+          Leave campaign
+        </button>
+      </Button>
     )
   return (
-    <button
-      type="button"
-      className="mini danger"
-      onClick={() =>
-        void closeTable(id).then(() => {
-          // The character no longer plays by this campaign's rules.
-          for (const c of allCharacters()) if (c.campaign?.table === id) stamp(c.id, null)
-          navigate(href.list)
-        })
-      }
-    >
-      Leave for good
-    </button>
+    <Button native size="sm" variant="danger">
+      <button
+        type="button"
+        className="mini danger"
+        onClick={() =>
+          void closeTable(id).then(() => {
+            // The character no longer plays by this campaign's rules.
+            for (const c of allCharacters()) if (c.campaign?.table === id) stamp(c.id, null)
+            navigate(href.list)
+          })
+        }
+      >
+        Leave for good
+      </button>
+    </Button>
   )
 }

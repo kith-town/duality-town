@@ -8,6 +8,7 @@
  * `server/appPage.ts`). A private character (`Character.private`) is read by
  * nobody else.
  */
+import { Button } from '@srdtown/ui/react/button'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
 import type { Character } from './character'
@@ -57,9 +58,11 @@ export function ShareDialog({ c, close }: { c: Character; close: () => void }) {
     <dialog className="rest share" ref={dialog} onClose={close} aria-labelledby="share-title">
       <header className="rest-head">
         <h2 id="share-title">Print and share</h2>
-        <button type="button" className="dice-close" aria-label="Close" onClick={close}>
-          ×
-        </button>
+        <Button native>
+          <button type="button" className="dice-close" aria-label="Close" onClick={close}>
+            ×
+          </button>
+        </Button>
       </header>
       <div className="rest-body">
         <p className="rest-sub">Print</p>
@@ -68,17 +71,19 @@ export function ShareDialog({ c, close }: { c: Character; close: () => void }) {
           Leave Hit Points, Stress, Armor Slots and Hope empty, to mark in pencil
         </label>
         <div className="share-row">
-          <button
-            type="button"
-            className="btn"
-            onClick={() => {
-              close()
-              // After the dialog has gone, so it is not on the paper.
-              setTimeout(() => printSheet(blank), 50)
-            }}
-          >
-            Print the sheet
-          </button>
+          <Button native>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                close()
+                // After the dialog has gone, so it is not on the paper.
+                setTimeout(() => printSheet(blank), 50)
+              }}
+            >
+              Print the sheet
+            </button>
+          </Button>
           <a className="btn ghost" href={href.cards(c.id)}>
             Print-and-play cards
           </a>
@@ -93,9 +98,11 @@ export function ShareDialog({ c, close }: { c: Character; close: () => void }) {
             aria-label="This sheet's link"
             onFocus={(e) => e.currentTarget.select()}
           />
-          <button type="button" className="btn" onClick={() => copy(url)}>
-            {copied ? 'Copied' : 'Copy'}
-          </button>
+          <Button native>
+            <button type="button" className="btn" onClick={() => copy(url)}>
+              {copied ? 'Copied' : 'Copy'}
+            </button>
+          </Button>
         </div>
         <label className="share-check">
           <input
@@ -119,9 +126,11 @@ export function ShareDialog({ c, close }: { c: Character; close: () => void }) {
         ) : (
           <p className="hint">
             Others can open it once the sheet is saved to your account.{' '}
-            <button type="button" className="linkish" onClick={signIn}>
-              Sign in with Discord
-            </button>
+            <Button native>
+              <button type="button" className="linkish" onClick={signIn}>
+                Sign in with Discord
+              </button>
+            </Button>
           </p>
         )}
         {error && (

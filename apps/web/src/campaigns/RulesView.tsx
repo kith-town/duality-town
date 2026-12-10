@@ -4,6 +4,7 @@
  * picker and the editor are at `/campaigns/g/<id>/rules/`. Rules reach the sheets of
  * the campaign's characters through its table (`LiveTable.tsx`, `table/seat.ts`).
  */
+import { Button } from '@srdtown/ui/react/button'
 import { useEffect, useRef } from 'react'
 import type { Campaign } from './campaign'
 import { uid } from './campaign'
@@ -190,16 +191,21 @@ function HomebrewRules({ c }: { c: Campaign }) {
                 aria-label="Rule name"
                 onChange={(e) => put(h.id, (x) => ({ ...x, name: e.target.value }))}
               />
-              <button
-                type="button"
-                className="x"
-                aria-label={`Delete ${h.name || 'this rule'}`}
-                onClick={() =>
-                  setRules(c, (r) => ({ ...r, homebrew: r.homebrew.filter((x) => x.id !== h.id) }))
-                }
-              >
-                ×
-              </button>
+              <Button native size="sm">
+                <button
+                  type="button"
+                  className="x"
+                  aria-label={`Delete ${h.name || 'this rule'}`}
+                  onClick={() =>
+                    setRules(c, (r) => ({
+                      ...r,
+                      homebrew: r.homebrew.filter((x) => x.id !== h.id),
+                    }))
+                  }
+                >
+                  ×
+                </button>
+              </Button>
             </div>
             <textarea
               value={h.text}
@@ -252,39 +258,48 @@ function HomebrewRules({ c }: { c: Campaign }) {
                     }
                   />
                 )}
-                <button
-                  type="button"
-                  className="x"
-                  aria-label={`Remove ${t.name || 'this tracker'}`}
-                  onClick={() =>
-                    put(h.id, (x) => ({ ...x, trackers: x.trackers.filter((y) => y.id !== t.id) }))
-                  }
-                >
-                  ×
-                </button>
+                <Button native size="sm">
+                  <button
+                    type="button"
+                    className="x"
+                    aria-label={`Remove ${t.name || 'this tracker'}`}
+                    onClick={() =>
+                      put(h.id, (x) => ({
+                        ...x,
+                        trackers: x.trackers.filter((y) => y.id !== t.id),
+                      }))
+                    }
+                  >
+                    ×
+                  </button>
+                </Button>
               </div>
             ))}
             {h.trackers.length < MAX_TRACKERS && (
-              <button
-                type="button"
-                className="mini"
-                onClick={() =>
-                  put(h.id, (x) => ({
-                    ...x,
-                    trackers: [...x.trackers, { id: uid(), name: '', kind: 'counter', max: 0 }],
-                  }))
-                }
-              >
-                Add something sheets track
-              </button>
+              <Button native size="sm">
+                <button
+                  type="button"
+                  className="mini"
+                  onClick={() =>
+                    put(h.id, (x) => ({
+                      ...x,
+                      trackers: [...x.trackers, { id: uid(), name: '', kind: 'counter', max: 0 }],
+                    }))
+                  }
+                >
+                  Add something sheets track
+                </button>
+              </Button>
             )}
           </article>
         )
       })}
       {list.length < MAX_HOMEBREW_RULES && (
-        <button type="button" className="camp-empty" onClick={add}>
-          Write a rule
-        </button>
+        <Button native>
+          <button type="button" className="camp-empty" onClick={add}>
+            Write a rule
+          </button>
+        </Button>
       )}
       <p className="hb-private">
         Your rules stay private: only you and your players see them, on the campaign and on its

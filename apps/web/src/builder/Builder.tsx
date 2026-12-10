@@ -6,6 +6,7 @@
  * follows the pointer and keeps its size. A rail lists the pages with what was
  * chosen on each. Nothing is gated: any page can be opened in any order.
  */
+import { Button } from '@srdtown/ui/react/button'
 import {
   createContext,
   type ReactNode,
@@ -330,9 +331,11 @@ function Chooser() {
   const { choose, status } = useContext(Choice)
   if (choose)
     return (
-      <button type="button" className="btn wz-select" onClick={choose.run}>
-        {choose.label}
-      </button>
+      <Button native>
+        <button type="button" className="btn wz-select" onClick={choose.run}>
+          {choose.label}
+        </button>
+      </Button>
     )
   if (status === 'chosen')
     return (
@@ -413,14 +416,16 @@ function PageFrame({
             {title}
           </h2>
           {viewing ? (
-            <button
-              type="button"
-              className="btn ghost wz-back"
-              ref={back}
-              onClick={() => shut?.(null)}
-            >
-              ‹ Back<span className="long">to the list</span>
-            </button>
+            <Button native variant="quiet">
+              <button
+                type="button"
+                className="btn ghost wz-back"
+                ref={back}
+                onClick={() => shut?.(null)}
+              >
+                ‹ Back<span className="long">to the list</span>
+              </button>
+            </Button>
           ) : (
             <>
               <p className="wz-rule">{rule}</p>
@@ -627,20 +632,22 @@ function Matrix({
         >
           <div className="mx-c c-name">
             {row.onPick ? (
-              <button
-                type="button"
-                className="mx-pick"
-                aria-pressed={row.state === 'on' ? true : row.state === 'part' ? 'mixed' : false}
-                aria-disabled={row.disabled}
-                disabled={row.disabled}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  act(row)?.()
-                }}
-              >
-                <Mark kind="hope" on={!!row.state} />
-                <span className="mx-name">{row.cells[0]}</span>
-              </button>
+              <Button native>
+                <button
+                  type="button"
+                  className="mx-pick"
+                  aria-pressed={row.state === 'on' ? true : row.state === 'part' ? 'mixed' : false}
+                  aria-disabled={row.disabled}
+                  disabled={row.disabled}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    act(row)?.()
+                  }}
+                >
+                  <Mark kind="hope" on={!!row.state} />
+                  <span className="mx-name">{row.cells[0]}</span>
+                </button>
+              </Button>
             ) : (
               <span className="mx-pick">
                 {row.lead}
@@ -677,19 +684,21 @@ function CellPick({
   children: ReactNode
 }) {
   return (
-    <button
-      type="button"
-      className={`mx-cell${className ? ` ${className}` : ''}`}
-      aria-pressed={on}
-      disabled={disabled}
-      onClick={(e) => {
-        e.stopPropagation()
-        onPick()
-      }}
-    >
-      {label && <span className="sr">{label}: </span>}
-      {children}
-    </button>
+    <Button native>
+      <button
+        type="button"
+        className={`mx-cell${className ? ` ${className}` : ''}`}
+        aria-pressed={on}
+        disabled={disabled}
+        onClick={(e) => {
+          e.stopPropagation()
+          onPick()
+        }}
+      >
+        {label && <span className="sr">{label}: </span>}
+        {children}
+      </button>
+    </Button>
   )
 }
 
@@ -715,22 +724,26 @@ function Density() {
   return (
     // biome-ignore lint/a11y/useSemanticElements: a fieldset cannot sit inline in the toolbar
     <span className="facets" role="group" aria-label="Rules text in the rows">
-      <button
-        type="button"
-        className="facet"
-        aria-pressed={f.dense}
-        onClick={() => f.setDense(true)}
-      >
-        Short
-      </button>
-      <button
-        type="button"
-        className="facet"
-        aria-pressed={!f.dense}
-        onClick={() => f.setDense(false)}
-      >
-        Full text
-      </button>
+      <Button native>
+        <button
+          type="button"
+          className="facet"
+          aria-pressed={f.dense}
+          onClick={() => f.setDense(true)}
+        >
+          Short
+        </button>
+      </Button>
+      <Button native>
+        <button
+          type="button"
+          className="facet"
+          aria-pressed={!f.dense}
+          onClick={() => f.setDense(false)}
+        >
+          Full text
+        </button>
+      </Button>
     </span>
   )
 }
@@ -892,26 +905,30 @@ export default function Builder({
           <>
             <span>{toast.text}</span>
             {toast.undo && (
+              <Button native size="sm">
+                <button
+                  type="button"
+                  className="mini"
+                  onClick={() => {
+                    const fields = toast.undo
+                    updateCharacter(c.id, (x) => ({ ...x, ...fields }))
+                    setToast(null)
+                  }}
+                >
+                  Undo
+                </button>
+              </Button>
+            )}
+            <Button native>
               <button
                 type="button"
-                className="mini"
-                onClick={() => {
-                  const fields = toast.undo
-                  updateCharacter(c.id, (x) => ({ ...x, ...fields }))
-                  setToast(null)
-                }}
+                className="wz-toast-x"
+                aria-label="Dismiss"
+                onClick={() => setToast(null)}
               >
-                Undo
+                ×
               </button>
-            )}
-            <button
-              type="button"
-              className="wz-toast-x"
-              aria-label="Dismiss"
-              onClick={() => setToast(null)}
-            >
-              ×
-            </button>
+            </Button>
           </>
         )}
       </div>
@@ -1167,14 +1184,16 @@ function ClassStep({ c, d, set: _set }: StepProps) {
                     page={s.source.page}
                     on={on}
                     foot={
-                      <button
-                        type="button"
-                        className={on ? 'mini on' : 'mini'}
-                        aria-pressed={on}
-                        onClick={() => take(cls.slug, s.slug)}
-                      >
-                        {on ? 'Selected ✓' : `Select ${s.name}`}
-                      </button>
+                      <Button native>
+                        <button
+                          type="button"
+                          className={on ? 'mini on' : 'mini'}
+                          aria-pressed={on}
+                          onClick={() => take(cls.slug, s.slug)}
+                        >
+                          {on ? 'Selected ✓' : `Select ${s.name}`}
+                        </button>
+                      </Button>
                     }
                   >
                     <p className="flavour">{s.description}</p>
@@ -1341,22 +1360,26 @@ function AncestryStep({ c, d, set }: StepProps) {
               page={shown.source.page}
               foot={
                 <>
-                  <button
-                    type="button"
-                    className={firstOf === shown.slug ? 'mini on' : 'mini'}
-                    aria-pressed={firstOf === shown.slug}
-                    onClick={() => takeFirst(shown.slug)}
-                  >
-                    First only
-                  </button>
-                  <button
-                    type="button"
-                    className={secondOf === shown.slug ? 'mini on' : 'mini'}
-                    aria-pressed={secondOf === shown.slug}
-                    onClick={() => takeSecond(shown.slug)}
-                  >
-                    Second only
-                  </button>
+                  <Button native>
+                    <button
+                      type="button"
+                      className={firstOf === shown.slug ? 'mini on' : 'mini'}
+                      aria-pressed={firstOf === shown.slug}
+                      onClick={() => takeFirst(shown.slug)}
+                    >
+                      First only
+                    </button>
+                  </Button>
+                  <Button native>
+                    <button
+                      type="button"
+                      className={secondOf === shown.slug ? 'mini on' : 'mini'}
+                      aria-pressed={secondOf === shown.slug}
+                      onClick={() => takeSecond(shown.slug)}
+                    >
+                      Second only
+                    </button>
+                  </Button>
                   <Chooser />
                 </>
               }
@@ -1526,15 +1549,16 @@ function TransformationStep({ c, set }: StepProps) {
                   <div className="skin-deep">
                     {heritage.map((x, i) =>
                       x ? (
-                        <button
-                          key={x.name}
-                          type="button"
-                          className="mini"
-                          aria-pressed={(c.skinDeep ?? 0) === i}
-                          onClick={() => set((y) => ({ ...y, skinDeep: i }))}
-                        >
-                          {x.name}
-                        </button>
+                        <Button native size="sm" key={x.name}>
+                          <button
+                            type="button"
+                            className="mini"
+                            aria-pressed={(c.skinDeep ?? 0) === i}
+                            onClick={() => set((y) => ({ ...y, skinDeep: i }))}
+                          >
+                            {x.name}
+                          </button>
+                        </Button>
                       ) : null,
                     )}
                   </div>
@@ -1694,31 +1718,35 @@ function TraitsStep({ c, d, set, traitNotes }: StepProps & { traitNotes: Record<
       rule="Give each trait one value. Picking a value another trait holds swaps the two."
       tools={
         <>
-          <button
-            type="button"
-            className="btn wz-suggest"
-            aria-pressed={matches}
-            onClick={() => matches || apply()}
-          >
-            {matches ? 'Suggested ✓' : 'Use suggested'}
-          </button>
-          <button
-            type="button"
-            className="mini"
-            aria-disabled={blank}
-            onClick={() =>
-              blank ||
-              f?.act(
-                (x) => ({
-                  ...x,
-                  traits: Object.fromEntries(TRAITS.map((t) => [t, null])) as Character['traits'],
-                }),
-                () => 'Traits cleared.',
-              )
-            }
-          >
-            Clear
-          </button>
+          <Button native>
+            <button
+              type="button"
+              className="btn wz-suggest"
+              aria-pressed={matches}
+              onClick={() => matches || apply()}
+            >
+              {matches ? 'Suggested ✓' : 'Use suggested'}
+            </button>
+          </Button>
+          <Button native size="sm">
+            <button
+              type="button"
+              className="mini"
+              aria-disabled={blank}
+              onClick={() =>
+                blank ||
+                f?.act(
+                  (x) => ({
+                    ...x,
+                    traits: Object.fromEntries(TRAITS.map((t) => [t, null])) as Character['traits'],
+                  }),
+                  () => 'Traits cleared.',
+                )
+              }
+            >
+              Clear
+            </button>
+          </Button>
           <Density />
         </>
       }
@@ -1812,15 +1840,16 @@ function Facets<T extends string>({
     // biome-ignore lint/a11y/useSemanticElements: a fieldset cannot sit inline in the toolbar
     <span className="facets" role="group" aria-label={label}>
       {options.map(([v, text]) => (
-        <button
-          key={v}
-          type="button"
-          className="facet"
-          aria-pressed={value === v}
-          onClick={() => onChange(value === v ? null : v)}
-        >
-          {text}
-        </button>
+        <Button native key={v}>
+          <button
+            type="button"
+            className="facet"
+            aria-pressed={value === v}
+            onClick={() => onChange(value === v ? null : v)}
+          >
+            {text}
+          </button>
+        </Button>
       ))}
     </span>
   )
@@ -1998,9 +2027,11 @@ function WeaponStep({ c, d, set, slot }: StepProps & { slot: 'primary' | 'second
                     {signed(c.traits[behind] ?? 0)}. The suggested spread would make it{' '}
                     {signed(sug.traits[behind])}.
                   </p>
-                  <button type="button" className="mini" onClick={apply}>
-                    Use suggested traits
-                  </button>
+                  <Button native size="sm">
+                    <button type="button" className="mini" onClick={apply}>
+                      Use suggested traits
+                    </button>
+                  </Button>
                 </div>
               ) : undefined
             }
@@ -2295,15 +2326,17 @@ function ExperiencesStep({ c, d, set, examples }: StepProps & { examples: Exampl
               onChange={(e) => write(i, e.target.value)}
             />
             {clank && (
-              <button
-                type="button"
-                className="facet"
-                aria-pressed={c.boostedExperience === i}
-                title="Clank, Purposeful Design: one Experience gains a permanent +1"
-                onClick={() => set((x) => ({ ...x, boostedExperience: i }))}
-              >
-                +1 Purposeful Design
-              </button>
+              <Button native>
+                <button
+                  type="button"
+                  className="facet"
+                  aria-pressed={c.boostedExperience === i}
+                  title="Clank, Purposeful Design: one Experience gains a permanent +1"
+                  onClick={() => set((x) => ({ ...x, boostedExperience: i }))}
+                >
+                  +1 Purposeful Design
+                </button>
+              </Button>
             )}
           </label>
         ))}
@@ -2319,16 +2352,17 @@ function ExperiencesStep({ c, d, set, examples }: StepProps & { examples: Exampl
             {/* biome-ignore lint/a11y/noStaticElementInteractions: the arrows move between this group's buttons */}
             <dd onKeyDown={arrowKeys}>
               {g.items.map((item, n) => (
-                <button
-                  key={item}
-                  type="button"
-                  className="example"
-                  tabIndex={n === 0 ? 0 : -1}
-                  aria-pressed={c.experiences.includes(item)}
-                  onClick={() => fill(item)}
-                >
-                  {item}
-                </button>
+                <Button native key={item}>
+                  <button
+                    type="button"
+                    className="example"
+                    tabIndex={n === 0 ? 0 : -1}
+                    aria-pressed={c.experiences.includes(item)}
+                    onClick={() => fill(item)}
+                  >
+                    {item}
+                  </button>
+                </Button>
               ))}
             </dd>
           </div>

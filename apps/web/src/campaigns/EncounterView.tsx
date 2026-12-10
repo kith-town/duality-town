@@ -3,6 +3,7 @@
  * them, pick an environment and a scene's weight, then run it.
  */
 
+import { Button } from '@srdtown/ui/react/button'
 import { useMemo, useState } from 'react'
 import { Calc } from '../builder/marks'
 import { navigate } from '../lib/router'
@@ -121,9 +122,11 @@ export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
             gold={b.left === 0}
           />
         </div>
-        <button type="button" className="btn gold" onClick={run}>
-          {e.status === 'running' ? 'Resume' : 'Run encounter'}
-        </button>
+        <Button native variant="primary">
+          <button type="button" className="btn gold" onClick={run}>
+            {e.status === 'running' ? 'Resume' : 'Run encounter'}
+          </button>
+        </Button>
       </header>
 
       <div className="enc-cols">
@@ -154,16 +157,17 @@ export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
                   ['harder', 'Harder', '+2'],
                 ] as const
               ).map(([k, label, v]) => (
-                <button
-                  key={k}
-                  type="button"
-                  aria-pressed={e.choices.pace === k}
-                  className={e.choices.pace === k ? 'on' : ''}
-                  onClick={() => patch({ choices: { ...e.choices, pace: k } })}
-                >
-                  {label}
-                  {v && <small> {v}</small>}
-                </button>
+                <Button native key={k}>
+                  <button
+                    type="button"
+                    aria-pressed={e.choices.pace === k}
+                    className={e.choices.pace === k ? 'on' : ''}
+                    onClick={() => patch({ choices: { ...e.choices, pace: k } })}
+                  >
+                    {label}
+                    {v && <small> {v}</small>}
+                  </button>
+                </Button>
               ))}
             </div>
             <label className="adj-row">
@@ -217,25 +221,29 @@ export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
                     {p.tier !== e.tier && <small> T{p.tier}</small>}
                   </a>
                   <span className="rl-count">
-                    <button
-                      type="button"
-                      className="x"
-                      aria-label={`One fewer ${p.a.name}`}
-                      onClick={() =>
-                        setCount(p.slug, p.count - (p.type === 'Minion' ? e.partySize : 1))
-                      }
-                    >
-                      −
-                    </button>
+                    <Button native size="sm">
+                      <button
+                        type="button"
+                        className="x"
+                        aria-label={`One fewer ${p.a.name}`}
+                        onClick={() =>
+                          setCount(p.slug, p.count - (p.type === 'Minion' ? e.partySize : 1))
+                        }
+                      >
+                        −
+                      </button>
+                    </Button>
                     <b>{p.count}</b>
-                    <button
-                      type="button"
-                      className="x"
-                      aria-label={`One more ${p.a.name}`}
-                      onClick={() => add(p.a)}
-                    >
-                      +
-                    </button>
+                    <Button native size="sm">
+                      <button
+                        type="button"
+                        className="x"
+                        aria-label={`One more ${p.a.name}`}
+                        onClick={() => add(p.a)}
+                      >
+                        +
+                      </button>
+                    </Button>
                   </span>
                   <Calc
                     className="rl-cost"
@@ -270,16 +278,17 @@ export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
           </Head>
           <div className="seg wrap">
             {INTENSITY.map((i) => (
-              <button
-                key={i.key}
-                type="button"
-                aria-pressed={e.intensity === i.key}
-                className={e.intensity === i.key ? 'on' : ''}
-                onClick={() => patch({ intensity: i.key })}
-                title={`Spend ${i.fear} Fear (SRD p.88)`}
-              >
-                {i.label}
-              </button>
+              <Button native key={i.key}>
+                <button
+                  type="button"
+                  aria-pressed={e.intensity === i.key}
+                  className={e.intensity === i.key ? 'on' : ''}
+                  onClick={() => patch({ intensity: i.key })}
+                  title={`Spend ${i.fear} Fear (SRD p.88)`}
+                >
+                  {i.label}
+                </button>
+              </Button>
             ))}
           </div>
 
@@ -349,22 +358,26 @@ function Stepper({
         {sub && <small>{sub}</small>}
       </span>
       <span className="step-btns">
-        <button
-          type="button"
-          aria-label={`More ${label}`}
-          disabled={value >= max}
-          onClick={() => onChange(value + 1)}
-        >
-          ▴
-        </button>
-        <button
-          type="button"
-          aria-label={`Fewer ${label}`}
-          disabled={value <= min}
-          onClick={() => onChange(value - 1)}
-        >
-          ▾
-        </button>
+        <Button native>
+          <button
+            type="button"
+            aria-label={`More ${label}`}
+            disabled={value >= max}
+            onClick={() => onChange(value + 1)}
+          >
+            ▴
+          </button>
+        </Button>
+        <Button native>
+          <button
+            type="button"
+            aria-label={`Fewer ${label}`}
+            disabled={value <= min}
+            onClick={() => onChange(value - 1)}
+          >
+            ▾
+          </button>
+        </Button>
       </span>
     </div>
   )
@@ -428,46 +441,49 @@ function Browser({ c, e, onAdd }: { c: Campaign; e: Encounter; onAdd: (a: Advers
                 ['homebrew', 'Homebrew'],
               ] as const
             ).map(([k, label]) => (
-              <button
-                key={k}
-                type="button"
-                aria-pressed={from === k}
-                className={from === k ? 'on' : ''}
-                onClick={() => setFrom(k)}
-              >
-                {label}
-              </button>
+              <Button native key={k}>
+                <button
+                  type="button"
+                  aria-pressed={from === k}
+                  className={from === k ? 'on' : ''}
+                  onClick={() => setFrom(k)}
+                >
+                  {label}
+                </button>
+              </Button>
             ))}
           </div>
         )}
         <div className="seg">
           {(['all', 1, 2, 3, 4] as const).map((t) => (
-            <button
-              key={t}
-              type="button"
-              aria-pressed={tier === t}
-              className={tier === t ? 'on' : ''}
-              onClick={() => setTier(t)}
-            >
-              {t === 'all' ? 'All' : `T${t}`}
-            </button>
+            <Button native key={t}>
+              <button
+                type="button"
+                aria-pressed={tier === t}
+                className={tier === t ? 'on' : ''}
+                onClick={() => setTier(t)}
+              >
+                {t === 'all' ? 'All' : `T${t}`}
+              </button>
+            </Button>
           ))}
         </div>
       </div>
       <div className="type-chips">
         {TYPES.map((t) => (
-          <button
-            key={t}
-            type="button"
-            aria-pressed={types.includes(t)}
-            className={`type-chip${types.includes(t) ? ' on' : ''}`}
-            style={{ '--c': TYPE_COLOR[t] } as React.CSSProperties}
-            title={`${TYPE_NOTES[t]} ${t === 'Minion' ? '1 BP per group the size of the party.' : `${BP_COST[t]} BP each.`}`}
-            onClick={() => toggle(t)}
-          >
-            {t}
-            <small>{BP_COST[t]}</small>
-          </button>
+          <Button native key={t}>
+            <button
+              type="button"
+              aria-pressed={types.includes(t)}
+              className={`type-chip${types.includes(t) ? ' on' : ''}`}
+              style={{ '--c': TYPE_COLOR[t] } as React.CSSProperties}
+              title={`${TYPE_NOTES[t]} ${t === 'Minion' ? '1 BP per group the size of the party.' : `${BP_COST[t]} BP each.`}`}
+              onClick={() => toggle(t)}
+            >
+              {t}
+              <small>{BP_COST[t]}</small>
+            </button>
+          </Button>
         ))}
       </div>
       <div className="adv-list masonry">
@@ -486,28 +502,32 @@ function Browser({ c, e, onAdd }: { c: Campaign; e: Encounter; onAdd: (a: Advers
               ) : undefined
             }
             action={
-              <button
-                type="button"
-                className="pcard-use mini"
-                onClick={() => onAdd(a)}
-                aria-label={`Add ${a.name}`}
-              >
-                {inRoster.get(a.slug) ? `Add · ${inRoster.get(a.slug)}` : 'Add'}
-              </button>
+              <Button native size="sm">
+                <button
+                  type="button"
+                  className="pcard-use mini"
+                  onClick={() => onAdd(a)}
+                  aria-label={`Add ${a.name}`}
+                >
+                  {inRoster.get(a.slug) ? `Add · ${inRoster.get(a.slug)}` : 'Add'}
+                </button>
+              </Button>
             }
           />
         ))}
         {list.length === 0 && <p className="camp-empty static">No adversaries match.</p>}
-        <button
-          type="button"
-          className="camp-empty"
-          onClick={() => {
-            const slug = addHomebrew(c.id, 'adversary', tier === 'all' ? e.tier : tier)
-            navigate(href.homebrew(c.id, slug, e.id))
-          }}
-        >
-          Write your own adversary
-        </button>
+        <Button native>
+          <button
+            type="button"
+            className="camp-empty"
+            onClick={() => {
+              const slug = addHomebrew(c.id, 'adversary', tier === 'all' ? e.tier : tier)
+              navigate(href.homebrew(c.id, slug, e.id))
+            }}
+          >
+            Write your own adversary
+          </button>
+        </Button>
       </div>
     </>
   )

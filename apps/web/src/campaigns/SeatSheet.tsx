@@ -5,6 +5,7 @@
  * the Builder. The GM can suggest a change; the owner applies it to their own
  * sheet or turns it down (`Suggestions`).
  */
+import { Button } from '@srdtown/ui/react/button'
 import { useState, useSyncExternalStore } from 'react'
 import { describeMarks, summarize } from '../builder/changes'
 import { type Character, CONDITIONS, derive, MAX_HOPE, type Play } from '../builder/character'
@@ -71,9 +72,11 @@ export function TableSeatSheet({ table: id, account }: { table: string; account:
       <div className="camp-missing">
         <h1>Campaign</h1>
         <p>Sign in to see the party's sheets.</p>
-        <button type="button" className="btn gold" onClick={signIn}>
-          Sign in with Discord
-        </button>
+        <Button native variant="primary">
+          <button type="button" className="btn gold" onClick={signIn}>
+            Sign in with Discord
+          </button>
+        </Button>
       </div>
     )
   if (status === 'ended' || status === 'refused')
@@ -201,13 +204,15 @@ function Suggest({
               <SuggestionText s={s} c={c} />
               <span className="suggestion-acts">
                 <span className="stat-label">Waiting for the player</span>
-                <button
-                  type="button"
-                  className="mini"
-                  onClick={() => sendTo(tableId, { type: 'resolve', id: s.id })}
-                >
-                  Withdraw
-                </button>
+                <Button native size="sm">
+                  <button
+                    type="button"
+                    className="mini"
+                    onClick={() => sendTo(tableId, { type: 'resolve', id: s.id })}
+                  >
+                    Withdraw
+                  </button>
+                </Button>
               </span>
             </li>
           ))}
@@ -215,16 +220,18 @@ function Suggest({
       )}
       {!draft ? (
         <div className="suggest-start">
-          <button
-            type="button"
-            className="btn gold"
-            onClick={() => {
-              setDraft(draftOf(c))
-              setSent(false)
-            }}
-          >
-            Suggest a change
-          </button>
+          <Button native variant="primary">
+            <button
+              type="button"
+              className="btn gold"
+              onClick={() => {
+                setDraft(draftOf(c))
+                setSent(false)
+              }}
+            >
+              Suggest a change
+            </button>
+          </Button>
           {sent && (
             <span className="live-line" role="status">
               Sent. It waits on their sheet until they apply it or turn it down.
@@ -257,22 +264,23 @@ function Suggest({
             {CONDITIONS.map((x) => {
               const on = draft.conditions.includes(x)
               return (
-                <button
-                  key={x}
-                  type="button"
-                  className="facet"
-                  aria-pressed={on}
-                  onClick={() =>
-                    setDraft({
-                      ...draft,
-                      conditions: on
-                        ? draft.conditions.filter((y) => y !== x)
-                        : [...draft.conditions, x],
-                    })
-                  }
-                >
-                  {x}
-                </button>
+                <Button native key={x}>
+                  <button
+                    type="button"
+                    className="facet"
+                    aria-pressed={on}
+                    onClick={() =>
+                      setDraft({
+                        ...draft,
+                        conditions: on
+                          ? draft.conditions.filter((y) => y !== x)
+                          : [...draft.conditions, x],
+                      })
+                    }
+                  >
+                    {x}
+                  </button>
+                </Button>
               )
             })}
           </span>
@@ -293,32 +301,38 @@ function Suggest({
                     <ProjectBoxes p={p} set={put} />
                     <span className="inv-count" title="The countdown you set for it">
                       <span className="stat-label">Countdown</span>
-                      <button
-                        type="button"
-                        aria-label={`Shorter countdown for ${p.name}`}
-                        disabled={p.start <= 1}
-                        onClick={() => put(resize(p, p.start - 1))}
-                      >
-                        −
-                      </button>
+                      <Button native>
+                        <button
+                          type="button"
+                          aria-label={`Shorter countdown for ${p.name}`}
+                          disabled={p.start <= 1}
+                          onClick={() => put(resize(p, p.start - 1))}
+                        >
+                          −
+                        </button>
+                      </Button>
                       <b className="suggest-size">{p.start}</b>
+                      <Button native>
+                        <button
+                          type="button"
+                          aria-label={`Longer countdown for ${p.name}`}
+                          disabled={p.start >= MAX_START}
+                          onClick={() => put(resize(p, p.start + 1))}
+                        >
+                          +
+                        </button>
+                      </Button>
+                    </span>
+                    <Button native>
                       <button
                         type="button"
-                        aria-label={`Longer countdown for ${p.name}`}
-                        disabled={p.start >= MAX_START}
-                        onClick={() => put(resize(p, p.start + 1))}
+                        className="facet"
+                        aria-pressed={p.roll}
+                        onClick={() => put({ ...p, roll: !p.roll })}
                       >
-                        +
+                        Action roll to advance
                       </button>
-                    </span>
-                    <button
-                      type="button"
-                      className="facet"
-                      aria-pressed={p.roll}
-                      onClick={() => put({ ...p, roll: !p.roll })}
-                    >
-                      Action roll to advance
-                    </button>
+                    </Button>
                   </li>
                 )
               })}
@@ -332,12 +346,16 @@ function Suggest({
             onChange={(e) => setDraft({ ...draft, note: e.target.value })}
           />
           <div className="live-actions">
-            <button type="button" className="btn gold" disabled={!parts} onClick={send}>
-              Send suggestion
-            </button>
-            <button type="button" className="btn ghost" onClick={() => setDraft(null)}>
-              Cancel
-            </button>
+            <Button native variant="primary">
+              <button type="button" className="btn gold" disabled={!parts} onClick={send}>
+                Send suggestion
+              </button>
+            </Button>
+            <Button native variant="quiet">
+              <button type="button" className="btn ghost" onClick={() => setDraft(null)}>
+                Cancel
+              </button>
+            </Button>
           </div>
         </div>
       )}
@@ -413,22 +431,26 @@ export function Suggestions({
             <li key={s.id} className="suggestion">
               <SuggestionText s={s} c={mine ?? assigned} />
               <span className="suggestion-acts">
-                <button
-                  type="button"
-                  className="mini gold"
-                  disabled={changesSheet(s) && !mine}
-                  title={
-                    changesSheet(s) && !mine
-                      ? 'This character is on another device: apply it there'
-                      : undefined
-                  }
-                  onClick={() => settle(s, true)}
-                >
-                  {changesSheet(s) ? 'Apply' : 'Done'}
-                </button>
-                <button type="button" className="mini" onClick={() => settle(s, false)}>
-                  Turn down
-                </button>
+                <Button native size="sm" variant="primary">
+                  <button
+                    type="button"
+                    className="mini gold"
+                    disabled={changesSheet(s) && !mine}
+                    title={
+                      changesSheet(s) && !mine
+                        ? 'This character is on another device: apply it there'
+                        : undefined
+                    }
+                    onClick={() => settle(s, true)}
+                  >
+                    {changesSheet(s) ? 'Apply' : 'Done'}
+                  </button>
+                </Button>
+                <Button native size="sm">
+                  <button type="button" className="mini" onClick={() => settle(s, false)}>
+                    Turn down
+                  </button>
+                </Button>
               </span>
             </li>
           ))}

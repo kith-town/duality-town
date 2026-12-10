@@ -5,6 +5,7 @@
  * Armor Slot a small shield, Proficiency a dot, gold a coin. Gold fill is
  * something you hold (Hope, coins); plum fill is a mark against you.
  */
+import { Button } from '@srdtown/ui/react/button'
 import type { ReactNode } from 'react'
 import { mdInline, md as mdToHtml } from '../lib/md'
 import type { Stat } from './character'
@@ -125,16 +126,17 @@ export function Track({
     // biome-ignore lint/a11y/useSemanticElements: a fieldset cannot sit inline in a stat cell
     <span className="track" role="group" aria-label={`${label}: ${value} of ${max}`}>
       {slots.map((i) => (
-        <button
-          key={i}
-          type="button"
-          className="slot"
-          aria-pressed={i < value}
-          aria-label={`${label} ${i + 1}`}
-          onClick={() => onChange(i + 1 === value ? i : i + 1)}
-        >
-          <Mark kind={kind} on={i < value} />
-        </button>
+        <Button native key={i}>
+          <button
+            type="button"
+            className="slot"
+            aria-pressed={i < value}
+            aria-label={`${label} ${i + 1}`}
+            onClick={() => onChange(i + 1 === value ? i : i + 1)}
+          >
+            <Mark kind={kind} on={i < value} />
+          </button>
+        </Button>
       ))}
     </span>
   )
@@ -305,15 +307,17 @@ export function PlayCard({
         )}
         {action}
         {fold && (
-          <button
-            type="button"
-            className="pcard-fold"
-            aria-expanded={!shut}
-            aria-label={shut ? 'Show the full card' : 'Show the short card'}
-            onClick={fold}
-          >
-            {shut ? '▸' : '▾'}
-          </button>
+          <Button native>
+            <button
+              type="button"
+              className="pcard-fold"
+              aria-expanded={!shut}
+              aria-label={shut ? 'Show the full card' : 'Show the short card'}
+              onClick={fold}
+            >
+              {shut ? '▸' : '▾'}
+            </button>
+          </Button>
         )}
       </header>
       {!shut && (

@@ -9,6 +9,7 @@
  * trackers. Conditions (Cursed and the GM's) and Less Lethal live on the
  * Conditions card and the death move notice, in `Sheet.tsx`.
  */
+import { Button } from '@srdtown/ui/react/button'
 import { useState } from 'react'
 import { adopted, has, MAX_COUNTER, usesScars } from '../campaigns/rulesets'
 import type { Character, Derived, Play } from './character'
@@ -108,14 +109,16 @@ export function RulesPanel({
             badge={`${scars.length}`}
             badgeTitle="Scars"
             action={
-              <button
-                type="button"
-                className="mini pcard-use"
-                disabled={d.hopeMax <= 0}
-                onClick={() => gainScar()}
-              >
-                Gain a scar
-              </button>
+              <Button native size="sm">
+                <button
+                  type="button"
+                  className="mini pcard-use"
+                  disabled={d.hopeMax <= 0}
+                  onClick={() => gainScar()}
+                >
+                  Gain a scar
+                </button>
+              </Button>
             }
           >
             {scars.length === 0 ? (
@@ -137,14 +140,16 @@ export function RulesPanel({
                         quiet({ scars: scars.map((s, j) => (j === i ? e.target.value : s)) })
                       }
                     />
-                    <button
-                      type="button"
-                      className="mini"
-                      aria-label={`Heal scar ${i + 1}`}
-                      onClick={() => play({ scars: scars.filter((_, j) => j !== i) })}
-                    >
-                      Heal
-                    </button>
+                    <Button native size="sm">
+                      <button
+                        type="button"
+                        className="mini"
+                        aria-label={`Heal scar ${i + 1}`}
+                        onClick={() => play({ scars: scars.filter((_, j) => j !== i) })}
+                      >
+                        Heal
+                      </button>
+                    </Button>
                   </li>
                 ))}
               </ol>
@@ -170,14 +175,16 @@ export function RulesPanel({
             badge={shadow ? `+${scars.length}` : undefined}
             badgeTitle="Damage bonus, one per scar"
             action={
-              <button
-                type="button"
-                className="mini pcard-use"
-                aria-pressed={shadow}
-                onClick={() => mark('shadow', shadow ? 0 : 1)}
-              >
-                {shadow ? 'Touched' : 'Not touched'}
-              </button>
+              <Button native size="sm">
+                <button
+                  type="button"
+                  className="mini pcard-use"
+                  aria-pressed={shadow}
+                  onClick={() => mark('shadow', shadow ? 0 : 1)}
+                >
+                  {shadow ? 'Touched' : 'Not touched'}
+                </button>
+              </Button>
             }
           >
             <p>
@@ -197,14 +204,16 @@ export function RulesPanel({
             href="/rules/grimdark-campaigns/"
             page={195}
             action={
-              <button
-                type="button"
-                className="mini pcard-use"
-                disabled={c.play.hope >= d.hopeMax}
-                onClick={() => play({ hope: Math.min(d.hopeMax, c.play.hope + 3) })}
-              >
-                Relit: +3 Hope
-              </button>
+              <Button native size="sm">
+                <button
+                  type="button"
+                  className="mini pcard-use"
+                  disabled={c.play.hope >= d.hopeMax}
+                  onClick={() => play({ hope: Math.min(d.hopeMax, c.play.hope + 3) })}
+                >
+                  Relit: +3 Hope
+                </button>
+              </Button>
             }
             shut
           />
@@ -226,24 +235,28 @@ export function RulesPanel({
               takes your body.
             </p>
             <div className="rule-row">
-              <button type="button" className="mini" onClick={withered}>
-                Severe damage from the Withered
-              </button>
+              <Button native size="sm">
+                <button type="button" className="mini" onClick={withered}>
+                  Severe damage from the Withered
+                </button>
+              </Button>
               <Count
                 label="Wither tokens"
                 value={tokens}
                 max={MAX_COUNTER}
                 onChange={(n) => mark('wither', n)}
               />
-              <button
-                type="button"
-                className="mini"
-                disabled={tokens === 0}
-                title="At the end of a session: the GM gains as much Fear"
-                onClick={() => mark('wither', 0)}
-              >
-                Session ends: clear
-              </button>
+              <Button native size="sm">
+                <button
+                  type="button"
+                  className="mini"
+                  disabled={tokens === 0}
+                  title="At the end of a session: the GM gains as much Fear"
+                  onClick={() => mark('wither', 0)}
+                >
+                  Session ends: clear
+                </button>
+              </Button>
             </div>
             {witherRoll && (
               <p className="rule-roll" role="status">
@@ -296,14 +309,16 @@ export function RulesPanel({
             href="/rules/floating-magic-school-campaigns/"
             page={199}
             action={
-              <button
-                type="button"
-                className="mini pcard-use"
-                aria-pressed={!!marks.flying}
-                onClick={() => mark('flying', marks.flying ? 0 : 1)}
-              >
-                {marks.flying ? 'Flying' : 'Grounded'}
-              </button>
+              <Button native size="sm">
+                <button
+                  type="button"
+                  className="mini pcard-use"
+                  aria-pressed={!!marks.flying}
+                  onClick={() => mark('flying', marks.flying ? 0 : 1)}
+                >
+                  {marks.flying ? 'Flying' : 'Grounded'}
+                </button>
+              </Button>
             }
           >
             <input
@@ -337,15 +352,16 @@ export function RulesPanel({
                 <div className="rule-row">
                   {counters.map((t) =>
                     t.kind === 'toggle' ? (
-                      <button
-                        key={t.id}
-                        type="button"
-                        className="facet"
-                        aria-pressed={!!marks[key(t.id)]}
-                        onClick={() => mark(key(t.id), marks[key(t.id)] ? 0 : 1)}
-                      >
-                        {t.name}
-                      </button>
+                      <Button native key={t.id}>
+                        <button
+                          type="button"
+                          className="facet"
+                          aria-pressed={!!marks[key(t.id)]}
+                          onClick={() => mark(key(t.id), marks[key(t.id)] ? 0 : 1)}
+                        >
+                          {t.name}
+                        </button>
+                      </Button>
                     ) : (
                       <Count
                         key={t.id}
@@ -382,23 +398,27 @@ function Count({
     <span className="rule-count">
       <span className="stat-label">{label}</span>
       <span className="inv-count">
-        <button
-          type="button"
-          aria-label={`${label}: one fewer`}
-          disabled={value <= 0}
-          onClick={() => onChange(value - 1)}
-        >
-          −
-        </button>
+        <Button native>
+          <button
+            type="button"
+            aria-label={`${label}: one fewer`}
+            disabled={value <= 0}
+            onClick={() => onChange(value - 1)}
+          >
+            −
+          </button>
+        </Button>
         <b>{value}</b>
-        <button
-          type="button"
-          aria-label={`${label}: one more`}
-          disabled={value >= max}
-          onClick={() => onChange(value + 1)}
-        >
-          +
-        </button>
+        <Button native>
+          <button
+            type="button"
+            aria-label={`${label}: one more`}
+            disabled={value >= max}
+            onClick={() => onChange(value + 1)}
+          >
+            +
+          </button>
+        </Button>
       </span>
     </span>
   )

@@ -3,6 +3,7 @@
  * adversary's HP and Stress, the environment, countdowns.
  */
 
+import { Button } from '@srdtown/ui/react/button'
 import { useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Track } from '../builder/marks'
@@ -80,19 +81,23 @@ export default function RunView({ c, e }: { c: Campaign; e: Encounter }) {
           />
         </div>
         <Bubble value={standing} label="Standing" sub={`of ${table.length}`} />
-        <button type="button" className="btn ghost run-print" onClick={() => window.print()}>
-          Print stat blocks
-        </button>
-        <button
-          type="button"
-          className="btn"
-          onClick={() => {
-            setE((x) => ({ ...x, status: 'done' }))
-            navigate(href.campaign(c.id))
-          }}
-        >
-          End
-        </button>
+        <Button native variant="quiet">
+          <button type="button" className="btn ghost run-print" onClick={() => window.print()}>
+            Print stat blocks
+          </button>
+        </Button>
+        <Button native>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              setE((x) => ({ ...x, status: 'done' }))
+              navigate(href.campaign(c.id))
+            }}
+          >
+            End
+          </button>
+        </Button>
       </header>
 
       {pcs.length > 0 && (

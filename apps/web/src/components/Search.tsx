@@ -1,4 +1,5 @@
 import type { StDialog } from '@srdtown/ui/dialog'
+import { Button } from '@srdtown/ui/react/button'
 import { Dialog } from '@srdtown/ui/react/dialog'
 import type { SearchResult } from '@srdtown/ui/react/search'
 import { Search as StSearch } from '@srdtown/ui/react/search'
@@ -94,13 +95,22 @@ export default function Search() {
 
   return (
     <>
-      <button type="button" className="search-button" onClick={show}>
-        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-          <circle cx="6.75" cy="6.75" r="4.75" fill="none" stroke="currentColor" strokeWidth="2" />
-          <path d="m10.5 10.5 4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        </svg>
-        <span className="search-label">Search</span> <kbd>{mac ? '⌘K' : 'Ctrl K'}</kbd>
-      </button>
+      <Button native>
+        <button type="button" className="search-button" onClick={show}>
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            <circle
+              cx="6.75"
+              cy="6.75"
+              r="4.75"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            />
+            <path d="m10.5 10.5 4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+          <span className="search-label">Search</span> <kbd>{mac ? '⌘K' : 'Ctrl K'}</kbd>
+        </button>
+      </Button>
       <Dialog
         ref={(el) => {
           dialog.current = el as StDialog | null
@@ -120,13 +130,15 @@ export default function Search() {
             emptyLabel={empty}
             onStSearch={(e) => setQ(e.detail.query)}
           />
-          <button
-            type="button"
-            className="search-close"
-            onClick={() => dialog.current?.close('button')}
-          >
-            Close
-          </button>
+          <Button native>
+            <button
+              type="button"
+              className="search-close"
+              onClick={() => dialog.current?.close('button')}
+            >
+              Close
+            </button>
+          </Button>
         </div>
       </Dialog>
     </>

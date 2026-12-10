@@ -121,6 +121,11 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
+/* The kit's buttons wrap Duality Town's own (st-button native): laid out as if the
+   button stood in the page, before and after the element's script. */
+st-button[native] {
+  display: contents;
+}
 [hidden] {
   display: none !important;
 }
@@ -1445,7 +1450,7 @@ html:is([data-list-view="cards"], [data-list-view="deck"]) .view-rows {
   font-weight: 700;
   cursor: pointer;
 }
-.view-toggle button + button {
+.view-toggle st-button + st-button > button {
   border-left: 2px solid var(--frame);
 }
 .view-toggle button:hover:not([aria-pressed="true"]) {
