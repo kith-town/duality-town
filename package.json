@@ -25,6 +25,7 @@
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.4",
     "bun-types": "1.4.2",
+    "jrvs-works-ci": "github:jrvs-works/ci#v1",
     "lefthook": "2.1.10",
     "typescript": "7.0.2",
     "wrangler": "4.147.0"
