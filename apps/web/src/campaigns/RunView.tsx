@@ -2,10 +2,12 @@
  * Running an encounter from one screen: Fear, the party's defences, each
  * adversary's HP and Stress, the environment, countdowns.
  */
+
 import { useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Track } from '../builder/marks'
 import { useCharacters } from '../builder/store'
+import { navigate } from '../lib/router'
 import { Countdowns } from './CampaignsApp'
 import { type Campaign, type Combatant, type Encounter, MAX_FEAR } from './campaign'
 import { findAdversary, findEnvironment, TYPE_COLOR } from './data'
@@ -86,7 +88,7 @@ export default function RunView({ c, e }: { c: Campaign; e: Encounter }) {
           className="btn"
           onClick={() => {
             setE((x) => ({ ...x, status: 'done' }))
-            window.location.hash = href.campaign(c.id)
+            navigate(href.campaign(c.id))
           }}
         >
           End

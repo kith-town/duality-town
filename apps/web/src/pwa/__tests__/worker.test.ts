@@ -214,6 +214,9 @@ describe('the service worker', () => {
     expect(await text('/classes/bard')).toBe('bard')
     expect(await text('/build/')).toBe(site['/build/']?.[1] ?? '')
     expect(await text('/classes/wizard/')).toBe('offline page')
+    // An address inside an app, never opened before: the app's page, which reads its own address.
+    expect(await text('/build/c/abcd/level/')).toBe(site['/build/']?.[1] ?? '')
+    expect(await text('/campaigns/g/abcd/')).toBe(site['/campaigns/']?.[1] ?? '')
   })
 
   test('a failed or missing page is passed through and not kept', async () => {

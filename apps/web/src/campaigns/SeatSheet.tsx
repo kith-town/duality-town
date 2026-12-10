@@ -35,7 +35,7 @@ import {
 
 const useSession = () => useSyncExternalStore(subscribeSession, sessionState)
 
-/** `#/g/<id>/pc/<account>`: a player's sheet, opened from the GM's party. */
+/** `/campaigns/g/<id>/pc/<account>/`: a player's sheet, opened from the GM's party. */
 export function GmSeatSheet({ c, account }: { c: Campaign; account: string }) {
   const info = useCampaignTable(c)
   const { table } = useTable(info?.id ?? null)
@@ -61,7 +61,7 @@ export function GmSeatSheet({ c, account }: { c: Campaign; account: string }) {
   )
 }
 
-/** `#/t/<table>/pc/<account>`: a fellow player's sheet, opened from the party. */
+/** `/campaigns/t/<table>/pc/<account>/`: a fellow player's sheet, opened from the party. */
 export function TableSeatSheet({ table: id, account }: { table: string; account: string }) {
   const session = useSession()
   const { status, table } = useTable(session.status === 'signedIn' ? id : null)
@@ -130,7 +130,7 @@ function SeatSheet({
           {seat.online ? '' : ' (away)'}
         </span>
         {own && c && (
-          <a className="mini" href={`/build/#/c/${c.id}`}>
+          <a className="mini" href={`/build/c/${c.id}/`}>
             Edit in the Builder
           </a>
         )}

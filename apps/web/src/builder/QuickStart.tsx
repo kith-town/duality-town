@@ -1,10 +1,12 @@
 /**
- * Quick start (`#/quick`): a finished level 1 character in a minute. Roll one,
+ * Quick start (`/build/quick/`): a finished level 1 character in a minute. Roll one,
  * keeping any class, ancestry or community the player picked, or take one of
  * the site's ready-made characters. Either becomes a character of the player's
  * own, to play at once or to change in the builder.
  */
+
 import { type ReactNode, useState } from 'react'
+import { navigate } from '../lib/router'
 import type { ExampleGroup } from './Builder'
 import { type Character, classItems, POTIONS, TRAITS } from './character'
 import { ANCESTRIES, CLASSES, COMMUNITIES, find } from './data'
@@ -25,7 +27,7 @@ export default function QuickStart({ examples }: { examples: ExampleGroup[] }) {
   }
   const keep = (x: Character, where: 'sheet' | 'build') => {
     addCharacter({ ...x, updatedAt: Date.now() })
-    window.location.hash = where === 'sheet' ? href.sheet(x.id) : href.build(x.id)
+    navigate(where === 'sheet' ? href.sheet(x.id) : href.build(x.id))
   }
 
   return (

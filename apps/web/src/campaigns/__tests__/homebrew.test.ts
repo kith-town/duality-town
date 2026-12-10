@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test'
+import { routeParts } from '../../lib/router'
 import { newCampaign, upgrade } from '../campaign'
 import {
   ADVERSARIES,
@@ -20,7 +21,7 @@ import {
   usedIn,
   withoutEntry,
 } from '../homebrew'
-import { href, parse } from '../store'
+import { BASE, href, parse } from '../store'
 
 const A0 = ADVERSARIES[0] as SrdAdversary
 const E0 = ENVIRONMENTS[0] as SrdEnvironment
@@ -124,13 +125,13 @@ describe('homebrew', () => {
   })
 
   test('an entry has a route, opened from the campaign or an encounter', () => {
-    expect(parse(href.homebrew('abcd', 'hb-1234'))).toEqual({
+    expect(parse(routeParts(BASE, { pathname: href.homebrew('abcd', 'hb-1234') }))).toEqual({
       view: 'homebrew',
       id: 'abcd',
       slug: 'hb-1234',
       back: null,
     })
-    expect(parse(href.homebrew('abcd', 'hb-1234', 'e1'))).toEqual({
+    expect(parse(routeParts(BASE, { pathname: href.homebrew('abcd', 'hb-1234', 'e1') }))).toEqual({
       view: 'homebrew',
       id: 'abcd',
       slug: 'hb-1234',

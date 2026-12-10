@@ -139,7 +139,7 @@ describe('account commands', () => {
     const res = await handle(slash('me'), seeded())
     expect(textOf(res)).toContain('1 character')
     expect(textOf(res)).toContain(
-      '[Marlowe](https://duality.town/build/#/c/c1) · Level 2 Stalwart Guardian',
+      '[Marlowe](https://duality.town/build/c/c1/) · Level 2 Stalwart Guardian',
     )
     expect(textOf(res)).toContain('Sablewood')
     expect(((res as { data: { flags: number } }).data.flags & 64) !== 0).toBe(true)

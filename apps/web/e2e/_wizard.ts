@@ -20,7 +20,7 @@ export async function next(page: Page, step: string, slug = step.toLowerCase()) 
   await pages(page)
     .getByRole('link', { name: new RegExp(step) })
     .click()
-  await expect(page).toHaveURL(new RegExp(`/build/${slug}$`))
+  await expect(page).toHaveURL(new RegExp(`/build/${slug}/$`))
 }
 
 async function backToList(page: Page) {

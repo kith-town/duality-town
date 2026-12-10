@@ -5,6 +5,7 @@
  * and an encounter have a link.
  */
 import { useSyncExternalStore } from 'react'
+import { routeParts, subscribeRoute } from '../lib/router'
 import { type Campaign, newCampaign, uid, upgrade } from './campaign'
 import type { SrdAdversary, SrdEnvironment } from './data'
 import {
@@ -156,15 +157,15 @@ export function deleteHomebrew(id: string, slug: string) {
   }))
 }
 
-/*
- * ---- Hash routes: #/ list, #/g/<id> campaign, #/g/<id>/e/<eid>[/run],
- * #/g/<id>/h/<slug>[/e/<eid>] a homebrew entry (opened from an encounter),
- * #/g/<id>/pc/<account> a player's sheet as the GM sees it, #/g/<id>/rules the
- * campaign's rules,
- * #/t/<table id> a live table as a player sees it, #/t/<table id>/pc/<account>
- * a fellow player's sheet, #/join/<invite> ----
+/**
+ * ---- Routes, real paths under /campaigns/ (`lib/router.ts`): /campaigns/ the list,
+ * /campaigns/g/<id>/ a campaign, /campaigns/g/<id>/e/<eid>/[run/],
+ * /campaigns/g/<id>/h/<slug>/[e/<eid>/] a homebrew entry (opened from an encounter),
+ * /campaigns/g/<id>/pc/<account>/ a player's sheet as the GM sees it,
+ * /campaigns/g/<id>/rules/ the campaign's rules,
+ * /campaigns/t/<table id>/ a live table as a player sees it,
+ * /campaigns/t/<table id>/pc/<account>/ a fellow player's sheet, /campaigns/join/<invite>/ ----
  */
-
 export type Route =
   | { view: 'list' }
   | { view: 'campaign'; id: string }
@@ -177,8 +178,10 @@ export type Route =
   | { view: 'tablePc'; table: string; account: string }
   | { view: 'join'; invite: string }
 
-export function parse(hash: string): Route {
-  const [, g, id, e, eid, run, back] = hash.replace(/^#/, '').split('/')
+export const BASE = '/campaigns/'
+
+export function parse(parts: string[]): Route {
+  const [g, id, e, eid, run, back] = parts
   if (g === 't' && id)
     return e === 'pc' && eid
       ? { view: 'tablePc', table: id, account: eid }
@@ -194,33 +197,34 @@ export function parse(hash: string): Route {
   return { view: 'campaign', id }
 }
 
-function subscribeHash(listener: () => void) {
-  window.addEventListener('hashchange', listener)
-  return () => window.removeEventListener('hashchange', listener)
-}
-
-let lastHash = ''
+let lastPath = ''
 let lastRoute: Route = { view: 'list' }
 export function useRoute(): Route {
-  return useSyncExternalStore(subscribeHash, () => {
-    if (window.location.hash !== lastHash) {
-      lastHash = window.location.hash
-      lastRoute = parse(lastHash)
-    }
-    return lastRoute
-  })
+  return useSyncExternalStore(
+    (listener) => subscribeRoute(BASE, listener),
+    () => {
+      if (window.location.pathname !== lastPath) {
+        lastPath = window.location.pathname
+        lastRoute = parse(routeParts(BASE, window.location))
+      }
+      return lastRoute
+    },
+    () => lastRoute,
+  )
 }
 
+const g = (id: string) => `${BASE}g/${id}/`
 export const href = {
-  list: '#/',
-  campaign: (id: string) => `#/g/${id}`,
-  encounter: (id: string, eid: string) => `#/g/${id}/e/${eid}`,
-  run: (id: string, eid: string) => `#/g/${id}/e/${eid}/run`,
+  list: BASE,
+  campaign: g,
+  encounter: (id: string, eid: string) => `${g(id)}e/${eid}/`,
+  run: (id: string, eid: string) => `${g(id)}e/${eid}/run/`,
   homebrew: (id: string, slug: string, back?: string) =>
-    `#/g/${id}/h/${slug}${back ? `/e/${back}` : ''}`,
+    `${g(id)}h/${slug}/${back ? `e/${back}/` : ''}`,
   /** A player's sheet: from the GM's campaign, or from a table the viewer plays at. */
-  pc: (id: string, account: string) => `#/g/${id}/pc/${account}`,
-  rules: (id: string) => `#/g/${id}/rules`,
-  table: (table: string) => `#/t/${table}`,
-  tablePc: (table: string, account: string) => `#/t/${table}/pc/${account}`,
+  pc: (id: string, account: string) => `${g(id)}pc/${account}/`,
+  rules: (id: string) => `${g(id)}rules/`,
+  table: (table: string) => `${BASE}t/${table}/`,
+  tablePc: (table: string, account: string) => `${BASE}t/${table}/pc/${account}/`,
+  join: (invite: string) => `${BASE}join/${invite}/`,
 }

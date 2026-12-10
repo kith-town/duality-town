@@ -116,9 +116,9 @@ describe('character files', () => {
       required: string[]
     }
     expect(s.$id).toBe(CHARACTER_SCHEMA_URL)
-    // importNotes is optional: only an import sets it.
+    // importNotes and private are optional: only an import, or the player's choice, sets them.
     expect(Object.keys(s.properties).sort()).toEqual(
-      [...Object.keys(newCharacter('x')), 'importNotes'].sort(),
+      [...Object.keys(newCharacter('x')), 'importNotes', 'private'].sort(),
     )
     expect(s.required).toContain('play')
   })

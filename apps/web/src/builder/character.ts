@@ -282,6 +282,11 @@ export type Character = {
   cardChoices: CardChoices
   /** What an import (`demiplane.ts`) says to check, until the player deletes each one. */
   importNotes?: string[]
+  /**
+   * Private: nobody else reads this sheet from its address (`/build/c/<id>/`, `server/shares.ts`).
+   * Unset, anyone who opens the address of a character saved to an account reads it.
+   */
+  private?: boolean
   /** The campaign this character plays in and its rules, as last seen (`campaigns/rulesets.ts`). */
   campaign?: CampaignLink | null
   play: Play

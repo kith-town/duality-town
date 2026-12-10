@@ -2,6 +2,8 @@
 import type { RateLimiter } from './errors'
 
 export type Env = {
+  /** The site's static files (`wrangler.jsonc`'s `assets`). */
+  ASSETS: Fetcher
   /** The shared D1 database: accounts, sessions and saved characters (`migrations/`). */
   SHARED: D1Database
   /** Character artwork, the R2 bucket `dh-portraits` (`portraits.ts`). Unset, uploads answer 503. */

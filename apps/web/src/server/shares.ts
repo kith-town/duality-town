@@ -9,6 +9,11 @@
  *   - `DELETE /api/characters/<id>/share` → the link stops working.
  *   - `GET /api/shared/<token>` → the character as it is saved now, for
  *     anyone with the link and no session. Its private notes are left out.
+ *   - `GET /api/sheets/<id>` → the same, by the character's own id: the sheet's
+ *     address (`/build/c/<id>/`) is its link, so anyone who opens it reads it.
+ *
+ * A character its player made private (`private: true` in its body) is read
+ * by nobody else, by either route.
  *
  * A shared sheet is the account's saved copy, so it follows the owner's edits
  * a moment after they make them; nothing is copied when the link is made.
@@ -79,24 +84,72 @@ export async function dropShare(sql: Sql, accountId: string, id: string): Promis
   )
 }
 
-/** The answer for `/api/shared/<token>`, or `null` for a path that is not one. */
-export async function handleShared(request: Request, sql: Sql): Promise<Response | null> {
-  const url = new URL(request.url)
-  const path = url.pathname.replace(/(.)\/$/, '$1')
-  if (!path.startsWith(`${SHARED_PATH}/`)) return null
-  if (request.method !== 'GET') return json({ errorMessage: 'Read only' }, 405)
-  const token = path.slice(SHARED_PATH.length + 1)
-  const gone = json({ errorMessage: 'This link no longer shows a character' }, 404)
-  if (!TOKEN.test(token)) return gone
+export const SHEETS_PATH = '/api/sheets'
+const ID = /^[a-z0-9-]{4,40}$/
+
+/** The slice of a saved body the public routes and the page's preview read. */
+export type PublicCharacter = {
+  id: string
+  name?: string
+  levels?: unknown[]
+  class?: string | null
+  subclass?: string | null
+  ancestry?: string | null
+  community?: string | null
+  portrait?: { kind: string; key?: string } | null
+  private?: boolean
+  play?: { notes?: string }
+}
+
+/** A saved body as others may read it, or null when its player made it private. */
+function forOthers(body: string): PublicCharacter | null {
+  const character = JSON.parse(body) as PublicCharacter
+  if (character.private === true) return null
+  // The notes box is the player's own scratchpad: it stays theirs.
+  if (character.play) character.play = { ...character.play, notes: '' }
+  return character
+}
+
+/** The character a share link shows, or null: not a link, stopped, deleted or private. */
+export async function sharedCharacter(sql: Sql, token: string): Promise<PublicCharacter | null> {
+  if (!TOKEN.test(token)) return null
   const row = await sql.first<{ body: string }>(
     `select c.body from character_shares s
        join characters c on c.account_id = s.account_id and c.id = s.character_id
      where s.token = ? and c.deleted_at is null`,
     token,
   )
-  if (!row) return gone
-  const character = JSON.parse(row.body) as { play?: { notes?: string } }
-  // The notes box is the player's own scratchpad: it stays theirs.
-  if (character.play) character.play = { ...character.play, notes: '' }
+  return row ? forOthers(row.body) : null
+}
+
+/**
+ * The character a sheet's address names, or null: never saved to an account, deleted or private.
+ * Ids are per account, so two accounts can hold the same one (a file imported twice): the one
+ * saved last is read.
+ */
+export async function publicCharacter(sql: Sql, id: string): Promise<PublicCharacter | null> {
+  if (!ID.test(id)) return null
+  const row = await sql.first<{ body: string }>(
+    `select body from characters where id = ? and deleted_at is null
+     order by updated_at desc limit 1`,
+    id,
+  )
+  return row ? forOthers(row.body) : null
+}
+
+/** The answer for `/api/shared/<token>` or `/api/sheets/<id>`, or `null` for any other path. */
+export async function handleShared(request: Request, sql: Sql): Promise<Response | null> {
+  const url = new URL(request.url)
+  const path = url.pathname.replace(/(.)\/$/, '$1')
+  const by = path.startsWith(`${SHARED_PATH}/`)
+    ? sharedCharacter
+    : path.startsWith(`${SHEETS_PATH}/`)
+      ? publicCharacter
+      : null
+  if (!by) return null
+  if (request.method !== 'GET') return json({ errorMessage: 'Read only' }, 405)
+  const character = await by(sql, path.slice(path.indexOf('/', 5) + 1))
+  if (!character)
+    return json({ errorMessage: 'This sheet is private, or not saved to an account' }, 404)
   return json(character)
 }

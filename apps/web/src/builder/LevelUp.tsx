@@ -4,7 +4,9 @@
  * A panel beside it shows every number that changes, and what is still missing
  * before the level can be confirmed. Nothing is saved until then.
  */
+
 import { useEffect, useState } from 'react'
+import { navigate } from '../lib/router'
 import {
   ADVANCEMENTS,
   type Advancement,
@@ -114,7 +116,7 @@ export default function LevelUp({ c }: { c: Character }) {
     } catch {
       // Nothing to clear.
     }
-    window.location.hash = href.sheet(c.id)
+    navigate(href.sheet(c.id))
   }
 
   // Experiences that can be raised: the ones on the sheet, plus this level's new one.

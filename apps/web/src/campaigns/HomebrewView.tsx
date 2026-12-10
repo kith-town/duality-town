@@ -3,7 +3,9 @@
  * adversary or environment, with its card drawn live beside the form.
  * Everything here stays inside the campaign (see `homebrew.ts` for why).
  */
+
 import { cloneElement, type ReactElement, useId, useState } from 'react'
+import { navigate } from '../lib/router'
 import type { Campaign } from './campaign'
 import { ADVERSARIES, ENVIRONMENTS, TYPE_COLOR, TYPE_NOTES, TYPES } from './data'
 import { type AdversaryType, BP_COST } from './encounter'
@@ -38,7 +40,7 @@ export function HomebrewList({ c, tier }: { c: Campaign; tier: number }) {
       kind === 'adversary'
         ? ADVERSARIES.find((a) => a.slug === from)
         : ENVIRONMENTS.find((e) => e.slug === from)
-    window.location.hash = href.homebrew(c.id, addHomebrew(c.id, kind, tier, src))
+    navigate(href.homebrew(c.id, addHomebrew(c.id, kind, tier, src)))
   }
   return (
     <div className="hb-list">
@@ -199,7 +201,7 @@ export default function HomebrewView({
           used={used}
           onDelete={() => {
             deleteHomebrew(c.id, slug)
-            window.location.hash = backHref
+            navigate(backHref)
           }}
         />
         <a className="btn gold" href={backHref}>

@@ -10,6 +10,7 @@
  * character stays theirs too, in the Builder: the table view marks it with
  * the Builder's own store and sends it to the room after every change.
  */
+
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { type Character, derive, upgrade } from '../builder/character'
 import { seatCharacters } from '../builder/party'
@@ -17,6 +18,7 @@ import { allCharacters, useCharacters } from '../builder/store'
 import { useSyncStatus as useCharacterSync } from '../builder/sync'
 import { catchUp } from '../builder/useParty'
 import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
+import { navigate } from '../lib/router'
 import { forTable, stamp, usePlayerSeat } from '../table/seat'
 import { sendTo, type TableState, useTable } from '../table/socket'
 import {
@@ -371,7 +373,7 @@ function JoinedCard({ t }: { t: TableInfo }) {
   )
 }
 
-/** `#/join/<invite>`: sign in, take the seat, go to the table. */
+/** `/campaigns/join/<invite>/`: sign in, take the seat, go to the table. */
 export function JoinView({ invite }: { invite: string }) {
   const session = useSession()
   const [error, setError] = useState<string | null>(null)
@@ -416,7 +418,7 @@ export function JoinView({ invite }: { invite: string }) {
 }
 
 /**
- * `#/t/<id>`: a campaign as one of its players sees it. The player assigns one
+ * `/campaigns/t/<id>/`: a campaign as one of its players sees it. The player assigns one
  * of their own characters to it; the room keeps that assignment, so it holds
  * on every device they sign in on, and every change to the character is sent
  * (`table/seat.ts`).
@@ -615,7 +617,7 @@ function LeaveButton({ id }: { id: string }) {
         void closeTable(id).then(() => {
           // The character no longer plays by this campaign's rules.
           for (const c of allCharacters()) if (c.campaign?.table === id) stamp(c.id, null)
-          window.location.hash = href.list
+          navigate(href.list)
         })
       }
     >

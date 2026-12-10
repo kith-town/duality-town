@@ -1,7 +1,7 @@
 /**
  * A campaign's rules: the SRD's optional rulesets, adopted whole or rule by
  * rule, and rules the GM writes. The summary sits on the dashboard; the
- * picker and the editor are at `#/g/<id>/rules`. Rules reach the sheets of
+ * picker and the editor are at `/campaigns/g/<id>/rules/`. Rules reach the sheets of
  * the campaign's characters through its table (`LiveTable.tsx`, `table/seat.ts`).
  */
 import { useEffect, useRef } from 'react'

@@ -5,6 +5,7 @@
  * the same list.
  */
 import { useSyncExternalStore } from 'react'
+import { routeParts, subscribeRoute } from '../lib/router'
 import { type Character, clampPlay, newCharacter, upgrade } from './character'
 import { forgetLocal } from './portrait'
 
@@ -121,9 +122,11 @@ export function deleteCharacter(id: string) {
   tell({ kind: 'delete', id })
 }
 
-/*
- * ---- Hash routes: #/ (roster), #/quick (quick start), #/c/<id> (sheet), #/c/<id>/build/<step>,
- * #/c/<id>/cards (print-and-play cards), #/s/<token> (someone's shared sheet) ----
+/**
+ * ---- Routes, real paths under /build/ (`lib/router.ts`): /build/ (roster), /build/quick/,
+ * /build/c/<id>/ (sheet), /build/c/<id>/build/<step>/, /build/c/<id>/level/,
+ * /build/c/<id>/cards/ (print-and-play cards), /build/s/<token>/ (an old shared-sheet link).
+ * A sheet's address is its link: anyone without the character opens it read-only. ----
  */
 
 export type Route =
@@ -135,8 +138,10 @@ export type Route =
   | { view: 'cards'; id: string }
   | { view: 'shared'; token: string }
 
-function parse(hash: string): Route {
-  const [, c, id, build, step] = hash.replace(/^#/, '').split('/')
+export const BASE = '/build/'
+
+export function parse(parts: string[]): Route {
+  const [c, id, build, step] = parts
   if (c === 's' && id) return { view: 'shared', token: id }
   if (c === 'quick') return { view: 'quick' }
   if (c !== 'c' || !id) return { view: 'roster' }
@@ -145,29 +150,28 @@ function parse(hash: string): Route {
   return build === 'build' ? { view: 'build', id, step } : { view: 'sheet', id }
 }
 
-function subscribeHash(listener: () => void) {
-  window.addEventListener('hashchange', listener)
-  return () => window.removeEventListener('hashchange', listener)
-}
-
-let lastHash = ''
+let lastPath = ''
 let lastRoute: Route = { view: 'roster' }
 export function useRoute(): Route {
-  return useSyncExternalStore(subscribeHash, () => {
-    if (window.location.hash !== lastHash) {
-      lastHash = window.location.hash
-      lastRoute = parse(lastHash)
-    }
-    return lastRoute
-  })
+  return useSyncExternalStore(
+    (listener) => subscribeRoute(BASE, listener),
+    () => {
+      if (window.location.pathname !== lastPath) {
+        lastPath = window.location.pathname
+        lastRoute = parse(routeParts(BASE, window.location))
+      }
+      return lastRoute
+    },
+    () => lastRoute,
+  )
 }
 
 export const href = {
-  roster: '#/',
-  quick: '#/quick',
-  sheet: (id: string) => `#/c/${id}`,
-  level: (id: string) => `#/c/${id}/level`,
-  cards: (id: string) => `#/c/${id}/cards`,
-  shared: (token: string) => `#/s/${token}`,
-  build: (id: string, step?: string) => `#/c/${id}/build${step ? `/${step}` : ''}`,
+  roster: BASE,
+  quick: `${BASE}quick/`,
+  sheet: (id: string) => `${BASE}c/${id}/`,
+  level: (id: string) => `${BASE}c/${id}/level/`,
+  cards: (id: string) => `${BASE}c/${id}/cards/`,
+  shared: (token: string) => `${BASE}s/${token}/`,
+  build: (id: string, step?: string) => `${BASE}c/${id}/build/${step ? `${step}/` : ''}`,
 }

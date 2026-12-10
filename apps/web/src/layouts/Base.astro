@@ -7,7 +7,7 @@ import Search from '../components/Search'
 import SignIn from '../components/SignIn.astro'
 import Theme from '../components/Theme.astro'
 import { canonicalOf, ref } from '../lib/srd'
-import { ogPath } from '../og/preview'
+import { pageOgPath } from '../og/preview'
 
 interface Props {
   title: string
@@ -16,13 +16,12 @@ interface Props {
   wide?: boolean
   /** A page that is no destination of its own (not found, offline): kept out of search engines. */
   noindex?: boolean
-  /** The link preview image (`ogPath`); the site's own by default. */
+  /** The link preview image (`ogPath`); by default the one drawn for this page's path (`pageOgPath`). */
   image?: string
 }
 const {
   wide = false,
   noindex = false,
-  image = ogPath('site'),
   title,
   description = 'An unofficial rules reference built on the Daggerheart™ Compatible System Reference Document 2.0.',
 } = Astro.props
@@ -30,7 +29,7 @@ const { pathname } = Astro.url
 const canonical = canonicalOf(pathname)
 const canonicalUrl = canonical && new URL(canonical, Astro.site).href
 const pageTitle = `${title} · Duality.town`
-const imageUrl = new URL(image, Astro.site).href
+const imageUrl = new URL(Astro.props.image ?? pageOgPath(pathname), Astro.site).href
 
 /* The header's sections, and which one this page is in. */
 const top = pathname.split('/').filter(Boolean)[0]

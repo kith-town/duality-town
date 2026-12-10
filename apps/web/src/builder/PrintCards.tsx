@@ -1,5 +1,5 @@
 /**
- * Print-and-play cards (`#/c/<id>/cards`): everything a character holds, as
+ * Print-and-play cards (`/build/c/<id>/cards/`): everything a character holds, as
  * cards to cut out and keep at the table. Each is drawn in the site's own
  * card frame (the sheet's), never the printed game's (DPCGL §1.5), at the
  * size of a poker card, nine to a page with cut lines. A card with a lot of

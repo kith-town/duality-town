@@ -34,8 +34,15 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   the older unversioned `/api/<collection>.json`, and the ⌘K search index at `/search.json` (a React island
   loads it on first open). Output goes to `dist/client` (static assets) and
   `dist/server` (the Worker the Cloudflare adapter builds).
-- **Link previews and embeds** (`apps/web/src/og`): every reference page and rules section has a
-  1200×630 `og:image` at `/og/<collection>/<slug>.png` (`/og/site.png` for the rest), drawn in the
+- **Link previews and embeds** (`apps/web/src/og`): every page has its own 1200×630 `og:image`:
+  each reference page and rules section at `/og/<collection>/<slug>.png`, each list at
+  `/og/list/<collection>.png`, each edition diff at `/og/changelog/<pair>.png`, and the site's own
+  pages at `/og/page/<name>.png` (`PAGE_PREVIEWS`, picked from the path by `pageOgPath` in
+  `Base.astro` unless a page passes its own). Every address inside the Builder and Campaigns is
+  answered by the Worker with its app's page, its title, text and image rewritten for what it
+  names (`server/appPage.ts`, ADR-005): a character's sheet (their uploaded artwork, else
+  `/og/character/<class>.png`), a campaign with a table (`/og/campaign.png`), an invite
+  (`/og/invite.png`). All are drawn in the
   site's own style by Satori and resvg in Node after the build (an Astro integration; the dev server
   draws them on request), never in the Worker. Every reference entry also has its full card
   (`components/SrdCard.astro`; domain cards keep `DomainCard`) on an iframe page at
@@ -43,9 +50,9 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   site may frame (`public/_headers`), and `public/embed.js` fits the iframe's height. Every list's
   compare dialog fetches those pages to show the picks' cards side by side (Table is the other mode).
 - **Builder** (`apps/web/src/builder`, served at `/build/`): one React island (`client:only`) with
-  four views switched by the URL hash: the roster (`#/`), the builder (`#/c/<id>/build/<step>`),
-  level up (`#/c/<id>/level`) and
-  the sheet (`#/c/<id>`). Characters are saved in the browser's localStorage (`store.ts`)
+  views on real addresses ([ADR-005](adr/005-app-addresses.md), `lib/router.ts`): the roster
+  (`/build/`), the builder (`/build/c/<id>/build/<step>/`), level up (`/build/c/<id>/level/`) and
+  the sheet (`/build/c/<id>/`). Characters are saved in the browser's localStorage (`store.ts`)
   and, signed in, in the account (`sync.ts`, below). A character stores only choices and table state. `character.ts` derives
   Evasion, thresholds, slots and the rest from the SRD data, keeps the parts of each sum for the
   tooltip, and is the only place a rule is written. Levels are a list of level-ups (`leveling.ts` checks a draft and appends it); multiclassing is an
@@ -80,11 +87,14 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   smaller copy sits in localStorage beside the character (`duality.portrait.<id>`), never in
   its body, and is uploaded at the next sign-in.
   Print and share (`Share.tsx`, `print.css`): the sheet prints on two pages without its controls
-  (tracks optionally empty, for pencil); `#/c/<id>/cards` (`PrintCards.tsx`) lays everything the
-  character holds out as poker-size cards in the site's own frame, nine to a page; a signed-in
-  player can make a read-only link, `#/s/<token>` (`Shared.tsx`), which reads the account's saved
-  copy from `/api/shared/<token>` (`server/shares.ts`, table `character_shares`) without the
-  player's notes and follows their edits. Stopping or deleting the character ends the link.
+  (tracks optionally empty, for pencil); `/build/c/<id>/cards/` (`PrintCards.tsx`) lays everything
+  the character holds out as poker-size cards in the site's own frame, nine to a page. The sheet's
+  own address is its link: a browser that does not hold the character opens it read-only
+  (`Shared.tsx`) from the account's saved copy at `/api/sheets/<id>` (`server/shares.ts`), without
+  the player's notes, following their edits, unless the player ticked Private
+  (`Character.private`). Older share links, `/build/s/<token>/` (`/api/shared/<token>`, table
+  `character_shares`), still work the same way. The party at a live table still sees a private
+  character's sheet there.
   The party (`party.ts`, `useParty.ts`, `PartyPane.tsx`): signed in, the sheet watches every
   campaign its player sits at and finds the one its character is assigned to; the other seats'
   characters (the room never holds notes) become read-only allies. The sheet shows them in a
@@ -97,8 +107,8 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   (`sessions.ts`: once-per-session uses back, a Hope per Luckbringer) and keeps the count in
   `play.sessions`, so a character seeing a table for the first time starts nothing.
 - **Campaigns** (`apps/web/src/campaigns`, served at `/campaigns/`): one React island with
-  hash routes: the list (`#/`), a campaign (`#/g/<id>`), an encounter (`#/g/<id>/e/<eid>`) and
-  running it (`.../run`). A campaign holds the party (members can link a Builder character in the
+  views on real addresses (ADR-005): the list (`/campaigns/`), a campaign (`/campaigns/g/<id>/`),
+  an encounter (`/campaigns/g/<id>/e/<eid>/`) and running it (`.../run/`). A campaign holds the party (members can link a Builder character in the
   same browser, read live), Fear, countdowns, encounters, NPCs, a session log and notes, saved in
   localStorage (`duality.campaigns.v1`) and, signed in, to the account (`/api/campaigns`,
   `migrations/0003_campaigns.sql`, synced by `campaigns/sync.ts` the way characters are). The encounter maths
@@ -107,7 +117,7 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   (`PlayCard`), marks and section headers; its own styles are `campaigns/campaigns.css`.
 - **Players and the live table** ([ADR-004](adr/004-live-table.md), `campaigns/LiveTable.tsx`,
   `src/table/`, `src/server/table/`): the GM invites players from the Party ("Invite players", a
-  link to `#/join/<invite>`); signed-in players join (`#/t/<id>`), bring a Builder character and stay
+  link to `/campaigns/join/<invite>/`); signed-in players join (`/campaigns/t/<id>/`), bring a Builder character and stay
   members until they leave or are removed. One SQLite Durable
   Object per table (`TableRoom`) holds Fear, countdowns and the characters, and answers every
   change with a snapshot over hibernating WebSockets; D1 (`live_tables`, `table_seats`) says who
@@ -227,3 +237,4 @@ Only the layout follows the paper sheet: its art, frames and trade dress are Pro
 - [ADR-002](adr/002-dataset-api.md): a versioned dataset API, keyed by SRD version.
 - [ADR-003](adr/003-discord-bot.md): the Discord bot, on HTTP interactions and its own Worker.
 - [ADR-004](adr/004-live-table.md): the live table, a Durable Object room per campaign.
+- [ADR-005](adr/005-app-addresses.md): real addresses for the apps, and a preview on every page.

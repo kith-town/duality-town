@@ -4,9 +4,11 @@
  * what a Worker exports beside its `fetch`, the live tables' rooms
  * (docs/adr/004-live-table.md), and serves a table's socket ahead of Astro, so
  * the room's `101` answer reaches the browser as the room made it. The
- * browser's error reports are answered here too (`server/errors.ts`).
+ * browser's error reports are answered here too (`server/errors.ts`), and every address inside
+ * the two apps gets its app's page with its own preview (`server/appPage.ts`).
  */
 import { handle } from '@astrojs/cloudflare/handler'
+import { appPage } from './server/appPage'
 import { identityOf } from './server/auth/index'
 import { d1Sql } from './server/db'
 import type { Env } from './server/env'
@@ -26,6 +28,20 @@ export default {
     if (id !== null) {
       const sql = d1Sql(env.SHARED)
       return tableSocket(request, id, sql, (r) => identityOf(r, sql), tableRooms)
+    }
+    // Every address inside the Builder and Campaigns is that app's page, with its own preview.
+    if (/^\/(build|campaigns)\/./.test(pathname) && !pathname.includes('.')) {
+      const sql = d1Sql(env.SHARED)
+      return appPage(
+        request,
+        sql,
+        (path) => env.ASSETS.fetch(new Request(new URL(path, request.url))),
+        { who: async (r) => (await identityOf(r, sql))?.accountId ?? null, rooms: tableRooms },
+      ).then(
+        (res) =>
+          res ??
+          (handle(request as never, env as never, ctx as never) as unknown as Promise<Response>),
+      )
     }
     return handle(request as never, env as never, ctx as never) as unknown as Promise<Response>
   },
