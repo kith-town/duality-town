@@ -37,7 +37,7 @@
   },
   "license": "SEE LICENSE IN ../../LICENSE.md",
   "dependencies": {
-    "@srdtown/core": "0.4.0",
+    "@srdtown/core": "0.4.1",
     "zod": "catalog:"
   }
 }

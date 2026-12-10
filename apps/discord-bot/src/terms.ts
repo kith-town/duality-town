@@ -1,47 +1,30 @@
 /**
  * "Look up in the SRD": the SRD entries a message names, as the book
- * capitalises them. A name matches whole words, case and all, so "a close call"
- * finds nothing while "Close" or "Bard" does; longer names win over the
- * shorter names inside them ("Book of Ava" over "Ava").
+ * capitalises them, found by the SrdTown kit (`@srdtown/bot`'s
+ * `createTermFinder`). A name matches whole words, case and all, so "a close
+ * call" finds nothing while "Close" or "Bard" does; at each word the longest
+ * name starting there wins over the shorter names inside it ("Book of Ava"
+ * over "Ava"), and a name's own punctuation ("Sword of Light & Flame") is part
+ * of it.
  */
+import { createTermFinder } from '@srdtown/bot'
 import { type Entry, entries } from './reference'
 
-/** Names too short or too common to mean an entry on their own. */
+/** Names shorter than this are too common to mean an entry on their own. */
 const MIN_LENGTH = 4
 export const MAX_TERMS = 10
+/** The most words in one SRD name (a test holds every name to it). */
+export const MAX_WORDS = 6
 
-const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-const plain = (s: string) => s.replace(/[’]/g, "'")
-
-let byLength: [Entry, RegExp][] | null = null
-
-/** Every name worth finding, longest first, each with its whole-word pattern. */
-function candidates(): [Entry, RegExp][] {
-  if (!byLength)
-    byLength = entries()
+const find = createTermFinder(
+  () =>
+    entries()
       .filter((e) => e.name.length >= MIN_LENGTH && e.collection !== 'rules')
-      .sort((a, b) => b.name.length - a.name.length)
-      .map((e) => [
-        e,
-        new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRe(plain(e.name))}(?![\\p{L}\\p{N}])`, 'u'),
-      ])
-  return byLength
-}
+      .map((e) => ({ name: e.name, value: e })),
+  { max: MAX_TERMS, minLength: MIN_LENGTH, maxWords: MAX_WORDS, matchCase: 'always' },
+)
 
+/** The entries the message names, in the order it names them. */
 export function findTerms(text: string): Entry[] {
-  let rest = plain(text)
-  const found: Entry[] = []
-  const seen = new Set<string>()
-  for (const [e, re] of candidates()) {
-    if (found.length >= MAX_TERMS) break
-    const m = re.exec(rest)
-    if (!m || seen.has(e.name)) continue
-    seen.add(e.name)
-    found.push(e)
-    // Blank the match so a shorter name inside it doesn't match again.
-    rest = rest.slice(0, m.index) + ' '.repeat(m[0].length) + rest.slice(m.index + m[0].length)
-  }
-  // In the order the message names them.
-  const at = (e: Entry) => plain(text).indexOf(plain(e.name))
-  return found.sort((a, b) => at(a) - at(b))
+  return find(text).map((t) => t.value)
 }
