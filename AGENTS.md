@@ -16,6 +16,8 @@ when in doubt, do what SU-SRD does.
 
 ## Critical Rules
 
+- No needless scrolling (Jrvs): a page scrolls only when its content demands it. The footer sits
+  at the foot of the screen on a short page and below the content on a long one, never fixed.
 - Do NOT add features, schema changes or UI that were not requested; suggest them instead.
 - Asked to 'plan' or 'prepare', write only the plan; implement only when asked.
 - Never copy text from `dh-rules` that is not in the SRD into this repo, a PR body, an issue or a commit message.
