@@ -13,11 +13,11 @@
  * Every other route asks `identityOf` who is calling.
  */
 
+import { reportError } from '@srdtown/worker/errors'
 import { Discord, generateCodeVerifier, generateState, OAuth2RequestError } from 'arctic'
 import type { SessionAnswer } from '../../lib/auth/paths'
 import { AUTH_PATHS } from '../../lib/auth/paths'
 import type { Sql } from '../db'
-import { reportError } from '../errors'
 import { dropPortraits, type PortraitStore, portraitKeys } from '../portraits'
 import { base64urlJson } from './crypto'
 import type { Account } from './store'

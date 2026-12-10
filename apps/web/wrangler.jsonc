@@ -25,7 +25,7 @@
   "workers_dev": true,
   // Workers Logs, traces, and Issues: the error tracker. Issues groups
   // uncaught exceptions, 5xx answers and every `console.error` (`reportError`
-  // and the browser's reports, src/server/errors.ts) and alerts on them from
+  // and the browser's reports, @srdtown/worker/errors) and alerts on them from
   // the dashboard (docs/ops/observability.md). tools/check-observability.ts
   // requires all three.
   "observability": {

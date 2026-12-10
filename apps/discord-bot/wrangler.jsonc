@@ -10,7 +10,7 @@
   "compatibility_date": "2026-07-13",
   // Workers Logs, traces, and Issues: the error tracker. Issues groups
   // uncaught exceptions, 5xx answers and every `console.error` (`reportError`,
-  // src/errors.ts) and alerts on them from
+  // @srdtown/worker/errors) and alerts on them from
   // the dashboard (docs/ops/observability.md). tools/check-observability.ts
   // requires all three.
   "observability": {

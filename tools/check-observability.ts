@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 /**
  * check-observability — can an error be seen at all? (as SU-SRD's gate of the
- * same name). Workers Issues is the error tracker (apps/web/src/server/errors.ts)
+ * same name), on the kit's checks (`@srdtown/worker/errors/check`). Workers Issues is the error tracker
  * and needs nothing in code, so every way to go blind is wiring, and each looks
  * exactly like a healthy site with no errors. This gate asserts:
  *
@@ -18,74 +18,68 @@
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { wiringProblems, wranglerProblems } from '@srdtown/worker/errors/check'
 
 const ROOT = resolve(import.meta.dir, '..')
-const WORKERS = ['apps/web/wrangler.jsonc', 'apps/discord-bot/wrangler.jsonc']
+const WORKERS = { web: 'apps/web/wrangler.jsonc', 'discord-bot': 'apps/discord-bot/wrangler.jsonc' }
 const MODULE_PATH = 'apps/web/src/lib/observability.ts'
 const LAYOUT_PATH = 'apps/web/src/layouts/Base.astro'
 const WORKER_PATH = 'apps/web/src/worker.ts'
-
-const failures: string[] = []
-const fail = (message: string) => failures.push(`  ${message}`)
 
 function read(path: string): string | null {
   const full = join(ROOT, path)
   return existsSync(full) ? readFileSync(full, 'utf8') : null
 }
 
-/** A TS module as code, comments stripped; null when absent. */
-function code(path: string): string | null {
+/** TypeScript as code, comments stripped; null when absent. */
+const transpile = (text: string) => new Bun.Transpiler({ loader: 'ts' }).transformSync(text)
+const code = (path: string): string | null => {
   const text = read(path)
-  return text === null ? null : new Bun.Transpiler({ loader: 'ts' }).transformSync(text)
+  return text === null ? null : transpile(text)
 }
 
-type Observability = {
-  observability?: {
-    enabled?: boolean
-    traces?: { enabled?: boolean }
-    issues?: { enabled?: boolean }
-  }
-  upload_source_maps?: boolean
+type Observability = Parameters<typeof wranglerProblems>[1] & {
+  observability?: { traces?: { enabled?: boolean } }
 }
 
-for (const path of WORKERS) {
+const failures: string[] = []
+for (const [app, path] of Object.entries(WORKERS)) {
   const text = read(path)
   if (text === null) {
-    fail(`${path} is missing`)
+    failures.push(`${path} is missing`)
     continue
   }
   const config = Bun.JSONC.parse(text) as Observability
-  if (config.observability?.enabled !== true)
-    fail(`${path} does not turn on "observability" (Workers Logs)`)
+  failures.push(...wranglerProblems(app, config))
+  // Beyond the kit's list: traces, which the site's request timings read.
   if (config.observability?.traces?.enabled !== true)
-    fail(`${path} does not turn on "observability.traces"`)
-  if (config.observability?.issues?.enabled !== true)
-    fail(`${path} does not turn on "observability.issues": its errors would be grouped by nothing`)
-  if (config.upload_source_maps !== true)
-    fail(`${path} does not set "upload_source_maps": its stacks would name the bundle`)
+    failures.push(`${app}: wrangler.jsonc does not turn on "observability.traces"`)
 }
-
-const module = code(MODULE_PATH)
-if (module === null) fail(`observability module missing at ${MODULE_PATH}`)
-else if (!/\bERROR_REPORT_PATH\b/.test(module))
-  fail(`${MODULE_PATH} does not post to ERROR_REPORT_PATH`)
 
 // The layout's own <script> blocks, comments stripped.
 const layout = read(LAYOUT_PATH)
-const scripts = [...(layout ?? '').matchAll(/<script>([\s\S]*?)<\/script>/g)]
-  .map(([, body]) => new Bun.Transpiler({ loader: 'ts' }).transformSync(body ?? ''))
-  .join('\n')
-if (!/\binitBrowserObservability\(/.test(scripts))
-  fail(`${LAYOUT_PATH} never calls initBrowserObservability(): no page would report`)
+const scripts =
+  layout === null
+    ? null
+    : [...layout.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+        .map(([, body]) => transpile(body ?? ''))
+        .join('\n')
+failures.push(
+  ...wiringProblems({
+    module: { path: MODULE_PATH, code: code(MODULE_PATH) },
+    entries: [{ path: LAYOUT_PATH, code: scripts }],
+    worker: { path: WORKER_PATH, code: code(WORKER_PATH) },
+  }),
+)
 
+// Beyond the kit's list: the Worker routes the report's own path, not just any path.
 const worker = code(WORKER_PATH)
-if (worker === null) fail(`no Worker at ${WORKER_PATH}`)
-else if (!/\bhandleErrorReport\(/.test(worker) || !/\bERROR_REPORT_PATH\b/.test(worker))
-  fail(`${WORKER_PATH} never routes ERROR_REPORT_PATH to handleErrorReport(): reports reach a 404`)
+if (worker !== null && !/\bERROR_REPORT_PATH\b/.test(worker))
+  failures.push(`${WORKER_PATH} never routes ERROR_REPORT_PATH: reports would reach a 404`)
 
 console.log('Checking observability wiring (wrangler → module → layout → Worker)…')
 if (failures.length > 0) {
-  console.error(`\n✗ observability wiring failed:\n${failures.join('\n')}\n`)
+  console.error(`\n✗ observability wiring failed:\n${failures.map((f) => `  ${f}`).join('\n')}\n`)
   process.exit(1)
 }
 console.log('✓ observability wiring OK')

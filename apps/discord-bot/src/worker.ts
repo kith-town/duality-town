@@ -9,6 +9,8 @@
  * Nothing runs at module scope: workerd forbids randomness and I/O there, and
  * the SRD index is built on first use (`reference.ts`).
  */
+
+import { reportError } from '@srdtown/worker/errors'
 import {
   type APIInteraction,
   InteractionResponseType,
@@ -17,7 +19,6 @@ import {
 import { d1Sql } from './account'
 import { handle } from './commands'
 import { notice } from './components'
-import { reportError } from './errors'
 import { isValidDiscordRequest, SIGNATURE_HEADER, TIMESTAMP_HEADER } from './verify'
 
 export type Env = {
