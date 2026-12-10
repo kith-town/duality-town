@@ -40,7 +40,7 @@ put the two values in `apps/web/dist/server/.dev.vars` after a build, apply the 
 ## Add a secret
 
 1. Add the field to an item in the `JrvsTown` vault (and the Environment).
-2. Add `NAME=op://DualityTown/<item>/<field>` to `ops/production.op.env`.
+2. Add `NAME=op://JrvsTown/duality-<item>/<field>` to `ops/production.op.env`.
 3. If a build needs it, add it as a build secret in the Worker's Settings > Builds.
 
 ## Rotate
