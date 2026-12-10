@@ -620,32 +620,33 @@ a.chip:hover {
 
 /* Stats and stat blocks: tiles of one width, so a row that wraps on a phone
    wraps into an even grid. */
+/* The kit's st-stat-block, in Duality Town's tiles through its parts. */
 .stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(6.75rem, 1fr));
-  gap: 0.75rem;
   max-width: var(--measure);
   margin: 0.75rem 0;
 }
-.stats > div {
+.stats::part(stats) {
+  grid-template-columns: repeat(auto-fill, minmax(6.75rem, 1fr));
+  gap: 0.75rem;
+}
+.stats::part(stat) {
+  gap: 0;
+  align-content: start;
   border: 1px solid var(--line);
   border-radius: 10px 10px 24px 24px;
   background: var(--paper-raised);
   padding: 0.4rem 0.9rem 0.6rem;
   text-align: center;
 }
-.stats dt {
-  font-size: 0.7rem;
-  font-weight: 700;
+.stats::part(stat-label) {
+  font: 700 0.7rem / 1.5 var(--font-body);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-muted);
 }
-.stats dd {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-weight: 800;
-  font-size: 1.35rem;
+.stats::part(stat-value) {
+  font: 800 1.35rem / 1.5 var(--font-heading);
+  font-variant-numeric: normal;
   color: var(--plum);
 }
 .statblock {
@@ -1967,7 +1968,7 @@ html[data-list-view="deck"] .by-domain {
   /* Fills become outlines: a label strip is a ruled line, a tag a hairline box. */
   .box,
   .tiles li,
-  .stats > div,
+  .stats::part(stat),
   .shield {
     border-width: 1px;
     border-color: #000;

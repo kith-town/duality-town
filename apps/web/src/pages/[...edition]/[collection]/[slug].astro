@@ -1,4 +1,6 @@
 ---
+import Citation from '@srdtown/ui/astro/citation'
+import StatBlock from '@srdtown/ui/astro/stat-block'
 import type { CollectionName, Entity } from 'daggerheart-reference'
 import DomainCard from '../../../components/DomainCard.astro'
 import DomainChip from '../../../components/DomainChip.astro'
@@ -6,8 +8,7 @@ import ErrataNote from '../../../components/ErrataNote.astro'
 import Features from '../../../components/Features.astro'
 import Md from '../../../components/Md.astro'
 import OfficialLink from '../../../components/OfficialLink.astro'
-import Source from '../../../components/Source.astro'
-import StatBlock from '../../../components/StatBlock.astro'
+import AdversaryBlock from '../../../components/StatBlock.astro'
 import Base from '../../../layouts/Base.astro'
 import { cap, SECTIONS, sectionOf, TIER_LEVELS } from '../../../lib/collections'
 import { OFFICIAL } from '../../../lib/official'
@@ -128,7 +129,7 @@ const embed = isEmbeddable(collection)
   <nav class="crumbs"><a href="/">Reference</a> / <a href={ref(collection)}>{section.title}</a></nav>
   <h1>{entity.name}</h1>
   <div class="source-row">
-    <Source source={entity.source} />
+    <Citation class="source" book={entity.source.book} page={entity.source.page} />
     {card && <OfficialLink file={OFFICIAL.cards} label="Printable cards" />}
     {(cls || sub) && <OfficialLink file={OFFICIAL.sheets} label="Character sheets" />}
     {embed && !rail && !cls && (
@@ -235,11 +236,14 @@ const embed = isEmbeddable(collection)
       {beast && (
         <div class="detail">
           <p class="flavour">{beast.examples}</p>
-          <dl class="stats">
-            <div><dt>Tier</dt><dd>{beast.tier}</dd></div>
-            {beast.traitBonus && <div><dt>{cap(beast.traitBonus.trait)}</dt><dd>+{beast.traitBonus.bonus}</dd></div>}
-            {beast.evasionBonus !== undefined && <div><dt>Evasion</dt><dd>+{beast.evasionBonus}</dd></div>}
-          </dl>
+          <StatBlock
+            class="stats"
+            stats={[
+              { label: 'Tier', value: beast.tier },
+              ...(beast.traitBonus ? [{ label: cap(beast.traitBonus.trait), value: `+${beast.traitBonus.bonus}` }] : []),
+              ...(beast.evasionBonus !== undefined ? [{ label: 'Evasion', value: `+${beast.evasionBonus}` }] : []),
+            ]}
+          />
           {beast.attack && <p><strong>Attack:</strong> {beast.attack.range}, {cap(beast.attack.trait)}, {beast.attack.damage} {beast.attack.damageType}</p>}
           {beast.advantages && <p><strong>Gain advantage on:</strong> {beast.advantages.join(', ')}</p>}
           <Features features={beast.features} />
@@ -264,14 +268,17 @@ const embed = isEmbeddable(collection)
     
       {weapon && (
         <div class="detail">
-          <dl class="stats">
-            <div><dt>Tier</dt><dd>{weapon.tier}</dd></div>
-            <div><dt>Slot</dt><dd>{cap(weapon.slot)}</dd></div>
-            <div><dt>Trait</dt><dd>{cap(weapon.trait)}</dd></div>
-            <div><dt>Range</dt><dd>{weapon.range}</dd></div>
-            <div><dt>Damage</dt><dd>{weapon.damage.dice} {weapon.damage.type}</dd></div>
-            <div><dt>Burden</dt><dd>{weapon.burden}</dd></div>
-          </dl>
+          <StatBlock
+            class="stats"
+            stats={[
+              { label: 'Tier', value: weapon.tier },
+              { label: 'Slot', value: cap(weapon.slot) },
+              { label: 'Trait', value: cap(weapon.trait) },
+              { label: 'Range', value: weapon.range },
+              { label: 'Damage', value: `${weapon.damage.dice} ${weapon.damage.type}` },
+              { label: 'Burden', value: weapon.burden },
+            ]}
+          />
           <p class="tier-note">Tier {weapon.tier}: {TIER_LEVELS[weapon.tier]}{weapon.wheelchair && ` · Combat wheelchair, ${weapon.wheelchair} frame`}</p>
           {weapon.feature && <Features features={[weapon.feature]} />}
         </div>
@@ -279,11 +286,14 @@ const embed = isEmbeddable(collection)
     
       {armor && (
         <div class="detail">
-          <dl class="stats">
-            <div><dt>Tier</dt><dd>{armor.tier}</dd></div>
-            <div><dt>Thresholds</dt><dd>{armor.thresholds.major} / {armor.thresholds.severe}</dd></div>
-            <div><dt>Base score</dt><dd>{armor.baseScore}</dd></div>
-          </dl>
+          <StatBlock
+            class="stats"
+            stats={[
+              { label: 'Tier', value: armor.tier },
+              { label: 'Thresholds', value: `${armor.thresholds.major} / ${armor.thresholds.severe}` },
+              { label: 'Base score', value: armor.baseScore },
+            ]}
+          />
           {armor.feature && <Features features={[armor.feature]} />}
         </div>
       )}
@@ -295,7 +305,7 @@ const embed = isEmbeddable(collection)
         </div>
       )}
     
-      {stat && <div class="detail"><StatBlock entity={stat} /></div>}
+      {stat && <div class="detail"><AdversaryBlock entity={stat} /></div>}
     </div>
     {rail && (
       <aside class="entity-rail" aria-label="Related">

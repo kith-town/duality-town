@@ -1,7 +1,7 @@
 ---
+import Citation from '@srdtown/ui/astro/citation'
 import ErrataNote from '../../../components/ErrataNote.astro'
 import Md from '../../../components/Md.astro'
-import Source from '../../../components/Source.astro'
 import Base from '../../../layouts/Base.astro'
 import { anchor } from '../../../lib/md'
 import { all, EDITION_SEGMENTS, ref } from '../../../lib/srd'
@@ -25,7 +25,7 @@ const toc = [...rule.body.matchAll(/^### (.+)$/gm)].map((m) => m[1] ?? '')
 <Base title={rule.name} description={description} image={ogPath('rules', rule.slug)}>
   <nav class="crumbs"><a href={ref('rules')}>Rules</a> / <a href={`${ref('rules')}#${anchor(rule.chapter)}`}>{rule.chapter}</a></nav>
   <h1>{rule.name}</h1>
-  <Source source={rule.source} />
+  <Citation class="source" book={rule.source.book} page={rule.source.page} />
   <ErrataNote collection="rules" slug={rule.slug} />
   <div class="rules-layout">
     {toc.length > 1 && (
