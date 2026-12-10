@@ -109,6 +109,18 @@ describe('character files', () => {
     ).toThrow(ImportError)
   })
 
+  test("another site's file, or a version that is no number, is refused", () => {
+    expect(() =>
+      entriesOf(
+        { format: 'elsewhere.example/characters', version: 1, characters: [] },
+        'characters',
+      ),
+    ).toThrow('This file is not a duality.town characters backup.')
+    expect(() =>
+      entriesOf({ format: 'duality.town/characters', version: '1', characters: [] }, 'characters'),
+    ).toThrow('This file names no version this site can read.')
+  })
+
   test('the published JSON Schema has its URL as $id and every stored field', () => {
     const s = characterJsonSchema() as {
       $id: string

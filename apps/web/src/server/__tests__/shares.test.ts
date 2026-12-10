@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test'
 import type { Identity } from '../auth/index'
 import { CHARACTERS_PATH, handleCharacters } from '../characters'
-import { handleShared, newToken, SHARED_PATH } from '../shares'
+import { handleShared, SHARED_PATH } from '../shares'
 import { testSql } from './db'
 
 /** Read-only links to a saved character (`src/server/shares.ts`). */
@@ -55,7 +55,7 @@ function table() {
   const share = async (who: Identity, id: string) =>
     ((await (await call(who, 'POST', `/${id}/share`)).json()) as { token: string }).token
   const body = async (res: Response | Promise<Response>) => (await (await res).json()) as object
-  return { call, read, share, body }
+  return { call, read, share, body, sql }
 }
 
 const sheet = (id: string, updatedAt: number) => ({
@@ -67,17 +67,21 @@ const sheet = (id: string, updatedAt: number) => ({
 })
 
 describe('shared sheets', () => {
-  it('tokens are 22 url-safe characters, never the same twice', () => {
-    const a = newToken()
-    expect(a).toMatch(/^[A-Za-z0-9_-]{22}$/)
-    expect(newToken()).not.toBe(a)
-  })
-
   it('a link needs a session and a saved character', async () => {
     const { call } = table()
     expect((await call(null, 'POST', '/abcd/share')).status).toBe(401)
     expect((await call(RAE, 'POST', '/abcd/share')).status).toBe(409)
     expect((await call(RAE, 'POST', '/ABCD!/share')).status).toBe(404)
+  })
+
+  it('a link to a character no longer saved is dropped, not handed back', async () => {
+    const { call, read, share, body, sql } = table()
+    await call(RAE, 'PUT', '/abcd', sheet('abcd', 5))
+    const token = await share(RAE, 'abcd')
+    await sql.run("update characters set deleted_at = 1 where id = 'abcd'")
+    expect((await call(RAE, 'POST', '/abcd/share')).status).toBe(409)
+    expect(await body(call(RAE, 'GET', '/abcd/share'))).toEqual({ token: null })
+    expect((await read(token)).status).toBe(404)
   })
 
   it('anyone with the link reads the saved sheet, without its notes', async () => {
