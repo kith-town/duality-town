@@ -167,7 +167,7 @@ masks (`.domain-icon`) recoloured with the `--domain-*` tokens.
 
 On the SrdTown kit (`@srdtown/ui`): `global.css` fills the kit's `--st-*` roles from the
 palette, light and dark, so every `st-*` element wears the Hero's Sheet. The footer is the kit's
-`st-footer` (Base.astro), carrying the JRVS.works and Rolls by RANDSUM stamps in the space the
+`st-footer` (Base.astro), carrying the Rolls by RANDSUM and JRVS.works stamps, in that order, in the space the
 licence column leaves, so it is no taller than before (below 17.5rem, where they cannot fit beside
 the logo, they take a row of their own). The kit's elements render on
 the server with `@lit-labs/ssr`, whose DOM shim needs Node, so pages prerender under Node

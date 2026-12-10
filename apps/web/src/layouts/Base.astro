@@ -132,7 +132,7 @@ const built = longDate(builtOn)
       <slot />
     </main>
     {/* The kit's footer (st-footer): the site's links, the licence as its note,
-        and the stamps row, JRVS.works and Rolls by RANDSUM (the dice roll on it). */}
+        and the stamps row, Rolls by RANDSUM (the dice roll on it), then JRVS.works. */}
     <Footer class="site-footer" label="Site">
       {footerLinks.map(({ href, label }) => (
         <a href={href} aria-current={pathname === href ? 'page' : undefined}>{label}</a>
