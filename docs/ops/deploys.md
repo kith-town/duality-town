@@ -12,7 +12,7 @@ does is reviewed in git:
 
 | Setting (Worker `duality-town` > Settings > Builds) | Value |
 | --- | --- |
-| Git repository | `jrvs-town/duality-town` |
+| Git repository | `jrvs-works/duality-town` |
 | Production branch | `main` |
 | Root directory | `/` (the repo root) |
 | Build command | `bun tools/workers-builds.ts build` |

@@ -19,7 +19,7 @@ Required attribution (DPCGL 2.0 §4.1):
 > information can be found at https://www.daggerheart.com. There are no previous modifications by
 > others.
 
-**The source of truth is the license itself**, kept in the private `jrvs-town/dh-rules` repo
+**The source of truth is the license itself**, kept in the private `jrvs-works/dh-rules` repo
 (`license/` and its extracted text). Check it there before any licensing decision; this file is a
 summary.
 
@@ -28,7 +28,7 @@ What this means for contributors:
 - Only text that appears in the SRD may go in `packages/daggerheart-reference/data/`.
 - No Darrington Press or Critical Role logos, art, maps, card frames or trade dress (§1.5).
   The one exception is the ten Domain icons, which are part of SRD 2.0 (§1.6). They are in
-  `apps/web/public/domains/`, cropped from SRD p.7 in `jrvs-town/dh-rules` (`srd/images/domains/`)
+  `apps/web/public/domains/`, cropped from SRD p.7 in `jrvs-works/dh-rules` (`srd/images/domains/`)
   with their alpha strengthened so they can be recoloured.
 - "Daggerheart" (a Name Mark) never in a title, chapter title, logo or front page; in
   descriptive text always as "Daggerheart™ Compatible" (§2.5).

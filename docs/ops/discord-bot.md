@@ -8,7 +8,7 @@ that build's Worker name, so it would replace the site.
 
 ## Once
 
-0. **Its build.** Workers & Pages > Create > Import a repository > `jrvs-town/duality-town`: Worker name
+0. **Its build.** Workers & Pages > Create > Import a repository > `jrvs-works/duality-town`: Worker name
    `duality-discord-bot`, root `/`, no build command, deploy command
    `bun tools/workers-builds.ts deploy-bot`, production branch `main`, preview builds off.
 1. **Public key.** Set in `apps/discord-bot/wrangler.jsonc` from Developer Portal > General Information (public, not a secret). Change it there if the app is ever replaced.

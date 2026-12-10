@@ -20,7 +20,7 @@ const candidates = [dirArg, 'rules', '../dh-rules'].filter((d): d is string => !
 const root = candidates.find((d) => existsSync(join(d, 'extracted')))
 if (!root) {
   console.error(
-    'No extracted rules found. Attach jrvs-town/dh-rules beside this repo, or run rules:extract.',
+    'No extracted rules found. Attach jrvs-works/dh-rules beside this repo, or run rules:extract.',
   )
   process.exit(1)
 }
