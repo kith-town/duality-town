@@ -18,7 +18,9 @@ export default defineConfig({
   site: 'https://duality.town',
   output: 'static',
   trailingSlash: 'always',
-  adapter: cloudflare(),
+  // Pages prerender under Node, not workerd: the kit's elements (@srdtown/ui)
+  // render on the server with @lit-labs/ssr, whose DOM shim is Node's.
+  adapter: cloudflare({ prerenderEnvironment: 'node' }),
   integrations: [
     react(),
     ogImages(),

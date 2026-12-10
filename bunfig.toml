@@ -30,7 +30,18 @@ minimumReleaseAge = 259200 # 3 days, in seconds
 # error for three days. It carries no
 # install scripts and no runtime code (type declarations only), so the cooldown
 # buys nothing here that it does not already cost.
-minimumReleaseAgeExcludes = ["bun-types"]
+#
+# `@srdtown/*` is our own kit (jrvs-works/srdtown), published only by its
+# Release workflow with npm provenance. Unlike bun-types it ships runtime code,
+# so this is a trade-off, not a free pass: we take a kit release the day it
+# ships, because this site is where each kit package is proved, and accept
+# that a hijacked kit release would not be held back. Only the packages
+# installed here are listed: add one as it is adopted.
+minimumReleaseAgeExcludes = [
+  "bun-types",
+  "@srdtown/core",
+  "@srdtown/ui",
+]
 
 # No `[test]` section: each workspace's bunfig owns its preloads, so tests run
 # per workspace (`bun run test`, or a workspace's own), never a root `bun test`.
