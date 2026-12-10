@@ -23,6 +23,10 @@
     "./editions": {
       "types": "./lib/editions.ts",
       "default": "./lib/editions.ts"
+    },
+    "./game": {
+      "types": "./lib/game.ts",
+      "default": "./lib/game.ts"
     }
   },
   "scripts": {
@@ -33,7 +37,7 @@
   },
   "license": "SEE LICENSE IN ../../LICENSE.md",
   "dependencies": {
-    "@srdtown/core": "0.3.0",
+    "@srdtown/core": "0.4.0",
     "zod": "catalog:"
   }
 }

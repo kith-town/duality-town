@@ -44,6 +44,8 @@ minimumReleaseAgeExcludes = [
   "@srdtown/rules",
   "@srdtown/worker",
   "@srdtown/ui",
+  "@srdtown/astro",
+  "@srdtown/api",
 ]
 
 # No `[test]` section: each workspace's bunfig owns its preloads, so tests run
