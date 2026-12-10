@@ -4,7 +4,7 @@
  * a page, and `<dir>/extracted/raw/<name>.txt` in content-stream order
  * (`pdftotext -raw`), which keeps two-column paragraphs whole. Requires poppler.
  *
- * `rules/` is gitignored here. The private `DhSRD/dh-rules` repo is
+ * `rules/` is gitignored here. The private `jrvs-town/dh-rules` repo is
  * the source of record and commits the extract for cloud sessions.
  */
 import { spawnSync } from 'node:child_process'
