@@ -36,7 +36,8 @@ minimumReleaseAge = 259200 # 3 days, in seconds
 # so this is a trade-off, not a free pass: we take a kit release the day it
 # ships, because this site is where each kit package is proved, and accept
 # that a hijacked kit release would not be held back. Only the packages
-# installed here are listed: add one as it is adopted.
+# installed here are listed: add one as it is adopted. `@randsum/discord` is
+# listed for the same reason: `@srdtown/bot` pins it, and the two ship together.
 minimumReleaseAgeExcludes = [
   "bun-types",
   "@srdtown/core",
@@ -46,6 +47,8 @@ minimumReleaseAgeExcludes = [
   "@srdtown/ui",
   "@srdtown/astro",
   "@srdtown/api",
+  "@srdtown/bot",
+  "@randsum/discord",
 ]
 
 # No `[test]` section: each workspace's bunfig owns its preloads, so tests run

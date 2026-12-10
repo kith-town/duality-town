@@ -11,7 +11,7 @@ describe('every roll credits RANDSUM', () => {
 
   test('Duality, dice and loot rolls all end with it, below the buttons', () => {
     const dice = rollDice('2d6')
-    if (!dice) throw new Error('2d6 did not roll')
+    if ('problem' in dice) throw new Error(dice.problem)
     for (const card of [
       dualityCard(rollDuality({ modifier: 0, advantage: null, difficulty: null }), 'Ana'),
       diceCard(dice, 'Ana'),
