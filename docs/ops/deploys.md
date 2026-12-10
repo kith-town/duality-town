@@ -2,7 +2,7 @@
 
 duality.town deploys with Cloudflare Workers Builds, the Worker's own Git
 integration, as salvageunion.io does. Every push to `main` builds and deploys;
-pull requests are gated by GitHub CI (`CI Success`) before they can merge.
+pull requests are gated by GitHub CI (Test, Audit and Review) before they can merge.
 
 ## What a build runs
 

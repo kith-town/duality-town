@@ -229,7 +229,7 @@ Only the layout follows the paper sheet: its art, frames and trade dress are Pro
 
 - Deploys run on Cloudflare Workers Builds, connected to this repo, as salvageunion.io's: a push
   to `main` runs `bun tools/workers-builds.ts build`, then `deploy` (D1 migrations, then
-  `wrangler deploy`). PRs are gated by GitHub CI (`CI Success`). See [ops/deploys.md](ops/deploys.md).
+  `wrangler deploy`). PRs are gated by GitHub CI (Test, Audit and Review). See [ops/deploys.md](ops/deploys.md).
 
 ## Decisions
 

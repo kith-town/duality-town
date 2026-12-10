@@ -40,7 +40,13 @@ A new gate goes in the registry in `tools/check.ts`, which `check`, pre-push and
 - Entity links use slugs, never ids: `/classes/bard/`.
 - Every entity carries `source: { book, page }`, the SRD page it came from.
 
+## Before you push
+
+Run `bun run check`, then `/code-review` in Claude Code until it passes, then `bun review-stamp stamp pass`.
+CI's Review check fails any commit without a passing stamp for its exact diff. Never stamp without the review.
+
 ## Merging
 
-`main` requires `CI Success`. Squash-merge only; titles are conventional commits with a scope
+`main` requires the shared checks from [jrvs-works/ci](https://github.com/jrvs-works/ci): Test, Audit
+and Review. Squash-merge only; titles are conventional commits with a scope
 (`feat(web):`, `fix(reference):`, `ci:`).
