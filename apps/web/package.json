@@ -20,6 +20,7 @@
     "@lit-labs/ssr": "4.1.0",
     "@randsum/games": "6.0.0",
     "@randsum/roller": "5.1.0",
+    "@randsum/ui": "0.5.0",
     "@srdtown/astro": "0.4.0",
     "@srdtown/ui": "0.4.0",
     "@srdtown/worker": "0.4.0",

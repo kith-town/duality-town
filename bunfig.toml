@@ -31,13 +31,12 @@ minimumReleaseAge = 259200 # 3 days, in seconds
 # install scripts and no runtime code (type declarations only), so the cooldown
 # buys nothing here that it does not already cost.
 #
-# `@srdtown/*` is our own kit (jrvs-works/srdtown), published only by its
-# Release workflow with npm provenance. Unlike bun-types it ships runtime code,
-# so this is a trade-off, not a free pass: we take a kit release the day it
-# ships, because this site is where each kit package is proved, and accept
-# that a hijacked kit release would not be held back. Only the packages
-# installed here are listed: add one as it is adopted. `@randsum/discord` is
-# listed for the same reason: `@srdtown/bot` pins it, and the two ship together.
+# The owner's own libraries, `@srdtown/*` (jrvs-works/srdtown) and `@randsum/*`
+# (RANDSUM), are exempt (owner, 2026-12-10): each is published only by its
+# Release workflow with npm provenance, and this site takes a release the day
+# it ships. That is a trade-off, not a free pass: a hijacked release of one
+# would not be held back. Only the packages installed here are listed (bun
+# matches names, not scopes): add one as it is adopted.
 minimumReleaseAgeExcludes = [
   "bun-types",
   "@srdtown/core",
@@ -49,6 +48,9 @@ minimumReleaseAgeExcludes = [
   "@srdtown/api",
   "@srdtown/bot",
   "@randsum/discord",
+  "@randsum/games",
+  "@randsum/roller",
+  "@randsum/ui",
 ]
 
 # No `[test]` section: each workspace's bunfig owns its preloads, so tests run
