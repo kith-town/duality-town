@@ -280,8 +280,10 @@ const built = longDate(builtOn)
     padding-bottom: 3px;
     margin-bottom: -3px;
   }
+  /* The footer's own padding parts it from the page: no deeper foot here, so a
+     short page fits one screen (Jrvs: no scrolling the content does not need). */
   main {
-    padding-block: 1.25rem 3rem;
+    padding-block: 1.25rem;
   }
 
   /* Footer: the kit's st-footer on the band. Its roles are set on the element,
@@ -303,7 +305,7 @@ const built = longDate(builtOn)
        width and gutter, so the logo never moves. */
     display: grid;
     inline-size: min(100% - 2.5rem, 76rem - 2.5rem);
-    grid-template-columns: minmax(0, 46rem) auto;
+    grid-template-columns: minmax(0, 54rem) auto;
     /* The stamps sit under the links, in the space the taller licence column
        leaves, so they add no height to the footer (Jrvs). */
     grid-template-rows: auto 1fr;
