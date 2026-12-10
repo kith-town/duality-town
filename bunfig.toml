@@ -42,6 +42,7 @@ minimumReleaseAgeExcludes = [
   "@srdtown/core",
   "@srdtown/gates",
   "@srdtown/rules",
+  "@srdtown/worker",
   "@srdtown/ui",
 ]
 

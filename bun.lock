@@ -26,6 +26,7 @@
       "dependencies": {
         "@randsum/games": "6.0.0",
         "@randsum/roller": "5.1.0",
+        "@srdtown/worker": "0.3.0",
         "daggerheart-reference": "workspace:*",
         "discord-api-types": "0.38.62",
       },
@@ -41,6 +42,7 @@
         "@randsum/games": "6.0.0",
         "@randsum/roller": "5.1.0",
         "@srdtown/ui": "0.3.0",
+        "@srdtown/worker": "0.3.0",
         "arctic": "3.7.0",
         "daggerheart-reference": "workspace:*",
         "marked": "18.4.0",
@@ -70,6 +72,7 @@
       "name": "tools",
       "version": "0.0.0",
       "dependencies": {
+        "@srdtown/worker": "0.3.0",
         "daggerheart-reference": "workspace:*",
       },
     },
@@ -473,6 +476,8 @@
     "@srdtown/rules": ["@srdtown/rules@0.3.0", "", { "bin": { "srdtown-rules": "dist/bin.js" } }, "sha512-qNEFlEIPzXRSrCkK/7KEJDY6HrHVJT6HwDLUWf8j/IW5kPxj19FulRMmmeuD5Sztw+7zmUPtRm6WXJ8sYqhPhA=="],
 
     "@srdtown/ui": ["@srdtown/ui@0.3.0", "", { "dependencies": { "@srdtown/core": "0.3.0", "lit": "^3.3.3" }, "peerDependencies": { "@lit-labs/ssr": ">=3", "astro": ">=5", "react": ">=18", "svelte": ">=5", "vue": ">=3.3" }, "optionalPeers": ["@lit-labs/ssr", "astro", "react", "svelte", "vue"] }, "sha512-hDz+U0kDZWwVXItiAQMUKHqgB1Inwwq44cyc0niqU7Yr03ETjp4OQRVYjc+gFQ4vcDiOg2xpKE1SmXfZ9HjJYg=="],
+
+    "@srdtown/worker": ["@srdtown/worker@0.3.0", "", { "dependencies": { "arctic": "3.7.0" } }, "sha512-Tm3Ka4tGMgfU1J9lpsDUE2HJvQhFq8iD+9sMlftIbOYVaj9+pnip2owu4btcR1LF+K1k6dCDxwocR48gbfKM2Q=="],
 
     "@tybys/wasm-util": ["@tybys/wasm-util@0.10.5", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA=="],
 

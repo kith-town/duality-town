@@ -4,15 +4,15 @@
  * what a Worker exports beside its `fetch`, the live tables' rooms
  * (docs/adr/004-live-table.md), and serves a table's socket ahead of Astro, so
  * the room's `101` answer reaches the browser as the room made it. The
- * browser's error reports are answered here too (`server/errors.ts`), and every address inside
+ * browser's error reports are answered here too (`@srdtown/worker/errors`), and every address inside
  * the two apps gets its app's page with its own preview (`server/appPage.ts`).
  */
 import { handle } from '@astrojs/cloudflare/handler'
+import { ERROR_REPORT_PATH, handleErrorReport } from '@srdtown/worker/errors'
 import { appPage } from './server/appPage'
 import { identityOf } from './server/auth/index'
 import { d1Sql } from './server/db'
 import type { Env } from './server/env'
-import { ERROR_REPORT_PATH, handleErrorReport } from './server/errors'
 import { tableRooms } from './server/table/rooms'
 import { socketTableId, tableSocket } from './server/tables'
 

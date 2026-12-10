@@ -21,6 +21,7 @@
     "@randsum/games": "6.0.0",
     "@randsum/roller": "5.1.0",
     "@srdtown/ui": "0.3.0",
+    "@srdtown/worker": "0.3.0",
     "arctic": "3.7.0",
     "daggerheart-reference": "workspace:*",
     "marked": "18.4.0",

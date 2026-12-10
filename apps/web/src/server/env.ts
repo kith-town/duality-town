@@ -1,5 +1,5 @@
 /** The Worker's bindings and secrets (`wrangler.jsonc`), as the server routes read them. */
-import type { RateLimiter } from './errors'
+import type { RateLimiter } from '@srdtown/worker/errors'
 
 export type Env = {
   /** The site's static files (`wrangler.jsonc`'s `assets`). */
@@ -11,6 +11,6 @@ export type Env = {
   /** The Discord application's OAuth client, secrets both. Unset, sign-in answers 503. */
   DISCORD_CLIENT_ID?: string
   DISCORD_CLIENT_SECRET?: string
-  /** Rate limit on the browser's error reports, per address (`errors.ts`). */
+  /** Rate limit on the browser's error reports, per address (`@srdtown/worker/errors`). */
   ERROR_REPORT_LIMIT?: RateLimiter
 }
