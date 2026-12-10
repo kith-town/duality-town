@@ -41,12 +41,14 @@ export function legacyPath(base: string, hash: string): string | null {
   return rest ? `${base}${rest.replace(/\/+$/, '')}/` : base
 }
 
-/** Go to `path` in this app without loading a page. */
+/**
+ * Go to `path` in this app without loading a page. The scroll stays where it is, as it did with `#`
+ * routes: each view that wants the top (the builder's steps) scrolls there itself.
+ */
 export function navigate(path: string, replace = false): void {
   if (`${window.location.pathname}${window.location.search}` === path) return
   if (replace) window.history.replaceState(null, '', path)
   else window.history.pushState(null, '', path)
-  window.scrollTo(0, 0)
   window.dispatchEvent(new Event(NAVIGATE))
 }
 
