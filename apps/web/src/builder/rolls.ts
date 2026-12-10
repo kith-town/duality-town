@@ -7,7 +7,7 @@
  * reaction roll does neither (p.49). Critical damage adds the most the damage
  * dice could show (p.50). Every die comes from RANDSUM.
  */
-import { roll as rollDualityDice } from '@randsum/daggerheart'
+import { roll as rollDualityDice } from '@randsum/games/daggerheart'
 import { roll } from '@randsum/roller'
 
 export type Advantage = 'advantage' | 'disadvantage' | null
@@ -23,8 +23,6 @@ export type Duality = {
   outcome: Outcome
 }
 
-type Details = { hope: { roll: number }; fear: { roll: number }; advantage?: { roll: number } }
-
 export function outcomeOf(hope: number, fear: number): Outcome {
   if (hope === fear) return 'critical'
   return hope > fear ? 'hope' : 'fear'
@@ -35,10 +33,10 @@ export function rollDuality(modifier: number, advantage: Advantage): Duality {
     modifier,
     ...(advantage ? { rollingWith: advantage === 'advantage' ? 'Advantage' : 'Disadvantage' } : {}),
   })
-  const d = (r as unknown as { details: Details }).details
+  const d = r.details
   const hope = d.hope.roll
   const fear = d.fear.roll
-  const die = d.advantage?.roll ?? 0
+  const die = d.extraDie ? d.extraDie.advantageRoll - d.extraDie.disadvantageRoll : 0
   return {
     hope,
     fear,
