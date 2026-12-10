@@ -1,10 +1,11 @@
 import { Database } from 'bun:sqlite'
 import { describe, expect, it } from 'bun:test'
+import { MEMBER_HEADER } from '@srdtown/worker/rooms'
 import type { Countdown } from '../../campaigns/encounter'
 import { readClientMessage } from '../../table/protocol'
 import type { Identity } from '../auth/index'
 import { forgetAccount } from '../auth/store'
-import { ACCOUNT_HEADER, MAX_SUGGESTIONS, type RoomSql, TableLogic } from '../table/room'
+import { MAX_SUGGESTIONS, type RoomSql, TableLogic } from '../table/room'
 import {
   forgetTables,
   handleTables,
@@ -42,7 +43,10 @@ const KIT: Identity = {
 
 const roomSql = (): RoomSql => {
   const db = new Database(':memory:')
-  return { exec: (q, ...b) => db.query(q).all(...b) as never[] }
+  return {
+    exec: (q, ...b) => db.query(q).all(...b) as never[],
+    transaction: (fn) => db.transaction(fn)(),
+  }
 }
 
 const clock: Countdown = {
@@ -89,7 +93,7 @@ function world() {
       closed.push(id)
       logic(id).wipe()
     },
-    fetch: async (r) => new Response(r.headers.get(ACCOUNT_HEADER), { status: 200 }),
+    fetch: async (r) => new Response(r.headers.get(MEMBER_HEADER), { status: 200 }),
   })
   const call = async (who: Identity | null, method: string, path = '', body?: unknown) => {
     const res = await handleTables(
@@ -121,7 +125,7 @@ function world() {
   const socket = (who: Identity | null, id: string, origin = ORIGIN) =>
     tableSocket(
       new Request(`${ORIGIN}/api/tables/${id}/socket/`, {
-        headers: { upgrade: 'websocket', origin, [ACCOUNT_HEADER]: 'forged' },
+        headers: { upgrade: 'websocket', origin, [MEMBER_HEADER]: 'forged' },
       }),
       id,
       sql,

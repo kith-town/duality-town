@@ -16,10 +16,11 @@
  * Everything needs sign-in: a table is people, and people are accounts.
  */
 
+import { toRoom } from '@srdtown/worker/rooms'
 import { MAX_NAME, readClientMessage } from '../table/protocol'
 import { type Identity, json, sameOrigin } from './auth/index'
 import type { Sql } from './db'
-import { ACCOUNT_HEADER, type TableRoomApi } from './table/room'
+import type { TableRoomApi } from './table/room'
 
 export const TABLES_PATH = '/api/tables'
 export const MAX_TABLES = 100
@@ -291,7 +292,8 @@ export async function tableSocket(
   who: (request: Request) => Promise<Identity | null>,
   rooms: TableRooms,
 ): Promise<Response> {
-  if (request.headers.get('upgrade') !== 'websocket') return new Response(null, { status: 426 })
+  if (request.headers.get('upgrade')?.toLowerCase() !== 'websocket')
+    return new Response(null, { status: 426 })
   // A browser always sends Origin on a WebSocket: another site's page cannot ride the cookie.
   if (!sameOrigin(request)) return new Response(null, { status: 403 })
   const me = await who(request)
@@ -307,9 +309,8 @@ export async function tableSocket(
   if (!allowed) return new Response(null, { status: 403 })
   await wake(sql, id, rooms)
   await bringPending(sql, id, rooms)
-  const headers = new Headers(request.headers)
-  headers.set(ACCOUNT_HEADER, me.accountId)
-  return rooms(id).fetch(new Request(request, { headers }))
+  // The room trusts the member `toRoom` names; it overwrites whatever the browser sent.
+  return rooms(id).fetch(toRoom(request, me.accountId))
 }
 
 /**

@@ -6,35 +6,32 @@
  *
  * Only the site Worker reaches a room (`src/worker.ts`, `src/server/tables.ts`):
  * it checks who is asking against the shared database and hands the room the
- * account in `ACCOUNT_HEADER`, which it always overwrites.
+ * account through the kit's `toRoom` (`@srdtown/worker/rooms`), which always
+ * overwrites what the browser sent.
  */
+
 import { DurableObject } from 'cloudflare:workers'
 import {
-  CLOSED,
+  acceptSocket,
+  closeQuietly,
   PING,
   PONG,
-  readClientMessage,
-  TABLE_PROTOCOL,
-  type TableSnapshot,
-} from '../../table/protocol'
-import { ACCOUNT_HEADER, type Person, type RoomSql, TableLogic, type TableRoomApi } from './room'
-
-export { ACCOUNT_HEADER }
+  RoomHub,
+  sendQuietly,
+  storageSql,
+} from '@srdtown/worker/rooms'
+import { CLOSED, readClientMessage, TABLE_PROTOCOL } from '../../table/protocol'
+import { type Person, TableLogic, type TableRoomApi } from './room'
 
 type Socket = WebSocket
 
-function storageSql(storage: DurableObjectStorage): RoomSql {
-  return {
-    exec: <Row>(query: string, ...bindings: (string | number | null)[]) =>
-      storage.sql.exec(query, ...bindings).toArray() as Row[],
-  }
-}
-
 export class TableRoom extends DurableObject implements TableRoomApi {
   private logic: TableLogic
+  private readonly hub: RoomHub<Socket>
 
   constructor(ctx: DurableObjectState, env: unknown) {
     super(ctx, env as never)
+    this.hub = new RoomHub(ctx)
     this.logic = new TableLogic(storageSql(ctx.storage))
     // A keep-alive the room answers without waking from hibernation.
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG))
@@ -71,56 +68,47 @@ export class TableRoom extends DurableObject implements TableRoomApi {
 
   unseat(accountId: string): void {
     this.logic.unseat(accountId)
-    for (const ws of this.ctx.getWebSockets(accountId)) quietClose(ws, CLOSED.removed, 'Removed')
+    this.hub.close(CLOSED.removed, 'Removed', accountId)
     this.broadcast()
   }
 
   /** The GM closed the table: every socket is told, and the room keeps nothing. */
   async close(): Promise<void> {
-    for (const ws of this.ctx.getWebSockets()) quietClose(ws, CLOSED.tableClosed, 'Closed')
+    this.hub.close(CLOSED.tableClosed, 'Closed')
     await this.ctx.storage.deleteAll()
     this.logic = new TableLogic(storageSql(this.ctx.storage))
   }
 
-  /** A socket the Worker let through, for the account it names. */
+  /** A socket the Worker let through, for the account `toRoom` names (`../tables.ts`). */
   override async fetch(request: Request): Promise<Response> {
-    const account = request.headers.get(ACCOUNT_HEADER)
-    if (request.headers.get('upgrade') !== 'websocket' || !account)
-      return new Response(null, { status: 426 })
-    const asked = (request.headers.get('sec-websocket-protocol') ?? '')
-      .split(',')
-      .map((s) => s.trim())
-    if (!asked.includes(TABLE_PROTOCOL)) return new Response(null, { status: 400 })
-    if (!this.logic.isOpen() || this.logic.roleOf(account) === null)
-      return new Response(null, { status: 403 })
-
-    const pair = new WebSocketPair()
-    const [client, server] = [pair[0], pair[1]]
-    this.ctx.acceptWebSocket(server, [account])
-    this.broadcast()
-    return new Response(null, {
-      status: 101,
-      headers: { 'sec-websocket-protocol': TABLE_PROTOCOL },
-      webSocket: client,
+    const res = acceptSocket(this.ctx, request, {
+      protocol: TABLE_PROTOCOL,
+      mayEnter: (account) => this.logic.isOpen() && this.logic.roleOf(account) !== null,
+      pair: () => {
+        const pair = new WebSocketPair()
+        return [pair[0], pair[1]]
+      },
     })
+    if (res.status === 101) this.broadcast()
+    return res
   }
 
   override webSocketMessage(ws: Socket, raw: string | ArrayBuffer): void {
-    const [account] = this.ctx.getTags(ws)
+    const account = this.hub.memberOf(ws)
     const message = readClientMessage(raw)
     if (!account || message === null) {
-      send(ws, JSON.stringify({ type: 'refused', reason: 'Not understood' }))
+      sendQuietly(ws, JSON.stringify({ type: 'refused', reason: 'Not understood' }))
       return
     }
     if (this.logic.apply(account, message) === 'refused') {
-      send(ws, JSON.stringify({ type: 'refused', reason: 'Not yours to change' }))
+      sendQuietly(ws, JSON.stringify({ type: 'refused', reason: 'Not yours to change' }))
       return
     }
     this.broadcast()
   }
 
   override webSocketClose(ws: Socket, code: number): void {
-    quietClose(ws, code === 1005 || code === 1006 ? 1000 : code, 'Bye')
+    closeQuietly(ws, code === 1005 || code === 1006 ? 1000 : code, 'Bye')
     this.broadcast(ws)
   }
 
@@ -130,37 +118,7 @@ export class TableRoom extends DurableObject implements TableRoomApi {
 
   /** Every open socket hears the table as its own account sees it. */
   private broadcast(gone?: Socket): void {
-    const sockets = this.ctx.getWebSockets().filter((ws) => ws !== gone && ws.readyState === 1)
-    const online = new Set(
-      sockets.map((ws) => this.ctx.getTags(ws)[0]).filter((a): a is string => !!a),
-    )
-    const text = new Map<string, string | null>()
-    for (const ws of sockets) {
-      const [account] = this.ctx.getTags(ws)
-      if (!account) continue
-      if (!text.has(account)) {
-        const snap: TableSnapshot | null = this.logic.snapshot(account, online)
-        text.set(account, snap === null ? null : JSON.stringify(snap))
-      }
-      const t = text.get(account)
-      if (t === null || t === undefined) quietClose(ws, CLOSED.removed, 'Removed')
-      else send(ws, t)
-    }
-  }
-}
-
-function send(ws: Socket, text: string): void {
-  try {
-    ws.send(text)
-  } catch {
-    // Closing as we sent; its close handler does the rest.
-  }
-}
-
-function quietClose(ws: Socket, code: number, reason: string): void {
-  try {
-    ws.close(code, reason)
-  } catch {
-    // Already closing.
+    const online = this.hub.online(gone)
+    this.hub.snapshotEach((account) => this.logic.snapshot(account, online), gone)
   }
 }

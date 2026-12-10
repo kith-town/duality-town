@@ -11,14 +11,14 @@
  * (`src/server/tables.ts`); the room trusts the identity the Worker hands it
  * and enforces roles itself.
  */
+
+import type { RoomSql } from '@srdtown/worker/rooms'
 import type { Countdown } from '../../campaigns/encounter'
 import { emptyRules, type Rules } from '../../campaigns/rulesets'
 import type { ClientMessage, Role, Seat, Suggestion, TableSnapshot } from '../../table/protocol'
 
-/** The Durable Object's SQLite (`ctx.storage.sql`), or `bun:sqlite` in a test. */
-export type RoomSql = {
-  exec<Row>(query: string, ...bindings: (string | number | null)[]): Row[]
-}
+/** The Durable Object's SQLite (the kit's `storageSql`), or `bun:sqlite` in a test. */
+export type { RoomSql }
 
 /** Each entry runs once, in order; the room's schema version is how many have run. */
 const MIGRATIONS = [
@@ -41,9 +41,6 @@ const MIGRATIONS = [
 export const MAX_SUGGESTIONS = 20
 
 export type Person = { accountId: string; name: string }
-
-/** Set by the Worker, never by a client: the account a socket belongs to (`src/server/tables.ts`). */
-export const ACCOUNT_HEADER = 'x-dt-account'
 
 /** What a table room offers the Worker over RPC (`./durable.ts`). */
 export type TableRoomApi = {
