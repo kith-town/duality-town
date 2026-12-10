@@ -1,7 +1,9 @@
 /**
  * Print and share, from the sheet: print the sheet (marks as they stand, or
- * blank for pencil), open the print-and-play cards, and make a read-only link
- * that anyone can open (`server/shares.ts`).
+ * blank for pencil), open the print-and-play cards, and copy the sheet's
+ * read-only link, `/c/<token>/`, that anyone can open and a chat app previews
+ * (`server/shares.ts`, `server/characterPage.ts`). Every character's link is
+ * public unless its player makes the character private.
  *
  * A link shows the account's saved copy, so it needs a signed-in player; the
  * character is sent to the account first, so the link never shows a stale sheet.
@@ -14,8 +16,8 @@ import { saveToAccount } from './sync'
 
 const API = '/api/characters/'
 
-/** The address someone else opens to read this sheet. */
-export const sharedUrl = (token: string) => `${window.location.origin}/build/${href.shared(token)}`
+/** The address someone else opens to read this sheet: a path, so chat apps can preview it. */
+export const sharedUrl = (token: string) => `${window.location.origin}/c/${token}/`
 
 /** Print the page; with `blank`, the tracks print empty for marking in pencil. */
 export function printSheet(blank: boolean) {
@@ -29,7 +31,12 @@ export function printSheet(blank: boolean) {
   window.print()
 }
 
-type Link = { state: 'loading' } | { state: 'none' } | { state: 'on'; token: string }
+type Link =
+  | { state: 'loading' }
+  | { state: 'failed' }
+  | { state: 'on'; token: string; private: boolean }
+
+type Answer = { token: string | null; private: boolean; errorMessage?: string }
 
 export function ShareDialog({ c, close }: { c: Character; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -41,44 +48,56 @@ export function ShareDialog({ c, close }: { c: Character; close: () => void }) {
   const [blank, setBlank] = useState(true)
   const [copied, setCopied] = useState(false)
 
+  /** The link, made the first time: the character is saved to the account first. */
+  const ask = async (method: 'POST' | 'PATCH', hide?: boolean): Promise<Link> => {
+    await saveToAccount(c)
+    const res = await fetch(`${API}${c.id}/share/`, {
+      method,
+      credentials: 'same-origin',
+      ...(hide === undefined
+        ? {}
+        : {
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ private: hide }),
+          }),
+    })
+    const body = (await res.json()) as Answer
+    if (!res.ok || !body.token) throw new Error(body.errorMessage ?? '')
+    return { state: 'on', token: body.token, private: body.private }
+  }
+
   useEffect(() => {
     if (!signedIn) return
     let live = true
+    const fail = (e: unknown) => {
+      if (!live) return
+      setLink({ state: 'failed' })
+      setError((e as Error).message || 'Your account could not be reached. Try again.')
+    }
     fetch(`${API}${c.id}/share/`, { credentials: 'same-origin', cache: 'no-store' })
-      .then((r) => (r.ok ? (r.json() as Promise<{ token: string | null }>) : { token: null }))
-      .then(({ token }) => live && setLink(token ? { state: 'on', token } : { state: 'none' }))
-      .catch(() => live && setLink({ state: 'none' }))
+      .then((r) => (r.ok ? (r.json() as Promise<Answer>) : Promise.reject(new Error(''))))
+      .then(async (got) => {
+        const next: Link = got.token
+          ? { state: 'on', token: got.token, private: got.private }
+          : await ask('POST')
+        if (live) setLink(next)
+      })
+      .catch(fail)
     return () => {
       live = false
     }
   }, [c.id, signedIn])
 
-  const make = async () => {
+  const setPrivate = async (hide: boolean) => {
     setError(null)
+    const was = link
     setLink({ state: 'loading' })
     try {
-      await saveToAccount(c)
-      const res = await fetch(`${API}${c.id}/share/`, {
-        method: 'POST',
-        credentials: 'same-origin',
-      })
-      if (!res.ok)
-        throw new Error(((await res.json()) as { errorMessage?: string }).errorMessage ?? '')
-      const { token } = (await res.json()) as { token: string }
-      setLink({ state: 'on', token })
+      setLink(await ask('PATCH', hide))
     } catch (e) {
-      setLink({ state: 'none' })
+      setLink(was)
       setError((e as Error).message || 'Your account could not be reached. Try again.')
     }
-  }
-  const stop = async () => {
-    setError(null)
-    const res = await fetch(`${API}${c.id}/share/`, {
-      method: 'DELETE',
-      credentials: 'same-origin',
-    }).catch(() => null)
-    if (res?.ok) setLink({ state: 'none' })
-    else setError('Your account could not be reached. The link still works.')
   }
   const copy = async (url: string) => {
     try {
@@ -132,39 +151,42 @@ export function ShareDialog({ c, close }: { c: Character; close: () => void }) {
           </p>
         ) : link.state === 'loading' ? (
           <p className="hint">Asking your account…</p>
-        ) : link.state === 'none' ? (
+        ) : link.state === 'failed' ? null : (
           <>
-            <p className="hint">
-              Anyone with the link sees this sheet as you play it, and cannot change it. Your notes
-              stay private.
-            </p>
-            <div className="share-row">
-              <button type="button" className="btn" onClick={make}>
-                Make a link
-              </button>
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="share-row">
+            {link.private ? (
+              <p className="hint">
+                This character is private: its link shows nothing, to anyone. Your campaign's GM and
+                party still see it at the table.
+              </p>
+            ) : (
+              <>
+                <div className="share-row">
+                  <input
+                    className="share-url"
+                    readOnly
+                    value={sharedUrl(link.token)}
+                    aria-label="Read-only link"
+                    onFocus={(e) => e.currentTarget.select()}
+                  />
+                  <button type="button" className="btn" onClick={() => copy(sharedUrl(link.token))}>
+                    {copied ? 'Copied' : 'Copy'}
+                  </button>
+                </div>
+                <p className="hint">
+                  Anyone with the link sees this sheet as you play it, and cannot change it. It
+                  follows your changes and leaves out your notes. Pasted in Discord, it shows the
+                  character's name, class and artwork.
+                </p>
+              </>
+            )}
+            <label className="share-check">
               <input
-                className="share-url"
-                readOnly
-                value={sharedUrl(link.token)}
-                aria-label="Read-only link"
-                onFocus={(e) => e.currentTarget.select()}
+                type="checkbox"
+                checked={link.private}
+                onChange={(e) => setPrivate(e.target.checked)}
               />
-              <button type="button" className="btn" onClick={() => copy(sharedUrl(link.token))}>
-                {copied ? 'Copied' : 'Copy'}
-              </button>
-            </div>
-            <p className="hint">
-              It follows your changes and leaves out your notes.{' '}
-              <button type="button" className="linkish" onClick={stop}>
-                Stop sharing
-              </button>{' '}
-              and the link stops working.
-            </p>
+              Private: nobody else can open this sheet from a link
+            </label>
           </>
         )}
         {error && (

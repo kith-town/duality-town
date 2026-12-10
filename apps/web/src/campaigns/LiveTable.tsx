@@ -27,6 +27,7 @@ import {
   openTable,
   removeSeat,
   type TableInfo,
+  tableLink,
   useTables,
 } from '../table/tables'
 import { type Campaign, MAX_FEAR, type PartyMember, uid } from './campaign'
@@ -210,6 +211,7 @@ export function InvitePlayers({ c }: { c: Campaign }) {
         </button>
       </div>
       <div className="live-actions">
+        <CopyLink url={tableLink(info.id)} />
         <button
           type="button"
           className="mini"
@@ -416,6 +418,29 @@ export function JoinView({ invite }: { invite: string }) {
 }
 
 /**
+ * Copies the campaign's own link (`tableLink`), which previews with its name where it is pasted
+ * and opens it for anyone in it.
+ */
+function CopyLink({ url }: { url: string }) {
+  const [copied, setCopied] = useState(false)
+  return (
+    <button
+      type="button"
+      className="mini"
+      title="A link to this campaign for the people in it; pasted in Discord it shows its name"
+      onClick={() =>
+        void navigator.clipboard?.writeText(url).then(() => {
+          setCopied(true)
+          setTimeout(() => setCopied(false), 1500)
+        })
+      }
+    >
+      {copied ? 'Copied' : 'Copy campaign link'}
+    </button>
+  )
+}
+
+/**
  * `#/t/<id>`: a campaign as one of its players sees it. The player assigns one
  * of their own characters to it; the room keeps that assignment, so it holds
  * on every device they sign in on, and every change to the character is sent
@@ -478,6 +503,7 @@ export function TableView({ id }: { id: string }) {
             {live ? '' : ' · reconnecting…'}
           </p>
         </div>
+        <CopyLink url={tableLink(id)} />
         <LeaveButton id={id} />
       </header>
 

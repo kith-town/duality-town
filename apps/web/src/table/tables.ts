@@ -140,3 +140,10 @@ export async function removeSeat(id: string, accountId: string): Promise<void> {
  * (`src/server/invitePage.ts`); it sends the browser on to `#/join/<invite>`.
  */
 export const inviteLink = (invite: string) => `${window.location.origin}/join/${invite}/`
+
+/**
+ * The campaign's own link, for its GM and players to paste where they talk: a chat app previews it
+ * with the campaign's name (`src/server/tablePage.ts`), and it opens the campaign for whoever is in
+ * it. It lets nobody in: that is the invite's job.
+ */
+export const tableLink = (id: string) => `${window.location.origin}/t/${id}/`

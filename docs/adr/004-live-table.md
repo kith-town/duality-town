@@ -43,6 +43,8 @@ PLAN.md's Phase 4, built the way salvageunion.io builds its Game rooms (SU-SRD A
   campaign is shown, and an invite that is not valid says only that. The preview image
   (`/og/invite.png`) is drawn once at build, like every other: images are never drawn in the
   Worker, so it says "Join the campaign" without the name.
+  The campaign's own link, `/t/<table>/` (`src/server/tablePage.ts`), works the same way for the
+  people already in it: its name, its GM and the count of players, never more.
 
 - **Everyone in the campaign reads every sheet; only its owner changes it**
   (`src/campaigns/SeatSheet.tsx`). A party card opens the character's full sheet from the room's

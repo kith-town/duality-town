@@ -39,8 +39,9 @@ export function strategyFor(request: RoutedRequest, origin: string): Strategy {
 
   // Signed-in routes are never read from or written to a cache.
   if (path === '/auth' || path.startsWith('/auth/')) return 'bypass'
-  // Campaign invites: the Worker reads the invite each time (`server/invitePage.ts`).
-  if (path === '/join' || path.startsWith('/join/')) return 'bypass'
+  // Links people paste: the Worker reads each one every time (`server/linkPage.ts`): campaign
+  // invites, characters' sheets and campaigns' tables.
+  if (/^\/(join|c|t)(\/|$)/.test(path)) return 'bypass'
   if (path === '/api' || path.startsWith('/api/')) {
     // Only the public dataset's shape is kept: `.json` files. A new signed-in route is bypassed
     // unasked unless its address ends in `.json`; such a route must be named on the next line.

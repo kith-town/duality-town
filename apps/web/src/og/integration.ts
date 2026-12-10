@@ -5,13 +5,21 @@
  */
 import { mkdir, writeFile } from 'node:fs/promises'
 import type { AstroIntegration } from 'astro'
+import { diffEditions } from 'daggerheart-reference/diff'
+import { editionPairs } from 'daggerheart-reference/editions'
+import { pairSlug } from '../lib/changelog'
 import { SECTIONS } from '../lib/collections'
-import { all, bySlug } from '../lib/srd'
+import { all } from '../lib/srd'
 import {
+  CAMPAIGN_PREVIEW,
+  changelogPreview,
+  characterPreview,
   INVITE_PREVIEW,
+  listPreview,
   ogPath,
+  PAGE_PREVIEWS,
+  type PageName,
   type Preview,
-  type PreviewKind,
   previewOf,
   SITE_PREVIEW,
 } from './preview'
@@ -21,21 +29,31 @@ import { renderPreview } from './render'
 export function* previews(): Generator<[string, Preview]> {
   yield [ogPath('site'), SITE_PREVIEW]
   yield [ogPath('invite'), INVITE_PREVIEW]
+  yield [ogPath('campaign'), CAMPAIGN_PREVIEW]
+  yield [ogPath('character'), characterPreview()]
+  for (const cls of all('classes')) yield [ogPath('character', cls.slug), characterPreview(cls)]
+  for (const name of Object.keys(PAGE_PREVIEWS) as PageName[])
+    yield [ogPath('page', name), PAGE_PREVIEWS[name]]
+  for (const section of SECTIONS)
+    yield [ogPath('list', section.collection), listPreview(section, all(section.collection).length)]
+  for (const { before, after } of editionPairs()) {
+    const [from, to] = [before.edition.version, after.edition.version]
+    const changed = diffEditions(before, after).reduce(
+      (n, d) => n + d.added.length + d.removed.length + d.changed.length,
+      0,
+    )
+    yield [ogPath('changelog', pairSlug(from, to)), changelogPreview(from, to, changed)]
+  }
   for (const r of all('rules')) yield [ogPath('rules', r.slug), previewOf('rules', r)]
   for (const { collection } of SECTIONS)
     for (const e of all(collection)) yield [ogPath(collection, e.slug), previewOf(collection, e)]
 }
 
-/** The preview a path names, or undefined. */
+/** The preview a path names, or undefined: for the dev server, which draws them on request. */
+let byPath: Map<string, Preview> | undefined
 function previewAt(path: string): Preview | undefined {
-  if (path === ogPath('site')) return SITE_PREVIEW
-  if (path === ogPath('invite')) return INVITE_PREVIEW
-  const m = /^\/og\/([a-z-]+)\/([a-z0-9-]+)\.png$/.exec(path)
-  if (!m) return undefined
-  const [, kind, slug] = m as unknown as [string, PreviewKind, string]
-  if (kind !== 'rules' && !SECTIONS.some((s) => s.collection === kind)) return undefined
-  const entity = bySlug(kind, slug)
-  return entity && previewOf(kind, entity)
+  byPath ??= new Map(previews())
+  return byPath.get(path)
 }
 
 export default function ogImages(): AstroIntegration {

@@ -1,9 +1,18 @@
 import { describe, expect, test } from 'bun:test'
+import { editionPairs } from 'daggerheart-reference/editions'
 import { SECTIONS } from '../../lib/collections'
 import { all, bySlug } from '../../lib/srd'
 import { EMBEDDABLE, embedPath, embedSnippet, isEmbeddable } from '../embed'
 import { previews } from '../integration'
-import { clip, ogPath, plain, previewOf } from '../preview'
+import {
+  characterPreview,
+  clip,
+  ogPath,
+  PAGE_PREVIEWS,
+  pageOgPath,
+  plain,
+  previewOf,
+} from '../preview'
 import { HEIGHT, renderPreview, WIDTH } from '../render'
 
 describe('preview text', () => {
@@ -22,10 +31,16 @@ describe('preview text', () => {
 })
 
 describe('previews', () => {
-  test('one image per reference page and rules section, plus the site and invite images, all distinct', () => {
+  test('one image per page: reference, rules, lists, site pages, changelogs and links, all distinct', () => {
     const paths = [...previews()].map(([p]) => p)
     const expected =
-      2 + all('rules').length + SECTIONS.reduce((n, s) => n + all(s.collection).length, 0)
+      4 +
+      all('classes').length +
+      Object.keys(PAGE_PREVIEWS).length +
+      SECTIONS.length +
+      editionPairs().length +
+      all('rules').length +
+      SECTIONS.reduce((n, s) => n + all(s.collection).length, 0)
     expect(paths.length).toBe(expected)
     expect(new Set(paths).size).toBe(paths.length)
     expect(paths[0]).toBe(ogPath('site'))
@@ -48,6 +63,30 @@ describe('previews', () => {
     expect(p.domain).toBe(card.domain)
     expect(p.kicker).toContain(`Level ${card.level}`)
     expect(p.stats).toContainEqual({ label: 'Recall Cost', value: String(card.recallCost) })
+  })
+
+  test('a character link with no artwork shows its class and domains', () => {
+    const p = characterPreview(bySlug('classes', 'bard'))
+    expect(p.title).toBe('A Bard')
+    expect(p.kicker).toBe('Character sheet · Grace & Codex')
+    expect(p.domain).toBe('grace')
+    expect(ogPath('character', 'bard')).toBe('/og/character/bard.png')
+    expect(ogPath('character')).toBe('/og/character.png')
+  })
+
+  test('a page without its own image gets the one drawn for its path, and every one is drawn', () => {
+    expect(pageOgPath('/')).toBe('/og/page/home.png')
+    expect(pageOgPath('/build/')).toBe('/og/page/build.png')
+    expect(pageOgPath('/bot/terms/')).toBe('/og/page/bot-terms.png')
+    expect(pageOgPath('/404')).toBe('/og/page/not-found.png')
+    expect(pageOgPath('/weapons/')).toBe('/og/list/weapons.png')
+    expect(pageOgPath('/2.0/weapons/')).toBe('/og/list/weapons.png')
+    expect(pageOgPath('/2.0/rules/')).toBe('/og/page/rules.png')
+    expect(pageOgPath('/changelog/2.0-to-2.1/')).toBe('/og/changelog/2.0-to-2.1.png')
+    expect(pageOgPath('/somewhere/else/')).toBe('/og/site.png')
+    const drawn = new Set([...previews()].map(([p]) => p))
+    for (const path of ['/', '/rules/', '/build/', '/privacy/', '/offline/', '/domain-cards/'])
+      expect(drawn.has(pageOgPath(path)), path).toBe(true)
   })
 
   test('an adversary shows its stat line', () => {

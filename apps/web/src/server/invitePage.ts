@@ -9,14 +9,9 @@
  */
 import { ogPath } from '../og/preview'
 import type { Sql } from './db'
+import { linkPage } from './linkPage'
 
 export const JOIN_PATH = /^\/join\/([A-Za-z0-9_-]{16,64})\/?$/
-
-const attr = (s: string) =>
-  s.replace(
-    /[&<>"']/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c,
-  )
 
 export type InviteFacts = { campaign: string; gm: string } | null
 
@@ -49,45 +44,11 @@ export async function invitePage(request: Request, sql: Sql): Promise<Response |
   if (!m || (request.method !== 'GET' && request.method !== 'HEAD')) return null
   const invite = m[1] as string
   const facts = await inviteFacts(sql, invite)
-  const { title, description } = inviteText(facts)
-  const app = `/campaigns/#/join/${invite}`
-  const image = new URL(ogPath('invite'), url.origin).href
-  const t = attr(title)
-  const d = attr(description)
-  const html = `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${t}</title>
-<meta name="description" content="${d}">
-<meta name="robots" content="noindex">
-<meta property="og:site_name" content="Duality.town">
-<meta property="og:type" content="website">
-<meta property="og:title" content="${t}">
-<meta property="og:description" content="${d}">
-<meta property="og:url" content="${attr(url.href)}">
-<meta property="og:image" content="${attr(image)}">
-<meta property="og:image:type" content="image/png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${t}">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#2e2147">
-<meta http-equiv="refresh" content="0; url=${attr(app)}">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<script>location.replace(${JSON.stringify(app)})</script>
-</head>
-<body>
-<p>${d} <a href="${attr(app)}">Open the invite</a>.</p>
-</body>
-</html>`
-  return new Response(request.method === 'HEAD' ? null : html, {
-    status: facts ? 200 : 404,
-    headers: {
-      'content-type': 'text/html; charset=utf-8',
-      'cache-control': 'no-store',
-      'x-robots-tag': 'noindex',
-    },
+  return linkPage(request, {
+    ...inviteText(facts),
+    image: ogPath('invite'),
+    sized: true,
+    app: `/campaigns/#/join/${invite}`,
+    found: facts !== null,
   })
 }

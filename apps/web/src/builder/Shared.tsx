@@ -1,13 +1,13 @@
 /**
- * Someone's sheet, opened from the read-only link they shared
- * (`#/s/<token>`, `server/shares.ts`). It is fetched, not stored: nothing of it
+ * Someone's sheet, opened from its read-only link (`/c/<token>/`, which sends
+ * the browser here, `#/s/<token>`; `server/shares.ts`). It is fetched, not stored: nothing of it
  * goes into this browser's characters. It follows the owner's edits: it is
  * fetched again every half minute while the page is in view.
  */
 import { useEffect, useState } from 'react'
 import { type Character, upgrade } from './character'
 import Sheet from './Sheet'
-import { href } from './store'
+import { href, useCharacters } from './store'
 
 const REFRESH_MS = 30_000
 
@@ -15,6 +15,7 @@ type Got = { state: 'loading' } | { state: 'gone' } | { state: 'ok'; c: Characte
 
 export default function Shared({ token }: { token: string }) {
   const [got, setGot] = useState<Got>({ state: 'loading' })
+  const local = useCharacters()
   useEffect(() => {
     let live = true
     const load = () =>
@@ -47,18 +48,28 @@ export default function Shared({ token }: { token: string }) {
   if (got.state === 'gone')
     return (
       <div className="roster">
-        <h1>This link no longer shows a character</h1>
+        <h1>This link does not show a character</h1>
         <p>
-          Its owner stopped sharing it, or deleted the character.{' '}
+          Its player made it private, or deleted it.{' '}
           <a href={href.roster}>Build a character of your own</a>
         </p>
       </div>
     )
+  // The player's own link, opened where they keep the character: their sheet is a click away.
+  const mine = local.some((x) => x.id === got.c.id && x.name === got.c.name)
   return (
     <>
       <p className="shared-note">
-        A read-only sheet someone shared. It follows their changes.{' '}
-        <a href={href.roster}>Build your own</a>
+        {mine ? (
+          <>
+            This is how others see your sheet. <a href={href.sheet(got.c.id)}>Open your sheet</a>
+          </>
+        ) : (
+          <>
+            A read-only sheet someone shared. It follows their changes.{' '}
+            <a href={href.roster}>Build your own</a>
+          </>
+        )}
       </p>
       <Sheet key={got.c.id} c={got.c} readOnly />
     </>

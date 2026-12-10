@@ -34,8 +34,15 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   the older unversioned `/api/<collection>.json`, and the ⌘K search index at `/search.json` (a React island
   loads it on first open). Output goes to `dist/client` (static assets) and
   `dist/server` (the Worker the Cloudflare adapter builds).
-- **Link previews and embeds** (`apps/web/src/og`): every reference page and rules section has a
-  1200×630 `og:image` at `/og/<collection>/<slug>.png` (`/og/site.png` for the rest), drawn in the
+- **Link previews and embeds** (`apps/web/src/og`): every page has its own 1200×630 `og:image`:
+  each reference page and rules section at `/og/<collection>/<slug>.png`, each list at
+  `/og/list/<collection>.png`, each edition diff at `/og/changelog/<pair>.png`, and the site's own
+  pages at `/og/page/<name>.png` (`PAGE_PREVIEWS`, picked from the path by `pageOgPath` in
+  `Base.astro` unless a page passes its own). Links people paste are pages the Worker writes per
+  request (`server/linkPage.ts`), with the name in the title and text: a campaign invite
+  `/join/<invite>/` (`/og/invite.png`), a campaign's table `/t/<table>/` (`/og/campaign.png`; the
+  GM lands on their campaign, anyone else on the player's view) and a character's sheet
+  `/c/<token>/` (their uploaded artwork, else `/og/character/<class>.png`). All are drawn in the
   site's own style by Satori and resvg in Node after the build (an Astro integration; the dev server
   draws them on request), never in the Worker. Every reference entry also has its full card
   (`components/SrdCard.astro`; domain cards keep `DomainCard`) on an iframe page at
@@ -81,10 +88,14 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   its body, and is uploaded at the next sign-in.
   Print and share (`Share.tsx`, `print.css`): the sheet prints on two pages without its controls
   (tracks optionally empty, for pencil); `#/c/<id>/cards` (`PrintCards.tsx`) lays everything the
-  character holds out as poker-size cards in the site's own frame, nine to a page; a signed-in
-  player can make a read-only link, `#/s/<token>` (`Shared.tsx`), which reads the account's saved
-  copy from `/api/shared/<token>` (`server/shares.ts`, table `character_shares`) without the
-  player's notes and follows their edits. Stopping or deleting the character ends the link.
+  character holds out as poker-size cards in the site's own frame, nine to a page; every saved
+  character has a read-only link, `/c/<token>/` (made the first time the player opens Print and
+  share), which opens `#/s/<token>` (`Shared.tsx`) and reads the account's saved copy from
+  `/api/shared/<token>` (`server/shares.ts`, table `character_shares`) without the player's notes,
+  following their edits. A link is public unless the player makes the character private
+  (`character_shares.private`): then it shows nothing to anyone, and making it public again brings
+  the same link back. Deleting the character ends the link; the party at a live table still sees
+  a private character's sheet there.
   The party (`party.ts`, `useParty.ts`, `PartyPane.tsx`): signed in, the sheet watches every
   campaign its player sits at and finds the one its character is assigned to; the other seats'
   characters (the room never holds notes) become read-only allies. The sheet shows them in a
