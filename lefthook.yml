@@ -10,5 +10,5 @@ pre-commit:
 pre-push:
   commands:
     checks:
-      # Every gate except tests, from the one registry in tools/check.ts.
-      run: bun tools/check.ts --fast
+      # Every gate except the slow ones, from the one registry in gates.config.ts.
+      run: bun run check --fast

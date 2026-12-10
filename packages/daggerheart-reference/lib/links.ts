@@ -1,19 +1,31 @@
+import { findBrokenLinks, type LinkRule } from '@srdtown/core'
 import { all } from './index'
+import { COLLECTIONS, type CollectionName, type Entity } from './schemas'
 
-/** Every slug one entity uses to point at another, checked against its target collection. */
+/** One kind of link, typed by the collection it starts from. */
+const link = <C extends CollectionName>(
+  from: C,
+  to: CollectionName,
+  slugs: (row: Entity<C>) => readonly string[],
+): LinkRule => ({ from, to, slugs: (row) => slugs(row as Entity<C>) })
+
+/** Every slug one entity uses to point at another (`@srdtown/core`'s link check). */
+const LINKS: LinkRule[] = [
+  link('classes', 'domains', (k) => k.domains),
+  link('classes', 'subclasses', (k) => k.subclasses),
+  link('subclasses', 'classes', (s) => [s.class]),
+  link('domain-cards', 'domains', (c) => [c.domain]),
+  link('ancestries', 'ancestries', (a) => (a.variantOf ? [a.variantOf] : [])),
+]
+
+/** Every collection, as the kit's checks read a dataset. */
+export const dataset = (): Record<string, readonly unknown[]> =>
+  Object.fromEntries((Object.keys(COLLECTIONS) as CollectionName[]).map((c) => [c, all(c)]))
+
+/** Links to an entity that does not exist, as `from/slug -> to/target`. */
 export function brokenLinks(): string[] {
-  const has = (c: Parameters<typeof all>[0], slug: string) => all(c).some((e) => e.slug === slug)
-  const broken: string[] = []
-  const check = (from: string, c: Parameters<typeof all>[0], slug: string) => {
-    if (!has(c, slug)) broken.push(`${from} -> ${c}/${slug}`)
-  }
-  for (const k of all('classes')) {
-    for (const d of k.domains) check(`classes/${k.slug}`, 'domains', d)
-    for (const s of k.subclasses) check(`classes/${k.slug}`, 'subclasses', s)
-  }
-  for (const s of all('subclasses')) check(`subclasses/${s.slug}`, 'classes', s.class)
-  for (const c of all('domain-cards')) check(`domain-cards/${c.slug}`, 'domains', c.domain)
-  for (const a of all('ancestries'))
-    if (a.variantOf) check(`ancestries/${a.slug}`, 'ancestries', a.variantOf)
-  return broken
+  // Only a row's own slug answers, as the site serves no page at a slugified name.
+  return findBrokenLinks(dataset(), LINKS, {
+    slugsOf: (row) => [(row as { slug: string }).slug],
+  }).map((d) => d.message.replace(/: no such entry$/, ''))
 }

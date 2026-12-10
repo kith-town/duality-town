@@ -7,6 +7,7 @@
  * whether the SRD the data comes from already carries it. Where it does not, the data follows the
  * SRD and the page says so.
  */
+import { brokenErrata as kitBrokenErrata, errataFor as kitErrataFor } from '@srdtown/core'
 import { z } from 'zod'
 import ledger from '../data/errata.json'
 import { all } from './index'
@@ -54,22 +55,12 @@ export function errata(): ErrataLedger {
 
 /** The errata entries for one entity, newest errata first, each with its source. */
 export function errataFor(collection: CollectionName, slug: string) {
-  const { sources, entries } = errata()
-  return entries
-    .filter((e) => e.collection === collection && e.slug === slug)
-    .map((entry) => ({ entry, source: sources.find((s) => s.id === entry.errata) as ErrataSource }))
-    .sort((a, b) => b.source.date.localeCompare(a.source.date))
+  return kitErrataFor(errata(), collection, slug) as { entry: ErrataEntry; source: ErrataSource }[]
 }
 
 /** Entries whose errata source or entity does not exist, as `errata -> collection/slug`. */
 export function brokenErrata(): string[] {
-  const { sources, entries } = errata()
-  const ids = new Set(sources.map((s) => s.id))
-  const broken: string[] = []
-  for (const e of entries) {
-    if (!ids.has(e.errata)) broken.push(`${e.errata} (no such errata source)`)
-    if (!all(e.collection).some((x) => x.slug === e.slug))
-      broken.push(`${e.errata} -> ${e.collection}/${e.slug}`)
-  }
-  return broken
+  return kitBrokenErrata(errata(), (collection, slug) =>
+    all(collection as CollectionName).some((x) => x.slug === slug),
+  )
 }

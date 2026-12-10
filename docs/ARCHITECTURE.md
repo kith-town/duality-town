@@ -148,7 +148,7 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   error tracker. Caught server errors go through `reportError` (`server/errors.ts`); the browser
   (`lib/observability.ts`, started in `Base.astro`) posts its errors to `/__errors`, which the
   Worker logs for Issues. No page query or hash and nothing a player wrote is ever sent.
-- **Gates** (`tools/check.ts`): biome, typecheck, reference validation, no tracked rules text,
+- **Gates** (`gates.config.ts`, run by `@srdtown/gates`): biome, typecheck, reference validation, no tracked rules text,
   observability wiring, tests, build, a parse of the built `/sw.js`, and the Playwright specs (`apps/web/e2e`, run on
   the built Worker in CI, on a desktop and a phone). `bun run check`, pre-push (`--fast`) and CI
   run the one list.
@@ -168,7 +168,7 @@ masks (`.domain-icon`) recoloured with the `--domain-*` tokens.
 On the SrdTown kit (`@srdtown/ui`): `global.css` fills the kit's `--st-*` roles from the
 palette, light and dark, so every `st-*` element wears the Hero's Sheet. The footer is the kit's
 `st-footer` (Base.astro), carrying the JRVS.works and Rolls by RANDSUM stamps in the space the
-licence column leaves, so it is no taller than before (below 19.5rem, where they cannot fit beside
+licence column leaves, so it is no taller than before (below 17.5rem, where they cannot fit beside
 the logo, they take a row of their own). The kit's elements render on
 the server with `@lit-labs/ssr`, whose DOM shim needs Node, so pages prerender under Node
 (`prerenderEnvironment: 'node'` in `astro.config.ts`), not workerd: a prerendered page cannot

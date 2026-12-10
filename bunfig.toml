@@ -40,6 +40,8 @@ minimumReleaseAge = 259200 # 3 days, in seconds
 minimumReleaseAgeExcludes = [
   "bun-types",
   "@srdtown/core",
+  "@srdtown/gates",
+  "@srdtown/rules",
   "@srdtown/ui",
 ]
 

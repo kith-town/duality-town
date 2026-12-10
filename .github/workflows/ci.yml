@@ -21,7 +21,7 @@ jobs:
     uses: jrvs-works/ci/.github/workflows/test.yml@v1
     with:
       # The browser the e2e gate launches (headless only), then the same gate
-      # registry as pre-push (tools/check.ts).
+      # registry as pre-push (gates.config.ts).
       run: bunx playwright install chromium --only-shell && bun run check
   audit:
     uses: jrvs-works/ci/.github/workflows/audit.yml@v1
