@@ -21,8 +21,8 @@
       "name": "discord-bot",
       "version": "0.0.0",
       "dependencies": {
-        "@randsum/daggerheart": "1.1.1",
-        "@randsum/roller": "1.1.2",
+        "@randsum/games": "6.0.0",
+        "@randsum/roller": "5.1.0",
         "daggerheart-reference": "workspace:*",
         "discord-api-types": "0.38.62",
       },
@@ -34,8 +34,8 @@
         "@fontsource/league-spartan": "5.3.0",
         "@fontsource/merriweather": "5.3.0",
         "@fontsource/montserrat": "5.3.0",
-        "@randsum/daggerheart": "1.1.1",
-        "@randsum/roller": "1.1.2",
+        "@randsum/games": "6.0.0",
+        "@randsum/roller": "5.1.0",
         "arctic": "3.7.0",
         "daggerheart-reference": "workspace:*",
         "marked": "18.4.0",
@@ -364,9 +364,9 @@
 
     "@poppinss/exception": ["@poppinss/exception@1.2.3", "", {}, "sha512-dCED+QRChTVatE9ibtoaxc+WkdzOSjYTKi/+uacHWIsfodVfpsueo3+DKpgU5Px8qXjgmXkSvhXvSCz3fnP9lw=="],
 
-    "@randsum/daggerheart": ["@randsum/daggerheart@1.1.1", "", { "dependencies": { "@randsum/roller": "~1.1.2" } }, "sha512-JvyXxKNpWD50H1T5qutmOmvLEFuPyewBWSbfSQBA3fF57yjZ+fTywojyUqF5FpRhVGpCAZDB7m3ifV1k4O7aqA=="],
+    "@randsum/games": ["@randsum/games@6.0.0", "", { "dependencies": { "@randsum/roller": "~5.1.0" } }, "sha512-8xmR60FG2hVo9A6IOyA6NX+/AVDmH0mxQ9ETNEjoQoUWQLYcano5EAs/QjnLYxRGXUMicCCImNd3YJ9djUETaw=="],
 
-    "@randsum/roller": ["@randsum/roller@1.1.2", "", { "bin": { "roller": "bin/randsum" } }, "sha512-b/kt8/6MBKEw3t5TQT3LtnggTREPobqVDC0spjtbBhpiLXJ0oT/qs2BZpiQ5OF/jUCXVhbNdEQgZwcgbDfYZeA=="],
+    "@randsum/roller": ["@randsum/roller@5.1.0", "", {}, "sha512-R5AJvYXsz7QSfbh4ESPkjVb4NTPNXebHlPu/r6dnuHIGsmMiV/Wv+VVYWt/+WvocXf9tGr94uyfOUXOTq8jt7Q=="],
 
     "@resvg/resvg-js": ["@resvg/resvg-js@2.6.2", "", { "optionalDependencies": { "@resvg/resvg-js-android-arm-eabi": "2.6.2", "@resvg/resvg-js-android-arm64": "2.6.2", "@resvg/resvg-js-darwin-arm64": "2.6.2", "@resvg/resvg-js-darwin-x64": "2.6.2", "@resvg/resvg-js-linux-arm-gnueabihf": "2.6.2", "@resvg/resvg-js-linux-arm64-gnu": "2.6.2", "@resvg/resvg-js-linux-arm64-musl": "2.6.2", "@resvg/resvg-js-linux-x64-gnu": "2.6.2", "@resvg/resvg-js-linux-x64-musl": "2.6.2", "@resvg/resvg-js-win32-arm64-msvc": "2.6.2", "@resvg/resvg-js-win32-ia32-msvc": "2.6.2", "@resvg/resvg-js-win32-x64-msvc": "2.6.2" } }, "sha512-xBaJish5OeGmniDj9cW5PRa/PtmuVU3ziqrbr5xJj901ZDN4TosrVaNZpEiLZAxdfnhAe7uQ7QFWfjPe9d9K2Q=="],
 

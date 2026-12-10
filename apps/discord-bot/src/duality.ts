@@ -2,9 +2,9 @@
  * The Duality Dice (SRD 2.0 p.47-48): a Hope d12 and a Fear d12, summed with
  * modifiers. Matching dice are a Critical Success; otherwise the higher die names
  * the roll "with Hope" or "with Fear". Advantage adds a d6, disadvantage
- * subtracts one, and they cancel (p.49). Rolled by @randsum/daggerheart.
+ * subtracts one, and they cancel (p.49). Rolled by @randsum/games/daggerheart.
  */
-import { roll } from '@randsum/daggerheart'
+import { roll } from '@randsum/games/daggerheart'
 import { ACCENT, type Block, type Card, die, ROLL_FOOTER, signed, title } from './components'
 
 export type Advantage = 'advantage' | 'disadvantage' | null
@@ -31,14 +31,9 @@ export function rollDuality(req: DualityRequest): DualityResult {
       ? { rollingWith: req.advantage === 'advantage' ? 'Advantage' : 'Disadvantage' }
       : {}),
   })
-  const d = (r as unknown as { details: Details }).details
-  return { ...req, hope: d.hope.roll, fear: d.fear.roll, die: d.advantage?.roll ?? 0 }
-}
-
-type Details = {
-  hope: { roll: number }
-  fear: { roll: number }
-  advantage?: { roll: number }
+  const { hope, fear, extraDie } = r.details
+  const die = extraDie ? extraDie.advantageRoll - extraDie.disadvantageRoll : 0
+  return { ...req, hope: hope.roll, fear: fear.roll, die }
 }
 
 export type Outcome = 'critical' | 'hope' | 'fear'

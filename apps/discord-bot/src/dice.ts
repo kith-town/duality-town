@@ -2,7 +2,7 @@
  * Any other roll, in dice notation (`2d8+3`, `4d6L`): damage, a d20, a pool.
  * Rolled by @randsum/roller, with a cap so one command cannot ask for a million dice.
  */
-import { isDiceNotation, roll } from '@randsum/roller'
+import { type DiceNotation, isDiceNotation, type RollerRollResult, roll } from '@randsum/roller'
 import { ACCENT, type Block, type Card, die, ROLL_FOOTER, signed, title } from './components'
 
 export const MAX_DICE = 100
@@ -36,14 +36,23 @@ export function notationProblem(notation: string): string | null {
 
 export function rollDice(notation: string): DiceResult | null {
   if (notationProblem(notation) || !isDiceNotation(notation)) return null
-  const r = roll(notation)
-  if (r.error) return null
+  const r = rollOrNull(notation)
+  if (!r) return null
   return {
     notation,
     total: r.total,
     rolls: r.rolls.map((x) => x.rolls),
-    dropped: r.rolls.map((x) => x.modifierHistory.logs.flatMap((l) => l.removed)),
+    dropped: r.rolls.map((x) => x.modifierLogs.flatMap((l) => l.removed)),
     steps: r.rolls.flatMap((x) => x.description),
+  }
+}
+
+/** RANDSUM throws on notation it can't roll; here that is no roll at all. */
+function rollOrNull(notation: DiceNotation): RollerRollResult | null {
+  try {
+    return roll(notation)
+  } catch {
+    return null
   }
 }
 

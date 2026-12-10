@@ -14,8 +14,8 @@
     "worker:bundle": "wrangler deploy --dry-run --outdir dist"
   },
   "dependencies": {
-    "@randsum/daggerheart": "1.1.1",
-    "@randsum/roller": "1.1.2",
+    "@randsum/games": "6.0.0",
+    "@randsum/roller": "5.1.0",
     "daggerheart-reference": "workspace:*",
     "discord-api-types": "0.38.62"
   }

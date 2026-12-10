@@ -66,7 +66,7 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   Armor Slot a shield, Proficiency a dot, gold a coin. Styles are in `builder/builder.css`.
   The sheet rolls its own dice (`Dice.tsx`, rules in `rolls.ts`): a trait, a weapon's Attack or a
   card's Spellcast Roll opens one tray that shows the modifier's parts, takes an Experience for a
-  Hope, advantage and "reaction roll", rolls the Duality Dice with `@randsum/daggerheart` and marks
+  Hope, advantage and "reaction roll", rolls the Duality Dice with `@randsum/games/daggerheart` and marks
   the Hope gained or Stress cleared as one undoable step; damage (`@randsum/roller`) adds the
   critical's extra. The session's last twenty rolls sit in sessionStorage, never in the character.
   Rests (`Rest.tsx`, rules in `rests.ts`, SRD p.52): the sheet's Rest button opens one dialog for a
