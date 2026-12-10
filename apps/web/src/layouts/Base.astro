@@ -2,8 +2,8 @@
 import '../styles/global.css'
 import RollsBy from '@randsum/ui/astro/rolls-by'
 import Footer from '@srdtown/ui/astro/footer'
+import InstallPrompt from '@srdtown/ui/astro/install-prompt'
 import { EDITION } from 'daggerheart-reference'
-import InstallApp from '../components/InstallApp.astro'
 import Pwa from '../components/Pwa.astro'
 import Search from '../components/Search'
 import SignIn from '../components/SignIn.astro'
@@ -137,7 +137,7 @@ const built = longDate(builtOn)
       {footerLinks.map(({ href, label }) => (
         <a href={href} aria-current={pathname === href ? 'page' : undefined}>{label}</a>
       ))}
-      <InstallApp />
+      <InstallPrompt class="install-app" />
       <div slot="note" class="legal">
         <a class="footer-lockup" href="/">
           <img src="/favicon.svg" alt="" width="22" height="22" />
@@ -348,6 +348,22 @@ const built = longDate(builtOn)
   .site-footer > a[aria-current] {
     text-decoration: underline;
   }
+  /* The kit's install button reads as one of the links beside it. */
+  :global(st-footer.site-footer > .install-app) {
+    color: var(--gold);
+  }
+  :global(st-footer.site-footer > .install-app)::part(control) {
+    min-block-size: 0;
+    text-decoration: none;
+  }
+  :global(st-footer.site-footer > .install-app)::part(control):hover {
+    text-decoration: underline;
+  }
+  :global(st-footer.site-footer > .install-app)::part(control):focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
   .legal a {
     color: var(--gold);
   }
@@ -435,6 +451,9 @@ const built = longDate(builtOn)
       display: inline-flex;
       align-items: center;
       min-height: 44px;
+    }
+    :global(st-footer.site-footer > .install-app)::part(control) {
+      min-block-size: 44px;
     }
   }
   /* Small phones: the stamps closer together; then the footer's logo loses

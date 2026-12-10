@@ -1,4 +1,5 @@
 ---
+import StatBlock from '@srdtown/ui/astro/stat-block'
 import type { Entity } from 'daggerheart-reference'
 import { TIER_LEVELS } from '../lib/collections'
 import Features from './Features.astro'
@@ -19,12 +20,19 @@ const th = (n: number | null) => (n === null ? '—' : String(n))
     <p class="flavour">{entity.description}</p>
     {adv && <p><strong>Motives & Tactics:</strong> {adv.motives}</p>}
     {env && <p><strong>Impulses:</strong> {env.impulses}</p>}
-    <dl class="stats">
-      <div><dt>Difficulty</dt><dd>{entity.difficulty}</dd></div>
-      {adv && <div><dt>Thresholds</dt><dd>{th(adv.thresholds.major)}/{th(adv.thresholds.severe)}</dd></div>}
-      {adv && <div><dt>HP</dt><dd>{adv.hp ?? '—'}</dd></div>}
-      {adv && <div><dt>Stress</dt><dd>{adv.stress ?? '—'}</dd></div>}
-    </dl>
+    <StatBlock
+      class="stats"
+      stats={[
+        { label: 'Difficulty', value: entity.difficulty },
+        ...(adv
+          ? [
+              { label: 'Thresholds', value: `${th(adv.thresholds.major)}/${th(adv.thresholds.severe)}` },
+              { label: 'HP', value: adv.hp ?? '—' },
+              { label: 'Stress', value: adv.stress ?? '—' },
+            ]
+          : []),
+      ]}
+    />
     {adv && (
       <p class="attack">
         <strong>ATK:</strong> {adv.attack.modifier} | <strong>{adv.attack.name}:</strong> {adv.attack.range} |{' '}
