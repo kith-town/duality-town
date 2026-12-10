@@ -9,7 +9,13 @@ import { testSql } from './db'
 /** Addresses inside the apps (`src/server/appPage.ts`), and the public sheet route. */
 
 const ORIGIN = 'https://duality.town'
-const RAE: Identity = { accountId: 'acct-rae', discordId: '1', name: 'Rae', avatarUrl: null }
+const RAE: Identity = {
+  accountId: 'acct-rae',
+  discordId: '1',
+  name: 'Rae',
+  avatarUrl: null,
+  admin: false,
+}
 const TABLE = '0123456789abcdef0123456789abcdef'
 const SHELL = `<!doctype html><html><head><title>Character builder · Duality.town</title>
 <meta name="description" content="Build a character.">
