@@ -8,10 +8,15 @@ import { buildBard } from './_wizard'
  * stack, so a change in one never moves a card in another.
  */
 
+/**
+ * Where an element sits on the page, not in the viewport: a click that scrolls, or a fold that
+ * shortens the page and pulls the scroll back, is not the layout moving.
+ */
 const box = async (page: Page, selector: string) => {
   const b = await page.locator(selector).first().boundingBox()
   if (!b) throw new Error(`${selector} is not on the page`)
-  return b
+  const { x, y } = await page.evaluate(() => ({ x: window.scrollX, y: window.scrollY }))
+  return { ...b, x: b.x + x, y: b.y + y }
 }
 
 async function openSheet(page: Page) {
