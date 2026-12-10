@@ -54,7 +54,7 @@ const ledger = sources
             </div>
             <p>
               {from ? <a href={diffUrl(from, edition.version)}>What changed from SRD {from}</a> : 'The first edition this site serves.'}
-              {current && <>{' · '}<a href={`/api/v1/${edition.version}/`}>Data</a></>}
+              {current && <>{' · '}<a href={`/api/v1/${edition.version}/index.json`}>Data</a></>}
               {' · '}
               <a href={edition.pdf.url} target="_blank" rel="noopener">Official PDF<span aria-hidden="true"> ↗</span></a>
             </p>

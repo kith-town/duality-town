@@ -3,7 +3,6 @@ import { editionPairs } from 'daggerheart-reference/editions'
 import { SECTIONS } from '../../lib/collections'
 import { all, bySlug } from '../../lib/srd'
 import { EMBEDDABLE, embedPath, embedSnippet, isEmbeddable } from '../embed'
-import { previews } from '../integration'
 import {
   characterPreview,
   clip,
@@ -13,6 +12,7 @@ import {
   plain,
   previewOf,
 } from '../preview'
+import { previews } from '../previews'
 import { HEIGHT, renderPreview, WIDTH } from '../render'
 
 describe('preview text', () => {

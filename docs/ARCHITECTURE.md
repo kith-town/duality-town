@@ -43,8 +43,8 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   names (`server/appPage.ts`, ADR-005): a character's sheet (their uploaded artwork, else
   `/og/character/<class>.png`), a campaign with a table (`/og/campaign.png`), an invite
   (`/og/invite.png`). All are drawn in the
-  site's own style by Satori and resvg in Node after the build (an Astro integration; the dev server
-  draws them on request), never in the Worker. Every reference entry also has its full card
+  site's own style by Satori and resvg in Node after the build (`@srdtown/astro`'s `previews`, listed
+  in `src/og/previews.ts`; the dev server draws them on request), never in the Worker. Every reference entry also has its full card
   (`components/SrdCard.astro`; domain cards keep `DomainCard`) on an iframe page at
   `/embed/<collection>/<slug>/` with an oEmbed file beside it; `/embed/*` is the only path another
   site may frame (`public/_headers`), and `public/embed.js` fits the iframe's height. Every list's
@@ -175,6 +175,12 @@ the server with `@lit-labs/ssr`, whose DOM shim needs Node, so pages prerender u
 use workerd-only APIs. `@srdtown/*` packages are exempt from the install cooldown (`bunfig.toml`).
 The footer's tab order is the kit's (links, then the licence, then the stamps), not its visual
 order on a wide screen (licence left, links right).
+
+The build goes through `@srdtown/astro` (`astro.config.ts`), from the game config in
+`daggerheart-reference/game`: the link-preview images, the sitemap (versioned reference pages
+only) and the build's refusals: a dead same-site link, a UUID in a link, a page with no title,
+an unstyled or missing home page, or a bad redirect stops the build (the full list is in the
+`@srdtown/astro` README). It writes no `info.json` or `llms.txt` (`info: false`).
 
 Every grid of cards is masonry: add `masonry` to the grid (`.card-grid`, `.ref-grid`,
 `.card-picks`, `.camp-grid`, `.adv-list`, `.run-grid`). Each card keeps its own height and goes
