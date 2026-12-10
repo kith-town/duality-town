@@ -59,6 +59,27 @@
   /* One timing for every hover and press. */
   --ease: 120ms ease-out;
   color-scheme: light;
+
+  /* The SrdTown kit's roles (@srdtown/ui), filled from the palette above, so
+     every st-* element wears the Hero's Sheet. They read the variables, so
+     the dark values below carry over with no second list. */
+  --st-ground: var(--page);
+  --st-raised: var(--paper-raised);
+  --st-sunken: var(--paper-sunk);
+  --st-overlay: color-mix(in srgb, var(--shade) 50%, transparent);
+  --st-line: var(--line);
+  --st-line-strong: var(--frame);
+  --st-ink: var(--ink);
+  --st-ink-muted: var(--ink-soft);
+  --st-ink-subtle: var(--ink-muted);
+  --st-brand: var(--band);
+  --st-on-brand: var(--on-band);
+  --st-accent: var(--gold);
+  --st-focus: var(--link);
+  --st-font-body: var(--font-body);
+  --st-font-display: var(--font-heading);
+  --st-radius: var(--radius);
+  --st-motion: 120ms;
 }
 
 /* Dark: the same sheet by lamplight. Deep plum paper, the bands a step lighter

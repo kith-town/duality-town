@@ -1,8 +1,10 @@
 ---
 import '../styles/global.css'
+import Footer from '@srdtown/ui/astro/footer'
 import { EDITION } from 'daggerheart-reference'
 import InstallApp from '../components/InstallApp.astro'
 import Pwa from '../components/Pwa.astro'
+import RollsByRandsum from '../components/RollsByRandsum.astro'
 import Search from '../components/Search'
 import SignIn from '../components/SignIn.astro'
 import Theme from '../components/Theme.astro'
@@ -129,41 +131,40 @@ const built = longDate(builtOn)
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <footer class="site-footer">
-      <div class="inner">
-        <div class="legal">
-          <a class="footer-lockup" href="/">
-            <img src="/favicon.svg" alt="" width="22" height="22" />
-            <span>DUALITY<span class="tld">.TOWN</span></span>
-          </a>
-          <p class="compat">
-            Daggerheart™ Compatible. An unofficial rules reference built on the Daggerheart System Reference
-            Document 2.0.
-          </p>
-          <p>
-            This product includes materials from the Daggerheart System Reference Document 2.0, © Critical
-            Role, LLC. under the terms of the Darrington Press Community Gaming (DPCGL) License. More
-            information can be found at <a href="https://www.daggerheart.com">https://www.daggerheart.com</a>.
-            There are no previous modifications by others.
-          </p>
-          <p>
-            Duality.town is an independent fan project. It is not endorsed or sponsored by, or associated
-            with, Darrington Press or Critical Role.
-          </p>
-          <p class="versions">
-            <a href="/changelog/">{EDITION.book} of {srdDate}, with the official errata</a>
-            <span aria-hidden="true"> · </span>
-            Site updated <time datetime={builtOn.toISOString().slice(0, 10)}>{built}</time>
-          </p>
-        </div>
-        <nav aria-label="Site">
-          {footerLinks.map(({ href, label }) => (
-            <a href={href} aria-current={pathname === href ? 'page' : undefined}>{label}</a>
-          ))}
-          <InstallApp />
-        </nav>
+    {/* The kit's footer (st-footer): the site's links, the licence as its note,
+        and the stamps row, JRVS.works and Rolls by RANDSUM (the dice roll on it). */}
+    <Footer class="site-footer" label="Site">
+      {footerLinks.map(({ href, label }) => (
+        <a href={href} aria-current={pathname === href ? 'page' : undefined}>{label}</a>
+      ))}
+      <InstallApp />
+      <div slot="note" class="legal">
+        <a class="footer-lockup" href="/">
+          <img src="/favicon.svg" alt="" width="22" height="22" />
+          <span>DUALITY<span class="tld">.TOWN</span></span>
+        </a>
+        <p class="compat">
+          Daggerheart™ Compatible. An unofficial rules reference built on the Daggerheart System Reference
+          Document 2.0.
+        </p>
+        <p>
+          This product includes materials from the Daggerheart System Reference Document 2.0, © Critical
+          Role, LLC. under the terms of the Darrington Press Community Gaming (DPCGL) License. More
+          information can be found at <a href="https://www.daggerheart.com">https://www.daggerheart.com</a>.
+          There are no previous modifications by others.
+        </p>
+        <p>
+          Duality.town is an independent fan project. It is not endorsed or sponsored by, or associated
+          with, Darrington Press or Critical Role.
+        </p>
+        <p class="versions">
+          <a href="/changelog/">{EDITION.book} of {srdDate}, with the official errata</a>
+          <span aria-hidden="true"> · </span>
+          Site updated <time datetime={builtOn.toISOString().slice(0, 10)}>{built}</time>
+        </p>
       </div>
-    </footer>
+      <RollsByRandsum slot="stamps" />
+    </Footer>
     <script>
       import { initBrowserObservability } from '../lib/observability'
       import { startMasonry } from '../lib/masonry'
@@ -279,6 +280,78 @@ const built = longDate(builtOn)
     padding-bottom: 3px;
     margin-bottom: -3px;
   }
+  main {
+    padding-block: 1.25rem 3rem;
+  }
+
+  /* Footer: the kit's st-footer on the band. Its roles are set on the element,
+     so the shadow parts (links, stamps) take the band's colours; its parts are
+     laid out as before: the licence at a reading width, the links in their own
+     column, the stamps under the licence. The element is rendered outside this
+     component's scope, hence :global. */
+  :global(st-footer.site-footer) {
+    --st-sunken: var(--band);
+    --st-ink: var(--gold);
+    --st-ink-muted: var(--plum-tint);
+    --st-focus: var(--gold);
+    border: 0;
+    font-size: 0.78rem;
+    line-height: 1.55;
+  }
+  :global(st-footer.site-footer)::part(footer) {
+    /* The header's and main's width and gutter, so the logo never moves. */
+    inline-size: min(100% - 2.5rem, 76rem - 2.5rem);
+    grid-template-columns: minmax(0, 46rem) auto;
+    /* The stamps sit under the links, in the space the taller licence column
+       leaves, so they add no height to the footer (Jrvs). */
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'note links' 'note stamps';
+    justify-content: space-between;
+    gap: 1rem 3rem;
+    padding-block: 1.5rem;
+  }
+  :global(st-footer.site-footer)::part(note) {
+    grid-area: note;
+  }
+  :global(st-footer.site-footer)::part(stamps) {
+    grid-area: stamps;
+    align-self: end;
+    justify-content: end;
+    gap: 1rem;
+    color: var(--plum-tint);
+  }
+
+  /* The site's links in two short columns, level with the logo. */
+  :global(st-footer.site-footer)::part(links) {
+    grid-area: links;
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    align-content: start;
+    gap: 0.35rem 2rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .site-footer > a {
+    min-height: 0;
+    color: var(--gold);
+    text-decoration: none;
+  }
+  .site-footer > a:hover,
+  .site-footer > a[aria-current] {
+    text-decoration: underline;
+  }
+  .legal a {
+    color: var(--gold);
+  }
+  .legal .footer-lockup {
+    color: var(--on-band);
+  }
+  .legal p {
+    margin: 0;
+  }
+  .legal p + p {
+    margin-top: 0.5rem;
+  }
   .legal .compat {
     font-weight: 700;
   }
@@ -294,9 +367,6 @@ const built = longDate(builtOn)
     line-height: 1;
     text-decoration: none;
   }
-  .site-footer .footer-lockup {
-    color: var(--on-band);
-  }
   .footer-lockup .tld {
     opacity: 0.75;
   }
@@ -305,70 +375,64 @@ const built = longDate(builtOn)
     padding-top: 0.6rem;
     border-top: 1px solid rgb(197 187 218 / 0.25);
   }
-  .site-footer .versions a {
+  .legal .versions a {
     color: inherit;
-  }
-  main {
-    padding-block: 1.25rem 3rem;
-  }
-
-  /* Footer: the licence text at a reading width, the site's links in their own column. */
-  .site-footer {
-    background: var(--band);
-    color: var(--plum-tint);
-    font-size: 0.78rem;
-    line-height: 1.55;
-    padding-block: 1.5rem;
-  }
-  .site-footer .inner {
-    display: grid;
-    grid-template-columns: minmax(0, 46rem) auto;
-    justify-content: space-between;
-    gap: 1rem 3rem;
-  }
-  .legal p {
-    margin: 0;
-  }
-  .legal p + p {
-    margin-top: 0.5rem;
-  }
-  .site-footer a {
-    color: var(--gold);
-  }
-  /* The site's links in two short columns, level with the logo. */
-  .site-footer nav {
-    display: grid;
-    grid-template-columns: repeat(2, auto);
-    align-content: start;
-    gap: 0.35rem 2rem;
-    font-size: 0.85rem;
-    font-weight: 600;
-  }
-  .site-footer nav a {
-    text-decoration: none;
-  }
-  .site-footer nav a:hover,
-  .site-footer nav a[aria-current] {
-    text-decoration: underline;
   }
 
   @media (max-width: 52rem) {
-    .site-footer .inner {
+    :global(st-footer.site-footer)::part(footer) {
+      /* The stamps sit in the logo's row, at its end, so they add no height. */
       grid-template-columns: 1fr;
+      grid-template-rows: auto;
+      grid-template-areas: 'note' 'links';
     }
-    .site-footer nav {
+    :global(st-footer.site-footer)::part(stamps) {
+      grid-area: note;
+      align-self: start;
+      justify-self: end;
+    }
+    /* The logo's row is as tall as the stamps, at any text size, so they
+       never reach the licence below. */
+    .legal .footer-lockup {
+      min-height: 2rem;
+      /* Less margin by what the row grew, so the footer is no taller. */
+      margin-bottom: max(0px, 0.75rem + 22px - 2rem);
+    }
+    :global(st-footer.site-footer)::part(links) {
       display: flex;
-      flex-direction: row;
       flex-wrap: wrap;
       align-items: center;
       gap: 0 1.25rem;
       padding-top: 0.5rem;
       border-top: 1px solid rgb(197 187 218 / 0.3);
     }
-    .site-footer nav a {
+    .site-footer > a {
       display: inline-flex;
       align-items: center;
       min-height: 44px;
+    }
+  }
+  /* Small phones: the stamps closer together; then the footer's logo loses
+     its icon (the header's does at 22.5rem), so the stamps still fit beside it; and
+     where even that will not fit, the stamps take a row of their own. In rem,
+     so a larger default text size moves the breakpoints with it. */
+  @media (max-width: 24rem) {
+    :global(st-footer.site-footer)::part(stamps) {
+      gap: 0.5rem;
+    }
+  }
+  @media (max-width: 21.5rem) {
+    .footer-lockup img {
+      display: none;
+    }
+  }
+  @media (max-width: 19.5rem) {
+    :global(st-footer.site-footer)::part(footer) {
+      grid-template-areas: 'note' 'stamps' 'links';
+    }
+    :global(st-footer.site-footer)::part(stamps) {
+      grid-area: stamps;
+      justify-self: start;
     }
   }
   /* Narrow: the lockup, search, theme and account on one row, the sections on a second. */
@@ -425,32 +489,33 @@ const built = longDate(builtOn)
     }
     .skip,
     .site-header,
-    .site-footer nav {
+    :global(st-footer.site-footer)::part(links),
+    :global(st-footer.site-footer)::part(stamps) {
       display: none;
     }
     main {
       max-width: none;
       padding: 0;
     }
-    .site-footer {
-      background: none;
-      color: var(--ink-muted);
-      text-align: left;
-      padding-inline: 0;
-    }
-    .site-footer {
+    :global(st-footer.site-footer) {
+      --st-sunken: transparent;
       margin-top: 1.5rem;
       border-top: 1px solid var(--rule);
+      color: var(--ink-muted);
       break-inside: avoid;
     }
-    .site-footer .inner {
+    :global(st-footer.site-footer)::part(footer) {
       display: block;
-      max-width: none;
-      padding: 0;
+      inline-size: auto;
+      padding-block: 0.75rem 0;
     }
-    .site-footer a {
-      color: inherit;
+    .legal,
+    .legal a {
+      color: var(--ink-muted);
       text-decoration: none;
+    }
+    .legal .footer-lockup {
+      color: var(--ink);
     }
   }
 </style>
