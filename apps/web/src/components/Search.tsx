@@ -1,3 +1,7 @@
+import type { StDialog } from '@srdtown/ui/dialog'
+import { Dialog } from '@srdtown/ui/react/dialog'
+import type { SearchResult } from '@srdtown/ui/react/search'
+import { Search as StSearch } from '@srdtown/ui/react/search'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 type Row = [name: string, section: string, url: string]
@@ -12,24 +16,23 @@ function score(name: string, q: string): number {
   return -1
 }
 
-/** The ⌘K search: a button in the header that opens a dialog over the whole SRD. */
+/**
+ * The ⌘K search: a button in the header that opens the kit's dialog and
+ * search box over the whole SRD, in Duality Town's look (`.search-dialog`).
+ */
 export default function Search() {
-  const dialog = useRef<HTMLDialogElement>(null)
-  const input = useRef<HTMLInputElement>(null)
+  const dialog = useRef<StDialog | null>(null)
+  const box = useRef<HTMLElement | null>(null)
+  const [open, setOpen] = useState(false)
   const [rows, setRows] = useState<Row[] | null>(null)
   const [q, setQ] = useState('')
-  const [active, setActive] = useState(0)
   const [failed, setFailed] = useState(false)
   // The shortcut as this keyboard names it; ⌘ until the browser says it is not a Mac.
   const [mac, setMac] = useState(true)
   useEffect(() => setMac(/Mac|iPhone|iPad/.test(navigator.platform)), [])
-  const list = useRef<HTMLUListElement>(null)
 
-  const open = () => {
-    dialog.current?.showModal()
-    input.current?.focus()
-    // The last query is still there: typing replaces it.
-    input.current?.select()
+  const show = () => {
+    setOpen(true)
     if (!rows) {
       setFailed(false)
       fetch('/search.json')
@@ -39,18 +42,40 @@ export default function Search() {
     }
   }
 
+  // Once the dialog is up, the field has focus, and the last query is
+  // selected: typing replaces it.
+  useEffect(() => {
+    if (!open) return
+    const el = dialog.current
+    void el?.updateComplete.then(() => {
+      box.current?.focus()
+      box.current?.shadowRoot?.querySelector('input')?.select()
+    })
+  }, [open])
+
+  // Escape leaves the search at once, even with suggestions showing (the
+  // search box would only fold them first).
+  useEffect(() => {
+    const el = box.current
+    const onEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') dialog.current?.close('escape')
+    }
+    el?.addEventListener('keydown', onEscape)
+    return () => el?.removeEventListener('keydown', onEscape)
+  }, [])
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
-        open()
+        show()
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })
 
-  const hits = useMemo(() => {
+  const results = useMemo((): SearchResult[] => {
     const query = q.trim().toLowerCase()
     if (!rows || !query) return []
     return rows
@@ -58,76 +83,52 @@ export default function Search() {
       .filter(([s]) => s >= 0)
       .sort((a, b) => a[0] - b[0] || a[1][0].localeCompare(b[1][0]))
       .slice(0, 30)
-      .map(([, r]) => r)
+      .map(([, [label, kicker, href]]) => ({ id: href, label, kicker, href }))
   }, [rows, q])
 
-  // Arrowing past the fold brings the active row with it.
-  useEffect(() => {
-    list.current?.children[active]?.scrollIntoView({ block: 'nearest' })
-  }, [active])
-
-  const query = q.trim()
-  const go = (r: Row | undefined) => {
-    if (r) window.location.href = r[2]
-  }
+  const empty = rows
+    ? 'No matches'
+    : failed
+      ? 'Search could not load. Check your connection.'
+      : 'Loading…'
 
   return (
     <>
-      <button type="button" className="search-button" onClick={open}>
+      <button type="button" className="search-button" onClick={show}>
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
           <circle cx="6.75" cy="6.75" r="4.75" fill="none" stroke="currentColor" strokeWidth="2" />
           <path d="m10.5 10.5 4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
         </svg>
         <span className="search-label">Search</span> <kbd>{mac ? '⌘K' : 'Ctrl K'}</kbd>
       </button>
-      <dialog
-        ref={dialog}
-        className="search-dialog"
-        aria-label="Search"
-        onClick={(e) => e.target === dialog.current && dialog.current?.close()}
-        onKeyDown={(e) => {
-          if (e.key === 'ArrowDown') {
-            e.preventDefault()
-            setActive((a) => Math.min(a + 1, hits.length - 1))
-          } else if (e.key === 'ArrowUp') {
-            e.preventDefault()
-            setActive((a) => Math.max(a - 1, 0))
-          } else if (e.key === 'Enter' && e.target === input.current) go(hits[active])
+      <Dialog
+        ref={(el) => {
+          dialog.current = el as StDialog | null
         }}
+        className="search-dialog"
+        heading="Search"
+        open={open}
+        onStClose={() => setOpen(false)}
       >
         <div className="search-field">
-          <input
-            ref={input}
-            type="search"
+          <StSearch
+            ref={box}
+            label="Search the SRD"
             placeholder="Search classes, cards, adversaries, rules…"
-            aria-label="Search the SRD"
-            value={q}
-            onChange={(e) => {
-              setQ(e.target.value)
-              setActive(0)
-            }}
+            autoactive
+            results={results}
+            emptyLabel={empty}
+            onStSearch={(e) => setQ(e.detail.query)}
           />
-          <button type="button" className="search-close" onClick={() => dialog.current?.close()}>
+          <button
+            type="button"
+            className="search-close"
+            onClick={() => dialog.current?.close('button')}
+          >
             Close
           </button>
         </div>
-        <ul ref={list}>
-          {hits.map((r, i) => (
-            <li key={r[2]} className={i === active ? 'active' : undefined}>
-              <a href={r[2]}>
-                <span>{r[0]}</span>
-                <small>{r[1]}</small>
-              </a>
-            </li>
-          ))}
-          {rows && query && hits.length === 0 && <li className="empty">No matches</li>}
-          {!rows && query && (
-            <li className="empty">
-              {failed ? 'Search could not load. Check your connection.' : 'Loading…'}
-            </li>
-          )}
-        </ul>
-      </dialog>
+      </Dialog>
     </>
   )
 }
