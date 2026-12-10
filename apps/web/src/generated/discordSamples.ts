@@ -40,7 +40,7 @@ export const DISCORD_SAMPLES: { roll: SampleReply; lookup: SampleReply } = {
       },
       {
         kind: 'text',
-        content: '-# Rolled with 👹 with [RANDSUM](https://randsum.dev)',
+        content: '-# Rolls by [RANDSUM](https://randsum.dev) · [JRVS.works](https://jrvs.works)',
       },
     ],
   },
@@ -65,7 +65,8 @@ export const DISCORD_SAMPLES: { roll: SampleReply; lookup: SampleReply } = {
       },
       {
         kind: 'text',
-        content: '-# SRD 2.0 p.208 · Daggerheart™ Compatible. Terms at Daggerheart.com.',
+        content:
+          '-# SRD 2.0 p.208 · Daggerheart™ Compatible. Terms at Daggerheart.com. · [JRVS.works](https://jrvs.works)',
       },
       {
         kind: 'buttons',

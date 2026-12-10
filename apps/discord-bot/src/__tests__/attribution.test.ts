@@ -4,9 +4,11 @@ import { diceCard, rollDice } from '../dice'
 import { dualityCard, rollDuality } from '../duality'
 import { lootCard } from '../loot'
 
-describe('every roll credits RANDSUM', () => {
+describe('every roll carries the family credit', () => {
   test('the credit line', () => {
-    expect(ROLL_ATTRIBUTION).toBe('-# Rolled with 👹 with [RANDSUM](https://randsum.dev)')
+    expect(ROLL_ATTRIBUTION).toBe(
+      '-# Rolls by [RANDSUM](https://randsum.dev) · [JRVS.works](https://jrvs.works)',
+    )
   })
 
   test('Duality, dice and loot rolls all end with it, below the buttons', () => {

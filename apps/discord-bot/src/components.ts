@@ -3,6 +3,8 @@
  * commands stay pure and testable. This file alone knows Discord's wire shape and
  * enforces its limits.
  */
+
+import { familyCredit } from '@srdtown/bot'
 import {
   type APIActionRowComponent,
   type APIButtonComponent,
@@ -172,8 +174,12 @@ export function message(card: Card, ephemeral = false): Message {
 /** The fine print every card with SRD text carries (DPCGL; project branding rules). */
 export const FINE_PRINT = 'Daggerheart™ Compatible. Terms at Daggerheart.com.'
 
-/** The credit every roll carries, as the card's last line: the dice come from RANDSUM (randsum.dev). */
-export const ROLL_ATTRIBUTION = '-# Rolled with 👹 with [RANDSUM](https://randsum.dev)'
+/**
+ * The credit every roll carries, as the card's last line: the JRVS.works
+ * family's line (`familyCredit`, shared by every family bot), crediting
+ * RANDSUM for the dice and JRVS.works.
+ */
+export const ROLL_ATTRIBUTION = `-# ${familyCredit()}`
 
 /** The footer block every roll card ends with, below its buttons. */
 export const ROLL_FOOTER: Block = { kind: 'text', content: ROLL_ATTRIBUTION }
@@ -204,9 +210,9 @@ export function track(marked: number, total: number, on = '■', off = '□'): s
 
 export const signed = (n: number) => (n < 0 ? `−${-n}` : `+${n}`)
 
-/** The fine print under SRD text: its page, then the licence line. */
+/** The fine print under SRD text: its page, the licence line, then the family credit (JRVS.works). */
 export const sourceLine = (s: { book: string; page: number }) =>
-  `-# ${s.book} p.${s.page} · ${FINE_PRINT}`
+  `-# ${s.book} p.${s.page} · ${FINE_PRINT} · ${familyCredit({ dice: false })}`
 
 /** A short card for a denial or an error: always ephemeral. */
 export function notice(title: string, text: string): Message {
