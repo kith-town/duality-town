@@ -25,5 +25,5 @@
     "forceConsistentCasingInFileNames": true,
     "incremental": true
   },
-  "include": ["tools", "packages"]
+  "include": ["tools", "packages", "gates.config.ts"]
 }

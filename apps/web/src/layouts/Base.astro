@@ -299,7 +299,9 @@ const built = longDate(builtOn)
     line-height: 1.55;
   }
   :global(st-footer.site-footer)::part(footer) {
-    /* The header's and main's width and gutter, so the logo never moves. */
+    /* A grid of our own over the kit's wrapping row. The header's and main's
+       width and gutter, so the logo never moves. */
+    display: grid;
     inline-size: min(100% - 2.5rem, 76rem - 2.5rem);
     grid-template-columns: minmax(0, 46rem) auto;
     /* The stamps sit under the links, in the space the taller licence column
@@ -312,11 +314,13 @@ const built = longDate(builtOn)
   }
   :global(st-footer.site-footer)::part(note) {
     grid-area: note;
+    padding-block-start: 0;
   }
   :global(st-footer.site-footer)::part(stamps) {
     grid-area: stamps;
     align-self: end;
     justify-content: end;
+    margin-inline-start: 0;
     gap: 1rem;
     color: var(--plum-tint);
   }
@@ -394,9 +398,9 @@ const built = longDate(builtOn)
     /* The logo's row is as tall as the stamps, at any text size, so they
        never reach the licence below. */
     .legal .footer-lockup {
-      min-height: 2rem;
+      min-height: 1.5rem;
       /* Less margin by what the row grew, so the footer is no taller. */
-      margin-bottom: max(0px, 0.75rem + 22px - 2rem);
+      margin-bottom: max(0px, 0.75rem + 22px - 1.5rem);
     }
     :global(st-footer.site-footer)::part(links) {
       display: flex;
@@ -421,12 +425,12 @@ const built = longDate(builtOn)
       gap: 0.5rem;
     }
   }
-  @media (max-width: 21.5rem) {
+  @media (max-width: 19.5rem) {
     .footer-lockup img {
       display: none;
     }
   }
-  @media (max-width: 19.5rem) {
+  @media (max-width: 17.5rem) {
     :global(st-footer.site-footer)::part(footer) {
       grid-template-areas: 'note' 'stamps' 'links';
     }
