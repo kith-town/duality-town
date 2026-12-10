@@ -7,7 +7,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const root = join(import.meta.dir, '..', '..')
-const REF = /^op:\/\/DualityTown\/[^/\s]+\/[^/\s]+$/
+const REF = /^op:\/\/JrvsWorks\/[^/\s]+\/[^/\s]+$/
 
 function entries(text: string): Record<string, string> {
   const out: Record<string, string> = {}
@@ -28,7 +28,7 @@ describe('op.env files', () => {
   })
 
   for (const file of files) {
-    test(`${file} holds only DualityTown references`, () => {
+    test(`${file} holds only JrvsWorks references`, () => {
       const env = entries(readFileSync(join(root, 'ops', file), 'utf8'))
       expect(Object.keys(env).length).toBeGreaterThan(0)
       for (const [key, value] of Object.entries(env))
