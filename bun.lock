@@ -44,7 +44,7 @@
         "@randsum/roller": "5.1.0",
         "@randsum/ui": "0.5.1",
         "@srdtown/astro": "0.13.0",
-        "@srdtown/ui": "0.13.0",
+        "@srdtown/ui": "0.22.0",
         "@srdtown/worker": "0.13.0",
         "arctic": "3.7.0",
         "daggerheart-reference": "workspace:*",
@@ -495,7 +495,7 @@
 
     "@srdtown/rules": ["@srdtown/rules@0.13.0", "", { "bin": { "srdtown-rules": "dist/bin.js" } }, "sha512-rMz3cQ7qhVVsa5Yk95TM2GCuOjmmMaSWCYD9d2c0f4+LerMx/LVodyobDqARpFGMU7k6kHnIFAd2V0iWMbMs0A=="],
 
-    "@srdtown/ui": ["@srdtown/ui@0.13.0", "", { "dependencies": { "@srdtown/core": "0.13.0", "lit": "^3.3.3" }, "peerDependencies": { "@lit-labs/ssr": ">=3", "astro": ">=5", "react": ">=18", "svelte": ">=5", "vue": ">=3.3" }, "optionalPeers": ["@lit-labs/ssr", "astro", "react", "svelte", "vue"] }, "sha512-QZaBRkcE1g8iBDDChPk684J/sB9+C8u6icJ+0h2+J+Gv6Isgcpc+8Sf91lIhwfyCT++90LWpr2houXQ5nNWbKQ=="],
+    "@srdtown/ui": ["@srdtown/ui@0.22.0", "", { "dependencies": { "@srdtown/core": "0.22.0", "lit": "^3.3.3" }, "peerDependencies": { "@lit-labs/ssr": ">=3", "astro": ">=5", "react": ">=18", "svelte": ">=5", "vue": ">=3.3" }, "optionalPeers": ["@lit-labs/ssr", "astro", "react", "svelte", "vue"] }, "sha512-laasLm5H8Gk1JXMkgcr4Mw8OJpQjqA6qpaOyLh2hjK00Ble6MXPHKDdNPm9pS1bhDOqGtNHxD/LyyCs/lattfg=="],
 
     "@srdtown/worker": ["@srdtown/worker@0.13.0", "", { "dependencies": { "arctic": "3.7.0" } }, "sha512-4t2KoPvuUWQC27yI/ad5AEj9vkYZGTurn0EeDYPpHSq9dtTHCRuFVBEw31liqPADYflKdWMiIfX3XLmAzWX0WA=="],
 
@@ -1143,7 +1143,7 @@
 
     "@srdtown/astro/@srdtown/core": ["@srdtown/core@0.13.0", "", {}, "sha512-SKK3JpSdv4h6E9JjXjJY7RyqxWK0VVvuaGzAc1A9WtZlid9SIsi065LthBRZdDsCr+1xAg57QuO2rECaTrRs0A=="],
 
-    "@srdtown/ui/@srdtown/core": ["@srdtown/core@0.13.0", "", {}, "sha512-SKK3JpSdv4h6E9JjXjJY7RyqxWK0VVvuaGzAc1A9WtZlid9SIsi065LthBRZdDsCr+1xAg57QuO2rECaTrRs0A=="],
+    "@srdtown/ui/@srdtown/core": ["@srdtown/core@0.22.0", "", {}, "sha512-IoWKG2tMIHu2o7TXHpeAEV5VoyB7EDXWJmrG8HWYkPFQhFH5t4L8czHPjXjRlhHKh7BhAbK8UAIN2ny7qJklEw=="],
 
     "anymatch/picomatch": ["picomatch@2.3.2", "", {}, "sha512-V7+vQEJ06Z+c5tSye8S+nHUfI51xoXIXjHQ99cQtKUkQqqO1kO/KCJUfZXuB47h/YBlDhah2H3hdUGXn8ie0oA=="],
 

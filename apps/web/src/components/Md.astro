@@ -1,4 +1,12 @@
 ---
+/**
+ * The SRD's markdown as HTML: a block in the kit's `<st-prose>` (light DOM, so
+ * term links and search highlighting work on it), or a run of inline text.
+ * The `.md` rules in styles/global.css give it this site's look, so the kit's
+ * prose sheet is not loaded: the tag is written directly rather than through
+ * the kit's Astro wrapper, whose script tag would sit between this block and
+ * the next and break the `.md + .box` spacing.
+ */
 import { md, mdInline } from '../lib/md'
 
 interface Props {
@@ -7,4 +15,4 @@ interface Props {
 }
 const { text, inline = false } = Astro.props
 ---
-{inline ? <span set:html={mdInline(text)} /> : <div class="md" set:html={md(text)} />}
+{inline ? <span set:html={mdInline(text)} /> : <st-prose class="md" set:html={md(text)} />}

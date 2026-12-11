@@ -7,7 +7,7 @@
  * fall behind the bot. A command the groups below don't name still shows, under
  * the last group.
  */
-import DiscordReply from '../../components/DiscordReply.astro'
+import DiscordReply from '@srdtown/ui/astro/discord-reply'
 import {
   COMMAND,
   DISCORD_COMMANDS,
@@ -217,11 +217,19 @@ const groups = GROUPS.map((g, i) => ({
 
     <aside class="bot-side" aria-label="In your server">
       <h2 class="bot-h">In your server</h2>
-      <DiscordReply sample={DISCORD_SAMPLES.roll} label="The bot’s reply to a Duality roll: Success with Hope, 17 against 15." />
-      <DiscordReply sample={DISCORD_SAMPLES.lookup} label="The bot’s reply to a lookup: the Whirlwind domain card, with a link to its page." />
+      <DiscordReply class="dc" reply={DISCORD_SAMPLES.roll} author="Duality.town" avatar="/favicon.svg" label="The bot’s reply to a Duality roll: Success with Hope, 17 against 15." />
+      <DiscordReply class="dc" reply={DISCORD_SAMPLES.lookup} author="Duality.town" avatar="/favicon.svg" label="The bot’s reply to a lookup: the Whirlwind domain card, with a link to its page." />
     </aside>
   </div>
 </Base>
+<style is:global>
+  /* The kit's picture of a reply, with the site's mark on its paper disc. */
+  st-discord-reply.dc::part(avatar) {
+    background: #fffdf8;
+    padding: 6px;
+    box-sizing: border-box;
+  }
+</style>
 <style>
   .bot {
     display: grid;

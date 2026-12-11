@@ -59,19 +59,3 @@ export function download(name: string, body: unknown): void {
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
-
-/** Ask for a JSON file and read it. Resolves to null when the person cancels. */
-export function pickFile(): Promise<string | null> {
-  return new Promise((resolve) => {
-    const input = document.createElement('input')
-    input.type = 'file'
-    input.accept = 'application/json,.json'
-    input.onchange = () => {
-      const file = input.files?.[0]
-      if (!file) return resolve(null)
-      file.text().then(resolve, () => resolve(null))
-    }
-    input.oncancel = () => resolve(null)
-    input.click()
-  })
-}
