@@ -181,7 +181,10 @@ The build goes through `@srdtown/astro` (`astro.config.ts`), from the game confi
 `daggerheart-reference/game`: the link-preview images, the sitemap (versioned reference pages
 only) and the build's refusals: a dead same-site link, a UUID in a link, a page with no title,
 an unstyled or missing home page, or a bad redirect stops the build (the full list is in the
-`@srdtown/astro` README). It writes no `info.json` or `llms.txt` (`info: false`).
+`@srdtown/astro` README). It also writes `/api/info.json` (the family's contract: name, game,
+editions, the dataset API's path) and `/llms.txt` (`src/llms.ts`). The dataset API's files are the
+site's own pages, built with `@srdtown/api`'s paths, hashes and `jsonResponse`; their shapes stay
+Duality Town's own.
 
 Every grid of cards is masonry: add `masonry` to the grid (`.card-grid`, `.ref-grid`,
 `.card-picks`, `.camp-grid`, `.adv-list`, `.run-grid`). Each card keeps its own height and goes

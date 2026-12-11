@@ -1,7 +1,7 @@
+import { jsonResponse as json } from '@srdtown/api'
 import type { APIRoute } from 'astro'
 import { all, type CollectionName } from 'daggerheart-reference'
 import { COLLECTION_NAMES, EDITION_PATHS, entityFile } from 'daggerheart-reference/api'
-import { json } from '../../../../../lib/json'
 
 /** `/api/v1/<srd version>/<collection>/<slug>.json`: one entity. */
 export const getStaticPaths = () =>

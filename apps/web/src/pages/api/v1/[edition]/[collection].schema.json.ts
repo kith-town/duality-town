@@ -1,3 +1,4 @@
+import { jsonResponse as json } from '@srdtown/api'
 import type { APIRoute } from 'astro'
 import type { CollectionName } from 'daggerheart-reference'
 import {
@@ -6,7 +7,6 @@ import {
   type EditionPath,
   schemaFile,
 } from 'daggerheart-reference/api'
-import { json } from '../../../../lib/json'
 
 /** `/api/v1/<srd version>/<collection>.schema.json`: the JSON Schema of one item. */
 export const getStaticPaths = () =>

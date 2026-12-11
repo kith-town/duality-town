@@ -43,6 +43,7 @@
         "@randsum/games": "6.0.0",
         "@randsum/roller": "5.1.0",
         "@randsum/ui": "0.5.1",
+        "@srdtown/api": "0.15.1",
         "@srdtown/astro": "0.13.0",
         "@srdtown/ui": "0.13.0",
         "@srdtown/worker": "0.13.0",
@@ -66,6 +67,7 @@
       "name": "daggerheart-reference",
       "version": "0.0.0",
       "dependencies": {
+        "@srdtown/api": "0.15.1",
         "@srdtown/core": "0.5.0",
         "zod": "catalog:",
       },
@@ -483,7 +485,7 @@
 
     "@speed-highlight/core": ["@speed-highlight/core@1.2.24", "", {}, "sha512-qeW2e1l78afw8VhRPfPQ1Gjj+KU5XFQ/OFV5ti6eTa9bruO7mJyZtA4vw0ofqmA3tKCkROE9xLk3VZoeRc98nw=="],
 
-    "@srdtown/api": ["@srdtown/api@0.13.0", "", { "dependencies": { "@srdtown/core": "^0.13.0" } }, "sha512-EhhBVj9GyoAaqRNY1OkNdCrVvH+WID61GVyW0V8jJ7OuQncY9EgjkYpj4gqjWflCEfjXiNryZkHLbEBDGykc/A=="],
+    "@srdtown/api": ["@srdtown/api@0.15.1", "", { "dependencies": { "@srdtown/core": "^0.15.1" } }, "sha512-z62QOjJNb5kqCMg/lzpngpC4tgPWpZ+UZCA3HMgRhkS4+epCQ1Rz2gCX9rkN8s0YFMcFU1kSgodFfvDB9GniEg=="],
 
     "@srdtown/astro": ["@srdtown/astro@0.13.0", "", { "dependencies": { "@astrojs/sitemap": "^3.7.4", "@srdtown/api": "^0.13.0", "@srdtown/core": "^0.13.0" }, "peerDependencies": { "astro": "^7.4.0" } }, "sha512-NYB0a3lBr8y5uyqIByIso2ToSDHVE/EoQvzWm65Drd9UwUQDn+siWsDZjLKlCfKp8IHVwgH9yl12Lwg2NFnPvQ=="],
 
@@ -1139,7 +1141,9 @@
 
     "@oslojs/jwt/@oslojs/encoding": ["@oslojs/encoding@0.4.1", "", {}, "sha512-hkjo6MuIK/kQR5CrGNdAPZhS01ZCXuWDRJ187zh6qqF2+yMHZpD9fAYpX8q2bOO6Ryhl3XpCT6kUX76N8hhm4Q=="],
 
-    "@srdtown/api/@srdtown/core": ["@srdtown/core@0.13.0", "", {}, "sha512-SKK3JpSdv4h6E9JjXjJY7RyqxWK0VVvuaGzAc1A9WtZlid9SIsi065LthBRZdDsCr+1xAg57QuO2rECaTrRs0A=="],
+    "@srdtown/api/@srdtown/core": ["@srdtown/core@0.15.1", "", {}, "sha512-QwrIQcEZgv7wL0ghX5QdAIS5lyQz3PZ2muKMWBg3Ie5I6nWI/Ffc8x8gHKyCKS3oVDO0eUgZSPfwmwRPEmXGbg=="],
+
+    "@srdtown/astro/@srdtown/api": ["@srdtown/api@0.13.0", "", { "dependencies": { "@srdtown/core": "^0.13.0" } }, "sha512-EhhBVj9GyoAaqRNY1OkNdCrVvH+WID61GVyW0V8jJ7OuQncY9EgjkYpj4gqjWflCEfjXiNryZkHLbEBDGykc/A=="],
 
     "@srdtown/astro/@srdtown/core": ["@srdtown/core@0.13.0", "", {}, "sha512-SKK3JpSdv4h6E9JjXjJY7RyqxWK0VVvuaGzAc1A9WtZlid9SIsi065LthBRZdDsCr+1xAg57QuO2rECaTrRs0A=="],
 
