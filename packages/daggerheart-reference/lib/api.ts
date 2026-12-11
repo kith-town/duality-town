@@ -3,17 +3,22 @@
  * pre-renders each one at `/api/v1/<edition>/…` and its `latest` alias; this module decides their
  * contents so the tests can hold the contract without a build.
  *
+ * The paths, hashes and file text are the kit's (`@srdtown/api`); the shapes are this API's own.
  * Build-time only (it hashes with `node:crypto`): import it from `daggerheart-reference/api`,
  * never from the package barrel, so it stays out of client bundles.
  */
-import { createHash } from 'node:crypto'
+import { datasetPath, datasetUrls } from '@srdtown/api'
+import { sha256HexSync } from '@srdtown/api/node'
 import { z } from 'zod'
 import type { Shape } from './apiContract'
 import { EDITION, LICENSE } from './edition'
 import { all } from './index'
 import { COLLECTIONS, type CollectionName, type Entity } from './schemas'
 
-export const API_VERSION = 'v1'
+/** The tree's major version, as the kit numbers it. */
+export const VERSION = 1
+/** How every file names it. */
+export const API_VERSION = `v${VERSION}`
 export const SITE = 'https://duality.town'
 
 /** Path segments one edition is served under: its SRD version, and `latest` for the newest. */
@@ -22,13 +27,17 @@ export type EditionPath = (typeof EDITION_PATHS)[number]
 
 export const COLLECTION_NAMES = Object.keys(COLLECTIONS) as CollectionName[]
 
-const base = (edition: EditionPath) => `/api/${API_VERSION}/${edition}`
+const base = (edition: EditionPath) => `${datasetPath(VERSION)}/${edition}`
 
-export const apiPaths = (edition: EditionPath, collection: CollectionName) => ({
-  data: `${base(edition)}/${collection}.json`,
-  schema: `${base(edition)}/${collection}.schema.json`,
-  entity: `${base(edition)}/${collection}/{slug}.json`,
-})
+/** Root-relative, as the manifest serves them. */
+export const apiPaths = (edition: EditionPath, collection: CollectionName) => {
+  const urls = datasetUrls('', VERSION, edition)
+  return {
+    data: urls.data(collection),
+    schema: urls.schema(collection),
+    entity: urls.item(collection, '{slug}'),
+  }
+}
 
 /** What every file carries: which SRD it is, and the DPCGL §4.1 attribution. */
 const header = () => ({
@@ -37,7 +46,7 @@ const header = () => ({
   license: LICENSE,
 })
 
-const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex')
+const hash = (value: unknown) => sha256HexSync(JSON.stringify(value))
 
 /** `<collection>.json`: every entity of a collection in SRD order. */
 export function collectionFile(collection: CollectionName) {
@@ -58,7 +67,7 @@ export function schemaFile(edition: EditionPath, collection: CollectionName) {
   const schema = z.toJSONSchema(COLLECTIONS[collection])
   return {
     ...schema,
-    $id: `${SITE}${apiPaths(edition, collection).schema}`,
+    $id: datasetUrls(SITE, VERSION, edition).schema(collection),
     title: `${collection} (Daggerheart ${EDITION.book})`,
     description: `One entry of ${apiPaths(edition, collection).data} \`items\`. ${LICENSE.attribution}`,
   }

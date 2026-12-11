@@ -4,15 +4,18 @@
  * app routes (`/build`, `/campaign`, `/api`) later. `dist/client` is served as
  * Workers Static Assets; the Worker runs only for a miss and for its routes.
  *
- * `@srdtown/astro` adds the link-preview images, the sitemap and the build's
- * refusals (dead links, page heads, the home page).
+ * `@srdtown/astro` adds `/api/info.json`, `/llms.txt`, the link-preview images, the sitemap and
+ * the build's refusals (dead links, page heads, the home page).
  */
 import cloudflare from '@astrojs/cloudflare'
 import react from '@astrojs/react'
+import { datasetPath } from '@srdtown/api'
 import srdtown from '@srdtown/astro'
 import { defineConfig } from 'astro/config'
 import { COLLECTIONS } from 'daggerheart-reference'
+import { VERSION } from 'daggerheart-reference/api'
 import { GAME } from 'daggerheart-reference/game'
+import { llms } from './src/llms'
 import { previews } from './src/og/previews'
 import { renderPreview } from './src/og/render'
 
@@ -30,8 +33,9 @@ export default defineConfig({
     react(),
     srdtown({
       game: GAME,
-      // The dataset API is the site's own (`src/pages/api/v1/`); no info.json or llms.txt yet.
-      info: false,
+      // The dataset API's files are the site's own pages (`src/pages/api/v1/`), on `@srdtown/api`.
+      info: { name: 'Duality.town', api: { version: VERSION, path: datasetPath(VERSION) } },
+      llms,
       previews: { list: previews, render: renderPreview },
       sitemap: { exclude: [...ALIASES, '/embed/*'] },
     }),

@@ -1,3 +1,4 @@
+import { jsonResponse } from '@srdtown/api'
 import type { APIRoute } from 'astro'
 import { all, COLLECTIONS, type CollectionName } from 'daggerheart-reference'
 
@@ -10,7 +11,6 @@ export function getStaticPaths() {
 
 export const GET: APIRoute = ({ params }) => {
   const collection = params.collection as CollectionName
-  return new Response(JSON.stringify(all(collection)), {
-    headers: { 'Content-Type': 'application/json; charset=utf-8' },
-  })
+  // One line, no closing newline: the bytes the site has always fetched.
+  return jsonResponse(all(collection), { indent: 0, newline: false })
 }
