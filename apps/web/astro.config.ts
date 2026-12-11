@@ -9,9 +9,11 @@
  */
 import cloudflare from '@astrojs/cloudflare'
 import react from '@astrojs/react'
+import { datasetPath } from '@srdtown/api'
 import srdtown from '@srdtown/astro'
 import { defineConfig } from 'astro/config'
 import { COLLECTIONS } from 'daggerheart-reference'
+import { VERSION } from 'daggerheart-reference/api'
 import { GAME } from 'daggerheart-reference/game'
 import { llms } from './src/llms'
 import { previews } from './src/og/previews'
@@ -32,7 +34,7 @@ export default defineConfig({
     srdtown({
       game: GAME,
       // The dataset API's files are the site's own pages (`src/pages/api/v1/`), on `@srdtown/api`.
-      info: { name: 'Duality.town', api: { version: 1, path: '/api/v1' } },
+      info: { name: 'Duality.town', api: { version: VERSION, path: datasetPath(VERSION) } },
       llms,
       previews: { list: previews, render: renderPreview },
       sitemap: { exclude: [...ALIASES, '/embed/*'] },

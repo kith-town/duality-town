@@ -15,7 +15,10 @@ import { EDITION, LICENSE } from './edition'
 import { all } from './index'
 import { COLLECTIONS, type CollectionName, type Entity } from './schemas'
 
-export const API_VERSION = 'v1'
+/** The tree's major version, as the kit numbers it. */
+export const VERSION = 1
+/** How every file names it. */
+export const API_VERSION = `v${VERSION}`
 export const SITE = 'https://duality.town'
 
 /** Path segments one edition is served under: its SRD version, and `latest` for the newest. */
@@ -23,9 +26,6 @@ export const EDITION_PATHS = [EDITION.version, 'latest'] as const
 export type EditionPath = (typeof EDITION_PATHS)[number]
 
 export const COLLECTION_NAMES = Object.keys(COLLECTIONS) as CollectionName[]
-
-/** The tree's major version, as the kit numbers it: `API_VERSION` is how the files say it. */
-const VERSION = 1
 
 const base = (edition: EditionPath) => `${datasetPath(VERSION)}/${edition}`
 

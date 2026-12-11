@@ -11,7 +11,7 @@ const latest = `${site}/api/v1/latest`
 
 export const llms: LlmsTxt = {
   title: 'Duality.town',
-  summary: `An unofficial, Daggerheart™ Compatible rules reference built on the ${EDITION.book}.`,
+  summary: `An unofficial, Daggerheart™ Compatible rules reference built on the ${EDITION.book}. Terms at Daggerheart.com.`,
   text: [`The content is Public Game Content under the ${LICENSE.name}. ${LICENSE.attribution}`],
   sections: [
     {
