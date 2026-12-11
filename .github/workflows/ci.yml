@@ -1,5 +1,5 @@
 # The three required checks, shared across JRVS.works: Test, Audit, Review.
-# See https://github.com/jrvs-works/ci. Deploys run in Cloudflare Workers Builds.
+# See https://github.com/jrvs-works/ci. Once it is green on main, deploy.yml deploys.
 name: CI
 
 on:

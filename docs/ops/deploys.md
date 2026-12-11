@@ -1,31 +1,31 @@
 # Deploys
 
-duality.town deploys with Cloudflare Workers Builds, the Worker's own Git
-integration, as salvageunion.io does. Every push to `main` builds and deploys;
-pull requests are gated by GitHub CI (Test, Audit and Review) before they can merge.
+duality.town and its Discord bot deploy from GitHub Actions with the shared
+Deploy from [jrvs-works/ci](https://github.com/jrvs-works/ci), as every
+JRVS.works site does: [`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml)
+runs once CI (Test, Audit and Review) is green on `main`, and only for `main`'s
+head. A red CI deploys nothing. To redeploy, re-run the last green Deploy run.
 
-## What a build runs
+Each job calls [`tools/workers-builds.ts`](../../tools/workers-builds.ts), so
+what a deploy does is reviewed in git (the file keeps its name from when
+Cloudflare Workers Builds ran it, and reads the branch from `WORKERS_CI_BRANCH`):
 
-The dashboard holds one line per command, each a call to
-[`tools/workers-builds.ts`](../../tools/workers-builds.ts), so what a build
-does is reviewed in git:
+| Job | Worker | Runs |
+| --- | --- | --- |
+| `site` | `duality-town` | `build` (the site, its commit as `PUBLIC_COMMIT_REF`), then `deploy`: `apps/web/migrations` on `dh-shared` first, so the Worker never runs ahead of its tables, then `wrangler deploy`. https://duality.town/ must answer. |
+| `bot` | `duality-discord-bot` | `deploy-bot`: `wrangler deploy` from `apps/discord-bot`, then the slash commands. Only when something since its last deploy touches the bot (`paths` in the workflow). |
 
-| Setting (Worker `duality-town` > Settings > Builds) | Value |
-| --- | --- |
-| Git repository | `jrvs-works/duality-town` |
-| Production branch | `main` |
-| Root directory | `/` (the repo root) |
-| Build command | `bun tools/workers-builds.ts build` |
-| Deploy command | `bun tools/workers-builds.ts deploy` |
-| Enable Preview builds | Off (no Preview database yet) |
-| API token (Advanced settings) | `workers-builds-su`, the account's build token salvageunion.io uses (D1 Edit included) |
+Credentials come from the `jrvs-works-ci` 1Password Environment: `CLOUDFLARE_API_TOKEN`
+(D1 Edit included), `CLOUDFLARE_ACCOUNT_ID`, and for the bot
+`DUALITY_DISCORD_CLIENT_ID` and `DUALITY_DISCORD_CLIENT_SECRET`. The repo is
+private, so it holds its own `OP_SERVICE_ACCOUNT_TOKEN` secret and
+`OP_ENVIRONMENT_ID` variable. A missing one is a red deploy.
 
-Bun comes from `packageManager` in `package.json`. Connecting does not build: the first build
-waits for the next push to `main`.
+Workers Builds must stay disconnected (Worker > Settings > Builds > Disconnect, on both
+Workers), or a push would deploy twice, once without waiting for CI.
 
-`deploy` applies `apps/web/migrations` to `dh-shared` first, so the Worker never
-runs ahead of its tables, then runs `wrangler deploy` from `apps/web`. It refuses
-any branch but `main`.
+Previews are off. Turning them on needs a Preview database first, like
+salvageunion.io's `su-shared-preview`.
 
 ## By hand
 
