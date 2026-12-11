@@ -21,7 +21,7 @@
     "@randsum/games": "6.0.0",
     "@randsum/roller": "5.1.0",
     "@randsum/ui": "0.5.1",
-    "@srdtown/api": "0.15.1",
+    "@srdtown/api": "0.19.0",
     "@srdtown/astro": "0.13.0",
     "@srdtown/ui": "0.13.0",
     "@srdtown/worker": "0.13.0",
