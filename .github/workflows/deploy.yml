@@ -1,0 +1,64 @@
+# Deploys duality.town and its Discord bot once CI is green on main. It runs the
+# shared Deploy from jrvs-works/ci, which replaced Cloudflare Workers Builds so
+# every JRVS.works site ships the same way: only main's green head, one deploy
+# at a time per Worker. What each step does is still `tools/workers-builds.ts`
+# (docs/ops/deploys.md).
+#
+# Credentials come from the jrvs-works-ci 1Password Environment. This repo is
+# private, so it holds its own OP_SERVICE_ACCOUNT_TOKEN secret and
+# OP_ENVIRONMENT_ID variable (org values reach only public repos on the free
+# plan). A missing credential is a red deploy, never a silent skip. To
+# redeploy, re-run the last green Deploy run.
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    uses: jrvs-works/ci/.github/workflows/deploy.yml@v1
+    permissions:
+      contents: write
+      actions: write
+      pull-requests: read
+      deployments: read
+    with:
+      name: duality-town
+      # D1 migrations on dh-shared, then `wrangler deploy` from apps/web.
+      build: WORKERS_CI_BRANCH="$BRANCH" WORKERS_CI_COMMIT_SHA="$SHA" bun tools/workers-builds.ts build
+      run: WORKERS_CI_BRANCH="$BRANCH" bun tools/workers-builds.ts deploy
+      op-environment-id: ${{ vars.OP_ENVIRONMENT_ID }}
+      url: https://duality.town
+      health-url: https://duality.town/
+    secrets:
+      OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+
+  bot:
+    # After the site, whose deploy applies the D1 migrations the bot reads too.
+    needs: site
+    uses: jrvs-works/ci/.github/workflows/deploy.yml@v1
+    permissions:
+      contents: write
+      actions: write
+      pull-requests: read
+      deployments: read
+    with:
+      name: duality-discord-bot
+      environment: duality-discord-bot
+      paths: '^(apps/discord-bot/|packages/|tools/workers-builds\.ts$|bun\.lock$|bunfig\.toml$|package\.json$|tsconfig[^/]*\.json$|\.bun-version$|\.github/workflows/deploy\.yml$)'
+      # `wrangler deploy` from apps/discord-bot, then the slash commands.
+      run: >-
+        DISCORD_CLIENT_ID="$DUALITY_DISCORD_CLIENT_ID"
+        DISCORD_CLIENT_SECRET="$DUALITY_DISCORD_CLIENT_SECRET"
+        WORKERS_CI_BRANCH="$BRANCH"
+        bun tools/workers-builds.ts deploy-bot
+      keys: CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID DUALITY_DISCORD_CLIENT_ID DUALITY_DISCORD_CLIENT_SECRET
+      op-environment-id: ${{ vars.OP_ENVIRONMENT_ID }}
+    secrets:
+      OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}

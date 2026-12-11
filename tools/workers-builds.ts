@@ -1,31 +1,32 @@
 #!/usr/bin/env bun
 /**
- * workers-builds — the commands Cloudflare Workers Builds runs for the
- * duality-town Worker, on the kit's `@srdtown/gates/workers-builds`. The dashboard
- * holds one line per command, each a call to this file, so what a build does
- * is reviewed here, in git:
+ * workers-builds — the commands that build and deploy the duality-town
+ * Workers, on the kit's `@srdtown/gates/workers-builds`. The shared Deploy
+ * (`.github/workflows/deploy.yml`, from jrvs-works/ci) calls them once CI is
+ * green on `main`, so what a deploy does is reviewed here, in git:
  *
- *   duality-town         build    bun tools/workers-builds.ts build
- *                        deploy   bun tools/workers-builds.ts deploy
- *   duality-discord-bot  build    (none)
- *                        deploy   bun tools/workers-builds.ts deploy-bot
+ *   site job   build    bun tools/workers-builds.ts build
+ *              deploy   bun tools/workers-builds.ts deploy
+ *   bot job    deploy   bun tools/workers-builds.ts deploy-bot
+ *
+ * The workflow names the branch and commit as `WORKERS_CI_BRANCH` and
+ * `WORKERS_CI_COMMIT_SHA` (Cloudflare Workers Builds' names, from when it ran
+ * these).
  *
  * - `build`: the site's one build (`bun --filter web build`), with the commit
  *   as `PUBLIC_COMMIT_REF`, the release every browser error report carries.
  * - `deploy` (`main` only): the shared database's migrations first, so the
  *   Worker never runs ahead of its tables, then `wrangler deploy`.
  * - `deploy-bot` (`main` only): the Discord bot's Worker (apps/discord-bot)
- *   and, when the build holds the Discord client (`DISCORD_CLIENT_ID`,
- *   `DISCORD_CLIENT_SECRET` build secrets), its slash commands.
+ *   and, when the deploy holds the Discord client (`DISCORD_CLIENT_ID`,
+ *   `DISCORD_CLIENT_SECRET`), its slash commands.
  *
- * Each Worker deploys from its own Workers Builds connection, as SU-SRD's
- * su-discord-bot does. Never deploy a second Worker from one build: Workers
- * Builds renames every `wrangler deploy` in a build to that build's Worker, so
- * the bot would replace the site (it did, once). `deploy-bot` refuses to run
- * in the site's build for that reason.
+ * Each Worker deploys from its own job. `deploy-bot` still refuses to run in
+ * a Workers Builds build of another Worker, which would rename its deploy to
+ * that Worker's.
  *
- * Builds hold Cloudflare's build token (`CLOUDFLARE_API_TOKEN`, D1 Edit
- * included); nothing here prints a secret. Setup: docs/ops/deploys.md.
+ * The deploy holds the jrvs-works-ci Cloudflare token (`CLOUDFLARE_API_TOKEN`,
+ * D1 Edit included); nothing here prints a secret. Setup: docs/ops/deploys.md.
  *
  * Usage: bun tools/workers-builds.ts <build|deploy|deploy-bot>
  */
@@ -46,7 +47,7 @@ const ROOT = resolve(import.meta.dir, '..')
 const WEB = join(ROOT, 'apps/web')
 const BOT = join(ROOT, 'apps/discord-bot')
 
-/** The branch Workers Builds deploys to production. */
+/** The branch that deploys to production. */
 export const PRODUCTION_BRANCH = 'main'
 
 /** The shared database (apps/web/wrangler.jsonc, binding SHARED). */
