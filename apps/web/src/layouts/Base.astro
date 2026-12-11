@@ -145,17 +145,19 @@ const built = longDate(builtOn)
         </a>
         <p class="compat">
           Daggerheart™ Compatible. An unofficial rules reference built on the Daggerheart System Reference
-          Document 2.0.<span class="notice-link"
+          Document 2.0.<span class="dpcgl-link"
             >{' '}<a href="/license/">Used under the DPCGL</a>.</span
           >
         </p>
-        <p class="notice">
+        {/* `dpcgl`, never `notice`: the Builder's stylesheet draws `.notice` as a gold
+            callout, which once gave its pages a second footer. */}
+        <p class="dpcgl">
           This product includes materials from the Daggerheart System Reference Document 2.0, © Critical
           Role, LLC. under the terms of the Darrington Press Community Gaming (DPCGL) License. More
           information can be found at <a href="https://www.daggerheart.com">https://www.daggerheart.com</a>.
           There are no previous modifications by others.
         </p>
-        <p class="notice">
+        <p class="dpcgl">
           Duality.town is an independent fan project. It is not endorsed or sponsored by, or associated
           with, Darrington Press or Critical Role.
         </p>
@@ -372,14 +374,14 @@ const built = longDate(builtOn)
   /* On a phone the full DPCGL notice was half a screen tall, so every short page
      scrolled (Jrvs chose this): the footer keeps the Compatible line and links
      to the License page, which carries the notice in full. */
-  .legal .notice-link {
+  .legal .dpcgl-link {
     display: none;
   }
   @media (max-width: 40rem) {
-    .legal .notice {
+    .legal .dpcgl {
       display: none;
     }
-    .legal .notice-link {
+    .legal .dpcgl-link {
       display: inline;
     }
     main {
