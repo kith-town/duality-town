@@ -45,7 +45,7 @@ test('the header toggle moves Light, Dark, System, and the choice is kept', asyn
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.goto('/')
   const html = page.locator('html')
-  const toggle = page.locator('.site-header [data-theme-toggle]')
+  const toggle = page.locator('.site-header .theme-toggle button')
   await expect(html).toHaveAttribute('data-theme', 'light')
   await toggle.click()
   await expect(toggle).toHaveAttribute('aria-label', /^Theme: Dark/)

@@ -3,6 +3,7 @@
  * The errata mark on a reference page: which official errata corrected this entry and whether
  * the SRD carries the correction. The note is ours; the errata's own text is never quoted.
  */
+import Note from '@srdtown/ui/astro/note'
 import { type CollectionName, errataFor } from 'daggerheart-reference'
 import { errataUrl, formatDate } from '../lib/changelog'
 
@@ -16,12 +17,15 @@ const notes = errataFor(collection, slug)
 {notes.length > 0 && (
   <aside class="errata-note" aria-label="Errata">
     {notes.map(({ entry, source }) => (
-      <p class:list={{ pending: entry.status === 'not-in-srd' }}>
-        <a class="errata-tag" href={errataUrl(source.id)}>
-          {entry.status === 'in-srd' ? 'Errata applied' : 'Errata not in the SRD'}
-        </a>
-        <span>{entry.note} <small>{source.title}, {formatDate(source.date)}.</small></span>
-      </p>
+      <Note
+        inline
+        tone={entry.status === 'in-srd' ? 'errata' : 'warning'}
+        heading={entry.status === 'in-srd' ? 'Errata applied' : 'Errata not in the SRD'}
+        href={errataUrl(source.id)}
+        class={entry.status === 'in-srd' ? 'errata-line' : 'errata-line pending'}
+      >
+        {entry.note} <small>{source.title}, {formatDate(source.date)}.</small>
+      </Note>
     ))}
   </aside>
 )}
@@ -32,15 +36,22 @@ const notes = errataFor(collection, slug)
     margin: -0.4rem 0 1rem;
     font-size: 0.85rem;
   }
-  .errata-note p {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.2rem 0.6rem;
+  small {
+    color: var(--ink-muted);
+  }
+</style>
+
+<style is:global>
+  /* Each line is the kit's inline st-note, in the page's own look. */
+  st-note.errata-line {
     margin: 0 0 0.3rem;
     color: var(--ink-soft);
+    font-size: inherit;
   }
-  .errata-tag {
+  st-note.errata-line::part(note) {
+    gap: 0.2rem 0.6rem;
+  }
+  st-note.errata-line::part(tag) {
     flex: none;
     padding: 0.05rem 0.45rem;
     border: 1px solid var(--frame);
@@ -49,22 +60,20 @@ const notes = errataFor(collection, slug)
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
+    line-height: inherit;
     color: var(--plum);
     text-decoration: none;
   }
-  .errata-tag:hover {
+  st-note.errata-line::part(tag):hover {
     background: var(--band);
     color: var(--on-band);
   }
-  .pending .errata-tag {
+  st-note.errata-line.pending::part(tag) {
     border-color: var(--domain-blade);
     color: var(--domain-blade);
   }
-  .pending .errata-tag:hover {
+  st-note.errata-line.pending::part(tag):hover {
     background: var(--domain-blade);
     color: var(--paper-raised);
-  }
-  small {
-    color: var(--ink-muted);
   }
 </style>

@@ -170,12 +170,12 @@ span.track[role="img"] {
 .roster-empty p:first-child {
   margin-top: 0;
 }
-.roster-new .backup-tools,
-.camp-start-buttons .backup-tools {
+.roster-new .backup-tools::part(tools),
+.camp-start-buttons .backup-tools::part(tools) {
   display: contents;
 }
-.roster-new .backup-said,
-.camp-start-buttons .backup-said {
+.roster-new .backup-tools::part(status),
+.camp-start-buttons .backup-tools::part(status) {
   flex-basis: 100%;
   font-size: 0.875rem;
 }

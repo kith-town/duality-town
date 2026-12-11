@@ -331,6 +331,14 @@ kbd {
 }
 
 /* Markdown from the SRD */
+/* Markdown is the kit's st-prose (components/Md.astro), in this site's type and measure,
+   should the kit's prose sheet ever load. */
+st-prose.md {
+  display: block;
+  max-inline-size: none;
+  color: inherit;
+  font: inherit;
+}
 .md > :first-child {
   margin-top: 0;
 }
@@ -2140,7 +2148,11 @@ html[data-list-view="deck"] .by-domain {
 }
 
 /* Import / Export all beside a list's title (components/BackupTools.tsx). */
-.title-row .backup-tools {
+/* The kit's st-backup-tools lays its pieces out in the row around it. */
+st-backup-tools.backup-tools {
+  display: contents;
+}
+.title-row .backup-tools::part(tools) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -2153,13 +2165,13 @@ html[data-list-view="deck"] .by-domain {
 .camp-list .title-row .backup-tools ~ .btn {
   margin-left: 0;
 }
-.title-row .backup-said {
+.title-row .backup-tools::part(status) {
   order: 1;
   flex-basis: 100%;
   font-size: 0.875rem;
   text-align: right;
 }
-.title-row .backup-said.bad {
+.title-row .backup-tools::part(status bad) {
   color: var(--domain-blade);
 }
 
