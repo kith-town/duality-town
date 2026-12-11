@@ -1,45 +1,55 @@
 ---
 /**
- * The header's account control, on every page: "Sign in with Discord", or the
- * signed-in name with "Sign out". Plain script, no framework: the reference
- * pages ship no React for it.
+ * The header's account control, on every page: the kit's account menu
+ * (`st-account-menu`). Signed out it is "Sign in with Discord"; signed in, the
+ * player's avatar and name open a menu with Sign out. Plain script, no
+ * framework: the reference pages ship no React for it.
  */
 ---
 
-<div class="account js-only" data-account>
-  <st-button native><button type="button" class="account-in" data-sign-in hidden>Sign in<span class="account-long"> with Discord</span></button></st-button>
-  <span class="account-who" data-who hidden>
-    <img alt="" width="22" height="22" data-avatar />
-    <span data-name></span>
-    <st-button native><button type="button" class="account-out" data-sign-out>Sign out</button></st-button>
-  </span>
-</div>
+<st-account-menu class="account js-only" data-account hidden>
+  <span slot="sign-in">Sign in<span class="account-long"> with Discord</span></span>
+</st-account-menu>
 
 <script>
-  import { sessionState, signIn, signOut, subscribeSession } from '../lib/auth/session'
+  import '@srdtown/ui/account-menu'
+  import type { StAccountMenu } from '@srdtown/ui/account-menu'
+  import { sessionState, signInHref, signOut, subscribeSession } from '../lib/auth/session'
 
-  const root = document.querySelector<HTMLElement>('[data-account]')
-  if (root) {
-    const inButton = root.querySelector<HTMLButtonElement>('[data-sign-in]')
-    const who = root.querySelector<HTMLElement>('[data-who]')
-    const name = root.querySelector<HTMLElement>('[data-name]')
-    const avatar = root.querySelector<HTMLImageElement>('[data-avatar]')
+  const menu = document.querySelector<StAccountMenu>('[data-account]')
+  if (menu) {
     const render = () => {
       const s = sessionState()
-      // Neither shows until the answer is in: no flash of "Sign in" for someone signed in.
-      if (!inButton || !who || !name || !avatar) return
-      inButton.hidden = s.status !== 'signedOut'
-      who.hidden = s.status !== 'signedIn'
+      // Nothing shows until the answer is in: no flash of "Sign in" for someone signed in.
+      menu.hidden = s.status === 'loading'
       if (s.status === 'signedIn') {
-        name.textContent = s.account.name ?? 'Signed in'
-        if (s.account.avatarUrl) avatar.src = s.account.avatarUrl
-        avatar.hidden = !s.account.avatarUrl
+        menu.name = s.account.name ?? 'Signed in'
+        menu.avatar = s.account.avatarUrl ?? undefined
+      } else {
+        menu.name = undefined
+        menu.avatar = undefined
       }
     }
+    // Back to the page the press was on: the link follows the address as it
+    // changes, and is brought up to date again as a pointer or the keyboard reaches it.
+    const here = () => {
+      menu.signInHref = signInHref()
+    }
+    here()
+    for (const type of ['hashchange', 'popstate']) window.addEventListener(type, here)
+    menu.addEventListener('pointerdown', here)
+    menu.addEventListener('focusin', here)
+    menu.addEventListener('st-sign-out', (event) => {
+      // Signed out by fetch, on this page: the session store tells everyone.
+      // Focus then moves to the Sign in link that takes the menu's place.
+      event.preventDefault()
+      void signOut().then(async () => {
+        await menu.updateComplete
+        menu.shadowRoot?.querySelector<HTMLElement>('[part~="control"]')?.focus()
+      })
+    })
     subscribeSession(render)
     render()
-    inButton?.addEventListener('click', () => signIn())
-    root.querySelector('[data-sign-out]')?.addEventListener('click', () => void signOut())
   }
 </script>
 
@@ -51,8 +61,15 @@
     align-items: center;
     justify-content: flex-end;
     min-width: 10.4rem;
+    font-size: 0.85rem;
   }
-  .account button {
+  .account[hidden] {
+    display: flex;
+    visibility: hidden;
+  }
+  /* Sign in, and the signed-in avatar and name: the header's outlined button. */
+  .account::part(control) {
+    gap: 0.45rem;
     min-height: 34px;
     padding: 0 0.8rem;
     border: 1.5px solid var(--plum-tint);
@@ -60,7 +77,6 @@
     background: transparent;
     color: var(--on-band);
     font: inherit;
-    font-size: 0.85rem;
     font-weight: 600;
     white-space: nowrap;
     cursor: pointer;
@@ -69,37 +85,73 @@
       border-color var(--ease),
       background-color var(--ease);
   }
-  .account button:hover {
+  .account::part(control):hover {
     border-color: var(--gold);
     color: var(--gold);
   }
-  .account button:active {
+  .account::part(control):active {
     background: rgb(255 253 248 / 0.1);
   }
-  .account-who {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    color: var(--on-band);
+  .account::part(control):focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+  .account::part(avatar),
+  .account::part(initial) {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    margin-left: -0.35rem;
+  }
+  .account::part(initial) {
+    background: var(--gold);
+    color: var(--on-gold);
+  }
+  .account::part(name) {
+    max-width: 9rem;
+  }
+  /* The menu: paper under the band, Sign out its one row. */
+  .account::part(panel) {
+    min-width: 11rem;
+    padding: 0.35rem;
+    border: 2px solid var(--frame);
+    border-radius: var(--radius);
+    background: var(--paper-raised);
+    box-shadow: 0 12px 32px -12px rgb(36 26 51 / 0.5);
+  }
+  .account::part(sign-out) {
+    min-height: 40px;
+    border: 0;
+    border-radius: 6px;
+    color: var(--ink);
+    font: inherit;
     font-size: 0.85rem;
     font-weight: 600;
   }
-  .account-who img {
-    border-radius: 6px;
+  .account::part(sign-out):hover {
+    background: var(--paper-sunk);
+    color: var(--plum);
   }
-  .account-who [data-name] {
-    max-width: 9rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .account::part(sign-out):focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: -2px;
   }
   /* Tablet and phone: "Sign in" and no name, so the row fits; the full label stays for screen readers. */
   @media (max-width: 58rem) {
     .account {
       min-width: 4.6rem;
     }
-    .account-who [data-name] {
-      display: none;
+    .account::part(avatar),
+    .account::part(initial) {
+      margin-left: 0;
+    }
+    .account::part(name) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
     .account-long {
       position: absolute;
@@ -111,7 +163,7 @@
     }
   }
   @media (max-width: 40rem) {
-    .account button {
+    .account::part(control) {
       min-height: 40px;
     }
   }
@@ -120,7 +172,7 @@
     .account {
       min-width: 0;
     }
-    .account button {
+    .account::part(control) {
       padding-inline: 0.55rem;
     }
   }

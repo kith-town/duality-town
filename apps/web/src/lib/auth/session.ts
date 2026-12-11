@@ -51,10 +51,15 @@ export function subscribeSession(listener: () => void): () => void {
 
 export const sessionState = (): SessionState => state
 
+/** The sign-in address that comes back to the page as it is now. */
+export function signInHref(): string {
+  const here = `${window.location.pathname}${window.location.search}${window.location.hash}`
+  return `${AUTH_PATHS.signIn}?to=${encodeURIComponent(here)}`
+}
+
 /** Off to Discord, and back to the page the press was on. */
 export function signIn(): void {
-  const here = `${window.location.pathname}${window.location.search}${window.location.hash}`
-  window.location.assign(`${AUTH_PATHS.signIn}?to=${encodeURIComponent(here)}`)
+  window.location.assign(signInHref())
 }
 
 /** Ends the session; throws when the Worker could not. */
