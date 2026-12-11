@@ -8,7 +8,7 @@
         "@biomejs/biome": "2.5.10",
         "@cloudflare/workers-types": "5.20261001.1",
         "@playwright/test": "1.63.0",
-        "@srdtown/gates": "0.13.0",
+        "@srdtown/gates": "0.15.0",
         "@srdtown/rules": "0.13.0",
         "@types/node": "26.2.0",
         "@types/react": "19.2.18",
@@ -491,7 +491,7 @@
 
     "@srdtown/core": ["@srdtown/core@0.5.0", "", {}, "sha512-ddcekjS22sb6WGzzU8hUyKD5N/trjhIdZ/DbtXRn45445/ZZJp+Gd/6rHOQ6TlN0falgZHh5vN1eJzlx/lYc6g=="],
 
-    "@srdtown/gates": ["@srdtown/gates@0.13.0", "", { "bin": { "srdtown-gates": "dist/bin.js" } }, "sha512-/hJheumTbE2QcABpFktG0J2wVJAcGJc/E6vjtILD3zapSIVYXryzJ76S1J0sFjkvkTS7Ab3ZjBpRdd6c7VPrbw=="],
+    "@srdtown/gates": ["@srdtown/gates@0.15.0", "", { "bin": { "srdtown-gates": "dist/bin.js" } }, "sha512-dcbWBVO1YzhiC130UhQX+1aZHpRlCZVE74pz3G1/VUc9AwXi45GTtSADYaBsQtZANIeZKf7abehEmJNv32eEhA=="],
 
     "@srdtown/rules": ["@srdtown/rules@0.13.0", "", { "bin": { "srdtown-rules": "dist/bin.js" } }, "sha512-rMz3cQ7qhVVsa5Yk95TM2GCuOjmmMaSWCYD9d2c0f4+LerMx/LVodyobDqARpFGMU7k6kHnIFAd2V0iWMbMs0A=="],
 
