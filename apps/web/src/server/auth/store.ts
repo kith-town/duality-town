@@ -1,5 +1,5 @@
 /**
- * Accounts and sessions are the SrdTown kit's (`@srdtown/worker/auth`), in the
+ * Accounts and sessions are the SRD.town kit's (`@srdtown/worker/auth`), in the
  * shared D1 database (`migrations/0001_sign_in.sql`). What is the site's own is
  * what an account saved, which goes with it.
  */

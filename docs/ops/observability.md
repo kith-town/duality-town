@@ -11,7 +11,7 @@ and groups them into issues. Workers Logs and traces are on too, so each issue o
 request that raised it. `upload_source_maps` makes the Worker's stacks name the source.
 
 - **The site's Worker:** uncaught errors and 5xx answers on their own; a caught failure is
-  reported with `reportError` (`@srdtown/worker/errors`, the SrdTown kit): Discord sign-in, portrait
+  reported with `reportError` (`@srdtown/worker/errors`, the SRD.town kit): Discord sign-in, portrait
   clean-up.
 - **The bot:** a command that throws is reported with the same `reportError` (`@srdtown/worker/errors`),
   tagged with the command's name.

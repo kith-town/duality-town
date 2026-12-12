@@ -1,5 +1,5 @@
 /**
- * Sign-in, on the site Worker, from the SrdTown kit (`@srdtown/worker/auth`):
+ * Sign-in, on the site Worker, from the SRD.town kit (`@srdtown/worker/auth`):
  * Discord OAuth with PKCE and nothing else, accounts and sessions in D1, the
  * session in an HttpOnly `dt_session` cookie.
  *
