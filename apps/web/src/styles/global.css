@@ -60,7 +60,7 @@
   --ease: 120ms ease-out;
   color-scheme: light;
 
-  /* The SrdTown kit's roles (@srdtown/ui), filled from the palette above, so
+  /* The SRD.town kit's roles (@srdtown/ui), filled from the palette above, so
      every st-* element wears the Hero's Sheet. They read the variables, so
      the dark values below carry over with no second list. */
   --st-ground: var(--page);

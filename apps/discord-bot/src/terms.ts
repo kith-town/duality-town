@@ -1,6 +1,6 @@
 /**
  * "Look up in the SRD": the SRD entries a message names, as the book
- * capitalises them, found by the SrdTown kit (`@srdtown/bot`'s
+ * capitalises them, found by the SRD.town kit (`@srdtown/bot`'s
  * `createTermFinder`). A name matches whole words, case and all, so "a close
  * call" finds nothing while "Close" or "Bard" does; at each word the longest
  * name starting there wins over the shorter names inside it ("Book of Ava"

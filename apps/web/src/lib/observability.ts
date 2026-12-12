@@ -1,5 +1,5 @@
 /**
- * Browser error reporting for the whole site, on the SrdTown kit
+ * Browser error reporting for the whole site, on the SRD.town kit
  * (`@srdtown/worker/errors/browser`).
  *
  * Cloudflare has no browser error tracking, so the page posts its errors to

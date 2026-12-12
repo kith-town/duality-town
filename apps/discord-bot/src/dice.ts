@@ -1,6 +1,6 @@
 /**
  * Any other roll, in dice notation (`2d8+3`, `4d6L`): damage, a d20, a pool.
- * Rolled through the SrdTown kit (`@srdtown/bot`'s `rollNotation`, on
+ * Rolled through the SRD.town kit (`@srdtown/bot`'s `rollNotation`, on
  * @randsum/roller), held to its caps so one command cannot ask for a million dice.
  */
 import { rollNotation } from '@srdtown/bot'

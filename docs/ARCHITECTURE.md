@@ -165,7 +165,7 @@ Style E "Hero's Sheet" from the design spec (project files `design/design-spec.m
 stand-in for Eveleth Clean, Montserrat and Merriweather from `@fontsource`. Domain icons are CSS
 masks (`.domain-icon`) recoloured with the `--domain-*` tokens.
 
-On the SrdTown kit (`@srdtown/ui`): `global.css` fills the kit's `--st-*` roles from the
+On the SRD.town kit (`@srdtown/ui`): `global.css` fills the kit's `--st-*` roles from the
 palette, light and dark, so every `st-*` element wears the Hero's Sheet. The footer is the kit's
 `st-footer` (Base.astro), carrying the JRVS.works and Rolls by RANDSUM stamps in the space the
 licence column leaves, so it is no taller than before (below 17.5rem, where they cannot fit beside
