@@ -20,7 +20,7 @@
     "@lit-labs/ssr": "4.1.0",
     "@randsum/games": "6.0.0",
     "@randsum/roller": "5.1.0",
-    "@randsum/ui": "0.5.1",
+    "@randsum/ui": "0.6.0",
     "arctic": "3.7.0",
     "daggerheart-reference": "workspace:*",
     "marked": "18.4.0",
