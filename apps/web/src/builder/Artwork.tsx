@@ -5,8 +5,9 @@
  * whole (never cropped) on sunk paper; Replace and Remove sit along its foot.
  * Where a picture is kept is `portrait.ts`'s business.
  */
-import { Button } from '@srdtown/ui/react/button'
+
 import { useRef, useState } from 'react'
+import { Button } from 'srdtown/ui/react/button'
 import { sessionState } from '../lib/auth/session'
 import { captureException } from '../lib/observability'
 import type { Character, Portrait } from './character'

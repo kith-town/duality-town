@@ -11,8 +11,8 @@
  * the Builder's own store and sends it to the room after every change.
  */
 
-import { Button } from '@srdtown/ui/react/button'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { Button } from 'srdtown/ui/react/button'
 import { type Character, derive, upgrade } from '../builder/character'
 import { seatCharacters } from '../builder/party'
 import { allCharacters, useCharacters } from '../builder/store'

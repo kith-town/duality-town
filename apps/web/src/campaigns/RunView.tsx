@@ -3,9 +3,9 @@
  * adversary's HP and Stress, the environment, countdowns.
  */
 
-import { Button } from '@srdtown/ui/react/button'
 import { useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
+import { Button } from 'srdtown/ui/react/button'
 import { Track } from '../builder/marks'
 import { useCharacters } from '../builder/store'
 import { navigate } from '../lib/router'

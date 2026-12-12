@@ -1,6 +1,6 @@
-import { jsonResponse } from '@srdtown/api'
 import type { APIRoute } from 'astro'
 import { all, COLLECTIONS, type CollectionName } from 'daggerheart-reference'
+import { jsonResponse } from 'srdtown/api'
 
 /** `/api/<collection>.json`: the whole collection as the site uses it, pre-rendered. */
 export function getStaticPaths() {

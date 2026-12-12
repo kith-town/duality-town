@@ -1,9 +1,9 @@
 /**
  * `bun run validate`: parse every collection against its schema, then the SRD.town kit's dataset
- * checks (`@srdtown/core`): slugs unique within a collection, links resolve, errata resolve.
+ * checks (`srdtown`): slugs unique within a collection, links resolve, errata resolve.
  */
 
-import { findSlugCollisions, formatDiagnostics } from '@srdtown/core'
+import { findSlugCollisions, formatDiagnostics } from 'srdtown'
 import { brokenErrata } from '../lib/errata'
 import { all } from '../lib/index'
 import { brokenLinks, dataset } from '../lib/links'

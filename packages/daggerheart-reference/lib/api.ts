@@ -3,12 +3,12 @@
  * pre-renders each one at `/api/v1/<edition>/…` and its `latest` alias; this module decides their
  * contents so the tests can hold the contract without a build.
  *
- * The paths, hashes and file text are the kit's (`@srdtown/api`); the shapes are this API's own.
+ * The paths, hashes and file text are the kit's (`srdtown/api`); the shapes are this API's own.
  * Build-time only (it hashes with `node:crypto`): import it from `daggerheart-reference/api`,
  * never from the package barrel, so it stays out of client bundles.
  */
-import { datasetPath, datasetUrls } from '@srdtown/api'
-import { sha256HexSync } from '@srdtown/api/node'
+import { datasetPath, datasetUrls } from 'srdtown/api'
+import { sha256HexSync } from 'srdtown/api/node'
 import { z } from 'zod'
 import type { Shape } from './apiContract'
 import { EDITION, LICENSE } from './edition'

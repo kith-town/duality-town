@@ -32,7 +32,7 @@ bun run check --fast # no tests, no build (pre-push)
 bun run test | e2e | lint | format | typecheck | build
 ```
 
-A new gate goes in the registry in `gates.config.ts` (run by `@srdtown/gates`), which `check`, pre-push and CI all read.
+A new gate goes in the registry in `gates.config.ts` (run by `srdtown/gates`), which `check`, pre-push and CI all read.
 
 ## Code Conventions
 

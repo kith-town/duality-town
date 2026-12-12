@@ -21,16 +21,13 @@
     "@randsum/games": "6.0.0",
     "@randsum/roller": "5.1.0",
     "@randsum/ui": "0.5.1",
-    "@srdtown/api": "0.19.0",
-    "@srdtown/astro": "0.13.0",
-    "@srdtown/ui": "0.22.0",
-    "@srdtown/worker": "0.13.0",
     "arctic": "3.7.0",
     "daggerheart-reference": "workspace:*",
     "marked": "18.4.0",
     "pdfjs-dist": "6.5.438",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "srdtown": "1.0.0",
     "zod": "catalog:"
   },
   "devDependencies": {

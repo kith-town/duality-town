@@ -1,6 +1,6 @@
 /**
  * The one gate registry, read by `bun run check` (profile `full`), pre-push
- * (`--fast`) and CI, through the SRD.town kit's runner (`@srdtown/gates`).
+ * (`--fast`) and CI, through the SRD.town kit's runner (`srdtown/gates`).
  * Add a gate here, never in lefthook.yml or a workflow.
  *
  * `build` runs first, alone, because `sw` and `e2e` read what it writes; if it
@@ -9,7 +9,7 @@
  * commands keep the real `node`. `bun run check` runs the rest one at a time
  * (`--jobs=1`), so `test` and `e2e` never compete for the runner.
  */
-import { defineGates } from '@srdtown/gates'
+import { defineGates } from 'srdtown/gates'
 
 const FULL = ['full'] as const
 const ALL = ['full', 'fast'] as const
@@ -50,7 +50,7 @@ export default defineGates({
       id: 'no-rules-text',
       guards: 'no rules text is tracked (dh-rules is private)',
       fix: 'rules text belongs in dh-rules: git rm --cached it',
-      cmd: ['bunx', 'srdtown-gates', 'hygiene', '--only=no-rules-text'],
+      cmd: ['bunx', 'srdtown', 'gates', 'hygiene', '--only=no-rules-text'],
       profiles: ALL,
     },
     {

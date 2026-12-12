@@ -18,7 +18,7 @@
  * sheet's Artwork card falls back to "Add artwork"), not a broken one.
  */
 
-import { reportError } from '@srdtown/worker/errors'
+import { reportError } from 'srdtown/worker/errors'
 import { type Identity, json, sameOrigin } from './auth/index'
 import type { Sql } from './db'
 

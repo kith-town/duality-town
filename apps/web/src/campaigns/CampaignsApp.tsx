@@ -3,8 +3,8 @@
  * and its encounters, switched by the URL hash.
  */
 
-import { Button } from '@srdtown/ui/react/button'
 import { useState } from 'react'
+import { Button } from 'srdtown/ui/react/button'
 import { cap } from '../builder/marks'
 import { rollDamage } from '../builder/rolls'
 import { useCharacters } from '../builder/store'

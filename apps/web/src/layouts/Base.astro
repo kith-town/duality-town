@@ -1,9 +1,9 @@
 ---
 import '../styles/global.css'
 import RollsBy from '@randsum/ui/astro/rolls-by'
-import Footer from '@srdtown/ui/astro/footer'
-import InstallPrompt from '@srdtown/ui/astro/install-prompt'
 import { EDITION } from 'daggerheart-reference'
+import Footer from 'srdtown/ui/astro/footer'
+import InstallPrompt from 'srdtown/ui/astro/install-prompt'
 import Pwa from '../components/Pwa.astro'
 import Search from '../components/Search'
 import SignIn from '../components/SignIn.astro'
@@ -173,7 +173,7 @@ const built = longDate(builtOn)
       import { initBrowserObservability } from '../lib/observability'
       import { startMasonry } from '../lib/masonry'
       // The kit's button element, for the pages' st-button wrappers (they work before it).
-      import '@srdtown/ui/button'
+      import 'srdtown/ui/button'
       initBrowserObservability()
       startMasonry()
     </script>

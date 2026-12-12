@@ -3,8 +3,8 @@
  * them, pick an environment and a scene's weight, then run it.
  */
 
-import { Button } from '@srdtown/ui/react/button'
 import { useMemo, useState } from 'react'
+import { Button } from 'srdtown/ui/react/button'
 import { Calc } from '../builder/marks'
 import { navigate } from '../lib/router'
 import type { Campaign, Combatant, Encounter } from './campaign'

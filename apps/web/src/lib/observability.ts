@@ -1,6 +1,6 @@
 /**
  * Browser error reporting for the whole site, on the SRD.town kit
- * (`@srdtown/worker/errors/browser`).
+ * (`srdtown/worker/errors/browser`).
  *
  * Cloudflare has no browser error tracking, so the page posts its errors to
  * its own Worker at `ERROR_REPORT_PATH` (`handleErrorReport` in `worker.ts`),
@@ -18,7 +18,7 @@ import {
   type BrowserObservabilityConfig,
   createBrowserObservability,
   ERROR_REPORT_PATH,
-} from '@srdtown/worker/errors/browser'
+} from 'srdtown/worker/errors/browser'
 
 export { ERROR_REPORT_PATH }
 

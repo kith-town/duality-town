@@ -4,7 +4,7 @@
  * is added with a list of what did not come across. The file is not uploaded.
  */
 
-import { Button } from '@srdtown/ui/react/button'
+import { Button } from 'srdtown/ui/react/button'
 import { captureException } from '../lib/observability'
 import { type Character, derive } from './character'
 import { DemiplaneError, type DemiplaneImport, fromDemiplane } from './demiplane'

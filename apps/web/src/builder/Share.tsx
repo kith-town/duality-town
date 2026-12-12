@@ -8,8 +8,9 @@
  * `server/appPage.ts`). A private character (`Character.private`) is read by
  * nobody else.
  */
-import { Button } from '@srdtown/ui/react/button'
+
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { Button } from 'srdtown/ui/react/button'
 import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
 import type { Character } from './character'
 import { href, updateCharacter } from './store'
