@@ -132,7 +132,8 @@ const built = longDate(builtOn)
       <slot />
     </main>
     {/* The kit's footer (st-footer): the site's links, the licence as its note,
-        and the stamps row, JRVS.works and Rolls by RANDSUM (the dice roll on it). */}
+        and the stamps row: Rolls by RANDSUM (the dice roll on it), then the kit's
+        own SRD.town and JRVS.works. */}
     <Footer class="site-footer" label="Site">
       {footerLinks.map(({ href, label }) => (
         <a href={href} aria-current={pathname === href ? 'page' : undefined}>{label}</a>
@@ -460,21 +461,16 @@ const built = longDate(builtOn)
       min-block-size: 44px;
     }
   }
-  /* Small phones: the stamps closer together; then the footer's logo loses
-     its icon (the header's does at 22.5rem), so the stamps still fit beside it; and
-     where even that will not fit, the stamps take a row of their own. In rem,
-     so a larger default text size moves the breakpoints with it. */
+  /* Phones: the three stamps no longer fit beside the footer's logo, so they
+     take a row of their own under the licence; on the smallest, closer
+     together. In rem, so a larger default text size moves the breakpoints
+     with it. */
   @media (max-width: 24rem) {
     :global(st-footer.site-footer)::part(stamps) {
       gap: 0.5rem;
     }
   }
-  @media (max-width: 19.5rem) {
-    .footer-lockup img {
-      display: none;
-    }
-  }
-  @media (max-width: 17.5rem) {
+  @media (max-width: 27.5rem) {
     :global(st-footer.site-footer)::part(footer) {
       grid-template-areas: 'note' 'stamps' 'links';
     }
