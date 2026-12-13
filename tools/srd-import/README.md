@@ -7,7 +7,7 @@ tables are columns of positioned text.
 
 ```bash
 pip install pymupdf
-# with srdtown/dh-rules checked out beside this repo
+# with SRD-town/dh-rules checked out beside this repo
 bun run reference:import
 bun --filter daggerheart-reference validate
 ```
