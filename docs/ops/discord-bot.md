@@ -24,7 +24,7 @@ The bot (`apps/discord-bot`, [ADR-003](../adr/003-discord-bot.md)) is the Discor
 
    `DISCORD_GUILD_ID=<server id>` registers them on one server instead, where they show at once.
    Every bot deploy also registers them, with `DUALITY_DISCORD_CLIENT_ID` and
-   `DUALITY_DISCORD_CLIENT_SECRET` from the jrvs-works-ci 1Password Environment ([deploys.md](deploys.md)).
+   `DUALITY_DISCORD_CLIENT_SECRET` from the srd-town-ci 1Password Environment ([deploys.md](deploys.md)).
 
 ## Check
 

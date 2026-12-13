@@ -15,7 +15,7 @@ Cloudflare Workers Builds ran it, and reads the branch from `WORKERS_CI_BRANCH`)
 | `site` | `duality-town` | `build` (the site, its commit as `PUBLIC_COMMIT_REF`), then `deploy`: `apps/web/migrations` on `dh-shared` first, so the Worker never runs ahead of its tables, then `wrangler deploy`. https://duality.town/ must answer. |
 | `bot` | `duality-discord-bot` | `deploy-bot`: `wrangler deploy` from `apps/discord-bot`, then the slash commands. Only when something since its last deploy touches the bot (`paths` in the workflow). |
 
-Credentials come from the `jrvs-works-ci` 1Password Environment: `CLOUDFLARE_API_TOKEN`
+Credentials come from the `srd-town-ci` 1Password Environment: `CLOUDFLARE_API_TOKEN`
 (D1 Edit included), `CLOUDFLARE_ACCOUNT_ID`, and for the bot
 `DUALITY_DISCORD_CLIENT_ID` and `DUALITY_DISCORD_CLIENT_SECRET`. The repo is
 private, so it holds its own `OP_SERVICE_ACCOUNT_TOKEN` secret and

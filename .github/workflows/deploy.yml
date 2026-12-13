@@ -4,7 +4,7 @@
 # at a time per Worker. What each step does is still `tools/workers-builds.ts`
 # (docs/ops/deploys.md).
 #
-# Credentials come from the jrvs-works-ci 1Password Environment. This repo is
+# Credentials come from the srd-town-ci 1Password Environment. This repo is
 # private, so it holds its own OP_SERVICE_ACCOUNT_TOKEN secret and
 # OP_ENVIRONMENT_ID variable (org values reach only public repos on the free
 # plan). A missing credential is a red deploy, never a silent skip. To

@@ -14,7 +14,7 @@ dist
 .env
 
 # Rules text and PDFs: copyright-bearing. Their source of record is the
-# private jrvs-works/dh-rules repo; never commit them here.
+# private SRD-town/dh-rules repo; never commit them here.
 rules/*
 !rules/.gitkeep
 
