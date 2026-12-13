@@ -2,8 +2,9 @@
  * Pieces the campaign screens share: section headers, stat bubbles, the Fear
  * track, stat blocks drawn in the Builder's card frame, countdowns.
  */
-import { Button } from '@srdtown/ui/react/button'
+
 import type { ReactNode } from 'react'
+import { Button } from 'srdtown/ui/react/button'
 import { Calc, Md, PlayCard, Track } from '../builder/marks'
 import { clampFear, MAX_FEAR } from './campaign'
 import type { Adversary, Environment } from './data'

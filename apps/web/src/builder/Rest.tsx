@@ -7,8 +7,8 @@
  */
 
 import { roll } from '@randsum/roller'
-import { Button } from '@srdtown/ui/react/button'
 import { useEffect, useRef, useState } from 'react'
+import { Button } from 'srdtown/ui/react/button'
 import type { Character, Derived, Play } from './character'
 import { giftsFrom, heldFeatures, type Party } from './party'
 import {

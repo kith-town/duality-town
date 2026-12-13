@@ -4,7 +4,6 @@
  * enforces its limits.
  */
 
-import { familyCredit } from '@srdtown/bot'
 import {
   type APIActionRowComponent,
   type APIButtonComponent,
@@ -14,6 +13,7 @@ import {
   ComponentType,
   MessageFlags,
 } from 'discord-api-types/v10'
+import { familyCredit } from 'srdtown/bot'
 
 /** A button: an action the bot answers (`customId`) or a link out (`url`). */
 export type Button =

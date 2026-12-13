@@ -5,8 +5,9 @@
  * size of a poker card, nine to a page with cut lines. A card with a lot of
  * text is drawn smaller until it fits.
  */
-import { Button } from '@srdtown/ui/react/button'
+
 import { type ReactNode, useLayoutEffect, useRef, useState } from 'react'
+import { Button } from 'srdtown/ui/react/button'
 import { type Character, derive } from './character'
 import { cap, HandCard, Md, PlayCard } from './marks'
 import { ArmorSlot, Features, WeaponSlot } from './Sheet'

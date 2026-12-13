@@ -10,12 +10,12 @@
  * the SRD index is built on first use (`reference.ts`).
  */
 
-import { reportError } from '@srdtown/worker/errors'
 import {
   type APIInteraction,
   InteractionResponseType,
   InteractionType,
 } from 'discord-api-types/v10'
+import { reportError } from 'srdtown/worker/errors'
 import { d1Sql } from './account'
 import { handle } from './commands'
 import { notice } from './components'

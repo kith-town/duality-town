@@ -7,7 +7,7 @@
  * whether the SRD the data comes from already carries it. Where it does not, the data follows the
  * SRD and the page says so.
  */
-import { brokenErrata as kitBrokenErrata, errataFor as kitErrataFor } from '@srdtown/core'
+import { brokenErrata as kitBrokenErrata, errataFor as kitErrataFor } from 'srdtown'
 import { z } from 'zod'
 import ledger from '../data/errata.json'
 import { all } from './index'

@@ -1,10 +1,10 @@
 /**
  * Export and import of what lives in this browser (characters, campaigns) as
- * JSON files, in the SRD.town kit's backup format (`@srdtown/worker/backup`). A
+ * JSON files, in the SRD.town kit's backup format (`srdtown/worker/backup`). A
  * file is an envelope naming its kind, so a campaign file is not read as
  * characters; an import also takes a bare object or array of them.
  */
-import { backupFileName, backupFormat, ImportError, parseBackupText } from '@srdtown/worker/backup'
+import { backupFileName, backupFormat, ImportError, parseBackupText } from 'srdtown/worker/backup'
 
 export { ImportError }
 

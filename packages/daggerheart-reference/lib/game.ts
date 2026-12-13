@@ -1,10 +1,10 @@
 /**
- * Duality Town's game, as the SRD.town kit reads it (`@srdtown/core`'s `defineGame`): the books
+ * Duality Town's game, as the SRD.town kit reads it (`srdtown`'s `defineGame`): the books
  * the data cites, its SRD editions and the licence it is published under. Built from `EDITION`
  * and `LICENSE` (`./edition.ts`), so there is one record of each. Only the current edition is
  * listed: when one is frozen in `data/editions/`, add it here (oldest first) with its book.
  */
-import { defineGame, type GameConfig } from '@srdtown/core'
+import { defineGame, type GameConfig } from 'srdtown'
 import { EDITION, LICENSE } from './edition'
 
 export const GAME: GameConfig = defineGame({

@@ -7,7 +7,7 @@
     "test": "bun test"
   },
   "dependencies": {
-    "@srdtown/worker": "0.4.1",
-    "daggerheart-reference": "workspace:*"
+    "daggerheart-reference": "workspace:*",
+    "srdtown": "1.1.0"
   }
 }

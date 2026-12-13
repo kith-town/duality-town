@@ -5,8 +5,9 @@
  * Armor Slot a small shield, Proficiency a dot, gold a coin. Gold fill is
  * something you hold (Hope, coins); plum fill is a mark against you.
  */
-import { Button } from '@srdtown/ui/react/button'
+
 import type { ReactNode } from 'react'
+import { Button } from 'srdtown/ui/react/button'
 import { mdInline, md as mdToHtml } from '../lib/md'
 import type { Stat } from './character'
 

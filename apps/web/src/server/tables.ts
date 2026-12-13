@@ -16,7 +16,7 @@
  * Everything needs sign-in: a table is people, and people are accounts.
  */
 
-import { toRoom } from '@srdtown/worker/rooms'
+import { toRoom } from 'srdtown/worker/rooms'
 import { MAX_NAME, readClientMessage } from '../table/protocol'
 import { type Identity, json, sameOrigin } from './auth/index'
 import type { Sql } from './db'

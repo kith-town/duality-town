@@ -19,7 +19,7 @@
  * a moment after they make them; nothing is copied when the link is made.
  */
 
-import { createShares, isShareToken, type Shares } from '@srdtown/worker/backup'
+import { createShares, isShareToken, type Shares } from 'srdtown/worker/backup'
 import { type Identity, json } from './auth/index'
 import type { Sql } from './db'
 

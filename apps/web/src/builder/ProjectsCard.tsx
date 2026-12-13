@@ -3,8 +3,9 @@
  * (`projects.ts`). The player starts one with the GM's approval, ticks it by
  * hand, or works on it in a long rest (`Rest.tsx`).
  */
-import { Button } from '@srdtown/ui/react/button'
+
 import { useState } from 'react'
+import { Button } from 'srdtown/ui/react/button'
 import type { Play } from './character'
 import {
   isDone,

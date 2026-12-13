@@ -1,6 +1,6 @@
 import { Database } from 'bun:sqlite'
 import { describe, expect, it } from 'bun:test'
-import { MEMBER_HEADER } from '@srdtown/worker/rooms'
+import { MEMBER_HEADER } from 'srdtown/worker/rooms'
 import type { Countdown } from '../../campaigns/encounter'
 import { readClientMessage } from '../../table/protocol'
 import type { Identity } from '../auth/index'

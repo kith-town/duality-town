@@ -43,7 +43,7 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   names (`server/appPage.ts`, ADR-005): a character's sheet (their uploaded artwork, else
   `/og/character/<class>.png`), a campaign with a table (`/og/campaign.png`), an invite
   (`/og/invite.png`). All are drawn in the
-  site's own style by Satori and resvg in Node after the build (`@srdtown/astro`'s `previews`, listed
+  site's own style by Satori and resvg in Node after the build (`srdtown/astro`'s `previews`, listed
   in `src/og/previews.ts`; the dev server draws them on request), never in the Worker. Every reference entry also has its full card
   (`components/SrdCard.astro`; domain cards keep `DomainCard`) on an iframe page at
   `/embed/<collection>/<slug>/` with an oEmbed file beside it; `/embed/*` is the only path another
@@ -145,10 +145,10 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   roll and a lookup reply from `apps/web/src/generated/discordSamples.ts`; the bot generates both
   (`gen:command-list`, `gen:sample-replies`) and a test keeps them current.
 - **Errors** ([ops/observability.md](ops/observability.md)): Workers Issues on both Workers is the
-  error tracker. Caught server errors go through the kit's `reportError` (`@srdtown/worker/errors`); the browser
-  (`lib/observability.ts` on `@srdtown/worker/errors/browser`, started in `Base.astro`) posts its errors to `/__errors`, which the
+  error tracker. Caught server errors go through the kit's `reportError` (`srdtown/worker/errors`); the browser
+  (`lib/observability.ts` on `srdtown/worker/errors/browser`, started in `Base.astro`) posts its errors to `/__errors`, which the
   Worker logs for Issues. No page query or hash and nothing a player wrote is ever sent.
-- **Gates** (`gates.config.ts`, run by `@srdtown/gates`): biome, typecheck, reference validation, no tracked rules text,
+- **Gates** (`gates.config.ts`, run by `srdtown/gates`): biome, typecheck, reference validation, no tracked rules text,
   observability wiring, tests, build, a parse of the built `/sw.js`, and the Playwright specs (`apps/web/e2e`, run on
   the built Worker in CI, on a desktop and a phone). `bun run check`, pre-push (`--fast`) and CI
   run the one list.
@@ -165,25 +165,25 @@ Style E "Hero's Sheet" from the design spec (project files `design/design-spec.m
 stand-in for Eveleth Clean, Montserrat and Merriweather from `@fontsource`. Domain icons are CSS
 masks (`.domain-icon`) recoloured with the `--domain-*` tokens.
 
-On the SRD.town kit (`@srdtown/ui`): `global.css` fills the kit's `--st-*` roles from the
+On the SRD.town kit (`srdtown/ui`): `global.css` fills the kit's `--st-*` roles from the
 palette, light and dark, so every `st-*` element wears the Hero's Sheet. The footer is the kit's
 `st-footer` (Base.astro), carrying the JRVS.works and Rolls by RANDSUM stamps in the space the
 licence column leaves, so it is no taller than before (below 17.5rem, where they cannot fit beside
 the logo, they take a row of their own). The kit's elements render on
 the server with `@lit-labs/ssr`, whose DOM shim needs Node, so pages prerender under Node
 (`prerenderEnvironment: 'node'` in `astro.config.ts`), not workerd: a prerendered page cannot
-use workerd-only APIs. The owner's own libraries (`@srdtown/*`, `@randsum/*`) are exempt from the install cooldown
+use workerd-only APIs. The owner's own libraries (`srdtown/*`, `@randsum/*`) are exempt from the install cooldown
 (`bunfig.toml`). The Rolls by RANDSUM stamp is `@randsum/ui`'s `<randsum-rolls-by>`.
 The footer's tab order is the kit's (links, then the licence, then the stamps), not its visual
 order on a wide screen (licence left, links right).
 
-The build goes through `@srdtown/astro` (`astro.config.ts`), from the game config in
+The build goes through `srdtown/astro` (`astro.config.ts`), from the game config in
 `daggerheart-reference/game`: the link-preview images, the sitemap (versioned reference pages
 only) and the build's refusals: a dead same-site link, a UUID in a link, a page with no title,
 an unstyled or missing home page, or a bad redirect stops the build (the full list is in the
-`@srdtown/astro` README). It also writes `/api/info.json` (the family's contract: name, game,
+`srdtown/astro` README). It also writes `/api/info.json` (the family's contract: name, game,
 editions, the dataset API's path) and `/llms.txt` (`src/llms.ts`). The dataset API's files are the
-site's own pages, built with `@srdtown/api`'s paths, hashes and `jsonResponse`; their shapes stay
+site's own pages, built with `srdtown/api`'s paths, hashes and `jsonResponse`; their shapes stay
 Duality Town's own.
 
 Every grid of cards is masonry: add `masonry` to the grid (`.card-grid`, `.ref-grid`,

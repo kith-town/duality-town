@@ -1,6 +1,6 @@
 /**
  * Link preview images: one 1200×630 PNG per reference page and rules section, plus the site's own,
- * at `/og/<collection>/<slug>.png` (`ogPath`). `@srdtown/astro` draws them (`./render.ts`) in Node
+ * at `/og/<collection>/<slug>.png` (`ogPath`). `srdtown/astro` draws them (`./render.ts`) in Node
  * after the build into the static assets, so the Worker never runs Satori; the dev server draws
  * them on request (`astro.config.ts`).
  */

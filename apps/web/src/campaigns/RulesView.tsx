@@ -4,8 +4,9 @@
  * picker and the editor are at `/campaigns/g/<id>/rules/`. Rules reach the sheets of
  * the campaign's characters through its table (`LiveTable.tsx`, `table/seat.ts`).
  */
-import { Button } from '@srdtown/ui/react/button'
+
 import { useEffect, useRef } from 'react'
+import { Button } from 'srdtown/ui/react/button'
 import type { Campaign } from './campaign'
 import { uid } from './campaign'
 import { Head } from './parts'

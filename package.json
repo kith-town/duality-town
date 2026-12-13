@@ -21,14 +21,13 @@
     "@biomejs/biome": "2.5.10",
     "@cloudflare/workers-types": "5.20261001.1",
     "@playwright/test": "1.63.0",
-    "@srdtown/gates": "0.15.0",
-    "@srdtown/rules": "0.13.0",
     "@types/node": "26.2.0",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.4",
     "bun-types": "1.4.2",
     "jrvs-works-ci": "github:jrvs-works/ci#v1",
     "lefthook": "2.1.10",
+    "srdtown": "1.1.0",
     "typescript": "7.0.2",
     "wrangler": "4.147.0"
   },
@@ -41,10 +40,10 @@
     "lint": "biome lint .",
     "format": "biome format --write .",
     "test": "bun --filter '*' test",
-    "check": "bun node_modules/.bin/srdtown-gates --jobs=1",
+    "check": "bun node_modules/.bin/srdtown gates --jobs=1",
     "e2e": "bun --filter web e2e",
-    "rules:extract": "srdtown-rules extract",
-    "rules:find": "srdtown-rules find --rules-repo=dh-rules --limit=0",
+    "rules:extract": "srdtown rules extract",
+    "rules:find": "srdtown rules find --rules-repo=dh-rules --limit=0",
     "reference:import": "python3 tools/srd-import/normalize.py ../dh-rules/srd/DH_SRD_2_2026_08_25.pdf packages/daggerheart-reference/data && biome format --write packages/daggerheart-reference/data"
   }
 }
