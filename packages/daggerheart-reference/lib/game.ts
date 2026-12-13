@@ -39,5 +39,5 @@ export const GAME: GameConfig = defineGame({
     commercial: false,
     excluded: [],
   },
-  rules: { repo: 'jrvs-works/dh-rules', extracted: 'extracted' },
+  rules: { repo: 'srdtown/dh-rules', extracted: 'extracted' },
 })

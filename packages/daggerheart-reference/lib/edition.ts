@@ -2,7 +2,7 @@
  * The SRD edition the data in `data/` was imported from. The dataset API serves each edition at
  * `/api/v1/<edition.version>/`, so one data version is always one SRD version.
  *
- * `pdf.sha256` is the hash `jrvs-works/dh-rules` `manifest.json` records for the imported PDF; a new
+ * `pdf.sha256` is the hash `srdtown/dh-rules` `manifest.json` records for the imported PDF; a new
  * SRD edition gets a new entry here, a re-import and its own API path beside this one.
  */
 export interface Edition {

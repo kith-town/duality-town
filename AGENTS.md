@@ -1,16 +1,16 @@
 # AGENTS.md
 
 Guidance for every coding agent here. Instructions only: history is in git.
-This repo follows the patterns of `jrvs-works/SalvageUnion-io` (salvageunion.io);
+This repo follows the patterns of `srdtown/SalvageUnion-io` (salvageunion.io);
 when in doubt, do what SU-SRD does.
 
 ## Where things are
 
 - [`docs/PLAN.md`](docs/PLAN.md): what we are building, in what order.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): what is true now, and the decisions (`docs/adr/`).
-- **Rules text:** gitignored here (`rules/*`); the private `jrvs-works/dh-rules` repo is the
+- **Rules text:** gitignored here (`rules/*`); the private `srdtown/dh-rules` repo is the
   source. In a cloud session attach it as a second repo, then `bun run rules:find <term>`.
-- **Licence:** the DPCGL in `jrvs-works/dh-rules` (`license/`) is the source of truth: read it before any
+- **Licence:** the DPCGL in `srdtown/dh-rules` (`license/`) is the source of truth: read it before any
   decision about names, content, formats or attribution. [`LICENSE.md`](LICENSE.md) summarizes it. Only SRD content (Public Game Content under the DPCGL) may
   appear on the site or in this repo. Never the core rulebook's own text, art, maps or trade dress.
 

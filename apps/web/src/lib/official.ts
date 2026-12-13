@@ -1,6 +1,6 @@
 /**
  * Official free downloads from Darrington Press, linked (never mirrored) so readers can print
- * the real thing. URLs from jrvs-works/dh-rules `sources.json`; when a file is re-issued, update it there
+ * the real thing. URLs from srdtown/dh-rules `sources.json`; when a file is re-issued, update it there
  * and here. Linking is not reproduction, and the wording avoids implying endorsement (DPCGL §6.4).
  */
 export interface OfficialFile {
