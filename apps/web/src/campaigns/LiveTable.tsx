@@ -415,7 +415,7 @@ export function JoinView({ invite }: { invite: string }) {
         <>
           <p>
             Your GM invited you to their campaign. Sign in to join, then bring a character from the
-            Builder.
+            Build section.
           </p>
           <Button native variant="primary">
             <button type="button" className="btn gold" onClick={signIn}>
@@ -535,7 +535,7 @@ export function TableView({ id }: { id: string }) {
             <>
               <PartyCard c={upgrade(assigned)} />
               <p className="live-line">
-                This character was made on another device. Open the <a href="/build/">Builder</a>{' '}
+                This character was made on another device. Open the <a href="/build/">Build</a>{' '}
                 there once while signed in, and it can be marked here.
               </p>
             </>
@@ -543,7 +543,7 @@ export function TableView({ id }: { id: string }) {
             <p className="camp-empty static">
               Assign one of your characters to this campaign: the GM and the party see it, and what
               you mark here is saved to its sheet. Characters come from the{' '}
-              <a href="/build/">Builder</a>.
+              <a href="/build/">Build</a>.
             </p>
           )}
         </section>

@@ -8,7 +8,7 @@ import Pwa from '../components/Pwa.astro'
 import Search from '../components/Search'
 import SignIn from '../components/SignIn.astro'
 import Theme from '../components/Theme.astro'
-import { canonicalOf, ref } from '../lib/srd'
+import { canonicalOf } from '../lib/srd'
 import { pageOgPath } from '../og/preview'
 
 interface Props {
@@ -35,11 +35,10 @@ const imageUrl = new URL(Astro.props.image ?? pageOgPath(pathname), Astro.site).
 
 /* The header's sections, and which one this page is in. */
 const top = pathname.split('/').filter(Boolean)[0]
-const rulesPage = /^\/(?:[^/]+\/)?rules\//.test(canonical ?? '')
+/* Every SRD site reads Reference, Build, Campaigns: the rules chapters are part of the reference. */
 const sections = [
-  { href: '/', label: 'Reference', here: pathname === '/' || (!!canonical && !rulesPage) },
-  { href: ref('rules'), label: 'Rules', here: rulesPage },
-  { href: '/build/', label: 'Builder', here: top === 'build' },
+  { href: '/', label: 'Reference', here: pathname === '/' || !!canonical },
+  { href: '/build/', label: 'Build', here: top === 'build' },
   { href: '/campaigns/', label: 'Campaigns', here: top === 'campaigns' },
 ]
 /** `page` on the section's own front page, `true` on a page inside it. */
