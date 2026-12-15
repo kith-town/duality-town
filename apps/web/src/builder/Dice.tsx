@@ -9,8 +9,8 @@
  */
 
 import { roll } from '@randsum/roller'
+import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Button } from 'srdtown/ui/react/button'
 import { type Character, type Derived, type Play, signed } from './character'
 import { borrowable, type Gift, giftsFrom, type Party, rallyDie, tagTeam } from './party'
 import {

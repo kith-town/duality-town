@@ -5,8 +5,8 @@
  * own, to play at once or to change in the builder.
  */
 
+import { Button } from 'kithtown/ui/react/button'
 import { type ReactNode, useState } from 'react'
-import { Button } from 'srdtown/ui/react/button'
 import { navigate } from '../lib/router'
 import type { ExampleGroup } from './Builder'
 import { type Character, classItems, POTIONS, TRAITS } from './character'

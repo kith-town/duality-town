@@ -8,6 +8,6 @@
   },
   "dependencies": {
     "daggerheart-reference": "workspace:*",
-    "srdtown": "1.3.0"
+    "kithtown": "2.0.0"
   }
 }

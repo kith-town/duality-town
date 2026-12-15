@@ -4,7 +4,7 @@
  * app routes (`/build`, `/campaign`, `/api`) later. `dist/client` is served as
  * Workers Static Assets; the Worker runs only for a miss and for its routes.
  *
- * `srdtown/astro` adds `/api/info.json`, `/llms.txt`, the link-preview images, the sitemap and
+ * `kithtown/astro` adds `/api/info.json`, `/llms.txt`, the link-preview images, the sitemap and
  * the build's refusals (dead links, page heads, the home page).
  */
 import cloudflare from '@astrojs/cloudflare'
@@ -13,8 +13,8 @@ import { defineConfig } from 'astro/config'
 import { COLLECTIONS } from 'daggerheart-reference'
 import { VERSION } from 'daggerheart-reference/api'
 import { GAME } from 'daggerheart-reference/game'
-import { datasetPath } from 'srdtown/api'
-import srdtown from 'srdtown/astro'
+import { datasetPath } from 'kithtown/api'
+import kithtown from 'kithtown/astro'
 import { llms } from './src/llms'
 import { previews } from './src/og/previews'
 import { renderPreview } from './src/og/render'
@@ -26,14 +26,14 @@ export default defineConfig({
   site: GAME.site,
   output: 'static',
   trailingSlash: 'always',
-  // Pages prerender under Node, not workerd: the kit's elements (srdtown/ui)
+  // Pages prerender under Node, not workerd: the kit's elements (kithtown/ui)
   // render on the server with @lit-labs/ssr, whose DOM shim is Node's.
   adapter: cloudflare({ prerenderEnvironment: 'node' }),
   integrations: [
     react(),
-    srdtown({
+    kithtown({
       game: GAME,
-      // The dataset API's files are the site's own pages (`src/pages/api/v1/`), on `srdtown/api`.
+      // The dataset API's files are the site's own pages (`src/pages/api/v1/`), on `kithtown/api`.
       info: { name: 'Duality.town', api: { version: VERSION, path: datasetPath(VERSION) } },
       llms,
       previews: { list: previews, render: renderPreview },

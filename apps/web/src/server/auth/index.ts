@@ -1,5 +1,5 @@
 /**
- * Sign-in, on the site Worker, from the SRD.town kit (`srdtown/worker/auth`):
+ * Sign-in, on the site Worker, from the Kith.town kit (`kithtown/worker/auth`):
  * Discord OAuth with PKCE and nothing else, accounts and sessions in D1, the
  * session in an HttpOnly `dt_session` cookie.
  *
@@ -12,14 +12,14 @@
  *
  * Every other route asks `identityOf` who is calling.
  */
-import { type Auth, createAuth, type Identity } from 'srdtown/worker/auth'
+import { type Auth, createAuth, type Identity } from 'kithtown/worker/auth'
 import { AUTH_PATHS } from '../../lib/auth/paths'
 import type { Sql } from '../db'
 import { dropPortraits, type PortraitStore, portraitKeys } from '../portraits'
 import { forgetSavedRows } from './store'
 
-export { json, sameOrigin } from 'srdtown/worker'
-export { discordAvatar, type Identity } from 'srdtown/worker/auth'
+export { json, sameOrigin } from 'kithtown/worker'
+export { discordAvatar, type Identity } from 'kithtown/worker/auth'
 
 export type AuthDeps = {
   sql: Sql

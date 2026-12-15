@@ -6,8 +6,8 @@
  * The rules are in `wilds.ts`.
  */
 
+import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useRef, useState } from 'react'
-import { Button } from 'srdtown/ui/react/button'
 import { type Character, type Derived, type Play, signed, TRAITS, type Trait } from './character'
 import type { RollAsk } from './Dice'
 import { cap, PlayCard, Track } from './marks'

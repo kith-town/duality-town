@@ -6,8 +6,8 @@
  * says what happened.
  */
 
-import { BackupTools as KitBackupTools } from 'srdtown/ui/react/backup-tools'
-import { Button } from 'srdtown/ui/react/button'
+import { BackupTools as KitBackupTools } from 'kithtown/ui/react/backup-tools'
+import { Button } from 'kithtown/ui/react/button'
 import { captureException } from '../lib/observability'
 
 export default function BackupTools({

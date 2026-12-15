@@ -1,9 +1,9 @@
+import type { StDialog } from 'kithtown/ui/dialog'
+import { Button } from 'kithtown/ui/react/button'
+import { Dialog } from 'kithtown/ui/react/dialog'
+import type { SearchResult } from 'kithtown/ui/react/search'
+import { Search as StSearch } from 'kithtown/ui/react/search'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { StDialog } from 'srdtown/ui/dialog'
-import { Button } from 'srdtown/ui/react/button'
-import { Dialog } from 'srdtown/ui/react/dialog'
-import type { SearchResult } from 'srdtown/ui/react/search'
-import { Search as StSearch } from 'srdtown/ui/react/search'
 
 type Row = [name: string, section: string, url: string]
 

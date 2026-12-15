@@ -2,8 +2,8 @@
 import '../styles/global.css'
 import RollsBy from '@randsum/ui/astro/rolls-by'
 import { EDITION } from 'daggerheart-reference'
-import Footer from 'srdtown/ui/astro/footer'
-import InstallPrompt from 'srdtown/ui/astro/install-prompt'
+import Footer from 'kithtown/ui/astro/footer'
+import InstallPrompt from 'kithtown/ui/astro/install-prompt'
 import Pwa from '../components/Pwa.astro'
 import Search from '../components/Search'
 import SignIn from '../components/SignIn.astro'
@@ -133,7 +133,7 @@ const built = longDate(builtOn)
     </main>
     {/* The kit's footer (st-footer): the site's links, the licence as its note,
         and the stamps row: Rolls by RANDSUM (the dice roll on it), then the kit's
-        own SRD.town and JRVS.works. */}
+        own Kith.town and JRVS.works. */}
     <Footer class="site-footer" label="Site">
       {footerLinks.map(({ href, label }) => (
         <a href={href} aria-current={pathname === href ? 'page' : undefined}>{label}</a>
@@ -174,7 +174,7 @@ const built = longDate(builtOn)
       import { initBrowserObservability } from '../lib/observability'
       import { startMasonry } from '../lib/masonry'
       // The kit's button element, for the pages' st-button wrappers (they work before it).
-      import 'srdtown/ui/button'
+      import 'kithtown/ui/button'
       initBrowserObservability()
       startMasonry()
     </script>

@@ -6,8 +6,8 @@
  * sheet or turns it down (`Suggestions`).
  */
 
+import { Button } from 'kithtown/ui/react/button'
 import { useState, useSyncExternalStore } from 'react'
-import { Button } from 'srdtown/ui/react/button'
 import { describeMarks, summarize } from '../builder/changes'
 import { type Character, CONDITIONS, derive, MAX_HOPE, type Play } from '../builder/character'
 import { Track } from '../builder/marks'

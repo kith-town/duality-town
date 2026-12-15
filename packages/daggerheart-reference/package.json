@@ -37,7 +37,7 @@
   },
   "license": "SEE LICENSE IN ../../LICENSE.md",
   "dependencies": {
-    "srdtown": "1.4.0",
+    "kithtown": "2.0.0",
     "zod": "catalog:"
   }
 }

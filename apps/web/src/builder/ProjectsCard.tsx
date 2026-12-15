@@ -4,8 +4,8 @@
  * hand, or works on it in a long rest (`Rest.tsx`).
  */
 
+import { Button } from 'kithtown/ui/react/button'
 import { useState } from 'react'
-import { Button } from 'srdtown/ui/react/button'
 import type { Play } from './character'
 import {
   isDone,

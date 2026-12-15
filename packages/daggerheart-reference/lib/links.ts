@@ -1,4 +1,4 @@
-import { findBrokenLinks, type LinkRule } from 'srdtown'
+import { findBrokenLinks, type LinkRule } from 'kithtown'
 import { all } from './index'
 import { COLLECTIONS, type CollectionName, type Entity } from './schemas'
 
@@ -9,7 +9,7 @@ const link = <C extends CollectionName>(
   slugs: (row: Entity<C>) => readonly string[],
 ): LinkRule => ({ from, to, slugs: (row) => slugs(row as Entity<C>) })
 
-/** Every slug one entity uses to point at another (`srdtown`'s link check). */
+/** Every slug one entity uses to point at another (`kithtown`'s link check). */
 const LINKS: LinkRule[] = [
   link('classes', 'domains', (k) => k.domains),
   link('classes', 'subclasses', (k) => k.subclasses),

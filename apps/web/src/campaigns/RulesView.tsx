@@ -5,8 +5,8 @@
  * the campaign's characters through its table (`LiveTable.tsx`, `table/seat.ts`).
  */
 
+import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useRef } from 'react'
-import { Button } from 'srdtown/ui/react/button'
 import type { Campaign } from './campaign'
 import { uid } from './campaign'
 import { Head } from './parts'

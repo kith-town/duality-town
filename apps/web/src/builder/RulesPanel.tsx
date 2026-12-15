@@ -10,8 +10,8 @@
  * Conditions card and the death move notice, in `Sheet.tsx`.
  */
 
+import { Button } from 'kithtown/ui/react/button'
 import { useState } from 'react'
-import { Button } from 'srdtown/ui/react/button'
 import { adopted, has, MAX_COUNTER, usesScars } from '../campaigns/rulesets'
 import type { Character, Derived, Play } from './character'
 import { Md, PlayCard } from './marks'

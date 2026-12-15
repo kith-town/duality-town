@@ -6,11 +6,11 @@
  * on without Kith, so nothing shows while Kith is unread or unreachable.
  */
 
+import { kithCampaignUrl, type ManagedTable } from 'kithtown/client'
+import { Button } from 'kithtown/ui/react/button'
+import { ManagedBy } from 'kithtown/ui/react/managed-by'
+import { ManagedPanel } from 'kithtown/ui/react/managed-panel'
 import { useCallback, useEffect, useState } from 'react'
-import { kithCampaignUrl, type ManagedTable } from 'srdtown/kith'
-import { Button } from 'srdtown/ui/react/button'
-import { ManagedBy } from 'srdtown/ui/react/managed-by'
-import { ManagedPanel } from 'srdtown/ui/react/managed-panel'
 import { refreshTables, type TableInfo } from '../table/tables'
 
 type Intent = 'in' | 'maybe' | 'out'

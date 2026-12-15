@@ -6,8 +6,8 @@
  * something you hold (Hope, coins); plum fill is a mark against you.
  */
 
+import { Button } from 'kithtown/ui/react/button'
 import type { ReactNode } from 'react'
-import { Button } from 'srdtown/ui/react/button'
 import { mdInline, md as mdToHtml } from '../lib/md'
 import type { Stat } from './character'
 

@@ -1,5 +1,5 @@
+import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useRef, useState } from 'react'
-import { Button } from 'srdtown/ui/react/button'
 
 /** How long a toast stays when nobody is pointing at it or tabbed into it. */
 export const TOAST_MS = 6000

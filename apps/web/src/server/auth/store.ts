@@ -1,12 +1,12 @@
 /**
- * Accounts and sessions are the SRD.town kit's (`srdtown/worker/auth`), in the
+ * Accounts and sessions are the Kith.town kit's (`kithtown/worker/auth`), in the
  * shared D1 database (`migrations/0001_sign_in.sql`). What is the site's own is
  * what an account saved, which goes with it.
  */
-import { forgetAccount as forgetSignIn } from 'srdtown/worker/auth'
+import { forgetAccount as forgetSignIn } from 'kithtown/worker/auth'
 import type { Sql } from '../db'
 
-export { SESSION_MS, waitingFor } from 'srdtown/worker/auth'
+export { SESSION_MS, waitingFor } from 'kithtown/worker/auth'
 
 /**
  * Everything the account saved: its characters and their share links, its

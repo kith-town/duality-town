@@ -6,7 +6,7 @@
  *
  * Only the site Worker reaches a room (`src/worker.ts`, `src/server/tables.ts`):
  * it checks who is asking against the shared database and hands the room the
- * account through the kit's `toRoom` (`srdtown/worker/rooms`), which always
+ * account through the kit's `toRoom` (`kithtown/worker/rooms`), which always
  * overwrites what the browser sent.
  */
 
@@ -19,7 +19,7 @@ import {
   RoomHub,
   sendQuietly,
   storageSql,
-} from 'srdtown/worker/rooms'
+} from 'kithtown/worker/rooms'
 import { CLOSED, readClientMessage, TABLE_PROTOCOL } from '../../table/protocol'
 import { type Person, TableLogic, type TableRoomApi } from './room'
 

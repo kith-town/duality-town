@@ -5,8 +5,8 @@
  * before the level can be confirmed. Nothing is saved until then.
  */
 
+import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useState } from 'react'
-import { Button } from 'srdtown/ui/react/button'
 import { navigate } from '../lib/router'
 import {
   ADVANCEMENTS,

@@ -13,8 +13,8 @@
  * is the same object as on its reference page: same strip, same badges, same link.
  */
 
+import { Button } from 'kithtown/ui/react/button'
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { Button } from 'srdtown/ui/react/button'
 import { has, ruleConditions } from '../campaigns/rulesets'
 import { Artwork } from './Artwork'
 import { abilities, type Counter, type CounterContext, counterFor } from './abilities'

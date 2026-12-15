@@ -19,5 +19,5 @@ its own seats.
 - **Kith is optional.** The seats, invites, Fear, countdowns and characters stay this site's.
   Kith keeps only its own schedule and answers, and never writes a live table. Unbound,
   unreachable or answering nothing, Kith's panel is left out and the table plays on as before
-  (`srdtown/kith`'s `managedTable` answers null). Whether Kith should ever seat players here is a
+  (`kithtown/client`'s `managedTable` answers null). Whether Kith should ever seat players here is a
   later decision.

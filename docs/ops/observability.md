@@ -11,12 +11,12 @@ and groups them into issues. Workers Logs and traces are on too, so each issue o
 request that raised it. `upload_source_maps` makes the Worker's stacks name the source.
 
 - **The site's Worker:** uncaught errors and 5xx answers on their own; a caught failure is
-  reported with `reportError` (`srdtown/worker/errors`, the SRD.town kit): Discord sign-in, portrait
+  reported with `reportError` (`kithtown/worker/errors`, the Kith.town kit): Discord sign-in, portrait
   clean-up.
-- **The bot:** a command that throws is reported with the same `reportError` (`srdtown/worker/errors`),
+- **The bot:** a command that throws is reported with the same `reportError` (`kithtown/worker/errors`),
   tagged with the command's name.
 - **The browser:** every page starts `initBrowserObservability()` (`Base.astro`,
-  `apps/web/src/lib/observability.ts`, on `srdtown/worker/errors/browser`). Uncaught errors, unhandled rejections, a chunk that failed
+  `apps/web/src/lib/observability.ts`, on `kithtown/worker/errors/browser`). Uncaught errors, unhandled rejections, a chunk that failed
   to load (the page reloads once) and the caught failures that are ours to fix (the Demiplane
   importer, a backup import, artwork) are posted to `/__errors`, which the Worker logs as an
   `Error` so Issues groups them with its own. Each carries the deployed commit

@@ -1,16 +1,16 @@
 # AGENTS.md
 
 Guidance for every coding agent here. Instructions only: history is in git.
-This repo follows the patterns of `SRD-town/SalvageUnion-io` (salvageunion.io);
+This repo follows the patterns of `kith-town/SalvageUnion-io` (salvageunion.io);
 when in doubt, do what SU-SRD does.
 
 ## Where things are
 
 - [`docs/PLAN.md`](docs/PLAN.md): what we are building, in what order.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): what is true now, and the decisions (`docs/adr/`).
-- **Rules text:** gitignored here (`rules/*`); the private `SRD-town/dh-rules` repo is the
+- **Rules text:** gitignored here (`rules/*`); the private `kith-town/dh-rules` repo is the
   source. In a cloud session attach it as a second repo, then `bun run rules:find <term>`.
-- **Licence:** the DPCGL in `SRD-town/dh-rules` (`license/`) is the source of truth: read it before any
+- **Licence:** the DPCGL in `kith-town/dh-rules` (`license/`) is the source of truth: read it before any
   decision about names, content, formats or attribution. [`LICENSE.md`](LICENSE.md) summarizes it. Only SRD content (Public Game Content under the DPCGL) may
   appear on the site or in this repo. Never the core rulebook's own text, art, maps or trade dress.
 
@@ -32,7 +32,7 @@ bun run check --fast # no tests, no build (pre-push)
 bun run test | e2e | lint | format | typecheck | build
 ```
 
-A new gate goes in the registry in `gates.config.ts` (run by `srdtown/gates`), which `check`, pre-push and CI all read.
+A new gate goes in the registry in `gates.config.ts` (run by `kithtown/gates`), which `check`, pre-push and CI all read.
 
 ## Code Conventions
 

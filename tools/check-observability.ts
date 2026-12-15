@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 /**
  * check-observability — can an error be seen at all? (as SU-SRD's gate of the
- * same name), on the kit's checks (`srdtown/worker/errors/check`). Workers Issues is the error tracker
+ * same name), on the kit's checks (`kithtown/worker/errors/check`). Workers Issues is the error tracker
  * and needs nothing in code, so every way to go blind is wiring, and each looks
  * exactly like a healthy site with no errors. This gate asserts:
  *
@@ -18,7 +18,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { wiringProblems, wranglerProblems } from 'srdtown/worker/errors/check'
+import { wiringProblems, wranglerProblems } from 'kithtown/worker/errors/check'
 
 const ROOT = resolve(import.meta.dir, '..')
 const WORKERS = { web: 'apps/web/wrangler.jsonc', 'discord-bot': 'apps/discord-bot/wrangler.jsonc' }

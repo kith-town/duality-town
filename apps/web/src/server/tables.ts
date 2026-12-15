@@ -17,8 +17,8 @@
  * Everything needs sign-in: a table is people, and people are accounts.
  */
 
-import type { KithBinding } from 'srdtown/kith'
-import { toRoom } from 'srdtown/worker/rooms'
+import type { KithBinding } from 'kithtown/client'
+import { toRoom } from 'kithtown/worker/rooms'
 import { MAX_NAME, readClientMessage } from '../table/protocol'
 import { type Identity, json, sameOrigin } from './auth/index'
 import type { Sql } from './db'

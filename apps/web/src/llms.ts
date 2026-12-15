@@ -1,11 +1,11 @@
 /**
- * `/llms.txt` (llmstxt.org), laid out by `srdtown/api` and written by `srdtown/astro`: what the
+ * `/llms.txt` (llmstxt.org), laid out by `kithtown/api` and written by `kithtown/astro`: what the
  * site is, its licence, and where the data is. Only the site's own words and SRD facts.
  */
 
 import { COLLECTIONS, type CollectionName, EDITION, LICENSE } from 'daggerheart-reference'
 import { GAME } from 'daggerheart-reference/game'
-import type { LlmsTxt } from 'srdtown/api'
+import type { LlmsTxt } from 'kithtown/api'
 
 const site = GAME.site
 const latest = `${site}/api/v1/latest`
