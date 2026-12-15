@@ -8,7 +8,10 @@
  * the two apps gets its app's page with its own preview (`server/appPage.ts`). Its Cron
  * Trigger backs up every table's room to R2 each night (`server/table/backup.ts`)
  * and files waiting feedback as GitHub issues each hour (`server/feedback.ts`).
+ * `KithSite` is Kith's door in: a table made on Kith, made here too (`server/kithSite.ts`).
  */
+
+import { WorkerEntrypoint } from 'cloudflare:workers'
 import { handle } from '@astrojs/cloudflare/handler'
 import { ERROR_REPORT_PATH, handleErrorReport } from 'kithtown/worker/errors'
 import { appPage } from './server/appPage'
@@ -16,11 +19,49 @@ import { identityOf } from './server/auth/index'
 import { d1Sql } from './server/db'
 import type { Env } from './server/env'
 import { FEEDBACK_CRON, sweepFeedback } from './server/feedback'
+import {
+  type Provisioned,
+  type ProvisionInput,
+  ProvisionRefusal,
+  provision,
+} from './server/kithSite'
 import { backUpTables } from './server/table/backup'
 import { dumpTable, tableRooms } from './server/table/rooms'
 import { socketTableId, tableSocket } from './server/tables'
 
 export { TableRoom } from './server/table/durable'
+
+/**
+ * Kith's door in, by service binding (Kith's `wrangler.jsonc` names this
+ * entrypoint). Only a Worker on this Cloudflare account can bind it; that is
+ * the access control. The `caller` prop is a label, so a binding made for
+ * something else (a preview, a test) is refused rather than trusted.
+ */
+export class KithSite extends WorkerEntrypoint<Env, { caller?: string }> {
+  /**
+   * Make the GM's account, campaign and linked table here for a Kith table, or
+   * find them. A refusal comes back as words for the GM; anything else is logged
+   * here and reaches Kith as a bare failure, its text kept back.
+   */
+  async provision(input: ProvisionInput): Promise<KithSiteAnswer> {
+    // A binding made for something else is a mistake in its set-up, not a GM's refusal.
+    if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
+    try {
+      return { ok: true, ...(await provision(d1Sql(this.env.SHARED), tableRooms, input)) }
+    } catch (error) {
+      if (error instanceof ProvisionRefusal) return { ok: false, refusal: error.message }
+      console.error('Kith’s provision failed', error)
+      throw new Error('provision_failed')
+    }
+  }
+}
+
+/**
+ * What Kith gets back: the campaign, or why not in words for the GM. Kith's
+ * caller (kith-town `apps/kith`, not yet written when this shipped, so no caller
+ * reads any older shape) branches on `ok`.
+ */
+export type KithSiteAnswer = ({ ok: true } & Provisioned) | { ok: false; refusal: string }
 
 export default {
   fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {

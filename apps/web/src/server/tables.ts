@@ -65,14 +65,15 @@ const INVITE = /^[A-Za-z0-9_-]{16,64}$/
 
 const noStore = { 'cache-control': 'no-store' }
 
-function randomToken(bytes: number): string {
+export function randomToken(bytes: number): string {
   const b = crypto.getRandomValues(new Uint8Array(bytes))
   return btoa(String.fromCharCode(...b))
     .replace(/\+/g, '-')
     .replace(/\//g, '_')
     .replace(/=+$/, '')
 }
-const newId = () => crypto.randomUUID().replace(/-/g, '')
+/** A new live table's id. */
+export const tableId = (): string => crypto.randomUUID().replace(/-/g, '')
 
 const nameOf = (who: Identity) => (who.name ?? '').trim() || 'Someone'
 
@@ -220,7 +221,7 @@ async function open(
     if ((count?.n ?? 0) >= MAX_TABLES)
       return json({ errorMessage: `An account runs ${MAX_TABLES} tables at most` }, 409)
     row = {
-      id: newId(),
+      id: tableId(),
       owner_id: me.accountId,
       campaign_id: campaignId,
       invite: randomToken(18),
