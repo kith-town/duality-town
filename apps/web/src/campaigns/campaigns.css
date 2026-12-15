@@ -1317,6 +1317,28 @@
   flex-wrap: wrap;
   gap: 0.3rem;
 }
+.live-recaps {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+}
+.live-recaps h4 {
+  margin: 0;
+  font-size: 0.8rem;
+}
+.live-recaps blockquote {
+  margin: 0.2rem 0 0;
+  padding-left: 0.5rem;
+  border-left: 2px solid currentColor;
+}
+.live-recaps blockquote p {
+  margin: 0;
+  white-space: pre-line;
+}
+.live-recaps footer {
+  opacity: 0.75;
+}
 .live-error {
   margin: 0;
   font-size: 0.8rem;

@@ -26,6 +26,7 @@ function fakeKith() {
     intent: null as string | null,
     viewers: [] as (string | null)[],
     stops: [] as (string | null)[],
+    channel: true,
   }
   const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
   const binding = {
@@ -38,7 +39,12 @@ function fakeKith() {
       if (path === '/campaigns/c1')
         return json({
           id: 'c1',
-          listing: { name: 'The Hollow Crown' },
+          listing: {
+            name: 'The Hollow Crown',
+            channelUrl: state.channel
+              ? 'https://discord.com/channels/100000000000000001/200000000000000002'
+              : null,
+          },
           member: true,
           canEdit: viewer === '1',
         })
@@ -54,7 +60,21 @@ function fakeKith() {
               myIntent: state.intent,
             },
           ],
-          past: [],
+          past: [
+            {
+              sessionId: 's0',
+              number: 3,
+              startsAt: 0,
+              title: 'The bridge',
+              recaps: [
+                {
+                  author: { id: '2', name: 'Rae', avatarUrl: null },
+                  body: 'It held.',
+                  writtenAt: 0,
+                },
+              ],
+            },
+          ],
         })
       if (path === '/sessions/s1/rsvp' && request.method === 'PUT') {
         state.intent = ((await request.json()) as { intent: string }).intent
@@ -111,8 +131,49 @@ function world(kith = fakeKith()) {
     await call(RAE, 'POST', 'join/', { invite: t.invite })
     return t
   }
-  return { call, table, kith }
+  return { call, table, kith, sql }
 }
+
+describe('a Kith table’s Discord channel and recaps', () => {
+  const bound = (sql: ReturnType<typeof testSql>) =>
+    sql.sqlite
+      .query('select channel_id, guild_id, account_id, campaign_id from discord_channels')
+      .all()
+
+  it('binds the Kith channel to the campaign when the GM links, and only then', async () => {
+    const { call, table, sql } = world()
+    const t = await table()
+    await call(RAE, 'GET', `${t.id}/kith/`)
+    expect(bound(sql)).toEqual([])
+    const linked = (await (
+      await call(GM, 'PUT', `${t.id}/kith/`, { link: 'https://kith.town/table/campaign/c1' })
+    ).json()) as { table: { recent: { recaps: { body: string }[] }[] } }
+    expect(bound(sql)).toEqual([
+      {
+        channel_id: '200000000000000002',
+        guild_id: '100000000000000001',
+        account_id: GM.accountId,
+        campaign_id: 'camp1',
+      },
+    ])
+    expect(linked.table.recent[0]?.recaps[0]?.body).toBe('It held.')
+  })
+
+  it('a seated player reading the table never binds; a Kith table with no channel binds nothing', async () => {
+    const kith = fakeKith()
+    kith.state.channel = false
+    const { call, table, sql } = world(kith)
+    const t = await table()
+    await call(GM, 'PUT', `${t.id}/kith/`, { link: 'https://kith.town/table/campaign/c1' })
+    await call(GM, 'GET', `${t.id}/kith/`)
+    expect(bound(sql)).toEqual([])
+    kith.state.channel = true
+    await call(RAE, 'GET', `${t.id}/kith/`)
+    expect(bound(sql)).toEqual([])
+    await call(GM, 'GET', `${t.id}/kith/`)
+    expect(bound(sql)).toHaveLength(1)
+  })
+})
 
 describe('a live table run on Kith', () => {
   it('the GM links a Kith table they run; the party sees it, asked as each of them', async () => {

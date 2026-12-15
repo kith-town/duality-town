@@ -3,8 +3,8 @@
  * Interactions Endpoint URL points here), as salvageunion.io's su-discord-bot.
  *
  * Every request is verified against the application's public key before it is
- * parsed (`verify.ts`); every answer goes back in the HTTP response, so the bot
- * holds no token. `GET /health` says whether it is configured.
+ * parsed (the kit's `verifyDiscordRequest`, with Discord's five-minute replay
+ * window); every answer goes back in the HTTP response, so the bot holds no token. `GET /health` says whether it is configured.
  *
  * Nothing runs at module scope: workerd forbids randomness and I/O there, and
  * the SRD index is built on first use (`reference.ts`).
@@ -15,11 +15,11 @@ import {
   InteractionResponseType,
   InteractionType,
 } from 'discord-api-types/v10'
+import { SIGNATURE_HEADER, TIMESTAMP_HEADER, verifyDiscordRequest } from 'kithtown/bot'
 import { reportError } from 'kithtown/worker/errors'
 import { d1Sql } from './account'
 import { handle } from './commands'
 import { notice } from './components'
-import { isValidDiscordRequest, SIGNATURE_HEADER, TIMESTAMP_HEADER } from './verify'
 
 export type Env = {
   DISCORD_APPLICATION_ID: string
@@ -53,12 +53,12 @@ export default {
 
     // The raw body, verified before it is parsed: a re-serialised body need not match its signature.
     const body = await request.text()
-    const valid = await isValidDiscordRequest(
-      body,
-      request.headers.get(SIGNATURE_HEADER),
-      request.headers.get(TIMESTAMP_HEADER),
-      env.DISCORD_PUBLIC_KEY ?? '',
-    )
+    const valid = await verifyDiscordRequest({
+      publicKey: env.DISCORD_PUBLIC_KEY ?? '',
+      signature: request.headers.get(SIGNATURE_HEADER),
+      timestamp: request.headers.get(TIMESTAMP_HEADER),
+      rawBody: body,
+    })
     // Discord probes this when the URL is saved: a bad signature must get a 401.
     if (!valid) return new Response('invalid request signature', { status: 401 })
 

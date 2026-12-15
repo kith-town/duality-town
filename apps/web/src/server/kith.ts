@@ -10,6 +10,11 @@
  *     run (its kith.town address), or unlinks it (`link` blank or null).
  *   - `PUT /api/tables/<id>/kith/answer/` `{ sessionId, intent }` → in, maybe or
  *     out for the Kith table's next session; answers the table again.
+ *
+ * When the GM reads or links a Kith table they run and Kith names its Discord
+ * channel, that channel is bound to this table's campaign (as `/duality bind`
+ * would), so rolls there give the campaign Fear without a second step.
+ *
  *   - `POST /api/tables/<id>/kith/stop/` → the stop sign, pressed on Kith, which
  *     runs it for every site: it posts the alert in the table's Discord without
  *     the presser's name and tells whoever runs the table who it was.
@@ -36,7 +41,58 @@ const INTENTS: ReadonlySet<string> = new Set(['in', 'maybe', 'out'])
 const SESSION_ID = /^[A-Za-z0-9_-]{1,100}$/
 
 /** The live table's row, as far as Kith is concerned. */
-export type KithRow = { id: string; kith_campaign_id: string | null }
+export type KithRow = {
+  id: string
+  owner_id: string
+  campaign_id: string
+  kith_campaign_id: string | null
+}
+
+/**
+ * Bind the Kith table's Discord channel to this table's campaign, for the GM
+ * who runs it on Kith: the same row `/duality bind` writes (apps/discord-bot
+ * `play.ts`), written only when it would change. Best effort: a table plays on
+ * whether or not the channel is bound.
+ */
+export async function bindKithChannel(
+  sql: Sql,
+  row: KithRow,
+  table: ManagedTable | null,
+  now: number = Date.now(),
+): Promise<void> {
+  if (table === null || !table.runs || table.channel === null) return
+  const { channelId, guildId } = table.channel
+  try {
+    const bound = await sql.first<{
+      account_id: string
+      campaign_id: string
+      guild_id: string | null
+    }>(
+      'select account_id, campaign_id, guild_id from discord_channels where channel_id = ?',
+      channelId,
+    )
+    if (
+      bound?.account_id === row.owner_id &&
+      bound.campaign_id === row.campaign_id &&
+      bound.guild_id === guildId
+    )
+      return
+    await sql.run(
+      `insert into discord_channels (channel_id, guild_id, account_id, campaign_id, created_at)
+       values (?, ?, ?, ?, ?)
+       on conflict (channel_id) do update set guild_id = excluded.guild_id,
+         account_id = excluded.account_id, campaign_id = excluded.campaign_id,
+         created_at = excluded.created_at`,
+      channelId,
+      guildId,
+      row.owner_id,
+      row.campaign_id,
+      now,
+    )
+  } catch {
+    // Not bound this time; the GM can still `/duality bind` by hand.
+  }
+}
 
 async function body(request: Request): Promise<Record<string, unknown> | null> {
   const text = await request.text()
@@ -82,7 +138,11 @@ export async function handleKith(
   const method = request.method
   if (!rights.isGm && !rights.seated) return json({ errorMessage: 'No such table' }, 404)
 
-  if (sub === undefined && method === 'GET') return json({ table: await read(row, me, kith) })
+  if (sub === undefined && method === 'GET') {
+    const table = await read(row, me, kith)
+    if (rights.isGm) await bindKithChannel(sql, row, table)
+    return json({ table })
+  }
 
   if (sub === undefined && method === 'PUT') {
     if (!rights.isGm) return json({ errorMessage: 'Only the GM can do that' }, 403)
@@ -105,6 +165,7 @@ export async function handleKith(
       table.campaignId,
       row.id,
     )
+    await bindKithChannel(sql, row, table)
     return json({ table })
   }
 

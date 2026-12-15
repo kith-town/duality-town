@@ -15,7 +15,13 @@ its own seats.
   table's name linking to it on Kith, when it next plays, and how many said in, maybe and out. A
   player with a seat at the Kith table answers that session (`PUT /api/tables/<id>/kith/answer/`),
   which Kith keeps as their own answer. An unlinked table shows its GM Kith's invitation
-  (`st-managed-by`).
+  (`st-managed-by`). Under it, the last few played sessions show with the recaps written on Kith
+  (`ManagedTable.recent`, for those at the table).
+- **The channel.** When the GM reads or links a Kith table they run and Kith names its Discord
+  channel (`ManagedTable.channel`), that channel is bound to the live table's campaign, the same
+  `discord_channels` row `/duality bind` writes, so rolls there give the campaign Fear with no
+  second step (`bindKithChannel`, `src/server/kith.ts`). Unlinking leaves the binding; `/duality
+  unbind` clears it. Unlinked tables bind by hand as before.
 - **Kith is optional.** The seats, invites, Fear, countdowns and characters stay this site's.
   Kith keeps only its own schedule and answers, and never writes a live table. Unbound,
   unreachable or answering nothing, Kith's panel is left out and the table plays on as before
