@@ -38,6 +38,8 @@ export default defineConfig({
       llms,
       previews: { list: previews, render: renderPreview },
       sitemap: { exclude: [...ALIASES, '/embed/*'] },
+      // The Kith.town baseline response headers, in front of public/_headers.
+      headers: true,
     }),
   ],
 })

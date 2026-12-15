@@ -1,7 +1,6 @@
-/*
-  X-Content-Type-Options: nosniff
-  Referrer-Policy: strict-origin-when-cross-origin
-  X-Frame-Options: DENY
+# The build (`kithtown({ headers: true })`, astro.config.ts) puts the Kith.town
+# baseline in front of this file under `/*`: HSTS, nosniff, X-Frame-Options DENY,
+# Referrer-Policy and Permissions-Policy.
 
 /api/*
   Access-Control-Allow-Origin: *
