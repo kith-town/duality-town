@@ -15,6 +15,10 @@
  * channel, that channel is bound to this table's campaign (as `/duality bind`
  * would), so rolls there give the campaign Fear without a second step.
  *
+ *   - `PUT /api/tables/<id>/kith/character/` `{ characterId }` → a seated player's
+ *     character at this table goes on their Kith roster seat: its name, and its
+ *     sheet's address unless they made it private. Kith refusing (not a player
+ *     there) or away answers `{ synced: false }`; the table plays on.
  *   - `POST /api/tables/<id>/kith/stop/` → the stop sign, pressed on Kith, which
  *     runs it for every site: it posts the alert in the table's Discord without
  *     the presser's name and tells whoever runs the table who it was.
@@ -38,6 +42,9 @@ export const KITH_REFUSALS = {
 } as const
 
 const INTENTS: ReadonlySet<string> = new Set(['in', 'maybe', 'out'])
+const CHARACTER_ID = /^[A-Za-z0-9_-]{1,64}$/
+/** Kith's limit on a character's name (CHARACTER_LIMITS in Kith's hub/characters.ts). */
+const KITH_NAME_LIMIT = 80
 const SESSION_ID = /^[A-Za-z0-9_-]{1,100}$/
 
 /** The live table's row, as far as Kith is concerned. */
@@ -194,6 +201,36 @@ export async function handleKith(
     const after = await tableOf(client, row.kith_campaign_id)
     const said = intent as 'in' | 'maybe' | 'out'
     return json({ table: after ?? { ...table, next: { ...table.next, myIntent: said } } })
+  }
+
+  if (sub === 'character' && method === 'PUT') {
+    if (!rights.seated) return json({ errorMessage: 'Only a seated player can do that' }, 403)
+    const characterId = (await body(request))?.characterId
+    if (typeof characterId !== 'string' || !CHARACTER_ID.test(characterId))
+      return json({ errorMessage: 'No such character' }, 400)
+    if (row.kith_campaign_id === null) return json({ errorMessage: KITH_REFUSALS.notLinked }, 404)
+    const saved = await sql.first<{ body: string }>(
+      'select body from characters where account_id = ? and id = ? and deleted_at is null',
+      me.accountId,
+      characterId,
+    )
+    if (!saved) return json({ errorMessage: 'No such character' }, 404)
+    const character = JSON.parse(saved.body) as { name?: unknown; private?: unknown }
+    const name = typeof character.name === 'string' ? character.name.trim() : ''
+    if (name === '' || kith === undefined) return json({ synced: false })
+    const sheetUrl =
+      character.private === true
+        ? null
+        : new URL(`/build/c/${characterId}/`, new URL(request.url).origin).href
+    try {
+      await kithGateway(kith, me.discordId).character(row.kith_campaign_id, {
+        name: name.slice(0, KITH_NAME_LIMIT),
+        sheetUrl,
+      })
+      return json({ synced: true })
+    } catch {
+      return json({ synced: false })
+    }
   }
 
   if (sub === 'stop' && method === 'POST') {

@@ -452,6 +452,19 @@ export function TableView({ id }: { id: string }) {
   // The Kith table the GM linked this one to (docs/adr/006-kith-managed-tables.md).
   const kithCampaign = useTables().tables.find((t) => t.id === id)?.kithCampaignId
 
+  // On a Kith-linked table, the assigned character goes on the player's Kith
+  // roster seat (`/api/tables/<id>/kith/character/`): best effort, unseen.
+  useEffect(() => {
+    if (kithCampaign === undefined || !assigned?.id) return
+    void fetch(`/api/tables/${id}/kith/character/`, {
+      method: 'PUT',
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ characterId: assigned.id }),
+    }).catch(() => undefined)
+  }, [id, kithCampaign, assigned?.id, assigned?.name])
+
   // A session the GM started: the assigned character starts it too, once.
   useEffect(() => {
     if (live && mine && table) catchUp(id, table, mine.id)
