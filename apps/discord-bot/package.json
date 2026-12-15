@@ -18,6 +18,6 @@
     "@randsum/roller": "5.1.0",
     "daggerheart-reference": "workspace:*",
     "discord-api-types": "0.38.62",
-    "srdtown": "1.2.0"
+    "srdtown": "1.3.0"
   }
 }
