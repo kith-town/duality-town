@@ -4,18 +4,7 @@ import { Dialog } from 'kithtown/ui/react/dialog'
 import type { SearchResult } from 'kithtown/ui/react/search'
 import { Search as StSearch } from 'kithtown/ui/react/search'
 import { useEffect, useMemo, useRef, useState } from 'react'
-
-type Row = [name: string, section: string, url: string]
-
-/** Rank a row for a query: name prefix, then word prefix, then substring. */
-function score(name: string, q: string): number {
-  const n = name.toLowerCase()
-  if (n === q) return 0
-  if (n.startsWith(q)) return 1
-  if (n.split(/[\s-]+/).some((w) => w.startsWith(q))) return 2
-  if (n.includes(q)) return 3
-  return -1
-}
+import { prepareSearchRows, rankSearchRows, type SearchEntry, type SearchRow } from '../lib/search'
 
 /**
  * The ⌘K search: a button in the header that opens the kit's dialog and
@@ -25,7 +14,7 @@ export default function Search() {
   const dialog = useRef<StDialog | null>(null)
   const box = useRef<HTMLElement | null>(null)
   const [open, setOpen] = useState(false)
-  const [rows, setRows] = useState<Row[] | null>(null)
+  const [rows, setRows] = useState<SearchEntry[] | null>(null)
   const [q, setQ] = useState('')
   const [failed, setFailed] = useState(false)
   // The shortcut as this keyboard names it; ⌘ until the browser says it is not a Mac.
@@ -38,7 +27,7 @@ export default function Search() {
       setFailed(false)
       fetch('/search.json')
         .then((r) => r.json())
-        .then((d) => setRows(d as Row[]))
+        .then((d) => setRows(prepareSearchRows(d as SearchRow[])))
         .catch(() => setFailed(true))
     }
   }
@@ -77,14 +66,13 @@ export default function Search() {
   })
 
   const results = useMemo((): SearchResult[] => {
-    const query = q.trim().toLowerCase()
-    if (!rows || !query) return []
-    return rows
-      .map((r) => [score(r[0], query), r] as const)
-      .filter(([s]) => s >= 0)
-      .sort((a, b) => a[0] - b[0] || a[1][0].localeCompare(b[1][0]))
-      .slice(0, 30)
-      .map(([, [label, kicker, href]]) => ({ id: href, label, kicker, href }))
+    if (!rows) return []
+    return rankSearchRows(rows, q).map(([label, kicker, href]) => ({
+      id: href,
+      label,
+      kicker,
+      href,
+    }))
   }, [rows, q])
 
   const empty = rows
