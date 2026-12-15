@@ -4,7 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "exports": {
-    "./embed": "./src/embed.ts"
+    "./embed": "./src/embed.ts",
+    "./feedback": "./src/feedback.ts"
   },
   "license": "SEE LICENSE IN ../../LICENSE.md",
   "scripts": {

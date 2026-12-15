@@ -3,6 +3,7 @@ import type { APIRoute } from 'astro'
 import { handleAuth } from '../../server/auth/index'
 import { d1Sql } from '../../server/db'
 import type { Env } from '../../server/env'
+import { dropFeedbackOf } from '../../server/feedback'
 import { tableRooms } from '../../server/table/rooms'
 import { forgetTables } from '../../server/tables'
 
@@ -20,6 +21,7 @@ export const ALL: APIRoute = async ({ request }) => {
         ? { clientId: e.DISCORD_CLIENT_ID, clientSecret: e.DISCORD_CLIENT_SECRET }
         : undefined,
     portraits: e.PORTRAITS,
+    forgetFeedback: (who) => dropFeedbackOf(e.SHARED, who),
   })
   return res ?? new Response('Not found', { status: 404 })
 }

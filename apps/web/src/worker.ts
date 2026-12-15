@@ -6,7 +6,8 @@
  * the room's `101` answer reaches the browser as the room made it. The
  * browser's error reports are answered here too (`kithtown/worker/errors`), and every address inside
  * the two apps gets its app's page with its own preview (`server/appPage.ts`). Its Cron
- * Trigger backs up every table's room to R2 each night (`server/table/backup.ts`).
+ * Trigger backs up every table's room to R2 each night (`server/table/backup.ts`)
+ * and files waiting feedback as GitHub issues each hour (`server/feedback.ts`).
  */
 import { handle } from '@astrojs/cloudflare/handler'
 import { ERROR_REPORT_PATH, handleErrorReport } from 'kithtown/worker/errors'
@@ -14,6 +15,7 @@ import { appPage } from './server/appPage'
 import { identityOf } from './server/auth/index'
 import { d1Sql } from './server/db'
 import type { Env } from './server/env'
+import { FEEDBACK_CRON, sweepFeedback } from './server/feedback'
 import { backUpTables } from './server/table/backup'
 import { dumpTable, tableRooms } from './server/table/rooms'
 import { socketTableId, tableSocket } from './server/tables'
@@ -48,8 +50,20 @@ export default {
     return handle(request as never, env as never, ctx as never) as unknown as Promise<Response>
   },
 
-  /** The nightly Cron Trigger (`wrangler.jsonc`'s `triggers`): every table's room into R2. */
+  /**
+   * The Cron Triggers (`wrangler.jsonc`'s `triggers`): hourly, waiting feedback
+   * filed as GitHub issues (`server/feedback.ts`); nightly, every table's room into R2.
+   */
   async scheduled(controller: ScheduledController, env: Env): Promise<void> {
+    if (controller.cron === FEEDBACK_CRON) {
+      const result = await sweepFeedback(
+        env.SHARED,
+        env.GITHUB_FEEDBACK_TOKEN,
+        controller.scheduledTime,
+      )
+      console.log(JSON.stringify({ evt: 'feedback-sweep', ...result }))
+      return
+    }
     if (env.ARCHIVE === undefined) return
     await backUpTables(d1Sql(env.SHARED), env.ARCHIVE, dumpTable, controller.scheduledTime)
   },

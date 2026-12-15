@@ -73,7 +73,10 @@ export default {
     )
     try {
       return Response.json(
-        await handle(interaction, { sql: env.SHARED ? d1Sql(env.SHARED) : null }),
+        await handle(interaction, {
+          sql: env.SHARED ? d1Sql(env.SHARED) : null,
+          db: env.SHARED ?? null,
+        }),
       )
     } catch (error) {
       // A Workers Issue, with the stack: the command's name, never who or what they typed.

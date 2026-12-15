@@ -1,0 +1,103 @@
+---
+import { FEEDBACK_MAX, FEEDBACK_MIN } from 'discord-bot/feedback'
+/**
+ * /feedback/: "Suggest or report". A signed-in player's note goes to
+ * `POST /api/feedback/` (src/server/feedback.ts), then becomes a public GitHub
+ * issue with no name on it. `/duality feedback` does the same from Discord.
+ */
+import Base from '../layouts/Base.astro'
+---
+<Base title="Suggest or report" description="Send an idea or report a problem with Duality.town.">
+  <div class="feedback">
+    <h1>Suggest or report</h1>
+    <p>
+      An idea for the site, or something that broke? Tell us here, or with
+      <code>/duality feedback</code> in Discord. Each note becomes a public issue on the
+      <a href="https://github.com/kith-town/duality-town/issues">site’s GitHub</a>, with no name on it.
+    </p>
+    <form data-feedback>
+      <fieldset>
+        <legend>What is it?</legend>
+        <label><input type="radio" name="kind" value="suggestion" checked /> An idea</label>
+        <label><input type="radio" name="kind" value="report" /> Something broken</label>
+      </fieldset>
+      <label class="note">
+        Your note
+        <textarea name="text" rows="6" required minlength={FEEDBACK_MIN} maxlength={FEEDBACK_MAX}></textarea>
+      </label>
+      <p><st-button native><button type="submit">Send</button></st-button></p>
+      <p class="answer" role="status" data-answer></p>
+    </form>
+  </div>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-feedback]')
+  const answer = document.querySelector<HTMLElement>('[data-answer]')
+  // The page it was sent from: the path only, never the part after ? or #.
+  const from = (() => {
+    try {
+      const ref = new URL(document.referrer)
+      return ref.origin === location.origin ? ref.pathname : undefined
+    } catch {
+      return undefined
+    }
+  })()
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault()
+    if (!answer) return
+    const data = new FormData(form)
+    const button = form.querySelector('button')
+    if (button) button.disabled = true
+    try {
+      const res = await fetch('/api/feedback/', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ kind: data.get('kind'), text: data.get('text'), page: from }),
+      })
+      const body = (await res.json().catch(() => ({}))) as { message?: string; error?: string }
+      if (res.status === 401) {
+        answer.innerHTML = ''
+        const link = document.createElement('a')
+        link.href = `/auth/sign-in/?to=${encodeURIComponent('/feedback/')}`
+        link.textContent = 'Sign in with Discord'
+        answer.append(link, ' to send a note.')
+      } else if (res.ok) {
+        answer.textContent = body.message ?? 'Thank you!'
+        form.reset()
+      } else {
+        answer.textContent = body.error ?? 'That didn’t send. Try again in a moment.'
+      }
+    } catch {
+      answer.textContent = 'That didn’t send. Check your connection and try again.'
+    } finally {
+      if (button) button.disabled = false
+    }
+  })
+</script>
+
+<style>
+  .feedback {
+    max-width: 38rem;
+  }
+  fieldset {
+    border: 0;
+    padding: 0;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  legend {
+    margin-bottom: 0.4rem;
+  }
+  .note {
+    display: grid;
+    gap: 0.4rem;
+    margin-top: 1rem;
+  }
+  textarea {
+    font: inherit;
+    width: 100%;
+    box-sizing: border-box;
+  }
+</style>

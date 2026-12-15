@@ -22,6 +22,7 @@ import {
   InteractionType,
   type RESTPutAPIApplicationCommandsJSONBody,
 } from 'discord-api-types/v10'
+import type { D1Like } from 'kithtown/worker/d1'
 import {
   accountOf,
   campaignCard,
@@ -42,6 +43,14 @@ import {
   dualityCard,
   rollDuality,
 } from './duality'
+import {
+  FEEDBACK_MAX,
+  FEEDBACK_MIN,
+  FEEDBACK_REFUSAL,
+  FEEDBACK_THANKS,
+  feedback,
+  feedbackKind,
+} from './feedback'
 import { lootCard, rollLoot } from './loot'
 import {
   bind,
@@ -412,6 +421,32 @@ export const COMMANDS: RESTPutAPIApplicationCommandsJSONBody = [
         name: 'unbind',
         description: 'Stop this channel feeding a campaign',
       },
+      {
+        type: S.Subcommand,
+        name: 'feedback',
+        description:
+          'Suggest an idea or report a problem (filed as a public GitHub issue, unnamed)',
+        options: [
+          {
+            type: S.String,
+            name: 'kind',
+            description: 'An idea, or something broken',
+            required: true,
+            choices: [
+              { name: 'Suggestion', value: 'suggestion' },
+              { name: 'Report', value: 'report' },
+            ],
+          },
+          {
+            type: S.String,
+            name: 'note',
+            description: 'What to suggest or what went wrong',
+            required: true,
+            min_length: FEEDBACK_MIN,
+            max_length: FEEDBACK_MAX,
+          },
+        ],
+      },
     ],
   },
   { name: MESSAGE_MENU, type: ApplicationCommandType.Message, ...REACH },
@@ -433,7 +468,8 @@ export const NEEDS_ACCOUNT = new Set([
 
 // ---- Reading an interaction ----------------------------------------------------------------
 
-type Ctx = { sql: Sql | null }
+/** The shared database: as `Sql` for the bot's own reads, raw for the kit's feedback desk. */
+type Ctx = { sql: Sql | null; db?: D1Like | null }
 
 const userOf = (i: APIInteraction) => i.member?.user ?? i.user
 /** Where it was asked: the channel, its server, and what the asker may do there. */
@@ -639,9 +675,30 @@ async function execute(i: APIInteraction, ctx: Ctx): Promise<APIInteractionRespo
     case 'bind':
     case 'unbind':
       return playReply(sub.name, o, i, owner, who, ctx)
+    case 'feedback':
+      return feedbackReply(optString(o, 'kind'), optString(o, 'note') ?? '', owner, ctx)
     default:
       return denial('Unknown command', 'Try `/duality lookup` or `/duality roll`.')
   }
+}
+
+/** `/duality feedback`: the note waits in the shared database for the hourly sweep. Only the sender sees the answer. */
+async function feedbackReply(
+  kind: string | null,
+  text: string,
+  discordId: string,
+  ctx: Ctx,
+): Promise<APIInteractionResponse> {
+  if (!ctx.db) return denial('Not available', 'Feedback can’t be sent from here right now.')
+  const refusal = await feedback.accept(ctx.db, {
+    sender: discordId,
+    source: 'bot',
+    kind: feedbackKind(kind),
+    text,
+    page: null,
+  })
+  if (refusal !== null) return denial('Not sent', FEEDBACK_REFUSAL[refusal])
+  return reply({ accent: ACCENT.gold, blocks: [{ kind: 'text', content: FEEDBACK_THANKS }] }, true)
 }
 
 async function accountReply(

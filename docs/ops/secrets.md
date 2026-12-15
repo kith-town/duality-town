@@ -31,6 +31,15 @@ op read "op://JrvsWorks/duality-discord/username" | bunx wrangler secret put DIS
 op read "op://JrvsWorks/duality-discord/credential" | bunx wrangler secret put DISCORD_CLIENT_SECRET --name duality-town
 ```
 
+The feedback desk's GitHub token (`GITHUB_FEEDBACK_TOKEN`) lives there too: a fine-grained token,
+owner kith-town, only `duality-town`, Issues read and write, kept in the `JrvsWorks` item
+`duality-github-feedback`. Without it, notes from `/feedback/` and `/duality feedback` wait
+unfiled (a week at most; `src/server/feedback.ts`).
+
+```bash
+op read "op://JrvsWorks/duality-github-feedback/credential" | bunx wrangler secret put GITHUB_FEEDBACK_TOKEN --name duality-town
+```
+
 The build token also needs **D1 edit**: the deploy applies `apps/web/migrations` to `dh-shared`
 before it ships the Worker.
 
