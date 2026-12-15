@@ -14,8 +14,10 @@ import { DurableObject } from 'cloudflare:workers'
 import {
   acceptSocket,
   closeQuietly,
+  dumpRoom,
   PING,
   PONG,
+  type RoomDump,
   RoomHub,
   sendQuietly,
   storageSql,
@@ -60,6 +62,11 @@ export class TableRoom extends DurableObject implements TableRoomApi {
 
   assign(accountId: string, character: unknown): void {
     if (this.logic.assign(accountId, character)) this.broadcast()
+  }
+
+  /** The room's whole storage, for the nightly backup (`./backup.ts`). */
+  dump(): RoomDump {
+    return dumpRoom(storageSql(this.ctx.storage))
   }
 
   characterOf(accountId: string): string | null {

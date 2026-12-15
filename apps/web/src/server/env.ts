@@ -9,6 +9,11 @@ export type Env = {
   SHARED: D1Database
   /** Character artwork, the R2 bucket `dh-portraits` (`portraits.ts`). Unset, uploads answer 503. */
   PORTRAITS?: R2Bucket
+  /**
+   * The nightly backup of every live table's room, the private R2 bucket
+   * `dh-archive` (`table/backup.ts`). Unset, the nightly run backs up nothing.
+   */
+  ARCHIVE?: R2Bucket
   /** The Discord application's OAuth client, secrets both. Unset, sign-in answers 503. */
   DISCORD_CLIENT_ID?: string
   DISCORD_CLIENT_SECRET?: string

@@ -5,7 +5,8 @@
  * (docs/adr/004-live-table.md), and serves a table's socket ahead of Astro, so
  * the room's `101` answer reaches the browser as the room made it. The
  * browser's error reports are answered here too (`kithtown/worker/errors`), and every address inside
- * the two apps gets its app's page with its own preview (`server/appPage.ts`).
+ * the two apps gets its app's page with its own preview (`server/appPage.ts`). Its Cron
+ * Trigger backs up every table's room to R2 each night (`server/table/backup.ts`).
  */
 import { handle } from '@astrojs/cloudflare/handler'
 import { ERROR_REPORT_PATH, handleErrorReport } from 'kithtown/worker/errors'
@@ -13,7 +14,8 @@ import { appPage } from './server/appPage'
 import { identityOf } from './server/auth/index'
 import { d1Sql } from './server/db'
 import type { Env } from './server/env'
-import { tableRooms } from './server/table/rooms'
+import { backUpTables } from './server/table/backup'
+import { dumpTable, tableRooms } from './server/table/rooms'
 import { socketTableId, tableSocket } from './server/tables'
 
 export { TableRoom } from './server/table/durable'
@@ -44,5 +46,11 @@ export default {
       )
     }
     return handle(request as never, env as never, ctx as never) as unknown as Promise<Response>
+  },
+
+  /** The nightly Cron Trigger (`wrangler.jsonc`'s `triggers`): every table's room into R2. */
+  async scheduled(controller: ScheduledController, env: Env): Promise<void> {
+    if (env.ARCHIVE === undefined) return
+    await backUpTables(d1Sql(env.SHARED), env.ARCHIVE, dumpTable, controller.scheduledTime)
   },
 }
