@@ -37,7 +37,7 @@
   },
   "license": "SEE LICENSE IN ../../LICENSE.md",
   "dependencies": {
-    "kithtown": "2.6.0",
+    "kithtown": "2.7.0",
     "zod": "catalog:"
   }
 }
