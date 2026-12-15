@@ -3,6 +3,9 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "exports": {
+    "./embed": "./src/embed.ts"
+  },
   "license": "SEE LICENSE IN ../../LICENSE.md",
   "scripts": {
     "register": "bun src/register.ts",
@@ -18,6 +21,6 @@
     "@randsum/roller": "5.1.0",
     "daggerheart-reference": "workspace:*",
     "discord-api-types": "0.38.62",
-    "kithtown": "2.4.0"
+    "kithtown": "2.6.0"
   }
 }

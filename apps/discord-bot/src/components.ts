@@ -4,16 +4,14 @@
  * enforces its limits.
  */
 
-import {
-  type APIActionRowComponent,
-  type APIButtonComponent,
-  type APIComponentInContainer,
-  type APIContainerComponent,
-  ButtonStyle,
-  ComponentType,
-  MessageFlags,
-} from 'discord-api-types/v10'
+import { type APIContainerComponent, ButtonStyle, MessageFlags } from 'discord-api-types/v10'
 import { botFooter, sourceField } from 'kithtown/bot'
+import {
+  toComponentsV2,
+  type V2Block,
+  type V2Button,
+  type V2Container,
+} from 'kithtown/bot/components'
 
 /** A button: an action the bot answers (`customId`) or a link out (`url`). */
 export type Button =
@@ -103,56 +101,47 @@ export function fit(card: Card): Card {
   return { ...card, blocks }
 }
 
-function button(b: Button): APIButtonComponent | null {
+function button(b: Button): V2Button | null {
   const label = b.label.slice(0, LABEL_MAX)
-  if ('url' in b) return { type: ComponentType.Button, style: ButtonStyle.Link, label, url: b.url }
+  if ('url' in b) return { kind: 'link', label, url: b.url }
   if (b.customId.length > CUSTOM_ID_MAX) return null
   return {
-    type: ComponentType.Button,
-    style: b.primary ? ButtonStyle.Primary : ButtonStyle.Secondary,
+    kind: 'action',
     label,
-    custom_id: b.customId,
+    customId: b.customId,
+    style: b.primary ? ButtonStyle.Primary : ButtonStyle.Secondary,
   }
 }
 
-function component(b: Block): APIComponentInContainer[] {
+function block(b: Block): V2Block {
   switch (b.kind) {
     case 'text':
-      return [{ type: ComponentType.TextDisplay, content: b.content }]
     case 'separator':
-      return [{ type: ComponentType.Separator, divider: true, spacing: 1 }]
+      return b
     case 'section': {
       if ('thumbnail' in b)
-        return [
-          {
-            type: ComponentType.Section,
-            components: [{ type: ComponentType.TextDisplay, content: b.content }],
-            accessory: { type: ComponentType.Thumbnail, media: { url: b.thumbnail } },
-          },
-        ]
+        return { kind: 'section', text: [b.content], thumbnail: { url: b.thumbnail } }
       const accessory = button(b.button)
-      if (!accessory) return [{ type: ComponentType.TextDisplay, content: b.content }]
-      return [
-        {
-          type: ComponentType.Section,
-          components: [{ type: ComponentType.TextDisplay, content: b.content }],
-          accessory,
-        },
-      ]
+      // A button over Discord's limits is dropped; the kit writes a bare section as its text.
+      return { kind: 'section', text: [b.content], ...(accessory ? { button: accessory } : {}) }
     }
-    case 'buttons': {
-      const buttons = b.buttons
-        .map(button)
-        .filter((x): x is APIButtonComponent => x !== null)
-        .slice(0, ROW_MAX)
-      if (buttons.length === 0) return []
-      const row: APIActionRowComponent<APIButtonComponent> = {
-        type: ComponentType.ActionRow,
-        components: buttons,
+    case 'buttons':
+      return {
+        kind: 'buttons',
+        buttons: b.buttons
+          .map(button)
+          .filter((x) => x !== null)
+          .slice(0, ROW_MAX),
       }
-      return [row]
-    }
   }
+}
+
+/**
+ * A card as the kit's plain Components V2 data (`kithtown/bot/components`), its
+ * buttons held to Discord's limits: what a reply and a page's Component Embed both write.
+ */
+export function container(card: Card): V2Container {
+  return { accent: card.accent, blocks: card.blocks.map(block) }
 }
 
 /** The card as a message: Components V2, ephemeral when asked, mentioning nobody. */
@@ -160,13 +149,8 @@ export function message(card: Card, ephemeral = false): Message {
   const fitted = fit(card)
   return {
     flags: MessageFlags.IsComponentsV2 | (ephemeral ? MessageFlags.Ephemeral : 0),
-    components: [
-      {
-        type: ComponentType.Container,
-        accent_color: fitted.accent,
-        components: fitted.blocks.flatMap(component),
-      },
-    ],
+    // The kit's serialiser writes Discord's own Container shape.
+    components: [toComponentsV2(container(fitted)) as unknown as APIContainerComponent],
     allowed_mentions: { parse: [] },
   }
 }

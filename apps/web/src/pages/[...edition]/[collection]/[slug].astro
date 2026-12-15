@@ -1,5 +1,6 @@
 ---
 import type { CollectionName, Entity } from 'daggerheart-reference'
+import { entryEmbed } from 'discord-bot/embed'
 import Citation from 'kithtown/ui/astro/citation'
 import StatBlock from 'kithtown/ui/astro/stat-block'
 import DomainCard from '../../../components/DomainCard.astro'
@@ -124,7 +125,12 @@ const embed = isEmbeddable(collection)
   ? { snippet: embedSnippet(collection, entity as never), oembed: oembedPath(collection, slug) }
   : undefined
 ---
-<Base title={entity.name} description={description} image={ogPath(collection, slug)}>
+<Base
+  title={entity.name}
+  description={description}
+  image={ogPath(collection, slug)}
+  componentEmbed={entryEmbed(collection, slug)}
+>
   {embed && <link slot="head" rel="alternate" type="application/json+oembed" href={new URL(embed.oembed, Astro.site).href} title={entity.name} />}
   <nav class="crumbs"><a href="/">Reference</a> / <a href={ref(collection)}>{section.title}</a></nav>
   <h1>{entity.name}</h1>
