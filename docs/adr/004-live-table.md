@@ -66,8 +66,10 @@ carries only SRD-derived characters the players made.
 ## Not done
 
 - **Rolls on the GM's screen** wait for dice on the sheet.
-- **No room backups to R2** and no `previews` block yet: Previews are off for this Worker
-  (docs/ops/deploys.md). Add both before turning Previews on.
+- **No `previews` block** yet: Previews are off for this Worker (docs/ops/deploys.md). Add it
+  before turning Previews on. Rooms are backed up to R2 each night (`dh-archive`,
+  `src/server/table/backup.ts`); a restore loads a dump with the kit's `loadRoom` and is not
+  wired to a route yet.
 - **Cross-device edits for a player** go through the Builder's account sync, which merges on
   sign-in only; the table follows whichever browser has the table open.
 - **The GM cannot edit a player's character.** They suggest; the player applies. Suggestions

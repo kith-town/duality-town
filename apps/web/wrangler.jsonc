@@ -65,7 +65,15 @@
   // PORTRAITS: character artwork a signed-in player uploads to their sheet
   // (src/server/portraits.ts). The bucket must exist before a deploy that
   // carries this binding: `wrangler r2 bucket create dh-portraits`.
-  "r2_buckets": [{ "binding": "PORTRAITS", "bucket_name": "dh-portraits" }],
+  // ARCHIVE: the nightly backup of every live table's room (src/server/table/backup.ts),
+  // private, never served. Created with `wrangler r2 bucket create dh-archive`.
+  "r2_buckets": [
+    { "binding": "PORTRAITS", "bucket_name": "dh-portraits" },
+    { "binding": "ARCHIVE", "bucket_name": "dh-archive" }
+  ],
+
+  // The nightly room backup, at 07:00 UTC (src/worker.ts `scheduled`).
+  "triggers": { "crons": ["0 7 * * *"] },
 
   // SESSION: the KV namespace the Astro adapter asks for. Pinned to the
   // namespace wrangler provisioned on the first deploy, so a deploy never tries
@@ -95,6 +103,6 @@
     "TableRoom": { "type": "durable-object", "storage": "sqlite" }
   }
 
-  // Later (docs/PLAN.md): R2 for room backups, and the `previews` block so a
-  // Preview never touches production data.
+  // Later (docs/PLAN.md): the `previews` block so a Preview never touches
+  // production data.
 }

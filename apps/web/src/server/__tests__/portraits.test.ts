@@ -86,7 +86,7 @@ describe('character artwork', () => {
     const res = await call(RAE, 'POST', '/', WEBP, { 'content-type': 'image/webp' })
     expect(res.status).toBe(200)
     expect((await res.json()) as { key: string }).toEqual({ key: `${KEY}.webp` })
-    expect(files.get(`${KEY}.webp`)?.meta).toEqual({ account: 'acct-rae' })
+    expect(files.get(`${KEY}.webp`)?.meta).toEqual({ owner: 'acct-rae' })
 
     const got = await call(null, 'GET', `/${KEY}.webp/`)
     expect(got.status).toBe(200)
