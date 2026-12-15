@@ -6,7 +6,7 @@ references only, and a test fails on anything else.
 
 | Where | What |
 | --- | --- |
-| 1Password vault `JrvsWorks` | Item `duality-cloudflare`: `credential` (API token "duality-town GitHub deploy": Workers Scripts, Workers KV, Workers Routes, D1 edit) and `account_id`. Only for deploying by hand: CI deploys with the `srd-town-ci` 1Password Environment's token ([deploys.md](deploys.md)). |
+| 1Password vault `JrvsWorks` | Item `duality-cloudflare`: `credential` (API token "duality-town GitHub deploy": Workers Scripts, Workers KV, Workers Routes, D1 edit) and `account_id`. Only for deploying by hand: CI deploys with the `kith-town-ci` 1Password Environment's token ([deploys.md](deploys.md)). |
 | 1Password vault `JrvsWorks` | Item `duality-discord`: an API Credential whose `username` is the client ID and `credential` the client secret of the Discord application "Duality.town" (OAuth2 redirect `https://duality.town/auth/callback/`). The Worker reads them as the secrets `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET`; `ops/discord-bot.op.env` uses the same two to register the bot's commands ([discord-bot.md](discord-bot.md)). |
 | 1Password Environment `duality-town` | The same variables (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) for local `.env` mounting. Created in the 1Password desktop app. |
 
@@ -16,7 +16,7 @@ Deploys run from GitHub Actions ([deploys.md](deploys.md)) once CI is green on
 `main`. GitHub holds only `OP_SERVICE_ACCOUNT_TOKEN` and the variable
 `OP_ENVIRONMENT_ID`; the deploy loads `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
 and the bot's `DUALITY_DISCORD_CLIENT_ID` / `DUALITY_DISCORD_CLIENT_SECRET` from the
-`srd-town-ci` 1Password Environment. PR CI (`ci.yml`) needs no secrets and gets none.
+`kith-town-ci` 1Password Environment. PR CI (`ci.yml`) needs no secrets and gets none.
 
 By hand: see [deploys.md](deploys.md).
 
@@ -43,12 +43,12 @@ put the two values in `apps/web/dist/server/.dev.vars` after a build, apply the 
 
 1. Add the field to an item in the `JrvsWorks` vault (and the Environment).
 2. Add `NAME=op://JrvsWorks/duality-<item>/<field>` to `ops/production.op.env`.
-3. If a deploy needs it, add it to the `srd-town-ci` 1Password Environment and to `keys` in
+3. If a deploy needs it, add it to the `kith-town-ci` 1Password Environment and to `keys` in
    `.github/workflows/deploy.yml`. Keys reach the deploy command only, never the build.
 
 ## Rotate
 
 Cloudflare token: roll it in the Cloudflare dashboard, paste the new value into
-the `cloudflare` item. The deploy's token is `CLOUDFLARE_API_TOKEN` in the `srd-town-ci`
+the `cloudflare` item. The deploy's token is `CLOUDFLARE_API_TOKEN` in the `kith-town-ci`
 1Password Environment, shared by every JRVS.works site; the repo's
-`OP_SERVICE_ACCOUNT_TOKEN` is the `srd-town-ci` service account's.
+`OP_SERVICE_ACCOUNT_TOKEN` is the `kith-town-ci` service account's.

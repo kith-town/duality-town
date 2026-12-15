@@ -25,7 +25,7 @@
  * a Workers Builds build of another Worker, which would rename its deploy to
  * that Worker's.
  *
- * The deploy holds the srd-town-ci Cloudflare token (`CLOUDFLARE_API_TOKEN`,
+ * The deploy holds the kith-town-ci Cloudflare token (`CLOUDFLARE_API_TOKEN`,
  * D1 Edit included); nothing here prints a secret. Setup: docs/ops/deploys.md.
  *
  * Usage: bun tools/workers-builds.ts <build|deploy|deploy-bot>
