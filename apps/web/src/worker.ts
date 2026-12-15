@@ -19,7 +19,12 @@ import { identityOf } from './server/auth/index'
 import { d1Sql } from './server/db'
 import type { Env } from './server/env'
 import { FEEDBACK_CRON, sweepFeedback } from './server/feedback'
-import { type Provisioned, type ProvisionInput, provision } from './server/kithSite'
+import {
+  type Provisioned,
+  type ProvisionInput,
+  ProvisionRefusal,
+  provision,
+} from './server/kithSite'
 import { backUpTables } from './server/table/backup'
 import { dumpTable, tableRooms } from './server/table/rooms'
 import { socketTableId, tableSocket } from './server/tables'
@@ -33,13 +38,30 @@ export { TableRoom } from './server/table/durable'
  * something else (a preview, a test) is refused rather than trusted.
  */
 export class KithSite extends WorkerEntrypoint<Env, { caller?: string }> {
-  /** Make the GM's account, campaign and linked table here for a Kith table, or find them. */
-  provision(input: ProvisionInput): Promise<Provisioned> {
-    // Kith's binding names itself (`props`); a binding that does not is refused.
-    if (this.ctx.props.caller !== 'kith') throw new Error('Not Kith')
-    return provision(d1Sql(this.env.SHARED), tableRooms, input)
+  /**
+   * Make the GM's account, campaign and linked table here for a Kith table, or
+   * find them. A refusal comes back as words for the GM; anything else is logged
+   * here and reaches Kith as a bare failure, its text kept back.
+   */
+  async provision(input: ProvisionInput): Promise<KithSiteAnswer> {
+    // A binding made for something else is a mistake in its set-up, not a GM's refusal.
+    if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
+    try {
+      return { ok: true, ...(await provision(d1Sql(this.env.SHARED), tableRooms, input)) }
+    } catch (error) {
+      if (error instanceof ProvisionRefusal) return { ok: false, refusal: error.message }
+      console.error('Kith’s provision failed', error)
+      throw new Error('provision_failed')
+    }
   }
 }
+
+/**
+ * What Kith gets back: the campaign, or why not in words for the GM. Kith's
+ * caller (kith-town `apps/kith`, not yet written when this shipped, so no caller
+ * reads any older shape) branches on `ok`.
+ */
+export type KithSiteAnswer = ({ ok: true } & Provisioned) | { ok: false; refusal: string }
 
 export default {
   fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
