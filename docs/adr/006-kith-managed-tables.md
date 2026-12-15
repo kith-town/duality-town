@@ -1,0 +1,23 @@
+# ADR-006: A live table can be run on Kith
+
+## Decision
+
+Jrvs, 2026-12-15 ("Link and panel first", for Kith's managed tables): a campaign's live table
+links to a table run on [Kith](https://kith.town), the campaign hub, and shows it. Each site keeps
+its own seats.
+
+- **The link.** A live table names at most one Kith table, by its campaign id
+  (`live_tables.kith_campaign_id`, `migrations/0008_kith_tables.sql`). The GM pastes the table's
+  kith.town address under the invite (`campaigns/KithTable.tsx`, `PUT /api/tables/<id>/kith/`)
+  and clears it to unlink. The Worker asks Kith, through the `KITH` service binding (KithGateway,
+  as the GM's Discord id), that the GM runs that table before it keeps the link.
+- **What it shows.** The GM and every seated player see Kith's panel (`st-managed-panel`): the
+  table's name linking to it on Kith, when it next plays, and how many said in, maybe and out. A
+  player with a seat at the Kith table answers that session (`PUT /api/tables/<id>/kith/answer/`),
+  which Kith keeps as their own answer. An unlinked table shows its GM Kith's invitation
+  (`st-managed-by`).
+- **Kith is optional.** The seats, invites, Fear, countdowns and characters stay this site's.
+  Kith keeps only its own schedule and answers, and never writes a live table. Unbound,
+  unreachable or answering nothing, Kith's panel is left out and the table plays on as before
+  (`srdtown/kith`'s `managedTable` answers null). Whether Kith should ever seat players here is a
+  later decision.

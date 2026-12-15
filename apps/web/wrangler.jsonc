@@ -72,6 +72,20 @@
   // to create it again (it did, and failed, after a version without the binding).
   "kv_namespaces": [{ "binding": "SESSION", "id": "7553cb1ada024822a5b0b303bb4d262f" }],
 
+  // KITH: Kith's gateway (the `kith` Worker's `KithGateway` entrypoint,
+  // docs/adr/006-kith-managed-tables.md): the Kith table a live table is linked
+  // to, read as whoever is looking, and a player's answer to its next session.
+  // Kith names this site (`props.site`) in its allowlist. Unbound, a table
+  // plays on without it.
+  "services": [
+    {
+      "binding": "KITH",
+      "service": "kith",
+      "entrypoint": "KithGateway",
+      "props": { "site": "duality-town" }
+    }
+  ],
+
   // The live tables' rooms (docs/adr/004-live-table.md, src/server/table/),
   // SQLite Durable Objects reached through `exports` from `cloudflare:workers`,
   // as salvageunion.io's rooms, so no `durable_objects` binding is needed.

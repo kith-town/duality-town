@@ -10,16 +10,19 @@
  *   - `POST /api/tables/<id>/invite/` → the GM makes a new invite; the old one stops working.
  *   - `DELETE /api/tables/<id>/` → the GM closes the table, or a player leaves it.
  *   - `DELETE /api/tables/<id>/seats/<accountId>/` → the GM removes a player.
+ *   - `/api/tables/<id>/kith/…` → the Kith table it is linked to (`./kith.ts`).
  *   - `GET /api/tables/<id>/socket/` (WebSocket) → the room, for the GM or a seated
  *     player; served by the Worker ahead of Astro (`src/worker.ts`).
  *
  * Everything needs sign-in: a table is people, and people are accounts.
  */
 
+import type { KithBinding } from 'srdtown/kith'
 import { toRoom } from 'srdtown/worker/rooms'
 import { MAX_NAME, readClientMessage } from '../table/protocol'
 import { type Identity, json, sameOrigin } from './auth/index'
 import type { Sql } from './db'
+import { handleKith } from './kith'
 import type { TableRoomApi } from './table/room'
 
 export const TABLES_PATH = '/api/tables'
@@ -42,6 +45,8 @@ export type TableInfo = {
   /** The GM's own: which campaign the table is for, and its invite. */
   campaignId?: string
   invite?: string
+  /** The Kith table it is linked to (docs/adr/006-kith-managed-tables.md), when it is. */
+  kithCampaignId?: string
 }
 
 type Row = {
@@ -51,6 +56,7 @@ type Row = {
   invite: string
   name: string
   gm_name: string
+  kith_campaign_id: string | null
 }
 
 const ID = /^[a-z0-9]{8,40}$/
@@ -77,6 +83,7 @@ function info(row: Row, me: string): TableInfo {
     name: row.name,
     role: gm ? 'gm' : 'player',
     gmName: row.gm_name,
+    ...(row.kith_campaign_id ? { kithCampaignId: row.kith_campaign_id } : {}),
     ...(gm ? { campaignId: row.campaign_id, invite: row.invite } : {}),
   }
 }
@@ -88,6 +95,7 @@ export async function handleTables(
   who: (request: Request) => Promise<Identity | null>,
   rooms: TableRooms,
   now = Date.now(),
+  kith?: KithBinding,
 ): Promise<Response | null> {
   const url = new URL(request.url)
   const path = url.pathname.replace(/(.)\/$/, '$1')
@@ -110,7 +118,7 @@ export async function handleTables(
   if (parts.length === 1 && parts[0] === 'join' && method === 'POST')
     return join(request, sql, me, rooms, now)
 
-  const [id = '', sub, accountId] = parts
+  const [id = '', sub, accountId, ...rest] = parts
   if (!ID.test(id)) return json({ errorMessage: 'No such table' }, 404)
   const row = await sql.first<Row>('select * from live_tables where id = ?', id)
   if (!row) return json({ errorMessage: 'No such table' }, 404)
@@ -136,6 +144,16 @@ export async function handleTables(
     const invite = randomToken(18)
     await sql.run('update live_tables set invite = ? where id = ?', invite, id)
     return json(info({ ...row, invite }, me.accountId))
+  }
+  if (sub === 'kith' && rest.length === 0) {
+    const seated =
+      !isGm &&
+      (await sql.first<{ n: number }>(
+        'select 1 as n from table_seats where table_id = ? and account_id = ?',
+        id,
+        me.accountId,
+      )) !== null
+    return handleKith(request, sql, me, row, accountId, { isGm, seated }, kith)
   }
   if (sub === 'seats' && accountId !== undefined && method === 'DELETE') {
     if (!isGm) return json({ errorMessage: 'Only the GM can do that' }, 403)
@@ -208,6 +226,7 @@ async function open(
       invite: randomToken(18),
       name,
       gm_name: nameOf(me),
+      kith_campaign_id: null,
     }
     await sql.run(
       `insert into live_tables (id, owner_id, campaign_id, invite, name, gm_name, created_at)

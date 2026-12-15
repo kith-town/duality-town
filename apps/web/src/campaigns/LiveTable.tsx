@@ -34,6 +34,7 @@ import {
 } from '../table/tables'
 import { type Campaign, MAX_FEAR, type PartyMember, uid } from './campaign'
 import { tierOf } from './encounter'
+import { KithLink, KithPanel } from './KithTable'
 import { PartyCard } from './PartyCard'
 import { FearTrack, Head } from './parts'
 import { Suggestions } from './SeatSheet'
@@ -244,6 +245,7 @@ export function InvitePlayers({ c }: { c: Campaign }) {
         )}
       </div>
       {error && <p className="live-error">{error}</p>}
+      <KithLink key={info.kithCampaignId ?? ''} info={info} />
     </div>
   )
 }
@@ -447,6 +449,8 @@ export function TableView({ id }: { id: string }) {
   )
   const live = state.status === 'live'
   const table = state.table
+  // The Kith table the GM linked this one to (docs/adr/006-kith-managed-tables.md).
+  const kithCampaign = useTables().tables.find((t) => t.id === id)?.kithCampaignId
 
   // A session the GM started: the assigned character starts it too, once.
   useEffect(() => {
@@ -499,6 +503,7 @@ export function TableView({ id }: { id: string }) {
         </div>
         <LeaveButton id={id} />
       </header>
+      {kithCampaign !== undefined && <KithPanel key={kithCampaign} id={id} />}
 
       <div className="camp-cols">
         <section className="camp-col" aria-label="Your character">
