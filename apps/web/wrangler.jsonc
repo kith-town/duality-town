@@ -72,8 +72,9 @@
     { "binding": "ARCHIVE", "bucket_name": "dh-archive" }
   ],
 
-  // The nightly room backup, at 07:00 UTC (src/worker.ts `scheduled`).
-  "triggers": { "crons": ["0 7 * * *"] },
+  // The nightly room backup, at 07:00 UTC, and the hourly feedback sweep, at :23
+  // (src/worker.ts `scheduled`; FEEDBACK_CRON in src/server/feedback.ts).
+  "triggers": { "crons": ["0 7 * * *", "23 * * * *"] },
 
   // SESSION: the KV namespace the Astro adapter asks for. Pinned to the
   // namespace wrangler provisioned on the first deploy, so a deploy never tries

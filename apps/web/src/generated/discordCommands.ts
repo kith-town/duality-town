@@ -248,4 +248,19 @@ export const DISCORD_COMMANDS: readonly DiscordCommand[] = [
     options: [],
     needsAccount: true,
   },
+  {
+    name: 'feedback',
+    description: 'Suggest an idea or report a problem (filed as a public GitHub issue, unnamed)',
+    options: [
+      {
+        name: 'kind',
+        required: true,
+      },
+      {
+        name: 'note',
+        required: true,
+      },
+    ],
+    needsAccount: false,
+  },
 ]

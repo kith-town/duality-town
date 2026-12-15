@@ -17,6 +17,11 @@ export type Env = {
   /** The Discord application's OAuth client, secrets both. Unset, sign-in answers 503. */
   DISCORD_CLIENT_ID?: string
   DISCORD_CLIENT_SECRET?: string
+  /**
+   * A GitHub token that may open issues on kith-town/duality-town, a secret
+   * (docs/ops/secrets.md). Unset, feedback notes wait unfiled, a week at most.
+   */
+  GITHUB_FEEDBACK_TOKEN?: string
   /** Rate limit on the browser's error reports, per address (`kithtown/worker/errors`). */
   ERROR_REPORT_LIMIT?: RateLimiter
   /**

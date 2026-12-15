@@ -44,6 +44,12 @@ import { CONTACT } from '../../lib/botLegal'
       Fear to that campaign. <code>/duality unbind</code> deletes the binding; the campaign’s GM or
       anyone who can manage the channel can run it.
     </li>
+    <li>
+      <strong>Feedback</strong> (<code>feedback</code>): your note waits in our database with your
+      Discord user ID (only to hold you to five notes a day), then becomes a public GitHub issue on the
+      site’s repository within the hour, with no name on it. The note’s text is deleted once it is
+      filed, and the rest a day later.
+    </li>
   </ul>
 
   <h2>Error diagnostics</h2>
@@ -68,6 +74,9 @@ import { CONTACT } from '../../lib/botLegal'
     <li>
       <strong>Cloudflare</strong> hosts the Bot and Duality.town, logs their errors, and stores
       accounts, characters, campaigns and bound channels (in D1) and the artwork you upload (in R2).
+    </li>
+    <li>
+      <strong>GitHub</strong> hosts the issues your feedback becomes, in public.
     </li>
   </ul>
 

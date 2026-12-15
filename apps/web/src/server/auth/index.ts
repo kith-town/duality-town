@@ -30,6 +30,8 @@ export type AuthDeps = {
   beforeForget?: (accountId: string) => Promise<void>
   /** Character artwork, deleted with the account (`../portraits.ts`). */
   portraits?: PortraitStore
+  /** The account's feedback notes not yet filed, gone with it (`../feedback.ts`). */
+  forgetFeedback?: (who: Identity) => Promise<void>
 }
 
 /** The site's sign-in settings, the same for every route. */
@@ -46,6 +48,7 @@ function authOf(deps: AuthDeps): Auth {
     now: deps.now,
     removeAccount: async (who) => {
       await deps.beforeForget?.(who.accountId)
+      await deps.forgetFeedback?.(who)
       // The pictures its characters name, read before the rows go.
       const bodies = await deps.sql.all<{ body: string }>(
         'select body from characters where account_id = ?',
