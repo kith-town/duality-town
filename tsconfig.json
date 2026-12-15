@@ -2,27 +2,20 @@
   // The repo's compiler options and the type-check of `tools/` and every
   // `packages/*`. `bun run typecheck` is one `tsc -b` over this project and
   // `apps/web`, which extends these options with the DOM and JSX.
+  // The JRVS.works baseline (strict, bundler resolution, noEmit); this repo's
+  // own options sit on top.
+  "extends": "jrvs-works-ci/tsconfig",
   "compilerOptions": {
-    "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noImplicitReturns": true,
-    "noFallthroughCasesInSwitch": true,
-    "noUncheckedIndexedAccess": true,
-    "noImplicitOverride": true,
-    "moduleResolution": "bundler",
-    "resolveJsonModule": true,
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
-    "noEmit": true,
     "isolatedModules": true,
     "target": "ES2022",
     "lib": ["ES2022"],
     "module": "ESNext",
-    "moduleDetection": "force",
     "types": ["node", "bun-types"],
-    "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true,
     "incremental": true
   },
   "include": ["tools", "packages", "gates.config.ts"]

@@ -12,7 +12,7 @@
 name: Deploy
 
 on:
-  workflow_run:
+  workflow_run: # zizmor: ignore[dangerous-triggers] the shared Deploy acts only on main's green CI
     workflows: [CI]
     types: [completed]
     branches: [main]
