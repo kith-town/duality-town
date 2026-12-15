@@ -126,10 +126,11 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   owner applies (`campaigns/suggestions.ts`). The GM can link the table to one run on Kith, whose
   next session then shows to everyone at it ([ADR-006](adr/006-kith-managed-tables.md),
   `server/kith.ts`).
-- **Offline and install** (`apps/web/src/pwa`, `public/manifest.webmanifest`): a hand-written
-  service worker, written into `/sw.js` by `src/pages/sw.js.ts` with the build time as its version.
+- **Offline and install** (`apps/web/src/pwa`, `public/manifest.webmanifest`): the kit's
+  service worker (`kithtown/astro/sw`, which began as this site's own) with this site's routing and
+  settings, written into `/sw.js` by `src/pages/sw.js.ts` with the build time as its version.
   Pages are network-first (offline, or after four seconds of a stalled connection: the copy last
-  seen, then `/offline/`); `/_astro/` is cache-first; icons, `/search.json` and the dataset API are
+  seen, then the app's page under `/build/` or `/campaigns/`, then `/offline/`); `/_astro/` is cache-first; icons, `/search.json` and the dataset API are
   served from the cache and refreshed behind it; `/auth/` and every other `/api/` route are never
   touched (`pwa/routes.ts`). The shell (`/`, `/build/`, `/campaigns/`, `/rules/`, `/offline/`,
   search and the icons) is fetched on install into a per-build cache; pages opened, hashed files

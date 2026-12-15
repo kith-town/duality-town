@@ -265,6 +265,13 @@ describe('the service worker', () => {
     ).toBe('bard')
   })
 
+  test('on a stalled connection an address inside an app gets the app’s page', async () => {
+    sw.state.stalled = true
+    expect(
+      await ((await sw.request('/campaigns/g/abcd/', { mode: 'navigate' })) as Response).text(),
+    ).toBe(site['/campaigns/']?.[1] ?? '')
+  })
+
   test('an address with a query is not kept as a second copy of a file', async () => {
     expect(await sw.request('/search.json?i=1', { mode: 'cors' })).toBeUndefined()
     expect(await sw.request('/api/v1/..%2fcharacters/x.json', { mode: 'cors' })).toBeUndefined()

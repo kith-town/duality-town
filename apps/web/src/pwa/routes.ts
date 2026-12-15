@@ -2,24 +2,19 @@
  * What the service worker does with a request, decided from its URL alone.
  *
  * `strategyFor` is written into the worker as source (`source.ts`), so it must stay
- * self-contained: no imports and nothing from this module's scope.
+ * self-contained: nothing from this module's scope but types.
  */
+
+import type { RoutedRequest, Strategy } from 'kithtown/astro/sw'
 
 /**
  * - `bypass`: the worker does not answer; the browser makes the request as if there were no worker.
  * - `page`: an HTML navigation. The network first; offline, the copy last seen, then `/offline/`.
  * - `immutable`: a file whose name carries its hash (`/_astro/`). The cache first.
  * - `refresh`: the cached copy at once, replaced from the network in the background.
+ *
+ * The worker itself is the kit's (`kithtown/astro/sw`); this is Duality Town's routing for it.
  */
-export type Strategy = 'bypass' | 'page' | 'immutable' | 'refresh'
-
-export interface RoutedRequest {
-  url: string
-  method: string
-  /** `Request.mode`: `navigate` for a page load. */
-  mode?: string
-}
-
 export function strategyFor(request: RoutedRequest, origin: string): Strategy {
   if (request.method !== 'GET') return 'bypass'
   let path: string

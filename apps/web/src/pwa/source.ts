@@ -1,10 +1,9 @@
 /**
- * The text of `/sw.js`: the worker function and the routing function as source, called with this
- * build's settings. Written this way so the worker is type-checked and tested as TypeScript with
- * no second bundle: `Function.prototype.toString` gives the compiled JavaScript of each.
+ * The text of `/sw.js`: the kit's worker (`kithtown/astro/sw`) with Duality Town's routing and this
+ * build's settings.
  */
+import { serviceWorkerSource, type WorkerConfig } from 'kithtown/astro/sw'
 import { strategyFor } from './routes'
-import { serviceWorker, type WorkerConfig } from './worker'
 
 /**
  * Fetched when the worker installs, so these open offline from the first visit on: the home
@@ -42,8 +41,11 @@ export const SHELL = [
 
 export function workerConfig(version: string): WorkerConfig {
   return {
+    prefix: 'dt',
     version,
     shell: SHELL,
+    // The two apps are one page each: offline, any address under one opens its page.
+    apps: ['/build/', '/campaigns/'],
     offline: '/offline/',
     maxPages: 400,
     maxAssets: 250,
@@ -54,13 +56,5 @@ export function workerConfig(version: string): WorkerConfig {
 }
 
 export function workerSource(version: string): string {
-  return [
-    `// duality.town service worker, build ${version}. Source: apps/web/src/pwa/.`,
-    `(${serviceWorker.toString()})(`,
-    `  self,`,
-    `  ${JSON.stringify(workerConfig(version))},`,
-    `  ${strategyFor.toString()},`,
-    `)`,
-    '',
-  ].join('\n')
+  return serviceWorkerSource({ site: 'duality.town', config: workerConfig(version), strategyFor })
 }
