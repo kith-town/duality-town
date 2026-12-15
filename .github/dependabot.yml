@@ -1,0 +1,19 @@
+version: 2
+updates:
+  # The owner's own libraries (srdtown, @srdtown/*, @randsum/*), the day each
+  # ships: one grouped PR, merged once its checks are green. No cooldown, like
+  # bunfig.toml's minimumReleaseAgeExcludes for them. Everything else is
+  # updated by hand.
+  - package-ecosystem: 'bun' # zizmor: ignore[dependabot-cooldown] own libraries, same day
+    directory: '/'
+    schedule:
+      interval: 'daily'
+    allow:
+      - dependency-name: 'srdtown'
+      - dependency-name: '@srdtown/*'
+      - dependency-name: '@randsum/*'
+    groups:
+      jrvs-works:
+        patterns: ['srdtown', '@srdtown/*', '@randsum/*']
+    commit-message:
+      prefix: 'chore(deps)'
