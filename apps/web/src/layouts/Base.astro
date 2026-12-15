@@ -2,6 +2,7 @@
 import '../styles/global.css'
 import RollsBy from '@randsum/ui/astro/rolls-by'
 import { EDITION } from 'daggerheart-reference'
+import { componentEmbedScript } from 'kithtown/astro/head'
 import Footer from 'kithtown/ui/astro/footer'
 import InstallPrompt from 'kithtown/ui/astro/install-prompt'
 import Pwa from '../components/Pwa.astro'
@@ -20,6 +21,8 @@ interface Props {
   noindex?: boolean
   /** The link preview image (`ogPath`); by default the one drawn for this page's path (`pageOgPath`). */
   image?: string
+  /** The card Discord draws when this page's link is pasted (`entryEmbed`): a Component Embed's JSON. */
+  componentEmbed?: string | undefined
 }
 const {
   wide = false,
@@ -108,6 +111,7 @@ const built = longDate(builtOn)
     <slot name="head" />
     <Pwa />
     <noscript><style>.js-only { display: none !important; }</style></noscript>
+    {Astro.props.componentEmbed && <Fragment set:html={componentEmbedScript(Astro.props.componentEmbed)} />}
   </head>
   <body class:list={{ wide }}>
     <a class="skip" href="#main">Skip to content</a>
