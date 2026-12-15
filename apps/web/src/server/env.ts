@@ -1,4 +1,5 @@
 /** The Worker's bindings and secrets (`wrangler.jsonc`), as the server routes read them. */
+import type { KithBinding } from 'srdtown/kith'
 import type { RateLimiter } from 'srdtown/worker/errors'
 
 export type Env = {
@@ -13,4 +14,9 @@ export type Env = {
   DISCORD_CLIENT_SECRET?: string
   /** Rate limit on the browser's error reports, per address (`srdtown/worker/errors`). */
   ERROR_REPORT_LIMIT?: RateLimiter
+  /**
+   * Kith's gateway (`wrangler.jsonc`, docs/adr/006-kith-managed-tables.md): the
+   * Kith table a live table is linked to. Unset, no table shows one.
+   */
+  KITH?: KithBinding
 }

@@ -16,6 +16,8 @@ export type TableInfo = {
   gmName: string
   campaignId?: string
   invite?: string
+  /** The Kith table it is linked to (docs/adr/006-kith-managed-tables.md), when it is. */
+  kithCampaignId?: string
 }
 
 export type TablesState = { loaded: boolean; tables: TableInfo[]; error: string | null }

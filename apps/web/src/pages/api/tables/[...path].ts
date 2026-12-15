@@ -11,6 +11,14 @@ export const prerender = false
 
 export const ALL: APIRoute = async ({ request }) => {
   const sql = d1Sql((env as unknown as Env).SHARED)
-  const res = await handleTables(request, sql, (r) => identityOf(r, sql), tableRooms)
+  const e = env as unknown as Env
+  const res = await handleTables(
+    request,
+    sql,
+    (r) => identityOf(r, sql),
+    tableRooms,
+    Date.now(),
+    e.KITH,
+  )
   return res ?? new Response('Not found', { status: 404 })
 }

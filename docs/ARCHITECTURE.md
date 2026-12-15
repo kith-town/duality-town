@@ -123,7 +123,9 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   change with a snapshot over hibernating WebSockets; D1 (`live_tables`, `table_seats`) says who
   may connect. The campaign itself stays the GM's, local-first. Everyone in a campaign opens each
   other's full sheets read-only (`campaigns/SeatSheet.tsx`); the GM suggests changes that only the
-  owner applies (`campaigns/suggestions.ts`).
+  owner applies (`campaigns/suggestions.ts`). The GM can link the table to one run on Kith, whose
+  next session then shows to everyone at it ([ADR-006](adr/006-kith-managed-tables.md),
+  `server/kith.ts`).
 - **Offline and install** (`apps/web/src/pwa`, `public/manifest.webmanifest`): a hand-written
   service worker, written into `/sw.js` by `src/pages/sw.js.ts` with the build time as its version.
   Pages are network-first (offline, or after four seconds of a stalled connection: the copy last
@@ -216,6 +218,8 @@ Only the layout follows the paper sheet: its art, frames and trade dress are Pro
 - **`TableRoom` is a SQLite Durable Object** declared in `wrangler.jsonc`'s `exports` (no binding);
   `src/worker.ts` is the Worker's `main`: the adapter's handler, the room class, and the tables'
   sockets served ahead of Astro.
+- **`KITH` is Kith's gateway** (a service binding to the `kith` Worker's `KithGateway`): the Kith
+  table a live table is linked to ([ADR-006](adr/006-kith-managed-tables.md)). Unbound, none shows.
 - **`SHARED` is the D1 database `dh-shared`**: `accounts`, `sessions`, `characters`,
   `character_shares` (`apps/web/migrations/*.sql`, applied by the deploy before the Worker ships).
 - **`PORTRAITS` is the R2 bucket `dh-portraits`**: character artwork, one file per upload under a
@@ -259,3 +263,4 @@ Only the layout follows the paper sheet: its art, frames and trade dress are Pro
 - [ADR-003](adr/003-discord-bot.md): the Discord bot, on HTTP interactions and its own Worker.
 - [ADR-004](adr/004-live-table.md): the live table, a Durable Object room per campaign.
 - [ADR-005](adr/005-app-addresses.md): real addresses for the apps, and a preview on every page.
+- [ADR-006](adr/006-kith-managed-tables.md): a live table can be linked to a table run on Kith, and shows it.
