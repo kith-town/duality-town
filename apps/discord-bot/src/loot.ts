@@ -3,7 +3,7 @@
  * d12s, sum them, and read the table at the total.
  */
 import { roll } from '@randsum/roller'
-import { ACCENT, type Button, type Card, die, ROLL_FOOTER, sourceLine, title } from './components'
+import { ACCENT, type Button, type Card, die, FOOTER, sourceLine, title } from './components'
 import {
   discordMarkdown,
   entityOf,
@@ -39,7 +39,7 @@ export function lootCard(
         { kind: 'separator' },
         { kind: 'text', content: dice },
         ...(buttons.length ? [{ kind: 'buttons' as const, buttons }] : []),
-        ROLL_FOOTER,
+        FOOTER,
       ],
     }
   return {
@@ -54,7 +54,7 @@ export function lootCard(
         kind: 'buttons',
         buttons: [...buttons, { label: 'Open on Duality.town', url: urlOf(entry) }],
       },
-      ROLL_FOOTER,
+      FOOTER,
     ],
   }
 }

@@ -4,7 +4,7 @@
  * @randsum/roller), held to its caps so one command cannot ask for a million dice.
  */
 import { rollNotation } from 'srdtown/bot'
-import { ACCENT, type Block, type Card, die, ROLL_FOOTER, signed, title } from './components'
+import { ACCENT, type Block, type Card, die, FOOTER, signed, title } from './components'
 
 /**
  * What was rolled. `notation`, `total` and `rolls` (the dice kept) travel in a
@@ -57,7 +57,7 @@ export function diceCard(r: DiceResult, who: string | null, buttons: Block[] = [
         ),
       },
       ...buttons,
-      ROLL_FOOTER,
+      FOOTER,
     ],
   }
 }

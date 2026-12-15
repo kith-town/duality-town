@@ -5,7 +5,7 @@
  * subtracts one, and they cancel (p.49). Rolled by @randsum/games/daggerheart.
  */
 import { roll } from '@randsum/games/daggerheart'
-import { ACCENT, type Block, type Card, die, ROLL_FOOTER, signed, title } from './components'
+import { ACCENT, type Block, type Card, die, FOOTER, signed, title } from './components'
 
 export type Advantage = 'advantage' | 'disadvantage' | null
 
@@ -104,7 +104,7 @@ export function dualityCard(r: DualityResult, who: string | null, buttons: Block
       { kind: 'separator' },
       { kind: 'text', content: `${breakdown(r)}\n${consequence(r)}` },
       ...buttons,
-      ROLL_FOOTER,
+      FOOTER,
     ],
   }
 }

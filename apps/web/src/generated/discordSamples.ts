@@ -40,7 +40,8 @@ export const DISCORD_SAMPLES: { roll: SampleReply; lookup: SampleReply } = {
       },
       {
         kind: 'text',
-        content: '-# Rolls by [RANDSUM](https://randsum.dev) · [JRVS.works](https://jrvs.works)',
+        content:
+          '-# [duality.town](https://duality.town) \\|\\| Rolls by [Randsum](https://randsum.dev)',
       },
     ],
   },
@@ -65,8 +66,7 @@ export const DISCORD_SAMPLES: { roll: SampleReply; lookup: SampleReply } = {
       },
       {
         kind: 'text',
-        content:
-          '-# SRD 2.0 p.208 · Daggerheart™ Compatible. Terms at Daggerheart.com. · [JRVS.works](https://jrvs.works)',
+        content: '**Source** SRD 2.0 p.208\n-# Daggerheart™ Compatible. Terms at Daggerheart.com.',
       },
       {
         kind: 'buttons',
@@ -77,6 +77,11 @@ export const DISCORD_SAMPLES: { roll: SampleReply; lookup: SampleReply } = {
             primary: false,
           },
         ],
+      },
+      {
+        kind: 'text',
+        content:
+          '-# [duality.town](https://duality.town) \\|\\| Rolls by [Randsum](https://randsum.dev)',
       },
     ],
   },
