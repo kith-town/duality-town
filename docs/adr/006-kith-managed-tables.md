@@ -22,6 +22,11 @@ its own seats.
   `discord_channels` row `/duality bind` writes, so rolls there give the campaign Fear with no
   second step (`bindKithChannel`, `src/server/kith.ts`). Unlinking leaves the binding; `/duality
   unbind` clears it. Unlinked tables bind by hand as before.
+- **The character.** A seated player's character at a linked table goes on their own seat on
+  the Kith roster (`PUT /api/tables/<id>/kith/character/`, sent when they assign it or rename
+  it): its name as saved to their account, and its sheet's address (`/build/c/<id>/`) unless
+  they made the sheet private. Kith keeps it as the player's own character; Kith refusing or away
+  changes nothing here.
 - **Kith is optional.** The seats, invites, Fear, countdowns and characters stay this site's.
   Kith keeps only its own schedule and answers, and never writes a live table. Unbound,
   unreachable or answering nothing, Kith's panel is left out and the table plays on as before
