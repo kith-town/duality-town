@@ -4,10 +4,13 @@
  * player's answer to that session (`/api/tables/<id>/kith/`, `src/server/kith.ts`).
  * Kith keeps that table's schedule; this table keeps its own seats and plays
  * on without Kith, so nothing shows while Kith is unread or unreachable.
+ *
+ * Kith also runs the table's stop sign (`StopSign`), for every site alike.
  */
 
 import { kithCampaignUrl, type ManagedTable } from 'kithtown/client'
 import { Button } from 'kithtown/ui/react/button'
+import { Confirm } from 'kithtown/ui/react/confirm'
 import { ManagedBy } from 'kithtown/ui/react/managed-by'
 import { ManagedPanel } from 'kithtown/ui/react/managed-panel'
 import { useCallback, useEffect, useState } from 'react'
@@ -127,7 +130,68 @@ export function KithPanel({ id }: { id: string }) {
           ))}
         </span>
       )}
+      {(table.member || table.runs) && <StopSign id={id} name={table.name} />}
     </ManagedPanel>
+  )
+}
+
+/**
+ * The stop sign, pressed on Kith: anybody at the table, any time, no reason
+ * asked. Kith posts the alert in the table's Discord without your name and
+ * tells whoever runs the table it was you. It asks once, so a stray tap sends
+ * nothing.
+ */
+function StopSign({ id, name }: { id: string; name: string }) {
+  const [asking, setAsking] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [said, setSaid] = useState<{ ok: boolean; text: string } | null>(null)
+  const press = async () => {
+    setAsking(false)
+    setBusy(true)
+    setSaid(null)
+    try {
+      const res = await fetch(`/api/tables/${id}/kith/stop/`, {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+      })
+      const body = (await res.json().catch(() => ({}))) as {
+        stop?: { posted: boolean; unconfirmed: boolean }
+        errorMessage?: string
+      }
+      if (!res.ok || !body.stop) throw new Error(body.errorMessage ?? 'Kith couldn’t be reached')
+      setSaid({
+        ok: true,
+        text:
+          body.stop.posted || body.stop.unconfirmed
+            ? 'Sent. The table has been told, without your name. Take whatever time you need.'
+            : 'Sent. Kith will keep trying Discord, so please tell the table yourself too.',
+      })
+    } catch (e) {
+      setSaid({ ok: false, text: (e as Error).message })
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <span slot="actions" style={{ display: 'contents' }}>
+      <Button native size="sm" variant="danger">
+        <button type="button" className="mini" disabled={busy} onClick={() => setAsking(true)}>
+          Stop sign
+        </button>
+      </Button>
+      {said && <span className={said.ok ? undefined : 'live-error'}>{said.text}</span>}
+      <Confirm
+        open={asking}
+        heading="Press the stop sign?"
+        message={`Kith posts an alert in ${name}’s Discord without your name, and tells whoever runs the table it was you. You don’t have to say why.`}
+        confirmLabel="Yes, send it"
+        cancelLabel="Not now"
+        danger
+        onStConfirm={() => void press()}
+        onStCancel={() => setAsking(false)}
+      />
+    </span>
   )
 }
 

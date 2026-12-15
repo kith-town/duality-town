@@ -10,6 +10,9 @@
  *     run (its kith.town address), or unlinks it (`link` blank or null).
  *   - `PUT /api/tables/<id>/kith/answer/` `{ sessionId, intent }` → in, maybe or
  *     out for the Kith table's next session; answers the table again.
+ *   - `POST /api/tables/<id>/kith/stop/` → the stop sign, pressed on Kith, which
+ *     runs it for every site: it posts the alert in the table's Discord without
+ *     the presser's name and tells whoever runs the table who it was.
  */
 
 import type { KithBinding, ManagedTable } from 'kithtown/client'
@@ -25,6 +28,8 @@ export const KITH_REFUSALS = {
   notYours: 'Only someone who runs that table on Kith can link this table to it',
   notLinked: 'This table is not linked to a Kith table',
   notNext: 'That is not the Kith table’s next session',
+  stopUnreachable:
+    'Kith couldn’t take the stop sign just now. Please tell the table yourself, out loud or in Discord',
 } as const
 
 const INTENTS: ReadonlySet<string> = new Set(['in', 'maybe', 'out'])
@@ -128,6 +133,18 @@ export async function handleKith(
     const after = await tableOf(client, row.kith_campaign_id)
     const said = intent as 'in' | 'maybe' | 'out'
     return json({ table: after ?? { ...table, next: { ...table.next, myIntent: said } } })
+  }
+
+  if (sub === 'stop' && method === 'POST') {
+    if (row.kith_campaign_id === null) return json({ errorMessage: KITH_REFUSALS.notLinked }, 404)
+    if (kith === undefined) return json({ errorMessage: KITH_REFUSALS.stopUnreachable }, 503)
+    try {
+      return json({ stop: await kithGateway(kith, me.discordId).stop(row.kith_campaign_id) })
+    } catch (error) {
+      if (error instanceof KithError && error.status < 500)
+        return json({ errorMessage: error.message }, error.status)
+      return json({ errorMessage: KITH_REFUSALS.stopUnreachable }, 503)
+    }
   }
   return null
 }
