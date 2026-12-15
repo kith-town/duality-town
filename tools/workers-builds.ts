@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 /**
  * workers-builds — the commands that build and deploy the duality-town
- * Workers, on the kit's `srdtown/gates/workers-builds`. The shared Deploy
+ * Workers, on the kit's `kithtown/gates/workers-builds`. The shared Deploy
  * (`.github/workflows/deploy.yml`, from jrvs-works/ci) calls them once CI is
  * green on `main`, so what a deploy does is reviewed here, in git:
  *
@@ -32,14 +32,14 @@
  */
 
 import { join, resolve } from 'node:path'
-import type { BuildEnv, Shell } from 'srdtown/gates/workers-builds'
+import type { BuildEnv, Shell } from 'kithtown/gates/workers-builds'
 import {
   branchOf,
   nodeShell,
   onlyOn,
   refuseOtherBuild,
   workersBuilds,
-} from 'srdtown/gates/workers-builds'
+} from 'kithtown/gates/workers-builds'
 
 export type { Shell }
 

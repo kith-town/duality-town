@@ -4,8 +4,8 @@
  * Everything here stays inside the campaign (see `homebrew.ts` for why).
  */
 
+import { Button } from 'kithtown/ui/react/button'
 import { cloneElement, type ReactElement, useId, useState } from 'react'
-import { Button } from 'srdtown/ui/react/button'
 import { navigate } from '../lib/router'
 import type { Campaign } from './campaign'
 import { ADVERSARIES, ENVIRONMENTS, TYPE_COLOR, TYPE_NOTES, TYPES } from './data'

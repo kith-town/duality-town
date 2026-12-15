@@ -1,13 +1,13 @@
 /**
  * "Look up in the SRD": the SRD entries a message names, as the book
- * capitalises them, found by the SRD.town kit (`srdtown/bot`'s
+ * capitalises them, found by the Kith.town kit (`kithtown/bot`'s
  * `createTermFinder`). A name matches whole words, case and all, so "a close
  * call" finds nothing while "Close" or "Bard" does; at each word the longest
  * name starting there wins over the shorter names inside it ("Book of Ava"
  * over "Ava"), and a name's own punctuation ("Sword of Light & Flame") is part
  * of it.
  */
-import { createTermFinder } from 'srdtown/bot'
+import { createTermFinder } from 'kithtown/bot'
 import { type Entry, entries } from './reference'
 
 /** Names shorter than this are too common to mean an entry on their own. */

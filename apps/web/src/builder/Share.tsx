@@ -9,8 +9,8 @@
  * nobody else.
  */
 
+import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { Button } from 'srdtown/ui/react/button'
 import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
 import type { Character } from './character'
 import { href, updateCharacter } from './store'

@@ -6,7 +6,7 @@ import {
   type EditionPath,
   schemaFile,
 } from 'daggerheart-reference/api'
-import { jsonResponse as json } from 'srdtown/api'
+import { jsonResponse as json } from 'kithtown/api'
 
 /** `/api/v1/<srd version>/<collection>.schema.json`: the JSON Schema of one item. */
 export const getStaticPaths = () =>

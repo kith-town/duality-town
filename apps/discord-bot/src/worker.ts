@@ -15,7 +15,7 @@ import {
   InteractionResponseType,
   InteractionType,
 } from 'discord-api-types/v10'
-import { reportError } from 'srdtown/worker/errors'
+import { reportError } from 'kithtown/worker/errors'
 import { d1Sql } from './account'
 import { handle } from './commands'
 import { notice } from './components'

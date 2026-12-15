@@ -7,6 +7,7 @@
  * chosen on each. Nothing is gated: any page can be opened in any order.
  */
 
+import { Button } from 'kithtown/ui/react/button'
 import {
   createContext,
   type ReactNode,
@@ -16,7 +17,6 @@ import {
   useRef,
   useState,
 } from 'react'
-import { Button } from 'srdtown/ui/react/button'
 import {
   BASE_STRESS,
   type Character,

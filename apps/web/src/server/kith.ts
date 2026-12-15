@@ -12,8 +12,8 @@
  *     out for the Kith table's next session; answers the table again.
  */
 
-import type { KithBinding, ManagedTable } from 'srdtown/kith'
-import { KithError, kithCampaignId, kithGateway, managedTable } from 'srdtown/kith'
+import type { KithBinding, ManagedTable } from 'kithtown/client'
+import { KithError, kithCampaignId, kithGateway, managedTable } from 'kithtown/client'
 import { type Identity, json } from './auth/index'
 import type { Sql } from './db'
 

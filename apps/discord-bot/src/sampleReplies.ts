@@ -1,6 +1,6 @@
 /**
  * A /duality roll and a /duality lookup reply, built by the bot's own builders,
- * for the /bot/ page's pictures of them (srdtown/ui's st-discord-reply on apps/web/src/pages/bot).
+ * for the /bot/ page's pictures of them (kithtown/ui's st-discord-reply on apps/web/src/pages/bot).
  * The dice are fixed so the picture holds still; everything else is what the
  * bot sends. `gen-sample-replies.ts` writes them to the site, and a test fails
  * when that file goes stale.

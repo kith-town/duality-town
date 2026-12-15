@@ -13,7 +13,7 @@ import {
   ComponentType,
   MessageFlags,
 } from 'discord-api-types/v10'
-import { botFooter, sourceField } from 'srdtown/bot'
+import { botFooter, sourceField } from 'kithtown/bot'
 
 /** A button: an action the bot answers (`customId`) or a link out (`url`). */
 export type Button =

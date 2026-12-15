@@ -1,6 +1,6 @@
 version: 2
 updates:
-  # The owner's own libraries (srdtown, @srdtown/*, @randsum/*), the day each
+  # The owner's own libraries (kithtown, @kithtown/*, @randsum/*), the day each
   # ships: one grouped PR, merged once its checks are green. No cooldown, like
   # bunfig.toml's minimumReleaseAgeExcludes for them. Everything else is
   # updated by hand.
@@ -9,11 +9,11 @@ updates:
     schedule:
       interval: 'daily'
     allow:
-      - dependency-name: 'srdtown'
-      - dependency-name: '@srdtown/*'
+      - dependency-name: 'kithtown'
+      - dependency-name: '@kithtown/*'
       - dependency-name: '@randsum/*'
     groups:
       jrvs-works:
-        patterns: ['srdtown', '@srdtown/*', '@randsum/*']
+        patterns: ['kithtown', '@kithtown/*', '@randsum/*']
     commit-message:
       prefix: 'chore(deps)'
