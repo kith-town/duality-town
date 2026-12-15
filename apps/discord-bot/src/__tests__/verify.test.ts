@@ -1,6 +1,16 @@
 import { describe, expect, test } from 'bun:test'
-import { isValidDiscordRequest } from '../verify'
+import { verifyDiscordRequest } from 'kithtown/bot'
 import { keyPair, sign } from './signing'
+
+// The bot verifies with the kit's verifyDiscordRequest: this pins that it still
+// takes the keys and signatures this bot's tests make.
+const isValidDiscordRequest = (
+  rawBody: string,
+  signature: string | null,
+  timestamp: string | null,
+  publicKey: string,
+  now: number,
+) => verifyDiscordRequest({ rawBody, signature, timestamp, publicKey, now })
 
 describe('signature verification', async () => {
   const keys = await keyPair()

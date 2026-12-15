@@ -27,7 +27,7 @@
     "bun-types": "1.4.2",
     "jrvs-works-ci": "github:jrvs-works/ci#v1",
     "lefthook": "2.1.10",
-    "kithtown": "2.1.0",
+    "kithtown": "2.3.0",
     "typescript": "7.0.2",
     "wrangler": "4.147.0"
   },

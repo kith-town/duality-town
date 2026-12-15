@@ -5,7 +5,9 @@
  * Kith keeps that table's schedule; this table keeps its own seats and plays
  * on without Kith, so nothing shows while Kith is unread or unreachable.
  *
- * Kith also runs the table's stop sign (`StopSign`), for every site alike.
+ * Kith also runs the table's stop sign (`StopSign`), for every site alike, and
+ * keeps its recaps: the last few played sessions show with what was written.
+ * Kith's times are unix seconds.
  */
 
 import { kithCampaignUrl, type ManagedTable } from 'kithtown/client'
@@ -23,8 +25,10 @@ const ANSWERS: readonly { intent: Intent; label: string }[] = [
   { intent: 'out', label: 'Out' },
 ]
 
-const when = (ms: number) =>
-  new Date(ms).toLocaleString(undefined, {
+const SECOND = 1000
+
+const when = (seconds: number) =>
+  new Date(seconds * SECOND).toLocaleString(undefined, {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
@@ -103,10 +107,11 @@ export function KithPanel({ id }: { id: string }) {
       href={table.url}
       target="_blank"
       when={next ? when(next.startsAt) : undefined}
-      datetime={next ? new Date(next.startsAt).toISOString() : undefined}
+      datetime={next ? new Date(next.startsAt * SECOND).toISOString() : undefined}
     >
       {next && `${next.tally.in} in, ${next.tally.maybe} maybe, ${next.tally.out} out.`}
       {error && <span className="live-error"> {error}</span>}
+      <Recent table={table} />
       {next?.canAnswer && (
         <span slot="actions" style={{ display: 'contents' }}>
           {ANSWERS.map(({ intent, label }) => (
@@ -132,6 +137,34 @@ export function KithPanel({ id }: { id: string }) {
       )}
       {(table.member || table.runs) && <StopSign id={id} name={table.name} />}
     </ManagedPanel>
+  )
+}
+
+/** The last few played sessions on Kith, each with its recaps, when any were written. */
+function Recent({ table }: { table: ManagedTable }) {
+  const written = table.recent.filter((session) => session.recaps.length > 0)
+  if (written.length === 0) return null
+  return (
+    <div className="live-recaps">
+      {written.map((session) => (
+        <section key={session.sessionId}>
+          <h4>
+            {session.title ??
+              (session.number === null ? 'Last session' : `Session ${session.number}`)}
+            {', '}
+            <time dateTime={new Date(session.startsAt * SECOND).toISOString()}>
+              {when(session.startsAt)}
+            </time>
+          </h4>
+          {session.recaps.map((recap) => (
+            <blockquote key={`${recap.author.id}-${recap.writtenAt}`}>
+              <p>{recap.body}</p>
+              <footer>{recap.author.name}</footer>
+            </blockquote>
+          ))}
+        </section>
+      ))}
+    </div>
   )
 }
 
