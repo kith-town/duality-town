@@ -27,6 +27,12 @@ its own seats.
   it): its name as saved to their account, and its sheet's address (`/build/c/<id>/`) unless
   they made the sheet private. Kith keeps it as the player's own character; Kith refusing or away
   changes nothing here.
+- **Made on Kith.** A GM who makes a table on Kith and picks Daggerheart may have it made here
+  too: Kith calls the `KithSite` entrypoint (`src/worker.ts`, by a service binding, which only a
+  Worker on this Cloudflare account can make; its props name it `{ caller: "kith" }`), which finds or
+  makes the GM's account by Discord id (or claims one made ahead for their username), a campaign named for the Kith table and its live table,
+  already linked (`src/server/kithSite.ts`), and answers the campaign's address. Asking again for
+  the same Kith table answers the same campaign. A GM can still make a campaign here alone.
 - **Kith is optional.** The seats, invites, Fear, countdowns and characters stay this site's.
   Kith keeps only its own schedule and answers, and never writes a live table. Unbound,
   unreachable or answering nothing, Kith's panel is left out and the table plays on as before

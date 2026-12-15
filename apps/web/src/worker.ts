@@ -8,7 +8,10 @@
  * the two apps gets its app's page with its own preview (`server/appPage.ts`). Its Cron
  * Trigger backs up every table's room to R2 each night (`server/table/backup.ts`)
  * and files waiting feedback as GitHub issues each hour (`server/feedback.ts`).
+ * `KithSite` is Kith's door in: a table made on Kith, made here too (`server/kithSite.ts`).
  */
+
+import { WorkerEntrypoint } from 'cloudflare:workers'
 import { handle } from '@astrojs/cloudflare/handler'
 import { ERROR_REPORT_PATH, handleErrorReport } from 'kithtown/worker/errors'
 import { appPage } from './server/appPage'
@@ -16,11 +19,27 @@ import { identityOf } from './server/auth/index'
 import { d1Sql } from './server/db'
 import type { Env } from './server/env'
 import { FEEDBACK_CRON, sweepFeedback } from './server/feedback'
+import { type Provisioned, type ProvisionInput, provision } from './server/kithSite'
 import { backUpTables } from './server/table/backup'
 import { dumpTable, tableRooms } from './server/table/rooms'
 import { socketTableId, tableSocket } from './server/tables'
 
 export { TableRoom } from './server/table/durable'
+
+/**
+ * Kith's door in, by service binding (Kith's `wrangler.jsonc` names this
+ * entrypoint). Only a Worker on this Cloudflare account can bind it; that is
+ * the access control. The `caller` prop is a label, so a binding made for
+ * something else (a preview, a test) is refused rather than trusted.
+ */
+export class KithSite extends WorkerEntrypoint<Env, { caller?: string }> {
+  /** Make the GM's account, campaign and linked table here for a Kith table, or find them. */
+  provision(input: ProvisionInput): Promise<Provisioned> {
+    // Kith's binding names itself (`props`); a binding that does not is refused.
+    if (this.ctx.props.caller !== 'kith') throw new Error('Not Kith')
+    return provision(d1Sql(this.env.SHARED), tableRooms, input)
+  }
+}
 
 export default {
   fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
