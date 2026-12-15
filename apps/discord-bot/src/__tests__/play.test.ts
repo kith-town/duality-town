@@ -97,7 +97,7 @@ describe('rolls from the sheet', () => {
       expect(text).toContain('Marlowe')
       expect(text).toContain('Strength roll')
       expect(text).toContain('Strength +2')
-      expect(text).toContain('Rolls by [RANDSUM]')
+      expect(text).toContain('Rolls by [Randsum]')
       const hope = (await s.sheet()).play.hope
       if (text.includes('with Fear')) expect(hope).toBe(3)
       else expect(hope).toBe(4)

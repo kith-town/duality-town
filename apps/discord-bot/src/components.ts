@@ -13,7 +13,7 @@ import {
   ComponentType,
   MessageFlags,
 } from 'discord-api-types/v10'
-import { familyCredit } from 'srdtown/bot'
+import { botFooter, sourceField } from 'srdtown/bot'
 
 /** A button: an action the bot answers (`customId`) or a link out (`url`). */
 export type Button =
@@ -175,14 +175,13 @@ export function message(card: Card, ephemeral = false): Message {
 export const FINE_PRINT = 'Daggerheart™ Compatible. Terms at Daggerheart.com.'
 
 /**
- * The credit every roll carries, as the card's last line: the JRVS.works
- * family's line (`familyCredit`, shared by every family bot), crediting
- * RANDSUM for the dice and JRVS.works.
+ * Every card's last line, the family's footer (`botFooter`, shared by every
+ * family bot): the site that summoned the bot, then the dice credit.
  */
-export const ROLL_ATTRIBUTION = `-# ${familyCredit()}`
+export const FOOTER_LINE = `-# ${botFooter('duality.town')}`
 
-/** The footer block every roll card ends with, below its buttons. */
-export const ROLL_FOOTER: Block = { kind: 'text', content: ROLL_ATTRIBUTION }
+/** The footer block every card ends with, below its buttons. */
+export const FOOTER: Block = { kind: 'text', content: FOOTER_LINE }
 
 // ---- Shared pieces: every card is a title, a meta line, a body, and a footer ----------------
 
@@ -210,9 +209,9 @@ export function track(marked: number, total: number, on = '■', off = '□'): s
 
 export const signed = (n: number) => (n < 0 ? `−${-n}` : `+${n}`)
 
-/** The fine print under SRD text: its page, the licence line, then the family credit (JRVS.works). */
+/** SRD text's source as its own field, its page, then the licence line under it. */
 export const sourceLine = (s: { book: string; page: number }) =>
-  `-# ${s.book} p.${s.page} · ${FINE_PRINT} · ${familyCredit({ dice: false })}`
+  `${sourceField(`${s.book} p.${s.page}`)}\n-# ${FINE_PRINT}`
 
 /** A short card for a denial or an error: always ephemeral. */
 export function notice(title: string, text: string): Message {

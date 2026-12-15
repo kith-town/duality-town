@@ -15,6 +15,7 @@ import {
   type Button,
   type Card,
   DOMAIN_ACCENT,
+  FOOTER,
   sourceLine,
   stats,
   title,
@@ -334,6 +335,7 @@ export function entryCard(entry: Entry, buttons: Button[] = []): Card | null {
         kind: 'buttons',
         buttons: [{ label: 'Open on Duality.town', url: urlOf(entry) }, ...buttons],
       },
+      FOOTER,
     ],
   }
 }

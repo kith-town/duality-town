@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test'
-import { message, ROLL_ATTRIBUTION } from '../components'
+import { FOOTER_LINE, message } from '../components'
 import { diceCard, rollDice } from '../dice'
 import { dualityCard, rollDuality } from '../duality'
 import { lootCard } from '../loot'
 
-describe('every roll carries the family credit', () => {
-  test('the credit line', () => {
-    expect(ROLL_ATTRIBUTION).toBe(
-      '-# Rolls by [RANDSUM](https://randsum.dev) · [JRVS.works](https://jrvs.works)',
+describe('every card ends on the family footer', () => {
+  test('the footer line: the site, then Rolls by Randsum', () => {
+    expect(FOOTER_LINE).toBe(
+      '-# [duality.town](https://duality.town) \\|\\| Rolls by [Randsum](https://randsum.dev)',
     )
   })
 
@@ -21,7 +21,7 @@ describe('every roll carries the family credit', () => {
       lootCard('items', [99], 'Ana'),
     ]) {
       const box = message(card).components[0].components
-      expect(box.at(-1)).toEqual({ type: 10, content: ROLL_ATTRIBUTION })
+      expect(box.at(-1)).toEqual({ type: 10, content: FOOTER_LINE })
     }
   })
 })

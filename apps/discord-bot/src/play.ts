@@ -34,7 +34,7 @@ import {
 import { type Advantage, gains, rollDamage, rollDuality } from '../../web/src/builder/rolls'
 import { MAX_FEAR } from '../../web/src/campaigns/campaign'
 import { type Account, type Sql, sheetUrl } from './account'
-import { ACCENT, type Block, type Card, die, ROLL_FOOTER, signed, title, track } from './components'
+import { ACCENT, type Block, type Card, die, FOOTER, signed, title, track } from './components'
 import { accentOf, breakdown, consequence, type DualityResult, headline } from './duality'
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
@@ -446,7 +446,7 @@ export async function sheetRoll(
   const campaign = fearLine(fear)
   blocks.push({ kind: 'text', content: [...lines, ...(campaign ? [campaign] : [])].join('\n') })
   blocks.push({ kind: 'buttons', buttons: [{ label: 'Open the sheet', url: sheetUrl(c.id) }] })
-  blocks.push(ROLL_FOOTER)
+  blocks.push(FOOTER)
   return { accent: accentOf(result), blocks }
 }
 
@@ -691,6 +691,6 @@ export async function rest(
     c.name,
     `${kind === 'long' ? 'Long' : 'Short'} rest${choices.length ? `: ${choices.map((x) => moveName(x.move, kind)).join(' and ')}` : ''}`,
     lines.map((l) => `- ${l}`),
-    [{ kind: 'text', content: gm }, ROLL_FOOTER],
+    [{ kind: 'text', content: gm }, FOOTER],
   )
 }
