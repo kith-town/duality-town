@@ -25,6 +25,7 @@ function fakeKith() {
     odd: false,
     intent: null as string | null,
     viewers: [] as (string | null)[],
+    stops: [] as (string | null)[],
   }
   const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
   const binding = {
@@ -58,6 +59,17 @@ function fakeKith() {
       if (path === '/sessions/s1/rsvp' && request.method === 'PUT') {
         state.intent = ((await request.json()) as { intent: string }).intent
         return json({ ok: true })
+      }
+      if (path === '/homes/c1/stop' && request.method === 'POST') {
+        state.stops.push(viewer)
+        return json({
+          id: 'p1',
+          posted: true,
+          unconfirmed: false,
+          emailed: true,
+          postGaveUp: false,
+          emailGaveUp: false,
+        })
       }
       return json({ error: { code: 'not_found', message: 'No such table.' } }, 404)
     },
@@ -174,5 +186,32 @@ describe('a live table run on Kith', () => {
     expect(
       (await (await call(RAE, 'GET', `${t.id}/kith/`, undefined, false)).json()) as object,
     ).toEqual({ table: null })
+  })
+
+  it('a player presses the stop sign, and Kith runs it as them', async () => {
+    const { call, table, kith } = world()
+    const t = await table()
+    expect((await call(RAE, 'POST', `${t.id}/kith/stop/`)).status).toBe(404)
+    await call(GM, 'PUT', `${t.id}/kith/`, { link: 'c1' })
+    const pressed = await call(RAE, 'POST', `${t.id}/kith/stop/`)
+    expect(pressed.status).toBe(200)
+    expect(((await pressed.json()) as { stop: { posted: boolean } }).stop.posted).toBe(true)
+    expect(kith.state.stops).toEqual(['2'])
+    expect((await call(KIT, 'POST', `${t.id}/kith/stop/`)).status).toBe(404)
+  })
+
+  it('says to tell the table yourself when Kith cannot take the stop sign', async () => {
+    const { call, table, kith } = world()
+    const t = await table()
+    await call(GM, 'PUT', `${t.id}/kith/`, { link: 'c1' })
+    kith.state.up = false
+    const down = await call(RAE, 'POST', `${t.id}/kith/stop/`)
+    expect(down.status).toBe(503)
+    expect(((await down.json()) as { errorMessage: string }).errorMessage).toBe(
+      KITH_REFUSALS.stopUnreachable,
+    )
+    kith.state.up = true
+    const unbound = await call(RAE, 'POST', `${t.id}/kith/stop/`, undefined, false)
+    expect(unbound.status).toBe(503)
   })
 })
