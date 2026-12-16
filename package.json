@@ -44,6 +44,6 @@
     "e2e": "bun --filter web e2e",
     "rules:extract": "kithtown rules extract",
     "rules:find": "kithtown rules find --rules-repo=dh-rules --limit=0",
-    "reference:import": "python3 tools/srd-import/normalize.py ../dh-rules/srd/DH_SRD_2_2026_08_25.pdf packages/daggerheart-reference/data && biome format --write packages/daggerheart-reference/data"
+    "reference:import": "bun tools/srd-import/normalize.ts ../dh-rules/srd/DH_SRD_2_2026_08_25.pdf packages/daggerheart-reference/data && biome format --write packages/daggerheart-reference/data"
   }
 }
