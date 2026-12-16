@@ -380,7 +380,10 @@ export async function handleKith(
 }
 
 /** Kith's own no to a seat (`PUT /campaigns/{id}/seat`): not found, or ended, full or removed. */
-const REFUSED: ReadonlySet<number> = new Set([404, 409])
+function seatRefused(error: unknown): boolean {
+  if (!(error instanceof KithError)) return false
+  return error.status === 409 || (error.status === 404 && error.code === 'not_found')
+}
 
 /**
  * A player who joined by the GM's link here takes their seat at the linked
@@ -405,8 +408,14 @@ export async function seatOnKith(
   const keep = () => keepSeatAnswer(sql, row.id, me.accountId, kithCampaignId)
   try {
     if ((await tableFor(sql, kithCampaignId))?.id !== row.id) return false
-    if (
-      unasked &&
+    // A join asks afresh: an answer kept from an earlier seat no longer stands.
+    if (!unasked)
+      await sql.run(
+        'delete from kith_seat_asks where table_id = ? and account_id = ?',
+        row.id,
+        me.accountId,
+      )
+    else if (
       (await sql.first(
         'select 1 from kith_seat_asks where table_id = ? and account_id = ? and kith_campaign_id = ?',
         row.id,
@@ -418,8 +427,8 @@ export async function seatOnKith(
     try {
       await siteGateway(kith, me.discordId).seat(kithCampaignId)
     } catch (error) {
-      // Kith's own no stands.
-      if (error instanceof KithError && REFUSED.has(error.status)) await keep()
+      // Kith's own no (no such table to seat at, ended, full, removed) stands.
+      if (seatRefused(error)) await keep()
       throw error
     }
     await keep()

@@ -439,7 +439,10 @@ export async function seat(
     throw new ProvisionRefusal('The GM took them off that table here')
   }
   // Kith seated them there: opening the table never asks it again for this Kith table.
-  await keepSeatAnswer(sql, table.id, accountId, kithCampaignId, now)
+  // Best effort: the seat here stands whether or not its answer is kept.
+  await keepSeatAnswer(sql, table.id, accountId, kithCampaignId, now).catch((error) =>
+    console.warn('[kith] seat answer not kept', table.id, error),
+  )
   return answer
 }
 
