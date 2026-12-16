@@ -18,14 +18,11 @@
  */
 
 import type { KithBinding } from 'kithtown/client'
-import { isDiscordId } from 'kithtown/worker/auth'
-import { siteGateway } from 'kithtown/worker/kith'
 import { toRoom } from 'kithtown/worker/rooms'
 import { MAX_NAME, readClientMessage } from '../table/protocol'
 import { type Identity, json, sameOrigin } from './auth/index'
 import type { Sql } from './db'
-import { handleKith, setUpOnKith } from './kith'
-import { tableFor } from './kithTable'
+import { handleKith, seatOnKith, setUpOnKith } from './kith'
 import type { TableRoomApi } from './table/room'
 
 export const TABLES_PATH = '/api/tables'
@@ -134,6 +131,7 @@ export async function handleTables(
     if (isGm) {
       await sql.run('delete from table_seats where table_id = ?', id)
       await sql.run('delete from seat_removals where table_id = ?', id)
+      await sql.run('delete from kith_seat_asks where table_id = ?', id)
       await sql.run('delete from live_tables where id = ?', id)
       await rooms(id).close()
     } else {
@@ -332,29 +330,6 @@ async function join(
     else await seating
   }
   return json(info(row, me.accountId))
-}
-
-/**
- * A player who joined by the GM's link here takes their seat at the linked
- * Kith table too (ADR-006). Best effort: Kith slow, down or refusing never
- * undoes the seat here, and a player with no
- * Discord is not sent. Only from the table Kith reads (`KithSite.seated`
- * answers for it), since Kith checks the seat there before it seats them.
- */
-async function seatOnKith(
-  kith: KithBinding | undefined,
-  sql: Sql,
-  me: Identity,
-  row: Row,
-): Promise<void> {
-  const kithCampaignId = row.kith_campaign_id
-  if (!kith || !kithCampaignId || !isDiscordId(me.discordId)) return
-  try {
-    if ((await tableFor(sql, kithCampaignId))?.id !== row.id) return
-    await siteGateway(kith, me.discordId).seat(kithCampaignId)
-  } catch (error) {
-    console.warn('[tables] Kith seat failed', kithCampaignId, error)
-  }
 }
 
 /** `/api/tables/<id>/socket/`: the table id, or null for any other path. */

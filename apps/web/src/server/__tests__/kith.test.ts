@@ -29,15 +29,33 @@ function fakeKith() {
     channel: true,
     characters: [] as { viewer: string | null; body: unknown }[],
     asked: [] as { viewer: string | null; body: unknown }[],
+    /** Set: a members-only table, hidden from all but these and its GM until seated. */
+    seatedOnKith: undefined as Set<string> | undefined,
+    seats: [] as (string | null)[],
+    /** Every request asked, answered or not. */
+    asks: [] as string[],
   }
   const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
   const binding = {
     fetch: async (request: Request): Promise<Response> => {
+      state.asks.push(`${request.method} ${new URL(request.url).pathname}`)
       if (!state.up) throw new TypeError('Network connection lost.')
       if (state.odd) return json({ error: { code: 'invalid', message: 'Odd.' } }, 400)
       const path = new URL(request.url).pathname.replace(/^\/v1/, '')
       const viewer = request.headers.get('kith-viewer')
       state.viewers.push(viewer)
+      if (path === '/campaigns/c1/seat' && request.method === 'PUT') {
+        state.seats.push(viewer)
+        if (viewer !== null) state.seatedOnKith?.add(viewer)
+        return json({ campaignId: 'c1', outcome: 'joined' })
+      }
+      if (
+        state.seatedOnKith !== undefined &&
+        path.startsWith('/campaigns/c1') &&
+        viewer !== '1' &&
+        (viewer === null || !state.seatedOnKith.has(viewer))
+      )
+        return json({ error: { code: 'not_found', message: 'No such table.' } }, 404)
       if (path === '/campaigns/c1')
         return json({
           id: 'c1',
@@ -284,6 +302,68 @@ describe('a live table run on Kith', () => {
     expect(kith.state.viewers.at(-1)).toBe('2')
     const tables = (await (await call(RAE, 'GET', '')).json()) as { tables: TableInfo[] }
     expect(tables.tables[0]?.kithCampaignId).toBe('c1')
+  })
+
+  it('seats a player Kith.town has not seated yet as they open the table, so they see it too', async () => {
+    const { call, kith, sql } = world()
+    // Joined before a seat here was a seat on Kith.town: the table is hidden from them there.
+    const RILEY = who('riley', '444444444444444444')
+    sql.sqlite
+      .query(
+        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)',
+      )
+      .run(RILEY.accountId, RILEY.discordId)
+    kith.state.seatedOnKith = new Set()
+    const t = (await (
+      await call(GM, 'POST', '', { campaignId: 'camp1', name: 'Marlowe', fear: 0, countdowns: [] })
+    ).json()) as TableInfo
+    await call(RILEY, 'POST', 'join/', { invite: t.invite })
+    expect((await call(GM, 'PUT', `${t.id}/kith/`, { link: 'c1' })).status).toBe(200)
+    expect(kith.state.seats).toEqual([])
+    const read = async (as: Identity) =>
+      (
+        (await (await call(as, 'GET', `${t.id}/kith/`)).json()) as {
+          table: { runs: boolean } | null
+        }
+      ).table
+    expect(await read(GM)).toMatchObject({ runs: true })
+    expect(await read(RILEY)).toMatchObject({ name: 'The Hollow Crown', runs: false })
+    expect(kith.state.seats).toEqual([RILEY.discordId])
+    // Seated once: the next read asks nothing more.
+    await read(RILEY)
+    expect(kith.state.seats).toEqual([RILEY.discordId])
+    // They leave the table on Kith.town (their record there stays): opening the table here
+    // never seats them there again; only leaving it here and joining again would.
+    kith.state.seatedOnKith?.delete(RILEY.discordId)
+    expect(await read(RILEY)).toBeNull()
+    expect(kith.state.seats).toEqual([RILEY.discordId])
+  })
+
+  it('Kith.town away seats nobody: a player’s read waits on one call, not two', async () => {
+    const { call, kith, sql } = world()
+    const RILEY = who('riley', '444444444444444444')
+    sql.sqlite
+      .query(
+        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)',
+      )
+      .run(RILEY.accountId, RILEY.discordId)
+    const t = (await (
+      await call(GM, 'POST', '', { campaignId: 'camp1', name: 'Marlowe', fear: 0, countdowns: [] })
+    ).json()) as TableInfo
+    await call(RILEY, 'POST', 'join/', { invite: t.invite })
+    expect((await call(GM, 'PUT', `${t.id}/kith/`, { link: 'c1' })).status).toBe(200)
+    kith.state.seatedOnKith = new Set()
+    kith.state.up = false
+    kith.state.asks.length = 0
+    expect((await (await call(RILEY, 'GET', `${t.id}/kith/`)).json()) as object).toEqual({
+      table: null,
+    })
+    expect(kith.state.asks.filter((a) => a.startsWith('PUT'))).toEqual([])
+    // Back: the seat Kith never answered is asked again.
+    kith.state.up = true
+    expect(
+      ((await (await call(RILEY, 'GET', `${t.id}/kith/`)).json()) as { table: unknown }).table,
+    ).toMatchObject({ name: 'The Hollow Crown' })
   })
 
   it('refuses a link that is not Kith, a table the GM does not run, a player, and a stranger', async () => {
