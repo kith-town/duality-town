@@ -73,9 +73,9 @@ function world() {
   const as = (who: string | null) => {
     viewer = who
   }
-  const open = async (path: string, method = 'GET') =>
+  const open = async (path: string, method = 'GET', headers: Record<string, string> = {}) =>
     appPage(
-      new Request(`${ORIGIN}${path}`, { method }),
+      new Request(`${ORIGIN}${path}`, { method, headers }),
       sql,
       async (p) => {
         shells.push(p)
@@ -198,5 +198,14 @@ describe("a campaign's address", () => {
     // An empty seat sends nobody anywhere.
     w.as(null)
     expect((await w.open(`/campaigns/t/${TABLE}/pc/acct-rae/`))?.status).toBe(200)
+  })
+
+  it("keeps a framed seat's address in Campaigns: the Discord Activity's frame", async () => {
+    const w = world()
+    w.as(null)
+    const out = await w.open(`/campaigns/t/${TABLE}/pc/acct-kit/`, 'GET', {
+      'sec-fetch-dest': 'iframe',
+    })
+    expect(out?.status).toBe(200)
   })
 })

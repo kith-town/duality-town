@@ -21,15 +21,24 @@ function settle(next: SessionState): void {
   for (const listener of listeners) listener()
 }
 
+/** The newest ask: an older answer that arrives after it is stale (`refreshSession`). */
+let asked = 0
+
 async function ask(): Promise<void> {
+  const mine = ++asked
   let res: Response
   try {
     res = await fetch(AUTH_PATHS.session, { credentials: 'same-origin', cache: 'no-store' })
   } catch {
     return
   }
-  if (res.ok) return settle({ status: 'signedIn', account: (await res.json()) as SessionAnswer })
+  if (res.ok) {
+    const account = (await res.json()) as SessionAnswer
+    if (mine === asked) settle({ status: 'signedIn', account })
+    return
+  }
   await res.text().catch(() => '')
+  if (mine !== asked) return
   // 401 is the answer "nobody"; anything else (a static preview with no Worker,
   // a 5xx) is treated the same, since the site works signed out.
   settle({ status: 'signedOut' })
