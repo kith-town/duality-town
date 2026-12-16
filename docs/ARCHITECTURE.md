@@ -10,7 +10,7 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   (class to domain, subclass to class, card to domain) resolves. Rules text is Markdown.
   Collections: rules, domains, domain-cards, classes, subclasses, beastforms, ancestries,
   communities, transformations, weapons, armor, items, consumables, adversaries, environments.
-- **Import** (`tools/srd-import`): a one-pass Python normalizer from the SRD 2.0 PDF in
+- **Import** (`tools/srd-import`): a one-pass TypeScript normalizer (on MuPDF) from the SRD 2.0 PDF in
   `dh-rules`. After import the JSON is the source; re-run only for a new SRD edition. The
   Witherwild campaign frame is a rules page (`/rules/the-witherwild/`), since SRD 2.0 p.1 names it
   Public Game Content; its Wither tokens mechanic is also a campaign ruleset (below).
