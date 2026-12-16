@@ -1,5 +1,6 @@
 import { Database } from 'bun:sqlite'
 import { describe, expect, it } from 'bun:test'
+import type { KithBinding } from 'kithtown/client'
 import { MEMBER_HEADER } from 'kithtown/worker/rooms'
 import type { Countdown } from '../../campaigns/encounter'
 import { readClientMessage } from '../../table/protocol'
@@ -59,7 +60,7 @@ const clock: Countdown = {
   triggered: 0,
 }
 
-function world() {
+function world(kith?: KithBinding) {
   const sql = testSql()
   for (const who of [GM, RAE, KIT])
     sql.sqlite
@@ -106,6 +107,7 @@ function world() {
       async () => who,
       rooms,
       1000,
+      kith,
     )
     if (res === null) throw new Error('no answer')
     return res
@@ -161,6 +163,46 @@ describe('live tables', () => {
     expect(snap?.fear).toBe(2)
     expect(snap?.countdowns).toEqual([clock])
     expect(snap?.gm.name).toBe('Morgan')
+  })
+
+  it('seat a player who joins by invite at the linked Kith table too, best effort', async () => {
+    const asked: { method: string; path: string; viewer: string | null }[] = []
+    let up = true
+    const kith = {
+      fetch: async (request: Request) => {
+        if (!up) throw new TypeError('Network connection lost.')
+        asked.push({
+          method: request.method,
+          path: new URL(request.url).pathname,
+          viewer: request.headers.get('kith-viewer'),
+        })
+        return new Response(JSON.stringify({ seated: true }), { status: 200 })
+      },
+    } as unknown as KithBinding
+    const { sql, call, open } = world(kith)
+    const t = await open()
+    sql.sqlite.query("update live_tables set kith_campaign_id = 'k1' where id = ?").run(t.id)
+    const RILEY: Identity = { ...KIT, accountId: 'acct-riley', discordId: '111111111111111111' }
+    sql.sqlite
+      .query(
+        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)',
+      )
+      .run(RILEY.accountId, RILEY.discordId)
+    expect((await call(RILEY, 'POST', 'join/', { invite: t.invite })).status).toBe(200)
+    expect(asked).toEqual([
+      { method: 'PUT', path: '/v1/campaigns/k1/seat', viewer: RILEY.discordId },
+    ])
+    // No Discord, nothing sent; Kith down, the seat here stands.
+    await call(RAE, 'POST', 'join/', { invite: t.invite })
+    expect(asked).toHaveLength(1)
+    up = false
+    const SAM: Identity = { ...KIT, accountId: 'acct-sam', discordId: '222222222222222222' }
+    sql.sqlite
+      .query(
+        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)',
+      )
+      .run(SAM.accountId, SAM.discordId)
+    expect((await call(SAM, 'POST', 'join/', { invite: t.invite })).status).toBe(200)
   })
 
   it('seat a player by invite, and list the table for them without its invite', async () => {

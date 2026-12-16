@@ -18,6 +18,8 @@
  */
 
 import type { KithBinding } from 'kithtown/client'
+import { isDiscordId } from 'kithtown/worker/auth'
+import { siteGateway } from 'kithtown/worker/kith'
 import { toRoom } from 'kithtown/worker/rooms'
 import { MAX_NAME, readClientMessage } from '../table/protocol'
 import { type Identity, json, sameOrigin } from './auth/index'
@@ -117,7 +119,7 @@ export async function handleTables(
     return null
   }
   if (parts.length === 1 && parts[0] === 'join' && method === 'POST')
-    return join(request, sql, me, rooms, now)
+    return join(request, sql, me, rooms, now, kith)
 
   const [id = '', sub, accountId, ...rest] = parts
   if (!ID.test(id)) return json({ errorMessage: 'No such table' }, 404)
@@ -276,6 +278,7 @@ async function join(
   me: Identity,
   rooms: TableRooms,
   now: number,
+  kith?: KithBinding,
 ): Promise<Response> {
   const invite = (await body(request))?.invite
   if (typeof invite !== 'string' || !INVITE.test(invite))
@@ -309,7 +312,26 @@ async function join(
     me.accountId,
   )
   await rooms(row.id).seat({ accountId: me.accountId, name: nameOf(me) })
+  await seatOnKith(kith, me, row.kith_campaign_id)
   return json(info(row, me.accountId))
+}
+
+/**
+ * A player who joined by the GM's link here takes their seat at the linked
+ * Kith table too (ADR-006). Best effort: Kith down, or refusing, never
+ * undoes the seat here, and a player with no Discord is not sent.
+ */
+async function seatOnKith(
+  kith: KithBinding | undefined,
+  me: Identity,
+  kithCampaignId: string | null,
+): Promise<void> {
+  if (!kith || !kithCampaignId || !isDiscordId(me.discordId)) return
+  try {
+    await siteGateway(kith, me.discordId).seat(kithCampaignId)
+  } catch (error) {
+    console.warn('[tables] Kith seat failed', kithCampaignId, error)
+  }
 }
 
 /** `/api/tables/<id>/socket/`: the table id, or null for any other path. */
