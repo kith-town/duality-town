@@ -18,6 +18,13 @@
  * runs unless Kith asks.
  */
 import { accountIdOf, saveAccount } from 'kithtown/worker/auth'
+import {
+  adoptInput,
+  type AdoptInput as KithAdoptInput,
+  type ProvisionInput,
+  ProvisionRefusal,
+  provisionInput,
+} from 'kithtown/worker/kith'
 import { newCampaign, uid } from '../campaigns/campaign'
 import { MAX_NAME } from '../table/protocol'
 import { MAX_CAMPAIGNS } from './campaigns'
@@ -26,22 +33,8 @@ import { MAX_TABLES, randomToken, type TableRooms, tableId, wake } from './table
 
 export const SITE_ORIGIN = 'https://duality.town'
 
-/** What Kith knows of the GM and the table they made there. */
-export type ProvisionInput = {
-  /** The GM's Discord id: the one key both products share. */
-  discordId: string
-  /**
-   * Their Discord username, when Kith knows it: an account made ahead for it
-   * here (`waitingFor`) is theirs, as their first sign-in would claim it.
-   */
-  username?: string | undefined
-  /** Their name and avatar on Discord, as Kith last saw them. */
-  name: string
-  avatarUrl: string | null
-  /** The Kith table's campaign id, and its name. */
-  kithCampaignId: string
-  campaignName: string
-}
+export type { ProvisionInput }
+export { ProvisionRefusal }
 
 /** The campaign made (or found) here for a Kith table. */
 export type Provisioned = {
@@ -50,17 +43,6 @@ export type Provisioned = {
   /** The GM's page for the campaign. */
   url: string
 }
-
-/** Why provisioning refused. Kith shows the GM the message. */
-export class ProvisionRefusal extends Error {
-  override name = 'ProvisionRefusal'
-}
-
-const DISCORD_ID = /^\d{1,20}$/
-/** A Discord username (lowercase, 2 to 32 of letters, digits, `_` and `.`). */
-const USERNAME = /^[a-z0-9_.]{2,32}$/
-/** Kith's campaign ids (`kithtown/client`'s `kithCampaignId`). */
-const KITH_CAMPAIGN_ID = /^[A-Za-z0-9_-]{1,64}$/
 
 type Linked = { id: string; campaign_id: string }
 
@@ -112,25 +94,6 @@ async function accountOf(sql: Sql, input: ProvisionInput, now: number): Promise<
   }
 }
 
-/** The input, checked: an RPC caller's types are not enforced on the wire. */
-function checked(input: ProvisionInput): ProvisionInput {
-  const { discordId, username, name, avatarUrl, kithCampaignId, campaignName } = input ?? {}
-  if (typeof discordId !== 'string' || !DISCORD_ID.test(discordId))
-    throw new ProvisionRefusal('Not a Discord account')
-  if (typeof kithCampaignId !== 'string' || !KITH_CAMPAIGN_ID.test(kithCampaignId))
-    throw new ProvisionRefusal('Not a Kith table')
-  if (typeof campaignName !== 'string' || campaignName.trim() === '')
-    throw new ProvisionRefusal('A campaign needs a name')
-  return {
-    discordId,
-    kithCampaignId,
-    campaignName,
-    ...(typeof username === 'string' && USERNAME.test(username) ? { username } : {}),
-    name: typeof name === 'string' ? name : '',
-    avatarUrl: typeof avatarUrl === 'string' && avatarUrl.startsWith('https://') ? avatarUrl : null,
-  }
-}
-
 /** The live table this account linked to the Kith table first. */
 function linkedTable(sql: Sql, accountId: string, kithCampaignId: string): Promise<Linked | null> {
   return sql.first<Linked>(
@@ -154,10 +117,10 @@ const campaignBody = (id: string, name: string, now: number) =>
 export async function provision(
   sql: Sql,
   rooms: TableRooms,
-  raw: ProvisionInput,
+  raw: unknown,
   now: number = Date.now(),
 ): Promise<Provisioned> {
-  const input = checked(raw)
+  const input = provisionInput(raw)
   const accountId = await accountOf(sql, input, now)
 
   // A table whose campaign the GM deleted here lets go of Kith, so a new one is made.
@@ -258,14 +221,10 @@ export type AdoptInput = {
  * is told why. A table already linked to
  * this Kith table answers as linked, so a call cut off and asked again finishes.
  */
-export async function adopt(sql: Sql, raw: AdoptInput): Promise<Provisioned> {
-  const { discordId, campaignId, kithCampaignId } = raw ?? {}
-  if (typeof discordId !== 'string' || !DISCORD_ID.test(discordId))
-    throw new ProvisionRefusal('Not a Discord account')
-  if (typeof kithCampaignId !== 'string' || !KITH_CAMPAIGN_ID.test(kithCampaignId))
-    throw new ProvisionRefusal('Not a Kith table')
-  if (typeof campaignId !== 'string' || campaignId === '')
-    throw new ProvisionRefusal('Not a campaign')
+export async function adopt(sql: Sql, raw: unknown): Promise<Provisioned> {
+  const checked: KithAdoptInput = adoptInput(raw, { idKey: 'campaignId' })
+  const { discordId, kithCampaignId } = checked
+  const campaignId = checked.gameId
   // Not deleted here: a campaign kept only on the GM's device has no row, and is theirs too.
   const table = await sql.first<{ id: string; owner_id: string }>(
     `select t.id, t.owner_id from live_tables t join accounts a on a.account_id = t.owner_id

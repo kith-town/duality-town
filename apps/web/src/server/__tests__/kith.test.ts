@@ -81,6 +81,24 @@ function fakeKith() {
         state.intent = ((await request.json()) as { intent: string }).intent
         return json({ ok: true })
       }
+      if (path === '/campaigns/c1/roster') {
+        // Rae (2) plays at it, the GM (1) runs it; a seat shows the last character put on it.
+        const seat = (id: string, role: 'gm' | 'player') => {
+          const put = state.characters.filter((c) => c.viewer === id).at(-1)?.body as
+            | { name: string; sheetUrl: string | null; description: string | null }
+            | undefined
+          return {
+            person: { id, name: id, avatarUrl: null },
+            character: put?.name ?? null,
+            sheetUrl: put?.sheetUrl ?? null,
+            description: put?.description ?? 'Scarred.',
+            mine: viewer === id,
+            role,
+            state: 'in',
+          }
+        }
+        return json({ roster: [seat('1', 'gm'), seat('2', 'player')] })
+      }
       if (path === '/homes/c1/character' && request.method === 'PUT') {
         state.characters.push({ viewer, body: await request.json() })
         return json({ ok: true })
@@ -201,7 +219,12 @@ describe('a seated player’s character on their Kith seat', () => {
     expect(kith.state.characters).toEqual([
       {
         viewer: '2',
-        body: { name: 'Marlowe', sheetUrl: 'https://duality.town/build/c/ch1/' },
+        // The description written on Kith stays.
+        body: {
+          name: 'Marlowe',
+          sheetUrl: 'https://duality.town/build/c/ch1/',
+          description: 'Scarred.',
+        },
       },
     ])
   })
@@ -213,7 +236,9 @@ describe('a seated player’s character on their Kith seat', () => {
     save(sql, RAE, 'ch1', { name: 'Marlowe', private: true })
     save(sql, GM, 'ch2', { name: 'Not hers' })
     await call(RAE, 'PUT', `${t.id}/kith/character/`, { characterId: 'ch1' })
-    expect(kith.state.characters.map((c) => c.body)).toEqual([{ name: 'Marlowe', sheetUrl: null }])
+    expect(kith.state.characters.map((c) => c.body)).toEqual([
+      { name: 'Marlowe', sheetUrl: null, description: 'Scarred.' },
+    ])
     expect((await call(RAE, 'PUT', `${t.id}/kith/character/`, { characterId: 'ch2' })).status).toBe(
       404,
     )
