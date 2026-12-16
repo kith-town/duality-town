@@ -50,7 +50,7 @@ export function GmSeatSheet({
 }) {
   const info = useCampaignTable(c)
   const { table } = useTable(info?.id ?? null)
-  const back = href.campaign(c.id)
+  const back = href.campaignTab(c.id, 'party')
   return (
     <>
       <GmSync c={c} />

@@ -89,8 +89,7 @@ const CHECKS: readonly CheckSpec[] = [
       'apps/web/src/builder/Wild.tsx': 651,
       'apps/web/src/builder/character.ts': 1273,
       'apps/web/src/builder/demiplane.ts': 1090,
-      'apps/web/src/campaigns/CampaignsApp.tsx': 886,
-      'apps/web/src/campaigns/HomebrewView.tsx': 634,
+      'apps/web/src/campaigns/HomebrewView.tsx': 633,
     },
     // About two thirds of the 164 files scanned when the gate landed: a catastrophe floor.
     floor: 100,

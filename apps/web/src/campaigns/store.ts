@@ -163,13 +163,14 @@ export function deleteHomebrew(id: string, slug: string) {
  * /campaigns/g/<id>/ a campaign, /campaigns/g/<id>/e/<eid>/[run/],
  * /campaigns/g/<id>/h/<slug>/[e/<eid>/] a homebrew entry (opened from an encounter),
  * /campaigns/g/<id>/pc/<account>/ a player's sheet as the GM sees it,
+ * /campaigns/g/<id>/party/, …/table/, …/notes/ its tabs (the campaign's own address is Overview),
  * /campaigns/g/<id>/rules/ the campaign's rules,
  * /campaigns/t/<table id>/ a live table as a player sees it,
  * /campaigns/t/<table id>/pc/<account>/ a fellow player's sheet, /campaigns/join/<invite>/ ----
  */
 export type Route =
   | { view: 'list' }
-  | { view: 'campaign'; id: string }
+  | { view: 'campaign'; id: string; tab: CampaignTab }
   | { view: 'encounter'; id: string; eid: string }
   | { view: 'run'; id: string; eid: string }
   | { view: 'homebrew'; id: string; slug: string; back: string | null }
@@ -180,6 +181,15 @@ export type Route =
   | { view: 'join'; invite: string }
 
 export const BASE = '/campaigns/'
+
+/**
+ * A campaign page's tabs: the tab row every campaign page in the Kith.town
+ * family shares (Overview, the party, the game's own Table, Notes), in Duality
+ * Town's own look. Each is its own page address (`/campaigns/g/<id>/party/`);
+ * the campaign's own address is Overview, so every old link lands where it did.
+ */
+export const CAMPAIGN_TABS = ['overview', 'party', 'table', 'notes'] as const
+export type CampaignTab = (typeof CAMPAIGN_TABS)[number]
 
 /** A seat's sheet has the Builder's three pages: `…/pc/<account>/story/`, `…/log/`. */
 const sheetPage = (part: string | undefined): SheetPage =>
@@ -195,11 +205,12 @@ export function parse(parts: string[]): Route {
   if (g !== 'g' || !id) return { view: 'list' }
   if (e === 'pc' && eid) return { view: 'pc', id, account: eid, page: sheetPage(run) }
   if (e === 'rules') return { view: 'rules', id }
+  if (e === 'party' || e === 'table' || e === 'notes') return { view: 'campaign', id, tab: e }
   if (e === 'h' && eid)
     return { view: 'homebrew', id, slug: eid, back: run === 'e' && back ? back : null }
   if (e === 'e' && eid)
     return run === 'run' ? { view: 'run', id, eid } : { view: 'encounter', id, eid }
-  return { view: 'campaign', id }
+  return { view: 'campaign', id, tab: 'overview' }
 }
 
 let lastPath = ''
@@ -222,6 +233,8 @@ const g = (id: string) => `${BASE}g/${id}/`
 export const href = {
   list: BASE,
   campaign: g,
+  /** One of a campaign's tabs; Overview is the campaign's own address. */
+  campaignTab: (id: string, tab: CampaignTab) => (tab === 'overview' ? g(id) : `${g(id)}${tab}/`),
   encounter: (id: string, eid: string) => `${g(id)}e/${eid}/`,
   run: (id: string, eid: string) => `${g(id)}e/${eid}/run/`,
   homebrew: (id: string, slug: string, back?: string) =>

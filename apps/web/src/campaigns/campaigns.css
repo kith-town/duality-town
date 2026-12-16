@@ -286,6 +286,61 @@
   border-top: 1px solid var(--rule);
 }
 
+/* ---- The campaign page: the family's layout (st-campaign) in Duality's look:
+   the plum bar is its head, with the tabs inside it to the right of the name;
+   the rail holds the players and the Kith.town side. ---- */
+st-campaign.camp-dash {
+  display: block;
+  font-family: inherit;
+  color: inherit;
+  --st-campaign-rail: 19rem;
+}
+st-campaign.camp-dash::part(head) {
+  flex-basis: 100%;
+}
+st-campaign.camp-dash::part(tabs) {
+  display: none;
+}
+.camp-dash .camp-bar {
+  margin-bottom: 0;
+}
+.camp-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem;
+  margin-inline-start: auto;
+}
+.camp-tab {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  min-height: 32px;
+  padding: 0.35rem 0.7rem;
+  border-radius: 8px;
+  color: var(--plum-tint);
+  font-weight: 700;
+  text-decoration: none;
+}
+.camp-tab small {
+  opacity: 0.7;
+}
+.camp-tab:hover {
+  background: rgb(255 255 255 / 0.08);
+}
+.camp-tab[aria-current="page"] {
+  background: rgb(255 255 255 / 0.14);
+  color: var(--on-band);
+  box-shadow: inset 0 -2px 0 var(--gold);
+}
+.camp-rail {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.camp-cols.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 /* ---- Campaign dashboard ---- */
 .camp-cols {
   display: grid;
@@ -1135,7 +1190,7 @@
   .camp-cols {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .camp-cols > .camp-col:last-child {
+  .camp-cols:not(.two) > .camp-col:last-child {
     grid-column: 1 / -1;
   }
 }
@@ -1793,26 +1848,8 @@ a.camp-empty {
 
 /* Phones: Fear and countdowns come before the party, as the GM reaches for them most. */
 @media (max-width: 860px) {
-  .camp-dash {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-  .camp-dash > .camp-bar,
-  .camp-party {
-    margin: 0;
-  }
-  .camp-dash > .camp-cols {
-    display: contents;
-  }
-  .camp-dash > .camp-cols > .camp-col:first-child {
-    order: 1;
-  }
-  .camp-dash > .camp-party {
-    order: 2;
-  }
-  .camp-dash > .camp-cols > .camp-col {
-    order: 3;
+  .camp-cols.two {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 480px) {

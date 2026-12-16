@@ -106,8 +106,15 @@ describe('routes', () => {
   test('parse', () => {
     const at = (pathname: string) => parse(routeParts(BASE, { pathname }))
     expect(at('/campaigns/')).toEqual({ view: 'list' })
-    expect(at('/campaigns/g/abc/')).toEqual({ view: 'campaign', id: 'abc' })
-    expect(at('/campaigns/g/abc')).toEqual({ view: 'campaign', id: 'abc' })
+    expect(at('/campaigns/g/abc/')).toEqual({ view: 'campaign', id: 'abc', tab: 'overview' })
+    expect(at('/campaigns/g/abc')).toEqual({ view: 'campaign', id: 'abc', tab: 'overview' })
+    for (const tab of ['party', 'table', 'notes'] as const)
+      expect(at(`/campaigns/g/abc/${tab}/`)).toEqual({ view: 'campaign', id: 'abc', tab })
+    expect(at('/campaigns/g/abc/nonsense/')).toEqual({
+      view: 'campaign',
+      id: 'abc',
+      tab: 'overview',
+    })
     expect(at('/campaigns/g/abc/e/x1/')).toEqual({ view: 'encounter', id: 'abc', eid: 'x1' })
     expect(at('/campaigns/g/abc/e/x1/run/')).toEqual({ view: 'run', id: 'abc', eid: 'x1' })
     expect(at('/campaigns/g/abc/pc/acct/')).toEqual({
