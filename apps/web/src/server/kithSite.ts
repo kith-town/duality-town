@@ -350,11 +350,8 @@ export async function seat(
     throw new ProvisionRefusal('No campaign of that GM here is linked to that Kith table')
   // Their account as sign-in would find it (by Discord id, or made ahead for their
   // username), read only: a refusal below leaves no account behind.
-  const known = await accountIdOf(
-    sql,
-    discordId,
-    typeof raw.username === 'string' ? raw.username : undefined,
-  )
+  const input = provisionInput({ ...raw, discordId, kithCampaignId, campaignName: '-' })
+  const known = await accountIdOf(sql, discordId, input.username)
   if (known !== null) {
     // A removal made here holds: only the table's own invite brings them back.
     const removed = await sql.first(
@@ -373,7 +370,6 @@ export async function seat(
   // The GM (checked above to own it) never takes a seat, full or not.
   if ((room?.n ?? 0) >= MAX_SEATS && !room?.mine && discordId !== raw.gm)
     throw new ProvisionRefusal(`A table seats ${MAX_SEATS} players at most`)
-  const input = provisionInput({ ...raw, discordId, kithCampaignId, campaignName: '-' })
   const accountId = await accountOf(sql, input, now)
   const answer = {
     campaignId: table.campaign_id,
