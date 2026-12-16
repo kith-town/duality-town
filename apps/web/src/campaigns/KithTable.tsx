@@ -37,7 +37,7 @@ const SETUP_SETTLES_MS = 5_000
  * The table's Kith.town side: the Kith table; `off`, its GM took it off Kith.town
  * (as the page allowed before); `hidden`, its GM hid the section (still run there).
  */
-type Side = { table: ManagedTable | null; off?: true; hidden?: true }
+type Side = { table: ManagedTable | null; off?: true; hidden?: true; stop?: true }
 
 async function kithSide(id: string, path: string, init: RequestInit = {}): Promise<Side> {
   const res = await fetch(`/api/tables/${id}/kith/${path}`, {
@@ -50,6 +50,7 @@ async function kithSide(id: string, path: string, init: RequestInit = {}): Promi
     table?: ManagedTable | null
     off?: boolean
     hidden?: boolean
+    stop?: boolean
     errorMessage?: string
   }
   if (!res.ok)
@@ -58,6 +59,7 @@ async function kithSide(id: string, path: string, init: RequestInit = {}): Promi
     table: said.table ?? null,
     ...(said.off === true ? { off: true as const } : {}),
     ...(said.hidden === true ? { hidden: true as const } : {}),
+    ...(said.stop === true ? { stop: true as const } : {}),
   }
 }
 
@@ -88,8 +90,8 @@ function useKith(id: string) {
 export function KithPanel({ id }: { id: string }) {
   const [side, setSide] = useKith(id)
   if (!side || !('table' in side)) return null
-  // Hidden by the GM: the section goes, the stop sign never does.
-  if (side.hidden) return <HiddenStopSign id={id} />
+  // Hidden by the GM: the section goes, the stop sign stays for whoever Kith counts at the table.
+  if (side.hidden) return side.stop ? <HiddenStopSign id={id} /> : null
   return side.table ? <KithCard id={id} table={side.table} onSide={setSide} /> : null
 }
 
@@ -278,7 +280,7 @@ export function KithLink({ info }: { info: TableInfo }) {
             You hid the Kith.town section, for everyone at this table. Kith.town still keeps its
             schedule and recaps, and the stop sign stays.
           </p>
-          <StopSign id={info.id} name={info.name} />
+          {read.stop && <StopSign id={info.id} name={info.name} />}
           {toggle(false)}
         </>
       ) : (

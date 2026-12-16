@@ -14,7 +14,8 @@
  *     (`setUpOnKith`), so the page itself links nothing by hand.
  *   - `PUT /api/tables/<id>/kith/hide/` `{ hidden }` → the GM hides the table's
  *     Kith.town section from every page here (`kith_hidden`), or shows it again;
- *     the table stays run on Kith.town. Hidden, `GET` answers `{ table: null, hidden: true }`.
+ *     the table stays run on Kith.town. Hidden, `GET` answers `{ table: null, hidden: true, stop }`, `stop` whether
+ *     the reader may press the stop sign.
  *   - `PUT /api/tables/<id>/kith/answer/` `{ sessionId, intent }` → in, maybe or
  *     out for the Kith table's next session; answers the table again.
  *
@@ -278,12 +279,6 @@ export async function handleKith(
   if (!rights.isGm && !rights.seated) return json({ errorMessage: 'No such table' }, 404)
 
   if (sub === undefined && method === 'GET') {
-    // Hidden by its GM: no player's page asks Kith.town for it. The GM's still binds its
-    // channel, so rolls there give the campaign Fear while the section is hidden.
-    if (await kithHidden(sql, row)) {
-      if (rights.isGm) await bindKithChannel(sql, row, await read(row, me, kith))
-      return json({ table: null, hidden: true })
-    }
     const noted = kith && notingHidden(kith)
     let table = await read(row, me, noted?.binding)
     if (rights.isGm) await bindKithChannel(sql, row, table)
@@ -297,6 +292,15 @@ export async function handleKith(
       (await seatOnKith(kith, sql, me, row, { unasked: true }))
     )
       table = await read(row, me, kith)
+    // Hidden by its GM: nobody's page shows it, but it was still read, so its channel stays
+    // bound and a player's missing seat is mended. The stop sign stays, for whoever Kith
+    // counts at the table.
+    if (await kithHidden(sql, row))
+      return json({
+        table: null,
+        hidden: true,
+        stop: table !== null && (table.member || table.runs),
+      })
     return json(table === null && (await offKith(sql, row)) ? { table, off: true } : { table })
   }
 
@@ -359,9 +363,14 @@ export async function handleKith(
         row.owner_id,
         row.campaign_id,
       )
-    if (b.hidden) return json({ table: null, hidden: true })
     const table = await read(row, me, kith)
     await bindKithChannel(sql, row, table)
+    if (b.hidden)
+      return json({
+        table: null,
+        hidden: true,
+        stop: table !== null && (table.member || table.runs),
+      })
     return json(table === null && (await offKith(sql, row)) ? { table, off: true } : { table })
   }
 
