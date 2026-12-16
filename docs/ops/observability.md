@@ -26,7 +26,7 @@ request that raised it. `upload_source_maps` makes the Worker's stacks name the 
 **Never logged:** a page's query or hash (a character's id is in the hash), a character's or
 campaign's contents, notes or names, an uploaded file, what someone typed into the bot, an address.
 
-`tools/check-observability.ts` (the `observability` gate) fails a PR that turns any of this off.
+The `observability` gate (gates.config.ts) fails a PR that turns any of this off.
 
 ## Where to look
 
