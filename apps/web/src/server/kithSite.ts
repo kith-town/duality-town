@@ -263,7 +263,7 @@ export async function adopt(sql: Sql, raw: unknown): Promise<Provisioned> {
     table.id,
   )
   if (linked?.kith_campaign_id !== kithCampaignId)
-    throw new ProvisionRefusal('That campaign or Kith table is linked to another')
+    throw new ProvisionRefusal('That campaign or Kith.town table is linked to another')
   return { campaignId, tableId: table.id, url: campaignUrl(campaignId) }
 }
 

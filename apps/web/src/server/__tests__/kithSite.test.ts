@@ -293,7 +293,7 @@ describe('adopt', () => {
     const { sql } = world()
     const made = await provision(sql, world().rooms, INPUT)
     await expect(adopt(sql, input(made.campaignId))).rejects.toThrow(
-      'That campaign or Kith table is linked to another',
+      'That campaign or Kith.town table is linked to another',
     )
     expect(await linkOf(sql, made.tableId)).toBe('hollow-crown')
   })
@@ -303,7 +303,7 @@ describe('adopt', () => {
     const made = await alone(sql)
     const other = await provision(sql, world().rooms, { ...INPUT, kithCampaignId: 'k' })
     await expect(adopt(sql, input(made.campaignId))).rejects.toThrow(
-      'That campaign or Kith table is linked to another',
+      'That campaign or Kith.town table is linked to another',
     )
     expect(await linkOf(sql, made.tableId)).toBeNull()
     expect(await linkOf(sql, other.tableId)).toBe('k')
@@ -332,7 +332,9 @@ describe('adopt', () => {
     const gone = 'They no longer run that campaign, or it has no table'
     await expect(adopt(sql, { ...ok, discordId: '222222222222222222' })).rejects.toThrow(gone)
     await expect(adopt(sql, { ...ok, discordId: 'nope' })).rejects.toThrow('Not a Discord account')
-    await expect(adopt(sql, { ...ok, kithCampaignId: 'a b' })).rejects.toThrow('Not a Kith table')
+    await expect(adopt(sql, { ...ok, kithCampaignId: 'a b' })).rejects.toThrow(
+      /Not a Kith(\.town)? table/,
+    )
     await expect(adopt(sql, { ...ok, campaignId: '' })).rejects.toThrow('Not a campaign')
     await sql.run('update campaigns set deleted_at = 1')
     await expect(adopt(sql, ok)).rejects.toThrow(gone)

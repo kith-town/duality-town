@@ -51,7 +51,8 @@ async function kithCall(
     table?: ManagedTable | null
     errorMessage?: string
   }
-  if (!res.ok) throw new Error(said.errorMessage ?? `Kith could not be reached (${res.status})`)
+  if (!res.ok)
+    throw new Error(said.errorMessage ?? `Kith.town could not be reached (${res.status})`)
   return said.table ?? null
 }
 
@@ -192,13 +193,14 @@ function StopSign({ id, name }: { id: string; name: string }) {
         stop?: { posted: boolean; unconfirmed: boolean }
         errorMessage?: string
       }
-      if (!res.ok || !body.stop) throw new Error(body.errorMessage ?? 'Kith couldn’t be reached')
+      if (!res.ok || !body.stop)
+        throw new Error(body.errorMessage ?? 'Kith.town couldn’t be reached')
       setSaid({
         ok: true,
         text:
           body.stop.posted || body.stop.unconfirmed
             ? 'Sent. The table has been told, without your name. Take whatever time you need.'
-            : 'Sent. Kith will keep trying Discord, so please tell the table yourself too.',
+            : 'Sent. Kith.town will keep trying Discord, so please tell the table yourself too.',
       })
     } catch (e) {
       setSaid({ ok: false, text: (e as Error).message })
@@ -217,7 +219,7 @@ function StopSign({ id, name }: { id: string; name: string }) {
       <Confirm
         open={asking}
         heading="Press the stop sign?"
-        message={`Kith posts an alert in ${name}’s Discord without your name, and tells whoever runs the table it was you. You don’t have to say why.`}
+        message={`Kith.town posts an alert in ${name}’s Discord without your name, and tells whoever runs the table it was you. You don’t have to say why.`}
         confirmLabel="Yes, send it"
         cancelLabel="Not now"
         danger
@@ -268,7 +270,7 @@ export function KithLink({ info }: { info: TableInfo }) {
           inputMode="url"
           value={draft}
           placeholder="https://kith.town/table/campaign/…"
-          aria-label="Kith table"
+          aria-label="Kith Town table"
           onChange={(e) => setDraft(e.target.value)}
         />
         <Button native size="sm">
