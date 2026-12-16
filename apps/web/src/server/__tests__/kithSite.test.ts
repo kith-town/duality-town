@@ -293,7 +293,7 @@ describe('adopt', () => {
     const { sql } = world()
     const made = await provision(sql, world().rooms, INPUT)
     await expect(adopt(sql, input(made.campaignId))).rejects.toThrow(
-      'That campaign or Kith table is linked to another',
+      'That campaign or Kith.town table is linked to another',
     )
     expect(await linkOf(sql, made.tableId)).toBe('hollow-crown')
   })
@@ -303,7 +303,7 @@ describe('adopt', () => {
     const made = await alone(sql)
     const other = await provision(sql, world().rooms, { ...INPUT, kithCampaignId: 'k' })
     await expect(adopt(sql, input(made.campaignId))).rejects.toThrow(
-      'That campaign or Kith table is linked to another',
+      'That campaign or Kith.town table is linked to another',
     )
     expect(await linkOf(sql, made.tableId)).toBeNull()
     expect(await linkOf(sql, other.tableId)).toBe('k')
