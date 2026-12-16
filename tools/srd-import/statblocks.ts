@@ -70,7 +70,7 @@ export function parse(pages: readonly Line[][]): [Entity[], Entity[]] {
     const desc: Line[] = []
     while (
       k < ls.length &&
-      (ls[k] as Line).runs.filter((r) => strip(r.text)).every((r) => r.ital) &&
+      (ls[k] as Line).runs.filter((r) => strip(r.text)).every((r) => r.italic) &&
       !((ls[k] as Line).runs[0] as Run).bold
     ) {
       desc.push(ls[k] as Line)

@@ -92,7 +92,6 @@ const CHECKS: readonly CheckSpec[] = [
       'apps/web/src/campaigns/CampaignsApp.tsx': 886,
       'apps/web/src/campaigns/HomebrewView.tsx': 634,
       'apps/web/src/campaigns/LiveTable.tsx': 666,
-      'tools/srd-import/srdlib.ts': 720,
     },
     // About two thirds of the 164 files scanned when the gate landed: a catastrophe floor.
     floor: 100,

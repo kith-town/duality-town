@@ -1,11 +1,11 @@
 /**
- * Shared helpers: read the SRD PDF into styled lines and paragraphs, render Markdown.
+ * Shared helpers: group the SRD's styled lines into paragraphs, entities and Markdown.
  *
- * The PDF is read with MuPDF (`mupdf`, the engine PyMuPDF wraps), so its lines, spans and
- * boxes are the ones the layout rules below were written against.
+ * The kit reads the PDF (`kithtown/rules/pdf`, on MuPDF, the engine PyMuPDF wraps), so its
+ * lines, runs and boxes are the ones the layout rules below were written against.
  */
 import { readFileSync } from 'node:fs'
-import * as mupdf from 'mupdf'
+import { joinLines, readPdf, runsMarkdown } from 'kithtown/rules/pdf'
 
 // Python's whitespace (`str.isspace`, `re` `\s`): JavaScript's `\s` adds U+FEFF and lacks
 // U+001C-U+001F and U+0085.
@@ -46,61 +46,15 @@ export function isUpper(s: string): boolean {
 export function isLower(s: string): boolean {
   return [...s].some(cased) && [...s].every((c) => !cased(c) || c === c.toLowerCase())
 }
-/** Python's `round(x, 1)` for the sizes MuPDF gives (ties to even). */
-function round1(x: number): number {
-  const scaled = x * 10
-  const floor = Math.floor(scaled)
-  const diff = scaled - floor
-  const r = diff > 0.5 ? floor + 1 : diff < 0.5 ? floor : floor % 2 === 0 ? floor : floor + 1
-  return r / 10
-}
-
+// The font's private-use digits.
 const PUA: Record<number, string> = { 58687: '0' }
 for (let n = 1; n <= 9; n++) PUA[0xe540 + n] = String(n)
-const LIG: Record<string, string> = { ﬀ: 'ff', ﬁ: 'fi', ﬂ: 'fl', ﬃ: 'ffi', ﬄ: 'ffl' }
-const replaceLigatures = (t: string): string =>
-  Object.entries(LIG).reduce((text, [k, v]) => text.replaceAll(k, v), t)
-
-const VOCAB = new Map<string, number>()
-
-function buildVocab(doc: mupdf.Document): void {
-  VOCAB.clear()
-  for (let p = 0; p < doc.countPages(); p++) {
-    const t = replaceLigatures(
-      doc
-        .loadPage(p)
-        .toStructuredText('preserve-ligatures,preserve-whitespace,clip,use-cid-for-unknown-unicode')
-        .asText(),
-    )
-    for (const w of t.match(/[A-Za-z]+/g) ?? []) {
-      const k = w.toLowerCase()
-      VOCAB.set(k, (VOCAB.get(k) ?? 0) + 1)
-    }
-  }
-}
-
-function join(left: string, lig: string, right: string): string {
-  const word = (left + lig).toLowerCase()
-  if ((VOCAB.get(word) ?? 0) >= 2 && (VOCAB.get((left + lig + right).toLowerCase()) ?? 0) === 0)
-    return `${left + lig} ${right}`
-  return left + lig + right
-}
-
-export function clean(text: string): string {
-  let t = text.replaceAll('\t', ' ').replaceAll('\n', ' ').replaceAll('­', '')
-  t = [...t].map((c) => PUA[c.codePointAt(0) as number] ?? c).join('')
-  t = replaceLigatures(t)
-  // The PDF's ligatures extract as "Diffi  culty", "fl ying": rejoin them, but keep "off the".
-  return t.replace(/([A-Za-z]*?)(ffi|ffl|ff|fi|fl)( +)([a-z]+)/g, (_m, l, g, _s, r) =>
-    join(l, g, r),
-  )
-}
 
 export class Run {
   constructor(
     public text: string,
     public bold: boolean,
-    public ital: boolean,
+    public italic: boolean,
     public font: string,
     public size: number,
   ) {}
@@ -125,7 +79,7 @@ export class Line {
     if (this.md !== undefined) return 'TABLE'
     const r = this.runs.find((r) => strip(r.text)) ?? (this.runs[0] as Run)
     if (r.font.includes('Eveleth')) return `H${Math.trunc(r.size)}`
-    if (r.bold && r.size >= 10 && !r.ital) return `B${Math.trunc(r.size)}`
+    if (r.bold && r.size >= 10 && !r.italic) return `B${Math.trunc(r.size)}`
     return 'P'
   }
 }
@@ -133,158 +87,39 @@ export class Line {
 /** A heading kind's size: "H12" is 12. */
 export const level = (kind: string): number => Number(kind.slice(1))
 
-interface Span {
-  text: string
-  font: string
-  size: number
-  /** Colour, bidi level and whether raised above the line: PyMuPDF starts a span when one changes. */
-  style: string
-}
+const FOOTER = new RegExp(`^${S}*\\d+${S}*$`)
 
+/** The SRD's pages of styled lines, its running footer left out. */
 export function load(pdfPath: string): Line[][] {
-  const doc = mupdf.Document.openDocument(readFileSync(pdfPath), 'application/pdf')
-  buildVocab(doc)
-  const pages: Line[][] = []
-  for (let pno = 0; pno < doc.countPages(); pno++) {
-    const lines: Line[] = []
-    const text = doc
-      .loadPage(pno)
-      .toStructuredText(
-        'preserve-ligatures,preserve-whitespace,preserve-images,clip,use-cid-for-unknown-unicode',
-      )
-    let spans: Span[] = []
-    let box: number[] = []
-    let baseline: number | undefined
-    text.walk({
-      beginLine(bbox) {
-        spans = []
-        box = [...bbox]
-        baseline = undefined
-      },
-      onChar(c, origin, font, size, _quad, color, bidi) {
-        // PyMuPDF's font names drop the subset tag ("ABCDEF+").
-        const name = font.getName().replace(/^[A-Z]{6}\+/, '')
-        baseline ??= origin[1]
-        const raised = origin[1] < baseline - size * 0.1
-        const style = `${color.join(',')} ${bidi} ${raised}`
-        const last = spans.at(-1)
-        if (last && last.font === name && last.size === size && last.style === style) last.text += c
-        else spans.push({ text: c, font: name, size, style })
-      },
-      endLine() {
-        const runs: Run[] = []
-        for (const s of spans) {
-          const t = clean(s.text)
-          if (!t) continue
-          const f = s.font
-          runs.push(
-            new Run(
-              t,
-              f.includes('Bold') || f.includes('Black'),
-              f.includes('Italic'),
-              f,
-              round1(s.size),
-            ),
-          )
-        }
-        if (runs.length === 0 || !strip(runs.map((r) => r.text).join(''))) return
-        const [x0, y0, x1, y1] = box as [number, number, number, number]
-        const line = new Line(pno + 1, x0, y0, x1, y1, runs)
-        // running footer
-        if (
-          y0 > 745 &&
-          (new RegExp(`^${S}*\\d+${S}*$`).test(line.text) || line.text.includes('Daggerheart SRD'))
-        )
-          return
-        lines.push(line)
-      },
-    })
-    pages.push(lines)
-  }
-  return pages
+  return readPdf(readFileSync(pdfPath), {
+    chars: PUA,
+    bold: (f) => f.includes('Bold') || f.includes('Black'),
+    italic: (f) => f.includes('Italic'),
+    skip: (l) => {
+      const text = l.runs.map((r) => r.text).join('')
+      return l.y0 > 745 && (FOOTER.test(text) || text.includes('Daggerheart SRD'))
+    },
+  }).map((page) =>
+    page.map(
+      (l) =>
+        new Line(
+          l.page,
+          l.x0,
+          l.y0,
+          l.x1,
+          l.y1,
+          l.runs.map((r) => new Run(r.text, r.bold, r.italic, r.font, r.size)),
+        ),
+    ),
+  )
 }
 
-/** Mark the core of text, keeping its outer whitespace outside the marks. */
-function wrap(text: string, mark: string): string {
-  const core = strip(text)
-  if (!core || !mark) return text
-  const lead = text.slice(0, text.length - lstrip(text).length)
-  const trail = text.slice(rstrip(text).length)
-  return lead + mark + core + mark + trail
-}
-
-type Merged = [string, boolean, boolean]
-
-/**
- * Runs to Markdown with **bold** and *italic*, merging neighbours of one style.
- * Neighbours that share italic (or bold) nest inside one outer mark, so an italic run
- * against a bold-italic one gives "*a **b**:*", never the unclosable "***b****:*".
- */
-export function render(runs: readonly Run[]): string {
-  let merged: Merged[] = []
-  for (const r of runs) {
-    const last = merged.at(-1)
-    if (last && last[1] === r.bold && last[2] === r.ital) last[0] += r.text
-    else if (last && !strip(r.text)) last[0] += r.text
-    else merged.push([r.text, r.bold, r.ital])
-  }
-  for (const [k, m] of merged.entries()) {
-    // a mark around punctuation alone ("Fear*.*") cannot open: leave the punctuation plain
-    if (strip(m[0]) && !/[\p{L}\p{N}_]/u.test(m[0])) {
-      m[1] = false
-      m[2] = false
-    }
-    // "**weapon.**Then": the PDF drops the space after a styled sentence end, and a mark
-    // closing after punctuation must be followed by a space or punctuation to close
-    const next = merged[k + 1]
-    if ((m[1] || m[2]) && next && /[.,;:!?]$/.test(m[0]) && /^[\p{L}\p{N}_]/u.test(next[0]))
-      m[0] += ' '
-  }
-  // re-merge neighbours made one style by the punctuation rule
-  const flat: Merged[] = []
-  for (const m of merged) {
-    const last = flat.at(-1)
-    if (last && last[1] === m[1] && last[2] === m[2]) last[0] += m[0]
-    else flat.push(m)
-  }
-  merged = flat
-  let out = ''
-  let k = 0
-  while (k < merged.length) {
-    const [text, b, i] = merged[k] as Merged
-    if (!strip(text)) {
-      out += text
-      k++
-      continue
-    }
-    // the outer style: italic if this run is italic, else bold
-    const [attr, outer, inner] = i ? [2, '*', '**'] : b ? [1, '**', '*'] : [0, '', '']
-    let j = k + 1
-    if (attr) while (j < merged.length && (merged[j] as Merged)[attr]) j++
-    const span = merged.slice(k, j)
-    if (span.length === 1) out += wrap(text, b && i ? '***' : outer)
-    else {
-      const other = 3 - attr // the attribute not shared by the span
-      const body = span.map((m) => wrap(m[0], m[other] ? inner : '')).join('')
-      out += wrap(body, outer)
-    }
-    k = j
-  }
-  return strip(out.replace(/[ \u00a0]+/g, ' '))
-}
+/** Runs to Markdown with **bold** and *italic*. */
+export const render = (runs: readonly Run[]): string => runsMarkdown(runs)
 
 /** Lines of one paragraph to one run list; a hyphen at a line end joins without a space. */
 export function joinRuns(lines: readonly Line[]): Run[] {
-  const runs: Run[] = []
-  for (const [k, l] of lines.entries()) {
-    const prev = runs.at(-1)
-    if (k && prev) {
-      if (/[-—–/]$/.test(rstrip(prev.text))) prev.text = rstrip(prev.text)
-      else if (!prev.text.endsWith(' ')) prev.text += ' '
-    }
-    runs.push(...l.runs.map((r) => new Run(r.text, r.bold, r.ital, r.font, r.size)))
-  }
-  return runs
+  return joinLines(lines).map((r) => new Run(r.text, r.bold, r.italic, r.font, r.size))
 }
 
 export const BULLET: RegExp = new RegExp(`^${S}*[•◦▪●→]${S}*`)
@@ -292,10 +127,10 @@ export const BULLET: RegExp = new RegExp(`^${S}*[•◦▪●→]${S}*`)
 /** A paragraph that opens with a bold-italic label ("Name:" or "Name - Kind:"). */
 export function isLabelStart(line: Line): boolean {
   const r = line.runs.find((r) => strip(r.text))
-  return !!(r?.bold && r.ital)
+  return !!(r?.bold && r.italic)
 }
 
-const allItal = (l: Line): boolean => l.runs.filter((r) => strip(r.text)).every((r) => r.ital)
+const allItal = (l: Line): boolean => l.runs.filter((r) => strip(r.text)).every((r) => r.italic)
 const endsWith = (s: string, ends: readonly string[]): boolean => ends.some((e) => s.endsWith(e))
 
 /**
@@ -455,12 +290,12 @@ export function splitLabel(runs: readonly Run[]): [string, Run[]] {
   let i = 0
   while (
     i < runs.length &&
-    (((runs[i] as Run).bold && (runs[i] as Run).ital) || (label && !strip((runs[i] as Run).text)))
+    (((runs[i] as Run).bold && (runs[i] as Run).italic) || (label && !strip((runs[i] as Run).text)))
   ) {
     label += (runs[i] as Run).text
     i++
   }
-  const rest = runs.slice(i).map((r) => new Run(r.text, r.bold, r.ital, r.font, r.size))
+  const rest = runs.slice(i).map((r) => new Run(r.text, r.bold, r.italic, r.font, r.size))
   const first = rest[0]
   if (
     label &&
@@ -576,7 +411,7 @@ export function richMd(lines: readonly Line[], lvl = 3): string {
     if (
       (l.kind.startsWith('H') ||
         l.kind.startsWith('B') ||
-        (first.size >= 10 && !first.ital && isUpper(t))) &&
+        (first.size >= 10 && !first.italic && isUpper(t))) &&
       !isLabelStart(l) &&
       !t.slice(0, -1).includes(':')
     ) {
