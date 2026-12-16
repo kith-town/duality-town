@@ -4,7 +4,8 @@
  * /bot/privacy/). Keep it true to the code: builder/store.ts and
  * campaigns/store.ts (what stays in the browser), server/auth (the session
  * cookie), apps/web/migrations (what an account holds), server/portraits.ts
- * (artwork in R2), lib/observability.ts (error reports).
+ * (artwork in R2), lib/observability.ts (error reports), worker.ts (page counts,
+ * kithtown/worker/usage).
  */
 import LegalDoc from '../components/LegalDoc.astro'
 import { CONTACT } from '../lib/botLegal'
@@ -12,15 +13,16 @@ import { CONTACT } from '../lib/botLegal'
 <LegalDoc site title="Privacy Policy" description="What Duality.town stores, where, and how to take it back: the reference, the Builder, Campaigns and Discord sign-in.">
   <p>
     <strong>Short version:</strong> reading the reference stores nothing about you. Characters and
-    campaigns stay in your browser until you sign in with Discord to keep them on every device. There
-    are no ads, no analytics trackers of our own and no third-party cookies, and nothing is sold or
-    shared.
+    campaigns stay in your browser until you sign in with Discord to keep them on every device. We
+    count page views anonymously, with no cookie and nothing that names you. There are no ads, no
+    third-party trackers and no third-party cookies, and nothing is sold or shared.
   </p>
 
   <h2>Without an account</h2>
   <ul>
     <li>
-      <strong>Reading the reference and the rules</strong> sends nothing but the page request.
+      <strong>Reading the reference and the rules</strong> sends nothing but the page request and an
+      anonymous page count (below).
     </li>
     <li>
       <strong>The Builder and Campaigns</strong> save your characters, campaigns and the artwork you pick
@@ -60,6 +62,13 @@ import { CONTACT } from '../lib/botLegal'
     find and fix bugs.
   </p>
 
+  <h2>Page counts</h2>
+  <p>
+    Each page you open adds one to a count of views for that page, so we can see what gets used. The
+    count holds the page’s address, with the Builder and Campaigns counted only as “Builder” and
+    “Campaigns” so no character, campaign or table ID is kept, and nothing else: no cookie, no IP address, no account and no browser details. Nothing is counted if your
+    browser sends Global Privacy Control or Do Not Track.
+  </p>
   <h2>Feedback</h2>
   <p>
     A note you send with <a href="/feedback/">Suggest or report</a> waits in our database with your
@@ -71,8 +80,8 @@ import { CONTACT } from '../lib/botLegal'
   <h2>Who handles it</h2>
   <ul>
     <li>
-      <strong>Cloudflare</strong> hosts the site and stores accounts, characters and campaigns (in D1)
-      and uploaded artwork (in R2).
+      <strong>Cloudflare</strong> hosts the site and stores accounts, characters and campaigns (in D1),
+      uploaded artwork (in R2) and the page counts (in Analytics Engine).
     </li>
     <li>
       <strong>Discord</strong> signs you in, under its own Privacy Policy.
