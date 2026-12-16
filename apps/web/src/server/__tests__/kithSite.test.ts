@@ -437,6 +437,8 @@ describe('seat', () => {
     expect(
       await sql.first('select 1 from accounts where discord_id = ?', PLAYER.discordId),
     ).toBeNull()
+    const gm = await seat(sql, rooms, { ...PLAYER, discordId: INPUT.discordId })
+    expect(gm.url).toBe(`https://duality.town/campaigns/g/${gm.campaignId}/`)
     await expect(seat(sql, rooms, PLAYER)).rejects.toBeInstanceOf(ProvisionRefusal)
     await sql.run('update campaigns set deleted_at = 1 where id = ?', made.campaignId)
     await expect(seat(sql, rooms, PLAYER)).rejects.toThrow(none)

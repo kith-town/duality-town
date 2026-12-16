@@ -358,7 +358,8 @@ export async function seat(
     discordId,
     table.id,
   )
-  if ((room?.n ?? 0) >= MAX_SEATS && !room?.mine)
+  // The GM (checked above to own it) never takes a seat, full or not.
+  if ((room?.n ?? 0) >= MAX_SEATS && !room?.mine && discordId !== raw.gm)
     throw new ProvisionRefusal(`A table seats ${MAX_SEATS} players at most`)
   const input = provisionInput({ ...raw, discordId, kithCampaignId, campaignName: '-' })
   const accountId = await accountOf(sql, input, now)
