@@ -4,7 +4,7 @@ import '../../styles/party-card.css'
 import '../../campaigns/campaigns.css'
 import '../../campaigns/print.css'
 import '../../styles/touch.css'
-import CampaignsApp from '../../campaigns/CampaignsApp'
+import CampaignsPage from '../../campaigns/CampaignsPage'
 import Base from '../../layouts/Base.astro'
 ---
 <Base
@@ -12,10 +12,10 @@ import Base from '../../layouts/Base.astro'
   title="Campaigns"
   description="Run a Daggerheart™ Compatible campaign: party, Fear, countdowns, NPCs, sessions and an encounter builder using the System Reference Document 2.0's Battle Points."
 >
-  <CampaignsApp client:only="react">
+  <CampaignsPage client:only="react">
     <div slot="fallback" class="island-wait">
       <p class="muted js-only">Loading campaigns…</p>
       <noscript><p>Campaigns runs in your browser and needs JavaScript. The <a href="/">reference</a> works without it.</p></noscript>
     </div>
-  </CampaignsApp>
+  </CampaignsPage>
 </Base>

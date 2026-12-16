@@ -45,5 +45,10 @@
     "rules:extract": "kithtown rules extract",
     "rules:find": "kithtown rules find --rules-repo=dh-rules --limit=0",
     "reference:import": "bun tools/srd-import/normalize.ts ../dh-rules/srd/DH_SRD_2_2026_08_25.pdf packages/daggerheart-reference/data && biome format --write packages/daggerheart-reference/data"
+  },
+  "overrides": {
+    "@discord/embedded-app-sdk": {
+      "zod": "4.6.6"
+    }
   }
 }

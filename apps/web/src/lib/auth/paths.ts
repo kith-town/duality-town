@@ -22,6 +22,11 @@ export const AUTH_PATHS = {
    * lands on `to` signed in. This site only takes; Kith alone gives.
    */
   handOff: '/auth/hand-off/',
+  /**
+   * The Discord Activity's sign-in (`kithtown/worker/auth` `activity`): `GET` the
+   * client id the Embedded App SDK starts with, `POST {code}` for the session.
+   */
+  activity: '/auth/activity/',
 } as const
 
 /** Kith, where this site's accounts sign in (`handOff`), and its hand-off address. */

@@ -72,6 +72,8 @@ function authOf(deps: AuthDeps): Auth {
       return null
     },
     exportAccount: (who) => exportSavedRows(deps.sql, who),
+    // The Discord Activity signs in with the SDK's code (`campaigns/activity/`).
+    activity: true,
   })
 }
 
