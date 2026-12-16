@@ -35,7 +35,7 @@ export async function exportSavedRows(
   who: { accountId: string; discordId: string },
 ): Promise<Record<string, unknown>> {
   const { accountId, discordId } = who
-  const [characters, campaigns, shared, tables, seats, channels, feedback, offKith] =
+  const [characters, campaigns, shared, tables, seats, channels, feedback, offKith, hidden, asks] =
     await Promise.all([
       sql.all<Saved>(
         'select id, body, updated_at, deleted_at from characters where account_id = ? order by id',
@@ -88,6 +88,17 @@ export async function exportSavedRows(
         'select campaign_id, kith_campaign_id, off_at from kith_off where account_id = ? order by campaign_id',
         accountId,
       ),
+      sql.all<{ campaign_id: string; hidden_at: number }>(
+        'select campaign_id, hidden_at from kith_hidden where account_id = ? order by campaign_id',
+        accountId,
+      ),
+      sql.all<{ table_id: string; kith_campaign_id: string; answered_at: number }>(
+        `select table_id, kith_campaign_id, answered_at from kith_seat_asks
+         where account_id = ? or table_id in (select id from live_tables where owner_id = ?)
+         order by table_id, kith_campaign_id`,
+        accountId,
+        accountId,
+      ),
     ])
   return {
     characters: characters.map(savedOf),
@@ -116,6 +127,15 @@ export async function exportSavedRows(
       campaignId: o.campaign_id,
       kithCampaignId: o.kith_campaign_id,
       offAt: o.off_at,
+    })),
+    campaignsKithSectionHidden: hidden.map((h) => ({
+      campaignId: h.campaign_id,
+      hiddenAt: h.hidden_at,
+    })),
+    kithSeatAnswers: asks.map((a) => ({
+      tableId: a.table_id,
+      kithCampaignId: a.kith_campaign_id,
+      answeredAt: a.answered_at,
     })),
     feedback: feedback.map((f) => ({
       kind: f.kind,

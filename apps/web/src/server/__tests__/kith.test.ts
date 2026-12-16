@@ -143,6 +143,18 @@ function fakeKith() {
   return { binding, state }
 }
 
+/** A table its GM took off Kith.town before that was retired: its row kept, its link gone. */
+function takenOffBefore(sql: ReturnType<typeof testSql>, id: string) {
+  sql.sqlite
+    .query(
+      `insert into kith_off (account_id, campaign_id, kith_campaign_id, off_at)
+       select owner_id, campaign_id, nullif(coalesce(kith_campaign_id, kith_asked_id), ''), 1
+       from live_tables where id = ?`,
+    )
+    .run(id)
+  sql.sqlite.query('update live_tables set kith_campaign_id = null where id = ?').run(id)
+}
+
 const rooms: TableRooms = () =>
   new Proxy({}, { get: () => async () => undefined }) as ReturnType<TableRooms>
 
@@ -511,7 +523,7 @@ describe('a table made here runs on Kith.town on its own', () => {
     expect(kith.state.asked).toHaveLength(1)
     sql.sqlite.query('update live_tables set kith_campaign_id = null').run()
     // Taken off before Kith linked it: the Kith table it asked for is named, so provisioning it is refused.
-    await call(boss, 'PUT', `${t.id}/kith/`, { link: null, off: true })
+    takenOffBefore(sql, t.id)
     expect(sql.sqlite.query('select kith_campaign_id from kith_off').get()).toEqual({
       kith_campaign_id: 'c1',
     })
@@ -520,12 +532,26 @@ describe('a table made here runs on Kith.town on its own', () => {
     expect(kith.state.asked).toHaveLength(1)
   })
 
-  it('its GM takes it off Kith.town for good: nothing links it again', async () => {
+  it('its GM can no longer take it off Kith.town, only hide its section', async () => {
     const { call, table } = world()
     const t = await table()
     await call(GM, 'PUT', `${t.id}/kith/`, { link: 'c1' })
-    const off = (await call(GM, 'PUT', `${t.id}/kith/`, { link: null, off: true })).json()
-    expect((await off) as unknown).toEqual({ table: null, off: true })
+    const off = await call(GM, 'PUT', `${t.id}/kith/`, { link: null, off: true })
+    expect(off.status).toBe(409)
+    expect(((await off.json()) as { errorMessage: string }).errorMessage).toBe(
+      KITH_REFUSALS.cantTakeOff,
+    )
+    const seen = (await (await call(GM, 'GET', `${t.id}/kith/`)).json()) as {
+      table: { name: string } | null
+    }
+    expect(seen.table?.name).toBe('The Hollow Crown')
+  })
+
+  it('a table its GM took off Kith.town before stays off: nothing links it again', async () => {
+    const { call, table, sql } = world()
+    const t = await table()
+    await call(GM, 'PUT', `${t.id}/kith/`, { link: 'c1' })
+    takenOffBefore(sql, t.id)
     expect((await (await call(GM, 'GET', `${t.id}/kith/`)).json()) as unknown).toEqual({
       table: null,
       off: true,

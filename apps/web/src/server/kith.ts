@@ -57,6 +57,8 @@ export const KITH_REFUSALS = {
   notLinked: 'This table is not linked to a Kith.town table',
   notNext: 'That is not the Kith.town table’s next session',
   off: 'Its GM took this table off Kith.town for good',
+  cantTakeOff:
+    'A table can’t be taken off Kith.town, which keeps every campaign. Its GM can hide its Kith.town section instead',
   stopUnreachable:
     'Kith.town couldn’t take the stop sign just now. Please tell the table yourself, out loud or in Discord',
 } as const
@@ -304,23 +306,9 @@ export async function handleKith(
     if (b === null || (b.link !== null && typeof b.link !== 'string'))
       return json({ errorMessage: KITH_REFUSALS.notALink }, 400)
     const link = typeof b.link === 'string' ? b.link.trim() : ''
-    if (link === '' && b.off === true) {
-      // Linked or not yet (Kith links it once its GM signs in there), it stays off.
-      await sql.run(
-        // Kith's table read now, not from the row read earlier: a setup finishing meanwhile counts.
-        `insert into kith_off (account_id, campaign_id, kith_campaign_id, off_at)
-         select ?, ?, nullif(coalesce(kith_campaign_id, kith_asked_id), ''), ? from live_tables
-         where id = ?
-         on conflict (account_id, campaign_id) do update set off_at = excluded.off_at,
-           kith_campaign_id = coalesce(excluded.kith_campaign_id, kith_off.kith_campaign_id)`,
-        row.owner_id,
-        row.campaign_id,
-        Date.now(),
-        row.id,
-      )
-      await sql.run('update live_tables set kith_campaign_id = null where id = ?', row.id)
-      return json({ table: null, off: true })
-    }
+    // A GM can't take a table off Kith.town any more (Jrvs, Dec 16: every campaign is kept
+    // there), only hide its section (`hide/`). Tables taken off before stay off.
+    if (link === '' && b.off === true) return json({ errorMessage: KITH_REFUSALS.cantTakeOff }, 409)
     // A blank link alone (a page open from before) only unlinks, as it did; the table is
     // not asked onto Kith.town again while it stands (`kith_asked_id` keeps what it had).
     if (link === '') {

@@ -19,7 +19,7 @@ its own seats.
   is kept there); they can only hide its section from every page here and show it again (`PUT
   /api/tables/<id>/kith/hide/` `{ hidden }`, a `kith_hidden` row by GM and campaign,
   `migrations/0014_kith_hidden.sql`). Tables taken off before (`PUT /api/tables/<id>/kith/`
-  `{ link: null, off: true }`, no longer offered on the page), linked or not yet, keep a
+  `{ link: null, off: true }`, now refused), linked or not yet, keep a
   `kith_off` row (`migrations/0012_kith_off.sql`, by GM and campaign, so a table made again stays
   off) then refuses `adopt`, `provision` for the Kith
   table it had, and a hand link. A blank link alone, from a page open from before, only unlinks: while that table stands it
