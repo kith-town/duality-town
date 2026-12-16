@@ -29,6 +29,14 @@ export default defineConfig({
   // Pages prerender under Node, not workerd: the kit's elements (kithtown/ui)
   // render on the server with @lit-labs/ssr, whose DOM shim is Node's.
   adapter: cloudflare({ prerenderEnvironment: 'node' }),
+  // `astro dev` pre-bundles every dependency it finds under src/, tests and
+  // the build-only preview renderer included. Two of those can't bundle: the
+  // kit's test database (bun:sqlite) and resvg's native binary, so leave them out.
+  vite: {
+    optimizeDeps: {
+      exclude: ['kithtown/worker/d1/testing', 'kithtown/astro/og', '@resvg/resvg-js'],
+    },
+  },
   integrations: [
     react(),
     kithtown({
