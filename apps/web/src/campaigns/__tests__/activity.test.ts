@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { mappingProblems } from 'kithtown/worker/activity/mappings'
-import { activityLinkTarget, SITE_ORIGIN } from '../activity/frame'
+import { activityLaunch, activityLinkTarget, SITE_ORIGIN } from '../activity/frame'
 import { ACTIVITY_MAPPINGS } from '../activity/mappings'
 
 const FRAME = `https://${ACTIVITY_MAPPINGS.clientId}.discordsays.com`
@@ -34,5 +34,46 @@ describe('the Discord Activity', () => {
       kind: 'outside',
       url: 'https://www.daggerheart.com/',
     })
+  })
+})
+
+describe('the launch, across a reload inside the frame', () => {
+  const memory = () => {
+    const kept = new Map<string, string>()
+    return {
+      getItem: (key: string) => kept.get(key) ?? null,
+      setItem: (key: string, value: string) => void kept.set(key, value),
+    }
+  }
+  const at = (hostname: string, pathname: string, search = '') => ({
+    hostname,
+    pathname,
+    search,
+    hash: '',
+  })
+  const FRAME_HOST = `${ACTIVITY_MAPPINGS.clientId}.discordsays.com`
+
+  test("Discord's launch is read from the address and kept", () => {
+    const storage = memory()
+    const moved: string[] = []
+    const launch = activityLaunch(
+      at(FRAME_HOST, '/', '?frame_id=f&instance_id=i'),
+      storage,
+      (url) => void moved.push(url),
+    )
+    expect(launch).toEqual({ frameId: 'f', instanceId: 'i' })
+    expect(moved).toEqual([])
+    // Reloaded on a page of the app, the launch comes back onto the address.
+    const again = activityLaunch(at(FRAME_HOST, '/campaigns/g/x/'), storage, (url) =>
+      moved.push(url),
+    )
+    expect(again).toEqual({ frameId: 'f', instanceId: 'i' })
+    expect(moved).toEqual(['/campaigns/g/x/?frame_id=f&instance_id=i'])
+  })
+
+  test('the site itself is never the Activity', () => {
+    const storage = memory()
+    storage.setItem('dt.activity.launch', '?frame_id=f&instance_id=i')
+    expect(activityLaunch(at('duality.town', '/campaigns/'), storage, () => undefined)).toBe(null)
   })
 })

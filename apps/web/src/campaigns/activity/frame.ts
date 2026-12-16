@@ -7,11 +7,41 @@
  * browser, outside Discord, since loading a page would end the Activity.
  */
 
-import type { ActivityLinkTarget } from 'kithtown/worker/activity/browser'
-import { activityLinkTarget as kitLinkTarget } from 'kithtown/worker/activity/browser'
+import type { ActivityLaunch, ActivityLinkTarget } from 'kithtown/worker/activity/browser'
+import {
+  inActivityFrame,
+  activityLinkTarget as kitLinkTarget,
+  launchOf,
+} from 'kithtown/worker/activity/browser'
 import { appBase } from '../../lib/router'
 
-export { inActivityFrame, launchOf } from 'kithtown/worker/activity/browser'
+export { inActivityFrame, launchOf }
+
+/** Where the frame keeps its launch, for a reload inside Discord. */
+const LAUNCH_KEY = 'dt.activity.launch'
+
+/**
+ * Discord's launch of this page as the Activity, or `null` on the site. The
+ * app moves the address off the launch once signed in, so a reload inside
+ * Discord's frame reads the launch the frame kept (`sessionStorage`, one per
+ * frame) and puts it back on the address, where the SDK reads it.
+ */
+export function activityLaunch(
+  location: Pick<Location, 'hostname' | 'pathname' | 'search' | 'hash'>,
+  storage: Pick<Storage, 'getItem' | 'setItem'>,
+  replace: (url: string) => void,
+): ActivityLaunch | null {
+  const launch = launchOf(location.search)
+  if (launch !== null) {
+    storage.setItem(LAUNCH_KEY, location.search)
+    return launch
+  }
+  if (!inActivityFrame(location.hostname)) return null
+  const kept = storage.getItem(LAUNCH_KEY)
+  const again = kept === null ? null : launchOf(kept)
+  if (again !== null && kept !== null) replace(`${location.pathname}${kept}${location.hash}`)
+  return again
+}
 
 /** The site's own address, where a link leaving the frame opens. */
 export const SITE_ORIGIN = 'https://duality.town'
