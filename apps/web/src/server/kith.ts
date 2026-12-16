@@ -43,6 +43,7 @@ import {
 } from 'kithtown/worker/kith'
 import { type Identity, json } from './auth/index'
 import type { Sql } from './db'
+import { tableFor } from './kithTable'
 
 /** What linking, or answering, refuses with. */
 export const KITH_REFUSALS = {
@@ -235,8 +236,13 @@ export async function handleKith(
   if (!rights.isGm && !rights.seated) return json({ errorMessage: 'No such table' }, 404)
 
   if (sub === undefined && method === 'GET') {
-    const table = await read(row, me, kith)
+    let table = await read(row, me, kith)
     if (rights.isGm) await bindKithChannel(sql, row, table)
+    // A player seated here whom Kith.town won't show the table to yet (they joined before a
+    // seat here was a seat there, or that seat missed): seated there now, so the section
+    // shows for every player as for the GM, then read again.
+    else if (table === null && (await seatOnKith(kith, sql, me, row)))
+      table = await read(row, me, kith)
     return json(table === null && (await offKith(sql, row)) ? { table, off: true } : { table })
   }
 
@@ -347,4 +353,29 @@ export async function handleKith(
     }
   }
   return null
+}
+
+/**
+ * A player who joined by the GM's link here takes their seat at the linked
+ * Kith table too (ADR-006); whether Kith seated them. Best effort: Kith slow,
+ * down or refusing never undoes the seat here, and a player with no Discord
+ * is not sent. Only from the table Kith reads (`KithSite.seated` answers for
+ * it), since Kith checks the seat there before it seats them.
+ */
+export async function seatOnKith(
+  kith: KithBinding | undefined,
+  sql: Sql,
+  me: Identity,
+  row: KithRow,
+): Promise<boolean> {
+  const kithCampaignId = row.kith_campaign_id
+  if (!kith || !kithCampaignId || !isDiscordId(me.discordId)) return false
+  try {
+    if ((await tableFor(sql, kithCampaignId))?.id !== row.id) return false
+    await siteGateway(kith, me.discordId).seat(kithCampaignId)
+    return true
+  } catch (error) {
+    console.warn('[tables] Kith seat failed', kithCampaignId, error)
+    return false
+  }
 }
