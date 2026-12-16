@@ -432,6 +432,16 @@ export async function seat(
       )
     throw error
   }
+  // Taken off here while the room was seating them: the room follows.
+  const still = await sql.first(
+    'select 1 from table_seats where table_id = ? and account_id = ?',
+    table.id,
+    accountId,
+  )
+  if (still === null) {
+    await rooms(table.id).unseat(accountId)
+    throw new ProvisionRefusal('The GM took them off that table here')
+  }
   return answer
 }
 
