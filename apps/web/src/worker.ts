@@ -4,7 +4,8 @@
  * what a Worker exports beside its `fetch`, the live tables' rooms
  * (docs/adr/004-live-table.md), and serves a table's socket ahead of Astro, so
  * the room's `101` answer reaches the browser as the room made it. The
- * browser's error reports are answered here too (`kithtown/worker/errors`), and every address inside
+ * browser's error reports are answered here too (`kithtown/worker/errors`), and its page counts
+ * (`kithtown/worker/usage`: no cookie, no address, no account), and every address inside
  * the two apps gets its app's page with its own preview (`server/appPage.ts`). Its Cron
  * Trigger backs up every table's room to R2 each night (`server/table/backup.ts`)
  * and files waiting feedback as GitHub issues each hour (`server/feedback.ts`).
@@ -18,6 +19,7 @@ import type { Account, Binding, BotFeedback, BotStore, Save, Saved } from 'disco
 import { ERROR_REPORT_PATH, handleErrorReport } from 'kithtown/worker/errors'
 import type { FeedbackRefusal } from 'kithtown/worker/feedback'
 import { type KithSiteAnswer as Answer, kithSiteAnswer } from 'kithtown/worker/kith'
+import { handleUsage, USAGE_PATH } from 'kithtown/worker/usage'
 import { appPage } from './server/appPage'
 import { identityOf } from './server/auth/index'
 import { botStore } from './server/botStore'
@@ -36,6 +38,7 @@ import {
 import { backUpTables } from './server/table/backup'
 import { dumpTable, tableRooms } from './server/table/rooms'
 import { socketTableId, tableSocket } from './server/tables'
+import { usageRoute } from './server/usageRoute'
 
 export { TableRoom } from './server/table/durable'
 
@@ -135,6 +138,7 @@ export default {
     // The browser's error reports (src/lib/observability.ts), ahead of Astro.
     if (pathname === ERROR_REPORT_PATH)
       return handleErrorReport(request, { app: 'web', limiter: env.ERROR_REPORT_LIMIT })
+    if (pathname === USAGE_PATH) return countView(request, env)
     const id = socketTableId(pathname)
     if (id !== null) {
       const sql = d1Sql(env.SHARED)
@@ -174,4 +178,16 @@ export default {
     if (env.ARCHIVE === undefined) return
     await backUpTables(d1Sql(env.SHARED), env.ARCHIVE, dumpTable, controller.scheduledTime)
   },
+}
+
+/**
+ * A page view (`kithtown/worker/usage`), at most 120 a minute per address
+ * (`USAGE_LIMIT`) so a script cannot flood the counts. Over the limit it is
+ * dropped quietly: the browser has nothing to retry.
+ */
+async function countView(request: Request, env: Env): Promise<Response> {
+  const key = request.headers.get('cf-connecting-ip') ?? 'unknown'
+  if (env.USAGE_LIMIT && !(await env.USAGE_LIMIT.limit({ key })).success)
+    return new Response(null, { status: 204 })
+  return handleUsage(request, env.USAGE, { site: 'duality.town', route: usageRoute })
 }

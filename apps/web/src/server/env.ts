@@ -1,6 +1,7 @@
 /** The Worker's bindings and secrets (`wrangler.jsonc`), as the server routes read them. */
 import type { KithBinding } from 'kithtown/client'
 import type { RateLimiter } from 'kithtown/worker/errors'
+import type { UsageDataset } from 'kithtown/worker/usage'
 
 export type Env = {
   /** The site's static files (`wrangler.jsonc`'s `assets`). */
@@ -24,6 +25,10 @@ export type Env = {
   GITHUB_FEEDBACK_TOKEN?: string
   /** Rate limit on the browser's error reports, per address (`kithtown/worker/errors`). */
   ERROR_REPORT_LIMIT?: RateLimiter
+  /** Anonymous page counts, an Analytics Engine dataset (`kithtown/worker/usage`). Unset, nothing is counted. */
+  USAGE?: UsageDataset
+  /** Rate limit on page counts, per address (`worker.ts`). Unset, there is none. */
+  USAGE_LIMIT?: RateLimiter
   /**
    * Kith's gateway (`wrangler.jsonc`, docs/adr/006-kith-managed-tables.md): the
    * Kith table a live table is linked to. Unset, no table shows one.

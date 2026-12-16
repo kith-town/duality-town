@@ -36,12 +36,22 @@
   // Issues' stacks point at the source, not the bundle.
   "upload_source_maps": true,
 
+  // USAGE: anonymous page counts (kithtown/worker/usage): a site, an event and
+  // a route with ids taken out, nothing about the person. Read in the dashboard.
+  "analytics_engine_datasets": [{ "binding": "USAGE", "dataset": "duality_town_usage" }],
+
   // ERROR_REPORT_LIMIT: at most 30 browser error reports a minute per address.
   "ratelimits": [
     {
       "name": "ERROR_REPORT_LIMIT",
       "namespace_id": "1001",
       "simple": { "limit": 30, "period": 60 }
+    },
+    // USAGE_LIMIT: at most 120 page counts a minute per address.
+    {
+      "name": "USAGE_LIMIT",
+      "namespace_id": "1101",
+      "simple": { "limit": 120, "period": 60 }
     }
   ],
 

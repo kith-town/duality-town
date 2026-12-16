@@ -8,14 +8,16 @@ interface Props {
   description: string
   /** The whole site's page, not the Discord bot's. */
   site?: boolean
+  /** The page's own last-updated date, where it differs from the bot pages' `LAST_UPDATED`. */
+  updated?: string
 }
-const { title, description, site = false } = Astro.props
+const { title, description, site = false, updated = LAST_UPDATED } = Astro.props
 ---
 <Base title={site ? title : `Discord bot ${title}`} description={description}>
   <header class="page-head">
     <nav class="crumbs"><a href="/">Reference</a>{!site && <> / <a href="/bot/">Discord bot</a></>}</nav>
     <h1>{title}</h1>
-    <p class="legal-updated">{site ? 'Duality.town' : 'Duality.town Discord bot'} · Last updated {LAST_UPDATED}</p>
+    <p class="legal-updated">{site ? 'Duality.town' : 'Duality.town Discord bot'} · Last updated {updated}</p>
   </header>
   <article class="legal">
     <slot />
