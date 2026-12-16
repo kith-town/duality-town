@@ -40,6 +40,8 @@ export default defineConfig({
       sitemap: { exclude: [...ALIASES, '/embed/*'] },
       // The Kith.town baseline response headers, in front of public/_headers.
       headers: true,
+      // The build must carry its 404 page (404.html), the file a miss is answered with.
+      refuse: { notFound: true },
     }),
   ],
 })
