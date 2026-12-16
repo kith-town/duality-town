@@ -12,6 +12,9 @@
  *     `off: true` and no link, the GM takes it off Kith.town for good (`kith_off`):
  *     nothing links it again. A new table gets its Kith.town side on its own
  *     (`setUpOnKith`), so the page itself links nothing by hand.
+ *   - `PUT /api/tables/<id>/kith/hide/` `{ hidden }` → the GM hides the table's
+ *     Kith.town section from every page here (`kith_hidden`), or shows it again;
+ *     the table stays run on Kith.town. Hidden, `GET` answers `{ table: null, hidden: true }`.
  *   - `PUT /api/tables/<id>/kith/answer/` `{ sessionId, intent }` → in, maybe or
  *     out for the Kith table's next session; answers the table again.
  *
@@ -118,6 +121,20 @@ export async function bindKithChannel(
 }
 
 /** Whether its GM took live table `row`'s campaign off Kith.town for good (`kith_off`). */
+/** Whether the table's GM hid its Kith.town section (`kith_hidden`); it stays run there. */
+async function kithHidden(
+  sql: Sql,
+  row: { owner_id: string; campaign_id: string },
+): Promise<boolean> {
+  return (
+    (await sql.first(
+      'select 1 as hidden from kith_hidden where account_id = ? and campaign_id = ?',
+      row.owner_id,
+      row.campaign_id,
+    )) !== null
+  )
+}
+
 export async function offKith(
   sql: Sql,
   row: { owner_id: string; campaign_id: string },
@@ -259,6 +276,8 @@ export async function handleKith(
   if (!rights.isGm && !rights.seated) return json({ errorMessage: 'No such table' }, 404)
 
   if (sub === undefined && method === 'GET') {
+    // Hidden by its GM: nobody's page asks Kith.town for it.
+    if (await kithHidden(sql, row)) return json({ table: null, hidden: true })
     const noted = kith && notingHidden(kith)
     let table = await read(row, me, noted?.binding)
     if (rights.isGm) await bindKithChannel(sql, row, table)
@@ -327,6 +346,30 @@ export async function handleKith(
     if (await offKith(sql, row)) return json({ errorMessage: KITH_REFUSALS.off }, 409)
     await bindKithChannel(sql, row, table)
     return json({ table })
+  }
+
+  if (sub === 'hide' && method === 'PUT') {
+    if (!rights.isGm) return json({ errorMessage: 'Only the GM can do that' }, 403)
+    const b = await body(request)
+    if (b === null || typeof b.hidden !== 'boolean')
+      return json({ errorMessage: 'Say whether to hide it' }, 400)
+    if (b.hidden)
+      await sql.run(
+        `insert into kith_hidden (account_id, campaign_id, hidden_at) values (?, ?, ?)
+         on conflict (account_id, campaign_id) do update set hidden_at = excluded.hidden_at`,
+        row.owner_id,
+        row.campaign_id,
+        Date.now(),
+      )
+    else
+      await sql.run(
+        'delete from kith_hidden where account_id = ? and campaign_id = ?',
+        row.owner_id,
+        row.campaign_id,
+      )
+    if (b.hidden) return json({ table: null, hidden: true })
+    const table = await read(row, me, kith)
+    return json(table === null && (await offKith(sql, row)) ? { table, off: true } : { table })
   }
 
   if (sub === 'answer' && method === 'PUT') {

@@ -366,6 +366,36 @@ describe('a live table run on Kith', () => {
     ).toMatchObject({ name: 'The Hollow Crown' })
   })
 
+  it('the GM hides the Kith.town section for everyone and shows it again; a player may not', async () => {
+    const { call, kith, table } = world()
+    const t = await table()
+    expect((await call(GM, 'PUT', `${t.id}/kith/`, { link: 'c1' })).status).toBe(200)
+    expect((await call(RAE, 'PUT', `${t.id}/kith/hide/`, { hidden: true })).status).toBe(403)
+    expect((await call(GM, 'PUT', `${t.id}/kith/hide/`, { hidden: 'yes' })).status).toBe(400)
+    expect(
+      (await (await call(GM, 'PUT', `${t.id}/kith/hide/`, { hidden: true })).json()) as object,
+    ).toEqual({
+      table: null,
+      hidden: true,
+    })
+    // Hidden: nobody's read asks Kith.town, the player's included; the table stays linked.
+    const asked = kith.state.viewers.length
+    for (const as of [GM, RAE])
+      expect((await (await call(as, 'GET', `${t.id}/kith/`)).json()) as object).toEqual({
+        table: null,
+        hidden: true,
+      })
+    expect(kith.state.viewers.length).toBe(asked)
+    const shown = (await (
+      await call(GM, 'PUT', `${t.id}/kith/hide/`, { hidden: false })
+    ).json()) as { table: { name: string } | null }
+    expect(shown.table?.name).toBe('The Hollow Crown')
+    const seen = (await (await call(RAE, 'GET', `${t.id}/kith/`)).json()) as {
+      table: { name: string } | null
+    }
+    expect(seen.table?.name).toBe('The Hollow Crown')
+  })
+
   it('refuses a link that is not Kith, a table the GM does not run, a player, and a stranger', async () => {
     const { call, table } = world()
     const t = await table()

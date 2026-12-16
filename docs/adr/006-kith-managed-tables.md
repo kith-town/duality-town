@@ -15,8 +15,11 @@ its own seats.
   `POST /v1/site-campaigns` as the GM; tried twice, retrying 5xx, 408 and 429, skipped once the
   table is gone, linked or taken off). Kith keeps a hidden table for the campaign in the GM's own
   circle and links it back (`KithSite.adopt`, below) at once if they use Kith, else when they
-  first sign in there. The GM can take the table off Kith for good (`PUT
-  /api/tables/<id>/kith/` `{ link: null, off: true }`, asked first), linked or not yet: a
+  first sign in there. The GM can't take a table off Kith.town (Jrvs, Dec 16: every campaign
+  is kept there); they can only hide its section from every page here and show it again (`PUT
+  /api/tables/<id>/kith/hide/` `{ hidden }`, a `kith_hidden` row by GM and campaign,
+  `migrations/0014_kith_hidden.sql`). Tables taken off before (`PUT /api/tables/<id>/kith/`
+  `{ link: null, off: true }`, no longer offered on the page), linked or not yet, keep a
   `kith_off` row (`migrations/0012_kith_off.sql`, by GM and campaign, so a table made again stays
   off) then refuses `adopt`, `provision` for the Kith
   table it had, and a hand link. A blank link alone, from a page open from before, only unlinks: while that table stands it
