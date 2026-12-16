@@ -224,7 +224,7 @@ export function beastforms(special: Special): Entity[] {
         }
         b.evasionBonus = int(at(words(e), -1, t))
       } else if (
-        l.runs.filter((r) => strip(r.text)).every((r) => r.ital) &&
+        l.runs.filter((r) => strip(r.text)).every((r) => r.italic) &&
         / (phy|mag)$/.test(t)
       ) {
         const rng = (
