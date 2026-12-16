@@ -6,8 +6,12 @@
  * or unreachable, Kith shows nothing and the table plays on.
  *
  *   - `GET /api/tables/<id>/kith/` → `{ table }`: the Kith table, or null.
+ *   - `GET` also answers `off`: its GM took the table off Kith.town for good.
  *   - `PUT /api/tables/<id>/kith/` `{ link }` → the GM links a Kith table they
- *     run (its kith.town address), or unlinks it (`link` blank or null).
+ *     run (its kith.town address), or unlinks it (`link` blank or null). With
+ *     `off: true` and no link, the GM takes it off Kith.town for good (`kith_off`):
+ *     nothing links it again. A new table gets its Kith.town side on its own
+ *     (`setUpOnKith`), so the page itself links nothing by hand.
  *   - `PUT /api/tables/<id>/kith/answer/` `{ sessionId, intent }` → in, maybe or
  *     out for the Kith table's next session; answers the table again.
  *
@@ -24,7 +28,8 @@
  *     the presser's name and tells whoever runs the table who it was.
  */
 
-import type { KithBinding, ManagedTable } from 'kithtown/client'
+import { type KithBinding, KithError, type ManagedTable } from 'kithtown/client'
+import { isDiscordId } from 'kithtown/worker/auth'
 import {
   answerKithSession,
   KITH_INTENTS,
@@ -47,6 +52,7 @@ export const KITH_REFUSALS = {
   notYours: 'Only someone who runs that table on Kith.town can link this table to it',
   notLinked: 'This table is not linked to a Kith.town table',
   notNext: 'That is not the Kith.town table’s next session',
+  off: 'Its GM took this table off Kith.town for good',
   stopUnreachable:
     'Kith.town couldn’t take the stop sign just now. Please tell the table yourself, out loud or in Discord',
 } as const
@@ -60,6 +66,8 @@ export type KithRow = {
   owner_id: string
   campaign_id: string
   kith_campaign_id: string | null
+  /** The Kith table Kith made when this site asked (`setUpOnKith`); '' for a table never to ask. */
+  kith_asked_id?: string | null
 }
 
 /**
@@ -105,6 +113,77 @@ export async function bindKithChannel(
     )
   } catch {
     // Not bound this time; the GM can still `/duality bind` by hand.
+  }
+}
+
+/** Whether its GM took live table `row`'s campaign off Kith.town for good (`kith_off`). */
+export async function offKith(
+  sql: Sql,
+  row: { owner_id: string; campaign_id: string },
+): Promise<boolean> {
+  return (
+    (await sql.first(
+      'select 1 as off from kith_off where account_id = ? and campaign_id = ?',
+      row.owner_id,
+      row.campaign_id,
+    )) !== null
+  )
+}
+
+/** How long a new table's Kith.town setup waits before its one retry. */
+const SETUP_RETRY_MS = 3_000
+/** Kith's answers that are worth that retry although under 500: too slow, too many. */
+const BUSY = new Set([408, 429])
+
+/**
+ * A live table opened here gets its Kith.town side on its own (Jrvs, Dec 16):
+ * Kith makes a hidden table for its campaign in the GM's own circle and links it
+ * back here (`KithSite.adopt`) at once if they use Kith.town, or the first time
+ * they sign in there. Asked when the GM opens a table not on Kith yet, until
+ * Kith answers once (`kith_asked_id`), after the answer (`waitUntil`), so opening
+ * never waits on Kith; tried twice, and skipped once the table is gone, linked,
+ * unlinked by hand or taken off. Never throws.
+ */
+export async function setUpOnKith(
+  sql: Sql,
+  kith: KithBinding | undefined,
+  me: Identity,
+  row: { id: string; owner_id: string; campaign_id: string; name: string },
+  wait: number = SETUP_RETRY_MS,
+): Promise<void> {
+  const name = row.name.trim()
+  if (kith === undefined || !isDiscordId(me.discordId) || name === '') return
+  const client = siteGateway(kith, me.discordId)
+  try {
+    for (const pause of [0, wait]) {
+      if (pause > 0) await new Promise((resolve) => setTimeout(resolve, pause))
+      const go = await sql.first<{ go: number }>(
+        `select 1 as go from live_tables t where t.id = ? and t.kith_campaign_id is null
+           and t.kith_asked_id is null and not exists (select 1 from kith_off o
+             where o.account_id = t.owner_id and o.campaign_id = t.campaign_id)`,
+        row.id,
+      )
+      if (go === null) return
+      try {
+        const { campaignId } = await client.siteCampaign({ siteCampaignId: row.campaign_id, name })
+        // Kept, so taking it off before Kith links it still names Kith's table (`kith_off`),
+        // also when the GM took it off while Kith was answering.
+        await sql.run('update live_tables set kith_asked_id = ? where id = ?', campaignId, row.id)
+        await sql.run(
+          `update kith_off set kith_campaign_id = coalesce(kith_campaign_id, ?)
+           where account_id = ? and campaign_id = ?`,
+          campaignId,
+          row.owner_id,
+          row.campaign_id,
+        )
+        return
+      } catch (error) {
+        // Refused (another GM's table, a bad name): asking again changes nothing.
+        if (error instanceof KithError && error.status < 500 && !BUSY.has(error.status)) return
+      }
+    }
+  } catch (error) {
+    console.warn('[kith] a table’s Kith.town side was not set up', error)
   }
 }
 
@@ -158,7 +237,7 @@ export async function handleKith(
   if (sub === undefined && method === 'GET') {
     const table = await read(row, me, kith)
     if (rights.isGm) await bindKithChannel(sql, row, table)
-    return json({ table })
+    return json(table === null && (await offKith(sql, row)) ? { table, off: true } : { table })
   }
 
   if (sub === undefined && method === 'PUT') {
@@ -167,21 +246,50 @@ export async function handleKith(
     if (b === null || (b.link !== null && typeof b.link !== 'string'))
       return json({ errorMessage: KITH_REFUSALS.notALink }, 400)
     const link = typeof b.link === 'string' ? b.link.trim() : ''
-    if (link === '') {
+    if (link === '' && b.off === true) {
+      // Linked or not yet (Kith links it once its GM signs in there), it stays off.
+      await sql.run(
+        // Kith's table read now, not from the row read earlier: a setup finishing meanwhile counts.
+        `insert into kith_off (account_id, campaign_id, kith_campaign_id, off_at)
+         select ?, ?, nullif(coalesce(kith_campaign_id, kith_asked_id), ''), ? from live_tables
+         where id = ?
+         on conflict (account_id, campaign_id) do update set off_at = excluded.off_at,
+           kith_campaign_id = coalesce(excluded.kith_campaign_id, kith_off.kith_campaign_id)`,
+        row.owner_id,
+        row.campaign_id,
+        Date.now(),
+        row.id,
+      )
       await sql.run('update live_tables set kith_campaign_id = null where id = ?', row.id)
+      return json({ table: null, off: true })
+    }
+    // A blank link alone (a page open from before) only unlinks, as it did; the table is
+    // not asked onto Kith.town again while it stands (`kith_asked_id` keeps what it had).
+    if (link === '') {
+      await sql.run(
+        `update live_tables set kith_asked_id = coalesce(kith_campaign_id, kith_asked_id, ''),
+           kith_campaign_id = null where id = ?`,
+        row.id,
+      )
       return json({ table: null })
     }
+    if (await offKith(sql, row)) return json({ errorMessage: KITH_REFUSALS.off }, 409)
     let table: ManagedTable
     try {
       table = await linkKithTable(kith, me.discordId, link)
     } catch (error) {
       return refused(error)
     }
+    // An unlink for good landing while Kith answered still wins.
     await sql.run(
-      'update live_tables set kith_campaign_id = ? where id = ?',
+      `update live_tables set kith_campaign_id = ? where id = ?
+           and not exists (select 1 from kith_off where account_id = ? and campaign_id = ?)`,
       table.campaignId,
       row.id,
+      row.owner_id,
+      row.campaign_id,
     )
+    if (await offKith(sql, row)) return json({ errorMessage: KITH_REFUSALS.off }, 409)
     await bindKithChannel(sql, row, table)
     return json({ table })
   }

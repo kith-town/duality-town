@@ -24,7 +24,7 @@ import { toRoom } from 'kithtown/worker/rooms'
 import { MAX_NAME, readClientMessage } from '../table/protocol'
 import { type Identity, json, sameOrigin } from './auth/index'
 import type { Sql } from './db'
-import { handleKith } from './kith'
+import { handleKith, setUpOnKith } from './kith'
 import { tableFor } from './kithTable'
 import type { TableRoomApi } from './table/room'
 
@@ -118,7 +118,7 @@ export async function handleTables(
 
   if (parts.length === 0) {
     if (method === 'GET') return list(sql, me.accountId)
-    if (method === 'POST') return open(request, sql, me, rooms, now)
+    if (method === 'POST') return open(request, sql, me, rooms, now, kith, waitUntil)
     return null
   }
   if (parts.length === 1 && parts[0] === 'join' && method === 'POST')
@@ -210,6 +210,8 @@ async function open(
   me: Identity,
   rooms: TableRooms,
   now: number,
+  kith?: KithBinding,
+  waitUntil?: (work: Promise<unknown>) => void,
 ): Promise<Response> {
   const b = await body(request)
   const campaignId = b?.campaignId
@@ -272,6 +274,12 @@ async function open(
     fear: fear.fear,
     countdowns: countdowns.countdowns,
   })
+  // Not on Kith.town yet: its side is asked for on its own, after the answer (`setUpOnKith`).
+  if (row.kith_campaign_id === null) {
+    const setUp = setUpOnKith(sql, kith, me, row)
+    if (waitUntil) waitUntil(setUp)
+    else await setUp
+  }
   return json(info(row, me.accountId))
 }
 

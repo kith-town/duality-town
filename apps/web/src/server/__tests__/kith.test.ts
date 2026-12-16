@@ -28,6 +28,7 @@ function fakeKith() {
     stops: [] as (string | null)[],
     channel: true,
     characters: [] as { viewer: string | null; body: unknown }[],
+    asked: [] as { viewer: string | null; body: unknown }[],
   }
   const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
   const binding = {
@@ -102,6 +103,10 @@ function fakeKith() {
       if (path === '/homes/c1/character' && request.method === 'PUT') {
         state.characters.push({ viewer, body: await request.json() })
         return json({ ok: true })
+      }
+      if (path === '/site-campaigns' && request.method === 'POST') {
+        state.asked.push({ viewer, body: await request.json() })
+        return json({ campaignId: 'c1' }, 201)
       }
       if (path === '/homes/c1/stop' && request.method === 'POST') {
         state.stops.push(viewer)
@@ -360,5 +365,77 @@ describe('a live table run on Kith', () => {
     kith.state.up = true
     const unbound = await call(RAE, 'POST', `${t.id}/kith/stop/`, undefined, false)
     expect(unbound.status).toBe(503)
+  })
+})
+
+describe('a table made here runs on Kith.town on its own', () => {
+  it('asks Kith.town for its side, as its GM, while the table is not on Kith.town', async () => {
+    const { call, kith, sql } = world()
+    const boss = who('boss', '123456789012345678')
+    sql.sqlite
+      .query(
+        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)',
+      )
+      .run(boss.accountId, boss.discordId)
+    const open = () =>
+      call(boss, 'POST', '', { campaignId: 'camp1', name: 'Marlowe', fear: 0, countdowns: [] })
+    await open()
+    expect(kith.state.asked).toEqual([
+      { viewer: boss.discordId, body: { siteCampaignId: 'camp1', name: 'Marlowe' } },
+    ])
+    // Kith answered: opening it again asks nothing more while Kith links it.
+    await open()
+    expect(kith.state.asked).toHaveLength(1)
+    // Linked, or taken off for good (kept by campaign, so a table made again stays off): nothing more.
+    const t = sql.sqlite.query('select id, kith_asked_id from live_tables').get() as {
+      id: string
+      kith_asked_id: string
+    }
+    expect(t.kith_asked_id).toBe('c1')
+    sql.sqlite.query("update live_tables set kith_campaign_id = 'c1'").run()
+    await open()
+    expect(kith.state.asked).toHaveLength(1)
+    sql.sqlite.query('update live_tables set kith_campaign_id = null').run()
+    // Taken off before Kith linked it: the Kith table it asked for is named, so provisioning it is refused.
+    await call(boss, 'PUT', `${t.id}/kith/`, { link: null, off: true })
+    expect(sql.sqlite.query('select kith_campaign_id from kith_off').get()).toEqual({
+      kith_campaign_id: 'c1',
+    })
+    await call(boss, 'DELETE', `${t.id}/`)
+    await open()
+    expect(kith.state.asked).toHaveLength(1)
+  })
+
+  it('its GM takes it off Kith.town for good: nothing links it again', async () => {
+    const { call, table } = world()
+    const t = await table()
+    await call(GM, 'PUT', `${t.id}/kith/`, { link: 'c1' })
+    const off = (await call(GM, 'PUT', `${t.id}/kith/`, { link: null, off: true })).json()
+    expect((await off) as unknown).toEqual({ table: null, off: true })
+    expect((await (await call(GM, 'GET', `${t.id}/kith/`)).json()) as unknown).toEqual({
+      table: null,
+      off: true,
+    })
+    const again = await call(GM, 'PUT', `${t.id}/kith/`, { link: 'c1' })
+    expect(again.status).toBe(409)
+    expect(((await again.json()) as { errorMessage: string }).errorMessage).toBe(KITH_REFUSALS.off)
+  })
+
+  it('a blank link alone, from a page open from before, only unlinks', async () => {
+    const { call, table } = world()
+    const t = await table()
+    await call(GM, 'PUT', `${t.id}/kith/`, { link: 'c1' })
+    expect(
+      (await (await call(GM, 'PUT', `${t.id}/kith/`, { link: null })).json()) as unknown,
+    ).toEqual({
+      table: null,
+    })
+    expect((await call(GM, 'PUT', `${t.id}/kith/`, { link: 'c1' })).status).toBe(200)
+  })
+
+  it('only its GM takes it off', async () => {
+    const { call, table } = world()
+    const t = await table()
+    expect((await call(RAE, 'PUT', `${t.id}/kith/`, { link: null, off: true })).status).toBe(403)
   })
 })

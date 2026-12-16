@@ -30,6 +30,7 @@ import {
 } from '../table/tables'
 import { type Campaign, MAX_FEAR, type PartyMember, uid } from './campaign'
 import { tierOf } from './encounter'
+import { InviteHint } from './InviteHint'
 import { KithLink } from './KithTable'
 import { FearTrack, Head } from './parts'
 import { href, updateCampaign } from './store'
@@ -174,10 +175,7 @@ export function InvitePlayers({ c }: { c: Campaign }) {
             Invite players
           </button>
         </Button>
-        <p className="live-line">
-          Get a link to send your players. They join with their own account, bring a character, and
-          see the party, Fear and countdowns as you change them.
-        </p>
+        <InviteHint />
         {error && <p className="live-error">{error}</p>}
       </div>
     )
