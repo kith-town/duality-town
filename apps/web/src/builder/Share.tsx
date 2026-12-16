@@ -8,6 +8,10 @@
  * notes, and a chat app previews it with the character (`server/shares.ts`,
  * `server/appPage.ts`). A private character (`Character.private`) is read by
  * nobody else.
+ *
+ * Show on stream opens the character in Vellum, the stream HUD, with the
+ * character carried in the link itself (`stream.ts`), so it works signed out
+ * and for a private sheet.
  */
 
 import { Button } from 'kithtown/ui/react/button'
@@ -17,6 +21,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
 import type { Character } from './character'
 import { href, updateCharacter } from './store'
+import { streamUrl } from './stream'
 
 /**
  * Who can read the sheet (the kit's `st-share`): public by its address unless
@@ -128,6 +133,18 @@ export function ShareDialog({ c, close }: { c: Character; close: () => void }) {
             </p>
           )}
         </Share>
+
+        <p className="rest-sub">Stream</p>
+        <div className="share-row">
+          <a className="btn ghost" href={streamUrl(c)} target="_blank" rel="noopener noreferrer">
+            Show on stream
+          </a>
+        </div>
+        <p className="hint">
+          Opens this character in Vellum, a HUD for OBS that sits over your webcam. The character
+          goes in the link and stays in your browser. Marks you change here later do not follow it:
+          open the link again to bring them over.
+        </p>
       </div>
     </dialog>
   )
