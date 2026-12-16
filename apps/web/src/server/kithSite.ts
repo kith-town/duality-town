@@ -315,7 +315,7 @@ async function tableFor(sql: Sql, kithCampaignId: string): Promise<Table | null 
   )
   const [first] = rows
   if (first === undefined) return null
-  return rows.some((r) => r.owner_id !== first.owner_id) ? 'ambiguous' : first
+  return rows.length > 1 ? 'ambiguous' : first
 }
 
 /**
@@ -351,6 +351,15 @@ export async function seat(
   )
   if (typeof raw.gm !== 'string' || gm?.discord_id !== raw.gm)
     throw new ProvisionRefusal('That campaign’s GM here is not the one Kith checked')
+  // A full table, checked before any account is made: a refusal leaves none behind.
+  const room = await sql.first<{ n: number; mine: number }>(
+    `select count(*) as n, coalesce(sum(a.discord_id = ?), 0) as mine
+     from table_seats s join accounts a on a.account_id = s.account_id where s.table_id = ?`,
+    discordId,
+    table.id,
+  )
+  if ((room?.n ?? 0) >= MAX_SEATS && !room?.mine)
+    throw new ProvisionRefusal(`A table seats ${MAX_SEATS} players at most`)
   const input = provisionInput({ ...raw, discordId, kithCampaignId, campaignName: '-' })
   const accountId = await accountOf(sql, input, now)
   const answer = {

@@ -434,6 +434,9 @@ describe('seat', () => {
     for (let i = 0; i < MAX_SEATS; i++)
       await seat(sql, rooms, { ...PLAYER, discordId: `4${String(i).padStart(17, '0')}` })
     await expect(seat(sql, rooms, PLAYER)).rejects.toThrow(`at most`)
+    expect(
+      await sql.first('select 1 from accounts where discord_id = ?', PLAYER.discordId),
+    ).toBeNull()
     await expect(seat(sql, rooms, PLAYER)).rejects.toBeInstanceOf(ProvisionRefusal)
     await sql.run('update campaigns set deleted_at = 1 where id = ?', made.campaignId)
     await expect(seat(sql, rooms, PLAYER)).rejects.toThrow(none)
@@ -455,6 +458,22 @@ describe('seat', () => {
       'not the one Kith checked',
     )
     expect(await sql.all('select 1 from table_seats')).toHaveLength(0)
+  })
+
+  it('refuses when a GM here links two of their tables to the Kith table', async () => {
+    const { sql, rooms } = seatingWorld()
+    const made = await provision(sql, rooms, INPUT)
+    const row = await sql.first<Record<string, unknown>>(
+      'select * from live_tables where id = ?',
+      made.tableId,
+    )
+    await sql.run(
+      `insert into live_tables (id, owner_id, campaign_id, invite, name, gm_name, created_at, kith_campaign_id)
+       values ('second00', ?, 'other', 'inv2', 'B', 'Morgan', 9, ?)`,
+      String(row?.owner_id),
+      INPUT.kithCampaignId,
+    )
+    await expect(seat(sql, rooms, PLAYER)).rejects.toThrow('More than one campaign')
   })
 
   it('refuses when two GMs here each link the Kith table', async () => {
