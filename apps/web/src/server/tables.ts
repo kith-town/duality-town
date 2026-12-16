@@ -131,6 +131,7 @@ export async function handleTables(
     if (isGm) {
       await sql.run('delete from table_seats where table_id = ?', id)
       await sql.run('delete from seat_removals where table_id = ?', id)
+      await sql.run('delete from kith_seat_asks where table_id = ?', id)
       await sql.run('delete from live_tables where id = ?', id)
       await rooms(id).close()
     } else {

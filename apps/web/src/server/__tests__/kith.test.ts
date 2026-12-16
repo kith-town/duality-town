@@ -332,6 +332,11 @@ describe('a live table run on Kith', () => {
     // Seated once: the next read asks nothing more.
     await read(RILEY)
     expect(kith.state.seats).toEqual([RILEY.discordId])
+    // They leave the table on Kith.town (their record there stays): opening the table here
+    // never seats them there again; only leaving it here and joining again would.
+    kith.state.seatedOnKith?.delete(RILEY.discordId)
+    expect(await read(RILEY)).toBeNull()
+    expect(kith.state.seats).toEqual([RILEY.discordId])
   })
 
   it('Kith.town away seats nobody: a player’s read waits on one call, not two', async () => {
@@ -347,12 +352,18 @@ describe('a live table run on Kith', () => {
     ).json()) as TableInfo
     await call(RILEY, 'POST', 'join/', { invite: t.invite })
     expect((await call(GM, 'PUT', `${t.id}/kith/`, { link: 'c1' })).status).toBe(200)
+    kith.state.seatedOnKith = new Set()
     kith.state.up = false
     kith.state.asks.length = 0
     expect((await (await call(RILEY, 'GET', `${t.id}/kith/`)).json()) as object).toEqual({
       table: null,
     })
     expect(kith.state.asks.filter((a) => a.startsWith('PUT'))).toEqual([])
+    // Back: the seat Kith never answered is asked again.
+    kith.state.up = true
+    expect(
+      ((await (await call(RILEY, 'GET', `${t.id}/kith/`)).json()) as { table: unknown }).table,
+    ).toMatchObject({ name: 'The Hollow Crown' })
   })
 
   it('refuses a link that is not Kith, a table the GM does not run, a player, and a stranger', async () => {

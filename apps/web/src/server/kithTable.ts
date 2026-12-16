@@ -36,3 +36,22 @@ export async function tableFor(
   // Of the GM's own tables linked to it, the one made first, as `provision` answers Kith.
   return [...rows].reverse().find((r) => r.gm !== null && r.gm === owner) ?? null
 }
+
+/** Kith's answer to a seat at `kithCampaignId`, kept (`kith_seat_asks`): seated, or refused. */
+export function keepSeatAnswer(
+  sql: Sql,
+  tableId: string,
+  accountId: string,
+  kithCampaignId: string,
+  now = Date.now(),
+): Promise<void> {
+  return sql.run(
+    `insert into kith_seat_asks (table_id, account_id, kith_campaign_id, answered_at)
+     values (?, ?, ?, ?)
+     on conflict (table_id, account_id, kith_campaign_id) do update set answered_at = excluded.answered_at`,
+    tableId,
+    accountId,
+    kithCampaignId,
+    now,
+  )
+}
