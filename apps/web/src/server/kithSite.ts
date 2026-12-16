@@ -307,3 +307,21 @@ export async function adopt(sql: Sql, raw: AdoptInput): Promise<Provisioned> {
     throw new ProvisionRefusal('That campaign or Kith table is linked to another')
   return { campaignId, tableId: table.id, url: campaignUrl(campaignId) }
 }
+
+/** What `KithSite.account` answers Kith: whether a Discord id has an account here, and where it is managed. */
+export type SiteAccount = { held: boolean; url: string }
+
+/** Where a player downloads or deletes their account here (`pages/account.astro`). */
+export const ACCOUNT_PAGE = 'https://duality.town/account/'
+
+/** Whether `discordId` signs in to an account here. Nothing of the account crosses but `held`. */
+export async function siteAccount(sql: Sql, discordId: unknown): Promise<SiteAccount> {
+  const found =
+    typeof discordId === 'string' && discordId !== ''
+      ? await sql.first<{ account_id: string }>(
+          'select account_id from accounts where discord_id = ?',
+          discordId,
+        )
+      : null
+  return { held: found !== null, url: ACCOUNT_PAGE }
+}

@@ -1,0 +1,97 @@
+---
+/**
+ * /account/: your data. "Download my data" is a plain link to the kit's
+ * `GET /auth/export-account/` (everything the account holds, one JSON file);
+ * "Delete account" posts `/auth/delete-account/` once the player has typed
+ * DELETE, then signs out here. Kith.town's Account page links here.
+ */
+import Base from '../layouts/Base.astro'
+import { AUTH_PATHS } from '../lib/auth/paths'
+---
+<Base title="Your account" description="Download or delete everything your Duality.town account holds.">
+  <div class="account-page">
+    <h1>Your account</h1>
+    <p data-signed-out hidden>
+      <a href={`${AUTH_PATHS.signIn}?to=${encodeURIComponent('/account/')}`}>Sign in with Discord</a>
+      to download or delete your account’s data.
+    </p>
+    <div data-signed-in hidden>
+      <p>Signed in as <strong data-name></strong>.</p>
+
+      <h2>Download my data</h2>
+      <p>
+        One file with everything your account holds here: characters, campaigns, the tables you run
+        and sit at, bound Discord channels and any feedback not yet filed.
+      </p>
+      <p><st-button native><a href={AUTH_PATHS.exportAccount} download>Download my data</a></st-button></p>
+
+      <h2>Delete account</h2>
+      <p>
+        Deletes your account and everything it holds, uploaded artwork included, and signs you out.
+        Tables you run end; your seats at others’ tables go. It cannot be undone. Your Kith.town
+        account is separate and stays.
+      </p>
+      <p>
+        Characters and campaigns also kept in this browser stay on this device: signing in again
+        here saves them to a new account. Clear this site’s data in your browser to remove them too.
+      </p>
+      <form data-delete>
+        <label>
+          Type <strong>DELETE</strong> to confirm
+          <input name="confirm" autocomplete="off" required pattern="DELETE" />
+        </label>
+        <p><st-button native><button type="submit">Delete account</button></st-button></p>
+      </form>
+    </div>
+    <p class="answer" role="status" data-answer></p>
+  </div>
+</Base>
+
+<script>
+  import { deleteAccount, sessionState, subscribeSession } from '../lib/auth/session'
+
+  const signedIn = document.querySelector<HTMLElement>('[data-signed-in]')
+  const signedOut = document.querySelector<HTMLElement>('[data-signed-out]')
+  const name = document.querySelector<HTMLElement>('[data-name]')
+  const form = document.querySelector<HTMLFormElement>('[data-delete]')
+  const answer = document.querySelector<HTMLElement>('[data-answer]')
+
+  const render = () => {
+    const s = sessionState()
+    if (signedIn) signedIn.hidden = s.status !== 'signedIn'
+    if (signedOut) signedOut.hidden = s.status !== 'signedOut'
+    if (name && s.status === 'signedIn') name.textContent = s.account.name ?? 'you'
+  }
+  subscribeSession(render)
+  render()
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault()
+    if (!answer || new FormData(form).get('confirm') !== 'DELETE') return
+    const button = form.querySelector('button')
+    if (button) button.disabled = true
+    try {
+      await deleteAccount()
+      answer.textContent =
+        'Your account and everything it held on Duality.town are deleted. This browser’s own copy stays until you clear the site’s data.'
+    } catch (error) {
+      answer.textContent = `That didn’t delete (${error instanceof Error ? error.message : 'unknown'}). Try again in a moment.`
+    } finally {
+      if (button) button.disabled = false
+    }
+  })
+</script>
+
+<style>
+  .account-page {
+    max-width: 38rem;
+  }
+  label {
+    display: grid;
+    gap: 0.4rem;
+  }
+  input {
+    font: inherit;
+    max-width: 14rem;
+  }
+</style>

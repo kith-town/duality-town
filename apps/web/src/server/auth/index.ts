@@ -9,6 +9,7 @@
  *   - `GET /auth/session/` → who is signed in (`SessionAnswer`), or 401.
  *   - `POST /auth/sign-out/` → the session closed.
  *   - `POST /auth/delete-account/` → the account and all it saved, gone.
+ *   - `GET /auth/export-account/` → the same, as one JSON download (`./export.ts`).
  *
  * Every other route asks `identityOf` who is calling.
  */
@@ -16,6 +17,7 @@ import { type Auth, createAuth, type Identity } from 'kithtown/worker/auth'
 import { AUTH_PATHS } from '../../lib/auth/paths'
 import type { Sql } from '../db'
 import { dropPortraits, type PortraitStore, portraitKeys } from '../portraits'
+import { exportSavedRows } from './export'
 import { forgetSavedRows } from './store'
 
 export { json, sameOrigin } from 'kithtown/worker'
@@ -63,6 +65,7 @@ function authOf(deps: AuthDeps): Auth {
       )
       return null
     },
+    exportAccount: (who) => exportSavedRows(deps.sql, who),
   })
 }
 

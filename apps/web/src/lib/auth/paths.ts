@@ -14,6 +14,8 @@ export const AUTH_PATHS = {
   signOut: '/auth/sign-out/',
   /** `POST`: deletes everything the account holds, then its sign-in and every session. */
   deleteAccount: '/auth/delete-account/',
+  /** `GET`: everything the account holds, as one JSON download. A plain link starts it. */
+  exportAccount: '/auth/export-account/',
 } as const
 
 /** What `session` answers when signed in. */

@@ -200,6 +200,85 @@ describe('deleting an account', () => {
   })
 })
 
+describe('exporting an account', () => {
+  it('downloads what deleting takes, with no share token or invite in it', async () => {
+    const d = deps()
+    const session = await signedIn(d)
+    const me = await identityOf(get(AUTH_PATHS.session, session), d.sql)
+    const id = me?.accountId ?? ''
+    const sqlite = (d.sql as unknown as { sqlite: import('bun:sqlite').Database }).sqlite
+    const run = (q: string, ...v: (string | number | null)[]) => sqlite.query(q).run(...v)
+    run(
+      'insert into characters (account_id, id, body, updated_at) values (?, ?, ?, 5)',
+      id,
+      'abc12345',
+      JSON.stringify({ id: 'abc12345', name: 'Ash' }),
+    )
+    run(
+      'insert into campaigns (account_id, id, body, updated_at) values (?, ?, ?, 6)',
+      id,
+      'c1',
+      '{}',
+    )
+    run(
+      'insert into character_shares (token, account_id, character_id, created_at) values (?, ?, ?, 7)',
+      'secret-share-token',
+      id,
+      'abc12345',
+    )
+    run(
+      `insert into live_tables (id, owner_id, campaign_id, invite, name, gm_name, created_at)
+       values ('t1', ?, 'c1', 'secret-invite', 'Night', 'Rae', 8)`,
+      id,
+    )
+    run('insert into table_seats (table_id, account_id, joined_at) values (?, ?, 9)', 't1', id)
+    run(
+      'insert into discord_channels (channel_id, guild_id, account_id, campaign_id, created_at) values (?, ?, ?, ?, 10)',
+      '111',
+      '222',
+      id,
+      'c1',
+    )
+    run(
+      "insert into feedback (sender, source, kind, text, created_at) values (?, 'site', 'report', 'Broke', 11)",
+      me?.discordId ?? '',
+    )
+    const res = await answer(get(AUTH_PATHS.exportAccount, session), d)
+    expect(res.status).toBe(200)
+    expect(res.headers.get('content-disposition')).toStartWith('attachment; filename="dt-account-')
+    const text = await res.text()
+    expect(text).not.toContain('secret-share-token')
+    expect(text).not.toContain('secret-invite')
+    const file = JSON.parse(text) as {
+      account: { discordId: string }
+      data: Record<string, unknown>
+    }
+    expect(file.account.discordId).toBe('80351110224678912')
+    expect(file.data).toEqual({
+      characters: [{ id: 'abc12345', body: { id: 'abc12345', name: 'Ash' }, updatedAt: 5 }],
+      campaigns: [{ id: 'c1', body: {}, updatedAt: 6 }],
+      sharedCharacters: [{ characterId: 'abc12345', sharedAt: 7 }],
+      tablesYouRun: [
+        {
+          id: 't1',
+          campaignId: 'c1',
+          name: 'Night',
+          gmName: 'Rae',
+          createdAt: 8,
+          kithCampaignId: null,
+        },
+      ],
+      seats: [{ tableId: 't1', joinedAt: 9, pendingCharacter: null }],
+      discordChannels: [{ channelId: '111', guildId: '222', campaignId: 'c1', boundAt: 10 }],
+      feedback: [{ kind: 'report', text: 'Broke', page: null, sentAt: 11, issue: null }],
+    })
+  })
+
+  it('is a 401 signed out', async () => {
+    expect((await answer(get(AUTH_PATHS.exportAccount), deps())).status).toBe(401)
+  })
+})
+
 describe('discordAvatar', () => {
   it('reads an animated avatar as a gif and draws a default otherwise', () => {
     expect(discordAvatar({ id: '1', username: 'a', avatar: 'a_ff' })).toEndWith('/1/a_ff.gif')

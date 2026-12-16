@@ -2,13 +2,15 @@
 /**
  * The header's account control, on every page: the kit's account menu
  * (`st-account-menu`). Signed out it is "Sign in with Discord"; signed in, the
- * player's avatar and name open a menu with Sign out. Plain script, no
+ * player's avatar and name open a menu with Your account (/account/: download
+ * or delete its data) and Sign out. Plain script, no
  * framework: the reference pages ship no React for it.
  */
 ---
 
 <st-account-menu class="account js-only" data-account hidden>
   <span slot="sign-in">Sign in<span class="account-long"> with Discord</span></span>
+  <a href="/account/">Your account</a>
 </st-account-menu>
 
 <script>
