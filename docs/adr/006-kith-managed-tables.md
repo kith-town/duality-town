@@ -18,8 +18,9 @@ its own seats.
   /api/tables/<id>/kith/` `{ link: null, off: true }`, asked first), linked or not yet: a
   `kith_off` row (`migrations/0012_kith_off.sql`, by GM and campaign, so a table made again stays
   off) then refuses `adopt`, `provision` for the Kith
-  table it had, and a hand link. A blank link alone, from a page open from before, only unlinks, and while that table stands it is not
-  asked onto Kith again on its own.
+  table it had, and a hand link. A blank link alone, from a page open from before, only unlinks: while that table stands it
+  is not asked onto Kith again, though Kith may still link it when the GM first signs in there
+  (only taking it off keeps it off).
 - **What it shows.** The GM and every seated player see the kit's Kith section
   (`<st-campaign-card variant="member">`, the same on every site, `campaigns/KithTable.tsx`): the
   next session and who is coming, their answer, the Discord channel, what is coming up and the
