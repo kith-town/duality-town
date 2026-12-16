@@ -1,18 +1,23 @@
 ---
 /**
  * The About page, after salvageunion.io's `/about` (SU-SRD `about.page.tsx`): what the site is,
- * who made it, the LLM statement, and the licence. The bio and the Ko-fi link are SU's own
- * (`ABOUT_JRVS.md`); the LLM statement keeps SU's wording where it is true of this site.
+ * who made it, the LLM statement, and the licence. The bio is Jrvs's one shared "About the dev"
+ * text, read at build from jrvs-works/about by the kit's `loadAbout` (its own copy when
+ * offline); edit it there, never here. The LLM statement keeps SU's wording where it is true of
+ * this site.
  *
  * DPCGL: "Daggerheart" stays out of the title (§2.5), the descriptive text says
  * "Daggerheart™ Compatible", the attribution is the combined §4.1 block, and nothing implies
  * endorsement (§2.3, §6.4).
  */
+import { loadAbout } from 'kithtown'
 import Base from '../layouts/Base.astro'
 import { OFFICIAL_PAGES } from '../lib/official'
 
 /** Jrvs's Ko-fi, as salvageunion.io links it. */
 const KOFI = 'https://ko-fi.com/C3Z82382ZC'
+
+const about = await loadAbout()
 ---
 <Base
   title="About"
@@ -56,13 +61,21 @@ const KOFI = 'https://ko-fi.com/C3Z82382ZC'
     <div class="colophon">
       <div class="stack">
         <section class="box">
-          <h2 class="box-label">About the dev</h2>
+          <h2 class="box-label">{about.heading}</h2>
           <div class="box-body">
-            <p>
-              <a href="https://alxjrvs.com/" target="_blank" rel="noopener">Jrvs</a> is a third-generation
-              Norman Rockwell painting. He enjoys TTRPGs, "Weird Al" Yankovic originals, and the 2010
-              DreamWorks Motion Picture Film "Megamind", among other things.
-            </p>
+            {about.paragraphs.map(runs => (
+              <p>
+                {runs.map(run =>
+                  run.kind === 'link' ? (
+                    <a href={run.href} target="_blank" rel="noopener">
+                      {run.text}
+                    </a>
+                  ) : (
+                    run.text
+                  )
+                )}
+              </p>
+            ))}
           </div>
         </section>
 
