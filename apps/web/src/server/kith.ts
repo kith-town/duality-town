@@ -66,7 +66,7 @@ export type KithRow = {
   owner_id: string
   campaign_id: string
   kith_campaign_id: string | null
-  /** The Kith table Kith made when this site asked (`setUpOnKith`), before it links it. */
+  /** The Kith table Kith made when this site asked (`setUpOnKith`); '' for a table never to ask. */
   kith_asked_id?: string | null
 }
 
@@ -249,13 +249,16 @@ export async function handleKith(
     if (link === '' && b.off === true) {
       // Linked or not yet (Kith links it once its GM signs in there), it stays off.
       await sql.run(
-        `insert into kith_off (account_id, campaign_id, kith_campaign_id, off_at) values (?, ?, ?, ?)
+        // Kith's table read now, not from the row read earlier: a setup finishing meanwhile counts.
+        `insert into kith_off (account_id, campaign_id, kith_campaign_id, off_at)
+         select ?, ?, nullif(coalesce(kith_campaign_id, kith_asked_id), ''), ? from live_tables
+         where id = ?
          on conflict (account_id, campaign_id) do update set off_at = excluded.off_at,
            kith_campaign_id = coalesce(excluded.kith_campaign_id, kith_off.kith_campaign_id)`,
         row.owner_id,
         row.campaign_id,
-        row.kith_campaign_id ?? row.kith_asked_id ?? null,
         Date.now(),
+        row.id,
       )
       await sql.run('update live_tables set kith_campaign_id = null where id = ?', row.id)
       return json({ table: null, off: true })
@@ -264,7 +267,7 @@ export async function handleKith(
     // not asked onto Kith.town again while it stands (`kith_asked_id` keeps what it had).
     if (link === '') {
       await sql.run(
-        `update live_tables set kith_asked_id = coalesce(kith_campaign_id, kith_asked_id),
+        `update live_tables set kith_asked_id = coalesce(kith_campaign_id, kith_asked_id, ''),
            kith_campaign_id = null where id = ?`,
         row.id,
       )

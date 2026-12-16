@@ -14,4 +14,7 @@ create table if not exists kith_off (
 
 -- The Kith table Kith made for a live table's campaign when this site asked
 -- (`setUpOnKith`), before Kith links it; taking it off records it in kith_off.
+-- Tables already here were brought onto Kith by its back-port, or their GM
+-- unlinked them by hand: never asked again ('' says so, naming no Kith table).
 alter table live_tables add column kith_asked_id text;
+update live_tables set kith_asked_id = coalesce(kith_campaign_id, '');
