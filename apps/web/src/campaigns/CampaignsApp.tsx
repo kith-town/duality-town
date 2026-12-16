@@ -37,7 +37,6 @@ import {
   JoinView,
   removeFromTable,
   StartSession,
-  TableView,
   useCampaignTable,
   usePlayers,
   useSeats,
@@ -59,6 +58,7 @@ import {
   useRoute,
 } from './store'
 import { type SyncStatus, useSyncStatus } from './sync'
+import { TableView } from './TableView'
 
 export default function CampaignsApp() {
   const campaigns = useCampaigns()

@@ -1,0 +1,258 @@
+import { Button } from 'kithtown/ui/react/button'
+import { Live } from 'kithtown/ui/react/live'
+import { useEffect, useState, useSyncExternalStore } from 'react'
+import { upgrade } from '../builder/character'
+import { seatCharacters } from '../builder/party'
+import { allCharacters } from '../builder/store'
+import { useSyncStatus as useCharacterSync } from '../builder/sync'
+import { catchUp } from '../builder/useParty'
+import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
+import { navigate } from '../lib/router'
+import { forTable, stamp, usePlayerSeat } from '../table/seat'
+import { sendTo, type TableState } from '../table/socket'
+import { closeTable, useTables } from '../table/tables'
+import { KithPanel } from './KithTable'
+import { PartyCard } from './PartyCard'
+import { FearTrack, Head } from './parts'
+import { Suggestions } from './SeatSheet'
+import { href } from './store'
+
+const useSession = () => useSyncExternalStore(subscribeSession, sessionState)
+
+/**
+ * `/campaigns/t/<id>/`: a campaign as one of its players sees it. The player assigns one
+ * of their own characters to it; the room keeps that assignment, so it holds
+ * on every device they sign in on, and every change to the character is sent
+ * (`table/seat.ts`).
+ */
+export function TableView({ id }: { id: string }) {
+  const session = useSession()
+  // The account's characters, so one made on another device can be assigned here.
+  useCharacterSync()
+  const { state, characters, assigned, mine } = usePlayerSeat(
+    session.status === 'signedIn' ? id : null,
+  )
+  const live = state.status === 'live'
+  const table = state.table
+  // The Kith table the GM linked this one to (docs/adr/006-kith-managed-tables.md).
+  const kithCampaign = useTables().tables.find((t) => t.id === id)?.kithCampaignId
+
+  // On a Kith-linked table, the assigned character goes on the player's Kith
+  // roster seat (`/api/tables/<id>/kith/character/`): best effort, unseen.
+  useEffect(() => {
+    if (kithCampaign === undefined || !assigned?.id) return
+    void fetch(`/api/tables/${id}/kith/character/`, {
+      method: 'PUT',
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ characterId: assigned.id }),
+    }).catch(() => undefined)
+  }, [id, kithCampaign, assigned?.id, assigned?.name])
+
+  // A session the GM started: the assigned character starts it too, once.
+  useEffect(() => {
+    if (live && mine && table) catchUp(id, table, mine.id)
+  }, [id, live, mine?.id, table?.session])
+
+  const assign = (next: string) => {
+    const c = characters.find((x) => x.id === next)
+    sendTo(id, { type: 'character', character: c ? forTable(c) : null })
+  }
+
+  if (session.status === 'signedOut')
+    return (
+      <div className="camp-missing">
+        <h1>Campaign</h1>
+        <p>Sign in to play in this campaign.</p>
+        <Button native variant="primary">
+          <button type="button" className="btn gold" onClick={signIn}>
+            Sign in
+          </button>
+        </Button>
+      </div>
+    )
+  if (state.status === 'ended' || state.status === 'refused' || (table && table.you.role === 'gm'))
+    return <TableGone state={state} />
+  if (!table)
+    return (
+      <div className="camp-missing">
+        <p className="muted">Opening the campaign…</p>
+      </div>
+    )
+
+  const me = table.you.accountId
+  const others = table.seats.filter((s) => s.accountId !== me)
+  const chars = seatCharacters(table.seats)
+  return (
+    <Live
+      className="camp live-table"
+      mainLabel="Character"
+      sideLabel="Party"
+      bottomLabel="Table"
+      tabsLabel="Campaign"
+    >
+      <header slot="bar" className="camp-bar">
+        <a className="camp-back" href={href.list} aria-label="All campaigns">
+          ‹
+        </a>
+        <div className="camp-bar-name">
+          <h1 className="camp-name">{table.name || 'Untitled campaign'}</h1>
+          <p className="camp-pitch live-status" role="status">
+            <span className={`live-dot ${live ? 'on' : ''}`} aria-hidden="true" />
+            GM {table.gm.name}
+            {table.gm.online ? '' : ' (away)'}
+            {live ? '' : ' · reconnecting…'}
+          </p>
+        </div>
+        <LeaveButton id={id} />
+      </header>
+      {kithCampaign !== undefined && (
+        <div slot="strip" className="live-kith">
+          <KithPanel key={kithCampaign} id={id} />
+        </div>
+      )}
+
+      <section className="live-mine" aria-label="Your character" data-live-tab="Character">
+        <Head>Your character</Head>
+        <select
+          className="party-link"
+          value={assigned?.id ?? ''}
+          aria-label="Assign one of your characters to this campaign"
+          onChange={(e) => assign(e.target.value)}
+        >
+          <option value="">
+            {characters.length ? 'Assign a character…' : 'No characters yet'}
+          </option>
+          {assigned && !mine && (
+            <option value={assigned.id}>{assigned.name || 'Unnamed'} (on another device)</option>
+          )}
+          {characters.map((x) => (
+            <option key={x.id} value={x.id}>
+              {x.name || 'Unnamed'}
+            </option>
+          ))}
+        </select>
+        {assigned && (
+          <Suggestions tableId={id} waiting={table.suggestions} assigned={upgrade(assigned)} />
+        )}
+        {mine ? (
+          <PartyCard c={mine} editable />
+        ) : assigned ? (
+          <>
+            <PartyCard c={upgrade(assigned)} />
+            <p className="live-line">
+              This character was made on another device. Open the <a href="/build/">Build</a> there
+              once while signed in, and it can be marked here.
+            </p>
+          </>
+        ) : (
+          <p className="camp-empty static">
+            Assign one of your characters to this campaign: the GM and the party see it, and what
+            you mark here is saved to its sheet. Characters come from the{' '}
+            <a href="/build/">Build</a>.
+          </p>
+        )}
+      </section>
+
+      <div slot="bottom" className="live-scene" data-st-live-cells="" data-live-tab="Table">
+        <section aria-label="Fear">
+          <Head aside={`${table.fear}/12`}>Fear</Head>
+          <div className="camp-fear">
+            <FearTrack value={table.fear} big />
+          </div>
+        </section>
+        <section aria-label="Countdowns">
+          <Head aside={table.countdowns.length || undefined}>Countdowns</Head>
+          {table.countdowns.length ? (
+            <div className="countdowns">
+              {table.countdowns.map((cd) => (
+                <div
+                  key={cd.id}
+                  className={`countdown k-${cd.kind}${cd.value === 0 ? ' done' : ''}`}
+                >
+                  <div className="cd-top">
+                    <span className="cd-num">{cd.value}</span>
+                    <span className="cd-name">
+                      <b>{cd.name}</b>
+                      <small>
+                        {cd.value} of {cd.start} left
+                      </small>
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="camp-empty static">No countdowns running.</p>
+          )}
+        </section>
+      </div>
+
+      <section slot="side" className="live-party" aria-label="The party" data-live-tab="Party">
+        <Head aside={others.length || undefined}>The party</Head>
+        {others.length === 0 && <p className="camp-empty static">Nobody else has joined yet.</p>}
+        {others.map((s) => {
+          const ch = chars.get(s.accountId)
+          return ch ? (
+            <PartyCard key={s.accountId} c={ch} player={s} sheet={href.tablePc(id, s.accountId)} />
+          ) : (
+            <div key={s.accountId} className="pc-row">
+              <span className={`live-dot ${s.online ? 'on' : ''}`} aria-hidden="true" />
+              <span className="pc-name">
+                <b>{s.name}</b>
+                <small>Choosing a character</small>
+              </span>
+            </div>
+          )
+        })}
+      </section>
+    </Live>
+  )
+}
+
+function TableGone({ state }: { state: TableState }) {
+  const gm = state.table?.you.role === 'gm'
+  return (
+    <div className="camp-missing">
+      <h1>{gm ? 'This is your campaign' : 'You are not in this campaign'}</h1>
+      <p>
+        {gm
+          ? 'You run it from your campaigns.'
+          : state.status === 'refused'
+            ? 'Ask your GM for an invite link.'
+            : 'The GM removed you, or deleted the campaign.'}{' '}
+        <a href={href.list}>All campaigns</a>
+      </p>
+    </div>
+  )
+}
+
+function LeaveButton({ id }: { id: string }) {
+  const [confirm, setConfirm] = useState(false)
+  if (!confirm)
+    return (
+      <Button native size="sm">
+        <button type="button" className="mini" onClick={() => setConfirm(true)}>
+          Leave campaign
+        </button>
+      </Button>
+    )
+  return (
+    <Button native size="sm" variant="danger">
+      <button
+        type="button"
+        className="mini danger"
+        onClick={() =>
+          void closeTable(id).then(() => {
+            // The character no longer plays by this campaign's rules.
+            for (const c of allCharacters()) if (c.campaign?.table === id) stamp(c.id, null)
+            navigate(href.list)
+          })
+        }
+      >
+        Leave for good
+      </button>
+    </Button>
+  )
+}
