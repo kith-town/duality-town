@@ -68,7 +68,9 @@ export class KithSite extends WorkerEntrypoint<Env, { caller?: string }> {
  * The Discord bot's door in, by service binding (the bot's `wrangler.jsonc`
  * `SITE`): every account, sheet, campaign, channel binding and feedback note
  * it reads or writes, answered from this app's database (`server/botStore.ts`).
- * As with `KithSite`, a binding made for anything but the bot is refused.
+ * As with `KithSite`, only a Worker on this Cloudflare account can bind it; that
+ * is the access control, the same reach the bot's D1 binding had. The `caller`
+ * prop is a label, so a binding made for something else is refused, not trusted.
  */
 export class BotGateway extends WorkerEntrypoint<Env, { caller?: string }> implements BotStore {
   account(discordId: string): Promise<Account | null> {

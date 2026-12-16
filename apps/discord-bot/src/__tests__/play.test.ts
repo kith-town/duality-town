@@ -275,4 +275,14 @@ describe('a channel bound to a campaign', () => {
     expect(s.fear()).toBeGreaterThanOrEqual(5)
     expect(s.fear()).toBeLessThanOrEqual(8)
   })
+
+  test('a site that can’t say what the channel plays reads as unbound, after the sheet is marked', async () => {
+    const s = seeded()
+    s.sql.binding = async () => {
+      throw new Error('site unreachable')
+    }
+    const text = textOf(await handle(inChannel('rest', [opt('kind', 'short')]), s.ctx))
+    expect(text).toContain('The GM gains 1d4 Fear')
+    expect((await s.sheet()).play.shortRests).toBe(1)
+  })
 })

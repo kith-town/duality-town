@@ -116,12 +116,21 @@ const noCharacter = (pick: string | null) =>
 
 export type { Binding }
 
-/** The campaign a channel is bound to. */
+/**
+ * The campaign a channel is bound to. A site that can't answer reads as unbound,
+ * never an error: a roll asks this after it has marked the sheet, and an error
+ * then would have the player roll, and mark it, twice.
+ */
 export async function bindingOf(
   store: BotStore,
   channelId: string | null,
 ): Promise<Binding | null> {
-  return channelId ? store.binding(channelId) : null
+  if (!channelId) return null
+  try {
+    return await store.binding(channelId)
+  } catch {
+    return null
+  }
 }
 
 const campaignName = (body: Record<string, unknown>) =>
