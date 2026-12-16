@@ -41,7 +41,13 @@ its own seats.
   linked to another Kith table keeps it, as does a Kith table another of their tables holds, and
   Kith is told why. A table already linked to that Kith table answers as linked, so a call cut off finishes.
 - **Kith is optional.** The seats, invites, Fear, countdowns and characters stay this site's.
-  Kith keeps only its own schedule and answers, and never writes a live table. Unbound,
-  unreachable or answering nothing, Kith's panel is left out and the table plays on as before
-  (`kithtown/client`'s `managedTable` answers null). Whether Kith should ever seat players here is a
-  later decision.
+  Kith keeps only its own schedule and answers, and writes a live table only to seat a player (below).
+  Unbound, unreachable or answering nothing, Kith's panel is left out and the table plays on as
+  before (`kithtown/client`'s `managedTable` answers null).
+- **Seated from Kith (Dec 2026, one invite path).** A player who joins the Kith table is seated here
+  too: Kith asks `KithSite.seated` who runs the linked table here (the GM whose linked table was made last), checks that GM runs the Kith
+  table, then calls `KithSite.seat` with that `gm`, which seats them on that GM's linked table as
+  its own invite would (account found or made by Discord id; idempotent; that GM's linked table
+  made first, as `provision` answers; refused when full, or when the GM took them off here: `seat_removals`, cleared when
+  the table's own invite brings them back). The table's seats stay the ones written here, and a GM
+  who never uses Kith manages everything here as before.

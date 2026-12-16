@@ -24,6 +24,11 @@ export async function forgetSavedRows(sql: Sql, accountId: string): Promise<void
     accountId,
     accountId,
   )
+  await sql.run(
+    'delete from seat_removals where account_id = ? or table_id in (select id from live_tables where owner_id = ?)',
+    accountId,
+    accountId,
+  )
   await sql.run('delete from live_tables where owner_id = ?', accountId)
 }
 

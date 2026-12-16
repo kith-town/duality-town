@@ -32,7 +32,10 @@ import {
   type Provisioned,
   type ProvisionInput,
   provision,
+  type SeatInput,
   type SiteAccount,
+  seat,
+  seated,
   siteAccount,
 } from './server/kithSite'
 import { backUpTables } from './server/table/backup'
@@ -75,6 +78,28 @@ export class KithSite extends WorkerEntrypoint<Env, { caller?: string }> {
   account(input: { discordId: string }): Promise<SiteAccount> {
     if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
     return siteAccount(d1Sql(this.env.SHARED), input?.discordId)
+  }
+
+  /**
+   * Seat a player who joined the Kith table on the table here linked to it,
+   * found or made as `provision` makes the GM's account. Answered as `provision` is.
+   */
+  seat(input: SeatInput): Promise<KithSiteAnswer> {
+    return kithSiteAnswer(this.ctx.props, 'seat', () =>
+      seat(d1Sql(this.env.SHARED), tableRooms, input),
+    )
+  }
+
+  /**
+   * Whether somebody is seated here on the table linked to a Kith table, and its
+   * GM's Discord id: Kith's check before it seats them there for joining here.
+   */
+  seated(input: { discordId: string; kithCampaignId: string }): Promise<{
+    seated: boolean
+    gm: string | null
+  }> {
+    if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
+    return seated(d1Sql(this.env.SHARED), input)
   }
 }
 
