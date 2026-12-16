@@ -9,6 +9,12 @@
 
 import type { ActivityMappings } from 'kithtown/worker/activity/mappings'
 
+/**
+ * `clientId` is the Discord application the Activity runs on, and must be the
+ * Worker's `DISCORD_CLIENT_ID` secret: the kit signs the frame in with the
+ * secret, and the site's own routes (`server/auth/index.ts` `sameOrigin`) and
+ * `public/_headers` take only this id's frame.
+ */
 export const ACTIVITY_MAPPINGS: ActivityMappings = {
   clientId: '1578917041828663308',
   hosts: ['duality.town'],

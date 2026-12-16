@@ -39,7 +39,13 @@ async function ask(): Promise<boolean> {
     return false
   }
   if (res.ok) {
-    const account = (await res.json()) as SessionAnswer
+    let account: SessionAnswer
+    try {
+      account = (await res.json()) as SessionAnswer
+    } catch {
+      // Not the Worker's answer (a proxy's page): as good as unreached.
+      return false
+    }
     if (mine < answered) return true
     answered = mine
     settle({ status: 'signedIn', account })

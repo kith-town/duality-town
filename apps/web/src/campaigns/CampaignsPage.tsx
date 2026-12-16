@@ -4,20 +4,21 @@
  */
 
 import { ActivityRoot } from './activity/ActivityRoot'
-import { activityLaunch } from './activity/frame'
+import { activityLaunch, inActivityFrame } from './activity/frame'
 import CampaignsApp from './CampaignsApp'
 
-// Read once, before the address moves to the app's list. A reload inside
-// Discord's frame is the Activity too, and is marked as the Worker marks a launch.
-const launch =
-  typeof window === 'undefined'
-    ? null
-    : activityLaunch(window.location, frameStorage(), (url) =>
-        window.history.replaceState(null, '', url),
-      )
+// Discord's launch is kept for a reload inside its frame, which puts it back
+// on the address for the SDK to read (`./activity/frame.ts`).
+if (typeof window !== 'undefined')
+  activityLaunch(window.location, frameStorage(), (url) =>
+    window.history.replaceState(null, '', url),
+  )
+// Discord's frame is always the Activity, even with its launch lost (storage
+// blocked): then the Activity says to open it again, never the site's own page.
+const framed = typeof window !== 'undefined' && inActivityFrame(window.location.hostname)
 if (typeof document !== 'undefined') {
   // The Worker marks any launch-shaped visit; outside Discord's frame the site is itself again.
-  if (launch !== null) document.documentElement.dataset.activity = ''
+  if (framed) document.documentElement.dataset.activity = ''
   else delete document.documentElement.dataset.activity
 }
 
@@ -39,7 +40,7 @@ function frameStorage(): Pick<Storage, 'getItem' | 'setItem'> {
 }
 
 export default function CampaignsPage() {
-  if (launch === null) return <CampaignsApp />
+  if (!framed) return <CampaignsApp />
   return (
     <ActivityRoot>
       <CampaignsApp />
