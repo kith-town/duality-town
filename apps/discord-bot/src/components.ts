@@ -5,7 +5,7 @@
  */
 
 import { type APIContainerComponent, ButtonStyle, MessageFlags } from 'discord-api-types/v10'
-import { botFooter, sourceField } from 'kithtown/bot'
+import { botFooter, CUSTOM_ID_MAX, sourceField } from 'kithtown/bot'
 import {
   toComponentsV2,
   type V2Block,
@@ -15,7 +15,7 @@ import {
 
 /** A button: an action the bot answers (`customId`) or a link out (`url`). */
 export type Button =
-  | { label: string; customId: string; primary?: boolean }
+  | { label: string; customId: string | null; primary?: boolean }
   | { label: string; url: string }
 
 export type Block =
@@ -37,9 +37,8 @@ export type Message = {
 
 /** Components V2 caps the text of a whole message; leave room for the furniture. */
 export const TEXT_LIMIT = 3800
-/** Discord's caps on a button: label, custom id, and buttons in a row. */
+/** Discord's caps on a button: label and buttons in a row (the id's is the kit's `CUSTOM_ID_MAX`). */
 const LABEL_MAX = 80
-const CUSTOM_ID_MAX = 100
 const ROW_MAX = 5
 
 /** The site's palette (apps/web/src/styles/global.css), as Discord's accent integers. */
@@ -104,7 +103,8 @@ export function fit(card: Card): Card {
 function button(b: Button): V2Button | null {
   const label = b.label.slice(0, LABEL_MAX)
   if ('url' in b) return { kind: 'link', label, url: b.url }
-  if (b.customId.length > CUSTOM_ID_MAX) return null
+  // An id too long for Discord (null from customId.ts, or a longer one): the button is left off.
+  if (b.customId === null || b.customId.length > CUSTOM_ID_MAX) return null
   return {
     kind: 'action',
     label,
