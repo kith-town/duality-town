@@ -7,81 +7,128 @@
  * fails, the rest are skipped (`bun run check --fast` still runs the static ones).
  * The runner itself runs under Bun (it reads this .ts file); the gates' own
  * commands keep the real `node`. `bun run check` runs the rest one at a time
- * (`--jobs=1`), so `test` and `e2e` never compete for the runner.
+ * (`--jobs=1`), so `test` and `e2e` never compete for the runner. The kit's
+ * built-in gates (`observability`, `fileSize`, …) run in-process, configured here.
  */
-import { defineGates } from 'kithtown/gates'
+import {
+  type CheckSpec,
+  defineGates,
+  docDrift,
+  fileSize,
+  migrations,
+  observability,
+  testLayout,
+  workflows,
+} from 'kithtown/gates'
 
 const FULL = ['full'] as const
 const ALL = ['full', 'fast'] as const
 
+const CHECKS: readonly CheckSpec[] = [
+  {
+    id: 'build',
+    guards: 'the site and its Worker build',
+    fix: 'read the Astro error',
+    cmd: ['bun', 'run', 'build'],
+    first: true,
+    profiles: FULL,
+  },
+  {
+    id: 'biome',
+    guards: 'format and lint (Biome)',
+    fix: 'bun run format, then fix what lint reports',
+    cmd: ['bunx', 'biome', 'check', '.'],
+    profiles: ALL,
+  },
+  {
+    id: 'typecheck',
+    guards: 'TypeScript across the tools, packages, site and bot',
+    fix: 'fix the type errors printed',
+    cmd: ['bunx', 'tsc', '-b', '.', 'apps/web', 'apps/discord-bot'],
+    profiles: ALL,
+  },
+  {
+    id: 'reference',
+    guards: 'every SRD record parses, slugs are unique, links and errata resolve',
+    fix: 'fix the data file it names',
+    cmd: ['bun', '--filter', 'daggerheart-reference', 'validate'],
+    profiles: ALL,
+  },
+  {
+    id: 'no-rules-text',
+    guards: 'no rules text is tracked (dh-rules is private)',
+    fix: 'rules text belongs in dh-rules: git rm --cached it',
+    cmd: ['bunx', 'kithtown', 'gates', 'hygiene', '--only=no-rules-text'],
+    profiles: ALL,
+  },
+  observability({
+    module: 'apps/web/src/lib/observability.ts',
+    // Every page starts it: the layout's own <script> blocks.
+    entries: ['apps/web/src/layouts/Base.astro'],
+    worker: 'apps/web/src/worker.ts',
+    routesReportPath: true,
+    // Both Workers: Logs, Issues, source maps and traces (the site's request timings read them).
+    wranglers: {
+      web: 'apps/web/wrangler.jsonc',
+      'discord-bot': 'apps/discord-bot/wrangler.jsonc',
+    },
+    traces: true,
+    guards: 'errors are wired back up from the Worker, the site and the bot',
+    profiles: ALL,
+  }),
+  fileSize({
+    max: 600,
+    // Files over 600 lines when the gate landed, each held at that size: lower an entry when
+    // its file shrinks, delete it once within 600. Never raise one, never add one: split it.
+    overBudget: {
+      'apps/discord-bot/src/commands.ts': 939,
+      'apps/discord-bot/src/play.ts': 674,
+      'apps/web/src/builder/Builder.tsx': 2573,
+      'apps/web/src/builder/LevelUp.tsx': 664,
+      'apps/web/src/builder/Sheet.tsx': 2284,
+      'apps/web/src/builder/Wild.tsx': 651,
+      'apps/web/src/builder/character.ts': 1273,
+      'apps/web/src/builder/demiplane.ts': 1090,
+      'apps/web/src/campaigns/CampaignsApp.tsx': 886,
+      'apps/web/src/campaigns/HomebrewView.tsx': 634,
+      'apps/web/src/campaigns/LiveTable.tsx': 666,
+      'tools/srd-import/srdlib.ts': 720,
+    },
+    // About two thirds of the 164 files scanned when the gate landed: a catastrophe floor.
+    floor: 100,
+    profiles: ALL,
+  }),
+  // About two thirds of the 61 test files when the gate landed: a catastrophe floor.
+  testLayout({ floor: 40, script: 'bun test', profiles: ALL }),
+  migrations({ dir: 'apps/web/migrations', profiles: ALL }),
+  workflows({ profiles: ALL }),
+  docDrift({ registry: () => CHECKS, profiles: ALL }),
+  {
+    id: 'test',
+    guards: 'every workspace’s tests',
+    fix: 'fix the failing test',
+    cmd: ['bun', 'run', 'test'],
+    profiles: FULL,
+  },
+  {
+    // The worker is written into /sw.js as source (apps/web/src/pwa/source.ts): parse what was built.
+    id: 'sw',
+    guards: 'the built service worker parses',
+    fix: 'keep serviceWorker and strategyFor self-contained (apps/web/src/pwa)',
+    cmd: ['node', '--check', 'apps/web/dist/client/sw.js'],
+    profiles: FULL,
+  },
+  {
+    // In CI the specs run against the built Worker (apps/web/playwright.config.ts).
+    id: 'e2e',
+    guards: 'the site end to end in a browser',
+    fix: 'read the failing spec in apps/web/e2e (bun run e2e -- <file> to run one)',
+    cmd: ['bun', 'run', 'e2e'],
+    profiles: FULL,
+  },
+]
+
 export default defineGates({
   profiles: ['full', 'fast'],
-  checks: [
-    {
-      id: 'build',
-      guards: 'the site and its Worker build',
-      fix: 'read the Astro error',
-      cmd: ['bun', 'run', 'build'],
-      first: true,
-      profiles: FULL,
-    },
-    {
-      id: 'biome',
-      guards: 'format and lint (Biome)',
-      fix: 'bun run format, then fix what lint reports',
-      cmd: ['bunx', 'biome', 'check', '.'],
-      profiles: ALL,
-    },
-    {
-      id: 'typecheck',
-      guards: 'TypeScript across the tools, packages, site and bot',
-      fix: 'fix the type errors printed',
-      cmd: ['bunx', 'tsc', '-b', '.', 'apps/web', 'apps/discord-bot'],
-      profiles: ALL,
-    },
-    {
-      id: 'reference',
-      guards: 'every SRD record parses, slugs are unique, links and errata resolve',
-      fix: 'fix the data file it names',
-      cmd: ['bun', '--filter', 'daggerheart-reference', 'validate'],
-      profiles: ALL,
-    },
-    {
-      id: 'no-rules-text',
-      guards: 'no rules text is tracked (dh-rules is private)',
-      fix: 'rules text belongs in dh-rules: git rm --cached it',
-      cmd: ['bunx', 'kithtown', 'gates', 'hygiene', '--only=no-rules-text'],
-      profiles: ALL,
-    },
-    {
-      id: 'observability',
-      guards: 'errors are wired back up from the Worker, the site and the bot',
-      fix: 'wire errors back up: tools/check-observability.ts names what is missing',
-      cmd: ['bun', 'tools/check-observability.ts'],
-      profiles: ALL,
-    },
-    {
-      id: 'test',
-      guards: 'every workspace’s tests',
-      fix: 'fix the failing test',
-      cmd: ['bun', 'run', 'test'],
-      profiles: FULL,
-    },
-    {
-      // The worker is written into /sw.js as source (apps/web/src/pwa/source.ts): parse what was built.
-      id: 'sw',
-      guards: 'the built service worker parses',
-      fix: 'keep serviceWorker and strategyFor self-contained (apps/web/src/pwa)',
-      cmd: ['node', '--check', 'apps/web/dist/client/sw.js'],
-      profiles: FULL,
-    },
-    {
-      // In CI the specs run against the built Worker (apps/web/playwright.config.ts).
-      id: 'e2e',
-      guards: 'the site end to end in a browser',
-      fix: 'read the failing spec in apps/web/e2e (bun run e2e -- <file> to run one)',
-      cmd: ['bun', 'run', 'e2e'],
-      profiles: FULL,
-    },
-  ],
+  checks: CHECKS,
 })

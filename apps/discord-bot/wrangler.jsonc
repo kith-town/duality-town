@@ -11,7 +11,7 @@
   // Workers Logs, traces, and Issues: the error tracker. Issues groups
   // uncaught exceptions, 5xx answers and every `console.error` (`reportError`,
   // kithtown/worker/errors) and alerts on them from
-  // the dashboard (docs/ops/observability.md). tools/check-observability.ts
+  // the dashboard (docs/ops/observability.md). The observability gate (gates.config.ts)
   // requires all three.
   "observability": {
     "enabled": true,
