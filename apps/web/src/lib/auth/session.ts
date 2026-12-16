@@ -21,27 +21,37 @@ function settle(next: SessionState): void {
   for (const listener of listeners) listener()
 }
 
-/** The newest ask: an older answer that arrives after it is stale (`refreshSession`). */
+/**
+ * Each ask's number, and the newest one answered: an answer older than one
+ * already settled is stale (`refreshSession`), but one whose newer ask never
+ * came back still counts.
+ */
 let asked = 0
+let answered = 0
 
-async function ask(): Promise<void> {
+/** Asks once; false when the Worker could not be reached. */
+async function ask(): Promise<boolean> {
   const mine = ++asked
   let res: Response
   try {
     res = await fetch(AUTH_PATHS.session, { credentials: 'same-origin', cache: 'no-store' })
   } catch {
-    return
+    return false
   }
   if (res.ok) {
     const account = (await res.json()) as SessionAnswer
-    if (mine === asked) settle({ status: 'signedIn', account })
-    return
+    if (mine < answered) return true
+    answered = mine
+    settle({ status: 'signedIn', account })
+    return true
   }
   await res.text().catch(() => '')
-  if (mine !== asked) return
+  if (mine < answered) return true
+  answered = mine
   // 401 is the answer "nobody"; anything else (a static preview with no Worker,
   // a 5xx) is treated the same, since the site works signed out.
   settle({ status: 'signedOut' })
+  return true
 }
 
 function start(): void {
@@ -79,8 +89,13 @@ export function signIn(): void {
  * Asks the Worker again who is signed in: after a sign-in that set the
  * session cookie without a page load (the Discord Activity's).
  */
-export function refreshSession(): Promise<void> {
-  return ask()
+export async function refreshSession(): Promise<void> {
+  // A dropped network gets two more tries, a second apart: this ask is the one
+  // that sees the new session, so it must come back.
+  for (let tries = 0; tries < 3; tries++) {
+    if (await ask()) return
+    await new Promise((resolve) => setTimeout(resolve, 1000))
+  }
 }
 
 /** Ends the session; throws when the Worker could not. */
