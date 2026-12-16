@@ -15,6 +15,7 @@
  */
 import { deployCommandsFromEnv } from 'kithtown/bot'
 import { COMMANDS } from './commands'
+import { entryPointCommand } from './entryPoint'
 
 // The client ID is the application's id: the kit names it DISCORD_APPLICATION_ID.
 const env = { ...process.env }
@@ -25,7 +26,8 @@ const argv =
   process.argv.length <= 2 && env.DISCORD_GUILD_ID ? [...process.argv, '--guild'] : process.argv
 
 try {
-  await deployCommandsFromEnv(COMMANDS, env, argv)
+  // The Activity's Entry Point command rides along: Discord refuses a set without it.
+  await deployCommandsFromEnv([...COMMANDS, entryPointCommand], env, argv)
 } catch (error) {
   console.error((error as Error).message)
   process.exit(1)
