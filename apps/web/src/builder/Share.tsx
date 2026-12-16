@@ -142,8 +142,8 @@ export function ShareDialog({ c, close }: { c: Character; close: () => void }) {
         </div>
         <p className="hint">
           Opens this character in Vellum, a HUD for OBS that sits over your webcam. The character
-          goes in the link and stays in your browser. Marks you change here later do not follow it:
-          open the link again to bring them over.
+          travels in the link, and Vellum keeps it in your browser, not in an account. Marks you
+          change here later do not follow it: open the link again to bring them over.
         </p>
       </div>
     </dialog>

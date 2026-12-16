@@ -3,8 +3,9 @@
  * (vellumhud.com), the HUD a player lays over their webcam in OBS.
  *
  * The character travels whole in the link's `?c=`, in the kit's link code
- * (`vellumUrl` in `kithtown`), and Vellum keeps it in the browser: nothing
- * goes to a server, and Vellum stays network-free. The link is a snapshot;
+ * (`vellumUrl` in `kithtown`). Vellum reads it in the browser and keeps it
+ * there, storing nothing on a server and calling no one: it stays network-free.
+ * The address itself still reaches vellumhud.com's host when it loads. The link is a snapshot;
  * marks changed here after it is opened do not follow it.
  */
 import { type StreamCharacter, streamCharacter, vellumUrl } from 'kithtown'
