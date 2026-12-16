@@ -40,7 +40,7 @@ jobs:
       OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
 
   bot:
-    # After the site, whose deploy applies the D1 migrations the bot reads too.
+    # After the site: the bot binds its BotGateway entrypoint, which must exist first.
     needs: site
     uses: jrvs-works/ci/.github/workflows/deploy.yml@v1
     permissions:

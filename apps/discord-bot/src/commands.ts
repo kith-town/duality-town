@@ -22,7 +22,6 @@ import {
   InteractionType,
   type RESTPutAPIApplicationCommandsJSONBody,
 } from 'discord-api-types/v10'
-import type { D1Like } from 'kithtown/worker/d1'
 import {
   accountOf,
   campaignCard,
@@ -31,7 +30,6 @@ import {
   charactersOf,
   meCard,
   noAccountCard,
-  type Sql,
 } from './account'
 import { ACCENT, type Button, type Card, message, notice, signed, title } from './components'
 import { decode, encode } from './customId'
@@ -48,7 +46,6 @@ import {
   FEEDBACK_MIN,
   FEEDBACK_REFUSAL,
   FEEDBACK_THANKS,
-  feedback,
   feedbackKind,
 } from './feedback'
 import { lootCard, rollLoot } from './loot'
@@ -79,6 +76,7 @@ import {
   search,
   urlOf,
 } from './reference'
+import type { BotStore } from './store'
 import { findTerms, MAX_TERMS } from './terms'
 
 export const COMMAND = 'duality'
@@ -468,8 +466,8 @@ export const NEEDS_ACCOUNT = new Set([
 
 // ---- Reading an interaction ----------------------------------------------------------------
 
-/** The shared database: as `Sql` for the bot's own reads, raw for the kit's feedback desk. */
-type Ctx = { sql: Sql | null; db?: D1Like | null }
+/** The site, which keeps every account, sheet, binding and note (store.ts); null when unbound. */
+type Ctx = { store: BotStore | null }
 
 const userOf = (i: APIInteraction) => i.member?.user ?? i.user
 /** Where it was asked: the channel, its server, and what the asker may do there. */
@@ -682,21 +680,15 @@ async function execute(i: APIInteraction, ctx: Ctx): Promise<APIInteractionRespo
   }
 }
 
-/** `/duality feedback`: the note waits in the shared database for the hourly sweep. Only the sender sees the answer. */
+/** `/duality feedback`: the site holds the note for the hourly sweep. Only the sender sees the answer. */
 async function feedbackReply(
   kind: string | null,
   text: string,
   discordId: string,
   ctx: Ctx,
 ): Promise<APIInteractionResponse> {
-  if (!ctx.db) return denial('Not available', 'Feedback can’t be sent from here right now.')
-  const refusal = await feedback.accept(ctx.db, {
-    sender: discordId,
-    source: 'bot',
-    kind: feedbackKind(kind),
-    text,
-    page: null,
-  })
+  if (!ctx.store) return denial('Not available', 'Feedback can’t be sent from here right now.')
+  const refusal = await ctx.store.feedback({ sender: discordId, kind: feedbackKind(kind), text })
   if (refusal !== null) return denial('Not sent', FEEDBACK_REFUSAL[refusal])
   return reply({ accent: ACCENT.gold, blocks: [{ kind: 'text', content: FEEDBACK_THANKS }] }, true)
 }
@@ -707,28 +699,28 @@ async function accountReply(
   discordId: string,
   ctx: Ctx,
 ): Promise<APIInteractionResponse> {
-  if (!ctx.sql)
+  if (!ctx.store)
     return denial('Not available', 'Duality.town accounts can’t be reached from here right now.')
-  const account = await accountOf(ctx.sql, discordId)
+  const account = await accountOf(ctx.store, discordId)
   if (!account) return reply(noAccountCard(), true)
   if (name === 'me')
     return reply(
       meCard(
         account,
-        await charactersOf(ctx.sql, account.accountId),
-        await campaignsOf(ctx.sql, account.accountId),
+        await charactersOf(ctx.store, account.accountId),
+        await campaignsOf(ctx.store, account.accountId),
       ),
       true,
     )
   if (name === 'sheet') {
-    const list = await charactersOf(ctx.sql, account.accountId)
+    const list = await charactersOf(ctx.store, account.accountId)
     const c =
       list.find((x) => x.id === id) ??
       list.find((x) => x.name.toLowerCase() === id.trim().toLowerCase())
     if (!c) return denial('No such character', 'Pick one of yours from the list as you type.')
     return reply(characterCard(c), true)
   }
-  const list = await campaignsOf(ctx.sql, account.accountId)
+  const list = await campaignsOf(ctx.store, account.accountId)
   const g =
     list.find((x) => x.id === id) ??
     list.find((x) => x.name.toLowerCase() === id.trim().toLowerCase())
@@ -750,9 +742,9 @@ async function playReply(
   who: string | null,
   ctx: Ctx,
 ): Promise<APIInteractionResponse> {
-  if (!ctx.sql)
+  if (!ctx.store)
     return denial('Not available', 'Duality.town accounts can’t be reached from here right now.')
-  const account = await accountOf(ctx.sql, discordId)
+  const account = await accountOf(ctx.store, discordId)
   if (!account) return reply(noAccountCard(), true)
   const place = placeOf(i)
   const pick = optString(o, 'character')
@@ -777,16 +769,22 @@ async function playReply(
       }
       if (name === 'attack' && !req.weapon)
         return denial('Which weapon?', 'Pick Primary, Secondary or Beastform.')
-      return answer(await sheetRoll(ctx.sql, account, pick, req, place.channelId, who))
+      return answer(await sheetRoll(ctx.store, account, pick, req, place.channelId, who))
     }
     case 'mark': {
       const what = optString(o, 'what') as TrackName | null
       if (!what || !TRACKS.has(what)) return denial('Which track?', 'Pick one from the list.')
-      return answer(await mark(ctx.sql, account, pick, what, optNumber(o, 'amount') ?? 0), true)
+      return answer(await mark(ctx.store, account, pick, what, optNumber(o, 'amount') ?? 0), true)
     }
     case 'damage':
       return answer(
-        await takeDamage(ctx.sql, account, pick, optNumber(o, 'amount') ?? 0, optBool(o, 'armor')),
+        await takeDamage(
+          ctx.store,
+          account,
+          pick,
+          optNumber(o, 'amount') ?? 0,
+          optBool(o, 'armor'),
+        ),
       )
     case 'rest': {
       const moves = [optString(o, 'first'), optString(o, 'second')].filter(
@@ -794,7 +792,7 @@ async function playReply(
       )
       return answer(
         await rest(
-          ctx.sql,
+          ctx.store,
           account,
           pick,
           optString(o, 'kind') === 'long' ? 'long' : 'short',
@@ -804,9 +802,9 @@ async function playReply(
       )
     }
     case 'bind':
-      return answer(await bind(ctx.sql, account, place, optString(o, 'campaign') ?? ''))
+      return answer(await bind(ctx.store, account, place, optString(o, 'campaign') ?? ''))
     default:
-      return answer(await unbind(ctx.sql, account, place))
+      return answer(await unbind(ctx.store, account, place))
   }
 }
 
@@ -856,13 +854,13 @@ async function autocomplete(
   const query = String(value(focused) ?? '').trim()
   if (sub.name === 'lookup') return query ? search(query).map(choiceOf) : []
   const discordId = userOf(i)?.id
-  if (!ctx.sql || !discordId || !NEEDS_ACCOUNT.has(sub.name)) return []
-  const account = await accountOf(ctx.sql, discordId)
+  if (!ctx.store || !discordId || !NEEDS_ACCOUNT.has(sub.name)) return []
+  const account = await accountOf(ctx.store, discordId)
   if (!account) return []
   const q = query.toLowerCase()
   if (focused?.name === 'experience') {
     const loaded = await characterOf(
-      ctx.sql,
+      ctx.store,
       account.accountId,
       optString(sub.options, 'character'),
     )
@@ -873,11 +871,14 @@ async function autocomplete(
   }
   const list =
     focused?.name === 'character'
-      ? (await charactersOf(ctx.sql, account.accountId)).map((c) => ({
+      ? (await charactersOf(ctx.store, account.accountId)).map((c) => ({
           name: `${c.name} · Level ${c.level}${c.calling ? ` ${c.calling}` : ''}`,
           value: c.id,
         }))
-      : (await campaignsOf(ctx.sql, account.accountId)).map((g) => ({ name: g.name, value: g.id }))
+      : (await campaignsOf(ctx.store, account.accountId)).map((g) => ({
+          name: g.name,
+          value: g.id,
+        }))
   return list
     .filter((c) => c.name.toLowerCase().includes(q))
     .slice(0, 25)

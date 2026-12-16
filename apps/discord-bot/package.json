@@ -6,7 +6,8 @@
   "exports": {
     "./embed": "./src/embed.ts",
     "./feedback": "./src/feedback.ts",
-    "./search": "./src/search.ts"
+    "./search": "./src/search.ts",
+    "./store": "./src/store.ts"
   },
   "license": "SEE LICENSE IN ../../LICENSE.md",
   "scripts": {

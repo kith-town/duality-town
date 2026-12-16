@@ -26,20 +26,21 @@
   // answers every interaction in its HTTP response.
   "vars": {
     "DISCORD_APPLICATION_ID": "1578917041828663308",
-    "DISCORD_PUBLIC_KEY": "137ebf67cff7e686b5695fffd748d12bfd2c87e6c795c4cb0f218b5ae01b895b",
-    "SITE": "https://duality.town"
+    "DISCORD_PUBLIC_KEY": "137ebf67cff7e686b5695fffd748d12bfd2c87e6c795c4cb0f218b5ae01b895b"
   },
 
-  // SHARED: the site's database (apps/web/wrangler.jsonc), for `/duality me`,
-  // `sheet` and `campaign`, and for play from a sheet (src/play.ts), which writes
-  // a player's own marks, a bound campaign's Fear and channel bindings. Its
-  // tables are apps/web/migrations; the site's deploy applies them, never this
-  // Worker's.
-  "d1_databases": [
+  // SITE: duality.town's `BotGateway` (apps/web/src/worker.ts), the bot's way to
+  // accounts, sheets, campaigns, channel bindings and the feedback desk
+  // (src/store.ts), as salvageunion.io's bot reaches its site. The bot holds no
+  // database: the site keeps the data and its deploy, which runs first, applies
+  // the migrations. Only a Worker on this account can bind it; the `caller`
+  // prop is checked there.
+  "services": [
     {
-      "binding": "SHARED",
-      "database_name": "dh-shared",
-      "database_id": "b6bfe2cb-33d9-41d1-af14-d43c92292a4c"
+      "binding": "SITE",
+      "service": "duality-town",
+      "entrypoint": "BotGateway",
+      "props": { "caller": "duality-discord-bot" }
     }
   ]
 }

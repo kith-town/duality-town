@@ -1,0 +1,103 @@
+/**
+ * The Discord bot's reads and writes, answered from the shared database: the
+ * body of `BotGateway` (src/worker.ts), which the bot reaches over a service
+ * binding (`discord-bot/store` says what it asks and why). The bot holds no
+ * database of its own; the tables are this app's (`migrations/`).
+ *
+ * A write names the `updated_at` the bot read and lands only if the row still
+ * has it, so it never undoes an edit made on the site meanwhile.
+ */
+
+import { feedback } from 'discord-bot/feedback'
+import type { Account, Binding, BotFeedback, BotStore, Save, Saved } from 'discord-bot/store'
+import { type D1Like, d1Sql } from 'kithtown/worker/d1'
+
+type Row = { id: string; body: string; updated_at: number }
+const saved = (r: Row): Saved => ({ id: r.id, body: r.body, updatedAt: r.updated_at })
+
+export function botStore(db: D1Like): BotStore {
+  const sql = d1Sql(db)
+
+  const live = async (table: 'characters' | 'campaigns', accountId: string) =>
+    (
+      await sql.all<Row>(
+        `select id, body, updated_at from ${table} where account_id = ? and deleted_at is null order by updated_at desc`,
+        accountId,
+      )
+    ).map(saved)
+
+  /** A write that lands only on the row as the bot read it; `returning` says whether it did. */
+  const save = async (table: 'characters' | 'campaigns', s: Save) =>
+    (await sql.first<{ id: string }>(
+      `update ${table} set body = ?, updated_at = ? where account_id = ? and id = ? and deleted_at is null and updated_at = ? returning id`,
+      s.body,
+      s.updatedAt,
+      s.accountId,
+      s.id,
+      s.ifAt,
+    )) !== null
+
+  return {
+    async account(discordId): Promise<Account | null> {
+      const row = await sql.first<{ account_id: string; name: string | null }>(
+        'select account_id, name from accounts where discord_id = ?',
+        discordId,
+      )
+      return row ? { accountId: row.account_id, name: row.name } : null
+    },
+    characters: (accountId) => live('characters', accountId),
+    campaigns: (accountId) => live('campaigns', accountId),
+    async campaign(accountId, id) {
+      const row = await sql.first<Row>(
+        'select id, body, updated_at from campaigns where account_id = ? and id = ? and deleted_at is null',
+        accountId,
+        id,
+      )
+      return row ? saved(row) : null
+    },
+    saveCharacter: (s) => save('characters', s),
+    saveCampaign: (s) => save('campaigns', s),
+    async binding(channelId): Promise<Binding | null> {
+      // A database without the table yet reads as unbound.
+      try {
+        const row = await sql.first<{ account_id: string; campaign_id: string }>(
+          'select account_id, campaign_id from discord_channels where channel_id = ?',
+          channelId,
+        )
+        return row ? { channelId, accountId: row.account_id, campaignId: row.campaign_id } : null
+      } catch {
+        return null
+      }
+    },
+    async bind(b) {
+      try {
+        await sql.run(
+          `insert into discord_channels (channel_id, guild_id, account_id, campaign_id, created_at)
+           values (?, ?, ?, ?, ?)
+           on conflict (channel_id) do update set guild_id = excluded.guild_id,
+             account_id = excluded.account_id, campaign_id = excluded.campaign_id,
+             created_at = excluded.created_at`,
+          b.channelId,
+          b.guildId,
+          b.accountId,
+          b.campaignId,
+          Date.now(),
+        )
+        return true
+      } catch {
+        return false
+      }
+    },
+    async unbind(channelId) {
+      await sql.run('delete from discord_channels where channel_id = ?', channelId)
+    },
+    feedback: (note: BotFeedback) =>
+      feedback.accept(db, {
+        sender: note.sender,
+        source: 'bot',
+        kind: note.kind,
+        text: note.text,
+        page: null,
+      }),
+  }
+}
