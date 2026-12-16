@@ -20,9 +20,27 @@ describe('the SRD index', () => {
     expect(search('')).toEqual([])
   })
 
+  test("search ranks as the site's ⌘K does: a slip is forgiven, a spelled name wins", () => {
+    expect(search('acid burower')[0]?.name).toBe('Acid Burrower')
+    expect(
+      search('wizard')
+        .map((e) => e.name)
+        .slice(0, 2),
+    ).toEqual(['Wizard', 'War Wizard'])
+  })
+
   test('a typed name or an autocomplete key resolves to the same entry', () => {
     expect(resolve('classes/bard')).toEqual(resolve('Bard'))
     expect(resolve('nothing like this at all')).toBeUndefined()
+    // A slip offered in the list is never taken for a typed answer.
+    expect(search('acid burower')[0]?.name).toBe('Acid Burrower')
+    expect(resolve('acid burower')).toBeUndefined()
+    expect(resolve('help')).toBeUndefined()
+    // A whole word over a hit inside one; the plainer name over its variant.
+    expect(resolve('walk')?.name).toBe('Wall Walk')
+    expect(resolve('wheelchair')?.name).toBe('Combat Wheelchair')
+    expect(resolve('Chicken-')?.name).toBe('Chicken-Foot Hut')
+    expect(search('wall walk with me?')[0]?.name).toBe('Wall Walk')
   })
 
   test('links go to the versioned page', () => {

@@ -20,6 +20,7 @@ import {
   stats,
   title,
 } from './components'
+import { prepareSearch, rankSearch, type Searchable } from './search'
 
 export const SITE = 'https://duality.town'
 
@@ -68,30 +69,21 @@ export function byKey(key: string): Entry | undefined {
   return entries().find((e) => e.collection === collection && e.slug === slug)
 }
 
-const norm = (s: string) =>
-  s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, '')
+let searchable: Searchable<Entry>[] | undefined
 
 /**
- * Entries whose name matches `query`, best first: the exact name, then names
- * that start with it, then names with a word that starts with it, then anywhere.
+ * Entries whose name matches `query`, best first, on the site's own ranking
+ * (`./search.ts`, the kit's): the bot's lookup finds what the site's ⌘K finds.
  */
-export function search(query: string, limit = 25): Entry[] {
-  const q = norm(query.trim())
-  if (!q) return []
-  const scored: [number, Entry][] = []
-  for (const e of entries()) {
-    const n = norm(e.name)
-    const score =
-      n === q ? 0 : n.startsWith(q) ? 1 : n.includes(` ${q}`) ? 2 : n.includes(q) ? 3 : -1
-    if (score >= 0) scored.push([score, e])
-  }
-  scored.sort((a, b) => a[0] - b[0] || a[1].name.length - b[1].name.length)
-  return scored.slice(0, limit).map(([, e]) => e)
+export function search(query: string, limit = 25, typos = true): Entry[] {
+  searchable ??= prepareSearch(entries(), (e) => e.name)
+  return rankSearch(searchable, query, limit, typos)
 }
 
 /** What a typed value names: an autocomplete key, else the best search hit. */
 export function resolve(input: string): Entry | undefined {
-  return byKey(input) ?? search(input, 1)[0]
+  // A slip is forgiven in the autocomplete's list, never in a typed answer.
+  return byKey(input) ?? search(input, 1, false)[0]
 }
 
 /** The choice an autocomplete offers: `Bard · Class`. */

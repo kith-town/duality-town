@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     "./embed": "./src/embed.ts",
-    "./feedback": "./src/feedback.ts"
+    "./feedback": "./src/feedback.ts",
+    "./search": "./src/search.ts"
   },
   "license": "SEE LICENSE IN ../../LICENSE.md",
   "scripts": {
