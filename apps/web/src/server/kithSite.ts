@@ -415,13 +415,14 @@ export async function seat(
   try {
     await rooms(table.id).seat({ accountId, name: (seated.name ?? '').trim() || 'Someone' })
   } catch (error) {
-    // The room didn't take them: the seat written here goes too, so Kith may ask again,
-    // and the room is told, so the two agree whatever else seated them meanwhile.
+    // The room didn't take them: the seat this call wrote (its `joined_at`) goes too, so
+    // Kith may ask again, and the room is told, so the two agree.
     if (taken !== null) {
       await sql.run(
-        'delete from table_seats where table_id = ? and account_id = ?',
+        'delete from table_seats where table_id = ? and account_id = ? and joined_at = ?',
         table.id,
         accountId,
+        now,
       )
       await rooms(table.id)
         .unseat(accountId)
