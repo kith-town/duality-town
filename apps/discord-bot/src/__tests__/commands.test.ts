@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 import { handle } from '../commands'
-import { button, customIds, slash, testSql, textOf, USER } from './helpers'
+import { button, customIds, slash, testStore, textOf, USER } from './helpers'
 
-const none = { sql: null }
+const none = { store: null }
 
 describe('/duality roll', () => {
   test('rolls publicly with a re-roll for the roller only', async () => {
@@ -98,7 +98,7 @@ describe('/duality lookup', () => {
 
 describe('account commands', () => {
   function seeded() {
-    const sql = testSql()
+    const sql = testStore()
     sql.sqlite.run("insert into accounts values ('acc', ?, 'Ana', null, null, 0, 0)", [USER.id])
     const body = {
       id: 'c1',
@@ -126,11 +126,11 @@ describe('account commands', () => {
         encounters: [],
       }),
     ])
-    return { sql }
+    return { store: sql }
   }
 
   test('without an account, a private pointer to sign in', async () => {
-    const res = await handle(slash('me'), { sql: testSql() })
+    const res = await handle(slash('me'), { store: testStore() })
     expect(textOf(res)).toContain('No Duality.town account yet')
   })
 

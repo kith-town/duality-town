@@ -18,10 +18,12 @@ Three choices differ from SU's, each smaller:
 - **Commands registered with the sign-in OAuth client** (client credentials,
   `applications.commands.update`), so the one Discord application "Duality.town" serves sign-in and
   the bot, and there is no bot token to keep.
-- **D1 directly.** The bot binds the site's `dh-shared` and reads accounts, characters and
-  campaigns by Discord id. SU asks its site through an RPC service binding because its bot also
-  writes (channel bindings, Play). Ours writes too since play from a sheet (below), but only three
-  narrow things, so it keeps the direct binding: see "Play from a sheet".
+- **It asks the site** (superseded "D1 directly", Dec 2026). The bot binds the site's
+  `BotGateway` entrypoint (`SITE`, props `caller: duality-discord-bot`), as SU's bot does, and holds
+  no database: accounts, characters, campaigns, channel bindings and feedback are the site's, read
+  and written in `apps/web/src/server/botStore.ts`. The rules stay in the bot (`src/play.ts`); each
+  write names the `updated_at` it read and the site refuses it if the row moved on. The contract is
+  `discord-bot/store`.
 
 ## Not done
 

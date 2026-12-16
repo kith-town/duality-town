@@ -7,8 +7,8 @@
  * character.ts), so a roll here marks the sheet exactly as the sheet's dice
  * tray does. Every die comes from RANDSUM.
  *
- * What it writes: the player's own character, the campaign bound to the
- * channel (its Fear only), and the binding. Each write bumps `updatedAt`, so
+ * What it writes, through the site (store.ts): the player's own character, the
+ * campaign bound to the channel (its Fear only), and the binding. Each write bumps `updatedAt`, so
  * the site's sync takes it as the newest edit, and is refused if the row
  * changed since it was read, so a write never undoes an edit it didn't see.
  */
@@ -33,9 +33,10 @@ import {
 } from '../../web/src/builder/rests'
 import { type Advantage, gains, rollDamage, rollDuality } from '../../web/src/builder/rolls'
 import { MAX_FEAR } from '../../web/src/campaigns/campaign'
-import { type Account, type Sql, sheetUrl } from './account'
+import { type Account, sheetUrl } from './account'
 import { ACCENT, type Block, type Card, die, FOOTER, signed, title, track } from './components'
 import { accentOf, breakdown, consequence, type DualityResult, headline } from './duality'
+import type { Binding, BotStore, Saved } from './store'
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
@@ -65,25 +66,22 @@ function read(body: string, at: number): Loaded | null {
  * most recently, which is the one a player is most likely playing.
  */
 export async function characterOf(
-  sql: Sql,
+  store: BotStore,
   accountId: string,
   pick: string | null,
 ): Promise<Loaded | null> {
-  const rows = await sql.all<{ id: string; body: string; updated_at: number }>(
-    'select id, body, updated_at from characters where account_id = ? and deleted_at is null order by updated_at desc',
-    accountId,
-  )
+  const rows = await store.characters(accountId)
   const want = pick?.trim().toLowerCase() || null
   const row = want
     ? (rows.find((r) => r.id === pick) ??
-      rows.find((r) => read(r.body, r.updated_at)?.c.name.trim().toLowerCase() === want))
+      rows.find((r) => read(r.body, r.updatedAt)?.c.name.trim().toLowerCase() === want))
     : rows[0]
-  return row ? read(row.body, row.updated_at) : null
+  return row ? read(row.body, row.updatedAt) : null
 }
 
 /** Save a change to the sheet's play state; null when the sheet changed meanwhile. */
 async function savePlay(
-  sql: Sql,
+  store: BotStore,
   accountId: string,
   { c, at }: Loaded,
   patch: Partial<Play>,
@@ -91,14 +89,13 @@ async function savePlay(
   const clamped = clampPlay({ ...c, play: { ...c.play, ...patch } })
   const updatedAt = Math.max(Date.now(), (c.updatedAt || 0) + 1, at + 1)
   const next = { ...clamped, updatedAt }
-  const changed = await sql.run(
-    'update characters set body = ?, updated_at = ? where account_id = ? and id = ? and deleted_at is null and updated_at = ?',
-    JSON.stringify(next),
-    updatedAt,
+  const changed = await store.saveCharacter({
     accountId,
-    c.id,
-    at,
-  )
+    id: c.id,
+    body: JSON.stringify(next),
+    updatedAt,
+    ifAt: at,
+  })
   return changed ? { c: next, d: derive(next), at: updatedAt } : null
 }
 
@@ -117,30 +114,14 @@ const noCharacter = (pick: string | null) =>
 
 // ---- Channels and campaigns ----------------------------------------------------------------
 
-export type Binding = { channelId: string; accountId: string; campaignId: string }
+export type { Binding }
 
-/** The campaign a channel is bound to. A database without the table yet reads as unbound. */
-export async function bindingOf(sql: Sql, channelId: string | null): Promise<Binding | null> {
-  if (!channelId) return null
-  try {
-    const row = await sql.first<{ account_id: string; campaign_id: string }>(
-      'select account_id, campaign_id from discord_channels where channel_id = ?',
-      channelId,
-    )
-    return row ? { channelId, accountId: row.account_id, campaignId: row.campaign_id } : null
-  } catch {
-    return null
-  }
-}
-
-type CampaignRow = { body: string; updated_at: number }
-
-async function campaignRow(sql: Sql, accountId: string, id: string) {
-  return sql.first<CampaignRow>(
-    'select body, updated_at from campaigns where account_id = ? and id = ? and deleted_at is null',
-    accountId,
-    id,
-  )
+/** The campaign a channel is bound to. */
+export async function bindingOf(
+  store: BotStore,
+  channelId: string | null,
+): Promise<Binding | null> {
+  return channelId ? store.binding(channelId) : null
 }
 
 const campaignName = (body: Record<string, unknown>) =>
@@ -149,9 +130,9 @@ const campaignName = (body: Record<string, unknown>) =>
 export type FearGain = { campaign: string; gained: number; fear: number }
 
 /** Give the bound campaign's GM Fear, up to its 12. Null when the campaign is gone. */
-export async function gainFear(sql: Sql, b: Binding, n: number): Promise<FearGain | null> {
+export async function gainFear(store: BotStore, b: Binding, n: number): Promise<FearGain | null> {
   for (let attempt = 0; attempt < 2; attempt++) {
-    const row = await campaignRow(sql, b.accountId, b.campaignId)
+    const row: Saved | null = await store.campaign(b.accountId, b.campaignId)
     if (!row) return null
     let body: Record<string, unknown>
     try {
@@ -161,16 +142,15 @@ export async function gainFear(sql: Sql, b: Binding, n: number): Promise<FearGai
     }
     const was = typeof body.fear === 'number' ? body.fear : 0
     const fear = Math.max(0, Math.min(MAX_FEAR, was + n))
-    const old = typeof body.updatedAt === 'number' ? body.updatedAt : row.updated_at
-    const updatedAt = Math.max(Date.now(), old + 1, row.updated_at + 1)
-    const changed = await sql.run(
-      'update campaigns set body = ?, updated_at = ? where account_id = ? and id = ? and deleted_at is null and updated_at = ?',
-      JSON.stringify({ ...body, fear, updatedAt }),
+    const old = typeof body.updatedAt === 'number' ? body.updatedAt : row.updatedAt
+    const updatedAt = Math.max(Date.now(), old + 1, row.updatedAt + 1)
+    const changed = await store.saveCampaign({
+      accountId: b.accountId,
+      id: b.campaignId,
+      body: JSON.stringify({ ...body, fear, updatedAt }),
       updatedAt,
-      b.accountId,
-      b.campaignId,
-      row.updated_at,
-    )
+      ifAt: row.updatedAt,
+    })
     if (changed) return { campaign: campaignName(body), gained: fear - was, fear }
   }
   return null
@@ -193,7 +173,7 @@ export function canManage(permissions: string | undefined): boolean {
 }
 
 export async function bind(
-  sql: Sql,
+  store: BotStore,
   account: Account,
   place: { channelId: string | null; guildId: string | null; permissions: string | undefined },
   campaignId: string,
@@ -202,10 +182,7 @@ export async function bind(
     return refuse('Bind it in a server', 'A campaign binds to a channel on a server, not a DM.')
   if (!canManage(place.permissions))
     return refuse('Not allowed here', 'Binding a channel needs the Manage Channels permission.')
-  const list = await sql.all<{ id: string; body: string }>(
-    'select id, body from campaigns where account_id = ? and deleted_at is null order by updated_at desc',
-    account.accountId,
-  )
+  const list = await store.campaigns(account.accountId)
   const want = campaignId.trim().toLowerCase()
   const row =
     list.find((r) => r.id === campaignId) ??
@@ -218,22 +195,14 @@ export async function bind(
     })
   if (!row) return refuse('No such campaign', 'Pick one of yours from the list as you type.')
   const name = campaignName(JSON.parse(row.body))
-  try {
-    await sql.run(
-      `insert into discord_channels (channel_id, guild_id, account_id, campaign_id, created_at)
-       values (?, ?, ?, ?, ?)
-       on conflict (channel_id) do update set guild_id = excluded.guild_id,
-         account_id = excluded.account_id, campaign_id = excluded.campaign_id,
-         created_at = excluded.created_at`,
-      place.channelId,
-      place.guildId,
-      account.accountId,
-      row.id,
-      Date.now(),
-    )
-  } catch {
+  const bound = await store.bind({
+    channelId: place.channelId,
+    guildId: place.guildId,
+    accountId: account.accountId,
+    campaignId: row.id,
+  })
+  if (!bound)
     return refuse('Can’t bind yet', 'Binding isn’t set up on Duality.town yet. Try again later.')
-  }
   return {
     accent: ACCENT.fear,
     blocks: [
@@ -246,18 +215,18 @@ export async function bind(
 }
 
 export async function unbind(
-  sql: Sql,
+  store: BotStore,
   account: Account,
   place: { channelId: string | null; permissions: string | undefined },
 ): Promise<Card | Refusal> {
-  const b = await bindingOf(sql, place.channelId)
+  const b = await bindingOf(store, place.channelId)
   if (!b || !place.channelId) return refuse('Nothing to unbind', 'This channel isn’t bound.')
   if (b.accountId !== account.accountId && !canManage(place.permissions))
     return refuse(
       'Not allowed here',
       'Only the campaign’s GM, or someone who can manage the channel, can unbind it.',
     )
-  await sql.run('delete from discord_channels where channel_id = ?', place.channelId)
+  await store.unbind(place.channelId)
   return {
     accent: ACCENT.error,
     blocks: [
@@ -359,14 +328,14 @@ function experienceOf(d: Derived, pick: string) {
 
 /** Roll from the sheet, mark what the roll gives, and feed a bound campaign its Fear. */
 export async function sheetRoll(
-  sql: Sql,
+  store: BotStore,
   account: Account,
   pick: string | null,
   req: SheetRoll,
   channelId: string | null,
   who: string | null,
 ): Promise<Card | Refusal> {
-  const loaded = await characterOf(sql, account.accountId, pick)
+  const loaded = await characterOf(store, account.accountId, pick)
   if (!loaded) return noCharacter(pick)
   const { c, d } = loaded
   const ask = askOf(loaded, req)
@@ -394,7 +363,7 @@ export async function sheetRoll(
   const saved =
     hope === c.play.hope && stress === c.play.stress
       ? loaded
-      : await savePlay(sql, account.accountId, loaded, { hope, stress })
+      : await savePlay(store, account.accountId, loaded, { hope, stress })
   if (!saved) return STALE
 
   const result: DualityResult = {
@@ -406,8 +375,8 @@ export async function sheetRoll(
     die: r.die,
   }
   const damage = ask.damage ? rollDamage(ask.damage.notation, r.outcome === 'critical') : null
-  const binding = r.outcome === 'fear' && !req.reaction ? await bindingOf(sql, channelId) : null
-  const fear = binding ? await gainFear(sql, binding, 1) : null
+  const binding = r.outcome === 'fear' && !req.reaction ? await bindingOf(store, channelId) : null
+  const fear = binding ? await gainFear(store, binding, 1) : null
 
   const sheet = saved.c.play
   const lines = [
@@ -553,19 +522,19 @@ function playCard(
 }
 
 export async function mark(
-  sql: Sql,
+  store: BotStore,
   account: Account,
   pick: string | null,
   t: TrackName,
   amount: number,
 ): Promise<Card | Refusal> {
-  const loaded = await characterOf(sql, account.accountId, pick)
+  const loaded = await characterOf(store, account.accountId, pick)
   if (!loaded) return noCharacter(pick)
   if (amount === 0)
     return refuse('Nothing to do', 'Mark a positive number, or clear a negative one.')
   const m = markPatch(loaded, t, amount)
   if (isRefusal(m)) return m
-  const saved = await savePlay(sql, account.accountId, loaded, m.patch)
+  const saved = await savePlay(store, account.accountId, loaded, m.patch)
   if (!saved) return STALE
   return playCard(
     saved,
@@ -576,13 +545,13 @@ export async function mark(
 }
 
 export async function takeDamage(
-  sql: Sql,
+  store: BotStore,
   account: Account,
   pick: string | null,
   amount: number,
   armor: boolean,
 ): Promise<Card | Refusal> {
-  const loaded = await characterOf(sql, account.accountId, pick)
+  const loaded = await characterOf(store, account.accountId, pick)
   if (!loaded) return noCharacter(pick)
   const { c, d } = loaded
   const free = d.armorScore.value - c.play.armor
@@ -609,7 +578,7 @@ export async function takeDamage(
     lines.push(...m.lines)
   } else lines.push('No Hit Points marked')
   const saved = Object.keys(patch).length
-    ? await savePlay(sql, account.accountId, loaded, patch)
+    ? await savePlay(store, account.accountId, loaded, patch)
     : loaded
   if (!saved) return STALE
   return playCard(saved, c.name, `Takes ${amount} damage`, lines)
@@ -633,14 +602,14 @@ function restFear(rest: Rest, partySize: number): { n: number; why: string } {
 }
 
 export async function rest(
-  sql: Sql,
+  store: BotStore,
   account: Account,
   pick: string | null,
   asked: Rest,
   moves: MoveId[],
   channelId: string | null,
 ): Promise<Card | Refusal> {
-  const loaded = await characterOf(sql, account.accountId, pick)
+  const loaded = await characterOf(store, account.accountId, pick)
   if (!loaded) return noCharacter(pick)
   const { c, d } = loaded
   const mustBeLong = asked === 'short' && (c.play.shortRests ?? 0) >= 3
@@ -657,13 +626,13 @@ export async function rest(
     choices,
     () => roll('1d4').total,
   )
-  const saved = await savePlay(sql, account.accountId, loaded, rolled.patch)
+  const saved = await savePlay(store, account.accountId, loaded, rolled.patch)
   if (!saved) return STALE
 
-  const binding = await bindingOf(sql, channelId)
+  const binding = await bindingOf(store, channelId)
   let gm: string
   if (binding) {
-    const row = await campaignRow(sql, binding.accountId, binding.campaignId)
+    const row = await store.campaign(binding.accountId, binding.campaignId)
     let party = 1
     try {
       const body = row ? (JSON.parse(row.body) as { party?: unknown[] }) : null
@@ -672,7 +641,7 @@ export async function rest(
       // A campaign that can't be read counts one PC.
     }
     const f = restFear(kind, party)
-    const gain = await gainFear(sql, binding, f.n)
+    const gain = await gainFear(store, binding, f.n)
     gm = gain
       ? `${fearLine(gain)} (${f.why})`
       : 'The bound campaign is gone: `/duality unbind` here.'

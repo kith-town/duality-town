@@ -9,13 +9,17 @@
  * Trigger backs up every table's room to R2 each night (`server/table/backup.ts`)
  * and files waiting feedback as GitHub issues each hour (`server/feedback.ts`).
  * `KithSite` is Kith's door in: a table made on Kith, made here too (`server/kithSite.ts`).
+ * `BotGateway` is the Discord bot's: its accounts, sheets and bindings (`server/botStore.ts`).
  */
 
 import { WorkerEntrypoint } from 'cloudflare:workers'
 import { handle } from '@astrojs/cloudflare/handler'
+import type { Account, Binding, BotFeedback, BotStore, Save, Saved } from 'discord-bot/store'
 import { ERROR_REPORT_PATH, handleErrorReport } from 'kithtown/worker/errors'
+import type { FeedbackRefusal } from 'kithtown/worker/feedback'
 import { appPage } from './server/appPage'
 import { identityOf } from './server/auth/index'
+import { botStore } from './server/botStore'
 import { d1Sql } from './server/db'
 import type { Env } from './server/env'
 import { FEEDBACK_CRON, sweepFeedback } from './server/feedback'
@@ -57,6 +61,51 @@ export class KithSite extends WorkerEntrypoint<Env, { caller?: string }> {
    */
   adopt(input: AdoptInput): Promise<KithSiteAnswer> {
     return kithAnswer(this.ctx.props, 'adopt', () => adopt(d1Sql(this.env.SHARED), input))
+  }
+}
+
+/**
+ * The Discord bot's door in, by service binding (the bot's `wrangler.jsonc`
+ * `SITE`): every account, sheet, campaign, channel binding and feedback note
+ * it reads or writes, answered from this app's database (`server/botStore.ts`).
+ * As with `KithSite`, a binding made for anything but the bot is refused.
+ */
+export class BotGateway extends WorkerEntrypoint<Env, { caller?: string }> implements BotStore {
+  account(discordId: string): Promise<Account | null> {
+    return this.#store().account(discordId)
+  }
+  characters(accountId: string): Promise<Saved[]> {
+    return this.#store().characters(accountId)
+  }
+  campaigns(accountId: string): Promise<Saved[]> {
+    return this.#store().campaigns(accountId)
+  }
+  campaign(accountId: string, id: string): Promise<Saved | null> {
+    return this.#store().campaign(accountId, id)
+  }
+  saveCharacter(save: Save): Promise<boolean> {
+    return this.#store().saveCharacter(save)
+  }
+  saveCampaign(save: Save): Promise<boolean> {
+    return this.#store().saveCampaign(save)
+  }
+  binding(channelId: string): Promise<Binding | null> {
+    return this.#store().binding(channelId)
+  }
+  bind(binding: Binding & { guildId: string }): Promise<boolean> {
+    return this.#store().bind(binding)
+  }
+  unbind(channelId: string): Promise<void> {
+    return this.#store().unbind(channelId)
+  }
+  feedback(note: BotFeedback): Promise<FeedbackRefusal | null> {
+    return this.#store().feedback(note)
+  }
+
+  /** The store, once the binding says it is the bot. Private (`#`), so RPC never offers it. */
+  #store(): BotStore {
+    if (this.ctx.props?.caller !== 'duality-discord-bot') throw new Error('not_the_bot')
+    return botStore(this.env.SHARED)
   }
 }
 

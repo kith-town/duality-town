@@ -1,30 +1,16 @@
-import { Database } from 'bun:sqlite'
-import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { APIInteraction } from 'discord-api-types/v10'
-import type { Sql } from '../account'
+import { testDatabase } from 'kithtown/worker/d1/testing'
+import { botStore } from '../../../web/src/server/botStore'
+import type { BotStore } from '../store'
 
 /** The site's database on `bun:sqlite`, every apps/web migration applied. */
-const MIGRATIONS = join(import.meta.dir, '../../../web/migrations')
+export const MIGRATIONS = join(import.meta.dir, '../../../web/migrations')
 
-export function testSql(): Sql & { sqlite: Database } {
-  const sqlite = new Database(':memory:')
-  for (const f of readdirSync(MIGRATIONS)
-    .filter((x) => x.endsWith('.sql'))
-    .sort())
-    sqlite.exec(readFileSync(join(MIGRATIONS, f), 'utf8'))
-  return {
-    sqlite,
-    async first<Row>(q: string, ...b: (string | number | null)[]) {
-      return (sqlite.query(q).get(...b) as Row | null) ?? null
-    },
-    async all<Row>(q: string, ...b: (string | number | null)[]) {
-      return sqlite.query(q).all(...b) as Row[]
-    },
-    async run(q: string, ...b: (string | number | null)[]) {
-      return sqlite.query(q).run(...b).changes
-    },
-  }
+/** The site's `BotGateway` store on that database, as the bot reaches it over `SITE`. */
+export function testStore(): BotStore & { sqlite: ReturnType<typeof testDatabase>['sqlite'] } {
+  const db = testDatabase({ migrations: MIGRATIONS })
+  return Object.assign(botStore(db), { sqlite: db.sqlite })
 }
 
 export const USER = { id: '123456789012345678', username: 'ana', global_name: 'Ana' }

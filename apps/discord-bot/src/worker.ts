@@ -4,7 +4,9 @@
  *
  * Every request is verified against the application's public key before it is
  * parsed (the kit's `verifyDiscordRequest`, with Discord's five-minute replay
- * window); every answer goes back in the HTTP response, so the bot holds no token. `GET /health` says whether it is configured.
+ * window); every answer goes back in the HTTP response, so the bot holds no token. It holds
+ * no database either: accounts and sheets are the site's, asked over the `SITE` binding
+ * (store.ts). `GET /health` says whether it is configured.
  *
  * Nothing runs at module scope: workerd forbids randomness and I/O there, and
  * the SRD index is built on first use (`reference.ts`).
@@ -17,14 +19,15 @@ import {
 } from 'discord-api-types/v10'
 import { SIGNATURE_HEADER, TIMESTAMP_HEADER, verifyDiscordRequest } from 'kithtown/bot'
 import { reportError } from 'kithtown/worker/errors'
-import { d1Sql } from './account'
 import { handle } from './commands'
 import { notice } from './components'
+import type { BotStore } from './store'
 
 export type Env = {
   DISCORD_APPLICATION_ID: string
   DISCORD_PUBLIC_KEY: string
-  SHARED?: D1Database
+  /** duality.town's `BotGateway` (store.ts): every account, sheet and binding the bot reads or writes. */
+  SITE?: BotStore
 }
 
 /** One log line per interaction, so usage can be counted per command; never who. */
@@ -44,7 +47,7 @@ export default {
       const configured = {
         applicationId: Boolean(env.DISCORD_APPLICATION_ID),
         publicKey: Boolean(env.DISCORD_PUBLIC_KEY),
-        database: Boolean(env.SHARED),
+        site: Boolean(env.SITE),
       }
       const ok = configured.applicationId && configured.publicKey
       return Response.json({ ok, configured }, { status: ok ? 200 : 503 })
@@ -72,12 +75,7 @@ export default {
       JSON.stringify({ evt: 'interaction', type: interaction.type, name: nameOf(interaction) }),
     )
     try {
-      return Response.json(
-        await handle(interaction, {
-          sql: env.SHARED ? d1Sql(env.SHARED) : null,
-          db: env.SHARED ?? null,
-        }),
-      )
+      return Response.json(await handle(interaction, { store: env.SITE ?? null }))
     } catch (error) {
       // A Workers Issue, with the stack: the command's name, never who or what they typed.
       reportError(error, { evt: 'error', name: nameOf(interaction) })

@@ -142,8 +142,9 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   lookup | me | sheet | campaign`, play from a saved sheet (`trait | attack | mark | damage | rest`),
   `bind | unbind` a channel to a campaign, and the message menu "Look up in the SRD"; every reply is a
   Components V2 card answered in the HTTP response, so the Worker holds no token. It reads the SRD from
-  `daggerheart-reference` and accounts, characters and campaigns from `dh-shared`, and writes a
-  player's own marks, a bound campaign's Fear and channel bindings there. The
+  `daggerheart-reference`; accounts, characters and campaigns it asks of the site's `BotGateway`
+  (a service binding; it holds no database), which also takes a player's own marks, a bound
+  campaign's Fear, channel bindings and feedback. The
   site's `/bot/` page lists the commands from `apps/web/src/generated/discordCommands.ts` and draws a
   roll and a lookup reply from `apps/web/src/generated/discordSamples.ts`; the bot generates both
   (`gen:command-list`, `gen:sample-replies`) and a test keeps them current.

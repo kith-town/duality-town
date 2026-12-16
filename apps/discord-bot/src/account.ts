@@ -1,8 +1,9 @@
 /**
  * A player's own duality.town data, found by their Discord id: the account
  * sign-in made (apps/web/migrations/0001_sign_in.sql), its characters and its
- * campaigns. Read here; the few writes (marks from play, a campaign's Fear,
- * channel bindings) are in play.ts. Replies about it are always ephemeral.
+ * campaigns, asked of the site (store.ts). Read here; the few writes (marks from
+ * play, a campaign's Fear, channel bindings) are in play.ts. Replies about it
+ * are always ephemeral.
  *
  * The bodies are the apps' own JSON (apps/web/src/builder/character.ts,
  * apps/web/src/campaigns/campaign.ts). The bot reads the few fields it shows and
@@ -12,69 +13,24 @@ import { all } from 'daggerheart-reference'
 import { type Character, type Derived, derive, upgrade } from '../../web/src/builder/character'
 import { ACCENT, type Block, type Card, signed, stats, title, track } from './components'
 import { SITE, urlOf } from './reference'
+import type { Account, BotStore, Saved } from './store'
 
-/** The slice of D1 the bot uses, so tests run it on `bun:sqlite`. */
-export type Sql = {
-  first<Row>(query: string, ...bindings: (string | number | null)[]): Promise<Row | null>
-  all<Row>(query: string, ...bindings: (string | number | null)[]): Promise<Row[]>
-  /** A write: how many rows it changed. */
-  run(query: string, ...bindings: (string | number | null)[]): Promise<number>
-}
+export type { Account }
 
-export function d1Sql(db: D1Database): Sql {
-  return {
-    first: (query, ...b) =>
-      db
-        .prepare(query)
-        .bind(...b)
-        .first(),
-    async all<Row>(query: string, ...b: (string | number | null)[]) {
-      return (
-        await db
-          .prepare(query)
-          .bind(...b)
-          .all<Row>()
-      ).results
-    },
-    async run(query, ...b) {
-      return (
-        await db
-          .prepare(query)
-          .bind(...b)
-          .run()
-      ).meta.changes
-    },
-  }
-}
-
-export type Account = { accountId: string; name: string | null }
-
-export async function accountOf(sql: Sql, discordId: string): Promise<Account | null> {
-  const row = await sql.first<{ account_id: string; name: string | null }>(
-    'select account_id, name from accounts where discord_id = ?',
-    discordId,
-  )
-  return row ? { accountId: row.account_id, name: row.name } : null
-}
+export const accountOf = (store: BotStore, discordId: string): Promise<Account | null> =>
+  store.account(discordId)
 
 type Body = Record<string, unknown>
 
-async function bodies(
-  sql: Sql,
-  table: 'characters' | 'campaigns',
-  accountId: string,
-): Promise<Body[]> {
-  const rows = await sql.all<{ body: string }>(
-    `select body from ${table} where account_id = ? and deleted_at is null order by updated_at desc`,
-    accountId,
-  )
+/** The saved bodies, parsed; one the bot can't read is left out, never an error. */
+function parsed(rows: Saved[]): Body[] {
   const out: Body[] = []
   for (const r of rows) {
     try {
       const b = JSON.parse(r.body) as unknown
       if (b && typeof b === 'object') out.push(b as Body)
     } catch {
-      // A body the bot can't read is left out, never an error.
+      // Left out.
     }
   }
   return out
@@ -160,8 +116,11 @@ export function summarize(b: Body): CharacterSummary | null {
   }
 }
 
-export async function charactersOf(sql: Sql, accountId: string): Promise<CharacterSummary[]> {
-  return (await bodies(sql, 'characters', accountId))
+export async function charactersOf(
+  store: BotStore,
+  accountId: string,
+): Promise<CharacterSummary[]> {
+  return parsed(await store.characters(accountId))
     .map(summarize)
     .filter((c): c is CharacterSummary => c !== null)
 }
@@ -222,8 +181,8 @@ export function summarizeCampaign(b: Body): CampaignSummary | null {
   }
 }
 
-export async function campaignsOf(sql: Sql, accountId: string): Promise<CampaignSummary[]> {
-  return (await bodies(sql, 'campaigns', accountId))
+export async function campaignsOf(store: BotStore, accountId: string): Promise<CampaignSummary[]> {
+  return parsed(await store.campaigns(accountId))
     .map(summarizeCampaign)
     .filter((c): c is CampaignSummary => c !== null)
 }

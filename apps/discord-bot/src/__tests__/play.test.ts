@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import type { APIInteraction } from 'discord-api-types/v10'
 import { handle } from '../commands'
 import { canManage, damageMarks } from '../play'
-import { slash, testSql, textOf, USER } from './helpers'
+import { slash, testStore, textOf, USER } from './helpers'
 
 const CHANNEL = '555555555555555555'
 const GUILD = '444444444444444444'
@@ -29,7 +29,7 @@ function inChannel(
 const opt = (name: string, value: unknown, type = 3) => ({ name, type, value })
 
 function seeded(play: Record<string, unknown> = {}) {
-  const sql = testSql()
+  const sql = testStore()
   sql.sqlite.run("insert into accounts values ('acc', ?, 'Ana', null, null, 0, 0)", [USER.id])
   const body = {
     id: 'c1',
@@ -63,7 +63,7 @@ function seeded(play: Record<string, unknown> = {}) {
           .body,
       ) as { fear: number }
     ).fear
-  return { ctx: { sql }, sql, sheet, fear }
+  return { ctx: { store: sql }, sql, sheet, fear }
 }
 
 describe('damage by thresholds (SRD 2.0 p.50, p.72)', () => {
@@ -217,10 +217,10 @@ describe('marks, damage and rests', () => {
   test('a write is refused when the sheet changed after it was read', async () => {
     const s = seeded()
     // Another device saves between the read and the write.
-    const run = s.sql.run.bind(s.sql)
-    s.sql.run = async (q, ...b) => {
+    const save = s.sql.saveCharacter.bind(s.sql)
+    s.sql.saveCharacter = async (write) => {
       s.sql.sqlite.run("update characters set updated_at = 99 where id = 'c1'")
-      return run(q, ...b)
+      return save(write)
     }
     const text = textOf(
       await handle(slash('mark', [opt('what', 'hope'), opt('amount', 1, 4)]), s.ctx),
