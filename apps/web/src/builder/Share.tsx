@@ -11,7 +11,7 @@
  *
  * Show on stream opens the character in Vellum, the stream HUD, with the
  * character carried in the link itself (`stream.ts`), so it works signed out
- * and for a private sheet.
+ * and for a private sheet. Hidden for now: `SHOW_ON_STREAM` brings it back.
  */
 
 import { Button } from 'kithtown/ui/react/button'
@@ -21,7 +21,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
 import type { Character } from './character'
 import { href, updateCharacter } from './store'
-import { streamUrl } from './stream'
+import { SHOW_ON_STREAM, streamUrl } from './stream'
 
 /**
  * Who can read the sheet (the kit's `st-share`): public by its address unless
@@ -134,17 +134,26 @@ export function ShareDialog({ c, close }: { c: Character; close: () => void }) {
           )}
         </Share>
 
-        <p className="rest-sub">Stream</p>
-        <div className="share-row">
-          <a className="btn ghost" href={streamUrl(c)} target="_blank" rel="noopener noreferrer">
-            Show on stream
-          </a>
-        </div>
-        <p className="hint">
-          Opens this character in Vellum, a HUD for OBS that sits over your webcam. The character
-          travels in the link, and Vellum keeps it in your browser, not in an account. Marks you
-          change here later do not follow it: open the link again to bring them over.
-        </p>
+        {SHOW_ON_STREAM && (
+          <>
+            <p className="rest-sub">Stream</p>
+            <div className="share-row">
+              <a
+                className="btn ghost"
+                href={streamUrl(c)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Show on stream
+              </a>
+            </div>
+            <p className="hint">
+              Opens this character in Vellum, a HUD for OBS that sits over your webcam. The
+              character travels in the link, and Vellum keeps it in your browser, not in an account.
+              Marks you change here later do not follow it: open the link again to bring them over.
+            </p>
+          </>
+        )}
       </div>
     </dialog>
   )

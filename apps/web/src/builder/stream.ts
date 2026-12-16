@@ -11,6 +11,12 @@
 import { type StreamCharacter, streamCharacter, vellumUrl } from 'kithtown'
 import { type Character, derive } from './character'
 
+/**
+ * Whether the sheet offers Show on stream. Off while links to Vellum are
+ * hidden (Jrvs, 16 Dec 2026); set it to true to bring the button back.
+ */
+export const SHOW_ON_STREAM = false
+
 /** This character as Vellum reads it: names, level, tracks, thresholds, conditions. */
 export function toStream(c: Character): StreamCharacter {
   const d = derive(c)
