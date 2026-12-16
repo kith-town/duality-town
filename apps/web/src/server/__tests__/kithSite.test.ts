@@ -462,7 +462,7 @@ describe('seat', () => {
     expect(await sql.all('select 1 from table_seats')).toHaveLength(0)
   })
 
-  it('refuses when a GM here links two of their tables to the Kith table', async () => {
+  it('takes the GM’s table made last when they link two of theirs to the Kith table', async () => {
     const { sql, rooms } = seatingWorld()
     const made = await provision(sql, rooms, INPUT)
     const row = await sql.first<Record<string, unknown>>(
@@ -471,11 +471,11 @@ describe('seat', () => {
     )
     await sql.run(
       `insert into live_tables (id, owner_id, campaign_id, invite, name, gm_name, created_at, kith_campaign_id)
-       values ('second00', ?, 'other', 'inv2', 'B', 'Morgan', 9, ?)`,
+       values ('second00', ?, 'other', 'inv2', 'B', 'Morgan', 99999999999999, ?)`,
       String(row?.owner_id),
       INPUT.kithCampaignId,
     )
-    await expect(seat(sql, rooms, PLAYER)).rejects.toThrow('More than one campaign')
+    expect((await seat(sql, rooms, PLAYER)).tableId).toBe('second00')
   })
 
   it('seats on the table of the GM Kith checked when two GMs here link the Kith table', async () => {
@@ -499,6 +499,7 @@ describe('seat', () => {
         seat: async () => {
           throw new Error('room away')
         },
+        unseat: async () => undefined,
       }) as unknown as TableRoomStub
     await expect(seat(sql, failing, PLAYER)).rejects.toThrow('room away')
     expect(await sql.all('select 1 from table_seats')).toHaveLength(0)
