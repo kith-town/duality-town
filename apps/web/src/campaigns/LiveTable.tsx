@@ -159,7 +159,7 @@ export function InvitePlayers({ c }: { c: Campaign }) {
       <p className="live-line">
         <Button native>
           <button type="button" className="linkish" onClick={signIn}>
-            Sign in with Discord
+            Sign in
           </button>
         </Button>{' '}
         to invite players: they join from their own accounts and bring their characters.
@@ -419,7 +419,7 @@ export function JoinView({ invite }: { invite: string }) {
           </p>
           <Button native variant="primary">
             <button type="button" className="btn gold" onClick={signIn}>
-              Sign in with Discord
+              Sign in
             </button>
           </Button>
         </>
@@ -482,7 +482,7 @@ export function TableView({ id }: { id: string }) {
         <p>Sign in to play in this campaign.</p>
         <Button native variant="primary">
           <button type="button" className="btn gold" onClick={signIn}>
-            Sign in with Discord
+            Sign in
           </button>
         </Button>
       </div>

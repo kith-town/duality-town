@@ -7,7 +7,9 @@ const MIGRATIONS = join(import.meta.dir, '../../../migrations')
 
 function seeded() {
   const db = testDatabase({ migrations: MIGRATIONS })
-  db.sqlite.run("insert into accounts values ('acc', 'discord-1', 'Ana', null, null, 0, 0)")
+  db.sqlite.run(
+    "insert into accounts (account_id, discord_id, name, avatar_url, email, created_at, updated_at) values ('acc', 'discord-1', 'Ana', null, null, 0, 0)",
+  )
   db.sqlite.run('insert into characters values (?, ?, ?, ?, ?)', [
     'acc',
     'old',

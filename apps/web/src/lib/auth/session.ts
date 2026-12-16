@@ -5,7 +5,7 @@
  */
 
 import type { SessionAnswer } from './paths'
-import { AUTH_PATHS } from './paths'
+import { AUTH_PATHS, signInFor } from './paths'
 
 export type SessionState =
   /** Not answered yet, or the Worker could not be reached. */
@@ -54,10 +54,10 @@ export const sessionState = (): SessionState => state
 /** The sign-in address that comes back to the page as it is now. */
 export function signInHref(): string {
   const here = `${window.location.pathname}${window.location.search}${window.location.hash}`
-  return `${AUTH_PATHS.signIn}?to=${encodeURIComponent(here)}`
+  return signInFor(here, window.location.hostname)
 }
 
-/** Off to Discord, and back to the page the press was on. */
+/** Off to sign in (with Kith on duality.town), and back to the page the press was on. */
 export function signIn(): void {
   window.location.assign(signInHref())
 }

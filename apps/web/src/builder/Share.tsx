@@ -122,7 +122,7 @@ export function ShareDialog({ c, close }: { c: Character; close: () => void }) {
               Others can open it once the sheet is saved to your account.{' '}
               <Button native>
                 <button type="button" className="linkish" onClick={signIn}>
-                  Sign in with Discord
+                  Sign in
                 </button>
               </Button>
             </p>

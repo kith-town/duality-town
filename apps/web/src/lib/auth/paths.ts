@@ -16,7 +16,30 @@ export const AUTH_PATHS = {
   deleteAccount: '/auth/delete-account/',
   /** `GET`: everything the account holds, as one JSON download. A plain link starts it. */
   exportAccount: '/auth/export-account/',
+  /**
+   * Sign in with Kith (`kithtown/worker/auth` `handOff`): `GET ?from=kith&to=<site path>`
+   * (with `sign-in=1` for the button) asks Kith who is signed in there and
+   * lands on `to` signed in. This site only takes; Kith alone gives.
+   */
+  handOff: '/auth/hand-off/',
 } as const
+
+/** Kith, where this site's accounts sign in (`handOff`), and its hand-off address. */
+export const KITH = { name: 'kith', handOff: 'https://kith.town/auth/hand-off/' } as const
+
+/** The one host Kith hands visitors back to: a Preview or local build signs in with Discord. */
+export const SITE_HOST = 'duality.town'
+
+/**
+ * Where Sign in goes, to come back to `to`: Sign in with Kith on duality.town;
+ * Discord's own round trip on a Preview or local build.
+ */
+export function signInFor(to: string, hostname: string): string {
+  const back = encodeURIComponent(to)
+  return hostname === SITE_HOST
+    ? `${AUTH_PATHS.handOff}?from=${KITH.name}&sign-in=1&to=${back}`
+    : `${AUTH_PATHS.signIn}?to=${back}`
+}
 
 /** What `session` answers when signed in. */
 export type SessionAnswer = {

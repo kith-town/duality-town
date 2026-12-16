@@ -10,10 +10,10 @@
 import LegalDoc from '../components/LegalDoc.astro'
 import { CONTACT } from '../lib/botLegal'
 ---
-<LegalDoc site updated="16 December 2026" title="Privacy Policy" description="What Duality.town stores, where, and how to take it back: the reference, the Builder, Campaigns and Discord sign-in.">
+<LegalDoc site updated="16 December 2026" title="Privacy Policy" description="What Duality.town stores, where, and how to take it back: the reference, the Builder, Campaigns and signing in.">
   <p>
     <strong>Short version:</strong> reading the reference stores nothing about you. Characters and
-    campaigns stay in your browser until you sign in with Discord to keep them on every device. We
+    campaigns stay in your browser until you sign in to keep them on every device. We
     count page views anonymously, with no cookie and nothing that names you. There are no ads, no
     third-party trackers and no third-party cookies, and nothing is sold or shared.
   </p>
@@ -33,15 +33,21 @@ import { CONTACT } from '../lib/botLegal'
     </li>
   </ul>
 
-  <h2>With a Discord account</h2>
+  <h2>With an account</h2>
   <ul>
     <li>
+      <strong>Signing in</strong> goes through your Kith.town account (Sign in with Kith). Kith.town
+      only tells us who you are; your characters and campaigns stay here.
+    </li>
+    <li>
       <strong>Your account</strong> keeps your Discord user ID, name, avatar and the email address
-      Discord gives us. We ask Discord for nothing else, and we never post as you.
+      Discord gives us, when you have them, and your Kith.town account ID, so the two stay tied. The
+      name and avatar come from Kith.town each time you sign in. We never post as you.
     </li>
     <li>
       <strong>A session cookie</strong> (<code>dt_session</code>) keeps you signed in on that browser
-      for up to 30 days. It is the only cookie the site sets, and it is used for nothing else.
+      for up to 30 days. Besides it, signing in sets only short-lived cookies that last the round trip
+      through Kith.town or Discord. None is used for anything else.
     </li>
     <li>
       <strong>What you save</strong> while signed in: characters, campaigns, the artwork you upload,
@@ -84,7 +90,8 @@ import { CONTACT } from '../lib/botLegal'
       uploaded artwork (in R2) and the page counts (in Analytics Engine).
     </li>
     <li>
-      <strong>Discord</strong> signs you in, under its own Privacy Policy.
+      <strong>Kith.town</strong> (our own) and <strong>Discord</strong> sign you in, Discord under its
+      own Privacy Policy.
     </li>
     <li>
       <strong>GitHub</strong> hosts the issues your feedback becomes, in public.

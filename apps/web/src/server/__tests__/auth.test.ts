@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, spyOn } from 'bun:test'
 import type { SessionAnswer } from '../../lib/auth/paths'
-import { AUTH_PATHS } from '../../lib/auth/paths'
+import { AUTH_PATHS, KITH, SITE_HOST, signInFor } from '../../lib/auth/paths'
 import type { AuthDeps } from '../auth/index'
 import { discordAvatar, handleAuth, identityOf } from '../auth/index'
 import { SESSION_MS, waitingFor } from '../auth/store'
@@ -316,5 +316,37 @@ describe('an account made ahead', () => {
     discordUser = { id: '999', username: 'kit', avatar: null }
     const other = await identityOf(get('/', await signedIn(d)), d.sql)
     expect(other?.accountId).not.toBe('acct-ahead')
+  })
+})
+
+describe('Sign in with Kith', () => {
+  it('sends the visitor to Kith, asking it to sign them in and hand them back', async () => {
+    const res = await answer(
+      new Request(`${ORIGIN}${AUTH_PATHS.handOff}?from=kith&sign-in=1&to=%2Fbuild%2F`),
+      deps(),
+    )
+    const kith = new URL(res.headers.get('location') ?? '')
+    expect(kith.origin + kith.pathname).toBe(KITH.handOff)
+    expect(kith.searchParams.get('for')).toBe('duality-town')
+    expect(kith.searchParams.get('sign-in')).toBe('1')
+  })
+
+  it('gives no passes: Kith is the only site that does', async () => {
+    const res = await answer(
+      new Request(
+        `${ORIGIN}${AUTH_PATHS.handOff}?for=kith&state=${'S'.repeat(22)}&challenge=${'a'.repeat(64)}`,
+      ),
+      deps(),
+    )
+    expect(res.status).toBe(404)
+  })
+})
+
+describe('signInFor', () => {
+  it('is Sign in with Kith on duality.town, Discord elsewhere', () => {
+    expect(signInFor('/feedback/', SITE_HOST)).toBe(
+      `${AUTH_PATHS.handOff}?from=kith&sign-in=1&to=%2Ffeedback%2F`,
+    )
+    expect(signInFor('/feedback/', 'localhost')).toBe(`${AUTH_PATHS.signIn}?to=%2Ffeedback%2F`)
   })
 })
