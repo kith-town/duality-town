@@ -45,9 +45,9 @@ its own seats.
   Unbound, unreachable or answering nothing, Kith's panel is left out and the table plays on as
   before (`kithtown/client`'s `managedTable` answers null).
 - **Seated from Kith (Dec 2026, one invite path).** A player who joins the Kith table is seated here
-  too: Kith asks `KithSite.seated` who runs the linked table here (the one made last), checks that GM runs the Kith
+  too: Kith asks `KithSite.seated` who runs the linked table here (the GM whose linked table was made last), checks that GM runs the Kith
   table, then calls `KithSite.seat` with that `gm`, which seats them on that GM's linked table as
   its own invite would (account found or made by Discord id; idempotent; that GM's linked table
-  made last; refused when full, or when the GM took them off here: `seat_removals`, cleared when
+  made first, as `provision` answers; refused when full, or when the GM took them off here: `seat_removals`, cleared when
   the table's own invite brings them back). The table's seats stay the ones written here, and a GM
   who never uses Kith manages everything here as before.

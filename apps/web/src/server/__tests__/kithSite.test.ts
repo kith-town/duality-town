@@ -462,7 +462,7 @@ describe('seat', () => {
     expect(await sql.all('select 1 from table_seats')).toHaveLength(0)
   })
 
-  it('takes the GM’s table made last when they link two of theirs to the Kith table', async () => {
+  it('takes the GM’s table made first when they link two of theirs, as provision answers', async () => {
     const { sql, rooms } = seatingWorld()
     const made = await provision(sql, rooms, INPUT)
     const row = await sql.first<Record<string, unknown>>(
@@ -475,7 +475,7 @@ describe('seat', () => {
       String(row?.owner_id),
       INPUT.kithCampaignId,
     )
-    expect((await seat(sql, rooms, PLAYER)).tableId).toBe('second00')
+    expect((await seat(sql, rooms, PLAYER)).tableId).toBe(made.tableId)
   })
 
   it('seats on the table of the GM Kith checked when two GMs here link the Kith table', async () => {

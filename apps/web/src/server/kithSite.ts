@@ -303,7 +303,7 @@ type Table = { id: string; owner_id: string; campaign_id: string; gm: string | n
  * The live table linked to a Kith table, its campaign not deleted here, run by
  * `gm` (Discord id) or, without one, by the GM whose linked table was made last
  * (a Kith table passed to a new GM, provisioned again). Of one GM's tables
- * linked to it, the one made last.
+ * linked to it, the one made first, the one `provision` answers Kith.
  */
 async function tableFor(sql: Sql, kithCampaignId: string, gm?: string): Promise<Table | null> {
   const rows = await sql.all<Table>(
@@ -316,8 +316,8 @@ async function tableFor(sql: Sql, kithCampaignId: string, gm?: string): Promise<
     kithCampaignId,
   )
   const owner = gm ?? rows.find((r) => r.gm !== null)?.gm
-  // Of the GM's own tables linked to it, the one made last: the campaign they run now.
-  return rows.find((r) => r.gm !== null && r.gm === owner) ?? null
+  // Of the GM's own tables linked to it, the one made first, as `provision` answers Kith.
+  return [...rows].reverse().find((r) => r.gm !== null && r.gm === owner) ?? null
 }
 
 /**
