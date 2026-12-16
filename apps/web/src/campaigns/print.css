@@ -10,7 +10,8 @@
   .run .camp-bar :is(.camp-back, .run-fear, .bubble, .btn),
   .run .run-party,
   .run .pcard-fold,
-  .run .run-side > :not(.pcard, .pane-head:first-child) {
+  .run .run-countdowns,
+  .run .run-notes-cell {
     display: none !important;
   }
   .run .camp-bar {
@@ -20,9 +21,6 @@
   }
   .run .camp-bar :is(.camp-name, .camp-pitch-static) {
     color: #000;
-  }
-  .run .run-cols {
-    display: block;
   }
   /* Columns, not a grid: a long stat block does not leave a hole beside it. */
   .run .run-grid {
@@ -41,10 +39,12 @@
   .run .run-card .pcard {
     box-shadow: none;
   }
-  .run .run-side {
+  .run .run-env {
     margin-top: 0.75rem;
+    min-height: auto;
+    overflow: visible;
   }
-  .run .run-side .pcard {
+  .run .run-env .pcard {
     break-inside: avoid;
   }
 }
