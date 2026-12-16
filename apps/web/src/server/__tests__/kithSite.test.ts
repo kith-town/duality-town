@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'bun:test'
 import { waitingFor } from 'kithtown/worker/auth'
-import { adopt, type ProvisionInput, ProvisionRefusal, provision, siteAccount } from '../kithSite'
+import {
+  adopt,
+  type ProvisionInput,
+  ProvisionRefusal,
+  provision,
+  seat,
+  seated,
+  siteAccount,
+} from '../kithSite'
 import type { TableRoomStub, TableRooms } from '../tables'
+import { MAX_SEATS } from '../tables'
 import { testSql } from './db'
 
 /** Kith's door in (`src/server/kithSite.ts`): a table made on Kith, made here too. */
@@ -352,5 +361,108 @@ describe('siteAccount', () => {
     expect(await siteAccount(sql, INPUT.discordId)).toEqual({ held: true, url: page })
     expect(await siteAccount(sql, '222222222222222222')).toEqual({ held: false, url: page })
     expect(await siteAccount(sql, undefined)).toEqual({ held: false, url: page })
+  })
+})
+
+describe('seat', () => {
+  const PLAYER = {
+    discordId: '333333333333333333',
+    username: 'riley',
+    name: 'Riley',
+    avatarUrl: null,
+    kithCampaignId: INPUT.kithCampaignId,
+    gm: INPUT.discordId,
+  }
+
+  function seatingWorld() {
+    const { sql, rooms } = world()
+    const sat: { table: string; player: unknown }[] = []
+    const seating: TableRooms = (id) =>
+      ({
+        ...rooms(id),
+        seat: async (player: unknown) => {
+          sat.push({ table: id, player })
+        },
+      }) as unknown as TableRoomStub
+    return { sql, rooms: seating, sat }
+  }
+
+  it('seats a player on the table linked to the Kith table, making their account', async () => {
+    const { sql, rooms, sat } = seatingWorld()
+    const made = await provision(sql, rooms, INPUT)
+    const answer = await seat(sql, rooms, PLAYER, 7000)
+    const account = await sql.first<{ account_id: string; name: string }>(
+      'select account_id, name from accounts where discord_id = ?',
+      PLAYER.discordId,
+    )
+    expect(account?.name).toBe('Riley')
+    expect(await sql.all('select table_id, account_id, joined_at from table_seats')).toEqual([
+      { table_id: made.tableId, account_id: account?.account_id, joined_at: 7000 },
+    ])
+    expect(sat).toEqual([
+      { table: made.tableId, player: { accountId: account?.account_id, name: 'Riley' } },
+    ])
+    expect(answer).toEqual({
+      campaignId: made.campaignId,
+      tableId: made.tableId,
+      url: `https://duality.town/campaigns/t/${made.tableId}/`,
+    })
+    expect(await seated(sql, PLAYER)).toEqual({ seated: true, gm: INPUT.discordId })
+  })
+
+  it('seats nobody twice, and leaves the GM at the head of the table', async () => {
+    const { sql, rooms } = seatingWorld()
+    await provision(sql, rooms, INPUT)
+    await seat(sql, rooms, PLAYER, 1)
+    await seat(sql, rooms, PLAYER, 2)
+    expect(await sql.all('select joined_at from table_seats')).toEqual([{ joined_at: 1 }])
+    const gm = await seat(sql, rooms, { ...PLAYER, discordId: INPUT.discordId })
+    expect(gm.url).toBe(`https://duality.town/campaigns/g/${gm.campaignId}/`)
+    expect(await sql.all('select 1 from table_seats')).toHaveLength(1)
+    expect(await seated(sql, { ...PLAYER, discordId: INPUT.discordId })).toEqual({
+      seated: false,
+      gm: INPUT.discordId,
+    })
+  })
+
+  it('refuses when nothing here is linked, its campaign was deleted, or the table is full', async () => {
+    const { sql, rooms } = seatingWorld()
+    const none = 'No campaign here is linked to that Kith table'
+    await expect(seat(sql, rooms, PLAYER)).rejects.toThrow(none)
+    expect(await seated(sql, PLAYER)).toEqual({ seated: false, gm: null })
+    const made = await provision(sql, rooms, INPUT)
+    for (let i = 0; i < MAX_SEATS; i++)
+      await seat(sql, rooms, { ...PLAYER, discordId: `4${String(i).padStart(17, '0')}` })
+    await expect(seat(sql, rooms, PLAYER)).rejects.toThrow(`at most`)
+    await expect(seat(sql, rooms, PLAYER)).rejects.toBeInstanceOf(ProvisionRefusal)
+    await sql.run('update campaigns set deleted_at = 1 where id = ?', made.campaignId)
+    await expect(seat(sql, rooms, PLAYER)).rejects.toThrow(none)
+    await expect(seat(sql, rooms, { ...PLAYER, discordId: 'x' })).rejects.toThrow(
+      'Not a Discord account',
+    )
+    await expect(seat(sql, rooms, { ...PLAYER, kithCampaignId: 'a b' })).rejects.toThrow(
+      'Not a Kith table',
+    )
+  })
+
+  it('refuses unless the table’s GM here is the one Kith checked', async () => {
+    const { sql, rooms } = seatingWorld()
+    await provision(sql, rooms, INPUT)
+    await expect(seat(sql, rooms, { ...PLAYER, gm: '999999999999999999' })).rejects.toThrow(
+      'not the one Kith checked',
+    )
+    await expect(seat(sql, rooms, { ...PLAYER, gm: undefined as never })).rejects.toThrow(
+      'not the one Kith checked',
+    )
+    expect(await sql.all('select 1 from table_seats')).toHaveLength(0)
+  })
+
+  it('refuses when two GMs here each link the Kith table', async () => {
+    const { sql, rooms } = seatingWorld()
+    await provision(sql, rooms, INPUT)
+    await provision(sql, rooms, { ...INPUT, discordId: '555555555555555555' })
+    await expect(seat(sql, rooms, PLAYER)).rejects.toThrow('More than one campaign')
+    expect(await sql.all('select 1 from table_seats')).toHaveLength(0)
+    expect(await seated(sql, PLAYER)).toEqual({ seated: false, gm: null })
   })
 })
