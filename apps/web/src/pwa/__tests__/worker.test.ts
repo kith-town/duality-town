@@ -39,6 +39,14 @@ function fakeScope(site: Record<string, [type: string, body: string]>) {
           keys: async () => [...entries.keys()].map((url) => ({ url })),
         }
       },
+      /** Any cache's copy, as `caches.match` looks in every cache on the origin. */
+      async match(key: string) {
+        for (const store of stores.values()) {
+          const hit = store.get(key)
+          if (hit) return hit.clone()
+        }
+        return undefined
+      },
       keys: async () => [...stores.keys()],
       delete: async (name: string) => stores.delete(name),
     },
@@ -62,6 +70,8 @@ function fakeScope(site: Record<string, [type: string, body: string]>) {
       claim: async () => {
         state.claimed = true
       },
+      /** No window is open. */
+      matchAll: async () => [],
     },
     skipWaiting: async () => {
       state.skipped = true
@@ -295,7 +305,12 @@ describe('the service worker', () => {
     sw.run('2')
     await sw.lifecycle('install')
     await sw.lifecycle('activate')
-    expect([...sw.stores.keys()].sort()).toEqual(['dt-assets-v1', 'dt-pages-v1', 'dt-shell-2'])
+    // `dt-builds` is the kit's own note of which build installed when, not a cache of the site.
+    expect([...sw.stores.keys()].filter((name) => name !== 'dt-builds').sort()).toEqual([
+      'dt-assets-v1',
+      'dt-pages-v1',
+      'dt-shell-2',
+    ])
     expect(sw.cached('dt-pages-v1')).toEqual(['/classes/bard/'])
     // Hashed files already held are not downloaded again.
     expect(sw.fetched.filter((path) => path.startsWith('/_astro/'))).toEqual([])
