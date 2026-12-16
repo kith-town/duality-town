@@ -33,6 +33,13 @@ its own seats.
   makes the GM's account by Discord id (or claims one made ahead for their username), a campaign named for the Kith table and its live table,
   already linked (`src/server/kithSite.ts`), and answers the campaign's address. Asking again for
   the same Kith table answers the same campaign. A GM can still make a campaign here alone.
+- **Brought onto Kith.** Kith keeps a table for every campaign made here before it (its back-port),
+  in the GM's own circle, and links nothing until they first sign in to Kith. Then it calls
+  `KithSite.adopt` once with the campaign (`src/server/kithSite.ts`), and keeps the answer: if it
+  is still theirs, not deleted (one kept only on their device counts) and has a live table, that
+  table is linked to the Kith table and its address answered. What is linked here decides: a table
+  linked to another Kith table keeps it, as does a Kith table another of their tables holds, and
+  Kith is told why. A table already linked to that Kith table answers as linked, so a call cut off finishes.
 - **Kith is optional.** The seats, invites, Fear, countdowns and characters stay this site's.
   Kith keeps only its own schedule and answers, and never writes a live table. Unbound,
   unreachable or answering nothing, Kith's panel is left out and the table plays on as before

@@ -237,3 +237,73 @@ export async function provision(
     url: campaignUrl(linked.campaign_id),
   }
 }
+
+/** A campaign made here alone, and the Kith table Kith has made for it since. */
+export type AdoptInput = {
+  /** Its GM's Discord id: whoever Kith made the table for. */
+  discordId: string
+  /** The campaign's id here (its page is `/campaigns/g/<id>/`). */
+  campaignId: string
+  kithCampaignId: string
+}
+
+/**
+ * Link a campaign made here alone (its live table) to the Kith table Kith made
+ * for it from this site's own record (Kith's back-port, ADR-006). Kith asks
+ * once, when its GM first signs in to Kith, and keeps the answer, so nothing
+ * shows here before then and nothing here is asked again after. Only for a
+ * campaign of theirs not deleted that has a live table, and never over what is
+ * linked here: a table linked to another Kith table keeps it, as does a Kith
+ * table another of their tables holds (per GM, as `provision` links), and Kith
+ * is told why. A table already linked to
+ * this Kith table answers as linked, so a call cut off and asked again finishes.
+ */
+export async function adopt(sql: Sql, raw: AdoptInput): Promise<Provisioned> {
+  const { discordId, campaignId, kithCampaignId } = raw ?? {}
+  if (typeof discordId !== 'string' || !DISCORD_ID.test(discordId))
+    throw new ProvisionRefusal('Not a Discord account')
+  if (typeof kithCampaignId !== 'string' || !KITH_CAMPAIGN_ID.test(kithCampaignId))
+    throw new ProvisionRefusal('Not a Kith table')
+  if (typeof campaignId !== 'string' || campaignId === '')
+    throw new ProvisionRefusal('Not a campaign')
+  // Not deleted here: a campaign kept only on the GM's device has no row, and is theirs too.
+  const table = await sql.first<{ id: string; owner_id: string }>(
+    `select t.id, t.owner_id from live_tables t join accounts a on a.account_id = t.owner_id
+     where a.discord_id = ? and t.campaign_id = ? and not exists (
+       select 1 from campaigns c where c.account_id = t.owner_id and c.id = t.campaign_id
+         and c.deleted_at is not null)`,
+    discordId,
+    campaignId,
+  )
+  if (table === null)
+    throw new ProvisionRefusal('They no longer run that campaign, or it has no table')
+  // A table of theirs whose campaign was deleted here lets go of the Kith table, as
+  // `provision` lets go.
+  await sql.run(
+    `update live_tables set kith_campaign_id = null
+     where owner_id = ? and kith_campaign_id = ? and exists (
+       select 1 from campaigns c where c.account_id = live_tables.owner_id
+         and c.id = live_tables.campaign_id and c.deleted_at is not null)`,
+    table.owner_id,
+    kithCampaignId,
+  )
+  // One statement, so of two links at once only one holds the Kith table. Per GM, as
+  // `provision` links: another GM's table on the same Kith table is theirs to keep.
+  await sql.run(
+    `update live_tables set kith_campaign_id = ? where id = ? and kith_campaign_id is null
+       and not exists (select 1 from live_tables o
+         where o.owner_id = ? and o.id != ? and o.kith_campaign_id = ?)`,
+    kithCampaignId,
+    table.id,
+    table.owner_id,
+    table.id,
+    kithCampaignId,
+  )
+  const linked = await sql.first<{ kith_campaign_id: string | null }>(
+    'select kith_campaign_id from live_tables where id = ?',
+    table.id,
+  )
+  if (linked?.kith_campaign_id !== kithCampaignId)
+    throw new ProvisionRefusal('That campaign or Kith table is linked to another')
+  return { campaignId, tableId: table.id, url: campaignUrl(campaignId) }
+}

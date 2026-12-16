@@ -20,6 +20,8 @@ import { d1Sql } from './server/db'
 import type { Env } from './server/env'
 import { FEEDBACK_CRON, sweepFeedback } from './server/feedback'
 import {
+  type AdoptInput,
+  adopt,
   type Provisioned,
   type ProvisionInput,
   ProvisionRefusal,
@@ -43,16 +45,35 @@ export class KithSite extends WorkerEntrypoint<Env, { caller?: string }> {
    * find them. A refusal comes back as words for the GM; anything else is logged
    * here and reaches Kith as a bare failure, its text kept back.
    */
-  async provision(input: ProvisionInput): Promise<KithSiteAnswer> {
-    // A binding made for something else is a mistake in its set-up, not a GM's refusal.
-    if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
-    try {
-      return { ok: true, ...(await provision(d1Sql(this.env.SHARED), tableRooms, input)) }
-    } catch (error) {
-      if (error instanceof ProvisionRefusal) return { ok: false, refusal: error.message }
-      console.error('Kith’s provision failed', error)
-      throw new Error('provision_failed')
-    }
+  provision(input: ProvisionInput): Promise<KithSiteAnswer> {
+    return kithAnswer(this.ctx.props, 'provision', () =>
+      provision(d1Sql(this.env.SHARED), tableRooms, input),
+    )
+  }
+
+  /**
+   * Link a campaign made here alone to the Kith table Kith made for it (Kith's
+   * back-port), once its GM has signed in to Kith. Answered as `provision` is.
+   */
+  adopt(input: AdoptInput): Promise<KithSiteAnswer> {
+    return kithAnswer(this.ctx.props, 'adopt', () => adopt(d1Sql(this.env.SHARED), input))
+  }
+}
+
+/** One of Kith's calls, answered. Outside the class: RPC answers every method on it. */
+async function kithAnswer(
+  props: { caller?: string } | undefined,
+  call: string,
+  work: () => Promise<Provisioned>,
+): Promise<KithSiteAnswer> {
+  // A binding made for something else is a mistake in its set-up, not a GM's refusal.
+  if (props?.caller !== 'kith') throw new Error('not_kith')
+  try {
+    return { ok: true, ...(await work()) }
+  } catch (error) {
+    if (error instanceof ProvisionRefusal) return { ok: false, refusal: error.message }
+    console.error(`Kith’s ${call} failed`, error)
+    throw new Error(`${call}_failed`)
   }
 }
 
