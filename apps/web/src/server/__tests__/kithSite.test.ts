@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test'
 import { waitingFor } from 'kithtown/worker/auth'
-import { type ProvisionInput, ProvisionRefusal, provision } from '../kithSite'
+import { adopt, type ProvisionInput, ProvisionRefusal, provision } from '../kithSite'
 import type { TableRoomStub, TableRooms } from '../tables'
 import { testSql } from './db'
 
@@ -258,5 +258,86 @@ describe('provision', () => {
       made.tableId,
     )
     expect(table?.gm_name).toBe('Someone')
+  })
+})
+
+describe('adopt', () => {
+  /** A campaign Morgan made here alone, with its live table. */
+  async function alone(sql: ReturnType<typeof testSql>, kith = 'scratch') {
+    const made = await provision(sql, world().rooms, { ...INPUT, kithCampaignId: kith })
+    await sql.run('update live_tables set kith_campaign_id = null where id = ?', made.tableId)
+    return made
+  }
+  const linkOf = async (sql: ReturnType<typeof testSql>, tableId: string) =>
+    (
+      await sql.first<{ kith_campaign_id: string | null }>(
+        'select kith_campaign_id from live_tables where id = ?',
+        tableId,
+      )
+    )?.kith_campaign_id
+  const input = (campaignId: string, kithCampaignId = 'k') => ({
+    discordId: INPUT.discordId,
+    campaignId,
+    kithCampaignId,
+  })
+
+  it('links the GM’s campaign to the Kith table and answers its address; again, the same', async () => {
+    const { sql } = world()
+    const made = await alone(sql)
+    expect(await adopt(sql, input(made.campaignId))).toEqual({ ...made })
+    expect(await adopt(sql, input(made.campaignId))).toEqual({ ...made })
+    expect(await linkOf(sql, made.tableId)).toBe('k')
+  })
+
+  it('never moves a table linked to another Kith table', async () => {
+    const { sql } = world()
+    const made = await provision(sql, world().rooms, INPUT)
+    await expect(adopt(sql, input(made.campaignId))).rejects.toThrow(
+      'That campaign or Kith table is linked to another',
+    )
+    expect(await linkOf(sql, made.tableId)).toBe('hollow-crown')
+  })
+
+  it('never links a second table to a Kith table another holds', async () => {
+    const { sql } = world()
+    const made = await alone(sql)
+    const other = await provision(sql, world().rooms, { ...INPUT, kithCampaignId: 'k' })
+    await expect(adopt(sql, input(made.campaignId))).rejects.toThrow(
+      'That campaign or Kith table is linked to another',
+    )
+    expect(await linkOf(sql, made.tableId)).toBeNull()
+    expect(await linkOf(sql, other.tableId)).toBe('k')
+  })
+
+  it('takes the Kith table from a table whose campaign was deleted', async () => {
+    const { sql } = world()
+    const made = await alone(sql)
+    const gone = await provision(sql, world().rooms, { ...INPUT, kithCampaignId: 'k' })
+    await sql.run('update campaigns set deleted_at = 1 where id = ?', gone.campaignId)
+    expect((await adopt(sql, input(made.campaignId))).tableId).toBe(made.tableId)
+    expect(await linkOf(sql, gone.tableId)).toBeNull()
+  })
+
+  it('takes a campaign kept only on the GM’s device as theirs', async () => {
+    const { sql } = world()
+    const made = await alone(sql)
+    await sql.run('delete from campaigns')
+    expect((await adopt(sql, input(made.campaignId))).tableId).toBe(made.tableId)
+  })
+
+  it('refuses someone else, a deleted campaign or one with no table, and what is not an id', async () => {
+    const { sql } = world()
+    const made = await alone(sql)
+    const ok = input(made.campaignId)
+    const gone = 'They no longer run that campaign, or it has no table'
+    await expect(adopt(sql, { ...ok, discordId: '222222222222222222' })).rejects.toThrow(gone)
+    await expect(adopt(sql, { ...ok, discordId: 'nope' })).rejects.toThrow('Not a Discord account')
+    await expect(adopt(sql, { ...ok, kithCampaignId: 'a b' })).rejects.toThrow('Not a Kith table')
+    await expect(adopt(sql, { ...ok, campaignId: '' })).rejects.toThrow('Not a campaign')
+    await sql.run('update campaigns set deleted_at = 1')
+    await expect(adopt(sql, ok)).rejects.toThrow(gone)
+    await sql.run('update campaigns set deleted_at = null')
+    await sql.run('delete from live_tables')
+    await expect(adopt(sql, ok)).rejects.toThrow(gone)
   })
 })
