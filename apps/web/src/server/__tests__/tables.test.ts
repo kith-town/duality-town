@@ -192,6 +192,13 @@ describe('live tables', () => {
     expect(asked).toEqual([
       { method: 'PUT', path: '/v1/campaigns/k1/seat', viewer: RILEY.discordId },
     ])
+    // A later table of the GM's linked to it too: Kith reads the first, so nothing is sent.
+    const later = await open('camp2')
+    sql.sqlite
+      .query("update live_tables set kith_campaign_id = 'k1', created_at = 2000 where id = ?")
+      .run(later.id)
+    expect((await call(RILEY, 'POST', 'join/', { invite: later.invite })).status).toBe(200)
+    expect(asked).toHaveLength(1)
     // No Discord, nothing sent; Kith down, the seat here stands.
     await call(RAE, 'POST', 'join/', { invite: t.invite })
     expect(asked).toHaveLength(1)

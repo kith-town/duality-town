@@ -25,6 +25,7 @@ import { MAX_NAME, readClientMessage } from '../table/protocol'
 import { type Identity, json, sameOrigin } from './auth/index'
 import type { Sql } from './db'
 import { handleKith } from './kith'
+import { tableFor } from './kithTable'
 import type { TableRoomApi } from './table/room'
 
 export const TABLES_PATH = '/api/tables'
@@ -312,23 +313,31 @@ async function join(
     me.accountId,
   )
   await rooms(row.id).seat({ accountId: me.accountId, name: nameOf(me) })
-  await seatOnKith(kith, me, row.kith_campaign_id)
+  await seatOnKith(kith, sql, me, row)
   return json(info(row, me.accountId))
 }
 
+/** How long a join waits on Kith before answering without it. */
+const KITH_SEAT_TIMEOUT_MS = 1500
+
 /**
  * A player who joined by the GM's link here takes their seat at the linked
- * Kith table too (ADR-006). Best effort: Kith down, or refusing, never
- * undoes the seat here, and a player with no Discord is not sent.
+ * Kith table too (ADR-006). Best effort, and briefly: Kith slow, down or
+ * refusing never undoes or holds up the seat here, and a player with no
+ * Discord is not sent. Only from the table Kith reads (`KithSite.seated`
+ * answers for it), since Kith checks the seat there before it seats them.
  */
 async function seatOnKith(
   kith: KithBinding | undefined,
+  sql: Sql,
   me: Identity,
-  kithCampaignId: string | null,
+  row: Row,
 ): Promise<void> {
+  const kithCampaignId = row.kith_campaign_id
   if (!kith || !kithCampaignId || !isDiscordId(me.discordId)) return
   try {
-    await siteGateway(kith, me.discordId).seat(kithCampaignId)
+    if ((await tableFor(sql, kithCampaignId))?.id !== row.id) return
+    await siteGateway(kith, me.discordId, KITH_SEAT_TIMEOUT_MS).seat(kithCampaignId)
   } catch (error) {
     console.warn('[tables] Kith seat failed', kithCampaignId, error)
   }
