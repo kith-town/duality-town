@@ -28,7 +28,7 @@
     "pdfjs-dist": "6.5.438",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "kithtown": "2.17.0",
+    "kithtown": "2.21.0",
     "zod": "catalog:"
   },
   "devDependencies": {

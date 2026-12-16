@@ -18,11 +18,14 @@
  */
 
 import type { KithBinding } from 'kithtown/client'
+import { isDiscordId } from 'kithtown/worker/auth'
+import { siteGateway } from 'kithtown/worker/kith'
 import { toRoom } from 'kithtown/worker/rooms'
 import { MAX_NAME, readClientMessage } from '../table/protocol'
 import { type Identity, json, sameOrigin } from './auth/index'
 import type { Sql } from './db'
 import { handleKith } from './kith'
+import { tableFor } from './kithTable'
 import type { TableRoomApi } from './table/room'
 
 export const TABLES_PATH = '/api/tables'
@@ -97,6 +100,8 @@ export async function handleTables(
   rooms: TableRooms,
   now = Date.now(),
   kith?: KithBinding,
+  /** The request's `waitUntil`: work that outlives the answer (a Kith seat). */
+  waitUntil?: (work: Promise<unknown>) => void,
 ): Promise<Response | null> {
   const url = new URL(request.url)
   const path = url.pathname.replace(/(.)\/$/, '$1')
@@ -117,7 +122,7 @@ export async function handleTables(
     return null
   }
   if (parts.length === 1 && parts[0] === 'join' && method === 'POST')
-    return join(request, sql, me, rooms, now)
+    return join(request, sql, me, rooms, now, kith, waitUntil)
 
   const [id = '', sub, accountId, ...rest] = parts
   if (!ID.test(id)) return json({ errorMessage: 'No such table' }, 404)
@@ -276,6 +281,8 @@ async function join(
   me: Identity,
   rooms: TableRooms,
   now: number,
+  kith?: KithBinding,
+  waitUntil?: (work: Promise<unknown>) => void,
 ): Promise<Response> {
   const invite = (await body(request))?.invite
   if (typeof invite !== 'string' || !INVITE.test(invite))
@@ -309,7 +316,37 @@ async function join(
     me.accountId,
   )
   await rooms(row.id).seat({ accountId: me.accountId, name: nameOf(me) })
+  // A new player only, after the answer where the request can keep it alive (Kith calls back
+  // here to check the seat). Somebody seated already, opening the link again, sends nothing.
+  if (!seated) {
+    const seating = seatOnKith(kith, sql, me, row)
+    if (waitUntil) waitUntil(seating)
+    else await seating
+  }
   return json(info(row, me.accountId))
+}
+
+/**
+ * A player who joined by the GM's link here takes their seat at the linked
+ * Kith table too (ADR-006). Best effort: Kith slow, down or refusing never
+ * undoes the seat here, and a player with no
+ * Discord is not sent. Only from the table Kith reads (`KithSite.seated`
+ * answers for it), since Kith checks the seat there before it seats them.
+ */
+async function seatOnKith(
+  kith: KithBinding | undefined,
+  sql: Sql,
+  me: Identity,
+  row: Row,
+): Promise<void> {
+  const kithCampaignId = row.kith_campaign_id
+  if (!kith || !kithCampaignId || !isDiscordId(me.discordId)) return
+  try {
+    if ((await tableFor(sql, kithCampaignId))?.id !== row.id) return
+    await siteGateway(kith, me.discordId).seat(kithCampaignId)
+  } catch (error) {
+    console.warn('[tables] Kith seat failed', kithCampaignId, error)
+  }
 }
 
 /** `/api/tables/<id>/socket/`: the table id, or null for any other path. */
