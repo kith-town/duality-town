@@ -25,7 +25,17 @@
  */
 
 import type { KithBinding, ManagedTable } from 'kithtown/client'
-import { KithError, kithCampaignId, kithGateway, managedTable } from 'kithtown/client'
+import {
+  answerKithSession,
+  KITH_INTENTS,
+  type KithIntent,
+  KithRefusal,
+  kithTableOf,
+  linkKithTable,
+  pressKithStop,
+  siteGateway,
+  syncKithSeat,
+} from 'kithtown/worker/kith'
 import { type Identity, json } from './auth/index'
 import type { Sql } from './db'
 
@@ -41,10 +51,7 @@ export const KITH_REFUSALS = {
     'Kith couldn’t take the stop sign just now. Please tell the table yourself, out loud or in Discord',
 } as const
 
-const INTENTS: ReadonlySet<string> = new Set(['in', 'maybe', 'out'])
 const CHARACTER_ID = /^[A-Za-z0-9_-]{1,64}$/
-/** Kith's limit on a character's name (CHARACTER_LIMITS in Kith's hub/characters.ts). */
-const KITH_NAME_LIMIT = 80
 const SESSION_ID = /^[A-Za-z0-9_-]{1,100}$/
 
 /** The live table's row, as far as Kith is concerned. */
@@ -112,12 +119,15 @@ async function body(request: Request): Promise<Record<string, unknown> | null> {
   }
 }
 
-/**
- * A Kith table as the client sees it, or null: Kith away, refusing, or saying
- * something unexpected all leave the table playing on without it.
- */
-const tableOf = (client: ReturnType<typeof kithGateway>, id: string) =>
-  managedTable(client, id).catch(() => null)
+/** A kit refusal as this site answers it: its own words, the kit's status. */
+function refused(error: unknown, words: Partial<Record<string, string>> = {}): Response {
+  if (!(error instanceof KithRefusal)) throw error
+  const message =
+    error.code === 'kith'
+      ? error.message
+      : (words[error.code] ?? KITH_REFUSALS[error.code as keyof typeof KITH_REFUSALS])
+  return json({ errorMessage: message }, error.status)
+}
 
 /** The Kith table, as `me` sees it there, or null with none linked or Kith away. */
 async function read(
@@ -126,7 +136,7 @@ async function read(
   kith: KithBinding | undefined,
 ): Promise<ManagedTable | null> {
   if (row.kith_campaign_id === null || kith === undefined) return null
-  return tableOf(kithGateway(kith, me.discordId), row.kith_campaign_id)
+  return kithTableOf(siteGateway(kith, me.discordId), row.kith_campaign_id)
 }
 
 /**
@@ -161,12 +171,12 @@ export async function handleKith(
       await sql.run('update live_tables set kith_campaign_id = null where id = ?', row.id)
       return json({ table: null })
     }
-    const campaignId = kithCampaignId(link)
-    if (campaignId === undefined) return json({ errorMessage: KITH_REFUSALS.notALink }, 400)
-    if (kith === undefined) return json({ errorMessage: KITH_REFUSALS.unreachable }, 503)
-    const table = await tableOf(kithGateway(kith, me.discordId), campaignId)
-    if (table === null) return json({ errorMessage: KITH_REFUSALS.notFound }, 404)
-    if (!table.runs) return json({ errorMessage: KITH_REFUSALS.notYours }, 403)
+    let table: ManagedTable
+    try {
+      table = await linkKithTable(kith, me.discordId, link)
+    } catch (error) {
+      return refused(error)
+    }
     await sql.run(
       'update live_tables set kith_campaign_id = ? where id = ?',
       table.campaignId,
@@ -182,25 +192,20 @@ export async function handleKith(
     const intent = b?.intent
     if (typeof sessionId !== 'string' || !SESSION_ID.test(sessionId))
       return json({ errorMessage: KITH_REFUSALS.notNext }, 400)
-    if (typeof intent !== 'string' || !INTENTS.has(intent))
+    if (typeof intent !== 'string' || !KITH_INTENTS.has(intent))
       return json({ errorMessage: 'Say in, maybe or out' }, 400)
-    if (row.kith_campaign_id === null) return json({ errorMessage: KITH_REFUSALS.notLinked }, 404)
-    if (kith === undefined) return json({ errorMessage: KITH_REFUSALS.unreachable }, 503)
-    const client = kithGateway(kith, me.discordId)
-    const table = await tableOf(client, row.kith_campaign_id)
-    if (table === null) return json({ errorMessage: KITH_REFUSALS.unreachable }, 503)
-    if (table.next?.sessionId !== sessionId)
-      return json({ errorMessage: KITH_REFUSALS.notNext }, 409)
     try {
-      await client.rsvp(sessionId, { intent: intent as 'in' | 'maybe' | 'out' })
+      const table = await answerKithSession(
+        kith,
+        me.discordId,
+        row.kith_campaign_id,
+        sessionId,
+        intent as KithIntent,
+      )
+      return json({ table })
     } catch (error) {
-      if (error instanceof KithError) return json({ errorMessage: error.message }, error.status)
-      return json({ errorMessage: KITH_REFUSALS.unreachable }, 503)
+      return refused(error)
     }
-    // Kith has the answer; if it can't be read back, say the table as it was, answered.
-    const after = await tableOf(client, row.kith_campaign_id)
-    const said = intent as 'in' | 'maybe' | 'out'
-    return json({ table: after ?? { ...table, next: { ...table.next, myIntent: said } } })
   }
 
   if (sub === 'character' && method === 'PUT') {
@@ -217,31 +222,20 @@ export async function handleKith(
     if (!saved) return json({ errorMessage: 'No such character' }, 404)
     const character = JSON.parse(saved.body) as { name?: unknown; private?: unknown }
     const name = typeof character.name === 'string' ? character.name.trim() : ''
-    if (name === '' || kith === undefined) return json({ synced: false })
     const sheetUrl =
       character.private === true
         ? null
         : new URL(`/build/c/${characterId}/`, new URL(request.url).origin).href
-    try {
-      await kithGateway(kith, me.discordId).character(row.kith_campaign_id, {
-        name: name.slice(0, KITH_NAME_LIMIT),
-        sheetUrl,
-      })
-      return json({ synced: true })
-    } catch {
-      return json({ synced: false })
-    }
+    return json({
+      synced: await syncKithSeat(kith, me.discordId, row.kith_campaign_id, { name, sheetUrl }),
+    })
   }
 
   if (sub === 'stop' && method === 'POST') {
-    if (row.kith_campaign_id === null) return json({ errorMessage: KITH_REFUSALS.notLinked }, 404)
-    if (kith === undefined) return json({ errorMessage: KITH_REFUSALS.stopUnreachable }, 503)
     try {
-      return json({ stop: await kithGateway(kith, me.discordId).stop(row.kith_campaign_id) })
+      return json({ stop: await pressKithStop(kith, me.discordId, row.kith_campaign_id) })
     } catch (error) {
-      if (error instanceof KithError && error.status < 500)
-        return json({ errorMessage: error.message }, error.status)
-      return json({ errorMessage: KITH_REFUSALS.stopUnreachable }, 503)
+      return refused(error, { unreachable: KITH_REFUSALS.stopUnreachable })
     }
   }
   return null

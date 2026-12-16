@@ -17,6 +17,7 @@ import { handle } from '@astrojs/cloudflare/handler'
 import type { Account, Binding, BotFeedback, BotStore, Save, Saved } from 'discord-bot/store'
 import { ERROR_REPORT_PATH, handleErrorReport } from 'kithtown/worker/errors'
 import type { FeedbackRefusal } from 'kithtown/worker/feedback'
+import { type KithSiteAnswer as Answer, kithSiteAnswer } from 'kithtown/worker/kith'
 import { appPage } from './server/appPage'
 import { identityOf } from './server/auth/index'
 import { botStore } from './server/botStore'
@@ -28,7 +29,6 @@ import {
   adopt,
   type Provisioned,
   type ProvisionInput,
-  ProvisionRefusal,
   provision,
   type SiteAccount,
   siteAccount,
@@ -52,7 +52,7 @@ export class KithSite extends WorkerEntrypoint<Env, { caller?: string }> {
    * here and reaches Kith as a bare failure, its text kept back.
    */
   provision(input: ProvisionInput): Promise<KithSiteAnswer> {
-    return kithAnswer(this.ctx.props, 'provision', () =>
+    return kithSiteAnswer(this.ctx.props, 'provision', () =>
       provision(d1Sql(this.env.SHARED), tableRooms, input),
     )
   }
@@ -62,7 +62,7 @@ export class KithSite extends WorkerEntrypoint<Env, { caller?: string }> {
    * back-port), once its GM has signed in to Kith. Answered as `provision` is.
    */
   adopt(input: AdoptInput): Promise<KithSiteAnswer> {
-    return kithAnswer(this.ctx.props, 'adopt', () => adopt(d1Sql(this.env.SHARED), input))
+    return kithSiteAnswer(this.ctx.props, 'adopt', () => adopt(d1Sql(this.env.SHARED), input))
   }
 
   /**
@@ -122,29 +122,12 @@ export class BotGateway extends WorkerEntrypoint<Env, { caller?: string }> imple
   }
 }
 
-/** One of Kith's calls, answered. Outside the class: RPC answers every method on it. */
-async function kithAnswer(
-  props: { caller?: string } | undefined,
-  call: string,
-  work: () => Promise<Provisioned>,
-): Promise<KithSiteAnswer> {
-  // A binding made for something else is a mistake in its set-up, not a GM's refusal.
-  if (props?.caller !== 'kith') throw new Error('not_kith')
-  try {
-    return { ok: true, ...(await work()) }
-  } catch (error) {
-    if (error instanceof ProvisionRefusal) return { ok: false, refusal: error.message }
-    console.error(`Kith’s ${call} failed`, error)
-    throw new Error(`${call}_failed`)
-  }
-}
-
 /**
  * What Kith gets back: the campaign, or why not in words for the GM. Kith's
  * caller (kith-town `apps/kith`, not yet written when this shipped, so no caller
  * reads any older shape) branches on `ok`.
  */
-export type KithSiteAnswer = ({ ok: true } & Provisioned) | { ok: false; refusal: string }
+export type KithSiteAnswer = Answer<Provisioned>
 
 export default {
   fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
