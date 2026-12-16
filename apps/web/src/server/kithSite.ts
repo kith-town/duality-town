@@ -391,11 +391,12 @@ export async function seat(
   if (accountId === table.owner_id) return { ...answer, url: campaignUrl(table.campaign_id) }
   // One statement, so two seatings at once never seat a thirteenth player, and a
   // removal made a moment ago still holds.
-  await sql.run(
+  // `returning` says whether this call wrote the seat, so only its own is taken back below.
+  const taken = await sql.first<{ account_id: string }>(
     `insert into table_seats (table_id, account_id, joined_at)
      select ?, ?, ? where (select count(*) from table_seats where table_id = ?) < ?
        and not exists (select 1 from seat_removals where table_id = ? and account_id = ?)
-     on conflict do nothing`,
+     on conflict do nothing returning account_id`,
     table.id,
     accountId,
     now,
@@ -423,7 +424,7 @@ export async function seat(
     await rooms(table.id).seat({ accountId, name: (seated.name ?? '').trim() || 'Someone' })
   } catch (error) {
     // The room didn't take them: the seat written here goes too, so Kith may ask again.
-    if (!room?.mine)
+    if (taken !== null)
       await sql.run(
         'delete from table_seats where table_id = ? and account_id = ?',
         table.id,
