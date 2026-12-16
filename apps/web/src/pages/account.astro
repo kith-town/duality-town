@@ -1,14 +1,19 @@
 ---
+import { kithAccountSettings } from 'kithtown'
 /**
- * /account/: your data. "Download my data" is a plain link to the kit's
+ * /account/: your account. What Kith.town owns (sign-ins, email, notifications)
+ * links there (`kithAccountSettings`); your data stays here. "Download my data" is a plain link to the kit's
  * `GET /auth/export-account/` (everything the account holds, one JSON file);
  * "Delete account" posts `/auth/delete-account/` once the player has typed
  * DELETE, then signs out here. Kith.town's Account page links here.
  */
 import Base from '../layouts/Base.astro'
 import { AUTH_PATHS } from '../lib/auth/paths'
+
+// What Kith.town owns for this account: sign-ins, email and notifications, set there once.
+const kith = kithAccountSettings('Duality.town')
 ---
-<Base title="Your account" description="Download or delete everything your Duality.town account holds.">
+<Base title="Your account" description="Your Duality.town account: where sign-in, email and notifications are set, and downloading or deleting your data.">
   <div class="account-page">
     <h1>Your account</h1>
     <p data-signed-out hidden>
@@ -17,6 +22,14 @@ import { AUTH_PATHS } from '../lib/auth/paths'
     </p>
     <div data-signed-in hidden>
       <p>Signed in as <strong data-name></strong>.</p>
+
+      <h2>{kith.heading}</h2>
+      <p>{kith.body}</p>
+      <p><st-button native><a href={kith.href}>{kith.label}</a></st-button></p>
+      <p>
+        On this site: light or dark and Table or Cards are kept in this browser, and each character
+        is shared or made Private from its own sheet. <a href="/privacy/">Privacy Policy</a>
+      </p>
 
       <h2>Download my data</h2>
       <p>

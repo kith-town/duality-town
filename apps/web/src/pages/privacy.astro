@@ -1,4 +1,5 @@
 ---
+import { privacyBasics } from 'kithtown'
 /**
  * /privacy/: the whole site's Privacy Policy (the Discord bot keeps its own at
  * /bot/privacy/). Keep it true to the code: builder/store.ts and
@@ -9,6 +10,9 @@
  */
 import LegalDoc from '../components/LegalDoc.astro'
 import { CONTACT } from '../lib/botLegal'
+
+// What every Kith.town family site says the same way: who runs it, email, rights and the rest.
+const basics = privacyBasics({ site: 'Duality.town', contact: CONTACT, signIn: 'kith' })
 ---
 <LegalDoc site updated="16 December 2026" title="Privacy Policy" description="What Duality.town stores, where, and how to take it back: the reference, the Builder, Campaigns and signing in.">
   <p>
@@ -117,4 +121,14 @@ import { CONTACT } from '../lib/botLegal'
     site data removes what is kept there. For anything else, write to{' '}
     <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
   </p>
+
+  {
+    basics.map(section => (
+      <>
+        <h2 id={section.id}>{section.heading}</h2>
+        {section.paragraphs.map(line => <p>{line}</p>)}
+        {section.items ? <ul>{section.items.map(item => <li>{item}</li>)}</ul> : null}
+      </>
+    ))
+  }
 </LegalDoc>
