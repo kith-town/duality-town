@@ -123,7 +123,7 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   change with a snapshot over hibernating WebSockets; D1 (`live_tables`, `table_seats`) says who
   may connect. The campaign itself stays the GM's, local-first. Everyone in a campaign opens each
   other's full sheets read-only (`campaigns/SeatSheet.tsx`); the GM suggests changes that only the
-  owner applies (`campaigns/suggestions.ts`). The GM can link the table to one run on Kith, whose
+  owner applies (`campaigns/suggestions.ts`). The table runs on Kith.town on its own (its GM can take it off), whose
   next session then shows to everyone at it ([ADR-006](adr/006-kith-managed-tables.md),
   `server/kith.ts`).
 - **Offline and install** (`apps/web/src/pwa`, `public/manifest.webmanifest`): the kit's
@@ -265,4 +265,4 @@ Only the layout follows the paper sheet: its art, frames and trade dress are Pro
 - [ADR-003](adr/003-discord-bot.md): the Discord bot, on HTTP interactions and its own Worker.
 - [ADR-004](adr/004-live-table.md): the live table, a Durable Object room per campaign.
 - [ADR-005](adr/005-app-addresses.md): real addresses for the apps, and a preview on every page.
-- [ADR-006](adr/006-kith-managed-tables.md): a live table can be linked to a table run on Kith, and shows it.
+- [ADR-006](adr/006-kith-managed-tables.md): a live table runs on Kith.town on its own (its GM can take it off), and shows the kit's Kith section.

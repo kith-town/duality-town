@@ -1,46 +1,42 @@
 /**
- * A live table run on Kith (docs/adr/006-kith-managed-tables.md): the Kith
- * table the GM linked it to, its next session and who is coming, and a
- * player's answer to that session (`/api/tables/<id>/kith/`, `src/server/kith.ts`).
- * Kith keeps that table's schedule; this table keeps its own seats and plays
- * on without Kith, so nothing shows while Kith is unread or unreachable.
+ * A live table run on Kith.town (docs/adr/006-kith-managed-tables.md): a table
+ * made here gets its Kith.town side on its own, so nobody pastes or links
+ * anything. Linked, everyone at it sees the kit's Kith section
+ * (`<st-campaign-card variant="member">`, the same on every site): the next
+ * session and who is coming, their answer, the Discord channel, what is coming
+ * up and the last recap (`/api/tables/<id>/kith/`, `src/server/kith.ts`). Kith.town
+ * keeps that schedule; this table keeps its own seats and plays on without it,
+ * so nothing shows while Kith.town is unread or unreachable.
  *
  * Kith also runs the table's stop sign (`StopSign`), for every site alike, and
  * keeps its recaps: the last few played sessions show with what was written.
  * Kith's times are unix seconds.
  */
 
-import { kithCampaignUrl, type ManagedTable } from 'kithtown/client'
+import type { ManagedTable } from 'kithtown/client'
 import { Button } from 'kithtown/ui/react/button'
+import {
+  CampaignCard,
+  type CampaignCardAnswerDetail,
+  memberCampaign,
+} from 'kithtown/ui/react/campaign-card'
 import { Confirm } from 'kithtown/ui/react/confirm'
 import { ManagedBy } from 'kithtown/ui/react/managed-by'
-import { ManagedPanel } from 'kithtown/ui/react/managed-panel'
 import { useCallback, useEffect, useState } from 'react'
 import { refreshTables, type TableInfo } from '../table/tables'
 
-type Intent = 'in' | 'maybe' | 'out'
-const ANSWERS: readonly { intent: Intent; label: string }[] = [
-  { intent: 'in', label: 'In' },
-  { intent: 'maybe', label: 'Maybe' },
-  { intent: 'out', label: 'Out' },
-]
+/** Loads the kit's element; a failed load (a stale deploy) leaves the wrapper's plain host. */
+function define(): Promise<unknown> {
+  return import('kithtown/ui/campaign-card').catch(() => undefined)
+}
 
-const SECOND = 1000
+/** How long after a table opens its Kith.town side is read again, once it may be set up. */
+const SETUP_SETTLES_MS = 5_000
 
-const when = (seconds: number) =>
-  new Date(seconds * SECOND).toLocaleString(undefined, {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    hour: 'numeric',
-    minute: '2-digit',
-  })
+/** The table's Kith.town side: the Kith table, and whether its GM took it off Kith.town. */
+type Side = { table: ManagedTable | null; off?: true }
 
-async function kithCall(
-  id: string,
-  path: string,
-  init: RequestInit = {},
-): Promise<ManagedTable | null> {
+async function kithSide(id: string, path: string, init: RequestInit = {}): Promise<Side> {
   const res = await fetch(`/api/tables/${id}/kith/${path}`, {
     credentials: 'same-origin',
     cache: 'no-store',
@@ -49,123 +45,98 @@ async function kithCall(
   })
   const said = (await res.json().catch(() => ({}))) as {
     table?: ManagedTable | null
+    off?: boolean
     errorMessage?: string
   }
   if (!res.ok)
     throw new Error(said.errorMessage ?? `Kith.town could not be reached (${res.status})`)
-  return said.table ?? null
+  return said.off === true
+    ? { table: said.table ?? null, off: true }
+    : { table: said.table ?? null }
 }
 
 /**
- * The Kith table for live table `id`, read once: undefined until read, null
- * with none to show. Its user keys it by the linked Kith table, so relinking
- * reads the new one.
+ * The Kith.town side of live table `id`, read once: undefined until read, or
+ * the reason it could not be read.
  */
 function useKith(id: string) {
-  const [table, setTable] = useState<ManagedTable | null | undefined>(undefined)
+  const [side, setSide] = useState<Side | { failed: string } | undefined>(undefined)
   useEffect(() => {
     let live = true
-    kithCall(id, '').then(
-      (t) => live && setTable(t),
-      () => live && setTable(null),
+    kithSide(id, '').then(
+      (read) => live && setSide(read),
+      (e: unknown) => live && setSide({ failed: (e as Error).message }),
     )
     return () => {
       live = false
     }
   }, [id])
-  return [table, setTable] as const
+  return [side, setSide] as const
 }
 
 /**
- * The panel: the table on Kith, its next session and tally, and (seated) your
- * answer. Render it keyed by the linked Kith table's id, and only when linked.
+ * The kit's Kith section for live table `id`, for its GM or a seated player:
+ * nothing until Kith.town's table is read. An answer goes to Kith.town through
+ * this site, and the card shows what was saved.
  */
 export function KithPanel({ id }: { id: string }) {
-  const [table, setTable] = useKith(id)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  if (!table) return null
-  const next = table.next
-  const answer = async (intent: Intent) => {
-    if (!next) return
-    setBusy(true)
-    setError(null)
-    try {
-      const after = await kithCall(id, 'answer/', {
-        method: 'PUT',
-        body: JSON.stringify({ sessionId: next.sessionId, intent }),
-      })
-      if (after !== null) setTable(after)
-    } catch (e) {
-      setError((e as Error).message)
-    } finally {
-      setBusy(false)
-    }
-  }
-  return (
-    <ManagedPanel
-      heading={table.name}
-      href={table.url}
-      target="_blank"
-      when={next ? when(next.startsAt) : undefined}
-      datetime={next ? new Date(next.startsAt * SECOND).toISOString() : undefined}
-    >
-      {next && `${next.tally.in} in, ${next.tally.maybe} maybe, ${next.tally.out} out.`}
-      {error && <span className="live-error"> {error}</span>}
-      <Recent table={table} />
-      {next?.canAnswer && (
-        <span slot="actions" style={{ display: 'contents' }}>
-          {ANSWERS.map(({ intent, label }) => (
-            <Button
-              key={intent}
-              native
-              size="sm"
-              variant={next.myIntent === intent ? 'primary' : undefined}
-            >
-              <button
-                type="button"
-                className="mini"
-                aria-pressed={next.myIntent === intent}
-                aria-label={`${label} for ${next.title}`}
-                disabled={busy}
-                onClick={() => void answer(intent)}
-              >
-                {label}
-              </button>
-            </Button>
-          ))}
-        </span>
-      )}
-      {(table.member || table.runs) && <StopSign id={id} name={table.name} />}
-    </ManagedPanel>
-  )
+  const [side, setSide] = useKith(id)
+  return side && 'table' in side && side.table ? (
+    <KithCard id={id} table={side.table} onSide={setSide} />
+  ) : null
 }
 
-/** The last few played sessions on Kith, each with its recaps, when any were written. */
-function Recent({ table }: { table: ManagedTable }) {
-  const written = table.recent.filter((session) => session.recaps.length > 0)
-  if (written.length === 0) return null
+function KithCard({
+  id,
+  table,
+  onSide,
+}: {
+  id: string
+  table: ManagedTable
+  onSide: (side: Side) => void
+}) {
+  useEffect(() => {
+    void define()
+  }, [])
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  // A pick dropped while one saves: drawn again, so the card shows the saved answer.
+  const [, redraw] = useState(0)
+  const next = table.next
+  const onStAnswer = useCallback(
+    (event: CustomEvent<CampaignCardAnswerDetail>) => {
+      if (next === null || busy) {
+        redraw((n) => n + 1)
+        return
+      }
+      setBusy(true)
+      setError(null)
+      kithSide(id, 'answer/', {
+        method: 'PUT',
+        body: JSON.stringify({ sessionId: next.sessionId, intent: event.detail.answer }),
+      })
+        .then(
+          (after) => {
+            if (after.table !== null) onSide(after)
+          },
+          (e: unknown) => {
+            setError((e as Error).message)
+            redraw((n) => n + 1)
+          },
+        )
+        .finally(() => setBusy(false))
+    },
+    [id, next, busy, onSide],
+  )
   return (
-    <div className="live-recaps">
-      {written.map((session) => (
-        <section key={session.sessionId}>
-          <h4>
-            {session.title ??
-              (session.number === null ? 'Last session' : `Session ${session.number}`)}
-            {', '}
-            <time dateTime={new Date(session.startsAt * SECOND).toISOString()}>
-              {when(session.startsAt)}
-            </time>
-          </h4>
-          {session.recaps.map((recap) => (
-            <blockquote key={`${recap.author.id}-${recap.writtenAt}`}>
-              <p>{recap.body}</p>
-              <footer>{recap.author.name}</footer>
-            </blockquote>
-          ))}
-        </section>
-      ))}
-    </div>
+    <section className="live-kith-card" aria-label="Kith.town">
+      <CampaignCard variant="member" campaign={memberCampaign(table)} onStAnswer={onStAnswer} />
+      {error && <p className="live-error">{error}</p>}
+      {(table.member || table.runs) && <StopSign id={id} name={table.name} />}
+      <ManagedBy target="_blank" href={table.url}>
+        Powered by Kith.town
+      </ManagedBy>
+    </section>
   )
 }
 
@@ -231,55 +202,79 @@ function StopSign({ id, name }: { id: string; name: string }) {
 }
 
 /**
- * The GM's side: link the live table to a Kith table they run (its kith.town
- * address), see it, or unlink it. Unlinked, Kith's invitation. Key it by the
- * linked Kith table's id, so the address box follows what is saved.
+ * The GM's Kith.town side of their table: the kit's Kith section once Kith.town
+ * links it, and their one control, taking the table off Kith.town for good
+ * (asked first), linked or not linked yet. Nothing to link by hand: a table
+ * made here gets its Kith.town side on its own.
  */
 export function KithLink({ info }: { info: TableInfo }) {
-  const linked = info.kithCampaignId !== undefined
-  const [draft, setDraft] = useState(linked ? kithCampaignUrl(info.kithCampaignId ?? '') : '')
+  const [side, setSide] = useKith(info.id)
+  const [asking, setAsking] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const save = useCallback(
-    async (link: string | null) => {
-      setBusy(true)
-      setError(null)
-      try {
-        await kithCall(info.id, '', { method: 'PUT', body: JSON.stringify({ link }) })
-        await refreshTables()
-      } catch (e) {
-        setError((e as Error).message)
-      } finally {
-        setBusy(false)
-      }
-    },
-    [info.id],
-  )
+  // Not on Kith.town yet: its side is being set up after the table opened, so read once more.
+  const waiting = side !== undefined && 'table' in side && side.table === null && !side.off
+  useEffect(() => {
+    if (!waiting) return
+    const timer = setTimeout(() => {
+      kithSide(info.id, '').then(
+        (read) => {
+          if (read.table !== null || read.off) setSide(read)
+        },
+        () => undefined,
+      )
+    }, SETUP_SETTLES_MS)
+    return () => clearTimeout(timer)
+  }, [waiting, info.id, setSide])
+  const takeOff = useCallback(async () => {
+    setAsking(false)
+    setBusy(true)
+    setError(null)
+    try {
+      setSide(
+        await kithSide(info.id, '', {
+          method: 'PUT',
+          body: JSON.stringify({ link: null, off: true }),
+        }),
+      )
+      await refreshTables()
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }, [info.id, setSide])
+  if (side === undefined) return null
+  // Unread (Kith.town or this site away): its Kith section waits, the GM's control does not.
+  const read: Side = 'table' in side ? side : { table: null }
   return (
     <div className="live-kith">
-      {linked ? <KithPanel id={info.id} /> : <ManagedBy target="_blank" />}
-      <form
-        className="live-invite"
-        onSubmit={(e) => {
-          e.preventDefault()
-          void save(draft.trim() === '' ? null : draft)
-        }}
-      >
-        <input
-          type="url"
-          inputMode="url"
-          value={draft}
-          placeholder="https://kith.town/table/campaign/…"
-          aria-label="Kith Town table"
-          onChange={(e) => setDraft(e.target.value)}
-        />
+      {'failed' in side && <p className="live-error">{side.failed}</p>}
+      {read.table ? (
+        <KithCard id={info.id} table={read.table} onSide={setSide} />
+      ) : read.off ? (
+        <p className="live-line">You took this table off Kith.town. It plays on here alone.</p>
+      ) : (
+        <ManagedBy target="_blank">Powered by Kith.town</ManagedBy>
+      )}
+      {!read.off && (
         <Button native size="sm">
-          <button type="submit" className="mini" disabled={busy}>
-            {linked && draft.trim() === '' ? 'Unlink' : 'Link'}
+          <button type="button" className="mini" disabled={busy} onClick={() => setAsking(true)}>
+            Stop running it on Kith.town
           </button>
         </Button>
-      </form>
+      )}
       {error && <p className="live-error">{error}</p>}
+      <Confirm
+        open={asking}
+        heading="Stop running this table on Kith.town?"
+        message="This site stops linking it to Kith.town and stops showing its schedule and recaps here; whatever Kith.town already keeps for it stays there. The table, its seats, its play and any Discord channel bound to the campaign stay here (/duality unbind frees a channel). This can’t be undone from here."
+        confirmLabel="Stop running it on Kith.town"
+        cancelLabel="Keep it"
+        danger
+        onStConfirm={() => void takeOff()}
+        onStCancel={() => setAsking(false)}
+      />
     </div>
   )
 }

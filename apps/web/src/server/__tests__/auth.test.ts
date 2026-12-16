@@ -243,6 +243,10 @@ describe('exporting an account', () => {
       "insert into feedback (sender, source, kind, text, created_at) values (?, 'site', 'report', 'Broke', 11)",
       me?.discordId ?? '',
     )
+    run(
+      "insert into kith_off (account_id, campaign_id, kith_campaign_id, off_at) values (?, 'c1', 'k1', 12)",
+      id,
+    )
     const res = await answer(get(AUTH_PATHS.exportAccount, session), d)
     expect(res.status).toBe(200)
     expect(res.headers.get('content-disposition')).toStartWith('attachment; filename="dt-account-')
@@ -270,6 +274,7 @@ describe('exporting an account', () => {
       ],
       seats: [{ tableId: 't1', joinedAt: 9, pendingCharacter: null }],
       discordChannels: [{ channelId: '111', guildId: '222', campaignId: 'c1', boundAt: 10 }],
+      campaignsOffKithTown: [{ campaignId: 'c1', kithCampaignId: 'k1', offAt: 12 }],
       feedback: [{ kind: 'report', text: 'Broke', page: null, sentAt: 11, issue: null }],
     })
   })

@@ -298,6 +298,38 @@ describe('adopt', () => {
     expect(await linkOf(sql, made.tableId)).toBe('k')
   })
 
+  it('refuses a table its GM took off Kith.town, and provisioning it again makes nothing', async () => {
+    const { sql, rooms } = world()
+    const made = await alone(sql)
+    const owner = async (tableId: string) =>
+      (await sql.first<{ owner_id: string; campaign_id: string }>(
+        'select owner_id, campaign_id from live_tables where id = ?',
+        tableId,
+      )) ?? { owner_id: '', campaign_id: '' }
+    const mine = await owner(made.tableId)
+    await sql.run(
+      'insert into kith_off (account_id, campaign_id, kith_campaign_id, off_at) values (?, ?, null, 1)',
+      mine.owner_id,
+      mine.campaign_id,
+    )
+    await expect(adopt(sql, input(made.campaignId))).rejects.toThrow(
+      'Its GM took that campaign off Kith.town',
+    )
+    expect(await linkOf(sql, made.tableId)).toBeNull()
+    const kithMade = await provision(sql, rooms, INPUT)
+    const theirs = await owner(kithMade.tableId)
+    await sql.run(
+      'insert into kith_off (account_id, campaign_id, kith_campaign_id, off_at) values (?, ?, ?, 1)',
+      theirs.owner_id,
+      theirs.campaign_id,
+      INPUT.kithCampaignId,
+    )
+    await sql.run('update live_tables set kith_campaign_id = null where id = ?', kithMade.tableId)
+    await expect(provision(sql, rooms, INPUT)).rejects.toThrow(
+      'Its GM took that campaign off Kith.town',
+    )
+  })
+
   it('never moves a table linked to another Kith table', async () => {
     const { sql } = world()
     const made = await provision(sql, world().rooms, INPUT)

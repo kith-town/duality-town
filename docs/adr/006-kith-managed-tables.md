@@ -7,16 +7,25 @@ links to a table run on [Kith](https://kith.town), the campaign hub, and shows i
 its own seats.
 
 - **The link.** A live table names at most one Kith table, by its campaign id
-  (`live_tables.kith_campaign_id`, `migrations/0008_kith_tables.sql`). The GM pastes the table's
-  kith.town address under the invite (`campaigns/KithTable.tsx`, `PUT /api/tables/<id>/kith/`)
-  and clears it to unlink. The Worker asks Kith, through the `KITH` service binding (KithGateway,
-  as the GM's Discord id), that the GM runs that table before it keeps the link.
-- **What it shows.** The GM and every seated player see Kith's panel (`st-managed-panel`): the
-  table's name linking to it on Kith, when it next plays, and how many said in, maybe and out. A
-  player with a seat at the Kith table answers that session (`PUT /api/tables/<id>/kith/answer/`),
-  which Kith keeps as their own answer. An unlinked table shows its GM Kith's invitation
-  (`st-managed-by`). Under it, the last few played sessions show with the recaps written on Kith
-  (`ManagedTable.recent`, for those at the table).
+  (`live_tables.kith_campaign_id`, `migrations/0008_kith_tables.sql`). It is made on its own
+  (Jrvs, Dec 16: no paste or transfer step): when a GM opens a table not on Kith yet (Invite
+  players, Reconnect; until Kith answers once, `kith_asked_id`), the Worker asks Kith for its side
+  after the answer (`setUpOnKith`, `src/server/kith.ts`, Kith's
+  `POST /v1/site-campaigns` as the GM; tried twice, retrying 5xx, 408 and 429, skipped once the
+  table is gone, linked or taken off). Kith keeps a hidden table for the campaign in the GM's own
+  circle and links it back (`KithSite.adopt`, below) at once if they use Kith, else when they
+  first sign in there. The GM can take the table off Kith for good (`PUT
+  /api/tables/<id>/kith/` `{ link: null, off: true }`, asked first), linked or not yet: a
+  `kith_off` row (`migrations/0012_kith_off.sql`, by GM and campaign, so a table made again stays
+  off) then refuses `adopt`, `provision` for the Kith
+  table it had, and a hand link. A blank link alone, from a page open from before, only unlinks, and while that table stands it is not
+  asked onto Kith again on its own.
+- **What it shows.** The GM and every seated player see the kit's Kith section
+  (`<st-campaign-card variant="member">`, the same on every site, `campaigns/KithTable.tsx`): the
+  next session and who is coming, their answer, the Discord channel, what is coming up and the
+  last recap, with a "Powered by Kith.town" link. A player with a seat at the Kith table answers
+  that session through it (`PUT /api/tables/<id>/kith/answer/`), which Kith keeps as their own
+  answer. The stop sign stays beside it.
 - **The channel.** When the GM reads or links a Kith table they run and Kith names its Discord
   channel (`ManagedTable.channel`), that channel is bound to the live table's campaign, the same
   `discord_channels` row `/duality bind` writes, so rolls there give the campaign Fear with no
