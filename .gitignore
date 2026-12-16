@@ -21,3 +21,7 @@ rules/*
 # Playwright output (apps/web/playwright.config.ts)
 test-results/
 playwright-report/
+
+# bun run shot / bun run gallery (jrvs-works-ci)
+.shots/
+.gallery/
