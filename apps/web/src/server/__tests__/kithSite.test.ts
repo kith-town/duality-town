@@ -490,6 +490,20 @@ describe('seat', () => {
     expect((await seat(sql, rooms, PLAYER)).tableId).toBe(first.tableId)
   })
 
+  it('takes back the seat written here when the table’s room refuses it', async () => {
+    const { sql, rooms } = seatingWorld()
+    await provision(sql, rooms, INPUT)
+    const failing: TableRooms = (id) =>
+      ({
+        ...rooms(id),
+        seat: async () => {
+          throw new Error('room away')
+        },
+      }) as unknown as TableRoomStub
+    await expect(seat(sql, failing, PLAYER)).rejects.toThrow('room away')
+    expect(await sql.all('select 1 from table_seats')).toHaveLength(0)
+  })
+
   it('keeps a removal the GM made here, until the table’s own invite brings them back', async () => {
     const { sql, rooms } = seatingWorld()
     const made = await provision(sql, rooms, INPUT)
