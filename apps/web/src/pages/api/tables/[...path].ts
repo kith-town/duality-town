@@ -9,7 +9,7 @@ import { handleTables } from '../../../server/tables'
 /** `/api/tables*`, the live tables' doors, answered by the Worker at request time (`src/server/tables.ts`). */
 export const prerender = false
 
-export const ALL: APIRoute = async ({ request }) => {
+export const ALL: APIRoute = async ({ request, locals }) => {
   const sql = d1Sql((env as unknown as Env).SHARED)
   const e = env as unknown as Env
   const res = await handleTables(
@@ -19,6 +19,7 @@ export const ALL: APIRoute = async ({ request }) => {
     tableRooms,
     Date.now(),
     e.KITH,
+    (work) => locals.cfContext.waitUntil(work),
   )
   return res ?? new Response('Not found', { status: 404 })
 }
