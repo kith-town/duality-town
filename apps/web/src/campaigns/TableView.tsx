@@ -109,6 +109,7 @@ export function TableView({ id }: { id: string }) {
       </header>
 
       <section className="live-mine" aria-label="Your character" data-live-tab="Character">
+        {kithCampaign !== undefined && <KithPanel key={kithCampaign} id={id} />}
         <Head>Your character</Head>
         <select
           className="party-link"
@@ -182,11 +183,6 @@ export function TableView({ id }: { id: string }) {
             <p className="camp-empty static">No countdowns running.</p>
           )}
         </section>
-        {kithCampaign !== undefined && (
-          <section aria-label="Sessions on Kith.town">
-            <KithPanel key={kithCampaign} id={id} />
-          </section>
-        )}
       </div>
 
       <section slot="side" className="live-party" aria-label="The party" data-live-tab="Party">
