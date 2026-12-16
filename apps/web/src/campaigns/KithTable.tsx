@@ -23,7 +23,7 @@ import {
 import { Confirm } from 'kithtown/ui/react/confirm'
 import { ManagedBy } from 'kithtown/ui/react/managed-by'
 import { useCallback, useEffect, useState } from 'react'
-import { refreshTables, type TableInfo } from '../table/tables'
+import type { TableInfo } from '../table/tables'
 
 /** Loads the kit's element; a failed load (a stale deploy) leaves the wrapper's plain host. */
 function define(): Promise<unknown> {
@@ -33,8 +33,11 @@ function define(): Promise<unknown> {
 /** How long after a table opens its Kith.town side is read again, once it may be set up. */
 const SETUP_SETTLES_MS = 5_000
 
-/** The table's Kith.town side: the Kith table, and whether its GM took it off Kith.town. */
-type Side = { table: ManagedTable | null; off?: true }
+/**
+ * The table's Kith.town side: the Kith table; `off`, its GM took it off Kith.town
+ * (as the page allowed before); `hidden`, its GM hid the section (still run there).
+ */
+type Side = { table: ManagedTable | null; off?: true; hidden?: true; stop?: true }
 
 async function kithSide(id: string, path: string, init: RequestInit = {}): Promise<Side> {
   const res = await fetch(`/api/tables/${id}/kith/${path}`, {
@@ -46,13 +49,18 @@ async function kithSide(id: string, path: string, init: RequestInit = {}): Promi
   const said = (await res.json().catch(() => ({}))) as {
     table?: ManagedTable | null
     off?: boolean
+    hidden?: boolean
+    stop?: boolean
     errorMessage?: string
   }
   if (!res.ok)
     throw new Error(said.errorMessage ?? `Kith.town could not be reached (${res.status})`)
-  return said.off === true
-    ? { table: said.table ?? null, off: true }
-    : { table: said.table ?? null }
+  return {
+    table: said.table ?? null,
+    ...(said.off === true ? { off: true as const } : {}),
+    ...(said.hidden === true ? { hidden: true as const } : {}),
+    ...(said.stop === true ? { stop: true as const } : {}),
+  }
 }
 
 /**
@@ -81,9 +89,19 @@ function useKith(id: string) {
  */
 export function KithPanel({ id }: { id: string }) {
   const [side, setSide] = useKith(id)
-  return side && 'table' in side && side.table ? (
-    <KithCard id={id} table={side.table} onSide={setSide} />
-  ) : null
+  if (!side || !('table' in side)) return null
+  // Hidden by the GM: the section goes, the stop sign stays for whoever Kith counts at the table.
+  if (side.hidden) return side.stop ? <HiddenStopSign id={id} /> : null
+  return side.table ? <KithCard id={id} table={side.table} onSide={setSide} /> : null
+}
+
+/** The stop sign alone, where the GM hid the Kith.town section: a safety tool stays. */
+function HiddenStopSign({ id }: { id: string }) {
+  return (
+    <div className="live-kith">
+      <StopSign id={id} name={null} />
+    </div>
+  )
 }
 
 function KithCard({
@@ -146,7 +164,7 @@ function KithCard({
  * tells whoever runs the table it was you. It asks once, so a stray tap sends
  * nothing.
  */
-function StopSign({ id, name }: { id: string; name: string }) {
+function StopSign({ id, name }: { id: string; name: string | null }) {
   const [asking, setAsking] = useState(false)
   const [busy, setBusy] = useState(false)
   const [said, setSaid] = useState<{ ok: boolean; text: string } | null>(null)
@@ -190,7 +208,7 @@ function StopSign({ id, name }: { id: string; name: string }) {
       <Confirm
         open={asking}
         heading="Press the stop sign?"
-        message={`Kith.town posts an alert in ${name}’s Discord without your name, and tells whoever runs the table it was you. You don’t have to say why.`}
+        message={`Kith.town posts an alert in ${name === null ? 'the table' : name}’s Discord without your name, and tells whoever runs the table it was you. You don’t have to say why.`}
         confirmLabel="Yes, send it"
         cancelLabel="Not now"
         danger
@@ -203,17 +221,18 @@ function StopSign({ id, name }: { id: string; name: string }) {
 
 /**
  * The GM's Kith.town side of their table: the kit's Kith section once Kith.town
- * links it, and their one control, taking the table off Kith.town for good
- * (asked first), linked or not linked yet. Nothing to link by hand: a table
- * made here gets its Kith.town side on its own.
+ * links it, and their one control, hiding that section from every page here or
+ * showing it again (Jrvs, Dec 16: a GM can't take a table off Kith.town, where
+ * every campaign is kept, only hide its section). Nothing to link by hand: a
+ * table made here gets its Kith.town side on its own.
  */
 export function KithLink({ info }: { info: TableInfo }) {
   const [side, setSide] = useKith(info.id)
-  const [asking, setAsking] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   // Not on Kith.town yet: its side is being set up after the table opened, so read once more.
-  const waiting = side !== undefined && 'table' in side && side.table === null && !side.off
+  const waiting =
+    side !== undefined && 'table' in side && side.table === null && !side.off && !side.hidden
   useEffect(() => {
     if (!waiting) return
     const timer = setTimeout(() => {
@@ -226,55 +245,57 @@ export function KithLink({ info }: { info: TableInfo }) {
     }, SETUP_SETTLES_MS)
     return () => clearTimeout(timer)
   }, [waiting, info.id, setSide])
-  const takeOff = useCallback(async () => {
-    setAsking(false)
-    setBusy(true)
-    setError(null)
-    try {
-      setSide(
-        await kithSide(info.id, '', {
-          method: 'PUT',
-          body: JSON.stringify({ link: null, off: true }),
-        }),
-      )
-      await refreshTables()
-    } catch (e) {
-      setError((e as Error).message)
-    } finally {
-      setBusy(false)
-    }
-  }, [info.id, setSide])
+  const hide = useCallback(
+    async (hidden: boolean) => {
+      setBusy(true)
+      setError(null)
+      try {
+        setSide(
+          await kithSide(info.id, 'hide/', { method: 'PUT', body: JSON.stringify({ hidden }) }),
+        )
+      } catch (e) {
+        setError((e as Error).message)
+      } finally {
+        setBusy(false)
+      }
+    },
+    [info.id, setSide],
+  )
   if (side === undefined) return null
   // Unread (Kith.town or this site away): its Kith section waits, the GM's control does not.
   const read: Side = 'table' in side ? side : { table: null }
+  const toggle = (hidden: boolean) => (
+    <Button native size="sm">
+      <button type="button" className="mini" disabled={busy} onClick={() => void hide(hidden)}>
+        {hidden ? 'Hide the Kith.town section' : 'Show the Kith.town section'}
+      </button>
+    </Button>
+  )
   return (
     <div className="live-kith">
       {'failed' in side && <p className="live-error">{side.failed}</p>}
-      {read.table ? (
-        <KithCard id={info.id} table={read.table} onSide={setSide} />
-      ) : read.off ? (
-        <p className="live-line">You took this table off Kith.town. It plays on here alone.</p>
+      {read.hidden ? (
+        <>
+          <p className="live-line">
+            You hid the Kith.town section, for everyone at this table. Kith.town still keeps its
+            schedule and recaps, and the stop sign stays.
+          </p>
+          {read.stop && <StopSign id={info.id} name={info.name} />}
+          {toggle(false)}
+        </>
       ) : (
-        <ManagedBy target="_blank">Powered by Kith.town</ManagedBy>
-      )}
-      {!read.off && (
-        <Button native size="sm">
-          <button type="button" className="mini" disabled={busy} onClick={() => setAsking(true)}>
-            Stop running it on Kith.town
-          </button>
-        </Button>
+        <>
+          {read.table ? (
+            <KithCard id={info.id} table={read.table} onSide={setSide} />
+          ) : read.off ? (
+            <p className="live-line">You took this table off Kith.town. It plays on here alone.</p>
+          ) : (
+            <ManagedBy target="_blank">Powered by Kith.town</ManagedBy>
+          )}
+          {!read.off && toggle(true)}
+        </>
       )}
       {error && <p className="live-error">{error}</p>}
-      <Confirm
-        open={asking}
-        heading="Stop running this table on Kith.town?"
-        message="This site stops linking it to Kith.town and stops showing its schedule and recaps here; whatever Kith.town already keeps for it stays there. The table, its seats, its play and any Discord channel bound to the campaign stay here (/duality unbind frees a channel). This can’t be undone from here."
-        confirmLabel="Stop running it on Kith.town"
-        cancelLabel="Keep it"
-        danger
-        onStConfirm={() => void takeOff()}
-        onStCancel={() => setAsking(false)}
-      />
     </div>
   )
 }

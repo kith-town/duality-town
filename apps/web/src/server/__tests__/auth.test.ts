@@ -247,6 +247,11 @@ describe('exporting an account', () => {
       "insert into kith_off (account_id, campaign_id, kith_campaign_id, off_at) values (?, 'c1', 'k1', 12)",
       id,
     )
+    run("insert into kith_hidden (account_id, campaign_id, hidden_at) values (?, 'c1', 13)", id)
+    run(
+      "insert into kith_seat_asks (table_id, account_id, kith_campaign_id, answered_at) values ('t1', ?, 'k1', 14)",
+      id,
+    )
     const res = await answer(get(AUTH_PATHS.exportAccount, session), d)
     expect(res.status).toBe(200)
     expect(res.headers.get('content-disposition')).toStartWith('attachment; filename="dt-account-')
@@ -275,6 +280,8 @@ describe('exporting an account', () => {
       seats: [{ tableId: 't1', joinedAt: 9, pendingCharacter: null }],
       discordChannels: [{ channelId: '111', guildId: '222', campaignId: 'c1', boundAt: 10 }],
       campaignsOffKithTown: [{ campaignId: 'c1', kithCampaignId: 'k1', offAt: 12 }],
+      campaignsKithSectionHidden: [{ campaignId: 'c1', hiddenAt: 13 }],
+      kithSeatAnswers: [{ tableId: 't1', kithCampaignId: 'k1', answeredAt: 14 }],
       feedback: [{ kind: 'report', text: 'Broke', page: null, sentAt: 11, issue: null }],
     })
   })

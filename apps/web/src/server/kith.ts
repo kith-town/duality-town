@@ -12,6 +12,10 @@
  *     `off: true` and no link, the GM takes it off Kith.town for good (`kith_off`):
  *     nothing links it again. A new table gets its Kith.town side on its own
  *     (`setUpOnKith`), so the page itself links nothing by hand.
+ *   - `PUT /api/tables/<id>/kith/hide/` `{ hidden }` → the GM hides the table's
+ *     Kith.town section from every page here (`kith_hidden`), or shows it again;
+ *     the table stays run on Kith.town. Hidden, `GET` answers `{ table: null, hidden: true, stop }`, `stop` whether
+ *     the reader may press the stop sign.
  *   - `PUT /api/tables/<id>/kith/answer/` `{ sessionId, intent }` → in, maybe or
  *     out for the Kith table's next session; answers the table again.
  *
@@ -54,6 +58,8 @@ export const KITH_REFUSALS = {
   notLinked: 'This table is not linked to a Kith.town table',
   notNext: 'That is not the Kith.town table’s next session',
   off: 'Its GM took this table off Kith.town for good',
+  cantTakeOff:
+    'A table can’t be taken off Kith.town, which keeps every campaign. Its GM can hide its Kith.town section instead',
   stopUnreachable:
     'Kith.town couldn’t take the stop sign just now. Please tell the table yourself, out loud or in Discord',
 } as const
@@ -118,6 +124,20 @@ export async function bindKithChannel(
 }
 
 /** Whether its GM took live table `row`'s campaign off Kith.town for good (`kith_off`). */
+/** Whether the table's GM hid its Kith.town section (`kith_hidden`); it stays run there. */
+async function kithHidden(
+  sql: Sql,
+  row: { owner_id: string; campaign_id: string },
+): Promise<boolean> {
+  return (
+    (await sql.first(
+      'select 1 as hidden from kith_hidden where account_id = ? and campaign_id = ?',
+      row.owner_id,
+      row.campaign_id,
+    )) !== null
+  )
+}
+
 export async function offKith(
   sql: Sql,
   row: { owner_id: string; campaign_id: string },
@@ -272,6 +292,15 @@ export async function handleKith(
       (await seatOnKith(kith, sql, me, row, { unasked: true }))
     )
       table = await read(row, me, kith)
+    // Hidden by its GM: nobody's page shows it, but it was still read, so its channel stays
+    // bound and a player's missing seat is mended. The stop sign stays, for whoever Kith
+    // counts at the table.
+    if (await kithHidden(sql, row))
+      return json({
+        table: null,
+        hidden: true,
+        stop: table !== null && (table.member || table.runs),
+      })
     return json(table === null && (await offKith(sql, row)) ? { table, off: true } : { table })
   }
 
@@ -281,23 +310,9 @@ export async function handleKith(
     if (b === null || (b.link !== null && typeof b.link !== 'string'))
       return json({ errorMessage: KITH_REFUSALS.notALink }, 400)
     const link = typeof b.link === 'string' ? b.link.trim() : ''
-    if (link === '' && b.off === true) {
-      // Linked or not yet (Kith links it once its GM signs in there), it stays off.
-      await sql.run(
-        // Kith's table read now, not from the row read earlier: a setup finishing meanwhile counts.
-        `insert into kith_off (account_id, campaign_id, kith_campaign_id, off_at)
-         select ?, ?, nullif(coalesce(kith_campaign_id, kith_asked_id), ''), ? from live_tables
-         where id = ?
-         on conflict (account_id, campaign_id) do update set off_at = excluded.off_at,
-           kith_campaign_id = coalesce(excluded.kith_campaign_id, kith_off.kith_campaign_id)`,
-        row.owner_id,
-        row.campaign_id,
-        Date.now(),
-        row.id,
-      )
-      await sql.run('update live_tables set kith_campaign_id = null where id = ?', row.id)
-      return json({ table: null, off: true })
-    }
+    // A GM can't take a table off Kith.town any more (Jrvs, Dec 16: every campaign is kept
+    // there), only hide its section (`hide/`). Tables taken off before stay off.
+    if (link === '' && b.off === true) return json({ errorMessage: KITH_REFUSALS.cantTakeOff }, 409)
     // A blank link alone (a page open from before) only unlinks, as it did; the table is
     // not asked onto Kith.town again while it stands (`kith_asked_id` keeps what it had).
     if (link === '') {
@@ -327,6 +342,36 @@ export async function handleKith(
     if (await offKith(sql, row)) return json({ errorMessage: KITH_REFUSALS.off }, 409)
     await bindKithChannel(sql, row, table)
     return json({ table })
+  }
+
+  if (sub === 'hide' && method === 'PUT') {
+    if (!rights.isGm) return json({ errorMessage: 'Only the GM can do that' }, 403)
+    const b = await body(request)
+    if (b === null || typeof b.hidden !== 'boolean')
+      return json({ errorMessage: 'Say whether to hide it' }, 400)
+    if (b.hidden)
+      await sql.run(
+        `insert into kith_hidden (account_id, campaign_id, hidden_at) values (?, ?, ?)
+         on conflict (account_id, campaign_id) do update set hidden_at = excluded.hidden_at`,
+        row.owner_id,
+        row.campaign_id,
+        Date.now(),
+      )
+    else
+      await sql.run(
+        'delete from kith_hidden where account_id = ? and campaign_id = ?',
+        row.owner_id,
+        row.campaign_id,
+      )
+    const table = await read(row, me, kith)
+    await bindKithChannel(sql, row, table)
+    if (b.hidden)
+      return json({
+        table: null,
+        hidden: true,
+        stop: table !== null && (table.member || table.runs),
+      })
+    return json(table === null && (await offKith(sql, row)) ? { table, off: true } : { table })
   }
 
   if (sub === 'answer' && method === 'PUT') {
