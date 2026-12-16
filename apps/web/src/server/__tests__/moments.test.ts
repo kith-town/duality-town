@@ -40,29 +40,42 @@ function opened(): TableLogic {
 }
 
 describe('a table room’s moments', () => {
-  it('a session started, numbered', () => {
-    const room = opened()
-    expect(room.momentsOf('gm', { type: 'session' })).toEqual(['Session 1 started'])
-    room.apply('gm', { type: 'session' })
-    expect(room.momentsOf('gm', { type: 'session' })).toEqual(['Session 2 started'])
+  it('a session started, unnumbered (the campaign’s log numbers them)', () => {
+    expect(opened().takeMoments('gm', { type: 'session' })).toEqual(['A session started'])
   })
 
   it('a countdown that triggered, and nothing for one that only ticked', () => {
     const room = opened()
-    const ticked = { ...clock, value: 0 }
-    expect(room.momentsOf('gm', { type: 'countdowns', countdowns: [ticked] })).toEqual([])
-    const fired = { ...clock, value: 0, triggered: 1 }
-    expect(room.momentsOf('gm', { type: 'countdowns', countdowns: [fired] })).toEqual([
+    const send = (countdowns: Countdown[]) => {
+      const moments = room.takeMoments('gm', { type: 'countdowns', countdowns })
+      room.apply('gm', { type: 'countdowns', countdowns })
+      return moments
+    }
+    expect(send([{ ...clock, value: 0 }])).toEqual([])
+    expect(send([{ ...clock, value: 0, triggered: 1 }])).toEqual([
       'Countdown triggered: The bridge burns',
     ])
-    const fresh = { ...clock, id: 'cd2', triggered: 3 }
-    expect(room.momentsOf('gm', { type: 'countdowns', countdowns: [fresh] })).toEqual([])
+    expect(send([{ ...clock, id: 'cd2', triggered: 3 }])).toEqual([])
+  })
+
+  it('a trigger posts once, though a stale browser puts the old count back', () => {
+    const room = opened()
+    const send = (triggered: number) => {
+      const countdowns = [{ ...clock, triggered }]
+      const moments = room.takeMoments('gm', { type: 'countdowns', countdowns })
+      room.apply('gm', { type: 'countdowns', countdowns })
+      return moments
+    }
+    expect(send(1)).toHaveLength(1)
+    expect(send(0)).toEqual([])
+    expect(send(1)).toEqual([])
+    expect(send(2)).toHaveLength(1)
   })
 
   it('nothing for Fear, or for a player', () => {
     const room = opened()
-    expect(room.momentsOf('gm', { type: 'fear', fear: 3 })).toEqual([])
-    expect(room.momentsOf('rae', { type: 'session' })).toEqual([])
+    expect(room.takeMoments('gm', { type: 'fear', fear: 3 })).toEqual([])
+    expect(room.takeMoments('rae', { type: 'session' })).toEqual([])
   })
 })
 
@@ -108,11 +121,11 @@ describe('posting moments', () => {
         return Response.json({ ok: true, messageId: 'm1' })
       },
     }
-    await postMoments(sql, bot, 't1', ['Session 1 started'])
+    await postMoments(sql, bot, 't1', ['A session started'])
     expect(sent).toEqual([
       {
         url: 'https://relay/relay/post-events',
-        body: { channelId: '111', lines: ['Session 1 started'] },
+        body: { channelId: '111', lines: ['A session started'] },
       },
     ])
   })

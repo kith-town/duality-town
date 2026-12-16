@@ -62,6 +62,8 @@ type Meta = {
   gm: Person
   /** Sessions the GM has started at this table. */
   session: number
+  /** The highest `triggered` posted to Discord per countdown id (`takeMoments`), so none posts twice. */
+  posted: Record<string, number>
 }
 
 /** What `apply` did with a message: changed the table, or refused it. */
@@ -239,19 +241,27 @@ export class TableLogic {
   }
 
   /**
-   * What a GM's message would mark for the campaign's Discord channel
-   * (`./moments.ts`), read before it is applied: a session started, a
+   * What a GM's message marks for the campaign's Discord channel
+   * (`./moments.ts`), taken before it is applied: a session started, a
    * countdown triggered. Plain words, one line each; nothing for anything else
    * (Fear, names, rules and characters change too often to post).
+   *
+   * A session is not numbered: the campaign's own log numbers them, not the
+   * room. A trigger posts once: the room remembers the highest it posted per
+   * countdown, so a stale browser putting an older count back, then the newer
+   * one again, posts nothing new.
    */
-  momentsOf(accountId: string, m: ClientMessage): string[] {
+  takeMoments(accountId: string, m: ClientMessage): string[] {
     if (this.roleOf(accountId) !== 'gm') return []
-    if (m.type === 'session') return [`Session ${(this.get('session') ?? 0) + 1} started`]
+    if (m.type === 'session') return ['A session started']
     if (m.type !== 'countdowns') return []
-    const before = new Map((this.get('countdowns') ?? []).map((c) => [c.id, c.triggered]))
-    return m.countdowns
-      .filter((c) => c.triggered > (before.get(c.id) ?? c.triggered))
-      .map((c) => `Countdown triggered: ${c.name}`)
+    const posted = { ...(this.get('posted') ?? {}) }
+    for (const c of this.get('countdowns') ?? [])
+      posted[c.id] = Math.max(posted[c.id] ?? 0, c.triggered)
+    const fired = m.countdowns.filter((c) => c.id in posted && c.triggered > (posted[c.id] ?? 0))
+    for (const c of m.countdowns) posted[c.id] = Math.max(posted[c.id] ?? 0, c.triggered)
+    this.set('posted', posted)
+    return fired.map((c) => `Countdown triggered: ${c.name}`)
   }
 
   /** The table as `you` sees it, with `online` the accounts that have a socket open. */

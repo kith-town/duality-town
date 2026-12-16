@@ -114,7 +114,7 @@ export class TableRoom extends DurableObject implements TableRoomApi {
       sendQuietly(ws, JSON.stringify({ type: 'refused', reason: 'Not understood' }))
       return
     }
-    const moments = this.logic.momentsOf(account, message)
+    const moments = this.logic.takeMoments(account, message)
     if (this.logic.apply(account, message) === 'refused') {
       sendQuietly(ws, JSON.stringify({ type: 'refused', reason: 'Not yours to change' }))
       return
