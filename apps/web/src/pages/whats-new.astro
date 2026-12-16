@@ -1,0 +1,83 @@
+---
+/**
+ * /whats-new/: what changed on the site, a day at a time, read from main's
+ * history at build time (`kithtown/astro/changelog`). The rules' own changes
+ * (SRD editions and errata) are on /changelog/.
+ */
+import { changelogItemHtml, readChangelog } from 'kithtown/astro/changelog'
+import Base from '../layouts/Base.astro'
+import { formatDate } from '../lib/changelog'
+
+const days = readChangelog(process.cwd(), {
+  scopes: ['web', 'bot', 'discord-bot', 'reference'],
+  repo: 'https://github.com/kith-town/duality-town',
+}).slice(0, 60)
+---
+<Base title="What's new" description="What changed on Duality.town, a day at a time: new features and fixes on the site and the Discord bot.">
+  <header class="page-head">
+    <div class="title-row"><h1>What’s new</h1></div>
+    <p class="lede">
+      New features and fixes on the site and the Discord bot, newest first. For changes to the rules
+      themselves, see the <a href="/changelog/">Changelog</a>.
+    </p>
+  </header>
+
+  <section class="box">
+    <h2 class="box-label">Changes</h2>
+    {days.length === 0 ? (
+      <p class="box-body empty">Nothing to show yet.</p>
+    ) : (
+      <ul class="box-body rows">
+        {days.map((day) => (
+          <li id={day.date}>
+            <div class="row-head"><strong>{formatDate(day.date)}</strong></div>
+            <ul class="items">
+              {day.items.map((item) => <li set:html={changelogItemHtml(item)} />)}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+</Base>
+
+<style>
+  .lede {
+    max-width: 44rem;
+    margin: 0.4rem 0 0;
+    color: var(--ink-soft);
+  }
+  .box {
+    margin-top: 1rem;
+  }
+  .box-label {
+    margin: 0;
+  }
+  .rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .rows > li {
+    padding: 0.6rem 0.85rem;
+    border-top: 1px solid var(--rule);
+  }
+  .rows > li:first-child {
+    border-top: 0;
+  }
+  .row-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+  .items {
+    margin: 0.3rem 0 0;
+    padding-left: 1.2rem;
+    font-size: 0.9rem;
+  }
+  .empty {
+    padding: 0.6rem 0.85rem;
+    color: var(--ink-muted);
+  }
+</style>

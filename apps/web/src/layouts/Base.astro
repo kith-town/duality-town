@@ -51,6 +51,7 @@ const footerLinks = [
   { href: '/downloads/', label: 'Official downloads' },
   { href: '/license/', label: 'License' },
   { href: '/changelog/', label: 'Changelog' },
+  { href: '/whats-new/', label: "What's new" },
   { href: '/api/', label: 'API' },
   { href: '/bot/', label: 'Discord bot' },
   { href: '/about/', label: 'About' },
@@ -177,9 +178,12 @@ const built = longDate(builtOn)
     <script>
       import { initBrowserObservability } from '../lib/observability'
       import { startMasonry } from '../lib/masonry'
+      import { countViews } from 'kithtown/worker/usage/browser'
       // The kit's button element, for the pages' st-button wrappers (they work before it).
       import 'kithtown/ui/button'
       initBrowserObservability()
+      // Anonymous page counts; skipped when the browser asks not to be tracked.
+      countViews()
       startMasonry()
     </script>
   </body>
