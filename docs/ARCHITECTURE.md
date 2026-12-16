@@ -43,7 +43,7 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   names (`server/appPage.ts`, ADR-005): a character's sheet (their uploaded artwork, else
   `/og/character/<class>.png`), a campaign with a table (`/og/campaign.png`), an invite
   (`/og/invite.png`). All are drawn in the
-  site's own style by Satori and resvg in Node after the build (`kithtown/astro`'s `previews`, listed
+  site's own style by the kit's renderer (`kithtown/astro/og`: Satori and resvg in Node) after the build (listed
   in `src/og/previews.ts`; the dev server draws them on request), never in the Worker. Every reference entry also has its full card
   (`components/SrdCard.astro`; domain cards keep `DomainCard`) on an iframe page at
   `/embed/<collection>/<slug>/` with an oEmbed file beside it; `/embed/*` is the only path another
