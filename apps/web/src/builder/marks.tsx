@@ -394,3 +394,6 @@ export function HandCard({
 }
 
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+/** A damage type as a weapon badge writes it: phy, mag. */
+export const typeShort = (t: string): string =>
+  t === 'physical' ? 'phy' : t === 'magic' ? 'mag' : t

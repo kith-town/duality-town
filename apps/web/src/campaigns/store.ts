@@ -5,6 +5,7 @@
  * and an encounter have a link.
  */
 import { useSyncExternalStore } from 'react'
+import type { SheetPage } from '../builder/store'
 import { routeParts, subscribeRoute } from '../lib/router'
 import { type Campaign, newCampaign, uid, upgrade } from './campaign'
 import type { SrdAdversary, SrdEnvironment } from './data'
@@ -172,23 +173,27 @@ export type Route =
   | { view: 'encounter'; id: string; eid: string }
   | { view: 'run'; id: string; eid: string }
   | { view: 'homebrew'; id: string; slug: string; back: string | null }
-  | { view: 'pc'; id: string; account: string }
+  | { view: 'pc'; id: string; account: string; page: SheetPage }
   | { view: 'rules'; id: string }
   | { view: 'table'; table: string }
-  | { view: 'tablePc'; table: string; account: string }
+  | { view: 'tablePc'; table: string; account: string; page: SheetPage }
   | { view: 'join'; invite: string }
 
 export const BASE = '/campaigns/'
+
+/** A seat's sheet has the Builder's three pages: `…/pc/<account>/story/`, `…/log/`. */
+const sheetPage = (part: string | undefined): SheetPage =>
+  part === 'story' || part === 'log' ? part : 'sheet'
 
 export function parse(parts: string[]): Route {
   const [g, id, e, eid, run, back] = parts
   if (g === 't' && id)
     return e === 'pc' && eid
-      ? { view: 'tablePc', table: id, account: eid }
+      ? { view: 'tablePc', table: id, account: eid, page: sheetPage(run) }
       : { view: 'table', table: id }
   if (g === 'join' && id) return { view: 'join', invite: id }
   if (g !== 'g' || !id) return { view: 'list' }
-  if (e === 'pc' && eid) return { view: 'pc', id, account: eid }
+  if (e === 'pc' && eid) return { view: 'pc', id, account: eid, page: sheetPage(run) }
   if (e === 'rules') return { view: 'rules', id }
   if (e === 'h' && eid)
     return { view: 'homebrew', id, slug: eid, back: run === 'e' && back ? back : null }

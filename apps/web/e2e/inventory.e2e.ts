@@ -1,18 +1,11 @@
-import { expect, type Page, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { buildBard } from './_wizard'
-
-/** On a phone the inventory is under the Gear tab; wider, it is a column of its own. */
-async function openGear(page: Page) {
-  const tab = page.getByRole('tab', { name: 'Gear' })
-  if (await tab.isVisible()) await tab.click()
-}
 
 /** Items the player writes in on the sheet: add, edit, remove, and kept on reload. */
 
 test('a custom item is added with a count and note, edited, kept and removed', async ({ page }) => {
   await buildBard(page)
   await page.locator('.wz-top').getByRole('link', { name: /sheet/i }).click()
-  await openGear(page)
   const inv = page.locator('.ecard:has(.inv)')
   const add = inv.getByRole('form', { name: 'Add an item' })
 
@@ -34,7 +27,6 @@ test('a custom item is added with a count and note, edited, kept and removed', a
   await expect(inv.getByRole('button', { name: 'Edit Lamp oil' })).toContainText('Lamp oil ×2')
 
   await page.reload()
-  await openGear(page)
   await expect(inv.getByRole('button', { name: 'Edit Lamp oil' })).toContainText('Lamp oil ×2')
 
   await inv.getByRole('button', { name: 'Remove Lamp oil' }).click()

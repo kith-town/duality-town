@@ -10,13 +10,13 @@ import { useEffect, useState } from 'react'
 import { navigate } from '../lib/router'
 import { type Character, upgrade } from './character'
 import Sheet from './Sheet'
-import { href, useCharacters } from './store'
+import { href, type SheetPage, useCharacters } from './store'
 
 const REFRESH_MS = 30_000
 
 type Got = { state: 'loading' } | { state: 'gone' } | { state: 'ok'; c: Character }
 
-export default function Shared(props: { token: string } | { id: string }) {
+export default function Shared(props: ({ token: string } | { id: string }) & { page?: SheetPage }) {
   const [got, setGot] = useState<Got>({ state: 'loading' })
   const source =
     'id' in props
@@ -73,7 +73,14 @@ export default function Shared(props: { token: string } | { id: string }) {
         Someone's sheet, read-only. It follows their changes.{' '}
         <a href={href.roster}>Build your own</a>
       </p>
-      <Sheet key={got.c.id} c={got.c} readOnly />
+      <Sheet
+        key={got.c.id}
+        c={got.c}
+        readOnly
+        page={props.page ?? 'sheet'}
+        // An old share link keeps its pages on the token, never the id address.
+        {...('token' in props ? { at: (p: SheetPage) => href.shared(props.token, p) } : {})}
+      />
     </>
   )
 }

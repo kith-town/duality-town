@@ -10,7 +10,7 @@ import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useRef, useState } from 'react'
 import { type Character, type Derived, type Play, signed, TRAITS, type Trait } from './character'
 import type { RollAsk } from './Dice'
-import { cap, PlayCard, Track } from './marks'
+import { cap, PlayCard, Track, typeShort } from './marks'
 import { Uses } from './Rest'
 import { updateCharacter } from './store'
 import {
@@ -30,8 +30,6 @@ import {
 
 type PlayFn = (patch: Partial<Play>) => void
 type UsesProps = { used: string[]; toggle: (key: string) => void }
-
-const typeShort = (t: string) => (t === 'physical' ? 'phy' : t === 'magic' ? 'mag' : t)
 
 /* ---- Beastform ---- */
 
@@ -97,8 +95,10 @@ export function BeastSlot({
                     damage: { notation: w.damage, type: typeShort(w.type) },
                   })
                 }
+                aria-label={`Roll ${b.name} attack`}
+                title={`Attack roll: 2d12${mod ? ` ${signed(mod.value)} ${cap(b.trait)}` : ''}, damage ${w.damage}`}
               >
-                Attack
+                Roll
               </button>
             </Button>
           }

@@ -90,11 +90,12 @@ export function DiceButton({
         type="button"
         className={className}
         tabIndex={tabbable ? 0 : -1}
-        aria-label={log[0] ? `Dice, last roll ${log[0].result}` : 'Dice'}
+        aria-label={log[0] ? `Roll, last roll ${log[0].result}` : 'Roll'}
+        title="2d12 Duality dice: a Hope die and a Fear die"
         onClick={onOpen}
       >
         <DieGlyph />
-        <span className="dice-word">Dice</span>
+        <span className="dice-word">Roll</span>
         {log[0] && <small>{log[0].result}</small>}
       </button>
     </Button>

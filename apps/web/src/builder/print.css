@@ -204,7 +204,7 @@ dialog.share .rest-sub:not(:first-child) {
     :is(
       .back,
       .sheet-actions,
-      .sheet-tabs,
+      .sheet-pages,
       .quickbar,
       .notice,
       .mini,
@@ -241,38 +241,10 @@ dialog.share .rest-sub:not(:first-child) {
   .sheet .pane-head:has(+ .hand-empty) {
     display: none;
   }
-  /* Page 1: who, stats, what is marked, weapons and the cards. Page 2: features, gear, story. */
-  .sheet-body {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas: none;
-  }
-  .scol-state {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .sheet-body .pane[data-pane="gear"] {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .sheet-body .pane:not([data-pane="gear"]) {
-    grid-column: 1 / -1;
-    grid-area: auto / 1 / auto / -1;
-  }
-  .sheet .deck-tabs {
-    display: none;
-  }
-  .sheet .pane[data-pane="features"] {
-    display: block !important;
-    columns: 2;
-    column-gap: 0.75rem;
+  /* Every column at once; the features start page 2. */
+  .sheet .feats,
+  .sheet .print-only {
     break-before: page;
-  }
-  .sheet .pane[data-pane="features"] > * {
-    margin: 0 0 0.5rem;
-    break-inside: avoid;
-  }
-  .sheet .pane[data-pane="features"] > .pane-head {
-    break-after: avoid;
   }
   .sheet .traits {
     gap: 0.25rem;
@@ -291,10 +263,10 @@ dialog.share .rest-sub:not(:first-child) {
     display: none;
   }
   /* For pencil: the tracks print empty, every slot still drawn, no counts. */
-  .print-blank .sheet .vitals .box-label b {
+  .print-blank .sheet :is(.vitals-row, .hope-sec, .scol-state) :is(.box-label, .vr-label) b {
     visibility: hidden;
   }
-  .print-blank .sheet .vitals .mark.on,
+  .print-blank .sheet :is(.vitals-row, .hope-sec, .scol-state) .mark.on,
   .print-blank .sheet .quickbar .mark.on {
     fill: #fff;
   }

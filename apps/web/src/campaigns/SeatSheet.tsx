@@ -15,6 +15,7 @@ import { ProjectBoxes } from '../builder/ProjectsCard'
 import { partyOf } from '../builder/party'
 import { leftText, MAX_START } from '../builder/projects'
 import Sheet from '../builder/Sheet'
+import type { SheetPage } from '../builder/store'
 import { updateCharacter, useCharacters } from '../builder/store'
 import { useSyncStatus as useCharacterSync } from '../builder/sync'
 import { type Toast, UndoToast } from '../builder/UndoToast'
@@ -38,7 +39,15 @@ import {
 const useSession = () => useSyncExternalStore(subscribeSession, sessionState)
 
 /** `/campaigns/g/<id>/pc/<account>/`: a player's sheet, opened from the GM's party. */
-export function GmSeatSheet({ c, account }: { c: Campaign; account: string }) {
+export function GmSeatSheet({
+  c,
+  account,
+  page,
+}: {
+  c: Campaign
+  account: string
+  page: SheetPage
+}) {
   const info = useCampaignTable(c)
   const { table } = useTable(info?.id ?? null)
   const back = href.campaign(c.id)
@@ -52,6 +61,7 @@ export function GmSeatSheet({ c, account }: { c: Campaign; account: string }) {
           account={account}
           back={back}
           pc={(a) => href.pc(c.id, a)}
+          page={page}
         />
       ) : (
         <Missing
@@ -64,7 +74,15 @@ export function GmSeatSheet({ c, account }: { c: Campaign; account: string }) {
 }
 
 /** `/campaigns/t/<table>/pc/<account>/`: a fellow player's sheet, opened from the party. */
-export function TableSeatSheet({ table: id, account }: { table: string; account: string }) {
+export function TableSeatSheet({
+  table: id,
+  account,
+  page,
+}: {
+  table: string
+  account: string
+  page: SheetPage
+}) {
   const session = useSession()
   const { status, table } = useTable(session.status === 'signedIn' ? id : null)
   const back = href.table(id)
@@ -90,6 +108,7 @@ export function TableSeatSheet({ table: id, account }: { table: string; account:
       account={account}
       back={back}
       pc={(a) => href.tablePc(id, a)}
+      page={page}
     />
   )
 }
@@ -110,6 +129,7 @@ function SeatSheet({
   account,
   back,
   pc,
+  page,
 }: {
   tableId: string
   table: TableSnapshot
@@ -117,6 +137,8 @@ function SeatSheet({
   back: string
   /** A party member's sheet in this campaign. */
   pc: (account: string) => string
+  /** Which of the sheet's pages the address shows. */
+  page: SheetPage
 }) {
   const seat = table.seats.find((s) => s.accountId === account)
   const c = seat ? (seatCharacters([seat]).get(account) ?? null) : null
@@ -157,6 +179,8 @@ function SeatSheet({
             c={c}
             readOnly
             party={partyOf(table, account, { campaign: back, sheet: pc })}
+            page={page}
+            at={(p) => `${pc(account)}${p === 'sheet' ? '' : `${p}/`}`}
           />
         </>
       )}

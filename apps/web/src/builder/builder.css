@@ -653,9 +653,6 @@ table.pick tr.on {
   align-items: center;
   flex-wrap: wrap;
   gap: 0.4rem 1rem;
-  padding: 0.55rem 0.7rem 0.55rem 0.4rem;
-  border-radius: var(--radius);
-  background: var(--band);
   color: var(--plum-tint);
 }
 .sheet-name {
@@ -784,30 +781,20 @@ table.pick tr.on {
   color: var(--ink-muted);
 }
 
-/* The compact bar: the four tracks as numbers, once the cards above have scrolled away. */
+/* The compact bar: the four tracks as numbers. The kit's st-sheet sticks it to the top
+   once the stat rows have scrolled away. */
 .quickbar {
-  position: sticky;
-  top: 0;
-  z-index: 6;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
   gap: 0.2rem 1rem;
-  height: 0;
-  overflow: hidden;
-  visibility: hidden;
-  padding: 0 0.75rem;
+  padding: 0.3rem 0.75rem;
   border-radius: 0 0 var(--radius) var(--radius);
   background: var(--band);
   color: var(--plum-tint);
   font-size: 0.72rem;
   font-weight: 600;
-}
-.quickbar.show {
-  height: auto;
-  visibility: visible;
-  padding-block: 0.3rem;
   box-shadow: 0 6px 12px -8px rgb(36 26 51 / 0.7);
 }
 .qb-fixed {
@@ -887,10 +874,6 @@ table.pick tr.on {
   color: var(--gold);
 }
 
-/* The stat line: every number you roll with or are rolled against, as shields. */
-.statline {
-  margin-top: 0.5rem;
-}
 /* The six traits: one strip, each a number in a shield beside its name and verbs,
    the same lockup as the level and defences in the name bar. */
 .traits {
@@ -2308,12 +2291,6 @@ table.pick.armor th:nth-child(4) {
 .sheet .conditions {
   flex-wrap: wrap;
 }
-.statline .pane-head {
-  margin: 0 0 0.4rem;
-}
-.statline .traits {
-  margin: 0;
-}
 .hope-sec .mark {
   width: 24px;
   height: 24px;
@@ -3249,8 +3226,7 @@ dialog.beast-pick {
   .act-short {
     display: inline;
   }
-  /* On a phone the Dice button is its die alone, so the bars keep to one row. */
-  .dice-word,
+  /* On a phone the Roll button drops its last result, so the bars keep to one row. */
   .dice-btn small,
   .qb-dice small {
     display: none;
@@ -3270,40 +3246,7 @@ dialog.beast-pick {
   }
 }
 
-/* ---- Layout pass: artwork top left, vitals sized to what they hold ---- */
-/* The top of the sheet reads as most character sheets do: the portrait at the top
-   left, beside the name bar and the six traits. */
-.sheet-top {
-  display: grid;
-  grid-template-columns: 10.5rem minmax(0, 1fr);
-  grid-template-areas:
-    "art ident"
-    "art rest";
-  grid-template-rows: auto 1fr;
-  column-gap: 0.5rem;
-  align-items: start;
-}
-.sheet-top.no-art {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas:
-    "ident"
-    "rest";
-}
-.sheet-top > .art {
-  grid-area: art;
-  align-self: stretch;
-}
-.sheet-top > .sheet-ident {
-  grid-area: ident;
-}
-/* The fieldset around the traits is display: contents, so the stat line is the grid item. */
-.sheet-top > .notice,
-.top-stats > .statline {
-  grid-column: -2;
-}
-.top-stats > .statline {
-  align-self: end;
-}
+/* ---- Artwork ---- */
 .art {
   position: relative;
   display: flex;
@@ -3392,17 +3335,6 @@ dialog.beast-pick {
   font-weight: 600;
 }
 
-/* Vitals: Hope, the threshold rail and the three meters side by side at the left;
-   Experiences and Conditions at the right. Seven to twelve slots need no full row each. */
-.meters {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10.75rem, 1fr));
-  gap: 0.4rem 0.75rem;
-}
-.meters > .box + .box {
-  margin-top: 0;
-}
-
 /* Ability cards: one card per ability of a class, subclass, ancestry, community or
    transformation. What the ability tracks sits in its foot. */
 .counter {
@@ -3439,60 +3371,40 @@ dialog.beast-pick {
   letter-spacing: 0.1em;
 }
 
-@media (max-width: 68rem) {
-  .sheet-top {
-    grid-template-columns: 8.5rem minmax(0, 1fr);
-  }
+/* Each trait is a tile of its own: number and name on top, its verbs and Roll
+   under them, so nothing is cut however narrow it gets. */
+.traits .tstat {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "num name name"
+    "verbs verbs roll";
+  gap: 0.1rem 0.45rem;
+  align-items: center;
 }
-/* Beside the portrait a trait has less room: its name goes on top, its verbs and Roll
-   below, so nothing overlaps however narrow the six get. */
-@media screen and (min-width: 46.01rem) {
-  .top-stats > .statline {
-    container: stats / inline-size;
-  }
-  @container stats (max-width: 95rem) {
-    .tstat {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr) auto;
-      grid-template-areas:
-        "num name name"
-        "num verbs roll";
-      gap: 0.1rem 0.45rem;
-      align-items: center;
-    }
-    .tstat-num {
-      grid-area: num;
-    }
-    .tstat-label {
-      display: contents;
-    }
-    .tstat-label b {
-      grid-area: name;
-      font-size: 1rem;
-    }
-    .tstat-label small {
-      grid-area: verbs;
-      line-height: 1.2;
-    }
-    .tstat-roll {
-      grid-area: roll;
-      align-self: end;
-    }
-  }
+.traits .tstat-num {
+  grid-area: num;
+}
+.traits .tstat-label {
+  display: contents;
+}
+.traits .tstat-label b {
+  grid-area: name;
+  font-size: 1rem;
+}
+.traits .tstat-label small {
+  grid-area: verbs;
+  line-height: 1.2;
+}
+.traits .tstat-roll {
+  grid-area: roll;
 }
 @media (max-width: 46rem) {
-  /* Phone: a small portrait beside the name bar; the traits run full width below. */
-  .sheet-top {
-    grid-template-columns: 4.75rem minmax(0, 1fr);
-    grid-template-areas:
-      "art ident"
-      "rest rest";
-    grid-template-rows: auto;
+  /* Phone: a trait's verbs fold away, so Roll sits beside its name. */
+  .traits .tstat {
+    grid-template-areas: "num name roll";
   }
-  .sheet-top > .notice,
-  .top-stats > .statline {
-    grid-column: 1 / -1;
-  }
+  /* Phone: a small portrait beside the name bar. */
   .art,
   .art-frame {
     min-height: 4.75rem;
@@ -3500,15 +3412,6 @@ dialog.beast-pick {
   .art-empty small,
   .art-local {
     display: none;
-  }
-  /* Beside the portrait the defences stand as number over name, three across. */
-  .sheet-top:not(.no-art) .sheet-def .def {
-    flex-direction: column;
-    gap: 0.1rem;
-  }
-  .sheet-top:not(.no-art) .def-label {
-    font-size: 0.56rem;
-    text-align: center;
   }
   .art-actions {
     position: static;
@@ -3525,22 +3428,8 @@ dialog.beast-pick {
     box-shadow: inset 0 0 0 1px var(--frame);
     color: var(--plum);
   }
-  .meters {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 @media print {
-  /* No picture to print: the name bar and traits take the full width. */
-  .sheet-top:has(> .art .art-empty) {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "ident"
-      "rest";
-  }
-  .sheet-top:has(> .art .art-empty) > .notice,
-  .sheet-top:has(> .art .art-empty) .statline {
-    grid-column: 1;
-  }
   .print-blank .sheet .counter .mark.on {
     fill: #fff;
   }
@@ -3837,37 +3726,41 @@ dialog.beast-pick {
 }
 
 /* ---- The paper sheet's layout ---- */
-/* As on the official character sheet: the left column is Damage & Health, Hope,
-   Experience, gold and the class feature; the right is the active weapons, the
-   active armor and the inventory. What the paper sheet keeps elsewhere is a book
-   of tabs (domain cards, features, story, party, rules): a third column on a wide
-   screen, under the two on a tablet. Every column is one stack, so a card that
-   opens, folds, comes or goes moves only what is under it in its own column. */
-.sheet-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr);
-  grid-template-areas:
-    "state gear tabs"
-    "state gear book";
-  grid-template-rows: auto 1fr;
-  gap: 0.5rem 0.75rem;
-  align-items: start;
-  margin-top: 0.6rem;
+/* The kit's sheet layout (st-sheet, st-stat-row, st-sheet-columns) in Duality Town's
+   look: a plum band for the name, the pages and the actions; paper strips for the
+   stat rows; the Sheet page's columns, each one stack. */
+st-sheet.sheet {
+  --st-sheet-column: 19rem;
+  --st-sheet-rail: 18rem;
+  --st-stat-row-rule: var(--rule);
+  --st-stat-row-tile: 9.5rem;
 }
-.scol {
-  min-width: 0;
+.sheet::part(top) {
+  padding: 0.55rem 0.7rem 0.55rem 0.4rem;
+  border-radius: var(--radius);
+  background: var(--band);
+  color: var(--plum-tint);
 }
-.scol-state {
-  grid-area: state;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+.sheet::part(stats) {
+  margin-block-start: 0.5rem;
   gap: 0.4rem;
 }
-.sheet-body .pane {
-  grid-area: book;
+.sheet::part(body) {
+  margin-block-start: 0.6rem;
+  gap: 0.75rem;
 }
-.sheet-body .pane[data-pane="gear"] {
-  grid-area: gear;
+.sheet-body {
+  --st-space-4: 0.75rem;
+  --st-space-3: 0.4rem;
+}
+.sheet-rail {
+  display: grid;
+  gap: 0.6rem;
+}
+/* Story and Log: one column, read at a comfortable width. */
+.sheet-page {
+  display: grid;
+  max-width: 46rem;
 }
 /* A section of the paper sheet: its name centred on the band. */
 .sheet .pane-head.sheet-banner {
@@ -3899,28 +3792,25 @@ dialog.beast-pick {
   border-color: var(--gold);
   background: var(--gold);
 }
-/* Evasion and Armor lead the row of traits; the Armor Slots sit under the Armor shield. */
-.stat-row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 0.4rem;
-  align-items: stretch;
+/* The first stat row: the six traits, then Hope, each a tile. */
+st-stat-row.traits {
+  display: block;
+  margin: 0;
 }
-.defs {
+.traits .hope-sec {
   display: grid;
-  grid-template-columns: auto auto;
   align-content: center;
-  gap: 0.25rem 0.6rem;
-  padding: 0.35rem 0.6rem;
+}
+
+/* The second stat row: Evasion, Hit Points with the thresholds beside them, Stress,
+   Armor Slots, then Undo and Roll. One strip of paper, its cells split by rules. */
+.vitals-row::part(row) {
+  padding: 0.35rem 0.5rem;
   border: 2px solid var(--frame);
   border-radius: var(--radius);
   background: var(--paper-raised);
 }
-.defs .def {
-  flex-direction: column;
-  gap: 0.15rem;
-}
-.defs .def-num {
+.vr-evasion .def-num {
   min-width: 2.6rem;
   height: 2.6rem;
   border-color: var(--frame);
@@ -3928,196 +3818,137 @@ dialog.beast-pick {
   font-size: 1.6rem;
   font-weight: 800;
 }
-.defs .def-label {
+.vr-evasion .def-label {
   color: var(--plum);
   font-size: 0.66rem;
 }
-.def-slots {
-  grid-column: 1 / -1;
+.vr-hp {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1 1 26rem;
+}
+.vr-hp .damage {
+  flex: 1 1 15rem;
+  min-width: 0;
+}
+.vr-meter {
   display: grid;
-  justify-items: center;
-  gap: 0.1rem;
+  gap: 0.2rem;
 }
-.def-slots small {
-  color: var(--ink-muted);
-  font-size: 0.66rem;
-  font-weight: 600;
-}
-.sheet-tabs {
-  grid-area: tabs;
-  position: sticky;
-  top: 0;
-  z-index: 5;
+.vr-label {
   display: flex;
-  border: 2px solid var(--frame);
-  border-radius: var(--radius);
-  overflow: hidden;
-  background: var(--paper-raised);
-}
-.sheet-tabs button {
-  flex: 1;
-  min-height: 30px;
-  padding: 0 0.3rem;
-  border: 0;
-  background: none;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  align-items: baseline;
+  gap: 0.5rem;
   color: var(--plum);
-  cursor: pointer;
-}
-.sheet-tabs button + button {
-  border-left: 1px solid var(--rule);
-}
-.sheet-tabs button[aria-selected="true"] {
-  background: var(--band);
-  color: var(--gold);
-}
-/* Loadout or Vault: the two piles of domain cards share one place in the book. */
-.deck-tabs {
-  display: flex;
-  gap: 2px;
-  padding: 2px;
-  border-radius: 8px;
-  background: var(--band);
-}
-.deck-tabs button {
-  flex: 1;
-  min-height: 20px;
-  padding: 1px 0.75rem;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  color: var(--on-band);
-  font-family: var(--font-body);
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  cursor: pointer;
+  white-space: nowrap;
 }
-.deck-tabs button b {
-  color: var(--plum-tint);
+.vr-label b {
+  color: var(--ink);
+  letter-spacing: 0.04em;
 }
-.deck-tabs button[aria-selected="true"] {
-  background: var(--gold);
-  color: var(--on-gold);
+.vr-marked {
+  color: var(--ink-muted);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: none;
 }
-.deck-tabs button[aria-selected="true"] b {
-  color: inherit;
+.vr-acts {
+  display: flex;
+  gap: 0.4rem;
+}
+.vr-acts .btn {
+  min-height: 2rem;
+}
+@media (pointer: coarse) {
+  .vr-acts .btn {
+    min-height: 44px;
+  }
 }
 @media screen {
-  .deck-pane.off {
+  .print-only {
     display: none;
   }
 }
-/* Beside the paper sheet's columns: Gear is a column, the rest are the book. */
-/* Wide: the left column stays in view while it fits the window. Narrower, the book
-   is under it, so it scrolls with the page. */
-@media screen and (min-width: 68.01rem) {
-  .scol-state.stick {
-    position: sticky;
-    top: 0.5rem;
-  }
+
+/* The portrait rides in the name band, small, as on a phone. */
+.sheet-ident > .art,
+.sheet-ident .art-frame {
+  width: 4.75rem;
+  min-height: 4.75rem;
 }
-@media screen and (min-width: 46.01rem) {
-  .sheet-tabs [data-tab-id="gear"] {
-    display: none;
-  }
-  .sheet-tabs [data-tab-id="gear"] + button {
-    border-left: 0;
-  }
-  .sheet[data-book="cards"] .scol.pane:not([data-pane="cards"], [data-pane="gear"]),
-  .sheet[data-book="features"] .scol.pane:not([data-pane="features"], [data-pane="gear"]),
-  .sheet[data-book="story"] .scol.pane:not([data-pane="story"], [data-pane="gear"]),
-  .sheet[data-book="party"] .scol.pane:not([data-pane="party"], [data-pane="gear"]),
-  .sheet[data-book="rules"] .scol.pane:not([data-pane="rules"], [data-pane="gear"]) {
-    display: none;
-  }
+.sheet-ident .art-empty small,
+.sheet-ident .art-local {
+  display: none;
 }
-/* Tablet: the paper sheet's two columns, and the book under them, full width. */
-@media (max-width: 68rem) {
-  .sheet-body {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas:
-      "state gear"
-      "tabs tabs"
-      "book book";
-    grid-template-rows: auto;
-  }
-  .sheet-body .pane:is([data-pane="cards"], [data-pane="rules"]) .hand,
-  .sheet-body .pane[data-pane="features"] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-  }
-  .sheet-body .pane[data-pane="features"] > :not(.pcard) {
-    grid-column: 1 / -1;
-  }
+.sheet-ident .art-actions {
+  position: static;
+  margin-top: 0.2rem;
+  padding: 0;
+  background: none;
 }
-/* Phone: one column. Under what is marked, one tab at a time, Gear first. */
+
+/* The sheet's three pages, to the right of the name: a link each, the current one
+   underlined in gold. */
+.sheet-pages {
+  display: flex;
+  align-self: stretch;
+  align-items: stretch;
+  gap: 0.15rem;
+  padding-left: 0.9rem;
+  border-left: 1px solid color-mix(in srgb, var(--on-band) 22%, transparent);
+}
+.sheet-pages a {
+  display: flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  border-bottom: 3px solid transparent;
+  color: var(--plum-tint);
+  font-weight: 600;
+  text-decoration: none;
+}
+.sheet-pages a:hover {
+  color: var(--on-band);
+}
+.sheet-pages a[aria-current="page"] {
+  border-bottom-color: var(--gold);
+  color: var(--on-band);
+  font-weight: 700;
+}
+
+/* The Log page: one line per level gained or roll made. */
+.log-list {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.log-list li {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: 0.6rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: var(--sq);
+  background: var(--paper-raised);
+  font-size: 0.85rem;
+}
+.sheet-log {
+  display: grid;
+  gap: 0.4rem;
+}
+
 @media (max-width: 46rem) {
-  .sheet-body {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "state"
-      "tabs"
-      "book";
+  .vr-hp {
+    flex-wrap: wrap;
   }
-  .sheet-body .pane[data-pane="gear"] {
-    grid-area: book;
-  }
-  .sheet-body .pane:is([data-pane="cards"], [data-pane="rules"]) .hand,
-  .sheet-body .pane[data-pane="features"] {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .sheet-tabs button {
-    min-height: 40px;
-    font-size: 0.66rem;
-    letter-spacing: 0.02em;
-  }
-  .sheet.qb-on .sheet-tabs {
-    top: var(--qb, 5.2rem);
-    border-radius: 0 0 var(--radius) var(--radius);
-  }
-  .stat-row {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .defs {
-    grid-template-columns: auto auto minmax(0, 1fr);
-    align-items: center;
-  }
-  .def-slots {
-    grid-column: auto;
-  }
-}
-@media screen and (max-width: 46rem) {
-  .sheet[data-tab="gear"] .scol.pane:not([data-pane="gear"]),
-  .sheet[data-tab="cards"] .scol.pane:not([data-pane="cards"]),
-  .sheet[data-tab="features"] .scol.pane:not([data-pane="features"]),
-  .sheet[data-tab="story"] .scol.pane:not([data-pane="story"]),
-  .sheet[data-tab="party"] .scol.pane:not([data-pane="party"]),
-  .sheet[data-tab="rules"] .scol.pane:not([data-pane="rules"]) {
-    display: none;
-  }
-}
-/* In the left column the damage rail has a third of the page, not half: tighter points. */
-@media (min-width: 46.01rem) {
-  .scol-state .thresholds {
-    --d: 8px;
-  }
-  .scol-state .th-num {
-    min-width: 0;
-    padding: 0 calc(var(--d) + 0.15rem);
-    font-size: 1.2rem;
-  }
-  .scol-state .th-band b {
-    font-size: 0.66rem;
-    letter-spacing: 0.05em;
-  }
-  .scol-state .th-band span {
-    font-size: 0.62rem;
-    white-space: nowrap;
+  .sheet-pages {
+    padding-left: 0;
+    border-left: 0;
   }
 }
 /* Story has the column to itself: the notes get room to be read. */
@@ -4127,14 +3958,19 @@ dialog.beast-pick {
   }
 }
 @media (pointer: coarse) {
-  .sheet-tabs button,
-  .deck-tabs button {
+  .sheet-pages a,
+  .pane-head a.stat-label {
     min-height: 40px;
+  }
+  .pane-head a.stat-label {
+    display: inline-flex;
+    align-items: center;
+    min-width: 40px;
   }
 }
 /* The paper sheet's sections in the two columns: names centred on their bands. */
-.scol-state > .box > .box-label,
-.scol-state > .ecard > .box-label,
+.scol-state .box > .box-label,
+.scol-state .ecard > .box-label,
 .sheet-body .pane[data-pane="gear"] > .ecard > .box-label {
   justify-content: center;
   gap: 0.6rem;
@@ -4158,13 +3994,6 @@ dialog.beast-pick {
     hyphens: auto;
   }
 }
-/* Tablet: Hit Points and Stress each take the column's width. */
-@media (max-width: 68rem) {
-  .scol-state .meters {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 /* ---- Undo toast: what a mark did, with a way back ----
    Bottom left, clear of the dice tray in the bottom right corner. */
 .undo-toast {
