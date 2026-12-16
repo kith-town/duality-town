@@ -22,9 +22,9 @@ The bot (`apps/discord-bot`, [ADR-003](../adr/003-discord-bot.md)) is the Discor
    op run --env-file=ops/discord-bot.op.env -- bun --filter discord-bot register
    ```
 
-   It is the kit's `deployCommandsFromEnv`: with `DISCORD_GUILD_ID=<server id>`, `register --guild`
-   registers them on that server alone, where they show at once; `--clear-guild` empties that
-   server's own set after a global register.
+   `DISCORD_GUILD_ID=<server id>` registers them on one server instead, where they show at once.
+   It is the kit's `deployCommandsFromEnv`, so `--clear-guild` (after a global register) and
+   `--clear` work here too.
    Every bot deploy also registers them, with `DUALITY_DISCORD_CLIENT_ID` and
    `DUALITY_DISCORD_CLIENT_SECRET` from the kith-town-ci 1Password Environment ([deploys.md](deploys.md)).
 

@@ -9,8 +9,9 @@
  *
  *   op run --env-file=ops/discord-bot.op.env -- bun --filter discord-bot register
  *
- * Global by default. `-- --guild` registers on `DISCORD_GUILD_ID` alone, where
- * they update at once; `--clear-guild` and `--clear` are the kit's too.
+ * Global by default. With `DISCORD_GUILD_ID` set and no flag, it registers on
+ * that test server alone, where they update at once, as it always has, so a try-out
+ * never replaces the live set; `--clear-guild` and `--clear` are the kit's flags.
  */
 import { deployCommandsFromEnv } from 'kithtown/bot'
 import { COMMANDS } from './commands'
@@ -19,8 +20,12 @@ import { COMMANDS } from './commands'
 const env = { ...process.env }
 env.DISCORD_APPLICATION_ID ||= env.DISCORD_CLIENT_ID
 
+// A test server named with no flag means that server alone, never a global register.
+const argv =
+  process.argv.length <= 2 && env.DISCORD_GUILD_ID ? [...process.argv, '--guild'] : process.argv
+
 try {
-  await deployCommandsFromEnv(COMMANDS, env)
+  await deployCommandsFromEnv(COMMANDS, env, argv)
 } catch (error) {
   console.error((error as Error).message)
   process.exit(1)
