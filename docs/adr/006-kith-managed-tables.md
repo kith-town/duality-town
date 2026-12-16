@@ -10,7 +10,7 @@ its own seats.
   (`live_tables.kith_campaign_id`, `migrations/0008_kith_tables.sql`). It is made on its own
   (Jrvs, Dec 16: no paste or transfer step): when a GM opens a table not on Kith yet (Invite
   players, Reconnect; until Kith answers once, `kith_asked_id`), the Worker asks Kith for its side
-  after the answer (tables already here when this landed are never asked: the back-port has them;
+  after the answer (a table already here when this landed is never asked: the back-port has it;
   `setUpOnKith`, `src/server/kith.ts`, Kith's
   `POST /v1/site-campaigns` as the GM; tried twice, retrying 5xx, 408 and 429, skipped once the
   table is gone, linked or taken off). Kith keeps a hidden table for the campaign in the GM's own
