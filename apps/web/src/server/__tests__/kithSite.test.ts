@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test'
 import { waitingFor } from 'kithtown/worker/auth'
-import { adopt, type ProvisionInput, ProvisionRefusal, provision } from '../kithSite'
+import { adopt, type ProvisionInput, ProvisionRefusal, provision, siteAccount } from '../kithSite'
 import type { TableRoomStub, TableRooms } from '../tables'
 import { testSql } from './db'
 
@@ -339,5 +339,16 @@ describe('adopt', () => {
     await sql.run('update campaigns set deleted_at = null')
     await sql.run('delete from live_tables')
     await expect(adopt(sql, ok)).rejects.toThrow(gone)
+  })
+})
+
+describe('siteAccount', () => {
+  it('says whether a Discord id has an account here, and where it is managed', async () => {
+    const { sql, rooms } = world()
+    await provision(sql, rooms, INPUT)
+    const page = 'https://duality.town/account/'
+    expect(await siteAccount(sql, INPUT.discordId)).toEqual({ held: true, url: page })
+    expect(await siteAccount(sql, '222222222222222222')).toEqual({ held: false, url: page })
+    expect(await siteAccount(sql, undefined)).toEqual({ held: false, url: page })
   })
 })

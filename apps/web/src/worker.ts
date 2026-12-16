@@ -30,6 +30,8 @@ import {
   type ProvisionInput,
   ProvisionRefusal,
   provision,
+  type SiteAccount,
+  siteAccount,
 } from './server/kithSite'
 import { backUpTables } from './server/table/backup'
 import { dumpTable, tableRooms } from './server/table/rooms'
@@ -61,6 +63,15 @@ export class KithSite extends WorkerEntrypoint<Env, { caller?: string }> {
    */
   adopt(input: AdoptInput): Promise<KithSiteAnswer> {
     return kithAnswer(this.ctx.props, 'adopt', () => adopt(d1Sql(this.env.SHARED), input))
+  }
+
+  /**
+   * Whether `discordId` has an account here, for Kith's Account page, which
+   * lists a person's site accounts and links each to its own page. Reads only.
+   */
+  account(input: { discordId: string }): Promise<SiteAccount> {
+    if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
+    return siteAccount(d1Sql(this.env.SHARED), input?.discordId)
   }
 }
 

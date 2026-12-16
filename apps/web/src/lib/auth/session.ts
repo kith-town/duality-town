@@ -68,3 +68,18 @@ export async function signOut(): Promise<void> {
   if (!res.ok) throw new Error(`sign-out answered ${res.status}`)
   settle({ status: 'signedOut' })
 }
+
+/**
+ * Deletes the account and everything it holds, then signs out here. Throws
+ * when the Worker refused or could not be reached, with its reason when it gave one.
+ */
+export async function deleteAccount(): Promise<void> {
+  const res = await fetch(AUTH_PATHS.deleteAccount, { method: 'POST', credentials: 'same-origin' })
+  if (!res.ok) {
+    const body = (await res.json().catch(() => ({}))) as { errorMessage?: string }
+    // Signed out already (the session lapsed): the page offers sign-in instead.
+    if (res.status === 401) settle({ status: 'signedOut' })
+    throw new Error(body.errorMessage ?? `delete-account answered ${res.status}`)
+  }
+  settle({ status: 'signedOut' })
+}
