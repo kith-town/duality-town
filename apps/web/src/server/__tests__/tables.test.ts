@@ -233,6 +233,9 @@ describe('live tables', () => {
     expect(await removals()).toEqual([{ table_id: t.id, account_id: KIT.accountId }])
     await call(KIT, 'POST', 'join/', { invite: t.invite })
     expect(await removals()).toEqual([])
+    // Somebody who has no account here records nothing.
+    expect((await call(GM, 'DELETE', `${t.id}/seats/nobody/`)).status).toBe(204)
+    expect(await removals()).toEqual([])
   })
 
   it('open a socket only for the GM and seated players, as their own account', async () => {

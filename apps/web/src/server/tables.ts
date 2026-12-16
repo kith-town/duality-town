@@ -128,6 +128,7 @@ export async function handleTables(
   if (sub === undefined && method === 'DELETE') {
     if (isGm) {
       await sql.run('delete from table_seats where table_id = ?', id)
+      await sql.run('delete from seat_removals where table_id = ?', id)
       await sql.run('delete from live_tables where id = ?', id)
       await rooms(id).close()
     } else {
@@ -161,11 +162,12 @@ export async function handleTables(
     await sql.run('delete from table_seats where table_id = ? and account_id = ?', id, accountId)
     // Kept, so Kith doesn't seat them again (`KithSite.seat`); the table's invite still may.
     await sql.run(
-      `insert into seat_removals (table_id, account_id, removed_at) values (?, ?, ?)
+      `insert into seat_removals (table_id, account_id, removed_at)
+       select ?, account_id, ? from accounts where account_id = ?
        on conflict (table_id, account_id) do update set removed_at = excluded.removed_at`,
       id,
-      accountId,
       now,
+      accountId,
     )
     await rooms(id).unseat(accountId)
     return new Response(null, { status: 204, headers: noStore })
