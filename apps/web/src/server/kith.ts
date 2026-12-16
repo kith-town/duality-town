@@ -276,8 +276,12 @@ export async function handleKith(
   if (!rights.isGm && !rights.seated) return json({ errorMessage: 'No such table' }, 404)
 
   if (sub === undefined && method === 'GET') {
-    // Hidden by its GM: nobody's page asks Kith.town for it.
-    if (await kithHidden(sql, row)) return json({ table: null, hidden: true })
+    // Hidden by its GM: no player's page asks Kith.town for it. The GM's still binds its
+    // channel, so rolls there give the campaign Fear while the section is hidden.
+    if (await kithHidden(sql, row)) {
+      if (rights.isGm) await bindKithChannel(sql, row, await read(row, me, kith))
+      return json({ table: null, hidden: true })
+    }
     const noted = kith && notingHidden(kith)
     let table = await read(row, me, noted?.binding)
     if (rights.isGm) await bindKithChannel(sql, row, table)
@@ -369,6 +373,7 @@ export async function handleKith(
       )
     if (b.hidden) return json({ table: null, hidden: true })
     const table = await read(row, me, kith)
+    await bindKithChannel(sql, row, table)
     return json(table === null && (await offKith(sql, row)) ? { table, off: true } : { table })
   }
 

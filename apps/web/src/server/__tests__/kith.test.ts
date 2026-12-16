@@ -378,14 +378,18 @@ describe('a live table run on Kith', () => {
       table: null,
       hidden: true,
     })
-    // Hidden: nobody's read asks Kith.town, the player's included; the table stays linked.
+    // Hidden: no player's read asks Kith.town; the table stays linked.
     const asked = kith.state.viewers.length
-    for (const as of [GM, RAE])
+    for (const as of [RAE])
       expect((await (await call(as, 'GET', `${t.id}/kith/`)).json()) as object).toEqual({
         table: null,
         hidden: true,
       })
     expect(kith.state.viewers.length).toBe(asked)
+    expect((await (await call(GM, 'GET', `${t.id}/kith/`)).json()) as object).toEqual({
+      table: null,
+      hidden: true,
+    })
     const shown = (await (
       await call(GM, 'PUT', `${t.id}/kith/hide/`, { hidden: false })
     ).json()) as { table: { name: string } | null }
