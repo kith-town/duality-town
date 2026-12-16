@@ -224,6 +224,17 @@ describe('live tables', () => {
     expect(await list(GM)).toEqual([])
   })
 
+  it('keep a removal the GM made until the player follows the invite again', async () => {
+    const { call, open, sql } = world()
+    const t = await open()
+    await call(KIT, 'POST', 'join/', { invite: t.invite })
+    await call(GM, 'DELETE', `${t.id}/seats/${KIT.accountId}/`)
+    const removals = () => sql.all('select table_id, account_id from seat_removals')
+    expect(await removals()).toEqual([{ table_id: t.id, account_id: KIT.accountId }])
+    await call(KIT, 'POST', 'join/', { invite: t.invite })
+    expect(await removals()).toEqual([])
+  })
+
   it('open a socket only for the GM and seated players, as their own account', async () => {
     const { call, open, socket } = world()
     const t = await open()

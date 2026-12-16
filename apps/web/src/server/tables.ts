@@ -159,6 +159,14 @@ export async function handleTables(
   if (sub === 'seats' && accountId !== undefined && method === 'DELETE') {
     if (!isGm) return json({ errorMessage: 'Only the GM can do that' }, 403)
     await sql.run('delete from table_seats where table_id = ? and account_id = ?', id, accountId)
+    // Kept, so Kith doesn't seat them again (`KithSite.seat`); the table's invite still may.
+    await sql.run(
+      `insert into seat_removals (table_id, account_id, removed_at) values (?, ?, ?)
+       on conflict (table_id, account_id) do update set removed_at = excluded.removed_at`,
+      id,
+      accountId,
+      now,
+    )
     await rooms(id).unseat(accountId)
     return new Response(null, { status: 204, headers: noStore })
   }
@@ -291,6 +299,12 @@ async function join(
       now,
     )
   }
+  // Back by the GM's own link: a removal here no longer stands.
+  await sql.run(
+    'delete from seat_removals where table_id = ? and account_id = ?',
+    row.id,
+    me.accountId,
+  )
   await rooms(row.id).seat({ accountId: me.accountId, name: nameOf(me) })
   return json(info(row, me.accountId))
 }

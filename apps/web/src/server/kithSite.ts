@@ -297,25 +297,33 @@ export type SeatInput = Omit<ProvisionInput, 'campaignName'> & {
   gm: string
 }
 
-type Table = { id: string; owner_id: string; campaign_id: string }
+type Table = { id: string; owner_id: string; campaign_id: string; gm: string | null }
 
 /**
- * The live table linked to a Kith table, its campaign not deleted here. Links
- * are per GM (`provision`, `adopt`), so two GMs here may each hold one: then
- * which is the Kith table's is unknown, and `'ambiguous'` says so.
+ * The live table linked to a Kith table, its campaign not deleted here, run by
+ * `gm` (Discord id) or, without one, by whoever linked one last (a Kith table
+ * passed to a new GM, provisioned again). Two of one GM's tables linked to it
+ * leave which is the Kith table's unknown, and `'ambiguous'` says so.
  */
-async function tableFor(sql: Sql, kithCampaignId: string): Promise<Table | null | 'ambiguous'> {
+async function tableFor(
+  sql: Sql,
+  kithCampaignId: string,
+  gm?: string,
+): Promise<Table | null | 'ambiguous'> {
   const rows = await sql.all<Table>(
-    `select t.id, t.owner_id, t.campaign_id from live_tables t
+    `select t.id, t.owner_id, t.campaign_id, a.discord_id as gm from live_tables t
+     left join accounts a on a.account_id = t.owner_id
      where t.kith_campaign_id = ? and not exists (
        select 1 from campaigns c where c.account_id = t.owner_id and c.id = t.campaign_id
          and c.deleted_at is not null)
-     order by t.created_at, t.id`,
+     order by t.created_at desc, t.id desc`,
     kithCampaignId,
   )
-  const [first] = rows
+  const owner = gm ?? rows[0]?.gm
+  const theirs = rows.filter((r) => r.gm !== null && r.gm === owner)
+  const [first] = theirs
   if (first === undefined) return null
-  return rows.length > 1 ? 'ambiguous' : first
+  return theirs.length > 1 ? 'ambiguous' : first
 }
 
 /**
@@ -340,17 +348,22 @@ export async function seat(
     throw new ProvisionRefusal('Not a Discord account')
   if (typeof kithCampaignId !== 'string' || !KITH_CAMPAIGN_ID.test(kithCampaignId))
     throw new ProvisionRefusal('Not a Kith table')
-  const table = await tableFor(sql, kithCampaignId)
-  if (table === null) throw new ProvisionRefusal('No campaign here is linked to that Kith table')
+  // Only a table of the GM Kith checked: one handed on since, or a link gone stale, takes nobody.
+  if (typeof raw.gm !== 'string' || !DISCORD_ID.test(raw.gm))
+    throw new ProvisionRefusal('That campaign’s GM here is not the one Kith checked')
+  const table = await tableFor(sql, kithCampaignId, raw.gm)
+  if (table === null)
+    throw new ProvisionRefusal('No campaign of that GM here is linked to that Kith table')
   if (table === 'ambiguous')
     throw new ProvisionRefusal('More than one campaign here is linked to that Kith table')
-  // Only the table whose GM Kith checked: one handed on since, or a link gone stale, takes nobody.
-  const gm = await sql.first<{ discord_id: string | null }>(
-    'select discord_id from accounts where account_id = ?',
-    table.owner_id,
+  // A removal made here holds: only the table's own invite brings them back.
+  const removed = await sql.first(
+    `select 1 from seat_removals r join accounts a on a.account_id = r.account_id
+     where r.table_id = ? and a.discord_id = ?`,
+    table.id,
+    discordId,
   )
-  if (typeof raw.gm !== 'string' || gm?.discord_id !== raw.gm)
-    throw new ProvisionRefusal('That campaign’s GM here is not the one Kith checked')
+  if (removed !== null) throw new ProvisionRefusal('The GM took them off that table here')
   // A full table, checked before any account is made: a refusal leaves none behind.
   const room = await sql.first<{ n: number; mine: number }>(
     `select count(*) as n, coalesce(sum(a.discord_id = ?), 0) as mine
@@ -410,13 +423,11 @@ export async function seated(
     return { seated: false, gm: null }
   const table = await tableFor(sql, kithCampaignId)
   if (table === null || table === 'ambiguous') return { seated: false, gm: null }
-  const row = await sql.first<{ gm: string | null; seated: number }>(
-    `select (select discord_id from accounts where account_id = ?) as gm,
-       exists (select 1 from table_seats s join accounts a on a.account_id = s.account_id
-         where s.table_id = ? and a.discord_id = ?) as seated`,
-    table.owner_id,
+  const row = await sql.first<{ seated: number }>(
+    `select exists (select 1 from table_seats s join accounts a on a.account_id = s.account_id
+       where s.table_id = ? and a.discord_id = ?) as seated`,
     table.id,
     discordId,
   )
-  return { seated: row?.seated === 1, gm: row?.gm ?? null }
+  return { seated: row?.seated === 1, gm: table.gm }
 }

@@ -427,7 +427,7 @@ describe('seat', () => {
 
   it('refuses when nothing here is linked, its campaign was deleted, or the table is full', async () => {
     const { sql, rooms } = seatingWorld()
-    const none = 'No campaign here is linked to that Kith table'
+    const none = 'linked to that Kith table'
     await expect(seat(sql, rooms, PLAYER)).rejects.toThrow(none)
     expect(await seated(sql, PLAYER)).toEqual({ seated: false, gm: null })
     const made = await provision(sql, rooms, INPUT)
@@ -454,7 +454,7 @@ describe('seat', () => {
     const { sql, rooms } = seatingWorld()
     await provision(sql, rooms, INPUT)
     await expect(seat(sql, rooms, { ...PLAYER, gm: '999999999999999999' })).rejects.toThrow(
-      'not the one Kith checked',
+      'No campaign of that GM here',
     )
     await expect(seat(sql, rooms, { ...PLAYER, gm: undefined as never })).rejects.toThrow(
       'not the one Kith checked',
@@ -478,12 +478,33 @@ describe('seat', () => {
     await expect(seat(sql, rooms, PLAYER)).rejects.toThrow('More than one campaign')
   })
 
-  it('refuses when two GMs here each link the Kith table', async () => {
+  it('seats on the table of the GM Kith checked when two GMs here link the Kith table', async () => {
     const { sql, rooms } = seatingWorld()
-    await provision(sql, rooms, INPUT)
-    await provision(sql, rooms, { ...INPUT, discordId: '555555555555555555' })
-    await expect(seat(sql, rooms, PLAYER)).rejects.toThrow('More than one campaign')
+    const first = await provision(sql, rooms, INPUT, 1)
+    const later = await provision(sql, rooms, { ...INPUT, discordId: '555555555555555555' }, 2)
+    // Kith asks first: the GM who linked it last is the one it checks.
+    expect(await seated(sql, PLAYER)).toEqual({ seated: false, gm: '555555555555555555' })
+    expect((await seat(sql, rooms, { ...PLAYER, gm: '555555555555555555' })).tableId).toBe(
+      later.tableId,
+    )
+    expect((await seat(sql, rooms, PLAYER)).tableId).toBe(first.tableId)
+  })
+
+  it('keeps a removal the GM made here, until the table’s own invite brings them back', async () => {
+    const { sql, rooms } = seatingWorld()
+    const made = await provision(sql, rooms, INPUT)
+    await seat(sql, rooms, PLAYER)
+    const account = await sql.first<{ account_id: string }>(
+      'select account_id from accounts where discord_id = ?',
+      PLAYER.discordId,
+    )
+    await sql.run('delete from table_seats')
+    await sql.run(
+      'insert into seat_removals (table_id, account_id, removed_at) values (?, ?, 1)',
+      made.tableId,
+      String(account?.account_id),
+    )
+    await expect(seat(sql, rooms, PLAYER)).rejects.toThrow('The GM took them off')
     expect(await sql.all('select 1 from table_seats')).toHaveLength(0)
-    expect(await seated(sql, PLAYER)).toEqual({ seated: false, gm: null })
   })
 })
