@@ -102,16 +102,31 @@ async function fromKith(sql: Sql, names: readonly string[]): Promise<string[]> {
   return kept
 }
 
-/** The account any of Kith's names for somebody signs in to here, or null (`fromKith`). */
-async function accountHere(
+/**
+ * Every account here that one of Kith's names for somebody signs in to, first
+ * as sign-in would land (`fromKith`). One person may hold two: one tied to Kith
+ * from before they had Discord, and one Discord signed in to here.
+ */
+async function accountsHere(
   sql: Sql,
   names: readonly string[],
   now: number = Date.now(),
   username?: string,
-): Promise<string | null> {
+): Promise<string[]> {
   const kith = await fromKith(sql, names)
-  return kith.length === 0 ? null : accountIdOfPerson(sql, kith, HAND_OFF, undefined, now, username)
+  if (kith.length === 0) return []
+  const found = new Set<string>()
+  const first = await accountIdOfPerson(sql, kith, HAND_OFF, undefined, now, username)
+  if (first !== null) found.add(first)
+  for (const name of kith) {
+    const id = await accountIdOfPerson(sql, name, HAND_OFF, undefined, now, username)
+    if (id !== null) found.add(id)
+  }
+  return [...found]
 }
+
+/** `?, ?, …` for `n` values. */
+const marks = (n: number) => Array.from({ length: n }, () => '?').join(', ')
 
 /** The live table this account linked to the Kith table first. */
 function linkedTable(sql: Sql, accountId: string, kithCampaignId: string): Promise<Linked | null> {
@@ -257,17 +272,18 @@ export async function adopt(sql: Sql, raw: unknown): Promise<Provisioned> {
   const { kithCampaignId } = checked
   const campaignId = checked.gameId
   // Their account, by any name Kith gives them.
-  const owner = await accountHere(sql, [checked.discordId, ...checked.aliases])
+  const owners = await accountsHere(sql, [checked.discordId, ...checked.aliases])
   // Not deleted here: a campaign kept only on the GM's device has no row, and is theirs too.
   const table =
-    owner === null
+    owners.length === 0
       ? null
       : await sql.first<{ id: string; owner_id: string }>(
           `select t.id, t.owner_id from live_tables t
-           where t.owner_id = ? and t.campaign_id = ? and not exists (
+           where t.owner_id in (${marks(owners.length)}) and t.campaign_id = ? and not exists (
              select 1 from campaigns c where c.account_id = t.owner_id and c.id = t.campaign_id
-               and c.deleted_at is not null)`,
-          owner,
+               and c.deleted_at is not null)
+           order by t.created_at, t.id limit 1`,
+          ...owners,
           campaignId,
         )
   if (table === null)
@@ -326,8 +342,8 @@ export const ACCOUNT_PAGE = 'https://duality.town/account/'
  */
 export async function siteAccount(sql: Sql, input: unknown): Promise<SiteAccount> {
   const names = kithNames(input)
-  const found = await accountHere(sql, names)
-  return { held: found !== null, url: ACCOUNT_PAGE }
+  const found = await accountsHere(sql, names)
+  return { held: found.length > 0, url: ACCOUNT_PAGE }
 }
 
 /** A player who took a seat at a Kith table (kith-town `apps/kith/src/sites.ts`, `SeatInput`). */
@@ -372,35 +388,46 @@ export async function seat(
     { ...raw, discordId: names[0], aliases: names.slice(1), kithCampaignId, campaignName: '-' },
     { withoutDiscord: true },
   )
-  const known = await accountHere(sql, names, now, input.username)
-  if (known !== null) {
-    // A removal made here holds: only the table's own invite brings them back.
-    const removed = await sql.first(
-      'select 1 from seat_removals where table_id = ? and account_id = ?',
-      table.id,
-      known,
-    )
-    if (removed !== null) throw new ProvisionRefusal('The GM took them off that table here')
-  }
-  const room = await sql.first<{ n: number; mine: number }>(
-    `select count(*) as n, coalesce(sum(account_id = ?), 0) as mine
-     from table_seats where table_id = ?`,
-    known ?? '',
-    table.id,
-  )
-  // The GM (checked above to own it) never takes a seat, full or not.
-  if ((room?.n ?? 0) >= MAX_SEATS && !room?.mine && known !== table.owner_id)
-    throw new ProvisionRefusal(`A table seats ${MAX_SEATS} players at most`)
-  const accountId = await accountOf(sql, input, now)
-  // Their account came to be another since the checks above: seated unchecked, not now.
-  if (known !== null && accountId !== known)
-    throw new ProvisionRefusal('They signed in here just now: ask again')
+  const known = await accountsHere(sql, names, now, input.username)
   const answer = {
     campaignId: table.campaign_id,
     tableId: table.id,
     url: `${SITE_ORIGIN}/campaigns/t/${table.id}/`,
   }
+  // The GM (checked above to own it) never takes a seat, full or not.
+  if (known.includes(table.owner_id)) return { ...answer, url: campaignUrl(table.campaign_id) }
+  if (known.length > 0) {
+    // A removal made here holds: only the table's own invite brings them back.
+    const removed = await sql.first(
+      `select 1 from seat_removals where table_id = ? and account_id in (${marks(known.length)})`,
+      table.id,
+      ...known,
+    )
+    if (removed !== null) throw new ProvisionRefusal('The GM took them off that table here')
+  }
+  const room = await sql.first<{ n: number; mine: number }>(
+    `select count(*) as n, coalesce(sum(account_id in (${marks(known.length + 1)})), 0) as mine
+     from table_seats where table_id = ?`,
+    '',
+    ...known,
+    table.id,
+  )
+  if ((room?.n ?? 0) >= MAX_SEATS && !room?.mine)
+    throw new ProvisionRefusal(`A table seats ${MAX_SEATS} players at most`)
+  const accountId = await accountOf(sql, input, now)
+  // Their account came to be another since the checks above: seated unchecked, not now.
+  if (known.length > 0 && !known.includes(accountId))
+    throw new ProvisionRefusal('They signed in here just now: ask again')
   if (accountId === table.owner_id) return { ...answer, url: campaignUrl(table.campaign_id) }
+  // Seated already under another of their accounts: not a second seat.
+  if (room?.mine) {
+    const here = await sql.first(
+      'select 1 from table_seats where table_id = ? and account_id = ?',
+      table.id,
+      accountId,
+    )
+    if (here === null) return answer
+  }
   // One statement, so two seatings at once never seat a thirteenth player, and a
   // removal made a moment ago still holds.
   // `returning` says whether this call wrote the seat, so only its own is taken back below.
@@ -490,12 +517,13 @@ export async function seated(
   const table = await tableFor(sql, kithCampaignId)
   if (table === null) return { seated: false, gm: null }
   // By any name Kith gives them; nobody here signs in as them, and they sit nowhere.
-  const accountId = await accountHere(sql, names)
-  if (accountId === null) return { seated: false, gm: table.gm }
+  const accounts = await accountsHere(sql, names)
+  if (accounts.length === 0) return { seated: false, gm: table.gm }
   const row = await sql.first<{ seated: number }>(
-    'select exists (select 1 from table_seats where table_id = ? and account_id = ?) as seated',
+    `select exists (select 1 from table_seats where table_id = ?
+       and account_id in (${marks(accounts.length)})) as seated`,
     table.id,
-    accountId,
+    ...accounts,
   )
   return { seated: row?.seated === 1, gm: table.gm }
 }

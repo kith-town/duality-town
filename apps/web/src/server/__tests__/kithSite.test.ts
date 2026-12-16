@@ -469,6 +469,20 @@ describe('seat', () => {
     expect(await seated(sql, PLAYER)).toEqual({ seated: true, gm: INPUT.discordId })
   })
 
+  it('finds a person by both their accounts here, tied to Kith and on Discord', async () => {
+    const { sql, rooms } = seatingWorld()
+    const made = await provision(sql, rooms, INPUT)
+    await seat(sql, rooms, { ...PLAYER, gm: INPUT.discordId })
+    // The same player, signed in through Kith before they had Discord: a second account.
+    await sql.run(
+      "insert into accounts (account_id, discord_id, central_id, name, created_at, updated_at) values ('u-k', null, 'kith:k-p', 'Riley', 1, 1)",
+    )
+    const both = { ...PLAYER, aliases: ['account:k-p'], gm: INPUT.discordId }
+    expect(await seated(sql, both)).toEqual({ seated: true, gm: INPUT.discordId })
+    expect((await seat(sql, rooms, both)).tableId).toBe(made.tableId)
+    expect(await sql.all('select account_id from table_seats')).toHaveLength(1)
+  })
+
   it('seats somebody without Discord, as Kith names them, under a GM without Discord', async () => {
     const { sql, rooms } = seatingWorld()
     const made = await provision(sql, rooms, { ...INPUT, discordId: 'account:k-gm' })
