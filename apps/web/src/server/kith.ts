@@ -220,6 +220,24 @@ async function read(
 }
 
 /**
+ * `kith`, noting whether Kith answered a 404 (a table it won't show this
+ * viewer), which `kithTableOf` answers as null just as it does Kith away.
+ */
+function notingHidden(kith: KithBinding): { binding: KithBinding; hidden: () => boolean } {
+  let hidden = false
+  return {
+    binding: {
+      fetch: async (request) => {
+        const response = await kith.fetch(request)
+        if (response.status === 404) hidden = true
+        return response
+      },
+    },
+    hidden: () => hidden,
+  }
+}
+
+/**
  * `/api/tables/<id>/kith*` for the GM (`isGm`) or a seated player (`seated`):
  * the caller has already found the row and who may open the table.
  */
@@ -236,12 +254,14 @@ export async function handleKith(
   if (!rights.isGm && !rights.seated) return json({ errorMessage: 'No such table' }, 404)
 
   if (sub === undefined && method === 'GET') {
-    let table = await read(row, me, kith)
+    const noted = kith && notingHidden(kith)
+    let table = await read(row, me, noted?.binding)
     if (rights.isGm) await bindKithChannel(sql, row, table)
     // A player seated here whom Kith.town won't show the table to yet (they joined before a
-    // seat here was a seat there, or that seat missed): seated there now, so the section
-    // shows for every player as for the GM, then read again.
-    else if (table === null && (await seatOnKith(kith, sql, me, row)))
+    // seat here was a seat there, or that seat missed), when Kith answered "no such table"
+    // rather than not at all: seated there now, so the section shows for every player as
+    // for the GM, then read again. Kith seats nobody its GM took off the table.
+    else if (table === null && noted?.hidden() && (await seatOnKith(kith, sql, me, row)))
       table = await read(row, me, kith)
     return json(table === null && (await offKith(sql, row)) ? { table, off: true } : { table })
   }

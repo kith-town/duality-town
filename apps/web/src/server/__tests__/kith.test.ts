@@ -32,10 +32,13 @@ function fakeKith() {
     /** Set: a members-only table, hidden from all but these and its GM until seated. */
     seatedOnKith: undefined as Set<string> | undefined,
     seats: [] as (string | null)[],
+    /** Every request asked, answered or not. */
+    asks: [] as string[],
   }
   const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
   const binding = {
     fetch: async (request: Request): Promise<Response> => {
+      state.asks.push(`${request.method} ${new URL(request.url).pathname}`)
       if (!state.up) throw new TypeError('Network connection lost.')
       if (state.odd) return json({ error: { code: 'invalid', message: 'Odd.' } }, 400)
       const path = new URL(request.url).pathname.replace(/^\/v1/, '')
@@ -329,6 +332,27 @@ describe('a live table run on Kith', () => {
     // Seated once: the next read asks nothing more.
     await read(RILEY)
     expect(kith.state.seats).toEqual([RILEY.discordId])
+  })
+
+  it('Kith.town away seats nobody: a player’s read waits on one call, not two', async () => {
+    const { call, kith, sql } = world()
+    const RILEY = who('riley', '444444444444444444')
+    sql.sqlite
+      .query(
+        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)',
+      )
+      .run(RILEY.accountId, RILEY.discordId)
+    const t = (await (
+      await call(GM, 'POST', '', { campaignId: 'camp1', name: 'Marlowe', fear: 0, countdowns: [] })
+    ).json()) as TableInfo
+    await call(RILEY, 'POST', 'join/', { invite: t.invite })
+    expect((await call(GM, 'PUT', `${t.id}/kith/`, { link: 'c1' })).status).toBe(200)
+    kith.state.up = false
+    kith.state.asks.length = 0
+    expect((await (await call(RILEY, 'GET', `${t.id}/kith/`)).json()) as object).toEqual({
+      table: null,
+    })
+    expect(kith.state.asks.filter((a) => a.startsWith('PUT'))).toEqual([])
   })
 
   it('refuses a link that is not Kith, a table the GM does not run, a player, and a stranger', async () => {
