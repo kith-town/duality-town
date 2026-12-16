@@ -158,7 +158,7 @@ function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) 
               .{' '}
               <Button native>
                 <button type="button" className="linkish" onClick={signIn}>
-                  Sign in with Discord
+                  Sign in
                 </button>
               </Button>{' '}
               to keep them on every device (<a href="/privacy/">privacy</a>)

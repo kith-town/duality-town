@@ -30,7 +30,10 @@ const opt = (name: string, value: unknown, type = 3) => ({ name, type, value })
 
 function seeded(play: Record<string, unknown> = {}) {
   const sql = testStore()
-  sql.sqlite.run("insert into accounts values ('acc', ?, 'Ana', null, null, 0, 0)", [USER.id])
+  sql.sqlite.run(
+    "insert into accounts (account_id, discord_id, name, avatar_url, email, created_at, updated_at) values ('acc', ?, 'Ana', null, null, 0, 0)",
+    [USER.id],
+  )
   const body = {
     id: 'c1',
     updatedAt: 1,

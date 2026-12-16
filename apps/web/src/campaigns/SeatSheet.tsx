@@ -75,7 +75,7 @@ export function TableSeatSheet({ table: id, account }: { table: string; account:
         <p>Sign in to see the party's sheets.</p>
         <Button native variant="primary">
           <button type="button" className="btn gold" onClick={signIn}>
-            Sign in with Discord
+            Sign in
           </button>
         </Button>
       </div>

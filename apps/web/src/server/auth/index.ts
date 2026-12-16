@@ -14,7 +14,7 @@
  * Every other route asks `identityOf` who is calling.
  */
 import { type Auth, createAuth, type Identity } from 'kithtown/worker/auth'
-import { AUTH_PATHS } from '../../lib/auth/paths'
+import { AUTH_PATHS, KITH } from '../../lib/auth/paths'
 import type { Sql } from '../db'
 import { dropPortraits, type PortraitStore, portraitKeys } from '../portraits'
 import { exportSavedRows } from './export'
@@ -47,6 +47,12 @@ function authOf(deps: AuthDeps): Auth {
     // A first sign-in takes over the account made ahead under its Discord
     // username, so the characters and seats saved for that player wait for them.
     claimWaiting: true,
+    // Sign in with Kith: Kith is the central account, and this site signs in
+    // through it, tying each account to Kith's (`migrations/0010`). A Discord
+    // id this site has never seen signs in with Discord once more instead (only
+    // Discord gives the username an account made ahead waits under), so that
+    // account is taken over, never left behind; its next hand-off ties it.
+    handOff: { self: 'duality-town', sites: { [KITH.name]: KITH.handOff }, trusts: KITH.name },
     now: deps.now,
     removeAccount: async (who) => {
       await deps.beforeForget?.(who.accountId)
