@@ -33,6 +33,7 @@ export const SHELL = [
   ...DOMAINS.map((domain) => `/domains/${domain}.png`),
   '/manifest.webmanifest',
   '/favicon.svg',
+  '/logo.svg',
   '/apple-touch-icon.png',
   '/icons/icon-192.png',
   '/icons/icon-512.png',

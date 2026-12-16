@@ -22,6 +22,7 @@ describe('strategyFor', () => {
     for (const path of [
       '/search.json',
       '/favicon.svg',
+      '/logo.svg',
       '/manifest.webmanifest',
       '/apple-touch-icon.png',
       '/icons/icon-192.png',
