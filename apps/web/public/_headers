@@ -28,11 +28,12 @@
 # <client id>.discordsays.com, its proxy, whose root URL Mapping is this site
 # (the Worker answers its launch at `/` with the Campaigns page,
 # src/server/activity.ts). `! X-Frame-Options` takes back the baseline's DENY
-# for these paths only, and frame-ancestors lets Discord frame them, no one else.
+# for these paths only, and frame-ancestors lets Discord and this Activity's own
+# proxy (the client id in src/campaigns/activity/mappings.ts) frame them, no one else.
 /campaigns
   ! X-Frame-Options
-  Content-Security-Policy: frame-ancestors https://discord.com https://*.discord.com https://*.discordsays.com
+  Content-Security-Policy: frame-ancestors https://discord.com https://*.discord.com https://1578917041828663308.discordsays.com
 
 /campaigns/*
   ! X-Frame-Options
-  Content-Security-Policy: frame-ancestors https://discord.com https://*.discord.com https://*.discordsays.com
+  Content-Security-Policy: frame-ancestors https://discord.com https://*.discord.com https://1578917041828663308.discordsays.com

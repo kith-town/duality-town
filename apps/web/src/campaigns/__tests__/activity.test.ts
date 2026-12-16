@@ -77,3 +77,15 @@ describe('the launch, across a reload inside the frame', () => {
     expect(activityLaunch(at('duality.town', '/campaigns/'), storage, () => undefined)).toBe(null)
   })
 })
+
+describe("the frame's headers", () => {
+  test("let only Discord and this Activity's own proxy frame Campaigns", async () => {
+    const headers = await Bun.file(new URL('../../../public/_headers', import.meta.url)).text()
+    const policies = headers.match(/frame-ancestors https:[^\n]+/g) ?? []
+    expect(policies.length).toBe(2)
+    for (const policy of policies)
+      expect(policy).toBe(
+        `frame-ancestors https://discord.com https://*.discord.com https://${ACTIVITY_MAPPINGS.clientId}.discordsays.com`,
+      )
+  })
+})
