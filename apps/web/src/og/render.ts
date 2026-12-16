@@ -1,20 +1,29 @@
 /**
- * Draws a link preview image (1200×630 PNG) from a `Preview`, at build time and in dev only:
- * Satori lays it out as SVG and resvg rasterises it, both in Node, never in the Worker.
+ * Draws a link preview image (1200×630 PNG) from a `Preview`, at build time and in dev only, with
+ * the kit's renderer (`kithtown/astro/og`: Satori and resvg in Node, never in the Worker).
  *
  * The look is the site's own (style E "Hero's Sheet": paper, plum, gold, League Spartan and
  * Montserrat), with our own domain icons and logo. No official art, card frame or trade dress
  * (DPCGL §1.5), and the compatibility line on every image.
  */
 import { readFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
-import { Resvg, renderAsync } from '@resvg/resvg-js'
-import satori from 'satori'
+import {
+  dataUri,
+  h,
+  img,
+  PREVIEW_HEIGHT,
+  PREVIEW_WIDTH,
+  type PreviewFont,
+  type PreviewNode,
+  packageFile,
+  previewRenderer,
+  tint,
+} from 'kithtown/astro/og'
 import type { Preview } from './preview'
 
-export const WIDTH = 1200
-export const HEIGHT = 630
+export const WIDTH = PREVIEW_WIDTH
+export const HEIGHT = PREVIEW_HEIGHT
 
 const C = {
   page: '#efe6d1',
@@ -41,40 +50,32 @@ const DOMAIN: Record<string, string> = {
   dread: '#2e2147',
 }
 
-const require = createRequire(import.meta.url)
-const font = (file: string) => readFileSync(require.resolve(`@fontsource/${file}`))
+const font = (file: string) => packageFile(`@fontsource/${file}`, import.meta.url)
 const publicFile = (path: string) =>
   readFileSync(fileURLToPath(new URL(`../../public/${path}`, import.meta.url)))
 
-let fonts: Parameters<typeof satori>[1]['fonts'] | undefined
-function loadFonts() {
-  fonts ??= [
-    {
-      name: 'League Spartan',
-      data: font('league-spartan/files/league-spartan-latin-800-normal.woff'),
-      weight: 800,
-    },
-    {
-      name: 'Montserrat',
-      data: font('montserrat/files/montserrat-latin-400-normal.woff'),
-      weight: 400,
-    },
-    {
-      name: 'Montserrat',
-      data: font('montserrat/files/montserrat-latin-600-normal.woff'),
-      weight: 600,
-    },
-    {
-      name: 'Montserrat',
-      data: font('montserrat/files/montserrat-latin-700-normal.woff'),
-      weight: 700,
-    },
-  ]
-  return fonts
-}
-
-const dataUri = (mime: string, data: Buffer | string) =>
-  `data:${mime};base64,${Buffer.from(data).toString('base64')}`
+const FONTS = (): PreviewFont[] => [
+  {
+    name: 'League Spartan',
+    data: font('league-spartan/files/league-spartan-latin-800-normal.woff'),
+    weight: 800,
+  },
+  {
+    name: 'Montserrat',
+    data: font('montserrat/files/montserrat-latin-400-normal.woff'),
+    weight: 400,
+  },
+  {
+    name: 'Montserrat',
+    data: font('montserrat/files/montserrat-latin-600-normal.woff'),
+    weight: 600,
+  },
+  {
+    name: 'Montserrat',
+    data: font('montserrat/files/montserrat-latin-700-normal.woff'),
+    weight: 700,
+  },
+]
 
 let logo: string | undefined
 const logoUri = () => {
@@ -83,34 +84,17 @@ const logoUri = () => {
 }
 
 /** A domain icon in white: the icons are masks (shape in alpha), recoloured as the site does with CSS. */
-const icons = new Map<string, string>()
-function domainIcon(domain: string): string {
+const icons = new Map<string, Promise<string>>()
+function domainIcon(domain: string): Promise<string> {
   let uri = icons.get(domain)
   if (!uri) {
-    const png = dataUri('image/png', publicFile(`domains/${domain}.png`))
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="350" height="350"><filter id="w"><feFlood flood-color="#ffffff"/><feComposite in2="SourceAlpha" operator="in"/></filter><image width="350" height="350" xlink:href="${png}" filter="url(#w)"/></svg>`
-    uri = dataUri('image/png', new Resvg(svg).render().asPng())
+    uri = tint(publicFile(`domains/${domain}.png`), 'image/png', '#ffffff', 350)
     icons.set(domain, uri)
   }
   return uri
 }
 
-/** A Satori node, without JSX. */
-type Node = { type: string; props: Record<string, unknown> }
-const h = (
-  type: string,
-  style: Record<string, unknown>,
-  ...children: (Node | string | false | undefined)[]
-): Node => ({
-  type,
-  props: { style, children: children.filter((c) => c !== false && c !== undefined) },
-})
-const img = (src: string, size: number): Node => ({
-  type: 'img',
-  props: { src, width: size, height: size, style: { width: size, height: size } },
-})
-
-function tree(p: Preview): Node {
+async function tree(p: Preview): Promise<PreviewNode> {
   const accent = (p.domain && DOMAIN[p.domain]) ?? C.plum
   const titleSize = p.title.length > 30 ? 58 : p.title.length > 18 ? 68 : 80
   return h(
@@ -136,7 +120,7 @@ function tree(p: Preview): Node {
         borderRight: `10px solid ${C.gold}`,
       },
       p.domain
-        ? img(domainIcon(p.domain), 190)
+        ? img(await domainIcon(p.domain), 190)
         : h(
             'div',
             { display: 'flex', padding: 8, background: C.gold, borderRadius: 22 },
@@ -248,13 +232,8 @@ function tree(p: Preview): Node {
   )
 }
 
-/** The preview as a PNG. */
-export async function renderPreview(p: Preview): Promise<Buffer> {
-  const svg = await satori(tree(p) as Parameters<typeof satori>[0], {
-    width: WIDTH,
-    height: HEIGHT,
-    fonts: loadFonts(),
-  })
-  // Rasterised off the main thread, so a build can draw several at once (`integration.ts`).
-  return (await renderAsync(svg, { fitTo: { mode: 'width', value: WIDTH } })).asPng()
-}
+/** The preview as a PNG, drawn by the kit (`kithtown/astro/og`) with this site's look. */
+export const renderPreview: (p: Preview) => Promise<Uint8Array> = previewRenderer({
+  fonts: FONTS,
+  draw: tree,
+})
