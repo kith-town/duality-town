@@ -75,6 +75,14 @@ describe('the launch, across a reload inside the frame', () => {
     const storage = memory()
     storage.setItem('dt.activity.launch', '?frame_id=f&instance_id=i')
     expect(activityLaunch(at('duality.town', '/campaigns/'), storage, () => undefined)).toBe(null)
+    // A launch's query on the site is a shared link, not Discord's frame.
+    expect(
+      activityLaunch(
+        at('duality.town', '/', '?frame_id=f&instance_id=i'),
+        storage,
+        () => undefined,
+      ),
+    ).toBe(null)
   })
 })
 

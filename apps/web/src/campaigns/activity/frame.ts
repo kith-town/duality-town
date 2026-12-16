@@ -31,12 +31,13 @@ export function activityLaunch(
   storage: Pick<Storage, 'getItem' | 'setItem'>,
   replace: (url: string) => void,
 ): ActivityLaunch | null {
+  // Only Discord's frame is the Activity: the same query on the site is a link someone shared.
+  if (!inActivityFrame(location.hostname)) return null
   const launch = launchOf(location.search)
   if (launch !== null) {
     storage.setItem(LAUNCH_KEY, location.search)
     return launch
   }
-  if (!inActivityFrame(location.hostname)) return null
   const kept = storage.getItem(LAUNCH_KEY)
   const again = kept === null ? null : launchOf(kept)
   if (again !== null && kept !== null) replace(`${location.pathname}${kept}${location.hash}`)

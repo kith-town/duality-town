@@ -15,7 +15,11 @@ const launch =
     : activityLaunch(window.location, frameStorage(), (url) =>
         window.history.replaceState(null, '', url),
       )
-if (launch !== null) document.documentElement.dataset.activity = ''
+if (typeof document !== 'undefined') {
+  // The Worker marks any launch-shaped visit; outside Discord's frame the site is itself again.
+  if (launch !== null) document.documentElement.dataset.activity = ''
+  else delete document.documentElement.dataset.activity
+}
 
 /** The frame's session storage, or none where the browser blocks it (a reload then starts over). */
 function frameStorage(): Pick<Storage, 'getItem' | 'setItem'> {
