@@ -50,4 +50,6 @@ its own seats.
   its own invite would (account found or made by Discord id; idempotent; that GM's linked table
   made first, as `provision` answers; refused when full, or when the GM took them off here: `seat_removals`, cleared when
   the table's own invite brings them back). The table's seats stay the ones written here, and a GM
-  who never uses Kith manages everything here as before.
+  who never uses Kith manages everything here as before. The other way round, a player who joins
+  by the GM's invite here is seated at the linked Kith table too (`client.seat`, best effort: Kith
+  down or refusing never undoes the seat here; an account with no Discord is not sent).
