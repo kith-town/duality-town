@@ -24,7 +24,11 @@ export async function tableFor(
   gm?: string,
 ): Promise<KithLinkedTable | null> {
   const rows = await sql.all<KithLinkedTable>(
-    `select t.id, t.owner_id, t.campaign_id, a.discord_id as gm from live_tables t
+    // The GM as the rooms and Kith name them: their Discord id, or without one their Kith account.
+    `select t.id, t.owner_id, t.campaign_id,
+       coalesce(a.discord_id, case when a.central_id like 'kith:%'
+         then 'account:' || substr(a.central_id, 6) end) as gm
+     from live_tables t
      left join accounts a on a.account_id = t.owner_id
      where t.kith_campaign_id = ? and not exists (
        select 1 from campaigns c where c.account_id = t.owner_id and c.id = t.campaign_id

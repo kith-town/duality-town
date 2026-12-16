@@ -17,18 +17,20 @@
  * time. A GM can still make a campaign here alone, without Kith: nothing here
  * runs unless Kith asks.
  */
-import { accountIdOf, saveAccount } from 'kithtown/worker/auth'
+import { accountForPerson, accountIdOfPerson } from 'kithtown/worker/auth'
 import {
   adoptInput,
-  DISCORD_ID,
+  isKithPerson,
   KITH_CAMPAIGN_ID,
   type AdoptInput as KithAdoptInput,
+  kithNames,
   type ProvisionInput,
   ProvisionRefusal,
   provisionInput,
 } from 'kithtown/worker/kith'
 import { newCampaign, uid } from '../campaigns/campaign'
 import { MAX_NAME } from '../table/protocol'
+import { HAND_OFF } from './auth'
 import { MAX_CAMPAIGNS } from './campaigns'
 import type { Sql } from './db'
 import { keepSeatAnswer, tableFor } from './kithTable'
@@ -54,54 +56,61 @@ const TAKEN_OFF = 'Its GM took that campaign off Kith.town'
 
 const campaignUrl = (campaignId: string) => `${SITE_ORIGIN}/campaigns/g/${campaignId}/`
 
-/** The GM's account: the one their Discord id signs in to, made now if they have none. */
+/**
+ * Their account: the one any of Kith's names for them signs in to (their
+ * Discord id, one made ahead for their username, or tied to their Kith account
+ * without Discord), made now as their first sign-in would make it if need be.
+ */
 async function accountOf(
   sql: Sql,
   input: Omit<ProvisionInput, 'campaignName' | 'kithCampaignId'>,
   now: number,
 ): Promise<string> {
-  const known = await accountIdOf(sql, input.discordId, input.username)
-  if (known !== null) {
-    const row = await sql.first<{ discord_id: string | null }>(
-      'select discord_id from accounts where account_id = ?',
-      known,
-    )
-    // Made ahead for their username: claimed now, under their Discord id, as sign-in claims it.
-    if (row !== null && row.discord_id !== input.discordId)
-      await saveAccount(
-        sql,
-        {
-          accountId: known,
-          discordId: input.discordId,
-          name: input.name.trim() || null,
-          avatarUrl: input.avatarUrl,
-          email: null,
-        },
-        now,
-        true,
+  const names = await fromKith(sql, [input.discordId, ...input.aliases])
+  if (names.length === 0) throw new ProvisionRefusal('Not a Kith.town account')
+  const made = await accountForPerson(
+    sql,
+    names,
+    {
+      name: input.name.trim() || null,
+      avatarUrl: input.avatarUrl,
+      ...(input.username ? { username: input.username } : {}),
+    },
+    now,
+    HAND_OFF,
+  )
+  return made.accountId
+}
+
+/**
+ * Kith's names for somebody, less any `account:<id>` that is this site's own
+ * account `<id>` (one with neither Discord nor a tie to Kith): an `account:`
+ * name from Kith is Kith's account id, never one of this site's.
+ */
+async function fromKith(sql: Sql, names: readonly string[]): Promise<string[]> {
+  const kept: string[] = []
+  for (const name of names) {
+    if (name.startsWith('account:')) {
+      const own = await sql.first<{ own: number }>(
+        'select 1 as own from accounts where account_id = ? and discord_id is null and central_id is null',
+        name.slice('account:'.length),
       )
-    return known
+      if (own !== null) continue
+    }
+    kept.push(name)
   }
-  const accountId = crypto.randomUUID()
-  try {
-    await saveAccount(
-      sql,
-      {
-        accountId,
-        discordId: input.discordId,
-        name: input.name.trim() || null,
-        avatarUrl: input.avatarUrl,
-        email: null,
-      },
-      now,
-    )
-    return accountId
-  } catch (error) {
-    // Made at the same moment by a sign-in or another call: theirs stands.
-    const made = await accountIdOf(sql, input.discordId)
-    if (made === null) throw error
-    return made
-  }
+  return kept
+}
+
+/** The account any of Kith's names for somebody signs in to here, or null (`fromKith`). */
+async function accountHere(
+  sql: Sql,
+  names: readonly string[],
+  now: number = Date.now(),
+  username?: string,
+): Promise<string | null> {
+  const kith = await fromKith(sql, names)
+  return kith.length === 0 ? null : accountIdOfPerson(sql, kith, HAND_OFF, undefined, now, username)
 }
 
 /** The live table this account linked to the Kith table first. */
@@ -130,7 +139,7 @@ export async function provision(
   raw: unknown,
   now: number = Date.now(),
 ): Promise<Provisioned> {
-  const input = provisionInput(raw)
+  const input = provisionInput(raw, { withoutDiscord: true })
   const accountId = await accountOf(sql, input, now)
 
   // A table whose campaign the GM deleted here lets go of Kith, so a new one is made.
@@ -223,8 +232,10 @@ export async function provision(
 
 /** A campaign made here alone, and the Kith table Kith has made for it since. */
 export type AdoptInput = {
-  /** Its GM's Discord id: whoever Kith made the table for. */
+  /** Its GM, as Kith names them (a Discord id, or `account:<id>`): whoever Kith made the table for. */
   discordId: string
+  /** Their other names here, after Kith's own (`kithNames`). */
+  aliases?: string[]
   /** The campaign's id here (its page is `/campaigns/g/<id>/`). */
   campaignId: string
   kithCampaignId: string
@@ -242,18 +253,23 @@ export type AdoptInput = {
  * this Kith table answers as linked, so a call cut off and asked again finishes.
  */
 export async function adopt(sql: Sql, raw: unknown): Promise<Provisioned> {
-  const checked: KithAdoptInput = adoptInput(raw, { idKey: 'campaignId' })
-  const { discordId, kithCampaignId } = checked
+  const checked: KithAdoptInput = adoptInput(raw, { idKey: 'campaignId', withoutDiscord: true })
+  const { kithCampaignId } = checked
   const campaignId = checked.gameId
+  // Their account, by any name Kith gives them.
+  const owner = await accountHere(sql, [checked.discordId, ...checked.aliases])
   // Not deleted here: a campaign kept only on the GM's device has no row, and is theirs too.
-  const table = await sql.first<{ id: string; owner_id: string }>(
-    `select t.id, t.owner_id from live_tables t join accounts a on a.account_id = t.owner_id
-     where a.discord_id = ? and t.campaign_id = ? and not exists (
-       select 1 from campaigns c where c.account_id = t.owner_id and c.id = t.campaign_id
-         and c.deleted_at is not null)`,
-    discordId,
-    campaignId,
-  )
+  const table =
+    owner === null
+      ? null
+      : await sql.first<{ id: string; owner_id: string }>(
+          `select t.id, t.owner_id from live_tables t
+           where t.owner_id = ? and t.campaign_id = ? and not exists (
+             select 1 from campaigns c where c.account_id = t.owner_id and c.id = t.campaign_id
+               and c.deleted_at is not null)`,
+          owner,
+          campaignId,
+        )
   if (table === null)
     throw new ProvisionRefusal('They no longer run that campaign, or it has no table')
   if (
@@ -304,20 +320,20 @@ export type SiteAccount = { held: boolean; url: string }
 /** Where a player downloads or deletes their account here (`pages/account.astro`). */
 export const ACCOUNT_PAGE = 'https://duality.town/account/'
 
-/** Whether `discordId` signs in to an account here. Nothing of the account crosses but `held`. */
-export async function siteAccount(sql: Sql, discordId: unknown): Promise<SiteAccount> {
-  const found =
-    typeof discordId === 'string' && discordId !== ''
-      ? await sql.first<{ account_id: string }>(
-          'select account_id from accounts where discord_id = ?',
-          discordId,
-        )
-      : null
+/**
+ * Whether the person Kith names (`discordId`, then its `aliases`) signs in to
+ * an account here. Nothing of the account crosses but `held`.
+ */
+export async function siteAccount(sql: Sql, input: unknown): Promise<SiteAccount> {
+  const names = kithNames(input)
+  const found = await accountHere(sql, names)
   return { held: found !== null, url: ACCOUNT_PAGE }
 }
 
 /** A player who took a seat at a Kith table (kith-town `apps/kith/src/sites.ts`, `SeatInput`). */
-export type SeatInput = Omit<ProvisionInput, 'campaignName'> & {
+export type SeatInput = Omit<ProvisionInput, 'campaignName' | 'aliases'> & {
+  /** Their other names here, after Kith's own (`kithNames`): none from a Kith that sends none. */
+  aliases?: string[]
   /** The table's GM here, as `seated` named them and Kith checked they run the Kith table. */
   gm: string
 }
@@ -339,21 +355,24 @@ export async function seat(
   raw: SeatInput,
   now: number = Date.now(),
 ): Promise<Provisioned> {
-  const { discordId, kithCampaignId } = raw ?? {}
-  if (typeof discordId !== 'string' || !DISCORD_ID.test(discordId))
-    throw new ProvisionRefusal('Not a Discord account')
+  const names = kithNames(raw)
+  const { kithCampaignId } = raw ?? {}
+  if (names.length === 0) throw new ProvisionRefusal('Not a Kith.town account')
   if (typeof kithCampaignId !== 'string' || !KITH_CAMPAIGN_ID.test(kithCampaignId))
     throw new ProvisionRefusal('Not a Kith table')
   // Only a table of the GM Kith checked: one handed on since, or a link gone stale, takes nobody.
-  if (typeof raw.gm !== 'string' || !DISCORD_ID.test(raw.gm))
+  if (!isKithPerson(raw.gm))
     throw new ProvisionRefusal('That campaign’s GM here is not the one Kith checked')
   const table = await tableFor(sql, kithCampaignId, raw.gm)
   if (table === null)
     throw new ProvisionRefusal('No campaign of that GM here is linked to that Kith table')
   // Their account as sign-in would find it (by Discord id, or made ahead for their
   // username), read only: a refusal below leaves no account behind.
-  const input = provisionInput({ ...raw, discordId, kithCampaignId, campaignName: '-' })
-  const known = await accountIdOf(sql, discordId, input.username)
+  const input = provisionInput(
+    { ...raw, discordId: names[0], aliases: names.slice(1), kithCampaignId, campaignName: '-' },
+    { withoutDiscord: true },
+  )
+  const known = await accountHere(sql, names, now, input.username)
   if (known !== null) {
     // A removal made here holds: only the table's own invite brings them back.
     const removed = await sql.first(
@@ -370,9 +389,12 @@ export async function seat(
     table.id,
   )
   // The GM (checked above to own it) never takes a seat, full or not.
-  if ((room?.n ?? 0) >= MAX_SEATS && !room?.mine && discordId !== raw.gm)
+  if ((room?.n ?? 0) >= MAX_SEATS && !room?.mine && known !== table.owner_id)
     throw new ProvisionRefusal(`A table seats ${MAX_SEATS} players at most`)
   const accountId = await accountOf(sql, input, now)
+  // Their account came to be another since the checks above: seated unchecked, not now.
+  if (known !== null && accountId !== known)
+    throw new ProvisionRefusal('They signed in here just now: ask again')
   const answer = {
     campaignId: table.campaign_id,
     tableId: table.id,
@@ -454,12 +476,12 @@ export async function seat(
  */
 export async function seated(
   sql: Sql,
-  raw: { discordId: string; kithCampaignId: string },
+  raw: { discordId: string; aliases?: string[]; kithCampaignId: string },
 ): Promise<{ seated: boolean; gm: string | null }> {
-  const { discordId, kithCampaignId } = raw ?? {}
+  const names = kithNames(raw)
+  const { kithCampaignId } = raw ?? {}
   if (
-    typeof discordId !== 'string' ||
-    !DISCORD_ID.test(discordId) ||
+    names.length === 0 ||
     typeof kithCampaignId !== 'string' ||
     !KITH_CAMPAIGN_ID.test(kithCampaignId)
   )
@@ -467,11 +489,13 @@ export async function seated(
   // The table of the GM who linked it last, as `seat` would be asked to seat them on.
   const table = await tableFor(sql, kithCampaignId)
   if (table === null) return { seated: false, gm: null }
+  // By any name Kith gives them; nobody here signs in as them, and they sit nowhere.
+  const accountId = await accountHere(sql, names)
+  if (accountId === null) return { seated: false, gm: table.gm }
   const row = await sql.first<{ seated: number }>(
-    `select exists (select 1 from table_seats s join accounts a on a.account_id = s.account_id
-       where s.table_id = ? and a.discord_id = ?) as seated`,
+    'select exists (select 1 from table_seats where table_id = ? and account_id = ?) as seated',
     table.id,
-    discordId,
+    accountId,
   )
   return { seated: row?.seated === 1, gm: table.gm }
 }
