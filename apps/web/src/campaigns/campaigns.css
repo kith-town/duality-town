@@ -1897,9 +1897,13 @@ html[data-activity] main {
   width: 100%;
   height: 100%;
 }
+/* The licence's notices, as the site's footer carries them (DPCGL §4). */
 .activity-legal {
-  margin: 0;
   padding-bottom: 0.4rem;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 0.72rem;
+}
+.activity-legal p {
+  margin: 0 0 0.25rem;
+  max-width: none;
 }

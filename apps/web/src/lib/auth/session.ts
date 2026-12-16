@@ -4,6 +4,7 @@
  * One store for the header, the builder and Campaigns.
  */
 
+import { inActivityFrame } from 'kithtown/worker/activity/browser'
 import type { SessionAnswer } from './paths'
 import { AUTH_PATHS, signInFor } from './paths'
 
@@ -59,7 +60,18 @@ export function signInHref(): string {
 
 /** Off to sign in (with Kith on duality.town), and back to the page the press was on. */
 export function signIn(): void {
+  // In the Discord Activity's frame Discord signs the player in, and a page
+  // loaded into the frame would end the Activity (`campaigns/activity/`).
+  if (inActivityFrame(window.location.hostname)) return
   window.location.assign(signInHref())
+}
+
+/**
+ * Asks the Worker again who is signed in: after a sign-in that set the
+ * session cookie without a page load (the Discord Activity's).
+ */
+export function refreshSession(): Promise<void> {
+  return ask()
 }
 
 /** Ends the session; throws when the Worker could not. */

@@ -15,6 +15,7 @@ import type { ActivitySdk } from 'kithtown/worker/activity/browser'
 import { startActivity } from 'kithtown/worker/activity/browser'
 import { type ReactNode, useEffect, useState } from 'react'
 import { AUTH_PATHS } from '../../lib/auth/paths'
+import { refreshSession } from '../../lib/auth/session'
 import { navigate } from '../../lib/router'
 import { href } from '../store'
 import { activityLinkTarget } from './frame'
@@ -53,8 +54,11 @@ export function ActivityRoot({ children }: { children: ReactNode }) {
 
   // Signed in: the launch address has served its turn, and the app opens on its list.
   const signedIn = activity !== null
+  // The session store asked before the Activity's sign-in set the cookie: it asks again.
   useEffect(() => {
-    if (signedIn && !window.location.pathname.startsWith(href.list)) navigate(href.list, true)
+    if (!signedIn) return
+    void refreshSession()
+    if (!window.location.pathname.startsWith(href.list)) navigate(href.list, true)
   }, [signedIn])
 
   // Heard after the app's own router (which takes a press inside Campaigns
@@ -107,10 +111,23 @@ export function ActivityRoot({ children }: { children: ReactNode }) {
         </ul>
       </header>
       {children}
-      <p className="activity-legal">
-        Daggerheart™ Compatible. Built on the Daggerheart System Reference Document 2.0,{' '}
-        <a href="/license/">used under the DPCGL</a>.
-      </p>
+      <div className="activity-legal">
+        <p>
+          Daggerheart™ Compatible. An unofficial rules reference built on the Daggerheart System
+          Reference Document 2.0. <a href="/license/">Used under the DPCGL</a>.
+        </p>
+        <p>
+          This product includes materials from the Daggerheart System Reference Document 2.0, ©
+          Critical Role, LLC. under the terms of the Darrington Press Community Gaming (DPCGL)
+          License. More information can be found at{' '}
+          <a href="https://www.daggerheart.com">https://www.daggerheart.com</a>. There are no
+          previous modifications by others.
+        </p>
+        <p>
+          Duality.town is an independent fan project. It is not endorsed or sponsored by, or
+          associated with, Darrington Press or Critical Role.
+        </p>
+      </div>
     </div>
   )
 }

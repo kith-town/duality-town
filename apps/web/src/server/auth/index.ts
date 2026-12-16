@@ -13,14 +13,25 @@
  *
  * Every other route asks `identityOf` who is calling.
  */
-import { type Auth, createAuth, type Identity } from 'kithtown/worker/auth'
+import { type Auth, activityOrigin, createAuth, type Identity } from 'kithtown/worker/auth'
+import { ACTIVITY_MAPPINGS } from '../../campaigns/activity/mappings'
 import { AUTH_PATHS, KITH } from '../../lib/auth/paths'
 import type { Sql } from '../db'
 import { dropPortraits, type PortraitStore, portraitKeys } from '../portraits'
 import { exportSavedRows } from './export'
 import { forgetSavedRows } from './store'
 
-export { json, sameOrigin } from 'kithtown/worker'
+export { json } from 'kithtown/worker'
+
+/**
+ * Whether a request came from this site's own pages: its origin, or its
+ * Discord Activity's frame (`<client id>.discordsays.com`), which Discord's
+ * proxy forwards here (`campaigns/activity/`). Any other site's page is refused.
+ */
+export function sameOrigin(request: Request, url: URL = new URL(request.url)): boolean {
+  const origin = request.headers.get('origin')
+  return origin === url.origin || origin === activityOrigin(ACTIVITY_MAPPINGS.clientId)
+}
 export { discordAvatar, type Identity } from 'kithtown/worker/auth'
 
 export type AuthDeps = {

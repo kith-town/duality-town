@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'bun:test'
+import { activityOrigin } from 'kithtown/worker/auth'
+import { ACTIVITY_MAPPINGS } from '../../campaigns/activity/mappings'
 import { markActivity, serveRoot } from '../activity'
+import { sameOrigin } from '../auth/index'
 
 const PAGES: Record<string, string> = {
   '/': '<!doctype html><html lang="en"><body>home</body></html>',
@@ -37,5 +40,20 @@ describe('the root, for the Discord Activity', () => {
     expect(markActivity('<html><head></head></html>')).toBe(
       '<html data-activity><head></head></html>',
     )
+  })
+})
+
+describe("the site's routes, from the Activity's frame", () => {
+  const write = (origin: string) =>
+    new Request('https://duality.town/api/campaigns/x/', { method: 'PUT', headers: { origin } })
+
+  test("take the site's own pages and its Activity's frame", () => {
+    expect(sameOrigin(write('https://duality.town'))).toBe(true)
+    expect(sameOrigin(write(activityOrigin(ACTIVITY_MAPPINGS.clientId)))).toBe(true)
+  })
+
+  test("refuse any other site, another Activity's frame included", () => {
+    expect(sameOrigin(write('https://evil.example'))).toBe(false)
+    expect(sameOrigin(write('https://123456789012345678.discordsays.com'))).toBe(false)
   })
 })
