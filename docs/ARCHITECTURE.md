@@ -165,7 +165,8 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
 ## Design
 
 Style E "Hero's Sheet" from the design spec (project files `design/design-spec.md`): tokens in
-`apps/web/src/styles/global.css`, the split-d12 icon as `public/favicon.svg`, League Spartan as the
+`apps/web/src/styles/global.css`, the split-d12 mark as `public/logo.svg` (header, footer, link previews), the app icon (the same
+die in Kith.town's sign frame) as `public/favicon.svg`, League Spartan as the
 stand-in for Eveleth Clean, Montserrat and Merriweather from `@fontsource`. Domain icons are CSS
 masks (`.domain-icon`) recoloured with the `--domain-*` tokens.
 

@@ -12,27 +12,32 @@ const { chromium } = require('playwright')
 const PUBLIC = join(__dirname, '..', 'apps', 'web', 'public')
 const favicon = readFileSync(join(PUBLIC, 'favicon.svg'), 'utf8')
 
-/** The favicon's two colours and its die: the two polygons, as drawn on its 64-unit square. */
-const PLUM = '#2E2147'
-const GOLD = '#E8C36A'
-const die = favicon.match(/<polygon[^>]*\/>/g)
-if (die?.length !== 2) throw new Error('favicon.svg: expected the two polygons of the die')
+/**
+ * The favicon is the split die in Kith.town's sign frame (kith-town/kith-town `brand/README.md`,
+ * "kith-icon-frame-*"; Jrvs picked it on Dec 16): the plum and gold ground fills the frame only,
+ * transparent outside it. Its ground is the `dt-split` group, clipped to the frame's outline.
+ */
+const SPLIT = /<g clip-path="url\(#dt-ground\)" id="dt-split">(.*?)<\/g>/
+const split = favicon.match(SPLIT)
+if (!split) throw new Error('favicon.svg: expected the dt-split ground group')
 
 /**
- * The tile with square corners and no transparency, for platforms that cut their own shape.
- * `scale` shrinks the die about the centre: a maskable icon may be cropped to a circle of 40%
- * radius, and the die's own radius is 39% of the tile, so it is drawn smaller there.
+ * The icon with square corners and no transparency, for platforms that cut their own shape: the
+ * split ground runs to every edge. `scale` shrinks the frame and die about the centre: a maskable
+ * icon may be cropped to a circle of 40% radius, and the frame's corners reach 55% of the tile, so
+ * they are drawn at 72% there.
  */
-const fullBleed = (scale) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">` +
-  `<rect width="64" height="64" fill="${GOLD}"/><rect width="32" height="64" fill="${PLUM}"/>` +
-  `<g transform="translate(32 32) scale(${scale}) translate(-32 -32)">${die.join('')}</g></svg>`
+const fullBleed = (scale) => {
+  const [head, rest] = favicon.split(split[0])
+  const art = rest.replace('</svg>', '').trim()
+  return `${head}${split[1]}<g transform="translate(32 32) scale(${scale}) translate(-32 -32)">${art}</g></svg>`
+}
 
 const ICONS = [
   { file: 'icons/icon-192.png', size: 192, svg: favicon, transparent: true },
   { file: 'icons/icon-512.png', size: 512, svg: favicon, transparent: true },
   { file: 'icons/icon-maskable-512.png', size: 512, svg: fullBleed(0.72), transparent: false },
-  { file: 'apple-touch-icon.png', size: 180, svg: fullBleed(0.86), transparent: false },
+  { file: 'apple-touch-icon.png', size: 180, svg: fullBleed(1), transparent: false },
 ]
 
 async function main() {

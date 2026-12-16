@@ -53,6 +53,7 @@ export function strategyFor(request: RoutedRequest, origin: string): Strategy {
     path === '/search.json' ||
     path === '/manifest.webmanifest' ||
     path === '/favicon.svg' ||
+    path === '/logo.svg' ||
     path === '/apple-touch-icon.png' ||
     /^\/icons\/[^/]+\.png$/.test(path) ||
     /^\/domains\/[^/]+\.png$/.test(path)

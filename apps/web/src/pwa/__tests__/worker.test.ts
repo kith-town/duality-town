@@ -142,6 +142,7 @@ const SITE: Record<string, [string, string]> = {
   ),
   '/manifest.webmanifest': ['application/manifest+json', '{}'],
   '/favicon.svg': ['image/svg+xml', '<svg/>'],
+  '/logo.svg': ['image/svg+xml', '<svg/>'],
   '/apple-touch-icon.png': ['image/png', 'png'],
   '/icons/icon-192.png': ['image/png', 'png'],
   '/icons/icon-512.png': ['image/png', 'png'],

@@ -79,7 +79,7 @@ const FONTS = (): PreviewFont[] => [
 
 let logo: string | undefined
 const logoUri = () => {
-  logo ??= dataUri('image/svg+xml', publicFile('favicon.svg'))
+  logo ??= dataUri('image/svg+xml', publicFile('logo.svg'))
   return logo
 }
 
