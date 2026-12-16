@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test'
 import { handle } from '../commands'
-import { encode } from '../customId'
 import { button, customIds, slash, testSql, textOf, USER } from './helpers'
 
 const none = { sql: null }
@@ -92,7 +91,7 @@ describe('/duality lookup', () => {
       none,
     )
     expect(textOf(res)).toContain('Found in bo’s message')
-    expect(customIds(res)).toEqual([encode({ action: 'show', key: 'domain-cards/rune-ward' })])
+    expect(customIds(res)).toEqual(['show:domain-cards/rune-ward'])
     expect(textOf(await handle(button(customIds(res)[0] ?? ''), none))).toContain('## Rune Ward')
   })
 })

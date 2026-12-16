@@ -1,15 +1,23 @@
 /**
- * Button ids. A button carries everything its press needs, so the bot keeps no
- * state: a re-roll carries the request and its roller, a "Post to channel"
- * carries the result it posts. Discord caps an id at 100 characters; a button
- * whose id won't fit is left off (components.ts).
+ * Button ids, on the kit's scheme (`kithtown/bot` `customIds`): `<action>:<payload>`.
+ * A button carries everything its press needs, so the bot keeps no state: a
+ * re-roll carries the request and its roller, a "Post to channel" carries the
+ * result it posts. Discord caps an id at 100 characters; an id that won't fit
+ * comes back null and its button is left off.
  *
- * Posted buttons live forever. Never reuse a retired action name; add it to
- * RETIRED so an old button says so.
+ * The ids predate the kit and have no namespace; the kit reads them as written,
+ * so every button already posted still answers. Posted buttons live forever:
+ * never reuse a retired action name; list it in `retired` so an old button says so.
  */
+import { customIds, readInt } from 'kithtown/bot'
 import type { Advantage, DualityRequest, DualityResult } from './duality'
 import type { LootTable } from './reference'
 import { LOOT_TABLES } from './reference'
+
+const ids = customIds({
+  actions: ['roll', 'post', 'dice', 'dpost', 'loot', 'lpost', 'show'],
+  retired: [],
+})
 
 export type Press =
   | { action: 'roll'; owner: string; private: boolean; req: DualityRequest }
@@ -20,8 +28,6 @@ export type Press =
   | { action: 'lpost'; table: LootTable; rolls: number[] }
   | { action: 'show'; key: string }
 
-const RETIRED = new Set<string>()
-
 const adv = (a: Advantage) => (a === 'advantage' ? 'a' : a === 'disadvantage' ? 'd' : '-')
 const unadv = (s: string | undefined): Advantage =>
   s === 'a' ? 'advantage' : s === 'd' ? 'disadvantage' : null
@@ -29,16 +35,20 @@ const opt = (n: number | null) => (n === null ? '-' : String(n))
 const unopt = (s: string | undefined) => (s === undefined || s === '-' ? null : int(s))
 const flag = (b: boolean) => (b ? '1' : '0')
 
-function int(s: string | undefined): number | null {
-  if (s === undefined || !/^-?\d{1,6}$/.test(s)) return null
-  return Number(s)
+/** A number field, as the ids have always written them (at most six digits). */
+const int = (s: string | undefined): number | null =>
+  s !== undefined && /^-?\d{1,6}$/.test(s) ? readInt(s) : null
+
+/** A press's id, or null when it would pass Discord's cap: leave the button off. */
+export function encode(p: Press): string | null {
+  return ids.make(p.action, payloadOf(p))
 }
 
-export function encode(p: Press): string {
+/** The fields after the action, `:`-joined as the ids have always been. */
+function payloadOf(p: Press): string {
   switch (p.action) {
     case 'roll':
       return [
-        'roll',
         p.owner,
         flag(p.private),
         p.req.modifier,
@@ -47,20 +57,18 @@ export function encode(p: Press): string {
       ].join(':')
     case 'post': {
       const r = p.result
-      return ['post', r.hope, r.fear, r.die, r.modifier, adv(r.advantage), opt(r.difficulty)].join(
-        ':',
-      )
+      return [r.hope, r.fear, r.die, r.modifier, adv(r.advantage), opt(r.difficulty)].join(':')
     }
     case 'dice':
-      return ['dice', p.owner, flag(p.private), p.notation].join(':')
+      return [p.owner, flag(p.private), p.notation].join(':')
     case 'dpost':
-      return ['dpost', p.total, p.rolls.map((g) => g.join('.')).join('_'), p.notation].join(':')
+      return [p.total, p.rolls.map((g) => g.join('.')).join('_'), p.notation].join(':')
     case 'loot':
-      return ['loot', p.owner, flag(p.private), p.table, p.dice].join(':')
+      return [p.owner, flag(p.private), p.table, p.dice].join(':')
     case 'lpost':
-      return ['lpost', p.table, p.rolls.join('.')].join(':')
+      return [p.table, p.rolls.join('.')].join(':')
     case 'show':
-      return ['show', p.key].join(':')
+      return p.key
   }
 }
 
@@ -68,8 +76,12 @@ const isTable = (s: string | undefined): s is LootTable => LOOT_TABLES.some((t) 
 
 /** A pressed button's id, read back; a reason string when it can't be. */
 export function decode(id: string): Press | string {
-  const [action, ...f] = id.split(':')
-  if (!action || RETIRED.has(action)) return 'This button is no longer supported.'
+  const parsed = ids.parse(id)
+  // Without a namespace an unknown action reads as someone else's; this bot posts
+  // only its own buttons, so both are an old button.
+  if (parsed.kind !== 'press') return 'This button is no longer supported.'
+  const { action, payload } = parsed
+  const f = payload === '' ? [] : payload.split(':')
   const bad = 'This button can’t be read.'
   switch (action) {
     case 'roll': {
@@ -114,8 +126,6 @@ export function decode(id: string): Press | string {
       return { action, table: f[0], rolls }
     }
     case 'show':
-      return f.length ? { action, key: f.join(':') } : bad
-    default:
-      return 'This button is no longer supported.'
+      return payload ? { action, key: payload } : bad
   }
 }
