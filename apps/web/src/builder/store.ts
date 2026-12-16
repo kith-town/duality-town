@@ -124,30 +124,37 @@ export function deleteCharacter(id: string) {
 
 /**
  * ---- Routes, real paths under /build/ (`lib/router.ts`): /build/ (roster), /build/quick/,
- * /build/c/<id>/ (sheet), /build/c/<id>/build/<step>/, /build/c/<id>/level/,
- * /build/c/<id>/cards/ (print-and-play cards), /build/s/<token>/ (an old shared-sheet link).
+ * /build/c/<id>/ (sheet; /story/ and /log/ are its other pages), /build/c/<id>/build/<step>/, /build/c/<id>/level/,
+ * /build/c/<id>/cards/ (print-and-play cards), /build/s/<token>/ (an old shared-sheet link; its pages stay on the token).
  * A sheet's address is its link: anyone without the character opens it read-only. ----
  */
+
+/** A character sheet's pages, the same three on every Kith.town game site. */
+export type SheetPage = 'sheet' | 'story' | 'log'
 
 export type Route =
   | { view: 'roster' }
   | { view: 'quick' }
-  | { view: 'sheet'; id: string }
+  | { view: 'sheet'; id: string; page: SheetPage }
   | { view: 'build'; id: string; step: string | undefined }
   | { view: 'level'; id: string }
   | { view: 'cards'; id: string }
-  | { view: 'shared'; token: string }
+  | { view: 'shared'; token: string; page: SheetPage }
 
 export const BASE = '/build/'
 
+const sheetPage = (part: string | undefined): SheetPage =>
+  part === 'story' || part === 'log' ? part : 'sheet'
+
 export function parse(parts: string[]): Route {
   const [c, id, build, step] = parts
-  if (c === 's' && id) return { view: 'shared', token: id }
+  if (c === 's' && id) return { view: 'shared', token: id, page: sheetPage(build) }
   if (c === 'quick') return { view: 'quick' }
   if (c !== 'c' || !id) return { view: 'roster' }
   if (build === 'level') return { view: 'level', id }
   if (build === 'cards') return { view: 'cards', id }
-  return build === 'build' ? { view: 'build', id, step } : { view: 'sheet', id }
+  if (build === 'build') return { view: 'build', id, step }
+  return { view: 'sheet', id, page: sheetPage(build) }
 }
 
 let lastPath = ''
@@ -170,8 +177,11 @@ export const href = {
   roster: BASE,
   quick: `${BASE}quick/`,
   sheet: (id: string) => `${BASE}c/${id}/`,
+  /** The sheet's Story or Log page. */
+  sheetPage: (id: string, page: Exclude<SheetPage, 'sheet'>) => `${BASE}c/${id}/${page}/`,
   level: (id: string) => `${BASE}c/${id}/level/`,
   cards: (id: string) => `${BASE}c/${id}/cards/`,
-  shared: (token: string) => `${BASE}s/${token}/`,
+  shared: (token: string, page: SheetPage = 'sheet') =>
+    `${BASE}s/${token}/${page === 'sheet' ? '' : `${page}/`}`,
   build: (id: string, step?: string) => `${BASE}c/${id}/build/${step ? `${step}/` : ''}`,
 }

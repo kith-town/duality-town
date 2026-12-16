@@ -27,6 +27,7 @@ import {
   createCharacter,
   deleteCharacter,
   href,
+  type SheetPage,
   useCharacters,
   useRoute,
 } from './store'
@@ -45,11 +46,14 @@ export default function BuilderApp({
   // Read here, not in the roster, so a sheet opened by its link syncs too.
   const sync = useSyncStatus()
   if (route.view === 'roster') return <Roster characters={characters} sync={sync} />
-  if (route.view === 'shared') return <Shared token={route.token} />
+  if (route.view === 'shared') return <Shared token={route.token} page={route.page} />
   if (route.view === 'quick') return <QuickStart examples={examples} />
   const c = characters.find((x) => x.id === route.id)
   // Not this browser's: someone else's sheet, opened from its address, read-only.
-  if (!c) return <Shared key={route.id} id={route.id} />
+  if (!c)
+    return (
+      <Shared key={route.id} id={route.id} page={route.view === 'sheet' ? route.page : 'sheet'} />
+    )
   // Levelling up needs a finished level 1 character: send an unfinished one to its builder.
   if (route.view === 'level' && stepsDone(c) < REQUIRED_STEPS.length)
     return <Builder c={c} step={undefined} examples={examples} notes={notes} />
@@ -60,15 +64,15 @@ export default function BuilderApp({
   ) : (
     <>
       {c.campaign?.table && <SeatSync table={c.campaign.table} />}
-      <OwnSheet key={c.id} c={c} />
+      <OwnSheet key={c.id} c={c} page={route.view === 'sheet' ? route.page : 'sheet'} />
     </>
   )
 }
 
 /** The player's own sheet, with the party of the campaign it is assigned to. */
-function OwnSheet({ c }: { c: Character }) {
+function OwnSheet({ c, page }: { c: Character; page: SheetPage }) {
   const party = useParty(c.id)
-  return <Sheet c={c} party={party} />
+  return <Sheet c={c} party={party} page={page} />
 }
 
 const WHERE: Record<SyncStatus, string> = {

@@ -2,10 +2,11 @@ import { expect, type Page, test } from '@playwright/test'
 import { buildBard } from './_wizard'
 
 /**
- * The sheet as the paper character sheet lays it out: Damage & Health, Hope,
- * Experience, gold and the class feature on the left; weapons, armor and the
- * inventory on the right; a book of tabs for the rest. Each column is one
- * stack, so a change in one never moves a card in another.
+ * The sheet on the kit's shared layout: the name band with Sheet, Story and
+ * Log to its right, the traits row and the vitals row, then everything on the
+ * Sheet page at once: the left column (Hope feature, Experience, gold, class
+ * feature, features), the cards (loadout and vault, no sub-tabs) and the gear.
+ * Story and Log are pages of their own, with real addresses.
  */
 
 const box = async (page: Page, selector: string) => {
@@ -17,57 +18,54 @@ const box = async (page: Page, selector: string) => {
 async function openSheet(page: Page) {
   await buildBard(page)
   await page.locator('.wz-top').getByRole('link', { name: /sheet/i }).click()
-  await expect(page.locator('.sheet')).toBeVisible()
+  await expect(page.locator('st-sheet.sheet')).toBeVisible()
 }
 
-test('a wide screen has the paper sheet two columns, and the book changes without moving them', async ({
+test('a wide screen shows every column of the Sheet page side by side', async ({
   page,
   isMobile,
 }) => {
   test.skip(isMobile, 'columns side by side need a wide screen')
   await openSheet(page)
   const state = await box(page, '.scol-state')
-  const gear = await box(page, '#pane-gear')
-  const book = await box(page, '#pane-cards')
-  expect(state.x + state.width).toBeLessThanOrEqual(gear.x)
-  expect(gear.x + gear.width).toBeLessThanOrEqual(book.x)
-  // Gear is a column here, not a tab.
-  await expect(page.getByRole('tab', { name: 'Gear' })).toBeHidden()
-  // The left column holds the class feature, as on paper.
+  const cards = await box(page, '.scol-cards')
+  const gear = await box(page, '.scol-gear')
+  expect(state.x + state.width).toBeLessThanOrEqual(cards.x)
+  expect(cards.x + cards.width).toBeLessThanOrEqual(gear.x)
+  // No sub-tabs: features, loadout and vault are all on the page.
+  await expect(page.getByRole('tab')).toHaveCount(0)
+  await expect(page.locator('#pane-features')).toBeVisible()
+  await expect(page.locator('#deck-loadout')).toBeVisible()
+  await expect(page.locator('#deck-vault')).toBeVisible()
   await expect(
     page.locator('.scol-state').getByRole('heading', { name: /Class Feature/ }),
   ).toBeVisible()
 
   // Folding a domain card leaves the left column's last card where it was.
-  const last = '.scol-state > .pcard >> nth=-1'
+  const last = '.scol-state .pcard >> nth=-1'
   const before = await box(page, last)
   await page.locator('#deck-loadout .pcard-fold').first().click()
   expect(await box(page, last)).toEqual(before)
-
-  // Another section of the book: the weapons column stays as it is.
-  const weapons = await box(page, '#pane-gear')
-  await page.getByRole('tab', { name: 'Features' }).click()
-  await expect(page.locator('#pane-features')).toBeVisible()
-  await expect(page.locator('#pane-cards')).toBeHidden()
-  expect(await box(page, '#pane-gear')).toEqual(weapons)
-
-  // The vault takes the loadout's place and the columns beside it stay put.
-  await page.getByRole('tab', { name: 'Cards' }).click()
-  await page.getByRole('tab', { name: /^Vault/ }).click()
-  await expect(page.locator('#deck-vault')).toBeVisible()
-  await expect(page.locator('#deck-loadout')).toBeHidden()
-  expect(await box(page, '#pane-gear')).toEqual(weapons)
 })
 
-test('a phone shows one section at a time under the left column', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'the one-column sheet is the phone layout')
+test('Story and Log are pages of their own, right of the name', async ({ page }) => {
   await openSheet(page)
-  await expect(page.getByRole('tab', { name: 'Gear' })).toHaveAttribute('aria-selected', 'true')
-  await expect(page.locator('#pane-gear')).toBeVisible()
-  await expect(page.locator('#pane-cards')).toBeHidden()
-  await page.getByRole('tab', { name: 'Cards' }).click()
-  await expect(page.locator('#pane-cards')).toBeVisible()
-  await expect(page.locator('#pane-gear')).toBeHidden()
-  await page.getByRole('tab', { name: 'Story' }).click()
+  const pages = page.getByRole('navigation', { name: 'Sheet pages' })
+  await expect(pages.getByRole('link', { name: 'Sheet' })).toHaveAttribute('aria-current', 'page')
+  await pages.getByRole('link', { name: 'Story' }).click()
+  await expect(page).toHaveURL(/\/build\/c\/[^/]+\/story\/$/)
   await expect(page.getByRole('textbox', { name: 'Notes' })).toBeVisible()
+  await expect(page.locator('#deck-loadout')).toBeHidden()
+  await pages.getByRole('link', { name: 'Log' }).click()
+  await expect(page).toHaveURL(/\/build\/c\/[^/]+\/log\/$/)
+  await expect(page.getByRole('heading', { name: 'Level-ups' })).toBeVisible()
+  await pages.getByRole('link', { name: 'Sheet' }).click()
+  await expect(page.locator('#deck-loadout')).toBeVisible()
+})
+
+test('every roll button says Roll and its tooltip names the dice', async ({ page }) => {
+  await openSheet(page)
+  const roll = page.locator('.traits').getByRole('button', { name: /^Roll/ }).first()
+  await expect(roll).toHaveText('Roll')
+  await expect(roll).toHaveAttribute('title', /2d12/)
 })

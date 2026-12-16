@@ -68,7 +68,7 @@ export default function CampaignsApp() {
   if (route.view === 'list') return <List campaigns={campaigns} sync={sync} />
   if (route.view === 'table') return <TableView id={route.table} />
   if (route.view === 'tablePc')
-    return <TableSeatSheet table={route.table} account={route.account} />
+    return <TableSeatSheet table={route.table} account={route.account} page={route.page} />
   if (route.view === 'join') return <JoinView invite={route.invite} />
   const c = campaigns.find((x) => x.id === route.id)
   if (!c)
@@ -88,7 +88,7 @@ export default function CampaignsApp() {
         <Dashboard c={c} />
       </>
     )
-  if (route.view === 'pc') return <GmSeatSheet c={c} account={route.account} />
+  if (route.view === 'pc') return <GmSeatSheet c={c} account={route.account} page={route.page} />
   if (route.view === 'rules')
     return (
       <>

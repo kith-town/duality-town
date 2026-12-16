@@ -7,7 +7,7 @@ test('every control on a phone sheet is at least 40px to press', async ({ page, 
   test.skip(!isMobile, 'touch sizes apply to touch screens')
   await buildBard(page)
   await page.locator('.wz-top').getByRole('link', { name: /sheet/i }).click()
-  await expect(page.locator('.sheet')).toBeVisible()
+  await expect(page.locator('st-sheet.sheet')).toBeVisible()
   const small = await page.locator('main').evaluate((main) =>
     [...main.querySelectorAll<HTMLElement>('button, a, input, select, summary')]
       .filter((el) => {

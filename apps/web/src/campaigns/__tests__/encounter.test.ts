@@ -110,12 +110,20 @@ describe('routes', () => {
     expect(at('/campaigns/g/abc')).toEqual({ view: 'campaign', id: 'abc' })
     expect(at('/campaigns/g/abc/e/x1/')).toEqual({ view: 'encounter', id: 'abc', eid: 'x1' })
     expect(at('/campaigns/g/abc/e/x1/run/')).toEqual({ view: 'run', id: 'abc', eid: 'x1' })
-    expect(at('/campaigns/g/abc/pc/acct/')).toEqual({ view: 'pc', id: 'abc', account: 'acct' })
+    expect(at('/campaigns/g/abc/pc/acct/')).toEqual({
+      view: 'pc',
+      id: 'abc',
+      account: 'acct',
+      page: 'sheet',
+    })
+    expect(at('/campaigns/g/abc/pc/acct/story/')).toMatchObject({ view: 'pc', page: 'story' })
+    expect(at('/campaigns/t/t1/pc/acct/log/')).toMatchObject({ view: 'tablePc', page: 'log' })
     expect(at('/campaigns/t/t1/')).toEqual({ view: 'table', table: 't1' })
     expect(at('/campaigns/t/t1/pc/acct/')).toEqual({
       view: 'tablePc',
       table: 't1',
       account: 'acct',
+      page: 'sheet',
     })
     expect(at('/campaigns/join/inv/')).toEqual({ view: 'join', invite: 'inv' })
     for (const path of [href.campaign('a'), href.run('a', 'e'), href.rules('a'), href.table('t')])
