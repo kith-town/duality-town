@@ -1,0 +1,12 @@
+[
+  {
+    "title": "Reference",
+    "pages": [
+      { "path": "/", "label": "Home" },
+      { "path": "/classes/", "label": "Classes" },
+      { "path": "/classes/bard/", "label": "Bard" }
+    ]
+  },
+  { "title": "Build", "pages": [{ "path": "/build/", "label": "Builder" }] },
+  { "title": "Campaigns", "pages": [{ "path": "/campaigns/", "label": "Campaigns" }] }
+]
