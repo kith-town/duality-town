@@ -4,6 +4,7 @@
  * One store for the header, the builder and Campaigns.
  */
 
+import { inActivityFrame } from 'kithtown/worker/activity/browser'
 import type { SessionAnswer } from './paths'
 import { AUTH_PATHS, signInFor } from './paths'
 
@@ -20,18 +21,43 @@ function settle(next: SessionState): void {
   for (const listener of listeners) listener()
 }
 
-async function ask(): Promise<void> {
+/**
+ * Each ask's number, and the newest one answered: an answer older than one
+ * already settled is stale (`refreshSession`), but one whose newer ask never
+ * came back still counts.
+ */
+let asked = 0
+let answered = 0
+
+/** Asks once; false when the Worker could not be reached. */
+async function ask(): Promise<boolean> {
+  const mine = ++asked
   let res: Response
   try {
     res = await fetch(AUTH_PATHS.session, { credentials: 'same-origin', cache: 'no-store' })
   } catch {
-    return
+    return false
   }
-  if (res.ok) return settle({ status: 'signedIn', account: (await res.json()) as SessionAnswer })
+  if (res.ok) {
+    let account: SessionAnswer
+    try {
+      account = (await res.json()) as SessionAnswer
+    } catch {
+      // Not the Worker's answer (a proxy's page): as good as unreached.
+      return false
+    }
+    if (mine < answered) return true
+    answered = mine
+    settle({ status: 'signedIn', account })
+    return true
+  }
   await res.text().catch(() => '')
+  if (mine < answered) return true
+  answered = mine
   // 401 is the answer "nobody"; anything else (a static preview with no Worker,
   // a 5xx) is treated the same, since the site works signed out.
   settle({ status: 'signedOut' })
+  return true
 }
 
 function start(): void {
@@ -59,7 +85,23 @@ export function signInHref(): string {
 
 /** Off to sign in (with Kith on duality.town), and back to the page the press was on. */
 export function signIn(): void {
+  // In the Discord Activity's frame Discord signs the player in, and a page
+  // loaded into the frame would end the Activity (`campaigns/activity/`).
+  if (inActivityFrame(window.location.hostname)) return
   window.location.assign(signInHref())
+}
+
+/**
+ * Asks the Worker again who is signed in: after a sign-in that set the
+ * session cookie without a page load (the Discord Activity's).
+ */
+export async function refreshSession(): Promise<void> {
+  // A dropped network gets two more tries, a second apart: this ask is the one
+  // that sees the new session, so it must come back.
+  for (let tries = 0; tries < 3; tries++) {
+    if (await ask()) return
+    await new Promise((resolve) => setTimeout(resolve, 1000))
+  }
 }
 
 /** Ends the session; throws when the Worker could not. */

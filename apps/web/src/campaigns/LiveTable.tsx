@@ -12,11 +12,13 @@
  */
 
 import { Button } from 'kithtown/ui/react/button'
+import { inActivityFrame } from 'kithtown/worker/activity/browser'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { type Character, derive } from '../builder/character'
 import { seatCharacters } from '../builder/party'
 import { useCharacters } from '../builder/store'
 import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
+import { navigate } from '../lib/router'
 import { stamp } from '../table/seat'
 import { sendTo, useTable } from '../table/socket'
 import {
@@ -390,9 +392,10 @@ export function JoinView({ invite }: { invite: string }) {
     joinTable(invite)
       .then((t) => {
         if (gone) return
-        window.location.replace(
-          t.role === 'gm' && t.campaignId ? href.campaign(t.campaignId) : href.table(t.id),
-        )
+        const to = t.role === 'gm' && t.campaignId ? href.campaign(t.campaignId) : href.table(t.id)
+        // In the Discord Activity a page load would end it: the app moves instead.
+        if (inActivityFrame(window.location.hostname)) navigate(to, true)
+        else window.location.replace(to)
       })
       .catch((e) => !gone && setError((e as Error).message))
     return () => {
