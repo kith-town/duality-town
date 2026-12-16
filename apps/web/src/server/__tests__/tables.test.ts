@@ -192,6 +192,9 @@ describe('live tables', () => {
     expect(asked).toEqual([
       { method: 'PUT', path: '/v1/campaigns/k1/seat', viewer: RILEY.discordId },
     ])
+    // Seated already, opening the link again: nothing sent.
+    await call(RILEY, 'POST', 'join/', { invite: t.invite })
+    expect(asked).toHaveLength(1)
     // A later table of the GM's linked to it too: Kith reads the first, so nothing is sent.
     const later = await open('camp2')
     sql.sqlite

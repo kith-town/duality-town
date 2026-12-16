@@ -316,10 +316,13 @@ async function join(
     me.accountId,
   )
   await rooms(row.id).seat({ accountId: me.accountId, name: nameOf(me) })
-  // After the answer where the request can keep it alive; Kith calls back here to check the seat.
-  const seating = seatOnKith(kith, sql, me, row)
-  if (waitUntil) waitUntil(seating)
-  else await seating
+  // A new player only, after the answer where the request can keep it alive (Kith calls back
+  // here to check the seat). Somebody seated already, opening the link again, sends nothing.
+  if (!seated) {
+    const seating = seatOnKith(kith, sql, me, row)
+    if (waitUntil) waitUntil(seating)
+    else await seating
+  }
   return json(info(row, me.accountId))
 }
 
