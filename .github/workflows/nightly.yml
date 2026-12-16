@@ -1,0 +1,28 @@
+# The end-to-end suite once a day on main, so a change outside the repo (a
+# browser, a dependency, the platform) shows up even on a quiet week. While it
+# fails, one `nightly-failure` issue stays open. The shared Nightly from
+# https://github.com/jrvs-works/ci.
+name: Nightly
+
+on:
+  schedule:
+    - cron: '0 7 * * *' # 07:00 UTC daily
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    permissions:
+      contents: read
+      issues: write
+    uses: jrvs-works/ci/.github/workflows/nightly.yml@v1
+    with:
+      # Builds the site, then runs every spec on desktop and phone.
+      run: bun run e2e
+      playwright: true
+      artifact-path: apps/web/test-results/
