@@ -62,6 +62,8 @@ type Meta = {
   gm: Person
   /** Sessions the GM has started at this table. */
   session: number
+  /** The highest `triggered` posted to Discord per countdown id (`takeMoments`), so none posts twice. */
+  posted: Record<string, number>
 }
 
 /** What `apply` did with a message: changed the table, or refused it. */
@@ -91,6 +93,11 @@ export class TableLogic {
       key,
       JSON.stringify(value),
     )
+  }
+
+  /** The table's id, once the GM has opened it. */
+  tableId(): string | null {
+    return this.get('id') ?? null
   }
 
   /** Whether the GM has opened this table and not closed it. */
@@ -231,6 +238,30 @@ export class TableLogic {
     else if (m.type === 'session') this.set('session', (this.get('session') ?? 0) + 1)
     else this.set('countdowns', m.countdowns)
     return 'changed'
+  }
+
+  /**
+   * What a GM's message marks for the campaign's Discord channel
+   * (`./moments.ts`), taken before it is applied: a session started, a
+   * countdown triggered. Plain words, one line each; nothing for anything else
+   * (Fear, names, rules and characters change too often to post).
+   *
+   * A session is not numbered: the campaign's own log numbers them, not the
+   * room. A trigger posts once: the room remembers the highest it posted per
+   * countdown, so a stale browser putting an older count back, then the newer
+   * one again, posts nothing new.
+   */
+  takeMoments(accountId: string, m: ClientMessage): string[] {
+    if (this.roleOf(accountId) !== 'gm') return []
+    if (m.type === 'session') return ['A session started']
+    if (m.type !== 'countdowns') return []
+    const posted = { ...(this.get('posted') ?? {}) }
+    for (const c of this.get('countdowns') ?? [])
+      posted[c.id] = Math.max(posted[c.id] ?? 0, c.triggered)
+    const fired = m.countdowns.filter((c) => c.id in posted && c.triggered > (posted[c.id] ?? 0))
+    for (const c of m.countdowns) posted[c.id] = Math.max(posted[c.id] ?? 0, c.triggered)
+    this.set('posted', posted)
+    return fired.map((c) => `Countdown triggered: ${c.name}`)
   }
 
   /** The table as `you` sees it, with `online` the accounts that have a socket open. */

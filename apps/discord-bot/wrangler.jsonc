@@ -4,7 +4,7 @@
   // Interactions Endpoint URL points at this Worker's workers.dev address.
   // Deployed by tools/workers-builds.ts `deploy`, after the site.
   "name": "duality-discord-bot",
-  "main": "src/worker.ts",
+  "main": "src/index.ts",
   "workers_dev": true,
   // No `nodejs_compat`: nothing here needs Node, and the shim would hide a Node-only import.
   "compatibility_date": "2026-07-13",

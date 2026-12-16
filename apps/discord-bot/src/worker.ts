@@ -28,6 +28,8 @@ export type Env = {
   DISCORD_PUBLIC_KEY: string
   /** duality.town's `BotGateway` (store.ts): every account, sheet and binding the bot reads or writes. */
   SITE?: BotStore
+  /** The bot token, a secret: only the relay posts with it (`./relay.ts`). Unset, nothing posts. */
+  DISCORD_TOKEN?: string
 }
 
 /** One log line per interaction, so usage can be counted per command; never who. */
@@ -48,6 +50,7 @@ export default {
         applicationId: Boolean(env.DISCORD_APPLICATION_ID),
         publicKey: Boolean(env.DISCORD_PUBLIC_KEY),
         site: Boolean(env.SITE),
+        token: Boolean(env.DISCORD_TOKEN),
       }
       const ok = configured.applicationId && configured.publicKey
       return Response.json({ ok, configured }, { status: ok ? 200 : 503 })

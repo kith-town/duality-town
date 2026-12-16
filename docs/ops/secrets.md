@@ -63,3 +63,10 @@ Cloudflare token: roll it in the Cloudflare dashboard, paste the new value into
 the `cloudflare` item. The deploy's token is `CLOUDFLARE_API_TOKEN` in the `kith-town-ci`
 1Password Environment, shared by every JRVS.works site; the repo's
 `OP_SERVICE_ACCOUNT_TOKEN` is the `kith-town-ci` service account's.
+
+The bot's token (`DISCORD_TOKEN`) lives on the bot's Worker, `duality-discord-bot`. Only its relay
+uses it (`apps/discord-bot/src/relay.ts`), to post a live table's moments to the campaign's bound
+channel; every other reply goes back in an interaction's response. It is the Discord application
+"Duality.town"'s bot token (Developer Portal → Bot → Reset Token). Set it with
+`bunx wrangler secret put DISCORD_TOKEN --name duality-discord-bot` and keep it in the `JrvsWorks`
+vault. Without it the relay answers that posting is not set up, and nothing posts.

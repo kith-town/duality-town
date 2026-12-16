@@ -1,4 +1,5 @@
 /** The Worker's bindings and secrets (`wrangler.jsonc`), as the server routes read them. */
+import type { RelayBinding } from 'kithtown/bot/relay'
 import type { KithBinding } from 'kithtown/client'
 import type { RateLimiter } from 'kithtown/worker/errors'
 import type { UsageDataset } from 'kithtown/worker/usage'
@@ -34,4 +35,9 @@ export type Env = {
    * Kith table a live table is linked to. Unset, no table shows one.
    */
   KITH?: KithBinding
+  /**
+   * This site's bot (`wrangler.jsonc`, its `Relay` entrypoint): a live table's
+   * moments to its campaign's bound channel (`table/moments.ts`). Unset, nothing posts.
+   */
+  BOT?: RelayBinding
 }

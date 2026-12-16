@@ -23,6 +23,8 @@ import {
   storageSql,
 } from 'kithtown/worker/rooms'
 import { CLOSED, readClientMessage, TABLE_PROTOCOL } from '../../table/protocol'
+import { d1Sql } from '../db'
+import { type MomentsEnv, postMoments } from './moments'
 import { type Person, TableLogic, type TableRoomApi } from './room'
 
 type Socket = WebSocket
@@ -31,8 +33,11 @@ export class TableRoom extends DurableObject implements TableRoomApi {
   private logic: TableLogic
   private readonly hub: RoomHub<Socket>
 
+  private readonly momentsEnv: MomentsEnv
+
   constructor(ctx: DurableObjectState, env: unknown) {
     super(ctx, env as never)
+    this.momentsEnv = env as MomentsEnv
     this.hub = new RoomHub(ctx)
     this.logic = new TableLogic(storageSql(ctx.storage))
     // A keep-alive the room answers without waking from hibernation.
@@ -45,8 +50,10 @@ export class TableRoom extends DurableObject implements TableRoomApi {
   }
 
   seat(player: Person): void {
+    const arriving = this.logic.isOpen() && this.logic.roleOf(player.accountId) === null
     this.logic.seat(player, Date.now())
     this.broadcast()
+    if (arriving) this.post([`${player.name} sat down at the table`])
   }
 
   /**
@@ -107,11 +114,22 @@ export class TableRoom extends DurableObject implements TableRoomApi {
       sendQuietly(ws, JSON.stringify({ type: 'refused', reason: 'Not understood' }))
       return
     }
+    const moments = this.logic.takeMoments(account, message)
     if (this.logic.apply(account, message) === 'refused') {
       sendQuietly(ws, JSON.stringify({ type: 'refused', reason: 'Not yours to change' }))
       return
     }
     this.broadcast()
+    this.post(moments)
+  }
+
+  /** Moments to the campaign's bound channel, after the table has them; never holds the room up. */
+  private post(lines: string[]): void {
+    const tableId = this.logic.tableId()
+    if (lines.length === 0 || tableId === null || !this.momentsEnv.SHARED) return
+    this.ctx.waitUntil(
+      postMoments(d1Sql(this.momentsEnv.SHARED), this.momentsEnv.BOT, tableId, lines),
+    )
   }
 
   override webSocketClose(ws: Socket, code: number): void {
