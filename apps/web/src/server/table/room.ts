@@ -93,6 +93,11 @@ export class TableLogic {
     )
   }
 
+  /** The table's id, once the GM has opened it. */
+  tableId(): string | null {
+    return this.get('id') ?? null
+  }
+
   /** Whether the GM has opened this table and not closed it. */
   isOpen(): boolean {
     return this.get('gm') !== undefined
@@ -231,6 +236,22 @@ export class TableLogic {
     else if (m.type === 'session') this.set('session', (this.get('session') ?? 0) + 1)
     else this.set('countdowns', m.countdowns)
     return 'changed'
+  }
+
+  /**
+   * What a GM's message would mark for the campaign's Discord channel
+   * (`./moments.ts`), read before it is applied: a session started, a
+   * countdown triggered. Plain words, one line each; nothing for anything else
+   * (Fear, names, rules and characters change too often to post).
+   */
+  momentsOf(accountId: string, m: ClientMessage): string[] {
+    if (this.roleOf(accountId) !== 'gm') return []
+    if (m.type === 'session') return [`Session ${(this.get('session') ?? 0) + 1} started`]
+    if (m.type !== 'countdowns') return []
+    const before = new Map((this.get('countdowns') ?? []).map((c) => [c.id, c.triggered]))
+    return m.countdowns
+      .filter((c) => c.triggered > (before.get(c.id) ?? c.triggered))
+      .map((c) => `Countdown triggered: ${c.name}`)
   }
 
   /** The table as `you` sees it, with `online` the accounts that have a socket open. */

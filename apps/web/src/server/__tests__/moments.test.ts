@@ -1,0 +1,132 @@
+import { Database } from 'bun:sqlite'
+import { describe, expect, it } from 'bun:test'
+import type { RelayBinding } from 'kithtown/bot/relay'
+import type { Countdown } from '../../campaigns/encounter'
+import { momentsChannel, postMoments } from '../table/moments'
+import { type RoomSql, TableLogic } from '../table/room'
+import { testSql } from './db'
+
+/** A live table's moments, for its campaign's bound channel (`src/server/table/moments.ts`). */
+
+const roomSql = (): RoomSql => {
+  const db = new Database(':memory:')
+  return {
+    exec: (q, ...b) => db.query(q).all(...b) as never[],
+    transaction: (fn) => db.transaction(fn)(),
+  }
+}
+
+const clock: Countdown = {
+  id: 'cd1',
+  name: 'The bridge burns',
+  kind: 'standard',
+  start: 2,
+  value: 1,
+  loop: false,
+  triggered: 0,
+}
+
+function opened(): TableLogic {
+  const room = new TableLogic(roomSql())
+  room.open({
+    id: 't1',
+    gm: { accountId: 'gm', name: 'Morgan' },
+    name: 'Marlowe',
+    fear: 0,
+    countdowns: [clock],
+  })
+  room.seat({ accountId: 'rae', name: 'Rae' }, 1)
+  return room
+}
+
+describe('a table room’s moments', () => {
+  it('a session started, numbered', () => {
+    const room = opened()
+    expect(room.momentsOf('gm', { type: 'session' })).toEqual(['Session 1 started'])
+    room.apply('gm', { type: 'session' })
+    expect(room.momentsOf('gm', { type: 'session' })).toEqual(['Session 2 started'])
+  })
+
+  it('a countdown that triggered, and nothing for one that only ticked', () => {
+    const room = opened()
+    const ticked = { ...clock, value: 0 }
+    expect(room.momentsOf('gm', { type: 'countdowns', countdowns: [ticked] })).toEqual([])
+    const fired = { ...clock, value: 0, triggered: 1 }
+    expect(room.momentsOf('gm', { type: 'countdowns', countdowns: [fired] })).toEqual([
+      'Countdown triggered: The bridge burns',
+    ])
+    const fresh = { ...clock, id: 'cd2', triggered: 3 }
+    expect(room.momentsOf('gm', { type: 'countdowns', countdowns: [fresh] })).toEqual([])
+  })
+
+  it('nothing for Fear, or for a player', () => {
+    const room = opened()
+    expect(room.momentsOf('gm', { type: 'fear', fear: 3 })).toEqual([])
+    expect(room.momentsOf('rae', { type: 'session' })).toEqual([])
+  })
+})
+
+describe('posting moments', () => {
+  const bound = () => {
+    const sql = testSql()
+    sql.sqlite
+      .query(
+        `insert into accounts (account_id, discord_id, created_at, updated_at) values ('gm', '1', 0, 0)`,
+      )
+      .run()
+    sql.sqlite
+      .query(
+        `insert into live_tables (id, owner_id, campaign_id, invite, created_at)
+         values ('t1', 'gm', 'camp', 'inv', 0)`,
+      )
+      .run()
+    return sql
+  }
+  const bind = (sql: ReturnType<typeof testSql>, channel: string, at: number) =>
+    sql.sqlite
+      .query(
+        `insert into discord_channels (channel_id, account_id, campaign_id, created_at)
+         values (?, 'gm', 'camp', ?)`,
+      )
+      .run(channel, at)
+
+  it('finds the campaign’s latest bound channel, or none', async () => {
+    const sql = bound()
+    expect(await momentsChannel(sql, 't1')).toBeNull()
+    bind(sql, '111', 1)
+    bind(sql, '222', 2)
+    expect(await momentsChannel(sql, 't1')).toBe('222')
+  })
+
+  it('sends the lines to the bot’s relay', async () => {
+    const sql = bound()
+    bind(sql, '111', 1)
+    const sent: { url: string; body: unknown }[] = []
+    const bot: RelayBinding = {
+      fetch: async (url, init) => {
+        sent.push({ url, body: JSON.parse(String(init?.body)) })
+        return Response.json({ ok: true, messageId: 'm1' })
+      },
+    }
+    await postMoments(sql, bot, 't1', ['Session 1 started'])
+    expect(sent).toEqual([
+      {
+        url: 'https://relay/relay/post-events',
+        body: { channelId: '111', lines: ['Session 1 started'] },
+      },
+    ])
+  })
+
+  it('posts nothing with no channel bound', async () => {
+    const sql = bound()
+    let called = false
+    const bot: RelayBinding = {
+      fetch: async () => {
+        called = true
+        return Response.json({ ok: true, messageId: 'm1' })
+      },
+    }
+    await postMoments(sql, bot, 't1', ['x'])
+    expect(called).toBe(false)
+  })
+})

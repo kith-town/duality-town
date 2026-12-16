@@ -97,13 +97,18 @@
   // to, read as whoever is looking, and a player's answer to its next session.
   // Kith names this site (`props.site`) in its allowlist. Unbound, a table
   // plays on without it.
+  // BOT: this site's own bot (the `duality-discord-bot` Worker's `Relay`
+  // entrypoint, apps/discord-bot/src/relay.ts): a live table's moments posted
+  // to its campaign's bound channel (src/server/table/moments.ts). Unbound,
+  // nothing posts.
   "services": [
     {
       "binding": "KITH",
       "service": "kith",
       "entrypoint": "KithGateway",
       "props": { "site": "duality-town" }
-    }
+    },
+    { "binding": "BOT", "service": "duality-discord-bot", "entrypoint": "Relay" }
   ],
 
   // The live tables' rooms (docs/adr/004-live-table.md, src/server/table/),
