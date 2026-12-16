@@ -1,6 +1,7 @@
 /**
  * Print and share, from the sheet: print the sheet (marks as they stand, or
- * blank for pencil), open the print-and-play cards, and copy the sheet's link.
+ * blank for pencil), open the print-and-play cards, and who can read the sheet
+ * by its link (the kit's `st-share`, drawn in Duality Town's look by `.dt-share`).
  *
  * The link is the sheet's own address, `/build/c/<id>/`: anyone else who opens
  * it reads the copy saved in the player's account, read-only and without
@@ -10,10 +11,21 @@
  */
 
 import { Button } from 'kithtown/ui/react/button'
+import type { ShareChoice } from 'kithtown/ui/react/share'
+import { Share } from 'kithtown/ui/react/share'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
 import type { Character } from './character'
 import { href, updateCharacter } from './store'
+
+/**
+ * Who can read the sheet (the kit's `st-share`): public by its address unless
+ * the player makes it Private. No special share link: the address is the link.
+ */
+const CHOICES: readonly ShareChoice[] = [
+  { value: 'link', label: 'Anyone with the link', description: 'Read-only, without your notes' },
+  { value: 'private', label: 'Private', description: 'Only you can open this sheet' },
+]
 
 /** The address someone else opens to read this sheet: the sheet's own. */
 export const sheetUrl = (id: string) => `${window.location.origin}${href.sheet(id)}`
@@ -35,9 +47,7 @@ export function ShareDialog({ c, close }: { c: Character; close: () => void }) {
   useEffect(() => dialog.current?.showModal(), [])
   const session = useSyncExternalStore(subscribeSession, sessionState, sessionState)
   const signedIn = session.status === 'signedIn'
-  const [error, setError] = useState<string | null>(null)
   const [blank, setBlank] = useState(true)
-  const [copied, setCopied] = useState(false)
 
   const setPrivate = (hide: boolean) =>
     updateCharacter(c.id, (x) => {
@@ -45,15 +55,6 @@ export function ShareDialog({ c, close }: { c: Character; close: () => void }) {
       return hide ? { ...rest, private: true } : rest
     })
   const url = sheetUrl(c.id)
-  const copy = async (url: string) => {
-    try {
-      await navigator.clipboard.writeText(url)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      setError('Copying is blocked here: select the link and copy it.')
-    }
-  }
 
   return (
     <dialog className="rest share" ref={dialog} onClose={close} aria-labelledby="share-title">
@@ -90,55 +91,43 @@ export function ShareDialog({ c, close }: { c: Character; close: () => void }) {
           </a>
         </div>
 
-        <p className="rest-sub">Link</p>
-        <div className="share-row">
-          <input
-            className="share-url"
-            readOnly
-            value={url}
-            aria-label="This sheet's link"
-            onFocus={(e) => e.currentTarget.select()}
-          />
-          <Button native>
-            <button type="button" className="btn" onClick={() => copy(url)}>
-              {copied ? 'Copied' : 'Copy'}
-            </button>
-          </Button>
-        </div>
-        <label className="share-check">
-          <input
-            type="checkbox"
-            checked={c.private === true}
-            onChange={(e) => setPrivate(e.target.checked)}
-          />
-          Private: only you can open this sheet
-        </label>
-        {c.private ? (
-          <p className="hint">
-            Anyone else who opens the link sees nothing. Your campaign's GM and party still see the
-            character at the table.
-          </p>
-        ) : signedIn ? (
-          <p className="hint">
-            It is this page's address. Anyone who opens it reads the sheet as you play it, without
-            your notes, and cannot change it. Pasted in Discord, it shows the character's name,
-            class and artwork.
-          </p>
-        ) : (
-          <p className="hint">
-            Others can open it once the sheet is saved to your account.{' '}
-            <Button native>
-              <button type="button" className="linkish" onClick={signIn}>
-                Sign in with Discord
-              </button>
-            </Button>
-          </p>
-        )}
-        {error && (
-          <p className="notice" role="alert">
-            {error}
-          </p>
-        )}
+        <Share
+          className="dt-share"
+          name={`share-${c.id}`}
+          legend="Link"
+          value={c.private === true ? 'private' : 'link'}
+          choices={CHOICES}
+          url={url}
+          urlLabel="This sheet's link"
+          copyLabel="Copy this sheet's link"
+          onStChange={(event) => {
+            // The store holds the answer: the element shows it once it is saved.
+            event.preventDefault()
+            setPrivate(event.detail.value === 'private')
+          }}
+        >
+          {c.private ? (
+            <p className="hint">
+              Anyone else who opens the link sees nothing. Your campaign's GM and party still see
+              the character at the table.
+            </p>
+          ) : signedIn ? (
+            <p className="hint">
+              It is this page's address. Anyone who opens it reads the sheet as you play it, without
+              your notes, and cannot change it. Pasted in Discord, it shows the character's name,
+              class and artwork.
+            </p>
+          ) : (
+            <p className="hint">
+              Others can open it once the sheet is saved to your account.{' '}
+              <Button native>
+                <button type="button" className="linkish" onClick={signIn}>
+                  Sign in with Discord
+                </button>
+              </Button>
+            </p>
+          )}
+        </Share>
       </div>
     </dialog>
   )
