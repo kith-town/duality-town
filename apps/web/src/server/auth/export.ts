@@ -93,10 +93,7 @@ export async function exportSavedRows(
         accountId,
       ),
       sql.all<{ table_id: string; kith_campaign_id: string; answered_at: number }>(
-        `select table_id, kith_campaign_id, answered_at from kith_seat_asks
-         where account_id = ? or table_id in (select id from live_tables where owner_id = ?)
-         order by table_id, kith_campaign_id`,
-        accountId,
+        'select table_id, kith_campaign_id, answered_at from kith_seat_asks where account_id = ? order by table_id, kith_campaign_id',
         accountId,
       ),
     ])

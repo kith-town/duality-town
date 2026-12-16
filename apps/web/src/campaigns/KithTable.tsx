@@ -87,9 +87,19 @@ function useKith(id: string) {
  */
 export function KithPanel({ id }: { id: string }) {
   const [side, setSide] = useKith(id)
-  return side && 'table' in side && side.table ? (
-    <KithCard id={id} table={side.table} onSide={setSide} />
-  ) : null
+  if (!side || !('table' in side)) return null
+  // Hidden by the GM: the section goes, the stop sign never does.
+  if (side.hidden) return <HiddenStopSign id={id} />
+  return side.table ? <KithCard id={id} table={side.table} onSide={setSide} /> : null
+}
+
+/** The stop sign alone, where the GM hid the Kith.town section: a safety tool stays. */
+function HiddenStopSign({ id }: { id: string }) {
+  return (
+    <div className="live-kith">
+      <StopSign id={id} name={null} />
+    </div>
+  )
 }
 
 function KithCard({
@@ -152,7 +162,7 @@ function KithCard({
  * tells whoever runs the table it was you. It asks once, so a stray tap sends
  * nothing.
  */
-function StopSign({ id, name }: { id: string; name: string }) {
+function StopSign({ id, name }: { id: string; name: string | null }) {
   const [asking, setAsking] = useState(false)
   const [busy, setBusy] = useState(false)
   const [said, setSaid] = useState<{ ok: boolean; text: string } | null>(null)
@@ -196,7 +206,7 @@ function StopSign({ id, name }: { id: string; name: string }) {
       <Confirm
         open={asking}
         heading="Press the stop sign?"
-        message={`Kith.town posts an alert in ${name}’s Discord without your name, and tells whoever runs the table it was you. You don’t have to say why.`}
+        message={`Kith.town posts an alert in ${name === null ? 'the table' : name}’s Discord without your name, and tells whoever runs the table it was you. You don’t have to say why.`}
         confirmLabel="Yes, send it"
         cancelLabel="Not now"
         danger
@@ -266,8 +276,9 @@ export function KithLink({ info }: { info: TableInfo }) {
         <>
           <p className="live-line">
             You hid the Kith.town section, for everyone at this table. Kith.town still keeps its
-            schedule and recaps.
+            schedule and recaps, and the stop sign stays.
           </p>
+          <StopSign id={info.id} name={info.name} />
           {toggle(false)}
         </>
       ) : (
