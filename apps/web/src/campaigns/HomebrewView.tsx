@@ -150,10 +150,9 @@ export default function HomebrewView({
   const adv = c.homebrew.adversaries.find((a) => a.slug === slug)
   const env = c.homebrew.environments.find((e) => e.slug === slug)
   const backEncounter = back ? c.encounters.find((e) => e.id === back) : undefined
-  const backHref = backEncounter ? href.encounter(c.id, backEncounter.id) : href.campaign(c.id)
-  const backLabel = backEncounter
-    ? `Back to ${backEncounter.name || 'the encounter'}`
-    : 'Back to the campaign'
+  const [backHref, backLabel] = backEncounter
+    ? [href.encounter(c.id, backEncounter.id), `Back to ${backEncounter.name || 'the encounter'}`]
+    : [href.campaignTab(c.id, 'table'), 'Back to the campaign']
 
   if (!adv && !env)
     return (

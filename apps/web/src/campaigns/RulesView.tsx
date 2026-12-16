@@ -81,7 +81,7 @@ export default function RulesView({ c }: { c: Campaign }) {
       <header className="camp-bar">
         <a
           className="camp-back"
-          href={href.campaign(c.id)}
+          href={href.campaignTab(c.id, 'table')}
           aria-label={`Back to ${c.name || 'the campaign'}`}
         >
           ‹
