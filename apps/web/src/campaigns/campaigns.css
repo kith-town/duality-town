@@ -1497,6 +1497,11 @@ st-campaign.camp-dash::part(tabs) {
 .seat-sheet .shared-note {
   margin: 0;
 }
+/* A seat's note and suggestions, under the band (Sheet's `table.notice`). */
+.seat-notice {
+  display: grid;
+  gap: 0.5rem;
+}
 /* Who plays a seat's sheet, a line on the plum band (Sheet's `table.line`). */
 .sheet-seat {
   display: inline-flex;

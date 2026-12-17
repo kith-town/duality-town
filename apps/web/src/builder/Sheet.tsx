@@ -94,8 +94,8 @@ export type AtTable = {
   line: ReactNode
   /** Beside Print: the owner's way into the Builder. */
   actions?: ReactNode
-  /** The top of the At the table rail: what this viewer may do at the table. */
-  rail?: ReactNode
+  /** Under the band on every page: who may change it, and the GM's suggestions. */
+  notice?: ReactNode
 }
 
 /** What a mark changes. Undo puts these back and leaves notes and folded cards alone. */
@@ -146,7 +146,7 @@ export default function Sheet({
   page?: SheetPage
   /** Each page's address: the Builder's by default, a campaign's for a seat's sheet. */
   at?: (p: SheetPage) => string
-  /** A seat's sheet in a campaign: its back link, player, actions and rail. */
+  /** A seat's sheet in a campaign: its back link, player, actions and notice. */
   table?: AtTable | null
 }) {
   const d = derive(c)
@@ -331,6 +331,11 @@ export default function Sheet({
           </span>
         )}
 
+        {table?.notice && (
+          <div slot="stats" className="seat-notice">
+            {table.notice}
+          </div>
+        )}
         {!ready && !readOnly && (
           <p slot="stats" className="notice">
             This character is not finished: {done} of {REQUIRED_STEPS.length} steps done.{' '}
@@ -1179,9 +1184,8 @@ export default function Sheet({
           </div>
         </SheetColumns>
         {/* At the table: who you play with and the campaign's rules, beside the sheet. */}
-        {page === 'sheet' && (party || rules || table?.rail) && (
+        {page === 'sheet' && (party || rules) && (
           <div slot="rail" className="sheet-rail">
-            {table?.rail}
             {party && <PartyPane party={party} />}
             {rules && (
               <fieldset className="ro-lock" disabled={readOnly}>

@@ -179,7 +179,7 @@ function SeatSheet({
               Edit in the Builder
             </a>
           ) : undefined,
-          rail: (
+          notice: (
             <>
               <p className="shared-note">
                 {own
