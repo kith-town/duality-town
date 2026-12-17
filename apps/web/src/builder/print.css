@@ -266,7 +266,10 @@ dialog.share .rest-sub:not(:first-child) {
   .print-blank .sheet :is(.vitals-row, .hope-sec, .scol-state) :is(.box-label, .vr-label) b {
     visibility: hidden;
   }
-  .print-blank .sheet :is(.vitals-row, .hope-sec, .scol-state) .mark.on,
+  .print-blank .sheet .gold .stat-label b {
+    visibility: hidden;
+  }
+  .print-blank .sheet :is(.vitals-row, .hope-sec, .scol-state, .gold) .mark.on,
   .print-blank .sheet .quickbar .mark.on {
     fill: #fff;
   }
