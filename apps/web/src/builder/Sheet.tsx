@@ -5,15 +5,11 @@
  * Hope, then what you mark in a fight (Evasion, Hit Points with the damage
  * thresholds beside them, Stress, Armor Slots, Undo and Roll).
  *
- * The Sheet page shows everything you play with at once, with no tabs inside
- * it: Hope feature, Experience, conditions and every feature card in one
- * column; the loadout and the vault in the next; weapons, armor, inventory and
- * gold in the last. Every column is one stack, so nothing in one moves a card
- * in another. Beside them, the campaign's rules.
- *
- * The player's own sheet and a seat's sheet in a campaign are this one layout:
- * the campaign's adds the Party, first beside the columns, and nothing else
- * moves. Story (projects, background,
+ * The Sheet page shows everything you play with at once, with no tabs: Hope
+ * feature, Experience, conditions and every feature card; the loadout and the
+ * vault; weapons, armor, inventory and gold. Each column one stack. Beside them
+ * the campaign's rules, and on a seat's sheet in a campaign the Party: the one
+ * thing it adds to the player's own. Story (projects, background,
  * connections, notes) and Log (level-ups, this session's rolls) are pages of
  * their own, each a real address. A card here is the same object as on its
  * reference page: same strip, same badges, same link.
@@ -155,8 +151,6 @@ export default function Sheet({
 }) {
   const d = derive(c)
   const rules = hasRulesPanel(c)
-  /** The Party: only on a campaign's sheet, the one thing it has that the player's own does not. */
-  const partyPane = table ? party : null
   const [undo, setUndo] = useState<Marks | null>(null)
   /** What the dice tray has been asked to roll. */
   const [ask, setAsk] = useState<RollAsk | null>(null)
@@ -1189,11 +1183,10 @@ export default function Sheet({
             </fieldset>
           </div>
         </SheetColumns>
-        {/* At the table: the campaign's rules beside the sheet, and on a campaign's own sheet
-            the party first. The player's own sheet is the same sheet without the party. */}
-        {page === 'sheet' && (partyPane || rules) && (
+        {/* At the table: the Party (a campaign's sheet only), then the campaign's rules. */}
+        {page === 'sheet' && ((table && party) || rules) && (
           <div slot="rail" className="sheet-rail">
-            {partyPane && <PartyPane party={partyPane} />}
+            {table && party && <PartyPane party={party} />}
             {rules && (
               <fieldset className="ro-lock" disabled={readOnly}>
                 <RulesPanel c={c} d={d} play={play} quiet={quiet} />
