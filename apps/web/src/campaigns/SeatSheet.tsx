@@ -146,44 +146,54 @@ function SeatSheet({
   const own = table.you.accountId === account
   const waiting = table.suggestions.filter((s) => s.to === account)
   if (!seat) return <Missing back={back} text="This player has left the campaign." />
+  if (!c)
+    return (
+      <div className="camp seat-sheet">
+        <p className="muted">
+          <a href={back}>‹ {table.name || 'Untitled campaign'}</a>
+        </p>
+        <p className="camp-empty static">{seat.name} has not chosen a character yet.</p>
+      </div>
+    )
+  const campaign = table.name || 'Untitled campaign'
   return (
     <div className="camp seat-sheet">
-      <nav className="seat-crumb" aria-label="Campaign">
-        <a href={back}>‹ {table.name || 'Untitled campaign'}</a>
-        <span className="live-status">
-          <span className={`live-dot ${seat.online ? 'on' : ''}`} aria-hidden="true" />
-          Played by {seat.name}
-          {seat.online ? '' : ' (away)'}
-        </span>
-        {own && c && (
-          <a className="mini" href={`/build/c/${c.id}/`}>
-            Edit in the Builder
-          </a>
-        )}
-      </nav>
-      {!c ? (
-        <p className="camp-empty static">{seat.name} has not chosen a character yet.</p>
-      ) : (
-        <>
-          <p className="shared-note">
-            {own
-              ? 'Your character as the party sees it. Your notes stay private.'
-              : gm
-                ? `Only ${seat.name} can change this sheet. You can suggest a change, and they choose whether to apply it.`
-                : `Only ${seat.name} can change this sheet. It follows their changes.`}
-          </p>
-          {gm && <Suggest tableId={tableId} to={account} c={c} waiting={waiting} />}
-          {own && <Suggestions tableId={tableId} waiting={waiting} assigned={c} />}
-          <Sheet
-            key={c.id}
-            c={c}
-            readOnly
-            party={partyOf(table, account, { campaign: back, sheet: pc })}
-            page={page}
-            at={(p) => `${pc(account)}${p === 'sheet' ? '' : `${p}/`}`}
-          />
-        </>
-      )}
+      <Sheet
+        key={c.id}
+        c={c}
+        readOnly
+        party={partyOf(table, account, { campaign: back, sheet: pc })}
+        page={page}
+        at={(p) => `${pc(account)}${p === 'sheet' ? '' : `${p}/`}`}
+        table={{
+          back: { href: back, label: campaign },
+          line: (
+            <>
+              <span className={`live-dot ${seat.online ? 'on' : ''}`} aria-hidden="true" />
+              Played by {seat.name}
+              {seat.online ? '' : ' (away)'}
+            </>
+          ),
+          actions: own ? (
+            <a className="btn on-plum-ghost" href={`/build/c/${c.id}/`}>
+              Edit in the Builder
+            </a>
+          ) : undefined,
+          rail: (
+            <>
+              <p className="shared-note">
+                {own
+                  ? 'Your character as the party sees it. Your notes stay private.'
+                  : gm
+                    ? `Only ${seat.name} can change this sheet. You can suggest a change, and they choose whether to apply it.`
+                    : `Only ${seat.name} can change this sheet. It follows their changes.`}
+              </p>
+              {gm && <Suggest tableId={tableId} to={account} c={c} waiting={waiting} />}
+              {own && <Suggestions tableId={tableId} waiting={waiting} assigned={c} />}
+            </>
+          ),
+        }}
+      />
     </div>
   )
 }
