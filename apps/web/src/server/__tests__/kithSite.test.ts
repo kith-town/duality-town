@@ -479,8 +479,17 @@ describe('seat', () => {
     )
     const both = { ...PLAYER, aliases: ['account:k-p'], gm: INPUT.discordId }
     expect(await seated(sql, both)).toEqual({ seated: true, gm: INPUT.discordId })
+    // Seated under the account Sign in with Kith opens, the tied one, so it lands at the table.
     expect((await seat(sql, rooms, both)).tableId).toBe(made.tableId)
-    expect(await sql.all('select account_id from table_seats')).toHaveLength(1)
+    expect(await sql.first("select 1 as n from table_seats where account_id = 'u-k'")).toEqual({
+      n: 1,
+    })
+    // The GM likewise, by both: the table found, not a second one made.
+    await sql.run(
+      "insert into accounts (account_id, discord_id, central_id, name, created_at, updated_at) values ('u-g', null, 'kith:k-g', 'Morgan', 1, 1)",
+    )
+    expect(await provision(sql, rooms, { ...INPUT, aliases: ['account:k-g'] })).toEqual(made)
+    expect(await sql.all('select id from live_tables')).toHaveLength(1)
   })
 
   it('seats somebody without Discord, as Kith names them, under a GM without Discord', async () => {
