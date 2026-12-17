@@ -1,0 +1,66 @@
+---
+/**
+ * This site's own sign-in, create-account and reset pages: the kit's
+ * `<st-sign-in>` in Duality.town's look, on this site's address. The account
+ * is a Kith.town account, and the form says so. Email and password go to
+ * Kith.town from this site's Worker (`AUTH_PATHS.relay`), never from the page;
+ * Discord and Google pass through Kith.town only as redirects and come
+ * straight back. "Sign in" signs in at once when the visitor is already
+ * signed in on Kith.town, and lands here otherwise (`ownSignIn`).
+ */
+import 'kithtown/ui/sign-in.css'
+import { AUTH_PATHS, KITH, SIGN_IN_PAGES } from '../lib/auth/paths'
+
+type Props = { view: 'sign-in' | 'sign-up' | 'reset' }
+const { view } = Astro.props
+const through = (provider: 'discord' | 'google') =>
+  `${AUTH_PATHS.handOff}?from=${KITH.name}&sign-in=${provider}`
+const paths = JSON.stringify({
+  passwordSignIn: `${AUTH_PATHS.relay}sign-in/`,
+  signUp: `${AUTH_PATHS.relay}sign-up/`,
+  forgotPassword: `${AUTH_PATHS.relay}forgot/`,
+  resetPassword: `${AUTH_PATHS.relay}reset/`,
+  discord: through('discord'),
+  google: through('google'),
+})
+---
+
+<div class="kith-sign-in">
+  <st-sign-in
+    data-kith-sign-in
+    data-paths={paths}
+    view={view}
+    methods="email google discord"
+    site="Duality.town"
+    account="Kith.town"
+    sign-in-href={SIGN_IN_PAGES.signIn}
+    sign-up-href={SIGN_IN_PAGES.signUp}
+  ></st-sign-in>
+</div>
+
+<script>
+  import 'kithtown/ui/sign-in'
+  import type { StSignIn } from 'kithtown/ui/sign-in'
+  import { AUTH_PATHS, SITE_HOST } from '../lib/auth/paths'
+
+  // Before the first draw: the element waits a frame before drawing its form.
+  for (const el of document.querySelectorAll<StSignIn>('[data-kith-sign-in]')) {
+    if (location.hostname === SITE_HOST) {
+      el.paths = JSON.parse(el.dataset.paths ?? '{}')
+    } else {
+      // A Preview or local build has no Kith.town to relay to: Discord's own round trip only.
+      el.view = 'sign-in'
+      el.methods = 'discord'
+      el.account = undefined
+      el.paths = { discord: AUTH_PATHS.signIn }
+    }
+  }
+</script>
+
+<style>
+  .kith-sign-in {
+    max-width: 28rem;
+    margin-inline: auto;
+    padding-block: 2.5rem;
+  }
+</style>

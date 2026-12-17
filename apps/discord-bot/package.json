@@ -24,6 +24,6 @@
     "@randsum/roller": "5.1.0",
     "daggerheart-reference": "workspace:*",
     "discord-api-types": "0.38.62",
-    "kithtown": "2.25.0"
+    "kithtown": "2.26.0"
   }
 }

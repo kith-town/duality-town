@@ -13,9 +13,11 @@
  *
  * Every other route asks `identityOf` who is calling.
  */
+
+import type { KithBinding } from 'kithtown/client'
 import { type Auth, activityOrigin, createAuth, type Identity } from 'kithtown/worker/auth'
 import { ACTIVITY_MAPPINGS } from '../../campaigns/activity/mappings'
-import { AUTH_PATHS, KITH } from '../../lib/auth/paths'
+import { AUTH_PATHS, KITH, SIGN_IN_PAGES } from '../../lib/auth/paths'
 import type { Sql } from '../db'
 import { dropPortraits, type PortraitStore, portraitKeys } from '../portraits'
 import { exportSavedRows } from './export'
@@ -57,6 +59,8 @@ export type AuthDeps = {
   portraits?: PortraitStore
   /** The account's feedback notes not yet filed, gone with it (`../feedback.ts`). */
   forgetFeedback?: (who: Identity) => Promise<void>
+  /** The `KITH` binding: with it, this site's own sign-in page relays email sign-in to Kith.town (`handOff.relay`). */
+  kith?: KithBinding | undefined
 }
 
 /** The site's sign-in settings, the same for every route. */
@@ -76,7 +80,12 @@ function authOf(deps: AuthDeps): Auth {
     // Discord gives the username an account made ahead waits under), so that
     // account is taken over, never left behind; its next hand-off ties it.
     // Somebody without Discord is named as Kith names them (`centralNames`).
-    handOff: HAND_OFF,
+    handOff: {
+      ...HAND_OFF,
+      // Signed out of Kith.town, Sign in lands on this site's own page.
+      ownSignIn: SIGN_IN_PAGES.signIn,
+      ...(deps.kith ? { relay: deps.kith } : {}),
+    },
     now: deps.now,
     removeAccount: async (who) => {
       await deps.beforeForget?.(who.accountId)
