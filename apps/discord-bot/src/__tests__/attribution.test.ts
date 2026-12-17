@@ -5,9 +5,9 @@ import { dualityCard, rollDuality } from '../duality'
 import { lootCard } from '../loot'
 
 describe('every card ends on the family footer', () => {
-  test('the footer line: the site, then Rolls by Randsum', () => {
+  test('the footer line: the site, then Rolls by RANDSUM', () => {
     expect(FOOTER_LINE).toBe(
-      '-# [duality.town](https://duality.town) \\|\\| Rolls by [Randsum](https://randsum.dev)',
+      '-# [duality.town](https://duality.town) \\|\\| Rolls by [RANDSUM](https://randsum.dev)',
     )
   })
 
