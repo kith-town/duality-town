@@ -27,6 +27,19 @@ export const AUTH_PATHS = {
    * client id the Embedded App SDK starts with, `POST {code}` for the session.
    */
   activity: '/auth/activity/',
+  /**
+   * This site's own sign-in page's email routes (`/sign-in/`), relayed to
+   * Kith.town's accounts over the `KITH` binding (`kithtown/worker/auth`
+   * `handOff.relay`): `sign-in/`, `sign-up/`, `forgot/` and `reset/` under it.
+   */
+  relay: '/auth/relay/',
+} as const
+
+/** This site's own sign-in pages, in its look (`pages/sign-in.astro`). */
+export const SIGN_IN_PAGES = {
+  signIn: '/sign-in/',
+  signUp: '/sign-up/',
+  reset: '/reset-password/',
 } as const
 
 /** Kith, where this site's accounts sign in (`handOff`), and its hand-off address. */

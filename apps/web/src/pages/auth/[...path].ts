@@ -22,6 +22,7 @@ export const ALL: APIRoute = async ({ request }) => {
         : undefined,
     portraits: e.PORTRAITS,
     forgetFeedback: (who) => dropFeedbackOf(e.SHARED, who),
+    kith: e.KITH,
   })
   return res ?? new Response('Not found', { status: 404 })
 }
