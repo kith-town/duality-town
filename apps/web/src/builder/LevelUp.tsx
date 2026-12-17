@@ -1,12 +1,15 @@
 /**
- * Levelling up, as its own flow (SRD 2.0 p.53). The page reads top to bottom in
- * the SRD's order: tier achievement, two advancements, the level's domain card.
- * A panel beside it shows every number that changes, and what is still missing
- * before the level can be confirmed. Nothing is saved until then.
+ * Levelling up, as its own flow (SRD 2.0 p.53), inside the sheet's own frame:
+ * the same band with the character's name and portrait, the same two stat
+ * rows, so it reads as the sheet levelling up rather than a page apart. The
+ * stat rows show the numbers as they will be, each change marked; the band's
+ * pages give way to the steps, in the SRD's order: tier achievement, two
+ * advancements, the level's domain card, then a review that confirms it.
+ * Nothing is saved until then.
  */
 
 import { Button } from 'kithtown/ui/react/button'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { navigate } from '../lib/router'
 import {
   ADVANCEMENTS,
@@ -21,13 +24,13 @@ import {
   TRAITS,
   tierOf,
 } from './character'
-import { CLASSES, find, SUBCLASSES } from './data'
+import { find } from './data'
+import { Frame } from './LevelUpFrame'
 import {
   advancementOptions,
   applyLevelUp,
   cardAllowed,
   cardPool,
-  emptyLevelUp,
   exchangeable,
   exchangePool,
   levelUpProblems,
@@ -36,23 +39,42 @@ import {
   previewLevelUp,
   undoLevel,
 } from './leveling'
+import {
+  changeRows,
+  restoreDraft,
+  restoreStep,
+  STEP_LABELS,
+  type Step,
+  stepOf,
+} from './levelUpSteps'
+import { MulticlassPick } from './MulticlassPick'
 import { cap, HandCard, Track } from './marks'
 import { href, updateCharacter } from './store'
 
 export default function LevelUp({ c }: { c: Character }) {
   const draftKey = `duality.levelup.${c.id}.${c.levels.length}`
-  const [draft, setDraft] = useState<Draft>(() => restore(draftKey))
+  const [draft, setDraft] = useState<Draft>(() => restoreDraft(draftKey))
+  const [step, setStep] = useState<Step>(() => restoreStep(`${draftKey}.step`))
   const [cardLevel, setCardLevel] = useState<number | null>(null)
   const [undoing, setUndoing] = useState(false)
-  const [showDiff, setShowDiff] = useState(false)
+  const top = useRef<HTMLDivElement>(null)
+  /** The step just moved to: once it has drawn, its top is brought into view if above it. */
+  const moved = useRef<Step | null>(null)
+  useEffect(() => {
+    if (moved.current !== step) return
+    moved.current = null
+    const el = top.current
+    if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' })
+  }, [step])
   // A reload or a look at the sheet keeps the half-made level; closing the tab drops it.
   useEffect(() => {
     try {
       sessionStorage.setItem(draftKey, JSON.stringify(draft))
+      sessionStorage.setItem(`${draftKey}.step`, step)
     } catch {
       // Storage can be full or off; the draft then lives only on this page.
     }
-  }, [draftKey, draft])
+  }, [draftKey, draft, step])
   const level = levelOf(c)
   const next = level + 1
   const tier = tierOf(next)
@@ -78,8 +100,8 @@ export default function LevelUp({ c }: { c: Character }) {
         </Button>
       </span>
     ) : (
-      <Button native size="sm">
-        <button type="button" className="mini" onClick={() => setUndoing(true)}>
+      <Button native variant="quiet">
+        <button type="button" className="btn on-plum-ghost" onClick={() => setUndoing(true)}>
           Undo level {level}
         </button>
       </Button>
@@ -87,12 +109,12 @@ export default function LevelUp({ c }: { c: Character }) {
 
   if (level >= MAX_LEVEL)
     return (
-      <div className="lvl">
-        <Head c={c} title="Level 10" />
+      <Frame c={c} now={now} after={now} lines="The highest level" actions={undo}>
         <p className="lvl-done">
-          {c.name || 'This character'} is level 10, the highest level. {undo}
+          {c.name || 'This character'} is level 10, the highest level.{' '}
+          <a href={href.sheet(c.id)}>Back to the sheet</a>
         </p>
-      </div>
+      </Frame>
     )
 
   const after = derive(previewLevelUp(c, draft))
@@ -100,6 +122,19 @@ export default function LevelUp({ c }: { c: Character }) {
   const options = advancementOptions(c, draft)
   const pool = cardPool(c, draft)
   const achievement = isAchievementLevel(next)
+  const steps: Step[] = [
+    ...(achievement ? (['achievement'] as const) : []),
+    'advancements',
+    'card',
+    'review',
+  ]
+  const shown = steps.includes(step) ? step : (steps[0] as Step)
+  const at = steps.indexOf(shown)
+  const open = (s: Step) => problems.filter((p) => stepOf(p) === s)
+  const go = (s: Step) => {
+    moved.current = s
+    setStep(s)
+  }
   // A level can hold two additional cards: one from each of two tier lists.
   const extras = draft.advancements.filter((a) => a.kind === 'card')
   const extraCards = extras.map((a) => a.card)
@@ -120,6 +155,7 @@ export default function LevelUp({ c }: { c: Character }) {
     updateCharacter(c.id, (x) => applyLevelUp(x, draft))
     try {
       sessionStorage.removeItem(draftKey)
+      sessionStorage.removeItem(`${draftKey}.step`)
     } catch {
       // Nothing to clear.
     }
@@ -141,68 +177,102 @@ export default function LevelUp({ c }: { c: Character }) {
       : []),
   ]
 
-  const rows: [string, string | number, string | number][] = [
-    ['Level', level, next],
-    ['Tier', now.tier, tier],
-    ['Proficiency', now.proficiency, after.proficiency],
-    ['Major threshold', now.major.value, after.major.value],
-    ['Severe threshold', now.severe.value, after.severe.value],
-    ['Evasion', now.evasion?.value ?? 0, after.evasion?.value ?? 0],
-    ['Hit Point slots', now.hp?.value ?? 0, after.hp?.value ?? 0],
-    ['Stress slots', now.stress.value, after.stress.value],
-    ...TRAITS.map(
-      (t) =>
-        [cap(t), signed(now.traits[t]?.value ?? 0), signed(after.traits[t]?.value ?? 0)] as [
-          string,
-          string,
-          string,
-        ],
-    ),
-    ...after.experiences.map((e) => {
-      const was = now.experiences.find((x) => x.index === e.index)
-      return [e.name, was ? signed(was.value) : 'new', signed(e.value)] as [string, string, string]
-    }),
-    ...after.subclassCards
-      .slice(now.subclassCards.length)
-      .map((s) => [`${s.stage} card`, 'none', 'gained'] as [string, string, string]),
-    ...[...after.loadout, ...after.vault]
-      .filter((k) => k.slug === draft.card || extraCards.includes(k.slug))
-      .map((k) => [k.name, 'new', `${cap(k.domain)} ${k.level}`] as [string, string, string]),
-  ]
+  const rows = changeRows(now, after, draft)
+
+  const stepNav = (
+    <nav slot="pages" className="sheet-pages lvl-steps" aria-label="Level up steps">
+      {steps.map((s, i) => {
+        const left = s === 'review' ? problems.length : open(s).length
+        const done = s !== 'review' && left === 0
+        return (
+          <button
+            key={s}
+            type="button"
+            aria-current={shown === s ? 'step' : undefined}
+            className={done ? 'done' : undefined}
+            onClick={() => go(s)}
+          >
+            <span className="lvl-step-n" aria-hidden="true">
+              {done ? '✓' : i + 1}
+            </span>
+            <span className="lvl-step-label">{STEP_LABELS[s]}</span>
+            {done && <span className="sr-only"> (done)</span>}
+          </button>
+        )
+      })}
+    </nav>
+  )
+
+  const foot = (
+    <div className="lvl-foot">
+      {at > 0 ? (
+        <Button native>
+          <button type="button" className="btn ghost" onClick={() => go(steps[at - 1] as Step)}>
+            ‹ {STEP_LABELS[steps[at - 1] as Step]}
+          </button>
+        </Button>
+      ) : (
+        <a className="btn ghost" href={href.sheet(c.id)}>
+          Cancel
+        </a>
+      )}
+      <span className="lvl-foot-left">
+        {problems.length > 0 ? `${problems.length} to do` : `Ready for level ${next}`}
+      </span>
+      {shown === 'review' ? (
+        <Button native>
+          <button type="button" className="btn" disabled={problems.length > 0} onClick={confirm}>
+            Confirm level {next}
+          </button>
+        </Button>
+      ) : (
+        <Button native>
+          <button type="button" className="btn" onClick={() => go(steps[at + 1] as Step)}>
+            {STEP_LABELS[steps[at + 1] as Step]} ›
+          </button>
+        </Button>
+      )}
+    </div>
+  )
 
   return (
-    <div className="lvl">
-      <Head c={c} title={`Level ${level} to ${next}`} to={next} />
-      <div className="lvl-body">
-        <div className="lvl-main">
-          {achievement && (
-            <section className="box">
-              <div className="box-label">1 · Tier {tier} Achievement</div>
-              <div className="lvl-sec">
-                <p>
-                  At level {next} you gain a new Experience at +2 and +1 Proficiency
-                  {next > 2
-                    ? ', and the marks on your traits clear so they can be raised again'
-                    : ''}
-                  .
-                </p>
-                <label className="exp-input active">
-                  <span className="exp-mod">+2</span>
-                  <input
-                    value={draft.experience ?? ''}
-                    placeholder="New Experience"
-                    aria-label="New Experience"
-                    maxLength={60}
-                    onChange={(e) => setDraft((x) => ({ ...x, experience: e.target.value }))}
-                  />
-                </label>
-              </div>
-            </section>
-          )}
+    <Frame
+      c={c}
+      now={now}
+      after={after}
+      to={next}
+      lines={`Level up · ${at + 1} of ${steps.length}: ${STEP_LABELS[shown]}`}
+      nav={stepNav}
+      actions={undo || null}
+    >
+      <div className="lvl-step" ref={top}>
+        {shown === 'achievement' && (
+          <section className="box">
+            <div className="box-label">Tier {tier} Achievement</div>
+            <div className="lvl-sec">
+              <p>
+                At level {next} you gain a new Experience at +2 and +1 Proficiency
+                {next > 2 ? ', and the marks on your traits clear so they can be raised again' : ''}
+                .
+              </p>
+              <label className="exp-input active">
+                <span className="exp-mod">+2</span>
+                <input
+                  value={draft.experience ?? ''}
+                  placeholder="New Experience"
+                  aria-label="New Experience"
+                  maxLength={60}
+                  onChange={(e) => setDraft((x) => ({ ...x, experience: e.target.value }))}
+                />
+              </label>
+            </div>
+          </section>
+        )}
 
+        {shown === 'advancements' && (
           <section className="box">
             <div className="box-label">
-              {achievement ? 2 : 1} · Advancements
+              Advancements
               <span>{Math.min(2, picksUsed(draft))} of 2 chosen</span>
             </div>
             <div className="lvl-sec">
@@ -278,7 +348,7 @@ export default function LevelUp({ c }: { c: Character }) {
                         <p className="pick-detail muted">
                           {a.card
                             ? `Chosen below: ${pool.concat(after.loadout, after.vault).find((k) => k.slug === a.card)?.name ?? ''}`
-                            : 'Choose it in the domain card section below.'}
+                            : 'Choose it on the Domain card step.'}
                         </p>
                       )}
                     </li>
@@ -327,10 +397,12 @@ export default function LevelUp({ c }: { c: Character }) {
               ))}
             </div>
           </section>
+        )}
 
+        {shown === 'card' && (
           <section className="box">
             <div className="box-label">
-              {achievement ? 3 : 2} · Domain Card
+              Domain Card
               <span className="hide-narrow">Level {next} or lower, from your class’s domains</span>
             </div>
             <div className="lvl-sec">
@@ -461,204 +533,53 @@ export default function LevelUp({ c }: { c: Character }) {
               </div>
             </div>
           </section>
-        </div>
+        )}
 
-        <aside className={`box lvl-side${showDiff ? ' open' : ''}`}>
-          <div className="box-label">
-            <span>
+        {shown === 'review' && (
+          <section className="box">
+            <div className="box-label">
               What Changes
-              {problems.length > 0 && (
-                <span className="todo-count"> · {problems.length} to do</span>
-              )}
-            </span>
-            <Button native>
-              <button
-                type="button"
-                className="strip-btn diff-toggle"
-                aria-expanded={showDiff}
-                onClick={() => setShowDiff(!showDiff)}
-              >
-                {showDiff ? 'Hide' : 'Show'}
-              </button>
-            </Button>
-          </div>
-          <div className="lvl-sec">
-            <table className="diff">
-              <tbody>
-                {rows
-                  .filter(([label, a, b]) => a !== b || label === 'Level')
-                  .map(([label, a, b]) => (
-                    <tr key={label}>
-                      <th>{label}</th>
-                      <td>{a}</td>
-                      <td aria-hidden="true">→</td>
-                      <td>
-                        <b>{b}</b>
-                      </td>
-                    </tr>
-                  ))}
-              </tbody>
-            </table>
-            {problems.length > 0 && (
-              <ul className="todo">
-                {problems.map((p) => (
-                  <li key={p}>{p}</li>
-                ))}
-              </ul>
-            )}
-            <Button native>
-              <button
-                type="button"
-                className="btn wide"
-                disabled={problems.length > 0}
-                onClick={confirm}
-              >
-                Confirm level {next}
-              </button>
-            </Button>
-            <div className="lvl-side-foot">
-              <a className="mini" href={href.sheet(c.id)}>
-                Cancel
-              </a>
-              {undo}
+              <span>
+                Level {level} to {next}
+              </span>
             </div>
-          </div>
-        </aside>
+            <div className="lvl-sec lvl-review">
+              <table className="diff">
+                <tbody>
+                  {rows
+                    .filter(([label, a, b]) => a !== b || label === 'Level')
+                    .map(([label, a, b]) => (
+                      <tr key={label}>
+                        <th>{label}</th>
+                        <td>{a}</td>
+                        <td aria-hidden="true">→</td>
+                        <td>
+                          <b>{b}</b>
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+              {problems.length > 0 ? (
+                <ul className="todo">
+                  {problems.map((p) => (
+                    <li key={p}>
+                      <button type="button" className="todo-go" onClick={() => go(stepOf(p))}>
+                        {p}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="hint">
+                  Everything is chosen. Confirm to add level {next} to the sheet.
+                </p>
+              )}
+            </div>
+          </section>
+        )}
+        {foot}
       </div>
-    </div>
-  )
-}
-
-function restore(key: string): Draft {
-  try {
-    const saved = JSON.parse(sessionStorage.getItem(key) ?? 'null')
-    if (saved && Array.isArray(saved.advancements))
-      return {
-        advancements: saved.advancements.filter((a: unknown) => a && typeof a === 'object'),
-        card: typeof saved.card === 'string' ? saved.card : null,
-        ...(typeof saved.experience === 'string' ? { experience: saved.experience } : {}),
-      }
-  } catch {
-    // A draft that cannot be read is a draft that was never made.
-  }
-  return emptyLevelUp()
-}
-
-function Head({ c, title, to }: { c: Character; title: string; to?: number }) {
-  return (
-    <header className="sheet-ident">
-      <a className="back" href={href.sheet(c.id)} aria-label="Back to the sheet">
-        ‹
-      </a>
-      <div className="sheet-name">
-        <h1>Level up</h1>
-        <span className="pronouns">{c.name || 'Unnamed'}</span>
-      </div>
-      <p className="sheet-lines">
-        <span>{title}</span>
-      </p>
-      {to && (
-        <span className="sheet-level">
-          <b className="was">{to - 1}</b>
-          <span aria-hidden="true">›</span>
-          <b>{to}</b>
-          <span>
-            Level
-            <br />
-            Tier {tierOf(to)}
-          </span>
-        </span>
-      )}
-    </header>
-  )
-}
-
-/** The three choices a multiclass needs: the class, one of its domains, one of its subclasses. */
-function MulticlassPick({
-  own,
-  value,
-  set,
-}: {
-  own: string | null
-  value: Advancement['multiclass']
-  set: (value: NonNullable<Advancement['multiclass']>) => void
-}) {
-  const cls = find.class(value?.class ?? null)
-  const sub = find.subclass(value?.subclass ?? null)
-  return (
-    <div className="multi-pick">
-      <fieldset className="dice-opts">
-        <legend>Class</legend>
-        {CLASSES.filter((k) => k.slug !== own).map((k) => (
-          <Button native key={k.slug}>
-            <button
-              type="button"
-              className="facet"
-              aria-pressed={cls?.slug === k.slug}
-              onClick={() => set({ class: k.slug, domain: null, subclass: null })}
-            >
-              {k.name}
-            </button>
-          </Button>
-        ))}
-      </fieldset>
-      {cls && (
-        <fieldset className="dice-opts">
-          <legend>
-            Domain <small>cards at or below half your level</small>
-          </legend>
-          {cls.domains.map((x) => (
-            <Button native key={x}>
-              <button
-                type="button"
-                className="facet"
-                aria-pressed={value?.domain === x}
-                onClick={() =>
-                  set({ class: cls.slug, domain: x, subclass: value?.subclass ?? null })
-                }
-              >
-                {cap(x)}
-              </button>
-            </Button>
-          ))}
-        </fieldset>
-      )}
-      {cls && (
-        <fieldset className="dice-opts">
-          <legend>
-            Subclass <small>you take its foundation card</small>
-          </legend>
-          {SUBCLASSES.filter((x) => x.class === cls.slug).map((x) => (
-            <Button native key={x.slug}>
-              <button
-                type="button"
-                className="facet"
-                aria-pressed={sub?.slug === x.slug}
-                onClick={() =>
-                  set({ class: cls.slug, domain: value?.domain ?? null, subclass: x.slug })
-                }
-              >
-                {x.name}
-              </button>
-            </Button>
-          ))}
-        </fieldset>
-      )}
-      {cls && (
-        <div className="multi-gain">
-          {cls.classFeatures.map((f) => (
-            <p key={f.name}>
-              <b>{f.name}.</b> {f.text.replace(/\*\*|\*/g, '').split('\n')[0]}
-            </p>
-          ))}
-          {sub?.foundation.map((f) => (
-            <p key={f.name}>
-              <b>{f.name}</b> <i>({sub.name})</i>
-              <b>.</b> {f.text.replace(/\*\*|\*/g, '').split('\n')[0]}
-            </p>
-          ))}
-        </div>
-      )}
-    </div>
+    </Frame>
   )
 }

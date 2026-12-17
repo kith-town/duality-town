@@ -84,7 +84,6 @@ const CHECKS: readonly CheckSpec[] = [
       'apps/discord-bot/src/commands.ts': 939,
       'apps/discord-bot/src/play.ts': 674,
       'apps/web/src/builder/Builder.tsx': 2573,
-      'apps/web/src/builder/LevelUp.tsx': 664,
       'apps/web/src/builder/Sheet.tsx': 2193,
       'apps/web/src/builder/Wild.tsx': 651,
       'apps/web/src/builder/character.ts': 1273,
