@@ -8,7 +8,7 @@
   },
   "dependencies": {
     "daggerheart-reference": "workspace:*",
-    "kithtown": "2.21.0"
+    "kithtown": "catalog:"
   },
   "devDependencies": {
     "mupdf": "1.28.6"

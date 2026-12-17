@@ -2,6 +2,13 @@
 # baseline in front of this file under `/*`: HSTS, nosniff, X-Frame-Options DENY,
 # Referrer-Policy and Permissions-Policy.
 
+# A site-wide policy, in report-only mode first: the browser logs what it would
+# block and blocks nothing. Astro's inline scripts have no hashes yet, so
+# enforcing it now would break pages; it turns on once the build hashes them
+# (as SalvageUnion.io's does).
+/*
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.discordapp.com https://*.googleusercontent.com; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://discord.com
+
 /api/*
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
