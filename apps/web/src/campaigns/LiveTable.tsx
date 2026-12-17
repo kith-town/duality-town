@@ -12,6 +12,7 @@
  */
 
 import { Button } from 'kithtown/ui/react/button'
+import { ManagedBy } from 'kithtown/ui/react/managed-by'
 import { inActivityFrame } from 'kithtown/worker/activity/browser'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { type Character, derive } from '../builder/character'
@@ -239,7 +240,30 @@ export function InvitePlayers({ c }: { c: Campaign }) {
         )}
       </div>
       {error && <p className="live-error">{error}</p>}
-      <KithLink key={info.kithCampaignId ?? ''} info={info} />
+    </div>
+  )
+}
+
+/**
+ * Campaign `c`'s Kith.town section, which leads its home (the Overview tab) on
+ * every Kith.town site: the kit's Kith card once its live table is on
+ * Kith.town (`KithLink`, with the GM's hide control), and before the GM has
+ * opened a table, or signed out, a line saying the campaign is powered by
+ * Kith.town.
+ */
+export function CampaignKith({ c }: { c: Campaign }) {
+  const session = useSession()
+  const { loaded } = useTables()
+  const info = useCampaignTable(c)
+  // Nothing while unknown, so a GM's linked table never flashes the line first.
+  if (session.status === 'loading' || !loaded) return null
+  return (
+    <div className="camp-kith">
+      {info ? (
+        <KithLink key={info.kithCampaignId ?? ''} info={info} />
+      ) : (
+        <ManagedBy target="_blank">Powered by Kith.town</ManagedBy>
+      )}
     </div>
   )
 }
