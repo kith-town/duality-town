@@ -1429,10 +1429,12 @@ st-campaign.camp-dash::part(tabs) {
 .live-table .camp-bar .live-status {
   font-weight: 400;
 }
-.live-table .camp-bar .live-dot {
+.live-table .camp-bar .live-dot,
+.sheet-seat .live-dot {
   border-color: var(--on-band);
 }
-.live-table .camp-bar .live-dot.on {
+.live-table .camp-bar .live-dot.on,
+.sheet-seat .live-dot.on {
   border-color: var(--gold);
   background: var(--gold);
 }
@@ -1502,13 +1504,7 @@ st-campaign.camp-dash::part(tabs) {
   gap: 0.35rem;
   font-weight: 400;
 }
-.sheet-seat .live-dot {
-  border-color: var(--on-band);
-}
-.sheet-seat .live-dot.on {
-  border-color: var(--gold);
-  background: var(--gold);
-}
+
 .suggest {
   display: grid;
   gap: 0.5rem;
