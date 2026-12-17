@@ -3640,26 +3640,17 @@ dialog.beast-pick {
   gap: 0.5rem;
   align-items: start;
 }
-.party-gifts ul {
-  display: grid;
-  gap: 0.35rem;
+.party-gifts > .hand {
+  padding: 0.5rem;
+}
+.party-gifts .pcard-body p {
   margin: 0;
-  padding: 0.5rem 0.6rem;
-  list-style: none;
-  font-size: 0.8rem;
 }
-.party-gifts li {
-  display: grid;
-  gap: 0.1rem;
-}
-.party-gifts li > span:first-child a {
-  font-weight: 700;
-}
-.party-gifts small,
+.party-gift-off,
 .ally-exps-none {
   color: var(--ink-muted);
 }
-.party-gifts li.off > span:last-child,
+.party-gifts .off .pcard-body,
 .dice-allies li.off {
   color: var(--ink-muted);
 }

@@ -6,6 +6,7 @@
  */
 import { PartyCard } from '../campaigns/PartyCard'
 import { derive, signed } from './character'
+import { PlayCard } from './marks'
 import { type Gift, giftsFrom, type Party, rallyDie } from './party'
 
 const nameOf = (g: Gift) => g.ally.c.name || g.ally.player
@@ -37,22 +38,31 @@ export function PartyPane({ party }: { party: Party }) {
       {gifts.length > 0 && (
         <div className="box party-gifts">
           <div className="box-label">From the party</div>
-          <ul>
-            {gifts.map((g) => (
-              <li key={`${g.ally.account}:${g.rule.name}`} className={g.blocked ? 'off' : ''}>
-                <span>
-                  <a href={g.rule.href}>{g.rule.name}</a> <small>{nameOf(g)}</small>
-                </span>
-                <span>
-                  {g.rule.moment === 'rally'
-                    ? g.rule.gives.replace('a Rally Die', `a d${rallyDie(g.ally.c)} Rally Die`)
-                    : g.rule.gives}
-                  {g.rule.hope ? `, for ${g.rule.hope} of their Hope` : ''}.
-                  {g.blocked && <em> {g.blocked}.</em>}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <div className="hand">
+            {gifts.map((g) => {
+              const [first, second] = (derive(g.ally.c).cls?.domains ?? []) as string[]
+              return (
+                <PlayCard
+                  key={`${g.ally.account}:${g.rule.name}`}
+                  className={`rule-card${g.blocked ? ' off' : ''}`}
+                  color={first ? `var(--domain-${first})` : 'var(--band)'}
+                  color2={second ? `var(--domain-${second})` : undefined}
+                  name={g.rule.name}
+                  href={g.rule.href}
+                  type={`From ${nameOf(g)}`}
+                  page={g.rule.page}
+                >
+                  <p>
+                    {g.rule.moment === 'rally'
+                      ? g.rule.gives.replace('a Rally Die', `a d${rallyDie(g.ally.c)} Rally Die`)
+                      : g.rule.gives}
+                    {g.rule.hope ? `, for ${g.rule.hope} of their Hope` : ''}.
+                  </p>
+                  {g.blocked && <p className="party-gift-off">{g.blocked}.</p>}
+                </PlayCard>
+              )
+            })}
+          </div>
         </div>
       )}
     </section>
