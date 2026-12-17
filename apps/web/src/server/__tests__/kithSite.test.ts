@@ -17,6 +17,7 @@ import { testSql } from './db'
 
 const INPUT: ProvisionInput = {
   discordId: '111111111111111111',
+  aliases: [],
   name: 'Morgan',
   avatarUrl: null,
   kithCampaignId: 'hollow-crown',
@@ -372,7 +373,9 @@ describe('adopt', () => {
     const ok = input(made.campaignId)
     const gone = 'They no longer run that campaign, or it has no table'
     await expect(adopt(sql, { ...ok, discordId: '222222222222222222' })).rejects.toThrow(gone)
-    await expect(adopt(sql, { ...ok, discordId: 'nope' })).rejects.toThrow('Not a Discord account')
+    await expect(adopt(sql, { ...ok, discordId: 'nope' })).rejects.toThrow(
+      'Not a Kith.town account',
+    )
     await expect(adopt(sql, { ...ok, kithCampaignId: 'a b' })).rejects.toThrow(
       /Not a Kith(\.town)? table/,
     )
@@ -390,9 +393,33 @@ describe('siteAccount', () => {
     const { sql, rooms } = world()
     await provision(sql, rooms, INPUT)
     const page = 'https://duality.town/account/'
-    expect(await siteAccount(sql, INPUT.discordId)).toEqual({ held: true, url: page })
-    expect(await siteAccount(sql, '222222222222222222')).toEqual({ held: false, url: page })
+    expect(await siteAccount(sql, { discordId: INPUT.discordId })).toEqual({
+      held: true,
+      url: page,
+    })
+    expect(await siteAccount(sql, { discordId: '222222222222222222' })).toEqual({
+      held: false,
+      url: page,
+    })
     expect(await siteAccount(sql, undefined)).toEqual({ held: false, url: page })
+  })
+
+  it('finds somebody without Discord by their Kith account, or by an older name', async () => {
+    const { sql, rooms } = world()
+    await provision(sql, rooms, { ...INPUT, discordId: 'account:k-gm' })
+    const page = 'https://duality.town/account/'
+    expect(await siteAccount(sql, { discordId: 'account:k-gm' })).toEqual({ held: true, url: page })
+    expect(
+      await siteAccount(sql, { discordId: '222222222222222222', aliases: ['account:k-gm'] }),
+    ).toEqual({ held: true, url: page })
+    // An account here with neither Discord nor a tie: Kith's names never reach it.
+    await sql.run(
+      "insert into accounts (account_id, discord_id, central_id, name, created_at, updated_at) values ('u-3', null, null, 'Sam', 1, 1)",
+    )
+    expect(await siteAccount(sql, { discordId: 'account:u-3' })).toEqual({ held: false, url: page })
+    await expect(provision(sql, rooms, { ...INPUT, discordId: 'account:u-3' })).rejects.toThrow(
+      'Not a Kith.town account',
+    )
   })
 })
 
@@ -442,6 +469,45 @@ describe('seat', () => {
     expect(await seated(sql, PLAYER)).toEqual({ seated: true, gm: INPUT.discordId })
   })
 
+  it('finds a person by both their accounts here, tied to Kith and on Discord', async () => {
+    const { sql, rooms } = seatingWorld()
+    const made = await provision(sql, rooms, INPUT)
+    await seat(sql, rooms, { ...PLAYER, gm: INPUT.discordId })
+    // The same player, signed in through Kith before they had Discord: a second account.
+    await sql.run(
+      "insert into accounts (account_id, discord_id, central_id, name, created_at, updated_at) values ('u-k', null, 'kith:k-p', 'Riley', 1, 1)",
+    )
+    const both = { ...PLAYER, aliases: ['account:k-p'], gm: INPUT.discordId }
+    expect(await seated(sql, both)).toEqual({ seated: true, gm: INPUT.discordId })
+    // Seated already under one of their accounts: not a second seat.
+    expect((await seat(sql, rooms, both)).tableId).toBe(made.tableId)
+    expect(await sql.all('select account_id from table_seats')).toHaveLength(1)
+    // The GM likewise, by both: the table found, not a second one made.
+    await sql.run(
+      "insert into accounts (account_id, discord_id, central_id, name, created_at, updated_at) values ('u-g', null, 'kith:k-g', 'Morgan', 1, 1)",
+    )
+    expect(await provision(sql, rooms, { ...INPUT, aliases: ['account:k-g'] })).toEqual(made)
+    expect(await sql.all('select id from live_tables')).toHaveLength(1)
+  })
+
+  it('seats somebody without Discord, as Kith names them, under a GM without Discord', async () => {
+    const { sql, rooms } = seatingWorld()
+    const made = await provision(sql, rooms, { ...INPUT, discordId: 'account:k-gm' })
+    const gm = await sql.first<{ central_id: string; discord_id: string | null }>(
+      'select central_id, discord_id from accounts a join live_tables t on t.owner_id = a.account_id',
+    )
+    expect(gm).toEqual({ central_id: 'kith:k-gm', discord_id: null })
+    const riley = { ...PLAYER, discordId: 'account:k-riley', gm: 'account:k-gm' }
+    expect((await seat(sql, rooms, riley)).tableId).toBe(made.tableId)
+    expect(await seated(sql, riley)).toEqual({ seated: true, gm: 'account:k-gm' })
+    // Riley attached Discord on Kith since: Kith names them by it, with their older name.
+    const attached = { ...riley, discordId: PLAYER.discordId, aliases: ['account:k-riley'] }
+    expect(await seated(sql, attached)).toEqual({ seated: true, gm: 'account:k-gm' })
+    await seat(sql, rooms, attached)
+    const seats = await sql.all('select account_id from table_seats')
+    expect(seats).toHaveLength(1)
+  })
+
   it('seats nobody twice, and leaves the GM at the head of the table', async () => {
     const { sql, rooms } = seatingWorld()
     await provision(sql, rooms, INPUT)
@@ -475,7 +541,7 @@ describe('seat', () => {
     await sql.run('update campaigns set deleted_at = 1 where id = ?', made.campaignId)
     await expect(seat(sql, rooms, PLAYER)).rejects.toThrow(none)
     await expect(seat(sql, rooms, { ...PLAYER, discordId: 'x' })).rejects.toThrow(
-      'Not a Discord account',
+      'Not a Kith.town account',
     )
     await expect(seat(sql, rooms, { ...PLAYER, kithCampaignId: 'a b' })).rejects.toThrow(
       'Not a Kith table',

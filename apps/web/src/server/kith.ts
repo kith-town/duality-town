@@ -165,6 +165,20 @@ const BUSY = new Set([408, 429])
  * never waits on Kith; tried twice, and skipped once the table is gone, linked,
  * unlinked by hand or taken off. Never throws.
  */
+/**
+ * Whether Kith names this person so: a Discord id, or `account:<id>` of an
+ * account here tied to Kith's account `<id>`. Never this site's own account ids.
+ */
+async function kithKnows(sql: Sql, person: string): Promise<boolean> {
+  if (isDiscordId(person)) return true
+  if (!person.startsWith('account:')) return false
+  const tied = await sql.first<{ tied: number }>(
+    'select 1 as tied from accounts where central_id = ?',
+    `kith:${person.slice('account:'.length)}`,
+  )
+  return tied !== null
+}
+
 export async function setUpOnKith(
   sql: Sql,
   kith: KithBinding | undefined,
@@ -173,7 +187,8 @@ export async function setUpOnKith(
   wait: number = SETUP_RETRY_MS,
 ): Promise<void> {
   const name = row.name.trim()
-  if (kith === undefined || !isDiscordId(me.discordId) || name === '') return
+  if (kith === undefined || name === '') return
+  if (!(await kithKnows(sql, me.discordId).catch(() => false))) return
   const client = siteGateway(kith, me.discordId)
   try {
     for (const pause of [0, wait]) {
@@ -456,7 +471,8 @@ export async function seatOnKith(
   { unasked = false }: { unasked?: boolean } = {},
 ): Promise<boolean> {
   const kithCampaignId = row.kith_campaign_id
-  if (!kith || !kithCampaignId || !isDiscordId(me.discordId)) return false
+  if (!kith || !kithCampaignId) return false
+  if (!(await kithKnows(sql, me.discordId).catch(() => false))) return false
   const keep = () => keepSeatAnswer(sql, row.id, me.accountId, kithCampaignId)
   try {
     if ((await tableFor(sql, kithCampaignId))?.id !== row.id) return false

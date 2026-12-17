@@ -21,6 +21,18 @@ import { dropPortraits, type PortraitStore, portraitKeys } from '../portraits'
 import { exportSavedRows } from './export'
 import { forgetSavedRows } from './store'
 
+/**
+ * Sign in with Kith (see `createAuth` below). Somebody without Discord is
+ * named as Kith names them (`centralNames`), so they are one and the same on
+ * both, and Kith's calls find their account here by it.
+ */
+export const HAND_OFF = {
+  self: 'duality-town',
+  sites: { [KITH.name]: KITH.handOff },
+  trusts: KITH.name,
+  centralNames: true,
+} as const
+
 export { json } from 'kithtown/worker'
 
 /**
@@ -63,7 +75,8 @@ function authOf(deps: AuthDeps): Auth {
     // id this site has never seen signs in with Discord once more instead (only
     // Discord gives the username an account made ahead waits under), so that
     // account is taken over, never left behind; its next hand-off ties it.
-    handOff: { self: 'duality-town', sites: { [KITH.name]: KITH.handOff }, trusts: KITH.name },
+    // Somebody without Discord is named as Kith names them (`centralNames`).
+    handOff: HAND_OFF,
     now: deps.now,
     removeAccount: async (who) => {
       await deps.beforeForget?.(who.accountId)

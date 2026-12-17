@@ -52,13 +52,16 @@ export { TableRoom } from './server/table/durable'
  * the access control. The `caller` prop is a label, so a binding made for
  * something else (a preview, a test) is refused rather than trusted.
  */
+/** What Kith sends: its older names for the person (`aliases`) only from a Kith that sends them. */
+type FromKith<T extends { aliases?: string[] }> = Omit<T, 'aliases'> & { aliases?: string[] }
+
 export class KithSite extends WorkerEntrypoint<Env, { caller?: string }> {
   /**
    * Make the GM's account, campaign and linked table here for a Kith table, or
    * find them. A refusal comes back as words for the GM; anything else is logged
    * here and reaches Kith as a bare failure, its text kept back.
    */
-  provision(input: ProvisionInput): Promise<KithSiteAnswer> {
+  provision(input: FromKith<ProvisionInput>): Promise<KithSiteAnswer> {
     return kithSiteAnswer(this.ctx.props, 'provision', () =>
       provision(d1Sql(this.env.SHARED), tableRooms, input),
     )
@@ -76,9 +79,9 @@ export class KithSite extends WorkerEntrypoint<Env, { caller?: string }> {
    * Whether `discordId` has an account here, for Kith's Account page, which
    * lists a person's site accounts and links each to its own page. Reads only.
    */
-  account(input: { discordId: string }): Promise<SiteAccount> {
+  account(input: { discordId: string; aliases?: string[] }): Promise<SiteAccount> {
     if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
-    return siteAccount(d1Sql(this.env.SHARED), input?.discordId)
+    return siteAccount(d1Sql(this.env.SHARED), input)
   }
 
   /**
@@ -95,7 +98,7 @@ export class KithSite extends WorkerEntrypoint<Env, { caller?: string }> {
    * Whether somebody is seated here on the table linked to a Kith table, and its
    * GM's Discord id: Kith's check before it seats them there for joining here.
    */
-  seated(input: { discordId: string; kithCampaignId: string }): Promise<{
+  seated(input: { discordId: string; aliases?: string[]; kithCampaignId: string }): Promise<{
     seated: boolean
     gm: string | null
   }> {
