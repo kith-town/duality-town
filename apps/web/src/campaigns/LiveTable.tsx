@@ -34,7 +34,7 @@ import {
 import { type Campaign, MAX_FEAR, type PartyMember, uid } from './campaign'
 import { tierOf } from './encounter'
 import { InviteHint } from './InviteHint'
-import { KithLink } from './KithTable'
+import { KithLink, KithStopSign } from './KithTable'
 import { FearTrack, Head } from './parts'
 import { href, updateCampaign } from './store'
 
@@ -242,6 +242,17 @@ export function InvitePlayers({ c }: { c: Campaign }) {
       {error && <p className="live-error">{error}</p>}
     </div>
   )
+}
+
+/**
+ * The stop sign in campaign `c`'s rail, on the tabs away from its home (the
+ * Overview's Kith.town section carries it there), once Kith.town counts the GM at its table.
+ */
+export function RailStopSign({ c }: { c: Campaign }) {
+  const info = useCampaignTable(c)
+  // Kith.town's own read decides: a table opened in this visit is linked before the list knows it.
+  if (!info) return null
+  return <KithStopSign key={info.id} id={info.id} name={info.name} />
 }
 
 /**
