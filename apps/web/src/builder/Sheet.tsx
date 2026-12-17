@@ -26,7 +26,6 @@ import { abilities, type Counter, type CounterContext, counterFor } from './abil
 import { TRAIT_VERBS } from './Builder'
 import { describeMarks, summarize } from './changes'
 import {
-  ADVANCEMENTS,
   type Character,
   CONDITIONS,
   type Derived,
@@ -47,8 +46,7 @@ import {
   VITALITY,
   type VitalityGain,
 } from './character'
-import { DiceButton, DiceTray, type RollAsk, type RollLog, useRollLog } from './Dice'
-import { find } from './data'
+import { DiceButton, DiceTray, type RollAsk, useRollLog } from './Dice'
 import { Calc, cap, HandCard, Mark, Md, PlayCard, Track, working } from './marks'
 import { AllyExperiences, PartyPane } from './PartyPane'
 import { Projects } from './ProjectsCard'
@@ -57,6 +55,7 @@ import { RestDialog, Uses } from './Rest'
 import { hasRulesPanel, RulesPanel } from './RulesPanel'
 import { limitsIn } from './rests'
 import { ShareDialog } from './Share'
+import { SheetLog } from './SheetLog'
 import { href, type SheetPage, updateCharacter } from './store'
 import { type Toast, UndoToast } from './UndoToast'
 import { BeastSlot, CompanionCard } from './Wild'
@@ -83,6 +82,21 @@ const SEVERITY = [
 
 /** A mark. `say` names it ahead of what changed, in the Undo toast's line. */
 export type PlayFn = (patch: Partial<Play>, say?: string) => void
+
+/**
+ * A seat's sheet inside a campaign (`SeatSheet.tsx`): the campaign's own
+ * pieces, slotted into the shared sheet layout rather than stacked above it.
+ */
+export type AtTable = {
+  /** Back to the campaign, where the Builder's ‹ goes back to the roster. */
+  back: { href: string; label: string }
+  /** Who plays it, a line in the band under the class and heritage. */
+  line: ReactNode
+  /** Beside Print: the owner's way into the Builder. */
+  actions?: ReactNode
+  /** Under the band on every page: who may change it, and the GM's suggestions. */
+  notice?: ReactNode
+}
 
 /** What a mark changes. Undo puts these back and leaves notes and folded cards alone. */
 const MARKED = [
@@ -122,6 +136,7 @@ export default function Sheet({
   party = null,
   page = 'sheet',
   at = (p) => (p === 'sheet' ? href.sheet(c.id) : href.sheetPage(c.id, p)),
+  table = null,
 }: {
   c: Character
   readOnly?: boolean
@@ -131,6 +146,8 @@ export default function Sheet({
   page?: SheetPage
   /** Each page's address: the Builder's by default, a campaign's for a seat's sheet. */
   at?: (p: SheetPage) => string
+  /** A seat's sheet in a campaign: its back link, player, actions and notice. */
+  table?: AtTable | null
 }) {
   const d = derive(c)
   const rules = hasRulesPanel(c)
@@ -240,10 +257,16 @@ export default function Sheet({
       >
         <header slot="head" className="sheet-ident">
           {!(readOnly && !c.portrait) && <Artwork c={c} readOnly={readOnly} />}
-          {!readOnly && (
-            <a className="back" href={href.roster} aria-label="All characters">
+          {table ? (
+            <a className="back" href={table.back.href} aria-label={`Back to ${table.back.label}`}>
               ‹
             </a>
+          ) : (
+            !readOnly && (
+              <a className="back" href={href.roster} aria-label="All characters">
+                ‹
+              </a>
+            )
           )}
           <span className="sheet-level" title={`Level ${d.level}, tier ${d.tier}`}>
             <b>{d.level}</b>
@@ -260,6 +283,7 @@ export default function Sheet({
             <span>
               {[d.ancestryName, d.community?.name, c.pronouns].filter(Boolean).join(' · ')}
             </span>
+            {table && <span className="sheet-seat">{table.line}</span>}
           </p>
         </header>
         <nav slot="pages" className="sheet-pages" aria-label="Sheet pages">
@@ -271,6 +295,7 @@ export default function Sheet({
         </nav>
         {readOnly ? (
           <span slot="actions" className="sheet-actions">
+            {table?.actions}
             <Button native variant="quiet">
               <button type="button" className="btn on-plum-ghost" onClick={() => window.print()}>
                 Print
@@ -306,6 +331,11 @@ export default function Sheet({
           </span>
         )}
 
+        {table?.notice && (
+          <div slot="stats" className="seat-notice">
+            {table.notice}
+          </div>
+        )}
         {!ready && !readOnly && (
           <p slot="stats" className="notice">
             This character is not finished: {done} of {REQUIRED_STEPS.length} steps done.{' '}
@@ -2159,52 +2189,5 @@ function ForGood({ c, d, slug }: { c: Character; d: Derived; slug: string }) {
         </Button>
       ))}
     </span>
-  )
-}
-
-/** The Log page: each level gained, and the rolls made this session. */
-function SheetLog({ c, log }: { c: Character; log: RollLog['log'] }) {
-  return (
-    <section className="scol sheet-log" id="pane-log" aria-label="Log">
-      <h2 className="pane-head sheet-banner">Level-ups</h2>
-      {c.levels.length ? (
-        <ol className="log-list">
-          {c.levels.map((l, i) => {
-            const cards = [l.card, ...l.advancements.map((a) => a.card ?? null)]
-              .map((slug) => find.card(slug)?.name)
-              .filter(Boolean)
-            return (
-              <li key={`level-${i + 2}`}>
-                <b>Level {i + 2}</b>
-                <span>
-                  {[
-                    ...l.advancements.map((a) => ADVANCEMENTS[a.kind].label),
-                    ...(l.experience ? [`Experience: ${l.experience}`] : []),
-                    ...(cards.length ? [`Cards: ${cards.join(', ')}`] : []),
-                  ].join(' · ')}
-                </span>
-              </li>
-            )
-          })}
-        </ol>
-      ) : (
-        <p className="muted">No level-ups yet.</p>
-      )}
-      <h2 className="pane-head sheet-banner">Rolls this session</h2>
-      {log.length ? (
-        <ol className="log-list">
-          {log.map((e) => (
-            <li key={e.id} className={e.tone}>
-              <b>{e.label}</b>
-              <span>
-                {e.result} · {e.detail}
-              </span>
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <p className="muted">No rolls yet this session.</p>
-      )}
-    </section>
   )
 }

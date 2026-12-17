@@ -1429,10 +1429,12 @@ st-campaign.camp-dash::part(tabs) {
 .live-table .camp-bar .live-status {
   font-weight: 400;
 }
-.live-table .camp-bar .live-dot {
+.live-table .camp-bar .live-dot,
+.sheet-seat .live-dot {
   border-color: var(--on-band);
 }
-.live-table .camp-bar .live-dot.on {
+.live-table .camp-bar .live-dot.on,
+.sheet-seat .live-dot.on {
   border-color: var(--gold);
   background: var(--gold);
 }
@@ -1493,12 +1495,24 @@ st-campaign.camp-dash::part(tabs) {
 
 /* ---- A player's sheet in a campaign (SeatSheet.tsx) and the GM's suggestions ---- */
 .seat-sheet .shared-note {
-  margin: 0 0 0.6rem;
+  margin: 0;
 }
+/* A seat's note and suggestions, under the band (Sheet's `table.notice`). */
+.seat-notice {
+  display: grid;
+  gap: 0.5rem;
+}
+/* Who plays a seat's sheet, a line on the plum band (Sheet's `table.line`). */
+.sheet-seat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 400;
+}
+
 .suggest {
   display: grid;
   gap: 0.5rem;
-  margin-bottom: 0.8rem;
 }
 .suggest-start {
   display: flex;
@@ -1584,19 +1598,6 @@ st-campaign.camp-dash::part(tabs) {
 }
 .live-table .suggest.mine {
   margin-bottom: 0.4rem;
-}
-.seat-crumb {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.3rem 1rem;
-  margin-bottom: 0.5rem;
-}
-.seat-crumb > a:first-child {
-  font-weight: 700;
-}
-.seat-crumb .mini {
-  margin-left: auto;
 }
 
 /* ---- Rules (RulesView.tsx) ---- */

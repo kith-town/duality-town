@@ -3503,7 +3503,7 @@ dialog.beast-pick {
   padding: 0;
   border: 0;
 }
-.sheet.readonly :disabled {
+.sheet.readonly :disabled:not(.seat-notice *) {
   opacity: 1;
   cursor: default;
 }
@@ -3521,7 +3521,7 @@ dialog.beast-pick {
     .inv-add,
     .qb-undo,
     a.stat-label
-  ),
+  ):not(.seat-notice *),
 .sheet.readonly .equip-slot.is-empty,
 .sheet.readonly .pane-head:has(+ .hand-empty),
 .sheet.readonly .art:has(.art-empty) {
