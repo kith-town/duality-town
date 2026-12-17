@@ -7,6 +7,10 @@
 @import "@fontsource/merriweather/400-italic.css";
 
 :root {
+  /* The frame every page's content keeps: the header's width, inside its gutter.
+     The kit's sheet and campaign layouts read the same two. */
+  --st-frame: 73.5rem;
+  --st-gutter: 1.25rem;
   /* The page itself: warm paper with a fine grain. Frames and panels sit on it in --paper. */
   --page: #efe6d1;
   --page-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.36 0 0 0 0 0.27 0 0 0 0 0.16 0 0 0 0.11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -2110,7 +2114,7 @@ html[data-list-view="deck"] .by-domain {
     print-color-adjust: exact;
   }
   /* The builder and Campaigns are sheets, drawn with fills: they print as they look. */
-  body.wide main {
+  main:has(:is(.sheet, .bld, .wz, .lvl, .camp, .pp)) {
     print-color-adjust: exact;
   }
 }

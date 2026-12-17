@@ -15,8 +15,6 @@ import { pageOgPath } from '../og/preview'
 interface Props {
   title: string
   description?: string
-  /** A working surface (the builder), wider than a reading page. */
-  wide?: boolean
   /** A page that is no destination of its own (not found, offline): kept out of search engines. */
   noindex?: boolean
   /** The link preview image (`ogPath`); by default the one drawn for this page's path (`pageOgPath`). */
@@ -25,7 +23,6 @@ interface Props {
   componentEmbed?: string | undefined
 }
 const {
-  wide = false,
   noindex = false,
   title,
   description = 'An unofficial rules reference built on the Daggerheart™ Compatible System Reference Document 2.0.',
@@ -115,7 +112,7 @@ const built = longDate(builtOn)
     <noscript><style>.js-only { display: none !important; }</style></noscript>
     {Astro.props.componentEmbed && <Fragment set:html={componentEmbedScript(Astro.props.componentEmbed)} />}
   </head>
-  <body class:list={{ wide }}>
+  <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="inner">
@@ -205,17 +202,13 @@ const built = longDate(builtOn)
   main:focus {
     outline: none;
   }
+  /* One frame (--st-frame inside --st-gutter) for the header, every page's
+     content and the footer, so nothing sits wider than the header. */
   .inner,
   main {
-    max-width: 76rem;
+    max-width: calc(var(--st-frame) + 2 * var(--st-gutter));
     margin: 0 auto;
-    padding-inline: 1.25rem;
-  }
-  /* The header and footer keep one width on every page, so the logo and the
-     sections never move. Only a working surface (a sheet, the wizard, a
-     campaign) is let wider than them. */
-  .wide main:has(:is(.sheet, .bld, .wz, .lvl, .camp, .pp)) {
-    max-width: 88rem;
+    padding-inline: var(--st-gutter);
   }
 
   /* Off-screen until a keyboard reaches it: the first Tab stop on every page. */
@@ -319,7 +312,7 @@ const built = longDate(builtOn)
     /* A grid of our own over the kit's wrapping row. The header's and main's
        width and gutter, so the logo never moves. */
     display: grid;
-    inline-size: min(100% - 2.5rem, 76rem - 2.5rem);
+    inline-size: min(100% - 2 * var(--st-gutter), var(--st-frame));
     grid-template-columns: minmax(0, 54rem) auto;
     /* The stamps sit under the links, in the space the taller licence column
        leaves, so they add no height to the footer (Jrvs). */
