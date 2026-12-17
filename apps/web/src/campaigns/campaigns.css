@@ -1444,13 +1444,10 @@ st-campaign.camp-dash::part(tabs) {
   border-color: var(--gold);
   background: var(--gold);
 }
-/* The player's table is the kit's live dashboard (st-live), like the
-   encounter runner: their character in the main area, the party to its
-   right, Fear and the countdowns in the row under both. */
+/* The player's table is a campaign page like the GM's (st-campaign): Fear and
+   the countdowns at the top, their character under them, the party in the
+   rail. Nothing scrolls inside itself: the page does, when it must. */
 .camp.live-table {
-  --st-live-side: 22rem;
-  --st-live-bottom: 11rem;
-  --st-live-gap: 0.75rem;
   min-width: 0;
 }
 .live-table .camp-bar {
@@ -1464,19 +1461,12 @@ st-campaign.camp-dash::part(tabs) {
   gap: 0.35rem;
   min-width: 0;
 }
-/* On a phone Fear and the countdowns are one tab, one under the other. */
+/* Fear and the countdowns side by side, one under the other on a phone. */
 .live-scene {
   display: grid;
-  align-content: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  align-items: start;
   gap: 0.75rem;
-}
-/* On a desk each is a cell of the row that scrolls inside itself. */
-@media screen {
-  .live-scene > section {
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
 }
 .pcard-x {
   flex: none;
