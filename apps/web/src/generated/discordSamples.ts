@@ -41,7 +41,7 @@ export const DISCORD_SAMPLES: { roll: SampleReply; lookup: SampleReply } = {
       {
         kind: 'text',
         content:
-          '-# [duality.town](https://duality.town) \\|\\| Rolls by [Randsum](https://randsum.dev)',
+          '-# [duality.town](https://duality.town) \\|\\| Rolls by [RANDSUM](https://randsum.dev)',
       },
     ],
   },
@@ -81,7 +81,7 @@ export const DISCORD_SAMPLES: { roll: SampleReply; lookup: SampleReply } = {
       {
         kind: 'text',
         content:
-          '-# [duality.town](https://duality.town) \\|\\| Rolls by [Randsum](https://randsum.dev)',
+          '-# [duality.town](https://duality.town) \\|\\| Rolls by [RANDSUM](https://randsum.dev)',
       },
     ],
   },

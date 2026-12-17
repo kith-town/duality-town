@@ -25,7 +25,7 @@
     "arctic": "3.7.0",
     "daggerheart-reference": "workspace:*",
     "discord-bot": "workspace:*",
-    "kithtown": "2.26.0",
+    "kithtown": "2.26.2",
     "marked": "18.4.0",
     "pdfjs-dist": "6.5.438",
     "react": "catalog:",
