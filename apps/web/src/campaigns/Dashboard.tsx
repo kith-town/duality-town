@@ -21,7 +21,7 @@ import {
 import { findAdversary } from './data'
 import { budget, type Pick, tierOf } from './encounter'
 import { HomebrewList } from './HomebrewView'
-import { InvitePlayers, StartSession, useSeats } from './LiveTable'
+import { CampaignKith, InvitePlayers, RailStopSign, StartSession, useSeats } from './LiveTable'
 import { Party } from './Party'
 import { Bubble, FearTrack, Head } from './parts'
 import { partyLevel, resolve } from './party'
@@ -49,10 +49,11 @@ const TAB_NAMES: Record<CampaignTab, string> = {
  * The GM's campaign page, in the layout every campaign page in the Kith.town
  * family shares (`<st-campaign>`): the plum bar with the tabs right of the
  * name, the open tab's sections, and a rail beside them that holds the live
- * table (the invite) and its Kith.town side. Overview is what a session needs
- * (Fear, countdowns, encounters); Party the PCs; Table this game's own rules,
- * NPCs and homebrew; Notes the session log and notes. Kith.town keeps the
- * schedule, so no tab repeats it.
+ * table (the invite, and on every other tab the stop sign). Overview, the campaign's home, opens on its Kith.town
+ * section (`CampaignKith`), then what a session needs (Fear, countdowns,
+ * encounters); Party the PCs; Table this game's own rules, NPCs and homebrew;
+ * Notes the session log and notes. Kith.town keeps the schedule, so no tab
+ * repeats it.
  */
 export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
   const characters = useCharacters()
@@ -140,75 +141,81 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
       </header>
 
       {tab === 'overview' && (
-        <div className="camp-cols two">
-          <section className="camp-col" aria-label="Fear and countdowns">
-            <Head aside={`${c.fear}/${MAX_FEAR}`}>Fear</Head>
-            <div className="camp-fear">
-              <FearTrack value={c.fear} onChange={(fear) => patch({ fear })} big />
-              {c.fear === 0 && pcs.length > 0 && (
-                <Button native size="sm">
-                  <button
-                    type="button"
-                    className="mini"
-                    onClick={() => patch({ fear: Math.min(MAX_FEAR, pcs.length) })}
-                    title="You start a campaign with 1 Fear per PC (SRD p.87)"
-                  >
-                    Starting Fear: {pcs.length}
+        <div className="camp-home">
+          <CampaignKith c={c} />
+          <div className="camp-cols two">
+            <section className="camp-col" aria-label="Fear and countdowns">
+              <Head aside={`${c.fear}/${MAX_FEAR}`}>Fear</Head>
+              <div className="camp-fear">
+                <FearTrack value={c.fear} onChange={(fear) => patch({ fear })} big />
+                {c.fear === 0 && pcs.length > 0 && (
+                  <Button native size="sm">
+                    <button
+                      type="button"
+                      className="mini"
+                      onClick={() => patch({ fear: Math.min(MAX_FEAR, pcs.length) })}
+                      title="You start a campaign with 1 Fear per PC (SRD p.87)"
+                    >
+                      Starting Fear: {pcs.length}
+                    </button>
+                  </Button>
+                )}
+                <DowntimeFear c={c} pcs={pcs.length} />
+              </div>
+
+              <Head aside={c.countdowns.length || undefined}>Countdowns</Head>
+              <Countdowns c={c} />
+            </section>
+
+            <section className="camp-col" aria-label="Encounters">
+              <Head aside={c.encounters.length || undefined}>Encounters</Head>
+              {c.encounters.length === 0 ? (
+                <Button native>
+                  <button type="button" className="camp-empty" onClick={addEncounter}>
+                    Build the first encounter
                   </button>
                 </Button>
+              ) : (
+                <ul className="enc-list">
+                  {c.encounters.map((e) => {
+                    const b = encounterBudget(c, e)
+                    const count = e.roster.reduce((n, l) => n + l.count, 0)
+                    return (
+                      <li key={e.id} className={`enc-row s-${e.status}`}>
+                        <a className="enc-row-main" href={href.encounter(c.id, e.id)}>
+                          <span className="pcard-banner">
+                            <small>Tier</small>
+                            {e.tier}
+                          </span>
+                          <span className="enc-row-title">
+                            <b>{e.name || 'Untitled encounter'}</b>
+                            <small>
+                              {count} {count === 1 ? 'adversary' : 'adversaries'} · {e.partySize}{' '}
+                              PCs
+                            </small>
+                          </span>
+                          <span
+                            className={`bp-chip${b.left < 0 ? ' over' : ''}`}
+                            title="Battle Points spent of the budget"
+                          >
+                            {b.spent}/{b.total}
+                            <small> BP</small>
+                          </span>
+                        </a>
+                        {e.status !== 'planned' && (
+                          <span className="enc-row-status">{e.status}</span>
+                        )}
+                        <a className="mini" href={href.run(c.id, e.id)}>
+                          {e.status === 'running' ? 'Resume' : 'Run'}
+                        </a>
+                      </li>
+                    )
+                  })}
+                </ul>
               )}
-              <DowntimeFear c={c} pcs={pcs.length} />
-            </div>
-
-            <Head aside={c.countdowns.length || undefined}>Countdowns</Head>
-            <Countdowns c={c} />
-          </section>
-
-          <section className="camp-col" aria-label="Encounters">
-            <Head aside={c.encounters.length || undefined}>Encounters</Head>
-            {c.encounters.length === 0 ? (
-              <Button native>
-                <button type="button" className="camp-empty" onClick={addEncounter}>
-                  Build the first encounter
-                </button>
-              </Button>
-            ) : (
-              <ul className="enc-list">
-                {c.encounters.map((e) => {
-                  const b = encounterBudget(c, e)
-                  const count = e.roster.reduce((n, l) => n + l.count, 0)
-                  return (
-                    <li key={e.id} className={`enc-row s-${e.status}`}>
-                      <a className="enc-row-main" href={href.encounter(c.id, e.id)}>
-                        <span className="pcard-banner">
-                          <small>Tier</small>
-                          {e.tier}
-                        </span>
-                        <span className="enc-row-title">
-                          <b>{e.name || 'Untitled encounter'}</b>
-                          <small>
-                            {count} {count === 1 ? 'adversary' : 'adversaries'} · {e.partySize} PCs
-                          </small>
-                        </span>
-                        <span
-                          className={`bp-chip${b.left < 0 ? ' over' : ''}`}
-                          title="Battle Points spent of the budget"
-                        >
-                          {b.spent}/{b.total}
-                          <small> BP</small>
-                        </span>
-                      </a>
-                      {e.status !== 'planned' && <span className="enc-row-status">{e.status}</span>}
-                      <a className="mini" href={href.run(c.id, e.id)}>
-                        {e.status === 'running' ? 'Resume' : 'Run'}
-                      </a>
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
-            <StartSession c={c} />
-          </section>
+              <StartSession c={c} />
+            </section>
+          </div>
         </div>
       )}
 
@@ -273,9 +280,10 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
         </div>
       )}
 
-      <section slot="rail" className="camp-rail" aria-label="Players and Kith.town">
+      <section slot="rail" className="camp-rail" aria-label="Players">
         <Head>Players</Head>
         <InvitePlayers c={c} />
+        {tab !== 'overview' && <RailStopSign c={c} />}
       </section>
     </CampaignLayout>
   )

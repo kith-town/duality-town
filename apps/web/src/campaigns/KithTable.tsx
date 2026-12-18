@@ -95,6 +95,23 @@ export function KithPanel({ id }: { id: string }) {
   return side.table ? <KithCard id={id} table={side.table} onSide={setSide} /> : null
 }
 
+/**
+ * The stop sign on its own, for a campaign dashboard's tabs away from its home
+ * (where the Kith.town section carries it): whoever Kith.town counts at live
+ * table `id` can press it from any tab. Nothing until Kith.town is read.
+ */
+export function KithStopSign({ id, name }: { id: string; name: string }) {
+  const [side] = useKith(id)
+  if (!side || !('table' in side)) return null
+  const at = side.hidden ? side.stop : side.table && (side.table.member || side.table.runs)
+  if (!at) return null
+  return (
+    <div className="live-kith">
+      <StopSign id={id} name={name} />
+    </div>
+  )
+}
+
 /** The stop sign alone, where the GM hid the Kith.town section: a safety tool stays. */
 function HiddenStopSign({ id }: { id: string }) {
   return (
