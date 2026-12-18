@@ -1,5 +1,5 @@
 /**
- * `bun run validate`: parse every collection against its schema, then the Kith.town kit's dataset
+ * `bun run validate`: parse every collection against its schema, then the Kith Framework's dataset
  * checks (`kithtown`): slugs unique within a collection, links resolve, errata resolve.
  */
 

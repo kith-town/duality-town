@@ -18,7 +18,14 @@ import { handle } from '@astrojs/cloudflare/handler'
 import type { Account, Binding, BotFeedback, BotStore, Save, Saved } from 'discord-bot/store'
 import { ERROR_REPORT_PATH, handleErrorReport } from 'kithtown/worker/errors'
 import type { FeedbackRefusal } from 'kithtown/worker/feedback'
-import { type KithSiteAnswer as Answer, kithSiteAnswer } from 'kithtown/worker/kith'
+import {
+  type KithSiteAnswer as Answer,
+  type KithPersonInput,
+  type KithSite as KithSiteContract,
+  kithSiteAnswer,
+  type Seated,
+  type SeatedInput,
+} from 'kithtown/worker/kith'
 import { handleUsage, USAGE_PATH } from 'kithtown/worker/usage'
 import { serveRoot } from './server/activity'
 import { appPage } from './server/appPage'
@@ -55,7 +62,10 @@ export { TableRoom } from './server/table/durable'
 /** What Kith sends: its older names for the person (`aliases`) only from a Kith that sends them. */
 type FromKith<T extends { aliases?: string[] }> = Omit<T, 'aliases'> & { aliases?: string[] }
 
-export class KithSite extends WorkerEntrypoint<Env, { caller?: string }> {
+export class KithSite
+  extends WorkerEntrypoint<Env, { caller?: string }>
+  implements KithSiteContract<Provisioned>
+{
   /**
    * Make the GM's account, campaign and linked table here for a Kith table, or
    * find them. A refusal comes back as words for the GM; anything else is logged
@@ -79,7 +89,7 @@ export class KithSite extends WorkerEntrypoint<Env, { caller?: string }> {
    * Whether `discordId` has an account here, for Kith's Account page, which
    * lists a person's site accounts and links each to its own page. Reads only.
    */
-  account(input: { discordId: string; aliases?: string[] }): Promise<SiteAccount> {
+  account(input: KithPersonInput): Promise<SiteAccount> {
     if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
     return siteAccount(d1Sql(this.env.SHARED), input)
   }
@@ -98,10 +108,7 @@ export class KithSite extends WorkerEntrypoint<Env, { caller?: string }> {
    * Whether somebody is seated here on the table linked to a Kith table, and its
    * GM's Discord id: Kith's check before it seats them there for joining here.
    */
-  seated(input: { discordId: string; aliases?: string[]; kithCampaignId: string }): Promise<{
-    seated: boolean
-    gm: string | null
-  }> {
+  seated(input: SeatedInput): Promise<Seated> {
     if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
     return seated(d1Sql(this.env.SHARED), input)
   }

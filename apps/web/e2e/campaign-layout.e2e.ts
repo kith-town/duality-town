@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 /**
- * A campaign page wears the layout every campaign page in the Kith.town family
+ * A campaign page wears the layout every campaign page in the Kith Framework family
  * shares (`<st-campaign>`): the tabs sit in the plum bar right of the name, each
  * is its own page address, and the rail holds the players. Overview, the
  * campaign's home, opens on its Kith.town section: a new campaign, not on

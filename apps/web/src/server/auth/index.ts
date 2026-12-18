@@ -1,5 +1,5 @@
 /**
- * Sign-in, on the site Worker, from the Kith.town kit (`kithtown/worker/auth`):
+ * Sign-in, on the site Worker, from the Kith Framework (`kithtown/worker/auth`):
  * Discord OAuth with PKCE and nothing else, accounts and sessions in D1, the
  * session in an HttpOnly `dt_session` cookie.
  *

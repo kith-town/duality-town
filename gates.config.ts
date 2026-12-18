@@ -1,6 +1,6 @@
 /**
  * The one gate registry, read by `bun run check` (profile `full`), pre-push
- * (`--fast`) and CI, through the Kith.town kit's runner (`kithtown/gates`).
+ * (`--fast`) and CI, through the Kith Framework's runner (`kithtown/gates`).
  * Add a gate here, never in lefthook.yml or a workflow.
  *
  * `build` runs first, alone, because `sw` and `e2e` read what it writes; if it

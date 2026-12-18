@@ -21,12 +21,17 @@ import { accountForPerson, accountIdOfPerson, refreshProfile } from 'kithtown/wo
 import {
   adoptInput,
   isKithPerson,
-  KITH_CAMPAIGN_ID,
   type AdoptInput as KithAdoptInput,
   kithNames,
+  kithNamesHere,
   type ProvisionInput,
   ProvisionRefusal,
   provisionInput,
+  type Seated,
+  type SeatedInput,
+  type SeatInput,
+  type SiteAccount,
+  seatedOf,
 } from 'kithtown/worker/kith'
 import { newCampaign, uid } from '../campaigns/campaign'
 import { MAX_NAME } from '../table/protocol'
@@ -38,7 +43,7 @@ import { MAX_SEATS, MAX_TABLES, randomToken, type TableRooms, tableId, wake } fr
 
 export const SITE_ORIGIN = 'https://duality.town'
 
-export type { ProvisionInput }
+export type { ProvisionInput, SeatInput, SiteAccount }
 export { ProvisionRefusal }
 
 /** The campaign made (or found) here for a Kith table. */
@@ -66,7 +71,7 @@ async function accountOf(
   input: Omit<ProvisionInput, 'campaignName' | 'kithCampaignId'>,
   now: number,
 ): Promise<string> {
-  const names = await fromKith(sql, [input.discordId, ...input.aliases])
+  const names = await kithNamesHere(sql, [input.discordId, ...input.aliases])
   if (names.length === 0) throw new ProvisionRefusal('Not a Kith.town account')
   const made = await accountForPerson(
     sql,
@@ -95,28 +100,8 @@ async function accountOf(
 }
 
 /**
- * Kith's names for somebody, less any `account:<id>` that is this site's own
- * account `<id>` (one with neither Discord nor a tie to Kith): an `account:`
- * name from Kith is Kith's account id, never one of this site's.
- */
-async function fromKith(sql: Sql, names: readonly string[]): Promise<string[]> {
-  const kept: string[] = []
-  for (const name of names) {
-    if (name.startsWith('account:')) {
-      const own = await sql.first<{ own: number }>(
-        'select 1 as own from accounts where account_id = ? and discord_id is null and central_id is null',
-        name.slice('account:'.length),
-      )
-      if (own !== null) continue
-    }
-    kept.push(name)
-  }
-  return kept
-}
-
-/**
  * Every account here that one of Kith's names for somebody signs in to, first
- * as sign-in would land (`fromKith`). One person may hold two: one tied to Kith
+ * as sign-in would land (`kithNamesHere`). One person may hold two: one tied to Kith
  * from before they had Discord, and one Discord signed in to here.
  */
 async function accountsHere(
@@ -125,7 +110,7 @@ async function accountsHere(
   now: number = Date.now(),
   username?: string,
 ): Promise<string[]> {
-  const kith = await fromKith(sql, names)
+  const kith = await kithNamesHere(sql, names)
   if (kith.length === 0) return []
   const found = new Set<string>()
   const first = await accountIdOfPerson(sql, kith, HAND_OFF, undefined, now, username)
@@ -352,9 +337,6 @@ export async function adopt(sql: Sql, raw: unknown): Promise<Provisioned> {
   return { campaignId, tableId: table.id, url: campaignUrl(campaignId) }
 }
 
-/** What `KithSite.account` answers Kith: whether a Discord id has an account here, and where it is managed. */
-export type SiteAccount = { held: boolean; url: string }
-
 /** Where a player downloads or deletes their account here (`pages/account.astro`). */
 export const ACCOUNT_PAGE = 'https://duality.town/account/'
 
@@ -366,14 +348,6 @@ export async function siteAccount(sql: Sql, input: unknown): Promise<SiteAccount
   const names = kithNames(input)
   const found = await accountsHere(sql, names)
   return { held: found.length > 0, url: ACCOUNT_PAGE }
-}
-
-/** A player who took a seat at a Kith table (kith-town `apps/kith/src/sites.ts`, `SeatInput`). */
-export type SeatInput = Omit<ProvisionInput, 'campaignName' | 'aliases'> & {
-  /** Their other names here, after Kith's own (`kithNames`): none from a Kith that sends none. */
-  aliases?: string[]
-  /** The table's GM here, as `seated` named them and Kith checked they run the Kith table. */
-  gm: string
 }
 
 /**
@@ -394,10 +368,9 @@ export async function seat(
   now: number = Date.now(),
 ): Promise<Provisioned> {
   const names = kithNames(raw)
-  const { kithCampaignId } = raw ?? {}
   if (names.length === 0) throw new ProvisionRefusal('Not a Kith.town account')
-  if (typeof kithCampaignId !== 'string' || !KITH_CAMPAIGN_ID.test(kithCampaignId))
-    throw new ProvisionRefusal('Not a Kith table')
+  const kithCampaignId = seatedOf(raw)?.kithCampaignId
+  if (kithCampaignId === undefined) throw new ProvisionRefusal('Not a Kith table')
   // Only a table of the GM Kith checked: one handed on since, or a link gone stale, takes nobody.
   if (!isKithPerson(raw.gm))
     throw new ProvisionRefusal('That campaign’s GM here is not the one Kith checked')
@@ -523,18 +496,10 @@ export async function seat(
  * the Kith table since seats nobody): how Kith checks this site's
  * word before it seats somebody there because they joined here.
  */
-export async function seated(
-  sql: Sql,
-  raw: { discordId: string; aliases?: string[]; kithCampaignId: string },
-): Promise<{ seated: boolean; gm: string | null }> {
-  const names = kithNames(raw)
-  const { kithCampaignId } = raw ?? {}
-  if (
-    names.length === 0 ||
-    typeof kithCampaignId !== 'string' ||
-    !KITH_CAMPAIGN_ID.test(kithCampaignId)
-  )
-    return { seated: false, gm: null }
+export async function seated(sql: Sql, raw: SeatedInput): Promise<Seated> {
+  const asked = seatedOf(raw)
+  if (asked === null) return { seated: false, gm: null }
+  const { names, kithCampaignId } = asked
   // The table of the GM who linked it last, as `seat` would be asked to seat them on.
   const table = await tableFor(sql, kithCampaignId)
   if (table === null) return { seated: false, gm: null }

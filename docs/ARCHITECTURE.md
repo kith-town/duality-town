@@ -170,7 +170,7 @@ die in Kith.town's sign frame) as `public/favicon.svg`, League Spartan as the
 stand-in for Eveleth Clean, Montserrat and Merriweather from `@fontsource`. Domain icons are CSS
 masks (`.domain-icon`) recoloured with the `--domain-*` tokens.
 
-On the Kith.town kit (`kithtown/ui`): `global.css` fills the kit's `--st-*` roles from the
+On the Kith Framework (`kithtown/ui`): `global.css` fills the kit's `--st-*` roles from the
 palette, light and dark, so every `st-*` element wears the Hero's Sheet. The footer is the kit's
 `st-footer` (Base.astro), carrying the JRVS.works and Rolls by RANDSUM stamps in the space the
 licence column leaves, so it is no taller than before (below 17.5rem, where they cannot fit beside
