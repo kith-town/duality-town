@@ -4,8 +4,9 @@ import { buildBard } from './_wizard'
 /**
  * The sheet on the kit's shared layout: the name band with Sheet, Story and
  * Log to its right, the traits row and the vitals row, then everything on the
- * Sheet page at once: the left column (Hope feature, Experience, gold, class
- * feature, features), the cards (loadout and vault, no sub-tabs) and the gear.
+ * Sheet page at once: the left column (Hope feature, Experience, conditions,
+ * class feature, features), the cards (loadout and vault, no sub-tabs) and the
+ * gear (weapons, armor, inventory, then gold beside it).
  * Story and Log are pages of their own, with real addresses.
  */
 
@@ -40,6 +41,12 @@ test('a wide screen shows every column of the Sheet page side by side', async ({
   await expect(
     page.locator('.scol-state').getByRole('heading', { name: /Class Feature/ }),
   ).toBeVisible()
+  // Gold is with what you carry: in the gear column, right after the inventory.
+  await expect(page.locator('.scol-gear .gold')).toBeVisible()
+  await expect(page.locator('.scol-state .gold')).toHaveCount(0)
+  const inventory = await box(page, '.scol-gear .inv')
+  const gold = await box(page, '.scol-gear .gold')
+  expect(gold.y).toBeGreaterThan(inventory.y)
 
   // Folding a domain card leaves the left column's last card where it was.
   const last = '.scol-state .pcard >> nth=-1'

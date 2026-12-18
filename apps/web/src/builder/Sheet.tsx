@@ -5,11 +5,11 @@
  * Hope, then what you mark in a fight (Evasion, Hit Points with the damage
  * thresholds beside them, Stress, Armor Slots, Undo and Roll).
  *
- * The Sheet page shows everything you play with at once, with no tabs inside
- * it: Hope feature, Experience, gold, conditions and every feature card in one
- * column; the loadout and the vault in the next; weapons, armor, inventory,
- * the party and the campaign's rules in the last. Every column is one stack,
- * so nothing in one moves a card in another. Story (projects, background,
+ * The Sheet page shows everything you play with at once, with no tabs: Hope
+ * feature, Experience, conditions and every feature card; the loadout and the
+ * vault; weapons, armor, inventory and gold. Each column one stack. Beside them
+ * the campaign's rules, and on a seat's sheet in a campaign the Party: the one
+ * thing it adds to the player's own. Story (projects, background,
  * connections, notes) and Log (level-ups, this session's rolls) are pages of
  * their own, each a real address. A card here is the same object as on its
  * reference page: same strip, same badges, same link.
@@ -628,49 +628,6 @@ export default function Sheet({
               ) : (
                 <p className="muted">None yet.</p>
               )}
-              {/* Tech-based campaigns trade in Credits instead (SRD p.196). */}
-              {!has(c.campaign?.rules, 'tech.credits') && (
-                <ECard kind="gear" type="Gold">
-                  <div className="gold">
-                    {GOLD.map(([key, label, max, kind]) => (
-                      <div key={key} className="gold-row">
-                        <span className="stat-label">
-                          {label} <b>{c.play.gold[key]}</b>
-                        </span>
-                        <Track
-                          kind={kind}
-                          label={label}
-                          value={c.play.gold[key]}
-                          max={max}
-                          onChange={(n) => play({ gold: { ...c.play.gold, [key]: n } })}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </ECard>
-              )}
-              {d.cls && (
-                <h2 className="pane-head sheet-banner">
-                  Class Feature
-                  <span className="stat-label">{d.cls.name}</span>
-                </h2>
-              )}
-              {d.cls && (
-                <Abilities
-                  list={d.cls.classFeatures}
-                  owner="class"
-                  {...deal}
-                  extra={combo}
-                  look={() => ({
-                    color: `var(--domain-${d.cls?.domains[0]})`,
-                    color2: `var(--domain-${d.cls?.domains[1] ?? d.cls?.domains[0]})`,
-                    icons: d.cls?.domains,
-                    type: 'Class feature',
-                    href: `/classes/${d.cls?.slug}/`,
-                    page: d.cls?.source.page,
-                  })}
-                />
-              )}
               <div className="box vcard">
                 <div className="box-label">Conditions</div>
                 <div className="vcard-body">
@@ -713,6 +670,28 @@ export default function Sheet({
                   </span>
                 </div>
               </div>
+              {d.cls && (
+                <h2 className="pane-head sheet-banner">
+                  Class Feature
+                  <span className="stat-label">{d.cls.name}</span>
+                </h2>
+              )}
+              {d.cls && (
+                <Abilities
+                  list={d.cls.classFeatures}
+                  owner="class"
+                  {...deal}
+                  extra={combo}
+                  look={() => ({
+                    color: `var(--domain-${d.cls?.domains[0]})`,
+                    color2: `var(--domain-${d.cls?.domains[1] ?? d.cls?.domains[0]})`,
+                    icons: d.cls?.domains,
+                    type: 'Class feature',
+                    href: `/classes/${d.cls?.slug}/`,
+                    page: d.cls?.source.page,
+                  })}
+                />
+              )}
             </fieldset>
             <fieldset className="ro-lock" disabled={readOnly}>
               <section className="scol pane feats" id="pane-features" aria-label="Features">
@@ -1179,14 +1158,35 @@ export default function Sheet({
                   />
                 )}
                 <Inventory c={c} d={d} play={play} />
+                {/* Tech-based campaigns trade in Credits instead (SRD p.196). */}
+                {!has(c.campaign?.rules, 'tech.credits') && (
+                  <ECard kind="gear" type="Gold">
+                    <div className="gold">
+                      {GOLD.map(([key, label, max, kind]) => (
+                        <div key={key} className="gold-row">
+                          <span className="stat-label">
+                            {label} <b>{c.play.gold[key]}</b>
+                          </span>
+                          <Track
+                            kind={kind}
+                            label={label}
+                            value={c.play.gold[key]}
+                            max={max}
+                            onChange={(n) => play({ gold: { ...c.play.gold, [key]: n } })}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </ECard>
+                )}
               </section>
             </fieldset>
           </div>
         </SheetColumns>
-        {/* At the table: who you play with and the campaign's rules, beside the sheet. */}
-        {page === 'sheet' && (party || rules) && (
+        {/* At the table: the Party (a campaign's sheet only), then the campaign's rules. */}
+        {page === 'sheet' && ((table && party) || rules) && (
           <div slot="rail" className="sheet-rail">
-            {party && <PartyPane party={party} />}
+            {table && party && <PartyPane party={party} />}
             {rules && (
               <fieldset className="ro-lock" disabled={readOnly}>
                 <RulesPanel c={c} d={d} play={play} quiet={quiet} />
