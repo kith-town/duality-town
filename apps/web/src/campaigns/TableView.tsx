@@ -1,5 +1,5 @@
 import { Button } from 'kithtown/ui/react/button'
-import { Live } from 'kithtown/ui/react/live'
+import { Campaign as CampaignLayout } from 'kithtown/ui/react/campaign'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { upgrade } from '../builder/character'
 import { seatCharacters } from '../builder/party'
@@ -84,15 +84,12 @@ export function TableView({ id }: { id: string }) {
   const me = table.you.accountId
   const others = table.seats.filter((s) => s.accountId !== me)
   const chars = seatCharacters(table.seats)
+  // A page like every campaign page (st-campaign): Fear and the countdowns at the
+  // top, the character under them, the party in the rail; the page scrolls, never
+  // a part of it, and the site's footer follows.
   return (
-    <Live
-      className="camp live-table"
-      mainLabel="Character"
-      sideLabel="Party"
-      bottomLabel="Table"
-      tabsLabel="Campaign"
-    >
-      <header slot="bar" className="camp-bar">
+    <CampaignLayout className="camp live-table" railLabel="The party">
+      <header slot="head" className="camp-bar">
         <a className="camp-back" href={href.list} aria-label="All campaigns">
           ‹
         </a>
@@ -108,7 +105,41 @@ export function TableView({ id }: { id: string }) {
         <LeaveButton id={id} />
       </header>
 
-      <section className="live-mine" aria-label="Your character" data-live-tab="Character">
+      <div className="live-scene">
+        <section aria-label="Fear">
+          <Head aside={`${table.fear}/12`}>Fear</Head>
+          <div className="camp-fear">
+            <FearTrack value={table.fear} big />
+          </div>
+        </section>
+        <section aria-label="Countdowns">
+          <Head aside={table.countdowns.length || undefined}>Countdowns</Head>
+          {table.countdowns.length ? (
+            <div className="countdowns">
+              {table.countdowns.map((cd) => (
+                <div
+                  key={cd.id}
+                  className={`countdown k-${cd.kind}${cd.value === 0 ? ' done' : ''}`}
+                >
+                  <div className="cd-top">
+                    <span className="cd-num">{cd.value}</span>
+                    <span className="cd-name">
+                      <b>{cd.name}</b>
+                      <small>
+                        {cd.value} of {cd.start} left
+                      </small>
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="camp-empty static">No countdowns running.</p>
+          )}
+        </section>
+      </div>
+
+      <section className="live-mine" aria-label="Your character">
         {kithCampaign !== undefined && <KithPanel key={kithCampaign} id={id} />}
         <Head>Your character</Head>
         <select
@@ -151,41 +182,7 @@ export function TableView({ id }: { id: string }) {
         )}
       </section>
 
-      <div slot="bottom" className="live-scene" data-st-live-cells="" data-live-tab="Table">
-        <section aria-label="Fear">
-          <Head aside={`${table.fear}/12`}>Fear</Head>
-          <div className="camp-fear">
-            <FearTrack value={table.fear} big />
-          </div>
-        </section>
-        <section aria-label="Countdowns">
-          <Head aside={table.countdowns.length || undefined}>Countdowns</Head>
-          {table.countdowns.length ? (
-            <div className="countdowns">
-              {table.countdowns.map((cd) => (
-                <div
-                  key={cd.id}
-                  className={`countdown k-${cd.kind}${cd.value === 0 ? ' done' : ''}`}
-                >
-                  <div className="cd-top">
-                    <span className="cd-num">{cd.value}</span>
-                    <span className="cd-name">
-                      <b>{cd.name}</b>
-                      <small>
-                        {cd.value} of {cd.start} left
-                      </small>
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="camp-empty static">No countdowns running.</p>
-          )}
-        </section>
-      </div>
-
-      <section slot="side" className="live-party" aria-label="The party" data-live-tab="Party">
+      <section slot="rail" className="live-party" aria-label="The party">
         <Head aside={others.length || undefined}>The party</Head>
         {others.length === 0 && <p className="camp-empty static">Nobody else has joined yet.</p>}
         {others.map((s) => {
@@ -203,7 +200,7 @@ export function TableView({ id }: { id: string }) {
           )
         })}
       </section>
-    </Live>
+    </CampaignLayout>
   )
 }
 
