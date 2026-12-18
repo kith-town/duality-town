@@ -1,5 +1,5 @@
 /**
- * Duality Town's game, as the Kith.town kit reads it (`kithtown`'s `defineGame`): the books
+ * Duality Town's game, as the Kith Framework reads it (`kithtown`'s `defineGame`): the books
  * the data cites, its SRD editions and the licence it is published under. Built from `EDITION`
  * and `LICENSE` (`./edition.ts`), so there is one record of each. Only the current edition is
  * listed: when one is frozen in `data/editions/`, add it here (oldest first) with its book.

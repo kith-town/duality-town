@@ -1,6 +1,6 @@
 /**
  * Export and import of what lives in this browser (characters, campaigns) as
- * JSON files, in the Kith.town kit's backup format (`kithtown/worker/backup`). A
+ * JSON files, in the Kith Framework's backup format (`kithtown/worker/backup`). A
  * file is an envelope naming its kind, so a campaign file is not read as
  * characters; an import also takes a bare object or array of them.
  */

@@ -1,5 +1,5 @@
 /**
- * Accounts and sessions are the Kith.town kit's (`kithtown/worker/auth`), in the
+ * Accounts and sessions are the Kith Framework's (`kithtown/worker/auth`), in the
  * shared D1 database (`migrations/0001_sign_in.sql`). What is the site's own is
  * what an account saved, which goes with it.
  */

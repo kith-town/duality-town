@@ -1,5 +1,5 @@
 /**
- * Browser error reporting for the whole site, on the Kith.town kit
+ * Browser error reporting for the whole site, on the Kith Framework
  * (`kithtown/worker/errors/browser`).
  *
  * Cloudflare has no browser error tracking, so the page posts its errors to
