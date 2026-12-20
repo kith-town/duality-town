@@ -28,7 +28,9 @@ export default defineConfig({
   trailingSlash: 'always',
   // Pages prerender under Node, not workerd: the kit's elements (kithtown/ui)
   // render on the server with @lit-labs/ssr, whose DOM shim is Node's.
-  adapter: cloudflare({ prerenderEnvironment: 'node' }),
+  // Images ship as they are built: passthrough keeps the adapter from binding
+  // Cloudflare Images, so nothing is ever resized on request.
+  adapter: cloudflare({ prerenderEnvironment: 'node', imageService: 'passthrough' }),
   // `astro dev` pre-bundles every dependency it finds under src/, tests and
   // the build-only preview renderer included. Two of those can't bundle: the
   // kit's test database (bun:sqlite) and resvg's native binary, so leave them out.
