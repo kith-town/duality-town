@@ -244,9 +244,9 @@ Only the layout follows the paper sheet: its art, frames and trade dress are Pro
 - Secrets on the Worker, set once with `wrangler secret put`: `DISCORD_CLIENT_ID` and
   `DISCORD_CLIENT_SECRET` (docs/ops/secrets.md). Without them sign-in answers 503 and the site
   works signed out.
-- The Astro adapter adds `SESSION` (KV) and `IMAGES` bindings. `SESSION` is pinned in
-  `wrangler.jsonc` to the namespace `duality-town-session`, so no deploy tries to provision it again.
-  Drop them if Astro sessions and image transforms stay unused.
+- The Astro adapter adds a `SESSION` (KV) binding, pinned in `wrangler.jsonc` to the namespace
+  `duality-town-session` so no deploy tries to provision it again. Its image service is
+  `passthrough`: no `IMAGES` binding, and nothing is resized on request.
 - `daggerheart.town` (and `www.`) are attached to the same Worker only so their zone can redirect.
   Set in the Cloudflare dashboard, not in the repo:
 
