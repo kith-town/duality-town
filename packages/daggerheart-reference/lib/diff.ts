@@ -41,12 +41,12 @@ const IGNORED = new Set(['source'])
 export function flatten(value: unknown, path = '', out = new Map<string, string>()) {
   if (value === undefined || value === null) return out
   if (Array.isArray(value)) {
-    if (value.every((v) => typeof v !== 'object' || v === null)) {
+    if (value.every(v => typeof v !== 'object' || v === null)) {
       out.set(path, value.join(', '))
       return out
     }
-    const names = value.map((v) => (v && typeof v === 'object' ? (v as Item).name : undefined))
-    const keyed = names.every((n) => typeof n === 'string') && new Set(names).size === names.length
+    const names = value.map(v => (v && typeof v === 'object' ? (v as Item).name : undefined))
+    const keyed = names.every(n => typeof n === 'string') && new Set(names).size === names.length
     value.forEach((v, i) => {
       flatten(v, `${path}[${keyed ? names[i] : i}]`, out)
     })
@@ -82,10 +82,10 @@ const ref = (e: Item): EntityRef => ({ slug: e.slug, name: e.name })
 export function diffCollection(
   collection: CollectionName,
   before: readonly unknown[],
-  after: readonly unknown[],
+  after: readonly unknown[]
 ): CollectionDiff {
-  const old = new Map((before as Item[]).map((e) => [e.slug, e]))
-  const now = new Map((after as Item[]).map((e) => [e.slug, e]))
+  const old = new Map((before as Item[]).map(e => [e.slug, e]))
+  const now = new Map((after as Item[]).map(e => [e.slug, e]))
   const added: EntityRef[] = []
   const changed: EntityChange[] = []
   for (const [slug, e] of now) {
@@ -97,15 +97,15 @@ export function diffCollection(
     const fields = diffEntity(prev, e)
     if (fields.length) changed.push({ ...ref(e), fields })
   }
-  const removed = [...old.values()].filter((e) => !now.has(e.slug)).map(ref)
+  const removed = [...old.values()].filter(e => !now.has(e.slug)).map(ref)
   return { collection, added, removed, changed }
 }
 
 /** Every collection that differs between two editions, in the dataset's collection order. */
 export function diffEditions(before: EditionData, after: EditionData): CollectionDiff[] {
   return (Object.keys(COLLECTIONS) as CollectionName[])
-    .map((c) => diffCollection(c, before.all(c), after.all(c)))
-    .filter((d) => d.added.length || d.removed.length || d.changed.length)
+    .map(c => diffCollection(c, before.all(c), after.all(c)))
+    .filter(d => d.added.length || d.removed.length || d.changed.length)
 }
 
 export type WordOp = { op: '=' | '-' | '+'; text: string }

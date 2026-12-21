@@ -14,7 +14,7 @@ import {
   type HomebrewAdversary,
   type HomebrewEnvironment,
   type HomebrewKind,
-  usedIn,
+  usedIn
 } from './homebrew'
 import { AdversaryCard, EnvironmentCard, Head } from './parts'
 import { addHomebrew, deleteHomebrew, href, updateCampaign } from './store'
@@ -29,7 +29,7 @@ const KINDS: { key: NonNullable<Feature['kind']>; label: string }[] = [
   { key: 'action', label: 'Action' },
   { key: 'reaction', label: 'Reaction' },
   { key: 'fear', label: 'Fear Feature' },
-  { key: 'evolution', label: 'Evolution' },
+  { key: 'evolution', label: 'Evolution' }
 ]
 
 /* ---- On the dashboard ---- */
@@ -39,13 +39,13 @@ export function HomebrewList({ c, tier }: { c: Campaign; tier: number }) {
   const go = (kind: HomebrewKind, from?: string) => {
     const src =
       kind === 'adversary'
-        ? ADVERSARIES.find((a) => a.slug === from)
-        : ENVIRONMENTS.find((e) => e.slug === from)
+        ? ADVERSARIES.find(a => a.slug === from)
+        : ENVIRONMENTS.find(e => e.slug === from)
     navigate(href.homebrew(c.id, addHomebrew(c.id, kind, tier, src)))
   }
   return (
     <div className="hb-list">
-      {adversaries.map((a) => (
+      {adversaries.map(a => (
         <a
           key={a.slug}
           className="hb-row"
@@ -64,7 +64,7 @@ export function HomebrewList({ c, tier }: { c: Campaign; tier: number }) {
           </span>
         </a>
       ))}
-      {environments.map((e) => (
+      {environments.map(e => (
         <a
           key={e.slug}
           className="hb-row"
@@ -99,12 +99,12 @@ export function HomebrewList({ c, tier }: { c: Campaign; tier: number }) {
         <select
           value=""
           aria-label="Adapt an SRD adversary"
-          onChange={(ev) => ev.target.value && go('adversary', ev.target.value)}
+          onChange={ev => ev.target.value && go('adversary', ev.target.value)}
         >
           <option value="">Adapt an SRD adversary…</option>
-          {[1, 2, 3, 4].map((t) => (
+          {[1, 2, 3, 4].map(t => (
             <optgroup key={t} label={`Tier ${t}`}>
-              {ADVERSARIES.filter((a) => a.tier === t).map((a) => (
+              {ADVERSARIES.filter(a => a.tier === t).map(a => (
                 <option key={a.slug} value={a.slug}>
                   {a.name} ({a.type})
                 </option>
@@ -115,12 +115,12 @@ export function HomebrewList({ c, tier }: { c: Campaign; tier: number }) {
         <select
           value=""
           aria-label="Adapt an SRD environment"
-          onChange={(ev) => ev.target.value && go('environment', ev.target.value)}
+          onChange={ev => ev.target.value && go('environment', ev.target.value)}
         >
           <option value="">Adapt an SRD environment…</option>
-          {[1, 2, 3, 4].map((t) => (
+          {[1, 2, 3, 4].map(t => (
             <optgroup key={t} label={`Tier ${t}`}>
-              {ENVIRONMENTS.filter((e) => e.tier === t).map((e) => (
+              {ENVIRONMENTS.filter(e => e.tier === t).map(e => (
                 <option key={e.slug} value={e.slug}>
                   {e.name} ({e.type})
                 </option>
@@ -141,15 +141,15 @@ export function HomebrewList({ c, tier }: { c: Campaign; tier: number }) {
 export default function HomebrewView({
   c,
   slug,
-  back,
+  back
 }: {
   c: Campaign
   slug: string
   back: string | null
 }) {
-  const adv = c.homebrew.adversaries.find((a) => a.slug === slug)
-  const env = c.homebrew.environments.find((e) => e.slug === slug)
-  const backEncounter = back ? c.encounters.find((e) => e.id === back) : undefined
+  const adv = c.homebrew.adversaries.find(a => a.slug === slug)
+  const env = c.homebrew.environments.find(e => e.slug === slug)
+  const backEncounter = back ? c.encounters.find(e => e.id === back) : undefined
   const [backHref, backLabel] = backEncounter
     ? [href.encounter(c.id, backEncounter.id), `Back to ${backEncounter.name || 'the encounter'}`]
     : [href.campaignTab(c.id, 'table'), 'Back to the campaign']
@@ -165,20 +165,20 @@ export default function HomebrewView({
     )
 
   const setAdv = (p: Partial<HomebrewAdversary>) =>
-    updateCampaign(c.id, (x) => ({
+    updateCampaign(c.id, x => ({
       ...x,
       homebrew: {
         ...x.homebrew,
-        adversaries: x.homebrew.adversaries.map((a) => (a.slug === slug ? { ...a, ...p } : a)),
-      },
+        adversaries: x.homebrew.adversaries.map(a => (a.slug === slug ? { ...a, ...p } : a))
+      }
     }))
   const setEnv = (p: Partial<HomebrewEnvironment>) =>
-    updateCampaign(c.id, (x) => ({
+    updateCampaign(c.id, x => ({
       ...x,
       homebrew: {
         ...x.homebrew,
-        environments: x.homebrew.environments.map((e) => (e.slug === slug ? { ...e, ...p } : e)),
-      },
+        environments: x.homebrew.environments.map(e => (e.slug === slug ? { ...e, ...p } : e))
+      }
     }))
   const entry = (adv ?? env) as HomebrewAdversary | HomebrewEnvironment
   const used = usedIn(slug, c.encounters)
@@ -195,7 +195,7 @@ export default function HomebrewView({
             value={entry.name}
             placeholder={adv ? 'Name the adversary' : 'Name the environment'}
             aria-label={adv ? 'Adversary name' : 'Environment name'}
-            onChange={(ev) => (adv ? setAdv : setEnv)({ name: ev.target.value })}
+            onChange={ev => (adv ? setAdv : setEnv)({ name: ev.target.value })}
           />
           <span className="camp-pitch-static">
             Homebrew {adv ? 'adversary' : 'environment'} · {c.name || 'Untitled campaign'}
@@ -218,10 +218,7 @@ export default function HomebrewView({
           {adv && <AdversaryForm a={adv} set={setAdv} />}
           {env && <EnvironmentForm e={env} set={setEnv} />}
           <Head aside={entry.features.length || undefined}>Features</Head>
-          <Features
-            list={entry.features}
-            set={(features) => (adv ? setAdv : setEnv)({ features })}
-          />
+          <Features list={entry.features} set={features => (adv ? setAdv : setEnv)({ features })} />
         </section>
         <section className="hb-preview" aria-label="Preview">
           <Head>Card</Head>
@@ -271,7 +268,7 @@ function Delete({ used, onDelete }: { used: string[]; onDelete: () => void }) {
 function F({
   label,
   wide,
-  children,
+  children
 }: {
   label: string
   wide?: boolean
@@ -292,7 +289,7 @@ const num = (v: string): number | null => (v.trim() === '' ? null : Math.trunc(N
 function TierPick({ value, onChange }: { value: number; onChange: (n: number) => void }) {
   return (
     <div className="seg">
-      {[1, 2, 3, 4].map((t) => (
+      {[1, 2, 3, 4].map(t => (
         <Button native key={t}>
           <button
             type="button"
@@ -310,7 +307,7 @@ function TierPick({ value, onChange }: { value: number; onChange: (n: number) =>
 
 function AdversaryForm({
   a,
-  set,
+  set
 }: {
   a: HomebrewAdversary
   set: (p: Partial<HomebrewAdversary>) => void
@@ -322,18 +319,18 @@ function AdversaryForm({
       <div className="hb-grid">
         <div className="hb-f">
           <span>Tier</span>
-          <TierPick value={a.tier} onChange={(tier) => set({ tier })} />
+          <TierPick value={a.tier} onChange={tier => set({ tier })} />
         </div>
         <F label="Type">
           <select
             value={a.type}
             title={TYPE_NOTES[a.type]}
-            onChange={(ev) => {
+            onChange={ev => {
               const type = ev.target.value as AdversaryType
               set({ type, hordeHp: type === 'Horde' ? (a.hordeHp ?? 2) : undefined })
             }}
           >
-            {TYPES.map((t) => (
+            {TYPES.map(t => (
               <option key={t} value={t}>
                 {t} ({BP_COST[t]} BP{t === 'Minion' ? ' a group' : ''})
               </option>
@@ -346,7 +343,7 @@ function AdversaryForm({
               type="number"
               min={1}
               value={a.hordeHp ?? ''}
-              onChange={(ev) => set({ hordeHp: num(ev.target.value) ?? undefined })}
+              onChange={ev => set({ hordeHp: num(ev.target.value) ?? undefined })}
             />
           </F>
         )}
@@ -354,14 +351,14 @@ function AdversaryForm({
           <input
             value={a.description}
             placeholder="One line: what the PCs see"
-            onChange={(ev) => set({ description: ev.target.value })}
+            onChange={ev => set({ description: ev.target.value })}
           />
         </F>
         <F label="Motives & tactics" wide>
           <input
             value={a.motives}
             placeholder="Ambush, hoard, protect the nest"
-            onChange={(ev) => set({ motives: ev.target.value })}
+            onChange={ev => set({ motives: ev.target.value })}
           />
         </F>
         <F label="Difficulty">
@@ -369,7 +366,7 @@ function AdversaryForm({
             type="number"
             min={1}
             value={a.difficulty}
-            onChange={(ev) => set({ difficulty: num(ev.target.value) ?? 0 })}
+            onChange={ev => set({ difficulty: num(ev.target.value) ?? 0 })}
           />
         </F>
         <F label="Major">
@@ -378,7 +375,7 @@ function AdversaryForm({
             min={1}
             value={a.thresholds.major ?? ''}
             placeholder="–"
-            onChange={(ev) => set({ thresholds: { ...a.thresholds, major: num(ev.target.value) } })}
+            onChange={ev => set({ thresholds: { ...a.thresholds, major: num(ev.target.value) } })}
           />
         </F>
         <F label="Severe">
@@ -387,9 +384,7 @@ function AdversaryForm({
             min={1}
             value={a.thresholds.severe ?? ''}
             placeholder="–"
-            onChange={(ev) =>
-              set({ thresholds: { ...a.thresholds, severe: num(ev.target.value) } })
-            }
+            onChange={ev => set({ thresholds: { ...a.thresholds, severe: num(ev.target.value) } })}
           />
         </F>
         <F label="HP">
@@ -398,7 +393,7 @@ function AdversaryForm({
             min={0}
             value={a.hp ?? ''}
             placeholder="–"
-            onChange={(ev) => set({ hp: num(ev.target.value) })}
+            onChange={ev => set({ hp: num(ev.target.value) })}
           />
         </F>
         <F label="Stress">
@@ -407,7 +402,7 @@ function AdversaryForm({
             min={0}
             value={a.stress ?? ''}
             placeholder="–"
-            onChange={(ev) => set({ stress: num(ev.target.value) })}
+            onChange={ev => set({ stress: num(ev.target.value) })}
           />
         </F>
       </div>
@@ -418,22 +413,22 @@ function AdversaryForm({
           <input
             value={a.attack.modifier}
             placeholder="+2"
-            onChange={(ev) => atk({ modifier: ev.target.value })}
+            onChange={ev => atk({ modifier: ev.target.value })}
           />
         </F>
         <F label="Attack name">
           <input
             value={a.attack.name}
             placeholder="Claws"
-            onChange={(ev) => atk({ name: ev.target.value })}
+            onChange={ev => atk({ name: ev.target.value })}
           />
         </F>
         <F label="Range">
           <select
             value={a.attack.range}
-            onChange={(ev) => atk({ range: ev.target.value as (typeof RANGES)[number] })}
+            onChange={ev => atk({ range: ev.target.value as (typeof RANGES)[number] })}
           >
-            {RANGES.map((r) => (
+            {RANGES.map(r => (
               <option key={r}>{r}</option>
             ))}
           </select>
@@ -442,15 +437,15 @@ function AdversaryForm({
           <input
             value={a.attack.damage}
             placeholder="1d10+2"
-            onChange={(ev) => atk({ damage: ev.target.value })}
+            onChange={ev => atk({ damage: ev.target.value })}
           />
         </F>
         <F label="Damage type">
           <select
             value={a.attack.damageType}
-            onChange={(ev) => atk({ damageType: ev.target.value as (typeof DAMAGE)[number] })}
+            onChange={ev => atk({ damageType: ev.target.value as (typeof DAMAGE)[number] })}
           >
-            {DAMAGE.map((d) => (
+            {DAMAGE.map(d => (
               <option key={d}>{d}</option>
             ))}
           </select>
@@ -459,7 +454,7 @@ function AdversaryForm({
           <input
             type="checkbox"
             checked={!!a.attack.direct}
-            onChange={(ev) => atk({ direct: ev.target.checked || undefined })}
+            onChange={ev => atk({ direct: ev.target.checked || undefined })}
           />
           <span>Direct damage</span>
         </label>
@@ -467,12 +462,12 @@ function AdversaryForm({
           <input
             value={(a.experiences ?? []).join(', ')}
             placeholder="Keen Senses +2, Tracker +3"
-            onChange={(ev) =>
+            onChange={ev =>
               set({
                 experiences: ev.target.value
                   .split(',')
-                  .map((x) => x.trimStart())
-                  .filter((x, i, all) => x || i === all.length - 1),
+                  .map(x => x.trimStart())
+                  .filter((x, i, all) => x || i === all.length - 1)
               })
             }
           />
@@ -484,7 +479,7 @@ function AdversaryForm({
 
 function EnvironmentForm({
   e,
-  set,
+  set
 }: {
   e: HomebrewEnvironment
   set: (p: Partial<HomebrewEnvironment>) => void
@@ -495,14 +490,14 @@ function EnvironmentForm({
       <div className="hb-grid">
         <div className="hb-f">
           <span>Tier</span>
-          <TierPick value={e.tier} onChange={(tier) => set({ tier })} />
+          <TierPick value={e.tier} onChange={tier => set({ tier })} />
         </div>
         <F label="Type">
           <select
             value={e.type}
-            onChange={(ev) => set({ type: ev.target.value as (typeof ENV_TYPES)[number] })}
+            onChange={ev => set({ type: ev.target.value as (typeof ENV_TYPES)[number] })}
           >
-            {ENV_TYPES.map((t) => (
+            {ENV_TYPES.map(t => (
               <option key={t}>{t}</option>
             ))}
           </select>
@@ -512,28 +507,28 @@ function EnvironmentForm({
             type="number"
             min={1}
             value={e.difficulty}
-            onChange={(ev) => set({ difficulty: num(ev.target.value) ?? 0 })}
+            onChange={ev => set({ difficulty: num(ev.target.value) ?? 0 })}
           />
         </F>
         <F label="Description" wide>
           <input
             value={e.description}
             placeholder="One line: what the place is"
-            onChange={(ev) => set({ description: ev.target.value })}
+            onChange={ev => set({ description: ev.target.value })}
           />
         </F>
         <F label="Impulses" wide>
           <input
             value={e.impulses}
             placeholder="Swallow the unwary, echo old grief"
-            onChange={(ev) => set({ impulses: ev.target.value })}
+            onChange={ev => set({ impulses: ev.target.value })}
           />
         </F>
         <F label="Potential adversaries" wide>
           <input
             value={e.potentialAdversaries}
             placeholder="Who might show up here"
-            onChange={(ev) => set({ potentialAdversaries: ev.target.value })}
+            onChange={ev => set({ potentialAdversaries: ev.target.value })}
           />
         </F>
       </div>
@@ -562,17 +557,15 @@ function Features({ list, set }: { list: Feature[]; set: (f: Feature[]) => void 
               value={f.name}
               placeholder="Feature name"
               aria-label="Feature name"
-              onChange={(ev) => edit(i, { name: ev.target.value })}
+              onChange={ev => edit(i, { name: ev.target.value })}
             />
             <select
               value={f.kind ?? ''}
               aria-label="Kind"
-              onChange={(ev) =>
-                edit(i, { kind: (ev.target.value || undefined) as Feature['kind'] })
-              }
+              onChange={ev => edit(i, { kind: (ev.target.value || undefined) as Feature['kind'] })}
             >
               <option value="">No kind</option>
-              {KINDS.map((k) => (
+              {KINDS.map(k => (
                 <option key={k.key} value={k.key}>
                   {k.label}
                 </option>
@@ -615,7 +608,7 @@ function Features({ list, set }: { list: Feature[]; set: (f: Feature[]) => void 
             value={f.text}
             placeholder="What it does. **Bold** and *italic* work, as on the SRD's cards."
             aria-label="Feature text"
-            onChange={(ev) => edit(i, { text: ev.target.value })}
+            onChange={ev => edit(i, { text: ev.target.value })}
           />
         </div>
       ))}

@@ -21,7 +21,7 @@ const sameList = (a: readonly unknown[] = [], b: readonly unknown[] = []) =>
   a.length === b.length && a.every((x, i) => x === b[i])
 
 const added = <T>(was: readonly T[] = [], now: readonly T[] = []) =>
-  now.filter((x) => !was.includes(x))
+  now.filter(x => !was.includes(x))
 const removed = <T>(was: readonly T[] = [], now: readonly T[] = []) => added(now, was)
 
 /** A key's readable name: "hope-feature" reads "Hope feature", "class:Rally" reads "Rally". */
@@ -30,7 +30,7 @@ function nameOf(owner: string, named: Namer): string {
   if (known) return known
   if (owner === 'hope-feature') return 'Hope feature'
   const rest = owner.includes(':') ? owner.slice(owner.lastIndexOf(':') + 1) : owner
-  return rest.replace(/-/g, ' ').replace(/^./, (x) => x.toUpperCase())
+  return rest.replace(/-/g, ' ').replace(/^./, x => x.toUpperCase())
 }
 
 /** A spent use's owner: "rest:card:book-of-ava#0" belongs to "card:book-of-ava". */
@@ -46,7 +46,7 @@ function gold(was: Play['gold'], now: Play['gold']): string | null {
     [
       ['handfuls', 'handful'],
       ['bags', 'bag'],
-      ['chest', 'chest'],
+      ['chest', 'chest']
     ] as const
   ).flatMap(([k, one]) => {
     const n = (now?.[k] ?? 0) - (was?.[k] ?? 0)
@@ -56,15 +56,15 @@ function gold(was: Play['gold'], now: Play['gold']): string | null {
 }
 
 function inventory(was: Item[] = [], now: Item[] = []): string[] {
-  const names = (l: Item[]) => l.map((i) => i.name)
+  const names = (l: Item[]) => l.map(i => i.name)
   const got = added(names(was), names(now))
   const gone = removed(names(was), names(now))
   const lines = [
-    ...got.map((n) => `Added ${n || 'an item'}`),
-    ...gone.map((n) => `Removed ${n || 'an item'}`),
+    ...got.map(n => `Added ${n || 'an item'}`),
+    ...gone.map(n => `Removed ${n || 'an item'}`)
   ]
   for (const i of now) {
-    const before = was.find((x) => x.name === i.name)
+    const before = was.find(x => x.name === i.name)
     if (before && before.qty !== i.qty) lines.push(`${i.name || 'Item'}: ${before.qty} → ${i.qty}`)
   }
   if (!lines.length && !sameList(was, now)) lines.push('Inventory updated')
@@ -100,14 +100,14 @@ export function describeMarks(was: Play, patch: Partial<Play>, named: Namer = ()
     for (const x of removed(was.spent, now.spent)) lines.push(`Got back ${x}`)
   }
   if (has('vault')) {
-    const into = added(was.vault, now.vault).map((s) => nameOf(`card:${s}`, named))
-    const out = removed(was.vault, now.vault).map((s) => nameOf(`card:${s}`, named))
+    const into = added(was.vault, now.vault).map(s => nameOf(`card:${s}`, named))
+    const out = removed(was.vault, now.vault).map(s => nameOf(`card:${s}`, named))
     if (into.length) lines.push(`Moved ${join(into)} to the vault`)
     if (out.length) lines.push(`Moved ${join(out)} to the loadout`)
   }
   if (has('used')) {
-    const on = added(was.used, now.used).map((k) => nameOf(useOwner(k), named))
-    const off = removed(was.used, now.used).map((k) => nameOf(useOwner(k), named))
+    const on = added(was.used, now.used).map(k => nameOf(useOwner(k), named))
+    const off = removed(was.used, now.used).map(k => nameOf(useOwner(k), named))
     if (on.length) lines.push(`Used ${join([...new Set(on)])}`)
     if (off.length) lines.push(`${join([...new Set(off)])} ready again`)
   }
@@ -124,7 +124,7 @@ export function describeMarks(was: Play, patch: Partial<Play>, named: Namer = ()
     lines.push(
       now.beastform
         ? `Took ${nameOf(`beastform:${now.beastform}`, named)} form`
-        : 'Dropped Beastform',
+        : 'Dropped Beastform'
     )
   else if (has('beastTrait') || has('beastBase')) lines.push('Beastform changed')
   if (has('shortRests') && now.shortRests === 0 && !lines.length) lines.push('Rest count reset')
@@ -141,19 +141,18 @@ export function describeMarks(was: Play, patch: Partial<Play>, named: Namer = ()
     }
   }
   if (has('projects')) {
-    const ids = (l: Play['projects']) => (l ?? []).map((p) => p.id)
+    const ids = (l: Play['projects']) => (l ?? []).map(p => p.id)
     const fresh = added(ids(was.projects), ids(now.projects))
     const gone = removed(ids(was.projects), ids(now.projects))
-    const label = (id: string, l: Play['projects']) =>
-      l.find((p) => p.id === id)?.name || 'a project'
+    const label = (id: string, l: Play['projects']) => l.find(p => p.id === id)?.name || 'a project'
     for (const id of fresh) lines.push(`Started ${label(id, now.projects)}`)
     for (const id of gone) lines.push(`Removed ${label(id, was.projects)}`)
     for (const p of now.projects ?? []) {
-      const before = was.projects?.find((x) => x.id === p.id)
+      const before = was.projects?.find(x => x.id === p.id)
       if (before && before.value !== p.value)
         lines.push(`${p.name || 'Project'}: ${before.value} → ${p.value} left`)
     }
-    if (!fresh.length && !gone.length && !lines.some((l) => l.includes('left')))
+    if (!fresh.length && !gone.length && !lines.some(l => l.includes('left')))
       lines.push('Project updated')
   }
   return lines.filter(Boolean)

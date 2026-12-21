@@ -25,7 +25,7 @@ export function catchUp(tableId: string, table: TableSnapshot, characterId: stri
   const allies = partyOf(table, table.you.accountId, { campaign: '', sheet: () => '' }).allies
   updateCharacter(
     characterId,
-    (c) => catchSession(c, derive(c), tableId, table.session ?? 0, allies) ?? c,
+    c => catchSession(c, derive(c), tableId, table.session ?? 0, allies) ?? c
   )
 }
 
@@ -33,12 +33,12 @@ export function useParty(characterId: string): Party | null {
   const session = useSyncExternalStore(subscribeSession, sessionState)
   const { tables } = useTables()
   const ids =
-    session.status === 'signedIn' ? tables.filter((t) => t.role === 'player').map((t) => t.id) : []
+    session.status === 'signedIn' ? tables.filter(t => t.role === 'player').map(t => t.id) : []
   const live = useTablesLive(ids)
   const found = live.find(({ state }) => {
     const table = state.table
     if (!table) return false
-    const seat = table.seats.find((s) => s.accountId === table.you.accountId)
+    const seat = table.seats.find(s => s.accountId === table.you.accountId)
     return (seat?.character as { id?: string } | null | undefined)?.id === characterId
   })
   const table = found?.state.table ?? null
@@ -50,6 +50,6 @@ export function useParty(characterId: string): Party | null {
   if (!id || !table) return null
   return partyOf(table, table.you.accountId, {
     campaign: `${CAMPAIGNS}${href.table(id)}`,
-    sheet: (account) => `${CAMPAIGNS}${href.tablePc(id, account)}`,
+    sheet: account => `${CAMPAIGNS}${href.tablePc(id, account)}`
   })
 }

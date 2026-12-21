@@ -5,12 +5,12 @@ import { anchor } from '../../../lib/md'
 import { OFFICIAL } from '../../../lib/official'
 import { all, EDITION_SEGMENTS, ref } from '../../../lib/srd'
 
-export const getStaticPaths = () => EDITION_SEGMENTS.map((edition) => ({ params: { edition } }))
+export const getStaticPaths = () => EDITION_SEGMENTS.map(edition => ({ params: { edition } }))
 
 const rules = all('rules')
-const chapters = [...new Set(rules.map((r) => r.chapter))].map((c) => ({
+const chapters = [...new Set(rules.map(r => r.chapter))].map(c => ({
   name: c,
-  sections: rules.filter((r) => r.chapter === c),
+  sections: rules.filter(r => r.chapter === c)
 }))
 ---
 <Base title="Rules">

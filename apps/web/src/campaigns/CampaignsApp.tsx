@@ -36,7 +36,7 @@ export default function CampaignsApp() {
   if (route.view === 'tablePc')
     return <TableSeatSheet table={route.table} account={route.account} page={route.page} />
   if (route.view === 'join') return <JoinView invite={route.invite} />
-  const c = campaigns.find((x) => x.id === route.id)
+  const c = campaigns.find(x => x.id === route.id)
   if (!c)
     return (
       <div className="camp-missing">
@@ -63,7 +63,7 @@ export default function CampaignsApp() {
       </>
     )
   if (route.view === 'homebrew') return <HomebrewView c={c} slug={route.slug} back={route.back} />
-  const e = c.encounters.find((x) => x.id === route.eid)
+  const e = c.encounters.find(x => x.id === route.eid)
   if (!e)
     return (
       <div className="camp-missing">
@@ -85,7 +85,7 @@ const WHERE: Record<SyncStatus, string> = {
   local: 'saved in this browser',
   syncing: 'saving to your account…',
   saved: 'saved to your account',
-  failed: 'kept in this browser: your account could not be reached',
+  failed: 'kept in this browser: your account could not be reached'
 }
 
 function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) {
@@ -95,7 +95,7 @@ function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) 
     navigate(href.campaign(createCampaign().id))
   }
   const importFile = (text: string) => {
-    const ids = new Set(characters.map((x) => x.id))
+    const ids = new Set(characters.map(x => x.id))
     const { items, rejected } = importCampaigns(parseJson(text), uid, ids)
     addCampaigns(items)
     const added =
@@ -181,9 +181,9 @@ function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) 
           </div>
         ) : (
           <div className="camp-grid masonry">
-            {campaigns.map((c) => {
-              const pcs = c.party.map((m) => resolve(m, characters))
-              const running = c.encounters.find((e) => e.status === 'running')
+            {campaigns.map(c => {
+              const pcs = c.party.map(m => resolve(m, characters))
+              const running = c.encounters.find(e => e.status === 'running')
               const last = [...c.sessions].sort((a, b) => b.number - a.number)[0]
               return (
                 <article key={c.id} className="camp-card">
@@ -194,9 +194,7 @@ function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) 
                     </span>
                     <span className="camp-card-title">
                       <b>{c.name || 'Untitled campaign'}</b>
-                      <small>
-                        {pcs.length ? pcs.map((p) => p.name).join(', ') : 'No party yet'}
-                      </small>
+                      <small>{pcs.length ? pcs.map(p => p.name).join(', ') : 'No party yet'}</small>
                     </span>
                   </a>
                   <div className="camp-card-body">
@@ -211,9 +209,7 @@ function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) 
                         c.encounters.length
                           ? `${c.encounters.length} ${c.encounters.length === 1 ? 'encounter' : 'encounters'}`
                           : 'No encounters yet',
-                        last
-                          ? `Session ${last.number}${last.title ? `: ${last.title}` : ''}`
-                          : null,
+                        last ? `Session ${last.number}${last.title ? `: ${last.title}` : ''}` : null
                       ]
                         .filter(Boolean)
                         .join(' · ')}

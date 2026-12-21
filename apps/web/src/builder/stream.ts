@@ -36,7 +36,7 @@ export function toStream(c: Character): StreamCharacter {
     stress: { marked: c.play.stress, slots: stressSlots },
     armor: { marked: c.play.armor, slots: d.armorScore.value },
     thresholds: { major: d.major.value, severe: d.severe.value },
-    conditions: stressFull ? [...c.play.conditions, 'Vulnerable'] : c.play.conditions,
+    conditions: stressFull ? [...c.play.conditions, 'Vulnerable'] : c.play.conditions
   })
 }
 

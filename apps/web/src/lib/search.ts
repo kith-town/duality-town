@@ -8,14 +8,14 @@ export type SearchEntry = Searchable<SearchRow>
 
 /** Read the rows once, when `/search.json` loads. */
 export function prepareSearchRows(rows: readonly SearchRow[]): SearchEntry[] {
-  return prepareSearch(rows, (row) => row[0])
+  return prepareSearch(rows, row => row[0])
 }
 
 /** The rows a query finds, best first, on the site's one ranking (`discord-bot/search`). */
 export function rankSearchRows(
   entries: readonly SearchEntry[],
   query: string,
-  limit = 30,
+  limit = 30
 ): SearchRow[] {
   return rankSearch(entries, query, limit)
 }

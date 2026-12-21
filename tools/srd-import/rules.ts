@@ -10,7 +10,7 @@ import {
   slugify,
   strip,
   tables,
-  titlecase,
+  titlecase
 } from './srdlib'
 
 /** Drop stat blocks (an H12 then a "Tier N" line, up to the next heading) and tables (H8 header + rows). */
@@ -64,7 +64,7 @@ const CHAPTERS: [number, string][] = [
   [46, 'Core Mechanics'],
   [7, 'Core Materials'],
   [4, 'Character Creation'],
-  [1, 'Introduction'],
+  [1, 'Introduction']
 ]
 const RANGES: [number, number][] = [
   [3, 8],
@@ -72,7 +72,7 @@ const RANGES: [number, number][] = [
   [46, 96],
   [158, 159],
   [183, 189],
-  [190, 205],
+  [190, 205]
 ]
 const STOP: Record<number, string> = { 9: 'ASSASSIN' }
 
@@ -110,7 +110,7 @@ export function parse(pages: readonly Line[][]): Section[] {
         chapter,
         source: { book: 'SRD 2.0', page: l.page },
         lines: [],
-        h28: true,
+        h28: true
       }
       sections.push(cur)
       continue

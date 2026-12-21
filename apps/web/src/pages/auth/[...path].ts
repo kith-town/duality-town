@@ -15,14 +15,14 @@ export const ALL: APIRoute = async ({ request }) => {
   const sql = d1Sql(e.SHARED)
   const res = await handleAuth(request, {
     sql,
-    beforeForget: (accountId) => forgetTables(sql, accountId, tableRooms),
+    beforeForget: accountId => forgetTables(sql, accountId, tableRooms),
     discord:
       e.DISCORD_CLIENT_ID && e.DISCORD_CLIENT_SECRET
         ? { clientId: e.DISCORD_CLIENT_ID, clientSecret: e.DISCORD_CLIENT_SECRET }
         : undefined,
     portraits: e.PORTRAITS,
-    forgetFeedback: (who) => dropFeedbackOf(e.SHARED, who),
-    kith: e.KITH,
+    forgetFeedback: who => dropFeedbackOf(e.SHARED, who),
+    kith: e.KITH
   })
   return res ?? new Response('Not found', { status: 404 })
 }

@@ -18,7 +18,7 @@ const EVOLVED: Record<
   { baseTier: number; damage: number; trait: number; evasion: number; dieSteps: number }
 > = {
   'legendary-beast': { baseTier: 1, damage: 6, trait: 1, evasion: 2, dieSteps: 0 },
-  'mythic-beast': { baseTier: 2, damage: 9, trait: 2, evasion: 3, dieSteps: 1 },
+  'mythic-beast': { baseTier: 2, damage: 9, trait: 2, evasion: 3, dieSteps: 1 }
 }
 /** The hybrids cost Stress on top of the transformation's own (p.18). */
 const EXTRA_STRESS: Record<string, number> = { 'legendary-hybrid': 1, 'mythic-hybrid': 2 }
@@ -27,10 +27,10 @@ export const isEvolved = (slug: string) => slug in EVOLVED
 export const isHybrid = (slug: string) => slug in EXTRA_STRESS
 
 /** The forms a character of this tier can take. */
-export const formsFor = (tier: number) => BEASTFORMS.filter((b) => b.tier <= tier)
+export const formsFor = (tier: number) => BEASTFORMS.filter(b => b.tier <= tier)
 /** The forms a Legendary or Mythic Beast can be built on. */
 export const basesFor = (slug: string) =>
-  BEASTFORMS.filter((b) => b.tier <= (EVOLVED[slug]?.baseTier ?? 0) && b.attack)
+  BEASTFORMS.filter(b => b.tier <= (EVOLVED[slug]?.baseTier ?? 0) && b.attack)
 
 const DIE_SIZES = [4, 6, 8, 10, 12, 20]
 /** "d6+2" one size up is "d8+2". */
@@ -67,7 +67,7 @@ export function shapeOf(slug: string | null, baseSlug: string | null): Shape | n
   const form = find.beastform(slug)
   if (!form) return null
   const evolved = EVOLVED[form.slug]
-  const base = evolved ? basesFor(form.slug).find((b) => b.slug === baseSlug) : form
+  const base = evolved ? basesFor(form.slug).find(b => b.slug === baseSlug) : form
   if (!base?.attack || !base.traitBonus) return null
   return {
     slug: form.slug,
@@ -81,10 +81,10 @@ export function shapeOf(slug: string | null, baseSlug: string | null): Shape | n
     attack: {
       range: base.attack.range,
       dice: plus(stepDie(base.attack.damage, evolved?.dieSteps ?? 0), evolved?.damage ?? 0),
-      type: base.attack.damageType,
+      type: base.attack.damageType
     },
     advantages: base.advantages ?? [],
-    features: evolved ? [...base.features, ...form.features] : form.features,
+    features: evolved ? [...base.features, ...form.features] : form.features
   }
 }
 
@@ -102,21 +102,21 @@ export const TRAINING = {
   comfort: {
     name: 'Creature Comfort',
     gain: 'Once per rest, a quiet moment together: gain a Hope, or both clear a Stress',
-    repeat: false,
+    repeat: false
   },
   armored: {
     name: 'Armored',
     gain: 'Mark one of your Armor Slots instead of their Stress',
-    repeat: false,
+    repeat: false
   },
   vicious: { name: 'Vicious', gain: 'Damage die or range up one step', repeat: true },
   resilient: { name: 'Resilient', gain: 'An additional Stress slot', repeat: true },
   bonded: {
     name: 'Bonded',
     gain: 'At your last Hit Point they rush to you: roll d6s to get back up',
-    repeat: false,
+    repeat: false
   },
-  aware: { name: 'Aware', gain: '+2 to their Evasion', repeat: true },
+  aware: { name: 'Aware', gain: '+2 to their Evasion', repeat: true }
 } as const
 export type TrainingId = keyof typeof TRAINING
 
@@ -151,7 +151,7 @@ export const newCompanion = (): Companion => ({
   damageType: 'physical',
   experiences: ['', ''],
   stressSlots: 3,
-  training: [],
+  training: []
 })
 
 const RANGES = ['Melee', 'Very Close', 'Close', 'Far', 'Very Far']
@@ -176,9 +176,9 @@ export type CompanionSheet = {
  */
 export function companionSheet(k: Companion, earned: number, experiences: number): CompanionSheet {
   const taken = k.training.slice(0, earned)
-  const count = (id: TrainingId) => taken.filter((t) => t.option === id).length
+  const count = (id: TrainingId) => taken.filter(t => t.option === id).length
   const steps = (what: 'damage' | 'range') =>
-    taken.filter((t) => t.option === 'vicious' && (t.step ?? 'damage') === what).length
+    taken.filter(t => t.option === 'vicious' && (t.step ?? 'damage') === what).length
   const names = Array.from({ length: Math.max(2, experiences) }, (_, i) => k.experiences[i] ?? '')
   return {
     evasion: COMPANION_EVASION + 2 * count('aware'),
@@ -188,16 +188,16 @@ export function companionSheet(k: Companion, earned: number, experiences: number
     experiences: names.map((name, index) => ({
       index,
       name: name.trim(),
-      value: 2 + taken.filter((t) => t.option === 'intelligent' && t.experience === index).length,
+      value: 2 + taken.filter(t => t.option === 'intelligent' && t.experience === index).length
     })),
     toChoose: Math.max(0, earned - k.training.length),
     hopeSlot: count('light') > 0,
-    has: (id) => count(id) > 0,
+    has: id => count(id) > 0
   }
 }
 
 /** Options still open to take: the one-time ones only once. */
 export const openTraining = (k: Companion) =>
   (Object.keys(TRAINING) as TrainingId[]).filter(
-    (id) => TRAINING[id].repeat || !k.training.some((t) => t.option === id),
+    id => TRAINING[id].repeat || !k.training.some(t => t.option === id)
   )

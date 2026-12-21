@@ -27,12 +27,12 @@ export type Pc = {
 export function resolve(
   m: PartyMember,
   characters: Character[],
-  seats?: ReadonlyMap<string, Character>,
+  seats?: ReadonlyMap<string, Character>
 ): Pc {
   const c = m.seat
     ? seats?.get(m.seat)
     : m.characterId
-      ? characters.find((x) => x.id === m.characterId)
+      ? characters.find(x => x.id === m.characterId)
       : undefined
   if (!c) return { member: m, name: m.name || 'Unnamed', level: m.level, line: `Level ${m.level}` }
   const d = derive(c)
@@ -47,7 +47,7 @@ export function resolve(
     stress: { value: c.play.stress, max: d.stress.value },
     hope: c.play.hope,
     major: d.major.value,
-    severe: d.severe.value,
+    severe: d.severe.value
   }
 }
 

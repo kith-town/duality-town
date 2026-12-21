@@ -24,7 +24,7 @@ async function openSheet(page: Page) {
 
 test('a wide screen shows every column of the Sheet page side by side', async ({
   page,
-  isMobile,
+  isMobile
 }) => {
   test.skip(isMobile, 'columns side by side need a wide screen')
   await openSheet(page)
@@ -39,7 +39,7 @@ test('a wide screen shows every column of the Sheet page side by side', async ({
   await expect(page.locator('#deck-loadout')).toBeVisible()
   await expect(page.locator('#deck-vault')).toBeVisible()
   await expect(
-    page.locator('.scol-state').getByRole('heading', { name: /Class Feature/ }),
+    page.locator('.scol-state').getByRole('heading', { name: /Class Feature/ })
   ).toBeVisible()
   // Gold is with what you carry: in the gear column, right after the inventory.
   await expect(page.locator('.scol-gear .gold')).toBeVisible()

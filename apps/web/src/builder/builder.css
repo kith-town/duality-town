@@ -50,7 +50,7 @@
   flex-wrap: wrap;
   vertical-align: middle;
 }
-span.track[role="img"] {
+span.track[role='img'] {
   gap: 2px;
 }
 .slot {
@@ -522,7 +522,7 @@ table.pick td.name button {
   cursor: pointer;
 }
 table.pick td.name button::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
 }
@@ -1005,18 +1005,18 @@ table.pick tr.on {
 }
 /* The strip says what kind of thing a card is: class cards carry the class's two
    domain colours, heritage is tinted plum, gear is sunk paper, the rest is plain plum. */
-.ecard[data-kind="class"] > .box-label {
+.ecard[data-kind='class'] > .box-label {
   box-shadow: inset 0 -3px 0 0 var(--d1);
   background-image: linear-gradient(90deg, transparent 50%, var(--d2) 50%);
   background-size: 100% 3px;
   background-position: bottom;
   background-repeat: no-repeat;
 }
-.ecard[data-kind="heritage"] > .box-label {
+.ecard[data-kind='heritage'] > .box-label {
   background: var(--plum-tint);
   color: var(--on-tint);
 }
-.ecard[data-kind="gear"] > .box-label {
+.ecard[data-kind='gear'] > .box-label {
   background: var(--paper-sunk);
   color: var(--plum);
   border-bottom: 1.5px solid var(--frame);
@@ -1074,7 +1074,7 @@ table.pick tr.on {
 .th-band:hover {
   background: var(--tint);
 }
-.th-band[aria-pressed="true"] {
+.th-band[aria-pressed='true'] {
   background: var(--gold);
 }
 .th-num {
@@ -1147,7 +1147,7 @@ table.pick tr.on {
   letter-spacing: 0.04em;
   text-transform: none;
 }
-.sheet .strip-conditions .facet[aria-pressed="true"] {
+.sheet .strip-conditions .facet[aria-pressed='true'] {
   border-color: var(--gold);
   background: var(--gold);
   color: var(--on-gold);
@@ -1275,7 +1275,7 @@ table.pick tr.on {
   font-size: 0.78rem;
   font-weight: 600;
 }
-.mini[aria-pressed="true"] {
+.mini[aria-pressed='true'] {
   background: var(--band);
   color: var(--gold);
 }
@@ -1873,7 +1873,7 @@ table.pick tr.on {
 .lvl-steps button:hover {
   color: var(--on-band);
 }
-.lvl-steps button[aria-current="step"] {
+.lvl-steps button[aria-current='step'] {
   border-bottom-color: var(--gold);
   color: var(--on-band);
   font-weight: 700;
@@ -1944,7 +1944,7 @@ table.pick tr.on {
 }
 /* On a phone the steps keep to one row: numbers, and the current step's name. */
 @media (max-width: 46rem) {
-  .lvl-steps button:not([aria-current="step"]) .lvl-step-label {
+  .lvl-steps button:not([aria-current='step']) .lvl-step-label {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -2476,7 +2476,7 @@ table.pick.armor th:nth-child(4) {
   }
 }
 /* Opaque, because the rail's outline is a shadow that would show through a tint. */
-.sheet .th-band:hover:not(:disabled, [aria-pressed="true"]) {
+.sheet .th-band:hover:not(:disabled, [aria-pressed='true']) {
   background: color-mix(in srgb, var(--gold) 30%, var(--paper-raised));
 }
 .linkish {
@@ -2496,7 +2496,7 @@ table.pick.armor th:nth-child(4) {
   flex-wrap: wrap;
   gap: 0.4rem;
 }
-.skin-deep .mini[aria-pressed="true"] {
+.skin-deep .mini[aria-pressed='true'] {
   background: var(--band);
   color: var(--paper);
 }
@@ -2822,7 +2822,7 @@ table.pick.armor th:nth-child(4) {
   min-height: 22px;
   font-size: 0.68rem;
 }
-.facet.use[aria-pressed="true"] {
+.facet.use[aria-pressed='true'] {
   text-decoration: line-through;
 }
 
@@ -2920,7 +2920,7 @@ dialog.rest::backdrop {
 }
 .rest-chosen li::before {
   counter-increment: move;
-  content: counter(move) ".";
+  content: counter(move) '.';
   font-weight: 700;
 }
 .rest-lines {
@@ -3466,8 +3466,8 @@ dialog.beast-pick {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas:
-    "num name name"
-    "verbs verbs roll";
+    'num name name'
+    'verbs verbs roll';
   gap: 0.1rem 0.45rem;
   align-items: center;
 }
@@ -3491,7 +3491,7 @@ dialog.beast-pick {
 @media (max-width: 46rem) {
   /* Phone: a trait's verbs fold away, so Roll sits beside its name. */
   .traits .tstat {
-    grid-template-areas: "num name roll";
+    grid-template-areas: 'num name roll';
   }
   /* Phone: a small portrait beside the name bar. */
   .art,
@@ -3646,10 +3646,10 @@ dialog.beast-pick {
 .sheet .th-part:nth-child(3) .th-band {
   background: color-mix(in srgb, var(--band) 24%, var(--paper-raised));
 }
-.sheet .th-part .th-band[aria-pressed="true"] {
+.sheet .th-part .th-band[aria-pressed='true'] {
   background: var(--gold);
 }
-.sheet .th-part .th-band:hover:not(:disabled, [aria-pressed="true"]) {
+.sheet .th-part .th-band:hover:not(:disabled, [aria-pressed='true']) {
   background: color-mix(in srgb, var(--gold) 30%, var(--paper-raised));
 }
 
@@ -3994,7 +3994,7 @@ st-stat-row.traits {
 .sheet-pages a:hover {
   color: var(--on-band);
 }
-.sheet-pages a[aria-current="page"] {
+.sheet-pages a[aria-current='page'] {
   border-bottom-color: var(--gold);
   color: var(--on-band);
   font-weight: 700;
@@ -4033,7 +4033,7 @@ st-stat-row.traits {
 }
 /* Story has the column to itself: the notes get room to be read. */
 @media screen {
-  .pane[data-pane="story"] textarea.notes {
+  .pane[data-pane='story'] textarea.notes {
     min-height: 14rem;
   }
 }
@@ -4051,7 +4051,7 @@ st-stat-row.traits {
 /* The paper sheet's sections in the two columns: names centred on their bands. */
 .scol-state .box > .box-label,
 .scol-state .ecard > .box-label,
-.sheet-body .pane[data-pane="gear"] > .ecard > .box-label {
+.sheet-body .pane[data-pane='gear'] > .ecard > .box-label {
   justify-content: center;
   gap: 0.6rem;
 }

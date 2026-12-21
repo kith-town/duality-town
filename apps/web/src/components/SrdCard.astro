@@ -47,7 +47,7 @@ const singular: Partial<Record<CollectionName, string>> = {
   communities: 'Community',
   transformations: 'Transformation',
   items: 'Item',
-  consumables: 'Consumable',
+  consumables: 'Consumable'
 }
 
 const kicker = cls
@@ -77,7 +77,7 @@ const kicker = cls
 const stats: { label: string; value: string | number }[] = cls
   ? [
       { label: 'Evasion', value: cls.startingEvasion },
-      { label: 'HP', value: cls.startingHitPoints },
+      { label: 'HP', value: cls.startingHitPoints }
     ]
   : sub
     ? [{ label: 'Spellcast', value: sub.spellcastTrait ? cap(sub.spellcastTrait) : '—' }]
@@ -85,8 +85,8 @@ const stats: { label: string; value: string | number }[] = cls
       ? [
           {
             label: 'Cards',
-            value: all('domain-cards').filter((c) => c.domain === domain.slug).length,
-          },
+            value: all('domain-cards').filter(c => c.domain === domain.slug).length
+          }
         ]
       : beast
         ? [
@@ -94,40 +94,40 @@ const stats: { label: string; value: string | number }[] = cls
               label: 'Trait',
               value: beast.traitBonus
                 ? `${cap(beast.traitBonus.trait)} +${beast.traitBonus.bonus}`
-                : '—',
+                : '—'
             },
-            { label: 'Evasion', value: beast.evasionBonus ? `+${beast.evasionBonus}` : '—' },
+            { label: 'Evasion', value: beast.evasionBonus ? `+${beast.evasionBonus}` : '—' }
           ]
         : weapon
           ? [
               { label: 'Trait', value: cap(weapon.trait) },
               { label: 'Range', value: weapon.range },
               { label: 'Damage', value: `${weapon.damage.dice} ${dmg(weapon.damage.type)}` },
-              { label: 'Burden', value: weapon.burden },
+              { label: 'Burden', value: weapon.burden }
             ]
           : armor
             ? [
                 {
                   label: 'Thresholds',
-                  value: `${armor.thresholds.major} / ${armor.thresholds.severe}`,
+                  value: `${armor.thresholds.major} / ${armor.thresholds.severe}`
                 },
-                { label: 'Score', value: armor.baseScore },
+                { label: 'Score', value: armor.baseScore }
               ]
             : adv
               ? [
                   { label: 'Diff', value: adv.difficulty },
                   {
                     label: 'Thresholds',
-                    value: `${th(adv.thresholds.major)}/${th(adv.thresholds.severe)}`,
+                    value: `${th(adv.thresholds.major)}/${th(adv.thresholds.severe)}`
                   },
                   { label: 'HP', value: adv.hp ?? '—' },
-                  { label: 'Stress', value: adv.stress ?? '—' },
+                  { label: 'Stress', value: adv.stress ?? '—' }
                 ]
               : env
                 ? [{ label: 'Diff', value: env.difficulty }]
                 : []
 const tint = domain?.slug
-const classesOf = (d: string) => all('classes').filter((c) => c.domains.includes(d))
+const classesOf = (d: string) => all('classes').filter(c => c.domains.includes(d))
 ---
 {card ? (
   <div class="scard-dcard" data-srd-card><DomainCard card={card} link={link} /></div>

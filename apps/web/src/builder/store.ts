@@ -74,7 +74,7 @@ export function replaceCharacters(list: unknown[]): void {
     list
       .filter((c): c is Character => (c as Character)?.version === 1)
       .map(upgrade)
-      .sort((a, b) => b.updatedAt - a.updatedAt),
+      .sort((a, b) => b.updatedAt - a.updatedAt)
   )
 }
 
@@ -97,7 +97,7 @@ export function addCharacter(c: Character): Character {
 
 /** Characters from an imported file, already given ids of their own, put first in the list. */
 export function addCharacters(list: Character[]) {
-  const added = list.map((c) => clampPlay(upgrade(c)))
+  const added = list.map(c => clampPlay(upgrade(c)))
   write([...added, ...snapshot()])
   for (const character of added) tell({ kind: 'save', character })
 }
@@ -105,19 +105,19 @@ export function addCharacters(list: Character[]) {
 export function updateCharacter(id: string, change: (c: Character) => Character) {
   let saved: Character | undefined
   write(
-    snapshot().map((c) => {
+    snapshot().map(c => {
       if (c.id !== id) return c
       const next = change(c)
       if (next === c) return c
       saved = { ...clampPlay(next), updatedAt: Date.now() }
       return saved
-    }),
+    })
   )
   if (saved) tell({ kind: 'save', character: saved })
 }
 
 export function deleteCharacter(id: string) {
-  write(snapshot().filter((c) => c.id !== id))
+  write(snapshot().filter(c => c.id !== id))
   forgetLocal(id)
   tell({ kind: 'delete', id })
 }
@@ -161,7 +161,7 @@ let lastPath = ''
 let lastRoute: Route = { view: 'roster' }
 export function useRoute(): Route {
   return useSyncExternalStore(
-    (listener) => subscribeRoute(BASE, listener),
+    listener => subscribeRoute(BASE, listener),
     () => {
       if (window.location.pathname !== lastPath) {
         lastPath = window.location.pathname
@@ -169,7 +169,7 @@ export function useRoute(): Route {
       }
       return lastRoute
     },
-    () => lastRoute,
+    () => lastRoute
   )
 }
 
@@ -183,5 +183,5 @@ export const href = {
   cards: (id: string) => `${BASE}c/${id}/cards/`,
   shared: (token: string, page: SheetPage = 'sheet') =>
     `${BASE}s/${token}/${page === 'sheet' ? '' : `${page}/`}`,
-  build: (id: string, step?: string) => `${BASE}c/${id}/build/${step ? `${step}/` : ''}`,
+  build: (id: string, step?: string) => `${BASE}c/${id}/build/${step ? `${step}/` : ''}`
 }

@@ -22,13 +22,13 @@ export function layOut(g: Grid): void {
   const style = getComputedStyle(el)
   const columns = style.gridTemplateColumns.split(' ').filter(Boolean).length
   const items = [...el.children].filter(
-    (c): c is HTMLElement => c instanceof HTMLElement && c.offsetParent !== null,
+    (c): c is HTMLElement => c instanceof HTMLElement && c.offsetParent !== null
   )
   if (columns < 2 || style.display === 'none' || items.length < 2) {
     delete el.dataset.lanes
     return
   }
-  const heights = items.map((c) => c.getBoundingClientRect().height)
+  const heights = items.map(c => c.getBoundingClientRect().height)
   const total = heights.reduce((sum, h) => sum + h + g.gap, 0)
   const lane = Math.max(4, Math.ceil(total / columns / MAX_ROWS))
   el.style.setProperty('--lane', `${lane}px`)
@@ -56,7 +56,7 @@ export function startMasonry(root: HTMLElement = document.body): void {
     if (!frame) frame = requestAnimationFrame(flush)
   }
 
-  const sizes = new ResizeObserver((entries) => {
+  const sizes = new ResizeObserver(entries => {
     for (const e of entries) {
       const target = e.target as HTMLElement
       const own = grids.get(target)
@@ -95,7 +95,7 @@ export function startMasonry(root: HTMLElement = document.body): void {
   }
 
   scan(root)
-  new MutationObserver((records) => {
+  new MutationObserver(records => {
     for (const r of records) {
       const grid = r.target instanceof HTMLElement ? grids.get(r.target) : undefined
       if (grid) {

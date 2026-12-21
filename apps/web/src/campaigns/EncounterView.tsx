@@ -17,14 +17,14 @@ import {
   pageOf,
   TYPE_COLOR,
   TYPE_NOTES,
-  TYPES,
+  TYPES
 } from './data'
 import { type AdversaryType, BP_COST, budget, INTENSITY, lineCost, type Pick } from './encounter'
 import { AdversaryCard, Bubble, EnvironmentCard, Head } from './parts'
 import { addHomebrew, href, updateCampaign } from './store'
 
 export function picksOf(c: Campaign, e: Encounter): (Pick & { a: Adversary })[] {
-  return e.roster.flatMap((l) => {
+  return e.roster.flatMap(l => {
     const a = findAdversary(l.slug, c.homebrew)
     return a ? [{ slug: l.slug, type: a.type, tier: a.tier, count: l.count, a }] : []
   })
@@ -46,30 +46,30 @@ export function setTable(c: Campaign, e: Encounter): Combatant[] {
 
 export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
   const set = (change: (e: Encounter) => Encounter) =>
-    updateCampaign(c.id, (x) => ({
+    updateCampaign(c.id, x => ({
       ...x,
-      encounters: x.encounters.map((y) => (y.id === e.id ? change(y) : y)),
+      encounters: x.encounters.map(y => (y.id === e.id ? change(y) : y))
     }))
-  const patch = (p: Partial<Encounter>) => set((x) => ({ ...x, ...p }))
+  const patch = (p: Partial<Encounter>) => set(x => ({ ...x, ...p }))
 
   const picks = picksOf(c, e)
   const b = budget(e.partySize, e.tier, picks, e.choices)
   const env = findEnvironment(e.environment, c.homebrew)
 
   const setCount = (slug: string, count: number) =>
-    set((x) => {
-      const has = x.roster.some((l) => l.slug === slug)
+    set(x => {
+      const has = x.roster.some(l => l.slug === slug)
       const roster =
         count <= 0
-          ? x.roster.filter((l) => l.slug !== slug)
+          ? x.roster.filter(l => l.slug !== slug)
           : has
-            ? x.roster.map((l) => (l.slug === slug ? { ...l, count } : l))
+            ? x.roster.map(l => (l.slug === slug ? { ...l, count } : l))
             : [...x.roster, { slug, count }]
       return { ...x, roster }
     })
   const add = (a: Adversary) => {
     const step = a.type === 'Minion' ? e.partySize : 1
-    const now = e.roster.find((l) => l.slug === a.slug)?.count ?? 0
+    const now = e.roster.find(l => l.slug === a.slug)?.count ?? 0
     setCount(a.slug, now + step)
   }
 
@@ -78,7 +78,7 @@ export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
     navigate(href.run(c.id, e.id))
   }
 
-  const higher = picks.filter((p) => p.tier > e.tier)
+  const higher = picks.filter(p => p.tier > e.tier)
 
   return (
     <div className="camp enc">
@@ -92,7 +92,7 @@ export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
             value={e.name}
             placeholder="Name the encounter"
             aria-label="Encounter name"
-            onChange={(ev) => patch({ name: ev.target.value })}
+            onChange={ev => patch({ name: ev.target.value })}
           />
           <span className="camp-pitch-static">{c.name || 'Untitled campaign'}</span>
         </div>
@@ -103,7 +103,7 @@ export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
             value={e.partySize}
             min={1}
             max={8}
-            onChange={(partySize) => patch({ partySize })}
+            onChange={partySize => patch({ partySize })}
           />
           <Stepper
             label="Tier"
@@ -111,7 +111,7 @@ export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
             value={e.tier}
             min={1}
             max={4}
-            onChange={(tier) => patch({ tier })}
+            onChange={tier => patch({ tier })}
           />
           <Bubble
             value={b.left}
@@ -154,7 +154,7 @@ export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
                 [
                   ['easier', 'Easier', '−1'],
                   ['standard', 'Standard', ''],
-                  ['harder', 'Harder', '+2'],
+                  ['harder', 'Harder', '+2']
                 ] as const
               ).map(([k, label, v]) => (
                 <Button native key={k}>
@@ -174,7 +174,7 @@ export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
               <input
                 type="checkbox"
                 checked={e.choices.damageBoost}
-                onChange={(ev) =>
+                onChange={ev =>
                   patch({ choices: { ...e.choices, damageBoost: ev.target.checked } })
                 }
               />
@@ -182,8 +182,8 @@ export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
               <b>−2</b>
             </label>
             {b.adjustments
-              .filter((a) => a.auto)
-              .map((a) => (
+              .filter(a => a.auto)
+              .map(a => (
                 <p key={a.key} className="adj-row auto">
                   <span className="auto-tag">Auto</span>
                   <span>{a.label}</span>
@@ -209,7 +209,7 @@ export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
             </p>
           ) : (
             <ul className="roster-lines">
-              {picks.map((p) => (
+              {picks.map(p => (
                 <li key={p.slug} style={{ '--c': TYPE_COLOR[p.type] } as React.CSSProperties}>
                   <span className="rl-type">{p.type}</span>
                   <a
@@ -268,16 +268,16 @@ export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
           )}
           {higher.length > 0 && (
             <p className="enc-warn soft">
-              {higher.map((p) => p.a.name).join(', ')} {higher.length === 1 ? 'is' : 'are'} from a
+              {higher.map(p => p.a.name).join(', ')} {higher.length === 1 ? 'is' : 'are'} from a
               higher tier. The SRD says to adjust their stats for the party (SRD p.93).
             </p>
           )}
 
-          <Head aside={INTENSITY.find((i) => i.key === e.intensity)?.fear}>
+          <Head aside={INTENSITY.find(i => i.key === e.intensity)?.fear}>
             Scene · Fear to spend
           </Head>
           <div className="seg wrap">
-            {INTENSITY.map((i) => (
+            {INTENSITY.map(i => (
               <Button native key={i.key}>
                 <button
                   type="button"
@@ -297,21 +297,21 @@ export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
             className="env-pick"
             value={e.environment ?? ''}
             aria-label="Environment"
-            onChange={(ev) => patch({ environment: ev.target.value || null })}
+            onChange={ev => patch({ environment: ev.target.value || null })}
           >
             <option value="">No environment</option>
             {c.homebrew.environments.length > 0 && (
               <optgroup label="Homebrew">
-                {c.homebrew.environments.map((x) => (
+                {c.homebrew.environments.map(x => (
                   <option key={x.slug} value={x.slug}>
                     {x.name || 'Unnamed environment'} (Tier {x.tier} {x.type})
                   </option>
                 ))}
               </optgroup>
             )}
-            {[1, 2, 3, 4].map((t) => (
+            {[1, 2, 3, 4].map(t => (
               <optgroup key={t} label={`Tier ${t}`}>
-                {ENVIRONMENTS.filter((x) => x.tier === t).map((x) => (
+                {ENVIRONMENTS.filter(x => x.tier === t).map(x => (
                   <option key={x.slug} value={x.slug}>
                     {x.name} ({x.type})
                   </option>
@@ -327,7 +327,7 @@ export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
             value={e.notes}
             placeholder="Objective, terrain, what the adversaries want"
             aria-label="Encounter notes"
-            onChange={(ev) => patch({ notes: ev.target.value })}
+            onChange={ev => patch({ notes: ev.target.value })}
           />
         </section>
       </div>
@@ -341,7 +341,7 @@ function Stepper({
   value,
   min,
   max,
-  onChange,
+  onChange
 }: {
   label: string
   sub?: string
@@ -410,17 +410,17 @@ function Browser({ c, e, onAdd }: { c: Campaign; e: Encounter; onAdd: (a: Advers
     const pool: Adversary[] =
       from === 'srd' ? ADVERSARIES : from === 'homebrew' ? mine : [...mine, ...ADVERSARIES]
     return pool.filter(
-      (a) =>
+      a =>
         (tier === 'all' || a.tier === tier) &&
         (!types.length || types.includes(a.type)) &&
         (!needle ||
           a.name.toLowerCase().includes(needle) ||
-          a.description.toLowerCase().includes(needle)),
+          a.description.toLowerCase().includes(needle))
     )
   }, [tier, types, q, from, mine])
-  const inRoster = new Map(e.roster.map((l) => [l.slug, l.count]))
+  const inRoster = new Map(e.roster.map(l => [l.slug, l.count]))
   const toggle = (t: AdversaryType) =>
-    setTypes((x) => (x.includes(t) ? x.filter((y) => y !== t) : [...x, t]))
+    setTypes(x => (x.includes(t) ? x.filter(y => y !== t) : [...x, t]))
   return (
     <>
       <Head aside={`${list.length} shown`}>Adversaries</Head>
@@ -430,7 +430,7 @@ function Browser({ c, e, onAdd }: { c: Campaign; e: Encounter; onAdd: (a: Advers
           value={q}
           placeholder="Search adversaries"
           aria-label="Search adversaries"
-          onChange={(ev) => setQ(ev.target.value)}
+          onChange={ev => setQ(ev.target.value)}
         />
         {mine.length > 0 && (
           <div className="seg">
@@ -438,7 +438,7 @@ function Browser({ c, e, onAdd }: { c: Campaign; e: Encounter; onAdd: (a: Advers
               [
                 ['all', 'All'],
                 ['srd', 'SRD'],
-                ['homebrew', 'Homebrew'],
+                ['homebrew', 'Homebrew']
               ] as const
             ).map(([k, label]) => (
               <Button native key={k}>
@@ -455,7 +455,7 @@ function Browser({ c, e, onAdd }: { c: Campaign; e: Encounter; onAdd: (a: Advers
           </div>
         )}
         <div className="seg">
-          {(['all', 1, 2, 3, 4] as const).map((t) => (
+          {(['all', 1, 2, 3, 4] as const).map(t => (
             <Button native key={t}>
               <button
                 type="button"
@@ -470,7 +470,7 @@ function Browser({ c, e, onAdd }: { c: Campaign; e: Encounter; onAdd: (a: Advers
         </div>
       </div>
       <div className="type-chips">
-        {TYPES.map((t) => (
+        {TYPES.map(t => (
           <Button native key={t}>
             <button
               type="button"
@@ -487,13 +487,13 @@ function Browser({ c, e, onAdd }: { c: Campaign; e: Encounter; onAdd: (a: Advers
         ))}
       </div>
       <div className="adv-list masonry">
-        {list.map((a) => (
+        {list.map(a => (
           <AdversaryCard
             key={a.slug}
             a={a}
             partySize={e.partySize}
             shut={open !== a.slug}
-            fold={() => setOpen((x) => (x === a.slug ? null : a.slug))}
+            fold={() => setOpen(x => (x === a.slug ? null : a.slug))}
             foot={
               a.homebrew ? (
                 <a className="mini" href={href.homebrew(c.id, a.slug, e.id)}>

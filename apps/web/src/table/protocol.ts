@@ -24,7 +24,7 @@ export const CLOSED = {
   /** The GM closed the table: stop reconnecting. */
   tableClosed: 4001,
   /** This player was removed from the table: stop reconnecting. */
-  removed: 4002,
+  removed: 4002
 } as const
 
 export const MAX_FEAR = 12
@@ -138,7 +138,7 @@ function countdown(x: unknown): Countdown | null {
     start: c.start,
     value: Math.min(c.value, c.start),
     loop: c.loop === true,
-    triggered: c.triggered,
+    triggered: c.triggered
   }
 }
 
@@ -168,8 +168,8 @@ function suggest(m: Record<string, unknown>): ClientMessage | null {
   if (m.conditions !== undefined) {
     if (!Array.isArray(m.conditions)) return null
     const known = CONDITIONS as readonly string[]
-    if (!m.conditions.every((x) => typeof x === 'string' && known.includes(x))) return null
-    out.conditions = known.filter((x) => (m.conditions as string[]).includes(x))
+    if (!m.conditions.every(x => typeof x === 'string' && known.includes(x))) return null
+    out.conditions = known.filter(x => (m.conditions as string[]).includes(x))
   }
   if (m.projects !== undefined) {
     if (!Array.isArray(m.projects) || m.projects.length > MAX_PROJECTS) return null
@@ -185,7 +185,7 @@ function suggest(m: Record<string, unknown>): ClientMessage | null {
         name: p.name.slice(0, MAX_PROJECT_NAME),
         start: p.start,
         value: p.value,
-        roll: p.roll,
+        roll: p.roll
       })
     }
     if (list.length) out.projects = list
@@ -217,7 +217,7 @@ export function readClientMessage(raw: string | ArrayBuffer): ClientMessage | nu
     case 'countdowns': {
       if (!Array.isArray(m.countdowns) || m.countdowns.length > MAX_COUNTDOWNS) return null
       const list = m.countdowns.map(countdown)
-      return list.every((c) => c !== null) ? { type: 'countdowns', countdowns: list } : null
+      return list.every(c => c !== null) ? { type: 'countdowns', countdowns: list } : null
     }
     case 'rules': {
       const rules = readRules(m.rules)

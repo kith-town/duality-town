@@ -7,7 +7,7 @@ import {
   emptyLevelUp,
   exchangePool,
   levelUpProblems,
-  undoLevel,
+  undoLevel
 } from '../leveling'
 
 const start = (): Character => ({
@@ -18,7 +18,7 @@ const start = (): Character => ({
   armor: 'chainmail-armor',
   traits: { agility: 1, strength: 2, finesse: -1, instinct: 0, presence: 1, knowledge: 0 },
   experiences: ['Bodyguard', 'Hold the Line'],
-  cards: ['bare-bones', 'whirlwind'],
+  cards: ['bare-bones', 'whirlwind']
 })
 
 /** Gain a level with the given advancements and the first card on offer. */
@@ -35,17 +35,17 @@ const level4 = () => {
     start(),
     [
       { kind: 'traits', tier: 2, traits: ['strength', 'agility'] },
-      { kind: 'hp', tier: 2 },
+      { kind: 'hp', tier: 2 }
     ],
-    'Siege Veteran',
+    'Siege Veteran'
   )
   c = gain(c, [
     { kind: 'stress', tier: 2 },
-    { kind: 'stress', tier: 2 },
+    { kind: 'stress', tier: 2 }
   ])
   return gain(c, [
     { kind: 'hp', tier: 2 },
-    { kind: 'evasion', tier: 2 },
+    { kind: 'evasion', tier: 2 }
   ])
 }
 
@@ -54,8 +54,8 @@ const druid = { class: 'druid', domain: 'sage', subclass: 'warden-of-the-element
 describe('multiclassing', () => {
   test('opens at level 5, on the tier 3 list, for both picks', () => {
     const before = advancementOptions(start(), emptyLevelUp())
-    expect(before.some((o) => o.kind === 'multiclass')).toBe(false)
-    const o = advancementOptions(level4(), emptyLevelUp()).find((x) => x.kind === 'multiclass')
+    expect(before.some(o => o.kind === 'multiclass')).toBe(false)
+    const o = advancementOptions(level4(), emptyLevelUp()).find(x => x.kind === 'multiclass')
     expect(o).toMatchObject({ tier: 3, cost: 2, blocked: undefined })
   })
 
@@ -65,15 +65,15 @@ describe('multiclassing', () => {
       ...emptyLevelUp(),
       experience: 'Wild Heart',
       advancements: [{ kind: 'multiclass', tier: 3, multiclass: multiclass as never }],
-      card: cardPool(c, emptyLevelUp())[0]?.slug ?? null,
+      card: cardPool(c, emptyLevelUp())[0]?.slug ?? null
     })
     expect(levelUpProblems(c, draft({ class: 'druid', domain: null, subclass: null }))).toContain(
-      'Choose your multiclass: class, domain and subclass',
+      'Choose your multiclass: class, domain and subclass'
     )
     for (const bad of [
       { class: 'guardian', domain: 'valor', subclass: 'stalwart' },
       { class: 'druid', domain: 'codex', subclass: 'warden-of-the-elements' },
-      { class: 'druid', domain: 'sage', subclass: 'stalwart' },
+      { class: 'druid', domain: 'sage', subclass: 'stalwart' }
     ])
       expect(levelUpProblems(c, draft(bad))).toContain('The multiclass is not one you can take')
     expect(levelUpProblems(c, draft(druid))).toEqual([])
@@ -87,18 +87,18 @@ describe('multiclassing', () => {
     expect(d.canBeast).toBe(true)
     // Level 6 next: Sage cards up to level 3, Valor and Blade up to 6.
     const pool = cardPool(c, emptyLevelUp())
-    const sage = pool.filter((k) => k.domain === 'sage')
+    const sage = pool.filter(k => k.domain === 'sage')
     expect(sage.length).toBeGreaterThan(0)
-    expect(Math.max(...sage.map((k) => k.level))).toBe(3)
-    expect(pool.some((k) => k.domain === 'arcana')).toBe(false)
+    expect(Math.max(...sage.map(k => k.level))).toBe(3)
+    expect(pool.some(k => k.domain === 'arcana')).toBe(false)
   })
 
   test('is taken once, and crosses out that tier’s subclass card', () => {
     const c = gain(level4(), [{ kind: 'multiclass', tier: 3, multiclass: druid }], 'Wild Heart')
     const options = advancementOptions(c, emptyLevelUp())
-    expect(options.find((o) => o.kind === 'multiclass')?.blocked).toBe('No slots left')
-    expect(options.find((o) => o.kind === 'subclass' && o.tier === 3)?.blocked).toBe(
-      'Crossed out by multiclassing in this tier',
+    expect(options.find(o => o.kind === 'multiclass')?.blocked).toBe('No slots left')
+    expect(options.find(o => o.kind === 'subclass' && o.tier === 3)?.blocked).toBe(
+      'Crossed out by multiclassing in this tier'
     )
   })
 
@@ -107,13 +107,13 @@ describe('multiclassing', () => {
       level4(),
       [
         { kind: 'subclass', tier: 3 },
-        { kind: 'hp', tier: 3 },
+        { kind: 'hp', tier: 3 }
       ],
-      'Wild Heart',
+      'Wild Heart'
     )
-    expect(
-      advancementOptions(c, emptyLevelUp()).find((o) => o.kind === 'multiclass')?.blocked,
-    ).toBe('Crossed out by this tier’s subclass card')
+    expect(advancementOptions(c, emptyLevelUp()).find(o => o.kind === 'multiclass')?.blocked).toBe(
+      'Crossed out by this tier’s subclass card'
+    )
   })
 })
 
@@ -125,13 +125,13 @@ describe('exchanging a card at level up', () => {
       experience: 'Wild Heart',
       advancements: [
         { kind: 'hp', tier: 3 },
-        { kind: 'evasion', tier: 3 },
-      ],
+        { kind: 'evasion', tier: 3 }
+      ]
     }
     const card = cardPool(c, draft)[0]?.slug ?? null
     const pool = exchangePool(c, { ...draft, card }, 'whirlwind')
     expect(pool.length).toBeGreaterThan(0)
-    expect(pool.every((k) => k.level === 1 && k.slug !== card)).toBe(true)
+    expect(pool.every(k => k.level === 1 && k.slug !== card)).toBe(true)
     const incoming = pool[0]?.slug as string
     const full = { ...draft, card, exchange: { out: 'whirlwind', in: incoming } }
     expect(levelUpProblems(c, full)).toEqual([])
@@ -152,15 +152,15 @@ describe('exchanging a card at level up', () => {
       experience: 'Wild Heart',
       advancements: [
         { kind: 'hp', tier: 3 },
-        { kind: 'evasion', tier: 3 },
+        { kind: 'evasion', tier: 3 }
       ],
-      card: cardPool(c, emptyLevelUp())[0]?.slug ?? null,
+      card: cardPool(c, emptyLevelUp())[0]?.slug ?? null
     }
     expect(levelUpProblems(c, { ...base, exchange: { out: 'whirlwind', in: null } })).toEqual([
-      'Finish the card exchange, or clear it',
+      'Finish the card exchange, or clear it'
     ])
     expect(
-      levelUpProblems(c, { ...base, exchange: { out: 'book-of-ava', in: 'forceful-push' } }),
+      levelUpProblems(c, { ...base, exchange: { out: 'book-of-ava', in: 'forceful-push' } })
     ).toEqual(['The card exchange is not one you can make'])
   })
 })
@@ -169,7 +169,7 @@ describe('cards that change the sheet when taken', () => {
   const withCard = (slug: string, cardChoices: Character['cardChoices']): Character => ({
     ...start(),
     cards: ['bare-bones', slug],
-    cardChoices,
+    cardChoices
   })
 
   test('Vitality gives two lasting benefits and stays in the vault', () => {
@@ -179,24 +179,24 @@ describe('cards that change the sheet when taken', () => {
     expect(d.major.value).toBe(plain.major.value + 2)
     expect(d.severe.value).toBe(plain.severe.value + 2)
     expect(d.stress.value).toBe(plain.stress.value)
-    expect(d.vault.map((k) => k.slug)).toContain('vitality')
-    expect(d.loadout.map((k) => k.slug)).not.toContain('vitality')
+    expect(d.vault.map(k => k.slug)).toContain('vitality')
+    expect(d.loadout.map(k => k.slug)).not.toContain('vitality')
     expect(
-      derive(withCard('vitality', { vitality: ['hp', 'stress', 'thresholds'] })).major.value,
+      derive(withCard('vitality', { vitality: ['hp', 'stress', 'thresholds'] })).major.value
     ).toBe(plain.major.value)
   })
 
   test('choices do nothing without the card', () => {
     const plain = derive(start())
     expect(derive({ ...start(), cardChoices: { vitality: ['hp', 'stress'] } }).hp?.value).toBe(
-      plain.hp?.value,
+      plain.hp?.value
     )
   })
 
   test('Master of the Craft raises two Experiences by 2, or one by 3', () => {
     const two = derive(withCard('master-of-the-craft', { craft: [0, 1] }))
-    expect(two.experiences.map((e) => e.value)).toEqual([4, 4])
+    expect(two.experiences.map(e => e.value)).toEqual([4, 4])
     const one = derive(withCard('master-of-the-craft', { craft: [1] }))
-    expect(one.experiences.map((e) => e.value)).toEqual([2, 5])
+    expect(one.experiences.map(e => e.value)).toEqual([2, 5])
   })
 })

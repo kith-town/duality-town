@@ -7,7 +7,7 @@ export type Shape = { required: string[]; properties: Record<string, unknown> }
 export function contractBreaks(
   baseline: Record<string, Shape>,
   current: Record<string, Shape>,
-  at = '',
+  at = ''
 ): string[] {
   const breaks: string[] = []
   for (const [name, was] of Object.entries(baseline)) {

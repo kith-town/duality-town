@@ -20,7 +20,7 @@ import {
   type PageName,
   type Preview,
   previewOf,
-  SITE_PREVIEW,
+  SITE_PREVIEW
 } from './preview'
 
 /** Every preview image: its served path and what it shows. */
@@ -38,7 +38,7 @@ export function* previews(): Generator<[string, Preview]> {
     const [from, to] = [before.edition.version, after.edition.version]
     const changed = diffEditions(before, after).reduce(
       (n, d) => n + d.added.length + d.removed.length + d.changed.length,
-      0,
+      0
     )
     yield [ogPath('changelog', pairSlug(from, to)), changelogPreview(from, to, changed)]
   }

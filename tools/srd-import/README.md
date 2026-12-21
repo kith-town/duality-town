@@ -17,12 +17,12 @@ After the import, **the JSON is the source**: fix a typo in the JSON, not here, 
 this for a new SRD edition, then review the diff. The Witherwild campaign frame (pp. 184-189)
 is a rules section, `the-witherwild`: SRD 2.0 p.1 names it Public Game Content.
 
-| Module | Pages | Writes |
-| --- | --- | --- |
-| `classes.ts` | 9-31 | classes, subclasses, beastforms, class sections (stances, companion) |
-| `heritage.ts` | 32-45 | ancestries, communities, transformations |
-| `cards.ts` | 206-224 | domain-cards (`normalize.ts` reads domains from p. 7) |
-| `equipment.ts` | 55-84 | weapons (incl. combat wheelchair), armor, items, consumables |
-| `statblocks.ts` | 97-182 | adversaries, environments |
-| `rules.ts` | the rest | rules sections as Markdown, tables included |
-| `srdlib.ts` | | PDF lines to Markdown, paragraphs, features, tables, ligature repair |
+| Module          | Pages    | Writes                                                               |
+| --------------- | -------- | -------------------------------------------------------------------- |
+| `classes.ts`    | 9-31     | classes, subclasses, beastforms, class sections (stances, companion) |
+| `heritage.ts`   | 32-45    | ancestries, communities, transformations                             |
+| `cards.ts`      | 206-224  | domain-cards (`normalize.ts` reads domains from p. 7)                |
+| `equipment.ts`  | 55-84    | weapons (incl. combat wheelchair), armor, items, consumables         |
+| `statblocks.ts` | 97-182   | adversaries, environments                                            |
+| `rules.ts`      | the rest | rules sections as Markdown, tables included                          |
+| `srdlib.ts`     |          | PDF lines to Markdown, paragraphs, features, tables, ligature repair |

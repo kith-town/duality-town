@@ -6,27 +6,24 @@ import { COLLECTION_ORDER, collectionTitle, diffUrl, formatDate } from '../../li
 import { all, ref } from '../../lib/srd'
 
 const list = editions().slice().reverse()
-const pairs = new Map(
-  editionPairs().map((p) => [p.after.edition.version, p.before.edition.version]),
-)
+const pairs = new Map(editionPairs().map(p => [p.after.edition.version, p.before.edition.version]))
 const { sources, entries } = errata()
-const nameOf = (c: CollectionName, slug: string) =>
-  all(c).find((e) => e.slug === slug)?.name ?? slug
+const nameOf = (c: CollectionName, slug: string) => all(c).find(e => e.slug === slug)?.name ?? slug
 
 const ledger = sources
   .slice()
   .sort((a, b) => b.date.localeCompare(a.date))
-  .map((source) => {
-    const mine = entries.filter((e) => e.errata === source.id)
-    const groups = COLLECTION_ORDER.map((collection) => ({
+  .map(source => {
+    const mine = entries.filter(e => e.errata === source.id)
+    const groups = COLLECTION_ORDER.map(collection => ({
       collection,
-      rows: mine.filter((e) => e.collection === collection),
-    })).filter((g) => g.rows.length)
+      rows: mine.filter(e => e.collection === collection)
+    })).filter(g => g.rows.length)
     return {
       source,
       count: mine.length,
-      pending: mine.filter((e) => e.status === 'not-in-srd').length,
-      groups,
+      pending: mine.filter(e => e.status === 'not-in-srd').length,
+      groups
     }
   })
 ---

@@ -20,7 +20,7 @@ export function Frame({
   lines,
   nav,
   actions,
-  children,
+  children
 }: {
   c: Character
   now: Derived
@@ -38,7 +38,7 @@ export function Frame({
     ['Stress', now.stress.value, after.stress.value],
     ['Major', now.major.value, after.major.value],
     ['Severe', now.severe.value, after.severe.value],
-    ['Proficiency', now.proficiency, after.proficiency],
+    ['Proficiency', now.proficiency, after.proficiency]
   ]
   return (
     <KitSheet className="sheet lvl" railLabel="Level up">
@@ -76,7 +76,7 @@ export function Frame({
       )}
       <div slot="stats" className="top-stats">
         <StatRow tiles label="Traits after this level" className="traits">
-          {TRAITS.map((t) => {
+          {TRAITS.map(t => {
             const was = now.traits[t]?.value
             const value = after.traits[t]?.value
             const up = was !== value

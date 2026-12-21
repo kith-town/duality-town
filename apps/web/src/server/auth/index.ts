@@ -32,7 +32,7 @@ export const HAND_OFF = {
   self: 'duality-town',
   sites: { [KITH.name]: KITH.handOff },
   trusts: KITH.name,
-  centralNames: true,
+  centralNames: true
 } as const
 
 export { json } from 'kithtown/worker'
@@ -84,29 +84,29 @@ function authOf(deps: AuthDeps): Auth {
       ...HAND_OFF,
       // Signed out of Kith.town, Sign in lands on this site's own page.
       ownSignIn: SIGN_IN_PAGES.signIn,
-      ...(deps.kith ? { relay: deps.kith } : {}),
+      ...(deps.kith ? { relay: deps.kith } : {})
     },
     now: deps.now,
-    removeAccount: async (who) => {
+    removeAccount: async who => {
       await deps.beforeForget?.(who.accountId)
       await deps.forgetFeedback?.(who)
       // The pictures its characters name, read before the rows go.
       const bodies = await deps.sql.all<{ body: string }>(
         'select body from characters where account_id = ?',
-        who.accountId,
+        who.accountId
       )
       await forgetSavedRows(deps.sql, who.accountId)
       await dropPortraits(
         deps.sql,
         deps.portraits,
         who.accountId,
-        bodies.flatMap((row) => portraitKeys(row.body)),
+        bodies.flatMap(row => portraitKeys(row.body))
       )
       return null
     },
-    exportAccount: (who) => exportSavedRows(deps.sql, who),
+    exportAccount: who => exportSavedRows(deps.sql, who),
     // The Discord Activity signs in with the SDK's code (`campaigns/activity/`).
-    activity: true,
+    activity: true
   })
 }
 

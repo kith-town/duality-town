@@ -27,7 +27,7 @@ const DOMAINS = [
   'MIDNIGHT',
   'SAGE',
   'SPLENDOR',
-  'VALOR',
+  'VALOR'
 ]
 
 function domains(pages: readonly Line[][]): Entity[] {
@@ -40,7 +40,7 @@ function domains(pages: readonly Line[][]): Entity[] {
         slug: slugify(t),
         name: titlecase(t),
         source: { book: 'SRD 2.0', page: l.page },
-        _l: [],
+        _l: []
       }
       out.push(cur)
     } else if (cur) cur._l.push(l)
@@ -57,8 +57,8 @@ export function normalize(pdf: string): Record<string, unknown[]> {
     if (x.title === 'Beastform Options') {
       const lines = x.lines as Line[]
       const idx = found(
-        lines.findIndex((l) => classes.head(l) === 'TIER 1'),
-        'TIER 1 in Beastform Options',
+        lines.findIndex(l => classes.head(l) === 'TIER 1'),
+        'TIER 1 in Beastform Options'
       )
       bf = classes.beastforms(x)
       x.lines = lines.slice(0, idx)
@@ -75,7 +75,7 @@ export function normalize(pdf: string): Record<string, unknown[]> {
   data.beastforms = bf
   const [anc, apre, aintro] = heritage.parse(pages, 32, 38, 'ANCESTRIES', [
     'ANCESTRY FEATURES',
-    'MIXED ANCESTRY',
+    'MIXED ANCESTRY'
   ])
   for (const a of anc) {
     if ((a.slug as string).endsWith('kin') && a.slug !== 'elemental-kin')
@@ -91,13 +91,13 @@ export function normalize(pdf: string): Record<string, unknown[]> {
       const adj = said.slice(said.indexOf(' are often ') + ' are often '.length).replace(/\.+$/, '')
       x.adjectives = adj
         .split(new RegExp(`,${S}*(?:and${S}+)?|${S}+and${S}+`))
-        .map((a) => strip(a))
-        .filter((a) => a)
+        .map(a => strip(a))
+        .filter(a => a)
       x.description = paras.slice(0, -1).join('\n\n')
     }
   }
   const [tra, tpre, tintro] = heritage.parse(pages, 42, 45, 'TRANSFORMATIONS', [
-    'GRANTING TRANSFORMATIONS',
+    'GRANTING TRANSFORMATIONS'
   ])
   data.ancestries = anc
   data.communities = com
@@ -124,28 +124,28 @@ export function normalize(pdf: string): Record<string, unknown[]> {
     chapter: 'Core Materials',
     source: { book: 'SRD 2.0', page } as Source,
     body,
-    slug: slugify(title),
+    slug: slugify(title)
   })
   const sections = (pre: Line[], more: Special[]): string =>
-    [richMd(pre), ...more.map((x) => `### ${x.title}\n\n${richMd(x.lines as Line[])}`)].join('\n\n')
+    [richMd(pre), ...more.map(x => `### ${x.title}\n\n${richMd(x.lines as Line[])}`)].join('\n\n')
   const extra = [
     intro('Ancestries', 32, sections(apre, aintro)),
     intro('Communities', 38, richMd(cpre)),
-    intro('Transformations', 42, sections(tpre, tintro)),
+    intro('Transformations', 42, sections(tpre, tintro))
   ]
   for (const x of sp) extra.push(intro(x.title, x.source.page, x.body as string))
   // keep book order: insert the intros after "Classes"
   const k =
     found(
-      rl.findIndex((x) => x.slug === 'classes'),
-      'the Classes rules section',
+      rl.findIndex(x => x.slug === 'classes'),
+      'the Classes rules section'
     ) + 1
   rl.splice(k, 0, ...extra)
   // a chapter's own intro comes first in its chapter
-  for (const ch of new Set(rl.map((x) => x.chapter))) {
-    const own = rl.filter((x) => x.title === ch)
+  for (const ch of new Set(rl.map(x => x.chapter))) {
+    const own = rl.filter(x => x.title === ch)
     if (own.length) {
-      const first = rl.findIndex((x) => x.chapter === ch)
+      const first = rl.findIndex(x => x.chapter === ch)
       rl.splice(rl.indexOf(own[0] as Section), 1)
       rl.splice(first, 0, own[0] as Section)
     }
@@ -161,7 +161,7 @@ export function normalize(pdf: string): Record<string, unknown[]> {
     source: x.source,
     chapter: x.chapter,
     order: n,
-    body: x.body,
+    body: x.body
   }))
   return data
 }

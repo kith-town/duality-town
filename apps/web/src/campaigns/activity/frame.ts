@@ -11,7 +11,7 @@ import type { ActivityLaunch, ActivityLinkTarget } from 'kithtown/worker/activit
 import {
   inActivityFrame,
   activityLinkTarget as kitLinkTarget,
-  launchOf,
+  launchOf
 } from 'kithtown/worker/activity/browser'
 import { appBase } from '../../lib/router'
 
@@ -29,7 +29,7 @@ const LAUNCH_KEY = 'dt.activity.launch'
 export function activityLaunch(
   location: Pick<Location, 'hostname' | 'pathname' | 'search' | 'hash'>,
   storage: Pick<Storage, 'getItem' | 'setItem'>,
-  replace: (url: string) => void,
+  replace: (url: string) => void
 ): ActivityLaunch | null {
   // Only Discord's frame is the Activity: the same query on the site is a link someone shared.
   if (!inActivityFrame(location.hostname)) return null
@@ -49,5 +49,5 @@ export const SITE_ORIGIN = 'https://duality.town'
 
 /** Where a pressed link goes in the Activity: a Campaigns route, or a page outside. */
 export function activityLinkTarget(href: string, frameOrigin: string): ActivityLinkTarget | null {
-  return kitLinkTarget(href, frameOrigin, SITE_ORIGIN, (path) => appBase(path) === '/campaigns/')
+  return kitLinkTarget(href, frameOrigin, SITE_ORIGIN, path => appBase(path) === '/campaigns/')
 }

@@ -13,10 +13,10 @@ describe('the Worker', async () => {
         body,
         headers: {
           'x-signature-ed25519': signature ?? (await sign(keys, ts, body)),
-          'x-signature-timestamp': ts,
-        },
+          'x-signature-timestamp': ts
+        }
       }),
-      env,
+      env
     )
   }
 
@@ -33,7 +33,7 @@ describe('the Worker', async () => {
   test('health says what is configured', async () => {
     const res = await worker.fetch(new Request('https://bot.example/health'), {
       ...env,
-      DISCORD_PUBLIC_KEY: '',
+      DISCORD_PUBLIC_KEY: ''
     })
     expect(res.status).toBe(503)
   })

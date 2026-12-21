@@ -18,7 +18,7 @@ const GROUPS = [
   ['vault', 'Vault'],
   ['class', 'Class and subclass'],
   ['heritage', 'Heritage'],
-  ['gear', 'Weapons and armor'],
+  ['gear', 'Weapons and armor']
 ] as const
 type Group = (typeof GROUPS)[number][0]
 
@@ -33,7 +33,7 @@ export default function PrintCards({ c }: { c: Character }) {
     vault: false,
     class: true,
     heritage: true,
-    gear: true,
+    gear: true
   })
   const cards: { key: string; group: Group; node: ReactNode }[] = []
   const add = (group: Group, key: string, node: ReactNode) => cards.push({ key, group, node })
@@ -53,7 +53,7 @@ export default function PrintCards({ c }: { c: Character }) {
         page={d.cls.source.page}
       >
         <Features list={d.cls.classFeatures} />
-      </PlayCard>,
+      </PlayCard>
     )
     add(
       'class',
@@ -66,7 +66,7 @@ export default function PrintCards({ c }: { c: Character }) {
         page={d.cls.source.page}
       >
         <Md text={d.cls.hopeFeature.text} />
-      </PlayCard>,
+      </PlayCard>
     )
   }
   if (d.subclass)
@@ -88,7 +88,7 @@ export default function PrintCards({ c }: { c: Character }) {
           page={d.subclass?.source.page}
         >
           <Features list={sc.features} />
-        </PlayCard>,
+        </PlayCard>
       )
   if (d.multi) {
     add(
@@ -102,7 +102,7 @@ export default function PrintCards({ c }: { c: Character }) {
         page={d.multi.cls.source.page}
       >
         <Features list={d.multi.cls.classFeatures} />
-      </PlayCard>,
+      </PlayCard>
     )
     add(
       'class',
@@ -115,7 +115,7 @@ export default function PrintCards({ c }: { c: Character }) {
         page={d.multi.subclass.source.page}
       >
         <Features list={d.multi.subclass.foundation} />
-      </PlayCard>,
+      </PlayCard>
     )
   }
   if (d.ancestryFeatures.length)
@@ -125,12 +125,12 @@ export default function PrintCards({ c }: { c: Character }) {
       <PlayCard
         color="var(--kind-heritage)"
         glyph="ancestry"
-        name={d.ancestries.map((a) => a.name).join(' / ')}
+        name={d.ancestries.map(a => a.name).join(' / ')}
         type={d.ancestries.length > 1 ? 'Mixed Ancestry' : 'Ancestry'}
         page={d.ancestries[0]?.page}
       >
         <Features list={d.ancestryFeatures} />
-      </PlayCard>,
+      </PlayCard>
     )
   if (d.community)
     add(
@@ -144,7 +144,7 @@ export default function PrintCards({ c }: { c: Character }) {
         page={d.community.source.page}
       >
         <Features list={d.community.features} />
-      </PlayCard>,
+      </PlayCard>
     )
   if (d.transformation)
     add(
@@ -158,15 +158,15 @@ export default function PrintCards({ c }: { c: Character }) {
         page={d.transformation.source.page}
       >
         <Features list={d.transformation.features} />
-      </PlayCard>,
+      </PlayCard>
     )
   if (d.primary) add('gear', 'primary', <WeaponSlot slot="Primary" w={d.primary} d={d} />)
   if (d.secondary) add('gear', 'secondary', <WeaponSlot slot="Secondary" w={d.secondary} d={d} />)
   if (d.armor) add('gear', 'armor', <ArmorSlot d={d} />)
 
-  const shown = cards.filter((x) => on[x.group])
+  const shown = cards.filter(x => on[x.group])
   const counts = Object.fromEntries(
-    GROUPS.map(([g]) => [g, cards.filter((x) => x.group === g).length]),
+    GROUPS.map(([g]) => [g, cards.filter(x => x.group === g).length])
   ) as Record<Group, number>
 
   return (
@@ -186,11 +186,11 @@ export default function PrintCards({ c }: { c: Character }) {
                 <input
                   type="checkbox"
                   checked={on[g]}
-                  onChange={(e) => setOn({ ...on, [g]: e.target.checked })}
+                  onChange={e => setOn({ ...on, [g]: e.target.checked })}
                 />
                 {label} <small>{counts[g]}</small>
               </label>
-            ) : null,
+            ) : null
           )}
         </fieldset>
         <Button native>
@@ -203,7 +203,7 @@ export default function PrintCards({ c }: { c: Character }) {
         </p>
       </div>
       <div className="pp-sheet">
-        {shown.map((x) => (
+        {shown.map(x => (
           <Fitted key={x.key}>{x.node}</Fitted>
         ))}
       </div>

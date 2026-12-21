@@ -7,7 +7,7 @@ test('every contents entry on a rules page leads to a heading on it', async ({ p
   const toc = page.locator('.toc-box')
   // Folded above the text on a phone; a tap opens it.
   if (!(await toc.evaluate((d: HTMLDetailsElement) => d.open))) await toc.locator('summary').click()
-  const hrefs = await toc.locator('li a').evaluateAll((as) => as.map((a) => a.getAttribute('href')))
+  const hrefs = await toc.locator('li a').evaluateAll(as => as.map(a => a.getAttribute('href')))
   expect(hrefs.length).toBeGreaterThan(1)
   for (const href of hrefs) await expect(page.locator(`[id="${href?.slice(1)}"]`)).toHaveCount(1)
 
@@ -28,6 +28,6 @@ test('a mistyped address suggests the nearest page', async ({ page }) => {
   await expect(box).toBeVisible()
   await expect(box.getByRole('link', { name: 'Bard' })).toHaveAttribute(
     'href',
-    /\/classes\/bard\/$/,
+    /\/classes\/bard\/$/
   )
 })

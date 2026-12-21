@@ -19,7 +19,7 @@ import {
   migrations,
   observability,
   testLayout,
-  workflows,
+  workflows
 } from 'kithtown/gates'
 
 const FULL = ['full'] as const
@@ -32,35 +32,35 @@ const CHECKS: readonly CheckSpec[] = [
     fix: 'read the Astro error',
     cmd: ['bun', 'run', 'build'],
     first: true,
-    profiles: FULL,
+    profiles: FULL
   },
   {
     id: 'biome',
     guards: 'format and lint (Biome)',
     fix: 'bun run format, then fix what lint reports',
     cmd: ['bunx', 'biome', 'check', '.'],
-    profiles: ALL,
+    profiles: ALL
   },
   {
     id: 'typecheck',
     guards: 'TypeScript across the tools, packages, site and bot',
     fix: 'fix the type errors printed',
     cmd: ['bunx', 'tsc', '-b', '.', 'apps/web', 'apps/discord-bot'],
-    profiles: ALL,
+    profiles: ALL
   },
   {
     id: 'reference',
     guards: 'every SRD record parses, slugs are unique, links and errata resolve',
     fix: 'fix the data file it names',
     cmd: ['bun', '--filter', 'daggerheart-reference', 'validate'],
-    profiles: ALL,
+    profiles: ALL
   },
   {
     id: 'no-rules-text',
     guards: 'no rules text is tracked (dh-rules is private)',
     fix: 'rules text belongs in dh-rules: git rm --cached it',
     cmd: ['bunx', 'kithtown', 'gates', 'hygiene', '--only=no-rules-text'],
-    profiles: ALL,
+    profiles: ALL
   },
   observability({
     module: 'apps/web/src/lib/observability.ts',
@@ -71,29 +71,29 @@ const CHECKS: readonly CheckSpec[] = [
     // Both Workers: Logs, Issues, source maps and traces (the site's request timings read them).
     wranglers: {
       web: 'apps/web/wrangler.jsonc',
-      'discord-bot': 'apps/discord-bot/wrangler.jsonc',
+      'discord-bot': 'apps/discord-bot/wrangler.jsonc'
     },
     traces: true,
     guards: 'errors are wired back up from the Worker, the site and the bot',
-    profiles: ALL,
+    profiles: ALL
   }),
   fileSize({
     max: 600,
     // Files over 600 lines when the gate landed, each held at that size: lower an entry when
     // its file shrinks, delete it once within 600. Never raise one, never add one: split it.
     overBudget: {
-      'apps/discord-bot/src/commands.ts': 939,
-      'apps/discord-bot/src/play.ts': 674,
-      'apps/web/src/builder/Builder.tsx': 2573,
-      'apps/web/src/builder/Sheet.tsx': 2193,
+      'apps/discord-bot/src/commands.ts': 932,
+      'apps/discord-bot/src/play.ts': 669,
+      'apps/web/src/builder/Builder.tsx': 2565,
+      'apps/web/src/builder/Sheet.tsx': 2189,
       'apps/web/src/builder/Wild.tsx': 651,
-      'apps/web/src/builder/character.ts': 1273,
-      'apps/web/src/builder/demiplane.ts': 1090,
-      'apps/web/src/campaigns/HomebrewView.tsx': 633,
+      'apps/web/src/builder/character.ts': 1271,
+      'apps/web/src/builder/demiplane.ts': 1087,
+      'apps/web/src/campaigns/HomebrewView.tsx': 626
     },
     // About two thirds of the 164 files scanned when the gate landed: a catastrophe floor.
     floor: 100,
-    profiles: ALL,
+    profiles: ALL
   }),
   // About two thirds of the 61 test files when the gate landed: a catastrophe floor.
   testLayout({ floor: 40, script: 'bun test', profiles: ALL }),
@@ -105,7 +105,7 @@ const CHECKS: readonly CheckSpec[] = [
     guards: 'every workspace’s tests',
     fix: 'fix the failing test',
     cmd: ['bun', 'run', 'test'],
-    profiles: FULL,
+    profiles: FULL
   },
   // The built JavaScript's weight, a ratchet: about a tenth over the build when the gate landed
   // (2.4 MB in 40 chunks, the largest the Campaigns party chunk at 1.26 MB). Lower it as the
@@ -114,7 +114,7 @@ const CHECKS: readonly CheckSpec[] = [
     dir: 'apps/web/dist/client/_astro',
     maxBytes: 2700 * 1024,
     maxLargest: 1400 * 1024,
-    profiles: FULL,
+    profiles: FULL
   }),
   {
     // The worker is written into /sw.js as source (apps/web/src/pwa/source.ts): parse what was built.
@@ -122,7 +122,7 @@ const CHECKS: readonly CheckSpec[] = [
     guards: 'the built service worker parses',
     fix: 'keep serviceWorker and strategyFor self-contained (apps/web/src/pwa)',
     cmd: ['node', '--check', 'apps/web/dist/client/sw.js'],
-    profiles: FULL,
+    profiles: FULL
   },
   {
     // In CI the specs run against the built Worker (apps/web/playwright.config.ts).
@@ -130,11 +130,11 @@ const CHECKS: readonly CheckSpec[] = [
     guards: 'the site end to end in a browser',
     fix: 'read the failing spec in apps/web/e2e (bun run e2e -- <file> to run one)',
     cmd: ['bun', 'run', 'e2e'],
-    profiles: FULL,
-  },
+    profiles: FULL
+  }
 ]
 
 export default defineGates({
   profiles: ['full', 'fast'],
-  checks: CHECKS,
+  checks: CHECKS
 })

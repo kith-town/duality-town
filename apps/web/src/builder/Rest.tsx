@@ -19,7 +19,7 @@ import {
   modeText,
   PROJECT_RESULTS,
   type Project,
-  project,
+  project
 } from './projects'
 import {
   type Choice,
@@ -34,7 +34,7 @@ import {
   SHORT_RESTS_IN_A_ROW,
   takeRest,
   unready,
-  useKey,
+  useKey
 } from './rests'
 import { luckbringers, newSession } from './sessions'
 import { newId } from './store'
@@ -46,7 +46,7 @@ export function Uses({
   owner,
   text,
   used,
-  toggle,
+  toggle
 }: {
   /** What the limit belongs to: "card:book-of-ava", "class:Rally". */
   owner: string
@@ -84,7 +84,7 @@ export function RestDialog({
   d,
   mark,
   close,
-  party,
+  party
 }: {
   c: Character
   d: Derived
@@ -101,11 +101,11 @@ export function RestDialog({
   const [done, setDone] = useState<string[] | null>(null)
   useEffect(() => dialog.current?.showModal(), [])
 
-  const sessionUses = (c.play.used ?? []).filter((k) => k.startsWith('session:')).length
-  const mine = heldFeatures(d).map((f) => f.name)
+  const sessionUses = (c.play.used ?? []).filter(k => k.startsWith('session:')).length
+  const mine = heldFeatures(d).map(f => f.name)
   const gifts = giftsFrom(party?.allies ?? [])
   const martial =
-    mine.includes('Martial Preparation') || gifts.some((g) => g.rule.name === 'Martial Preparation')
+    mine.includes('Martial Preparation') || gifts.some(g => g.rule.name === 'Martial Preparation')
   /** Luckbringer (SRD p.36): a Hope as a session starts, one per Halfling in the party. */
   const luck = luckbringers(c, d, party?.allies ?? [])
   const [started, setStarted] = useState<string | null>(null)
@@ -116,18 +116,18 @@ export function RestDialog({
     setStarted(
       luck.length
         ? `Gained ${gained} Hope from ${luck.join(' and ')}'s Luckbringer.`
-        : 'New session started.',
+        : 'New session started.'
     )
   }
 
   const pick = (r: Rest) => {
     setRest(r)
-    setChoices(choices.filter((x) => MOVES[x.move].short || r === 'long'))
+    setChoices(choices.filter(x => MOVES[x.move].short || r === 'long'))
   }
   const patchChoice = (i: number, patch: Partial<Choice>) =>
     setChoices(choices.map((x, j) => (j === i ? { ...x, ...patch } : x)))
   const projects = c.play.projects ?? []
-  const open = projects.filter((p) => !isDone(p))
+  const open = projects.filter(p => !isDone(p))
   /** Work on a Project picks the first project still going, or starts a new one. */
   const add = (move: Choice['move']) =>
     setChoices([
@@ -136,17 +136,17 @@ export function RestDialog({
         ? { move }
         : open[0]
           ? { move, project: open[0].id }
-          : { move, fresh: project({ id: newId(), name: '' }) },
+          : { move, fresh: project({ id: newId(), name: '' }) }
     ])
-  const missing = choices.map((x) => unready(x, projects))
+  const missing = choices.map(x => unready(x, projects))
   const take = () => {
     if (missing.some(Boolean)) return
     const r = takeRest(
       c.play,
       { tier: d.tier, hopeMax: d.hopeMax, companionSlots: d.companion?.stressSlots ?? 0 },
       rest,
-      choices.map((x) => (x.fresh ? { ...x, fresh: project(x.fresh) } : x)),
-      () => roll('1d4').total,
+      choices.map(x => (x.fresh ? { ...x, fresh: project(x.fresh) } : x)),
+      () => roll('1d4').total
     )
     mark(r.patch, `${rest === 'long' ? 'Long' : 'Short'} rest taken`)
     setDone(r.lines)
@@ -167,7 +167,7 @@ export function RestDialog({
       {done ? (
         <div className="rest-body">
           <ul className="rest-lines">
-            {done.map((l) => (
+            {done.map(l => (
               <li key={l}>{l}</li>
             ))}
             {done.length === 0 && <li>No downtime moves taken.</li>}
@@ -188,7 +188,7 @@ export function RestDialog({
       ) : (
         <div className="rest-body">
           <div className="rest-kind">
-            {(['short', 'long'] as const).map((r) => (
+            {(['short', 'long'] as const).map(r => (
               <Button native key={r}>
                 <button
                   type="button"
@@ -214,7 +214,7 @@ export function RestDialog({
             </small>
           </h3>
           <ul className="rest-moves">
-            {movesFor(rest, martial).map((id) => (
+            {movesFor(rest, martial).map(id => (
               <li key={id}>
                 <span>
                   <b>{moveName(id, rest)}</b>
@@ -267,7 +267,7 @@ export function RestDialog({
                     <ProjectChoice
                       choice={x}
                       open={open}
-                      set={(patch) => patchChoice(i, patch)}
+                      set={patch => patchChoice(i, patch)}
                       missing={missing[i] ?? null}
                     />
                   )}
@@ -333,7 +333,7 @@ function ProjectChoice({
   choice,
   open,
   set,
-  missing,
+  missing
 }: {
   choice: Choice
   /** The character's projects still going. */
@@ -342,22 +342,22 @@ function ProjectChoice({
   missing: string | null
 }) {
   const fresh = choice.fresh
-  const p = fresh ?? open.find((x) => x.id === choice.project)
+  const p = fresh ?? open.find(x => x.id === choice.project)
   const setFresh = (patch: Partial<Project>) => fresh && set({ fresh: { ...fresh, ...patch } })
   return (
     <div className="rest-project">
       <select
         aria-label="Project"
         value={fresh ? NEW : (choice.project ?? '')}
-        onChange={(e) =>
+        onChange={e =>
           set(
             e.target.value === NEW
               ? { project: undefined, result: undefined, fresh: project({ id: newId(), name: '' }) }
-              : { project: e.target.value, result: undefined, fresh: undefined },
+              : { project: e.target.value, result: undefined, fresh: undefined }
           )
         }
       >
-        {open.map((x) => (
+        {open.map(x => (
           <option key={x.id} value={x.id}>
             {x.name} ({leftText(x)})
           </option>
@@ -371,7 +371,7 @@ function ProjectChoice({
             placeholder="What the project is"
             aria-label="New project"
             maxLength={MAX_PROJECT_NAME}
-            onChange={(e) => setFresh({ name: e.target.value })}
+            onChange={e => setFresh({ name: e.target.value })}
           />
           <label className="proj-size">
             Countdown
@@ -381,7 +381,7 @@ function ProjectChoice({
               min={1}
               max={MAX_START}
               value={fresh.start}
-              onChange={(e) => {
+              onChange={e => {
                 const n = Math.min(MAX_START, Math.max(1, Number(e.target.value) || 1))
                 setFresh({ start: n, value: n })
               }}
@@ -404,7 +404,7 @@ function ProjectChoice({
       {p?.roll && (
         // biome-ignore lint/a11y/useSemanticElements: a row of toggles inside a list item
         <span className="rest-results" role="group" aria-label="How the action roll came out">
-          {PROJECT_RESULTS.map((r) => (
+          {PROJECT_RESULTS.map(r => (
             <Button native key={r.key}>
               <button
                 type="button"

@@ -29,7 +29,7 @@ export function rollDuality(req: DualityRequest): DualityResult {
     modifier: req.modifier,
     ...(req.advantage
       ? { rollingWith: req.advantage === 'advantage' ? 'Advantage' : 'Disadvantage' }
-      : {}),
+      : {})
   })
   const { hope, fear, extraDie } = r.details
   const die = extraDie ? extraDie.advantageRoll - extraDie.disadvantageRoll : 0
@@ -104,7 +104,7 @@ export function dualityCard(r: DualityResult, who: string | null, buttons: Block
       { kind: 'separator' },
       { kind: 'text', content: `${breakdown(r)}\n${consequence(r)}` },
       ...buttons,
-      FOOTER,
-    ],
+      FOOTER
+    ]
   }
 }

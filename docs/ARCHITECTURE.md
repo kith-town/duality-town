@@ -250,9 +250,9 @@ Only the layout follows the paper sheet: its art, frames and trade dress are Pro
 - `daggerheart.town` (and `www.`) are attached to the same Worker only so their zone can redirect.
   Set in the Cloudflare dashboard, not in the repo:
 
-  | Zone | When host equals | Then |
-  | --- | --- | --- |
-  | `duality.town` | `www.duality.town` | 301 to `https://duality.town` + path, query |
+  | Zone               | When host equals                             | Then                                        |
+  | ------------------ | -------------------------------------------- | ------------------------------------------- |
+  | `duality.town`     | `www.duality.town`                           | 301 to `https://duality.town` + path, query |
   | `daggerheart.town` | `daggerheart.town` or `www.daggerheart.town` | 301 to `https://duality.town` + path, query |
 
 - Deploys run from GitHub Actions with the shared Deploy from jrvs-works/ci, once CI (Test, Audit

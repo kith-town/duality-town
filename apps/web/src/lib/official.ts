@@ -20,25 +20,25 @@ const WP = 'https://www.daggerheart.com/wp-content/uploads'
 export const OFFICIAL_PAGES = {
   srd: 'https://www.daggerheart.com/srd/',
   downloads: 'https://www.daggerheart.com/downloads/',
-  license: 'https://darringtonpress.com/license/',
+  license: 'https://darringtonpress.com/license/'
 }
 
 export const OFFICIAL = {
   srd: {
     title: 'SRD 2.0 (PDF)',
     url: `${WP}/2026/08/DH_SRD_2_2026_08_25.pdf`,
-    note: 'The System Reference Document this site is built from, Aug 25 2026.',
+    note: 'The System Reference Document this site is built from, Aug 25 2026.'
   },
   sheets: {
     title: 'Character sheets and guides (PDF)',
     url: `${WP}/2025/05/Character-Sheets-and-Guides-Daggerheart-Aug252026.pdf`,
-    note: 'A sheet and guide for every class, Aug 25 2026.',
+    note: 'A sheet and guide for every class, Aug 25 2026.'
   },
   cards: {
     title: 'All cards, printer-friendly (PDF)',
     url: `${WP}/2025/09/All-Cards-Printer-Friendly-9-09-25.pdf`,
-    note: 'Every core card on letter pages, Sep 9 2025.',
-  },
+    note: 'Every core card on letter pages, Sep 9 2025.'
+  }
 } satisfies Record<string, OfficialFile>
 
 export const OFFICIAL_GROUPS: OfficialGroup[] = [
@@ -50,14 +50,14 @@ export const OFFICIAL_GROUPS: OfficialGroup[] = [
       {
         title: 'Core rulebook errata (PDF)',
         url: `${WP}/2025/09/Daggerheart-Errata-September9th2025.pdf`,
-        note: 'Corrections to the core rulebook, Sep 9 2025.',
+        note: 'Corrections to the core rulebook, Sep 9 2025.'
       },
       {
         title: 'Hope & Fear errata (PDF)',
         url: `${WP}/2026/08/Daggerheart-Hope-and-Fear-08-25-2026.pdf`,
-        note: 'Corrections for Hope & Fear, Aug 25 2026.',
-      },
-    ],
+        note: 'Corrections for Hope & Fear, Aug 25 2026.'
+      }
+    ]
   },
   {
     id: 'sheets',
@@ -67,29 +67,29 @@ export const OFFICIAL_GROUPS: OfficialGroup[] = [
       {
         title: 'Additional sheets (PDF)',
         url: `${WP}/2025/05/Additional-Sheets-Daggerheart-Aug252026.pdf`,
-        note: 'Extra sheets for play, Aug 25 2026.',
+        note: 'Extra sheets for play, Aug 25 2026.'
       },
       {
         title: 'Campaign frame materials (PDF)',
         url: `${WP}/2025/05/Campaign-Frame-Materials-Aug252026.pdf`,
-        note: 'Handouts for the core campaign frames, Aug 25 2026.',
+        note: 'Handouts for the core campaign frames, Aug 25 2026.'
       },
       {
         title: 'Hope & Fear character guides and sheets (PDF)',
         url: `${WP}/2026/08/CharacterGuidesAndSheetsTile_HF_2026-07-23.pdf`,
-        note: 'Jul 23 2026.',
+        note: 'Jul 23 2026.'
       },
       {
         title: 'Hope & Fear additional sheets (PDF)',
         url: `${WP}/2026/08/AdditionalSheetsTile_HF_2026-08-25.pdf`,
-        note: 'Aug 25 2026.',
+        note: 'Aug 25 2026.'
       },
       {
         title: 'Hope & Fear campaign frame materials (PDF)',
         url: `${WP}/2026/08/CampaignFrameMaterialsTile_HF_2026-07-23.pdf`,
-        note: 'Jul 23 2026.',
-      },
-    ],
+        note: 'Jul 23 2026.'
+      }
+    ]
   },
   {
     id: 'cards',
@@ -99,9 +99,9 @@ export const OFFICIAL_GROUPS: OfficialGroup[] = [
       {
         title: 'Hope & Fear print-and-play cards (PDF)',
         url: `${WP}/2026/08/Daggerheart-HF-Print-and-Play-Cards-08-14-2026.pdf`,
-        note: 'Aug 14 2026.',
-      },
-    ],
+        note: 'Aug 14 2026.'
+      }
+    ]
   },
   {
     id: 'play',
@@ -110,13 +110,13 @@ export const OFFICIAL_GROUPS: OfficialGroup[] = [
       {
         title: 'Quickstart adventure (PDF)',
         url: `${WP}/2025/05/Quickstart-Adventure-5-20-2025.pdf`,
-        note: 'A ready-to-run first session, May 20 2025.',
+        note: 'A ready-to-run first session, May 20 2025.'
       },
       {
         title: 'Homebrew kit (PDF)',
         url: `${WP}/2025/07/Daggerheart-Homebrew-Kit-v1.0-July-31-2025.pdf`,
-        note: 'Guidance for designing your own content, v1.0.',
-      },
-    ],
-  },
+        note: 'Guidance for designing your own content, v1.0.'
+      }
+    ]
+  }
 ]

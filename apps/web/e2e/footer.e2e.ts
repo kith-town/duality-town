@@ -2,11 +2,11 @@ import { expect, type Page, test } from '@playwright/test'
 
 /** The footer's licence note, as its paragraphs are drawn on a page. */
 const footerLook = (page: Page) =>
-  page.locator('st-footer.site-footer .legal p').evaluateAll((ps) =>
-    ps.map((p) => {
+  page.locator('st-footer.site-footer .legal p').evaluateAll(ps =>
+    ps.map(p => {
       const s = getComputedStyle(p)
       return `${s.backgroundColor} ${s.color} ${s.fontWeight} ${s.paddingInlineStart}`
-    }),
+    })
   )
 
 /** One footer on every page: the Builder's and Campaigns' own styles never reach into it. */

@@ -25,7 +25,7 @@ function addPermalinks(root: HTMLElement, status: HTMLElement) {
             status.textContent = ''
           }, 1600)
         },
-        () => {},
+        () => {}
       )
     })
     heading.appendChild(link)
@@ -39,7 +39,7 @@ function trackContents(toc: HTMLElement) {
     links.set(decodeURIComponent(a.hash.slice(1)), a)
   }
   const headings = [...links.keys()]
-    .map((id) => document.getElementById(id))
+    .map(id => document.getElementById(id))
     .filter((h): h is HTMLElement => h !== null)
   if (headings.length === 0) return
 
@@ -77,7 +77,7 @@ function trackContents(toc: HTMLElement) {
         update()
       })
     },
-    { passive: true },
+    { passive: true }
   )
   window.addEventListener('resize', update)
   update()
@@ -100,7 +100,7 @@ export function startSections() {
   }
   fit()
   wide.addEventListener('change', fit)
-  toc.querySelector('summary')?.addEventListener('click', (e) => {
+  toc.querySelector('summary')?.addEventListener('click', e => {
     if (wide.matches) e.preventDefault()
   })
   trackContents(toc)

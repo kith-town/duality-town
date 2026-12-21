@@ -25,7 +25,7 @@ import {
   TRAINING,
   type Training,
   type TrainingId,
-  transformCost,
+  transformCost
 } from './wilds'
 
 type PlayFn = (patch: Partial<Play>) => void
@@ -40,7 +40,7 @@ export function BeastSlot({
   roll,
   uses,
   shut,
-  fold,
+  fold
 }: {
   c: Character
   d: Derived
@@ -92,7 +92,7 @@ export function BeastSlot({
                   roll({
                     label: `${b.name} attack`,
                     parts: mod ? [{ label: cap(b.trait), value: mod.value }] : [],
-                    damage: { notation: w.damage, type: typeShort(w.type) },
+                    damage: { notation: w.damage, type: typeShort(w.type) }
                   })
                 }
                 aria-label={`Roll ${b.name} attack`}
@@ -132,7 +132,7 @@ export function BeastSlot({
               <b>Advantage on:</b> {b.advantages.join(', ')}
             </p>
           )}
-          {b.features.map((f) => (
+          {b.features.map(f => (
             <div key={f.name} className="feat">
               <b>{f.name}.</b> {plain(f.text)}
               <Uses owner={`beast:${b.slug}:${f.name}`} text={f.text} {...uses} />
@@ -165,7 +165,7 @@ function BeastPicker({
   c,
   d,
   play,
-  close,
+  close
 }: {
   c: Character
   d: Derived
@@ -178,7 +178,7 @@ function BeastPicker({
   const [base, setBase] = useState<string | null>(null)
   const [trait, setTrait] = useState<Trait | null>(null)
   const forms = formsFor(d.tier)
-  const form = forms.find((f) => f.slug === slug)
+  const form = forms.find(f => f.slug === slug)
   const shape = slug ? shapeOf(slug, base) : null
   const stressLeft = d.stress.value - c.play.stress
   const transform = (evolution: boolean) => {
@@ -189,7 +189,7 @@ function BeastPicker({
       beastBase: isEvolved(slug) ? base : null,
       beastTrait: evolution ? trait : null,
       stress: c.play.stress + cost.stress,
-      hope: c.play.hope - cost.hope,
+      hope: c.play.hope - cost.hope
     })
     close()
   }
@@ -224,7 +224,7 @@ function BeastPicker({
           {isEvolved(form.slug) && (
             <fieldset className="dice-opts">
               <legend>Built on</legend>
-              {basesFor(form.slug).map((x) => (
+              {basesFor(form.slug).map(x => (
                 <Button native key={x.slug}>
                   <button
                     type="button"
@@ -248,7 +248,7 @@ function BeastPicker({
               {shape.advantages.length > 0 && <>. Advantage on: {shape.advantages.join(', ')}</>}
             </p>
           )}
-          {(shape?.features ?? form.features).map((f) => (
+          {(shape?.features ?? form.features).map(f => (
             <div key={f.name} className="feat">
               <b>{f.name}.</b> {plain(f.text)}
             </div>
@@ -264,7 +264,7 @@ function BeastPicker({
               <legend>
                 Evolution <small>3 Hope: raise one trait by 1 in this form</small>
               </legend>
-              {TRAITS.map((t) => (
+              {TRAITS.map(t => (
                 <Button native key={t}>
                   <button
                     type="button"
@@ -311,7 +311,7 @@ function BeastPicker({
         </div>
       ) : (
         <ul className="beast-list">
-          {forms.map((f) => (
+          {forms.map(f => (
             <li key={f.slug}>
               <Button native>
                 <button type="button" onClick={() => setSlug(f.slug)}>
@@ -350,7 +350,7 @@ export function CompanionCard({
   roll,
   uses,
   shut,
-  fold,
+  fold
 }: {
   c: Character
   d: Derived
@@ -364,9 +364,9 @@ export function CompanionCard({
   const k = c.companion
   const s = d.companion
   const save = (patch: Partial<Companion>) =>
-    updateCharacter(c.id, (x) => ({
+    updateCharacter(c.id, x => ({
       ...x,
-      companion: { ...(x.companion ?? newCompanion()), ...patch },
+      companion: { ...(x.companion ?? newCompanion()), ...patch }
     }))
 
   if (!k || !s)
@@ -433,7 +433,7 @@ export function CompanionCard({
                   label: `${k.name || 'Companion'}: Spellcast Roll`,
                   parts: spell ? [{ label: `${cap(spell)} (Spellcast)`, value: spellValue }] : [],
                   damage: { notation: damage, type },
-                  experiences: s.experiences,
+                  experiences: s.experiences
                 })
               }
             >
@@ -455,7 +455,7 @@ export function CompanionCard({
             label="Companion Stress"
             value={c.play.companionStress}
             max={s.stressSlots}
-            onChange={(companionStress) => play({ companionStress })}
+            onChange={companionStress => play({ companionStress })}
           />
         </div>
         {out && (
@@ -471,8 +471,8 @@ export function CompanionCard({
         <p className="item-line">
           <b>Experiences:</b>{' '}
           {s.experiences
-            .filter((e) => e.name)
-            .map((e) => `${e.name} ${signed(e.value)}`)
+            .filter(e => e.name)
+            .map(e => `${e.name} ${signed(e.value)}`)
             .join(', ') || 'none named yet'}
         </p>
         <TrainingList c={c} k={k} toChoose={s.toChoose} names={s.experiences} uses={uses} />
@@ -484,7 +484,7 @@ export function CompanionCard({
 function CompanionForm({
   k,
   names,
-  save,
+  save
 }: {
   k: Companion
   names: number
@@ -499,14 +499,14 @@ function CompanionForm({
     <div className="companion-form">
       <label>
         Name
-        <input value={k.name} onChange={(e) => save({ name: e.target.value })} />
+        <input value={k.name} onChange={e => save({ name: e.target.value })} />
       </label>
       <label>
         Animal
         <input
           value={k.animal}
           placeholder="Wolf, hawk, bear"
-          onChange={(e) => save({ animal: e.target.value })}
+          onChange={e => save({ animal: e.target.value })}
         />
       </label>
       <label>
@@ -514,14 +514,14 @@ function CompanionForm({
         <input
           value={k.attack}
           placeholder="Bite, talons"
-          onChange={(e) => save({ attack: e.target.value })}
+          onChange={e => save({ attack: e.target.value })}
         />
       </label>
       <label>
         Damage
         <select
           value={k.damageType}
-          onChange={(e) => save({ damageType: e.target.value as Companion['damageType'] })}
+          onChange={e => save({ damageType: e.target.value as Companion['damageType'] })}
         >
           <option value="physical">Physical</option>
           <option value="magic">Magic</option>
@@ -530,7 +530,7 @@ function CompanionForm({
       {Array.from({ length: names }, (_, i) => (
         <label key={i}>
           Experience {i + 1}
-          <input value={k.experiences[i] ?? ''} onChange={(e) => setName(i, e.target.value)} />
+          <input value={k.experiences[i] ?? ''} onChange={e => setName(i, e.target.value)} />
         </label>
       ))}
       <label>
@@ -540,9 +540,9 @@ function CompanionForm({
           min={1}
           max={12}
           value={k.stressSlots}
-          onChange={(e) =>
+          onChange={e =>
             save({
-              stressSlots: Math.max(1, Math.min(12, Math.trunc(Number(e.target.value)) || 1)),
+              stressSlots: Math.max(1, Math.min(12, Math.trunc(Number(e.target.value)) || 1))
             })
           }
         />
@@ -556,7 +556,7 @@ function TrainingList({
   k,
   toChoose,
   names,
-  uses,
+  uses
 }: {
   c: Character
   k: Companion
@@ -565,8 +565,8 @@ function TrainingList({
   uses: UsesProps
 }) {
   const setTraining = (training: Training[]) =>
-    updateCharacter(c.id, (x) =>
-      x.companion ? { ...x, companion: { ...x.companion, training } } : x,
+    updateCharacter(c.id, x =>
+      x.companion ? { ...x, companion: { ...x.companion, training } } : x
     )
   const add = (option: TrainingId) =>
     setTraining([
@@ -574,8 +574,8 @@ function TrainingList({
       {
         option,
         ...(option === 'intelligent' ? { experience: 0 } : {}),
-        ...(option === 'vicious' ? { step: 'damage' as const } : {}),
-      },
+        ...(option === 'vicious' ? { step: 'damage' as const } : {})
+      }
     ])
   const patch = (i: number, p: Partial<Training>) =>
     setTraining(k.training.map((t, j) => (j === i ? { ...t, ...p } : t)))
@@ -597,9 +597,9 @@ function TrainingList({
                 <select
                   aria-label="Experience raised"
                   value={t.experience ?? 0}
-                  onChange={(e) => patch(i, { experience: Number(e.target.value) })}
+                  onChange={e => patch(i, { experience: Number(e.target.value) })}
                 >
-                  {names.map((n) => (
+                  {names.map(n => (
                     <option key={n.index} value={n.index}>
                       {n.name || `Experience ${n.index + 1}`}
                     </option>
@@ -610,7 +610,7 @@ function TrainingList({
                 <select
                   aria-label="What Vicious steps up"
                   value={t.step ?? 'damage'}
-                  onChange={(e) => patch(i, { step: e.target.value as Training['step'] })}
+                  onChange={e => patch(i, { step: e.target.value as Training['step'] })}
                 >
                   <option value="damage">Damage die</option>
                   <option value="range">Range</option>
@@ -632,7 +632,7 @@ function TrainingList({
       )}
       {toChoose > 0 && (
         <span className="training-add">
-          {openTraining(k).map((id) => (
+          {openTraining(k).map(id => (
             <Button native key={id}>
               <button
                 type="button"

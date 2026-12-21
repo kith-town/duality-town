@@ -24,7 +24,7 @@ export type Backup<T> = {
 const format = backupFormat({
   site: 'duality.town',
   kinds: ['characters', 'campaigns'],
-  version: FORMAT_VERSION,
+  version: FORMAT_VERSION
 })
 
 export function backupOf<T>(kind: BackupKind, items: T[], schema?: string): Backup<T> {
@@ -39,7 +39,7 @@ export function entriesOf(raw: unknown, kind: BackupKind): unknown[] {
 export function parseJson(text: string): unknown {
   if (text.replace(/^\uFEFF/, '').startsWith('%PDF'))
     throw new ImportError(
-      'This is a PDF. Import takes JSON backups; for a Demiplane sheet, use From Demiplane.',
+      'This is a PDF. Import takes JSON backups; for a Demiplane sheet, use From Demiplane.'
     )
   return parseBackupText(text)
 }

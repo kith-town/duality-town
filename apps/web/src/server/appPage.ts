@@ -33,7 +33,7 @@ import type { TableRooms } from './tables'
 const attr = (s: string) =>
   s.replace(
     /[&<>"']/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c,
+    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c
   )
 
 export interface Meta {
@@ -46,7 +46,7 @@ export interface Meta {
 }
 
 const names = (list: { slug: string; name: string }[]) =>
-  new Map(list.map((e) => [e.slug, e.name] as const))
+  new Map(list.map(e => [e.slug, e.name] as const))
 const CLASS = names(classes)
 const SUBCLASS = names(subclasses)
 const ANCESTRY = names(ancestries)
@@ -54,7 +54,7 @@ const COMMUNITY = names(communities)
 
 /** The app an address is inside, and its parts after the app's base; null for the bases. */
 export function appAddress(
-  pathname: string,
+  pathname: string
 ): { app: 'build' | 'campaigns'; parts: string[] } | null {
   const m = /^\/(build|campaigns)\/(.+)$/.exec(pathname)
   if (!m) return null
@@ -81,14 +81,14 @@ export function characterMeta(c: PublicCharacter): Meta {
       ? { image: `${PORTRAITS_PATH}/${encodeURIComponent(key)}/`, sized: false }
       : {
           image: ogPath('character', c.class && CLASS.has(c.class) ? c.class : undefined),
-          sized: true,
-        }),
+          sized: true
+        })
   }
 }
 
 export function campaignMeta(
   t: { name: string; gm_name: string; players: number },
-  invite = false,
+  invite = false
 ): Meta {
   const name = t.name.trim() || 'Untitled campaign'
   const gm = t.gm_name.trim() || 'Your GM'
@@ -97,7 +97,7 @@ export function campaignMeta(
       title: `Join ${name} · Duality.town`,
       description: `${gm} invited you to play in ${name}. Sign in and bring a character from the Builder.`,
       image: ogPath('invite'),
-      sized: true,
+      sized: true
     }
   const party =
     t.players === 0
@@ -107,7 +107,7 @@ export function campaignMeta(
     title: `${name} · Duality.town`,
     description: `A Daggerheart™ Compatible campaign run by ${gm}. ${party}`,
     image: ogPath('campaign'),
-    sized: true,
+    sized: true
   }
 }
 
@@ -141,7 +141,7 @@ export async function appMeta(sql: Sql, pathname: string): Promise<Meta | null> 
         : kind === 'g'
           ? await sql.first<T>(
               `${TABLE} where t.campaign_id = ? order by t.created_at desc limit 1`,
-              id,
+              id
             )
           : null
   return t && campaignMeta(t, kind === 'join')
@@ -157,7 +157,7 @@ export function withMeta(html: string, meta: Meta, url: URL): string {
   const set = (out: string, attribute: 'name' | 'property', key: string, value: string | null) =>
     out.replace(
       new RegExp(`<meta ${attribute}="${key.replace(/[.:]/g, '\\$&')}" content="[^"]*">`),
-      value === null ? '' : tag(attribute, key, value),
+      value === null ? '' : tag(attribute, key, value)
     )
   let out = html.replace(/<title>[^<]*<\/title>/, `<title>${t}</title>`)
   out = set(out, 'name', 'description', d)
@@ -170,7 +170,7 @@ export function withMeta(html: string, meta: Meta, url: URL): string {
   // Someone's sheet or campaign is theirs, not the site's: kept out of search engines.
   return out.replace(
     '<meta property="og:site_name"',
-    `<meta name="robots" content="noindex">${tag('property', 'og:url', attr(url.href))}<meta property="og:site_name"`,
+    `<meta name="robots" content="noindex">${tag('property', 'og:url', attr(url.href))}<meta property="og:site_name"`
   )
 }
 
@@ -188,7 +188,7 @@ export async function seatRedirect(
   sql: Sql,
   request: Request,
   parts: string[],
-  seats: Seats,
+  seats: Seats
 ): Promise<string | null> {
   const [kind, id, pc, account] = parts
   if ((kind !== 'g' && kind !== 't') || !id || pc !== 'pc' || !account) return null
@@ -196,7 +196,7 @@ export async function seatRedirect(
     kind === 't'
       ? 'select id, owner_id from live_tables where id = ?'
       : 'select id, owner_id from live_tables where campaign_id = ? order by created_at desc limit 1',
-    id,
+    id
   )
   if (!table) return null
   const me = await seats.who(request)
@@ -205,7 +205,7 @@ export async function seatRedirect(
     const seated = await sql.first<{ n: number }>(
       'select 1 as n from table_seats where table_id = ? and account_id = ?',
       table.id,
-      me,
+      me
     )
     if (seated) return null
   }
@@ -221,7 +221,7 @@ export async function appPage(
   request: Request,
   sql: Sql,
   page: (path: string) => Promise<Response>,
-  seats?: Seats,
+  seats?: Seats
 ): Promise<Response | null> {
   if (request.method !== 'GET' && request.method !== 'HEAD') return null
   const url = new URL(request.url)
@@ -236,7 +236,7 @@ export async function appPage(
     if (to)
       return new Response(null, {
         status: 302,
-        headers: { location: new URL(to, url.origin).href, 'cache-control': 'no-store' },
+        headers: { location: new URL(to, url.origin).href, 'cache-control': 'no-store' }
       })
   }
   const shell = await page(`/${at.app}/`)

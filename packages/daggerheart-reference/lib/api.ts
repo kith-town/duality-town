@@ -35,7 +35,7 @@ export const apiPaths = (edition: EditionPath, collection: CollectionName) => {
   return {
     data: urls.data(collection),
     schema: urls.schema(collection),
-    entity: urls.item(collection, '{slug}'),
+    entity: urls.item(collection, '{slug}')
   }
 }
 
@@ -43,7 +43,7 @@ export const apiPaths = (edition: EditionPath, collection: CollectionName) => {
 const header = () => ({
   apiVersion: API_VERSION,
   srd: { version: EDITION.version, book: EDITION.book, date: EDITION.date },
-  license: LICENSE,
+  license: LICENSE
 })
 
 const hash = (value: unknown) => sha256HexSync(JSON.stringify(value))
@@ -69,7 +69,7 @@ export function schemaFile(edition: EditionPath, collection: CollectionName) {
     ...schema,
     $id: datasetUrls(SITE, VERSION, edition).schema(collection),
     title: `${collection} (Daggerheart ${EDITION.book})`,
-    description: `One entry of ${apiPaths(edition, collection).data} \`items\`. ${LICENSE.attribution}`,
+    description: `One entry of ${apiPaths(edition, collection).data} \`items\`. ${LICENSE.attribution}`
   }
 }
 
@@ -84,12 +84,12 @@ export function manifest(edition: EditionPath) {
     docs: `${SITE}/api/`,
     stability:
       'Within one API version and SRD version a change only adds: collections, optional fields, entities, corrected text. Fields are never removed, renamed or retyped and published slugs stay. A new SRD version is served at its own path beside this one.',
-    collections: COLLECTION_NAMES.map((name) => ({
+    collections: COLLECTION_NAMES.map(name => ({
       name,
       count: all(name).length,
       sha256: hash(all(name)),
-      ...apiPaths(edition, name),
-    })),
+      ...apiPaths(edition, name)
+    }))
   }
 }
 
@@ -103,10 +103,10 @@ export function editionsIndex() {
         version: EDITION.version,
         book: EDITION.book,
         date: EDITION.date,
-        manifest: `${base(EDITION.version)}/index.json`,
-      },
+        manifest: `${base(EDITION.version)}/index.json`
+      }
     ],
-    license: LICENSE,
+    license: LICENSE
   }
 }
 
@@ -123,18 +123,15 @@ export function contract(): Record<string, Shape> {
       properties: Object.fromEntries(
         Object.keys(props)
           .sort()
-          .map((k) => {
+          .map(k => {
             const p = props[k] as Record<string, unknown>
             const type = p.type ?? (p.enum ? 'enum' : p.anyOf ? 'anyOf' : 'unknown')
             return [k, type === 'object' ? shape(p) : type]
-          }),
-      ),
+          })
+      )
     }
   }
   return Object.fromEntries(
-    COLLECTION_NAMES.map((c) => [
-      c,
-      shape(z.toJSONSchema(COLLECTIONS[c]) as Record<string, unknown>),
-    ]),
+    COLLECTION_NAMES.map(c => [c, shape(z.toJSONSchema(COLLECTIONS[c]) as Record<string, unknown>)])
   )
 }

@@ -6,8 +6,8 @@ describe('SECTIONS', () => {
   test('names every reference collection but rules exactly once', () => {
     expect(SECTIONS.map((s): string => s.collection).sort()).toEqual(
       Object.keys(COLLECTIONS)
-        .filter((c) => c !== 'rules')
-        .sort(),
+        .filter(c => c !== 'rules')
+        .sort()
     )
   })
 })

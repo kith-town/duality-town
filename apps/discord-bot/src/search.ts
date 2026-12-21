@@ -25,9 +25,9 @@ export interface Searchable<T> {
 /** Read the items once, by name. */
 export function prepareSearch<T>(
   items: readonly T[],
-  nameOf: (item: T) => string,
+  nameOf: (item: T) => string
 ): Searchable<T>[] {
-  return items.map((item) => {
+  return items.map(item => {
     const name = nameOf(item)
     const nameText = fold(name).toLowerCase()
     const nameWords = searchNameWords(nameText)
@@ -48,7 +48,7 @@ export function rankSearch<T>(
   entries: readonly Searchable<T>[],
   query: string,
   limit = 30,
-  typos = true,
+  typos = true
 ): T[] {
   // A word left half-typed ("Chicken-") reads as the word: the kit would take
   // the dangling dash for a slip. Only dashes: the kit reads a "?" itself.
@@ -70,20 +70,20 @@ export function rankSearch<T>(
   }[] = []
   for (const entry of entries) {
     const { nameText, nameWords, haystack } = entry
-    const { matches, usedTypo } = matchSearchTokens(parsed.tokens, nameWords, (token) =>
-      haystack.includes(token),
+    const { matches, usedTypo } = matchSearchTokens(parsed.tokens, nameWords, token =>
+      haystack.includes(token)
     )
     if (!matches) continue
     const score = scoreSearchMatch({ ...parsed, nameText, usedTypo })
     // Every token starts one of the name's words: spelled, not just found inside one.
-    const wordStarts = parsed.tokens.every((token) => haystack.includes(` ${token}`))
+    const wordStarts = parsed.tokens.every(token => haystack.includes(` ${token}`))
     hits.push({ score, entry, usedTypo, typed: asTyped(haystack), wordStarts })
   }
   // A slip is forgiven only when no name was spelled right: "bard" is Bard, not
   // Bare Bones too. A spelled hit inside a word ("arm" in "charm") hides no slip.
-  const spelled = hits.some((hit) => !hit.usedTypo && (hit.score >= NAME_TIER || hit.wordStarts))
+  const spelled = hits.some(hit => !hit.usedTypo && (hit.score >= NAME_TIER || hit.wordStarts))
   return hits
-    .filter((hit) => !(hit.usedTypo && (spelled || !typos)))
+    .filter(hit => !(hit.usedTypo && (spelled || !typos)))
     .sort(
       (a, b) =>
         Number(b.score >= EXACT_NAME) - Number(a.score >= EXACT_NAME) ||
@@ -93,8 +93,8 @@ export function rankSearch<T>(
         // then the plainer name ("Combat Wheelchair" over "Advanced …").
         Number(b.wordStarts) - Number(a.wordStarts) ||
         a.entry.name.length - b.entry.name.length ||
-        a.entry.name.localeCompare(b.entry.name),
+        a.entry.name.localeCompare(b.entry.name)
     )
     .slice(0, limit)
-    .map((hit) => hit.entry.item)
+    .map(hit => hit.entry.item)
 }

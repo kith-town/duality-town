@@ -8,8 +8,8 @@ export function campaignFixture(): Campaign {
     fear: 3,
     party: [
       { id: 'm1', name: 'Wren', level: 2, characterId: 'here' },
-      { id: 'm2', name: 'Gone', level: 3, characterId: 'gone' },
+      { id: 'm2', name: 'Gone', level: 3, characterId: 'gone' }
     ],
-    encounters: [newEncounter(2, 1, 1)],
+    encounters: [newEncounter(2, 1, 1)]
   }
 }

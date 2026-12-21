@@ -15,7 +15,7 @@ function strings(value: unknown, path: string, out: [string, string][] = []): [s
 }
 
 const data = Object.fromEntries(
-  (Object.keys(COLLECTIONS) as CollectionName[]).map((name) => [name, all(name)]),
+  (Object.keys(COLLECTIONS) as CollectionName[]).map(name => [name, all(name)])
 )
 
 describe('SRD Markdown', () => {
@@ -25,7 +25,7 @@ describe('SRD Markdown', () => {
       .filter(([, s]) =>
         md(s)
           .replace(/<[^>]+>/g, '')
-          .includes('*'),
+          .includes('*')
       )
       .map(([path]) => path)
     expect(stray).toEqual([])
@@ -51,7 +51,7 @@ describe('anchor', () => {
     for (const raw of [
       'Hit Points & Damage Thresholds',
       'An Adversary’s Experience',
-      "The GM's Turn",
+      "The GM's Turn"
     ]) {
       const id = md(`### ${raw}`).match(/id="([^"]+)"/)?.[1]
       expect(id).toBe(anchor(raw))
@@ -59,12 +59,12 @@ describe('anchor', () => {
   })
 
   test('every rules heading in the contents and search lands on a heading id', () => {
-    const missed = all('rules').flatMap((r) => {
-      const ids = new Set([...md(r.body).matchAll(/id="([^"]+)"/g)].map((m) => m[1]))
+    const missed = all('rules').flatMap(r => {
+      const ids = new Set([...md(r.body).matchAll(/id="([^"]+)"/g)].map(m => m[1]))
       return [...r.body.matchAll(/^### (.+)$/gm)]
-        .map((m) => anchor(m[1] ?? ''))
-        .filter((a) => !ids.has(a))
-        .map((a) => `${r.slug}#${a}`)
+        .map(m => anchor(m[1] ?? ''))
+        .filter(a => !ids.has(a))
+        .map(a => `${r.slug}#${a}`)
     })
     expect(missed).toEqual([])
   })

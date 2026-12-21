@@ -22,7 +22,7 @@ export function botStore(db: D1Like): BotStore {
     (
       await sql.all<Row>(
         `select id, body, updated_at from ${table} where account_id = ? and deleted_at is null order by updated_at desc`,
-        accountId,
+        accountId
       )
     ).map(saved)
 
@@ -34,35 +34,35 @@ export function botStore(db: D1Like): BotStore {
       s.updatedAt,
       s.accountId,
       s.id,
-      s.ifAt,
+      s.ifAt
     )) !== null
 
   return {
     async account(discordId): Promise<Account | null> {
       const row = await sql.first<{ account_id: string; name: string | null }>(
         'select account_id, name from accounts where discord_id = ?',
-        discordId,
+        discordId
       )
       return row ? { accountId: row.account_id, name: row.name } : null
     },
-    characters: (accountId) => live('characters', accountId),
-    campaigns: (accountId) => live('campaigns', accountId),
+    characters: accountId => live('characters', accountId),
+    campaigns: accountId => live('campaigns', accountId),
     async campaign(accountId, id) {
       const row = await sql.first<Row>(
         'select id, body, updated_at from campaigns where account_id = ? and id = ? and deleted_at is null',
         accountId,
-        id,
+        id
       )
       return row ? saved(row) : null
     },
-    saveCharacter: (s) => save('characters', s),
-    saveCampaign: (s) => save('campaigns', s),
+    saveCharacter: s => save('characters', s),
+    saveCampaign: s => save('campaigns', s),
     async binding(channelId): Promise<Binding | null> {
       // A database without the table yet reads as unbound.
       try {
         const row = await sql.first<{ account_id: string; campaign_id: string }>(
           'select account_id, campaign_id from discord_channels where channel_id = ?',
-          channelId,
+          channelId
         )
         return row ? { channelId, accountId: row.account_id, campaignId: row.campaign_id } : null
       } catch {
@@ -81,7 +81,7 @@ export function botStore(db: D1Like): BotStore {
           b.guildId,
           b.accountId,
           b.campaignId,
-          Date.now(),
+          Date.now()
         )
         return true
       } catch {
@@ -97,7 +97,7 @@ export function botStore(db: D1Like): BotStore {
         source: 'bot',
         kind: note.kind,
         text: note.text,
-        page: null,
-      }),
+        page: null
+      })
   }
 }

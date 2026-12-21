@@ -10,7 +10,7 @@ import {
   PAGE_PREVIEWS,
   pageOgPath,
   plain,
-  previewOf,
+  previewOf
 } from '../preview'
 import { previews } from '../previews'
 import { HEIGHT, renderPreview, WIDTH } from '../render'
@@ -18,7 +18,7 @@ import { HEIGHT, renderPreview, WIDTH } from '../render'
 describe('preview text', () => {
   test('plain drops Markdown emphasis, headings and table rows', () => {
     expect(plain('**Spend 3 Hope** to *clear*\n### Heading\n| a | b |\nnext')).toBe(
-      'Spend 3 Hope to clear next',
+      'Spend 3 Hope to clear next'
     )
   })
 
@@ -92,13 +92,13 @@ describe('previews', () => {
   test('an adversary shows its stat line', () => {
     const p = previewOf('adversaries', bySlug('adversaries', 'acid-burrower'))
     expect(p.kicker).toBe('Tier 1 Solo · Level 1')
-    expect(p.stats.map((s) => s.label)).toEqual(['Difficulty', 'Thresholds', 'HP', 'Stress', 'ATK'])
+    expect(p.stats.map(s => s.label)).toEqual(['Difficulty', 'Thresholds', 'HP', 'Stress', 'ATK'])
   })
 
   test('renders a 1200×630 PNG', async () => {
     const card = all('domain-cards')[0]
     const png = await renderPreview(previewOf('domain-cards', card))
-    expect([...png.subarray(1, 4)].map((b) => String.fromCharCode(b)).join('')).toBe('PNG')
+    expect([...png.subarray(1, 4)].map(b => String.fromCharCode(b)).join('')).toBe('PNG')
     const view = new DataView(png.buffer, png.byteOffset, png.byteLength)
     expect(view.getUint32(16)).toBe(WIDTH)
     expect(view.getUint32(20)).toBe(HEIGHT)
@@ -107,7 +107,7 @@ describe('previews', () => {
 
 describe('embeds', () => {
   test('every reference collection embeds as a card; rules pages do not', () => {
-    expect([...EMBEDDABLE].sort() as string[]).toEqual(SECTIONS.map((s) => s.collection).sort())
+    expect([...EMBEDDABLE].sort() as string[]).toEqual(SECTIONS.map(s => s.collection).sort())
     expect(isEmbeddable('weapons')).toBe(true)
     expect(isEmbeddable('rules')).toBe(false)
   })

@@ -27,7 +27,7 @@ if (!split) throw new Error('favicon.svg: expected the dt-split ground group')
  * icon may be cropped to a circle of 40% radius, and the frame's corners reach 55% of the tile, so
  * they are drawn at 72% there.
  */
-const fullBleed = (scale) => {
+const fullBleed = scale => {
   const [head, rest] = favicon.split(split[0])
   const art = rest.replace('</svg>', '').trim()
   return `${head}${split[1]}<g transform="translate(32 32) scale(${scale}) translate(-32 -32)">${art}</g></svg>`
@@ -37,7 +37,7 @@ const ICONS = [
   { file: 'icons/icon-192.png', size: 192, svg: favicon, transparent: true },
   { file: 'icons/icon-512.png', size: 512, svg: favicon, transparent: true },
   { file: 'icons/icon-maskable-512.png', size: 512, svg: fullBleed(0.72), transparent: false },
-  { file: 'apple-touch-icon.png', size: 180, svg: fullBleed(1), transparent: false },
+  { file: 'apple-touch-icon.png', size: 180, svg: fullBleed(1), transparent: false }
 ]
 
 async function main() {
@@ -47,10 +47,10 @@ async function main() {
     for (const { file, size, svg, transparent } of ICONS) {
       const page = await browser.newPage({
         viewport: { width: size, height: size },
-        deviceScaleFactor: 1,
+        deviceScaleFactor: 1
       })
       await page.setContent(
-        `<style>html,body{margin:0}svg{display:block;width:${size}px;height:${size}px}</style>${svg}`,
+        `<style>html,body{margin:0}svg{display:block;width:${size}px;height:${size}px}</style>${svg}`
       )
       await page.screenshot({ path: join(PUBLIC, file), omitBackground: transparent })
       await page.close()
@@ -61,7 +61,7 @@ async function main() {
   }
 }
 
-main().catch((error) => {
+main().catch(error => {
   console.error(error)
   process.exit(1)
 })

@@ -23,7 +23,7 @@ export async function momentsChannel(sql: Sql, tableId: string): Promise<string 
     `select d.channel_id from live_tables t
        join discord_channels d on d.account_id = t.owner_id and d.campaign_id = t.campaign_id
      where t.id = ? order by d.created_at desc limit 1`,
-    tableId,
+    tableId
   )
   return row?.channel_id ?? null
 }
@@ -32,7 +32,7 @@ export async function postMoments(
   sql: Sql,
   bot: RelayBinding | undefined,
   tableId: string,
-  lines: readonly string[],
+  lines: readonly string[]
 ): Promise<void> {
   try {
     const channelId = await momentsChannel(sql, tableId)

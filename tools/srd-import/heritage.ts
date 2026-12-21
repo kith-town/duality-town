@@ -11,7 +11,7 @@ import {
   paragraphs,
   paraMd,
   slugify,
-  titlecase,
+  titlecase
 } from './srdlib'
 
 const src = (l: Line): Source => ({ book: 'SRD 2.0', page: l.page })
@@ -22,13 +22,13 @@ export function parse(
   first: number,
   last: number,
   chapter: string,
-  skip: readonly string[] = [],
+  skip: readonly string[] = []
 ): [Entity[], Line[], Special[]] {
   let lines = mergeHeads(pages.slice(first - 1, last).flat())
   // start at the chapter heading
   const s = found(
-    lines.findIndex((l) => l.kind.startsWith('H') && head(l) === chapter),
-    `the ${chapter} heading`,
+    lines.findIndex(l => l.kind.startsWith('H') && head(l) === chapter),
+    `the ${chapter} heading`
   )
   lines = lines.slice(s + 1)
   const ents: Entity[] = []
@@ -44,8 +44,8 @@ export function parse(
       else if (key === 'questions')
         cur.questions = paragraphs(buf)
           .map(paraMd)
-          .filter((p) => p.startsWith('- '))
-          .map((p) => p.slice(2))
+          .filter(p => p.startsWith('- '))
+          .map(p => p.slice(2))
     }
     buf = []
   }

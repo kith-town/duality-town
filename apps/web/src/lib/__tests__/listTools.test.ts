@@ -31,18 +31,18 @@ describe('facets and tokens', () => {
       'weapons',
       'armor',
       'beastforms',
-      'domain-cards',
+      'domain-cards'
     ] as const) {
-      const rows = all(c).map((e) => tokensFor(c, e).split(' '))
+      const rows = all(c).map(e => tokensFor(c, e).split(' '))
       for (const f of facetsFor(c)) {
         for (const v of f.values) {
-          expect(rows.some((r) => r.includes(`${f.key}:${v.value}`))).toBe(true)
+          expect(rows.some(r => r.includes(`${f.key}:${v.value}`))).toBe(true)
         }
       }
     }
   })
   test('a domain card is in the deck of each class with its domain', () => {
-    const card = all('domain-cards').find((c) => c.domain === 'codex')
+    const card = all('domain-cards').find(c => c.domain === 'codex')
     if (!card) throw new Error('no Codex card')
     const t = tokensFor('domain-cards', card).split(' ')
     expect(t).toContain('class:bard')
@@ -60,7 +60,7 @@ describe('compareTable', () => {
     }
   })
   test('every reference list can compare', () => {
-    expect([...COMPARABLE].sort() as string[]).toEqual(SECTIONS.map((s) => s.collection).sort())
+    expect([...COMPARABLE].sort() as string[]).toEqual(SECTIONS.map(s => s.collection).sort())
   })
   test('cells are plain text', () => {
     const t = compareTable('weapons')

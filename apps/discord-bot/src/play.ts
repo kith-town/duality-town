@@ -22,14 +22,14 @@ import {
   type SheetWeapon,
   TRAITS,
   type Trait,
-  upgrade,
+  upgrade
 } from '../../web/src/builder/character'
 import {
   type Choice,
   type MoveId,
   moveName,
   type Rest,
-  takeRest,
+  takeRest
 } from '../../web/src/builder/rests'
 import { type Advantage, gains, rollDamage, rollDuality } from '../../web/src/builder/rolls'
 import { MAX_FEAR } from '../../web/src/campaigns/campaign'
@@ -68,13 +68,13 @@ function read(body: string, at: number): Loaded | null {
 export async function characterOf(
   store: BotStore,
   accountId: string,
-  pick: string | null,
+  pick: string | null
 ): Promise<Loaded | null> {
   const rows = await store.characters(accountId)
   const want = pick?.trim().toLowerCase() || null
   const row = want
-    ? (rows.find((r) => r.id === pick) ??
-      rows.find((r) => read(r.body, r.updatedAt)?.c.name.trim().toLowerCase() === want))
+    ? (rows.find(r => r.id === pick) ??
+      rows.find(r => read(r.body, r.updatedAt)?.c.name.trim().toLowerCase() === want))
     : rows[0]
   return row ? read(row.body, row.updatedAt) : null
 }
@@ -84,7 +84,7 @@ async function savePlay(
   store: BotStore,
   accountId: string,
   { c, at }: Loaded,
-  patch: Partial<Play>,
+  patch: Partial<Play>
 ): Promise<Loaded | null> {
   const clamped = clampPlay({ ...c, play: { ...c.play, ...patch } })
   const updatedAt = Math.max(Date.now(), (c.updatedAt || 0) + 1, at + 1)
@@ -94,14 +94,14 @@ async function savePlay(
     id: c.id,
     body: JSON.stringify(next),
     updatedAt,
-    ifAt: at,
+    ifAt: at
   })
   return changed ? { c: next, d: derive(next), at: updatedAt } : null
 }
 
 const STALE = refuse(
   'Your sheet just changed',
-  'It was saved from somewhere else a moment ago. Try again.',
+  'It was saved from somewhere else a moment ago. Try again.'
 )
 
 const noCharacter = (pick: string | null) =>
@@ -109,7 +109,7 @@ const noCharacter = (pick: string | null) =>
     'No such character',
     pick
       ? 'Pick one of yours from the list as you type.'
-      : 'You have no saved characters yet. Make one in the Builder on Duality.town.',
+      : 'You have no saved characters yet. Make one in the Builder on Duality.town.'
   )
 
 // ---- Channels and campaigns ----------------------------------------------------------------
@@ -123,7 +123,7 @@ export type { Binding }
  */
 export async function bindingOf(
   store: BotStore,
-  channelId: string | null,
+  channelId: string | null
 ): Promise<Binding | null> {
   if (!channelId) return null
   try {
@@ -158,7 +158,7 @@ export async function gainFear(store: BotStore, b: Binding, n: number): Promise<
       id: b.campaignId,
       body: JSON.stringify({ ...body, fear, updatedAt }),
       updatedAt,
-      ifAt: row.updatedAt,
+      ifAt: row.updatedAt
     })
     if (changed) return { campaign: campaignName(body), gained: fear - was, fear }
   }
@@ -185,7 +185,7 @@ export async function bind(
   store: BotStore,
   account: Account,
   place: { channelId: string | null; guildId: string | null; permissions: string | undefined },
-  campaignId: string,
+  campaignId: string
 ): Promise<Card | Refusal> {
   if (!place.channelId || !place.guildId)
     return refuse('Bind it in a server', 'A campaign binds to a channel on a server, not a DM.')
@@ -194,8 +194,8 @@ export async function bind(
   const list = await store.campaigns(account.accountId)
   const want = campaignId.trim().toLowerCase()
   const row =
-    list.find((r) => r.id === campaignId) ??
-    list.find((r) => {
+    list.find(r => r.id === campaignId) ??
+    list.find(r => {
       try {
         return campaignName(JSON.parse(r.body)).toLowerCase() === want
       } catch {
@@ -208,7 +208,7 @@ export async function bind(
     channelId: place.channelId,
     guildId: place.guildId,
     accountId: account.accountId,
-    campaignId: row.id,
+    campaignId: row.id
   })
   if (!bound)
     return refuse('Can’t bind yet', 'Binding isn’t set up on Duality.town yet. Try again later.')
@@ -217,23 +217,23 @@ export async function bind(
     blocks: [
       {
         kind: 'text',
-        content: `${title(`This channel plays ${name}`, ['Bound campaign'])}\nA roll with Fear made from a sheet here gives you a Fear, and a rest gives you the Fear the rest calls for. \`/duality unbind\` stops it.`,
-      },
-    ],
+        content: `${title(`This channel plays ${name}`, ['Bound campaign'])}\nA roll with Fear made from a sheet here gives you a Fear, and a rest gives you the Fear the rest calls for. \`/duality unbind\` stops it.`
+      }
+    ]
   }
 }
 
 export async function unbind(
   store: BotStore,
   account: Account,
-  place: { channelId: string | null; permissions: string | undefined },
+  place: { channelId: string | null; permissions: string | undefined }
 ): Promise<Card | Refusal> {
   const b = await bindingOf(store, place.channelId)
   if (!b || !place.channelId) return refuse('Nothing to unbind', 'This channel isn’t bound.')
   if (b.accountId !== account.accountId && !canManage(place.permissions))
     return refuse(
       'Not allowed here',
-      'Only the campaign’s GM, or someone who can manage the channel, can unbind it.',
+      'Only the campaign’s GM, or someone who can manage the channel, can unbind it.'
     )
   await store.unbind(place.channelId)
   return {
@@ -241,9 +241,9 @@ export async function unbind(
     blocks: [
       {
         kind: 'text',
-        content: `${title('Unbound', ['This channel'])}\nRolls here no longer give a campaign Fear.`,
-      },
-    ],
+        content: `${title('Unbound', ['This channel'])}\nRolls here no longer give a campaign Fear.`
+      }
+    ]
   }
 }
 
@@ -285,16 +285,16 @@ function askOf({ c, d }: Loaded, req: SheetRoll): Ask | Refusal {
         'Nothing to attack with',
         req.weapon === 'beastform'
           ? `${c.name} isn’t in a Beastform.`
-          : `${c.name} has no ${req.weapon} weapon equipped.`,
+          : `${c.name} has no ${req.weapon} weapon equipped.`
       )
     const own =
-      TRAITS.find((t) => t === w.trait) ??
+      TRAITS.find(t => t === w.trait) ??
       (w.trait === 'spellcast' ? d.spellcastTrait : undefined) ??
       (req.trait && req.trait !== 'spellcast' ? req.trait : undefined)
     if (!own)
       return refuse(
         'Which trait?',
-        `${w.name} attacks with a trait of your choice: add the \`trait\` option.`,
+        `${w.name} attacks with a trait of your choice: add the \`trait\` option.`
       )
     const mod = d.traits[own]
     if (!mod) return refuse('Trait not set', `${c.name}’s ${cap(own)} isn’t set yet.`)
@@ -302,9 +302,9 @@ function askOf({ c, d }: Loaded, req: SheetRoll): Ask | Refusal {
       label: `${w.name} attack`,
       parts: [
         { label: cap(own), value: mod.value },
-        ...(w.attackBonus ? [{ label: w.feature?.name ?? 'Weapon', value: w.attackBonus }] : []),
+        ...(w.attackBonus ? [{ label: w.feature?.name ?? 'Weapon', value: w.attackBonus }] : [])
       ],
-      damage: { notation: w.damage, type: kindOf(w) },
+      damage: { notation: w.damage, type: kindOf(w) }
     }
   }
   const spell = req.trait === 'spellcast'
@@ -312,27 +312,25 @@ function askOf({ c, d }: Loaded, req: SheetRoll): Ask | Refusal {
   if (!t)
     return refuse(
       spell ? 'No Spellcast trait' : 'Which trait?',
-      spell ? `${c.name} has no Spellcast trait.` : 'Pick a trait to roll.',
+      spell ? `${c.name} has no Spellcast trait.` : 'Pick a trait to roll.'
     )
   const mod = d.traits[t]
   if (!mod) return refuse('Trait not set', `${c.name}’s ${cap(t)} isn’t set yet.`)
   return {
     label: spell ? `Spellcast Roll (${cap(t)})` : cap(t),
-    parts: [{ label: cap(t), value: mod.value }],
+    parts: [{ label: cap(t), value: mod.value }]
   }
 }
 
 /** The character's Experiences, as autocomplete lists them. */
 export function experiencesOf(d: Derived) {
-  return d.experiences.filter((e) => e.name.trim())
+  return d.experiences.filter(e => e.name.trim())
 }
 
 function experienceOf(d: Derived, pick: string) {
   const list = experiencesOf(d)
   const want = pick.trim().toLowerCase()
-  return (
-    list.find((e) => String(e.index) === pick) ?? list.find((e) => e.name.toLowerCase() === want)
-  )
+  return list.find(e => String(e.index) === pick) ?? list.find(e => e.name.toLowerCase() === want)
 }
 
 /** Roll from the sheet, mark what the roll gives, and feed a bound campaign its Fear. */
@@ -342,7 +340,7 @@ export async function sheetRoll(
   pick: string | null,
   req: SheetRoll,
   channelId: string | null,
-  who: string | null,
+  who: string | null
 ): Promise<Card | Refusal> {
   const loaded = await characterOf(store, account.accountId, pick)
   if (!loaded) return noCharacter(pick)
@@ -367,7 +365,7 @@ export async function sheetRoll(
     ...(gain.hope
       ? [c.play.hope - spent >= d.hopeMax ? 'Hope is already full' : 'Gained a Hope']
       : []),
-    ...(gain.stress && c.play.stress > 0 ? ['Cleared a Stress'] : []),
+    ...(gain.stress && c.play.stress > 0 ? ['Cleared a Stress'] : [])
   ]
   const saved =
     hope === c.play.hope && stress === c.play.stress
@@ -381,7 +379,7 @@ export async function sheetRoll(
     difficulty: req.difficulty,
     hope: r.hope,
     fear: r.fear,
-    die: r.die,
+    die: r.die
   }
   const damage = ask.damage ? rollDamage(ask.damage.notation, r.outcome === 'critical') : null
   const binding = r.outcome === 'fear' && !req.reaction ? await bindingOf(store, channelId) : null
@@ -390,36 +388,33 @@ export async function sheetRoll(
   const sheet = saved.c.play
   const lines = [
     changes.length ? `**${c.name}** ${changes.join(' · ')}` : `**${c.name}**`,
-    `**Hope** ${track(sheet.hope, saved.d.hopeMax, '◆', '◇')}${gain.stress && c.play.stress > 0 ? ` · **Stress** ${track(sheet.stress, saved.d.stress.value)}` : ''}`,
+    `**Hope** ${track(sheet.hope, saved.d.hopeMax, '◆', '◇')}${gain.stress && c.play.stress > 0 ? ` · **Stress** ${track(sheet.stress, saved.d.stress.value)}` : ''}`
   ]
   const blocks: Block[] = [
     {
       kind: 'text',
-      content: title(headline(result), [
-        who,
-        `${ask.label}${req.reaction ? ' reaction' : ''} roll`,
-      ]),
+      content: title(headline(result), [who, `${ask.label}${req.reaction ? ' reaction' : ''} roll`])
     },
     { kind: 'separator' },
     {
       kind: 'text',
       content: [
         breakdown(result),
-        `-# ${parts.map((p) => `${p.label} ${signed(p.value)}`).join(' · ')}`,
+        `-# ${parts.map(p => `${p.label} ${signed(p.value)}`).join(' · ')}`,
         req.reaction
           ? 'A reaction roll gains no Hope and gives the GM no Fear.'
-          : consequence(result),
-      ].join('\n'),
-    },
+          : consequence(result)
+      ].join('\n')
+    }
   ]
   if (damage && ask.damage)
     blocks.push({
       kind: 'text',
       content: `**Damage on a hit** **${damage.total}** ${ask.damage.type} · ${[
-        damage.rolled.map((x) => `d${x.sides} ${die(x.value)}`).join(' '),
+        damage.rolled.map(x => `d${x.sides} ${die(x.value)}`).join(' '),
         ...(damage.flat ? [signed(damage.flat)] : []),
-        ...(damage.critical ? [`+${damage.critical} critical`] : []),
-      ].join(' · ')}`,
+        ...(damage.critical ? [`+${damage.critical} critical`] : [])
+      ].join(' · ')}`
     })
   const campaign = fearLine(fear)
   blocks.push({ kind: 'text', content: [...lines, ...(campaign ? [campaign] : [])].join('\n') })
@@ -436,7 +431,7 @@ const NAMES: Record<TrackName, [string, string]> = {
   hp: ['Hit Point', 'Hit Points'],
   stress: ['Stress', 'Stress'],
   hope: ['Hope', 'Hope'],
-  armor: ['Armor Slot', 'Armor Slots'],
+  armor: ['Armor Slot', 'Armor Slots']
 }
 
 const noun = (t: TrackName, n: number) => NAMES[t][Math.abs(n) === 1 ? 0 : 1]
@@ -455,7 +450,7 @@ function tracks({ c, d }: Loaded): string {
     ...(d.hp ? [`**Hit Points** ${track(p.hp, d.hp.value)}`] : []),
     `**Stress** ${track(p.stress, d.stress.value)}`,
     ...(d.armorScore.value ? [`**Armor Slots** ${track(p.armor, d.armorScore.value)}`] : []),
-    `**Hope** ${track(p.hope, d.hopeMax, '◆', '◇')}`,
+    `**Hope** ${track(p.hope, d.hopeMax, '◆', '◇')}`
   ].join('\n')
 }
 
@@ -467,13 +462,13 @@ function tracks({ c, d }: Loaded): string {
 export function markPatch(
   { c, d }: Loaded,
   t: TrackName,
-  amount: number,
+  amount: number
 ): { patch: Partial<Play>; lines: string[] } | Refusal {
   const max = maxOf(d, t)
   if (max === 0)
     return refuse(
       'Nothing to mark',
-      t === 'armor' ? `${c.name} has an Armor Score of 0.` : `${c.name} has no ${noun(t, 2)} yet.`,
+      t === 'armor' ? `${c.name} has an Armor Score of 0.` : `${c.name} has no ${noun(t, 2)} yet.`
     )
   const was = c.play[t]
   const now = Math.max(0, Math.min(max, was + amount))
@@ -503,7 +498,7 @@ export function markPatch(
 export function damageMarks(
   amount: number,
   d: Pick<Derived, 'major' | 'severe'>,
-  armor: boolean,
+  armor: boolean
 ): { hp: number; severity: string; armorUsed: boolean } {
   const severity = amount <= 0 ? 0 : amount >= d.severe.value ? 3 : amount >= d.major.value ? 2 : 1
   const armorUsed = armor && severity > 0
@@ -516,7 +511,7 @@ function playCard(
   heading: string,
   meta: string,
   lines: string[],
-  extra: Block[] = [],
+  extra: Block[] = []
 ): Card {
   return {
     accent: ACCENT.gold,
@@ -525,8 +520,8 @@ function playCard(
       { kind: 'separator' },
       { kind: 'text', content: tracks(loaded) },
       ...extra,
-      { kind: 'buttons', buttons: [{ label: 'Open the sheet', url: sheetUrl(loaded.c.id) }] },
-    ],
+      { kind: 'buttons', buttons: [{ label: 'Open the sheet', url: sheetUrl(loaded.c.id) }] }
+    ]
   }
 }
 
@@ -535,7 +530,7 @@ export async function mark(
   account: Account,
   pick: string | null,
   t: TrackName,
-  amount: number,
+  amount: number
 ): Promise<Card | Refusal> {
   const loaded = await characterOf(store, account.accountId, pick)
   if (!loaded) return noCharacter(pick)
@@ -549,7 +544,7 @@ export async function mark(
     saved,
     saved.c.name,
     amount > 0 ? `Marks ${NAMES[t][1]}` : `Clears ${NAMES[t][1]}`,
-    m.lines,
+    m.lines
   )
 }
 
@@ -558,7 +553,7 @@ export async function takeDamage(
   account: Account,
   pick: string | null,
   amount: number,
-  armor: boolean,
+  armor: boolean
 ): Promise<Card | Refusal> {
   const loaded = await characterOf(store, account.accountId, pick)
   if (!loaded) return noCharacter(pick)
@@ -569,11 +564,11 @@ export async function takeDamage(
       'No Armor Slot to mark',
       d.armorScore.value
         ? `All of ${c.name}’s Armor Slots are marked.`
-        : `${c.name} has an Armor Score of 0.`,
+        : `${c.name} has an Armor Score of 0.`
     )
   const dm = damageMarks(amount, d, armor)
   const lines = [
-    `${amount} damage against Major ${d.major.value} and Severe ${d.severe.value}: ${dm.severity} damage`,
+    `${amount} damage against Major ${d.major.value} and Severe ${d.severe.value}: ${dm.severity} damage`
   ]
   let patch: Partial<Play> = {}
   if (dm.armorUsed) {
@@ -599,7 +594,7 @@ export const MOVE_IDS: Exclude<MoveId, 'martial'>[] = [
   'stress',
   'armor',
   'prepare',
-  'project',
+  'project'
 ]
 
 /** The GM's Fear from a rest (SRD 2.0 p.52): 1d4, plus the party's size on a long rest. */
@@ -616,7 +611,7 @@ export async function rest(
   pick: string | null,
   asked: Rest,
   moves: MoveId[],
-  channelId: string | null,
+  channelId: string | null
 ): Promise<Card | Refusal> {
   const loaded = await characterOf(store, account.accountId, pick)
   if (!loaded) return noCharacter(pick)
@@ -624,8 +619,8 @@ export async function rest(
   const mustBeLong = asked === 'short' && (c.play.shortRests ?? 0) >= 3
   const kind: Rest = mustBeLong ? 'long' : asked
   const choices: Choice[] = moves
-    .filter((m) => kind === 'long' || m !== 'project')
-    .map((move) => ({ move }))
+    .filter(m => kind === 'long' || m !== 'project')
+    .map(move => ({ move }))
   if (choices.length < moves.length)
     return refuse('Not on a short rest', 'Work on a Project is a long-rest move.')
   const rolled = takeRest(
@@ -633,7 +628,7 @@ export async function rest(
     { tier: d.tier, hopeMax: d.hopeMax, companionSlots: d.companion?.stressSlots ?? 0 },
     kind,
     choices,
-    () => roll('1d4').total,
+    () => roll('1d4').total
   )
   const saved = await savePlay(store, account.accountId, loaded, rolled.patch)
   if (!saved) return STALE
@@ -662,13 +657,13 @@ export async function rest(
   const lines = [
     ...(mustBeLong ? ['Three short rests in a row: this one is a long rest.'] : []),
     ...(choices.length ? [] : ['No downtime moves taken.']),
-    ...rolled.lines,
+    ...rolled.lines
   ]
   return playCard(
     saved,
     c.name,
-    `${kind === 'long' ? 'Long' : 'Short'} rest${choices.length ? `: ${choices.map((x) => moveName(x.move, kind)).join(' and ')}` : ''}`,
-    lines.map((l) => `- ${l}`),
-    [{ kind: 'text', content: gm }, FOOTER],
+    `${kind === 'long' ? 'Long' : 'Short'} rest${choices.length ? `: ${choices.map(x => moveName(x.move, kind)).join(' and ')}` : ''}`,
+    lines.map(l => `- ${l}`),
+    [{ kind: 'text', content: gm }, FOOTER]
   )
 }

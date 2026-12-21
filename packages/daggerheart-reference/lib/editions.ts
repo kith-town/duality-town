@@ -18,9 +18,9 @@ export const Snapshot = z.object({
     book: z.string(),
     date: z.string(),
     pdf: z.object({ url: z.string(), sha256: z.string() }),
-    errata: z.array(z.object({ title: z.string(), url: z.string() })),
+    errata: z.array(z.object({ title: z.string(), url: z.string() }))
   }),
-  collections: z.record(z.string(), z.array(z.unknown())),
+  collections: z.record(z.string(), z.array(z.unknown()))
 })
 export type Snapshot = z.infer<typeof Snapshot>
 
@@ -37,7 +37,7 @@ export function fromSnapshot(raw: unknown): EditionData {
   return {
     edition: snap.edition,
     current: false,
-    all: <C extends CollectionName>(c: C) => (snap.collections[c] ?? []) as Entity<C>[],
+    all: <C extends CollectionName>(c: C) => (snap.collections[c] ?? []) as Entity<C>[]
   }
 }
 
@@ -45,7 +45,7 @@ const CURRENT: EditionData = { edition: EDITION, current: true, all }
 
 /** Every edition, oldest first; the last is the current one. */
 export function editions(): EditionData[] {
-  const past = SNAPSHOTS.map(fromSnapshot).filter((e) => e.edition.version !== EDITION.version)
+  const past = SNAPSHOTS.map(fromSnapshot).filter(e => e.edition.version !== EDITION.version)
   past.sort((a, b) => a.edition.date.localeCompare(b.edition.date))
   return [...past, CURRENT]
 }
@@ -59,6 +59,6 @@ export function editionPairs(list: EditionData[] = editions()) {
 export function snapshotOfCurrent(): Snapshot {
   return {
     edition: EDITION,
-    collections: Object.fromEntries(COLLECTION_KEYS.map((c) => [c, all(c)])),
+    collections: Object.fromEntries(COLLECTION_KEYS.map(c => [c, all(c)]))
   }
 }

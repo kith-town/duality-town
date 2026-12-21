@@ -26,8 +26,8 @@ export default function Search() {
     if (!rows) {
       setFailed(false)
       fetch('/search.json')
-        .then((r) => r.json())
-        .then((d) => setRows(prepareSearchRows(d as SearchRow[])))
+        .then(r => r.json())
+        .then(d => setRows(prepareSearchRows(d as SearchRow[])))
         .catch(() => setFailed(true))
     }
   }
@@ -71,7 +71,7 @@ export default function Search() {
       id: href,
       label,
       kicker,
-      href,
+      href
     }))
   }, [rows, q])
 
@@ -100,7 +100,7 @@ export default function Search() {
         </button>
       </Button>
       <Dialog
-        ref={(el) => {
+        ref={el => {
           dialog.current = el as StDialog | null
         }}
         className="search-dialog"
@@ -116,7 +116,7 @@ export default function Search() {
             autoactive
             results={results}
             emptyLabel={empty}
-            onStSearch={(e) => setQ(e.detail.query)}
+            onStSearch={e => setQ(e.detail.query)}
           />
           <Button native>
             <button

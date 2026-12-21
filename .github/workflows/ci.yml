@@ -7,7 +7,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '23 13 * * 1' # weekly full audit
+    - cron: "23 13 * * 1" # weekly full audit
   workflow_dispatch:
 
 permissions:

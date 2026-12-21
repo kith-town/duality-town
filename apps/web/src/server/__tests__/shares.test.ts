@@ -12,14 +12,14 @@ const RAE: Identity = {
   discordId: '1',
   name: 'Rae',
   avatarUrl: null,
-  admin: false,
+  admin: false
 }
 const KIT: Identity = {
   accountId: 'acct-kit',
   discordId: '2',
   name: 'Kit',
   avatarUrl: null,
-  admin: false,
+  admin: false
 }
 
 function table() {
@@ -27,7 +27,7 @@ function table() {
   for (const who of [RAE, KIT])
     sql.sqlite
       .query(
-        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)',
+        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)'
       )
       .run(who.accountId, who.discordId)
   const call = async (who: Identity | null, method: string, path: string, body?: unknown) => {
@@ -35,11 +35,11 @@ function table() {
       new Request(`${ORIGIN}${CHARACTERS_PATH}${path}`, {
         method,
         headers: { origin: ORIGIN },
-        body: body === undefined ? undefined : JSON.stringify(body),
+        body: body === undefined ? undefined : JSON.stringify(body)
       }),
       sql,
       async () => who,
-      1000,
+      1000
     )
     if (res === null) throw new Error('no answer')
     return res
@@ -47,7 +47,7 @@ function table() {
   const read = async (token: string, method = 'GET') => {
     const res = await handleShared(
       new Request(`${ORIGIN}${SHARED_PATH}/${token}/`, { method }),
-      sql,
+      sql
     )
     if (res === null) throw new Error('no answer')
     return res
@@ -63,7 +63,7 @@ const sheet = (id: string, updatedAt: number) => ({
   version: 1,
   updatedAt,
   name: 'Marlowe',
-  play: { hp: 2, notes: 'owes Fen three gold' },
+  play: { hp: 2, notes: 'owes Fen three gold' }
 })
 
 describe('shared sheets', () => {

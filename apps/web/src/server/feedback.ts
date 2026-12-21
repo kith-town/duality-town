@@ -35,7 +35,7 @@ export async function handleFeedback(
   request: Request,
   db: D1Like,
   who: (request: Request) => Promise<Identity | null>,
-  now = Date.now(),
+  now = Date.now()
 ): Promise<Response | null> {
   const url = new URL(request.url)
   if (url.pathname !== FEEDBACK_PATH) return null
@@ -59,14 +59,14 @@ export async function handleFeedback(
       source: 'site',
       kind: feedbackKind(body.kind),
       text: typeof body.text === 'string' ? body.text : '',
-      page: publicPage(typeof body.page === 'string' ? body.page : undefined),
+      page: publicPage(typeof body.page === 'string' ? body.page : undefined)
     },
-    now,
+    now
   )
   if (refusal !== null)
     return Response.json(
       { error: FEEDBACK_REFUSAL[refusal] },
-      { status: refusal === 'limit' ? 429 : 422 },
+      { status: refusal === 'limit' ? 429 : 422 }
     )
   return Response.json({ message: FEEDBACK_THANKS })
 }

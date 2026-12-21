@@ -33,7 +33,7 @@ import {
   linesOf,
   MARK_LABEL,
   partsOf,
-  resize,
+  resize
 } from './suggestions'
 
 const useSession = () => useSyncExternalStore(subscribeSession, sessionState)
@@ -42,7 +42,7 @@ const useSession = () => useSyncExternalStore(subscribeSession, sessionState)
 export function GmSeatSheet({
   c,
   account,
-  page,
+  page
 }: {
   c: Campaign
   account: string
@@ -60,7 +60,7 @@ export function GmSeatSheet({
           table={table}
           account={account}
           back={back}
-          pc={(a) => href.pc(c.id, a)}
+          pc={a => href.pc(c.id, a)}
           page={page}
         />
       ) : (
@@ -77,7 +77,7 @@ export function GmSeatSheet({
 export function TableSeatSheet({
   table: id,
   account,
-  page,
+  page
 }: {
   table: string
   account: string
@@ -107,7 +107,7 @@ export function TableSeatSheet({
       table={table}
       account={account}
       back={back}
-      pc={(a) => href.tablePc(id, a)}
+      pc={a => href.tablePc(id, a)}
       page={page}
     />
   )
@@ -129,7 +129,7 @@ function SeatSheet({
   account,
   back,
   pc,
-  page,
+  page
 }: {
   tableId: string
   table: TableSnapshot
@@ -140,11 +140,11 @@ function SeatSheet({
   /** Which of the sheet's pages the address shows. */
   page: SheetPage
 }) {
-  const seat = table.seats.find((s) => s.accountId === account)
+  const seat = table.seats.find(s => s.accountId === account)
   const c = seat ? (seatCharacters([seat]).get(account) ?? null) : null
   const gm = table.you.role === 'gm'
   const own = table.you.accountId === account
-  const waiting = table.suggestions.filter((s) => s.to === account)
+  const waiting = table.suggestions.filter(s => s.to === account)
   if (!seat) return <Missing back={back} text="This player has left the campaign." />
   if (!c)
     return (
@@ -164,7 +164,7 @@ function SeatSheet({
         readOnly
         party={partyOf(table, account, { campaign: back, sheet: pc })}
         page={page}
-        at={(p) => `${pc(account)}${p === 'sheet' ? '' : `${p}/`}`}
+        at={p => `${pc(account)}${p === 'sheet' ? '' : `${p}/`}`}
         table={{
           back: { href: back, label: campaign },
           line: (
@@ -191,7 +191,7 @@ function SeatSheet({
               {gm && <Suggest tableId={tableId} to={account} c={c} waiting={waiting} />}
               {own && <Suggestions tableId={tableId} waiting={waiting} assigned={c} />}
             </>
-          ),
+          )
         }}
       />
     </div>
@@ -205,7 +205,7 @@ function Suggest({
   tableId,
   to,
   c,
-  waiting,
+  waiting
 }: {
   tableId: string
   to: string
@@ -219,7 +219,7 @@ function Suggest({
     hp: d.hp?.value ?? 0,
     stress: d.stress.value,
     hope: MAX_HOPE,
-    armor: d.armorScore.value,
+    armor: d.armorScore.value
   }
   const parts = draft ? partsOf(c, draft) : null
   const send = () => {
@@ -234,7 +234,7 @@ function Suggest({
     <section className="suggest" aria-label="Suggest a change">
       {waiting.length > 0 && (
         <ul className="suggestions">
-          {waiting.map((s) => (
+          {waiting.map(s => (
             <li key={s.id} className="suggestion">
               <SuggestionText s={s} c={c} />
               <span className="suggestion-acts">
@@ -280,7 +280,7 @@ function Suggest({
             you suggest.
           </p>
           <dl className="party-card-tracks">
-            {SUGGESTED_MARKS.filter((k) => max[k] > 0).map((k) => (
+            {SUGGESTED_MARKS.filter(k => max[k] > 0).map(k => (
               <div key={k}>
                 <dt>{MARK_LABEL[k].replace(' marked', '')}</dt>
                 <dd>
@@ -289,14 +289,14 @@ function Suggest({
                     label={`Suggested ${MARK_LABEL[k]} for ${name}`}
                     value={draft.marks[k]}
                     max={max[k]}
-                    onChange={(n) => setDraft({ ...draft, marks: { ...draft.marks, [k]: n } })}
+                    onChange={n => setDraft({ ...draft, marks: { ...draft.marks, [k]: n } })}
                   />
                 </dd>
               </div>
             ))}
           </dl>
           <span className="conditions">
-            {CONDITIONS.map((x) => {
+            {CONDITIONS.map(x => {
               const on = draft.conditions.includes(x)
               return (
                 <Button native key={x}>
@@ -308,8 +308,8 @@ function Suggest({
                       setDraft({
                         ...draft,
                         conditions: on
-                          ? draft.conditions.filter((y) => y !== x)
-                          : [...draft.conditions, x],
+                          ? draft.conditions.filter(y => y !== x)
+                          : [...draft.conditions, x]
                       })
                     }
                   >
@@ -321,11 +321,11 @@ function Suggest({
           </span>
           {draft.projects.length > 0 && (
             <ul className="suggest-projects" aria-label="Projects">
-              {draft.projects.map((p) => {
+              {draft.projects.map(p => {
                 const put = (next: typeof p) =>
                   setDraft({
                     ...draft,
-                    projects: draft.projects.map((x) => (x.id === p.id ? next : x)),
+                    projects: draft.projects.map(x => (x.id === p.id ? next : x))
                   })
                 return (
                   <li key={p.id}>
@@ -378,7 +378,7 @@ function Suggest({
             placeholder="A note for the player (optional): what happened, or a change to make by hand"
             maxLength={500}
             value={draft.note}
-            onChange={(e) => setDraft({ ...draft, note: e.target.value })}
+            onChange={e => setDraft({ ...draft, note: e.target.value })}
           />
           <div className="live-actions">
             <Button native variant="primary">
@@ -404,7 +404,7 @@ function SuggestionText({ s, c }: { s: Suggestion; c: Character | null }) {
   const lines = linesOf(s, c)
   return (
     <span className="suggestion-text">
-      {lines.map((l) => (
+      {lines.map(l => (
         <b key={l}>{l}</b>
       ))}
       {s.note && <q>{s.note}</q>}
@@ -420,7 +420,7 @@ function SuggestionText({ s, c }: { s: Suggestion; c: Character | null }) {
 export function Suggestions({
   tableId,
   waiting,
-  assigned,
+  assigned
 }: {
   tableId: string
   waiting: Suggestion[]
@@ -429,7 +429,7 @@ export function Suggestions({
 }) {
   useCharacterSync()
   const characters = useCharacters()
-  const mine = characters.find((x) => x.id === assigned.id) ?? null
+  const mine = characters.find(x => x.id === assigned.id) ?? null
   /** The marks the last applied suggestion changed, as they were before: Undo puts them back. */
   const [back, setBack] = useState<{ id: string; play: Partial<Play> } | null>(null)
   const [toast, setToast] = useState<Toast | null>(null)
@@ -437,18 +437,18 @@ export function Suggestions({
     if (apply && mine && changesSheet(s)) {
       const was = mine.play
       const now = applySuggestion(mine, s).play
-      const keys = (Object.keys(now) as (keyof Play)[]).filter((k) => now[k] !== was[k])
-      updateCharacter(mine.id, (x) => applySuggestion(x, s))
-      setBack({ id: mine.id, play: Object.fromEntries(keys.map((k) => [k, was[k]])) })
-      setToast((t) => ({
+      const keys = (Object.keys(now) as (keyof Play)[]).filter(k => now[k] !== was[k])
+      updateCharacter(mine.id, x => applySuggestion(x, s))
+      setBack({ id: mine.id, play: Object.fromEntries(keys.map(k => [k, was[k]])) })
+      setToast(t => ({
         text: summarize(['Applied your GM’s suggestion', ...describeMarks(was, now)]),
-        n: (t?.n ?? 0) + 1,
+        n: (t?.n ?? 0) + 1
       }))
     }
     sendTo(tableId, { type: 'resolve', id: s.id })
   }
   const undo = () => {
-    if (back) updateCharacter(back.id, (x) => ({ ...x, play: { ...x.play, ...back.play } }))
+    if (back) updateCharacter(back.id, x => ({ ...x, play: { ...x.play, ...back.play } }))
     setBack(null)
     setToast(null)
   }
@@ -462,7 +462,7 @@ export function Suggestions({
           Suggested by your GM<span className="stat-label">{waiting.length}</span>
         </h2>
         <ul className="suggestions">
-          {waiting.map((s) => (
+          {waiting.map(s => (
             <li key={s.id} className="suggestion">
               <SuggestionText s={s} c={mine ?? assigned} />
               <span className="suggestion-acts">

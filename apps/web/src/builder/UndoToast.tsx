@@ -17,7 +17,7 @@ export type Toast = {
 export function UndoToast({
   toast,
   onUndo,
-  onClose,
+  onClose
 }: {
   toast: Toast | null
   onUndo: () => void

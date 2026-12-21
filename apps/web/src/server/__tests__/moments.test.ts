@@ -12,7 +12,7 @@ const roomSql = (): RoomSql => {
   const db = new Database(':memory:')
   return {
     exec: (q, ...b) => db.query(q).all(...b) as never[],
-    transaction: (fn) => db.transaction(fn)(),
+    transaction: fn => db.transaction(fn)()
   }
 }
 
@@ -23,7 +23,7 @@ const clock: Countdown = {
   start: 2,
   value: 1,
   loop: false,
-  triggered: 0,
+  triggered: 0
 }
 
 function opened(): TableLogic {
@@ -33,7 +33,7 @@ function opened(): TableLogic {
     gm: { accountId: 'gm', name: 'Morgan' },
     name: 'Marlowe',
     fear: 0,
-    countdowns: [clock],
+    countdowns: [clock]
   })
   room.seat({ accountId: 'rae', name: 'Rae' }, 1)
   return room
@@ -53,7 +53,7 @@ describe('a table room’s moments', () => {
     }
     expect(send([{ ...clock, value: 0 }])).toEqual([])
     expect(send([{ ...clock, value: 0, triggered: 1 }])).toEqual([
-      'Countdown triggered: The bridge burns',
+      'Countdown triggered: The bridge burns'
     ])
     expect(send([{ ...clock, id: 'cd2', triggered: 3 }])).toEqual([])
   })
@@ -84,13 +84,13 @@ describe('posting moments', () => {
     const sql = testSql()
     sql.sqlite
       .query(
-        `insert into accounts (account_id, discord_id, created_at, updated_at) values ('gm', '1', 0, 0)`,
+        `insert into accounts (account_id, discord_id, created_at, updated_at) values ('gm', '1', 0, 0)`
       )
       .run()
     sql.sqlite
       .query(
         `insert into live_tables (id, owner_id, campaign_id, invite, created_at)
-         values ('t1', 'gm', 'camp', 'inv', 0)`,
+         values ('t1', 'gm', 'camp', 'inv', 0)`
       )
       .run()
     return sql
@@ -99,7 +99,7 @@ describe('posting moments', () => {
     sql.sqlite
       .query(
         `insert into discord_channels (channel_id, account_id, campaign_id, created_at)
-         values (?, 'gm', 'camp', ?)`,
+         values (?, 'gm', 'camp', ?)`
       )
       .run(channel, at)
 
@@ -119,14 +119,14 @@ describe('posting moments', () => {
       fetch: async (url, init) => {
         sent.push({ url, body: JSON.parse(String(init?.body)) })
         return Response.json({ ok: true, messageId: 'm1' })
-      },
+      }
     }
     await postMoments(sql, bot, 't1', ['A session started'])
     expect(sent).toEqual([
       {
         url: 'https://relay/relay/post-events',
-        body: { channelId: '111', lines: ['A session started'] },
-      },
+        body: { channelId: '111', lines: ['A session started'] }
+      }
     ])
   })
 
@@ -137,7 +137,7 @@ describe('posting moments', () => {
       fetch: async () => {
         called = true
         return Response.json({ ok: true, messageId: 'm1' })
-      },
+      }
     }
     await postMoments(sql, bot, 't1', ['x'])
     expect(called).toBe(false)

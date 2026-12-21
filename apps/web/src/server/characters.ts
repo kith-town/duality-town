@@ -40,7 +40,7 @@ export async function handleCharacters(
   sql: Sql,
   who: (request: Request) => Promise<Identity | null>,
   now = Date.now(),
-  portraits?: PortraitStore,
+  portraits?: PortraitStore
 ): Promise<Response | null> {
   const url = new URL(request.url)
   const path = url.pathname.replace(/(.)\/$/, '$1')
@@ -64,7 +64,7 @@ export async function handleCharacters(
     const before = await sql.first<{ body: string }>(
       'select body from characters where account_id = ? and id = ?',
       me.accountId,
-      id,
+      id
     )
     await sql.run(
       `insert into characters (account_id, id, body, updated_at, deleted_at) values (?, ?, '', ?, ?)
@@ -73,7 +73,7 @@ export async function handleCharacters(
       me.accountId,
       id,
       now,
-      now,
+      now
     )
     await dropPortraits(sql, portraits, me.accountId, portraitKeys(before?.body))
     await dropShare(sql, me.accountId, id)
@@ -85,7 +85,7 @@ export async function handleCharacters(
 async function list(sql: Sql, accountId: string): Promise<Response> {
   const rows = await sql.all<Row>(
     'select id, body, updated_at, deleted_at from characters where account_id = ? order by updated_at desc',
-    accountId,
+    accountId
   )
   const answer: CharactersAnswer = { characters: [], deleted: [] }
   for (const row of rows) {
@@ -100,7 +100,7 @@ async function save(
   sql: Sql,
   accountId: string,
   id: string,
-  portraits: PortraitStore | undefined,
+  portraits: PortraitStore | undefined
 ): Promise<Response> {
   const text = await request.text()
   if (new TextEncoder().encode(text).length > MAX_BODY_BYTES)
@@ -123,7 +123,7 @@ async function save(
   const existing = await sql.first<Row>(
     'select id, body, updated_at, deleted_at from characters where account_id = ? and id = ?',
     accountId,
-    id,
+    id
   )
   // Deleted on another device: it stays deleted, and this device is told so.
   if (existing?.deleted_at != null) return json({ errorMessage: 'Deleted' }, 410)
@@ -132,7 +132,7 @@ async function save(
   if (!existing) {
     const count = await sql.first<{ n: number }>(
       'select count(*) as n from characters where account_id = ? and deleted_at is null',
-      accountId,
+      accountId
     )
     if ((count?.n ?? 0) >= MAX_CHARACTERS)
       return json({ errorMessage: `An account holds ${MAX_CHARACTERS} characters at most` }, 409)
@@ -143,10 +143,10 @@ async function save(
     accountId,
     id,
     text,
-    body.updatedAt,
+    body.updatedAt
   )
   const kept = portraitKeys(text)
-  const gone = portraitKeys(existing?.body).filter((key) => !kept.includes(key))
+  const gone = portraitKeys(existing?.body).filter(key => !kept.includes(key))
   await dropPortraits(sql, portraits, accountId, gone)
   return json(body)
 }

@@ -11,8 +11,8 @@ export const design: RelayDesign = {
   events: ({ lines }) => {
     const { allowed_mentions: _, ...card } = message({
       accent: ACCENT.plum,
-      blocks: [{ kind: 'text', content: lines.map((line) => `-# ${line}`).join('\n') }],
+      blocks: [{ kind: 'text', content: lines.map(line => `-# ${line}`).join('\n') }]
     })
     return card
-  },
+  }
 }

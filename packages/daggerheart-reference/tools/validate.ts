@@ -12,7 +12,7 @@ import {
   findDuplicateKeys,
   findSelfCitations,
   findSlugCollisions,
-  formatDiagnostics,
+  formatDiagnostics
 } from 'kithtown'
 import { brokenErrata } from '../lib/errata'
 import { all } from '../lib/index'
@@ -38,9 +38,9 @@ function labelOf(row: unknown): string {
 }
 
 const keys = readdirSync(DATA, { recursive: true, encoding: 'utf8' })
-  .filter((file) => file.endsWith('.json'))
+  .filter(file => file.endsWith('.json'))
   .sort()
-  .flatMap((file) => findDuplicateKeys(readFileSync(join(DATA, file), 'utf8'), `data/${file}`))
+  .flatMap(file => findDuplicateKeys(readFileSync(join(DATA, file), 'utf8'), `data/${file}`))
 const problems: Diagnostic[] = failed
   ? keys
   : [...keys, ...findSlugCollisions(dataset(), { labelOf }), ...findSelfCitations(dataset())]

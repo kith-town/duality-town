@@ -4,11 +4,11 @@ The code behind [duality.town](https://duality.town): a searchable, linkable ref
 the Daggerheart SRD, and later a character builder (`/build`) and campaign manager (`/campaign`).
 Modelled on [salvageunion.io](https://salvageunion.io) (`kith-town/SalvageUnion-io`).
 
-| Workspace | What it is |
-| --- | --- |
-| [`apps/web`](apps/web) | The site: Astro pre-renders the SRD pages; one Cloudflare Worker on Workers Static Assets serves it. |
-| [`packages/daggerheart-reference`](packages/daggerheart-reference) | The schema-validated SRD dataset (zod) and its typed accessors. |
-| [`tools`](tools) | The observability check, the build and deploy commands and the one-pass SRD importer ([`srd-import`](tools/srd-import)). The gates are in [`gates.config.ts`](gates.config.ts), run by `kithtown/gates`; rules extraction and search are `kithtown/rules` (`bun run rules:find`). |
+| Workspace                                                          | What it is                                                                                                                                                                                                                                                                        |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`apps/web`](apps/web)                                             | The site: Astro pre-renders the SRD pages; one Cloudflare Worker on Workers Static Assets serves it.                                                                                                                                                                              |
+| [`packages/daggerheart-reference`](packages/daggerheart-reference) | The schema-validated SRD dataset (zod) and its typed accessors.                                                                                                                                                                                                                   |
+| [`tools`](tools)                                                   | The observability check, the build and deploy commands and the one-pass SRD importer ([`srd-import`](tools/srd-import)). The gates are in [`gates.config.ts`](gates.config.ts), run by `kithtown/gates`; rules extraction and search are `kithtown/rules` (`bun run rules:find`). |
 
 ```bash
 bun install

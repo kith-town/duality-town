@@ -34,7 +34,7 @@ const MIGRATIONS = [
      account_id text not null,
      body text not null,
      at integer not null
-   );`,
+   );`
 ]
 
 /** The most suggestions one player may have waiting. */
@@ -76,7 +76,7 @@ export class TableLogic {
     let version = row?.version ?? 0
     if (!row) this.sql.exec('insert into room_schema (version) values (0)')
     for (; version < MIGRATIONS.length; version++) {
-      for (const statement of (MIGRATIONS[version] ?? '').split(';').filter((s) => s.trim()))
+      for (const statement of (MIGRATIONS[version] ?? '').split(';').filter(s => s.trim()))
         this.sql.exec(statement)
       this.sql.exec('update room_schema set version = ?', version + 1)
     }
@@ -91,7 +91,7 @@ export class TableLogic {
     this.sql.exec(
       'insert into meta (key, value) values (?, ?) on conflict (key) do update set value = excluded.value',
       key,
-      JSON.stringify(value),
+      JSON.stringify(value)
     )
   }
 
@@ -130,7 +130,7 @@ export class TableLogic {
        on conflict (account_id) do update set name = excluded.name`,
       player.accountId,
       player.name,
-      now,
+      now
     )
   }
 
@@ -141,7 +141,7 @@ export class TableLogic {
   characterOf(accountId: string): string | null {
     const row = this.sql.exec<{ character: string | null }>(
       'select character from seats where account_id = ?',
-      accountId,
+      accountId
     )[0]
     if (!row?.character) return null
     const id = (JSON.parse(row.character) as { id?: unknown }).id
@@ -158,7 +158,7 @@ export class TableLogic {
     this.sql.exec(
       'update seats set character = ? where account_id = ?',
       JSON.stringify(character),
-      accountId,
+      accountId
     )
     return true
   }
@@ -190,7 +190,7 @@ export class TableLogic {
     accountId: string,
     m: ClientMessage,
     now: number = Date.now(),
-    newId: () => string = () => crypto.randomUUID(),
+    newId: () => string = () => crypto.randomUUID()
   ): Applied {
     const role = this.roleOf(accountId)
     if (role === null) return 'refused'
@@ -199,7 +199,7 @@ export class TableLogic {
       if (role !== 'gm' || this.roleOf(m.to) !== 'player') return 'refused'
       const waiting = this.sql.exec<{ n: number }>(
         'select count(*) as n from suggestions where account_id = ?',
-        m.to,
+        m.to
       )[0]
       if ((waiting?.n ?? 0) >= MAX_SUGGESTIONS) return 'refused'
       const { type: _, to, ...body } = m
@@ -208,7 +208,7 @@ export class TableLogic {
         newId(),
         to,
         JSON.stringify(body),
-        now,
+        now
       )
       return 'changed'
     }
@@ -216,7 +216,7 @@ export class TableLogic {
       // The owner took it or turned it down, or the GM withdrew it.
       const row = this.sql.exec<{ account_id: string }>(
         'select account_id from suggestions where id = ?',
-        m.id,
+        m.id
       )[0]
       if (!row || (role !== 'gm' && row.account_id !== accountId)) return 'refused'
       this.sql.exec('delete from suggestions where id = ?', m.id)
@@ -227,7 +227,7 @@ export class TableLogic {
       this.sql.exec(
         'update seats set character = ? where account_id = ?',
         m.character === null ? null : JSON.stringify(m.character),
-        accountId,
+        accountId
       )
       return 'changed'
     }
@@ -258,10 +258,10 @@ export class TableLogic {
     const posted = { ...(this.get('posted') ?? {}) }
     for (const c of this.get('countdowns') ?? [])
       posted[c.id] = Math.max(posted[c.id] ?? 0, c.triggered)
-    const fired = m.countdowns.filter((c) => c.id in posted && c.triggered > (posted[c.id] ?? 0))
+    const fired = m.countdowns.filter(c => c.id in posted && c.triggered > (posted[c.id] ?? 0))
     for (const c of m.countdowns) posted[c.id] = Math.max(posted[c.id] ?? 0, c.triggered)
     this.set('posted', posted)
-    return fired.map((c) => `Countdown triggered: ${c.name}`)
+    return fired.map(c => `Countdown triggered: ${c.name}`)
   }
 
   /** The table as `you` sees it, with `online` the accounts that have a socket open. */
@@ -271,15 +271,15 @@ export class TableLogic {
     if (gm === undefined || role === null) return null
     const seats = this.sql
       .exec<{ account_id: string; name: string; character: string | null }>(
-        'select account_id, name, character from seats order by joined_at, account_id',
+        'select account_id, name, character from seats order by joined_at, account_id'
       )
       .map(
         (s): Seat => ({
           accountId: s.account_id,
           name: s.name,
           character: s.character === null ? null : JSON.parse(s.character),
-          online: online.has(s.account_id),
-        }),
+          online: online.has(s.account_id)
+        })
       )
     // The GM sees every suggestion; a player sees only those for their own character.
     const suggestions = this.sql
@@ -287,15 +287,15 @@ export class TableLogic {
         role === 'gm'
           ? 'select id, account_id, body, at from suggestions order by at, id'
           : 'select id, account_id, body, at from suggestions where account_id = ? order by at, id',
-        ...(role === 'gm' ? [] : [you]),
+        ...(role === 'gm' ? [] : [you])
       )
       .map(
         (r): Suggestion => ({
           ...(JSON.parse(r.body) as Omit<Suggestion, 'id' | 'to' | 'at'>),
           id: r.id,
           to: r.account_id,
-          at: r.at,
-        }),
+          at: r.at
+        })
       )
     return {
       type: 'table',
@@ -308,7 +308,7 @@ export class TableLogic {
       seats,
       suggestions,
       session: this.get('session') ?? 0,
-      you: { accountId: you, role },
+      you: { accountId: you, role }
     }
   }
 }

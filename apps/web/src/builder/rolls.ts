@@ -31,7 +31,7 @@ export function outcomeOf(hope: number, fear: number): Outcome {
 export function rollDuality(modifier: number, advantage: Advantage): Duality {
   const r = rollDualityDice({
     modifier,
-    ...(advantage ? { rollingWith: advantage === 'advantage' ? 'Advantage' : 'Disadvantage' } : {}),
+    ...(advantage ? { rollingWith: advantage === 'advantage' ? 'Advantage' : 'Disadvantage' } : {})
   })
   const d = r.details
   const hope = d.hope.roll
@@ -43,7 +43,7 @@ export function rollDuality(modifier: number, advantage: Advantage): Duality {
     die,
     modifier,
     total: hope + fear + die + modifier,
-    outcome: outcomeOf(hope, fear),
+    outcome: outcomeOf(hope, fear)
   }
 }
 
@@ -93,7 +93,7 @@ export function rollDamage(notation: string, critical: boolean): Damage | null {
   const rolled = parsed.dice.flatMap(({ count, sides }) => {
     const r = roll(`${count}d${sides}`)
     const values = (r.rolls[0] as unknown as { rolls: number[] } | undefined)?.rolls ?? []
-    return values.map((value) => ({ sides, value }))
+    return values.map(value => ({ sides, value }))
   })
   const most = parsed.dice.reduce((n, x) => n + x.count * x.sides, 0)
   const extra = critical ? most : 0
@@ -101,6 +101,6 @@ export function rollDamage(notation: string, critical: boolean): Damage | null {
     rolled,
     flat: parsed.flat,
     critical: extra,
-    total: rolled.reduce((n, x) => n + x.value, 0) + parsed.flat + extra,
+    total: rolled.reduce((n, x) => n + x.value, 0) + parsed.flat + extra
   }
 }

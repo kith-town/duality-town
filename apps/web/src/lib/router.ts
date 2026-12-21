@@ -25,7 +25,7 @@ export function routeParts(base: string, location: { pathname: string }): string
   return path
     .split('/')
     .filter(Boolean)
-    .map((part) => {
+    .map(part => {
       try {
         return decodeURIComponent(part)
       } catch {
@@ -60,7 +60,7 @@ function install(base: string) {
   installed = true
   const legacy = legacyPath(base, window.location.hash)
   if (legacy) window.history.replaceState(null, '', legacy)
-  document.addEventListener('click', (event) => {
+  document.addEventListener('click', event => {
     if (event.defaultPrevented || event.button !== 0) return
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     const a = (event.target as Element | null)?.closest?.('a')

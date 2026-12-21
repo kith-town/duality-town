@@ -19,12 +19,12 @@ export const MAX_WORDS = 6
 const find = createTermFinder(
   () =>
     entries()
-      .filter((e) => e.name.length >= MIN_LENGTH && e.collection !== 'rules')
-      .map((e) => ({ name: e.name, value: e })),
-  { max: MAX_TERMS, minLength: MIN_LENGTH, maxWords: MAX_WORDS, matchCase: 'always' },
+      .filter(e => e.name.length >= MIN_LENGTH && e.collection !== 'rules')
+      .map(e => ({ name: e.name, value: e })),
+  { max: MAX_TERMS, minLength: MIN_LENGTH, maxWords: MAX_WORDS, matchCase: 'always' }
 )
 
 /** The entries the message names, in the order it names them. */
 export function findTerms(text: string): Entry[] {
-  return find(text).map((t) => t.value)
+  return find(text).map(t => t.value)
 }

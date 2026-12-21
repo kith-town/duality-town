@@ -6,7 +6,7 @@ import { sameOrigin } from '../auth/index'
 
 const PAGES: Record<string, string> = {
   '/': '<!doctype html><html lang="en"><body>home</body></html>',
-  '/campaigns/': '<!doctype html><html lang="en"><body>campaigns</body></html>',
+  '/campaigns/': '<!doctype html><html lang="en"><body>campaigns</body></html>'
 }
 
 const assets = {
@@ -15,14 +15,14 @@ const assets = {
     return body === undefined
       ? new Response('missing', { status: 404 })
       : new Response(body, { headers: { 'content-type': 'text/html' } })
-  },
+  }
 }
 
 describe('the root, for the Discord Activity', () => {
   test("Discord's launch gets the Campaigns page, marked as the Activity's", async () => {
     const res = await serveRoot(
       new Request('https://duality.town/?frame_id=f&instance_id=i'),
-      assets,
+      assets
     )
     const html = await res.text()
     expect(html).toContain('campaigns')
@@ -38,7 +38,7 @@ describe('the root, for the Discord Activity', () => {
 
   test('marks only the html element', () => {
     expect(markActivity('<html><head></head></html>')).toBe(
-      '<html data-activity><head></head></html>',
+      '<html data-activity><head></head></html>'
     )
   })
 })

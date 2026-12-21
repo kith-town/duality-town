@@ -22,6 +22,6 @@ export default defineConfig(
     dev: `bunx astro dev --port ${port} --ignore-lock`,
     ci: `[ -d dist ] || bun run build; bunx wrangler dev --port ${port}`,
     ready: '/build/',
-    overrides: { use: { trace: 'off' } },
-  }),
+    overrides: { use: { trace: 'off' } }
+  })
 )

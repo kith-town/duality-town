@@ -9,23 +9,23 @@ describe('ability cards', () => {
       { name: 'Unstoppable', text: 'Once per long rest…' },
       { name: 'Tip', text: 'Turn the die.' },
       { name: 'Favor', text: 'You start with 3 Favor.' },
-      { name: 'Note', text: 'At most 6.' },
+      { name: 'Note', text: 'At most 6.' }
     ])
-    expect(list.map((a) => a.name)).toEqual(['Unstoppable', 'Favor'])
-    expect(list[0]?.asides.map((a) => a.text)).toEqual(['Turn the die.'])
-    expect(list[1]?.asides.map((a) => a.text)).toEqual(['At most 6.'])
+    expect(list.map(a => a.name)).toEqual(['Unstoppable', 'Favor'])
+    expect(list[0]?.asides.map(a => a.text)).toEqual(['Turn the die.'])
+    expect(list[1]?.asides.map(a => a.text)).toEqual(['At most 6.'])
   })
 
   test('named counters', () => {
     expect(counterFor({ name: 'Unstoppable', text: '' }, x)).toMatchObject({ max: 4 })
     expect(counterFor({ name: 'Unstoppable', text: '' }, { ...x, level: 5 })).toMatchObject({
-      max: 6,
+      max: 6
     })
     expect(counterFor({ name: 'Favor', text: '' }, x)).toMatchObject({ max: 6, start: 3 })
     expect(counterFor({ name: 'Prayer Dice', text: '' }, x)).toMatchObject({ max: 1 })
     expect(counterFor({ name: 'Strange Patterns', text: '' }, x)).toMatchObject({
       min: 1,
-      max: 12,
+      max: 12
     })
     expect(counterFor({ name: 'Feed', text: 'place a token' }, x)).toBeNull()
   })

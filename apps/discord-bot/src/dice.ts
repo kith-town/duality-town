@@ -31,10 +31,7 @@ const CHIPS_MAX = 60
 /** Each group's dice as chips, dropped ones struck through, with any flat modifier: `` `4` `6` +3 ``. */
 function diceLine(r: DiceResult): string {
   const groups = r.rolls.map((kept, i) => {
-    const chips = [
-      ...kept.map((n) => die(n)),
-      ...(r.dropped?.[i] ?? []).map((n) => `~~${die(n)}~~`),
-    ]
+    const chips = [...kept.map(n => die(n)), ...(r.dropped?.[i] ?? []).map(n => `~~${die(n)}~~`)]
     return chips.length > CHIPS_MAX
       ? `${chips.slice(0, CHIPS_MAX).join(' ')} … ${chips.length - CHIPS_MAX} more`
       : chips.join(' ')
@@ -52,12 +49,10 @@ export function diceCard(r: DiceResult, who: string | null, buttons: Block[] = [
       { kind: 'separator' },
       {
         kind: 'text',
-        content: [diceLine(r), ...(r.steps?.length ? [`-# ${r.steps.join(' · ')}`] : [])].join(
-          '\n',
-        ),
+        content: [diceLine(r), ...(r.steps?.length ? [`-# ${r.steps.join(' · ')}`] : [])].join('\n')
       },
       ...buttons,
-      FOOTER,
-    ],
+      FOOTER
+    ]
   }
 }

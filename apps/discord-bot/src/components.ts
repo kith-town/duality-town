@@ -10,7 +10,7 @@ import {
   toComponentsV2,
   type V2Block,
   type V2Button,
-  type V2Container,
+  type V2Container
 } from 'kithtown/bot/components'
 
 /** A button: an action the bot answers (`customId`) or a link out (`url`). */
@@ -47,7 +47,7 @@ export const ACCENT = {
   gold: 0xe8c36a,
   hope: 0xe8c36a,
   fear: 0x4a2f7a,
-  error: 0x8c939e,
+  error: 0x8c939e
 } as const
 
 export const DOMAIN_ACCENT: Record<string, number> = {
@@ -60,7 +60,7 @@ export const DOMAIN_ACCENT: Record<string, number> = {
   midnight: 0x4a4f78,
   sage: 0x3f9b58,
   splendor: 0xd9a520,
-  valor: 0xe0782a,
+  valor: 0xe0782a
 }
 
 /** Cut `text` to `max` characters on a line or word, with an ellipsis. */
@@ -95,7 +95,7 @@ export function fit(card: Card): Card {
   const blocks = [...card.blocks]
   blocks[longest] = {
     kind: 'text',
-    content: truncate(target.content, Math.max(40, target.content.length - over)),
+    content: truncate(target.content, Math.max(40, target.content.length - over))
   }
   return { ...card, blocks }
 }
@@ -109,7 +109,7 @@ function button(b: Button): V2Button | null {
     kind: 'action',
     label,
     customId: b.customId,
-    style: b.primary ? ButtonStyle.Primary : ButtonStyle.Secondary,
+    style: b.primary ? ButtonStyle.Primary : ButtonStyle.Secondary
   }
 }
 
@@ -130,8 +130,8 @@ function block(b: Block): V2Block {
         kind: 'buttons',
         buttons: b.buttons
           .map(button)
-          .filter((x) => x !== null)
-          .slice(0, ROW_MAX),
+          .filter(x => x !== null)
+          .slice(0, ROW_MAX)
       }
   }
 }
@@ -151,7 +151,7 @@ export function message(card: Card, ephemeral = false): Message {
     flags: MessageFlags.IsComponentsV2 | (ephemeral ? MessageFlags.Ephemeral : 0),
     // The kit's serialiser writes Discord's own Container shape.
     components: [toComponentsV2(container(fitted)) as unknown as APIContainerComponent],
-    allowed_mentions: { parse: [] },
+    allowed_mentions: { parse: [] }
   }
 }
 
@@ -172,7 +172,7 @@ export const FOOTER: Block = { kind: 'text', content: FOOTER_LINE }
 /** A card's title: the name, then one small line saying what it is. */
 export const title = (name: string, meta: (string | null | false | undefined)[]) =>
   [`## ${name}`, ...(meta.some(Boolean) ? [`-# ${meta.filter(Boolean).join(' · ')}`] : [])].join(
-    '\n',
+    '\n'
   )
 
 /** `**Evasion** 10 · **Hit Points** 5`: labelled numbers on one line. */
@@ -202,8 +202,8 @@ export function notice(title: string, text: string): Message {
   return message(
     {
       accent: ACCENT.error,
-      blocks: [{ kind: 'text', content: `### ${title}\n${text}` }],
+      blocks: [{ kind: 'text', content: `### ${title}\n${text}` }]
     },
-    true,
+    true
   )
 }

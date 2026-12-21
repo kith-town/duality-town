@@ -85,7 +85,7 @@ function wizard(over: PdfFields = {}): PdfFields {
     connection_q_1: 'What favor have I asked of you that youre not sure you can fulfill?',
     connection_a_1: 'Carry my books.',
     notes: '',
-    ...over,
+    ...over
   }
 }
 
@@ -100,14 +100,14 @@ describe('fromDemiplane', () => {
       'wizard',
       'school-of-knowledge',
       'simiah',
-      'wanderborne',
+      'wanderborne'
     ])
     expect([c.primary, c.secondary, c.armor, c.potion, c.classItem]).toEqual([
       'greatstaff',
       null,
       'leather-armor',
       'health',
-      0,
+      0
     ])
     // The level 1 spread is the sheet's traits less the two marked ones.
     expect(c.traits).toEqual({
@@ -116,26 +116,26 @@ describe('fromDemiplane', () => {
       finesse: 1,
       instinct: 0,
       presence: 0,
-      knowledge: 2,
+      knowledge: 2
     })
     const d = derive(c)
     expect([d.level, d.evasion?.value, d.hp?.value, d.stress.value, d.proficiency]).toEqual([
-      4, 13, 5, 8, 2,
+      4, 13, 5, 8, 2
     ])
     expect([d.major.value, d.severe.value]).toEqual([10, 17])
     expect(d.markedTraits.sort()).toEqual(['agility', 'knowledge'])
-    expect(d.experiences.map((e) => [e.name, e.value])).toEqual([
+    expect(d.experiences.map(e => [e.name, e.value])).toEqual([
       ['Bookbinder', 3],
       ['Street Smarts', 2],
-      ['Night Owl', 3],
+      ['Night Owl', 3]
     ])
-    expect(d.loadout.map((k) => k.name).sort()).toEqual(['Healing Hands', 'Mending Touch'])
+    expect(d.loadout.map(k => k.name).sort()).toEqual(['Healing Hands', 'Mending Touch'])
     // All seven: two at level 1, Prepared's third, one a level and one advancement.
     expect(c.cards).toHaveLength(3)
     expect(d.loadout.length + d.vault.length).toBe(7)
     expect(c.play.inventory).toEqual([
       { name: 'Wand', note: 'Knowledge Far, 1d6+1 Magical', qty: 1 },
-      { name: 'Nomadic Pack', note: '', qty: 1 },
+      { name: 'Nomadic Pack', note: '', qty: 1 }
     ])
     expect([c.play.stress, c.play.hope, c.play.gold.handfuls]).toEqual([2, 2, 2])
     expect(c.background[0]).toBe('Keeping the maps. I lost them.')
@@ -143,8 +143,8 @@ describe('fromDemiplane', () => {
     // A question the SRD does not ask keeps its answer in the notes.
     expect(c.play.notes).toContain('Eyes like: Ink-stained')
     expect(c.play.notes).toContain('An answer to it.')
-    expect(notes.some((n) => n.startsWith('Levels 2 to 4'))).toBe(true)
-    expect(notes.some((n) => n.includes('Demiplane’s sheet showed'))).toBe(false)
+    expect(notes.some(n => n.startsWith('Levels 2 to 4'))).toBe(true)
+    expect(notes.some(n => n.includes('Demiplane’s sheet showed'))).toBe(false)
   })
 
   test('a level 1 sheet comes across as built', () => {
@@ -168,9 +168,9 @@ describe('fromDemiplane', () => {
         'domain_card_name.3.0': '',
         'domain_card_name.4.0': '',
         majorDamage: '7',
-        severeDamage: '14',
+        severeDamage: '14'
       }),
-      'new2',
+      'new2'
     )
     expect(c.levels).toEqual([])
     expect(c.cards.sort()).toEqual(['book-of-illiat', 'book-of-tyfar', 'mending-touch'])
@@ -183,9 +183,9 @@ describe('fromDemiplane', () => {
       wizard({
         ancestry_name: 'Dwarf / Elf',
         ancestry_feature_1: 'Thick Skin: When you take Minor damage…',
-        ancestry_feature_2: 'Celestial Trance: During a rest…',
+        ancestry_feature_2: 'Celestial Trance: During a rest…'
       }),
-      'new3',
+      'new3'
     )
     expect([c.ancestry, c.ancestry2]).toEqual(['dwarf', 'elf'])
   })
@@ -193,11 +193,11 @@ describe('fromDemiplane', () => {
   test('what is not in the SRD is named and left out', () => {
     const { character: c, notes } = fromDemiplane(
       wizard({ primary_weapon_name: 'Moonblade of Ys', 'domain_card_name.4.0': 'Homebrew Hex' }),
-      'new4',
+      'new4'
     )
     expect(c.primary).toBeNull()
     expect(notes).toContain(
-      'The primary weapon “Moonblade of Ys” is not in the SRD, so it was left out.',
+      'The primary weapon “Moonblade of Ys” is not in the SRD, so it was left out.'
     )
     expect(notes).toContain('The domain card “Homebrew Hex” is not in the SRD, so it was left out.')
   })
@@ -209,16 +209,16 @@ describe('fromDemiplane', () => {
     const d = derive(c)
     expect(d.level).toBe(4)
     expect(d.traits.knowledge?.value).toBe(3)
-    expect(notes.some((n) => n.includes('closest level 4 build'))).toBe(true)
-    const knowledge = notes.find((n) =>
-      n.startsWith('Knowledge is 3 here; Demiplane’s sheet showed 4.'),
+    expect(notes.some(n => n.includes('closest level 4 build'))).toBe(true)
+    const knowledge = notes.find(n =>
+      n.startsWith('Knowledge is 3 here; Demiplane’s sheet showed 4.')
     )
     // Each difference names the rule the sheet breaks, and what could have allowed it.
     expect(knowledge).toContain('a marked trait can’t rise again until the next tier')
     expect(knowledge).toContain('an Enlighten Relic (+1 Knowledge, SRD p.76)')
     expect(knowledge).toContain('the sheet shows none')
-    const evasion = notes.find((n) =>
-      n.startsWith('Evasion is 13 here; Demiplane’s sheet showed 19.'),
+    const evasion = notes.find(n =>
+      n.startsWith('Evasion is 13 here; Demiplane’s sheet showed 19.')
     )
     expect(evasion).toContain('two advancements (SRD p.54)')
     // The notes stay on the character for the builder, to delete one by one.
@@ -228,13 +228,13 @@ describe('fromDemiplane', () => {
   test('a relic the sheet carries counts, so the build fits the sheet exactly', () => {
     const { character: c, notes } = fromDemiplane(
       wizard({ knowledge: '4', inventory: 'Torch, Enlighten Relic' }),
-      'new5b',
+      'new5b'
     )
     const d = derive(c)
     expect(d.traits.knowledge?.value).toBe(4)
     expect(d.traits.knowledge?.parts).toContainEqual({ label: 'Enlighten Relic', value: 1 })
-    expect(notes.some((n) => n.includes('closest level'))).toBe(false)
-    expect(notes.some((n) => n.startsWith('Knowledge is'))).toBe(false)
+    expect(notes.some(n => n.includes('closest level'))).toBe(false)
+    expect(notes.some(n => n.startsWith('Knowledge is'))).toBe(false)
   })
 
   test('any other PDF is turned away', () => {
@@ -269,9 +269,9 @@ test('a Brawler fighting barehanded, with the Combo Die and the picks the sheet 
       'domain_card_name.1.1': 'Body Basher',
       'domain_card_name.2.0': 'Bold Presence',
       'domain_card_name.3.0': '',
-      'domain_card_name.4.0': '',
+      'domain_card_name.4.0': ''
     }),
-    'new6',
+    'new6'
   )
   const d = derive(c)
   expect(c.primary).toBe('unarmed')
@@ -284,13 +284,13 @@ test('a Brawler fighting barehanded, with the Combo Die and the picks the sheet 
     finesse: 1,
     instinct: 1,
     presence: 0,
-    knowledge: 0,
+    knowledge: 0
   })
-  expect(
-    notes.some((n) => n.startsWith('Hit Points are 8 here; Demiplane’s sheet showed 7.')),
-  ).toBe(true)
+  expect(notes.some(n => n.startsWith('Hit Points are 8 here; Demiplane’s sheet showed 7.'))).toBe(
+    true
+  )
   expect(d.comboDie).toBe('d6')
-  expect(notes.some((n) => n.includes('Combo Die is a d6'))).toBe(true)
+  expect(notes.some(n => n.includes('Combo Die is a d6'))).toBe(true)
 })
 
 /**
@@ -301,15 +301,15 @@ describe('what the importer fills in on its own', () => {
   test('SRD gear gets what it does as its note; other items keep an empty one', () => {
     const { character: c } = fromDemiplane(
       wizard({
-        inventory: 'Lorekeeper, Dagger, Full Plate Armor, Mirror of Marigold, Lucky Pebble',
+        inventory: 'Lorekeeper, Dagger, Full Plate Armor, Mirror of Marigold, Lucky Pebble'
       }),
-      'g1',
+      'g1'
     )
-    const notes = Object.fromEntries(c.play.inventory.map((x) => [x.name, x.note]))
+    const notes = Object.fromEntries(c.play.inventory.map(x => [x.name, x.note]))
     expect(notes.Lorekeeper).toContain('up to three hostile creatures')
     expect(notes.Dagger).toBe('Finesse Melee, d8+1 Physical, One-Handed')
     expect(notes['Full Plate Armor']).toBe(
-      'Armor 4, Thresholds 8/17, Very Heavy: −2 to Evasion; −1 to Agility',
+      'Armor 4, Thresholds 8/17, Very Heavy: −2 to Evasion; −1 to Agility'
     )
     expect(notes['Mirror of Marigold']).toContain('negate that damage')
     expect(notes['Lucky Pebble']).toBe('')
@@ -318,33 +318,33 @@ describe('what the importer fills in on its own', () => {
   test('a trait one over, with one homebrew item and no relic: the item gives the +1', () => {
     const { character: c, notes } = fromDemiplane(
       wizard({ knowledge: '4', inventory: 'Nomadic Pack, Principia Imaginaria' }),
-      'g2',
+      'g2'
     )
     const d = derive(c)
     expect(d.traits.knowledge?.value).toBe(4)
-    expect(c.play.inventory.find((x) => x.name === 'Principia Imaginaria')?.note).toBe(
-      'You gain a +1 bonus to your Knowledge.',
+    expect(c.play.inventory.find(x => x.name === 'Principia Imaginaria')?.note).toBe(
+      'You gain a +1 bonus to your Knowledge.'
     )
     // Wanderborne's own Nomadic Pack is never the GM's item.
-    expect(c.play.inventory.find((x) => x.name === 'Nomadic Pack')?.note).toBe('')
+    expect(c.play.inventory.find(x => x.name === 'Nomadic Pack')?.note).toBe('')
     expect(notes).toContain(
-      'Knowledge +4 is Knowledge +3 from the build plus Principia Imaginaria in Inventory. It isn’t an SRD item, so its +1 is read as your GM’s own item from its note: delete the note if it gives no bonus.',
+      'Knowledge +4 is Knowledge +3 from the build plus Principia Imaginaria in Inventory. It isn’t an SRD item, so its +1 is read as your GM’s own item from its note: delete the note if it gives no bonus.'
     )
-    expect(notes.some((n) => n.includes('closest level'))).toBe(false)
+    expect(notes.some(n => n.includes('closest level'))).toBe(false)
   })
 
   test('with several homebrew items, the note names them and the closest build stays', () => {
     const { character: c, notes } = fromDemiplane(
       wizard({ knowledge: '4', inventory: 'Odd Bell, Odd Book' }),
-      'g3',
+      'g3'
     )
     expect(derive(c).traits.knowledge?.value).toBe(3)
-    expect(c.play.inventory.filter((x) => x.name.startsWith('Odd')).map((x) => x.note)).toEqual([
+    expect(c.play.inventory.filter(x => x.name.startsWith('Odd')).map(x => x.note)).toEqual([
       '',
-      '',
+      ''
     ])
     expect(notes).toContain(
-      'Knowledge +4 fits the SRD’s level-up rules only with a lasting +1 from an item. If one of Odd Bell, Odd Book is your GM’s item that gives it, write “You gain a +1 bonus to your Knowledge.” in its note in Inventory.',
+      'Knowledge +4 fits the SRD’s level-up rules only with a lasting +1 from an item. If one of Odd Bell, Odd Book is your GM’s item that gives it, write “You gain a +1 bonus to your Knowledge.” in its note in Inventory.'
     )
   })
 
@@ -353,13 +353,13 @@ describe('what the importer fills in on its own', () => {
       wizard({
         ancestry_name: 'Mossback',
         ancestry_feature_1: 'Endurance: Gain an additional Hit Point slot…',
-        ancestry_feature_2: 'Death Connection: While touching a corpse…',
+        ancestry_feature_2: 'Death Connection: While touching a corpse…'
       }),
-      'g4',
+      'g4'
     )
     expect([c.ancestry, c.ancestry2]).toEqual(['giant', 'fungril'])
     expect(notes).toContain(
-      'Mossback isn’t in the SRD. Its features are Giant’s Endurance and Fungril’s Death Connection, so here Quill has a mixed ancestry of the two.',
+      'Mossback isn’t in the SRD. Its features are Giant’s Endurance and Fungril’s Death Connection, so here Quill has a mixed ancestry of the two.'
     )
   })
 
@@ -399,21 +399,21 @@ describe('what the importer fills in on its own', () => {
         'domain_card_name.1.1': 'Cinder Grasp',
         'domain_card_name.2.0': 'Flight',
         'domain_card_name.3.0': '',
-        'domain_card_name.4.0': '',
+        'domain_card_name.4.0': ''
       }),
-      'g5',
+      'g5'
     )
     const d = derive(c)
     expect([d.level, d.evasion?.value, d.hp?.value, d.stress.value]).toEqual([4, 12, 7, 7])
     expect(c.cards).toEqual(['rain-of-blades'])
     // One of the level 2 cards is the extra card from a domain card advancement.
-    const extra = c.levels.flatMap((l) => l.advancements.map((a) => a.card)).filter(Boolean)
+    const extra = c.levels.flatMap(l => l.advancements.map(a => a.card)).filter(Boolean)
     expect(extra).toHaveLength(1)
     expect(['cinder-grasp', 'shadowbind']).toContain(extra[0] as string)
     expect(notes).toContain(
-      'The sheet shows only 1 level 1 card (Rain of Blades), and a Sorcerer starts with 2, so a starting card is likely in Demiplane’s vault. Pick it in Cards.',
+      'The sheet shows only 1 level 1 card (Rain of Blades), and a Sorcerer starts with 2, so a starting card is likely in Demiplane’s vault. Pick it in Cards.'
     )
-    expect(notes.some((n) => n.includes('closest level'))).toBe(false)
+    expect(notes.some(n => n.includes('closest level'))).toBe(false)
   })
 
   test('questions worded differently go to the class’s slots; a frame’s go to Notes', () => {
@@ -425,21 +425,21 @@ describe('what the importer fills in on its own', () => {
         background_q_3: 'Name the person you swore to beat.',
         background_a_3: 'My sister.',
         connection_q_1: 'Something I asked that you may not manage?',
-        connection_a_1: 'Carry my books.',
+        connection_a_1: 'Carry my books.'
       }),
-      'g6',
+      'g6'
     )
     expect(c.background).toEqual([
       'Keeping the maps. I lost them.',
       'A map of the stars.',
-      'My sister.',
+      'My sister.'
     ])
     expect(c.connections[0]).toBe('Carry my books.')
     expect(c.play.notes).toContain(
-      'A question Demiplane asks that the SRD does not\nAn answer to it.',
+      'A question Demiplane asks that the SRD does not\nAn answer to it.'
     )
     expect(likeness('What organization hunts you?', 'Which organization hunts you now?')).toBe(
-      2 / 3,
+      2 / 3
     )
   })
 
@@ -472,11 +472,11 @@ describe('what the importer fills in on its own', () => {
         'domain_card_name.1.1': 'Body Basher',
         'domain_card_name.2.0': 'Bold Presence',
         'domain_card_name.3.0': '',
-        'domain_card_name.4.0': '',
+        'domain_card_name.4.0': ''
       }),
-      'g7',
+      'g7'
     )
-    const severe = notes.find((n) => n.startsWith('Severe threshold is'))
+    const severe = notes.find(n => n.startsWith('Severe threshold is'))
     expect(severe).toContain('Rugged adds +3')
     expect(severe).toContain('older playtest version')
   })

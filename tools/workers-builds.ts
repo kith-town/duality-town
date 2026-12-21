@@ -62,7 +62,7 @@ export const PRESET: DeployPresetOptions = {
     // Each browser error report names the deploy it came from (src/lib/observability.ts).
     commitVar: 'PUBLIC_COMMIT_REF',
     commitLength: 12,
-    database: { production: DATABASE },
+    database: { production: DATABASE }
   },
   bot: {
     dir: 'apps/discord-bot',
@@ -71,8 +71,8 @@ export const PRESET: DeployPresetOptions = {
       if (env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET)
         sh.run(['bun', 'run', 'register'], { cwd: resolve(ROOT, 'apps/discord-bot') })
       else console.log('Discord client not set: slash commands left as registered.')
-    },
-  },
+    }
+  }
 }
 
 const run = workersBuilds(deployPreset(PRESET), { script: 'bun tools/workers-builds.ts' })
@@ -80,7 +80,7 @@ const run = workersBuilds(deployPreset(PRESET), { script: 'bun tools/workers-bui
 export function cli(
   argv: readonly string[] = process.argv.slice(2),
   env: BuildEnv = process.env,
-  sh: Shell = SHELL,
+  sh: Shell = SHELL
 ): number {
   return run(argv, env, sh)
 }

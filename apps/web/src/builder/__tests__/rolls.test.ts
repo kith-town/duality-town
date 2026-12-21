@@ -44,9 +44,9 @@ describe('damage', () => {
     expect(parseDamage('2d8+2d6')).toEqual({
       dice: [
         { count: 2, sides: 8 },
-        { count: 2, sides: 6 },
+        { count: 2, sides: 6 }
       ],
-      flat: 0,
+      flat: 0
     })
     expect(parseDamage('d10-1')).toEqual({ dice: [{ count: 1, sides: 10 }], flat: -1 })
     expect(parseDamage('3')).toBeNull()
@@ -56,7 +56,7 @@ describe('damage', () => {
   test('rolls every die in range and totals it', () => {
     for (let i = 0; i < 100; i++) {
       const d = rollDamage('2d8+1d6+3', false)
-      expect(d?.rolled.map((x) => x.sides)).toEqual([8, 8, 6])
+      expect(d?.rolled.map(x => x.sides)).toEqual([8, 8, 6])
       for (const x of d?.rolled ?? []) {
         expect(x.value).toBeGreaterThanOrEqual(1)
         expect(x.value).toBeLessThanOrEqual(x.sides)

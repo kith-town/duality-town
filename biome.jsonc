@@ -1,11 +1,12 @@
 // Biome is the repo's single formatter and linter (as in SU-SRD). It does not
 // parse Markdown or YAML, so those are formatted by nothing.
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.10/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
   "root": true,
-  // The JRVS.works baseline (2-space, 100 columns, LF, single quotes); this
-  // repo's own choices sit on top.
-  "extends": ["jrvs-works-ci/biome"],
+  // The JRVS.works baseline, then the Kith Framework's one format (no
+  // semicolons, no trailing commas, bare arrow parameters), which every site
+  // shares: change it in the kit, never here.
+  "extends": ["jrvs-works-ci/biome", "kithtown/gates/biome"],
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "files": {
     "includes": [
@@ -16,9 +17,6 @@
       "!rules",
       "!**/worker-configuration.d.ts"
     ]
-  },
-  "javascript": {
-    "formatter": { "semicolons": "asNeeded", "trailingCommas": "all" }
   },
   "linter": {
     "enabled": true,

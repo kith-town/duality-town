@@ -7,12 +7,12 @@ const run = (text: string, bold = false, ital = false): Run =>
 describe('render', () => {
   test('marks bold and italic, merging neighbours of one style', () => {
     expect(render([run('Mark '), run('a Stress', true), run(' now.')])).toBe(
-      'Mark **a Stress** now.',
+      'Mark **a Stress** now.'
     )
   })
   test('nests a bold-italic run inside the italic around it', () => {
     expect(render([run('a ', false, true), run('b', true, true), run(' c', false, true)])).toBe(
-      '*a **b** c*',
+      '*a **b** c*'
     )
   })
   test('leaves punctuation alone unmarked and puts a space after a closing mark', () => {
@@ -30,7 +30,7 @@ describe('labels and paragraphs', () => {
   test('starts a paragraph at a vertical gap', () => {
     const line = (y0: number, text: string): Line => new Line(1, 50, y0, 200, y0 + 10, [run(text)])
     const paras = paragraphs([line(0, 'One'), line(11, 'still one.'), line(30, 'Two')])
-    expect(paras.map((p) => p.length)).toEqual([2, 1])
+    expect(paras.map(p => p.length)).toEqual([2, 1])
   })
 })
 

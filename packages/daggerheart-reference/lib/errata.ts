@@ -22,7 +22,7 @@ export const ErrataSource = z.object({
   /** The book the errata corrects. */
   corrects: z.string(),
   date: IsoDate,
-  url: z.url(),
+  url: z.url()
 })
 export type ErrataSource = z.infer<typeof ErrataSource>
 
@@ -34,14 +34,14 @@ export const ErrataEntry = z.object({
   /** `in-srd`: the SRD carries the correction. `not-in-srd`: it does not, and the data follows the SRD. */
   status: z.enum(['in-srd', 'not-in-srd']),
   /** What changed, in our words. Never the errata's text. */
-  note: z.string().min(1),
+  note: z.string().min(1)
 })
 export type ErrataEntry = z.infer<typeof ErrataEntry>
 
 export const ErrataLedger = z.object({
   about: z.string(),
   sources: z.array(ErrataSource),
-  entries: z.array(ErrataEntry),
+  entries: z.array(ErrataEntry)
 })
 export type ErrataLedger = z.infer<typeof ErrataLedger>
 
@@ -61,6 +61,6 @@ export function errataFor(collection: CollectionName, slug: string) {
 /** Entries whose errata source or entity does not exist, as `errata -> collection/slug`. */
 export function brokenErrata(): string[] {
   return kitBrokenErrata(errata(), (collection, slug) =>
-    all(collection as CollectionName).some((x) => x.slug === slug),
+    all(collection as CollectionName).some(x => x.slug === slug)
   )
 }

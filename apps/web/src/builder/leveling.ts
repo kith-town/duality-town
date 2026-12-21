@@ -26,7 +26,7 @@ import {
   slotsUsed,
   TRAITS,
   type Trait,
-  tierOf,
+  tierOf
 } from './character'
 import { DOMAIN_CARDS, type DomainCard, find } from './data'
 
@@ -49,7 +49,7 @@ const TIER_TOP = [1, 1, 4, 7, 10]
 
 const cost = (a: Advancement) => ADVANCEMENTS[a?.kind]?.cost ?? 99
 export const picksUsed = (draft: LevelUp) => draft.advancements.reduce((n, a) => n + cost(a), 0)
-const cardsOf = (l: LevelUp) => [l.card, ...l.advancements.map((a) => a.card)]
+const cardsOf = (l: LevelUp) => [l.card, ...l.advancements.map(a => a.card)]
 
 /** Every card the character owns, including the ones picked in the draft. */
 function owned(c: Character, draft: LevelUp): string[] {
@@ -73,17 +73,17 @@ export function cardPool(c: Character, draft: LevelUp, fromTier?: number): Domai
   const second = multiclassOf([...c.levels, draft])?.domain
   const have = owned(c, draft)
   return DOMAIN_CARDS.filter(
-    (k) =>
+    k =>
       !have.includes(k.slug) &&
       ((domains.includes(k.domain) && k.level <= level) ||
-        (k.domain === second && k.level <= Math.min(level, Math.ceil(next / 2)))),
+        (k.domain === second && k.level <= Math.min(level, Math.ceil(next / 2))))
   )
 }
 
 /** Cards held before this level that the level could give up. */
 export function exchangeable(c: Character): DomainCard[] {
   return ownedCards(c, c.levels)
-    .map((s) => find.card(s))
+    .map(s => find.card(s))
     .filter((k): k is DomainCard => !!k)
 }
 
@@ -91,9 +91,9 @@ export function exchangeable(c: Character): DomainCard[] {
 export function exchangePool(c: Character, draft: LevelUp, out: string | null): DomainCard[] {
   const given = find.card(out)
   if (!given) return []
-  const taken = [draft.card, ...draft.advancements.map((a) => a.card)]
+  const taken = [draft.card, ...draft.advancements.map(a => a.card)]
   return cardPool(c, { ...draft, exchange: null }).filter(
-    (k) => k.level <= given.level && !taken.includes(k.slug),
+    k => k.level <= given.level && !taken.includes(k.slug)
   )
 }
 
@@ -103,10 +103,10 @@ export function cardAllowed(c: Character, draft: LevelUp, slug: string, fromTier
     ...draft,
     card: draft.card === slug ? null : draft.card,
     advancements: draft.advancements
-      .filter((a) => a && typeof a === 'object')
-      .map((a) => (a.card === slug ? { ...a, card: null } : a)),
+      .filter(a => a && typeof a === 'object')
+      .map(a => (a.card === slug ? { ...a, card: null } : a))
   }
-  return cardPool(c, without, fromTier).some((k) => k.slug === slug)
+  return cardPool(c, without, fromTier).some(k => k.slug === slug)
 }
 
 /** Traits that cannot be raised at the level being gained: raised already in that tier, or in this draft. */
@@ -114,7 +114,7 @@ export function lockedTraits(c: Character, draft: LevelUp, except?: Advancement)
   const sameTier = tierOf(levelOf(c) + 1) === tierOf(levelOf(c))
   return [
     ...(sameTier ? derive(c).markedTraits : []),
-    ...draft.advancements.filter((a) => a !== except).flatMap((a) => a.traits ?? []),
+    ...draft.advancements.filter(a => a !== except).flatMap(a => a.traits ?? [])
   ]
 }
 
@@ -123,12 +123,12 @@ export function advancementOptions(c: Character, draft: LevelUp): Option[] {
   const tier = tierOf(levelOf(c) + 1)
   const used = slotsUsed([...c.levels, draft])
   const left = 2 - picksUsed(draft)
-  const all = [...c.levels, draft].flatMap((l) => l.advancements)
+  const all = [...c.levels, draft].flatMap(l => l.advancements)
   const after = derive(previewLevelUp(c, draft))
   // Each traits pick already in the draft needs two traits, chosen yet or not.
   const traitsSpoken =
     (tierOf(levelOf(c) + 1) === tierOf(levelOf(c)) ? derive(c).markedTraits.length : 0) +
-    2 * draft.advancements.filter((a) => a.kind === 'traits').length
+    2 * draft.advancements.filter(a => a.kind === 'traits').length
   const options: Option[] = []
   for (let t = 2; t <= tier; t++)
     for (const kind of ADVANCEMENT_KINDS) {
@@ -139,11 +139,11 @@ export function advancementOptions(c: Character, draft: LevelUp): Option[] {
       let blocked: string | undefined
       if (n >= def.slots) blocked = 'No slots left'
       else if (def.cost > left) blocked = left ? 'Needs both picks' : 'Both picks are used'
-      else if (kind === 'subclass' && all.filter((a) => a.kind === 'subclass').length >= 2)
+      else if (kind === 'subclass' && all.filter(a => a.kind === 'subclass').length >= 2)
         blocked = 'You hold your Mastery card'
       else if (kind === 'subclass' && used[`${t}:multiclass`])
         blocked = 'Crossed out by multiclassing in this tier'
-      else if (kind === 'multiclass' && all.some((a) => a.kind === 'multiclass'))
+      else if (kind === 'multiclass' && all.some(a => a.kind === 'multiclass'))
         blocked = 'You have multiclassed'
       else if (kind === 'multiclass' && used[`${t}:subclass`])
         blocked = 'Crossed out by this tier’s subclass card'
@@ -180,7 +180,7 @@ export function levelUpProblems(c: Character, draft: LevelUp): string[] {
   const expCount =
     c.experiences.length + [...c.levels, draft].filter((_, i) => isAchievementLevel(i + 2)).length
   const raised: Trait[] = []
-  const cards = [draft.card, ...advs.map((a) => a?.card)].filter(Boolean)
+  const cards = [draft.card, ...advs.map(a => a?.card)].filter(Boolean)
   if (new Set(cards).size !== cards.length) problems.add('The same domain card is chosen twice')
   for (const a of advs) {
     if (!a || typeof a !== 'object') {
@@ -201,14 +201,14 @@ export function levelUpProblems(c: Character, draft: LevelUp): string[] {
     if (a.kind === 'traits') {
       const picked = [...new Set(a.traits ?? [])]
       if (picked.length !== 2) problems.add('Pick the two traits to raise')
-      else if (picked.some((t) => !TRAITS.includes(t) || locked.includes(t) || raised.includes(t)))
+      else if (picked.some(t => !TRAITS.includes(t) || locked.includes(t) || raised.includes(t)))
         problems.add('A trait is already raised in this tier')
       raised.push(...picked)
     }
     if (a.kind === 'experiences') {
       const picked = [...new Set(a.experiences ?? [])]
       if (picked.length !== 2) problems.add('Pick the two Experiences to raise')
-      else if (picked.some((i) => !Number.isInteger(i) || i < 0 || i >= expCount))
+      else if (picked.some(i => !Number.isInteger(i) || i < 0 || i >= expCount))
         problems.add('Pick the two Experiences to raise')
     }
     if (a.kind === 'multiclass') {
@@ -236,10 +236,10 @@ export function levelUpProblems(c: Character, draft: LevelUp): string[] {
         problems.add('The additional domain card is not one you can take')
     }
   }
-  if (advs.filter((a) => a.kind === 'subclass').length + derive(c).subclassCards.length > 3)
+  if (advs.filter(a => a.kind === 'subclass').length + derive(c).subclassCards.length > 3)
     problems.add('You hold your Mastery card')
-  const multis = [...c.levels.flatMap((l) => l.advancements), ...advs].filter(
-    (a) => a?.kind === 'multiclass',
+  const multis = [...c.levels.flatMap(l => l.advancements), ...advs].filter(
+    a => a?.kind === 'multiclass'
   )
   if (multis.length > 1) problems.add('You can multiclass once')
 
@@ -248,7 +248,7 @@ export function levelUpProblems(c: Character, draft: LevelUp): string[] {
     if (!swap.out || !swap.in) problems.add('Finish the card exchange, or clear it')
     else if (
       !ownedCards(c, c.levels).includes(swap.out) ||
-      !exchangePool(c, draft, swap.out).some((k) => k.slug === swap.in)
+      !exchangePool(c, draft, swap.out).some(k => k.slug === swap.in)
     )
       problems.add('The card exchange is not one you can make')
   }
@@ -266,12 +266,12 @@ export function applyLevelUp(c: Character, draft: LevelUp): Character {
     ...(isAchievementLevel(next) ? { experience: draft.experience?.trim() } : {}),
     advancements: draft.advancements,
     card: draft.card,
-    ...(draft.exchange?.out && draft.exchange.in ? { exchange: draft.exchange } : {}),
+    ...(draft.exchange?.out && draft.exchange.in ? { exchange: draft.exchange } : {})
   }
   // The new card sits where the old one did: in the vault if that one was.
   const swap = level.exchange
   const vault = swap
-    ? c.play.vault.map((s) => (s === swap.out ? (swap.in as string) : s))
+    ? c.play.vault.map(s => (s === swap.out ? (swap.in as string) : s))
     : c.play.vault
   // The store moves cards past the fifth into the vault when it saves.
   return { ...c, levels: [...c.levels, level], play: { ...c.play, vault } }
@@ -290,8 +290,8 @@ export function undoLevel(c: Character): Character {
       ...c.play,
       // An exchanged card comes back where its replacement sat.
       vault: c.play.vault
-        .map((s) => (swap && s === swap.in ? (swap.out as string) : s))
-        .filter((s) => !lost.includes(s)),
-    },
+        .map(s => (swap && s === swap.in ? (swap.out as string) : s))
+        .filter(s => !lost.includes(s))
+    }
   }
 }

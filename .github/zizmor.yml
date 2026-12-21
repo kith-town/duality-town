@@ -4,5 +4,5 @@ rules:
   unpinned-uses:
     config:
       policies:
-        'jrvs-works/*': ref-pin
-        '*': hash-pin
+        "jrvs-works/*": ref-pin
+        "*": hash-pin

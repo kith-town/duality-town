@@ -20,7 +20,7 @@ export function formatDate(iso: string): string {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
-    timeZone: 'UTC',
+    timeZone: 'UTC'
   })
 }
 
@@ -28,7 +28,7 @@ const words = (s: string) =>
   s
     .replace(/([a-z])([A-Z])/g, '$1 $2')
     .toLowerCase()
-    .replace(/^./, (c) => c.toUpperCase())
+    .replace(/^./, c => c.toUpperCase())
 
 /**
  * A diff path as a reader names it: `features[Rampage].text` → `Rampage`,
@@ -38,7 +38,7 @@ export function fieldLabel(path: string): string {
   const parts = path
     .replace(/\.text$/, '')
     .split('.')
-    .map((seg) => {
+    .map(seg => {
       const named = /^\w+\[(.+)\]$/.exec(seg)
       return named ? (named[1] as string) : words(seg)
     })
@@ -46,7 +46,7 @@ export function fieldLabel(path: string): string {
 }
 
 /** The collections in reading order: the rules, then the reference sections as the nav lists them. */
-export const COLLECTION_ORDER: CollectionName[] = ['rules', ...SECTIONS.map((s) => s.collection)]
+export const COLLECTION_ORDER: CollectionName[] = ['rules', ...SECTIONS.map(s => s.collection)]
 
 export const collectionTitle = (c: CollectionName) => (c === 'rules' ? 'Rules' : sectionOf(c).title)
 

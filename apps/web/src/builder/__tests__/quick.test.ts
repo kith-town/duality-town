@@ -17,18 +17,18 @@ function seeded(seed: number): Rng {
 
 const EXAMPLES = [
   { group: 'Backgrounds', items: ['Assassin', 'Merchant', 'Scholar'] },
-  { group: 'Characteristics', items: ['Charming', 'Patient'] },
+  { group: 'Characteristics', items: ['Charming', 'Patient'] }
 ]
 
 describe('quickCharacter', () => {
   const rolls = Array.from({ length: 400 }, (_, i) =>
-    quickCharacter(`q${i}`, EXAMPLES, {}, seeded(i + 1)),
+    quickCharacter(`q${i}`, EXAMPLES, {}, seeded(i + 1))
   )
 
   test('every roll is a finished level 1 character', () => {
     for (const c of rolls) {
       const p = progress(c)
-      expect(REQUIRED_STEPS.filter((s) => !p[s])).toEqual([])
+      expect(REQUIRED_STEPS.filter(s => !p[s])).toEqual([])
       expect(finished(c)).toBe(true)
       expect(c.levels).toEqual([])
       expect(c.name).not.toBe('')
@@ -51,22 +51,22 @@ describe('quickCharacter', () => {
   test('one level 1 card from each of the class’s domains, and Prepared’s third', () => {
     for (const c of rolls) {
       const domains = find.class(c.class)?.domains as string[]
-      const cards = c.cards.map((s) => find.card(s))
-      expect(cards.map((k) => k?.level)).toEqual(c.cards.length === 3 ? [1, 1, 1] : [1, 1])
+      const cards = c.cards.map(s => find.card(s))
+      expect(cards.map(k => k?.level)).toEqual(c.cards.length === 3 ? [1, 1, 1] : [1, 1])
       expect(c.cards.length).toBe(startCards(c))
       expect(new Set(c.cards).size).toBe(c.cards.length)
       expect(
         cards
           .slice(0, 2)
-          .map((k) => k?.domain)
-          .sort(),
+          .map(k => k?.domain)
+          .sort()
       ).toEqual([...domains].sort())
       for (const k of cards) expect(domains).toContain(k?.domain as string)
     }
   })
 
   test('two different Experiences from the examples', () => {
-    const all = EXAMPLES.flatMap((g) => g.items)
+    const all = EXAMPLES.flatMap(g => g.items)
     for (const c of rolls) {
       expect(c.experiences[0]).not.toBe(c.experiences[1])
       for (const e of c.experiences) expect(all).toContain(e)
@@ -74,7 +74,7 @@ describe('quickCharacter', () => {
   })
 
   test('rolls cover every class', () => {
-    expect(new Set(rolls.map((c) => c.class)).size).toBe(13)
+    expect(new Set(rolls.map(c => c.class)).size).toBe(13)
   })
 
   test('keeps what the player pinned', () => {
@@ -83,7 +83,7 @@ describe('quickCharacter', () => {
         'p',
         EXAMPLES,
         { class: 'wizard', ancestry: 'gnome', community: 'loreborne' },
-        seeded(i + 1000),
+        seeded(i + 1000)
       )
       expect([c.class, c.ancestry, c.community]).toEqual(['wizard', 'gnome', 'loreborne'])
       expect(find.subclass(c.subclass)?.class).toBe('wizard')

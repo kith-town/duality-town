@@ -15,7 +15,7 @@ import {
   type HomebrewKind,
   newAdversary,
   newEnvironment,
-  withoutEntry,
+  withoutEntry
 } from './homebrew'
 
 const KEY = 'duality.campaigns.v1'
@@ -83,7 +83,7 @@ export function replaceCampaigns(list: unknown[]): void {
     list
       .filter((c): c is Campaign => (c as Campaign)?.version === 1)
       .map(upgrade)
-      .sort((a, b) => b.updatedAt - a.updatedAt),
+      .sort((a, b) => b.updatedAt - a.updatedAt)
   )
 }
 
@@ -107,19 +107,19 @@ export function addCampaigns(list: Campaign[]) {
 export function updateCampaign(id: string, change: (c: Campaign) => Campaign) {
   let saved: Campaign | undefined
   write(
-    snapshot().map((c) => {
+    snapshot().map(c => {
       if (c.id !== id) return c
       const next = change(c)
       if (next === c) return c
       saved = { ...next, updatedAt: Date.now() }
       return saved
-    }),
+    })
   )
   if (saved) tell({ kind: 'save', campaign: saved })
 }
 
 export function deleteCampaign(id: string) {
-  write(snapshot().filter((c) => c.id !== id))
+  write(snapshot().filter(c => c.id !== id))
   tell({ kind: 'delete', id })
 }
 
@@ -130,10 +130,10 @@ export function addHomebrew(
   id: string,
   kind: HomebrewKind,
   tier: number,
-  from?: SrdAdversary | SrdEnvironment,
+  from?: SrdAdversary | SrdEnvironment
 ): string {
   let slug = ''
-  updateCampaign(id, (c) => {
+  updateCampaign(id, c => {
     if (kind === 'adversary') {
       const a = from ? adaptAdversary(from as SrdAdversary) : newAdversary(tier)
       slug = a.slug
@@ -148,13 +148,13 @@ export function addHomebrew(
 
 /** Remove a homebrew entry, and take it out of every encounter that used it. */
 export function deleteHomebrew(id: string, slug: string) {
-  updateCampaign(id, (c) => ({
+  updateCampaign(id, c => ({
     ...c,
     homebrew: {
-      adversaries: c.homebrew.adversaries.filter((a) => a.slug !== slug),
-      environments: c.homebrew.environments.filter((e) => e.slug !== slug),
+      adversaries: c.homebrew.adversaries.filter(a => a.slug !== slug),
+      environments: c.homebrew.environments.filter(e => e.slug !== slug)
     },
-    encounters: withoutEntry(c.encounters, slug),
+    encounters: withoutEntry(c.encounters, slug)
   }))
 }
 
@@ -217,7 +217,7 @@ let lastPath = ''
 let lastRoute: Route = { view: 'list' }
 export function useRoute(): Route {
   return useSyncExternalStore(
-    (listener) => subscribeRoute(BASE, listener),
+    listener => subscribeRoute(BASE, listener),
     () => {
       if (window.location.pathname !== lastPath) {
         lastPath = window.location.pathname
@@ -225,7 +225,7 @@ export function useRoute(): Route {
       }
       return lastRoute
     },
-    () => lastRoute,
+    () => lastRoute
   )
 }
 
@@ -244,5 +244,5 @@ export const href = {
   rules: (id: string) => `${g(id)}rules/`,
   table: (table: string) => `${BASE}t/${table}/`,
   tablePc: (table: string, account: string) => `${BASE}t/${table}/pc/${account}/`,
-  join: (invite: string) => `${BASE}join/${invite}/`,
+  join: (invite: string) => `${BASE}join/${invite}/`
 }

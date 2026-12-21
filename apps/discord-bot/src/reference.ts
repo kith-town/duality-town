@@ -8,7 +8,7 @@ import {
   type CollectionName,
   EDITION,
   type Entity,
-  type Feature,
+  type Feature
 } from 'daggerheart-reference'
 import {
   ACCENT,
@@ -18,7 +18,7 @@ import {
   FOOTER,
   sourceLine,
   stats,
-  title,
+  title
 } from './components'
 import { prepareSearch, rankSearch, type Searchable } from './search'
 
@@ -40,7 +40,7 @@ export const KIND: Record<CollectionName, string> = {
   items: 'Item',
   consumables: 'Consumable',
   adversaries: 'Adversary',
-  environments: 'Environment',
+  environments: 'Environment'
 }
 
 export type Entry = { collection: CollectionName; slug: string; name: string }
@@ -66,7 +66,7 @@ export function entries(): Entry[] {
 
 export function byKey(key: string): Entry | undefined {
   const [collection, slug] = key.split('/')
-  return entries().find((e) => e.collection === collection && e.slug === slug)
+  return entries().find(e => e.collection === collection && e.slug === slug)
 }
 
 let searchable: Searchable<Entry>[] | undefined
@@ -76,7 +76,7 @@ let searchable: Searchable<Entry>[] | undefined
  * (`./search.ts`, the kit's): the bot's lookup finds what the site's ⌘K finds.
  */
 export function search(query: string, limit = 25, typos = true): Entry[] {
-  searchable ??= prepareSearch(entries(), (e) => e.name)
+  searchable ??= prepareSearch(entries(), e => e.name)
   return rankSearch(searchable, query, limit, typos)
 }
 
@@ -97,17 +97,17 @@ export function choiceOf(e: Entry): { name: string; value: string } {
 export function discordMarkdown(md: string): string {
   return md
     .split('\n')
-    .filter((line) => !/^\|?\s*:?-{2,}/.test(line.trim()))
-    .map((line) =>
+    .filter(line => !/^\|?\s*:?-{2,}/.test(line.trim()))
+    .map(line =>
       line.trim().startsWith('|')
         ? line
             .trim()
             .replace(/^\||\|$/g, '')
             .split('|')
-            .map((c) => c.trim())
+            .map(c => c.trim())
             .filter(Boolean)
             .join(' · ')
-        : line,
+        : line
     )
     .join('\n')
     .replace(/\n{3,}/g, '\n\n')
@@ -123,7 +123,7 @@ function feature(f: Feature): string {
 const features = (fs: Feature[]) => fs.map(feature).join('\n')
 
 const nameOf = <C extends CollectionName>(c: C, slug: string) =>
-  all(c).find((e) => e.slug === slug)?.name ?? slug
+  all(c).find(e => e.slug === slug)?.name ?? slug
 
 /**
  * An entry, by collection: `meta` says what it is (the title's small line),
@@ -144,23 +144,23 @@ function describe(collection: CollectionName, e: Entity<CollectionName>): Descri
       return {
         meta: [`Level ${c.level} ${nameOf('domains', c.domain)} ${cap(c.type)}`],
         stats: stats([['Recall Cost', c.recallCost]]),
-        body: c.text,
+        body: c.text
       }
     }
     case 'classes': {
       const c = e as Entity<'classes'>
       return {
-        meta: ['Class', c.domains.map((d) => nameOf('domains', d)).join(' & ')],
+        meta: ['Class', c.domains.map(d => nameOf('domains', d)).join(' & ')],
         stats: stats([
           ['Evasion', c.startingEvasion],
-          ['Hit Points', c.startingHitPoints],
+          ['Hit Points', c.startingHitPoints]
         ]),
         body: [
           c.description,
-          `**Subclasses:** ${c.subclasses.map((s) => nameOf('subclasses', s)).join(', ')}`,
+          `**Subclasses:** ${c.subclasses.map(s => nameOf('subclasses', s)).join(', ')}`,
           `### Hope feature\n${feature(c.hopeFeature)}`,
-          `### Class features\n${features(c.classFeatures)}`,
-        ].join('\n\n'),
+          `### Class features\n${features(c.classFeatures)}`
+        ].join('\n\n')
       }
     }
     case 'subclasses': {
@@ -172,8 +172,8 @@ function describe(collection: CollectionName, e: Entity<CollectionName>): Descri
           s.description,
           `### Foundation\n${features(s.foundation)}`,
           `### Specialization\n${features(s.specialization)}`,
-          `### Mastery\n${features(s.mastery)}`,
-        ].join('\n\n'),
+          `### Mastery\n${features(s.mastery)}`
+        ].join('\n\n')
       }
     }
     case 'beastforms': {
@@ -183,21 +183,21 @@ function describe(collection: CollectionName, e: Entity<CollectionName>): Descri
         stats: stats([
           [
             b.traitBonus ? cap(b.traitBonus.trait) : '',
-            b.traitBonus ? `+${b.traitBonus.bonus}` : null,
+            b.traitBonus ? `+${b.traitBonus.bonus}` : null
           ],
           ['Evasion', b.evasionBonus ? `+${b.evasionBonus}` : null],
           [
             'Attack',
             b.attack
               ? `${b.attack.range} · ${cap(b.attack.trait)} · ${b.attack.damage} ${b.attack.damageType}`
-              : null,
-          ],
+              : null
+          ]
         ]),
         body: [
           `*${b.examples}*`,
           ...(b.advantages?.length ? [`**Gain advantage on:** ${b.advantages.join(', ')}`] : []),
-          features(b.features),
-        ].join('\n\n'),
+          features(b.features)
+        ].join('\n\n')
       }
     }
     case 'ancestries':
@@ -206,7 +206,7 @@ function describe(collection: CollectionName, e: Entity<CollectionName>): Descri
       return {
         meta: [KIND[collection]],
         stats: '',
-        body: [a.description, features(a.features)].join('\n\n'),
+        body: [a.description, features(a.features)].join('\n\n')
       }
     }
     case 'communities': {
@@ -214,7 +214,7 @@ function describe(collection: CollectionName, e: Entity<CollectionName>): Descri
       return {
         meta: ['Community', c.adjectives.join(', ')],
         stats: '',
-        body: [c.description, features(c.features)].join('\n\n'),
+        body: [c.description, features(c.features)].join('\n\n')
       }
     }
     case 'weapons': {
@@ -225,9 +225,9 @@ function describe(collection: CollectionName, e: Entity<CollectionName>): Descri
           ['Trait', cap(w.trait)],
           ['Range', w.range],
           ['Damage', `${w.damage.dice} ${w.damage.type}`],
-          ['Burden', w.burden],
+          ['Burden', w.burden]
         ]),
-        body: w.feature ? `**${w.feature.name}:** ${w.feature.text}` : '',
+        body: w.feature ? `**${w.feature.name}:** ${w.feature.text}` : ''
       }
     }
     case 'armor': {
@@ -236,9 +236,9 @@ function describe(collection: CollectionName, e: Entity<CollectionName>): Descri
         meta: [`Tier ${a.tier} Armor`],
         stats: stats([
           ['Thresholds', `${a.thresholds.major} / ${a.thresholds.severe}`],
-          ['Base Score', a.baseScore],
+          ['Base Score', a.baseScore]
         ]),
-        body: a.feature ? `**${a.feature.name}:** ${a.feature.text}` : '',
+        body: a.feature ? `**${a.feature.name}:** ${a.feature.text}` : ''
       }
     }
     case 'items':
@@ -247,7 +247,7 @@ function describe(collection: CollectionName, e: Entity<CollectionName>): Descri
       return {
         meta: [KIND[collection], l.coreSet ? 'Core Set' : 'Expansion Set'],
         stats: stats([['Loot roll', String(l.roll).padStart(2, '0')]]),
-        body: l.text,
+        body: l.text
       }
     }
     case 'adversaries': {
@@ -261,15 +261,15 @@ function describe(collection: CollectionName, e: Entity<CollectionName>): Descri
             ['Difficulty', a.difficulty],
             ['Thresholds', `${t.major ?? 'None'} / ${t.severe ?? 'None'}`],
             ['HP', a.hp ?? '–'],
-            ['Stress', a.stress ?? '–'],
+            ['Stress', a.stress ?? '–']
           ]),
-          `**ATK** ${atk.modifier} · **${atk.name}** ${atk.range} · ${atk.damage} ${atk.damageType}`,
+          `**ATK** ${atk.modifier} · **${atk.name}** ${atk.range} · ${atk.damage} ${atk.damageType}`
         ].join('\n'),
         body: [
           `*${a.description}*\n**Motives & Tactics:** ${a.motives}`,
           ...(a.experiences?.length ? [`**Experience:** ${a.experiences.join(', ')}`] : []),
-          `### Features\n${features(a.features)}`,
-        ].join('\n\n'),
+          `### Features\n${features(a.features)}`
+        ].join('\n\n')
       }
     }
     case 'environments': {
@@ -280,8 +280,8 @@ function describe(collection: CollectionName, e: Entity<CollectionName>): Descri
         body: [
           `*${v.description}*\n**Impulses:** ${v.impulses}`,
           `**Potential Adversaries:** ${v.potentialAdversaries}`,
-          `### Features\n${features(v.features)}`,
-        ].join('\n\n'),
+          `### Features\n${features(v.features)}`
+        ].join('\n\n')
       }
     }
   }
@@ -294,7 +294,7 @@ export function metaOf(entry: Entry): string {
 }
 
 export function entityOf(entry: Entry): Entity<CollectionName> | undefined {
-  return all(entry.collection).find((e) => e.slug === entry.slug)
+  return all(entry.collection).find(e => e.slug === entry.slug)
 }
 
 function accentOf(collection: CollectionName, e: Entity<CollectionName>): number {
@@ -318,17 +318,17 @@ export function entryCard(entry: Entry, buttons: Button[] = []): Card | null {
       ...(d.body
         ? [
             { kind: 'separator' as const },
-            { kind: 'text' as const, content: discordMarkdown(d.body) },
+            { kind: 'text' as const, content: discordMarkdown(d.body) }
           ]
         : []),
       { kind: 'separator' },
       { kind: 'text', content: sourceLine(e.source) },
       {
         kind: 'buttons',
-        buttons: [{ label: 'Open on Duality.town', url: urlOf(entry) }, ...buttons],
+        buttons: [{ label: 'Open on Duality.town', url: urlOf(entry) }, ...buttons]
       },
-      FOOTER,
-    ],
+      FOOTER
+    ]
   }
 }
 
@@ -340,7 +340,7 @@ export const LOOT_TABLES: { value: LootTable; name: string }[] = [
   { value: 'items', name: 'Items (Core Set)' },
   { value: 'items-expansion', name: 'Items (Expansion Set)' },
   { value: 'consumables', name: 'Consumables (Core Set)' },
-  { value: 'consumables-expansion', name: 'Consumables (Expansion Set)' },
+  { value: 'consumables-expansion', name: 'Consumables (Expansion Set)' }
 ]
 
 /** The SRD's rarities: how many d12s to roll and sum. */
@@ -349,13 +349,13 @@ export const RARITY_DICE: { value: number; name: string }[] = [
   { value: 2, name: '2d12 · Common or Uncommon' },
   { value: 3, name: '3d12 · Uncommon or Rare' },
   { value: 4, name: '4d12 · Rare or Legendary' },
-  { value: 5, name: '5d12 · Legendary' },
+  { value: 5, name: '5d12 · Legendary' }
 ]
 
 /** The entry a loot roll lands on. */
 export function lootEntry(table: LootTable, roll: number): Entry | undefined {
   const collection = table.startsWith('items') ? 'items' : 'consumables'
   const core = !table.endsWith('-expansion')
-  const hit = all(collection).find((l) => l.roll === roll && l.coreSet === core)
+  const hit = all(collection).find(l => l.roll === roll && l.coreSet === core)
   return hit ? { collection, slug: hit.slug, name: hit.name } : undefined
 }

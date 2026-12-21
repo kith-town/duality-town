@@ -29,20 +29,20 @@ const advancement = z.object({
   traits: z.array(trait).optional(),
   experiences: z.array(count).optional(),
   card: maybe.optional(),
-  multiclass: z.object({ class: maybe, domain: maybe, subclass: maybe }).optional(),
+  multiclass: z.object({ class: maybe, domain: maybe, subclass: maybe }).optional()
 })
 
 const levelUp = z.object({
   experience: z.string().optional(),
   advancements: z.array(advancement),
   card: maybe,
-  exchange: z.object({ out: maybe, in: maybe }).nullable().optional(),
+  exchange: z.object({ out: maybe, in: maybe }).nullable().optional()
 })
 
 const training = z.object({
   option: z.enum(Object.keys(TRAINING) as [TrainingId, ...TrainingId[]]),
   experience: count.optional(),
-  step: z.enum(['damage', 'range']).optional(),
+  step: z.enum(['damage', 'range']).optional()
 })
 
 const companion = z.object({
@@ -52,7 +52,7 @@ const companion = z.object({
   damageType: z.enum(['physical', 'magic']),
   experiences: z.array(z.string()),
   stressSlots: count,
-  training: z.array(training),
+  training: z.array(training)
 })
 
 const play = z.object({
@@ -67,8 +67,8 @@ const play = z.object({
       z.object({
         name: z.string().min(1),
         note: z.string().describe("What it is or does, in the player's words"),
-        qty: z.number().int().min(1).max(999),
-      }),
+        qty: z.number().int().min(1).max(999)
+      })
     )
     .describe('Items the player added, beyond the starting gear'),
   vault: z.array(slug),
@@ -104,11 +104,11 @@ const play = z.object({
         value: count.describe('What is left of the countdown: the project is done at 0'),
         roll: z
           .boolean()
-          .describe('The GM chose an action roll to advance it, rather than 1 each time'),
-      }),
+          .describe('The GM chose an action roll to advance it, rather than 1 each time')
+      })
     )
     .max(MAX_PROJECTS)
-    .describe('Long-term projects for the Work on a Project downtime move (SRD 2.0 p.52)'),
+    .describe('Long-term projects for the Work on a Project downtime move (SRD 2.0 p.52)')
 })
 
 const homebrewRule = z.object({
@@ -121,9 +121,9 @@ const homebrewRule = z.object({
       id: z.string(),
       name: z.string(),
       kind: z.enum(['counter', 'toggle', 'condition']),
-      max: count,
-    }),
-  ),
+      max: count
+    })
+  )
 })
 
 export const characterSchema = z
@@ -148,7 +148,7 @@ export const characterSchema = z
       finesse: score,
       instinct: score,
       presence: score,
-      knowledge: score,
+      knowledge: score
     }),
     primary: maybe,
     secondary: maybe,
@@ -163,13 +163,13 @@ export const characterSchema = z
     portrait: z
       .union([
         z.object({ kind: z.literal('upload'), key: z.string() }),
-        z.object({ kind: z.literal('local') }),
+        z.object({ kind: z.literal('local') })
       ])
       .nullable(),
     companion: companion.nullable(),
     cardChoices: z.object({
       vitality: z.array(z.enum(['stress', 'hp', 'thresholds'])).optional(),
-      craft: z.array(count).optional(),
+      craft: z.array(count).optional()
     }),
     importNotes: z.array(z.string()).optional(),
     private: z.boolean().optional().describe('Nobody else reads this sheet from its address'),
@@ -180,16 +180,16 @@ export const characterSchema = z
         name: z.string(),
         rules: z.object({
           on: z.array(z.string()).describe('SRD campaign rules adopted, as "<ruleset>.<rule>"'),
-          homebrew: z.array(homebrewRule),
-        }),
+          homebrew: z.array(homebrewRule)
+        })
       })
       .nullable()
       .optional()
       .describe('The campaign this character plays in, and its rules as last seen'),
-    play,
+    play
   })
   .describe(
-    'A Duality.town character: the choices made and what has happened at the table. Everything else is derived from the SRD data.',
+    'A Duality.town character: the choices made and what has happened at the table. Everything else is derived from the SRD data.'
   )
 
 /** `/api/v1/character.schema.json`. */
@@ -197,7 +197,7 @@ export function characterJsonSchema() {
   return {
     ...z.toJSONSchema(characterSchema),
     $id: CHARACTER_SCHEMA_URL,
-    title: 'Character (Duality.town)',
+    title: 'Character (Duality.town)'
   }
 }
 

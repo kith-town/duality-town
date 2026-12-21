@@ -24,7 +24,7 @@ export default function Shared(props: ({ token: string } | { id: string }) & { p
       : `/api/shared/${encodeURIComponent(props.token)}/`
   // An old link to a character this browser holds: its own sheet, at its own address.
   const local = useCharacters()
-  const own = got.state === 'ok' && local.some((x) => x.id === got.c.id) ? got.c.id : null
+  const own = got.state === 'ok' && local.some(x => x.id === got.c.id) ? got.c.id : null
   useEffect(() => {
     if (own) navigate(href.sheet(own), true)
   }, [own])
@@ -32,14 +32,14 @@ export default function Shared(props: ({ token: string } | { id: string }) & { p
     let live = true
     const load = () =>
       fetch(source, { cache: 'no-store' })
-        .then(async (r) => {
+        .then(async r => {
           if (!live) return
           if (r.status === 404) return setGot({ state: 'gone' })
           if (!r.ok) return
           const c = upgrade((await r.json()) as Character)
           // Keep the same object when nothing changed, so nothing re-renders.
-          setGot((was) =>
-            was.state === 'ok' && was.c.updatedAt === c.updatedAt ? was : { state: 'ok', c },
+          setGot(was =>
+            was.state === 'ok' && was.c.updatedAt === c.updatedAt ? was : { state: 'ok', c }
           )
         })
         .catch(() => {

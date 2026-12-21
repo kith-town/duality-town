@@ -6,11 +6,11 @@ import { all, ref } from '../../../../lib/srd'
 import { EMBEDDABLE, type Embeddable, oembedPath } from '../../../../og/embed'
 
 export function getStaticPaths() {
-  return EMBEDDABLE.flatMap((collection) =>
-    all(collection).map((entity) => ({
+  return EMBEDDABLE.flatMap(collection =>
+    all(collection).map(entity => ({
       params: { collection, slug: entity.slug },
-      props: { collection, entity },
-    })),
+      props: { collection, entity }
+    }))
   )
 }
 

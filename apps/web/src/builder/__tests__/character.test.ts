@@ -25,7 +25,7 @@ import {
   traitsLeft,
   UNARMED,
   UNARMORED,
-  upgrade,
+  upgrade
 } from '../character'
 import { DOMAIN_CARDS, find, WEAPONS } from '../data'
 import {
@@ -35,7 +35,7 @@ import {
   emptyLevelUp,
   levelUpProblems,
   lockedTraits,
-  undoLevel,
+  undoLevel
 } from '../leveling'
 
 const build = (patch: Partial<Character>): Character => ({ ...newCharacter('t'), ...patch })
@@ -60,7 +60,7 @@ describe('traits', () => {
     let c = setTrait(newCharacter('t'), 'agility', 1)
     c = setTrait(c, 'strength', 1)
     c = setTrait(c, 'finesse', 1)
-    expect(Object.values(c.traits).filter((v) => v === 1)).toHaveLength(2)
+    expect(Object.values(c.traits).filter(v => v === 1)).toHaveLength(2)
     expect(c.traits.finesse).toBe(1)
   })
 })
@@ -75,7 +75,7 @@ describe('choices', () => {
     const c = setPrimary(build({ secondary: 'small-dagger' }), 'katana')
     expect(c.secondary).toBeNull()
     expect(setPrimary(build({ secondary: 'small-dagger' }), 'dagger').secondary).toBe(
-      'small-dagger',
+      'small-dagger'
     )
   })
 
@@ -96,7 +96,7 @@ describe('derive', () => {
   test('gear features are read for their flat bonuses', () => {
     expect(gearMods({ name: 'Barrier', text: '+2 to Armor Score; −1 to Evasion' })).toEqual([
       { target: 'armor', value: 2, label: 'Barrier' },
-      { target: 'evasion', value: -1, label: 'Barrier' },
+      { target: 'evasion', value: -1, label: 'Barrier' }
     ])
     expect(gearMods({ name: 'Paired', text: '+2 to primary weapon damage to targets' })).toEqual([])
   })
@@ -108,12 +108,12 @@ describe('derive', () => {
 
   test('a rogue in gambeson with the Simiah second feature', () => {
     const d = derive(
-      build({ class: 'rogue', ancestry: 'elf', ancestry2: 'simiah', armor: 'gambeson-armor' }),
+      build({ class: 'rogue', ancestry: 'elf', ancestry2: 'simiah', armor: 'gambeson-armor' })
     )
     expect(d.evasion?.value).toBe(14)
     expect(explain(d.evasion ?? { value: 0, parts: [] })).toBe('12 Rogue, +1 Nimble, +1 Flexible')
     expect(d.ancestryName).toBe('Elf / Simiah')
-    expect(d.ancestryFeatures.map((f) => f.name)).toEqual(['Quick Reactions', 'Nimble'])
+    expect(d.ancestryFeatures.map(f => f.name)).toEqual(['Quick Reactions', 'Nimble'])
     expect([d.major.value, d.severe.value, d.armorScore.value]).toEqual([6, 12, 3])
     expect([d.hp?.value, d.stress.value]).toEqual([6, 6])
   })
@@ -136,8 +136,8 @@ describe('derive', () => {
         ancestry: 'earthkin',
         armor: 'chainmail-armor',
         primary: 'broadsword',
-        secondary: 'tower-shield',
-      }),
+        secondary: 'tower-shield'
+      })
     )
     // Chainmail 7/15 +1 level +1 Unwavering +1 Stoneskin; score 4 +1 Stoneskin +2 Barrier
     expect([d.major.value, d.severe.value, d.armorScore.value]).toEqual([10, 18, 7])
@@ -147,10 +147,10 @@ describe('derive', () => {
 
   test('extra slots: Giant, Human, Vengeance, School of War', () => {
     expect(
-      derive(build({ class: 'wizard', subclass: 'school-of-war', ancestry: 'giant' })).hp?.value,
+      derive(build({ class: 'wizard', subclass: 'school-of-war', ancestry: 'giant' })).hp?.value
     ).toBe(7)
     expect(
-      derive(build({ class: 'guardian', subclass: 'vengeance', ancestry: 'human' })).stress.value,
+      derive(build({ class: 'guardian', subclass: 'vengeance', ancestry: 'human' })).stress.value
     ).toBe(8)
   })
 
@@ -188,15 +188,15 @@ const hero = (): Character =>
     armor: 'chainmail-armor',
     traits: { agility: 1, strength: 2, finesse: -1, instinct: 0, presence: 1, knowledge: 0 },
     experiences: ['Bodyguard', 'Hold the Line'],
-    cards: ['bare-bones', 'whirlwind'],
+    cards: ['bare-bones', 'whirlwind']
   })
 const level2: LevelUp = {
   experience: 'Siege Veteran',
   advancements: [
     { kind: 'traits', tier: 2, traits: ['strength', 'agility'] },
-    { kind: 'hp', tier: 2 },
+    { kind: 'hp', tier: 2 }
   ],
-  card: 'forceful-push',
+  card: 'forceful-push'
 }
 
 describe('levelling up', () => {
@@ -204,7 +204,7 @@ describe('levelling up', () => {
     expect(levelUpProblems(hero(), emptyLevelUp())).toEqual([
       'Name your new Experience',
       'Choose two advancements',
-      'Pick this level’s domain card',
+      'Pick this level’s domain card'
     ])
     expect(levelUpProblems(hero(), level2)).toEqual([])
     expect(applyLevelUp(hero(), emptyLevelUp()).levels).toHaveLength(0)
@@ -219,8 +219,8 @@ describe('levelling up', () => {
     expect(d.hp?.value).toBe((before.hp?.value ?? 0) + 1)
     expect(d.traits.strength?.value).toBe(3)
     expect(d.markedTraits).toEqual(['strength', 'agility'])
-    expect(d.experiences.map((e) => e.name)).toContain('Siege Veteran')
-    expect(d.loadout.map((k) => k.slug)).toContain('forceful-push')
+    expect(d.experiences.map(e => e.name)).toContain('Siege Veteran')
+    expect(d.loadout.map(k => k.slug)).toContain('forceful-push')
   })
 
   test('raised traits stay locked until the next tier', () => {
@@ -228,7 +228,7 @@ describe('levelling up', () => {
     expect(lockedTraits(c, emptyLevelUp())).toEqual(['strength', 'agility'])
     const l4 = {
       ...c,
-      levels: [...c.levels, { advancements: [], card: null }, { advancements: [], card: null }],
+      levels: [...c.levels, { advancements: [], card: null }, { advancements: [], card: null }]
     }
     // gaining level 5 enters tier 3, which clears the marks
     expect(lockedTraits(l4, emptyLevelUp())).toEqual([])
@@ -237,43 +237,43 @@ describe('levelling up', () => {
   test('slots run out per tier, and tier 3 options open at level 5', () => {
     const c = applyLevelUp(hero(), level2)
     const at3 = advancementOptions(c, emptyLevelUp())
-    expect(at3.every((o) => o.tier === 2)).toBe(true)
-    expect(at3.find((o) => o.kind === 'hp')).toMatchObject({ used: 1, slots: 2 })
-    expect(at3.some((o) => o.kind === 'proficiency')).toBe(false)
+    expect(at3.every(o => o.tier === 2)).toBe(true)
+    expect(at3.find(o => o.kind === 'hp')).toMatchObject({ used: 1, slots: 2 })
+    expect(at3.some(o => o.kind === 'proficiency')).toBe(false)
     const l4 = {
       ...c,
-      levels: [...c.levels, { advancements: [], card: null }, { advancements: [], card: null }],
+      levels: [...c.levels, { advancements: [], card: null }, { advancements: [], card: null }]
     }
     const at5 = advancementOptions(l4, emptyLevelUp())
-    expect(at5.filter((o) => o.kind === 'proficiency').map((o) => o.tier)).toEqual([3])
+    expect(at5.filter(o => o.kind === 'proficiency').map(o => o.tier)).toEqual([3])
     const one: LevelUp = { advancements: [{ kind: 'hp', tier: 3 }], card: null }
-    expect(advancementOptions(l4, one).find((o) => o.kind === 'proficiency')?.blocked).toBe(
-      'Needs both picks',
+    expect(advancementOptions(l4, one).find(o => o.kind === 'proficiency')?.blocked).toBe(
+      'Needs both picks'
     )
   })
 
   test('the card pool is the class’s domains at the new level or lower, minus cards held', () => {
     const pool = cardPool(hero(), emptyLevelUp())
-    expect(pool.every((k) => ['valor', 'blade'].includes(k.domain) && k.level <= 2)).toBe(true)
-    expect(pool.some((k) => k.slug === 'bare-bones')).toBe(false)
+    expect(pool.every(k => ['valor', 'blade'].includes(k.domain) && k.level <= 2)).toBe(true)
+    expect(pool.some(k => k.slug === 'bare-bones')).toBe(false)
   })
 
   test('a subclass upgrade adds the next card, and a level can be undone', () => {
     const c = applyLevelUp(hero(), level2)
     const l4 = {
       ...c,
-      levels: [...c.levels, { advancements: [], card: null }, { advancements: [], card: null }],
+      levels: [...c.levels, { advancements: [], card: null }, { advancements: [], card: null }]
     }
     const l5 = applyLevelUp(l4, {
       experience: 'Shield Wall',
       advancements: [
         { kind: 'subclass', tier: 3 },
-        { kind: 'evasion', tier: 3 },
+        { kind: 'evasion', tier: 3 }
       ],
-      card: 'armorer',
+      card: 'armorer'
     })
     const d = derive(l5)
-    expect(d.subclassCards.map((s) => s.stage)).toEqual(['Foundation', 'Specialization'])
+    expect(d.subclassCards.map(s => s.stage)).toEqual(['Foundation', 'Specialization'])
     expect([d.level, d.proficiency]).toEqual([5, 3])
     expect(d.markedTraits).toEqual([])
     expect(derive(undoLevel(l5)).level).toBe(4)
@@ -289,49 +289,49 @@ describe('levelling up', () => {
 describe('gear wording and draft checks', () => {
   test('gear wording: Severe-only, bare "+1 Evasion" and all-traits features are applied', () => {
     expect(
-      gearMods({ name: 'Brave', text: '−1 to Evasion; +3 to Severe damage threshold' }),
+      gearMods({ name: 'Brave', text: '−1 to Evasion; +3 to Severe damage threshold' })
     ).toEqual([
       { target: 'evasion', value: -1, label: 'Brave' },
-      { target: 'severe', value: 3, label: 'Brave' },
+      { target: 'severe', value: 3, label: 'Brave' }
     ])
     expect(
-      gearMods({ name: 'Flexible', text: '+1 Evasion; you can walk on walls.' })[0]?.target,
+      gearMods({ name: 'Flexible', text: '+1 Evasion; you can walk on walls.' })[0]?.target
     ).toBe('evasion')
     expect(
-      gearMods({ name: 'Difficult', text: '−1 to all character traits and Evasion' }),
+      gearMods({ name: 'Difficult', text: '−1 to all character traits and Evasion' })
     ).toHaveLength(7)
     expect(gearMods({ name: 'Protective', text: '+1 to your Armor Score' })[0]?.target).toBe(
-      'armor',
+      'armor'
     )
     expect(
-      gearMods({ name: 'x', text: 'You gain a −1 penalty to attack rolls for each step.' }),
+      gearMods({ name: 'x', text: 'You gain a −1 penalty to attack rolls for each step.' })
     ).toEqual([])
   })
 
   test('a draft cannot name one card twice, or hang a card on another advancement', () => {
     const c = applyLevelUp(hero(), level2)
-    const pool = cardPool(c, emptyLevelUp()).map((k) => k.slug)
+    const pool = cardPool(c, emptyLevelUp()).map(k => k.slug)
     const twice: LevelUp = {
       advancements: [
         { kind: 'card', tier: 2, card: pool[0] },
-        { kind: 'hp', tier: 2 },
+        { kind: 'hp', tier: 2 }
       ],
-      card: pool[0] ?? null,
+      card: pool[0] ?? null
     }
     expect(levelUpProblems(c, twice)).toContain('The same domain card is chosen twice')
     const smuggled: LevelUp = {
       advancements: [
         { kind: 'hp', tier: 2, card: 'adjust-reality' },
-        { kind: 'stress', tier: 2 },
+        { kind: 'stress', tier: 2 }
       ],
-      card: pool[0] ?? null,
+      card: pool[0] ?? null
     }
     expect(levelUpProblems(c, smuggled)).toContain('An advancement is not open at this level')
   })
 })
 
 const level1 = (domain: string) =>
-  DOMAIN_CARDS.find((k) => k.domain === domain && k.level === 1)?.slug ?? ''
+  DOMAIN_CARDS.find(k => k.domain === domain && k.level === 1)?.slug ?? ''
 
 describe('changing class', () => {
   test('a card stays when the new class shares its domain', () => {
@@ -386,8 +386,8 @@ describe('suggested traits', () => {
   })
 
   test('the primary weapon outranks the secondary', () => {
-    const primary = WEAPONS.find((w) => w.slot === 'primary' && w.trait === 'strength')
-    const secondary = WEAPONS.find((w) => w.slot === 'secondary' && w.trait === 'agility')
+    const primary = WEAPONS.find(w => w.slot === 'primary' && w.trait === 'strength')
+    const secondary = WEAPONS.find(w => w.slot === 'secondary' && w.trait === 'agility')
     if (!primary || !secondary) throw new Error('weapons missing')
     const s = suggestTraits(build({ primary: primary.slug, secondary: secondary.slug }))
     expect(s.traits.strength).toBe(2)
@@ -411,7 +411,7 @@ describe('transformations', () => {
   test('the sheet holds the card taken, with its SRD page', () => {
     const d = derive(build({ transformation: 'vampire' }))
     expect(d.transformation?.name).toBe('Vampire')
-    expect(d.transformation?.features.map((f) => f.name)).toEqual(['Fangs', 'Feed'])
+    expect(d.transformation?.features.map(f => f.name)).toEqual(['Fangs', 'Feed'])
     expect(d.transformation?.source.page).toBe(45)
   })
 
@@ -434,9 +434,9 @@ describe('transformations', () => {
   })
 
   test('Reanimated starts the loadout at one card; the rest go to the vault', () => {
-    const cards = DOMAIN_CARDS.filter((k) => k.domain === 'midnight' && k.level === 1)
+    const cards = DOMAIN_CARDS.filter(k => k.domain === 'midnight' && k.level === 1)
       .slice(0, 2)
-      .map((k) => k.slug)
+      .map(k => k.slug)
     const c = clampPlay(setTransformation(build({ class: 'rogue', cards }), 'reanimated'))
     expect(c.play.loadoutMax).toBe(1)
     const d = derive(c)
@@ -448,11 +448,11 @@ describe('transformations', () => {
 
   test('a Shapeshifter keeps one ancestry feature, and only its bonus counts', () => {
     const base = build({ class: 'rogue', ancestry: 'simiah' })
-    const nimbleFirst = derive(base).ancestryFeatures.map((f) => f.name)
+    const nimbleFirst = derive(base).ancestryFeatures.map(f => f.name)
     const c = setTransformation(base, 'shapeshifter')
     const nimble = nimbleFirst.indexOf('Nimble')
     const kept = derive({ ...c, skinDeep: nimble })
-    expect(kept.ancestryFeatures.map((f) => f.name)).toEqual(['Nimble'])
+    expect(kept.ancestryFeatures.map(f => f.name)).toEqual(['Nimble'])
     expect(kept.skinDeepAside?.index).toBe(1 - nimble)
     const without = derive({ ...c, skinDeep: 1 - nimble })
     expect((kept.evasion?.value ?? 0) - (without.evasion?.value ?? 0)).toBe(1)
@@ -462,7 +462,7 @@ describe('transformations', () => {
     const base = build({
       class: 'rogue',
       primary: 'dagger',
-      traits: { ...build({}).traits, agility: 2 },
+      traits: { ...build({}).traits, agility: 2 }
     })
     const plain = derive(base)
     const god = derive({ ...base, transformation: 'demigod' })
@@ -491,11 +491,11 @@ describe('custom items', () => {
     const old = newCharacter('t')
     const saved = {
       ...old,
-      play: { ...old.play, inventory: ['Rope', '', { name: 'Torch', qty: 4 }] },
+      play: { ...old.play, inventory: ['Rope', '', { name: 'Torch', qty: 4 }] }
     }
     expect(upgrade(saved as unknown as Character).play.inventory).toEqual([
       { name: 'Rope', note: '', qty: 1 },
-      { name: 'Torch', note: '', qty: 4 },
+      { name: 'Torch', note: '', qty: 4 }
     ])
   })
 })
@@ -531,20 +531,20 @@ describe('Combo Die (Brawler)', () => {
     expect(derive(brawler).comboDie).toBe('d4')
     const combo = { kind: 'combo' as const, tier: 2 }
     const evasion = { kind: 'evasion' as const, tier: 2 }
-    expect(advancementOptions(brawler, emptyLevelUp()).some((o) => o.kind === 'combo')).toBe(true)
+    expect(advancementOptions(brawler, emptyLevelUp()).some(o => o.kind === 'combo')).toBe(true)
     const wizard = setClass(newCharacter('w'), 'wizard')
-    expect(advancementOptions(wizard, emptyLevelUp()).some((o) => o.kind === 'combo')).toBe(false)
+    expect(advancementOptions(wizard, emptyLevelUp()).some(o => o.kind === 'combo')).toBe(false)
     expect(
-      levelUpProblems(wizard, { advancements: [combo, evasion], card: null, experience: 'x' }),
+      levelUpProblems(wizard, { advancements: [combo, evasion], card: null, experience: 'x' })
     ).toContain('An advancement is not open at this level')
     const leveled = {
       ...brawler,
-      levels: [{ experience: 'x', advancements: [combo, evasion], card: null }],
+      levels: [{ experience: 'x', advancements: [combo, evasion], card: null }]
     }
     expect(derive(leveled).comboDie).toBe('d6')
-    expect(
-      advancementOptions(leveled, emptyLevelUp()).find((o) => o.kind === 'combo')?.blocked,
-    ).toBe('No slots left')
+    expect(advancementOptions(leveled, emptyLevelUp()).find(o => o.kind === 'combo')?.blocked).toBe(
+      'No slots left'
+    )
   })
 })
 
@@ -553,13 +553,13 @@ describe('scars and Shadow-Touched', () => {
     id: 'g',
     table: null,
     name: 'Umbra',
-    rules: { on, homebrew: [] },
+    rules: { on, homebrew: [] }
   })
   const base = newCharacter('t')
   const scarred = (n: number, extra: Partial<Character['play']> = {}) => ({
     ...base.play,
     scars: Array.from({ length: n }, () => ''),
-    ...extra,
+    ...extra
   })
 
   test('each scar crosses out a Hope slot, and Hope above it is cleared', () => {
@@ -578,7 +578,7 @@ describe('scars and Shadow-Touched', () => {
       class: 'guardian',
       primary: 'broadsword',
       play,
-      campaign: grimdark(['grimdark.shadow-pcs']),
+      campaign: grimdark(['grimdark.shadow-pcs'])
     })
     expect(dmg(on)).toBe(addFlat(plain ?? '', 2))
     expect(derive(on).shadowBonus).toBe(2)
@@ -599,7 +599,7 @@ describe('what the character carries', () => {
     derive({
       ...newCharacter('t'),
       traits: { agility: 2, strength: 1, finesse: 1, instinct: 0, presence: 0, knowledge: -1 },
-      play: { ...newCharacter('t').play, inventory },
+      play: { ...newCharacter('t').play, inventory }
     }).traits
 
   test('a trait relic adds +1, and only one relic counts (SRD p.76)', () => {
@@ -611,7 +611,7 @@ describe('what the character carries', () => {
   test('a homebrew item whose note is a lasting trait bonus counts', () => {
     const t = carrying(
       item('Principia Coleoptera', 'You gain a +1 bonus to your Knowledge.'),
-      item('Lantern', 'You gain a +1 bonus to your Agility until your next rest.'),
+      item('Lantern', 'You gain a +1 bonus to your Agility until your next rest.')
     )
     expect(t.knowledge?.value).toBe(0)
     expect(t.knowledge?.parts).toContainEqual({ label: 'Principia Coleoptera', value: 1 })

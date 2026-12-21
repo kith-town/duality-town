@@ -18,13 +18,13 @@ import { embedSnippet, isEmbeddable, oembedPath } from '../../../og/embed'
 import { clip, ogPath, previewOf } from '../../../og/preview'
 
 export function getStaticPaths() {
-  return EDITION_SEGMENTS.flatMap((edition) =>
+  return EDITION_SEGMENTS.flatMap(edition =>
     SECTIONS.flatMap(({ collection }) =>
-      all(collection).map((entity) => ({
+      all(collection).map(entity => ({
         params: { edition, collection, slug: entity.slug },
-        props: { collection, slug: entity.slug },
-      })),
-    ),
+        props: { collection, slug: entity.slug }
+      }))
+    )
   )
 }
 
@@ -48,21 +48,21 @@ const loot = is('items') ?? is('consumables')
 const stat = is('adversaries') ?? is('environments')
 
 const parentClass = sub ? bySlug('classes', sub.class) : undefined
-const subclasses = cls ? cls.subclasses.map((s) => bySlug('subclasses', s)).filter((s) => !!s) : []
-const domainCards = domain ? all('domain-cards').filter((c) => c.domain === domain.slug) : []
-const domainClasses = domain ? all('classes').filter((c) => c.domains.includes(domain.slug)) : []
+const subclasses = cls ? cls.subclasses.map(s => bySlug('subclasses', s)).filter(s => !!s) : []
+const domainCards = domain ? all('domain-cards').filter(c => c.domain === domain.slug) : []
+const domainClasses = domain ? all('classes').filter(c => c.domains.includes(domain.slug)) : []
 const variants =
-  collection === 'ancestries' ? all('ancestries').filter((a) => a.variantOf === slug) : []
+  collection === 'ancestries' ? all('ancestries').filter(a => a.variantOf === slug) : []
 const description = clip(previewOf(collection, entity).body, 155) || undefined
 /* The side rail: more entries like this one, a short walk from it. */
 type Near = { slug: string; name: string }
 const byName = (items: Near[]) => [...items].sort((a, b) => a.name.localeCompare(b.name))
 const around = (items: Near[], size = 6): Near[] => {
-  const i = items.findIndex((e) => e.slug === slug)
+  const i = items.findIndex(e => e.slug === slug)
   const start = Math.max(0, Math.min(i - Math.floor(size / 2), items.length - size - 1))
   return items
     .slice(start, start + size + 1)
-    .filter((e) => e.slug !== slug)
+    .filter(e => e.slug !== slug)
     .slice(0, size)
 }
 const lower = section.title.toLowerCase()
@@ -71,14 +71,14 @@ const related:
   | undefined = sub
   ? {
       title: `More ${parentClass?.name ?? ''} subclasses`,
-      items: all('subclasses').filter((s) => s.class === sub.class && s.slug !== slug),
-      more: { href: ref('classes', sub.class), label: `The ${parentClass?.name ?? ''} class` },
+      items: all('subclasses').filter(s => s.class === sub.class && s.slug !== slug),
+      more: { href: ref('classes', sub.class), label: `The ${parentClass?.name ?? ''} class` }
     }
   : card
     ? {
         title: `More ${cap(card.domain)} cards`,
-        items: around(all('domain-cards').filter((c) => c.domain === card.domain)),
-        more: { href: ref('domains', card.domain), label: `Every ${cap(card.domain)} card` },
+        items: around(all('domain-cards').filter(c => c.domain === card.domain)),
+        more: { href: ref('domains', card.domain), label: `Every ${cap(card.domain)} card` }
       }
     : stat
       ? {
@@ -86,36 +86,34 @@ const related:
           items: around(
             byName(
               (all(collection) as { slug: string; name: string; tier: number }[]).filter(
-                (e) => e.tier === stat.tier,
-              ),
-            ),
-          ),
+                e => e.tier === stat.tier
+              )
+            )
+          )
         }
       : weapon
         ? {
             title: `More tier ${weapon.tier} ${weapon.slot} weapons`,
             items: around(
-              byName(
-                all('weapons').filter((w) => w.tier === weapon.tier && w.slot === weapon.slot),
-              ),
-            ),
+              byName(all('weapons').filter(w => w.tier === weapon.tier && w.slot === weapon.slot))
+            )
           }
         : armor
           ? {
               title: `More tier ${armor.tier} armor`,
-              items: around(byName(all('armor').filter((a) => a.tier === armor.tier))),
+              items: around(byName(all('armor').filter(a => a.tier === armor.tier)))
             }
           : beast
             ? {
                 title: `More tier ${beast.tier} beastforms`,
-                items: around(byName(all('beastforms').filter((b) => b.tier === beast.tier))),
+                items: around(byName(all('beastforms').filter(b => b.tier === beast.tier)))
               }
             : loot || heritage
               ? {
                   title: `More ${lower}`,
                   items: around(
-                    heritage ? byName(all(collection) as Near[]) : (all(collection) as Near[]),
-                  ),
+                    heritage ? byName(all(collection) as Near[]) : (all(collection) as Near[])
+                  )
                 }
               : undefined
 if (related && !related.more) related.more = { href: ref(collection), label: `All ${lower}` }

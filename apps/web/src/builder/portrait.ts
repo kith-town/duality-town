@@ -59,7 +59,7 @@ export async function shrink(file: Blob, edge: number, quality = QUALITY): Promi
   context.drawImage(bitmap, 0, 0, width, height)
   bitmap.close()
   const encode = (type: string) =>
-    new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality))
+    new Promise<Blob | null>(resolve => canvas.toBlob(resolve, type, quality))
   const webp = await encode('image/webp')
   if (webp?.type === 'image/webp') return webp
   const jpeg = await encode('image/jpeg')
@@ -82,7 +82,7 @@ function writeLocal(id: string, dataUrl: string) {
     localStorage.setItem(LOCAL_PREFIX + id, dataUrl)
   } catch {
     throw new PortraitRefused(
-      'This browser has no room left for the picture. Sign in to keep artwork in your account.',
+      'This browser has no room left for the picture. Sign in to keep artwork in your account.'
     )
   }
 }
@@ -116,7 +116,7 @@ export async function upload(blob: Blob): Promise<string> {
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'content-type': blob.type },
-      body: blob,
+      body: blob
     })
   } catch {
     throw new Unavailable()
@@ -165,7 +165,7 @@ export function blobOf(dataUrl: string): Blob {
   const body = dataUrl.slice(comma + 1)
   const type = head.replace(/;base64$/, '')
   if (!head.endsWith(';base64')) return new Blob([decodeURIComponent(body)], { type })
-  const bytes = Uint8Array.from(atob(body), (ch) => ch.charCodeAt(0))
+  const bytes = Uint8Array.from(atob(body), ch => ch.charCodeAt(0))
   return new Blob([bytes], { type })
 }
 

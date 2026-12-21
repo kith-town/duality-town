@@ -48,7 +48,7 @@ const SHAPES: Record<MarkKind, ReactNode> = {
       <path d="M2.5 9.500a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5V17h-15Z" />
       <path d="M2.5 10.500h15M10 9v3.2" fill="none" />
     </>
-  ),
+  )
 }
 
 /**
@@ -60,7 +60,7 @@ export function Calc({
   total,
   end,
   className,
-  children,
+  children
 }: {
   lines: string[]
   total?: string | number
@@ -75,7 +75,7 @@ export function Calc({
     <span className={`calc${end ? ' end' : ''}${className ? ` ${className}` : ''}`} tabIndex={0}>
       {children}
       <span className="calc-tip" role="tooltip">
-        {lines.map((l) => (
+        {lines.map(l => (
           <span key={l}>{l}</span>
         ))}
         {total !== undefined && <b>= {total}</b>}
@@ -106,7 +106,7 @@ export function Track({
   label,
   value,
   max,
-  onChange,
+  onChange
 }: {
   kind: MarkKind
   label: string
@@ -118,7 +118,7 @@ export function Track({
   if (!onChange)
     return (
       <span className="track" role="img" aria-label={`${label}: ${value} of ${max}`}>
-        {slots.map((i) => (
+        {slots.map(i => (
           <Mark key={i} kind={kind} on={i < value} />
         ))}
       </span>
@@ -126,7 +126,7 @@ export function Track({
   return (
     // biome-ignore lint/a11y/useSemanticElements: a fieldset cannot sit inline in a stat cell
     <span className="track" role="group" aria-label={`${label}: ${value} of ${max}`}>
-      {slots.map((i) => (
+      {slots.map(i => (
         <Button native key={i}>
           <button
             type="button"
@@ -150,7 +150,7 @@ export function Shield({
   signed: withSign,
   className,
   end,
-  children,
+  children
 }: {
   label: ReactNode
   stat: Stat | null
@@ -180,7 +180,7 @@ export function DomainIcon({ domain }: { domain: string }) {
       style={
         {
           '--icon': `url(/domains/${domain}.png)`,
-          '--domain': `var(--domain-${domain})`,
+          '--domain': `var(--domain-${domain})`
         } as React.CSSProperties
       }
     />
@@ -212,7 +212,7 @@ const GLYPHS = {
   community: <path d="M2.5 10 10 3.2 17.5 10v7.300h-5v-4.600h-5v4.600h-5Z" />,
   experience: <path d="M5 2.500h10v15.200l-5-3.900-5 3.900Z" />,
   hope: <path d="M10 1.800 18.200 10 10 18.200 1.800 10Z" />,
-  transformation: <path d="M12.5 2.200a8 8 0 1 0 5.300 13.600A6.400 6.400 0 0 1 12.500 2.200Z" />,
+  transformation: <path d="M12.5 2.200a8 8 0 1 0 5.300 13.600A6.400 6.400 0 0 1 12.500 2.200Z" />
 } as const
 
 /**
@@ -242,7 +242,7 @@ export function PlayCard({
   note,
   foot,
   className,
-  children,
+  children
 }: {
   /** A CSS colour: a domain's, or the kind's own. */
   color: string
@@ -284,7 +284,7 @@ export function PlayCard({
             {banner.value}
           </span>
         )}
-        {icons?.map((x) => (
+        {icons?.map(x => (
           <span
             key={x}
             className="domain-icon pcard-icon"
@@ -345,7 +345,7 @@ export function HandCard({
   shut,
   fold,
   note,
-  children,
+  children
 }: {
   card: {
     slug: string

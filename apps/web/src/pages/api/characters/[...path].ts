@@ -14,9 +14,9 @@ export const ALL: APIRoute = async ({ request }) => {
   const res = await handleCharacters(
     request,
     sql,
-    (r) => identityOf(r, sql),
+    r => identityOf(r, sql),
     Date.now(),
-    bindings.PORTRAITS,
+    bindings.PORTRAITS
   )
   return res ?? new Response('Not found', { status: 404 })
 }

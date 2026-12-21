@@ -17,7 +17,7 @@ import {
   ABANDONED_VIEW_TRANSITIONS,
   type BrowserObservabilityConfig,
   createBrowserObservability,
-  ERROR_REPORT_PATH,
+  ERROR_REPORT_PATH
 } from 'kithtown/worker/errors/browser'
 
 export { ERROR_REPORT_PATH }
@@ -33,7 +33,7 @@ export const IGNORE_ERRORS: readonly string[] = [...ABANDONED_VIEW_TRANSITIONS, 
 export const siteObservability = (config: BrowserObservabilityConfig = {}) =>
   createBrowserObservability({
     ...config,
-    ignoreErrors: [...IGNORE_ERRORS, ...(config.ignoreErrors ?? [])],
+    ignoreErrors: [...IGNORE_ERRORS, ...(config.ignoreErrors ?? [])]
   })
 
 const observability = siteObservability()

@@ -31,15 +31,15 @@ export const CLASSES = classesJson as unknown as Class[]
 export const SUBCLASSES = subclassesJson as unknown as Subclass[]
 /** Ancestries a character can take: Elemental Kin is only the heading for its four kinds. */
 export const ANCESTRIES = (ancestriesJson as unknown as Ancestry[])
-  .filter((a) => a.features.length === 2)
+  .filter(a => a.features.length === 2)
   .sort((a, b) => a.name.localeCompare(b.name))
 export const COMMUNITIES = communitiesJson as unknown as Community[]
 /** What each domain is, in the SRD's first sentence about it. */
 export const DOMAIN_GLOSS: Record<string, string> = Object.fromEntries(
-  (domainsJson as unknown as Entity<'domains'>[]).map((x) => [
+  (domainsJson as unknown as Entity<'domains'>[]).map(x => [
     x.slug,
-    x.description.match(/^.*?\.(\*\*)?(?=\s|$)/)?.[0] ?? '',
-  ]),
+    x.description.match(/^.*?\.(\*\*)?(?=\s|$)/)?.[0] ?? ''
+  ])
 )
 /** Loot and consumables (SRD p.76-81), by name and rules text. */
 export const ITEMS = itemsJson as unknown as { slug: string; name: string; text: string }[]
@@ -48,11 +48,11 @@ export const CONSUMABLES = consumablesJson as unknown as {
   name: string
   text: string
 }[]
-const consumable = (slug: string) => CONSUMABLES.find((x) => x.slug === slug)?.text ?? ''
+const consumable = (slug: string) => CONSUMABLES.find(x => x.slug === slug)?.text ?? ''
 /** What each starting potion does, in the SRD's words. */
 export const POTION_RULE = {
   health: consumable('minor-health-potion'),
-  stamina: consumable('minor-stamina-potion'),
+  stamina: consumable('minor-stamina-potion')
 }
 export const DOMAIN_CARDS = domainCardsJson as unknown as DomainCard[]
 export const WEAPONS = weaponsJson as unknown as Weapon[]
@@ -63,7 +63,7 @@ export const TRANSFORMATIONS = transformationsJson as unknown as Transformation[
 export const BEASTFORMS = beastformsJson as unknown as Beastform[]
 
 function index<T extends { slug: string }>(list: T[]): Map<string, T> {
-  return new Map(list.map((e) => [e.slug, e]))
+  return new Map(list.map(e => [e.slug, e]))
 }
 const BY = {
   classes: index(CLASSES),
@@ -74,7 +74,7 @@ const BY = {
   weapons: index(WEAPONS),
   armor: index(ARMOR),
   transformations: index(TRANSFORMATIONS),
-  beastforms: index(BEASTFORMS),
+  beastforms: index(BEASTFORMS)
 }
 
 export const find = {
@@ -86,5 +86,5 @@ export const find = {
   weapon: (slug: string | null) => (slug ? BY.weapons.get(slug) : undefined),
   armor: (slug: string | null) => (slug ? BY.armor.get(slug) : undefined),
   transformation: (slug: string | null) => (slug ? BY.transformations.get(slug) : undefined),
-  beastform: (slug: string | null) => (slug ? BY.beastforms.get(slug) : undefined),
+  beastform: (slug: string | null) => (slug ? BY.beastforms.get(slug) : undefined)
 }

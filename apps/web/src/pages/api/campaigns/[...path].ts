@@ -10,6 +10,6 @@ export const prerender = false
 
 export const ALL: APIRoute = async ({ request }) => {
   const sql = d1Sql((env as unknown as Env).SHARED)
-  const res = await handleCampaigns(request, sql, (r) => identityOf(r, sql))
+  const res = await handleCampaigns(request, sql, r => identityOf(r, sql))
   return res ?? new Response('Not found', { status: 404 })
 }

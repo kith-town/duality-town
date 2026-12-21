@@ -11,7 +11,7 @@ import { DemiplaneError, type DemiplaneImport, fromDemiplane } from './demiplane
 import { addCharacter, href, newId } from './store'
 
 function pickPdf(): Promise<File | null> {
-  return new Promise((resolve) => {
+  return new Promise(resolve => {
     const input = document.createElement('input')
     input.type = 'file'
     input.accept = 'application/pdf,.pdf'
@@ -44,7 +44,7 @@ export function DemiplaneButton({ onSaid }: { onSaid: (said: Said | null) => voi
         error:
           e instanceof DemiplaneError
             ? e.message
-            : 'This file could not be read as a PDF. Export it from Demiplane again and retry.',
+            : 'This file could not be read as a PDF. Export it from Demiplane again and retry.'
       })
     }
   }
@@ -95,7 +95,7 @@ export function DemiplaneSaid({ said, onClose }: { said: Said; onClose: () => vo
         <>
           <p>What to check:</p>
           <ul>
-            {said.done.notes.map((n) => (
+            {said.done.notes.map(n => (
               <li key={n}>{n}</li>
             ))}
           </ul>
@@ -125,7 +125,7 @@ export function Help() {
  */
 export function ImportNotes({
   c,
-  set,
+  set
 }: {
   c: Character
   set: (change: (c: Character) => Character) => void
@@ -133,7 +133,7 @@ export function ImportNotes({
   const notes = c.importNotes ?? []
   if (!notes.length) return null
   const drop = (i: number) =>
-    set((x) => {
+    set(x => {
       const left = (x.importNotes ?? []).filter((_, j) => j !== i)
       const { importNotes: _, ...rest } = x
       return left.length ? { ...x, importNotes: left } : rest

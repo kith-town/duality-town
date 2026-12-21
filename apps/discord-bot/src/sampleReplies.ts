@@ -24,7 +24,7 @@ export type SampleReply = { command: string; accent: number; blocks: SampleBlock
 const button = (b: { label: string; url?: string; primary?: boolean }): SampleButton => ({
   label: b.label,
   link: 'url' in b && b.url !== undefined,
-  primary: b.primary === true,
+  primary: b.primary === true
 })
 
 function block(b: Block): SampleBlock {
@@ -52,9 +52,9 @@ export function sampleReplies(): { roll: SampleReply; lookup: SampleReply } {
   return {
     roll: sample(
       '/duality roll modifier: 2 difficulty: 15',
-      dualityCard(roll, 'Rowan', dualityButtons(roll, '0', false)),
+      dualityCard(roll, 'Rowan', dualityButtons(roll, '0', false))
     ),
-    lookup: sample(`/duality lookup entry: ${LOOKUP_EXAMPLE}`, card),
+    lookup: sample(`/duality lookup entry: ${LOOKUP_EXAMPLE}`, card)
   }
 }
 

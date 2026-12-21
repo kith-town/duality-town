@@ -14,12 +14,12 @@ describe('GM suggestions', () => {
     const d = draftOf(c)
     expect(partsOf(c, d)).toBeNull()
     expect(partsOf(c, { ...d, marks: { ...d.marks, hp: 3 }, note: '  ' })).toEqual({
-      marks: { hp: 3 },
+      marks: { hp: 3 }
     })
     expect(partsOf(c, { ...d, conditions: ['Hidden'] })).toBeNull()
     expect(partsOf(c, { ...d, conditions: [], note: 'Out of sight no more' })).toEqual({
       conditions: [],
-      note: 'Out of sight no more',
+      note: 'Out of sight no more'
     })
   })
 
@@ -38,7 +38,7 @@ describe('GM suggestions', () => {
   test('reads in words against the sheet now', () => {
     const c = ash()
     expect(
-      linesOf({ id: 's', to: 'r', at: 1, marks: { hp: 3, stress: 2 }, conditions: [] }, c),
+      linesOf({ id: 's', to: 'r', at: 1, marks: { hp: 3, stress: 2 }, conditions: [] }, c)
     ).toEqual(['Hit Points marked: 1 → 3', 'Stress marked: 2', 'Clear every condition'])
   })
 
@@ -52,15 +52,15 @@ describe('GM suggestions', () => {
     expect(bigger).toMatchObject({ start: 8, value: 6 })
     const parts = partsOf(withTome, { ...d, projects: [{ ...bigger, roll: true }] })
     expect(parts).toEqual({
-      projects: [{ id: 'p1', name: 'Read the tome', start: 8, value: 6, roll: true }],
+      projects: [{ id: 'p1', name: 'Read the tome', start: 8, value: 6, roll: true }]
     })
     const s = { id: 's', to: 'rae', at: 1, ...parts }
     expect(changesSheet(s)).toBe(true)
     expect(linesOf(s, withTome)).toEqual([
-      'Project Read the tome: 4 of 6 left → 6 of 8, action roll to advance',
+      'Project Read the tome: 4 of 6 left → 6 of 8, action roll to advance'
     ])
     expect(applySuggestion(withTome, s).play.projects).toEqual([
-      { ...tome, start: 8, value: 6, roll: true },
+      { ...tome, start: 8, value: 6, roll: true }
     ])
   })
 })

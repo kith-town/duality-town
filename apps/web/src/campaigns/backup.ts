@@ -14,7 +14,7 @@ const LISTS = ['party', 'countdowns', 'encounters', 'npcs', 'sessions'] as const
 export function importCampaigns(
   raw: unknown,
   newId: () => string,
-  characterIds: ReadonlySet<string>,
+  characterIds: ReadonlySet<string>
 ): { items: Campaign[]; rejected: number } {
   const entries = entriesOf(raw, 'campaigns')
   const items: Campaign[] = []
@@ -22,9 +22,9 @@ export function importCampaigns(
     if (!e || typeof e !== 'object') continue
     const c = upgrade({ ...(e as Campaign), id: newId() })
     if (c.version !== 1 || typeof c.name !== 'string') continue
-    if (!LISTS.every((k) => Array.isArray(c[k]))) continue
-    const party = c.party.map((m) =>
-      m.characterId && !characterIds.has(m.characterId) ? { ...m, characterId: null } : m,
+    if (!LISTS.every(k => Array.isArray(c[k]))) continue
+    const party = c.party.map(m =>
+      m.characterId && !characterIds.has(m.characterId) ? { ...m, characterId: null } : m
     )
     items.push({ ...c, party, updatedAt: Date.now() })
   }
@@ -35,7 +35,7 @@ export function importCampaigns(
         ? entries.length === 1
           ? 'The campaign in this file could not be read.'
           : `None of the ${entries.length} campaigns in this file could be read.`
-        : 'This file has no campaigns in it.',
+        : 'This file has no campaigns in it.'
     )
   return { items, rejected }
 }

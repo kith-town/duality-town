@@ -21,7 +21,7 @@ export type KithLinkedTable = {
 export async function tableFor(
   sql: Sql,
   kithCampaignId: string,
-  gm?: string,
+  gm?: string
 ): Promise<KithLinkedTable | null> {
   const rows = await sql.all<KithLinkedTable>(
     // The GM as the rooms and Kith name them: their Discord id, or without one their Kith account.
@@ -34,11 +34,11 @@ export async function tableFor(
        select 1 from campaigns c where c.account_id = t.owner_id and c.id = t.campaign_id
          and c.deleted_at is not null)
      order by t.created_at desc, t.id desc`,
-    kithCampaignId,
+    kithCampaignId
   )
-  const owner = gm ?? rows.find((r) => r.gm !== null)?.gm
+  const owner = gm ?? rows.find(r => r.gm !== null)?.gm
   // Of the GM's own tables linked to it, the one made first, as `provision` answers Kith.
-  return [...rows].reverse().find((r) => r.gm !== null && r.gm === owner) ?? null
+  return [...rows].reverse().find(r => r.gm !== null && r.gm === owner) ?? null
 }
 
 /** Kith's answer to a seat at `kithCampaignId`, kept (`kith_seat_asks`): seated, or refused. */
@@ -47,7 +47,7 @@ export function keepSeatAnswer(
   tableId: string,
   accountId: string,
   kithCampaignId: string,
-  now = Date.now(),
+  now = Date.now()
 ): Promise<void> {
   return sql.run(
     `insert into kith_seat_asks (table_id, account_id, kith_campaign_id, answered_at)
@@ -56,6 +56,6 @@ export function keepSeatAnswer(
     tableId,
     accountId,
     kithCampaignId,
-    now,
+    now
   )
 }

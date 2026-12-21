@@ -16,10 +16,10 @@ import { refreshed } from './rests'
 /** Who gives this character a Hope at the start of a session: names, one per Luckbringer. */
 export function luckbringers(c: Character, d: Derived, allies: Ally[]): string[] {
   return [
-    ...(heldFeatures(d).some((f) => f.name === 'Luckbringer') ? [c.name || 'You'] : []),
+    ...(heldFeatures(d).some(f => f.name === 'Luckbringer') ? [c.name || 'You'] : []),
     ...giftsFrom(allies)
-      .filter((g) => g.rule.name === 'Luckbringer')
-      .map((g) => g.ally.c.name || g.ally.player),
+      .filter(g => g.rule.name === 'Luckbringer')
+      .map(g => g.ally.c.name || g.ally.player)
   ]
 }
 
@@ -28,7 +28,7 @@ export function newSession(c: Character, d: Derived, allies: Ally[]): Partial<Pl
   const luck = luckbringers(c, d, allies)
   return {
     used: refreshed(c.play.used ?? [], 'session'),
-    hope: Math.min(d.hopeMax, c.play.hope + luck.length),
+    hope: Math.min(d.hopeMax, c.play.hope + luck.length)
   }
 }
 
@@ -41,7 +41,7 @@ export function catchSession(
   d: Derived,
   table: string,
   n: number,
-  allies: Ally[],
+  allies: Ally[]
 ): Character | null {
   const seen = c.play.sessions?.[table]
   if (seen !== undefined && seen >= n) return null

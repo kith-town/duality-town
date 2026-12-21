@@ -26,7 +26,7 @@ export const SITE_PREVIEW: Preview = {
   kicker: 'Daggerheart™ Compatible',
   title: 'Duality.town',
   body: 'An unofficial rules reference, character builder and campaign tools, built on the Daggerheart System Reference Document 2.0.',
-  stats: [],
+  stats: []
 }
 
 /**
@@ -37,7 +37,7 @@ export const INVITE_PREVIEW: Preview = {
   kicker: 'Campaign invite',
   title: 'Join the campaign',
   body: 'Your GM invited you to play. Sign in, bring a character from the Builder, and follow the party, Fear and countdowns as they change.',
-  stats: [],
+  stats: []
 }
 
 /** A character's link with no artwork (`src/server/characterPage.ts`): one per class, drawn at build. */
@@ -47,14 +47,14 @@ export function characterPreview(cls?: Entity<'classes'>): Preview {
       kicker: 'Character sheet',
       title: 'A character',
       body: 'A read-only Daggerheart™ Compatible character sheet: traits, cards, Hope, Hit Points and Stress as its player marks them.',
-      stats: [],
+      stats: []
     }
   return {
     kicker: `Character sheet · ${cls.domains.map(cap).join(' & ')}`,
     title: `A ${cls.name}`,
     body: `A read-only sheet for a ${cls.name}, as its player plays it: traits, ${cls.domains.map(cap).join(' and ')} cards, Hope, Hit Points and Stress.`,
     stats: [],
-    domain: cls.domains[0],
+    domain: cls.domains[0]
   }
 }
 
@@ -63,21 +63,21 @@ export const CAMPAIGN_PREVIEW: Preview = {
   kicker: 'Campaign',
   title: 'At the table',
   body: 'A Daggerheart™ Compatible campaign on Duality.town: the party, Fear and countdowns, live as the GM changes them.',
-  stats: [],
+  stats: []
 }
 
 /** A collection's list page. */
 export function listPreview(
   section: { title: string; blurb: string },
   count: number,
-  domain?: string,
+  domain?: string
 ): Preview {
   return {
     kicker: 'SRD 2.0 · Reference',
     title: section.title,
     body: `${section.blurb}. Every entry in the Daggerheart System Reference Document 2.0, searchable and linkable.`,
     stats: [{ label: 'Entries', value: String(count) }],
-    ...(domain ? { domain } : {}),
+    ...(domain ? { domain } : {})
   }
 }
 
@@ -87,7 +87,7 @@ export function changelogPreview(from: string, to: string, changed: number): Pre
     kicker: 'Changelog',
     title: `SRD ${from} to ${to}`,
     body: `Every entry that changed between SRD ${from} and SRD ${to}, field by field.`,
-    stats: [{ label: 'Entries changed', value: String(changed) }],
+    stats: [{ label: 'Entries changed', value: String(changed) }]
   }
 }
 
@@ -97,92 +97,92 @@ export const PAGE_PREVIEWS = {
     kicker: 'Daggerheart™ Compatible',
     title: 'Rules reference and character builder',
     body: 'The whole Daggerheart System Reference Document 2.0, searchable, with a character builder, live campaigns and a Discord bot.',
-    stats: [],
+    stats: []
   },
   rules: {
     kicker: 'SRD 2.0 · Rules',
     title: 'The rules',
     body: 'Every chapter of the System Reference Document 2.0, from making a character to running the game, with section links.',
-    stats: [],
+    stats: []
   },
   build: {
     kicker: 'Character builder',
     title: 'Build and play a character',
     body: 'Make a Daggerheart™ Compatible character step by step, then play from its sheet: roll the Duality Dice, mark Hope, Stress and Hit Points, rest and level up.',
-    stats: [],
+    stats: []
   },
   campaigns: {
     kicker: 'Campaigns',
     title: 'Run a campaign',
     body: 'Party, Fear, countdowns, NPCs, sessions and an encounter builder on the SRD’s Battle Points, with a live table your players join.',
-    stats: [],
+    stats: []
   },
   changelog: {
     kicker: 'Changelog',
     title: 'SRD editions and errata',
     body: 'Each SRD edition this site is built from, the official errata it folds in, and every entry the errata corrected.',
-    stats: [],
+    stats: []
   },
   bot: {
     kicker: 'Discord bot',
     title: '/duality on Discord',
     body: 'Roll the Duality Dice, roll loot, look up anything in the SRD and play from your sheet, without leaving Discord.',
-    stats: [],
+    stats: []
   },
   'bot-privacy': {
     kicker: 'Discord bot',
     title: 'Bot privacy policy',
     body: 'What the /duality bot keeps, why, and how to have it forgotten.',
-    stats: [],
+    stats: []
   },
   'bot-terms': {
     kicker: 'Discord bot',
     title: 'Bot terms of service',
     body: 'The terms for adding and using the /duality bot.',
-    stats: [],
+    stats: []
   },
   api: {
     kicker: 'Dataset API',
     title: 'The SRD as JSON',
     body: 'Every SRD collection as static, versioned JSON with a JSON Schema for each: the same data the site renders.',
-    stats: [],
+    stats: []
   },
   downloads: {
     kicker: 'Downloads',
     title: 'Official downloads',
     body: 'Free official PDFs for printing: the SRD, character sheets, cards and more, on daggerheart.com.',
-    stats: [],
+    stats: []
   },
   about: {
     kicker: 'About',
     title: 'About Duality.town',
     body: 'An unofficial, Daggerheart™ Compatible rules reference built on the SRD 2.0, and who made it.',
-    stats: [],
+    stats: []
   },
   license: {
     kicker: 'License',
     title: 'License and credits',
     body: 'Duality.town reproduces Public Game Content from the Daggerheart SRD 2.0 under the Darrington Press Community Gaming License.',
-    stats: [],
+    stats: []
   },
   privacy: {
     kicker: 'Privacy',
     title: 'Privacy',
     body: 'What Duality.town keeps when you sign in, what it never collects, and how to delete it.',
-    stats: [],
+    stats: []
   },
   'not-found': {
     kicker: 'Duality.town',
     title: 'Page not found',
     body: 'There is no page at this address. Search the SRD, or start from the reference.',
-    stats: [],
+    stats: []
   },
   offline: {
     kicker: 'Duality.town',
     title: 'You’re offline',
     body: 'The pages you have opened before still work offline. Reconnect for the rest.',
-    stats: [],
-  },
+    stats: []
+  }
 } satisfies Record<string, Preview>
 
 export type PageName = keyof typeof PAGE_PREVIEWS
@@ -213,7 +213,7 @@ const PAGE_AT: Record<string, PageName> = {
   license: 'license',
   privacy: 'privacy',
   '404': 'not-found',
-  offline: 'offline',
+  offline: 'offline'
 }
 
 /**
@@ -228,7 +228,7 @@ export function pageOgPath(pathname: string): string {
     .replace(/^\d+\.\d+[a-z0-9.]*(?:\/|$)/, '')
   const page = PAGE_AT[path]
   if (page) return ogPath('page', page)
-  if (SECTIONS.some((s) => s.collection === path)) return ogPath('list', path)
+  if (SECTIONS.some(s => s.collection === path)) return ogPath('list', path)
   const pair = /^changelog\/([0-9][\w.]*-to-[0-9][\w.]*)$/.exec(path)
   if (pair) return ogPath('changelog', pair[1] as string)
   return ogPath('site')
@@ -238,7 +238,7 @@ export function pageOgPath(pathname: string): string {
 export function plain(md: string): string {
   return md
     .split('\n')
-    .filter((line) => !/^\s*(\||#{1,6}\s)/.test(line))
+    .filter(line => !/^\s*(\||#{1,6}\s)/.test(line))
     .join(' ')
     .replace(/<[^>]+>/g, '')
     .replace(/[*_]+/g, '')
@@ -262,12 +262,12 @@ export function previewOf(kind: PreviewKind, entity: unknown): Preview {
   const e = entity as { name: string }
   const is = <C extends CollectionName>(c: C) => (kind === c ? (entity as Entity<C>) : undefined)
   const out = (
-    p: Omit<Preview, 'title' | 'body' | 'stats'> & { body: string; stats?: Preview['stats'] },
+    p: Omit<Preview, 'title' | 'body' | 'stats'> & { body: string; stats?: Preview['stats'] }
   ) => ({
     title: e.name,
     stats: [],
     ...p,
-    body: clip(plain(p.body), BODY_MAX),
+    body: clip(plain(p.body), BODY_MAX)
   })
 
   if (kind === 'rules') {
@@ -280,7 +280,7 @@ export function previewOf(kind: PreviewKind, entity: unknown): Preview {
       kicker: `${cap(card.domain)} ${cap(card.type)} · Level ${card.level}`,
       body: card.text,
       stats: [{ label: 'Recall Cost', value: String(card.recallCost) }],
-      domain: card.domain,
+      domain: card.domain
     })
   const adv = is('adversaries')
   if (adv)
@@ -292,15 +292,15 @@ export function previewOf(kind: PreviewKind, entity: unknown): Preview {
         { label: 'Thresholds', value: `${th(adv.thresholds.major)}/${th(adv.thresholds.severe)}` },
         { label: 'HP', value: String(adv.hp ?? '—') },
         { label: 'Stress', value: String(adv.stress ?? '—') },
-        { label: 'ATK', value: adv.attack.modifier },
-      ],
+        { label: 'ATK', value: adv.attack.modifier }
+      ]
     })
   const env = is('environments')
   if (env)
     return out({
       kicker: `Tier ${env.tier} ${env.type} Environment`,
       body: `${env.description} Impulses: ${env.impulses}.`,
-      stats: [{ label: 'Difficulty', value: String(env.difficulty) }],
+      stats: [{ label: 'Difficulty', value: String(env.difficulty) }]
     })
   const cls = is('classes')
   if (cls)
@@ -309,14 +309,14 @@ export function previewOf(kind: PreviewKind, entity: unknown): Preview {
       body: cls.description,
       stats: [
         { label: 'Evasion', value: String(cls.startingEvasion) },
-        { label: 'Hit Points', value: String(cls.startingHitPoints) },
-      ],
+        { label: 'Hit Points', value: String(cls.startingHitPoints) }
+      ]
     })
   const sub = is('subclasses')
   if (sub)
     return out({
       kicker: `${cap(sub.class)} Subclass${sub.spellcastTrait ? ` · Spellcast ${cap(sub.spellcastTrait)}` : ''}`,
-      body: sub.description,
+      body: sub.description
     })
   const domain = is('domains')
   if (domain) return out({ kicker: 'Domain', body: domain.description, domain: domain.slug })
@@ -324,7 +324,7 @@ export function previewOf(kind: PreviewKind, entity: unknown): Preview {
   if (beast)
     return out({
       kicker: `Tier ${beast.tier} Beastform`,
-      body: [beast.examples, ...beast.features.map((f) => `${f.name}: ${f.text}`)].join('. '),
+      body: [beast.examples, ...beast.features.map(f => `${f.name}: ${f.text}`)].join('. '),
       stats: [
         ...(beast.traitBonus
           ? [{ label: cap(beast.traitBonus.trait), value: `+${beast.traitBonus.bonus}` }]
@@ -334,8 +334,8 @@ export function previewOf(kind: PreviewKind, entity: unknown): Preview {
           : []),
         ...(beast.attack
           ? [{ label: 'Attack', value: `${beast.attack.range} ${beast.attack.damage}` }]
-          : []),
-      ],
+          : [])
+      ]
     })
   const weapon = is('weapons')
   if (weapon)
@@ -347,10 +347,10 @@ export function previewOf(kind: PreviewKind, entity: unknown): Preview {
         { label: 'Range', value: weapon.range },
         {
           label: 'Damage',
-          value: `${weapon.damage.dice} ${weapon.damage.type === 'magic' ? 'mag' : 'phy'}`,
+          value: `${weapon.damage.dice} ${weapon.damage.type === 'magic' ? 'mag' : 'phy'}`
         },
-        { label: 'Burden', value: weapon.burden },
-      ],
+        { label: 'Burden', value: weapon.burden }
+      ]
     })
   const armor = is('armor')
   if (armor)
@@ -359,14 +359,14 @@ export function previewOf(kind: PreviewKind, entity: unknown): Preview {
       body: armor.feature ? `${armor.feature.name}: ${armor.feature.text}` : 'No feature.',
       stats: [
         { label: 'Thresholds', value: `${armor.thresholds.major}/${armor.thresholds.severe}` },
-        { label: 'Armor Score', value: String(armor.baseScore) },
-      ],
+        { label: 'Armor Score', value: String(armor.baseScore) }
+      ]
     })
   const loot = is('items') ?? is('consumables')
   if (loot)
     return out({
       kicker: `${sectionOf(kind as CollectionName).title.replace(/s$/, '')} · Roll ${loot.roll}`,
-      body: loot.text,
+      body: loot.text
     })
   const heritage = is('ancestries') ?? is('communities') ?? is('transformations')
   if (heritage)
@@ -374,7 +374,7 @@ export function previewOf(kind: PreviewKind, entity: unknown): Preview {
       kicker: sectionOf(kind as CollectionName)
         .title.replace(/ies$/, 'y')
         .replace(/s$/, ''),
-      body: heritage.description,
+      body: heritage.description
     })
   return out({ kicker: sectionOf(kind as CollectionName).title, body: '' })
 }

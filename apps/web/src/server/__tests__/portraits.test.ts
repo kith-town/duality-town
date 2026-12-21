@@ -5,7 +5,7 @@ import {
   looksLike,
   MAX_PORTRAIT_BYTES,
   PORTRAITS_PATH,
-  type PortraitBucket,
+  type PortraitBucket
 } from '../portraits'
 
 /** Character artwork in R2 (`src/server/portraits.ts`). */
@@ -16,7 +16,7 @@ const RAE: Identity = {
   discordId: '1',
   name: 'Rae',
   avatarUrl: null,
-  admin: false,
+  admin: false
 }
 const KEY = '00000000-0000-4000-8000-000000000001'
 
@@ -26,7 +26,7 @@ const WEBP = new Uint8Array([
   0,
   0,
   0,
-  ...new TextEncoder().encode('WEBPVP8 '),
+  ...new TextEncoder().encode('WEBPVP8 ')
 ])
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0x10])
 
@@ -40,7 +40,7 @@ function memoryBucket() {
       files.set(key, {
         body: new Uint8Array(value),
         type: options.httpMetadata.contentType,
-        meta: options.customMetadata,
+        meta: options.customMetadata
       })
     },
     async get(key) {
@@ -49,9 +49,9 @@ function memoryBucket() {
       return {
         body: new Response(f.body).body as ReadableStream,
         httpMetadata: { contentType: f.type },
-        httpEtag: '"e"',
+        httpEtag: '"e"'
       }
-    },
+    }
   }
   return { bucket, files }
 }
@@ -62,17 +62,17 @@ function setup(bucket: PortraitBucket | undefined) {
     method: string,
     path = '/',
     body?: Uint8Array<ArrayBuffer>,
-    headers: Record<string, string> = {},
+    headers: Record<string, string> = {}
   ) => {
     const res = await handlePortraits(
       new Request(`${ORIGIN}${PORTRAITS_PATH}${path}`, {
         method,
         headers: { origin: ORIGIN, ...headers },
-        body,
+        body
       }),
       bucket,
       async () => who,
-      () => KEY,
+      () => KEY
     )
     if (res === null) throw new Error('no answer')
     return res
@@ -103,9 +103,9 @@ describe('character artwork', () => {
       (
         await call(RAE, 'POST', '/', JPEG, {
           'content-type': 'image/jpeg',
-          origin: 'https://evil.example',
+          origin: 'https://evil.example'
         })
-      ).status,
+      ).status
     ).toBe(403)
   })
 
@@ -119,7 +119,7 @@ describe('character artwork', () => {
     big.set(JPEG)
     expect((await call(RAE, 'POST', '/', big, { 'content-type': 'image/jpeg' })).status).toBe(415)
     expect(
-      (await call(RAE, 'POST', '/', new Uint8Array(), { 'content-type': 'image/jpeg' })).status,
+      (await call(RAE, 'POST', '/', new Uint8Array(), { 'content-type': 'image/jpeg' })).status
     ).toBe(415)
   })
 
@@ -128,7 +128,7 @@ describe('character artwork', () => {
     expect((await call(null, 'GET', '/..%2Fsecrets/')).status).toBe(404)
     expect((await call(null, 'GET', `/${KEY}.webp/`)).status).toBe(404)
     expect(
-      (await setup(undefined)(RAE, 'POST', '/', JPEG, { 'content-type': 'image/jpeg' })).status,
+      (await setup(undefined)(RAE, 'POST', '/', JPEG, { 'content-type': 'image/jpeg' })).status
     ).toBe(503)
   })
 

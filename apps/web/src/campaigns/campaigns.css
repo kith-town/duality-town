@@ -29,7 +29,7 @@
 .camp .pane-head:first-child {
   margin-top: 0;
 }
-.camp input:not([type="checkbox"]),
+.camp input:not([type='checkbox']),
 .camp select,
 .camp textarea {
   min-height: 30px;
@@ -327,7 +327,7 @@ st-campaign.camp-dash::part(tabs) {
 .camp-tab:hover {
   background: rgb(255 255 255 / 0.08);
 }
-.camp-tab[aria-current="page"] {
+.camp-tab[aria-current='page'] {
   background: rgb(255 255 255 / 0.14);
   color: var(--on-band);
   box-shadow: inset 0 -2px 0 var(--gold);
@@ -376,7 +376,7 @@ st-campaign.camp-dash::part(tabs) {
   cursor: pointer;
 }
 :is(button, a).camp-empty::before {
-  content: "+";
+  content: '+';
   display: grid;
   place-items: center;
   flex: none;
@@ -487,8 +487,8 @@ st-campaign.camp-dash::part(tabs) {
 .party-add input:first-child {
   flex: 1 1 8rem;
 }
-.party-add input[type="number"],
-.cd-add input[type="number"] {
+.party-add input[type='number'],
+.cd-add input[type='number'] {
   width: 3.6rem;
 }
 .cd-loop {
@@ -783,7 +783,7 @@ st-campaign.camp-dash::part(tabs) {
   flex-wrap: wrap;
   gap: 0.4rem;
 }
-.filters input[type="search"] {
+.filters input[type='search'] {
   flex: 1 1 12rem;
 }
 .seg {
@@ -1700,14 +1700,14 @@ a.camp-empty {
   align-items: center;
   gap: 0.35rem;
 }
-.hbr-row input:not([type="number"]) {
+.hbr-row input:not([type='number']) {
   flex: 1;
   min-width: 0;
 }
 .hbr-name {
   font-weight: 700;
 }
-.hbr-tracker input[type="number"] {
+.hbr-tracker input[type='number'] {
   width: 4.5rem;
 }
 .hbr-check {

@@ -30,12 +30,12 @@ export function TableView({ id }: { id: string }) {
   // The account's characters, so one made on another device can be assigned here.
   useCharacterSync()
   const { state, characters, assigned, mine } = usePlayerSeat(
-    session.status === 'signedIn' ? id : null,
+    session.status === 'signedIn' ? id : null
   )
   const live = state.status === 'live'
   const table = state.table
   // The Kith table the GM linked this one to (docs/adr/006-kith-managed-tables.md).
-  const kithCampaign = useTables().tables.find((t) => t.id === id)?.kithCampaignId
+  const kithCampaign = useTables().tables.find(t => t.id === id)?.kithCampaignId
 
   // On a Kith-linked table, the assigned character goes on the player's Kith
   // roster seat (`/api/tables/<id>/kith/character/`): best effort, unseen.
@@ -46,7 +46,7 @@ export function TableView({ id }: { id: string }) {
       credentials: 'same-origin',
       cache: 'no-store',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ characterId: assigned.id }),
+      body: JSON.stringify({ characterId: assigned.id })
     }).catch(() => undefined)
   }, [id, kithCampaign, assigned?.id, assigned?.name])
 
@@ -56,7 +56,7 @@ export function TableView({ id }: { id: string }) {
   }, [id, live, mine?.id, table?.session])
 
   const assign = (next: string) => {
-    const c = characters.find((x) => x.id === next)
+    const c = characters.find(x => x.id === next)
     sendTo(id, { type: 'character', character: c ? forTable(c) : null })
   }
 
@@ -82,7 +82,7 @@ export function TableView({ id }: { id: string }) {
     )
 
   const me = table.you.accountId
-  const others = table.seats.filter((s) => s.accountId !== me)
+  const others = table.seats.filter(s => s.accountId !== me)
   const chars = seatCharacters(table.seats)
   // A page like every campaign page (st-campaign): Fear and the countdowns at the
   // top, the character under them, the party in the rail; the page scrolls, never
@@ -116,7 +116,7 @@ export function TableView({ id }: { id: string }) {
           <Head aside={table.countdowns.length || undefined}>Countdowns</Head>
           {table.countdowns.length ? (
             <div className="countdowns">
-              {table.countdowns.map((cd) => (
+              {table.countdowns.map(cd => (
                 <div
                   key={cd.id}
                   className={`countdown k-${cd.kind}${cd.value === 0 ? ' done' : ''}`}
@@ -146,7 +146,7 @@ export function TableView({ id }: { id: string }) {
           className="party-link"
           value={assigned?.id ?? ''}
           aria-label="Assign one of your characters to this campaign"
-          onChange={(e) => assign(e.target.value)}
+          onChange={e => assign(e.target.value)}
         >
           <option value="">
             {characters.length ? 'Assign a character…' : 'No characters yet'}
@@ -154,7 +154,7 @@ export function TableView({ id }: { id: string }) {
           {assigned && !mine && (
             <option value={assigned.id}>{assigned.name || 'Unnamed'} (on another device)</option>
           )}
-          {characters.map((x) => (
+          {characters.map(x => (
             <option key={x.id} value={x.id}>
               {x.name || 'Unnamed'}
             </option>
@@ -185,7 +185,7 @@ export function TableView({ id }: { id: string }) {
       <section slot="rail" className="live-party" aria-label="The party">
         <Head aside={others.length || undefined}>The party</Head>
         {others.length === 0 && <p className="camp-empty static">Nobody else has joined yet.</p>}
-        {others.map((s) => {
+        {others.map(s => {
           const ch = chars.get(s.accountId)
           return ch ? (
             <PartyCard key={s.accountId} c={ch} player={s} sheet={href.tablePc(id, s.accountId)} />

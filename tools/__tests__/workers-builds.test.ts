@@ -9,8 +9,8 @@ function fake(branch = 'main', fail?: string) {
       ran.push(cmd.join(' '))
       if (fail && cmd.join(' ').includes(fail)) throw new Error(`${fail} failed`)
     },
-    read: (cmd) => (cmd.includes('--abbrev-ref') ? `${branch}\n` : 'abc123\n'),
-    file: () => '',
+    read: cmd => (cmd.includes('--abbrev-ref') ? `${branch}\n` : 'abc123\n'),
+    file: () => ''
   }
   return { sh, ran }
 }
@@ -27,7 +27,7 @@ describe('workers-builds', () => {
     const sh: Shell = {
       run: (_cmd, opts) => void envs.push(opts?.env),
       read: () => 'main',
-      file: () => '',
+      file: () => ''
     }
     expect(cli(['build'], { WORKERS_CI_COMMIT_SHA: '0123456789abcdef' }, sh)).toBe(0)
     expect(envs).toEqual([{ PUBLIC_COMMIT_REF: '0123456789ab' }])
@@ -38,7 +38,7 @@ describe('workers-builds', () => {
     const sh: Shell = {
       run: (_cmd, opts) => void envs.push(opts?.env),
       read: () => '0123456789abcdef\n',
-      file: () => '',
+      file: () => ''
     }
     expect(cli(['build'], {}, sh)).toBe(0)
     expect(envs).toEqual([{ PUBLIC_COMMIT_REF: '0123456789ab' }])
@@ -49,7 +49,7 @@ describe('workers-builds', () => {
     expect(cli(['deploy'], { WORKERS_CI_BRANCH: 'main' }, sh)).toBe(0)
     expect(ran).toEqual([
       'bunx wrangler d1 migrations apply dh-shared --remote',
-      'bunx wrangler deploy',
+      'bunx wrangler deploy'
     ])
   })
 

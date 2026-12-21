@@ -3,7 +3,7 @@
 ;(() => {
   if (window.__dualityTownEmbeds) return
   window.__dualityTownEmbeds = true
-  window.addEventListener('message', (event) => {
+  window.addEventListener('message', event => {
     if (event.origin !== 'https://duality.town') return
     const data = event.data
     if (data?.dualityTown !== 'embed-height' || typeof data.height !== 'number') return

@@ -11,5 +11,5 @@ export const entryPointCommand = {
   name: 'launch',
   description: 'Open Campaigns, the Duality.town Activity',
   type: ApplicationCommandType.PrimaryEntryPoint,
-  handler: EntryPointCommandHandlerType.DiscordLaunchActivity,
+  handler: EntryPointCommandHandlerType.DiscordLaunchActivity
 } as const

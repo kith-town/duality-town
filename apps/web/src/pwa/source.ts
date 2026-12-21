@@ -20,7 +20,7 @@ const DOMAINS = [
   'midnight',
   'sage',
   'splendor',
-  'valor',
+  'valor'
 ]
 
 export const SHELL = [
@@ -30,14 +30,14 @@ export const SHELL = [
   '/campaigns/',
   '/rules/',
   '/search.json',
-  ...DOMAINS.map((domain) => `/domains/${domain}.png`),
+  ...DOMAINS.map(domain => `/domains/${domain}.png`),
   '/manifest.webmanifest',
   '/favicon.svg',
   '/logo.svg',
   '/apple-touch-icon.png',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
-  '/icons/icon-maskable-512.png',
+  '/icons/icon-maskable-512.png'
 ]
 
 export function workerConfig(version: string): WorkerConfig {
@@ -52,7 +52,7 @@ export function workerConfig(version: string): WorkerConfig {
     maxAssets: 250,
     maxData: 150,
     pageTimeout: 4000,
-    installTimeout: 15000,
+    installTimeout: 15000
   }
 }
 

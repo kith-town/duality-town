@@ -1,10 +1,10 @@
 /* Duality.town design tokens: style E "Hero's Sheet" (/mnt/project-files/design/design-spec.md).
    League Spartan stands in for Eveleth Clean until a web licence is bought. */
-@import "@fontsource/league-spartan/800.css";
-@import "@fontsource/montserrat/400.css";
-@import "@fontsource/montserrat/600.css";
-@import "@fontsource/montserrat/700.css";
-@import "@fontsource/merriweather/400-italic.css";
+@import '@fontsource/league-spartan/800.css';
+@import '@fontsource/montserrat/400.css';
+@import '@fontsource/montserrat/600.css';
+@import '@fontsource/montserrat/700.css';
+@import '@fontsource/merriweather/400-italic.css';
 
 :root {
   /* The frame every page's content keeps: the header's width, inside its gutter.
@@ -54,9 +54,9 @@
   /* Dread is not in the spec yet: plum until it is chosen. */
   --domain-dread: #2e2147;
 
-  --font-heading: "League Spartan", "Eveleth Clean", sans-serif;
-  --font-body: "Montserrat", system-ui, sans-serif;
-  --font-flavour: "Merriweather", Georgia, serif;
+  --font-heading: 'League Spartan', 'Eveleth Clean', sans-serif;
+  --font-body: 'Montserrat', system-ui, sans-serif;
+  --font-flavour: 'Merriweather', Georgia, serif;
   --radius: 8px;
   /* The widest a column of prose runs: the rules pages' text column. */
   --measure: 46rem;
@@ -90,7 +90,7 @@
    than the page, the ink a pale lavender. Set on <html> by the head script in
    Base.astro, from the reader's choice or else the system's; print stays light. */
 @media screen {
-  :root[data-theme="dark"] {
+  :root[data-theme='dark'] {
     --page: #16111d;
     --page-grain: none;
     --paper: #1e1828;
@@ -806,11 +806,11 @@ a.chip:hover {
     justify-content: space-between;
   }
   .toc-box > summary::after {
-    content: "Show";
+    content: 'Show';
     letter-spacing: 0.08em;
   }
   .toc-box[open] > summary::after {
-    content: "Hide";
+    content: 'Hide';
   }
   .toc-top {
     display: none;
@@ -838,7 +838,7 @@ a.chip:hover {
   color: var(--link);
 }
 .permalink[data-copied]::after {
-  content: "Link copied";
+  content: 'Link copied';
   margin-left: 0.5em;
   font-family: var(--font-body);
   font-size: 0.75rem;
@@ -1255,18 +1255,18 @@ a.chip:hover {
   font-weight: 600;
   cursor: pointer;
 }
-.facet:hover:not(:disabled, [aria-pressed="true"]) {
+.facet:hover:not(:disabled, [aria-pressed='true']) {
   background: var(--paper-sunk);
 }
 .facet .domain-icon {
   width: 1.1em;
   height: 1.1em;
 }
-.facet[aria-pressed="true"] {
+.facet[aria-pressed='true'] {
   background: var(--domain, var(--band));
   color: var(--on-band);
 }
-.facet[aria-pressed="true"] .domain-icon {
+.facet[aria-pressed='true'] .domain-icon {
   background: var(--paper-raised);
 }
 .jumps {
@@ -1439,10 +1439,10 @@ td.clamp {
 .view-cards {
   display: none;
 }
-html:is([data-list-view="cards"], [data-list-view="deck"]) .view-cards {
+html:is([data-list-view='cards'], [data-list-view='deck']) .view-cards {
   display: grid;
 }
-html:is([data-list-view="cards"], [data-list-view="deck"]) .view-rows {
+html:is([data-list-view='cards'], [data-list-view='deck']) .view-rows {
   display: none;
 }
 .view-toggle {
@@ -1465,10 +1465,10 @@ html:is([data-list-view="cards"], [data-list-view="deck"]) .view-rows {
 .view-toggle st-button + st-button > button {
   border-left: 2px solid var(--frame);
 }
-.view-toggle button:hover:not([aria-pressed="true"]) {
+.view-toggle button:hover:not([aria-pressed='true']) {
   background: var(--paper-sunk);
 }
-.view-toggle button[aria-pressed="true"] {
+.view-toggle button[aria-pressed='true'] {
   background: var(--band);
   color: var(--on-band);
 }
@@ -1477,10 +1477,10 @@ html:is([data-list-view="cards"], [data-list-view="deck"]) .view-rows {
 .view-deck {
   display: none;
 }
-html[data-list-view="deck"] .view-deck {
+html[data-list-view='deck'] .view-deck {
   display: block;
 }
-html[data-list-view="deck"] .by-domain {
+html[data-list-view='deck'] .by-domain {
   display: none;
 }
 
@@ -1804,11 +1804,11 @@ html[data-list-view="deck"] .by-domain {
   gap: 0.4rem;
 }
 /* Compare as Cards (the default) or Table: the dialog shows one. */
-.compare-dialog[data-mode="cards"] .compare-table,
-.compare-dialog[data-mode="table"] .compare-cards {
+.compare-dialog[data-mode='cards'] .compare-table,
+.compare-dialog[data-mode='table'] .compare-cards {
   display: none;
 }
-.compare-dialog[data-mode="cards"] {
+.compare-dialog[data-mode='cards'] {
   width: min(88rem, 96vw);
 }
 .compare-head {
@@ -1991,8 +1991,8 @@ html[data-list-view="deck"] .by-domain {
     color: inherit;
     text-decoration: none;
   }
-  .md a[href^="http"]::after {
-    content: " (" attr(href) ")";
+  .md a[href^='http']::after {
+    content: ' (' attr(href) ')';
     font-size: 0.85em;
     overflow-wrap: anywhere;
   }

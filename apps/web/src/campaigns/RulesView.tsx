@@ -25,12 +25,12 @@ import {
   type RuleTracker,
   share,
   type TrackerKind,
-  toggle,
+  toggle
 } from './rulesets'
 import { href, updateCampaign } from './store'
 
 const setRules = (c: Campaign, change: (r: Rules) => Rules) =>
-  updateCampaign(c.id, (x) => ({ ...x, rules: change(x.rules) }))
+  updateCampaign(c.id, x => ({ ...x, rules: change(x.rules) }))
 
 /* ---- On the dashboard ---- */
 
@@ -38,7 +38,7 @@ export function RulesList({ c }: { c: Campaign }) {
   const sets = adopted(c.rules)
   return (
     <div className="hb-list">
-      {sets.map((s) => (
+      {sets.map(s => (
         <a
           key={s.id}
           className="hb-row"
@@ -53,7 +53,7 @@ export function RulesList({ c }: { c: Campaign }) {
           </span>
         </a>
       ))}
-      {c.rules.homebrew.map((h) => (
+      {c.rules.homebrew.map(h => (
         <a
           key={h.id}
           className="hb-row"
@@ -98,7 +98,7 @@ export default function RulesView({ c }: { c: Campaign }) {
         <section className="camp-col" aria-label="SRD rulesets">
           <Head aside="SRD 2.0">Rulesets</Head>
           <div className="rset-list masonry">
-            {RULESETS.map((s) => (
+            {RULESETS.map(s => (
               <RulesetCard key={s.id} c={c} s={s} />
             ))}
           </div>
@@ -113,8 +113,8 @@ export default function RulesView({ c }: { c: Campaign }) {
 }
 
 function RulesetCard({ c, s }: { c: Campaign; s: Ruleset }) {
-  const ids = s.rules.map((r) => r.id)
-  const on = ids.filter((k) => has(c.rules, k)).length
+  const ids = s.rules.map(r => r.id)
+  const on = ids.filter(k => has(c.rules, k)).length
   const all = useRef<HTMLInputElement>(null)
   useEffect(() => {
     if (all.current) all.current.indeterminate = on > 0 && on < ids.length
@@ -127,7 +127,7 @@ function RulesetCard({ c, s }: { c: Campaign; s: Ruleset }) {
             ref={all}
             type="checkbox"
             checked={on === ids.length}
-            onChange={(e) => setRules(c, (r) => toggle(r, ids, e.target.checked))}
+            onChange={e => setRules(c, r => toggle(r, ids, e.target.checked))}
           />
           <b>{s.name}</b>
         </label>
@@ -137,13 +137,13 @@ function RulesetCard({ c, s }: { c: Campaign; s: Ruleset }) {
       </header>
       <p className="rset-pitch">{s.pitch}</p>
       <ul className="rset-rules">
-        {s.rules.map((r) => (
+        {s.rules.map(r => (
           <li key={r.id}>
             <label>
               <input
                 type="checkbox"
                 checked={has(c.rules, r.id)}
-                onChange={(e) => setRules(c, (x) => toggle(x, [r.id], e.target.checked))}
+                onChange={e => setRules(c, x => toggle(x, [r.id], e.target.checked))}
               />
               <span>
                 <b>{r.name}</b>
@@ -161,25 +161,25 @@ function RulesetCard({ c, s }: { c: Campaign; s: Ruleset }) {
 const KINDS: { key: TrackerKind; label: string }[] = [
   { key: 'counter', label: 'Counter' },
   { key: 'toggle', label: 'Switch' },
-  { key: 'condition', label: 'Condition' },
+  { key: 'condition', label: 'Condition' }
 ]
 
 function HomebrewRules({ c }: { c: Campaign }) {
   const list = c.rules.homebrew
   const put = (id: string, change: (h: HomebrewRule) => HomebrewRule) =>
-    setRules(c, (r) => ({ ...r, homebrew: r.homebrew.map((h) => (h.id === id ? change(h) : h)) }))
+    setRules(c, r => ({ ...r, homebrew: r.homebrew.map(h => (h.id === id ? change(h) : h)) }))
   const add = () =>
-    setRules(c, (r) => ({
+    setRules(c, r => ({
       ...r,
-      homebrew: [...r.homebrew, { id: uid(), name: '', text: '', scars: false, trackers: [] }],
+      homebrew: [...r.homebrew, { id: uid(), name: '', text: '', scars: false, trackers: [] }]
     }))
   return (
     <div className="hbr-list">
-      {list.map((h) => {
+      {list.map(h => {
         const tracker = (tid: string, patch: Partial<RuleTracker>) =>
-          put(h.id, (x) => ({
+          put(h.id, x => ({
             ...x,
-            trackers: x.trackers.map((t) => (t.id === tid ? { ...t, ...patch } : t)),
+            trackers: x.trackers.map(t => (t.id === tid ? { ...t, ...patch } : t))
           }))
         return (
           <article key={h.id} className="hbr">
@@ -190,7 +190,7 @@ function HomebrewRules({ c }: { c: Campaign }) {
                 maxLength={MAX_RULE_NAME}
                 placeholder="Name the rule"
                 aria-label="Rule name"
-                onChange={(e) => put(h.id, (x) => ({ ...x, name: e.target.value }))}
+                onChange={e => put(h.id, x => ({ ...x, name: e.target.value }))}
               />
               <Button native size="sm">
                 <button
@@ -198,9 +198,9 @@ function HomebrewRules({ c }: { c: Campaign }) {
                   className="x"
                   aria-label={`Delete ${h.name || 'this rule'}`}
                   onClick={() =>
-                    setRules(c, (r) => ({
+                    setRules(c, r => ({
                       ...r,
-                      homebrew: r.homebrew.filter((x) => x.id !== h.id),
+                      homebrew: r.homebrew.filter(x => x.id !== h.id)
                     }))
                   }
                 >
@@ -214,31 +214,31 @@ function HomebrewRules({ c }: { c: Campaign }) {
               rows={3}
               placeholder="The rule, in your own words. Players see it on their sheets."
               aria-label="Rule text"
-              onChange={(e) => put(h.id, (x) => ({ ...x, text: e.target.value }))}
+              onChange={e => put(h.id, x => ({ ...x, text: e.target.value }))}
             />
             <label className="hbr-check">
               <input
                 type="checkbox"
                 checked={h.scars}
-                onChange={(e) => put(h.id, (x) => ({ ...x, scars: e.target.checked }))}
+                onChange={e => put(h.id, x => ({ ...x, scars: e.target.checked }))}
               />
               Put the Scars card on sheets
             </label>
-            {h.trackers.map((t) => (
+            {h.trackers.map(t => (
               <div key={t.id} className="hbr-row hbr-tracker">
                 <input
                   value={t.name}
                   maxLength={MAX_RULE_NAME}
                   placeholder="What a sheet tracks"
                   aria-label="Tracker name"
-                  onChange={(e) => tracker(t.id, { name: e.target.value })}
+                  onChange={e => tracker(t.id, { name: e.target.value })}
                 />
                 <select
                   value={t.kind}
                   aria-label="Tracker kind"
-                  onChange={(e) => tracker(t.id, { kind: e.target.value as TrackerKind })}
+                  onChange={e => tracker(t.id, { kind: e.target.value as TrackerKind })}
                 >
-                  {KINDS.map((k) => (
+                  {KINDS.map(k => (
                     <option key={k.key} value={k.key}>
                       {k.label}
                     </option>
@@ -252,9 +252,9 @@ function HomebrewRules({ c }: { c: Campaign }) {
                     value={t.max || ''}
                     placeholder="No max"
                     aria-label="Most it can reach"
-                    onChange={(e) =>
+                    onChange={e =>
                       tracker(t.id, {
-                        max: Math.max(0, Math.min(MAX_COUNTER, Number(e.target.value) || 0)),
+                        max: Math.max(0, Math.min(MAX_COUNTER, Number(e.target.value) || 0))
                       })
                     }
                   />
@@ -265,9 +265,9 @@ function HomebrewRules({ c }: { c: Campaign }) {
                     className="x"
                     aria-label={`Remove ${t.name || 'this tracker'}`}
                     onClick={() =>
-                      put(h.id, (x) => ({
+                      put(h.id, x => ({
                         ...x,
-                        trackers: x.trackers.filter((y) => y.id !== t.id),
+                        trackers: x.trackers.filter(y => y.id !== t.id)
                       }))
                     }
                   >
@@ -282,9 +282,9 @@ function HomebrewRules({ c }: { c: Campaign }) {
                   type="button"
                   className="mini"
                   onClick={() =>
-                    put(h.id, (x) => ({
+                    put(h.id, x => ({
                       ...x,
-                      trackers: [...x.trackers, { id: uid(), name: '', kind: 'counter', max: 0 }],
+                      trackers: [...x.trackers, { id: uid(), name: '', kind: 'counter', max: 0 }]
                     }))
                   }
                 >

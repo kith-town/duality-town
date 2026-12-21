@@ -11,7 +11,7 @@ test('environments compare as cards side by side, with a Table mode', async ({ p
   const dialog = page.locator('[data-compare-dialog]')
   await expect(dialog.getByRole('button', { name: 'Cards' })).toHaveAttribute(
     'aria-pressed',
-    'true',
+    'true'
   )
   const cards = dialog.locator('.compare-cards [data-srd-card]')
   await expect(cards).toHaveCount(2)

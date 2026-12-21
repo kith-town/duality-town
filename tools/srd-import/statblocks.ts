@@ -12,7 +12,7 @@ import {
   S,
   slugify,
   strip,
-  titlecase,
+  titlecase
 } from './srdlib'
 
 const plain = (md: string): string => strip(md.replace(/\*+/g, ''))
@@ -32,7 +32,7 @@ const afterColon = (s: string): string => s.slice(s.indexOf(':') + 1)
 const DAMAGE: Record<string, string> = {
   phy: 'physical',
   mag: 'magic',
-  'phy/mag': 'physical or magic',
+  'phy/mag': 'physical or magic'
 }
 const count = (s: string): number | null => (s === 'None' ? null : int(s))
 
@@ -59,7 +59,7 @@ export function parse(pages: readonly Line[][]): [Entity[], Entity[]] {
   for (const b of blocks) {
     const ls = b.lines
     const m = new RegExp(`^Tier (\\d+) ([\\p{L}\\p{N}_]+)${S}*(.*)$`, 'u').exec(
-      head(ls[0] as Line),
+      head(ls[0] as Line)
     ) as RegExpExecArray
     const tier = Number(m[1])
     const typ = m[2] as string
@@ -70,7 +70,7 @@ export function parse(pages: readonly Line[][]): [Entity[], Entity[]] {
     const desc: Line[] = []
     while (
       k < ls.length &&
-      (ls[k] as Line).runs.filter((r) => strip(r.text)).every((r) => r.italic) &&
+      (ls[k] as Line).runs.filter(r => strip(r.text)).every(r => r.italic) &&
       !((ls[k] as Line).runs[0] as Run).bold
     ) {
       desc.push(ls[k] as Line)
@@ -89,7 +89,7 @@ export function parse(pages: readonly Line[][]): [Entity[], Entity[]] {
     // info lines: "Label: value" lines, wrapping onto the next line
     const entries: Line[][] = []
     for (const l of info) {
-      const first = l.runs.find((r) => strip(r.text)) as Run
+      const first = l.runs.find(r => strip(r.text)) as Run
       if (first.bold && first.text.includes(':')) entries.push([l])
       else if (entries.length) (entries.at(-1) as Line[]).push(l)
     }
@@ -103,8 +103,8 @@ export function parse(pages: readonly Line[][]): [Entity[], Entity[]] {
       else if (low.startsWith('experience:'))
         e.experiences = afterColon(txt)
           .split(',')
-          .map((x) => strip(x))
-          .filter((x) => x)
+          .map(x => strip(x))
+          .filter(x => x)
       else if (low.startsWith('difficulty:')) {
         const f = fields(txt)
         const dm = /^\d+/.exec(f.difficulty as string)
@@ -114,20 +114,20 @@ export function parse(pages: readonly Line[][]): [Entity[], Entity[]] {
           if (nums.length === 1) nums = [...nums, ...nums]
           e.thresholds = {
             major: count(at(nums, 0, 'thresholds')),
-            severe: count(at(nums, 1, 'thresholds')),
+            severe: count(at(nums, 1, 'thresholds'))
           }
         }
         if ('hp' in f) e.hp = count(f.hp as string)
         if ('stress' in f) e.stress = count(f.stress as string)
       } else if (low.startsWith('atk:')) {
-        const parts = txt.split('|').map((p) => strip(p))
+        const parts = txt.split('|').map(p => strip(p))
         const atk: Entity = { modifier: strip(afterColon(parts[0] as string)) }
         const wr = at(parts, 1, `the attack of ${b.name}`)
         const colon = found(wr.indexOf(':'), `a colon in the attack of ${b.name}`)
         atk.name = strip(wr.slice(0, colon))
         atk.range = strip(wr.slice(colon + 1))
         const dm = new RegExp(`^(.*?)${S}+(direct${S}+)?(phy/mag|phy|mag)$`).exec(
-          strip(at(parts, 2, `the attack of ${b.name}`)),
+          strip(at(parts, 2, `the attack of ${b.name}`))
         ) as RegExpExecArray
         atk.damage = strip(dm[1] as string)
         atk.damageType = DAMAGE[dm[3] as string]
@@ -135,7 +135,7 @@ export function parse(pages: readonly Line[][]): [Entity[], Entity[]] {
         e.attack = atk
       } else console.error('unknown info', b.name, txt)
     }
-    const fl = (featsStart !== undefined ? ls.slice(featsStart) : []).filter((l) => strip(l.text))
+    const fl = (featsStart !== undefined ? ls.slice(featsStart) : []).filter(l => strip(l.text))
     e.features = features(fl)
     ;('impulses' in e ? environments : adversaries).push(e)
   }

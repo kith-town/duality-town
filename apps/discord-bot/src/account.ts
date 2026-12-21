@@ -41,9 +41,8 @@ const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : n
 
 const nameIn = (
   collection: 'classes' | 'subclasses' | 'ancestries' | 'communities',
-  slug: unknown,
-) =>
-  typeof slug === 'string' ? (all(collection).find((e) => e.slug === slug)?.name ?? null) : null
+  slug: unknown
+) => (typeof slug === 'string' ? (all(collection).find(e => e.slug === slug)?.name ?? null) : null)
 
 /** What a character card shows, read from its body. */
 export type CharacterSummary = {
@@ -96,7 +95,7 @@ export function summarize(b: Body): CharacterSummary | null {
   const traits = (b.traits && typeof b.traits === 'object' ? b.traits : {}) as Body
   const experiences = [
     ...(Array.isArray(b.experiences) ? b.experiences : []),
-    ...levels.map((l) => (l && typeof l === 'object' ? (l as Body).experience : null)),
+    ...levels.map(l => (l && typeof l === 'object' ? (l as Body).experience : null))
   ].filter((x): x is string => typeof x === 'string' && x.trim() !== '')
   return {
     id,
@@ -107,18 +106,18 @@ export function summarize(b: Body): CharacterSummary | null {
     hope: num(play.hope),
     hp: num(play.hp),
     stress: num(play.stress),
-    traits: TRAITS.flatMap((t) => {
+    traits: TRAITS.flatMap(t => {
       const v = num(traits[t])
       return v === null ? [] : [[t, v] as [string, number]]
     }),
     experiences,
-    sheet: sheetOf(b),
+    sheet: sheetOf(b)
   }
 }
 
 export async function charactersOf(
   store: BotStore,
-  accountId: string,
+  accountId: string
 ): Promise<CharacterSummary[]> {
   return parsed(await store.characters(accountId))
     .map(summarize)
@@ -144,7 +143,7 @@ export function summarizeCampaign(b: Body): CampaignSummary | null {
   const id = str(b.id)
   if (!id) return null
   const list = (v: unknown) => (Array.isArray(v) ? (v as unknown[]) : [])
-  const members = list(b.party).flatMap((p) => {
+  const members = list(b.party).flatMap(p => {
     const name = str((p as Body | null)?.name)
     return name ? [{ name, level: num((p as Body).level) }] : []
   })
@@ -154,17 +153,17 @@ export function summarizeCampaign(b: Body): CampaignSummary | null {
     encounterStatus[status] = (encounterStatus[status] ?? 0) + 1
   }
   const sessions = list(b.sessions)
-    .map((x) => x as Body | null)
+    .map(x => x as Body | null)
     .filter((x): x is Body => !!x)
     .sort((x, y) => (num(y.number) ?? 0) - (num(x.number) ?? 0))
   return {
     id,
     name: str(b.name)?.trim() || 'Untitled campaign',
     pitch: str(b.pitch)?.trim() || null,
-    party: members.map((m) => m.name),
+    party: members.map(m => m.name),
     members,
     fear: num(b.fear),
-    countdowns: list(b.countdowns).flatMap((c) => {
+    countdowns: list(b.countdowns).flatMap(c => {
       const x = c as Body | null
       const name = str(x?.name)
       const value = num(x?.value)
@@ -176,8 +175,8 @@ export function summarizeCampaign(b: Body): CampaignSummary | null {
     encounterStatus,
     sessions: {
       count: sessions.length,
-      last: sessions[0] ? str(sessions[0].title)?.trim() || null : null,
-    },
+      last: sessions[0] ? str(sessions[0].title)?.trim() || null : null
+    }
   }
 }
 
@@ -202,20 +201,20 @@ export function noAccountCard(): Card {
     blocks: [
       {
         kind: 'text',
-        content: `${title('No Duality.town account yet', [])}\nSign in on Duality.town with this Discord account, and your saved characters and campaigns show up here.`,
+        content: `${title('No Duality.town account yet', [])}\nSign in on Duality.town with this Discord account, and your saved characters and campaigns show up here.`
       },
       {
         kind: 'buttons',
-        buttons: [{ label: 'Sign in on Duality.town', url: `${SITE}/auth/sign-in/` }],
-      },
-    ],
+        buttons: [{ label: 'Sign in on Duality.town', url: `${SITE}/auth/sign-in/` }]
+      }
+    ]
   }
 }
 
 export function meCard(
   account: Account,
   characters: CharacterSummary[],
-  campaigns: CampaignSummary[],
+  campaigns: CampaignSummary[]
 ): Card {
   const lines = (xs: string[], none: string) => (xs.length ? xs.join('\n') : none)
   const blocks: Block[] = [
@@ -224,8 +223,8 @@ export function meCard(
       content: title(account.name ?? 'Your account', [
         'Duality.town account',
         plural(characters.length, 'character'),
-        plural(campaigns.length, 'campaign'),
-      ]),
+        plural(campaigns.length, 'campaign')
+      ])
     },
     { kind: 'separator' },
     {
@@ -234,11 +233,11 @@ export function meCard(
         characters
           .slice(0, 15)
           .map(
-            (c) =>
-              `- [${c.name}](${sheetUrl(c.id)}) · Level ${c.level}${c.calling ? ` ${c.calling}` : ''}`,
+            c =>
+              `- [${c.name}](${sheetUrl(c.id)}) · Level ${c.level}${c.calling ? ` ${c.calling}` : ''}`
           ),
-        'None saved yet. Make one in the Builder.',
-      )}`,
+        'None saved yet. Make one in the Builder.'
+      )}`
     },
     {
       kind: 'text',
@@ -246,19 +245,19 @@ export function meCard(
         campaigns
           .slice(0, 15)
           .map(
-            (g) =>
-              `- [${g.name}](${campaignUrl(g.id)}) · ${plural(g.party.length, 'player')}${g.fear === null ? '' : ` · Fear ${g.fear}`}`,
+            g =>
+              `- [${g.name}](${campaignUrl(g.id)}) · ${plural(g.party.length, 'player')}${g.fear === null ? '' : ` · Fear ${g.fear}`}`
           ),
-        'None yet.',
-      )}`,
+        'None yet.'
+      )}`
     },
     {
       kind: 'buttons',
       buttons: [
         { label: 'Builder', url: `${SITE}/build/` },
-        { label: 'Campaigns', url: `${SITE}/campaigns/` },
-      ],
-    },
+        { label: 'Campaigns', url: `${SITE}/campaigns/` }
+      ]
+    }
   ]
   return { accent: ACCENT.plum, blocks }
 }
@@ -282,8 +281,8 @@ export function characterCard(c: CharacterSummary): Card {
       blocks: [
         { kind: 'text', content: title(c.name, meta) },
         ...(traits ? [{ kind: 'text' as const, content: `**Traits** ${traits}` }] : []),
-        { kind: 'buttons', buttons: [{ label: 'Open the sheet', url: sheetUrl(c.id) }] },
-      ],
+        { kind: 'buttons', buttons: [{ label: 'Open the sheet', url: sheetUrl(c.id) }] }
+      ]
     }
   }
   const d = s.derived
@@ -294,8 +293,8 @@ export function characterCard(c: CharacterSummary): Card {
       ['Evasion', d.evasion?.value],
       ['Armor', d.armorScore.value],
       ['Proficiency', d.proficiency],
-      ['Spellcast', d.spellcastTrait ? cap(d.spellcastTrait) : null],
-    ]),
+      ['Spellcast', d.spellcastTrait ? cap(d.spellcastTrait) : null]
+    ])
   ].join('\n')
   const minor = Math.max(1, d.major.value - 1)
   const tracks = [
@@ -304,7 +303,7 @@ export function characterCard(c: CharacterSummary): Card {
     `**Stress** ${track(p.stress, d.stress.value)}`,
     ...(d.armorScore.value ? [`**Armor Slots** ${track(p.armor, d.armorScore.value)}`] : []),
     `**Hope** ${track(p.hope, MAX_HOPE, '◆', '◇')}`,
-    ...(p.conditions.length ? [`**Conditions** ${p.conditions.join(', ')}`] : []),
+    ...(p.conditions.length ? [`**Conditions** ${p.conditions.join(', ')}`] : [])
   ].join('\n')
   const traits = TRAITS.map((t, i) => {
     const v = d.traits[t]?.value
@@ -313,12 +312,12 @@ export function characterCard(c: CharacterSummary): Card {
   const gold = [
     p.gold.chest ? plural(p.gold.chest, 'chest') : '',
     p.gold.bags ? plural(p.gold.bags, 'bag') : '',
-    p.gold.handfuls ? plural(p.gold.handfuls, 'handful') : '',
+    p.gold.handfuls ? plural(p.gold.handfuls, 'handful') : ''
   ].filter(Boolean)
   const kit = [
     ...(traits.length ? [`**Traits** ${traits.join(' · ')}`] : []),
     ...(d.experiences.length
-      ? [`**Experiences** ${d.experiences.map((x) => `${x.name} ${signed(x.value)}`).join(' · ')}`]
+      ? [`**Experiences** ${d.experiences.map(x => `${x.name} ${signed(x.value)}`).join(' · ')}`]
       : []),
     ...(d.primary ? [weaponLine('Primary', d.primary)] : []),
     ...(d.secondary ? [weaponLine('Secondary', d.secondary)] : []),
@@ -328,11 +327,11 @@ export function characterCard(c: CharacterSummary): Card {
     ...(d.loadout.length
       ? [
           `**Loadout** ${d.loadout
-            .map((k) => `[${k.name}](${urlOf({ collection: 'domain-cards', slug: k.slug })})`)
-            .join(' · ')}`,
+            .map(k => `[${k.name}](${urlOf({ collection: 'domain-cards', slug: k.slug })})`)
+            .join(' · ')}`
         ]
       : []),
-    ...(gold.length ? [`**Gold** ${gold.join(', ')}`] : []),
+    ...(gold.length ? [`**Gold** ${gold.join(', ')}`] : [])
   ].join('\n')
   const head: Block = s.portrait
     ? { kind: 'section', content: header, thumbnail: s.portrait }
@@ -345,8 +344,8 @@ export function characterCard(c: CharacterSummary): Card {
       { kind: 'text', content: tracks },
       { kind: 'separator' },
       { kind: 'text', content: kit },
-      { kind: 'buttons', buttons: [{ label: 'Open the sheet', url: sheetUrl(c.id) }] },
-    ],
+      { kind: 'buttons', buttons: [{ label: 'Open the sheet', url: sheetUrl(c.id) }] }
+    ]
   }
 }
 
@@ -358,13 +357,13 @@ export function campaignCard(g: CampaignSummary): Card {
   const planned = g.encounterStatus.planned ?? 0
   const head = [
     title(g.name, ['Campaign', plural(g.party.length, 'player')]),
-    ...(g.pitch ? [`*${g.pitch}*`] : []),
+    ...(g.pitch ? [`*${g.pitch}*`] : [])
   ].join('\n')
   const lines = [
     ...(g.fear === null ? [] : [`**Fear** ${track(g.fear, MAX_FEAR, '◆', '◇')}`]),
     ...(g.members.length
       ? [
-          `**Party** ${g.members.map((m) => (m.level ? `${m.name} (${m.level})` : m.name)).join(' · ')}`,
+          `**Party** ${g.members.map(m => (m.level ? `${m.name} (${m.level})` : m.name)).join(' · ')}`
         ]
       : []),
     `**Encounters** ${
@@ -376,26 +375,26 @@ export function campaignCard(g: CampaignSummary): Card {
     }`,
     ...(g.sessions.count
       ? [`**Sessions** ${g.sessions.count}${g.sessions.last ? ` · last: ${g.sessions.last}` : ''}`]
-      : []),
+      : [])
   ]
   const blocks: Block[] = [
     { kind: 'text', content: head },
     { kind: 'separator' },
-    { kind: 'text', content: lines.join('\n') },
+    { kind: 'text', content: lines.join('\n') }
   ]
   if (g.countdowns.length)
     blocks.push({
       kind: 'text',
       content: `**Countdowns**\n${g.countdowns
         .map(
-          (c) =>
-            `- ${c.name} · ${c.start ? `${c.value} of ${c.start}` : c.value}${c.kind && c.kind !== 'standard' ? ` · ${cap(c.kind)}` : ''}`,
+          c =>
+            `- ${c.name} · ${c.start ? `${c.value} of ${c.start}` : c.value}${c.kind && c.kind !== 'standard' ? ` · ${cap(c.kind)}` : ''}`
         )
-        .join('\n')}`,
+        .join('\n')}`
     })
   blocks.push({
     kind: 'buttons',
-    buttons: [{ label: 'Open the campaign', url: campaignUrl(g.id) }],
+    buttons: [{ label: 'Open the campaign', url: campaignUrl(g.id) }]
   })
   return { accent: ACCENT.fear, blocks }
 }

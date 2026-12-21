@@ -55,7 +55,7 @@ export function project(p: {
       .slice(0, MAX_PROJECT_NOTE),
     start,
     value: whole(p.value, 0, start, start),
-    roll: p.roll === true,
+    roll: p.roll === true
   }
 }
 
@@ -65,7 +65,7 @@ export function cleanProjects(x: unknown): Project[] {
   return x
     .filter((p): p is Project => !!p && typeof p === 'object' && typeof p.id === 'string')
     .map(project)
-    .filter((p) => p.name)
+    .filter(p => p.name)
     .slice(0, MAX_PROJECTS)
 }
 
@@ -77,13 +77,13 @@ export const isDone = (p: Pick<Project, 'value'>) => p.value === 0
 /** The project advanced (ticked down) by some amount, never below 0. */
 export const advance = (p: Project, by: number): Project => ({
   ...p,
-  value: Math.max(0, Math.min(p.start, p.value - by)),
+  value: Math.max(0, Math.min(p.start, p.value - by))
 })
 
 /** The project with `n` boxes filled in, as when the player ticks it by hand. */
 export const withTicked = <P extends Pick<Project, 'start' | 'value'>>(p: P, n: number): P => ({
   ...p,
-  value: p.start - Math.max(0, Math.min(p.start, n)),
+  value: p.start - Math.max(0, Math.min(p.start, n))
 })
 
 /** How far one Work on a Project move advances it: 1, or by the roll's result (p.91). */
@@ -97,7 +97,7 @@ export const PROJECT_RESULTS: { key: RollResult; label: string }[] = [
   { key: 'crit', label: 'Critical success' },
   { key: 'hope', label: 'Success with Hope' },
   { key: 'fear', label: 'Success with Fear' },
-  { key: 'fail-hope', label: 'Failure' },
+  { key: 'fail-hope', label: 'Failure' }
 ]
 
 /** "3 of 6 left", or "Done". */

@@ -19,7 +19,7 @@ export const USER = { id: '123456789012345678', username: 'ana', global_name: 'A
 export function slash(
   sub: string,
   options: { name: string; type: number; value: unknown; focused?: boolean }[] = [],
-  type = 2,
+  type = 2
 ) {
   return {
     id: '1',
@@ -28,7 +28,7 @@ export function slash(
     token: 't',
     version: 1,
     user: USER,
-    data: { id: 'c', name: 'duality', type: 1, options: [{ type: 1, name: sub, options }] },
+    data: { id: 'c', name: 'duality', type: 1, options: [{ type: 1, name: sub, options }] }
   } as unknown as APIInteraction
 }
 
@@ -40,7 +40,7 @@ export function button(customId: string, user = USER) {
     token: 't',
     version: 1,
     user,
-    data: { custom_id: customId, component_type: 2 },
+    data: { custom_id: customId, component_type: 2 }
   } as unknown as APIInteraction
 }
 

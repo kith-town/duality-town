@@ -17,7 +17,7 @@ import {
   find,
   type Subclass,
   type Transformation,
-  type Weapon,
+  type Weapon
 } from './data'
 import { cleanProjects, type Project } from './projects'
 import { type Companion, type CompanionSheet, companionSheet, type Shape, shapeOf } from './wilds'
@@ -28,7 +28,7 @@ export const TRAITS = [
   'finesse',
   'instinct',
   'presence',
-  'knowledge',
+  'knowledge'
 ] as const
 export type Trait = (typeof TRAITS)[number]
 
@@ -53,7 +53,7 @@ export const UNARMED = 'unarmed'
 export type Potion = 'health' | 'stamina'
 export const POTIONS: Record<Potion, string> = {
   health: 'Minor Health Potion',
-  stamina: 'Minor Stamina Potion',
+  stamina: 'Minor Stamina Potion'
 }
 
 /** Something the player wrote onto the sheet themselves: no SRD entry behind it. */
@@ -146,7 +146,7 @@ export const ADVANCEMENTS = {
     gain: '+1 to two Experiences',
     slots: 1,
     cost: 1,
-    from: 2,
+    from: 2
   },
   card: { label: 'Domain card', gain: 'An additional domain card', slots: 1, cost: 1, from: 2 },
   evasion: { label: 'Evasion', gain: '+1 Evasion', slots: 1, cost: 1, from: 2 },
@@ -160,8 +160,8 @@ export const ADVANCEMENTS = {
     gain: 'A second class: its class feature, one of its domains and a foundation card',
     slots: 1,
     cost: 2,
-    from: 3,
-  },
+    from: 3
+  }
 } as const
 export type AdvancementKind = keyof typeof ADVANCEMENTS
 export const ADVANCEMENT_KINDS = Object.keys(ADVANCEMENTS) as AdvancementKind[]
@@ -195,7 +195,7 @@ export type LevelUp = {
 export const VITALITY = {
   stress: 'One Stress slot',
   hp: 'One Hit Point slot',
-  thresholds: '+2 to damage thresholds',
+  thresholds: '+2 to damage thresholds'
 } as const
 export type VitalityGain = keyof typeof VITALITY
 export type CardChoices = {
@@ -215,15 +215,15 @@ export function ownedCards(c: Pick<Character, 'cards'>, levels: LevelUp[]): stri
   let held = [...c.cards]
   for (const l of levels) {
     const swap = l.exchange
-    if (swap?.out && swap.in) held = held.map((s) => (s === swap.out ? (swap.in as string) : s))
-    for (const s of [l.card, ...l.advancements.map((a) => a.card)]) if (s) held.push(s)
+    if (swap?.out && swap.in) held = held.map(s => (s === swap.out ? (swap.in as string) : s))
+    for (const s of [l.card, ...l.advancements.map(a => a.card)]) if (s) held.push(s)
   }
   return held
 }
 
 /** The multiclass a character has taken, once all three of its choices are made. */
 export function multiclassOf(levels: LevelUp[]) {
-  const m = levels.flatMap((l) => l.advancements).find((a) => a.kind === 'multiclass')?.multiclass
+  const m = levels.flatMap(l => l.advancements).find(a => a.kind === 'multiclass')?.multiclass
   const cls = find.class(m?.class ?? null)
   const subclass = find.subclass(m?.subclass ?? null)
   if (!cls || !subclass || !m?.domain) return null
@@ -321,7 +321,7 @@ export function newCharacter(id: string): Character {
       finesse: null,
       instinct: null,
       presence: null,
-      knowledge: null,
+      knowledge: null
     },
     primary: null,
     secondary: null,
@@ -362,33 +362,33 @@ export function newCharacter(id: string): Character {
       scars: [],
       rules: {},
       ruleText: {},
-      projects: [],
-    },
+      projects: []
+    }
   }
 }
 
 /** Fill in what an older save lacks. */
 export function upgrade(c: Character): Character {
   const fresh = newCharacter(c.id)
-  const levels = (Array.isArray(c.levels) ? c.levels : []).map((l) => ({
+  const levels = (Array.isArray(c.levels) ? c.levels : []).map(l => ({
     ...l,
     advancements: Array.isArray(l?.advancements) ? l.advancements : [],
-    card: l?.card ?? null,
+    card: l?.card ?? null
   }))
   const play = { ...fresh.play, ...c.play }
   // Saves before custom items had notes and counts held plain names.
   const inventory = (Array.isArray(play.inventory) ? play.inventory : [])
     .map((i: Item | string) =>
-      typeof i === 'string' ? item(i) : item(String(i?.name ?? ''), String(i?.note ?? ''), i?.qty),
+      typeof i === 'string' ? item(i) : item(String(i?.name ?? ''), String(i?.note ?? ''), i?.qty)
     )
-    .filter((i) => i.name)
-  const scars = Array.isArray(play.scars) ? play.scars.map((x) => String(x ?? '')) : []
+    .filter(i => i.name)
+  const scars = Array.isArray(play.scars) ? play.scars.map(x => String(x ?? '')) : []
   return {
     ...fresh,
     ...c,
     levels,
     campaign: readLink(c.campaign),
-    play: { ...play, inventory, scars, projects: cleanProjects(play.projects) },
+    play: { ...play, inventory, scars, projects: cleanProjects(play.projects) }
   }
 }
 
@@ -405,13 +405,13 @@ export function setClass(c: Character, slug: string): Character {
     class: slug,
     subclass: null,
     // A level 1 card stays if the new class draws from its domain too.
-    cards: c.cards.filter((k) => domains.includes(find.card(k)?.domain ?? '')),
+    cards: c.cards.filter(k => domains.includes(find.card(k)?.domain ?? '')),
     levels: [],
     classItem: null,
     background: [],
     connections: [],
     primary: c.primary === UNARMED ? null : c.primary,
-    play: { ...c.play, vault: [] },
+    play: { ...c.play, vault: [] }
   }
 }
 
@@ -431,8 +431,8 @@ export function setTransformation(c: Character, slug: string | null): Character 
     play: {
       ...c.play,
       feed: 0,
-      loadoutMax: slug === 'reanimated' ? 1 : MAX_LOADOUT,
-    },
+      loadoutMax: slug === 'reanimated' ? 1 : MAX_LOADOUT
+    }
   }
 }
 
@@ -447,8 +447,8 @@ export function setTrait(c: Character, trait: Trait, value: number): Character {
     traits[trait] = null
     return { ...c, traits }
   }
-  const allowed = TRAIT_POOL.filter((v) => v === value).length
-  const holders = TRAITS.filter((t) => t !== trait && traits[t] === value)
+  const allowed = TRAIT_POOL.filter(v => v === value).length
+  const holders = TRAITS.filter(t => t !== trait && traits[t] === value)
   if (holders.length >= allowed) {
     const give = holders[holders.length - 1]
     if (give) traits[give] = old
@@ -473,7 +473,7 @@ const TRAIT_TIEBREAK: Trait[] = [
   'presence',
   'finesse',
   'knowledge',
-  'strength',
+  'strength'
 ]
 /** A feature uses a trait when it asks for a roll with it or makes a weapon of it. */
 const TRAIT_NAMED =
@@ -486,13 +486,13 @@ const TRAIT_NAMED =
  * spread printed on the official character guides, which are not in the SRD.
  */
 export function suggestTraits(c: Character): TraitSuggestion {
-  const score = Object.fromEntries(TRAITS.map((t) => [t, 0])) as Record<Trait, number>
-  const reasons = Object.fromEntries(TRAITS.map((t) => [t, [] as string[]])) as Record<
+  const score = Object.fromEntries(TRAITS.map(t => [t, 0])) as Record<Trait, number>
+  const reasons = Object.fromEntries(TRAITS.map(t => [t, [] as string[]])) as Record<
     Trait,
     string[]
   >
   const add = (t: string | undefined, points: number, reason: string) => {
-    const trait = TRAITS.find((x) => x === t)
+    const trait = TRAITS.find(x => x === t)
     if (!trait) return
     score[trait] += points
     if (!reasons[trait].includes(reason)) reasons[trait].push(reason)
@@ -501,13 +501,13 @@ export function suggestTraits(c: Character): TraitSuggestion {
   const subclass = find.subclass(c.subclass)
   const casts = subclass
     ? [subclass]
-    : (cls?.subclasses ?? []).map((s) => find.subclass(s)).filter((s): s is Subclass => !!s)
-  const shared = new Set(casts.map((s) => s.spellcastTrait)).size === 1
+    : (cls?.subclasses ?? []).map(s => find.subclass(s)).filter((s): s is Subclass => !!s)
+  const shared = new Set(casts.map(s => s.spellcastTrait)).size === 1
   for (const s of casts)
     add(
       s.spellcastTrait,
       subclass || shared ? 4 : 2,
-      subclass || shared ? 'Spellcast' : `Spellcast (${s.name})`,
+      subclass || shared ? 'Spellcast' : `Spellcast (${s.name})`
     )
   const weaponTrait = (w: Weapon | undefined) =>
     w?.trait === 'spellcast' ? (shared ? casts[0]?.spellcastTrait : undefined) : w?.trait
@@ -524,16 +524,16 @@ export function suggestTraits(c: Character): TraitSuggestion {
     first?.features[0],
     second?.features[1],
     ...(find.community(c.community)?.features ?? []),
-    ...c.cards.map((slug) => find.card(slug)),
+    ...c.cards.map(slug => find.card(slug))
   ]
   for (const f of features) {
     if (!f) continue
-    for (const t of new Set([...f.text.matchAll(TRAIT_NAMED)].map((m) => m[1]?.toLowerCase())))
+    for (const t of new Set([...f.text.matchAll(TRAIT_NAMED)].map(m => m[1]?.toLowerCase())))
       add(t, 1, f.name)
   }
-  const fromBuild = TRAITS.some((t) => score[t] > 0)
+  const fromBuild = TRAITS.some(t => score[t] > 0)
   const order = [...TRAITS].sort(
-    (a, b) => score[b] - score[a] || TRAIT_TIEBREAK.indexOf(a) - TRAIT_TIEBREAK.indexOf(b),
+    (a, b) => score[b] - score[a] || TRAIT_TIEBREAK.indexOf(a) - TRAIT_TIEBREAK.indexOf(b)
   )
   const traits = Object.fromEntries(order.map((t, i) => [t, TRAIT_POOL[i]])) as Record<
     Trait,
@@ -568,7 +568,7 @@ const EXTRA_START_CARD = ['Prepared']
 /** How many level 1 cards the build takes: two, or three with Prepared. */
 export function startCards(c: Pick<Character, 'subclass'>): number {
   const sub = find.subclass(c.subclass)
-  return START_CARDS + (sub?.foundation.some((f) => EXTRA_START_CARD.includes(f.name)) ? 1 : 0)
+  return START_CARDS + (sub?.foundation.some(f => EXTRA_START_CARD.includes(f.name)) ? 1 : 0)
 }
 
 /** Take a subclass of the class. One that holds fewer level 1 cards keeps the newest. */
@@ -580,7 +580,7 @@ export function setSubclass(c: Character, slug: string | null): Character {
   return {
     ...next,
     cards: c.cards.slice(-keep),
-    play: { ...c.play, vault: c.play.vault.filter((s) => !dropped.includes(s)) },
+    play: { ...c.play, vault: c.play.vault.filter(s => !dropped.includes(s)) }
   }
 }
 
@@ -589,11 +589,11 @@ export function toggleCard(c: Character, slug: string): Character {
   if (c.cards.includes(slug)) {
     return {
       ...c,
-      cards: c.cards.filter((s) => s !== slug),
-      play: { ...c.play, vault: c.play.vault.filter((s) => s !== slug) },
+      cards: c.cards.filter(s => s !== slug),
+      play: { ...c.play, vault: c.play.vault.filter(s => s !== slug) }
     }
   }
-  const gained = c.levels.flatMap((l) => [l.card, ...l.advancements.map((a) => a.card)])
+  const gained = c.levels.flatMap(l => [l.card, ...l.advancements.map(a => a.card)])
   if (gained.includes(slug)) return c
   return { ...c, cards: [...c.cards, slug].slice(-startCards(c)) }
 }
@@ -603,7 +603,7 @@ export function classItems(cls: Class | undefined): string[] {
   if (!cls) return []
   const parts = cls.classItems.split(' or ')
   if (parts.length !== 2) return [cls.classItems]
-  return parts.map((p) => p.charAt(0).toUpperCase() + p.slice(1))
+  return parts.map(p => p.charAt(0).toUpperCase() + p.slice(1))
 }
 
 /* ---- Derived sheet ---- */
@@ -654,17 +654,17 @@ const TARGETS: Record<string, Target> = {
   Finesse: 'finesse',
   Instinct: 'instinct',
   Presence: 'presence',
-  Knowledge: 'knowledge',
+  Knowledge: 'knowledge'
 }
 const GEAR_MOD =
   /([+−-])(\d+) (?:to )?(?:your )?(all character traits and Evasion|Evasion|Armor Score|damage thresholds|Severe damage threshold|attack rolls|Agility|Strength|Finesse|Instinct|Presence|Knowledge)\b/g
 
 /** The flat bonuses a weapon or armor feature states, such as "+2 to Armor Score; −1 to Evasion". */
 export function gearMods(
-  feature: { name: string; text: string } | null,
+  feature: { name: string; text: string } | null
 ): { target: Target; value: number; label: string }[] {
   if (!feature) return []
-  return [...feature.text.matchAll(GEAR_MOD)].flatMap((m) => {
+  return [...feature.text.matchAll(GEAR_MOD)].flatMap(m => {
     const value = (m[1] === '+' ? 1 : -1) * Number(m[2])
     const targets: Target[] =
       m[3] === 'all character traits and Evasion'
@@ -672,7 +672,7 @@ export function gearMods(
         : m[3] === 'Severe damage threshold'
           ? ['severe']
           : [TARGETS[m[3] ?? '']].filter((t): t is Target => !!t)
-    return targets.map((target) => ({ target, value, label: feature.name }))
+    return targets.map(target => ({ target, value, label: feature.name }))
   })
 }
 
@@ -685,7 +685,7 @@ const ANCESTRY_BONUS: Record<string, Bonus> = {
   Stoneskin: { armor: 1, major: 1, severe: 1 },
   Endurance: { hp: 1 },
   'High Stamina': { stress: 1 },
-  Nimble: { evasion: 1 },
+  Nimble: { evasion: 1 }
 }
 /** Subclass features, on any of the three cards, by name. */
 const SUBCLASS_BONUS: Record<string, Bonus> = {
@@ -696,14 +696,14 @@ const SUBCLASS_BONUS: Record<string, Bonus> = {
   'At Ease': { stress: 1 },
   Battlemage: { hp: 1 },
   'Fleeting Shadow': { evasion: 1 },
-  Ascendant: { severe: 4 },
+  Ascendant: { severe: 4 }
 }
 /** Bare Bones (Valor 1): base thresholds while unarmored, by tier. */
 const BARE_BONES = [
   { major: 9, severe: 19 },
   { major: 11, severe: 24 },
   { major: 13, severe: 31 },
-  { major: 15, severe: 38 },
+  { major: 15, severe: 38 }
 ]
 
 export type SheetWeapon = {
@@ -788,8 +788,8 @@ export type Derived = {
 
 /** Whether a class (or a multiclass) gives Combo Strike, and so the Combo Die advancement. */
 export function hasCombo(c: Pick<Character, 'class' | 'levels'>): boolean {
-  return [find.class(c.class), multiclassOf(c.levels)?.cls].some((k) =>
-    k?.classFeatures.some((f) => f.name === 'Combo Strike'),
+  return [find.class(c.class), multiclassOf(c.levels)?.cls].some(k =>
+    k?.classFeatures.some(f => f.name === 'Combo Strike')
   )
 }
 const COMBO_DICE = ['d4', 'd6', 'd8', 'd10', 'd12']
@@ -808,10 +808,10 @@ export function sheetWeapon(w: Weapon | undefined, proficiency: number): SheetWe
     tier: w.tier,
     feature: w.feature,
     attackBonus: gearMods(w.feature)
-      .filter((m) => m.target === 'attack')
+      .filter(m => m.target === 'attack')
       .reduce((n, m) => n + m.value, 0),
     notes: [],
-    page: w.source.page,
+    page: w.source.page
   }
 }
 
@@ -833,7 +833,7 @@ export const TRAIT_RELICS: Record<Trait, string> = {
   finesse: 'Control Relic',
   instinct: 'Attune Relic',
   presence: 'Charm Relic',
-  knowledge: 'Enlighten Relic',
+  knowledge: 'Enlighten Relic'
 }
 
 /**
@@ -843,14 +843,14 @@ export const TRAIT_RELICS: Record<Trait, string> = {
  * "You gain a +1 bonus to your Knowledge." (a GM's homebrew item).
  */
 export function itemBonuses(
-  c: Pick<Character, 'play'>,
+  c: Pick<Character, 'play'>
 ): { trait: Trait; name: string; value: number }[] {
   const simple = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '')
   const out: { trait: Trait; name: string; value: number }[] = []
   let relic = false
   for (const item of c.play?.inventory ?? []) {
     const name = simple(item.name)
-    const t = TRAITS.find((x) => name === simple(TRAIT_RELICS[x]))
+    const t = TRAITS.find(x => name === simple(TRAIT_RELICS[x]))
     if (t) {
       if (!relic) out.push({ trait: t, name: TRAIT_RELICS[t], value: 1 })
       relic = true
@@ -858,13 +858,13 @@ export function itemBonuses(
     }
     const m =
       /^you gain a \+(\d) bonus to your (agility|strength|finesse|instinct|presence|knowledge)\.?$/i.exec(
-        (item.note ?? '').trim(),
+        (item.note ?? '').trim()
       )
     if (m)
       out.push({
         trait: (m[2] as string).toLowerCase() as Trait,
         name: item.name,
-        value: Number(m[1]),
+        value: Number(m[1])
       })
   }
   return out
@@ -885,7 +885,7 @@ export function derive(c: Character): Derived {
   const asideIndex = keep === null ? -1 : 1 - keep
   const asideFeature = heritage[asideIndex]
   const skinDeepAside = asideFeature ? { feature: asideFeature, index: asideIndex } : undefined
-  const gifted = transformation?.features.some((f) => f.name === 'Gifted') ? 1 : 0
+  const gifted = transformation?.features.some(f => f.name === 'Gifted') ? 1 : 0
   const scarred = (c.play.scars ?? []).length
   // Shadow-Touched adds the scars to damage, while the campaign plays by that rule.
   const shadow =
@@ -898,55 +898,55 @@ export function derive(c: Character): Derived {
 
   const level = levelOf(c)
   const tier = tierOf(level)
-  const canBeast = [cls, multiclassOf(c.levels)?.cls].some((k) =>
-    k?.classFeatures.some((f) => f.name === 'Beastform'),
+  const canBeast = [cls, multiclassOf(c.levels)?.cls].some(k =>
+    k?.classFeatures.some(f => f.name === 'Beastform')
   )
   const beast = canBeast ? shapeOf(c.play.beastform ?? null, c.play.beastBase ?? null) : null
-  const advs = c.levels.flatMap((l, i) => l.advancements.map((a) => ({ ...a, level: i + 2 })))
-  const count = (kind: AdvancementKind) => advs.filter((a) => a.kind === kind).length
+  const advs = c.levels.flatMap((l, i) => l.advancements.map(a => ({ ...a, level: i + 2 })))
+  const count = (kind: AdvancementKind) => advs.filter(a => a.kind === kind).length
   const fromLevels = (kind: AdvancementKind): Part[] =>
     count(kind) ? [{ label: 'advancements', value: count(kind) }] : []
   const proficiency =
     1 + c.levels.filter((_, i) => isAchievementLevel(i + 2)).length + count('proficiency')
   const markedTraits = advs
-    .filter((a) => a.kind === 'traits' && tierOf(a.level) === tier)
-    .flatMap((a) => a.traits ?? [])
+    .filter(a => a.kind === 'traits' && tierOf(a.level) === tier)
+    .flatMap(a => a.traits ?? [])
   const armor = find.armor(c.armor)
   const unarmored = !armor
   const unarmed = c.primary === UNARMED && cls?.slug === 'brawler'
   const primaryW = find.weapon(c.primary)
   const secondaryW = find.weapon(c.secondary)
   const cards = ownedCards(c, c.levels)
-    .map((s) => find.card(s ?? null))
+    .map(s => find.card(s ?? null))
     .filter((x): x is DomainCard => !!x)
   const vaulted = (k: DomainCard) =>
     c.play.vault.includes(k.slug) || VAULT_FOR_GOOD.includes(k.slug)
-  const loadout = cards.filter((k) => !vaulted(k))
+  const loadout = cards.filter(k => !vaulted(k))
   const vault = cards.filter(vaulted)
-  const holds = (slug: string) => cards.some((k) => k.slug === slug)
+  const holds = (slug: string) => cards.some(k => k.slug === slug)
   const multi = multiclassOf(c.levels)
-  const has = (slug: string) => loadout.some((k) => k.slug === slug)
+  const has = (slug: string) => loadout.some(k => k.slug === slug)
 
-  const gear = [armor?.feature, primaryW?.feature, secondaryW?.feature].flatMap((f) =>
-    gearMods(f ?? null),
+  const gear = [armor?.feature, primaryW?.feature, secondaryW?.feature].flatMap(f =>
+    gearMods(f ?? null)
   )
   const fromGear = (target: Target): Part[] =>
-    gear.filter((m) => m.target === target).map((m) => ({ label: m.label, value: m.value }))
+    gear.filter(m => m.target === target).map(m => ({ label: m.label, value: m.value }))
 
-  const bonuses: { label: string; bonus: Bonus }[] = ancestryFeatures.flatMap((f) => {
+  const bonuses: { label: string; bonus: Bonus }[] = ancestryFeatures.flatMap(f => {
     const bonus = ANCESTRY_BONUS[f.name]
     return bonus ? [{ label: f.name, bonus }] : []
   })
   const stages = ['Foundation', 'Specialization', 'Mastery'] as const
   const subclassCards = subclass
-    ? stages.slice(0, 1 + Math.min(2, count('subclass'))).map((stage) => ({
+    ? stages.slice(0, 1 + Math.min(2, count('subclass'))).map(stage => ({
         stage,
-        features: subclass[stage.toLowerCase() as 'foundation' | 'specialization' | 'mastery'],
+        features: subclass[stage.toLowerCase() as 'foundation' | 'specialization' | 'mastery']
       }))
     : []
   for (const f of [
-    ...subclassCards.flatMap((s) => s.features),
-    ...(multi?.subclass.foundation ?? []),
+    ...subclassCards.flatMap(s => s.features),
+    ...(multi?.subclass.foundation ?? [])
   ]) {
     const bonus = SUBCLASS_BONUS[f.name]
     if (bonus) bonuses.push({ label: f.name, bonus })
@@ -959,20 +959,20 @@ export function derive(c: Character): Derived {
       bonus: {
         ...(vitality.includes('stress') ? { stress: 1 } : {}),
         ...(vitality.includes('hp') ? { hp: 1 } : {}),
-        ...(vitality.includes('thresholds') ? { major: 2, severe: 2 } : {}),
-      },
+        ...(vitality.includes('thresholds') ? { major: 2, severe: 2 } : {})
+      }
     })
   const craft = holds('master-of-the-craft')
     ? [...new Set(c.cardChoices?.craft ?? [])].slice(0, 2)
     : []
   const fromBonus = (key: keyof Bonus): Part[] =>
-    bonuses.flatMap((b) => (b.bonus[key] ? [{ label: b.label, value: b.bonus[key] }] : []))
+    bonuses.flatMap(b => (b.bonus[key] ? [{ label: b.label, value: b.bonus[key] }] : []))
 
   const carried = itemBonuses(c)
   const traits = Object.fromEntries(
-    TRAITS.map((t) => {
+    TRAITS.map(t => {
       const v = c.traits[t]
-      const raised = advs.filter((a) => a.kind === 'traits' && a.traits?.includes(t)).length
+      const raised = advs.filter(a => a.kind === 'traits' && a.traits?.includes(t)).length
       return [
         t,
         v === null
@@ -981,12 +981,10 @@ export function derive(c: Character): Derived {
               { label: 'assigned', value: v },
               { label: 'advancements', value: raised },
               ...fromGear(t),
-              ...carried
-                .filter((b) => b.trait === t)
-                .map((b) => ({ label: b.name, value: b.value })),
-            ]),
+              ...carried.filter(b => b.trait === t).map(b => ({ label: b.name, value: b.value }))
+            ])
       ]
-    }),
+    })
   ) as Record<Trait, Stat | null>
   const traitValue = (t: Trait | undefined) => (t ? (traits[t]?.value ?? 0) : 0)
   const spellcastTrait = subclass?.spellcastTrait
@@ -1000,7 +998,7 @@ export function derive(c: Character): Derived {
         ...(unarmed ? [{ label: 'I Am the Weapon', value: 1 }] : []),
         ...(has('untouchable')
           ? [{ label: 'Untouchable', value: Math.ceil(traitValue('agility') / 2) }]
-          : []),
+          : [])
       ])
     : null
 
@@ -1012,9 +1010,9 @@ export function derive(c: Character): Derived {
         : { label: armor?.name ?? 'Unarmored', value: armor?.baseScore ?? 0 },
       ...fromBonus('armor'),
       ...fromGear('armor'),
-      ...(armor && has('armorer') ? [{ label: 'Armorer', value: 1 }] : []),
+      ...(armor && has('armorer') ? [{ label: 'Armorer', value: 1 }] : [])
     ],
-    MAX_ARMOR_SCORE,
+    MAX_ARMOR_SCORE
   )
 
   const threshold = (key: 'major' | 'severe'): Stat => {
@@ -1023,7 +1021,7 @@ export function derive(c: Character): Derived {
       : bareBones
         ? { label: 'Bare Bones', value: BARE_BONES[tier - 1]?.[key] ?? 0 }
         : { label: 'Unarmored', value: key === 'major' ? 0 : level }
-    const shell = ancestryFeatures.some((f) => f.name === 'Shell')
+    const shell = ancestryFeatures.some(f => f.name === 'Shell')
     const enchanted = armor?.feature?.name === 'Enchanted'
     return stat([
       base,
@@ -1034,7 +1032,7 @@ export function derive(c: Character): Derived {
       ...(armor && has('fortified-armor') ? [{ label: 'Fortified Armor', value: 2 }] : []),
       ...(key === 'severe' && has('rise-up') ? [{ label: 'Rise Up', value: proficiency }] : []),
       ...(shell ? [{ label: 'Shell', value: proficiency }] : []),
-      ...(enchanted ? [{ label: 'Enchanted', value: traitValue(spellcastTrait) }] : []),
+      ...(enchanted ? [{ label: 'Enchanted', value: traitValue(spellcastTrait) }] : [])
     ])
   }
 
@@ -1043,14 +1041,14 @@ export function derive(c: Character): Derived {
         [
           { label: cls.name, value: cls.startingHitPoints },
           ...fromBonus('hp'),
-          ...fromLevels('hp'),
+          ...fromLevels('hp')
         ],
-        MAX_SLOTS,
+        MAX_SLOTS
       )
     : null
   const stress = stat(
     [{ label: 'base', value: BASE_STRESS }, ...fromBonus('stress'), ...fromLevels('stress')],
-    MAX_SLOTS,
+    MAX_SLOTS
   )
 
   const primary: SheetWeapon | undefined = unarmed
@@ -1066,16 +1064,16 @@ export function derive(c: Character): Derived {
         tier,
         feature: null,
         attackBonus: 0,
-        notes: [],
+        notes: []
       }
     : sheetWeapon(primaryW, proficiency)
 
-  const boost = ancestryFeatures.some((f) => f.name === 'Purposeful Design')
+  const boost = ancestryFeatures.some(f => f.name === 'Purposeful Design')
     ? c.boostedExperience
     : null
   const experiences = [
     ...c.experiences,
-    ...c.levels.flatMap((l, i) => (isAchievementLevel(i + 2) ? [l.experience ?? ''] : [])),
+    ...c.levels.flatMap((l, i) => (isAchievementLevel(i + 2) ? [l.experience ?? ''] : []))
   ]
     .map((name, index) => ({
       index,
@@ -1084,9 +1082,9 @@ export function derive(c: Character): Derived {
         2 +
         (boost === index ? 1 : 0) +
         (craft.includes(index) ? (craft.length === 1 ? 3 : 2) : 0) +
-        advs.filter((a) => a.kind === 'experiences' && a.experiences?.includes(index)).length,
+        advs.filter(a => a.kind === 'experiences' && a.experiences?.includes(index)).length
     }))
-    .filter((e) => e.name)
+    .filter(e => e.name)
   if (primary && secondaryW?.feature && /primary weapon/.test(secondaryW.feature.text))
     primary.notes.push(secondaryW.feature)
 
@@ -1096,13 +1094,13 @@ export function derive(c: Character): Derived {
     '50 feet of rope',
     'Basic supplies',
     ...(c.potion ? [POTIONS[c.potion]] : []),
-    ...(c.classItem !== null && items[c.classItem] ? [items[c.classItem] as string] : []),
+    ...(c.classItem !== null && items[c.classItem] ? [items[c.classItem] as string] : [])
   ]
 
   const owned = [
-    ...subclassCards.flatMap((s) => s.features),
-    ...(multi?.subclass.foundation ?? []),
-  ].map((f) => f.name)
+    ...subclassCards.flatMap(s => s.features),
+    ...(multi?.subclass.foundation ?? [])
+  ].map(f => f.name)
   const hasCompanion = owned.includes('Companion')
   const companion =
     hasCompanion && c.companion
@@ -1112,7 +1110,7 @@ export function derive(c: Character): Derived {
             1 +
             (owned.includes('Expert Training') ? 1 : 0) +
             (owned.includes('Advanced Training') ? 2 : 0),
-          experiences.length,
+          experiences.length
         )
       : null
 
@@ -1130,8 +1128,8 @@ export function derive(c: Character): Derived {
     loadoutMax: Math.max(1, Math.min(MAX_LOADOUT, c.play.loadoutMax ?? MAX_LOADOUT)),
     ancestryName,
     ancestries: [...new Set([first, second])]
-      .filter((a) => !!a)
-      .map((a) => ({ name: a.name, slug: a.slug, page: a.source.page })),
+      .filter(a => !!a)
+      .map(a => ({ name: a.name, slug: a.slug, page: a.source.page })),
     ancestryFeatures,
     spellcastTrait,
     proficiency,
@@ -1140,7 +1138,7 @@ export function derive(c: Character): Derived {
     traits:
       gifted || beast
         ? (Object.fromEntries(
-            TRAITS.map((t) => {
+            TRAITS.map(t => {
               const s = traits[t]
               return [
                 t,
@@ -1150,13 +1148,13 @@ export function derive(c: Character): Derived {
                       { label: 'Gifted', value: gifted },
                       {
                         label: beast?.name ?? '',
-                        value: beast?.trait === t ? beast.traitBonus : 0,
+                        value: beast?.trait === t ? beast.traitBonus : 0
                       },
-                      { label: 'Evolution', value: beast && c.play.beastTrait === t ? 1 : 0 },
+                      { label: 'Evolution', value: beast && c.play.beastTrait === t ? 1 : 0 }
                     ])
-                  : null,
+                  : null
               ]
-            }),
+            })
           ) as Record<Trait, Stat | null>)
         : traits,
     evasion:
@@ -1179,7 +1177,7 @@ export function derive(c: Character): Derived {
           feature: null,
           attackBonus: 0,
           notes: [],
-          page: beast.page,
+          page: beast.page
         }
       : undefined,
     hasCompanion,
@@ -1203,7 +1201,7 @@ export function derive(c: Character): Derived {
     loadout,
     vault,
     experiences,
-    startingItems,
+    startingItems
   }
 }
 
@@ -1216,7 +1214,7 @@ export const STEPS = [
   'gear',
   'experiences',
   'cards',
-  'story',
+  'story'
 ] as const
 export type Step = (typeof STEPS)[number]
 
@@ -1232,27 +1230,27 @@ export function progress(c: Character): Record<Step, boolean> {
       (!!find.armor(c.armor) || c.armor === UNARMORED) &&
       c.potion !== null &&
       c.classItem !== null,
-    experiences: c.experiences.every((e) => e.trim() !== ''),
+    experiences: c.experiences.every(e => e.trim() !== ''),
     cards: c.cards.length === startCards(c),
     story:
       !!cls &&
       cls.backgroundQuestions.every((_, i) => (c.background[i] ?? '').trim() !== '') &&
-      c.connections.some((a) => (a ?? '').trim() !== ''),
+      c.connections.some(a => (a ?? '').trim() !== '')
   }
 }
 
-export const REQUIRED_STEPS: Step[] = STEPS.filter((s) => s !== 'story')
+export const REQUIRED_STEPS: Step[] = STEPS.filter(s => s !== 'story')
 
 export function stepsDone(c: Character): number {
   const p = progress(c)
-  return REQUIRED_STEPS.filter((s) => p[s]).length
+  return REQUIRED_STEPS.filter(s => p[s]).length
 }
 
 /** Keep marks inside the slots the character has now (a new class can shrink them). */
 export function clampPlay(c: Character): Character {
   const d = derive(c)
   // More than five cards in hand: the newest go to the vault.
-  const overflow = d.loadout.slice(d.loadoutMax).map((k) => k.slug)
+  const overflow = d.loadout.slice(d.loadoutMax).map(k => k.slug)
   const play = {
     ...c.play,
     vault: overflow.length ? [...c.play.vault, ...overflow] : c.play.vault,
@@ -1262,12 +1260,12 @@ export function clampPlay(c: Character): Character {
     hope: Math.min(c.play.hope, d.hopeMax),
     companionStress: Math.max(
       0,
-      Math.min(c.play.companionStress ?? 0, d.companion?.stressSlots ?? 0),
+      Math.min(c.play.companionStress ?? 0, d.companion?.stressSlots ?? 0)
     ),
     // A character who can no longer take a form is not in one.
     beastform: d.beast ? c.play.beastform : null,
-    feed: Math.max(0, Math.min(c.play.feed ?? 0, MAX_FEED)),
+    feed: Math.max(0, Math.min(c.play.feed ?? 0, MAX_FEED))
   }
-  const same = (Object.keys(play) as (keyof Play)[]).every((k) => play[k] === c.play[k])
+  const same = (Object.keys(play) as (keyof Play)[]).every(k => play[k] === c.play[k])
   return same ? c : { ...c, play }
 }

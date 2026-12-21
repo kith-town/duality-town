@@ -5,17 +5,17 @@ import { DOMAIN_SLUGS, GROUPS } from '../lib/collections'
 import { all, ref } from '../lib/srd'
 
 const rules = all('rules')
-const chapters = [...new Set(rules.map((r) => r.chapter))].map((c) => ({
+const chapters = [...new Set(rules.map(r => r.chapter))].map(c => ({
   chapter: c,
-  first: rules.find((r) => r.chapter === c),
+  first: rules.find(r => r.chapter === c)
 }))
 /* Four columns of boxes; Equipment and Running the game share one, so the
    columns come out near the same height and end on one line. */
-const group = (title: string) => GROUPS.filter((g) => g.title === title)
+const group = (title: string) => GROUPS.filter(g => g.title === title)
 const columns = [
   group('Characters'),
   group('Domains'),
-  [...group('Equipment'), ...group('Running the game')],
+  [...group('Equipment'), ...group('Running the game')]
 ]
 ---
 <Base title="SRD and Character Manager">

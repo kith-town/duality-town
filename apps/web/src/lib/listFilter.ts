@@ -16,7 +16,7 @@ export type Active = Map<string, Set<string>>
 export function matches(tokens: Tokens, active: Active): boolean {
   for (const [key, values] of active) {
     if (values.size === 0) continue
-    if (!tokens.some((t) => t.startsWith(`${key}:`) && values.has(t.slice(key.length + 1)))) {
+    if (!tokens.some(t => t.startsWith(`${key}:`) && values.has(t.slice(key.length + 1)))) {
       return false
     }
   }

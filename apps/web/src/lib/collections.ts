@@ -13,15 +13,15 @@ export const GROUPS: { title: string; sections: Section[] }[] = [
       { collection: 'ancestries', title: 'Ancestries', blurb: 'Lineage and two features' },
       { collection: 'communities', title: 'Communities', blurb: 'Where you grew up' },
       { collection: 'transformations', title: 'Transformations', blurb: 'A gift with a cost' },
-      { collection: 'beastforms', title: 'Beastforms', blurb: 'Druid shapes by tier' },
-    ],
+      { collection: 'beastforms', title: 'Beastforms', blurb: 'Druid shapes by tier' }
+    ]
   },
   {
     title: 'Domains',
     sections: [
       { collection: 'domains', title: 'Domains', blurb: 'The ten domains' },
-      { collection: 'domain-cards', title: 'Domain Cards', blurb: 'Abilities, spells, grimoires' },
-    ],
+      { collection: 'domain-cards', title: 'Domain Cards', blurb: 'Abilities, spells, grimoires' }
+    ]
   },
   {
     title: 'Equipment',
@@ -29,22 +29,22 @@ export const GROUPS: { title: string; sections: Section[] }[] = [
       { collection: 'weapons', title: 'Weapons', blurb: 'Primary and secondary, by tier' },
       { collection: 'armor', title: 'Armor', blurb: 'Thresholds and Armor Score' },
       { collection: 'items', title: 'Items', blurb: 'Reusable loot' },
-      { collection: 'consumables', title: 'Consumables', blurb: 'Potions, salves, one-offs' },
-    ],
+      { collection: 'consumables', title: 'Consumables', blurb: 'Potions, salves, one-offs' }
+    ]
   },
   {
     title: 'Running the game',
     sections: [
       { collection: 'adversaries', title: 'Adversaries', blurb: 'Stat blocks by tier' },
-      { collection: 'environments', title: 'Environments', blurb: 'Scenes with features' },
-    ],
-  },
+      { collection: 'environments', title: 'Environments', blurb: 'Scenes with features' }
+    ]
+  }
 ]
 
-export const SECTIONS: Section[] = GROUPS.flatMap((g) => g.sections)
+export const SECTIONS: Section[] = GROUPS.flatMap(g => g.sections)
 
 export function sectionOf(collection: CollectionName): Section {
-  const s = SECTIONS.find((x) => x.collection === collection)
+  const s = SECTIONS.find(x => x.collection === collection)
   if (!s) throw new Error(`no section for ${collection}`)
   return s
 }
@@ -59,14 +59,14 @@ export const DOMAIN_SLUGS = [
   'midnight',
   'sage',
   'splendor',
-  'valor',
+  'valor'
 ] as const
 
 export const TIER_LEVELS: Record<number, string> = {
   1: 'Level 1',
   2: 'Levels 2–4',
   3: 'Levels 5–7',
-  4: 'Levels 8–10',
+  4: 'Levels 8–10'
 }
 
 export function cap(s: string): string {
