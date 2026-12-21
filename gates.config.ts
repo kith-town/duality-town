@@ -11,6 +11,7 @@
  * built-in gates (`observability`, `fileSize`, …) run in-process, configured here.
  */
 import {
+  bundleSize,
   type CheckSpec,
   defineGates,
   docDrift,
@@ -106,6 +107,15 @@ const CHECKS: readonly CheckSpec[] = [
     cmd: ['bun', 'run', 'test'],
     profiles: FULL,
   },
+  // The built JavaScript's weight, a ratchet: about a tenth over the build when the gate landed
+  // (2.4 MB in 40 chunks, the largest the Campaigns party chunk at 1.26 MB). Lower it as the
+  // build shrinks; raise it only on purpose, said in the PR.
+  bundleSize({
+    dir: 'apps/web/dist/client/_astro',
+    maxBytes: 2700 * 1024,
+    maxLargest: 1400 * 1024,
+    profiles: FULL,
+  }),
   {
     // The worker is written into /sw.js as source (apps/web/src/pwa/source.ts): parse what was built.
     id: 'sw',

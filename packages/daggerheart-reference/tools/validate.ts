@@ -1,13 +1,25 @@
 /**
  * `bun run validate`: parse every collection against its schema, then the Kith Framework's dataset
- * checks (`kithtown`): slugs unique within a collection, links resolve, errata resolve.
+ * checks (`kithtown`): no key written twice in a data file (JSON keeps only the last), slugs unique
+ * within a collection, no source cited twice on one row, links resolve, errata resolve. Rows carry
+ * no ids (links are slugs), so the kit's id check has nothing to read.
  */
 
-import { findSlugCollisions, formatDiagnostics } from 'kithtown'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import {
+  type Diagnostic,
+  findDuplicateKeys,
+  findSelfCitations,
+  findSlugCollisions,
+  formatDiagnostics,
+} from 'kithtown'
 import { brokenErrata } from '../lib/errata'
 import { all } from '../lib/index'
 import { brokenLinks, dataset } from '../lib/links'
 import { COLLECTIONS, type CollectionName } from '../lib/schemas'
+
+const DATA = join(import.meta.dir, '..', 'data')
 
 let failed = 0
 for (const name of Object.keys(COLLECTIONS) as CollectionName[]) {
@@ -18,8 +30,22 @@ for (const name of Object.keys(COLLECTIONS) as CollectionName[]) {
     console.error(`✗ ${name}: ${err instanceof Error ? err.message : String(err)}`)
   }
 }
-const collisions = failed ? [] : findSlugCollisions(dataset())
-if (collisions.length) console.error(formatDiagnostics(collisions))
+
+/** A row as a message names it: `"Name" (SRD 2.0 p.97)`. */
+function labelOf(row: unknown): string {
+  const { name, source } = row as { name?: string; source?: { book: string; page: number } }
+  return `"${name ?? '?'}"${source ? ` (${source.book} p.${source.page})` : ''}`
+}
+
+const keys = readdirSync(DATA, { recursive: true, encoding: 'utf8' })
+  .filter((file) => file.endsWith('.json'))
+  .sort()
+  .flatMap((file) => findDuplicateKeys(readFileSync(join(DATA, file), 'utf8'), `data/${file}`))
+const problems: Diagnostic[] = failed
+  ? keys
+  : [...keys, ...findSlugCollisions(dataset(), { labelOf }), ...findSelfCitations(dataset())]
+if (problems.length) console.error(formatDiagnostics(problems))
+else if (!failed) console.log('✓ keys, slugs, citations')
 const broken = failed ? [] : brokenLinks()
 for (const b of broken) console.error(`✗ broken link ${b}`)
 let badErrata: string[] = []
@@ -30,4 +56,4 @@ try {
   badErrata = [err instanceof Error ? err.message : String(err)]
 }
 for (const b of badErrata) console.error(`✗ errata ${b}`)
-process.exit(failed || collisions.length || broken.length || badErrata.length ? 1 : 0)
+process.exit(failed || problems.length || broken.length || badErrata.length ? 1 : 0)

@@ -1,13 +1,12 @@
-# The build (`kithtown({ headers: true })`, astro.config.ts) puts the Kith.town
+# The build (`kithtown({ headers: true })`, astro.config.ts) puts the Kith Framework's
 # baseline in front of this file under `/*`: HSTS, nosniff, X-Frame-Options DENY,
 # Referrer-Policy and Permissions-Policy.
 
-# A site-wide policy, in report-only mode first: the browser logs what it would
-# block and blocks nothing. Astro's inline scripts have no hashes yet, so
-# enforcing it now would break pages; it turns on once the build hashes them
-# (as SalvageUnion.io's does).
+# A site-wide policy. No 'unsafe-inline' for scripts: the build adds each inline
+# script's hash to script-src (`csp: { hashInlineScripts: true }`, astro.config.ts),
+# so a script the build did not write does not run.
 /*
-  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.discordapp.com https://*.googleusercontent.com; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://discord.com
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.discordapp.com https://*.googleusercontent.com; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://discord.com
 
 /api/*
   Access-Control-Allow-Origin: *
