@@ -1,7 +1,8 @@
 #!/usr/bin/env bun
 /**
  * workers-builds — the commands that build and deploy the duality-town
- * Workers, on the kit's `kithtown/gates/workers-builds`. The shared Deploy
+ * Workers: the kit's `deployPreset` (`kithtown/gates/workers-builds`) from the
+ * settings in `PRESET`. The shared Deploy
  * (`.github/workflows/deploy.yml`, from jrvs-works/ci) calls them once CI is
  * green on `main`, so what a deploy does is reviewed here, in git:
  *
@@ -21,8 +22,8 @@
  *   and, when the deploy holds the Discord client (`DISCORD_CLIENT_ID`,
  *   `DISCORD_CLIENT_SECRET`), its slash commands.
  *
- * Each Worker deploys from its own job. `deploy-bot` still refuses to run in
- * a Workers Builds build of another Worker, which would rename its deploy to
+ * Each Worker deploys from its own job. Each deploy still refuses to run in
+ * a Workers Builds build of the other Worker, which would rename its deploy to
  * that Worker's.
  *
  * The deploy holds the kith-town-ci Cloudflare token (`CLOUDFLARE_API_TOKEN`,
@@ -31,21 +32,13 @@
  * Usage: bun tools/workers-builds.ts <build|deploy|deploy-bot>
  */
 
-import { join, resolve } from 'node:path'
-import type { BuildEnv, Shell } from 'kithtown/gates/workers-builds'
-import {
-  branchOf,
-  nodeShell,
-  onlyOn,
-  refuseOtherBuild,
-  workersBuilds,
-} from 'kithtown/gates/workers-builds'
+import { resolve } from 'node:path'
+import type { BuildEnv, DeployPresetOptions, Shell } from 'kithtown/gates/workers-builds'
+import { deployPreset, nodeShell, workersBuilds } from 'kithtown/gates/workers-builds'
 
 export type { Shell }
 
 const ROOT = resolve(import.meta.dir, '..')
-const WEB = join(ROOT, 'apps/web')
-const BOT = join(ROOT, 'apps/discord-bot')
 
 /** The branch that deploys to production. */
 export const PRODUCTION_BRANCH = 'main'
@@ -53,43 +46,36 @@ export const PRODUCTION_BRANCH = 'main'
 /** The shared database (apps/web/wrangler.jsonc, binding SHARED). */
 export const DATABASE = 'dh-shared'
 
-/** The real one: processes run from the repo root. */
-export const SHELL: Shell = nodeShell(ROOT)
-
-function build(env: BuildEnv, sh: Shell): void {
-  // Not the kit's commitOf, which throws without git: a build with no history still ships,
-  // its reports naming release 'unknown'.
-  const sha =
-    env.WORKERS_CI_COMMIT_SHA || sh.read(['git', 'rev-parse', 'HEAD'])?.trim() || 'unknown'
-  console.log(`Building ${branchOf(env, sh)} at ${sha}`)
-  // Each browser error report names the deploy it came from (src/lib/observability.ts).
-  sh.run(['bun', '--filter', 'web', 'build'], { env: { PUBLIC_COMMIT_REF: sha.slice(0, 12) } })
-}
-
-function deploy(env: BuildEnv, sh: Shell): void {
-  onlyOn(branchOf(env, sh), PRODUCTION_BRANCH, true, 'deploy')
-  sh.run(['bunx', 'wrangler', 'd1', 'migrations', 'apply', DATABASE, '--remote'], { cwd: WEB })
-  sh.run(['bunx', 'wrangler', 'deploy'], { cwd: WEB })
-}
-
 /** The bot's Worker, as Workers Builds names it in the bot's own build. */
 export const BOT_WORKER = 'duality-discord-bot'
 
-function deployBot(env: BuildEnv, sh: Shell): void {
-  onlyOn(branchOf(env, sh), PRODUCTION_BRANCH, true, 'deploy-bot')
-  // Workers Builds deploys under the name of the Worker the build belongs to
-  // (WRANGLER_CI_OVERRIDE_NAME); in any other Worker's build this would replace it.
-  refuseOtherBuild(env, BOT_WORKER, 'deploy-bot')
-  sh.run(['bunx', 'wrangler', 'deploy'], { cwd: BOT })
-  if (env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET)
-    sh.run(['bun', 'run', 'register'], { cwd: BOT })
-  else console.log('Discord client not set: slash commands left as registered.')
+/** The real one: processes run from the repo root. */
+export const SHELL: Shell = nodeShell(ROOT)
+
+/** The kit's commands (`deployPreset`), from duality-town's settings. */
+export const PRESET: DeployPresetOptions = {
+  root: ROOT,
+  production: PRODUCTION_BRANCH,
+  site: {
+    dir: 'apps/web',
+    worker: 'duality-town',
+    // Each browser error report names the deploy it came from (src/lib/observability.ts).
+    commitVar: 'PUBLIC_COMMIT_REF',
+    commitLength: 12,
+    database: { production: DATABASE },
+  },
+  bot: {
+    dir: 'apps/discord-bot',
+    worker: BOT_WORKER,
+    afterDeploy(env: BuildEnv, sh: Shell) {
+      if (env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET)
+        sh.run(['bun', 'run', 'register'], { cwd: resolve(ROOT, 'apps/discord-bot') })
+      else console.log('Discord client not set: slash commands left as registered.')
+    },
+  },
 }
 
-const run = workersBuilds(
-  { build, deploy, 'deploy-bot': deployBot },
-  { script: 'bun tools/workers-builds.ts' },
-)
+const run = workersBuilds(deployPreset(PRESET), { script: 'bun tools/workers-builds.ts' })
 
 export function cli(
   argv: readonly string[] = process.argv.slice(2),

@@ -48,8 +48,11 @@ export default defineConfig({
       llms,
       previews: { list: previews, render: renderPreview },
       sitemap: { exclude: [...ALIASES, '/embed/*'] },
-      // The Kith.town baseline response headers, in front of public/_headers.
+      // The Kith Framework's baseline response headers, in front of public/_headers.
       headers: true,
+      // Every inline script the pages run, named by hash in _headers' script-src: the policy
+      // needs no 'unsafe-inline'.
+      csp: { hashInlineScripts: true },
       // The build must carry its 404 page (404.html), the file a miss is answered with.
       refuse: { notFound: true },
     }),

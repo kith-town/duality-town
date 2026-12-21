@@ -69,6 +69,12 @@ describe('workers-builds', () => {
     expect(ran).toEqual([])
   })
 
+  test('deploy refuses to run in the bot’s build, where it would replace the bot', () => {
+    const { sh, ran } = fake()
+    expect(cli(['deploy'], { WRANGLER_CI_OVERRIDE_NAME: 'duality-discord-bot' }, sh)).toBe(1)
+    expect(ran).toEqual([])
+  })
+
   test('a failed migration stops the deploy', () => {
     const { sh, ran } = fake('main', 'migrations')
     expect(cli(['deploy'], {}, sh)).toBe(1)
