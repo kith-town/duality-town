@@ -19,7 +19,7 @@ describe('/duality roll', () => {
   test('a private roll is ephemeral and posts the same result', async () => {
     const res = await handle(slash('roll', [{ name: 'private', type: 5, value: true }]), none)
     expect(((res as { data: { flags: number } }).data.flags & 64) !== 0).toBe(true)
-    const post = customIds(res).find((id) => id.startsWith('post:')) ?? ''
+    const post = customIds(res).find(id => id.startsWith('post:')) ?? ''
     const [, hope, fear] = post.split(':')
     const posted = await handle(button(post), none)
     expect(((posted as { data: { flags: number } }).data.flags & 64) === 0).toBe(true)
@@ -30,13 +30,13 @@ describe('/duality roll', () => {
 describe('/duality dice and loot', () => {
   test('dice rolls notation and refuses what it can’t roll', async () => {
     expect(
-      textOf(await handle(slash('dice', [{ name: 'notation', type: 3, value: '2d8 + 3' }]), none)),
+      textOf(await handle(slash('dice', [{ name: 'notation', type: 3, value: '2d8 + 3' }]), none))
     ).toContain('Ana · 2d8+3')
     expect(
-      textOf(await handle(slash('dice', [{ name: 'notation', type: 3, value: '999d6' }]), none)),
+      textOf(await handle(slash('dice', [{ name: 'notation', type: 3, value: '999d6' }]), none))
     ).toContain('At most 100 dice')
     expect(
-      textOf(await handle(slash('dice', [{ name: 'notation', type: 3, value: 'hello' }]), none)),
+      textOf(await handle(slash('dice', [{ name: 'notation', type: 3, value: 'hello' }]), none))
     ).toContain('isn’t dice notation')
   })
 
@@ -44,9 +44,9 @@ describe('/duality dice and loot', () => {
     const res = await handle(
       slash('loot', [
         { name: 'table', type: 3, value: 'consumables' },
-        { name: 'rarity', type: 4, value: 2 },
+        { name: 'rarity', type: 4, value: 2 }
       ]),
-      none,
+      none
     )
     expect(textOf(res)).toContain('Loot · Consumables (Core Set)')
     expect(textOf(res)).toContain('2d12 Common or Uncommon')
@@ -57,13 +57,13 @@ describe('/duality lookup', () => {
   test('autocomplete offers entries; the choice shows its card', async () => {
     const auto = await handle(
       slash('lookup', [{ name: 'entry', type: 3, value: 'bar', focused: true }], 4),
-      none,
+      none
     )
     const choices = (auto as { data: { choices: { name: string; value: string }[] } }).data.choices
     expect(choices[0]).toEqual({ name: 'Bard · Class', value: 'classes/bard' })
     const card = await handle(
       slash('lookup', [{ name: 'entry', type: 3, value: 'classes/bard' }]),
-      none,
+      none
     )
     expect(textOf(card)).toContain('## Bard')
   })
@@ -84,11 +84,11 @@ describe('/duality lookup', () => {
           type: 3,
           target_id: 'm',
           resolved: {
-            messages: { m: { content: 'Cast Rune Ward now', author: { username: 'bo' } } },
-          },
-        },
+            messages: { m: { content: 'Cast Rune Ward now', author: { username: 'bo' } } }
+          }
+        }
       } as never,
-      none,
+      none
     )
     expect(textOf(res)).toContain('Found in bo’s message')
     expect(customIds(res)).toEqual(['show:domain-cards/rune-ward'])
@@ -101,7 +101,7 @@ describe('account commands', () => {
     const sql = testStore()
     sql.sqlite.run(
       "insert into accounts (account_id, discord_id, name, avatar_url, email, created_at, updated_at) values ('acc', ?, 'Ana', null, null, 0, 0)",
-      [USER.id],
+      [USER.id]
     )
     const body = {
       id: 'c1',
@@ -113,10 +113,10 @@ describe('account commands', () => {
       community: 'ridgeborne',
       traits: { agility: 1, strength: 2, finesse: 0, instinct: -1, presence: 1, knowledge: 0 },
       experiences: ['Bodyguard', ''],
-      play: { hp: 2, stress: 1, hope: 3 },
+      play: { hp: 2, stress: 1, hope: 3 }
     }
     sql.sqlite.run("insert into characters values ('acc', 'c1', ?, 1, null)", [
-      JSON.stringify(body),
+      JSON.stringify(body)
     ])
     sql.sqlite.run("insert into characters values ('acc', 'gone', '', 2, 2)")
     sql.sqlite.run("insert into campaigns values ('acc', 'g1', ?, 1, null)", [
@@ -126,8 +126,8 @@ describe('account commands', () => {
         party: [{ name: 'Marlowe' }],
         fear: 4,
         countdowns: [],
-        encounters: [],
-      }),
+        encounters: []
+      })
     ])
     return { store: sql }
   }
@@ -141,7 +141,7 @@ describe('account commands', () => {
     const res = await handle(slash('me'), seeded())
     expect(textOf(res)).toContain('1 character')
     expect(textOf(res)).toContain(
-      '[Marlowe](https://duality.town/build/c/c1/) · Level 2 Stalwart Guardian',
+      '[Marlowe](https://duality.town/build/c/c1/) · Level 2 Stalwart Guardian'
     )
     expect(textOf(res)).toContain('Sablewood')
     expect(((res as { data: { flags: number } }).data.flags & 64) !== 0).toBe(true)
@@ -151,13 +151,13 @@ describe('account commands', () => {
     const ctx = seeded()
     const auto = await handle(
       slash('sheet', [{ name: 'character', type: 3, value: 'mar', focused: true }], 4),
-      ctx,
+      ctx
     )
     expect((auto as { data: { choices: unknown[] } }).data.choices).toEqual([
-      { name: 'Marlowe · Level 2 Stalwart Guardian', value: 'c1' },
+      { name: 'Marlowe · Level 2 Stalwart Guardian', value: 'c1' }
     ])
     const text = textOf(
-      await handle(slash('sheet', [{ name: 'character', type: 3, value: 'c1' }]), ctx),
+      await handle(slash('sheet', [{ name: 'character', type: 3, value: 'c1' }]), ctx)
     )
     expect(text).toContain('Ridgeborne Dwarf')
     expect(text).toContain('Strength\u00a0`+2`')
@@ -166,7 +166,7 @@ describe('account commands', () => {
 
   test('campaign shows the party and Fear', async () => {
     const text = textOf(
-      await handle(slash('campaign', [{ name: 'campaign', type: 3, value: 'g1' }]), seeded()),
+      await handle(slash('campaign', [{ name: 'campaign', type: 3, value: 'g1' }]), seeded())
     )
     expect(text).toContain('**Fear** ◆◆◆◆◇◇◇◇◇◇◇◇ 4/12')
     expect(text).toContain('**Party** Marlowe')

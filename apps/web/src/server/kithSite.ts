@@ -31,7 +31,7 @@ import {
   type SeatedInput,
   type SeatInput,
   type SiteAccount,
-  seatedOf,
+  seatedOf
 } from 'kithtown/worker/kith'
 import { newCampaign, uid } from '../campaigns/campaign'
 import { MAX_NAME } from '../table/protocol'
@@ -69,7 +69,7 @@ const campaignUrl = (campaignId: string) => `${SITE_ORIGIN}/campaigns/g/${campai
 async function accountOf(
   sql: Sql,
   input: Omit<ProvisionInput, 'campaignName' | 'kithCampaignId'>,
-  now: number,
+  now: number
 ): Promise<string> {
   const names = await kithNamesHere(sql, [input.discordId, ...input.aliases])
   if (names.length === 0) throw new ProvisionRefusal('Not a Kith.town account')
@@ -79,22 +79,22 @@ async function accountOf(
     {
       name: input.name.trim() || null,
       avatarUrl: input.avatarUrl,
-      ...(input.username ? { username: input.username } : {}),
+      ...(input.username ? { username: input.username } : {})
     },
     now,
-    HAND_OFF,
+    HAND_OFF
   )
   // Made ahead for their username and claimed now: the name Kith knows them by, as sign-in saves it.
   const named = await sql.first<{ name: string | null }>(
     'select name from accounts where account_id = ?',
-    made.accountId,
+    made.accountId
   )
   if (named !== null && named.name === null)
     await refreshProfile(
       sql,
       made.accountId,
       { name: input.name.trim() || null, avatarUrl: input.avatarUrl },
-      now,
+      now
     )
   return made.accountId
 }
@@ -108,7 +108,7 @@ async function accountsHere(
   sql: Sql,
   names: readonly string[],
   now: number = Date.now(),
-  username?: string,
+  username?: string
 ): Promise<string[]> {
   const kith = await kithNamesHere(sql, names)
   if (kith.length === 0) return []
@@ -129,14 +129,14 @@ const marks = (n: number) => Array.from({ length: n }, () => '?').join(', ')
 function linkedTable(
   sql: Sql,
   accountIds: readonly string[],
-  kithCampaignId: string,
+  kithCampaignId: string
 ): Promise<Linked | null> {
   return sql.first<Linked>(
     `select id, campaign_id from live_tables
      where owner_id in (${marks(accountIds.length)}) and kith_campaign_id = ?
      order by created_at, id limit 1`,
     ...accountIds,
-    kithCampaignId,
+    kithCampaignId
   )
 }
 
@@ -154,13 +154,13 @@ export async function provision(
   sql: Sql,
   rooms: TableRooms,
   raw: unknown,
-  now: number = Date.now(),
+  now: number = Date.now()
 ): Promise<Provisioned> {
   const input = provisionInput(raw, { withoutDiscord: true })
   const accountId = await accountOf(sql, input, now)
   // Every account of theirs here: a table one of them linked already is theirs.
   const others = await accountsHere(sql, [input.discordId, ...input.aliases], now)
-  const owners = [accountId, ...others.filter((id) => id !== accountId)]
+  const owners = [accountId, ...others.filter(id => id !== accountId)]
 
   // A table whose campaign the GM deleted here lets go of Kith, so a new one is made.
   await sql.run(
@@ -169,7 +169,7 @@ export async function provision(
        select 1 from campaigns c where c.account_id = live_tables.owner_id
          and c.id = live_tables.campaign_id and c.deleted_at is not null)`,
     ...owners,
-    input.kithCampaignId,
+    input.kithCampaignId
   )
   let linked = await linkedTable(sql, owners, input.kithCampaignId)
   // Their table for it was taken off Kith.town since: Kith hears so, and nothing new is made.
@@ -179,20 +179,20 @@ export async function provision(
       `select 1 as off from kith_off where account_id in (${marks(owners.length)})
          and kith_campaign_id = ?`,
       ...owners,
-      input.kithCampaignId,
+      input.kithCampaignId
     )) !== null
   )
     throw new ProvisionRefusal(TAKEN_OFF)
   if (linked === null) {
     const campaigns = await sql.first<{ n: number }>(
       'select count(*) as n from campaigns where account_id = ? and deleted_at is null',
-      accountId,
+      accountId
     )
     if ((campaigns?.n ?? 0) >= MAX_CAMPAIGNS)
       throw new ProvisionRefusal(`An account holds ${MAX_CAMPAIGNS} campaigns at most`)
     const tables = await sql.first<{ n: number }>(
       'select count(*) as n from live_tables where owner_id = ?',
-      accountId,
+      accountId
     )
     if ((tables?.n ?? 0) >= MAX_TABLES)
       throw new ProvisionRefusal(`An account runs ${MAX_TABLES} tables at most`)
@@ -205,7 +205,7 @@ export async function provision(
       accountId,
       campaignId,
       campaignBody(campaignId, name, now),
-      now,
+      now
     )
     // Deleted as the Campaigns app deletes, so a device that already has it drops it too.
     const unmake = () =>
@@ -214,7 +214,7 @@ export async function provision(
         now,
         now,
         accountId,
-        campaignId,
+        campaignId
       )
     try {
       // One statement, so of two calls at once only one links a table to the Kith table.
@@ -232,7 +232,7 @@ export async function provision(
         now,
         input.kithCampaignId,
         ...owners,
-        input.kithCampaignId,
+        input.kithCampaignId
       )
     } catch (error) {
       await unmake()
@@ -248,7 +248,7 @@ export async function provision(
   return {
     campaignId: linked.campaign_id,
     tableId: linked.id,
-    url: campaignUrl(linked.campaign_id),
+    url: campaignUrl(linked.campaign_id)
   }
 }
 
@@ -291,7 +291,7 @@ export async function adopt(sql: Sql, raw: unknown): Promise<Provisioned> {
                and c.deleted_at is not null)
            order by t.created_at, t.id limit 1`,
           ...owners,
-          campaignId,
+          campaignId
         )
   if (table === null)
     throw new ProvisionRefusal('They no longer run that campaign, or it has no table')
@@ -299,7 +299,7 @@ export async function adopt(sql: Sql, raw: unknown): Promise<Provisioned> {
     (await sql.first(
       'select 1 as off from kith_off where account_id = ? and campaign_id = ?',
       table.owner_id,
-      campaignId,
+      campaignId
     )) !== null
   )
     throw new ProvisionRefusal(TAKEN_OFF)
@@ -311,7 +311,7 @@ export async function adopt(sql: Sql, raw: unknown): Promise<Provisioned> {
        select 1 from campaigns c where c.account_id = live_tables.owner_id
          and c.id = live_tables.campaign_id and c.deleted_at is not null)`,
     ...owners,
-    kithCampaignId,
+    kithCampaignId
   )
   // One statement, so of two links at once only one holds the Kith table. Per GM, as
   // `provision` links: another GM's table on the same Kith table is theirs to keep.
@@ -326,11 +326,11 @@ export async function adopt(sql: Sql, raw: unknown): Promise<Provisioned> {
     table.id,
     kithCampaignId,
     table.owner_id,
-    campaignId,
+    campaignId
   )
   const linked = await sql.first<{ kith_campaign_id: string | null }>(
     'select kith_campaign_id from live_tables where id = ?',
-    table.id,
+    table.id
   )
   if (linked?.kith_campaign_id !== kithCampaignId)
     throw new ProvisionRefusal('That campaign or Kith.town table is linked to another')
@@ -365,7 +365,7 @@ export async function seat(
   sql: Sql,
   rooms: TableRooms,
   raw: SeatInput,
-  now: number = Date.now(),
+  now: number = Date.now()
 ): Promise<Provisioned> {
   const names = kithNames(raw)
   if (names.length === 0) throw new ProvisionRefusal('Not a Kith.town account')
@@ -381,13 +381,13 @@ export async function seat(
   // username), read only: a refusal below leaves no account behind.
   const input = provisionInput(
     { ...raw, discordId: names[0], aliases: names.slice(1), kithCampaignId, campaignName: '-' },
-    { withoutDiscord: true },
+    { withoutDiscord: true }
   )
   const known = await accountsHere(sql, names, now, input.username)
   const answer = {
     campaignId: table.campaign_id,
     tableId: table.id,
-    url: `${SITE_ORIGIN}/campaigns/t/${table.id}/`,
+    url: `${SITE_ORIGIN}/campaigns/t/${table.id}/`
   }
   // The GM (checked above to own it) never takes a seat, full or not.
   if (known.includes(table.owner_id)) return { ...answer, url: campaignUrl(table.campaign_id) }
@@ -396,7 +396,7 @@ export async function seat(
     const removed = await sql.first(
       `select 1 from seat_removals where table_id = ? and account_id in (${marks(known.length)})`,
       table.id,
-      ...known,
+      ...known
     )
     if (removed !== null) throw new ProvisionRefusal('The GM took them off that table here')
   }
@@ -405,7 +405,7 @@ export async function seat(
      from table_seats where table_id = ?`,
     '',
     ...known,
-    table.id,
+    table.id
   )
   if ((room?.n ?? 0) >= MAX_SEATS && !room?.mine)
     throw new ProvisionRefusal(`A table seats ${MAX_SEATS} players at most`)
@@ -419,7 +419,7 @@ export async function seat(
     const here = await sql.first(
       'select 1 from table_seats where table_id = ? and account_id = ?',
       table.id,
-      accountId,
+      accountId
     )
     if (here === null) return answer
   }
@@ -437,19 +437,19 @@ export async function seat(
     table.id,
     MAX_SEATS,
     table.id,
-    accountId,
+    accountId
   )
   const seated = await sql.first<{ name: string | null }>(
     `select a.name from table_seats s join accounts a on a.account_id = s.account_id
      where s.table_id = ? and s.account_id = ?`,
     table.id,
-    accountId,
+    accountId
   )
   if (seated === null) {
     const removed = await sql.first(
       'select 1 from seat_removals where table_id = ? and account_id = ?',
       table.id,
-      accountId,
+      accountId
     )
     if (removed !== null) throw new ProvisionRefusal('The GM took them off that table here')
     throw new ProvisionRefusal(`A table seats ${MAX_SEATS} players at most`)
@@ -464,7 +464,7 @@ export async function seat(
         'delete from table_seats where table_id = ? and account_id = ? and joined_at = ?',
         table.id,
         accountId,
-        now,
+        now
       )
       await rooms(table.id)
         .unseat(accountId)
@@ -476,7 +476,7 @@ export async function seat(
   const still = await sql.first(
     'select 1 from table_seats where table_id = ? and account_id = ?',
     table.id,
-    accountId,
+    accountId
   )
   if (still === null) {
     await rooms(table.id).unseat(accountId)
@@ -484,8 +484,8 @@ export async function seat(
   }
   // Kith seated them there: opening the table never asks it again for this Kith table.
   // Best effort: the seat here stands whether or not its answer is kept.
-  await keepSeatAnswer(sql, table.id, accountId, kithCampaignId, now).catch((error) =>
-    console.warn('[kith] seat answer not kept', table.id, error),
+  await keepSeatAnswer(sql, table.id, accountId, kithCampaignId, now).catch(error =>
+    console.warn('[kith] seat answer not kept', table.id, error)
   )
   return answer
 }
@@ -510,7 +510,7 @@ export async function seated(sql: Sql, raw: SeatedInput): Promise<Seated> {
     `select exists (select 1 from table_seats where table_id = ?
        and account_id in (${marks(accounts.length)})) as seated`,
     table.id,
-    ...accounts,
+    ...accounts
   )
   return { seated: row?.seated === 1, gm: table.gm }
 }

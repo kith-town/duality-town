@@ -100,7 +100,7 @@ export async function refreshSession(): Promise<void> {
   // that sees the new session, so it must come back.
   for (let tries = 0; tries < 3; tries++) {
     if (await ask()) return
-    await new Promise((resolve) => setTimeout(resolve, 1000))
+    await new Promise(resolve => setTimeout(resolve, 1000))
   }
 }
 

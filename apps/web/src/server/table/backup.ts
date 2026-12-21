@@ -13,7 +13,7 @@ import {
   type ArchiveBucket,
   type ArchiveManifest,
   archiveRooms,
-  type RoomDump,
+  type RoomDump
 } from 'kithtown/worker/rooms'
 import type { Sql } from '../db'
 
@@ -24,13 +24,13 @@ export async function backUpTables(
   sql: Sql,
   archive: ArchiveBucket,
   dump: DumpTable,
-  now: number,
+  now: number
 ): Promise<ArchiveManifest> {
   const rows = await sql.all<{ id: string }>('select id from live_tables order by id')
   return archiveRooms({
     archive,
     now,
-    rooms: rows.map((row) => ({ kind: 'table', name: row.id })),
-    dump: (room) => dump(room.name),
+    rooms: rows.map(row => ({ kind: 'table', name: row.id })),
+    dump: room => dump(room.name)
   })
 }

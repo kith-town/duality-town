@@ -18,15 +18,15 @@ export const DISCORD_SAMPLES: { roll: SampleReply; lookup: SampleReply } = {
     blocks: [
       {
         kind: 'text',
-        content: '## Success with Hope\n-# Rowan · Duality Roll',
+        content: '## Success with Hope\n-# Rowan · Duality Roll'
       },
       {
-        kind: 'separator',
+        kind: 'separator'
       },
       {
         kind: 'text',
         content:
-          'Hope `9` · Fear `6` · Modifier +2 → **17**, beats 15 by 2\nSucceed and gain a Hope. The spotlight stays with the players.',
+          'Hope `9` · Fear `6` · Modifier +2 → **17**, beats 15 by 2\nSucceed and gain a Hope. The spotlight stays with the players.'
       },
       {
         kind: 'buttons',
@@ -34,16 +34,16 @@ export const DISCORD_SAMPLES: { roll: SampleReply; lookup: SampleReply } = {
           {
             label: '↻ Roll again',
             link: false,
-            primary: true,
-          },
-        ],
+            primary: true
+          }
+        ]
       },
       {
         kind: 'text',
         content:
-          '-# [duality.town](https://duality.town) \\|\\| Rolls by [RANDSUM](https://randsum.dev)',
-      },
-    ],
+          '-# [duality.town](https://duality.town) \\|\\| Rolls by [RANDSUM](https://randsum.dev)'
+      }
+    ]
   },
   lookup: {
     command: '/duality lookup entry: Whirlwind',
@@ -51,22 +51,22 @@ export const DISCORD_SAMPLES: { roll: SampleReply; lookup: SampleReply } = {
     blocks: [
       {
         kind: 'text',
-        content: '## Whirlwind\n-# Level 1 Blade Ability\n**Recall Cost** 0',
+        content: '## Whirlwind\n-# Level 1 Blade Ability\n**Recall Cost** 0'
       },
       {
-        kind: 'separator',
+        kind: 'separator'
       },
       {
         kind: 'text',
         content:
-          'When you make a successful attack against a target within Very Close range, you can **spend a Hope** to use the attack against all other targets within Very Close range. All additional adversaries you succeed against with this ability take half damage.',
+          'When you make a successful attack against a target within Very Close range, you can **spend a Hope** to use the attack against all other targets within Very Close range. All additional adversaries you succeed against with this ability take half damage.'
       },
       {
-        kind: 'separator',
+        kind: 'separator'
       },
       {
         kind: 'text',
-        content: '**Source** SRD 2.0 p.208\n-# Daggerheart™ Compatible. Terms at Daggerheart.com.',
+        content: '**Source** SRD 2.0 p.208\n-# Daggerheart™ Compatible. Terms at Daggerheart.com.'
       },
       {
         kind: 'buttons',
@@ -74,15 +74,15 @@ export const DISCORD_SAMPLES: { roll: SampleReply; lookup: SampleReply } = {
           {
             label: 'Open on Duality.town',
             link: true,
-            primary: false,
-          },
-        ],
+            primary: false
+          }
+        ]
       },
       {
         kind: 'text',
         content:
-          '-# [duality.town](https://duality.town) \\|\\| Rolls by [RANDSUM](https://randsum.dev)',
-      },
-    ],
-  },
+          '-# [duality.town](https://duality.town) \\|\\| Rolls by [RANDSUM](https://randsum.dev)'
+      }
+    ]
+  }
 }

@@ -9,7 +9,7 @@ import { cap } from './marks'
 export function MulticlassPick({
   own,
   value,
-  set,
+  set
 }: {
   own: string | null
   value: Advancement['multiclass']
@@ -21,7 +21,7 @@ export function MulticlassPick({
     <div className="multi-pick">
       <fieldset className="dice-opts">
         <legend>Class</legend>
-        {CLASSES.filter((k) => k.slug !== own).map((k) => (
+        {CLASSES.filter(k => k.slug !== own).map(k => (
           <Button native key={k.slug}>
             <button
               type="button"
@@ -39,7 +39,7 @@ export function MulticlassPick({
           <legend>
             Domain <small>cards at or below half your level</small>
           </legend>
-          {cls.domains.map((x) => (
+          {cls.domains.map(x => (
             <Button native key={x}>
               <button
                 type="button"
@@ -60,7 +60,7 @@ export function MulticlassPick({
           <legend>
             Subclass <small>you take its foundation card</small>
           </legend>
-          {SUBCLASSES.filter((x) => x.class === cls.slug).map((x) => (
+          {SUBCLASSES.filter(x => x.class === cls.slug).map(x => (
             <Button native key={x.slug}>
               <button
                 type="button"
@@ -78,12 +78,12 @@ export function MulticlassPick({
       )}
       {cls && (
         <div className="multi-gain">
-          {cls.classFeatures.map((f) => (
+          {cls.classFeatures.map(f => (
             <p key={f.name}>
               <b>{f.name}.</b> {f.text.replace(/\*\*|\*/g, '').split('\n')[0]}
             </p>
           ))}
-          {sub?.foundation.map((f) => (
+          {sub?.foundation.map(f => (
             <p key={f.name}>
               <b>{f.name}</b> <i>({sub.name})</i>
               <b>.</b> {f.text.replace(/\*\*|\*/g, '').split('\n')[0]}

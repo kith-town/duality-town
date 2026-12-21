@@ -39,7 +39,7 @@ export function importCharacters(raw: unknown, newId: () => string): Imported<Ch
         ? entries.length === 1
           ? 'The character in this file could not be read.'
           : `None of the ${entries.length} characters in this file could be read.`
-        : 'This file has no characters in it.',
+        : 'This file has no characters in it.'
     )
   return { items, rejected }
 }

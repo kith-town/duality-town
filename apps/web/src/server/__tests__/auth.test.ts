@@ -20,7 +20,7 @@ beforeEach(() => {
   discordUser = { id: '80351110224678912', username: 'rae', global_name: 'Rae Voss', avatar: null }
   spyOn(globalThis, 'fetch').mockImplementation((async (
     input: string | URL | Request,
-    init?: RequestInit,
+    init?: RequestInit
   ) => {
     const request = new Request(input, init)
     calls.push({ url: request.url, authorization: request.headers.get('authorization') })
@@ -49,16 +49,16 @@ async function answer(request: Request, d: AuthDeps): Promise<Response> {
   return res
 }
 
-const cookies = (res: Response) => res.headers.getSetCookie().map((c) => c.split(';')[0] ?? '')
+const cookies = (res: Response) => res.headers.getSetCookie().map(c => c.split(';')[0] ?? '')
 
 /** The whole round trip: the session cookie it ends with. */
 async function signedIn(d: AuthDeps, to = '/build/#/c/abc12345'): Promise<string> {
   const start = await answer(get(`${AUTH_PATHS.signIn}?to=${encodeURIComponent(to)}`), d)
-  const oauth = cookies(start).find((c) => c.startsWith('dt_oauth=')) ?? ''
+  const oauth = cookies(start).find(c => c.startsWith('dt_oauth=')) ?? ''
   const state = new URL(start.headers.get('location') ?? '').searchParams.get('state')
   const back = await answer(get(`${AUTH_PATHS.callback}?code=abc&state=${state}`, oauth), d)
   expect(back.headers.get('location')).toBe(to)
-  return cookies(back).find((c) => c.startsWith('dt_session=')) ?? ''
+  return cookies(back).find(c => c.startsWith('dt_session=')) ?? ''
 }
 
 describe('signing in with Discord', () => {
@@ -81,9 +81,9 @@ describe('signing in with Discord', () => {
     const d = deps()
     const session = await signedIn(d)
     expect(session).toMatch(/^dt_session=[0-9a-f]{64}$/)
-    expect(calls.map((c) => c.url)).toEqual([
+    expect(calls.map(c => c.url)).toEqual([
       'https://discord.com/api/oauth2/token',
-      'https://discord.com/api/v10/users/@me',
+      'https://discord.com/api/v10/users/@me'
     ])
     const res = await answer(get(AUTH_PATHS.session, session), d)
     const who = (await res.json()) as SessionAnswer
@@ -110,7 +110,7 @@ describe('signing in with Discord', () => {
     const d = deps()
     for (const to of ['https://evil.example/', '//evil.example/', '/\\evil.example']) {
       const start = await answer(get(`${AUTH_PATHS.signIn}?to=${encodeURIComponent(to)}`), d)
-      const oauth = cookies(start).find((c) => c.startsWith('dt_oauth=')) ?? ''
+      const oauth = cookies(start).find(c => c.startsWith('dt_oauth=')) ?? ''
       const state = new URL(start.headers.get('location') ?? '').searchParams.get('state')
       const back = await answer(get(`${AUTH_PATHS.callback}?code=abc&state=${state}`, oauth), d)
       expect(back.headers.get('location')).toBe('/build/')
@@ -120,11 +120,11 @@ describe('signing in with Discord', () => {
   it('opens nothing for a forged or cancelled round trip', async () => {
     const d = deps()
     const start = await answer(get(AUTH_PATHS.signIn), d)
-    const oauth = cookies(start).find((c) => c.startsWith('dt_oauth=')) ?? ''
+    const oauth = cookies(start).find(c => c.startsWith('dt_oauth=')) ?? ''
     const forged = await answer(get(`${AUTH_PATHS.callback}?code=abc&state=nope`, oauth), d)
-    expect(cookies(forged).some((c) => c.startsWith('dt_session='))).toBe(false)
+    expect(cookies(forged).some(c => c.startsWith('dt_session='))).toBe(false)
     const cancelled = await answer(get(`${AUTH_PATHS.callback}?error=access_denied`, oauth), d)
-    expect(cookies(cancelled).some((c) => c.startsWith('dt_session='))).toBe(false)
+    expect(cookies(cancelled).some(c => c.startsWith('dt_session='))).toBe(false)
     expect(calls).toEqual([])
   })
 
@@ -180,18 +180,18 @@ describe('deleting an account', () => {
       id: 'abc12345',
       version: 1,
       updatedAt: 5,
-      portrait: { kind: 'upload', key: picture },
+      portrait: { kind: 'upload', key: picture }
     })
     const put = new Request(`${ORIGIN}/api/characters/abc12345`, {
       method: 'PUT',
       headers: { cookie: session, origin: ORIGIN },
-      body,
+      body
     })
     expect((await handleCharacters(put, d.sql, who))?.status).toBe(200)
     const me = await who(put)
     await files.store.put(picture, new ArrayBuffer(1), {
       httpMetadata: { contentType: 'image/webp' },
-      customMetadata: { account: me?.accountId ?? '' },
+      customMetadata: { account: me?.accountId ?? '' }
     })
     expect((await answer(post(AUTH_PATHS.deleteAccount, session), d)).status).toBe(204)
     expect(files.has(picture)).toBe(false)
@@ -212,24 +212,24 @@ describe('exporting an account', () => {
       'insert into characters (account_id, id, body, updated_at) values (?, ?, ?, 5)',
       id,
       'abc12345',
-      JSON.stringify({ id: 'abc12345', name: 'Ash' }),
+      JSON.stringify({ id: 'abc12345', name: 'Ash' })
     )
     run(
       'insert into campaigns (account_id, id, body, updated_at) values (?, ?, ?, 6)',
       id,
       'c1',
-      '{}',
+      '{}'
     )
     run(
       'insert into character_shares (token, account_id, character_id, created_at) values (?, ?, ?, 7)',
       'secret-share-token',
       id,
-      'abc12345',
+      'abc12345'
     )
     run(
       `insert into live_tables (id, owner_id, campaign_id, invite, name, gm_name, created_at)
        values ('t1', ?, 'c1', 'secret-invite', 'Night', 'Rae', 8)`,
-      id,
+      id
     )
     run('insert into table_seats (table_id, account_id, joined_at) values (?, ?, 9)', 't1', id)
     run(
@@ -237,20 +237,20 @@ describe('exporting an account', () => {
       '111',
       '222',
       id,
-      'c1',
+      'c1'
     )
     run(
       "insert into feedback (sender, source, kind, text, created_at) values (?, 'site', 'report', 'Broke', 11)",
-      me?.discordId ?? '',
+      me?.discordId ?? ''
     )
     run(
       "insert into kith_off (account_id, campaign_id, kith_campaign_id, off_at) values (?, 'c1', 'k1', 12)",
-      id,
+      id
     )
     run("insert into kith_hidden (account_id, campaign_id, hidden_at) values (?, 'c1', 13)", id)
     run(
       "insert into kith_seat_asks (table_id, account_id, kith_campaign_id, answered_at) values ('t1', ?, 'k1', 14)",
-      id,
+      id
     )
     const res = await answer(get(AUTH_PATHS.exportAccount, session), d)
     expect(res.status).toBe(200)
@@ -274,15 +274,15 @@ describe('exporting an account', () => {
           name: 'Night',
           gmName: 'Rae',
           createdAt: 8,
-          kithCampaignId: null,
-        },
+          kithCampaignId: null
+        }
       ],
       seats: [{ tableId: 't1', joinedAt: 9, pendingCharacter: null }],
       discordChannels: [{ channelId: '111', guildId: '222', campaignId: 'c1', boundAt: 10 }],
       campaignsOffKithTown: [{ campaignId: 'c1', kithCampaignId: 'k1', offAt: 12 }],
       campaignsKithSectionHidden: [{ campaignId: 'c1', hiddenAt: 13 }],
       kithSeatAnswers: [{ tableId: 't1', kithCampaignId: 'k1', answeredAt: 14 }],
-      feedback: [{ kind: 'report', text: 'Broke', page: null, sentAt: 11, issue: null }],
+      feedback: [{ kind: 'report', text: 'Broke', page: null, sentAt: 11, issue: null }]
     })
   })
 
@@ -296,7 +296,7 @@ describe('discordAvatar', () => {
     expect(discordAvatar({ id: '1', username: 'a', avatar: 'a_ff' })).toEndWith('/1/a_ff.gif')
     expect(discordAvatar({ id: '1', username: 'a', avatar: 'ff' })).toEndWith('/1/ff.png')
     expect(discordAvatar({ id: '80351110224678912', username: 'a' })).toMatch(
-      /embed\/avatars\/\d\.png$/,
+      /embed\/avatars\/\d\.png$/
     )
   })
 })
@@ -308,12 +308,12 @@ describe('an account made ahead', () => {
     sqlite
       .query(
         `insert into accounts (account_id, discord_id, name, created_at, updated_at)
-         values ('acct-ahead', ?, 'rae', 0, 0)`,
+         values ('acct-ahead', ?, 'rae', 0, 0)`
       )
       .run(waitingFor('Rae'))
     sqlite
       .query(
-        "insert into characters (account_id, id, body, updated_at) values ('acct-ahead', 'cal1', '{}', 1)",
+        "insert into characters (account_id, id, body, updated_at) values ('acct-ahead', 'cal1', '{}', 1)"
       )
       .run()
     const session = await signedIn(d)
@@ -335,7 +335,7 @@ describe('Sign in with Kith', () => {
   it('sends the visitor to Kith, asking whether they are already signed in there', async () => {
     const res = await answer(
       new Request(`${ORIGIN}${AUTH_PATHS.handOff}?from=kith&sign-in=1&to=%2Fbuild%2F`),
-      deps(),
+      deps()
     )
     const kith = new URL(res.headers.get('location') ?? '')
     expect(kith.origin + kith.pathname).toBe(KITH.handOff)
@@ -346,9 +346,9 @@ describe('Sign in with Kith', () => {
   it('gives no passes: Kith is the only site that does', async () => {
     const res = await answer(
       new Request(
-        `${ORIGIN}${AUTH_PATHS.handOff}?for=kith&state=${'S'.repeat(22)}&challenge=${'a'.repeat(64)}`,
+        `${ORIGIN}${AUTH_PATHS.handOff}?for=kith&state=${'S'.repeat(22)}&challenge=${'a'.repeat(64)}`
       ),
-      deps(),
+      deps()
     )
     expect(res.status).toBe(404)
   })
@@ -357,7 +357,7 @@ describe('Sign in with Kith', () => {
 describe('signInFor', () => {
   it('is Sign in with Kith on duality.town, Discord elsewhere', () => {
     expect(signInFor('/feedback/', SITE_HOST)).toBe(
-      `${AUTH_PATHS.handOff}?from=kith&sign-in=1&to=%2Ffeedback%2F`,
+      `${AUTH_PATHS.handOff}?from=kith&sign-in=1&to=%2Ffeedback%2F`
     )
     expect(signInFor('/feedback/', 'localhost')).toBe(`${AUTH_PATHS.signIn}?to=%2Ffeedback%2F`)
   })

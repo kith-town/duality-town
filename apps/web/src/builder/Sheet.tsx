@@ -44,7 +44,7 @@ import {
   TRAITS,
   VAULT_FOR_GOOD,
   VITALITY,
-  type VitalityGain,
+  type VitalityGain
 } from './character'
 import { DiceButton, DiceTray, type RollAsk, useRollLog } from './Dice'
 import { Calc, cap, HandCard, Mark, Md, PlayCard, Track, working } from './marks'
@@ -65,19 +65,19 @@ import { shapeOf } from './wilds'
 const SHEET_PAGES: readonly (readonly [SheetPage, string])[] = [
   ['sheet', 'Sheet'],
   ['story', 'Story'],
-  ['log', 'Log'],
+  ['log', 'Log']
 ]
 
 const GOLD = [
   ['handfuls', 'Handfuls', 9, 'handful'],
   ['bags', 'Bags', 9, 'bag'],
-  ['chest', 'Chest', 1, 'chest'],
+  ['chest', 'Chest', 1, 'chest']
 ] as const
 
 const SEVERITY = [
   { name: 'Minor', hp: 1 },
   { name: 'Major', hp: 2 },
-  { name: 'Severe', hp: 3 },
+  { name: 'Severe', hp: 3 }
 ] as const
 
 /** A mark. `say` names it ahead of what changed, in the Undo toast's line. */
@@ -119,11 +119,11 @@ const MARKED = [
   'counters',
   'scars',
   'rules',
-  'projects',
+  'projects'
 ] as const
 type Marks = Pick<Play, (typeof MARKED)[number]>
 const marksOf = (p: Play): Marks =>
-  Object.fromEntries(MARKED.map((k) => [k, p[k]])) as unknown as Marks
+  Object.fromEntries(MARKED.map(k => [k, p[k]])) as unknown as Marks
 
 /**
  * `readOnly`: someone else's sheet, opened from its shared link. Everything
@@ -135,8 +135,8 @@ export default function Sheet({
   readOnly = false,
   party = null,
   page = 'sheet',
-  at = (p) => (p === 'sheet' ? href.sheet(c.id) : href.sheetPage(c.id, p)),
-  table = null,
+  at = p => (p === 'sheet' ? href.sheet(c.id) : href.sheetPage(c.id, p)),
+  table = null
 }: {
   c: Character
   readOnly?: boolean
@@ -164,37 +164,37 @@ export default function Sheet({
     // Marking the last Hit Point drops a Druid out of Beastform (SRD p.14).
     const lastHp = c.play.beastform && marks.hp !== undefined && marks.hp >= (d.hp?.value ?? 0)
     const patch = lastHp ? { ...marks, beastform: null, beastBase: null, beastTrait: null } : marks
-    if (MARKED.every((k) => !(k in patch) || patch[k] === c.play[k])) return
+    if (MARKED.every(k => !(k in patch) || patch[k] === c.play[k])) return
     setUndo(marksOf(c.play))
-    updateCharacter(c.id, (x) => ({ ...x, play: { ...x.play, ...patch } }))
-    setToast((t) => ({
+    updateCharacter(c.id, x => ({ ...x, play: { ...x.play, ...patch } }))
+    setToast(t => ({
       text: summarize([...(say ? [say] : []), ...describeMarks(c.play, patch, namer)]),
-      n: (t?.n ?? 0) + 1,
+      n: (t?.n ?? 0) + 1
     }))
   }
   /** Card, ability and campaign-rule names, for the toast's line. */
   const namer = (owner: string) => {
     if (owner.startsWith('card:')) {
       const slug = owner.slice(5)
-      return [...d.loadout, ...d.vault].find((k) => k.slug === slug)?.name
+      return [...d.loadout, ...d.vault].find(k => k.slug === slug)?.name
     }
     if (owner.startsWith('beastform:')) return shapeOf(owner.slice(10), null)?.name
     return undefined
   }
   /** A change that is not a mark (typing, folding a card): no undo step. */
-  const quiet: PlayFn = (patch) =>
-    updateCharacter(c.id, (x) => ({ ...x, play: { ...x.play, ...patch } }))
+  const quiet: PlayFn = patch =>
+    updateCharacter(c.id, x => ({ ...x, play: { ...x.play, ...patch } }))
   const takeBack = () => {
     if (!undo) return
-    updateCharacter(c.id, (x) => ({ ...x, play: { ...x.play, ...undo } }))
+    updateCharacter(c.id, x => ({ ...x, play: { ...x.play, ...undo } }))
     setUndo(null)
     setToast(null)
   }
   const toggle = (key: string) =>
     quiet({
       collapsed: c.play.collapsed.includes(key)
-        ? c.play.collapsed.filter((k) => k !== key)
-        : [...c.play.collapsed, key],
+        ? c.play.collapsed.filter(k => k !== key)
+        : [...c.play.collapsed, key]
     })
   /**
    * Shortform or Full. Class, heritage and loadout cards are Full until folded;
@@ -206,13 +206,13 @@ export default function Sheet({
   const open = (key: string) => toggle(`open:${key}`)
 
   const hpMax = d.hp?.value ?? 0
-  const achievements = [2, 5, 8].filter((l) => l <= d.level).length
+  const achievements = [2, 5, 8].filter(l => l <= d.level).length
   const profLines = [
     '1 at level 1',
     ...(achievements ? [`+${achievements} tier achievements`] : []),
     ...(d.proficiency - 1 - achievements
       ? [`+${d.proficiency - 1 - achievements} advancements`]
-      : []),
+      : [])
   ]
   const stressFull = d.stress.value > 0 && c.play.stress >= d.stress.value
   const hopeCost = Number(d.cls?.hopeFeature.text.match(/spend (\d+) Hope/i)?.[1] ?? 0)
@@ -221,7 +221,7 @@ export default function Sheet({
   const uses = {
     used,
     toggle: (key: string) =>
-      play({ used: used.includes(key) ? used.filter((k) => k !== key) : [...used, key] }),
+      play({ used: used.includes(key) ? used.filter(k => k !== key) : [...used, key] })
   }
   /** A card that asks for a choice when taken, with the choice still to make: it stays open. */
   const unchosen = (slug: string) =>
@@ -234,8 +234,8 @@ export default function Sheet({
   /** What a counter on an ability card is worked out from. */
   const counterContext: CounterContext = {
     level: d.level,
-    traits: Object.fromEntries(TRAITS.map((t) => [t, d.traits[t]?.value ?? null])),
-    spellcast: d.spellcastTrait,
+    traits: Object.fromEntries(TRAITS.map(t => [t, d.traits[t]?.value ?? null])),
+    spellcast: d.spellcastTrait
   }
   const counters = c.play.counters ?? {}
   const setCounter = (key: string, n: number) => play({ counters: { ...counters, [key]: n } })
@@ -374,7 +374,7 @@ export default function Sheet({
                         onClick={() =>
                           setAsk({
                             label: spell ? `${cap(t)} or Spellcast` : cap(t),
-                            parts: [{ label: cap(t), value: stat.value }],
+                            parts: [{ label: cap(t), value: stat.value }]
                           })
                         }
                       >
@@ -404,7 +404,7 @@ export default function Sheet({
                   label="Hope"
                   value={c.play.hope}
                   max={d.hopeMax}
-                  onChange={(hope) => play({ hope })}
+                  onChange={hope => play({ hope })}
                 />
               </div>
             </div>
@@ -436,7 +436,7 @@ export default function Sheet({
                   label="Hit Points"
                   value={c.play.hp}
                   max={hpMax}
-                  onChange={(hp) => play({ hp })}
+                  onChange={hp => play({ hp })}
                 />
               </div>
               <DamageRail c={c} d={d} play={play} />
@@ -455,7 +455,7 @@ export default function Sheet({
                 label="Stress"
                 value={c.play.stress}
                 max={d.stress.value}
-                onChange={(stress) => play({ stress })}
+                onChange={stress => play({ stress })}
               />
             </div>
             <div className="vr-cell vr-meter">
@@ -474,7 +474,7 @@ export default function Sheet({
                   label="Armor Slots"
                   value={c.play.armor}
                   max={d.armorScore.value}
-                  onChange={(armor) => play({ armor })}
+                  onChange={armor => play({ armor })}
                 />
               ) : (
                 <span className="muted">No Armor Slots</span>
@@ -523,24 +523,24 @@ export default function Sheet({
                 <DiceButton log={rolls.log} onOpen={() => setDiceOpen(true)} className="qb-dice" />
               )}
             </span>
-            <Stepper label="HP" value={c.play.hp} max={hpMax} onChange={(hp) => play({ hp })} />
+            <Stepper label="HP" value={c.play.hp} max={hpMax} onChange={hp => play({ hp })} />
             <Stepper
               label="Stress"
               value={c.play.stress}
               max={d.stress.value}
-              onChange={(stress) => play({ stress })}
+              onChange={stress => play({ stress })}
             />
             <Stepper
               label="Armor"
               value={c.play.armor}
               max={d.armorScore.value}
-              onChange={(armor) => play({ armor })}
+              onChange={armor => play({ armor })}
             />
             <Stepper
               label="Hope"
               value={c.play.hope}
               max={d.hopeMax}
-              onChange={(hope) => play({ hope })}
+              onChange={hope => play({ hope })}
               hope
             />
           </div>
@@ -583,7 +583,7 @@ export default function Sheet({
               )}
               <h2 className="pane-head sheet-banner">Experience</h2>
               {d.experiences.length ? (
-                d.experiences.map((e) => {
+                d.experiences.map(e => {
                   const boost = c.boostedExperience === e.index ? 1 : 0
                   return (
                     <PlayCard
@@ -600,9 +600,7 @@ export default function Sheet({
                           lines={[
                             '+2 Experience',
                             ...(boost ? ['+1 Purposeful Design'] : []),
-                            ...(e.value - 2 - boost
-                              ? [`+${e.value - 2 - boost} advancements`]
-                              : []),
+                            ...(e.value - 2 - boost ? [`+${e.value - 2 - boost} advancements`] : [])
                           ]}
                         >
                           {signed(e.value)}
@@ -637,10 +635,10 @@ export default function Sheet({
                       ...new Set([
                         ...ruleConditions(c.campaign?.rules),
                         ...c.play.conditions.filter(
-                          (x) => !(CONDITIONS as readonly string[]).includes(x),
-                        ),
-                      ]),
-                    ].map((name) => {
+                          x => !(CONDITIONS as readonly string[]).includes(x)
+                        )
+                      ])
+                    ].map(name => {
                       // The last Stress makes you Vulnerable until one is cleared (SRD p.40).
                       const forced = name === 'Vulnerable' && stressFull
                       const on = forced || c.play.conditions.includes(name)
@@ -657,8 +655,8 @@ export default function Sheet({
                             onClick={() =>
                               play({
                                 conditions: on
-                                  ? c.play.conditions.filter((x) => x !== name)
-                                  : [...c.play.conditions, name],
+                                  ? c.play.conditions.filter(x => x !== name)
+                                  : [...c.play.conditions, name]
                               })
                             }
                           >
@@ -688,7 +686,7 @@ export default function Sheet({
                     icons: d.cls?.domains,
                     type: 'Class feature',
                     href: `/classes/${d.cls?.slug}/`,
-                    page: d.cls?.source.page,
+                    page: d.cls?.source.page
                   })}
                 />
               )}
@@ -719,7 +717,7 @@ export default function Sheet({
                           d.spellcastTrait && sc.stage === 'Foundation' && j === 0
                             ? `Spellcast ${cap(d.spellcastTrait)}`
                             : undefined,
-                        badgeTitle: 'Spellcast trait',
+                        badgeTitle: 'Spellcast trait'
                       })}
                     />
                   ))}
@@ -743,7 +741,7 @@ export default function Sheet({
                       icons: d.multi ? [d.multi.domain] : undefined,
                       type: `${d.multi?.cls.name} · Class feature`,
                       href: `/classes/${d.multi?.cls.slug}/`,
-                      page: d.multi?.cls.source.page,
+                      page: d.multi?.cls.source.page
                     })}
                   />
                 )}
@@ -763,16 +761,14 @@ export default function Sheet({
                           ? `Spellcast ${cap(d.multi?.subclass.spellcastTrait ?? '')}`
                           : undefined,
                       badgeTitle:
-                        "This foundation's Spellcast trait: use either one when you make a Spellcast Roll",
+                        "This foundation's Spellcast trait: use either one when you make a Spellcast Roll"
                     })}
                   />
                 )}
                 {d.ancestryFeatures.length > 0 && (
                   <h2 className="pane-head">
                     {d.ancestries.length > 1 ? 'Mixed Ancestry' : 'Ancestry'}
-                    <span className="stat-label">
-                      {d.ancestries.map((a) => a.name).join(' / ')}
-                    </span>
+                    <span className="stat-label">{d.ancestries.map(a => a.name).join(' / ')}</span>
                   </h2>
                 )}
                 {d.skinDeepAside && (
@@ -783,9 +779,9 @@ export default function Sheet({
                         type="button"
                         className="mini"
                         onClick={() =>
-                          updateCharacter(c.id, (x) => ({
+                          updateCharacter(c.id, x => ({
                             ...x,
-                            skinDeep: d.skinDeepAside?.index ?? 0,
+                            skinDeep: d.skinDeepAside?.index ?? 0
                           }))
                         }
                       >
@@ -805,7 +801,7 @@ export default function Sheet({
                     look={(_, i) => {
                       // Mixed Ancestry: each feature says which ancestry it came from.
                       const shown = d.ancestries.filter(
-                        (_, k) => !d.skinDeepAside || k !== d.skinDeepAside.index,
+                        (_, k) => !d.skinDeepAside || k !== d.skinDeepAside.index
                       )
                       const from = d.ancestries.length > 1 ? shown[i] : d.ancestries[0]
                       return {
@@ -813,7 +809,7 @@ export default function Sheet({
                         glyph: 'ancestry',
                         type: d.ancestries.length > 1 ? `From ${from?.name}` : 'Ancestry feature',
                         href: from && `/ancestries/${from.slug}/`,
-                        page: from?.page,
+                        page: from?.page
                       }
                     }}
                   />
@@ -829,7 +825,7 @@ export default function Sheet({
                     list={d.community.features}
                     owner="community"
                     {...deal}
-                    extra={(a) =>
+                    extra={a =>
                       a.name === 'Found Family' ? (
                         <AllyExperiences party={party} readOnly={readOnly} />
                       ) : undefined
@@ -839,7 +835,7 @@ export default function Sheet({
                       glyph: 'community',
                       type: 'Community feature',
                       href: `/communities/${d.community?.slug}/`,
-                      page: d.community?.source.page,
+                      page: d.community?.source.page
                     })}
                   />
                 )}
@@ -885,9 +881,9 @@ export default function Sheet({
                         glyph: 'transformation',
                         type: 'Transformation feature',
                         href: `/transformations/${d.transformation?.slug}/`,
-                        page: d.transformation?.source.page,
+                        page: d.transformation?.source.page
                       })}
-                      extra={(a) =>
+                      extra={a =>
                         a.name === 'Feed' && d.transformation?.slug === 'vampire' ? (
                           <span className="feed">
                             <Track
@@ -895,7 +891,7 @@ export default function Sheet({
                               label="Feed tokens"
                               value={c.play.feed}
                               max={MAX_FEED}
-                              onChange={(feed) => play({ feed })}
+                              onChange={feed => play({ feed })}
                             />
                             <span>
                               <b>
@@ -960,7 +956,7 @@ export default function Sheet({
                   </span>
                 </h2>
                 <div className="hand" id="deck-loadout">
-                  {d.loadout.map((k) => (
+                  {d.loadout.map(k => (
                     <HandCard
                       key={k.slug}
                       card={k}
@@ -974,7 +970,7 @@ export default function Sheet({
                             <CounterMarks
                               counter={counter}
                               value={counters[`card:${k.slug}`]}
-                              onChange={(n) => setCounter(`card:${k.slug}`, n)}
+                              onChange={n => setCounter(`card:${k.slug}`, n)}
                             />
                           )
                         )
@@ -990,7 +986,7 @@ export default function Sheet({
                             onClick={() =>
                               setAsk({
                                 label: `Spellcast: ${k.name}`,
-                                parts: [{ label: cap(spellTrait), value: spellStat.value }],
+                                parts: [{ label: cap(spellTrait), value: spellStat.value }]
                               })
                             }
                           >
@@ -1021,10 +1017,10 @@ export default function Sheet({
                   <span className="stat-label">{d.vault.length}</span>
                 </h2>
                 <div className="hand vault" id="deck-vault">
-                  {d.vault.map((k) => {
+                  {d.vault.map(k => {
                     const full = d.loadout.length >= d.loadoutMax
                     const stressLeft = d.stress.value - c.play.stress
-                    const back = c.play.vault.filter((s) => s !== k.slug)
+                    const back = c.play.vault.filter(s => s !== k.slug)
                     return (
                       <HandCard
                         key={k.slug}
@@ -1172,7 +1168,7 @@ export default function Sheet({
                             label={label}
                             value={c.play.gold[key]}
                             max={max}
-                            onChange={(n) => play({ gold: { ...c.play.gold, [key]: n } })}
+                            onChange={n => play({ gold: { ...c.play.gold, [key]: n } })}
                           />
                         </div>
                       ))}
@@ -1219,7 +1215,7 @@ export default function Sheet({
                       value={c.play.notes}
                       aria-label="Notes"
                       placeholder="Temporary effects, session notes, names to remember"
-                      onChange={(e) => quiet({ notes: e.target.value })}
+                      onChange={e => quiet({ notes: e.target.value })}
                     />
                   </ECard>
                 )}
@@ -1261,7 +1257,7 @@ function Stepper({
   value,
   max,
   onChange,
-  hope,
+  hope
 }: {
   label: string
   value: number
@@ -1325,7 +1321,7 @@ function DamageRail({ c, d, play }: { c: Character; d: Derived; play: PlayFn }) 
   }, [taken])
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: Escape closes the prompt from any button in it
-    <div className="damage" onKeyDown={(e) => e.key === 'Escape' && setTaken(null)}>
+    <div className="damage" onKeyDown={e => e.key === 'Escape' && setTaken(null)}>
       <div className="thresholds">
         {bands.map((s, i) => (
           <span key={s.name} className="th-part">
@@ -1401,7 +1397,7 @@ function ECard({
   folded,
   fold,
   names,
-  children,
+  children
 }: {
   /** What sort of thing the card is: it colours the strip. */
   kind?: 'class' | 'heritage' | 'gear' | 'plain'
@@ -1423,7 +1419,7 @@ function ECard({
         domains?.length
           ? ({
               '--d1': `var(--domain-${domains[0]})`,
-              '--d2': `var(--domain-${domains[1] ?? domains[0]})`,
+              '--d2': `var(--domain-${domains[1] ?? domains[0]})`
             } as React.CSSProperties)
           : undefined
       }
@@ -1450,7 +1446,7 @@ function ECard({
       </div>
       <div className="ecard-body">
         {children}
-        {shut && names && <p className="ecard-names">{names.map((f) => f.name).join(' · ')}</p>}
+        {shut && names && <p className="ecard-names">{names.map(f => f.name).join(' · ')}</p>}
       </div>
     </article>
   )
@@ -1459,7 +1455,7 @@ function ECard({
 export function Features({
   list,
   from,
-  uses,
+  uses
 }: {
   list: { name: string; text: string }[]
   /** For Mixed Ancestry: which ancestry each feature came from. */
@@ -1488,7 +1484,7 @@ export function Features({
               />
             )}
           </div>
-        ),
+        )
       )}
     </div>
   )
@@ -1523,7 +1519,7 @@ function Abilities({
   setCounter,
   uses,
   folded,
-  fold,
+  fold
 }: {
   list: { name: string; text: string }[]
   /** Who the abilities belong to, as uses are keyed: "class", "subclass:Foundation". */
@@ -1560,7 +1556,7 @@ function Abilities({
                     <CounterMarks
                       counter={counter}
                       value={counters[key]}
-                      onChange={(n) => setCounter(key, n)}
+                      onChange={n => setCounter(key, n)}
                     />
                   )}
                   {more}
@@ -1570,7 +1566,7 @@ function Abilities({
             }
           >
             <Md text={a.text} />
-            {a.asides.map((t) => (
+            {a.asides.map(t => (
               <details key={t.name} className="tip">
                 <summary>{t.name}</summary>
                 <Md text={t.text} />
@@ -1587,7 +1583,7 @@ function Abilities({
 export function CounterMarks({
   counter,
   value: stored,
-  onChange,
+  onChange
 }: {
   counter: Counter
   value: number | undefined
@@ -1644,7 +1640,7 @@ function EquipSlot({
   slot,
   empty,
   change,
-  children,
+  children
 }: {
   slot: string
   empty: string
@@ -1685,7 +1681,7 @@ function ItemCard({
   note,
   foot,
   action,
-  children,
+  children
 }: {
   kind: 'weapon' | 'armor'
   name: string
@@ -1735,7 +1731,7 @@ export function WeaponSlot({
   change,
   note,
   foot,
-  roll,
+  roll
 }: {
   slot: string
   w: SheetWeapon | undefined
@@ -1751,13 +1747,13 @@ export function WeaponSlot({
 }) {
   if (!w) return <EquipSlot slot={slot} change={change} empty={empty ?? 'Nothing equipped'} />
   const trait =
-    TRAITS.find((t) => t === w.trait) ?? (w.trait === 'spellcast' ? d.spellcastTrait : undefined)
+    TRAITS.find(t => t === w.trait) ?? (w.trait === 'spellcast' ? d.spellcastTrait : undefined)
   const mod = trait ? d.traits[trait] : null
   const attack = mod ? mod.value + w.attackBonus : null
   const why = mod
     ? [
         `${signed(mod.value)} ${cap(trait ?? '')}`,
-        ...(w.attackBonus ? [`${signed(w.attackBonus)} ${w.feature?.name}`] : []),
+        ...(w.attackBonus ? [`${signed(w.attackBonus)} ${w.feature?.name}`] : [])
       ]
     : ['Uses a trait of your choice']
   const kind = w.type === 'physical or magic' ? 'phy or mag' : w.type === 'physical' ? 'phy' : 'mag'
@@ -1783,7 +1779,7 @@ export function WeaponSlot({
             lines={[
               `${w.dice} on the weapon`,
               `Proficiency ${d.proficiency} multiplies the dice`,
-              ...(d.rollBonus ? [`${signed(d.rollBonus)} Gifted`] : []),
+              ...(d.rollBonus ? [`${signed(d.rollBonus)} Gifted`] : [])
             ]}
             total={w.damage}
           >
@@ -1809,9 +1805,9 @@ export function WeaponSlot({
                       ...(mod && trait ? [{ label: cap(trait), value: mod.value }] : []),
                       ...(w.attackBonus
                         ? [{ label: w.feature?.name ?? 'Weapon', value: w.attackBonus }]
-                        : []),
+                        : [])
                     ],
-                    damage: { notation: w.damage, type: kind },
+                    damage: { notation: w.damage, type: kind }
                   })
                 }
                 aria-label={`Roll ${w.name} attack`}
@@ -1833,7 +1829,7 @@ export function WeaponSlot({
             <b>{w.feature.name}.</b> {w.feature.text}
           </div>
         )}
-        {w.notes.map((n) => (
+        {w.notes.map(n => (
           <div key={n.name} className="feat">
             <b>{n.name}</b> <i>(from your secondary)</i>
             <b>.</b> {n.text}
@@ -1848,7 +1844,7 @@ export function ArmorSlot({
   d,
   shut,
   fold,
-  change,
+  change
 }: {
   d: Derived
   shut?: boolean
@@ -1903,13 +1899,13 @@ export function ArmorSlot({
 
 function Inventory({ c, d, play }: { c: Character; d: Derived; play: PlayFn }) {
   const [editing, setEditing] = useState<number | null>(null)
-  const starting = d.startingItems.filter((item) => !c.play.spent.includes(item))
+  const starting = d.startingItems.filter(item => !c.play.spent.includes(item))
   const items = c.play.inventory
   const put = (next: Item[]) => play({ inventory: next })
   return (
     <ECard kind="gear" type="Inventory">
       <ul className="inv">
-        {starting.map((name) => (
+        {starting.map(name => (
           <li key={name}>
             <span className="inv-name">{name}</span>
             <Button native size="sm">
@@ -1931,7 +1927,7 @@ function Inventory({ c, d, play }: { c: Character; d: Derived; play: PlayFn }) {
                 start={it}
                 label={`Edit ${it.name}`}
                 submit="Save"
-                onSubmit={(next) => {
+                onSubmit={next => {
                   put(items.map((x, j) => (j === i ? next : x)))
                   setEditing(null)
                 }}
@@ -1972,11 +1968,11 @@ function Inventory({ c, d, play }: { c: Character; d: Derived; play: PlayFn }) {
                 </button>
               </Button>
             </li>
-          ),
+          )
         )}
       </ul>
       {editing === null && (
-        <ItemForm label="Add an item" submit="Add" onSubmit={(next) => put([...items, next])} />
+        <ItemForm label="Add an item" submit="Add" onSubmit={next => put([...items, next])} />
       )}
     </ECard>
   )
@@ -1989,7 +1985,7 @@ function ItemForm({
   submit,
   onSubmit,
   onCancel,
-  onRemove,
+  onRemove
 }: {
   start?: Item
   label: string
@@ -2006,7 +2002,7 @@ function ItemForm({
     <form
       className="inv-add"
       aria-label={label}
-      onSubmit={(e) => {
+      onSubmit={e => {
         e.preventDefault()
         if (!ok) return
         onSubmit(item(name, note, qty))
@@ -2016,7 +2012,7 @@ function ItemForm({
           setQty(1)
         }
       }}
-      onKeyDown={(e) => {
+      onKeyDown={e => {
         if (e.key === 'Escape' && onCancel) onCancel()
       }}
     >
@@ -2029,7 +2025,7 @@ function ItemForm({
           maxLength={80}
           // biome-ignore lint/a11y/noAutofocus: the player just asked to edit this item
           autoFocus={!!start}
-          onChange={(e) => setName(e.target.value)}
+          onChange={e => setName(e.target.value)}
         />
         {!start && (
           <Button native size="sm">
@@ -2047,7 +2043,7 @@ function ItemForm({
                 type="button"
                 aria-label="One fewer"
                 disabled={qty <= 1}
-                onClick={() => setQty((n) => Math.max(1, n - 1))}
+                onClick={() => setQty(n => Math.max(1, n - 1))}
               >
                 −
               </button>
@@ -2059,14 +2055,14 @@ function ItemForm({
               max={MAX_QTY}
               value={qty}
               aria-label="How many"
-              onChange={(e) => setQty(Number(e.target.value) || 1)}
+              onChange={e => setQty(Number(e.target.value) || 1)}
             />
             <Button native>
               <button
                 type="button"
                 aria-label="One more"
                 disabled={qty >= MAX_QTY}
-                onClick={() => setQty((n) => Math.min(MAX_QTY, n + 1))}
+                onClick={() => setQty(n => Math.min(MAX_QTY, n + 1))}
               >
                 +
               </button>
@@ -2078,7 +2074,7 @@ function ItemForm({
             placeholder="Note (optional)"
             aria-label="Note"
             maxLength={200}
-            onChange={(e) => setNote(e.target.value)}
+            onChange={e => setNote(e.target.value)}
           />
         </div>
       )}
@@ -2112,7 +2108,7 @@ function ItemForm({
 function Answers({
   questions,
   answers,
-  all,
+  all
 }: {
   questions: string[] | undefined
   answers: string[]
@@ -2140,9 +2136,9 @@ function Answers({
 /** A card that changed the sheet when taken: its choices, made here, last for good. */
 function ForGood({ c, d, slug }: { c: Character; d: Derived; slug: string }) {
   const choose = (patch: Character['cardChoices']) =>
-    updateCharacter(c.id, (x) => ({ ...x, cardChoices: { ...x.cardChoices, ...patch } }))
+    updateCharacter(c.id, x => ({ ...x, cardChoices: { ...x.cardChoices, ...patch } }))
   const pick = <T,>(list: T[], item: T): T[] =>
-    list.includes(item) ? list.filter((x) => x !== item) : [...list, item].slice(-2)
+    list.includes(item) ? list.filter(x => x !== item) : [...list, item].slice(-2)
   if (slug === 'vitality') {
     const mine = c.cardChoices?.vitality ?? []
     return (
@@ -2150,7 +2146,7 @@ function ForGood({ c, d, slug }: { c: Character; d: Derived; slug: string }) {
         <span className="hint">
           In your vault for good. {mine.length < 2 ? `Choose ${2 - mine.length} more:` : 'Chosen:'}
         </span>
-        {(Object.keys(VITALITY) as VitalityGain[]).map((k) => (
+        {(Object.keys(VITALITY) as VitalityGain[]).map(k => (
           <Button native key={k}>
             <button
               type="button"
@@ -2176,7 +2172,7 @@ function ForGood({ c, d, slug }: { c: Character; d: Derived; slug: string }) {
             ? '+3 to one Experience:'
             : '+2 to two Experiences:'}
       </span>
-      {d.experiences.map((e) => (
+      {d.experiences.map(e => (
         <Button native key={e.index}>
           <button
             type="button"

@@ -12,7 +12,7 @@ const who = (n: string, discordId: string): Identity => ({
   discordId,
   name: n,
   avatarUrl: null,
-  admin: false,
+  admin: false
 })
 const GM = who('gm', '1')
 const RAE = who('rae', '2')
@@ -33,7 +33,7 @@ function fakeKith() {
     seatedOnKith: undefined as Set<string> | undefined,
     seats: [] as (string | null)[],
     /** Every request asked, answered or not. */
-    asks: [] as string[],
+    asks: [] as string[]
   }
   const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
   const binding = {
@@ -63,10 +63,10 @@ function fakeKith() {
             name: 'The Hollow Crown',
             channelUrl: state.channel
               ? 'https://discord.com/channels/100000000000000001/200000000000000002'
-              : null,
+              : null
           },
           member: true,
-          canEdit: viewer === '1',
+          canEdit: viewer === '1'
         })
       if (path === '/campaigns/c1/sessions')
         return json({
@@ -77,8 +77,8 @@ function fakeKith() {
               startsAt: 1,
               tally: { in: 0 },
               canAnswer: true,
-              myIntent: state.intent,
-            },
+              myIntent: state.intent
+            }
           ],
           past: [
             {
@@ -90,11 +90,11 @@ function fakeKith() {
                 {
                   author: { id: '2', name: 'Rae', avatarUrl: null },
                   body: 'It held.',
-                  writtenAt: 0,
-                },
-              ],
-            },
-          ],
+                  writtenAt: 0
+                }
+              ]
+            }
+          ]
         })
       if (path === '/sessions/s1/rsvp' && request.method === 'PUT') {
         state.intent = ((await request.json()) as { intent: string }).intent
@@ -103,7 +103,7 @@ function fakeKith() {
       if (path === '/campaigns/c1/roster') {
         // Rae (2) plays at it, the GM (1) runs it; a seat shows the last character put on it.
         const seat = (id: string, role: 'gm' | 'player') => {
-          const put = state.characters.filter((c) => c.viewer === id).at(-1)?.body as
+          const put = state.characters.filter(c => c.viewer === id).at(-1)?.body as
             | { name: string; sheetUrl: string | null; description: string | null }
             | undefined
           return {
@@ -113,7 +113,7 @@ function fakeKith() {
             description: put?.description ?? 'Scarred.',
             mine: viewer === id,
             role,
-            state: 'in',
+            state: 'in'
           }
         }
         return json({ roster: [seat('1', 'gm'), seat('2', 'player')] })
@@ -134,11 +134,11 @@ function fakeKith() {
           unconfirmed: false,
           emailed: true,
           postGaveUp: false,
-          emailGaveUp: false,
+          emailGaveUp: false
         })
       }
       return json({ error: { code: 'not_found', message: 'No such table.' } }, 404)
-    },
+    }
   }
   return { binding, state }
 }
@@ -149,7 +149,7 @@ function takenOffBefore(sql: ReturnType<typeof testSql>, id: string) {
     .query(
       `insert into kith_off (account_id, campaign_id, kith_campaign_id, off_at)
        select owner_id, campaign_id, nullif(coalesce(kith_campaign_id, kith_asked_id), ''), 1
-       from live_tables where id = ?`,
+       from live_tables where id = ?`
     )
     .run(id)
   sql.sqlite.query('update live_tables set kith_campaign_id = null where id = ?').run(id)
@@ -163,7 +163,7 @@ function world(kith = fakeKith()) {
   for (const w of [GM, RAE, KIT])
     sql.sqlite
       .query(
-        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)',
+        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)'
       )
       .run(w.accountId, w.discordId)
   const call = async (as: Identity, method: string, path: string, body?: unknown, bound = true) => {
@@ -171,13 +171,13 @@ function world(kith = fakeKith()) {
       new Request(`${ORIGIN}/api/tables/${path}`, {
         method,
         headers: { origin: ORIGIN },
-        body: body === undefined ? undefined : JSON.stringify(body),
+        body: body === undefined ? undefined : JSON.stringify(body)
       }),
       sql,
       async () => as,
       rooms,
       1000,
-      bound ? kith.binding : undefined,
+      bound ? kith.binding : undefined
     )
     if (res === null) throw new Error('no answer')
     return res
@@ -211,8 +211,8 @@ describe('a Kith table’s Discord channel and recaps', () => {
         channel_id: '200000000000000002',
         guild_id: '100000000000000001',
         account_id: GM.accountId,
-        campaign_id: 'camp1',
-      },
+        campaign_id: 'camp1'
+      }
     ])
     expect(linked.table.recent[0]?.recaps[0]?.body).toBe('It held.')
   })
@@ -238,7 +238,7 @@ describe('a seated player’s character on their Kith seat', () => {
     sql: ReturnType<typeof testSql>,
     account: Identity,
     id: string,
-    body: Record<string, unknown>,
+    body: Record<string, unknown>
   ) =>
     sql.sqlite
       .query('insert into characters (account_id, id, body, updated_at) values (?, ?, ?, 0)')
@@ -258,9 +258,9 @@ describe('a seated player’s character on their Kith seat', () => {
         body: {
           name: 'Marlowe',
           sheetUrl: 'https://duality.town/build/c/ch1/',
-          description: 'Scarred.',
-        },
-      },
+          description: 'Scarred.'
+        }
+      }
     ])
   })
 
@@ -271,14 +271,14 @@ describe('a seated player’s character on their Kith seat', () => {
     save(sql, RAE, 'ch1', { name: 'Marlowe', private: true })
     save(sql, GM, 'ch2', { name: 'Not hers' })
     await call(RAE, 'PUT', `${t.id}/kith/character/`, { characterId: 'ch1' })
-    expect(kith.state.characters.map((c) => c.body)).toEqual([
-      { name: 'Marlowe', sheetUrl: null, description: 'Scarred.' },
+    expect(kith.state.characters.map(c => c.body)).toEqual([
+      { name: 'Marlowe', sheetUrl: null, description: 'Scarred.' }
     ])
     expect((await call(RAE, 'PUT', `${t.id}/kith/character/`, { characterId: 'ch2' })).status).toBe(
-      404,
+      404
     )
     expect((await call(GM, 'PUT', `${t.id}/kith/character/`, { characterId: 'ch2' })).status).toBe(
-      403,
+      403
     )
     expect(kith.state.characters).toHaveLength(1)
   })
@@ -301,7 +301,7 @@ describe('a live table run on Kith', () => {
     const { call, table, kith } = world()
     const t = await table()
     const linked = await call(GM, 'PUT', `${t.id}/kith/`, {
-      link: 'https://kith.town/table/campaign/c1',
+      link: 'https://kith.town/table/campaign/c1'
     })
     expect(linked.status).toBe(200)
     const seen = (await (await call(RAE, 'GET', `${t.id}/kith/`)).json()) as {
@@ -309,7 +309,7 @@ describe('a live table run on Kith', () => {
     }
     expect(seen.table).toMatchObject({
       name: 'The Hollow Crown',
-      url: 'https://kith.town/table/campaign/c1',
+      url: 'https://kith.town/table/campaign/c1'
     })
     expect(kith.state.viewers.at(-1)).toBe('2')
     const tables = (await (await call(RAE, 'GET', '')).json()) as { tables: TableInfo[] }
@@ -322,7 +322,7 @@ describe('a live table run on Kith', () => {
     const RILEY = who('riley', '444444444444444444')
     sql.sqlite
       .query(
-        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)',
+        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)'
       )
       .run(RILEY.accountId, RILEY.discordId)
     kith.state.seatedOnKith = new Set()
@@ -356,7 +356,7 @@ describe('a live table run on Kith', () => {
     const RILEY = who('riley', '444444444444444444')
     sql.sqlite
       .query(
-        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)',
+        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)'
       )
       .run(RILEY.accountId, RILEY.discordId)
     const t = (await (
@@ -368,13 +368,13 @@ describe('a live table run on Kith', () => {
     kith.state.up = false
     kith.state.asks.length = 0
     expect((await (await call(RILEY, 'GET', `${t.id}/kith/`)).json()) as object).toEqual({
-      table: null,
+      table: null
     })
-    expect(kith.state.asks.filter((a) => a.startsWith('PUT'))).toEqual([])
+    expect(kith.state.asks.filter(a => a.startsWith('PUT'))).toEqual([])
     // Back: the seat Kith never answered is asked again.
     kith.state.up = true
     expect(
-      ((await (await call(RILEY, 'GET', `${t.id}/kith/`)).json()) as { table: unknown }).table,
+      ((await (await call(RILEY, 'GET', `${t.id}/kith/`)).json()) as { table: unknown }).table
     ).toMatchObject({ name: 'The Hollow Crown' })
   })
 
@@ -385,14 +385,14 @@ describe('a live table run on Kith', () => {
     expect((await call(RAE, 'PUT', `${t.id}/kith/hide/`, { hidden: true })).status).toBe(403)
     expect((await call(GM, 'PUT', `${t.id}/kith/hide/`, { hidden: 'yes' })).status).toBe(400)
     expect(
-      (await (await call(GM, 'PUT', `${t.id}/kith/hide/`, { hidden: true })).json()) as object,
+      (await (await call(GM, 'PUT', `${t.id}/kith/hide/`, { hidden: true })).json()) as object
     ).toEqual({ table: null, hidden: true, stop: true })
     // Hidden: nobody's page shows it, but the stop sign stays for whoever is at the table.
     for (const as of [GM, RAE])
       expect((await (await call(as, 'GET', `${t.id}/kith/`)).json()) as object).toEqual({
         table: null,
         hidden: true,
-        stop: true,
+        stop: true
       })
     const shown = (await (
       await call(GM, 'PUT', `${t.id}/kith/hide/`, { hidden: false })
@@ -410,10 +410,10 @@ describe('a live table run on Kith', () => {
     const refusal = async (r: Response) =>
       ((await r.json()) as { errorMessage: string }).errorMessage
     expect(
-      await refusal(await call(GM, 'PUT', `${t.id}/kith/`, { link: 'https://example.com' })),
+      await refusal(await call(GM, 'PUT', `${t.id}/kith/`, { link: 'https://example.com' }))
     ).toBe(KITH_REFUSALS.notALink)
     expect(await refusal(await call(GM, 'PUT', `${t.id}/kith/`, { link: 'nope1' }))).toBe(
-      KITH_REFUSALS.notFound,
+      KITH_REFUSALS.notFound
     )
     expect((await call(RAE, 'PUT', `${t.id}/kith/`, { link: 'c1' })).status).toBe(403)
     expect((await call(KIT, 'GET', `${t.id}/kith/`)).status).toBe(404)
@@ -428,14 +428,14 @@ describe('a live table run on Kith', () => {
     ).json()) as { table: { next: { myIntent: string } } }
     expect(answered.table.next.myIntent).toBe('in')
     expect(
-      (await call(RAE, 'PUT', `${t.id}/kith/answer/`, { sessionId: 's9', intent: 'in' })).status,
+      (await call(RAE, 'PUT', `${t.id}/kith/answer/`, { sessionId: 's9', intent: 'in' })).status
     ).toBe(409)
     expect(
-      (await call(RAE, 'PUT', `${t.id}/kith/answer/`, { sessionId: 's1', intent: 'late' })).status,
+      (await call(RAE, 'PUT', `${t.id}/kith/answer/`, { sessionId: 's1', intent: 'late' })).status
     ).toBe(400)
     await call(GM, 'PUT', `${t.id}/kith/`, { link: ' ' })
     expect((await (await call(RAE, 'GET', `${t.id}/kith/`)).json()) as object).toEqual({
-      table: null,
+      table: null
     })
   })
 
@@ -445,7 +445,7 @@ describe('a live table run on Kith', () => {
     await call(GM, 'PUT', `${t.id}/kith/`, { link: 'c1' })
     kith.state.up = false
     expect((await (await call(RAE, 'GET', `${t.id}/kith/`)).json()) as object).toEqual({
-      table: null,
+      table: null
     })
     kith.state.up = true
     kith.state.odd = true
@@ -454,7 +454,7 @@ describe('a live table run on Kith', () => {
     expect((await odd.json()) as object).toEqual({ table: null })
     kith.state.odd = false
     expect(
-      (await (await call(RAE, 'GET', `${t.id}/kith/`, undefined, false)).json()) as object,
+      (await (await call(RAE, 'GET', `${t.id}/kith/`, undefined, false)).json()) as object
     ).toEqual({ table: null })
   })
 
@@ -478,7 +478,7 @@ describe('a live table run on Kith', () => {
     const down = await call(RAE, 'POST', `${t.id}/kith/stop/`)
     expect(down.status).toBe(503)
     expect(((await down.json()) as { errorMessage: string }).errorMessage).toBe(
-      KITH_REFUSALS.stopUnreachable,
+      KITH_REFUSALS.stopUnreachable
     )
     kith.state.up = true
     const unbound = await call(RAE, 'POST', `${t.id}/kith/stop/`, undefined, false)
@@ -492,14 +492,14 @@ describe('a table made here runs on Kith.town on its own', () => {
     const boss = who('boss', '123456789012345678')
     sql.sqlite
       .query(
-        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)',
+        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)'
       )
       .run(boss.accountId, boss.discordId)
     const open = () =>
       call(boss, 'POST', '', { campaignId: 'camp1', name: 'Marlowe', fear: 0, countdowns: [] })
     await open()
     expect(kith.state.asked).toEqual([
-      { viewer: boss.discordId, body: { siteCampaignId: 'camp1', name: 'Marlowe' } },
+      { viewer: boss.discordId, body: { siteCampaignId: 'camp1', name: 'Marlowe' } }
     ])
     // Kith answered: opening it again asks nothing more while Kith links it.
     await open()
@@ -517,7 +517,7 @@ describe('a table made here runs on Kith.town on its own', () => {
     // Taken off before Kith linked it: the Kith table it asked for is named, so provisioning it is refused.
     takenOffBefore(sql, t.id)
     expect(sql.sqlite.query('select kith_campaign_id from kith_off').get()).toEqual({
-      kith_campaign_id: 'c1',
+      kith_campaign_id: 'c1'
     })
     await call(boss, 'DELETE', `${t.id}/`)
     await open()
@@ -531,7 +531,7 @@ describe('a table made here runs on Kith.town on its own', () => {
     const off = await call(GM, 'PUT', `${t.id}/kith/`, { link: null, off: true })
     expect(off.status).toBe(409)
     expect(((await off.json()) as { errorMessage: string }).errorMessage).toBe(
-      KITH_REFUSALS.cantTakeOff,
+      KITH_REFUSALS.cantTakeOff
     )
     const seen = (await (await call(GM, 'GET', `${t.id}/kith/`)).json()) as {
       table: { name: string } | null
@@ -546,7 +546,7 @@ describe('a table made here runs on Kith.town on its own', () => {
     takenOffBefore(sql, t.id)
     expect((await (await call(GM, 'GET', `${t.id}/kith/`)).json()) as unknown).toEqual({
       table: null,
-      off: true,
+      off: true
     })
     const again = await call(GM, 'PUT', `${t.id}/kith/`, { link: 'c1' })
     expect(again.status).toBe(409)
@@ -558,9 +558,9 @@ describe('a table made here runs on Kith.town on its own', () => {
     const t = await table()
     await call(GM, 'PUT', `${t.id}/kith/`, { link: 'c1' })
     expect(
-      (await (await call(GM, 'PUT', `${t.id}/kith/`, { link: null })).json()) as unknown,
+      (await (await call(GM, 'PUT', `${t.id}/kith/`, { link: null })).json()) as unknown
     ).toEqual({
-      table: null,
+      table: null
     })
     expect((await call(GM, 'PUT', `${t.id}/kith/`, { link: 'c1' })).status).toBe(200)
   })

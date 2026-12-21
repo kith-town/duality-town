@@ -19,9 +19,9 @@ export const forTable = (c: Character) => ({ ...c, play: { ...c.play, notes: '' 
 
 /** Put `link` on character `id`, or take it off with null, when that changes anything. */
 export function stamp(id: string, link: CampaignLink | null): void {
-  const c = allCharacters().find((x) => x.id === id)
+  const c = allCharacters().find(x => x.id === id)
   if (!c || sameLink(c.campaign, link)) return
-  updateCharacter(id, (x) => ({ ...x, campaign: link }))
+  updateCharacter(id, x => ({ ...x, campaign: link }))
 }
 
 export type PlayerSeat = {
@@ -41,12 +41,12 @@ export function usePlayerSeat(id: string | null): PlayerSeat {
   const table = state.table
   const player = table?.you.role === 'player'
   const assigned = player
-    ? (table?.seats.find((s) => s.accountId === table.you.accountId)?.character as
+    ? (table?.seats.find(s => s.accountId === table.you.accountId)?.character as
         | Character
         | null
         | undefined)
     : undefined
-  const mine = assigned ? (characters.find((c) => c.id === assigned.id) ?? null) : null
+  const mine = assigned ? (characters.find(c => c.id === assigned.id) ?? null) : null
 
   // Every change to the assigned character goes to the campaign.
   useEffect(() => {
@@ -76,7 +76,7 @@ export function usePlayerSeat(id: string | null): PlayerSeat {
 export function SeatSync({ table }: { table: string }): null {
   const signedIn = useSyncExternalStore(
     subscribeSession,
-    () => sessionState().status === 'signedIn',
+    () => sessionState().status === 'signedIn'
   )
   usePlayerSeat(signedIn ? table : null)
   return null

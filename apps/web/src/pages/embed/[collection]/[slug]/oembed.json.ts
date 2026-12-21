@@ -5,11 +5,11 @@ import { EMBEDDABLE, type Embeddable, embedSize, embedSnippet, SITE } from '../.
 import { ogPath } from '../../../../og/preview'
 
 export function getStaticPaths() {
-  return EMBEDDABLE.flatMap((collection) =>
-    all(collection).map((entity) => ({
+  return EMBEDDABLE.flatMap(collection =>
+    all(collection).map(entity => ({
       params: { collection, slug: entity.slug },
-      props: { collection, entity },
-    })),
+      props: { collection, entity }
+    }))
   )
 }
 
@@ -27,8 +27,8 @@ export const GET: APIRoute = ({ props }) => {
       ...embedSize(collection, entity),
       thumbnail_url: `${SITE}${ogPath(collection, entity.slug)}`,
       thumbnail_width: 1200,
-      thumbnail_height: 630,
+      thumbnail_height: 630
     }),
-    { headers: { 'Content-Type': 'application/json+oembed; charset=utf-8' } },
+    { headers: { 'Content-Type': 'application/json+oembed; charset=utf-8' } }
   )
 }

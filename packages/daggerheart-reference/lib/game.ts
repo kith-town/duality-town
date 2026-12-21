@@ -18,16 +18,16 @@ export const GAME: GameConfig = defineGame({
       // The page count of the PDF `EDITION.pdf.sha256` names (dh-rules `manifest.json`): a new
       // PDF needs a new count here. Not in `EDITION` itself, which the dataset API serves whole.
       pages: 224,
-      url: EDITION.pdf.url,
-    },
+      url: EDITION.pdf.url
+    }
   },
   editions: [
     {
       version: EDITION.version,
       books: [EDITION.book],
       date: EDITION.date,
-      errata: EDITION.errata,
-    },
+      errata: EDITION.errata
+    }
   ],
   licence: {
     name: LICENSE.name,
@@ -37,7 +37,7 @@ export const GAME: GameConfig = defineGame({
     text: 'verbatim',
     // The site's own policy (it is free, with no paid features), not a limit of the licence.
     commercial: false,
-    excluded: [],
+    excluded: []
   },
-  rules: { repo: 'kith-town/dh-rules', extracted: 'extracted' },
+  rules: { repo: 'kith-town/dh-rules', extracted: 'extracted' }
 })

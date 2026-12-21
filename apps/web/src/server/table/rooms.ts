@@ -9,7 +9,7 @@ import type { TableRoomStub, TableRooms } from '../tables'
 
 type Namespace = { getByName(name: string): unknown }
 
-export const tableRooms: TableRooms = (id) =>
+export const tableRooms: TableRooms = id =>
   (exports as unknown as { TableRoom: Namespace }).TableRoom.getByName(id) as TableRoomStub
 
 /** A table room's whole storage, for the nightly backup (`./backup.ts`). */

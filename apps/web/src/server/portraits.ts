@@ -27,7 +27,7 @@ import {
   type PhotoStore,
   putPhoto,
   readPhoto,
-  servePhoto,
+  servePhoto
 } from 'kithtown/worker/photos'
 import { type Identity, json, sameOrigin } from './auth/index'
 import type { Sql } from './db'
@@ -56,7 +56,7 @@ export async function handlePortraits(
   request: Request,
   bucket: PortraitBucket | undefined,
   who: (request: Request) => Promise<Identity | null>,
-  newKey: () => string = () => crypto.randomUUID(),
+  newKey: () => string = () => crypto.randomUUID()
 ): Promise<Response | null> {
   const url = new URL(request.url)
   const path = url.pathname.replace(/(.)\/$/, '$1')
@@ -110,7 +110,7 @@ export async function dropPortraits(
   sql: Sql,
   bucket: PortraitStore | undefined,
   accountId: string,
-  keys: string[],
+  keys: string[]
 ): Promise<void> {
   await dropPhotos({
     bucket,
@@ -118,14 +118,14 @@ export async function dropPortraits(
     keys,
     ownerFields: OWNER_FIELDS,
     // A key is a UUID and an extension: nothing in it is a LIKE wildcard.
-    held: async (key) =>
+    held: async key =>
       ((
         await sql.first<{ n: number }>(
           `select count(*) as n from characters
            where account_id = ? and deleted_at is null and body like ?`,
           accountId,
-          `%${key}%`,
+          `%${key}%`
         )
-      )?.n ?? 0) > 0,
+      )?.n ?? 0) > 0
   })
 }

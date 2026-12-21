@@ -6,7 +6,7 @@ import {
   headline,
   outcomeOf,
   rollDuality,
-  totalOf,
+  totalOf
 } from '../duality'
 
 const r = (x: Partial<DualityResult>): DualityResult => ({
@@ -16,7 +16,7 @@ const r = (x: Partial<DualityResult>): DualityResult => ({
   modifier: 1,
   advantage: null,
   difficulty: null,
-  ...x,
+  ...x
 })
 
 describe('duality dice (SRD p.47-49)', () => {

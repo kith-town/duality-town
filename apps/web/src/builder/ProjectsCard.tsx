@@ -18,7 +18,7 @@ import {
   type Project,
   project,
   ticked,
-  withTicked,
+  withTicked
 } from './projects'
 import { newId } from './store'
 
@@ -32,7 +32,7 @@ export function ProjectBoxes<P extends Boxed>({ p, set }: { p: P; set?: (p: P) =
   if (!set)
     return (
       <span className="proj-boxes" role="img" aria-label={label}>
-        {boxes.map((i) => (
+        {boxes.map(i => (
           <i key={i} className={i < done ? 'on' : ''} />
         ))}
       </span>
@@ -40,7 +40,7 @@ export function ProjectBoxes<P extends Boxed>({ p, set }: { p: P; set?: (p: P) =
   return (
     // biome-ignore lint/a11y/useSemanticElements: a fieldset cannot sit inline in a row
     <span className="proj-boxes" role="group" aria-label={label}>
-      {boxes.map((i) => (
+      {boxes.map(i => (
         <Button native key={i}>
           <button
             type="button"
@@ -60,7 +60,7 @@ export function ProjectBoxes<P extends Boxed>({ p, set }: { p: P; set?: (p: P) =
 export function Projects({
   list,
   play,
-  readOnly,
+  readOnly
 }: {
   list: Project[]
   /** Marks the sheet, as one step Undo can take back. */
@@ -69,7 +69,7 @@ export function Projects({
 }) {
   const [editing, setEditing] = useState<string | null>(null)
   const put = (next: Project[]) => play({ projects: next })
-  const set = (p: Project) => put(list.map((x) => (x.id === p.id ? p : x)))
+  const set = (p: Project) => put(list.map(x => (x.id === p.id ? p : x)))
   return (
     <section className="box ecard proj-card" data-kind="gear" aria-label="Projects">
       <div className="box-label">
@@ -86,19 +86,19 @@ export function Projects({
         )}
         {list.length > 0 && (
           <ul className="proj-list">
-            {list.map((p) =>
+            {list.map(p =>
               editing === p.id ? (
                 <li key={p.id} className="proj editing">
                   <ProjectForm
                     start={p}
                     submit="Save"
-                    onSubmit={(next) => {
+                    onSubmit={next => {
                       set(next)
                       setEditing(null)
                     }}
                     onCancel={() => setEditing(null)}
                     onRemove={() => {
-                      put(list.filter((x) => x.id !== p.id))
+                      put(list.filter(x => x.id !== p.id))
                       setEditing(null)
                     }}
                   />
@@ -124,12 +124,12 @@ export function Projects({
                   </Button>
                   <ProjectBoxes p={p} set={readOnly ? undefined : set} />
                 </li>
-              ),
+              )
             )}
           </ul>
         )}
         {!readOnly && editing === null && list.length < MAX_PROJECTS && (
-          <ProjectForm submit="Start" onSubmit={(p) => put([...list, p])} />
+          <ProjectForm submit="Start" onSubmit={p => put([...list, p])} />
         )}
       </div>
     </section>
@@ -142,7 +142,7 @@ function ProjectForm({
   submit,
   onSubmit,
   onCancel,
-  onRemove,
+  onRemove
 }: {
   start?: Project
   submit: string
@@ -165,8 +165,8 @@ function ProjectForm({
         note,
         start: size,
         value: Math.max(0, size - done),
-        roll,
-      }),
+        roll
+      })
     )
     if (!start) {
       setName('')
@@ -179,11 +179,11 @@ function ProjectForm({
     <form
       className="inv-add proj-form"
       aria-label={start ? `Edit ${start.name}` : 'Start a project'}
-      onSubmit={(e) => {
+      onSubmit={e => {
         e.preventDefault()
         go()
       }}
-      onKeyDown={(e) => {
+      onKeyDown={e => {
         if (e.key === 'Escape' && onCancel) onCancel()
       }}
     >
@@ -196,7 +196,7 @@ function ProjectForm({
           maxLength={MAX_PROJECT_NAME}
           // biome-ignore lint/a11y/noAutofocus: the player just asked to edit this project
           autoFocus={!!start}
-          onChange={(e) => setName(e.target.value)}
+          onChange={e => setName(e.target.value)}
         />
         {!start && (
           <Button native size="sm">
@@ -216,7 +216,7 @@ function ProjectForm({
                   type="button"
                   aria-label="Shorter countdown"
                   disabled={size <= 1}
-                  onClick={() => setSize((n) => Math.max(1, n - 1))}
+                  onClick={() => setSize(n => Math.max(1, n - 1))}
                 >
                   −
                 </button>
@@ -228,7 +228,7 @@ function ProjectForm({
                 max={MAX_START}
                 value={size}
                 aria-label="Countdown"
-                onChange={(e) =>
+                onChange={e =>
                   setSize(Math.min(MAX_START, Math.max(1, Number(e.target.value) || 1)))
                 }
               />
@@ -237,7 +237,7 @@ function ProjectForm({
                   type="button"
                   aria-label="Longer countdown"
                   disabled={size >= MAX_START}
-                  onClick={() => setSize((n) => Math.min(MAX_START, n + 1))}
+                  onClick={() => setSize(n => Math.min(MAX_START, n + 1))}
                 >
                   +
                 </button>
@@ -262,7 +262,7 @@ function ProjectForm({
               placeholder="Note (optional)"
               aria-label="Note"
               maxLength={MAX_PROJECT_NOTE}
-              onChange={(e) => setNote(e.target.value)}
+              onChange={e => setNote(e.target.value)}
             />
           </div>
         </>

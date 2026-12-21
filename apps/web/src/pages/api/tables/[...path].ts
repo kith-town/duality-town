@@ -15,11 +15,11 @@ export const ALL: APIRoute = async ({ request, locals }) => {
   const res = await handleTables(
     request,
     sql,
-    (r) => identityOf(r, sql),
+    r => identityOf(r, sql),
     tableRooms,
     Date.now(),
     e.KITH,
-    (work) => locals.cfContext.waitUntil(work),
+    work => locals.cfContext.waitUntil(work)
   )
   return res ?? new Response('Not found', { status: 404 })
 }

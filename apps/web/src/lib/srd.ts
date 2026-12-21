@@ -31,7 +31,7 @@ export function all<C extends CollectionName>(collection: C): Entity<C>[] {
 
 /** One entity by slug, or undefined. */
 export function bySlug<C extends CollectionName>(collection: C, slug: string) {
-  return all(collection).find((e) => e.slug === slug)
+  return all(collection).find(e => e.slug === slug)
 }
 
 /** The versioned URL of a reference page: a collection, an entity, or a rules section. */

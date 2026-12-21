@@ -3,7 +3,7 @@ pre-commit:
   parallel: true
   commands:
     biome-check:
-      glob: '*.{ts,tsx,js,jsx,json,css}'
+      glob: "*.{ts,tsx,js,jsx,json,css}"
       run: bunx biome check --write --no-errors-on-unmatched {staged_files}
       stage_fixed: true
 

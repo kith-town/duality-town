@@ -22,18 +22,18 @@ describe('the Undo toast line', () => {
     expect(describeMarks(play(), { conditions: ['Hidden'] })).toEqual(['Now Hidden'])
     expect(
       describeMarks(play({ gold: { handfuls: 1, bags: 0, chest: 0 } }), {
-        gold: { handfuls: 3, bags: 0, chest: 0 },
-      }),
+        gold: { handfuls: 3, bags: 0, chest: 0 }
+      })
     ).toEqual(['Gold +2 handfuls'])
     const named = (o: string) => (o === 'card:book-of-ava' ? 'Book of Ava' : undefined)
     expect(describeMarks(play(), { used: [useKey('rest', 'card:book-of-ava', 0)] }, named)).toEqual(
-      ['Used Book of Ava'],
+      ['Used Book of Ava']
     )
     expect(describeMarks(play({ used: [useKey('long', 'class:Rally', 0)] }), { used: [] })).toEqual(
-      ['Rally ready again'],
+      ['Rally ready again']
     )
     expect(describeMarks(play(), { vault: ['book-of-ava'] }, named)).toEqual([
-      'Moved Book of Ava to the vault',
+      'Moved Book of Ava to the vault'
     ])
   })
 
@@ -41,7 +41,7 @@ describe('the Undo toast line', () => {
     const rope = { name: 'Rope', note: '', qty: 1 }
     expect(describeMarks(play(), { inventory: [rope] })).toEqual(['Added Rope'])
     expect(
-      describeMarks(play({ inventory: [rope] }), { inventory: [{ ...rope, qty: 3 }] }),
+      describeMarks(play({ inventory: [rope] }), { inventory: [{ ...rope, qty: 3 }] })
     ).toEqual(['Rope: 1 → 3'])
   })
 

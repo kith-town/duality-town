@@ -17,7 +17,7 @@ writeFileSync(join(dir, file), `${JSON.stringify(snap, null, 2)}\n`)
 console.log(`✓ data/editions/${file}`)
 
 const files = readdirSync(dir)
-  .filter((f) => f.endsWith('.json'))
+  .filter(f => f.endsWith('.json'))
   .sort()
 const ident = (f: string) => `srd_${f.replace(/\.json$/, '').replace(/\W/g, '_')}`
 const src = `/**
@@ -25,7 +25,7 @@ const src = `/**
  * \`bun --filter daggerheart-reference edition:snapshot\` before a new edition is imported;
  * never edit by hand.
  */
-${files.map((f) => `import ${ident(f)} from '../data/editions/${f}'\n`).join('')}
+${files.map(f => `import ${ident(f)} from '../data/editions/${f}'\n`).join('')}
 export const SNAPSHOTS: unknown[] = [${files.map(ident).join(', ')}]
 `
 writeFileSync(join(root, 'lib/snapshots.ts'), src)

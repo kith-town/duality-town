@@ -36,7 +36,7 @@ for grouped errors, **Observability** for the logs. Browser reports are the even
 
 ## Alerts (dashboard, once per Worker)
 
-Issues → **Automations** → **Add automation**: trigger *Occurrence threshold* `1` (first
+Issues → **Automations** → **Add automation**: trigger _Occurrence threshold_ `1` (first
 occurrence of a new issue), destination an email address, **Enabled**. Add a second with
-*Recurrence after inactivity* (e.g. 7 days) to hear when a fixed issue comes back. Mark an
+_Recurrence after inactivity_ (e.g. 7 days) to hear when a fixed issue comes back. Mark an
 issue **Resolved** after its fix deploys; a new occurrence reopens it.

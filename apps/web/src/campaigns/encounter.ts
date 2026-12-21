@@ -27,7 +27,7 @@ export const BP_COST: Record<AdversaryType, number> = {
   Standard: 2,
   Leader: 3,
   Bruiser: 4,
-  Solo: 5,
+  Solo: 5
 }
 
 /** Types whose absence earns +1 Battle Point. */
@@ -69,7 +69,7 @@ export function lineCost(type: AdversaryType, count: number, partySize: number):
 
 export function adjustments(picks: Pick[], partyTier: number, choices: Choices): Adjustment[] {
   const out: Adjustment[] = []
-  const solos = picks.filter((p) => p.type === 'Solo').reduce((n, p) => n + p.count, 0)
+  const solos = picks.filter(p => p.type === 'Solo').reduce((n, p) => n + p.count, 0)
   if (choices.pace === 'easier')
     out.push({ key: 'easier', label: 'Easier or shorter fight', value: -1, auto: false })
   if (choices.pace === 'harder')
@@ -77,14 +77,14 @@ export function adjustments(picks: Pick[], partyTier: number, choices: Choices):
   if (choices.damageBoost)
     out.push({ key: 'damage', label: '+1d4 to adversary damage', value: -2, auto: false })
   if (solos >= 2) out.push({ key: 'solos', label: 'Two or more Solos', value: -2, auto: true })
-  if (picks.some((p) => p.count > 0 && p.tier < partyTier))
+  if (picks.some(p => p.count > 0 && p.tier < partyTier))
     out.push({ key: 'lower', label: 'An adversary from a lower tier', value: 1, auto: true })
-  if (!picks.some((p) => p.count > 0 && HEAVY.includes(p.type)))
+  if (!picks.some(p => p.count > 0 && HEAVY.includes(p.type)))
     out.push({
       key: 'light',
       label: 'No Bruisers, Hordes, Leaders or Solos',
       value: 1,
-      auto: true,
+      auto: true
     })
   return out
 }
@@ -103,7 +103,7 @@ export function budget(
   partySize: number,
   partyTier: number,
   picks: Pick[],
-  choices: Choices,
+  choices: Choices
 ): Budget {
   const base = 3 * partySize + 2
   const adj = adjustments(picks, partyTier, choices)
@@ -117,8 +117,8 @@ export function budget(
     left: total - spent,
     working: [
       `${base} for ${partySize} PCs (3 × ${partySize} + 2)`,
-      ...adj.map((a) => `${a.value < 0 ? '−' : '+'}${Math.abs(a.value)} ${a.label.toLowerCase()}`),
-    ],
+      ...adj.map(a => `${a.value < 0 ? '−' : '+'}${Math.abs(a.value)} ${a.label.toLowerCase()}`)
+    ]
   }
 }
 
@@ -128,7 +128,7 @@ export const INTENSITY = [
   { key: 'minor', label: 'Minor', fear: '1–3' },
   { key: 'standard', label: 'Standard', fear: '2–4' },
   { key: 'major', label: 'Major', fear: '4–8' },
-  { key: 'climactic', label: 'Climactic', fear: '6–12' },
+  { key: 'climactic', label: 'Climactic', fear: '6–12' }
 ] as const
 export type Intensity = (typeof INTENSITY)[number]['key']
 
@@ -142,7 +142,7 @@ export const ROLL_RESULTS: { key: RollResult; label: string }[] = [
   { key: 'hope', label: 'Success w/ Hope' },
   { key: 'fear', label: 'Success w/ Fear' },
   { key: 'fail-hope', label: 'Failure w/ Hope' },
-  { key: 'fail-fear', label: 'Failure w/ Fear' },
+  { key: 'fail-fear', label: 'Failure w/ Fear' }
 ]
 
 /** How far a dynamic countdown ticks for a roll result. */
@@ -152,14 +152,14 @@ export function dynamicTicks(kind: 'progress' | 'consequence', r: RollResult): n
     hope: 2,
     fear: 1,
     'fail-hope': 0,
-    'fail-fear': 0,
+    'fail-fear': 0
   }
   const consequence: Record<RollResult, number> = {
     crit: 0,
     hope: 0,
     fear: 1,
     'fail-hope': 2,
-    'fail-fear': 3,
+    'fail-fear': 3
   }
   return (kind === 'progress' ? progress : consequence)[r]
 }

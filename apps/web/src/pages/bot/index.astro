@@ -12,7 +12,7 @@ import {
   COMMAND,
   DISCORD_COMMANDS,
   type DiscordCommand,
-  MESSAGE_MENU,
+  MESSAGE_MENU
 } from '../../generated/discordCommands'
 import { DISCORD_SAMPLES } from '../../generated/discordSamples'
 import Base from '../../layouts/Base.astro'
@@ -24,29 +24,27 @@ const install = (type: 0 | 1) =>
   `https://discord.com/oauth2/authorize?client_id=${APP_ID}&scope=applications.commands&integration_type=${type}`
 
 const usage = (c: DiscordCommand) =>
-  [`/${COMMAND} ${c.name}`, ...c.options.map((o) => (o.required ? o.name : `[${o.name}]`))].join(
-    ' ',
-  )
+  [`/${COMMAND} ${c.name}`, ...c.options.map(o => (o.required ? o.name : `[${o.name}]`))].join(' ')
 
 /** Worked examples for the commands anyone can use, by subcommand. */
 const EXAMPLES: Record<string, [string, string][]> = {
   roll: [
     [`/${COMMAND} roll`, 'the two d12s and nothing else'],
     [`/${COMMAND} roll modifier: 2 difficulty: 15`, 'says whether it beats 15, and by how much'],
-    [`/${COMMAND} roll with: Advantage`, 'adds the advantage d6'],
+    [`/${COMMAND} roll with: Advantage`, 'adds the advantage d6']
   ],
   dice: [
     [`/${COMMAND} dice notation: 2d8+3`, 'damage'],
-    [`/${COMMAND} dice notation: 1d20`, 'any die at all'],
+    [`/${COMMAND} dice notation: 1d20`, 'any die at all']
   ],
   loot: [
     [`/${COMMAND} loot table: Consumables (Core Set)`, 'a Common consumable'],
-    [`/${COMMAND} loot table: Items (Core Set) rarity: 3d12`, 'Uncommon or Rare'],
+    [`/${COMMAND} loot table: Items (Core Set) rarity: 3d12`, 'Uncommon or Rare']
   ],
   lookup: [
     [`/${COMMAND} lookup entry: Whirlwind`, 'a domain card'],
-    [`/${COMMAND} lookup entry: Bard`, 'a class'],
-  ],
+    [`/${COMMAND} lookup entry: Bard`, 'a class']
+  ]
 }
 
 const GROUPS: { title: string; intro: string; names: string[] }[] = [
@@ -54,34 +52,34 @@ const GROUPS: { title: string; intro: string; names: string[] }[] = [
     title: 'Dice and the SRD',
     intro:
       'No account needed. Add private to any roll and only you see it, with a button to post it.',
-    names: ['roll', 'dice', 'loot', 'lookup'],
+    names: ['roll', 'dice', 'loot', 'lookup']
   },
   {
     title: 'Your characters and campaigns',
     intro:
       'These read your Duality.town account. Sign in here with the same Discord account and the bot knows you; until then each one says how. Their replies are only for you.',
-    names: ['me', 'sheet', 'campaign'],
+    names: ['me', 'sheet', 'campaign']
   },
   {
     title: 'Play from your sheet',
     intro:
       'These roll from and write to a character you saved here, so the sheet in the builder keeps up. Leave character out for the one you saved last.',
-    names: ['trait', 'attack', 'mark', 'damage', 'rest'],
+    names: ['trait', 'attack', 'mark', 'damage', 'rest']
   },
   {
     title: 'Campaign channels',
     intro:
       'A GM binds a channel to a campaign. Then a roll with Fear made there gives the GM a Fear, and a rest gives the Fear it calls for, on the campaign in Duality.town.',
-    names: ['bind', 'unbind'],
-  },
+    names: ['bind', 'unbind']
+  }
 ]
-const named = new Set(GROUPS.flatMap((g) => g.names))
+const named = new Set(GROUPS.flatMap(g => g.names))
 const groups = GROUPS.map((g, i) => ({
   ...g,
   commands: [
-    ...g.names.flatMap((n) => DISCORD_COMMANDS.filter((c) => c.name === n)),
-    ...(i === GROUPS.length - 1 ? DISCORD_COMMANDS.filter((c) => !named.has(c.name)) : []),
-  ],
+    ...g.names.flatMap(n => DISCORD_COMMANDS.filter(c => c.name === n)),
+    ...(i === GROUPS.length - 1 ? DISCORD_COMMANDS.filter(c => !named.has(c.name)) : [])
+  ]
 }))
 ---
 <Base title="Discord bot" description="Add Duality.town to Discord: roll the Duality Dice, roll loot, look up anything in the SRD and play from your sheet with /duality. Daggerheart™ Compatible.">

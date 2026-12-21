@@ -35,7 +35,7 @@ export function parse(pages: readonly Line[][]): Entity[] {
         name: titlecase(t),
         source: { book: 'SRD 2.0', page: l.page },
         domain,
-        _lines: [],
+        _lines: []
       }
       cards.push(cur)
       continue
@@ -49,14 +49,14 @@ export function parse(pages: readonly Line[][]): Entity[] {
         isUpper((cur._lines.at(-1) as Line).text.replace(/[^A-Za-z]/g, ''))
       )
         nm.unshift(cur._lines.pop() as Line)
-      const name = nm.map((x) => strip(x.text.replace(/[^A-Z’' -]/g, ''), ' -')).join(' ')
+      const name = nm.map(x => strip(x.text.replace(/[^A-Z’' -]/g, ''), ' -')).join(' ')
       if (!name) throw new Error(t)
       cur = {
         slug: slugify(name),
         name: titlecase(name),
         source: { book: 'SRD 2.0', page: l.page },
         domain,
-        _lines: [],
+        _lines: []
       }
       cards.push(cur)
     }
@@ -73,7 +73,7 @@ export function parse(pages: readonly Line[][]): Entity[] {
     }
     if (cur) cur._lines.push(l)
   }
-  return cards.map((c) => {
+  return cards.map(c => {
     const { _lines, ...card } = c
     return { ...card, text: bodyMd(_lines) }
   })

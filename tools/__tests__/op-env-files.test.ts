@@ -20,7 +20,7 @@ function entries(text: string): Record<string, string> {
   return out
 }
 
-const files = readdirSync(join(root, 'ops')).filter((f) => f.endsWith('.op.env'))
+const files = readdirSync(join(root, 'ops')).filter(f => f.endsWith('.op.env'))
 
 describe('op.env files', () => {
   test('there is a production file', () => {

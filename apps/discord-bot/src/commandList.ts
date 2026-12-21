@@ -15,7 +15,7 @@ export type CommandListEntry = {
 }
 
 export function commandList(): CommandListEntry[] {
-  const root = COMMANDS.find((c) => c.name === COMMAND) as { options?: unknown[] } | undefined
+  const root = COMMANDS.find(c => c.name === COMMAND) as { options?: unknown[] } | undefined
   const subs = (root?.options ?? []) as {
     type: number
     name: string
@@ -23,12 +23,12 @@ export function commandList(): CommandListEntry[] {
     options?: { name: string; required?: boolean }[]
   }[]
   return subs
-    .filter((s) => s.type === ApplicationCommandOptionType.Subcommand)
-    .map((s) => ({
+    .filter(s => s.type === ApplicationCommandOptionType.Subcommand)
+    .map(s => ({
       name: s.name,
       description: s.description,
-      options: (s.options ?? []).map((o) => ({ name: o.name, required: o.required === true })),
-      needsAccount: NEEDS_ACCOUNT.has(s.name),
+      options: (s.options ?? []).map(o => ({ name: o.name, required: o.required === true })),
+      needsAccount: NEEDS_ACCOUNT.has(s.name)
     }))
 }
 

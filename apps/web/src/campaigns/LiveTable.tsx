@@ -29,7 +29,7 @@ import {
   openTable,
   removeSeat,
   type TableInfo,
-  useTables,
+  useTables
 } from '../table/tables'
 import { type Campaign, MAX_FEAR, type PartyMember, uid } from './campaign'
 import { tierOf } from './encounter'
@@ -43,7 +43,7 @@ const useSession = () => useSyncExternalStore(subscribeSession, sessionState)
 /** The table the signed-in GM runs for campaign `c`, if they opened one. */
 export function useCampaignTable(c: Campaign): TableInfo | null {
   const { tables } = useTables()
-  return tables.find((t) => t.role === 'gm' && t.campaignId === c.id) ?? null
+  return tables.find(t => t.role === 'gm' && t.campaignId === c.id) ?? null
 }
 
 export { seatCharacters }
@@ -78,7 +78,7 @@ export function GmSync({ c }: { c: Campaign }) {
   // The GM's own characters in the party carry the campaign's rules to their sheets.
   const characters = useCharacters()
   useEffect(() => {
-    const linked = new Set(c.party.map((m) => m.characterId).filter(Boolean))
+    const linked = new Set(c.party.map(m => m.characterId).filter(Boolean))
     for (const ch of characters) {
       if (linked.has(ch.id)) stamp(ch.id, { id: c.id, table: null, name: c.name, rules: c.rules })
       else if (ch.campaign && ch.campaign.table === null && ch.campaign.id === c.id)
@@ -90,9 +90,9 @@ export function GmSync({ c }: { c: Campaign }) {
   useEffect(() => {
     if (!table || status !== 'live') return
     const chars = seatCharacters(table.seats)
-    const seated = new Set(table.seats.map((s) => s.accountId))
+    const seated = new Set(table.seats.map(s => s.accountId))
     let changed = false
-    const party: PartyMember[] = c.party.map((m) => {
+    const party: PartyMember[] = c.party.map(m => {
       if (!m.seat) return m
       if (!seated.has(m.seat)) {
         changed = true
@@ -100,7 +100,7 @@ export function GmSync({ c }: { c: Campaign }) {
         return rest
       }
       const ch = chars.get(m.seat)
-      const seat = table.seats.find((s) => s.accountId === m.seat)
+      const seat = table.seats.find(s => s.accountId === m.seat)
       const name = ch?.name || seat?.name || m.name
       const level = ch ? derive(ch).level : m.level
       if (name === m.name && level === m.level) return m
@@ -108,18 +108,18 @@ export function GmSync({ c }: { c: Campaign }) {
       return { ...m, name, level }
     })
     for (const s of table.seats) {
-      if (party.some((m) => m.seat === s.accountId)) continue
+      if (party.some(m => m.seat === s.accountId)) continue
       const ch = chars.get(s.accountId)
       party.push({
         id: uid(),
         name: ch?.name || s.name,
         level: ch ? derive(ch).level : 1,
         characterId: null,
-        seat: s.accountId,
+        seat: s.accountId
       })
       changed = true
     }
-    if (changed) updateCampaign(c.id, (x) => ({ ...x, party }))
+    if (changed) updateCampaign(c.id, x => ({ ...x, party }))
   }, [table, status, c.id, c.party])
 
   return null
@@ -191,14 +191,14 @@ export function InvitePlayers({ c }: { c: Campaign }) {
         <span className={`live-dot ${status === 'live' ? 'on' : ''}`} aria-hidden="true" />
         {status === 'live'
           ? seats.length
-            ? `${seats.length} ${seats.length === 1 ? 'player' : 'players'} · ${seats.filter((s) => s.online).length} here now`
+            ? `${seats.length} ${seats.length === 1 ? 'player' : 'players'} · ${seats.filter(s => s.online).length} here now`
             : 'No players have joined yet'
           : status === 'ended'
             ? 'Not connected'
             : 'Connecting…'}
       </p>
       <div className="live-invite">
-        <input readOnly value={link} aria-label="Invite link" onFocus={(e) => e.target.select()} />
+        <input readOnly value={link} aria-label="Invite link" onFocus={e => e.target.select()} />
         <Button native size="sm">
           <button
             type="button"
@@ -299,9 +299,9 @@ export function StartSession({ c }: { c: Campaign }) {
     const last = [...c.sessions].sort((a, b) => b.number - a.number)[0]
     const number = last && last.date === today ? last.number : (last?.number ?? 0) + 1
     if (!last || last.date !== today)
-      updateCampaign(c.id, (x) => ({
+      updateCampaign(c.id, x => ({
         ...x,
-        sessions: [...x.sessions, { id: uid(), number, date: today, title: '', notes: '' }],
+        sessions: [...x.sessions, { id: uid(), number, date: today, title: '', notes: '' }]
       }))
     setSaid(`Session ${number} started: once-per-session uses come back on every player's sheet.`)
   }
@@ -330,7 +330,7 @@ export function StartSession({ c }: { c: Campaign }) {
 /** The GM removes a player from the table (their character leaves with them). */
 export function removeFromTable(c: Campaign, info: TableInfo | null, accountId: string) {
   if (info) void removeSeat(info.id, accountId).catch(() => {})
-  updateCampaign(c.id, (x) => ({ ...x, party: x.party.filter((m) => m.seat !== accountId) }))
+  updateCampaign(c.id, x => ({ ...x, party: x.party.filter(m => m.seat !== accountId) }))
 }
 
 /** The players at campaign `c`'s table, by account: their name and whether they are here now. */
@@ -338,9 +338,8 @@ export function usePlayers(c: Campaign): Map<string, { name: string; online: boo
   const info = useCampaignTable(c)
   const { table } = useTable(info?.id ?? null)
   return useMemo(
-    () =>
-      new Map((table?.seats ?? []).map((s) => [s.accountId, { name: s.name, online: s.online }])),
-    [table],
+    () => new Map((table?.seats ?? []).map(s => [s.accountId, { name: s.name, online: s.online }])),
+    [table]
   )
 }
 
@@ -349,13 +348,13 @@ export function usePlayers(c: Campaign): Map<string, { name: string; online: boo
 /** The campaigns this account plays in, for the campaigns list: cards like the GM's own. */
 export function JoinedTables() {
   const { tables } = useTables()
-  const joined = tables.filter((t) => t.role === 'player')
+  const joined = tables.filter(t => t.role === 'player')
   if (!joined.length) return null
   return (
     <section className="camp-section" aria-label="Campaigns you play in">
       <Head aside={joined.length}>Campaigns you play in</Head>
       <div className="camp-grid masonry">
-        {joined.map((t) => (
+        {joined.map(t => (
           <JoinedCard key={t.id} t={t} />
         ))}
       </div>
@@ -373,8 +372,8 @@ function JoinedCard({ t }: { t: TableInfo }) {
   const gone = status === 'ended' || status === 'refused'
   const me = table?.you.accountId
   const chars = seatCharacters(table?.seats)
-  const party = (table?.seats ?? []).map((s) => chars.get(s.accountId)?.name || s.name)
-  const levels = [...chars.values()].map((c) => derive(c).level)
+  const party = (table?.seats ?? []).map(s => chars.get(s.accountId)?.name || s.name)
+  const levels = [...chars.values()].map(c => derive(c).level)
   const level = levels.length ? Math.round(levels.reduce((a, b) => a + b, 0) / levels.length) : 1
   const mine = me ? chars.get(me) : undefined
   const name = table?.name || t.name || 'Untitled campaign'
@@ -404,7 +403,7 @@ function JoinedCard({ t }: { t: TableInfo }) {
             ? 'You are no longer in this campaign.'
             : [
                 `GM ${table?.gm.name || t.gmName}`,
-                mine ? `Playing ${mine.name || 'an unnamed character'}` : 'No character assigned',
+                mine ? `Playing ${mine.name || 'an unnamed character'}` : 'No character assigned'
               ].join(' · ')}
         </p>
       </div>
@@ -425,14 +424,14 @@ export function JoinView({ invite }: { invite: string }) {
     if (session.status !== 'signedIn') return
     let gone = false
     joinTable(invite)
-      .then((t) => {
+      .then(t => {
         if (gone) return
         const to = t.role === 'gm' && t.campaignId ? href.campaign(t.campaignId) : href.table(t.id)
         // In the Discord Activity a page load would end it: the app moves instead.
         if (inActivityFrame(window.location.hostname)) navigate(to, true)
         else window.location.replace(to)
       })
-      .catch((e) => !gone && setError((e as Error).message))
+      .catch(e => !gone && setError((e as Error).message))
     return () => {
       gone = true
     }

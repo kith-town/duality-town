@@ -15,9 +15,9 @@ describe('Show on stream', () => {
       class: 'wizard',
       subclass: 'school-of-knowledge',
       ancestry: 'elf',
-      community: 'loreborne',
+      community: 'loreborne'
     },
-    { hp: 2, stress: 1, armor: 0, hope: 3, conditions: ['Hidden'] },
+    { hp: 2, stress: 1, armor: 0, hope: 3, conditions: ['Hidden'] }
   )
 
   test('carries names, tracks, thresholds and conditions as Vellum reads them', () => {
@@ -29,13 +29,13 @@ describe('Show on stream', () => {
       ancestry: 'Elf',
       subclass: 'School of Knowledge',
       community: 'Loreborne',
-      level: 1,
+      level: 1
     })
     expect(s.stats).toEqual({ hope: 3, hp: [0, 1], stress: [0], armorSlots: [] })
     expect(s.slotCounts).toEqual({
       hp: d.hp?.value ?? 0,
       stress: d.stress.value,
-      armorSlots: d.armorScore.value,
+      armorSlots: d.armorScore.value
     })
     expect(s.thresholds).toEqual({ major: d.major.value, severe: d.severe.value })
     expect(s.conditions.core).toEqual({ hidden: true, restrained: false, vulnerable: false })

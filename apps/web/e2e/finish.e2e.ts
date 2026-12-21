@@ -8,23 +8,23 @@ test('every control on a phone sheet is at least 40px to press', async ({ page, 
   await buildBard(page)
   await page.locator('.wz-top').getByRole('link', { name: /sheet/i }).click()
   await expect(page.locator('st-sheet.sheet')).toBeVisible()
-  const small = await page.locator('main').evaluate((main) =>
+  const small = await page.locator('main').evaluate(main =>
     [...main.querySelectorAll<HTMLElement>('button, a, input, select, summary')]
-      .filter((el) => {
+      .filter(el => {
         const r = el.getBoundingClientRect()
         if (r.width === 0 || r.height === 0 || el.classList.contains('sr-only')) return false
         // A link set in a line of text (a name, a sentence) is exempt (WCAG 2.5.8).
         if (el.tagName === 'A' && getComputedStyle(el).display === 'inline') return false
         return r.height < 39.5 || r.width < 39.5
       })
-      .map((el) => `${el.tagName} ${el.className} "${el.textContent?.trim().slice(0, 20)}"`),
+      .map(el => `${el.tagName} ${el.className} "${el.textContent?.trim().slice(0, 20)}"`)
   )
   expect(small).toEqual([])
 })
 
 test('the header keeps the lockup, search, theme and sign-in on one row at 320px', async ({
   page,
-  isMobile,
+  isMobile
 }) => {
   // A phone's scrollbar lies over the page; a desktop one at 320px takes 15px of the row.
   test.skip(!isMobile, 'a 320px screen is a phone')

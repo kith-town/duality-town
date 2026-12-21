@@ -19,7 +19,7 @@ describe('/duality feedback', () => {
       sender: USER.id,
       source: 'bot',
       kind: 'report',
-      text: 'The sheet forgets my armor slots.',
+      text: 'The sheet forgets my armor slots.'
     })
   })
   test('a short note is refused in words', async () => {
@@ -28,7 +28,7 @@ describe('/duality feedback', () => {
   })
   test('without the database it says so', async () => {
     expect(textOf(await ask(null, 'suggestion', 'A longer idea for the site'))).toContain(
-      'can’t be sent',
+      'can’t be sent'
     )
   })
   test('the issue names the bot as its source, never the sender', () => {

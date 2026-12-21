@@ -13,11 +13,11 @@ const ROWS: SearchRow[] = [
   ['Basilisk', 'Adversaries', '/adversaries/basilisk/'],
   ['Rune Ward', 'Abilities', '/abilities/rune-ward/'],
   ['Bolt', 'Items', '/items/bolt/'],
-  ['Mana Bolt', 'Abilities', '/abilities/mana-bolt/'],
+  ['Mana Bolt', 'Abilities', '/abilities/mana-bolt/']
 ]
 
 const ENTRIES = prepareSearchRows(ROWS)
-const names = (query: string) => rankSearchRows(ENTRIES, query).map((row) => row[0])
+const names = (query: string) => rankSearchRows(ENTRIES, query).map(row => row[0])
 
 describe('rankSearchRows', () => {
   test('a blank query finds nothing', () => {
@@ -48,6 +48,6 @@ describe('rankSearchRows', () => {
     expect(names('what is hope?')[0]).toBe('Hope')
   })
   test('the limit cuts the list', () => {
-    expect(rankSearchRows(ENTRIES, 'ba', 1).map((row) => row[0])).toEqual(['Bard'])
+    expect(rankSearchRows(ENTRIES, 'ba', 1).map(row => row[0])).toEqual(['Bard'])
   })
 })

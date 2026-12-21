@@ -7,7 +7,7 @@ import { lootCard } from '../loot'
 describe('every card ends on the family footer', () => {
   test('the footer line: the site, then Rolls by RANDSUM', () => {
     expect(FOOTER_LINE).toBe(
-      '-# [duality.town](https://duality.town) \\|\\| Rolls by [RANDSUM](https://randsum.dev)',
+      '-# [duality.town](https://duality.town) \\|\\| Rolls by [RANDSUM](https://randsum.dev)'
     )
   })
 
@@ -18,7 +18,7 @@ describe('every card ends on the family footer', () => {
       dualityCard(rollDuality({ modifier: 0, advantage: null, difficulty: null }), 'Ana'),
       diceCard(dice, 'Ana'),
       lootCard('items', [1], 'Ana'),
-      lootCard('items', [99], 'Ana'),
+      lootCard('items', [99], 'Ana')
     ]) {
       const box = message(card).components[0].components
       expect(box.at(-1)).toEqual({ type: 10, content: FOOTER_LINE })

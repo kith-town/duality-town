@@ -20,7 +20,7 @@ import {
   type RoomDump,
   RoomHub,
   sendQuietly,
-  storageSql,
+  storageSql
 } from 'kithtown/worker/rooms'
 import { CLOSED, readClientMessage, TABLE_PROTOCOL } from '../../table/protocol'
 import { d1Sql } from '../db'
@@ -97,11 +97,11 @@ export class TableRoom extends DurableObject implements TableRoomApi {
   override async fetch(request: Request): Promise<Response> {
     const res = acceptSocket(this.ctx, request, {
       protocol: TABLE_PROTOCOL,
-      mayEnter: (account) => this.logic.isOpen() && this.logic.roleOf(account) !== null,
+      mayEnter: account => this.logic.isOpen() && this.logic.roleOf(account) !== null,
       pair: () => {
         const pair = new WebSocketPair()
         return [pair[0], pair[1]]
-      },
+      }
     })
     if (res.status === 101) this.broadcast()
     return res
@@ -128,7 +128,7 @@ export class TableRoom extends DurableObject implements TableRoomApi {
     const tableId = this.logic.tableId()
     if (lines.length === 0 || tableId === null || !this.momentsEnv.SHARED) return
     this.ctx.waitUntil(
-      postMoments(d1Sql(this.momentsEnv.SHARED), this.momentsEnv.BOT, tableId, lines),
+      postMoments(d1Sql(this.momentsEnv.SHARED), this.momentsEnv.BOT, tableId, lines)
     )
   }
 
@@ -144,6 +144,6 @@ export class TableRoom extends DurableObject implements TableRoomApi {
   /** Every open socket hears the table as its own account sees it. */
   private broadcast(gone?: Socket): void {
     const online = this.hub.online(gone)
-    this.hub.snapshotEach((account) => this.logic.snapshot(account, online), gone)
+    this.hub.snapshotEach(account => this.logic.snapshot(account, online), gone)
   }
 }

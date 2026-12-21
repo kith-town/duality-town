@@ -36,13 +36,13 @@ export function handleShare(
   sql: Sql,
   me: Identity,
   id: string,
-  now = Date.now(),
+  now = Date.now()
 ): Promise<Response | null> {
   return sharesOf(sql, now).handle(request, me, id, async () => {
     const saved = await sql.first<{ id: string }>(
       'select id from characters where account_id = ? and id = ? and deleted_at is null',
       me.accountId,
-      id,
+      id
     )
     return saved !== null
   })
@@ -86,7 +86,7 @@ export async function sharedCharacter(sql: Sql, token: string): Promise<PublicCh
     `select c.body from character_shares s
        join characters c on c.account_id = s.account_id and c.id = s.character_id
      where s.token = ? and c.deleted_at is null`,
-    token,
+    token
   )
   return row ? forOthers(row.body) : null
 }
@@ -101,7 +101,7 @@ export async function publicCharacter(sql: Sql, id: string): Promise<PublicChara
   const row = await sql.first<{ body: string }>(
     `select body from characters where id = ? and deleted_at is null
      order by updated_at desc limit 1`,
-    id,
+    id
   )
   return row ? forOthers(row.body) : null
 }

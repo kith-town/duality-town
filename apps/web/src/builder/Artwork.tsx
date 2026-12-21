@@ -24,7 +24,7 @@ export function Artwork({ c, readOnly = false }: { c: Character; readOnly?: bool
   const src = portraitSrc(c)
   const shown = src !== null && src !== failed
   const name = c.name || 'this character'
-  const save = (portrait: Portrait | null) => updateCharacter(c.id, (x) => ({ ...x, portrait }))
+  const save = (portrait: Portrait | null) => updateCharacter(c.id, x => ({ ...x, portrait }))
 
   const pick = async (file: File) => {
     setBusy(true)
@@ -36,7 +36,7 @@ export function Artwork({ c, readOnly = false }: { c: Character; readOnly?: bool
       if (!(err instanceof PortraitRefused))
         captureException(err, undefined, { tags: { step: 'artwork' } })
       setError(
-        err instanceof PortraitRefused ? err.message : 'The picture was not saved. Try again.',
+        err instanceof PortraitRefused ? err.message : 'The picture was not saved. Try again.'
       )
     } finally {
       setBusy(false)
@@ -110,7 +110,7 @@ export function Artwork({ c, readOnly = false }: { c: Character; readOnly?: bool
         className="sr-only"
         aria-hidden="true"
         tabIndex={-1}
-        onChange={(e) => {
+        onChange={e => {
           const file = e.currentTarget.files?.[0]
           e.currentTarget.value = ''
           if (file) void pick(file)

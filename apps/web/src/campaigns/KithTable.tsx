@@ -18,7 +18,7 @@ import { Button } from 'kithtown/ui/react/button'
 import {
   CampaignCard,
   type CampaignCardAnswerDetail,
-  memberCampaign,
+  memberCampaign
 } from 'kithtown/ui/react/campaign-card'
 import { Confirm } from 'kithtown/ui/react/confirm'
 import { ManagedBy } from 'kithtown/ui/react/managed-by'
@@ -44,7 +44,7 @@ async function kithSide(id: string, path: string, init: RequestInit = {}): Promi
     credentials: 'same-origin',
     cache: 'no-store',
     ...init,
-    headers: init.body ? { 'content-type': 'application/json' } : undefined,
+    headers: init.body ? { 'content-type': 'application/json' } : undefined
   })
   const said = (await res.json().catch(() => ({}))) as {
     table?: ManagedTable | null
@@ -59,7 +59,7 @@ async function kithSide(id: string, path: string, init: RequestInit = {}): Promi
     table: said.table ?? null,
     ...(said.off === true ? { off: true as const } : {}),
     ...(said.hidden === true ? { hidden: true as const } : {}),
-    ...(said.stop === true ? { stop: true as const } : {}),
+    ...(said.stop === true ? { stop: true as const } : {})
   }
 }
 
@@ -72,8 +72,8 @@ function useKith(id: string) {
   useEffect(() => {
     let live = true
     kithSide(id, '').then(
-      (read) => live && setSide(read),
-      (e: unknown) => live && setSide({ failed: (e as Error).message }),
+      read => live && setSide(read),
+      (e: unknown) => live && setSide({ failed: (e as Error).message })
     )
     return () => {
       live = false
@@ -124,7 +124,7 @@ function HiddenStopSign({ id }: { id: string }) {
 function KithCard({
   id,
   table,
-  onSide,
+  onSide
 }: {
   id: string
   table: ManagedTable
@@ -141,27 +141,27 @@ function KithCard({
   const onStAnswer = useCallback(
     (event: CustomEvent<CampaignCardAnswerDetail>) => {
       if (next === null || busy) {
-        redraw((n) => n + 1)
+        redraw(n => n + 1)
         return
       }
       setBusy(true)
       setError(null)
       kithSide(id, 'answer/', {
         method: 'PUT',
-        body: JSON.stringify({ sessionId: next.sessionId, intent: event.detail.answer }),
+        body: JSON.stringify({ sessionId: next.sessionId, intent: event.detail.answer })
       })
         .then(
-          (after) => {
+          after => {
             if (after.table !== null) onSide(after)
           },
           (e: unknown) => {
             setError((e as Error).message)
-            redraw((n) => n + 1)
-          },
+            redraw(n => n + 1)
+          }
         )
         .finally(() => setBusy(false))
     },
-    [id, next, busy, onSide],
+    [id, next, busy, onSide]
   )
   return (
     <section className="live-kith-card" aria-label="Kith.town">
@@ -193,7 +193,7 @@ function StopSign({ id, name }: { id: string; name: string | null }) {
       const res = await fetch(`/api/tables/${id}/kith/stop/`, {
         method: 'POST',
         credentials: 'same-origin',
-        cache: 'no-store',
+        cache: 'no-store'
       })
       const body = (await res.json().catch(() => ({}))) as {
         stop?: { posted: boolean; unconfirmed: boolean }
@@ -206,7 +206,7 @@ function StopSign({ id, name }: { id: string; name: string | null }) {
         text:
           body.stop.posted || body.stop.unconfirmed
             ? 'Sent. The table has been told, without your name. Take whatever time you need.'
-            : 'Sent. Kith.town will keep trying Discord, so please tell the table yourself too.',
+            : 'Sent. Kith.town will keep trying Discord, so please tell the table yourself too.'
       })
     } catch (e) {
       setSaid({ ok: false, text: (e as Error).message })
@@ -254,10 +254,10 @@ export function KithLink({ info }: { info: TableInfo }) {
     if (!waiting) return
     const timer = setTimeout(() => {
       kithSide(info.id, '').then(
-        (read) => {
+        read => {
           if (read.table !== null || read.off) setSide(read)
         },
-        () => undefined,
+        () => undefined
       )
     }, SETUP_SETTLES_MS)
     return () => clearTimeout(timer)
@@ -268,7 +268,7 @@ export function KithLink({ info }: { info: TableInfo }) {
       setError(null)
       try {
         setSide(
-          await kithSide(info.id, 'hide/', { method: 'PUT', body: JSON.stringify({ hidden }) }),
+          await kithSide(info.id, 'hide/', { method: 'PUT', body: JSON.stringify({ hidden }) })
         )
       } catch (e) {
         setError((e as Error).message)
@@ -276,7 +276,7 @@ export function KithLink({ info }: { info: TableInfo }) {
         setBusy(false)
       }
     },
-    [info.id, setSide],
+    [info.id, setSide]
   )
   if (side === undefined) return null
   // Unread (Kith.town or this site away): its Kith section waits, the GM's control does not.

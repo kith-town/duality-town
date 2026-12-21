@@ -23,8 +23,8 @@ function played(): Character {
         experience: 'Tracker',
         advancements: [{ kind: 'traits', tier: 2, traits: ['agility', 'instinct'] }],
         card: null,
-        exchange: null,
-      },
+        exchange: null
+      }
     ],
     cardChoices: { vitality: ['hp', 'stress'] },
     play: {
@@ -32,8 +32,8 @@ function played(): Character {
       hp: 2,
       gold: { handfuls: 3, bags: 1, chest: 0 },
       notes: 'Owes Moss a favour',
-      inventory: [{ name: 'Lantern oil', note: 'Burns an hour a flask', qty: 3 }],
-    },
+      inventory: [{ name: 'Lantern oil', note: 'Burns an hour a flask', qty: 3 }]
+    }
   }
 }
 
@@ -65,7 +65,7 @@ describe('character files', () => {
     const upload = { ...played(), portrait: { kind: 'upload' as const, key: 'k1' } }
     expect(exportCharacters([local]).characters?.[0]?.portrait).toBeNull()
     const { items } = importCharacters(roundTrip(exportCharacters([local, upload])), newId)
-    expect(items.map((c) => c.portrait)).toEqual([null, { kind: 'upload', key: 'k1' }])
+    expect(items.map(c => c.portrait)).toEqual([null, { kind: 'upload', key: 'k1' }])
   })
 
   test('an older save missing newer fields is filled in', () => {
@@ -80,7 +80,7 @@ describe('character files', () => {
     const c = roundTrip(played())
     expect(importCharacters(c, newId).items).toHaveLength(1)
     expect(importCharacters([c, c], newId).items).toHaveLength(2)
-    const ids = importCharacters([c, c], newId).items.map((x) => x.id)
+    const ids = importCharacters([c, c], newId).items.map(x => x.id)
     expect(new Set(ids).size).toBe(2)
   })
 
@@ -94,10 +94,10 @@ describe('character files', () => {
 
   test('a file with nothing readable says so', () => {
     expect(() => importCharacters([{ version: 1, traits: 3 }], newId)).toThrow(
-      'The character in this file could not be read.',
+      'The character in this file could not be read.'
     )
     expect(() =>
-      importCharacters({ format: 'duality.town/characters', version: 1, characters: [] }, newId),
+      importCharacters({ format: 'duality.town/characters', version: 1, characters: [] }, newId)
     ).toThrow('This file has no characters in it.')
   })
 
@@ -105,7 +105,7 @@ describe('character files', () => {
     const file = roundTrip(exportCampaigns([campaignFixture()]))
     expect(() => importCharacters(file, newId)).toThrow('This is a campaigns file, not characters.')
     expect(() =>
-      entriesOf({ format: 'duality.town/characters', version: 99, characters: [] }, 'characters'),
+      entriesOf({ format: 'duality.town/characters', version: 99, characters: [] }, 'characters')
     ).toThrow(ImportError)
   })
 
@@ -113,11 +113,11 @@ describe('character files', () => {
     expect(() =>
       entriesOf(
         { format: 'elsewhere.example/characters', version: 1, characters: [] },
-        'characters',
-      ),
+        'characters'
+      )
     ).toThrow('This file is not a duality.town characters backup.')
     expect(() =>
-      entriesOf({ format: 'duality.town/characters', version: '1', characters: [] }, 'characters'),
+      entriesOf({ format: 'duality.town/characters', version: '1', characters: [] }, 'characters')
     ).toThrow('This file names no version this site can read.')
   })
 
@@ -130,7 +130,7 @@ describe('character files', () => {
     expect(s.$id).toBe(CHARACTER_SCHEMA_URL)
     // importNotes and private are optional: only an import, or the player's choice, sets them.
     expect(Object.keys(s.properties).sort()).toEqual(
-      [...Object.keys(newCharacter('x')), 'importNotes', 'private'].sort(),
+      [...Object.keys(newCharacter('x')), 'importNotes', 'private'].sort()
     )
     expect(s.required).toContain('play')
   })
@@ -138,7 +138,7 @@ describe('character files', () => {
   test('not JSON, and file names', () => {
     expect(() => parseJson('{nope')).toThrow('This file is not JSON.')
     expect(fileName('Wren of the Élan Vale!')).toMatch(
-      /^wren-of-the-elan-vale-\d{4}-\d\d-\d\d\.json$/,
+      /^wren-of-the-elan-vale-\d{4}-\d\d-\d\d\.json$/
     )
     expect(fileName('')).toMatch(/^export-/)
   })
@@ -151,14 +151,14 @@ describe('campaign files', () => {
     const { items } = importCampaigns(file, newId, new Set(['here']))
     const back = items[0]
     expect(back?.id).not.toBe(c.id)
-    expect(back?.party.map((m) => m.characterId)).toEqual(['here', null])
+    expect(back?.party.map(m => m.characterId)).toEqual(['here', null])
     expect(back?.party[1]?.name).toBe('Gone')
     expect(back?.encounters).toEqual(c.encounters)
   })
 
   test('a campaign without its lists is rejected', () => {
     expect(() =>
-      importCampaigns([{ version: 1, name: 'x', party: 'no' }], newId, new Set()),
+      importCampaigns([{ version: 1, name: 'x', party: 'no' }], newId, new Set())
     ).toThrow('The campaign in this file could not be read.')
   })
 })

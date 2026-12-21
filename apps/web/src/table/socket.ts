@@ -12,7 +12,7 @@ import {
   PONG,
   type ServerMessage,
   TABLE_PROTOCOL,
-  type TableSnapshot,
+  type TableSnapshot
 } from './protocol'
 
 export type TableStatus =
@@ -78,7 +78,7 @@ class Connection {
       this.wait = 1000
       this.ping = setInterval(() => ws.readyState === WebSocket.OPEN && ws.send(PING), PING_MS)
     }
-    ws.onmessage = (e) => {
+    ws.onmessage = e => {
       if (e.data === PONG || typeof e.data !== 'string') return
       let m: ServerMessage
       try {
@@ -88,7 +88,7 @@ class Connection {
       }
       if (m.type === 'table') this.set({ status: 'live', table: m })
     }
-    ws.onclose = (e) => {
+    ws.onclose = e => {
       if (this.ping) clearInterval(this.ping)
       this.ping = null
       if (this.ws !== ws) return
@@ -148,12 +148,12 @@ export function useTablesLive(ids: string[]): { id: string; state: TableState }[
   const [, bump] = useReducer((n: number) => n + 1, 0)
   useEffect(() => {
     const held = key ? key.split(',').map(connection) : []
-    const offs = held.flatMap((c) => [c.subscribe(bump), c.use()])
+    const offs = held.flatMap(c => [c.subscribe(bump), c.use()])
     return () => {
       for (const off of offs) off()
     }
   }, [key])
-  return ids.map((id) => ({ id, state: connection(id).state }))
+  return ids.map(id => ({ id, state: connection(id).state }))
 }
 
 /** Send to table `id`'s room; false when its socket is not open. */

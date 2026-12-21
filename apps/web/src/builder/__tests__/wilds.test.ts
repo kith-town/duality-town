@@ -8,7 +8,7 @@ import {
   openTraining,
   shapeOf,
   stepDie,
-  transformCost,
+  transformCost
 } from '../wilds'
 
 const druid = (patch: Partial<Character['play']> = {}, levels = 0): Character => {
@@ -19,13 +19,13 @@ const druid = (patch: Partial<Character['play']> = {}, levels = 0): Character =>
     subclass: 'warden-of-the-elements',
     traits: { agility: 1, strength: 0, finesse: 1, instinct: 2, presence: 0, knowledge: -1 },
     levels: Array.from({ length: levels }, () => ({ advancements: [], card: null })),
-    play: { ...c.play, ...patch },
+    play: { ...c.play, ...patch }
   }
 }
 
 describe('beastform', () => {
   test('forms are offered up to the character’s tier', () => {
-    expect(formsFor(1).every((b) => b.tier === 1)).toBe(true)
+    expect(formsFor(1).every(b => b.tier === 1)).toBe(true)
     expect(formsFor(1)).toHaveLength(6)
     expect(formsFor(4)).toHaveLength(24)
   })
@@ -53,13 +53,13 @@ describe('beastform', () => {
 
   test('Legendary and Mythic Beast build on a lower form', () => {
     expect(shapeOf('legendary-beast', null)).toBeNull()
-    expect(basesFor('legendary-beast').every((b) => b.tier === 1)).toBe(true)
+    expect(basesFor('legendary-beast').every(b => b.tier === 1)).toBe(true)
     const base = shapeOf('agile-scout', null)
     const legend = shapeOf('legendary-beast', 'agile-scout')
     expect(legend?.traitBonus).toBe((base?.traitBonus ?? 0) + 1)
     expect(legend?.evasion).toBe((base?.evasion ?? 0) + 2)
     expect(legend?.attack.dice).toBe('d4+6')
-    expect(legend?.features.map((f) => f.name)).toContain('Evolved')
+    expect(legend?.features.map(f => f.name)).toContain('Evolved')
     expect(shapeOf('mythic-beast', 'agile-scout')?.attack.dice).toBe('d6+9')
     expect(stepDie('d12+2', 1)).toBe('d20+2')
   })
@@ -76,9 +76,9 @@ describe('companion', () => {
   test('starts at Evasion 10, d6 in Melee, two Experiences at +2', () => {
     const s = companionSheet({ ...newCompanion(), experiences: ['Scout', 'Fetch'] }, 0, 2)
     expect(s).toMatchObject({ evasion: 10, die: 'd6', range: 'Melee', stressSlots: 3, toChoose: 0 })
-    expect(s.experiences.map((e) => [e.name, e.value])).toEqual([
+    expect(s.experiences.map(e => [e.name, e.value])).toEqual([
       ['Scout', 2],
-      ['Fetch', 2],
+      ['Fetch', 2]
     ])
   })
 
@@ -91,8 +91,8 @@ describe('companion', () => {
         { option: 'vicious' as const, step: 'range' as const },
         { option: 'intelligent' as const, experience: 1 },
         { option: 'resilient' as const },
-        { option: 'light' as const },
-      ],
+        { option: 'light' as const }
+      ]
     }
     const all = companionSheet(k, 6, 3)
     expect(all).toMatchObject({
@@ -100,9 +100,9 @@ describe('companion', () => {
       die: 'd8',
       range: 'Very Close',
       stressSlots: 4,
-      hopeSlot: true,
+      hopeSlot: true
     })
-    expect(all.experiences.map((e) => e.value)).toEqual([2, 3, 2])
+    expect(all.experiences.map(e => e.value)).toEqual([2, 3, 2])
     expect(companionSheet(k, 1, 2)).toMatchObject({ evasion: 12, die: 'd6', hopeSlot: false })
     expect(companionSheet(k, 8, 2).toChoose).toBe(2)
   })
@@ -110,7 +110,7 @@ describe('companion', () => {
   test('one-time options are offered once', () => {
     const k = {
       ...newCompanion(),
-      training: [{ option: 'light' as const }, { option: 'aware' as const }],
+      training: [{ option: 'light' as const }, { option: 'aware' as const }]
     }
     expect(openTraining(k)).not.toContain('light')
     expect(openTraining(k)).toContain('aware')
@@ -123,7 +123,7 @@ describe('companion', () => {
       class: 'ranger',
       subclass: 'beastbound',
       companion: { ...newCompanion(), training: [{ option: 'light' }] },
-      levels: [{ experience: 'x', advancements: [], card: null }],
+      levels: [{ experience: 'x', advancements: [], card: null }]
     }
     const d = derive(ranger)
     expect(d.hasCompanion).toBe(true)

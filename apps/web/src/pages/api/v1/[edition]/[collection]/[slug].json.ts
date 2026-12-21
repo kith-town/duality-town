@@ -5,14 +5,14 @@ import { jsonResponse as json } from 'kithtown/api'
 
 /** `/api/v1/<srd version>/<collection>/<slug>.json`: one entity. */
 export const getStaticPaths = () =>
-  EDITION_PATHS.flatMap((edition) =>
-    COLLECTION_NAMES.flatMap((collection) =>
-      all(collection).map((item) => ({ params: { edition, collection, slug: item.slug } })),
-    ),
+  EDITION_PATHS.flatMap(edition =>
+    COLLECTION_NAMES.flatMap(collection =>
+      all(collection).map(item => ({ params: { edition, collection, slug: item.slug } }))
+    )
   )
 
 export const GET: APIRoute = ({ params }) => {
   const collection = params.collection as CollectionName
-  const item = all(collection).find((e) => e.slug === params.slug)
+  const item = all(collection).find(e => e.slug === params.slug)
   return item ? json(entityFile(collection, item)) : new Response(null, { status: 404 })
 }

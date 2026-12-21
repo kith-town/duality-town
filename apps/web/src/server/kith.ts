@@ -43,7 +43,7 @@ import {
   linkKithTable,
   pressKithStop,
   siteGateway,
-  syncKithSeat,
+  syncKithSeat
 } from 'kithtown/worker/kith'
 import { type Identity, json } from './auth/index'
 import type { Sql } from './db'
@@ -61,7 +61,7 @@ export const KITH_REFUSALS = {
   cantTakeOff:
     'A table can’t be taken off Kith.town, which keeps every campaign. Its GM can hide its Kith.town section instead',
   stopUnreachable:
-    'Kith.town couldn’t take the stop sign just now. Please tell the table yourself, out loud or in Discord',
+    'Kith.town couldn’t take the stop sign just now. Please tell the table yourself, out loud or in Discord'
 } as const
 
 const CHARACTER_ID = /^[A-Za-z0-9_-]{1,64}$/
@@ -87,7 +87,7 @@ export async function bindKithChannel(
   sql: Sql,
   row: KithRow,
   table: ManagedTable | null,
-  now: number = Date.now(),
+  now: number = Date.now()
 ): Promise<void> {
   if (table === null || !table.runs || table.channel === null) return
   const { channelId, guildId } = table.channel
@@ -98,7 +98,7 @@ export async function bindKithChannel(
       guild_id: string | null
     }>(
       'select account_id, campaign_id, guild_id from discord_channels where channel_id = ?',
-      channelId,
+      channelId
     )
     if (
       bound?.account_id === row.owner_id &&
@@ -116,7 +116,7 @@ export async function bindKithChannel(
       guildId,
       row.owner_id,
       row.campaign_id,
-      now,
+      now
     )
   } catch {
     // Not bound this time; the GM can still `/duality bind` by hand.
@@ -127,26 +127,26 @@ export async function bindKithChannel(
 /** Whether the table's GM hid its Kith.town section (`kith_hidden`); it stays run there. */
 async function kithHidden(
   sql: Sql,
-  row: { owner_id: string; campaign_id: string },
+  row: { owner_id: string; campaign_id: string }
 ): Promise<boolean> {
   return (
     (await sql.first(
       'select 1 as hidden from kith_hidden where account_id = ? and campaign_id = ?',
       row.owner_id,
-      row.campaign_id,
+      row.campaign_id
     )) !== null
   )
 }
 
 export async function offKith(
   sql: Sql,
-  row: { owner_id: string; campaign_id: string },
+  row: { owner_id: string; campaign_id: string }
 ): Promise<boolean> {
   return (
     (await sql.first(
       'select 1 as off from kith_off where account_id = ? and campaign_id = ?',
       row.owner_id,
-      row.campaign_id,
+      row.campaign_id
     )) !== null
   )
 }
@@ -174,7 +174,7 @@ async function kithKnows(sql: Sql, person: string): Promise<boolean> {
   if (!person.startsWith('account:')) return false
   const tied = await sql.first<{ tied: number }>(
     'select 1 as tied from accounts where central_id = ?',
-    `kith:${person.slice('account:'.length)}`,
+    `kith:${person.slice('account:'.length)}`
   )
   return tied !== null
 }
@@ -184,7 +184,7 @@ export async function setUpOnKith(
   kith: KithBinding | undefined,
   me: Identity,
   row: { id: string; owner_id: string; campaign_id: string; name: string },
-  wait: number = SETUP_RETRY_MS,
+  wait: number = SETUP_RETRY_MS
 ): Promise<void> {
   const name = row.name.trim()
   if (kith === undefined || name === '') return
@@ -192,12 +192,12 @@ export async function setUpOnKith(
   const client = siteGateway(kith, me.discordId)
   try {
     for (const pause of [0, wait]) {
-      if (pause > 0) await new Promise((resolve) => setTimeout(resolve, pause))
+      if (pause > 0) await new Promise(resolve => setTimeout(resolve, pause))
       const go = await sql.first<{ go: number }>(
         `select 1 as go from live_tables t where t.id = ? and t.kith_campaign_id is null
            and t.kith_asked_id is null and not exists (select 1 from kith_off o
              where o.account_id = t.owner_id and o.campaign_id = t.campaign_id)`,
-        row.id,
+        row.id
       )
       if (go === null) return
       try {
@@ -210,7 +210,7 @@ export async function setUpOnKith(
            where account_id = ? and campaign_id = ?`,
           campaignId,
           row.owner_id,
-          row.campaign_id,
+          row.campaign_id
         )
         return
       } catch (error) {
@@ -248,7 +248,7 @@ function refused(error: unknown, words: Partial<Record<string, string>> = {}): R
 async function read(
   row: KithRow,
   me: Identity,
-  kith: KithBinding | undefined,
+  kith: KithBinding | undefined
 ): Promise<ManagedTable | null> {
   if (row.kith_campaign_id === null || kith === undefined) return null
   return kithTableOf(siteGateway(kith, me.discordId), row.kith_campaign_id)
@@ -265,15 +265,15 @@ function notingHidden(kith: KithBinding): { binding: KithBinding; hidden: () => 
   let hidden = false
   return {
     binding: {
-      fetch: async (request) => {
+      fetch: async request => {
         const response = await kith.fetch(request)
         // The campaign's own read: not its sessions, nor anything else Kith may not have.
         if (response.status === 404 && CAMPAIGN_READ.test(new URL(request.url).pathname))
           hidden = true
         return response
-      },
+      }
     },
-    hidden: () => hidden,
+    hidden: () => hidden
   }
 }
 
@@ -288,7 +288,7 @@ export async function handleKith(
   row: KithRow,
   sub: string | undefined,
   rights: { isGm: boolean; seated: boolean },
-  kith: KithBinding | undefined,
+  kith: KithBinding | undefined
 ): Promise<Response | null> {
   const method = request.method
   if (!rights.isGm && !rights.seated) return json({ errorMessage: 'No such table' }, 404)
@@ -314,7 +314,7 @@ export async function handleKith(
       return json({
         table: null,
         hidden: true,
-        stop: table !== null && (table.member || table.runs),
+        stop: table !== null && (table.member || table.runs)
       })
     return json(table === null && (await offKith(sql, row)) ? { table, off: true } : { table })
   }
@@ -334,7 +334,7 @@ export async function handleKith(
       await sql.run(
         `update live_tables set kith_asked_id = coalesce(kith_campaign_id, kith_asked_id, ''),
            kith_campaign_id = null where id = ?`,
-        row.id,
+        row.id
       )
       return json({ table: null })
     }
@@ -352,7 +352,7 @@ export async function handleKith(
       table.campaignId,
       row.id,
       row.owner_id,
-      row.campaign_id,
+      row.campaign_id
     )
     if (await offKith(sql, row)) return json({ errorMessage: KITH_REFUSALS.off }, 409)
     await bindKithChannel(sql, row, table)
@@ -370,13 +370,13 @@ export async function handleKith(
          on conflict (account_id, campaign_id) do update set hidden_at = excluded.hidden_at`,
         row.owner_id,
         row.campaign_id,
-        Date.now(),
+        Date.now()
       )
     else
       await sql.run(
         'delete from kith_hidden where account_id = ? and campaign_id = ?',
         row.owner_id,
-        row.campaign_id,
+        row.campaign_id
       )
     const table = await read(row, me, kith)
     await bindKithChannel(sql, row, table)
@@ -384,7 +384,7 @@ export async function handleKith(
       return json({
         table: null,
         hidden: true,
-        stop: table !== null && (table.member || table.runs),
+        stop: table !== null && (table.member || table.runs)
       })
     return json(table === null && (await offKith(sql, row)) ? { table, off: true } : { table })
   }
@@ -403,7 +403,7 @@ export async function handleKith(
         me.discordId,
         row.kith_campaign_id,
         sessionId,
-        intent as KithIntent,
+        intent as KithIntent
       )
       return json({ table })
     } catch (error) {
@@ -420,7 +420,7 @@ export async function handleKith(
     const saved = await sql.first<{ body: string }>(
       'select body from characters where account_id = ? and id = ? and deleted_at is null',
       me.accountId,
-      characterId,
+      characterId
     )
     if (!saved) return json({ errorMessage: 'No such character' }, 404)
     const character = JSON.parse(saved.body) as { name?: unknown; private?: unknown }
@@ -430,7 +430,7 @@ export async function handleKith(
         ? null
         : new URL(`/build/c/${characterId}/`, new URL(request.url).origin).href
     return json({
-      synced: await syncKithSeat(kith, me.discordId, row.kith_campaign_id, { name, sheetUrl }),
+      synced: await syncKithSeat(kith, me.discordId, row.kith_campaign_id, { name, sheetUrl })
     })
   }
 
@@ -468,7 +468,7 @@ export async function seatOnKith(
   sql: Sql,
   me: Identity,
   row: KithRow,
-  { unasked = false }: { unasked?: boolean } = {},
+  { unasked = false }: { unasked?: boolean } = {}
 ): Promise<boolean> {
   const kithCampaignId = row.kith_campaign_id
   if (!kith || !kithCampaignId) return false
@@ -481,14 +481,14 @@ export async function seatOnKith(
       await sql.run(
         'delete from kith_seat_asks where table_id = ? and account_id = ?',
         row.id,
-        me.accountId,
+        me.accountId
       )
     else if (
       (await sql.first(
         'select 1 from kith_seat_asks where table_id = ? and account_id = ? and kith_campaign_id = ?',
         row.id,
         me.accountId,
-        kithCampaignId,
+        kithCampaignId
       )) !== null
     )
       return false

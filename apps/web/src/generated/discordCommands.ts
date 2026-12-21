@@ -18,22 +18,22 @@ export const DISCORD_COMMANDS: readonly DiscordCommand[] = [
     options: [
       {
         name: 'modifier',
-        required: false,
+        required: false
       },
       {
         name: 'with',
-        required: false,
+        required: false
       },
       {
         name: 'difficulty',
-        required: false,
+        required: false
       },
       {
         name: 'private',
-        required: false,
-      },
+        required: false
+      }
     ],
-    needsAccount: false,
+    needsAccount: false
   },
   {
     name: 'dice',
@@ -41,14 +41,14 @@ export const DISCORD_COMMANDS: readonly DiscordCommand[] = [
     options: [
       {
         name: 'notation',
-        required: true,
+        required: true
       },
       {
         name: 'private',
-        required: false,
-      },
+        required: false
+      }
     ],
-    needsAccount: false,
+    needsAccount: false
   },
   {
     name: 'loot',
@@ -56,18 +56,18 @@ export const DISCORD_COMMANDS: readonly DiscordCommand[] = [
     options: [
       {
         name: 'table',
-        required: true,
+        required: true
       },
       {
         name: 'rarity',
-        required: false,
+        required: false
       },
       {
         name: 'private',
-        required: false,
-      },
+        required: false
+      }
     ],
-    needsAccount: false,
+    needsAccount: false
   },
   {
     name: 'lookup',
@@ -75,16 +75,16 @@ export const DISCORD_COMMANDS: readonly DiscordCommand[] = [
     options: [
       {
         name: 'entry',
-        required: true,
-      },
+        required: true
+      }
     ],
-    needsAccount: false,
+    needsAccount: false
   },
   {
     name: 'me',
     description: 'Your Duality.town account: characters and campaigns',
     options: [],
-    needsAccount: true,
+    needsAccount: true
   },
   {
     name: 'sheet',
@@ -92,10 +92,10 @@ export const DISCORD_COMMANDS: readonly DiscordCommand[] = [
     options: [
       {
         name: 'character',
-        required: true,
-      },
+        required: true
+      }
     ],
-    needsAccount: true,
+    needsAccount: true
   },
   {
     name: 'campaign',
@@ -103,10 +103,10 @@ export const DISCORD_COMMANDS: readonly DiscordCommand[] = [
     options: [
       {
         name: 'campaign',
-        required: true,
-      },
+        required: true
+      }
     ],
-    needsAccount: true,
+    needsAccount: true
   },
   {
     name: 'trait',
@@ -114,30 +114,30 @@ export const DISCORD_COMMANDS: readonly DiscordCommand[] = [
     options: [
       {
         name: 'trait',
-        required: true,
+        required: true
       },
       {
         name: 'character',
-        required: false,
+        required: false
       },
       {
         name: 'experience',
-        required: false,
+        required: false
       },
       {
         name: 'with',
-        required: false,
+        required: false
       },
       {
         name: 'difficulty',
-        required: false,
+        required: false
       },
       {
         name: 'reaction',
-        required: false,
-      },
+        required: false
+      }
     ],
-    needsAccount: true,
+    needsAccount: true
   },
   {
     name: 'attack',
@@ -145,30 +145,30 @@ export const DISCORD_COMMANDS: readonly DiscordCommand[] = [
     options: [
       {
         name: 'weapon',
-        required: true,
+        required: true
       },
       {
         name: 'character',
-        required: false,
+        required: false
       },
       {
         name: 'experience',
-        required: false,
+        required: false
       },
       {
         name: 'with',
-        required: false,
+        required: false
       },
       {
         name: 'difficulty',
-        required: false,
+        required: false
       },
       {
         name: 'trait',
-        required: false,
-      },
+        required: false
+      }
     ],
-    needsAccount: true,
+    needsAccount: true
   },
   {
     name: 'mark',
@@ -176,18 +176,18 @@ export const DISCORD_COMMANDS: readonly DiscordCommand[] = [
     options: [
       {
         name: 'what',
-        required: true,
+        required: true
       },
       {
         name: 'amount',
-        required: true,
+        required: true
       },
       {
         name: 'character',
-        required: false,
-      },
+        required: false
+      }
     ],
-    needsAccount: true,
+    needsAccount: true
   },
   {
     name: 'damage',
@@ -195,18 +195,18 @@ export const DISCORD_COMMANDS: readonly DiscordCommand[] = [
     options: [
       {
         name: 'amount',
-        required: true,
+        required: true
       },
       {
         name: 'armor',
-        required: false,
+        required: false
       },
       {
         name: 'character',
-        required: false,
-      },
+        required: false
+      }
     ],
-    needsAccount: true,
+    needsAccount: true
   },
   {
     name: 'rest',
@@ -214,22 +214,22 @@ export const DISCORD_COMMANDS: readonly DiscordCommand[] = [
     options: [
       {
         name: 'kind',
-        required: true,
+        required: true
       },
       {
         name: 'first',
-        required: false,
+        required: false
       },
       {
         name: 'second',
-        required: false,
+        required: false
       },
       {
         name: 'character',
-        required: false,
-      },
+        required: false
+      }
     ],
-    needsAccount: true,
+    needsAccount: true
   },
   {
     name: 'bind',
@@ -237,16 +237,16 @@ export const DISCORD_COMMANDS: readonly DiscordCommand[] = [
     options: [
       {
         name: 'campaign',
-        required: true,
-      },
+        required: true
+      }
     ],
-    needsAccount: true,
+    needsAccount: true
   },
   {
     name: 'unbind',
     description: 'Stop this channel feeding a campaign',
     options: [],
-    needsAccount: true,
+    needsAccount: true
   },
   {
     name: 'feedback',
@@ -254,13 +254,13 @@ export const DISCORD_COMMANDS: readonly DiscordCommand[] = [
     options: [
       {
         name: 'kind',
-        required: true,
+        required: true
       },
       {
         name: 'note',
-        required: true,
-      },
+        required: true
+      }
     ],
-    needsAccount: false,
-  },
+    needsAccount: false
+  }
 ]

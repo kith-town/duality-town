@@ -20,7 +20,7 @@ import {
   InteractionContextType,
   InteractionResponseType,
   InteractionType,
-  type RESTPutAPIApplicationCommandsJSONBody,
+  type RESTPutAPIApplicationCommandsJSONBody
 } from 'discord-api-types/v10'
 import {
   accountOf,
@@ -29,7 +29,7 @@ import {
   characterCard,
   charactersOf,
   meCard,
-  noAccountCard,
+  noAccountCard
 } from './account'
 import { ACCENT, type Button, type Card, message, notice, signed, title } from './components'
 import { decode, encode } from './customId'
@@ -39,14 +39,14 @@ import {
   type DualityRequest,
   type DualityResult,
   dualityCard,
-  rollDuality,
+  rollDuality
 } from './duality'
 import {
   FEEDBACK_MAX,
   FEEDBACK_MIN,
   FEEDBACK_REFUSAL,
   FEEDBACK_THANKS,
-  feedbackKind,
+  feedbackKind
 } from './feedback'
 import { lootCard, rollLoot } from './loot'
 import {
@@ -62,7 +62,7 @@ import {
   sheetRoll,
   type TrackName,
   takeDamage,
-  unbind,
+  unbind
 } from './play'
 import {
   choiceOf,
@@ -74,7 +74,7 @@ import {
   RARITY_DICE,
   resolve,
   search,
-  urlOf,
+  urlOf
 } from './reference'
 import type { BotStore } from './store'
 import { findTerms, MAX_TERMS } from './terms'
@@ -87,13 +87,13 @@ const S = ApplicationCommandOptionType
 const REACH = {
   integration_types: [
     ApplicationIntegrationType.GuildInstall,
-    ApplicationIntegrationType.UserInstall,
+    ApplicationIntegrationType.UserInstall
   ],
   contexts: [
     InteractionContextType.Guild,
     InteractionContextType.BotDM,
-    InteractionContextType.PrivateChannel,
-  ],
+    InteractionContextType.PrivateChannel
+  ]
 }
 
 /** The character a sheet command plays; without it, the one saved most recently. */
@@ -101,15 +101,15 @@ const characterOption = {
   type: S.String,
   name: 'character',
   description: 'Which of your characters (default: the one you saved last)',
-  autocomplete: true,
+  autocomplete: true
 } as const
 
 const TRAIT_CHOICES = [
-  ...['agility', 'strength', 'finesse', 'instinct', 'presence', 'knowledge'].map((t) => ({
+  ...['agility', 'strength', 'finesse', 'instinct', 'presence', 'knowledge'].map(t => ({
     name: t.charAt(0).toUpperCase() + t.slice(1),
-    value: t,
+    value: t
   })),
-  { name: 'Spellcast', value: 'spellcast' },
+  { name: 'Spellcast', value: 'spellcast' }
 ]
 
 const withOption: APIApplicationCommandBasicOption = {
@@ -118,8 +118,8 @@ const withOption: APIApplicationCommandBasicOption = {
   description: 'Advantage adds a d6, disadvantage subtracts one',
   choices: [
     { name: 'Advantage', value: 'advantage' },
-    { name: 'Disadvantage', value: 'disadvantage' },
-  ],
+    { name: 'Disadvantage', value: 'disadvantage' }
+  ]
 }
 
 const difficultyOption = {
@@ -127,31 +127,31 @@ const difficultyOption = {
   name: 'difficulty',
   description: 'Say whether it succeeds',
   min_value: 1,
-  max_value: 40,
+  max_value: 40
 } as const
 
 const experienceOption = {
   type: S.String,
   name: 'experience',
   description: 'Spend a Hope to add an Experience',
-  autocomplete: true,
+  autocomplete: true
 } as const
 
-const MOVE_CHOICES = MOVE_IDS.map((id) => ({
+const MOVE_CHOICES = MOVE_IDS.map(id => ({
   name: {
     wounds: 'Tend to Wounds',
     stress: 'Clear Stress',
     armor: 'Repair Armor',
     prepare: 'Prepare',
-    project: 'Work on a Project (long rest)',
+    project: 'Work on a Project (long rest)'
   }[id],
-  value: id,
+  value: id
 }))
 
 const privateOption = {
   type: S.Boolean,
   name: 'private',
-  description: 'Only you see it, with a button to post it to the channel',
+  description: 'Only you see it, with a button to post it to the channel'
 } as const
 
 export const COMMANDS: RESTPutAPIApplicationCommandsJSONBody = [
@@ -171,7 +171,7 @@ export const COMMANDS: RESTPutAPIApplicationCommandsJSONBody = [
             name: 'modifier',
             description: 'Trait, Experience and other bonuses',
             min_value: -20,
-            max_value: 20,
+            max_value: 20
           },
           {
             type: S.String,
@@ -179,18 +179,18 @@ export const COMMANDS: RESTPutAPIApplicationCommandsJSONBody = [
             description: 'Advantage adds a d6, disadvantage subtracts one',
             choices: [
               { name: 'Advantage', value: 'advantage' },
-              { name: 'Disadvantage', value: 'disadvantage' },
-            ],
+              { name: 'Disadvantage', value: 'disadvantage' }
+            ]
           },
           {
             type: S.Integer,
             name: 'difficulty',
             description: 'Say whether it succeeds',
             min_value: 1,
-            max_value: 40,
+            max_value: 40
           },
-          privateOption,
-        ],
+          privateOption
+        ]
       },
       {
         type: S.Subcommand,
@@ -202,10 +202,10 @@ export const COMMANDS: RESTPutAPIApplicationCommandsJSONBody = [
             name: 'notation',
             description: 'Dice notation, like 2d8+3',
             required: true,
-            max_length: 40,
+            max_length: 40
           },
-          privateOption,
-        ],
+          privateOption
+        ]
       },
       {
         type: S.Subcommand,
@@ -217,16 +217,16 @@ export const COMMANDS: RESTPutAPIApplicationCommandsJSONBody = [
             name: 'table',
             description: 'Items or consumables',
             required: true,
-            choices: LOOT_TABLES.map(({ name, value }) => ({ name, value })),
+            choices: LOOT_TABLES.map(({ name, value }) => ({ name, value }))
           },
           {
             type: S.Integer,
             name: 'rarity',
             description: 'How many d12s to roll (default 1d12, Common)',
-            choices: RARITY_DICE,
+            choices: RARITY_DICE
           },
-          privateOption,
-        ],
+          privateOption
+        ]
       },
       {
         type: S.Subcommand,
@@ -238,14 +238,14 @@ export const COMMANDS: RESTPutAPIApplicationCommandsJSONBody = [
             name: 'entry',
             description: 'What to look up',
             required: true,
-            autocomplete: true,
-          },
-        ],
+            autocomplete: true
+          }
+        ]
       },
       {
         type: S.Subcommand,
         name: 'me',
-        description: 'Your Duality.town account: characters and campaigns',
+        description: 'Your Duality.town account: characters and campaigns'
       },
       {
         type: S.Subcommand,
@@ -257,9 +257,9 @@ export const COMMANDS: RESTPutAPIApplicationCommandsJSONBody = [
             name: 'character',
             description: 'Which one',
             required: true,
-            autocomplete: true,
-          },
-        ],
+            autocomplete: true
+          }
+        ]
       },
       {
         type: S.Subcommand,
@@ -271,9 +271,9 @@ export const COMMANDS: RESTPutAPIApplicationCommandsJSONBody = [
             name: 'campaign',
             description: 'Which one',
             required: true,
-            autocomplete: true,
-          },
-        ],
+            autocomplete: true
+          }
+        ]
       },
       {
         type: S.Subcommand,
@@ -285,7 +285,7 @@ export const COMMANDS: RESTPutAPIApplicationCommandsJSONBody = [
             name: 'trait',
             description: 'Which trait',
             required: true,
-            choices: TRAIT_CHOICES,
+            choices: TRAIT_CHOICES
           },
           characterOption,
           experienceOption,
@@ -294,9 +294,9 @@ export const COMMANDS: RESTPutAPIApplicationCommandsJSONBody = [
           {
             type: S.Boolean,
             name: 'reaction',
-            description: 'A reaction roll: no Hope gained, no Fear for the GM',
-          },
-        ],
+            description: 'A reaction roll: no Hope gained, no Fear for the GM'
+          }
+        ]
       },
       {
         type: S.Subcommand,
@@ -311,8 +311,8 @@ export const COMMANDS: RESTPutAPIApplicationCommandsJSONBody = [
             choices: [
               { name: 'Primary', value: 'primary' },
               { name: 'Secondary', value: 'secondary' },
-              { name: 'Beastform', value: 'beastform' },
-            ],
+              { name: 'Beastform', value: 'beastform' }
+            ]
           },
           characterOption,
           experienceOption,
@@ -322,9 +322,9 @@ export const COMMANDS: RESTPutAPIApplicationCommandsJSONBody = [
             type: S.String,
             name: 'trait',
             description: 'For a weapon that attacks with any trait',
-            choices: TRAIT_CHOICES.slice(0, 6),
-          },
-        ],
+            choices: TRAIT_CHOICES.slice(0, 6)
+          }
+        ]
       },
       {
         type: S.Subcommand,
@@ -340,8 +340,8 @@ export const COMMANDS: RESTPutAPIApplicationCommandsJSONBody = [
               { name: 'Hit Points', value: 'hp' },
               { name: 'Stress', value: 'stress' },
               { name: 'Hope', value: 'hope' },
-              { name: 'Armor Slots', value: 'armor' },
-            ],
+              { name: 'Armor Slots', value: 'armor' }
+            ]
           },
           {
             type: S.Integer,
@@ -349,10 +349,10 @@ export const COMMANDS: RESTPutAPIApplicationCommandsJSONBody = [
             description: 'How many to mark; negative clears',
             required: true,
             min_value: -12,
-            max_value: 12,
+            max_value: 12
           },
-          characterOption,
-        ],
+          characterOption
+        ]
       },
       {
         type: S.Subcommand,
@@ -365,15 +365,15 @@ export const COMMANDS: RESTPutAPIApplicationCommandsJSONBody = [
             description: 'The damage rolled against you',
             required: true,
             min_value: 0,
-            max_value: 200,
+            max_value: 200
           },
           {
             type: S.Boolean,
             name: 'armor',
-            description: 'Mark an Armor Slot to take it down one threshold',
+            description: 'Mark an Armor Slot to take it down one threshold'
           },
-          characterOption,
-        ],
+          characterOption
+        ]
       },
       {
         type: S.Subcommand,
@@ -387,18 +387,18 @@ export const COMMANDS: RESTPutAPIApplicationCommandsJSONBody = [
             required: true,
             choices: [
               { name: 'Short rest', value: 'short' },
-              { name: 'Long rest', value: 'long' },
-            ],
+              { name: 'Long rest', value: 'long' }
+            ]
           },
           { type: S.String, name: 'first', description: 'A downtime move', choices: MOVE_CHOICES },
           {
             type: S.String,
             name: 'second',
             description: 'Another downtime move',
-            choices: MOVE_CHOICES,
+            choices: MOVE_CHOICES
           },
-          characterOption,
-        ],
+          characterOption
+        ]
       },
       {
         type: S.Subcommand,
@@ -410,14 +410,14 @@ export const COMMANDS: RESTPutAPIApplicationCommandsJSONBody = [
             name: 'campaign',
             description: 'Which of your campaigns',
             required: true,
-            autocomplete: true,
-          },
-        ],
+            autocomplete: true
+          }
+        ]
       },
       {
         type: S.Subcommand,
         name: 'unbind',
-        description: 'Stop this channel feeding a campaign',
+        description: 'Stop this channel feeding a campaign'
       },
       {
         type: S.Subcommand,
@@ -432,8 +432,8 @@ export const COMMANDS: RESTPutAPIApplicationCommandsJSONBody = [
             required: true,
             choices: [
               { name: 'Suggestion', value: 'suggestion' },
-              { name: 'Report', value: 'report' },
-            ],
+              { name: 'Report', value: 'report' }
+            ]
           },
           {
             type: S.String,
@@ -441,13 +441,13 @@ export const COMMANDS: RESTPutAPIApplicationCommandsJSONBody = [
             description: 'What to suggest or what went wrong',
             required: true,
             min_length: FEEDBACK_MIN,
-            max_length: FEEDBACK_MAX,
-          },
-        ],
-      },
-    ],
+            max_length: FEEDBACK_MAX
+          }
+        ]
+      }
+    ]
   },
-  { name: MESSAGE_MENU, type: ApplicationCommandType.Message, ...REACH },
+  { name: MESSAGE_MENU, type: ApplicationCommandType.Message, ...REACH }
 ]
 
 /** The subcommands that need a Duality.town account. */
@@ -461,7 +461,7 @@ export const NEEDS_ACCOUNT = new Set([
   'damage',
   'rest',
   'bind',
-  'unbind',
+  'unbind'
 ])
 
 // ---- Reading an interaction ----------------------------------------------------------------
@@ -474,7 +474,7 @@ const userOf = (i: APIInteraction) => i.member?.user ?? i.user
 const placeOf = (i: APIInteraction) => ({
   channelId: i.channel?.id ?? i.channel_id ?? null,
   guildId: i.guild_id ?? null,
-  permissions: i.member?.permissions,
+  permissions: i.member?.permissions
 })
 const whoOf = (i: APIInteraction) => {
   const u = userOf(i)
@@ -495,7 +495,7 @@ function subcommand(i: APIInteraction): {
   if (!sub || sub.type !== S.Subcommand) return null
   return {
     name: sub.name,
-    options: new Map((sub.options ?? []).map((o) => [o.name, o])),
+    options: new Map((sub.options ?? []).map(o => [o.name, o]))
   }
 }
 
@@ -514,11 +514,11 @@ const optBool = (m: Map<string, APIApplicationCommandInteractionDataBasicOption>
 
 const reply = (card: Card, ephemeral = false): APIInteractionResponse => ({
   type: InteractionResponseType.ChannelMessageWithSource,
-  data: message(card, ephemeral),
+  data: message(card, ephemeral)
 })
 const denial = (title: string, text: string): APIInteractionResponse => ({
   type: InteractionResponseType.ChannelMessageWithSource,
-  data: notice(title, text),
+  data: notice(title, text)
 })
 
 // ---- Rolls -----------------------------------------------------------------------------------
@@ -526,14 +526,14 @@ const denial = (title: string, text: string): APIInteractionResponse => ({
 export function dualityButtons(
   r: DualityResult,
   owner: string,
-  isPrivate: boolean,
+  isPrivate: boolean
 ): Card['blocks'] {
   const buttons: Button[] = [
     {
       label: '↻ Roll again',
       customId: encode({ action: 'roll', owner, private: isPrivate, req: r }),
-      primary: true,
-    },
+      primary: true
+    }
   ]
   if (isPrivate)
     buttons.push({ label: 'Post to channel', customId: encode({ action: 'post', result: r }) })
@@ -550,13 +550,13 @@ function diceButtons(r: DiceResult, owner: string, isPrivate: boolean): Card['bl
     {
       label: '↻ Roll again',
       customId: encode({ action: 'dice', owner, private: isPrivate, notation: r.notation }),
-      primary: true,
-    },
+      primary: true
+    }
   ]
   if (isPrivate)
     buttons.push({
       label: 'Post to channel',
-      customId: encode({ action: 'dpost', notation: r.notation, total: r.total, rolls: r.rolls }),
+      customId: encode({ action: 'dpost', notation: r.notation, total: r.total, rolls: r.rolls })
     })
   return [{ kind: 'buttons', buttons }]
 }
@@ -572,15 +572,15 @@ function lootReply(
   dice: number,
   owner: string,
   who: string | null,
-  isPrivate: boolean,
+  isPrivate: boolean
 ) {
   const rolls = rollLoot(dice)
   const buttons: Button[] = [
     {
       label: '↻ Roll again',
       customId: encode({ action: 'loot', owner, private: isPrivate, table, dice }),
-      primary: true,
-    },
+      primary: true
+    }
   ]
   if (isPrivate)
     buttons.push({ label: 'Post to channel', customId: encode({ action: 'lpost', table, rolls }) })
@@ -589,7 +589,7 @@ function lootReply(
 
 const ADVANTAGE: Record<string, Advantage> = {
   advantage: 'advantage',
-  disadvantage: 'disadvantage',
+  disadvantage: 'disadvantage'
 }
 
 // ---- Commands --------------------------------------------------------------------------------
@@ -611,9 +611,9 @@ async function execute(i: APIInteraction, ctx: Ctx): Promise<APIInteractionRespo
     return reply(
       termsCard(
         target?.content ?? '',
-        target?.author?.global_name ?? target?.author?.username ?? null,
+        target?.author?.global_name ?? target?.author?.username ?? null
       ),
-      true,
+      true
     )
   }
   const sub = subcommand(i)
@@ -627,21 +627,21 @@ async function execute(i: APIInteraction, ctx: Ctx): Promise<APIInteractionRespo
         {
           modifier: optNumber(o, 'modifier') ?? 0,
           advantage: ADVANTAGE[optString(o, 'with') ?? ''] ?? null,
-          difficulty: optNumber(o, 'difficulty'),
+          difficulty: optNumber(o, 'difficulty')
         },
         owner,
         who,
-        optBool(o, 'private'),
+        optBool(o, 'private')
       )
     case 'dice':
       return diceReply(
         (optString(o, 'notation') ?? '').replace(/\s+/g, ''),
         owner,
         who,
-        optBool(o, 'private'),
+        optBool(o, 'private')
       )
     case 'loot': {
-      const table = LOOT_TABLES.find((t) => t.value === optString(o, 'table'))?.value ?? 'items'
+      const table = LOOT_TABLES.find(t => t.value === optString(o, 'table'))?.value ?? 'items'
       const dice = Math.min(5, Math.max(1, optNumber(o, 'rarity') ?? 1))
       return lootReply(table, dice, owner, who, optBool(o, 'private'))
     }
@@ -652,7 +652,7 @@ async function execute(i: APIInteraction, ctx: Ctx): Promise<APIInteractionRespo
       if (!card)
         return denial(
           'Nothing found',
-          `Nothing in the SRD is called “${input.slice(0, 80)}”. Pick from the list as you type.`,
+          `Nothing in the SRD is called “${input.slice(0, 80)}”. Pick from the list as you type.`
         )
       return reply(card)
     }
@@ -663,7 +663,7 @@ async function execute(i: APIInteraction, ctx: Ctx): Promise<APIInteractionRespo
         sub.name,
         optString(o, 'character') ?? optString(o, 'campaign') ?? '',
         owner,
-        ctx,
+        ctx
       )
     case 'trait':
     case 'attack':
@@ -685,7 +685,7 @@ async function feedbackReply(
   kind: string | null,
   text: string,
   discordId: string,
-  ctx: Ctx,
+  ctx: Ctx
 ): Promise<APIInteractionResponse> {
   if (!ctx.store) return denial('Not available', 'Feedback can’t be sent from here right now.')
   const refusal = await ctx.store.feedback({ sender: discordId, kind: feedbackKind(kind), text })
@@ -697,7 +697,7 @@ async function accountReply(
   name: string,
   id: string,
   discordId: string,
-  ctx: Ctx,
+  ctx: Ctx
 ): Promise<APIInteractionResponse> {
   if (!ctx.store)
     return denial('Not available', 'Duality.town accounts can’t be reached from here right now.')
@@ -708,29 +708,28 @@ async function accountReply(
       meCard(
         account,
         await charactersOf(ctx.store, account.accountId),
-        await campaignsOf(ctx.store, account.accountId),
+        await campaignsOf(ctx.store, account.accountId)
       ),
-      true,
+      true
     )
   if (name === 'sheet') {
     const list = await charactersOf(ctx.store, account.accountId)
     const c =
-      list.find((x) => x.id === id) ??
-      list.find((x) => x.name.toLowerCase() === id.trim().toLowerCase())
+      list.find(x => x.id === id) ??
+      list.find(x => x.name.toLowerCase() === id.trim().toLowerCase())
     if (!c) return denial('No such character', 'Pick one of yours from the list as you type.')
     return reply(characterCard(c), true)
   }
   const list = await campaignsOf(ctx.store, account.accountId)
   const g =
-    list.find((x) => x.id === id) ??
-    list.find((x) => x.name.toLowerCase() === id.trim().toLowerCase())
+    list.find(x => x.id === id) ?? list.find(x => x.name.toLowerCase() === id.trim().toLowerCase())
   if (!g) return denial('No such campaign', 'Pick one of yours from the list as you type.')
   return reply(campaignCard(g), true)
 }
 
 type Options = Map<string, APIApplicationCommandInteractionDataBasicOption>
 
-const TRAIT_VALUES = new Set(TRAIT_CHOICES.map((c) => c.value))
+const TRAIT_VALUES = new Set(TRAIT_CHOICES.map(c => c.value))
 const TRACKS = new Set<TrackName>(['hp', 'stress', 'hope', 'armor'])
 
 /** Play from a sheet (play.ts): rolls and rests post to the channel, marks only to you. */
@@ -740,7 +739,7 @@ async function playReply(
   i: APIInteraction,
   discordId: string,
   who: string | null,
-  ctx: Ctx,
+  ctx: Ctx
 ): Promise<APIInteractionResponse> {
   if (!ctx.store)
     return denial('Not available', 'Duality.town accounts can’t be reached from here right now.')
@@ -765,7 +764,7 @@ async function playReply(
         experience: optString(o, 'experience'),
         advantage: ADVANTAGE[optString(o, 'with') ?? ''] ?? null,
         difficulty: optNumber(o, 'difficulty'),
-        reaction: optBool(o, 'reaction'),
+        reaction: optBool(o, 'reaction')
       }
       if (name === 'attack' && !req.weapon)
         return denial('Which weapon?', 'Pick Primary, Secondary or Beastform.')
@@ -778,17 +777,11 @@ async function playReply(
     }
     case 'damage':
       return answer(
-        await takeDamage(
-          ctx.store,
-          account,
-          pick,
-          optNumber(o, 'amount') ?? 0,
-          optBool(o, 'armor'),
-        ),
+        await takeDamage(ctx.store, account, pick, optNumber(o, 'amount') ?? 0, optBool(o, 'armor'))
       )
     case 'rest': {
       const moves = [optString(o, 'first'), optString(o, 'second')].filter(
-        (m): m is (typeof MOVE_IDS)[number] => MOVE_IDS.some((id) => id === m),
+        (m): m is (typeof MOVE_IDS)[number] => MOVE_IDS.some(id => id === m)
       )
       return answer(
         await rest(
@@ -797,8 +790,8 @@ async function playReply(
           pick,
           optString(o, 'kind') === 'long' ? 'long' : 'short',
           moves,
-          place.channelId,
-        ),
+          place.channelId
+        )
       )
     }
     case 'bind':
@@ -818,9 +811,9 @@ export function termsCard(text: string, author: string | null): Card {
       blocks: [
         {
           kind: 'text',
-          content: `${title('Nothing to look up', [`In ${whose}`])}\nNo SRD name in it, as the book capitalises one. Try \`/duality lookup\`.`,
-        },
-      ],
+          content: `${title('Nothing to look up', [`In ${whose}`])}\nNo SRD name in it, as the book capitalises one. Try \`/duality lookup\`.`
+        }
+      ]
     }
   const count = `${terms.length}${terms.length === MAX_TERMS ? '+' : ''}`
   return {
@@ -829,16 +822,16 @@ export function termsCard(text: string, author: string | null): Card {
       {
         kind: 'text',
         content: title(`Found in ${whose}`, [
-          `${count} SRD ${terms.length === 1 ? 'entry' : 'entries'}`,
-        ]),
+          `${count} SRD ${terms.length === 1 ? 'entry' : 'entries'}`
+        ])
       },
       { kind: 'separator' },
-      ...terms.map((e) => ({
+      ...terms.map(e => ({
         kind: 'section' as const,
         content: `**[${e.name}](${urlOf(e)})**\n-# ${metaOf(e)}`,
-        button: { label: 'Post', customId: encode({ action: 'show', key: keyOf(e) }) },
-      })),
-    ],
+        button: { label: 'Post', customId: encode({ action: 'show', key: keyOf(e) }) }
+      }))
+    ]
   }
 }
 
@@ -846,11 +839,11 @@ export function termsCard(text: string, author: string | null): Card {
 
 async function autocomplete(
   i: APIInteraction,
-  ctx: Ctx,
+  ctx: Ctx
 ): Promise<APIApplicationCommandOptionChoice[]> {
   const sub = subcommand(i)
   if (!sub) return []
-  const focused = [...sub.options.values()].find((o) => 'focused' in o && o.focused)
+  const focused = [...sub.options.values()].find(o => 'focused' in o && o.focused)
   const query = String(value(focused) ?? '').trim()
   if (sub.name === 'lookup') return query ? search(query).map(choiceOf) : []
   const discordId = userOf(i)?.id
@@ -862,27 +855,27 @@ async function autocomplete(
     const loaded = await characterOf(
       ctx.store,
       account.accountId,
-      optString(sub.options, 'character'),
+      optString(sub.options, 'character')
     )
     return (loaded ? experiencesOf(loaded.d) : [])
-      .filter((e) => e.name.toLowerCase().includes(q))
+      .filter(e => e.name.toLowerCase().includes(q))
       .slice(0, 25)
-      .map((e) => ({ name: `${e.name} ${signed(e.value)}`.slice(0, 100), value: String(e.index) }))
+      .map(e => ({ name: `${e.name} ${signed(e.value)}`.slice(0, 100), value: String(e.index) }))
   }
   const list =
     focused?.name === 'character'
-      ? (await charactersOf(ctx.store, account.accountId)).map((c) => ({
+      ? (await charactersOf(ctx.store, account.accountId)).map(c => ({
           name: `${c.name} · Level ${c.level}${c.calling ? ` ${c.calling}` : ''}`,
-          value: c.id,
+          value: c.id
         }))
-      : (await campaignsOf(ctx.store, account.accountId)).map((g) => ({
+      : (await campaignsOf(ctx.store, account.accountId)).map(g => ({
           name: g.name,
-          value: g.id,
+          value: g.id
         }))
   return list
-    .filter((c) => c.name.toLowerCase().includes(q))
+    .filter(c => c.name.toLowerCase().includes(q))
     .slice(0, 25)
-    .map((c) => ({ name: c.name.slice(0, 100), value: c.value.slice(0, 100) }))
+    .map(c => ({ name: c.name.slice(0, 100), value: c.value.slice(0, 100) }))
 }
 
 // ---- Buttons ---------------------------------------------------------------------------------
@@ -896,7 +889,7 @@ function press(i: APIInteraction): APIInteractionResponse {
   if (!presser) return denial('Can’t do that', 'Discord didn’t say who pressed it.')
   const notYours = denial(
     'Not your roll',
-    'Only whoever rolled it can roll again. Make your own with `/duality roll`.',
+    'Only whoever rolled it can roll again. Make your own with `/duality roll`.'
   )
   switch (p.action) {
     case 'roll':
@@ -929,7 +922,7 @@ export async function handle(i: APIInteraction, ctx: Ctx): Promise<APIInteractio
     case InteractionType.ApplicationCommandAutocomplete:
       return {
         type: InteractionResponseType.ApplicationCommandAutocompleteResult,
-        data: { choices: await autocomplete(i, ctx) },
+        data: { choices: await autocomplete(i, ctx) }
       }
     case InteractionType.MessageComponent:
       return press(i)

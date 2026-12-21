@@ -29,7 +29,7 @@ import { href, updateCampaign } from './store'
 export default function RunView({ c, e }: { c: Campaign; e: Encounter }) {
   const characters = useCharacters()
   const seats = useSeats(c)
-  const pcs = c.party.map((m) => resolve(m, characters, seats))
+  const pcs = c.party.map(m => resolve(m, characters, seats))
   const env = findEnvironment(e.environment, c.homebrew)
   const [open, setOpen] = useState<Record<string, boolean>>({})
   const [envShut, setEnvShut] = useState(true)
@@ -45,22 +45,22 @@ export default function RunView({ c, e }: { c: Campaign; e: Encounter }) {
       window.removeEventListener('afterprint', after)
     }
   }, [])
-  const intensity = INTENSITY.find((i) => i.key === e.intensity)
+  const intensity = INTENSITY.find(i => i.key === e.intensity)
 
   const setE = (change: (e: Encounter) => Encounter) =>
-    updateCampaign(c.id, (x) => ({
+    updateCampaign(c.id, x => ({
       ...x,
-      encounters: x.encounters.map((y) => (y.id === e.id ? change(y) : y)),
+      encounters: x.encounters.map(y => (y.id === e.id ? change(y) : y))
     }))
   const table = e.table.length ? e.table : setTable(c, e)
   const setC = (key: string, p: Partial<Combatant>) =>
-    setE((x) => ({
+    setE(x => ({
       ...x,
       status: 'running',
-      table: (x.table.length ? x.table : table).map((t) => (t.key === key ? { ...t, ...p } : t)),
+      table: (x.table.length ? x.table : table).map(t => (t.key === key ? { ...t, ...p } : t))
     }))
 
-  const standing = table.filter((t) => {
+  const standing = table.filter(t => {
     const a = findAdversary(t.slug, c.homebrew)
     const max = t.size > 1 || a?.type === 'Minion' ? t.size : (a?.hp ?? 0)
     return max === 0 || t.hp < max
@@ -90,7 +90,7 @@ export default function RunView({ c, e }: { c: Campaign; e: Encounter }) {
           </span>
           <FearTrack
             value={c.fear}
-            onChange={(fear) => updateCampaign(c.id, (x) => ({ ...x, fear }))}
+            onChange={fear => updateCampaign(c.id, x => ({ ...x, fear }))}
           />
         </div>
         <Bubble value={standing} label="Standing" sub={`of ${table.length}`} />
@@ -104,7 +104,7 @@ export default function RunView({ c, e }: { c: Campaign; e: Encounter }) {
             type="button"
             className="btn"
             onClick={() => {
-              setE((x) => ({ ...x, status: 'done' }))
+              setE(x => ({ ...x, status: 'done' }))
               navigate(href.campaign(c.id))
             }}
           >
@@ -115,7 +115,7 @@ export default function RunView({ c, e }: { c: Campaign; e: Encounter }) {
 
       {pcs.length > 0 && (
         <section slot="side" className="run-party" aria-label="Party" data-live-tab="Party">
-          {pcs.map((p) => (
+          {pcs.map(p => (
             <div key={p.member.id} className="run-pc">
               <div className="run-pc-head">
                 <b>{p.name}</b>
@@ -155,13 +155,13 @@ export default function RunView({ c, e }: { c: Campaign; e: Encounter }) {
       <section className="run-table" aria-label="Adversaries" data-live-tab="Adversaries">
         <Head>Adversaries</Head>
         <div className="run-grid masonry">
-          {table.map((t) => {
+          {table.map(t => {
             const a = findAdversary(t.slug, c.homebrew)
             if (!a) return null
             const minion = a.type === 'Minion'
             const hpMax = minion ? t.size : (a.hp ?? 0)
             const down = hpMax > 0 && t.hp >= hpMax
-            const n = table.filter((x) => x.slug === t.slug).length
+            const n = table.filter(x => x.slug === t.slug).length
             return (
               <div
                 key={t.key}
@@ -179,7 +179,7 @@ export default function RunView({ c, e }: { c: Campaign; e: Encounter }) {
                   partySize={e.partySize}
                   short
                   shut={!open[t.key] && !printing}
-                  fold={() => setOpen((o) => ({ ...o, [t.key]: !o[t.key] }))}
+                  fold={() => setOpen(o => ({ ...o, [t.key]: !o[t.key] }))}
                 />
                 <div className="run-tracks">
                   {hpMax > 0 && (
@@ -190,7 +190,7 @@ export default function RunView({ c, e }: { c: Campaign; e: Encounter }) {
                         label={minion ? 'Minions defeated' : 'Hit Points'}
                         value={t.hp}
                         max={hpMax}
-                        onChange={(hp) => setC(t.key, { hp })}
+                        onChange={hp => setC(t.key, { hp })}
                       />
                     </div>
                   )}
@@ -202,7 +202,7 @@ export default function RunView({ c, e }: { c: Campaign; e: Encounter }) {
                         label="Stress"
                         value={t.stress}
                         max={a.stress}
-                        onChange={(stress) => setC(t.key, { stress })}
+                        onChange={stress => setC(t.key, { stress })}
                       />
                     </div>
                   )}
@@ -226,11 +226,7 @@ export default function RunView({ c, e }: { c: Campaign; e: Encounter }) {
         {env && (
           <section className="run-env" aria-label="Environment">
             <Head>Environment</Head>
-            <EnvironmentCard
-              e={env}
-              shut={envShut && !printing}
-              fold={() => setEnvShut((x) => !x)}
-            />
+            <EnvironmentCard e={env} shut={envShut && !printing} fold={() => setEnvShut(x => !x)} />
           </section>
         )}
         <section className="run-countdowns" aria-label="Countdowns">

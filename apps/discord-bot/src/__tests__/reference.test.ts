@@ -9,7 +9,7 @@ import {
   lootEntry,
   resolve,
   search,
-  urlOf,
+  urlOf
 } from '../reference'
 import { textOf } from './helpers'
 
@@ -24,8 +24,8 @@ describe('the SRD index', () => {
     expect(search('acid burower')[0]?.name).toBe('Acid Burrower')
     expect(
       search('wizard')
-        .map((e) => e.name)
-        .slice(0, 2),
+        .map(e => e.name)
+        .slice(0, 2)
     ).toEqual(['Wizard', 'War Wizard'])
   })
 
@@ -45,7 +45,7 @@ describe('the SRD index', () => {
 
   test('links go to the versioned page', () => {
     expect(urlOf({ collection: 'classes', slug: 'bard' })).toBe(
-      'https://duality.town/2.0/classes/bard/',
+      'https://duality.town/2.0/classes/bard/'
     )
   })
 })

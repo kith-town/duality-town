@@ -11,12 +11,12 @@ import {
   ruleConditions,
   share,
   toggle,
-  usesScars,
+  usesScars
 } from '../rulesets'
 
 describe('the rulesets', () => {
   test('every rule id is unique and named after its ruleset', () => {
-    const ids = RULES.map((r) => r.id)
+    const ids = RULES.map(r => r.id)
     expect(new Set(ids).size).toBe(ids.length)
     for (const s of RULESETS)
       for (const r of s.rules) expect(r.id.startsWith(`${s.id}.`)).toBe(true)
@@ -36,7 +36,7 @@ describe('reading rules', () => {
   test('keeps known rules in catalogue order, and drops the rest', () => {
     expect(readRules({ on: ['tech.credits', 'x', 'grimdark.scars'] }).on).toEqual([
       'grimdark.scars',
-      'tech.credits',
+      'tech.credits'
     ])
     expect(readRules(null)).toEqual(emptyRules())
     expect(readRules([1])).toEqual(emptyRules())
@@ -47,17 +47,17 @@ describe('reading rules', () => {
       id: `t${i}`,
       name: 'Doom',
       kind: 'counter',
-      max: 500,
+      max: 500
     }))
     const r = readRules({
       homebrew: [
         { id: 'a', name: 'Ruin', text: 'Mark it.', scars: true, trackers },
         { id: 'a', name: 'Duplicate' },
         { name: 'No id' },
-        { id: 'b', trackers: [{ id: 'k', kind: 'evil' }] },
-      ],
+        { id: 'b', trackers: [{ id: 'k', kind: 'evil' }] }
+      ]
     })
-    expect(r.homebrew.map((h) => h.id)).toEqual(['a', 'b'])
+    expect(r.homebrew.map(h => h.id)).toEqual(['a', 'b'])
     expect(r.homebrew[0]?.trackers).toHaveLength(MAX_TRACKERS)
     expect(r.homebrew[0]?.trackers[0]?.max).toBe(99)
     expect(r.homebrew[1]?.trackers).toEqual([])
@@ -69,15 +69,15 @@ describe('reading rules', () => {
       id: 'g1',
       table: null,
       name: 'Umbra',
-      rules: { on: ['grimdark.scars'], homebrew: [] },
+      rules: { on: ['grimdark.scars'], homebrew: [] }
     })
   })
 })
 
 describe('adopting rules', () => {
-  const grimdark = RULESETS.find((s) => s.id === 'grimdark')
+  const grimdark = RULESETS.find(s => s.id === 'grimdark')
   if (!grimdark) throw new Error('no Grimdark')
-  const all = grimdark.rules.map((r) => r.id)
+  const all = grimdark.rules.map(r => r.id)
 
   test('a whole ruleset, or rule by rule', () => {
     let r = toggle(emptyRules(), all, true)
@@ -93,7 +93,7 @@ describe('adopting rules', () => {
     expect(usesScars(toggle(emptyRules(), ['grimdark.scars'], true))).toBe(true)
     expect(usesScars(toggle(emptyRules(), ['witherwild.tokens'], true))).toBe(true)
     expect(
-      usesScars({ on: [], homebrew: [{ id: 'a', name: '', text: '', scars: true, trackers: [] }] }),
+      usesScars({ on: [], homebrew: [{ id: 'a', name: '', text: '', scars: true, trackers: [] }] })
     ).toBe(true)
   })
 
@@ -108,10 +108,10 @@ describe('adopting rules', () => {
           scars: false,
           trackers: [
             { id: 'k', name: 'Haunted', kind: 'condition' as const, max: 0 },
-            { id: 'j', name: 'Doom', kind: 'counter' as const, max: 3 },
-          ],
-        },
-      ],
+            { id: 'j', name: 'Doom', kind: 'counter' as const, max: 3 }
+          ]
+        }
+      ]
     }
     expect(ruleConditions(r)).toEqual(['Cursed', 'Haunted'])
   })

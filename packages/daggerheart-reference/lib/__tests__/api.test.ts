@@ -7,7 +7,7 @@ import {
   EDITION_PATHS,
   editionsIndex,
   manifest,
-  schemaFile,
+  schemaFile
 } from '../api'
 import { contractBreaks } from '../apiContract'
 import { EDITION, LICENSE } from '../edition'
@@ -18,7 +18,7 @@ describe('dataset API v1', () => {
     expect(EDITION_PATHS).toEqual([EDITION.version, 'latest'])
     expect(editionsIndex().latest).toBe(EDITION.version)
     expect(manifest(EDITION.version).collections[0]?.data).toBe(
-      `/api/v1/${EDITION.version}/${COLLECTION_NAMES[0]}.json`,
+      `/api/v1/${EDITION.version}/${COLLECTION_NAMES[0]}.json`
     )
   })
 
@@ -38,7 +38,7 @@ describe('dataset API v1', () => {
 
   test('the manifest lists every collection with a stable hash', () => {
     const m = manifest(EDITION.version)
-    expect(m.collections.map((c) => c.name)).toEqual(COLLECTION_NAMES)
+    expect(m.collections.map(c => c.name)).toEqual(COLLECTION_NAMES)
     for (const c of m.collections) {
       expect(c.count).toBe(all(c.name).length)
       expect(c.sha256).toMatch(/^[0-9a-f]{64}$/)
@@ -61,12 +61,12 @@ describe('dataset API v1', () => {
   test('the contract check catches a removal, a type change and a new requirement', () => {
     const was = { x: { required: ['a'], properties: { a: 'string', b: 'integer' } } }
     expect(
-      contractBreaks(was, { x: { required: ['a', 'b'], properties: { b: 'string' } } }),
+      contractBreaks(was, { x: { required: ['a', 'b'], properties: { b: 'string' } } })
     ).toEqual(['x.b became required', 'x.a was removed', 'x.b changed type'])
     expect(
       contractBreaks(was, {
-        x: { required: ['a'], properties: { ...was.x.properties, c: 'string' } },
-      }),
+        x: { required: ['a'], properties: { ...was.x.properties, c: 'string' } }
+      })
     ).toEqual([])
   })
 })

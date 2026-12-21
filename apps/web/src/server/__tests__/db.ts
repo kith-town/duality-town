@@ -9,7 +9,7 @@ const MIGRATIONS = join(import.meta.dir, '../../../migrations')
 export function testSql(): Sql & { sqlite: Database } {
   const sqlite = new Database(':memory:')
   for (const file of readdirSync(MIGRATIONS)
-    .filter((f) => f.endsWith('.sql'))
+    .filter(f => f.endsWith('.sql'))
     .sort())
     sqlite.exec(readFileSync(join(MIGRATIONS, file), 'utf8'))
   return {
@@ -22,6 +22,6 @@ export function testSql(): Sql & { sqlite: Database } {
     },
     async all<Row>(query: string, ...bindings: SqlValue[]) {
       return sqlite.query(query).all(...bindings) as Row[]
-    },
+    }
   }
 }

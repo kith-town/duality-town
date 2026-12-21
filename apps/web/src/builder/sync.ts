@@ -17,7 +17,7 @@ import {
   type LocalChange,
   onLocalChange,
   replaceCharacters,
-  updateCharacter,
+  updateCharacter
 } from './store'
 
 const API = '/api/characters/'
@@ -68,14 +68,14 @@ export function merge(
   local: Character[],
   server: Character[],
   deleted: string[],
-  locallyDeleted: string[],
+  locallyDeleted: string[]
 ): { list: Character[]; send: Character[]; remove: string[] } {
   const gone = new Set(deleted)
   const dropped = new Set(locallyDeleted)
   const byId = new Map<string, Character>()
   const send: Character[] = []
   for (const s of server) if (!dropped.has(s.id)) byId.set(s.id, s)
-  const onServer = new Map(server.map((s) => [s.id, s]))
+  const onServer = new Map(server.map(s => [s.id, s]))
   for (const l of local) {
     if (gone.has(l.id)) continue
     const s = onServer.get(l.id)
@@ -87,7 +87,7 @@ export function merge(
   return {
     list: [...byId.values()],
     send,
-    remove: locallyDeleted.filter((id) => onServer.has(id)),
+    remove: locallyDeleted.filter(id => onServer.has(id))
   }
 }
 
@@ -99,24 +99,24 @@ async function put(c: Character): Promise<void> {
     method: 'PUT',
     credentials: 'same-origin',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(c),
+    body: JSON.stringify(c)
   })
   if (res.status === 410) {
     // Deleted on another device: it goes here too.
-    replaceCharacters(allCharacters().filter((x) => x.id !== c.id))
+    replaceCharacters(allCharacters().filter(x => x.id !== c.id))
     return
   }
   if (!res.ok) throw new Error(`save answered ${res.status}`)
   const kept = (await res.json()) as Character
   // The account held a newer edit: it wins here as well.
   if (kept.updatedAt > c.updatedAt)
-    replaceCharacters(allCharacters().map((x) => (x.id === kept.id ? kept : x)))
+    replaceCharacters(allCharacters().map(x => (x.id === kept.id ? kept : x)))
 }
 
 async function remove(id: string): Promise<void> {
   const res = await fetch(`${API}${id}/`, { method: 'DELETE', credentials: 'same-origin' })
   if (!res.ok) throw new Error(`delete answered ${res.status}`)
-  setPendingDeletes(pendingDeletes().filter((x) => x !== id))
+  setPendingDeletes(pendingDeletes().filter(x => x !== id))
 }
 
 async function pull(): Promise<void> {
@@ -132,7 +132,7 @@ async function pull(): Promise<void> {
     setStatus('saved')
     // Artwork kept in this browser while signed out goes to the account now.
     const uploaded = await uploadLocal(allCharacters())
-    for (const [id, portrait] of uploaded) updateCharacter(id, (c) => ({ ...c, portrait }))
+    for (const [id, portrait] of uploaded) updateCharacter(id, c => ({ ...c, portrait }))
   } catch {
     setStatus('failed')
   }
@@ -149,7 +149,7 @@ function onChange(change: LocalChange) {
     if (signedIn())
       remove(change.id).then(
         () => setStatus('saved'),
-        () => setStatus('failed'),
+        () => setStatus('failed')
       )
     return
   }
@@ -161,13 +161,13 @@ function onChange(change: LocalChange) {
     id,
     setTimeout(() => {
       waiting.delete(id)
-      const now = allCharacters().find((c) => c.id === id)
+      const now = allCharacters().find(c => c.id === id)
       if (!now) return
       put(now).then(
         () => waiting.size === 0 && setStatus('saved'),
-        () => setStatus('failed'),
+        () => setStatus('failed')
       )
-    }, SEND_AFTER_MS),
+    }, SEND_AFTER_MS)
   )
 }
 
@@ -203,6 +203,6 @@ export function useSyncStatus(): SyncStatus {
   return useSyncExternalStore(
     subscribe,
     () => status,
-    () => 'local' as const,
+    () => 'local' as const
   )
 }

@@ -28,13 +28,13 @@ export const FEEDBACK_THANKS = 'Thank you! Your note is on its way.'
 export const FEEDBACK_REFUSAL: Readonly<Record<FeedbackRefusal, string>> = {
   short: `Say a little more: at least ${FEEDBACK_MIN} characters.`,
   long: `That is over ${FEEDBACK_MAX} characters. Trim it a little.`,
-  limit: `That is ${FEEDBACK_DAILY_LIMIT} notes today. Thank you! Send more tomorrow.`,
+  limit: `That is ${FEEDBACK_DAILY_LIMIT} notes today. Thank you! Send more tomorrow.`
 }
 
 /** Each source's "Sent from …" words on the issue. */
 export const FEEDBACK_SOURCES: Readonly<Record<FeedbackSource, string>> = {
   site: 'the site’s Suggest or report',
-  bot: 'the Discord bot (/duality feedback)',
+  bot: 'the Discord bot (/duality feedback)'
 }
 
 /** The desk: accept a note, sweep waiting notes into issues, drop a leaving account's notes. */
@@ -44,7 +44,7 @@ export const feedback = feedbackDesk({
   sources: FEEDBACK_SOURCES,
   min: FEEDBACK_MIN,
   max: FEEDBACK_MAX,
-  dailyLimit: FEEDBACK_DAILY_LIMIT,
+  dailyLimit: FEEDBACK_DAILY_LIMIT
 })
 
 /** A kind as sent: anything but a report is a suggestion. */

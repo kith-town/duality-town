@@ -14,14 +14,14 @@ import {
   compareTable,
   facetsFor,
   isComparable,
-  tokensFor,
+  tokensFor
 } from '../../../lib/listTools'
 import { OFFICIAL } from '../../../lib/official'
 import { all, bySlug, EDITION_SEGMENTS, ref } from '../../../lib/srd'
 
 export function getStaticPaths() {
-  return EDITION_SEGMENTS.flatMap((edition) =>
-    SECTIONS.map(({ collection }) => ({ params: { edition, collection }, props: { collection } })),
+  return EDITION_SEGMENTS.flatMap(edition =>
+    SECTIONS.map(({ collection }) => ({ params: { edition, collection }, props: { collection } }))
   )
 }
 
@@ -44,8 +44,8 @@ const byName = <T extends { name: string }>(xs: T[]) =>
 const tiers = [1, 2, 3, 4]
 /** Alphabetical, with variants (the Elemental Kin) right after their parent. */
 const ordered = <T extends { name: string; slug: string; variantOf?: string }>(xs: T[]) => {
-  const top = byName(xs.filter((x) => !x.variantOf))
-  return top.flatMap((x) => [x, ...byName(xs.filter((v) => v.variantOf === x.slug))])
+  const top = byName(xs.filter(x => !x.variantOf))
+  return top.flatMap(x => [x, ...byName(xs.filter(v => v.variantOf === x.slug))])
 }
 
 const classes = list('classes')
@@ -74,9 +74,9 @@ const excerpt = (s: string) => {
 const playIt = (s: string) =>
   first(s)
     .replace(/^Play the .+? if you want to /, '')
-    .replace(/^./, (m) => m.toUpperCase())
-const classesOf = (domain: string) => all('classes').filter((c) => c.domains.includes(domain))
-const cardsIn = (domain: string) => all('domain-cards').filter((c) => c.domain === domain).length
+    .replace(/^./, m => m.toUpperCase())
+const classesOf = (domain: string) => all('classes').filter(c => c.domains.includes(domain))
+const cardsIn = (domain: string) => all('domain-cards').filter(c => c.domain === domain).length
 /** "Ancestries" to "Ancestry", "Communities" to "Community". */
 const singular = (s: string) => s.replace(/ies$/, 'y').replace(/s$/, '')
 const dmg = (t: string) => (t === 'physical' ? 'phy' : t === 'magic' ? 'mag' : 'phy/mag')
@@ -90,15 +90,15 @@ const compare = isComparable(collection) ? compareTable(collection) : undefined
 // Jump links to each group on long pages.
 const jumps: { href: string; label: string }[] =
   adversaries || environments || armor || beasts
-    ? tiers.map((t) => ({ href: `#tier-${t}`, label: `Tier ${t}` }))
+    ? tiers.map(t => ({ href: `#tier-${t}`, label: `Tier ${t}` }))
     : weapons
-      ? ['primary', 'secondary'].flatMap((s) =>
-          tiers.map((t) => ({ href: `#${s}-${t}`, label: `${cap(s)} T${t}` })),
+      ? ['primary', 'secondary'].flatMap(s =>
+          tiers.map(t => ({ href: `#${s}-${t}`, label: `${cap(s)} T${t}` }))
         )
       : loot
         ? [
             { href: '#core', label: 'Core Set' },
-            { href: '#additional', label: 'Additional' },
+            { href: '#additional', label: 'Additional' }
           ]
         : []
 // Where the official printable version helps, link it (DPCGL: link, never mirror).

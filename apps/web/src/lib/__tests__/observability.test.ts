@@ -27,7 +27,7 @@ describe('browser observability', () => {
     const rejection = new Event('unhandledrejection') as Event & { reason: unknown }
     rejection.reason = new Error('nope')
     target.dispatchEvent(rejection)
-    expect(sent.map((r) => r.message)).toEqual(['boom', 'nope'])
+    expect(sent.map(r => r.message)).toEqual(['boom', 'nope'])
     stop()
   })
 
@@ -36,7 +36,7 @@ describe('browser observability', () => {
     o.captureException(new Error('Transition was skipped'))
     o.captureException(new Error('Skipping view transition because skipTransition() was called.'))
     o.captureException(
-      new TypeError("Cannot read properties of undefined (reading 'window.ethereum')"),
+      new TypeError("Cannot read properties of undefined (reading 'window.ethereum')")
     )
     expect(sent).toHaveLength(0)
     stop()

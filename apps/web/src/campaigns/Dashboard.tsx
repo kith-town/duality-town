@@ -16,7 +16,7 @@ import {
   type Downtime,
   downtimeFear,
   MAX_FEAR,
-  newEncounter,
+  newEncounter
 } from './campaign'
 import { findAdversary } from './data'
 import { budget, type Pick, tierOf } from './encounter'
@@ -31,7 +31,7 @@ import { CAMPAIGN_TABS, type CampaignTab, href, updateCampaign } from './store'
 
 /** Points spent and available, for an encounter in a list. */
 export function encounterBudget(c: Campaign, e: Campaign['encounters'][number]) {
-  const picks: Pick[] = e.roster.flatMap((l) => {
+  const picks: Pick[] = e.roster.flatMap(l => {
     const a = findAdversary(l.slug, c.homebrew)
     return a ? [{ slug: l.slug, type: a.type, tier: a.tier, count: l.count }] : []
   })
@@ -42,7 +42,7 @@ const TAB_NAMES: Record<CampaignTab, string> = {
   overview: 'Overview',
   party: 'Party',
   table: 'Table',
-  notes: 'Notes',
+  notes: 'Notes'
 }
 
 /**
@@ -58,15 +58,15 @@ const TAB_NAMES: Record<CampaignTab, string> = {
 export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
   const characters = useCharacters()
   const seats = useSeats(c)
-  const pcs = c.party.map((m) => resolve(m, characters, seats))
+  const pcs = c.party.map(m => resolve(m, characters, seats))
   const level = partyLevel(c, pcs)
   const tier = tierOf(level)
   const set = (change: (c: Campaign) => Campaign) => updateCampaign(c.id, change)
-  const patch = (p: Partial<Campaign>) => set((x) => ({ ...x, ...p }))
+  const patch = (p: Partial<Campaign>) => set(x => ({ ...x, ...p }))
 
   const addEncounter = () => {
     const e = newEncounter(pcs.length || 4, tier, c.encounters.length + 1)
-    set((x) => ({ ...x, encounters: [...x.encounters, e] }))
+    set(x => ({ ...x, encounters: [...x.encounters, e] }))
     navigate(href.encounter(c.id, e.id))
   }
 
@@ -79,7 +79,7 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
         c.npcs.length +
         c.homebrew.adversaries.length +
         c.homebrew.environments.length || undefined,
-    notes: c.sessions.length || undefined,
+    notes: c.sessions.length || undefined
   }
 
   return (
@@ -94,14 +94,14 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
             value={c.name}
             placeholder="Name the campaign"
             aria-label="Campaign name"
-            onChange={(e) => patch({ name: e.target.value })}
+            onChange={e => patch({ name: e.target.value })}
           />
           <input
             className="camp-pitch"
             value={c.pitch}
             placeholder="A one-line pitch"
             aria-label="Campaign pitch"
-            onChange={(e) => patch({ pitch: e.target.value })}
+            onChange={e => patch({ pitch: e.target.value })}
           />
         </div>
         <div className="camp-bar-stats">
@@ -111,14 +111,14 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
             sub={`Tier ${tier}`}
             lines={
               pcs.length
-                ? [...pcs.map((p) => `${p.level} ${p.name}`), `÷ ${pcs.length}, rounded`]
+                ? [...pcs.map(p => `${p.level} ${p.name}`), `÷ ${pcs.length}, rounded`]
                 : ['Set by the campaign until a PC is added']
             }
             total={level}
           />
         </div>
         <nav className="camp-tabs" aria-label="Campaign">
-          {CAMPAIGN_TABS.map((t) => (
+          {CAMPAIGN_TABS.map(t => (
             <a
               key={t}
               className="camp-tab"
@@ -147,7 +147,7 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
             <section className="camp-col" aria-label="Fear and countdowns">
               <Head aside={`${c.fear}/${MAX_FEAR}`}>Fear</Head>
               <div className="camp-fear">
-                <FearTrack value={c.fear} onChange={(fear) => patch({ fear })} big />
+                <FearTrack value={c.fear} onChange={fear => patch({ fear })} big />
                 {c.fear === 0 && pcs.length > 0 && (
                   <Button native size="sm">
                     <button
@@ -177,7 +177,7 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
                 </Button>
               ) : (
                 <ul className="enc-list">
-                  {c.encounters.map((e) => {
+                  {c.encounters.map(e => {
                     const b = encounterBudget(c, e)
                     const count = e.roster.reduce((n, l) => n + l.count, 0)
                     return (
@@ -231,7 +231,7 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
                 min={1}
                 max={10}
                 value={c.partyLevel}
-                onChange={(e) =>
+                onChange={e =>
                   patch({ partyLevel: Math.max(1, Math.min(10, Number(e.target.value) || 1)) })
                 }
               />
@@ -274,7 +274,7 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
               value={c.notes}
               placeholder="Threads, secrets, names to remember"
               aria-label="Campaign notes"
-              onChange={(e) => patch({ notes: e.target.value })}
+              onChange={e => patch({ notes: e.target.value })}
             />
           </section>
         </div>
@@ -300,8 +300,8 @@ function DowntimeFear({ c, pcs }: { c: Campaign; pcs: number }) {
     const r = rollDamage(notation, false)
     if (!r) return
     const fear = clampFear(c.fear + r.total)
-    updateCampaign(c.id, (x) => ({ ...x, fear: clampFear(x.fear + r.total) }))
-    const label = DOWNTIME.find((d) => d.key === kind)?.label ?? ''
+    updateCampaign(c.id, x => ({ ...x, fear: clampFear(x.fear + r.total) }))
+    const label = DOWNTIME.find(d => d.key === kind)?.label ?? ''
     const capped = c.fear + r.total > MAX_FEAR ? ` (capped at ${MAX_FEAR})` : ''
     const later =
       kind === 'short' ? '' : ' Advance any long-term countdowns as the story calls for.'
@@ -310,7 +310,7 @@ function DowntimeFear({ c, pcs }: { c: Campaign; pcs: number }) {
   return (
     <div className="downtime-fear">
       <span className="muted">The party rests:</span>
-      {DOWNTIME.map((d) => (
+      {DOWNTIME.map(d => (
         <Button native size="sm" key={d.key}>
           <button
             type="button"

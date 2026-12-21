@@ -15,7 +15,7 @@ import {
   lineCost,
   ROLL_RESULTS,
   type RollResult,
-  tick,
+  tick
 } from './encounter'
 
 /** A section header in the sheet's language: a plum bar with a label and a count. */
@@ -38,7 +38,7 @@ export function Bubble({
   sub,
   lines,
   total,
-  gold,
+  gold
 }: {
   value: number | string
   label: string
@@ -68,7 +68,7 @@ export function Bubble({
 export function FearTrack({
   value,
   onChange,
-  big,
+  big
 }: {
   value: number
   onChange?: (n: number) => void
@@ -81,7 +81,7 @@ export function FearTrack({
         label="Fear"
         value={value}
         max={MAX_FEAR}
-        onChange={onChange && ((n) => onChange(clampFear(n)))}
+        onChange={onChange && (n => onChange(clampFear(n)))}
       />
       {onChange && (
         <span className="fear-btns">
@@ -116,7 +116,7 @@ const KIND_LABEL = {
   reaction: 'Reaction',
   passive: 'Passive',
   evolution: 'Evolution',
-  fear: 'Fear Feature',
+  fear: 'Fear Feature'
 }
 const DMG = { physical: 'phy', magic: 'mag', 'physical or magic': 'phy or mag' }
 
@@ -190,7 +190,7 @@ export function AdversaryCard({
   action,
   foot,
   short,
-  children,
+  children
 }: {
   a: Adversary
   partySize: number
@@ -232,7 +232,7 @@ export function EnvironmentCard({
   e,
   shut,
   fold,
-  action,
+  action
 }: {
   e: Environment
   shut?: boolean
@@ -267,14 +267,14 @@ const KIND_NAMES: Record<Countdown['kind'], string> = {
   standard: 'Standard',
   progress: 'Progress',
   consequence: 'Consequence',
-  'long-term': 'Long-term',
+  'long-term': 'Long-term'
 }
 
 /** A countdown as a row of boxes that tick off, with the right buttons for its kind. */
 export function CountdownRow({
   c,
   onChange,
-  onRemove,
+  onRemove
 }: {
   c: Countdown
   onChange: (c: Countdown) => void
@@ -331,7 +331,7 @@ export function CountdownRow({
       </div>
       <div className={`cd-actions${dynamic ? ' rolls' : ''}`}>
         {dynamic ? (
-          ROLL_RESULTS.map((r) => {
+          ROLL_RESULTS.map(r => {
             const n = dynamicTicks(c.kind as 'progress' | 'consequence', r.key as RollResult)
             return (
               <Button native size="sm" key={r.key}>

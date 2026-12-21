@@ -9,7 +9,7 @@ const isValidDiscordRequest = (
   signature: string | null,
   timestamp: string | null,
   publicKey: string,
-  now: number,
+  now: number
 ) => verifyDiscordRequest({ rawBody, signature, timestamp, publicKey, now })
 
 describe('signature verification', async () => {
@@ -20,7 +20,7 @@ describe('signature verification', async () => {
 
   test('a body signed with the key is accepted', async () => {
     expect(
-      await isValidDiscordRequest(body, await sign(keys, ts, body), ts, keys.publicHex, now),
+      await isValidDiscordRequest(body, await sign(keys, ts, body), ts, keys.publicHex, now)
     ).toBe(true)
   })
 
@@ -28,7 +28,7 @@ describe('signature verification', async () => {
     const sig = await sign(keys, ts, body)
     expect(await isValidDiscordRequest('{"type":2}', sig, ts, keys.publicHex, now)).toBe(false)
     expect(await isValidDiscordRequest(body, sig, ts, keys.publicHex, now + 10 * 60_000)).toBe(
-      false,
+      false
     )
     expect(await isValidDiscordRequest(body, sig, ts, '', now)).toBe(false)
     expect(await isValidDiscordRequest(body, null, ts, keys.publicHex, now)).toBe(false)

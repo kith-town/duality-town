@@ -17,14 +17,14 @@ export type Limit = 'rest' | 'long' | 'session'
 /** The limits a feature's text names, in order: "Once per rest", "3 times per long rest". */
 export function limitsIn(text: string): { kind: Limit; label: string }[] {
   const found = text.matchAll(
-    /\b(once|twice|\w+ times?)?\s*per (short rest|long rest|rest|session)\b/gi,
+    /\b(once|twice|\w+ times?)?\s*per (short rest|long rest|rest|session)\b/gi
   )
-  return [...found].map((m) => {
+  return [...found].map(m => {
     const what = (m[2] ?? '').toLowerCase()
     const label = `${m[1] ?? ''} per ${what}`.trim()
     return {
       kind: what === 'long rest' ? 'long' : what === 'session' ? 'session' : 'rest',
-      label: label.charAt(0).toUpperCase() + label.slice(1),
+      label: label.charAt(0).toUpperCase() + label.slice(1)
     }
   })
 }
@@ -35,7 +35,7 @@ export const useKey = (kind: Limit, owner: string, index: number) => `${kind}:${
 /** The uses still spent after a rest or at a new session. */
 export function refreshed(used: string[], at: Rest | 'session'): string[] {
   const back: Limit[] = at === 'session' ? ['session'] : at === 'long' ? ['rest', 'long'] : ['rest']
-  return used.filter((k) => !back.some((kind) => k.startsWith(`${kind}:`)))
+  return used.filter(k => !back.some(kind => k.startsWith(`${kind}:`)))
 }
 
 export const SHORT_RESTS_IN_A_ROW = 3
@@ -52,13 +52,13 @@ export const MOVES: Record<
   prepare: { short: 'Prepare', long: 'Prepare' },
   project: { short: null, long: 'Work on a Project' },
   // Call of the Slayer (SRD p.28): the whole party may take it while the Slayer is in it.
-  martial: { short: 'Martial Preparation', long: 'Martial Preparation' },
+  martial: { short: 'Martial Preparation', long: 'Martial Preparation' }
 }
 
 /** The moves a rest offers; Martial Preparation only when someone in the party holds it. */
 export const movesFor = (rest: Rest, martial = false) =>
   (Object.keys(MOVES) as MoveId[]).filter(
-    (id) => (rest === 'long' || MOVES[id].short) && (id !== 'martial' || martial),
+    id => (rest === 'long' || MOVES[id].short) && (id !== 'martial' || martial)
   )
 
 export const moveName = (id: MoveId, rest: Rest) =>
@@ -93,7 +93,7 @@ export type Choice = {
 /** Whether a chosen move still lacks what it needs before the rest can be taken. */
 export function unready(c: Choice, projects: Project[]): string | null {
   if (c.move !== 'project') return null
-  const p = c.fresh ?? projects.find((x) => x.id === c.project)
+  const p = c.fresh ?? projects.find(x => x.id === c.project)
   if (!p) return 'Pick the project you work on'
   if (c.fresh && !c.fresh.name.trim()) return 'Name the new project'
   if (!c.fresh && isDone(p)) return 'That project is done'
@@ -117,7 +117,7 @@ export function takeRest(
   },
   rest: Rest,
   choices: Choice[],
-  d4: () => number,
+  d4: () => number
 ): { patch: Partial<Play>; lines: string[] } {
   const { tier, hopeMax } = sheet
   const now = { hp: play.hp, stress: play.stress, armor: play.armor, hope: play.hope }
@@ -163,27 +163,27 @@ export function takeRest(
       const got = Math.min(gain, hopeMax - now.hope)
       now.hope += got
       lines.push(
-        `${name}${c.together ? ' together' : ''}: gained ${got} Hope${got < gain ? ' (Hope is full)' : ''}`,
+        `${name}${c.together ? ' together' : ''}: gained ${got} Hope${got < gain ? ' (Hope is full)' : ''}`
       )
     } else if (c.move === 'martial') {
       lines.push(`${name}: gained a d6 Slayer Die, to add to an attack or damage roll`)
     } else {
-      if (c.fresh && !projects.some((p) => p.id === c.fresh?.id)) projects = [...projects, c.fresh]
-      const p = projects.find((x) => x.id === (c.fresh?.id ?? c.project))
+      if (c.fresh && !projects.some(p => p.id === c.fresh?.id)) projects = [...projects, c.fresh]
+      const p = projects.find(x => x.id === (c.fresh?.id ?? c.project))
       if (!p) {
         lines.push(`${name}: no project picked`)
         continue
       }
       const by = Math.min(progressFor(p, c.result), p.value)
       const next = advance(p, by)
-      projects = projects.map((x) => (x.id === p.id ? next : x))
+      projects = projects.map(x => (x.id === p.id ? next : x))
       const started = c.fresh ? ' (started)' : ''
       lines.push(
         by === 0
           ? `${name}: ${p.name}${started}, no progress (${next.value} of ${next.start} left)`
           : isDone(next)
             ? `${name}: ${p.name}${started} advanced ${by}, and it is done`
-            : `${name}: ${p.name}${started} advanced ${by} (${next.value} of ${next.start} left)`,
+            : `${name}: ${p.name}${started} advanced ${by} (${next.value} of ${next.start} left)`
       )
     }
   }
@@ -196,9 +196,9 @@ export function takeRest(
       used,
       shortRests: rest === 'short' ? (play.shortRests ?? 0) + 1 : 0,
       companionStress: companion,
-      ...(projects !== (play.projects ?? []) ? { projects } : {}),
+      ...(projects !== (play.projects ?? []) ? { projects } : {})
     },
-    lines,
+    lines
   }
 }
 

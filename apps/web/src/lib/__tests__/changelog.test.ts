@@ -19,7 +19,7 @@ describe('changelog', () => {
 
   test('diffs show rules text without Markdown emphasis', () => {
     expect(plain('you can **mark a Stress** to be *Hidden*')).toBe(
-      'you can mark a Stress to be Hidden',
+      'you can mark a Stress to be Hidden'
     )
   })
 

@@ -18,5 +18,5 @@ import type { ActivityMappings } from 'kithtown/worker/activity/mappings'
 export const ACTIVITY_MAPPINGS: ActivityMappings = {
   clientId: '1578917041828663308',
   hosts: ['duality.town'],
-  mappings: [{ prefix: '/', target: 'duality.town', probe: '/robots.txt' }],
+  mappings: [{ prefix: '/', target: 'duality.town', probe: '/robots.txt' }]
 }

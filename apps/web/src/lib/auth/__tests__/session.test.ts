@@ -7,23 +7,23 @@ afterEach(() => {
 })
 
 const answer = (ok: boolean, after: number) =>
-  new Promise<Response>((resolve) =>
+  new Promise<Response>(resolve =>
     setTimeout(
       () =>
         resolve(
           ok
             ? Response.json({ account: 'acct-1', name: 'Sam', avatarUrl: null })
-            : new Response('', { status: 401 }),
+            : new Response('', { status: 401 })
         ),
-      after,
-    ),
+      after
+    )
   )
 
 describe('asking who is signed in again', () => {
   test('a dropped network is tried again', async () => {
     const answers: (() => Promise<Response>)[] = [
       () => Promise.reject(new TypeError('offline')),
-      () => answer(true, 0),
+      () => answer(true, 0)
     ]
     globalThis.fetch = (() =>
       (answers.shift() as () => Promise<Response>)()) as unknown as typeof fetch

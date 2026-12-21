@@ -22,7 +22,7 @@ import {
   MAX_LEVEL,
   signed,
   TRAITS,
-  tierOf,
+  tierOf
 } from './character'
 import { find } from './data'
 import { Frame } from './LevelUpFrame'
@@ -37,7 +37,7 @@ import {
   lockedTraits,
   picksUsed,
   previewLevelUp,
-  undoLevel,
+  undoLevel
 } from './leveling'
 import {
   changeRows,
@@ -45,7 +45,7 @@ import {
   restoreStep,
   STEP_LABELS,
   type Step,
-  stepOf,
+  stepOf
 } from './levelUpSteps'
 import { MulticlassPick } from './MulticlassPick'
 import { cap, HandCard, Track } from './marks'
@@ -126,33 +126,33 @@ export default function LevelUp({ c }: { c: Character }) {
     ...(achievement ? (['achievement'] as const) : []),
     'advancements',
     'card',
-    'review',
+    'review'
   ]
   const shown = steps.includes(step) ? step : (steps[0] as Step)
   const at = steps.indexOf(shown)
-  const open = (s: Step) => problems.filter((p) => stepOf(p) === s)
+  const open = (s: Step) => problems.filter(p => stepOf(p) === s)
   const go = (s: Step) => {
     moved.current = s
     setStep(s)
   }
   // A level can hold two additional cards: one from each of two tier lists.
-  const extras = draft.advancements.filter((a) => a.kind === 'card')
-  const extraCards = extras.map((a) => a.card)
+  const extras = draft.advancements.filter(a => a.kind === 'card')
+  const extraCards = extras.map(a => a.card)
   const bothPicked = picksUsed(draft) >= 2
-  const levels = [...new Set(pool.map((k) => k.level))].sort((a, b) => b - a)
+  const levels = [...new Set(pool.map(k => k.level))].sort((a, b) => b - a)
   const shownLevel = cardLevel !== null && levels.includes(cardLevel) ? cardLevel : (levels[0] ?? 1)
 
   const setAdv = (i: number, patch: Partial<Advancement>) =>
-    setDraft((x) => ({
+    setDraft(x => ({
       ...x,
-      advancements: x.advancements.map((a, j) => (j === i ? { ...a, ...patch } : a)),
+      advancements: x.advancements.map((a, j) => (j === i ? { ...a, ...patch } : a))
     }))
   const toggle = <T,>(list: T[] | undefined, item: T): T[] => {
     const has = (list ?? []).includes(item)
-    return has ? (list ?? []).filter((x) => x !== item) : [...(list ?? []), item].slice(-2)
+    return has ? (list ?? []).filter(x => x !== item) : [...(list ?? []), item].slice(-2)
   }
   const confirm = () => {
-    updateCharacter(c.id, (x) => applyLevelUp(x, draft))
+    updateCharacter(c.id, x => applyLevelUp(x, draft))
     try {
       sessionStorage.removeItem(draftKey)
       sessionStorage.removeItem(`${draftKey}.step`)
@@ -171,10 +171,10 @@ export default function LevelUp({ c }: { c: Character }) {
             index:
               c.experiences.length + c.levels.filter((_, i) => isAchievementLevel(i + 2)).length,
             name: draft.experience.trim(),
-            value: 2,
-          },
+            value: 2
+          }
         ]
-      : []),
+      : [])
   ]
 
   const rows = changeRows(now, after, draft)
@@ -262,7 +262,7 @@ export default function LevelUp({ c }: { c: Character }) {
                   placeholder="New Experience"
                   aria-label="New Experience"
                   maxLength={60}
-                  onChange={(e) => setDraft((x) => ({ ...x, experience: e.target.value }))}
+                  onChange={e => setDraft(x => ({ ...x, experience: e.target.value }))}
                 />
               </label>
             </div>
@@ -288,9 +288,9 @@ export default function LevelUp({ c }: { c: Character }) {
                             type="button"
                             className="mini"
                             onClick={() =>
-                              setDraft((x) => ({
+                              setDraft(x => ({
                                 ...x,
-                                advancements: x.advancements.filter((_, j) => j !== i),
+                                advancements: x.advancements.filter((_, j) => j !== i)
                               }))
                             }
                           >
@@ -300,7 +300,7 @@ export default function LevelUp({ c }: { c: Character }) {
                       </div>
                       {a.kind === 'traits' && (
                         <div className="pick-detail">
-                          {TRAITS.map((t) => {
+                          {TRAITS.map(t => {
                             const locked = lockedTraits(c, draft, a).includes(t)
                             return (
                               <Button native key={t}>
@@ -321,7 +321,7 @@ export default function LevelUp({ c }: { c: Character }) {
                       )}
                       {a.kind === 'experiences' && (
                         <div className="pick-detail">
-                          {expChoices.map((e) => (
+                          {expChoices.map(e => (
                             <Button native key={e.index}>
                               <button
                                 type="button"
@@ -341,13 +341,13 @@ export default function LevelUp({ c }: { c: Character }) {
                         <MulticlassPick
                           own={c.class}
                           value={a.multiclass}
-                          set={(multiclass) => setAdv(i, { multiclass })}
+                          set={multiclass => setAdv(i, { multiclass })}
                         />
                       )}
                       {a.kind === 'card' && (
                         <p className="pick-detail muted">
                           {a.card
-                            ? `Chosen below: ${pool.concat(after.loadout, after.vault).find((k) => k.slug === a.card)?.name ?? ''}`
+                            ? `Chosen below: ${pool.concat(after.loadout, after.vault).find(k => k.slug === a.card)?.name ?? ''}`
                             : 'Choose it on the Domain card step.'}
                         </p>
                       )}
@@ -358,7 +358,7 @@ export default function LevelUp({ c }: { c: Character }) {
               {bothPicked && (
                 <p className="hint">Both picks are chosen. Remove one to change it.</p>
               )}
-              {(bothPicked ? [] : [...new Set(options.map((o) => o.tier))]).map((t) => (
+              {(bothPicked ? [] : [...new Set(options.map(o => o.tier))]).map(t => (
                 <div key={t} className="opt-tier">
                   <h3>
                     Tier {t} options{' '}
@@ -366,8 +366,8 @@ export default function LevelUp({ c }: { c: Character }) {
                   </h3>
                   <ul className="opts">
                     {options
-                      .filter((o) => o.tier === t)
-                      .map((o) => (
+                      .filter(o => o.tier === t)
+                      .map(o => (
                         <li key={o.kind} className={o.blocked ? 'blocked' : undefined}>
                           <Button native size="sm">
                             <button
@@ -375,9 +375,9 @@ export default function LevelUp({ c }: { c: Character }) {
                               className="mini"
                               disabled={!!o.blocked}
                               onClick={() =>
-                                setDraft((x) => ({
+                                setDraft(x => ({
                                   ...x,
-                                  advancements: [...x.advancements, { kind: o.kind, tier: o.tier }],
+                                  advancements: [...x.advancements, { kind: o.kind, tier: o.tier }]
                                 }))
                               }
                             >
@@ -409,7 +409,7 @@ export default function LevelUp({ c }: { c: Character }) {
               <div className="toolbar">
                 {/* biome-ignore lint/a11y/useSemanticElements: a fieldset cannot sit inline in the toolbar */}
                 <span className="facets" role="group" aria-label="Card level">
-                  {levels.map((l) => (
+                  {levels.map(l => (
                     <Button native key={l}>
                       <button
                         type="button"
@@ -424,8 +424,8 @@ export default function LevelUp({ c }: { c: Character }) {
                 </span>
               </div>
               {extras
-                .filter((a) => !a.card)
-                .map((a) => (
+                .filter(a => !a.card)
+                .map(a => (
                   <p key={a.tier} className="hint">
                     Additional card from the Tier {a.tier} list: level{' '}
                     {Math.min(next, a.tier === 2 ? 4 : a.tier === 3 ? 7 : 10)} or lower.
@@ -433,16 +433,14 @@ export default function LevelUp({ c }: { c: Character }) {
                 ))}
               <div className="card-picks masonry">
                 {[...after.loadout, ...after.vault]
-                  .filter((k) => k.slug === draft.card || extraCards.includes(k.slug))
-                  .concat(pool.filter((k) => k.level === shownLevel))
-                  .map((k) => {
+                  .filter(k => k.slug === draft.card || extraCards.includes(k.slug))
+                  .concat(pool.filter(k => k.level === shownLevel))
+                  .map(k => {
                     const isLevel = draft.card === k.slug
-                    const mine = extras.find((a) => a.card === k.slug)
+                    const mine = extras.find(a => a.card === k.slug)
                     const isExtra = !!mine
                     // The first additional-card pick still empty whose tier list reaches this card.
-                    const open = extras.find(
-                      (a) => !a.card && cardAllowed(c, draft, k.slug, a.tier),
-                    )
+                    const open = extras.find(a => !a.card && cardAllowed(c, draft, k.slug, a.tier))
                     return (
                       <HandCard key={k.slug} card={k} on={isLevel || isExtra}>
                         {!isExtra && (
@@ -452,7 +450,7 @@ export default function LevelUp({ c }: { c: Character }) {
                               className="mini"
                               aria-pressed={isLevel}
                               onClick={() =>
-                                setDraft((x) => ({ ...x, card: isLevel ? null : k.slug }))
+                                setDraft(x => ({ ...x, card: isLevel ? null : k.slug }))
                               }
                             >
                               {isLevel ? 'Chosen ✓ level card' : 'Choose as level card'}
@@ -467,7 +465,7 @@ export default function LevelUp({ c }: { c: Character }) {
                               aria-pressed={isExtra}
                               onClick={() =>
                                 setAdv(draft.advancements.indexOf((mine ?? open) as Advancement), {
-                                  card: isExtra ? null : k.slug,
+                                  card: isExtra ? null : k.slug
                                 })
                               }
                             >
@@ -488,15 +486,15 @@ export default function LevelUp({ c }: { c: Character }) {
                   Give up
                   <select
                     value={draft.exchange?.out ?? ''}
-                    onChange={(e) =>
-                      setDraft((x) => ({
+                    onChange={e =>
+                      setDraft(x => ({
                         ...x,
-                        exchange: e.target.value ? { out: e.target.value, in: null } : null,
+                        exchange: e.target.value ? { out: e.target.value, in: null } : null
                       }))
                     }
                   >
                     <option value="">No exchange</option>
-                    {exchangeable(c).map((k) => (
+                    {exchangeable(c).map(k => (
                       <option key={k.slug} value={k.slug}>
                         {k.name} ({cap(k.domain)} {k.level})
                       </option>
@@ -508,15 +506,15 @@ export default function LevelUp({ c }: { c: Character }) {
                     Take instead
                     <select
                       value={draft.exchange.in ?? ''}
-                      onChange={(e) =>
-                        setDraft((x) => ({
+                      onChange={e =>
+                        setDraft(x => ({
                           ...x,
-                          exchange: { out: x.exchange?.out ?? null, in: e.target.value || null },
+                          exchange: { out: x.exchange?.out ?? null, in: e.target.value || null }
                         }))
                       }
                     >
                       <option value="">Choose a card</option>
-                      {exchangePool(c, draft, draft.exchange.out).map((k) => (
+                      {exchangePool(c, draft, draft.exchange.out).map(k => (
                         <option key={k.slug} value={k.slug}>
                           {k.name} ({cap(k.domain)} {k.level})
                         </option>
@@ -562,7 +560,7 @@ export default function LevelUp({ c }: { c: Character }) {
               </table>
               {problems.length > 0 ? (
                 <ul className="todo">
-                  {problems.map((p) => (
+                  {problems.map(p => (
                     <li key={p}>
                       <button type="button" className="todo-go" onClick={() => go(stepOf(p))}>
                         {p}

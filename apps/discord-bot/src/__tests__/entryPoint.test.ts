@@ -8,11 +8,11 @@ describe('the Entry Point command', () => {
       name: 'launch',
       description: 'Open Campaigns, the Duality.town Activity',
       type: 4,
-      handler: 2,
+      handler: 2
     })
   })
 
   test('stays out of the listed commands', () => {
-    expect(COMMANDS.map((c) => c.name)).not.toContain(entryPointCommand.name)
+    expect(COMMANDS.map(c => c.name)).not.toContain(entryPointCommand.name)
   })
 })

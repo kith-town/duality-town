@@ -21,13 +21,13 @@ const TIERS = [1, 2, 3, 4]
 const tierFacet: Facet = {
   key: 'tier',
   label: 'Tier',
-  values: TIERS.map((t) => ({ value: String(t), label: String(t) })),
+  values: TIERS.map(t => ({ value: String(t), label: String(t) }))
 }
 /** Distinct values in a fixed order, or sorted. */
 const facetOf = (key: string, label: string, values: string[], order?: string[]): Facet => {
   const set = [...new Set(values)]
-  const sorted = order ? order.filter((v) => set.includes(v)) : set.sort()
-  return { key, label, values: sorted.map((v) => ({ value: tokenOf(v), label: cap(v) })) }
+  const sorted = order ? order.filter(v => set.includes(v)) : set.sort()
+  return { key, label, values: sorted.map(v => ({ value: tokenOf(v), label: cap(v) })) }
 }
 const RANGES = ['Melee', 'Very Close', 'Close', 'Far', 'Very Far']
 
@@ -40,8 +40,8 @@ export function facetsFor(collection: CollectionName): Facet[] {
         facetOf(
           'type',
           'Type',
-          all('adversaries').map((a) => a.type),
-        ),
+          all('adversaries').map(a => a.type)
+        )
       ]
     case 'environments':
       return [
@@ -49,8 +49,8 @@ export function facetsFor(collection: CollectionName): Facet[] {
         facetOf(
           'type',
           'Type',
-          all('environments').map((e) => e.type),
-        ),
+          all('environments').map(e => e.type)
+        )
       ]
     case 'weapons': {
       const w = all('weapons')
@@ -60,24 +60,24 @@ export function facetsFor(collection: CollectionName): Facet[] {
         facetOf(
           'trait',
           'Trait',
-          w.map((x) => x.trait),
+          w.map(x => x.trait)
         ),
         facetOf(
           'range',
           'Range',
-          w.map((x) => x.range),
-          RANGES,
+          w.map(x => x.range),
+          RANGES
         ),
         facetOf(
           'burden',
           'Burden',
-          w.map((x) => x.burden),
+          w.map(x => x.burden)
         ),
         facetOf(
           'damage',
           'Damage',
-          w.map((x) => x.damage.type),
-        ),
+          w.map(x => x.damage.type)
+        )
       ]
     }
     case 'armor':
@@ -89,26 +89,26 @@ export function facetsFor(collection: CollectionName): Facet[] {
         {
           key: 'class',
           label: 'Class',
-          values: all('classes').map((c) => ({ value: c.slug, label: c.name })),
+          values: all('classes').map(c => ({ value: c.slug, label: c.name }))
         },
         facetOf(
           'domain',
           'Domain',
-          cards.map((c) => c.domain),
+          cards.map(c => c.domain)
         ),
         {
           key: 'level',
           label: 'Level',
           values: Array.from({ length: 10 }, (_, i) => ({
             value: String(i + 1),
-            label: String(i + 1),
-          })),
+            label: String(i + 1)
+          }))
         },
         facetOf(
           'type',
           'Type',
-          cards.map((c) => c.type),
-        ),
+          cards.map(c => c.type)
+        )
       ]
     }
     default:
@@ -119,8 +119,8 @@ export function facetsFor(collection: CollectionName): Facet[] {
 /** The classes whose domains hold a domain: a card is in those classes' decks. */
 export function classesOfDomain(domain: string): string[] {
   return all('classes')
-    .filter((c) => c.domains.includes(domain))
-    .map((c) => c.slug)
+    .filter(c => c.domains.includes(domain))
+    .map(c => c.slug)
 }
 
 /** A row's `data-f`. Entities of collections without chips carry none. */
@@ -137,7 +137,7 @@ export function tokensFor<C extends CollectionName>(collection: C, entity: Entit
       `trait:${w.trait}`,
       `range:${tokenOf(w.range)}`,
       `burden:${tokenOf(w.burden)}`,
-      `damage:${tokenOf(w.damage.type)}`,
+      `damage:${tokenOf(w.damage.type)}`
     )
   }
   if (collection === 'domain-cards') {
@@ -146,7 +146,7 @@ export function tokensFor<C extends CollectionName>(collection: C, entity: Entit
       `domain:${c.domain}`,
       `level:${c.level}`,
       `type:${c.type}`,
-      ...classesOfDomain(c.domain).map((k) => `class:${k}`),
+      ...classesOfDomain(c.domain).map(k => `class:${k}`)
     )
   }
   return t.join(' ')
@@ -171,7 +171,7 @@ export const COMPARABLE = [
   'items',
   'consumables',
   'adversaries',
-  'environments',
+  'environments'
 ] as const
 export type Comparable = (typeof COMPARABLE)[number]
 export const isComparable = (c: CollectionName): c is Comparable =>
@@ -183,26 +183,26 @@ const dash = (v: unknown) => (v === null || v === undefined || v === '' ? '—' 
 const dmg = (t: string) => (t === 'physical' ? 'phy' : t === 'magic' ? 'mag' : 'phy/mag')
 const feature = (f?: { name: string; text: string } | null) =>
   f ? `${f.name}: ${plain(f.text)}` : '—'
-const names = (fs: { name: string }[]) => (fs.length ? fs.map((f) => f.name).join('\n') : '—')
+const names = (fs: { name: string }[]) => (fs.length ? fs.map(f => f.name).join('\n') : '—')
 const features = (fs: { name: string; text: string }[]) =>
   fs.length
-    ? fs.map((f) => (f.name ? `${f.name}: ${plain(f.text)}` : plain(f.text))).join('\n\n')
+    ? fs.map(f => (f.name ? `${f.name}: ${plain(f.text)}` : plain(f.text))).join('\n\n')
     : '—'
 const firstPara = (s: string) => plain(s.split(/\n\s*\n/)[0] ?? '').trim()
 const heritage = {
   rows: ['Description', 'Features'],
   cells: (h: { description: string; features: { name: string; text: string }[] }) => [
     firstPara(h.description),
-    features(h.features),
-  ],
+    features(h.features)
+  ]
 }
 const loot = {
   rows: ['Table', 'd60', 'Effect'],
   cells: (x: Entity<'items'>) => [
     x.coreSet ? 'Core Set' : 'Additional',
     String(x.roll),
-    plain(x.text),
-  ],
+    plain(x.text)
+  ]
 }
 
 const SPECS: { [C in Comparable]: { rows: string[]; cells: (e: Entity<C>) => string[] } } = {
@@ -214,51 +214,45 @@ const SPECS: { [C in Comparable]: { rows: string[]; cells: (e: Entity<C>) => str
       'Class Items',
       'Hope Feature',
       'Class Features',
-      'Subclasses',
+      'Subclasses'
     ],
-    cells: (c) => [
+    cells: c => [
       c.domains.map(cap).join(' & '),
       String(c.startingEvasion),
       String(c.startingHitPoints),
       c.classItems,
       feature(c.hopeFeature),
       names(c.classFeatures),
-      c.subclasses.map((s) => all('subclasses').find((x) => x.slug === s)?.name ?? s).join('\n'),
-    ],
+      c.subclasses.map(s => all('subclasses').find(x => x.slug === s)?.name ?? s).join('\n')
+    ]
   },
   subclasses: {
     rows: ['Class', 'Spellcast', 'Foundation', 'Specialization', 'Mastery'],
-    cells: (s) => [
-      all('classes').find((c) => c.slug === s.class)?.name ?? s.class,
+    cells: s => [
+      all('classes').find(c => c.slug === s.class)?.name ?? s.class,
       s.spellcastTrait ? cap(s.spellcastTrait) : '—',
       names(s.foundation),
       names(s.specialization),
-      names(s.mastery),
-    ],
+      names(s.mastery)
+    ]
   },
   ancestries: heritage,
   communities: heritage,
   transformations: heritage,
   domains: {
     rows: ['Description', 'Classes', 'Cards'],
-    cells: (d) => [
+    cells: d => [
       firstPara(d.description),
       all('classes')
-        .filter((c) => c.domains.includes(d.slug))
-        .map((c) => c.name)
+        .filter(c => c.domains.includes(d.slug))
+        .map(c => c.name)
         .join('\n'),
-      String(all('domain-cards').filter((c) => c.domain === d.slug).length),
-    ],
+      String(all('domain-cards').filter(c => c.domain === d.slug).length)
+    ]
   },
   'domain-cards': {
     rows: ['Domain', 'Level', 'Type', 'Recall', 'Text'],
-    cells: (c) => [
-      cap(c.domain),
-      String(c.level),
-      cap(c.type),
-      String(c.recallCost),
-      plain(c.text),
-    ],
+    cells: c => [cap(c.domain), String(c.level), cap(c.type), String(c.recallCost), plain(c.text)]
   },
   items: loot,
   consumables: loot,
@@ -273,9 +267,9 @@ const SPECS: { [C in Comparable]: { rows: string[]; cells: (e: Entity<C>) => str
       'Attack',
       'Experience',
       'Motives & Tactics',
-      'Features',
+      'Features'
     ],
-    cells: (a) => [
+    cells: a => [
       String(a.tier),
       a.hordeHp ? `${a.type} (${a.hordeHp}/HP)` : a.type,
       String(a.difficulty),
@@ -285,53 +279,53 @@ const SPECS: { [C in Comparable]: { rows: string[]; cells: (e: Entity<C>) => str
       `${a.attack.modifier} ${a.attack.name}\n${a.attack.range} · ${a.attack.damage} ${a.attack.direct ? 'direct ' : ''}${dmg(a.attack.damageType)}`,
       a.experiences?.length ? a.experiences.join('\n') : '—',
       a.motives,
-      names(a.features),
-    ],
+      names(a.features)
+    ]
   },
   environments: {
     rows: ['Tier', 'Type', 'Difficulty', 'Impulses', 'Potential Adversaries', 'Features'],
-    cells: (e) => [
+    cells: e => [
       String(e.tier),
       e.type,
       String(e.difficulty),
       e.impulses,
       dash(e.potentialAdversaries),
-      names(e.features),
-    ],
+      names(e.features)
+    ]
   },
   weapons: {
     rows: ['Slot', 'Tier', 'Trait', 'Range', 'Damage', 'Burden', 'Feature'],
-    cells: (w) => [
+    cells: w => [
       cap(w.slot),
       String(w.tier),
       cap(w.trait),
       w.range,
       `${w.damage.dice} ${dmg(w.damage.type)}`,
       w.burden,
-      feature(w.feature),
-    ],
+      feature(w.feature)
+    ]
   },
   armor: {
     rows: ['Tier', 'Thresholds', 'Armor Score', 'Feature'],
-    cells: (a) => [
+    cells: a => [
       String(a.tier),
       `${a.thresholds.major}/${a.thresholds.severe}`,
       String(a.baseScore),
-      feature(a.feature),
-    ],
+      feature(a.feature)
+    ]
   },
   beastforms: {
     rows: ['Tier', 'Examples', 'Trait', 'Evasion', 'Attack', 'Advantages', 'Features'],
-    cells: (b) => [
+    cells: b => [
       String(b.tier),
       b.examples,
       b.traitBonus ? `${cap(b.traitBonus.trait)} +${b.traitBonus.bonus}` : '—',
       b.evasionBonus ? `+${b.evasionBonus}` : '—',
       b.attack ? `${b.attack.range} · ${b.attack.damage} ${dmg(b.attack.damageType)}` : '—',
       b.advantages?.length ? b.advantages.map(cap).join(', ') : '—',
-      names(b.features),
-    ],
-  },
+      names(b.features)
+    ]
+  }
 }
 
 /** Everything the compare dialog shows for a collection, keyed by slug. */
@@ -340,10 +334,10 @@ export function compareTable<C extends Comparable>(collection: C): CompareTable 
   return {
     rows: spec.rows,
     items: Object.fromEntries(
-      all(collection).map((e) => [
+      all(collection).map(e => [
         e.slug,
-        { name: e.name, href: ref(collection, e.slug), cells: spec.cells(e) },
-      ]),
-    ),
+        { name: e.name, href: ref(collection, e.slug), cells: spec.cells(e) }
+      ])
+    )
   }
 }

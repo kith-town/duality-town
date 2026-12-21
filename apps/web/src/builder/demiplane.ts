@@ -33,7 +33,7 @@ import {
   tierOf,
   UNARMED,
   UNARMORED,
-  upgrade,
+  upgrade
 } from './character'
 import {
   ANCESTRIES,
@@ -46,7 +46,7 @@ import {
   find,
   ITEMS,
   SUBCLASSES,
-  WEAPONS,
+  WEAPONS
 } from './data'
 import { applyLevelUp, levelUpProblems } from './leveling'
 
@@ -71,7 +71,7 @@ export const norm = (s: string) =>
 
 function byName<T extends { name: string }>(list: T[], name: string): T | undefined {
   const n = norm(name)
-  return n ? list.find((x) => norm(x.name) === n) : undefined
+  return n ? list.find(x => norm(x.name) === n) : undefined
 }
 
 const text = (f: PdfFields, key: string) => {
@@ -81,7 +81,7 @@ const text = (f: PdfFields, key: string) => {
 const ticked = (f: PdfFields, key: string) => f[key] === true
 /** How many of `prefix.0`, `prefix.1`… are ticked (any depth: `armor_slot.0.2`). */
 const tally = (f: PdfFields, prefix: string) =>
-  Object.keys(f).filter((k) => k.startsWith(`${prefix}.`) && f[k] === true).length
+  Object.keys(f).filter(k => k.startsWith(`${prefix}.`) && f[k] === true).length
 const int = (f: PdfFields, key: string) => {
   const n = Number.parseInt(text(f, key).replace(/[−–]/g, '-'), 10)
   return Number.isFinite(n) ? n : null
@@ -99,11 +99,11 @@ function spreads(): number[][] {
     })
   }
   walk([...TRAIT_POOL], [])
-  return [...out].map((s) => s.split(',').map(Number))
+  return [...out].map(s => s.split(',').map(Number))
 }
 
 /** How many Experiences a character has at a level: two, then one per tier achievement. */
-const experiencesAt = (level: number) => 2 + [2, 5, 8].filter((l) => l <= level).length
+const experiencesAt = (level: number) => 2 + [2, 5, 8].filter(l => l <= level).length
 
 /** The most a trait can be raised by a level: once in each tier past the first. */
 const raisesBy = (level: number) => tierOf(level) - 1
@@ -151,7 +151,7 @@ function schedule(level: number, need: Need, marked: Trait[] | null): Plan | nul
       'hp',
       'stress',
       'experiences',
-      'traits',
+      'traits'
     ]
     for (const kind of kinds) {
       const def = ADVANCEMENTS[kind]
@@ -160,12 +160,12 @@ function schedule(level: number, need: Need, marked: Trait[] | null): Plan | nul
         if (kind === 'subclass' && used[`${t}:multiclass`]) continue
         if (kind === 'multiclass' && used[`${t}:subclass`]) continue
         if (kind === 'traits') {
-          if (Object.values(left.traits).every((n) => n === 0)) break
+          if (Object.values(left.traits).every(n => n === 0)) break
           const open = TRAITS.filter(
-            (x) =>
+            x =>
               left.traits[x] > 0 &&
               !raisedIn[tier]?.has(x) &&
-              (tier !== last || !marked || marked.includes(x)),
+              (tier !== last || !marked || marked.includes(x))
           )
           for (let i = 0; i < open.length; i++)
             for (let j = i + 1; j < open.length; j++)
@@ -201,11 +201,11 @@ function schedule(level: number, need: Need, marked: Trait[] | null): Plan | nul
   }
 
   const done = () =>
-    Object.values(left.traits).every((n) => n === 0) &&
-    left.experiences.every((n) => n === 0) &&
+    Object.values(left.traits).every(n => n === 0) &&
+    left.experiences.every(n => n === 0) &&
     (
       ['hp', 'stress', 'evasion', 'card', 'subclass', 'proficiency', 'multiclass', 'combo'] as const
-    ).every((k) => left[k] === 0) &&
+    ).every(k => left[k] === 0) &&
     (!marked || last < 2 || [...(raisedIn[last] ?? [])].sort().join() === [...marked].sort().join())
 
   const keyOf = (a: Advancement) =>
@@ -229,7 +229,7 @@ function schedule(level: number, need: Need, marked: Trait[] | null): Plan | nul
       // The second pick is chosen after the first, so its slots and traits see it. A pair
       // is tried in one order only: the other order reaches the same place.
       const seconds = options(lvl).filter(
-        (b) => ADVANCEMENTS[b.kind].cost === 1 && keyOf(b) >= keyOf(a),
+        b => ADVANCEMENTS[b.kind].cost === 1 && keyOf(b) >= keyOf(a)
       )
       for (const b of seconds) {
         take(b, lvl, 1)
@@ -254,7 +254,7 @@ function placeCards(
   cards: DomainCard[],
   slots: { level: number; cap: number; multiDomain: string | null }[],
   domains: string[],
-  vaulted: string[],
+  vaulted: string[]
 ): (DomainCard | null)[] {
   const fits = (k: DomainCard, s: (typeof slots)[number]) =>
     (domains.includes(k.domain) && k.level <= s.cap) ||
@@ -279,7 +279,7 @@ function placeCards(
     (k && vaulted.includes(k.slug) ? 100 : 0) - (k?.level ?? 0)
   const order = cards.map((_, i) => i).sort((a, b) => rank(cards[a]) - rank(cards[b]))
   for (const ci of order) tryCard(ci, new Set())
-  return owner.map((ci) => (ci === null ? null : (cards[ci] ?? null)))
+  return owner.map(ci => (ci === null ? null : (cards[ci] ?? null)))
 }
 
 const TIER_TOP = [1, 1, 4, 7, 10]
@@ -287,7 +287,7 @@ const TIER_TOP = [1, 1, 4, 7, 10]
 /** How many of the class's starting cards the sheet holds: level 1 cards of its domains. */
 const startHeld = (c: Character, cards: DomainCard[]) => {
   const cls = find.class(c.class)
-  const firsts = cards.filter((k) => k.level === 1 && cls?.domains.includes(k.domain)).length
+  const firsts = cards.filter(k => k.level === 1 && cls?.domains.includes(k.domain)).length
   return Math.min(startCards(c), firsts)
 }
 /** Level up's problems that only say a card is still to pick. */
@@ -297,7 +297,7 @@ const OPEN_CARD = ['Pick this level’s domain card', 'Pick your additional doma
 export function fromDemiplane(f: PdfFields, id: string): DemiplaneImport {
   if (!('heritage' in f) || !('domain_card_name.0.0' in f) || !('hope_feature' in f))
     throw new DemiplaneError(
-      'This PDF is not a Daggerheart character sheet exported from Demiplane.',
+      'This PDF is not a Daggerheart character sheet exported from Demiplane.'
     )
   const notes: string[] = []
   const miss = (what: string, name: string) =>
@@ -321,9 +321,9 @@ export function fromDemiplane(f: PdfFields, id: string): DemiplaneImport {
   const f1 = featureName(text(f, 'ancestry_feature_1'))
   const f2 = featureName(text(f, 'ancestry_feature_2'))
   const first =
-    ANCESTRIES.find((a) => norm(a.features[0]?.name ?? '') === norm(f1)) ??
+    ANCESTRIES.find(a => norm(a.features[0]?.name ?? '') === norm(f1)) ??
     byName(ANCESTRIES, text(f, 'ancestry_name'))
-  const second = ANCESTRIES.find((a) => norm(a.features[1]?.name ?? '') === norm(f2))
+  const second = ANCESTRIES.find(a => norm(a.features[1]?.name ?? '') === norm(f2))
   const ancestryName = text(f, 'ancestry_name')
   if (first) {
     c.ancestry = first.slug
@@ -334,7 +334,7 @@ export function fromDemiplane(f: PdfFields, id: string): DemiplaneImport {
       notes.push(
         c.ancestry2 && second
           ? `${ancestryName} isn’t in the SRD. Its features are ${first.name}’s ${first.features[0]?.name} and ${second.name}’s ${second.features[1]?.name}, so here ${who} has a mixed ancestry of the two.`
-          : `${ancestryName} isn’t in the SRD. Its features are ${first.name}’s, so here ${who} is ${an(first.name)}.`,
+          : `${ancestryName} isn’t in the SRD. Its features are ${first.name}’s, so here ${who} is ${an(first.name)}.`
       )
     }
   } else if (ancestryName) miss('The ancestry', ancestryName)
@@ -352,7 +352,7 @@ export function fromDemiplane(f: PdfFields, id: string): DemiplaneImport {
   }
   // A Brawler fighting barehanded: Demiplane names the weapon "Brawler’s Strike".
   const barehanded = ['brawlersstrike', 'unarmed', 'unarmedstrike'].includes(
-    norm(text(f, 'primary_weapon_name')),
+    norm(text(f, 'primary_weapon_name'))
   )
   c.primary =
     barehanded && cls?.slug === 'brawler'
@@ -367,7 +367,7 @@ export function fromDemiplane(f: PdfFields, id: string): DemiplaneImport {
   // Inventory: one comma-separated line. Starting items the site knows are matched to them.
   const carried = text(f, 'inventory')
     .split(',')
-    .map((s) => s.trim())
+    .map(s => s.trim())
     .filter(Boolean)
   const classItemNames = cls?.classItems.split(' or ').map(norm) ?? []
   const STARTING = ['atorch', '50feetofrope', 'basicsupplies']
@@ -382,7 +382,7 @@ export function fromDemiplane(f: PdfFields, id: string): DemiplaneImport {
     else extra.push(item(thing, srdNote(thing)))
   }
   // Weapons carried in the inventory: the site keeps them as items, with their line as a note.
-  for (const key of Object.keys(f).filter((k) => k.startsWith('inventory_weapon_name.'))) {
+  for (const key of Object.keys(f).filter(k => k.startsWith('inventory_weapon_name.'))) {
     const name = text(f, key)
     if (!name) continue
     const i = key.split('.')[1]
@@ -390,11 +390,11 @@ export function fromDemiplane(f: PdfFields, id: string): DemiplaneImport {
       [
         text(f, `inventory_weapon_trait.${i}`),
         text(f, `inventory_weapon_damage.${i}`),
-        text(f, `inventory_weapon_feature.${i}`),
+        text(f, `inventory_weapon_feature.${i}`)
       ]
-        .filter((s) => s && s !== '-')
+        .filter(s => s && s !== '-')
         .join(', ') || srdNote(name)
-    const held = extra.find((x) => norm(x.name) === norm(name))
+    const held = extra.find(x => norm(x.name) === norm(name))
     if (held) Object.assign(held, item(held.name, line, held.qty))
     else extra.push(item(name, line))
   }
@@ -411,7 +411,7 @@ export function fromDemiplane(f: PdfFields, id: string): DemiplaneImport {
   // Domain cards, with whether each sits in the vault.
   const cards: DomainCard[] = []
   const vault: string[] = []
-  for (const key of Object.keys(f).filter((k) => k.startsWith('domain_card_name.'))) {
+  for (const key of Object.keys(f).filter(k => k.startsWith('domain_card_name.'))) {
     const name = text(f, key)
     if (!name) continue
     const k = byName(DOMAIN_CARDS, name)
@@ -434,8 +434,8 @@ export function fromDemiplane(f: PdfFields, id: string): DemiplaneImport {
     const asked = Array.from({ length: 6 }, (_, i) => ({
       slot: i,
       q: text(f, `${kind}_q_${i + 1}`),
-      a: text(f, `${kind}_a_${i + 1}`),
-    })).filter((x) => x.a)
+      a: text(f, `${kind}_a_${i + 1}`)
+    })).filter(x => x.a)
     const taken = new Set<number>()
     const place = (x: (typeof asked)[number], at: number) => {
       answers[at] = x.a
@@ -443,20 +443,20 @@ export function fromDemiplane(f: PdfFields, id: string): DemiplaneImport {
       asked.splice(asked.indexOf(x), 1)
     }
     for (const x of [...asked]) {
-      const at = questions.findIndex((q) => norm(q) === norm(x.q))
+      const at = questions.findIndex(q => norm(q) === norm(x.q))
       if (at >= 0 && !taken.has(at)) place(x, at)
     }
     for (const x of [...asked]) {
       const best = questions
         .map((q, at) => ({ at, score: likeness(q, x.q) }))
-        .filter((m) => !taken.has(m.at) && m.score >= 0.5)
+        .filter(m => !taken.has(m.at) && m.score >= 0.5)
         .sort((a, b) => b.score - a.score)[0]
       if (best) place(x, best.at)
     }
     for (const x of [...asked])
       if (x.slot < questions.length && !taken.has(x.slot)) place(x, x.slot)
     for (const x of asked) stray.push(x.q ? `${x.q}\n${x.a}` : x.a)
-    return { answers: Array.from(answers, (a) => a ?? ''), stray }
+    return { answers: Array.from(answers, a => a ?? ''), stray }
   }
   const bg = story('background', cls?.backgroundQuestions ?? [])
   const cn = story('connection', cls?.connections ?? [])
@@ -467,7 +467,7 @@ export function fromDemiplane(f: PdfFields, id: string): DemiplaneImport {
     ['details_eyes', 'Eyes like'],
     ['details_body', 'Body that’s'],
     ['details_color', 'The color of'],
-    ['details_attitude', 'Attitude like'],
+    ['details_attitude', 'Attitude like']
   ]
   const details = DETAILS.flatMap(([k, label]) => (text(f, k) ? [`${label}: ${text(f, k)}`] : []))
   c.play.notes = [details.join('\n'), ...bg.stray, ...cn.stray, text(f, 'notes')]
@@ -481,18 +481,18 @@ export function fromDemiplane(f: PdfFields, id: string): DemiplaneImport {
   c.play.gold = {
     handfuls: tally(f, 'gold_handful'),
     bags: tally(f, 'gold_bag'),
-    chest: ticked(f, 'gold_chest') ? 1 : tally(f, 'gold_chest'),
+    chest: ticked(f, 'gold_chest') ? 1 : tally(f, 'gold_chest')
   }
   c.play.inventory = extra
 
   // Levels.
   c.play.vault = vault
   const level = Math.min(MAX_LEVEL, Math.max(1, int(f, 'level') ?? 1))
-  const traitsNow = Object.fromEntries(TRAITS.map((t) => [t, int(f, t)])) as Record<
+  const traitsNow = Object.fromEntries(TRAITS.map(t => [t, int(f, t)])) as Record<
     Trait,
     number | null
   >
-  const markedNow = TRAITS.filter((t) => ticked(f, `${t}_marked`))
+  const markedNow = TRAITS.filter(t => ticked(f, `${t}_marked`))
   const args = { level, traitsNow, markedNow, exps, cards, f, notes }
   const built = cls
     ? (rebuild(c, { ...args, exact: true }) ??
@@ -503,24 +503,21 @@ export function fromDemiplane(f: PdfFields, id: string): DemiplaneImport {
   else {
     if (level > 1 && cls)
       notes.push(
-        `The sheet’s numbers don’t add up to a level ${level} ${cls.name} by the SRD’s rules, so this is the level 1 build. Take levels 2 to ${level} with Level up.`,
+        `The sheet’s numbers don’t add up to a level ${level} ${cls.name} by the SRD’s rules, so this is the level 1 build. Take levels 2 to ${level} with Level up.`
       )
     c.traits = levelOneTraits(traitsNow, markedNow, level)
-    if (c.traits.agility === null && Object.values(traitsNow).some((v) => v !== null))
+    if (c.traits.agility === null && Object.values(traitsNow).some(v => v !== null))
       notes.push('The traits don’t fit the starting spread, so assign them again.')
-    const starters = cards.filter((k) => k.level === 1 && cls?.domains.includes(k.domain))
-    c.cards = starters.slice(0, startCards(c)).map((k) => k.slug)
-    const left = cards.filter((k) => !c.cards.includes(k.slug))
+    const starters = cards.filter(k => k.level === 1 && cls?.domains.includes(k.domain))
+    c.cards = starters.slice(0, startCards(c)).map(k => k.slug)
+    const left = cards.filter(k => !c.cards.includes(k.slug))
     if (left.length)
-      notes.push(`Not placed: ${left.map((k) => k.name).join(', ')}. Take them as you level up.`)
+      notes.push(`Not placed: ${left.map(k => k.name).join(', ')}. Take them as you level up.`)
     for (const e of exps.slice(2))
       notes.push(`The Experience “${e.name}” comes with level 2 or later.`)
   }
-  c.play.vault = vault.filter((s) =>
-    [
-      ...c.cards,
-      ...c.levels.flatMap((l) => [l.card, ...l.advancements.map((a) => a.card)]),
-    ].includes(s),
+  c.play.vault = vault.filter(s =>
+    [...c.cards, ...c.levels.flatMap(l => [l.card, ...l.advancements.map(a => a.card)])].includes(s)
   )
 
   if (c.potion === null) notes.push('No starting potion was found: choose one in Gear.')
@@ -541,17 +538,17 @@ export function fromDemiplane(f: PdfFields, id: string): DemiplaneImport {
  */
 function homebrewBonus(
   c: Character,
-  args: Omit<Parameters<typeof rebuild>[1], 'exact'>,
+  args: Omit<Parameters<typeof rebuild>[1], 'exact'>
 ): Character | null {
   if (itemBonuses(c).length) return null
   // Not SRD gear, and not a feature's own item (Wanderborne's Nomadic Pack).
   const features = new Set(
-    [...COMMUNITIES, ...ANCESTRIES, ...CLASSES].flatMap((x) =>
-      'features' in x ? (x.features as { name: string }[]).map((y) => norm(y.name)) : [],
-    ),
+    [...COMMUNITIES, ...ANCESTRIES, ...CLASSES].flatMap(x =>
+      'features' in x ? (x.features as { name: string }[]).map(y => norm(y.name)) : []
+    )
   )
   const odd = c.play.inventory.filter(
-    (x) => !x.note && !srdNote(x.name) && !features.has(norm(x.name)),
+    x => !x.note && !srdNote(x.name) && !features.has(norm(x.name))
   )
   if (!odd.length) return null
   for (const t of TRAITS) {
@@ -563,8 +560,8 @@ function homebrewBonus(
       ...c,
       play: {
         ...c.play,
-        inventory: c.play.inventory.map((x) => (x === odd[0] ? { ...x, note: bonus } : x)),
-      },
+        inventory: c.play.inventory.map(x => (x === odd[0] ? { ...x, note: bonus } : x))
+      }
     }
     const notes: string[] = []
     const built = rebuild(trial, { ...args, notes, exact: true })
@@ -573,12 +570,12 @@ function homebrewBonus(
     if (odd.length === 1) {
       args.notes.push(
         ...notes,
-        `${label} ${sign(now)} is ${label} ${sign(now - 1)} from the build plus ${odd[0]?.name} in Inventory. It isn’t an SRD item, so its +1 is read as your GM’s own item from its note: delete the note if it gives no bonus.`,
+        `${label} ${sign(now)} is ${label} ${sign(now - 1)} from the build plus ${odd[0]?.name} in Inventory. It isn’t an SRD item, so its +1 is read as your GM’s own item from its note: delete the note if it gives no bonus.`
       )
       return built
     }
     args.notes.push(
-      `${label} ${sign(now)} fits the SRD’s level-up rules only with a lasting +1 from an item. If one of ${odd.map((x) => x.name).join(', ')} is your GM’s item that gives it, write “${bonus}” in its note in Inventory.`,
+      `${label} ${sign(now)} fits the SRD’s level-up rules only with a lasting +1 from an item. If one of ${odd.map(x => x.name).join(', ')} is your GM’s item that gives it, write “${bonus}” in its note in Inventory.`
     )
     return null
   }
@@ -589,12 +586,12 @@ function homebrewBonus(
 function levelOneTraits(
   now: Record<Trait, number | null>,
   marked: Trait[],
-  level: number,
+  level: number
 ): Character['traits'] {
-  const empty = Object.fromEntries(TRAITS.map((t) => [t, null])) as Character['traits']
-  if (TRAITS.some((t) => now[t] === null)) return empty
+  const empty = Object.fromEntries(TRAITS.map(t => [t, null])) as Character['traits']
+  if (TRAITS.some(t => now[t] === null)) return empty
   if (level === 1) {
-    const spread = TRAITS.map((t) => now[t] as number)
+    const spread = TRAITS.map(t => now[t] as number)
     const ok = [...spread].sort().join() === [...TRAIT_POOL].sort().join()
     return ok ? (now as Character['traits']) : empty
   }
@@ -602,7 +599,7 @@ function levelOneTraits(
     const r = TRAITS.map((t, i) => (now[t] as number) - (s[i] as number))
     if (
       r.every(
-        (n, i) => n >= 0 && n <= raisesBy(level) && (!marked.includes(TRAITS[i] as Trait) || n > 0),
+        (n, i) => n >= 0 && n <= raisesBy(level) && (!marked.includes(TRAITS[i] as Trait) || n > 0)
       )
     )
       return Object.fromEntries(TRAITS.map((t, i) => [t, s[i]])) as Character['traits']
@@ -642,7 +639,7 @@ function rebuild(
     cards,
     f,
     notes,
-    exact,
+    exact
   }: {
     level: number
     traitsNow: Record<Trait, number | null>
@@ -652,9 +649,9 @@ function rebuild(
     f: PdfFields
     notes: string[]
     exact: boolean
-  },
+  }
 ): Character | null {
-  if (TRAITS.some((t) => traitsNow[t] === null)) return null
+  if (TRAITS.some(t => traitsNow[t] === null)) return null
   const cls = find.class(base.class)
   if (!cls) return null
   if (exps.length < experiencesAt(level)) return null
@@ -665,9 +662,9 @@ function rebuild(
   const multiCls = multiSub ? find.class(multiSub.class) : undefined
   const multiDomain = multiCls
     ? ((multiCls.domains as string[]).find(
-        (d) => !cls.domains.includes(d) && cards.some((k) => k.domain === d),
+        d => !cls.domains.includes(d) && cards.some(k => k.domain === d)
       ) ??
-      (multiCls.domains as string[]).find((d) => !cls.domains.includes(d)) ??
+      (multiCls.domains as string[]).find(d => !cls.domains.includes(d)) ??
       null)
     : null
 
@@ -675,14 +672,14 @@ function rebuild(
   const empty: LevelUp[] = Array.from({ length: level - 1 }, (_, i) => ({
     ...(isAchievementLevel(i + 2) ? { experience: exps[[2, 5, 8].indexOf(i + 2) + 2]?.name } : {}),
     advancements: [],
-    card: null,
+    card: null
   }))
   const shell: Character = { ...base, levels: empty }
   // Clank's Purposeful Design: +1 to one starting Experience, read off whichever is odd.
   const clank = derive({
     ...shell,
-    traits: traitsNow as Character['traits'],
-  }).ancestryFeatures.some((x) => x.name === 'Purposeful Design')
+    traits: traitsNow as Character['traits']
+  }).ancestryFeatures.some(x => x.name === 'Purposeful Design')
   const usedExps = exps.slice(0, experiencesAt(level))
   let boosted: number | null = null
   if (clank) {
@@ -693,24 +690,24 @@ function rebuild(
   const d0 = derive({
     ...shell,
     boostedExperience: boosted,
-    traits: traitsNow as Character['traits'],
+    traits: traitsNow as Character['traits']
   })
   // The sheet's traits include what armor and weapons add; the build holds them without.
   const gear = Object.fromEntries(
-    TRAITS.map((t) => [
+    TRAITS.map(t => [
       t,
       (d0.traits[t]?.parts ?? [])
-        .filter((p) => p.label !== 'assigned' && p.label !== 'advancements')
-        .reduce((n, p) => n + p.value, 0),
-    ]),
+        .filter(p => p.label !== 'assigned' && p.label !== 'advancements')
+        .reduce((n, p) => n + p.value, 0)
+    ])
   ) as Record<Trait, number>
-  const target = TRAITS.map((t) => (traitsNow[t] as number) - gear[t])
+  const target = TRAITS.map(t => (traitsNow[t] as number) - gear[t])
 
   const stages = [ticked(f, 'subclass_specialization_1'), ticked(f, 'subclass_mastery_1')].filter(
-    Boolean,
+    Boolean
   ).length
   const need: Need = {
-    traits: Object.fromEntries(TRAITS.map((t) => [t, 0])) as Record<Trait, number>,
+    traits: Object.fromEntries(TRAITS.map(t => [t, 0])) as Record<Trait, number>,
     experiences: usedExps.map((e, i) => e.value - 2 - (boosted === i ? 1 : 0)),
     hp: (int(f, 'hp_max') ?? d0.hp?.value ?? 0) - (d0.hp?.value ?? 0),
     stress: (int(f, 'stress_max') ?? d0.stress.value) - d0.stress.value,
@@ -721,7 +718,7 @@ function rebuild(
     // Demiplane may tick fewer Proficiency dots than the level gives; only more counts.
     proficiency: Math.max(0, tally(f, 'proficiency') - d0.proficiency),
     multiclass: multiSub ? 1 : 0,
-    combo: 0,
+    combo: 0
   }
   const budget = 2 * (level - 1)
   const cost = (n: Need) =>
@@ -735,15 +732,15 @@ function rebuild(
     2 * n.proficiency +
     2 * n.multiclass
   if (exact) {
-    if ((['hp', 'stress', 'evasion', 'card'] as const).some((k) => need[k] < 0)) return null
-    if (need.experiences.some((n) => n < 0)) return null
+    if ((['hp', 'stress', 'evasion', 'card'] as const).some(k => need[k] < 0)) return null
+    if (need.experiences.some(n => n < 0)) return null
     if (!Number.isInteger(cost(need)) || cost(need) > budget) return null
   } else {
     // The closest legal build: each count inside what the tier lists hold, Experiences in
     // pairs, and the whole inside the level's picks, dropping the least telling first.
     for (const k of ['hp', 'stress', 'evasion', 'card', 'subclass', 'proficiency'] as const)
       need[k] = Math.max(0, Math.min(need[k], slotsBy(k, level)))
-    need.experiences = need.experiences.map((n) => Math.max(0, Math.min(n, tierOf(level) - 1)))
+    need.experiences = need.experiences.map(n => Math.max(0, Math.min(n, tierOf(level) - 1)))
     const sum = () => need.experiences.reduce((a, e) => a + e, 0)
     while (sum() > 2 * slotsBy('experiences', level) || sum() % 2) {
       const i = need.experiences.indexOf(Math.max(...need.experiences))
@@ -787,13 +784,13 @@ function rebuild(
       const picks = spare - combo - extra
       if (picks > 3 * (tierOf(level) - 1)) continue
       for (const raises of raiseVectors(picks, raisesBy(level))) {
-        if (exact && marked?.some((t) => (raises[TRAITS.indexOf(t)] ?? 0) === 0)) continue
+        if (exact && marked?.some(t => (raises[TRAITS.indexOf(t)] ?? 0) === 0)) continue
         for (const spread of all) {
           let miss = 0
           for (let i = 0; i < TRAITS.length; i++)
             miss += Math.abs((target[i] ?? 0) - (spread[i] ?? 0) - (raises[i] ?? 0))
           if (exact && miss > 0) continue
-          const unmarked = marked?.some((t) => (raises[TRAITS.indexOf(t)] ?? 0) === 0) ? 1 : 0
+          const unmarked = marked?.some(t => (raises[TRAITS.indexOf(t)] ?? 0) === 0) ? 1 : 0
           const rank = 2 * (miss + extra) + unmarked
           const bucket = buckets[rank] ?? []
           buckets[rank] = bucket
@@ -812,9 +809,9 @@ function rebuild(
         stress: need.stress + pad(t.extra).stress,
         evasion: need.evasion + pad(t.extra).evasion,
         combo: t.combo,
-        traits: Object.fromEntries(TRAITS.map((x, i) => [x, t.raises[i]])) as Record<Trait, number>,
+        traits: Object.fromEntries(TRAITS.map((x, i) => [x, t.raises[i]])) as Record<Trait, number>
       },
-      exact ? marked : null,
+      exact ? marked : null
     )
     if (!plan) continue
     const built = assemble(
@@ -827,24 +824,24 @@ function rebuild(
       multiDomain,
       exps,
       notes,
-      exact,
+      exact
     )
     if (!built) continue
     if (!exact)
       notes.push(
-        `Demiplane’s sheet doesn’t follow the SRD’s level-up rules to the point, so this is the closest level ${level} build they allow. Check the numbers listed here.`,
+        `Demiplane’s sheet doesn’t follow the SRD’s level-up rules to the point, so this is the closest level ${level} build they allow. Check the numbers listed here.`
       )
     if (t.combo && !exact)
       notes.push(
-        `The Combo Die is a d${4 + 2 * t.combo}: read from the advancements left over, so check it.`,
+        `The Combo Die is a d${4 + 2 * t.combo}: read from the advancements left over, so check it.`
       )
     if (extraExps.length)
       notes.push(
-        `More Experiences than level ${level} gives: ${extraExps.map((e) => e.name).join(', ')} left out.`,
+        `More Experiences than level ${level} gives: ${extraExps.map(e => e.name).join(', ')} left out.`
       )
-    if (multiSub && multiDomain && !cards.some((k) => k.domain === multiDomain))
+    if (multiSub && multiDomain && !cards.some(k => k.domain === multiDomain))
       notes.push(
-        `Multiclass domain “${multiDomain}” is a best guess: change it with Level up if it’s wrong.`,
+        `Multiclass domain “${multiDomain}” is a best guess: change it with Level up if it’s wrong.`
       )
     return built
   }
@@ -862,17 +859,17 @@ function assemble(
   multiDomain: string | null,
   exps: { name: string; value: number }[],
   notes: string[],
-  exact: boolean,
+  exact: boolean
 ): Character | null {
   const cls = find.class(base.class)
   if (!cls) return null
-  const multiAt = plan.find((p) => p.picks.some((a) => a.kind === 'multiclass'))?.level ?? 99
+  const multiAt = plan.find(p => p.picks.some(a => a.kind === 'multiclass'))?.level ?? 99
   const slots: { level: number; cap: number; multiDomain: string | null; at: string }[] =
     Array.from({ length: startCards(base) }, () => ({
       level: 1,
       cap: 1,
       multiDomain: null,
-      at: 'start',
+      at: 'start'
     }))
   for (const p of plan) {
     const md = p.level >= multiAt ? multiDomain : null
@@ -883,21 +880,21 @@ function assemble(
           level: p.level,
           cap: Math.min(p.level, TIER_TOP[a.tier] ?? MAX_LEVEL),
           multiDomain: md,
-          at: `adv:${p.level}:${i}`,
+          at: `adv:${p.level}:${i}`
         })
     })
   }
   const placed = placeCards(cards, slots, cls.domains as string[], base.play.vault)
-  const slotOf = (at: string) => placed[slots.findIndex((s) => s.at === at)]?.slug ?? null
-  const left = cards.filter((k) => !placed.includes(k))
+  const slotOf = (at: string) => placed[slots.findIndex(s => s.at === at)]?.slug ?? null
+  const left = cards.filter(k => !placed.includes(k))
   if (left.length && exact) return null
 
   let c: Character = {
     ...base,
     traits: Object.fromEntries(TRAITS.map((t, i) => [t, spread[i]])) as Character['traits'],
     boostedExperience: boosted,
-    cards: placed.slice(0, startCards(base)).flatMap((k) => (k ? [k.slug] : [])),
-    levels: [],
+    cards: placed.slice(0, startCards(base)).flatMap(k => (k ? [k.slug] : [])),
+    levels: []
   }
   for (const p of plan) {
     const draft: LevelUp = {
@@ -912,43 +909,43 @@ function assemble(
               multiclass: {
                 class: find.subclass(multiSub)?.class ?? null,
                 domain: multiDomain,
-                subclass: multiSub,
-              },
+                subclass: multiSub
+              }
             }
-          : {}),
+          : {})
       })),
-      card: slotOf(`level:${p.level}`),
+      card: slotOf(`level:${p.level}`)
     }
     // The closest build may have a level whose card the sheet does not hold: it stays open.
-    const problems = levelUpProblems(c, draft).filter((x) => exact || !OPEN_CARD.includes(x))
+    const problems = levelUpProblems(c, draft).filter(x => exact || !OPEN_CARD.includes(x))
     if (problems.length) return null
     c = levelUpProblems(c, draft).length
       ? { ...c, levels: [...c.levels, draft] }
       : applyLevelUp(c, draft)
   }
   const open = c.levels.flatMap((l, i) =>
-    [l.card, ...l.advancements.filter((a) => a.kind === 'card').map((a) => a.card)].some((k) => !k)
+    [l.card, ...l.advancements.filter(a => a.kind === 'card').map(a => a.card)].some(k => !k)
       ? [i + 2]
-      : [],
+      : []
   )
   if (open.length)
     notes.push(
-      `No card on the sheet fits level ${open.join(', ')}'s domain card: undo back to it and level up again to pick one.`,
+      `No card on the sheet fits level ${open.join(', ')}'s domain card: undo back to it and level up again to pick one.`
     )
   if (left.length)
     notes.push(
-      `Not placed: ${left.map((k) => k.name).join(', ')}. They don’t fit the levels the rules allow.`,
+      `Not placed: ${left.map(k => k.name).join(', ')}. They don’t fit the levels the rules allow.`
     )
   const missing = startCards(base) - c.cards.length
   if (missing > 0) {
-    const shown = c.cards.map((s) => find.card(s)?.name).filter(Boolean)
+    const shown = c.cards.map(s => find.card(s)?.name).filter(Boolean)
     notes.push(
-      `The sheet shows ${shown.length ? `only ${shown.length} level 1 card (${shown.join(', ')})` : 'no level 1 card'}, and a ${cls.name} starts with ${startCards(base)}, so ${missing === 1 ? 'a starting card is' : `${missing} starting cards are`} likely in Demiplane’s vault. Pick ${missing === 1 ? 'it' : 'them'} in Cards.`,
+      `The sheet shows ${shown.length ? `only ${shown.length} level 1 card (${shown.join(', ')})` : 'no level 1 card'}, and a ${cls.name} starts with ${startCards(base)}, so ${missing === 1 ? 'a starting card is' : `${missing} starting cards are`} likely in Demiplane’s vault. Pick ${missing === 1 ? 'it' : 'them'} in Cards.`
     )
   }
   if (plan.length)
     notes.push(
-      `Levels 2 to ${plan.length + 1} were worked back from the sheet. What each level took fits the rules; the order is a best reading.`,
+      `Levels 2 to ${plan.length + 1} were worked back from the sheet. What each level took fits the rules; the order is a best reading.`
     )
   return c
 }
@@ -964,7 +961,7 @@ export function likeness(a: string, b: string): number {
         .toLowerCase()
         .replace(/[^a-z\s]/g, '')
         .split(/\s+/)
-        .filter((w) => w.length >= 4),
+        .filter(w => w.length >= 4)
     )
   const x = words(a)
   const y = words(b)
@@ -987,7 +984,7 @@ export function srdNote(name: string): string {
       `${cap(w.trait)} ${w.range}`,
       `${w.damage.dice} ${cap(w.damage.type)}`,
       w.burden,
-      w.feature ? `${w.feature.name}: ${w.feature.text}` : '',
+      w.feature ? `${w.feature.name}: ${w.feature.text}` : ''
     ]
       .filter(Boolean)
       .join(', ')
@@ -996,7 +993,7 @@ export function srdNote(name: string): string {
     return [
       `Armor ${a.baseScore}`,
       `Thresholds ${a.thresholds.major}/${a.thresholds.severe}`,
-      a.feature ? `${a.feature.name}: ${a.feature.text}` : '',
+      a.feature ? `${a.feature.name}: ${a.feature.text}` : ''
     ]
       .filter(Boolean)
       .join(', ')
@@ -1020,18 +1017,18 @@ function check(c: Character, f: PdfFields, notes: string[]) {
     [
       text(f, 'inventory'),
       ...Object.keys(f)
-        .filter((k) => k.startsWith('inventory_'))
-        .map((k) => text(f, k)),
-    ].join(' '),
+        .filter(k => k.startsWith('inventory_'))
+        .map(k => text(f, k))
+    ].join(' ')
   )
   const say = (label: string, theirs: number, ours: number, why: string) =>
     notes.push(
-      `${label} ${label === 'Hit Points' ? 'are' : 'is'} ${ours} here; Demiplane’s sheet showed ${theirs}. ${why}`,
+      `${label} ${label === 'Hit Points' ? 'are' : 'is'} ${ours} here; Demiplane’s sheet showed ${theirs}. ${why}`
     )
   for (const [label, theirs, stat] of [
     ['Evasion', int(f, 'evasion'), d.evasion?.value],
     ['Hit Points', int(f, 'hp_max'), d.hp?.value],
-    ['Stress', int(f, 'stress_max'), d.stress.value],
+    ['Stress', int(f, 'stress_max'), d.stress.value]
   ] as const)
     if (theirs !== null && stat !== undefined && theirs !== stat)
       say(
@@ -1040,22 +1037,22 @@ function check(c: Character, f: PdfFields, notes: string[]) {
         stat,
         theirs > stat
           ? `The sheet has more than a level ${level} build can take: ${LEVEL_UP}, and its other numbers already use them.`
-          : `The sheet has fewer advancements than level ${level} gives: ${LEVEL_UP}, so the one left over went here.`,
+          : `The sheet has fewer advancements than level ${level} gives: ${LEVEL_UP}, so the one left over went here.`
       )
   for (const [label, theirs, stat] of [
     ['Major threshold', int(f, 'majorDamage'), d.major],
-    ['Severe threshold', int(f, 'severeDamage'), d.severe],
+    ['Severe threshold', int(f, 'severeDamage'), d.severe]
   ] as const) {
     if (theirs === null || theirs === stat.value) continue
     const gap = stat.value - theirs
-    const part = stat.parts.find((p) => p.label !== 'level' && p.value === gap)
+    const part = stat.parts.find(p => p.label !== 'level' && p.value === gap)
     say(
       label,
       theirs,
       stat.value,
       part && gap > 0
         ? `${part.label} adds +${gap}, and Demiplane’s sheet leaves it out: Demiplane may be running an older playtest version of it. The SRD’s version counts here.`
-        : 'Thresholds are the armor’s base plus your level plus features (SRD p.72); nothing else changes them for good.',
+        : 'Thresholds are the armor’s base plus your level plus features (SRD p.72); nothing else changes them for good.'
     )
   }
   for (const t of TRAITS) {
@@ -1073,7 +1070,7 @@ function check(c: Character, f: PdfFields, notes: string[]) {
             (carried.includes(norm(relic))
               ? `The sheet carries ${an(relic)} (+1 ${label}, SRD p.76), but another relic in Inventory counts instead: you can carry only one.`
               : `Only ${an(relic)} (+1 ${label}, SRD p.76)${t === 'presence' ? ' or Gilded armor (p.73)' : ''} lasts long enough to explain it, and the sheet shows none.`)
-        : `Demiplane’s traits don’t come from the starting spread (+2, +1, +1, +0, +0, −1, SRD p.4) and the trait picks its level allows (${LEVEL_UP}), so the closest legal build has this one.`,
+        : `Demiplane’s traits don’t come from the starting spread (+2, +1, +1, +0, +0, −1, SRD p.4) and the trait picks its level allows (${LEVEL_UP}), so the closest legal build has this one.`
     )
   }
   d.experiences.forEach((e, i) => {
@@ -1084,7 +1081,7 @@ function check(c: Character, f: PdfFields, notes: string[]) {
         `“${e.name}”`,
         theirs,
         e.value,
-        `An Experience starts at +2 and rises only by +1 from an Experience advancement (SRD p.54).`,
+        `An Experience starts at +2 and rises only by +1 from an Experience advancement (SRD p.54).`
       )
   })
 }

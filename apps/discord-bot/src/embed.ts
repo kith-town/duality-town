@@ -16,7 +16,7 @@ import { entryCard } from './reference'
  * With one line left the body and its separator go; `null` once there is no body.
  */
 function shorten(card: Card): Card | null {
-  const at = card.blocks.findIndex((b) => b.kind === 'separator')
+  const at = card.blocks.findIndex(b => b.kind === 'separator')
   const body = card.blocks[at + 1]
   // A body sits between two separators; with none, the first separator leads to the source.
   if (at < 0 || body?.kind !== 'text' || card.blocks[at + 2]?.kind !== 'separator') return null

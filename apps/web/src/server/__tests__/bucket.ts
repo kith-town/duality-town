@@ -16,7 +16,7 @@ export function memoryStore(files: Record<string, string> = {}) {
     },
     async delete(key) {
       owners.delete(key)
-    },
+    }
   }
   return { store, has: (key: string) => owners.has(key) }
 }

@@ -11,7 +11,7 @@ import {
   type LootTable,
   lootEntry,
   RARITY_DICE,
-  urlOf,
+  urlOf
 } from './reference'
 
 export function rollLoot(dice: number): number[] {
@@ -22,11 +22,11 @@ export function lootCard(
   table: LootTable,
   rolls: number[],
   who: string | null,
-  buttons: Button[] = [],
+  buttons: Button[] = []
 ): Card {
   const total = rolls.reduce((a, b) => a + b, 0)
-  const tableName = LOOT_TABLES.find((t) => t.value === table)?.name ?? table
-  const rarity = RARITY_DICE.find((r) => r.value === rolls.length)?.name.split(' · ')[1]
+  const tableName = LOOT_TABLES.find(t => t.value === table)?.name ?? table
+  const rarity = RARITY_DICE.find(r => r.value === rolls.length)?.name.split(' · ')[1]
   const entry = lootEntry(table, total)
   const e = entry && entityOf(entry)
   const meta = [who, `Loot · ${tableName}`, rarity && `${rolls.length}d12 ${rarity}`]
@@ -39,8 +39,8 @@ export function lootCard(
         { kind: 'separator' },
         { kind: 'text', content: dice },
         ...(buttons.length ? [{ kind: 'buttons' as const, buttons }] : []),
-        FOOTER,
-      ],
+        FOOTER
+      ]
     }
   return {
     accent: ACCENT.gold,
@@ -52,9 +52,9 @@ export function lootCard(
       { kind: 'text', content: sourceLine(e.source) },
       {
         kind: 'buttons',
-        buttons: [...buttons, { label: 'Open on Duality.town', url: urlOf(entry) }],
+        buttons: [...buttons, { label: 'Open on Duality.town', url: urlOf(entry) }]
       },
-      FOOTER,
-    ],
+      FOOTER
+    ]
   }
 }

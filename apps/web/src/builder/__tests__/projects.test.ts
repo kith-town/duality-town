@@ -15,7 +15,7 @@ describe('projects (SRD 2.0 p.52, p.184)', () => {
       note: '',
       start: 4,
       value: 4,
-      roll: false,
+      roll: false
     })
     expect(isDone(advance(p, 4))).toBe(true)
     expect(advance(p, 9).value).toBe(0)
@@ -24,7 +24,7 @@ describe('projects (SRD 2.0 p.52, p.184)', () => {
     expect(project({ id: 'x', name: ' A ', start: 99, value: -2 })).toMatchObject({
       name: 'A',
       start: 30,
-      value: 0,
+      value: 0
     })
   })
 
@@ -44,7 +44,7 @@ describe('projects (SRD 2.0 p.52, p.184)', () => {
     const { projects: _, ...old } = c.play
     expect(upgrade({ ...c, play: old as typeof c.play }).play.projects).toEqual([])
     expect(cleanProjects([{ id: 'a', name: '' }, null, { name: 'no id' }, tome()])).toEqual([
-      tome(),
+      tome()
     ])
   })
 })
@@ -67,14 +67,14 @@ describe('Work on a Project in a long rest', () => {
       'long',
       [
         { move: 'project', project: 'p1', result: 'crit' },
-        { move: 'project', project: 'p1', result: 'hope' },
+        { move: 'project', project: 'p1', result: 'hope' }
       ],
-      d4,
+      d4
     )
     expect(r.patch.projects?.[0]?.value).toBe(0)
     expect(r.lines).toEqual([
       'Work on a Project: Decipher the tome advanced 3 (1 of 4 left)',
-      'Work on a Project: Decipher the tome advanced 1, and it is done',
+      'Work on a Project: Decipher the tome advanced 1, and it is done'
     ])
   })
 
@@ -85,7 +85,7 @@ describe('Work on a Project in a long rest', () => {
       sheet,
       'long',
       [{ move: 'project', project: 'p1', result: 'fail-fear' }],
-      d4,
+      d4
     )
     expect(r.lines[0]).toBe('Work on a Project: Decipher the tome, no progress (4 of 4 left)')
   })
@@ -109,7 +109,7 @@ describe('Work on a Project in a long rest', () => {
     expect(unready({ move: 'project', project: 'p1' }, ps)).toBe('Say how the action roll came out')
     expect(unready({ move: 'project', project: 'p1', result: 'fear' }, ps)).toBeNull()
     expect(unready({ move: 'project', fresh: project({ id: 'n', name: '' }) }, ps)).toBe(
-      'Name the new project',
+      'Name the new project'
     )
   })
 })

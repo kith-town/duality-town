@@ -23,7 +23,7 @@ export function PartyPane({ party }: { party: Party }) {
       </h2>
       {party.allies.length ? (
         <div className="party-grid">
-          {party.allies.map((a) => (
+          {party.allies.map(a => (
             <PartyCard
               key={a.account}
               c={a.c}
@@ -39,7 +39,7 @@ export function PartyPane({ party }: { party: Party }) {
         <div className="box party-gifts">
           <div className="box-label">From the party</div>
           <div className="hand">
-            {gifts.map((g) => {
+            {gifts.map(g => {
               const [first, second] = (derive(g.ally.c).cls?.domains ?? []) as string[]
               return (
                 <PlayCard
@@ -82,8 +82,8 @@ export function AllyExperiences({ party, readOnly }: { party: Party | null; read
       </p>
     )
   const withExps = party.allies
-    .map((a) => ({ a, exps: derive(a.c).experiences.filter((e) => e.name) }))
-    .filter((x) => x.exps.length)
+    .map(a => ({ a, exps: derive(a.c).experiences.filter(e => e.name) }))
+    .filter(x => x.exps.length)
   if (!withExps.length)
     return <p className="ally-exps-none">Nobody in {party.name} has Experiences yet.</p>
   return (
@@ -92,7 +92,7 @@ export function AllyExperiences({ party, readOnly }: { party: Party | null; read
         <li key={a.account}>
           <a href={a.sheet}>{a.c.name || a.player}</a>
           <span>
-            {exps.map((e) => (
+            {exps.map(e => (
               <span key={e.index} className="ally-exp">
                 {e.name} <b>{signed(e.value)}</b>
               </span>

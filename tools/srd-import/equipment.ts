@@ -47,7 +47,7 @@ function feature(text: string): { name: string; text: string } | null {
 const DAMAGE: Record<string, string> = {
   phy: 'physical',
   mag: 'magic',
-  'phy/mag': 'physical or magic',
+  'phy/mag': 'physical or magic'
 }
 
 function damage(s: string): { dice: string; type: string } {
@@ -63,7 +63,7 @@ export function parse(pages: readonly Line[][]): [Entity[], Entity[], Entity[], 
   const items: Entity[] = []
   const consumables: Entity[] = []
   for (const [ctx, names, rows] of tables(lines, ctxf)) {
-    const H = names.map((n) => n.toLowerCase())
+    const H = names.map(n => n.toLowerCase())
     for (const r of rows) {
       const c: Record<string, string> = {}
       for (const [k, v] of r) c[H[k] as string] = cell(v)
@@ -80,17 +80,17 @@ export function parse(pages: readonly Line[][]): [Entity[], Entity[], Entity[], 
           range: c.range,
           damage: damage(c.damage as string),
           burden: c.burden,
-          feature: feature(c.feature as string),
+          feature: feature(c.feature as string)
         }
         if (ctx.wheelchair) w.wheelchair = ctx.frame
         weapons.push(w)
       } else if (H.join(' ').includes('thresholds')) {
         const name = strip((c.name as string).replaceAll('*', ''))
-        const th = H.find((k) => k.includes('threshold')) as string
-        const sc = H.find((k) => k.includes('score')) as string
+        const th = H.find(k => k.includes('threshold')) as string
+        const sc = H.find(k => k.includes('score')) as string
         const [maj, sev] = two(
           ((c[th] as string).match(/\d+/g) ?? []).map(int),
-          `thresholds of ${name}`,
+          `thresholds of ${name}`
         )
         armor.push({
           slug: slugify(name),
@@ -99,7 +99,7 @@ export function parse(pages: readonly Line[][]): [Entity[], Entity[], Entity[], 
           tier: ctx.tier,
           thresholds: { major: maj, severe: sev },
           baseScore: int(c[sc] as string),
-          feature: feature(c.feature as string),
+          feature: feature(c.feature as string)
         })
       } else if (H.includes('roll')) {
         const name = strip((c.loot as string).replaceAll('*', ''))
@@ -109,7 +109,7 @@ export function parse(pages: readonly Line[][]): [Entity[], Entity[], Entity[], 
           source,
           roll: int(c.roll as string),
           coreSet: ctx.coreSet ?? true,
-          text: c.description,
+          text: c.description
         }
         ;(ctx.loot === 'item' ? items : consumables).push(e)
       } else console.error('unknown table', names)

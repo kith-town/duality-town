@@ -14,7 +14,7 @@ const RAE: Identity = {
   discordId: '1',
   name: 'Rae',
   avatarUrl: null,
-  admin: false,
+  admin: false
 }
 const TABLE = '0123456789abcdef0123456789abcdef'
 const SHELL = `<!doctype html><html><head><title>Character builder · Duality.town</title>
@@ -33,32 +33,32 @@ function world() {
   const sql = testSql()
   for (const [id, discord] of [
     ['acct-rae', '1'],
-    ['acct-kit', '2'],
+    ['acct-kit', '2']
   ])
     sql.sqlite
       .query(
-        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)',
+        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)'
       )
       .run(id as string, discord as string)
   sql.sqlite
     .query(
       `insert into live_tables (id, owner_id, campaign_id, invite, name, gm_name, created_at)
-       values (?, 'acct-rae', 'camp1', 'invite-secret-00001', 'The <Marlowe> Run', 'Morgan', 0)`,
+       values (?, 'acct-rae', 'camp1', 'invite-secret-00001', 'The <Marlowe> Run', 'Morgan', 0)`
     )
     .run(TABLE)
   sql.sqlite.exec(
-    `insert into table_seats (table_id, account_id, joined_at) values ('${TABLE}', 'acct-kit', 0)`,
+    `insert into table_seats (table_id, account_id, joined_at) values ('${TABLE}', 'acct-kit', 0)`
   )
   const save = async (body: object & { id: string }) =>
     handleCharacters(
       new Request(`${ORIGIN}${CHARACTERS_PATH}/${body.id}`, {
         method: 'PUT',
         headers: { origin: ORIGIN },
-        body: JSON.stringify(body),
+        body: JSON.stringify(body)
       }),
       sql,
       async () => RAE,
-      1000,
+      1000
     )
   const shells: string[] = []
   let viewer: string | null = null
@@ -67,8 +67,8 @@ function world() {
     // Kit brought Marlowe to the table.
     rooms: () =>
       ({
-        characterOf: async (a: string) => (a === 'acct-kit' ? 'abcd' : null),
-      }) as unknown as TableRoomStub,
+        characterOf: async (a: string) => (a === 'acct-kit' ? 'abcd' : null)
+      }) as unknown as TableRoomStub
   }
   const as = (who: string | null) => {
     viewer = who
@@ -77,11 +77,11 @@ function world() {
     appPage(
       new Request(`${ORIGIN}${path}`, { method, headers }),
       sql,
-      async (p) => {
+      async p => {
         shells.push(p)
         return new Response(SHELL, { headers: { 'content-type': 'text/html', etag: '"x"' } })
       },
-      seats,
+      seats
     )
   const read = (path: string) => handleShared(new Request(`${ORIGIN}${path}`), sql)
   return { sql, save, open, read, shells, as }
@@ -99,7 +99,7 @@ const marlowe = (extra: object = {}) => ({
   community: 'ridgeborne',
   portrait: null,
   play: { notes: 'secret' },
-  ...extra,
+  ...extra
 })
 
 describe("a sheet's address", () => {
@@ -119,7 +119,7 @@ describe("a sheet's address", () => {
       expect(html).not.toContain('secret')
       expect(res?.headers.get('etag')).toBeNull()
     }
-    expect(w.shells.every((p) => p === '/build/')).toBe(true)
+    expect(w.shells.every(p => p === '/build/')).toBe(true)
   })
 
   it("shows the character's own artwork when there is some", async () => {
@@ -166,7 +166,7 @@ describe("a campaign's address", () => {
   it("names the GM's own campaign once it has a table, and an invite", async () => {
     const w = world()
     expect((await appMeta(w.sql, '/campaigns/g/camp1/e/x1/'))?.title).toBe(
-      'The <Marlowe> Run · Duality.town',
+      'The <Marlowe> Run · Duality.town'
     )
     const invite = await appMeta(w.sql, '/campaigns/join/invite-secret-00001/')
     expect(invite?.title).toBe('Join The <Marlowe> Run · Duality.town')
@@ -204,7 +204,7 @@ describe("a campaign's address", () => {
     const w = world()
     w.as(null)
     const out = await w.open(`/campaigns/t/${TABLE}/pc/acct-kit/`, 'GET', {
-      'sec-fetch-dest': 'iframe',
+      'sec-fetch-dest': 'iframe'
     })
     expect(out?.status).toBe(200)
   })

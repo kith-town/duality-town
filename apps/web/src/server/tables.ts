@@ -85,7 +85,7 @@ function info(row: Row, me: string): TableInfo {
     role: gm ? 'gm' : 'player',
     gmName: row.gm_name,
     ...(row.kith_campaign_id ? { kithCampaignId: row.kith_campaign_id } : {}),
-    ...(gm ? { campaignId: row.campaign_id, invite: row.invite } : {}),
+    ...(gm ? { campaignId: row.campaign_id, invite: row.invite } : {})
   }
 }
 
@@ -98,7 +98,7 @@ export async function handleTables(
   now = Date.now(),
   kith?: KithBinding,
   /** The request's `waitUntil`: work that outlives the answer (a Kith seat). */
-  waitUntil?: (work: Promise<unknown>) => void,
+  waitUntil?: (work: Promise<unknown>) => void
 ): Promise<Response | null> {
   const url = new URL(request.url)
   const path = url.pathname.replace(/(.)\/$/, '$1')
@@ -138,7 +138,7 @@ export async function handleTables(
       await sql.run(
         'delete from table_seats where table_id = ? and account_id = ?',
         id,
-        me.accountId,
+        me.accountId
       )
       await rooms(id).unseat(me.accountId)
     }
@@ -156,7 +156,7 @@ export async function handleTables(
       (await sql.first<{ n: number }>(
         'select 1 as n from table_seats where table_id = ? and account_id = ?',
         id,
-        me.accountId,
+        me.accountId
       )) !== null
     return handleKith(request, sql, me, row, accountId, { isGm, seated }, kith)
   }
@@ -170,7 +170,7 @@ export async function handleTables(
        on conflict (table_id, account_id) do update set removed_at = excluded.removed_at`,
       id,
       now,
-      accountId,
+      accountId
     )
     await sql.run('delete from table_seats where table_id = ? and account_id = ?', id, accountId)
     await rooms(id).unseat(accountId)
@@ -186,9 +186,9 @@ async function list(sql: Sql, me: string): Promise<Response> {
      select t.* from live_tables t join table_seats s on s.table_id = t.id where s.account_id = ?
      order by name`,
     me,
-    me,
+    me
   )
-  return json({ tables: rows.map((r) => info(r, me)) })
+  return json({ tables: rows.map(r => info(r, me)) })
 }
 
 async function body(request: Request): Promise<Record<string, unknown> | null> {
@@ -209,7 +209,7 @@ async function open(
   rooms: TableRooms,
   now: number,
   kith?: KithBinding,
-  waitUntil?: (work: Promise<unknown>) => void,
+  waitUntil?: (work: Promise<unknown>) => void
 ): Promise<Response> {
   const b = await body(request)
   const campaignId = b?.campaignId
@@ -219,7 +219,7 @@ async function open(
   // The table starts from the GM's own Fear and countdowns, checked as a socket's would be.
   const fear = readClientMessage(JSON.stringify({ type: 'fear', fear: b?.fear }))
   const countdowns = readClientMessage(
-    JSON.stringify({ type: 'countdowns', countdowns: b?.countdowns ?? [] }),
+    JSON.stringify({ type: 'countdowns', countdowns: b?.countdowns ?? [] })
   )
   if (fear?.type !== 'fear' || countdowns?.type !== 'countdowns')
     return json({ errorMessage: 'Not a campaign' }, 400)
@@ -227,12 +227,12 @@ async function open(
   let row = await sql.first<Row>(
     'select * from live_tables where owner_id = ? and campaign_id = ?',
     me.accountId,
-    campaignId,
+    campaignId
   )
   if (!row) {
     const count = await sql.first<{ n: number }>(
       'select count(*) as n from live_tables where owner_id = ?',
-      me.accountId,
+      me.accountId
     )
     if ((count?.n ?? 0) >= MAX_TABLES)
       return json({ errorMessage: `An account runs ${MAX_TABLES} tables at most` }, 409)
@@ -243,7 +243,7 @@ async function open(
       invite: randomToken(18),
       name,
       gm_name: nameOf(me),
-      kith_campaign_id: null,
+      kith_campaign_id: null
     }
     await sql.run(
       `insert into live_tables (id, owner_id, campaign_id, invite, name, gm_name, created_at)
@@ -254,7 +254,7 @@ async function open(
       row.invite,
       row.name,
       row.gm_name,
-      now,
+      now
     )
   } else {
     row = { ...row, name, gm_name: nameOf(me) }
@@ -262,7 +262,7 @@ async function open(
       'update live_tables set name = ?, gm_name = ? where id = ?',
       name,
       row.gm_name,
-      row.id,
+      row.id
     )
   }
   await rooms(row.id).open({
@@ -270,7 +270,7 @@ async function open(
     gm: { accountId: me.accountId, name: row.gm_name },
     name,
     fear: fear.fear,
-    countdowns: countdowns.countdowns,
+    countdowns: countdowns.countdowns
   })
   // Not on Kith.town yet: its side is asked for on its own, after the answer (`setUpOnKith`).
   if (row.kith_campaign_id === null) {
@@ -288,7 +288,7 @@ async function join(
   rooms: TableRooms,
   now: number,
   kith?: KithBinding,
-  waitUntil?: (work: Promise<unknown>) => void,
+  waitUntil?: (work: Promise<unknown>) => void
 ): Promise<Response> {
   const invite = (await body(request))?.invite
   if (typeof invite !== 'string' || !INVITE.test(invite))
@@ -299,12 +299,12 @@ async function join(
   const seated = await sql.first(
     'select 1 from table_seats where table_id = ? and account_id = ?',
     row.id,
-    me.accountId,
+    me.accountId
   )
   if (!seated) {
     const count = await sql.first<{ n: number }>(
       'select count(*) as n from table_seats where table_id = ?',
-      row.id,
+      row.id
     )
     if ((count?.n ?? 0) >= MAX_SEATS)
       return json({ errorMessage: `A table seats ${MAX_SEATS} players at most` }, 409)
@@ -312,14 +312,14 @@ async function join(
       'insert into table_seats (table_id, account_id, joined_at) values (?, ?, ?)',
       row.id,
       me.accountId,
-      now,
+      now
     )
   }
   // Back by the GM's own link: a removal here no longer stands.
   await sql.run(
     'delete from seat_removals where table_id = ? and account_id = ?',
     row.id,
-    me.accountId,
+    me.accountId
   )
   await rooms(row.id).seat({ accountId: me.accountId, name: nameOf(me) })
   // A new player only, after the answer where the request can keep it alive (Kith calls back
@@ -347,7 +347,7 @@ export async function tableSocket(
   id: string,
   sql: Sql,
   who: (request: Request) => Promise<Identity | null>,
-  rooms: TableRooms,
+  rooms: TableRooms
 ): Promise<Response> {
   if (request.headers.get('upgrade')?.toLowerCase() !== 'websocket')
     return new Response(null, { status: 426 })
@@ -361,7 +361,7 @@ export async function tableSocket(
     id,
     me.accountId,
     id,
-    me.accountId,
+    me.accountId
   )
   if (!allowed) return new Response(null, { status: 403 })
   await wake(sql, id, rooms)
@@ -378,17 +378,17 @@ export async function tableSocket(
 export async function wake(sql: Sql, id: string, rooms: TableRooms): Promise<void> {
   const t = await sql.first<{ owner_id: string; name: string; gm_name: string }>(
     'select owner_id, name, gm_name from live_tables where id = ?',
-    id,
+    id
   )
   if (!t) return
   const seats = await sql.all<{ account_id: string; name: string | null }>(
     `select s.account_id, a.name from table_seats s join accounts a on a.account_id = s.account_id
      where s.table_id = ? order by s.joined_at`,
-    id,
+    id
   )
   await rooms(id).ensure(
     { id, gm: { accountId: t.owner_id, name: t.gm_name }, name: t.name, fear: 0, countdowns: [] },
-    seats.map((s) => ({ accountId: s.account_id, name: s.name ?? 'Player' })),
+    seats.map(s => ({ accountId: s.account_id, name: s.name ?? 'Player' }))
   )
 }
 
@@ -404,7 +404,7 @@ export async function bringPending(sql: Sql, id: string, rooms: TableRooms): Pro
      left join characters c on c.account_id = s.account_id and c.id = s.pending_character
        and c.deleted_at is null
      where s.table_id = ? and s.pending_character is not null`,
-    id,
+    id
   )
   for (const w of waiting) {
     if (w.body) {
@@ -414,7 +414,7 @@ export async function bringPending(sql: Sql, id: string, rooms: TableRooms): Pro
     await sql.run(
       'update table_seats set pending_character = null where table_id = ? and account_id = ?',
       id,
-      w.account_id,
+      w.account_id
     )
   }
 }
@@ -423,11 +423,11 @@ export async function bringPending(sql: Sql, id: string, rooms: TableRooms): Pro
 export async function forgetTables(sql: Sql, accountId: string, rooms: TableRooms): Promise<void> {
   const owned = await sql.all<{ id: string }>(
     'select id from live_tables where owner_id = ?',
-    accountId,
+    accountId
   )
   const seats = await sql.all<{ table_id: string }>(
     'select table_id from table_seats where account_id = ?',
-    accountId,
+    accountId
   )
   for (const t of owned) await rooms(t.id).close()
   for (const s of seats) await rooms(s.table_id).unseat(accountId)

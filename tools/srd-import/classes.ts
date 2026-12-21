@@ -15,7 +15,7 @@ import {
   strip,
   titlecase,
   two,
-  words,
+  words
 } from './srdlib'
 
 const CLASSES = new Set([
@@ -31,14 +31,14 @@ const CLASSES = new Set([
   'WARLOCK',
   'WARRIOR',
   'WITCH',
-  'WIZARD',
+  'WIZARD'
 ])
 const SPECIAL = new Set([
   'MARTIAL STANCES',
   'BEASTFORM OPTIONS',
   'RANGER COMPANION',
   'WORKING WITH YOUR COMPANION',
-  'LEVELING UP YOUR COMPANION',
+  'LEVELING UP YOUR COMPANION'
 ])
 const src = (l: Line): Source => ({ book: 'SRD 2.0', page: l.page })
 
@@ -62,8 +62,8 @@ type Mode = [Entity, string] | undefined
 export function parse(pages: readonly Line[][]): [Entity[], Entity[], Special[]] {
   let lines = mergeHeads(pages.slice(8, 31).flat())
   const start = found(
-    lines.findIndex((l) => l.kind.startsWith('H') && head(l) === 'ASSASSIN'),
-    'the ASSASSIN heading',
+    lines.findIndex(l => l.kind.startsWith('H') && head(l) === 'ASSASSIN'),
+    'the ASSASSIN heading'
   )
   lines = lines.slice(start)
   const classes: Entity[] = []
@@ -79,14 +79,14 @@ export function parse(pages: readonly Line[][]): [Entity[], Entity[], Special[]]
       const [target, key] = mode
       if (key === 'description') target.description = bodyMd(buf)
       else if (key === 'spellcast')
-        target.spellcastTrait = strip(buf.map((l) => l.text).join(' ')).toLowerCase()
+        target.spellcastTrait = strip(buf.map(l => l.text).join(' ')).toLowerCase()
       else if (key === 'hopeFeature')
         target.hopeFeature = at(features(buf, false), 0, 'a Hope Feature')
       else if (['classFeatures', 'foundation', 'specialization', 'mastery'].includes(key))
         target[key] = features(buf, false)
       else if (key === 'backgroundQuestions' || key === 'connections') {
         const ps = paragraphs(buf).map(paraMd)
-        target[key] = ps.filter((p) => p.startsWith('- ')).map((p) => p.slice(2))
+        target[key] = ps.filter(p => p.startsWith('- ')).map(p => p.slice(2))
       } else if (key === 'special') target.lines = buf
     }
     buf = []
@@ -141,7 +141,7 @@ export function parse(pages: readonly Line[][]): [Entity[], Entity[], Special[]]
     }
     if (k.startsWith('B') && !isLabelStart(l)) {
       const m = new RegExp(
-        `^(DOMAINS|STARTING EVASION|STARTING HIT ?POINTS|CLASS ITEMS)${S}*[–-]${S}*([^]*)$`,
+        `^(DOMAINS|STARTING EVASION|STARTING HIT ?POINTS|CLASS ITEMS)${S}*[–-]${S}*([^]*)$`
       ).exec(t)
       flush()
       const c = cls as Entity
@@ -197,7 +197,7 @@ export function beastforms(special: Special): Entity[] {
         name: titlecase(t),
         source: { book: 'SRD 2.0', page: l.page },
         tier,
-        _lines: [],
+        _lines: []
       }
       out.push(cur)
       continue
@@ -214,19 +214,16 @@ export function beastforms(special: Special): Entity[] {
         b.examples = t.slice(1, -1).replaceAll(', etc.', '').replaceAll(' etc.', '')
       else if (t.includes('|') && t.includes('Evasion')) {
         const [a, e] = two(
-          t.split('|').map((x) => strip(x)),
-          t,
+          t.split('|').map(x => strip(x)),
+          t
         )
         const cut = found(a.lastIndexOf(' '), `a trait and bonus in ${t}`)
         b.traitBonus = {
           trait: a.slice(0, cut).toLowerCase(),
-          bonus: int(a.slice(cut + 1)),
+          bonus: int(a.slice(cut + 1))
         }
         b.evasionBonus = int(at(words(e), -1, t))
-      } else if (
-        l.runs.filter((r) => strip(r.text)).every((r) => r.italic) &&
-        / (phy|mag)$/.test(t)
-      ) {
+      } else if (l.runs.filter(r => strip(r.text)).every(r => r.italic) && / (phy|mag)$/.test(t)) {
         const rng = (
           /(Very Close|Very Far|Melee|Close|Far)/.exec(t) as RegExpExecArray
         )[1] as string
@@ -235,10 +232,10 @@ export function beastforms(special: Special): Entity[] {
           range: rng,
           trait: at(restT, 0, t).toLowerCase(),
           damage: at(restT, 1, t),
-          damageType: at(restT, 2, t) === 'phy' ? 'physical' : 'magic',
+          damageType: at(restT, 2, t) === 'phy' ? 'physical' : 'magic'
         }
       } else if (t.startsWith('Gain advantage on:'))
-        b.advantages = (t.split(':').slice(1).join(':') as string).split(',').map((x) => strip(x))
+        b.advantages = (t.split(':').slice(1).join(':') as string).split(',').map(x => strip(x))
       else rest.push(l)
     }
     b.features = features(rest, false)

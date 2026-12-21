@@ -16,7 +16,7 @@ test('levels a Bard from 1 to 2 through the steps', async ({ page }) => {
   await expect(page.locator('.sheet-ident .sheet-level')).toContainText('2')
   await expect(steps.getByRole('button', { name: /Achievement/ })).toHaveAttribute(
     'aria-current',
-    'step',
+    'step'
   )
 
   await page.getByRole('textbox', { name: 'New Experience' }).fill('Tavern Legend')

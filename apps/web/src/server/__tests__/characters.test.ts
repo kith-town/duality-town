@@ -4,7 +4,7 @@ import {
   CHARACTERS_PATH,
   type CharactersAnswer,
   handleCharacters,
-  MAX_BODY_BYTES,
+  MAX_BODY_BYTES
 } from '../characters'
 import { testSql } from './db'
 
@@ -16,14 +16,14 @@ const RAE: Identity = {
   discordId: '1',
   name: 'Rae',
   avatarUrl: null,
-  admin: false,
+  admin: false
 }
 const KIT: Identity = {
   accountId: 'acct-kit',
   discordId: '2',
   name: 'Kit',
   avatarUrl: null,
-  admin: false,
+  admin: false
 }
 
 function table() {
@@ -31,7 +31,7 @@ function table() {
   for (const who of [RAE, KIT])
     sql.sqlite
       .query(
-        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)',
+        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)'
       )
       .run(who.accountId, who.discordId)
   const call = async (
@@ -39,18 +39,18 @@ function table() {
     method: string,
     path = '',
     body?: unknown,
-    origin = ORIGIN,
+    origin = ORIGIN
   ) => {
     const res = await handleCharacters(
       new Request(`${ORIGIN}${CHARACTERS_PATH}${path}`, {
         method,
         headers: { origin },
         body:
-          body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body),
+          body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body)
       }),
       sql,
       async () => who,
-      1000,
+      1000
     )
     if (res === null) throw new Error('no answer')
     return res
@@ -64,7 +64,7 @@ const sheet = (id: string, updatedAt: number, name = 'Marlowe') => ({
   id,
   version: 1,
   updatedAt,
-  name,
+  name
 })
 
 describe('saved characters', () => {
@@ -102,7 +102,7 @@ describe('saved characters', () => {
     expect((await call(RAE, 'PUT', '/abc12345', 'not json')).status).toBe(400)
     expect((await call(RAE, 'PUT', '/abc12345', sheet('other123', 1))).status).toBe(400)
     expect(
-      (await call(RAE, 'PUT', '/abc12345', { id: 'abc12345', version: 2, updatedAt: 1 })).status,
+      (await call(RAE, 'PUT', '/abc12345', { id: 'abc12345', version: 2, updatedAt: 1 })).status
     ).toBe(400)
     const big = { ...sheet('abc12345', 1), notes: 'x'.repeat(MAX_BODY_BYTES) }
     expect((await call(RAE, 'PUT', '/abc12345', big)).status).toBe(413)

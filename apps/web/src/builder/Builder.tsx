@@ -15,7 +15,7 @@ import {
   useEffect,
   useLayoutEffect,
   useRef,
-  useState,
+  useState
 } from 'react'
 import {
   BASE_STRESS,
@@ -46,7 +46,7 @@ import {
   toggleCard,
   traitsLeft,
   UNARMED,
-  UNARMORED,
+  UNARMORED
 } from './character'
 import { ImportNotes } from './DemiplaneImport'
 import {
@@ -63,7 +63,7 @@ import {
   SUBCLASSES,
   TRANSFORMATIONS,
   WEAPONS,
-  type Weapon,
+  type Weapon
 } from './data'
 import { Calc, cap, DomainIcon, HandCard, Mark, Md, PlayCard, working } from './marks'
 import { Features, WeaponSlot } from './Sheet'
@@ -82,7 +82,7 @@ export const TRAIT_VERBS: Record<Trait, string> = {
   finesse: 'Control, Hide, Tinker',
   instinct: 'Perceive, Sense, Navigate',
   presence: 'Charm, Perform, Deceive',
-  knowledge: 'Recall, Analyze, Comprehend',
+  knowledge: 'Recall, Analyze, Comprehend'
 }
 
 /* ---- Pages ---- */
@@ -99,7 +99,7 @@ const PAGES = [
   'armor',
   'experiences',
   'cards',
-  'story',
+  'story'
 ] as const
 type Page = (typeof PAGES)[number]
 
@@ -114,7 +114,7 @@ const PAGE_LABEL: Record<Page, string> = {
   armor: 'Armor and pack',
   experiences: 'Experiences',
   cards: 'Domain cards',
-  story: 'Story',
+  story: 'Story'
 }
 /** The rail: the SRD's steps, some with the sub-pages they are split into. */
 const RAIL: { label: string; pages: Page[] }[] = [
@@ -124,7 +124,7 @@ const RAIL: { label: string; pages: Page[] }[] = [
   { label: 'Gear', pages: ['primary', 'secondary', 'armor'] },
   { label: 'Experiences', pages: ['experiences'] },
   { label: 'Domain cards', pages: ['cards'] },
-  { label: 'Story', pages: ['story'] },
+  { label: 'Story', pages: ['story'] }
 ]
 /** Links made before the sub-pages existed. */
 const OLD_PAGE: Record<string, Page> = { heritage: 'ancestry', gear: 'primary' }
@@ -140,7 +140,7 @@ const SRD_STEP: Record<Page, string[]> = {
   armor: ['5'],
   experiences: ['7'],
   cards: ['8'],
-  story: ['6', '9'],
+  story: ['6', '9']
 }
 
 type Set = (change: (c: Character) => Character) => void
@@ -194,9 +194,9 @@ function summary(page: Page, c: Character, d: Derived): string {
       const left = traitsLeft(c).length
       if (left === TRAIT_POOL.length) return ''
       if (left) return `${left} left to assign`
-      return TRAITS.filter((t) => (c.traits[t] ?? 0) > 0)
+      return TRAITS.filter(t => (c.traits[t] ?? 0) > 0)
         .sort((a, b) => (c.traits[b] ?? 0) - (c.traits[a] ?? 0))
-        .map((t) => `${signed(c.traits[t] ?? 0)} ${cap(t).slice(0, 3)}`)
+        .map(t => `${signed(c.traits[t] ?? 0)} ${cap(t).slice(0, 3)}`)
         .join(' ')
     }
     case 'primary':
@@ -207,19 +207,19 @@ function summary(page: Page, c: Character, d: Derived): string {
       return [
         d.armor?.name ?? (c.armor === UNARMORED ? 'Unarmored' : ''),
         c.potion && (c.potion === 'health' ? 'Health' : 'Stamina'),
-        c.classItem !== null && 'item',
+        c.classItem !== null && 'item'
       ]
         .filter(Boolean)
         .join(', ')
     case 'experiences':
-      return d.experiences.map((e) => e.name).join(', ')
+      return d.experiences.map(e => e.name).join(', ')
     case 'cards':
       return c.cards
-        .map((s) => find.card(s)?.name)
+        .map(s => find.card(s)?.name)
         .filter(Boolean)
         .join(', ')
     case 'story': {
-      const n = [...c.background, ...c.connections].filter((a) => (a ?? '').trim()).length
+      const n = [...c.background, ...c.connections].filter(a => (a ?? '').trim()).length
       return n ? `${n} answered` : 'Optional'
     }
   }
@@ -245,10 +245,10 @@ function usePeek() {
         from.current = {
           id,
           el: document.querySelector('.wz-scroll')?.scrollTop ?? 0,
-          win: window.scrollY,
+          win: window.scrollY
         }
       setPeek(id)
-    },
+    }
   }
 }
 type Peek = ReturnType<typeof usePeek>
@@ -277,14 +277,14 @@ function useDense(): [boolean, (dense: boolean) => void] {
   })
   return [
     dense,
-    (next) => {
+    next => {
       setDense(next)
       try {
         localStorage.setItem(DENSE_KEY, next ? 'short' : 'full')
       } catch {
         // Storage is blocked: the choice lasts for this visit.
       }
-    },
+    }
   ]
 }
 
@@ -304,7 +304,7 @@ type FrameCtx = {
   say: (text: string) => void
   act: (
     change: (c: Character) => Character,
-    say: (before: Character, after: Character) => string | null,
+    say: (before: Character, after: Character) => string | null
   ) => void
 }
 const Frame = createContext<FrameCtx | null>(null)
@@ -359,7 +359,7 @@ function PageFrame({
   insp,
   aside,
   peek,
-  children,
+  children
 }: {
   title: string
   rule: ReactNode
@@ -395,7 +395,7 @@ function PageFrame({
       if (el) el.scrollTop = from.current.el
       window.scrollTo(0, from.current.win)
       const row = [...(el?.querySelectorAll<HTMLElement>('.mx-row') ?? [])].find(
-        (x) => x.dataset.id === from.current.id,
+        x => x.dataset.id === from.current.id
       )
       row?.querySelector<HTMLElement>('button.mx-pick')?.focus({ preventScroll: true })
     }
@@ -453,7 +453,7 @@ function PageFrame({
               {(aside || f.notes.length > 0) && (
                 <div className="wz-aside">
                   {aside}
-                  {f.notes.map((note) => (
+                  {f.notes.map(note => (
                     <details key={note.step} className="wz-srd">
                       <summary>From the SRD: {note.title}</summary>
                       <Md text={note.text} />
@@ -536,7 +536,7 @@ function Matrix({
   lines = 1,
   note,
   className,
-  plain,
+  plain
 }: {
   label: string
   /** The first column's heading. */
@@ -560,14 +560,14 @@ function Matrix({
   const box = useRef<HTMLDivElement>(null)
   const act = (row: Row) => (peek && !plain && !row.direct ? () => peek.now(row.id) : row.onPick)
   const [tab, setTab] = useState<string | null>(null)
-  const open = rows.filter((r) => !r.disabled)
-  const home = open.find((r) => r.id === tab)?.id ?? open.find((r) => r.state)?.id ?? open[0]?.id
+  const open = rows.filter(r => !r.disabled)
+  const home = open.find(r => r.id === tab)?.id ?? open.find(r => r.state)?.id ?? open[0]?.id
   // One tab stop: the row last focused, else the chosen row, else the first.
   useEffect(() => {
     const el = box.current
     if (!el) return
     for (const b of el.querySelectorAll<HTMLElement>(STOPS)) b.tabIndex = -1
-    const row = [...el.querySelectorAll<HTMLElement>('.mx-row')].find((r) => r.dataset.id === home)
+    const row = [...el.querySelectorAll<HTMLElement>('.mx-row')].find(r => r.dataset.id === home)
     const stop = row?.querySelector<HTMLElement>(STOPS)
     if (stop) stop.tabIndex = 0
   })
@@ -579,8 +579,8 @@ function Matrix({
     if (!row || !area) return
     const inRow = stopsOf(row)
     const col = inRow.indexOf(at)
-    const allRows = [...area.querySelectorAll<HTMLElement>('.mx-row')].filter((r) =>
-      r.querySelector(STOPS),
+    const allRows = [...area.querySelectorAll<HTMLElement>('.mx-row')].filter(r =>
+      r.querySelector(STOPS)
     )
     const y = allRows.indexOf(row)
     const go = (r: HTMLElement | undefined, x: number) => {
@@ -606,7 +606,7 @@ function Matrix({
       role="group"
       aria-label={`${label}. Arrow keys move between rows.`}
       onKeyDown={onKey}
-      onFocus={(e) => {
+      onFocus={e => {
         const id = (e.target as HTMLElement).closest<HTMLElement>('.mx-row')?.dataset.id
         if (id) setTab(id)
       }}
@@ -620,7 +620,7 @@ function Matrix({
         ))}
       </div>
       {note && <div className="mx-note">{note}</div>}
-      {rows.map((row) => (
+      {rows.map(row => (
         // biome-ignore lint/a11y/useKeyWithClickEvents: the name cell's button is the keyboard's way in
         // biome-ignore lint/a11y/noStaticElementInteractions: the row only widens that button's target
         <div
@@ -640,7 +640,7 @@ function Matrix({
                   aria-pressed={row.state === 'on' ? true : row.state === 'part' ? 'mixed' : false}
                   aria-disabled={row.disabled}
                   disabled={row.disabled}
-                  onClick={(e) => {
+                  onClick={e => {
                     e.stopPropagation()
                     act(row)?.()
                   }}
@@ -675,7 +675,7 @@ function CellPick({
   label,
   onPick,
   className,
-  children,
+  children
 }: {
   on: boolean
   disabled?: boolean
@@ -691,7 +691,7 @@ function CellPick({
         className={`mx-cell${className ? ` ${className}` : ''}`}
         aria-pressed={on}
         disabled={disabled}
-        onClick={(e) => {
+        onClick={e => {
           e.stopPropagation()
           onPick()
         }}
@@ -755,7 +755,7 @@ export default function Builder({
   c,
   step: rawStep,
   examples,
-  notes,
+  notes
 }: {
   c: Character
   step: string | undefined
@@ -763,8 +763,8 @@ export default function Builder({
   notes?: SrdNotes
 }) {
   const d = derive(c)
-  const page: Page = PAGES.find((s) => s === rawStep) ?? OLD_PAGE[rawStep ?? ''] ?? 'class'
-  const set: Set = (change) => updateCharacter(c.id, change)
+  const page: Page = PAGES.find(s => s === rawStep) ?? OLD_PAGE[rawStep ?? ''] ?? 'class'
+  const set: Set = change => updateCharacter(c.id, change)
   const at = PAGES.indexOf(page)
   // A primary that takes both hands leaves the Secondary page with nothing to choose.
   const skip = (p: Page | undefined, dir: 1 | -1): Page | undefined =>
@@ -814,7 +814,7 @@ export default function Builder({
     id: c.id,
     sheetHref: href.sheet(c.id),
     navSum: summary(page, c, d) || 'Nothing chosen yet',
-    notes: SRD_STEP[page].flatMap((n) => {
+    notes: SRD_STEP[page].flatMap(n => {
       const text = notes?.steps[n]
       return text
         ? [{ step: n, title: text.match(/^\*\*(.+?)\.?\*\*/)?.[1] ?? `Step ${n}`, text }]
@@ -826,7 +826,7 @@ export default function Builder({
     act: (change, say) => {
       let before: Character | undefined
       let after: Character | undefined
-      updateCharacter(c.id, (x) => {
+      updateCharacter(c.id, x => {
         before = x
         after = change(x)
         return after
@@ -834,17 +834,17 @@ export default function Builder({
       if (!before || !after || before === after) return
       const was = before as unknown as Record<string, unknown>
       const now = after as unknown as Record<string, unknown>
-      const changed = Object.keys(was).filter((k) => k !== 'updatedAt' && was[k] !== now[k])
+      const changed = Object.keys(was).filter(k => k !== 'updatedAt' && was[k] !== now[k])
       const text = say(before, after)
       if (text) {
         // Undo puts back only what this change touched, so later edits elsewhere stand.
-        setToast({ text, undo: Object.fromEntries(changed.map((k) => [k, was[k]])) })
+        setToast({ text, undo: Object.fromEntries(changed.map(k => [k, was[k]])) })
       } else {
         // A newer change to the same fields makes the old way back wrong.
-        setToast((t) => (t?.undo && changed.some((k) => k in (t.undo ?? {})) ? null : t))
+        setToast(t => (t?.undo && changed.some(k => k in (t.undo ?? {})) ? null : t))
       }
     },
-    say: (text) => setToast({ text }),
+    say: text => setToast({ text })
   }
 
   return (
@@ -867,7 +867,7 @@ export default function Builder({
                   {group.label}
                 </span>
               )}
-              {group.pages.map((p) => (
+              {group.pages.map(p => (
                 <a
                   key={p}
                   href={href.build(c.id, p)}
@@ -912,7 +912,7 @@ export default function Builder({
                   className="mini"
                   onClick={() => {
                     const fields = toast.undo
-                    updateCharacter(c.id, (x) => ({ ...x, ...fields }))
+                    updateCharacter(c.id, x => ({ ...x, ...fields }))
                     setToast(null)
                   }}
                 >
@@ -966,14 +966,14 @@ function Top({ c, d, set, done, of }: StepProps & { done: number; of: number }) 
         value={c.name}
         placeholder="Name"
         aria-label="Character name"
-        onChange={(e) => set((x) => ({ ...x, name: e.target.value }))}
+        onChange={e => set(x => ({ ...x, name: e.target.value }))}
       />
       <input
         className="wz-pronouns"
         value={c.pronouns}
         placeholder="Pronouns"
         aria-label="Pronouns"
-        onChange={(e) => set((x) => ({ ...x, pronouns: e.target.value }))}
+        onChange={e => set(x => ({ ...x, pronouns: e.target.value }))}
       />
       <div className="wz-stats">
         {cell('Evasion', 'Eva', d.evasion)}
@@ -985,7 +985,7 @@ function Top({ c, d, set, done, of }: StepProps & { done: number; of: number }) 
         <div className="wz-stat wz-domains">
           <span className="wz-stat-label">Domains</span>
           <span className="wz-stat-num">
-            {d.cls ? d.cls.domains.map((x) => <DomainIcon key={x} domain={x} />) : '–'}
+            {d.cls ? d.cls.domains.map(x => <DomainIcon key={x} domain={x} />) : '–'}
           </span>
         </div>
       </div>
@@ -1022,15 +1022,13 @@ const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
 /** What a change of class takes with it, in words. */
 function classCost(before: Character, after: Character): string | null {
   if (before.class === after.class || !before.class) return null
-  const answers = [...before.background, ...before.connections].filter((a) =>
-    (a ?? '').trim(),
-  ).length
+  const answers = [...before.background, ...before.connections].filter(a => (a ?? '').trim()).length
   const lost = [
     before.levels.length > 0 && plural(before.levels.length, 'level'),
     before.cards.length > after.cards.length &&
       plural(before.cards.length - after.cards.length, 'domain card'),
     before.classItem !== null && 'the class item',
-    answers > 0 && plural(answers, 'story answer'),
+    answers > 0 && plural(answers, 'story answer')
   ].filter(Boolean)
   if (!lost.length) return null
   return `Now ${find.class(after.class)?.name}. Left behind with the old class: ${lost.join(', ')}.`
@@ -1045,16 +1043,16 @@ function ClassStep({ c, d, set: _set }: StepProps) {
   const take = (slug: string, subclass?: string) => {
     if (c.levels.length > 0 && c.class !== slug && asking !== slug) return setAsking(slug)
     setAsking(null)
-    f?.act((x) => {
+    f?.act(x => {
       const next = setClass(x, slug)
       return subclass && next.subclass !== subclass ? setSubclass(next, subclass) : next
     }, classCost)
   }
 
-  const rows: Row[] = CLASSES.map((k) => {
-    const subs = SUBCLASSES.filter((s) => s.class === k.slug)
+  const rows: Row[] = CLASSES.map(k => {
+    const subs = SUBCLASSES.filter(s => s.class === k.slug)
     const mine = c.class === k.slug
-    const feats = `${k.hopeFeature.name} · ${k.classFeatures.map((x) => x.name).join(' · ')}`
+    const feats = `${k.hopeFeature.name} · ${k.classFeatures.map(x => x.name).join(' · ')}`
     return {
       id: k.slug,
       label: k.name,
@@ -1066,14 +1064,14 @@ function ClassStep({ c, d, set: _set }: StepProps) {
           <small title={feats}>{feats}</small>
         </>,
         <span className="mx-domains">
-          {k.domains.map((x) => (
+          {k.domains.map(x => (
             <DomainIcon key={x} domain={x} />
           ))}
           <span>{k.domains.map(cap).join(' & ')}</span>
         </span>,
         k.startingEvasion,
         k.startingHitPoints,
-        ...subs.map((s) => (
+        ...subs.map(s => (
           <span
             key={s.slug}
             className={mine && c.subclass === s.slug ? 'wz-subcell on' : 'wz-subcell'}
@@ -1085,15 +1083,15 @@ function ClassStep({ c, d, set: _set }: StepProps) {
               {s.spellcastTrait ? `Spellcast ${cap(s.spellcastTrait)}` : 'No Spellcast'}
             </small>
           </span>
-        )),
-      ],
+        ))
+      ]
     }
   })
 
-  const subs = SUBCLASSES.filter((s) => s.class === cls?.slug)
+  const subs = SUBCLASSES.filter(s => s.class === cls?.slug)
   const chosen = !!cls && cls.slug === c.class
   const atStake =
-    !chosen && (c.cards.length > 0 || c.classItem !== null || c.background.some((a) => a?.trim()))
+    !chosen && (c.cards.length > 0 || c.classItem !== null || c.background.some(a => a?.trim()))
   return (
     <PageFrame
       title="Class and subclass"
@@ -1108,7 +1106,7 @@ function ClassStep({ c, d, set: _set }: StepProps) {
             ? undefined
             : {
                 label: asking === cls.slug ? 'Confirm' : 'Select',
-                run: () => take(cls.slug),
+                run: () => take(cls.slug)
               },
           body: (
             <div className="wz-view">
@@ -1144,13 +1142,13 @@ function ClassStep({ c, d, set: _set }: StepProps) {
                         ['Evasion', cls.startingEvasion],
                         ['Hit Points', cls.startingHitPoints],
                         ['Stress', BASE_STRESS],
-                        ['Hope', START_HOPE],
+                        ['Hope', START_HOPE]
                       ]}
                     />
                     <h4 className="wz-sub">
                       Domains <small>where your cards come from</small>
                     </h4>
-                    {cls.domains.map((x) => (
+                    {cls.domains.map(x => (
                       <p key={x} className="wz-prose wz-domain">
                         <DomainIcon domain={x} /> <Md inline text={DOMAIN_GLOSS[x] ?? cap(x)} />
                       </p>
@@ -1162,7 +1160,7 @@ function ClassStep({ c, d, set: _set }: StepProps) {
               <h2 className="wz-sub wz-subs-head">
                 Subclass <small>choose one</small>
               </h2>
-              {subs.map((s) => {
+              {subs.map(s => {
                 const on = chosen && c.subclass === s.slug
                 return (
                   <PlayCard
@@ -1203,7 +1201,7 @@ function ClassStep({ c, d, set: _set }: StepProps) {
                 )
               })}
             </div>
-          ),
+          )
         }
       }
     >
@@ -1217,7 +1215,7 @@ function ClassStep({ c, d, set: _set }: StepProps) {
           { head: 'Eva', kind: 'num', label: 'Evasion', show: true },
           { head: 'HP', kind: 'num', label: 'HP', show: true },
           { head: 'Subclass', kind: 'text' },
-          { head: 'Subclass', kind: 'text' },
+          { head: 'Subclass', kind: 'text' }
         ]}
         rows={rows}
         peek={pk}
@@ -1231,7 +1229,7 @@ function ClassCard({
   cls,
   side,
   note,
-  foot,
+  foot
 }: {
   cls: Class
   side: ReactNode
@@ -1282,13 +1280,12 @@ function AncestryStep({ c, d, set }: StepProps) {
   const secondOf = c.ancestry2 ?? c.ancestry
   const norm = (first: string | null, second: string | null) => ({
     ancestry: first,
-    ancestry2: second === first ? null : second,
+    ancestry2: second === first ? null : second
   })
-  const takeFirst = (slug: string) =>
-    set((x) => ({ ...x, ...norm(slug, x.ancestry2 ?? x.ancestry) }))
-  const takeSecond = (slug: string) => set((x) => ({ ...x, ...norm(x.ancestry ?? slug, slug) }))
-  const takeBoth = (slug: string) => set((x) => ({ ...x, ...norm(slug, slug) }))
-  const rows: Row[] = ANCESTRIES.map((a) => {
+  const takeFirst = (slug: string) => set(x => ({ ...x, ...norm(slug, x.ancestry2 ?? x.ancestry) }))
+  const takeSecond = (slug: string) => set(x => ({ ...x, ...norm(x.ancestry ?? slug, slug) }))
+  const takeBoth = (slug: string) => set(x => ({ ...x, ...norm(slug, slug) }))
+  const rows: Row[] = ANCESTRIES.map(a => {
     const [f1, f2] = a.features
     const has1 = firstOf === a.slug
     const has2 = secondOf === a.slug
@@ -1312,8 +1309,8 @@ function AncestryStep({ c, d, set }: StepProps) {
           onPick={() => takeSecond(a.slug)}
         >
           <Rule f={f2} />
-        </CellPick>,
-      ],
+        </CellPick>
+      ]
     }
   })
   const shown = find.ancestry(pk.peek)
@@ -1327,7 +1324,7 @@ function AncestryStep({ c, d, set }: StepProps) {
       tpl="minmax(6rem, 0.5fr) minmax(0, 1fr) minmax(0, 1fr)"
       cols={[
         { head: names ? 'First' : 'First feature', kind: 'cell' },
-        { head: names ? 'Second' : 'Second feature', kind: 'cell' },
+        { head: names ? 'Second' : 'Second feature', kind: 'cell' }
       ]}
       rows={list}
       peek={pk}
@@ -1398,16 +1395,16 @@ function AncestryStep({ c, d, set }: StepProps) {
           >
             <Features
               list={d.ancestryFeatures}
-              from={mixed ? d.ancestries.map((x) => x.name) : undefined}
+              from={mixed ? d.ancestries.map(x => x.name) : undefined}
             />
-            {d.ancestries.map((a) => (
+            {d.ancestries.map(a => (
               <details key={a.slug} className="wz-more" open={!mixed}>
                 <summary>About the {a.name}</summary>
                 <p>{find.ancestry(a.slug)?.description}</p>
               </details>
             ))}
           </PlayCard>
-        ) : null,
+        ) : null
       }}
     >
       {short && dense ? (
@@ -1425,16 +1422,16 @@ function AncestryStep({ c, d, set }: StepProps) {
 function CommunityStep({ c, set }: StepProps) {
   const f = useContext(Frame)
   const pk = usePeek()
-  const rows: Row[] = COMMUNITIES.map((k) => ({
+  const rows: Row[] = COMMUNITIES.map(k => ({
     id: k.slug,
     label: k.name,
     state: c.community === k.slug ? 'on' : undefined,
-    onPick: () => set((x) => ({ ...x, community: k.slug })),
+    onPick: () => set(x => ({ ...x, community: k.slug })),
     cells: [
       k.name,
       <Rule f={k.features[0]} />,
-      <span className="mx-text mx-aside">{k.adjectives.join(', ')}</span>,
-    ],
+      <span className="mx-text mx-aside">{k.adjectives.join(', ')}</span>
+    ]
   }))
   const shown = find.community(pk.peek)
   const chosen = !!shown && shown.slug === c.community
@@ -1452,7 +1449,7 @@ function CommunityStep({ c, set }: StepProps) {
           shown && !chosen
             ? {
                 label: 'Select',
-                run: () => set((x) => ({ ...x, community: shown.slug })),
+                run: () => set(x => ({ ...x, community: shown.slug }))
               }
             : undefined,
         body: shown ? (
@@ -1476,7 +1473,7 @@ function CommunityStep({ c, set }: StepProps) {
               </p>
             </PlayCard>
           </>
-        ) : null,
+        ) : null
       }}
     >
       <Matrix
@@ -1485,7 +1482,7 @@ function CommunityStep({ c, set }: StepProps) {
         tpl="minmax(7.5rem, 0.4fr) minmax(0, 1.9fr) minmax(0, 0.6fr)"
         cols={[
           { head: 'Feature', kind: 'text' },
-          { head: 'Often', kind: 'text' },
+          { head: 'Often', kind: 'text' }
         ]}
         rows={rows}
         peek={pk}
@@ -1503,15 +1500,15 @@ function CommunityStep({ c, set }: StepProps) {
 function TransformationStep({ c, set }: StepProps) {
   const f = useContext(Frame)
   const pk = usePeek()
-  const take = (slug: string | null) => set((x) => setTransformation(x, slug))
+  const take = (slug: string | null) => set(x => setTransformation(x, slug))
   const held = find.transformation(c.transformation)
   const first = find.ancestry(c.ancestry)
   const heritage = [first?.features[0], (find.ancestry(c.ancestry2) ?? first)?.features[1]]
   const answer = (i: number, text: string) =>
-    set((x) => {
+    set(x => {
       const list = [...x.transformationAnswers]
       list[i] = text
-      return { ...x, transformationAnswers: Array.from(list, (a) => a ?? '') }
+      return { ...x, transformationAnswers: Array.from(list, a => a ?? '') }
     })
   const rows: Row[] = [
     {
@@ -1520,7 +1517,7 @@ function TransformationStep({ c, set }: StepProps) {
       state: c.transformation === null ? 'on' : undefined,
       direct: true,
       onPick: () => take(null),
-      cells: ['None', <span className="mx-text">No transformation.</span>, ''],
+      cells: ['None', <span className="mx-text">No transformation.</span>, '']
     },
     ...TRANSFORMATIONS.map(
       (t): Row => ({
@@ -1528,9 +1525,9 @@ function TransformationStep({ c, set }: StepProps) {
         label: t.name,
         state: c.transformation === t.slug ? 'on' : undefined,
         onPick: () => take(t.slug),
-        cells: [t.name, <Rule f={t.features[0]} />, <Rule f={t.features[1]} />],
-      }),
-    ),
+        cells: [t.name, <Rule f={t.features[0]} />, <Rule f={t.features[1]} />]
+      })
+    )
   ]
   const shown = find.transformation(pk.peek)
   const chosen = !!shown && shown.slug === c.transformation
@@ -1546,7 +1543,7 @@ function TransformationStep({ c, set }: StepProps) {
             {held.slug === 'shapeshifter' && (
               <>
                 <h2 className="wz-sub">Only Skin Deep: the ancestry feature you keep</h2>
-                {heritage.every((x) => x) ? (
+                {heritage.every(x => x) ? (
                   <div className="skin-deep">
                     {heritage.map((x, i) =>
                       x ? (
@@ -1555,12 +1552,12 @@ function TransformationStep({ c, set }: StepProps) {
                             type="button"
                             className="mini"
                             aria-pressed={(c.skinDeep ?? 0) === i}
-                            onClick={() => set((y) => ({ ...y, skinDeep: i }))}
+                            onClick={() => set(y => ({ ...y, skinDeep: i }))}
                           >
                             {x.name}
                           </button>
                         </Button>
-                      ) : null,
+                      ) : null
                     )}
                   </div>
                 ) : (
@@ -1583,7 +1580,7 @@ function TransformationStep({ c, set }: StepProps) {
                 <textarea
                   rows={2}
                   value={c.transformationAnswers[i] ?? ''}
-                  onChange={(e) => answer(i, e.target.value)}
+                  onChange={e => answer(i, e.target.value)}
                 />
               </label>
             ))}
@@ -1613,13 +1610,13 @@ function TransformationStep({ c, set }: StepProps) {
               <Features list={shown.features} />
               <h4 className="wz-sub">Questions</h4>
               <ul className="wz-prose">
-                {shown.questions.map((q) => (
+                {shown.questions.map(q => (
                   <li key={q}>{q}</li>
                 ))}
               </ul>
             </PlayCard>
           </>
-        ) : null,
+        ) : null
       }}
     >
       <Matrix
@@ -1628,7 +1625,7 @@ function TransformationStep({ c, set }: StepProps) {
         tpl="minmax(7.5rem, 0.4fr) minmax(0, 1.25fr) minmax(0, 1.25fr)"
         cols={[
           { head: 'Feature', kind: 'text' },
-          { head: 'Feature', kind: 'text' },
+          { head: 'Feature', kind: 'text' }
         ]}
         rows={rows}
         peek={pk}
@@ -1649,15 +1646,13 @@ function useSuggested(c: Character) {
   const sug = suggestTraits(c)
   return {
     sug,
-    matches: TRAITS.every((t) => c.traits[t] === sug.traits[t]),
+    matches: TRAITS.every(t => c.traits[t] === sug.traits[t]),
     apply: () =>
       f?.act(
-        (x) => ({ ...x, traits: { ...sug.traits } }),
-        (before) =>
-          TRAITS.some((t) => before.traits[t] !== null)
-            ? 'Traits set to the suggested spread.'
-            : null,
-      ),
+        x => ({ ...x, traits: { ...sug.traits } }),
+        before =>
+          TRAITS.some(t => before.traits[t] !== null) ? 'Traits set to the suggested spread.' : null
+      )
   }
 }
 
@@ -1665,16 +1660,16 @@ function TraitsStep({ c, d, set, traitNotes }: StepProps & { traitNotes: Record<
   const f = useContext(Frame)
   const left = traitsLeft(c)
   const { sug, matches, apply } = useSuggested(c)
-  const blank = TRAITS.every((t) => c.traits[t] === null)
+  const blank = TRAITS.every(t => c.traits[t] === null)
   // A pool token is spent once its value is assigned; repeats are spent last to first.
   const remaining = [...left]
-  const pool = TRAIT_POOL.map((v) => {
+  const pool = TRAIT_POOL.map(v => {
     const i = remaining.indexOf(v)
     if (i >= 0) remaining.splice(i, 1)
     return { v, open: i >= 0 }
   })
   const note = (t: Trait) => (traitNotes[t] ?? '').replace(/^\(.*?\)\s*/, '')
-  const rows: Row[] = TRAITS.map((t) => {
+  const rows: Row[] = TRAITS.map(t => {
     const v = c.traits[t]
     return {
       id: t,
@@ -1692,25 +1687,25 @@ function TraitsStep({ c, d, set, traitNotes }: StepProps & { traitNotes: Record<
         <>
           <span className="mx-text">{note(t)}</span>
           <span className="mx-tags">
-            {sug.reasons[t].map((x) => (
+            {sug.reasons[t].map(x => (
               <span key={x} className="type">
                 {x}
               </span>
             ))}
           </span>
         </>,
-        ...TRAIT_VALUES.map((value) => (
+        ...TRAIT_VALUES.map(value => (
           <CellPick
             key={value}
             className={`tval${left.includes(value) || v === value ? '' : ' held'}`}
             on={v === value}
             label={cap(t)}
-            onPick={() => set((x) => (x.traits[t] === value ? x : setTrait(x, t, value)))}
+            onPick={() => set(x => (x.traits[t] === value ? x : setTrait(x, t, value)))}
           >
             {signed(value)}
           </CellPick>
-        )),
-      ],
+        ))
+      ]
     }
   })
   return (
@@ -1737,11 +1732,11 @@ function TraitsStep({ c, d, set, traitNotes }: StepProps & { traitNotes: Record<
               onClick={() =>
                 blank ||
                 f?.act(
-                  (x) => ({
+                  x => ({
                     ...x,
-                    traits: Object.fromEntries(TRAITS.map((t) => [t, null])) as Character['traits'],
+                    traits: Object.fromEntries(TRAITS.map(t => [t, null])) as Character['traits']
                   }),
-                  () => 'Traits cleared.',
+                  () => 'Traits cleared.'
                 )
               }
             >
@@ -1763,7 +1758,7 @@ function TraitsStep({ c, d, set, traitNotes }: StepProps & { traitNotes: Record<
           <ul className="wz-suggested">
             {[...TRAITS]
               .sort((a, b) => sug.traits[b] - sug.traits[a])
-              .map((t) => (
+              .map(t => (
                 <li key={t} className={c.traits[t] === sug.traits[t] ? 'same' : undefined}>
                   <b>{signed(sug.traits[t])}</b>
                   <span>{cap(t)}</span>
@@ -1790,7 +1785,7 @@ function TraitsStep({ c, d, set, traitNotes }: StepProps & { traitNotes: Record<
           { head: '+2', kind: 'cell' },
           { head: '+1 ×2', kind: 'cell' },
           { head: '+0 ×2', kind: 'cell' },
-          { head: '−1', kind: 'cell' },
+          { head: '−1', kind: 'cell' }
         ]}
         rows={rows}
         dense={f?.dense}
@@ -1823,14 +1818,14 @@ const TRAIT_ABBR = (t: string) => (t === 'spellcast' ? 'Spell' : cap(t).slice(0,
 const TYPE_ABBR: Record<string, string> = {
   physical: 'phy',
   magic: 'mag',
-  'physical or magic': 'phy/mag',
+  'physical or magic': 'phy/mag'
 }
 
 function Facets<T extends string>({
   label,
   options,
   value,
-  onChange,
+  onChange
 }: {
   label: string
   options: readonly (readonly [T, string])[]
@@ -1862,15 +1857,15 @@ const TRAIT_FACETS = [
   ['finesse', 'Fin'],
   ['instinct', 'Ins'],
   ['presence', 'Pre'],
-  ['knowledge', 'Kno'],
+  ['knowledge', 'Kno']
 ] as const
 const TYPE_FACETS = [
   ['physical', 'Phy'],
-  ['magic', 'Mag'],
+  ['magic', 'Mag']
 ] as const
 const HAND_FACETS = [
   ['One-Handed', '1H'],
-  ['Two-Handed', '2H'],
+  ['Two-Handed', '2H']
 ] as const
 /** `secondary` when the off hand is left empty on purpose. */
 const NONE = 'none'
@@ -1888,28 +1883,27 @@ function WeaponStep({ c, d, set, slot }: StepProps & { slot: 'primary' | 'second
   const pick = (slug: string | null) =>
     primary
       ? f?.act(
-          (x) => (x.primary === slug ? x : setPrimary(x, slug)),
+          x => (x.primary === slug ? x : setPrimary(x, slug)),
           (before, after) =>
             before.secondary && !after.secondary
               ? `${find.weapon(before.secondary)?.name} put away: your primary now takes both hands.`
-              : null,
+              : null
         )
-      : set((x) => (x.secondary === slug ? x : { ...x, secondary: slug }))
+      : set(x => (x.secondary === slug ? x : { ...x, secondary: slug }))
   const modOf = (w: Weapon) => {
-    const t =
-      TRAITS.find((x) => x === w.trait) ?? (w.trait === 'spellcast' ? d.spellcastTrait : null)
+    const t = TRAITS.find(x => x === w.trait) ?? (w.trait === 'spellcast' ? d.spellcastTrait : null)
     return t ? d.traits[t] : null
   }
   const weapons = WEAPONS.filter(
-    (w) =>
+    w =>
       w.tier <= d.tier &&
       w.slot === slot &&
       (w.slug === held ||
         ((!trait || w.trait === trait) &&
           (!type || w.damage.type.includes(type)) &&
-          (!hands || w.burden === hands))),
+          (!hands || w.burden === hands)))
   )
-  const rows: Row[] = weapons.map((w) => {
+  const rows: Row[] = weapons.map(w => {
     const mod = modOf(w)
     return {
       id: w.slug,
@@ -1941,8 +1935,8 @@ function WeaponStep({ c, d, set, slot }: StepProps & { slot: 'primary' | 'second
         <>
           {w.damage.dice} <span className="muted">{TYPE_ABBR[w.damage.type]}</span>
         </>,
-        <Rule f={w.feature} />,
-      ],
+        <Rule f={w.feature} />
+      ]
     }
   })
   if (brawler)
@@ -1958,8 +1952,8 @@ function WeaponStep({ c, d, set, slot }: StepProps & { slot: 'primary' | 'second
         <>
           d8+d6 <span className="muted">phy</span>
         </>,
-        <Rule f={{ name: 'I Am the Weapon', text: 'No Active Weapons; +1 to Evasion.' }} />,
-      ],
+        <Rule f={{ name: 'I Am the Weapon', text: 'No Active Weapons; +1 to Evasion.' }} />
+      ]
     })
   if (!primary)
     rows.unshift({
@@ -1969,7 +1963,7 @@ function WeaponStep({ c, d, set, slot }: StepProps & { slot: 'primary' | 'second
       disabled: closed,
       direct: true,
       onPick: () => pick(null),
-      cells: ['Nothing', '', '', '', <span className="mx-text">Leave your off hand free.</span>],
+      cells: ['Nothing', '', '', '', <span className="mx-text">Leave your off hand free.</span>]
     })
   const shownW = find.weapon(pk.peek)
   const shownUnarmed = pk.peek === UNARMED
@@ -1978,13 +1972,13 @@ function WeaponStep({ c, d, set, slot }: StepProps & { slot: 'primary' | 'second
       ? derive({ ...c, primary: UNARMED }).primary
       : sheetWeapon(shownW, d.proficiency)
   const chosen = !!sw && (shownUnarmed ? held === UNARMED : shownW?.slug === held)
-  const unset = TRAITS.every((t) => c.traits[t] === null)
+  const unset = TRAITS.every(t => c.traits[t] === null)
   const { sug, apply } = useSuggested(c)
   // The trait the weapon being read attacks with, when the suggested spread would raise it.
   // It shows before Select as after, so selecting never pushes the card's foot down.
   const readW = shownW ?? find.weapon(held)
   const heldTrait = TRAITS.find(
-    (t) => t === (readW?.trait === 'spellcast' ? d.spellcastTrait : readW?.trait),
+    t => t === (readW?.trait === 'spellcast' ? d.spellcastTrait : readW?.trait)
   )
   const behind =
     primary && heldTrait && (c.traits[heldTrait] ?? 0) < sug.traits[heldTrait] ? heldTrait : null
@@ -2006,7 +2000,7 @@ function WeaponStep({ c, d, set, slot }: StepProps & { slot: 'primary' | 'second
           sw && !chosen && !closed
             ? {
                 label: 'Select',
-                run: () => pick(shownUnarmed ? UNARMED : (sw.slug ?? '')),
+                run: () => pick(shownUnarmed ? UNARMED : (sw.slug ?? ''))
               }
             : undefined,
         body: sw ? (
@@ -2037,7 +2031,7 @@ function WeaponStep({ c, d, set, slot }: StepProps & { slot: 'primary' | 'second
               ) : undefined
             }
           />
-        ) : null,
+        ) : null
       }}
     >
       <Matrix
@@ -2052,7 +2046,7 @@ function WeaponStep({ c, d, set, slot }: StepProps & { slot: 'primary' | 'second
           { head: 'Trait', kind: 'tag', label: 'Trait' },
           { head: 'Range', kind: 'tag', label: 'Range' },
           { head: 'Damage', kind: 'tag', label: 'Damage' },
-          { head: 'Feature', kind: 'text' },
+          { head: 'Feature', kind: 'text' }
         ]}
         rows={rows}
         peek={pk}
@@ -2085,17 +2079,17 @@ function ArmorStep({ c, d, set }: StepProps) {
   const f = useContext(Frame)
   const pk = usePeek()
   const items = classItems(d.cls)
-  const armors = ARMOR.filter((a) => a.tier <= d.tier)
+  const armors = ARMOR.filter(a => a.tier <= d.tier)
   // The numbers each set would give this character, features and bonuses included.
   const worn = (slug: string) => derive({ ...c, armor: slug })
-  const rows: Row[] = [...armors.map((a) => a.slug), UNARMORED].map((slug) => {
+  const rows: Row[] = [...armors.map(a => a.slug), UNARMORED].map(slug => {
     const a = find.armor(slug)
     const w = worn(slug)
     return {
       id: slug,
       label: a?.name ?? 'Unarmored',
       state: c.armor === slug ? ('on' as const) : undefined,
-      onPick: () => set((x) => ({ ...x, armor: slug })),
+      onPick: () => set(x => ({ ...x, armor: slug })),
       cells: [
         a?.name ?? 'Unarmored',
         `${w.major.value} / ${w.severe.value}`,
@@ -2104,23 +2098,23 @@ function ArmorStep({ c, d, set }: StepProps) {
           <Rule f={a.feature} />
         ) : (
           <span className="mx-text">Major is your level, Severe is twice your level.</span>
-        ),
-      ],
+        )
+      ]
     }
   })
-  const potionRows: Row[] = (Object.keys(POTIONS) as Potion[]).map((p) => ({
+  const potionRows: Row[] = (Object.keys(POTIONS) as Potion[]).map(p => ({
     id: `potion-${p}`,
     label: POTIONS[p],
     state: c.potion === p ? 'on' : undefined,
-    onPick: () => set((x) => ({ ...x, potion: p })),
-    cells: [POTIONS[p], <span className="mx-text">{POTION_RULE[p]}</span>],
+    onPick: () => set(x => ({ ...x, potion: p })),
+    cells: [POTIONS[p], <span className="mx-text">{POTION_RULE[p]}</span>]
   }))
   const itemRows: Row[] = items.map((item, i) => ({
     id: `item-${i}`,
     label: item,
     state: c.classItem === i ? 'on' : undefined,
-    onPick: () => set((x) => ({ ...x, classItem: i })),
-    cells: [item],
+    onPick: () => set(x => ({ ...x, classItem: i })),
+    cells: [item]
   }))
   // Only armor has more to say than its row: other rows leave the pane on the armor.
   const peeked = pk.peek === UNARMORED || find.armor(pk.peek) ? pk.peek : null
@@ -2142,7 +2136,7 @@ function ArmorStep({ c, d, set }: StepProps) {
           w && slug && !chosen
             ? {
                 label: 'Select',
-                run: () => set((x) => ({ ...x, armor: slug })),
+                run: () => set(x => ({ ...x, armor: slug }))
               }
             : undefined,
         body: w ? (
@@ -2183,7 +2177,7 @@ function ArmorStep({ c, d, set }: StepProps) {
                   ['Major', w.major],
                   ['Severe', w.severe],
                   ['Armor Score', w.armorScore],
-                  ['Evasion', w.evasion],
+                  ['Evasion', w.evasion]
                 ] as [string, Stat | null][]
               ).map(([k, stat]) => (
                 <div key={k}>
@@ -2218,7 +2212,7 @@ function ArmorStep({ c, d, set }: StepProps) {
               </p>
             )}
           </PlayCard>
-        ) : null,
+        ) : null
       }}
     >
       <Matrix
@@ -2228,7 +2222,7 @@ function ArmorStep({ c, d, set }: StepProps) {
         cols={[
           { head: 'Thresholds', kind: 'tag', label: 'Thresholds', show: true },
           { head: 'Score', kind: 'num', label: 'Armor Score', show: true },
-          { head: 'Feature', kind: 'text' },
+          { head: 'Feature', kind: 'text' }
         ]}
         rows={rows}
         peek={pk}
@@ -2274,17 +2268,15 @@ function arrowKeys(e: React.KeyboardEvent<HTMLElement>) {
 
 function ExperiencesStep({ c, d, set, examples }: StepProps & { examples: ExampleGroup[] }) {
   const [active, setActive] = useState(0)
-  const clank = d.ancestryFeatures.some((f) => f.name === 'Purposeful Design')
+  const clank = d.ancestryFeatures.some(f => f.name === 'Purposeful Design')
   const write = (i: number, text: string) =>
-    set((x) => {
+    set(x => {
       const experiences: [string, string] = [...x.experiences]
       experiences[i] = text
       return { ...x, experiences }
     })
   const fill = (text: string) => {
-    const target = c.experiences[active]?.trim()
-      ? c.experiences.findIndex((e) => !e.trim())
-      : active
+    const target = c.experiences[active]?.trim() ? c.experiences.findIndex(e => !e.trim()) : active
     const i = target < 0 ? active : target
     write(i, text)
     setActive(i === 0 && !c.experiences[1]?.trim() ? 1 : i)
@@ -2313,7 +2305,7 @@ function ExperiencesStep({ c, d, set, examples }: StepProps & { examples: Exampl
       }
     >
       <div className="exp-inputs">
-        {[0, 1].map((i) => (
+        {[0, 1].map(i => (
           <label key={i} className={`exp-input${active === i ? ' active' : ''}`}>
             <span className="exp-mod">
               {signed(2 + (clank && c.boostedExperience === i ? 1 : 0))}
@@ -2324,7 +2316,7 @@ function ExperiencesStep({ c, d, set, examples }: StepProps & { examples: Exampl
               aria-label={i === 0 ? 'First Experience' : 'Second Experience'}
               maxLength={60}
               onFocus={() => setActive(i)}
-              onChange={(e) => write(i, e.target.value)}
+              onChange={e => write(i, e.target.value)}
             />
             {clank && (
               <Button native>
@@ -2333,7 +2325,7 @@ function ExperiencesStep({ c, d, set, examples }: StepProps & { examples: Exampl
                   className="facet"
                   aria-pressed={c.boostedExperience === i}
                   title="Clank, Purposeful Design: one Experience gains a permanent +1"
-                  onClick={() => set((x) => ({ ...x, boostedExperience: i }))}
+                  onClick={() => set(x => ({ ...x, boostedExperience: i }))}
                 >
                   +1 Purposeful Design
                 </button>
@@ -2347,7 +2339,7 @@ function ExperiencesStep({ c, d, set, examples }: StepProps & { examples: Exampl
         <small>Choosing one fills the {active === 0 ? 'first' : 'second'} Experience</small>
       </h2>
       <dl className="examples">
-        {examples.map((g) => (
+        {examples.map(g => (
           <div key={g.group}>
             <dt>{g.group}</dt>
             {/* biome-ignore lint/a11y/noStaticElementInteractions: the arrows move between this group's buttons */}
@@ -2378,20 +2370,20 @@ function ExperiencesStep({ c, d, set, examples }: StepProps & { examples: Exampl
 function CardsStep({ c, d, set }: StepProps) {
   const f = useContext(Frame)
   const pk = usePeek()
-  const fromLevels = c.levels.flatMap((l) => [l.card, ...l.advancements.map((a) => a.card)])
+  const fromLevels = c.levels.flatMap(l => [l.card, ...l.advancements.map(a => a.card)])
   const cards = d.cls
-    ? d.cls.domains.flatMap((domain) =>
-        DOMAIN_CARDS.filter((k) => k.domain === domain && k.level === 1),
+    ? d.cls.domains.flatMap(domain =>
+        DOMAIN_CARDS.filter(k => k.domain === domain && k.level === 1)
       )
     : []
-  const rows: Row[] = cards.map((k) => {
+  const rows: Row[] = cards.map(k => {
     const later = fromLevels.includes(k.slug)
     return {
       id: k.slug,
       label: k.name,
       state: later || c.cards.includes(k.slug) ? 'on' : undefined,
       disabled: later,
-      onPick: () => set((x) => toggleCard(x, k.slug)),
+      onPick: () => set(x => toggleCard(x, k.slug)),
       cells: [
         <>
           {k.name}
@@ -2406,8 +2398,8 @@ function CardsStep({ c, d, set }: StepProps) {
         k.recallCost,
         <span className="mx-text">
           <Md inline text={flat(k.text)} />
-        </span>,
-      ],
+        </span>
+      ]
     }
   })
   const shown = find.card(pk.peek)
@@ -2441,7 +2433,7 @@ function CardsStep({ c, d, set }: StepProps) {
           shown && !fromLevels.includes(shown.slug)
             ? {
                 label: chosen ? 'Put back' : 'Select',
-                run: () => set((x) => toggleCard(x, shown.slug)),
+                run: () => set(x => toggleCard(x, shown.slug))
               }
             : undefined,
         body: shown ? (
@@ -2458,7 +2450,7 @@ function CardsStep({ c, d, set }: StepProps) {
           >
             <Chooser />
           </HandCard>
-        ) : null,
+        ) : null
       }}
     >
       {d.cls ? (
@@ -2471,7 +2463,7 @@ function CardsStep({ c, d, set }: StepProps) {
           cols={[
             { head: 'Domain and type', kind: 'tag' },
             { head: 'Recall', kind: 'num', label: 'Recall Cost', show: true },
-            { head: 'Rule', kind: 'text' },
+            { head: 'Rule', kind: 'text' }
           ]}
           rows={rows}
           peek={pk}
@@ -2491,10 +2483,10 @@ function CardsStep({ c, d, set }: StepProps) {
 function StoryStep({ c, d, set }: StepProps) {
   const cls = d.cls
   const answer = (key: 'background' | 'connections', i: number, text: string) =>
-    set((x) => {
+    set(x => {
       const list = [...x[key]]
       list[i] = text
-      return { ...x, [key]: Array.from(list, (a) => a ?? '') }
+      return { ...x, [key]: Array.from(list, a => a ?? '') }
     })
   const column = (key: 'background' | 'connections', title: string, questions: string[]) => (
     <div>
@@ -2505,13 +2497,13 @@ function StoryStep({ c, d, set }: StepProps) {
           <textarea
             rows={2}
             value={c[key][i] ?? ''}
-            onChange={(e) => answer(key, i, e.target.value)}
+            onChange={e => answer(key, i, e.target.value)}
           />
         </label>
       ))}
     </div>
   )
-  const open = PAGES.filter((p) => !OPTIONAL.includes(p) && !pageDone(p, c))
+  const open = PAGES.filter(p => !OPTIONAL.includes(p) && !pageDone(p, c))
   return (
     <PageFrame
       title="Story"
@@ -2526,23 +2518,23 @@ function StoryStep({ c, d, set }: StepProps) {
                 'Heritage',
                 [d.ancestryName, d.community?.name, d.transformation?.name]
                   .filter(Boolean)
-                  .join(' · ') || '—',
+                  .join(' · ') || '—'
               ],
               ['Traits', summary('traits', c, d) || '—'],
               [
                 'Gear',
                 [d.primary?.name, d.secondary?.name, d.armor?.name].filter(Boolean).join(', ') ||
-                  '—',
+                  '—'
               ],
               ['Experiences', summary('experiences', c, d) || '—'],
-              ['Cards', summary('cards', c, d) || '—'],
+              ['Cards', summary('cards', c, d) || '—']
             ]}
           />
           {open.length > 0 ? (
             <>
               <h2 className="wz-sub">Still to choose</h2>
               <ul className="wz-open">
-                {open.map((p) => (
+                {open.map(p => (
                   <li key={p}>
                     <a href={href.build(c.id, p)}>{PAGE_LABEL[p]}</a>
                   </li>

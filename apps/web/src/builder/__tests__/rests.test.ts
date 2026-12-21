@@ -9,14 +9,14 @@ describe('limited uses', () => {
   test('a text names its limits in order', () => {
     expect(limitsIn('Once per rest, do a thing. Once per long rest, another.')).toEqual([
       { kind: 'rest', label: 'Once per rest' },
-      { kind: 'long', label: 'Once per long rest' },
+      { kind: 'long', label: 'Once per long rest' }
     ])
     expect(limitsIn('You can do this 3 times per long rest.')).toEqual([
-      { kind: 'long', label: '3 times per long rest' },
+      { kind: 'long', label: '3 times per long rest' }
     ])
     expect(limitsIn('once per session')).toEqual([{ kind: 'session', label: 'Once per session' }])
     expect(limitsIn('Once per short rest')).toEqual([
-      { kind: 'rest', label: 'Once per short rest' },
+      { kind: 'rest', label: 'Once per short rest' }
     ])
     expect(limitsIn('Spend a Hope to reroll.')).toEqual([])
   })
@@ -25,7 +25,7 @@ describe('limited uses', () => {
     const used = [
       useKey('rest', 'card:a', 0),
       useKey('long', 'card:b', 0),
-      useKey('session', 'c', 0),
+      useKey('session', 'c', 0)
     ]
     expect(refreshed(used, 'short')).toEqual(used.slice(1))
     expect(refreshed(used, 'long')).toEqual(used.slice(2))
@@ -40,7 +40,7 @@ describe('taking a rest', () => {
       sheet(2),
       'short',
       [{ move: 'wounds' }, { move: 'stress' }],
-      () => 3,
+      () => 3
     )
     expect(r.patch).toMatchObject({ hp: 0, stress: 0, shortRests: 1 })
     expect(r.lines[0]).toBe('Tend to Wounds: rolled 3 + 2, cleared 5 Hit Points')
@@ -53,7 +53,7 @@ describe('taking a rest', () => {
       sheet(1),
       'short',
       [{ move: 'wounds', ally: true }],
-      () => 4,
+      () => 4
     )
     expect(r.patch.hp).toBe(4)
     expect(r.lines[0]).toContain('an ally clears 5 Hit Points')
@@ -65,7 +65,7 @@ describe('taking a rest', () => {
       sheet(1),
       'long',
       [{ move: 'wounds' }, { move: 'armor' }],
-      () => 1,
+      () => 1
     )
     expect(r.patch).toMatchObject({ hp: 0, armor: 0, shortRests: 0, used: [] })
     expect(r.lines.at(-1)).toBe('1 limited use refreshed')
@@ -77,7 +77,7 @@ describe('taking a rest', () => {
       sheet(1),
       'short',
       [{ move: 'prepare', together: true }, { move: 'prepare' }],
-      () => 1,
+      () => 1
     )
     expect(r.patch.hope).toBe(6)
     expect(r.lines[1]).toBe('Prepare: gained 0 Hope (Hope is full)')
@@ -89,7 +89,7 @@ describe('taking a rest', () => {
       sheet(1),
       'long',
       [{ move: 'wounds' }, { move: 'stress' }, { move: 'armor' }],
-      () => 1,
+      () => 1
     )
     expect(r.patch).toMatchObject({ hp: 0, stress: 0, armor: 3 })
     expect(movesFor('short')).not.toContain('project')
@@ -105,7 +105,7 @@ describe('taking a rest', () => {
       sheet(1, 3),
       'short',
       [{ move: 'stress' }],
-      () => 2,
+      () => 2
     )
     expect(short.patch).toMatchObject({ stress: 1, companionStress: 0 })
     const long = takeRest(play({ companionStress: 3 }), sheet(1, 3), 'long', [], () => 1)

@@ -478,7 +478,7 @@
 }
 /* Room under the last row, so nothing ends hidden behind the buttons. */
 .wz-scroll::after {
-  content: "";
+  content: '';
   display: block;
   height: 4.25rem;
 }
@@ -774,16 +774,16 @@
   border-color: var(--frame);
   background: var(--tint);
 }
-.mx-cell[aria-pressed="true"],
-.mx-cell[aria-pressed="true"]:hover:not(:disabled) {
+.mx-cell[aria-pressed='true'],
+.mx-cell[aria-pressed='true']:hover:not(:disabled) {
   border-color: var(--frame);
   background: var(--band);
   color: var(--on-band);
 }
-.mx-cell[aria-pressed="true"] :is(.mx-text, .mx-text b:first-child, small) {
+.mx-cell[aria-pressed='true'] :is(.mx-text, .mx-text b:first-child, small) {
   color: inherit;
 }
-.mx-cell[aria-pressed="true"] .mx-text b:first-child {
+.mx-cell[aria-pressed='true'] .mx-text b:first-child {
   color: var(--gold);
 }
 .mx-cell-name {
@@ -810,7 +810,7 @@
   font-size: 0.95rem;
   color: var(--plum);
 }
-.mx-cell.tval[aria-pressed="true"] {
+.mx-cell.tval[aria-pressed='true'] {
   color: var(--gold);
 }
 /* A value another trait holds: taking it swaps the two. */
@@ -864,12 +864,12 @@
   width: 9.5rem;
   text-align: center;
 }
-.wz-suggest[aria-pressed="true"] {
+.wz-suggest[aria-pressed='true'] {
   background: var(--paper-raised);
   color: var(--link);
   cursor: default;
 }
-.wz .mini[aria-disabled="true"] {
+.wz .mini[aria-disabled='true'] {
   opacity: 0.5;
   cursor: default;
 }
@@ -978,7 +978,7 @@
   font-size: 0.85rem;
   font-weight: 600;
 }
-.example[aria-pressed="true"] {
+.example[aria-pressed='true'] {
   border-color: var(--frame);
   background: rgb(197 187 218 / 0.45);
 }
@@ -1134,7 +1134,7 @@
     font-size: 0;
   }
   .wz-domains .wz-stat-label::after {
-    content: "Dom";
+    content: 'Dom';
     font-size: 0.6rem;
   }
   .wz-domains .domain-icon {
@@ -1355,7 +1355,7 @@
   padding-right: 1.5rem;
 }
 .mx-row.opens::after {
-  content: "›";
+  content: '›';
   position: absolute;
   right: 0.55rem;
   top: 50%;
@@ -1466,7 +1466,7 @@
 
 /* The list fades out under the floating buttons instead of running hard into them. */
 .wz-work::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: auto 0 0;
   z-index: 2;

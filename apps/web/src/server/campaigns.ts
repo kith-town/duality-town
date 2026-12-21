@@ -33,7 +33,7 @@ export async function handleCampaigns(
   request: Request,
   sql: Sql,
   who: (request: Request) => Promise<Identity | null>,
-  now = Date.now(),
+  now = Date.now()
 ): Promise<Response | null> {
   const url = new URL(request.url)
   const path = url.pathname.replace(/(.)\/$/, '$1')
@@ -56,7 +56,7 @@ export async function handleCampaigns(
       me.accountId,
       id,
       now,
-      now,
+      now
     )
     return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } })
   }
@@ -66,7 +66,7 @@ export async function handleCampaigns(
 async function list(sql: Sql, accountId: string): Promise<Response> {
   const rows = await sql.all<Row>(
     'select id, body, updated_at, deleted_at from campaigns where account_id = ? order by updated_at desc',
-    accountId,
+    accountId
   )
   const answer: CampaignsAnswer = { campaigns: [], deleted: [] }
   for (const row of rows) {
@@ -98,7 +98,7 @@ async function save(request: Request, sql: Sql, accountId: string, id: string): 
   const existing = await sql.first<Row>(
     'select id, body, updated_at, deleted_at from campaigns where account_id = ? and id = ?',
     accountId,
-    id,
+    id
   )
   // Deleted on another device: it stays deleted, and this device is told so.
   if (existing?.deleted_at != null) return json({ errorMessage: 'Deleted' }, 410)
@@ -107,7 +107,7 @@ async function save(request: Request, sql: Sql, accountId: string, id: string): 
   if (!existing) {
     const count = await sql.first<{ n: number }>(
       'select count(*) as n from campaigns where account_id = ? and deleted_at is null',
-      accountId,
+      accountId
     )
     if ((count?.n ?? 0) >= MAX_CAMPAIGNS)
       return json({ errorMessage: `An account holds ${MAX_CAMPAIGNS} campaigns at most` }, 409)
@@ -118,7 +118,7 @@ async function save(request: Request, sql: Sql, accountId: string, id: string): 
     accountId,
     id,
     text,
-    body.updatedAt,
+    body.updatedAt
   )
   return json(body)
 }

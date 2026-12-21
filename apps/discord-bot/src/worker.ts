@@ -15,7 +15,7 @@
 import {
   type APIInteraction,
   InteractionResponseType,
-  InteractionType,
+  InteractionType
 } from 'discord-api-types/v10'
 import { SIGNATURE_HEADER, TIMESTAMP_HEADER, verifyDiscordRequest } from 'kithtown/bot'
 import { reportError } from 'kithtown/worker/errors'
@@ -50,7 +50,7 @@ export default {
         applicationId: Boolean(env.DISCORD_APPLICATION_ID),
         publicKey: Boolean(env.DISCORD_PUBLIC_KEY),
         site: Boolean(env.SITE),
-        token: Boolean(env.DISCORD_TOKEN),
+        token: Boolean(env.DISCORD_TOKEN)
       }
       const ok = configured.applicationId && configured.publicKey
       return Response.json({ ok, configured }, { status: ok ? 200 : 503 })
@@ -63,7 +63,7 @@ export default {
       publicKey: env.DISCORD_PUBLIC_KEY ?? '',
       signature: request.headers.get(SIGNATURE_HEADER),
       timestamp: request.headers.get(TIMESTAMP_HEADER),
-      rawBody: body,
+      rawBody: body
     })
     // Discord probes this when the URL is saved: a bad signature must get a 401.
     if (!valid) return new Response('invalid request signature', { status: 401 })
@@ -75,7 +75,7 @@ export default {
       return new Response('Bad request', { status: 400 })
     }
     console.log(
-      JSON.stringify({ evt: 'interaction', type: interaction.type, name: nameOf(interaction) }),
+      JSON.stringify({ evt: 'interaction', type: interaction.type, name: nameOf(interaction) })
     )
     try {
       return Response.json(await handle(interaction, { store: env.SITE ?? null }))
@@ -85,12 +85,12 @@ export default {
       if (interaction.type === InteractionType.ApplicationCommandAutocomplete)
         return Response.json({
           type: InteractionResponseType.ApplicationCommandAutocompleteResult,
-          data: { choices: [] },
+          data: { choices: [] }
         })
       return Response.json({
         type: InteractionResponseType.ChannelMessageWithSource,
-        data: notice('Something went wrong', 'That didn’t work. Try again in a moment.'),
+        data: notice('Something went wrong', 'That didn’t work. Try again in a moment.')
       })
     }
-  },
+  }
 }

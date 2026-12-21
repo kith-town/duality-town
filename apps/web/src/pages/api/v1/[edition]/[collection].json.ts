@@ -5,8 +5,8 @@ import { jsonResponse as json } from 'kithtown/api'
 
 /** `/api/v1/<srd version>/<collection>.json`: a whole collection. */
 export const getStaticPaths = () =>
-  EDITION_PATHS.flatMap((edition) =>
-    COLLECTION_NAMES.map((collection) => ({ params: { edition, collection } })),
+  EDITION_PATHS.flatMap(edition =>
+    COLLECTION_NAMES.map(collection => ({ params: { edition, collection } }))
   )
 
 export const GET: APIRoute = ({ params }) =>

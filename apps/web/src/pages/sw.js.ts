@@ -7,5 +7,5 @@ import { workerSource } from '../pwa/source'
  */
 export const GET: APIRoute = () =>
   new Response(workerSource(new Date().toISOString().replace(/\D/g, '').slice(0, 14)), {
-    headers: { 'Content-Type': 'text/javascript; charset=utf-8' },
+    headers: { 'Content-Type': 'text/javascript; charset=utf-8' }
   })

@@ -18,7 +18,7 @@ import {
   type PreviewNode,
   packageFile,
   previewRenderer,
-  tint,
+  tint
 } from 'kithtown/astro/og'
 import type { Preview } from './preview'
 
@@ -34,7 +34,7 @@ const C = {
   plum: '#2e2147',
   plumTint: '#c5bbda',
   gold: '#e8c36a',
-  rule: '#ddd3bd',
+  rule: '#ddd3bd'
 }
 /** As `--domain-*` in global.css. */
 const DOMAIN: Record<string, string> = {
@@ -47,7 +47,7 @@ const DOMAIN: Record<string, string> = {
   sage: '#3f9b58',
   splendor: '#d9a520',
   valor: '#e0782a',
-  dread: '#2e2147',
+  dread: '#2e2147'
 }
 
 const font = (file: string) => packageFile(`@fontsource/${file}`, import.meta.url)
@@ -58,23 +58,23 @@ const FONTS = (): PreviewFont[] => [
   {
     name: 'League Spartan',
     data: font('league-spartan/files/league-spartan-latin-800-normal.woff'),
-    weight: 800,
+    weight: 800
   },
   {
     name: 'Montserrat',
     data: font('montserrat/files/montserrat-latin-400-normal.woff'),
-    weight: 400,
+    weight: 400
   },
   {
     name: 'Montserrat',
     data: font('montserrat/files/montserrat-latin-600-normal.woff'),
-    weight: 600,
+    weight: 600
   },
   {
     name: 'Montserrat',
     data: font('montserrat/files/montserrat-latin-700-normal.woff'),
-    weight: 700,
-  },
+    weight: 700
+  }
 ]
 
 let logo: string | undefined
@@ -105,7 +105,7 @@ async function tree(p: Preview): Promise<PreviewNode> {
       display: 'flex',
       background: C.page,
       fontFamily: 'Montserrat',
-      color: C.ink,
+      color: C.ink
     },
     // The side panel: the domain's colour and icon, or plum and the site's mark.
     h(
@@ -117,15 +117,15 @@ async function tree(p: Preview): Promise<PreviewNode> {
         alignItems: 'center',
         justifyContent: 'center',
         background: accent,
-        borderRight: `10px solid ${C.gold}`,
+        borderRight: `10px solid ${C.gold}`
       },
       p.domain
         ? img(await domainIcon(p.domain), 190)
         : h(
             'div',
             { display: 'flex', padding: 8, background: C.gold, borderRadius: 22 },
-            img(logoUri(), 150),
-          ),
+            img(logoUri(), 150)
+          )
     ),
     h(
       'div',
@@ -137,9 +137,9 @@ async function tree(p: Preview): Promise<PreviewNode> {
           fontWeight: 700,
           letterSpacing: 2,
           textTransform: 'uppercase',
-          color: p.domain ? accent : C.inkMuted,
+          color: p.domain ? accent : C.inkMuted
         },
-        p.kicker,
+        p.kicker
       ),
       h(
         'div',
@@ -150,9 +150,9 @@ async function tree(p: Preview): Promise<PreviewNode> {
           fontSize: titleSize,
           lineHeight: 1,
           color: C.plum,
-          lineClamp: 2,
+          lineClamp: 2
         },
-        p.title,
+        p.title
       ),
       h('div', { marginTop: 22, width: 96, height: 6, background: C.gold, borderRadius: 3 }),
       p.body &&
@@ -163,16 +163,16 @@ async function tree(p: Preview): Promise<PreviewNode> {
             fontSize: 25,
             lineHeight: 1.45,
             color: C.inkSoft,
-            lineClamp: p.stats.length ? 4 : 6,
+            lineClamp: p.stats.length ? 4 : 6
           },
-          p.body,
+          p.body
         ),
       h('div', { flex: 1 }),
       p.stats.length > 0 &&
         h(
           'div',
           { display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 26 },
-          ...p.stats.map((s) =>
+          ...p.stats.map(s =>
             h(
               'div',
               {
@@ -182,7 +182,7 @@ async function tree(p: Preview): Promise<PreviewNode> {
                 padding: '8px 14px',
                 background: C.paper,
                 border: `2px solid ${C.rule}`,
-                borderRadius: 10,
+                borderRadius: 10
               },
               h(
                 'div',
@@ -191,13 +191,13 @@ async function tree(p: Preview): Promise<PreviewNode> {
                   fontWeight: 700,
                   letterSpacing: 1,
                   textTransform: 'uppercase',
-                  color: C.inkMuted,
+                  color: C.inkMuted
                 },
-                s.label,
+                s.label
               ),
-              h('div', { fontSize: 25, fontWeight: 700, color: C.plum }, s.value),
-            ),
-          ),
+              h('div', { fontSize: 25, fontWeight: 700, color: C.plum }, s.value)
+            )
+          )
         ),
       h(
         'div',
@@ -206,7 +206,7 @@ async function tree(p: Preview): Promise<PreviewNode> {
           alignItems: 'center',
           justifyContent: 'space-between',
           borderTop: `2px solid ${C.rule}`,
-          paddingTop: 18,
+          paddingTop: 18
         },
         h(
           'div',
@@ -217,23 +217,23 @@ async function tree(p: Preview): Promise<PreviewNode> {
             fontFamily: 'League Spartan',
             fontWeight: 800,
             fontSize: 28,
-            color: C.plum,
+            color: C.plum
           },
           img(logoUri(), 34),
-          h('div', { display: 'flex' }, 'DUALITY', h('span', { color: C.inkMuted }, '.TOWN')),
+          h('div', { display: 'flex' }, 'DUALITY', h('span', { color: C.inkMuted }, '.TOWN'))
         ),
         h(
           'div',
           { fontSize: 15, color: C.inkMuted },
-          'Daggerheart™ Compatible. Terms at Daggerheart.com.',
-        ),
-      ),
-    ),
+          'Daggerheart™ Compatible. Terms at Daggerheart.com.'
+        )
+      )
+    )
   )
 }
 
 /** The preview as a PNG, drawn by the kit (`kithtown/astro/og`) with this site's look. */
 export const renderPreview: (p: Preview) => Promise<Uint8Array> = previewRenderer({
   fonts: FONTS,
-  draw: tree,
+  draw: tree
 })

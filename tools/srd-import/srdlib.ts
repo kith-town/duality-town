@@ -35,16 +35,16 @@ export function rstrip(s: string, chars?: string): string {
 export function words(s: string): string[] {
   return strip(s)
     .split(new RegExp(`${S}+`))
-    .filter((w) => w !== '')
+    .filter(w => w !== '')
 }
 const cased = (s: string): boolean => s.toLowerCase() !== s.toUpperCase()
 /** Python's `str.isupper()`: some cased character, none of them lower case. */
 export function isUpper(s: string): boolean {
-  return [...s].some(cased) && [...s].every((c) => !cased(c) || c === c.toUpperCase())
+  return [...s].some(cased) && [...s].every(c => !cased(c) || c === c.toUpperCase())
 }
 /** Python's `str.islower()`. */
 export function isLower(s: string): boolean {
-  return [...s].some(cased) && [...s].every((c) => !cased(c) || c === c.toLowerCase())
+  return [...s].some(cased) && [...s].every(c => !cased(c) || c === c.toLowerCase())
 }
 // The font's private-use digits.
 const PUA: Record<number, string> = { 58687: '0' }
@@ -56,7 +56,7 @@ export class Run {
     public bold: boolean,
     public italic: boolean,
     public font: string,
-    public size: number,
+    public size: number
   ) {}
 }
 
@@ -68,16 +68,16 @@ export class Line {
     public y0: number,
     public x1: number,
     public y1: number,
-    public runs: Run[],
+    public runs: Run[]
   ) {}
 
   get text(): string {
-    return this.runs.map((r) => r.text).join('')
+    return this.runs.map(r => r.text).join('')
   }
 
   get kind(): string {
     if (this.md !== undefined) return 'TABLE'
-    const r = this.runs.find((r) => strip(r.text)) ?? (this.runs[0] as Run)
+    const r = this.runs.find(r => strip(r.text)) ?? (this.runs[0] as Run)
     if (r.font.includes('Eveleth')) return `H${Math.trunc(r.size)}`
     if (r.bold && r.size >= 10 && !r.italic) return `B${Math.trunc(r.size)}`
     return 'P'
@@ -93,24 +93,24 @@ const FOOTER = new RegExp(`^${S}*\\d+${S}*$`)
 export function load(pdfPath: string): Line[][] {
   return readPdf(readFileSync(pdfPath), {
     chars: PUA,
-    bold: (f) => f.includes('Bold') || f.includes('Black'),
-    italic: (f) => f.includes('Italic'),
-    skip: (l) => {
-      const text = l.runs.map((r) => r.text).join('')
+    bold: f => f.includes('Bold') || f.includes('Black'),
+    italic: f => f.includes('Italic'),
+    skip: l => {
+      const text = l.runs.map(r => r.text).join('')
       return l.y0 > 745 && (FOOTER.test(text) || text.includes('Daggerheart SRD'))
-    },
-  }).map((page) =>
+    }
+  }).map(page =>
     page.map(
-      (l) =>
+      l =>
         new Line(
           l.page,
           l.x0,
           l.y0,
           l.x1,
           l.y1,
-          l.runs.map((r) => new Run(r.text, r.bold, r.italic, r.font, r.size)),
-        ),
-    ),
+          l.runs.map(r => new Run(r.text, r.bold, r.italic, r.font, r.size))
+        )
+    )
   )
 }
 
@@ -119,19 +119,19 @@ export const render = (runs: readonly Run[]): string => runsMarkdown(runs)
 
 /** Lines of one paragraph to one run list; a hyphen at a line end joins without a space. */
 export function joinRuns(lines: readonly Line[]): Run[] {
-  return joinLines(lines).map((r) => new Run(r.text, r.bold, r.italic, r.font, r.size))
+  return joinLines(lines).map(r => new Run(r.text, r.bold, r.italic, r.font, r.size))
 }
 
 export const BULLET: RegExp = new RegExp(`^${S}*[•◦▪●→]${S}*`)
 
 /** A paragraph that opens with a bold-italic label ("Name:" or "Name - Kind:"). */
 export function isLabelStart(line: Line): boolean {
-  const r = line.runs.find((r) => strip(r.text))
+  const r = line.runs.find(r => strip(r.text))
   return !!(r?.bold && r.italic)
 }
 
-const allItal = (l: Line): boolean => l.runs.filter((r) => strip(r.text)).every((r) => r.italic)
-const endsWith = (s: string, ends: readonly string[]): boolean => ends.some((e) => s.endsWith(e))
+const allItal = (l: Line): boolean => l.runs.filter(r => strip(r.text)).every(r => r.italic)
+const endsWith = (s: string, ends: readonly string[]): boolean => ends.some(e => s.endsWith(e))
 
 /**
  * Group body lines into paragraphs: a new one at a bullet, a label, a heading or a vertical gap.
@@ -227,7 +227,7 @@ const SMALL = new Set([
   'to',
   'with',
   'over',
-  'up',
+  'up'
 ])
 const ACRONYM: Record<string, string> = {
   Gm: 'GM',
@@ -235,7 +235,7 @@ const ACRONYM: Record<string, string> = {
   Pcs: 'PCs',
   Hp: 'HP',
   Npc: 'NPC',
-  Npcs: 'NPCs',
+  Npcs: 'NPCs'
 }
 
 export function titlecase(s: string): string {
@@ -248,21 +248,21 @@ export function titlecase(s: string): string {
       ? word
       : word
           .split('-')
-          .map((p) => p.slice(0, 1).toUpperCase() + p.slice(1))
-          .join('-'),
+          .map(p => p.slice(0, 1).toUpperCase() + p.slice(1))
+          .join('-')
   )
   return out
     .join(' ')
     .replace(/(’|')S(?![\p{L}\p{N}_])/gu, '$1s')
     .replace(
       /(?<![\p{L}\p{N}_])(Gm|Pc|Pcs|Hp|Npc|Npcs)(?![\p{L}\p{N}_])/gu,
-      (m) => ACRONYM[m] as string,
+      m => ACRONYM[m] as string
     )
 }
 
 export function slugify(s: string): string {
   // Python's encode('ascii', 'ignore'): drop every character past ASCII.
-  const ascii = [...s.normalize('NFKD')].filter((c) => (c.codePointAt(0) as number) < 0x80).join('')
+  const ascii = [...s.normalize('NFKD')].filter(c => (c.codePointAt(0) as number) < 0x80).join('')
   return ascii
     .toLowerCase()
     .replaceAll("'", '')
@@ -274,7 +274,7 @@ export function slugify(s: string): string {
 /** Split lines at heading lines: [heading line or undefined, body lines][]. */
 export function segments(
   lines: readonly Line[],
-  isHead: (l: Line) => boolean,
+  isHead: (l: Line) => boolean
 ): [Line | undefined, Line[]][] {
   const segs: [Line | undefined, Line[]][] = [[undefined, []]]
   for (const l of lines) {
@@ -295,7 +295,7 @@ export function splitLabel(runs: readonly Run[]): [string, Run[]] {
     label += (runs[i] as Run).text
     i++
   }
-  const rest = runs.slice(i).map((r) => new Run(r.text, r.bold, r.italic, r.font, r.size))
+  const rest = runs.slice(i).map(r => new Run(r.text, r.bold, r.italic, r.font, r.size))
   const first = rest[0]
   if (
     label &&
@@ -332,8 +332,8 @@ export function features(lines: readonly Line[], kinds = true): Feature[] {
     const bullet = BULLET.test(
       runs
         .slice(0, 2)
-        .map((r) => r.text)
-        .join(''),
+        .map(r => r.text)
+        .join('')
     )
     const [label, rest] = bullet ? (['', runs] as [string, Run[]]) : splitLabel(runs)
     if (label && endsWith(label, [':', '.'])) {
@@ -341,7 +341,7 @@ export function features(lines: readonly Line[], kinds = true): Feature[] {
       const f: Feature = { name, text: '' }
       if (kinds) {
         const m = new RegExp(
-          `^([^]*?)${S}+[-–—]${S}+(Passive|Action|Reaction|Fear|Evolution)$`,
+          `^([^]*?)${S}+[-–—]${S}+(Passive|Action|Reaction|Fear|Evolution)$`
         ).exec(name)
         if (m) {
           f.name = strip(m[1] as string)
@@ -448,7 +448,7 @@ export type Context = Record<string, unknown>
 /** Find tables (a row of H8 header cells) and return [context, header names, rows of {col: lines}]. */
 export function tables(
   lines: readonly Line[],
-  onContext?: (ctx: Context, l: Line) => void,
+  onContext?: (ctx: Context, l: Line) => void
 ): [Context, string[], Row[]][] {
   let i = 0
   const n = lines.length
@@ -467,7 +467,7 @@ export function tables(
       for (const h of hdr) {
         const near = [...cols.keys()]
         const key =
-          near.length && Math.min(...near.map((x) => Math.abs(x - h.x0))) < 25
+          near.length && Math.min(...near.map(x => Math.abs(x - h.x0))) < 25
             ? near.reduce((a, b) => (Math.abs(b - h.x0) < Math.abs(a - h.x0) ? b : a))
             : undefined
         if (key === undefined) cols.set(h.x0, strip(h.text))
@@ -476,14 +476,14 @@ export function tables(
             key,
             h.y0 > (hdr[0] as Line).y0
               ? strip(`${cols.get(key)} ${strip(h.text)}`)
-              : `${strip(h.text)} ${cols.get(key)}`,
+              : `${strip(h.text)} ${cols.get(key)}`
           )
       }
       const xs = [...cols.keys()].sort((a, b) => a - b)
-      const names = xs.map((x) =>
-        strip((cols.get(x) as string).replace(new RegExp(`${S}+`, 'g'), ' ')),
+      const names = xs.map(x =>
+        strip((cols.get(x) as string).replace(new RegExp(`${S}+`, 'g'), ' '))
       )
-      const bounds = xs.map((x) => x - 6)
+      const bounds = xs.map(x => x - 6)
       const col = (line: Line): number => {
         let c = 0
         for (const [k, b] of bounds.entries()) if (line.x0 >= b) c = k
@@ -520,8 +520,8 @@ export function cell(lines: readonly Line[]): string {
 export function mdTable(names: readonly string[], rows: readonly Row[]): string {
   const esc = (x: string): string => strip(x.replaceAll('|', '\\|'))
   const out = [
-    `| ${names.map((n) => (isUpper(n) || isLower(n) ? titlecase(n) : n)).join(' | ')} |`,
-    `|${' --- |'.repeat(names.length)}`,
+    `| ${names.map(n => (isUpper(n) || isLower(n) ? titlecase(n) : n)).join(' | ')} |`,
+    `|${' --- |'.repeat(names.length)}`
   ]
   for (const r of rows)
     out.push(`| ${names.map((_n, k) => esc(cell(r.get(k) as Line[]))).join(' | ')} |`)

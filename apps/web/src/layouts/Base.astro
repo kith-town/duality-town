@@ -25,7 +25,7 @@ interface Props {
 const {
   noindex = false,
   title,
-  description = 'An unofficial rules reference built on the Daggerheart™ Compatible System Reference Document 2.0.',
+  description = 'An unofficial rules reference built on the Daggerheart™ Compatible System Reference Document 2.0.'
 } = Astro.props
 const { pathname } = Astro.url
 const canonical = canonicalOf(pathname)
@@ -39,7 +39,7 @@ const top = pathname.split('/').filter(Boolean)[0]
 const sections = [
   { href: '/', label: 'Reference', here: pathname === '/' || !!canonical },
   { href: '/build/', label: 'Build', here: top === 'build' },
-  { href: '/campaigns/', label: 'Campaigns', here: top === 'campaigns' },
+  { href: '/campaigns/', label: 'Campaigns', here: top === 'campaigns' }
 ]
 /** `page` on the section's own front page, `true` on a page inside it. */
 const current = (href: string, here: boolean) =>
@@ -53,7 +53,7 @@ const footerLinks = [
   { href: '/bot/', label: 'Discord bot' },
   { href: '/about/', label: 'About' },
   { href: '/feedback/', label: 'Suggest or report' },
-  { href: '/privacy/', label: 'Privacy' },
+  { href: '/privacy/', label: 'Privacy' }
 ]
 /* The footer's dates: the SRD file the data comes from, and this build, so a
    reader can see the site is kept up. */

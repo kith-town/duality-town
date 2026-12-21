@@ -24,28 +24,28 @@ export const llms: LlmsTxt = {
         {
           title: 'Manifest',
           url: `${latest}/index.json`,
-          note: "each collection's count, the sha256 of its items and its URLs",
+          note: "each collection's count, the sha256 of its items and its URLs"
         },
         {
           title: 'Character schema',
           url: `${site}/api/v1/character.schema.json`,
-          note: 'one character as the Builder exports it',
-        },
-      ],
+          note: 'one character as the Builder exports it'
+        }
+      ]
     },
     {
       heading: 'Collections',
-      links: (Object.keys(COLLECTIONS) as CollectionName[]).map((name) => ({
+      links: (Object.keys(COLLECTIONS) as CollectionName[]).map(name => ({
         title: name,
-        url: `${latest}/${name}.json`,
-      })),
+        url: `${latest}/${name}.json`
+      }))
     },
     {
       heading: 'Pages',
       links: [
         { title: 'About', url: `${site}/about/` },
-        { title: 'License', url: `${site}/license/` },
-      ],
-    },
-  ],
+        { title: 'License', url: `${site}/license/` }
+      ]
+    }
+  ]
 }

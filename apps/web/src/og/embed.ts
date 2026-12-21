@@ -24,7 +24,7 @@ export const EMBEDDABLE = [
   'items',
   'consumables',
   'adversaries',
-  'environments',
+  'environments'
 ] as const
 export type Embeddable = (typeof EMBEDDABLE)[number]
 
@@ -41,7 +41,7 @@ export const oembedPath = (c: Embeddable, slug: string) => `/embed/${c}/${slug}/
  */
 export function embedSize(
   c: Embeddable,
-  entity: Entity<Embeddable>,
+  entity: Entity<Embeddable>
 ): { width: number; height: number } {
   if (c === 'domain-cards') return { width: 340, height: 600 }
   const chars = JSON.stringify(entity).length

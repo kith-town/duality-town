@@ -8,13 +8,13 @@ const presses: Press[] = [
     action: 'roll',
     owner: OWNER,
     private: true,
-    req: { modifier: -3, advantage: 'disadvantage', difficulty: 15 },
+    req: { modifier: -3, advantage: 'disadvantage', difficulty: 15 }
   },
   {
     action: 'roll',
     owner: OWNER,
     private: false,
-    req: { modifier: 0, advantage: null, difficulty: null },
+    req: { modifier: 0, advantage: null, difficulty: null }
   },
   {
     action: 'post',
@@ -24,14 +24,14 @@ const presses: Press[] = [
       die: -6,
       modifier: 4,
       advantage: 'disadvantage',
-      difficulty: null,
-    },
+      difficulty: null
+    }
   },
   { action: 'dice', owner: OWNER, private: false, notation: '2d8+3' },
   { action: 'dpost', notation: '2d8+3', total: 12, rolls: [[4, 5]] },
   { action: 'loot', owner: OWNER, private: true, table: 'consumables-expansion', dice: 5 },
   { action: 'lpost', table: 'items', rolls: [12, 1, 7] },
-  { action: 'show', key: 'adversaries/acid-burrower' },
+  { action: 'show', key: 'adversaries/acid-burrower' }
 ]
 
 describe('button ids', () => {
@@ -53,7 +53,7 @@ describe('button ids', () => {
     [presses[4] as Press, 'dpost:12:4.5:2d8+3'],
     [presses[5] as Press, `loot:${OWNER}:1:consumables-expansion:5`],
     [presses[6] as Press, 'lpost:items:12.1.7'],
-    [presses[7] as Press, 'show:adversaries/acid-burrower'],
+    [presses[7] as Press, 'show:adversaries/acid-burrower']
   ]
   for (const [p, id] of POSTED)
     test(`a posted ${p.action} button reads as it always did`, () => {

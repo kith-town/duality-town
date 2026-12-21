@@ -19,8 +19,8 @@ const marked = new Marked({
     heading({ tokens, depth }) {
       const html = this.parser.parseInline(tokens)
       return `<h${depth} id="${anchor(html)}">${html}</h${depth}>\n`
-    },
-  },
+    }
+  }
 })
 
 /** SRD Markdown (bold, italic, lists, ### headings, tables) to HTML. The data is ours, not user input. */

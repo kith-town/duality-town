@@ -24,7 +24,7 @@ export class Relay extends WorkerEntrypoint<Env> {
     return createRelay({
       token: this.env.DISCORD_TOKEN,
       design,
-      onError: (error) => reportError(error, { evt: 'relay' }),
+      onError: error => reportError(error, { evt: 'relay' })
     })(request)
   }
 }

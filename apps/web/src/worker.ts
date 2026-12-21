@@ -24,7 +24,7 @@ import {
   type KithSite as KithSiteContract,
   kithSiteAnswer,
   type Seated,
-  type SeatedInput,
+  type SeatedInput
 } from 'kithtown/worker/kith'
 import { handleUsage, USAGE_PATH } from 'kithtown/worker/usage'
 import { serveRoot } from './server/activity'
@@ -44,7 +44,7 @@ import {
   type SiteAccount,
   seat,
   seated,
-  siteAccount,
+  siteAccount
 } from './server/kithSite'
 import { backUpTables } from './server/table/backup'
 import { dumpTable, tableRooms } from './server/table/rooms'
@@ -73,7 +73,7 @@ export class KithSite
    */
   provision(input: FromKith<ProvisionInput>): Promise<KithSiteAnswer> {
     return kithSiteAnswer(this.ctx.props, 'provision', () =>
-      provision(d1Sql(this.env.SHARED), tableRooms, input),
+      provision(d1Sql(this.env.SHARED), tableRooms, input)
     )
   }
 
@@ -100,7 +100,7 @@ export class KithSite
    */
   seat(input: SeatInput): Promise<KithSiteAnswer> {
     return kithSiteAnswer(this.ctx.props, 'seat', () =>
-      seat(d1Sql(this.env.SHARED), tableRooms, input),
+      seat(d1Sql(this.env.SHARED), tableRooms, input)
     )
   }
 
@@ -180,7 +180,7 @@ export default {
     const id = socketTableId(pathname)
     if (id !== null) {
       const sql = d1Sql(env.SHARED)
-      return tableSocket(request, id, sql, (r) => identityOf(r, sql), tableRooms)
+      return tableSocket(request, id, sql, r => identityOf(r, sql), tableRooms)
     }
     // Every address inside the Builder and Campaigns is that app's page, with its own preview.
     if (/^\/(build|campaigns)\/./.test(pathname) && !pathname.includes('.')) {
@@ -188,12 +188,12 @@ export default {
       return appPage(
         request,
         sql,
-        (path) => env.ASSETS.fetch(new Request(new URL(path, request.url))),
-        { who: async (r) => (await identityOf(r, sql))?.accountId ?? null, rooms: tableRooms },
+        path => env.ASSETS.fetch(new Request(new URL(path, request.url))),
+        { who: async r => (await identityOf(r, sql))?.accountId ?? null, rooms: tableRooms }
       ).then(
-        (res) =>
+        res =>
           res ??
-          (handle(request as never, env as never, ctx as never) as unknown as Promise<Response>),
+          (handle(request as never, env as never, ctx as never) as unknown as Promise<Response>)
       )
     }
     return handle(request as never, env as never, ctx as never) as unknown as Promise<Response>
@@ -208,14 +208,14 @@ export default {
       const result = await sweepFeedback(
         env.SHARED,
         env.GITHUB_FEEDBACK_TOKEN,
-        controller.scheduledTime,
+        controller.scheduledTime
       )
       console.log(JSON.stringify({ evt: 'feedback-sweep', ...result }))
       return
     }
     if (env.ARCHIVE === undefined) return
     await backUpTables(d1Sql(env.SHARED), env.ARCHIVE, dumpTable, controller.scheduledTime)
-  },
+  }
 }
 
 /**

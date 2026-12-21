@@ -15,6 +15,6 @@ export const GET: APIRoute = () => {
   for (const { collection, title } of SECTIONS)
     for (const e of all(collection)) rows.push([e.name, title, ref(collection, e.slug)])
   return new Response(JSON.stringify(rows), {
-    headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    headers: { 'Content-Type': 'application/json; charset=utf-8' }
   })
 }

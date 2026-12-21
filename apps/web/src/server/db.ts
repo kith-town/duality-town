@@ -31,6 +31,6 @@ export function d1Sql(db: D1Database): Sql {
         .bind(...bindings)
         .all<Row>()
       return results
-    },
+    }
   }
 }

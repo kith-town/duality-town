@@ -13,7 +13,7 @@ import {
   MAX_SEATS,
   type TableInfo,
   type TableRooms,
-  tableSocket,
+  tableSocket
 } from '../tables'
 import { testSql } from './db'
 
@@ -25,28 +25,28 @@ const GM: Identity = {
   discordId: '1',
   name: 'Morgan',
   avatarUrl: null,
-  admin: false,
+  admin: false
 }
 const RAE: Identity = {
   accountId: 'acct-rae',
   discordId: '2',
   name: 'Rae',
   avatarUrl: null,
-  admin: false,
+  admin: false
 }
 const KIT: Identity = {
   accountId: 'acct-kit',
   discordId: '3',
   name: 'Kit',
   avatarUrl: null,
-  admin: false,
+  admin: false
 }
 
 const roomSql = (): RoomSql => {
   const db = new Database(':memory:')
   return {
     exec: (q, ...b) => db.query(q).all(...b) as never[],
-    transaction: (fn) => db.transaction(fn)(),
+    transaction: fn => db.transaction(fn)()
   }
 }
 
@@ -57,7 +57,7 @@ const clock: Countdown = {
   start: 4,
   value: 4,
   loop: false,
-  triggered: 0,
+  triggered: 0
 }
 
 function world(kith?: KithBinding) {
@@ -65,7 +65,7 @@ function world(kith?: KithBinding) {
   for (const who of [GM, RAE, KIT])
     sql.sqlite
       .query(
-        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)',
+        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)'
       )
       .run(who.accountId, who.discordId)
   const logics = new Map<string, TableLogic>()
@@ -78,12 +78,12 @@ function world(kith?: KithBinding) {
     }
     return l
   }
-  const rooms: TableRooms = (id) => ({
-    open: async (init) => logic(id).open(init),
-    seat: async (p) => logic(id).seat(p, 1),
-    unseat: async (a) => logic(id).unseat(a),
+  const rooms: TableRooms = id => ({
+    open: async init => logic(id).open(init),
+    seat: async p => logic(id).seat(p, 1),
+    unseat: async a => logic(id).unseat(a),
     assign: async (a, c) => logic(id).assign(a, c),
-    characterOf: async (a) => logic(id).characterOf(a),
+    characterOf: async a => logic(id).characterOf(a),
     ensure: async (init, players) => {
       const l = logic(id)
       if (l.isOpen()) return
@@ -94,20 +94,20 @@ function world(kith?: KithBinding) {
       closed.push(id)
       logic(id).wipe()
     },
-    fetch: async (r) => new Response(r.headers.get(MEMBER_HEADER), { status: 200 }),
+    fetch: async r => new Response(r.headers.get(MEMBER_HEADER), { status: 200 })
   })
   const call = async (who: Identity | null, method: string, path = '', body?: unknown) => {
     const res = await handleTables(
       new Request(`${ORIGIN}/api/tables/${path}`, {
         method,
         headers: { origin: ORIGIN },
-        body: body === undefined ? undefined : JSON.stringify(body),
+        body: body === undefined ? undefined : JSON.stringify(body)
       }),
       sql,
       async () => who,
       rooms,
       1000,
-      kith,
+      kith
     )
     if (res === null) throw new Error('no answer')
     return res
@@ -119,7 +119,7 @@ function world(kith?: KithBinding) {
         name: 'Marlowe',
         fear: 2,
         countdowns: [clock],
-        ...extra,
+        ...extra
       })
     ).json()) as TableInfo
   const list = async (who: Identity) =>
@@ -127,12 +127,12 @@ function world(kith?: KithBinding) {
   const socket = (who: Identity | null, id: string, origin = ORIGIN) =>
     tableSocket(
       new Request(`${ORIGIN}/api/tables/${id}/socket/`, {
-        headers: { upgrade: 'websocket', origin, [MEMBER_HEADER]: 'forged' },
+        headers: { upgrade: 'websocket', origin, [MEMBER_HEADER]: 'forged' }
       }),
       id,
       sql,
       async () => who,
-      rooms,
+      rooms
     )
   return { sql, call, open, list, socket, logic, closed, rooms }
 }
@@ -147,7 +147,7 @@ describe('live tables', () => {
       async () => GM,
       () => {
         throw new Error('no room')
-      },
+      }
     )
     expect(res?.status).toBe(403)
   })
@@ -174,10 +174,10 @@ describe('live tables', () => {
         asked.push({
           method: request.method,
           path: new URL(request.url).pathname,
-          viewer: request.headers.get('kith-viewer'),
+          viewer: request.headers.get('kith-viewer')
         })
         return new Response(JSON.stringify({ seated: true }), { status: 200 })
-      },
+      }
     } as unknown as KithBinding
     const { sql, call, open } = world(kith)
     const t = await open()
@@ -185,12 +185,12 @@ describe('live tables', () => {
     const RILEY: Identity = { ...KIT, accountId: 'acct-riley', discordId: '111111111111111111' }
     sql.sqlite
       .query(
-        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)',
+        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)'
       )
       .run(RILEY.accountId, RILEY.discordId)
     expect((await call(RILEY, 'POST', 'join/', { invite: t.invite })).status).toBe(200)
     expect(asked).toEqual([
-      { method: 'PUT', path: '/v1/campaigns/k1/seat', viewer: RILEY.discordId },
+      { method: 'PUT', path: '/v1/campaigns/k1/seat', viewer: RILEY.discordId }
     ])
     // Seated already, opening the link again: nothing sent.
     await call(RILEY, 'POST', 'join/', { invite: t.invite })
@@ -209,7 +209,7 @@ describe('live tables', () => {
     const SAM: Identity = { ...KIT, accountId: 'acct-sam', discordId: '222222222222222222' }
     sql.sqlite
       .query(
-        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)',
+        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)'
       )
       .run(SAM.accountId, SAM.discordId)
     expect((await call(SAM, 'POST', 'join/', { invite: t.invite })).status).toBe(200)
@@ -245,7 +245,7 @@ describe('live tables', () => {
     for (let i = 0; i < MAX_SEATS; i++) {
       sql.sqlite
         .query(
-          'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)',
+          'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)'
         )
         .run(`p${i}`, `d${i}`)
       const who = {
@@ -253,7 +253,7 @@ describe('live tables', () => {
         discordId: `d${i}`,
         name: `P${i}`,
         avatarUrl: null,
-        admin: false,
+        admin: false
       }
       expect((await call(who, 'POST', 'join/', { invite: t.invite })).status).toBe(200)
     }
@@ -325,7 +325,7 @@ describe('a table room', () => {
       gm: { accountId: 'gm', name: 'Morgan' },
       name: 'Marlowe',
       fear: 0,
-      countdowns: [],
+      countdowns: []
     })
     room.seat({ accountId: 'rae', name: 'Rae' }, 1)
     return room
@@ -359,7 +359,7 @@ describe('a table room', () => {
     expect(room.apply('gm', { type: 'character', character })).toBe('refused')
     expect(room.apply('rae', { type: 'character', character })).toBe('changed')
     expect(room.snapshot('gm', new Set(['rae']))?.seats).toEqual([
-      { accountId: 'rae', name: 'Rae', character, online: true },
+      { accountId: 'rae', name: 'Rae', character, online: true }
     ])
     room.unseat('rae')
     expect(room.snapshot('rae', new Set())).toBeNull()
@@ -375,16 +375,16 @@ describe('a table room', () => {
       type: 'suggest',
       to: 'rae',
       marks: { hp: 2 },
-      note: 'The ogre hits',
+      note: 'The ogre hits'
     } as const
     expect(room.apply('rae', suggestion, 5, next)).toBe('refused')
     expect(room.apply('gm', { ...suggestion, to: 'stranger' }, 5, next)).toBe('refused')
     expect(room.apply('gm', suggestion, 5, next)).toBe('changed')
     expect(room.apply('gm', { type: 'suggest', to: 'bo', conditions: [] }, 6, next)).toBe('changed')
     expect(room.snapshot('rae', new Set())?.suggestions).toEqual([
-      { id: 's1', to: 'rae', at: 5, marks: { hp: 2 }, note: 'The ogre hits' },
+      { id: 's1', to: 'rae', at: 5, marks: { hp: 2 }, note: 'The ogre hits' }
     ])
-    expect(room.snapshot('gm', new Set())?.suggestions.map((x) => x.id)).toEqual(['s1', 's2'])
+    expect(room.snapshot('gm', new Set())?.suggestions.map(x => x.id)).toEqual(['s1', 's2'])
     // Bo cannot settle Rae's; Rae can; the GM can withdraw Bo's.
     expect(room.apply('bo', { type: 'resolve', id: 's1' })).toBe('refused')
     expect(room.apply('rae', { type: 'resolve', id: 's1' })).toBe('changed')
@@ -435,7 +435,7 @@ describe('what a socket may say', () => {
   const read = (x: unknown) => readClientMessage(JSON.stringify(x))
   it('takes rules, keeping only known SRD rules', () => {
     expect(
-      read({ type: 'rules', rules: { on: ['grimdark.scars', 'nope'], homebrew: 'x' } }),
+      read({ type: 'rules', rules: { on: ['grimdark.scars', 'nope'], homebrew: 'x' } })
     ).toEqual({ type: 'rules', rules: { on: ['grimdark.scars'], homebrew: [] } })
   })
   it('takes Fear 0 to 12 only', () => {
@@ -446,7 +446,7 @@ describe('what a socket may say', () => {
   it('takes countdowns in their shape, and nothing else', () => {
     expect(read({ type: 'countdowns', countdowns: [clock] })).toEqual({
       type: 'countdowns',
-      countdowns: [clock],
+      countdowns: [clock]
     })
     expect(read({ type: 'countdowns', countdowns: [{ ...clock, kind: 'evil' }] })).toBeNull()
     expect(read({ type: 'other' })).toBeNull()
@@ -455,7 +455,7 @@ describe('what a socket may say', () => {
   it('takes a character body in the Builder’s shape, under the size limit', () => {
     expect(read({ type: 'character', character: null })).toEqual({
       type: 'character',
-      character: null,
+      character: null
     })
     expect(read({ type: 'character', character: { id: 'x' } })).toBeNull()
     const big = { id: 'x', version: 1, play: {}, notes: 'x'.repeat(70_000) }
@@ -468,19 +468,19 @@ describe('what a socket may say', () => {
         to: 'rae',
         marks: { hp: 3, stress: 1 },
         conditions: ['Vulnerable', 'Hidden'],
-        note: '  Mark it  ',
-      }),
+        note: '  Mark it  '
+      })
     ).toEqual({
       type: 'suggest',
       to: 'rae',
       marks: { hp: 3, stress: 1 },
       conditions: ['Hidden', 'Vulnerable'],
-      note: 'Mark it',
+      note: 'Mark it'
     })
     expect(read({ type: 'suggest', to: 'rae', conditions: [] })).toEqual({
       type: 'suggest',
       to: 'rae',
-      conditions: [],
+      conditions: []
     })
     expect(read({ type: 'suggest', to: 'rae' })).toBeNull()
     expect(read({ type: 'suggest', to: 'rae', note: '   ' })).toBeNull()
@@ -494,7 +494,7 @@ describe('what a socket may say', () => {
     expect(read({ type: 'suggest', to: 'rae', projects: [p] })).toEqual({
       type: 'suggest',
       to: 'rae',
-      projects: [p],
+      projects: [p]
     })
     expect(read({ type: 'suggest', to: 'rae', projects: [] })).toBeNull()
     expect(read({ type: 'suggest', to: 'rae', projects: [{ ...p, value: 7 }] })).toBeNull()
@@ -513,7 +513,7 @@ describe('a character waiting for a seat', () => {
     const save = (account: string, id: string, b: object) =>
       sql.sqlite
         .query(
-          'insert into characters (account_id, id, body, updated_at, deleted_at) values (?, ?, ?, 1, null)',
+          'insert into characters (account_id, id, body, updated_at, deleted_at) values (?, ?, ?, 1, null)'
         )
         .run(account, id, JSON.stringify(b))
     save(RAE.accountId, 'raechar1', body)
@@ -544,7 +544,7 @@ describe('a character waiting for a seat', () => {
       gm: { accountId: GM.accountId, name: 'Morgan' },
       name: '',
       fear: 0,
-      countdowns: [],
+      countdowns: []
     })
     expect(l.assign(RAE.accountId, { id: 'x' })).toBe(false)
     expect(l.assign(GM.accountId, { id: 'x' })).toBe(false)
@@ -557,7 +557,7 @@ describe('a table set up in the database alone', () => {
     sql.sqlite
       .query(
         `insert into live_tables (id, owner_id, campaign_id, invite, name, gm_name, created_at)
-         values ('tablenad1', ?, 'camp9', 'invite-nor-any-drop-1', 'Nor Any Drop', 'Morgan', 0)`,
+         values ('tablenad1', ?, 'camp9', 'invite-nor-any-drop-1', 'Nor Any Drop', 'Morgan', 0)`
       )
       .run(GM.accountId)
     sql.sqlite
@@ -567,7 +567,7 @@ describe('a table set up in the database alone', () => {
     await socket(RAE, 'tablenad1')
     const snap = logic('tablenad1').snapshot(GM.accountId, new Set())
     expect(snap?.name).toBe('Nor Any Drop')
-    expect(snap?.seats.map((s) => s.accountId)).toEqual([RAE.accountId])
+    expect(snap?.seats.map(s => s.accountId)).toEqual([RAE.accountId])
     logic('tablenad1').apply(GM.accountId, { type: 'fear', fear: 5 })
     await socket(GM, 'tablenad1')
     expect(logic('tablenad1').snapshot(GM.accountId, new Set())?.fear).toBe(5)

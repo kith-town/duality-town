@@ -52,10 +52,10 @@ export function newAdversary(tier = 1): HomebrewAdversary {
       name: 'Strike',
       range: 'Melee',
       damage: '1d8',
-      damageType: 'physical',
+      damageType: 'physical'
     },
     experiences: [],
-    features: [],
+    features: []
   }
 }
 
@@ -70,7 +70,7 @@ export function newEnvironment(tier = 1): HomebrewEnvironment {
     impulses: '',
     difficulty: 10 + 3 * tier,
     potentialAdversaries: '',
-    features: [],
+    features: []
   }
 }
 
@@ -82,7 +82,7 @@ export function adaptAdversary(a: Entity<'adversaries'>): HomebrewAdversary {
     type: a.type as AdversaryType,
     homebrew: true,
     slug: hbSlug(),
-    name: `${a.name} (homebrew)`,
+    name: `${a.name} (homebrew)`
   }
 }
 
@@ -94,11 +94,11 @@ export function adaptEnvironment(e: Entity<'environments'>): HomebrewEnvironment
 /** Encounters in the campaign that use a homebrew entry, for the delete warning. */
 export function usedIn(
   slug: string,
-  encounters: { name: string; roster: { slug: string }[]; environment: string | null }[],
+  encounters: { name: string; roster: { slug: string }[]; environment: string | null }[]
 ): string[] {
   return encounters
-    .filter((e) => e.environment === slug || e.roster.some((l) => l.slug === slug))
-    .map((e) => e.name || 'Untitled encounter')
+    .filter(e => e.environment === slug || e.roster.some(l => l.slug === slug))
+    .map(e => e.name || 'Untitled encounter')
 }
 
 /** Drop a deleted entry from every encounter that used it. */
@@ -107,13 +107,13 @@ export function withoutEntry<
     roster: { slug: string }[]
     environment: string | null
     table: { slug: string }[]
-  },
+  }
 >(encounters: E[], slug: string): E[] {
-  return encounters.map((e) => ({
+  return encounters.map(e => ({
     ...e,
-    roster: e.roster.filter((l) => l.slug !== slug),
-    table: e.table.filter((t) => t.slug !== slug),
-    environment: e.environment === slug ? null : e.environment,
+    roster: e.roster.filter(l => l.slug !== slug),
+    table: e.table.filter(t => t.slug !== slug),
+    environment: e.environment === slug ? null : e.environment
   }))
 }
 
@@ -124,10 +124,10 @@ export function cleanHomebrew(raw: unknown): Homebrew {
     !!x && typeof x === 'object' && isHomebrew((x as { slug?: unknown }).slug as string)
   return {
     adversaries: Array.isArray(h.adversaries)
-      ? h.adversaries.filter(ok).map((a) => ({ ...a, homebrew: true }))
+      ? h.adversaries.filter(ok).map(a => ({ ...a, homebrew: true }))
       : [],
     environments: Array.isArray(h.environments)
-      ? h.environments.filter(ok).map((e) => ({ ...e, homebrew: true }))
-      : [],
+      ? h.environments.filter(ok).map(e => ({ ...e, homebrew: true }))
+      : []
   }
 }

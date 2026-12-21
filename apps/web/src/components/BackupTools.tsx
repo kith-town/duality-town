@@ -15,7 +15,7 @@ export default function BackupTools({
   count,
   onExport,
   onImport,
-  button = false,
+  button = false
 }: {
   /** Plural, lower case: "characters". */
   noun: string
@@ -34,7 +34,7 @@ export default function BackupTools({
       large={button}
       importer={onImport}
       onStExport={onExport}
-      onStImportError={(event) =>
+      onStImportError={event =>
         captureException(event.detail.error, undefined, { tags: { step: 'backup-import' } })
       }
     >

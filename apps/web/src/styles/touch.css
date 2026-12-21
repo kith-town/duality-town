@@ -6,38 +6,38 @@
 @media (pointer: coarse) {
   /* Buttons with a word on them: the height grows, the width follows the word. */
   :root
-  :is(
-    .btn,
-    .mini,
-    .facet,
-    .strip-btn,
-    .strip-fold,
-    .type-chip,
-    .seg button,
-    .camp-empty,
-    .wz-rail-step,
-    .mx-cell,
-    .qb-undo,
-    .qb-dice
-  ) {
+    :is(
+      .btn,
+      .mini,
+      .facet,
+      .strip-btn,
+      .strip-fold,
+      .type-chip,
+      .seg button,
+      .camp-empty,
+      .wz-rail-step,
+      .mx-cell,
+      .qb-undo,
+      .qb-dice
+    ) {
     min-height: 40px;
   }
   /* Buttons that are only a mark or a sign: a 40px square around it. */
   :root
-  :is(
-    .back,
-    .camp-back,
-    .x,
-    .pcard-fold,
-    .stepper button,
-    .inv-count button,
-    .proj-box,
-    .step-btns button,
-    .tstat-roll,
-    .fear-btns .mini,
-    .seg button,
-    .qb-dice
-  ) {
+    :is(
+      .back,
+      .camp-back,
+      .x,
+      .pcard-fold,
+      .stepper button,
+      .inv-count button,
+      .proj-box,
+      .step-btns button,
+      .tstat-roll,
+      .fear-btns .mini,
+      .seg button,
+      .qb-dice
+    ) {
     min-width: 40px;
     min-height: 40px;
     display: inline-flex;
@@ -73,12 +73,12 @@
   /* Fields and pickers: one height for every text box, number and select. The
      campaign's name and pitch in its bar stay as they are: they run the width
      of the screen, so they are easy to reach as they are. */
-  :root main :is(input:not([type="checkbox"], [type="radio"], .sr-only), select) {
+  :root main :is(input:not([type='checkbox'], [type='radio'], .sr-only), select) {
     min-height: 40px;
   }
   /* A checkbox is pressed by its whole label. */
   :root :is(.cd-loop, .adj-row) label,
-  :root label:has(> input[type="checkbox"]) {
+  :root label:has(> input[type='checkbox']) {
     display: inline-flex;
     align-items: center;
     min-height: 40px;

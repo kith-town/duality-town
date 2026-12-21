@@ -11,6 +11,6 @@ export const prerender = false
 export const ALL: APIRoute = async ({ request }) => {
   const e = env as unknown as Env
   const sql = d1Sql(e.SHARED)
-  const res = await handleFeedback(request, e.SHARED, (r) => identityOf(r, sql))
+  const res = await handleFeedback(request, e.SHARED, r => identityOf(r, sql))
   return res ?? new Response('Not found', { status: 404 })
 }

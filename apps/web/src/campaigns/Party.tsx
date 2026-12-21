@@ -15,7 +15,7 @@ import { href, updateCampaign } from './store'
 export function Party({
   c,
   pcs,
-  characters,
+  characters
 }: {
   c: Campaign
   pcs: Pc[]
@@ -25,18 +25,18 @@ export function Party({
   const [level, setLevel] = useState(c.partyLevel)
   const table = useCampaignTable(c)
   const players = usePlayers(c)
-  const linked = new Set(c.party.map((m) => m.characterId))
-  const free = characters.filter((x) => !linked.has(x.id))
-  const set = (party: Campaign['party']) => updateCampaign(c.id, (x) => ({ ...x, party }))
+  const linked = new Set(c.party.map(m => m.characterId))
+  const free = characters.filter(x => !linked.has(x.id))
+  const set = (party: Campaign['party']) => updateCampaign(c.id, x => ({ ...x, party }))
   return (
     <>
       {pcs.length > 0 ? (
         <div className="party masonry">
-          {pcs.map((p) => {
+          {pcs.map(p => {
             const remove = () => {
               const seat = p.member.seat
               if (seat) removeFromTable(c, table, seat)
-              else set(c.party.filter((m) => m.id !== p.member.id))
+              else set(c.party.filter(m => m.id !== p.member.id))
             }
             const label = p.member.seat ? `Remove ${p.name} from the campaign` : `Remove ${p.name}`
             if (p.character)
@@ -82,16 +82,16 @@ export function Party({
                     max={10}
                     aria-label={`${p.name}'s level`}
                     value={p.member.level}
-                    onChange={(e) =>
+                    onChange={e =>
                       set(
-                        c.party.map((m) =>
+                        c.party.map(m =>
                           m.id === p.member.id
                             ? {
                                 ...m,
-                                level: Math.max(1, Math.min(10, Number(e.target.value) || 1)),
+                                level: Math.max(1, Math.min(10, Number(e.target.value) || 1))
                               }
-                            : m,
-                        ),
+                            : m
+                        )
                       )
                     }
                   />
@@ -118,14 +118,14 @@ export function Party({
               className="party-link"
               value=""
               aria-label="Add a character from the Builder"
-              onChange={(e) => {
-                const ch = characters.find((x) => x.id === e.target.value)
+              onChange={e => {
+                const ch = characters.find(x => x.id === e.target.value)
                 if (ch)
                   set([...c.party, { id: uid(), name: ch.name, level: 1, characterId: ch.id }])
               }}
             >
               <option value="">Add a character from the Builder…</option>
-              {free.map((x) => (
+              {free.map(x => (
                 <option key={x.id} value={x.id}>
                   {x.name || 'Unnamed'}
                 </option>
@@ -134,7 +134,7 @@ export function Party({
           )}
           <form
             className="party-add"
-            onSubmit={(e) => {
+            onSubmit={e => {
               e.preventDefault()
               if (!name.trim()) return
               set([...c.party, { id: uid(), name: name.trim(), level, characterId: null }])
@@ -145,7 +145,7 @@ export function Party({
               value={name}
               placeholder="Add a PC by name"
               aria-label="PC name"
-              onChange={(e) => setName(e.target.value)}
+              onChange={e => setName(e.target.value)}
             />
             <input
               type="number"
@@ -153,7 +153,7 @@ export function Party({
               max={10}
               value={level}
               aria-label="Level"
-              onChange={(e) => setLevel(Math.max(1, Math.min(10, Number(e.target.value) || 1)))}
+              onChange={e => setLevel(Math.max(1, Math.min(10, Number(e.target.value) || 1)))}
             />
             <Button native size="sm">
               <button type="submit" className="mini">

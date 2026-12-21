@@ -20,7 +20,7 @@ import {
   gains,
   headline,
   rollDamage,
-  rollDuality,
+  rollDuality
 } from './rolls'
 
 /** What a place on the sheet asks the tray to roll. */
@@ -59,7 +59,7 @@ function readLog(id: string): Entry[] {
 export function useRollLog(id: string) {
   const [log, setLog] = useState<Entry[]>(() => readLog(id))
   const keep = (entry: Omit<Entry, 'id'>) =>
-    setLog((old) => {
+    setLog(old => {
       const next = [{ ...entry, id: Date.now() + Math.random() }, ...old].slice(0, KEEP)
       try {
         sessionStorage.setItem(logKey(id), JSON.stringify(next))
@@ -77,7 +77,7 @@ export function DiceButton({
   log,
   onOpen,
   className = 'btn dice-btn',
-  tabbable = true,
+  tabbable = true
 }: {
   log: RollLog['log']
   onOpen: () => void
@@ -109,14 +109,14 @@ const dualityDetail = (r: Duality, advantage: Advantage) =>
     ...(advantage
       ? [`${advantage === 'advantage' ? 'Advantage' : 'Disadvantage'} ${signed(r.die)}`]
       : []),
-    ...(r.modifier ? [`Modifier ${signed(r.modifier)}`] : []),
+    ...(r.modifier ? [`Modifier ${signed(r.modifier)}`] : [])
   ].join(' · ') + (r.outcome === 'critical' ? ` · total ${r.total}` : '')
 
 const damageDetail = (d: Damage) =>
   [
-    d.rolled.map((x) => `d${x.sides}: ${x.value}`).join(', '),
+    d.rolled.map(x => `d${x.sides}: ${x.value}`).join(', '),
     ...(d.flat ? [signed(d.flat)] : []),
-    ...(d.critical ? [`+${d.critical} critical`] : []),
+    ...(d.critical ? [`+${d.critical} critical`] : [])
   ].join(' · ')
 
 export function DiceTray({
@@ -128,7 +128,7 @@ export function DiceTray({
   open,
   setOpen,
   rolls: { log, keep },
-  party,
+  party
 }: {
   c: Character
   d: Derived
@@ -184,16 +184,16 @@ export function DiceTray({
   }
 
   const current: RollAsk = ask ?? { label: 'Duality Roll', parts: [] }
-  const offered = (current.experiences ?? d.experiences).filter((e) => e.name)
-  const chosen = offered.filter((e) => exps.includes(e.index))
+  const offered = (current.experiences ?? d.experiences).filter(e => e.name)
+  const chosen = offered.filter(e => exps.includes(e.index))
   const allies = party?.allies ?? []
   const gifts = useMemo(() => giftsFrom(party?.allies ?? []), [party])
   const borrowed = party ? borrowable(c, d, allies) : []
-  const lent = borrowed.find((b) => b.key === borrow) ?? null
-  const rallies = gifts.filter((g) => g.rule.moment === 'rally')
-  const rallyFrom = rallies.find((g) => g.ally.account === rallier)
+  const lent = borrowed.find(b => b.key === borrow) ?? null
+  const rallies = gifts.filter(g => g.rule.moment === 'rally')
+  const rallyFrom = rallies.find(g => g.ally.account === rallier)
   const rally = rallyFrom ? rallyDie(rallyFrom.ally.c) : null
-  const team = allies.find((a) => a.account === partner) ?? null
+  const team = allies.find(a => a.account === partner) ?? null
   const teamTerms = team ? tagTeam(c, d, team) : null
   /** Hope this roll spends before it is rolled. */
   const cost = chosen.length + (lent ? 1 : 0) + (teamTerms?.cost ?? 0)
@@ -214,17 +214,17 @@ export function DiceTray({
     const used = [
       ...(c.play.used ?? []),
       ...(lent?.use ? [lent.use] : []),
-      ...(teamTerms?.use ? [teamTerms.use] : []),
+      ...(teamTerms?.use ? [teamTerms.use] : [])
     ]
     const changes = [
       ...(chosen.length
-        ? [`${chosen.length} Hope spent on ${chosen.map((e) => e.name).join(' and ')}`]
+        ? [`${chosen.length} Hope spent on ${chosen.map(e => e.name).join(' and ')}`]
         : []),
       ...(lent ? [`A Hope spent on ${lent.ally}'s ${lent.name} (${lent.via})`] : []),
       ...(rally ? [`Rally Die d${rally}: ${signed(rallied)}`] : []),
       ...(team && teamTerms
         ? [
-            `Tag Team with ${teamName}: ${teamTerms.cost} Hope spent. They roll too; choose one roll for both`,
+            `Tag Team with ${teamName}: ${teamTerms.cost} Hope spent. They roll too; choose one roll for both`
           ]
         : []),
       ...(gain.hope
@@ -235,7 +235,7 @@ export function DiceTray({
       ...(r.outcome === 'fear' && !reaction
         ? [team ? 'The GM gains a Fear for each of you (2)' : 'The GM gains a Fear']
         : []),
-      ...(reaction ? ['Reaction roll: no Hope or Fear'] : []),
+      ...(reaction ? ['Reaction roll: no Hope or Fear'] : [])
     ]
     mark({ hope, stress, ...(used.length !== (c.play.used ?? []).length ? { used } : {}) })
     setRolled({ roll: r, advantage, changes, reaction })
@@ -244,7 +244,7 @@ export function DiceTray({
       label: team ? `${current.label} (Tag Team)` : current.label,
       result: headline(r),
       detail: dualityDetail(r, advantage),
-      tone: r.outcome,
+      tone: r.outcome
     })
   }
   /** The allies whose features can still change this result. */
@@ -259,7 +259,7 @@ export function DiceTray({
       label: `${current.label.replace(/ attack$/, '')} damage`,
       result: `${dmg.total} ${current.damage.type}`,
       detail: damageDetail(dmg),
-      tone: 'damage',
+      tone: 'damage'
     })
   }
 
@@ -315,7 +315,7 @@ export function DiceTray({
           </p>
           {rolled.changes.length > 0 && (
             <ul className="dice-changes">
-              {rolled.changes.map((x) => (
+              {rolled.changes.map(x => (
                 <li key={x}>{x}</li>
               ))}
             </ul>
@@ -368,7 +368,7 @@ export function DiceTray({
               <span>Duality Dice</span>
               <b>2d12</b>
             </li>
-            {current.parts.map((p) => (
+            {current.parts.map(p => (
               <li key={p.label}>
                 <span>{p.label}</span>
                 <b>{signed(p.value)}</b>
@@ -381,7 +381,7 @@ export function DiceTray({
                 type="number"
                 inputMode="numeric"
                 value={other}
-                onChange={(e) => setOther(Math.trunc(Number(e.target.value)) || 0)}
+                onChange={e => setOther(Math.trunc(Number(e.target.value)) || 0)}
               />
             </li>
           </ul>
@@ -390,7 +390,7 @@ export function DiceTray({
               <legend>
                 Experiences <small>a Hope each, {c.play.hope} held</small>
               </legend>
-              {offered.map((e) => {
+              {offered.map(e => {
                 const on = exps.includes(e.index)
                 return (
                   <Button native key={e.index}>
@@ -400,7 +400,7 @@ export function DiceTray({
                       aria-pressed={on}
                       disabled={!on && cost >= c.play.hope}
                       onClick={() =>
-                        setExps(on ? exps.filter((i) => i !== e.index) : [...exps, e.index])
+                        setExps(on ? exps.filter(i => i !== e.index) : [...exps, e.index])
                       }
                     >
                       {e.name} {signed(e.value)}
@@ -415,7 +415,7 @@ export function DiceTray({
               <legend>
                 An ally's Experience <small>a Hope, one at a time</small>
               </legend>
-              {borrowed.map((b) => {
+              {borrowed.map(b => {
                 const on = borrow === b.key
                 return (
                   <Button native key={b.key}>
@@ -441,7 +441,7 @@ export function DiceTray({
           {(rallies.length > 0 || allies.length > 0) && (
             <fieldset className="dice-opts">
               <legend>With the party</legend>
-              {rallies.map((g) => {
+              {rallies.map(g => {
                 const sides = rallyDie(g.ally.c)
                 const on = rallier === g.ally.account
                 return (
@@ -458,7 +458,7 @@ export function DiceTray({
                   </Button>
                 )
               })}
-              {allies.map((a) => {
+              {allies.map(a => {
                 const t = tagTeam(c, d, a)
                 const on = partner === a.account
                 const name = a.c.name || a.player
@@ -485,7 +485,7 @@ export function DiceTray({
           )}
           <fieldset className="dice-opts">
             <legend>Roll with</legend>
-            {(['advantage', 'disadvantage'] as const).map((a) => (
+            {(['advantage', 'disadvantage'] as const).map(a => (
               <Button native key={a}>
                 <button
                   type="button"
@@ -532,7 +532,7 @@ export function DiceTray({
         <details className="dice-log" open={!ask && !rolled}>
           <summary>Rolls this session ({log.length})</summary>
           <ol>
-            {log.map((e) => (
+            {log.map(e => (
               <li key={e.id} className={e.tone}>
                 <span>{e.label}</span>
                 <b>{e.result}</b>
@@ -561,7 +561,7 @@ export function DiceTray({
 export function helpersFor(
   gifts: Gift[],
   r: Pick<Duality, 'outcome'>,
-  reaction: boolean,
+  reaction: boolean
 ): { gift: Gift; when: string }[] {
   if (r.outcome === 'critical') return []
   const out: { gift: Gift; when: string }[] = []

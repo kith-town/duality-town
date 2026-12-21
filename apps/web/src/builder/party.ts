@@ -51,7 +51,7 @@ export function seatCharacters(seats: Seat[] | undefined): Map<string, Character
 export function partyOf(
   table: Pick<TableSnapshot, 'name' | 'seats'>,
   account: string,
-  links: { campaign: string; sheet: (account: string) => string },
+  links: { campaign: string; sheet: (account: string) => string }
 ): Party {
   const chars = seatCharacters(table.seats)
   const allies: Ally[] = []
@@ -63,7 +63,7 @@ export function partyOf(
       player: s.name,
       online: s.online,
       c,
-      sheet: links.sheet(s.accountId),
+      sheet: links.sheet(s.accountId)
     })
   }
   return { name: table.name || 'Untitled campaign', href: links.campaign, allies }
@@ -100,7 +100,7 @@ export function heldFeatures(d: Derived): Held[] {
 
 /** Whether a feature's limited use is spent on the sheet of the character holding it. */
 export const spent = (c: Character, owner: string) =>
-  (c.play.used ?? []).some((k) => k.includes(`:${owner}#`))
+  (c.play.used ?? []).some(k => k.includes(`:${owner}#`))
 
 /** When a party feature comes into play for the ally it helps. */
 export type Moment =
@@ -140,14 +140,14 @@ export const PARTY_FEATURES: Rule[] = [
     page: 10,
     href: '/classes/bard/',
     moment: 'rally',
-    gives: 'Once per session gives you a Rally Die to add to a roll or clear Stress with',
+    gives: 'Once per session gives you a Rally Die to add to a roll or clear Stress with'
   },
   {
     name: 'Hallowed Aura',
     page: 32,
     href: '/ancestries/aetheris/',
     moment: 'fear',
-    gives: 'Can turn your roll with Fear into a roll with Hope, once per long rest',
+    gives: 'Can turn your roll with Fear into a roll with Hope, once per long rest'
   },
   {
     name: 'Luckbender',
@@ -155,14 +155,14 @@ export const PARTY_FEATURES: Rule[] = [
     href: '/ancestries/faerie/',
     moment: 'roll',
     hope: 3,
-    gives: 'Can reroll your Duality Dice after an action roll, once per session',
+    gives: 'Can reroll your Duality Dice after an action roll, once per session'
   },
   {
     name: 'Reassurance',
     page: 221,
     href: '/domain-cards/reassurance/',
     moment: 'roll',
-    gives: 'Can let you reroll your dice after an action roll, once per rest',
+    gives: 'Can let you reroll your dice after an action roll, once per rest'
   },
   {
     name: 'Adjust Reality',
@@ -170,7 +170,7 @@ export const PARTY_FEATURES: Rule[] = [
     href: '/domain-cards/adjust-reality/',
     moment: 'roll',
     hope: 5,
-    gives: 'Can change the result of any roll you make to one of your choice',
+    gives: 'Can change the result of any roll you make to one of your choice'
   },
   {
     name: 'Witch’s Charm',
@@ -178,7 +178,7 @@ export const PARTY_FEATURES: Rule[] = [
     href: '/classes/witch/',
     moment: 'fail',
     hope: 3,
-    gives: 'Can turn your failed action roll into a success with Fear',
+    gives: 'Can turn your failed action roll into a success with Fear'
   },
   {
     name: 'Support Tank',
@@ -186,36 +186,36 @@ export const PARTY_FEATURES: Rule[] = [
     href: '/domain-cards/support-tank/',
     moment: 'fail',
     hope: 2,
-    gives: 'Can let you reroll your Hope or Fear Die after a failed roll',
+    gives: 'Can let you reroll your Hope or Fear Die after a failed roll'
   },
   {
     name: 'Tactician',
     page: 209,
     href: '/domain-cards/tactician/',
     moment: 'help',
-    gives: 'When they Help you, you can spend a Hope to add one of their Experiences',
+    gives: 'When they Help you, you can spend a Hope to add one of their Experiences'
   },
   {
     name: 'Camaraderie',
     page: 28,
     href: '/subclasses/call-of-the-brave/',
     moment: 'tagteam',
-    gives: 'A Tag Team Roll you start with them costs 2 Hope instead of 3',
+    gives: 'A Tag Team Roll you start with them costs 2 Hope instead of 3'
   },
   {
     name: 'Luckbringer',
     page: 36,
     href: '/ancestries/halfling/',
     moment: 'session',
-    gives: 'You gain a Hope at the start of each session',
+    gives: 'You gain a Hope at the start of each session'
   },
   {
     name: 'Martial Preparation',
     page: 28,
     href: '/subclasses/call-of-the-slayer/',
     moment: 'rest',
-    gives: 'You can take the Martial Preparation downtime move for a d6 Slayer Die',
-  },
+    gives: 'You can take the Martial Preparation downtime move for a d6 Slayer Die'
+  }
 ]
 
 /** A party feature one ally holds, and whether they can use it now. */
@@ -230,11 +230,11 @@ export type Gift = {
 
 /** Every party feature the allies hold, in the order of `PARTY_FEATURES`. */
 export function giftsFrom(allies: Ally[]): Gift[] {
-  const held = allies.map((ally) => ({ ally, list: heldFeatures(derive(ally.c)) }))
+  const held = allies.map(ally => ({ ally, list: heldFeatures(derive(ally.c)) }))
   const out: Gift[] = []
   for (const rule of PARTY_FEATURES)
     for (const { ally, list } of held) {
-      const f = list.find((x) => x.name === rule.name)
+      const f = list.find(x => x.name === rule.name)
       if (!f) continue
       const name = ally.c.name || ally.player
       const blocked = spent(ally.c, f.owner)
@@ -250,7 +250,7 @@ export function giftsFrom(allies: Ally[]): Gift[] {
 /** A Bard ally's Rally Die (SRD p.10): d6, d8 from level 5, d10 with Epic Poetry (p.11). */
 export function rallyDie(ally: Character): number {
   const d = derive(ally)
-  if (heldFeatures(d).some((f) => f.name === 'Epic Poetry')) return 10
+  if (heldFeatures(d).some(f => f.name === 'Epic Poetry')) return 10
   return d.level >= 5 ? 8 : 6
 }
 
@@ -274,7 +274,7 @@ export const COMMUNION_RELIC_USE = 'rest:item:Communion Relic#0'
 
 /** Whether this character carries a Communion Relic (SRD p.79) in its inventory. */
 export const carriesRelic = (c: Character) =>
-  c.play.inventory.some((i) => i.name.trim().toLowerCase() === 'communion relic')
+  c.play.inventory.some(i => i.name.trim().toLowerCase() === 'communion relic')
 
 /**
  * The allies' Experiences this character can add to a roll for a Hope (the
@@ -286,7 +286,7 @@ export function borrowable(c: Character, d: Derived, allies: Ally[]): Borrowed[]
   const used = c.play.used ?? []
   const via: { via: Borrowed['via']; use: string }[] = []
   if (
-    d.community?.features.some((f) => f.name === 'Found Family') &&
+    d.community?.features.some(f => f.name === 'Found Family') &&
     !used.includes(FOUND_FAMILY_USE)
   )
     via.push({ via: 'Found Family', use: FOUND_FAMILY_USE })
@@ -296,10 +296,10 @@ export function borrowable(c: Character, d: Derived, allies: Ally[]): Borrowed[]
   for (const ally of allies) {
     const ad = derive(ally.c)
     const name = ally.c.name || ally.player
-    const tactician = ad.loadout.some((k) => k.name === 'Tactician')
+    const tactician = ad.loadout.some(k => k.name === 'Tactician')
     // Found Family before a relic: the relic's use is kept for when the card's is spent.
     const ways = [...via.slice(0, 1), ...(tactician ? [{ via: 'Tactician' as const }] : [])]
-    for (const e of ad.experiences.filter((x) => x.name))
+    for (const e of ad.experiences.filter(x => x.name))
       for (const way of ways)
         out.push({
           key: `${way.via}:${ally.account}:${e.index}`,
@@ -307,7 +307,7 @@ export function borrowable(c: Character, d: Derived, allies: Ally[]): Borrowed[]
           name: e.name,
           value: e.value,
           via: way.via,
-          ...('use' in way ? { use: way.use } : {}),
+          ...('use' in way ? { use: way.use } : {})
         })
   }
   return out
@@ -319,14 +319,14 @@ export const TAG_TEAM_USE = (n: number) => `session:tag-team#${n}`
 export function tagTeam(
   c: Character,
   d: Derived,
-  partner: Ally,
+  partner: Ally
 ): { cost: number; left: number; use: string | null } {
-  const mine = heldFeatures(d).some((f) => f.name === 'Camaraderie')
-  const theirs = heldFeatures(derive(partner.c)).some((f) => f.name === 'Camaraderie')
+  const mine = heldFeatures(d).some(f => f.name === 'Camaraderie')
+  const theirs = heldFeatures(derive(partner.c)).some(f => f.name === 'Camaraderie')
   const allowed = mine ? 2 : 1
   const used = c.play.used ?? []
   const open = Array.from({ length: allowed }, (_, i) => TAG_TEAM_USE(i)).filter(
-    (k) => !used.includes(k),
+    k => !used.includes(k)
   )
   return { cost: theirs ? 2 : 3, left: open.length, use: open[0] ?? null }
 }

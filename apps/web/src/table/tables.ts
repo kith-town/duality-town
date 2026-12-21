@@ -48,9 +48,9 @@ function start() {
   subscribeSession(onSession)
   onSession()
   // A campaign deleted here closes its table, so nobody is left at a table with no GM.
-  onLocalChange((change) => {
+  onLocalChange(change => {
     if (change.kind !== 'delete') return
-    const t = state.tables.find((x) => x.role === 'gm' && x.campaignId === change.id)
+    const t = state.tables.find(x => x.role === 'gm' && x.campaignId === change.id)
     if (t) void closeTable(t.id)
   })
 }
@@ -70,7 +70,7 @@ async function call(path: string, init: RequestInit = {}): Promise<Response> {
     credentials: 'same-origin',
     cache: 'no-store',
     ...init,
-    headers: init.body ? { 'content-type': 'application/json' } : undefined,
+    headers: init.body ? { 'content-type': 'application/json' } : undefined
   })
   if (!res.ok) {
     let message = `The table could not be reached (${res.status})`
@@ -94,7 +94,7 @@ export async function refreshTables(): Promise<void> {
 }
 
 function upsert(t: TableInfo) {
-  set({ tables: [...state.tables.filter((x) => x.id !== t.id), t] })
+  set({ tables: [...state.tables.filter(x => x.id !== t.id), t] })
 }
 
 /** Open (or open again) the campaign's table, starting from its Fear and countdowns. */
@@ -106,8 +106,8 @@ export async function openTable(c: Campaign): Promise<TableInfo> {
         campaignId: c.id,
         name: c.name,
         fear: c.fear,
-        countdowns: c.countdowns,
-      }),
+        countdowns: c.countdowns
+      })
     })
   ).json()) as TableInfo
   dropTable(t.id)
@@ -132,7 +132,7 @@ export async function newInvite(id: string): Promise<void> {
 export async function closeTable(id: string): Promise<void> {
   await call(`${id}/`, { method: 'DELETE' })
   dropTable(id)
-  set({ tables: state.tables.filter((x) => x.id !== id) })
+  set({ tables: state.tables.filter(x => x.id !== id) })
 }
 
 export async function removeSeat(id: string, accountId: string): Promise<void> {

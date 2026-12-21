@@ -107,7 +107,7 @@ export function newCampaign(id: string): Campaign {
     homebrew: emptyHomebrew(),
     rules: emptyRules(),
     createdAt: now,
-    updatedAt: now,
+    updatedAt: now
   }
 }
 
@@ -123,7 +123,7 @@ export function newEncounter(partySize: number, tier: number, n: number): Encoun
     intensity: 'standard',
     notes: '',
     status: 'planned',
-    table: [],
+    table: []
   }
 }
 
@@ -137,7 +137,7 @@ export function upgrade(c: Campaign): Campaign {
     ...newCampaign(c.id),
     ...c,
     homebrew: cleanHomebrew(c.homebrew),
-    rules: readRules(c.rules),
+    rules: readRules(c.rules)
   }
 }
 
@@ -153,7 +153,7 @@ export type Downtime = 'short' | 'long' | 'extended'
 export const DOWNTIME: { key: Downtime; label: string; page: number }[] = [
   { key: 'short', label: 'Short rest', page: 52 },
   { key: 'long', label: 'Long rest', page: 52 },
-  { key: 'extended', label: 'Extended downtime', page: 184 },
+  { key: 'extended', label: 'Extended downtime', page: 184 }
 ]
 
 /** The dice the GM rolls for Fear, as notation: "1d4", "1d4+4", "4d6". */

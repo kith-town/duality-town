@@ -24,7 +24,7 @@ export function PartyCard({
   player,
   editable,
   sheet,
-  action,
+  action
 }: {
   c: Character
   /** Who plays them, and whether they have the campaign open now. */
@@ -40,12 +40,12 @@ export function PartyCard({
   const domains = (d.cls?.domains ?? []) as string[]
   const [first, second] = domains
   const art = artOf(c)
-  const heritage = [d.ancestries.map((a) => a.name).join(' / '), d.community?.name]
+  const heritage = [d.ancestries.map(a => a.name).join(' / '), d.community?.name]
     .filter(Boolean)
     .join(' · ')
   const mark = (key: 'hp' | 'stress' | 'hope' | 'armor') =>
     editable
-      ? (n: number) => updateCharacter(c.id, (x) => ({ ...x, play: { ...x.play, [key]: n } }))
+      ? (n: number) => updateCharacter(c.id, x => ({ ...x, play: { ...x.play, [key]: n } }))
       : undefined
   const name = c.name || 'Unnamed'
 
@@ -170,7 +170,7 @@ export function PartyCard({
       </dl>
       {c.play.conditions.length > 0 && (
         <p className="party-card-conditions">
-          {c.play.conditions.map((x) => (
+          {c.play.conditions.map(x => (
             <span key={x}>{x}</span>
           ))}
         </p>

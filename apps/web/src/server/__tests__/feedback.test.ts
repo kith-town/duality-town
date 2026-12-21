@@ -10,14 +10,14 @@ const ANA: Identity = {
   discordId: '123456789012345678',
   name: 'Ana',
   avatarUrl: null,
-  admin: false,
+  admin: false
 }
 
 const post = (body: unknown, path = '/api/feedback/') =>
   new Request(`https://duality.town${path}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', origin: 'https://duality.town' },
-    body: JSON.stringify(body),
+    body: JSON.stringify(body)
   })
 
 describe('POST /api/feedback/', () => {
@@ -26,14 +26,14 @@ describe('POST /api/feedback/', () => {
     const res = await handleFeedback(
       post({ kind: 'report', text: 'The sheet forgets my armor.', page: '/build/' }),
       db,
-      async () => ANA,
+      async () => ANA
     )
     expect(res?.status).toBe(200)
     expect(db.sqlite.query('select sender, source, kind, page from feedback').get()).toEqual({
       sender: ANA.discordId,
       source: 'site',
       kind: 'report',
-      page: '/build/',
+      page: '/build/'
     })
   })
   test('signed out, it asks for sign-in and keeps nothing', async () => {
@@ -49,7 +49,7 @@ describe('POST /api/feedback/', () => {
     await handleFeedback(
       post({ text: 'A long enough idea', page: 'https://evil.example/' }),
       db,
-      async () => ANA,
+      async () => ANA
     )
     expect(db.sqlite.query('select page from feedback').get()).toEqual({ page: null })
   })
@@ -58,7 +58,7 @@ describe('POST /api/feedback/', () => {
     const forged = new Request('https://duality.town/api/feedback/', {
       method: 'POST',
       headers: { 'content-type': 'text/plain', origin: 'https://evil.example' },
-      body: JSON.stringify({ text: 'A long enough idea' }),
+      body: JSON.stringify({ text: 'A long enough idea' })
     })
     expect((await handleFeedback(forged, db, async () => ANA))?.status).toBe(403)
   })

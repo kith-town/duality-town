@@ -19,7 +19,7 @@ const body = {
   armor: 'chainmail-armor',
   experiences: ['Bodyguard', ''],
   portrait: { kind: 'upload', key: 'abc' },
-  play: { hp: 2, stress: 1, hope: 3, armor: 1, conditions: ['Vulnerable'] },
+  play: { hp: 2, stress: 1, hope: 3, armor: 1, conditions: ['Vulnerable'] }
 }
 
 describe('cards', () => {
@@ -53,7 +53,7 @@ describe('cards', () => {
       fear: 2,
       party: [{ name: 'Ivo', level: 3 }],
       countdowns: [{ name: 'Ritual', value: 2, start: 6, kind: 'progress' }],
-      encounters: [{ status: 'done' }, { status: 'running' }],
+      encounters: [{ status: 'done' }, { status: 'running' }]
     })
     if (!g) throw new Error('no summary')
     const text = textOf(message(campaignCard(g)))
@@ -75,7 +75,7 @@ describe('cards', () => {
     const card = entryCard({ collection: 'weapons', slug: 'battleaxe', name: 'Battleaxe' })
     if (!card) throw new Error('no card')
     expect(textOf(message(card))).toContain(
-      '## Battleaxe\n-# Tier 1 Primary Weapon\n**Trait** Strength',
+      '## Battleaxe\n-# Tier 1 Primary Weapon\n**Trait** Strength'
     )
   })
 })

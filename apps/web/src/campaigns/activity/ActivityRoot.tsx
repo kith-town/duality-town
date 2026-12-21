@@ -27,7 +27,7 @@ const FACES = 5
 const WORDS = {
   unset: 'This Activity is not set up yet.',
   refused: 'Discord did not sign you in. Close the Activity and open it again.',
-  wentWrong: 'Something went wrong starting the Activity. Close it and open it again.',
+  wentWrong: 'Something went wrong starting the Activity. Close it and open it again.'
 }
 
 type Phase = { kind: 'signing-in' } | { kind: 'stopped'; reason: string }
@@ -41,15 +41,15 @@ export function ActivityRoot({ children }: { children: ReactNode }) {
       startActivity({
         store: activityStore,
         path: AUTH_PATHS.activity,
-        loadSdk: async (clientId) => {
+        loadSdk: async clientId => {
           const { DiscordSDK } = await import('@discord/embedded-app-sdk')
           const sdk: ActivitySdk = new DiscordSDK(clientId)
           return sdk
         },
         words: WORDS,
-        onStopped: (reason) => setPhase({ kind: 'stopped', reason }),
+        onStopped: reason => setPhase({ kind: 'stopped', reason })
       }),
-    [],
+    []
   )
 
   // Signed in: the launch address has served its turn, and the app opens on its list.
@@ -102,7 +102,7 @@ export function ActivityRoot({ children }: { children: ReactNode }) {
           DUALITY<span className="tld">.TOWN</span>
         </a>
         <ul className="activity-faces" aria-label="In the Activity">
-          {faces.map((person) => (
+          {faces.map(person => (
             <li key={person.id} title={person.name}>
               <img src={person.avatarUrl} alt={person.name} />
             </li>

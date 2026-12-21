@@ -44,8 +44,8 @@ describe('message', () => {
       blocks: [
         { kind: 'text', content: 'Hi' },
         { kind: 'buttons', buttons: [{ label: 'X', customId: 'x'.repeat(101) }] },
-        { kind: 'buttons', buttons: [] },
-      ],
+        { kind: 'buttons', buttons: [] }
+      ]
     })
     expect(reply.components[0].components).toEqual([{ type: 10, content: 'Hi' }])
   })

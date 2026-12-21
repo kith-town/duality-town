@@ -10,14 +10,14 @@ import {
   fieldLabel,
   formatDate,
   pairSlug,
-  plain,
+  plain
 } from '../../lib/changelog'
 import { ref } from '../../lib/srd'
 
 export function getStaticPaths() {
   return editionPairs().map(({ before, after }) => ({
     params: { pair: pairSlug(before.edition.version, after.edition.version) },
-    props: { before, after },
+    props: { before, after }
   }))
 }
 

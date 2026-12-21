@@ -34,7 +34,7 @@ const RAW: Record<CollectionName, unknown> = {
   items,
   consumables,
   adversaries,
-  environments,
+  environments
 }
 
 const cache = new Map<CollectionName, unknown[]>()
@@ -52,7 +52,7 @@ export function all<C extends CollectionName>(collection: C): Entity<C>[] {
 /** One entity by slug, or undefined. */
 export function bySlug<C extends CollectionName>(
   collection: C,
-  slug: string,
+  slug: string
 ): Entity<C> | undefined {
-  return all(collection).find((e) => e.slug === slug)
+  return all(collection).find(e => e.slug === slug)
 }

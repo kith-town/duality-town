@@ -4,8 +4,8 @@ import { jsonResponse } from 'kithtown/api'
 
 /** `/api/<collection>.json`: the whole collection as the site uses it, pre-rendered. */
 export function getStaticPaths() {
-  return (Object.keys(COLLECTIONS) as CollectionName[]).map((collection) => ({
-    params: { collection },
+  return (Object.keys(COLLECTIONS) as CollectionName[]).map(collection => ({
+    params: { collection }
   }))
 }
 

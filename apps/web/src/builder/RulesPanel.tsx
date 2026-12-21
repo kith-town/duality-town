@@ -42,7 +42,7 @@ export function RulesPanel({
   c,
   d,
   play,
-  quiet,
+  quiet
 }: {
   c: Character
   d: Derived
@@ -137,7 +137,7 @@ export function RulesPanel({
                       maxLength={200}
                       placeholder="Its lasting mark, and how it might heal"
                       aria-label={`Scar ${i + 1}`}
-                      onChange={(e) =>
+                      onChange={e =>
                         quiet({ scars: scars.map((s, j) => (j === i ? e.target.value : s)) })
                       }
                     />
@@ -245,7 +245,7 @@ export function RulesPanel({
                 label="Wither tokens"
                 value={tokens}
                 max={MAX_COUNTER}
-                onChange={(n) => mark('wither', n)}
+                onChange={n => mark('wither', n)}
               />
               <Button native size="sm">
                 <button
@@ -283,13 +283,13 @@ export function RulesPanel({
                     label="Credits"
                     value={marks.credits ?? START_CREDITS}
                     max={9999}
-                    onChange={(n) => mark('credits', n)}
+                    onChange={n => mark('credits', n)}
                   />
                   <Count
                     label="Scrap"
                     value={marks.scrap ?? 0}
                     max={999}
-                    onChange={(n) => mark('scrap', n)}
+                    onChange={n => mark('scrap', n)}
                   />
                 </div>
                 <p className="muted">10 Credits are a handful of gold, 100 a bag, 1000 a chest.</p>
@@ -328,7 +328,7 @@ export function RulesPanel({
               maxLength={120}
               placeholder="The magic artifact you fly with"
               aria-label="Flight artifact"
-              onChange={(e) => quiet({ ruleText: { ...text, flight: e.target.value } })}
+              onChange={e => quiet({ ruleText: { ...text, flight: e.target.value } })}
             />
             <p>
               Move as usual within Close range; roll a fitting trait to fly farther, or when flying
@@ -337,9 +337,9 @@ export function RulesPanel({
           </PlayCard>
         )}
 
-        {r?.homebrew.map((h) => {
+        {r?.homebrew.map(h => {
           const key = (t: string) => `hb:${h.id}:${t}`
-          const counters = h.trackers.filter((t) => t.kind !== 'condition' && t.name.trim())
+          const counters = h.trackers.filter(t => t.kind !== 'condition' && t.name.trim())
           return (
             <PlayCard
               key={h.id}
@@ -351,7 +351,7 @@ export function RulesPanel({
               {h.text.trim() && <Md text={h.text} />}
               {counters.length > 0 && (
                 <div className="rule-row">
-                  {counters.map((t) =>
+                  {counters.map(t =>
                     t.kind === 'toggle' ? (
                       <Button native key={t.id}>
                         <button
@@ -369,9 +369,9 @@ export function RulesPanel({
                         label={t.name}
                         value={marks[key(t.id)] ?? 0}
                         max={t.max || MAX_COUNTER}
-                        onChange={(n) => mark(key(t.id), n)}
+                        onChange={n => mark(key(t.id), n)}
                       />
-                    ),
+                    )
                   )}
                 </div>
               )}
@@ -388,7 +388,7 @@ function Count({
   label,
   value,
   max,
-  onChange,
+  onChange
 }: {
   label: string
   value: number

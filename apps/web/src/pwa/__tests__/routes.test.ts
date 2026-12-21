@@ -30,7 +30,7 @@ describe('strategyFor', () => {
       '/api/classes.json',
       '/api/v1/index.json',
       '/api/v1/2.0/classes.json',
-      '/api/v1/latest/classes/bard.json',
+      '/api/v1/latest/classes/bard.json'
     ])
       expect(get(path, 'cors')).toBe('refresh')
   })
@@ -51,7 +51,7 @@ describe('strategyFor', () => {
       '/api/portraits/abc.json',
       '/api/anything-new/',
       '/api/tables/abc/',
-      '/join/AbCdEfGhIjKlMnOpQr/',
+      '/join/AbCdEfGhIjKlMnOpQr/'
     ]) {
       expect(get(path, 'cors')).toBe('bypass')
       expect(open(path)).toBe('bypass')
@@ -70,7 +70,7 @@ describe('strategyFor', () => {
       'https://cdn.discordapp.com/avatars/1/a.png',
       'http://duality.town/_astro/a.js',
       'https://duality.town.example/_astro/a.js',
-      'not a url',
+      'not a url'
     ])
       expect(strategyFor({ url, method: 'GET', mode: 'navigate' }, ORIGIN)).toBe('bypass')
   })
@@ -84,7 +84,7 @@ describe('strategyFor', () => {
 
   test('a malformed path is bypassed, not thrown on', () => {
     expect(
-      strategyFor({ url: `${ORIGIN}/%E0%A4%A`, method: 'GET', mode: 'navigate' }, ORIGIN),
+      strategyFor({ url: `${ORIGIN}/%E0%A4%A`, method: 'GET', mode: 'navigate' }, ORIGIN)
     ).toBe('bypass')
   })
 })

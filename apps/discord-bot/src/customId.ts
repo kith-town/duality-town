@@ -16,7 +16,7 @@ import { LOOT_TABLES } from './reference'
 
 const ids = customIds({
   actions: ['roll', 'post', 'dice', 'dpost', 'loot', 'lpost', 'show'],
-  retired: [],
+  retired: []
 })
 
 export type Press =
@@ -53,7 +53,7 @@ function payloadOf(p: Press): string {
         flag(p.private),
         p.req.modifier,
         adv(p.req.advantage),
-        opt(p.req.difficulty),
+        opt(p.req.difficulty)
       ].join(':')
     case 'post': {
       const r = p.result
@@ -62,7 +62,7 @@ function payloadOf(p: Press): string {
     case 'dice':
       return [p.owner, flag(p.private), p.notation].join(':')
     case 'dpost':
-      return [p.total, p.rolls.map((g) => g.join('.')).join('_'), p.notation].join(':')
+      return [p.total, p.rolls.map(g => g.join('.')).join('_'), p.notation].join(':')
     case 'loot':
       return [p.owner, flag(p.private), p.table, p.dice].join(':')
     case 'lpost':
@@ -72,7 +72,7 @@ function payloadOf(p: Press): string {
   }
 }
 
-const isTable = (s: string | undefined): s is LootTable => LOOT_TABLES.some((t) => t.value === s)
+const isTable = (s: string | undefined): s is LootTable => LOOT_TABLES.some(t => t.value === s)
 
 /** A pressed button's id, read back; a reason string when it can't be. */
 export function decode(id: string): Press | string {
@@ -91,7 +91,7 @@ export function decode(id: string): Press | string {
         action,
         owner: f[0],
         private: f[1] === '1',
-        req: { modifier, advantage: unadv(f[3]), difficulty: unopt(f[4]) },
+        req: { modifier, advantage: unadv(f[3]), difficulty: unopt(f[4]) }
       }
     }
     case 'post': {
@@ -99,7 +99,7 @@ export function decode(id: string): Press | string {
       if (hope == null || fear == null || die == null || modifier == null) return bad
       return {
         action,
-        result: { hope, fear, die, modifier, advantage: unadv(f[4]), difficulty: unopt(f[5]) },
+        result: { hope, fear, die, modifier, advantage: unadv(f[4]), difficulty: unopt(f[5]) }
       }
     }
     case 'dice': {
@@ -111,8 +111,8 @@ export function decode(id: string): Press | string {
       const total = int(f[0])
       const notation = f.slice(2).join(':')
       if (total === null || !f[1] || !notation) return bad
-      const rolls = f[1].split('_').map((g) => g.split('.').map(Number))
-      if (rolls.flat().some((n) => !Number.isFinite(n))) return bad
+      const rolls = f[1].split('_').map(g => g.split('.').map(Number))
+      if (rolls.flat().some(n => !Number.isFinite(n))) return bad
       return { action, total, rolls, notation }
     }
     case 'loot': {
@@ -122,7 +122,7 @@ export function decode(id: string): Press | string {
     }
     case 'lpost': {
       const rolls = (f[1] ?? '').split('.').map(Number)
-      if (!isTable(f[0]) || rolls.some((n) => !Number.isInteger(n) || n < 1 || n > 12)) return bad
+      if (!isTable(f[0]) || rolls.some(n => !Number.isInteger(n) || n < 1 || n > 12)) return bad
       return { action, table: f[0], rolls }
     }
     case 'show':

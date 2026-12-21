@@ -13,14 +13,14 @@ const RAE: Identity = {
   discordId: '1',
   name: 'Rae',
   avatarUrl: null,
-  admin: false,
+  admin: false
 }
 const KIT: Identity = {
   accountId: 'acct-kit',
   discordId: '2',
   name: 'Kit',
   avatarUrl: null,
-  admin: false,
+  admin: false
 }
 const A = '00000000-0000-4000-8000-00000000000a.webp'
 const B = '00000000-0000-4000-8000-00000000000b.webp'
@@ -30,7 +30,7 @@ function setup(files: Record<string, string>) {
   for (const who of [RAE, KIT])
     sql.sqlite
       .query(
-        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)',
+        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)'
       )
       .run(who.accountId, who.discordId)
   const { store, has } = memoryStore(files)
@@ -40,19 +40,19 @@ function setup(files: Record<string, string>) {
       new Request(`${ORIGIN}${CHARACTERS_PATH}/${id}`, {
         method,
         headers: { origin: ORIGIN },
-        body: body === undefined ? undefined : JSON.stringify(body),
+        body: body === undefined ? undefined : JSON.stringify(body)
       }),
       sql,
       async () => who,
       1000,
-      store,
+      store
     )) as Response
   const save = (who: Identity, id: string, key: string | null) =>
     call(who, 'PUT', id, {
       id,
       version: 1,
       updatedAt: ++clock,
-      portrait: key ? { kind: 'upload', key } : null,
+      portrait: key ? { kind: 'upload', key } : null
     })
   return { call, save, has }
 }

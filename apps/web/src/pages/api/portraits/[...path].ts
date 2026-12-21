@@ -11,6 +11,6 @@ export const prerender = false
 export const ALL: APIRoute = async ({ request }) => {
   const bindings = env as unknown as Env
   const sql = d1Sql(bindings.SHARED)
-  const res = await handlePortraits(request, bindings.PORTRAITS, (r) => identityOf(r, sql))
+  const res = await handlePortraits(request, bindings.PORTRAITS, r => identityOf(r, sql))
   return res ?? new Response('Not found', { status: 404 })
 }

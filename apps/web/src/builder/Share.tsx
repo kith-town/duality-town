@@ -29,7 +29,7 @@ import { SHOW_ON_STREAM, streamUrl } from './stream'
  */
 const CHOICES: readonly ShareChoice[] = [
   { value: 'link', label: 'Anyone with the link', description: 'Read-only, without your notes' },
-  { value: 'private', label: 'Private', description: 'Only you can open this sheet' },
+  { value: 'private', label: 'Private', description: 'Only you can open this sheet' }
 ]
 
 /** The address someone else opens to read this sheet: the sheet's own. */
@@ -55,7 +55,7 @@ export function ShareDialog({ c, close }: { c: Character; close: () => void }) {
   const [blank, setBlank] = useState(true)
 
   const setPrivate = (hide: boolean) =>
-    updateCharacter(c.id, (x) => {
+    updateCharacter(c.id, x => {
       const { private: _, ...rest } = x
       return hide ? { ...rest, private: true } : rest
     })
@@ -74,7 +74,7 @@ export function ShareDialog({ c, close }: { c: Character; close: () => void }) {
       <div className="rest-body">
         <p className="rest-sub">Print</p>
         <label className="share-check">
-          <input type="checkbox" checked={blank} onChange={(e) => setBlank(e.target.checked)} />
+          <input type="checkbox" checked={blank} onChange={e => setBlank(e.target.checked)} />
           Leave Hit Points, Stress, Armor Slots and Hope empty, to mark in pencil
         </label>
         <div className="share-row">
@@ -105,7 +105,7 @@ export function ShareDialog({ c, close }: { c: Character; close: () => void }) {
           url={url}
           urlLabel="This sheet's link"
           copyLabel="Copy this sheet's link"
-          onStChange={(event) => {
+          onStChange={event => {
             // The store holds the answer: the element shows it once it is saved.
             event.preventDefault()
             setPrivate(event.detail.value === 'private')

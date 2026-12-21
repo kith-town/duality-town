@@ -18,7 +18,7 @@ import {
   REQUIRED_STEPS,
   startCards,
   suggestTraits,
-  TRAITS,
+  TRAITS
 } from './character'
 import { ANCESTRIES, ARMOR, CLASSES, COMMUNITIES, DOMAIN_CARDS, find, WEAPONS } from './data'
 
@@ -57,7 +57,7 @@ export const NAMES = [
   'Vesper Lane',
   'Wynn Hart',
   'Yara Flint',
-  'Zeke Marlowe',
+  'Zeke Marlowe'
 ]
 
 /** Weapons a random roll leaves out: a wheelchair is the player's own choice to make. */
@@ -77,65 +77,63 @@ export function quickCharacter(
   id: string,
   examples: { group: string; items: string[] }[],
   pins: Pins = {},
-  rng: Rng = Math.random,
+  rng: Rng = Math.random
 ): Character {
   const cls = find.class(pins.class ?? null) ?? pick(CLASSES, rng)
   const subclass = find.subclass(pick(cls.subclasses, rng))
   const cast = subclass?.spellcastTrait ?? null
   const usable = WEAPONS.filter(
-    (w) =>
+    w =>
       w.tier === 1 &&
       !NOT_RANDOM.test(w.slug) &&
-      (cast ? w.trait === cast : !w.damage.type.includes('magic')),
+      (cast ? w.trait === cast : !w.damage.type.includes('magic'))
   )
   const primary = pick(
-    usable.filter((w) => w.slot === 'primary'),
-    rng,
+    usable.filter(w => w.slot === 'primary'),
+    rng
   )
-  const offhands = usable.filter((w) => w.slot === 'secondary')
+  const offhands = usable.filter(w => w.slot === 'secondary')
   // A caster whose trait no secondary uses can take any physical one.
   const secondaries = offhands.length
     ? offhands
     : WEAPONS.filter(
-        (w) => w.tier === 1 && w.slot === 'secondary' && !w.damage.type.includes('magic'),
+        w => w.tier === 1 && w.slot === 'secondary' && !w.damage.type.includes('magic')
       )
   const secondary =
     primary.burden === 'Two-Handed' || rng() < 0.4 ? null : pick(secondaries, rng).slug
 
   const cards = (cls.domains as string[]).map(
-    (domain) =>
+    domain =>
       pick(
-        DOMAIN_CARDS.filter((k) => k.domain === domain && k.level === 1),
-        rng,
-      ).slug,
+        DOMAIN_CARDS.filter(k => k.domain === domain && k.level === 1),
+        rng
+      ).slug
   )
   // Prepared: a third level 1 card, from either domain.
   if (startCards({ subclass: subclass?.slug ?? null }) > cards.length)
     cards.push(
       pick(
         DOMAIN_CARDS.filter(
-          (k) =>
-            (cls.domains as string[]).includes(k.domain) &&
-            k.level === 1 &&
-            !cards.includes(k.slug),
+          k =>
+            (cls.domains as string[]).includes(k.domain) && k.level === 1 && !cards.includes(k.slug)
         ),
-        rng,
-      ).slug,
+        rng
+      ).slug
     )
-  const groups = [...examples].filter((g) => g.items.length)
+  const groups = [...examples].filter(g => g.items.length)
   const first = groups.length ? pick(groups, rng) : undefined
   const second =
     groups.length > 1
       ? pick(
-          groups.filter((g) => g !== first),
-          rng,
+          groups.filter(g => g !== first),
+          rng
         )
       : first
   const experience = (g: typeof first, not?: string) =>
     g
       ? pick(
-          g.items.filter((x) => x !== not),
-          rng,
+          g.items.filter(x => x !== not),
+          rng
         )
       : 'Adventurer'
   const exp1 = experience(first)
@@ -151,13 +149,13 @@ export function quickCharacter(
     primary: primary.slug,
     secondary,
     armor: pick(
-      ARMOR.filter((a) => a.tier === 1),
-      rng,
+      ARMOR.filter(a => a.tier === 1),
+      rng
     ).slug,
     potion: pick(Object.keys(POTIONS) as Potion[], rng),
     classItem: rng() < 0.5 ? 0 : 1,
     experiences: [exp1, exp2],
-    cards: cards.slice(0, startCards({ subclass: subclass?.slug ?? null })),
+    cards: cards.slice(0, startCards({ subclass: subclass?.slug ?? null }))
   }
   return withTraits(c)
 }
@@ -165,13 +163,13 @@ export function quickCharacter(
 /** Give the build the site's suggested trait spread. */
 function withTraits(c: Character): Character {
   const { traits } = suggestTraits(c)
-  return { ...c, traits: Object.fromEntries(TRAITS.map((t) => [t, traits[t]])) as typeof c.traits }
+  return { ...c, traits: Object.fromEntries(TRAITS.map(t => [t, traits[t]])) as typeof c.traits }
 }
 
 /** Whether a character has every step the builder requires. */
 export const finished = (c: Character) => {
   const p = progress(c)
-  return REQUIRED_STEPS.every((s) => p[s])
+  return REQUIRED_STEPS.every(s => p[s])
 }
 
 /* ---- Ready-made characters ---- */
@@ -224,8 +222,8 @@ export const READY_MADE: ReadyMade[] = [
       classItem: 0,
       experiences: ['Ferryman on the Grey River', 'Never Leaves Anyone Behind'],
       cards: ['i-am-your-shield', 'get-back-up'],
-      background: [],
-    },
+      background: []
+    }
   },
   {
     key: 'tamsin',
@@ -245,8 +243,8 @@ export const READY_MADE: ReadyMade[] = [
       classItem: 1,
       experiences: ['Caravan Guard', 'Arm-Wrestling Champion'],
       cards: ['whirlwind', 'untouchable'],
-      background: [],
-    },
+      background: []
+    }
   },
   {
     key: 'pell',
@@ -267,8 +265,8 @@ export const READY_MADE: ReadyMade[] = [
       classItem: 0,
       experiences: ['Rooftop Runner', 'Fence for the Night Market'],
       cards: ['pick-and-pull', 'deft-deceiver'],
-      background: [],
-    },
+      background: []
+    }
   },
   {
     key: 'oriel',
@@ -288,8 +286,8 @@ export const READY_MADE: ReadyMade[] = [
       classItem: 0,
       experiences: ['Herbalist', 'Raised by the Old Wood'],
       cards: ['natures-tongue', 'rune-ward'],
-      background: [],
-    },
+      background: []
+    }
   },
   {
     key: 'isolde',
@@ -309,9 +307,9 @@ export const READY_MADE: ReadyMade[] = [
       classItem: 1,
       experiences: ['Archivist of Forgotten Maps', 'Knows Someone Who Knows'],
       cards: ['book-of-illiat', 'mending-touch', 'book-of-tyfar'],
-      background: [],
-    },
-  },
+      background: []
+    }
+  }
 ]
 
 /** A ready-made character, as a new character of the player's own to play and change. */

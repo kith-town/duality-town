@@ -29,14 +29,14 @@ import {
   href,
   type SheetPage,
   useCharacters,
-  useRoute,
+  useRoute
 } from './store'
 import { type SyncStatus, useSyncStatus } from './sync'
 import { useParty } from './useParty'
 
 export default function BuilderApp({
   examples,
-  notes,
+  notes
 }: {
   examples: ExampleGroup[]
   notes?: SrdNotes
@@ -48,7 +48,7 @@ export default function BuilderApp({
   if (route.view === 'roster') return <Roster characters={characters} sync={sync} />
   if (route.view === 'shared') return <Shared token={route.token} page={route.page} />
   if (route.view === 'quick') return <QuickStart examples={examples} />
-  const c = characters.find((x) => x.id === route.id)
+  const c = characters.find(x => x.id === route.id)
   // Not this browser's: someone else's sheet, opened from its address, read-only.
   if (!c)
     return (
@@ -79,7 +79,7 @@ const WHERE: Record<SyncStatus, string> = {
   local: 'saved in this browser',
   syncing: 'saving to your account…',
   saved: 'saved to your account',
-  failed: 'kept in this browser: your account could not be reached',
+  failed: 'kept in this browser: your account could not be reached'
 }
 
 function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatus }) {
@@ -173,7 +173,7 @@ function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatu
         </div>
       ) : (
         <ul className="roster-list">
-          {characters.map((c) => {
+          {characters.map(c => {
             const d = derive(c)
             const done = stepsDone(c)
             const ready = done === REQUIRED_STEPS.length
@@ -187,7 +187,7 @@ function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatu
                       d.cls?.name,
                       d.subclass?.name,
                       d.ancestryName,
-                      d.community?.name,
+                      d.community?.name
                     ]
                       .filter(Boolean)
                       .join(' · ')}

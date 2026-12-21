@@ -61,14 +61,14 @@ export function merge(
   local: Campaign[],
   server: Campaign[],
   deleted: string[],
-  locallyDeleted: string[],
+  locallyDeleted: string[]
 ): { list: Campaign[]; send: Campaign[]; remove: string[] } {
   const gone = new Set(deleted)
   const dropped = new Set(locallyDeleted)
   const byId = new Map<string, Campaign>()
   const send: Campaign[] = []
   for (const s of server) if (!dropped.has(s.id)) byId.set(s.id, s)
-  const onServer = new Map(server.map((s) => [s.id, s]))
+  const onServer = new Map(server.map(s => [s.id, s]))
   for (const l of local) {
     if (gone.has(l.id)) continue
     const s = onServer.get(l.id)
@@ -80,7 +80,7 @@ export function merge(
   return {
     list: [...byId.values()],
     send,
-    remove: locallyDeleted.filter((id) => onServer.has(id)),
+    remove: locallyDeleted.filter(id => onServer.has(id))
   }
 }
 
@@ -89,24 +89,24 @@ async function put(c: Campaign): Promise<void> {
     method: 'PUT',
     credentials: 'same-origin',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(c),
+    body: JSON.stringify(c)
   })
   if (res.status === 410) {
     // Deleted on another device: it goes here too.
-    replaceCampaigns(allCampaigns().filter((x) => x.id !== c.id))
+    replaceCampaigns(allCampaigns().filter(x => x.id !== c.id))
     return
   }
   if (!res.ok) throw new Error(`save answered ${res.status}`)
   const kept = (await res.json()) as Campaign
   // The account held a newer edit: it wins here as well.
   if (kept.updatedAt > c.updatedAt)
-    replaceCampaigns(allCampaigns().map((x) => (x.id === kept.id ? kept : x)))
+    replaceCampaigns(allCampaigns().map(x => (x.id === kept.id ? kept : x)))
 }
 
 async function remove(id: string): Promise<void> {
   const res = await fetch(`${API}${id}/`, { method: 'DELETE', credentials: 'same-origin' })
   if (!res.ok) throw new Error(`delete answered ${res.status}`)
-  setPendingDeletes(pendingDeletes().filter((x) => x !== id))
+  setPendingDeletes(pendingDeletes().filter(x => x !== id))
 }
 
 async function pull(): Promise<void> {
@@ -136,7 +136,7 @@ function onChange(change: LocalChange) {
     if (signedIn())
       remove(change.id).then(
         () => setStatus('saved'),
-        () => setStatus('failed'),
+        () => setStatus('failed')
       )
     return
   }
@@ -148,13 +148,13 @@ function onChange(change: LocalChange) {
     id,
     setTimeout(() => {
       waiting.delete(id)
-      const now = allCampaigns().find((c) => c.id === id)
+      const now = allCampaigns().find(c => c.id === id)
       if (!now) return
       put(now).then(
         () => waiting.size === 0 && setStatus('saved'),
-        () => setStatus('failed'),
+        () => setStatus('failed')
       )
-    }, SEND_AFTER_MS),
+    }, SEND_AFTER_MS)
   )
 }
 
@@ -190,6 +190,6 @@ export function useSyncStatus(): SyncStatus {
   return useSyncExternalStore(
     subscribe,
     () => status,
-    () => 'local' as const,
+    () => 'local' as const
   )
 }

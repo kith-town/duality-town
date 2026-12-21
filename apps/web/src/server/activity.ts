@@ -23,7 +23,7 @@ export async function serveRoot(request: Request, assets: Assets): Promise<Respo
   return (
     (await serveActivityLaunch(request, assets, {
       appPath: '/campaigns/',
-      rewrite: markActivity,
+      rewrite: markActivity
     })) ?? assets.fetch(request)
   )
 }

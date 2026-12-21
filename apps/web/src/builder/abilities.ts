@@ -48,7 +48,7 @@ function tokenMax(text: string, x: CounterContext): number | null {
   if (what === 'level') return x.level
   const trait: Trait | undefined = what.startsWith('spellcast')
     ? x.spellcast
-    : TRAITS.find((t) => t === what)
+    : TRAITS.find(t => t === what)
   if (trait) return Math.max(1, x.traits[trait] ?? 0)
   return null
 }

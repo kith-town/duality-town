@@ -9,7 +9,7 @@ import {
   lineCost,
   type Pick,
   tick,
-  tierOf,
+  tierOf
 } from '../encounter'
 import { BASE, href, parse } from '../store'
 
@@ -80,7 +80,7 @@ describe('countdowns (SRD p.91)', () => {
     start: 3,
     value: 3,
     loop: false,
-    triggered: 0,
+    triggered: 0
   }
   test('tick down and trigger at 0', () => {
     expect(tick(cd).value).toBe(2)
@@ -113,7 +113,7 @@ describe('routes', () => {
     expect(at('/campaigns/g/abc/nonsense/')).toEqual({
       view: 'campaign',
       id: 'abc',
-      tab: 'overview',
+      tab: 'overview'
     })
     expect(at('/campaigns/g/abc/e/x1/')).toEqual({ view: 'encounter', id: 'abc', eid: 'x1' })
     expect(at('/campaigns/g/abc/e/x1/run/')).toEqual({ view: 'run', id: 'abc', eid: 'x1' })
@@ -121,7 +121,7 @@ describe('routes', () => {
       view: 'pc',
       id: 'abc',
       account: 'acct',
-      page: 'sheet',
+      page: 'sheet'
     })
     expect(at('/campaigns/g/abc/pc/acct/story/')).toMatchObject({ view: 'pc', page: 'story' })
     expect(at('/campaigns/t/t1/pc/acct/log/')).toMatchObject({ view: 'tablePc', page: 'log' })
@@ -130,7 +130,7 @@ describe('routes', () => {
       view: 'tablePc',
       table: 't1',
       account: 'acct',
-      page: 'sheet',
+      page: 'sheet'
     })
     expect(at('/campaigns/join/inv/')).toEqual({ view: 'join', invite: 'inv' })
     for (const path of [href.campaign('a'), href.run('a', 'e'), href.rules('a'), href.table('t')])

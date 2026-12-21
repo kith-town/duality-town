@@ -6,11 +6,11 @@ const hex = (b: ArrayBuffer) => Buffer.from(b).toString('hex')
 export async function keyPair(): Promise<Keys> {
   const pair = (await crypto.subtle.generateKey({ name: 'Ed25519' }, true, [
     'sign',
-    'verify',
+    'verify'
   ])) as unknown as CryptoKeyPair
   return {
     privateKey: pair.privateKey,
-    publicHex: hex((await crypto.subtle.exportKey('raw', pair.publicKey)) as ArrayBuffer),
+    publicHex: hex((await crypto.subtle.exportKey('raw', pair.publicKey)) as ArrayBuffer)
   }
 }
 
@@ -19,7 +19,7 @@ export async function sign(keys: Keys, timestamp: string, body: string): Promise
     await crypto.subtle.sign(
       { name: 'Ed25519' },
       keys.privateKey,
-      new TextEncoder().encode(timestamp + body),
-    ),
+      new TextEncoder().encode(timestamp + body)
+    )
   )
 }

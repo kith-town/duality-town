@@ -9,18 +9,18 @@ import { clip, ogPath, previewOf } from '../../../og/preview'
 
 export function getStaticPaths() {
   const rules = all('rules')
-  return EDITION_SEGMENTS.flatMap((edition) =>
+  return EDITION_SEGMENTS.flatMap(edition =>
     rules.map((rule, i) => ({
       params: { edition, slug: rule.slug },
-      props: { rule, prev: rules[i - 1], next: rules[i + 1] },
-    })),
+      props: { rule, prev: rules[i - 1], next: rules[i + 1] }
+    }))
   )
 }
 
 type R = ReturnType<typeof all<'rules'>>[number]
 const { rule, prev, next } = Astro.props as { rule: R; prev?: R; next?: R }
 const description = clip(previewOf('rules', rule).body, 155) || undefined
-const toc = [...rule.body.matchAll(/^### (.+)$/gm)].map((m) => m[1] ?? '')
+const toc = [...rule.body.matchAll(/^### (.+)$/gm)].map(m => m[1] ?? '')
 ---
 <Base title={rule.name} description={description} image={ogPath('rules', rule.slug)}>
   <nav class="crumbs"><a href={ref('rules')}>Rules</a> / <a href={`${ref('rules')}#${anchor(rule.chapter)}`}>{rule.chapter}</a></nav>

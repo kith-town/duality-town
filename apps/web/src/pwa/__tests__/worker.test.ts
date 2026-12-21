@@ -36,7 +36,7 @@ function fakeScope(site: Record<string, [type: string, body: string]>) {
             entries.set(key, response)
           },
           delete: async (key: string) => entries.delete(key),
-          keys: async () => [...entries.keys()].map((url) => ({ url })),
+          keys: async () => [...entries.keys()].map(url => ({ url }))
         }
       },
       /** Any cache's copy, as `caches.match` looks in every cache on the origin. */
@@ -48,7 +48,7 @@ function fakeScope(site: Record<string, [type: string, body: string]>) {
         return undefined
       },
       keys: async () => [...stores.keys()],
-      delete: async (name: string) => stores.delete(name),
+      delete: async (name: string) => stores.delete(name)
     },
     async fetch(input: string | Request) {
       const url = new URL(typeof input === 'string' ? input : input.url)
@@ -71,12 +71,12 @@ function fakeScope(site: Record<string, [type: string, body: string]>) {
         state.claimed = true
       },
       /** No window is open. */
-      matchAll: async () => [],
+      matchAll: async () => []
     },
     skipWaiting: async () => {
       state.skipped = true
     },
-    addEventListener: (type: string, listener: Listener) => listeners.set(type, listener),
+    addEventListener: (type: string, listener: Listener) => listeners.set(type, listener)
   }
 
   /** Dispatch a lifecycle event and wait for what it asked to wait for. */
@@ -96,12 +96,12 @@ function fakeScope(site: Record<string, [type: string, body: string]>) {
         url,
         method: init.method ?? 'GET',
         mode: init.mode ?? 'no-cors',
-        headers: new Headers(),
+        headers: new Headers()
       },
       respondWith: (response: Promise<Response>) => {
         answer = response
       },
-      waitUntil: (p: Promise<unknown>) => work.push(p),
+      waitUntil: (p: Promise<unknown>) => work.push(p)
     } as never)
     const response = answer ? await answer.catch((error: unknown) => error as Error) : undefined
     // A request that never answers is never done; everything else the worker asked to wait for is.
@@ -110,12 +110,12 @@ function fakeScope(site: Record<string, [type: string, body: string]>) {
   }
 
   const cached = (name: string) =>
-    [...(stores.get(name)?.keys() ?? [])].map((k) => new URL(k).pathname)
+    [...(stores.get(name)?.keys() ?? [])].map(k => new URL(k).pathname)
   /** The worker as built, with the page's wait for a stalled network cut to `pageTimeout` ms. */
   const run = (version: string, pageTimeout = 20) =>
     new Function(
       'self',
-      workerSource(version).replace(/"pageTimeout":\d+/, `"pageTimeout":${pageTimeout}`),
+      workerSource(version).replace(/"pageTimeout":\d+/, `"pageTimeout":${pageTimeout}`)
     )(scope)
 
   return { run, lifecycle, request, cached, fetched, state, stores }
@@ -124,8 +124,8 @@ function fakeScope(site: Record<string, [type: string, body: string]>) {
 const html = (...assets: string[]): [string, string] => [
   'text/html; charset=utf-8',
   `<!doctype html><link rel="stylesheet" href="/_astro/Base.aaa.css">${assets
-    .map((a) => `<script type="module" src="/_astro/${a}"></script>`)
-    .join('')}<astro-island component-url="/_astro/App.bbb.js"></astro-island>`,
+    .map(a => `<script type="module" src="/_astro/${a}"></script>`)
+    .join('')}<astro-island component-url="/_astro/App.bbb.js"></astro-island>`
 ]
 const SITE: Record<string, [string, string]> = {
   '/': html(),
@@ -135,10 +135,7 @@ const SITE: Record<string, [string, string]> = {
   '/rules/': html(),
   '/classes/bard/': html(),
   ...Object.fromEntries(
-    SHELL.filter((path) => path.startsWith('/domains/')).map((path) => [
-      path,
-      ['image/png', 'png'],
-    ]),
+    SHELL.filter(path => path.startsWith('/domains/')).map(path => [path, ['image/png', 'png']])
   ),
   '/manifest.webmanifest': ['application/manifest+json', '{}'],
   '/favicon.svg': ['image/svg+xml', '<svg/>'],
@@ -151,11 +148,11 @@ const SITE: Record<string, [string, string]> = {
   '/auth/session/': ['application/json', '{"user":null}'],
   '/_astro/Base.aaa.css': [
     'text/css',
-    '@font-face{src:url(/_astro/montserrat-latin-400-normal.x1.woff2) format("woff2"),url(/_astro/montserrat-latin-400-normal.x2.woff)}@font-face{src:url(/_astro/montserrat-cyrillic-400-normal.x3.woff2)}',
+    '@font-face{src:url(/_astro/montserrat-latin-400-normal.x1.woff2) format("woff2"),url(/_astro/montserrat-latin-400-normal.x2.woff)}@font-face{src:url(/_astro/montserrat-cyrillic-400-normal.x3.woff2)}'
   ],
   '/_astro/App.bbb.js': [
     'text/javascript',
-    'import{a}from"./react.ddd.js";import("./lazy.eee.js")',
+    'import{a}from"./react.ddd.js";import("./lazy.eee.js")'
   ],
   '/_astro/client.ccc.js': ['text/javascript', 'import"./react.ddd.js"'],
   '/_astro/react.ddd.js': ['text/javascript', 'export const a=1'],
@@ -163,7 +160,7 @@ const SITE: Record<string, [string, string]> = {
   '/_astro/montserrat-latin-400-normal.x1.woff2': ['font/woff2', 'f'],
   '/_astro/montserrat-latin-400-normal.x2.woff': ['font/woff', 'f'],
   '/_astro/montserrat-cyrillic-400-normal.x3.woff2': ['font/woff2', 'f'],
-  '/_astro/late.fff.js': ['text/javascript', 'export{}'],
+  '/_astro/late.fff.js': ['text/javascript', 'export{}']
 }
 
 describe('the service worker', () => {
@@ -185,7 +182,7 @@ describe('the service worker', () => {
       '/_astro/client.ccc.js',
       '/_astro/lazy.eee.js',
       '/_astro/montserrat-latin-400-normal.x1.woff2',
-      '/_astro/react.ddd.js',
+      '/_astro/react.ddd.js'
     ])
     expect(sw.state).toMatchObject({ skipped: true, claimed: true })
   })
@@ -200,14 +197,14 @@ describe('the service worker', () => {
   test('a page comes from the network when there is one, even when cached', async () => {
     site['/classes/bard/'] = ['text/html', 'first']
     expect(
-      await ((await sw.request('/classes/bard/', { mode: 'navigate' })) as Response).text(),
+      await ((await sw.request('/classes/bard/', { mode: 'navigate' })) as Response).text()
     ).toBe('first')
     site['/classes/bard/'] = ['text/html', 'second']
     expect(
-      await ((await sw.request('/classes/bard/', { mode: 'navigate' })) as Response).text(),
+      await ((await sw.request('/classes/bard/', { mode: 'navigate' })) as Response).text()
     ).toBe('second')
     expect(await ((await sw.request('/', { mode: 'navigate' })) as Response).text()).toBe(
-      site['/']?.[1] ?? '',
+      site['/']?.[1] ?? ''
     )
   })
 
@@ -246,14 +243,14 @@ describe('the service worker', () => {
   test('data is served from the cache and refreshed behind it', async () => {
     site['/api/classes.json'] = ['application/json', '[1]']
     expect(
-      await ((await sw.request('/api/classes.json', { mode: 'cors' })) as Response).text(),
+      await ((await sw.request('/api/classes.json', { mode: 'cors' })) as Response).text()
     ).toBe('[1]')
     site['/api/classes.json'] = ['application/json', '[2]']
     expect(
-      await ((await sw.request('/api/classes.json', { mode: 'cors' })) as Response).text(),
+      await ((await sw.request('/api/classes.json', { mode: 'cors' })) as Response).text()
     ).toBe('[1]')
     expect(
-      await ((await sw.request('/api/classes.json', { mode: 'cors' })) as Response).text(),
+      await ((await sw.request('/api/classes.json', { mode: 'cors' })) as Response).text()
     ).toBe('[2]')
   })
 
@@ -262,7 +259,7 @@ describe('the service worker', () => {
     expect(((await sw.request('/_astro/late.fff.js')) as Response).status).toBe(200)
     expect(((await sw.request('/api/classes.json', { mode: 'cors' })) as Response).status).toBe(404)
     expect(((await sw.request('/classes/bard/', { mode: 'navigate' })) as Response).status).toBe(
-      200,
+      200
     )
     expect(sw.cached('dt-assets-v1')).not.toContain('/_astro/late.fff.js')
   })
@@ -272,14 +269,14 @@ describe('the service worker', () => {
     await sw.request('/classes/bard/', { mode: 'navigate' })
     sw.state.stalled = true
     expect(
-      await ((await sw.request('/classes/bard/', { mode: 'navigate' })) as Response).text(),
+      await ((await sw.request('/classes/bard/', { mode: 'navigate' })) as Response).text()
     ).toBe('bard')
   })
 
   test('on a stalled connection an address inside an app gets the app’s page', async () => {
     sw.state.stalled = true
     expect(
-      await ((await sw.request('/campaigns/g/abcd/', { mode: 'navigate' })) as Response).text(),
+      await ((await sw.request('/campaigns/g/abcd/', { mode: 'navigate' })) as Response).text()
     ).toBe(site['/campaigns/']?.[1] ?? '')
   })
 
@@ -307,17 +304,17 @@ describe('the service worker', () => {
     await sw.lifecycle('install')
     await sw.lifecycle('activate')
     // `dt-builds` is the kit's own note of which build installed when, not a cache of the site.
-    expect([...sw.stores.keys()].filter((name) => name !== 'dt-builds').sort()).toEqual([
+    expect([...sw.stores.keys()].filter(name => name !== 'dt-builds').sort()).toEqual([
       'dt-assets-v1',
       'dt-pages-v1',
-      'dt-shell-2',
+      'dt-shell-2'
     ])
     expect(sw.cached('dt-pages-v1')).toEqual(['/classes/bard/'])
     // Hashed files already held are not downloaded again.
-    expect(sw.fetched.filter((path) => path.startsWith('/_astro/'))).toEqual([])
+    expect(sw.fetched.filter(path => path.startsWith('/_astro/'))).toEqual([])
     sw.state.online = false
     expect(await ((await sw.request('/', { mode: 'navigate' })) as Response).text()).toBe(
-      'new home',
+      'new home'
     )
   })
 
@@ -330,8 +327,8 @@ describe('the service worker', () => {
         `${ORIGIN}/auth/session/`,
         `${ORIGIN}/domains/missing.png`,
         'https://cdn.discordapp.com/avatars/1/a.png',
-        42,
-      ],
+        42
+      ]
     })
     expect(sw.cached('dt-pages-v1')).toEqual(['/classes/bard/'])
     expect(sw.cached('dt-assets-v1')).toContain('/_astro/late.fff.js')

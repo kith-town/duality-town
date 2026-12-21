@@ -51,19 +51,19 @@ export default function QuickStart({ examples }: { examples: ExampleGroup[] }) {
             label="Class"
             value={pins.class}
             options={CLASSES}
-            onChange={(v) => pin('class', v)}
+            onChange={v => pin('class', v)}
           />
           <PinSelect
             label="Ancestry"
             value={pins.ancestry}
             options={ANCESTRIES}
-            onChange={(v) => pin('ancestry', v)}
+            onChange={v => pin('ancestry', v)}
           />
           <PinSelect
             label="Community"
             value={pins.community}
             options={COMMUNITIES}
-            onChange={(v) => pin('community', v)}
+            onChange={v => pin('community', v)}
           />
         </div>
         <Preview c={c} />
@@ -92,7 +92,7 @@ export default function QuickStart({ examples }: { examples: ExampleGroup[] }) {
           Written for this site. Each one is a copy of your own once you take it.
         </p>
         <ul className="roster-list quick-ready">
-          {READY_MADE.map((r) => {
+          {READY_MADE.map(r => {
             const x = readyMade('preview', r)
             return (
               <li key={r.key}>
@@ -103,7 +103,7 @@ export default function QuickStart({ examples }: { examples: ExampleGroup[] }) {
                       find.class(x.class)?.name,
                       find.subclass(x.subclass)?.name,
                       find.ancestry(x.ancestry)?.name,
-                      find.community(x.community)?.name,
+                      find.community(x.community)?.name
                     ]
                       .filter(Boolean)
                       .join(' · ')}
@@ -136,7 +136,7 @@ function PinSelect({
   label,
   value,
   options,
-  onChange,
+  onChange
 }: {
   label: string
   value: string | null | undefined
@@ -146,9 +146,9 @@ function PinSelect({
   return (
     <label className="quick-pin">
       <span className="stat-label">{label}</span>
-      <select value={value ?? ''} onChange={(e) => onChange(e.target.value)}>
+      <select value={value ?? ''} onChange={e => onChange(e.target.value)}>
         <option value="">Any</option>
-        {options.map((o) => (
+        {options.map(o => (
           <option key={o.slug} value={o.slug}>
             {o.name}
           </option>
@@ -166,22 +166,22 @@ function Preview({ c }: { c: Character }) {
   const traits = [...TRAITS].sort((a, b) => (c.traits[b] ?? 0) - (c.traits[a] ?? 0))
   const rows: [string, ReactNode][] = [
     ['Heritage', `${find.ancestry(c.ancestry)?.name} · ${find.community(c.community)?.name}`],
-    ['Traits', traits.map((t) => `${cap(t)} ${signed(c.traits[t])}`).join(', ')],
+    ['Traits', traits.map(t => `${cap(t)} ${signed(c.traits[t])}`).join(', ')],
     [
       'Gear',
       [
         ...weapons,
         find.armor(c.armor)?.name,
         c.potion ? POTIONS[c.potion] : null,
-        c.classItem !== null ? classItems(cls)[c.classItem] : null,
+        c.classItem !== null ? classItems(cls)[c.classItem] : null
       ]
         .filter(Boolean)
-        .join(', '),
+        .join(', ')
     ],
     [
       'Cards',
       <span className="quick-cards" key="cards">
-        {c.cards.map((slug) => {
+        {c.cards.map(slug => {
           const k = find.card(slug)
           return k ? (
             <span key={slug}>
@@ -189,9 +189,9 @@ function Preview({ c }: { c: Character }) {
             </span>
           ) : null
         })}
-      </span>,
+      </span>
     ],
-    ['Experiences', c.experiences.join(', ')],
+    ['Experiences', c.experiences.join(', ')]
   ]
   return (
     <div className="quick-preview" aria-live="polite">

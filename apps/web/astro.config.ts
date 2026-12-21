@@ -20,7 +20,7 @@ import { previews } from './src/og/previews'
 import { renderPreview } from './src/og/render'
 
 /** Unversioned reference pages (`/classes/bard/`) alias the versioned ones; only those go in the sitemap. */
-const ALIASES = [...Object.keys(COLLECTIONS), 'rules'].map((name) => `/${name}/*`)
+const ALIASES = [...Object.keys(COLLECTIONS), 'rules'].map(name => `/${name}/*`)
 
 export default defineConfig({
   site: GAME.site,
@@ -36,8 +36,8 @@ export default defineConfig({
   // kit's test database (bun:sqlite) and resvg's native binary, so leave them out.
   vite: {
     optimizeDeps: {
-      exclude: ['kithtown/worker/d1/testing', 'kithtown/astro/og', '@resvg/resvg-js'],
-    },
+      exclude: ['kithtown/worker/d1/testing', 'kithtown/astro/og', '@resvg/resvg-js']
+    }
   },
   integrations: [
     react(),
@@ -54,7 +54,7 @@ export default defineConfig({
       // needs no 'unsafe-inline'.
       csp: { hashInlineScripts: true },
       // The build must carry its 404 page (404.html), the file a miss is answered with.
-      refuse: { notFound: true },
-    }),
-  ],
+      refuse: { notFound: true }
+    })
+  ]
 })
