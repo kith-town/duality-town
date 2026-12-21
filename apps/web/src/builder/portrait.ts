@@ -156,6 +156,20 @@ export function portraitSrc(c: Pick<Character, 'id' | 'portrait'>): string | nul
 }
 
 /**
+ * A stored `data:` URL as a Blob. Decoded here, not fetched: the site's CSP (connect-src) lets
+ * `fetch` reach no `data:` URL.
+ */
+export function blobOf(dataUrl: string): Blob {
+  const comma = dataUrl.indexOf(',')
+  const head = dataUrl.slice(5, comma)
+  const body = dataUrl.slice(comma + 1)
+  const type = head.replace(/;base64$/, '')
+  if (!head.endsWith(';base64')) return new Blob([decodeURIComponent(body)], { type })
+  const bytes = Uint8Array.from(atob(body), (ch) => ch.charCodeAt(0))
+  return new Blob([bytes], { type })
+}
+
+/**
  * After a sign-in: upload every picture this browser holds for a character,
  * and answer the keys, so the caller swaps them in. One that fails stays local
  * and is tried again at the next sign-in.
@@ -167,7 +181,7 @@ export async function uploadLocal(list: Character[]): Promise<Map<string, Portra
     const data = readLocal(c.id)
     if (!data) continue
     try {
-      const blob = await (await fetch(data)).blob()
+      const blob = blobOf(data)
       done.set(c.id, { kind: 'upload', key: await upload(blob) })
       forgetLocal(c.id)
     } catch {
