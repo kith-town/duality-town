@@ -1,4 +1,5 @@
 ---
+import 'kithtown/ui/page.css'
 import '../styles/global.css'
 import RollsBy from '@randsum/ui/astro/rolls-by'
 import { EDITION } from 'daggerheart-reference'
@@ -114,64 +115,69 @@ const built = longDate(builtOn)
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="site-header">
-      <div class="inner">
-        <a class="lockup" href="/">
-          <img src="/logo.svg" alt="" width="28" height="28" />
-          <span>DUALITY<span class="tld">.TOWN</span></span>
-        </a>
-        <nav aria-label="Sections">
-          {sections.map(({ href, label, here }) => (
-            <a href={href} aria-current={current(href, here)}><span>{label}</span></a>
-          ))}
-        </nav>
-        <div class="header-search js-only"><Search client:idle /></div>
-        <Theme />
-        <SignIn />
-      </div>
-    </header>
-    <main id="main" tabindex="-1">
-      <slot />
-    </main>
-    {/* The kit's footer (st-footer): the site's links, the licence as its note,
-        and the stamps row: Rolls by RANDSUM (the dice roll on it), then the kit's
-        own Kith.town and JRVS.works. */}
-    <Footer class="site-footer" label="Site">
-      {footerLinks.map(({ href, label }) => (
-        <a href={href} aria-current={pathname === href ? 'page' : undefined}>{label}</a>
-      ))}
-      <InstallPrompt class="install-app" />
-      <div slot="note" class="legal">
-        <a class="footer-lockup" href="/">
-          <img src="/logo.svg" alt="" width="22" height="22" />
-          <span>DUALITY<span class="tld">.TOWN</span></span>
-        </a>
-        <p class="compat">
-          Daggerheart™ Compatible. An unofficial rules reference built on the Daggerheart System Reference
-          Document 2.0.<span class="dpcgl-link"
-            >{' '}<a href="/license/">Used under the DPCGL</a>.</span
-          >
-        </p>
-        {/* `dpcgl`, never `notice`: the Builder's stylesheet draws `.notice` as a gold
-            callout, which once gave its pages a second footer. */}
-        <p class="dpcgl">
-          This product includes materials from the Daggerheart System Reference Document 2.0, © Critical
-          Role, LLC. under the terms of the Darrington Press Community Gaming (DPCGL) License. More
-          information can be found at <a href="https://www.daggerheart.com">https://www.daggerheart.com</a>.
-          There are no previous modifications by others.
-        </p>
-        <p class="dpcgl">
-          Duality.town is an independent fan project. It is not endorsed or sponsored by, or associated
-          with, Darrington Press or Critical Role.
-        </p>
-        <p class="versions">
-          <a href="/changelog/">{EDITION.book} of {srdDate}, with the official errata</a>
-          <span aria-hidden="true"> · </span>
-          Site updated <time datetime={builtOn.toISOString().slice(0, 10)}>{built}</time>
-        </p>
-      </div>
-      <RollsBy slot="stamps" />
-    </Footer>
+    {/* The kit's page shell (st-page) around the site's own parts: a short page
+        fills the screen with the footer at its foot, in the flow. Its layout is
+        kithtown/ui/page.css, so it needs no script. */}
+    <st-page native>
+      <header class="site-header">
+        <div class="inner">
+          <a class="lockup" href="/">
+            <img src="/logo.svg" alt="" width="28" height="28" />
+            <span>DUALITY<span class="tld">.TOWN</span></span>
+          </a>
+          <nav aria-label="Sections">
+            {sections.map(({ href, label, here }) => (
+              <a href={href} aria-current={current(href, here)}><span>{label}</span></a>
+            ))}
+          </nav>
+          <div class="header-search js-only"><Search client:idle /></div>
+          <Theme />
+          <SignIn />
+        </div>
+      </header>
+      <main id="main" tabindex="-1">
+        <slot />
+      </main>
+      {/* The kit's footer (st-footer): the site's links, the licence as its note,
+          and the stamps row: Rolls by RANDSUM (the dice roll on it), then the kit's
+          own Kith.town and JRVS.works. */}
+      <Footer class="site-footer" label="Site">
+        {footerLinks.map(({ href, label }) => (
+          <a href={href} aria-current={pathname === href ? 'page' : undefined}>{label}</a>
+        ))}
+        <InstallPrompt class="install-app" />
+        <div slot="note" class="legal">
+          <a class="footer-lockup" href="/">
+            <img src="/logo.svg" alt="" width="22" height="22" />
+            <span>DUALITY<span class="tld">.TOWN</span></span>
+          </a>
+          <p class="compat">
+            Daggerheart™ Compatible. An unofficial rules reference built on the Daggerheart System Reference
+            Document 2.0.<span class="dpcgl-link"
+              >{' '}<a href="/license/">Used under the DPCGL</a>.</span
+            >
+          </p>
+          {/* `dpcgl`, never `notice`: the Builder's stylesheet draws `.notice` as a gold
+              callout, which once gave its pages a second footer. */}
+          <p class="dpcgl">
+            This product includes materials from the Daggerheart System Reference Document 2.0, © Critical
+            Role, LLC. under the terms of the Darrington Press Community Gaming (DPCGL) License. More
+            information can be found at <a href="https://www.daggerheart.com">https://www.daggerheart.com</a>.
+            There are no previous modifications by others.
+          </p>
+          <p class="dpcgl">
+            Duality.town is an independent fan project. It is not endorsed or sponsored by, or associated
+            with, Darrington Press or Critical Role.
+          </p>
+          <p class="versions">
+            <a href="/changelog/">{EDITION.book} of {srdDate}, with the official errata</a>
+            <span aria-hidden="true"> · </span>
+            Site updated <time datetime={builtOn.toISOString().slice(0, 10)}>{built}</time>
+          </p>
+        </div>
+        <RollsBy slot="stamps" />
+      </Footer>
+    </st-page>
     <script>
       import { initBrowserObservability } from '../lib/observability'
       import { startMasonry } from '../lib/masonry'
@@ -187,15 +193,7 @@ const built = longDate(builtOn)
 </html>
 
 <style>
-  /* Sticky footer: main grows so a short page still puts the footer at the bottom. */
-  body {
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-    min-height: 100dvh;
-  }
   main {
-    flex: 1 0 auto;
     width: 100%;
   }
   /* Focus lands here from the skip link; the page itself needs no ring. */
@@ -528,10 +526,6 @@ const built = longDate(builtOn)
 
   /* Print: the page without its chrome; the licence text stays, as plain ink. */
   @media print {
-    body {
-      display: block;
-      min-height: 0;
-    }
     .skip,
     .site-header,
     :global(st-footer.site-footer)::part(links),

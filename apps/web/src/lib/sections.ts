@@ -89,6 +89,8 @@ export function startSections() {
   const status = document.createElement('p')
   status.className = 'sr-only'
   status.setAttribute('role', 'status')
+  // At the page's top, not after its end, where it would lengthen the page.
+  status.style.top = '0'
   document.body.appendChild(status)
   addPermalinks(body, status)
   const toc = document.querySelector<HTMLDetailsElement>('.toc-box')
