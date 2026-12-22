@@ -12,9 +12,9 @@ describe('the moments post', () => {
     expect(Object.keys(post ?? {}).sort()).toEqual(['components', 'flags'])
   })
 
-  test('the stop sign says the game is paused, never who paused it', () => {
+  test('the X Card says the game is paused, never who paused it', () => {
     const post = design.stop?.({ channelId: '1' })
-    expect(JSON.stringify(post?.components)).toContain('Stop sign: the game is paused')
+    expect(JSON.stringify(post?.components)).toContain('X Card: the game is paused')
     expect(Object.keys(post ?? {}).sort()).toEqual(['components', 'flags'])
   })
 
