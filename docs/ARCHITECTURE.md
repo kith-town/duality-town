@@ -283,7 +283,7 @@ Only the layout follows the paper sheet: its art, frames and trade dress are Pro
   | `duality.town`     | `www.duality.town`                           | 301 to `https://duality.town` + path, query |
   | `daggerheart.town` | `daggerheart.town` or `www.daggerheart.town` | 301 to `https://duality.town` + path, query |
 
-- Deploys run from GitHub Actions with the shared Deploy from jrvs-works/ci, once CI (Test, Audit
+- Deploys run from GitHub Actions with the shared Deploy from alxjrvs/ci, once CI (Test, Audit
   and Review) is green on `main`: `bun tools/workers-builds.ts build`, then `deploy` (D1
   migrations, then `wrangler deploy`), and the bot's `deploy-bot`. See [ops/deploys.md](ops/deploys.md), and [ops/undo.md](ops/undo.md) for the way back.
 

@@ -1,7 +1,7 @@
 # Deploys
 
 duality.town and its Discord bot deploy from GitHub Actions with the shared
-Deploy from [jrvs-works/ci](https://github.com/jrvs-works/ci), as every
+Deploy from [alxjrvs/ci](https://github.com/alxjrvs/ci), as every
 JRVS.works site does: [`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml)
 runs once CI (Test, Audit and Review) is green on `main`, and only for `main`'s
 head. A red CI deploys nothing. To redeploy, re-run the last green Deploy run.
