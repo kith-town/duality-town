@@ -2,15 +2,19 @@
  * The arithmetic under the derived sheet: a number kept with the parts it was
  * added up from, dice notation, and the flat bonuses gear and features state.
  */
+
 import { TRAITS, type Trait } from './character'
 import type { Weapon } from './data'
+import { GEAR_MOD } from './gearText'
 
 export type Part = { label: string; value: number }
 export type Stat = { value: number; parts: Part[] }
 
-export function stat(parts: Part[], max = Number.POSITIVE_INFINITY): Stat {
+/** A number and what makes it up. One with a `max` counts slots, so it is never below 0. */
+export function stat(parts: Part[], max?: number): Stat {
   const kept = parts.filter((p, i) => i === 0 || p.value !== 0)
-  return { value: Math.min(max, sum(kept)), parts: kept }
+  const value = sum(kept)
+  return { value: max === undefined ? value : Math.max(0, Math.min(max, value)), parts: kept }
 }
 const sum = (parts: Part[]) => parts.reduce((n, p) => n + p.value, 0)
 
@@ -53,8 +57,6 @@ const TARGETS: Record<string, Target> = {
   Presence: 'presence',
   Knowledge: 'knowledge'
 }
-const GEAR_MOD =
-  /([+−-])(\d+) (?:to )?(?:your )?(all character traits and Evasion|Evasion|Armor Score|damage thresholds|Severe damage threshold|attack rolls|Agility|Strength|Finesse|Instinct|Presence|Knowledge)\b/g
 
 /** The flat bonuses a weapon or armor feature states, such as "+2 to Armor Score; −1 to Evasion". */
 export function gearMods(
@@ -143,6 +145,6 @@ export function sheetWeapon(w: Weapon | undefined, proficiency: number): SheetWe
       .filter(m => m.target === 'attack')
       .reduce((n, m) => n + m.value, 0),
     notes: [],
-    page: w.source.page
+    page: w.source.page || undefined
   }
 }

@@ -1,5 +1,6 @@
 /** What the bot reads off a sheet: a named Experience, and the Hit Points damage marks. */
 import type { Derived, Play } from '../../web/src/builder/character'
+import type { SheetWeapon } from '../../web/src/builder/stats'
 
 /** The character's Experiences, as autocomplete lists them. */
 export function experiencesOf(d: Derived) {
@@ -41,3 +42,9 @@ export function lastMarks(
       : [])
   ]
 }
+
+/** The kind of damage a weapon deals, as short as its roll has room for. */
+export const kindOf = (w: SheetWeapon, training: number) =>
+  w.magic
+    ? `phy (${training} less if you deal magic)`
+    : w.type.replace('physical', 'phy').replace('magic', 'mag')

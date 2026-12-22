@@ -1,6 +1,7 @@
 /** The trait modifiers of a new character: the spread the site suggests, and what is left to assign. */
 import { type Character, TRAIT_POOL, TRAITS, type Trait } from './character'
 import { find, type Subclass, type Weapon } from './data'
+import { weaponOf } from './homebrew'
 
 /** A spread of the pool for this build, with what each trait's place rests on. */
 export type TraitSuggestion = {
@@ -56,8 +57,8 @@ export function suggestTraits(c: Character): TraitSuggestion {
     )
   const weaponTrait = (w: Weapon | undefined) =>
     w?.trait === 'spellcast' ? (shared ? casts[0]?.spellcastTrait : undefined) : w?.trait
-  const primary = find.weapon(c.primary)
-  const secondary = find.weapon(c.secondary)
+  const primary = weaponOf(c, c.primary)
+  const secondary = weaponOf(c, c.secondary)
   add(weaponTrait(primary), 4, primary?.name ?? '')
   add(weaponTrait(secondary), 1.5, secondary?.name ?? '')
   const first = find.ancestry(c.ancestry)

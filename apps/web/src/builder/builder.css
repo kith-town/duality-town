@@ -3269,6 +3269,48 @@ dialog.beast-pick {
   font-size: 0.82rem;
   font-weight: 500;
 }
+/* Homebrew gear, above the lists on the Builder's gear pages. */
+.own-gear {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: start;
+  margin: 0.6rem 0;
+}
+.own-gear > .companion-form {
+  width: 100%;
+  margin: 0;
+}
+.own-gear ul {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.own-gear li,
+.own-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+}
+.own-gear .companion-form label {
+  align-content: end;
+}
+.companion-form .own-text {
+  grid-column: 1 / -1;
+}
+.own-text textarea {
+  padding: 0.3rem 0.4rem;
+  border: 1.5px solid var(--plum-tint);
+  border-radius: 5px;
+  background: var(--paper-raised);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
 .training ul {
   display: grid;
   gap: 0.3rem;

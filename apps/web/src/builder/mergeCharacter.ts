@@ -1,6 +1,7 @@
 import { merge3 } from '../lib/merge3'
 import { mergeText } from '../lib/mergeText'
 import { type Character, clampPlay } from './character'
+import { mergeOwn } from './homebrew'
 import { mergeHands } from './mergeHands'
 import { countersWith } from './selfCare'
 import { OWN_SESSIONS } from './sessions'
@@ -83,7 +84,7 @@ export function mergeCharacter(base: Character, later: Character, earlier: Chara
       c = { ...c, play: { ...c.play, prayer } }
     }
   }
-  return clampPlay(c)
+  return clampPlay(mergeOwn(base, later, earlier, c))
 }
 
 /** The dice with others taken out, or null when those were not all among them. */

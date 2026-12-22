@@ -17,13 +17,15 @@ import {
   useRef,
   useState
 } from 'react'
+import { ArmorCard } from './ArmorCard'
 import {
   BASE_STRESS,
   type Character,
-  classItems,
+  clampPlay,
   type Derived,
   derive,
   hasCombatTraining,
+  type Play,
   POTIONS,
   type Potion,
   progress,
@@ -51,6 +53,7 @@ import {
   CLASSES,
   type Class,
   COMMUNITIES,
+  classItems,
   DOMAIN_CARDS,
   DOMAIN_GLOSS,
   find,
@@ -62,7 +65,9 @@ import {
 } from './data'
 import { WeaponSlot } from './Gear'
 import { handsFull, setPrimary } from './hands'
+import { armorOf, isOwn, ownArmor, ownBack, ownWeapons, weaponOf } from './homebrew'
 import { Calc, cap, DomainIcon, HandCard, Mark, Md, PlayCard, working } from './marks'
+import { type Draft, OwnGear } from './OwnGear'
 import { Features } from './SheetCards'
 import { Looks } from './StoryCards'
 import { type Stat, sheetWeapon, signed } from './stats'
@@ -162,13 +167,13 @@ function pageDone(page: Page, c: Character): boolean {
       // Optional: its mark fills once one is taken.
       return !!find.transformation(c.transformation)
     case 'primary':
-      return !!find.weapon(c.primary) || (c.primary === UNARMED && cls?.slug === 'brawler')
+      return !!weaponOf(c, c.primary) || (c.primary === UNARMED && cls?.slug === 'brawler')
     case 'secondary':
       // Optional: its mark fills once a weapon is in the off hand.
-      return !!find.weapon(c.secondary)
+      return !!weaponOf(c, c.secondary)
     case 'armor':
       return (
-        (!!find.armor(c.armor) || c.armor === UNARMORED) &&
+        (!!armorOf(c, c.armor) || c.armor === UNARMORED) &&
         c.potion !== null &&
         c.classItem !== null
       )
@@ -303,13 +308,19 @@ type FrameCtx = {
   say: (text: string) => void
   act: (
     change: (c: Character) => Character,
-    say: (before: Character, after: Character) => string | null
+    say?: (before: Character, after: Character) => string | null,
+    /** Fields an Undo leaves as the change made them. */
+    keep?: (keyof Character)[]
   ) => void
 }
 const Frame = createContext<FrameCtx | null>(null)
 
+/** The fields of the first that are not the same in the second. */
+const differing = (was: Record<string, unknown>, now: Record<string, unknown>) =>
+  Object.keys(was).filter(k => JSON.stringify(was[k]) !== JSON.stringify(now[k]))
+
 /** A line over the page: what a change cost, with the fields to put back. */
-type Notice = { text: string; undo?: Partial<Character> }
+type Notice = { text: string; undo?: Partial<Character>; play?: Partial<Play>; made?: Character }
 
 type Inspect = {
   /** "Class", "Ancestry": the kind of thing shown. */
@@ -703,14 +714,19 @@ function CellPick({
 }
 
 /** A feature in a cell: its name, then its rule. */
-function Rule({ f }: { f: { name: string; text: string } | null | undefined }) {
+function Rule({
+  f,
+  plain
+}: {
+  f: { name: string; text: string } | null | undefined
+  /** Text a player wrote: shown as it is, never as Markdown. */
+  plain?: boolean
+}) {
   if (!f) return null
   return (
     <span className="mx-text">
       <b>{f.name}.</b>{' '}
-      <span className="mx-rule">
-        <Md inline text={flat(f.text)} />
-      </span>
+      <span className="mx-rule">{plain ? flat(f.text) : <Md inline text={flat(f.text)} />}</span>
     </span>
   )
 }
@@ -822,25 +838,38 @@ export default function Builder({
     moved,
     dense,
     setDense,
-    act: (change, say) => {
+    act: (change, say, keep = []) => {
       let before: Character | undefined
       let after: Character | undefined
       updateCharacter(c.id, x => {
         before = x
-        after = change(x)
+        const next = change(x)
+        // The marks as they will be saved, so an Undo has any that no longer fit.
+        after = next === x ? x : clampPlay(next)
         return after
       })
       if (!before || !after || before === after) return
       const was = before as unknown as Record<string, unknown>
       const now = after as unknown as Record<string, unknown>
-      const changed = Object.keys(was).filter(k => k !== 'updatedAt' && was[k] !== now[k])
-      const text = say(before, after)
+      const changed = differing(was, now).filter(k => k !== 'updatedAt')
+      const text = say?.(before, after)
       if (text) {
         // Undo puts back only what this change touched, so later edits elsewhere stand.
-        setToast({ text, undo: Object.fromEntries(changed.map(k => [k, was[k]])) })
+        const back = changed.filter(k => k !== 'play' && !keep.includes(k as keyof Character))
+        const played = before.play as unknown as Record<string, unknown>
+        const marks = differing(played, after.play as unknown as Record<string, unknown>)
+        setToast({
+          text,
+          undo: Object.fromEntries(back.map(k => [k, was[k]])),
+          play: Object.fromEntries(marks.map(k => [k, played[k]])),
+          made: after
+        })
       } else {
         // A newer change to the same fields makes the old way back wrong.
-        setToast(t => (t?.undo && changed.some(k => k in (t.undo ?? {})) ? null : t))
+        // The two hands are one choice: a primary put back could take both.
+        const hands = changed.some(k => k === 'primary' || k === 'secondary')
+        const touched = hands ? [...changed, 'primary', 'secondary'] : changed
+        setToast(t => (t?.undo && touched.some(k => k in (t.undo ?? {})) ? null : t))
       }
     },
     say: text => setToast({ text })
@@ -910,8 +939,13 @@ export default function Builder({
                   type="button"
                   className="mini"
                   onClick={() => {
-                    const fields = toast.undo
-                    updateCharacter(c.id, x => ({ ...x, ...fields }))
+                    const { undo, play, made } = toast
+                    updateCharacter(c.id, x => ({
+                      ...x,
+                      ...undo,
+                      ...ownBack(x, undo, made),
+                      play: { ...x.play, ...play }
+                    }))
                     setToast(null)
                   }}
                 >
@@ -1869,7 +1903,7 @@ const HAND_FACETS = [
 /** `secondary` when the off hand is left empty on purpose. */
 const NONE = 'none'
 
-function WeaponStep({ c, d, set, slot }: StepProps & { slot: 'primary' | 'secondary' }) {
+function WeaponStep({ c, d, slot }: StepProps & { slot: 'primary' | 'secondary' }) {
   const f = useContext(Frame)
   const pk = usePeek()
   const [trait, setTraitFilter] = useState<Trait | null>(null)
@@ -1878,6 +1912,7 @@ function WeaponStep({ c, d, set, slot }: StepProps & { slot: 'primary' | 'second
   const primary = slot === 'primary'
   const held = primary ? c.primary : c.secondary
   const closed = !primary && noOffhand(c)
+  const own = useState<Draft | null>(null)
   const brawler = primary && d.cls?.slug === 'brawler'
   const pick = (slug: string | null) =>
     primary
@@ -1885,19 +1920,20 @@ function WeaponStep({ c, d, set, slot }: StepProps & { slot: 'primary' | 'second
           x => (x.primary === slug ? x : setPrimary(x, slug)),
           (before, after) =>
             before.secondary && !after.secondary
-              ? `${find.weapon(before.secondary)?.name} put away: your primary now takes both hands.`
+              ? `${weaponOf(before, before.secondary)?.name} put away: your primary now takes both hands.`
               : null
         )
-      : set(x => (x.secondary === slug ? x : { ...x, secondary: slug }))
+      : f?.act(x => (x.secondary === slug ? x : { ...x, secondary: slug }))
   const modOf = (w: Weapon) => {
     const t = TRAITS.find(x => x === w.trait) ?? (w.trait === 'spellcast' ? d.spellcastTrait : null)
     return t ? d.traits[t] : null
   }
-  const weapons = WEAPONS.filter(
+  const weapons = [...ownWeapons(c), ...WEAPONS].filter(
     w =>
       w.tier <= d.tier &&
       w.slot === slot &&
       (w.slug === held ||
+        isOwn(w.slug) ||
         ((!trait || w.trait === trait) &&
           (!type || w.damage.type.includes(type)) &&
           (!hands || w.burden === hands)))
@@ -1934,7 +1970,7 @@ function WeaponStep({ c, d, set, slot }: StepProps & { slot: 'primary' | 'second
         <>
           {w.damage.dice} <span className="muted">{TYPE_ABBR[w.damage.type]}</span>
         </>,
-        <Rule f={w.feature} />
+        <Rule f={w.feature} plain={isOwn(w.slug)} />
       ]
     }
   })
@@ -1964,7 +2000,7 @@ function WeaponStep({ c, d, set, slot }: StepProps & { slot: 'primary' | 'second
       onPick: () => pick(null),
       cells: ['Nothing', '', '', '', <span className="mx-text">Leave your off hand free.</span>]
     })
-  const shownW = find.weapon(pk.peek)
+  const shownW = weaponOf(c, pk.peek)
   const shownUnarmed = pk.peek === UNARMED
   // Read as it would be equipped, so its numbers are the sheet's.
   const sw = derive({ ...c, [slot]: pk.peek })[slot] ?? sheetWeapon(shownW, d.proficiency)
@@ -1973,7 +2009,7 @@ function WeaponStep({ c, d, set, slot }: StepProps & { slot: 'primary' | 'second
   const { sug, apply } = useSuggested(c)
   // The trait the weapon being read attacks with, when the suggested spread would raise it.
   // It shows before Select as after, so selecting never pushes the card's foot down.
-  const readW = shownW ?? find.weapon(held)
+  const readW = shownW ?? weaponOf(c, held)
   const heldTrait = TRAITS.find(
     t => t === (readW?.trait === 'spellcast' ? d.spellcastTrait : readW?.trait)
   )
@@ -2031,6 +2067,7 @@ function WeaponStep({ c, d, set, slot }: StepProps & { slot: 'primary' | 'second
         ) : null
       }}
     >
+      <OwnGear kind="weapons" slot={slot} c={c} tier={d.tier} act={f?.act} own={own} />
       <Matrix
         label={primary ? 'Primary weapons' : 'Secondary weapons'}
         name={
@@ -2076,23 +2113,24 @@ function ArmorStep({ c, d, set }: StepProps) {
   const f = useContext(Frame)
   const pk = usePeek()
   const items = classItems(d.cls)
-  const armors = ARMOR.filter(a => a.tier <= d.tier)
+  const own = useState<Draft | null>(null)
+  const armors = [...ownArmor(c), ...ARMOR].filter(a => a.tier <= d.tier)
   // The numbers each set would give this character, features and bonuses included.
   const worn = (slug: string) => derive({ ...c, armor: slug })
   const rows: Row[] = [...armors.map(a => a.slug), UNARMORED].map(slug => {
-    const a = find.armor(slug)
+    const a = armorOf(c, slug)
     const w = worn(slug)
     return {
       id: slug,
       label: a?.name ?? 'Unarmored',
       state: c.armor === slug ? ('on' as const) : undefined,
-      onPick: () => set(x => ({ ...x, armor: slug })),
+      onPick: () => f?.act(x => ({ ...x, armor: slug })),
       cells: [
         a?.name ?? 'Unarmored',
         `${w.major.value} / ${w.severe.value}`,
         w.armorScore.value,
         a ? (
-          <Rule f={a.feature} />
+          <Rule f={a.feature} plain={isOwn(a.slug)} />
         ) : (
           <span className="mx-text">Major is your level, Severe is twice your level.</span>
         )
@@ -2114,9 +2152,9 @@ function ArmorStep({ c, d, set }: StepProps) {
     cells: [item]
   }))
   // Only armor has more to say than its row: other rows leave the pane on the armor.
-  const peeked = pk.peek === UNARMORED || find.armor(pk.peek) ? pk.peek : null
+  const peeked = pk.peek === UNARMORED || armorOf(c, pk.peek) ? pk.peek : null
   const slug = peeked
-  const shown: Armor | undefined = find.armor(slug)
+  const shown: Armor | undefined = armorOf(c, slug)
   const chosen = !!slug && slug === c.armor
   const w = slug ? worn(slug) : null
   return (
@@ -2133,85 +2171,13 @@ function ArmorStep({ c, d, set }: StepProps) {
           w && slug && !chosen
             ? {
                 label: 'Select',
-                run: () => set(x => ({ ...x, armor: slug }))
+                run: () => f?.act(x => ({ ...x, armor: slug }))
               }
             : undefined,
-        body: w ? (
-          <PlayCard
-            className="item"
-            color="var(--kind-armor)"
-            glyph="armor"
-            banner={shown ? { label: 'Tier', value: shown.tier } : undefined}
-            name={shown?.name ?? 'Unarmored'}
-            href={shown ? `/armor/${shown.slug}/` : undefined}
-            type={
-              shown
-                ? `Armor · Base ${shown.thresholds.major} / ${shown.thresholds.severe}`
-                : 'No armor'
-            }
-            badge={
-              shown ? (
-                <>
-                  {shown.baseScore}
-                  <Mark kind="armor" on />
-                </>
-              ) : undefined
-            }
-            badgeTitle="Base Armor Score"
-            page={shown?.source.page}
-            note={
-              <p className="wz-prose">
-                The numbers at the top are yours with this armor on. Damage at or above <b>Major</b>{' '}
-                marks 2 Hit Points; at or above <b>Severe</b>, 3; below Major, 1. Your{' '}
-                <b>Armor Score</b> is how many Armor Slots you have: mark one to take 1 fewer.
-              </p>
-            }
-            foot={<Chooser />}
-          >
-            <dl className="wz-sets">
-              {(
-                [
-                  ['Major', w.major],
-                  ['Severe', w.severe],
-                  ['Armor Score', w.armorScore],
-                  ['Evasion', w.evasion]
-                ] as [string, Stat | null][]
-              ).map(([k, stat]) => (
-                <div key={k}>
-                  <dt>{k}</dt>
-                  <dd>
-                    <Calc lines={working(stat)} total={stat?.value}>
-                      {stat?.value ?? '–'}
-                    </Calc>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            {shown ? (
-              <>
-                <p className="item-line">
-                  Base thresholds{' '}
-                  <b>
-                    {shown.thresholds.major} / {shown.thresholds.severe}
-                  </b>
-                  , plus your level ({d.level}). Base Armor Score <b>{shown.baseScore}</b>.
-                </p>
-                {shown.feature && (
-                  <div className="feat">
-                    <b>{shown.feature.name}.</b> {shown.feature.text}
-                  </div>
-                )}
-              </>
-            ) : (
-              <p className="item-line">
-                Unarmored, your Major threshold is your level and your Severe threshold is twice
-                your level.
-              </p>
-            )}
-          </PlayCard>
-        ) : null
+        body: w ? <ArmorCard shown={shown} w={w} level={d.level} foot={<Chooser />} /> : null
       }}
     >
+      <OwnGear kind="armor" c={c} tier={d.tier} act={f?.act} own={own} />
       <Matrix
         label="Armor"
         name="Armor"

@@ -2,7 +2,6 @@ import { describe, expect, test } from 'bun:test'
 import {
   type Character,
   clampPlay,
-  classItems,
   derive,
   item,
   type LevelUp,
@@ -20,7 +19,7 @@ import {
   UNARMORED,
   upgrade
 } from '../character'
-import { DOMAIN_CARDS, find, WEAPONS } from '../data'
+import { classItems, DOMAIN_CARDS, find, WEAPONS } from '../data'
 import { setPrimary } from '../hands'
 import {
   advancementOptions,

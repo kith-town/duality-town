@@ -13,12 +13,14 @@ import {
   type Armor,
   type Class,
   type Community,
+  classItems,
   type DomainCard,
   find,
   type Subclass,
   type Transformation
 } from './data'
 import { handsFull } from './hands'
+import { armorOf, type Homebrew, isOwn, weaponOf } from './homebrew'
 import { cleanProjects, type Project } from './projects'
 import { countersWith, type DeathMove, deathKept, withLostSlots } from './selfCare'
 import { type ActiveStance, activeStance, FIRST_STANCES, levelsSince, stanceLost } from './stances'
@@ -287,6 +289,8 @@ export type Character = {
   /** Up to two more weapons in the inventory (`hands.ts`). */
   carried?: string[]
   armor: string | null
+  /** Weapons and armor of the table's own (`homebrew.ts`). */
+  homebrew?: Homebrew
   potion: Potion | null
   /** Which of the class's two items, 0 or 1. */
   classItem: number | null
@@ -529,14 +533,6 @@ export function toggleCard(c: Character, slug: string): Character {
   return { ...c, cards: [...c.cards, slug].slice(-startCards(c)) }
 }
 
-/** The two class items, from the SRD's "A or B" line. */
-export function classItems(cls: Class | undefined): string[] {
-  if (!cls) return []
-  const parts = cls.classItems.split(' or ')
-  if (parts.length !== 2) return [cls.classItems]
-  return parts.map(p => p.charAt(0).toUpperCase() + p.slice(1))
-}
-
 /* ---- Derived sheet ---- */
 
 export type Derived = {
@@ -716,11 +712,11 @@ export function derive(c: Character): Derived {
   const markedTraits = advs
     .filter(a => a.kind === 'traits' && tierOf(a.level) === tier)
     .flatMap(a => a.traits ?? [])
-  const armor = find.armor(c.armor)
+  const armor = armorOf(c, c.armor)
   const unarmored = !armor
   const unarmed = c.primary === UNARMED && cls?.slug === 'brawler'
-  const primaryW = find.weapon(c.primary)
-  const secondaryW = handsFull(c) ? undefined : find.weapon(c.secondary)
+  const primaryW = weaponOf(c, c.primary)
+  const secondaryW = handsFull(c) ? undefined : weaponOf(c, c.secondary)
   const cards = ownedCards(c, c.levels)
     .map(s => find.card(s ?? null))
     .filter((x): x is DomainCard => !!x)
@@ -833,7 +829,7 @@ export function derive(c: Character): Derived {
         ? { label: 'Bare Bones', value: BARE_BONES[tier - 1]?.[key] ?? 0 }
         : { label: 'Unarmored', value: key === 'major' ? 0 : level }
     const shell = ancestryFeatures.some(f => f.name === 'Shell')
-    const enchanted = armor?.feature?.name === 'Enchanted'
+    const enchanted = armor?.feature?.name === 'Enchanted' && !isOwn(armor.slug)
     return stat([
       base,
       { label: 'level', value: level },
@@ -1028,8 +1024,8 @@ export function progress(c: Character): Record<Step, boolean> {
     heritage: !!find.ancestry(c.ancestry) && !!find.community(c.community),
     traits: traitsLeft(c).length === 0,
     gear:
-      (!!find.weapon(c.primary) || (c.primary === UNARMED && cls?.slug === 'brawler')) &&
-      (!!find.armor(c.armor) || c.armor === UNARMORED) &&
+      (!!weaponOf(c, c.primary) || (c.primary === UNARMED && cls?.slug === 'brawler')) &&
+      (!!armorOf(c, c.armor) || c.armor === UNARMORED) &&
       c.potion !== null &&
       c.classItem !== null,
     experiences: c.experiences.every(e => e.trim() !== ''),
@@ -1058,7 +1054,7 @@ export function clampPlay(c: Character): Character {
     vault: overflow.length ? [...c.play.vault, ...overflow] : c.play.vault,
     hp: Math.min(c.play.hp, d.hp?.value ?? 0),
     stress: Math.min(c.play.stress, d.stress.value),
-    armor: Math.min(c.play.armor, d.armorScore.value),
+    armor: Math.max(0, Math.min(c.play.armor, d.armorScore.value)),
     hope: Math.min(c.play.hope, d.hopeMax),
     companionStress: Math.max(
       0,

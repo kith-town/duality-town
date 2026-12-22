@@ -65,7 +65,8 @@ PLAN.md's Phase 4, built the way salvageunion.io builds its Game rooms (SU-SRD A
 ## Licence
 
 Play inside a private group is not Sharing (DPCGL §1.8). Nothing here publishes content; the room
-carries only SRD-derived characters the players made.
+carries only the players' characters: SRD-derived, with any homebrew gear the player wrote for that
+group. A sheet read by its public address shows that gear's numbers, not its name or rules text.
 
 ## Not done
 
