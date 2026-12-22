@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import type { Seat } from '../../table/protocol'
 import { type Character, derive, type LevelUp, newCharacter } from '../character'
-import { helpersFor } from '../Dice'
+import { helpersFor } from '../helpers'
 import {
   type Ally,
   borrowable,

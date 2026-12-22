@@ -1118,6 +1118,29 @@ table.pick tr.on {
 .notice.last-hp a {
   color: var(--gold);
 }
+.notice.last-mark {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+  margin: 0;
+}
+.death-moves {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+.last-hp .mini:hover:not(:disabled) {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+.death-moves input {
+  width: 3.2rem;
+}
+.death-came {
+  flex-basis: 100%;
+}
 /* Hit Points, Stress and Armor Slots: one section each, name at the left, marks at the right. */
 .conditions {
   display: flex;
@@ -2711,6 +2734,10 @@ table.pick.armor th:nth-child(4) {
   color: var(--ink);
   font-weight: 600;
 }
+.last-hp .dice-told {
+  flex-basis: 100%;
+  color: inherit;
+}
 .dice-changes {
   margin: 0;
   padding-left: 1.1rem;
@@ -2730,6 +2757,31 @@ table.pick.armor th:nth-child(4) {
   display: block;
   font-size: 0.72rem;
   color: var(--ink-muted);
+}
+.dice-other summary,
+.rest-cards summary {
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.dice-pool,
+.rest-hand {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0.4rem 0;
+}
+.swap-out {
+  max-width: 100%;
+  font-size: 0.76rem;
+}
+.set-aside {
+  margin: 0.6rem 0;
+  padding: 0;
+  border: 0;
+}
+.set-aside legend {
+  font-weight: 700;
 }
 .dice-log {
   border-top: 1px solid var(--rule);
@@ -3599,6 +3651,7 @@ dialog.beast-pick {
 }
 .sheet.readonly
   :is(
+    .swap-out,
     .mini,
     .x,
     .strip-btn,

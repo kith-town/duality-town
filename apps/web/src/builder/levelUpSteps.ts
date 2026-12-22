@@ -29,7 +29,10 @@ export function restoreDraft(key: string): Draft {
       return {
         advancements: saved.advancements.filter((a: unknown) => a && typeof a === 'object'),
         card: typeof saved.card === 'string' ? saved.card : null,
-        ...(typeof saved.experience === 'string' ? { experience: saved.experience } : {})
+        ...(typeof saved.experience === 'string' ? { experience: saved.experience } : {}),
+        ...(Array.isArray(saved.aside)
+          ? { aside: saved.aside.filter((s: unknown) => typeof s === 'string') }
+          : {})
       }
   } catch {
     // A draft that cannot be read is a draft that was never made.

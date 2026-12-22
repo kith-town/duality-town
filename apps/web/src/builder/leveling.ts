@@ -29,6 +29,7 @@ import {
   tierOf
 } from './character'
 import { DOMAIN_CARDS, type DomainCard, find } from './data'
+import { ownSlots } from './selfCare'
 
 export function emptyLevelUp(): LevelUp {
   return { advancements: [], card: null }
@@ -58,8 +59,32 @@ function owned(c: Character, draft: LevelUp): string[] {
 
 /** The character as it would be if the draft were confirmed as it stands. */
 export function previewLevelUp(c: Character, draft: LevelUp): Character {
-  return { ...c, levels: [...c.levels, draft] }
+  return {
+    ...c,
+    levels: [...c.levels, draft],
+    play: { ...c.play, vault: vaultAfter(c, draft.exchange) }
+  }
 }
+
+/**
+ * The character after this level, its loadout settled: past the limit the newest
+ * cards go to the vault, unless another was set aside for them.
+ */
+export function levelHand(c: Character, draft: LevelUp) {
+  const next = previewLevelUp(c, draft)
+  const { loadout, loadoutMax } = derive(next)
+  const hand = loadout.slice(0, loadoutMax)
+  const over = loadout.slice(loadoutMax)
+  const down = (draft.aside ?? []).filter(s => hand.some(k => k.slug === s)).slice(0, over.length)
+  const vault = [...next.play.vault, ...down, ...over.slice(down.length).map(k => k.slug)]
+  return { after: derive({ ...next, play: { ...next.play, vault } }), hand, over, down }
+}
+
+/** An exchanged card's replacement sits where it did: in the vault if that one was. */
+const vaultAfter = (c: Character, swap: LevelUp['exchange']): string[] =>
+  swap?.out && swap.in
+    ? c.play.vault.map(s => (s === swap.out ? (swap.in as string) : s))
+    : c.play.vault
 
 /**
  * Cards the character may take at the level being gained: class domains, that
@@ -149,7 +174,8 @@ export function advancementOptions(c: Character, draft: LevelUp): Option[] {
         blocked = 'Crossed out by this tier’s subclass card'
       else if (kind === 'traits' && TRAITS.length - traitsSpoken < 2)
         blocked = 'Fewer than two unmarked traits'
-      else if (kind === 'hp' && (after.hp?.value ?? 0) >= MAX_SLOTS) blocked = 'Already at 12'
+      else if (kind === 'hp' && ownSlots(c, after.hp?.value ?? 0) >= MAX_SLOTS)
+        blocked = 'Already at 12'
       else if (kind === 'stress' && after.stress.value >= MAX_SLOTS) blocked = 'Already at 12'
       else if (kind === 'card' && cardPool(c, draft, t).length < (draft.card ? 1 : 2))
         blocked = 'No cards left to take'
@@ -266,15 +292,15 @@ export function applyLevelUp(c: Character, draft: LevelUp): Character {
     ...(isAchievementLevel(next) ? { experience: draft.experience?.trim() } : {}),
     advancements: draft.advancements,
     card: draft.card,
-    ...(draft.exchange?.out && draft.exchange.in ? { exchange: draft.exchange } : {})
+    ...(draft.exchange?.out && draft.exchange.in ? { exchange: draft.exchange } : {}),
+    ...(draft.aside?.length ? { aside: draft.aside } : {})
   }
-  // The new card sits where the old one did: in the vault if that one was.
-  const swap = level.exchange
-  const vault = swap
-    ? c.play.vault.map(s => (s === swap.out ? (swap.in as string) : s))
-    : c.play.vault
   // The store moves cards past the fifth into the vault when it saves.
-  return { ...c, levels: [...c.levels, level], play: { ...c.play, vault } }
+  return {
+    ...c,
+    levels: [...c.levels, level],
+    play: { ...c.play, vault: [...vaultAfter(c, level.exchange), ...(level.aside ?? [])] }
+  }
 }
 
 /** Take back the last level gained, and the cards it brought. */
@@ -283,7 +309,7 @@ export function undoLevel(c: Character): Character {
   if (!last) return c
   const lost = cardsOf(last)
   const swap = last.exchange
-  return {
+  const back = {
     ...c,
     levels: c.levels.slice(0, -1),
     play: {
@@ -294,4 +320,12 @@ export function undoLevel(c: Character): Character {
         .filter(s => !lost.includes(s))
     }
   }
+  // Cards set aside for this level return to the loadout, while it has room.
+  const { loadout, loadoutMax } = derive(back)
+  const aside = (last.aside ?? [])
+    .map(s => (swap && s === swap.in ? (swap.out as string) : s))
+    .filter(s => back.play.vault.includes(s))
+    .slice(0, Math.max(0, loadoutMax - loadout.length))
+  const vault = back.play.vault.filter(s => !aside.includes(s))
+  return { ...back, play: { ...back.play, vault } }
 }

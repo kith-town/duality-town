@@ -2,7 +2,7 @@
 import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useState } from 'react'
 import { describeMarks, summarize } from '../builder/changes'
-import type { Character, Play } from '../builder/character'
+import { type Character, clampPlay, type Play } from '../builder/character'
 import { allCharacters, updateCharacter, useCharacters } from '../builder/store'
 import { useSyncStatus as useCharacterSync } from '../builder/sync'
 import { type Toast, UndoToast } from '../builder/UndoToast'
@@ -54,7 +54,8 @@ export function Suggestions({
     if (!heard) return
     if (apply && mine && changesSheet(s)) {
       const was = mine.play
-      const now = applySuggestion(mine, s).play
+      // Held to what the sheet can carry, as it will be saved.
+      const now = clampPlay(applySuggestion(mine, s)).play
       const keys = (Object.keys(now) as (keyof Play)[]).filter(k => now[k] !== was[k])
       updateCharacter(mine.id, x => applySuggestion(x, s))
       const saved = allCharacters().find(x => x.id === mine.id)?.play ?? now

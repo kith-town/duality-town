@@ -36,7 +36,8 @@ const levelUp = z.object({
   experience: z.string().optional(),
   advancements: z.array(advancement),
   card: maybe,
-  exchange: z.object({ out: maybe, in: maybe }).nullable().optional()
+  exchange: z.object({ out: maybe, in: maybe }).nullable().optional(),
+  aside: z.array(z.string()).optional()
 })
 
 const training = z.object({
@@ -90,6 +91,16 @@ const play = z.object({
   scars: z
     .array(z.string())
     .describe('Scars, each a crossed-out Hope slot, as the note of its mark and how it might heal'),
+  death: z
+    .object({
+      line: z.string().optional(),
+      hope: count.optional(),
+      fear: count.optional(),
+      final: z.boolean().optional()
+    })
+    .nullable()
+    .optional()
+    .describe('The death move made at the last Hit Point'),
   rules: z
     .record(z.string(), count)
     .describe("What the campaign's rules track: Wither tokens, Credits, Scrap, switches as 0 or 1"),

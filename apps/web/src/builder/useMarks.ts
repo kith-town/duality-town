@@ -27,6 +27,7 @@ const MARKED = [
   'companionStress',
   'counters',
   'scars',
+  'death',
   'rules',
   'projects'
 ] as const

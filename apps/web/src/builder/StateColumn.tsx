@@ -1,20 +1,22 @@
 /** The left column: the Hope feature, Experience, conditions and every feature card. */
 import { Button } from 'kithtown/ui/react/button'
 import { ruleConditions } from '../campaigns/rulesets'
-import { CONDITIONS, MAX_FEED, MAX_LOADOUT } from './character'
+import { CONDITIONS, MAX_FEED, MAX_LOADOUT, TRAITS } from './character'
 import type { Desk } from './desk'
 import { Calc, cap, Md, PlayCard, Track } from './marks'
 import { AllyExperiences } from './PartyPane'
 import { Uses } from './Rest'
 import { Abilities, Answers } from './SheetCards'
+import { hopeGain } from './selfCare'
 import { signed } from './stats'
 import { href, updateCharacter } from './store'
 
 export function StateColumn({ desk }: { desk: Desk }) {
-  const { c, d, readOnly, party, play, quiet, deal } = desk
+  const { c, d, readOnly, party, play, quiet, roll, deal } = desk
   const { uses, folded, fold } = deal
   const stressFull = d.stress.value > 0 && c.play.stress >= d.stress.value
   const hopeCost = Number(d.cls?.hopeFeature.text.match(/spend (\d+) Hope/i)?.[1] ?? 0)
+  const gain = d.cls ? hopeGain(d.cls.hopeFeature.text, c.play) : null
   // Combo Strike's die, wherever the class card that carries it is dealt.
   const combo = (a: { name: string }) =>
     a.name === 'Combo Strike' && d.comboDie ? (
@@ -44,7 +46,9 @@ export function StateColumn({ desk }: { desk: Desk }) {
                     type="button"
                     className="mini"
                     disabled={c.play.hope < hopeCost}
-                    onClick={() => play({ hope: c.play.hope - hopeCost })}
+                    onClick={() =>
+                      play({ hope: c.play.hope - hopeCost, ...gain }, d.cls?.hopeFeature.name)
+                    }
                   >
                     Use
                   </button>
@@ -89,7 +93,9 @@ export function StateColumn({ desk }: { desk: Desk }) {
                       disabled={c.play.hope < 1}
                       title="Spend a Hope to add this Experience to a roll it fits"
                       aria-label={`Use ${e.name}: spend a Hope`}
-                      onClick={() => play({ hope: c.play.hope - 1 })}
+                      onClick={() =>
+                        roll({ label: e.name, parts: [], traits: [...TRAITS], picked: [e.index] })
+                      }
                     >
                       Use
                     </button>

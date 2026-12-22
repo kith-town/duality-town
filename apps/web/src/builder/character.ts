@@ -20,6 +20,7 @@ import {
   type Weapon
 } from './data'
 import { cleanProjects, type Project } from './projects'
+import { type DeathMove, deathKept, withLostSlots, withoutLostSlots } from './selfCare'
 import {
   ANCESTRY_BONUS,
   addFlat,
@@ -140,6 +141,7 @@ export type Play = {
    * lasting mark and how it might heal.
    */
   scars: string[]
+  death?: DeathMove | null
   /**
    * What the campaign's rules track (`builder/RulesPanel.tsx`): Wither tokens,
    * Credits, Scrap, switches as 0 or 1, and a GM's trackers as "hb:<rule>:<tracker>".
@@ -204,6 +206,8 @@ export type LevelUp = {
   card: string | null
   /** A card held before this level, given up for another of its level or lower (SRD p.54). */
   exchange?: { out: string | null; in: string | null } | null
+  /** Cards set aside in the vault to hold this level's new ones. */
+  aside?: string[]
 }
 
 /** Vitality (Blade 5): two of these, for good. */
@@ -375,6 +379,7 @@ export function newCharacter(id: string): Character {
       companionStress: 0,
       counters: {},
       scars: [],
+      death: null,
       rules: {},
       ruleText: {},
       projects: []
@@ -446,6 +451,7 @@ export function setTransformation(c: Character, slug: string | null): Character 
     play: {
       ...c.play,
       feed: 0,
+      counters: withoutLostSlots(c.play.counters),
       loadoutMax: slug === 'reanimated' ? 1 : MAX_LOADOUT
     }
   }
@@ -934,16 +940,9 @@ export function derive(c: Character): Derived {
     ])
   }
 
-  const hp = cls
-    ? stat(
-        [
-          { label: cls.name, value: cls.startingHitPoints },
-          ...fromBonus('hp'),
-          ...fromLevels('hp')
-        ],
-        MAX_SLOTS
-      )
-    : null
+  const ownHp = { label: cls?.name ?? '', value: cls?.startingHitPoints ?? 0 }
+  const hpParts = [ownHp, ...fromBonus('hp'), ...fromLevels('hp')]
+  const hp = cls ? stat(withLostSlots(c, hpParts, MAX_SLOTS), MAX_SLOTS) : null
   const stress = stat(
     [{ label: 'base', value: BASE_STRESS }, ...fromBonus('stress'), ...fromLevels('stress')],
     MAX_SLOTS
@@ -1167,6 +1166,7 @@ export function clampPlay(c: Character): Character {
       0,
       Math.min(c.play.companionStress ?? 0, d.companion?.stressSlots ?? 0)
     ),
+    death: deathKept(c.play, d.hp?.value ?? 0),
     // A character who can no longer take a form is not in one.
     beastform: d.beast ? c.play.beastform : null,
     feed: Math.max(0, Math.min(c.play.feed ?? 0, MAX_FEED))
