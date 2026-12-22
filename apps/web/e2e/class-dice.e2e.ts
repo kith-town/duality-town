@@ -58,7 +58,11 @@ test('a Warlock takes a Favor instead of the Hope', async ({ page }) => {
   await expect(page.locator('.hope-sec .box-label')).toContainText('2/6')
   await expect(page.getByRole('group', { name: 'Favor: 4 of 6' })).toBeVisible()
   // The swap undone, the choice is there again; the roll undone, it is not.
-  const undo = page.locator('.vr-acts').getByRole('button', { name: 'Undo' })
+  const undo = page
+    .locator('.fabs, .undo-toast')
+    .getByRole('button', { name: 'Undo', exact: true })
+    .filter({ visible: true })
+    .first()
   await undo.click()
   await expect(take).toBeVisible()
   await tray(page).getByRole('button', { name: 'Roll again' }).click()

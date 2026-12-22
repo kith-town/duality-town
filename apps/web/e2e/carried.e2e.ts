@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { openSheet } from './_sheet'
 
-/** Inventory Weapons: carried on the sheet, equipped at rest or for a Stress, and undone. */
+/** Inventory Weapons: carried in the gear, equipped into the top, equipped at rest or for a Stress, and undone. */
 
 const bard = {
   class: 'bard',
@@ -16,7 +16,7 @@ const bard = {
 
 test('a second weapon is carried, equipped for a Stress, and taken back', async ({ page }) => {
   await openSheet(page, bard)
-  const gear = page.locator('#pane-gear')
+  const gear = page.locator('#pane-gear, .grp-weapons')
   await gear.getByLabel('Carry another weapon').selectOption({ label: 'Longbow' })
   await gear.getByRole('button', { name: 'Equip Longbow…' }).click()
   await gear.getByRole('button', { name: 'Now: mark a Stress, equip Longbow' }).click()
@@ -30,7 +30,7 @@ test('a second weapon is carried, equipped for a Stress, and taken back', async 
 
 test('a Brawler puts a weapon away and fights barehanded again', async ({ page }) => {
   await openSheet(page, { ...bard, class: 'brawler', subclass: 'martial-artist' })
-  const gear = page.locator('#pane-gear')
+  const gear = page.locator('#pane-gear, .grp-weapons')
   await gear.getByRole('button', { name: 'Show the full card' }).first().click()
   await gear.getByRole('button', { name: 'Put away' }).click()
   await expect(gear.getByRole('button', { name: /Roll Brawler.s Strike attack/ })).toBeVisible()

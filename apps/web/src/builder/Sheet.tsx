@@ -1,14 +1,15 @@
 /**
  * The character sheet for play, laid out as cards, on the shared Kith.town sheet
- * layout: one band with the name, the three pages (Sheet, Story, Log) to the
- * right of it, then the actions. Under it two stat rows: the six traits and
- * Hope, then what you mark in a fight (Evasion, Hit Points with the damage
- * thresholds beside them, Stress, Armor Slots, Undo and Roll).
+ * layout: one band with the name and the actions. Under it, the same on every
+ * page: Evasion and Armor beside the six traits, then three boxes by use:
+ * health (the damage thresholds, Hit Points, Stress); the conditions over
+ * Gold; Hope with its Hope feature and the Experiences. Undo and Roll float at
+ * the screen's corner. Then the sheet's three pages (Sheet,
+ * Story, Log), which switch only what is under them.
  *
- * The Sheet page shows everything you play with at once, with no tabs: Hope
- * feature, Experience, conditions and every feature card; the loadout and the
- * vault; weapons, armor, inventory and gold. Each column one stack, the weapons
- * first where there is only one. Beside them
+ * The Sheet page shows the rest at once, with no sub-tabs: bonuses and every
+ * feature card; the loadout and the vault; weapons, armor and inventory.
+ * Each column one stack, the weapons first where there is only one. Beside them
  * the campaign's rules, and on a seat's sheet in a campaign the Party: the one
  * thing it adds to the player's own. Story (projects, background,
  * connections, notes) and Log (level-ups, this session's rolls) are pages of
@@ -36,11 +37,12 @@ import {
 import { DeckColumn } from './DeckColumn'
 import { DiceTray } from './Dice'
 import type { Desk } from './desk'
-import { GearColumn } from './GearColumn'
+import { GearColumn, WeaponsBox } from './GearColumn'
 import type { Hands } from './hands'
 import { LastMarks } from './LastMarks'
 import { Calc, cap, Track, working } from './marks'
 import { PartyPane } from './PartyPane'
+import { ConditionsCell, ExperienceCell, FeatureCell, GoldCell, HopeCell } from './PlayRow'
 import { Projects } from './ProjectsCard'
 import type { Party } from './party'
 import { RestDialog } from './Rest'
@@ -202,13 +204,6 @@ export default function Sheet({
             {table && <span className="sheet-seat">{table.line}</span>}
           </p>
         </header>
-        <nav slot="pages" className="sheet-pages" aria-label="Sheet pages">
-          {SHEET_PAGES.map(([id, label]) => (
-            <a key={id} href={at(id)} aria-current={page === id ? 'page' : undefined}>
-              {label}
-            </a>
-          ))}
-        </nav>
         {readOnly ? (
           <span slot="actions" className="sheet-actions">
             {table?.actions}
@@ -260,122 +255,17 @@ export default function Sheet({
           </p>
         )}
 
-        {/* The first stat row: the six traits, then Hope. */}
+        {/* The first row: Evasion and Armor, then the six traits. */}
         <fieldset slot="stats" className="ro-lock top-stats" disabled={readOnly}>
-          <StatRow tiles label="Traits and Hope" className="traits">
-            {TRAITS.map((t, i) => {
-              const stat = d.traits[t]
-              const shown = stat ? signed(stat.value) : '–'
-              const spell = d.spellcastTraits.includes(t)
-              return (
-                <div key={t} className={`tstat${spell ? ' spellcast' : ''}`}>
-                  <Calc className="tstat-num" lines={working(stat)} total={shown} end={i > 3}>
-                    <small>{shown.slice(0, 1)}</small>
-                    {shown.slice(1)}
-                  </Calc>
-                  <span className="tstat-label">
-                    <b>
-                      <span className="full">{cap(t)}</span>
-                      <abbr title={cap(t)}>{t.slice(0, 3)}</abbr>
-                      {spell && <span className="tstat-badge">Spellcast</span>}
-                    </b>
-                    <small>{TRAIT_VERBS[t]}</small>
-                  </span>
-                  {stat && (
-                    <Button native size="sm">
-                      <button
-                        type="button"
-                        className="mini tstat-roll"
-                        aria-label={`Roll ${cap(t)}`}
-                        title={`2d12 Duality dice ${signed(stat.value)} ${cap(t)}`}
-                        onClick={() =>
-                          setAsk({
-                            label: spell ? `${cap(t)} or Spellcast` : cap(t),
-                            parts: [{ label: cap(t), value: stat.value }]
-                          })
-                        }
-                      >
-                        Roll
-                      </button>
-                    </Button>
-                  )}
-                </div>
-              )
-            })}
-            <div className="box vcard hope-sec">
-              <div className="box-label">
-                Hope
-                <b>
-                  {c.play.hope}/{d.hopeMax}
-                  {d.scarred > 0 && (
-                    <small className="scarred">
-                      {' '}
-                      · {d.scarred} {d.scarred === 1 ? 'slot' : 'slots'} scarred
-                    </small>
-                  )}
-                </b>
-              </div>
-              <div className="vcard-body">
-                <Track
-                  kind="hope"
-                  label="Hope"
-                  value={c.play.hope}
-                  max={d.hopeMax}
-                  onChange={hope => play({ hope })}
-                />
-              </div>
-            </div>
-          </StatRow>
-        </fieldset>
-
-        {/* The second stat row: what a fight marks. The thresholds sit beside the Hit Points
-            they mark; Undo and Roll at its end. */}
-        <fieldset slot="stats" className="ro-lock" disabled={readOnly}>
-          <StatRow className="vitals-row" label="Evasion, damage and health">
-            <span className="def vr-evasion">
+          <div className="grp grp-defense">
+            <h2 className="grp-label">Defense</h2>
+            <div className="def vr-evasion">
               <Calc className="def-num" lines={working(d.evasion)} total={d.evasion?.value}>
                 {d.evasion?.value ?? '–'}
               </Calc>
               <span className="def-label">Evasion</span>
-            </span>
-            <div className="vr-cell vr-hp">
-              <div className="vr-meter">
-                <span className="vr-label">
-                  Hit Points
-                  <Calc lines={working(d.hp)} total={`${hpMax} slots`}>
-                    <b>
-                      {c.play.hp}/{hpMax}
-                    </b>
-                  </Calc>
-                </span>
-                <Track
-                  kind="hp"
-                  label="Hit Points"
-                  value={c.play.hp}
-                  max={hpMax}
-                  onChange={hp => play({ hp })}
-                />
-              </div>
-              <DamageRail c={c} d={d} play={play} />
             </div>
-            <div className="vr-cell vr-meter">
-              <span className="vr-label">
-                Stress
-                <Calc lines={working(d.stress)} total={`${d.stress.value} slots`}>
-                  <b>
-                    {c.play.stress}/{d.stress.value}
-                  </b>
-                </Calc>
-              </span>
-              <Track
-                kind="stress"
-                label="Stress"
-                value={c.play.stress}
-                max={d.stress.value}
-                onChange={stress => play({ stress })}
-              />
-            </div>
-            <div className="vr-cell vr-meter">
+            <div className="vr-cell vr-meter vr-armor">
               <span className="vr-label">
                 Armor
                 <Calc lines={working(d.armorScore)} total={d.armorScore.value}>
@@ -397,18 +287,125 @@ export default function Sheet({
                 <span className="muted">No Armor Slots</span>
               )}
             </div>
-            {!readOnly && (
-              <span slot="end" className="vr-acts">
-                <Button native>
-                  <button type="button" className="btn" disabled={!undo} onClick={takeBack}>
-                    Undo
-                  </button>
-                </Button>
-                <DiceButton log={rolls.log} onOpen={openDice} />
-              </span>
-            )}
-          </StatRow>
+          </div>
+          <div className="grp grp-traits">
+            <h2 className="grp-label">Traits</h2>
+            <StatRow tiles label="Traits" className="traits">
+              {TRAITS.map((t, i) => {
+                const stat = d.traits[t]
+                const shown = stat ? signed(stat.value) : '–'
+                const spell = d.spellcastTraits.includes(t)
+                return (
+                  <div key={t} className={`tstat${spell ? ' spellcast' : ''}`}>
+                    <Calc className="tstat-num" lines={working(stat)} total={shown} end={i > 3}>
+                      <small>{shown.slice(0, 1)}</small>
+                      {shown.slice(1)}
+                    </Calc>
+                    <span className="tstat-label">
+                      <b>
+                        <span className="full">{cap(t)}</span>
+                        <abbr title={cap(t)}>{t.slice(0, 3)}</abbr>
+                        {spell && <span className="tstat-badge">Spellcast</span>}
+                      </b>
+                      <small>{TRAIT_VERBS[t]}</small>
+                    </span>
+                    {stat && (
+                      <Button native size="sm">
+                        <button
+                          type="button"
+                          className="mini tstat-roll"
+                          aria-label={`Roll ${cap(t)}`}
+                          title={`2d12 Duality dice ${signed(stat.value)} ${cap(t)}`}
+                          onClick={() =>
+                            setAsk({
+                              label: spell ? `${cap(t)} or Spellcast` : cap(t),
+                              parts: [{ label: cap(t), value: stat.value }]
+                            })
+                          }
+                        >
+                          Roll
+                        </button>
+                      </Button>
+                    )}
+                  </div>
+                )
+              })}
+            </StatRow>
+          </div>
         </fieldset>
+
+        {/* Under them, three boxes by use: health (the damage thresholds, Hit Points,
+            Stress); the conditions over Gold; Hope with the Hope feature it pays for and
+            the Experiences it buys. Undo and Roll float at the corner. */}
+        <fieldset
+          slot="stats"
+          className="ro-lock"
+          disabled={readOnly}
+          aria-label="Health, conditions, Gold and Hope"
+        >
+          <div className="top-groups">
+            <div className="grp grp-health vitals-row">
+              <h2 className="grp-label">Damage and Health</h2>
+              <div className="vr-cell vr-hp">
+                <div className="vr-meter">
+                  <span className="vr-label">
+                    Hit Points
+                    <Calc lines={working(d.hp)} total={`${hpMax} slots`}>
+                      <b>
+                        {c.play.hp}/{hpMax}
+                      </b>
+                    </Calc>
+                  </span>
+                  <Track
+                    kind="hp"
+                    label="Hit Points"
+                    value={c.play.hp}
+                    max={hpMax}
+                    onChange={hp => play({ hp })}
+                  />
+                </div>
+                <DamageRail c={c} d={d} play={play} />
+              </div>
+              <div className="vr-cell vr-meter vr-stress">
+                <span className="vr-label">
+                  Stress
+                  <Calc lines={working(d.stress)} total={`${d.stress.value} slots`}>
+                    <b>
+                      {c.play.stress}/{d.stress.value}
+                    </b>
+                  </Calc>
+                </span>
+                <Track
+                  kind="stress"
+                  label="Stress"
+                  value={c.play.stress}
+                  max={d.stress.value}
+                  onChange={stress => play({ stress })}
+                />
+              </div>
+            </div>
+            <WeaponsBox desk={desk} />
+            <div className="grp grp-hope">
+              <h2 className="grp-label">Hope and Experience</h2>
+              <HopeCell desk={desk} />
+              <FeatureCell desk={desk} />
+              <ExperienceCell desk={desk} />
+            </div>
+            <div className="grp-stack">
+              <ConditionsCell desk={desk} />
+              <GoldCell desk={desk} />
+            </div>
+          </div>
+        </fieldset>
+
+        {/* Under the top, the same on every page: the sheet's three pages. */}
+        <nav slot="stats" className="sheet-tabs" aria-label="Sheet pages">
+          {SHEET_PAGES.map(([id, label]) => (
+            <a key={id} href={at(id)} aria-current={page === id ? 'page' : undefined}>
+              {label}
+            </a>
+          ))}
+        </nav>
 
         <LastMarks c={c} d={d} readOnly={readOnly} play={play} keep={rolls.keep} party={party} />
 
@@ -425,12 +422,6 @@ export default function Sheet({
                 </b>{' '}
                 Major / Severe
               </span>
-              <Button native>
-                <button type="button" className="qb-undo" disabled={!undo} onClick={takeBack}>
-                  Undo
-                </button>
-              </Button>
-              {!readOnly && <DiceButton log={rolls.log} onOpen={openDice} className="qb-dice" />}
             </span>
             <Stepper label="HP" value={c.play.hp} max={hpMax} onChange={hp => play({ hp })} />
             <Stepper
@@ -508,6 +499,17 @@ export default function Sheet({
           </div>
         )}
       </KitSheet>
+      {/* Undo and Roll, always at hand: buttons floating at the corner of the screen. */}
+      {!readOnly && (
+        <span className="fabs">
+          <Button native>
+            <button type="button" className="btn fab-undo" disabled={!undo} onClick={takeBack}>
+              Undo
+            </button>
+          </Button>
+          <DiceButton log={rolls.log} onOpen={openDice} />
+        </span>
+      )}
       {!readOnly && (
         <DiceTray
           c={c}
