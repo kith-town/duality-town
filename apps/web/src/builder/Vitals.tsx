@@ -118,7 +118,10 @@ export function DamageRail({
                 onClick={() => take(taken === i ? null : i)}
               >
                 <b>{s.name}</b>
-                <span>mark {s.hp} HP</span>
+                <span>
+                  <i>mark </i>
+                  {s.hp} HP
+                </span>
               </button>
             </Button>
           </span>

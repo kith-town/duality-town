@@ -2689,6 +2689,12 @@ table.pick.armor th:nth-child(4) {
 }
 .sheet .th-part {
   gap: 0;
+  /* Room goes by what each part holds, so the two with a number keep their words whole. */
+  flex: 1 1 auto;
+}
+.sheet .th-band {
+  flex: 1 1 auto;
+  padding: 0 calc(var(--d) + 1px);
 }
 .sheet .th-band,
 .sheet .th-num {
@@ -2704,15 +2710,16 @@ table.pick.armor th:nth-child(4) {
   );
 }
 .sheet .th-num {
+  min-width: 0;
   padding: 0 calc(var(--d) + 0.3rem);
 }
-/* "Mark 3 HP" keeps to one line: the last band takes the room from the first. */
+/* "Mark 3 HP" keeps to one line. */
+.sheet .th-band i {
+  font-style: normal;
+}
 .sheet .th-band span {
   letter-spacing: -0.02em;
   white-space: nowrap;
-}
-.sheet .th-part:last-child .th-band {
-  flex-grow: 1.25;
 }
 /* The pieces nest with no gap between them: one rail, read left to right. */
 .sheet .th-part + .th-part,
@@ -2720,9 +2727,11 @@ table.pick.armor th:nth-child(4) {
   margin-left: calc(0px - var(--d));
 }
 .sheet .th-part:first-child .th-band {
+  padding-left: 3px;
   clip-path: polygon(0 0, calc(100% - var(--d)) 0, 100% 50%, calc(100% - var(--d)) 100%, 0 100%);
 }
 .sheet .th-part:last-child .th-band {
+  padding-right: 3px;
   clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, var(--d) 50%);
 }
 .sheet .th-band:focus-visible {
@@ -2735,6 +2744,67 @@ table.pick.armor th:nth-child(4) {
   }
   .sheet .th-num {
     padding: 0 calc(var(--d) + 0.2rem);
+  }
+}
+/* In a narrow box, and with Massive as a fourth band, "mark 3 HP" is said in "3 HP". */
+.sheet .damage {
+  container: rail / inline-size;
+}
+@container rail (width < 29.5rem) {
+  .sheet .thresholds:has(.th-part:nth-child(4)) {
+    --d: 7px;
+  }
+  .sheet .thresholds:has(.th-part:nth-child(4)) .th-band b {
+    font-size: 0.62rem;
+    letter-spacing: 0.02em;
+  }
+  .sheet .thresholds:has(.th-part:nth-child(4)) .th-num {
+    padding: 0 calc(var(--d) + 1px);
+    font-size: 1.1rem;
+  }
+  .sheet .thresholds:has(.th-part:nth-child(4)) .th-band i {
+    display: none;
+  }
+}
+@container rail (width < 20.5rem) {
+  .sheet .thresholds {
+    --d: 7px;
+  }
+  .sheet .th-num {
+    padding: 0 calc(var(--d) + 1px);
+    font-size: 1.2rem;
+  }
+  .sheet .th-band i {
+    display: none;
+  }
+}
+@container rail (width < 16rem) {
+  .sheet .th-band b {
+    font-size: 0.66rem;
+    letter-spacing: 0.04em;
+  }
+}
+@container rail (width < 20.5rem) {
+  .sheet .thresholds:has(.th-part:nth-child(4)) {
+    --d: 5px;
+  }
+  .sheet .thresholds:has(.th-part:nth-child(4)) .th-band b {
+    font-size: 0.58rem;
+    letter-spacing: 0;
+  }
+  .sheet .thresholds:has(.th-part:nth-child(4)) .th-num {
+    font-size: 1rem;
+  }
+}
+/* Four bands with three-digit numbers do not fit a small phone's row: they take two. */
+@container rail (width < 18rem) {
+  .sheet .thresholds:has(.th-part:nth-child(4)) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: 76px;
+  }
+  .sheet .th-part:nth-child(3):not(:last-child) {
+    margin-left: 0;
   }
 }
 /* Opaque, because the rail's outline is a shadow that would show through a tint. */
