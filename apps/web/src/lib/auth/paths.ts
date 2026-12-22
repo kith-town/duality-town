@@ -59,6 +59,18 @@ export function signInFor(to: string, hostname: string): string {
     : `${AUTH_PATHS.signIn}?to=${back}`
 }
 
+/**
+ * The account a list's request is for, as the page knows it. A tab left open
+ * while someone else signed in asks with its old one: the Worker answers 409
+ * (`isForAnother`), so no player's work lands in another's account.
+ */
+export const FOR_ACCOUNT = 'x-duality-account'
+
+export const isForAnother = (request: Request, accountId: string): boolean => {
+  const meant = request.headers.get(FOR_ACCOUNT)
+  return meant !== null && meant !== accountId
+}
+
 /** What `session` answers when signed in. */
 export type SessionAnswer = {
   /** The account's id (`accounts.account_id`). */

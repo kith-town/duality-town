@@ -17,10 +17,22 @@
 <script>
   import 'kithtown/ui/account-menu'
   import type { StAccountMenu } from 'kithtown/ui/account-menu'
-  import { sessionState, signInHref, signOut, subscribeSession } from '../lib/auth/session'
+  import { sessionState, signInHref, subscribeSession } from '../lib/auth/session'
 
   const menu = document.querySelector<StAccountMenu>('[data-account]')
   if (menu) {
+    const load = () => import('../lib/signOut')
+    /** Whether a list here is kept for another account than `account` (`holdingKey`, lib/sync.ts). */
+    const holdsAnothers = (account: string) =>
+      ['duality.characters.holding', 'duality.campaigns.holding'].some((key) => {
+        try {
+          const held = JSON.parse(localStorage.getItem(key) ?? 'null') as { account?: string } | null
+          return held !== null && held.account !== account
+        } catch {
+          return false
+        }
+      })
+    let dropping = false
     const render = () => {
       const s = sessionState()
       // Nothing shows until the answer is in: no flash of "Sign in" for someone signed in.
@@ -28,6 +40,16 @@
       if (s.status === 'signedIn') {
         menu.name = s.account.name ?? 'Signed in'
         menu.avatar = s.account.avatarUrl ?? undefined
+        // On any page, not only where the lists are drawn.
+        if (!dropping && holdsAnothers(s.account.account)) {
+          dropping = true
+          void load()
+            .then(({ dropAnothers }) => dropAnothers())
+            .catch(() => undefined)
+            .finally(() => {
+              dropping = false
+            })
+        }
       } else {
         menu.name = undefined
         menu.avatar = undefined
@@ -40,13 +62,23 @@
     }
     here()
     for (const type of ['hashchange', 'popstate']) window.addEventListener(type, here)
+    // Sign out's code is on its way before the row is pressed.
+    const ready = () => {
+      if (sessionState().status === 'signedIn') void load().catch(() => undefined)
+    }
+    for (const type of ['pointerdown', 'focusin']) menu.addEventListener(type, ready)
     menu.addEventListener('pointerdown', here)
     menu.addEventListener('focusin', here)
     menu.addEventListener('st-sign-out', (event) => {
       // Signed out by fetch, on this page: the session store tells everyone.
-      // Focus then moves to the Sign in link that takes the menu's place.
+      // Focus then moves to the Sign in link that takes the menu's place
+      // (or, still signed in, back to the menu's button).
       event.preventDefault()
-      void signOut().then(async () => {
+      void load().then(({ signOut }) => signOut(), () => {
+        // No connection to load it over: said where it was pressed.
+        menu.signOutLabel = 'Couldn’t sign out. Reload and try again'
+        menu.open = true
+      }).then(async () => {
         await menu.updateComplete
         menu.shadowRoot?.querySelector<HTMLElement>('[part~="control"]')?.focus()
       })

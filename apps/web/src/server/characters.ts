@@ -16,6 +16,7 @@
  * (`src/builder/store.ts`); these routes answer 401 then.
  */
 
+import { isForAnother } from '../lib/auth/paths'
 import { type Identity, json, sameOrigin } from './auth/index'
 import type { Sql } from './db'
 import { dropPortraits, type PortraitStore, portraitKeys } from './portraits'
@@ -51,6 +52,8 @@ export async function handleCharacters(
     return new Response('Forbidden', { status: 403 })
   const me = await who(request)
   if (me === null) return json({ errorMessage: 'Not signed in' }, 401)
+  if (isForAnother(request, me.accountId))
+    return json({ errorMessage: 'Another account is signed in' }, 409)
 
   if (id === '') return method === 'GET' ? list(sql, me.accountId) : null
   const share = id.endsWith('/share') ? id.slice(0, -'/share'.length) : null

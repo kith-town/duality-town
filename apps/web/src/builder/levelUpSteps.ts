@@ -36,6 +36,12 @@ export function restoreDraft(key: string): Draft {
   return emptyLevelUp()
 }
 
+/** Whether the draft under `key` has choices in it: opening the page alone stores an empty one. */
+export function isUnfinishedLevel(key: string): boolean {
+  const draft = restoreDraft(key)
+  return draft.advancements.length > 0 || draft.card !== null || Boolean(draft.experience)
+}
+
 export function restoreStep(key: string): Step {
   try {
     const saved = sessionStorage.getItem(key)

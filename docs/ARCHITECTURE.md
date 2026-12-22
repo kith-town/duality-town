@@ -235,6 +235,11 @@ Only the layout follows the paper sheet: its art, frames and trade dress are Pro
 - **Characters stay local-first.** The builder reads and writes the browser's copy; for someone
   signed in, `lib/sync.ts` merges it with the account's on sign-in (newest edit of each
   character wins) and sends every later save. Signed out, nothing leaves the browser.
+- **Signing out removes the browser's copy** (`lib/signOut.ts`, on the kit's `signOutHere`), after
+  sending what is unsaved and asking about what could not be sent. Each list keeps whose copy it is
+  and what the account has of it (`duality.<list>.holding`): a lapsed session leaves the copy for the
+  same account, and another account's sign-in drops it. Work made signed out belongs to nobody and
+  joins whoever signs in. Deleting the account leaves the copy, disowned.
 - The client's session store is `src/lib/auth/session.ts`; the header's control is
   `components/SignIn.astro`.
 

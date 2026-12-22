@@ -36,6 +36,12 @@ function read(): Campaign[] {
   }
 }
 
+// Another tab wrote the list: read it again, even while no component here is listening.
+if (typeof window !== 'undefined')
+  window.addEventListener('storage', e => {
+    if (e.key === KEY) cache = null
+  })
+
 function snapshot(): Campaign[] {
   if (!cache) cache = read()
   return cache

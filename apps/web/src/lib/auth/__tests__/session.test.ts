@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test'
+import { AUTH_PATHS } from '../paths'
 import { refreshSession, sessionState } from '../session'
 
 const real = globalThis.fetch
@@ -21,13 +22,19 @@ const answer = (ok: boolean, after: number) =>
 
 describe('asking who is signed in again', () => {
   test('a dropped network is tried again', async () => {
+    // Signed out first: the module's state is shared with the other test files.
+    globalThis.fetch = (() => answer(false, 0)) as unknown as typeof fetch
+    await refreshSession()
+    expect(sessionState().status).toBe('signedOut')
     const answers: (() => Promise<Response>)[] = [
       () => Promise.reject(new TypeError('offline')),
       () => answer(true, 0)
     ]
-    globalThis.fetch = (() =>
-      (answers.shift() as () => Promise<Response>)()) as unknown as typeof fetch
-    expect(sessionState().status).toBe('loading')
+    // Only the session asks count: a list synced by another test file may ask for its own.
+    globalThis.fetch = ((url: string) =>
+      url === AUTH_PATHS.session
+        ? (answers.shift() as () => Promise<Response>)()
+        : answer(false, 0)) as unknown as typeof fetch
     await refreshSession()
     expect(sessionState().status).toBe('signedIn')
   })
