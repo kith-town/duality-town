@@ -2,21 +2,19 @@
 import { Button } from 'kithtown/ui/react/button'
 import { counterFor } from './abilities'
 import { VAULT_FOR_GOOD } from './character'
+import { CardRoll, FromVault } from './DeckMoves'
 import type { Desk } from './desk'
-import { cap, HandCard } from './marks'
+import { HandCard } from './marks'
 import { Uses } from './Rest'
 import { CounterMarks, ForGood } from './SheetCards'
-import { signed } from './stats'
 
 export function DeckColumn({ desk }: { desk: Desk }) {
-  const { c, d, readOnly, play, roll, deal, short, open } = desk
+  const { c, d, readOnly, play, deal, short, open } = desk
   const { x: counterContext, counters, setCounter, uses, folded, fold } = deal
   /** A card that asks for a choice when taken, with the choice still to make: it stays open. */
   const unchosen = (slug: string) =>
     (slug === 'vitality' && (c.cardChoices?.vitality ?? []).length < 2) ||
     (slug === 'master-of-the-craft' && (c.cardChoices?.craft ?? []).length === 0)
-  const spellTrait = d.spellcastTrait
-  const spellStat = spellTrait ? d.traits[spellTrait] : null
   return (
     <div className="scol scol-cards">
       <fieldset className="ro-lock" disabled={readOnly}>
@@ -48,27 +46,7 @@ export function DeckColumn({ desk }: { desk: Desk }) {
                   )
                 })()}
                 <Uses owner={`card:${k.slug}`} text={k.text} {...uses} />
-                {spellTrait && spellStat && /Spellcast Roll/i.test(k.text) && (
-                  <Button native size="sm">
-                    <button
-                      type="button"
-                      className="mini"
-                      aria-label={`Roll Spellcast: ${k.name}`}
-                      title={`Spellcast Roll: 2d12 ${d.spellcastTraits
-                        .map(t => `${signed(d.traits[t]?.value ?? 0)} ${cap(t)}`)
-                        .join(' or ')}`}
-                      onClick={() =>
-                        roll({
-                          label: `Spellcast: ${k.name}`,
-                          parts: [],
-                          traits: d.spellcastTraits
-                        })
-                      }
-                    >
-                      Roll
-                    </button>
-                  </Button>
-                )}
+                <CardRoll card={k} desk={desk} />
                 <Button native size="sm">
                   <button
                     type="button"
@@ -93,9 +71,6 @@ export function DeckColumn({ desk }: { desk: Desk }) {
           </h2>
           <div className="hand vault" id="deck-vault">
             {d.vault.map(k => {
-              const full = d.loadout.length >= d.loadoutMax
-              const stressLeft = d.stress.value - c.play.stress
-              const back = c.play.vault.filter(s => s !== k.slug)
               return (
                 <HandCard
                   key={k.slug}
@@ -105,39 +80,8 @@ export function DeckColumn({ desk }: { desk: Desk }) {
                 >
                   {VAULT_FOR_GOOD.includes(k.slug) ? (
                     <ForGood c={c} d={d} slug={k.slug} />
-                  ) : full ? (
-                    <span className="hint">Loadout is full</span>
-                  ) : k.recallCost === 0 ? (
-                    <Button native size="sm">
-                      <button type="button" className="mini" onClick={() => play({ vault: back })}>
-                        Move to loadout
-                      </button>
-                    </Button>
                   ) : (
-                    <>
-                      <Button native size="sm">
-                        <button
-                          type="button"
-                          className="mini"
-                          onClick={() => play({ vault: back })}
-                        >
-                          Swap in at a rest
-                        </button>
-                      </Button>
-                      <Button native size="sm">
-                        <button
-                          type="button"
-                          className="mini"
-                          disabled={k.recallCost > stressLeft}
-                          title={`Recall Cost ${k.recallCost}`}
-                          onClick={() =>
-                            play({ vault: back, stress: c.play.stress + k.recallCost })
-                          }
-                        >
-                          Recall now: mark {k.recallCost} Stress
-                        </button>
-                      </Button>
-                    </>
+                    <FromVault card={k} desk={desk} />
                   )}
                 </HandCard>
               )

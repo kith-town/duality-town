@@ -21,7 +21,6 @@ import { Sheet as KitSheet } from 'kithtown/ui/react/sheet'
 import { SheetColumns } from 'kithtown/ui/react/sheet-columns'
 import { StatRow } from 'kithtown/ui/react/stat-row'
 import { type ReactNode, useState } from 'react'
-import { has } from '../campaigns/rulesets'
 import { Artwork } from './Artwork'
 import { contextOf } from './abilities'
 import { TRAIT_VERBS } from './Builder'
@@ -38,6 +37,7 @@ import { DeckColumn } from './DeckColumn'
 import { DiceTray, type RollAsk } from './Dice'
 import type { Desk } from './desk'
 import { GearColumn } from './GearColumn'
+import { LastMarks } from './LastMarks'
 import { Calc, cap, Track, working } from './marks'
 import { PartyPane } from './PartyPane'
 import { Projects } from './ProjectsCard'
@@ -133,6 +133,11 @@ export default function Sheet({
   const short = (key: string) => !printing && !c.play.collapsed.includes(`open:${key}`)
   const open = (key: string) => toggle(`open:${key}`)
 
+  /** The sheet's own Roll: a card's dice left in the tray make way for a Duality roll. */
+  const openDice = () => {
+    if (ask?.only) setAsk(null)
+    setDiceOpen(true)
+  }
   const hpMax = d.hp?.value ?? 0
   const used = c.play.used ?? []
   /** A limited use, spent or given back. */
@@ -389,19 +394,13 @@ export default function Sheet({
                     Undo
                   </button>
                 </Button>
-                <DiceButton log={rolls.log} onOpen={() => setDiceOpen(true)} />
+                <DiceButton log={rolls.log} onOpen={openDice} />
               </span>
             )}
           </StatRow>
         </fieldset>
 
-        {hpMax > 0 && c.play.hp >= hpMax && (
-          <p slot="stats" className="notice last-hp">
-            Last Hit Point marked. <a href="/rules/death/">Make a death move</a>
-            {has(c.campaign?.rules, 'school.less-lethal') &&
-              '. This campaign is less lethal: a move that would end the character sends them to the infirmary for a while instead.'}
-          </p>
-        )}
+        <LastMarks c={c} d={d} readOnly={readOnly} play={play} keep={rolls.keep} party={party} />
 
         {/* The compact bar: the kit shows it once the stat rows have scrolled away. */}
         <fieldset slot="bar" className="ro-lock" disabled={readOnly}>
@@ -421,9 +420,7 @@ export default function Sheet({
                   Undo
                 </button>
               </Button>
-              {!readOnly && (
-                <DiceButton log={rolls.log} onOpen={() => setDiceOpen(true)} className="qb-dice" />
-              )}
+              {!readOnly && <DiceButton log={rolls.log} onOpen={openDice} className="qb-dice" />}
             </span>
             <Stepper label="HP" value={c.play.hp} max={hpMax} onChange={hp => play({ hp })} />
             <Stepper

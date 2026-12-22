@@ -23,6 +23,7 @@ import {
   TRAITS,
   tierOf
 } from './character'
+import { SetAside } from './DeckMoves'
 import { find } from './data'
 import { Frame } from './LevelUpFrame'
 import {
@@ -32,10 +33,10 @@ import {
   cardPool,
   exchangeable,
   exchangePool,
+  levelHand,
   levelUpProblems,
   lockedTraits,
   picksUsed,
-  previewLevelUp,
   undoLevel
 } from './leveling'
 import {
@@ -117,7 +118,7 @@ export default function LevelUp({ c }: { c: Character }) {
       </Frame>
     )
 
-  const after = derive(previewLevelUp(c, draft))
+  const { after, hand, over, down } = levelHand(c, draft)
   const problems = levelUpProblems(c, draft)
   const options = advancementOptions(c, draft)
   const pool = cardPool(c, draft)
@@ -152,7 +153,7 @@ export default function LevelUp({ c }: { c: Character }) {
     return has ? (list ?? []).filter(x => x !== item) : [...(list ?? []), item].slice(-2)
   }
   const confirm = () => {
-    updateCharacter(c.id, x => applyLevelUp(x, draft))
+    updateCharacter(c.id, x => applyLevelUp(x, { ...draft, aside: down }))
     try {
       sessionStorage.removeItem(draftKey)
       sessionStorage.removeItem(`${draftKey}.step`)
@@ -558,6 +559,12 @@ export default function LevelUp({ c }: { c: Character }) {
                     ))}
                 </tbody>
               </table>
+              <SetAside
+                over={over}
+                hand={hand}
+                down={down}
+                set={aside => setDraft(x => ({ ...x, aside }))}
+              />
               {problems.length > 0 ? (
                 <ul className="todo">
                   {problems.map(p => (

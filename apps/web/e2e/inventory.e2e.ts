@@ -29,6 +29,8 @@ test('a custom item is added with a count and note, edited, kept and removed', a
   await page.reload()
   await expect(inv.getByRole('button', { name: 'Edit Lamp oil' })).toContainText('Lamp oil ×2')
 
+  await inv.getByRole('button', { name: 'Remove one Lamp oil' }).click()
+  await expect(inv.getByRole('button', { name: 'Edit Lamp oil' })).not.toContainText('×')
   await inv.getByRole('button', { name: 'Remove Lamp oil' }).click()
   await expect(inv.getByRole('button', { name: 'Edit Lamp oil' })).toHaveCount(0)
 })

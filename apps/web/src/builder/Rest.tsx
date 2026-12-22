@@ -10,6 +10,7 @@ import { roll } from '@randsum/roller'
 import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useRef, useState } from 'react'
 import type { Character, Derived, Play } from './character'
+import { RestCards } from './DeckMoves'
 import { giftsFrom, heldFeatures, type Party } from './party'
 import {
   isDone,
@@ -179,8 +180,7 @@ export function RestDialog({
           </ul>
           <p className="hint">
             {consequence(rest)} Effects that last until your next rest
-            {rest === 'long' ? ' or long rest' : ''} end. You can move cards between your loadout
-            and vault for free.
+            {rest === 'long' ? ' or long rest' : ''} end.
           </p>
           <div className="dice-actions">
             <Button native>
@@ -212,6 +212,7 @@ export function RestDialog({
                 : `${c.play.shortRests ?? 0} of ${SHORT_RESTS_IN_A_ROW} short rests in a row`}
             </span>
           </div>
+          <RestCards c={c} d={d} play={mark} />
           <h3 className="rest-sub">
             Downtime moves{' '}
             <small>

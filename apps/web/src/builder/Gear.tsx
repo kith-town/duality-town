@@ -1,11 +1,22 @@
 /** What a character carries, as cards: weapon and armor slots, then the inventory. */
 import { Button } from 'kithtown/ui/react/button'
 import { type ReactNode, useState } from 'react'
-import { type Character, type Derived, type Item, item, MAX_QTY, TRAITS } from './character'
+import {
+  type Character,
+  type Derived,
+  type Item,
+  item,
+  MAX_QTY,
+  type Play,
+  TRAITS
+} from './character'
 import type { RollAsk } from './Dice'
 import { Calc, cap, Mark, PlayCard } from './marks'
+import { NOUN } from './rests'
+import { rollDamage } from './rolls'
 import type { PlayFn } from './Sheet'
 import { ECard } from './SheetCards'
+import { potionOf, withoutOne } from './selfCare'
 import { type SheetWeapon, signed } from './stats'
 
 /** A slot on the sheet for one piece of equipment: a well that an item card sits in. */
@@ -290,12 +301,40 @@ export function Inventory({ c, d, play }: { c: Character; d: Derived; play: Play
   const starting = d.startingItems.filter(item => !c.play.spent.includes(item))
   const items = c.play.inventory
   const put = (next: Item[]) => play({ inventory: next })
+  /** A potion's Use: rolls its dice, clears the marks and takes one from the bag. */
+  const drink = (name: string, taken: () => Partial<Play>) => {
+    const potion = potionOf(name)
+    if (!potion) return null
+    return (
+      <Button native size="sm">
+        <button
+          type="button"
+          className="mini"
+          disabled={c.play[potion.clears] === 0}
+          title={`Clear ${potion.dice} ${NOUN[potion.clears]}`}
+          aria-label={`Use ${name}`}
+          onClick={() => {
+            const rolled = rollDamage(potion.dice, false)?.total ?? 0
+            const cleared = Math.min(rolled, c.play[potion.clears])
+            play(
+              { ...taken(), [potion.clears]: c.play[potion.clears] - cleared },
+              `${name}: rolled ${rolled}`
+            )
+            setEditing(null)
+          }}
+        >
+          Use
+        </button>
+      </Button>
+    )
+  }
   return (
     <ECard kind="gear" type="Inventory">
       <ul className="inv">
         {starting.map(name => (
           <li key={name}>
             <span className="inv-name">{name}</span>
+            {drink(name, () => ({ spent: [...c.play.spent, name] }))}
             <Button native size="sm">
               <button
                 type="button"
@@ -342,13 +381,14 @@ export function Inventory({ c, d, play }: { c: Character; d: Derived; play: Play
                   {it.note && <span className="inv-note">{it.note}</span>}
                 </button>
               </Button>
+              {drink(it.name, () => ({ inventory: withoutOne(items, i) }))}
               <Button native size="sm">
                 <button
                   type="button"
                   className="x"
-                  aria-label={`Remove ${it.name}`}
+                  aria-label={it.qty > 1 ? `Remove one ${it.name}` : `Remove ${it.name}`}
                   onClick={() => {
-                    put(items.filter((_, j) => j !== i))
+                    put(withoutOne(items, i))
                     setEditing(null)
                   }}
                 >

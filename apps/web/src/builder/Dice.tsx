@@ -11,17 +11,12 @@
 import { roll } from '@randsum/roller'
 import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { Character, Derived, Play, Trait } from './character'
+import type { CardDice } from './cardDice'
+import type { Character, Derived, Trait } from './character'
+import { helpersFor } from './helpers'
+import { CardDiceRolls, OtherDice } from './LooseDice'
 import { cap } from './marks'
-import {
-  borrowable,
-  type Gift,
-  giftsFrom,
-  type Party,
-  RALLY_USE,
-  ralliesFor,
-  tagTeam
-} from './party'
+import { borrowable, giftsFrom, type Party, RALLY_USE, ralliesFor, tagTeam } from './party'
 import { DieGlyph, type RollLog, useTableRolls } from './rollLog'
 import {
   type Advantage,
@@ -32,6 +27,7 @@ import {
   rollDamage,
   rollDuality
 } from './rolls'
+import type { PlayFn } from './Sheet'
 import { addFlat, signed } from './stats'
 import { Facet, NumberLine, Opts } from './trayParts'
 
@@ -52,6 +48,14 @@ export type RollAsk = {
   }
   /** Experiences to offer in place of the character's own: a companion's. */
   experiences?: { index: number; name: string; value: number }[]
+  /** Experiences already picked when the tray opens. */
+  picked?: number[]
+  /** Opens as a reaction roll: no Hope, no Fear. */
+  reaction?: boolean
+  /** The dice a domain card's text asks for, rolled one by one. */
+  dice?: CardDice[]
+  /** Only those dice: the card asks for no Duality roll. */
+  only?: boolean
 }
 
 const dualityDetail = (r: Duality, advantage: Advantage) =>
@@ -87,7 +91,7 @@ export function DiceTray({
   ask: RollAsk | null
   setAsk: (ask: RollAsk | null) => void
   /** Marks the sheet, as one step Undo can take back. */
-  mark: (patch: Partial<Play>) => void
+  mark: PlayFn
   open: boolean
   setOpen: (open: boolean) => void
   rolls: RollLog
@@ -118,6 +122,8 @@ export function DiceTray({
   const [asMagic, setAsMagic] = useState(false)
   const [damage, setDamage] = useState<Damage | null>(null)
   const { say, told } = useTableRolls(keep, c, party)
+  /** Counts the asks, so what one card rolled never shows under the next. */
+  const [asks, setAsks] = useState(0)
   const go = useRef<HTMLButtonElement>(null)
 
   /** What a roll pays for is chosen again for each roll: nothing carries over unpaid. */
@@ -131,13 +137,15 @@ export function DiceTray({
   // A new ask opens the tray with a clean slate.
   useEffect(() => {
     if (!ask) return
+    setAsks(n => n + 1)
     setOpen(true)
     clearPaid()
+    setExps(ask.picked ?? [])
     setTrait(null)
     setMore(0)
     setAsMagic(false)
     setAdvantage(null)
-    setReaction(false)
+    setReaction(ask.reaction ?? false)
     setOther(0)
     setRolled(null)
     setDamage(null)
@@ -148,6 +156,7 @@ export function DiceTray({
     setOpen(false)
     setAsk(null)
     setRolled(null)
+    setReaction(false)
     clearPaid()
   }
 
@@ -272,6 +281,19 @@ export function DiceTray({
     </p>
   )
 
+  /** The card's own dice, a critical success adding their highest to damage. */
+  const cardRolls = current.dice && (
+    <CardDiceRolls
+      key={asks}
+      after={rolled}
+      label={current.label.replace(/^Spellcast: /, '')}
+      dice={current.dice}
+      critical={current.only ? null : rolled?.roll.outcome === 'critical' && !rolled.reaction}
+      keep={say}
+      told={rolled ? null : told}
+    />
+  )
+
   if (!open) return null
 
   return (
@@ -286,7 +308,9 @@ export function DiceTray({
         </Button>
       </header>
 
-      {rolled ? (
+      {current.only ? (
+        <div className="dice-body">{cardRolls}</div>
+      ) : rolled ? (
         <div className="dice-body" aria-live="polite">
           <p className={`dice-result ${rolled.roll.outcome}`}>{headline(rolled.roll)}</p>
           <p className="dice-faces">
@@ -340,6 +364,7 @@ export function DiceTray({
             </div>
           )}
           {shownDamage}
+          {cardRolls}
           {current.damage && !damage && (
             <>
               <ul className="dice-parts">{moreDamage}</ul>
@@ -541,6 +566,8 @@ export function DiceTray({
               </Button>
             )}
           </div>
+          {cardRolls}
+          <OtherDice c={c} d={d} mark={mark} keep={say} told={told} />
         </div>
       )}
 
@@ -566,27 +593,4 @@ export function DiceTray({
       </p>
     </section>
   )
-}
-
-/**
- * After a roll, the allies' features that can still change it (SRD 2.0): on
- * Fear, Hallowed Aura; after any action roll, Luckbender, Reassurance and
- * Adjust Reality; if it fails, Witch's Charm and Support Tank. The tray does
- * not know the Difficulty, so a failure's helpers say "If it fails".
- */
-export function helpersFor(
-  gifts: Gift[],
-  r: Pick<Duality, 'outcome'>,
-  reaction: boolean
-): { gift: Gift; when: string }[] {
-  if (r.outcome === 'critical') return []
-  const out: { gift: Gift; when: string }[] = []
-  for (const g of gifts) {
-    const anyRoll = g.rule.name === 'Adjust Reality' || g.rule.name === 'Support Tank'
-    if (reaction && !anyRoll) continue
-    if (g.rule.moment === 'fear' && r.outcome === 'fear') out.push({ gift: g, when: g.rule.gives })
-    if (g.rule.moment === 'roll') out.push({ gift: g, when: g.rule.gives })
-    if (g.rule.moment === 'fail') out.push({ gift: g, when: `If it fails: ${g.rule.gives}` })
-  }
-  return out
 }

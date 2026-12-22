@@ -223,6 +223,7 @@ dialog.share .rest-sub:not(:first-child) {
       .quickbar,
       .notice,
       .mini,
+      .swap-out,
       .x,
       .strip-btn,
       .strip-fold,
