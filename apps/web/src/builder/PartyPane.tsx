@@ -5,9 +5,10 @@
  * this character. Notes never come into it: the campaign's room has none.
  */
 import { PartyCard } from '../campaigns/PartyCard'
-import { derive, signed } from './character'
+import { derive } from './character'
 import { PlayCard } from './marks'
 import { type Gift, giftsFrom, type Party, rallyDie } from './party'
+import { signed } from './stats'
 
 const nameOf = (g: Gift) => g.ally.c.name || g.ally.player
 

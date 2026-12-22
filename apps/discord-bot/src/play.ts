@@ -15,11 +15,11 @@
 import { roll } from '@randsum/roller'
 import {
   type Character,
+  castWith,
   clampPlay,
   type Derived,
   derive,
   type Play,
-  type SheetWeapon,
   TRAITS,
   type Trait,
   upgrade
@@ -29,9 +29,11 @@ import {
   type MoveId,
   moveName,
   type Rest,
+  restSheet,
   takeRest
 } from '../../web/src/builder/rests'
 import { type Advantage, gains, rollDamage, rollDuality } from '../../web/src/builder/rolls'
+import type { SheetWeapon } from '../../web/src/builder/stats'
 import { MAX_FEAR } from '../../web/src/campaigns/campaign'
 import { type Account, sheetUrl } from './account'
 import { ACCENT, type Block, type Card, die, FOOTER, signed, title, track } from './components'
@@ -268,8 +270,10 @@ type Ask = {
   damage?: { notation: string; type: string }
 }
 
-const kindOf = (w: SheetWeapon) =>
-  w.type === 'physical or magic' ? 'phy or mag' : w.type === 'physical' ? 'phy' : 'mag'
+const kindOf = (w: SheetWeapon, training: number) =>
+  w.magic
+    ? `phy (${training} less if you deal magic)`
+    : w.type.replace('physical', 'phy').replace('magic', 'mag')
 
 /** What the roll adds, as the sheet's dice tray works it out (Sheet.tsx, Wild.tsx). */
 function askOf({ c, d }: Loaded, req: SheetRoll): Ask | Refusal {
@@ -289,7 +293,7 @@ function askOf({ c, d }: Loaded, req: SheetRoll): Ask | Refusal {
       )
     const own =
       TRAITS.find(t => t === w.trait) ??
-      (w.trait === 'spellcast' ? d.spellcastTrait : undefined) ??
+      (w.trait === 'spellcast' ? castWith(d, req.trait) : undefined) ??
       (req.trait && req.trait !== 'spellcast' ? req.trait : undefined)
     if (!own)
       return refuse(
@@ -304,11 +308,11 @@ function askOf({ c, d }: Loaded, req: SheetRoll): Ask | Refusal {
         { label: cap(own), value: mod.value },
         ...(w.attackBonus ? [{ label: w.feature?.name ?? 'Weapon', value: w.attackBonus }] : [])
       ],
-      damage: { notation: w.damage, type: kindOf(w) }
+      damage: { notation: w.damage, type: kindOf(w, d.trainingBonus) }
     }
   }
   const spell = req.trait === 'spellcast'
-  const t = req.trait === 'spellcast' ? d.spellcastTrait : req.trait
+  const t = req.trait === 'spellcast' ? castWith(d, null) : req.trait
   if (!t)
     return refuse(
       spell ? 'No Spellcast trait' : 'Which trait?',
@@ -623,13 +627,7 @@ export async function rest(
     .map(move => ({ move }))
   if (choices.length < moves.length)
     return refuse('Not on a short rest', 'Work on a Project is a long-rest move.')
-  const rolled = takeRest(
-    c.play,
-    { tier: d.tier, hopeMax: d.hopeMax, companionSlots: d.companion?.stressSlots ?? 0 },
-    kind,
-    choices,
-    () => roll('1d4').total
-  )
+  const rolled = takeRest(c.play, restSheet(c, d, kind), kind, choices, () => roll('1d4').total)
   const saved = await savePlay(store, account.accountId, loaded, rolled.patch)
   if (!saved) return STALE
 

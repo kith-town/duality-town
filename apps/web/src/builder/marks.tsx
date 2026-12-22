@@ -9,7 +9,7 @@
 import { Button } from 'kithtown/ui/react/button'
 import type { ReactNode } from 'react'
 import { mdInline, md as mdToHtml } from '../lib/md'
-import type { Stat } from './character'
+import type { Stat } from './stats'
 
 export type MarkKind =
   | 'hope'

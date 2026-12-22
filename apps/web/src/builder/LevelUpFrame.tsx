@@ -4,8 +4,9 @@ import { Sheet as KitSheet } from 'kithtown/ui/react/sheet'
 import { StatRow } from 'kithtown/ui/react/stat-row'
 import type { ReactNode } from 'react'
 import { Artwork } from './Artwork'
-import { type Character, type Derived, signed, TRAITS } from './character'
+import { type Character, type Derived, TRAITS } from './character'
 import { cap } from './marks'
+import { signed } from './stats'
 import { href } from './store'
 
 /**

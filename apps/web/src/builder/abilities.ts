@@ -5,7 +5,8 @@
  * (`rests.ts`) and the counter worked out here, if it has one.
  */
 import type { Feature } from 'daggerheart-reference'
-import { TRAITS, type Trait } from './character'
+import { castWith, type Derived, TRAITS, type Trait } from './character'
+import type { Held } from './party'
 
 /** One ability, with the Tip or Note printed after it folded inside. */
 export type Ability = Feature & { asides: Feature[] }
@@ -37,7 +38,23 @@ export type CounterContext = {
   /** Trait values, null for a trait not yet set. */
   traits: Partial<Record<Trait, number | null>>
   spellcast?: Trait
+  /** Sage cards in the loadout and vault, for Fane of the Wilds. */
+  sage?: number
 }
+
+/** What the sheet's counters are worked out from. */
+export const contextOf = (d: Derived): CounterContext => ({
+  level: d.level,
+  // Gifted adds to the rolls a trait makes, not to the trait.
+  traits: Object.fromEntries(
+    TRAITS.map(t => {
+      const s = d.traits[t]
+      return [t, s ? s.value - d.rollBonus : null]
+    })
+  ),
+  spellcast: castWith(d, null),
+  sage: [...d.loadout, ...d.vault].filter(k => k.domain === 'sage').length
+})
 
 /** The most tokens the text says the card holds, from "equal to your …" or "Place N tokens". */
 function tokenMax(text: string, x: CounterContext): number | null {
@@ -49,9 +66,16 @@ function tokenMax(text: string, x: CounterContext): number | null {
   const trait: Trait | undefined = what.startsWith('spellcast')
     ? x.spellcast
     : TRAITS.find(t => t === what)
-  if (trait) return Math.max(1, x.traits[trait] ?? 0)
+  if (trait) return Math.max(/minimum (of )?1/i.test(text) ? 1 : 0, x.traits[trait] ?? 0)
   return null
 }
+
+/** Fane of the Wilds places one per Sage card, and can hold more: a critical gains one. */
+const toPlace = (text: string, x: CounterContext) =>
+  /number of Sage domain cards/i.test(text) ? (x.sage ?? null) : tokenMax(text, x)
+
+/** A card that says it holds tokens has room for one, whatever its trait. */
+const room = (max: number | null) => (max === null ? null : Math.max(1, max))
 
 /** The counter an ability tracks, or null. Keyed by name where the SRD gives it its own word. */
 export function counterFor(f: Feature, x: CounterContext): Counter | null {
@@ -75,6 +99,51 @@ export function counterFor(f: Feature, x: CounterContext): Counter | null {
   }
   // A card that puts tokens on itself; one that only spends another card's (Twin Fang) is not.
   if (/\btokens?\b/i.test(f.text) && /\b(place|gain a token|store|hold)\b/i.test(f.text))
-    return { label: 'Tokens', max: tokenMax(f.text, x), min: 0, start: 0 }
+    return { label: 'Tokens', max: room(tokenMax(f.text, x)), min: 0, start: 0 }
   return null
+}
+
+export type CounterChange = { counters: Record<string, number>; lines: string[] }
+
+/** When a card's own words clear its tokens, and when they place them. */
+const CLEARS = {
+  short:
+    /when you [^.]*take a rest, clear all[^.]*tokens|clear all tokens[^.]*when you take a rest/i,
+  long: /when you take a long rest, clear all[^.]*tokens/i,
+  session: /at the end of each session, clear all[^.]*tokens/i
+}
+const PLACES = {
+  short: null,
+  long: /after a long rest, place a number of tokens/i,
+  session: /at the beginning of a session, place a number of tokens/i
+}
+
+/**
+ * The counters after a rest or at a new session: a card whose text clears its
+ * tokens then has none, and one whose text places them starts full again.
+ */
+export function countersAfter(
+  at: 'short' | 'long' | 'session',
+  held: Held[],
+  /** Owners of the cards in the vault: their tokens clear, but none are placed on them. */
+  vaulted: Held[],
+  counters: Record<string, number>,
+  x: CounterContext
+): CounterChange {
+  const next = { ...counters }
+  const lines: string[] = []
+  for (const { owner, name, text } of [...held, ...vaulted]) {
+    const counter = counterFor({ name, text }, x)
+    if (counter?.label !== 'Tokens') continue
+    const now = counters[owner] ?? 0
+    const aside = vaulted.some(k => k.owner === owner)
+    const placed = !aside && PLACES[at]?.test(text) ? toPlace(text, x) : null
+    // A long rest is a rest too.
+    const clears = CLEARS[at].test(text) || (at === 'long' && CLEARS.short.test(text))
+    const to = placed ?? (clears ? 0 : now)
+    if (to === now) continue
+    next[owner] = to
+    lines.push(placed === null ? `${name}: tokens cleared` : `${name}: ${to} tokens placed`)
+  }
+  return { counters: next, lines }
 }

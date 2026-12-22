@@ -9,10 +9,13 @@ import {
   FOUND_FAMILY_USE,
   giftsFrom,
   partyOf,
+  RALLY_USE,
+  ralliesFor,
   rallyDie,
   TAG_TEAM_USE,
   tagTeam
 } from '../party'
+import { refreshed } from '../rests'
 
 const pc = (id: string, patch: Partial<Character> = {}, play: Partial<Character['play']> = {}) => {
   const c = newCharacter(id)
@@ -83,6 +86,21 @@ describe('Found Family and the other ways to borrow an Experience', () => {
   })
 })
 
+describe('Rally Dice (SRD p.10)', () => {
+  test('one from each Bard, its own included, and none once spent', () => {
+    const lute = pc('Lute', { class: 'bard' })
+    const other = pc('Reed', { class: 'bard' })
+    const list = ralliesFor(lute, derive(lute), [ally(other)])
+    expect(list.map(r => [r.name, r.sides])).toEqual([
+      ['your own', 6],
+      ['Reed', 6]
+    ])
+    const used = { ...lute, play: { ...lute.play, used: list.map(r => RALLY_USE(r.from)) } }
+    expect(ralliesFor(used, derive(used), [ally(other)])).toEqual([])
+    expect(refreshed(used.play.used, 'session')).toEqual([])
+  })
+})
+
 describe('features that reach an ally', () => {
   test("a Bard's Rally Die, and whether the holder's use or Hope allows it", () => {
     const bard = pc('Lute', { class: 'bard' })
@@ -123,14 +141,18 @@ describe('features that reach an ally', () => {
     expect(tagTeam(me, derive(me), ally(pc('Other')))).toEqual({
       cost: 3,
       left: 1,
-      use: TAG_TEAM_USE(0)
+      use: TAG_TEAM_USE
     })
     expect(tagTeam(me, derive(me), ally(brave)).cost).toBe(2)
-    const done = { ...brave, play: { ...brave.play, used: [TAG_TEAM_USE(0)] } }
+    const done = { ...brave, play: { ...brave.play, used: [TAG_TEAM_USE] } }
+    // The extra roll spent, the allies still pay 2 Hope and see Camaraderie as open.
+    const twice = pc('Brave', { ...brave }, { used: ['session:subclass:Mastery:Camaraderie#0'] })
+    const open = giftsFrom([ally(twice)]).find(g => g.rule.name === 'Camaraderie')
+    expect(open?.blocked).toBeNull()
     expect(tagTeam(done, derive(done), ally(me))).toEqual({
       cost: 3,
       left: 1,
-      use: TAG_TEAM_USE(1)
+      use: 'session:subclass:Mastery:Camaraderie#0'
     })
   })
 })

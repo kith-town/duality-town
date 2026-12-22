@@ -98,6 +98,10 @@ export function heldFeatures(d: Derived): Held[] {
   return out
 }
 
+/** The vault's cards, named as `heldFeatures` names the loadout's. */
+export const vaultedCards = (d: Derived): Held[] =>
+  d.vault.map(k => ({ owner: `card:${k.slug}`, name: k.name, text: k.text }))
+
 /** Whether a feature's limited use is spent on the sheet of the character holding it. */
 export const spent = (c: Character, owner: string) =>
   (c.play.used ?? []).some(k => k.includes(`:${owner}#`))
@@ -237,14 +241,42 @@ export function giftsFrom(allies: Ally[]): Gift[] {
       const f = list.find(x => x.name === rule.name)
       if (!f) continue
       const name = ally.c.name || ally.player
-      const blocked = spent(ally.c, f.owner)
-        ? `${name} has used it`
-        : rule.hope && ally.c.play.hope < rule.hope
-          ? `${name} needs ${rule.hope} Hope, holds ${ally.c.play.hope}`
-          : null
+      // Camaraderie's mark is the holder's extra roll; its discount never runs out.
+      const blocked =
+        rule.moment !== 'tagteam' && spent(ally.c, f.owner)
+          ? `${name} has used it`
+          : rule.hope && ally.c.play.hope < rule.hope
+            ? `${name} needs ${rule.hope} Hope, holds ${ally.c.play.hope}`
+            : null
       out.push({ rule, ally, owner: f.owner, blocked })
     }
   return out
+}
+
+/**
+ * A Rally Die spent this session, marked on the sheet of the character who rolled
+ * it. `from` is the Bard's account, or `own` for the Bard's own die.
+ */
+export const RALLY_USE = (from: string) => `session:rally-${from}:Rally Die#0`
+
+/** The Rally Dice this character still holds: one from each Bard, its own included (SRD p.10). */
+export function ralliesFor(
+  c: Character,
+  d: Derived,
+  allies: Ally[]
+): { from: string; name: string; sides: number }[] {
+  const used = c.play.used ?? []
+  const own = heldFeatures(d).some(f => f.name === 'Rally')
+  return [
+    ...(own ? [{ from: 'own', name: 'your own', sides: rallyDie(c) }] : []),
+    ...giftsFrom(allies)
+      .filter(g => g.rule.moment === 'rally')
+      .map(g => ({
+        from: g.ally.account,
+        name: g.ally.c.name || g.ally.player,
+        sides: rallyDie(g.ally.c)
+      }))
+  ].filter(r => !used.includes(RALLY_USE(r.from)))
 }
 
 /** A Bard ally's Rally Die (SRD p.10): d6, d8 from level 5, d10 with Epic Poetry (p.11). */
@@ -313,19 +345,21 @@ export function borrowable(c: Character, d: Derived, allies: Ally[]): Borrowed[]
   return out
 }
 
-/** Tag Team Rolls (SRD p.47): once per session, 3 Hope; Camaraderie (p.28) changes both. */
-export const TAG_TEAM_USE = (n: number) => `session:tag-team#${n}`
+/**
+ * Tag Team Rolls (SRD p.47): once per session, 3 Hope; Camaraderie (p.28) changes
+ * both, and its extra roll is the mark on its own card.
+ */
+export const TAG_TEAM_USE = 'session:tag-team#0'
 
 export function tagTeam(
   c: Character,
   d: Derived,
   partner: Ally
 ): { cost: number; left: number; use: string | null } {
-  const mine = heldFeatures(d).some(f => f.name === 'Camaraderie')
+  const mine = heldFeatures(d).find(f => f.name === 'Camaraderie')
   const theirs = heldFeatures(derive(partner.c)).some(f => f.name === 'Camaraderie')
-  const allowed = mine ? 2 : 1
   const used = c.play.used ?? []
-  const open = Array.from({ length: allowed }, (_, i) => TAG_TEAM_USE(i)).filter(
+  const open = [TAG_TEAM_USE, ...(mine ? [`session:${mine.owner}#0`] : [])].filter(
     k => !used.includes(k)
   )
   return { cost: theirs ? 2 : 3, left: open.length, use: open[0] ?? null }

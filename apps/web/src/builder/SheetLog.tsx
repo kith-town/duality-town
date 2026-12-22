@@ -1,6 +1,6 @@
 import { ADVANCEMENTS, type Character } from './character'
-import type { RollLog } from './Dice'
 import { find } from './data'
+import type { RollLog } from './rollLog'
 
 /** The Log page: each level gained, and the rolls made this session. */
 export function SheetLog({ c, log }: { c: Character; log: RollLog['log'] }) {

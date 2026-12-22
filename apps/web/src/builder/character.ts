@@ -20,6 +20,21 @@ import {
   type Weapon
 } from './data'
 import { cleanProjects, type Project } from './projects'
+import {
+  ANCESTRY_BONUS,
+  addFlat,
+  BARE_BONES,
+  type Bonus,
+  damageRoll,
+  gearMods,
+  type Part,
+  type SheetWeapon,
+  type Stat,
+  SUBCLASS_BONUS,
+  sheetWeapon,
+  stat,
+  type Target
+} from './stats'
 import { type Companion, type CompanionSheet, companionSheet, type Shape, shapeOf } from './wilds'
 
 export const TRAITS = [
@@ -553,9 +568,16 @@ export function traitsLeft(c: Character): number[] {
   return left
 }
 
-/** A two-handed primary leaves no hand for a secondary. */
+/** Whether a class (or a multiclass) gives the Warrior's Combat Training (SRD p.28). */
+export const hasCombatTraining = (c: Pick<Character, 'class' | 'levels'>) =>
+  hasClassFeature(c, 'Combat Training')
+
+/** A two-handed primary leaves no hand for a secondary, unless burden is ignored. */
+export const handsFull = (c: Pick<Character, 'class' | 'levels' | 'primary'>) =>
+  find.weapon(c.primary)?.burden === 'Two-Handed' && !hasCombatTraining(c)
+
 export function setPrimary(c: Character, slug: string | null): Character {
-  const two = find.weapon(slug)?.burden === 'Two-Handed'
+  const two = handsFull({ ...c, primary: slug })
   return { ...c, primary: slug, secondary: two || slug === UNARMED ? null : c.secondary }
 }
 
@@ -608,123 +630,6 @@ export function classItems(cls: Class | undefined): string[] {
 
 /* ---- Derived sheet ---- */
 
-export type Part = { label: string; value: number }
-export type Stat = { value: number; parts: Part[] }
-
-function stat(parts: Part[], max = Number.POSITIVE_INFINITY): Stat {
-  const kept = parts.filter((p, i) => i === 0 || p.value !== 0)
-  return { value: Math.min(max, sum(kept)), parts: kept }
-}
-const sum = (parts: Part[]) => parts.reduce((n, p) => n + p.value, 0)
-
-/** "12 Rogue, +1 Flexible, −1 Heavy" for a tooltip. */
-export function explain(s: Stat): string {
-  return s.parts
-    .map((p, i) => `${i === 0 ? p.value : signed(p.value)} ${p.label}`)
-    .join(', ')
-    .trim()
-}
-
-export function signed(n: number): string {
-  return n < 0 ? `−${-n}` : `+${n}`
-}
-
-/** "d8+1" with 1 more is "d8+2"; "d10" is "d10+1". */
-export function addFlat(dice: string, n: number): string {
-  if (!n) return dice
-  const m = dice.match(/^(.*?)([+−-])(\d+)$/)
-  const flat = m ? (m[2] === '+' ? 1 : -1) * Number(m[3]) + n : n
-  const head = m ? (m[1] ?? '') : dice
-  return flat === 0 ? head : `${head}${flat < 0 ? '−' : '+'}${Math.abs(flat)}`
-}
-
-/** "d8+1" at Proficiency 2 is "2d8+1": Proficiency multiplies the dice, not the flat bonus. */
-export function damageRoll(dice: string, proficiency: number): string {
-  return dice.replace(/(?<!\d)d(\d+)/g, `${proficiency}d$1`)
-}
-
-type Target = 'evasion' | 'armor' | 'thresholds' | 'severe' | 'attack' | Trait
-const TARGETS: Record<string, Target> = {
-  Evasion: 'evasion',
-  'Armor Score': 'armor',
-  'damage thresholds': 'thresholds',
-  'attack rolls': 'attack',
-  Agility: 'agility',
-  Strength: 'strength',
-  Finesse: 'finesse',
-  Instinct: 'instinct',
-  Presence: 'presence',
-  Knowledge: 'knowledge'
-}
-const GEAR_MOD =
-  /([+−-])(\d+) (?:to )?(?:your )?(all character traits and Evasion|Evasion|Armor Score|damage thresholds|Severe damage threshold|attack rolls|Agility|Strength|Finesse|Instinct|Presence|Knowledge)\b/g
-
-/** The flat bonuses a weapon or armor feature states, such as "+2 to Armor Score; −1 to Evasion". */
-export function gearMods(
-  feature: { name: string; text: string } | null
-): { target: Target; value: number; label: string }[] {
-  if (!feature) return []
-  return [...feature.text.matchAll(GEAR_MOD)].flatMap(m => {
-    const value = (m[1] === '+' ? 1 : -1) * Number(m[2])
-    const targets: Target[] =
-      m[3] === 'all character traits and Evasion'
-        ? [...TRAITS, 'evasion']
-        : m[3] === 'Severe damage threshold'
-          ? ['severe']
-          : [TARGETS[m[3] ?? '']].filter((t): t is Target => !!t)
-    return targets.map(target => ({ target, value, label: feature.name }))
-  })
-}
-
-/**
- * Features that change a number on the sheet for good, by the feature's name.
- * Ancestry features are keyed by name because Mixed Ancestry takes them one at a time.
- */
-type Bonus = Partial<Record<'evasion' | 'armor' | 'major' | 'severe' | 'hp' | 'stress', number>>
-const ANCESTRY_BONUS: Record<string, Bonus> = {
-  Stoneskin: { armor: 1, major: 1, severe: 1 },
-  Endurance: { hp: 1 },
-  'High Stamina': { stress: 1 },
-  Nimble: { evasion: 1 }
-}
-/** Subclass features, on any of the three cards, by name. */
-const SUBCLASS_BONUS: Record<string, Bonus> = {
-  Rugged: { severe: 3 },
-  Unwavering: { major: 1, severe: 1 },
-  Unrelenting: { major: 2, severe: 2 },
-  Undaunted: { major: 3, severe: 3 },
-  'At Ease': { stress: 1 },
-  Battlemage: { hp: 1 },
-  'Fleeting Shadow': { evasion: 1 },
-  Ascendant: { severe: 4 }
-}
-/** Bare Bones (Valor 1): base thresholds while unarmored, by tier. */
-const BARE_BONES = [
-  { major: 9, severe: 19 },
-  { major: 11, severe: 24 },
-  { major: 13, severe: 31 },
-  { major: 15, severe: 38 }
-]
-
-export type SheetWeapon = {
-  name: string
-  slug: string | null
-  trait: string
-  range: string
-  damage: string
-  type: string
-  burden: string
-  tier: number
-  feature: { name: string; text: string } | null
-  /** Flat bonus to attack rolls from the weapon's own feature. */
-  attackBonus: number
-  /** The dice as printed on the weapon, before Proficiency. */
-  dice: string
-  /** Features of the other weapon that change this one, such as Paired. */
-  notes: { name: string; text: string }[]
-  page?: number
-}
-
 export type Derived = {
   level: number
   tier: number
@@ -748,6 +653,8 @@ export type Derived = {
   ancestries: { name: string; slug: string; page: number }[]
   ancestryFeatures: Feature[]
   spellcastTrait: Trait | undefined
+  /** Every trait a Spellcast Roll can use: a multiclass adds its own (SRD p.54). */
+  spellcastTraits: Trait[]
   proficiency: number
   traits: Record<Trait, Stat | null>
   evasion: Stat | null
@@ -782,38 +689,22 @@ export type Derived = {
   scarred: number
   /** Grimdark's Shadow-Touched: damage bonus equal to the scars (SRD p.195), or 0. */
   shadowBonus: number
+  /** The Warrior's Combat Training: the level, added to physical damage, or 0. */
+  trainingBonus: number
   /** Combo Strike's die: a d4, one step larger for each Combo Die advancement. Null without it. */
   comboDie: string | null
 }
 
-/** Whether a class (or a multiclass) gives Combo Strike, and so the Combo Die advancement. */
-export function hasCombo(c: Pick<Character, 'class' | 'levels'>): boolean {
-  return [find.class(c.class), multiclassOf(c.levels)?.cls].some(k =>
-    k?.classFeatures.some(f => f.name === 'Combo Strike')
+/** Whether the class, or the one multiclassed into, has a class feature by this name. */
+const hasClassFeature = (c: Pick<Character, 'class' | 'levels'>, name: string): boolean =>
+  [find.class(c.class), multiclassOf(c.levels)?.cls].some(k =>
+    k?.classFeatures.some(f => f.name === name)
   )
-}
-const COMBO_DICE = ['d4', 'd6', 'd8', 'd10', 'd12']
 
-export function sheetWeapon(w: Weapon | undefined, proficiency: number): SheetWeapon | undefined {
-  if (!w) return undefined
-  return {
-    name: w.name,
-    slug: w.slug,
-    trait: w.trait,
-    range: w.range,
-    damage: damageRoll(w.damage.dice, proficiency),
-    dice: w.damage.dice,
-    type: w.damage.type,
-    burden: w.burden,
-    tier: w.tier,
-    feature: w.feature,
-    attackBonus: gearMods(w.feature)
-      .filter(m => m.target === 'attack')
-      .reduce((n, m) => n + m.value, 0),
-    notes: [],
-    page: w.source.page
-  }
-}
+/** Whether a class (or a multiclass) gives Combo Strike, and so the Combo Die advancement. */
+export const hasCombo = (c: Pick<Character, 'class' | 'levels'>) =>
+  hasClassFeature(c, 'Combo Strike')
+const COMBO_DICE = ['d4', 'd6', 'd8', 'd10', 'd12']
 
 /** How many times each advancement has been taken from each tier's list, as "tier:kind". */
 export function slotsUsed(levels: LevelUp[]): Record<string, number> {
@@ -890,17 +781,21 @@ export function derive(c: Character): Derived {
   // Shadow-Touched adds the scars to damage, while the campaign plays by that rule.
   const shadow =
     hasRule(c.campaign?.rules, 'grimdark.shadow-pcs') && c.play.rules?.shadow ? scarred : 0
-  /** A weapon's damage with Gifted and Shadow-Touched added. */
-  const boosted = (w: SheetWeapon | undefined): SheetWeapon | undefined =>
-    w && gifted + shadow ? { ...w, damage: addFlat(w.damage, gifted + shadow) } : w
   const ancestryName =
     first && second && first !== second ? `${first.name} / ${second.name}` : (first?.name ?? '')
 
   const level = levelOf(c)
   const tier = tierOf(level)
-  const canBeast = [cls, multiclassOf(c.levels)?.cls].some(k =>
-    k?.classFeatures.some(f => f.name === 'Beastform')
-  )
+  const training = hasCombatTraining(c) ? level : 0
+  /** A weapon's damage with Gifted, Shadow-Touched and Combat Training added. */
+  const boosted = (w: SheetWeapon | undefined): SheetWeapon | undefined => {
+    if (!w) return w
+    const any = addFlat(w.damage, gifted + shadow)
+    if (!training || !w.type.includes('physical')) return { ...w, damage: any }
+    const damage = addFlat(any, training)
+    return { ...w, damage, ...(w.type.includes('magic') ? { magic: any } : {}) }
+  }
+  const canBeast = hasClassFeature(c, 'Beastform')
   const beast = canBeast ? shapeOf(c.play.beastform ?? null, c.play.beastBase ?? null) : null
   const advs = c.levels.flatMap((l, i) => l.advancements.map(a => ({ ...a, level: i + 2 })))
   const count = (kind: AdvancementKind) => advs.filter(a => a.kind === kind).length
@@ -915,7 +810,7 @@ export function derive(c: Character): Derived {
   const unarmored = !armor
   const unarmed = c.primary === UNARMED && cls?.slug === 'brawler'
   const primaryW = find.weapon(c.primary)
-  const secondaryW = find.weapon(c.secondary)
+  const secondaryW = handsFull(c) ? undefined : find.weapon(c.secondary)
   const cards = ownedCards(c, c.levels)
     .map(s => find.card(s ?? null))
     .filter((x): x is DomainCard => !!x)
@@ -987,7 +882,10 @@ export function derive(c: Character): Derived {
     })
   ) as Record<Trait, Stat | null>
   const traitValue = (t: Trait | undefined) => (t ? (traits[t]?.value ?? 0) : 0)
-  const spellcastTrait = subclass?.spellcastTrait
+  const spellcastTraits = [
+    ...new Set([subclass?.spellcastTrait, multi?.subclass.spellcastTrait])
+  ].filter((t): t is Trait => !!t)
+  const spellcastTrait = spellcastTraits[0]
 
   const evasion = cls
     ? stat([
@@ -1132,6 +1030,7 @@ export function derive(c: Character): Derived {
       .map(a => ({ name: a.name, slug: a.slug, page: a.source.page })),
     ancestryFeatures,
     spellcastTrait,
+    spellcastTraits,
     proficiency,
     // Gifted adds to every action and reaction roll, which a trait is rolled with,
     // so the shield shows it; Evasion and the rest above used the trait alone.
@@ -1164,7 +1063,7 @@ export function derive(c: Character): Derived {
     canBeast,
     beast,
     beastAttack: beast
-      ? {
+      ? boosted({
           name: beast.name,
           slug: null,
           trait: beast.trait,
@@ -1178,7 +1077,7 @@ export function derive(c: Character): Derived {
           attackBonus: 0,
           notes: [],
           page: beast.page
-        }
+        })
       : undefined,
     hasCompanion,
     companion,
@@ -1186,6 +1085,7 @@ export function derive(c: Character): Derived {
     hopeMax: Math.max(0, MAX_HOPE + (companion?.hopeSlot ? 1 : 0) - scarred),
     scarred,
     shadowBonus: shadow,
+    trainingBonus: training,
     comboDie: hasCombo(c)
       ? (COMBO_DICE[Math.min(COMBO_DICE.length - 1, count('combo'))] ?? null)
       : null,
@@ -1204,6 +1104,11 @@ export function derive(c: Character): Derived {
     startingItems
   }
 }
+
+/** A multiclass casts with either of its Spellcast traits: the one asked for, or its best. */
+export const castWith = (d: Derived, asked: string | null): Trait | undefined =>
+  d.spellcastTraits.find(t => t === asked) ??
+  [...d.spellcastTraits].sort((a, b) => (d.traits[b]?.value ?? 0) - (d.traits[a]?.value ?? 0))[0]
 
 /* ---- Progress ---- */
 

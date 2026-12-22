@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { newCharacter } from '../character'
-import { limitsIn, movesFor, refreshed, takeRest, useKey } from '../rests'
+import { limitsIn, movesFor, refreshed, takeRest, useKey, usesOf } from '../rests'
 
 const sheet = (tier: number, companionSlots = 0) => ({ tier, hopeMax: 6, companionSlots })
 const play = (patch = {}) => ({ ...newCharacter('t').play, ...patch })
@@ -19,6 +19,17 @@ describe('limited uses', () => {
       { kind: 'rest', label: 'Once per short rest' }
     ])
     expect(limitsIn('Spend a Hope to reroll.')).toEqual([])
+  })
+
+  test('a feature with several uses has a mark for each', () => {
+    const songs = usesOf('subclass:Foundation:Gifted Performer', 'once each per long rest')
+    expect(songs.map(s => [s.kind, s.label])).toEqual([
+      ['long', 'Relaxing Song'],
+      ['long', 'Epic Song'],
+      ['long', 'Heartbreaking Song']
+    ])
+    expect(usesOf('subclass:Mastery:Reliable Backup', 'three times per session')).toHaveLength(2)
+    expect(usesOf('card:x', 'Once per rest')).toEqual(limitsIn('Once per rest'))
   })
 
   test('a short rest brings back per-rest uses, a long rest per-long-rest ones too', () => {
@@ -97,6 +108,13 @@ describe('taking a rest', () => {
     // Martial Preparation (SRD p.28) only while a Slayer is in the party.
     expect(movesFor('short')).not.toContain('martial')
     expect(movesFor('short', true)).toContain('martial')
+  })
+
+  test('a Vampire loses a Feed token at a long rest only (SRD p.45)', () => {
+    const vampire = { ...sheet(1), feeds: true }
+    expect(takeRest(play({ feed: 2 }), vampire, 'long', [], () => 1).patch.feed).toBe(1)
+    expect(takeRest(play({ feed: 0 }), vampire, 'long', [], () => 1).patch.feed).toBeUndefined()
+    expect(takeRest(play({ feed: 2 }), vampire, 'short', [], () => 1).patch.feed).toBeUndefined()
   })
 
   test('a companion clears Stress with you and returns at a long rest', () => {

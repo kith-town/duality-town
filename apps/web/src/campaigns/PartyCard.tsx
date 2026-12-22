@@ -6,7 +6,7 @@
  * Evasion and thresholds as stat bubbles, and live Hit Points, Stress, Hope
  * and Armor Slots in the sheet's marks.
  */
-import { type Character, derive, MAX_HOPE } from '../builder/character'
+import { type Character, derive } from '../builder/character'
 import { PlayCard, Track, working } from '../builder/marks'
 import { PORTRAITS_API, readLocal } from '../builder/portrait'
 import { updateCharacter } from '../builder/store'
@@ -148,7 +148,7 @@ export function PartyCard({
               kind="hope"
               label={`${name}'s Hope`}
               value={c.play.hope}
-              max={MAX_HOPE}
+              max={d.hopeMax}
               onChange={mark('hope')}
             />
           </dd>

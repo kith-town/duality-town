@@ -63,7 +63,10 @@ export type DamageDice = { dice: { count: number; sides: number }[]; flat: numbe
 
 /** "2d8+d6+3" as its dice and its flat part; null when it is not dice. */
 export function parseDamage(notation: string): DamageDice | null {
-  const terms = notation.replace(/\s+/g, '').match(/[+-]?[^+-]+/g)
+  const terms = notation
+    .replace(/\s+/g, '')
+    .replace(/−/g, '-')
+    .match(/[+-]?[^+-]+/g)
   if (!terms) return null
   const out: DamageDice = { dice: [], flat: 0 }
   for (const term of terms) {

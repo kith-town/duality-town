@@ -9,7 +9,7 @@
 import { Button } from 'kithtown/ui/react/button'
 import { useState, useSyncExternalStore } from 'react'
 import { describeMarks, summarize } from '../builder/changes'
-import { type Character, CONDITIONS, derive, MAX_HOPE, type Play } from '../builder/character'
+import { type Character, CONDITIONS, derive, type Play } from '../builder/character'
 import { Track } from '../builder/marks'
 import { ProjectBoxes } from '../builder/ProjectsCard'
 import { partyOf } from '../builder/party'
@@ -218,7 +218,7 @@ function Suggest({
   const max = {
     hp: d.hp?.value ?? 0,
     stress: d.stress.value,
-    hope: MAX_HOPE,
+    hope: d.hopeMax,
     armor: d.armorScore.value
   }
   const parts = draft ? partsOf(c, draft) : null

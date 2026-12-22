@@ -1,8 +1,9 @@
 /** The level up's steps, and the half-made level kept in the tab between visits. */
 
-import { type Derived, type LevelUp as Draft, signed, TRAITS } from './character'
+import { type Derived, type LevelUp as Draft, TRAITS } from './character'
 import { emptyLevelUp } from './leveling'
 import { cap } from './marks'
+import { signed } from './stats'
 
 export type Step = 'achievement' | 'advancements' | 'card' | 'review'
 

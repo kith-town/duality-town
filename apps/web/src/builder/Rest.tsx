@@ -24,17 +24,18 @@ import {
 import {
   type Choice,
   consequence,
-  limitsIn,
   MOVES,
   MOVES_PER_REST,
   moveGain,
   moveName,
   movesFor,
   type Rest,
+  restSheet,
   SHORT_RESTS_IN_A_ROW,
   takeRest,
   unready,
-  useKey
+  useKey,
+  usesOf
 } from './rests'
 import { luckbringers, newSession } from './sessions'
 import { newId } from './store'
@@ -54,7 +55,7 @@ export function Uses({
   used: string[]
   toggle: (key: string) => void
 }) {
-  const limits = limitsIn(text)
+  const limits = usesOf(owner, text)
   if (!limits.length) return null
   return (
     <span className="uses">
@@ -67,10 +68,14 @@ export function Uses({
               type="button"
               className="facet use"
               aria-pressed={on}
-              title={on ? 'Press to make it available again' : 'Press when you use it'}
+              title={
+                on
+                  ? `Used until ${UNTIL[l.kind]}. Press to make it available again`
+                  : 'Press when you use it'
+              }
               onClick={() => toggle(key)}
             >
-              {on ? `Used until ${UNTIL[l.kind]}` : l.label}
+              {on ? (l.named ? `${l.label}: used` : `Used until ${UNTIL[l.kind]}`) : l.label}
             </button>
           </Button>
         )
@@ -143,7 +148,7 @@ export function RestDialog({
     if (missing.some(Boolean)) return
     const r = takeRest(
       c.play,
-      { tier: d.tier, hopeMax: d.hopeMax, companionSlots: d.companion?.stressSlots ?? 0 },
+      restSheet(c, d, rest),
       rest,
       choices.map(x => (x.fresh ? { ...x, fresh: project(x.fresh) } : x)),
       () => roll('1d4').total
@@ -303,18 +308,16 @@ export function RestDialog({
               {started}
             </p>
           ) : (
-            (sessionUses > 0 || luck.length > 0) && (
-              <p className="hint">
-                {sessionUses > 0 &&
-                  `${sessionUses} once-per-session ${sessionUses === 1 ? 'use is' : 'uses are'} spent. `}
-                {luck.length > 0 && `Luckbringer: a Hope as the session starts. `}
-                <Button native size="sm">
-                  <button type="button" className="mini" onClick={startSession}>
-                    Start a new session
-                  </button>
-                </Button>
-              </p>
-            )
+            <p className="hint">
+              {sessionUses > 0 &&
+                `${sessionUses} once-per-session ${sessionUses === 1 ? 'use is' : 'uses are'} spent. `}
+              {luck.length > 0 && `Luckbringer: a Hope as the session starts. `}
+              <Button native size="sm">
+                <button type="button" className="mini" onClick={startSession}>
+                  Start a new session
+                </button>
+              </Button>
+            </p>
           )}
         </div>
       )}

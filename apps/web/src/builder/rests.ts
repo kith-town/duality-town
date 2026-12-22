@@ -8,14 +8,23 @@
  * next rest is a long one.
  */
 import type { RollResult } from '../campaigns/encounter'
-import type { Play } from './character'
+import { type CounterChange, contextOf, countersAfter } from './abilities'
+import type { Character, Derived, Play } from './character'
+import { heldFeatures, vaultedCards } from './party'
 import { advance, isDone, type Project, progressFor } from './projects'
 
 export type Rest = 'short' | 'long'
 export type Limit = 'rest' | 'long' | 'session'
 
+export type Use = {
+  kind: Limit
+  label: string
+  /** The label names which of several uses this is, so it still shows once spent. */
+  named?: boolean
+}
+
 /** The limits a feature's text names, in order: "Once per rest", "3 times per long rest". */
-export function limitsIn(text: string): { kind: Limit; label: string }[] {
+export function limitsIn(text: string): Use[] {
   const found = text.matchAll(
     /\b(once|twice|\w+ times?)?\s*per (short rest|long rest|rest|session)\b/gi
   )
@@ -28,6 +37,27 @@ export function limitsIn(text: string): { kind: Limit; label: string }[] {
     }
   })
 }
+
+const SONGS = ['Relaxing Song', 'Epic Song', 'Heartbreaking Song']
+
+/** Features with more uses than their words give a limit for, one mark each (SRD 2.0). */
+const SEVERAL: Record<string, Use[]> = {
+  // Troubadour (p.10): each song once per long rest, then twice with Virtuoso.
+  'Gifted Performer': SONGS.map(label => ({ kind: 'long', label, named: true })),
+  Virtuoso: SONGS.map(s => ({ kind: 'long', label: `${s} again`, named: true })),
+  // Syndicate (p.24): Contacts Everywhere keeps its own mark; this makes it three.
+  'Reliable Backup': ['Second contact', 'Third contact'].map(label => ({
+    kind: 'session',
+    label,
+    named: true
+  })),
+  // Call of the Brave (p.28): the dice tray spends this same mark (`tagTeam` in party.ts).
+  Camaraderie: [{ kind: 'session', label: 'Extra Tag Team Roll', named: true }]
+}
+
+/** A feature's uses to mark. `owner` ends with its name: "subclass:Foundation:Gifted Performer". */
+export const usesOf = (owner: string, text: string): Use[] =>
+  SEVERAL[owner.slice(owner.lastIndexOf(':') + 1)] ?? limitsIn(text)
 
 /** A spent use is stored as "<limit>:<what it belongs to>#<which limit in its text>". */
 export const useKey = (kind: Limit, owner: string, index: number) => `${kind}:${owner}#${index}`
@@ -103,18 +133,39 @@ export function unready(c: Choice, projects: Project[]): string | null {
 
 export const MOVES_PER_REST = 2
 
+/** What a rest needs to know of the sheet. */
+export type RestSheet = {
+  tier: number
+  hopeMax: number
+  /** A companion's Stress slots; 0 without one. */
+  companionSlots: number
+  /** A Vampire: a long rest removes a Feed token (p.45). */
+  feeds?: boolean
+  /** Tokens the rest clears or places again (`countersAfter`). */
+  counters?: CounterChange
+}
+
+export const restSheet = (c: Character, d: Derived, rest: Rest): RestSheet => ({
+  tier: d.tier,
+  hopeMax: d.hopeMax,
+  companionSlots: d.companion?.stressSlots ?? 0,
+  feeds: d.transformation?.slug === 'vampire',
+  counters: countersAfter(
+    rest,
+    heldFeatures(d),
+    vaultedCards(d),
+    c.play.counters ?? {},
+    contextOf(d)
+  )
+})
+
 /**
  * Take the rest: the marks it clears, the uses it brings back, and each thing
  * that happened as a line to read out. `d4` rolls one four-sided die.
  */
 export function takeRest(
   play: Play,
-  sheet: {
-    tier: number
-    hopeMax: number
-    /** A companion's Stress slots; 0 without one. */
-    companionSlots: number
-  },
+  sheet: RestSheet,
   rest: Rest,
   choices: Choice[],
   d4: () => number
@@ -187,6 +238,10 @@ export function takeRest(
       )
     }
   }
+  const feed = play.feed ?? 0
+  const fed = rest === 'long' && sheet.feeds && feed > 0
+  if (fed) lines.push(`Feed: removed a token (${feed - 1} left)`)
+  if (sheet.counters) lines.push(...sheet.counters.lines)
   const used = refreshed(play.used ?? [], rest)
   const back = (play.used ?? []).length - used.length
   if (back) lines.push(`${back} limited ${back === 1 ? 'use' : 'uses'} refreshed`)
@@ -196,6 +251,8 @@ export function takeRest(
       used,
       shortRests: rest === 'short' ? (play.shortRests ?? 0) + 1 : 0,
       companionStress: companion,
+      ...(fed ? { feed: feed - 1 } : {}),
+      ...(sheet.counters?.lines.length ? { counters: sheet.counters.counters } : {}),
       ...(projects !== (play.projects ?? []) ? { projects } : {})
     },
     lines
