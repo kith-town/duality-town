@@ -3,12 +3,18 @@
 duality.town and its Discord bot deploy from GitHub Actions with the shared
 Deploy from [alxjrvs/ci](https://github.com/alxjrvs/ci), as every
 JRVS.works site does: [`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml)
-runs once CI (Test, Audit and Review) is green on `main`, and only for `main`'s
-head. A red CI deploys nothing. To redeploy, re-run the last green Deploy run.
+sends `main`'s head to [staging](#staging) once CI (Test, Audit and Review) is green.
+A red CI deploys nothing. To redeploy, re-run the last green Deploy run.
+
+**Production is by hand:** Actions > Deploy > Run workflow, on `main` (or
+`gh workflow run deploy.yml --ref main`). It sends the commit staging runs, its migrations
+included, to duality.town and its bot. One run can carry several merges, so a migration that
+drops something merges only once the code that stopped using it is live on duality.town, not
+just on staging.
 
 Each job calls [`tools/workers-builds.ts`](../../tools/workers-builds.ts), so
 what a deploy does is reviewed in git (the file keeps its name from when
-Cloudflare Workers Builds ran it, and reads the branch from `WORKERS_CI_BRANCH`):
+Cloudflare Workers Builds ran it, and reads the branch from `WORKERS_CI_BRANCH`). For production:
 
 | Job    | Worker                | Runs                                                                                                                                                                                                                       |
 | ------ | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

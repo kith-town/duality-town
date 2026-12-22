@@ -19,7 +19,8 @@ The bot is `--name duality-discord-bot`. Code and pages go back at once; **data 
 the tables' rooms and R2 stay as they are
 ([Cloudflare: rollbacks](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/)).
 
-- **Then revert on `main`.** The next green CI on `main` deploys its head over the rollback.
+- **Then revert on `main`.** A green CI puts the revert on staging only: once it is there, run
+  Deploy by hand (`gh workflow run deploy.yml --ref main`) to ship it over the rollback.
 - **Migrations stay applied.** Older code runs on the newer database. That holds while migrations
   only add; one that drops or renames says so in a `-- contract:` line. Never roll back past it.
 - **Never past a change to `exports` in `wrangler.jsonc`** (a room class made, renamed or

@@ -27,7 +27,7 @@ The bot (`apps/discord-bot`, [ADR-003](../adr/003-discord-bot.md)) is the Discor
    `DISCORD_GUILD_ID=<server id>` registers them on one server instead, where they show at once.
    It is the kit's `deployCommandsFromEnv`, so `--clear-guild` (after a global register) and
    `--clear` work here too.
-   Every bot deploy also registers them, with `DUALITY_DISCORD_CLIENT_ID` and
+   Every production deploy of the bot also registers them, with `DUALITY_DISCORD_CLIENT_ID` and
    `DUALITY_DISCORD_CLIENT_SECRET` from the kith-town-ci 1Password Environment ([deploys.md](deploys.md)).
 
 ## Check
