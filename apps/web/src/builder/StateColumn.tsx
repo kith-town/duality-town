@@ -1,4 +1,4 @@
-/** The left column: bonuses set by hand and every feature card. */
+/** The left column: every feature card, and the bonuses set by hand: first once there are any. */
 import { Button } from 'kithtown/ui/react/button'
 import { BonusBox } from './BonusBox'
 import { classExtra } from './ClassFeatures'
@@ -16,7 +16,7 @@ export function StateColumn({ desk }: { desk: Desk }) {
   return (
     <div className="scol scol-state">
       <fieldset className="ro-lock" disabled={readOnly}>
-        <BonusBox desk={desk} />
+        {c.play.bonuses.length > 0 && <BonusBox desk={desk} />}
         {d.cls && (
           <h2 className="pane-head sheet-banner">
             Class Feature
@@ -187,14 +187,14 @@ export function StateColumn({ desk }: { desk: Desk }) {
               })}
             />
           )}
-          {(d.transformation || d.community || d.ancestryFeatures.length > 0) && (
+          {d.transformation && (
             <h2 className="pane-head">
               <span>
                 Transformation
-                {d.transformation && <span className="stat-label"> · {d.transformation.name}</span>}
+                <span className="stat-label"> · {d.transformation.name}</span>
               </span>
               <a className="stat-label" href={href.build(c.id, 'transformation')}>
-                {d.transformation ? 'Change' : 'Add'}
+                Change
               </a>
             </h2>
           )}
@@ -216,7 +216,7 @@ export function StateColumn({ desk }: { desk: Desk }) {
               </Button>
             </p>
           )}
-          {d.transformation ? (
+          {d.transformation && (
             <>
               <Abilities
                 list={d.transformation.features}
@@ -243,17 +243,12 @@ export function StateColumn({ desk }: { desk: Desk }) {
                 </a>
               </details>
             </>
-          ) : (
-            (d.community || d.ancestryFeatures.length > 0) && (
-              <p className="hand-empty">
-                None. Your GM may offer one at creation or grant one in play.
-              </p>
-            )
           )}
           {!d.cls && !d.community && !d.ancestryFeatures.length && (
             <p className="muted">Class and heritage cards appear here as you choose them.</p>
           )}
         </section>
+        {c.play.bonuses.length === 0 && <BonusBox desk={desk} />}
       </fieldset>
     </div>
   )

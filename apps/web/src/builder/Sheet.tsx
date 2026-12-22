@@ -19,14 +19,14 @@
 
 import { Button } from 'kithtown/ui/react/button'
 import { Sheet as KitSheet } from 'kithtown/ui/react/sheet'
-import { SheetColumns } from 'kithtown/ui/react/sheet-columns'
 import { StatRow } from 'kithtown/ui/react/stat-row'
 import { type ReactNode, useState } from 'react'
 import { Artwork } from './Artwork'
-import { contextOf } from './abilities'
+import { contextOf, countedIn } from './abilities'
 import { BeastTag } from './Beast'
 import { TRAIT_VERBS } from './Builder'
 import { ClassResource } from './ClassResource'
+import { Columns } from './Columns'
 import {
   type Character,
   derive,
@@ -36,10 +36,10 @@ import {
   stepsDone,
   TRAITS
 } from './character'
-import { DeckColumn } from './DeckColumn'
 import { DiceTray } from './Dice'
 import type { Desk } from './desk'
-import { GearColumn, WeaponsBox } from './GearColumn'
+import { Reading } from './Fold'
+import { WeaponsBox } from './GearColumn'
 import type { Hands } from './hands'
 import { LastMarks } from './LastMarks'
 import { Calc, cap, Track, working } from './marks'
@@ -54,7 +54,6 @@ import { DiceButton, useRollLog } from './rollLog'
 import { ShareDialog } from './Share'
 import { ECard } from './SheetCards'
 import { SheetLog } from './SheetLog'
-import { StateColumn } from './StateColumn'
 import { StoryCards } from './StoryCards'
 import { signed } from './stats'
 import { href, type SheetPage } from './store'
@@ -132,20 +131,22 @@ export default function Sheet({
   const [taken, setTaken] = useState<number | null>(null)
   const [sharing, setSharing] = useState(false)
   const { play, quiet, undo, depth, takeBack, toast, closeToast } = useMarks(c, d)
-  const toggle = (key: string) =>
-    quiet({
-      collapsed: c.play.collapsed.includes(key)
-        ? c.play.collapsed.filter(k => k !== key)
-        : [...c.play.collapsed, key]
-    })
+  /** Which cards are folded: the player's own are kept, a reader's last while they read. */
+  const [readers, setReaders] = useState(c.play.collapsed)
+  const collapsed = readOnly ? readers : c.play.collapsed
+  const toggle = (key: string) => {
+    const next = collapsed.includes(key) ? collapsed.filter(k => k !== key) : [...collapsed, key]
+    if (readOnly) setReaders(next)
+    else quiet({ collapsed: next })
+  }
   /**
    * Shortform or Full. Class, heritage and loadout cards are Full until folded;
    * weapons, armor and vault cards are Shortform until opened. On paper all are Full.
    */
   const printing = usePrinting()
-  const folded = (key: string) => !printing && c.play.collapsed.includes(key)
+  const folded = (key: string) => !printing && collapsed.includes(key)
   const fold = (key: string) => toggle(key)
-  const short = (key: string) => !printing && !c.play.collapsed.includes(`open:${key}`)
+  const short = (key: string) => !printing && !collapsed.includes(`open:${key}`)
   const open = (key: string) => toggle(`open:${key}`)
 
   /** The sheet's own Roll: a card's dice left in the tray make way for a Duality roll. */
@@ -168,11 +169,21 @@ export default function Sheet({
   const counters = c.play.counters ?? {}
   const setCounter = (key: string, n: number) => play({ counters: { ...counters, [key]: n } })
   /** What every ability card needs from the sheet. */
-  const deal = { x: counterContext, counters, setCounter, uses, folded, fold }
+  const deal = {
+    x: counterContext,
+    counters,
+    setCounter,
+    uses,
+    folded,
+    fold,
+    short,
+    open,
+    counted: countedIn(d)
+  }
   /** What the sheet's columns share. */
   const desk: Desk = { c, d, readOnly, party, play, quiet, roll: setAsk, deal, short, open }
   return (
-    <>
+    <Reading value={readOnly}>
       <KitSheet
         className={`sheet sheet-${page}${readOnly ? ' readonly' : ''}`}
         railLabel="At the table"
@@ -476,11 +487,7 @@ export default function Sheet({
         </fieldset>
 
         {/* The playing sheet is on paper from every page: off the Sheet page it prints only. */}
-        <SheetColumns className={`sheet-body${page === 'sheet' ? '' : ' print-only'}`}>
-          <GearColumn desk={desk} />
-          <StateColumn desk={desk} />
-          <DeckColumn desk={desk} />
-        </SheetColumns>
+        <Columns desk={desk} paper={page !== 'sheet'} printing={!!printing} />
         {/* At the table: the Party (a campaign's sheet only), then the campaign's rules. */}
         {page === 'sheet' && ((table && party) || rules) && (
           <div slot="rail" className="sheet-rail">
@@ -558,6 +565,6 @@ export default function Sheet({
       )}
       {sharing && <ShareDialog c={c} close={() => setSharing(false)} />}
       {!readOnly && <UndoToast toast={toast} onUndo={takeBack} onClose={closeToast} />}
-    </>
+    </Reading>
   )
 }

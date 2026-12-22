@@ -24,6 +24,11 @@ export type Desk = {
     uses: { used: string[]; toggle: (key: string) => void }
     folded: (key: string) => boolean
     fold: (key: string) => void
+    /** For the features that start short: whether one is, and opening it. */
+    short: (key: string) => boolean
+    open: (key: string) => void
+    /** Features the sheet's numbers already hold, and where. */
+    counted: Map<string, string>
   }
   /** Weapons, armor and vault cards start short: whether one is, and opening it. */
   short: (key: string) => boolean

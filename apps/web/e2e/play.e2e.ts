@@ -132,11 +132,13 @@ test('a full loadout swaps a card out for one from the vault', async ({ page }) 
   })
   await page.getByLabel('Set aside for Reassurance').selectOption({ label: 'Bolt Beacon' })
   await page
-    .locator('#deck-vault')
+    .locator('[data-deck="vault"]')
     .getByRole('button', { name: /Move to loadout|Swap in at a rest/ })
     .click()
-  await expect(page.locator('#deck-vault')).toContainText('Bolt Beacon')
-  await expect(page.locator('#deck-loadout')).toContainText('Reassurance')
+  await expect(page.locator('[data-deck="vault"] .pcard', { hasText: 'Bolt Beacon' })).toBeVisible()
+  await expect(
+    page.locator('[data-deck="loadout"] .pcard', { hasText: 'Reassurance' })
+  ).toBeVisible()
 })
 
 test('levelling up with a full loadout says where the new card goes', async ({ page }) => {
@@ -172,6 +174,8 @@ test('levelling up with a full loadout says where the new card goes', async ({ p
   await aside.getByRole('button', { name: 'Bolt Beacon' }).click()
   await expect(aside).toContainText('Reassurance joins your loadout')
   await page.getByRole('button', { name: 'Confirm level 4' }).click()
-  await expect(page.locator('#deck-vault')).toContainText('Bolt Beacon')
-  await expect(page.locator('#deck-loadout')).toContainText('Reassurance')
+  await expect(page.locator('[data-deck="vault"] .pcard', { hasText: 'Bolt Beacon' })).toBeVisible()
+  await expect(
+    page.locator('[data-deck="loadout"] .pcard', { hasText: 'Reassurance' })
+  ).toBeVisible()
 })

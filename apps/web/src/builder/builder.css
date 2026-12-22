@@ -1254,6 +1254,7 @@ table.pick tr.on {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+  gap: 0 0.6rem;
   margin: 0;
   padding: 3px 0.75rem;
   border-radius: 8px;
@@ -1673,6 +1674,8 @@ table.pick tr.on {
   height: 14px;
 }
 .pcard-fold {
+  display: grid;
+  place-items: center;
   flex: none;
   width: 26px;
   height: 26px;
@@ -1884,6 +1887,9 @@ table.pick tr.on {
   columns: 2;
   column-gap: 1rem;
 }
+.inv.potions {
+  columns: 1;
+}
 .inv li {
   display: flex;
   align-items: center;
@@ -1926,7 +1932,7 @@ table.pick tr.on {
   text-align: left;
   cursor: pointer;
 }
-.inv-item:disabled {
+.inv-item:is(:disabled, span) {
   cursor: default;
 }
 .inv-item:enabled:hover .inv-name {
@@ -4005,7 +4011,6 @@ dialog.beast-pick {
     .mini,
     .x,
     .strip-btn,
-    .pcard-fold,
     .pcard-roll,
     .tstat-roll,
     .art-empty,
@@ -4239,34 +4244,44 @@ st-sheet.sheet {
   --st-space-4: 0.75rem;
   --st-space-3: 0.4rem;
 }
-/* The columns come weapons first, for a phone. Two columns: the features on the
-   left, the weapons over the cards on the right. Three: the weapons last. Tab
-   follows what is on screen (reading-flow). */
-st-sheet-columns.sheet-body {
-  container: sheet-columns / inline-size;
+/* The columns by the room there is (Columns.tsx). Two: the features on the left, the
+   cards over the gear on the right. Wide: the features, then the cards in two stacks. */
+st-sheet-columns.sheet-body::part(columns) {
+  grid-template-columns: minmax(0, 1fr);
 }
-@container sheet-columns (34.75rem <= width < 52.5rem) {
-  .scol-state {
-    grid-area: 1 / 1 / span 2;
-  }
-  .scol-gear {
-    grid-area: 1 / 2;
-  }
-  .scol-cards {
-    grid-area: 2 / 2;
-  }
-  st-sheet-columns.sheet-body::part(columns) {
-    grid-template-rows: auto 1fr;
-    reading-flow: grid-columns;
-  }
+st-sheet-columns.sheet-body.two::part(columns) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto 1fr;
 }
-@container sheet-columns (width >= 52.5rem) {
-  .scol-gear {
-    order: 1;
-  }
-  st-sheet-columns.sheet-body::part(columns) {
-    reading-flow: grid-order;
-  }
+.sheet-body.two > .scol-state {
+  grid-area: 1 / 1 / span 2;
+}
+st-sheet-columns.sheet-body.wide::part(columns) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.06fr);
+}
+.stacks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 0.75rem;
+}
+.gear-host {
+  display: contents;
+}
+.stacks > .scol {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+/* A long badge takes a second line before it covers the name. */
+.ability .pcard-title {
+  min-width: min-content;
+}
+.ability .pcard-badge {
+  flex: 0 1 auto;
+  min-width: 0;
+  text-align: end;
+  white-space: normal;
 }
 .sheet-rail {
   display: grid;
@@ -5251,16 +5266,16 @@ st-sheet.sheet:has(> p.notice[slot='stats'])::part(stats) {
 /* A fieldset is as wide as its widest line unless told otherwise: the gear keeps to
    its column. */
 .scol fieldset,
-.scol-gear .pane,
-.scol-gear .slots,
-.scol-gear .equip-slot,
+.scol .pane,
+.scol .slots,
+.scol .equip-slot,
 .grp-weapons .slots,
 .grp-weapons .equip-slot {
   min-inline-size: 0;
 }
-.scol-gear .pane,
-.scol-gear .slots,
-.scol-gear .equip-slot,
+.scol .pane,
+.scol .slots,
+.scol .equip-slot,
 .grp-weapons .slots,
 .grp-weapons .equip-slot {
   grid-template-columns: minmax(0, 1fr);

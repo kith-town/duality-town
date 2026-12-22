@@ -9,6 +9,7 @@
 import { Button } from 'kithtown/ui/react/button'
 import type { ReactNode } from 'react'
 import { mdInline, md as mdToHtml } from '../lib/md'
+import { FoldButton } from './Fold'
 import type { Stat } from './stats'
 
 export type MarkKind =
@@ -314,17 +315,14 @@ export function PlayCard({
         )}
         {action}
         {fold && (
-          <Button native>
-            <button
-              type="button"
-              className="pcard-fold"
-              aria-expanded={!shut}
-              aria-label={shut ? 'Show the full card' : 'Show the short card'}
-              onClick={fold}
-            >
-              {shut ? '▸' : '▾'}
-            </button>
-          </Button>
+          <FoldButton
+            className="pcard-fold"
+            shut={!!shut}
+            label={shut ? 'Show the full card' : 'Show the short card'}
+            onClick={fold}
+          >
+            {shut ? '▸' : '▾'}
+          </FoldButton>
         )}
       </header>
       {!shut && (
@@ -358,6 +356,7 @@ export function HandCard({
   on,
   shut,
   fold,
+  action,
   note,
   children
 }: {
@@ -375,9 +374,13 @@ export function HandCard({
   /** Shortform: the header alone, as cards in the vault are until opened. */
   shut?: boolean
   fold?: () => void
+  /** What the card rolls, in the header of a short one. */
+  action?: ReactNode
   note?: ReactNode
   children?: ReactNode
 }) {
+  /** A grimoire's spells, by name: short, it still says what it holds. */
+  const spells = [...card.text.matchAll(/^\*\*\*([^*]+?):?\*\*\*/gm)].map(m => m[1])
   return (
     <PlayCard
       color={`var(--domain-${card.domain})`}
@@ -385,7 +388,7 @@ export function HandCard({
       icons={[card.domain]}
       name={card.name}
       href={`/domain-cards/${card.slug}/`}
-      type={`${cap(card.domain)} ${card.type}`}
+      type={shut && spells.length ? spells.join(', ') : `${cap(card.domain)} ${card.type}`}
       badge={
         <>
           {card.recallCost}
@@ -399,6 +402,7 @@ export function HandCard({
       on={on}
       shut={shut}
       fold={fold}
+      action={shut ? action : undefined}
       note={note}
       foot={children}
     >

@@ -6,7 +6,7 @@ import { buildBard } from './_wizard'
 test('a custom item is added with a count and note, edited, kept and removed', async ({ page }) => {
   await buildBard(page)
   await page.locator('.wz-top').getByRole('link', { name: /sheet/i }).click()
-  const inv = page.locator('.ecard:has(.inv)')
+  const inv = page.locator('.ecard:has(.inv:not(.potions))')
   const add = inv.getByRole('form', { name: 'Add an item' })
 
   await add.getByRole('textbox', { name: 'Add an item' }).fill('Lantern oil')
