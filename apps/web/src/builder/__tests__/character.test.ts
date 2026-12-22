@@ -9,21 +9,19 @@ import {
   newCharacter,
   progress,
   setClass,
-  setPrimary,
   setSubclass,
   setTrait,
   setTransformation,
   startCards,
   stepsDone,
-  suggestTraits,
   TRAIT_POOL,
   toggleCard,
-  traitsLeft,
   UNARMED,
   UNARMORED,
   upgrade
 } from '../character'
 import { DOMAIN_CARDS, find, WEAPONS } from '../data'
+import { setPrimary } from '../hands'
 import {
   advancementOptions,
   applyLevelUp,
@@ -34,6 +32,7 @@ import {
   undoLevel
 } from '../leveling'
 import { addFlat, damageRoll, explain, gearMods } from '../stats'
+import { suggestTraits, traitsLeft } from '../traitSpread'
 
 const build = (patch: Partial<Character>): Character => ({ ...newCharacter('t'), ...patch })
 

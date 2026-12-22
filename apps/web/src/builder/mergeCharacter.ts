@@ -1,5 +1,7 @@
 import { merge3 } from '../lib/merge3'
+import { mergeText } from '../lib/mergeText'
 import { type Character, clampPlay } from './character'
+import { mergeHands } from './mergeHands'
 import { countersWith } from './selfCare'
 import { OWN_SESSIONS } from './sessions'
 
@@ -10,6 +12,13 @@ import { OWN_SESSIONS } from './sessions'
  */
 export function mergeCharacter(base: Character, later: Character, earlier: Character): Character {
   let c = merge3(base, later, earlier)
+  // A description written on each device keeps both, however short.
+  const [was, one, two] = [base, later, earlier].map(x => x.description ?? '') as [
+    string,
+    string,
+    string
+  ]
+  if (one !== two && one !== was && two !== was) c = { ...c, description: mergeText(was, one, two) }
   if (later.class !== earlier.class) {
     const from = later.class === base.class ? earlier : later
     const { subclass, cards, levels, classItem, background, connections, primary } = from
@@ -29,6 +38,7 @@ export function mergeCharacter(base: Character, later: Character, earlier: Chara
       play: { ...c.play, vault: from.play.vault, stance: from.play.stance ?? null }
     }
   }
+  c = { ...c, ...mergeHands(base, later, earlier, c) }
   if (later.transformation !== earlier.transformation) {
     const from = later.transformation === base.transformation ? earlier : later
     const { transformation, transformationAnswers, skinDeep } = from

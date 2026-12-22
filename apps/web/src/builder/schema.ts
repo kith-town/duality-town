@@ -168,12 +168,17 @@ export const characterSchema = z
     }),
     primary: maybe,
     secondary: maybe,
+    carried: z
+      .array(slug)
+      .optional()
+      .describe('Inventory Weapons: up to two carried besides the active ones'),
     armor: maybe,
     potion: z.enum(['health', 'stamina']).nullable(),
     classItem: count.nullable(),
     experiences: z.tuple([z.string(), z.string()]),
     boostedExperience: count.nullable(),
     cards: z.array(slug),
+    description: z.string().optional().describe('What the character looks like'),
     background: z.array(z.string()),
     connections: z.array(z.string()),
     portrait: z

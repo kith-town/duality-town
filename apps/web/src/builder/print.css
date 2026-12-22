@@ -241,8 +241,16 @@ dialog.share .rest-sub:not(:first-child) {
       .hope-sec .scarred,
       a.stat-label
     ),
-  .sheet .equip-slot.is-empty {
+  html:not(.print-blank) .sheet .equip-slot.is-empty {
     display: none !important;
+  }
+  /* For pencil: an empty slot is a box to write a weapon or armor in. */
+  .print-blank .sheet .equip-empty {
+    min-height: 4.5rem;
+    font-size: 0;
+  }
+  .print-blank .sheet .equip-empty > * {
+    display: none;
   }
   .sheet::part(body),
   .sheet::part(page),

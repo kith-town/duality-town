@@ -8,6 +8,7 @@
 
 import { Button } from 'kithtown/ui/react/button'
 import { type ReactNode, useLayoutEffect, useRef, useState } from 'react'
+import { inHand } from './Carried'
 import { type Character, derive } from './character'
 import { ArmorSlot, WeaponSlot } from './Gear'
 import { cap, HandCard, Md, PlayCard } from './marks'
@@ -163,6 +164,10 @@ export default function PrintCards({ c }: { c: Character }) {
     )
   if (d.primary) add('gear', 'primary', <WeaponSlot slot="Primary" w={d.primary} d={d} />)
   if (d.secondary) add('gear', 'secondary', <WeaponSlot slot="Secondary" w={d.secondary} d={d} />)
+  for (const [i, slug] of (c.carried ?? []).entries()) {
+    const { w, d: held } = inHand(c, slug)
+    if (w) add('gear', `carried-${i}`, <WeaponSlot slot="Carried" w={w} d={held} />)
+  }
   if (d.armor) add('gear', 'armor', <ArmorSlot d={d} />)
 
   const shown = cards.filter(x => on[x.group])
