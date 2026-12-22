@@ -4,12 +4,13 @@
  */
 
 import { Button } from 'kithtown/ui/react/button'
+import { useSyncExternalStore } from 'react'
 import { cap } from '../builder/marks'
 import { useCharacters } from '../builder/store'
 import BackupTools from '../components/BackupTools'
 import { SAVED_WHERE, SaveNotice } from '../components/SaveNotice'
 import { ask } from '../lib/ask'
-import { signIn } from '../lib/auth/session'
+import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
 import { download, fileName, parseJson } from '../lib/backup'
 import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
@@ -92,6 +93,8 @@ export default function CampaignsApp() {
 
 function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) {
   const characters = useCharacters()
+  // Not while who is signed in is still unknown: that is no reason to ask them to sign in.
+  const signedOut = useSyncExternalStore(subscribeSession, sessionState).status === 'signedOut'
   const create = () => {
     navigate(href.campaign(createCampaign().id))
   }
@@ -121,7 +124,7 @@ function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) 
         <h1>Campaigns</h1>
         <p className="count" role="status">
           {campaigns.length ? `${campaigns.length} ${SAVED_WHERE[sync]}` : cap(SAVED_WHERE[sync])}
-          {sync === 'local' && (
+          {signedOut && (
             <>
               .{' '}
               <Button native>

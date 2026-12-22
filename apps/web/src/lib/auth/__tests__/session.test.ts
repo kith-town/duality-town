@@ -46,4 +46,16 @@ describe('asking who is signed in again', () => {
     await Promise.all([refreshSession(), refreshSession()])
     expect(sessionState().status).toBe('signedIn')
   })
+  test('a Worker in trouble says nothing about who is signed in', async () => {
+    globalThis.fetch = (() => answer(true, 0)) as unknown as typeof fetch
+    await refreshSession()
+    const answers = [
+      new Response('oops', { status: 503 }),
+      new Response('', { status: 429 }),
+      new Response('oops', { status: 500 })
+    ]
+    globalThis.fetch = (async () => answers.shift()) as unknown as typeof fetch
+    expect(await refreshSession()).toBe(false)
+    expect(sessionState().status).toBe('signedIn')
+  })
 })

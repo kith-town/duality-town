@@ -20,6 +20,7 @@ const kith = kithAccountSettings('Duality.town')
       <a href={`${AUTH_PATHS.signIn}?to=${encodeURIComponent('/account/')}`} data-sign-in>Sign in</a>
       to download or delete your account’s data.
     </p>
+    <p data-unknown role="status" hidden>Duality.town can’t tell who is signed in right now. Trying again…</p>
     <div data-signed-in hidden>
       <p>Signed in as <strong data-name></strong>.</p>
 
@@ -68,6 +69,7 @@ const kith = kithAccountSettings('Duality.town')
 
   const signedIn = document.querySelector<HTMLElement>('[data-signed-in]')
   const signedOut = document.querySelector<HTMLElement>('[data-signed-out]')
+  const unknown = document.querySelector<HTMLElement>('[data-unknown]')
   const name = document.querySelector<HTMLElement>('[data-name]')
   const form = document.querySelector<HTMLFormElement>('[data-delete]')
   const answer = document.querySelector<HTMLElement>('[data-answer]')
@@ -76,6 +78,7 @@ const kith = kithAccountSettings('Duality.town')
     const s = sessionState()
     if (signedIn) signedIn.hidden = s.status !== 'signedIn'
     if (signedOut) signedOut.hidden = s.status !== 'signedOut'
+    if (unknown) unknown.hidden = !(s.status === 'loading' && s.failed)
     if (name && s.status === 'signedIn') name.textContent = s.account.name ?? 'you'
   }
   subscribeSession(render)
