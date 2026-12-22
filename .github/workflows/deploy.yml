@@ -1,7 +1,8 @@
-# Deploys duality.town and its Discord bot once CI is green on main. It runs the
-# shared Deploy from alxjrvs/ci, which replaced Cloudflare Workers Builds so
-# every JRVS.works site ships the same way: only main's green head, one deploy
-# at a time per Worker. What each step does is still `tools/workers-builds.ts`
+# Deploys the site and its Discord bot to staging (https://staging.duality.town)
+# once CI is green on main. Production ships by hand: Run workflow, on main,
+# sends the commit staging runs to https://duality.town and its bot. It runs the
+# shared Deploy from alxjrvs/ci: only main's green head, one deploy at a time
+# per Worker. What each step does is still `tools/workers-builds.ts`
 # (docs/ops/deploys.md).
 #
 # Credentials come from the kith-town-ci 1Password Environment. This repo is
@@ -10,12 +11,14 @@
 # plan). A missing credential is a red deploy, never a silent skip. To
 # redeploy, re-run the last green Deploy run.
 name: Deploy
+run-name: Deploy to ${{ github.event_name == 'workflow_dispatch' && 'production' || 'staging' }}
 
 on:
   workflow_run: # zizmor: ignore[dangerous-triggers] the shared Deploy acts only on main's green CI
     workflows: [CI]
     types: [completed]
     branches: [main]
+  workflow_dispatch: # Run workflow: ships what staging runs to duality.town
 
 permissions:
   contents: read
@@ -30,6 +33,7 @@ jobs:
       deployments: read
     with:
       name: duality-town
+      staging-environment: duality-town-staging
       # Full history: the What's new page reads main's log at build time.
       fetch-depth: 0
       # D1 migrations on dh-shared, then `wrangler deploy` from apps/web.
@@ -38,6 +42,8 @@ jobs:
       op-environment-id: ${{ vars.OP_ENVIRONMENT_ID }}
       url: https://duality.town
       health-url: https://duality.town/
+      staging-url: https://staging.duality.town
+      staging-health-url: https://staging.duality.town/
     secrets:
       OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
 
@@ -53,14 +59,18 @@ jobs:
     with:
       name: duality-discord-bot
       environment: duality-discord-bot
+      staging-environment: duality-discord-bot-staging
+      # One manual run ships one commit to both.
+      production-sha: ${{ needs.site.outputs.sha }}
       paths: '^(apps/discord-bot/|packages/|tools/workers-builds\.ts$|bun\.lock$|bunfig\.toml$|package\.json$|tsconfig[^/]*\.json$|\.bun-version$|\.github/workflows/deploy\.yml$)'
-      # `wrangler deploy` from apps/discord-bot, then the slash commands.
+      # `wrangler deploy` from apps/discord-bot, then the slash commands (production only).
       run: >-
         DISCORD_CLIENT_ID="$DUALITY_DISCORD_CLIENT_ID"
         DISCORD_CLIENT_SECRET="$DUALITY_DISCORD_CLIENT_SECRET"
         WORKERS_CI_BRANCH="$BRANCH"
         bun tools/workers-builds.ts deploy-bot
       keys: CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID DUALITY_DISCORD_CLIENT_ID DUALITY_DISCORD_CLIENT_SECRET
+      staging-keys: CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID
       op-environment-id: ${{ vars.OP_ENVIRONMENT_ID }}
     secrets:
       OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
