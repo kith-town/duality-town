@@ -2357,3 +2357,11 @@ st-backup-tools.backup-tools {
     grid-row-end: span var(--rows, 1);
   }
 }
+
+/* A search that finds nothing still leads somewhere. */
+.search-more {
+  order: 3;
+  width: 100%;
+  margin: 0;
+  padding: 0 1rem 0.9rem;
+}

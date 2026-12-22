@@ -28,4 +28,15 @@ describe('daggerheart-reference', () => {
     expect(frame.map(r => r.slug)).toEqual(['the-witherwild'])
     expect(frame[0]?.body).toContain('### Corruption from the Witherwild')
   })
+  // SRD 2.0 p.73: ten Tier 2 armors were once read as text of the Armor rule.
+  test('no armor is left in a rule as a line of numbers', () => {
+    const rows = all('rules').filter(r => /^\*\*[^*]+\*\* \d+ \/ \d+ \d+$/m.test(r.body))
+    expect(rows.map(r => r.slug)).toEqual([])
+    expect(all('armor').filter(a => a.source.page === 73 && a.tier === 2)).toHaveLength(10)
+  })
+
+  test('no rule has a heading twice in a row with nothing between', () => {
+    const empty = all('rules').filter(r => /^(### .+)\n+\1$/m.test(r.body))
+    expect(empty.map(r => r.slug)).toEqual([])
+  })
 })

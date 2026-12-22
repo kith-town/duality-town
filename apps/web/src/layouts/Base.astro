@@ -99,6 +99,13 @@ const builtOn = new Date().toISOString().slice(0, 10)
           localStorage.getItem('duality.listView') ||
           (old === 'rows' ? 'table' : old)
         if (view === 'rows') view = 'table'
+        // Two lists too wide for a phone's table open as cards there, until the reader picks.
+        if (
+          !view &&
+          /^\/(2\.0\/)?(weapons|armor)\/?$/.test(location.pathname) &&
+          matchMedia('(max-width: 40rem)').matches
+        )
+          view = 'cards'
         if (view === 'cards' || view === 'deck') document.documentElement.dataset.listView = view
       } catch {}
     </script>
@@ -131,7 +138,7 @@ const builtOn = new Date().toISOString().slice(0, 10)
         fills the screen with the footer at its foot, in the flow. Its layout is
         kithtown/ui/page.css, so it needs no script. */}
     <st-page native>
-      <header class:list={['site-header', { opens: band }]}>
+      <header class:list={['site-header', { opens: band, returns: sections[0]?.here }]}>
         <div class="inner">
           <a class="lockup" href="/">
             <Mark size={30} />
@@ -199,6 +206,7 @@ const builtOn = new Date().toISOString().slice(0, 10)
     </st-page>
     <script>
       import { SIGN_IN_FAILED } from '../lib/auth/paths'
+      import { startHeaderReturn } from '../lib/headerReturn'
       import { initBrowserObservability } from '../lib/observability'
       import { startMasonry } from '../lib/masonry'
       import { countViews } from 'kithtown/worker/usage/browser'
@@ -208,6 +216,7 @@ const builtOn = new Date().toISOString().slice(0, 10)
       // Anonymous page counts; skipped when the browser asks not to be tracked.
       countViews()
       startMasonry()
+      startHeaderReturn()
       // A sign-in that did not finish and came back to this page: its one notice.
       if (document.cookie.includes(SIGN_IN_FAILED))
         void import('../lib/auth/signInFailed').then(m => m.saySignInFailed()).catch(() => undefined)
@@ -547,8 +556,19 @@ const builtOn = new Date().toISOString().slice(0, 10)
       min-height: 44px;
     }
   }
-  /* Phone: Search and the theme are two squares, a little closer together. */
+  /* Phone: Search and the theme are two squares, a little closer together. In the
+     reference the header comes back on the way up (lib/headerReturn.ts), so search
+     is at hand deep in a long rule. */
   @media (max-width: 40rem) {
+    .site-header.returns {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      transition: translate var(--ease);
+    }
+    .site-header.returns[data-away] {
+      translate: 0 -100%;
+    }
     .site-header .inner {
       column-gap: 0.4rem;
     }

@@ -58,7 +58,9 @@ import { ref } from '../lib/srd'
       .then((r) => r.json())
       .then((rows: Row[]) => {
         const limit = Math.max(2, Math.floor(wanted.length / 3))
-        const near = rows
+        // One place, once: a rule is also listed under the everyday words for it.
+        const places = rows.filter((row, i) => rows.findIndex((r) => r[2] === row[2]) === i)
+        const near = places
           .map((row) => {
             const segs = row[2].split('/').filter(Boolean)
             const slug = segs.at(-1) ?? ''

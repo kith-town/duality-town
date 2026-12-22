@@ -114,7 +114,7 @@ const official =
     <nav class="crumbs"><a href="/">Reference</a></nav>
     <div class="title-row">
       <h1>{section.title}</h1>
-      <span class="count">{entities.length} in the SRD</span>
+      <span class="count" role="status" data-count={entities.length} data-tier-first={weapons || armor ? '' : undefined}>{entities.length} in the SRD</span>
     </div>
     {official && (
       <p class="official-links">
@@ -176,8 +176,8 @@ const official =
             data-name={`${c.name} ${c.domains.join(' ')} ${c.subclasses.join(' ')}`}>
             <p class="rcard-chips">{c.domains.map((d) => <DomainChip domain={d} />)}</p>
             <p>{first(c.description)}</p>
-            <p class="rcard-meta"><strong>Hope:</strong> {c.hopeFeature.name}</p>
-            <p class="rcard-meta"><strong>Subclasses:</strong> {c.subclasses.map((s, i) => <>{i > 0 && ' · '}<a href={ref('subclasses', s)}>{bySlug('subclasses', s)?.name ?? s}</a></>)}</p>
+            <p class="rcard-meta"><strong data-label>Hope:</strong> {c.hopeFeature.name}</p>
+            <p class="rcard-meta"><strong data-label>Subclasses:</strong> {c.subclasses.map((s, i) => <>{i > 0 && ' · '}<a href={ref('subclasses', s)}>{bySlug('subclasses', s)?.name ?? s}</a></>)}</p>
           </RefCard>
         ))}
       </div>
@@ -211,8 +211,8 @@ const official =
           <RefCard href={ref('subclasses', s.slug)} name={s.name} slug={s.slug} kicker={`${c.name} subclass`} pick
             stats={[{ label: 'Spellcast', value: s.spellcastTrait ? cap(s.spellcastTrait) : '—' }]}
             data-name={`${s.name} ${c.name}`}>
-            <p>Play it if you want to {playIt(s.description).replace(/^./, (m) => m.toLowerCase())}</p>
-            <p class="rcard-meta"><strong>Foundation:</strong> {s.foundation.map((f) => f.name).join(' · ')}</p>
+            <p><span data-label>Play it if you want to</span> {playIt(s.description).replace(/^./, (m) => m.toLowerCase())}</p>
+            <p class="rcard-meta"><strong data-label>Foundation:</strong> {s.foundation.map((f) => f.name).join(' · ')}</p>
           </RefCard>
         )))}
       </div>
@@ -277,7 +277,7 @@ const official =
           <RefCard href={ref('domains', d.slug)} name={d.name} slug={d.slug} domain={d.slug} kicker="Domain" pick
             stats={[{ label: 'Cards', value: cardsIn(d.slug) }]} data-name={d.name}>
             <p>{first(d.description)}</p>
-            <p class="rcard-meta"><strong>Classes:</strong> {classesOf(d.slug).map((c, i) => <>{i > 0 && ' · '}<a href={ref('classes', c.slug)}>{c.name}</a></>)}</p>
+            <p class="rcard-meta"><strong data-label>Classes:</strong> {classesOf(d.slug).map((c, i) => <>{i > 0 && ' · '}<a href={ref('classes', c.slug)}>{c.name}</a></>)}</p>
           </RefCard>
         ))}
       </div>
@@ -340,9 +340,9 @@ const official =
               { label: 'Evasion', value: b.evasionBonus ? `+${b.evasionBonus}` : '—' },
             ]}
             data-name={`${b.name} ${b.examples}`} data-f={tokens(b)}>
-            {b.attack && <p><strong>Attack:</strong> {cap(b.attack.trait)} · {b.attack.range} · {b.attack.damage} {dmg(b.attack.damageType)}</p>}
-            {b.advantages && b.advantages.length > 0 && <p class="rcard-meta"><strong>Advantage on:</strong> {b.advantages.join(', ')}</p>}
-            {b.features.length > 0 && <p class="rcard-meta"><strong>Features:</strong> {b.features.map((f) => f.name).join(' · ')}</p>}
+            {b.attack && <p><strong data-label>Attack:</strong> {cap(b.attack.trait)} · {b.attack.range} · {b.attack.damage} {dmg(b.attack.damageType)}</p>}
+            {b.advantages && b.advantages.length > 0 && <p class="rcard-meta"><strong data-label>Advantage on:</strong> {b.advantages.join(', ')}</p>}
+            {b.features.length > 0 && <p class="rcard-meta"><strong data-label>Features:</strong> {b.features.map((f) => f.name).join(' · ')}</p>}
           </RefCard>
         ))}
       </div>
@@ -465,8 +465,8 @@ const official =
             ]}
             data-name={`${s.name} ${s.type}`} data-f={tokens(s)}>
             <p class="rcard-flavour">{s.description}</p>
-            <p><strong>ATK {s.attack.modifier}</strong> · {s.attack.name} · {s.attack.range} · {s.attack.damage} {s.attack.direct ? 'direct ' : ''}{dmg(s.attack.damageType)}</p>
-            {s.features.length > 0 && <p class="rcard-meta"><strong>Features:</strong> {s.features.map((f) => f.name).join(' · ')}</p>}
+            <p><strong data-label>ATK {s.attack.modifier}</strong> · {s.attack.name} · {s.attack.range} · {s.attack.damage} {s.attack.direct ? 'direct ' : ''}{dmg(s.attack.damageType)}</p>
+            {s.features.length > 0 && <p class="rcard-meta"><strong data-label>Features:</strong> {s.features.map((f) => f.name).join(' · ')}</p>}
           </RefCard>
         ))}
       </div>
@@ -497,8 +497,8 @@ const official =
             stats={[{ label: 'Diff', value: s.difficulty }]}
             data-name={`${s.name} ${s.type}`} data-f={tokens(s)}>
             <p class="rcard-flavour">{s.description}</p>
-            <p><strong>Impulses:</strong> {s.impulses}</p>
-            {s.features.length > 0 && <p class="rcard-meta"><strong>Features:</strong> {s.features.map((f) => f.name).join(' · ')}</p>}
+            <p><strong data-label>Impulses:</strong> {s.impulses}</p>
+            {s.features.length > 0 && <p class="rcard-meta"><strong data-label>Features:</strong> {s.features.map((f) => f.name).join(' · ')}</p>}
           </RefCard>
         ))}
       </div>
@@ -533,7 +533,16 @@ const official =
 </Base>
 
 <script>
-  import { type Active, COMPARE_MAX, type CompareTable, matches } from '../../../lib/listFilter'
+  import {
+    COMPARE_MAX,
+    type CompareTable,
+    filterKey,
+    holds,
+    matches,
+    plain,
+    readFilter,
+    writeFilter,
+  } from '../../../lib/listFilter'
 
   // Progressive enhancement: text filter plus chip groups. Within a group chips widen
   // (Bruiser or Solo); across groups they narrow (Tier 2 and Bruiser). Groups with no
@@ -541,7 +550,32 @@ const official =
   const input = document.querySelector<HTMLInputElement>('[data-filter]')
   const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-facet-value]')]
   const clear = document.querySelector<HTMLButtonElement>('[data-facet-clear]')
-  const active: Active = new Map()
+  const count = document.querySelector<HTMLElement>('[data-count]')
+  const chipKey = (chip: HTMLElement) =>
+    chip.closest<HTMLElement>('[data-facet-key]')?.dataset.facetKey ?? ''
+  const chipValues = new Map<string, Set<string>>()
+  for (const chip of chips) {
+    const key = chipKey(chip)
+    chipValues.set(key, (chipValues.get(key) ?? new Set()).add(chip.dataset.facetValue ?? ''))
+  }
+  // The filter is in the address, so a reload, a bookmark or a shared link keeps it.
+  const start = readFilter(location.search, chipValues)
+  const active = start.active
+  if (input && start.q) input.value = start.q
+  // Weapons and armor on a phone: cards, a tier at a time (all of them are 50,000px long).
+  // `?tier=all` is a reader who asked for every tier; a link to a tier's heading picks that one.
+  const phone = matchMedia('(max-width: 40rem)').matches
+  const tierFirst = phone && count?.dataset.tierFirst !== undefined
+  const asked = new URLSearchParams(location.search)
+  // Until a chip is pressed, the first tier is only where the page opens: typing searches them
+  // all, and the address says nothing of it.
+  let ownTier = tierFirst && ![...chipValues.keys()].some((k) => asked.has(k))
+  const firstTier = /-([1-4])$/.exec(location.hash)?.[1] ?? '1'
+  const openTier = () => {
+    // Any view but Table is Cards on these lists.
+    const cards = !!document.documentElement.dataset.listView
+    if (ownTier) active.set('tier', new Set(cards && !input?.value.trim() ? [firstTier] : []))
+  }
   const tokensOf = new WeakMap<HTMLElement, string[]>()
   const tokens = (el: HTMLElement) => {
     let t = tokensOf.get(el)
@@ -591,14 +625,51 @@ const official =
     rows[0].prepend(head)
     head.rowSpan = rows.length
   }
+  // What a row says, in either view: an entry's table row can hold only an excerpt of what
+  // its card says, so both are searched as one. Read once, when something is first typed.
+  let texts: Map<string, string> | undefined
+  const slugOf = (el: HTMLElement) =>
+    el.querySelector<HTMLElement>('[data-pick]')?.dataset.pick ?? el.dataset.name ?? ''
+  function textOf(el: HTMLElement) {
+    if (!texts) {
+      texts = new Map()
+      for (const row of document.querySelectorAll<HTMLElement>('[data-name]')) {
+        const words = [row.dataset.name ?? '']
+        const walk = document.createTreeWalker(row, NodeFilter.SHOW_TEXT)
+        while (walk.nextNode()) {
+          // Every row says these: its tick box, its labels and kicker, a card's licence line.
+          if (walk.currentNode.parentElement?.closest('.pick, dt, .rcard-kicker, [data-label], .compat-mark')) continue
+          words.push(walk.currentNode.textContent ?? '')
+        }
+        const slug = slugOf(row)
+        texts.set(slug, `${texts.get(slug) ?? ''} ${plain(words.join(' '))}`)
+      }
+    }
+    return texts.get(slugOf(el)) ?? ''
+  }
+  /** The filter goes into the address, and is kept for the visit for the entry pages' breadcrumb. */
+  function remember() {
+    const state = { q: input?.value ?? '', active: new Map(active) }
+    if (ownTier) state.active.delete('tier')
+    let query = writeFilter(location.search, chipValues.keys(), state)
+    if (tierFirst && !ownTier && !active.get('tier')?.size) query = `${query || '?'}${query ? '&' : ''}tier=all`
+    if (query !== location.search) history.replaceState(history.state, '', `${location.pathname}${query}${location.hash}`)
+    try {
+      // Not `view`: Table or Cards is kept for the whole site, and may change on the way.
+      const kept = new URLSearchParams(query)
+      kept.delete('view')
+      sessionStorage.setItem(filterKey(location.pathname), kept.size ? `?${kept}` : '')
+    } catch {}
+  }
   function apply() {
-    const q = (input?.value ?? '').trim().toLowerCase()
-    hold(q !== '' || [...active.values()].some((v) => v.size > 0))
-    let shown = 0
+    const q = (input?.value ?? '').trim()
+    const filtering = q !== '' || [...active.values()].some((v) => v.size > 0)
+    hold(filtering)
+    const found = new Set<string>()
     for (const el of document.querySelectorAll<HTMLElement>('[data-name]')) {
-      const textOk = !q || (el.dataset.name ?? '').toLowerCase().includes(q)
+      const textOk = !q || holds(textOf(el), el.dataset.name ?? '', q)
       el.hidden = !(textOk && matches(tokens(el), active))
-      if (!el.hidden) shown++
+      if (!el.hidden) found.add(slugOf(el))
     }
     for (const g of document.querySelectorAll<HTMLElement>('[data-group]')) {
       g.hidden = !g.querySelector('[data-name]:not([hidden])')
@@ -609,26 +680,48 @@ const official =
       }
     }
     const empty = document.querySelector<HTMLElement>('[data-empty]')
-    if (empty) empty.hidden = shown > 0
+    if (empty) empty.hidden = found.size > 0
+    if (count) {
+      const all = count.dataset.count
+      const says = filtering ? `${found.size} of ${all}` : `${all} in the SRD`
+      if (count.textContent !== says) count.textContent = says
+    }
     if (clear) clear.hidden = ![...active.values()].some((v) => v.size > 0)
   }
-  input?.addEventListener('input', apply)
+  /** The chips as `active` has them. */
+  function press() {
+    for (const chip of chips)
+      chip.setAttribute(
+        'aria-pressed',
+        String(!!active.get(chipKey(chip))?.has(chip.dataset.facetValue ?? '')),
+      )
+  }
+  input?.addEventListener('input', () => {
+    openTier()
+    press()
+    apply()
+    remember()
+  })
   for (const chip of chips) {
-    const key = chip.closest<HTMLElement>('[data-facet-key]')?.dataset.facetKey ?? ''
+    const key = chipKey(chip)
     chip.addEventListener('click', () => {
       const v = chip.dataset.facetValue ?? ''
       const set = active.get(key) ?? new Set<string>()
       if (set.has(v)) set.delete(v)
       else set.add(v)
       active.set(key, set)
-      chip.setAttribute('aria-pressed', String(set.has(v)))
+      ownTier = false
+      press()
       apply()
+      remember()
     })
   }
   clear?.addEventListener('click', () => {
     active.clear()
-    for (const chip of chips) chip.setAttribute('aria-pressed', 'false')
+    ownTier = false
+    press()
     apply()
+    remember()
   })
 
   // Table or Cards on every list (domain cards add Deck), one choice for the whole
@@ -667,14 +760,27 @@ const official =
     const pressed = v === 'deck' && !hasDeck ? 'cards' : v
     for (const b of views) b.setAttribute('aria-pressed', String(b.dataset.view === pressed))
     if (keep) {
+      // The pick wins over a link's `?view=` from here on.
+      const params = new URLSearchParams(location.search)
+      if (params.has('view')) {
+        params.delete('view')
+        const query = params.size ? `?${params}` : ''
+        history.replaceState(history.state, '', `${location.pathname}${query}${location.hash}`)
+      }
       try {
         localStorage.setItem('duality.listView', v)
       } catch {}
     }
+    openTier()
+    press()
     hold(false)
     apply()
   }
   setView(document.documentElement.dataset.listView ?? 'table')
+  remember()
+  // What the filter hides was above the heading the address asks for: find it again.
+  if ((active.size > 0 || input?.value.trim()) && location.hash)
+    document.getElementById(location.hash.slice(1))?.scrollIntoView()
   for (const b of views) b.addEventListener('click', () => setView(b.dataset.view ?? 'table', true))
 
   // Compare: tick rows or cards, then see them side by side, one column each. The

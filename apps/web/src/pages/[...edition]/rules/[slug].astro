@@ -4,7 +4,7 @@ import ErrataNote from '../../../components/ErrataNote.astro'
 import Md from '../../../components/Md.astro'
 import Base from '../../../layouts/Base.astro'
 import { anchor } from '../../../lib/md'
-import { all, EDITION_SEGMENTS, ref } from '../../../lib/srd'
+import { all, bySlug, EDITION_SEGMENTS, ref } from '../../../lib/srd'
 import { clip, ogPath, previewOf } from '../../../og/preview'
 
 export function getStaticPaths() {
@@ -20,6 +20,34 @@ export function getStaticPaths() {
 type R = ReturnType<typeof all<'rules'>>[number]
 const { rule, prev, next } = Astro.props as { rule: R; prev?: R; next?: R }
 const description = clip(previewOf('rules', rule).body, 155) || undefined
+/* The SRD splits taking a hit over five pages and names them without links. */
+const SEE_ALSO: Record<string, [slug: string, about: string][]> = {
+  combat: [
+    ['armor', 'reducing damage'],
+    ['attacking', 'damage rolls'],
+    ['downtime', 'healing'],
+    ['death', 'your last Hit Point']
+  ],
+  attacking: [
+    ['combat', 'Evasion and damage thresholds'],
+    ['armor', 'reducing damage'],
+    ['conditions', 'Hidden, Restrained and Vulnerable']
+  ],
+  armor: [
+    ['combat', 'damage thresholds'],
+    ['downtime', 'clearing Armor Slots']
+  ],
+  downtime: [
+    ['combat', 'Hit Points'],
+    ['stress', 'marking and clearing it'],
+    ['death', 'your last Hit Point']
+  ],
+  death: [
+    ['combat', 'Hit Points'],
+    ['downtime', 'healing']
+  ]
+}
+const seeAlso = SEE_ALSO[rule.slug] ?? []
 const toc = [...rule.body.matchAll(/^### (.+)$/gm)].map(m => m[1] ?? '')
 ---
 <Base title={rule.name} description={description} image={ogPath('rules', rule.slug)}>
@@ -44,6 +72,24 @@ const toc = [...rule.body.matchAll(/^### (.+)$/gm)].map(m => m[1] ?? '')
           <a href={`${ref('items')}#additional`}>additional items</a>,{' '}
           <a href={`${ref('consumables')}#core`}>Core Set consumables</a> and{' '}
           <a href={`${ref('consumables')}#additional`}>additional consumables</a>.
+        </p>
+      )}
+      {rule.slug === 'weapons' && (
+        <p class="tier-note">
+          The tables:{' '}
+          <a href={`${ref('weapons')}#primary-1`}>primary weapons</a> and{' '}
+          <a href={`${ref('weapons')}#secondary-1`}>secondary weapons</a>.
+        </p>
+      )}
+      {rule.slug === 'armor' && (
+        <p class="tier-note">The table: <a href={ref('armor')}>all armor</a>.</p>
+      )}
+      {seeAlso.length > 0 && (
+        <p class="tier-note">
+          See also:{' '}
+          {seeAlso.map(([slug, about], i) => (
+            <>{i > 0 && ', '}<a href={ref('rules', slug)}>{bySlug('rules', slug)?.name}</a> ({about})</>
+          ))}.
         </p>
       )}
       <Md text={rule.body} />

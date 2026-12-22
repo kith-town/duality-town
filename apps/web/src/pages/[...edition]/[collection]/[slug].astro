@@ -351,6 +351,16 @@ const embed = isEmbeddable(collection)
 </Base>
 
 <script>
+  import { filterKey } from '../../../lib/listFilter'
+
+  // Back to the list as it was left: the visit's last filter, on the breadcrumb to it.
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.crumbs a')) {
+    if (link.pathname === '/') continue
+    try {
+      link.search = sessionStorage.getItem(filterKey(link.pathname)) ?? ''
+    } catch {}
+  }
+
   // The embed code selects itself when focused, ready to copy. A listener, not an onfocus
   // attribute: the site's CSP runs no inline handler.
   document.addEventListener('focusin', (event) => {

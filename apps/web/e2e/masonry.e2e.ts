@@ -26,7 +26,7 @@ test('domain cards pack as masonry, in reading and tab order', async ({ page, is
 test('every list offers Table and Cards, and the choice holds across the site', async ({
   page
 }) => {
-  await page.goto('/weapons/')
+  await page.goto('/beastforms/')
   await expect(page.locator('.view-rows').first()).toBeVisible()
   await page.getByRole('button', { name: 'Cards', exact: true }).click()
   await expect(page.locator('.ref-grid').first()).toBeVisible()

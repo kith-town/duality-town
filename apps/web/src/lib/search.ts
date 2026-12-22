@@ -11,11 +11,17 @@ export function prepareSearchRows(rows: readonly SearchRow[]): SearchEntry[] {
   return prepareSearch(rows, row => row[0])
 }
 
-/** The rows a query finds, best first, on the site's one ranking (`discord-bot/search`). */
+/**
+ * The rows a query finds, best first, on the site's one ranking (`discord-bot/search`).
+ * Two rows that open the same place ("Hit Points" and "HP") are one result: the better.
+ */
 export function rankSearchRows(
   entries: readonly SearchEntry[],
   query: string,
   limit = 30
 ): SearchRow[] {
-  return rankSearch(entries, query, limit)
+  const seen = new Set<string>()
+  return rankSearch(entries, query, limit * 2)
+    .filter(([, , url]) => !seen.has(url) && seen.add(url))
+    .slice(0, limit)
 }

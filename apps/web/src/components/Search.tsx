@@ -76,7 +76,7 @@ export default function Search() {
   }, [rows, q])
 
   const empty = rows
-    ? 'No matches'
+    ? 'No rule, card or stat block has that name. Try one word.'
     : failed
       ? 'Search could not load. Check your connection.'
       : 'Loading…'
@@ -127,6 +127,14 @@ export default function Search() {
               Close
             </button>
           </Button>
+          {rows && q.trim() !== '' && results.length === 0 && (
+            <p className="search-more">
+              {/* Pressing it keeps the field focused: the list above would fold and move it away. */}
+              <a href="/rules/" onMouseDown={e => e.preventDefault()}>
+                Browse all rules
+              </a>
+            </p>
+          )}
         </div>
       </Dialog>
     </>
