@@ -130,11 +130,9 @@ describe('a seated player’s character on their Kith seat', () => {
     expect(kith.state.characters).toEqual([
       {
         viewer: '2',
-        // The description written on Kith stays.
         body: {
           name: 'Marlowe',
-          sheetUrl: 'https://duality.town/build/c/ch1/',
-          description: 'Scarred.'
+          sheetUrl: 'https://duality.town/build/c/ch1/'
         }
       }
     ])
@@ -147,9 +145,7 @@ describe('a seated player’s character on their Kith seat', () => {
     save(sql, RAE, 'ch1', { name: 'Marlowe', private: true })
     save(sql, GM, 'ch2', { name: 'Not hers' })
     await call(RAE, 'PUT', `${t.id}/kith/character/`, { characterId: 'ch1' })
-    expect(kith.state.characters.map(c => c.body)).toEqual([
-      { name: 'Marlowe', sheetUrl: null, description: 'Scarred.' }
-    ])
+    expect(kith.state.characters.map(c => c.body)).toEqual([{ name: 'Marlowe', sheetUrl: null }])
     expect((await call(RAE, 'PUT', `${t.id}/kith/character/`, { characterId: 'ch2' })).status).toBe(
       404
     )

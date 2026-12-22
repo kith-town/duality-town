@@ -5,7 +5,7 @@ import { kithAccountSettings } from 'kithtown/kith/core'
  * links there (`kithAccountSettings`); your data stays here. "Download my data" is a plain link to the kit's
  * `GET /auth/export-account/` (everything the account holds, one JSON file);
  * "Delete account" posts `/auth/delete-account/` once the player has typed
- * DELETE, then signs out here. Kith.town's Account page links here.
+ * DELETE, then signs out here and removes this browser's copy. Kith.town's Account page links here.
  */
 import Base from '../layouts/Base.astro'
 import { AUTH_PATHS } from '../lib/auth/paths'
@@ -40,13 +40,12 @@ const kith = kithAccountSettings('Duality.town')
 
       <h2>Delete account</h2>
       <p>
-        Deletes your account and everything it holds, uploaded artwork included, and signs you out.
-        Tables you run end; your seats at others’ tables go. It cannot be undone. Your Kith.town
-        account is separate and stays.
+        Deletes your Duality.town account and every character and campaign in it, uploaded artwork
+        included. They go from this browser too, and your Duality.town characters come off your seats
+        on Kith.town. Tables you run end; your seats at others’ tables go. It cannot be undone.
       </p>
       <p>
-        Characters and campaigns also kept in this browser stay on this device: signing in again
-        here saves them to a new account. Clear this site’s data in your browser to remove them too.
+        Your Kith.town and SalvageUnion.io accounts are separate and stay, with everything in them.
       </p>
       <form data-delete>
         <label>
@@ -82,8 +81,6 @@ const kith = kithAccountSettings('Duality.town')
   subscribeSession(render)
   render()
 
-  /** The account whose deletion was asked for, kept over a retry. */
-  let account = ''
   /** A deletion was sent and its answer lost: the account may be gone. */
   let unanswered = false
 
@@ -92,10 +89,8 @@ const kith = kithAccountSettings('Duality.town')
     if (!answer || new FormData(form).get('confirm') !== 'DELETE') return
     const button = form.querySelector('button')
     if (button) button.disabled = true
-    const s = sessionState()
-    if (s.status === 'signedIn') account = s.account.account
-    // This browser's copy stays, as the page says, for whichever account signs in next.
-    let disown = () => {}
+    // This browser's copy goes with the account, as the page says.
+    let clear = async () => true
     let sent = false
     try {
       // Loaded first, so nothing can fail between the deletion and what follows it.
@@ -103,28 +98,31 @@ const kith = kithAccountSettings('Duality.town')
         import('../builder/sync'),
         import('../campaigns/sync')
       ])
-      disown = () => {
-        characterSync.disown(account)
-        campaignSync.disown(account)
+      clear = async () => {
+        try {
+          await Promise.all([characterSync.kept.clear(), campaignSync.kept.clear()])
+          return true
+        } catch {
+          return false
+        }
       }
       sent = true
       await deleteAccount()
-      disown()
-      answer.textContent =
-        'Your account and everything it held on Duality.town are deleted. This browser’s own copy stays until you clear the site’s data.'
+      answer.textContent = (await clear())
+        ? 'Your account and everything it held on Duality.town are deleted.'
+        : 'Your account is deleted, but its characters could not be removed from this browser. Clear this site’s data in your browser to remove them.'
     } catch (error) {
       if (sent && error instanceof TypeError) unanswered = true
-      // With the session gone too, the account is taken as deleted.
-      // A 401 alone says so: a Worker in trouble answers 5xx, and the account may still be there.
+      // With the session gone too, the account may be: only a 401 says so, since a Worker in
+      // trouble answers 5xx. Not known for sure, this browser's copy stays: it may be the only one.
       const gone = unanswered && (await fetch(AUTH_PATHS.session, { cache: 'no-store' }).then(
         (res) => res.status === 401,
         () => false
       ))
       if (gone) {
         void refreshSession()
-        disown()
         answer.textContent =
-          'You are signed out, so your account may already be deleted. Sign in again to check.'
+          'You are signed out, so your account may already be deleted. Sign in again to check. This browser still has its copy: clear this site’s data in your browser to remove it.'
       } else
         answer.textContent = `That didn’t delete (${error instanceof Error ? error.message : 'unknown'}). Try again in a moment.`
     } finally {

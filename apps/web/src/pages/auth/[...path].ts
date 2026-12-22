@@ -10,7 +10,7 @@ import { forgetTables } from '../../server/tables'
 /** `/auth/*`, answered by the Worker at request time (`src/server/auth/`). */
 export const prerender = false
 
-export const ALL: APIRoute = async ({ request }) => {
+export const ALL: APIRoute = async ({ request, locals }) => {
   const e = env as unknown as Env
   const sql = d1Sql(e.SHARED)
   const res = await handleAuth(request, {
@@ -22,7 +22,8 @@ export const ALL: APIRoute = async ({ request }) => {
         : undefined,
     portraits: e.PORTRAITS,
     forgetFeedback: who => dropFeedbackOf(e.SHARED, who),
-    kith: e.KITH
+    kith: e.KITH,
+    waitUntil: work => locals.cfContext.waitUntil(work)
   })
   return res ?? new Response('Not found', { status: 404 })
 }

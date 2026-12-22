@@ -8,13 +8,16 @@
  *   - `GET /auth/callback/` → the account saved, a session opened, back to `to`.
  *   - `GET /auth/session/` → who is signed in (`SessionAnswer`), or 401.
  *   - `POST /auth/sign-out/` → the session closed.
- *   - `POST /auth/delete-account/` → the account and all it saved, gone.
+ *   - `POST /auth/delete-account/` → the account and all it saved, gone, and its characters
+ *     off their Kith.town seats.
  *   - `GET /auth/export-account/` → the same, as one JSON download (`./export.ts`).
  *
  * Every other route asks `identityOf` who is calling.
  */
 
 import type { KithBinding } from 'kithtown/client'
+import { forgetKithCharacters, KithRefusal } from 'kithtown/kith/worker'
+import { json } from 'kithtown/worker'
 import { type Auth, activityOrigin, createAuth, type Identity } from 'kithtown/worker/auth'
 import { ACTIVITY_MAPPINGS } from '../../campaigns/activity/mappings'
 import { AUTH_PATHS, KITH, SIGN_IN_PAGES } from '../../lib/auth/paths'
@@ -35,7 +38,7 @@ export const HAND_OFF = {
   centralNames: true
 } as const
 
-export { json } from 'kithtown/worker'
+export { json }
 
 /**
  * Whether a request came from this site's own pages: its origin, or its
@@ -59,9 +62,31 @@ export type AuthDeps = {
   portraits?: PortraitStore
   /** The account's feedback notes not yet filed, gone with it (`../feedback.ts`). */
   forgetFeedback?: (who: Identity) => Promise<void>
-  /** The `KITH` binding: with it, this site's own sign-in page relays email sign-in to Kith.town (`handOff.relay`). */
+  /**
+   * The `KITH` binding: with it, this site's own sign-in page relays email sign-in to Kith.town
+   * (`handOff.relay`), and a deleted account's characters come off its Kith.town seats.
+   */
   kith?: KithBinding | undefined
+  /** The request's, for work that outlives the answer. */
+  waitUntil?: (work: Promise<unknown>) => void
 }
+
+/** What a deletion refuses with while Kith.town can't be asked: nothing here has gone yet. */
+export const KITH_AWAY =
+  'Kith.town can’t be reached just now, so your characters could not come off your seats there. Nothing was deleted'
+
+/** The names in the characters' saved bodies, as their Kith.town seats show them. */
+const namesIn = (bodies: readonly { body: string }[]): string[] =>
+  bodies.flatMap(({ body }) => {
+    // A deleted character's row stays, its body empty.
+    if (body === '') return []
+    try {
+      const { name } = JSON.parse(body) as { name?: unknown }
+      return typeof name === 'string' ? [name] : []
+    } catch {
+      return []
+    }
+  })
 
 /** The site's sign-in settings, the same for every route. */
 function authOf(deps: AuthDeps): Auth {
@@ -88,13 +113,23 @@ function authOf(deps: AuthDeps): Auth {
     },
     now: deps.now,
     removeAccount: async who => {
-      await deps.beforeForget?.(who.accountId)
-      await deps.forgetFeedback?.(who)
-      // The pictures its characters name, read before the rows go.
+      // The pictures its characters name, and what they are called, read before the rows go.
       const bodies = await deps.sql.all<{ body: string }>(
         'select body from characters where account_id = ?',
         who.accountId
       )
+      // This site's characters come off their Kith.town seats first: only while the
+      // account stands can the deletion be tried again.
+      const names = namesIn(bodies)
+      try {
+        await forgetKithCharacters(deps.kith, who.discordId, names)
+      } catch (error) {
+        if (!(error instanceof KithRefusal)) throw error
+        console.warn('[auth] Kith.town kept a deleted account’s characters', error)
+        return json({ errorMessage: KITH_AWAY }, 503)
+      }
+      await deps.beforeForget?.(who.accountId)
+      await deps.forgetFeedback?.(who)
       await forgetSavedRows(deps.sql, who.accountId)
       await dropPortraits(
         deps.sql,
@@ -102,6 +137,13 @@ function authOf(deps: AuthDeps): Auth {
         who.accountId,
         bodies.flatMap(row => portraitKeys(row.body))
       )
+      // Asked again: a sheet still open may have put its character back before the rows went.
+      // After the answer, so Kith.town being slow never holds up the sign-in's own end.
+      const again = forgetKithCharacters(deps.kith, who.discordId, names).catch(error =>
+        console.warn('[auth] Kith.town was not asked again about a deleted account', error)
+      )
+      if (deps.waitUntil) deps.waitUntil(again)
+      else await again
       return null
     },
     exportAccount: who => exportSavedRows(deps.sql, who),

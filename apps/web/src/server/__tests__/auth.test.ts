@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, spyOn } from 'bun:test'
+import { fakeKith } from 'kithtown/client/testing'
 import type { SessionAnswer } from '../../lib/auth/paths'
 import { AUTH_PATHS, KITH, SITE_HOST, signInFor } from '../../lib/auth/paths'
 import type { AuthDeps } from '../auth/index'
-import { discordAvatar, handleAuth, identityOf } from '../auth/index'
+import { discordAvatar, handleAuth, identityOf, KITH_AWAY } from '../auth/index'
 import { SESSION_MS, waitingFor } from '../auth/store'
 import { handleCharacters } from '../characters'
 import { memoryStore } from './bucket'
@@ -197,6 +198,41 @@ describe('deleting an account', () => {
     expect(files.has(picture)).toBe(false)
     for (const table of ['accounts', 'sessions', 'characters'])
       expect(await d.sql.all(`select * from ${table}`)).toEqual([])
+  })
+
+  /** An account with one character here, and Kith.town beside it. */
+  async function withCharacter(kith = fakeKith()) {
+    const d = deps({ kith: kith.binding })
+    const session = await signedIn(d)
+    const me = await identityOf(get(AUTH_PATHS.session, session), d.sql)
+    await d.sql.run(
+      "insert into characters (account_id, id, body, updated_at) values (?, 'abc12345', ?, 5)",
+      me?.accountId ?? '',
+      JSON.stringify({ id: 'abc12345', name: 'Ash' })
+    )
+    // One deleted before: its row stays, its body empty.
+    await d.sql.run(
+      "insert into characters (account_id, id, body, updated_at, deleted_at) values (?, 'gone1234', '', 5, 6)",
+      me?.accountId ?? ''
+    )
+    return { d, session, me, kith }
+  }
+
+  it('takes its characters off their Kith.town seats, before and after they go', async () => {
+    const { d, session, me, kith } = await withCharacter()
+    expect((await answer(post(AUTH_PATHS.deleteAccount, session), d)).status).toBe(204)
+    const asked = { viewer: me?.discordId, body: { names: ['Ash'] } }
+    expect(kith.state.forgotten).toMatchObject([asked, asked])
+  })
+
+  it('deletes nothing while Kith.town is away, and says so', async () => {
+    const { d, session, kith } = await withCharacter()
+    kith.state.up = false
+    const res = await answer(post(AUTH_PATHS.deleteAccount, session), d)
+    expect(res.status).toBe(503)
+    expect(await res.json()).toEqual({ errorMessage: KITH_AWAY })
+    expect(await d.sql.all('select id from characters')).toHaveLength(2)
+    expect((await answer(get(AUTH_PATHS.session, session), d)).status).toBe(200)
   })
 })
 

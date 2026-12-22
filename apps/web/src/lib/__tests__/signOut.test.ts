@@ -181,15 +181,4 @@ describe('whose copy this browser keeps', () => {
     expect(accounts.ben?.has('mira') ?? false).toBe(false)
     expect(list).toEqual([])
   })
-
-  it('a deleted account’s copy is nobody’s, and joins the next sign-in', async () => {
-    await signInAs('ana')
-    save('mira', 1)
-    sync.disown('someone else')
-    expect(storage.has('things.holding')).toBe(true)
-    sync.disown('ana')
-    await signInAs(null)
-    await signInAs('ben')
-    expect(ids()).toEqual(['mira'])
-  })
 })
