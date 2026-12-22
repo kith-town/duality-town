@@ -3,12 +3,12 @@
  * tabs (`Dashboard.tsx`), and its encounters, switched by the page address.
  */
 
-import { confirmDialog } from 'kithtown/ui/confirm'
 import { Button } from 'kithtown/ui/react/button'
 import { cap } from '../builder/marks'
 import { useCharacters } from '../builder/store'
 import BackupTools from '../components/BackupTools'
 import { SAVED_WHERE, SaveNotice } from '../components/SaveNotice'
+import { ask } from '../lib/ask'
 import { signIn } from '../lib/auth/session'
 import { download, fileName, parseJson } from '../lib/backup'
 import { usePageTitle } from '../lib/pageTitle'
@@ -96,13 +96,12 @@ function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) 
     navigate(href.campaign(createCampaign().id))
   }
   const remove = async (c: Campaign) => {
-    const sure = await confirmDialog({
+    const sure = await ask({
       heading: `Delete ${c.name || 'this untitled campaign'}?`,
       message: `Its encounters, notes and homebrew go with it${
         campaignSync.goesFromAccount(c.id) ? ', and any players lose their seats' : ''
       }. It cannot be undone.`,
-      confirmLabel: 'Delete',
-      danger: true
+      confirmLabel: 'Delete'
     })
     if (sure) deleteCampaign(c.id)
   }

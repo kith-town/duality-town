@@ -1,11 +1,12 @@
 import { Campaign as CampaignLayout } from 'kithtown/kith/ui/react/campaign'
 import { Button } from 'kithtown/ui/react/button'
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import { upgrade } from '../builder/character'
 import { seatCharacters } from '../builder/party'
 import { allCharacters } from '../builder/store'
 import { useSyncStatus as useCharacterSync } from '../builder/sync'
 import { catchUp } from '../builder/useParty'
+import { ask } from '../lib/ask'
 import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
 import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
@@ -228,29 +229,22 @@ function TableGone({ state }: { state: TableState }) {
 }
 
 function LeaveButton({ id }: { id: string }) {
-  const [confirm, setConfirm] = useState(false)
-  if (!confirm)
-    return (
-      <Button native size="sm">
-        <button type="button" className="mini" onClick={() => setConfirm(true)}>
-          Leave campaign
-        </button>
-      </Button>
-    )
+  const leave = async () => {
+    const sure = await ask({
+      heading: 'Leave this campaign?',
+      message: 'Your character stays yours. To come back you need an invite from the GM.',
+      confirmLabel: 'Leave'
+    })
+    if (!sure) return
+    await closeTable(id)
+    // The character no longer plays by this campaign's rules.
+    for (const c of allCharacters()) if (c.campaign?.table === id) stamp(c.id, null)
+    navigate(href.list)
+  }
   return (
-    <Button native size="sm" variant="danger">
-      <button
-        type="button"
-        className="mini danger"
-        onClick={() =>
-          void closeTable(id).then(() => {
-            // The character no longer plays by this campaign's rules.
-            for (const c of allCharacters()) if (c.campaign?.table === id) stamp(c.id, null)
-            navigate(href.list)
-          })
-        }
-      >
-        Leave for good
+    <Button native size="sm">
+      <button type="button" className="mini" onClick={() => void leave()}>
+        Leave campaign
       </button>
     </Button>
   )
