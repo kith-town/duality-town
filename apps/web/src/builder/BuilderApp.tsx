@@ -11,6 +11,7 @@ import BackupTools from '../components/BackupTools'
 import { signIn } from '../lib/auth/session'
 import { download, fileName, parseJson } from '../lib/backup'
 import { navigate } from '../lib/router'
+import type { SyncStatus } from '../lib/sync'
 import { SeatSync } from '../table/seat'
 import Builder, { type ExampleGroup, type SrdNotes } from './Builder'
 import { exportCharacters, importCharacters } from './backup'
@@ -31,7 +32,7 @@ import {
   useCharacters,
   useRoute
 } from './store'
-import { type SyncStatus, useSyncStatus } from './sync'
+import { useSyncStatus } from './sync'
 import { useParty } from './useParty'
 
 export default function BuilderApp({

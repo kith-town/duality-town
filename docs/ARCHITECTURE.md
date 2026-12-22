@@ -112,7 +112,7 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   an encounter (`/campaigns/g/<id>/e/<eid>/`) and running it (`.../run/`). A campaign holds the party (members can link a Builder character in the
   same browser, read live), Fear, countdowns, encounters, NPCs, a session log and notes, saved in
   localStorage (`duality.campaigns.v1`) and, signed in, to the account (`/api/campaigns`,
-  `migrations/0003_campaigns.sql`, synced by `campaigns/sync.ts` the way characters are). The encounter maths
+  `migrations/0003_campaigns.sql`, synced by `lib/sync.ts` the way characters are). The encounter maths
   (`encounter.ts`) is the SRD's Battle Points (p.94), adjustments that follow from the roster are
   applied automatically, and countdowns follow p.91. It reuses the Builder's card frame
   (`PlayCard`), marks and section headers; its own styles are `campaigns/campaigns.css`.
@@ -233,7 +233,7 @@ Only the layout follows the paper sheet: its art, frames and trade dress are Pro
   (`server/portraits.ts`, `dropPortraits`). Files uploaded before this rule are not swept. The
   bucket must exist before a deploy that carries the binding.
 - **Characters stay local-first.** The builder reads and writes the browser's copy; for someone
-  signed in, `builder/sync.ts` merges it with the account's on sign-in (newest edit of each
+  signed in, `lib/sync.ts` merges it with the account's on sign-in (newest edit of each
   character wins) and sends every later save. Signed out, nothing leaves the browser.
 - The client's session store is `src/lib/auth/session.ts`; the header's control is
   `components/SignIn.astro`.

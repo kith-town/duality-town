@@ -7,6 +7,7 @@
 import { useSyncExternalStore } from 'react'
 import type { SheetPage } from '../builder/store'
 import { routeParts, subscribeRoute } from '../lib/router'
+import type { LocalChange } from '../lib/sync'
 import { type Campaign, newCampaign, uid, upgrade } from './campaign'
 import type { SrdAdversary, SrdEnvironment } from './data'
 import {
@@ -64,14 +65,13 @@ function subscribe(listener: () => void) {
   }
 }
 
-/** What `sync.ts` hears: a campaign saved or deleted on this device. */
-export type LocalChange = { kind: 'save'; campaign: Campaign } | { kind: 'delete'; id: string }
-const changeListeners = new Set<(change: LocalChange) => void>()
-export function onLocalChange(listener: (change: LocalChange) => void): () => void {
+const changeListeners = new Set<(change: LocalChange<Campaign>) => void>()
+/** Tells `sync.ts` of each campaign saved or deleted on this device. */
+export function onLocalChange(listener: (change: LocalChange<Campaign>) => void): () => void {
   changeListeners.add(listener)
   return () => changeListeners.delete(listener)
 }
-const tell = (change: LocalChange) => {
+const tell = (change: LocalChange<Campaign>) => {
   for (const l of changeListeners) l(change)
 }
 
@@ -94,14 +94,14 @@ export function useCampaigns(): Campaign[] {
 export function createCampaign(): Campaign {
   const c = newCampaign(uid())
   write([c, ...snapshot()])
-  tell({ kind: 'save', campaign: c })
+  tell({ kind: 'save', item: c })
   return c
 }
 
 /** Campaigns from an imported file, already given ids of their own, put first in the list. */
 export function addCampaigns(list: Campaign[]) {
   write([...list, ...snapshot()])
-  for (const campaign of list) tell({ kind: 'save', campaign })
+  for (const campaign of list) tell({ kind: 'save', item: campaign })
 }
 
 export function updateCampaign(id: string, change: (c: Campaign) => Campaign) {
@@ -115,7 +115,7 @@ export function updateCampaign(id: string, change: (c: Campaign) => Campaign) {
       return saved
     })
   )
-  if (saved) tell({ kind: 'save', campaign: saved })
+  if (saved) tell({ kind: 'save', item: saved })
 }
 
 export function deleteCampaign(id: string) {
