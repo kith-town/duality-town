@@ -18,7 +18,7 @@
  */
 
 import type { KithBinding } from 'kithtown/client'
-import { toRoom } from 'kithtown/worker/rooms'
+import { toRoom } from 'kithtown/kith/worker/rooms'
 import { MAX_NAME, readClientMessage } from '../table/protocol'
 import { type Identity, json, sameOrigin } from './auth/index'
 import type { Sql } from './db'

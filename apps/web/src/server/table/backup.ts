@@ -2,7 +2,7 @@
  * The nightly backup of every live table's room: each room's storage as one
  * JSON dump in the private R2 bucket `dh-archive`, under
  * `rooms/<day>/table/<id>.json`, with a manifest beside them
- * (`archiveRooms`, `kithtown/worker/rooms`, as salvageunion.io backs up its
+ * (`archiveRooms`, `kithtown/kith/worker/rooms`, as salvageunion.io backs up its
  * rooms). Durable Objects keep 30 days of their own recovery; these outlast
  * it. A table's room holds what the shared database doesn't: its Fear,
  * countdowns and the characters brought.
@@ -14,7 +14,7 @@ import {
   type ArchiveManifest,
   archiveRooms,
   type RoomDump
-} from 'kithtown/worker/rooms'
+} from 'kithtown/kith/worker/rooms'
 import type { Sql } from '../db'
 
 /** How the backup reaches a table's room (`./rooms.ts`). */

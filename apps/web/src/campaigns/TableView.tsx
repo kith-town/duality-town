@@ -1,5 +1,5 @@
+import { Campaign as CampaignLayout } from 'kithtown/kith/ui/react/campaign'
 import { Button } from 'kithtown/ui/react/button'
-import { Campaign as CampaignLayout } from 'kithtown/ui/react/campaign'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { upgrade } from '../builder/character'
 import { seatCharacters } from '../builder/party'

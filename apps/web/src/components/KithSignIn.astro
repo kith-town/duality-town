@@ -8,7 +8,7 @@
  * straight back. "Sign in" signs in at once when the visitor is already
  * signed in on Kith.town, and lands here otherwise (`ownSignIn`).
  */
-import 'kithtown/ui/sign-in.css'
+import 'kithtown/kith/ui/sign-in.css'
 import { AUTH_PATHS, KITH, SIGN_IN_PAGES } from '../lib/auth/paths'
 
 type Props = { view: 'sign-in' | 'sign-up' | 'reset' }
@@ -39,8 +39,8 @@ const paths = JSON.stringify({
 </div>
 
 <script>
-  import 'kithtown/ui/sign-in'
-  import type { StSignIn } from 'kithtown/ui/sign-in'
+  import 'kithtown/kith/ui/sign-in'
+  import type { StSignIn } from 'kithtown/kith/ui/sign-in'
   import { AUTH_PATHS, SITE_HOST } from '../lib/auth/paths'
 
   // Before the first draw: the element waits a frame before drawing its form.

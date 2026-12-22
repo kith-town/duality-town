@@ -4,7 +4,7 @@
  * binding is needed (as SU-SRD's rooms, ADR-064).
  */
 import { exports } from 'cloudflare:workers'
-import type { RoomDump } from 'kithtown/worker/rooms'
+import type { RoomDump } from 'kithtown/kith/worker/rooms'
 import type { TableRoomStub, TableRooms } from '../tables'
 
 type Namespace = { getByName(name: string): unknown }

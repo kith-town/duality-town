@@ -11,8 +11,8 @@
  * the Builder's own store and sends it to the room after every change.
  */
 
+import { ManagedBy } from 'kithtown/kith/ui/react/managed-by'
 import { Button } from 'kithtown/ui/react/button'
-import { ManagedBy } from 'kithtown/ui/react/managed-by'
 import { inActivityFrame } from 'kithtown/worker/activity/browser'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { type Character, derive } from '../builder/character'

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import type { RoomDump } from 'kithtown/worker/rooms'
+import type { RoomDump } from 'kithtown/kith/worker/rooms'
 import { backUpTables } from '../table/backup'
 import { testSql } from './db'
 

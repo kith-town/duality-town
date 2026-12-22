@@ -14,20 +14,20 @@
  */
 
 import type { ManagedTable } from 'kithtown/client'
-import { Button } from 'kithtown/ui/react/button'
 import {
   CampaignCard,
   type CampaignCardAnswerDetail,
   memberCampaign
-} from 'kithtown/ui/react/campaign-card'
+} from 'kithtown/kith/ui/react/campaign-card'
+import { ManagedBy } from 'kithtown/kith/ui/react/managed-by'
+import { Button } from 'kithtown/ui/react/button'
 import { Confirm } from 'kithtown/ui/react/confirm'
-import { ManagedBy } from 'kithtown/ui/react/managed-by'
 import { useCallback, useEffect, useState } from 'react'
 import type { TableInfo } from '../table/tables'
 
 /** Loads the kit's element; a failed load (a stale deploy) leaves the wrapper's plain host. */
 function define(): Promise<unknown> {
-  return import('kithtown/ui/campaign-card').catch(() => undefined)
+  return import('kithtown/kith/ui/campaign-card').catch(() => undefined)
 }
 
 /** How long after a table opens its Kith.town side is read again, once it may be set up. */

@@ -12,7 +12,7 @@
  * and enforces roles itself.
  */
 
-import type { RoomSql } from 'kithtown/worker/rooms'
+import type { RoomSql } from 'kithtown/kith/worker/rooms'
 import type { Countdown } from '../../campaigns/encounter'
 import { emptyRules, type Rules } from '../../campaigns/rulesets'
 import type { ClientMessage, Role, Seat, Suggestion, TableSnapshot } from '../../table/protocol'

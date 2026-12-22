@@ -17,7 +17,7 @@
  * time. A GM can still make a campaign here alone, without Kith: nothing here
  * runs unless Kith asks.
  */
-import { accountForPerson, accountIdOfPerson, refreshProfile } from 'kithtown/worker/auth'
+
 import {
   adoptInput,
   isKithPerson,
@@ -32,7 +32,8 @@ import {
   type SeatInput,
   type SiteAccount,
   seatedOf
-} from 'kithtown/worker/kith'
+} from 'kithtown/kith/worker'
+import { accountForPerson, accountIdOfPerson, refreshProfile } from 'kithtown/worker/auth'
 import { newCampaign, uid } from '../campaigns/campaign'
 import { MAX_NAME } from '../table/protocol'
 import { HAND_OFF } from './auth'
