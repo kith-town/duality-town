@@ -15,7 +15,7 @@ const v = `/api/v1/${EDITION.version}`
   </p>
   <ul>
     <li><a href="/api/v1/index.json"><code>/api/v1/index.json</code></a>: the SRD versions served.</li>
-    <li><a href={`${v}/index.json`}><code>{v}/index.json</code></a>: the manifest, with each collection's count, the sha256 of its items and its URLs, and the SRD file it was imported from.</li>
+    <li><a href={`${v}/index.json`}><code>{v}/index.json</code></a>: the manifest, with each collection’s count, the sha256 of its items and its URLs, and the SRD file it was imported from.</li>
     <li><code>{v}/&lt;collection&gt;.json</code>: the whole collection, in <code>items</code>.</li>
     <li><code>{v}/&lt;collection&gt;.schema.json</code>: the JSON Schema of one item.</li>
     <li><code>{v}/&lt;collection&gt;/&lt;slug&gt;.json</code>: one entity, in <code>item</code>.</li>

@@ -14,16 +14,6 @@ export const diffUrl = (from: string, to: string) => `${CHANGELOG}${pairSlug(fro
 /** The changelog anchor of one errata source. */
 export const errataUrl = (id: string) => `${CHANGELOG}#${id}`
 
-/** `2025-09-09` → `Sep 9, 2025`, read as a calendar date (no time zone shift). */
-export function formatDate(iso: string): string {
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone: 'UTC'
-  })
-}
-
 const words = (s: string) =>
   s
     .replace(/([a-z])([A-Z])/g, '$1 $2')

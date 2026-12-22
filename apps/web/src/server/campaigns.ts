@@ -7,7 +7,7 @@
  *     newer (`updatedAt`): the answer is the one kept, so the last edit wins
  *     and a stale device learns it lost. A save that names the copy it was edited
  *     from (`savedOn`) lands only on that copy, or is answered 412 with the newer one.
- *   - `DELETE /api/campaigns/<id>` → gone, for every device.
+ *   - `DELETE /api/campaigns/<id>` → gone, for every device, and its table with it.
  *
  * Campaigns keep working signed out, from the browser's own copy
  * (`src/campaigns/store.ts`); these routes answer 401 then.
@@ -18,6 +18,7 @@ import { savedOn } from '../lib/savedOn'
 import { type Identity, json, sameOrigin } from './auth/index'
 import type { Sql } from './db'
 import { saveOn } from './saveOn'
+import { closeCampaignTable, type TableRooms } from './tables'
 
 export const CAMPAIGNS_PATH = '/api/campaigns'
 /** A campaign with a long session log is tens of kilobytes; this leaves room. */
@@ -37,6 +38,7 @@ export async function handleCampaigns(
   request: Request,
   sql: Sql,
   who: (request: Request) => Promise<Identity | null>,
+  rooms: TableRooms,
   now = Date.now()
 ): Promise<Response | null> {
   const url = new URL(request.url)
@@ -55,6 +57,8 @@ export async function handleCampaigns(
   if (!ID.test(id)) return json({ errorMessage: 'No such campaign' }, 404)
   if (method === 'PUT') return save(request, sql, me.accountId, id)
   if (method === 'DELETE') {
+    // Before the campaign is marked gone, which a device takes as done and never sends again.
+    await closeCampaignTable(sql, rooms, me.accountId, id)
     await sql.run(
       `insert into campaigns (account_id, id, body, updated_at, deleted_at) values (?, ?, '', ?, ?)
        on conflict (account_id, id) do update set body = '', updated_at = excluded.updated_at,

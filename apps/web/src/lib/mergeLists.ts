@@ -38,3 +38,7 @@ export function mergeLists<T extends Synced>(
     remove: locallyDeleted.filter(id => onServer.has(id))
   }
 }
+
+/** Whether two copies hold the same work, whenever each was saved. */
+export const same = <T extends Synced>(a: T, b: T): boolean =>
+  JSON.stringify({ ...a, updatedAt: 0 }) === JSON.stringify({ ...b, updatedAt: 0 })

@@ -430,7 +430,7 @@ export function DiceTray({
             <Opts
               legend={
                 <>
-                  An ally's Experience <small>a Hope, one at a time</small>
+                  An ally’s Experience <small>a Hope, one at a time</small>
                 </>
               }
             >

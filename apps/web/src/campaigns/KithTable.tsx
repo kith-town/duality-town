@@ -178,7 +178,7 @@ function KithCard({
 /**
  * The stop sign, pressed on Kith: anybody at the table, any time, no reason
  * asked. Kith posts the alert in the table's Discord without your name and
- * tells whoever runs the table it was you. It asks once, so a stray tap sends
+ * tells whoever runs the campaign it was you. It asks once, so a stray tap sends
  * nothing.
  */
 function StopSign({ id, name }: { id: string; name: string | null }) {
@@ -225,7 +225,7 @@ function StopSign({ id, name }: { id: string; name: string | null }) {
       <Confirm
         open={asking}
         heading="Press the stop sign?"
-        message={`Kith.town posts an alert in ${name === null ? 'the table' : name}’s Discord without your name, and tells whoever runs the table it was you. You don’t have to say why.`}
+        message={`Kith.town posts an alert in ${name === null ? 'the table' : name}’s Discord without your name, and tells whoever runs the campaign it was you. You don’t have to say why.`}
         confirmLabel="Yes, send it"
         cancelLabel="Not now"
         danger
@@ -294,7 +294,7 @@ export function KithLink({ info }: { info: TableInfo }) {
       {read.hidden ? (
         <>
           <p className="live-line">
-            You hid the Kith.town section, for everyone at this table. Kith.town still keeps its
+            You hid the Kith.town section, for everyone in this campaign. Kith.town still keeps its
             schedule and recaps, and the stop sign stays.
           </p>
           {read.stop && <StopSign id={info.id} name={info.name} />}
@@ -305,7 +305,9 @@ export function KithLink({ info }: { info: TableInfo }) {
           {read.table ? (
             <KithCard id={info.id} table={read.table} onSide={setSide} />
           ) : read.off ? (
-            <p className="live-line">You took this table off Kith.town. It plays on here alone.</p>
+            <p className="live-line">
+              You took this campaign off Kith.town. It plays on here alone.
+            </p>
           ) : (
             <ManagedBy target="_blank">Powered by Kith.town</ManagedBy>
           )}

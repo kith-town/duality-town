@@ -2,13 +2,13 @@
 import type { CollectionName } from 'daggerheart-reference'
 import { diffEditions, wordDiff } from 'daggerheart-reference/diff'
 import { type EditionData, editionPairs } from 'daggerheart-reference/editions'
+import { longDay } from 'kithtown'
 import Base from '../../layouts/Base.astro'
 import {
   CHANGELOG,
   COLLECTION_ORDER,
   collectionTitle,
   fieldLabel,
-  formatDate,
   pairSlug,
   plain
 } from '../../lib/changelog'
@@ -31,10 +31,10 @@ const v = { from: before.edition.version, to: after.edition.version }
 ---
 <Base title={`SRD ${v.from} to ${v.to}`} description={`Every entry that changed between SRD ${v.from} and SRD ${v.to}, field by field.`}>
   <header class="page-head">
-    <nav class="crumbs"><a href={CHANGELOG}>Changelog</a></nav>
+    <nav class="crumbs"><a href={CHANGELOG}>Rules changes</a></nav>
     <div class="title-row">
       <h1>SRD {v.from} to {v.to}</h1>
-      <span class="count">{formatDate(before.edition.date)} → {formatDate(after.edition.date)}</span>
+      <span class="count">{longDay(before.edition.date)} → {longDay(after.edition.date)}</span>
     </div>
     <p class="lede">
       {total('changed')} changed, {total('added')} new and {total('removed')} removed, compared entry by entry. Page

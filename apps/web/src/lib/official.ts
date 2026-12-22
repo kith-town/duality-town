@@ -27,17 +27,17 @@ export const OFFICIAL = {
   srd: {
     title: 'SRD 2.0 (PDF)',
     url: `${WP}/2026/08/DH_SRD_2_2026_08_25.pdf`,
-    note: 'The System Reference Document this site is built from, Aug 25 2026.'
+    note: 'The System Reference Document this site is built from, 25 August 2026.'
   },
   sheets: {
     title: 'Character sheets and guides (PDF)',
     url: `${WP}/2025/05/Character-Sheets-and-Guides-Daggerheart-Aug252026.pdf`,
-    note: 'A sheet and guide for every class, Aug 25 2026.'
+    note: 'A sheet and guide for every class, 25 August 2026.'
   },
   cards: {
     title: 'All cards, printer-friendly (PDF)',
     url: `${WP}/2025/09/All-Cards-Printer-Friendly-9-09-25.pdf`,
-    note: 'Every core card on letter pages, Sep 9 2025.'
+    note: 'Every core card on letter pages, 9 September 2025.'
   }
 } satisfies Record<string, OfficialFile>
 
@@ -50,12 +50,12 @@ export const OFFICIAL_GROUPS: OfficialGroup[] = [
       {
         title: 'Core rulebook errata (PDF)',
         url: `${WP}/2025/09/Daggerheart-Errata-September9th2025.pdf`,
-        note: 'Corrections to the core rulebook, Sep 9 2025.'
+        note: 'Corrections to the core rulebook, 9 September 2025.'
       },
       {
         title: 'Hope & Fear errata (PDF)',
         url: `${WP}/2026/08/Daggerheart-Hope-and-Fear-08-25-2026.pdf`,
-        note: 'Corrections for Hope & Fear, Aug 25 2026.'
+        note: 'Corrections for Hope & Fear, 25 August 2026.'
       }
     ]
   },
@@ -67,12 +67,12 @@ export const OFFICIAL_GROUPS: OfficialGroup[] = [
       {
         title: 'Additional sheets (PDF)',
         url: `${WP}/2025/05/Additional-Sheets-Daggerheart-Aug252026.pdf`,
-        note: 'Extra sheets for play, Aug 25 2026.'
+        note: 'Extra sheets for play, 25 August 2026.'
       },
       {
         title: 'Campaign frame materials (PDF)',
         url: `${WP}/2025/05/Campaign-Frame-Materials-Aug252026.pdf`,
-        note: 'Handouts for the core campaign frames, Aug 25 2026.'
+        note: 'Handouts for the core campaign frames, 25 August 2026.'
       },
       {
         title: 'Hope & Fear character guides and sheets (PDF)',
@@ -82,7 +82,7 @@ export const OFFICIAL_GROUPS: OfficialGroup[] = [
       {
         title: 'Hope & Fear additional sheets (PDF)',
         url: `${WP}/2026/08/AdditionalSheetsTile_HF_2026-08-25.pdf`,
-        note: 'Aug 25 2026.'
+        note: '25 August 2026.'
       },
       {
         title: 'Hope & Fear campaign frame materials (PDF)',

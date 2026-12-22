@@ -229,7 +229,7 @@ export function StateColumn({ desk }: { desk: Desk }) {
                 badge:
                   j === 0 ? `Spellcast ${cap(d.multi?.subclass.spellcastTrait ?? '')}` : undefined,
                 badgeTitle:
-                  "This foundation's Spellcast trait: use either one when you make a Spellcast Roll"
+                  'This foundation’s Spellcast trait: use either one when you make a Spellcast Roll'
               })}
             />
           )}

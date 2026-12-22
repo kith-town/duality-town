@@ -377,7 +377,7 @@ describe('adopt', () => {
       'Not a Kith.town account'
     )
     await expect(adopt(sql, { ...ok, kithCampaignId: 'a b' })).rejects.toThrow(
-      /Not a Kith(\.town)? table/
+      'Not a Kith.town campaign'
     )
     await expect(adopt(sql, { ...ok, campaignId: '' })).rejects.toThrow('Not a campaign')
     await sql.run('update campaigns set deleted_at = 1')

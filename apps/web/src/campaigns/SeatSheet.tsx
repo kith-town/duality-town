@@ -16,6 +16,7 @@ import { leftText, MAX_START } from '../builder/projects'
 import Sheet from '../builder/Sheet'
 import type { SheetPage } from '../builder/store'
 import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
+import { usePageTitle } from '../lib/pageTitle'
 import {
   type Answer,
   SUGGESTED_MARKS,
@@ -78,14 +79,15 @@ export function TableSeatSheet({
 }) {
   const session = useSession()
   const { status, table } = useTable(session.status === 'signedIn' ? id : null)
+  usePageTitle(table ? table.name.trim() || 'Untitled campaign' : undefined)
   const back = href.table(id)
   if (session.status === 'signedOut')
     return (
       <div className="camp-missing">
         <h1>Campaign</h1>
-        <p>Sign in to see the party's sheets.</p>
+        <p>Sign in to see the party’s sheets.</p>
         <Button native variant="primary">
-          <button type="button" className="btn gold" onClick={signIn}>
+          <button type="button" className="btn" onClick={signIn}>
             Sign in
           </button>
         </Button>
@@ -261,7 +263,7 @@ function Suggest({
           <Button native variant="primary">
             <button
               type="button"
-              className="btn gold"
+              className="btn"
               onClick={() => {
                 setDraft(draftOf(c))
               }}
@@ -385,7 +387,7 @@ function Suggest({
           />
           <div className="live-actions">
             <Button native variant="primary">
-              <button type="button" className="btn gold" disabled={!parts} onClick={send}>
+              <button type="button" className="btn" disabled={!parts} onClick={send}>
                 Send suggestion
               </button>
             </Button>

@@ -8,6 +8,8 @@
  *     (or opens again) the table for one of their campaigns; answers it with its invite.
  *   - `GET /api/tables/at/<channelId>/` → `{ campaignId }` for the GM, `{ tableId }` for a seated
  *     player: the campaign bound to a Discord channel, for the Activity opened there. Else `{}`.
+ *   - `GET /api/tables/join/<invite>/` → `{ name, gmName, joined }`: what an invite is for, before
+ *     anybody takes a seat. The one answer that needs no sign-in: the link is the way in.
  *   - `POST /api/tables/join/` `{ invite }` → a player takes a seat; answers the table.
  *   - `POST /api/tables/<id>/invite/` → the GM makes a new invite; the old one stops working.
  *   - `DELETE /api/tables/<id>/` → the GM closes the table, or a player leaves it.
@@ -16,7 +18,7 @@
  *   - `GET /api/tables/<id>/socket/` (WebSocket) → the room, for the GM or a seated
  *     player; served by the Worker ahead of Astro (`src/worker.ts`).
  *
- * Everything needs sign-in: a table is people, and people are accounts.
+ * Everything else needs sign-in: a table is people, and people are accounts.
  */
 
 import type { KithBinding } from 'kithtown/client'
@@ -50,6 +52,9 @@ export type TableInfo = {
   /** The Kith table it is linked to (docs/adr/006-kith-managed-tables.md), when it is. */
   kithCampaignId?: string
 }
+
+/** An invite as its page shows it, before a seat is taken. */
+export type Invited = { name: string; gmName: string; joined: boolean }
 
 type Row = {
   id: string
@@ -113,6 +118,8 @@ export async function handleTables(
   if (method !== 'GET' && !sameOrigin(request, url))
     return new Response('Forbidden', { status: 403 })
   const me = await who(request)
+  if (parts.length === 2 && parts[0] === 'join' && method === 'GET')
+    return invited(sql, parts[1] ?? '', me)
   if (me === null) return json({ errorMessage: 'Not signed in' }, 401)
 
   if (parts.length === 0) {
@@ -127,18 +134,14 @@ export async function handleTables(
     return json(await boundTo(sql, parts[1] ?? '', me.accountId))
 
   const [id = '', sub, accountId, ...rest] = parts
-  if (!ID.test(id)) return json({ errorMessage: 'No such table' }, 404)
+  if (!ID.test(id)) return json({ errorMessage: 'No such campaign' }, 404)
   const row = await sql.first<Row>('select * from live_tables where id = ?', id)
-  if (!row) return json({ errorMessage: 'No such table' }, 404)
+  if (!row) return json({ errorMessage: 'No such campaign' }, 404)
   const isGm = row.owner_id === me.accountId
 
   if (sub === undefined && method === 'DELETE') {
     if (isGm) {
-      await sql.run('delete from table_seats where table_id = ?', id)
-      await sql.run('delete from seat_removals where table_id = ?', id)
-      await sql.run('delete from kith_seat_asks where table_id = ?', id)
-      await sql.run('delete from live_tables where id = ?', id)
-      await rooms(id).close()
+      await closeTable(sql, rooms, id)
     } else {
       await sql.run(
         'delete from table_seats where table_id = ? and account_id = ?',
@@ -182,6 +185,30 @@ export async function handleTables(
     return new Response(null, { status: 204, headers: noStore })
   }
   return null
+}
+
+async function closeTable(sql: Sql, rooms: TableRooms, id: string): Promise<void> {
+  await sql.run('delete from table_seats where table_id = ?', id)
+  await sql.run('delete from seat_removals where table_id = ?', id)
+  await sql.run('delete from kith_seat_asks where table_id = ?', id)
+  // Its row goes last: a room that did not close is found again by the next try.
+  await rooms(id).close()
+  await sql.run('delete from live_tables where id = ?', id)
+}
+
+/** A deleted campaign closes its table, so nobody is left at one with no GM. */
+export async function closeCampaignTable(
+  sql: Sql,
+  rooms: TableRooms,
+  owner: string,
+  campaignId: string
+): Promise<void> {
+  const row = await sql.first<{ id: string }>(
+    'select id from live_tables where owner_id = ? and campaign_id = ?',
+    owner,
+    campaignId
+  )
+  if (row) await closeTable(sql, rooms, row.id)
 }
 
 /** The campaign a Discord channel is bound to, as this account opens it; nothing when it can't. */
@@ -258,7 +285,10 @@ async function open(
       me.accountId
     )
     if ((count?.n ?? 0) >= MAX_TABLES)
-      return json({ errorMessage: `An account runs ${MAX_TABLES} tables at most` }, 409)
+      return json(
+        { errorMessage: `An account runs ${MAX_TABLES} campaigns with players at most` },
+        409
+      )
     row = {
       id: tableId(),
       owner_id: me.accountId,
@@ -304,6 +334,23 @@ async function open(
   return json(info(row, me.accountId))
 }
 
+/** What an invite is for, and whether whoever asks is in it already. */
+async function invited(sql: Sql, invite: string, me: Identity | null): Promise<Response> {
+  const row = INVITE.test(invite)
+    ? await sql.first<Row>('select * from live_tables where invite = ?', invite)
+    : null
+  if (!row) return json({ errorMessage: 'That invite is not valid any more' }, 404)
+  const joined =
+    me !== null &&
+    (row.owner_id === me.accountId ||
+      (await sql.first(
+        'select 1 from table_seats where table_id = ? and account_id = ?',
+        row.id,
+        me.accountId
+      )) !== null)
+  return json({ name: row.name, gmName: row.gm_name, joined } satisfies Invited)
+}
+
 async function join(
   request: Request,
   sql: Sql,
@@ -330,7 +377,7 @@ async function join(
       row.id
     )
     if ((count?.n ?? 0) >= MAX_SEATS)
-      return json({ errorMessage: `A table seats ${MAX_SEATS} players at most` }, 409)
+      return json({ errorMessage: `A campaign seats ${MAX_SEATS} players at most` }, 409)
     await sql.run(
       'insert into table_seats (table_id, account_id, joined_at) values (?, ?, ?)',
       row.id,

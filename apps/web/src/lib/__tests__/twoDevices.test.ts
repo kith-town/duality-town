@@ -18,7 +18,10 @@ const put = async (body: Item, on?: number) => {
       body: JSON.stringify(body)
     }),
     sql,
-    async () => ({ accountId: 'gm', discordId: '1', name: 'GM', avatarUrl: null, admin: false })
+    async () => ({ accountId: 'gm', discordId: '1', name: 'GM', avatarUrl: null, admin: false }),
+    () => {
+      throw new Error('a save opens no table')
+    }
   )
   if (!res) throw new Error('no answer')
   return { status: res.status, item: (await res.json()) as Item }

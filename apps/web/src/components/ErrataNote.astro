@@ -1,11 +1,12 @@
 ---
 import { type CollectionName, errataFor } from 'daggerheart-reference'
+import { longDay } from 'kithtown'
 /**
  * The errata mark on a reference page: which official errata corrected this entry and whether
  * the SRD carries the correction. The note is ours; the errata's own text is never quoted.
  */
 import Note from 'kithtown/ui/astro/note'
-import { errataUrl, formatDate } from '../lib/changelog'
+import { errataUrl } from '../lib/changelog'
 
 interface Props {
   collection: CollectionName
@@ -24,7 +25,7 @@ const notes = errataFor(collection, slug)
         href={errataUrl(source.id)}
         class={entry.status === 'in-srd' ? 'errata-line' : 'errata-line pending'}
       >
-        {entry.note} <small>{source.title}, {formatDate(source.date)}.</small>
+        {entry.note} <small>{source.title}, {longDay(source.date)}.</small>
       </Note>
     ))}
   </aside>

@@ -20,7 +20,7 @@ import { useSyncExternalStore } from 'react'
 import { FOR_ACCOUNT } from './auth/paths'
 import { refreshSession, sessionState, subscribeSession } from './auth/session'
 import { merge3 } from './merge3'
-import { mergeLists, type Synced } from './mergeLists'
+import { mergeLists, type Synced, same } from './mergeLists'
 import { SAVED_ON } from './savedOn'
 
 const SEND_AFTER_MS = 800
@@ -90,6 +90,8 @@ export type AccountSync = {
   refresh: () => void
   /** Whether the account has this device's copy of an item as it is now. */
   isSaved: (id: string) => boolean
+  /** Whether deleting an item here deletes it from an account too, now or at its next sign-in. */
+  goesFromAccount: (id: string) => boolean
   /** This list, for sign-out: what the account lacks, sending it, removing it all. */
   kept: KeptHere
   /** Drops a copy another account left here, now that this one is signed in. */
@@ -108,10 +110,6 @@ const accountId = (): string | null => {
 }
 
 const signedIn = () => sessionState().status === 'signedIn'
-
-/** Whether two copies hold the same work, whenever each was saved. */
-const same = <T extends Synced>(a: T, b: T): boolean =>
-  JSON.stringify({ ...a, updatedAt: 0 }) === JSON.stringify({ ...b, updatedAt: 0 })
 
 /** One list's sync with the account. Each list makes its own, once, at module level. */
 export function createAccountSync<T extends Synced, Name extends string>({
@@ -582,6 +580,8 @@ export function createAccountSync<T extends Synced, Name extends string>({
     kept,
     refresh,
     isSaved: id => all().some(item => item.id === id && !isUnsent(item)),
+    // A sign-in that ended leaves the account's copy here, and its deletes are sent at the next one.
+    goesFromAccount: id => status !== 'local' || Boolean(holding()?.at[id]),
     dropAnothers: async () => {
       const held = holding()
       if (held && signedIn() && held.account !== accountId()) await dropAnothers()

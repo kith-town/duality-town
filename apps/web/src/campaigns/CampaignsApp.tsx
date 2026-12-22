@@ -3,14 +3,15 @@
  * tabs (`Dashboard.tsx`), and its encounters, switched by the page address.
  */
 
+import { confirmDialog } from 'kithtown/ui/confirm'
 import { Button } from 'kithtown/ui/react/button'
-import { useState } from 'react'
 import { cap } from '../builder/marks'
 import { useCharacters } from '../builder/store'
 import BackupTools from '../components/BackupTools'
 import { SAVED_WHERE, SaveNotice } from '../components/SaveNotice'
 import { signIn } from '../lib/auth/session'
 import { download, fileName, parseJson } from '../lib/backup'
+import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
 import type { SyncStatus } from '../lib/sync'
 import { exportCampaigns, importCampaigns } from './backup'
@@ -25,7 +26,7 @@ import RulesView from './RulesView'
 import RunView from './RunView'
 import { GmSeatSheet, TableSeatSheet } from './SeatSheet'
 import { addCampaigns, createCampaign, deleteCampaign, href, useCampaigns, useRoute } from './store'
-import { useSyncStatus } from './sync'
+import { campaignSync, useSyncStatus } from './sync'
 import { TableView } from './TableView'
 
 export default function CampaignsApp() {
@@ -33,12 +34,14 @@ export default function CampaignsApp() {
   const route = useRoute()
   // Read here, not in the list, so a campaign opened by its link syncs too.
   const sync = useSyncStatus()
+  const c = 'id' in route ? campaigns.find(x => x.id === route.id) : undefined
+  // A table's pages and an invite name the tab themselves, once they are read.
+  usePageTitle(route.view === 'list' ? 'Campaigns' : c && (c.name.trim() || 'Untitled campaign'))
   if (route.view === 'list') return <List campaigns={campaigns} sync={sync} />
   if (route.view === 'table') return <TableView id={route.table} />
   if (route.view === 'tablePc')
     return <TableSeatSheet table={route.table} account={route.account} page={route.page} />
   if (route.view === 'join') return <JoinView invite={route.invite} />
-  const c = campaigns.find(x => x.id === route.id)
   if (!c)
     return (
       <div className="camp-missing">
@@ -89,9 +92,19 @@ export default function CampaignsApp() {
 
 function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) {
   const characters = useCharacters()
-  const [confirm, setConfirm] = useState<string | null>(null)
   const create = () => {
     navigate(href.campaign(createCampaign().id))
+  }
+  const remove = async (c: Campaign) => {
+    const sure = await confirmDialog({
+      heading: `Delete ${c.name || 'this untitled campaign'}?`,
+      message: `Its encounters, notes and homebrew go with it${
+        campaignSync.goesFromAccount(c.id) ? ', and any players lose their seats' : ''
+      }. It cannot be undone.`,
+      confirmLabel: 'Delete',
+      danger: true
+    })
+    if (sure) deleteCampaign(c.id)
   }
   const importFile = (text: string) => {
     const ids = new Set(characters.map(x => x.id))
@@ -145,12 +158,12 @@ function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) 
           <div className="camp-start">
             <p>
               Run a game from one screen: the party, Fear, countdowns, NPCs, a session log, and
-              encounters built with the SRD's Battle Points from its adversaries and environments.
+              encounters built with the SRD’s Battle Points from its adversaries and environments.
             </p>
             <ol className="camp-steps">
               <li>
                 <b>Start a campaign</b>
-                <span>Name it and set the party's level.</span>
+                <span>Name it and set the party’s level.</span>
               </li>
               <li>
                 <b>Add the party</b>
@@ -235,23 +248,11 @@ function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) 
                         Export
                       </button>
                     </Button>
-                    {confirm === c.id ? (
-                      <Button native size="sm" variant="danger">
-                        <button
-                          type="button"
-                          className="mini danger"
-                          onClick={() => deleteCampaign(c.id)}
-                        >
-                          Delete for good
-                        </button>
-                      </Button>
-                    ) : (
-                      <Button native size="sm">
-                        <button type="button" className="mini" onClick={() => setConfirm(c.id)}>
-                          Delete
-                        </button>
-                      </Button>
-                    )}
+                    <Button native size="sm">
+                      <button type="button" className="mini" onClick={() => void remove(c)}>
+                        Delete
+                      </button>
+                    </Button>
                   </footer>
                 </article>
               )

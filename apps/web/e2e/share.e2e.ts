@@ -14,9 +14,9 @@ test('the sheet is public by its address until made Private', async ({ page }) =
   const anyone = dialog.getByRole('radio', { name: /anyone with the link/i })
   const hidden = dialog.getByRole('radio', { name: /private/i })
   await expect(anyone).toBeChecked()
-  const address = dialog.getByRole('textbox', { name: "This sheet's link" })
+  const address = dialog.getByRole('textbox', { name: 'This sheet’s link' })
   await expect(address).toHaveValue(/\/build\/c\/[^/]+\/$/)
-  await expect(dialog.getByRole('button', { name: "Copy this sheet's link" })).toBeVisible()
+  await expect(dialog.getByRole('button', { name: 'Copy this sheet’s link' })).toBeVisible()
 
   await hidden.check()
   await expect(hidden).toBeChecked()

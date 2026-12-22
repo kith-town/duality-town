@@ -103,8 +103,8 @@ export function ShareDialog({ c, close }: { c: Character; close: () => void }) {
           value={c.private === true ? 'private' : 'link'}
           choices={CHOICES}
           url={url}
-          urlLabel="This sheet's link"
-          copyLabel="Copy this sheet's link"
+          urlLabel="This sheet’s link"
+          copyLabel="Copy this sheet’s link"
           onStChange={event => {
             // The store holds the answer: the element shows it once it is saved.
             event.preventDefault()
@@ -113,13 +113,13 @@ export function ShareDialog({ c, close }: { c: Character; close: () => void }) {
         >
           {c.private ? (
             <p className="hint">
-              Anyone else who opens the link sees nothing. Your campaign's GM and party still see
+              Anyone else who opens the link sees nothing. Your campaign’s GM and party still see
               the character at the table.
             </p>
           ) : signedIn ? (
             <p className="hint">
-              It is this page's address. Anyone who opens it reads the sheet as you play it, without
-              your notes, and cannot change it. Pasted in Discord, it shows the character's name,
+              It is this page’s address. Anyone who opens it reads the sheet as you play it, without
+              your notes, and cannot change it. Pasted in Discord, it shows the character’s name,
               class and artwork.
             </p>
           ) : (

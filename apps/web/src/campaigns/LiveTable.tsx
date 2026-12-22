@@ -19,15 +19,18 @@ import { type Character, derive } from '../builder/character'
 import { seatCharacters } from '../builder/party'
 import { useCharacters } from '../builder/store'
 import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
+import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
 import type { ClientMessage } from '../table/protocol'
 import { stamp } from '../table/seat'
 import { sendTo, useTable } from '../table/socket'
 import {
+  type Invited,
   inviteLink,
   joinTable,
   newInvite,
   openTable,
+  readInvite,
   removeSeat,
   type TableInfo,
   useTables
@@ -192,7 +195,7 @@ export function InvitePlayers({ c }: { c: Campaign }) {
         <Button native variant="primary">
           <button
             type="button"
-            className="btn gold"
+            className="btn"
             disabled={busy}
             onClick={() => run(() => openTable(c))}
           >
@@ -231,7 +234,7 @@ export function InvitePlayers({ c }: { c: Campaign }) {
               })
             }
           >
-            {copied ? 'Copied' : 'Copy invite'}
+            {copied ? 'Copied' : 'Copy link'}
           </button>
         </Button>
       </div>
@@ -324,7 +327,7 @@ export function StartSession({ c }: { c: Campaign }) {
         ...x,
         sessions: [...x.sessions, { id: uid(), number, date: today, title: '', notes: '' }]
       }))
-    setSaid(`Session ${number} started: once-per-session uses come back on every player's sheet.`)
+    setSaid(`Session ${number} started: once-per-session uses come back on every player’s sheet.`)
   }
   return (
     <div className="live-actions start-session">
@@ -333,7 +336,7 @@ export function StartSession({ c }: { c: Campaign }) {
           type="button"
           className="btn"
           disabled={status !== 'live'}
-          title="Refreshes once-per-session uses on every player's sheet"
+          title="Refreshes once-per-session uses on every player’s sheet"
           onClick={start}
         >
           Start a new session
@@ -454,48 +457,90 @@ function JoinedCard({ t }: { t: TableInfo }) {
   )
 }
 
-/** `/campaigns/join/<invite>/`: sign in, take the seat, go to the table. */
+/**
+ * `/campaigns/join/<invite>/`: which campaign it is and who runs it, then the press that takes the
+ * seat. Somebody in it already goes straight to it.
+ */
 export function JoinView({ invite }: { invite: string }) {
   const session = useSession()
+  const [asked, setAsked] = useState<Invited | null>(null)
+  const [joining, setJoining] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  // Read again as the session changes: only then is it known who is in already.
   useEffect(() => {
-    if (session.status !== 'signedIn') return
+    if (session.status === 'loading') return
     let gone = false
-    joinTable(invite)
-      .then(t => {
-        if (gone) return
-        const to = t.role === 'gm' && t.campaignId ? href.campaign(t.campaignId) : href.table(t.id)
-        // In the Discord Activity a page load would end it: the app moves instead.
-        if (inActivityFrame(window.location.hostname)) navigate(to, true)
-        else window.location.replace(to)
-      })
+    // What was read for another session, or another invite, no longer stands.
+    setAsked(null)
+    setError(null)
+    readInvite(invite)
+      .then(i => !gone && setAsked(i))
       .catch(e => !gone && setError((e as Error).message))
     return () => {
       gone = true
     }
   }, [session.status, invite])
 
+  // Left before the answer: it must not pull them back here.
+  const here = useRef(true)
+  useEffect(() => {
+    here.current = true
+    return () => {
+      here.current = false
+    }
+  }, [])
+  const join = async () => {
+    setJoining(true)
+    setError(null)
+    try {
+      const t = await joinTable(invite)
+      if (!here.current) return
+      const to = t.role === 'gm' && t.campaignId ? href.campaign(t.campaignId) : href.table(t.id)
+      // In the Discord Activity a page load would end it: the app moves instead.
+      if (inActivityFrame(window.location.hostname)) navigate(to, true)
+      else window.location.replace(to)
+    } catch (e) {
+      if (!here.current) return
+      setError((e as Error).message)
+      setJoining(false)
+    }
+  }
+  const back = session.status === 'signedIn' && asked?.joined === true
+  // Once, when it is known they are in.
+  useEffect(() => {
+    if (back) void join()
+  }, [back])
+
+  const name = asked && (asked.name.trim() || 'Untitled campaign')
+  usePageTitle(name ? `Join ${name}` : undefined)
   return (
     <div className="camp-missing">
-      <h1>Join a campaign</h1>
-      {session.status === 'signedOut' ? (
-        <>
-          <p>
-            Your GM invited you to their campaign. Sign in to join, then bring a character from the
-            Build section.
-          </p>
-          <Button native variant="primary">
-            <button type="button" className="btn gold" onClick={signIn}>
-              Sign in
-            </button>
-          </Button>
-        </>
-      ) : error ? (
+      <h1>{name ? `Join ${name}` : 'Join a campaign'}</h1>
+      {error ? (
         <p>
           {error}. Ask your GM for a new link. <a href={href.list}>All campaigns</a>
         </p>
+      ) : !asked || joining || back ? (
+        <p className="muted">{asked ? 'Joining…' : 'Reading the invite…'}</p>
       ) : (
-        <p className="muted">Joining…</p>
+        <>
+          <p>
+            {asked.gmName || 'Your GM'} invited you to play. Join, then bring a character from the
+            Build section.
+          </p>
+          <Button native variant="primary">
+            {session.status === 'signedIn' ? (
+              <button type="button" className="btn" onClick={() => void join()}>
+                Join campaign
+              </button>
+            ) : (
+              <button type="button" className="btn" onClick={signIn}>
+                Sign in to join
+              </button>
+            )}
+          </Button>
+        </>
       )}
     </div>
   )
