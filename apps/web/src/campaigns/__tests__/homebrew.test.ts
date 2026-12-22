@@ -10,7 +10,7 @@ import {
   type SrdAdversary,
   type SrdEnvironment
 } from '../data'
-import { setTable } from '../EncounterView'
+import { setTable } from '../fight'
 import {
   adaptAdversary,
   adaptEnvironment,

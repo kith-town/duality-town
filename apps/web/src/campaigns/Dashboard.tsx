@@ -206,7 +206,7 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
                           <span className="enc-row-status">{e.status}</span>
                         )}
                         <a className="mini" href={href.run(c.id, e.id)}>
-                          {e.status === 'running' ? 'Resume' : 'Run'}
+                          {{ planned: 'Run', running: 'Resume', done: 'Look back' }[e.status]}
                         </a>
                       </li>
                     )

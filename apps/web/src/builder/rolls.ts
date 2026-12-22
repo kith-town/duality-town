@@ -61,18 +61,21 @@ export function gains(outcome: Outcome, reaction: boolean): { hope: number; stre
 
 export type DamageDice = { dice: { count: number; sides: number }[]; flat: number }
 
-/** "2d8+d6+3" as its dice and its flat part; null when it is not dice. */
+/** "2d8+d6+3" as its dice and its flat part; null when it is not dice that can be rolled. */
 export function parseDamage(notation: string): DamageDice | null {
   const terms = notation
     .replace(/\s+/g, '')
-    .replace(/−/g, '-')
+    .replace(/[−–]/g, '-')
     .match(/[+-]?[^+-]+/g)
   if (!terms) return null
   const out: DamageDice = { dice: [], flat: 0 }
   for (const term of terms) {
     const die = term.match(/^\+?(\d*)d(\d+)$/)
     if (die) {
-      out.dice.push({ count: Number(die[1] || 1), sides: Number(die[2]) })
+      const count = Number(die[1] || 1)
+      const sides = Number(die[2])
+      if (count < 1 || count > 99 || sides < 2 || sides > 100) return null
+      out.dice.push({ count, sides })
       continue
     }
     if (!/^[+-]?\d+$/.test(term)) return null

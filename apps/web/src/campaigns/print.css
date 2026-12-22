@@ -11,6 +11,13 @@
   .run .run-party,
   .run .pcard-fold,
   .run .run-countdowns,
+  .run .run-tools,
+  .run .run-ended,
+  .run .undo-toast,
+  .run .run-line,
+  .run .run-rolled,
+  .run .run-keep :is(.mini, .run-tokens),
+  .run .run-note:placeholder-shown,
   .run .run-notes-cell {
     display: none !important;
   }

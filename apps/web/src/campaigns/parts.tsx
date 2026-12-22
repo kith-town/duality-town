@@ -11,12 +11,17 @@ import type { Adversary, Environment } from './data'
 import { pageOf, TYPE_COLOR } from './data'
 import {
   type Countdown,
+  canUntick,
   dynamicTicks,
   lineCost,
   ROLL_RESULTS,
   type RollResult,
-  tick
+  tick,
+  untick
 } from './encounter'
+
+/** "+ 2", "− 1": a modifier as it follows a die. */
+export const signedText = (n: number) => `${n < 0 ? '−' : '+'} ${Math.abs(n)}`
 
 /** A section header in the sheet's language: a plum bar with a label and a count. */
 export function Head({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
@@ -118,7 +123,7 @@ const KIND_LABEL = {
   evolution: 'Evolution',
   fear: 'Fear Feature'
 }
-const DMG = { physical: 'phy', magic: 'mag', 'physical or magic': 'phy or mag' }
+export const DMG = { physical: 'phy', magic: 'mag', 'physical or magic': 'phy or mag' }
 
 function Features({ list }: { list: { name: string; kind?: string | null; text: string }[] }) {
   return (
@@ -189,13 +194,13 @@ export function AdversaryCard({
   fold,
   action,
   foot,
-  short,
+  type,
   children
 }: {
   a: Adversary
   partySize: number
-  /** Type alone in the header, where the stat line sits below the card. */
-  short?: boolean
+  /** The header's line when a fight is running: no Battle Points, which are spent by then. */
+  type?: string
   shut?: boolean
   fold?: () => void
   action?: ReactNode
@@ -209,12 +214,17 @@ export function AdversaryCard({
       banner={{ label: 'Tier', value: a.tier }}
       name={a.name || 'Unnamed adversary'}
       href={pageOf('adversaries', a)}
-      type={`${a.homebrew ? 'Homebrew ' : ''}${a.type}${a.hordeHp ? ` (${a.hordeHp}/HP)` : ''}${short ? '' : ` · Diff ${a.difficulty} · HP ${a.hp ?? '–'}`}`}
+      type={
+        type ??
+        `${a.homebrew ? 'Homebrew ' : ''}${a.type}${a.hordeHp ? ` (${a.hordeHp}/HP)` : ''} · Diff ${a.difficulty} · HP ${a.hp ?? '–'}`
+      }
       badge={
-        <>
-          {cost}
-          <small> BP</small>
-        </>
+        type === undefined && (
+          <>
+            {cost}
+            <small> BP</small>
+          </>
+        )
       }
       badgeTitle={a.type === 'Minion' ? `Battle Points for ${partySize} Minions` : 'Battle Points'}
       page={a.homebrew ? undefined : a.source.page}
@@ -302,6 +312,30 @@ export function CountdownRow({
           ))}
         </span>
         <span className="cd-tools">
+          <Button native>
+            <button
+              type="button"
+              className="cd-tool"
+              onClick={() => onChange(tick(c))}
+              disabled={c.value === 0}
+              aria-label={`Take one off ${c.name}`}
+              title="One less"
+            >
+              −
+            </button>
+          </Button>
+          <Button native>
+            <button
+              type="button"
+              className="cd-tool"
+              onClick={() => onChange(untick(c))}
+              disabled={!canUntick(c)}
+              aria-label={`Put one back on ${c.name}`}
+              title="One more"
+            >
+              +
+            </button>
+          </Button>
           <Button native>
             <button
               type="button"

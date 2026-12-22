@@ -29,6 +29,10 @@ export type Combatant = {
   stress: number
   /** Minions in the group, or 1. */
   size: number
+  /** What the GM keeps on it: conditions, tokens its features place, a note. */
+  conditions?: string[]
+  tokens?: number
+  note?: string
 }
 
 export type Encounter = {

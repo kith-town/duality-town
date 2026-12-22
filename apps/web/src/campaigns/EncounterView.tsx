@@ -7,41 +7,27 @@ import { Button } from 'kithtown/ui/react/button'
 import { useMemo, useState } from 'react'
 import { Calc } from '../builder/marks'
 import { navigate } from '../lib/router'
-import type { Campaign, Combatant, Encounter } from './campaign'
+import type { Campaign, Encounter } from './campaign'
 import {
   ADVERSARIES,
   type Adversary,
   ENVIRONMENTS,
-  findAdversary,
   findEnvironment,
   pageOf,
   TYPE_COLOR,
   TYPE_NOTES,
   TYPES
 } from './data'
-import { type AdversaryType, BP_COST, budget, INTENSITY, lineCost, type Pick } from './encounter'
+import { type AdversaryType, BP_COST, budget, INTENSITY, lineCost } from './encounter'
+import { picksOf, setTable, withCount, withOneMore } from './fight'
 import { AdversaryCard, Bubble, EnvironmentCard, Head } from './parts'
 import { addHomebrew, href, updateCampaign } from './store'
 
-export function picksOf(c: Campaign, e: Encounter): (Pick & { a: Adversary })[] {
-  return e.roster.flatMap(l => {
-    const a = findAdversary(l.slug, c.homebrew)
-    return a ? [{ slug: l.slug, type: a.type, tier: a.tier, count: l.count, a }] : []
-  })
-}
-
-/** The table at the start of a fight: one combatant per adversary, Minions as groups. */
-export function setTable(c: Campaign, e: Encounter): Combatant[] {
-  const out: Combatant[] = []
-  for (const p of picksOf(c, e)) {
-    if (p.type === 'Minion') {
-      out.push({ key: `${p.slug}-g`, slug: p.slug, hp: 0, stress: 0, size: p.count })
-      continue
-    }
-    for (let i = 0; i < p.count; i++)
-      out.push({ key: `${p.slug}-${i + 1}`, slug: p.slug, hp: 0, stress: 0, size: 1 })
-  }
-  return out
+/** What the button that opens the run screen says. */
+const RUN_LABEL: Record<Encounter['status'], string> = {
+  planned: 'Run encounter',
+  running: 'Resume',
+  done: 'Reopen'
 }
 
 export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
@@ -56,25 +42,12 @@ export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
   const b = budget(e.partySize, e.tier, picks, e.choices)
   const env = findEnvironment(e.environment, c.homebrew)
 
-  const setCount = (slug: string, count: number) =>
-    set(x => {
-      const has = x.roster.some(l => l.slug === slug)
-      const roster =
-        count <= 0
-          ? x.roster.filter(l => l.slug !== slug)
-          : has
-            ? x.roster.map(l => (l.slug === slug ? { ...l, count } : l))
-            : [...x.roster, { slug, count }]
-      return { ...x, roster }
-    })
-  const add = (a: Adversary) => {
-    const step = a.type === 'Minion' ? e.partySize : 1
-    const now = e.roster.find(l => l.slug === a.slug)?.count ?? 0
-    setCount(a.slug, now + step)
-  }
+  const setCount = (slug: string, count: number) => set(x => withCount(c, x, slug, count))
+  const add = (a: Adversary) => set(x => withOneMore(c, x, a))
 
+  // Resume and Reopen keep every mark; the run screen has Start over.
   const run = () => {
-    if (e.status !== 'running') patch({ status: 'running', table: setTable(c, e) })
+    patch({ status: 'running', table: setTable(c, e, e.table) })
     navigate(href.run(c.id, e.id))
   }
 
@@ -124,7 +97,7 @@ export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
         </div>
         <Button native variant="primary">
           <button type="button" className="btn gold" onClick={run}>
-            {e.status === 'running' ? 'Resume' : 'Run encounter'}
+            {RUN_LABEL[e.status]}
           </button>
         </Button>
       </header>
