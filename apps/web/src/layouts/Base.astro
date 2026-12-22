@@ -71,13 +71,16 @@ const built = longDate(builtOn)
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
     <!-- Before the first paint, so a dark page never flashes light (components/Theme.astro).
-         Light unless the reader picked Dark, or System (the device's setting), in the header. -->
+         The device's setting, unless the reader picked Light or Dark in the header. -->
     <script is:inline>
       try {
-        const chosen = localStorage.getItem('duality.theme')
+        let chosen = null
+        try {
+          chosen = localStorage.getItem('duality.theme')
+        } catch {}
         const theme =
           chosen === 'dark' ||
-          (chosen === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
+          (chosen !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
             ? 'dark'
             : 'light'
         document.documentElement.dataset.theme = theme
