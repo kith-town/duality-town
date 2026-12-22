@@ -4619,7 +4619,8 @@ st-stat-row.traits {
   margin: 0;
   padding: 0.12rem 0.85rem;
   border-radius: var(--sq);
-  background: var(--band);
+  /* The frame's own colour, so the plaque is part of the line it sits on. */
+  background: var(--frame);
   color: var(--on-band);
   font-size: 0.68rem;
   font-weight: 700;

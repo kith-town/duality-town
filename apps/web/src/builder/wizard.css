@@ -59,7 +59,7 @@
 }
 .wz-top input::placeholder {
   color: var(--plum-tint);
-  opacity: 0.8;
+  opacity: 1;
 }
 .wz-top input:focus {
   outline: none;
