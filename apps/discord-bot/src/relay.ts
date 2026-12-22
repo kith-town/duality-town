@@ -1,6 +1,6 @@
 /**
  * The relay: the site Worker asking the bot to post into a campaign's bound
- * channel, over its `BOT` service binding (apps/web/wrangler.jsonc), never from
+ * channel, over its `BOT` service binding (apps/web/cloudflare.config.ts), never from
  * the internet. The kit's relay (`kithtown/bot/relay`) carries the post and
  * answers every failure in words; this bot gives it its own design.
  *

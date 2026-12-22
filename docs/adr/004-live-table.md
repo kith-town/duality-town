@@ -8,7 +8,7 @@ from the Builder. Everyone sees the party, Fear and countdowns change as they ha
 PLAN.md's Phase 4, built the way salvageunion.io builds its Game rooms (SU-SRD ADR-064), cut down:
 
 - **One SQLite Durable Object per table** (`TableRoom`, `src/server/table/durable.ts`), named by
-  the table's id and reached through `exports` from `cloudflare:workers` (`wrangler.jsonc`), as SU's
+  the table's id and reached through `exports` from `cloudflare:workers` (`cloudflare.config.ts`), as SU's
   rooms are. Sockets use hibernation, and a `ping` is answered by the room's auto-response, so an
   idle table costs nothing. The rules are `TableLogic` (`room.ts`), plain TypeScript over a small
   SQL interface, tested on `bun:sqlite`.

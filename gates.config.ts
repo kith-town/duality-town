@@ -70,8 +70,8 @@ const CHECKS: readonly CheckSpec[] = [
     routesReportPath: true,
     // Both Workers: Logs, Issues, source maps and traces (the site's request timings read them).
     wranglers: {
-      web: 'apps/web/wrangler.jsonc',
-      'discord-bot': 'apps/discord-bot/wrangler.jsonc'
+      web: 'apps/web/cloudflare.config.ts',
+      'discord-bot': 'apps/discord-bot/cloudflare.config.ts'
     },
     traces: true,
     guards: 'errors are wired back up from the Worker, the site and the bot',
@@ -107,7 +107,7 @@ const CHECKS: readonly CheckSpec[] = [
   // (2.4 MB in 40 chunks, the largest the Campaigns party chunk at 1.26 MB). Lower it as the
   // build shrinks; raise it only on purpose, said in the PR.
   bundleSize({
-    dir: 'apps/web/dist/client/_astro',
+    dir: 'apps/web/.cloudflare/output/v1/workers/default/assets/_astro',
     maxBytes: 2700 * 1024,
     maxLargest: 1400 * 1024,
     profiles: FULL
@@ -117,7 +117,7 @@ const CHECKS: readonly CheckSpec[] = [
     id: 'sw',
     guards: 'the built service worker parses',
     fix: 'keep serviceWorker and strategyFor self-contained (apps/web/src/pwa)',
-    cmd: ['node', '--check', 'apps/web/dist/client/sw.js'],
+    cmd: ['node', '--check', 'apps/web/.cloudflare/output/v1/workers/default/assets/sw.js'],
     profiles: FULL
   },
   {

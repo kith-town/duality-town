@@ -6,11 +6,11 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "wrangler dev",
+    "preview": "astro preview",
     "typecheck": "tsc -b",
     "test": "bun test",
-    "deploy": "wrangler deploy",
-    "worker:bundle": "wrangler deploy --dry-run",
+    "deploy": "cf deploy --prebuilt",
+    "worker:bundle": "cf deploy --prebuilt --dry-run",
     "e2e": "playwright test"
   },
   "dependencies": {
@@ -33,10 +33,10 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@astrojs/cloudflare": "14.4.2",
-    "@astrojs/react": "7.1.1",
+    "@astrojs/cloudflare": "15.0.0",
+    "@astrojs/react": "7.1.10",
     "@resvg/resvg-js": "2.6.2",
-    "astro": "7.4.10",
+    "astro": "7.5.2",
     "satori": "0.64.3"
   }
 }

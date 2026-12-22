@@ -13,7 +13,7 @@ import { sameOrigin } from './auth/index'
 
 export const FEEDBACK_PATH = '/api/feedback/'
 
-/** The hourly sweep's schedule (`wrangler.jsonc`'s `triggers`). */
+/** The hourly sweep's schedule (`cloudflare.config.ts`'s `triggers`). */
 export const FEEDBACK_CRON = '23 * * * *'
 
 /**

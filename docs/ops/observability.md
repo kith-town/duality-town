@@ -5,10 +5,10 @@ As salvageunion.io: Cloudflare's own tools, no third-party service.
 ## What is recorded
 
 **Workers Issues** is the error tracker for both Workers, `duality-town` and
-`duality-discord-bot` (`observability.issues` in each `wrangler.jsonc`). With no SDK it
+`duality-discord-bot` (`observability.issues` in each `cloudflare.config.ts`). With no SDK it
 records an uncaught exception, a failed invocation, a `5xx` answer and any `console.error`,
 and groups them into issues. Workers Logs and traces are on too, so each issue opens on the
-request that raised it. `upload_source_maps` makes the Worker's stacks name the source.
+request that raised it. The builds upload source maps, so the Worker's stacks name the source.
 
 - **The site's Worker:** uncaught errors and 5xx answers on their own; a caught failure is
   reported with `reportError` (`kithtown/worker/errors`, the Kith Framework): Discord sign-in, portrait

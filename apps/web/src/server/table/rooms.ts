@@ -1,5 +1,5 @@
 /**
- * The table rooms, as `wrangler.jsonc`'s `exports` declares them: reached
+ * The table rooms, as `cloudflare.config.ts`'s `exports` declares them: reached
  * through `exports` from `cloudflare:workers`, so no `durable_objects`
  * binding is needed (as SU-SRD's rooms, ADR-064).
  */

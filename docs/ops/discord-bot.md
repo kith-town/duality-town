@@ -9,7 +9,7 @@ The bot (`apps/discord-bot`, [ADR-003](../adr/003-discord-bot.md)) is the Discor
 
 0. **Its deploy.** Nothing to set up beyond the 1Password keys in [deploys.md](deploys.md). If the
    Worker still has a Workers Builds connection (Settings > Builds), disconnect it.
-1. **Public key.** Set in `apps/discord-bot/wrangler.jsonc` from Developer Portal > General Information (public, not a secret). Change it there if the app is ever replaced.
+1. **Public key.** Set in `apps/discord-bot/cloudflare.config.ts` from Developer Portal > General Information (public, not a secret). Change it there if the app is ever replaced.
 2. **Interactions Endpoint URL.** Same page: `https://duality-discord-bot.alxjrvs.workers.dev/`.
    Discord checks it on save (a signed ping, then a bad signature it expects a 401 for), so the Worker
    must be deployed with the key first.

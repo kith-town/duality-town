@@ -16,8 +16,8 @@
     "gen:sample-replies": "bun src/gen-sample-replies.ts",
     "typecheck": "tsc -b",
     "test": "bun test",
-    "dev": "wrangler dev",
-    "worker:bundle": "wrangler deploy --dry-run --outdir dist"
+    "dev": "cf dev",
+    "worker:bundle": "cf deploy --mode production --dry-run"
   },
   "dependencies": {
     "@randsum/games": "6.0.0",
@@ -25,5 +25,8 @@
     "daggerheart-reference": "workspace:*",
     "discord-api-types": "0.38.62",
     "kithtown": "catalog:"
+  },
+  "devDependencies": {
+    "wrangler": "catalog:"
   }
 }

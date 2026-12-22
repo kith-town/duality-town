@@ -23,7 +23,7 @@ the tables' rooms and R2 stay as they are
   Deploy by hand (`gh workflow run deploy.yml --ref main`) to ship it over the rollback.
 - **Migrations stay applied.** Older code runs on the newer database. That holds while migrations
   only add; one that drops or renames says so in a `-- contract:` line. Never roll back past it.
-- **Never past a change to `exports` in `wrangler.jsonc`** (a room class made, renamed or
+- **Never past a change to `exports` in `cloudflare.config.ts`** (a room class made, renamed or
   deleted): Cloudflare refuses it.
 - Cloudflare offers the 100 latest versions, and may delete those older than 30 days.
 
@@ -100,7 +100,8 @@ Then:
 - Someone who first signed in after that minute has no account. Signing in makes a new one, and
   their browser then drops its copy, as another account's. Put their `accounts` row back first,
   from the export.
-- A rewind past a migration takes its tables away. Run `prod d1 migrations apply dh-shared --remote`.
+- A rewind past a migration takes its tables away. Run
+  `op run --env-file=../../ops/production.op.env -- bunx cf d1 migrations apply b6bfe2cb-33d9-41d1-af14-d43c92292a4c --dir migrations`.
 - Pictures are in R2 (`dh-portraits`), which has no rewind: a deleted character's picture stays
   gone.
 

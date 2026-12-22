@@ -16,10 +16,10 @@ Each job calls [`tools/workers-builds.ts`](../../tools/workers-builds.ts), so
 what a deploy does is reviewed in git (the file keeps its name from when
 Cloudflare Workers Builds ran it, and reads the branch from `WORKERS_CI_BRANCH`). For production:
 
-| Job    | Worker                | Runs                                                                                                                                                                                                                       |
-| ------ | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `site` | `duality-town`        | `build` (the site, its commit as `PUBLIC_COMMIT_REF`), then `deploy`: `apps/web/migrations` on `dh-shared` first, so the Worker never runs ahead of its tables, then `wrangler deploy`. https://duality.town/ must answer. |
-| `bot`  | `duality-discord-bot` | `deploy-bot`: `wrangler deploy` from `apps/discord-bot`, then the slash commands. Only when something since its last deploy touches the bot (`paths` in the workflow).                                                     |
+| Job    | Worker                | Runs                                                                                                                                                                                                                 |
+| ------ | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `site` | `duality-town`        | `build` (the site, its commit as `PUBLIC_COMMIT_REF`), then `deploy`: `apps/web/migrations` on `dh-shared` first, so the Worker never runs ahead of its tables, then `cf deploy`. https://duality.town/ must answer. |
+| `bot`  | `duality-discord-bot` | `deploy-bot`: `cf deploy` from `apps/discord-bot`, then the slash commands. Only when something since its last deploy touches the bot (`paths` in the workflow).                                                     |
 
 Credentials come from the `kith-town-ci` 1Password Environment: `CLOUDFLARE_API_TOKEN`
 (D1 Edit included), `CLOUDFLARE_ACCOUNT_ID`, and for the bot
@@ -34,10 +34,10 @@ There are no Previews: staging is where a change is tried.
 
 ## Staging
 
-https://staging.duality.town is `env.staging` in both `wrangler.jsonc` files: Workers
+https://staging.duality.town is `STAGING` in both `cloudflare.config.ts` files (`--mode staging`): Workers
 `duality-town-staging` and `duality-discord-bot-staging`, with their own D1 (`dh-shared-staging`),
 buckets and KV. `TARGET=staging` sends each `tools/workers-builds.ts` command there. A new binding
-or var goes in both the top level and `env.staging`: wrangler does not carry it over.
+reaches both; what differs between them is a field of `Target`.
 
 - It talks to staging.kith.town alone (`KITH_ORIGIN`, the `KITH` binding), never the live site.
 - Sign in goes through staging.kith.town. Its own Discord round trip is not set up, so it has no
@@ -55,9 +55,12 @@ or var goes in both the top level and `env.staging`: wrangler does not carry it 
 
 ## By hand
 
+`cf deploy --prebuilt` ships the last build, so build first. Without `--force` it stops when someone has edited the
+Worker in the dashboard; the deploy passes it, so the config wins.
+
 ```bash
 bun run build
 cd apps/web
 op run --env-file=../../ops/production.op.env -- bunx cf d1 migrations apply b6bfe2cb-33d9-41d1-af14-d43c92292a4c --dir migrations   # dh-shared
-op run --env-file=../../ops/production.op.env -- bunx wrangler deploy
+op run --env-file=../../ops/production.op.env -- bunx cf deploy --prebuilt
 ```

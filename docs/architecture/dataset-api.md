@@ -2,7 +2,7 @@
 
 The SRD data's public interface ([ADR-002](../adr/002-dataset-api.md)). Static files, pre-rendered
 from `packages/daggerheart-reference/data` by `apps/web/src/pages/api/v1/` and served by the one
-Worker from `dist/client`. The files' contents come from `daggerheart-reference/api`
+Worker from `apps/web/.cloudflare/output`. The files' contents come from `daggerheart-reference/api`
 (`lib/api.ts`), so tests hold them without a build; its paths, hashes and file text are the kit's
 (`kithtown/api`), its shapes this API's own. `/api/` is the human documentation page.
 

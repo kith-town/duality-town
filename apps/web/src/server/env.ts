@@ -1,11 +1,11 @@
-/** The Worker's bindings and secrets (`wrangler.jsonc`), as the server routes read them. */
+/** The Worker's bindings and secrets (`cloudflare.config.ts`), as the server routes read them. */
 import type { RelayBinding } from 'kithtown/bot/relay'
 import type { KithBinding } from 'kithtown/client'
 import type { RateLimiter } from 'kithtown/worker/errors'
 import type { UsageDataset } from 'kithtown/worker/usage'
 
 export type Env = {
-  /** The site's static files (`wrangler.jsonc`'s `assets`). */
+  /** The site's static files (`cloudflare.config.ts`'s `assets`). */
   ASSETS: Fetcher
   /** The shared D1 database: accounts, sessions and saved characters (`migrations/`). */
   SHARED: D1Database
@@ -31,12 +31,12 @@ export type Env = {
   /** Rate limit on page counts, per address (`worker.ts`). Unset, there is none. */
   USAGE_LIMIT?: RateLimiter
   /**
-   * Kith's gateway (`wrangler.jsonc`, docs/adr/006-kith-managed-tables.md): the
+   * Kith's gateway (`cloudflare.config.ts`, docs/adr/006-kith-managed-tables.md): the
    * Kith table a live table is linked to. Unset, no table shows one.
    */
   KITH?: KithBinding
   /**
-   * This site's bot (`wrangler.jsonc`, its `Relay` entrypoint): a live table's
+   * This site's bot (`cloudflare.config.ts`, its `Relay` entrypoint): a live table's
    * moments to its campaign's bound channel (`table/moments.ts`). Unset, nothing posts.
    */
   BOT?: RelayBinding
