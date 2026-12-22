@@ -23,12 +23,12 @@ By hand: see [deploys.md](deploys.md).
 ## Worker secrets
 
 Sign-in's two secrets live on the Worker, not in the deploy: set them once, and again after a
-rotation.
+rotation. Sign in first with `bunx cf auth login`: `cf` doesn't use wrangler's sign-in. The `tr`
+drops stray spaces and line ends, which `cf` would store.
 
 ```bash
-cd apps/web
-op read "op://Kith/duality-discord/username" | bunx wrangler secret put DISCORD_CLIENT_ID --name duality-town
-op read "op://Kith/duality-discord/credential" | bunx wrangler secret put DISCORD_CLIENT_SECRET --name duality-town
+op read "op://Kith/duality-discord/username" | tr -d '[:space:]' | bunx cf workers secrets update DISCORD_CLIENT_ID --worker duality-town --type secret_text
+op read "op://Kith/duality-discord/credential" | tr -d '[:space:]' | bunx cf workers secrets update DISCORD_CLIENT_SECRET --worker duality-town --type secret_text
 ```
 
 The feedback desk's GitHub token (`GITHUB_FEEDBACK_TOKEN`) lives there too. It is the one
@@ -39,7 +39,7 @@ both Workers. Without it, notes from `/feedback/` and `/duality feedback` wait u
 most; `src/server/feedback.ts`).
 
 ```bash
-op read "op://Kith/susrd-github-feedback-token/credential" | bunx wrangler secret put GITHUB_FEEDBACK_TOKEN --name duality-town
+op read "op://Kith/susrd-github-feedback-token/credential" | tr -d '[:space:]' | bunx cf workers secrets update GITHUB_FEEDBACK_TOKEN --worker duality-town --type secret_text
 ```
 
 The build token also needs **D1 edit**: the deploy applies `apps/web/migrations` to `dh-shared`
@@ -68,5 +68,5 @@ The bot's token (`DISCORD_TOKEN`) lives on the bot's Worker, `duality-discord-bo
 uses it (`apps/discord-bot/src/relay.ts`), to post a live table's moments to the campaign's bound
 channel; every other reply goes back in an interaction's response. It is the Discord application
 "Duality.town"'s bot token (Developer Portal → Bot → Reset Token). Set it with
-`bunx wrangler secret put DISCORD_TOKEN --name duality-discord-bot` and keep it in the `JrvsWorks`
+`bunx cf workers secrets update DISCORD_TOKEN --worker duality-discord-bot --type secret_text` and keep it in the `JrvsWorks`
 vault. Without it the relay answers that posting is not set up, and nothing posts.

@@ -32,7 +32,7 @@ The `observability` gate (gates.config.ts) fails a PR that turns any of this off
 
 Cloudflare dashboard → Workers & Pages → `duality-town` (or `duality-discord-bot`) → **Issues**
 for grouped errors, **Observability** for the logs. Browser reports are the events with
-`source: browser`. During an incident, `bunx wrangler tail duality-town` streams them live.
+`source: browser`. During an incident, `bunx cf observability tail --worker duality-town` streams them live.
 
 ## Alerts (dashboard, once per Worker)
 

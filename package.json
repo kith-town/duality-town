@@ -27,6 +27,7 @@
     "@types/react-dom": "19.2.4",
     "axe-core": "4.13.0",
     "bun-types": "1.4.5",
+    "cf": "1.1.0",
     "jrvs-works-ci": "github:alxjrvs/ci#v1",
     "lefthook": "2.1.10",
     "kithtown": "catalog:",

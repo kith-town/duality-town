@@ -274,7 +274,7 @@ Only the layout follows the paper sheet: its art, frames and trade dress are Pro
 
 - One Worker, `duality-town`, on Workers Static Assets, routed to `duality.town` and
   `www.duality.town` as custom domains. The zone was registered on Cloudflare.
-- Secrets on the Worker, set once with `wrangler secret put`: `DISCORD_CLIENT_ID` and
+- Secrets on the Worker, set once with `cf workers secrets update`: `DISCORD_CLIENT_ID` and
   `DISCORD_CLIENT_SECRET` (docs/ops/secrets.md). Without them sign-in answers 503 and the site
   works signed out.
 - The Astro adapter adds a `SESSION` (KV) binding, pinned in `wrangler.jsonc` to the namespace
