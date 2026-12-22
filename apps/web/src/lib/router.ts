@@ -19,6 +19,17 @@ export function appBase(pathname: string): string | null {
   return app ? `/${app}/` : null
 }
 
+/**
+ * The base of the app a request for `pathname` is answered with: every address inside an app is that
+ * app's one page. Null for the bases themselves, files (a dot in the path) and everything else. Read
+ * by the Worker and by the dev server (`server/devAppPages.ts`), so the two answer alike.
+ */
+export function pageForAddress(pathname: string): string | null {
+  const base = appBase(pathname)
+  if (!base || pathname.length <= base.length || pathname.includes('.')) return null
+  return base
+}
+
 /** The route's parts after the app's base: `/build/c/abcd/level/` → `['c', 'abcd', 'level']`. */
 export function routeParts(base: string, location: { pathname: string }): string[] {
   const path = location.pathname.startsWith(base) ? location.pathname.slice(base.length) : ''
