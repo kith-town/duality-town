@@ -3,7 +3,7 @@
  * workers-builds — the commands that build and deploy the duality-town
  * Workers: the kit's `deployPreset` (`kithtown/gates/workers-builds`) from the
  * settings in `PRESET`. The shared Deploy
- * (`.github/workflows/deploy.yml`, from jrvs-works/ci) calls them once CI is
+ * (`.github/workflows/deploy.yml`, from alxjrvs/ci) calls them once CI is
  * green on `main`, so what a deploy does is reviewed here, in git:
  *
  *   site job   build    bun tools/workers-builds.ts build

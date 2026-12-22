@@ -49,6 +49,6 @@ CI's Review check fails any commit without a passing stamp for its exact diff. N
 
 ## Merging
 
-`main` requires the shared checks from [jrvs-works/ci](https://github.com/jrvs-works/ci): Test, Audit
+`main` requires the shared checks from [alxjrvs/ci](https://github.com/alxjrvs/ci): Test, Audit
 and Review. Squash-merge only; titles are conventional commits with a scope
 (`feat(web):`, `fix(reference):`, `ci:`).

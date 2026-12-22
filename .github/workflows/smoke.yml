@@ -40,7 +40,7 @@ jobs:
     permissions:
       issues: write
     steps:
-      - uses: jrvs-works/ci/nightly-report@v1
+      - uses: alxjrvs/ci/nightly-report@v1
         with:
           results: ${{ toJSON(needs) }}
           label: smoke-failure
