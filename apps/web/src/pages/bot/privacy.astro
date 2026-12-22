@@ -33,6 +33,8 @@ import { CONTACT } from '../../lib/botLegal'
       your Discord user ID, name, avatar and the email address Discord gives us, and a session for each
       browser you sign in on, plus what you save with it: characters, campaigns, the artwork you upload
       and any share links you make. The Bot uses that ID to recognise you in <code>me</code>, <code>sheet</code> and <code>campaign</code>, and shows only what your account holds.
+      Where no account here has that ID, using a command that needs one asks Kith.town, our own
+      campaign site, whether the ID is attached to an account there. Nothing is stored by asking.
     </li>
     <li>
       <strong>Playing from your sheet</strong> (<code>trait</code>, <code>attack</code>, <code>mark</code>, <code>damage</code>, <code>rest</code>): these change the character you saved,
@@ -64,7 +66,7 @@ import { CONTACT } from '../../lib/botLegal'
   <h2>What the Bot does not do</h2>
   <p>
     It does not read messages, except the one you choose for “Look up in the SRD”, and never stores
-    them. It never sells or shares your data.
+    them. It never sells your data, and shares it only as this page says.
   </p>
   <p>
     Added to a server, it asks to view channels and send messages, for one thing: when a GM binds a
@@ -82,6 +84,10 @@ import { CONTACT } from '../../lib/botLegal'
     <li>
       <strong>Cloudflare</strong> hosts the Bot and Duality.town, logs their errors, and stores
       accounts, characters, campaigns and bound channels (in D1) and the artwork you upload (in R2).
+    </li>
+    <li>
+      <strong>Kith.town</strong>, which we also run, is asked whose a Discord user ID is when no
+      account here has it.
     </li>
     <li>
       <strong>GitHub</strong> hosts the issues your feedback becomes, in public.

@@ -10,14 +10,32 @@
 
 import { feedback } from 'discord-bot/feedback'
 import type { Account, Binding, BotFeedback, BotStore, Save, Saved } from 'discord-bot/store'
+import { accountById, accountIdOfAttached, type HandOffConfig } from 'kithtown/worker/auth'
 import { type D1Like, d1Sql } from 'kithtown/worker/d1'
 import { reportError } from 'kithtown/worker/errors'
+import { HAND_OFF } from './auth'
 import type { TableRooms } from './tables'
 
 type Row = { id: string; body: string; updated_at: number }
 const saved = (r: Row): Saved => ({ id: r.id, body: r.body, updatedAt: r.updated_at })
 
-export function botStore(db: D1Like, rooms?: TableRooms): BotStore {
+/** How long Kith.town has to say whose a Discord is: Discord waits three seconds for the whole reply. */
+const ASK_MS = 1500
+
+function inTime<T>(asked: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>
+  const late = new Promise<never>((_, refuse) => {
+    timer = setTimeout(() => refuse(new Error('Kith.town did not answer in time')), ASK_MS)
+  })
+  return Promise.race([asked, late]).finally(() => clearTimeout(timer))
+}
+
+export function botStore(
+  db: D1Like,
+  rooms?: TableRooms,
+  /** The `KITH` binding, asked whose account a Discord is attached to there. */
+  kith?: HandOffConfig['relay']
+): BotStore {
   const sql = d1Sql(db)
 
   /** SQL: no table of this GM's campaign is hidden with its Kith.town campaign (`./kithAway.ts`). */
@@ -69,7 +87,14 @@ export function botStore(db: D1Like, rooms?: TableRooms): BotStore {
         'select account_id, name from accounts where discord_id = ?',
         discordId
       )
-      return row ? { accountId: row.account_id, name: row.name } : null
+      if (row) return { accountId: row.account_id, name: row.name }
+      // Attached at Kith.town to an account they made by email or Google. While
+      // Kith.town can't say, this throws and the bot asks them to try again.
+      const attached = await inTime(
+        accountIdOfAttached(sql, { ...HAND_OFF, relay: kith }, discordId)
+      )
+      const theirs = attached === null ? null : await accountById(sql, attached)
+      return theirs && { accountId: theirs.accountId, name: theirs.name }
     },
     characters: accountId => live('characters', accountId),
     campaigns: accountId => live('campaigns', accountId),

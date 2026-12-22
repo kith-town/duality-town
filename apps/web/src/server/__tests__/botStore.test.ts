@@ -37,6 +37,28 @@ function seeded() {
 }
 
 describe('the bot’s store (BotGateway)', () => {
+  test('finds the account a Discord is attached to at Kith.town', async () => {
+    const { db } = seeded()
+    db.sqlite.run("update accounts set discord_id = null, central_id = 'kith:k-ana'")
+    const asked: unknown[] = []
+    const says = (answer: () => Promise<Response>) => ({
+      fetch: async (request: Request) => {
+        asked.push(await request.json())
+        return answer()
+      }
+    })
+    const of = (account: string | null) => says(async () => Response.json({ account }))
+    const found = await botStore(db, undefined, of('k-ana')).account('discord-1')
+    expect(found).toEqual({ accountId: 'acc', name: 'Ana' })
+    expect(asked).toEqual([{ discordId: 'discord-1' }])
+    // Attached to nobody, or to somebody who has never been here.
+    expect(await botStore(db, undefined, of(null)).account('discord-1')).toBeNull()
+    expect(await botStore(db, undefined, of('k-ben')).account('discord-1')).toBeNull()
+    // Kith.town away: nobody is told they have no account; the bot says to try again.
+    const away = says(() => Promise.reject(new Error('away')))
+    await expect(botStore(db, undefined, away).account('discord-1')).rejects.toThrow('away')
+  })
+
   test('finds the account by Discord id, and its live rows newest first', async () => {
     const { store } = seeded()
     expect(await store.account('discord-1')).toEqual({ accountId: 'acc', name: 'Ana' })
