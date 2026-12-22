@@ -6,6 +6,8 @@
  *   - `GET /api/tables/` → `{ tables }`: the tables this account runs or sits at.
  *   - `POST /api/tables/` `{ campaignId, name, fear, countdowns }` → the GM opens
  *     (or opens again) the table for one of their campaigns; answers it with its invite.
+ *   - `GET /api/tables/at/<channelId>/` → `{ campaignId }` for the GM, `{ tableId }` for a seated
+ *     player: the campaign bound to a Discord channel, for the Activity opened there. Else `{}`.
  *   - `POST /api/tables/join/` `{ invite }` → a player takes a seat; answers the table.
  *   - `POST /api/tables/<id>/invite/` → the GM makes a new invite; the old one stops working.
  *   - `DELETE /api/tables/<id>/` → the GM closes the table, or a player leaves it.
@@ -121,6 +123,9 @@ export async function handleTables(
   if (parts.length === 1 && parts[0] === 'join' && method === 'POST')
     return join(request, sql, me, rooms, now, kith, waitUntil)
 
+  if (parts.length === 2 && parts[0] === 'at' && method === 'GET')
+    return json(await boundTo(sql, parts[1] ?? '', me.accountId))
+
   const [id = '', sub, accountId, ...rest] = parts
   if (!ID.test(id)) return json({ errorMessage: 'No such table' }, 404)
   const row = await sql.first<Row>('select * from live_tables where id = ?', id)
@@ -177,6 +182,24 @@ export async function handleTables(
     return new Response(null, { status: 204, headers: noStore })
   }
   return null
+}
+
+/** The campaign a Discord channel is bound to, as this account opens it; nothing when it can't. */
+async function boundTo(
+  sql: Sql,
+  channelId: string,
+  me: string
+): Promise<{ campaignId?: string; tableId?: string }> {
+  const row = await sql.first<{ account_id: string; campaign_id: string; table_id: string | null }>(
+    `select d.account_id, d.campaign_id, s.table_id from discord_channels d
+       left join live_tables t on t.owner_id = d.account_id and t.campaign_id = d.campaign_id
+       left join table_seats s on s.table_id = t.id and s.account_id = ?
+     where d.channel_id = ?`,
+    me,
+    channelId
+  )
+  if (row?.account_id === me) return { campaignId: row.campaign_id }
+  return row?.table_id ? { tableId: row.table_id } : {}
 }
 
 async function list(sql: Sql, me: string): Promise<Response> {

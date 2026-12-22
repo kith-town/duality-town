@@ -14,7 +14,9 @@ The bot (`apps/discord-bot`, [ADR-003](../adr/003-discord-bot.md)) is the Discor
    Discord checks it on save (a signed ping, then a bad signature it expects a 401 for), so the Worker
    must be deployed with the key first.
 3. **Installation.** Installation page: tick Guild Install and User Install, Install Link "Discord
-   Provided Link", scope `applications.commands` for both. No bot permissions are needed.
+   Provided Link". Guild Install: scopes `applications.commands` and `bot`, permissions View
+   Channels and Send Messages (posting a live table's moments needs the bot in the server). User
+   Install: scope `applications.commands`.
    Description: "Duality Dice, loot and SRD lookups. Daggerheart™ Compatible. Terms at Daggerheart.com."
 4. **Commands.** From the repo root:
 

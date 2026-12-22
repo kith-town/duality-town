@@ -7,6 +7,7 @@
  * lists (gen-command-list.ts). Each handler answers in the HTTP response, so the
  * bot needs no token at runtime.
  */
+
 import {
   type APIApplicationCommandBasicOption,
   type APIApplicationCommandInteractionDataBasicOption,
@@ -31,6 +32,7 @@ import {
   meCard,
   noAccountCard
 } from './account'
+import { bind, placeOf, unbind } from './binding'
 import { ACCENT, type Button, type Card, message, notice, signed, title } from './components'
 import { decode, encode } from './customId'
 import { type DiceResult, diceCard, rollDice } from './dice'
@@ -50,7 +52,6 @@ import {
 } from './feedback'
 import { lootCard, rollLoot } from './loot'
 import {
-  bind,
   characterOf,
   experiencesOf,
   isRefusal,
@@ -61,8 +62,7 @@ import {
   type SheetRoll,
   sheetRoll,
   type TrackName,
-  takeDamage,
-  unbind
+  takeDamage
 } from './play'
 import {
   choiceOf,
@@ -467,15 +467,9 @@ export const NEEDS_ACCOUNT = new Set([
 // ---- Reading an interaction ----------------------------------------------------------------
 
 /** The site, which keeps every account, sheet, binding and note (store.ts); null when unbound. */
-type Ctx = { store: BotStore | null }
+type Ctx = { store: BotStore | null; token?: string | undefined }
 
 const userOf = (i: APIInteraction) => i.member?.user ?? i.user
-/** Where it was asked: the channel, its server, and what the asker may do there. */
-const placeOf = (i: APIInteraction) => ({
-  channelId: i.channel?.id ?? i.channel_id ?? null,
-  guildId: i.guild_id ?? null,
-  permissions: i.member?.permissions
-})
 const whoOf = (i: APIInteraction) => {
   const u = userOf(i)
   return i.member?.nick ?? u?.global_name ?? u?.username ?? null
@@ -795,7 +789,9 @@ async function playReply(
       )
     }
     case 'bind':
-      return answer(await bind(ctx.store, account, place, optString(o, 'campaign') ?? ''))
+      return answer(
+        await bind(ctx.store, account, place, optString(o, 'campaign') ?? '', ctx.token)
+      )
     default:
       return answer(await unbind(ctx.store, account, place))
   }

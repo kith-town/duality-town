@@ -12,12 +12,12 @@ message menu, `me`, and `sheet`; `campaign` stands where SU's `games` does.
 
 Three choices differ from SU's, each smaller:
 
-- **No token at runtime.** Every answer goes back in the interaction's HTTP response, so the Worker
-  holds only public values (application id, public key). SU defers and edits messages with a bot
-  token; nothing here takes long enough to need it.
+- **No token to answer.** Every answer goes back in the interaction's HTTP response. The bot token
+  (`DISCORD_TOKEN`) is only for posting a live table's moments, and for `bind` to say when it can't. SU defers and
+  edits messages with a bot token; nothing here takes long enough to need it.
 - **Commands registered with the sign-in OAuth client** (client credentials,
   `applications.commands.update`), so the one Discord application "Duality.town" serves sign-in and
-  the bot, and there is no bot token to keep.
+  the bot, and registering needs no bot token.
 - **It asks the site** (superseded "D1 directly", Dec 2026). The bot binds the site's
   `BotGateway` entrypoint (`SITE`, props `caller: duality-discord-bot`), as SU's bot does, and holds
   no database: accounts, characters, campaigns, channel bindings and feedback are the site's, read
@@ -43,7 +43,7 @@ Three choices differ from SU's, each smaller:
 ## Play from a sheet (2026-12)
 
 `trait`, `attack`, `mark`, `damage` and `rest` play a signed-in player's saved character, and
-`bind`/`unbind` tie a server channel to one of the GM's campaigns (`src/play.ts`).
+`bind`/`unbind` tie a server channel to one of the GM's campaigns (`src/binding.ts`).
 
 - **The Builder's rules, not a copy.** Rolls, gains, damage dice and rests come from
   `apps/web/src/builder/rolls.ts` and `rests.ts`, and the sheet from `character.ts`, so a roll in

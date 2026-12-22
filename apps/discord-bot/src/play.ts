@@ -1,7 +1,7 @@
 /**
  * Play from a saved sheet in Discord: roll a trait or a weapon, mark Hit
- * Points, Stress, Hope and Armor Slots, take damage, rest, and bind a channel
- * to a campaign so its GM gains the Fear the table's rolls give.
+ * Points, Stress, Hope and Armor Slots, take damage and rest. In a channel bound
+ * to a campaign (binding.ts) its GM gains the Fear the rolls give.
  *
  * The rules are the Builder's own (apps/web/src/builder/rolls.ts, rests.ts and
  * character.ts), so a roll here marks the sheet exactly as the sheet's dice
@@ -44,7 +44,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 /** A reply that changes nothing: a title and a line, shown only to whoever asked. */
 export type Refusal = { refused: string; why: string }
-const refuse = (refused: string, why: string): Refusal => ({ refused, why })
+export const refuse = (refused: string, why: string): Refusal => ({ refused, why })
 export const isRefusal = (x: unknown): x is Refusal =>
   typeof x === 'object' && x !== null && 'refused' in x
 
@@ -135,7 +135,7 @@ export async function bindingOf(
   }
 }
 
-const campaignName = (body: Record<string, unknown>) =>
+export const campaignName = (body: Record<string, unknown>) =>
   (typeof body.name === 'string' && body.name.trim()) || 'Untitled campaign'
 
 export type FearGain = { campaign: string; gained: number; fear: number }
@@ -171,83 +171,6 @@ const fearLine = (g: FearGain | null) =>
   g
     ? `**${g.campaign}** ${g.gained ? `The GM gains ${g.gained} Fear` : 'Fear is already full'} · Fear ${track(g.fear, MAX_FEAR, '◆', '◇')}`
     : null
-
-/** Manage Channels, as Discord writes the member's permissions: a bit field in a string. */
-const MANAGE_CHANNELS = 1n << 4n
-
-export function canManage(permissions: string | undefined): boolean {
-  try {
-    return permissions !== undefined && (BigInt(permissions) & MANAGE_CHANNELS) !== 0n
-  } catch {
-    return false
-  }
-}
-
-export async function bind(
-  store: BotStore,
-  account: Account,
-  place: { channelId: string | null; guildId: string | null; permissions: string | undefined },
-  campaignId: string
-): Promise<Card | Refusal> {
-  if (!place.channelId || !place.guildId)
-    return refuse('Bind it in a server', 'A campaign binds to a channel on a server, not a DM.')
-  if (!canManage(place.permissions))
-    return refuse('Not allowed here', 'Binding a channel needs the Manage Channels permission.')
-  const list = await store.campaigns(account.accountId)
-  const want = campaignId.trim().toLowerCase()
-  const row =
-    list.find(r => r.id === campaignId) ??
-    list.find(r => {
-      try {
-        return campaignName(JSON.parse(r.body)).toLowerCase() === want
-      } catch {
-        return false
-      }
-    })
-  if (!row) return refuse('No such campaign', 'Pick one of yours from the list as you type.')
-  const name = campaignName(JSON.parse(row.body))
-  const bound = await store.bind({
-    channelId: place.channelId,
-    guildId: place.guildId,
-    accountId: account.accountId,
-    campaignId: row.id
-  })
-  if (!bound)
-    return refuse('Can’t bind yet', 'Binding isn’t set up on Duality.town yet. Try again later.')
-  return {
-    accent: ACCENT.fear,
-    blocks: [
-      {
-        kind: 'text',
-        content: `${title(`This channel plays ${name}`, ['Bound campaign'])}\nA roll with Fear made from a sheet here gives you a Fear, and a rest gives you the Fear the rest calls for. \`/duality unbind\` stops it.`
-      }
-    ]
-  }
-}
-
-export async function unbind(
-  store: BotStore,
-  account: Account,
-  place: { channelId: string | null; permissions: string | undefined }
-): Promise<Card | Refusal> {
-  const b = await bindingOf(store, place.channelId)
-  if (!b || !place.channelId) return refuse('Nothing to unbind', 'This channel isn’t bound.')
-  if (b.accountId !== account.accountId && !canManage(place.permissions))
-    return refuse(
-      'Not allowed here',
-      'Only the campaign’s GM, or someone who can manage the channel, can unbind it.'
-    )
-  await store.unbind(place.channelId)
-  return {
-    accent: ACCENT.error,
-    blocks: [
-      {
-        kind: 'text',
-        content: `${title('Unbound', ['This channel'])}\nRolls here no longer give a campaign Fear.`
-      }
-    ]
-  }
-}
 
 // ---- Rolls -----------------------------------------------------------------------------------
 

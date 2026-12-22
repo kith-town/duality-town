@@ -19,9 +19,16 @@ import Base from '../../layouts/Base.astro'
 
 /** The Discord application "Duality.town" (the same one sign-in uses). */
 const APP_ID = '1578917041828663308'
-/** 0: a server adds it, for everyone there. 1: a person adds it, for wherever they are. */
+/** View Channel and Send Messages: what posting a table's moments to its channel takes. */
+const POSTING = (1 << 10) | (1 << 11)
+/**
+ * 0: a server adds it, for everyone there, with the bot itself as a member so it can post.
+ * 1: a person adds it, for wherever they are.
+ */
 const install = (type: 0 | 1) =>
-  `https://discord.com/oauth2/authorize?client_id=${APP_ID}&scope=applications.commands&integration_type=${type}`
+  `https://discord.com/oauth2/authorize?client_id=${APP_ID}&integration_type=${type}&scope=${
+    type === 0 ? `bot+applications.commands&permissions=${POSTING}` : 'applications.commands'
+  }`
 
 const usage = (c: DiscordCommand) =>
   [`/${COMMAND} ${c.name}`, ...c.options.map(o => (o.required ? o.name : `[${o.name}]`))].join(' ')
@@ -69,7 +76,7 @@ const GROUPS: { title: string; intro: string; names: string[] }[] = [
   {
     title: 'Campaign channels',
     intro:
-      'A GM binds a channel to a campaign. Then a roll with Fear made there gives the GM a Fear, and a rest gives the Fear it calls for, on the campaign in Duality.town.',
+      'A GM binds a channel to a campaign. Then a roll with Fear made there gives the GM a Fear, and a rest gives the Fear it calls for, on the campaign in Duality.town. The start of a session at your live table, a countdown that triggers and a player who joins post there too.',
     names: ['bind', 'unbind']
   }
 ]
@@ -100,8 +107,9 @@ const groups = GROUPS.map((g, i) => ({
           Sign in with the same Discord and it plays your characters from their sheets too.
         </p>
         <p>
-          It’s free, and it asks for no server permissions: it never reads messages, and only ever
-          answers <code>/{COMMAND}</code> and its “{MESSAGE_MENU}” menu.
+          It’s free. On a server it asks to view channels and send messages, so a campaign’s
+          sessions can post to the channel its GM picks. Beyond that it only answers{' '}
+          <code>/{COMMAND}</code> and its “{MESSAGE_MENU}” menu.
         </p>
         <div class="bot-add">
           <a class="btn" href={install(0)} target="_blank" rel="noopener noreferrer">Add to your server</a>
@@ -119,6 +127,10 @@ const groups = GROUPS.map((g, i) => ({
               <li>Pick one where you have the Manage Server permission, or ask someone who does.</li>
               <li>Press <strong>Authorize</strong>. Everyone on that server can now type <code>/{COMMAND}</code>.</li>
             </ol>
+            <p class="bot-note">
+              Added it before December 2026 and want sessions to post to a channel? Add it again the
+              same way. Nothing is lost.
+            </p>
           </div>
           <div>
             <h3>In your own apps, for you anywhere</h3>

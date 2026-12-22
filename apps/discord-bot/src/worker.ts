@@ -4,8 +4,8 @@
  *
  * Every request is verified against the application's public key before it is
  * parsed (the kit's `verifyDiscordRequest`, with Discord's five-minute replay
- * window); every answer goes back in the HTTP response, so the bot holds no token. It holds
- * no database either: accounts and sheets are the site's, asked over the `SITE` binding
+ * window); every answer goes back in the HTTP response, so no answer needs the bot
+ * token; `/duality bind` asks with it whether the bot can post there (posting.ts). It holds no database: accounts and sheets are the site's, asked over the `SITE` binding
  * (store.ts). `GET /health` says whether it is configured.
  *
  * Nothing runs at module scope: workerd forbids randomness and I/O there, and
@@ -28,7 +28,7 @@ export type Env = {
   DISCORD_PUBLIC_KEY: string
   /** duality.town's `BotGateway` (store.ts): every account, sheet and binding the bot reads or writes. */
   SITE?: BotStore
-  /** The bot token, a secret: only the relay posts with it (`./relay.ts`). Unset, nothing posts. */
+  /** The bot token, a secret: the relay posts with it (`./relay.ts`), and bind asks whether it can. Unset, nothing posts. */
   DISCORD_TOKEN?: string
 }
 
@@ -78,7 +78,9 @@ export default {
       JSON.stringify({ evt: 'interaction', type: interaction.type, name: nameOf(interaction) })
     )
     try {
-      return Response.json(await handle(interaction, { store: env.SITE ?? null }))
+      return Response.json(
+        await handle(interaction, { store: env.SITE ?? null, token: env.DISCORD_TOKEN })
+      )
     } catch (error) {
       // A Workers Issue, with the stack: the command's name, never who or what they typed.
       reportError(error, { evt: 'error', name: nameOf(interaction) })

@@ -67,7 +67,7 @@ export function PartyCard({
               <span className="party-card-player">
                 <span
                   className={`live-dot ${player.online ? 'on' : ''}`}
-                  title={player.online ? 'Here now' : 'Away'}
+                  title={player.online ? 'On Duality.town now' : 'Away'}
                 />
                 {player.name}
               </span>

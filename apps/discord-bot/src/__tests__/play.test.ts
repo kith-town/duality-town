@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 import type { APIInteraction } from 'discord-api-types/v10'
+import { canManage } from '../binding'
 import { handle } from '../commands'
-import { canManage, damageMarks } from '../play'
+import { damageMarks } from '../play'
 import { slash, testStore, textOf, USER } from './helpers'
 
 const CHANNEL = '555555555555555555'
@@ -263,6 +264,29 @@ describe('a channel bound to a campaign', () => {
     const before = s.fear()
     for (let n = 0; n < 10; n++) await handle(inChannel('trait', [opt('trait', 'agility')]), s.ctx)
     expect(s.fear()).toBe(before)
+  })
+
+  test('bind says when the bot cannot post in the channel', async () => {
+    const s = seeded()
+    const real = globalThis.fetch
+    const answers = (status: number) => {
+      globalThis.fetch = (async () =>
+        Response.json(status === 403 ? { code: 50001 } : { type: 0 }, {
+          status
+        })) as unknown as typeof fetch
+    }
+    const bind = async () =>
+      textOf(
+        await handle(inChannel('bind', [opt('campaign', 'g1')], MANAGE), { ...s.ctx, token: 't' })
+      )
+    try {
+      answers(403)
+      expect(await bind()).toContain('can’t post in this channel yet')
+      answers(200)
+      expect(await bind()).toContain('a player who joins post here too.')
+    } finally {
+      globalThis.fetch = real
+    }
   })
 
   test('a rest in a bound channel rolls the GM’s Fear', async () => {

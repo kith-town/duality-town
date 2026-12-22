@@ -17,7 +17,7 @@ import { type ReactNode, useEffect, useState } from 'react'
 import { AUTH_PATHS } from '../../lib/auth/paths'
 import { refreshSession } from '../../lib/auth/session'
 import { navigate } from '../../lib/router'
-import { href } from '../store'
+import { href, useCampaigns } from '../store'
 import { activityLinkTarget } from './frame'
 import { activityStore, useActivity } from './store'
 
@@ -31,6 +31,36 @@ const WORDS = {
 }
 
 type Phase = { kind: 'signing-in' } | { kind: 'stopped'; reason: string }
+
+/** Opens the campaign bound to the channel the Activity was opened in, unless the player went elsewhere first. */
+function useChannelCampaign(channelId: string | null) {
+  const [bound, setBound] = useState<{ campaignId?: string; tableId?: string } | null>(null)
+  useEffect(() => {
+    if (channelId === null) return
+    let gone = false
+    fetch(`/api/tables/at/${encodeURIComponent(channelId)}/`, { credentials: 'same-origin' })
+      .then(res => (res.ok ? res.json() : null))
+      .then(found => {
+        if (!gone) setBound(found as typeof bound)
+      })
+      // The list stays: they pick the campaign themselves.
+      .catch(() => {})
+    return () => {
+      gone = true
+    }
+  }, [channelId])
+  // The GM's own campaign opens once the account's copy is in this browser.
+  const held = useCampaigns().some(c => c.id === bound?.campaignId)
+  useEffect(() => {
+    if (!bound) return
+    const to = bound.tableId
+      ? href.table(bound.tableId)
+      : bound.campaignId && held && href.campaign(bound.campaignId)
+    if (!to) return
+    setBound(null)
+    if (window.location.pathname === href.list) navigate(to)
+  }, [bound, held])
+}
 
 export function ActivityRoot({ children }: { children: ReactNode }) {
   const activity = useActivity()
@@ -60,6 +90,7 @@ export function ActivityRoot({ children }: { children: ReactNode }) {
     void refreshSession()
     if (!window.location.pathname.startsWith(href.list)) navigate(href.list, true)
   }, [signedIn])
+  useChannelCampaign(activity?.channelId ?? null)
 
   // Heard after the app's own router (which takes a press inside Campaigns
   // first): any other link would load a page into the frame and end the
