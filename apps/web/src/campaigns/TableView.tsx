@@ -131,10 +131,11 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
 
         {tab === 'overview' && (
           <section className="live-mine" aria-label="Your character">
-            {kithCampaign !== undefined ? (
-              <KithPanel key={kithCampaign} id={id} />
+            {loaded || kithCampaign !== undefined ? (
+              // Not on Kith.town too: it says why.
+              <KithPanel key={kithCampaign ?? ''} id={id} linked={kithCampaign !== undefined} />
             ) : (
-              !loaded && hadSection(id) && <KithWait folded={isFolded(id)} />
+              hadSection(id) && <KithWait folded={isFolded(id)} />
             )}
             <Head>Your character</Head>
             <select

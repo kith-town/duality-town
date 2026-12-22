@@ -200,7 +200,11 @@ export async function handleTables(
         waitUntil,
         () => wake(sql, id, rooms)
       )
-    return handleKith(request, sql, me, row, accountId, { isGm, seated }, kith)
+    const answer = await handleKith(request, sql, me, row, accountId, { isGm, seated }, kith)
+    // Never on Kith.town, which may only have been away when it was asked: asked again as its GM looks.
+    if (isGm && method === 'GET' && row.kith_campaign_id === null && row.kith_asked_id === null)
+      await after(setUpOnKith(sql, kith, me, { id }), waitUntil)
+    return answer
   }
   if (sub === 'seats' && accountId !== undefined && method === 'DELETE') {
     if (!isGm) return json({ errorMessage: 'Only the GM can do that' }, 403)

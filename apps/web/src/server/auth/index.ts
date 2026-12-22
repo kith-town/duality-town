@@ -32,7 +32,7 @@ import { forgetSavedRows } from './store'
  * both, and Kith's calls find their account here by it.
  */
 export const HAND_OFF = {
-  self: 'duality-town',
+  self: KITH.self,
   sites: { [KITH.name]: KITH.handOff },
   trusts: KITH.name,
   centralNames: true

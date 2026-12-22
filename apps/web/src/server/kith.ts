@@ -35,6 +35,7 @@ import {
   type ManagedTable,
   type ManagedTableMissing
 } from 'kithtown/client'
+import type { CampaignCardWaiting } from 'kithtown/kith/ui/campaign-card'
 import {
   answerKithSession,
   KITH_INTENTS,
@@ -48,6 +49,7 @@ import {
 import { isDiscordId } from 'kithtown/worker/auth'
 import { type Identity, json } from './auth/index'
 import type { Sql } from './db'
+import { tellKithGone } from './kithAway'
 import { tellNames } from './kithName'
 import { keepSeatAnswer, tableFor } from './kithTable'
 
@@ -67,6 +69,9 @@ export const KITH_REFUSALS = {
 
 const CHARACTER_ID = /^[A-Za-z0-9_-]{1,64}$/
 const SESSION_ID = /^[A-Za-z0-9_-]{1,100}$/
+
+/** Why a table's page has no Kith.town side to show: the kit card's words for it (`waiting`). */
+export type KithWhy = Exclude<CampaignCardWaiting, 'loading'>
 
 /** The live table's row, as far as Kith is concerned. */
 export type KithRow = {
@@ -238,6 +243,13 @@ export async function setUpOnKith(
           row.owner_id,
           row.campaign_id
         )
+        // Deleted here while Kith was making it, when it had none to say was gone.
+        const kept = await sql.first(
+          'select 1 from live_tables where owner_id = ? and campaign_id = ?',
+          row.owner_id,
+          row.campaign_id
+        )
+        if (kept === null) return await tellKithGone(kith, sql, me, campaignId)
         await tellNames(kith, sql, me, row.campaign_id)
         return
       } catch (error) {
@@ -284,6 +296,24 @@ const shown = (got: ManagedTable | ManagedTableMissing): ManagedTable | null =>
   typeof got === 'string' ? null : got
 
 /**
+ * What the page is told: the table, or why there is none (`KithWhy`), for the kit's card
+ * to say. A table that Kith.town was never to be asked for has nothing to say.
+ */
+async function answer(sql: Sql, row: KithRow, got: ManagedTable | ManagedTableMissing) {
+  if (typeof got !== 'string') return { table: got }
+  if (await offKith(sql, row)) return { table: null, off: true }
+  const why: KithWhy | undefined =
+    row.kith_campaign_id !== null
+      ? got === 'away'
+        ? 'away'
+        : 'unseated'
+      : row.kith_asked_id === ''
+        ? undefined
+        : 'setup'
+  return { table: null, ...(why && { why }) }
+}
+
+/**
  * `/api/tables/<id>/kith*` for the GM (`isGm`) or a seated player (`seated`):
  * the caller has already found the row and who may open the table.
  */
@@ -321,7 +351,7 @@ export async function handleKith(
         hidden: true,
         stop: table !== null && (table.member || table.runs)
       })
-    return json(table === null && (await offKith(sql, row)) ? { table, off: true } : { table })
+    return json(await answer(sql, row, got))
   }
 
   if (sub === undefined && method === 'PUT') {
@@ -383,7 +413,8 @@ export async function handleKith(
         row.owner_id,
         row.campaign_id
       )
-    const table = shown(await read(row, me, kith))
+    const got = await read(row, me, kith)
+    const table = shown(got)
     await bindKithChannel(sql, row, table)
     if (b.hidden)
       return json({
@@ -391,7 +422,7 @@ export async function handleKith(
         hidden: true,
         stop: table !== null && (table.member || table.runs)
       })
-    return json(table === null && (await offKith(sql, row)) ? { table, off: true } : { table })
+    return json(await answer(sql, row, got))
   }
 
   if (sub === 'answer' && method === 'PUT') {
