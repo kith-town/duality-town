@@ -201,18 +201,6 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
               {/* Last, so what a rest rolled is said under it and moves nothing else here. */}
               <Panel title="Rests">
                 <div className="camp-fear">
-                  {c.fear === 0 && pcs.length > 0 && (
-                    <Button native size="sm">
-                      <button
-                        type="button"
-                        className="mini"
-                        onClick={() => patch({ fear: Math.min(MAX_FEAR, pcs.length) })}
-                        title="You start a campaign with 1 Fear per PC (SRD p.87)"
-                      >
-                        Starting Fear: {pcs.length}
-                      </button>
-                    </Button>
-                  )}
                   <DowntimeFear c={c} pcs={pcs.length} />
                 </div>
               </Panel>
