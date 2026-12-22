@@ -1,4 +1,3 @@
-import { Database } from 'bun:sqlite'
 import { describe, expect, it } from 'bun:test'
 import type { KithBinding } from 'kithtown/client'
 import { MEMBER_HEADER } from 'kithtown/kith/worker/rooms'
@@ -6,7 +5,7 @@ import type { Countdown } from '../../campaigns/encounter'
 import { readClientMessage } from '../../table/protocol'
 import type { Identity } from '../auth/index'
 import { forgetAccount } from '../auth/store'
-import { MAX_SUGGESTIONS, type RoomSql, SESSION_AGAIN_MS, TableLogic } from '../table/room'
+import { MAX_SUGGESTIONS, SESSION_AGAIN_MS, TableLogic } from '../table/room'
 import {
   forgetTables,
   handleTables,
@@ -15,7 +14,7 @@ import {
   type TableRooms,
   tableSocket
 } from '../tables'
-import { testSql } from './db'
+import { roomSql, testSql } from './db'
 
 /** Live tables: the doors (`src/server/tables.ts`) and the room's rules (`src/server/table/room.ts`). */
 
@@ -40,14 +39,6 @@ const KIT: Identity = {
   name: 'Kit',
   avatarUrl: null,
   admin: false
-}
-
-const roomSql = (): RoomSql => {
-  const db = new Database(':memory:')
-  return {
-    exec: (q, ...b) => db.query(q).all(...b) as never[],
-    transaction: fn => db.transaction(fn)()
-  }
 }
 
 const clock: Countdown = {
@@ -85,6 +76,9 @@ function world(kith?: KithBinding) {
     assign: async (a, c) => logic(id).assign(a, c),
     addFear: async f => logic(id).addFear(f),
     characterOf: async a => logic(id).characterOf(a),
+    stop: async p => logic(id).stop(p, 1),
+    stopTold: async t => logic(id).stopTold(t, 1),
+    liftStop: async (a, at) => logic(id).liftStop(a, at, 1),
     ensure: async (init, players) => {
       const l = logic(id)
       if (l.isOpen()) return

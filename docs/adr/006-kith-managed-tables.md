@@ -30,7 +30,12 @@ its own seats.
   next session and who is coming, their answer, the Discord channel, what is coming up and the
   last recap, with a "Powered by Kith.town" link. A player with a seat at the Kith table answers
   that session through it (`PUT /api/tables/<id>/kith/answer/`), which Kith keeps as their own
-  answer. The stop sign stays beside it.
+  answer.
+- **The stop sign.** The table's own, on Kith or not (`src/server/stop.ts`, `src/table/stop.tsx`):
+  anyone at the table presses it on any screen of the campaign or their own sheet, and every open
+  screen shows the pause until whoever pressed it, or the GM, resumes play. Kith posts it in Discord
+  for a linked table; this site's bot does where Kith did not. The table never learns who pressed
+  it; the GM does.
 - **The channel.** When the GM reads or links a Kith table they run and Kith names its Discord
   channel (`ManagedTable.channel`), that channel is bound to the live table's campaign, the same
   `discord_channels` row `/duality bind` writes, so rolls there give the campaign Fear with no

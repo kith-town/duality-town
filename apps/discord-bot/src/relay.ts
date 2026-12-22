@@ -8,8 +8,9 @@
  * goes back in an interaction's response, but here there is no interaction to
  * answer. Unset, the relay says posting is not set up and nothing posts.
  *
- * Only a live table's moments post (`apps/web/src/server/table/moments.ts`):
- * a session started, a countdown triggered, a player sat down.
+ * A live table's moments post (`apps/web/src/server/table/moments.ts`): a
+ * session started, a countdown triggered, a player sat down. So does its stop
+ * sign, where Kith.town did not post it (`apps/web/src/server/stop.ts`).
  */
 
 import { WorkerEntrypoint } from 'cloudflare:workers'

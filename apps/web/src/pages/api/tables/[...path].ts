@@ -19,7 +19,8 @@ export const ALL: APIRoute = async ({ request, locals }) => {
     tableRooms,
     Date.now(),
     e.KITH,
-    work => locals.cfContext.waitUntil(work)
+    work => locals.cfContext.waitUntil(work),
+    e.BOT
   )
   return res ?? new Response('Not found', { status: 404 })
 }

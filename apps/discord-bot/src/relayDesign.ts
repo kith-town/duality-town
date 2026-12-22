@@ -4,10 +4,20 @@
  */
 
 import type { RelayDesign } from 'kithtown/bot/relay'
+import { stopSignWords } from 'kithtown/bot/stop-sign'
 import { ACCENT, message } from './components'
 
 /** The table's moments: one quiet line each (already printed by the kit), in the site's plum. */
 export const design: RelayDesign = {
+  // The kit's words, the same on every site; they never say who pressed it.
+  stop: ({ game }) => {
+    const words = stopSignWords(game)
+    const { allowed_mentions: _, ...card } = message({
+      accent: ACCENT.fear,
+      blocks: [{ kind: 'text', content: `## 🛑 ${words.title}\n${words.body}\n-# ${words.note}` }]
+    })
+    return card
+  },
   events: ({ lines }) => {
     const { allowed_mentions: _, ...card } = message({
       accent: ACCENT.plum,

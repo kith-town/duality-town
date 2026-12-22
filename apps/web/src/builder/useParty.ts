@@ -29,26 +29,33 @@ export function catchUp(tableId: string, table: TableSnapshot, characterId: stri
   if (caught) updateCharacter(characterId, () => caught)
 }
 
-/** The campaign the character plays in, once its table answers: the party, and the player's own seat. */
-export function useParty(
-  characterId: string
-): { party: Party; id: string; table: TableSnapshot } | null {
+/** The tables the character is brought to, once they answer: the one whose rules the sheet carries leads. */
+export function useSeatedAt(characterId: string): { id: string; table: TableSnapshot }[] {
   const session = useSyncExternalStore(subscribeSession, sessionState)
   const { tables } = useTables()
   const ids =
     session.status === 'signedIn' ? tables.filter(t => t.role === 'player').map(t => t.id) : []
   const live = useTablesLive(ids)
   const mine = useCharacters().find(c => c.id === characterId)
-  const at = live.filter(({ state }) => {
-    const table = state.table
-    if (!table || state.status === 'ended' || state.status === 'refused') return false
+  const at = live.flatMap(({ id, state }) => {
+    const { status, table } = state
+    if (!table || status === 'ended' || status === 'refused') return []
     const seat = table.seats.find(s => s.accountId === table.you.accountId)
-    return (seat?.character as { id?: string } | null | undefined)?.id === characterId
+    const brought = (seat?.character as { id?: string } | null | undefined)?.id
+    return brought === characterId ? [{ id, table }] : []
   })
-  // Brought to two campaigns: the one whose rules the sheet carries.
-  const found = at.find(t => t.id === mine?.campaign?.table) ?? at[0]
-  const table = found?.state.table ?? null
-  const id = found?.id ?? null
+  const carried = (t: { id: string }) => t.id === mine?.campaign?.table
+  return [...at.filter(carried), ...at.filter(t => !carried(t))]
+}
+
+/** The campaign the character plays in, once its table answers: the party, and the player's own seat. */
+export function useParty(
+  characterId: string
+): { party: Party; id: string; table: TableSnapshot } | null {
+  const at = useSeatedAt(characterId)[0]
+  const table = at?.table ?? null
+  const id = at?.id ?? null
+  const mine = useCharacters().find(c => c.id === characterId)
   // A session the GM started while this sheet is open, or since it was last opened. Looked at
   // again when the character changes: the account's copy may not have caught it.
   useEffect(() => {

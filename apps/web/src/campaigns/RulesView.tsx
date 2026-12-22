@@ -9,6 +9,7 @@ import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useRef } from 'react'
 import type { Campaign } from './campaign'
 import { uid } from './campaign'
+import { CampaignStopSign } from './LiveTable'
 import { Head } from './parts'
 import {
   adopted,
@@ -93,6 +94,7 @@ export default function RulesView({ c }: { c: Campaign }) {
             show on the sheet of every character in the campaign.
           </p>
         </div>
+        <CampaignStopSign c={c} />
       </header>
       <div className="rules-cols">
         <section className="camp-col" aria-label="SRD rulesets">

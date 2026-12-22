@@ -22,7 +22,7 @@ import {
 import { findAdversary } from './data'
 import { budget, type Pick, tierOf } from './encounter'
 import { HomebrewList } from './HomebrewView'
-import { CampaignKith, InvitePlayers, RailStopSign, StartSession, useSeats } from './LiveTable'
+import { CampaignKith, CampaignStopSign, InvitePlayers, StartSession, useSeats } from './LiveTable'
 import { Party } from './Party'
 import { Bubble, FearTrack, Head } from './parts'
 import { partyLevel, resolve } from './party'
@@ -51,7 +51,7 @@ const TAB_NAMES: Record<CampaignTab, string> = {
  * The GM's campaign page, in the layout every campaign page in the Kith.town
  * family shares (`<st-campaign>`): the plum bar with the tabs right of the
  * name, the open tab's sections, and a rail beside them that holds the live
- * table (the invite, and on every other tab the stop sign). Overview, the campaign's home, opens on its Kith.town
+ * table (the invite, and the stop sign). Overview, the campaign's home, opens on its Kith.town
  * section (`CampaignKith`), then what a session needs (Fear, countdowns,
  * encounters); Party the PCs; Table this game's own rules, NPCs and homebrew;
  * Notes the session log and notes. Kith.town keeps the schedule, so no tab
@@ -286,7 +286,7 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
       <section slot="rail" className="camp-rail" aria-label="Players">
         <Head>Players</Head>
         <InvitePlayers c={c} />
-        {tab !== 'overview' && <RailStopSign c={c} />}
+        <CampaignStopSign c={c} />
         <GmRolls c={c} />
       </section>
     </CampaignLayout>

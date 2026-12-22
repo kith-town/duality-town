@@ -3635,7 +3635,7 @@ dialog.beast-pick {
     .inv-add,
     .qb-undo,
     a.stat-label
-  ):not(.seat-notice *),
+  ):not(.seat-notice *, .stop-sign),
 .sheet.readonly .equip-slot.is-empty,
 .sheet.readonly .pane-head:has(+ .hand-empty),
 .sheet.readonly .art:has(.art-empty) {
@@ -4242,4 +4242,37 @@ st-stat-row.traits {
 }
 .live-table .suggest.mine {
   margin-bottom: 0.4rem;
+}
+/* ---- The stop sign (table/stop.tsx): the pause, over whichever page of the
+   table is open, and still in sight as that page scrolls. ---- */
+.stop-notice {
+  position: sticky;
+  z-index: 20;
+  top: 0.5rem;
+  display: grid;
+  gap: 0.35rem;
+  margin: 0 0 0.6rem;
+  padding: 0.6rem 0.8rem;
+  border: 2px solid var(--domain-blade);
+  border-radius: 10px;
+  background: var(--paper-raised);
+  color: var(--ink);
+  font-size: 0.9rem;
+}
+.stop-notice p {
+  margin: 0;
+}
+.stop-notice button {
+  font-family: inherit;
+}
+.stop-notice-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+@media print {
+  .stop-notice,
+  .stop-sign {
+    display: none !important;
+  }
 }

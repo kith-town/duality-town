@@ -14,8 +14,8 @@
  *     (`setUpOnKith`), so the page itself links nothing by hand.
  *   - `PUT /api/tables/<id>/kith/hide/` `{ hidden }` → the GM hides the table's
  *     Kith.town section from every page here (`kith_hidden`), or shows it again;
- *     the table stays run on Kith.town. Hidden, `GET` answers `{ table: null, hidden: true, stop }`, `stop` whether
- *     the reader may press the stop sign.
+ *     the table stays run on Kith.town. Hidden, `GET` answers `{ table: null, hidden: true, stop }`,
+ *     `stop` for a page open from before the stop sign had its own place (`./stop.ts`).
  *   - `PUT /api/tables/<id>/kith/answer/` `{ sessionId, intent }` → in, maybe or
  *     out for the Kith table's next session; answers the table again.
  *
@@ -27,9 +27,6 @@
  *     character at this table goes on their Kith roster seat: its name, and its
  *     sheet's address unless they made it private. Kith refusing (not a player
  *     there) or away answers `{ synced: false }`; the table plays on.
- *   - `POST /api/tables/<id>/kith/stop/` → the stop sign, pressed on Kith, which
- *     runs it for every site: it posts the alert in the table's Discord without
- *     the presser's name and tells whoever runs the table who it was.
  */
 
 import { type KithBinding, KithError, type ManagedTable } from 'kithtown/client'
@@ -40,7 +37,6 @@ import {
   KithRefusal,
   kithTableOf,
   linkKithTable,
-  pressKithStop,
   siteGateway,
   syncKithSeat
 } from 'kithtown/kith/worker'
@@ -60,9 +56,7 @@ export const KITH_REFUSALS = {
   notNext: 'That is not the campaign’s next session on Kith.town',
   off: 'Its GM took this campaign off Kith.town for good',
   cantTakeOff:
-    'A campaign can’t be taken off Kith.town, which keeps every campaign. Its GM can hide its Kith.town section instead',
-  stopUnreachable:
-    'Kith.town couldn’t take the stop sign just now. Please tell the table yourself, out loud or in Discord'
+    'A campaign can’t be taken off Kith.town, which keeps every campaign. Its GM can hide its Kith.town section instead'
 } as const
 
 const CHARACTER_ID = /^[A-Za-z0-9_-]{1,64}$/
@@ -236,12 +230,10 @@ async function body(request: Request): Promise<Record<string, unknown> | null> {
 }
 
 /** A kit refusal as this site answers it: its own words, the kit's status. */
-function refused(error: unknown, words: Partial<Record<string, string>> = {}): Response {
+function refused(error: unknown): Response {
   if (!(error instanceof KithRefusal)) throw error
   const message =
-    error.code === 'kith'
-      ? error.message
-      : (words[error.code] ?? KITH_REFUSALS[error.code as keyof typeof KITH_REFUSALS])
+    error.code === 'kith' ? error.message : KITH_REFUSALS[error.code as keyof typeof KITH_REFUSALS]
   return json({ errorMessage: message }, error.status)
 }
 
@@ -309,8 +301,7 @@ export async function handleKith(
     )
       table = await read(row, me, kith)
     // Hidden by its GM: nobody's page shows it, but it was still read, so its channel stays
-    // bound and a player's missing seat is mended. The stop sign stays, for whoever Kith
-    // counts at the table.
+    // bound and a player's missing seat is mended.
     if (await kithHidden(sql, row))
       return json({
         table: null,
@@ -435,13 +426,6 @@ export async function handleKith(
     })
   }
 
-  if (sub === 'stop' && method === 'POST') {
-    try {
-      return json({ stop: await pressKithStop(kith, me.discordId, row.kith_campaign_id) })
-    } catch (error) {
-      return refused(error, { unreachable: KITH_REFUSALS.stopUnreachable })
-    }
-  }
   return null
 }
 
