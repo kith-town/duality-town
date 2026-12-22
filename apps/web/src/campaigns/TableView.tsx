@@ -18,7 +18,7 @@ import { closeTable, useTables } from '../table/tables'
 import { CampaignTop, FearBox, NextCountdown } from './CampaignTop'
 import { KithPanel, KithWait } from './KithTable'
 import { PartyCard } from './PartyCard'
-import { Head } from './parts'
+import { Head, Panel } from './parts'
 import { RollFeed } from './RollFeed'
 import { PlayerRules } from './RulesView'
 import { adopted } from './rulesets'
@@ -200,25 +200,26 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
 
         {tab === 'overview' && table.countdowns.length > 1 && (
           <section className="live-mine" aria-label="Countdowns">
-            <Head aside={table.countdowns.length}>Countdowns</Head>
-            <div className="countdowns">
-              {table.countdowns.map(cd => (
-                <div
-                  key={cd.id}
-                  className={`countdown k-${cd.kind}${cd.value === 0 ? ' done' : ''}`}
-                >
-                  <div className="cd-top">
-                    <span className="cd-num">{cd.value}</span>
-                    <span className="cd-name">
-                      <b>{cd.name}</b>
-                      <small>
-                        {cd.value} of {cd.start} left
-                      </small>
-                    </span>
+            <Panel title="Countdowns" aside={table.countdowns.length}>
+              <div className="countdowns">
+                {table.countdowns.map(cd => (
+                  <div
+                    key={cd.id}
+                    className={`countdown k-${cd.kind}${cd.value === 0 ? ' done' : ''}`}
+                  >
+                    <div className="cd-top">
+                      <span className="cd-num">{cd.value}</span>
+                      <span className="cd-name">
+                        <b>{cd.name}</b>
+                        <small>
+                          {cd.value} of {cd.start} left
+                        </small>
+                      </span>
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            </Panel>
           </section>
         )}
 
@@ -254,8 +255,9 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
 
         {tab === 'table' && (
           <section className="camp-col" aria-label="Rules">
-            <Head aside={adopted(table.rules).length + homebrew.length || undefined}>Rules</Head>
-            <PlayerRules rules={table.rules} />
+            <Panel title="Rules" aside={adopted(table.rules).length + homebrew.length || undefined}>
+              <PlayerRules rules={table.rules} />
+            </Panel>
           </section>
         )}
 
