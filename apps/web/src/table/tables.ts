@@ -9,6 +9,7 @@ import { SITE_ORIGIN } from '../campaigns/activity/frame'
 import type { Campaign } from '../campaigns/campaign'
 import { onLocalChange } from '../campaigns/store'
 import { sessionState, subscribeSession } from '../lib/auth/session'
+import { keepAway, keptAway } from './awayCampaigns'
 import { forgetSections, keepSections } from './kithSection'
 import { dropTable } from './socket'
 
@@ -33,26 +34,6 @@ export type TablesState = {
 
 const API = '/api/tables/'
 
-/** The hidden campaigns as last read, so they stay hidden until the next read, or if it fails. */
-const AWAY_KEY = 'duality.campaigns.away'
-
-function keptAway(): string[] {
-  try {
-    const kept: unknown = JSON.parse(localStorage.getItem(AWAY_KEY) ?? '[]')
-    return Array.isArray(kept) ? kept.filter(id => typeof id === 'string') : []
-  } catch {
-    return []
-  }
-}
-function keepAway(away: string[]) {
-  try {
-    if (away.length) localStorage.setItem(AWAY_KEY, JSON.stringify(away))
-    else localStorage.removeItem(AWAY_KEY)
-  } catch {
-    // Not kept: they are hidden once the tables are read.
-  }
-}
-
 let state: TablesState = { loaded: false, tables: [], away: keptAway(), error: null }
 const listeners = new Set<() => void>()
 function set(next: Partial<TablesState>) {
@@ -72,8 +53,8 @@ function start() {
     if (status === 'signedIn') void refreshTables()
     else if (status === 'signedOut') {
       forgetSections()
-      keepAway([])
-      set({ loaded: true, tables: [], away: [] })
+      // Hidden campaigns stay so: a session that lapsed leaves the browser its copies.
+      set({ loaded: true, tables: [] })
     }
   }
   subscribeSession(onSession)
