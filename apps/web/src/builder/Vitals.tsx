@@ -116,6 +116,8 @@ export function DamageRail({
                 disabled={!d.hp?.value}
                 aria-pressed={taken === i}
                 onClick={() => take(taken === i ? null : i)}
+                // The question takes the focus a frame after it opens: Escape works here too.
+                onKeyDown={e => e.key === 'Escape' && taken === i && take(null)}
               >
                 <b>{s.name}</b>
                 <span>

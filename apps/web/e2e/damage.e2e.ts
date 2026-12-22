@@ -51,6 +51,13 @@ test('someone with nothing to use gets the two answers alone', async ({ page }) 
   ])
   await page.keyboard.press('Escape')
   await expect(ask).toHaveCount(0)
+
+  // Escape closes it from the threshold too, where the focus is until the question takes it.
+  const major = page.getByRole('button', { name: /^Major/i })
+  await major.click()
+  await expect(ask.getByRole('button', { name: 'Mark 2 HP' })).toBeFocused()
+  await major.press('Escape')
+  await expect(ask).toHaveCount(0)
 })
 
 test('the Unstoppable Die adds to damage, turns up with a hit, and bars two conditions', async ({
