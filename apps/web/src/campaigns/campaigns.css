@@ -1117,6 +1117,10 @@ st-campaign.camp-dash::part(tabs) {
   align-content: start;
   margin-bottom: 0;
 }
+/* An open environment is a page of text: the row under the fight grows for it. */
+.camp.run.env-open {
+  --st-live-bottom: min(50dvh, 32rem);
+}
 /* On a phone the scene's three parts are one tab, one under another. */
 .run-scene {
   display: grid;
@@ -1154,10 +1158,6 @@ st-campaign.camp-dash::part(tabs) {
   border-top: 0;
   border-radius: 0 0 12px 12px;
 }
-.run-card .pcard:not(.shut) {
-  border-radius: 12px 12px 0 0;
-  border-bottom: 0;
-}
 .run-track {
   display: flex;
   align-items: center;
@@ -1176,9 +1176,79 @@ st-campaign.camp-dash::part(tabs) {
   color: var(--ink-muted);
 }
 .run-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 0.6rem;
   margin: 0;
   font-size: 0.78rem;
   color: var(--ink-soft);
+}
+.run-line .mini {
+  margin-left: -0.25rem;
+}
+.run-line b {
+  color: var(--ink);
+}
+.run-rolled:empty {
+  display: none;
+}
+.run-rolled {
+  font-size: 0.85rem;
+  color: var(--ink);
+}
+.run-rolled small {
+  color: var(--ink-soft);
+}
+.run-keep {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+.run-keep .mini.on {
+  background: var(--band);
+  color: var(--gold);
+}
+.run-tokens {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+.run-note {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+/* Open, the tracks sit inside the card, above its features. */
+.run-card .pcard .run-tracks {
+  margin: 0.4rem 0;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.run-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  font-size: 0.8rem;
+}
+.run-tools select {
+  flex: 0 1 14rem;
+  min-width: 0;
+  margin-left: auto;
+}
+.run-d20 {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.run-ended {
+  margin: 0;
+  font-size: 0.85rem;
 }
 .run-card.down {
   opacity: 0.5;
@@ -1305,6 +1375,13 @@ st-campaign.camp-dash::part(tabs) {
 .hb-f select {
   width: 100%;
   min-width: 0;
+}
+.hb-f [aria-invalid='true'] {
+  border-color: var(--domain-blade);
+}
+.hb-wrong {
+  color: var(--ink);
+  font-size: 0.75rem;
 }
 .hb-f .seg {
   width: max-content;

@@ -86,8 +86,7 @@ const CHECKS: readonly CheckSpec[] = [
       'apps/discord-bot/src/play.ts': 667,
       'apps/web/src/builder/Builder.tsx': 2563,
       'apps/web/src/builder/character.ts': 1176,
-      'apps/web/src/builder/demiplane.ts': 1087,
-      'apps/web/src/campaigns/HomebrewView.tsx': 626
+      'apps/web/src/builder/demiplane.ts': 1087
     },
     // About two thirds of the 164 files scanned when the gate landed: a catastrophe floor.
     floor: 100,

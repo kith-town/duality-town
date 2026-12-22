@@ -16,6 +16,8 @@ export type Pc = {
   hp?: { value: number; max: number }
   stress?: { value: number; max: number }
   hope?: number
+  armor?: { value: number; max: number }
+  conditions?: string[]
   major?: number
   severe?: number
 }
@@ -46,6 +48,12 @@ export function resolve(
     hp: d.hp ? { value: c.play.hp, max: d.hp.value } : undefined,
     stress: { value: c.play.stress, max: d.stress.value },
     hope: c.play.hope,
+    armor: { value: c.play.armor, max: d.armorScore.value },
+    // The last Stress makes a character Vulnerable, whether or not it was marked (SRD 2.0 p.50).
+    conditions:
+      c.play.stress >= d.stress.value && !c.play.conditions.includes('Vulnerable')
+        ? [...c.play.conditions, 'Vulnerable']
+        : c.play.conditions,
     major: d.major.value,
     severe: d.severe.value
   }
