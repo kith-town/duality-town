@@ -4096,7 +4096,7 @@ dialog.beast-pick {
     .hand-empty,
     .inv-add,
     a.stat-label
-  ):not(.seat-notice *, .stop-sign),
+  ):not(.seat-notice *),
 .sheet.readonly .equip-slot.is-empty,
 .sheet.readonly .pane-head:has(+ .hand-empty),
 .sheet.readonly .art:has(.art-empty) {
@@ -5191,14 +5191,18 @@ st-stat-row.traits {
   margin-bottom: 0.4rem;
 }
 /* ---- The stop sign (table/stop.tsx): the pause, over whichever page of the
-   table is open, and still in sight as that page scrolls. ---- */
+   table is open, and still in sight as that page scrolls. Its red button floats
+   at the lower left of all of them; what else floats there makes way. ---- */
 .stop-notice {
   position: sticky;
   z-index: 20;
   top: 0.5rem;
-  display: grid;
-  gap: 0.35rem;
   margin: 0 0 0.6rem;
+}
+.stop-said {
+  display: grid;
+  justify-items: start;
+  gap: 0.35rem;
   padding: 0.6rem 0.8rem;
   border: 2px solid var(--domain-blade);
   border-radius: 10px;
@@ -5209,17 +5213,8 @@ st-stat-row.traits {
 .stop-notice p {
   margin: 0;
 }
-.stop-notice button {
-  font-family: inherit;
-}
-.stop-notice-acts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
 @media print {
-  .stop-notice,
-  .stop-sign {
+  .stop-notice {
     display: none !important;
   }
 }
@@ -5293,8 +5288,8 @@ st-sheet.sheet:has(> p.notice[slot='stats'])::part(stats) {
   }
   /* Room for that message under what the tray holds. */
   :root:has(.undo-toast:not(.empty)) .dice {
-    max-height: calc(45dvh + 4.25rem);
-    padding-bottom: 4.25rem;
+    max-height: calc(45dvh + var(--stop-room, 4.25rem));
+    padding-bottom: var(--stop-room, 4.25rem);
   }
 }
 /* Roll stays at the tray's foot however long the choices above it run. */
@@ -5327,6 +5322,80 @@ st-sheet.sheet:has(> p.notice[slot='stats'])::part(stats) {
 @media screen {
   body:has(.fabs) .sheet-body {
     padding-bottom: 4.5rem;
+  }
+}
+/* What floats beside the stop sign, or would lie under it, makes way for it. */
+:root:root:has(st-stop-sign) {
+  --stop-room: calc(
+    max(1rem, env(safe-area-inset-bottom)) +
+    var(--st-stop-sign-lift, 0px) +
+    4.25rem
+  );
+  --stop-side: calc(max(1rem, env(safe-area-inset-left)) + 4.25rem);
+  /* What the keyboard reaches scrolls clear of the button. */
+  scroll-padding-bottom: var(--stop-room);
+  /* A page with buttons of its own along the foot: the sign stands over them. */
+  &:has(.wz, .lvl-foot) {
+    --st-stop-sign-lift: 3.25rem;
+  }
+  &[data-activity] {
+    --st-stop-sign-lift: var(--discord-safe-area-inset-bottom, 0px);
+  }
+  & .undo-toast:not(.empty) {
+    left: var(--stop-side);
+    min-width: min(16rem, calc(100vw - 1rem));
+    max-width: max(16rem, min(34rem, calc(100vw - 29.25rem)));
+  }
+  & .start-said {
+    max-width: min(24rem, calc(100vw - var(--stop-side) - 1.5rem));
+  }
+  & .wz-scroll::after {
+    height: calc(var(--stop-room) + 0.5rem);
+  }
+  @media (max-width: 1100px) {
+    & .wz-toast {
+      bottom: var(--stop-room);
+    }
+    /* What the page still needs stands over Back and Next, on the sign's own line. */
+    & .wz-nav > .wz-left {
+      max-width: calc(100% - var(--stop-side));
+    }
+  }
+  /* The run screen's tabs are at the foot under 64rem, and each region scrolls on its own. */
+  @media (max-width: 68rem) {
+    &:has(.camp.run) {
+      --st-stop-sign-lift: 2.75rem;
+    }
+  }
+  & .camp.run > *:not([slot='bar']),
+  & .run-scene > section:first-child {
+    padding-bottom: var(--stop-room);
+  }
+  @media (max-width: 46rem) {
+    /* Over Roll and the stop sign, which leave no room between them. */
+    & .undo-toast:not(.empty) {
+      left: 0.5rem;
+      right: 0.5rem;
+      bottom: var(--stop-room);
+      max-width: none;
+    }
+    /* The open tray reaches the foot: the button lies in a strip of its own there,
+       with that message beside it. */
+    & .dice {
+      max-height: calc(45dvh + var(--stop-room));
+      padding-bottom: var(--stop-room);
+    }
+    &:has(.dice) .undo-toast:not(.empty) {
+      left: var(--stop-side);
+      bottom: max(1rem, env(safe-area-inset-bottom));
+    }
+  }
+  /* Room at the page's foot, so the button never sits on its last words. */
+  @media screen {
+    & st-footer.site-footer::part(footer),
+    & .activity-shell {
+      padding-bottom: calc(var(--stop-room) + 0.5rem);
+    }
   }
 }
 /* The last Hit Point and a full Stress line speak inside the box with the marks. */

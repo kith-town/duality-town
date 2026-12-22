@@ -13,7 +13,7 @@ import { navigate } from '../lib/router'
 import { hadSection, isFolded } from '../table/kithSection'
 import { forTable, stamp, useKithSeat, usePlayerSeat } from '../table/seat'
 import { sendTo, type TableState } from '../table/socket'
-import { StopNotice, StopSign } from '../table/stop'
+import { TableStop } from '../table/stop'
 import { closeTable, useTables } from '../table/tables'
 import { CampaignTop, FearBox, NextCountdown } from './CampaignTop'
 import { KithPanel, KithWait } from './KithTable'
@@ -81,15 +81,17 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
     return <TableGone state={state} />
   if (!table)
     return (
-      <div className="camp-missing">
-        <StopNotice id={id} />
-        <p className="muted" role="status">
-          {session.status === 'loading' && session.failed
-            ? SESSION_UNKNOWN
-            : 'Opening the campaign…'}
-        </p>
-        <StopSign id={id} />
-      </div>
+      <>
+        {/* Where the open campaign has it, so a question asked meanwhile stays up. */}
+        <TableStop ids={[id]} />
+        <div className="camp-missing">
+          <p className="muted" role="status">
+            {session.status === 'loading' && session.failed
+              ? SESSION_UNKNOWN
+              : 'Opening the campaign…'}
+          </p>
+        </div>
+      </>
     )
 
   const me = table.you.accountId
@@ -100,7 +102,7 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
   // row and tabs; Overview is their character, and the rail the table's rolls.
   return (
     <>
-      <StopNotice id={id} />
+      <TableStop ids={[id]} />
       <CampaignLayout className="camp camp-dash live-table" railLabel="The table">
         <header slot="head" className="camp-bar">
           <a className="camp-back" href={href.list} aria-label="All campaigns">
@@ -116,7 +118,6 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
             </p>
           </div>
           <LeaveButton id={id} />
-          <StopSign id={id} />
         </header>
 
         <CampaignTop

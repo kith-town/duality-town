@@ -1,16 +1,17 @@
 /**
- * The stop sign at a live table: anybody at it, any time, no reason asked.
- * Pressing it (`StopSign`) pauses the game on every open screen of the table
- * (`StopNotice`) and tells its Discord, never saying who; only the GM is told.
- * It needs nothing from Kith.town, so every table has it
- * (`src/server/stop.ts`). It asks once, so a stray tap sends nothing.
+ * The stop sign at a live table: anybody at it, any time, no reason asked. The
+ * button and the pause are the ones every site shows (the kit's), and Kith.town
+ * runs it (`src/server/stop.ts`). Pressing it pauses the game on every open
+ * screen of the campaign and tells its Discord, never saying who; only the GM is
+ * told. A campaign Kith.town doesn't have, or one it can't be reached for, has it too.
  */
 import { Button } from 'kithtown/ui/react/button'
-import { Confirm } from 'kithtown/ui/react/confirm'
+import { StopNotice } from 'kithtown/ui/react/stop-notice'
+import { StopSign } from 'kithtown/ui/react/stop-sign'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { sessionState, subscribeSession } from '../lib/auth/session'
-import type { StopPressed, TableSnapshot } from './protocol'
-import { type TableState, useTable } from './socket'
+import type { StopPressed } from './protocol'
+import { type TableState, useTable, useTablesLive } from './socket'
 
 /** Pressed, or with `lift` the pause that went up then taken down. */
 async function send(id: string, lift?: number): Promise<StopPressed | null> {
@@ -83,83 +84,52 @@ function say(id: string, what: Said | null) {
   for (const f of listeners) f()
 }
 
-/**
- * The tables this person is being asked to stop. Not each button's own: a page
- * still opening swaps its button for another, and the question stays up.
- */
-const questions = new Set<string>()
-const buttons = new Map<string, number>()
-function ask(id: string, open: boolean) {
-  if (open === questions.has(id)) return
-  if (open) questions.add(id)
-  else questions.delete(id)
-  for (const f of listeners) f()
-}
-/** Counts a button in; gone with no other in its place, its question goes too. */
-function holdButton(id: string): () => void {
-  buttons.set(id, (buttons.get(id) ?? 0) + 1)
-  return () => {
-    buttons.set(id, (buttons.get(id) ?? 1) - 1)
-    setTimeout(() => {
-      if (!buttons.get(id)) ask(id, false)
-    })
-  }
-}
-
-/** What pressing it does, said before it is pressed. */
-const stopMeans = (table: TableSnapshot | null): string =>
-  `${table?.name ? `This pauses ${table.name}. ` : ''}Everyone at the table sees that the game is paused, on this site and in its Discord channel if it has one. Nobody at the table is told it was you${
-    table?.you.role === 'gm' ? '' : ', except your GM'
-  }. A campaign on Kith.town keeps a note there of who pressed it. You don’t have to say why.`
-
 /** Whether this person left the table, or it closed. */
 const over = ({ status }: TableState): boolean => status === 'ended' || status === 'refused'
 
 /**
- * The control, for the GM or a seated player of a table they are known to be
- * at. It presses over HTTP, so a table still out of reach here has it too.
- * `named` where a page has one for more than one table.
+ * The stop sign of a page about these tables (more than one where a character
+ * plays at several): the pause of each while it is up, and the red button that
+ * floats on every page (`kithtown/ui/stop-sign`). It presses over HTTP, so a
+ * table still out of reach here has it too.
  */
-export function StopSign({ id, named = false }: { id: string; named?: boolean }) {
-  const state = useTable(id)
-  const up = state.table?.stop?.at ?? 0
-  const asking = useSyncExternalStore(subscribeSaid, () => questions.has(id))
-  useEffect(() => holdButton(id), [id])
+export function TableStop({ ids }: { ids: string[] }) {
+  const tables = useTablesLive(ids).filter(({ state }) => !over(state))
   const [busy, setBusy] = useState(false)
-  if (over(state)) return null
-  const press = () => {
-    ask(id, false)
+  if (tables.length === 0) return null
+  const press = (id: string) => {
+    const before = tables.find(t => t.id === id)?.state.table?.stop?.at ?? 0
     setBusy(true)
     say(id, null)
     send(id)
       .then(
-        stop => stop && say(id, { text: stopSaid(stop), at: stop.at, before: up }),
-        (e: Error) => say(id, { text: `${e.message}.`, at: null, before: up })
+        stop => stop && say(id, { text: stopSaid(stop), at: stop.at, before }),
+        (e: Error) => say(id, { text: `${e.message}.`, at: null, before })
       )
       .finally(() => setBusy(false))
   }
+  const [first] = tables
   return (
     <>
-      <Button native size="sm" variant="danger">
-        <button
-          type="button"
-          className="mini danger stop-sign"
-          // Up already, a press still tries Discord again, where that is due.
-          disabled={busy}
-          onClick={() => ask(id, true)}
-        >
-          Stop sign{named && `: ${state.table?.name || 'Untitled campaign'}`}
-        </button>
-      </Button>
-      <Confirm
-        open={asking}
-        heading="Press the stop sign?"
-        message={stopMeans(state.table)}
-        confirmLabel="Yes, stop the game"
-        cancelLabel="Not now"
-        danger
-        onStConfirm={press}
-        onStCancel={() => ask(id, false)}
+      {tables.map(({ id }) => (
+        <TablePaused key={id} id={id} named={tables.length > 1} />
+      ))}
+      <StopSign
+        game={first?.state.table?.name}
+        games={
+          tables.length > 1
+            ? tables.map(({ id, state }) => ({
+                id,
+                name: state.table?.name || 'Untitled campaign'
+              }))
+            : undefined
+        }
+        runs={first?.state.table?.you.role === 'gm'}
+        busy={busy}
+        onStStop={event => {
+          const id = event.detail.id ?? first?.id
+          if (id) press(id)
+        }}
       />
     </>
   )
@@ -170,13 +140,10 @@ export function StopSign({ id, named = false }: { id: string; named?: boolean })
  * nothing of who pressed it. The GM can ask, away from the players' eyes: a
  * GM's screen is often one the table can see.
  */
-export function StopNotice({ id, named = false }: { id: string; named?: boolean }) {
-  const state = useTable(id)
-  const { status, table } = state
+function TablePaused({ id, named }: { id: string; named: boolean }) {
+  const { status, table } = useTable(id)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  /** The pause and names the GM asked to see: another who presses since stays unsaid. */
-  const [shown, setShown] = useState<string | null>(null)
+  const [error, setError] = useState<string>()
   /** The pause taken down from here, before this screen hears that it is. */
   const [lifted, setLifted] = useState(0)
   const press = useSyncExternalStore(subscribeSaid, () => said.get(id) ?? null)
@@ -187,24 +154,20 @@ export function StopNotice({ id, named = false }: { id: string; named?: boolean 
   }, [status, stop, press, id])
   // Until this screen hears of the pause (it may be reconnecting, or nothing
   // took it), whoever pressed it still reads what came of it.
-  if (over(state)) return null
   if (!stop)
     return press && (press.at === null || press.at > (table?.stopOver ?? 0)) ? (
-      <section className="stop-notice" role="alert" aria-label="Stop sign">
+      <section className="stop-notice stop-said" role="alert" aria-label="Stop sign">
         <p>{press.text}</p>
-        <p className="stop-notice-acts">
-          <Button native size="sm">
-            <button type="button" className="mini" onClick={() => say(id, null)}>
-              OK
-            </button>
-          </Button>
-        </p>
+        <Button native size="sm">
+          <button type="button" className="mini" onClick={() => say(id, null)}>
+            OK
+          </button>
+        </Button>
       </section>
     ) : null
-  const names = `${stop.at} ${stop.by}`
   const lift = () => {
     setBusy(true)
-    setError(null)
+    setError(undefined)
     send(id, stop.at)
       .then(() => {
         setLifted(stop.at)
@@ -214,39 +177,17 @@ export function StopNotice({ id, named = false }: { id: string; named?: boolean 
       .finally(() => setBusy(false))
   }
   return (
-    <section className="stop-notice" role="alert" aria-label="Stop sign">
-      <p>
-        <b>Stop sign: {named && table?.name ? `${table.name} is` : 'the game is'} paused.</b> Step
-        out of character and check in with each other. Nobody needs to say why.
-      </p>
-      {stop.by !== undefined && shown === names && (
-        <p>{stop.by} pressed it. Only you can see this: check in with them privately.</p>
-      )}
+    <StopNotice
+      className="stop-notice"
+      game={named ? table?.name || undefined : undefined}
+      by={stop.by}
+      mayLift={stop.mayLift}
+      busy={busy}
+      error={error}
+      onStResume={lift}
+    >
       {press && (press.at === null || press.at === stop.at) && <p>{press.text}</p>}
-      {error && <p>{error}</p>}
-      {(stop.mayLift || stop.by !== undefined) && (
-        <p className="stop-notice-acts">
-          {stop.mayLift && (
-            <Button native size="sm">
-              <button type="button" className="mini" disabled={busy} onClick={lift}>
-                Resume play
-              </button>
-            </Button>
-          )}
-          {stop.by !== undefined && (
-            <Button native size="sm">
-              <button
-                type="button"
-                className="mini"
-                onClick={() => setShown(shown === names ? null : names)}
-              >
-                {shown === names ? 'Hide who pressed it' : 'Show me who pressed it'}
-              </button>
-            </Button>
-          )}
-        </p>
-      )}
-    </section>
+    </StopNotice>
   )
 }
 

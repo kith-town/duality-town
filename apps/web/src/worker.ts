@@ -24,7 +24,9 @@ import {
   type RenamedInput,
   type Seated,
   type SeatedInput,
-  type ShownInput
+  type ShownInput,
+  type StoppedAnswer,
+  type StoppedInput
 } from 'kithtown/kith/worker'
 import { ERROR_REPORT_PATH, handleErrorReport } from 'kithtown/worker/errors'
 import type { FeedbackRefusal } from 'kithtown/worker/feedback'
@@ -51,6 +53,7 @@ import {
   seated,
   siteAccount
 } from './server/kithSite'
+import { linked, stopped } from './server/stop'
 import { backUpTables } from './server/table/backup'
 import { dumpTable, tableRooms } from './server/table/rooms'
 import { socketTableId, tableSocket } from './server/tables'
@@ -128,6 +131,18 @@ export class KithSite
   async renamed(input: RenamedInput): Promise<{ ok: true }> {
     if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
     return renamed(d1Sql(this.env.SHARED), tableRooms, input)
+  }
+
+  /** Whether a Kith campaign is played here: asked before Kith says who pressed a stop sign. */
+  async linked(input: { kithCampaignId: string }): Promise<boolean> {
+    if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
+    return linked(d1Sql(this.env.SHARED), input)
+  }
+
+  /** A Kith campaign's stop sign, up or down, on what is linked to it here (`server/stop.ts`). */
+  async stopped(input: StoppedInput): Promise<StoppedAnswer> {
+    if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
+    return stopped(d1Sql(this.env.SHARED), tableRooms, input)
   }
 }
 

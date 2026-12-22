@@ -31,11 +31,14 @@ its own seats.
   last recap, with a "Powered by Kith.town" link. A player with a seat at the Kith table answers
   that session through it (`PUT /api/tables/<id>/kith/answer/`), which Kith keeps as their own
   answer.
-- **The stop sign.** The table's own, on Kith or not (`src/server/stop.ts`, `src/table/stop.tsx`):
-  anyone at the table presses it on any screen of the campaign or their own sheet, and every open
-  screen shows the pause until whoever pressed it, or the GM, resumes play. Kith posts it in Discord
-  for a linked table; this site's bot does where Kith did not. The table never learns who pressed
-  it; the GM does.
+- **The stop sign.** Kith.town runs it for every site, through the kit (`kithtown/kith/worker`,
+  `kithtown/ui/stop-sign`): the red button at the lower left of every page of the campaign and of
+  each character in it (`src/table/stop.tsx`). A press here is sent to Kith (`src/server/stop.ts`),
+  which posts it in Discord, tells the GM, and tells each site the campaign is on
+  (`KithSite.linked`, then `KithSite.stopped`); a press on Kith, or on another site, comes up here
+  the same way. The room keeps a copy, so every open screen shows the pause at once, and it still
+  works for an unlinked table or with Kith away, when this site's bot posts it. Whoever pressed it,
+  or the GM, resumes play, on any of them. Only the GM learns who pressed it.
 - **The channel.** When the GM reads or links a Kith table they run and Kith names its Discord
   channel (`ManagedTable.channel`), that channel is bound to the live table's campaign, the same
   `discord_channels` row `/duality bind` writes, so rolls there give the campaign Fear with no

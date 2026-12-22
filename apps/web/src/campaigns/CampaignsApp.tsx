@@ -24,7 +24,7 @@ import { Dashboard } from './Dashboard'
 import EncounterView from './EncounterView'
 import HomebrewView from './HomebrewView'
 import { JoinView } from './JoinView'
-import { CampaignStopSign, GmSync, JoinedTables } from './LiveTable'
+import { GmSync, JoinedTables } from './LiveTable'
 import { FearTrack, Head } from './parts'
 import { partyTier, resolve } from './party'
 import RulesView from './RulesView'
@@ -114,7 +114,6 @@ function Views() {
           <p>
             <a href={href.campaign(c.id)}>Back to {c.name || 'the campaign'}</a>
           </p>
-          <CampaignStopSign c={c} />
         </div>
       </>
     )

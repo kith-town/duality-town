@@ -76,9 +76,13 @@ function world(kith?: KithBinding) {
     assign: async (a, c) => logic(id).assign(a, c),
     addFear: async f => logic(id).addFear(f),
     characterOf: async a => logic(id).characterOf(a),
-    stop: async p => logic(id).stop(p, 1),
-    stopTold: async t => logic(id).stopTold(t, 1),
-    liftStop: async (a, at) => logic(id).liftStop(a, at, 1),
+    stop: async p => logic(id).stop(p, 'press', 1),
+    stopTaken: async (press, kithId) => logic(id).stopTaken(press, kithId),
+    stopTurn: async at => logic(id).stopTurn(at, 1),
+    stopPosted: async (at, how) => logic(id).stopPosted(at, how),
+    stopTold: async (at, how) => logic(id).stopTold(at, how),
+    liftStop: async (a, at) => logic(id).liftStop(a, at),
+    hearStop: async told => logic(id).hearStop(told, 1),
     ensure: async (init, players) => {
       const l = logic(id)
       if (l.isOpen()) return

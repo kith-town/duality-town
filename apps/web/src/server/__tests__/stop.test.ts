@@ -4,7 +4,7 @@ import { fakeKith } from 'kithtown/client/testing'
 import type { StopPressed } from '../../table/protocol'
 import { stopSaid } from '../../table/stop'
 import type { Identity } from '../auth/index'
-import { STOP_FAILED } from '../stop'
+import { linked, STOP_FAILED, stopped } from '../stop'
 import { TableLogic } from '../table/room'
 import { handleTables, type TableInfo, type TableRooms } from '../tables'
 import { roomSql, testSql } from './db'
@@ -40,10 +40,12 @@ async function world() {
   const now = {
     at: 10 * MINUTE,
     roomUp: true,
+    turns: true,
     bound: true,
     bot: 'up' as 'up' | 'refused' | 'silent',
     stopBody: null as object | null
   }
+  let presses = 0
   const posts: { path: string; channelId: string }[] = []
   const rooms: TableRooms = () =>
     new Proxy({} as ReturnType<TableRooms>, {
@@ -54,12 +56,21 @@ async function world() {
         if (name === 'seat')
           return async (p: Parameters<TableLogic['seat']>[0]) => room.seat(p, now.at)
         if (name === 'stop')
-          return async (p: Parameters<TableLogic['stop']>[0]) => room.stop(p, now.at)
+          return async (p: Parameters<TableLogic['stop']>[0]) =>
+            room.stop(p, `here-${++presses}`, now.at)
+        if (name === 'stopTaken')
+          return async (id: string, kithId: string) => room.stopTaken(id, kithId)
+        if (name === 'stopTurn')
+          return async (at: number) =>
+            now.turns ? room.stopTurn(at, now.at) : Promise.reject(new Error('room down'))
         if (name === 'stopTold')
-          return async (told: Parameters<TableLogic['stopTold']>[0]) => room.stopTold(told, now.at)
+          return async (...how: Parameters<TableLogic['stopTold']>) => room.stopTold(...how)
+        if (name === 'stopPosted')
+          return async (...how: Parameters<TableLogic['stopPosted']>) => room.stopPosted(...how)
+        if (name === 'hearStop')
+          return async (told: Parameters<TableLogic['hearStop']>[0]) => room.hearStop(told, now.at)
         if (name === 'unseat') return async (a: string) => room.unseat(a)
-        if (name === 'liftStop')
-          return async (a: string, at: number) => room.liftStop(a, at, now.at)
+        if (name === 'liftStop') return async (a: string, at: number) => room.liftStop(a, at)
         return async () => undefined
       }
     })
@@ -121,7 +132,21 @@ async function world() {
     posts.length = 0
   }
   const seen = (as: Identity) => room.snapshot(as.accountId, new Set())?.stop
-  return { call, t, kith, room, now, posts, press, bind, link, seen, sql }
+  /** Kith.town's word of what is up there: each press by whom, and the GM its name is for. */
+  const hear = (rev: number, up: { id: string; by: Identity; gm: Identity | null }[]) => {
+    const person = (p: Identity) => ({ discordId: p.discordId })
+    return stopped(sql, rooms, {
+      kithCampaignId: 'c1',
+      rev,
+      up: up.map(({ id, by, gm }) => ({
+        id,
+        person: person(by),
+        name: by.name,
+        gm: gm && person(gm)
+      }))
+    })
+  }
+  return { call, t, kith, room, now, posts, press, bind, link, seen, sql, hear }
 }
 
 describe('the stop sign at a table', () => {
@@ -191,20 +216,19 @@ describe('the stop sign at a table', () => {
       countdowns: []
     })
     table.seat({ accountId: 'rae', name: 'Rae' }, 0)
-    const pressed = table.stop({ accountId: 'rae', name: 'Rae' }, 1)
-    const told = { pause: pressed.at ?? 0, kith: { id: null } }
-    table.stopTold(told, 2)
+    table.stop({ accountId: 'rae', name: 'Rae' }, 'p1', 1)
+    table.stopTaken('p1', 'k1')
     expect(kept()).toContain('rae')
     table.unseat('rae')
     expect(kept()).not.toContain('rae')
-    table.stopTold(told, 3)
+    table.stopTaken('p1', 'k1')
     expect(kept()).not.toContain('rae')
     table.wipe()
-    table.stopTold(told, 4)
+    table.stopTaken('p1', 'k1')
     expect(kept()).not.toContain('rae')
   })
 
-  it('keeps a newer pause’s word when an older one’s comes in late', () => {
+  it('keeps a newer pause’s post when an older one’s answer comes in late', () => {
     const table = new TableLogic(roomSql())
     table.open({
       id: 't',
@@ -214,18 +238,63 @@ describe('the stop sign at a table', () => {
       countdowns: []
     })
     const gm = { accountId: 'gm', name: 'Morgan' }
-    const first = table.stop(gm, 1).at ?? 0
-    table.liftStop('gm', first, 2)
-    const second = table.stop(gm, 3).at ?? 0
-    table.stopTold({ pause: second, byKith: 'sent' }, 4)
-    table.stopTold({ pause: first, byBot: 'no', byKith: 'unsure' }, 5)
-    expect(table.stop(gm, 6)).toEqual({ at: second, post: 'sent' })
+    const first = table.stop(gm, 'p1', 1)?.at ?? 0
+    expect(table.stopTurn(first, 1)).toBe('go')
+    table.liftStop('gm', first)
+    const second = table.stop(gm, 'p2', 2 * MINUTE)?.at ?? 0
+    expect(table.stopTurn(second, 2 * MINUTE)).toBe('go')
+    // Never confirmed by Discord, it is tried again, once a minute.
+    table.stopPosted(second, 'unsure')
+    expect(table.stopTurn(second, 2 * MINUTE + 1)).toBe('unsure')
+    expect(table.stopTurn(second, 3 * MINUTE)).toBe('go')
+    table.stopPosted(second, 'sent')
+    table.stopPosted(first, 'no')
+    expect(table.stopTurn(second, 2 * MINUTE)).toBe('sent')
+    table.liftStop('gm', second)
+    // Kith.town's own post of one pause never holds the bot from the next.
+    const third = table.stop(gm, 'p3', 9 * MINUTE)?.at ?? 0
+    table.stopTold(third, 'unsure')
+    expect(table.stopTurn(third, 9 * MINUTE)).toBe('unsure')
+    table.stopTold(third, 'sent')
+    table.stopTold(third, 'unsure')
+    expect(table.stopTurn(third, 9 * MINUTE)).toBe('sent')
+    table.liftStop('gm', third)
+    const fourth = table.stop(gm, 'p4', 9 * MINUTE + 1)?.at ?? 0
+    expect(table.stopTurn(fourth, 9 * MINUTE + 1)).toBe('go')
+  })
+
+  it.each([false, true])('stays up for a room that kept it the older way (shared: %p)', shared => {
+    const sql = roomSql()
+    const table = new TableLogic(sql)
+    table.open({
+      id: 't',
+      gm: { accountId: 'gm', name: 'Morgan' },
+      name: 'V',
+      fear: 0,
+      countdowns: []
+    })
+    table.seat({ accountId: 'rae', name: 'Rae' }, 0)
+    sql.exec(
+      'insert into meta (key, value) values (?, ?)',
+      'stop',
+      JSON.stringify({ at: 5, by: [{ accountId: 'rae', name: 'Rae' }], shared })
+    )
+    expect(table.snapshot('gm', new Set())?.stop).toEqual({
+      at: 5,
+      mine: false,
+      mayLift: true,
+      by: 'Rae'
+    })
+    if (shared) expect(table.liftStop('rae', 5)).toBeNull()
+    // Shared with somebody who has left since, it is the GM's to take down.
+    expect(table.liftStop(shared ? 'gm' : 'rae', 5)?.length).toBe(shared ? 2 : 1)
+    expect(table.snapshot('gm', new Set())?.stop).toBeNull()
   })
 
   it('is left out of the nightly backup, name and all', async () => {
     const { room, press } = await world()
     await press(RAE)
-    const { meta } = room.dump(0).tables
+    const { meta } = room.dump().tables
     expect(meta?.map(row => row.key)).toContain('gm')
     expect(JSON.stringify(meta)).not.toContain('rae')
   })
@@ -263,6 +332,24 @@ describe('the stop sign in Discord', () => {
     expect(posts).toEqual([])
   })
 
+  it('is posted by the bot even when the room gives it no turn', async () => {
+    const { bind, press, posts, now } = await world()
+    bind()
+    now.turns = false
+    expect((await press(RAE)).body.stop).toMatchObject({ posted: true })
+    expect(posts).toHaveLength(1)
+  })
+
+  it('is posted once a pause, whichever of the two posted it', async () => {
+    const { link, bind, press, posts, kith } = await world()
+    bind()
+    await link()
+    await press(RAE)
+    kith.state.up = false
+    expect((await press(KIT)).body.stop).toMatchObject({ posted: true })
+    expect(posts).toEqual([])
+  })
+
   it('tries the bot again at once after a post that failed', async () => {
     const { bind, press, posts, now } = await world()
     bind()
@@ -292,57 +379,13 @@ describe('the stop sign in Discord', () => {
     expect(posts).toHaveLength(1)
   })
 
-  it('knows an earlier press of Kith.town’s after somebody else’s', async () => {
-    const { call, t, link, press, posts, now, kith, seen } = await world()
-    await link()
-    kith.state.seated.add(KIT.discordId)
-    const pressed = async (as: Identity, id: string) => {
-      now.stopBody = { id, posted: true, unconfirmed: false, postGaveUp: false }
-      await press(as)
-      await call(GM, 'DELETE', `${t.id}/stop/?at=${seen(GM)?.at}`)
-    }
-    await pressed(RAE, 'p1')
-    await pressed(KIT, 'p2')
-    expect(posts).toEqual([])
-    await pressed(RAE, 'p1')
-    expect(posts).toHaveLength(1)
-  })
-
-  it('tells Discord once of a pause a second person joins', async () => {
-    const { call, t, link, bind, press, posts, now, kith, seen } = await world()
-    await link()
-    bind()
-    kith.state.seated.add(KIT.discordId)
-    now.stopBody = { id: 'p1', posted: true, unconfirmed: false, postGaveUp: false }
-    await press(RAE)
-    await call(GM, 'DELETE', `${t.id}/stop/?at=${seen(GM)?.at}`)
-    now.stopBody = { id: 'p2', posted: true, unconfirmed: false, postGaveUp: false }
-    await press(KIT)
-    now.stopBody = { id: 'p1', posted: true, unconfirmed: false, postGaveUp: false }
-    expect((await press(RAE)).body.stop).toMatchObject({ posted: true })
-    expect(posts).toEqual([])
-  })
-
-  it('goes through the bot for a second pause Kith.town takes for the first', async () => {
-    const { call, t, link, press, posts } = await world()
-    await link()
-    await press(RAE)
-    // Still up: the first post stands for this press too.
-    expect((await press(RAE)).body.stop).toMatchObject({ posted: true })
-    expect(posts).toEqual([])
-    await call(RAE, 'DELETE', `${t.id}/stop/?at=${10 * MINUTE}`)
-    expect((await press(RAE)).body.stop).toMatchObject({ posted: true })
-    expect(posts).toHaveLength(1)
-  })
-
   it('leaves it to Kith.town while it keeps trying, unless it has no channel to try', async () => {
-    const { link, press, posts, kith, now } = await world()
+    const { link, press, posts, now } = await world()
     await link()
-    now.stopBody = { id: 'p1', posted: false, unconfirmed: false, postGaveUp: false }
+    now.stopBody = { id: 'p1', channel: true, posted: false, unconfirmed: false, postGaveUp: false }
     expect((await press(RAE)).body.stop).toMatchObject({ posted: false, trying: true })
     expect(posts).toEqual([])
-    kith.state.channel = false
-    now.stopBody = { ...now.stopBody, id: 'p2' }
+    now.stopBody = { ...now.stopBody, id: 'p2', channel: false }
     expect((await press(RAE)).body.stop).toMatchObject({ posted: true, trying: false })
     expect(posts).toHaveLength(1)
   })
@@ -359,54 +402,6 @@ describe('the stop sign in Discord', () => {
     other.bind()
     expect((await other.press(RAE)).body.stop).toMatchObject({ posted: true })
     expect(other.posts).toEqual([{ path: '/relay/post-stop', channelId: '77' }])
-    other.kith.state.seated.add(KIT.discordId)
-    // Kith.town told its group's channel, but this table's own refused: neither yes nor no.
-    other.now.at += 3 * MINUTE
-    await other.call(GM, 'DELETE', `${other.t.id}/stop/?at=${other.seen(GM)?.at}`)
-    other.now.bot = 'refused'
-    expect((await other.press(KIT)).body.stop).toMatchObject({ posted: false, unconfirmed: true })
-  })
-
-  it('knows a press cut off on its way when Kith.town answers the next pause with it', async () => {
-    const { call, t, link, press, posts, now, kith, seen } = await world()
-    await link()
-    kith.state.up = false
-    now.bot = 'refused'
-    await press(RAE)
-    await call(RAE, 'DELETE', `${t.id}/stop/?at=${seen(RAE)?.at}`)
-    kith.state.up = true
-    now.bot = 'up'
-    posts.length = 0
-    expect((await press(RAE)).body.stop).toMatchObject({ posted: true })
-    expect(posts).toHaveLength(1)
-  })
-
-  it('counts nothing Kith.town never got as an earlier press', async () => {
-    const { call, t, link, press, posts, now, seen } = await world()
-    await link()
-    now.bound = false
-    expect((await press(RAE)).body.stop).toMatchObject({ posted: true })
-    expect(posts).toHaveLength(1)
-    await call(RAE, 'DELETE', `${t.id}/stop/?at=${seen(RAE)?.at}`)
-    now.bound = true
-    expect((await press(RAE)).body.stop).toMatchObject({ posted: true })
-    expect(posts).toHaveLength(1)
-  })
-
-  it('goes on knowing it, however often the next pause is pressed', async () => {
-    const { call, t, link, press, posts, now, kith, seen } = await world()
-    await link()
-    kith.state.up = false
-    await press(RAE)
-    await call(RAE, 'DELETE', `${t.id}/stop/?at=${seen(RAE)?.at}`)
-    kith.state.up = true
-    now.at += MINUTE / 3
-    expect((await press(RAE)).body.stop).toMatchObject({ posted: false })
-    expect((await press(RAE)).body.stop).toMatchObject({ posted: false })
-    expect(posts).toHaveLength(1)
-    now.at += MINUTE
-    expect((await press(RAE)).body.stop).toMatchObject({ posted: true })
-    expect(posts).toHaveLength(2)
   })
 
   it('goes through this site’s bot when Kith.town can’t be reached', async () => {
@@ -432,6 +427,69 @@ describe('the stop sign in Discord', () => {
     const none = await press(RAE)
     expect(none.status).toBe(503)
     expect(none.body.errorMessage).toBe(STOP_FAILED)
+  })
+})
+
+describe('the stop sign on Kith.town', () => {
+  it('is told there of each press, and of its lift', async () => {
+    const { call, t, link, press, kith, seen } = await world()
+    await link()
+    await press(RAE)
+    expect([...kith.state.stopsUp]).toEqual([['here-1', RAE.discordId]])
+    await call(RAE, 'DELETE', `${t.id}/stop/?at=${seen(RAE)?.at}`)
+    expect(kith.state.stopsUp.size).toBe(0)
+  })
+
+  it('goes up on every screen here when it is pressed there, naming nobody but to the GM told', async () => {
+    const { link, hear, seen } = await world()
+    await link()
+    expect(await hear(1, [{ id: 'k1', by: RAE, gm: GM }])).toEqual({ ok: true, lifted: [] })
+    expect(seen(GM)).toMatchObject({ by: 'rae', mayLift: true })
+    expect(seen(RAE)).toMatchObject({ mine: true, mayLift: true })
+    expect(seen(KIT)).toEqual({ at: 10 * MINUTE, mine: false, mayLift: false })
+    // Pressed under another GM: this one isn't told whose it was.
+    await hear(2, [{ id: 'k2', by: KIT, gm: LEE }])
+    expect(seen(GM)).not.toHaveProperty('by')
+  })
+
+  it('comes down here when it does there', async () => {
+    const { link, press, hear, seen } = await world()
+    await link()
+    await press(RAE)
+    await hear(1, [])
+    expect(seen(GM)).toBeNull()
+  })
+
+  it('stays up through a word of Kith.town’s that never had the press', async () => {
+    const { link, press, hear, kith, seen } = await world()
+    await link()
+    kith.state.up = false
+    await press(RAE)
+    await hear(1, [])
+    expect(seen(GM)).not.toBeNull()
+  })
+
+  it('tells Kith.town of a lift it missed', async () => {
+    const { call, t, link, press, hear, kith, seen } = await world()
+    await link()
+    await press(RAE)
+    kith.state.up = false
+    await call(GM, 'DELETE', `${t.id}/stop/?at=${seen(GM)?.at}`)
+    expect(await hear(1, [{ id: 'here-1', by: RAE, gm: GM }])).toEqual({
+      ok: true,
+      lifted: ['here-1']
+    })
+    expect(seen(GM)).toBeNull()
+  })
+
+  it('says which campaigns are played here, and refuses what is no stop sign', async () => {
+    const { link, sql, hear } = await world()
+    expect(await linked(sql, { kithCampaignId: 'c1' })).toBe(false)
+    await link()
+    expect(await linked(sql, { kithCampaignId: 'c1' })).toBe(true)
+    expect(await linked(sql, { kithCampaignId: 'c2' })).toBe(false)
+    expect(await linked(sql, null)).toBe(false)
+    expect(hear(Number.NaN, [])).rejects.toThrow('not a stop sign')
   })
 })
 

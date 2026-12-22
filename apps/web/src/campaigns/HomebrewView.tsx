@@ -16,7 +16,6 @@ import {
   type HomebrewKind,
   usedIn
 } from './homebrew'
-import { CampaignStopSign } from './LiveTable'
 import { AdversaryCard, EnvironmentCard, Head } from './parts'
 import { addHomebrew, deleteHomebrew, href, updateCampaign } from './store'
 
@@ -199,7 +198,6 @@ export default function HomebrewView({
             Homebrew {adv ? 'adversary' : 'environment'} · {c.name || 'Untitled campaign'}
           </span>
         </div>
-        <CampaignStopSign c={c} />
         <Delete
           used={used}
           onDelete={() => {

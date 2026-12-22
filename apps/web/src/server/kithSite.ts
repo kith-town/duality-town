@@ -104,7 +104,7 @@ async function accountOf(
  * as sign-in would land (`kithNamesHere`). One person may hold two: one tied to Kith
  * from before they had Discord, and one Discord signed in to here.
  */
-async function accountsHere(
+export async function accountsHere(
   sql: Sql,
   names: readonly string[],
   now: number = Date.now(),
