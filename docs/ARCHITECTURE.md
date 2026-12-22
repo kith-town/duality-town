@@ -245,6 +245,9 @@ Only the layout follows the paper sheet: its art, frames and trade dress are Pro
   table a live table is linked to ([ADR-006](adr/006-kith-managed-tables.md)). Unbound, none shows.
 - **`SHARED` is the D1 database `dh-shared`**: `accounts`, `sessions`, `characters`,
   `character_shares` (`apps/web/migrations/*.sql`, applied by the deploy before the Worker ships).
+  Triggers keep each character's and campaign's last ten overwritten versions in `saved_versions`,
+  at most one every ten minutes (one a minute when a save made it much shorter), for putting lost
+  work back by hand ([ops/undo.md](ops/undo.md)).
 - **`PORTRAITS` is the R2 bucket `dh-portraits`**: character artwork, one file per upload under a
   fresh UUID key, served back with a year's cache. A file is deleted when its account lets go of
   it: a save that replaces the picture, a deleted character, a deleted account. One that another

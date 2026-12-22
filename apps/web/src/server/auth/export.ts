@@ -35,68 +35,83 @@ export async function exportSavedRows(
   who: { accountId: string; discordId: string }
 ): Promise<Record<string, unknown>> {
   const { accountId, discordId } = who
-  const [characters, campaigns, shared, tables, seats, channels, feedback, offKith, hidden, asks] =
-    await Promise.all([
-      sql.all<Saved>(
-        'select id, body, updated_at, deleted_at from characters where account_id = ? order by id',
-        accountId
-      ),
-      sql.all<Saved>(
-        'select id, body, updated_at, deleted_at from campaigns where account_id = ? order by id',
-        accountId
-      ),
-      sql.all<{ character_id: string; created_at: number }>(
-        'select character_id, created_at from character_shares where account_id = ? order by character_id',
-        accountId
-      ),
-      sql.all<{
-        id: string
-        campaign_id: string
-        name: string
-        gm_name: string
-        created_at: number
-        kith_campaign_id: string | null
-      }>(
-        'select id, campaign_id, name, gm_name, created_at, kith_campaign_id from live_tables where owner_id = ? order by id',
-        accountId
-      ),
-      sql.all<{ table_id: string; joined_at: number; pending_character: string | null }>(
-        'select table_id, joined_at, pending_character from table_seats where account_id = ? order by table_id',
-        accountId
-      ),
-      sql.all<{
-        channel_id: string
-        guild_id: string | null
-        campaign_id: string
-        created_at: number
-      }>(
-        'select channel_id, guild_id, campaign_id, created_at from discord_channels where account_id = ? order by channel_id',
-        accountId
-      ),
-      sql.all<{
-        kind: string
-        text: string | null
-        page: string | null
-        created_at: number
-        issue: number | null
-      }>(
-        'select kind, text, page, created_at, issue from feedback where sender in (?, ?) order by created_at',
-        discordId,
-        accountId
-      ),
-      sql.all<{ campaign_id: string; kith_campaign_id: string | null; off_at: number }>(
-        'select campaign_id, kith_campaign_id, off_at from kith_off where account_id = ? order by campaign_id',
-        accountId
-      ),
-      sql.all<{ campaign_id: string; hidden_at: number }>(
-        'select campaign_id, hidden_at from kith_hidden where account_id = ? order by campaign_id',
-        accountId
-      ),
-      sql.all<{ table_id: string; kith_campaign_id: string; answered_at: number }>(
-        'select table_id, kith_campaign_id, answered_at from kith_seat_asks where account_id = ? order by table_id, kith_campaign_id',
-        accountId
-      )
-    ])
+  const [
+    characters,
+    campaigns,
+    shared,
+    tables,
+    seats,
+    channels,
+    feedback,
+    offKith,
+    hidden,
+    asks,
+    versions
+  ] = await Promise.all([
+    sql.all<Saved>(
+      'select id, body, updated_at, deleted_at from characters where account_id = ? order by id',
+      accountId
+    ),
+    sql.all<Saved>(
+      'select id, body, updated_at, deleted_at from campaigns where account_id = ? order by id',
+      accountId
+    ),
+    sql.all<{ character_id: string; created_at: number }>(
+      'select character_id, created_at from character_shares where account_id = ? order by character_id',
+      accountId
+    ),
+    sql.all<{
+      id: string
+      campaign_id: string
+      name: string
+      gm_name: string
+      created_at: number
+      kith_campaign_id: string | null
+    }>(
+      'select id, campaign_id, name, gm_name, created_at, kith_campaign_id from live_tables where owner_id = ? order by id',
+      accountId
+    ),
+    sql.all<{ table_id: string; joined_at: number; pending_character: string | null }>(
+      'select table_id, joined_at, pending_character from table_seats where account_id = ? order by table_id',
+      accountId
+    ),
+    sql.all<{
+      channel_id: string
+      guild_id: string | null
+      campaign_id: string
+      created_at: number
+    }>(
+      'select channel_id, guild_id, campaign_id, created_at from discord_channels where account_id = ? order by channel_id',
+      accountId
+    ),
+    sql.all<{
+      kind: string
+      text: string | null
+      page: string | null
+      created_at: number
+      issue: number | null
+    }>(
+      'select kind, text, page, created_at, issue from feedback where sender in (?, ?) order by created_at',
+      discordId,
+      accountId
+    ),
+    sql.all<{ campaign_id: string; kith_campaign_id: string | null; off_at: number }>(
+      'select campaign_id, kith_campaign_id, off_at from kith_off where account_id = ? order by campaign_id',
+      accountId
+    ),
+    sql.all<{ campaign_id: string; hidden_at: number }>(
+      'select campaign_id, hidden_at from kith_hidden where account_id = ? order by campaign_id',
+      accountId
+    ),
+    sql.all<{ table_id: string; kith_campaign_id: string; answered_at: number }>(
+      'select table_id, kith_campaign_id, answered_at from kith_seat_asks where account_id = ? order by table_id, kith_campaign_id',
+      accountId
+    ),
+    sql.all<Omit<Saved, 'deleted_at'> & { kind: string; kept_at: number }>(
+      'select kind, item_id as id, body, updated_at, kept_at from saved_versions where account_id = ? order by seq',
+      accountId
+    )
+  ])
   return {
     characters: characters.map(savedOf),
     campaigns: campaigns.map(savedOf),
@@ -133,6 +148,11 @@ export async function exportSavedRows(
       tableId: a.table_id,
       kithCampaignId: a.kith_campaign_id,
       answeredAt: a.answered_at
+    })),
+    overwrittenVersions: versions.map(v => ({
+      kind: v.kind,
+      ...savedOf({ ...v, deleted_at: null }),
+      overwrittenAt: v.kept_at
     })),
     feedback: feedback.map(f => ({
       kind: f.kind,

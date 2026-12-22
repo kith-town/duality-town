@@ -47,7 +47,25 @@ The restore prints the bookmark of the moment before it: **write it down**.
 `restore dh-shared --bookmark=<it>` undoes the restore. The export holds everyone's private data:
 delete it and the list of accounts when done.
 
-For **one person's** character or campaign, rewind, copy their row out
+For **one person's** character or campaign, look first at its kept versions, which need no rewind:
+`saved_versions` holds up to ten overwritten ones each, taken at most every ten minutes, or every
+minute when a save made it much shorter (`migrations/0016_saved_versions.sql`). Deleting the
+character or campaign deletes them. Find the one to put back, and check it with its owner:
+
+```bash
+prod d1 execute dh-shared --remote --command "select seq, datetime(kept_at / 1000, 'unixepoch') as overwritten, length(body) as size from saved_versions where account_id = '<account>' and kind = 'character' and item_id = '<id>' order by seq desc"
+```
+
+Save the `body` you replace first: it may not be kept in its turn. Then write the version back. It
+keeps today's artwork (an old picture's file is gone), the campaign it plays in and whether the
+sheet is private, and it is stamped later than the copy it replaces, so every device takes it. A `seq` that isn't this
+character's is refused. For a campaign, use `campaigns` and `kind = 'campaign'`.
+
+```bash
+prod d1 execute dh-shared --remote --command "update characters as c set updated_at = max(unixepoch() * 1000, c.updated_at + 1), body = (select json_patch(json_remove(v.body, '$.portrait', '$.campaign'), json_object('updatedAt', max(unixepoch() * 1000, c.updated_at + 1), 'private', json(c.body -> '$.private'), 'portrait', json(c.body -> '$.portrait'), 'campaign', json(c.body -> '$.campaign'))) from saved_versions v where v.seq = <seq> and v.account_id = c.account_id and v.kind = 'character' and v.item_id = c.id) where c.account_id = '<account>' and c.id = '<id>' and c.deleted_at is null"
+```
+
+When it has none that helps, rewind, copy their row out
 (`prod d1 execute dh-shared --remote --command "select …"`), go forward again with the bookmark,
 then write the row back with `deleted_at` null and an `updated_at` of now, in the row and in its
 `body`. What others save between the two restores is lost, so do it at a quiet hour.
