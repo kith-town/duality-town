@@ -100,7 +100,8 @@ function authOf(deps: AuthDeps): Auth {
     failedMark: SIGN_IN_FAILED,
     // A first sign-in takes over the account made ahead under its Discord
     // username, so the characters and seats saved for that player wait for them.
-    claimWaiting: true,
+    // Staging has no Discord client, so it can't ask Discord for the username.
+    claimWaiting: Boolean(deps.discord),
     // Sign in with Kith: Kith is the central account, and this site signs in
     // through it, tying each account to Kith's (`migrations/0010`). A Discord
     // id this site has never seen signs in with Discord once more instead (only

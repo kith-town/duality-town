@@ -30,6 +30,8 @@ export type Env = {
   SITE?: BotStore
   /** The bot token, a secret: the relay posts with it (`./relay.ts`), and bind asks whether it can. Unset, nothing posts. */
   DISCORD_TOKEN?: string
+  /** Staging only, a secret: the Staging channel's webhook, where every post goes instead (`./relay.ts`). */
+  DISCORD_WEBHOOK_URL?: string
 }
 
 /** One log line per interaction, so usage can be counted per command; never who. */

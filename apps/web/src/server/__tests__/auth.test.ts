@@ -404,6 +404,27 @@ describe('Sign in with Kith', () => {
     }
   })
 
+  it('signs a first visitor in where no Discord application is set up (staging)', async () => {
+    const d = deps({ discord: undefined })
+    const start = await answer(get(`${AUTH_PATHS.handOff}?from=kith&sign-in=1&to=%2Fbuild%2F`), d)
+    const state = new URL(start.headers.get('location') ?? '').searchParams.get('state')
+    // Kith names a Discord id but no username, which only Discord could give.
+    const kith = globalThis.fetch as unknown as { mockImplementation: (f: unknown) => void }
+    kith.mockImplementation(async () =>
+      Response.json({ account: crypto.randomUUID(), discordId: '80351110224678912', name: 'Rae' })
+    )
+    const back = await answer(
+      get(
+        `${AUTH_PATHS.handOff}?from=kith&sign-in=here&state=${state}&code=${'a'.repeat(64)}`,
+        cookies(start)[0]
+      ),
+      d
+    )
+    expect(back.headers.get('location')).toBe('/build/')
+    const session = cookies(back).find(c => c.startsWith('dt_session=')) ?? ''
+    expect((await identityOf(get('/', session), d.sql))?.name).toBe('Rae')
+  })
+
   it('gives no passes: Kith is the only site that does', async () => {
     const res = await answer(
       new Request(

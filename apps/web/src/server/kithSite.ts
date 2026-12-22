@@ -35,14 +35,13 @@ import {
 } from 'kithtown/kith/worker'
 import { accountForPerson, accountIdOfPerson, refreshProfile } from 'kithtown/worker/auth'
 import { newCampaign, uid } from '../campaigns/campaign'
+import { SITE_ORIGIN } from '../lib/site'
 import { MAX_NAME } from '../table/protocol'
 import { HAND_OFF } from './auth'
 import { MAX_CAMPAIGNS } from './campaigns'
 import type { Sql } from './db'
 import { keepSeatAnswer, tableFor } from './kithTable'
 import { MAX_SEATS, MAX_TABLES, randomToken, type TableRooms, tableId, wake } from './tables'
-
-export const SITE_ORIGIN = 'https://duality.town'
 
 export type { ProvisionInput, SeatInput, SiteAccount }
 export { ProvisionRefusal }
@@ -339,7 +338,7 @@ export async function adopt(sql: Sql, raw: unknown): Promise<Provisioned> {
 }
 
 /** Where a player downloads or deletes their account here (`pages/account.astro`). */
-export const ACCOUNT_PAGE = 'https://duality.town/account/'
+export const ACCOUNT_PAGE: string = `${SITE_ORIGIN}/account/`
 
 /**
  * Whether the person Kith names (`discordId`, then its `aliases`) signs in to

@@ -24,8 +24,28 @@ private, so it holds its own `OP_SERVICE_ACCOUNT_TOKEN` secret and
 Workers Builds must stay disconnected (Worker > Settings > Builds > Disconnect, on both
 Workers), or a push would deploy twice, once without waiting for CI.
 
-Previews are off. Turning them on needs a Preview database first, like
-salvageunion.io's `su-shared-preview`.
+There are no Previews: staging is where a change is tried.
+
+## Staging
+
+https://staging.duality.town is `env.staging` in both `wrangler.jsonc` files: Workers
+`duality-town-staging` and `duality-discord-bot-staging`, with their own D1 (`dh-shared-staging`),
+buckets and KV. `TARGET=staging` sends each `tools/workers-builds.ts` command there. A new binding
+or var goes in both the top level and `env.staging`: wrangler does not carry it over.
+
+- It talks to staging.kith.town alone (`KITH_ORIGIN`, the `KITH` binding), never the live site.
+- Sign in goes through staging.kith.town. Its own Discord round trip is not set up, so it has no
+  `DISCORD_CLIENT_ID` or `DISCORD_CLIENT_SECRET`, and an account made ahead for a Discord username
+  is not claimed there.
+- Every Discord post lands in the one Staging channel of the Kith.town server, through a webhook
+  that can post nowhere else (`DISCORD_WEBHOOK_URL`, [secrets.md](secrets.md)); the bot holds no
+  token. `apps/web/staging.sql`, run after the migrations, counts every campaign with a table as
+  bound to a channel, so nobody binds one.
+- Slash commands, their buttons and the Activity stay on production: Discord sends each
+  application's to one place.
+- The staging Workers bind each other, so a new one needs a placeholder Worker exporting its
+  entrypoints before the first deploy that names it.
+- Search engines are told not to list it (`X-Robots-Tag`).
 
 ## By hand
 

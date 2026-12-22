@@ -22,6 +22,9 @@
  *   and, when the deploy holds the Discord client (`DISCORD_CLIENT_ID`,
  *   `DISCORD_CLIENT_SECRET`), its slash commands.
  *
+ * With `TARGET=staging` each of them is for staging instead: `env.staging` in
+ * the wrangler configs, its own database, and no slash commands.
+ *
  * Each Worker deploys from its own job. Each deploy still refuses to run in
  * a Workers Builds build of the other Worker, which would rename its deploy to
  * that Worker's.
@@ -34,7 +37,7 @@
 
 import { resolve } from 'node:path'
 import type { BuildEnv, DeployPresetOptions, Shell } from 'kithtown/gates/workers-builds'
-import { deployPreset, nodeShell, workersBuilds } from 'kithtown/gates/workers-builds'
+import { deployPreset, nodeShell, targetOf, workersBuilds } from 'kithtown/gates/workers-builds'
 
 export type { Shell }
 
@@ -62,12 +65,27 @@ export const PRESET: DeployPresetOptions = {
     // Each browser error report names the deploy it came from (src/lib/observability.ts).
     commitVar: 'PUBLIC_COMMIT_REF',
     commitLength: 12,
-    database: { production: DATABASE }
+    builtConfig: 'apps/web/dist/server/wrangler.json',
+    database: { production: DATABASE, staging: 'dh-shared-staging' },
+    // What a green main deploys: `env.staging` in the wrangler configs. It talks to
+    // staging.kith.town alone, and `staging.sql` gives every campaign a channel.
+    staging: {
+      worker: 'duality-town-staging',
+      vars: {
+        KITH_ORIGIN: 'https://staging.kith.town',
+        PUBLIC_SITE_ORIGIN: 'https://staging.duality.town'
+      },
+      headers: 'apps/web/dist/client/_headers',
+      sql: 'apps/web/staging.sql'
+    }
   },
   bot: {
     dir: 'apps/discord-bot',
     worker: BOT_WORKER,
+    stagingWorker: 'duality-discord-bot-staging',
     afterDeploy(env: BuildEnv, sh: Shell) {
+      // The commands are the live bot's: staging shares its Discord application.
+      if (targetOf(env) === 'staging') return
       if (env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET)
         sh.run(['bun', 'run', 'register'], { cwd: resolve(ROOT, 'apps/discord-bot') })
       else console.log('Discord client not set: slash commands left as registered.')
