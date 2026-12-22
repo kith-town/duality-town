@@ -34,6 +34,7 @@ async function world() {
       w.accountId,
       w.discordId
     )
+  await sql.run('insert into kith_linked (account_id, linked_at) values (?, 0)', GM.accountId)
   const call = async (as: Identity, method: string, path: string, body?: unknown) => {
     const res = await handleTables(
       new Request(`${ORIGIN}/api/tables/${path}`, {

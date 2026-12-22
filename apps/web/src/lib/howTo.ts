@@ -120,11 +120,11 @@ export const HOW_TO: HowTo = {
       steps: [
         {
           title: 'Press “New campaign”.',
-          text: 'Then give it a name. The party’s level comes from its characters, or you can set it on the Party tab until there are some.'
+          text: 'You need a free account, linked to Kith.town, where campaigns are kept: the page asks you once. Then give it a name. The party’s level comes from its characters, or you can set it on the Party tab until there are some.'
         },
         {
-          title: 'Press “Invite players”.',
-          text: 'You both need a free account for this. Send them the link, and each player joins and brings a character.'
+          title: 'Copy the invite link.',
+          text: 'It’s under Players on the campaign’s page. Send it to them. Each player needs a free account to join, and brings a character.'
         },
         {
           title: 'Pick any optional rules.',
@@ -132,7 +132,7 @@ export const HOW_TO: HowTo = {
         }
       ],
       notes: [
-        '**Playing in person?** You can also add characters by name and level, with no accounts at all.'
+        '**Playing in person?** You can also add characters by name and level, so your players need no accounts.'
       ],
       action: { label: 'Go to Campaigns', href: '/campaigns/' }
     },
@@ -194,7 +194,7 @@ export const HOW_TO: HowTo = {
       title: 'Where your work is kept',
       summary: 'In this browser, or on every device you sign in on.',
       group: 'everyone',
-      lede: 'Signed out, your characters and campaigns are saved in this browser only. Signed in, they’re saved to your account too.',
+      lede: 'Signed out, your characters are saved in this browser only. Signed in, they’re saved to your account too. Campaigns need an account.',
       steps: [
         {
           title: 'To move to another device, sign in on both.',
@@ -202,7 +202,7 @@ export const HOW_TO: HowTo = {
         },
         {
           title: 'No account? Use a file.',
-          text: 'Press “Export all” on one device, then import the file on the other. Characters and campaigns are separate files, so do it in Build and again in Campaigns.'
+          text: 'Press “Export all” on one device, then import the file on the other. That moves characters. Campaigns have a file of their own, and bringing one in needs an account.'
         }
       ],
       notes: [
@@ -233,7 +233,7 @@ export const HOW_TO: HowTo = {
       }),
       slug: 'the-x-card',
       notes: [
-        '**No button yet?** It appears once the GM presses “Invite players”. If you play without accounts, agree on a word or a card at the table instead.',
+        '**No button yet?** It appears once your campaign has its invite link. If you play without accounts, agree on a word or a card at the table instead.',
         '**No Discord?** Somebody who doesn’t have the campaign open won’t see it, so say out loud that you’re stopping.',
         '**Take the time you need.** The game starts again when you’re ready.',
         'Based on the [X-Card](https://tinyurl.com/x-card-rpg) by John Stavropoulos.'

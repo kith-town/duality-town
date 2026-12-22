@@ -1,7 +1,7 @@
 /** What a page may say before it is known who is here and what their account holds. */
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { SESSION_UNKNOWN, sessionState, subscribeSession } from './auth/session'
-import type { SyncStatus } from './sync'
+import type { SyncStatus } from './syncStatus'
 
 const useSession = () => useSyncExternalStore(subscribeSession, sessionState)
 
@@ -37,7 +37,8 @@ export function useUnreached(sync: SyncStatus, what: string): string | null {
   const settling = useSettling(sync)
   /** The account that has answered: another's answer says nothing of this one. */
   const [answered, setAnswered] = useState<string | null>(null)
-  const answers = status === 'signedIn' && (sync === 'saved' || sync === 'tooLarge')
+  const answers =
+    status === 'signedIn' && (sync === 'saved' || sync === 'tooLarge' || sync === 'notLinked')
   useEffect(() => {
     if (answers) setAnswered(who)
     else if (status === 'signedOut') setAnswered(null)

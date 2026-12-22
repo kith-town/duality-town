@@ -2,6 +2,7 @@ import { expect, type Page, test } from '@playwright/test'
 import { kitSettled, needlessScroll } from 'kithtown/gates/playwright'
 import { sitAtTable } from './_seat'
 import { buildBard } from './_wizard'
+import { openCampaign } from './campaign'
 
 /**
  * No needless scrolling (Jrvs): a page scrolls only when its content demands it,
@@ -128,8 +129,7 @@ test('levelling up scrolls only when its content demands it', async ({ page }) =
 })
 
 test('a campaign scrolls only when its content demands it', async ({ page }) => {
-  await page.goto('/campaigns/')
-  await page.getByRole('button', { name: 'New campaign' }).first().click()
+  await openCampaign(page)
   await expect(page).toHaveURL(/\/campaigns\/g\/[^/]+\/$/)
   const base = new URL(page.url()).pathname
   await holds(page, 'Overview')

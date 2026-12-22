@@ -8,7 +8,7 @@ import { useSyncExternalStore } from 'react'
 import type { SheetPage } from '../builder/store'
 import { routeParts, subscribeRoute } from '../lib/router'
 import type { LocalChange } from '../lib/sync'
-import { type Campaign, newCampaign, uid, upgrade } from './campaign'
+import { type Campaign, upgrade } from './campaign'
 import type { SrdAdversary, SrdEnvironment } from './data'
 import {
   adaptAdversary,
@@ -98,17 +98,13 @@ export function useCampaigns(): Campaign[] {
   return useSyncExternalStore(subscribe, snapshot)
 }
 
-export function createCampaign(): Campaign {
-  const c = newCampaign(uid())
-  write([c, ...snapshot()])
-  tell({ kind: 'save', item: c })
-  return c
-}
-
-/** Campaigns from an imported file, already given ids of their own, put first in the list. */
+/** Campaigns new here, already given ids of their own (from a file, or `start.ts`), put first in the list. */
 export function addCampaigns(list: Campaign[]) {
-  write([...list, ...snapshot()])
-  for (const campaign of list) tell({ kind: 'save', item: campaign })
+  const here = new Set(snapshot().map(c => c.id))
+  // One the account has may have come with a sync already.
+  const added = list.filter(c => !here.has(c.id))
+  write([...added, ...snapshot()])
+  for (const campaign of added) tell({ kind: 'save', item: campaign })
 }
 
 export function updateCampaign(id: string, change: (c: Campaign) => Campaign) {

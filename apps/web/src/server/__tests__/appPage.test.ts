@@ -163,7 +163,7 @@ describe("a campaign's address", () => {
     expect(w.shells).toEqual(['/campaigns/'])
   })
 
-  it("names the GM's own campaign once it has a table, and an invite", async () => {
+  it("names the GM's own campaign once a player sits in it, and an invite", async () => {
     const w = world()
     expect((await appMeta(w.sql, '/campaigns/g/camp1/e/x1/'))?.title).toBe(
       'The <Marlowe> Run · Duality.town'
@@ -172,6 +172,9 @@ describe("a campaign's address", () => {
     expect(invite?.title).toBe('Join The <Marlowe> Run · Duality.town')
     expect(invite?.image).toBe('/og/invite.png')
     expect(await appMeta(w.sql, '/campaigns/g/nope/')).toBeNull()
+    // Every campaign has its table from the start: with nobody in it, it is the GM's alone.
+    w.sql.sqlite.exec('delete from table_seats')
+    expect(await appMeta(w.sql, '/campaigns/g/camp1/')).toBeNull()
   })
 
   it('leaves the bases, other paths and writes alone', async () => {

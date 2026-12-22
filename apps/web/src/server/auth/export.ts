@@ -47,7 +47,9 @@ export async function exportSavedRows(
     offKith,
     hidden,
     asks,
-    versions
+    versions,
+    linked,
+    picks
   ] = await Promise.all([
     sql.all<Saved>(
       'select id, body, updated_at, deleted_at from characters where account_id = ? order by id',
@@ -115,6 +117,14 @@ export async function exportSavedRows(
     sql.all<Omit<Saved, 'deleted_at'> & { kind: string; kept_at: number }>(
       'select kind, item_id as id, body, updated_at, kept_at from saved_versions where account_id = ? order by seq',
       accountId
+    ),
+    sql.all<{ linked_at: number }>(
+      'select linked_at from kith_linked where account_id = ?',
+      accountId
+    ),
+    sql.all<{ campaign_id: string; kith_campaign_id: string; name: string; picked_at: number }>(
+      'select campaign_id, kith_campaign_id, name, picked_at from kith_picks where account_id = ? order by picked_at',
+      accountId
     )
   ])
   return {
@@ -157,6 +167,13 @@ export async function exportSavedRows(
       tableId: a.table_id,
       kithCampaignId: a.kith_campaign_id,
       answeredAt: a.answered_at
+    })),
+    kithLinkedAt: linked[0]?.linked_at ?? null,
+    kithPicks: picks.map(p => ({
+      campaignId: p.campaign_id,
+      kithCampaignId: p.kith_campaign_id,
+      name: p.name,
+      pickedAt: p.picked_at
     })),
     overwrittenVersions: versions.map(v => ({
       kind: v.kind,
