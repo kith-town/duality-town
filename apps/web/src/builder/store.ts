@@ -6,6 +6,7 @@
  */
 import { useSyncExternalStore } from 'react'
 import { routeParts, subscribeRoute } from '../lib/router'
+import type { LocalChange } from '../lib/sync'
 import { type Character, clampPlay, newCharacter, upgrade } from './character'
 import { forgetLocal } from './portrait'
 
@@ -55,14 +56,13 @@ function subscribe(listener: () => void) {
   }
 }
 
-/** What `sync.ts` hears: a character saved or deleted on this device. */
-export type LocalChange = { kind: 'save'; character: Character } | { kind: 'delete'; id: string }
-const changeListeners = new Set<(change: LocalChange) => void>()
-export function onLocalChange(listener: (change: LocalChange) => void): () => void {
+const changeListeners = new Set<(change: LocalChange<Character>) => void>()
+/** Tells `sync.ts` of each character saved or deleted on this device. */
+export function onLocalChange(listener: (change: LocalChange<Character>) => void): () => void {
   changeListeners.add(listener)
   return () => changeListeners.delete(listener)
 }
-const tell = (change: LocalChange) => {
+const tell = (change: LocalChange<Character>) => {
   for (const l of changeListeners) l(change)
 }
 
@@ -91,7 +91,7 @@ export function createCharacter(): Character {
 /** Save a character made elsewhere (the quick start) as a new one. */
 export function addCharacter(c: Character): Character {
   write([c, ...snapshot()])
-  tell({ kind: 'save', character: c })
+  tell({ kind: 'save', item: c })
   return c
 }
 
@@ -99,7 +99,7 @@ export function addCharacter(c: Character): Character {
 export function addCharacters(list: Character[]) {
   const added = list.map(c => clampPlay(upgrade(c)))
   write([...added, ...snapshot()])
-  for (const character of added) tell({ kind: 'save', character })
+  for (const character of added) tell({ kind: 'save', item: character })
 }
 
 export function updateCharacter(id: string, change: (c: Character) => Character) {
@@ -113,7 +113,7 @@ export function updateCharacter(id: string, change: (c: Character) => Character)
       return saved
     })
   )
-  if (saved) tell({ kind: 'save', character: saved })
+  if (saved) tell({ kind: 'save', item: saved })
 }
 
 export function deleteCharacter(id: string) {
