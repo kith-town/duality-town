@@ -1,3 +1,6 @@
+import { KITH_SITE } from 'kithtown/kith/core'
+import { SITE_ORIGIN } from '../site'
+
 /**
  * The sign-in's addresses on the site, served by the Worker (`src/server/auth/`).
  * Each ends in a slash, as every address on this site does (`trailingSlash`):
@@ -50,14 +53,14 @@ export const SIGN_IN_PAGES = {
 export const SIGN_IN_FAILED = 'dt_sign_in=failed'
 
 /** Kith, where this site's accounts sign in (`handOff`), and its hand-off address. */
-export const KITH = { name: 'kith', handOff: 'https://kith.town/auth/hand-off/' } as const
+export const KITH = { name: 'kith', handOff: `${KITH_SITE}/auth/hand-off/` } as const
 
-/** The one host Kith hands visitors back to: a Preview or local build signs in with Discord. */
-export const SITE_HOST = 'duality.town'
+/** The one host Kith hands visitors back to: a local build signs in with Discord. */
+export const SITE_HOST: string = new URL(SITE_ORIGIN).host
 
 /**
  * Where Sign in goes, to come back to `to`: Sign in with Kith on duality.town;
- * Discord's own round trip on a Preview or local build.
+ * Discord's own round trip on a local build.
  */
 export function signInFor(to: string, hostname: string): string {
   const back = encodeURIComponent(to)

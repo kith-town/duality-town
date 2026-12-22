@@ -7,6 +7,8 @@
  * Posting needs the bot token (`DISCORD_TOKEN`, a secret): every other reply
  * goes back in an interaction's response, but here there is no interaction to
  * answer. Unset, the relay says posting is not set up and nothing posts.
+ * Staging holds a webhook instead (`DISCORD_WEBHOOK_URL`): whatever channel a
+ * post names, it lands in the one Staging channel.
  *
  * A live table's moments post (`apps/web/src/server/table/moments.ts`): a
  * session started, a countdown triggered, a player sat down. So does its stop
@@ -24,6 +26,9 @@ export class Relay extends WorkerEntrypoint<Env> {
   override fetch(request: Request): Promise<Response> {
     return createRelay({
       token: this.env.DISCORD_TOKEN,
+      ...(this.env.DISCORD_WEBHOOK_URL
+        ? { webhook: { url: this.env.DISCORD_WEBHOOK_URL, name: 'Duality.town staging' } }
+        : {}),
       design,
       onError: error => reportError(error, { evt: 'relay' })
     })(request)

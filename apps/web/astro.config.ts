@@ -23,8 +23,11 @@ import { devAppPages } from './src/server/devAppPages'
 /** Unversioned reference pages (`/classes/bard/`) alias the versioned ones; only those go in the sitemap. */
 const ALIASES = [...Object.keys(COLLECTIONS), 'rules'].map(name => `/${name}/*`)
 
+/** A staging build's own address and the Kith.town it talks to (tools/workers-builds.ts). */
+const { PUBLIC_SITE_ORIGIN, KITH_ORIGIN } = process.env
+
 export default defineConfig({
-  site: GAME.site,
+  site: PUBLIC_SITE_ORIGIN || GAME.site,
   output: 'static',
   trailingSlash: 'always',
   // Pages prerender under Node, not workerd: the kit's elements (kithtown/ui)
@@ -36,6 +39,8 @@ export default defineConfig({
   // the build-only preview renderer included. Two of those can't bundle: the
   // kit's test database (bun:sqlite) and resvg's native binary, so leave them out.
   vite: {
+    // Read by `KITH_SITE` (kithtown/kith/core), in the pages' scripts and the Worker.
+    define: KITH_ORIGIN ? { KITH_ORIGIN: JSON.stringify(KITH_ORIGIN) } : {},
     optimizeDeps: {
       exclude: ['kithtown/worker/d1/testing', 'kithtown/astro/og', '@resvg/resvg-js']
     }

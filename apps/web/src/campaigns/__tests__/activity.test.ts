@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { mappingProblems } from 'kithtown/worker/activity/mappings'
-import { activityLaunch, activityLinkTarget, SITE_ORIGIN } from '../activity/frame'
+import { SITE_ORIGIN } from '../../lib/site'
+import { activityLaunch, activityLinkTarget } from '../activity/frame'
 import { ACTIVITY_MAPPINGS } from '../activity/mappings'
 
 const FRAME = `https://${ACTIVITY_MAPPINGS.clientId}.discordsays.com`

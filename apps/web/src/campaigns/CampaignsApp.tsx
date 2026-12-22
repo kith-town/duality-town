@@ -3,6 +3,7 @@
  * tabs (`Dashboard.tsx`), and its encounters, switched by the page address.
  */
 
+import { KITH_SITE } from 'kithtown/kith/core'
 import { Button } from 'kithtown/ui/react/button'
 import { cap } from '../builder/marks'
 import { useCharacters } from '../builder/store'
@@ -196,7 +197,7 @@ function List({
         <p className="count" role="status">
           {hidden === 1 ? '1 campaign is' : `${hidden} campaigns are`} hidden because the Kith.town
           account that runs {hidden === 1 ? 'it' : 'them'} is deleted. Nothing is lost: sign in to{' '}
-          <a href="https://kith.town/sign-in/">Kith.town</a> with it to bring{' '}
+          <a href={`${KITH_SITE}/sign-in/`}>Kith.town</a> with it to bring{' '}
           {hidden === 1 ? 'it' : 'them'} back.
         </p>
       )}

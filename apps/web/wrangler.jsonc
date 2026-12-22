@@ -118,8 +118,53 @@
   // data: never without Jrvs's go.
   "exports": {
     "TableRoom": { "type": "durable-object", "storage": "sqlite" }
-  }
+  },
 
-  // Later (docs/PLAN.md): the `previews` block so a Preview never touches
-  // production data.
+  // Staging (staging.duality.town, docs/ops/deploys.md): what a green main deploys, with storage
+  // of its own and the staging Kith.town and bot, never a live one. Bindings are not inherited:
+  // a new one goes in both. Production stays the top level, never `env.production`.
+  "env": {
+    "staging": {
+      "name": "duality-town-staging",
+      "routes": [{ "pattern": "staging.duality.town", "custom_domain": true }],
+      "workers_dev": false,
+      "analytics_engine_datasets": [
+        { "binding": "USAGE", "dataset": "duality_town_staging_usage" }
+      ],
+      "ratelimits": [
+        {
+          "name": "ERROR_REPORT_LIMIT",
+          "namespace_id": "2011",
+          "simple": { "limit": 30, "period": 60 }
+        },
+        {
+          "name": "USAGE_LIMIT",
+          "namespace_id": "2101",
+          "simple": { "limit": 120, "period": 60 }
+        }
+      ],
+      "d1_databases": [
+        {
+          "binding": "SHARED",
+          "database_name": "dh-shared-staging",
+          "database_id": "477a909d-097f-42b8-aa77-7f9e5844d639",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "r2_buckets": [
+        { "binding": "PORTRAITS", "bucket_name": "dh-portraits-staging" },
+        { "binding": "ARCHIVE", "bucket_name": "dh-archive-staging" }
+      ],
+      "kv_namespaces": [{ "binding": "SESSION", "id": "a9f2d2a0955f483888606ce3b4035907" }],
+      "services": [
+        {
+          "binding": "KITH",
+          "service": "kith-staging",
+          "entrypoint": "KithGateway",
+          "props": { "site": "duality-town" }
+        },
+        { "binding": "BOT", "service": "duality-discord-bot-staging", "entrypoint": "Relay" }
+      ]
+    }
+  }
 }

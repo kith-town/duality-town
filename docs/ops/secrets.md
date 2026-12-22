@@ -50,6 +50,13 @@ put the two values in `apps/web/dist/server/.dev.vars` after a build, apply the 
 `bunx wrangler d1 migrations apply dh-shared --local -c dist/server/wrangler.json`, and run
 `bunx wrangler dev -c dist/server/wrangler.json --port 8788 --local-upstream localhost:8788`.
 
+Staging has one: the webhook of the Kith.town server's Staging channel (Edit Channel → Integrations
+→ Webhooks → "Staging sites"), on its bot's Worker.
+
+```bash
+pbpaste | tr -d '[:space:]' | bunx cf workers secrets update DISCORD_WEBHOOK_URL --worker duality-discord-bot-staging --type secret_text
+```
+
 ## Add a secret
 
 1. Add the field to an item in the `Kith` vault (and the Environment).

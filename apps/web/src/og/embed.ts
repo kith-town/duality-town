@@ -6,8 +6,9 @@
  * DPCGL attribution, and links back to its page.
  */
 import type { CollectionName, Entity } from 'daggerheart-reference'
+import { SITE_ORIGIN } from '../lib/site'
 
-export const SITE = 'https://duality.town'
+export const SITE: string = SITE_ORIGIN
 
 /** Every reference collection: each entry has a card. The compare dialog reads them too. */
 export const EMBEDDABLE = [

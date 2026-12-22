@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'bun:test'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import type { RelayBinding } from 'kithtown/bot/relay'
 import type { Countdown } from '../../campaigns/encounter'
 import { momentsChannel, postMoments } from '../table/moments'
@@ -119,6 +121,23 @@ describe('posting moments', () => {
         body: { channelId: '111', lines: ['A session started'] }
       }
     ])
+  })
+
+  it('on staging every new table counts as bound (staging.sql), each to an id of its own', async () => {
+    const sql = testSql()
+    const staging = readFileSync(join(import.meta.dir, '../../../staging.sql'), 'utf8')
+    // Every deploy runs it again.
+    sql.sqlite.exec(staging)
+    sql.sqlite.exec(staging)
+    sql.sqlite.exec(`
+      insert into accounts (account_id, discord_id, created_at, updated_at) values ('gm', '1', 0, 0);
+      insert into live_tables (id, owner_id, campaign_id, invite, created_at)
+        values ('t1', 'gm', 'one', 'a', 0), ('t2', 'gm', 'two', 'b', 0);`)
+    const first = await momentsChannel(sql, 't1')
+    const second = await momentsChannel(sql, 't2')
+    expect(first).toMatch(/^\d{17}$/)
+    expect(second).toMatch(/^\d{17}$/)
+    expect(second).not.toBe(first)
   })
 
   it('posts nothing with no channel bound', async () => {

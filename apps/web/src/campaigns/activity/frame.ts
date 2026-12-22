@@ -14,6 +14,7 @@ import {
   launchOf
 } from 'kithtown/worker/activity/browser'
 import { appBase } from '../../lib/router'
+import { SITE_ORIGIN } from '../../lib/site'
 
 export { inActivityFrame, launchOf }
 
@@ -43,9 +44,6 @@ export function activityLaunch(
   if (again !== null && kept !== null) replace(`${location.pathname}${kept}${location.hash}`)
   return again
 }
-
-/** The site's own address, where a link leaving the frame opens. */
-export const SITE_ORIGIN = 'https://duality.town'
 
 /** Where a pressed link goes in the Activity: a Campaigns route, or a page outside. */
 export function activityLinkTarget(href: string, frameOrigin: string): ActivityLinkTarget | null {

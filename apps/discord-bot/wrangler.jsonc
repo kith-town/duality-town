@@ -42,5 +42,27 @@
       "entrypoint": "BotGateway",
       "props": { "caller": "duality-discord-bot" }
     }
-  ]
+  ],
+
+  // Staging's bot, deployed after staging's site (docs/ops/deploys.md). It only posts, to the one
+  // Staging channel through that channel's webhook (the secret DISCORD_WEBHOOK_URL,
+  // src/relay.ts): it holds no bot token, and Discord sends every command to the live bot.
+  "env": {
+    "staging": {
+      "name": "duality-discord-bot-staging",
+      "workers_dev": false,
+      "vars": {
+        "DISCORD_APPLICATION_ID": "1578917041828663308",
+        "DISCORD_PUBLIC_KEY": "137ebf67cff7e686b5695fffd748d12bfd2c87e6c795c4cb0f218b5ae01b895b"
+      },
+      "services": [
+        {
+          "binding": "SITE",
+          "service": "duality-town-staging",
+          "entrypoint": "BotGateway",
+          "props": { "caller": "duality-discord-bot" }
+        }
+      ]
+    }
+  }
 }

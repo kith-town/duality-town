@@ -5,10 +5,10 @@
  */
 import { inActivityFrame } from 'kithtown/worker/activity/browser'
 import { useSyncExternalStore } from 'react'
-import { SITE_ORIGIN } from '../campaigns/activity/frame'
 import type { Campaign } from '../campaigns/campaign'
 import { onLocalChange } from '../campaigns/store'
 import { sessionState, subscribeSession } from '../lib/auth/session'
+import { SITE_ORIGIN } from '../lib/site'
 import { keepAway, keptAway } from './awayCampaigns'
 import { forgetSections, keepSections } from './kithSection'
 import { dropTable } from './socket'
