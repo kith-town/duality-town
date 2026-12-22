@@ -110,16 +110,19 @@ export function addCharacters(list: Character[]) {
 
 export function updateCharacter(id: string, change: (c: Character) => Character) {
   let saved: Character | undefined
+  let was: Character | undefined
   write(
     snapshot().map(c => {
       if (c.id !== id) return c
       const next = change(c)
       if (next === c) return c
-      saved = { ...clampPlay(next), updatedAt: Date.now() }
+      // Later than the copy it changes, even when another device's clock runs ahead.
+      saved = { ...clampPlay(next), updatedAt: Math.max(Date.now(), c.updatedAt + 1) }
+      was = c
       return saved
     })
   )
-  if (saved) tell({ kind: 'save', item: saved })
+  if (saved && was) tell({ kind: 'save', item: saved, was })
 }
 
 export function deleteCharacter(id: string) {

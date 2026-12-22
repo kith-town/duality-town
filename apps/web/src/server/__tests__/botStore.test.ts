@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { join } from 'node:path'
 import { testDatabase } from 'kithtown/worker/d1/testing'
 import { botStore } from '../botStore'
+import type { TableRooms } from '../tables'
 
 const MIGRATIONS = join(import.meta.dir, '../../../migrations')
 
@@ -69,6 +70,31 @@ describe('the bot’s store (BotGateway)', () => {
         ifAt: 3
       })
     ).toBe(true)
+  })
+
+  test('tells the campaign’s live table the Fear it saved, and saves even when it can’t', async () => {
+    const { db } = seeded()
+    db.sqlite.run(
+      "insert into live_tables (id, owner_id, campaign_id, invite, name, gm_name, created_at) values ('t1', 'acc', 'g1', 'inv', 'G', 'Ana', 0)"
+    )
+    const heard: [string, number][] = []
+    const rooms = ((id: string) => ({
+      addFear: async (fear: number) => {
+        heard.push([id, fear])
+        if (fear === 1) throw new Error('no room')
+      }
+    })) as unknown as TableRooms
+    const store = botStore(db, rooms)
+    const write = { accountId: 'acc', id: 'g1', body: '{"fear":4}', updatedAt: 4, ifAt: 3 }
+    expect(await store.saveCampaign(write)).toBe(true)
+    expect(await store.saveCampaign({ ...write, body: '{"fear":9}' }), 'an old read').toBe(false)
+    expect(await store.saveCampaign({ ...write, body: '{"fear":5}', updatedAt: 5, ifAt: 4 })).toBe(
+      true
+    )
+    expect(heard).toEqual([
+      ['t1', 3],
+      ['t1', 1]
+    ])
   })
 
   test('binds, rebinds and unbinds a channel', async () => {

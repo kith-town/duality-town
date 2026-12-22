@@ -5,7 +5,8 @@
  *     the ids deleted on some device, so this one drops its copy.
  *   - `PUT /api/characters/<id>` → saves the body, unless the saved one is
  *     newer (`updatedAt`): the answer is the one kept, so the last edit wins
- *     and a stale device learns it lost.
+ *     and a stale device learns it lost. A save that names the copy it was edited
+ *     from (`savedOn`) lands only on that copy, or is answered 412 with the newer one.
  *   - `DELETE /api/characters/<id>` → gone, for every device.
  *   - `/api/characters/<id>/share` → its read-only link (`shares.ts`).
  *
@@ -17,9 +18,11 @@
  */
 
 import { isForAnother } from '../lib/auth/paths'
+import { savedOn } from '../lib/savedOn'
 import { type Identity, json, sameOrigin } from './auth/index'
 import type { Sql } from './db'
 import { dropPortraits, type PortraitStore, portraitKeys } from './portraits'
+import { saveOn } from './saveOn'
 import { dropShare, handleShare } from './shares'
 
 export const CHARACTERS_PATH = '/api/characters'
@@ -130,6 +133,13 @@ async function save(
   )
   // Deleted on another device: it stays deleted, and this device is told so.
   if (existing?.deleted_at != null) return json({ errorMessage: 'Deleted' }, 410)
+  const on = savedOn(request)
+  if (existing && on !== null) {
+    const saved = await saveOn(sql, 'characters', { accountId, id, on }, body)
+    if ('answer' in saved) return saved.answer
+    await dropGone(sql, portraits, accountId, existing.body, text)
+    return json(saved.kept)
+  }
   // The saved one is newer: it is kept, and answered, so the caller takes it.
   if (existing && existing.updated_at > body.updatedAt) return json(JSON.parse(existing.body))
   if (!existing) {
@@ -148,8 +158,19 @@ async function save(
     text,
     body.updatedAt
   )
-  const kept = portraitKeys(text)
-  const gone = portraitKeys(existing?.body).filter(key => !kept.includes(key))
-  await dropPortraits(sql, portraits, accountId, gone)
+  await dropGone(sql, portraits, accountId, existing?.body, text)
   return json(body)
+}
+
+/** The artwork a save no longer names goes. */
+async function dropGone(
+  sql: Sql,
+  portraits: PortraitStore | undefined,
+  accountId: string,
+  before: string | undefined,
+  after: string
+): Promise<void> {
+  const kept = portraitKeys(after)
+  const gone = portraitKeys(before).filter(key => !kept.includes(key))
+  await dropPortraits(sql, portraits, accountId, gone)
 }

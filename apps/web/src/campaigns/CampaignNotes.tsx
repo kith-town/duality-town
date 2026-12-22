@@ -5,6 +5,7 @@
 
 import { Button } from 'kithtown/ui/react/button'
 import { useState } from 'react'
+import { MAX_NAME } from '../table/protocol'
 import { type Campaign, type Npc, newCountdown, type Session, uid } from './campaign'
 import type { CountdownKind } from './encounter'
 import { CountdownRow } from './parts'
@@ -38,6 +39,7 @@ export function Countdowns({ c, compact }: { c: Campaign; compact?: boolean }) {
       >
         <input
           value={name}
+          maxLength={MAX_NAME}
           placeholder="New countdown"
           aria-label="Countdown name"
           onChange={e => setName(e.target.value)}

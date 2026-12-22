@@ -18,6 +18,7 @@ import {
   newEnvironment,
   withoutEntry
 } from './homebrew'
+import { forgetAgreed } from './roomSync'
 
 const KEY = 'duality.campaigns.v1'
 
@@ -112,20 +113,24 @@ export function addCampaigns(list: Campaign[]) {
 
 export function updateCampaign(id: string, change: (c: Campaign) => Campaign) {
   let saved: Campaign | undefined
+  let was: Campaign | undefined
   write(
     snapshot().map(c => {
       if (c.id !== id) return c
       const next = change(c)
       if (next === c) return c
-      saved = { ...next, updatedAt: Date.now() }
+      // Later than the copy it changes, even when another device's clock runs ahead.
+      saved = { ...next, updatedAt: Math.max(Date.now(), c.updatedAt + 1) }
+      was = c
       return saved
     })
   )
-  if (saved) tell({ kind: 'save', item: saved })
+  if (saved && was) tell({ kind: 'save', item: saved, was })
 }
 
 export function deleteCampaign(id: string) {
   write(snapshot().filter(c => c.id !== id))
+  forgetAgreed(id)
   tell({ kind: 'delete', id })
 }
 

@@ -71,6 +71,10 @@ export class TableRoom extends DurableObject implements TableRoomApi {
     if (this.logic.assign(accountId, character)) this.broadcast()
   }
 
+  addFear(change: number): void {
+    if (this.logic.addFear(change)) this.broadcast()
+  }
+
   /** The room's whole storage, for the nightly backup (`./backup.ts`). */
   dump(): RoomDump {
     return dumpRoom(storageSql(this.ctx.storage))
@@ -115,8 +119,15 @@ export class TableRoom extends DurableObject implements TableRoomApi {
       return
     }
     const moments = this.logic.takeMoments(account, message)
-    if (this.logic.apply(account, message) === 'refused') {
+    const applied = this.logic.apply(account, message)
+    if (applied === 'refused') {
       sendQuietly(ws, JSON.stringify({ type: 'refused', reason: 'Not yours to change' }))
+      return
+    }
+    // The table stands as it was: only this socket needs to hear it.
+    if (applied === 'ignored') {
+      const table = this.logic.snapshot(account, this.hub.online())
+      if (table) sendQuietly(ws, JSON.stringify(table))
       return
     }
     this.broadcast()

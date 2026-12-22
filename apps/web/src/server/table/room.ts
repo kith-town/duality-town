@@ -15,7 +15,14 @@
 import type { RoomSql } from 'kithtown/kith/worker/rooms'
 import type { Countdown } from '../../campaigns/encounter'
 import { emptyRules, type Rules } from '../../campaigns/rulesets'
-import type { ClientMessage, Role, Seat, Suggestion, TableSnapshot } from '../../table/protocol'
+import {
+  type ClientMessage,
+  MAX_FEAR,
+  type Role,
+  type Seat,
+  type Suggestion,
+  type TableSnapshot
+} from '../../table/protocol'
 
 /** The Durable Object's SQLite (the kit's `storageSql`), or `bun:sqlite` in a test. */
 export type { RoomSql }
@@ -48,6 +55,7 @@ export type TableRoomApi = {
   seat(player: Person): void
   unseat(accountId: string): void
   assign(accountId: string, character: unknown): void
+  addFear(change: number): void
   characterOf(accountId: string): string | null
   ensure(init: Parameters<TableLogic['open']>[0], players: Person[]): void
   close(): Promise<void>
@@ -62,12 +70,17 @@ type Meta = {
   gm: Person
   /** Sessions the GM has started at this table. */
   session: number
+  /** When the last of them started. */
+  sessionAt: number
   /** The highest `triggered` posted to Discord per countdown id (`takeMoments`), so none posts twice. */
   posted: Record<string, number>
 }
 
-/** What `apply` did with a message: changed the table, or refused it. */
-export type Applied = 'changed' | 'refused'
+/** What `apply` did with a message: changed the table, had nothing to change, or refused it. */
+export type Applied = 'changed' | 'ignored' | 'refused'
+
+/** How soon after one session starts another press is the same press. */
+export const SESSION_AGAIN_MS = 10_000
 
 export class TableLogic {
   constructor(private readonly sql: RoomSql) {
@@ -224,6 +237,8 @@ export class TableLogic {
     }
     if (m.type === 'character') {
       if (role !== 'player') return 'refused'
+      // An older copy of the same character, from a device left open: the newer one stays.
+      if (m.character !== null && this.holdsNewer(accountId, m.character)) return 'ignored'
       this.sql.exec(
         'update seats set character = ? where account_id = ?',
         m.character === null ? null : JSON.stringify(m.character),
@@ -232,12 +247,50 @@ export class TableLogic {
       return 'changed'
     }
     if (role !== 'gm') return 'refused'
+    if (m.type === 'session') {
+      if (this.sessionJustStarted(now)) return 'ignored'
+      this.set('session', (this.get('session') ?? 0) + 1)
+      this.set('sessionAt', now)
+      return 'changed'
+    }
     if (m.type === 'name') this.set('name', m.name)
     else if (m.type === 'fear') this.set('fear', m.fear)
     else if (m.type === 'rules') this.set('rules', m.rules)
-    else if (m.type === 'session') this.set('session', (this.get('session') ?? 0) + 1)
     else this.set('countdowns', m.countdowns)
     return 'changed'
+  }
+
+  /**
+   * Fear the Discord bot gave the GM's campaign (or took), on top of the table's
+   * own: the GM may have spent some the account has not heard of yet. False when
+   * no table is open.
+   */
+  addFear(change: number): boolean {
+    if (!this.isOpen()) return false
+    this.set('fear', Math.max(0, Math.min(MAX_FEAR, (this.get('fear') ?? 0) + change)))
+    return true
+  }
+
+  private sessionJustStarted(now: number): boolean {
+    const at = this.get('sessionAt')
+    return at !== undefined && now - at < SESSION_AGAIN_MS
+  }
+
+  /** Whether the seat's character is the same one as `character`, saved later. */
+  private holdsNewer(accountId: string, character: unknown): boolean {
+    const row = this.sql.exec<{ character: string | null }>(
+      'select character from seats where account_id = ?',
+      accountId
+    )[0]
+    if (!row?.character) return false
+    const held = JSON.parse(row.character) as { id?: unknown; updatedAt?: unknown }
+    const sent = character as { id?: unknown; updatedAt?: unknown }
+    return (
+      held.id === sent.id &&
+      typeof held.updatedAt === 'number' &&
+      typeof sent.updatedAt === 'number' &&
+      held.updatedAt > sent.updatedAt
+    )
   }
 
   /**
@@ -251,9 +304,9 @@ export class TableLogic {
    * countdown, so a stale browser putting an older count back, then the newer
    * one again, posts nothing new.
    */
-  takeMoments(accountId: string, m: ClientMessage): string[] {
+  takeMoments(accountId: string, m: ClientMessage, now: number = Date.now()): string[] {
     if (this.roleOf(accountId) !== 'gm') return []
-    if (m.type === 'session') return ['A session started']
+    if (m.type === 'session') return this.sessionJustStarted(now) ? [] : ['A session started']
     if (m.type !== 'countdowns') return []
     const posted = { ...(this.get('posted') ?? {}) }
     for (const c of this.get('countdowns') ?? [])

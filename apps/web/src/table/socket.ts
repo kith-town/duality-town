@@ -1,10 +1,12 @@
 /**
  * A browser's socket to one live table's room (`src/server/table/`): one per
  * table, shared by every component that reads it, reopened with a growing
- * pause when the connection drops, and kept open with a ping the room
- * answers without waking.
+ * pause when the connection drops. A ping the room answers without waking keeps
+ * it open, and shows when the line has died without closing.
  */
+
 import { useEffect, useReducer, useSyncExternalStore } from 'react'
+import { refreshSession } from '../lib/auth/session'
 import {
   CLOSED,
   type ClientMessage,
@@ -27,6 +29,8 @@ export type TableStatus =
 export type TableState = { status: TableStatus; table: TableSnapshot | null }
 
 const PING_MS = 25_000
+/** A ping unanswered this long means the line is dead. */
+const PONG_MS = 8_000
 const MAX_WAIT_MS = 30_000
 
 class Connection {
@@ -37,9 +41,12 @@ class Connection {
   private wait = 1000
   private timer: ReturnType<typeof setTimeout> | null = null
   private ping: ReturnType<typeof setInterval> | null = null
-  private opened = false
-
-  constructor(private readonly id: string) {}
+  private pong: ReturnType<typeof setTimeout> | null = null
+  /** Asks the Worker whether this account is still at the table. */
+  constructor(
+    private readonly id: string,
+    private readonly seated: (id: string) => Promise<boolean | null>
+  ) {}
 
   private set(next: Partial<TableState>) {
     this.state = { ...this.state, ...next }
@@ -53,7 +60,11 @@ class Connection {
 
   use() {
     this.users++
-    if (this.users === 1) this.open()
+    if (this.users === 1) {
+      window.addEventListener('online', this.back)
+      document.addEventListener('visibilitychange', this.back)
+      this.open()
+    }
     return () => {
       this.users--
       if (this.users === 0) this.shut()
@@ -72,13 +83,15 @@ class Connection {
     url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'
     const ws = new WebSocket(url, TABLE_PROTOCOL)
     this.ws = ws
-    this.opened = false
+    let opened = false
     ws.onopen = () => {
-      this.opened = true
+      opened = true
       this.wait = 1000
-      this.ping = setInterval(() => ws.readyState === WebSocket.OPEN && ws.send(PING), PING_MS)
+      this.ping = setInterval(this.check, PING_MS)
     }
     ws.onmessage = e => {
+      // Whatever arrives, the line is alive.
+      if (this.ws === ws) this.heard()
       if (e.data === PONG || typeof e.data !== 'string') return
       let m: ServerMessage
       try {
@@ -89,33 +102,94 @@ class Connection {
       if (m.type === 'table') this.set({ status: 'live', table: m })
     }
     ws.onclose = e => {
-      if (this.ping) clearInterval(this.ping)
-      this.ping = null
       if (this.ws !== ws) return
-      this.ws = null
+      this.dropped()
       if (e.code === CLOSED.tableClosed || e.code === CLOSED.removed)
         return this.set({ status: 'ended' })
-      // Never opened: the Worker refused the upgrade (signed out, not seated), or the network is down.
-      if (!this.opened && !navigator.onLine) return this.retry()
-      if (!this.opened && this.state.table === null && this.wait >= 8000)
-        return this.set({ status: 'refused' })
       this.retry()
+      // A browser is not told why a socket would not open: a refusal or a fault. The Worker is asked.
+      if (!opened) void this.askSeated()
     }
+  }
+
+  /** Pings the room; no answer in time and the socket is given up and opened again. */
+  private check = () => {
+    const ws = this.ws
+    if (ws?.readyState !== WebSocket.OPEN || this.pong) return
+    ws.send(PING)
+    this.pong = setTimeout(() => {
+      this.pong = null
+      if (this.ws !== ws) return
+      this.dropped()
+      ws.close()
+      this.wait = 1000
+      this.set({ status: 'connecting' })
+      this.open()
+    }, PONG_MS)
+  }
+
+  private heard() {
+    if (this.pong) clearTimeout(this.pong)
+    this.pong = null
+  }
+
+  /** The current socket is gone: its timers with it. */
+  private dropped() {
+    if (this.ping) clearInterval(this.ping)
+    this.ping = null
+    this.heard()
+    this.ws = null
+  }
+
+  /** The network or the page came back: open now rather than after the pause, or test the line. */
+  private back = () => {
+    if (document.visibilityState === 'hidden') return
+    if (this.ws) return this.check()
+    if (!this.timer) return
+    clearTimeout(this.timer)
+    this.timer = null
+    this.wait = 1000
+    this.open()
+  }
+
+  private async askSeated() {
+    if ((await this.seated(this.id)) !== false || this.state.status !== 'connecting') return
+    this.shut()
+    this.set({ status: this.state.table ? 'ended' : 'refused' })
   }
 
   private retry() {
     this.set({ status: 'connecting' })
     if (this.users === 0) return
-    this.timer = setTimeout(() => this.open(), this.wait)
+    this.timer = setTimeout(() => {
+      this.timer = null
+      this.open()
+    }, this.wait)
     this.wait = Math.min(MAX_WAIT_MS, this.wait * 2)
   }
 
   private shut() {
+    window.removeEventListener('online', this.back)
+    document.removeEventListener('visibilitychange', this.back)
     if (this.timer) clearTimeout(this.timer)
     this.timer = null
     const ws = this.ws
-    this.ws = null
+    this.dropped()
     ws?.close(1000)
+  }
+}
+
+/** Whether the signed-in account is still at table `id`; null when the Worker did not say. */
+async function isSeated(id: string): Promise<boolean | null> {
+  try {
+    const res = await fetch('/api/tables/', { credentials: 'same-origin', cache: 'no-store' })
+    // Signed out says nothing about the seat: it is still there at the next sign-in, which the page now asks for.
+    if (res.status === 401) void refreshSession()
+    if (!res.ok) return null
+    const { tables } = (await res.json()) as { tables: { id: string }[] }
+    return tables.some(t => t.id === id)
+  } catch {
+    return null
   }
 }
 
@@ -123,7 +197,7 @@ const connections = new Map<string, Connection>()
 function connection(id: string): Connection {
   let c = connections.get(id)
   if (!c) {
-    c = new Connection(id)
+    c = new Connection(id, isSeated)
     connections.set(id, c)
   }
   return c

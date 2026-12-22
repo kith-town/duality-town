@@ -5,7 +5,7 @@ import { characterSync } from '../../builder/sync'
 import { newCampaign } from '../../campaigns/campaign'
 import { addCampaigns, deleteCampaign } from '../../campaigns/store'
 import { campaignSync } from '../../campaigns/sync'
-import { merge } from '../sync'
+import { mergeLists as merge } from '../mergeLists'
 
 const c = (id: string, updatedAt: number) => ({ id, updatedAt })
 

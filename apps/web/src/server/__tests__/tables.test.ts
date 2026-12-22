@@ -6,7 +6,7 @@ import type { Countdown } from '../../campaigns/encounter'
 import { readClientMessage } from '../../table/protocol'
 import type { Identity } from '../auth/index'
 import { forgetAccount } from '../auth/store'
-import { MAX_SUGGESTIONS, type RoomSql, TableLogic } from '../table/room'
+import { MAX_SUGGESTIONS, type RoomSql, SESSION_AGAIN_MS, TableLogic } from '../table/room'
 import {
   forgetTables,
   handleTables,
@@ -83,6 +83,7 @@ function world(kith?: KithBinding) {
     seat: async p => logic(id).seat(p, 1),
     unseat: async a => logic(id).unseat(a),
     assign: async (a, c) => logic(id).assign(a, c),
+    addFear: async f => logic(id).addFear(f),
     characterOf: async a => logic(id).characterOf(a),
     ensure: async (init, players) => {
       const l = logic(id)
@@ -335,10 +336,49 @@ describe('a table room', () => {
   it('counts the sessions the GM starts; a player cannot start one', () => {
     const room = opened()
     expect(room.snapshot('rae', new Set())?.session).toBe(0)
-    expect(room.apply('gm', { type: 'session' })).toBe('changed')
-    expect(room.apply('rae', { type: 'session' })).toBe('refused')
-    expect(room.apply('gm', { type: 'session' })).toBe('changed')
+    expect(room.apply('gm', { type: 'session' }, 0)).toBe('changed')
+    expect(room.apply('rae', { type: 'session' }, 0)).toBe('refused')
+    expect(room.apply('gm', { type: 'session' }, SESSION_AGAIN_MS)).toBe('changed')
     expect(room.snapshot('rae', new Set())?.session).toBe(2)
+  })
+
+  it('takes a double press as one session, posted once', () => {
+    const room = opened()
+    const now = 1_000_000
+    expect(room.takeMoments('gm', { type: 'session' }, now)).toHaveLength(1)
+    expect(room.apply('gm', { type: 'session' }, now)).toBe('changed')
+    expect(room.takeMoments('gm', { type: 'session' }, now + 300)).toEqual([])
+    expect(room.apply('gm', { type: 'session' }, now + 300)).toBe('ignored')
+    expect(room.snapshot('rae', new Set())?.session).toBe(1)
+  })
+
+  it('keeps the newer copy of a character when an old device sends its own', () => {
+    const room = opened()
+    const held = () => room.snapshot('gm', new Set())?.seats[0]?.character
+    const at = (updatedAt: number, hp: number, id = 'c1') => ({
+      ...character,
+      id,
+      updatedAt,
+      play: { hp }
+    })
+    expect(room.apply('rae', { type: 'character', character: at(20, 5) })).toBe('changed')
+    expect(room.apply('rae', { type: 'character', character: at(10, 0) })).toBe('ignored')
+    expect(held()).toMatchObject({ play: { hp: 5 } })
+    // Another character, or none, is the player's choice whenever it was saved.
+    expect(room.apply('rae', { type: 'character', character: at(5, 1, 'c2') })).toBe('changed')
+    expect(room.apply('rae', { type: 'character', character: null })).toBe('changed')
+    expect(held()).toBeNull()
+  })
+
+  it('takes the Fear the bot gave, once the GM has opened it', () => {
+    expect(new TableLogic(roomSql()).addFear(3)).toBe(false)
+    const room = opened()
+    const fear = () => room.snapshot('rae', new Set())?.fear
+    const start = fear() ?? 0
+    expect(room.addFear(1)).toBe(true)
+    expect(fear()).toBe(start + 1)
+    room.addFear(40)
+    expect(fear()).toBe(12)
   })
 
   it('lets the GM set the name, Fear and countdowns, and nobody else', () => {

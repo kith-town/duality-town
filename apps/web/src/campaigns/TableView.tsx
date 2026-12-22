@@ -53,7 +53,7 @@ export function TableView({ id }: { id: string }) {
   // A session the GM started: the assigned character starts it too, once.
   useEffect(() => {
     if (live && mine && table) catchUp(id, table, mine.id)
-  }, [id, live, mine?.id, table?.session])
+  }, [id, live, mine, table?.session])
 
   const assign = (next: string) => {
     const c = characters.find(x => x.id === next)

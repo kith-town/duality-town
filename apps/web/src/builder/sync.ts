@@ -3,7 +3,9 @@
  * `src/server/characters.ts`) as well as in this browser: see `lib/sync.ts`.
  */
 import { createAccountSync } from '../lib/sync'
+import { upgrade } from './character'
 import { isUnfinishedLevel } from './levelUpSteps'
+import { mergeCharacter } from './mergeCharacter'
 import { forgetLocal, isKeeping, keepingDone, readLocal, uploadLocal } from './portrait'
 import { allCharacters, onLocalChange, replaceCharacters, updateCharacter } from './store'
 
@@ -24,6 +26,7 @@ export const characterSync = createAccountSync({
   deletedKey: 'duality.characters.deleted',
   holdingKey: 'duality.characters.holding',
   nameOf: c => c.name || 'an unnamed character',
+  mergeItem: mergeCharacter,
   settle: keepingDone,
   // Artwork being saved or still in this browser, or a level begun and not taken.
   unsavedBeside: c =>
@@ -34,6 +37,7 @@ export const characterSync = createAccountSync({
     forgetLocal(id)
     for (const key of tabNotes(id)) sessionStorage.removeItem(key)
   },
+  upgrade,
   all: allCharacters,
   replace: replaceCharacters,
   onLocalChange,

@@ -8,6 +8,7 @@ import { useState } from 'react'
 import { cap } from '../builder/marks'
 import { useCharacters } from '../builder/store'
 import BackupTools from '../components/BackupTools'
+import { SAVED_WHERE, SaveNotice } from '../components/SaveNotice'
 import { signIn } from '../lib/auth/session'
 import { download, fileName, parseJson } from '../lib/backup'
 import { navigate } from '../lib/router'
@@ -48,9 +49,11 @@ export default function CampaignsApp() {
         </p>
       </div>
     )
+  const notice = <SaveNotice sync={sync} what="campaign" />
   if (route.view === 'campaign')
     return (
       <>
+        {notice}
         <GmSync c={c} />
         <Dashboard c={c} tab={route.tab} />
       </>
@@ -59,6 +62,7 @@ export default function CampaignsApp() {
   if (route.view === 'rules')
     return (
       <>
+        {notice}
         <GmSync c={c} />
         <RulesView c={c} />
       </>
@@ -76,17 +80,11 @@ export default function CampaignsApp() {
     )
   return (
     <>
+      {notice}
       <GmSync c={c} />
       {route.view === 'run' ? <RunView c={c} e={e} /> : <EncounterView c={c} e={e} />}
     </>
   )
-}
-
-const WHERE: Record<SyncStatus, string> = {
-  local: 'saved in this browser',
-  syncing: 'saving to your account…',
-  saved: 'saved to your account',
-  failed: 'kept in this browser: your account could not be reached'
 }
 
 function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) {
@@ -110,7 +108,7 @@ function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) 
       <div className="title-row">
         <h1>Campaigns</h1>
         <p className="count" role="status">
-          {campaigns.length ? `${campaigns.length} ${WHERE[sync]}` : cap(WHERE[sync])}
+          {campaigns.length ? `${campaigns.length} ${SAVED_WHERE[sync]}` : cap(SAVED_WHERE[sync])}
           {sync === 'local' && (
             <>
               .{' '}
