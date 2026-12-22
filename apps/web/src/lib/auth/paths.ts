@@ -42,6 +42,13 @@ export const SIGN_IN_PAGES = {
   reset: '/reset-password/'
 } as const
 
+/**
+ * The mark a sign-in that did not finish leaves for the page it comes back to:
+ * a cookie the Worker sets (`failedMark`) and the page says once and takes away
+ * (`signInFailed.ts`). It says only that it failed, never why.
+ */
+export const SIGN_IN_FAILED = 'dt_sign_in=failed'
+
 /** Kith, where this site's accounts sign in (`handOff`), and its hand-off address. */
 export const KITH = { name: 'kith', handOff: 'https://kith.town/auth/hand-off/' } as const
 

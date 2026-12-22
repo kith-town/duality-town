@@ -65,7 +65,9 @@ type FromKith<T extends { aliases?: string[] }> = Omit<T, 'aliases'> & { aliases
 
 export class KithSite
   extends WorkerEntrypoint<Env, { caller?: string }>
-  implements KithSiteContract<Provisioned>
+  // `shown` (a campaign hidden with its GM's switched off Kith account) is not taken yet:
+  // Kith asks again later until it is.
+  implements Omit<KithSiteContract<Provisioned>, 'shown'>
 {
   /**
    * Make the GM's account, campaign and linked table here for a Kith table, or

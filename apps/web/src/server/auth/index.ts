@@ -20,7 +20,7 @@ import { forgetKithCharacters, KithRefusal } from 'kithtown/kith/worker'
 import { json } from 'kithtown/worker'
 import { type Auth, activityOrigin, createAuth, type Identity } from 'kithtown/worker/auth'
 import { ACTIVITY_MAPPINGS } from '../../campaigns/activity/mappings'
-import { AUTH_PATHS, KITH, SIGN_IN_PAGES } from '../../lib/auth/paths'
+import { AUTH_PATHS, KITH, SIGN_IN_FAILED, SIGN_IN_PAGES } from '../../lib/auth/paths'
 import type { Sql } from '../db'
 import { dropPortraits, type PortraitStore, portraitKeys } from '../portraits'
 import { exportSavedRows } from './export'
@@ -96,6 +96,8 @@ function authOf(deps: AuthDeps): Auth {
     paths: AUTH_PATHS,
     cookiePrefix: 'dt',
     frontDoor: '/build/',
+    // A sign-in that did not finish, so the page it comes back to can say so.
+    failedMark: SIGN_IN_FAILED,
     // A first sign-in takes over the account made ahead under its Discord
     // username, so the characters and seats saved for that player wait for them.
     claimWaiting: true,

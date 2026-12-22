@@ -29,14 +29,19 @@
  *     there) or away answers `{ synced: false }`; the table plays on.
  */
 
-import { type KithBinding, KithError, type ManagedTable } from 'kithtown/client'
+import {
+  type KithBinding,
+  KithError,
+  type ManagedTable,
+  type ManagedTableMissing
+} from 'kithtown/client'
 import {
   answerKithSession,
   KITH_INTENTS,
   type KithIntent,
   KithRefusal,
-  kithTableOf,
   linkKithTable,
+  readKithTable,
   siteGateway,
   syncKithSeat
 } from 'kithtown/kith/worker'
@@ -50,7 +55,7 @@ export const KITH_REFUSALS = {
   notALink:
     'That is not a Kith.town campaign’s address: copy it from the campaign’s page on kith.town',
   unreachable: 'Kith.town can’t be reached just now: try again in a moment',
-  notFound: 'Kith.town has no such campaign you can see, or can’t be reached just now',
+  notFound: 'Kith.town has no such campaign you can see',
   notYours: 'Only someone who runs that campaign on Kith.town can link this one to it',
   notLinked: 'This campaign is not linked to Kith.town',
   notNext: 'That is not the campaign’s next session on Kith.town',
@@ -237,38 +242,19 @@ function refused(error: unknown): Response {
   return json({ errorMessage: message }, error.status)
 }
 
-/** The Kith table, as `me` sees it there, or null with none linked or Kith away. */
+/** The Kith table, as `me` sees it there, or why not: Kith away (or none linked), or refusing. */
 async function read(
   row: KithRow,
   me: Identity,
   kith: KithBinding | undefined
-): Promise<ManagedTable | null> {
-  if (row.kith_campaign_id === null || kith === undefined) return null
-  return kithTableOf(siteGateway(kith, me.discordId), row.kith_campaign_id)
+): Promise<ManagedTable | ManagedTableMissing> {
+  if (row.kith_campaign_id === null || kith === undefined) return 'away'
+  return readKithTable(siteGateway(kith, me.discordId), row.kith_campaign_id)
 }
 
-/** Kith's read of one campaign, `GET /v1/campaigns/{id}`. */
-const CAMPAIGN_READ = /^\/v1\/campaigns\/[^/]+$/
-
-/**
- * `kith`, noting whether Kith answered a 404 (a table it won't show this
- * viewer), which `kithTableOf` answers as null just as it does Kith away.
- */
-function notingHidden(kith: KithBinding): { binding: KithBinding; hidden: () => boolean } {
-  let hidden = false
-  return {
-    binding: {
-      fetch: async request => {
-        const response = await kith.fetch(request)
-        // The campaign's own read: not its sessions, nor anything else Kith may not have.
-        if (response.status === 404 && CAMPAIGN_READ.test(new URL(request.url).pathname))
-          hidden = true
-        return response
-      }
-    },
-    hidden: () => hidden
-  }
-}
+/** The table to show, null whatever the reason there is none. */
+const shown = (got: ManagedTable | ManagedTableMissing): ManagedTable | null =>
+  typeof got === 'string' ? null : got
 
 /**
  * `/api/tables/<id>/kith*` for the GM (`isGm`) or a seated player (`seated`):
@@ -287,19 +273,19 @@ export async function handleKith(
   if (!rights.isGm && !rights.seated) return json({ errorMessage: 'No such campaign' }, 404)
 
   if (sub === undefined && method === 'GET') {
-    const noted = kith && notingHidden(kith)
-    let table = await read(row, me, noted?.binding)
-    if (rights.isGm) await bindKithChannel(sql, row, table)
+    let got = await read(row, me, kith)
     // A player seated here whom Kith.town won't show the table to yet (they joined before a
     // seat here was a seat there, or that seat missed), when Kith answered "no such table"
     // rather than not at all: seated there now, so the section shows for every player as
     // for the GM, then read again. Kith seats nobody its GM took off the table.
-    else if (
-      table === null &&
-      noted?.hidden() &&
+    if (
+      !rights.isGm &&
+      got === 'refused' &&
       (await seatOnKith(kith, sql, me, row, { unasked: true }))
     )
-      table = await read(row, me, kith)
+      got = await read(row, me, kith)
+    const table = shown(got)
+    if (rights.isGm) await bindKithChannel(sql, row, table)
     // Hidden by its GM: nobody's page shows it, but it was still read, so its channel stays
     // bound and a player's missing seat is mended.
     if (await kithHidden(sql, row))
@@ -370,7 +356,7 @@ export async function handleKith(
         row.owner_id,
         row.campaign_id
       )
-    const table = await read(row, me, kith)
+    const table = shown(await read(row, me, kith))
     await bindKithChannel(sql, row, table)
     if (b.hidden)
       return json({
