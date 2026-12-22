@@ -2,15 +2,13 @@ import { expect, type Page, test } from '@playwright/test'
 import { kitSettled, needlessScroll } from 'kithtown/gates/playwright'
 import type { SessionAnswer } from '../src/lib/auth/paths'
 import type { TableSnapshot } from '../src/table/protocol'
-import { emptyRoom } from './_emptyRoom'
 import { buildBard } from './_wizard'
 
 /**
- * No needless scrolling (Jrvs): a page scrolls only when its content demands it
- * (`emptyRoom`), and the footer ends a short page at the foot of the screen, in
- * the flow (the kit's `needlessScroll`). One address of every route type, and
- * every view of the Builder and Campaigns, on a desktop and a phone. A new
- * route joins the list here.
+ * No needless scrolling (Jrvs): a page scrolls only when its content demands it,
+ * and the footer ends a short page at the foot of the screen, in the flow (the
+ * kit's `needlessScroll`). One address of every route type, and every view of the
+ * Builder and Campaigns, on a desktop and a phone. A new route joins the list here.
  */
 const PAGES = [
   '/',
@@ -58,9 +56,7 @@ const visit = (page: Page, path: string) =>
  */
 async function holds(page: Page, what: string, { fills = false } = {}) {
   await kitSettled(page)
-  // The kit's reading of main is `emptyRoom`'s here (`_emptyRoom.ts` says why).
-  const footer = (await needlessScroll(page)).filter(f => !f.includes('taller than its content'))
-  expect.soft([...footer, ...(fills ? [] : await emptyRoom(page))], what).toEqual([])
+  expect.soft(await needlessScroll(page, fills ? { room: false } : {}), what).toEqual([])
 }
 
 for (const path of PAGES) {
