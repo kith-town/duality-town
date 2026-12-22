@@ -239,7 +239,9 @@ Only the layout follows the paper sheet: its art, frames and trade dress are Pro
   sending what is unsaved and asking about what could not be sent. Each list keeps whose copy it is
   and what the account has of it (`duality.<list>.holding`): a lapsed session leaves the copy for the
   same account, and another account's sign-in drops it. Work made signed out belongs to nobody and
-  joins whoever signs in. Deleting the account leaves the copy, disowned.
+  joins whoever signs in. Deleting the account removes the copy too (`pages/account.astro`), and
+  takes this site's characters off the player's Kith.town seats (`forgetKithCharacters`); with
+  Kith.town away the deletion is refused. It touches no other site.
 - The client's session store is `src/lib/auth/session.ts`; the header's control is
   `components/SignIn.astro`.
 

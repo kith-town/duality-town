@@ -72,8 +72,6 @@ export type AccountSync = {
   kept: KeptHere
   /** Drops a copy another account left here, now that this one is signed in. */
   dropAnothers: () => Promise<unknown>
-  /** That account is gone: its copy here is nobody's, as if made signed out. */
-  disown: (account: string) => void
 }
 
 /**
@@ -355,7 +353,7 @@ export function createAccountSync<T extends Synced, Name extends string>({
       if (event.key !== holdingKey || event.newValue !== null) return
       removals++
       stopWaiting()
-      // This tab's own notes on what is gone go with it (`disown` keeps the list).
+      // This tab's own notes on what is gone go with it.
       try {
         const was = JSON.parse(event.oldValue ?? 'null') as Holding | null
         const still = new Set(all().map(item => item.id))
@@ -403,9 +401,6 @@ export function createAccountSync<T extends Synced, Name extends string>({
     dropAnothers: async () => {
       const held = holding()
       if (held && signedIn() && held.account !== accountId()) await dropAnothers()
-    },
-    disown: account => {
-      if (holding()?.account === account) setHolding(null)
     },
     subscribe,
     status: () => status,

@@ -78,3 +78,22 @@ test('another account signing in after a lapse drops the copy, on any page', asy
   await page.reload()
   await expect.poll(() => kept(page)).toEqual([0, null])
 })
+
+test('deleting the account removes the browser’s copy with it', async ({ page }) => {
+  await signedIn(page, true)
+  let session = true
+  await page.route('**/auth/session/', route =>
+    session
+      ? route.fulfill({ json: { account: 'acct-1', name: 'Sam', avatarUrl: null } })
+      : route.fulfill({ status: 401, json: {} })
+  )
+  await page.route('**/auth/delete-account/', route => {
+    session = false
+    return route.fulfill({ status: 204 })
+  })
+  await page.goto('/account/')
+  await page.getByLabel('Type DELETE to confirm').fill('DELETE')
+  await page.getByRole('button', { name: 'Delete account' }).click()
+  await expect(page.getByRole('status')).toContainText('are deleted.')
+  await expect.poll(() => kept(page)).toEqual([0, null])
+})
