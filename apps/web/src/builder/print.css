@@ -169,6 +169,15 @@ dialog.share .rest-sub:not(:first-child) {
 .pp-card :is(.pane-head, .pcard-fold, .mini, .tip) {
   display: none;
 }
+/* A card is too narrow for a long badge on one line beside its name. */
+.pp-card .pcard-badge {
+  flex: 0 1 auto;
+  max-width: 45%;
+  font-size: 0.75rem;
+  line-height: 1.1;
+  text-align: center;
+  white-space: normal;
+}
 .pp-card .compat-mark {
   flex: none;
   margin: 0.2rem 0 0;

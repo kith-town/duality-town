@@ -275,7 +275,7 @@ const kindOf = (w: SheetWeapon, training: number) =>
     ? `phy (${training} less if you deal magic)`
     : w.type.replace('physical', 'phy').replace('magic', 'mag')
 
-/** What the roll adds, as the sheet's dice tray works it out (Sheet.tsx, Wild.tsx). */
+/** What the roll adds, as the sheet's dice tray works it out (Gear.tsx, Companion.tsx). */
 function askOf({ c, d }: Loaded, req: SheetRoll): Ask | Refusal {
   if (req.weapon) {
     const w =

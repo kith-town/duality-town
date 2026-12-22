@@ -2793,6 +2793,7 @@ table.pick.armor th:nth-child(4) {
     bottom: 0;
     width: 100vw;
     max-height: 80dvh;
+    padding-bottom: 4.25rem;
     border-width: 2px 0 0;
     border-radius: var(--radius) var(--radius) 0 0;
   }
@@ -3810,7 +3811,8 @@ dialog.beast-pick {
    look: a plum band for the name, the pages and the actions; paper strips for the
    stat rows; the Sheet page's columns, each one stack. */
 st-sheet.sheet {
-  --st-sheet-column: 19rem;
+  /* Three columns still fit beside the rail on a laptop. */
+  --st-sheet-column: 17rem;
   --st-sheet-rail: 18rem;
   --st-stat-row-rule: var(--rule);
   --st-stat-row-tile: 9.5rem;
@@ -3832,6 +3834,35 @@ st-sheet.sheet {
 .sheet-body {
   --st-space-4: 0.75rem;
   --st-space-3: 0.4rem;
+}
+/* The columns come weapons first, for a phone. Two columns: the features on the
+   left, the weapons over the cards on the right. Three: the weapons last. Tab
+   follows what is on screen (reading-flow). */
+st-sheet-columns.sheet-body {
+  container: sheet-columns / inline-size;
+}
+@container sheet-columns (34.75rem <= width < 52.5rem) {
+  .scol-state {
+    grid-area: 1 / 1 / span 2;
+  }
+  .scol-gear {
+    grid-area: 1 / 2;
+  }
+  .scol-cards {
+    grid-area: 2 / 2;
+  }
+  st-sheet-columns.sheet-body::part(columns) {
+    grid-template-rows: auto 1fr;
+    reading-flow: grid-columns;
+  }
+}
+@container sheet-columns (width >= 52.5rem) {
+  .scol-gear {
+    order: 1;
+  }
+  st-sheet-columns.sheet-body::part(columns) {
+    reading-flow: grid-order;
+  }
 }
 .sheet-rail {
   display: grid;
@@ -4124,8 +4155,8 @@ st-stat-row.traits {
     translate: 0 0.5rem;
   }
 }
-/* Narrow screens: full width along the foot, over the dice tray's last line. */
-@media (max-width: 52rem) {
+/* Narrow screens: full width along the foot, in the strip the open dice tray keeps free. */
+@media (max-width: 46rem) {
   .undo-toast {
     left: 0.5rem;
     right: 0.5rem;

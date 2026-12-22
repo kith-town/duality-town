@@ -79,7 +79,7 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   refreshes, and `play.shortRests` makes the rest after three short ones a long one.
   A card whose text clears or places tokens at a rest or a new session does so (`countersAfter` in
   `abilities.ts`); a feature with several uses has a mark for each (`usesOf`).
-  Beastform and the Ranger's companion (`Wild.tsx`, rules in `wilds.ts`, SRD p.14-22): a Druid's
+  Beastform and the Ranger's companion (`Beast.tsx`, `Companion.tsx`, rules in `wilds.ts`, SRD p.14-22): a Druid's
   form is `play.beastform` (with `beastBase` for a Legendary or Mythic Beast and `beastTrait` for
   Evolution), and `derive` adds its trait bonus, Evasion and attack; marking the last Hit Point
   drops it. A Beastbound Ranger's companion is `Character.companion` (name, attack, Experiences,
@@ -201,12 +201,12 @@ Every grid of cards is masonry: add `masonry` to the grid (`.card-grid`, `.ref-g
 into the column that frees up first, in source order, so tab order is reading order. CSS grid
 lanes where the browser has them; elsewhere `lib/masonry.ts` (started in Base.astro) gives each
 card a row span from its height. One column, no script and print are the plain layout. The
-character sheet is the exception: it follows the official character sheet's layout (`.sheet-body`).
-Evasion, Armor and its Armor Slots lead the traits; the left column is Damage & Health, Hope (with
-the Hope feature), Experience, gold and the class feature; the right is the active weapons (with
-Proficiency), armor and inventory; a book of tabs (Cards, Features, Story, Party, Rules) holds what
-the paper sheet keeps elsewhere. Each column is one stack, so a change in one never moves a card in
-another. A tablet puts the book under the two columns; a phone is one column with Gear as a tab.
+character sheet is the exception: it is the kit's shared sheet layout (`st-sheet`). The traits and
+Hope, then Evasion, Hit Points, Stress and armor are two rows across the top. Under them the Sheet
+page has three columns, each one stack: features (`StateColumn.tsx`), domain cards
+(`DeckColumn.tsx`) and gear (`GearColumn.tsx`). Two columns put the gear over the cards; a phone is
+one column with the gear first, right under the stat rows. The rail (party, campaign rules, scars)
+sits beside them. Story and Log are pages of their own.
 Only the layout follows the paper sheet: its art, frames and trade dress are Prohibited Content
 (DPCGL §1.5).
 
