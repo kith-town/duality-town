@@ -33,6 +33,24 @@ export function Head({ children, aside }: { children: ReactNode; aside?: ReactNo
   )
 }
 
+/** One section of a page: its header joined to a framed body. */
+export function Panel({
+  title,
+  aside,
+  children
+}: {
+  title: ReactNode
+  aside?: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <section className="camp-box">
+      <Head aside={aside}>{title}</Head>
+      <div className="camp-box-body">{children}</div>
+    </section>
+  )
+}
+
 /**
  * A number in a bubble that is round on the left and a squircle on the right,
  * with its label beside it. A sign, if any, is set small.
