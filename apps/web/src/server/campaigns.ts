@@ -5,7 +5,8 @@
  *     the ids deleted on some device, so this one drops its copy.
  *   - `PUT /api/campaigns/<id>` → saves the body, unless the saved one is
  *     newer (`updatedAt`): the answer is the one kept, so the last edit wins
- *     and a stale device learns it lost.
+ *     and a stale device learns it lost. A save that names the copy it was edited
+ *     from (`savedOn`) lands only on that copy, or is answered 412 with the newer one.
  *   - `DELETE /api/campaigns/<id>` → gone, for every device.
  *
  * Campaigns keep working signed out, from the browser's own copy
@@ -13,8 +14,10 @@
  */
 
 import { isForAnother } from '../lib/auth/paths'
+import { savedOn } from '../lib/savedOn'
 import { type Identity, json, sameOrigin } from './auth/index'
 import type { Sql } from './db'
+import { saveOn } from './saveOn'
 
 export const CAMPAIGNS_PATH = '/api/campaigns'
 /** A campaign with a long session log is tens of kilobytes; this leaves room. */
@@ -105,6 +108,12 @@ async function save(request: Request, sql: Sql, accountId: string, id: string): 
   )
   // Deleted on another device: it stays deleted, and this device is told so.
   if (existing?.deleted_at != null) return json({ errorMessage: 'Deleted' }, 410)
+  const on = savedOn(request)
+  if (existing && on !== null) {
+    const saved = await saveOn(sql, 'campaigns', { accountId, id, on }, body)
+    if ('answer' in saved) return saved.answer
+    return json(saved.kept)
+  }
   // The saved one is newer: it is kept, and answered, so the caller takes it.
   if (existing && existing.updated_at > body.updatedAt) return json(JSON.parse(existing.body))
   if (!existing) {

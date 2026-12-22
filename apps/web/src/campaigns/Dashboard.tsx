@@ -8,6 +8,7 @@ import { useState } from 'react'
 import { rollDamage } from '../builder/rolls'
 import { useCharacters } from '../builder/store'
 import { navigate } from '../lib/router'
+import { MAX_NAME } from '../table/protocol'
 import { Countdowns, Npcs, Sessions } from './CampaignNotes'
 import {
   type Campaign,
@@ -92,6 +93,7 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
           <input
             className="camp-name"
             value={c.name}
+            maxLength={MAX_NAME}
             placeholder="Name the campaign"
             aria-label="Campaign name"
             onChange={e => patch({ name: e.target.value })}

@@ -11,11 +11,13 @@
 import { feedback } from 'discord-bot/feedback'
 import type { Account, Binding, BotFeedback, BotStore, Save, Saved } from 'discord-bot/store'
 import { type D1Like, d1Sql } from 'kithtown/worker/d1'
+import { reportError } from 'kithtown/worker/errors'
+import type { TableRooms } from './tables'
 
 type Row = { id: string; body: string; updated_at: number }
 const saved = (r: Row): Saved => ({ id: r.id, body: r.body, updatedAt: r.updated_at })
 
-export function botStore(db: D1Like): BotStore {
+export function botStore(db: D1Like, rooms?: TableRooms): BotStore {
   const sql = d1Sql(db)
 
   const live = async (table: 'characters' | 'campaigns', accountId: string) =>
@@ -37,6 +39,23 @@ export function botStore(db: D1Like): BotStore {
       s.ifAt
     )) !== null
 
+  const fearIn = (body: string | undefined): number => {
+    const { fear } = JSON.parse(body ?? '{}') as { fear?: unknown }
+    return typeof fear === 'number' && Number.isInteger(fear) ? fear : 0
+  }
+
+  /** The campaign's live table hears how its Fear changed, so an open screen shows it and never saves over it. */
+  const tellTable = async (s: Save, before: string) => {
+    const change = fearIn(s.body) - fearIn(before)
+    if (!rooms || change === 0) return
+    const table = await sql.first<{ id: string }>(
+      'select id from live_tables where owner_id = ? and campaign_id = ?',
+      s.accountId,
+      s.id
+    )
+    if (table) await rooms(table.id).addFear(change)
+  }
+
   return {
     async account(discordId): Promise<Account | null> {
       const row = await sql.first<{ account_id: string; name: string | null }>(
@@ -56,7 +75,20 @@ export function botStore(db: D1Like): BotStore {
       return row ? saved(row) : null
     },
     saveCharacter: s => save('characters', s),
-    saveCampaign: s => save('campaigns', s),
+    async saveCampaign(s) {
+      const before = await sql.first<{ body: string }>(
+        'select body from campaigns where account_id = ? and id = ? and updated_at = ?',
+        s.accountId,
+        s.id,
+        s.ifAt
+      )
+      if (!before || !(await save('campaigns', s))) return false
+      // Saved either way: a table that can't be reached takes it when the GM next opens it.
+      await tellTable(s, before.body).catch(error =>
+        reportError('bot: telling the table its Fear failed', error)
+      )
+      return true
+    },
     async binding(channelId): Promise<Binding | null> {
       // A database without the table yet reads as unbound.
       try {

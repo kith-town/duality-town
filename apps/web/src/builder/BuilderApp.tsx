@@ -8,6 +8,7 @@
 import { Button } from 'kithtown/ui/react/button'
 import { useState } from 'react'
 import BackupTools from '../components/BackupTools'
+import { SAVED_WHERE, SaveNotice } from '../components/SaveNotice'
 import { signIn } from '../lib/auth/session'
 import { download, fileName, parseJson } from '../lib/backup'
 import { navigate } from '../lib/router'
@@ -58,12 +59,23 @@ export default function BuilderApp({
   // Levelling up needs a finished level 1 character: send an unfinished one to its builder.
   if (route.view === 'level' && stepsDone(c) < REQUIRED_STEPS.length)
     return <Builder c={c} step={undefined} examples={examples} notes={notes} />
-  if (route.view === 'level') return <LevelUp key={`${c.id}-${c.levels.length}`} c={c} />
+  const notice = <SaveNotice sync={sync} what="character" />
+  if (route.view === 'level')
+    return (
+      <>
+        {notice}
+        <LevelUp key={`${c.id}-${c.levels.length}`} c={c} />
+      </>
+    )
   if (route.view === 'cards') return <PrintCards c={c} />
   return route.view === 'build' ? (
-    <Builder c={c} step={route.step} examples={examples} notes={notes} />
+    <>
+      {notice}
+      <Builder c={c} step={route.step} examples={examples} notes={notes} />
+    </>
   ) : (
     <>
+      {notice}
       {c.campaign?.table && <SeatSync table={c.campaign.table} />}
       <OwnSheet key={c.id} c={c} page={route.view === 'sheet' ? route.page : 'sheet'} />
     </>
@@ -74,13 +86,6 @@ export default function BuilderApp({
 function OwnSheet({ c, page }: { c: Character; page: SheetPage }) {
   const party = useParty(c.id)
   return <Sheet c={c} party={party} page={page} />
-}
-
-const WHERE: Record<SyncStatus, string> = {
-  local: 'saved in this browser',
-  syncing: 'saving to your account…',
-  saved: 'saved to your account',
-  failed: 'kept in this browser: your account could not be reached'
 }
 
 function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatus }) {
@@ -105,7 +110,7 @@ function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatu
       <div className="title-row">
         <h1>Character builder</h1>
         <p className="count" role="status">
-          {characters.length ? `${characters.length} ${WHERE[sync]}` : cap(WHERE[sync])}
+          {characters.length ? `${characters.length} ${SAVED_WHERE[sync]}` : cap(SAVED_WHERE[sync])}
           {sync === 'local' && (
             <>
               .{' '}

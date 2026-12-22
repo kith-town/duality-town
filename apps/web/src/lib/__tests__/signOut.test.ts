@@ -3,7 +3,7 @@ import { AUTH_PATHS, isForAnother } from '../auth/paths'
 import { refreshSession } from '../auth/session'
 import { createAccountSync, type LocalChange } from '../sync'
 
-type Item = { id: string; updatedAt: number }
+type Item = { id: string; updatedAt: number; text?: string }
 
 const globals = ['window', 'localStorage', 'document', 'fetch'] as const
 const real = globals.map(g => [g, Object.getOwnPropertyDescriptor(globalThis, g)] as const)
@@ -45,6 +45,7 @@ const sync = createAccountSync({
   holdingKey: 'things.holding',
   nameOf: (item: Item) => item.id,
   all: () => list,
+  upgrade: item => item,
   replace: next => {
     list = next
   },
@@ -55,7 +56,7 @@ const sync = createAccountSync({
   forget: id => void forgotten.push(id)
 })
 const save = (id: string, updatedAt: number) => {
-  const item = { id, updatedAt }
+  const item = { id, updatedAt, text: `as of ${updatedAt}` }
   list = [item, ...list.filter(x => x.id !== id)]
   tell({ kind: 'save', item })
 }

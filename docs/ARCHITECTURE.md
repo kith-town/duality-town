@@ -237,8 +237,14 @@ Only the layout follows the paper sheet: its art, frames and trade dress are Pro
   (`server/portraits.ts`, `dropPortraits`). Files uploaded before this rule are not swept. The
   bucket must exist before a deploy that carries the binding.
 - **Characters stay local-first.** The builder reads and writes the browser's copy; for someone
-  signed in, `lib/sync.ts` merges it with the account's on sign-in (newest edit of each
-  character wins) and sends every later save. Signed out, nothing leaves the browser.
+  signed in, `lib/sync.ts` merges it with the account's on sign-in and sends every later save.
+  Signed out, nothing leaves the browser.
+- **No device overwrites another's work.** Each save names the account's copy it was made from
+  (`lib/savedOn.ts`); when the account has moved on, the Worker answers 412 with its copy
+  (`server/saveOn.ts`), the browser merges the two field by field against what both started from
+  (`lib/merge3.ts`, kept in `duality.<list>.holding.bases`) and saves again. The later edit wins a
+  single field, long notes keep both. A page loaded before this names no copy and gets the old
+  rule, the newest stamp. The live table's GM page does the same for the room (`campaigns/roomSync.ts`).
 - **Signing out removes the browser's copy** (`lib/signOut.ts`, on the kit's `signOutHere`), after
   sending what is unsaved and asking about what could not be sent. Each list keeps whose copy it is
   and what the account has of it (`duality.<list>.holding`): a lapsed session leaves the copy for the

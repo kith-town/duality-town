@@ -5,8 +5,8 @@
  * countdowns as they change, through the campaign's live table (its room).
  *
  * The GM's campaign stays the one they edit (in this browser and their
- * account): `GmSync` sends its name, Fear and countdowns to the room whenever
- * they change, and folds the players' seats into the party. A player's
+ * account): `GmSync` keeps its name, Fear, countdowns and rules and the room's
+ * the same (`roomSync.ts`), and folds the players' seats into the party. A player's
  * character stays theirs too, in the Builder: the table view marks it with
  * the Builder's own store and sends it to the room after every change.
  */
@@ -14,12 +14,13 @@
 import { ManagedBy } from 'kithtown/kith/ui/react/managed-by'
 import { Button } from 'kithtown/ui/react/button'
 import { inActivityFrame } from 'kithtown/worker/activity/browser'
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { type Character, derive } from '../builder/character'
 import { seatCharacters } from '../builder/party'
 import { useCharacters } from '../builder/store'
 import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
 import { navigate } from '../lib/router'
+import type { ClientMessage } from '../table/protocol'
 import { stamp } from '../table/seat'
 import { sendTo, useTable } from '../table/socket'
 import {
@@ -31,12 +32,14 @@ import {
   type TableInfo,
   useTables
 } from '../table/tables'
-import { type Campaign, MAX_FEAR, type PartyMember, uid } from './campaign'
+import { type Campaign, MAX_FEAR, uid } from './campaign'
 import { tierOf } from './encounter'
 import { InviteHint } from './InviteHint'
 import { KithLink, KithStopSign } from './KithTable'
 import { FearTrack, Head } from './parts'
+import { follow, readAgreed, type Sent, seatedParty, step, writeAgreed } from './roomSync'
 import { href, updateCampaign } from './store'
+import { campaignSync, useSyncStatus } from './sync'
 
 const useSession = () => useSyncExternalStore(subscribeSession, sessionState)
 
@@ -57,23 +60,62 @@ export function useSeats(c: Campaign): Map<string, Character> {
 
 /* ---------------------------------------------------------------- GM ---- */
 
+/** How long the room has to hear from the Discord bot itself what the bot saved. */
+const ROOM_HEARS_MS = 2000
+
 /**
  * Keeps the room in step with the GM's campaign while any campaign screen is
- * open: name, Fear and countdowns go out; seats come in as party members.
+ * open: what the GM changes here goes out, what changed on another device or in
+ * Discord comes in, and seats come in as party members.
  */
 export function GmSync({ c }: { c: Campaign }) {
   const info = useCampaignTable(c)
   const { status, table } = useTable(info?.id ?? null)
 
+  // Whether this device has read the account's copy in this visit.
+  const sync = useSyncStatus()
+  const [current, setCurrent] = useState(false)
   useEffect(() => {
+    if (sync === 'saved' || sync === 'tooLarge') setCurrent(true)
+  }, [sync])
+
+  // What this device sent and the room has not answered yet; a dropped connection may have lost it.
+  const sent = useRef<Sent>({})
+  useEffect(() => () => follow(c.id, false), [c.id])
+  // Fear read from the account that the room did not have, after its moment to hear of it.
+  const [waited, setWaited] = useState<number | null>(null)
+  useEffect(() => {
+    if (status !== 'live') {
+      sent.current = {}
+      follow(c.id, false)
+    }
     if (!info || status !== 'live' || !table || table.you.role !== 'gm') return
-    if (table.name !== c.name) sendTo(info.id, { type: 'name', name: c.name })
-    if (table.fear !== c.fear) sendTo(info.id, { type: 'fear', fear: c.fear })
-    if (JSON.stringify(table.countdowns) !== JSON.stringify(c.countdowns))
-      sendTo(info.id, { type: 'countdowns', countdowns: c.countdowns })
-    if (JSON.stringify(table.rules) !== JSON.stringify(c.rules))
-      sendTo(info.id, { type: 'rules', rules: c.rules })
-  }, [info, status, table, c.name, c.fear, c.countdowns, c.rules])
+    const mine = { name: c.name, fear: c.fear, countdowns: c.countdowns, rules: c.rules }
+    const next = step(mine, table, readAgreed(c.id, info.id), sent.current, current)
+    writeAgreed(c.id, info.id, next.agreed)
+    follow(c.id, next.agreed.fear !== undefined && next.sent.fear === undefined)
+    const { name, countdowns, rules } = next.send
+    let { fear } = next.send
+    let moment: ReturnType<typeof setTimeout> | undefined
+    if (fear !== undefined && fear !== waited && campaignSync.isSaved(c.id)) {
+      // Not pressed here: the bot saves the Fear it gives, then tells the room. Sent now, it counts twice.
+      const arrived = fear
+      moment = setTimeout(() => setWaited(arrived), ROOM_HEARS_MS)
+      fear = undefined
+      delete next.sent.fear
+    }
+    const messages: ClientMessage[] = [
+      ...(name !== undefined ? [{ type: 'name', name } as const] : []),
+      ...(fear !== undefined ? [{ type: 'fear', fear } as const] : []),
+      ...(countdowns !== undefined ? [{ type: 'countdowns', countdowns } as const] : []),
+      ...(rules !== undefined ? [{ type: 'rules', rules } as const] : [])
+    ]
+    // What did not leave (the socket is being opened again) goes at the room's next word.
+    const left = messages.map(m => sendTo(info.id, m))
+    sent.current = left.every(Boolean) ? next.sent : {}
+    if (Object.keys(next.adopt).length) updateCampaign(c.id, x => ({ ...x, ...next.adopt }))
+    return () => clearTimeout(moment)
+  }, [info, status, table, current, waited, c.id, c.name, c.fear, c.countdowns, c.rules])
 
   // The GM's own characters in the party carry the campaign's rules to their sheets.
   const characters = useCharacters()
@@ -86,40 +128,19 @@ export function GmSync({ c }: { c: Campaign }) {
     }
   }, [characters, c.id, c.name, c.rules, c.party])
 
-  // Seats become party members; a member whose seat is gone stays, by name and level.
+  // Seats become party members.
   useEffect(() => {
     if (!table || status !== 'live') return
-    const chars = seatCharacters(table.seats)
-    const seated = new Set(table.seats.map(s => s.accountId))
-    let changed = false
-    const party: PartyMember[] = c.party.map(m => {
-      if (!m.seat) return m
-      if (!seated.has(m.seat)) {
-        changed = true
-        const { seat: _, ...rest } = m
-        return rest
-      }
-      const ch = chars.get(m.seat)
-      const seat = table.seats.find(s => s.accountId === m.seat)
-      const name = ch?.name || seat?.name || m.name
-      const level = ch ? derive(ch).level : m.level
-      if (name === m.name && level === m.level) return m
-      changed = true
-      return { ...m, name, level }
-    })
-    for (const s of table.seats) {
-      if (party.some(m => m.seat === s.accountId)) continue
-      const ch = chars.get(s.accountId)
-      party.push({
-        id: uid(),
-        name: ch?.name || s.name,
-        level: ch ? derive(ch).level : 1,
-        characterId: null,
-        seat: s.accountId
-      })
-      changed = true
-    }
-    if (changed) updateCampaign(c.id, x => ({ ...x, party }))
+    const party = seatedParty(c.party, table.seats, account =>
+      removing.has(seatKey(table.id, account))
+    )
+    for (const key of removing)
+      if (
+        key.startsWith(seatKey(table.id, '')) &&
+        !table.seats.some(s => seatKey(table.id, s.accountId) === key)
+      )
+        removing.delete(key)
+    if (party) updateCampaign(c.id, x => ({ ...x, party }))
   }, [table, status, c.id, c.party])
 
   return null
@@ -327,9 +348,26 @@ export function StartSession({ c }: { c: Campaign }) {
   )
 }
 
-/** The GM removes a player from the table (their character leaves with them). */
-export function removeFromTable(c: Campaign, info: TableInfo | null, accountId: string) {
-  if (info) void removeSeat(info.id, accountId).catch(() => {})
+/** The seats this device's GM is removing: their characters leave with them. */
+const removing = new Set<string>()
+const seatKey = (table: string, account: string) => `${table}:${account}`
+
+/** The GM removes a player from the table (their character leaves with them). Rejects when it did not happen. */
+export async function removeFromTable(
+  c: Campaign,
+  info: TableInfo | null,
+  accountId: string
+): Promise<void> {
+  if (info) {
+    const key = seatKey(info.id, accountId)
+    removing.add(key)
+    try {
+      await removeSeat(info.id, accountId)
+    } catch (e) {
+      removing.delete(key)
+      throw e
+    }
+  }
   updateCampaign(c.id, x => ({ ...x, party: x.party.filter(m => m.seat !== accountId) }))
 }
 

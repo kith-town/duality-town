@@ -193,6 +193,9 @@ dialog.share .rest-sub:not(:first-child) {
   margin: 6mm !important;
 }
 @media print {
+  .save-notice {
+    display: none;
+  }
   .pp-bar,
   .shared-note {
     display: none;

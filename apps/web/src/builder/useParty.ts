@@ -12,7 +12,7 @@ import { useTables } from '../table/tables'
 import { derive } from './character'
 import { type Party, partyOf } from './party'
 import { catchSession } from './sessions'
-import { updateCharacter } from './store'
+import { allCharacters, updateCharacter, useCharacters } from './store'
 
 const CAMPAIGNS = '/campaigns/'
 
@@ -22,11 +22,11 @@ const CAMPAIGNS = '/campaigns/'
  * on the character it holds.
  */
 export function catchUp(tableId: string, table: TableSnapshot, characterId: string): void {
+  const c = allCharacters().find(x => x.id === characterId)
+  if (!c) return
   const allies = partyOf(table, table.you.accountId, { campaign: '', sheet: () => '' }).allies
-  updateCharacter(
-    characterId,
-    c => catchSession(c, derive(c), tableId, table.session ?? 0, allies) ?? c
-  )
+  const caught = catchSession(c, derive(c), tableId, table.session ?? 0, allies)
+  if (caught) updateCharacter(characterId, () => caught)
 }
 
 export function useParty(characterId: string): Party | null {
@@ -43,10 +43,12 @@ export function useParty(characterId: string): Party | null {
   })
   const table = found?.state.table ?? null
   const id = found?.id ?? null
-  // A session the GM started while this sheet is open, or since it was last opened.
+  const mine = useCharacters().find(c => c.id === characterId)
+  // A session the GM started while this sheet is open, or since it was last opened. Looked at
+  // again when the character changes: the account's copy may not have caught it.
   useEffect(() => {
     if (id && table) catchUp(id, table, characterId)
-  }, [id, table?.session, characterId])
+  }, [id, table?.session, mine])
   if (!id || !table) return null
   return partyOf(table, table.you.accountId, {
     campaign: `${CAMPAIGNS}${href.table(id)}`,

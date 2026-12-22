@@ -22,6 +22,8 @@ export function Party({
   characters: ReturnType<typeof useCharacters>
 }) {
   const [name, setName] = useState('')
+  const [asking, setAsking] = useState<string | null>(null)
+  const [failed, setFailed] = useState<string | null>(null)
   const [level, setLevel] = useState(c.partyLevel)
   const table = useCampaignTable(c)
   const players = usePlayers(c)
@@ -33,12 +35,18 @@ export function Party({
       {pcs.length > 0 ? (
         <div className="party masonry">
           {pcs.map(p => {
-            const remove = () => {
-              const seat = p.member.seat
-              if (seat) removeFromTable(c, table, seat)
-              else set(c.party.filter(m => m.id !== p.member.id))
-            }
-            const label = p.member.seat ? `Remove ${p.name} from the campaign` : `Remove ${p.name}`
+            const seat = p.member.seat
+            const remove = seat
+              ? () => {
+                  // Removing a player takes a second press: it ends their seat, not just a line here.
+                  if (asking !== seat) return setAsking(seat)
+                  setAsking(null)
+                  setFailed(null)
+                  removeFromTable(c, table, seat).catch(() => setFailed(p.name))
+                }
+              : () => set(c.party.filter(m => m.id !== p.member.id))
+            const sure = seat !== undefined && asking === seat
+            const label = seat ? `Remove ${p.name} from the campaign` : `Remove ${p.name}`
             if (p.character)
               return (
                 <PartyCard
@@ -51,7 +59,7 @@ export function Party({
                   action={
                     <Button native>
                       <button type="button" className="pcard-x" aria-label={label} onClick={remove}>
-                        ×
+                        {sure ? 'Remove?' : '×'}
                       </button>
                     </Button>
                   }
@@ -98,7 +106,7 @@ export function Party({
                 )}
                 <Button native size="sm">
                   <button type="button" className="x" aria-label={label} onClick={remove}>
-                    ×
+                    {sure ? 'Remove?' : '×'}
                   </button>
                 </Button>
               </div>
@@ -109,6 +117,11 @@ export function Party({
         <p className="camp-none">
           No one in the party yet. Add characters from the Builder or by name, or invite your
           players.
+        </p>
+      )}
+      {failed && (
+        <p className="live-error" role="alert">
+          {failed} was not removed. Try again.
         </p>
       )}
       <div className="party-tools">

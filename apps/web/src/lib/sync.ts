@@ -6,7 +6,9 @@
  * The browser's copy stays the one the screens read and write, so nothing
  * waits on the network and they work signed out and offline. On sign-in the
  * two lists are merged by `updatedAt`, newest edit winning per item; after
- * that every local save is sent, a moment after the last keystroke.
+ * that every local save is sent, a moment after the last keystroke, with the
+ * copy it was edited from (`savedOn.ts`). When another device saved in between,
+ * the two edits are merged (`merge3.ts`), so neither device undoes the other.
  *
  * Whose copy it is stays written beside it (`Holding`). Signing out removes it
  * (`lib/signOut.ts`, by `kept`); a session that lapsed leaves it for the same
@@ -17,21 +19,33 @@ import type { KeptHere } from 'kithtown/ui/sign-out'
 import { useSyncExternalStore } from 'react'
 import { FOR_ACCOUNT } from './auth/paths'
 import { refreshSession, sessionState, subscribeSession } from './auth/session'
+import { merge3 } from './merge3'
+import { mergeLists, type Synced } from './mergeLists'
+import { SAVED_ON } from './savedOn'
 
 const SEND_AFTER_MS = 800
+/** The first and the longest pause before what did not arrive is sent again. */
+const RETRY_MS = 5_000
+const MAX_RETRY_MS = 120_000
+/** A window that comes into focus reads the account again at most this often. */
+const FOCUS_MS = 10_000
+/** How often one save is merged and sent again while another device keeps saving. */
+const MAX_MERGES = 4
 
 export type SyncStatus =
   /** Signed out: this browser only. */
   | 'local'
   | 'syncing'
   | 'saved'
-  /** Signed in, but the last send did not arrive; it is retried on the next change. */
+  /** Signed in, but a send did not arrive; it is tried again with a growing pause. */
   | 'failed'
+  /** Something here is larger than the account takes, so it stays in this browser alone. */
+  | 'tooLarge'
 
 /** What a store tells its sync: an item saved or deleted on this device. */
-export type LocalChange<T> = { kind: 'save'; item: T } | { kind: 'delete'; id: string }
-
-type Synced = { id: string; updatedAt: number }
+export type LocalChange<T> =
+  /** `was`: the item before this change, unless it is new. */
+  { kind: 'save'; item: T; was?: T } | { kind: 'delete'; id: string }
 
 export type AccountSyncOptions<T extends Synced, Name extends string> = {
   /** The account's list, with its trailing slash; an item is at `<api><id>/`. */
@@ -45,6 +59,8 @@ export type AccountSyncOptions<T extends Synced, Name extends string> = {
   deletedKey: string
   /** The localStorage key for whose copy this is, and what of it the account has (`Holding`). */
   holdingKey: string
+  /** Two edits of one item, both from `base`, as one; `later` wins what both changed. */
+  mergeItem?: (base: T, later: T, earlier: T) => T
   /** What the player calls one, for the sign-out warning. */
   nameOf: (item: T) => string
   /** Work still being prepared on this page; signing out waits for it before it sends. */
@@ -55,6 +71,8 @@ export type AccountSyncOptions<T extends Synced, Name extends string> = {
   forget?: (id: string) => void
   /** The store's list as it is now. */
   all: () => T[]
+  /** An item as the account sent it, with the fields an older save lacks filled in. */
+  upgrade: (item: T) => T
   /** Writes a settled list to the store, without it coming back as a local change. */
   replace: (list: T[]) => void
   onLocalChange: (listener: (change: LocalChange<T>) => void) => () => void
@@ -68,6 +86,10 @@ export type AccountSync = {
   status: () => SyncStatus
   /** Where this device's list is kept right now. Using it starts the sync. */
   useSyncStatus: () => SyncStatus
+  /** Reads the account's list again, unless an edit here is still on its way. */
+  refresh: () => void
+  /** Whether the account has this device's copy of an item as it is now. */
+  isSaved: (id: string) => boolean
   /** This list, for sign-out: what the account lacks, sending it, removing it all. */
   kept: KeptHere
   /** Drops a copy another account left here, now that this one is signed in. */
@@ -87,36 +109,9 @@ const accountId = (): string | null => {
 
 const signedIn = () => sessionState().status === 'signedIn'
 
-/**
- * What a merge of this device's list with the account's decides.
- * Exported for the tests: no network, no storage.
- */
-export function merge<T extends Synced>(
-  local: T[],
-  server: T[],
-  deleted: string[],
-  locallyDeleted: string[]
-): { list: T[]; send: T[]; remove: string[] } {
-  const gone = new Set(deleted)
-  const dropped = new Set(locallyDeleted)
-  const byId = new Map<string, T>()
-  const send: T[] = []
-  for (const s of server) if (!dropped.has(s.id)) byId.set(s.id, s)
-  const onServer = new Map(server.map(s => [s.id, s]))
-  for (const l of local) {
-    if (gone.has(l.id)) continue
-    const s = onServer.get(l.id)
-    if (!s || l.updatedAt > s.updatedAt) {
-      byId.set(l.id, l)
-      send.push(l)
-    }
-  }
-  return {
-    list: [...byId.values()],
-    send,
-    remove: locallyDeleted.filter(id => onServer.has(id))
-  }
-}
+/** Whether two copies hold the same work, whenever each was saved. */
+const same = <T extends Synced>(a: T, b: T): boolean =>
+  JSON.stringify({ ...a, updatedAt: 0 }) === JSON.stringify({ ...b, updatedAt: 0 })
 
 /** One list's sync with the account. Each list makes its own, once, at module level. */
 export function createAccountSync<T extends Synced, Name extends string>({
@@ -124,6 +119,7 @@ export function createAccountSync<T extends Synced, Name extends string>({
   listName,
   deletedKey,
   all,
+  upgrade,
   replace,
   onLocalChange,
   afterPull,
@@ -131,7 +127,8 @@ export function createAccountSync<T extends Synced, Name extends string>({
   nameOf,
   settle,
   unsavedBeside,
-  forget
+  forget,
+  mergeItem = merge3
 }: AccountSyncOptions<T, Name>): AccountSync {
   let status: SyncStatus = 'local'
   const listeners = new Set<() => void>()
@@ -203,6 +200,70 @@ export function createAccountSync<T extends Synced, Name extends string>({
     return res
   }
 
+  /**
+   * What each unsent edit here started from: the item as the account last sent
+   * or took it. Kept in storage, as an edit may wait there over a reload and as
+   * the browser's tabs share one list, and dropped once the account has the edit:
+   * from then the item is its own start.
+   */
+  type Base = {
+    from: T
+    /** The stamps sent since with no answer: a save the account took all the same is known by them. */
+    sent: number[]
+  }
+  const basesKey = `${holdingKey}.bases`
+  let unwrittenBases: Record<string, Base> | null = null
+  function bases(): Record<string, Base> {
+    if (unwrittenBases) return unwrittenBases
+    try {
+      const raw = JSON.parse(localStorage.getItem(basesKey) ?? '{}')
+      return raw !== null && typeof raw === 'object' ? raw : {}
+    } catch {
+      return {}
+    }
+  }
+  function setBases(next: Record<string, Base>) {
+    unwrittenBases = null
+    try {
+      localStorage.removeItem(basesKey)
+      if (Object.keys(next).length) localStorage.setItem(basesKey, JSON.stringify(next))
+    } catch {
+      unwrittenBases = next
+    }
+  }
+  /** The account holds `theirs`; `now` is this device's copy, kept apart only while it differs. */
+  function settleBase(theirs: T, now: T | undefined) {
+    const { [theirs.id]: _, ...rest } = bases()
+    const unsent = now && now.updatedAt !== theirs.updatedAt
+    setBases(unsent ? { ...rest, [theirs.id]: { from: theirs, sent: [] } } : rest)
+  }
+  function noteSent({ id, updatedAt }: T) {
+    const all = bases()
+    const base = all[id]
+    if (base) setBases({ ...all, [id]: { ...base, sent: [...base.sent, updatedAt].slice(-9) } })
+  }
+  const baseOf = (item: T): T | undefined =>
+    bases()[item.id]?.from ?? (holding()?.at[item.id] === item.updatedAt ? item : undefined)
+
+  /**
+   * This device's copy of an item and the account's as one: the account's own
+   * object when this device adds nothing to it, null when what this one started
+   * from is not known. Where both changed the same thing, the later edit wins.
+   */
+  function both(mine: T, theirs: T): T | null {
+    const own = bases()[mine.id]?.sent.includes(theirs.updatedAt)
+    const base = own ? theirs : baseOf(mine)
+    if (!base) return null
+    if (mine.updatedAt === base.updatedAt || same(mine, theirs)) return theirs
+    if (theirs.updatedAt === base.updatedAt) return mine
+    const merged =
+      mine.updatedAt >= theirs.updatedAt
+        ? mergeItem(base, mine, theirs)
+        : mergeItem(base, theirs, mine)
+    if (same(merged, theirs)) return theirs
+    return { ...merged, updatedAt: Math.max(Date.now(), mine.updatedAt + 1, theirs.updatedAt + 1) }
+  }
+
   /** Counts the times the copy was removed: an answer asked for before one writes nothing after it. */
   let removals = 0
 
@@ -222,6 +283,7 @@ export function createAccountSync<T extends Synced, Name extends string>({
   function removeCopy(ids: string[]) {
     removals++
     stopWaiting()
+    setBases({})
     const gone = new Set(ids)
     replace(all().filter(item => !gone.has(item.id)))
     for (const id of ids) forget?.(id)
@@ -243,11 +305,22 @@ export function createAccountSync<T extends Synced, Name extends string>({
     if (held && account !== null && held.account !== account) removeCopy(Object.keys(held.at))
   }
 
-  async function put(c: T): Promise<void> {
+  /** Puts `item` in this device's list in place of its own copy, if it still has one. */
+  const keep = (item: T) => replace(all().map(x => (x.id === item.id ? item : x)))
+
+  /** Items over the account's size limit: sending one again, unchanged, changes nothing. */
+  const tooLarge = new Set<string>()
+
+  async function put(c: T, merges = 0): Promise<void> {
     const asked = removals
+    const base = baseOf(c)
+    noteSent(c)
     const res = await ask(`${api}${c.id}/`, {
       method: 'PUT',
-      headers: { 'content-type': 'application/json' },
+      headers: {
+        'content-type': 'application/json',
+        ...(base ? { [SAVED_ON]: String(base.updatedAt) } : {})
+      },
       body: JSON.stringify(c)
     })
     if (asked !== removals) return
@@ -256,13 +329,77 @@ export function createAccountSync<T extends Synced, Name extends string>({
       replace(all().filter(x => x.id !== c.id))
       return
     }
-    if (!res.ok) throw new Error(`save answered ${res.status}`)
-    const kept = (await res.json()) as T
+    if (res.status === 413) {
+      tooLarge.add(c.id)
+      return
+    }
+    if (!res.ok && res.status !== 412) throw new Error(`save answered ${res.status}`)
+    const theirs = upgrade((await res.json()) as T)
     if (asked !== removals) return
-    note(kept.id, kept.updatedAt)
-    // The account held a newer edit: it wins here as well.
-    if (kept.updatedAt > c.updatedAt) replace(all().map(x => (x.id === kept.id ? kept : x)))
+    tooLarge.delete(c.id)
+    const now = all().find(x => x.id === c.id)
+    // The account took it: only what was typed since is still this device's own.
+    if (res.ok && same(theirs, c)) settleBase(c, now)
+    const settled = now ? (both(now, theirs) ?? theirs) : theirs
+    settleBase(theirs, now ? settled : undefined)
+    note(theirs.id, theirs.updatedAt)
+    if (!now) return
+    if (settled !== now) keep(settled)
+    // Another device saved since this one last read it: the two edits, merged, go back.
+    if (res.status !== 412 || settled === theirs) return
+    if (merges >= MAX_MERGES) throw new Error('another device keeps saving')
+    return put(settled, merges + 1)
   }
+
+  /** Whether the account lacks this copy of an item. */
+  const isUnsent = (item: T) => holding()?.at[item.id] !== item.updatedAt
+
+  /**
+   * Sends an item as it is by then, after any send of it already on its way: two
+   * at once would have this device refused over its own save.
+   */
+  const sending = new Map<string, Promise<void>>()
+  function send(id: string): Promise<void> {
+    const before = sending.get(id) ?? Promise.resolve()
+    const run = before
+      .catch(() => {})
+      .then(() => {
+        const now = all().find(item => item.id === id)
+        return now && isUnsent(now) ? put(now) : undefined
+      })
+    sending.set(id, run)
+    const done = () => {
+      if (sending.get(id) === run) sending.delete(id)
+    }
+    run.then(done, done)
+    return run
+  }
+
+  let retryIn = RETRY_MS
+  let retry: ReturnType<typeof setTimeout> | null = null
+  /** What the sends came to: saved only when the account has everything here. */
+  function settleStatus(failed = false) {
+    if (!failed) {
+      if (waiting.size > 0 || sending.size > 0) return
+      const unsent = all().filter(isUnsent)
+      if (unsent.every(item => tooLarge.has(item.id)) && pendingDeletes().length === 0) {
+        retryIn = RETRY_MS
+        return setStatus(unsent.length ? 'tooLarge' : 'saved')
+      }
+    }
+    setStatus('failed')
+    if (retry || accountId() === null) return
+    retry = setTimeout(() => {
+      retry = null
+      void pull()
+    }, retryIn)
+    retryIn = Math.min(MAX_RETRY_MS, retryIn * 2)
+  }
+  const sent = () => settleStatus()
+  const unsentNow = () => settleStatus(true)
+
+  /** Deleted here while a pull was on its way, whose list may still name them. */
+  const deletedMeanwhile = new Set<string>()
 
   async function remove(id: string): Promise<void> {
     const res = await ask(`${api}${id}/`, { method: 'DELETE' })
@@ -270,8 +407,18 @@ export function createAccountSync<T extends Synced, Name extends string>({
     setPendingDeletes(pendingDeletes().filter(x => x !== id))
   }
 
-  async function pull(): Promise<void> {
+  let pulling: Promise<void> | null = null
+  /** Reads the account's list, merges it with this one, and sends what the account lacks. */
+  function pull(): Promise<void> {
+    pulling ??= readAccount().finally(() => {
+      pulling = null
+    })
+    return pulling
+  }
+
+  async function readAccount(): Promise<void> {
     setStatus('syncing')
+    deletedMeanwhile.clear()
     try {
       const left = holding()
       if (left && left.account !== accountId()) await dropAnothers()
@@ -282,21 +429,47 @@ export function createAccountSync<T extends Synced, Name extends string>({
       if (!res.ok) throw new Error(`list answered ${res.status}`)
       const answer = (await res.json()) as Record<Name, T[]> & { deleted: string[] }
       if (asked !== removals) return
-      const plan = merge(all(), answer[listName], answer.deleted, pendingDeletes())
+      // A save answered while the list was on its way is newer than what the list says.
+      const here = new Map(all().map(item => [item.id, item]))
+      const theirs = answer[listName]
+        .map(upgrade)
+        .filter(item => !deletedMeanwhile.has(item.id))
+        .map(item => {
+          const mine = here.get(item.id)
+          const base = mine && baseOf(mine)
+          return base && base.updatedAt > item.updatedAt ? base : item
+        })
+      const toDelete = pendingDeletes()
+      const plan = mergeLists(all(), theirs, answer.deleted, toDelete, both)
       replace(plan.list)
-      const has = new Map(answer[listName].map(item => [item.id, item.updatedAt]))
+      const known = bases()
+      const unsent = new Set(plan.send.map(item => item.id))
+      setBases(
+        Object.fromEntries(
+          theirs
+            .filter(x => unsent.has(x.id))
+            .map(from => [from.id, { from, sent: known[from.id]?.sent ?? [] }])
+        )
+      )
+      const has = new Map(theirs.map(item => [item.id, item.updatedAt]))
       setHolding({
         account,
         at: Object.fromEntries(plan.list.map(item => [item.id, has.get(item.id) ?? 0]))
       })
-      const sends = await Promise.allSettled([...plan.send.map(put), ...plan.remove.map(remove)])
+      const sends = await Promise.allSettled([
+        ...plan.send.map(item => send(item.id)),
+        ...plan.remove.map(remove)
+      ])
       if (asked !== removals) return
-      if (sends.some(send => send.status === 'rejected')) throw new Error('not all of it was sent')
-      setPendingDeletes([])
-      setStatus('saved')
+      if (sends.some(result => result.status === 'rejected')) return unsentNow()
+      // Those the account never had, or had deleted already, need no telling. One deleted since stays
+      // until its own request has landed.
+      const settled = new Set(toDelete.filter(id => !deletedMeanwhile.has(id)))
+      setPendingDeletes(pendingDeletes().filter(id => !settled.has(id)))
+      settleStatus()
       await afterPull?.()
     } catch {
-      setStatus('failed')
+      unsentNow()
     }
   }
 
@@ -306,14 +479,14 @@ export function createAccountSync<T extends Synced, Name extends string>({
       waiting.delete(change.id)
       // Remembered either way: signed out, it is sent at the next sign-in.
       setPendingDeletes([...new Set([...pendingDeletes(), change.id])])
-      if (signedIn())
-        remove(change.id).then(
-          () => setStatus('saved'),
-          () => setStatus('failed')
-        )
+      deletedMeanwhile.add(change.id)
+      if (signedIn()) remove(change.id).then(sent, unsentNow)
       return
     }
     const { id } = change.item
+    const { was } = change
+    if (was && holding()?.at[id] === was.updatedAt)
+      setBases({ ...bases(), [id]: { from: was, sent: [] } })
     // The account's from now, sent or not: a lapse before it is sent must not pass it on.
     if (holding()?.at[id] === undefined) note(id, 0)
     if (!signedIn()) return
@@ -323,12 +496,7 @@ export function createAccountSync<T extends Synced, Name extends string>({
       id,
       setTimeout(() => {
         waiting.delete(id)
-        const now = all().find(c => c.id === id)
-        if (!now) return
-        put(now).then(
-          () => waiting.size === 0 && setStatus('saved'),
-          () => setStatus('failed')
-        )
+        send(id).then(sent, unsentNow)
       }, SEND_AFTER_MS)
     )
   }
@@ -343,7 +511,8 @@ export function createAccountSync<T extends Synced, Name extends string>({
       const now = accountId()
       if (now === was) return
       was = now
-      if (now !== null) void pull()
+      // One still running is the last account's.
+      if (now !== null) void (pulling ?? Promise.resolve()).then(pull)
       else setStatus('local')
     }
     subscribeSession(onSession)
@@ -353,6 +522,7 @@ export function createAccountSync<T extends Synced, Name extends string>({
       if (event.key !== holdingKey || event.newValue !== null) return
       removals++
       stopWaiting()
+      setBases({})
       // This tab's own notes on what is gone go with it.
       try {
         const was = JSON.parse(event.oldValue ?? 'null') as Holding | null
@@ -365,8 +535,20 @@ export function createAccountSync<T extends Synced, Name extends string>({
     })
     // What changed elsewhere (a sheet the Discord bot marked, the Fear it gave) shows when the tab comes back.
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && signedIn() && waiting.size === 0) void pull()
+      if (document.visibilityState === 'visible') refresh()
     })
+    window.addEventListener('online', refresh)
+    // Beside another window (Discord, say) this one is never hidden: focus is its return.
+    let focused = Date.now()
+    window.addEventListener('focus', () => {
+      if (Date.now() - focused < FOCUS_MS) return
+      focused = Date.now()
+      refresh()
+    })
+  }
+
+  function refresh() {
+    if (signedIn() && waiting.size === 0) void pull()
   }
 
   function subscribe(listener: () => void) {
@@ -391,13 +573,15 @@ export function createAccountSync<T extends Synced, Name extends string>({
       await pull()
       // What the pull could not send, or what followed it (artwork just uploaded).
       stopWaiting()
-      await Promise.allSettled(unsavedItems().map(put))
+      await Promise.allSettled(unsavedItems().map(item => send(item.id)))
     },
     clear: () => removeCopy(all().map(item => item.id))
   }
 
   return {
     kept,
+    refresh,
+    isSaved: id => all().some(item => item.id === id && !isUnsent(item)),
     dropAnothers: async () => {
       const held = holding()
       if (held && signedIn() && held.account !== accountId()) await dropAnothers()

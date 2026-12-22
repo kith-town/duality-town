@@ -10,9 +10,14 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import type { Character } from '../builder/character'
 import { allCharacters, updateCharacter, useCharacters } from '../builder/store'
+import { characterSync } from '../builder/sync'
 import { type CampaignLink, sameLink } from '../campaigns/rulesets'
 import { sessionState, subscribeSession } from '../lib/auth/session'
 import { sendTo, type TableState, useTable } from './socket'
+
+/** The other device tells the room at once and its account a moment later (`lib/sync.ts`). */
+const ACCOUNT_HAS_IT_MS = 2000
+const MAX_WAIT_MS = 60_000
 
 /** What leaves the browser: the character as the Builder saves it, the player's notes left out. */
 export const forTable = (c: Character) => ({ ...c, play: { ...c.play, notes: '' } })
@@ -54,6 +59,22 @@ export function usePlayerSeat(id: string | null): PlayerSeat {
     const t = setTimeout(() => sendTo(id, { type: 'character', character: forTable(mine) }), 250)
     return () => clearTimeout(t)
   }, [id, live, mine])
+
+  // The room holds a newer copy, marked on this player's other device: read it from the account.
+  const newer = mine && assigned && assigned.updatedAt > mine.updatedAt ? assigned.updatedAt : null
+  useEffect(() => {
+    if (newer === null) return
+    // Again, less and less often, until it is here: the other device may be slow to save it.
+    let wait = ACCOUNT_HAS_IT_MS
+    let t: ReturnType<typeof setTimeout>
+    const read = () => {
+      characterSync.refresh()
+      wait = Math.min(MAX_WAIT_MS, wait * 2)
+      t = setTimeout(read, wait)
+    }
+    t = setTimeout(read, wait)
+    return () => clearTimeout(t)
+  }, [newer])
 
   // The campaign's name and rules go onto the assigned character, and off any other.
   useEffect(() => {
