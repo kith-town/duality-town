@@ -27,6 +27,7 @@ import {
   type SeatedInput
 } from 'kithtown/worker/kith'
 import { handleUsage, USAGE_PATH } from 'kithtown/worker/usage'
+import { pageForAddress } from './lib/router'
 import { serveRoot } from './server/activity'
 import { appPage } from './server/appPage'
 import { identityOf } from './server/auth/index'
@@ -183,7 +184,7 @@ export default {
       return tableSocket(request, id, sql, r => identityOf(r, sql), tableRooms)
     }
     // Every address inside the Builder and Campaigns is that app's page, with its own preview.
-    if (/^\/(build|campaigns)\/./.test(pathname) && !pathname.includes('.')) {
+    if (pageForAddress(pathname)) {
       const sql = d1Sql(env.SHARED)
       return appPage(
         request,

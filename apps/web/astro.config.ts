@@ -18,6 +18,7 @@ import kithtown from 'kithtown/astro'
 import { llms } from './src/llms'
 import { previews } from './src/og/previews'
 import { renderPreview } from './src/og/render'
+import { devAppPages } from './src/server/devAppPages'
 
 /** Unversioned reference pages (`/classes/bard/`) alias the versioned ones; only those go in the sitemap. */
 const ALIASES = [...Object.keys(COLLECTIONS), 'rules'].map(name => `/${name}/*`)
@@ -41,6 +42,8 @@ export default defineConfig({
   },
   integrations: [
     react(),
+    // Reloading a sheet or a campaign on the dev server opens its app's page, as the Worker does.
+    devAppPages(),
     kithtown({
       game: GAME,
       // The dataset API's files are the site's own pages (`src/pages/api/v1/`), on `kithtown/api`.
