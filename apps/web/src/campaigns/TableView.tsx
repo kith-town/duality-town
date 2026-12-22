@@ -1,9 +1,9 @@
 import { Campaign as CampaignLayout } from 'kithtown/kith/ui/react/campaign'
 import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useSyncExternalStore } from 'react'
-import { upgrade } from '../builder/character'
+import { type Character, derive, upgrade } from '../builder/character'
 import { seatCharacters } from '../builder/party'
-import { allCharacters } from '../builder/store'
+import { allCharacters, href as builder } from '../builder/store'
 import { useSyncStatus as useCharacterSync } from '../builder/sync'
 import { catchUp } from '../builder/useParty'
 import { ask } from '../lib/ask'
@@ -11,7 +11,7 @@ import { SESSION_UNKNOWN, sessionState, signIn, subscribeSession } from '../lib/
 import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
 import { hadSection, isFolded } from '../table/kithSection'
-import { forTable, stamp, usePlayerSeat } from '../table/seat'
+import { forTable, stamp, useKithSeat, usePlayerSeat } from '../table/seat'
 import { sendTo, type TableState } from '../table/socket'
 import { StopNotice, StopSign } from '../table/stop'
 import { closeTable, useTables } from '../table/tables'
@@ -24,6 +24,12 @@ import { PlayerRules } from './RulesView'
 import { adopted } from './rulesets'
 import { SuggestedNote, Suggestions } from './SeatSuggestions'
 import { href, PLAYER_TABS, type PlayerTab } from './store'
+
+/** Out of Hit Points, with no death move made yet: the moves are on the sheet (`builder/LastMarks.tsx`). */
+const atLastHitPoint = (c: Character) => {
+  const max = derive(c).hp?.value
+  return max !== undefined && c.play.hp >= max && !c.play.death
+}
 
 const useSession = () => useSyncExternalStore(subscribeSession, sessionState)
 
@@ -47,18 +53,7 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
   const { loaded, tables } = useTables()
   const kithCampaign = tables.find(t => t.id === id)?.kithCampaignId
 
-  // On a Kith-linked table, the assigned character goes on the player's Kith
-  // roster seat (`/api/tables/<id>/kith/character/`): best effort, unseen.
-  useEffect(() => {
-    if (kithCampaign === undefined || !assigned?.id) return
-    void fetch(`/api/tables/${id}/kith/character/`, {
-      method: 'PUT',
-      credentials: 'same-origin',
-      cache: 'no-store',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ characterId: assigned.id })
-    }).catch(() => undefined)
-  }, [id, kithCampaign, assigned?.id, assigned?.name])
+  useKithSeat(id, assigned)
 
   // A session the GM started: the assigned character starts it too, once.
   useEffect(() => {
@@ -164,7 +159,17 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
               ))}
             </select>
             {mine ? (
-              <PartyCard c={mine} editable />
+              <>
+                <PartyCard c={mine} editable />
+                <div role="status">
+                  {atLastHitPoint(mine) && (
+                    <p className="live-line">
+                      Last Hit Point marked.{' '}
+                      <a href={builder.sheet(mine.id)}>Make a death move on your sheet</a>.
+                    </p>
+                  )}
+                </div>
+              </>
             ) : assigned ? (
               <>
                 <PartyCard c={upgrade(assigned)} />
@@ -174,11 +179,18 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
                 </p>
               </>
             ) : (
-              <p className="camp-empty static">
-                Assign one of your characters to this campaign: the GM and the party see it, and
-                what you mark here is saved to its sheet. Characters come from the{' '}
-                <a href="/build/">Build</a>.
-              </p>
+              <div className="camp-empty static">
+                <p>
+                  Pick who you’re playing: the GM and the party see them, and what you mark here is
+                  saved to their sheet.
+                </p>
+                <Button native variant={characters.length ? 'quiet' : 'primary'}>
+                  {/* Its finished sheet offers to play it here (`builder/SeatWaiting.tsx`). */}
+                  <a className={characters.length ? 'btn ghost' : 'btn'} href={builder.start(null)}>
+                    Make a character for {table.name.trim() || 'this campaign'}
+                  </a>
+                </Button>
+              </div>
             )}
           </section>
         )}

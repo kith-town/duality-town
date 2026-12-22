@@ -19,6 +19,10 @@ describe('sheet pages', () => {
   test('a class page starts a character of its class', () => {
     expect(href.start('bard')).toBe('/build/?class=bard')
     expect(parse([], '?class=bard')).toEqual({ view: 'new', class: 'bard' })
+    expect(parse([], href.start(null).slice('/build/'.length))).toEqual({
+      view: 'new',
+      class: null
+    })
     expect(parse([], '')).toEqual({ view: 'roster' })
     expect(parse(['c', 'abc'], '?class=bard')).toMatchObject({ view: 'sheet' })
   })

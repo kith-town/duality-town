@@ -21,6 +21,7 @@ import { Button } from 'kithtown/ui/react/button'
 import { Sheet as KitSheet } from 'kithtown/ui/react/sheet'
 import { StatRow } from 'kithtown/ui/react/stat-row'
 import { type ReactNode, useState } from 'react'
+import { MAX_FEAR } from '../table/protocol'
 import { Artwork } from './Artwork'
 import { contextOf, countedIn } from './abilities'
 import { BeastTag } from './Beast'
@@ -102,6 +103,7 @@ export default function Sheet({
   page = 'sheet',
   at = p => (p === 'sheet' ? href.sheet(c.id) : href.sheetPage(c.id, p)),
   table = null,
+  campaign,
   notice = table?.notice,
   stopSign
 }: {
@@ -115,6 +117,8 @@ export default function Sheet({
   at?: (p: SheetPage) => string
   /** A seat's sheet in a campaign: its back link, player, actions and notice. */
   table?: AtTable | null
+  /** The campaign their own character plays in: its page and its Fear. */
+  campaign?: { href: string; name: string; fear: number } | undefined
   /** Under the band on every page: the GM's suggestions, on the player's own sheet. */
   notice?: ReactNode
   /** The stop sign of the campaign their own character plays in, among the actions. */
@@ -220,6 +224,11 @@ export default function Sheet({
                 .join(' · ')}
             </span>
             {table && <span className="sheet-seat">{table.line}</span>}
+            {campaign && (
+              <a className="sheet-camp" href={campaign.href}>
+                {campaign.name} · Fear {campaign.fear}/{MAX_FEAR}
+              </a>
+            )}
           </p>
         </header>
         {readOnly ? (
@@ -493,7 +502,13 @@ export default function Sheet({
       {!readOnly && (
         <span className="fabs">
           <Button native>
-            <button type="button" className="btn fab-undo" disabled={!undo} onClick={takeBack}>
+            <button
+              type="button"
+              className="btn fab-undo"
+              disabled={undo === null}
+              title={undo === null ? undefined : `Undo: ${undo}`}
+              onClick={takeBack}
+            >
               Undo
             </button>
           </Button>

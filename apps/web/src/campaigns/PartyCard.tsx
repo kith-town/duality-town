@@ -89,7 +89,7 @@ export function PartyCard({
             )}
             {editable ? (
               <a className="mini" href={`/build/c/${c.id}/`}>
-                Open the full sheet
+                Play from the sheet: roll, rest, take damage
               </a>
             ) : (
               sheet && (

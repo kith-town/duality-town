@@ -14,6 +14,7 @@ import { characterSync } from '../builder/sync'
 import { type CampaignLink, sameLink } from '../campaigns/rulesets'
 import { sessionState, subscribeSession } from '../lib/auth/session'
 import { sendTo, type TableState, useTable } from './socket'
+import { useTables } from './tables'
 
 /** The other device tells the room at once and its account a moment later (`lib/sync.ts`). */
 const ACCOUNT_HAS_IT_MS = 2000
@@ -87,6 +88,24 @@ export function usePlayerSeat(id: string | null): PlayerSeat {
   }, [id, live, table, player, mine, characters])
 
   return { state, characters, assigned, mine }
+}
+
+/**
+ * On a Kith-linked table, the assigned character goes on the player's Kith
+ * roster seat (`/api/tables/<id>/kith/character/`): best effort, unseen.
+ */
+export function useKithSeat(id: string, assigned: Character | null | undefined): void {
+  const kithCampaign = useTables().tables.find(t => t.id === id)?.kithCampaignId
+  useEffect(() => {
+    if (kithCampaign === undefined || !assigned?.id) return
+    void fetch(`/api/tables/${id}/kith/character/`, {
+      method: 'PUT',
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ characterId: assigned.id })
+    }).catch(() => undefined)
+  }, [id, kithCampaign, assigned?.id, assigned?.name])
 }
 
 /**

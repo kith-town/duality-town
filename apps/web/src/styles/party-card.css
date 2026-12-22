@@ -183,3 +183,30 @@
 .party-card .bubble-label small {
   color: var(--ink-muted);
 }
+
+/* The GM suggested something, said while the suggestions are out of sight. */
+.suggest-note {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 24;
+}
+.suggest-note a {
+  display: block;
+  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+  background: var(--shade);
+  color: var(--on-band);
+  font-size: 0.84rem;
+  box-shadow: 0 6px 18px rgb(36 26 51 / 0.35);
+}
+@media print {
+  .suggest-note {
+    display: none;
+  }
+}
+/* On the sheet the foot is Undo's and Roll's: the note stands at the top. */
+:root:has(.fabs) .suggest-note {
+  top: 1rem;
+  bottom: auto;
+}
