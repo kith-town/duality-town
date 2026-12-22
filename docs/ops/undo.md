@@ -64,6 +64,11 @@ After a rewind that stays, do these at once:
   export, find the characters whose `body` has `private` on and set it on their rows again, with
   `json_set`. Then give every table a new invite; each GM sends theirs out again:
   `prod d1 execute dh-shared --remote --command "update live_tables set invite = lower(hex(randomblob(16)))"`.
+- **Players who left a campaign since, or whom its GM removed, are back in it**, and the page hangs
+  for one whose seat its room no longer has. For each table in the export's `live_tables`, list the
+  `table_seats` rows here that the export lacks, and delete those of players who did leave or were
+  removed (`seat_removals` in the export names those; ask the GM about the rest). Not when lost
+  seats are what the rewind was for. Put back the export's `seat_removals` rows the database lacks.
 
 Then:
 

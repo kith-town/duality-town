@@ -15,7 +15,7 @@ import { partyOf } from '../builder/party'
 import { leftText, MAX_START } from '../builder/projects'
 import Sheet from '../builder/Sheet'
 import type { SheetPage } from '../builder/store'
-import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
+import { SESSION_UNKNOWN, sessionState, signIn, subscribeSession } from '../lib/auth/session'
 import { usePageTitle } from '../lib/pageTitle'
 import {
   type Answer,
@@ -112,7 +112,11 @@ export function TableSeatSheet({
       ) : (
         <Missing
           back={back}
-          text="Opening the campaign…"
+          text={
+            session.status === 'loading' && session.failed
+              ? SESSION_UNKNOWN
+              : 'Opening the campaign…'
+          }
           table={session.status === 'signedIn' ? id : undefined}
         />
       )}
