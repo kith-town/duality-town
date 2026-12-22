@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
+import { openSheet as openSaved } from './_sheet'
 import { buildBard } from './_wizard'
 
 /**
@@ -53,6 +54,47 @@ test('a wide screen shows every column of the Sheet page side by side', async ({
   const before = await box(page, last)
   await page.locator('#deck-loadout .pcard-fold').first().click()
   expect(await box(page, last)).toEqual(before)
+})
+
+const seated = { class: 'warrior', primary: 'longsword', armor: 'unarmored', name: 'Bram' }
+
+test('the weapons stay beside the cards when the side panel shows', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'columns side by side need a wide screen')
+  // A scar brings up the panel at the right.
+  await openSaved(page, { ...seated, play: { scars: ['Grey River'] } })
+  await expect(page.locator('.sheet-rail')).toBeVisible()
+  const state = await box(page, '.scol-state')
+  const cards = await box(page, '.scol-cards')
+  const gear = await box(page, '.scol-gear')
+  expect(gear.y).toBe(state.y)
+  expect(gear.x).toBeGreaterThan(cards.x)
+  expect(cards.x).toBeGreaterThan(state.x)
+})
+
+test('a narrower screen puts the weapons right under the stat rows', async ({ page, isMobile }) => {
+  if (!isMobile) await page.setViewportSize({ width: 768, height: 1024 })
+  await openSaved(page, seated)
+  const state = await box(page, '.scol-state')
+  const cards = await box(page, '.scol-cards')
+  const gear = await box(page, '.scol-gear')
+  expect(gear.y).toBeLessThanOrEqual(state.y)
+  expect(gear.y + gear.height).toBeLessThanOrEqual(cards.y)
+})
+
+test('the Undo message never covers the dice tray', async ({ page, isMobile }) => {
+  if (!isMobile) await page.setViewportSize({ width: 760, height: 900 })
+  await openSaved(page, seated)
+  await page.getByRole('button', { name: 'Roll Longsword attack' }).click()
+  await page
+    .locator('.hope-sec')
+    .getByRole('button', { name: 'Hope 3' })
+    .evaluate(b => (b as HTMLElement).click())
+  await expect(page.locator('.undo-toast')).toContainText('Hope')
+  const toast = await box(page, '.undo-toast')
+  const last = await box(page, '.dice-credit')
+  const tray = await box(page, '.dice')
+  // Beside the tray, or in the empty strip under its last line.
+  expect(toast.y >= last.y + last.height || toast.x + toast.width <= tray.x).toBe(true)
 })
 
 test('Story and Log are pages of their own, right of the name', async ({ page }) => {
