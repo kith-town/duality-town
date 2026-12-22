@@ -31,11 +31,11 @@ export const EDITION: Edition = {
   },
   errata: [
     {
-      title: 'Daggerheart Errata (Sep 9, 2025)',
+      title: 'Daggerheart Errata (9 September 2025)',
       url: 'https://www.daggerheart.com/wp-content/uploads/2025/09/Daggerheart-Errata-September9th2025.pdf'
     },
     {
-      title: 'Hope & Fear Errata (Aug 25, 2026)',
+      title: 'Hope & Fear Errata (25 August 2026)',
       url: 'https://www.daggerheart.com/wp-content/uploads/2026/08/Daggerheart-Hope-and-Fear-08-25-2026.pdf'
     }
   ]
