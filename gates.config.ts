@@ -84,7 +84,7 @@ const CHECKS: readonly CheckSpec[] = [
     overBudget: {
       'apps/discord-bot/src/commands.ts': 928,
       'apps/web/src/builder/Builder.tsx': 2563,
-      'apps/web/src/builder/character.ts': 1176,
+      'apps/web/src/builder/character.ts': 1175,
       'apps/web/src/builder/demiplane.ts': 1087
     },
     // About two thirds of the 164 files scanned when the gate landed: a catastrophe floor.

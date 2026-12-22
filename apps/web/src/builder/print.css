@@ -360,6 +360,7 @@ dialog.share .rest-sub:not(:first-child) {
       .rule-count b,
       .wither-card .pcard-badge,
       .feed .track + span b,
+      .prayer-die b,
       .companion-stress .stat-label b
     ) {
     visibility: hidden;

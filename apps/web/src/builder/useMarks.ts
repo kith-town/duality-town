@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { describeMarks, summarize } from './changes'
 import type { Character, Derived, Play } from './character'
 import type { PlayFn } from './Sheet'
+import { asMarked } from './selfCare'
 import { allCharacters, updateCharacter } from './store'
 import type { Toast } from './UndoToast'
 import { shapeOf } from './wilds'
@@ -26,6 +27,8 @@ const MARKED = [
   'beastTrait',
   'companionStress',
   'counters',
+  'prayer',
+  'sessions',
   'scars',
   'death',
   'rules',
@@ -39,14 +42,15 @@ export function useMarks(c: Character, d: Derived) {
   const [undo, setUndo] = useState<Marks | null>(null)
   /** A change made at the table: one step of it can be taken back. */
   const [toast, setToast] = useState<Toast | null>(null)
+  /** One up for each mark, one down for each Undo: whether an earlier mark still stands. */
+  const [depth, setDepth] = useState(0)
   /** The marks as this sheet last left them. */
   const own = useRef('')
   const play: PlayFn = (marks, say) => {
-    // Marking the last Hit Point drops a Druid out of Beastform (SRD p.14).
-    const lastHp = c.play.beastform && marks.hp !== undefined && marks.hp >= (d.hp?.value ?? 0)
-    const patch = lastHp ? { ...marks, beastform: null, beastBase: null, beastTrait: null } : marks
+    const patch = asMarked(c.play, marks, d.hp?.value ?? 0)
     if (MARKED.every(k => !(k in patch) || patch[k] === c.play[k])) return
     setUndo(marksOf(c.play))
+    setDepth(n => n + 1)
     updateCharacter(c.id, x => ({ ...x, play: { ...x.play, ...patch } }))
     // As it was saved: a new scar takes the Hope above its new maximum with it.
     const saved = allCharacters().find(x => x.id === c.id)
@@ -83,6 +87,7 @@ export function useMarks(c: Character, d: Derived) {
     updateCharacter(c.id, x => ({ ...x, play: { ...x.play, ...undo } }))
     setUndo(null)
     setToast(null)
+    setDepth(n => n - 1)
   }
-  return { play, quiet, undo, takeBack, toast, closeToast: () => setToast(null) }
+  return { play, quiet, undo, depth, takeBack, toast, closeToast: () => setToast(null) }
 }

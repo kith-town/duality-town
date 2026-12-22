@@ -10,6 +10,7 @@ import { roll } from '@randsum/roller'
 import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useRef, useState } from 'react'
 import type { Character, Derived, Play } from './character'
+import { endSession } from './classPools'
 import { RestCards } from './DeckMoves'
 import { giftsFrom, heldFeatures, type Party } from './party'
 import {
@@ -38,7 +39,7 @@ import {
   useKey,
   usesOf
 } from './rests'
-import { luckbringers, newSession } from './sessions'
+import { luckbringers, newSession, OWN_SESSIONS } from './sessions'
 import { newId } from './store'
 
 const UNTIL = { rest: 'your next rest', long: 'your next long rest', session: 'next session' }
@@ -110,19 +111,33 @@ export function RestDialog({
   const sessionUses = (c.play.used ?? []).filter(k => k.startsWith('session:')).length
   const mine = heldFeatures(d).map(f => f.name)
   const gifts = giftsFrom(party?.allies ?? [])
-  const martial =
-    mine.includes('Martial Preparation') || gifts.some(g => g.rule.name === 'Martial Preparation')
+  const own = {
+    martial:
+      mine.includes('Martial Preparation') ||
+      gifts.some(g => g.rule.name === 'Martial Preparation'),
+    tribute: mine.includes('Favor'),
+    shape: d.transformation?.slug === 'shapeshifter'
+  }
   /** Luckbringer (SRD p.36): a Hope as a session starts, one per Halfling in the party. */
   const luck = luckbringers(c, d, party?.allies ?? [])
   const [started, setStarted] = useState<string | null>(null)
   const startSession = () => {
-    const patch = newSession(c, d, party?.allies ?? [])
+    const sessions = c.play.sessions ?? {}
+    const patch = {
+      ...newSession(c, d, party?.allies ?? []),
+      sessions: { ...sessions, [OWN_SESSIONS]: (sessions[OWN_SESSIONS] ?? 0) + 1 }
+    }
     mark(patch, 'New session started')
     const gained = (patch.hope ?? c.play.hope) - c.play.hope
+    const from = [
+      ...(luck.length ? [`${luck.join(' and ')}'s Luckbringer`] : []),
+      ...(endSession(c, d).hope ? ['unspent Slayer Dice'] : [])
+    ]
     setStarted(
-      luck.length
-        ? `Gained ${gained} Hope from ${luck.join(' and ')}'s Luckbringer.`
-        : 'New session started.'
+      [
+        from.length ? `Gained ${gained} Hope from ${from.join(' and ')}.` : 'New session started.',
+        ...(patch.prayer?.length ? [`Prayer Dice: ${patch.prayer.join(', ')}.`] : [])
+      ].join(' ')
     )
   }
 
@@ -220,7 +235,7 @@ export function RestDialog({
             </small>
           </h3>
           <ul className="rest-moves">
-            {movesFor(rest, martial).map(id => (
+            {movesFor(rest, own).map(id => (
               <li key={id}>
                 <span>
                   <b>{moveName(id, rest)}</b>

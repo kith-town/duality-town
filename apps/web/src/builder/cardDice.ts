@@ -14,8 +14,12 @@ export type CardDice = {
   damage: boolean
   /** The card reads each die, not their sum: the highest is the result. */
   high?: boolean
+  /** The feature counts the dice that show this or more. */
+  over?: number
   /** The character's own bonus to damage rolls, added once however many dice. */
   bonus?: number
+  /** Dice a card adds to damage rolled elsewhere, not a damage roll of its own. */
+  adds?: boolean
   /** What the player counts the dice by: "Hope spent". */
   per?: string
 }
@@ -100,6 +104,7 @@ export function cardDice(text: string, x: DiceContext): CardDice[] {
       damage,
       ...(high ? { high } : {}),
       ...(bonus ? { bonus } : {}),
+      ...(damage && !own ? { adds: true } : {}),
       ...(open ? { per: open.charAt(0).toUpperCase() + open.slice(1) } : {})
     }
     const key = JSON.stringify(one)

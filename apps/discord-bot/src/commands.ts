@@ -53,7 +53,6 @@ import {
 import { lootCard, rollLoot } from './loot'
 import {
   characterOf,
-  experiencesOf,
   isRefusal,
   MOVE_IDS,
   mark,
@@ -76,6 +75,7 @@ import {
   search,
   urlOf
 } from './reference'
+import { experiencesOf } from './sheetFacts'
 import type { BotStore } from './store'
 import { findTerms, MAX_TERMS } from './terms'
 

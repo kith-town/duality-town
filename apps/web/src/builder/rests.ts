@@ -9,7 +9,8 @@
  */
 import type { RollResult } from '../campaigns/encounter'
 import { type CounterChange, contextOf, countersAfter } from './abilities'
-import type { Character, Derived, Play } from './character'
+import { type Character, castWith, type Derived, type Play } from './character'
+import { endAtRest, favorOf, type Pool, payTribute, slayerOf, trainSlayer } from './classPools'
 import { heldFeatures, vaultedCards } from './party'
 import { advance, isDone, type Project, progressFor } from './projects'
 
@@ -70,7 +71,16 @@ export function refreshed(used: string[], at: Rest | 'session'): string[] {
 
 export const SHORT_RESTS_IN_A_ROW = 3
 
-export type MoveId = 'wounds' | 'stress' | 'armor' | 'prepare' | 'project' | 'martial'
+export type MoveId =
+  | 'wounds'
+  | 'stress'
+  | 'armor'
+  | 'prepare'
+  | 'project'
+  | 'martial'
+  | 'tribute'
+  | 'shape'
+  | 'skin'
 
 export const MOVES: Record<
   MoveId,
@@ -82,14 +92,28 @@ export const MOVES: Record<
   prepare: { short: 'Prepare', long: 'Prepare' },
   project: { short: null, long: 'Work on a Project' },
   // Call of the Slayer (SRD p.28): the whole party may take it while the Slayer is in it.
-  martial: { short: 'Martial Preparation', long: 'Martial Preparation' }
+  martial: { short: 'Martial Preparation', long: 'Martial Preparation' },
+  // Warlock (SRD p.26) and Shapeshifter (p.45): a move of their own.
+  tribute: { short: 'Pay Tribute', long: 'Pay Tribute' },
+  shape: { short: 'Change Shape', long: 'Change Shape' },
+  skin: { short: 'Only Skin Deep', long: 'Only Skin Deep' }
 }
 
-/** The moves a rest offers; Martial Preparation only when someone in the party holds it. */
-export const movesFor = (rest: Rest, martial = false) =>
-  (Object.keys(MOVES) as MoveId[]).filter(
-    id => (rest === 'long' || MOVES[id].short) && (id !== 'martial' || martial)
+/** The moves only some characters have. */
+export type OwnMoves = { martial?: boolean; tribute?: boolean; shape?: boolean }
+
+/** The moves a rest offers: Martial Preparation when someone in the party holds it, and the character's own. */
+export function movesFor(rest: Rest, own: OwnMoves = {}): MoveId[] {
+  const has: Partial<Record<MoveId, boolean>> = {
+    martial: !!own.martial,
+    tribute: !!own.tribute,
+    shape: !!own.shape,
+    skin: !!own.shape
+  }
+  return (Object.keys(MOVES) as MoveId[]).filter(
+    id => (rest === 'long' || MOVES[id].short) && has[id] !== false
   )
+}
 
 export const moveName = (id: MoveId, rest: Rest) =>
   rest === 'long' ? MOVES[id].long : (MOVES[id].short ?? MOVES[id].long)
@@ -103,6 +127,9 @@ export function moveGain(id: MoveId, rest: Rest, tier: number): string {
     return rest === 'long' ? `Clear all ${NOUN[m.clears]}` : `Clear 1d4+${tier} ${NOUN[m.clears]}`
   if (id === 'prepare') return 'Gain a Hope, or 2 if you prepare with someone'
   if (id === 'martial') return 'Train with the party: gain a d6 Slayer Die'
+  if (id === 'tribute') return 'Gain Favor equal to your Spellcast trait, up to 6'
+  if (id === 'shape') return 'Swap your ancestry for another, in the builder'
+  if (id === 'skin') return 'Use your ancestry’s other feature, on its card'
   return 'Advance a project’s countdown, or roll to, as the GM decides'
 }
 
@@ -143,21 +170,36 @@ export type RestSheet = {
   feeds?: boolean
   /** Tokens the rest clears or places again (`countersAfter`). */
   counters?: CounterChange
+  /** What the rest ends as it starts: Wild Surge, Wolf Form. */
+  ended?: { patch: Partial<Play>; lines: string[] }
+  /** A Warlock's Favor, and the Spellcast trait a tribute gains. */
+  favor?: (Pool & { trait: number }) | null
+  /** The Slayer's pool, or the dice Martial Preparation gave. */
+  slayer?: Pool | null
 }
 
-export const restSheet = (c: Character, d: Derived, rest: Rest): RestSheet => ({
-  tier: d.tier,
-  hopeMax: d.hopeMax,
-  companionSlots: d.companion?.stressSlots ?? 0,
-  feeds: d.transformation?.slug === 'vampire',
-  counters: countersAfter(
-    rest,
-    heldFeatures(d),
-    vaultedCards(d),
-    c.play.counters ?? {},
-    contextOf(d)
-  )
-})
+export function restSheet(c: Character, d: Derived, rest: Rest): RestSheet {
+  const ended = endAtRest(c, d)
+  const x = contextOf(d)
+  const favor = favorOf(c, d)
+  const cast = castWith(d, null)
+  return {
+    tier: d.tier,
+    hopeMax: d.hopeMax,
+    companionSlots: d.companion?.stressSlots ?? 0,
+    feeds: d.transformation?.slug === 'vampire',
+    counters: countersAfter(
+      rest,
+      heldFeatures(d),
+      vaultedCards(d),
+      ended.patch.counters ?? c.play.counters ?? {},
+      x
+    ),
+    ended,
+    favor: favor && { ...favor, trait: (cast && x.traits[cast]) || 0 },
+    slayer: slayerOf(c, d)
+  }
+}
 
 /**
  * Take the rest: the marks it clears, the uses it brings back, and each thing
@@ -171,8 +213,12 @@ export function takeRest(
   d4: () => number
 ): { patch: Partial<Play>; lines: string[] } {
   const { tier, hopeMax } = sheet
-  const now = { hp: play.hp, stress: play.stress, armor: play.armor, hope: play.hope }
-  const lines: string[] = []
+  const { hp, stress } = { ...play, ...sheet.ended?.patch }
+  const now = { hp, stress, armor: play.armor, hope: play.hope }
+  const lines: string[] = [...(sheet.ended?.lines ?? [])]
+  const before = play.counters ?? {}
+  let counters = sheet.counters?.counters ?? before
+  const held = () => ({ ...play, counters })
   let projects = play.projects ?? []
   let companion = Math.min(play.companionStress ?? 0, sheet.companionSlots)
   // A companion who marked their last Stress comes back at a long rest with one cleared (p.22).
@@ -217,7 +263,24 @@ export function takeRest(
         `${name}${c.together ? ' together' : ''}: gained ${got} Hope${got < gain ? ' (Hope is full)' : ''}`
       )
     } else if (c.move === 'martial') {
-      lines.push(`${name}: gained a d6 Slayer Die, to add to an attack or damage roll`)
+      const { patch, full } = trainSlayer(held(), sheet.slayer ?? null)
+      counters = patch.counters ?? counters
+      lines.push(
+        full
+          ? `${name}: your Slayer Dice are full, so no die was gained`
+          : `${name}: gained a d6 Slayer Die, to add to an attack or damage roll`
+      )
+    } else if (c.move === 'tribute') {
+      if (!sheet.favor) continue
+      const { patch, gained } = payTribute(held(), sheet.favor, sheet.favor.trait)
+      counters = patch.counters ?? counters
+      lines.push(`${name}: gained ${gained} Favor`)
+    } else if (c.move === 'shape' || c.move === 'skin') {
+      lines.push(
+        c.move === 'shape'
+          ? `${name}: pick the new ancestry with Change shape, on the Ancestry cards`
+          : `${name}: press Use it instead, above the Ancestry cards`
+      )
     } else {
       if (c.fresh && !projects.some(p => p.id === c.fresh?.id)) projects = [...projects, c.fresh]
       const p = projects.find(x => x.id === (c.fresh?.id ?? c.project))
@@ -252,7 +315,9 @@ export function takeRest(
       shortRests: rest === 'short' ? (play.shortRests ?? 0) + 1 : 0,
       companionStress: companion,
       ...(fed ? { feed: feed - 1 } : {}),
-      ...(sheet.counters?.lines.length ? { counters: sheet.counters.counters } : {}),
+      ...(Object.keys({ ...before, ...counters }).some(k => before[k] !== counters[k])
+        ? { counters }
+        : {}),
       ...(projects !== (play.projects ?? []) ? { projects } : {})
     },
     lines

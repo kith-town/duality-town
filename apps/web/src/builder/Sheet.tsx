@@ -119,7 +119,7 @@ export default function Sheet({
   const rolls = useRollLog(c.id)
   const [resting, setResting] = useState(false)
   const [sharing, setSharing] = useState(false)
-  const { play, quiet, undo, takeBack, toast, closeToast } = useMarks(c, d)
+  const { play, quiet, undo, depth, takeBack, toast, closeToast } = useMarks(c, d)
   const toggle = (key: string) =>
     quiet({
       collapsed: c.play.collapsed.includes(key)
@@ -522,6 +522,7 @@ export default function Sheet({
           ask={ask}
           setAsk={setAsk}
           mark={play}
+          depth={depth}
           open={diceOpen}
           setOpen={setDiceOpen}
           rolls={rolls}

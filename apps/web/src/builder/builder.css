@@ -1615,6 +1615,43 @@ table.pick tr.on {
   gap: 0.4rem;
   font-size: 0.8rem;
 }
+/* A Seraph's Prayer Dice, each with what it buys, and a Warlock's patron. */
+.prayer,
+.patron {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.7rem;
+  font-size: 0.8rem;
+}
+.prayer-die {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.prayer-die b {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 2px solid var(--frame);
+  border-radius: 5px;
+}
+.patron label {
+  display: grid;
+  flex: 1 1 8rem;
+  gap: 0.1rem;
+}
+.patron input {
+  width: 100%;
+  min-height: 28px;
+  padding: 0 0.35rem;
+  border: 1.5px solid var(--frame);
+  border-radius: 5px;
+  background: var(--paper-raised);
+  color: var(--ink);
+  font: inherit;
+}
 .tip > .answers,
 .tip > a {
   display: block;

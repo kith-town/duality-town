@@ -40,6 +40,8 @@ export type CounterContext = {
   spellcast?: Trait
   /** Sage cards in the loadout and vault, for Fane of the Wilds. */
   sage?: number
+  /** The most Slayer Dice a pool holds. */
+  proficiency?: number
 }
 
 /** What the sheet's counters are worked out from. */
@@ -53,6 +55,7 @@ export const contextOf = (d: Derived): CounterContext => ({
     })
   ),
   spellcast: castWith(d, null),
+  proficiency: d.proficiency,
   sage: [...d.loadout, ...d.vault].filter(k => k.domain === 'sage').length
 })
 
@@ -79,22 +82,33 @@ const room = (max: number | null) => (max === null ? null : Math.max(1, max))
 
 /** The counter an ability tracks, or null. Keyed by name where the SRD gives it its own word. */
 export function counterFor(f: Feature, x: CounterContext): Counter | null {
-  const spell = x.spellcast ? Math.max(1, x.traits[x.spellcast] ?? 0) : null
   switch (f.name) {
     // Guardian (SRD p.19): the die's face, 0 while not Unstoppable; a d6 from level 5.
     case 'Unstoppable':
       return { label: 'Unstoppable Die', max: x.level >= 5 ? 6 : 4, min: 0, start: 0 }
-    // Seraph (SRD p.25): d4s equal to the subclass's Spellcast trait, each session.
-    case 'Prayer Dice':
-      return { label: 'Prayer Dice', max: spell, min: 0, start: 0 }
+    // Slayer (SRD p.28): as many d6s as the Proficiency.
+    case 'Slayer':
+      return { label: 'Slayer Dice', max: x.proficiency ?? 1, min: 0, start: 0 }
+    // Dice kept on a domain card: d8s up to the level, or one die by its face, 0 while it is off.
+    case 'Sigil of Retribution':
+      return { label: 'd8s', max: x.level, min: 0, start: 0 }
+    case 'Wild Surge':
+    case 'Zone of Protection':
+      return {
+        label: `${f.name === 'Wild Surge' ? 'Wild Surge' : 'Zone'} Die`,
+        max: 6,
+        min: 0,
+        start: 0
+      }
     // Warlock: starts with 3, holds at most 6.
     case 'Favor':
       return { label: 'Favor', max: 6, min: 0, start: 3 }
     // Wizard: a number from 1 to 12.
     case 'Strange Patterns':
       return { label: 'Number', max: 12, min: 1, start: 1 }
-    // Vampire's Feed keeps its own count (`play.feed`), so it is not counted here.
+    // Feed keeps its own count (`play.feed`), and Prayer Dice their faces (`play.prayer`).
     case 'Feed':
+    case 'Prayer Dice':
       return null
   }
   // A card that puts tokens on itself; one that only spends another card's (Twin Fang) is not.

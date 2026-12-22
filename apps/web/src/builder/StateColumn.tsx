@@ -1,9 +1,10 @@
 /** The left column: the Hope feature, Experience, conditions and every feature card. */
 import { Button } from 'kithtown/ui/react/button'
 import { ruleConditions } from '../campaigns/rulesets'
-import { CONDITIONS, MAX_FEED, MAX_LOADOUT, TRAITS } from './character'
+import { classExtra } from './ClassFeatures'
+import { CONDITIONS, MAX_LOADOUT, TRAITS } from './character'
 import type { Desk } from './desk'
-import { Calc, cap, Md, PlayCard, Track } from './marks'
+import { Calc, cap, Md, PlayCard } from './marks'
 import { AllyExperiences } from './PartyPane'
 import { Uses } from './Rest'
 import { Abilities, Answers } from './SheetCards'
@@ -17,13 +18,7 @@ export function StateColumn({ desk }: { desk: Desk }) {
   const stressFull = d.stress.value > 0 && c.play.stress >= d.stress.value
   const hopeCost = Number(d.cls?.hopeFeature.text.match(/spend (\d+) Hope/i)?.[1] ?? 0)
   const gain = d.cls ? hopeGain(d.cls.hopeFeature.text, c.play) : null
-  // Combo Strike's die, wherever the class card that carries it is dealt.
-  const combo = (a: { name: string }) =>
-    a.name === 'Combo Strike' && d.comboDie ? (
-      <span className="feed">
-        Combo Die <b>{d.comboDie}</b>
-      </span>
-    ) : null
+  const extra = (a: { name: string }) => classExtra(a.name, desk)
 
   return (
     <div className="scol scol-state">
@@ -156,7 +151,7 @@ export function StateColumn({ desk }: { desk: Desk }) {
             list={d.cls.classFeatures}
             owner="class"
             {...deal}
-            extra={combo}
+            extra={extra}
             look={() => ({
               color: `var(--domain-${d.cls?.domains[0]})`,
               color2: `var(--domain-${d.cls?.domains[1] ?? d.cls?.domains[0]})`,
@@ -183,6 +178,7 @@ export function StateColumn({ desk }: { desk: Desk }) {
                 list={sc.features}
                 owner={`subclass:${sc.stage}`}
                 {...deal}
+                extra={extra}
                 look={(_, j) => ({
                   color: `var(--domain-${d.cls?.domains[0]})`,
                   color2: `var(--domain-${d.cls?.domains[1] ?? d.cls?.domains[0]})`,
@@ -211,7 +207,7 @@ export function StateColumn({ desk }: { desk: Desk }) {
               list={d.multi.cls.classFeatures}
               owner="multi-class"
               {...deal}
-              extra={combo}
+              extra={extra}
               look={() => ({
                 color: `var(--domain-${d.multi?.domain})`,
                 icons: d.multi ? [d.multi.domain] : undefined,
@@ -226,6 +222,7 @@ export function StateColumn({ desk }: { desk: Desk }) {
               list={d.multi.subclass.foundation}
               owner="multi-subclass"
               {...deal}
+              extra={extra}
               look={(_, j) => ({
                 color: `var(--domain-${d.multi?.domain})`,
                 banner: { label: 'Stage', value: 'I' },
@@ -355,36 +352,7 @@ export function StateColumn({ desk }: { desk: Desk }) {
                   href: `/transformations/${d.transformation?.slug}/`,
                   page: d.transformation?.source.page
                 })}
-                extra={a =>
-                  a.name === 'Feed' && d.transformation?.slug === 'vampire' ? (
-                    <span className="feed">
-                      <Track
-                        kind="dot"
-                        label="Feed tokens"
-                        value={c.play.feed}
-                        max={MAX_FEED}
-                        onChange={feed => play({ feed })}
-                      />
-                      <span>
-                        <b>
-                          {c.play.feed}/{MAX_FEED}
-                        </b>{' '}
-                        tokens
-                        {c.play.feed === 0 && ': disadvantage on action and reaction rolls'}
-                      </span>
-                      <Button native size="sm">
-                        <button
-                          type="button"
-                          className="mini"
-                          disabled={c.play.feed === 0}
-                          onClick={() => play({ feed: c.play.feed - 1 })}
-                        >
-                          Spend: Fear Die d20
-                        </button>
-                      </Button>
-                    </span>
-                  ) : undefined
-                }
+                extra={extra}
               />
               <details className="tip ab-note">
                 <summary>Questions</summary>

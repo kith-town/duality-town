@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import type { APIInteraction } from 'discord-api-types/v10'
 import { canManage } from '../binding'
 import { handle } from '../commands'
-import { damageMarks } from '../play'
+import { damageMarks, lastMarks } from '../sheetFacts'
 import { slash, testStore, textOf, USER } from './helpers'
 
 const CHANNEL = '555555555555555555'
@@ -29,7 +29,7 @@ function inChannel(
 
 const opt = (name: string, value: unknown, type = 3) => ({ name, type, value })
 
-function seeded(play: Record<string, unknown> = {}) {
+function seeded(play: Record<string, unknown> = {}, more: Record<string, unknown> = {}) {
   const sql = testStore()
   sql.sqlite.run(
     "insert into accounts (account_id, discord_id, name, avatar_url, email, created_at, updated_at) values ('acc', ?, 'Ana', null, null, 0, 0)",
@@ -48,7 +48,8 @@ function seeded(play: Record<string, unknown> = {}) {
     primary: 'battleaxe',
     armor: 'gambeson-armor',
     experiences: ['Bodyguard', 'Old Soldier'],
-    play: { hp: 2, stress: 1, hope: 3, armor: 0, ...play }
+    play: { hp: 2, stress: 1, hope: 3, armor: 0, ...play },
+    ...more
   }
   sql.sqlite.run("insert into characters values ('acc', 'c1', ?, 1, null)", [JSON.stringify(body)])
   sql.sqlite.run("insert into campaigns values ('acc', 'g1', ?, 1, null)", [
@@ -90,6 +91,15 @@ test('Manage Channels is read from the permission bit field', () => {
   expect(canManage('8')).toBe(false)
   expect(canManage(undefined)).toBe(false)
   expect(canManage('nonsense')).toBe(false)
+})
+
+test('the last Stress and the last Hit Point are said, once each', () => {
+  const d = { hp: { value: 6, parts: [] }, stress: { value: 6, parts: [] } }
+  expect(lastMarks({ hp: 5, stress: 6 }, { hp: 6 }, d)).toEqual([
+    'That was the last Hit Point: they fall and make a death move'
+  ])
+  expect(lastMarks({ hp: 0, stress: 5 }, { stress: 6 }, d)[0]).toContain('last Stress')
+  expect(lastMarks({ hp: 6, stress: 6 }, { hope: 1 }, d)).toEqual([])
 })
 
 describe('rolls from the sheet', () => {
@@ -137,6 +147,22 @@ describe('rolls from the sheet', () => {
     expect(text).toContain('Agility reaction roll')
     expect((await s.sheet()).play.hope).toBe(3)
     expect((await s.sheet()).updatedAt).toBe(1)
+  })
+
+  test('Wolf Form adds its d10, and a starved Vampire has disadvantage, as on the sheet', async () => {
+    const wolf = seeded(
+      { counters: { 'transformation:Wolf Form': 1 } },
+      { transformation: 'werewolf' }
+    )
+    const attack = textOf(await handle(slash('attack', [opt('weapon', 'primary')]), wolf.ctx))
+    expect(attack).toMatch(/Strength \+2 · Wolf Form \+\d+/)
+    expect(attack).toMatch(/d10 `\d+` d10 `\d+`/)
+    const hope = !attack.includes('with Fear')
+    expect(attack.includes('Wolf Form, a roll with Hope: marked a Stress')).toBe(hope)
+
+    const vampire = seeded({}, { transformation: 'vampire' })
+    const bare = textOf(await handle(slash('trait', [opt('trait', 'agility')]), vampire.ctx))
+    expect(bare.toLowerCase()).toContain('disadvantage')
   })
 
   test('an attack rolls the weapon’s trait and its damage', async () => {

@@ -24,7 +24,7 @@ describe('ability cards', () => {
       max: 6
     })
     expect(counterFor({ name: 'Favor', text: '' }, x)).toMatchObject({ max: 6, start: 3 })
-    expect(counterFor({ name: 'Prayer Dice', text: '' }, x)).toMatchObject({ max: 1 })
+    expect(counterFor({ name: 'Prayer Dice', text: '' }, x)).toBeNull()
     expect(counterFor({ name: 'Strange Patterns', text: '' }, x)).toMatchObject({
       min: 1,
       max: 12
