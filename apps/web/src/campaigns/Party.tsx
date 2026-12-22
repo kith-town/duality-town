@@ -76,7 +76,7 @@ export function Party({
                     {p.member.seat && (
                       <span
                         className={`live-dot ${players.get(p.member.seat)?.online ? 'on' : ''}`}
-                        title={players.get(p.member.seat)?.online ? 'Here now' : 'Away'}
+                        title={players.get(p.member.seat)?.online ? 'On Duality.town now' : 'Away'}
                       />
                     )}
                     {p.member.seat ? 'Choosing a character' : p.line}

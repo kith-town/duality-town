@@ -212,7 +212,7 @@ export function InvitePlayers({ c }: { c: Campaign }) {
         <span className={`live-dot ${status === 'live' ? 'on' : ''}`} aria-hidden="true" />
         {status === 'live'
           ? seats.length
-            ? `${seats.length} ${seats.length === 1 ? 'player' : 'players'} · ${seats.filter(s => s.online).length} here now`
+            ? `${seats.length} ${seats.length === 1 ? 'player' : 'players'} · ${seats.filter(s => s.online).length} online`
             : 'No players have joined yet'
           : status === 'ended'
             ? 'Not connected'

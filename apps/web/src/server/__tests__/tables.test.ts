@@ -139,6 +139,19 @@ function world(kith?: KithBinding) {
 }
 
 describe('live tables', () => {
+  it('finds the campaign a Discord channel is bound to, for its GM and its players', async () => {
+    const { sql, call, open } = world()
+    const t = await open()
+    await call(RAE, 'POST', 'join/', { invite: t.invite })
+    sql.sqlite.run("insert into discord_channels values ('55', '44', 'acct-gm', 'camp1', 0)")
+    const at = async (who: Identity, channel = '55') =>
+      (await call(who, 'GET', `at/${channel}/`)).json()
+    expect(await at(GM)).toEqual({ campaignId: 'camp1' })
+    expect(await at(RAE)).toEqual({ tableId: t.id })
+    expect(await at(KIT), 'not at the table').toEqual({})
+    expect(await at(GM, '56'), 'not bound').toEqual({})
+  })
+
   it('need sign-in, and refuse writes from another site', async () => {
     const { call } = world()
     expect((await call(null, 'GET')).status).toBe(401)
