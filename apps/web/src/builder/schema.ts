@@ -9,6 +9,16 @@
  */
 import { z } from 'zod'
 import { ADVANCEMENT_KINDS, type AdvancementKind, type Character, TRAITS } from './character'
+import {
+  DAMAGE_DICE,
+  DAMAGE_TYPES,
+  HANDS,
+  MAX_FEATURE,
+  MAX_NAME,
+  OWN_HELD,
+  RANGES,
+  WEAPON_TRAITS
+} from './homebrew'
 import { MAX_PROJECT_NAME, MAX_PROJECT_NOTE, MAX_PROJECTS, MAX_START } from './projects'
 import { TRAINING, type TrainingId } from './wilds'
 
@@ -22,6 +32,46 @@ const maybe = slug.nullable()
 const trait = z.enum(TRAITS)
 const count = z.number().int().min(0)
 const score = z.number().int().nullable()
+
+const own = {
+  slug: z
+    .string()
+    .regex(/^own:[\w-]+$/)
+    .max(60)
+    .describe('"own:" and an id: homebrew has no SRD slug'),
+  name: z.string().min(1).max(MAX_NAME),
+  tier: z.number().int().min(1).max(4),
+  feature: z
+    .object({ name: z.string().max(MAX_NAME), text: z.string().max(MAX_FEATURE) })
+    .nullable()
+}
+const homebrew = z
+  .object({
+    weapons: z
+      .array(
+        z.object({
+          ...own,
+          slot: z.enum(['primary', 'secondary']),
+          trait: z.enum(WEAPON_TRAITS),
+          range: z.enum(RANGES),
+          damage: z.object({ dice: z.string().regex(DAMAGE_DICE), type: z.enum(DAMAGE_TYPES) }),
+          burden: z.enum(HANDS)
+        })
+      )
+      .max(OWN_HELD),
+    armor: z
+      .array(
+        z.object({
+          ...own,
+          thresholds: z
+            .object({ major: count, severe: count })
+            .refine(t => t.severe >= t.major, 'Severe is at least Major'),
+          baseScore: count.max(12)
+        })
+      )
+      .max(OWN_HELD)
+  })
+  .describe("The table's own weapons and armor, in the SRD's shape")
 
 const advancement = z.object({
   kind: z.enum(ADVANCEMENT_KINDS as [AdvancementKind, ...AdvancementKind[]]),
@@ -173,6 +223,7 @@ export const characterSchema = z
       .optional()
       .describe('Inventory Weapons: up to two carried besides the active ones'),
     armor: maybe,
+    homebrew: homebrew.optional(),
     potion: z.enum(['health', 'stamina']).nullable(),
     classItem: count.nullable(),
     experiences: z.tuple([z.string(), z.string()]),

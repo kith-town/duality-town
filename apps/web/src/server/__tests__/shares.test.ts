@@ -98,6 +98,25 @@ describe('shared sheets', () => {
     expect((await read(token, 'PUT')).status).toBe(405)
   })
 
+  it('homebrew is read as numbers, without the words its player wrote', async () => {
+    const { call, read, share } = table()
+    const blade = {
+      slug: 'own:a',
+      name: 'Storm Saber',
+      damage: { dice: 'd8+2' },
+      feature: { name: 'Swift', text: 'The storm hums. +1 to Evasion' }
+    }
+    const body = { ...sheet('abcd', 5), homebrew: { weapons: [blade], armor: [] } }
+    await call(RAE, 'PUT', '/abcd', body)
+    const text = await (await read(await share(RAE, 'abcd'))).text()
+    expect(text).not.toMatch(/Storm Saber|Swift|hums/)
+    expect(JSON.parse(text).homebrew.weapons[0]).toEqual({
+      ...blade,
+      name: 'Homebrew weapon',
+      feature: { name: 'Homebrew', text: '+1 to Evasion' }
+    })
+  })
+
   it('the owner sees the link; nobody else can stop it', async () => {
     const { call, read, share, body } = table()
     await call(RAE, 'PUT', '/abcd', sheet('abcd', 5))

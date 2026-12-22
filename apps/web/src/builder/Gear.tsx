@@ -10,6 +10,7 @@ import {
   type Play,
   TRAITS
 } from './character'
+import { gearPath } from './homebrew'
 import { Calc, cap, Mark, PlayCard } from './marks'
 import { NOUN } from './rests'
 import type { RollAsk } from './rollAsk'
@@ -158,7 +159,7 @@ export function WeaponSlot({
       <ItemCard
         kind="weapon"
         name={w.name}
-        href={w.slug ? `/weapons/${w.slug}/` : undefined}
+        href={gearPath('weapons', w.slug)}
         tier={w.tier}
         type={
           <>
@@ -269,7 +270,7 @@ export function ArmorSlot({
         <ItemCard
           kind="armor"
           name={d.armor.name}
-          href={`/armor/${d.armor.slug}/`}
+          href={gearPath('armor', d.armor.slug)}
           tier={d.armor.tier}
           type={
             <>
@@ -283,7 +284,7 @@ export function ArmorSlot({
             </>
           }
           badgeTitle="Base Armor Score"
-          page={d.armor.source.page}
+          page={d.armor.source.page || undefined}
           shut={shut}
           fold={fold}
         >

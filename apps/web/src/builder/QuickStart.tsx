@@ -9,8 +9,9 @@ import { Button } from 'kithtown/ui/react/button'
 import { type ReactNode, useState } from 'react'
 import { navigate } from '../lib/router'
 import type { ExampleGroup } from './Builder'
-import { type Character, classItems, POTIONS, TRAITS } from './character'
-import { ANCESTRIES, CLASSES, COMMUNITIES, find } from './data'
+import { type Character, POTIONS, TRAITS } from './character'
+import { ANCESTRIES, CLASSES, COMMUNITIES, classItems, find } from './data'
+import { armorOf, weaponOf } from './homebrew'
 import { cap, DomainIcon } from './marks'
 import { type Pins, quickCharacter, READY_MADE, readyMade } from './quick'
 import { addCharacter, href, newId } from './store'
@@ -162,7 +163,7 @@ function PinSelect({
 function Preview({ c }: { c: Character }) {
   const cls = find.class(c.class)
   const sub = find.subclass(c.subclass)
-  const weapons = [find.weapon(c.primary)?.name, find.weapon(c.secondary)?.name].filter(Boolean)
+  const weapons = [weaponOf(c, c.primary)?.name, weaponOf(c, c.secondary)?.name].filter(Boolean)
   const traits = [...TRAITS].sort((a, b) => (c.traits[b] ?? 0) - (c.traits[a] ?? 0))
   const rows: [string, ReactNode][] = [
     ['Heritage', `${find.ancestry(c.ancestry)?.name} · ${find.community(c.community)?.name}`],
@@ -171,7 +172,7 @@ function Preview({ c }: { c: Character }) {
       'Gear',
       [
         ...weapons,
-        find.armor(c.armor)?.name,
+        armorOf(c, c.armor)?.name,
         c.potion ? POTIONS[c.potion] : null,
         c.classItem !== null ? classItems(cls)[c.classItem] : null
       ]

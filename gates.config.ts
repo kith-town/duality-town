@@ -83,8 +83,8 @@ const CHECKS: readonly CheckSpec[] = [
     // its file shrinks, delete it once within 600. Never raise one, never add one: split it.
     overBudget: {
       'apps/discord-bot/src/commands.ts': 928,
-      'apps/web/src/builder/Builder.tsx': 2563,
-      'apps/web/src/builder/character.ts': 1075,
+      'apps/web/src/builder/Builder.tsx': 2529,
+      'apps/web/src/builder/character.ts': 1071,
       'apps/web/src/builder/demiplane.ts': 1025
     },
     // About two thirds of the 164 files scanned when the gate landed: a catastrophe floor.

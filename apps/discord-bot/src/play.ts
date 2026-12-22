@@ -48,15 +48,23 @@ import {
 } from '../../web/src/builder/rolls'
 import { asMarked } from '../../web/src/builder/selfCare'
 import { stanceAttack, stanceStyle } from '../../web/src/builder/stances'
-import type { SheetWeapon } from '../../web/src/builder/stats'
 import { MAX_FEAR } from '../../web/src/campaigns/campaign'
 import { type Account, sheetUrl } from './account'
-import { ACCENT, type Block, type Card, die, FOOTER, signed, title, track } from './components'
+import {
+  ACCENT,
+  asWritten,
+  type Block,
+  type Card,
+  cap,
+  die,
+  FOOTER,
+  signed,
+  title,
+  track
+} from './components'
 import { accentOf, breakdown, consequence, type DualityResult, headline } from './duality'
-import { damageMarks, experienceOf, lastMarks } from './sheetFacts'
+import { damageMarks, experienceOf, kindOf, lastMarks } from './sheetFacts'
 import { type Binding, type BotStore, noFear, type Saved } from './store'
-
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 /** A reply that changes nothing: a title and a line, shown only to whoever asked. */
 export type Refusal = { refused: string; why: string }
@@ -210,11 +218,6 @@ type Ask = {
   damage?: { notation: string; type: string }
 }
 
-const kindOf = (w: SheetWeapon, training: number) =>
-  w.magic
-    ? `phy (${training} less if you deal magic)`
-    : w.type.replace('physical', 'phy').replace('magic', 'mag')
-
 /** What the roll adds, as the sheet's dice tray works it out (Gear.tsx, Companion.tsx). */
 function askOf({ c, d }: Loaded, req: SheetRoll): Ask | Refusal {
   if (req.weapon) {
@@ -238,15 +241,16 @@ function askOf({ c, d }: Loaded, req: SheetRoll): Ask | Refusal {
     if (!own)
       return refuse(
         'Which trait?',
-        `${w.name} attacks with a trait of your choice: add the \`trait\` option.`
+        `${asWritten(w.name)} attacks with a trait of your choice: add the \`trait\` option.`
       )
     const mod = d.traits[own]
     if (!mod) return refuse('Trait not set', `${c.name}’s ${cap(own)} isn’t set yet.`)
+    const from = asWritten(w.feature?.name ?? 'Weapon')
     return {
-      label: `${w.name} attack`,
+      label: `${asWritten(w.name)} attack`,
       parts: [
         { label: cap(own), value: mod.value },
-        ...(w.attackBonus ? [{ label: w.feature?.name ?? 'Weapon', value: w.attackBonus }] : [])
+        ...(w.attackBonus ? [{ label: from, value: w.attackBonus }] : [])
       ],
       damage: { notation: w.damage, type: kindOf(w, d.trainingBonus) }
     }

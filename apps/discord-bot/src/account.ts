@@ -11,7 +11,8 @@
  */
 import { all } from 'daggerheart-reference'
 import { type Character, type Derived, derive, upgrade } from '../../web/src/builder/character'
-import { ACCENT, type Block, type Card, signed, stats, title, track } from './components'
+import { gearPath } from '../../web/src/builder/homebrew'
+import { ACCENT, asWritten, type Block, type Card, signed, stats, title, track } from './components'
 import { SITE, urlOf } from './reference'
 import type { Account, BotStore, Saved } from './store'
 
@@ -265,9 +266,13 @@ export function meCard(
 const MAX_HOPE = 6
 const TRAIT_NAMES = TRAITS.map(cap)
 
+/** A name with its rules page, or alone: the table's own gear has none, and its name is a player's text. */
+const linked = (name: string, path: string | undefined) =>
+  path ? `[${name}](${SITE}/2.0${path})` : asWritten(name)
+
 function weaponLine(slot: string, w: NonNullable<Derived['primary']>): string {
   const attack = w.attackBonus ? ` (${signed(w.attackBonus)} to hit)` : ''
-  return `**${slot}** ${w.slug ? `[${w.name}](${SITE}/2.0/weapons/${w.slug}/)` : w.name} · ${cap(w.trait)} · ${w.range} · ${w.damage} ${w.type.slice(0, 3)}${attack}`
+  return `**${slot}** ${linked(w.name, gearPath('weapons', w.slug))} · ${cap(w.trait)} · ${w.range} · ${w.damage} ${w.type.slice(0, 3)}${attack}`
 }
 
 /** The sheet, as close to the Builder's as Discord allows: every number a player looks up at the table. */
@@ -322,7 +327,7 @@ export function characterCard(c: CharacterSummary): Card {
     ...(d.primary ? [weaponLine('Primary', d.primary)] : []),
     ...(d.secondary ? [weaponLine('Secondary', d.secondary)] : []),
     d.armor
-      ? `**Armor** [${d.armor.name}](${SITE}/2.0/armor/${d.armor.slug}/) · Base ${d.armor.baseScore}`
+      ? `**Armor** ${linked(d.armor.name, gearPath('armor', d.armor.slug))} · Base ${d.armor.baseScore}`
       : '**Armor** None',
     ...(d.loadout.length
       ? [

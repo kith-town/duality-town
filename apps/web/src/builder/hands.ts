@@ -8,11 +8,11 @@ import {
   tierOf,
   UNARMED
 } from './character'
-import { find } from './data'
+import { weaponOf } from './homebrew'
 
 /** A two-handed primary leaves no hand for a secondary, unless burden is ignored. */
-export const handsFull = (c: Pick<Character, 'class' | 'levels' | 'primary'>) =>
-  find.weapon(c.primary)?.burden === 'Two-Handed' && !hasCombatTraining(c)
+export const handsFull = (c: Pick<Character, 'class' | 'levels' | 'primary' | 'homebrew'>) =>
+  weaponOf(c, c.primary)?.burden === 'Two-Handed' && !hasCombatTraining(c)
 
 export function setPrimary(c: Character, slug: string | null): Character {
   const two = handsFull({ ...c, primary: slug })
@@ -37,8 +37,8 @@ export function swapIn(c: Character, at: number): Hands | { why: string } {
   const { carried = [], primary } = handsOf(c)
   // One stored from before the primary took both hands is not held: it is carried if there is room.
   const secondary = handsFull(c) ? null : c.secondary
-  const w = find.weapon(carried[at] ?? null)
-  if (!w) return { why: 'Not a weapon the SRD lists' }
+  const w = weaponOf(c, carried[at] ?? null)
+  if (!w) return { why: 'Not a weapon this character has' }
   if (w.tier > tierOf(levelOf(c))) return { why: `Too high a tier to equip: Tier ${w.tier}` }
   if (w.slot === 'secondary' && handsFull(c))
     return { why: 'No free hand: your primary takes both' }
@@ -47,13 +47,13 @@ export function swapIn(c: Character, at: number): Hands | { why: string } {
   const next = off ? { ...c, secondary: w.slug } : setPrimary({ ...c, secondary }, w.slug)
   // What leaves a hand: the weapon in that slot, and a secondary the primary leaves no hand for.
   const away = [off ? secondary : primary, next.secondary === null ? secondary : null].filter(
-    (s): s is string => !!find.weapon(s)
+    (s): s is string => !!weaponOf(c, s)
   )
   const kept = [...carried.slice(0, at), ...away, ...carried.slice(at + 1)]
   // Two devices' weapons can come to more than two: a swap that adds none is still one for one.
   if (kept.length > Math.max(MAX_CARRIED, carried.length))
     return { why: 'No room to carry both weapons you hold' }
-  const stored = secondary === c.secondary || !find.weapon(c.secondary) ? null : c.secondary
+  const stored = secondary === c.secondary || !weaponOf(c, c.secondary) ? null : c.secondary
   if (stored && kept.length >= MAX_CARRIED)
     return { primary: next.primary, secondary: stored, carried: kept }
   return {
@@ -66,7 +66,7 @@ export function swapIn(c: Character, at: number): Hands | { why: string } {
 /** A Brawler's hands with every weapon put away, to fight with none. Or why they can't be. */
 export function barehanded(c: Character): Hands | { why: string } {
   const { carried = [], primary } = handsOf(c)
-  const held = [primary, c.secondary].filter((s): s is string => !!find.weapon(s))
+  const held = [primary, c.secondary].filter((s): s is string => !!weaponOf(c, s))
   if (carried.length + held.length > MAX_CARRIED)
     return { why: 'No room to carry it: put one down' }
   return { primary: UNARMED, secondary: null, carried: [...carried, ...held] }

@@ -1,7 +1,7 @@
 /** The Inventory Weapons: up to two carried beside the active ones, and the way into a hand (SRD p.55). */
 import { Button } from 'kithtown/ui/react/button'
 import { type Character, type Derived, derive } from './character'
-import { find, WEAPONS } from './data'
+import { WEAPONS } from './data'
 import type { Desk } from './desk'
 import { EquipSlot, WeaponSlot } from './Gear'
 import {
@@ -14,6 +14,7 @@ import {
   setPrimary,
   swapIn
 } from './hands'
+import { ownWeapons, weaponOf } from './homebrew'
 
 /** On a Brawler's primary: the way back to Brawler's Strike, with the weapon kept. */
 export function PutAway({ desk: { c, play } }: { desk: Desk }) {
@@ -36,7 +37,7 @@ export function PutAway({ desk: { c, play } }: { desk: Desk }) {
 
 /** A carried weapon with the sheet it would be used with: its numbers are those it has in hand. */
 export function inHand(c: Character, slug: string): { w: Derived['primary']; d: Derived } {
-  const off = find.weapon(slug)?.slot === 'secondary'
+  const off = weaponOf(c, slug)?.slot === 'secondary'
   // Beside what stays in hand, whose features can change it.
   const d = derive(
     off
@@ -47,7 +48,7 @@ export function inHand(c: Character, slug: string): { w: Derived['primary']; d: 
 }
 
 const TIERS = [1, 2, 3, 4].map(tier => ({
-  tier,
+  label: `Tier ${tier}`,
   weapons: WEAPONS.filter(w => w.tier === tier).sort((a, b) => a.name.localeCompare(b.name))
 }))
 
@@ -65,6 +66,7 @@ export function CarriedWeapons({ desk: { c, d, play, short, open } }: { desk: De
       `Equipped ${name}`,
       next
     )
+  const own = ownWeapons(c)
   const stressed = c.play.stress >= d.stress.value
   return (
     <>
@@ -97,7 +99,7 @@ export function CarriedWeapons({ desk: { c, d, play, short, open } }: { desk: De
               slot="Carried"
               empty={
                 <>
-                  Not a weapon the SRD lists: {slug} {drop}
+                  Not a weapon this character has: {slug} {drop}
                 </>
               }
             />
@@ -169,21 +171,23 @@ export function CarriedWeapons({ desk: { c, d, play, short, open } }: { desk: De
               aria-label="Carry another weapon"
               value=""
               onChange={e => {
-                const w = find.weapon(e.target.value)
+                const w = weaponOf(c, e.target.value)
                 if (w) play({}, `Carrying ${w.name}`, { ...hands, carried: [...carried, w.slug] })
               }}
             >
               <option value="">Carry another weapon…</option>
-              {TIERS.map(({ tier, weapons }) => (
-                <optgroup key={tier} label={`Tier ${tier}`}>
-                  {weapons.map(w => (
-                    <option key={w.slug} value={w.slug}>
-                      {w.name}
-                      {w.slot === 'secondary' ? ' (secondary)' : ''}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
+              {[...(own.length ? [{ label: 'Homebrew', weapons: own }] : []), ...TIERS].map(
+                ({ label, weapons }) => (
+                  <optgroup key={label} label={label}>
+                    {weapons.map(w => (
+                      <option key={w.slug} value={w.slug}>
+                        {w.name}
+                        {w.slot === 'secondary' ? ' (secondary)' : ''}
+                      </option>
+                    ))}
+                  </optgroup>
+                )
+              )}
             </select>
           }
         />

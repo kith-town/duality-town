@@ -88,3 +88,11 @@ export const find = {
   transformation: (slug: string | null) => (slug ? BY.transformations.get(slug) : undefined),
   beastform: (slug: string | null) => (slug ? BY.beastforms.get(slug) : undefined)
 }
+
+/** The two class items, from the SRD's "A or B" line. */
+export function classItems(cls: Class | undefined): string[] {
+  if (!cls) return []
+  const parts = cls.classItems.split(' or ')
+  if (parts.length !== 2) return [cls.classItems]
+  return parts.map(p => p.charAt(0).toUpperCase() + p.slice(1))
+}
