@@ -28,6 +28,8 @@ const PAGES = [
   '/changelog/',
   '/downloads/',
   '/feedback/',
+  '/how-to-use/',
+  '/how-to-use/join-a-campaign/',
   '/license/',
   '/offline/',
   '/privacy/',

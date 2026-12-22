@@ -1,0 +1,18 @@
+---
+/** /how-to-use/<topic>/: one topic, with the others beside it (`lib/howTo.ts`). */
+import { howToTopicHtml } from 'kithtown/core/how-to'
+import 'kithtown/ui/how-to.css'
+import Base from '../../layouts/Base.astro'
+import { HOW_TO } from '../../lib/howTo'
+
+export const getStaticPaths = () =>
+  HOW_TO.topics.map(topic => ({ params: { topic: topic.slug }, props: { topic } }))
+const { topic } = Astro.props
+---
+<Base title={topic.title} description={topic.summary}>
+  <header class="page-head">
+    <a href={HOW_TO.href}>How to use Duality.town</a>
+    <h1>{topic.title}</h1>
+  </header>
+  <Fragment set:html={howToTopicHtml(HOW_TO, topic.slug)} />
+</Base>

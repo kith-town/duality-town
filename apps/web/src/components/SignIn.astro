@@ -37,7 +37,7 @@
     const keepWidth = async () => {
       await menu.updateComplete
       const control = menu.shadowRoot?.querySelector('[part~="control"]')
-      if (!control || !matchMedia('(min-width: 58.01rem)').matches) return
+      if (!control || !matchMedia('(min-width: 65.01rem)').matches) return
       try {
         localStorage.setItem('duality.accountWidth', String(Math.ceil(control.getBoundingClientRect().width)))
       } catch {}
@@ -198,7 +198,7 @@
   }
   /* Tablet and phone: Sign in alone, where the avatar sits once signed in (the sign-in page
      offers Create account), and no name, so the row fits; the full label stays for screen readers. */
-  @media (max-width: 58rem) {
+  @media (max-width: 65rem) {
     .account {
       min-width: 4.8rem;
     }
