@@ -58,6 +58,6 @@ or var goes in both the top level and `env.staging`: wrangler does not carry it 
 ```bash
 bun run build
 cd apps/web
-op run --env-file=../../ops/production.op.env -- bunx wrangler d1 migrations apply dh-shared --remote
+op run --env-file=../../ops/production.op.env -- bunx cf d1 migrations apply b6bfe2cb-33d9-41d1-af14-d43c92292a4c --dir migrations   # dh-shared
 op run --env-file=../../ops/production.op.env -- bunx wrangler deploy
 ```

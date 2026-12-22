@@ -16,8 +16,8 @@
  *
  * - `build`: the site's one build (`bun --filter web build`), with the commit
  *   as `PUBLIC_COMMIT_REF`, the release every browser error report carries.
- * - `deploy` (`main` only): the shared database's migrations first, so the
- *   Worker never runs ahead of its tables, then `wrangler deploy`.
+ * - `deploy` (`main` only): the shared database's migrations first (with cf),
+ *   so the Worker never runs ahead of its tables, then `wrangler deploy`.
  * - `deploy-bot` (`main` only): the Discord bot's Worker (apps/discord-bot)
  *   and, when the deploy holds the Discord client (`DISCORD_CLIENT_ID`,
  *   `DISCORD_CLIENT_SECRET`), its slash commands.
@@ -49,6 +49,21 @@ export const PRODUCTION_BRANCH = 'main'
 /** The shared database (apps/web/wrangler.jsonc, binding SHARED). */
 export const DATABASE = 'dh-shared'
 
+/** Its ids in apps/web/wrangler.jsonc, production's and staging's: cf takes no names. */
+export const DATABASE_IDS: Readonly<Record<string, string>> = {
+  [DATABASE]: 'b6bfe2cb-33d9-41d1-af14-d43c92292a4c',
+  [`${DATABASE}-staging`]: '477a909d-097f-42b8-aa77-7f9e5844d639'
+}
+
+/** Applies apps/web/migrations to one database with cf, which acts on the live one unless told `--local`. */
+function migrate(name: string, sh: Shell): void {
+  const id = DATABASE_IDS[name]
+  if (!id) throw new Error(`no database id for ${name}`)
+  sh.run(['bunx', 'cf', 'd1', 'migrations', 'apply', id, '--dir', 'migrations'], {
+    cwd: resolve(ROOT, 'apps/web')
+  })
+}
+
 /** The bot's Worker, as Workers Builds names it in the bot's own build. */
 export const BOT_WORKER = 'duality-discord-bot'
 
@@ -66,7 +81,7 @@ export const PRESET: DeployPresetOptions = {
     commitVar: 'PUBLIC_COMMIT_REF',
     commitLength: 12,
     builtConfig: 'apps/web/dist/server/wrangler.json',
-    database: { production: DATABASE, staging: 'dh-shared-staging' },
+    database: { production: DATABASE, staging: `${DATABASE}-staging`, migrate },
     // What a green main deploys: `env.staging` in the wrangler configs. It talks to
     // staging.kith.town alone, and `staging.sql` gives every campaign a channel.
     staging: {
