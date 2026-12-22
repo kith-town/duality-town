@@ -9,6 +9,7 @@ import { SITE_ORIGIN } from '../campaigns/activity/frame'
 import type { Campaign } from '../campaigns/campaign'
 import { onLocalChange } from '../campaigns/store'
 import { sessionState, subscribeSession } from '../lib/auth/session'
+import { forgetSections, keepSections } from './kithSection'
 import { dropTable } from './socket'
 
 export type TableInfo = {
@@ -33,27 +34,6 @@ function set(next: Partial<TablesState>) {
   for (const l of listeners) l()
 }
 
-/** The tables on Kith.town at last read, and a GM's campaigns they are of, so their pages keep its section's place. */
-const LINKED_KEY = 'duality.campaigns.linked'
-function linked(): string[] {
-  try {
-    const ids: unknown = JSON.parse(localStorage.getItem(LINKED_KEY) ?? '[]')
-    return Array.isArray(ids) ? ids : []
-  } catch {
-    return []
-  }
-}
-export const wasLinked = (id: string): boolean => linked().includes(id)
-/** Keeps `tables`' own, over `others`: none after a full read. */
-function keepLinked(tables: TableInfo[], others: string[] = []) {
-  const ids = tables.flatMap(t => (t.kithCampaignId ? [t.id, t.campaignId ?? t.id] : []))
-  try {
-    localStorage.setItem(LINKED_KEY, JSON.stringify([...new Set([...others, ...ids])]))
-  } catch {
-    // Not kept: the page only settles once more.
-  }
-}
-
 let started = false
 let lastStatus = ''
 function start() {
@@ -65,7 +45,7 @@ function start() {
     lastStatus = status
     if (status === 'signedIn') void refreshTables()
     else if (status === 'signedOut') {
-      keepLinked([])
+      forgetSections()
       set({ loaded: true, tables: [] })
     }
   }
@@ -112,7 +92,7 @@ async function call(path: string, init: RequestInit = {}): Promise<Response> {
 export async function refreshTables(): Promise<void> {
   try {
     const { tables } = (await (await call('')).json()) as { tables: TableInfo[] }
-    keepLinked(tables)
+    keepSections(tables, true)
     set({ loaded: true, tables, error: null })
   } catch (e) {
     set({ loaded: true, error: (e as Error).message })
@@ -120,7 +100,7 @@ export async function refreshTables(): Promise<void> {
 }
 
 function upsert(t: TableInfo) {
-  keepLinked([t], linked())
+  keepSections([t])
   set({ tables: [...state.tables.filter(x => x.id !== t.id), t] })
 }
 

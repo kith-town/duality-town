@@ -23,6 +23,7 @@ import { ManagedBy } from 'kithtown/kith/ui/react/managed-by'
 import { Button } from 'kithtown/ui/react/button'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { sessionState } from '../lib/auth/session'
+import { hadSection, sawSection } from '../table/kithSection'
 import type { TableInfo } from '../table/tables'
 
 /** Loads the kit's element; a failed load (a stale deploy) leaves the wrapper's plain host. */
@@ -73,7 +74,7 @@ const readerOf = (id: string) => {
  * The Kith.town side of live table `id`: what was last read of it, read again
  * behind that; undefined until first read, or the reason it could not be read.
  */
-function useKith(id: string) {
+function useKith(id: string, campaignId?: string) {
   const [side, setShown] = useState<Side | { failed: string } | undefined>(() =>
     lastRead.get(readerOf(id))
   )
@@ -82,9 +83,10 @@ function useKith(id: string) {
     (read: Side) => {
       saves.current++
       lastRead.set(readerOf(id), read)
+      sawSection({ id, campaignId }, read.table !== null && !read.hidden)
       setShown(read)
     },
-    [id]
+    [id, campaignId]
   )
   useEffect(() => {
     let live = true
@@ -113,7 +115,7 @@ export function KithWait({ gm = false }: { gm?: boolean }) {
  */
 export function KithPanel({ id }: { id: string }) {
   const [side, setSide] = useKith(id)
-  if (side === undefined) return <KithWait />
+  if (side === undefined) return hadSection(id) === false ? null : <KithWait />
   if (!('table' in side)) return null
   return side.table ? <KithCard id={id} table={side.table} onSide={setSide} /> : null
 }
@@ -179,7 +181,7 @@ function KithCard({
  * table made here gets its Kith.town side on its own.
  */
 export function KithLink({ info }: { info: TableInfo }) {
-  const [side, setSide] = useKith(info.id)
+  const [side, setSide] = useKith(info.id, info.campaignId)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   // Not on Kith.town yet: its side is being set up after the table opened, so read once more.
@@ -213,7 +215,10 @@ export function KithLink({ info }: { info: TableInfo }) {
     },
     [info.id, setSide]
   )
-  if (side === undefined) return info.kithCampaignId === undefined ? null : <KithWait gm />
+  if (side === undefined)
+    return info.kithCampaignId === undefined || hadSection(info.id) === false ? null : (
+      <KithWait gm />
+    )
   // Unread (Kith.town or this site away): its Kith section waits, the GM's control does not.
   const read: Side = 'table' in side ? side : { table: null }
   const toggle = (hidden: boolean) => (

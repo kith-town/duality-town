@@ -9,8 +9,8 @@
  * A card keeps its column (`--col`) while the same cards show at the same width:
  * one that opens pushes down only what is under it, and never sends a neighbour
  * across the page. CSS grid lanes place cards afresh each time, so they are not
- * used. Without script, or with one column, the grid is the plain grid it was. Print ignores all of it: the rules
- * sit under `@media screen`.
+ * used. Without script, or with one column, the grid is the plain grid it was.
+ * Print ignores all of it: the rules sit under `@media screen`.
  */
 
 /** Grids are capped near this many rows (some engines cap a grid at 1000 lines). */
@@ -20,12 +20,15 @@ type Grid = {
   el: HTMLElement
   gap: number
   width: number
-  /** The cards last given columns, and how many columns there were. */
-  placed?: { items: HTMLElement[]; columns: number }
+  /** The cards last given columns, how many columns there were, and the grid's width then. */
+  placed?: { items: HTMLElement[]; columns: number; width: number }
 }
 
 export function layOut(g: Grid): void {
   const { el } = g
+  const width = el.clientWidth
+  // Counted on the plain grid: a card still in column 3 would keep a third one alive.
+  if (g.placed?.width !== width) delete el.dataset.lanes
   const style = getComputedStyle(el)
   const columns = style.gridTemplateColumns.split(' ').filter(Boolean).length
   const items = [...el.children].filter(
@@ -55,7 +58,7 @@ export function layOut(g: Grid): void {
       ends[column] = (ends[column] ?? 0) + (spans[i] ?? 1)
       c.style.setProperty('--col', String(column + 1))
     })
-    g.placed = { items, columns }
+    g.placed = { items, columns, width }
   }
   el.dataset.lanes = ''
 }

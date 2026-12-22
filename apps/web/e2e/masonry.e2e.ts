@@ -70,3 +70,18 @@ test('a card that opens stays in its column, and so does every other', async ({
     .toBe(true)
   expect(await columns()).toEqual(before)
 })
+
+test('a narrower window gives the cards fewer, whole columns', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'one column on a phone')
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/domain-cards/?view=cards')
+  const grid = page.locator('#arcana .card-grid')
+  await expect(grid).toHaveAttribute('data-lanes')
+  const widths = () =>
+    grid.evaluate(el => [
+      ...new Set([...el.children].map(c => Math.round(c.getBoundingClientRect().width)))
+    ])
+  await page.setViewportSize({ width: 760, height: 900 })
+  await expect.poll(async () => (await widths()).length).toBe(1)
+  expect((await widths())[0]).toBeGreaterThan(200)
+})

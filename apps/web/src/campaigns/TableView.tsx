@@ -10,10 +10,11 @@ import { ask } from '../lib/ask'
 import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
 import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
+import { hadSection } from '../table/kithSection'
 import { forTable, stamp, usePlayerSeat } from '../table/seat'
 import { sendTo, type TableState } from '../table/socket'
 import { StopNotice, StopSign } from '../table/stop'
-import { closeTable, useTables, wasLinked } from '../table/tables'
+import { closeTable, useTables } from '../table/tables'
 import { KithPanel, KithWait } from './KithTable'
 import { PartyCard } from './PartyCard'
 import { FearTrack, Head } from './parts'
@@ -154,7 +155,7 @@ export function TableView({ id }: { id: string }) {
           {kithCampaign !== undefined ? (
             <KithPanel key={kithCampaign} id={id} />
           ) : (
-            !loaded && wasLinked(id) && <KithWait />
+            !loaded && hadSection(id) && <KithWait />
           )}
           <Head>Your character</Head>
           <select

@@ -22,6 +22,7 @@ import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
 import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
 import { useSignedOutHere, useWaited } from '../lib/settling'
+import { hadSection } from '../table/kithSection'
 import type { ClientMessage } from '../table/protocol'
 import { stamp } from '../table/seat'
 import { sendTo, useTable } from '../table/socket'
@@ -35,8 +36,7 @@ import {
   readInvite,
   removeSeat,
   type TableInfo,
-  useTables,
-  wasLinked
+  useTables
 } from '../table/tables'
 import { type Campaign, MAX_FEAR, uid } from './campaign'
 import { tierOf } from './encounter'
@@ -294,9 +294,9 @@ export function CampaignKith({ c }: { c: Campaign }) {
   // While unknown its place is held, as tall as it was here last, so nothing flashes or jumps.
   const unknown = !signedOut && !loaded
   const away = waited && status === 'loading'
-  if (unknown && !away && wasLinked(c.id)) return <KithWait gm />
+  if (unknown && !away && hadSection(c.id)) return <KithWait gm />
   return (
-    <div className={`camp-kith${unknown ? ' is-waiting' : ''}`}>
+    <div className={`camp-kith${unknown && !away ? ' is-waiting' : ''}`}>
       {info ? (
         <KithLink key={info.kithCampaignId ?? ''} info={info} />
       ) : (
