@@ -53,6 +53,7 @@
   "overrides": {
     "@discord/embedded-app-sdk": {
       "zod": "4.6.6"
-    }
+    },
+    "parse5": "8.1.1"
   }
 }
