@@ -210,13 +210,26 @@ export function AdversaryCard({
   const cost = lineCost(a.type, a.type === 'Minion' ? partySize : 1, partySize)
   return (
     <PlayCard
+      className="typed"
       color={TYPE_COLOR[a.type]}
       banner={{ label: 'Tier', value: a.tier }}
       name={a.name || 'Unnamed adversary'}
       href={pageOf('adversaries', a)}
       type={
-        type ??
-        `${a.homebrew ? 'Homebrew ' : ''}${a.type}${a.hordeHp ? ` (${a.hordeHp}/HP)` : ''} · Diff ${a.difficulty} · HP ${a.hp ?? '–'}`
+        type === undefined ? (
+          <>
+            <b>
+              {a.homebrew ? 'Homebrew ' : ''}
+              {a.type}
+              {a.hordeHp ? ` (${a.hordeHp}/HP)` : ''}
+            </b>
+            <span>
+              Diff {a.difficulty} · HP {a.hp ?? '–'}
+            </span>
+          </>
+        ) : (
+          <b>{type}</b>
+        )
       }
       badge={
         type === undefined && (
@@ -251,11 +264,20 @@ export function EnvironmentCard({
 }) {
   return (
     <PlayCard
+      className="typed"
       color="var(--teal)"
       banner={{ label: 'Tier', value: e.tier }}
       name={e.name || 'Unnamed environment'}
       href={pageOf('environments', e)}
-      type={`${e.homebrew ? 'Homebrew ' : ''}${e.type} environment · Diff ${e.difficulty}`}
+      type={
+        <>
+          <b>
+            {e.homebrew ? 'Homebrew ' : ''}
+            {e.type} environment
+          </b>
+          <span>Diff {e.difficulty}</span>
+        </>
+      }
       page={e.homebrew ? undefined : e.source.page}
       shut={shut}
       fold={fold}

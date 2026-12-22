@@ -176,24 +176,21 @@
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.28rem 0.5rem 0.28rem 0.4rem;
-  border-left: 4px solid transparent;
+  padding: 0.28rem 0.6rem;
   color: var(--ink);
   text-decoration: none;
   transition:
     background-color 180ms ease,
-    border-color 180ms ease,
     color 180ms ease;
 }
 .wz-rail-group.split .wz-rail-step {
   padding-block: 0.16rem;
-  padding-left: 0.95rem;
+  padding-left: 1.15rem;
 }
 .wz-rail-step:hover {
   background: var(--tint);
 }
 .wz-rail-step[aria-current] {
-  border-left-color: var(--gold);
   background: var(--band);
   color: var(--on-band);
 }
@@ -561,11 +558,8 @@
 .mx-row {
   position: relative;
   min-height: 1.5rem;
-  border-left: 4px solid transparent;
   border-top: 1px solid var(--rule);
-  transition:
-    background-color 180ms ease,
-    border-color 180ms ease;
+  transition: background-color 180ms ease;
 }
 .mx-row.pickable {
   cursor: pointer;
@@ -575,10 +569,9 @@
   background: var(--tint);
 }
 .mx-row.part {
-  border-left-color: var(--plum-tint);
+  background: rgb(197 187 218 / 0.12);
 }
 .mx-row.on {
-  border-left-color: var(--frame);
   background: rgb(197 187 218 / 0.3);
 }
 .mx-row.off {

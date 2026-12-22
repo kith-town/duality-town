@@ -247,8 +247,23 @@ function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatu
             const d = derive(c)
             const done = stepsDone(c)
             const ready = done === REQUIRED_STEPS.length
+            const first = d.cls?.domains[0]
             return (
               <li key={c.id}>
+                {first && (
+                  <span
+                    className="roster-badge"
+                    aria-hidden="true"
+                    style={
+                      {
+                        '--domain': `var(--domain-${first})`,
+                        '--icon': `url(/domains/${first}.png)`
+                      } as React.CSSProperties
+                    }
+                  >
+                    <span className="domain-icon" />
+                  </span>
+                )}
                 <a className="roster-main" href={ready ? href.sheet(c.id) : href.build(c.id)}>
                   <span className="roster-name">{c.name || 'Unnamed'}</span>
                   <span className="roster-line">
@@ -267,16 +282,16 @@ function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatu
                   {ready ? null : `Unfinished: ${done} of ${REQUIRED_STEPS.length} steps`}
                 </span>
                 <span className="roster-actions">
-                  <a className="mini" href={href.sheet(c.id)}>
+                  <a className={`mini${ready ? ' main' : ''}`} href={href.sheet(c.id)}>
                     Sheet
                   </a>
-                  <a className="mini" href={href.build(c.id)}>
+                  <a className={`mini${ready ? '' : ' main'}`} href={href.build(c.id)}>
                     Edit
                   </a>
                   <Button native size="sm">
                     <button
                       type="button"
-                      className="mini"
+                      className="mini quiet"
                       onClick={() => exportOne(c)}
                       title="Save this character to a JSON file"
                     >
@@ -284,7 +299,7 @@ function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatu
                     </button>
                   </Button>
                   <Button native size="sm">
-                    <button type="button" className="mini" onClick={() => void remove(c)}>
+                    <button type="button" className="mini quiet" onClick={() => void remove(c)}>
                       Delete
                     </button>
                   </Button>
