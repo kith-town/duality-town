@@ -3,7 +3,9 @@
  * "Marked 2 Hit Points", "Spent a Hope · Used Rally". Pure, so it can be tested
  * without the sheet.
  */
+
 import type { Item, Play } from './character'
+import { START_FAVOR } from './classPools'
 
 /** Names a key the sheet stores: a card slug, a use's owner ("card:book-of-ava", "class:Rally"). */
 export type Namer = (owner: string) => string | undefined
@@ -114,10 +116,16 @@ export function describeMarks(was: Play, patch: Partial<Play>, named: Namer = ()
   if (has('counters')) {
     const keys = new Set([...Object.keys(was.counters ?? {}), ...Object.keys(now.counters ?? {})])
     for (const k of keys) {
-      const a = was.counters?.[k] ?? 0
-      const b = now.counters?.[k] ?? 0
+      // Favor starts at 3 before it is first marked (SRD p.26).
+      const start = k.endsWith(':Favor') ? START_FAVOR : 0
+      const a = was.counters?.[k] ?? start
+      const b = now.counters?.[k] ?? start
       if (a !== b) lines.push(`${nameOf(k, named)}: ${a} → ${b}`)
     }
+  }
+  if (has('prayer')) {
+    const faces = (l: number[] | undefined) => (l?.length ? l.join(', ') : 'none')
+    lines.push(`Prayer Dice: ${faces(now.prayer)}`)
   }
   if (has('feed')) lines.push(`Feed: ${was.feed} → ${now.feed}`)
   if (has('beastform'))

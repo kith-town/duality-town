@@ -109,6 +109,7 @@ export function CompanionCard({
                   label: `${k.name || 'Companion'}: Spellcast Roll`,
                   parts: [],
                   traits: d.spellcastTraits,
+                  // It gains what applies to the ranger's own attacks (SRD p.22): Wolf Form, Slayer Dice.
                   damage: { notation: damage, type },
                   experiences: s.experiences
                 })

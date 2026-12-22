@@ -88,6 +88,10 @@ const play = z.object({
   beastTrait: trait.nullable(),
   companionStress: count,
   counters: z.record(z.string(), count),
+  prayer: z
+    .array(z.number().int().min(1).max(4))
+    .optional()
+    .describe("A Seraph's Prayer Dice as they fell, less those spent"),
   scars: z
     .array(z.string())
     .describe('Scars, each a crossed-out Hope slot, as the note of its mark and how it might heal'),
@@ -178,6 +182,11 @@ export const characterSchema = z
       ])
       .nullable(),
     companion: companion.nullable(),
+    patron: z
+      .object({ name: z.string(), sphere: z.string() })
+      .nullable()
+      .optional()
+      .describe("A Warlock's patron and their sphere of influence"),
     cardChoices: z.object({
       vitality: z.array(z.enum(['stress', 'hp', 'thresholds'])).optional(),
       craft: z.array(count).optional()

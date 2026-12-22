@@ -20,7 +20,7 @@ import {
   type Weapon
 } from './data'
 import { cleanProjects, type Project } from './projects'
-import { type DeathMove, deathKept, withLostSlots, withoutLostSlots } from './selfCare'
+import { countersWith, type DeathMove, deathKept, withLostSlots } from './selfCare'
 import {
   ANCESTRY_BONUS,
   addFlat,
@@ -131,11 +131,9 @@ export type Play = {
   beastTrait: Trait | null
   /** Stress marked on a Beastbound Ranger's companion. */
   companionStress: number
-  /**
-   * What an ability card counts (tokens, Favor, an Unstoppable Die), keyed as
-   * its uses are: "class:Unstoppable", "card:spellcharge". See `abilities.ts`.
-   */
+  /** What an ability card counts, keyed as its uses are: "class:Unstoppable". See `abilities.ts`. */
   counters: Record<string, number>
+  prayer?: number[]
   /**
    * Scars (SRD p.53), each a crossed-out Hope slot, held as the note of its
    * lasting mark and how it might heal.
@@ -297,6 +295,7 @@ export type Character = {
   portrait: Portrait | null
   /** A Beastbound Ranger's animal companion (`wilds.ts`), once set up. */
   companion: Companion | null
+  patron?: { name: string; sphere: string } | null
   /** What was chosen for the cards that change the sheet when taken. */
   cardChoices: CardChoices
   /** What an import (`demiplane.ts`) says to check, until the player deletes each one. */
@@ -451,7 +450,7 @@ export function setTransformation(c: Character, slug: string | null): Character 
     play: {
       ...c.play,
       feed: 0,
-      counters: withoutLostSlots(c.play.counters),
+      counters: countersWith(c.play.counters),
       loadoutMax: slug === 'reanimated' ? 1 : MAX_LOADOUT
     }
   }

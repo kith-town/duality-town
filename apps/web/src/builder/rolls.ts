@@ -28,11 +28,22 @@ export function outcomeOf(hope: number, fear: number): Outcome {
   return hope > fear ? 'hope' : 'fear'
 }
 
-export function rollDuality(modifier: number, advantage: Advantage): Duality {
-  const r = rollDualityDice({
-    modifier,
-    ...(advantage ? { rollingWith: advantage === 'advantage' ? 'Advantage' : 'Disadvantage' } : {})
-  })
+/** A Duality roll. A Vampire who spends a Feed token rolls a d20 as the Fear Die (SRD p.45). */
+export function rollDuality(modifier: number, advantage: Advantage, fearSides = 12): Duality {
+  if (fearSides !== 12) {
+    const hope = roll('1d12').total
+    const fear = roll(`1d${fearSides}`).total
+    const die = advantage ? roll('1d6').total * (advantage === 'advantage' ? 1 : -1) : 0
+    return {
+      ...{ hope, fear, die, modifier },
+      total: hope + fear + die + modifier,
+      outcome: outcomeOf(hope, fear)
+    }
+  }
+  // The modifier is added here: RANDSUM takes none above 30, which a handful of Slayer Dice can pass.
+  const r = rollDualityDice(
+    advantage ? { rollingWith: advantage === 'advantage' ? 'Advantage' : 'Disadvantage' } : {}
+  )
   const d = r.details
   const hope = d.hope.roll
   const fear = d.fear.roll
@@ -109,4 +120,19 @@ export function rollDamage(notation: string, critical: boolean): Damage | null {
     critical: extra,
     total: rolled.reduce((n, x) => n + x.value, 0) + parsed.flat + extra
   }
+}
+
+/** Dice another feature adds to a roll: Slayer Dice, Wolf Form's d10. */
+export type Extra = { name: string; count: number; sides: number }
+
+/** Rolls the extra dice: each as it fell, their sum, and a line for each set. */
+export function throwExtras(extras: Extra[]) {
+  const rolled: Damage['rolled'] = []
+  const lines: string[] = []
+  for (const x of extras) {
+    const values = Array.from({ length: x.count }, () => roll(`1d${x.sides}`).total)
+    rolled.push(...values.map(value => ({ sides: x.sides, value })))
+    lines.push(`${x.name} ${x.count > 1 ? x.count : ''}d${x.sides}: +${values.join(' +')}`)
+  }
+  return { rolled, lines, total: rolled.reduce((n, x) => n + x.value, 0) }
 }

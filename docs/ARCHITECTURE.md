@@ -114,6 +114,8 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   A domain card's own dice are read from its text (`cardDice.ts`) and rolled in the same tray, beside
   any other dice and Help an Ally (`LooseDice.tsx`). A full Stress track and the last Hit Point ask for
   what the SRD does next (`LastMarks.tsx`); vault swaps are in `DeckMoves.tsx`.
+  What a class keeps for its rolls (Favor, Slayer, Rally and Prayer Dice, Wolf Form) is worked out in
+  `classPools.ts`; `settleRoll.ts` turns one roll into one mark, so Undo takes back all of it.
 - **Campaigns** (`apps/web/src/campaigns`, served at `/campaigns/`): one React island with
   views on real addresses (ADR-005): the list (`/campaigns/`), a campaign (`/campaigns/g/<id>/`),
   an encounter (`/campaigns/g/<id>/e/<eid>/`) and running it (`.../run/`). A campaign holds the party (members can link a Builder character in the

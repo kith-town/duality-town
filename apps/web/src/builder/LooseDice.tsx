@@ -5,7 +5,7 @@ import { type CardDice, notationOf } from './cardDice'
 import type { Character, Derived } from './character'
 import { heldFeatures } from './party'
 import type { RollLog } from './rollLog'
-import { rollDamage } from './rolls'
+import { type Damage, parseDamage, rollDamage } from './rolls'
 import type { PlayFn } from './Sheet'
 import { Facet, NumberLine } from './trayParts'
 
@@ -18,13 +18,23 @@ function throwDice(
   notation: string,
   type = '',
   critical = false,
-  high = false
+  read: Pick<CardDice, 'high' | 'over'> = {},
+  /** Dice added from elsewhere: Slayer Dice, Wolf Form. */
+  extra: Pick<Damage, 'rolled' | 'total'> | null = null
 ): Shown | null {
-  const r = rollDamage(notation, critical)
-  if (!r) return null
-  const total = high
-    ? `Highest ${Math.max(...r.rolled.map(x => x.value))}`
-    : `${r.total}${type ? ` ${type}` : ''}`
+  const own = rollDamage(notation, critical)
+  if (!own) return null
+  const r = {
+    ...own,
+    rolled: [...own.rolled, ...(extra?.rolled ?? [])],
+    total: own.total + (extra?.total ?? 0)
+  }
+  const { high, over } = read
+  const total = over
+    ? `${r.rolled.filter(x => x.value >= over).length} at ${over} or higher`
+    : high
+      ? `Highest ${Math.max(...r.rolled.map(x => x.value))}`
+      : `${r.total}${type ? ` ${type}` : ''}`
   const detail = [
     r.rolled.map(x => `d${x.sides}: ${x.value}`).join(', '),
     ...(r.flat ? [`+${r.flat}`] : []),
@@ -54,7 +64,11 @@ export function CardDiceRolls({
   critical,
   after,
   keep,
-  told
+  told,
+  most,
+  disabled,
+  onRoll,
+  extraText = ''
 }: {
   label: string
   dice: CardDice[]
@@ -65,6 +79,17 @@ export function CardDiceRolls({
   keep: RollLog['keep']
   /** Whether the campaign's table saw the roll. */
   told: ReactNode
+  /** The most dice that can be paid for. */
+  most?: number
+  /** Nothing is left to pay for the dice with. */
+  disabled?: boolean
+  /**
+   * Pays for the dice as they roll, told what the player counted them by and whether they are
+   * the attack's damage; hands back the dice other things add to that.
+   */
+  onRoll?: (n: number, deals: boolean) => Pick<Damage, 'rolled' | 'total'> | null
+  /** Those added dice, for the buttons: " + d10". */
+  extraText?: string
 }) {
   const [counts, setCounts] = useState<Record<string, number>>({})
   const [shown, setShown] = useState<Shown | null>(null)
@@ -103,14 +128,19 @@ export function CardDiceRolls({
       )}
       <div className="dice-actions">
         {dice.map(x => {
-          const notation = notationOf(x, x.per ? (counts[x.per] ?? 1) : 1)
+          const n = x.per ? (counts[x.per] ?? 1) : 1
+          const notation = notationOf(x, n)
+          const deals = x.damage && !x.adds
           return (
             <Button native key={`${notation}${x.type}${x.damage}`} variant="quiet">
               <button
                 type="button"
                 className="btn ghost"
-                disabled={!!x.per && (counts[x.per] ?? 1) < 1}
-                onClick={() =>
+                disabled={
+                  disabled || n < 1 || !parseDamage(notation) || (most !== undefined && n > most)
+                }
+                onClick={() => {
+                  const extra = onRoll?.(n, deals)
                   setShown(
                     throwDice(
                       keep,
@@ -118,14 +148,16 @@ export function CardDiceRolls({
                       notation,
                       x.type,
                       asCritical && x.damage,
-                      x.high
+                      x,
+                      extra
                     )
                   )
-                }
+                }}
               >
                 Roll {x.damage ? 'damage ' : ''}
                 {notation}
                 {x.type ? ` ${x.type}` : ''}
+                {deals ? extraText : ''}
               </button>
             </Button>
           )

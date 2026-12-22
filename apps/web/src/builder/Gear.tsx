@@ -205,6 +205,7 @@ export function WeaponSlot({
                     damage: {
                       notation: w.damage,
                       type: kind,
+                      ...(w.range === 'Melee' ? { melee: true } : {}),
                       ...(w.magic ? { magic: w.magic } : {})
                     }
                   })

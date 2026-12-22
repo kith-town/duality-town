@@ -25,6 +25,13 @@ import {
   upgrade
 } from '../../web/src/builder/character'
 import {
+  afterAction,
+  netAdvantage,
+  standingDice,
+  starved,
+  surgeOf
+} from '../../web/src/builder/classPools'
+import {
   type Choice,
   type MoveId,
   moveName,
@@ -32,12 +39,20 @@ import {
   restSheet,
   takeRest
 } from '../../web/src/builder/rests'
-import { type Advantage, gains, rollDamage, rollDuality } from '../../web/src/builder/rolls'
+import {
+  type Advantage,
+  gains,
+  rollDamage,
+  rollDuality,
+  throwExtras
+} from '../../web/src/builder/rolls'
+import { asMarked } from '../../web/src/builder/selfCare'
 import type { SheetWeapon } from '../../web/src/builder/stats'
 import { MAX_FEAR } from '../../web/src/campaigns/campaign'
 import { type Account, sheetUrl } from './account'
 import { ACCENT, type Block, type Card, die, FOOTER, signed, title, track } from './components'
 import { accentOf, breakdown, consequence, type DualityResult, headline } from './duality'
+import { damageMarks, experienceOf, lastMarks } from './sheetFacts'
 import { type Binding, type BotStore, noFear, type Saved } from './store'
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
@@ -85,10 +100,11 @@ export async function characterOf(
 async function savePlay(
   store: BotStore,
   accountId: string,
-  { c, at }: Loaded,
+  { c, d, at }: Loaded,
   patch: Partial<Play>
 ): Promise<Loaded | null> {
-  const clamped = clampPlay({ ...c, play: { ...c.play, ...patch } })
+  const marks = asMarked(c.play, patch, d.hp?.value ?? 0)
+  const clamped = clampPlay({ ...c, play: { ...c.play, ...marks } })
   const updatedAt = Math.max(Date.now(), (c.updatedAt || 0) + 1, at + 1)
   const next = { ...clamped, updatedAt }
   const changed = await store.saveCharacter({
@@ -249,17 +265,6 @@ function askOf({ c, d }: Loaded, req: SheetRoll): Ask | Refusal {
   }
 }
 
-/** The character's Experiences, as autocomplete lists them. */
-export function experiencesOf(d: Derived) {
-  return d.experiences.filter(e => e.name.trim())
-}
-
-function experienceOf(d: Derived, pick: string) {
-  const list = experiencesOf(d)
-  const want = pick.trim().toLowerCase()
-  return list.find(e => String(e.index) === pick) ?? list.find(e => e.name.toLowerCase() === want)
-}
-
 /** Roll from the sheet, mark what the roll gives, and feed a bound campaign its Fear. */
 export async function sheetRoll(
   store: BotStore,
@@ -279,43 +284,62 @@ export async function sheetRoll(
     return refuse('No such Experience', `Pick one of ${c.name}’s from the list as you type.`)
   if (exp && c.play.hope < 1)
     return refuse('No Hope to spend', `An Experience costs a Hope, and ${c.name} has none.`)
-  const parts = [...ask.parts, ...(exp ? [{ label: exp.name, value: exp.value }] : [])]
+  const surge = req.reaction ? 0 : surgeOf(c, d)
+  const extra = throwExtras(ask.damage && !req.reaction ? standingDice(c, d, 'attack') : [])
+  const parts = [
+    ...ask.parts,
+    ...(exp ? [{ label: exp.name, value: exp.value }] : []),
+    ...(surge ? [{ label: 'Wild Surge Die', value: surge }] : []),
+    ...(extra.total ? [{ label: 'Wolf Form', value: extra.total }] : [])
+  ]
+  const advantage = netAdvantage(req.advantage, starved(c, d))
   const modifier = parts.reduce((n, p) => n + p.value, 0)
 
-  const r = rollDuality(modifier, req.advantage)
+  const r = rollDuality(modifier, advantage)
   const gain = gains(r.outcome, req.reaction)
   const spent = exp ? 1 : 0
   const hope = Math.max(0, Math.min(d.hopeMax, c.play.hope - spent + gain.hope))
   const stress = Math.max(0, c.play.stress - gain.stress)
+  const after = req.reaction
+    ? { patch: {}, lines: [] }
+    : afterAction(c, d, { ...c.play, hope, stress }, r.outcome)
+  const patch = { hope, stress, ...after.patch }
   const changes = [
     ...(exp ? [`Spent a Hope on ${exp.name}`] : []),
     ...(gain.hope
       ? [c.play.hope - spent >= d.hopeMax ? 'Hope is already full' : 'Gained a Hope']
       : []),
-    ...(gain.stress && c.play.stress > 0 ? ['Cleared a Stress'] : [])
+    ...(gain.stress && c.play.stress > 0 ? ['Cleared a Stress'] : []),
+    ...after.lines,
+    ...lastMarks(c.play, patch, d)
   ]
-  const saved =
-    hope === c.play.hope && stress === c.play.stress
-      ? loaded
-      : await savePlay(store, account.accountId, loaded, { hope, stress })
+  const saved = Object.entries(patch).every(([k, v]) => c.play[k as keyof Play] === v)
+    ? loaded
+    : await savePlay(store, account.accountId, loaded, patch)
   if (!saved) return STALE
 
   const result: DualityResult = {
     modifier,
-    advantage: req.advantage,
+    advantage,
     difficulty: req.difficulty,
     hope: r.hope,
     fear: r.fear,
     die: r.die
   }
-  const damage = ask.damage ? rollDamage(ask.damage.notation, r.outcome === 'critical') : null
+  const own = ask.damage ? rollDamage(ask.damage.notation, r.outcome === 'critical') : null
+  const more = throwExtras(own ? standingDice(c, d, 'damage') : [])
+  const damage = own && {
+    ...own,
+    rolled: [...own.rolled, ...more.rolled],
+    total: own.total + more.total
+  }
   const binding = r.outcome === 'fear' && !req.reaction ? await bindingOf(store, channelId) : null
   const campaign = binding ? await gainFear(store, binding, 1).then(fearLine, noFear) : null
 
   const sheet = saved.c.play
   const lines = [
     changes.length ? `**${c.name}** ${changes.join(' · ')}` : `**${c.name}**`,
-    `**Hope** ${track(sheet.hope, saved.d.hopeMax, '◆', '◇')}${gain.stress && c.play.stress > 0 ? ` · **Stress** ${track(sheet.stress, saved.d.stress.value)}` : ''}`
+    `**Hope** ${track(sheet.hope, saved.d.hopeMax, '◆', '◇')}${sheet.stress !== c.play.stress ? ` · **Stress** ${track(sheet.stress, saved.d.stress.value)}` : ''}`
   ]
   const blocks: Block[] = [
     {
@@ -409,27 +433,10 @@ export function markPatch(
     if (c.play.hp < hpMax) {
       patch.hp = c.play.hp + 1
       lines.push('Stress is full, so marked a Hit Point instead')
-      if (patch.hp === hpMax)
-        lines.push('That was the last Hit Point: they fall and make a death move')
     }
   }
-  if (t === 'stress' && moved > 0 && now === max)
-    lines.push('That was the last Stress: Vulnerable until a Stress is cleared')
-  if (t === 'hp' && moved > 0 && now === max)
-    lines.push('That was the last Hit Point: they fall and make a death move')
+  lines.push(...lastMarks(c.play, patch, d))
   return { patch, lines }
-}
-
-/** How many Hit Points damage marks (SRD 2.0 p.50), and whether an Armor Slot took one off (p.72). */
-export function damageMarks(
-  amount: number,
-  d: Pick<Derived, 'major' | 'severe'>,
-  armor: boolean
-): { hp: number; severity: string; armorUsed: boolean } {
-  const severity = amount <= 0 ? 0 : amount >= d.severe.value ? 3 : amount >= d.major.value ? 2 : 1
-  const armorUsed = armor && severity > 0
-  const hp = armorUsed ? severity - 1 : severity
-  return { hp, severity: ['No', 'Minor', 'Major', 'Severe'][severity] ?? 'No', armorUsed }
 }
 
 function playCard(
@@ -515,7 +522,7 @@ export async function takeDamage(
 }
 
 /** The moves the bot offers; Martial Preparation needs the party, which the bot does not see. */
-export const MOVE_IDS: Exclude<MoveId, 'martial'>[] = [
+export const MOVE_IDS: Exclude<MoveId, 'martial' | 'tribute' | 'shape' | 'skin'>[] = [
   'wounds',
   'stress',
   'armor',

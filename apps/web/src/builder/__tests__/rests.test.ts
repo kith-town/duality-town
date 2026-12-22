@@ -107,7 +107,7 @@ describe('taking a rest', () => {
     expect(movesFor('long')).toContain('project')
     // Martial Preparation (SRD p.28) only while a Slayer is in the party.
     expect(movesFor('short')).not.toContain('martial')
-    expect(movesFor('short', true)).toContain('martial')
+    expect(movesFor('short', { martial: true })).toContain('martial')
   })
 
   test('a Vampire loses a Feed token at a long rest only (SRD p.45)', () => {

@@ -30,6 +30,12 @@ export function hopeGain(text: string, play: Play): Partial<Play> {
 /** Where Won’t Stay Dead keeps the Hit Points it has marked for good (SRD p.45). */
 export const LOST_HP = 'transformation:Won’t Stay Dead'
 
+/** Marks as the sheet takes them: the last Hit Point drops a Druid out of Beastform (SRD p.14). */
+export const asMarked = (play: Play, marks: Partial<Play>, hpMax: number): Partial<Play> =>
+  play.beastform && marks.hp !== undefined && marks.hp >= hpMax
+    ? { ...marks, beastform: null, beastBase: null, beastTrait: null }
+    : marks
+
 type Part = { label: string; value: number }
 /** What the Hit Points add up from, less the slots a Reanimated has marked for good. */
 export function withLostSlots(
@@ -45,8 +51,17 @@ export function withLostSlots(
   return [...parts, { label: 'marked for good', value: -Math.min(lost + over, total) }]
 }
 
-/** The slots a Reanimated has marked for good, given back when they are Reanimated no longer. */
-export const withoutLostSlots = ({ [LOST_HP]: _, ...rest }: Play['counters'] = {}) => rest
+/**
+ * What the sheet counts, less a transformation's own (the slots a Reanimated marked for good,
+ * Wolf Form), or with those of another copy: they go with the transformation.
+ */
+export function countersWith(counters: Play['counters'] = {}, from: Play['counters'] = {}) {
+  const own = ([k]: [string, number]) => k.startsWith('transformation:')
+  return Object.fromEntries([
+    ...Object.entries(counters).filter(x => !own(x)),
+    ...Object.entries(from).filter(own)
+  ])
+}
 
 /** Hit Point slots before any were marked for good: what the most a character can have limits. */
 export const ownSlots = (c: Pick<Character, 'transformation' | 'play'>, now: number) =>

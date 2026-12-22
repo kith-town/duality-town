@@ -1,0 +1,322 @@
+/**
+ * The dice and tokens a class, subclass, transformation or card keeps, and what
+ * they do to a roll: Favor, Slayer Dice, Rally Dice, Prayer Dice, Sigil dice,
+ * the Wild Surge Die, Wolf Form and Patron's Fury (SRD 2.0 p.10, 24-28, 45).
+ *
+ * Counts live in `play.counters` under the card that carries them, so a mark,
+ * its Undo and the campaign's copy all see them; Prayer Dice, whose faces
+ * matter, live in `play.prayer`.
+ */
+import { type Character, type Derived, MAX_FEED, type Play, type Trait } from './character'
+import { type Ally, heldFeatures, RALLY_USE, ralliesFor } from './party'
+import type { Advantage, Extra } from './rolls'
+
+export const MAX_FAVOR = 6
+export const START_FAVOR = 3
+
+/** Where Martial Preparation's die is kept by someone who is not the Slayer. */
+export const TRAINED = 'martial:Slayer Die'
+
+const ownerOf = (d: Derived, name: string) => heldFeatures(d).find(f => f.name === name)?.owner
+
+type Sheet = Pick<Character, 'play'>
+const count = (c: Sheet, key: string, start = 0) => c.play.counters?.[key] ?? start
+const setCount = (play: Play, key: string, n: number): Partial<Play> => ({
+  counters: { ...(play.counters ?? {}), [key]: Math.max(0, n) }
+})
+
+export type Pool = { key: string; held: number; max: number }
+
+/** A Warlock's Favor, or null. */
+export function favorOf(c: Sheet, d: Derived): Pool | null {
+  const key = ownerOf(d, 'Favor')
+  return key ? { key, held: Math.min(MAX_FAVOR, count(c, key, START_FAVOR)), max: MAX_FAVOR } : null
+}
+
+/** The Favor left after a feature spends `n`. */
+export const spendFavor = (play: Play, favor: Pool, n: number) =>
+  setCount(play, favor.key, favor.held - n)
+
+/** The Slayer's pool, or the dice Martial Preparation gave anyone else; null with neither. */
+export function slayerOf(c: Sheet, d: Derived): (Pool & { trained?: boolean }) | null {
+  const key = ownerOf(d, 'Slayer')
+  if (key) return { key, held: Math.min(d.proficiency, count(c, key)), max: d.proficiency }
+  const held = count(c, TRAINED)
+  return held ? { key: TRAINED, held, max: held, trained: true } : null
+}
+
+/** d6, and d8 from level 5 (SRD p.26). */
+export const patronDie = (d: Derived) => (d.level >= 5 ? 8 : 6)
+
+/* ------------------------------------------------------------- spending ---- */
+
+/** Dice a player may add to a roll by spending them. */
+export type Boost = {
+  key: string
+  name: string
+  sides: number
+  /** How many can be spent on one roll. */
+  most: number
+  /** All of them go at once: the Sigil's. */
+  all?: boolean
+  on: { action?: boolean; reaction?: boolean; damage?: boolean }
+  /** Only on a roll that attacks. */
+  attack?: boolean
+  /** Whose they are, when not the character's own. */
+  who?: string
+  title: string
+  /** The marks after spending `n`. */
+  pay: (play: Play, n: number) => Partial<Play>
+}
+
+export function boostsFor(c: Character, d: Derived, allies: Ally[]): Boost[] {
+  const out: Boost[] = []
+  const drain = (key: string, held: number) => (play: Play, n: number) =>
+    setCount(play, key, held - n)
+  const favor = favorOf(c, d)
+  if (favor?.held)
+    out.push({
+      key: 'patron',
+      name: 'Patron Die',
+      sides: patronDie(d),
+      most: 1,
+      on: { action: true },
+      title: 'Spend a Favor on an action roll within your patron’s sphere of influence',
+      pay: drain(favor.key, favor.held)
+    })
+  const slayer = slayerOf(c, d)
+  // Someone who becomes the Slayer keeps the dice Martial Preparation gave them before.
+  const kept = slayer && !slayer.trained ? count(c, TRAINED) : 0
+  for (const p of [slayer, kept ? { key: TRAINED, held: kept, trained: true } : null])
+    if (p?.held)
+      out.push({
+        key: p.trained ? 'trained' : 'slayer',
+        name: `${p.trained ? 'Training ' : ''}Slayer ${p.held > 1 ? 'Dice' : 'Die'}`,
+        sides: 6,
+        most: p.held,
+        on: { action: true, damage: true },
+        attack: true,
+        title: 'Spend any number on an attack roll or a damage roll',
+        pay: drain(p.key, p.held)
+      })
+  const sigil = d.loadout.find(k => k.slug === 'sigil-of-retribution')
+  const marked = sigil ? Math.min(d.level, count(c, `card:${sigil.slug}`)) : 0
+  if (sigil && marked)
+    out.push({
+      key: 'sigil',
+      name: 'Sigil of Retribution',
+      sides: 8,
+      most: marked,
+      all: true,
+      on: { damage: true },
+      attack: true,
+      title: 'Against the marked adversary: roll every die on the card, then clear them',
+      pay: play => setCount(play, `card:${sigil.slug}`, 0)
+    })
+  for (const r of ralliesFor(c, d, allies))
+    out.push({
+      key: `rally:${r.from}`,
+      name: 'Rally Die',
+      sides: r.sides,
+      most: 1,
+      on: { action: true, reaction: true, damage: true },
+      who: r.name,
+      title:
+        r.from === 'own'
+          ? 'Spend your own Rally Die: it is added to the roll'
+          : `Spend the Rally Die ${r.name} gave you: it is added to the roll`,
+      pay: play => ({ used: [...(play.used ?? []), RALLY_USE(r.from)] })
+    })
+  return out
+}
+
+/** The marks after paying for every boost picked. */
+export function payAll(play: Play, boosts: Boost[], picked: Record<string, number>): Partial<Play> {
+  let now = play
+  let patch: Partial<Play> = {}
+  for (const b of boosts) {
+    const n = picked[b.key] ?? 0
+    if (!n) continue
+    const paid = b.pay(now, n)
+    patch = { ...patch, ...paid }
+    now = { ...now, ...paid }
+  }
+  return patch
+}
+
+/* ------------------------------------------------------ while it is on ---- */
+
+/** Something switched on that changes every roll until it ends. */
+export type Form = 'Wolf Form' | 'Patron’s Fury'
+
+/** Where a form is kept, and whether it is on; null when the character has none. */
+export function formOf(c: Sheet, d: Derived, form: Form): { key: string; on: boolean } | null {
+  const key = ownerOf(d, form)
+  return key ? { key, on: count(c, key) > 0 } : null
+}
+
+export const switchForm = (play: Play, key: string, on: boolean) => setCount(play, key, on ? 1 : 0)
+
+const SURGE = 'card:wild-surge'
+/** The Wild Surge Die's face: 0 while it is not active. */
+export const surgeOf = (c: Sheet, d: Derived) =>
+  d.loadout.some(k => k.slug === 'wild-surge') ? Math.min(6, count(c, SURGE)) : 0
+
+/** Dice added without spending anything: Wolf Form's d10, Patron's Fury. */
+export function standingDice(c: Sheet, d: Derived, on: 'attack' | 'damage'): Extra[] {
+  return [
+    ...(formOf(c, d, 'Wolf Form')?.on ? [{ name: 'Wolf Form', count: 1, sides: 10 }] : []),
+    ...(on === 'damage' && formOf(c, d, 'Patron’s Fury')?.on
+      ? [{ name: 'Patron’s Fury', count: d.tier, sides: patronDie(d) }]
+      : [])
+  ]
+}
+
+/** A Vampire with no Feed tokens rolls with disadvantage (SRD p.45). */
+export const starved = (c: Sheet, d: Derived) =>
+  d.transformation?.slug === 'vampire' && Math.min(MAX_FEED, c.play.feed ?? 0) === 0
+
+/** The advantage a roll is made with: a starved Vampire's disadvantage cancels an advantage. */
+export const netAdvantage = (picked: Advantage, hungry: boolean): Advantage =>
+  !hungry ? picked : picked === 'advantage' ? null : 'disadvantage'
+
+/** Marks a Stress, or a Hit Point when every Stress is marked (SRD p.40). */
+function strain(play: Play, d: Derived, why: string): { patch: Partial<Play>; line: string } {
+  if (play.stress < d.stress.value)
+    return { patch: { stress: play.stress + 1 }, line: `${why}: marked a Stress` }
+  return {
+    patch: { hp: Math.min(d.hp?.value ?? play.hp + 1, play.hp + 1) },
+    line: `${why}: every Stress is marked, so marked a Hit Point`
+  }
+}
+
+/** What an action roll sets off afterwards: the Wild Surge Die turns up, Wolf Form strains. */
+export function afterAction(
+  c: Sheet,
+  d: Derived,
+  play: Play,
+  outcome: 'critical' | 'hope' | 'fear'
+): { patch: Partial<Play>; lines: string[] } {
+  let patch: Partial<Play> = {}
+  const lines: string[] = []
+  const add = (more: Partial<Play>) => {
+    patch = { ...patch, ...more }
+  }
+  const surge = surgeOf(c, d)
+  if (surge > 0) {
+    add(setCount({ ...play, ...patch }, SURGE, surge < 6 ? surge + 1 : 0))
+    if (surge < 6) lines.push(`Wild Surge Die turned to ${surge + 1}`)
+    else {
+      const s = strain({ ...play, ...patch }, d, 'Wild Surge ended')
+      add(s.patch)
+      lines.push(s.line)
+    }
+  }
+  if (outcome !== 'fear' && formOf(c, d, 'Wolf Form')?.on) {
+    const s = strain({ ...play, ...patch }, d, 'Wolf Form, a roll with Hope')
+    add(s.patch)
+    lines.push(s.line)
+  }
+  return { patch, lines }
+}
+
+/* ------------------------------------------- a Hope taken as something else ---- */
+
+/** What a roll with Hope may give in place of the Hope: a Favor, or a Slayer Die. */
+export function insteadOfHope(c: Sheet, d: Derived): (Pool & { gain: string; when: string })[] {
+  const favor = favorOf(c, d)
+  const slayer = slayerOf(c, d)
+  return [
+    ...(favor && favor.held < favor.max
+      ? [{ ...favor, gain: 'a Favor', when: 'If the roll succeeded' }]
+      : []),
+    ...(slayer && !slayer.trained && slayer.held < slayer.max
+      ? [{ ...slayer, gain: 'a Slayer Die', when: 'On any roll with Hope' }]
+      : [])
+  ]
+}
+
+export const takeInstead = (play: Play, pool: Pool, hopeGained: number): Partial<Play> => ({
+  hope: Math.max(0, play.hope - hopeGained),
+  ...setCount(play, pool.key, pool.held + 1)
+})
+
+/* ----------------------------------------------------------- Prayer Dice ---- */
+
+/** How many Prayer Dice a Seraph rolls: that subclass's own Spellcast trait (SRD p.24). */
+export function prayerCount(d: Derived): number | null {
+  if (!ownerOf(d, 'Prayer Dice')) return null
+  const own = d.cls?.classFeatures.some(f => f.name === 'Prayer Dice')
+  const trait = (own ? d.subclass : d.multi?.subclass)?.spellcastTrait as Trait | null | undefined
+  const stat = trait ? d.traits[trait] : null
+  // Gifted adds to the rolls a trait makes, not to the trait.
+  return stat ? Math.max(0, stat.value - d.rollBonus) : 0
+}
+
+/** The Prayer Dice as a session starts: Devout rolls one more and drops the lowest. */
+export function rollPrayer(d: Derived, d4: () => number): number[] | null {
+  const n = prayerCount(d)
+  if (n === null) return null
+  if (n === 0) return []
+  const devout = !!ownerOf(d, 'Devout')
+  const rolled = Array.from({ length: n + (devout ? 1 : 0) }, d4)
+  if (devout) rolled.splice(rolled.indexOf(Math.min(...rolled)), 1)
+  return rolled
+}
+
+/* ---------------------------------------------------- rests and sessions ---- */
+
+/** What a rest ends: the Wild Surge (marking a Stress), Wolf Form, Patron's Fury. */
+export function endAtRest(c: Sheet, d: Derived): { patch: Partial<Play>; lines: string[] } {
+  const lines: string[] = []
+  let play = c.play
+  let patch: Partial<Play> = {}
+  const add = (more: Partial<Play>) => {
+    patch = { ...patch, ...more }
+    play = { ...play, ...more }
+  }
+  // Set aside at the rest itself, the card still drops the form.
+  const surging = [...d.loadout, ...d.vault].some(k => k.slug === 'wild-surge')
+  if (surging && count(c, SURGE) > 0) {
+    add(setCount(play, SURGE, 0))
+    const s = strain(play, d, 'Wild Surge ended')
+    add(s.patch)
+    lines.push(s.line)
+  }
+  for (const name of ['Wolf Form', 'Patron’s Fury'] as const) {
+    const form = formOf(c, d, name)
+    if (!form?.on) continue
+    add(setCount(play, form.key, 0))
+    lines.push(`${name} ended`)
+  }
+  return { patch, lines }
+}
+
+/** Tribute (SRD p.26): Favor equal to the Spellcast trait, up to 6. */
+export function payTribute(
+  play: Play,
+  favor: Pool,
+  trait: number
+): { patch: Partial<Play>; gained: number } {
+  const held = play.counters?.[favor.key] ?? favor.held
+  const gained = Math.max(0, Math.min(trait, MAX_FAVOR - held))
+  return { patch: setCount(play, favor.key, held + gained), gained }
+}
+
+/** Martial Preparation's die: into the Slayer's pool if it has room, or kept by anyone else. */
+export function trainSlayer(
+  play: Play,
+  pool: Pool | null
+): { patch: Partial<Play>; full: boolean } {
+  const key = pool?.key ?? TRAINED
+  const held = play.counters?.[key] ?? 0
+  const full = key !== TRAINED && !!pool && held >= pool.max
+  return { patch: full ? {} : setCount(play, key, held + 1), full }
+}
+
+/** A session's end: the Slayer's unspent dice each become a Hope. */
+export function endSession(c: Sheet, d: Derived): { patch: Partial<Play>; hope: number } {
+  const pool = slayerOf(c, d)
+  if (!pool || pool.trained || !pool.held) return { patch: {}, hope: 0 }
+  return { patch: setCount(c.play, pool.key, 0), hope: pool.held }
+}
