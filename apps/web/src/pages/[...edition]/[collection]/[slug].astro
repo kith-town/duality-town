@@ -158,6 +158,7 @@ const embed = isEmbeddable(collection)
     <div class="detail class-detail">
       <div class="col-main">
         <Md text={cls.description} />
+        <p><a class="btn" href={`/build/?class=${cls.slug}`}>Build {/^[AEIOU]/.test(cls.name) ? 'an' : 'a'} {cls.name}</a></p>
         <section class="box hope">
           <div class="box-label">Hope feature</div>
           <div class="box-body"><Features features={[cls.hopeFeature]} /></div>

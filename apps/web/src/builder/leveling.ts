@@ -8,11 +8,9 @@
  * card. A level can also exchange one card held before it for another of the
  * same level or lower.
  */
+import { ADVANCEMENT_KINDS, ADVANCEMENTS, type AdvancementKind } from './advancements'
 import {
-  ADVANCEMENT_KINDS,
-  ADVANCEMENTS,
   type Advancement,
-  type AdvancementKind,
   type Character,
   derive,
   hasCombo,

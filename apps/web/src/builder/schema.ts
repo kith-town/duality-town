@@ -8,7 +8,8 @@
  * `Character` goes here too, optional, so older files still import.
  */
 import { z } from 'zod'
-import { ADVANCEMENT_KINDS, type AdvancementKind, type Character, TRAITS } from './character'
+import { ADVANCEMENT_KINDS, type AdvancementKind } from './advancements'
+import { type Character, TRAITS } from './character'
 import { HAND_STATS, type HandStat, MAX_BONUS, MAX_WHY } from './handBonus'
 import {
   DAMAGE_DICE,

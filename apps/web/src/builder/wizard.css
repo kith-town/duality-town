@@ -493,8 +493,35 @@
 .wz-nav > :last-child {
   grid-column: 3;
 }
-.wz-nav-sum {
-  visibility: hidden;
+/* What this page still needs: between Back and Next, and on a narrow screen over them. */
+.wz-left {
+  justify-self: end;
+  max-width: 100%;
+  margin: 0;
+  padding: 0.3rem 0.7rem;
+  border: 1.5px solid var(--gold);
+  border-radius: 14px;
+  background: var(--paper-raised);
+  color: var(--ink);
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+.wz-left .linkish {
+  font-weight: 700;
+}
+.wz-finished {
+  display: grid;
+  gap: 0.3rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.9rem;
+}
+.wz-finished p,
+.wz-levels {
+  margin: 0;
+}
+.wz-levels {
+  flex: none;
+  font-size: 0.85rem;
 }
 /* Back to the list sits at the right end of the title row. */
 .wz-back {
@@ -1073,6 +1100,15 @@
   }
   .wz-nav-word {
     display: none;
+  }
+  .wz-nav > .wz-left {
+    grid-area: 1 / 1 / auto / -1;
+  }
+  .wz-nav:has(> .wz-left) > :is(a, .wz-nav-gap) {
+    grid-row: 2;
+  }
+  .wz-work:has(.wz-left) .wz-scroll::after {
+    height: 6.75rem;
   }
   .wz-title {
     font-size: 1.2rem;

@@ -28,7 +28,6 @@ import {
   type Play,
   POTIONS,
   type Potion,
-  progress,
   REQUIRED_STEPS,
   START_CARDS,
   START_HOPE,
@@ -44,6 +43,7 @@ import {
   UNARMED,
   UNARMORED
 } from './character'
+import { CLASS_LINE } from './classLines'
 import { ImportNotes } from './DemiplaneImport'
 import {
   ANCESTRIES,
@@ -63,19 +63,19 @@ import {
   type Weapon
 } from './data'
 import { WeaponSlot } from './Gear'
-import { handsFull, setPrimary } from './hands'
+import { setPrimary } from './hands'
 import { armorOf, isOwn, ownArmor, ownBack, ownWeapons, weaponOf } from './homebrew'
 import { Calc, cap, DomainIcon, HandCard, Mark, Md, PlayCard, working } from './marks'
 import { type Draft, OwnGear } from './OwnGear'
 import { Features } from './SheetCards'
+import { Finished, LevelsNote, StillHere } from './StillToChoose'
 import { Looks } from './StoryCards'
 import { type Stat, sheetWeapon, signed } from './stats'
 import { href, updateCharacter } from './store'
 import { suggestTraits, traitsLeft } from './traitSpread'
 import { setTransformation } from './transform'
-
-/** Pages the SRD asks for a choice on: every page but Transformation, Secondary and Story. */
-const OPTIONAL: readonly string[] = ['transformation', 'secondary', 'story']
+import { focusSoon, type Peek, usePeek } from './usePeek'
+import { gaps, noOffhand, PAGE_LABEL, PAGES, type Page, pageDone } from './wizardPages'
 
 export type ExampleGroup = { group: string; items: string[] }
 /** SRD text the page hands in: each creation step's own words, and each trait's. */
@@ -92,35 +92,6 @@ export const TRAIT_VERBS: Record<Trait, string> = {
 
 /* ---- Pages ---- */
 
-/** The wizard's pages. Heritage and gear are SRD steps split into sub-pages. */
-const PAGES = [
-  'class',
-  'ancestry',
-  'community',
-  'transformation',
-  'traits',
-  'primary',
-  'secondary',
-  'armor',
-  'experiences',
-  'cards',
-  'story'
-] as const
-type Page = (typeof PAGES)[number]
-
-const PAGE_LABEL: Record<Page, string> = {
-  class: 'Class',
-  ancestry: 'Ancestry',
-  community: 'Community',
-  transformation: 'Transformation',
-  traits: 'Traits',
-  primary: 'Primary',
-  secondary: 'Secondary',
-  armor: 'Armor and pack',
-  experiences: 'Experiences',
-  cards: 'Domain cards',
-  story: 'Story'
-}
 /** The rail: the SRD's steps, some with the sub-pages they are split into. */
 const RAIL: { label: string; pages: Page[] }[] = [
   { label: 'Class', pages: ['class'] },
@@ -150,37 +121,6 @@ const SRD_STEP: Record<Page, string[]> = {
 
 type Set = (change: (c: Character) => Character) => void
 type StepProps = { c: Character; d: Derived; set: Set }
-
-const noOffhand = (c: Character) => handsFull(c) || c.primary === UNARMED
-
-function pageDone(page: Page, c: Character): boolean {
-  const cls = find.class(c.class)
-  const p = progress(c)
-  switch (page) {
-    case 'class':
-      return p.class
-    case 'ancestry':
-      return !!find.ancestry(c.ancestry)
-    case 'community':
-      return !!find.community(c.community)
-    case 'transformation':
-      // Optional: its mark fills once one is taken.
-      return !!find.transformation(c.transformation)
-    case 'primary':
-      return !!weaponOf(c, c.primary) || (c.primary === UNARMED && cls?.slug === 'brawler')
-    case 'secondary':
-      // Optional: its mark fills once a weapon is in the off hand.
-      return !!weaponOf(c, c.secondary)
-    case 'armor':
-      return (
-        (!!armorOf(c, c.armor) || c.armor === UNARMORED) &&
-        c.potion !== null &&
-        c.classItem !== null
-      )
-    default:
-      return p[page]
-  }
-}
 
 function summary(page: Page, c: Character, d: Derived): string {
   switch (page) {
@@ -229,34 +169,6 @@ function summary(page: Page, c: Character, d: Derived): string {
   }
 }
 
-/* ---- The detail pane's pointer ---- */
-
-/**
- * Which row the detail pane shows. Resting the pointer on a row previews it
- * after a moment; while the pointer is travelling toward the pane the moment is
- * longer, so the rows crossed on the way do not take the pane over. Keyboard
- * focus and a row's info button preview at once.
- */
-function usePeek() {
-  const [peek, setPeek] = useState<string | null>(null)
-  /** Where the index was scrolled to when a view opened, to come back to. */
-  const from = useRef({ id: '', el: 0, win: 0 })
-  return {
-    peek,
-    from,
-    now(id: string | null) {
-      if (id && !peek)
-        from.current = {
-          id,
-          el: document.querySelector('.wz-scroll')?.scrollTop ?? 0,
-          win: window.scrollY
-        }
-      setPeek(id)
-    }
-  }
-}
-type Peek = ReturnType<typeof usePeek>
-
 function useMedia(query: string): boolean {
   const [on, setOn] = useState(() => window.matchMedia(query).matches)
   useEffect(() => {
@@ -294,11 +206,12 @@ function useDense(): [boolean, (dense: boolean) => void] {
 
 /** What every page needs from the builder around it. */
 type FrameCtx = {
+  page: Page
   prev: Page | undefined
   next: Page | undefined
   id: string
   sheetHref: string
-  navSum: string
+  c: Character
   notes: { step: string; title: string; text: string }[]
   /** True once the player has moved between pages: a new page then takes the focus. */
   moved: boolean
@@ -374,7 +287,7 @@ function PageFrame({
   title: string
   rule: ReactNode
   tools?: ReactNode
-  /** The entry a row opens, read in full in place of the index. */
+  /** The entry a row opens, read in full in place of the index; one since deleted has no body. */
   insp?: Inspect
   /** What the page has to say beyond its list, set under it. */
   aside?: ReactNode
@@ -389,7 +302,7 @@ function PageFrame({
   useEffect(() => {
     if (moved) heading.current?.focus({ preventScroll: true })
   }, [moved])
-  const viewing = !!insp && !!peek?.peek
+  const viewing = !!insp?.body && !!peek?.peek
   const shut = peek?.now
   const from = peek?.from
   const was = useRef(false)
@@ -400,14 +313,14 @@ function PageFrame({
       if (el) el.scrollTop = 0
       const top = (el?.getBoundingClientRect().top ?? 0) + window.scrollY
       if (window.scrollY > top) window.scrollTo(0, Math.max(0, top - 120))
-      back.current?.focus({ preventScroll: true })
+      focusSoon(back.current)
     } else if (was.current && from) {
       if (el) el.scrollTop = from.current.el
       window.scrollTo(0, from.current.win)
       const row = [...(el?.querySelectorAll<HTMLElement>('.mx-row') ?? [])].find(
         x => x.dataset.id === from.current.id
       )
-      row?.querySelector<HTMLElement>('button.mx-pick')?.focus({ preventScroll: true })
+      focusSoon(row?.querySelector<HTMLElement>('button.mx-pick'))
     }
     was.current = viewing
   }, [viewing, from])
@@ -483,7 +396,7 @@ function PageFrame({
         ) : (
           <span className="wz-nav-gap" />
         )}
-        <span className="wz-nav-sum">{f.navSum}</span>
+        <StillHere c={f.c} page={f.page} peek={peek} />
         {f.next ? (
           <a className="btn" href={href.build(f.id, f.next)}>
             {PAGE_LABEL[f.next]} ›
@@ -611,6 +524,7 @@ function Matrix({
     // biome-ignore lint/a11y/useSemanticElements: a fieldset cannot be a grid of rows
     <div
       ref={box}
+      data-list={label}
       className={`mx${dense ? ` dense l${lines}` : ''}${className ? ` ${className}` : ''}`}
       style={{ '--cols': tpl } as React.CSSProperties}
       role="group"
@@ -824,11 +738,12 @@ export default function Builder({
   // One count everywhere (the roster, the sheet, here): the SRD's six steps, Story left out.
   const done = stepsDone(c)
   const frame: FrameCtx = {
+    page,
     prev: skip(PAGES[at - 1], -1),
     next: skip(PAGES[at + 1], 1),
     id: c.id,
     sheetHref: href.sheet(c.id),
-    navSum: summary(page, c, d) || 'Nothing chosen yet',
+    c,
     notes: SRD_STEP[page].flatMap(n => {
       const text = notes?.steps[n]
       return text
@@ -882,6 +797,7 @@ export default function Builder({
       </h1>
       <Top c={c} d={d} set={set} done={done} of={REQUIRED_STEPS.length} />
       <ImportNotes c={c} set={set} />
+      <LevelsNote c={c} />
       <div className="wz-body">
         <nav className="wz-rail" aria-label="Creation steps" ref={rail}>
           {RAIL.map((group, i) => (
@@ -1063,8 +979,15 @@ function classCost(before: Character, after: Character): string | null {
     before.classItem !== null && 'the class item',
     answers > 0 && plural(answers, 'story answer')
   ].filter(Boolean)
-  if (!lost.length) return null
-  return `Now ${find.class(after.class)?.name}. Left behind with the old class: ${lost.join(', ')}.`
+  const fitted = after.primary !== null || TRAITS.some(t => after.traits[t] !== null)
+  if (!lost.length && !fitted) return null
+  return [
+    `Now ${find.class(after.class)?.name}.`,
+    lost.length > 0 && `Left behind with the old class: ${lost.join(', ')}.`,
+    fitted && 'Check your traits and weapon.'
+  ]
+    .filter(Boolean)
+    .join(' ')
 }
 
 function ClassStep({ c, d, set: _set }: StepProps) {
@@ -1085,7 +1008,6 @@ function ClassStep({ c, d, set: _set }: StepProps) {
   const rows: Row[] = CLASSES.map(k => {
     const subs = SUBCLASSES.filter(s => s.class === k.slug)
     const mine = c.class === k.slug
-    const feats = `${k.hopeFeature.name} · ${k.classFeatures.map(x => x.name).join(' · ')}`
     return {
       id: k.slug,
       label: k.name,
@@ -1094,7 +1016,7 @@ function ClassStep({ c, d, set: _set }: StepProps) {
       cells: [
         <>
           {k.name}
-          <small title={feats}>{feats}</small>
+          <small title={CLASS_LINE[k.slug]}>{CLASS_LINE[k.slug]}</small>
         </>,
         <span className="mx-domains">
           {k.domains.map(x => (
@@ -1242,7 +1164,7 @@ function ClassStep({ c, d, set: _set }: StepProps) {
         label="Classes"
         className="mx-class"
         name="Class"
-        tpl="minmax(9rem, 1.1fr) 9.6rem 2.4rem 2.4rem minmax(8rem, 1fr) minmax(8rem, 1fr)"
+        tpl="minmax(9rem, 1.9fr) 9.6rem 2.4rem 2.4rem minmax(8rem, 1fr) minmax(8rem, 1fr)"
         cols={[
           { head: 'Domains', kind: 'tag' },
           { head: 'Eva', kind: 'num', label: 'Evasion', show: true },
@@ -1928,6 +1850,9 @@ function WeaponStep({ c, d, slot }: StepProps & { slot: 'primary' | 'secondary' 
     const t = TRAITS.find(x => x === w.trait) ?? (w.trait === 'spellcast' ? d.spellcastTrait : null)
     return t ? d.traits[t] : null
   }
+  // SRD 2.0 p.56. Said once the subclass that would bring the trait is chosen; never blocked.
+  const needsCast = (w: Weapon | undefined) =>
+    w?.damage.type === 'magic' && !!d.subclass && d.spellcastTraits.length === 0
   const weapons = [...ownWeapons(c), ...WEAPONS].filter(
     w =>
       w.tier <= d.tier &&
@@ -1949,6 +1874,7 @@ function WeaponStep({ c, d, slot }: StepProps & { slot: 'primary' | 'secondary' 
       cells: [
         <>
           {w.name}
+          {needsCast(w) && <small>Needs a Spellcast trait</small>}
           {w.burden === 'Two-Handed' && (
             <>
               {' '}
@@ -2043,7 +1969,11 @@ function WeaponStep({ c, d, slot }: StepProps & { slot: 'primary' | 'secondary' 
             d={d}
             foot={<Chooser />}
             note={
-              unset ? (
+              needsCast(shownW) ? (
+                <p className="wz-warn">
+                  Magic weapons need a Spellcast trait. A {d.cls?.name} has none.
+                </p>
+              ) : unset ? (
                 <p className="wz-prose">
                   Your traits are not assigned yet, so no attack modifier shows. A weapon attacks
                   with the trait it names.
@@ -2230,33 +2160,30 @@ function arrowKeys(e: React.KeyboardEvent<HTMLElement>) {
 }
 
 function ExperiencesStep({ c, d, set, examples }: StepProps & { examples: ExampleGroup[] }) {
+  const f = useContext(Frame)
   const [active, setActive] = useState(0)
   const clank = d.ancestryFeatures.some(f => f.name === 'Purposeful Design')
-  const write = (i: number, text: string) =>
-    set(x => {
-      const experiences: [string, string] = [...x.experiences]
-      experiences[i] = text
-      return { ...x, experiences }
-    })
+  const writing = (i: number, text: string) => (x: Character) => {
+    const experiences: [string, string] = [...x.experiences]
+    experiences[i] = text
+    return { ...x, experiences }
+  }
   const fill = (text: string) => {
     const target = c.experiences[active]?.trim() ? c.experiences.findIndex(e => !e.trim()) : active
     const i = target < 0 ? active : target
-    write(i, text)
+    const was = c.experiences[i]?.trim()
+    f?.act(writing(i, text), () => (was && was !== text ? `“${text}” replaced “${was}”.` : null))
     setActive(i === 0 && !c.experiences[1]?.trim() ? 1 : i)
   }
   return (
     <PageFrame
       title="Experiences"
-      rule="Two words or phrases for what your character has lived through, each at +2. Type your own or choose an example."
+      rule="Two words or phrases for what your character has lived through. When one fits what you are doing, spend a Hope to add its +2 to the roll. Keep each narrow: “Lucky” fits every roll, so it is too broad."
       aside={
         <>
           <p className="wz-prose">
-            When an Experience fits what you are doing, <b>spend a Hope</b> to add its modifier to
-            the roll.
-          </p>
-          <p className="wz-prose">
-            Keep each one narrow. “Lucky” fits every roll, so it is too broad; one that grants a
-            spell or a power is not an Experience.
+            Type your own or choose an example. One that grants a spell or a power is not an
+            Experience.
           </p>
           {clank && (
             <p className="wz-prose">
@@ -2279,7 +2206,7 @@ function ExperiencesStep({ c, d, set, examples }: StepProps & { examples: Exampl
               aria-label={i === 0 ? 'First Experience' : 'Second Experience'}
               maxLength={60}
               onFocus={() => setActive(i)}
-              onChange={e => write(i, e.target.value)}
+              onChange={e => f?.act(writing(i, e.target.value))}
             />
             {clank && (
               <Button native>
@@ -2330,8 +2257,16 @@ function ExperiencesStep({ c, d, set, examples }: StepProps & { examples: Exampl
 
 /* ---- 6 Domain cards ---- */
 
-function CardsStep({ c, d, set }: StepProps) {
+function CardsStep({ c, d }: StepProps) {
   const f = useContext(Frame)
+  const take = (slug: string) =>
+    f?.act(
+      x => toggleCard(x, slug),
+      (before, after) => {
+        const out = before.cards.find(s => !after.cards.includes(s) && s !== slug)
+        return out ? `${find.card(slug)?.name} replaced ${find.card(out)?.name}.` : null
+      }
+    )
   const pk = usePeek()
   const fromLevels = c.levels.flatMap(l => [l.card, ...l.advancements.map(a => a.card)])
   const cards = d.cls
@@ -2346,7 +2281,7 @@ function CardsStep({ c, d, set }: StepProps) {
       label: k.name,
       state: later || c.cards.includes(k.slug) ? 'on' : undefined,
       disabled: later,
-      onPick: () => set(x => toggleCard(x, k.slug)),
+      onPick: () => take(k.slug),
       cells: [
         <>
           {k.name}
@@ -2396,7 +2331,7 @@ function CardsStep({ c, d, set }: StepProps) {
           shown && !fromLevels.includes(shown.slug)
             ? {
                 label: chosen ? 'Put back' : 'Select',
-                run: () => set(x => toggleCard(x, shown.slug))
+                run: () => take(shown.slug)
               }
             : undefined,
         body: shown ? (
@@ -2466,7 +2401,7 @@ function StoryStep({ c, d, set }: StepProps) {
       ))}
     </div>
   )
-  const open = PAGES.filter(p => !OPTIONAL.includes(p) && !pageDone(p, c))
+  const open = gaps(c)
   return (
     <PageFrame
       title="Story"
@@ -2493,25 +2428,22 @@ function StoryStep({ c, d, set }: StepProps) {
               ['Cards', summary('cards', c, d) || '—']
             ]}
           />
-          {open.length > 0 ? (
+          {open.length > 0 && (
             <>
               <h2 className="wz-sub">Still to choose</h2>
               <ul className="wz-open">
-                {open.map(p => (
-                  <li key={p}>
-                    <a href={href.build(c.id, p)}>{PAGE_LABEL[p]}</a>
+                {open.map(g => (
+                  <li key={g.what}>
+                    <a href={href.build(c.id, g.page)}>{cap(g.what)}</a>
                   </li>
                 ))}
               </ul>
             </>
-          ) : (
-            <p className="wz-prose">
-              Everything the SRD asks for is chosen. The sheet is ready to play from.
-            </p>
           )}
         </>
       }
     >
+      {open.length === 0 && <Finished c={c} />}
       <Looks c={c} write={description => set(x => ({ ...x, description }))} />
       {cls ? (
         <div className="two-col">

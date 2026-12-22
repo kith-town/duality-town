@@ -4931,6 +4931,11 @@ st-stat-row.traits {
   background: var(--paper-raised);
   font-size: 0.85rem;
 }
+/* The newest level's way back, at the end of its row. */
+.log-undo {
+  grid-column: 2;
+  justify-self: end;
+}
 .sheet-log {
   display: grid;
   gap: 0.4rem;
