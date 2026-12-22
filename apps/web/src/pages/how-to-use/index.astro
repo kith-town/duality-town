@@ -1,0 +1,14 @@
+---
+/** /how-to-use/: every topic of the section, by who it is for (`lib/howTo.ts`). */
+import { howToIndexHtml } from 'kithtown/core/how-to'
+import 'kithtown/ui/how-to.css'
+import Base from '../../layouts/Base.astro'
+import { HOW_TO } from '../../lib/howTo'
+---
+<Base
+  title="How to use Duality.town"
+  description="Short pages on using Duality.town: looking up a rule, making a character, joining a campaign and running one."
+>
+  <header class="page-head"><h1>How to use Duality.town</h1></header>
+  <Fragment set:html={howToIndexHtml(HOW_TO)} />
+</Base>

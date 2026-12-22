@@ -153,6 +153,12 @@ export const PAGE_PREVIEWS = {
     body: 'Free official PDFs for printing: the SRD, character sheets, cards and more, on daggerheart.com.',
     stats: []
   },
+  'how-to-use': {
+    kicker: 'How to use',
+    title: 'How to use Duality.town',
+    body: 'Short pages on looking up a rule, making a character, joining a campaign and running one.',
+    stats: []
+  },
   about: {
     kicker: 'About',
     title: 'About Duality.town',
@@ -213,7 +219,8 @@ const PAGE_AT: Record<string, PageName> = {
   license: 'license',
   privacy: 'privacy',
   '404': 'not-found',
-  offline: 'offline'
+  offline: 'offline',
+  'how-to-use': 'how-to-use'
 }
 
 /**
@@ -229,6 +236,7 @@ export function pageOgPath(pathname: string): string {
   const page = PAGE_AT[path]
   if (page) return ogPath('page', page)
   if (SECTIONS.some(s => s.collection === path)) return ogPath('list', path)
+  if (path.startsWith('how-to-use/')) return ogPath('page', 'how-to-use')
   const pair = /^changelog\/([0-9][\w.]*-to-[0-9][\w.]*)$/.exec(path)
   if (pair) return ogPath('changelog', pair[1] as string)
   return ogPath('site')

@@ -41,16 +41,19 @@ const imageUrl = new URL(Astro.props.image ?? pageOgPath(pathname), Astro.site).
 
 /* The header's sections, and which one this page is in. */
 const top = pathname.split('/').filter(Boolean)[0]
-/* Every SRD site reads Reference, Build, Campaigns: the rules chapters are part of the reference. */
+/* Every SRD site reads Reference, Build, Campaigns, then How to use at the row's right end
+   (Jrvs): the rules chapters are part of the reference. */
 const sections = [
   { href: '/', label: 'Reference', here: pathname === '/' || !!canonical },
   { href: '/build/', label: 'Build', here: top === 'build' },
-  { href: '/campaigns/', label: 'Campaigns', here: top === 'campaigns' }
+  { href: '/campaigns/', label: 'Campaigns', here: top === 'campaigns' },
+  { href: '/how-to-use/', label: 'How to use', here: top === 'how-to-use' }
 ]
 /** `page` on the section's own front page, `true` on a page inside it. */
 const current = (href: string, here: boolean) =>
   here ? (pathname === href || canonical === href ? 'page' : 'true') : undefined
 const footerLinks = [
+  { href: '/how-to-use/', label: 'How to use' },
   { href: '/downloads/', label: 'Official downloads' },
   { href: '/license/', label: 'License' },
   { href: '/changelog/', label: 'Rules changes' },
@@ -302,6 +305,7 @@ const builtOn = new Date().toISOString().slice(0, 10)
   /* Each link is as tall as the bar, so the whole height is its target. */
   .site-header nav {
     align-self: stretch;
+    flex: 1;
     gap: 1.1rem;
   }
   .site-header nav a {
@@ -311,7 +315,12 @@ const builtOn = new Date().toISOString().slice(0, 10)
     font-weight: 600;
     font-size: 0.92rem;
     text-decoration: none;
+    white-space: nowrap;
     transition: color var(--ease);
+  }
+  /* How to use sits apart from the three sections, at the right by search. */
+  .site-header nav a:last-child {
+    margin-inline-start: auto;
   }
   .site-header nav a:hover {
     color: var(--gold);
@@ -538,7 +547,7 @@ const builtOn = new Date().toISOString().slice(0, 10)
     }
   }
   /* Narrow: the lockup, search, theme and account on one row, the sections on a second. */
-  @media (max-width: 50rem) {
+  @media (max-width: 56rem) {
     .site-header .inner {
       flex-wrap: wrap;
       gap: 0 0.5rem;
@@ -549,6 +558,7 @@ const builtOn = new Date().toISOString().slice(0, 10)
     }
     .site-header nav {
       order: 3;
+      flex: none;
       width: 100%;
       gap: 1.25rem;
     }
@@ -573,7 +583,14 @@ const builtOn = new Date().toISOString().slice(0, 10)
       column-gap: 0.4rem;
     }
   }
+  /* The four links on one row. */
   @media (max-width: 26rem) {
+    .site-header nav {
+      gap: 0.8rem;
+    }
+    .site-header nav a {
+      font-size: 0.85rem;
+    }
     .lockup {
       font-size: 1.05rem;
       gap: 0.4rem;
@@ -588,6 +605,13 @@ const builtOn = new Date().toISOString().slice(0, 10)
     .site-header nav {
       gap: 0;
       justify-content: space-between;
+    }
+    .site-header nav a {
+      margin: 0;
+      font-size: 0.8rem;
+    }
+    .site-header nav a:last-child {
+      margin: 0;
     }
     .site-header .inner {
       padding-inline: 0.75rem;

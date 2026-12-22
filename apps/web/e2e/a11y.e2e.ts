@@ -7,7 +7,7 @@ import { scanPages } from 'jrvs-works-ci/playwright/axe'
  * desktop and as a Pixel 7. The scan sets its own devices, so it runs once,
  * on the desktop project.
  */
-const PAGES = ['/', '/classes/bard/', '/build/', '/campaigns/']
+const PAGES = ['/', '/classes/bard/', '/build/', '/campaigns/', '/how-to-use/join-a-campaign/']
 
 test('the top sections have no accessibility violations', async ({
   browser,
