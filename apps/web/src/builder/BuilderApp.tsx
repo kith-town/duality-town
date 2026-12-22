@@ -5,12 +5,12 @@
  * has a link.
  */
 
-import { confirmDialog } from 'kithtown/ui/confirm'
 import { Button } from 'kithtown/ui/react/button'
 import { useState } from 'react'
 import { Suggestions } from '../campaigns/SeatSuggestions'
 import BackupTools from '../components/BackupTools'
 import { SAVED_WHERE, SaveNotice } from '../components/SaveNotice'
+import { ask } from '../lib/ask'
 import { signIn } from '../lib/auth/session'
 import { download, fileName, parseJson } from '../lib/backup'
 import { usePageTitle } from '../lib/pageTitle'
@@ -111,13 +111,12 @@ function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatu
     navigate(href.build(createCharacter().id))
   }
   const remove = async (c: Character) => {
-    const sure = await confirmDialog({
+    const sure = await ask({
       heading: `Delete ${c.name || 'this unnamed character'}?`,
       message: characterSync.goesFromAccount(c.id)
         ? 'It goes from your account on every device, and it cannot be undone.'
         : 'It goes from this browser, and it cannot be undone.',
-      confirmLabel: 'Delete',
-      danger: true
+      confirmLabel: 'Delete'
     })
     if (sure) deleteCharacter(c.id)
   }

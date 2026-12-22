@@ -1419,15 +1419,6 @@ st-campaign.camp-dash::part(tabs) {
   font-size: 0.78rem;
   color: var(--ink-soft);
 }
-.hb-delete {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-}
-.hb-delete small {
-  font-size: 0.72rem;
-  color: var(--ink-soft);
-}
 @media (max-width: 860px) {
   .hb-cols {
     grid-template-columns: minmax(0, 1fr);

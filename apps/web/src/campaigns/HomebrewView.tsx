@@ -5,7 +5,7 @@
  */
 
 import { Button } from 'kithtown/ui/react/button'
-import { useState } from 'react'
+import { ask } from '../lib/ask'
 import { navigate } from '../lib/router'
 import type { Campaign } from './campaign'
 import { ADVERSARIES, ENVIRONMENTS, TYPE_COLOR } from './data'
@@ -231,33 +231,24 @@ export default function HomebrewView({
 }
 
 function Delete({ used, onDelete }: { used: string[]; onDelete: () => void }) {
-  const [sure, setSure] = useState(false)
-  if (!sure)
-    return (
-      <Button native>
-        <button type="button" className="btn" onClick={() => setSure(true)}>
-          Delete
-        </button>
-      </Button>
-    )
+  const remove = async () => {
+    const leaves =
+      used.length === 0
+        ? ''
+        : `It also leaves ${used.length === 1 ? 'one encounter' : `${used.length} encounters`}. `
+    const sure = await ask({
+      heading: 'Delete this homebrew?',
+      message: `${leaves}It cannot be undone.`,
+      confirmLabel: 'Delete'
+    })
+    if (sure) onDelete()
+  }
   return (
-    <span className="hb-delete">
-      {used.length > 0 && (
-        <small>
-          Also leaves {used.length === 1 ? 'one encounter' : `${used.length} encounters`}.
-        </small>
-      )}
-      <Button native size="sm" variant="danger">
-        <button type="button" className="mini danger" onClick={onDelete}>
-          Delete for good
-        </button>
-      </Button>
-      <Button native size="sm">
-        <button type="button" className="mini" onClick={() => setSure(false)}>
-          Keep
-        </button>
-      </Button>
-    </span>
+    <Button native>
+      <button type="button" className="btn" onClick={() => void remove()}>
+        Delete
+      </button>
+    </Button>
   )
 }
 

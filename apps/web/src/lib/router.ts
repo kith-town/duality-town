@@ -11,7 +11,7 @@
  * pushes the address without a load. An old `#/…` address is rewritten once to its path.
  */
 
-const NAVIGATE = 'dt:navigate'
+export const NAVIGATE = 'dt:navigate'
 
 /** The app a path belongs to: its base, `/build/` or `/campaigns/`. */
 export function appBase(pathname: string): string | null {
