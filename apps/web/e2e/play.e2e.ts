@@ -17,18 +17,14 @@ const wizard = {
   play: { hp: 2, hope: 3, stress: 0, vault: ['book-of-ava'] }
 }
 
-test('an Experience opens the tray picked, and its Hope is spent once, by the roll', async ({
-  page
-}) => {
+test('an Experience’s Hope is spent once, by the roll', async ({ page }) => {
   await openSheet(page, wizard)
-  await page.getByRole('button', { name: 'Roll with Archivist: spend a Hope' }).click()
+  await page.locator('.dice-btn').click()
   const tray = page.getByRole('region', { name: 'Dice' })
-  await expect(tray.getByRole('button', { name: /^Archivist/ })).toHaveAttribute(
-    'aria-pressed',
-    'true'
-  )
+  await tray.getByRole('button', { name: /Knowledge$/ }).click()
+  await tray.getByRole('button', { name: /^Archivist/ }).click()
   await expect(page.locator('.hope-sec .box-label')).toContainText('3/6')
-  await tray.getByRole('button', { name: /^Roll 2d12/ }).click()
+  await tray.getByRole('button', { name: 'Roll', exact: true }).click()
   await expect(tray.getByText('1 Hope spent on Archivist')).toBeVisible()
 })
 
@@ -41,7 +37,7 @@ test('a potion clears Hit Points and leaves the bag', async ({ page }) => {
 
 test('a card rolls the dice its text asks for', async ({ page }) => {
   await openSheet(page, wizard)
-  await page.getByRole('button', { name: 'Roll Spellcast: Book of Tyfar' }).click()
+  await page.getByRole('button', { name: 'Cast Book of Tyfar' }).click()
   const tray = page.getByRole('region', { name: 'Dice' })
   await tray.getByRole('button', { name: 'Roll damage 2d6 mag' }).click()
   await expect(tray.locator('.dice-damage')).toContainText('mag')
@@ -49,11 +45,12 @@ test('a card rolls the dice its text asks for', async ({ page }) => {
 
 test('helping an ally spends a Hope and rolls a d6', async ({ page }) => {
   await openSheet(page, wizard)
-  await page.getByRole('button', { name: 'Roll', exact: true }).last().click()
+  await page.locator('.dice-btn').click()
   const tray = page.getByRole('region', { name: 'Dice' })
-  if (!(await tray.isVisible())) await page.locator('.dice-btn').click()
-  await tray.getByText('Other dice and Help an Ally').click()
-  await tray.getByRole('button', { name: /Help an Ally: a Hope/ }).click()
+  await tray.getByRole('button', { name: /^Help an Ally/ }).click()
+  await expect(tray.getByText('Spends 1 Hope')).toBeVisible()
+  await tray.getByRole('button', { name: 'Roll', exact: true }).click()
+  await expect(tray.getByText(/^Tell your ally to add/)).toBeVisible()
   await expect(page.locator('.hope-sec .box-label')).toContainText('2/6')
 })
 
@@ -62,6 +59,11 @@ test('the last Hit Point offers the death moves, and a scar', async ({ page }) =
   const notice = page.locator('.last-hp')
   for (const move of ['Blaze of Glory', 'Avoid Death', 'Risk It All'])
     await expect(notice.getByRole('button', { name: move })).toBeVisible()
+  // Roll leads there too.
+  await page.locator('.dice-btn').click()
+  await page.getByRole('button', { name: /^A death move/ }).click()
+  await expect(page.getByRole('region', { name: 'Dice' })).toHaveCount(0)
+  await expect(notice.getByRole('button', { name: 'Blaze of Glory' })).toBeFocused()
   await notice.getByRole('button', { name: 'Gain a scar' }).click()
   await expect(notice.getByRole('button', { name: 'Avoid Death' })).toBeVisible()
   await expect(page.locator('.hope-sec .box-label')).toContainText('1 slot scarred')

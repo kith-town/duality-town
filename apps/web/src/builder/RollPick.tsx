@@ -1,0 +1,88 @@
+/** Step one of the dice tray: "What are you rolling?", everything the character can roll in one list. */
+import { Button } from 'kithtown/ui/react/button'
+import { useId } from 'react'
+import { type Character, type Derived, TRAITS } from './character'
+import { cap } from './marks'
+import type { RollAsk } from './rollAsk'
+import { traitAsk } from './rollAsks'
+import { type Choice, type ChoiceGroup, rollPicks } from './rollPicks'
+import { signed } from './stats'
+
+/** One line: what it is, what goes into it, and its number. */
+function Row({
+  name,
+  note,
+  value,
+  off,
+  onClick
+}: Pick<Choice, 'name' | 'note' | 'value' | 'off'> & { onClick: () => void }) {
+  return (
+    <Button native>
+      <button type="button" className="roll-pick" disabled={!!off} onClick={onClick}>
+        <span>
+          {name}
+          <small>{off ?? note}</small>
+        </span>
+        {value && <b>{value}</b>}
+      </button>
+    </Button>
+  )
+}
+
+export function RollPick({
+  c,
+  d,
+  take,
+  roll,
+  help,
+  dice
+}: {
+  c: Character
+  d: Derived
+  /** Any line but a trait's and the last two. */
+  take: (choice: Choice) => void
+  roll: (ask: RollAsk) => void
+  help: () => void
+  dice: () => void
+}) {
+  const id = useId()
+  const { above, below } = rollPicks(c, d)
+  const list = ({ name, picks }: ChoiceGroup) => (
+    <section key={name} className="roll-group" aria-label={name}>
+      <h3>{name}</h3>
+      {picks.map(p => (
+        <Row key={p.name} {...p} onClick={() => take(p)} />
+      ))}
+    </section>
+  )
+  return (
+    <div className="dice-body">
+      {above.map(list)}
+      <section className="roll-group" aria-labelledby={id}>
+        <h3 id={id}>A trait</h3>
+        <div className="roll-traits">
+          {TRAITS.map(t => (
+            <Button native key={t}>
+              <button type="button" onClick={() => roll(traitAsk(t, d))}>
+                <b>{signed(d.traits[t]?.value ?? 0)}</b>
+                {cap(t)}
+              </button>
+            </Button>
+          ))}
+        </div>
+      </section>
+      {below.map(list)}
+      <section className="roll-group" aria-label="Anything else">
+        <h3>Anything else</h3>
+        <Row
+          name="Help an Ally"
+          note="They add your d6 to their roll"
+          value="1 Hope"
+          off={c.play.hope < 1 ? 'You have no Hope left' : undefined}
+          onClick={help}
+        />
+        <Row name="Other dice" note="Any mix of d4 to d20" onClick={dice} />
+      </section>
+    </div>
+  )
+}

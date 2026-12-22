@@ -65,9 +65,12 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   vault cards; nothing in the top folds), Full adds the text. The symbols (`marks.tsx`) give
   each resource one shape: Hope a diamond, a Hit Point a rounded square, Stress a slanted box, an
   Armor Slot a shield, Proficiency a dot, gold a coin. Styles are in `builder/builder.css`.
-  The sheet rolls its own dice (`Dice.tsx`, rules in `rolls.ts`): a trait, a weapon's Attack or a
-  card's Spellcast Roll opens one tray that shows the modifier's parts, takes an Experience for a
-  Hope, advantage and "reaction roll", rolls the Duality Dice with `@randsum/games/daggerheart` and marks
+  The sheet rolls its own dice (`Dice.tsx`, rules in `rolls.ts`): every roll starts from the
+  floating Roll, in three steps. "What are you rolling?" lists the attacks, cards, traits and features
+  that roll (`rollPicks.ts`; what each asks for is in `rollAsks.ts`); a weapon's Attack and a card's Cast
+  or Use, the only roll buttons on the sheet itself, skip to the second. That one (`RollSteps.tsx`) takes
+  what changes the roll (an Experience for a Hope, advantage, another modifier) and says what it spends;
+  the third gives the result, with an Undo for its marks. It rolls the Duality Dice with `@randsum/games/daggerheart` and marks
   the Hope gained or Stress cleared as one undoable step; damage (`@randsum/roller`) adds the
   critical's extra, and takes a modifier of its own. A roll with several possible traits (Brawler's
   Strike, a multiclass's Spellcast) offers them in the tray; what a roll pays for (Experiences, Tag

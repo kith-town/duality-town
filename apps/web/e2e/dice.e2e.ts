@@ -3,7 +3,7 @@ import { openSheet } from './_sheet'
 
 const traits = { agility: 2, strength: 1, finesse: 1, instinct: 0, presence: 0, knowledge: -1 }
 
-test('Roll again asks for each paid choice again, and none can be taken without Hope', async ({
+test('each roll asks for its paid choices again, and none can be taken without Hope', async ({
   page
 }) => {
   await openSheet(page, {
@@ -12,26 +12,40 @@ test('Roll again asks for each paid choice again, and none can be taken without 
     experiences: ['Old Soldier', 'Night Watch'],
     play: { hope: 1 }
   })
-  await page.getByRole('button', { name: 'Roll Agility' }).click()
+  await page.locator('.dice-btn').click()
   const tray = page.getByRole('region', { name: 'Dice' })
+  const agility = tray.getByRole('button', { name: '+2 Agility' })
+  await agility.click()
   const exp = tray.getByRole('button', { name: /^Old Soldier/ })
   await exp.click()
-  await expect(tray.getByRole('button', { name: 'Roll 2d12+4' })).toBeVisible()
-  await tray.getByRole('button', { name: 'Roll 2d12+4' }).click()
-  await tray.getByRole('button', { name: 'Roll again' }).click()
+  await expect(tray.getByText('2d12 +4')).toBeVisible()
+  await expect(tray.getByText('Spends 1 Hope')).toBeVisible()
+  await expect(tray.getByRole('button', { name: /^Night Watch/ })).toBeDisabled()
+  await tray.getByRole('button', { name: 'Roll', exact: true }).click()
+  await expect(tray.getByRole('button', { name: '‹ Back' })).toHaveCount(0)
+  await tray.getByRole('button', { name: 'Done' }).click()
+  await page.locator('.dice-btn').click()
+  await agility.click()
   await expect(exp).toHaveAttribute('aria-pressed', 'false')
-  await expect(tray.getByRole('button', { name: 'Roll 2d12+2' })).toBeEnabled()
+  await expect(tray.getByText('2d12 +2')).toBeVisible()
+  await expect(tray.getByText(/^Spends/)).toHaveCount(0)
 })
 
 test("Brawler's Strike rolls with the trait picked, the best one first", async ({ page }) => {
   await openSheet(page, { class: 'brawler', traits, primary: 'unarmed', armor: 'unarmored' })
-  await page.getByRole('button', { name: /Roll Brawler.s Strike attack/ }).click()
+  await page.getByRole('button', { name: /Attack with Brawler.s Strike/ }).click()
   const tray = page.getByRole('region', { name: 'Dice' })
-  await expect(tray.getByRole('button', { name: 'Roll 2d12+2' })).toBeVisible()
+  await expect(tray.getByText('2d12 +2')).toBeVisible()
   await tray.getByRole('button', { name: /^Strength/ }).click()
-  await tray.getByRole('button', { name: 'Roll 2d12+1' }).click()
+  await expect(tray.getByText('2d12 +1')).toBeVisible()
+  await tray.getByRole('button', { name: 'Another modifier…' }).click()
+  await tray.getByLabel('Damage modifier').fill('2')
+  await expect(tray.getByText('1d8+1d6+2 physical')).toBeVisible()
+  await tray.getByRole('button', { name: 'Roll', exact: true }).click()
+  // The hit itself can add to it.
   await tray.getByLabel('Damage modifier').fill('3')
-  await expect(tray.getByRole('button', { name: 'Roll damage 1d8+1d6+3' })).toBeVisible()
+  await tray.getByRole('button', { name: 'It hits: roll damage' }).click()
+  await expect(tray.locator('.dice-damage')).toContainText('+3')
 })
 
 test('a Warrior holds a secondary beside a two-handed weapon and adds the level to damage', async ({
@@ -45,9 +59,77 @@ test('a Warrior holds a secondary beside a two-handed weapon and adds the level 
     armor: 'unarmored'
   })
   const gear = page.locator('.grp-weapons')
-  await expect(gear.getByRole('button', { name: 'Roll Shortsword attack' })).toBeVisible()
-  await expect(gear.getByRole('button', { name: 'Roll Longsword attack' })).toHaveAttribute(
+  await expect(gear.getByRole('button', { name: 'Attack with Shortsword' })).toBeVisible()
+  await expect(gear.getByRole('button', { name: 'Attack with Longsword' })).toHaveAttribute(
     'title',
     /damage 1d10\+4$/
   )
+})
+
+test('Roll walks through three steps: what, the choices, the result with its Undo', async ({
+  page
+}) => {
+  await page.addInitScript(() => {
+    // Every die lands on 1: a critical, which gives a Hope.
+    crypto.getRandomValues = <T>(a: T) => a
+    Math.random = () => 0
+  })
+  await openSheet(page, {
+    class: 'wizard',
+    subclass: 'school-of-war',
+    traits: { ...traits, knowledge: 2 },
+    primary: 'greatstaff',
+    cards: ['book-of-ava', 'book-of-illiat'],
+    play: { hope: 2 }
+  })
+  const tray = page.getByRole('region', { name: 'Dice' })
+  await page.locator('.dice-btn').click()
+  await expect(tray.getByRole('heading', { name: 'What are you rolling?' })).toBeVisible()
+  await expect(
+    tray.getByRole('region', { name: 'Cast' }).getByRole('button', { name: /^Book of/ })
+  ).toHaveCount(2)
+  await tray.getByRole('button', { name: /^Greatstaff/ }).click()
+  await tray.getByRole('button', { name: '‹ Back' }).click()
+  await tray.getByRole('button', { name: /^Greatstaff/ }).click()
+  await tray.getByRole('button', { name: 'Roll', exact: true }).click()
+  const hope = page.locator('.hope-sec .box-label')
+  await expect(hope).toContainText('3/6')
+  // The tray's own Undo is the only one: no message repeats it.
+  await expect(page.locator('.undo-toast')).toBeHidden()
+  await tray.getByRole('button', { name: 'Undo' }).click()
+  await expect(hope).toContainText('2/6')
+  await expect(tray.getByText(/^Undone/)).toBeVisible()
+  await expect(tray).toBeFocused()
+  await tray.getByRole('button', { name: 'Done' }).click()
+  await expect(tray).toHaveCount(0)
+})
+
+test('only weapons and cards have a roll of their own, Attack, Cast or Use', async ({ page }) => {
+  await openSheet(page, {
+    class: 'wizard',
+    subclass: 'school-of-war',
+    traits,
+    primary: 'greatstaff',
+    cards: ['book-of-ava', 'book-of-illiat'],
+    experiences: ['Old Soldier', 'Night Watch']
+  })
+  await expect(page.locator('.grp-weapons .pcard-roll').first()).toHaveText('Attack')
+  await expect(page.getByRole('button', { name: 'Cast Book of Ava' })).toHaveText('Cast')
+  await expect(page.locator('.sheet').getByRole('button', { name: /^Roll/ })).toHaveCount(0)
+})
+
+test('the tray keeps the focus through Other dice and Help an Ally, so Escape closes it', async ({
+  page
+}) => {
+  await openSheet(page, { class: 'guardian', traits, play: { hope: 1 } })
+  const tray = page.getByRole('region', { name: 'Dice' })
+  await page.locator('.dice-btn').click()
+  await tray.getByRole('button', { name: /^Other dice/ }).click()
+  await expect(tray).toBeFocused()
+  await tray.getByRole('button', { name: '‹ Back' }).click()
+  await tray.getByRole('button', { name: /^Help an Ally/ }).click()
+  await tray.getByRole('button', { name: 'Roll', exact: true }).click()
+  await expect(tray).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(tray).toHaveCount(0)
 })

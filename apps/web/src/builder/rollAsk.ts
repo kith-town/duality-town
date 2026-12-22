@@ -5,6 +5,10 @@ import type { Trait } from './character'
 export type RollAsk = {
   /** "Agility", "Longsword attack", "Spellcast: Book of Ava". */
   label: string
+  /** What the tray calls it, when the log's name for it says more: "Longsword". */
+  name?: string
+  /** How far it reaches: "Very Far". */
+  range?: string
   /** What it is for, under the label: a trait's verbs. */
   about?: string
   /** What the sheet adds, part by part. Empty for a bare roll. */
@@ -24,20 +28,18 @@ export type RollAsk = {
   }
   /** Experiences to offer in place of the character's own: a companion's. */
   experiences?: { index: number; name: string; value: number }[]
-  /** Experiences already picked when the tray opens. */
-  picked?: number[]
   /** Opens as a reaction roll: no Hope, no Fear. */
   reaction?: boolean
   /** The dice a domain card's text asks for, rolled one by one. */
   dice?: CardDice[]
   /** Only those dice: the card asks for no Duality roll. */
   only?: boolean
-  /** A Vampire's Feed token already picked, for a d20 Fear Die. */
-  fed?: boolean
   /** Those dice are paid for in Favor: one for each die, or one for the lot. */
   favor?: 'each' | 'once'
   /** A combo strike on its own, for an attack rolled elsewhere. */
   combo?: boolean
+  /** The sheet can't say what it is for, so it may be an attack: a trait's roll. */
+  open?: boolean
   /** The roll costs a Focus: Focus Cannon. */
   focus?: boolean
   /** The limited use those dice spend: "once per rest". */

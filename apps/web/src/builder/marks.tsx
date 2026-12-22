@@ -350,6 +350,10 @@ export function Src({ page, href: to }: { page?: number | undefined; href?: stri
   )
 }
 
+/** The names of the spells a grimoire holds; none for any other card. */
+export const spellsOf = (text: string): string[] =>
+  [...text.matchAll(/^\*\*\*([^*]+?):?\*\*\*/gm)].flatMap(m => (m[1] ? [m[1]] : []))
+
 /** A domain card held by a character. */
 export function HandCard({
   card,
@@ -380,7 +384,7 @@ export function HandCard({
   children?: ReactNode
 }) {
   /** A grimoire's spells, by name: short, it still says what it holds. */
-  const spells = [...card.text.matchAll(/^\*\*\*([^*]+?):?\*\*\*/gm)].map(m => m[1])
+  const spells = spellsOf(card.text)
   return (
     <PlayCard
       color={`var(--domain-${card.domain})`}

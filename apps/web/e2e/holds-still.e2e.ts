@@ -63,13 +63,14 @@ test('a roll leaves the sheet’s buttons where they were', async ({ page }) => 
   const parts = [
     page.getByRole('button', { name: /^Roll(, last roll|$)/ }).first(),
     // Undo floats beside Roll and, on a phone, shows only once there is something to undo.
-    page.getByRole('button', { name: 'Roll Agility' })
+    page.locator('.grp-weapons')
   ]
   const before = await places(...parts)
-  await page.getByRole('button', { name: 'Roll Agility' }).click()
+  await parts[0]?.click()
   const tray = page.getByRole('region', { name: 'Dice' })
-  await tray.getByRole('button', { name: 'Roll 2d12+2' }).click()
-  await expect(tray.getByRole('button', { name: 'Roll again' })).toBeVisible()
+  await tray.getByRole('button', { name: '+2 Agility' }).click()
+  await tray.getByRole('button', { name: 'Roll', exact: true }).click()
+  await expect(tray.getByRole('button', { name: 'Done' })).toBeVisible()
   // The floating buttons step aside while the tray, which has its own Roll, is open.
   await page.keyboard.press('Escape')
   expect(await places(...parts)).toEqual(before)

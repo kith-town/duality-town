@@ -1,13 +1,14 @@
 /** The dice tray's rolls that are not Duality rolls: a card's own dice, any dice, an ally's help. */
 import { Button } from 'kithtown/ui/react/button'
-import { type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, type Ref, type RefObject, useEffect, useState } from 'react'
 import { type CardDice, notationOf } from './cardDice'
 import type { Character, Derived } from './character'
 import { heldFeatures } from './party'
 import type { RollLog } from './rollLog'
 import { type Damage, type DamageStyle, parseDamage, rollDamage } from './rolls'
 import type { PlayFn } from './Sheet'
-import { Facet, NumberLine } from './trayParts'
+import { useResultFocus } from './trayFocus'
+import { Facet, NumberLine, Opts } from './trayParts'
 
 type Shown = { label: string; total: string; detail: string }
 
@@ -63,6 +64,8 @@ function Result({ shown, told }: { shown: Shown | null; told: ReactNode }) {
 export function CardDiceRolls({
   label,
   dice,
+  counts,
+  setCounts,
   critical,
   after,
   keep,
@@ -75,6 +78,9 @@ export function CardDiceRolls({
 }: {
   label: string
   dice: CardDice[]
+  /** What the player counts dice by, and how many: kept from before the roll to after it. */
+  counts: Record<string, number>
+  setCounts: (counts: Record<string, number>) => void
   /** The Duality roll they follow: a new one clears the last result. */
   after: unknown
   /** Whether the roll they follow was critical; null when that roll was made elsewhere. */
@@ -96,7 +102,6 @@ export function CardDiceRolls({
   /** Those added dice, for the buttons: " + d10". */
   extraText?: string
 }) {
-  const [counts, setCounts] = useState<Record<string, number>>({})
   const [shown, setShown] = useState<Shown | null>(null)
   /** Not all a card's damage is the critical hit's: burning, say, comes later. */
   const [asCritical, setAsCritical] = useState(critical === true)
@@ -192,31 +197,44 @@ export function helpDice(d: Derived): { die: string; by?: string }[] {
   ]
 }
 
-/** Any dice, picked one by one, and the advantage die given to an ally for a Hope (SRD p.49). */
-export function OtherDice({
-  c,
-  d,
-  mark,
-  keep,
-  told
-}: {
-  c: Character
-  d: Derived
-  mark: PlayFn
+/** A tray step's foot: what it costs, then its one big button. */
+export function Go({ cost, children }: { cost?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="dice-go">
+      {cost && <span>{cost}</span>}
+      {children}
+    </div>
+  )
+}
+
+export function Done({ onClick }: { onClick: () => void }) {
+  return (
+    <Button native variant="quiet">
+      <button type="button" className="btn ghost" onClick={onClick}>
+        Done
+      </button>
+    </Button>
+  )
+}
+
+type LooseProps = {
   keep: RollLog['keep']
   /** Whether the campaign's table saw the roll. */
   told: ReactNode
-}) {
+  go: Ref<HTMLButtonElement>
+  close: () => void
+}
+
+/** Any dice, picked one by one. */
+export function AnyDice({ keep, told, go, close }: LooseProps) {
   const [picked, setPicked] = useState<number[]>([])
   const [shown, setShown] = useState<Shown | null>(null)
   const notation = SIDES.flatMap(s => {
     const n = picked.filter(x => x === s).length
     return n ? [`${n}d${s}`] : []
   }).join('+')
-  const helps = helpDice(d)
   return (
-    <details className="dice-other">
-      <summary>Other dice and Help an Ally</summary>
+    <div className="dice-body">
       <Result shown={shown} told={told} />
       <div className="dice-pool">
         {SIDES.map(s => (
@@ -232,45 +250,97 @@ export function OtherDice({
             </button>
           </Button>
         ))}
-      </div>
-      <div className="dice-actions">
-        <Button native variant="quiet">
+        <Button native>
           <button
             type="button"
-            className="btn ghost"
-            disabled={!notation}
-            onClick={() => setShown(throwDice(keep, 'Dice', notation))}
-          >
-            Roll {notation}
-          </button>
-        </Button>
-        <Button native variant="quiet">
-          <button
-            type="button"
-            className="btn ghost"
+            className="facet"
             disabled={!notation}
             onClick={() => setPicked([])}
           >
-            Clear dice
+            Clear
           </button>
         </Button>
-        {helps.map(({ die, by }) => (
-          <Button native variant="quiet" key={die}>
-            <button
-              type="button"
-              className="btn ghost"
-              disabled={c.play.hope < 1}
-              title={`${by ? `${by}. ` : ''}Spend a Hope and roll a ${die}: the ally adds it to their roll. Of several helpers, only the highest die counts`}
-              onClick={() => {
-                setShown(throwDice(keep, 'Help an Ally', `1${die}`))
-                mark({ hope: c.play.hope - 1 }, 'Helped an ally')
-              }}
-            >
-              Help an Ally: a Hope, {die}
-            </button>
-          </Button>
-        ))}
       </div>
-    </details>
+      <Go cost={notation || 'Add the dice to roll'}>
+        <Button native>
+          <button
+            type="button"
+            className="btn"
+            ref={go}
+            disabled={!notation}
+            onClick={() => setShown(throwDice(keep, 'Dice', notation))}
+          >
+            Roll
+          </button>
+        </Button>
+        {shown && <Done onClick={close} />}
+      </Go>
+    </div>
+  )
+}
+
+/** The advantage die given to an ally for a Hope (SRD p.49). */
+export function HelpAlly({
+  c,
+  d,
+  mark,
+  keep,
+  told,
+  go,
+  tray,
+  close
+}: LooseProps & {
+  c: Character
+  d: Derived
+  mark: PlayFn
+  tray: RefObject<HTMLElement | null>
+}) {
+  const helps = helpDice(d)
+  const [die, setDie] = useState('d6')
+  const [shown, setShown] = useState<Shown | null>(null)
+  useResultFocus(tray, shown)
+  if (shown)
+    return (
+      <div className="dice-body" aria-live="polite">
+        <p className="dice-result">{shown.total}</p>
+        <p className="dice-tell">
+          Tell your ally to add <b>{shown.total}</b> to their roll. Of several helpers, only the
+          highest die counts.
+        </p>
+        {told}
+        <Go>
+          <Done onClick={close} />
+        </Go>
+      </div>
+    )
+  return (
+    <div className="dice-body">
+      <p className="dice-tell">You roll a {die}, and your ally adds it to their roll.</p>
+      {helps.length > 1 && (
+        <Opts legend="Your die">
+          {helps.map(h => (
+            <Facet key={h.die} on={die === h.die} onClick={() => setDie(h.die)}>
+              {h.die} {h.by && <small>{h.by}</small>}
+            </Facet>
+          ))}
+        </Opts>
+      )}
+      <Go cost={c.play.hope < 1 ? 'You have no Hope left' : 'Spends 1 Hope'}>
+        <Button native>
+          <button
+            type="button"
+            className="btn"
+            ref={go}
+            disabled={c.play.hope < 1}
+            onClick={() => {
+              setShown(throwDice(keep, 'Help an Ally', `1${die}`))
+              mark({ hope: c.play.hope - 1 }, 'Helped an ally')
+            }}
+          >
+            Roll
+          </button>
+        </Button>
+      </Go>
+    </div>
   )
 }

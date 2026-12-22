@@ -1,4 +1,5 @@
 /** How the dice tray shows a roll: its faces, its words for the log, and the log itself. */
+import { Button } from 'kithtown/ui/react/button'
 import type { helpersFor } from './helpers'
 import type { RollLog } from './rollLog'
 import { type Advantage, type Damage, type Duality, headline } from './rolls'
@@ -55,12 +56,39 @@ export function RolledFaces({ roll, advantage }: { roll: Duality; advantage: Adv
   )
 }
 
+/** What the roll marked on the sheet, with a way back while nothing has been marked since. */
+export function RollMarks({
+  changes,
+  undone,
+  newest,
+  undo
+}: {
+  changes: string[]
+  undone: boolean
+  newest: boolean
+  undo: (() => void) | null
+}) {
+  if (undone) return <p className="dice-tell">Undone: the sheet is as it was before this roll.</p>
+  return (
+    <p className="dice-tell">
+      {changes.join('. ')}.{' '}
+      {newest && undo && (
+        <Button native>
+          <button type="button" className="as-link dice-undo" onClick={undo}>
+            Undo
+          </button>
+        </Button>
+      )}
+    </p>
+  )
+}
+
 /** The session's rolls, and who rolled the dice. */
-export function RollFoot({ log, open }: { log: RollLog['log']; open: boolean }) {
+export function RollFoot({ log }: { log: RollLog['log'] }) {
   return (
     <>
       {log.length > 0 && (
-        <details className="dice-log" open={open}>
+        <details className="dice-log">
           <summary>Rolls this session ({log.length})</summary>
           <ol>
             {log.map(e => (

@@ -2847,10 +2847,6 @@ table.pick.armor th:nth-child(4) {
 }
 
 /* The dice tray: asks, rolls and the session's log, in the corner of the sheet. */
-.tstat-roll {
-  flex: none;
-  margin-left: auto;
-}
 .pcard-roll {
   flex: none;
   min-height: 22px;
@@ -3032,6 +3028,7 @@ table.pick.armor th:nth-child(4) {
 .face.hope {
   border-color: var(--gold);
   background: var(--gold);
+  color: var(--on-gold);
 }
 .face.fear {
   background: var(--band);
@@ -3078,7 +3075,6 @@ table.pick.armor th:nth-child(4) {
   font-size: 0.72rem;
   color: var(--ink-muted);
 }
-.dice-other summary,
 .rest-cards summary {
   cursor: pointer;
   font-size: 0.8rem;
@@ -3158,12 +3154,6 @@ table.pick.armor th:nth-child(4) {
   padding-bottom: 3.5rem;
 }
 @media (max-width: 46rem) {
-  .tstat-roll {
-    margin: 0;
-    min-height: 22px;
-    padding: 0 0.35rem;
-    font-size: 0.64rem;
-  }
   .tstat {
     flex-direction: column;
   }
@@ -3172,9 +3162,6 @@ table.pick.armor th:nth-child(4) {
   }
   .tstat > .tstat-label {
     order: 1;
-  }
-  .tstat > .tstat-roll {
-    order: 3;
   }
   .dice {
     right: 0;
@@ -3189,7 +3176,6 @@ table.pick.armor th:nth-child(4) {
 @media print {
   .dice,
   .dice-btn,
-  .tstat-roll,
   .pcard-roll {
     display: none;
   }
@@ -3955,14 +3941,14 @@ dialog.beast-pick {
   letter-spacing: 0.1em;
 }
 
-/* Each trait is a tile of its own: number and name on top, its verbs and Roll
+/* Each trait is a tile of its own: number and name on top, its verbs
    under them, so nothing is cut however narrow it gets. */
 .traits .tstat {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas:
     'num name name'
-    'verbs verbs roll';
+    'verbs verbs verbs';
   gap: 0.1rem 0.45rem;
   align-items: center;
 }
@@ -3980,13 +3966,10 @@ dialog.beast-pick {
   grid-area: verbs;
   line-height: 1.2;
 }
-.traits .tstat-roll {
-  grid-area: roll;
-}
 @media (max-width: 46rem) {
-  /* Phone: a trait's verbs fold away, so Roll sits beside its name. */
+  /* Phone: a trait's verbs fold away. */
   .traits .tstat {
-    grid-template-areas: 'num name roll';
+    grid-template-areas: 'num name name';
   }
   /* Phone: a small portrait beside the name bar. */
   .art,
@@ -4090,7 +4073,6 @@ dialog.beast-pick {
     .x,
     .strip-btn,
     .pcard-roll,
-    .tstat-roll,
     .art-empty,
     .art-actions,
     .hand-empty,
@@ -4684,8 +4666,7 @@ st-stat-row.traits {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
-/* A trait: its number over its name and verbs, centred, with no box of its own.
-   Roll shows on hover or focus where there is a mouse; a finger always sees it. */
+/* A trait: its number over its name and verbs, centred, with no box of its own. */
 .sheet .traits .tstat,
 .sheet .traits .tstat.spellcast {
   position: relative;
@@ -4696,8 +4677,7 @@ st-stat-row.traits {
   box-shadow: none;
   text-align: center;
 }
-/* Wider than a phone: the number over the name over the verbs, centred; Roll at the
-   tile's corner. */
+/* Wider than a phone: the number over the name over the verbs, centred. */
 @media (min-width: 46.01rem) {
   .sheet .traits .tstat {
     grid-template-columns: minmax(0, 1fr);
@@ -4711,11 +4691,6 @@ st-stat-row.traits {
   .sheet .traits .tstat-label b {
     justify-content: center;
   }
-  .sheet .traits .tstat-roll {
-    position: absolute;
-    top: 0;
-    right: 0;
-  }
 }
 .sheet .traits .tstat-num {
   min-width: 0;
@@ -4725,7 +4700,7 @@ st-stat-row.traits {
   background: none;
   box-shadow: none;
 }
-/* A phone: three across and two down, each number beside its Roll, over the whole name. */
+/* A phone: three across and two down, each number over its whole name. */
 @media (max-width: 46rem) {
   .sheet .traits::part(cells) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -4733,12 +4708,10 @@ st-stat-row.traits {
   }
   .sheet .traits .tstat {
     align-content: start;
-    grid-template-columns: 1fr auto auto 1fr;
-    grid-template-rows: minmax(2.6rem, auto) auto;
-    grid-template-areas:
-      '. num roll .'
-      'name name name name';
-    gap: 0 0.4rem;
+    justify-items: center;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'num' 'name';
+    gap: 0;
   }
   .sheet .traits .tstat-label .full {
     display: inline;
@@ -4757,14 +4730,6 @@ st-stat-row.traits {
   /* A phone hides the Spellcast badge: the trait's name carries a gold rule instead. */
   .sheet .traits .tstat.spellcast .full {
     border-bottom: 2px solid var(--gold);
-  }
-}
-@media (hover: hover) and (pointer: fine) {
-  .sheet .traits .tstat-roll {
-    opacity: 0;
-  }
-  .sheet .traits .tstat:is(:hover, :focus-within) .tstat-roll {
-    opacity: 1;
   }
 }
 
@@ -5269,11 +5234,6 @@ st-sheet.sheet:has(> p.notice[slot='stats'])::part(stats) {
 /* On a phone the Undo message, which carries its own Undo, stands in for the Undo
    button beside Roll, on the same line. */
 @media (max-width: 46rem) {
-  /* The open tray keeps below the screen's middle, so the sheet above it can
-     still be pressed: a weapon or a feature rolls with the tray open. */
-  :root:has(.fabs) .dice {
-    max-height: 45dvh;
-  }
   :root:has(.undo-toast:not(.empty)) .fab-undo {
     display: none;
   }
@@ -5287,18 +5247,152 @@ st-sheet.sheet:has(> p.notice[slot='stats'])::part(stats) {
     right: 0.5rem;
   }
   /* Room for that message under what the tray holds. */
-  :root:has(.undo-toast:not(.empty)) .dice {
-    max-height: calc(45dvh + var(--stop-room, 4.25rem));
+  :root:has(.undo-toast:not(.empty)):not(:has(.dice-undo)) .dice {
+    max-height: 80dvh;
     padding-bottom: var(--stop-room, 4.25rem);
   }
 }
+/* The result has an Undo of its own beside what the roll marked: no message says it twice. */
+:root:has(.dice-undo) .undo-toast {
+  display: none;
+}
+/* Step one: what can be rolled, a line each, and the six traits. */
+.roll-group h3 {
+  margin: 0.35rem 0 0;
+  font: 700 0.7rem / 1.3 var(--font-body);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.roll-group:first-child h3 {
+  margin-top: 0;
+}
+.roll-pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.3rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: none;
+  color: var(--ink);
+  font: 600 0.92rem / 1.25 var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+.roll-pick small {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+.roll-pick b {
+  flex: none;
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  color: var(--plum);
+}
+.roll-pick:hover:not(:disabled) {
+  background: var(--tint);
+}
+.roll-pick:disabled {
+  color: var(--ink-muted);
+  cursor: default;
+}
+.roll-pick:disabled b {
+  color: inherit;
+}
+.roll-traits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+}
+.roll-traits button {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.2rem;
+  border: 1.5px solid var(--frame);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 600 0.8rem / 1.2 var(--font-body);
+  cursor: pointer;
+}
+.roll-traits button:hover {
+  background: var(--tint);
+}
+.roll-traits b {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  color: var(--plum);
+}
+/* Step two: the roll's own numbers, then the choices, then what they cost beside Roll. */
+.dice-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.4rem;
+  margin: 0;
+}
+.dice-facts dt {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.dice-facts dd {
+  margin: 0;
+  font-weight: 700;
+}
+.dice-back {
+  flex: none;
+  min-height: 32px;
+  padding: 0 0.4rem;
+  border: 0;
+  background: none;
+  color: var(--gold);
+  font: 700 0.84rem var(--font-body);
+  cursor: pointer;
+}
+.dice-alone {
+  display: grid;
+  gap: 0.4rem;
+  width: 100%;
+}
+.dice-actions:empty {
+  display: none;
+}
 /* Roll stays at the tray's foot however long the choices above it run. */
 .dice-go {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-size: 0.84rem;
   position: sticky;
   bottom: -0.55rem;
   z-index: 1;
   padding-block: 0.4rem 0.55rem;
   background: var(--paper-raised);
+}
+.dice-go > span {
+  flex: none;
+  max-width: 50%;
+}
+.dice-go > st-button {
+  flex: 1;
+}
+.dice-go .btn {
+  width: 100%;
+  min-height: 44px;
+  justify-content: center;
+}
+.dice-undo {
+  font-weight: 700;
 }
 .dice-tell {
   margin: 0;
@@ -5382,7 +5476,7 @@ st-sheet.sheet:has(> p.notice[slot='stats'])::part(stats) {
     /* The open tray reaches the foot: the button lies in a strip of its own there,
        with that message beside it. */
     & .dice {
-      max-height: calc(45dvh + var(--stop-room));
+      max-height: 80dvh;
       padding-bottom: var(--stop-room);
     }
     &:has(.dice) .undo-toast:not(.empty) {

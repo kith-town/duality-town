@@ -152,11 +152,6 @@ export default function Sheet({
   const short = (key: string) => !printing && !collapsed.includes(`open:${key}`)
   const open = (key: string) => toggle(`open:${key}`)
 
-  /** The sheet's own Roll: a card's dice left in the tray make way for a Duality roll. */
-  const openDice = () => {
-    if (ask?.only) setAsk(null)
-    setDiceOpen(true)
-  }
   const hpMax = d.hp?.value ?? 0
   const used = c.play.used ?? []
   /** A limited use, spent or given back. */
@@ -301,25 +296,6 @@ export default function Sheet({
                       </b>
                       <small>{TRAIT_VERBS[t]}</small>
                     </span>
-                    {stat && (
-                      <Button native size="sm">
-                        <button
-                          type="button"
-                          className="mini tstat-roll"
-                          aria-label={`Roll ${cap(t)}`}
-                          title={`2d12 Duality dice ${signed(stat.value)} ${cap(t)}`}
-                          onClick={() =>
-                            setAsk({
-                              label: spell ? `${cap(t)} or Spellcast` : cap(t),
-                              about: TRAIT_VERBS[t],
-                              parts: [{ label: cap(t), value: stat.value }]
-                            })
-                          }
-                        >
-                          Roll
-                        </button>
-                      </Button>
-                    )}
                   </div>
                 )
               })}
@@ -510,7 +486,7 @@ export default function Sheet({
               Undo
             </button>
           </Button>
-          <DiceButton log={rolls.log} onOpen={openDice} />
+          <DiceButton log={rolls.log} onOpen={() => setDiceOpen(true)} />
         </span>
       )}
       {!readOnly && (
@@ -521,6 +497,7 @@ export default function Sheet({
           setAsk={setAsk}
           mark={play}
           depth={depth}
+          undo={undo === null ? null : takeBack}
           open={diceOpen}
           setOpen={setDiceOpen}
           rolls={rolls}

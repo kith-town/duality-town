@@ -1,4 +1,5 @@
 /** What a player picks before a duality roll: the trait, the Experiences, and how it is rolled. */
+import type { ReactNode } from 'react'
 import type { Trait } from './character'
 import { cap } from './marks'
 import type { Advantage } from './rolls'
@@ -7,53 +8,26 @@ import { Facet, Opts } from './trayParts'
 
 type Offer = { t: Trait; value: number }
 
+/** The trait, when the roll offers several. */
 export function TraitPick({
-  any,
   some,
   using,
-  trait,
   set
 }: {
-  /** Every trait, for a roll opened from no trait or weapon. */
-  any: Offer[]
-  /** The few an ask offers. */
   some: Offer[]
   /** The one the roll uses. */
   using: Trait | undefined
-  /** The one the player picked. */
-  trait: Trait | null
-  set: (t: Trait | null) => void
+  set: (t: Trait) => void
 }) {
+  if (some.length < 2) return null
   return (
-    <>
-      {any.length > 0 && (
-        <Opts
-          legend={
-            <>
-              Trait <small>the one your GM asks for</small>
-            </>
-          }
-        >
-          {any.map(({ t, value }) => (
-            <Facet key={t} on={trait === t} onClick={() => set(t)}>
-              {cap(t)} {signed(value)}
-            </Facet>
-          ))}
-          <Facet on={trait === null} onClick={() => set(null)}>
-            No trait
-          </Facet>
-        </Opts>
-      )}
-      {some.length > 1 && (
-        <Opts legend={<>Trait</>}>
-          {some.map(({ t, value }) => (
-            <Facet key={t} on={using === t} onClick={() => set(t)}>
-              {cap(t)} {signed(value)}
-            </Facet>
-          ))}
-        </Opts>
-      )}
-    </>
+    <Opts legend="Trait">
+      {some.map(({ t, value }) => (
+        <Facet key={t} on={using === t} onClick={() => set(t)}>
+          {cap(t)} {signed(value)}
+        </Facet>
+      ))}
+    </Opts>
   )
 }
 
@@ -76,7 +50,7 @@ export function ExperiencePicks({
     <Opts
       legend={
         <>
-          Experiences <small>a Hope each, {hope} held</small>
+          Add an Experience <small>a Hope each, {hope} held</small>
         </>
       }
     >
@@ -103,9 +77,11 @@ export function RollWith({
   hungry,
   reaction,
   setReaction,
+  reacts,
   feeds,
   fed,
-  setFed
+  setFed,
+  children
 }: {
   advantage: Advantage
   setAdvantage: (a: Advantage) => void
@@ -113,10 +89,13 @@ export function RollWith({
   hungry: boolean
   reaction: boolean
   setReaction: (on: boolean) => void
+  /** It can be made as a reaction: a weapon's attack never is. */
+  reacts: boolean
   /** A Feed token can be spent on this roll. */
   feeds: boolean
   fed: boolean
   setFed: (on: boolean) => void
+  children: ReactNode
 }) {
   return (
     <Opts legend={<>Roll with</>}>
@@ -130,13 +109,15 @@ export function RollWith({
           {a === 'advantage' ? 'Advantage' : 'Disadvantage'}
         </Facet>
       ))}
-      <Facet
-        on={reaction}
-        title="A reaction roll gains no Hope and gives the GM no Fear"
-        onClick={() => setReaction(!reaction)}
-      >
-        Reaction roll
-      </Facet>
+      {reacts && (
+        <Facet
+          on={reaction}
+          title="A reaction roll gains no Hope and gives the GM no Fear"
+          onClick={() => setReaction(!reaction)}
+        >
+          Reaction roll
+        </Facet>
+      )}
       {feeds && (
         <Facet
           on={fed}
@@ -146,6 +127,7 @@ export function RollWith({
           Feed token: d20 Fear Die
         </Facet>
       )}
+      {children}
       {hungry && (
         <small className="hint">No Feed tokens: disadvantage, which an advantage cancels.</small>
       )}
