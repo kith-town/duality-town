@@ -5,11 +5,23 @@
 
 import { Button } from 'kithtown/ui/react/button'
 import { useState } from 'react'
+import { offerUndo, putBack } from '../lib/undo'
 import { MAX_NAME } from '../table/protocol'
 import { type Campaign, type Npc, newCountdown, type Session, uid } from './campaign'
 import type { CountdownKind } from './encounter'
 import { CountdownRow } from './parts'
 import { updateCampaign } from './store'
+
+/** Take an entry off one of the campaign's lists, with a way back. */
+function remove(c: Campaign, key: 'countdowns' | 'sessions' | 'npcs', id: string, said: string) {
+  const at = c[key].findIndex(x => x.id === id)
+  const item = c[key][at]
+  if (!item) return
+  updateCampaign(c.id, x => ({ ...x, [key]: x[key].filter(y => y.id !== id) }))
+  offerUndo(said, () =>
+    updateCampaign(c.id, x => ({ ...x, [key]: putBack<{ id: string }>(x[key], item, at) }))
+  )
+}
 
 export function Countdowns({ c, compact }: { c: Campaign; compact?: boolean }) {
   const [name, setName] = useState('')
@@ -25,7 +37,11 @@ export function Countdowns({ c, compact }: { c: Campaign; compact?: boolean }) {
           key={cd.id}
           c={cd}
           onChange={n => set(c.countdowns.map(x => (x.id === cd.id ? n : x)))}
-          onRemove={compact ? undefined : () => set(c.countdowns.filter(x => x.id !== cd.id))}
+          onRemove={
+            compact
+              ? undefined
+              : () => remove(c, 'countdowns', cd.id, `Deleted ${cd.name || 'the countdown'}`)
+          }
         />
       ))}
       <form
@@ -72,6 +88,7 @@ export function Countdowns({ c, compact }: { c: Campaign; compact?: boolean }) {
           </button>
         </Button>
       </form>
+      <p className="who-sees">Players in this campaign see countdowns and their names.</p>
     </div>
   )
 }
@@ -94,6 +111,7 @@ export function Sessions({ c }: { c: Campaign }) {
     ])
   return (
     <div className="sessions">
+      <p className="who-sees">Only you see this.</p>
       <Button native>
         <button type="button" className="camp-empty" onClick={add}>
           Log session {(sorted[0]?.number ?? 0) + 1}
@@ -121,7 +139,7 @@ export function Sessions({ c }: { c: Campaign }) {
                 type="button"
                 className="x"
                 aria-label={`Delete session ${s.number}`}
-                onClick={() => set(c.sessions.filter(x => x.id !== s.id))}
+                onClick={() => remove(c, 'sessions', s.id, `Deleted session ${s.number}`)}
               >
                 ×
               </button>
@@ -145,6 +163,7 @@ export function Npcs({ c }: { c: Campaign }) {
     set(c.npcs.map(n => (n.id === id ? { ...n, ...p } : n)))
   return (
     <div className="npcs">
+      <p className="who-sees">Only you see this.</p>
       {c.npcs.map(n => (
         <div key={n.id} className="npc">
           <div className="npc-top">
@@ -172,7 +191,7 @@ export function Npcs({ c }: { c: Campaign }) {
                 type="button"
                 className="x"
                 aria-label={`Remove ${n.name || 'NPC'}`}
-                onClick={() => set(c.npcs.filter(x => x.id !== n.id))}
+                onClick={() => remove(c, 'npcs', n.id, `Removed ${n.name || 'the NPC'}`)}
               >
                 ×
               </button>

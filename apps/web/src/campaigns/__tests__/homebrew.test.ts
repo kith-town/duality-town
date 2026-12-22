@@ -18,6 +18,7 @@ import {
   isHomebrew,
   newAdversary,
   newEnvironment,
+  toTier,
   usedIn,
   withoutEntry
 } from '../homebrew'
@@ -138,4 +139,11 @@ describe('homebrew', () => {
       back: 'e1'
     })
   })
+})
+
+test('another tier brings its usual numbers, but never over the GM’s own', () => {
+  const a = newAdversary(1)
+  expect(toTier(a, 3)).toEqual({ ...newAdversary(3), slug: a.slug })
+  const mine = { ...a, hp: 9 }
+  expect(toTier(mine, 3)).toEqual({ ...mine, tier: 3 })
 })

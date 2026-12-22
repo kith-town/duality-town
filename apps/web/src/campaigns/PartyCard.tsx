@@ -10,6 +10,7 @@ import { type Character, derive } from '../builder/character'
 import { PlayCard, Track, working } from '../builder/marks'
 import { PORTRAITS_API, readLocal } from '../builder/portrait'
 import { updateCharacter } from '../builder/store'
+import { offerUndo } from '../lib/undo'
 import { Bubble } from './parts'
 
 /** The artwork's address: the account's upload, or this browser's own copy. */
@@ -18,6 +19,8 @@ function artOf(c: Character): string | null {
   if (c.portrait?.kind === 'local') return readLocal(c.id)
   return null
 }
+
+const MARKS = { hp: 'Hit Points', stress: 'Stress', hope: 'Hope', armor: 'Armor Slots' }
 
 export function PartyCard({
   c,
@@ -43,10 +46,22 @@ export function PartyCard({
   const heritage = [d.ancestries.map(a => a.name).join(' / '), d.community?.name]
     .filter(Boolean)
     .join(' · ')
-  const mark = (key: 'hp' | 'stress' | 'hope' | 'armor') =>
-    editable
-      ? (n: number) => updateCharacter(c.id, x => ({ ...x, play: { ...x.play, [key]: n } }))
+  const mark = (key: keyof typeof MARKS) => {
+    const put = (n: number) => updateCharacter(c.id, x => ({ ...x, play: { ...x.play, [key]: n } }))
+    return editable
+      ? (n: number) => {
+          const was = c.play[key]
+          put(n)
+          if (n !== was)
+            offerUndo(`${MARKS[key]}: ${was} to ${n}`, () =>
+              // Not over a change that came since, such as the GM's suggestion.
+              updateCharacter(c.id, x =>
+                x.play[key] === n ? { ...x, play: { ...x.play, [key]: was } } : x
+              )
+            )
+        }
       : undefined
+  }
   const name = c.name || 'Unnamed'
 
   return (

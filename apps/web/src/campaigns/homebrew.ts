@@ -34,7 +34,68 @@ export const hbSlug = () => `${HB_PREFIX}${crypto.randomUUID().slice(0, 8)}`
 
 export const emptyHomebrew = (): Homebrew => ({ adversaries: [], environments: [] })
 
+type Numbers = Pick<HomebrewAdversary, 'difficulty' | 'thresholds' | 'hp' | 'stress'> & {
+  modifier: string
+  damage: string
+}
+/**
+ * A tier's usual numbers: the SRD's Adversary Stat Block Benchmarks,
+ * with the Hit Points and Stress its Standard adversaries most often have.
+ */
+const TYPICAL: Record<number, Numbers> = {
+  1: {
+    modifier: '+1',
+    damage: '1d8+2',
+    difficulty: 11,
+    thresholds: { major: 7, severe: 12 },
+    hp: 4,
+    stress: 3
+  },
+  2: {
+    modifier: '+2',
+    damage: '2d8+4',
+    difficulty: 14,
+    thresholds: { major: 10, severe: 20 },
+    hp: 4,
+    stress: 3
+  },
+  3: {
+    modifier: '+3',
+    damage: '3d8+5',
+    difficulty: 17,
+    thresholds: { major: 20, severe: 32 },
+    hp: 7,
+    stress: 5
+  },
+  4: {
+    modifier: '+4',
+    damage: '4d10+12',
+    difficulty: 20,
+    thresholds: { major: 25, severe: 45 },
+    hp: 6,
+    stress: 4
+  }
+}
+const typical = (tier: number): Numbers => TYPICAL[tier] ?? (TYPICAL[1] as Numbers)
+
+/** Another tier's numbers, while the GM has not changed any of this tier's. */
+export function toTier(a: HomebrewAdversary, tier: number): HomebrewAdversary {
+  const { modifier, damage, ...was } = typical(a.tier)
+  const untouched =
+    a.attack.modifier === modifier &&
+    a.attack.damage === damage &&
+    a.difficulty === was.difficulty &&
+    a.thresholds.major === was.thresholds.major &&
+    a.thresholds.severe === was.thresholds.severe &&
+    a.hp === was.hp &&
+    a.stress === was.stress
+  if (!untouched) return { ...a, tier }
+  const { modifier: m, damage: d, ...next } = typical(tier)
+  return { ...a, tier, ...next, attack: { ...a.attack, modifier: m, damage: d } }
+}
+
 export function newAdversary(tier = 1): HomebrewAdversary {
+  const { modifier, damage, difficulty, thresholds, hp, stress } = typical(tier)
   return {
     homebrew: true,
     slug: hbSlug(),
@@ -43,15 +104,15 @@ export function newAdversary(tier = 1): HomebrewAdversary {
     type: 'Standard',
     description: '',
     motives: '',
-    difficulty: 10 + 3 * tier,
-    thresholds: { major: null, severe: null },
-    hp: 4,
-    stress: 2,
+    difficulty,
+    thresholds,
+    hp,
+    stress,
     attack: {
-      modifier: '+1',
+      modifier,
       name: 'Strike',
       range: 'Melee',
-      damage: '1d8',
+      damage,
       damageType: 'physical'
     },
     experiences: [],

@@ -5,6 +5,7 @@ import { ADVERSARIES, type Adversary, findAdversary } from '../data'
 import { tick, untick } from '../encounter'
 import {
   attackDamage,
+  hitLine,
   isDown,
   playable,
   rollAttackDamage,
@@ -133,4 +134,11 @@ test('a tick can be put back, with the trigger it set off', () => {
   const loop = { ...c, loop: true, value: 1 }
   expect(tick(loop)).toMatchObject({ value: 2, triggered: 1 })
   expect(untick(tick(loop))).toEqual(loop)
+})
+
+test('a hit is written as the Hit Points it marks', () => {
+  expect(hitLine(find('cave-ogre'))).toEqual(['any 1 HP', '8+ 2 HP', '15+ 3 HP'])
+  expect(hitLine(find('giant-rat'))).toEqual(['Any damage defeats one', 'each 3 defeats another'])
+  const open = { ...find('cave-ogre'), thresholds: { major: 8, severe: null } }
+  expect(hitLine(open)).toEqual(['any 1 HP', '8+ 2 HP'])
 })

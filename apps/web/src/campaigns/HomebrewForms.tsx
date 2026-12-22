@@ -4,7 +4,7 @@ import { cloneElement, type ReactElement, useId, useState } from 'react'
 import { TYPE_NOTES, TYPES } from './data'
 import { type AdversaryType, BP_COST } from './encounter'
 import { playable } from './fight'
-import type { HomebrewAdversary, HomebrewEnvironment } from './homebrew'
+import { type HomebrewAdversary, type HomebrewEnvironment, toTier } from './homebrew'
 import { Head } from './parts'
 
 const RANGES = ['Melee', 'Very Close', 'Close', 'Far', 'Very Far'] as const
@@ -112,10 +112,13 @@ export function AdversaryForm({
   return (
     <>
       <Head>Adversary</Head>
+      <p className="who-sees">
+        A new one starts with the SRD’s usual numbers for its tier. Change any of them.
+      </p>
       <div className="hb-grid">
         <div className="hb-f">
           <span>Tier</span>
-          <TierPick value={a.tier} onChange={tier => set({ tier })} />
+          <TierPick value={a.tier} onChange={tier => set(toTier(a, tier))} />
         </div>
         <F label="Type">
           <select

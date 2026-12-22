@@ -1,4 +1,5 @@
 /** The GM's suggestions on a player's own character: on the Builder's sheet, the campaign page and the seat's sheet. */
+
 import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useState } from 'react'
 import { describeMarks, summarize } from '../builder/changes'
@@ -6,6 +7,7 @@ import { type Character, clampPlay, type Play } from '../builder/character'
 import { allCharacters, updateCharacter, useCharacters } from '../builder/store'
 import { useSyncStatus as useCharacterSync } from '../builder/sync'
 import { type Toast, UndoToast } from '../builder/UndoToast'
+import { dropUndo, onOffer } from '../lib/undo'
 import type { Suggestion } from '../table/protocol'
 import { sendTo } from '../table/socket'
 import { applySuggestion, changesSheet, linesOf } from './suggestions'
@@ -56,6 +58,8 @@ export function Suggestions({
     setLost(!heard)
     if (!heard) return
     if (apply && mine && changesSheet(s)) {
+      // This change's own Undo takes the place of an earlier mark's.
+      dropUndo()
       const was = mine.play
       // Held to what the sheet can carry, as it will be saved.
       const now = clampPlay(applySuggestion(mine, s)).play
@@ -83,6 +87,8 @@ export function Suggestions({
     setBack(null)
     setToast(null)
   }, [changed])
+  // One toast at a time: a mark made since has its own.
+  useEffect(() => onOffer(() => setToast(null)), [])
   const undo = () => {
     if (back) updateCharacter(back.id, x => ({ ...x, play: { ...x.play, ...back.play } }))
     setBack(null)

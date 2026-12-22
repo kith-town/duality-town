@@ -6,7 +6,9 @@
 import { Button } from 'kithtown/ui/react/button'
 import { useMemo, useState } from 'react'
 import { Calc } from '../builder/marks'
+import { useCharacters } from '../builder/store'
 import { navigate } from '../lib/router'
+import { offerUndo, putBack } from '../lib/undo'
 import type { Campaign, Encounter } from './campaign'
 import {
   ADVERSARIES,
@@ -18,10 +20,11 @@ import {
   TYPE_NOTES,
   TYPES
 } from './data'
-import { type AdversaryType, BP_COST, budget, INTENSITY, lineCost } from './encounter'
+import { type AdversaryType, BP_COST, budget, HEAVY, INTENSITY, LIGHT, lineCost } from './encounter'
 import { picksOf, setTable, withCount, withOneMore } from './fight'
-import { CampaignStopSign } from './LiveTable'
+import { CampaignStopSign, useSeats } from './LiveTable'
 import { AdversaryCard, Bubble, EnvironmentCard, Panel } from './parts'
+import { partyTier, resolve } from './party'
 import { addHomebrew, href, updateCampaign } from './store'
 
 /** What the button that opens the run screen says. */
@@ -52,6 +55,25 @@ export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
     navigate(href.run(c.id, e.id))
   }
 
+  const characters = useCharacters()
+  const seats = useSeats(c)
+  const pcs = c.party.map(m => resolve(m, characters, seats))
+  const party = { partySize: pcs.length, tier: partyTier(c, pcs) }
+  const stale =
+    pcs.length > 0 &&
+    e.status === 'planned' &&
+    (party.partySize !== e.partySize || party.tier !== e.tier)
+
+  const remove = () => {
+    const at = c.encounters.findIndex(x => x.id === e.id)
+    navigate(href.campaign(c.id))
+    updateCampaign(c.id, x => ({ ...x, encounters: x.encounters.filter(y => y.id !== e.id) }))
+    offerUndo(`Deleted ${e.name || 'the encounter'}`, () =>
+      updateCampaign(c.id, x => ({ ...x, encounters: putBack(x.encounters, e, at) }))
+    )
+  }
+
+  const heavy = picks.some(p => HEAVY.includes(p.type))
   const higher = picks.filter(p => p.tier > e.tier)
 
   return (
@@ -106,8 +128,23 @@ export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
         </div>
       </header>
 
+      {stale && (
+        <p className="enc-warn soft enc-stale">
+          Your party is now {party.partySize} {party.partySize === 1 ? 'PC' : 'PCs'} at Tier{' '}
+          {party.tier}. This fight is for {e.partySize} at Tier {e.tier}.{' '}
+          <Button native size="sm">
+            <button type="button" className="mini" onClick={() => patch(party)}>
+              Use these
+            </button>
+          </Button>
+        </p>
+      )}
+
       <div className="enc-cols">
         <section className="enc-browse" aria-label="Adversaries">
+          <p className="enc-left" aria-hidden="true">
+            <b>{b.left}</b> of {b.total} Battle Points left
+          </p>
           <Browser c={c} e={e} onAdd={add} />
         </section>
 
@@ -123,6 +160,9 @@ export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
               </Calc>
             }
           >
+            <p className="enc-help">
+              A fair fight spends about all of these. Each adversary type has its own cost.
+            </p>
             <BpBar spent={b.spent} total={b.total} />
             <div className="adjust">
               <div className="seg">
@@ -169,6 +209,17 @@ export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
                     </b>
                   </p>
                 ))}
+              {heavy && (
+                <p className="adj-row auto gone">
+                  <span className="auto-tag">Auto</span>
+                  <span>
+                    <s>{LIGHT}</s> No longer applies
+                  </span>
+                  <b>
+                    <s>+1</s>
+                  </b>
+                </p>
+              )}
             </div>
           </Panel>
 
@@ -239,7 +290,9 @@ export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
             )}
             {b.left < 0 && (
               <p className="enc-warn">
-                {-b.left} BP over budget. Drop an adversary, or mark the fight as harder.
+                {-b.left} BP over budget
+                {heavy && b.left === -1 && ', because the +1 above no longer applies'}. Drop an
+                adversary, or accept a harder fight.
               </p>
             )}
             {higher.length > 0 && (
@@ -310,6 +363,11 @@ export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
               onChange={ev => patch({ notes: ev.target.value })}
             />
           </Panel>
+          <Button native>
+            <button type="button" className="btn ghost enc-delete" onClick={remove}>
+              Delete encounter
+            </button>
+          </Button>
         </section>
       </div>
     </div>
@@ -468,6 +526,15 @@ function Browser({ c, e, onAdd }: { c: Campaign; e: Encounter; onAdd: (a: Advers
           ))}
         </div>
       </Panel>
+      {types.length > 0 && (
+        <p className="enc-help">
+          {types.map(t => (
+            <span key={t}>
+              <b>{t}:</b> {TYPE_NOTES[t]}{' '}
+            </span>
+          ))}
+        </p>
+      )}
       <div className="adv-list masonry">
         {list.map(a => (
           <AdversaryCard

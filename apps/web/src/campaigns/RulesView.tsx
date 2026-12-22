@@ -8,6 +8,7 @@
 import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useRef } from 'react'
 import { Md } from '../builder/marks'
+import { offerUndo, putBack } from '../lib/undo'
 import type { Campaign } from './campaign'
 import { uid } from './campaign'
 import { CampaignStopSign } from './LiveTable'
@@ -218,9 +219,21 @@ function HomebrewRules({ c }: { c: Campaign }) {
       ...r,
       homebrew: [...r.homebrew, { id: uid(), name: '', text: '', scars: false, trackers: [] }]
     }))
+  const drop = (h: HomebrewRule, at: number) => {
+    setRules(c, r => ({ ...r, homebrew: r.homebrew.filter(x => x.id !== h.id) }))
+    offerUndo(`Deleted ${h.name || 'the rule'}`, () =>
+      setRules(c, r => ({ ...r, homebrew: putBack(r.homebrew, h, at) }))
+    )
+  }
+  const dropTracker = (h: HomebrewRule, t: RuleTracker, at: number) => {
+    put(h.id, x => ({ ...x, trackers: x.trackers.filter(y => y.id !== t.id) }))
+    offerUndo(`Removed ${t.name || 'the tracker'}`, () =>
+      put(h.id, x => ({ ...x, trackers: putBack(x.trackers, t, at) }))
+    )
+  }
   return (
     <div className="hbr-list">
-      {list.map(h => {
+      {list.map((h, at) => {
         const tracker = (tid: string, patch: Partial<RuleTracker>) =>
           put(h.id, x => ({
             ...x,
@@ -242,12 +255,7 @@ function HomebrewRules({ c }: { c: Campaign }) {
                   type="button"
                   className="x"
                   aria-label={`Delete ${h.name || 'this rule'}`}
-                  onClick={() =>
-                    setRules(c, r => ({
-                      ...r,
-                      homebrew: r.homebrew.filter(x => x.id !== h.id)
-                    }))
-                  }
+                  onClick={() => drop(h, at)}
                 >
                   ×
                 </button>
@@ -269,7 +277,7 @@ function HomebrewRules({ c }: { c: Campaign }) {
               />
               Put the Scars card on sheets
             </label>
-            {h.trackers.map(t => (
+            {h.trackers.map((t, n) => (
               <div key={t.id} className="hbr-row hbr-tracker">
                 <input
                   value={t.name}
@@ -309,12 +317,7 @@ function HomebrewRules({ c }: { c: Campaign }) {
                     type="button"
                     className="x"
                     aria-label={`Remove ${t.name || 'this tracker'}`}
-                    onClick={() =>
-                      put(h.id, x => ({
-                        ...x,
-                        trackers: x.trackers.filter(y => y.id !== t.id)
-                      }))
-                    }
+                    onClick={() => dropTracker(h, t, n)}
                   >
                     ×
                   </button>
