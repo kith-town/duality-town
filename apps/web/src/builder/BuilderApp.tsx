@@ -29,7 +29,7 @@ import LevelUp from './LevelUp'
 import { cap } from './marks'
 import PrintCards from './PrintCards'
 import QuickStart from './QuickStart'
-import { NewlySeated, SeatWaiting, useCarried } from './SeatWaiting'
+import { NewlySeated, SeatWaiting, useCampaignLeft, useCarried } from './SeatWaiting'
 import Shared from './Shared'
 import Sheet from './Sheet'
 import {
@@ -149,6 +149,7 @@ function Stop({ c }: { c: Character }) {
 function OwnSheet({ c, page }: { c: Character; page: SheetPage }) {
   const at = useParty(c.id)
   const carried = useCarried(c)
+  useCampaignLeft(c)
   return (
     <>
       <Stop c={c} />

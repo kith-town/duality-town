@@ -17,8 +17,9 @@ import { renamedOf, siteGateway } from 'kithtown/kith/worker'
 import { MAX_NAME } from '../table/protocol'
 import type { Identity } from './auth/index'
 import type { Sql } from './db'
-import { kithKnows, offKith, setUpOnKith } from './kith'
+import { offKith, setUpOnKith } from './kith'
 import { notAway } from './kithAway'
+import { kithKnows } from './kithTable'
 import type { TableRooms } from './tables'
 
 /** Longer than Kith is ever waited for: an ask older than this was cut off. */

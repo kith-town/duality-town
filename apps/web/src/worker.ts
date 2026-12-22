@@ -26,7 +26,8 @@ import {
   type SeatedInput,
   type ShownInput,
   type StoppedAnswer,
-  type StoppedInput
+  type StoppedInput,
+  type UnseatInput
 } from 'kithtown/kith/worker'
 import { ERROR_REPORT_PATH, handleErrorReport } from 'kithtown/worker/errors'
 import type { FeedbackRefusal } from 'kithtown/worker/feedback'
@@ -41,6 +42,7 @@ import type { Env } from './server/env'
 import { FEEDBACK_CRON, sweepFeedback } from './server/feedback'
 import { shown } from './server/kithAway'
 import { renamed } from './server/kithName'
+import { sweepLeaves } from './server/kithSeats'
 import {
   type AdoptInput,
   adopt,
@@ -53,6 +55,7 @@ import {
   seated,
   siteAccount
 } from './server/kithSite'
+import { unseat } from './server/kithUnseat'
 import { linked, stopped } from './server/stop'
 import { backUpTables } from './server/table/backup'
 import { dumpTable, tableRooms } from './server/table/rooms'
@@ -109,6 +112,16 @@ export class KithSite
   seat(input: SeatInput): Promise<KithSiteAnswer> {
     return kithSiteAnswer(this.ctx.props, 'seat', () =>
       seat(d1Sql(this.env.SHARED), tableRooms, input)
+    )
+  }
+
+  /**
+   * Take a player who left the Kith table, or was taken off it, off the table
+   * here linked to it. Answered as `provision` is, with nothing more to say.
+   */
+  unseat(input: UnseatInput): Promise<Answer<object>> {
+    return kithSiteAnswer(this.ctx.props, 'unseat', () =>
+      unseat(d1Sql(this.env.SHARED), tableRooms, input)
     )
   }
 
@@ -233,10 +246,15 @@ export default {
 
   /**
    * The Cron Triggers (`wrangler.jsonc`'s `triggers`): hourly, waiting feedback
-   * filed as GitHub issues (`server/feedback.ts`); nightly, every table's room into R2.
+   * filed as GitHub issues (`server/feedback.ts`), and leavings Kith.town has not
+   * heard yet told again (`server/kithSeats.ts`); nightly, every table's room into R2.
    */
   async scheduled(controller: ScheduledController, env: Env): Promise<void> {
     if (controller.cron === FEEDBACK_CRON) {
+      // First, and on its own: neither job waits on the other's trouble.
+      await sweepLeaves(d1Sql(env.SHARED), env.KITH).catch(error =>
+        console.error('[tables] leavings not told to Kith.town', error)
+      )
       const result = await sweepFeedback(
         env.SHARED,
         env.GITHUB_FEEDBACK_TOKEN,

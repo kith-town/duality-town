@@ -31,12 +31,14 @@ export type TablesState = {
   tables: TableInfo[]
   /** The GM's own campaigns hidden with their Kith.town campaign (`src/server/kithAway.ts`). */
   away: string[]
+  /** Every campaign with a place for this account, hidden ones too, once the site has said; else null. */
+  places: ReadonlySet<string> | null
   error: string | null
 }
 
 const API = '/api/tables/'
 
-let state: TablesState = { loaded: false, tables: [], away: keptAway(), error: null }
+let state: TablesState = { loaded: false, tables: [], away: keptAway(), places: null, error: null }
 const listeners = new Set<() => void>()
 function set(next: Partial<TablesState>) {
   state = { ...state, ...next }
@@ -56,7 +58,7 @@ function start() {
     else if (status === 'signedOut') {
       forgetSections()
       // Hidden campaigns stay so: a session that lapsed leaves the browser its copies.
-      set({ loaded: true, tables: [], error: null })
+      set({ loaded: true, tables: [], places: null, error: null })
     }
   }
   subscribeSession(onSession)
@@ -113,21 +115,37 @@ async function call(path: string, init: RequestInit = {}): Promise<Response> {
 
 export async function refreshTables(): Promise<void> {
   try {
-    const { tables, away = [] } = (await (await call('')).json()) as {
+    const {
+      tables,
+      away = [],
+      awaySeats
+    } = (await (await call('')).json()) as {
       tables: TableInfo[]
       away?: string[]
+      awaySeats?: string[]
     }
     keepSections(tables, true)
     keepAway(away)
-    set({ loaded: true, tables, away, error: null })
+    // An answer from before it named the hidden ones can't tell left from hidden.
+    const places = awaySeats ? new Set([...tables.map(t => t.id), ...awaySeats]) : null
+    set({ loaded: true, tables, away, places, error: null })
   } catch (e) {
     set({ loaded: true, error: (e as Error).message })
   }
 }
 
+/** Whether this account has no place in campaign `id`, asked just now; false when the site couldn't say. */
+export async function hasLeft(id: string): Promise<boolean> {
+  await refreshTables()
+  return state.error === null && state.places !== null && !state.places.has(id)
+}
+
 function upsert(t: TableInfo) {
   keepSections([t])
-  set({ tables: [...state.tables.filter(x => x.id !== t.id), t] })
+  set({
+    tables: [...state.tables.filter(x => x.id !== t.id), t],
+    places: state.places && new Set([...state.places, t.id])
+  })
 }
 
 /** Open (or open again) the campaign's table, starting from its Fear and countdowns. */

@@ -30,9 +30,10 @@ import { toRoom } from 'kithtown/kith/worker/rooms'
 import { readClientMessage } from '../table/protocol'
 import { type Identity, json, sameOrigin } from './auth/index'
 import type { Sql } from './db'
-import { handleKith, seatOnKith, setUpOnKith } from './kith'
+import { handleKith, setUpOnKith } from './kith'
 import { isAway, notAway, tellKithGone } from './kithAway'
 import { kept, tellNames } from './kithName'
+import { leaveSeat, seatOnKith, tellLeft } from './kithSeats'
 import { handleStop } from './stop'
 import type { TableRoomApi } from './table/room'
 
@@ -163,12 +164,9 @@ export async function handleTables(
       // The Campaigns app closes a table only as its campaign is deleted.
       await after(tellKithGone(kith, sql, me, kithIdOf(row)), waitUntil)
     } else {
-      await sql.run(
-        'delete from table_seats where table_id = ? and account_id = ?',
-        id,
-        me.accountId
-      )
-      await rooms(id).unseat(me.accountId)
+      const seat = { tableId: id, accountId: me.accountId }
+      await leaveSeat(sql, rooms, seat, row.kith_campaign_id, { removed: false, now })
+      await after(tellLeft(kith, sql, seat), waitUntil)
     }
     return new Response(null, { status: 204, headers: noStore })
   }
@@ -220,13 +218,15 @@ export async function handleTables(
       now,
       accountId
     )
-    await sql.run('delete from table_seats where table_id = ? and account_id = ?', id, accountId)
-    await rooms(id).unseat(accountId)
+    const seat = { tableId: id, accountId }
+    await leaveSeat(sql, rooms, seat, row.kith_campaign_id, { removed: true, now })
+    await after(tellLeft(kith, sql, seat), waitUntil)
     return new Response(null, { status: 204, headers: noStore })
   }
   return null
 }
 
+/** What Kith.town has not heard of a leaving (`seat_leaves`) outlives the table. */
 async function closeTable(sql: Sql, rooms: TableRooms, id: string): Promise<void> {
   await sql.run('delete from table_seats where table_id = ?', id)
   await sql.run('delete from seat_removals where table_id = ?', id)
@@ -291,7 +291,16 @@ async function list(sql: Sql, me: string): Promise<Response> {
     `select t.campaign_id from live_tables t where t.owner_id = ? and not ${notAway('t')}`,
     me
   )
-  return json({ tables: rows.map(r => info(r, me)), away: away.map(r => r.campaign_id) })
+  const awaySeats = await sql.all<{ id: string }>(
+    `select t.id from live_tables t join table_seats s on s.table_id = t.id
+     where s.account_id = ? and not ${notAway('t')}`,
+    me
+  )
+  return json({
+    tables: rows.map(r => info(r, me)),
+    away: away.map(r => r.campaign_id),
+    awaySeats: awaySeats.map(r => r.id)
+  })
 }
 
 /** Work that outlives the answer where the request can keep it alive. */
@@ -449,23 +458,26 @@ async function join(
     )
     if ((count?.n ?? 0) >= MAX_SEATS)
       return json({ errorMessage: `A campaign seats ${MAX_SEATS} players at most` }, 409)
-    await sql.run(
-      'insert into table_seats (table_id, account_id, joined_at) values (?, ?, ?)',
-      row.id,
-      me.accountId,
-      now
-    )
   }
-  // Back by the GM's own link: a removal here no longer stands.
+  // Seated already too: they are back from now, whatever Kith.town has yet to say of before.
   await sql.run(
-    'delete from seat_removals where table_id = ? and account_id = ?',
+    `insert into table_seats (table_id, account_id, joined_at, invited_at) values (?1, ?2, ?3, ?4)
+     on conflict (table_id, account_id) do update
+       set joined_at = excluded.joined_at, invited_at = excluded.invited_at`,
     row.id,
-    me.accountId
+    me.accountId,
+    now,
+    // Only for a Kith table it is on by now: one it is linked to later was never what they followed.
+    row.kith_campaign_id === null ? null : now
   )
+  // Back by the GM's own link: neither a removal here nor their own leaving stands any more,
+  // nor what Kith.town answered about an earlier seat.
+  for (const gone of ['seat_removals', 'seat_leaves', 'kith_seat_asks'])
+    await sql.run(`delete from ${gone} where table_id = ? and account_id = ?`, row.id, me.accountId)
   await rooms(row.id).seat({ accountId: me.accountId, name: nameOf(me) })
-  // A new player only, after the answer where the request can keep it alive (Kith calls back
-  // here to check the seat). Somebody seated already, opening the link again, sends nothing.
-  if (!seated) await after(seatOnKith(kith, sql, me, row), waitUntil)
+  // After the answer where the request can keep it alive (Kith calls back here to check the
+  // seat). Somebody seated here already too: following the link again has them back on Kith.town.
+  await after(seatOnKith(kith, sql, me, row), waitUntil)
   return json(info(row, me.accountId))
 }
 

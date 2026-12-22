@@ -3,11 +3,11 @@
  * who is in none: the way to play this one there, from where it was made.
  */
 import { Button } from 'kithtown/ui/react/button'
-import { useSyncExternalStore } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import { sessionState, subscribeSession } from '../lib/auth/session'
-import { forTable, SeatSync, useKithSeat } from '../table/seat'
+import { forTable, SeatSync, stamp, useKithSeat } from '../table/seat'
 import { sendTo, useTablesLive } from '../table/socket'
-import { useTables } from '../table/tables'
+import { hasLeft, useTables } from '../table/tables'
 import type { Character } from './character'
 
 /** Whether the campaign the sheet carries is still one of its player's; true until the list has answered. */
@@ -15,6 +15,24 @@ export function useCarried(c: Character): boolean {
   const { loaded, tables } = useTables()
   const at = c.campaign?.table
   return !!at && (!loaded || tables.some(t => t.id === at))
+}
+
+/** A campaign its player is no longer in, left on Kith.town or by its GM's hand: its rules come off the sheet. */
+export function useCampaignLeft(c: Character): void {
+  const { places } = useTables()
+  const at = c.campaign?.table
+  const missing = !!at && places !== null && !places.has(at)
+  useEffect(() => {
+    if (!missing) return
+    let here = true
+    // Asked again first: it may be one joined in another tab since the list was read.
+    void hasLeft(at).then(left => {
+      if (left && here) stamp(c.id, null)
+    })
+    return () => {
+      here = false
+    }
+  }, [at, missing, c.id])
 }
 
 export function SeatWaiting({ c }: { c: Character }) {

@@ -47,12 +47,12 @@ import {
   siteGateway,
   syncKithSeat
 } from 'kithtown/kith/worker'
-import { isDiscordId } from 'kithtown/worker/auth'
 import { type Identity, json } from './auth/index'
 import type { Sql } from './db'
 import { notAway, tellKithGone } from './kithAway'
 import { tellNames } from './kithName'
-import { keepSeatAnswer, tableFor } from './kithTable'
+import { invitedHere, seatOnKith } from './kithSeats'
+import { inviteSeenTo, kithKnows } from './kithTable'
 
 /** What linking, or answering, refuses with. */
 export const KITH_REFUSALS = {
@@ -179,20 +179,6 @@ const BUSY = new Set([408, 429])
  * never waits on Kith; tried twice, and skipped once the table is gone, linked,
  * unlinked by hand or taken off. Never throws.
  */
-/**
- * Whether Kith names this person so: a Discord id, or `account:<id>` of an
- * account here tied to Kith's account `<id>`. Never this site's own account ids.
- */
-export async function kithKnows(sql: Sql, person: string): Promise<boolean> {
-  if (isDiscordId(person)) return true
-  if (!person.startsWith('account:')) return false
-  const tied = await sql.first<{ tied: number }>(
-    'select 1 as tied from accounts where central_id = ?',
-    `kith:${person.slice('account:'.length)}`
-  )
-  return tied !== null
-}
-
 export async function setUpOnKith(
   sql: Sql,
   kith: KithBinding | undefined,
@@ -305,9 +291,15 @@ const shown = (got: ManagedTable | ManagedTableMissing): ManagedTable | null =>
 
 /**
  * What the page is told: the table, or why there is none (`KithWhy`), for the kit's card
- * to say. A table that Kith.town was never to be asked for has nothing to say.
+ * to say. A table that Kith.town was never to be asked for has nothing to say. `says` is
+ * Kith.town's own words for refusing this player a seat.
  */
-async function answer(sql: Sql, row: KithRow, got: ManagedTable | ManagedTableMissing) {
+async function answer(
+  sql: Sql,
+  row: KithRow,
+  got: ManagedTable | ManagedTableMissing,
+  me: Identity
+) {
   if (typeof got !== 'string') return { table: got }
   if (await offKith(sql, row)) return { table: null, off: true }
   const why: KithWhy | undefined =
@@ -318,7 +310,15 @@ async function answer(sql: Sql, row: KithRow, got: ManagedTable | ManagedTableMi
       : row.kith_asked_id === ''
         ? undefined
         : 'setup'
-  return { table: null, ...(why && { why }) }
+  if (why !== 'unseated') return { table: null, ...(why && { why }) }
+  const kept = await sql.first<{ refusal: string | null }>(
+    `select refusal from kith_seat_asks
+     where table_id = ? and account_id = ? and kith_campaign_id = ?`,
+    row.id,
+    me.accountId,
+    row.kith_campaign_id
+  )
+  return { table: null, why, ...(kept?.refusal && { says: kept.refusal }) }
 }
 
 /**
@@ -338,18 +338,21 @@ export async function handleKith(
   if (!rights.isGm && !rights.seated) return json({ errorMessage: 'No such campaign' }, 404)
 
   if (sub === undefined && method === 'GET') {
+    const asked = Date.now()
     let got = await read(row, me, kith)
     // A player seated here whom Kith.town won't show the table to yet (they joined before a
     // seat here was a seat there, or that seat missed), when Kith answered "no such table"
     // rather than not at all: seated there now, so the section shows for every player as
-    // for the GM, then read again. Kith seats nobody its GM took off the table.
-    if (
-      !rights.isGm &&
-      got === 'refused' &&
-      (await seatOnKith(kith, sql, me, row, { unasked: true }))
-    )
+    // for the GM, then read again. Kith seats nobody who left the table or whom its GM
+    // took off it.
+    // One whose invite here Kith never answered is asked for though the table shows.
+    const unseated =
+      got === 'refused' ||
+      (typeof got !== 'string' && !got.member && (await invitedHere(sql, row.id, me.accountId)))
+    if (!rights.isGm && unseated && (await seatOnKith(kith, sql, me, row)))
       got = await read(row, me, kith)
     const table = shown(got)
+    if (!rights.isGm && table?.member) await inviteSeenTo(sql, row.id, me.accountId, asked)
     if (rights.isGm) await bindKithChannel(sql, row, table)
     // Hidden by its GM: nobody's page shows it, but it was still read, so its channel stays
     // bound and a player's missing seat is mended.
@@ -359,7 +362,7 @@ export async function handleKith(
         hidden: true,
         stop: table !== null && (table.member || table.runs)
       })
-    return json(await answer(sql, row, got))
+    return json(await answer(sql, row, got, me))
   }
 
   if (sub === undefined && method === 'PUT') {
@@ -430,7 +433,7 @@ export async function handleKith(
         hidden: true,
         stop: table !== null && (table.member || table.runs)
       })
-    return json(await answer(sql, row, got))
+    return json(await answer(sql, row, got, me))
   }
 
   if (sub === 'answer' && method === 'PUT') {
@@ -479,67 +482,4 @@ export async function handleKith(
   }
 
   return null
-}
-
-/**
- * Kith's own no to a seat (`PUT /campaigns/{id}/seat`): ended, full or removed. A 404 is not
- * kept: Kith answers it too when it could not check the seat with this site. */
-function seatRefused(error: unknown): boolean {
-  if (!(error instanceof KithError)) return false
-  return error.status === 409
-}
-
-/**
- * A player who joined by the GM's link here takes their seat at the linked
- * Kith table too (ADR-006); whether Kith seated them. Best effort: Kith slow,
- * down or refusing never undoes the seat here, and a player with no Discord
- * is not sent. Only from the table Kith reads (`KithSite.seated` answers for
- * it), since Kith checks the seat there before it seats them. Kith's answer,
- * yes or a refusal, is kept (`kith_seat_asks`); with `unasked`, only where none
- * is kept for that Kith table, so opening the table never puts back a player
- * who left it on Kith.town, nor asks again for one Kith refused. Kith away,
- * busy or misconfigured keeps nothing: asked again.
- */
-export async function seatOnKith(
-  kith: KithBinding | undefined,
-  sql: Sql,
-  me: Identity,
-  row: KithRow,
-  { unasked = false }: { unasked?: boolean } = {}
-): Promise<boolean> {
-  const kithCampaignId = row.kith_campaign_id
-  if (!kith || !kithCampaignId) return false
-  if (!(await kithKnows(sql, me.discordId).catch(() => false))) return false
-  const keep = () => keepSeatAnswer(sql, row.id, me.accountId, kithCampaignId)
-  try {
-    if ((await tableFor(sql, kithCampaignId))?.id !== row.id) return false
-    // A join asks afresh: an answer kept from an earlier seat no longer stands.
-    if (!unasked)
-      await sql.run(
-        'delete from kith_seat_asks where table_id = ? and account_id = ?',
-        row.id,
-        me.accountId
-      )
-    else if (
-      (await sql.first(
-        'select 1 from kith_seat_asks where table_id = ? and account_id = ? and kith_campaign_id = ?',
-        row.id,
-        me.accountId,
-        kithCampaignId
-      )) !== null
-    )
-      return false
-    try {
-      await siteGateway(kith, me.discordId).seat(kithCampaignId)
-    } catch (error) {
-      // Kith's own no (ended, full, removed) stands.
-      if (seatRefused(error)) await keep()
-      throw error
-    }
-    await keep()
-    return true
-  } catch (error) {
-    console.warn('[tables] Kith seat failed', kithCampaignId, error)
-    return false
-  }
 }

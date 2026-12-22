@@ -3,6 +3,7 @@
  * it, `KithSite.seated` reads it, and an invite here seats on Kith only from it.
  */
 
+import { isDiscordId } from 'kithtown/worker/auth'
 import type { Sql } from './db'
 
 export type KithLinkedTable = {
@@ -41,21 +42,57 @@ export async function tableFor(
   return [...rows].reverse().find(r => r.gm !== null && r.gm === owner) ?? null
 }
 
-/** Kith's answer to a seat at `kithCampaignId`, kept (`kith_seat_asks`): seated, or refused. */
-export function keepSeatAnswer(
+/**
+ * Kith's answer to a seat at `kithCampaignId`, kept (`kith_seat_asks`): seated, or
+ * its words for refusing. Seated, an invite followed here is seen to.
+ */
+export async function keepSeatAnswer(
   sql: Sql,
   tableId: string,
   accountId: string,
   kithCampaignId: string,
-  now = Date.now()
+  { asked, refusal = null }: { asked: number; refusal?: string | null }
 ): Promise<void> {
-  return sql.run(
-    `insert into kith_seat_asks (table_id, account_id, kith_campaign_id, answered_at)
-     values (?, ?, ?, ?)
-     on conflict (table_id, account_id, kith_campaign_id) do update set answered_at = excluded.answered_at`,
+  await sql.run(
+    `insert into kith_seat_asks (table_id, account_id, kith_campaign_id, answered_at, refusal)
+     values (?, ?, ?, ?, ?)
+     on conflict (table_id, account_id, kith_campaign_id) do update
+       set answered_at = excluded.answered_at, refusal = excluded.refusal`,
     tableId,
     accountId,
     kithCampaignId,
-    now
+    asked,
+    refusal
   )
+  if (refusal === null) await inviteSeenTo(sql, tableId, accountId, asked)
+}
+
+/** They are on the Kith table, as asked at `asked`: an invite followed here by then has done its work. */
+export function inviteSeenTo(
+  sql: Sql,
+  tableId: string,
+  accountId: string,
+  asked: number
+): Promise<void> {
+  return sql.run(
+    `update table_seats set invited_at = null
+     where table_id = ? and account_id = ? and invited_at <= ?`,
+    tableId,
+    accountId,
+    asked
+  )
+}
+
+/**
+ * Whether Kith names this person so: a Discord id, or `account:<id>` of an
+ * account here tied to Kith's account `<id>`. Never this site's own account ids.
+ */
+export async function kithKnows(sql: Sql, person: string): Promise<boolean> {
+  if (isDiscordId(person)) return true
+  if (!person.startsWith('account:')) return false
+  const tied = await sql.first<{ tied: number }>(
+    'select 1 as tied from accounts where central_id = ?',
+    `kith:${person.slice('account:'.length)}`
+  )
+  return tied !== null
 }

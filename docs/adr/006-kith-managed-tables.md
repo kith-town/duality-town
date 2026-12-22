@@ -92,3 +92,9 @@ its own seats.
   who never uses Kith manages everything here as before. The other way round, a player who joins
   by the GM's invite here is seated at the linked Kith table too (`client.seat`, best effort: Kith
   down or refusing never undoes the seat here; an account with no Discord is not sent).
+- **Leaving is said once (Dec 2026).** A player who leaves here, or whom its GM removes here, comes off
+  the Kith table and its other sites (`client.leave`, `src/server/kithSeats.ts`); what Kith has not
+  heard waits in `seat_leaves`, told again hourly, and Kith can't seat them back meanwhile unless they
+  followed an invite since. Leaving on Kith, or being taken off there, takes the seat here
+  (`KithSite.unseat`), but never one taken here since. Opening the page here never puts back a player
+  who left there; only an invite does.

@@ -48,6 +48,8 @@ type Side = {
   off?: true
   hidden?: true
   why?: CampaignCardWaiting
+  /** Kith.town's own words for refusing this player a seat there. */
+  says?: string
 }
 
 async function kithSide(id: string, path: string, init: RequestInit = {}): Promise<Side> {
@@ -62,6 +64,7 @@ async function kithSide(id: string, path: string, init: RequestInit = {}): Promi
     off?: boolean
     hidden?: boolean
     why?: CampaignCardWaiting
+    says?: string
     errorMessage?: string
   }
   if (!res.ok)
@@ -70,7 +73,8 @@ async function kithSide(id: string, path: string, init: RequestInit = {}): Promi
     table: said.table ?? null,
     ...(said.off === true ? { off: true as const } : {}),
     ...(said.hidden === true ? { hidden: true as const } : {}),
-    ...(said.why === undefined ? {} : { why: said.why })
+    ...(said.why === undefined ? {} : { why: said.why }),
+    ...(said.says === undefined ? {} : { says: said.says })
   }
 }
 
@@ -206,7 +210,7 @@ export function KithPanel({ id, linked = true }: { id: string; linked?: boolean 
     return hadSection(id) === false ? null : <KithWait folded={!linked || isFolded(id)} />
   if (!('table' in side)) return null
   if (side.table) return <KithCard id={id} table={side.table} onSide={setSide} />
-  return side.why ? <KithWhyNot why={side.why} /> : null
+  return side.why ? <KithWhyNot why={side.why} says={side.says} /> : null
 }
 
 /**
@@ -217,14 +221,22 @@ const NOT_THERE_YET =
   'This campaign isn’t on Kith.town, so its schedule and recaps don’t show here. A new campaign is added once it has a name and its GM has signed in at kith.town.'
 
 /** Kith.town won't show it: usually no seat there, but it may be gone from there too. */
+const STILL_WORKS = 'The campaign here still works.'
 const NOT_SHOWN = {
-  gm: 'Kith.town isn’t showing you this campaign as its GM, so its schedule and recaps don’t show here. The campaign here still works.',
-  player:
-    'Kith.town isn’t showing you this campaign, so you may not have a seat there. Ask your GM. The campaign here still works.'
+  gm: `Kith.town isn’t showing you this campaign as its GM, so its schedule and recaps don’t show here. ${STILL_WORKS}`,
+  player: `Kith.town isn’t showing you this campaign, so you may not have a seat there. Ask your GM. ${STILL_WORKS}`
 }
 
 /** The section with no campaign to show, and why. */
-function KithWhyNot({ why, gm = false }: { why: CampaignCardWaiting; gm?: boolean }) {
+function KithWhyNot({
+  why,
+  says,
+  gm = false
+}: {
+  why: CampaignCardWaiting
+  says?: string | undefined
+  gm?: boolean
+}) {
   useEffect(() => {
     void define()
   }, [])
@@ -234,7 +246,7 @@ function KithWhyNot({ why, gm = false }: { why: CampaignCardWaiting; gm?: boolea
         variant="member"
         waiting={why}
         pendingLabel={NOT_THERE_YET}
-        unseatedLabel={gm ? NOT_SHOWN.gm : NOT_SHOWN.player}
+        unseatedLabel={says ? `${says} ${STILL_WORKS}` : gm ? NOT_SHOWN.gm : NOT_SHOWN.player}
       />
       <ManagedBy target="_blank">Powered by Kith.town</ManagedBy>
     </section>

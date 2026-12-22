@@ -103,8 +103,9 @@ function world(answers: number[] = []) {
     const answer = (await (await tables(who, 'GET')).json()) as {
       tables: { id: string }[]
       away: string[]
+      awaySeats: string[]
     }
-    return { tables: answer.tables.map(t => t.id), away: answer.away }
+    return { tables: answer.tables.map(t => t.id), away: answer.away, awaySeats: answer.awaySeats }
   }
   const socket = async (who: Identity, id: string, through: TableRooms = rooms) =>
     (
@@ -142,9 +143,14 @@ describe('a campaign hidden on Kith.town', () => {
 
     expect(await list(GM)).toEqual({
       tables: ['tableother', 'tableplain'],
-      away: ['camp-tablehidden']
+      away: ['camp-tablehidden'],
+      awaySeats: []
     })
-    expect(await list(RAE)).toEqual({ tables: ['tableother', 'tableplain'], away: [] })
+    expect(await list(RAE)).toEqual({
+      tables: ['tableother', 'tableplain'],
+      away: [],
+      awaySeats: ['tablehidden']
+    })
     for (const who of [GM, RAE]) {
       expect(await socket(who, 'tablehidden')).toBe(403)
       expect(await socket(who, 'tableplain')).toBe(200)
