@@ -6,6 +6,9 @@ test('marking Hit Points shows a toast whose Undo takes the mark back', async ({
   await buildBard(page)
   await page.locator('.wz-top').getByRole('link', { name: /sheet/i }).click()
 
+  // Under `astro dev` its toolbar covers the foot of a phone, where the toast is.
+  await page.addStyleTag({ content: 'astro-dev-toolbar { display: none }' })
+
   const hp = page.locator('.vitals-row').getByRole('group', { name: /^Hit Points: / })
   await hp.getByRole('button', { name: 'Hit Points 2' }).click()
   await expect(hp).toHaveAccessibleName(/^Hit Points: 2 of/)

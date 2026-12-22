@@ -56,42 +56,61 @@ export function BoostPicks({
       tone: 'hope'
     })
   }
+  const facets = (list: Boost[]) =>
+    list.flatMap(b => {
+      const now = pickedOf(b, picked)
+      const steps = b.all ? [b.most] : Array.from({ length: b.most }, (_, i) => i + 1)
+      return steps.map(n => (
+        <Facet
+          key={`${b.key}${n}`}
+          on={now === n}
+          title={b.title}
+          onClick={() => set({ ...picked, [b.key]: now === n ? 0 : n })}
+        >
+          {b.name} {b.proficiency ? '' : `${n > 1 ? n : ''}d${b.sides}`}
+          {b.who ? <small> {b.who}</small> : null}
+        </Facet>
+      ))
+    })
+  const held = boosts.filter(b => !b.free)
+  const free = boosts.filter(b => b.free)
   return (
-    <Opts
-      legend={
-        <>
-          Dice you hold <small>spent as you roll</small>
-        </>
-      }
-    >
-      {boosts.flatMap(b => {
-        const now = pickedOf(b, picked)
-        const steps = b.all ? [b.most] : Array.from({ length: b.most }, (_, i) => i + 1)
-        return steps.map(n => (
-          <Facet
-            key={`${b.key}${n}`}
-            on={now === n}
-            title={b.title}
-            onClick={() => set({ ...picked, [b.key]: now === n ? 0 : n })}
-          >
-            {b.name} {b.proficiency ? '' : `${n > 1 ? n : ''}d${b.sides}`}
-            {b.who ? <small> {b.who}</small> : null}
-          </Facet>
-        ))
-      })}
-      {rally && clear && clear.c.play.stress > 0 && (
-        <Button native size="sm">
-          <button
-            type="button"
-            className="mini"
-            title="Roll the Rally Die and clear that many Stress, in place of adding it to a roll"
-            onClick={() => clearStress(rally, clear)}
-          >
-            Clear Stress with it instead
-          </button>
-        </Button>
+    <>
+      {free.length > 0 && (
+        <Opts
+          legend={
+            <>
+              Add to damage <small>if it applies</small>
+            </>
+          }
+        >
+          {facets(free)}
+        </Opts>
       )}
-    </Opts>
+      {held.length > 0 && (
+        <Opts
+          legend={
+            <>
+              Dice you hold <small>spent as you roll</small>
+            </>
+          }
+        >
+          {facets(held)}
+          {rally && clear && clear.c.play.stress > 0 && (
+            <Button native size="sm">
+              <button
+                type="button"
+                className="mini"
+                title="Roll the Rally Die and clear that many Stress, in place of adding it to a roll"
+                onClick={() => clearStress(rally, clear)}
+              >
+                Clear Stress with it instead
+              </button>
+            </Button>
+          )}
+        </Opts>
+      )}
+    </>
   )
 }
 
@@ -154,6 +173,51 @@ export function InsteadOfHope({
           </button>
         </Button>
       ))}
+    </>
+  )
+}
+
+/** Strange Patterns came up: a Hope or a Stress cleared, once for the roll (SRD p.30). */
+export function LuckyNumber({
+  c,
+  d,
+  number,
+  mark,
+  took
+}: {
+  c: Character
+  d: Derived
+  number: number
+  mark: PlayFn
+  took: () => void
+}) {
+  const take = (patch: Parameters<PlayFn>[0]) => {
+    mark(patch, `Strange Patterns: a ${number}`)
+    took()
+  }
+  return (
+    <>
+      <Button native variant="quiet">
+        <button
+          type="button"
+          className="btn ghost"
+          title={`Strange Patterns: a die shows your number, ${number}`}
+          disabled={c.play.hope >= d.hopeMax}
+          onClick={() => take({ hope: c.play.hope + 1 })}
+        >
+          Your number, {number}: gain a Hope
+        </button>
+      </Button>
+      <Button native variant="quiet">
+        <button
+          type="button"
+          className="btn ghost"
+          disabled={!c.play.stress}
+          onClick={() => take({ stress: c.play.stress - 1 })}
+        >
+          or clear a Stress
+        </button>
+      </Button>
     </>
   )
 }

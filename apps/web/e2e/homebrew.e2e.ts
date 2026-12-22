@@ -49,7 +49,9 @@ test('a homebrew weapon is added and chosen, rolled from the sheet, and deleted'
 
   await page.goto('/build/c/e2e-own/')
   await expect(page.getByRole('button', { name: 'Roll Storm Saber attack' })).toBeVisible()
-  await expect(page.locator('#pane-gear a[href*="own:"]')).toHaveCount(0)
+  await expect(
+    page.locator('#pane-gear a[href*="own:"], .grp-weapons a[href*="own:"]')
+  ).toHaveCount(0)
 
   await page.goto('/build/c/e2e-own/build/primary/')
   await page.getByRole('button', { name: 'Delete Storm Saber' }).click()

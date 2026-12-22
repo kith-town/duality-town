@@ -74,9 +74,9 @@ describe('stances', () => {
 
   test('Aggressive rolls one more die and drops the lowest; Exacting turns a 1 up', () => {
     for (let i = 0; i < 40; i++) {
-      const r = rollDamage('2d8+3', false, { extra: true })
+      const r = rollDamage('2d8+3', false, { extra: 1 })
       expect(r?.rolled).toHaveLength(2)
-      expect(r?.dropped?.value).toBeLessThanOrEqual(
+      expect(r?.dropped?.[0]?.value).toBeLessThanOrEqual(
         Math.min(...(r?.rolled ?? []).map(x => x.value))
       )
       expect(rollDamage('4d4', false, { ones: true })?.rolled.some(x => x.value === 1)).toBe(false)

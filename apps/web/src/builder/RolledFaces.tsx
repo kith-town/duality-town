@@ -17,7 +17,7 @@ export const dualityDetail = (r: Duality, advantage: Advantage) =>
 export const damageDetail = (d: Damage) =>
   [
     d.rolled.map(x => `d${x.sides}: ${x.value}`).join(', '),
-    ...(d.dropped ? [`dropped d${d.dropped.sides}: ${d.dropped.value}`] : []),
+    ...(d.dropped ?? []).map(x => `dropped d${x.sides}: ${x.value}`),
     ...(d.flat ? [signed(d.flat)] : []),
     ...(d.critical ? [`+${d.critical} critical`] : [])
   ].join(' · ')

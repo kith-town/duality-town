@@ -10,6 +10,7 @@
  */
 import { type StreamCharacter, streamCharacter, vellumUrl } from 'kithtown'
 import { type Character, derive } from './character'
+import { conditionsOf } from './classPools'
 
 /**
  * Whether the sheet offers Show on stream. Off while links to Vellum are
@@ -22,8 +23,6 @@ export function toStream(c: Character): StreamCharacter {
   const d = derive(c)
   const hpSlots = d.hp?.value ?? 0
   const stressSlots = d.stress.value
-  // The last Stress makes you Vulnerable until one is cleared (SRD p.40), as the sheet shows.
-  const stressFull = stressSlots > 0 && c.play.stress >= stressSlots
   return streamCharacter({
     name: c.name,
     class: d.cls?.name ?? '',
@@ -36,7 +35,7 @@ export function toStream(c: Character): StreamCharacter {
     stress: { marked: c.play.stress, slots: stressSlots },
     armor: { marked: c.play.armor, slots: d.armorScore.value },
     thresholds: { major: d.major.value, severe: d.severe.value },
-    conditions: stressFull ? [...c.play.conditions, 'Vulnerable'] : c.play.conditions
+    conditions: conditionsOf(c, d)
   })
 }
 

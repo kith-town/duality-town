@@ -38,7 +38,7 @@ function throwDice(
       : `${r.total}${type ? ` ${type}` : ''}`
   const detail = [
     r.rolled.map(x => `d${x.sides}: ${x.value}`).join(', '),
-    ...(r.dropped ? [`dropped d${r.dropped.sides}: ${r.dropped.value}`] : []),
+    ...(r.dropped ?? []).map(x => `dropped d${x.sides}: ${x.value}`),
     ...(r.flat ? [`+${r.flat}`] : []),
     ...(r.critical ? [`+${r.critical} critical`] : [])
   ].join(' · ')

@@ -9,7 +9,7 @@
  */
 
 import { Button } from 'kithtown/ui/react/button'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   BoostPicks,
   ComboStrike,
@@ -17,23 +17,27 @@ import {
   extraText,
   fits,
   InsteadOfHope,
+  LuckyNumber,
   StandingLines,
   useSwap
 } from './ClassDice'
 import { oneMoreDie, plusDamage } from './cardDice'
-import type { Character, Derived, Trait } from './character'
+import { type Character, type Derived, TRAITS, type Trait } from './character'
 import {
   type Boost,
   boostsFor,
   favorOf,
   focusOf,
   netAdvantage,
+  patternHit,
   payAll,
+  raiseUnstoppable,
   spendFavor,
   standingDice,
   starved,
   surgeOf,
-  switchForm
+  switchForm,
+  unstoppableOf
 } from './classPools'
 import { helpersFor } from './helpers'
 import { CardDiceRolls, OtherDice } from './LooseDice'
@@ -56,6 +60,8 @@ import type { PlayFn } from './Sheet'
 import { hopeCost, type Settled, settleRoll } from './settleRoll'
 import { oneMoreProficiency, stanceAttack, stanceStyle } from './stances'
 import { addFlat, signed } from './stats'
+import { ExperiencePicks, RollWith, TraitPick } from './TrayChoices'
+import { useTrayFocus } from './trayFocus'
 import { Facet, NumberLine, Opts } from './trayParts'
 
 export function DiceTray({
@@ -109,6 +115,11 @@ export function DiceTray({
   } | null>(null)
   /** Whether the last roll's Hope can be swapped for something else. */
   const swap = useSwap(depth)
+  /** Whether Strange Patterns' gift from the last roll is still to take, and the number it was. */
+  const lucky = useSwap(depth)
+  const [number, setNumber] = useState<number | null>(null)
+  /** Whether the damage just rolled can still turn the Unstoppable Die up. */
+  const [turned, setTurned] = useState(true)
   /** A weapon that deals either type, used for magic damage. */
   const [asMagic, setAsMagic] = useState(false)
   const [damage, setDamage] = useState<(Damage & { type?: string }) | null>(null)
@@ -119,7 +130,6 @@ export function DiceTray({
   const [asks, setAsks] = useState(0)
   /** The stance's damage bonus the ask came with: a shift since then changes it. */
   const [came, setCame] = useState(0)
-  const go = useRef<HTMLButtonElement>(null)
 
   /** What a roll pays for is chosen again for each roll: nothing carries over unpaid. */
   const clearPaid = () => {
@@ -148,19 +158,22 @@ export function DiceTray({
     setMore(0)
     setAsMagic(false)
     setFeeding(ask.fed ?? false)
+    setTurned(true)
     setAdvantage(null)
     setReaction(ask.reaction ?? false)
     setOther(0)
     setRolled(null)
     setDamage(null)
-    go.current?.focus()
   }, [ask])
+
+  const { tray, go } = useTrayFocus(open, asks, rolled, damage)
 
   const close = () => {
     setOpen(false)
     setAsk(null)
     setRolled(null)
     setReaction(false)
+    setTrait(null)
     clearPaid()
   }
 
@@ -209,7 +222,9 @@ export function DiceTray({
   const traits = (current.traits ?? [])
     .map(t => ({ t, value: d.traits[t]?.value ?? 0 }))
     .sort((a, b) => b.value - a.value)
-  const using = traits.find(x => x.t === trait) ?? traits[0]
+  /** A roll opened from no trait or weapon: the player picks one, or says it has none. */
+  const anyTrait = ask ? [] : TRAITS.map(t => ({ t, value: d.traits[t]?.value ?? 0 }))
+  const using = [...traits, ...anyTrait].find(x => x.t === trait) ?? traits[0]
   const modifier =
     (using?.value ?? 0) +
     [...current.parts, ...steady].reduce((n, p) => n + p.value, 0) +
@@ -220,13 +235,17 @@ export function DiceTray({
   const magic = asMagic && current.damage?.magic
   /** Honed: a Focus paid before the attack roll, or with the damage alone. */
   const honed = rolled ? rolled.honed : !!spend.honed && onDamage.some(b => b.proficiency)
-  const shifted = ask ? (d.stance?.damage ?? 0) - came : 0
+  const die = unstoppableOf(c, d)
+  const unstoppable = deals ? (die?.held ?? 0) : 0
+  const shifted = (ask ? (d.stance?.damage ?? 0) - came : 0) + unstoppable
   const baseDice = addFlat(magic || (current.damage?.notation ?? ''), more + shifted)
   const damageDice = honed ? oneMoreProficiency(baseDice, d.proficiency) : baseDice
   const damageType = current.damage?.magic ? (magic ? 'mag' : 'phy') : current.damage?.type
 
   /** A stance changes an attack's damage, not a reaction's. */
   const style = (rolled ? rolled.reaction : reaction) ? undefined : stanceStyle(d)
+  /** And the weapon's own: Powerful and Massive. */
+  const attackStyle = current.damage?.extra ? { ...style, extra: (style?.extra ?? 0) + 1 } : style
 
   const surge = reaction ? 0 : surgeOf(c, d)
   const broke = !!current.focus && (focusOf(c, d)?.held ?? 0) < (honed ? 2 : 1)
@@ -246,10 +265,15 @@ export function DiceTray({
     spentOn(onRoll)
     setRolled({ roll: r, advantage: edge, settled, reaction, honed })
     swap.offer(r.outcome !== 'fear' && !reaction)
+    const pattern = patternHit(c, d, r)
+    setNumber(pattern)
+    lucky.offer(pattern !== null)
+    setTurned(true)
     setDamage(null)
+    const label = !ask && using ? cap(using.t) : current.label
     say(
       {
-        label: team ? `${current.label} (Tag Team)` : current.label,
+        label: team ? `${label} (Tag Team)` : label,
         result: headline(r),
         detail: dualityDetail(r, edge),
         tone: r.outcome
@@ -262,7 +286,7 @@ export function DiceTray({
 
   const doDamage = () => {
     if (!current.damage) return
-    const own = rollDamage(damageDice, rolled?.roll.outcome === 'critical', style)
+    const own = rollDamage(damageDice, rolled?.roll.outcome === 'critical', attackStyle)
     if (!own) return
     // A critical adds the most the attack's own dice could show, not a bonus's.
     const extra = throwExtras(damageExtras, style)
@@ -277,6 +301,7 @@ export function DiceTray({
     if (Object.keys(paid).length) mark(paid, extra.lines.join(' · '))
     spentOn(onDamage)
     setDamage(dmg)
+    setTurned(false)
     setHits(n => n + 1)
     say({
       label: `${current.label.replace(/ attack$/, '')} damage`,
@@ -287,7 +312,20 @@ export function DiceTray({
   }
 
   const moreDamage = (
-    <NumberLine id="dice-more" label="Damage modifier" value={more} set={setMore} />
+    <>
+      {unstoppable > 0 && (
+        <li>
+          <span>Unstoppable Die, to damage</span>
+          <b>+{unstoppable}</b>
+        </li>
+      )}
+      {current.damage?.extra && (
+        <li>
+          <span>{current.damage.extra}: one more damage die, the lowest dropped</span>
+        </li>
+      )}
+      <NumberLine id="dice-more" label="Damage modifier" value={more} set={setMore} />
+    </>
   )
   const damageKind = current.damage?.magic && (
     <Opts legend="Damage type">
@@ -306,6 +344,22 @@ export function DiceTray({
       </b>{' '}
       damage <span>{damageDetail(damage)}</span>
     </p>
+  )
+  /** Unstoppable: damage that marks a Hit Point turns the die up (SRD p.19). */
+  const turnUp = !!die && unstoppable > 0 && !turned && (
+    <Button native variant="quiet">
+      <button
+        type="button"
+        className="btn ghost"
+        onClick={() => {
+          mark(raiseUnstoppable(c.play, die), 'It marked a Hit Point')
+          setTurned(true)
+        }}
+      >
+        It marked HP:{' '}
+        {die.held >= die.max ? 'Unstoppable ends' : `Unstoppable Die to ${die.held + 1}`}
+      </button>
+    </Button>
   )
   const favor = favorOf(c, d)
   const used = c.play.used ?? []
@@ -340,7 +394,10 @@ export function DiceTray({
         const extra = deals ? throwExtras(damageExtras, style) : null
         const patch = { ...paid, ...(deals ? payAll({ ...c.play, ...paid }, onDamage, spend) : {}) }
         if (Object.keys(patch).length) mark(patch, current.label)
-        if (deals) spentOn(onDamage)
+        if (deals) {
+          spentOn(onDamage)
+          setTurned(false)
+        }
         return extra
       }}
       extraText={extraText(damageExtras)}
@@ -359,7 +416,14 @@ export function DiceTray({
   if (!open) return null
 
   return (
-    <section className="dice" aria-label="Dice">
+    // biome-ignore lint/a11y/noNoninteractiveElementInteractions: Escape closes the tray from any control in it
+    <section
+      className="dice"
+      aria-label="Dice"
+      ref={tray}
+      tabIndex={-1}
+      onKeyDown={e => e.key === 'Escape' && close()}
+    >
       <header className="dice-head">
         <DieGlyph />
         <h2>{current.label}</h2>
@@ -374,11 +438,17 @@ export function DiceTray({
         <div className="dice-body">
           <BoostPicks boosts={onDamage} picked={spend} set={setSpend} />
           {cardRolls ?? told}
+          {turnUp && <div className="dice-actions">{turnUp}</div>}
           {combo}
         </div>
       ) : rolled ? (
         <div className="dice-body" aria-live="polite">
           <RolledFaces roll={rolled.roll} advantage={rolled.advantage} />
+          {rolled.roll.outcome !== 'critical' && (
+            <p className="dice-tell">
+              Tell your GM <b>{rolled.roll.total}</b>. It succeeds if it meets their Difficulty.
+            </p>
+          )}
           {rolled.settled.changes.length > 0 && (
             <ul className="dice-changes">
               {rolled.settled.changes.map(x => (
@@ -412,6 +482,10 @@ export function DiceTray({
             {swap.open && c.play.hope >= rolled.settled.hope && (
               <InsteadOfHope {...{ c, d, mark }} gained={rolled.settled.hope} took={swap.take} />
             )}
+            {lucky.open && number !== null && (
+              <LuckyNumber {...{ c, d, mark, number }} took={lucky.take} />
+            )}
+            {turnUp}
             <Button native variant="quiet">
               <button
                 type="button"
@@ -454,40 +528,14 @@ export function DiceTray({
             {current.damage && moreDamage}
           </ul>
           {damageKind}
-          {traits.length > 1 && (
-            <Opts legend={<>Trait</>}>
-              {traits.map(({ t, value }) => (
-                <Facet key={t} on={using?.t === t} onClick={() => setTrait(t)}>
-                  {cap(t)} {signed(value)}
-                </Facet>
-              ))}
-            </Opts>
-          )}
-          {offered.length > 0 && (
-            <Opts
-              legend={
-                <>
-                  Experiences <small>a Hope each, {c.play.hope} held</small>
-                </>
-              }
-            >
-              {offered.map(e => {
-                const on = exps.includes(e.index)
-                return (
-                  <Facet
-                    key={e.index}
-                    on={on}
-                    disabled={!on && cost >= c.play.hope}
-                    onClick={() =>
-                      setExps(on ? exps.filter(i => i !== e.index) : [...exps, e.index])
-                    }
-                  >
-                    {e.name} {signed(e.value)}
-                  </Facet>
-                )
-              })}
-            </Opts>
-          )}
+          <TraitPick any={anyTrait} some={traits} using={using?.t} trait={trait} set={setTrait} />
+          <ExperiencePicks
+            offered={offered}
+            picked={exps}
+            set={setExps}
+            hope={c.play.hope}
+            full={cost >= c.play.hope}
+          />
           <BoostPicks
             boosts={boosts.filter(b => onRoll.includes(b) || onDamage.includes(b))}
             picked={spend}
@@ -497,46 +545,19 @@ export function DiceTray({
           <PartyPicks
             {...{ c, d, allies, borrowed, borrow, setBorrow, partner, setPartner, cost, reaction }}
           />
-          <Opts legend={<>Roll with</>}>
-            {(['advantage', 'disadvantage'] as const).map(a => (
-              <Facet
-                key={a}
-                on={advantage === a || (hungry && a === 'disadvantage')}
-                disabled={hungry && a === 'disadvantage'}
-                onClick={() => setAdvantage(advantage === a ? null : a)}
-              >
-                {a === 'advantage' ? 'Advantage' : 'Disadvantage'}
-              </Facet>
-            ))}
-            <Facet
-              on={reaction}
-              title="A reaction roll gains no Hope and gives the GM no Fear"
-              onClick={() => {
-                // A Tag Team Roll is an action roll (SRD p.47).
-                setPartner(null)
-                setReaction(!reaction)
-              }}
-            >
-              Reaction roll
-            </Facet>
-            {d.transformation?.slug === 'vampire' && !reaction && c.play.feed > 0 && (
-              <Facet
-                on={fed}
-                title="Spend a Feed token before an action roll: your Fear Die is a d20"
-                onClick={() => setFeeding(!fed)}
-              >
-                Feed token: d20 Fear Die
-              </Facet>
-            )}
-            {hungry && (
-              <small className="hint">
-                No Feed tokens: disadvantage, which an advantage cancels.
-              </small>
-            )}
-          </Opts>
+          <RollWith
+            {...{ advantage, setAdvantage, hungry, reaction, fed }}
+            feeds={d.transformation?.slug === 'vampire' && !reaction && c.play.feed > 0}
+            setReaction={on => {
+              // A Tag Team Roll is an action roll (SRD p.47).
+              setPartner(null)
+              setReaction(on)
+            }}
+            setFed={setFeeding}
+          />
           {shownDamage}
           {combo}
-          <div className="dice-actions">
+          <div className="dice-actions dice-go">
             <Button native>
               <button
                 type="button"
@@ -557,6 +578,7 @@ export function DiceTray({
                 </button>
               </Button>
             )}
+            {turnUp}
           </div>
           {cardRolls}
           <OtherDice c={c} d={d} mark={mark} keep={say} told={told} />

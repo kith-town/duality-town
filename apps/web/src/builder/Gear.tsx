@@ -107,6 +107,10 @@ function ItemCard({
   )
 }
 
+/** Powerful and Massive: "roll an additional damage die and discard the lowest result". */
+const rollsExtra = (w: SheetWeapon) =>
+  /roll an additional damage die and discard the lowest/i.test(w.feature?.text ?? '')
+
 export function WeaponSlot({
   slot,
   w,
@@ -215,7 +219,8 @@ export function WeaponSlot({
                       notation: w.damage,
                       type: kind,
                       ...(w.range === 'Melee' ? { melee: true } : {}),
-                      ...(w.magic ? { magic: w.magic } : {})
+                      ...(w.magic ? { magic: w.magic } : {}),
+                      ...(rollsExtra(w) ? { extra: w.feature?.name } : {})
                     }
                   })
                 }

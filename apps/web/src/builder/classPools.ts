@@ -74,6 +74,8 @@ export type Boost = {
   attack?: boolean
   /** It adds a Proficiency to the attack rather than dice of its own: the Honed stance. */
   proficiency?: boolean
+  /** Costs nothing: the player says whether its condition holds. */
+  free?: boolean
   /** Whose they are, when not the character's own. */
   who?: string
   title: string
@@ -138,6 +140,24 @@ export function boostsFor(c: Character, d: Derived, allies: Ally[]): Boost[] {
       title: 'Against the marked adversary: roll every die on the card, then clear them',
       pay: play => setCount(play, `card:${sigil.slug}`, 0)
     })
+  // As many dice as the tier, on an attack's damage, while the condition holds (SRD p.22, p.9).
+  for (const [name, sides, title] of [
+    ['Sneak Attack', 6, 'While you are Cloaked, or an ally is in Melee range of your target'],
+    ['Marked for Death', 4, 'Against the target you have Marked for Death']
+  ] as const)
+    if (ownerOf(d, name))
+      out.push({
+        key: name,
+        name,
+        sides,
+        most: d.tier,
+        all: true,
+        free: true,
+        on: { damage: true },
+        attack: true,
+        title,
+        pay: () => ({})
+      })
   for (const r of ralliesFor(c, d, allies))
     out.push({
       key: `rally:${r.from}`,
@@ -245,6 +265,39 @@ export function afterAction(
   return { patch, lines }
 }
 
+/** The Unstoppable Die's face, added to damage (SRD p.19): 0 while it is off. */
+export function unstoppableOf(c: Sheet, d: Derived): Pool | null {
+  const key = ownerOf(d, 'Unstoppable')
+  const max = d.level >= 5 ? 6 : 4
+  return key ? { key, held: Math.min(max, count(c, key)), max } : null
+}
+
+/** What the Unstoppable Die keeps off a Guardian (SRD p.19). */
+const BARRED = ['Restrained', 'Vulnerable']
+
+/** Whether a condition can't be on this character now. */
+export const barredFrom = (c: Sheet, d: Derived, name: string) =>
+  BARRED.includes(name) && !!unstoppableOf(c, d)?.held
+
+/** The conditions in force: those marked, and Vulnerable while every Stress is (SRD p.40). */
+export function conditionsOf(c: Sheet, d: Derived): string[] {
+  const full = d.stress.value > 0 && c.play.stress >= d.stress.value
+  return [...new Set([...c.play.conditions, ...(full ? ['Vulnerable'] : [])])].filter(
+    name => !barredFrom(c, d, name)
+  )
+}
+
+/** After damage that marked a Hit Point: the die goes up one, and past its highest it ends. */
+export const raiseUnstoppable = (play: Play, die: Pool) =>
+  setCount(play, die.key, die.held >= die.max ? 0 : die.held + 1)
+
+/** A Wizard's Strange Patterns: the roll shows their number on a Duality Die, either one. */
+export function patternHit(c: Sheet, d: Derived, r: { hope: number; fear: number }) {
+  const key = ownerOf(d, 'Strange Patterns')
+  const number = key ? count(c, key, 1) : 0
+  return number > 0 && (r.hope === number || r.fear === number) ? number : null
+}
+
 /* ------------------------------------------- a Hope taken as something else ---- */
 
 /** What a roll with Hope may give in place of the Hope: a Favor, or a Slayer Die. */
@@ -291,7 +344,7 @@ export function rollPrayer(d: Derived, d4: () => number): number[] | null {
 
 /* ---------------------------------------------------- rests and sessions ---- */
 
-/** What a rest ends: the Wild Surge (marking a Stress), Wolf Form, Patron's Fury, a stance. */
+/** What a rest ends: the Wild Surge (marking a Stress), Wolf Form, Patron's Fury, Unstoppable, a stance. */
 export function endAtRest(c: Sheet, d: Derived): { patch: Partial<Play>; lines: string[] } {
   const lines: string[] = []
   let play = c.play
@@ -313,6 +366,12 @@ export function endAtRest(c: Sheet, d: Derived): { patch: Partial<Play>; lines: 
     if (!form?.on) continue
     add(setCount(play, form.key, 0))
     lines.push(`${name} ended`)
+  }
+  // The scene is over (SRD p.19).
+  const die = unstoppableOf(c, d)
+  if (die?.held) {
+    add(setCount(play, die.key, 0))
+    lines.push('Unstoppable ended')
   }
   if (d.stance) {
     add({ stance: null })

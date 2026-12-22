@@ -1,146 +1,21 @@
-/** The left column: the Hope feature, Experience, conditions and every feature card. */
+/** The left column: bonuses set by hand and every feature card. */
 import { Button } from 'kithtown/ui/react/button'
-import { ruleConditions } from '../campaigns/rulesets'
 import { BonusBox } from './BonusBox'
 import { classExtra } from './ClassFeatures'
-import { CONDITIONS, MAX_LOADOUT, TRAITS } from './character'
+import { MAX_LOADOUT } from './character'
 import type { Desk } from './desk'
-import { Calc, cap, Md, PlayCard } from './marks'
+import { cap } from './marks'
 import { AllyExperiences } from './PartyPane'
-import { Uses } from './Rest'
 import { Abilities, Answers } from './SheetCards'
-import { hopeGain } from './selfCare'
-import { signed } from './stats'
 import { href, updateCharacter } from './store'
 
 export function StateColumn({ desk }: { desk: Desk }) {
-  const { c, d, readOnly, party, play, quiet, roll, deal } = desk
-  const { uses, folded, fold } = deal
-  const stressFull = d.stress.value > 0 && c.play.stress >= d.stress.value
-  const hopeCost = Number(d.cls?.hopeFeature.text.match(/spend (\d+) Hope/i)?.[1] ?? 0)
-  const gain = d.cls ? hopeGain(d.cls.hopeFeature.text, c.play) : null
+  const { c, d, readOnly, party, quiet, deal } = desk
   const extra = (a: { name: string }) => classExtra(a.name, desk)
 
   return (
     <div className="scol scol-state">
       <fieldset className="ro-lock" disabled={readOnly}>
-        {d.cls && (
-          <PlayCard
-            color="var(--kind-hope)"
-            glyph="hope"
-            name={d.cls.hopeFeature.name}
-            type="Hope Feature"
-            badge={hopeCost > 0 ? `${hopeCost} Hope` : undefined}
-            badgeTitle="Hope this feature costs"
-            page={d.cls.source.page}
-            shut={folded('hope-feature')}
-            fold={() => fold('hope-feature')}
-            foot={
-              hopeCost > 0 ? (
-                <Button native size="sm">
-                  <button
-                    type="button"
-                    className="mini"
-                    disabled={c.play.hope < hopeCost}
-                    onClick={() =>
-                      play({ hope: c.play.hope - hopeCost, ...gain }, d.cls?.hopeFeature.name)
-                    }
-                  >
-                    Use
-                  </button>
-                </Button>
-              ) : undefined
-            }
-          >
-            <Md text={d.cls.hopeFeature.text} />
-            <Uses owner="hope-feature" text={d.cls.hopeFeature.text} {...uses} />
-          </PlayCard>
-        )}
-        <h2 className="pane-head sheet-banner">Experience</h2>
-        {d.experiences.length ? (
-          d.experiences.map(e => {
-            const boost = c.boostedExperience === e.index ? 1 : 0
-            return (
-              <PlayCard
-                key={e.index}
-                className="exp"
-                color="var(--kind-experience)"
-                glyph="experience"
-                name={e.name}
-                shut
-                badge={
-                  <Calc
-                    end
-                    total={signed(e.value)}
-                    lines={[
-                      '+2 Experience',
-                      ...(boost ? ['+1 Purposeful Design'] : []),
-                      ...(e.value - 2 - boost ? [`+${e.value - 2 - boost} advancements`] : [])
-                    ]}
-                  >
-                    {signed(e.value)}
-                  </Calc>
-                }
-                action={
-                  <Button native size="sm">
-                    <button
-                      type="button"
-                      className="mini pcard-use"
-                      disabled={c.play.hope < 1}
-                      title="Spend a Hope to add this Experience to a roll it fits"
-                      aria-label={`Use ${e.name}: spend a Hope`}
-                      onClick={() =>
-                        roll({ label: e.name, parts: [], traits: [...TRAITS], picked: [e.index] })
-                      }
-                    >
-                      Use
-                    </button>
-                  </Button>
-                }
-              />
-            )
-          })
-        ) : (
-          <p className="muted">None yet.</p>
-        )}
-        <div className="box vcard">
-          <div className="box-label">Conditions</div>
-          <div className="vcard-body">
-            <span className="conditions">
-              {[
-                ...CONDITIONS,
-                ...new Set([
-                  ...ruleConditions(c.campaign?.rules),
-                  ...c.play.conditions.filter(x => !(CONDITIONS as readonly string[]).includes(x))
-                ])
-              ].map(name => {
-                // The last Stress makes you Vulnerable until one is cleared (SRD p.40).
-                const forced = name === 'Vulnerable' && stressFull
-                const on = forced || c.play.conditions.includes(name)
-                return (
-                  <Button native key={name}>
-                    <button
-                      type="button"
-                      className="facet"
-                      aria-pressed={on}
-                      disabled={forced}
-                      title={forced ? 'Every Stress is marked: clear one to end this' : undefined}
-                      onClick={() =>
-                        play({
-                          conditions: on
-                            ? c.play.conditions.filter(x => x !== name)
-                            : [...c.play.conditions, name]
-                        })
-                      }
-                    >
-                      {name}
-                    </button>
-                  </Button>
-                )
-              })}
-            </span>
-          </div>
-        </div>
         <BonusBox desk={desk} />
         {d.cls && (
           <h2 className="pane-head sheet-banner">

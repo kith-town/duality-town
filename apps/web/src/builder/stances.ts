@@ -100,7 +100,7 @@ export const stanceAttack = ({ stance }: InStance): { label: string; value: numb
 
 /** What the stance does to an attack's damage dice: Aggressive's extra die, Exacting's 1s. */
 export const stanceStyle = ({ stance }: InStance): DamageStyle => ({
-  extra: stance?.slug === 'aggressive',
+  extra: stance?.slug === 'aggressive' ? 1 : 0,
   ones: stance?.slug === 'exacting'
 })
 
