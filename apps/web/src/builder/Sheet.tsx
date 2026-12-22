@@ -54,6 +54,7 @@ import { DiceButton, useRollLog } from './rollLog'
 import { ShareDialog } from './Share'
 import { ECard } from './SheetCards'
 import { SheetLog } from './SheetLog'
+import { Unfinished } from './StillToChoose'
 import { StoryCards } from './StoryCards'
 import { signed } from './stats'
 import { href, type SheetPage } from './store'
@@ -266,12 +267,7 @@ export default function Sheet({
             {notice}
           </div>
         )}
-        {!ready && !readOnly && (
-          <p slot="stats" className="notice">
-            This character is not finished: {done} of {REQUIRED_STEPS.length} steps done.{' '}
-            <a href={href.build(c.id)}>Keep building</a>
-          </p>
-        )}
+        {!ready && !readOnly && <Unfinished c={c} />}
 
         {/* The first row: Evasion and Armor, then the six traits. */}
         <fieldset slot="stats" className="ro-lock top-stats" disabled={readOnly}>
@@ -531,7 +527,7 @@ export default function Sheet({
         )}
         {page === 'log' && (
           <div className="sheet-body sheet-page">
-            <SheetLog c={c} log={readOnly ? [] : rolls.log} />
+            <SheetLog c={c} log={readOnly ? [] : rolls.log} readOnly={readOnly} />
           </div>
         )}
       </KitSheet>

@@ -6,7 +6,7 @@
  */
 
 import { Button } from 'kithtown/ui/react/button'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Suggestions } from '../campaigns/SeatSuggestions'
 import BackupTools from '../components/BackupTools'
 import { SAVED_WHERE, SaveNotice } from '../components/SaveNotice'
@@ -24,6 +24,7 @@ import Builder, { type ExampleGroup, type SrdNotes } from './Builder'
 import { exportCharacters, importCharacters } from './backup'
 import { type Character, derive, REQUIRED_STEPS, stepsDone } from './character'
 import { DemiplaneButton, DemiplaneSaid, type DemiplaneSaidState } from './DemiplaneImport'
+import { find } from './data'
 import LevelUp from './LevelUp'
 import { cap } from './marks'
 import PrintCards from './PrintCards'
@@ -56,12 +57,13 @@ export default function BuilderApp({
   const own = 'id' in route ? characters.find(x => x.id === route.id) : undefined
   // Someone else's sheet names the tab itself, once it is read (`Shared.tsx`).
   usePageTitle(
-    route.view === 'roster' || route.view === 'quick'
+    route.view === 'roster' || route.view === 'quick' || route.view === 'new'
       ? 'Character builder'
       : own && (own.name.trim() || 'Unnamed character')
   )
   if (route.view === 'roster') return <Roster characters={characters} sync={sync} />
   if (route.view === 'shared') return <Shared token={route.token} page={route.page} />
+  if (route.view === 'new') return <Start slug={route.class} />
   if (route.view === 'quick') return <QuickStart examples={examples} />
   const c = own
   // Not this browser's: someone else's sheet, opened from its address, read-only.
@@ -106,6 +108,15 @@ export default function BuilderApp({
       <OwnSheet key={c.id} c={c} page={route.view === 'sheet' ? route.page : 'sheet'} />
     </>
   )
+}
+
+/** A class page's "Build a …": a new character of that class, open at its subclasses. */
+function Start({ slug }: { slug: string }) {
+  useEffect(() => {
+    const cls = find.class(slug)
+    navigate(cls ? href.build(createCharacter(cls.slug).id) : href.roster, true)
+  }, [slug])
+  return null
 }
 
 /** The tables `c` is at: those that hold its seat, and until it answers, the one it was stamped with. */

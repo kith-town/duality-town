@@ -11,8 +11,8 @@
 import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useRef, useState } from 'react'
 import { navigate } from '../lib/router'
+import { ADVANCEMENTS } from './advancements'
 import {
-  ADVANCEMENTS,
   type Advancement,
   type Character,
   derive,
@@ -38,8 +38,7 @@ import {
   levelHand,
   levelUpProblems,
   lockedTraits,
-  picksUsed,
-  undoLevel
+  picksUsed
 } from './leveling'
 import {
   changeRows,
@@ -53,13 +52,13 @@ import { MulticlassPick } from './MulticlassPick'
 import { cap, HandCard, Track } from './marks'
 import { signed } from './stats'
 import { href, updateCharacter } from './store'
+import { UndoLevel } from './UndoLevel'
 
 export default function LevelUp({ c }: { c: Character }) {
   const draftKey = `duality.levelup.${c.id}.${c.levels.length}`
   const [draft, setDraft] = useState<Draft>(() => restoreDraft(draftKey))
   const [step, setStep] = useState<Step>(() => restoreStep(`${draftKey}.step`))
   const [cardLevel, setCardLevel] = useState<number | null>(null)
-  const [undoing, setUndoing] = useState(false)
   const top = useRef<HTMLDivElement>(null)
   /** The step just moved to: once it has drawn, its top is brought into view if above it. */
   const moved = useRef<Step | null>(null)
@@ -82,33 +81,7 @@ export default function LevelUp({ c }: { c: Character }) {
   const next = level + 1
   const tier = tierOf(next)
   const now = derive(c)
-  const undo =
-    level > 1 &&
-    (undoing ? (
-      <span className="undo-ask">
-        Lose level {level} and its cards?
-        <Button native size="sm" variant="danger">
-          <button
-            type="button"
-            className="mini danger"
-            onClick={() => updateCharacter(c.id, undoLevel)}
-          >
-            Undo level {level}
-          </button>
-        </Button>
-        <Button native size="sm">
-          <button type="button" className="mini" onClick={() => setUndoing(false)}>
-            Keep it
-          </button>
-        </Button>
-      </span>
-    ) : (
-      <Button native variant="quiet">
-        <button type="button" className="btn on-plum-ghost" onClick={() => setUndoing(true)}>
-          Undo level {level}
-        </button>
-      </Button>
-    ))
+  const undo = level > 1 && <UndoLevel c={c} onPlum />
 
   if (level >= MAX_LEVEL)
     return (
@@ -249,12 +222,18 @@ export default function LevelUp({ c }: { c: Character }) {
       actions={undo || null}
     >
       <div className="lvl-step" ref={top}>
+        {at === 0 && (
+          <p className="hint">
+            The party levels up together, when your GM says you have reached a milestone.
+          </p>
+        )}
         {shown === 'achievement' && (
           <section className="box">
             <div className="box-label">Tier {tier} Achievement</div>
             <div className="lvl-sec">
               <p>
-                At level {next} you gain a new Experience at +2 and +1 Proficiency
+                At level {next} you gain a new Experience at +2 and +1 Proficiency (your weapon
+                rolls one more damage die)
                 {next > 2 ? ', and the marks on your traits clear so they can be raised again' : ''}
                 .
               </p>
@@ -365,7 +344,10 @@ export default function LevelUp({ c }: { c: Character }) {
                 <div key={t} className="opt-tier">
                   <h3>
                     Tier {t} options{' '}
-                    <small>levels {t === 2 ? '2 to 4' : t === 3 ? '5 to 7' : '8 to 10'}</small>
+                    <small>
+                      levels {t === 2 ? '2 to 4' : t === 3 ? '5 to 7' : '8 to 10'}. Each dot is a
+                      time you can take it
+                    </small>
                   </h3>
                   <ul className="opts">
                     {options
@@ -392,7 +374,7 @@ export default function LevelUp({ c }: { c: Character }) {
                             {o.cost === 2 && <i> (uses both picks)</i>}
                           </span>
                           <span className="opt-why">{o.blocked}</span>
-                          <Track kind="dot" label="Slots used" value={o.used} max={o.slots} />
+                          <Track kind="dot" label="Times taken" value={o.used} max={o.slots} />
                         </li>
                       ))}
                   </ul>

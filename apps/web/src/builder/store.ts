@@ -7,7 +7,7 @@
 import { useSyncExternalStore } from 'react'
 import { routeParts, subscribeRoute } from '../lib/router'
 import type { LocalChange } from '../lib/sync'
-import { type Character, clampPlay, newCharacter, upgrade } from './character'
+import { type Character, clampPlay, newCharacter, setClass, upgrade } from './character'
 import { forgetLocal } from './portrait'
 
 const KEY = 'duality.characters.v1'
@@ -90,8 +90,31 @@ export function useCharacters(): Character[] {
 
 export const newId = () => crypto.randomUUID().slice(0, 8)
 
-export function createCharacter(): Character {
-  return addCharacter(newCharacter(newId()))
+/** Nothing chosen or written on it yet, beyond the class it was started with. */
+const untouched = (c: Character, slug: string | null): boolean => {
+  const fresh = upgrade({ ...started(c.id, slug), updatedAt: c.updatedAt })
+  return JSON.stringify(sorted(upgrade(c))) === JSON.stringify(sorted(fresh))
+}
+const started = (id: string, slug: string | null) =>
+  slug ? setClass(newCharacter(id), slug) : newCharacter(id)
+/** The same fields in one order, however the copy was made. */
+const sorted = (x: unknown): unknown =>
+  Array.isArray(x)
+    ? x.map(sorted)
+    : x && typeof x === 'object'
+      ? Object.fromEntries(
+          Object.entries(x)
+            .sort(([a], [b]) => (a < b ? -1 : 1))
+            .map(([k, v]) => [k, sorted(v)])
+        )
+      : x
+
+/** A new character, of a class if one is named: an empty one started before is used first. */
+export function createCharacter(slug: string | null = null): Character {
+  const empty = snapshot().find(c => untouched(c, slug) || untouched(c, null))
+  if (!empty) return addCharacter(started(newId(), slug))
+  if (slug) updateCharacter(empty.id, c => setClass(c, slug))
+  return empty
 }
 
 /** Save a character made elsewhere (the quick start) as a new one. */
@@ -133,6 +156,7 @@ export function deleteCharacter(id: string) {
 
 /**
  * ---- Routes, real paths under /build/ (`lib/router.ts`): /build/ (roster), /build/quick/,
+ * /build/?class=<class> (starts one of that class),
  * /build/c/<id>/ (sheet; /story/ and /log/ are its other pages), /build/c/<id>/build/<step>/, /build/c/<id>/level/,
  * /build/c/<id>/cards/ (print-and-play cards), /build/s/<token>/ (an old shared-sheet link; its pages stay on the token).
  * A sheet's address is its link: anyone without the character opens it read-only. ----
@@ -144,6 +168,7 @@ export type SheetPage = 'sheet' | 'story' | 'log'
 export type Route =
   | { view: 'roster' }
   | { view: 'quick' }
+  | { view: 'new'; class: string }
   | { view: 'sheet'; id: string; page: SheetPage }
   | { view: 'build'; id: string; step: string | undefined }
   | { view: 'level'; id: string }
@@ -155,7 +180,9 @@ export const BASE = '/build/'
 const sheetPage = (part: string | undefined): SheetPage =>
   part === 'story' || part === 'log' ? part : 'sheet'
 
-export function parse(parts: string[]): Route {
+export function parse(parts: string[], search = ''): Route {
+  const start = parts.length ? null : new URLSearchParams(search).get('class')
+  if (start) return { view: 'new', class: start }
   const [c, id, build, step] = parts
   if (c === 's' && id) return { view: 'shared', token: id, page: sheetPage(build) }
   if (c === 'quick') return { view: 'quick' }
@@ -172,9 +199,10 @@ export function useRoute(): Route {
   return useSyncExternalStore(
     listener => subscribeRoute(BASE, listener),
     () => {
-      if (window.location.pathname !== lastPath) {
-        lastPath = window.location.pathname
-        lastRoute = parse(routeParts(BASE, window.location))
+      const { pathname, search } = window.location
+      if (pathname + search !== lastPath) {
+        lastPath = pathname + search
+        lastRoute = parse(routeParts(BASE, window.location), search)
       }
       return lastRoute
     },
@@ -185,6 +213,8 @@ export function useRoute(): Route {
 export const href = {
   roster: BASE,
   quick: `${BASE}quick/`,
+  /** Starts a character of a class: where the class pages' button goes. */
+  start: (slug: string) => `${BASE}?class=${slug}`,
   sheet: (id: string) => `${BASE}c/${id}/`,
   /** The sheet's Story or Log page. */
   sheetPage: (id: string, page: Exclude<SheetPage, 'sheet'>) => `${BASE}c/${id}/${page}/`,

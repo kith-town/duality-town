@@ -10,10 +10,9 @@
  * checked level by level against the same rules the Level up page uses. What
  * does not fit, or is not in the SRD, is left out and listed, never guessed.
  */
+import { ADVANCEMENTS, type AdvancementKind } from './advancements'
 import {
-  ADVANCEMENTS,
   type Advancement,
-  type AdvancementKind,
   type Character,
   clampPlay,
   derive,

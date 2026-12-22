@@ -1,7 +1,9 @@
-import { ADVANCEMENTS, type Advancement, type Character, isAchievementLevel } from './character'
+import { ADVANCEMENTS } from './advancements'
+import { type Advancement, type Character, isAchievementLevel } from './character'
 import { find } from './data'
 import { cap } from './marks'
 import type { RollLog } from './rollLog'
+import { UndoLevel } from './UndoLevel'
 
 /** An advancement as the Log says it: by the traits or Experiences it raised, where it names them. */
 function taken(a: Advancement, c: Character): string {
@@ -20,7 +22,15 @@ function taken(a: Advancement, c: Character): string {
 }
 
 /** The Log page: each level gained, and the rolls made this session. */
-export function SheetLog({ c, log }: { c: Character; log: RollLog['log'] }) {
+export function SheetLog({
+  c,
+  log,
+  readOnly
+}: {
+  c: Character
+  log: RollLog['log']
+  readOnly?: boolean | undefined
+}) {
   return (
     <section className="scol sheet-log" id="pane-log" aria-label="Log">
       <h2 className="pane-head sheet-banner">Level-ups</h2>
@@ -40,6 +50,11 @@ export function SheetLog({ c, log }: { c: Character; log: RollLog['log'] }) {
                     ...(cards.length ? [`Cards: ${cards.join(', ')}`] : [])
                   ].join(' · ')}
                 </span>
+                {!readOnly && i === c.levels.length - 1 && (
+                  <span className="log-undo">
+                    <UndoLevel c={c} />
+                  </span>
+                )}
               </li>
             )
           })}

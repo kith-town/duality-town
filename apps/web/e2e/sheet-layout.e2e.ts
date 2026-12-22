@@ -80,11 +80,14 @@ test('a wide screen shows every column of the Sheet page side by side', async ({
 
   // Folding a domain card leaves the left column's last card, and the other stack, alone.
   const last = '.scol-state .pcard >> nth=-1'
-  const before = await settledBox(page, last)
-  const beside = await box(page, '.stacks > :nth-child(2) .pcard >> nth=0')
+  const beside = '.stacks > :nth-child(2) .pcard >> nth=0'
+  // Their place on the page, not in the window: the click may scroll to reach the button.
+  const onPage = async (b: { y: number }) => b.y + (await page.evaluate(() => window.scrollY))
+  const before = await onPage(await settledBox(page, last))
+  const besideBefore = await onPage(await box(page, beside))
   await page.locator('[data-deck="loadout"] .pcard-fold').first().click()
-  expect(await box(page, last)).toEqual(before)
-  expect(await box(page, '.stacks > :nth-child(2) .pcard >> nth=0')).toEqual(beside)
+  expect(await onPage(await box(page, last))).toBeCloseTo(before, 0)
+  expect(await onPage(await box(page, beside))).toBeCloseTo(besideBefore, 0)
 })
 
 const seated = { class: 'warrior', primary: 'longsword', armor: 'unarmored', name: 'Bram' }
