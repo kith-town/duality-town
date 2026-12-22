@@ -9,8 +9,10 @@ import type { SessionAnswer } from './paths'
 import { AUTH_PATHS, signInFor } from './paths'
 
 export type SessionState =
-  /** Not answered yet, or the Worker could not be reached. */
-  { status: 'loading' } | { status: 'signedOut' } | { status: 'signedIn'; account: SessionAnswer }
+  /** Not known: not answered yet, or (`failed`) the Worker could not say, and is being asked again. */
+  | { status: 'loading'; failed?: true }
+  | { status: 'signedOut' }
+  | { status: 'signedIn'; account: SessionAnswer }
 
 let state: SessionState = { status: 'loading' }
 let started = false
@@ -29,12 +31,19 @@ function settle(next: SessionState): void {
 let asked = 0
 let answered = 0
 
-/** Asks once; false when the Worker could not be reached. */
+/** An ask with no answer by then has failed. */
+const ASK_TIMEOUT_MS = 10_000
+
+/** Asks once; false when that did not say who is signed in: unreached, or a Worker in trouble. */
 async function ask(): Promise<boolean> {
   const mine = ++asked
   let res: Response
   try {
-    res = await fetch(AUTH_PATHS.session, { credentials: 'same-origin', cache: 'no-store' })
+    res = await fetch(AUTH_PATHS.session, {
+      credentials: 'same-origin',
+      cache: 'no-store',
+      signal: AbortSignal.timeout(ASK_TIMEOUT_MS)
+    })
   } catch {
     return false
   }
@@ -52,20 +61,41 @@ async function ask(): Promise<boolean> {
     return true
   }
   await res.text().catch(() => '')
+  // 401 is the answer "nobody", and 404 a static preview with no Worker to sign
+  // in to. Anything else (a 5xx) leaves it unknown, never signed out.
+  if (res.status !== 401 && res.status !== 404) return false
   if (mine < answered) return true
   answered = mine
-  // 401 is the answer "nobody"; anything else (a static preview with no Worker,
-  // a 5xx) is treated the same, since the site works signed out.
   settle({ status: 'signedOut' })
   return true
+}
+
+const FIRST_RETRY_MS = 1000
+const SLOWEST_RETRY_MS = 30_000
+/** After this long without an answer, only `online` or a return to the tab asks again. */
+const RETRY_FOR_MS = 5 * 60_000
+let retry: ReturnType<typeof setTimeout> | undefined
+
+/** Asks until someone answers, each wait twice the last. */
+function askUntilAnswered(wait = FIRST_RETRY_MS, until = Date.now() + RETRY_FOR_MS): void {
+  if (state.status !== 'loading') return
+  clearTimeout(retry)
+  void ask().then(settled => {
+    if (!settled && state.status === 'loading' && !state.failed)
+      settle({ status: 'loading', failed: true })
+    if (settled || Date.now() + wait > until) return
+    clearTimeout(retry)
+    retry = setTimeout(askUntilAnswered, wait, Math.min(wait * 2, SLOWEST_RETRY_MS), until)
+  })
 }
 
 function start(): void {
   if (started || typeof window === 'undefined') return
   started = true
-  void ask()
-  window.addEventListener('online', () => {
-    if (state.status === 'loading') void ask()
+  askUntilAnswered()
+  window.addEventListener('online', () => askUntilAnswered())
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') askUntilAnswered()
   })
 }
 
@@ -94,10 +124,10 @@ export function signIn(): void {
 /**
  * Asks the Worker again who is signed in: after a sign-in that set the
  * session cookie without a page load (the Discord Activity's). False when the
- * Worker could not be reached, so what this page believes is not confirmed.
+ * Worker did not say, so what this page believes is not confirmed.
  */
 export async function refreshSession(): Promise<boolean> {
-  // A dropped network gets two more tries, a second apart: this ask is the one
+  // A dropped network or a Worker in trouble gets two more tries, a second apart: this ask is the one
   // that sees the new session, so it must come back.
   for (let tries = 0; tries < 3; tries++) {
     if (await ask()) return true

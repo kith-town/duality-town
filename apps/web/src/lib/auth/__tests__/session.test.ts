@@ -42,8 +42,24 @@ describe('asking who is signed in again', () => {
   test("an older ask's late answer never undoes a newer one", async () => {
     // Both settle: signed in by the newer ask, which answered first.
     const answers = [answer(false, 40), answer(true, 5)]
-    globalThis.fetch = (() => answers.shift() as Promise<Response>) as unknown as typeof fetch
+    globalThis.fetch = ((url: string) =>
+      url === AUTH_PATHS.session ? answers.shift() : answer(false, 0)) as unknown as typeof fetch
     await Promise.all([refreshSession(), refreshSession()])
+    expect(sessionState().status).toBe('signedIn')
+  })
+
+  test('a Worker in trouble says nothing about who is signed in', async () => {
+    globalThis.fetch = (() => answer(true, 0)) as unknown as typeof fetch
+    await refreshSession()
+    const answers = [
+      new Response('oops', { status: 503 }),
+      new Response('', { status: 429 }),
+      new Response('oops', { status: 500 })
+    ]
+    // Only the session asks count, as above.
+    globalThis.fetch = (async (url: string) =>
+      url === AUTH_PATHS.session ? answers.shift() : answer(false, 0)) as unknown as typeof fetch
+    expect(await refreshSession()).toBe(false)
     expect(sessionState().status).toBe('signedIn')
   })
 })

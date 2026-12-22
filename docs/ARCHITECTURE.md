@@ -278,7 +278,7 @@ Only the layout follows the paper sheet: its art, frames and trade dress are Pro
 
 - Deploys run from GitHub Actions with the shared Deploy from jrvs-works/ci, once CI (Test, Audit
   and Review) is green on `main`: `bun tools/workers-builds.ts build`, then `deploy` (D1
-  migrations, then `wrangler deploy`), and the bot's `deploy-bot`. See [ops/deploys.md](ops/deploys.md).
+  migrations, then `wrangler deploy`), and the bot's `deploy-bot`. See [ops/deploys.md](ops/deploys.md), and [ops/undo.md](ops/undo.md) for the way back.
 
 ## Decisions
 

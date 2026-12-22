@@ -514,7 +514,9 @@ export function JoinView({ invite }: { invite: string }) {
   return (
     <div className="camp-missing">
       <h1>{name ? `Join ${name}` : 'Join a campaign'}</h1>
-      {error ? (
+      {session.status === 'loading' && session.failed ? (
+        <p role="status">Duality.town can’t tell who is signed in right now. Trying again…</p>
+      ) : error ? (
         <p>
           {error}. Ask your GM for a new link. <a href={href.list}>All campaigns</a>
         </p>

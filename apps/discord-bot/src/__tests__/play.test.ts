@@ -312,4 +312,25 @@ describe('a channel bound to a campaign', () => {
     expect(text).toContain('The GM gains 1d4 Fear')
     expect((await s.sheet()).play.shortRests).toBe(1)
   })
+  test('a campaign that fails after the sheet is marked is said, not an error', async () => {
+    const s = seeded()
+    s.sql.sqlite.run('insert into discord_channels values (?, ?, ?, ?, 0)', [
+      CHANNEL,
+      GUILD,
+      'acc',
+      'g1'
+    ])
+    s.sql.campaign = async () => {
+      throw new Error('D1 hiccup')
+    }
+    const rested = textOf(await handle(inChannel('rest', [opt('kind', 'short')]), s.ctx))
+    expect(rested).toContain('Your sheet is saved, but the campaign couldn’t be reached')
+    // What the GM gains by hand instead.
+    expect(rested).toContain('The GM gains 1d4 Fear')
+    expect((await s.sheet()).play.shortRests).toBe(1)
+    for (let n = 0; n < 30; n++) {
+      const text = textOf(await handle(inChannel('trait', [opt('trait', 'agility')]), s.ctx))
+      expect(text.includes('the campaign couldn’t be reached')).toBe(text.includes('with Fear'))
+    }
+  })
 })

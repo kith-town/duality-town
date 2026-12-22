@@ -38,7 +38,7 @@ import { MAX_FEAR } from '../../web/src/campaigns/campaign'
 import { type Account, sheetUrl } from './account'
 import { ACCENT, type Block, type Card, die, FOOTER, signed, title, track } from './components'
 import { accentOf, breakdown, consequence, type DualityResult, headline } from './duality'
-import type { Binding, BotStore, Saved } from './store'
+import { type Binding, type BotStore, noFear, type Saved } from './store'
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
@@ -310,7 +310,7 @@ export async function sheetRoll(
   }
   const damage = ask.damage ? rollDamage(ask.damage.notation, r.outcome === 'critical') : null
   const binding = r.outcome === 'fear' && !req.reaction ? await bindingOf(store, channelId) : null
-  const fear = binding ? await gainFear(store, binding, 1) : null
+  const campaign = binding ? await gainFear(store, binding, 1).then(fearLine, noFear) : null
 
   const sheet = saved.c.play
   const lines = [
@@ -343,7 +343,6 @@ export async function sheetRoll(
         ...(damage.critical ? [`+${damage.critical} critical`] : [])
       ].join(' · ')}`
     })
-  const campaign = fearLine(fear)
   blocks.push({ kind: 'text', content: [...lines, ...(campaign ? [campaign] : [])].join('\n') })
   blocks.push({ kind: 'buttons', buttons: [{ label: 'Open the sheet', url: sheetUrl(c.id) }] })
   blocks.push(FOOTER)
@@ -555,26 +554,23 @@ export async function rest(
   if (!saved) return STALE
 
   const binding = await bindingOf(store, channelId)
-  let gm: string
-  if (binding) {
-    const row = await store.campaign(binding.accountId, binding.campaignId)
-    let party = 1
+  let gm =
+    kind === 'short'
+      ? '-# The GM gains 1d4 Fear.'
+      : '-# The GM gains 1d4 + the number of PCs in Fear, and can advance a long-term countdown.'
+  if (binding)
     try {
+      const row = await store.campaign(binding.accountId, binding.campaignId)
       const body = row ? (JSON.parse(row.body) as { party?: unknown[] }) : null
-      party = Math.max(1, Array.isArray(body?.party) ? body.party.length : 1)
-    } catch {
-      // A campaign that can't be read counts one PC.
+      const party = Math.max(1, Array.isArray(body?.party) ? body.party.length : 1)
+      const f = restFear(kind, party)
+      const gain = await gainFear(store, binding, f.n)
+      gm = gain
+        ? `${fearLine(gain)} (${f.why})`
+        : 'The bound campaign is gone: `/duality unbind` here.'
+    } catch (error) {
+      gm = `${noFear(error)}\n${gm}`
     }
-    const f = restFear(kind, party)
-    const gain = await gainFear(store, binding, f.n)
-    gm = gain
-      ? `${fearLine(gain)} (${f.why})`
-      : 'The bound campaign is gone: `/duality unbind` here.'
-  } else
-    gm =
-      kind === 'short'
-        ? '-# The GM gains 1d4 Fear.'
-        : '-# The GM gains 1d4 + the number of PCs in Fear, and can advance a long-term countdown.'
   const lines = [
     ...(mustBeLong ? ['Three short rests in a row: this one is a long rest.'] : []),
     ...(choices.length ? [] : ['No downtime moves taken.']),
