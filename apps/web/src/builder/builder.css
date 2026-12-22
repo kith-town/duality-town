@@ -4594,6 +4594,7 @@ st-stat-row.traits {
 }
 @media (pointer: coarse) {
   .sheet-pages a,
+  .sheet-tabs a,
   .pane-head a.stat-label {
     min-height: 40px;
   }
@@ -4834,10 +4835,15 @@ st-sheet.sheet:has(> p.notice[slot='stats'])::part(stats) {
 /* On a phone the Undo message, which carries its own Undo, stands in for the Undo
    button beside Roll, on the same line. */
 @media (max-width: 46rem) {
-  :root:has(.undo-toast) .fab-undo {
+  /* The open tray keeps below the screen's middle, so the sheet above it can
+     still be pressed: a weapon or a feature rolls with the tray open. */
+  :root:has(.fabs) .dice {
+    max-height: 45dvh;
+  }
+  :root:has(.undo-toast:not(.empty)) .fab-undo {
     display: none;
   }
-  :root:has(.fabs) .undo-toast {
+  :root:has(.fabs) .undo-toast:not(.empty) {
     right: calc(var(--fab-roll, 7.5rem) + 1.5rem);
     bottom: max(1rem, env(safe-area-inset-bottom));
     min-width: 0;
@@ -4855,4 +4861,48 @@ st-sheet.sheet:has(> p.notice[slot='stats'])::part(stats) {
     flex: 1 1 0;
     justify-content: center;
   }
+}
+
+/* Room under the page's last line, so the floating buttons never cover it. */
+body:has(.fabs) {
+  padding-bottom: 5rem;
+}
+@media print {
+  body:has(.fabs) {
+    padding-bottom: 0;
+  }
+}
+/* The last Hit Point and a full Stress line speak inside the box with the marks. */
+.grp-health .last-mark {
+  justify-content: center;
+  margin-top: 0.5rem;
+  text-align: center;
+}
+/* While the damage question is open, nothing floats over its answers. */
+:root:has(.damage-ask) .fabs {
+  display: none;
+}
+/* On a phone the floating buttons take less of the sheet: Undo shows only when there
+   is something to take back, and both are a little smaller. */
+@media (max-width: 46rem) {
+  .fabs .fab-undo:disabled {
+    display: none;
+  }
+  .fabs .btn {
+    min-height: 2.9rem;
+    padding: 0 0.95rem;
+  }
+}
+/* A fieldset is as wide as its widest line unless told otherwise: the gear keeps to
+   its column. */
+.scol fieldset,
+.scol-gear .pane,
+.scol-gear .slots,
+.scol-gear .equip-slot {
+  min-inline-size: 0;
+}
+.scol-gear .pane,
+.scol-gear .slots,
+.scol-gear .equip-slot {
+  grid-template-columns: minmax(0, 1fr);
 }

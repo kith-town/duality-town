@@ -45,14 +45,15 @@ export function HopeCell({ desk }: { desk: Desk }) {
   )
 }
 
-/** The Hope feature: its name and Use; its words open under the name, and always print. */
+/** The Hope feature: its name, its uses and Use; its words open under the name, and are
+ *  always open on a sheet read by its link (whose button is locked) and in print. */
 export function FeatureCell({ desk }: { desk: Desk }) {
-  const { c, d, play, deal, short, open } = desk
+  const { c, d, play, deal, short, open, readOnly } = desk
   const feature = d.cls?.hopeFeature
   if (!feature) return null
   const hopeCost = Number(feature.text.match(/spend (\d+) Hope/i)?.[1] ?? 0)
   const gain = hopeGain(feature.text, c.play)
-  const shut = short('hope-feature')
+  const shut = !readOnly && short('hope-feature')
   return (
     <div className="vr-cell vr-meter vr-feature">
       <span className="vr-label">Hope feature</span>
@@ -76,15 +77,15 @@ export function FeatureCell({ desk }: { desk: Desk }) {
               disabled={c.play.hope < hopeCost}
               onClick={() => play({ hope: c.play.hope - hopeCost, ...gain }, feature.name)}
             >
-              Use
+              Use: {hopeCost} Hope
             </button>
           </Button>
         )}
       </span>
+      <Uses owner="hope-feature" text={feature.text} {...deal.uses} />
       {!shut && (
         <div className="pr-text">
           <Md text={feature.text} />
-          <Uses owner="hope-feature" text={feature.text} {...deal.uses} />
         </div>
       )}
     </div>

@@ -383,6 +383,15 @@ export default function Sheet({
                   onChange={stress => play({ stress })}
                 />
               </div>
+              {/* The last Hit Point's moves and a full Stress line, with the marks they follow. */}
+              <LastMarks
+                c={c}
+                d={d}
+                readOnly={readOnly}
+                play={play}
+                keep={rolls.keep}
+                party={party}
+              />
             </div>
             <WeaponsBox desk={desk} />
             <div className="grp grp-hope">
@@ -406,8 +415,6 @@ export default function Sheet({
             </a>
           ))}
         </nav>
-
-        <LastMarks c={c} d={d} readOnly={readOnly} play={play} keep={rolls.keep} party={party} />
 
         {/* The compact bar: the kit shows it once the stat rows have scrolled away. */}
         <fieldset slot="bar" className="ro-lock" disabled={readOnly}>
