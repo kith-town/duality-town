@@ -48,6 +48,7 @@ import {
 import { isDiscordId } from 'kithtown/worker/auth'
 import { type Identity, json } from './auth/index'
 import type { Sql } from './db'
+import { tellNames } from './kithName'
 import { keepSeatAnswer, tableFor } from './kithTable'
 
 /** What linking, or answering, refuses with. */
@@ -183,28 +184,53 @@ export async function setUpOnKith(
   sql: Sql,
   kith: KithBinding | undefined,
   me: Identity,
-  row: { id: string; owner_id: string; campaign_id: string; name: string },
+  { id }: { id: string },
   wait: number = SETUP_RETRY_MS
 ): Promise<void> {
-  const name = row.name.trim()
-  if (kith === undefined || name === '') return
+  if (kith === undefined) return
   if (!(await kithKnows(sql, me.discordId).catch(() => false))) return
   const client = siteGateway(kith, me.discordId)
+  /** The name Kith may have made it with, though its answer never came. */
+  let first: string | undefined
   try {
     for (const pause of [0, wait]) {
       if (pause > 0) await new Promise(resolve => setTimeout(resolve, pause))
-      const go = await sql.first<{ go: number }>(
-        `select 1 as go from live_tables t where t.id = ? and t.kith_campaign_id is null
-           and t.kith_asked_id is null and not exists (select 1 from kith_off o
+      // Read again each time: the GM may have renamed it since.
+      const row = await sql.first<{
+        owner_id: string
+        campaign_id: string
+        name: string
+        made: string | null
+      }>(
+        `select t.owner_id, t.campaign_id, t.name, coalesce(t.kith_campaign_id, t.kith_asked_id) as made
+           from live_tables t where t.id = ? and not exists (select 1 from kith_off o
              where o.account_id = t.owner_id and o.campaign_id = t.campaign_id)`,
-        row.id
+        id
       )
-      if (go === null) return
+      const name = row?.name.trim() ?? ''
+      if (row === null || name === '') return
+      if (row.made !== null) {
+        // Linked before its answer came, and renamed here meanwhile: that waits to be told.
+        if (first === undefined || first === name) return
+        await sql.run(
+          'update live_tables set name_pending = coalesce(name_pending, name) where id = ?',
+          id
+        )
+        return void (await tellNames(kith, sql, me, row.campaign_id))
+      }
+      first ??= name
       try {
         const { campaignId } = await client.siteCampaign({ siteCampaignId: row.campaign_id, name })
         // Kept, so taking it off before Kith links it still names Kith's table (`kith_off`),
         // also when the GM took it off while Kith was answering.
-        await sql.run('update live_tables set kith_asked_id = ? where id = ?', campaignId, row.id)
+        // Renamed here while Kith was making it, when it had none to rename: that waits to be told.
+        await sql.run(
+          `update live_tables set kith_asked_id = ?1, name_pending =
+             iif(name_pending is null and trim(name) != ?2, name, name_pending) where id = ?3`,
+          campaignId,
+          first,
+          id
+        )
         await sql.run(
           `update kith_off set kith_campaign_id = coalesce(kith_campaign_id, ?)
            where account_id = ? and campaign_id = ?`,
@@ -212,6 +238,7 @@ export async function setUpOnKith(
           row.owner_id,
           row.campaign_id
         )
+        await tellNames(kith, sql, me, row.campaign_id)
         return
       } catch (error) {
         // Refused (another GM's table, a bad name): asking again changes nothing.

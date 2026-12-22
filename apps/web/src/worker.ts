@@ -21,6 +21,7 @@ import {
   type KithPersonInput,
   type KithSite as KithSiteContract,
   kithSiteAnswer,
+  type RenamedInput,
   type Seated,
   type SeatedInput,
   type ShownInput
@@ -37,6 +38,7 @@ import { d1Sql } from './server/db'
 import type { Env } from './server/env'
 import { FEEDBACK_CRON, sweepFeedback } from './server/feedback'
 import { shown } from './server/kithAway'
+import { renamed } from './server/kithName'
 import {
   type AdoptInput,
   adopt,
@@ -120,6 +122,12 @@ export class KithSite
   shown(input: ShownInput): Promise<{ ok: true }> {
     if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
     return shown(d1Sql(this.env.SHARED), tableRooms, input)
+  }
+
+  /** A Kith campaign's new name, on what is linked to it here (`server/kithName.ts`). */
+  async renamed(input: RenamedInput): Promise<{ ok: true }> {
+    if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
+    return renamed(d1Sql(this.env.SHARED), tableRooms, input)
   }
 }
 
