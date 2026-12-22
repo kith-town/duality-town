@@ -9,8 +9,9 @@
 import { Button } from 'kithtown/ui/react/button'
 import { type ReactNode, useLayoutEffect, useRef, useState } from 'react'
 import { type Character, derive } from './character'
+import { ArmorSlot, WeaponSlot } from './Gear'
 import { cap, HandCard, Md, PlayCard } from './marks'
-import { ArmorSlot, Features, WeaponSlot } from './Sheet'
+import { Features } from './SheetCards'
 import { href } from './store'
 
 const GROUPS = [
@@ -81,8 +82,8 @@ export default function PrintCards({ c }: { c: Character }) {
           name={d.subclass?.name}
           type={`Subclass · ${sc.stage}`}
           badge={
-            d.spellcastTrait && sc.stage === 'Foundation'
-              ? `Spellcast ${cap(d.spellcastTrait)}`
+            d.subclass?.spellcastTrait && sc.stage === 'Foundation'
+              ? `Spellcast ${cap(d.subclass.spellcastTrait)}`
               : undefined
           }
           page={d.subclass?.source.page}

@@ -71,3 +71,7 @@ describe('damage', () => {
     expect(d?.total).toBe((d?.rolled.reduce((n, x) => n + x.value, 0) ?? 0) + 1 + 16)
   })
 })
+
+test('a flat penalty written with a minus sign still rolls', () => {
+  expect(parseDamage('2d6−1')).toEqual({ dice: [{ count: 2, sides: 6 }], flat: -1 })
+})

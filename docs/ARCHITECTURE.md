@@ -69,12 +69,16 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   card's Spellcast Roll opens one tray that shows the modifier's parts, takes an Experience for a
   Hope, advantage and "reaction roll", rolls the Duality Dice with `@randsum/games/daggerheart` and marks
   the Hope gained or Stress cleared as one undoable step; damage (`@randsum/roller`) adds the
-  critical's extra. The session's last twenty rolls sit in sessionStorage, never in the character.
+  critical's extra, and takes a modifier of its own. A roll with several possible traits (Brawler's
+  Strike, a multiclass's Spellcast) offers them in the tray; what a roll pays for (Experiences, Tag
+  Team, a Rally Die) is chosen again for each roll. The session's last twenty rolls sit in sessionStorage, never in the character.
   Rests (`Rest.tsx`, rules in `rests.ts`, SRD p.52): the sheet's Rest button opens one dialog for a
   short or long rest and its two downtime moves, rolls what a move clears and marks it as one
   undoable step. A feature whose text names a limit ("once per rest", "per long rest", "per
   session") gets a mark to press when used; spent marks are `play.used`, a rest clears the ones it
   refreshes, and `play.shortRests` makes the rest after three short ones a long one.
+  A card whose text clears or places tokens at a rest or a new session does so (`countersAfter` in
+  `abilities.ts`); a feature with several uses has a mark for each (`usesOf`).
   Beastform and the Ranger's companion (`Wild.tsx`, rules in `wilds.ts`, SRD p.14-22): a Druid's
   form is `play.beastform` (with `beastBase` for a Legendary or Mythic Beast and `beastTrait` for
   Evolution), and `derive` adds its trait bonus, Evasion and attack; marking the last Hit Point

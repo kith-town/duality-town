@@ -23,20 +23,19 @@ import {
   classItems,
   type Derived,
   derive,
+  handsFull,
+  hasCombatTraining,
   POTIONS,
   type Potion,
   progress,
   REQUIRED_STEPS,
   START_CARDS,
   START_HOPE,
-  type Stat,
   setClass,
   setPrimary,
   setSubclass,
   setTrait,
   setTransformation,
-  sheetWeapon,
-  signed,
   startCards,
   stepsDone,
   suggestTraits,
@@ -65,8 +64,10 @@ import {
   WEAPONS,
   type Weapon
 } from './data'
+import { WeaponSlot } from './Gear'
 import { Calc, cap, DomainIcon, HandCard, Mark, Md, PlayCard, working } from './marks'
-import { Features, WeaponSlot } from './Sheet'
+import { Features } from './SheetCards'
+import { type Stat, sheetWeapon, signed } from './stats'
 import { href, updateCharacter } from './store'
 
 /** Pages the SRD asks for a choice on: every page but Transformation, Secondary and Story. */
@@ -146,8 +147,7 @@ const SRD_STEP: Record<Page, string[]> = {
 type Set = (change: (c: Character) => Character) => void
 type StepProps = { c: Character; d: Derived; set: Set }
 
-const twoHanded = (c: Character) => find.weapon(c.primary)?.burden === 'Two-Handed'
-const noOffhand = (c: Character) => twoHanded(c) || c.primary === UNARMED
+const noOffhand = (c: Character) => handsFull(c) || c.primary === UNARMED
 
 function pageDone(page: Page, c: Character): boolean {
   const cls = find.class(c.class)
@@ -1967,10 +1967,8 @@ function WeaponStep({ c, d, set, slot }: StepProps & { slot: 'primary' | 'second
     })
   const shownW = find.weapon(pk.peek)
   const shownUnarmed = pk.peek === UNARMED
-  const sw =
-    shownUnarmed && primary
-      ? derive({ ...c, primary: UNARMED }).primary
-      : sheetWeapon(shownW, d.proficiency)
+  // Read as it would be equipped, so its numbers are the sheet's.
+  const sw = derive({ ...c, [slot]: pk.peek })[slot] ?? sheetWeapon(shownW, d.proficiency)
   const chosen = !!sw && (shownUnarmed ? held === UNARMED : shownW?.slug === held)
   const unset = TRAITS.every(t => c.traits[t] === null)
   const { sug, apply } = useSuggested(c)
@@ -1987,7 +1985,7 @@ function WeaponStep({ c, d, set, slot }: StepProps & { slot: 'primary' | 'second
       title={primary ? 'Primary weapon' : 'Secondary weapon'}
       rule={
         primary
-          ? 'One two-handed weapon, or a one-handed one with a secondary on the next page. The number beside a trait is your own modifier with it.'
+          ? `${hasCombatTraining(c) ? 'Any weapon: Combat Training ignores burden, so a secondary fits beside a two-handed one.' : 'One two-handed weapon, or a one-handed one with a secondary on the next page.'} The number beside a trait is your own modifier with it.`
           : 'Optional: a one-handed weapon or shield for your off hand.'
       }
       tools={<Density />}

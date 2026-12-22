@@ -20,7 +20,6 @@ import {
   isAchievementLevel,
   levelOf,
   MAX_LEVEL,
-  signed,
   TRAITS,
   tierOf
 } from './character'
@@ -49,6 +48,7 @@ import {
 } from './levelUpSteps'
 import { MulticlassPick } from './MulticlassPick'
 import { cap, HandCard, Track } from './marks'
+import { signed } from './stats'
 import { href, updateCharacter } from './store'
 
 export default function LevelUp({ c }: { c: Character }) {

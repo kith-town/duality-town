@@ -1,17 +1,17 @@
 /**
  * The Druid's Beastform and the Beastbound Ranger's companion on the sheet.
  *
- * `BeastSlot` sits above the weapons: it shows the form the Druid is in as a
- * card, or the way into one. `CompanionCard` is the companion sheet as one card.
- * The rules are in `wilds.ts`.
+ * `BeastSlot` sits above the weapons: the form the Druid is in as a card, or the way
+ * into one. `CompanionCard` is the companion sheet as one card. Rules: `wilds.ts`.
  */
 
 import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useRef, useState } from 'react'
-import { type Character, type Derived, type Play, signed, TRAITS, type Trait } from './character'
+import { type Character, type Derived, type Play, TRAITS, type Trait } from './character'
 import type { RollAsk } from './Dice'
 import { cap, PlayCard, Track, typeShort } from './marks'
 import { Uses } from './Rest'
+import { signed } from './stats'
 import { updateCharacter } from './store'
 import {
   basesFor,
@@ -391,8 +391,6 @@ export function CompanionCard({
       </>
     )
 
-  const spell = d.spellcastTrait
-  const spellValue = spell ? (d.traits[spell]?.value ?? 0) : 0
   const damage = `${d.proficiency}${s.die}`
   const out = s.stressSlots > 0 && c.play.companionStress >= s.stressSlots
   const type = typeShort(k.damageType)
@@ -431,7 +429,8 @@ export function CompanionCard({
               onClick={() =>
                 roll({
                   label: `${k.name || 'Companion'}: Spellcast Roll`,
-                  parts: spell ? [{ label: `${cap(spell)} (Spellcast)`, value: spellValue }] : [],
+                  parts: [],
+                  traits: d.spellcastTraits,
                   damage: { notation: damage, type },
                   experiences: s.experiences
                 })

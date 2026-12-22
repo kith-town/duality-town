@@ -9,8 +9,9 @@
  * `play.sessions`. A character seeing a table for the first time only
  * remembers the count, so joining never starts a session.
  */
+import { contextOf, countersAfter } from './abilities'
 import type { Character, Derived, Play } from './character'
-import { type Ally, giftsFrom, heldFeatures } from './party'
+import { type Ally, giftsFrom, heldFeatures, vaultedCards } from './party'
 import { refreshed } from './rests'
 
 /** Who gives this character a Hope at the start of a session: names, one per Luckbringer. */
@@ -26,9 +27,17 @@ export function luckbringers(c: Character, d: Derived, allies: Ally[]): string[]
 /** What starting a session changes on the sheet. */
 export function newSession(c: Character, d: Derived, allies: Ally[]): Partial<Play> {
   const luck = luckbringers(c, d, allies)
+  const tokens = countersAfter(
+    'session',
+    heldFeatures(d),
+    vaultedCards(d),
+    c.play.counters ?? {},
+    contextOf(d)
+  )
   return {
     used: refreshed(c.play.used ?? [], 'session'),
-    hope: Math.min(d.hopeMax, c.play.hope + luck.length)
+    hope: Math.min(d.hopeMax, c.play.hope + luck.length),
+    ...(tokens.lines.length ? { counters: tokens.counters } : {})
   }
 }
 

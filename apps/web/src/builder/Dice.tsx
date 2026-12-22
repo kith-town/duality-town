@@ -11,8 +11,18 @@
 import { roll } from '@randsum/roller'
 import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { type Character, type Derived, type Play, signed } from './character'
-import { borrowable, type Gift, giftsFrom, type Party, rallyDie, tagTeam } from './party'
+import type { Character, Derived, Play, Trait } from './character'
+import { cap } from './marks'
+import {
+  borrowable,
+  type Gift,
+  giftsFrom,
+  type Party,
+  RALLY_USE,
+  ralliesFor,
+  tagTeam
+} from './party'
+import { DieGlyph, type RollLog } from './rollLog'
 import {
   type Advantage,
   type Damage,
@@ -22,6 +32,8 @@ import {
   rollDamage,
   rollDuality
 } from './rolls'
+import { addFlat, signed } from './stats'
+import { Facet, NumberLine, Opts } from './trayParts'
 
 /** What a place on the sheet asks the tray to roll. */
 export type RollAsk = {
@@ -29,77 +41,17 @@ export type RollAsk = {
   label: string
   /** What the sheet adds, part by part. Empty for a bare roll. */
   parts: { label: string; value: number }[]
+  /** Traits to choose one from, when the roll does not name its trait: Brawler's Strike. */
+  traits?: Trait[]
   /** An attack's damage: rolled after the attack, on request. */
-  damage?: { notation: string; type: string }
+  damage?: {
+    notation: string
+    type: string
+    /** The dice when it is dealt as magic, for a weapon that can deal either and differs. */
+    magic?: string
+  }
   /** Experiences to offer in place of the character's own: a companion's. */
   experiences?: { index: number; name: string; value: number }[]
-}
-
-type Entry = {
-  id: number
-  label: string
-  result: string
-  detail: string
-  tone: 'hope' | 'fear' | 'critical' | 'damage'
-}
-
-const KEEP = 20
-const logKey = (id: string) => `duality.rolls.${id}`
-
-function readLog(id: string): Entry[] {
-  try {
-    const raw = sessionStorage.getItem(logKey(id))
-    return raw ? (JSON.parse(raw) as Entry[]) : []
-  } catch {
-    return []
-  }
-}
-
-/** The session's rolls for a character, newest first, kept in sessionStorage. */
-export function useRollLog(id: string) {
-  const [log, setLog] = useState<Entry[]>(() => readLog(id))
-  const keep = (entry: Omit<Entry, 'id'>) =>
-    setLog(old => {
-      const next = [{ ...entry, id: Date.now() + Math.random() }, ...old].slice(0, KEEP)
-      try {
-        sessionStorage.setItem(logKey(id), JSON.stringify(next))
-      } catch {
-        // A full or blocked store only costs the log.
-      }
-      return next
-    })
-  return { log, keep }
-}
-export type RollLog = ReturnType<typeof useRollLog>
-
-/** Opens the tray from a fixed place on the sheet; shows the last result. */
-export function DiceButton({
-  log,
-  onOpen,
-  className = 'btn dice-btn',
-  tabbable = true
-}: {
-  log: RollLog['log']
-  onOpen: () => void
-  className?: string
-  tabbable?: boolean
-}) {
-  return (
-    <Button native>
-      <button
-        type="button"
-        className={className}
-        tabIndex={tabbable ? 0 : -1}
-        aria-label={log[0] ? `Roll, last roll ${log[0].result}` : 'Roll'}
-        title="2d12 Duality dice: a Hope die and a Fear die"
-        onClick={onOpen}
-      >
-        <DieGlyph />
-        <span className="dice-word">Roll</span>
-        {log[0] && <small>{log[0].result}</small>}
-      </button>
-    </Button>
-  )
 }
 
 const dualityDetail = (r: Duality, advantage: Advantage) =>
@@ -145,33 +97,47 @@ export function DiceTray({
   const [exps, setExps] = useState<number[]>([])
   /** An ally's Experience, through Found Family, a Communion Relic or their Tactician. */
   const [borrow, setBorrow] = useState<string | null>(null)
-  /** A Rally Die from a Bard in the party: the Bard's account. */
+  /** The Rally Die to spend: the account of the Bard it came from, or `own`. */
   const [rallier, setRallier] = useState<string | null>(null)
   /** The ally a Tag Team Roll is made with: their account. */
   const [partner, setPartner] = useState<string | null>(null)
   const [advantage, setAdvantage] = useState<Advantage>(null)
   const [reaction, setReaction] = useState(false)
   const [other, setOther] = useState(0)
+  /** The trait picked, when the roll offers several. */
+  const [trait, setTrait] = useState<Trait | null>(null)
+  /** Added to the damage roll. */
+  const [more, setMore] = useState(0)
   const [rolled, setRolled] = useState<{
     roll: Duality
     advantage: Advantage
     changes: string[]
     reaction: boolean
   } | null>(null)
+  /** A weapon that deals either type, used for magic damage. */
+  const [asMagic, setAsMagic] = useState(false)
   const [damage, setDamage] = useState<Damage | null>(null)
   const go = useRef<HTMLButtonElement>(null)
+
+  /** What a roll pays for is chosen again for each roll: nothing carries over unpaid. */
+  const clearPaid = () => {
+    setExps([])
+    setBorrow(null)
+    setRallier(null)
+    setPartner(null)
+  }
 
   // A new ask opens the tray with a clean slate.
   useEffect(() => {
     if (!ask) return
     setOpen(true)
-    setExps([])
+    clearPaid()
+    setTrait(null)
+    setMore(0)
+    setAsMagic(false)
     setAdvantage(null)
     setReaction(false)
     setOther(0)
-    setBorrow(null)
-    setRallier(null)
-    setPartner(null)
     setRolled(null)
     setDamage(null)
     go.current?.focus()
@@ -181,6 +147,7 @@ export function DiceTray({
     setOpen(false)
     setAsk(null)
     setRolled(null)
+    clearPaid()
   }
 
   const current: RollAsk = ask ?? { label: 'Duality Roll', parts: [] }
@@ -190,31 +157,43 @@ export function DiceTray({
   const gifts = useMemo(() => giftsFrom(party?.allies ?? []), [party])
   const borrowed = party ? borrowable(c, d, allies) : []
   const lent = borrowed.find(b => b.key === borrow) ?? null
-  const rallies = gifts.filter(g => g.rule.moment === 'rally')
-  const rallyFrom = rallies.find(g => g.ally.account === rallier)
-  const rally = rallyFrom ? rallyDie(rallyFrom.ally.c) : null
+  const rallies = ralliesFor(c, d, allies)
+  const rallyFrom = rallies.find(r => r.from === rallier)
+  const rally = rallyFrom?.sides ?? null
   const team = allies.find(a => a.account === partner) ?? null
   const teamTerms = team ? tagTeam(c, d, team) : null
   /** Hope this roll spends before it is rolled. */
   const cost = chosen.length + (lent ? 1 : 0) + (teamTerms?.cost ?? 0)
+  /** The traits on offer, best first, and the one the roll uses. */
+  const traits = (current.traits ?? [])
+    .map(t => ({ t, value: d.traits[t]?.value ?? 0 }))
+    .sort((a, b) => b.value - a.value)
+  const using = traits.find(x => x.t === trait) ?? traits[0]
   const modifier =
+    (using?.value ?? 0) +
     current.parts.reduce((n, p) => n + p.value, 0) +
     chosen.reduce((n, e) => n + e.value, 0) +
     (lent?.value ?? 0) +
     other
+
+  const magic = asMagic && current.damage?.magic
+  const damageDice = addFlat(magic || (current.damage?.notation ?? ''), more)
+  const damageType = current.damage?.magic ? (magic ? 'mag' : 'phy') : current.damage?.type
 
   const doRoll = () => {
     const rallied = rally ? roll(`1d${rally}`).total : 0
     const r = rollDuality(modifier + rallied, advantage)
     const gain = gains(r.outcome, reaction)
     const spent = cost
-    const hope = Math.max(0, Math.min(d.hopeMax, c.play.hope - spent + gain.hope))
+    if (spent > c.play.hope) return
+    const hope = Math.min(d.hopeMax, c.play.hope - spent + gain.hope)
     const stress = Math.max(0, c.play.stress - gain.stress)
     const teamName = team ? team.c.name || team.player : ''
     const used = [
       ...(c.play.used ?? []),
       ...(lent?.use ? [lent.use] : []),
-      ...(teamTerms?.use ? [teamTerms.use] : [])
+      ...(teamTerms?.use ? [teamTerms.use] : []),
+      ...(rallyFrom ? [RALLY_USE(rallyFrom.from)] : [])
     ]
     const changes = [
       ...(chosen.length
@@ -252,21 +231,39 @@ export function DiceTray({
 
   const doDamage = () => {
     if (!current.damage) return
-    const dmg = rollDamage(current.damage.notation, rolled?.roll.outcome === 'critical')
+    const dmg = rollDamage(damageDice, rolled?.roll.outcome === 'critical')
     if (!dmg) return
     setDamage(dmg)
     keep({
       label: `${current.label.replace(/ attack$/, '')} damage`,
-      result: `${dmg.total} ${current.damage.type}`,
+      result: `${dmg.total} ${damageType}`,
       detail: damageDetail(dmg),
       tone: 'damage'
     })
   }
 
+  /** A result already shown was rolled as the other type: it goes. */
+  const dealAs = (magic: boolean) => {
+    setAsMagic(magic)
+    setDamage(null)
+  }
+  const moreDamage = (
+    <NumberLine id="dice-more" label="Damage modifier" value={more} set={setMore} />
+  )
+  const damageKind = current.damage?.magic && (
+    <Opts legend="Damage type">
+      <Facet on={!asMagic} onClick={() => dealAs(false)}>
+        Physical
+      </Facet>
+      <Facet on={asMagic} onClick={() => dealAs(true)}>
+        Magic
+      </Facet>
+    </Opts>
+  )
   const shownDamage = damage && current.damage && (
     <p className="dice-damage" aria-live="polite">
       <b>
-        {damage.total} {current.damage.type}
+        {damage.total} {damageType}
       </b>{' '}
       damage <span>{damageDetail(damage)}</span>
     </p>
@@ -339,11 +336,17 @@ export function DiceTray({
             </div>
           )}
           {shownDamage}
+          {current.damage && !damage && (
+            <>
+              <ul className="dice-parts">{moreDamage}</ul>
+              {damageKind}
+            </>
+          )}
           <div className="dice-actions">
             {current.damage && !damage && (
               <Button native>
                 <button type="button" className="btn" onClick={doDamage}>
-                  Roll damage {current.damage.notation}
+                  Roll damage {damageDice}
                 </button>
               </Button>
             )}
@@ -354,6 +357,7 @@ export function DiceTray({
                 onClick={() => {
                   setRolled(null)
                   setDamage(null)
+                  clearPaid()
                 }}
               >
                 Roll again
@@ -368,94 +372,101 @@ export function DiceTray({
               <span>Duality Dice</span>
               <b>2d12</b>
             </li>
+            {using && (
+              <li>
+                <span>{cap(using.t)}</span>
+                <b>{signed(using.value)}</b>
+              </li>
+            )}
             {current.parts.map(p => (
               <li key={p.label}>
                 <span>{p.label}</span>
                 <b>{signed(p.value)}</b>
               </li>
             ))}
-            <li>
-              <label htmlFor="dice-other">Other modifier</label>
-              <input
-                id="dice-other"
-                type="number"
-                inputMode="numeric"
-                value={other}
-                onChange={e => setOther(Math.trunc(Number(e.target.value)) || 0)}
-              />
-            </li>
+            <NumberLine id="dice-other" label="Other modifier" value={other} set={setOther} />
+            {current.damage && moreDamage}
           </ul>
+          {damageKind}
+          {traits.length > 1 && (
+            <Opts legend={<>Trait</>}>
+              {traits.map(({ t, value }) => (
+                <Facet key={t} on={using?.t === t} onClick={() => setTrait(t)}>
+                  {cap(t)} {signed(value)}
+                </Facet>
+              ))}
+            </Opts>
+          )}
           {offered.length > 0 && (
-            <fieldset className="dice-opts">
-              <legend>
-                Experiences <small>a Hope each, {c.play.hope} held</small>
-              </legend>
+            <Opts
+              legend={
+                <>
+                  Experiences <small>a Hope each, {c.play.hope} held</small>
+                </>
+              }
+            >
               {offered.map(e => {
                 const on = exps.includes(e.index)
                 return (
-                  <Button native key={e.index}>
-                    <button
-                      type="button"
-                      className="facet"
-                      aria-pressed={on}
-                      disabled={!on && cost >= c.play.hope}
-                      onClick={() =>
-                        setExps(on ? exps.filter(i => i !== e.index) : [...exps, e.index])
-                      }
-                    >
-                      {e.name} {signed(e.value)}
-                    </button>
-                  </Button>
+                  <Facet
+                    key={e.index}
+                    on={on}
+                    disabled={!on && cost >= c.play.hope}
+                    onClick={() =>
+                      setExps(on ? exps.filter(i => i !== e.index) : [...exps, e.index])
+                    }
+                  >
+                    {e.name} {signed(e.value)}
+                  </Facet>
                 )
               })}
-            </fieldset>
+            </Opts>
           )}
           {borrowed.length > 0 && (
-            <fieldset className="dice-opts">
-              <legend>
-                An ally's Experience <small>a Hope, one at a time</small>
-              </legend>
+            <Opts
+              legend={
+                <>
+                  An ally's Experience <small>a Hope, one at a time</small>
+                </>
+              }
+            >
               {borrowed.map(b => {
                 const on = borrow === b.key
                 return (
-                  <Button native key={b.key}>
-                    <button
-                      type="button"
-                      className="facet"
-                      aria-pressed={on}
-                      disabled={!on && (cost >= c.play.hope || (!!lent && !on))}
-                      title={
-                        b.via === 'Tactician'
-                          ? `When ${b.ally} Helps you (their Tactician)`
-                          : `${b.via}: once per rest`
-                      }
-                      onClick={() => setBorrow(on ? null : b.key)}
-                    >
-                      {b.name} {signed(b.value)} <small>{b.ally}</small>
-                    </button>
-                  </Button>
+                  <Facet
+                    key={b.key}
+                    on={on}
+                    disabled={!on && (cost >= c.play.hope || (!!lent && !on))}
+                    title={
+                      b.via === 'Tactician'
+                        ? `When ${b.ally} Helps you (their Tactician)`
+                        : `${b.via}: once per rest`
+                    }
+                    onClick={() => setBorrow(on ? null : b.key)}
+                  >
+                    {b.name} {signed(b.value)} <small>{b.ally}</small>
+                  </Facet>
                 )
               })}
-            </fieldset>
+            </Opts>
           )}
           {(rallies.length > 0 || allies.length > 0) && (
-            <fieldset className="dice-opts">
-              <legend>With the party</legend>
-              {rallies.map(g => {
-                const sides = rallyDie(g.ally.c)
-                const on = rallier === g.ally.account
+            <Opts legend={<>With the party</>}>
+              {rallies.map(r => {
+                const on = rallier === r.from
                 return (
-                  <Button native key={g.ally.account}>
-                    <button
-                      type="button"
-                      className="facet"
-                      aria-pressed={on}
-                      title={`Spend the Rally Die ${g.ally.c.name || g.ally.player} gave you: it is added to the roll`}
-                      onClick={() => setRallier(on ? null : g.ally.account)}
-                    >
-                      Rally Die d{sides} <small>{g.ally.c.name || g.ally.player}</small>
-                    </button>
-                  </Button>
+                  <Facet
+                    key={r.from}
+                    on={on}
+                    title={
+                      r.from === 'own'
+                        ? 'Spend your own Rally Die: it is added to the roll'
+                        : `Spend the Rally Die ${r.name} gave you: it is added to the roll`
+                    }
+                    onClick={() => setRallier(on ? null : r.from)}
+                  >
+                    Rally Die d{r.sides} <small>{r.name}</small>
+                  </Facet>
                 )
               })}
               {allies.map(a => {
@@ -463,56 +474,57 @@ export function DiceTray({
                 const on = partner === a.account
                 const name = a.c.name || a.player
                 return (
-                  <Button native key={a.account}>
-                    <button
-                      type="button"
-                      className="facet"
-                      aria-pressed={on}
-                      disabled={!on && (!t.use || cost + t.cost > c.play.hope || !!partner)}
-                      title={
-                        t.use
-                          ? `Tag Team Roll with ${name}: ${t.cost} Hope`
-                          : 'Your Tag Team Rolls this session are spent'
-                      }
-                      onClick={() => setPartner(on ? null : a.account)}
-                    >
-                      Tag Team: {name} <small>{t.cost} Hope</small>
-                    </button>
-                  </Button>
+                  <Facet
+                    key={a.account}
+                    on={on}
+                    disabled={
+                      !on && (!t.use || cost + t.cost > c.play.hope || !!partner || reaction)
+                    }
+                    title={
+                      t.use
+                        ? `Tag Team Roll with ${name}: ${t.cost} Hope`
+                        : 'Your Tag Team Rolls this session are spent'
+                    }
+                    onClick={() => setPartner(on ? null : a.account)}
+                  >
+                    Tag Team: {name} <small>{t.cost} Hope</small>
+                  </Facet>
                 )
               })}
-            </fieldset>
+            </Opts>
           )}
-          <fieldset className="dice-opts">
-            <legend>Roll with</legend>
+          <Opts legend={<>Roll with</>}>
             {(['advantage', 'disadvantage'] as const).map(a => (
-              <Button native key={a}>
-                <button
-                  type="button"
-                  className="facet"
-                  aria-pressed={advantage === a}
-                  onClick={() => setAdvantage(advantage === a ? null : a)}
-                >
-                  {a === 'advantage' ? 'Advantage' : 'Disadvantage'}
-                </button>
-              </Button>
-            ))}
-            <Button native>
-              <button
-                type="button"
-                className="facet"
-                aria-pressed={reaction}
-                title="A reaction roll gains no Hope and gives the GM no Fear"
-                onClick={() => setReaction(!reaction)}
+              <Facet
+                key={a}
+                on={advantage === a}
+                onClick={() => setAdvantage(advantage === a ? null : a)}
               >
-                Reaction roll
-              </button>
-            </Button>
-          </fieldset>
+                {a === 'advantage' ? 'Advantage' : 'Disadvantage'}
+              </Facet>
+            ))}
+            <Facet
+              on={reaction}
+              title="A reaction roll gains no Hope and gives the GM no Fear"
+              onClick={() => {
+                // A Tag Team Roll is an action roll (SRD p.47).
+                setPartner(null)
+                setReaction(!reaction)
+              }}
+            >
+              Reaction roll
+            </Facet>
+          </Opts>
           {shownDamage}
           <div className="dice-actions">
             <Button native>
-              <button type="button" className="btn" ref={go} onClick={doRoll}>
+              <button
+                type="button"
+                className="btn"
+                ref={go}
+                disabled={cost > c.play.hope}
+                onClick={doRoll}
+              >
                 Roll 2d12{modifier ? signed(modifier) : ''}
                 {rally ? ` + d${rally}` : ''}
               </button>
@@ -573,13 +585,4 @@ export function helpersFor(
     if (g.rule.moment === 'fail') out.push({ gift: g, when: `If it fails: ${g.rule.gives}` })
   }
   return out
-}
-
-/** Our split d12, as the site's mark draws it. */
-export function DieGlyph() {
-  return (
-    <svg className="die-glyph" viewBox="0 0 20 20" aria-hidden="true">
-      <path d="M10 1.5 15 3.1 18.1 7.4V12.6L15 16.9 10 18.5 5 16.9 1.9 12.6V7.4L5 3.1z" />
-    </svg>
-  )
 }

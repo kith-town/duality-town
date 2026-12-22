@@ -1,13 +1,9 @@
 import { describe, expect, test } from 'bun:test'
 import {
-  addFlat,
   type Character,
   clampPlay,
   classItems,
-  damageRoll,
   derive,
-  explain,
-  gearMods,
   item,
   type LevelUp,
   newCharacter,
@@ -37,6 +33,7 @@ import {
   lockedTraits,
   undoLevel
 } from '../leveling'
+import { addFlat, damageRoll, explain, gearMods } from '../stats'
 
 const build = (patch: Partial<Character>): Character => ({ ...newCharacter('t'), ...patch })
 
@@ -69,6 +66,26 @@ describe('choices', () => {
   test('a new class clears the subclass and cards of the old one', () => {
     const c = setClass(build({ class: 'bard', subclass: 'troubadour', cards: ['a', 'b'] }), 'rogue')
     expect(c).toMatchObject({ class: 'rogue', subclass: null, cards: [] })
+  })
+
+  test('Combat Training ignores burden and adds the level to physical damage (SRD p.28)', () => {
+    const c = setPrimary(build({ class: 'warrior', secondary: 'small-dagger' }), 'longsword')
+    expect(c.secondary).toBe('small-dagger')
+    const d = derive(c)
+    const plain = derive(build({ class: 'guardian', primary: 'longsword' })).primary?.damage ?? ''
+    expect(d.primary?.damage).toBe(addFlat(plain, 1))
+    expect(d.secondary?.slug).toBe('small-dagger')
+    // Another class with both hands full holds nothing beside it, however it was saved.
+    expect(derive({ ...c, class: 'guardian' }).secondary).toBeUndefined()
+    // A weapon that deals either type keeps its magic damage apart, without the level.
+    const either = WEAPONS.find(w => w.damage.type === 'physical or magic')
+    const both = derive(build({ class: 'warrior', primary: either?.slug ?? '' })).primary
+    expect(both?.damage).toBe(addFlat(both?.magic ?? '', 1))
+    const magic = WEAPONS.find(w => w.damage.type === 'magic' && w.slot === 'primary')
+    const staff = { class: 'warrior', primary: magic?.slug ?? '' }
+    expect(derive(build(staff)).primary?.damage).toBe(
+      derive(build({ ...staff, class: 'wizard' })).primary?.damage
+    )
   })
 
   test('a two-handed primary drops the secondary', () => {
