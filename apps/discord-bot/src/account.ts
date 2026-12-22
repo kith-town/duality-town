@@ -237,7 +237,7 @@ export function meCard(
             c =>
               `- [${asWritten(c.name)}](${sheetUrl(c.id)}) · Level ${c.level}${c.calling ? ` ${c.calling}` : ''}`
           ),
-        'None saved yet. Make one in the Builder.'
+        'None saved yet. Make one in Build on Duality.town.'
       )}`
     },
     {

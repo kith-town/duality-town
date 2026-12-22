@@ -219,7 +219,7 @@ function SeatSheet({
               <StopSign id={tableId} />
               {own && (
                 <a className="btn on-plum-ghost" href={`/build/c/${c.id}/`}>
-                  Edit in the Builder
+                  Edit
                 </a>
               )}
             </>

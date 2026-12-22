@@ -169,8 +169,8 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
               <>
                 <PartyCard c={upgrade(assigned)} />
                 <p className="live-line">
-                  This character was made on another device. Open the <a href="/build/">Build</a>{' '}
-                  there once while signed in, and it can be marked here.
+                  This character was made on another device. Open <a href="/build/">Build</a> on
+                  this device once while signed in, then you can mark it here.
                 </p>
               </>
             ) : (

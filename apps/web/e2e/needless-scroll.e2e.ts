@@ -128,7 +128,7 @@ test('levelling up scrolls only when its content demands it', async ({ page }) =
 
 test('a campaign scrolls only when its content demands it', async ({ page }) => {
   await page.goto('/campaigns/')
-  await page.getByRole('button', { name: 'Start a campaign' }).first().click()
+  await page.getByRole('button', { name: 'New campaign' }).first().click()
   await expect(page).toHaveURL(/\/campaigns\/g\/[^/]+\/$/)
   const base = new URL(page.url()).pathname
   await holds(page, 'Overview')

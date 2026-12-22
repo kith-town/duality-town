@@ -10,7 +10,7 @@ import { expect, test } from '@playwright/test'
  */
 test('a campaign opens on Overview, and each tab is its own page', async ({ page }) => {
   await page.goto('/campaigns/')
-  await page.getByRole('button', { name: 'Start a campaign' }).first().click()
+  await page.getByRole('button', { name: 'New campaign' }).first().click()
   await expect(page).toHaveURL(/\/campaigns\/g\/[^/]+\/$/)
   const tabs = page.getByRole('navigation', { name: 'Campaign' })
   await expect(tabs.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page')
@@ -33,7 +33,7 @@ test('a campaign opens on Overview, and each tab is its own page', async ({ page
 
 test('Fear, the next countdown and the tabs hold still on every tab', async ({ page }) => {
   await page.goto('/campaigns/')
-  await page.getByRole('button', { name: 'Start a campaign' }).first().click()
+  await page.getByRole('button', { name: 'New campaign' }).first().click()
   const next = page.getByRole('region', { name: 'Next countdown' })
   await expect(next).toContainText('None running')
   await page.getByRole('textbox', { name: 'Countdown name' }).fill('The bridge burns')
@@ -58,7 +58,7 @@ test('Fear, the next countdown and the tabs hold still on every tab', async ({ p
 
 test('the tabs fit the narrowest phones, however many each one counts', async ({ page }) => {
   await page.goto('/campaigns/')
-  await page.getByRole('button', { name: 'Start a campaign' }).first().click()
+  await page.getByRole('button', { name: 'New campaign' }).first().click()
   const tabs = page.getByRole('navigation', { name: 'Campaign' })
   await expect(tabs).toBeVisible()
   await tabs.evaluate(el => {

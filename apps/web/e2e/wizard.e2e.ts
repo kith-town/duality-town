@@ -24,7 +24,7 @@ test('a new character goes from the roster to a sheet ready to play', async ({ p
 
 test('the roster, the wizard and the sheet count the same six steps', async ({ page }) => {
   await page.goto('/build/')
-  await page.getByRole('button', { name: 'Start a character' }).click()
+  await page.getByRole('button', { name: 'New character' }).click()
   await wizard(page).getByRole('button', { name: /^Bard/ }).first().click()
   await wizard(page).getByRole('button', { name: 'Select Troubadour' }).click()
   await expect(page.locator('.wz-progress')).toContainText('1/6')
@@ -38,6 +38,5 @@ test('the roster, the wizard and the sheet count the same six steps', async ({ p
 
 test('an empty roster offers one way to start', async ({ page }) => {
   await page.goto('/build/')
-  await expect(page.getByRole('button', { name: 'Start a character' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'New character' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'New character' })).toHaveCount(1)
 })

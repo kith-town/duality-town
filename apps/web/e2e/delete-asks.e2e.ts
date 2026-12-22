@@ -5,10 +5,10 @@ for (const { what, path, start, card } of [
   {
     what: 'campaign',
     path: '/campaigns/',
-    start: 'Start a campaign',
+    start: 'New campaign',
     card: '.camp-card'
   },
-  { what: 'character', path: '/build/', start: 'Start a character', card: '.roster li' }
+  { what: 'character', path: '/build/', start: 'New character', card: '.roster li' }
 ]) {
   test(`deleting a ${what} asks first, in place`, async ({ page }) => {
     await page.goto(path)
@@ -35,7 +35,7 @@ for (const { what, path, start, card } of [
 
 test('leaving the page takes its question with it', async ({ page }) => {
   await page.goto('/campaigns/')
-  await page.getByRole('button', { name: 'Start a campaign' }).first().click()
+  await page.getByRole('button', { name: 'New campaign' }).first().click()
   await expect(page).toHaveURL(/\/g\/\w+\//)
   await page.evaluate(() => history.pushState(null, '', '/campaigns/'))
   await page.evaluate(() => dispatchEvent(new Event('dt:navigate')))

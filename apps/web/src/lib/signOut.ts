@@ -9,6 +9,7 @@ import { toast } from 'kithtown/ui/toaster'
 import { characterSync } from '../builder/sync'
 import { campaignSync } from '../campaigns/sync'
 import { endSession, sessionState } from './auth/session'
+import { dropFeedbackDraft } from './feedbackDraft'
 
 /** Another account's copy, left by a session that lapsed, goes once this one is signed in. */
 export const dropAnothers = () =>
@@ -16,7 +17,11 @@ export const dropAnothers = () =>
 
 export async function signOut(): Promise<void> {
   try {
-    await signOutHere({ kept: [characterSync.kept, campaignSync.kept], end: endSession })
+    const how = await signOutHere({
+      kept: [characterSync.kept, campaignSync.kept],
+      end: endSession
+    })
+    if (how === 'signed-out') dropFeedbackDraft()
   } catch {
     toast(
       sessionState().status === 'signedIn'

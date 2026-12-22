@@ -125,8 +125,7 @@ export function Party({
         </div>
       ) : (
         <p className="camp-none">
-          No one in the party yet. Add characters from the Builder or by name, or invite your
-          players.
+          No one in the party yet. Add characters from Build or by name, or invite your players.
         </p>
       )}
       {failed && (
@@ -140,14 +139,14 @@ export function Party({
             <select
               className="party-link"
               value=""
-              aria-label="Add a character from the Builder"
+              aria-label="Add a character from Build"
               onChange={e => {
                 const ch = characters.find(x => x.id === e.target.value)
                 if (ch)
                   set([...c.party, { id: uid(), name: ch.name, level: 1, characterId: ch.id }])
               }}
             >
-              <option value="">Add a character from the Builder…</option>
+              <option value="">Add a character from Build…</option>
               {free.map(x => (
                 <option key={x.id} value={x.id}>
                   {x.name || 'Unnamed'}

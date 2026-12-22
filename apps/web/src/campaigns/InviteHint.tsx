@@ -7,8 +7,8 @@ export function InviteHint() {
         see the party, Fear and countdowns as you change them.
       </p>
       <p className="live-line">
-        Kith.town, which keeps schedules and recaps for game sites, gets its side ready on its own:
-        nothing to link, and the campaign is all here whether you use Kith.town or not.
+        Your campaign also gets a page on Kith.town for schedules and recaps. You don’t have to use
+        it.
       </p>
     </>
   )

@@ -15,6 +15,10 @@ import Base from '../layouts/Base.astro'
       <code>/duality feedback</code> in Discord. Each note becomes a public issue on the{' '}
       <a href="https://github.com/kith-town/duality-town/issues">site’s GitHub</a>, with no name on it.
     </p>
+    <p data-signed-out hidden>
+      You need to be signed in to send this. Your note is kept while you{' '}
+      <a href="/sign-in/" data-sign-in>sign in</a>.
+    </p>
     <form class="site-form" data-feedback>
       <fieldset>
         <legend>What is it?</legend>
@@ -33,6 +37,8 @@ import Base from '../layouts/Base.astro'
 
 <script>
   import { signInFor } from '../lib/auth/paths'
+  import { sessionState, subscribeSession } from '../lib/auth/session'
+  import { FEEDBACK_DRAFT as DRAFT } from '../lib/feedbackDraft'
 
   const form = document.querySelector<HTMLFormElement>('[data-feedback]')
   const answer = document.querySelector<HTMLElement>('[data-answer]')
@@ -45,6 +51,37 @@ import Base from '../layouts/Base.astro'
       return undefined
     }
   })()
+
+  const signedOut = document.querySelector<HTMLElement>('[data-signed-out]')
+  const signInLink = document.querySelector<HTMLAnchorElement>('[data-sign-in]')
+  if (signInLink) signInLink.href = signInFor('/feedback/', window.location.hostname)
+  const render = () => {
+    if (signedOut) signedOut.hidden = sessionState().status !== 'signedOut'
+  }
+  subscribeSession(render)
+  render()
+
+  // The note, kept in this tab until it is sent: signing in leaves the page.
+  const kept = (change?: (s: Storage) => void) => {
+    try {
+      change?.(sessionStorage)
+      return JSON.parse(sessionStorage.getItem(DRAFT) ?? 'null') as { kind: string; text: string } | null
+    } catch {
+      return null
+    }
+  }
+  const draft = kept()
+  const note = form?.querySelector('textarea')
+  if (form && note && draft && !note.value) {
+    note.value = draft.text
+    for (const r of form.querySelectorAll<HTMLInputElement>('[name="kind"]'))
+      r.checked = r.value === draft.kind
+  }
+  form?.addEventListener('input', () => {
+    const data = new FormData(form)
+    kept((s) => s.setItem(DRAFT, JSON.stringify({ kind: data.get('kind'), text: data.get('text') })))
+  })
+
   form?.addEventListener('submit', async (event) => {
     event.preventDefault()
     if (!answer) return
@@ -63,10 +100,11 @@ import Base from '../layouts/Base.astro'
         const link = document.createElement('a')
         link.href = signInFor('/feedback/', window.location.hostname)
         link.textContent = 'Sign in'
-        answer.append(link, ' to send a note.')
+        answer.append(link, ' to send a note. It is kept while you do.')
       } else if (res.ok) {
         answer.textContent = body.message ?? 'Thank you!'
         form.reset()
+        kept((s) => s.removeItem(DRAFT))
       } else {
         answer.textContent = body.error ?? 'That didn’t send. Try again in a moment.'
       }

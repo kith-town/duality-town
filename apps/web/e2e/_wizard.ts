@@ -32,7 +32,7 @@ async function backToList(page: Page) {
 /** A finished level 1 Bard, made through every required page. */
 export async function buildBard(page: Page) {
   await page.goto('/build/')
-  await page.getByRole('button', { name: 'Start a character' }).click()
+  await page.getByRole('button', { name: 'New character' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/new character/i)
   await expect(page.locator('.wz-progress')).toContainText('0/6')
 

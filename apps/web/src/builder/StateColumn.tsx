@@ -239,7 +239,7 @@ export function StateColumn({ desk }: { desk: Desk }) {
                   all
                 />
                 <a className="mini" href={href.build(c.id, 'transformation')}>
-                  Answer in the builder
+                  Answer
                 </a>
               </details>
             </>

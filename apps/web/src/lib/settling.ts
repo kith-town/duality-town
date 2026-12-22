@@ -1,6 +1,6 @@
 /** What a page may say before it is known who is here and what their account holds. */
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { sessionState, subscribeSession } from './auth/session'
+import { SESSION_UNKNOWN, sessionState, subscribeSession } from './auth/session'
 import type { SyncStatus } from './sync'
 
 const useSession = () => useSyncExternalStore(subscribeSession, sessionState)
@@ -24,6 +24,28 @@ export function useSettling(sync: SyncStatus): boolean {
   const waited = useWaited()
   if (waited) return false
   return status === 'loading' || (status === 'signedIn' && (sync === 'local' || sync === 'syncing'))
+}
+
+/**
+ * Why a list that looks empty may not be: who is signed in is not known, or their
+ * account has not answered. Null once either has, and stays so through each retry.
+ */
+export function useUnreached(sync: SyncStatus, what: string): string | null {
+  const session = useSession()
+  const { status } = session
+  const who = session.status === 'signedIn' ? session.account.account : null
+  const settling = useSettling(sync)
+  /** The account that has answered: another's answer says nothing of this one. */
+  const [answered, setAnswered] = useState<string | null>(null)
+  const answers = status === 'signedIn' && (sync === 'saved' || sync === 'tooLarge')
+  useEffect(() => {
+    if (answers) setAnswered(who)
+    else if (status === 'signedOut') setAnswered(null)
+  }, [answers, who, status])
+  if (settling || answers || (who !== null && answered === who) || status === 'signedOut')
+    return null
+  if (status === 'loading') return SESSION_UNKNOWN
+  return `Your account can’t be reached, so ${what} here yet. Trying again…`
 }
 
 /**
