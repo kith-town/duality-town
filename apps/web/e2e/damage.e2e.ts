@@ -1,0 +1,90 @@
+import { expect, test } from '@playwright/test'
+import { openSheet } from './_sheet'
+
+const traits = { agility: 0, strength: 2, finesse: 0, instinct: 1, presence: 1, knowledge: -1 }
+const guardian = {
+  class: 'guardian',
+  subclass: 'stalwart',
+  traits,
+  armor: 'chainmail-armor',
+  primary: 'battleaxe',
+  cards: ['get-back-up'],
+  play: { counters: { 'class:Unstoppable': 2 } }
+}
+
+test('a hit asks under the marks, and what is picked changes what the answers mark', async ({
+  page
+}) => {
+  await openSheet(page, guardian)
+  await page.getByRole('button', { name: /^Severe/i }).click()
+  const ask = page.locator('.damage-ask')
+  await expect(ask.getByRole('button', { name: 'Mark 3 HP' })).toBeFocused()
+  // The thresholds stay in view, over the question.
+  const rail = await page.locator('.thresholds').boundingBox()
+  const box = await ask.boundingBox()
+  expect(box?.y).toBeGreaterThan((rail?.y ?? 0) + (rail?.height ?? 0))
+
+  await ask.getByRole('button', { name: /^Iron Will/ }).click()
+  await ask.getByRole('button', { name: /^Get Back Up/ }).click()
+  await ask.getByRole('button', { name: 'Mark 2 Armor Slots and a Stress: no HP' }).click()
+  await expect(ask).toHaveCount(0)
+  await expect(page.locator('.vr-armor')).toContainText('2/4')
+  await expect(page.locator('.vr-stress')).toContainText('1/')
+  await expect(page.locator('.vr-hp')).toContainText('0/')
+})
+
+test('someone with nothing to use gets the two answers alone', async ({ page }) => {
+  await openSheet(page, { class: 'rogue', traits, armor: 'gambeson-armor' })
+  await page.getByRole('button', { name: /^Major/i }).click()
+  const ask = page.locator('.damage-ask')
+  await expect(ask.getByRole('button')).toHaveText([
+    'Mark 2 HP',
+    'Mark an Armor Slot: Minor, 1 HP',
+    'Cancel'
+  ])
+  await page.keyboard.press('Escape')
+  await expect(ask).toHaveCount(0)
+})
+
+test('the Unstoppable Die adds to damage, turns up with a hit, and bars two conditions', async ({
+  page
+}) => {
+  await openSheet(page, guardian)
+  await expect(page.getByRole('button', { name: 'Restrained' })).toBeDisabled()
+  await page.getByRole('button', { name: 'Roll Battleaxe attack' }).click()
+  const tray = page.getByRole('region', { name: 'Dice' })
+  await expect(tray.getByText('Unstoppable Die, to damage')).toBeVisible()
+  await tray.getByRole('button', { name: 'Damage only' }).click()
+  await tray.getByRole('button', { name: 'It marked HP: Unstoppable Die to 3' }).click()
+  await expect(tray.getByRole('button', { name: /^It marked HP/ })).toHaveCount(0)
+})
+
+test('a Rogue adds Sneak Attack after the attack roll', async ({ page }) => {
+  await openSheet(page, { class: 'rogue', traits, armor: 'gambeson-armor', primary: 'greatstaff' })
+  await page.getByRole('button', { name: 'Roll Greatstaff attack' }).click()
+  const tray = page.getByRole('region', { name: 'Dice' })
+  await tray.getByRole('button', { name: /^Roll 2d12/ }).click()
+  await tray.getByRole('button', { name: /^Sneak Attack/ }).click()
+  await tray.getByRole('button', { name: /^Roll damage .* \+ d6$/ }).click()
+  // Powerful: one more die, the lowest discarded.
+  await expect(tray.locator('.dice-damage')).toContainText('dropped')
+})
+
+test('Roll opens on the traits, with none picked, and Escape gives the focus back', async ({
+  page
+}) => {
+  await openSheet(page, guardian)
+  const roll = page.locator('.fabs').getByRole('button', { name: /^Roll/ })
+  await roll.click()
+  const tray = page.getByRole('region', { name: 'Dice' })
+  await expect(tray.getByRole('button', { name: 'Roll 2d12' })).toBeFocused()
+  await expect(tray.getByRole('button', { name: 'No trait' })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  )
+  await tray.getByRole('button', { name: /^Strength/ }).click()
+  await expect(tray.getByRole('button', { name: 'Roll 2d12+2' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(tray).toHaveCount(0)
+  await expect(roll).toBeFocused()
+})

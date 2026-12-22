@@ -1,10 +1,21 @@
 /** The sheet's fight controls: the compact bar's steppers and the damage threshold rail. */
+import { roll } from '@randsum/roller'
 import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useRef, useState } from 'react'
 import { has } from '../campaigns/rulesets'
 import type { Character, Derived } from './character'
+import {
+  blockedBy,
+  type HitOption,
+  notesFor,
+  optionsFor,
+  sayHit,
+  settleHit,
+  slotKind
+} from './hits'
 import { Calc, working } from './marks'
 import type { PlayFn } from './Sheet'
+import { Facet, Opts } from './trayParts'
 
 const SEVERITY = [
   { name: 'Minor', hp: 1 },
@@ -58,35 +69,27 @@ export function Stepper({
   )
 }
 
-/**
- * The threshold rail. Pick the damage you took; the rail then asks whether an
- * Armor Slot drops it one step, and only then marks Hit Points.
- */
-export function DamageRail({ c, d, play }: { c: Character; d: Derived; play: PlayFn }) {
-  const [taken, setTaken] = useState<number | null>(null)
-  const hpMax = d.hp?.value ?? 0
-  const armorLeft = d.armorScore.value - c.play.armor
-  // Massive damage (SRD p.50, optional): twice the Severe threshold marks 4 HP.
-  const massive = has(c.campaign?.rules, 'core.massive')
-  const bands = massive ? [...SEVERITY, { name: 'Massive', hp: 4 } as const] : SEVERITY
-  const hit = taken === null ? undefined : bands[taken]
-  const lower = taken === null ? undefined : bands[taken - 1]
-  const mark = (hp: number, armor: number) => {
-    // Severe damage drops a Martial Artist out of a stance (SRD p.13).
-    const severe = hp >= 3 && d.stance ? { stance: null } : {}
-    play({ hp: Math.min(hpMax, c.play.hp + hp), armor: c.play.armor + armor, ...severe })
-    setTaken(null)
-  }
-  const ask = useRef<HTMLDivElement>(null)
-  // The prompt floats over the tracks, so nothing below it moves. Focus goes to its first answer.
-  useEffect(() => {
-    if (taken !== null) ask.current?.querySelector('button')?.focus()
-  }, [taken])
+/** The bands a hit can land in: Massive damage (SRD p.50, optional) is twice Severe, for 4 HP. */
+const bandsOf = (c: Character) =>
+  has(c.campaign?.rules, 'core.massive') ? [...SEVERITY, { name: 'Massive', hp: 4 }] : SEVERITY
+
+/** The threshold rail. Pick the damage you took: `DamageAsk` then says what it marks. */
+export function DamageRail({
+  c,
+  d,
+  taken,
+  take
+}: {
+  c: Character
+  d: Derived
+  /** The band picked, by its place on the rail. */
+  taken: number | null
+  take: (band: number | null) => void
+}) {
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: Escape closes the prompt from any button in it
-    <div className="damage" onKeyDown={e => e.key === 'Escape' && setTaken(null)}>
+    <div className="damage">
       <div className="thresholds">
-        {bands.map((s, i) => (
+        {bandsOf(c).map((s, i) => (
           <span key={s.name} className="th-part">
             {(i === 1 || i === 2) && (
               <Calc
@@ -110,9 +113,9 @@ export function DamageRail({ c, d, play }: { c: Character; d: Derived; play: Pla
               <button
                 type="button"
                 className="th-band"
-                disabled={hpMax === 0}
+                disabled={!d.hp?.value}
                 aria-pressed={taken === i}
-                onClick={() => setTaken(taken === i ? null : i)}
+                onClick={() => take(taken === i ? null : i)}
               >
                 <b>{s.name}</b>
                 <span>mark {s.hp} HP</span>
@@ -121,28 +124,137 @@ export function DamageRail({ c, d, play }: { c: Character; d: Derived; play: Pla
           </span>
         ))}
       </div>
-      {hit && (
-        <div className="damage-ask" ref={ask}>
-          <b>{hit.name} damage.</b>
-          <Button native>
-            <button type="button" className="btn" onClick={() => mark(hit.hp, 0)}>
-              Mark {hit.hp} HP
+    </div>
+  )
+}
+
+/**
+ * The question a hit asks, under the marks it is about to change: mark the Hit Points, or an
+ * Armor Slot first. Under the two answers, what this character's armor, class, ancestry and
+ * cards can do about it; one picked changes what the answers say and mark (`hits.ts`).
+ */
+export function DamageAsk({
+  c,
+  d,
+  band,
+  play,
+  close
+}: {
+  c: Character
+  d: Derived
+  band: number
+  play: PlayFn
+  close: () => void
+}) {
+  const [picked, setPicked] = useState<string[]>([])
+  const ask = useRef<HTMLDivElement>(null)
+  // It floats, so nothing below it moves. Focus goes to its first answer (a frame on, for the
+  // kit's buttons to settle), and a phone scrolls to it.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a hit in another band is a new question
+  useEffect(() => {
+    setPicked([])
+    const frame = requestAnimationFrame(() => {
+      ask.current?.querySelector('button')?.focus({ preventScroll: true })
+      ask.current?.scrollIntoView({ block: 'nearest' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [band])
+  const hit = bandsOf(c)[band]
+  if (!hit) return null
+  const options = optionsFor(c, d, hit.hp)
+  const on = options.filter(o => picked.includes(o.key))
+  const bare = settleHit(c, d, hit.hp, false, on)
+  const armored = settleHit(c, d, hit.hp, true, on)
+  // An Armor Slot is offered while one is left and it would do something.
+  const answers = [false, ...(armored.armor > bare.armor ? [true] : [])]
+  const only = slotKind(d)
+  const notes = notesFor(c, d)
+  const also = [...notes.before, ...notes.after]
+  const commit = (slot: boolean) => {
+    const done = settleHit(c, d, hit.hp, slot, on, () => roll('1d6').total)
+    play(done.patch, done.lines.join(' · ') || undefined)
+    close()
+  }
+  const pick = (o: HitOption) =>
+    setPicked(
+      picked.includes(o.key)
+        ? picked.filter(k => k !== o.key)
+        : [
+            ...picked.filter(k => !o.oneOf || options.find(x => x.key === k)?.oneOf !== o.oneOf),
+            o.key
+          ]
+    )
+  const chips = (legend: string, list: HitOption[]) =>
+    list.length > 0 && (
+      <Opts legend={legend}>
+        {list.map(o => {
+          const why = picked.includes(o.key) ? null : blockedBy(c, d, o, on)
+          return (
+            <Facet
+              key={o.key}
+              on={picked.includes(o.key)}
+              disabled={!!why}
+              {...(why ? { title: why } : {})}
+              onClick={() => pick(o)}
+            >
+              {o.name}{' '}
+              <small>
+                {o.gives}
+                {o.when ? `, ${o.when}` : ''}
+              </small>
+            </Facet>
+          )
+        })}
+      </Opts>
+    )
+  return (
+    <div className="ask-well">
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: Escape closes the prompt from any button in it */}
+      <div className="damage-ask" ref={ask} onKeyDown={e => e.key === 'Escape' && close()}>
+        <b>{hit.name} damage.</b>
+        {answers.map(slot => (
+          <Button native key={String(slot)} {...(slot ? { variant: 'quiet' as const } : {})}>
+            <button
+              type="button"
+              className={slot ? 'btn ghost' : 'btn'}
+              onClick={() => commit(slot)}
+            >
+              {sayHit(slot ? armored : bare)}
+              {slot && only ? ` (${only} damage only)` : ''}
             </button>
           </Button>
-          {armorLeft > 0 && (
-            <Button native variant="quiet">
-              <button type="button" className="btn ghost" onClick={() => mark(lower?.hp ?? 0, 1)}>
-                Mark an Armor Slot: {lower ? `${lower.name}, ${lower.hp} HP` : 'no HP'}
-              </button>
-            </Button>
-          )}
-          <Button native size="sm">
-            <button type="button" className="mini" onClick={() => setTaken(null)}>
-              Cancel
-            </button>
-          </Button>
-        </div>
-      )}
+        ))}
+        <Button native size="sm">
+          <button type="button" className="mini" onClick={close}>
+            Cancel
+          </button>
+        </Button>
+        {chips(
+          'Yours to use',
+          options.filter(o => !o.kind)
+        )}
+        {chips(
+          'If it’s physical',
+          options.filter(o => o.kind === 'physical')
+        )}
+        {also.length > 0 && (
+          <details className="ask-also">
+            <summary>Also: {also.map(n => n.name).join(', ')}</summary>
+            <ul>
+              {notes.before.map(n => (
+                <li key={n.name}>
+                  Before you compare, <b>{n.name}</b>: {n.text}
+                </li>
+              ))}
+              {notes.after.map(n => (
+                <li key={n.name}>
+                  After, <b>{n.name}</b>: {n.text}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </div>
     </div>
   )
 }

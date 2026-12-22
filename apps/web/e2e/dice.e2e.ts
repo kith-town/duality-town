@@ -44,7 +44,7 @@ test('a Warrior holds a secondary beside a two-handed weapon and adds the level 
     secondary: 'shortsword',
     armor: 'unarmored'
   })
-  const gear = page.getByRole('region', { name: 'Weapons, armor and inventory' })
+  const gear = page.locator('.grp-weapons')
   await expect(gear.getByRole('button', { name: 'Roll Shortsword attack' })).toBeVisible()
   await expect(gear.getByRole('button', { name: 'Roll Longsword attack' })).toHaveAttribute(
     'title',

@@ -31,7 +31,7 @@ export function LastMarks(props: Props) {
   if (last) return <DeathMoves {...props} />
   if (readOnly || !hpMax || d.stress.value === 0 || c.play.stress < d.stress.value) return null
   return (
-    <p slot="stats" className="notice last-mark">
+    <p className="notice last-mark">
       <span>Every Stress is marked. If you must mark another, mark a Hit Point instead.</span>
       <Button native size="sm">
         <button
@@ -94,7 +94,7 @@ function DeathMoves({ c, d, readOnly, play, keep, party }: Props) {
   }
 
   return (
-    <div slot="stats" className="notice last-hp last-mark">
+    <div className="notice last-hp last-mark">
       <span>
         Last Hit Point marked.{' '}
         {d.hopeMax <= 0 && 'Every Hope slot is scarred: this character’s journey ends. '}

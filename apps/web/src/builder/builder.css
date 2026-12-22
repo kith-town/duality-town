@@ -1060,26 +1060,52 @@ table.pick tr.on {
   font-weight: 800;
   font-size: 1.45rem;
 }
-.damage {
+.ask-well {
   position: relative;
 }
 .damage-ask {
-  /* The prompt takes the rail's place: the tracks it is about to change stay in view. */
+  /* Under the marks it is about to change, over what follows: the thresholds stay in view. */
   position: absolute;
-  top: 0;
+  top: 0.35rem;
   left: 0;
   right: 0;
-  min-height: 100%;
   z-index: 5;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 0.35rem;
-  padding: 0.2rem 0.5rem;
+  padding: 0.45rem 0.5rem;
   border: 2px solid var(--frame);
   border-radius: 8px;
   background: var(--paper-raised);
   box-shadow: 0 8px 18px -8px rgb(36 26 51 / 0.6);
+}
+/* What the character can do about the hit, a line to itself under the answers. */
+.damage-ask .dice-opts,
+.ask-also {
+  flex: 1 1 100%;
+}
+.damage-ask .btn {
+  max-width: 100%;
+  white-space: normal;
+}
+.damage-ask .facet {
+  text-align: left;
+  white-space: normal;
+}
+.damage-ask .facet small {
+  font-weight: 500;
+}
+.ask-also {
+  font-size: 0.78rem;
+}
+.ask-also summary {
+  cursor: pointer;
+}
+.ask-also ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.1rem;
 }
 .notice.last-hp {
   margin: 0;
@@ -2506,9 +2532,10 @@ table.pick.armor th:nth-child(4) {
 .sheet .th-part:last-child .th-band {
   flex-grow: 1.25;
 }
+/* The pieces nest with no gap between them: one rail, read left to right. */
 .sheet .th-part + .th-part,
-.sheet .th-num + .th-band {
-  margin-left: calc(4px - var(--d));
+.sheet .th-num + * {
+  margin-left: calc(0px - var(--d));
 }
 .sheet .th-part:first-child .th-band {
   clip-path: polygon(0 0, calc(100% - var(--d)) 0, 100% 50%, calc(100% - var(--d)) 100%, 0 100%);
@@ -2769,7 +2796,8 @@ table.pick.armor th:nth-child(4) {
 .dice-damage {
   margin: 0;
   padding: 0.3rem 0.5rem;
-  border-left: 4px solid var(--kind-weapon, var(--frame));
+  border: 1px solid var(--rule);
+  border-radius: var(--sq);
   background: var(--paper-sunk);
   font-size: 0.85rem;
 }
@@ -2878,7 +2906,7 @@ table.pick.armor th:nth-child(4) {
     bottom: 0;
     width: 100vw;
     max-height: 80dvh;
-    padding-bottom: 4.25rem;
+    padding-bottom: env(safe-area-inset-bottom);
     border-width: 2px 0 0;
     border-radius: var(--radius) var(--radius) 0 0;
   }
@@ -4218,6 +4246,342 @@ st-stat-row.traits {
   font-weight: 700;
 }
 
+/* The sheet's three pages, under the stat rows: tabs on the box that holds what
+   they switch, so the top stays put and only the box changes. */
+.sheet-tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-block-start: 0.2rem;
+  padding-inline: 0.5rem;
+}
+.sheet-tabs a {
+  display: flex;
+  align-items: center;
+  padding: 0.25rem 0.9rem;
+  border: 2px solid var(--frame);
+  border-bottom: 0;
+  border-radius: var(--sq) var(--sq) 0 0;
+  background: var(--paper);
+  color: var(--ink-muted);
+  font-weight: 600;
+  text-decoration: none;
+}
+.sheet-tabs a:hover {
+  color: var(--plum);
+}
+.sheet-tabs a[aria-current='page'] {
+  position: relative;
+  /* Over the box's top rule, so the open tab and its box read as one. */
+  margin-bottom: -2px;
+  padding-bottom: calc(0.25rem + 2px);
+  background: var(--paper-raised);
+  color: var(--plum);
+  font-weight: 700;
+}
+@media screen {
+  st-sheet.sheet:has(> .sheet-tabs)::part(body) {
+    margin-block-start: 0;
+  }
+  st-sheet.sheet:has(> .sheet-tabs)::part(page) {
+    padding: 0.5rem;
+    border: 2px solid var(--frame);
+    border-radius: var(--radius);
+    background: var(--paper-raised);
+  }
+}
+
+/* ---- The sheet's top: the same on every page ----
+   Boxes of paper, each named on a plaque centred on its top edge, their contents
+   centred under it. First Defense beside the Traits; then Damage and Health,
+   Active Weapons, and Hope and Experience side by side, as the paper sheet
+   pairs them; then the Conditions and Gold. */
+.grp {
+  position: relative;
+  min-width: 0;
+  padding: 1.05rem 0.7rem 0.6rem;
+  border: 2px solid var(--frame);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+}
+.grp-label {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% -55%;
+  margin: 0;
+  padding: 0.12rem 0.85rem;
+  border-radius: var(--sq);
+  background: var(--band);
+  color: var(--on-band);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+/* A part's own name inside a box: small, centred, its count beside it. */
+.grp .vr-label {
+  justify-content: center;
+}
+.grp .vr-meter {
+  justify-items: center;
+  text-align: center;
+}
+.sheet .grp .track {
+  justify-content: center;
+}
+
+/* Defense, then the traits. */
+.sheet fieldset.top-stats {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.95rem 0.5rem;
+  margin-top: 0.9rem;
+}
+@media (max-width: 39.99rem) {
+  .sheet fieldset.top-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.grp-defense {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+}
+.grp-defense .vr-evasion {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+}
+.grp-defense .vr-armor {
+  gap: 0.3rem;
+}
+.grp-traits {
+  padding-inline: 0.4rem;
+}
+@media (min-width: 64rem) {
+  .sheet .traits::part(cells) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+/* A trait: its number over its name and verbs, centred, with no box of its own.
+   Roll shows on hover or focus where there is a mouse; a finger always sees it. */
+.sheet .traits .tstat,
+.sheet .traits .tstat.spellcast {
+  position: relative;
+  gap: 0.1rem;
+  padding: 0.1rem 0.2rem;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  text-align: center;
+}
+/* Wider than a phone: the number over the name over the verbs, centred; Roll at the
+   tile's corner. */
+@media (min-width: 46.01rem) {
+  .sheet .traits .tstat {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'num' 'name' 'verbs';
+    justify-items: center;
+    align-content: start;
+  }
+  .sheet .traits .tstat-num {
+    font-size: 1.9rem;
+  }
+  .sheet .traits .tstat-label b {
+    justify-content: center;
+  }
+  .sheet .traits .tstat-roll {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+}
+.sheet .traits .tstat-num {
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+/* A phone hides the Spellcast badge: the trait's name carries a gold rule instead. */
+.sheet .traits .tstat.spellcast abbr {
+  border-bottom: 2px solid var(--gold);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sheet .traits .tstat-roll {
+    opacity: 0;
+  }
+  .sheet .traits .tstat:is(:hover, :focus-within) .tstat-roll {
+    opacity: 1;
+  }
+}
+
+/* The three boxes by use, then the Conditions and Gold. */
+.top-groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.95rem 0.5rem;
+  align-items: stretch;
+  margin-top: 0.55rem;
+}
+@media (min-width: 40rem) {
+  .top-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'health hope'
+      'weapons side';
+  }
+  .grp-health {
+    grid-area: health;
+  }
+  .grp-weapons {
+    grid-area: weapons;
+  }
+  .grp-hope {
+    grid-area: hope;
+  }
+  .grp-stack {
+    grid-area: side;
+  }
+}
+@media (min-width: 64rem) {
+  .top-groups {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'health weapons hope'
+      'side side side';
+  }
+  .grp-stack {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  }
+}
+/* A phone: Hope straight after health, then the weapons, the conditions and Gold. */
+@media (max-width: 39.99rem) {
+  .grp-hope {
+    order: -1;
+  }
+  .grp-health {
+    order: -2;
+  }
+}
+.grp-stack {
+  display: grid;
+  gap: 0.95rem 0.5rem;
+  min-width: 0;
+}
+.grp-stack > .grp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Damage and Health, and Hope: their parts stacked and centred, a rule between. */
+.grp-health,
+.grp-hope {
+  display: grid;
+  align-content: start;
+  gap: 0;
+  padding-inline: 0.6rem;
+}
+:is(.grp-health, .grp-hope) > :not(.grp-label) + * {
+  margin-top: 0.4rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--rule);
+}
+.grp-health > .vr-hp {
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+}
+.grp-health > .vr-hp .damage {
+  width: 100%;
+}
+.grp-hope .hope-sec .mark {
+  width: 24px;
+  height: 24px;
+}
+.grp-hope .vr-feature .pr-line {
+  justify-content: center;
+}
+.grp-hope .vr-exp {
+  justify-items: stretch;
+  text-align: start;
+}
+
+/* Active Weapons: Proficiency centred under the plaque, then the two slots. */
+.grp-weapons {
+  display: grid;
+  align-content: start;
+  gap: 0.4rem;
+}
+.grp-weapons > .prof {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  color: var(--plum);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.grp-weapons .prof-dots i {
+  border-color: var(--frame);
+}
+.vr-gold .gold {
+  gap: 0.1rem;
+}
+.vr-gold .gold-row {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  align-items: center;
+}
+.vr-gold .gold-row .mark {
+  width: 16px;
+  height: 16px;
+}
+.pr-line,
+.pr-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.pr-name {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  text-align: start;
+  text-decoration: underline dotted var(--ink-muted);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.pr-text {
+  font-size: 0.85rem;
+}
+.pr-text p {
+  margin: 0.2rem 0 0;
+}
+.pr-list {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pr-exp-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+
 /* The Log page: one line per level gained or roll made. */
 .log-list {
   display: grid;
@@ -4257,6 +4621,7 @@ st-stat-row.traits {
 }
 @media (pointer: coarse) {
   .sheet-pages a,
+  .sheet-tabs a,
   .pane-head a.stat-label {
     min-height: 40px;
   }
@@ -4437,4 +4802,152 @@ st-stat-row.traits {
   .stop-sign {
     display: none !important;
   }
+}
+
+/* Undo and Roll float at the screen's corner, on every page of a sheet you play. */
+.fabs {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 21;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.fabs .btn {
+  min-height: 3.25rem;
+  padding: 0 1.2rem;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.28);
+  font-size: 1.05rem;
+}
+.fabs .fab-undo {
+  border-color: var(--frame);
+  background: var(--paper-raised);
+  color: var(--plum);
+}
+.fabs .fab-undo:disabled {
+  border-color: var(--rule);
+  background: var(--paper-raised);
+  color: var(--ink-muted);
+  opacity: 1;
+}
+@media print {
+  .fabs {
+    display: none;
+  }
+}
+
+/* An unfinished character's note hangs from the name band, joined to it. */
+st-sheet.sheet:has(> p.notice[slot='stats'])::part(top) {
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+}
+st-sheet.sheet:has(> p.notice[slot='stats'])::part(stats) {
+  margin-block-start: 0;
+}
+.sheet > p.notice[slot='stats'] {
+  margin: 0;
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+/* On a phone the Undo message, which carries its own Undo, stands in for the Undo
+   button beside Roll, on the same line. */
+@media (max-width: 46rem) {
+  /* The open tray keeps below the screen's middle, so the sheet above it can
+     still be pressed: a weapon or a feature rolls with the tray open. */
+  :root:has(.fabs) .dice {
+    max-height: 45dvh;
+  }
+  :root:has(.undo-toast:not(.empty)) .fab-undo {
+    display: none;
+  }
+  :root:has(.fabs) .undo-toast:not(.empty) {
+    right: calc(var(--fab-roll, 7.5rem) + 1.5rem);
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    min-width: 0;
+    min-height: 3.25rem;
+  }
+  :root:has(.dice) .undo-toast:not(.empty) {
+    right: 0.5rem;
+  }
+  /* Room for that message under what the tray holds. */
+  :root:has(.undo-toast:not(.empty)) .dice {
+    max-height: calc(45dvh + 4.25rem);
+    padding-bottom: 4.25rem;
+  }
+}
+/* Roll stays at the tray's foot however long the choices above it run. */
+.dice-go {
+  position: sticky;
+  bottom: -0.55rem;
+  z-index: 1;
+  padding-block: 0.4rem 0.55rem;
+  background: var(--paper-raised);
+}
+.dice-tell {
+  margin: 0;
+  font-size: 0.85rem;
+}
+.dice:focus {
+  outline: none;
+}
+/* On a phone every press is a finger: the page tabs and the Hope feature's name are
+   40px tall at least. */
+@media (max-width: 46rem) {
+  .sheet-tabs a,
+  .pr-name {
+    min-height: 2.5rem;
+  }
+  .sheet-tabs a {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+}
+
+/* Room under the page's last line, so the floating buttons never cover it. */
+@media screen {
+  body:has(.fabs) .sheet-body {
+    padding-bottom: 4.5rem;
+  }
+}
+/* The last Hit Point and a full Stress line speak inside the box with the marks. */
+.grp-health .last-mark {
+  justify-content: center;
+  margin-top: 0.5rem;
+  text-align: center;
+}
+/* While the damage question is open, nothing floats over its answers; while the dice tray
+   is, its own Roll is the one to press. The Undo message still carries an Undo. */
+:root:has(.damage-ask) .fabs,
+:root:has(.dice) .fabs {
+  display: none;
+}
+/* On a phone the floating buttons take less of the sheet: Undo shows only when there
+   is something to take back, and both are a little smaller. */
+@media (max-width: 46rem) {
+  .fabs .fab-undo:disabled {
+    display: none;
+  }
+  .fabs .btn {
+    min-height: 2.9rem;
+    padding: 0 0.95rem;
+  }
+}
+/* A fieldset is as wide as its widest line unless told otherwise: the gear keeps to
+   its column. */
+.scol fieldset,
+.scol-gear .pane,
+.scol-gear .slots,
+.scol-gear .equip-slot,
+.grp-weapons .slots,
+.grp-weapons .equip-slot {
+  min-inline-size: 0;
+}
+.scol-gear .pane,
+.scol-gear .slots,
+.scol-gear .equip-slot,
+.grp-weapons .slots,
+.grp-weapons .equip-slot {
+  grid-template-columns: minmax(0, 1fr);
 }

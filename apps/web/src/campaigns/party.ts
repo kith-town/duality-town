@@ -3,6 +3,7 @@
  * this browser takes its name, level and defences from that sheet, live.
  */
 import { type Character, derive } from '../builder/character'
+import { conditionsOf } from '../builder/classPools'
 import type { Campaign, PartyMember } from './campaign'
 import { tierOf } from './encounter'
 
@@ -49,11 +50,7 @@ export function resolve(
     stress: { value: c.play.stress, max: d.stress.value },
     hope: c.play.hope,
     armor: { value: c.play.armor, max: d.armorScore.value },
-    // The last Stress makes a character Vulnerable, whether or not it was marked (SRD 2.0 p.50).
-    conditions:
-      c.play.stress >= d.stress.value && !c.play.conditions.includes('Vulnerable')
-        ? [...c.play.conditions, 'Vulnerable']
-        : c.play.conditions,
+    conditions: conditionsOf(c, d),
     major: d.major.value,
     severe: d.severe.value
   }

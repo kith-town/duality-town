@@ -220,6 +220,7 @@ dialog.share .rest-sub:not(:first-child) {
       .back,
       .sheet-actions,
       .sheet-pages,
+      .sheet-tabs,
       .quickbar,
       .notice,
       .mini,
@@ -307,9 +308,9 @@ dialog.share .rest-sub:not(:first-child) {
   .sheet .pane-head:has(+ .hand-empty) {
     display: none;
   }
-  /* The six traits and Hope keep one row, and the damage bands their words. */
+  /* The six traits keep one row, and the damage bands their words. */
   .traits::part(cells) {
-    grid-template-columns: repeat(6, minmax(0, 1fr)) 1.2fr;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
   .sheet .traits {
     gap: 0.25rem;
@@ -327,11 +328,12 @@ dialog.share .rest-sub:not(:first-child) {
   .sheet .vr-hp {
     flex: 1 0 auto;
   }
+  /* The rail fills the health box, a cell of the top's grid: its bands may narrow. */
   .sheet .vr-hp .damage {
-    flex: 1 0 26rem;
+    flex: 1 1 auto;
   }
   .sheet .th-band {
-    min-width: 5.5rem;
+    min-width: 0;
   }
   .sheet .art:has(.art-empty) {
     display: none;

@@ -99,17 +99,17 @@ export type Damage = {
   /** Each die as it fell, with its size. */
   rolled: { sides: number; value: number }[]
   flat: number
-  /** A die rolled and discarded: the Aggressive stance's lowest. */
-  dropped?: { sides: number; value: number }
+  /** Dice rolled and discarded, the lowest: the Aggressive stance's, a Powerful weapon's. */
+  dropped?: { sides: number; value: number }[]
   /** The critical's extra: the most the dice could show. */
   critical: number
   total: number
 }
 
-/** What a martial stance does to damage dice (SRD p.13). */
+/** What a martial stance (SRD p.13) or a Powerful or Massive weapon does to damage dice. */
 export type DamageStyle = {
-  /** One more damage die, the lowest of them all discarded. */
-  extra?: boolean
+  /** This many more damage dice, as many of the lowest discarded. */
+  extra?: number
   /** A 1 counts as the die's highest. */
   ones?: boolean
 }
@@ -122,20 +122,23 @@ export function rollDamage(
   const parsed = parseDamage(notation)
   if (!parsed) return null
   const first = parsed.dice[0]
-  const dice = style.extra && first ? [...parsed.dice, { ...first, count: 1 }] : parsed.dice
+  const dice =
+    style.extra && first ? [...parsed.dice, { ...first, count: style.extra }] : parsed.dice
   const rolled = dice.flatMap(({ count, sides }) => {
     const r = roll(`${count}d${sides}`)
     const values = (r.rolls[0] as unknown as { rolls: number[] } | undefined)?.rolls ?? []
     return values.map(value => ({ sides, value: style.ones && value === 1 ? sides : value }))
   })
-  const lowest = rolled.findIndex(x => x.value === Math.min(...rolled.map(y => y.value)))
-  const [dropped] = style.extra ? rolled.splice(lowest, 1) : []
+  const dropped = Array.from({ length: style.extra ?? 0 }, () => {
+    const lowest = rolled.findIndex(x => x.value === Math.min(...rolled.map(y => y.value)))
+    return rolled.splice(lowest, 1)
+  }).flat()
   const most = parsed.dice.reduce((n, x) => n + x.count * x.sides, 0)
   const extra = critical ? most : 0
   return {
     rolled,
     flat: parsed.flat,
-    ...(dropped ? { dropped } : {}),
+    ...(dropped.length ? { dropped } : {}),
     critical: extra,
     total: rolled.reduce((n, x) => n + x.value, 0) + parsed.flat + extra
   }

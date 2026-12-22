@@ -15,6 +15,8 @@ export type RollAsk = {
     type: string
     /** The dice when it is dealt as magic, for a weapon that can deal either and differs. */
     magic?: string
+    /** The weapon rolls one more damage die and discards the lowest: "Powerful", "Massive". */
+    extra?: string
     /** A Melee attack, which can start a combo strike. */
     melee?: boolean
   }
