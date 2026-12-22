@@ -69,3 +69,40 @@ describe('anchor', () => {
     expect(missed).toEqual([])
   })
 })
+
+describe('text a GM wrote', () => {
+  test('HTML in it is shown, never drawn', () => {
+    const out = md('Hi <b onclick="x()">you</b>\n\n<div style="position:fixed">Sign in</div>')
+    expect(out).not.toMatch(/<(b|div)\b/)
+    expect(out).toContain('&lt;div')
+    for (const [open, close] of [
+      ['<kbd>', '</kbd>'],
+      ['<code>', '</code>'],
+      ['<pre>', '</pre>'],
+      ['<script>', '</script>'],
+      ['<a href="x">', '</a>'],
+      ['<!--', '-->'],
+      ['### <kbd>', '</kbd>'],
+      ['- **<kbd>', '</kbd>**'],
+      ['| a |\n|---|\n| <kbd>', '</kbd> |'],
+      ['`<kbd>` <kbd>', '</kbd>'],
+      ['[x <kbd>', '</kbd>](/build/)']
+    ])
+      for (const lead of ['', 'Hi '])
+        expect(md(`${lead}${open}<img/src=x/onerror=alert(1)>${close}`)).not.toMatch(
+          /<(img|kbd|script|pre>)/
+        )
+  })
+
+  test('a link goes to a web page, with its address kept, and nowhere else', () => {
+    expect(md('[a](javascript:alert(1))')).not.toContain('href')
+    expect(md('[a](/rules/combat/)')).toContain('<a href="/rules/combat/">a</a>')
+    for (const typed of ['https://x.example/?a=1&b=2', 'https://x.example/?a=1&amp;b=2'])
+      expect(md(`[a](${typed})`)).toContain('href="https://x.example/?a=1&amp;b=2"')
+  })
+
+  test('a picture is its words, so no page fetches one', () => {
+    expect(md('![A map](https://elsewhere.example/x.png)')).toBe('<p>A map</p>\n')
+    expect(md('![A map](/auth/sign-in/)')).toBe('<p>A map</p>\n')
+  })
+})

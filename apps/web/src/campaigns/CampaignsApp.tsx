@@ -53,7 +53,7 @@ export default function CampaignsApp() {
         settling={settling}
       />
     )
-  if (route.view === 'table') return <TableView id={route.table} />
+  if (route.view === 'table') return <TableView id={route.table} tab={route.tab} />
   if (route.view === 'tablePc')
     return <TableSeatSheet table={route.table} account={route.account} page={route.page} />
   if (route.view === 'join') return <JoinView invite={route.invite} />

@@ -5,8 +5,10 @@
  */
 import { Button } from 'kithtown/ui/react/button'
 import { useState } from 'react'
+import { useSignedOutHere } from '../lib/settling'
 import type { Answer, TableRoll, TableSnapshot } from '../table/protocol'
 import { sendTo, useTable } from '../table/socket'
+import { useTables } from '../table/tables'
 import type { Campaign } from './campaign'
 import { useCampaignTable } from './LiveTable'
 import { Head } from './parts'
@@ -80,10 +82,28 @@ export function RollFeed({
   )
 }
 
-/** The GM's own look at them, on the campaign page and the run screen: nothing before players join. */
-export function GmRolls({ c }: { c: Campaign }) {
+/**
+ * The GM's own look at them, on the campaign page and the run screen: nothing before players
+ * join. `joined`: somebody has, so while their table is out of reach it says so.
+ */
+export function GmRolls({ c, joined = false }: { c: Campaign; joined?: boolean }) {
   const info = useCampaignTable(c)
-  const { table } = useTable(info?.id ?? null)
+  const { status, table } = useTable(info?.id ?? null)
+  const { loaded } = useTables()
+  const signedOut = useSignedOutHere()
+  if (joined && !table)
+    return (
+      <section className="rolls" aria-label="Rolls">
+        <Head>Rolls</Head>
+        <p className="camp-empty static">
+          {signedOut
+            ? 'Sign in to see what your players roll.'
+            : status === 'ended' || status === 'refused' || (loaded && !info)
+              ? 'Not connected to your players.'
+              : 'Connecting to your players…'}
+        </p>
+      </section>
+    )
   if (!info || !table || table.seats.length === 0) return null
   // The room adds it, once for each roll, and `GmSync` brings the new total here.
   const take = (roll: TableRoll) => sendTo(info.id, { type: 'took', id: roll.id })

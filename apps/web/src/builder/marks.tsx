@@ -189,7 +189,7 @@ export function DomainIcon({ domain }: { domain: string }) {
   )
 }
 
-/** SRD Markdown. The text is the repo's own data, never user input. */
+/** SRD Markdown, or a GM's own words in it: `md` lets no HTML of theirs through. */
 export function Md({ text, inline }: { text: string; inline?: boolean }) {
   const html = inline ? mdInline(text) : mdToHtml(text)
   const Tag = inline ? 'span' : 'div'

@@ -184,7 +184,12 @@ export function tick(c: Countdown, by = 1): Countdown {
 }
 
 /** Whether a tick can be put back: a loop at its start may have just come round. */
-export const canUntick = (c: Countdown): boolean => c.value < c.start || (c.loop && c.triggered > 0)
+export const canUntick = (c: {
+  value: number
+  start: number
+  loop?: boolean
+  triggered?: number
+}): boolean => c.value < c.start || (c.loop === true && (c.triggered ?? 0) > 0)
 
 /** Put one back, for a tick that should not have been; from the trigger that takes the trigger back too. */
 export function untick(c: Countdown): Countdown {

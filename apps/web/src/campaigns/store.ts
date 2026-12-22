@@ -176,7 +176,7 @@ export function deleteHomebrew(id: string, slug: string) {
  * /campaigns/g/<id>/pc/<account>/ a player's sheet as the GM sees it,
  * /campaigns/g/<id>/party/, …/table/, …/notes/ its tabs (the campaign's own address is Overview),
  * /campaigns/g/<id>/rules/ the campaign's rules,
- * /campaigns/t/<table id>/ a live table as a player sees it,
+ * /campaigns/t/<table id>/ a live table as a player sees it, …/party/ and …/table/ its tabs,
  * /campaigns/t/<table id>/pc/<account>/ a fellow player's sheet, /campaigns/join/<invite>/ ----
  */
 export type Route =
@@ -187,7 +187,7 @@ export type Route =
   | { view: 'homebrew'; id: string; slug: string; back: string | null }
   | { view: 'pc'; id: string; account: string; page: SheetPage }
   | { view: 'rules'; id: string }
-  | { view: 'table'; table: string }
+  | { view: 'table'; table: string; tab: PlayerTab }
   | { view: 'tablePc'; table: string; account: string; page: SheetPage }
   | { view: 'join'; invite: string }
 
@@ -202,6 +202,10 @@ export const BASE = '/campaigns/'
 export const CAMPAIGN_TABS = ['overview', 'party', 'table', 'notes'] as const
 export type CampaignTab = (typeof CAMPAIGN_TABS)[number]
 
+/** The same tabs as a player has them. Notes is the GM's alone: nothing in it is shared. */
+export const PLAYER_TABS = ['overview', 'party', 'table'] as const
+export type PlayerTab = (typeof PLAYER_TABS)[number]
+
 /** A seat's sheet has the Builder's three pages: `…/pc/<account>/story/`, `…/log/`. */
 const sheetPage = (part: string | undefined): SheetPage =>
   part === 'story' || part === 'log' ? part : 'sheet'
@@ -211,7 +215,7 @@ export function parse(parts: string[]): Route {
   if (g === 't' && id)
     return e === 'pc' && eid
       ? { view: 'tablePc', table: id, account: eid, page: sheetPage(run) }
-      : { view: 'table', table: id }
+      : { view: 'table', table: id, tab: e === 'party' || e === 'table' ? e : 'overview' }
   if (g === 'join' && id) return { view: 'join', invite: id }
   if (g !== 'g' || !id) return { view: 'list' }
   if (e === 'pc' && eid) return { view: 'pc', id, account: eid, page: sheetPage(run) }
@@ -254,6 +258,9 @@ export const href = {
   pc: (id: string, account: string) => `${g(id)}pc/${account}/`,
   rules: (id: string) => `${g(id)}rules/`,
   table: (table: string) => `${BASE}t/${table}/`,
+  /** One of its tabs, as a player sees it; Overview is the table's own address. */
+  tableTab: (table: string, tab: PlayerTab) =>
+    tab === 'overview' ? `${BASE}t/${table}/` : `${BASE}t/${table}/${tab}/`,
   tablePc: (table: string, account: string) => `${BASE}t/${table}/pc/${account}/`,
   join: (invite: string) => `${BASE}join/${invite}/`
 }

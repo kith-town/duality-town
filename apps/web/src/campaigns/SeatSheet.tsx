@@ -82,7 +82,7 @@ export function TableSeatSheet({
   const session = useSession()
   const { status, table } = useTable(session.status === 'signedIn' ? id : null)
   usePageTitle(table ? table.name.trim() || 'Untitled campaign' : undefined)
-  const back = href.table(id)
+  const back = href.tableTab(id, 'party')
   if (session.status === 'signedOut')
     return (
       <div className="camp-missing">

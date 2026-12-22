@@ -22,7 +22,7 @@ import { SESSION_UNKNOWN, sessionState, signIn, subscribeSession } from '../lib/
 import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
 import { useSignedOutHere, useWaited } from '../lib/settling'
-import { hadSection } from '../table/kithSection'
+import { hadSection, isFolded } from '../table/kithSection'
 import type { ClientMessage } from '../table/protocol'
 import { stamp } from '../table/seat'
 import { sendTo, useTable } from '../table/socket'
@@ -275,7 +275,33 @@ export function InvitePlayers({ c }: { c: Campaign }) {
 /** The stop sign for campaign `c`'s table, once the GM has opened it to players. */
 export function CampaignStopSign({ c }: { c: Campaign }) {
   const info = useCampaignTable(c)
-  return info ? <StopSign key={info.id} id={info.id} /> : null
+  const awaited = useTableAwaited(c)
+  if (info) return <StopSign key={info.id} id={info.id} />
+  return awaited ? (
+    <Button native size="sm" variant="danger">
+      <button type="button" className="mini danger stop-sign held-place" disabled>
+        Stop sign
+      </button>
+    </Button>
+  ) : null
+}
+
+/** Whether players have joined campaign `c`: a copy brought in from a file names them with no table of theirs. */
+export function useJoined(c: Campaign): boolean {
+  const { loaded, error } = useTables()
+  const info = useCampaignTable(c)
+  // A list that could not be read says nothing of whether they left.
+  return c.party.some(m => m.seat) && (info !== null || !loaded || error !== null)
+}
+
+/**
+ * Whether campaign `c`'s live table, seen here before, is still being read: the
+ * bar keeps the places of its buttons, so none arrives later and pushes the page down.
+ */
+function useTableAwaited(c: Campaign): boolean {
+  const { loaded } = useTables()
+  const signedOut = useSignedOutHere()
+  return !loaded && !signedOut && (hadSection(c.id) !== undefined || c.party.some(m => m.seat))
 }
 
 /**
@@ -295,7 +321,8 @@ export function CampaignKith({ c }: { c: Campaign }) {
   const unknown = !signedOut && !loaded
   const away = waited && status === 'loading'
   const had = hadSection(c.id)
-  if (unknown && !away && had !== undefined) return <KithWait gm hidden={!had} />
+  if (unknown && !away && had !== undefined)
+    return <KithWait gm hidden={!had} folded={isFolded(c.id)} />
   return (
     <div className={`camp-kith${unknown && !away ? ' is-waiting' : ''}`}>
       {info ? (
@@ -317,9 +344,21 @@ export function StartSession({ c }: { c: Campaign }) {
   const info = useCampaignTable(c)
   const { status, table } = useTable(info?.id ?? null)
   const [said, setSaid] = useState<string | null>(null)
-  if (!info || !table || table.seats.length === 0) return null
+  // Said over the page, under the bar, so nothing below it moves; then it goes.
+  useEffect(() => {
+    if (!said) return
+    const timer = setTimeout(() => setSaid(null), 8000)
+    return () => clearTimeout(timer)
+  }, [said])
+  const awaited = useTableAwaited(c)
+  // Until the table is read, whoever has joined is as the campaign has it.
+  const seated = table
+    ? table.seats.length > 0
+    : (awaited || info !== null) && c.party.some(m => m.seat)
+  // An ended table is never read, so its button would never come.
+  if (!seated || (!table && (status === 'ended' || status === 'refused'))) return null
   const start = () => {
-    if (!sendTo(info.id, { type: 'session' })) {
+    if (!info || !sendTo(info.id, { type: 'session' })) {
       setSaid('Not connected: try again in a moment.')
       return
     }
@@ -334,23 +373,21 @@ export function StartSession({ c }: { c: Campaign }) {
     setSaid(`Session ${number} started: once-per-session uses come back on every player’s sheet.`)
   }
   return (
-    <div className="live-actions start-session">
-      <Button native>
+    <div className="start-session">
+      <Button native variant="primary">
         <button
           type="button"
-          className="btn"
+          className={`btn gold${table ? '' : ' held-place'}`}
           disabled={status !== 'live'}
           title="Refreshes once-per-session uses on every player’s sheet"
           onClick={start}
         >
-          Start a new session
+          Start session
         </button>
       </Button>
-      {said && (
-        <span className="live-line" role="status">
-          {said}
-        </span>
-      )}
+      <span className="start-said" role="status">
+        {said}
+      </span>
     </div>
   )
 }

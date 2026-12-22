@@ -23,7 +23,7 @@ import { ManagedBy } from 'kithtown/kith/ui/react/managed-by'
 import { Button } from 'kithtown/ui/react/button'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { sessionState } from '../lib/auth/session'
-import { hadSection, sawSection } from '../table/kithSection'
+import { hadSection, isFolded, keepFolded, sawSection } from '../table/kithSection'
 import type { TableInfo } from '../table/tables'
 
 /** Loads the kit's element; a failed load (a stale deploy) leaves the wrapper's plain host. */
@@ -136,7 +136,15 @@ function HideToggle({
 }
 
 /** The section's place while Kith.town is first read, so it lands without pushing the page down. */
-export function KithWait({ gm = false, hidden = false }: { gm?: boolean; hidden?: boolean }) {
+export function KithWait({
+  gm = false,
+  hidden = false,
+  folded = false
+}: {
+  gm?: boolean
+  hidden?: boolean
+  folded?: boolean
+}) {
   if (hidden)
     return (
       <div className="live-kith is-waiting" aria-hidden="true">
@@ -144,7 +152,12 @@ export function KithWait({ gm = false, hidden = false }: { gm?: boolean; hidden?
         <HideToggle hidden={false} disabled />
       </div>
     )
-  return <div className={`live-kith-wait${gm ? ' is-gm' : ''}`} aria-hidden="true" />
+  return (
+    <div
+      className={`live-kith-wait${gm ? ' is-gm' : ''}${folded ? ' is-folded' : ''}`}
+      aria-hidden="true"
+    />
+  )
 }
 
 /**
@@ -154,17 +167,21 @@ export function KithWait({ gm = false, hidden = false }: { gm?: boolean; hidden?
  */
 export function KithPanel({ id }: { id: string }) {
   const [side, setSide] = useKith(id)
-  if (side === undefined) return hadSection(id) === false ? null : <KithWait />
+  if (side === undefined)
+    return hadSection(id) === false ? null : <KithWait folded={isFolded(id)} />
   if (!('table' in side)) return null
   return side.table ? <KithCard id={id} table={side.table} onSide={setSide} /> : null
 }
 
 function KithCard({
   id,
+  campaignId,
   table,
   onSide
 }: {
   id: string
+  /** The GM's campaign, on their own page. */
+  campaignId?: string
   table: ManagedTable
   onSide: (side: Side) => void
 }) {
@@ -173,6 +190,15 @@ function KithCard({
   }, [])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // Folded, it stays folded on this device until it is opened again.
+  const [closed, setClosed] = useState(() => isFolded(id))
+  const onStToggle = useCallback(
+    (event: CustomEvent<{ readonly open: boolean }>) => {
+      setClosed(!event.detail.open)
+      keepFolded({ id, campaignId }, !event.detail.open)
+    },
+    [id, campaignId]
+  )
   // A pick dropped while one saves: drawn again, so the card shows the saved answer.
   const [, redraw] = useState(0)
   const next = table.next
@@ -203,7 +229,13 @@ function KithCard({
   )
   return (
     <section className="live-kith-card" aria-label="Kith.town">
-      <CampaignCard variant="member" campaign={memberCampaign(table)} onStAnswer={onStAnswer} />
+      <CampaignCard
+        variant="member"
+        campaign={memberCampaign(table)}
+        closed={closed}
+        onStAnswer={onStAnswer}
+        onStToggle={onStToggle}
+      />
       {error && <p className="live-error">{error}</p>}
       <ManagedBy target="_blank" href={table.url}>
         Powered by Kith.town
@@ -256,7 +288,7 @@ export function KithLink({ info }: { info: TableInfo }) {
   )
   if (side === undefined)
     return info.kithCampaignId === undefined ? null : (
-      <KithWait gm hidden={hadSection(info.id) === false} />
+      <KithWait gm hidden={hadSection(info.id) === false} folded={isFolded(info.id)} />
     )
   // Unread (Kith.town or this site away): its Kith section waits, the GM's control does not.
   const read: Side = 'table' in side ? side : { table: null }
@@ -274,7 +306,12 @@ export function KithLink({ info }: { info: TableInfo }) {
       ) : (
         <>
           {read.table ? (
-            <KithCard id={info.id} table={read.table} onSide={setSide} />
+            <KithCard
+              id={info.id}
+              campaignId={info.campaignId}
+              table={read.table}
+              onSide={setSide}
+            />
           ) : read.off ? (
             <p className="live-line">
               You took this campaign off Kith.town. It plays on here alone.

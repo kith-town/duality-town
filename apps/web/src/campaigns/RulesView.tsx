@@ -7,6 +7,7 @@
 
 import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useRef } from 'react'
+import { Md } from '../builder/marks'
 import type { Campaign } from './campaign'
 import { uid } from './campaign'
 import { CampaignStopSign } from './LiveTable'
@@ -70,6 +71,48 @@ export function RulesList({ c }: { c: Campaign }) {
       <a className="camp-empty" href={href.rules(c.id)}>
         {sets.length || c.rules.homebrew.length ? 'Change the rules' : 'Choose optional rules'}
       </a>
+    </div>
+  )
+}
+
+/** The rules a player's table plays by, to read: only the GM changes them. */
+export function PlayerRules({ rules }: { rules: Rules }) {
+  const sets = adopted(rules)
+  if (!sets.length && !rules.homebrew.length)
+    return <p className="camp-empty static">Your GM hasn’t added any optional rules.</p>
+  return (
+    <div className="rset-list masonry">
+      {sets.map(s => (
+        <article key={s.id} className="rset on">
+          <header className="rset-head">
+            <b>{s.name}</b>
+            <span className="rset-src">
+              {s.rule ? <a href={`/rules/${s.rule}/`}>SRD p.{s.page}</a> : `SRD p.${s.page}`}
+            </span>
+          </header>
+          <ul className="rset-rules">
+            {s.rules
+              .filter(r => has(rules, r.id))
+              .map(r => (
+                <li key={r.id}>
+                  <span>
+                    <b>{r.name}</b>
+                    <small>{r.summary}</small>
+                  </span>
+                </li>
+              ))}
+          </ul>
+        </article>
+      ))}
+      {rules.homebrew.map(h => (
+        <article key={h.id} className="rset on">
+          <header className="rset-head">
+            <b>{h.name || 'Untitled rule'}</b>
+            <span className="rset-src">Your GM’s rule</span>
+          </header>
+          <Md text={h.text} />
+        </article>
+      ))}
     </div>
   )
 }
