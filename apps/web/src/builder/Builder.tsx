@@ -35,7 +35,6 @@ import {
   setClass,
   setSubclass,
   setTrait,
-  setTransformation,
   startCards,
   stepsDone,
   TRAIT_POOL,
@@ -73,6 +72,7 @@ import { Looks } from './StoryCards'
 import { type Stat, sheetWeapon, signed } from './stats'
 import { href, updateCharacter } from './store'
 import { suggestTraits, traitsLeft } from './traitSpread'
+import { setTransformation } from './transform'
 
 /** Pages the SRD asks for a choice on: every page but Transformation, Secondary and Story. */
 const OPTIONAL: readonly string[] = ['transformation', 'secondary', 'story']

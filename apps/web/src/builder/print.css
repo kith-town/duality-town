@@ -376,6 +376,9 @@ dialog.share .rest-sub:not(:first-child) {
   .print-blank .sheet .mark.on {
     fill: #fff;
   }
+  .bonuses.none {
+    display: none;
+  }
   .print-blank .sheet :is(.facet.use, .conditions .facet) {
     background: none;
     color: inherit;

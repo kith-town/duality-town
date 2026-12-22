@@ -3269,6 +3269,37 @@ dialog.beast-pick {
   font-size: 0.82rem;
   font-weight: 500;
 }
+/* Bonuses set by hand, under the conditions. */
+.bonuses ul {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0 0 0.4rem;
+  padding: 0;
+  list-style: none;
+}
+.bonuses li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+.bonuses .inv-add {
+  margin: 0;
+}
+.bonuses select {
+  min-height: 28px;
+  padding: 0 0.4rem;
+  border: 1.5px solid var(--plum-tint);
+  border-radius: 5px;
+  background: var(--paper-raised);
+  color: var(--ink);
+  font: inherit;
+}
+.bonuses output {
+  min-width: 2.2rem;
+  text-align: center;
+  font-weight: 700;
+}
 /* Homebrew gear, above the lists on the Builder's gear pages. */
 .own-gear {
   display: grid;

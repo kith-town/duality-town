@@ -10,7 +10,6 @@ import {
   setClass,
   setSubclass,
   setTrait,
-  setTransformation,
   startCards,
   stepsDone,
   TRAIT_POOL,
@@ -32,6 +31,7 @@ import {
 } from '../leveling'
 import { addFlat, damageRoll, explain, gearMods } from '../stats'
 import { suggestTraits, traitsLeft } from '../traitSpread'
+import { setTransformation } from '../transform'
 
 const build = (patch: Partial<Character>): Character => ({ ...newCharacter('t'), ...patch })
 

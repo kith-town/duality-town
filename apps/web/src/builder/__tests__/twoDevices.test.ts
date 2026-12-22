@@ -1,7 +1,8 @@
 import { expect, it } from 'bun:test'
-import { type Character, newCharacter, setClass, setTransformation, UNARMED } from '../character'
+import { type Character, newCharacter, setClass, UNARMED } from '../character'
 import { barehanded, setPrimary, swapIn } from '../hands'
 import { mergeCharacter } from '../mergeCharacter'
+import { setTransformation } from '../transform'
 
 const base = setClass(newCharacter('c'), 'wizard')
 

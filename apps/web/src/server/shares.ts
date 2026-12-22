@@ -8,7 +8,7 @@
  *     made the first time. The character must already be saved in the account.
  *   - `DELETE /api/characters/<id>/share` → the link stops working.
  *   - `GET /api/shared/<token>` → the character as it is saved now, for
- *     anyone with the link and no session. Its private notes are left out, and the words of its homebrew.
+ *     anyone with the link and no session. Its private notes are left out, and the words of its homebrew and bonuses.
  *   - `GET /api/sheets/<id>` → the same, by the character's own id: the sheet's
  *     address (`/build/c/<id>/`) is its link, so anyone who opens it reads it.
  *
@@ -21,6 +21,7 @@
 
 import { createShares, isShareToken, type Shares } from 'kithtown/worker/backup'
 import { numbersOnly } from '../builder/gearText'
+import type { HandBonus } from '../builder/handBonus'
 import type { Homebrew } from '../builder/homebrew'
 import { type Identity, json } from './auth/index'
 import type { Sql } from './db'
@@ -69,7 +70,7 @@ export type PublicCharacter = {
   community?: string | null
   portrait?: { kind: string; key?: string } | null
   private?: boolean
-  play?: { notes?: string }
+  play?: { notes?: string; bonuses?: HandBonus[] }
   homebrew?: Partial<Homebrew>
 }
 
@@ -79,6 +80,9 @@ function forOthers(body: string): PublicCharacter | null {
   if (character.private === true) return null
   // The notes box is the player's own scratchpad: it stays theirs.
   if (character.play) character.play = { ...character.play, notes: '' }
+  // Its bonuses count, by number: what the player wrote for them is theirs, as homebrew's words are.
+  if (character.play?.bonuses)
+    character.play.bonuses = character.play.bonuses.map(b => ({ ...b, why: '' }))
   if (character.homebrew) {
     const { weapons = [], armor = [] } = character.homebrew
     character.homebrew = {

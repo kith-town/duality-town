@@ -1,7 +1,7 @@
 /** Binding a server channel to one of the GM's campaigns, and undoing it (`/duality bind`, `unbind`). */
 import type { APIInteraction } from 'discord-api-types/v10'
 import type { Account } from './account'
-import { ACCENT, type Card, title } from './components'
+import { ACCENT, asWritten, type Card, title } from './components'
 import { bindingOf, campaignName, type Refusal, refuse } from './play'
 import { canPost, POSTING_SAID } from './posting'
 import type { BotStore } from './store'
@@ -64,7 +64,7 @@ export async function bind(
     blocks: [
       {
         kind: 'text',
-        content: `${title(`This channel plays ${name}`, ['Bound campaign'])}\nA roll with Fear made from a sheet here gives you a Fear, and a rest gives you the Fear the rest calls for. ${POSTING_SAID[posts]} \`/duality unbind\` stops it all.`
+        content: `${title(`This channel plays ${asWritten(name)}`, ['Bound campaign'])}\nA roll with Fear made from a sheet here gives you a Fear, and a rest gives you the Fear the rest calls for. ${POSTING_SAID[posts]} \`/duality unbind\` stops it all.`
       }
     ]
   }

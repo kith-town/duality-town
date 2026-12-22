@@ -200,7 +200,8 @@ export function advancementOptions(c: Character, draft: LevelUp): Option[] {
   const used = slotsUsed([...c.levels, draft])
   const left = 2 - picksUsed(draft)
   const all = [...c.levels, draft].flatMap(l => l.advancements)
-  const after = derive(previewLevelUp(c, draft))
+  // The character's own slots: a bonus set by hand comes and goes, a level up stays.
+  const after = derive(previewLevelUp({ ...c, play: { ...c.play, bonuses: [] } }, draft))
   // Each traits pick already in the draft needs two traits, chosen yet or not.
   const traitsSpoken =
     (tierOf(levelOf(c) + 1) === tierOf(levelOf(c)) ? derive(c).markedTraits.length : 0) +

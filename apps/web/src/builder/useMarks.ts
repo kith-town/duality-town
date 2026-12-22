@@ -34,7 +34,8 @@ const MARKED = [
   'scars',
   'death',
   'rules',
-  'projects'
+  'projects',
+  'bonuses'
 ] as const
 type Marks = Pick<Play, (typeof MARKED)[number]>
 /** What one step can take back: the marks, and the weapons held. */
