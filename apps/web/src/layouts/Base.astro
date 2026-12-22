@@ -10,6 +10,7 @@ import { longDay } from 'kithtown'
 import { componentEmbedScript } from 'kithtown/astro/head-tags'
 import Footer from 'kithtown/ui/astro/footer'
 import InstallPrompt from 'kithtown/ui/astro/install-prompt'
+import Mark from '../components/Mark.astro'
 import Pwa from '../components/Pwa.astro'
 import Search from '../components/Search'
 import SignIn from '../components/SignIn.astro'
@@ -86,6 +87,9 @@ const builtOn = new Date().toISOString().slice(0, 10)
             : 'light'
         document.documentElement.dataset.theme = theme
         document.querySelector('meta[name="color-scheme"]').content = theme
+        // The room the header holds for the account, once signed in (components/SignIn.astro).
+        const account = Number(localStorage.getItem('duality.accountWidth'))
+        if (account > 0) document.documentElement.style.setProperty('--account-width', `${account}px`)
         // Reference lists: Table (the default), Cards or Deck, for the whole site.
         const old = localStorage.getItem('cardView')
         let view =
@@ -128,7 +132,7 @@ const builtOn = new Date().toISOString().slice(0, 10)
       <header class="site-header">
         <div class="inner">
           <a class="lockup" href="/">
-            <img src="/logo.svg" alt="" width="28" height="28" />
+            <Mark size={30} />
             <span>DUALITY<span class="tld">.TOWN</span></span>
           </a>
           <nav aria-label="Sections">
@@ -154,7 +158,7 @@ const builtOn = new Date().toISOString().slice(0, 10)
         <InstallPrompt class="install-app" />
         <div slot="note" class="legal">
           <a class="footer-lockup" href="/">
-            <img src="/logo.svg" alt="" width="22" height="22" />
+            <Mark size={24} />
             <span>DUALITY<span class="tld">.TOWN</span></span>
           </a>
           <p class="compat">
@@ -218,6 +222,17 @@ const builtOn = new Date().toISOString().slice(0, 10)
     margin: 0 auto;
     padding-inline: var(--st-gutter);
   }
+  /* Wide windows: centred on the window, scrollbar included, so a page that scrolls and
+     one that does not put the frame in the same place (global.css, scrollbar-gutter). */
+  @media screen and (min-width: 78.01rem) {
+    .inner,
+    main {
+      margin-left: calc((100vw - var(--st-frame)) / 2 - var(--st-gutter));
+    }
+    :global(st-footer.site-footer)::part(footer) {
+      margin-inline: calc((100vw - var(--st-frame)) / 2) auto;
+    }
+  }
 
   /* Off-screen until a keyboard reaches it: the first Tab stop on every page. */
   .skip {
@@ -240,7 +255,7 @@ const builtOn = new Date().toISOString().slice(0, 10)
   }
 
   .site-header {
-    background: var(--band);
+    background: var(--chrome);
     border-bottom: 3px solid var(--gold);
   }
   .site-header .inner {
@@ -259,10 +274,6 @@ const builtOn = new Date().toISOString().slice(0, 10)
     font-weight: 800;
     font-size: 1.2rem;
     line-height: 1;
-  }
-  .lockup img {
-    width: 28px;
-    height: 28px;
   }
   .lockup .tld {
     opacity: 0.75;
@@ -308,7 +319,7 @@ const builtOn = new Date().toISOString().slice(0, 10)
      column, the stamps under the licence. The element is rendered outside this
      component's scope, hence :global. */
   :global(st-footer.site-footer) {
-    --st-sunken: var(--band);
+    --st-sunken: var(--chrome);
     --st-ink: var(--gold);
     --st-ink-muted: var(--plum-tint);
     --st-focus: var(--gold);
@@ -522,7 +533,7 @@ const builtOn = new Date().toISOString().slice(0, 10)
   /* The smallest phones: the four sections spread across the row instead of running off it. */
   @media (max-width: 22.5rem) {
     /* The wordmark alone, so the four controls keep one row. */
-    .lockup img {
+    .lockup :global(svg) {
       display: none;
     }
     .site-header nav {

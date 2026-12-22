@@ -9,7 +9,7 @@ const v = `/api/v1/${EDITION.version}`
   <h1>API</h1>
   <p>
     Every SRD collection as static JSON, the same data the site renders, with a JSON Schema for
-    each. The path names the API version and then the SRD version the data comes from:
+    each. The path names the API version and then the SRD version the data comes from:{' '}
     <code>{v}/</code> is {EDITION.book} ({EDITION.date}), and <code>/api/v1/latest/</code> is the
     newest SRD version served. CORS is open; files are cached for an hour.
   </p>
@@ -22,7 +22,7 @@ const v = `/api/v1/${EDITION.version}`
     <li><a href="/api/v1/character.schema.json"><code>/api/v1/character.schema.json</code></a>: the JSON Schema of one character as the Builder exports it (<code>characters</code> in a file whose <code>format</code> is <code>duality.town/characters</code>). Its class, cards and gear are slugs from the collections above.</li>
   </ul>
   <p>
-    Text fields are Markdown. Every entity has a <code>slug</code> and a <code>source</code>
+    Text fields are Markdown. Every entity has a <code>slug</code> and a <code>source</code>{' '}
     (<code>book</code>, <code>page</code>). Within v1 and one SRD version a change only adds:
     fields are never removed, renamed or retyped, and published slugs stay. A new SRD version gets
     its own path beside this one.

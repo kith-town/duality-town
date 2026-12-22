@@ -1,0 +1,17 @@
+---
+/**
+ * The split d12, drawn in gold for the plum bands (header, footer). `public/logo.svg` is the
+ * same mark on its own tile, for the places that are not plum: icons and link previews.
+ */
+interface Props {
+  size: number
+}
+const { size } = Astro.props
+const outline =
+  '32,7 46.69,11.77 55.78,24.27 55.78,39.73 46.69,52.23 32,57 17.31,52.23 8.22,39.73 8.22,24.27 17.31,11.77'
+---
+<svg viewBox="5 4 54 56" width={size} height={size} fill="var(--gold)" stroke="var(--gold)" stroke-width="3" stroke-linejoin="round" aria-hidden="true">
+  <polygon points="32,7 46.69,11.77 55.78,24.27 55.78,39.73 46.69,52.23 32,57" stroke="none" />
+  <polygon points={outline} fill="none" />
+  <path d="M32 7V57" />
+</svg>

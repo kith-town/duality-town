@@ -66,7 +66,7 @@ export const TYPE_COLOR: Record<AdversaryType, string> = {
   Ranged: 'var(--domain-codex)',
   Skulk: 'var(--domain-midnight)',
   Social: 'var(--domain-grace)',
-  Solo: 'var(--band)',
+  Solo: 'var(--domain-dread)',
   Standard: 'var(--teal)',
   Support: 'var(--domain-sage)'
 }
