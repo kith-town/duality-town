@@ -41,11 +41,16 @@ test('the header keeps the lockup, search, theme and sign-in on one row at 320px
   expect(account && account.x + account.width <= 320).toBe(true)
 })
 
-test('the header toggle moves Light, Dark, System, and the choice is kept', async ({ page }) => {
+test('the header toggle moves System, Light, Dark, and the choice is kept', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.goto('/')
   const html = page.locator('html')
   const toggle = page.locator('.site-header .theme-toggle button')
+  await expect(html).toHaveAttribute('data-theme', 'dark')
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-label', /^Theme: Light/)
+  await expect(html).toHaveAttribute('data-theme', 'light')
+  await page.reload()
   await expect(html).toHaveAttribute('data-theme', 'light')
   await toggle.click()
   await expect(toggle).toHaveAttribute('aria-label', /^Theme: Dark/)
@@ -59,12 +64,15 @@ test('the header toggle moves Light, Dark, System, and the choice is kept', asyn
   await expect(html).toHaveAttribute('data-theme', 'light')
   await page.reload()
   await expect(html).toHaveAttribute('data-theme', 'light')
-  await toggle.click()
-  await expect(toggle).toHaveAttribute('aria-label', /^Theme: Light/)
 })
 
-test('with no choice made, the site is light, even on a dark system', async ({ page }) => {
+test('with no choice made, the site follows the device', async ({ page }) => {
+  const html = page.locator('html')
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.goto('/')
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await expect(html).toHaveAttribute('data-theme', 'dark')
+  await page.emulateMedia({ colorScheme: 'light' })
+  await expect(html).toHaveAttribute('data-theme', 'light')
+  await page.reload()
+  await expect(html).toHaveAttribute('data-theme', 'light')
 })
