@@ -29,6 +29,7 @@ import {
   readPhoto,
   servePhoto
 } from 'kithtown/worker/photos'
+import { isForAnother } from '../lib/auth/paths'
 import { type Identity, json, sameOrigin } from './auth/index'
 import type { Sql } from './db'
 
@@ -68,6 +69,8 @@ export async function handlePortraits(
     if (!sameOrigin(request, url)) return new Response('Forbidden', { status: 403 })
     const me = await who(request)
     if (me === null) return json({ errorMessage: 'Not signed in' }, 401)
+    if (isForAnother(request, me.accountId))
+      return json({ errorMessage: 'Another account is signed in' }, 409)
     const photo = await readPhoto(request, MAX_PORTRAIT_BYTES)
     if (photo === null) return refused()
     const key = newPhotoKey(photo, newKey)

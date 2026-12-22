@@ -93,20 +93,29 @@ export function signIn(): void {
 
 /**
  * Asks the Worker again who is signed in: after a sign-in that set the
- * session cookie without a page load (the Discord Activity's).
+ * session cookie without a page load (the Discord Activity's). False when the
+ * Worker could not be reached, so what this page believes is not confirmed.
  */
-export async function refreshSession(): Promise<void> {
+export async function refreshSession(): Promise<boolean> {
   // A dropped network gets two more tries, a second apart: this ask is the one
   // that sees the new session, so it must come back.
   for (let tries = 0; tries < 3; tries++) {
-    if (await ask()) return
+    if (await ask()) return true
     await new Promise(resolve => setTimeout(resolve, 1000))
   }
+  return false
 }
 
-/** Ends the session; throws when the Worker could not. */
-export async function signOut(): Promise<void> {
-  const res = await fetch(AUTH_PATHS.signOut, { method: 'POST', credentials: 'same-origin' })
+/**
+ * Ends the session; throws when the Worker could not. A Sign out control calls
+ * `lib/signOut.ts` instead, which also removes this browser's copy.
+ */
+export async function endSession(signal: AbortSignal): Promise<void> {
+  const res = await fetch(AUTH_PATHS.signOut, {
+    method: 'POST',
+    credentials: 'same-origin',
+    signal
+  })
   if (!res.ok) throw new Error(`sign-out answered ${res.status}`)
   settle({ status: 'signedOut' })
 }

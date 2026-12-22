@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test'
+import { FOR_ACCOUNT } from '../../lib/auth/paths'
 import type { Identity } from '../auth/index'
 import {
   CHARACTERS_PATH,
@@ -68,6 +69,22 @@ const sheet = (id: string, updatedAt: number, name = 'Marlowe') => ({
 })
 
 describe('saved characters', () => {
+  it('are refused when the page asks for an account that is not signed in any more', async () => {
+    const { listed } = table()
+    const res = await handleCharacters(
+      new Request(`${ORIGIN}${CHARACTERS_PATH}/abc12345`, {
+        method: 'PUT',
+        headers: { origin: ORIGIN, [FOR_ACCOUNT]: RAE.accountId },
+        body: JSON.stringify(sheet('abc12345', 1))
+      }),
+      testSql(),
+      async () => KIT,
+      1000
+    )
+    expect(res?.status).toBe(409)
+    expect((await listed(KIT)).characters).toEqual([])
+  })
+
   it('are nobody’s without a session', async () => {
     const { call } = table()
     expect((await call(null, 'GET')).status).toBe(401)

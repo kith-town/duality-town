@@ -12,6 +12,7 @@
  * (`src/campaigns/store.ts`); these routes answer 401 then.
  */
 
+import { isForAnother } from '../lib/auth/paths'
 import { type Identity, json, sameOrigin } from './auth/index'
 import type { Sql } from './db'
 
@@ -44,6 +45,8 @@ export async function handleCampaigns(
     return new Response('Forbidden', { status: 403 })
   const me = await who(request)
   if (me === null) return json({ errorMessage: 'Not signed in' }, 401)
+  if (isForAnother(request, me.accountId))
+    return json({ errorMessage: 'Another account is signed in' }, 409)
 
   if (id === '') return method === 'GET' ? list(sql, me.accountId) : null
   if (!ID.test(id)) return json({ errorMessage: 'No such campaign' }, 404)

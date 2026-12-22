@@ -9,6 +9,8 @@ export const campaignSync = createAccountSync({
   api: '/api/campaigns/',
   listName: 'campaigns',
   deletedKey: 'duality.campaigns.deleted',
+  holdingKey: 'duality.campaigns.holding',
+  nameOf: c => c.name || 'an unnamed campaign',
   all: allCampaigns,
   replace: replaceCampaigns,
   onLocalChange
