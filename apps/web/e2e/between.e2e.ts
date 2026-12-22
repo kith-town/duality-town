@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
+import { sitAtTable } from './_seat'
 
 /** Between the pages: nothing written is lost, and a lost connection is never told as something else. */
 
@@ -74,4 +75,28 @@ test('a sheet that cannot load says so, and tries again when asked', async ({ pa
   up = true
   await page.getByRole('button', { name: 'Try now' }).click()
   await expect(page.getByRole('heading', { name: 'This sheet is not here' })).toBeVisible()
+})
+
+test('the GM’s address for a campaign takes a player in it to their own page', async ({ page }) => {
+  await sitAtTable(page, null)
+  await page.goto('/campaigns/g/gms-own/')
+  await expect(page).toHaveURL(/\/campaigns\/t\/e2e\/$/)
+  await expect(page.getByRole('heading', { name: 'The Witherwild' })).toBeVisible()
+  await page.goto('/campaigns/g/gms-own/pc/friend/story/')
+  await expect(page).toHaveURL(/\/campaigns\/t\/e2e\/pc\/friend\/story\/$/)
+  await page.goto('/campaigns/g/another/')
+  await expect(page.getByRole('heading', { name: 'Campaign not found' })).toBeVisible()
+})
+
+test('a campaign is not called missing when the ones you play in cannot be read', async ({
+  page
+}) => {
+  await sitAtTable(page, null)
+  let up = false
+  await page.route('**/api/tables/', r => (up ? r.fallback() : r.fulfill(json(503, {}))))
+  await page.goto('/campaigns/g/gms-own/')
+  await expect(page.getByRole('heading', { name: 'Campaigns can’t be reached' })).toBeVisible()
+  up = true
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await expect(page).toHaveURL(/\/campaigns\/t\/e2e\/$/)
 })

@@ -42,6 +42,7 @@ export async function exportSavedRows(
     tables,
     seats,
     channels,
+    letGo,
     feedback,
     offKith,
     hidden,
@@ -82,6 +83,10 @@ export async function exportSavedRows(
       created_at: number
     }>(
       'select channel_id, guild_id, campaign_id, created_at from discord_channels where account_id = ? order by channel_id',
+      accountId
+    ),
+    sql.all<{ channel_id: string; campaign_id: string }>(
+      'select channel_id, campaign_id from channels_let_go where account_id = ? order by channel_id, campaign_id',
       accountId
     ),
     sql.all<{
@@ -134,6 +139,10 @@ export async function exportSavedRows(
       guildId: c.guild_id,
       campaignId: c.campaign_id,
       boundAt: c.created_at
+    })),
+    discordChannelsLetGo: letGo.map(c => ({
+      channelId: c.channel_id,
+      campaignId: c.campaign_id
     })),
     campaignsOffKithTown: offKith.map(o => ({
       campaignId: o.campaign_id,

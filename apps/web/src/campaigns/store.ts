@@ -264,3 +264,11 @@ export const href = {
   tablePc: (table: string, account: string) => `${BASE}t/${table}/pc/${account}/`,
   join: (invite: string) => `${BASE}join/${invite}/`
 }
+
+/** The page of table `table` that shows a player what the GM's address `route` shows its GM. */
+export function playerHref(route: Route, table: string): string {
+  if (route.view === 'pc')
+    return `${href.tablePc(table, route.account)}${route.page === 'sheet' ? '' : `${route.page}/`}`
+  if (route.view === 'campaign' && route.tab !== 'notes') return href.tableTab(table, route.tab)
+  return href.table(table)
+}

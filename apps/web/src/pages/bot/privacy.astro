@@ -42,7 +42,9 @@ import { CONTACT } from '../../lib/botLegal'
       <strong>Bound channels</strong> (<code>bind</code>, <code>unbind</code>): the channel’s ID, its
       server’s ID, the campaign it plays, who bound it and when. A roll with Fear or a rest there adds
       Fear to that campaign. <code>/duality unbind</code> deletes the binding; the campaign’s GM or
-      anyone who can manage the channel can run it.
+      anyone who can manage the channel can run it. We then keep the channel’s ID and its campaign, so
+      Kith.town never binds them again, until you bind that campaign there yourself or delete your
+      account.
     </li>
     <li>
       <strong>Feedback</strong> (<code>feedback</code>): your note waits in our database with your

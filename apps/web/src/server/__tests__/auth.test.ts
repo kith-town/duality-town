@@ -275,6 +275,7 @@ describe('exporting an account', () => {
       id,
       'c1'
     )
+    run("insert into channels_let_go values (?, 'c1', '333')", id)
     run(
       "insert into feedback (sender, source, kind, text, created_at) values (?, 'site', 'report', 'Broke', 11)",
       me?.discordId ?? ''
@@ -319,6 +320,7 @@ describe('exporting an account', () => {
       ],
       seats: [{ tableId: 't1', joinedAt: 9, pendingCharacter: null }],
       discordChannels: [{ channelId: '111', guildId: '222', campaignId: 'c1', boundAt: 10 }],
+      discordChannelsLetGo: [{ channelId: '333', campaignId: 'c1' }],
       campaignsOffKithTown: [{ campaignId: 'c1', kithCampaignId: 'k1', offAt: 12 }],
       campaignsKithSectionHidden: [{ campaignId: 'c1', hiddenAt: 13 }],
       kithSeatAnswers: [{ tableId: 't1', kithCampaignId: 'k1', answeredAt: 14 }],

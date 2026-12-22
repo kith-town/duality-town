@@ -116,12 +116,18 @@ export function botStore(db: D1Like, rooms?: TableRooms): BotStore {
            values (?, ?, ?, ?, ?)
            on conflict (channel_id) do update set guild_id = excluded.guild_id,
              account_id = excluded.account_id, campaign_id = excluded.campaign_id,
-             created_at = excluded.created_at`,
+             created_at = excluded.created_at, kith_table = null`,
           b.channelId,
           b.guildId,
           b.accountId,
           b.campaignId,
           Date.now()
+        )
+        await sql.run(
+          'delete from channels_let_go where account_id = ? and campaign_id = ? and channel_id = ?',
+          b.accountId,
+          b.campaignId,
+          b.channelId
         )
         return true
       } catch {
@@ -129,6 +135,12 @@ export function botStore(db: D1Like, rooms?: TableRooms): BotStore {
       }
     },
     async unbind(channelId) {
+      // Kept first: Kith.town may still name it for this campaign (`bindKithChannel`).
+      await sql.run(
+        `insert or ignore into channels_let_go (account_id, campaign_id, channel_id)
+         select account_id, campaign_id, channel_id from discord_channels where channel_id = ?`,
+        channelId
+      )
       await sql.run('delete from discord_channels where channel_id = ?', channelId)
     },
     feedback: (note: BotFeedback) =>
