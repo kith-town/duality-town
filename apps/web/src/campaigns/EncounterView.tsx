@@ -21,7 +21,7 @@ import {
 import { type AdversaryType, BP_COST, budget, INTENSITY, lineCost } from './encounter'
 import { picksOf, setTable, withCount, withOneMore } from './fight'
 import { CampaignStopSign } from './LiveTable'
-import { AdversaryCard, Bubble, EnvironmentCard, Head } from './parts'
+import { AdversaryCard, Bubble, EnvironmentCard, Panel } from './parts'
 import { addHomebrew, href, updateCampaign } from './store'
 
 /** What the button that opens the run screen says. */
@@ -96,12 +96,14 @@ export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
             gold={b.left === 0}
           />
         </div>
-        <CampaignStopSign c={c} />
-        <Button native variant="primary">
-          <button type="button" className="btn gold" onClick={run}>
-            {RUN_LABEL[e.status]}
-          </button>
-        </Button>
+        <div className="enc-acts">
+          <CampaignStopSign c={c} />
+          <Button native variant="primary">
+            <button type="button" className="btn gold" onClick={run}>
+              {RUN_LABEL[e.status]}
+            </button>
+          </Button>
+        </div>
       </header>
 
       <div className="enc-cols">
@@ -110,7 +112,8 @@ export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
         </section>
 
         <section className="enc-side" aria-label="This encounter">
-          <Head
+          <Panel
+            title="Battle Points"
             aside={
               <Calc lines={b.working} total={b.total} end>
                 <b>
@@ -120,190 +123,193 @@ export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
               </Calc>
             }
           >
-            Battle Points
-          </Head>
-          <BpBar spent={b.spent} total={b.total} />
-          <div className="adjust">
-            <div className="seg">
-              {(
-                [
-                  ['easier', 'Easier', '−1'],
-                  ['standard', 'Standard', ''],
-                  ['harder', 'Harder', '+2']
-                ] as const
-              ).map(([k, label, v]) => (
-                <Button native key={k}>
-                  <button
-                    type="button"
-                    aria-pressed={e.choices.pace === k}
-                    className={e.choices.pace === k ? 'on' : ''}
-                    onClick={() => patch({ choices: { ...e.choices, pace: k } })}
-                  >
-                    {label}
-                    {v && <small> {v}</small>}
-                  </button>
-                </Button>
-              ))}
+            <BpBar spent={b.spent} total={b.total} />
+            <div className="adjust">
+              <div className="seg">
+                {(
+                  [
+                    ['easier', 'Easier', '−1'],
+                    ['standard', 'Standard', ''],
+                    ['harder', 'Harder', '+2']
+                  ] as const
+                ).map(([k, label, v]) => (
+                  <Button native key={k}>
+                    <button
+                      type="button"
+                      aria-pressed={e.choices.pace === k}
+                      className={e.choices.pace === k ? 'on' : ''}
+                      onClick={() => patch({ choices: { ...e.choices, pace: k } })}
+                    >
+                      {label}
+                      {v && <small> {v}</small>}
+                    </button>
+                  </Button>
+                ))}
+              </div>
+              <label className="adj-row">
+                <input
+                  type="checkbox"
+                  checked={e.choices.damageBoost}
+                  onChange={ev =>
+                    patch({ choices: { ...e.choices, damageBoost: ev.target.checked } })
+                  }
+                />
+                <span>+1d4 (or +2) to all adversary damage</span>
+                <b>−2</b>
+              </label>
+              {b.adjustments
+                .filter(a => a.auto)
+                .map(a => (
+                  <p key={a.key} className="adj-row auto">
+                    <span className="auto-tag">Auto</span>
+                    <span>{a.label}</span>
+                    <b>
+                      {a.value > 0 ? '+' : '−'}
+                      {Math.abs(a.value)}
+                    </b>
+                  </p>
+                ))}
             </div>
-            <label className="adj-row">
-              <input
-                type="checkbox"
-                checked={e.choices.damageBoost}
-                onChange={ev =>
-                  patch({ choices: { ...e.choices, damageBoost: ev.target.checked } })
-                }
-              />
-              <span>+1d4 (or +2) to all adversary damage</span>
-              <b>−2</b>
-            </label>
-            {b.adjustments
-              .filter(a => a.auto)
-              .map(a => (
-                <p key={a.key} className="adj-row auto">
-                  <span className="auto-tag">Auto</span>
-                  <span>{a.label}</span>
-                  <b>
-                    {a.value > 0 ? '+' : '−'}
-                    {Math.abs(a.value)}
-                  </b>
-                </p>
-              ))}
-          </div>
+          </Panel>
 
-          <Head
+          <Panel
+            title="Roster"
             aside={
               picks.length ? `${picks.reduce((n, p) => n + p.count, 0)} adversaries` : undefined
             }
           >
-            Roster
-          </Head>
-          {picks.length === 0 ? (
-            <p className="camp-empty static">
-              Add adversaries from the list. A Solo or Leader anchors a fight; Minions come in
-              groups the size of the party.
-            </p>
-          ) : (
-            <ul className="roster-lines">
-              {picks.map(p => (
-                <li key={p.slug} style={{ '--c': TYPE_COLOR[p.type] } as React.CSSProperties}>
-                  <span className="rl-type">{p.type}</span>
-                  <a
-                    className="rl-name"
-                    href={pageOf('adversaries', p.a) ?? href.homebrew(c.id, p.slug, e.id)}
-                  >
-                    {p.a.name || 'Unnamed adversary'}
-                    {p.a.homebrew && <small> HB</small>}
-                    {p.tier !== e.tier && <small> T{p.tier}</small>}
-                  </a>
-                  <span className="rl-count">
-                    <Button native size="sm">
-                      <button
-                        type="button"
-                        className="x"
-                        aria-label={`One fewer ${p.a.name}`}
-                        onClick={() =>
-                          setCount(p.slug, p.count - (p.type === 'Minion' ? e.partySize : 1))
-                        }
-                      >
-                        −
-                      </button>
-                    </Button>
-                    <b>{p.count}</b>
-                    <Button native size="sm">
-                      <button
-                        type="button"
-                        className="x"
-                        aria-label={`One more ${p.a.name}`}
-                        onClick={() => add(p.a)}
-                      >
-                        +
-                      </button>
-                    </Button>
-                  </span>
-                  <Calc
-                    className="rl-cost"
-                    end
-                    lines={
-                      p.type === 'Minion'
-                        ? [`${p.count} Minions in groups of ${e.partySize}`, '1 BP a group']
-                        : [`${p.count} × ${BP_COST[p.type]} BP (${p.type})`]
-                    }
-                    total={lineCost(p.type, p.count, e.partySize)}
-                  >
-                    {lineCost(p.type, p.count, e.partySize)}
-                  </Calc>
-                </li>
-              ))}
-            </ul>
-          )}
-          {b.left < 0 && (
-            <p className="enc-warn">
-              {-b.left} BP over budget. Drop an adversary, or mark the fight as harder.
-            </p>
-          )}
-          {higher.length > 0 && (
-            <p className="enc-warn soft">
-              {higher.map(p => p.a.name).join(', ')} {higher.length === 1 ? 'is' : 'are'} from a
-              higher tier. The SRD says to adjust their stats for the party (SRD p.93).
-            </p>
-          )}
-
-          <Head aside={INTENSITY.find(i => i.key === e.intensity)?.fear}>
-            Scene · Fear to spend
-          </Head>
-          <div className="seg wrap">
-            {INTENSITY.map(i => (
-              <Button native key={i.key}>
-                <button
-                  type="button"
-                  aria-pressed={e.intensity === i.key}
-                  className={e.intensity === i.key ? 'on' : ''}
-                  onClick={() => patch({ intensity: i.key })}
-                  title={`Spend ${i.fear} Fear (SRD p.88)`}
-                >
-                  {i.label}
-                </button>
-              </Button>
-            ))}
-          </div>
-
-          <Head>Environment</Head>
-          <select
-            className="env-pick"
-            value={e.environment ?? ''}
-            aria-label="Environment"
-            onChange={ev => patch({ environment: ev.target.value || null })}
-          >
-            <option value="">No environment</option>
-            {c.homebrew.environments.length > 0 && (
-              <optgroup label="Homebrew">
-                {c.homebrew.environments.map(x => (
-                  <option key={x.slug} value={x.slug}>
-                    {x.name || 'Unnamed environment'} (Tier {x.tier} {x.type})
-                  </option>
+            {picks.length === 0 ? (
+              <p className="camp-empty static">
+                Add adversaries from the list. A Solo or Leader anchors a fight; Minions come in
+                groups the size of the party.
+              </p>
+            ) : (
+              <ul className="roster-lines">
+                {picks.map(p => (
+                  <li key={p.slug} style={{ '--c': TYPE_COLOR[p.type] } as React.CSSProperties}>
+                    <span className="rl-type">{p.type}</span>
+                    <a
+                      className="rl-name"
+                      href={pageOf('adversaries', p.a) ?? href.homebrew(c.id, p.slug, e.id)}
+                    >
+                      {p.a.name || 'Unnamed adversary'}
+                      {p.a.homebrew && <small> HB</small>}
+                      {p.tier !== e.tier && <small> T{p.tier}</small>}
+                    </a>
+                    <span className="rl-count">
+                      <Button native size="sm">
+                        <button
+                          type="button"
+                          className="x"
+                          aria-label={`One fewer ${p.a.name}`}
+                          onClick={() =>
+                            setCount(p.slug, p.count - (p.type === 'Minion' ? e.partySize : 1))
+                          }
+                        >
+                          −
+                        </button>
+                      </Button>
+                      <b>{p.count}</b>
+                      <Button native size="sm">
+                        <button
+                          type="button"
+                          className="x"
+                          aria-label={`One more ${p.a.name}`}
+                          onClick={() => add(p.a)}
+                        >
+                          +
+                        </button>
+                      </Button>
+                    </span>
+                    <Calc
+                      className="rl-cost"
+                      end
+                      lines={
+                        p.type === 'Minion'
+                          ? [`${p.count} Minions in groups of ${e.partySize}`, '1 BP a group']
+                          : [`${p.count} × ${BP_COST[p.type]} BP (${p.type})`]
+                      }
+                      total={lineCost(p.type, p.count, e.partySize)}
+                    >
+                      {lineCost(p.type, p.count, e.partySize)}
+                    </Calc>
+                  </li>
                 ))}
-              </optgroup>
+              </ul>
             )}
-            {[1, 2, 3, 4].map(t => (
-              <optgroup key={t} label={`Tier ${t}`}>
-                {ENVIRONMENTS.filter(x => x.tier === t).map(x => (
-                  <option key={x.slug} value={x.slug}>
-                    {x.name} ({x.type})
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-          {env && <EnvironmentCard e={env} shut />}
+            {b.left < 0 && (
+              <p className="enc-warn">
+                {-b.left} BP over budget. Drop an adversary, or mark the fight as harder.
+              </p>
+            )}
+            {higher.length > 0 && (
+              <p className="enc-warn soft">
+                {higher.map(p => p.a.name).join(', ')} {higher.length === 1 ? 'is' : 'are'} from a
+                higher tier. The SRD says to adjust their stats for the party (SRD p.93).
+              </p>
+            )}
+          </Panel>
 
-          <Head>Notes</Head>
-          <textarea
-            className="camp-notes"
-            value={e.notes}
-            placeholder="Objective, terrain, what the adversaries want"
-            aria-label="Encounter notes"
-            onChange={ev => patch({ notes: ev.target.value })}
-          />
+          <Panel
+            title="Scene · Fear to spend"
+            aside={INTENSITY.find(i => i.key === e.intensity)?.fear}
+          >
+            <div className="seg wrap">
+              {INTENSITY.map(i => (
+                <Button native key={i.key}>
+                  <button
+                    type="button"
+                    aria-pressed={e.intensity === i.key}
+                    className={e.intensity === i.key ? 'on' : ''}
+                    onClick={() => patch({ intensity: i.key })}
+                    title={`Spend ${i.fear} Fear (SRD p.88)`}
+                  >
+                    {i.label}
+                  </button>
+                </Button>
+              ))}
+            </div>
+          </Panel>
+
+          <Panel title="Environment">
+            <select
+              className="env-pick"
+              value={e.environment ?? ''}
+              aria-label="Environment"
+              onChange={ev => patch({ environment: ev.target.value || null })}
+            >
+              <option value="">No environment</option>
+              {c.homebrew.environments.length > 0 && (
+                <optgroup label="Homebrew">
+                  {c.homebrew.environments.map(x => (
+                    <option key={x.slug} value={x.slug}>
+                      {x.name || 'Unnamed environment'} (Tier {x.tier} {x.type})
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              {[1, 2, 3, 4].map(t => (
+                <optgroup key={t} label={`Tier ${t}`}>
+                  {ENVIRONMENTS.filter(x => x.tier === t).map(x => (
+                    <option key={x.slug} value={x.slug}>
+                      {x.name} ({x.type})
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+            {env && <EnvironmentCard e={env} shut />}
+          </Panel>
+
+          <Panel title="Notes">
+            <textarea
+              className="camp-notes"
+              value={e.notes}
+              placeholder="Objective, terrain, what the adversaries want"
+              aria-label="Encounter notes"
+              onChange={ev => patch({ notes: ev.target.value })}
+            />
+          </Panel>
         </section>
       </div>
     </div>
@@ -398,69 +404,70 @@ function Browser({ c, e, onAdd }: { c: Campaign; e: Encounter; onAdd: (a: Advers
     setTypes(x => (x.includes(t) ? x.filter(y => y !== t) : [...x, t]))
   return (
     <>
-      <Head aside={`${list.length} shown`}>Adversaries</Head>
-      <div className="filters">
-        <input
-          type="search"
-          value={q}
-          placeholder="Search adversaries"
-          aria-label="Search adversaries"
-          onChange={ev => setQ(ev.target.value)}
-        />
-        {mine.length > 0 && (
+      <Panel title="Adversaries" aside={`${list.length} shown`}>
+        <div className="filters">
+          <input
+            type="search"
+            value={q}
+            placeholder="Search adversaries"
+            aria-label="Search adversaries"
+            onChange={ev => setQ(ev.target.value)}
+          />
+          {mine.length > 0 && (
+            <div className="seg">
+              {(
+                [
+                  ['all', 'All'],
+                  ['srd', 'SRD'],
+                  ['homebrew', 'Homebrew']
+                ] as const
+              ).map(([k, label]) => (
+                <Button native key={k}>
+                  <button
+                    type="button"
+                    aria-pressed={from === k}
+                    className={from === k ? 'on' : ''}
+                    onClick={() => setFrom(k)}
+                  >
+                    {label}
+                  </button>
+                </Button>
+              ))}
+            </div>
+          )}
           <div className="seg">
-            {(
-              [
-                ['all', 'All'],
-                ['srd', 'SRD'],
-                ['homebrew', 'Homebrew']
-              ] as const
-            ).map(([k, label]) => (
-              <Button native key={k}>
+            {(['all', 1, 2, 3, 4] as const).map(t => (
+              <Button native key={t}>
                 <button
                   type="button"
-                  aria-pressed={from === k}
-                  className={from === k ? 'on' : ''}
-                  onClick={() => setFrom(k)}
+                  aria-pressed={tier === t}
+                  className={tier === t ? 'on' : ''}
+                  onClick={() => setTier(t)}
                 >
-                  {label}
+                  {t === 'all' ? 'All' : `T${t}`}
                 </button>
               </Button>
             ))}
           </div>
-        )}
-        <div className="seg">
-          {(['all', 1, 2, 3, 4] as const).map(t => (
+        </div>
+        <div className="type-chips">
+          {TYPES.map(t => (
             <Button native key={t}>
               <button
                 type="button"
-                aria-pressed={tier === t}
-                className={tier === t ? 'on' : ''}
-                onClick={() => setTier(t)}
+                aria-pressed={types.includes(t)}
+                className={`type-chip${types.includes(t) ? ' on' : ''}`}
+                style={{ '--c': TYPE_COLOR[t] } as React.CSSProperties}
+                title={`${TYPE_NOTES[t]} ${t === 'Minion' ? '1 BP per group the size of the party.' : `${BP_COST[t]} BP each.`}`}
+                onClick={() => toggle(t)}
               >
-                {t === 'all' ? 'All' : `T${t}`}
+                {t}
+                <small>{BP_COST[t]}</small>
               </button>
             </Button>
           ))}
         </div>
-      </div>
-      <div className="type-chips">
-        {TYPES.map(t => (
-          <Button native key={t}>
-            <button
-              type="button"
-              aria-pressed={types.includes(t)}
-              className={`type-chip${types.includes(t) ? ' on' : ''}`}
-              style={{ '--c': TYPE_COLOR[t] } as React.CSSProperties}
-              title={`${TYPE_NOTES[t]} ${t === 'Minion' ? '1 BP per group the size of the party.' : `${BP_COST[t]} BP each.`}`}
-              onClick={() => toggle(t)}
-            >
-              {t}
-              <small>{BP_COST[t]}</small>
-            </button>
-          </Button>
-        ))}
-      </div>
+      </Panel>
       <div className="adv-list masonry">
         {list.map(a => (
           <AdversaryCard
