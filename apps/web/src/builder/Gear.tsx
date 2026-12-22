@@ -13,24 +13,29 @@ export function EquipSlot({
   slot,
   empty,
   change,
+  bare,
   children
 }: {
   slot: string
   empty: ReactNode
   /** Where this slot's item is chosen. */
   change?: string
+  /** In a list that names it already: no heading of its own. */
+  bare?: boolean
   children?: ReactNode
 }) {
   return (
     <div className={`equip-slot${children ? '' : ' is-empty'}`}>
-      <h2 className="pane-head">
-        {slot}
-        {change && (
-          <a className="stat-label" href={change}>
-            Change
-          </a>
-        )}
-      </h2>
+      {!bare && (
+        <h2 className="pane-head">
+          {slot}
+          {change && (
+            <a className="stat-label" href={change}>
+              Change
+            </a>
+          )}
+        </h2>
+      )}
       {children || <p className="equip-empty">{empty}</p>}
     </div>
   )
@@ -112,6 +117,7 @@ export function WeaponSlot({
   note,
   foot,
   action,
+  bare,
   roll
 }: {
   slot: string
@@ -125,6 +131,7 @@ export function WeaponSlot({
   foot?: ReactNode
   /** In the card's header, in place of its Roll. */
   action?: ReactNode
+  bare?: boolean
   /** On the sheet: hands an attack with this weapon to the dice tray. */
   roll?: (ask: RollAsk) => void
 }) {
@@ -149,7 +156,7 @@ export function WeaponSlot({
     : [choices.length ? 'Uses a trait of your choice' : 'Attacks with a Spellcast trait: none yet']
   const kind = w.type === 'physical or magic' ? 'phy or mag' : w.type === 'physical' ? 'phy' : 'mag'
   return (
-    <EquipSlot slot={slot} change={change} empty="">
+    <EquipSlot slot={slot} change={change} empty="" {...(bare ? { bare } : {})}>
       <ItemCard
         kind="weapon"
         name={w.name}
@@ -246,17 +253,7 @@ export function WeaponSlot({
   )
 }
 
-export function ArmorSlot({
-  d,
-  shut,
-  fold,
-  change
-}: {
-  d: Derived
-  shut?: boolean
-  fold?: () => void
-  change?: string
-}) {
+export function ArmorSlot({ d, change }: { d: Derived; change?: string }) {
   return (
     <EquipSlot
       slot="Armor"
@@ -282,8 +279,6 @@ export function ArmorSlot({
           }
           badgeTitle="Base Armor Score"
           page={d.armor.source.page || undefined}
-          shut={shut}
-          fold={fold}
         >
           <p className="item-line">
             Base thresholds{' '}

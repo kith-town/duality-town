@@ -40,6 +40,7 @@ import {
 import { DiceTray } from './Dice'
 import type { Desk } from './desk'
 import { Reading } from './Fold'
+import { ArmorSlot } from './Gear'
 import { WeaponsBox } from './GearColumn'
 import type { Hands } from './hands'
 import { LastMarks } from './LastMarks'
@@ -144,8 +145,9 @@ export default function Sheet({
     else quiet({ collapsed: next })
   }
   /**
-   * Shortform or Full. Class, heritage and loadout cards are Full until folded;
-   * weapons, armor and vault cards are Shortform until opened. On paper all are Full.
+   * Shortform or Full. Class, heritage and loadout cards are Full until folded; carried
+   * weapons and vault cards are Shortform until opened. Nothing in the sheet's top folds,
+   * and on paper all are Full.
    */
   const printing = usePrinting()
   const folded = (key: string) => !printing && collapsed.includes(key)
@@ -277,46 +279,8 @@ export default function Sheet({
         )}
         {!ready && !readOnly && <Unfinished c={c} />}
 
-        {/* The first row: Evasion and Armor, then the six traits. */}
+        {/* The first row: the six traits. */}
         <fieldset slot="stats" className="ro-lock top-stats" disabled={readOnly}>
-          <div className="grp grp-defense">
-            <h2 className="grp-label">Defense</h2>
-            <div className="def vr-evasion">
-              <Calc
-                className="def-num"
-                lines={['An attack that rolls this or more hits you', ...working(d.evasion)]}
-                total={d.evasion?.value}
-              >
-                {d.evasion?.value ?? '–'}
-              </Calc>
-              <span className="def-label">
-                Evasion
-                {d.beast && <BeastTag />}
-              </span>
-            </div>
-            <div className="vr-cell vr-meter vr-armor">
-              <span className="vr-label">
-                Armor
-                <Calc lines={working(d.armorScore)} total={d.armorScore.value}>
-                  <b>
-                    <span className="vr-marked">{c.play.armor}/</span>
-                    {d.armorScore.value}
-                  </b>
-                </Calc>
-              </span>
-              {d.armorScore.value ? (
-                <Track
-                  kind="armor"
-                  label="Armor Slots"
-                  value={c.play.armor}
-                  max={d.armorScore.value}
-                  onChange={armor => play({ armor })}
-                />
-              ) : (
-                <span className="muted">No Armor Slots</span>
-              )}
-            </div>
-          </div>
           <div className="grp grp-traits">
             <h2 className="grp-label">Traits</h2>
             <StatRow tiles label="Traits" className="traits">
@@ -367,8 +331,8 @@ export default function Sheet({
           </div>
         </fieldset>
 
-        {/* Under them, three boxes by use: health with the conditions under it, the weapons
-            with Gold under them, and Hope with what it pays for. Undo and Roll float at the
+        {/* Under them, three boxes by use: Evasion, armor and health with the conditions under
+            them, the weapons with Gold under them, and Hope with what it pays for. Undo and Roll float at the
             corner. */}
         <fieldset
           slot="stats"
@@ -378,7 +342,44 @@ export default function Sheet({
         >
           <div className="top-groups">
             <div className="grp grp-health vitals-row">
-              <h2 className="grp-label">Damage and Health</h2>
+              <h2 className="grp-label">Defense and Health</h2>
+              <div className="health-guard">
+                <div className="def vr-evasion">
+                  <Calc
+                    className="def-num"
+                    lines={['An attack that rolls this or more hits you', ...working(d.evasion)]}
+                    total={d.evasion?.value}
+                  >
+                    {d.evasion?.value ?? '–'}
+                  </Calc>
+                  <span className="def-label">
+                    Evasion
+                    {d.beast && <BeastTag />}
+                  </span>
+                </div>
+                <div className="vr-cell vr-meter vr-armor">
+                  <span className="vr-label">
+                    Armor Slots
+                    <Calc lines={working(d.armorScore)} total={d.armorScore.value}>
+                      <b>
+                        <span className="vr-marked">{c.play.armor}/</span>
+                        {d.armorScore.value}
+                      </b>
+                    </Calc>
+                  </span>
+                  {d.armorScore.value ? (
+                    <Track
+                      kind="armor"
+                      label="Armor Slots"
+                      value={c.play.armor}
+                      max={d.armorScore.value}
+                      onChange={armor => play({ armor })}
+                    />
+                  ) : (
+                    <span className="muted">No Armor Slots</span>
+                  )}
+                </div>
+              </div>
               <div className="vr-cell vr-hp">
                 <DamageRail c={c} d={d} taken={taken} take={setTaken} />
                 <div className="vr-meter">
@@ -428,6 +429,7 @@ export default function Sheet({
                 keep={rolls.keep}
                 party={party}
               />
+              <ArmorSlot d={d} change={href.build(c.id, 'armor')} />
             </div>
             <ConditionsCell desk={desk} />
             <WeaponsBox desk={desk} />

@@ -34,13 +34,13 @@ test('a folded card keeps its Roll, and a grimoire the names of its spells', asy
   await expect(book.getByRole('button', { name: /^Roll/ })).toBeVisible()
 })
 
-test('potions come first in the gear, and say what they do', async ({ page }) => {
+test('potions come first in the Inventory, and say what they do', async ({ page }) => {
   await openSheet(page, {
     ...wizard,
     play: { hp: 2, inventory: [{ name: 'Minor Health Potion', note: '', qty: 2 }] }
   })
   const first = page.locator('#pane-gear > :first-child')
-  await expect(first).toContainText('Potions')
+  await expect(first).toContainText('Inventory')
   await expect(first).toContainText('Clear 1d4 Hit Points')
   const line = first.getByRole('button', { name: 'Edit Minor Health Potion' })
   await expect(line).toContainText('×2')

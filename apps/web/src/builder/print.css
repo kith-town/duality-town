@@ -235,7 +235,6 @@ dialog.share .rest-sub:not(:first-child) {
       .pcard-roll,
       .tstat-roll,
       .vr-acts,
-      .gold-sum,
       .class-res,
       .art-empty,
       .art-actions,
@@ -247,7 +246,7 @@ dialog.share .rest-sub:not(:first-child) {
       .hope-sec .scarred,
       a.stat-label
     ),
-  html:not(.print-blank) .sheet .equip-slot.is-empty {
+  html:not(.print-blank) .sheet :is(.equip-slot.is-empty, .carried:not(:has(.pcard))) {
     display: none !important;
   }
   /* For pencil: an empty slot is a box to write a weapon or armor in. */
@@ -323,7 +322,7 @@ dialog.share .rest-sub:not(:first-child) {
       'cond gold hope';
   }
   /* The six traits keep one row, and the damage bands their words. */
-  .traits::part(cells) {
+  .sheet .traits::part(cells) {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
   .sheet .traits {
@@ -376,7 +375,7 @@ dialog.share .rest-sub:not(:first-child) {
   .print-blank
     .sheet
     :is(
-      .vitals-row .vr-label b,
+      .vitals-row .vr-label b:not(.vr-armor b),
       .vr-marked,
       .hope-sec .box-label b,
       .gold .stat-label b,

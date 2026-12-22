@@ -4,11 +4,11 @@ import { buildBard } from './_wizard'
 
 /**
  * The sheet on the kit's shared layout: the name band, the traits, then a box
- * for each use (health; Hope with its feature and the Experiences; the
+ * for each use (Evasion, armor and health; Hope with its feature and the Experiences; the
  * conditions; Gold), the same on every page, and Roll floating at the corner.
  * Under it Sheet, Story and Log, and on the Sheet page everything at once: the
  * left column (bonuses, class feature, features), the cards (loadout and
- * vault, no sub-tabs) and the gear (armor, inventory). The weapons sit in the top.
+ * vault, no sub-tabs) and the Inventory (potions, items, carried weapons). The weapons sit in the top.
  * Story and Log are pages of their own, with real addresses.
  */
 
@@ -71,9 +71,9 @@ test('a wide screen shows every column of the Sheet page side by side', async ({
   // Gold, Hope, the Hope feature, the Experiences and the conditions are in the top
   // boxes, above the pages: none of them is in a column.
   const grid = page.locator('.top-groups')
-  for (const part of ['.gold-sum', '.hope-sec', '.vr-feature', '.vr-exp', '.conditions'])
+  for (const part of ['.vr-gold', '.hope-sec', '.vr-feature', '.vr-exp', '.conditions'])
     await expect(grid.locator(part)).toBeVisible()
-  await expect(page.locator('st-sheet-columns .gold-sum')).toHaveCount(0)
+  await expect(page.locator('st-sheet-columns .vr-gold')).toHaveCount(0)
   const top = await box(page, '.top-groups')
   const pages = await box(page, '.sheet-tabs')
   expect(pages.y).toBeGreaterThanOrEqual(top.y + top.height)

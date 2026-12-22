@@ -36,16 +36,23 @@ test('conditions sit under health and Gold under the weapons', async ({ page, is
   } else expect(hope.top).toBe(health.top)
 })
 
-test('Gold is plain numbers until pressed', async ({ page }) => {
+test('Gold shows its marks and counts, with nothing to open', async ({ page }) => {
   await openSheet(page, { ...guardian, play: { gold: { handfuls: 4, bags: 2, chest: 0 } } })
-  const sum = page.locator('.gold-sum')
-  await expect(sum).toHaveText(/4 Handfuls\s*2 Bags\s*0 Chest/)
-  await expect(page.locator('.gold')).toHaveCount(0)
-  await sum.click()
-  await page.getByRole('button', { name: 'Bags 3' }).click()
-  await expect(sum).toContainText('3 Bags')
-  await sum.click()
-  await expect(page.locator('.gold')).toHaveCount(0)
+  const gold = page.locator('.vr-gold')
+  await expect(gold).toContainText(/4 Handfuls\s*2 Bags\s*0 Chest/)
+  await gold.getByRole('button', { name: 'Bags 3' }).click()
+  await expect(gold).toContainText('3 Bags')
+})
+
+test('armor sits with Evasion and Hit Points, and nothing in the top folds', async ({ page }) => {
+  await openSheet(page, { ...guardian, primary: 'mace', secondary: 'tower-shield' })
+  const health = page.locator('.grp-health')
+  for (const part of ['.vr-evasion', '.vr-armor', '.thresholds', '.vr-hp'])
+    await expect(health.locator(part)).toBeVisible()
+  await expect(health.locator('.pcard')).toContainText('Heavy. −1 to Evasion')
+  await expect(page.locator('.grp-weapons')).toContainText('Barrier. +2 to Armor Score')
+  await expect(page.locator('[slot="stats"] .pcard-fold')).toHaveCount(0)
+  await expect(page.locator('st-sheet-columns')).not.toContainText('Chainmail Armor')
 })
 
 test('a condition says what it does while it is on', async ({ page }) => {
@@ -72,7 +79,7 @@ test('a class’s own count is at hand in the top, the same one its card holds',
   await expect(page.locator('.scol-state')).toContainText(/Unstoppable Die\s*1\/4/)
 })
 
-test('a Beastform starts folded, tags what it changed and puts the weapons away', async ({
+test('a Beastform shows in full, tags what it changed and puts the weapons away', async ({
   page
 }) => {
   await openSheet(page, {
@@ -85,7 +92,7 @@ test('a Beastform starts folded, tags what it changed and puts the weapons away'
   const box = page.locator('.grp-weapons')
   const cards = box.locator('.pcard').filter({ visible: true })
   await expect(cards).toHaveCount(1)
-  await expect(cards).toHaveClass(/shut/)
+  await expect(cards).toContainText('Drop out of Beastform')
   await expect(box).toContainText('Advantage on deceive, locate, sneak')
   await expect(box).toContainText('Shortstaff and Round Shield can’t be used in this form.')
   await expect(page.locator('.vr-evasion .beast-tag')).toBeVisible()
@@ -131,3 +138,27 @@ for (const [bands, on] of [
         .toEqual([])
     }
   })
+
+test('Gold’s marks stay in their box on a touch screen, at every width', async ({
+  page,
+  isMobile
+}) => {
+  test.skip(!isMobile, 'marks are finger-sized on touch screens only')
+  await openSheet(page, guardian)
+  for (const width of [320, 390, 640, 720, 768, 1024]) {
+    await page.setViewportSize({ width, height: 876 })
+    await expect
+      .poll(
+        () =>
+          page.locator('.vr-gold').evaluate(box => {
+            const { left, right } = box.getBoundingClientRect()
+            return [...box.querySelectorAll('button')].filter(mark => {
+              const at = mark.getBoundingClientRect()
+              return at.left < left || at.right > right
+            }).length
+          }),
+        { message: `at ${width}px` }
+      )
+      .toBe(0)
+  }
+})

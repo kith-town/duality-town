@@ -17,6 +17,8 @@ const bard = {
 test('a second weapon is carried, equipped for a Stress, and taken back', async ({ page }) => {
   await openSheet(page, bard)
   const gear = page.locator('#pane-gear, .grp-weapons')
+  const carried = page.locator('.ecard', { hasText: 'Inventory' }).locator('.carried')
+  await expect(carried).toContainText('Weapons carried 0/2')
   await gear.getByLabel('Carry another weapon').selectOption({ label: 'Longbow' })
   await gear.getByRole('button', { name: 'Equip Longbow…' }).click()
   await gear.getByRole('button', { name: 'Now: mark a Stress, equip Longbow' }).click()
@@ -31,7 +33,6 @@ test('a second weapon is carried, equipped for a Stress, and taken back', async 
 test('a Brawler puts a weapon away and fights barehanded again', async ({ page }) => {
   await openSheet(page, { ...bard, class: 'brawler', subclass: 'martial-artist' })
   const gear = page.locator('#pane-gear, .grp-weapons')
-  await gear.getByRole('button', { name: 'Show the full card' }).first().click()
   await gear.getByRole('button', { name: 'Put away' }).click()
   await expect(gear.getByRole('button', { name: /Roll Brawler.s Strike attack/ })).toBeVisible()
   await expect(gear.getByRole('button', { name: 'Equip Rapier…' })).toBeVisible()
