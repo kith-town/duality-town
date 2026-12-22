@@ -39,7 +39,7 @@ async function settledBox(page: Page, selector: string) {
 
 async function openSheet(page: Page) {
   await buildBard(page)
-  await page.locator('.wz-top').getByRole('link', { name: /sheet/i }).click()
+  await page.locator('.wz-top').getByRole('link', { name: 'Done' }).click()
   await expect(page.locator('st-sheet.sheet')).toBeVisible()
 }
 

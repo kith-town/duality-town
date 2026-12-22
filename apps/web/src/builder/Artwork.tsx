@@ -2,7 +2,8 @@
  * The character's artwork on the sheet: the player's own picture, or an empty
  * frame that takes one. It sits at the top left, beside the name bar and the
  * traits, as a portrait does on most character sheets. The picture is shown
- * whole (never cropped) on sunk paper; Replace and Remove sit along its foot.
+ * whole (never cropped) on sunk paper; On the Story page Replace and
+ * Remove sit along its foot.
  * Where a picture is kept is `portrait.ts`'s business.
  */
 
@@ -14,7 +15,16 @@ import type { Character, Portrait } from './character'
 import { forgetLocal, keep, PortraitRefused, portraitSrc } from './portrait'
 import { updateCharacter } from './store'
 
-export function Artwork({ c, readOnly = false }: { c: Character; readOnly?: boolean }) {
+export function Artwork({
+  c,
+  readOnly = false,
+  edit = false
+}: {
+  c: Character
+  readOnly?: boolean
+  /** On the Story page: with Replace and Remove. Elsewhere a picture is only shown. */
+  edit?: boolean
+}) {
   const input = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -64,7 +74,7 @@ export function Artwork({ c, readOnly = false }: { c: Character; readOnly?: bool
           </button>
         </Button>
       )}
-      {c.portrait && !readOnly && (
+      {edit && c.portrait && !readOnly && (
         <span className="art-actions">
           {local && shown && (
             <span

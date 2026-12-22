@@ -837,33 +837,37 @@ table.pick tr.on {
   align-items: center;
   gap: 1rem;
 }
-.qb-undo {
-  min-height: 26px;
-  padding: 0 0.6rem;
-  border: 1.5px solid var(--gold);
-  border-radius: 6px;
-  background: transparent;
-  color: var(--gold);
-  font-weight: 700;
-  cursor: pointer;
+.qb-name {
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-/* The Dice button in the compact bar: the Undo button's size, in gold. */
-.qb-dice {
-  display: inline-flex;
+.qb-pages {
+  display: flex;
   align-items: center;
-  gap: 0.3rem;
-  min-height: 26px;
-  padding: 0 0.6rem;
-  border: 1.5px solid var(--gold);
-  border-radius: 6px;
-  background: var(--gold);
-  color: var(--on-gold);
-  font-weight: 700;
-  cursor: pointer;
+  gap: 0.15rem;
 }
-.qb-undo:disabled {
-  opacity: 0.35;
-  cursor: default;
+.qb-pages a {
+  display: grid;
+  place-items: center;
+  min-height: 1.9rem;
+  padding: 0 0.6rem;
+  border-bottom: 3px solid transparent;
+  color: var(--plum-tint);
+  text-decoration: none;
+}
+.qb-pages a:hover {
+  color: var(--on-band);
+}
+.qb-pages a[aria-current='page'] {
+  border-bottom-color: var(--gold);
+  color: var(--on-band);
+}
+.qb-pages .qb-edit {
+  margin-inline-start: 0.4rem;
+  border: 1.5px solid var(--plum-tint);
+  border-radius: 6px;
 }
 .qb-fixed b {
   color: var(--gold);
@@ -2052,8 +2056,8 @@ table.pick tr.on {
 .answers > :last-child {
   margin-bottom: 0;
 }
-.answers + .mini {
-  margin-top: 0.45rem;
+.story-told .ecard-body:not(:has(> .answers > .muted)) .mini {
+  margin-top: 0.3rem;
 }
 
 /* ---- Level up ---- */
@@ -2375,11 +2379,6 @@ table.pick.armor th:nth-child(4) {
 }
 @media (pointer: coarse) {
   .stepper button,
-  .qb-undo,
-  .qb-dice {
-    min-width: 36px;
-    min-height: 36px;
-  }
   .sheet .facet,
   .lvl .facet,
   .mini.use {
@@ -2690,6 +2689,12 @@ table.pick.armor th:nth-child(4) {
 }
 .sheet .th-part {
   gap: 0;
+  /* Room goes by what each part holds, so the two with a number keep their words whole. */
+  flex: 1 1 auto;
+}
+.sheet .th-band {
+  flex: 1 1 auto;
+  padding: 0 calc(var(--d) + 1px);
 }
 .sheet .th-band,
 .sheet .th-num {
@@ -2705,15 +2710,16 @@ table.pick.armor th:nth-child(4) {
   );
 }
 .sheet .th-num {
+  min-width: 0;
   padding: 0 calc(var(--d) + 0.3rem);
 }
-/* "Mark 3 HP" keeps to one line: the last band takes the room from the first. */
+/* "Mark 3 HP" keeps to one line. */
+.sheet .th-band i {
+  font-style: normal;
+}
 .sheet .th-band span {
   letter-spacing: -0.02em;
   white-space: nowrap;
-}
-.sheet .th-part:last-child .th-band {
-  flex-grow: 1.25;
 }
 /* The pieces nest with no gap between them: one rail, read left to right. */
 .sheet .th-part + .th-part,
@@ -2721,9 +2727,11 @@ table.pick.armor th:nth-child(4) {
   margin-left: calc(0px - var(--d));
 }
 .sheet .th-part:first-child .th-band {
+  padding-left: 3px;
   clip-path: polygon(0 0, calc(100% - var(--d)) 0, 100% 50%, calc(100% - var(--d)) 100%, 0 100%);
 }
 .sheet .th-part:last-child .th-band {
+  padding-right: 3px;
   clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, var(--d) 50%);
 }
 .sheet .th-band:focus-visible {
@@ -2736,6 +2744,67 @@ table.pick.armor th:nth-child(4) {
   }
   .sheet .th-num {
     padding: 0 calc(var(--d) + 0.2rem);
+  }
+}
+/* In a narrow box, and with Massive as a fourth band, "mark 3 HP" is said in "3 HP". */
+.sheet .damage {
+  container: rail / inline-size;
+}
+@container rail (width < 29.5rem) {
+  .sheet .thresholds:has(.th-part:nth-child(4)) {
+    --d: 7px;
+  }
+  .sheet .thresholds:has(.th-part:nth-child(4)) .th-band b {
+    font-size: 0.62rem;
+    letter-spacing: 0.02em;
+  }
+  .sheet .thresholds:has(.th-part:nth-child(4)) .th-num {
+    padding: 0 calc(var(--d) + 1px);
+    font-size: 1.1rem;
+  }
+  .sheet .thresholds:has(.th-part:nth-child(4)) .th-band i {
+    display: none;
+  }
+}
+@container rail (width < 20.5rem) {
+  .sheet .thresholds {
+    --d: 7px;
+  }
+  .sheet .th-num {
+    padding: 0 calc(var(--d) + 1px);
+    font-size: 1.2rem;
+  }
+  .sheet .th-band i {
+    display: none;
+  }
+}
+@container rail (width < 16rem) {
+  .sheet .th-band b {
+    font-size: 0.66rem;
+    letter-spacing: 0.04em;
+  }
+}
+@container rail (width < 20.5rem) {
+  .sheet .thresholds:has(.th-part:nth-child(4)) {
+    --d: 5px;
+  }
+  .sheet .thresholds:has(.th-part:nth-child(4)) .th-band b {
+    font-size: 0.58rem;
+    letter-spacing: 0;
+  }
+  .sheet .thresholds:has(.th-part:nth-child(4)) .th-num {
+    font-size: 1rem;
+  }
+}
+/* Four bands with three-digit numbers do not fit a small phone's row: they take two. */
+@container rail (width < 18rem) {
+  .sheet .thresholds:has(.th-part:nth-child(4)) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: 76px;
+  }
+  .sheet .th-part:nth-child(3):not(:last-child) {
+    margin-left: 0;
   }
 }
 /* Opaque, because the rail's outline is a shadow that would show through a tint. */
@@ -3107,7 +3176,6 @@ table.pick.armor th:nth-child(4) {
 @media print {
   .dice,
   .dice-btn,
-  .qb-dice,
   .tstat-roll,
   .pcard-roll {
     display: none;
@@ -3737,9 +3805,6 @@ dialog.beast-pick {
   .act-short {
     display: inline;
   }
-  .qb-dice {
-    justify-content: center;
-  }
   .sheet-actions {
     gap: 0.3rem;
   }
@@ -4017,7 +4082,6 @@ dialog.beast-pick {
     .art-actions,
     .hand-empty,
     .inv-add,
-    .qb-undo,
     a.stat-label
   ):not(.seat-notice *, .stop-sign),
 .sheet.readonly .equip-slot.is-empty,
@@ -4291,6 +4355,38 @@ st-sheet-columns.sheet-body.wide::part(columns) {
 .sheet-page {
   display: grid;
   max-width: 46rem;
+}
+/* Story: the writing, with the notes and the projects at its right. */
+.sheet-story {
+  container: story / inline-size;
+}
+.story,
+.story-side,
+.story-told {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0.6rem;
+}
+@container story (width >= 46rem) {
+  .story {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+  .story-told {
+    grid-area: 1 / 1;
+  }
+}
+/* Nothing written: one line, with the button that opens the boxes. */
+.story .ecard-body:has(> .answers > .muted) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.story .art {
+  width: 14rem;
+  max-width: 100%;
+  margin-block-end: 0.5rem;
 }
 /* A section of the paper sheet: its name centred on the band. */
 .sheet .pane-head.sheet-banner {
@@ -5284,4 +5380,45 @@ st-sheet.sheet:has(> p.notice[slot='stats'])::part(stats) {
 .grp-weapons .slots,
 .grp-weapons .equip-slot {
   grid-template-columns: minmax(0, 1fr);
+}
+
+/* ---- A finger on the sheet: what is pressed in play is 44px, marks and card buttons 40 ---- */
+@media (pointer: coarse) {
+  :root .sheet .quickbar .stepper button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .qb-pages a,
+  .sheet .sheet-tabs a {
+    min-height: 44px;
+  }
+  .sheet .slot {
+    min-height: 40px;
+  }
+  .sheet :is(.mini, .btn, .strip-fold, .x),
+  .dice :is(.mini, .btn) {
+    min-height: 40px;
+  }
+  .sheet .pcard-fold {
+    width: 40px;
+    height: 40px;
+  }
+  /* A card's name is its link: the height of its header, without a taller header. */
+  .sheet .pcard-title h3 a {
+    display: inline-block;
+    min-width: 40px;
+    margin-block: -0.75rem;
+    padding-block: 0.75rem;
+  }
+}
+@media (max-width: 46rem) {
+  .qb-name {
+    max-width: 9rem;
+  }
+  .qb-pages {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+    width: 100%;
+    padding-inline: 0.4rem;
+  }
 }

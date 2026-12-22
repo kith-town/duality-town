@@ -16,7 +16,7 @@ test('a new character goes from the roster to a sheet ready to play', async ({ p
   await next(page, 'Story')
   await expect(wizard(page)).toContainText('Everything the SRD asks for is chosen')
 
-  await page.locator('.wz-top').getByRole('link', { name: /sheet/i }).click()
+  await page.locator('.wz-top').getByRole('link', { name: 'Done' }).click()
   await expect(page.getByRole('heading', { name: /Wren/i })).toBeVisible()
   await expect(page.getByText(/This character is not finished/)).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Level up' })).toBeVisible()
@@ -29,7 +29,7 @@ test('the roster, the wizard and the sheet count the same six steps', async ({ p
   await wizard(page).getByRole('button', { name: 'Select Troubadour' }).click()
   await expect(page.locator('.wz-progress')).toContainText('1/6')
 
-  await page.locator('.wz-top').getByRole('link', { name: /sheet/i }).click()
+  await page.locator('.wz-top').getByRole('link', { name: 'Done' }).click()
   await expect(page.getByText('This character is not finished: 1 of 6 steps done.')).toBeVisible()
 
   await page.goto('/build/')

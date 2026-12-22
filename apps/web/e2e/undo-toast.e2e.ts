@@ -4,7 +4,7 @@ import { buildBard } from './_wizard'
 /** A mark on the sheet shows what it changed, with Undo that puts it back. */
 test('marking Hit Points shows a toast whose Undo takes the mark back', async ({ page }) => {
   await buildBard(page)
-  await page.locator('.wz-top').getByRole('link', { name: /sheet/i }).click()
+  await page.locator('.wz-top').getByRole('link', { name: 'Done' }).click()
 
   // Under `astro dev` its toolbar covers the foot of a phone, where the toast is.
   await page.addStyleTag({ content: 'astro-dev-toolbar { display: none }' })

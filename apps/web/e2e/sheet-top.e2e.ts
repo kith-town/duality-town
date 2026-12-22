@@ -96,3 +96,38 @@ test('a Beastform starts folded, tags what it changed and puts the weapons away'
   await expect(box).toContainText('Shortstaff')
   await expect(cards).toHaveCount(3)
 })
+
+for (const [bands, on] of [
+  [3, []],
+  [4, ['core.massive']]
+] as const)
+  test(`${bands} damage bands keep their words clear of the arrows at every width`, async ({
+    page
+  }) => {
+    // The widest numbers the SRD's armor gives: 20, 50 and, for Massive, 100.
+    const campaign = { id: 'g1', name: 'Umbra', rules: { on, homebrew: [] } }
+    await openSheet(page, { ...guardian, level: 10, armor: 'savior-chainmail', campaign })
+    await expect(page.locator('.th-band')).toHaveCount(bands)
+    for (const width of [320, 360, 390, 640, 700, 740, 768, 1000, 1024, 1150, 1440]) {
+      await page.setViewportSize({ width, height: 876 })
+      await expect
+        .poll(
+          () =>
+            page.locator('.thresholds').evaluate(rail => {
+              const end = rail.getBoundingClientRect().right + 0.5
+              const notch = Number.parseFloat(getComputedStyle(rail).getPropertyValue('--d'))
+              return [...rail.querySelectorAll('.th-band')].flatMap((band, i, all) => {
+                const box = band.getBoundingClientRect()
+                const words = document.createRange()
+                words.selectNodeContents(band)
+                const text = words.getBoundingClientRect()
+                const right = Math.min(end, box.right - (i < all.length - 1 ? notch : 0))
+                const fits = text.left >= box.left + (i ? notch : 0) && text.right <= right
+                return fits && box.right <= end ? [] : [band.textContent]
+              })
+            }),
+          { message: `at ${width}px` }
+        )
+        .toEqual([])
+    }
+  })

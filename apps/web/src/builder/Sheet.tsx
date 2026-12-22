@@ -45,23 +45,22 @@ import { LastMarks } from './LastMarks'
 import { Calc, cap, Track, working } from './marks'
 import { PartyPane } from './PartyPane'
 import { ConditionsCell, ExperienceCell, FeatureCell, GoldCell, HopeCell } from './PlayRow'
-import { Projects } from './ProjectsCard'
 import type { Party } from './party'
+import { QuickBar } from './QuickBar'
 import { RestDialog } from './Rest'
 import { hasRulesPanel, RulesPanel } from './RulesPanel'
 import type { RollAsk } from './rollAsk'
 import { DiceButton, useRollLog } from './rollLog'
 import { ShareDialog } from './Share'
-import { ECard } from './SheetCards'
 import { SheetLog } from './SheetLog'
 import { Unfinished } from './StillToChoose'
-import { StoryCards } from './StoryCards'
+import { StoryPane } from './StoryPane'
 import { signed } from './stats'
 import { href, type SheetPage } from './store'
 import { UndoToast } from './UndoToast'
 import { useMarks } from './useMarks'
 import { usePrinting } from './usePrinting'
-import { DamageAsk, DamageRail, Stepper } from './Vitals'
+import { DamageAsk, DamageRail } from './Vitals'
 
 /** The sheet's pages, the same three on every Kith.town game site. */
 const SHEET_PAGES: readonly (readonly [SheetPage, string])[] = [
@@ -126,7 +125,7 @@ export default function Sheet({
   /** What the dice tray has been asked to roll. */
   const [ask, setAsk] = useState<RollAsk | null>(null)
   const [diceOpen, setDiceOpen] = useState(false)
-  const rolls = useRollLog(c.id)
+  const rolls = useRollLog(c.id, c.play.sessions)
   const [resting, setResting] = useState(false)
   /** The band of the damage just taken, until its question is answered. */
   const [taken, setTaken] = useState<number | null>(null)
@@ -447,39 +446,15 @@ export default function Sheet({
 
         {/* The compact bar: the kit shows it once the stat rows have scrolled away. */}
         <fieldset slot="bar" className="ro-lock" disabled={readOnly}>
-          <div className="quickbar">
-            <span className="qb-fixed">
-              <span>
-                <b>{d.evasion?.value ?? '–'}</b> Evasion
-              </span>
-              <span>
-                <b>
-                  {d.major.value} / {d.severe.value}
-                </b>{' '}
-                Major / Severe
-              </span>
-            </span>
-            <Stepper label="HP" value={c.play.hp} max={hpMax} onChange={hp => play({ hp })} />
-            <Stepper
-              label="Stress"
-              value={c.play.stress}
-              max={d.stress.value}
-              onChange={stress => play({ stress })}
-            />
-            <Stepper
-              label="Armor"
-              value={c.play.armor}
-              max={d.armorScore.value}
-              onChange={armor => play({ armor })}
-            />
-            <Stepper
-              label="Hope"
-              value={c.play.hope}
-              max={d.hopeMax}
-              onChange={hope => play({ hope })}
-              hope
-            />
-          </div>
+          <QuickBar
+            c={c}
+            d={d}
+            play={play}
+            pages={SHEET_PAGES}
+            page={page}
+            at={at}
+            edit={readOnly ? undefined : href.build(c.id)}
+          />
         </fieldset>
 
         {/* The playing sheet is on paper from every page: off the Sheet page it prints only. */}
@@ -497,32 +472,15 @@ export default function Sheet({
         )}
         {/* On the Sheet page the story is there for paper only, so a printed sheet keeps it. */}
         {page !== 'log' && (
-          <div className={`sheet-body sheet-page${page === 'sheet' ? ' print-only' : ''}`}>
-            <fieldset className="ro-lock" disabled={readOnly}>
-              <section
-                className="scol pane"
-                id="pane-story"
-                data-pane="story"
-                aria-label="Story and notes"
-              >
-                <StoryCards c={c} d={d} readOnly={readOnly} printing={printing} />
-                {!readOnly && (
-                  <ECard kind="gear" type="Notes">
-                    <textarea
-                      className="notes"
-                      rows={3}
-                      value={c.play.notes}
-                      aria-label="Notes"
-                      placeholder="Temporary effects, session notes, names to remember"
-                      onChange={e => quiet({ notes: e.target.value })}
-                    />
-                    {/* A text box prints only what shows in it: the paper gets the words. */}
-                    <p className="notes-print print-only">{c.play.notes}</p>
-                  </ECard>
-                )}
-                <Projects list={c.play.projects ?? []} play={play} readOnly={readOnly} />
-              </section>
-            </fieldset>
+          <div className={`sheet-body sheet-story${page === 'sheet' ? ' print-only' : ''}`}>
+            <StoryPane
+              c={c}
+              d={d}
+              play={play}
+              quiet={quiet}
+              readOnly={readOnly}
+              printing={printing}
+            />
           </div>
         )}
         {page === 'log' && (
