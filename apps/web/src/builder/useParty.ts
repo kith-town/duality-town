@@ -14,8 +14,6 @@ import { type Party, partyOf } from './party'
 import { catchSession } from './sessions'
 import { allCharacters, updateCharacter, useCharacters } from './store'
 
-const CAMPAIGNS = '/campaigns/'
-
 /**
  * The GM started a session the character has not caught yet: start it on the
  * character's sheet (`sessions.ts`). Only the player's own browser does this,
@@ -63,8 +61,8 @@ export function useParty(
   }, [id, table?.session, mine])
   if (!id || !table) return null
   const party = partyOf(table, table.you.accountId, {
-    campaign: `${CAMPAIGNS}${href.table(id)}`,
-    sheet: account => `${CAMPAIGNS}${href.tablePc(id, account)}`
+    campaign: href.table(id),
+    sheet: account => href.tablePc(id, account)
   })
   const share = (roll: RollSaid) => {
     const sent = crypto.randomUUID()

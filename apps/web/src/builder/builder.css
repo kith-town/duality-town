@@ -712,6 +712,10 @@ table.pick tr.on {
   font-weight: 600;
   line-height: 1.3;
 }
+.sheet-camp {
+  justify-self: start;
+  color: var(--gold);
+}
 .sheet-lines span:first-child {
   color: var(--on-band);
 }
@@ -5161,6 +5165,10 @@ st-stat-row.traits {
 .seat-notice {
   display: grid;
   gap: 0.5rem;
+}
+/* Out of the flow, not hidden: the Undo of the last one applied is still in it. */
+.seat-notice:not(:has(p, section)) {
+  position: absolute;
 }
 .suggest {
   display: grid;

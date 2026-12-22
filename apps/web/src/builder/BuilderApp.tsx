@@ -7,7 +7,7 @@
 
 import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useState } from 'react'
-import { Suggestions } from '../campaigns/SeatSuggestions'
+import { SuggestedNote, Suggestions } from '../campaigns/SeatSuggestions'
 import BackupTools from '../components/BackupTools'
 import { SAVED_WHERE, SaveNotice } from '../components/SaveNotice'
 import { ask } from '../lib/ask'
@@ -29,6 +29,7 @@ import LevelUp from './LevelUp'
 import { cap } from './marks'
 import PrintCards from './PrintCards'
 import QuickStart from './QuickStart'
+import { NewlySeated, SeatWaiting, useCarried } from './SeatWaiting'
 import Shared from './Shared'
 import Sheet from './Sheet'
 import {
@@ -120,11 +121,11 @@ export default function BuilderApp({
   )
 }
 
-/** A class page's "Build a …": a new character of that class, open at its subclasses. */
-function Start({ slug }: { slug: string }) {
+/** A class page's "Build a …": a new character of that class, open at its subclasses. With none, a blank one. */
+function Start({ slug }: { slug: string | null }) {
   useEffect(() => {
-    const cls = find.class(slug)
-    navigate(cls ? href.build(createCharacter(cls.slug).id) : href.roster, true)
+    const cls = slug === null ? null : find.class(slug)
+    navigate(cls === undefined ? href.roster : href.build(createCharacter(cls?.slug).id), true)
   }, [slug])
   return null
 }
@@ -148,6 +149,7 @@ function Paused({ c }: { c: Character }) {
 /** The player's own sheet, with the party of the campaign it is assigned to. */
 function OwnSheet({ c, page }: { c: Character; page: SheetPage }) {
   const at = useParty(c.id)
+  const carried = useCarried(c)
   const tables = useTablesOf(c)
   return (
     <>
@@ -156,9 +158,28 @@ function OwnSheet({ c, page }: { c: Character; page: SheetPage }) {
         c={c}
         party={at?.party ?? null}
         page={page}
-        notice={at && <Suggestions tableId={at.id} waiting={at.table.suggestions} assigned={c} />}
+        campaign={
+          at
+            ? {
+                href: at.party.href,
+                name: at.table.name.trim() || 'Untitled campaign',
+                fear: at.table.fear
+              }
+            : undefined
+        }
+        notice={
+          at ? (
+            <div id="suggested">
+              <Suggestions tableId={at.id} waiting={at.table.suggestions} assigned={c} />
+            </div>
+          ) : (
+            stepsDone(c) === REQUIRED_STEPS.length && <SeatWaiting c={c} />
+          )
+        }
         stopSign={tables.map(id => <StopSign key={id} id={id} named={tables.length > 1} />)}
       />
+      {at && !carried && <NewlySeated table={at.id} character={c} />}
+      {at && <SuggestedNote waiting={at.table.suggestions.length} at="suggested" />}
     </>
   )
 }

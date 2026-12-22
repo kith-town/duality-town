@@ -2458,23 +2458,3 @@ html[data-activity] main {
 .live-kith-wait.is-gm.is-folded {
   min-height: 10rem;
 }
-.suggest-note {
-  position: fixed;
-  right: 1rem;
-  bottom: 1rem;
-  z-index: 24;
-}
-.suggest-note a {
-  display: block;
-  padding: 0.6rem 0.9rem;
-  border-radius: 8px;
-  background: var(--shade);
-  color: var(--on-band);
-  font-size: 0.84rem;
-  box-shadow: 0 6px 18px rgb(36 26 51 / 0.35);
-}
-@media print {
-  .suggest-note {
-    display: none;
-  }
-}

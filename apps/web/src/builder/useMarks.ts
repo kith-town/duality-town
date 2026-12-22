@@ -39,15 +39,18 @@ const MARKED = [
 ] as const
 type Marks = Pick<Play, (typeof MARKED)[number]>
 /** What one step can take back: the marks, and the weapons held. */
-type Step = { marks: Marks; hands: Hands }
+type Step = { marks: Marks; hands: Hands; said: string }
+/** How many steps back Undo goes: a wrong mark is often seen a roll or two later. */
+const KEPT = 10
 const marksOf = (p: Play): Marks =>
   Object.fromEntries(MARKED.map(k => [k, p[k]])) as unknown as Marks
 
-const stepOf = (c: Character): Step => ({ marks: marksOf(c.play), hands: handsOf(c) })
+const stateOf = (c: Character) => ({ marks: marksOf(c.play), hands: handsOf(c) })
 
 export function useMarks(c: Character, d: Derived) {
-  const [undo, setUndo] = useState<Step | null>(null)
-  /** A change made at the table: one step of it can be taken back. */
+  /** The last steps, the newest at the end. */
+  const [steps, setSteps] = useState<Step[]>([])
+  /** What the newest step did, until it is dismissed. */
   const [toast, setToast] = useState<Toast | null>(null)
   /** One up for each mark, one down for each Undo: whether an earlier mark still stands. */
   const [depth, setDepth] = useState(0)
@@ -56,25 +59,26 @@ export function useMarks(c: Character, d: Derived) {
   const play: PlayFn = (marks, say, hands) => {
     const patch = asMarked(c.play, marks, d.hp?.value ?? 0)
     if (!hands && MARKED.every(k => !(k in patch) || patch[k] === c.play[k])) return
-    setUndo(stepOf(c))
+    const said = summarize([...(say ? [say] : []), ...describeMarks(c.play, patch, namer)])
+    setSteps(was => [...was, { ...stateOf(c), said }].slice(-KEPT))
     setDepth(n => n + 1)
     updateCharacter(c.id, x => ({ ...x, ...hands, play: { ...x.play, ...patch } }))
-    // As it was saved: a new scar takes the Hope above its new maximum with it.
+    settle()
+    setToast(t => ({ text: said, n: (t?.n ?? 0) + 1 }))
+  }
+  /** The marks are as this sheet left them. As saved: a new scar takes the Hope above its new maximum with it. */
+  const settle = () => {
     const saved = allCharacters().find(x => x.id === c.id)
-    if (saved) own.current = JSON.stringify(stepOf(saved))
-    setToast(t => ({
-      text: summarize([...(say ? [say] : []), ...describeMarks(c.play, patch, namer)]),
-      n: (t?.n ?? 0) + 1
-    }))
+    if (saved) own.current = JSON.stringify(stateOf(saved))
   }
   // Marks changed by something else (a GM's suggestion, another device): Undo would wipe that too.
-  const marks = JSON.stringify(stepOf(c))
+  const marks = JSON.stringify(stateOf(c))
   const lastSeen = useRef(marks)
   useEffect(() => {
     if (lastSeen.current === marks) return
     lastSeen.current = marks
     if (own.current === marks) return
-    setUndo(null)
+    setSteps([])
     setToast(null)
   }, [marks])
   /** Card, ability and campaign-rule names, for the toast's line. */
@@ -90,11 +94,15 @@ export function useMarks(c: Character, d: Derived) {
   const quiet: PlayFn = patch =>
     updateCharacter(c.id, x => ({ ...x, play: { ...x.play, ...patch } }))
   const takeBack = () => {
-    if (!undo) return
-    updateCharacter(c.id, x => ({ ...x, ...undo.hands, play: { ...x.play, ...undo.marks } }))
-    setUndo(null)
+    const last = steps.at(-1)
+    if (!last) return
+    updateCharacter(c.id, x => ({ ...x, ...last.hands, play: { ...x.play, ...last.marks } }))
+    settle()
+    setSteps(was => was.slice(0, -1))
     setToast(null)
     setDepth(n => n - 1)
   }
+  /** What Undo would take back next, in words; null with nothing to take back. */
+  const undo = steps.at(-1)?.said ?? null
   return { play, quiet, undo, depth, takeBack, toast, closeToast: () => setToast(null) }
 }

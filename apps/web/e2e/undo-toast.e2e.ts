@@ -19,3 +19,21 @@ test('marking Hit Points shows a toast whose Undo takes the mark back', async ({
   await expect(hp).toHaveAccessibleName(/^Hit Points: 0 of/)
   await expect(toast).toBeHidden()
 })
+
+test('Undo goes back more than one mark, and names the next', async ({ page }) => {
+  await buildBard(page)
+  await page.locator('.wz-top').getByRole('link', { name: 'Done' }).click()
+  await page.addStyleTag({ content: 'astro-dev-toolbar { display: none }' })
+  const hp = page.locator('.vitals-row').getByRole('group', { name: /^Hit Points: / })
+  for (const n of [1, 2, 3]) {
+    await hp.getByRole('button', { name: `Hit Points ${n}` }).click()
+    await expect(hp).toHaveAccessibleName(new RegExp(`^Hit Points: ${n} of`))
+  }
+  const undo = page.locator('.fab-undo')
+  await expect(undo).toHaveAttribute('title', /^Undo: Marked/)
+  for (const n of [2, 1, 0]) {
+    await undo.click()
+    await expect(hp).toHaveAccessibleName(new RegExp(`^Hit Points: ${n} of`))
+  }
+  await expect(undo).toBeDisabled()
+})

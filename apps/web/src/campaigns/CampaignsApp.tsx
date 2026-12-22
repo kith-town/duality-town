@@ -144,6 +144,9 @@ function List({
   settling: boolean
 }) {
   const offerSignIn = useSignedOutHere()
+  const { tables } = useTables()
+  // Someone who only plays comes for their game, not for how to run one.
+  const playsOnly = campaigns.length === 0 && tables.some(t => t.role === 'player')
   const characters = useCharacters()
   const create = () => {
     navigate(href.campaign(createCampaign().id))
@@ -212,6 +215,7 @@ function List({
           {hidden === 1 ? 'it' : 'them'} back.
         </p>
       )}
+      {playsOnly && <JoinedTables />}
       <section className="camp-section" aria-label="Campaigns you GM">
         <Head aside={campaigns.length || undefined}>Campaigns you GM</Head>
         {campaigns.length === 0 && settling ? (
@@ -222,22 +226,24 @@ function List({
               Run a game from one screen: the party, Fear, countdowns, NPCs, a session log, and
               encounters built with the SRD’s Battle Points from its adversaries and environments.
             </p>
-            <ol className="camp-steps">
-              <li>
-                <b>New campaign</b>
-                <span>Name it and set the party’s level.</span>
-              </li>
-              <li>
-                <b>Add the party</b>
-                <span>Add characters you made in Build, or add them by name and level.</span>
-              </li>
-              <li>
-                <b>Build an encounter</b>
-                <span>
-                  Spend Battle Points on adversaries, then run it with live HP and Stress.
-                </span>
-              </li>
-            </ol>
+            {!playsOnly && (
+              <ol className="camp-steps">
+                <li>
+                  <b>New campaign</b>
+                  <span>Name it and set the party’s level.</span>
+                </li>
+                <li>
+                  <b>Add the party</b>
+                  <span>Add characters you made in Build, or add them by name and level.</span>
+                </li>
+                <li>
+                  <b>Build an encounter</b>
+                  <span>
+                    Spend Battle Points on adversaries, then run it with live HP and Stress.
+                  </span>
+                </li>
+              </ol>
+            )}
             <span className="camp-start-buttons">
               <Button native>
                 <button type="button" className="btn" onClick={create}>
@@ -322,7 +328,7 @@ function List({
           </div>
         )}
       </section>
-      <JoinedTables />
+      {!playsOnly && <JoinedTables />}
     </div>
   )
 }

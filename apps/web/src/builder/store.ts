@@ -156,7 +156,7 @@ export function deleteCharacter(id: string) {
 
 /**
  * ---- Routes, real paths under /build/ (`lib/router.ts`): /build/ (roster), /build/quick/,
- * /build/?class=<class> (starts one of that class),
+ * /build/?class=<class> (starts one of that class), /build/?new (starts one),
  * /build/c/<id>/ (sheet; /story/ and /log/ are its other pages), /build/c/<id>/build/<step>/, /build/c/<id>/level/,
  * /build/c/<id>/cards/ (print-and-play cards), /build/s/<token>/ (an old shared-sheet link; its pages stay on the token).
  * A sheet's address is its link: anyone without the character opens it read-only. ----
@@ -168,7 +168,7 @@ export type SheetPage = 'sheet' | 'story' | 'log'
 export type Route =
   | { view: 'roster' }
   | { view: 'quick' }
-  | { view: 'new'; class: string }
+  | { view: 'new'; class: string | null }
   | { view: 'sheet'; id: string; page: SheetPage }
   | { view: 'build'; id: string; step: string | undefined }
   | { view: 'level'; id: string }
@@ -181,8 +181,8 @@ const sheetPage = (part: string | undefined): SheetPage =>
   part === 'story' || part === 'log' ? part : 'sheet'
 
 export function parse(parts: string[], search = ''): Route {
-  const start = parts.length ? null : new URLSearchParams(search).get('class')
-  if (start) return { view: 'new', class: start }
+  const query = new URLSearchParams(parts.length ? '' : search)
+  if (query.get('class') || query.has('new')) return { view: 'new', class: query.get('class') }
   const [c, id, build, step] = parts
   if (c === 's' && id) return { view: 'shared', token: id, page: sheetPage(build) }
   if (c === 'quick') return { view: 'quick' }
@@ -214,7 +214,7 @@ export const href = {
   roster: BASE,
   quick: `${BASE}quick/`,
   /** Starts a character of a class: where the class pages' button goes. */
-  start: (slug: string) => `${BASE}?class=${slug}`,
+  start: (slug: string | null) => `${BASE}?${slug ? `class=${slug}` : 'new'}`,
   sheet: (id: string) => `${BASE}c/${id}/`,
   /** The sheet's Story or Log page. */
   sheetPage: (id: string, page: Exclude<SheetPage, 'sheet'>) => `${BASE}c/${id}/${page}/`,

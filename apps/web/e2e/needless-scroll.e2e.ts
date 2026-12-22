@@ -1,7 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 import { kitSettled, needlessScroll } from 'kithtown/gates/playwright'
-import type { SessionAnswer } from '../src/lib/auth/paths'
-import type { TableSnapshot } from '../src/table/protocol'
+import { sitAtTable } from './_seat'
 import { buildBard } from './_wizard'
 
 /**
@@ -155,35 +154,6 @@ test('a campaign scrolls only when its content demands it', async ({ page }) => 
   await expect(page.getByRole('button', { name: 'New campaign' })).toBeVisible()
   await holds(page, 'the list with a campaign')
 })
-
-/** Signs the page in and answers for one live table, as the Worker and its room would. */
-async function sitAtTable(page: Page, character: unknown) {
-  const account: SessionAnswer = { account: 'me', name: 'Ash', avatarUrl: null }
-  const table: TableSnapshot = {
-    type: 'table',
-    id: 'e2e',
-    name: 'The Witherwild',
-    fear: 3,
-    countdowns: [],
-    rules: { on: [], homebrew: [] },
-    gm: { accountId: 'gm', name: 'Marlowe', online: true },
-    seats: [
-      { accountId: 'me', name: 'Ash', character: null, online: true },
-      { accountId: 'friend', name: 'Rowan', character, online: true }
-    ],
-    suggestions: [],
-    session: 0,
-    you: { accountId: 'me', role: 'player' }
-  }
-  await page.route('**/auth/session/', route => route.fulfill({ json: account }))
-  await page.route('**/api/{characters,campaigns}/', route => route.fulfill({ status: 503 }))
-  await page.route('**/api/tables/', route =>
-    route.fulfill({
-      json: { tables: [{ id: 'e2e', name: table.name, role: 'player', gmName: 'Marlowe' }] }
-    })
-  )
-  await page.routeWebSocket('**/api/tables/e2e/socket/', ws => ws.send(JSON.stringify(table)))
-}
 
 test('a live table scrolls only when its content demands it', async ({ page }) => {
   await buildBard(page)
