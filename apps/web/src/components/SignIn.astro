@@ -9,7 +9,7 @@
  */
 ---
 
-<st-account-menu class="account js-only" data-account hidden sign-up-href="/sign-up/">
+<st-account-menu class="account js-only" data-account data-waiting sign-up-href="/sign-up/">
   <span slot="sign-in">Sign in</span>
   <a href="/account/">Your account</a>
 </st-account-menu>
@@ -36,7 +36,7 @@
     const render = () => {
       const s = sessionState()
       // Nothing shows until the answer is in: no flash of "Sign in" for someone signed in.
-      menu.hidden = s.status === 'loading'
+      menu.toggleAttribute('data-waiting', s.status === 'loading')
       if (s.status === 'signedIn') {
         menu.name = s.account.name ?? 'Signed in'
         menu.avatar = s.account.avatarUrl ?? undefined
@@ -95,12 +95,15 @@
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    min-width: 10.4rem;
+    min-width: 13.7rem;
     font-size: 0.85rem;
   }
-  .account[hidden] {
-    display: flex;
+  .account[data-waiting] {
     visibility: hidden;
+  }
+  /* Before its script, the element's own words would stand in the header as plain text. */
+  .account:not(:defined) > * {
+    display: none;
   }
   /* Sign in, and the signed-in avatar and name: the header's outlined button. */
   .account::part(control) {
@@ -175,17 +178,14 @@
     outline: 2px solid var(--link);
     outline-offset: -2px;
   }
-  /* Where the header takes two rows (Base.astro): Sign in alone, at the top right where the avatar
-     sits once signed in. The sign-in page offers Create account. */
-  @media (max-width: 50rem) {
-    .account::part(sign-up) {
-      display: none;
-    }
-  }
-  /* Tablet and phone: "Sign in" and no name, so the row fits; the full label stays for screen readers. */
+  /* Tablet and phone: Sign in alone, where the avatar sits once signed in (the sign-in page
+     offers Create account), and no name, so the row fits; the full label stays for screen readers. */
   @media (max-width: 58rem) {
     .account {
-      min-width: 4.6rem;
+      min-width: 4.8rem;
+    }
+    .account::part(sign-up) {
+      display: none;
     }
     .account::part(avatar),
     .account::part(initial) {
@@ -208,7 +208,7 @@
   /* The smallest phones: tighter, so the lockup, Search and this still share one row. */
   @media (max-width: 24rem) {
     .account {
-      min-width: 0;
+      min-width: 3.75rem;
     }
     .account::part(control) {
       padding-inline: 0.55rem;

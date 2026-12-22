@@ -1,4 +1,7 @@
 ---
+import headingFont from '@fontsource/league-spartan/files/league-spartan-latin-800-normal.woff2?url'
+import bodyFont from '@fontsource/montserrat/files/montserrat-latin-400-normal.woff2?url'
+import boldFont from '@fontsource/montserrat/files/montserrat-latin-600-normal.woff2?url'
 import 'kithtown/ui/page.css'
 import '../styles/global.css'
 import RollsBy from '@randsum/ui/astro/rolls-by'
@@ -97,6 +100,8 @@ const builtOn = new Date().toISOString().slice(0, 10)
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {/* The three faces every page's first screen is set in, asked for with the page. */}
+    {[headingFont, bodyFont, boldFont].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     <meta property="og:site_name" content="Duality.town" />
     <meta property="og:type" content="website" />

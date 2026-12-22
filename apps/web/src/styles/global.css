@@ -6,6 +6,16 @@
 @import '@fontsource/montserrat/700.css';
 @import '@fontsource/merriweather/400-italic.css';
 
+/* Arial set to Montserrat's measure, so the text keeps its lines when the font lands. */
+@font-face {
+  font-family: 'Montserrat Fallback';
+  src: local('Arial'), local('Liberation Sans'), local('Helvetica');
+  ascent-override: 85.79%;
+  descent-override: 22.24%;
+  line-gap-override: 0%;
+  size-adjust: 112.83%;
+}
+
 :root {
   /* The frame every page's content keeps: the header's width, inside its gutter.
      The kit's sheet and campaign layouts read the same two. */
@@ -55,7 +65,7 @@
   --domain-dread: #2e2147;
 
   --font-heading: 'League Spartan', 'Eveleth Clean', sans-serif;
-  --font-body: 'Montserrat', system-ui, sans-serif;
+  --font-body: 'Montserrat', 'Montserrat Fallback', system-ui, sans-serif;
   --font-flavour: 'Merriweather', Georgia, serif;
   --radius: 8px;
   /* The widest a column of prose runs: the rules pages' text column. */
@@ -116,6 +126,11 @@
 
 * {
   box-sizing: border-box;
+}
+/* A scrollbar that takes room takes it on every page, so none is wider than the next;
+   an embedded card never scrolls. */
+html:not(:has(> body.embed)) {
+  scrollbar-gutter: stable;
 }
 body {
   margin: 0;
@@ -898,7 +913,13 @@ a.chip:hover {
 }
 .permalink[data-copied]::after {
   content: 'Link copied';
-  margin-left: 0.5em;
+  /* Over the end of the line, so a full one doesn't wrap for it. */
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  background: var(--paper-sunk);
   font-family: var(--font-body);
   font-size: 0.75rem;
   font-weight: 600;
@@ -1066,8 +1087,11 @@ a.chip:hover {
 .search-button:active {
   background: rgb(255 253 248 / 0.1);
 }
+/* As wide for ⌘K as for the Ctrl K a script makes it. */
 .search-button kbd {
+  min-width: 3.2rem;
   margin-left: 0.2rem;
+  text-align: center;
 }
 /* The glass shows only where the word cannot: phones, below. */
 .search-button svg {
@@ -1771,9 +1795,11 @@ html[data-list-view='deck'] .by-domain {
   font-size: 0.85rem;
   font-weight: 600;
 }
+/* One width and one top for Cards and for Table, so the switch stays under the pointer. */
 .compare-dialog {
-  width: min(64rem, 94vw);
+  width: min(88rem, 96vw);
   max-height: 86dvh;
+  margin-top: 7dvh;
   padding: 0;
   border: 2px solid var(--frame);
   border-radius: var(--radius);
@@ -2001,6 +2027,10 @@ html[data-list-view='deck'] .by-domain {
 
 /* ---- The builder and Campaigns before their script runs ---- */
 /* The line waits a moment before it shows, so a fast load never flashes it. */
+.island-wait {
+  /* The footer waits below the screen, not in the middle of it. */
+  min-height: 100svh;
+}
 .island-wait .js-only {
   animation: late 0s 0.4s backwards;
 }
@@ -2112,6 +2142,13 @@ html[data-list-view='deck'] .by-domain {
   /* A wide table on paper: columns sized by their content, in smaller type, so none overprint. */
   table.list.fixed {
     table-layout: auto;
+  }
+  /* A filtered list's held widths are the screen's (`hold`, the collection page). */
+  .view-rows table.list {
+    table-layout: auto !important;
+  }
+  .view-rows table.list thead th {
+    width: auto !important;
   }
   table.list.wide {
     min-width: 0;
@@ -2241,23 +2278,20 @@ st-backup-tools.backup-tools {
 /* ---- Masonry: every grid of cards (lib/masonry.ts) ---- */
 /* Cards keep their own height and stack into the column that frees up first, in
    reading order, so tabbing runs as the eye does: top to bottom, left to right.
-   Each grid keeps its own columns and gap. Grid lanes where the browser has them;
-   elsewhere the script gives each card a row span from its height. Without script
+   Each grid keeps its own columns and gap. The script gives each card a column,
+   which it keeps when a card opens, and a row span from its height. Without script
    it is the plain grid. Print keeps its own layouts: all of this is screen only. */
 @media screen {
   :root .masonry {
     align-items: start;
   }
-  @supports (display: grid-lanes) {
-    :root .masonry {
-      display: grid-lanes;
-    }
-  }
   :root .masonry[data-lanes] {
     grid-auto-rows: var(--lane, 4px);
+    grid-auto-flow: row dense;
     row-gap: 0;
   }
   :root .masonry[data-lanes] > * {
+    grid-column-start: var(--col, auto);
     grid-row-end: span var(--rows, 1);
   }
 }

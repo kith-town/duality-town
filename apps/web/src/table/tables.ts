@@ -9,6 +9,7 @@ import { SITE_ORIGIN } from '../campaigns/activity/frame'
 import type { Campaign } from '../campaigns/campaign'
 import { onLocalChange } from '../campaigns/store'
 import { sessionState, subscribeSession } from '../lib/auth/session'
+import { forgetSections, keepSections } from './kithSection'
 import { dropTable } from './socket'
 
 export type TableInfo = {
@@ -43,7 +44,10 @@ function start() {
     if (status === lastStatus) return
     lastStatus = status
     if (status === 'signedIn') void refreshTables()
-    else if (status === 'signedOut') set({ loaded: true, tables: [] })
+    else if (status === 'signedOut') {
+      forgetSections()
+      set({ loaded: true, tables: [] })
+    }
   }
   subscribeSession(onSession)
   onSession()
@@ -88,6 +92,7 @@ async function call(path: string, init: RequestInit = {}): Promise<Response> {
 export async function refreshTables(): Promise<void> {
   try {
     const { tables } = (await (await call('')).json()) as { tables: TableInfo[] }
+    keepSections(tables, true)
     set({ loaded: true, tables, error: null })
   } catch (e) {
     set({ loaded: true, error: (e as Error).message })
@@ -95,6 +100,7 @@ export async function refreshTables(): Promise<void> {
 }
 
 function upsert(t: TableInfo) {
+  keepSections([t])
   set({ tables: [...state.tables.filter(x => x.id !== t.id), t] })
 }
 

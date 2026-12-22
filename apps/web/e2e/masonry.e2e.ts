@@ -7,14 +7,7 @@ test('domain cards pack as masonry, in reading and tab order', async ({ page, is
   await page.goto('/domain-cards/?view=cards')
   const grid = page.locator('#arcana .card-grid')
   await expect(grid).toHaveAttribute('class', /masonry/)
-  // Native grid lanes, or the script's row spans.
-  await expect
-    .poll(() =>
-      grid.evaluate(
-        el => getComputedStyle(el).display === 'grid-lanes' || el.hasAttribute('data-lanes')
-      )
-    )
-    .toBe(true)
+  await expect(grid).toHaveAttribute('data-lanes')
   const boxes = await grid.evaluate(el =>
     [...el.children].map(c => {
       const r = c.getBoundingClientRect()
@@ -48,4 +41,47 @@ test('every list offers Table and Cards, and the choice holds across the site', 
   await page.goto('/adversaries/')
   await expect(page.locator('.view-rows').first()).toBeVisible()
   await expect(page.locator('.ref-grid').first()).toBeHidden()
+})
+
+test('a card that opens stays in its column, and so does every other', async ({
+  page,
+  isMobile
+}) => {
+  test.skip(isMobile, 'one column on a phone')
+  await page.goto('/domain-cards/?view=cards')
+  const grid = page.locator('#arcana .card-grid')
+  await expect(grid).toHaveAttribute('data-lanes')
+  const columns = () =>
+    grid.evaluate(el => [...el.children].map(c => Math.round(c.getBoundingClientRect().left)))
+  const before = await columns()
+  await grid.evaluate(el => {
+    ;(el.children[0] as HTMLElement).style.minHeight = '60rem'
+  })
+  // The cards under it have moved down: the grid is packed again.
+  await expect
+    .poll(() =>
+      grid.evaluate(el => {
+        const [first, ...rest] = [...el.children].map(c => c.getBoundingClientRect())
+        return rest.every(
+          r => !first || Math.abs(r.left - first.left) > 1 || r.top >= first.bottom - 1
+        )
+      })
+    )
+    .toBe(true)
+  expect(await columns()).toEqual(before)
+})
+
+test('a narrower window gives the cards fewer, whole columns', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'one column on a phone')
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/domain-cards/?view=cards')
+  const grid = page.locator('#arcana .card-grid')
+  await expect(grid).toHaveAttribute('data-lanes')
+  const widths = () =>
+    grid.evaluate(el => [
+      ...new Set([...el.children].map(c => Math.round(c.getBoundingClientRect().width)))
+    ])
+  await page.setViewportSize({ width: 760, height: 900 })
+  await expect.poll(async () => (await widths()).length).toBe(1)
+  expect((await widths())[0]).toBeGreaterThan(200)
 })

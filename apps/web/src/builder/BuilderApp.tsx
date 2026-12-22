@@ -6,15 +6,16 @@
  */
 
 import { Button } from 'kithtown/ui/react/button'
-import { useState, useSyncExternalStore } from 'react'
+import { useState } from 'react'
 import { Suggestions } from '../campaigns/SeatSuggestions'
 import BackupTools from '../components/BackupTools'
 import { SAVED_WHERE, SaveNotice } from '../components/SaveNotice'
 import { ask } from '../lib/ask'
-import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
+import { signIn } from '../lib/auth/session'
 import { download, fileName, parseJson } from '../lib/backup'
 import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
+import { useSignedOutHere } from '../lib/settling'
 import type { SyncStatus } from '../lib/sync'
 import { SeatSync } from '../table/seat'
 import { useTable } from '../table/socket'
@@ -142,9 +143,8 @@ function OwnSheet({ c, page }: { c: Character; page: SheetPage }) {
 }
 
 function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatus }) {
-  // Not while who is signed in is still unknown: that is no reason to ask them to sign in.
-  const signedOut = useSyncExternalStore(subscribeSession, sessionState).status === 'signedOut'
   const [demiplane, setDemiplane] = useState<DemiplaneSaidState | null>(null)
+  const offerSignIn = useSignedOutHere()
   const create = () => {
     navigate(href.build(createCharacter().id))
   }
@@ -175,7 +175,7 @@ function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatu
         <h1>Character builder</h1>
         <p className="count" role="status">
           {characters.length ? `${characters.length} ${SAVED_WHERE[sync]}` : cap(SAVED_WHERE[sync])}
-          {signedOut && (
+          {offerSignIn && (
             <>
               .{' '}
               <Button native>

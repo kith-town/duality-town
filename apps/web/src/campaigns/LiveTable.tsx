@@ -21,6 +21,8 @@ import { useCharacters } from '../builder/store'
 import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
 import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
+import { useSignedOutHere, useWaited } from '../lib/settling'
+import { hadSection } from '../table/kithSection'
 import type { ClientMessage } from '../table/protocol'
 import { stamp } from '../table/seat'
 import { sendTo, useTable } from '../table/socket'
@@ -39,7 +41,7 @@ import {
 import { type Campaign, MAX_FEAR, uid } from './campaign'
 import { tierOf } from './encounter'
 import { InviteHint } from './InviteHint'
-import { KithLink } from './KithTable'
+import { KithLink, KithWait } from './KithTable'
 import { FearTrack, Head } from './parts'
 import { follow, readAgreed, type Sent, seatedParty, step, writeAgreed } from './roomSync'
 import { href, updateCampaign } from './store'
@@ -284,13 +286,18 @@ export function CampaignStopSign({ c }: { c: Campaign }) {
  * Kith.town.
  */
 export function CampaignKith({ c }: { c: Campaign }) {
-  const session = useSession()
   const { loaded } = useTables()
   const info = useCampaignTable(c)
-  // Nothing while unknown, so a GM's linked table never flashes the line first.
-  if (session.status === 'loading' || !loaded) return null
+  const { status } = useSession()
+  const signedOut = useSignedOutHere()
+  const waited = useWaited()
+  // While unknown its place is held, as tall as it was here last, so nothing flashes or jumps.
+  const unknown = !signedOut && !loaded
+  const away = waited && status === 'loading'
+  const had = hadSection(c.id)
+  if (unknown && !away && had !== undefined) return <KithWait gm hidden={!had} />
   return (
-    <div className="camp-kith">
+    <div className={`camp-kith${unknown && !away ? ' is-waiting' : ''}`}>
       {info ? (
         <KithLink key={info.kithCampaignId ?? ''} info={info} />
       ) : (

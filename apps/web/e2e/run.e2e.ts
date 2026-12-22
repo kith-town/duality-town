@@ -51,18 +51,26 @@ test('a Horde at half its Hit Points deals its lower damage', async ({ page }) =
   await expect(card.locator('.run-rolled')).toContainText('damage')
 })
 
-test('ending a fight keeps its marks, and Start over can be undone', async ({ page }) => {
+test('ending a fight keeps its marks, and Start over can be undone', async ({ page, isMobile }) => {
+  // On a phone the fight's own buttons stand in the Scene tab, out of the adversaries' room.
+  const press = async (name: string) => {
+    if (isMobile) await page.getByRole('tab', { name: 'Scene' }).click()
+    await page.getByRole('button', { name, exact: true }).click()
+    if (isMobile) await page.getByRole('tab', { name: 'Adversaries' }).click()
+  }
   await openRun(page)
   const hp = page.getByRole('group', { name: new RegExp(`^${rats}`) })
   await hp.getByRole('button').nth(1).click()
-  await page.getByRole('button', { name: 'End', exact: true }).click()
+  await press('End')
   await expect(hp).toHaveAccessibleName(/: 2 of 6/)
-  await page.getByRole('button', { name: 'Start over' }).click()
+  await press('Start over')
   await expect(hp).toHaveAccessibleName(/: 0 of 6/)
   await page.locator('.undo-toast').getByRole('button', { name: 'Undo' }).click()
   await expect(hp).toHaveAccessibleName(/: 2 of 6/)
-  await page.getByRole('button', { name: 'Reopen' }).click()
+  await press('Reopen')
+  if (isMobile) await page.getByRole('tab', { name: 'Scene' }).click()
   await expect(page.getByRole('button', { name: 'End', exact: true })).toBeVisible()
+  if (isMobile) await page.getByRole('tab', { name: 'Adversaries' }).click()
   await expect(hp).toHaveAccessibleName(/: 2 of 6/)
 })
 

@@ -3,22 +3,32 @@
  *
  * Each card keeps its own height and goes into the column that frees up first,
  * in source order, so reading, tab and screen-reader order all run top to bottom,
- * left to right, as the cards appear. A browser with CSS grid lanes
- * (`display: grid-lanes`) does this itself and this module does nothing.
- * Elsewhere the grid gets short rows (`data-lanes`, `--lane`) and each card spans
- * as many as its height needs (`--rows`); grid's own sparse auto-placement then
- * never places a card above the one before it. Without script, or with one
- * column, the grid is the plain grid it was. Print ignores all of it: the rules
- * sit under `@media screen`.
+ * left to right, as the cards appear. The grid gets short rows (`data-lanes`,
+ * `--lane`) and each card spans as many as its height needs (`--rows`).
+ *
+ * A card keeps its column (`--col`) while the same cards show at the same width:
+ * one that opens pushes down only what is under it, and never sends a neighbour
+ * across the page. CSS grid lanes place cards afresh each time, so they are not
+ * used. Without script, or with one column, the grid is the plain grid it was.
+ * Print ignores all of it: the rules sit under `@media screen`.
  */
 
 /** Grids are capped near this many rows (some engines cap a grid at 1000 lines). */
 const MAX_ROWS = 900
 
-type Grid = { el: HTMLElement; gap: number; width: number }
+type Grid = {
+  el: HTMLElement
+  gap: number
+  width: number
+  /** The cards last given columns, how many columns there were, and the grid's width then. */
+  placed?: { items: HTMLElement[]; columns: number; width: number }
+}
 
 export function layOut(g: Grid): void {
   const { el } = g
+  const width = el.clientWidth
+  // Counted on the plain grid: a card still in column 3 would keep a third one alive.
+  if (g.placed?.width !== width) delete el.dataset.lanes
   const style = getComputedStyle(el)
   const columns = style.gridTemplateColumns.split(' ').filter(Boolean).length
   const items = [...el.children].filter(
@@ -26,22 +36,35 @@ export function layOut(g: Grid): void {
   )
   if (columns < 2 || style.display === 'none' || items.length < 2) {
     delete el.dataset.lanes
+    delete g.placed
     return
   }
   const heights = items.map(c => c.getBoundingClientRect().height)
   const total = heights.reduce((sum, h) => sum + h + g.gap, 0)
   const lane = Math.max(4, Math.ceil(total / columns / MAX_ROWS))
   el.style.setProperty('--lane', `${lane}px`)
+  const spans = heights.map(h => Math.max(1, Math.ceil((h + g.gap) / lane)))
   items.forEach((c, i) => {
-    const rows = Math.ceil(((heights[i] ?? 0) + g.gap) / lane)
-    c.style.setProperty('--rows', String(Math.max(1, rows)))
+    c.style.setProperty('--rows', String(spans[i]))
   })
+  const kept =
+    g.placed?.columns === columns &&
+    g.placed.items.length === items.length &&
+    g.placed.items.every((c, i) => c === items[i])
+  if (!kept) {
+    const ends = new Array<number>(columns).fill(0)
+    items.forEach((c, i) => {
+      const column = ends.indexOf(Math.min(...ends))
+      ends[column] = (ends[column] ?? 0) + (spans[i] ?? 1)
+      c.style.setProperty('--col', String(column + 1))
+    })
+    g.placed = { items, columns, width }
+  }
   el.dataset.lanes = ''
 }
 
 /** Watches the page for `.masonry` grids, including those React adds later. */
 export function startMasonry(root: HTMLElement = document.body): void {
-  if (typeof CSS !== 'undefined' && CSS.supports('display', 'grid-lanes')) return
   const grids = new Map<HTMLElement, Grid>()
   let queued = new Set<Grid>()
   let frame = 0

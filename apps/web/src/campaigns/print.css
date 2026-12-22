@@ -8,6 +8,7 @@
     background: #fff;
   }
   .run .camp-bar :is(.camp-back, .run-fear, .bubble, .btn),
+  .run .run-acts,
   .run .run-party,
   .run .pcard-fold,
   .run .rolls,

@@ -21,7 +21,9 @@ import {
 } from 'kithtown/kith/ui/react/campaign-card'
 import { ManagedBy } from 'kithtown/kith/ui/react/managed-by'
 import { Button } from 'kithtown/ui/react/button'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { sessionState } from '../lib/auth/session'
+import { hadSection, sawSection } from '../table/kithSection'
 import type { TableInfo } from '../table/tables'
 
 /** Loads the kit's element; a failed load (a stale deploy) leaves the wrapper's plain host. */
@@ -60,33 +62,100 @@ async function kithSide(id: string, path: string, init: RequestInit = {}): Promi
   }
 }
 
+/** Each table's side as last read, by reader and table, so coming back to a tab draws it at once. */
+const lastRead = new Map<string, Side>()
+
+const readerOf = (id: string) => {
+  const session = sessionState()
+  return `${session.status === 'signedIn' ? session.account.account : ''}/${id}`
+}
+
 /**
- * The Kith.town side of live table `id`, read once: undefined until read, or
- * the reason it could not be read.
+ * The Kith.town side of live table `id`: what was last read of it, read again
+ * behind that; undefined until first read, or the reason it could not be read.
  */
-function useKith(id: string) {
-  const [side, setSide] = useState<Side | { failed: string } | undefined>(undefined)
+function useKith(id: string, campaignId?: string) {
+  const [side, setShown] = useState<Side | { failed: string } | undefined>(() =>
+    lastRead.get(readerOf(id))
+  )
+  const saves = useRef(0)
+  const setSide = useCallback(
+    (read: Side) => {
+      saves.current++
+      lastRead.set(readerOf(id), read)
+      // Neither: Kith.town could not be reached, or is still being set up, which says nothing.
+      if (read.hidden || read.off) sawSection({ id, campaignId }, false)
+      else if (read.table) sawSection({ id, campaignId }, true)
+      setShown(read)
+    },
+    [id, campaignId]
+  )
   useEffect(() => {
     let live = true
+    const before = saves.current
     kithSide(id, '').then(
-      read => live && setSide(read),
-      (e: unknown) => live && setSide({ failed: (e as Error).message })
+      // Something saved while this was read is the newer answer. An empty one still replaces
+      // the last: a player taken off the table is told the same as when Kith.town is away.
+      read => live && saves.current === before && setSide(read),
+      (e: unknown) => live && setShown(was => was ?? { failed: (e as Error).message })
     )
     return () => {
       live = false
     }
-  }, [id])
+  }, [id, setSide])
   return [side, setSide] as const
+}
+
+/** What the GM reads in place of a section they hid. */
+function HiddenNote() {
+  return (
+    <p className="live-line">
+      You hid the Kith.town section, for everyone in this campaign. Kith.town still keeps its
+      schedule and recaps, and the stop sign stays.
+    </p>
+  )
+}
+
+/** The GM's control over the section: `hidden` is what pressing it makes it. */
+function HideToggle({
+  hidden,
+  disabled,
+  onPress
+}: {
+  hidden: boolean
+  disabled: boolean
+  onPress?: () => void
+}) {
+  return (
+    <Button native size="sm">
+      <button type="button" className="mini" disabled={disabled} onClick={onPress}>
+        {hidden ? 'Hide the Kith.town section' : 'Show the Kith.town section'}
+      </button>
+    </Button>
+  )
+}
+
+/** The section's place while Kith.town is first read, so it lands without pushing the page down. */
+export function KithWait({ gm = false, hidden = false }: { gm?: boolean; hidden?: boolean }) {
+  if (hidden)
+    return (
+      <div className="live-kith is-waiting" aria-hidden="true">
+        <HiddenNote />
+        <HideToggle hidden={false} disabled />
+      </div>
+    )
+  return <div className={`live-kith-wait${gm ? ' is-gm' : ''}`} aria-hidden="true" />
 }
 
 /**
  * The kit's Kith section for live table `id`, for its GM or a seated player:
- * nothing until Kith.town's table is read. An answer goes to Kith.town through
+ * its place is held until Kith.town's table is read. An answer goes to Kith.town through
  * this site, and the card shows what was saved.
  */
 export function KithPanel({ id }: { id: string }) {
   const [side, setSide] = useKith(id)
-  if (!side || !('table' in side)) return null
+  if (side === undefined) return hadSection(id) === false ? null : <KithWait />
+  if (!('table' in side)) return null
   return side.table ? <KithCard id={id} table={side.table} onSide={setSide} /> : null
 }
 
@@ -151,7 +220,7 @@ function KithCard({
  * table made here gets its Kith.town side on its own.
  */
 export function KithLink({ info }: { info: TableInfo }) {
-  const [side, setSide] = useKith(info.id)
+  const [side, setSide] = useKith(info.id, info.campaignId)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   // Not on Kith.town yet: its side is being set up after the table opened, so read once more.
@@ -185,25 +254,21 @@ export function KithLink({ info }: { info: TableInfo }) {
     },
     [info.id, setSide]
   )
-  if (side === undefined) return null
+  if (side === undefined)
+    return info.kithCampaignId === undefined ? null : (
+      <KithWait gm hidden={hadSection(info.id) === false} />
+    )
   // Unread (Kith.town or this site away): its Kith section waits, the GM's control does not.
   const read: Side = 'table' in side ? side : { table: null }
   const toggle = (hidden: boolean) => (
-    <Button native size="sm">
-      <button type="button" className="mini" disabled={busy} onClick={() => void hide(hidden)}>
-        {hidden ? 'Hide the Kith.town section' : 'Show the Kith.town section'}
-      </button>
-    </Button>
+    <HideToggle hidden={hidden} disabled={busy} onPress={() => void hide(hidden)} />
   )
   return (
     <div className="live-kith">
       {'failed' in side && <p className="live-error">{side.failed}</p>}
       {read.hidden ? (
         <>
-          <p className="live-line">
-            You hid the Kith.town section, for everyone in this campaign. Kith.town still keeps its
-            schedule and recaps, and the stop sign stays.
-          </p>
+          <HiddenNote />
           {toggle(false)}
         </>
       ) : (

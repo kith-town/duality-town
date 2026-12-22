@@ -129,7 +129,7 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
               aria-current={t === tab ? 'page' : undefined}
             >
               {TAB_NAMES[t]}
-              {counts[t] !== undefined && <small>{counts[t]}</small>}
+              <small>{counts[t]}</small>
             </a>
           ))}
         </nav>
@@ -326,11 +326,9 @@ function DowntimeFear({ c, pcs }: { c: Campaign; pcs: number }) {
           </button>
         </Button>
       ))}
-      {last && (
-        <p className="muted" role="status">
-          {last}
-        </p>
-      )}
+      <p className="muted" role="status">
+        {last}
+      </p>
     </div>
   )
 }
