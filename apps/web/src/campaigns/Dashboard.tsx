@@ -10,6 +10,7 @@ import { useCharacters } from '../builder/store'
 import { navigate } from '../lib/router'
 import { MAX_NAME } from '../table/protocol'
 import { Countdowns, Npcs, Sessions } from './CampaignNotes'
+import { CampaignTop, FearBox, NextCountdown, stepped } from './CampaignTop'
 import {
   type Campaign,
   clampFear,
@@ -22,9 +23,16 @@ import {
 import { findAdversary } from './data'
 import { budget, type Pick, tierOf } from './encounter'
 import { HomebrewList } from './HomebrewView'
-import { CampaignKith, CampaignStopSign, InvitePlayers, StartSession, useSeats } from './LiveTable'
+import {
+  CampaignKith,
+  CampaignStopSign,
+  InvitePlayers,
+  StartSession,
+  useJoined,
+  useSeats
+} from './LiveTable'
 import { Party } from './Party'
-import { Bubble, FearTrack, Head } from './parts'
+import { Bubble, Head } from './parts'
 import { partyLevel, resolve } from './party'
 import { GmRolls } from './RollFeed'
 import { RulesList } from './RulesView'
@@ -40,20 +48,14 @@ export function encounterBudget(c: Campaign, e: Campaign['encounters'][number]) 
   return budget(e.partySize, e.tier, picks, e.choices)
 }
 
-const TAB_NAMES: Record<CampaignTab, string> = {
-  overview: 'Overview',
-  party: 'Party',
-  table: 'Table',
-  notes: 'Notes'
-}
-
 /**
  * The GM's campaign page, in the layout every campaign page in the Kith.town
- * family shares (`<st-campaign>`): the plum bar with the tabs right of the
- * name, the open tab's sections, and a rail beside them that holds the live
- * table (the invite, and the stop sign). Overview, the campaign's home, opens on its Kith.town
- * section (`CampaignKith`), then what a session needs (Fear, countdowns,
- * encounters); Party the PCs; Table this game's own rules, NPCs and homebrew;
+ * family shares (`<st-campaign>`): the plum bar with the actions and the stop
+ * sign, then Fear, the nearest countdown and the tabs (`CampaignTop.tsx`), the
+ * open tab's sections, and a rail beside them with the players' rolls. The
+ * invite is the rail's until somebody has joined, then the Party tab's.
+ * Overview, the campaign's home, opens on its Kith.town section
+ * (`CampaignKith`), then what a session needs (rests, countdowns, encounters); Party the PCs; Table this game's own rules, NPCs and homebrew;
  * Notes the session log and notes. Kith.town keeps the schedule, so no tab
  * repeats it.
  */
@@ -64,6 +66,7 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
   const level = partyLevel(c, pcs)
   const tier = tierOf(level)
   const set = (change: (c: Campaign) => Campaign) => updateCampaign(c.id, change)
+  const joined = useJoined(c)
   const patch = (p: Partial<Campaign>) => set(x => ({ ...x, ...p }))
 
   const addEncounter = () => {
@@ -120,19 +123,6 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
             total={level}
           />
         </div>
-        <nav className="camp-tabs" aria-label="Campaign">
-          {CAMPAIGN_TABS.map(t => (
-            <a
-              key={t}
-              className="camp-tab"
-              href={href.campaignTab(c.id, t)}
-              aria-current={t === tab ? 'page' : undefined}
-            >
-              {TAB_NAMES[t]}
-              <small>{counts[t]}</small>
-            </a>
-          ))}
-        </nav>
         {/* With none yet, "Build the first encounter" on Overview is the one button. */}
         {c.encounters.length > 0 && (
           <Button native variant="primary">
@@ -141,16 +131,30 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
             </button>
           </Button>
         )}
+        <StartSession c={c} />
+        <CampaignStopSign c={c} />
       </header>
+
+      <CampaignTop
+        tabs={CAMPAIGN_TABS}
+        tab={tab}
+        to={t => href.campaignTab(c.id, t)}
+        counts={counts}
+      >
+        <FearBox value={c.fear} onChange={fear => patch({ fear })} />
+        <NextCountdown
+          list={c.countdowns}
+          onStep={(cd, by) => set(x => ({ ...x, countdowns: stepped(x.countdowns, cd.id, by) }))}
+        />
+      </CampaignTop>
 
       {tab === 'overview' && (
         <div className="camp-home">
           <CampaignKith c={c} />
           <div className="camp-cols two">
-            <section className="camp-col" aria-label="Fear and countdowns">
-              <Head aside={`${c.fear}/${MAX_FEAR}`}>Fear</Head>
+            <section className="camp-col" aria-label="Rests and countdowns">
+              <Head>Rests</Head>
               <div className="camp-fear">
-                <FearTrack value={c.fear} onChange={fear => patch({ fear })} big />
                 {c.fear === 0 && pcs.length > 0 && (
                   <Button native size="sm">
                     <button
@@ -216,7 +220,6 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
                   })}
                 </ul>
               )}
-              <StartSession c={c} />
             </section>
           </div>
         </div>
@@ -239,6 +242,12 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
                 }
               />
             </label>
+          )}
+          {joined && (
+            <>
+              <Head>Invite</Head>
+              <InvitePlayers c={c} />
+            </>
           )}
         </section>
       )}
@@ -283,11 +292,14 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
         </div>
       )}
 
-      <section slot="rail" className="camp-rail" aria-label="Players">
-        <Head>Players</Head>
-        <InvitePlayers c={c} />
-        <CampaignStopSign c={c} />
-        <GmRolls c={c} />
+      <section slot="rail" className="camp-rail" aria-label={joined ? 'Rolls' : 'Players'}>
+        {!joined && (
+          <>
+            <Head>Players</Head>
+            <InvitePlayers c={c} />
+          </>
+        )}
+        <GmRolls c={c} joined={joined} />
       </section>
     </CampaignLayout>
   )

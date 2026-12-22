@@ -137,6 +137,10 @@
 .camp .camp-bar input:focus {
   background: rgb(255 255 255 / 0.08);
 }
+/* A button whose table is still being read: its place, and nothing to see or press. */
+.held-place {
+  visibility: hidden;
+}
 .camp-bar-stats {
   display: flex;
   flex-wrap: wrap;
@@ -324,8 +328,8 @@
 }
 
 /* ---- The campaign page: the family's layout (st-campaign) in Duality's look:
-   the plum bar is its head, with the tabs inside it to the right of the name;
-   the rail holds the players and the Kith.town side. ---- */
+   the plum bar is its head, then the row and the tabs; the rail holds the
+   players' rolls. ---- */
 st-campaign.camp-dash {
   display: block;
   font-family: inherit;
@@ -335,41 +339,164 @@ st-campaign.camp-dash {
 st-campaign.camp-dash::part(head) {
   flex-basis: 100%;
 }
+/* Fear, the nearest countdown and the tabs: their own lines under the bar, on every tab. */
+st-campaign.camp-dash::part(page) {
+  gap: 0;
+}
 st-campaign.camp-dash::part(tabs) {
-  display: none;
+  flex: 1 1 100%;
+  margin: 0;
+}
+st-campaign.camp-dash::part(body) {
+  gap: 0.75rem 1rem;
+}
+/* The open tab's page, with the tabs standing on its edge. */
+st-campaign.camp-dash::part(main) {
+  padding: 0.75rem;
+  border: 2px solid var(--frame);
+  border-radius: 8px;
+  background: var(--paper-raised);
 }
 .camp-dash .camp-bar {
   margin-bottom: 0;
 }
-.camp-tabs {
+.camp-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+}
+.camp-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 1.1rem 0.6rem;
+  padding-top: 0.6rem;
+}
+.camp-fact {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.15rem;
-  margin-inline-start: auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem 0.75rem;
+  min-width: 0;
+  min-height: 4.25rem;
+  padding: 1.1rem 0.75rem 0.6rem;
+  border: 2px solid var(--frame);
+  border-radius: 8px;
+  background: var(--paper-raised);
+  --k: var(--band);
+}
+.camp-fact > h2 {
+  position: absolute;
+  top: -0.7rem;
+  left: 50%;
+  margin: 0;
+  padding: 0.3rem 0.8rem 0.2rem;
+  border-radius: 5px;
+  background: var(--band);
+  color: var(--on-band);
+  font-size: 0.7rem;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.camp-fact .fear {
+  justify-content: center;
+  gap: 0.4rem 0.75rem;
+}
+.fact-name {
+  display: grid;
+  min-width: 0;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.camp-tabs {
+  display: flex;
+  gap: 0.25rem;
+  padding-inline: 0.5rem;
 }
 .camp-tab {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 0.3rem;
-  min-height: 32px;
-  padding: 0.35rem 0.7rem;
-  border-radius: 8px;
-  color: var(--plum-tint);
+  min-height: 44px;
+  padding: 0.35rem 1rem;
+  border: 2px solid var(--frame);
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+  background: var(--paper-sunk);
+  color: var(--ink-soft);
   font-weight: 700;
   text-decoration: none;
 }
+.camp-tab small:empty {
+  display: none;
+}
 .camp-tab small {
-  /* Held while there is nothing to count, so the tabs after it don't slide. */
-  min-width: 1ch;
   font-variant-numeric: tabular-nums;
-  opacity: 0.7;
 }
 .camp-tab:hover {
-  background: rgb(255 255 255 / 0.08);
+  color: var(--ink);
 }
 .camp-tab[aria-current='page'] {
+  position: relative;
+  z-index: 1;
+  margin-bottom: -2px;
+  padding-bottom: calc(0.35rem + 2px);
+  background: var(--paper-raised);
+  color: var(--ink);
+}
+@media (max-width: 46rem) {
+  .camp-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .camp-tabs {
+    padding-inline: 0.25rem;
+  }
+  .camp-tab {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding-inline: 0.4rem;
+  }
+  /* Always at the bar's end, where a thumb finds it. */
+  .camp-dash .camp-bar .stop-sign {
+    min-height: 40px;
+    margin-inline-start: auto;
+  }
+  /* The GM's marks are a thumb apart: two even rows of six. */
+  .fact-fear .fear:has(.fear-btns) .track {
+    max-width: 16rem;
+    justify-content: center;
+  }
+}
+/* The tabs stay on one line: on the narrowest phones the counts give way to the names. */
+@media (max-width: 27rem) {
+  .camp-tab {
+    padding-inline: 0.25rem;
+  }
+  .camp-tab small {
+    display: none;
+  }
+}
+/* What starting a session did, in the window's corner: nothing moves, and no press lands on it. */
+.start-said {
+  position: fixed;
+  z-index: 24;
+  right: 1rem;
+  bottom: 1rem;
+  max-width: min(24rem, calc(100vw - 2rem));
+  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+  background: var(--shade);
   color: var(--on-band);
-  box-shadow: inset 0 -3px 0 var(--gold);
+  font-size: 0.84rem;
+  box-shadow: 0 6px 18px rgb(36 26 51 / 0.35);
+  pointer-events: none;
+}
+.start-said:empty {
+  display: none;
 }
 .camp-rail {
   display: grid;
@@ -555,13 +682,13 @@ st-campaign.camp-dash::part(tabs) {
   border-radius: 8px;
   background: var(--paper-raised);
 }
-.countdown.k-progress {
+:is(.countdown, .camp-fact).k-progress {
   --k: color-mix(in srgb, var(--teal) var(--fill-tone), var(--shade));
 }
-.countdown.k-consequence {
+:is(.countdown, .camp-fact).k-consequence {
   --k: #a3261f;
 }
-.countdown.k-long-term {
+:is(.countdown, .camp-fact).k-long-term {
   --k: var(--gold);
 }
 .countdown.done {
@@ -585,7 +712,7 @@ st-campaign.camp-dash::part(tabs) {
   font-family: var(--font-heading);
   font-size: 1.05rem;
 }
-.countdown.k-long-term .cd-num {
+:is(.countdown, .camp-fact).k-long-term .cd-num {
   color: var(--on-gold);
 }
 .cd-name {
@@ -1708,29 +1835,19 @@ st-campaign.camp-dash::part(tabs) {
   border-color: var(--gold);
   background: var(--gold);
 }
-/* The player's table is a campaign page like the GM's (st-campaign): Fear and
-   the countdowns at the top, their character under them, the party in the
-   rail. Nothing scrolls inside itself: the page does, when it must. */
+/* The player's table is a campaign page like the GM's (st-campaign). Nothing scrolls inside itself: the page does, when it must. */
 .camp.live-table {
   min-width: 0;
 }
-.live-table .camp-bar {
-  margin-bottom: 0;
-}
-.live-mine,
-.live-party,
-.live-scene > section {
+.live-mine {
   display: grid;
   align-content: start;
   gap: 0.35rem;
   min-width: 0;
 }
-/* Fear and the countdowns side by side, one under the other on a phone. */
-.live-scene {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  align-items: start;
-  gap: 0.75rem;
+/* Nothing listed: it holds only the Undo message, which takes no room in the page. */
+.toast-only {
+  display: contents;
 }
 .pcard-x {
   flex: none;
@@ -2244,6 +2361,13 @@ html[data-activity] main {
   .downtime-fear [role='status'] {
     min-height: 3lh;
   }
+}
+/* Folded to its header and one line, it waits at that height. */
+.live-kith-wait.is-folded {
+  min-height: 8rem;
+}
+.live-kith-wait.is-gm.is-folded {
+  min-height: 10rem;
 }
 .suggest-note {
   position: fixed;

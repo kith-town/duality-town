@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test'
-import { forgetSections, hadSection, keepSections, sawSection } from '../kithSection'
+import {
+  forgetSections,
+  hadSection,
+  isFolded,
+  keepFolded,
+  keepSections,
+  sawSection
+} from '../kithSection'
 import type { TableInfo } from '../tables'
 
 const store = new Map<string, string>()
@@ -50,4 +57,15 @@ test('joining a table keeps what is known of the others; a full list or sign-out
   expect(hadSection('a')).toBeUndefined()
   forgetSections()
   expect(hadSection('b')).toBeUndefined()
+})
+
+test('a folded section stays folded until it is opened, or sign-out', () => {
+  expect(isFolded('a')).toBe(false)
+  keepFolded({ id: 'a', campaignId: 'c' }, true)
+  keepFolded({ id: 'b' }, true)
+  expect([isFolded('a'), isFolded('c'), isFolded('b')]).toEqual([true, true, true])
+  keepFolded({ id: 'a', campaignId: 'c' }, false)
+  expect([isFolded('a'), isFolded('c'), isFolded('b')]).toEqual([false, false, true])
+  forgetSections()
+  expect(isFolded('b')).toBe(false)
 })

@@ -11,7 +11,7 @@ import {
   tick,
   tierOf
 } from '../encounter'
-import { BASE, href, parse } from '../store'
+import { BASE, href, PLAYER_TABS, parse } from '../store'
 
 const plain: Choices = { pace: 'standard', damageBoost: false }
 const pick = (type: Pick['type'], count = 1, tier = 1): Pick => ({ slug: type, type, tier, count })
@@ -125,7 +125,11 @@ describe('routes', () => {
     })
     expect(at('/campaigns/g/abc/pc/acct/story/')).toMatchObject({ view: 'pc', page: 'story' })
     expect(at('/campaigns/t/t1/pc/acct/log/')).toMatchObject({ view: 'tablePc', page: 'log' })
-    expect(at('/campaigns/t/t1/')).toEqual({ view: 'table', table: 't1' })
+    expect(at('/campaigns/t/t1/')).toEqual({ view: 'table', table: 't1', tab: 'overview' })
+    for (const tab of PLAYER_TABS)
+      expect(at(href.tableTab('t1', tab))).toEqual({ view: 'table', table: 't1', tab })
+    // Notes is the GM's: a player who tries its address lands on Overview.
+    expect(at('/campaigns/t/t1/notes/')).toEqual({ view: 'table', table: 't1', tab: 'overview' })
     expect(at('/campaigns/t/t1/pc/acct/')).toEqual({
       view: 'tablePc',
       table: 't1',

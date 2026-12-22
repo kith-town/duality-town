@@ -33,12 +33,15 @@ export function SuggestionText({ s, c }: { s: Suggestion; c: Character | null })
 export function Suggestions({
   tableId,
   waiting,
-  assigned
+  assigned,
+  away = false
 }: {
   tableId: string
   waiting: Suggestion[]
   /** The character the player brought, as the room has it. */
   assigned: Character
+  /** On a tab that doesn't list them: only the last one's Undo shows. */
+  away?: boolean
 }) {
   useCharacterSync()
   const characters = useCharacters()
@@ -86,50 +89,50 @@ export function Suggestions({
     setToast(null)
   }
   // The toast outlives the list: applying the last suggestion empties it.
-  const toastEl = <UndoToast toast={toast} onUndo={undo} onClose={() => setToast(null)} />
-  if (!waiting.length) return toastEl
   return (
     <>
-      <section className="suggest mine" aria-label="Suggestions from your GM">
-        <h2 className="pane-head">
-          Suggested by your GM<span className="stat-label">{waiting.length}</span>
-        </h2>
-        <ul className="suggestions">
-          {waiting.map(s => (
-            <li key={s.id} className="suggestion">
-              <SuggestionText s={s} c={mine ?? assigned} />
-              <span className="suggestion-acts">
-                <Button native size="sm" variant="primary">
-                  <button
-                    type="button"
-                    className="mini gold"
-                    disabled={changesSheet(s) && !mine}
-                    title={
-                      changesSheet(s) && !mine
-                        ? 'This character is on another device: apply it there'
-                        : undefined
-                    }
-                    onClick={() => settle(s, true)}
-                  >
-                    {changesSheet(s) ? 'Apply' : 'Done'}
-                  </button>
-                </Button>
-                <Button native size="sm">
-                  <button type="button" className="mini" onClick={() => settle(s, false)}>
-                    Turn down
-                  </button>
-                </Button>
-              </span>
-            </li>
-          ))}
-        </ul>
-        {lost && (
-          <p className="live-error" role="alert">
-            Not connected to the campaign. Try again in a moment.
-          </p>
-        )}
-      </section>
-      {toastEl}
+      {waiting.length > 0 && !away && (
+        <section className="suggest mine" aria-label="Suggestions from your GM">
+          <h2 className="pane-head">
+            Suggested by your GM<span className="stat-label">{waiting.length}</span>
+          </h2>
+          <ul className="suggestions">
+            {waiting.map(s => (
+              <li key={s.id} className="suggestion">
+                <SuggestionText s={s} c={mine ?? assigned} />
+                <span className="suggestion-acts">
+                  <Button native size="sm" variant="primary">
+                    <button
+                      type="button"
+                      className="mini gold"
+                      disabled={changesSheet(s) && !mine}
+                      title={
+                        changesSheet(s) && !mine
+                          ? 'This character is on another device: apply it there'
+                          : undefined
+                      }
+                      onClick={() => settle(s, true)}
+                    >
+                      {changesSheet(s) ? 'Apply' : 'Done'}
+                    </button>
+                  </Button>
+                  <Button native size="sm">
+                    <button type="button" className="mini" onClick={() => settle(s, false)}>
+                      Turn down
+                    </button>
+                  </Button>
+                </span>
+              </li>
+            ))}
+          </ul>
+          {lost && (
+            <p className="live-error" role="alert">
+              Not connected to the campaign. Try again in a moment.
+            </p>
+          )}
+        </section>
+      )}
+      <UndoToast toast={toast} onUndo={undo} onClose={() => setToast(null)} />
     </>
   )
 }
@@ -138,7 +141,16 @@ export function Suggestions({
  * Says the GM suggested something while the suggestions are out of sight: over
  * the page's foot, taking no room in it. It leads to them (`at`, their element's id).
  */
-export function SuggestedNote({ waiting, at }: { waiting: number; at: string }) {
+export function SuggestedNote({
+  waiting,
+  at,
+  away
+}: {
+  waiting: number
+  at: string
+  /** On another tab, where the suggestions are not drawn: the address that has them. */
+  away?: string
+}) {
   const [seen, setSeen] = useState(true)
   useEffect(() => {
     const list = waiting > 0 ? document.getElementById(at) : null
@@ -149,8 +161,8 @@ export function SuggestedNote({ waiting, at }: { waiting: number; at: string }) 
   }, [waiting, at])
   return (
     <div className="suggest-note" role="status">
-      {waiting > 0 && !seen && (
-        <a href={`#${at}`}>
+      {waiting > 0 && (away || !seen) && (
+        <a href={away ?? `#${at}`}>
           {waiting === 1 ? 'Your GM suggested something' : `Your GM made ${waiting} suggestions`}
         </a>
       )}
