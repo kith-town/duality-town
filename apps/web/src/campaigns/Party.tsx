@@ -6,6 +6,8 @@
 import { Button } from 'kithtown/ui/react/button'
 import { useState } from 'react'
 import type { useCharacters } from '../builder/store'
+import { ask } from '../lib/ask'
+import { offerUndo, putBack } from '../lib/undo'
 import { type Campaign, uid } from './campaign'
 import { removeFromTable, useCampaignTable, usePlayers } from './LiveTable'
 import { PartyCard } from './PartyCard'
@@ -22,7 +24,6 @@ export function Party({
   characters: ReturnType<typeof useCharacters>
 }) {
   const [name, setName] = useState('')
-  const [asking, setAsking] = useState<string | null>(null)
   const [failed, setFailed] = useState<string | null>(null)
   const [level, setLevel] = useState(c.partyLevel)
   const table = useCampaignTable(c)
@@ -37,15 +38,24 @@ export function Party({
           {pcs.map(p => {
             const seat = p.member.seat
             const remove = seat
-              ? () => {
-                  // Removing a player takes a second press: it ends their seat, not just a line here.
-                  if (asking !== seat) return setAsking(seat)
-                  setAsking(null)
+              ? async () => {
+                  const sure = await ask({
+                    heading: `Remove ${p.name} from the campaign?`,
+                    message:
+                      'Their player leaves the campaign and needs a new invite to come back. The character stays theirs.',
+                    confirmLabel: 'Remove'
+                  })
+                  if (!sure) return
                   setFailed(null)
                   removeFromTable(c, table, seat).catch(() => setFailed(p.name))
                 }
-              : () => set(c.party.filter(m => m.id !== p.member.id))
-            const sure = seat !== undefined && asking === seat
+              : () => {
+                  const at = c.party.findIndex(m => m.id === p.member.id)
+                  set(c.party.filter(m => m.id !== p.member.id))
+                  offerUndo(`Removed ${p.name}`, () =>
+                    updateCampaign(c.id, x => ({ ...x, party: putBack(x.party, p.member, at) }))
+                  )
+                }
             const label = seat ? `Remove ${p.name} from the campaign` : `Remove ${p.name}`
             if (p.character)
               return (
@@ -59,7 +69,7 @@ export function Party({
                   action={
                     <Button native>
                       <button type="button" className="pcard-x" aria-label={label} onClick={remove}>
-                        {sure ? 'Remove?' : '×'}
+                        ×
                       </button>
                     </Button>
                   }
@@ -106,7 +116,7 @@ export function Party({
                 )}
                 <Button native size="sm">
                   <button type="button" className="x" aria-label={label} onClick={remove}>
-                    {sure ? 'Remove?' : '×'}
+                    ×
                   </button>
                 </Button>
               </div>

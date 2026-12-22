@@ -1,10 +1,11 @@
 /** The party on the run screen: each character's defences, marks and conditions, and a link to the sheet. */
 import { Track } from '../builder/marks'
-import type { Campaign } from './campaign'
+import type { Campaign, Encounter } from './campaign'
 import type { Pc } from './party'
+import { fromFight } from './SeatSheet'
 import { href } from './store'
 
-export function RunParty({ c, pcs }: { c: Campaign; pcs: Pc[] }) {
+export function RunParty({ c, e, pcs }: { c: Campaign; e: Encounter; pcs: Pc[] }) {
   return (
     <section slot="side" className="run-party" aria-label="Party" data-live-tab="Party">
       {pcs.map(p => (
@@ -14,7 +15,9 @@ export function RunParty({ c, pcs }: { c: Campaign; pcs: Pc[] }) {
               {p.character ? (
                 <a
                   href={
-                    p.member.seat ? href.pc(c.id, p.member.seat) : `/build/c/${p.character.id}/`
+                    p.member.seat
+                      ? fromFight(href.pc(c.id, p.member.seat), e.id)
+                      : `/build/c/${p.character.id}/`
                   }
                 >
                   {p.name}

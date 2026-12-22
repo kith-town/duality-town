@@ -31,7 +31,9 @@ export const BP_COST: Record<AdversaryType, number> = {
 }
 
 /** Types whose absence earns +1 Battle Point. */
-const HEAVY: AdversaryType[] = ['Bruiser', 'Horde', 'Leader', 'Solo']
+export const HEAVY: AdversaryType[] = ['Bruiser', 'Horde', 'Leader', 'Solo']
+
+export const LIGHT = 'No Bruisers, Hordes, Leaders or Solos'
 
 /** The adjustments the GM chooses; the rest follow from the roster. */
 export type Choices = {
@@ -82,7 +84,7 @@ export function adjustments(picks: Pick[], partyTier: number, choices: Choices):
   if (!picks.some(p => p.count > 0 && HEAVY.includes(p.type)))
     out.push({
       key: 'light',
-      label: 'No Bruisers, Hordes, Leaders or Solos',
+      label: LIGHT,
       value: 1,
       auto: true
     })

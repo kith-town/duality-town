@@ -103,6 +103,20 @@ export function inBrackets(a: Adversary, feature: string): string | null {
   return null
 }
 
+/** How many Hit Points a hit marks, by its damage: the thresholds, as the GM uses them. */
+export function hitLine(a: Adversary): string[] {
+  if (a.type === 'Minion') {
+    const each = inBrackets(a, 'Minion')
+    return ['Any damage defeats one', ...(each ? [`each ${each} defeats another`] : [])]
+  }
+  const { major, severe } = a.thresholds
+  return [
+    'any 1 HP',
+    ...(major === null ? [] : [`${major}+ 2 HP`]),
+    ...(severe === null ? [] : [`${severe}+ 3 HP`])
+  ]
+}
+
 /** What the standard attack deals now: less for a Horde at half its Hit Points, more in a harder fight. */
 export function attackDamage(a: Adversary, t: Combatant, boost: boolean) {
   const less = a.hp && t.hp * 2 >= a.hp ? inBrackets(a, 'Horde') : null

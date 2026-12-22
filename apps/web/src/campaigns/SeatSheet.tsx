@@ -25,13 +25,17 @@ import {
 } from '../table/protocol'
 import { sendTo, useTable } from '../table/socket'
 import { StopNotice, StopSign } from '../table/stop'
-import type { Campaign } from './campaign'
+import type { Campaign, Encounter } from './campaign'
 import { GmSync, seatCharacters, useCampaignTable } from './LiveTable'
 import { Suggestions, SuggestionText } from './SeatSuggestions'
 import { href } from './store'
 import { type Draft, draftOf, MARK_LABEL, partsOf, resize } from './suggestions'
 
 const useSession = () => useSyncExternalStore(subscribeSession, sessionState)
+
+const FIGHT = 'fight'
+/** A player's sheet as opened from a fight: its way back is that fight. */
+export const fromFight = (path: string, encounter: string) => `${path}?${FIGHT}=${encounter}`
 
 /** `/campaigns/g/<id>/pc/<account>/`: a player's sheet, opened from the GM's party. */
 export function GmSeatSheet({
@@ -45,7 +49,11 @@ export function GmSeatSheet({
 }) {
   const info = useCampaignTable(c)
   const { table } = useTable(info?.id ?? null)
-  const back = href.campaignTab(c.id, 'party')
+  // Opened from a fight: back to it, on each of the sheet's pages.
+  const fight = c.encounters.find(
+    e => e.id === new URLSearchParams(window.location.search).get(FIGHT)
+  )
+  const back = fight ? href.run(c.id, fight.id) : href.campaignTab(c.id, 'party')
   return (
     <>
       <GmSync c={c} />
@@ -57,6 +65,8 @@ export function GmSeatSheet({
           back={back}
           pc={a => href.pc(c.id, a)}
           page={page}
+          fight={fight}
+          home={href.campaignTab(c.id, 'party')}
         />
       ) : (
         <Missing
@@ -150,7 +160,9 @@ function SeatSheet({
   account,
   back,
   pc,
-  page
+  page,
+  fight,
+  home = back
 }: {
   tableId: string
   table: TableSnapshot
@@ -160,11 +172,16 @@ function SeatSheet({
   pc: (account: string) => string
   /** Which of the sheet's pages the address shows. */
   page: SheetPage
+  /** The fight it was opened from, which its way back goes to. */
+  fight?: Encounter | undefined
+  /** The campaign's own page, where the party's heading links. */
+  home?: string
 }) {
   const seat = table.seats.find(s => s.accountId === account)
   const c = seat ? (seatCharacters([seat]).get(account) ?? null) : null
   const gm = table.you.role === 'gm'
   const own = table.you.accountId === account
+  const campaign = fight ? fight.name || 'the encounter' : table.name || 'Untitled campaign'
   const waiting = table.suggestions.filter(s => s.to === account)
   if (!seat)
     return <Missing back={back} text="This player has left the campaign." table={tableId} />
@@ -172,22 +189,22 @@ function SeatSheet({
     return (
       <div className="camp seat-sheet">
         <p className="muted">
-          <a href={back}>‹ {table.name || 'Untitled campaign'}</a>
+          <a href={back}>‹ {campaign}</a>
         </p>
         <p className="camp-empty static">{seat.name} has not chosen a character yet.</p>
         <StopSign id={tableId} />
       </div>
     )
-  const campaign = table.name || 'Untitled campaign'
+  const within = (path: string) => (fight ? fromFight(path, fight.id) : path)
   return (
     <div className="camp seat-sheet">
       <Sheet
         key={c.id}
         c={c}
         readOnly
-        party={partyOf(table, account, { campaign: back, sheet: pc })}
+        party={partyOf(table, account, { campaign: home, sheet: a => within(pc(a)) })}
         page={page}
-        at={p => `${pc(account)}${p === 'sheet' ? '' : `${p}/`}`}
+        at={p => within(`${pc(account)}${p === 'sheet' ? '' : `${p}/`}`)}
         table={{
           back: { href: back, label: campaign },
           line: (

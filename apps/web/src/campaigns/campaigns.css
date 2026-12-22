@@ -1212,6 +1212,28 @@ st-campaign.camp-dash::part(main) {
   color: #7c1d17;
   font-size: 0.8rem;
 }
+.enc-stale {
+  margin-bottom: 0.6rem;
+}
+.enc-help,
+.who-sees {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+}
+.adj-row.gone {
+  color: var(--ink-muted);
+}
+.enc-delete {
+  justify-self: start;
+}
+/* What is left to spend, over the long list on a narrow screen. */
+.enc-left {
+  display: none;
+}
+.run-rolled > span + span::before {
+  content: ' · ';
+}
 .enc-warn.soft {
   background: var(--tint);
   color: var(--ink-soft);
@@ -1358,7 +1380,8 @@ st-campaign.camp-dash::part(main) {
    area, the party to its right, the scene's cells in the row under both. */
 .camp.run {
   --st-live-side: 20rem;
-  --st-live-bottom: 15rem;
+  /* As tall as the scene needs, up to 15rem, so the fight has the rest. */
+  --st-live-bottom: fit-content(15rem);
   --st-live-gap: 0.75rem;
   min-width: 0;
 }
@@ -1382,6 +1405,12 @@ st-campaign.camp-dash::part(main) {
 /* An open environment is a page of text: the row under the fight grows for it. */
 .camp.run.env-open {
   --st-live-bottom: min(50dvh, 32rem);
+}
+/* Under 64rem the fight's tabs are at the foot of the screen: Undo stands above them. */
+@media (max-width: 68rem) {
+  :root:has(.camp.run) .undo-toast {
+    bottom: 4.25rem;
+  }
 }
 /* On a phone the scene's three parts are one tab, one under another. */
 .run-scene {
@@ -1539,6 +1568,18 @@ st-campaign.camp-dash::part(main) {
   }
   .enc-side {
     order: -1;
+  }
+  .enc-left {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    margin: 0;
+    padding: 0.35rem 0.6rem;
+    border-radius: 0 0 8px 8px;
+    background: var(--band);
+    color: var(--on-band);
+    font-size: 0.85rem;
   }
   .camp .camp-bar .camp-name,
   .camp-name.static {

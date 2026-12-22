@@ -16,6 +16,7 @@ import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
 import { useSettling, useSignedOutHere } from '../lib/settling'
 import type { SyncStatus } from '../lib/sync'
+import { UndoHost } from '../lib/undo'
 import { useTables } from '../table/tables'
 import { exportCampaigns, importCampaigns } from './backup'
 import { type Campaign, MAX_FEAR, uid } from './campaign'
@@ -33,6 +34,15 @@ import { campaignSync, useSyncStatus } from './sync'
 import { TableView } from './TableView'
 
 export default function CampaignsApp() {
+  return (
+    <>
+      <Views />
+      <UndoHost />
+    </>
+  )
+}
+
+function Views() {
   const all = useCampaigns()
   const { away } = useTables()
   // Hidden with their Kith.town campaign: kept, and shown again as they were when that is.

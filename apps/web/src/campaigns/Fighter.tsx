@@ -13,6 +13,7 @@ import type { Combatant, Encounter } from './campaign'
 import { type Adversary, TYPE_COLOR } from './data'
 import {
   attackDamage,
+  hitLine,
   hpOf,
   isDown,
   playable,
@@ -33,7 +34,7 @@ export function rollD20(modifier: number, how: Advantage) {
 const D20 = { advantage: '2d20, keep the higher', disadvantage: '2d20, keep the lower' }
 export const d20Dice = (how: Advantage) => (how ? D20[how] : '1d20')
 
-type Rolled = { text: string; detail: string; critical: boolean }
+type Rolled = { text: string; detail: string }
 
 export function Fighter({
   a,
@@ -58,7 +59,9 @@ export function Fighter({
   onFold: () => void
   set: (p: Partial<Combatant>) => void
 }) {
-  const [last, setLast] = useState<Rolled | null>(null)
+  /** The last attack, kept beside the damage rolled for it. */
+  const [hit, setHit] = useState<(Rolled & { critical: boolean }) | null>(null)
+  const [dealt, setDealt] = useState<Rolled | null>(null)
   const minion = a.type === 'Minion'
   const hpMax = hpOf(a, t)
   const stressMax = stressOf(a, t)
@@ -72,7 +75,8 @@ export function Fighter({
   const attack = () => {
     const mod = rollModifier(a.attack.modifier)
     const r = rollD20(mod, how)
-    setLast({
+    setDealt(null)
+    setHit({
       text: r.critical ? `Attack ${r.total}, critical` : `Attack ${r.total}`,
       detail: `${r.dice.join(' and ')}${mod ? ` ${signedText(mod)}` : ''}`,
       critical: r.critical
@@ -80,10 +84,12 @@ export function Fighter({
     onRolled()
   }
   const hurt = () => {
-    const critical = !!last?.critical
+    // A second damage roll is a new hit: the critical was the first one's.
+    const critical = !!hit?.critical && !dealt
     const r = rollAttackDamage(damage.dice, critical)
     if (!r) return
-    setLast({
+    if (dealt) setHit(null)
+    setDealt({
       text: `${r.total} ${DMG[a.attack.damageType]} damage`,
       detail: [
         r.rolled.map(x => x.value).join(' + '),
@@ -91,8 +97,7 @@ export function Fighter({
         r.critical ? `+ ${r.critical} critical` : ''
       ]
         .filter(Boolean)
-        .join(' '),
-      critical: false
+        .join(' ')
     })
   }
   const canHurt = playable(damage.dice)
@@ -125,11 +130,9 @@ export function Fighter({
       )}
       <p className="run-line">
         <b title="Difficulty: a roll against it that meets this succeeds">Diff {a.difficulty}</b>
-        <span title="Damage thresholds: Major / Severe">
-          Thresholds{' '}
-          <b>
-            {a.thresholds.major ?? '–'}/{a.thresholds.severe ?? '–'}
-          </b>
+        <span title={minion ? undefined : 'Hit Points to mark, by the damage dealt'}>
+          {!minion && 'Damage: '}
+          {hitLine(a).join(' · ')}
         </span>
       </p>
       <p className="run-line">
@@ -157,7 +160,7 @@ export function Fighter({
             <button
               type="button"
               className="mini"
-              title={`${damage.dice}${last?.critical ? ', critical' : ''}${e.choices.damageBoost ? '. This fight adds 1d4 (or a flat 2)' : ''}`}
+              title={`${damage.dice}${hit?.critical && !dealt ? ', critical' : ''}${e.choices.damageBoost ? '. This fight adds 1d4 (or a flat 2)' : ''}`}
               aria-label={`Roll ${name}'s damage`}
               onClick={hurt}
             >
@@ -167,10 +170,13 @@ export function Fighter({
         )}
       </p>
       <output className="run-rolled">
-        {last && (
-          <>
-            <b>{last.text}</b> <small>{last.detail}</small>
-          </>
+        {[hit, dealt].map(
+          (r, i) =>
+            r && (
+              <span key={i ? 'dealt' : 'hit'}>
+                <b>{r.text}</b> <small>{r.detail}</small>
+              </span>
+            )
         )}
       </output>
       <div className="run-keep">
@@ -237,6 +243,7 @@ export function Fighter({
   return (
     <div
       className={`run-card${isDown(a, t) ? ' down' : ''}`}
+      data-key={t.key}
       style={{ '--c': TYPE_COLOR[a.type] } as React.CSSProperties}
     >
       <AdversaryCard

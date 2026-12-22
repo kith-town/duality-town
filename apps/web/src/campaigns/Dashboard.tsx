@@ -281,6 +281,7 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
           </section>
           <section className="camp-col" aria-label="Notes">
             <Head>Notes</Head>
+            <p className="who-sees">Only you see this.</p>
             <textarea
               className="camp-notes"
               value={c.notes}
