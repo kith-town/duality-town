@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { cli, type Shell } from '../workers-builds'
+import { cli, DATABASE_IDS, type Shell } from '../workers-builds'
 
 const SQL = readFileSync(resolve(import.meta.dir, '../../apps/web/staging.sql'), 'utf8')
 
@@ -52,9 +52,15 @@ describe('workers-builds', () => {
     const { sh, ran } = fake()
     expect(cli(['deploy'], { WORKERS_CI_BRANCH: 'main' }, sh)).toBe(0)
     expect(ran).toEqual([
-      'bunx wrangler d1 migrations apply dh-shared --remote',
+      'bunx cf d1 migrations apply b6bfe2cb-33d9-41d1-af14-d43c92292a4c --dir migrations',
       'bunx wrangler deploy'
     ])
+  })
+
+  test('the ids cf migrates are the databases the Worker binds', () => {
+    const config = readFileSync(resolve(import.meta.dir, '../../apps/web/wrangler.jsonc'), 'utf8')
+    const bound = config.matchAll(/"database_name": "([^"]+)",\s*"database_id": "([^"]+)"/g)
+    expect(Object.fromEntries([...bound].map(m => [m[1], m[2]]))).toEqual(DATABASE_IDS)
   })
 
   test('deploy-bot ships the bot, and registers commands only with the Discord client', () => {
@@ -97,7 +103,7 @@ describe('workers-builds', () => {
     expect(cli(['deploy'], env, sh)).toBe(0)
     expect(ran).toEqual([
       'bunx wrangler d1 execute dh-shared-staging --remote --yes --env staging --command DROP TRIGGER IF EXISTS staging_table;',
-      'bunx wrangler d1 migrations apply dh-shared-staging --remote --env staging',
+      'bunx cf d1 migrations apply 477a909d-097f-42b8-aa77-7f9e5844d639 --dir migrations',
       expect.stringMatching(
         /^bunx wrangler d1 execute dh-shared-staging .* --file .*apps\/web\/staging\.sql$/
       ),
