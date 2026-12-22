@@ -9,6 +9,7 @@
  * `updated_at` it read, and the site refuses it if the row changed since, so a
  * write from Discord never undoes an edit it didn't see.
  */
+import { reportError } from 'kithtown/worker/errors'
 import type { FeedbackKind, FeedbackRefusal } from 'kithtown/worker/feedback'
 
 /** The account sign-in made for a Discord user. */
@@ -49,4 +50,13 @@ export interface BotStore {
   unbind(channelId: string): Promise<void>
   /** A note into the feedback desk: null when it is in, else why not. */
   feedback(note: BotFeedback): Promise<FeedbackRefusal | null>
+}
+
+/**
+ * The line for a campaign that failed after the sheet was marked. It is said in
+ * the reply, never thrown: an error would have the player roll or rest twice.
+ */
+export function noFear(error: unknown): string {
+  reportError(error, { evt: 'error', name: 'campaign fear' })
+  return 'Your sheet is saved, but the campaign couldn’t be reached: check its Fear.'
 }
