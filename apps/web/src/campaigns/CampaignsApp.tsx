@@ -284,13 +284,13 @@ function List({
                     )}
                   </div>
                   <footer className="camp-card-foot">
-                    <a className="mini" href={href.campaign(c.id)}>
+                    <a className="mini main" href={href.campaign(c.id)}>
                       Open
                     </a>
                     <Button native size="sm">
                       <button
                         type="button"
-                        className="mini"
+                        className="mini quiet"
                         onClick={() =>
                           download(fileName(c.name || 'campaign'), exportCampaigns([c]))
                         }
@@ -300,7 +300,7 @@ function List({
                       </button>
                     </Button>
                     <Button native size="sm">
-                      <button type="button" className="mini" onClick={() => void remove(c)}>
+                      <button type="button" className="mini quiet" onClick={() => void remove(c)}>
                         Delete
                       </button>
                     </Button>

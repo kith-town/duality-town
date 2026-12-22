@@ -182,6 +182,10 @@
 .camp-list .title-row .btn {
   margin-left: auto;
 }
+.camp-list .title-row .count {
+  order: 9;
+  flex-basis: 100%;
+}
 .camp-start {
   display: grid;
   justify-items: start;
@@ -520,19 +524,19 @@ st-campaign.camp-dash::part(tabs) {
   display: grid;
   gap: 0.3rem;
   padding: 0.35rem 0.45rem;
+  --k: var(--band);
   border: 1px solid var(--line);
-  border-left: 5px solid var(--frame);
   border-radius: 8px;
   background: var(--paper-raised);
 }
 .countdown.k-progress {
-  border-left-color: var(--teal);
+  --k: color-mix(in srgb, var(--teal) var(--fill-tone), var(--shade));
 }
 .countdown.k-consequence {
-  border-left-color: #a3261f;
+  --k: #a3261f;
 }
 .countdown.k-long-term {
-  border-left-color: var(--gold);
+  --k: var(--gold);
 }
 .countdown.done {
   background: var(--tint);
@@ -549,10 +553,14 @@ st-campaign.camp-dash::part(tabs) {
   width: 1.8rem;
   height: 1.8rem;
   border-radius: 999px 8px 8px 999px;
-  background: var(--band);
-  color: var(--gold);
+  /* The count is the badge: its colour is the countdown's kind. */
+  background: var(--k);
+  color: var(--on-band);
   font-family: var(--font-heading);
   font-size: 1.05rem;
+}
+.countdown.k-long-term .cd-num {
+  color: var(--on-gold);
 }
 .cd-name {
   flex: 1;
@@ -589,9 +597,8 @@ st-campaign.camp-dash::part(tabs) {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .cd-actions .mini {
-  min-height: 24px;
   padding: 0 0.35rem;
-  font-size: 0.68rem;
+  font-size: 0.72rem;
 }
 .cd-actions.rolls .mini {
   justify-content: center;
@@ -801,17 +808,18 @@ st-campaign.camp-dash::part(tabs) {
 .filters input[type='search'] {
   flex: 1 1 12rem;
 }
+/* Cells of one width, so the choices fill the frame however wide it is. */
 .seg {
-  display: inline-flex;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   border: 1.5px solid var(--frame);
   border-radius: 8px;
   overflow: hidden;
 }
-.seg.wrap {
-  flex-wrap: wrap;
-}
 .camp .seg button {
   min-height: 28px;
+  column-gap: 0.25em;
   padding: 0 0.6rem;
   border: 0;
   border-left: 1.5px solid var(--frame);
@@ -826,7 +834,24 @@ st-campaign.camp-dash::part(tabs) {
 }
 .camp .seg button.on {
   background: var(--band);
-  color: var(--gold);
+  color: var(--on-band);
+}
+/* Five choices in a column that can be as narrow as a phone. */
+.seg.wrap {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+}
+@media (max-width: 68rem) {
+  .camp .seg.wrap button {
+    padding: 0;
+    font-size: 0.6875rem;
+    letter-spacing: -0.01em;
+  }
+}
+@media (max-width: 22rem) {
+  .camp .seg.wrap button {
+    font-size: 0.5625rem;
+  }
 }
 .camp .seg button small {
   opacity: 0.8;
@@ -868,16 +893,15 @@ st-campaign.camp-dash::part(tabs) {
 }
 .adv-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr));
   gap: 0.4rem;
   align-items: start;
 }
-.pcard .pcard-use.mini {
-  min-width: 4.4rem;
+.adv-list .pcard-use.mini {
+  min-width: 3.4rem;
   font-variant-numeric: tabular-nums;
-  border-color: transparent;
-  background: var(--paper-raised);
-  color: var(--plum);
+  border-color: var(--link);
+  color: var(--link);
 }
 
 /* Battle Points: one squircle cell per point. */
@@ -941,17 +965,19 @@ st-campaign.camp-dash::part(tabs) {
   align-items: center;
   gap: 0.4rem;
   min-height: 32px;
-  padding: 0.1rem 0 0.1rem 0.45rem;
-  border-left: 4px solid var(--c);
+  padding: 0.1rem 0;
   border-bottom: 1px solid var(--rule);
 }
 .rl-type {
-  width: 4.6rem;
-  font-size: 0.62rem;
+  flex: none;
+  min-width: 5.2rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--c) var(--fill-tone), var(--shade));
+  color: var(--on-band);
+  font-size: 0.7rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--c) 70%, var(--ink));
+  text-align: center;
 }
 .rl-name {
   flex: 1;
@@ -1109,7 +1135,6 @@ st-campaign.camp-dash::part(tabs) {
   gap: 0.2rem;
   padding: 0.35rem 0.55rem 0.4rem;
   border: 1px solid var(--line);
-  border-left: 4px solid var(--frame);
   border-radius: 8px;
   background: var(--paper-raised);
   font-size: 0.8rem;
@@ -1196,7 +1221,7 @@ st-campaign.camp-dash::part(tabs) {
   display: grid;
   gap: 0.2rem;
   padding: 0.35rem 0.55rem 0.4rem;
-  border: 2px solid color-mix(in srgb, var(--c) 55%, var(--shade));
+  border: 1px solid var(--line);
   border-top: 0;
   border-radius: 0 0 12px 12px;
 }
@@ -1338,7 +1363,6 @@ st-campaign.camp-dash::part(tabs) {
   gap: 0.5rem;
   padding: 0.3rem 0.45rem;
   border: 1px solid var(--line);
-  border-left: 4px solid var(--c);
   border-radius: 8px;
   background: var(--paper-raised);
   color: inherit;
@@ -1346,6 +1370,14 @@ st-campaign.camp-dash::part(tabs) {
 }
 .hb-row:hover {
   border-color: var(--c);
+}
+/* The tier is the badge, in its type's colour. */
+.hb-row .pcard-banner {
+  margin: 0;
+  padding: 0.25rem 0.3rem;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--c) var(--fill-tone), var(--shade));
+  color: var(--on-band);
 }
 .hb-row-title {
   display: grid;
@@ -1521,8 +1553,10 @@ st-campaign.camp-dash::part(tabs) {
 }
 .live-recaps blockquote {
   margin: 0.2rem 0 0;
-  padding-left: 0.5rem;
-  border-left: 2px solid currentColor;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--paper-sunk);
 }
 .live-recaps blockquote p {
   margin: 0;
@@ -1643,7 +1677,6 @@ st-campaign.camp-dash::part(tabs) {
   gap: 0.3rem 0.6rem;
   padding: 0.3rem 0.45rem;
   border: 1px solid var(--line);
-  border-left: 5px solid var(--teal);
   border-radius: 8px;
   background: var(--paper-raised);
 }
@@ -1685,17 +1718,23 @@ st-campaign.camp-dash::part(tabs) {
   gap: 0.2rem 0.5rem;
   padding: 0.3rem 0.5rem;
   border: 1px solid var(--line);
-  border-left: 4px solid var(--frame);
   border-radius: 8px;
   background: var(--paper-raised);
   font-size: 0.82rem;
 }
-.roll-feed .tone-hope,
-.roll-feed .tone-critical {
-  border-left-color: var(--gold);
+/* What a roll came to is its badge: gold with Hope, plum with Fear. */
+.roll-result {
+  padding: 0.05rem 0.45rem;
+  border-radius: 4px;
+  background: var(--paper-sunk);
 }
-.roll-feed .tone-fear {
-  border-left-color: var(--plum);
+.roll-feed :is(.tone-hope, .tone-critical) .roll-result {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+.roll-feed .tone-fear .roll-result {
+  background: var(--band);
+  color: var(--on-band);
 }
 .roll-said {
   flex: 1 1 8rem;
@@ -1733,12 +1772,11 @@ a.camp-empty {
 .rset {
   padding: 0.45rem 0.6rem 0.5rem;
   border: 1px solid var(--line);
-  border-left: 4px solid var(--plum-tint);
   border-radius: 8px;
   background: var(--paper-raised);
 }
 .rset.on {
-  border-left-color: var(--plum);
+  background: color-mix(in srgb, var(--plum-tint) 22%, var(--paper-raised));
 }
 .rset-head {
   display: flex;
@@ -1805,7 +1843,6 @@ a.camp-empty {
   gap: 0.35rem;
   padding: 0.45rem 0.55rem;
   border: 1px solid var(--line);
-  border-left: 4px solid var(--ink-soft);
   border-radius: 8px;
   background: var(--paper-raised);
 }
@@ -1879,7 +1916,6 @@ a.camp-empty {
   min-height: 3rem;
   padding: 0.45rem 0.55rem;
   border: 1px solid var(--line);
-  border-left: 4px solid var(--frame);
   border-radius: 8px;
   background: var(--paper-raised);
 }

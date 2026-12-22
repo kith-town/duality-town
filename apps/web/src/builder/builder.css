@@ -93,13 +93,14 @@ span.track[role='img'] {
 .mini {
   display: inline-flex;
   align-items: center;
-  min-height: 24px;
-  padding: 0 0.5rem;
+  justify-content: center;
+  min-height: 26px;
+  padding: 0 0.6rem;
   border: 1.5px solid var(--frame);
-  border-radius: 5px;
+  border-radius: 6px;
   background: var(--paper-raised);
   color: var(--plum);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
@@ -107,6 +108,25 @@ span.track[role='img'] {
 }
 .mini:hover {
   background: var(--tint);
+}
+/* Three ranks in a row of tools: the one to press first, the others, and the seldom used. */
+.mini.main {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: var(--on-band);
+}
+.mini.main:hover {
+  filter: brightness(0.92);
+}
+.mini.quiet {
+  border-color: transparent;
+  background: none;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+.mini.quiet:hover {
+  color: var(--ink);
+  text-decoration: underline;
 }
 .mini.danger {
   background: #a3261f;
@@ -123,6 +143,11 @@ span.track[role='img'] {
 .roster .title-row {
   align-items: center;
   margin-bottom: 0.75rem;
+}
+/* The count and where the list is kept take a line of their own under the title and its buttons. */
+.roster .title-row .count {
+  order: 9;
+  flex-basis: 100%;
 }
 .roster-new {
   display: inline-flex;
@@ -164,8 +189,23 @@ span.track[role='img'] {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  padding: 0.45rem 0.75rem;
+  gap: 0.35rem 0.9rem;
+  padding: 0.6rem 0.85rem;
+}
+/* The class's first domain, as the character's badge. */
+.roster-badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--domain, var(--band)) 78%, var(--shade));
+}
+.roster-badge .domain-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  background: var(--on-band);
 }
 .roster-list li + li {
   border-top: 1px solid var(--rule);
@@ -196,6 +236,33 @@ span.track[role='img'] {
 .roster-actions {
   display: flex;
   gap: 0.3rem;
+}
+
+@media (max-width: 40rem) {
+  /* The main button first, the full width of the screen; the rest side by side under it. */
+  .roster .title-row .roster-new {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    margin-left: 0;
+  }
+  .roster .title-row .backup-tools::part(tools) {
+    order: 8;
+    margin-left: 0;
+  }
+  .roster-new .btn:not(.ghost) {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+  .roster-main {
+    flex-basis: 60%;
+  }
+  .roster-actions {
+    width: 100%;
+  }
+  .roster-actions .main {
+    flex: 1;
+  }
 }
 
 /* ---- Quick start ---- */
@@ -418,14 +485,12 @@ span.track[role='img'] {
   overflow: hidden;
 }
 .rows li {
-  border-left: 4px solid transparent;
-  padding: 0 0.5rem 0 0.35rem;
+  padding: 0 0.5rem;
 }
 .rows li + li {
   border-top: 1px solid var(--rule);
 }
 .rows li.on {
-  border-left-color: var(--frame);
   background: var(--tint);
 }
 /* Traits */
@@ -500,7 +565,6 @@ table.pick td.name button::after {
 }
 table.pick tr.on {
   background: var(--tint);
-  box-shadow: inset 4px 0 0 var(--frame);
 }
 .hands {
   margin-left: 0.3rem;
@@ -928,7 +992,6 @@ table.pick tr.on {
 }
 .pcard-use {
   flex: none;
-  min-height: 22px;
 }
 /* A card whose numbers show their working must let the working hang outside it. */
 .sheet .vcard {
@@ -1382,6 +1445,53 @@ table.pick tr.on {
 /* Shortform: the header alone. */
 .pcard.shut .pcard-head {
   border-radius: 9px;
+}
+/* An adversary or environment: its type's colour is in the tier badge and the type's
+   name, so a list of them is read by those and not as a wall of coloured heads. */
+.pcard.typed {
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+.pcard.typed .pcard-head {
+  min-height: 2.9rem;
+  background: none;
+  color: var(--ink);
+}
+.pcard.typed .pcard-title h3 {
+  color: var(--plum);
+}
+.pcard.typed .pcard-banner {
+  border-radius: 11px 0 0 0;
+  background: color-mix(in srgb, var(--c) var(--fill-tone), var(--shade));
+  color: var(--on-band);
+}
+.pcard.typed.shut .pcard-banner {
+  border-radius: 11px 0 0 11px;
+}
+.pcard.typed .pcard-type {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.pcard.typed .pcard-type b {
+  color: color-mix(in srgb, var(--c) var(--tone), var(--tone-to));
+}
+.pcard.typed .pcard-badge {
+  padding: 0;
+  background: none;
+  color: var(--ink);
+}
+.pcard.typed .pcard-fold {
+  background: var(--paper-sunk);
+  color: var(--ink);
+}
+.pcard.typed .pcard-head :focus-visible {
+  outline-color: var(--link);
 }
 .pcard-glyph {
   flex: none;
@@ -2857,15 +2967,21 @@ table.pick.armor th:nth-child(4) {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 0 0.5rem;
-  padding-left: 0.4rem;
-  border-left: 3px solid var(--frame);
+  align-items: center;
 }
-.dice-log li.hope,
-.dice-log li.critical {
-  border-left-color: var(--gold);
+/* What a roll came to is its badge: gold with Hope, plum with Fear, a weapon's own for damage. */
+.dice-log li > b {
+  padding: 0.05rem 0.45rem;
+  border-radius: 4px;
+  background: var(--band);
+  color: var(--on-band);
 }
-.dice-log li.damage {
-  border-left-color: var(--kind-weapon, var(--ink-muted));
+.dice-log li:is(.hope, .critical) > b {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+.dice-log li.damage > b {
+  background: color-mix(in srgb, var(--kind-weapon, var(--band)) var(--fill-tone), var(--shade));
 }
 .dice-log li small {
   grid-column: 1 / -1;
@@ -3045,8 +3161,10 @@ dialog.rest::backdrop {
   font-size: 0.9rem;
 }
 .rest-lines li {
-  padding-left: 0.5rem;
-  border-left: 4px solid var(--gold);
+  padding-block: 0.3rem;
+}
+.rest-lines li + li {
+  border-top: 1px solid var(--rule);
 }
 
 /* Work on a Project, in the rest: below the move's name and Remove. */
@@ -3123,28 +3241,30 @@ dialog.rest::backdrop {
   gap: 0.15rem 0.5rem;
   padding: 0.3rem 0.4rem;
   border: 1.5px solid var(--rule);
-  border-left: 5px solid var(--teal, var(--plum));
   border-radius: 8px;
   background: var(--paper-raised);
 }
 .proj.editing {
   display: block;
-  border-left-color: var(--plum);
 }
 .proj.done {
-  border-left-color: var(--gold);
   background: var(--tint, var(--paper-sunk));
 }
+/* The count is the project's badge: teal while it runs, gold once it is done. */
 .proj-num {
   display: grid;
   place-items: center;
   width: 1.8rem;
   height: 1.8rem;
   border-radius: 999px 8px 8px 999px;
-  background: var(--band);
-  color: var(--gold);
+  background: color-mix(in srgb, var(--teal) var(--fill-tone), var(--shade));
+  color: var(--on-band);
   font-family: var(--font-heading);
   font-size: 1.05rem;
+}
+.proj.done .proj-num {
+  background: var(--gold);
+  color: var(--on-gold);
 }
 .proj-name small {
   font-size: 0.72rem;
@@ -3452,7 +3572,8 @@ dialog.beast-pick {
 }
 .multi-gain {
   padding: 0.35rem 0.55rem;
-  border-left: 4px solid var(--gold);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
   background: var(--paper-sunk);
   font-size: 0.8rem;
 }
@@ -3831,8 +3952,8 @@ dialog.beast-pick {
 .shared-note {
   margin: 0.5rem 0 0;
   padding: 0.35rem 0.65rem;
-  border-left: 4px solid var(--gold);
-  border-radius: 0 7px 7px 0;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
   background: var(--paper-sunk);
   font-size: 0.84rem;
 }
@@ -3993,7 +4114,8 @@ dialog.beast-pick {
 /* After a roll: the allies whose features can still change it. */
 .dice-allies {
   padding: 0.35rem 0.5rem;
-  border-left: 4px solid var(--teal);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
   background: var(--paper-sunk);
   font-size: 0.78rem;
 }
@@ -4748,7 +4870,6 @@ st-stat-row.traits {
   gap: 0.4rem 0.8rem;
   padding: 0.5rem 0.65rem;
   border: 1.5px solid var(--frame);
-  border-left: 4px solid var(--gold);
   border-radius: 8px;
   background: var(--paper-raised);
 }
