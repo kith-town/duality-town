@@ -17,10 +17,10 @@ import {
   progress,
   REQUIRED_STEPS,
   startCards,
-  suggestTraits,
   TRAITS
 } from './character'
 import { ANCESTRIES, ARMOR, CLASSES, COMMUNITIES, DOMAIN_CARDS, find, WEAPONS } from './data'
+import { suggestTraits } from './traitSpread'
 
 /** A number in [0, 1), as Math.random gives. Tests pass their own. */
 export type Rng = () => number

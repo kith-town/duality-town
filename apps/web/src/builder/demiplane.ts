@@ -40,18 +40,16 @@ import {
   ARMOR,
   CLASSES,
   COMMUNITIES,
-  CONSUMABLES,
   DOMAIN_CARDS,
   type DomainCard,
   find,
-  ITEMS,
   SUBCLASSES,
   WEAPONS
 } from './data'
+import { byName, carriedWeapons, norm, type PdfFields, srdNote, text } from './demiplaneGear'
 import { applyLevelUp, levelUpProblems } from './leveling'
 
-/** Form fields by name: text fields as strings, checkboxes as true or false. */
-export type PdfFields = Record<string, string | boolean>
+export type { PdfFields }
 
 export type DemiplaneImport = {
   character: Character
@@ -62,22 +60,6 @@ export type DemiplaneImport = {
 /** Thrown with a message fit to show the person importing. */
 export class DemiplaneError extends Error {}
 
-/** Names compared the way the PDF writes them: it drops apostrophes and accents. */
-export const norm = (s: string) =>
-  s
-    .normalize('NFKD')
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, '')
-
-function byName<T extends { name: string }>(list: T[], name: string): T | undefined {
-  const n = norm(name)
-  return n ? list.find(x => norm(x.name) === n) : undefined
-}
-
-const text = (f: PdfFields, key: string) => {
-  const v = f[key]
-  return typeof v === 'string' ? v.trim() : ''
-}
 const ticked = (f: PdfFields, key: string) => f[key] === true
 /** How many of `prefix.0`, `prefix.1`… are ticked (any depth: `armor_slot.0.2`). */
 const tally = (f: PdfFields, prefix: string) =>
@@ -381,23 +363,7 @@ export function fromDemiplane(f: PdfFields, id: string): DemiplaneImport {
       c.classItem = classItemNames.indexOf(n)
     else extra.push(item(thing, srdNote(thing)))
   }
-  // Weapons carried in the inventory: the site keeps them as items, with their line as a note.
-  for (const key of Object.keys(f).filter(k => k.startsWith('inventory_weapon_name.'))) {
-    const name = text(f, key)
-    if (!name) continue
-    const i = key.split('.')[1]
-    const line =
-      [
-        text(f, `inventory_weapon_trait.${i}`),
-        text(f, `inventory_weapon_damage.${i}`),
-        text(f, `inventory_weapon_feature.${i}`)
-      ]
-        .filter(s => s && s !== '-')
-        .join(', ') || srdNote(name)
-    const held = extra.find(x => norm(x.name) === norm(name))
-    if (held) Object.assign(held, item(held.name, line, held.qty))
-    else extra.push(item(name, line))
-  }
+  carriedWeapons(f, c, extra)
 
   // Experiences: the first two are level 1's, the next ones the tier achievements'.
   const exps: { name: string; value: number }[] = []
@@ -470,9 +436,8 @@ export function fromDemiplane(f: PdfFields, id: string): DemiplaneImport {
     ['details_attitude', 'Attitude like']
   ]
   const details = DETAILS.flatMap(([k, label]) => (text(f, k) ? [`${label}: ${text(f, k)}`] : []))
-  c.play.notes = [details.join('\n'), ...bg.stray, ...cn.stray, text(f, 'notes')]
-    .filter(Boolean)
-    .join('\n\n')
+  if (details.length) c.description = details.join('\n')
+  c.play.notes = [...bg.stray, ...cn.stray, text(f, 'notes')].filter(Boolean).join('\n\n')
 
   // Play: what is marked now.
   c.play.hp = tally(f, 'hp')
@@ -972,33 +937,6 @@ export function likeness(a: string, b: string): number {
 }
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
-
-/**
- * What an SRD weapon, armor, item or consumable does, for its note in Inventory:
- * the PDF names what is carried but not what it does. Empty when it isn't SRD.
- */
-export function srdNote(name: string): string {
-  const w = byName(WEAPONS, name)
-  if (w)
-    return [
-      `${cap(w.trait)} ${w.range}`,
-      `${w.damage.dice} ${cap(w.damage.type)}`,
-      w.burden,
-      w.feature ? `${w.feature.name}: ${w.feature.text}` : ''
-    ]
-      .filter(Boolean)
-      .join(', ')
-  const a = byName(ARMOR, name)
-  if (a)
-    return [
-      `Armor ${a.baseScore}`,
-      `Thresholds ${a.thresholds.major}/${a.thresholds.severe}`,
-      a.feature ? `${a.feature.name}: ${a.feature.text}` : ''
-    ]
-      .filter(Boolean)
-      .join(', ')
-  return byName([...ITEMS, ...CONSUMABLES], name)?.text ?? ''
-}
 
 const an = (s: string) => `${/^[aeiou]/i.test(s) ? 'an' : 'a'} ${s}`
 

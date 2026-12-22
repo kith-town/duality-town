@@ -1,6 +1,23 @@
-import { ADVANCEMENTS, type Character } from './character'
+import { ADVANCEMENTS, type Advancement, type Character, isAchievementLevel } from './character'
 import { find } from './data'
+import { cap } from './marks'
 import type { RollLog } from './rollLog'
+
+/** An advancement as the Log says it: by the traits or Experiences it raised, where it names them. */
+function taken(a: Advancement, c: Character): string {
+  const { label } = ADVANCEMENTS[a.kind]
+  const exps = [
+    ...c.experiences,
+    ...c.levels.flatMap((l, i) => (isAchievementLevel(i + 2) ? [l.experience ?? ''] : []))
+  ]
+  const raised =
+    a.kind === 'traits'
+      ? (a.traits ?? []).map(cap)
+      : a.kind === 'experiences'
+        ? (a.experiences ?? []).map(i => exps[i]?.trim()).filter(Boolean)
+        : []
+  return raised.length ? `+1 ${raised.join(' and ')}` : label
+}
 
 /** The Log page: each level gained, and the rolls made this session. */
 export function SheetLog({ c, log }: { c: Character; log: RollLog['log'] }) {
@@ -18,7 +35,7 @@ export function SheetLog({ c, log }: { c: Character; log: RollLog['log'] }) {
                 <b>Level {i + 2}</b>
                 <span>
                   {[
-                    ...l.advancements.map(a => ADVANCEMENTS[a.kind].label),
+                    ...l.advancements.map(a => taken(a, c)),
                     ...(l.experience ? [`Experience: ${l.experience}`] : []),
                     ...(cards.length ? [`Cards: ${cards.join(', ')}`] : [])
                   ].join(' · ')}

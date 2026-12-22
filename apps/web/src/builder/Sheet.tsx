@@ -37,6 +37,7 @@ import { DeckColumn } from './DeckColumn'
 import { DiceTray } from './Dice'
 import type { Desk } from './desk'
 import { GearColumn } from './GearColumn'
+import type { Hands } from './hands'
 import { LastMarks } from './LastMarks'
 import { Calc, cap, Track, working } from './marks'
 import { PartyPane } from './PartyPane'
@@ -47,9 +48,10 @@ import { hasRulesPanel, RulesPanel } from './RulesPanel'
 import type { RollAsk } from './rollAsk'
 import { DiceButton, useRollLog } from './rollLog'
 import { ShareDialog } from './Share'
-import { Answers, ECard } from './SheetCards'
+import { ECard } from './SheetCards'
 import { SheetLog } from './SheetLog'
 import { StateColumn } from './StateColumn'
+import { StoryCards } from './StoryCards'
 import { signed } from './stats'
 import { href, type SheetPage } from './store'
 import { UndoToast } from './UndoToast'
@@ -64,8 +66,11 @@ const SHEET_PAGES: readonly (readonly [SheetPage, string])[] = [
   ['log', 'Log']
 ]
 
-/** A mark. `say` names it ahead of what changed, in the Undo toast's line. */
-export type PlayFn = (patch: Partial<Play>, say?: string) => void
+/**
+ * A mark. `say` names it ahead of what changed, in the Undo toast's line; `hands` are the
+ * weapons held after it, when it swaps them.
+ */
+export type PlayFn = (patch: Partial<Play>, say?: string, hands?: Hands) => void
 
 /**
  * A seat's sheet inside a campaign (`SeatSheet.tsx`): the campaign's own
@@ -477,21 +482,7 @@ export default function Sheet({
                 data-pane="story"
                 aria-label="Story and notes"
               >
-                <Projects list={c.play.projects ?? []} play={play} readOnly={readOnly} />
-                <ECard kind="gear" type="Background">
-                  <Answers
-                    questions={d.cls?.backgroundQuestions}
-                    answers={c.background}
-                    all={printing === 'blank'}
-                  />
-                </ECard>
-                <ECard kind="gear" type="Connections">
-                  <Answers
-                    questions={d.cls?.connections}
-                    answers={c.connections}
-                    all={printing === 'blank'}
-                  />
-                </ECard>
+                <StoryCards c={c} d={d} readOnly={readOnly} printing={printing} />
                 {!readOnly && (
                   <ECard kind="gear" type="Notes">
                     <textarea
@@ -506,6 +497,7 @@ export default function Sheet({
                     <p className="notes-print print-only">{c.play.notes}</p>
                   </ECard>
                 )}
+                <Projects list={c.play.projects ?? []} play={play} readOnly={readOnly} />
               </section>
             </fieldset>
           </div>

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { describeMarks, summarize } from './changes'
 import type { Character, Derived, Play } from './character'
+import { type Hands, handsOf } from './hands'
 import type { PlayFn } from './Sheet'
 import { asMarked } from './selfCare'
 import { allCharacters, updateCharacter } from './store'
@@ -36,33 +37,37 @@ const MARKED = [
   'projects'
 ] as const
 type Marks = Pick<Play, (typeof MARKED)[number]>
+/** What one step can take back: the marks, and the weapons held. */
+type Step = { marks: Marks; hands: Hands }
 const marksOf = (p: Play): Marks =>
   Object.fromEntries(MARKED.map(k => [k, p[k]])) as unknown as Marks
 
+const stepOf = (c: Character): Step => ({ marks: marksOf(c.play), hands: handsOf(c) })
+
 export function useMarks(c: Character, d: Derived) {
-  const [undo, setUndo] = useState<Marks | null>(null)
+  const [undo, setUndo] = useState<Step | null>(null)
   /** A change made at the table: one step of it can be taken back. */
   const [toast, setToast] = useState<Toast | null>(null)
   /** One up for each mark, one down for each Undo: whether an earlier mark still stands. */
   const [depth, setDepth] = useState(0)
   /** The marks as this sheet last left them. */
   const own = useRef('')
-  const play: PlayFn = (marks, say) => {
+  const play: PlayFn = (marks, say, hands) => {
     const patch = asMarked(c.play, marks, d.hp?.value ?? 0)
-    if (MARKED.every(k => !(k in patch) || patch[k] === c.play[k])) return
-    setUndo(marksOf(c.play))
+    if (!hands && MARKED.every(k => !(k in patch) || patch[k] === c.play[k])) return
+    setUndo(stepOf(c))
     setDepth(n => n + 1)
-    updateCharacter(c.id, x => ({ ...x, play: { ...x.play, ...patch } }))
+    updateCharacter(c.id, x => ({ ...x, ...hands, play: { ...x.play, ...patch } }))
     // As it was saved: a new scar takes the Hope above its new maximum with it.
     const saved = allCharacters().find(x => x.id === c.id)
-    if (saved) own.current = JSON.stringify(marksOf(saved.play))
+    if (saved) own.current = JSON.stringify(stepOf(saved))
     setToast(t => ({
       text: summarize([...(say ? [say] : []), ...describeMarks(c.play, patch, namer)]),
       n: (t?.n ?? 0) + 1
     }))
   }
   // Marks changed by something else (a GM's suggestion, another device): Undo would wipe that too.
-  const marks = JSON.stringify(marksOf(c.play))
+  const marks = JSON.stringify(stepOf(c))
   const lastSeen = useRef(marks)
   useEffect(() => {
     if (lastSeen.current === marks) return
@@ -85,7 +90,7 @@ export function useMarks(c: Character, d: Derived) {
     updateCharacter(c.id, x => ({ ...x, play: { ...x.play, ...patch } }))
   const takeBack = () => {
     if (!undo) return
-    updateCharacter(c.id, x => ({ ...x, play: { ...x.play, ...undo } }))
+    updateCharacter(c.id, x => ({ ...x, ...undo.hands, play: { ...x.play, ...undo.marks } }))
     setUndo(null)
     setToast(null)
     setDepth(n => n - 1)

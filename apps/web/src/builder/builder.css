@@ -1831,6 +1831,7 @@ table.pick tr.on {
   padding: 1px;
 }
 .answers p {
+  white-space: pre-line;
   margin: 0.2rem 0 0.4rem;
 }
 .answers i {
@@ -1841,6 +1842,9 @@ table.pick tr.on {
 }
 .answers > :last-child {
   margin-bottom: 0;
+}
+.answers + .mini {
+  margin-top: 0.45rem;
 }
 
 /* ---- Level up ---- */
@@ -2792,6 +2796,7 @@ table.pick.armor th:nth-child(4) {
 }
 .swap-out {
   max-width: 100%;
+  font-family: inherit;
   font-size: 0.76rem;
 }
 .set-aside {
@@ -3703,6 +3708,7 @@ dialog.beast-pick {
 .sheet.readonly
   :is(
     .swap-out,
+    .equip-slot .pcard-foot .hint,
     .mini,
     .x,
     .strip-btn,

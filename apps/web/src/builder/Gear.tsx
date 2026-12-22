@@ -21,14 +21,14 @@ import { stanceAttack } from './stances'
 import { type SheetWeapon, signed } from './stats'
 
 /** A slot on the sheet for one piece of equipment: a well that an item card sits in. */
-function EquipSlot({
+export function EquipSlot({
   slot,
   empty,
   change,
   children
 }: {
   slot: string
-  empty: string
+  empty: ReactNode
   /** Where this slot's item is chosen. */
   change?: string
   children?: ReactNode
@@ -116,6 +116,7 @@ export function WeaponSlot({
   change,
   note,
   foot,
+  action,
   roll
 }: {
   slot: string
@@ -127,6 +128,8 @@ export function WeaponSlot({
   change?: string
   note?: ReactNode
   foot?: ReactNode
+  /** In the card's header, in place of its Roll. */
+  action?: ReactNode
   /** On the sheet: hands an attack with this weapon to the dice tray. */
   roll?: (ask: RollAsk) => void
 }) {
@@ -191,7 +194,8 @@ export function WeaponSlot({
         note={note}
         foot={foot}
         action={
-          roll && (
+          action ??
+          (roll && (
             <Button native size="sm">
               <button
                 type="button"
@@ -220,7 +224,7 @@ export function WeaponSlot({
                 Roll
               </button>
             </Button>
-          )
+          ))
         }
       >
         <p className="item-line">

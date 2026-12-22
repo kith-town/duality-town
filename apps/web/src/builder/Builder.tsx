@@ -23,7 +23,6 @@ import {
   classItems,
   type Derived,
   derive,
-  handsFull,
   hasCombatTraining,
   POTIONS,
   type Potion,
@@ -32,18 +31,15 @@ import {
   START_CARDS,
   START_HOPE,
   setClass,
-  setPrimary,
   setSubclass,
   setTrait,
   setTransformation,
   startCards,
   stepsDone,
-  suggestTraits,
   TRAIT_POOL,
   TRAITS,
   type Trait,
   toggleCard,
-  traitsLeft,
   UNARMED,
   UNARMORED
 } from './character'
@@ -65,10 +61,13 @@ import {
   type Weapon
 } from './data'
 import { WeaponSlot } from './Gear'
+import { handsFull, setPrimary } from './hands'
 import { Calc, cap, DomainIcon, HandCard, Mark, Md, PlayCard, working } from './marks'
 import { Features } from './SheetCards'
+import { Looks } from './StoryCards'
 import { type Stat, sheetWeapon, signed } from './stats'
 import { href, updateCharacter } from './store'
+import { suggestTraits, traitsLeft } from './traitSpread'
 
 /** Pages the SRD asks for a choice on: every page but Transformation, Secondary and Story. */
 const OPTIONAL: readonly string[] = ['transformation', 'secondary', 'story']
@@ -2547,6 +2546,7 @@ function StoryStep({ c, d, set }: StepProps) {
         </>
       }
     >
+      <Looks c={c} write={description => set(x => ({ ...x, description }))} />
       {cls ? (
         <div className="two-col">
           {column('background', 'Background', cls.backgroundQuestions)}

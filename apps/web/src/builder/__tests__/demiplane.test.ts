@@ -133,15 +133,13 @@ describe('fromDemiplane', () => {
     // All seven: two at level 1, Prepared's third, one a level and one advancement.
     expect(c.cards).toHaveLength(3)
     expect(d.loadout.length + d.vault.length).toBe(7)
-    expect(c.play.inventory).toEqual([
-      { name: 'Wand', note: 'Knowledge Far, 1d6+1 Magical', qty: 1 },
-      { name: 'Nomadic Pack', note: '', qty: 1 }
-    ])
+    expect(c.play.inventory).toEqual([{ name: 'Nomadic Pack', note: '', qty: 1 }])
+    expect(c.carried).toEqual(['wand'])
     expect([c.play.stress, c.play.hope, c.play.gold.handfuls]).toEqual([2, 2, 2])
     expect(c.background[0]).toBe('Keeping the maps. I lost them.')
     expect(c.connections[0]).toBe('Carry my books.')
+    expect(c.description).toContain('Eyes like: Ink-stained')
     // A question the SRD does not ask keeps its answer in the notes.
-    expect(c.play.notes).toContain('Eyes like: Ink-stained')
     expect(c.play.notes).toContain('An answer to it.')
     expect(notes.some(n => n.startsWith('Levels 2 to 4'))).toBe(true)
     expect(notes.some(n => n.includes('Demiplane’s sheet showed'))).toBe(false)

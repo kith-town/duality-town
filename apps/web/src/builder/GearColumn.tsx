@@ -1,10 +1,11 @@
 /** The gear column: weapons, armor, the companion, the inventory and gold. */
 import { has } from '../campaigns/rulesets'
 import { BeastSlot } from './Beast'
+import { CarriedWeapons, PutAway } from './Carried'
 import { CompanionCard } from './Companion'
-import { handsFull } from './character'
 import type { Desk } from './desk'
 import { ArmorSlot, Inventory, WeaponSlot } from './Gear'
+import { handsFull } from './hands'
 import { Calc, Track } from './marks'
 import { ECard } from './SheetCards'
 import { href } from './store'
@@ -66,6 +67,9 @@ export function GearColumn({ desk }: { desk: Desk }) {
               shut={short('primary')}
               fold={() => open('primary')}
               change={href.build(c.id, 'primary')}
+              foot={
+                d.cls?.slug === 'brawler' && d.primary?.slug ? <PutAway desk={desk} /> : undefined
+              }
               roll={d.beast ? undefined : roll}
             />
             <WeaponSlot
@@ -84,6 +88,7 @@ export function GearColumn({ desk }: { desk: Desk }) {
               fold={() => open('armor')}
               change={href.build(c.id, 'armor')}
             />
+            <CarriedWeapons desk={desk} />
           </div>
           {d.hasCompanion && (
             <CompanionCard
