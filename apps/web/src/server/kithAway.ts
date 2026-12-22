@@ -10,8 +10,7 @@ import type { KithBinding } from 'kithtown/client'
 import { shownOf, siteGateway } from 'kithtown/kith/worker'
 import type { Identity } from './auth/index'
 import type { Sql } from './db'
-import { kithKnows } from './kith'
-import { tableFor } from './kithTable'
+import { kithKnows, tableFor } from './kithTable'
 import type { TableRooms } from './tables'
 
 /** SQL: the live table `t` (its alias) is not hidden with its Kith.town campaign. */

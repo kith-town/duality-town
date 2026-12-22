@@ -4,6 +4,7 @@ import { handleAuth } from '../../server/auth/index'
 import { d1Sql } from '../../server/db'
 import type { Env } from '../../server/env'
 import { dropFeedbackOf } from '../../server/feedback'
+import { tellLeftBefore } from '../../server/kithSeats'
 import { tableRooms } from '../../server/table/rooms'
 import { forgetTables } from '../../server/tables'
 
@@ -15,7 +16,10 @@ export const ALL: APIRoute = async ({ request, locals }) => {
   const sql = d1Sql(e.SHARED)
   const res = await handleAuth(request, {
     sql,
-    beforeForget: accountId => forgetTables(sql, accountId, tableRooms),
+    beforeForget: async accountId => {
+      await tellLeftBefore(e.KITH, sql, accountId)
+      await forgetTables(sql, accountId, tableRooms)
+    },
     discord:
       e.DISCORD_CLIENT_ID && e.DISCORD_CLIENT_SECRET
         ? { clientId: e.DISCORD_CLIENT_ID, clientSecret: e.DISCORD_CLIENT_SECRET }

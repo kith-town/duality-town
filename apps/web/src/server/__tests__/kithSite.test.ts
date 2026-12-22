@@ -9,6 +9,7 @@ import {
   seated,
   siteAccount
 } from '../kithSite'
+import { unseat } from '../kithUnseat'
 import type { TableRoomStub, TableRooms } from '../tables'
 import { MAX_SEATS } from '../tables'
 import { testSql } from './db'
@@ -619,5 +620,58 @@ describe('seat', () => {
     )
     await expect(seat(sql, rooms, PLAYER)).rejects.toThrow('The GM took them off')
     expect(await sql.all('select 1 from table_seats')).toHaveLength(0)
+  })
+
+  it('seats nobody who left here, until an invite they followed since', async () => {
+    const { sql, rooms } = seatingWorld()
+    const made = await provision(sql, rooms, INPUT)
+    await seat(sql, rooms, PLAYER, 1000)
+    await sql.run(
+      `insert into seat_leaves (table_id, account_id, kith_campaign_id, left_at)
+       select table_id, account_id, ?, 60500 from table_seats`,
+      INPUT.kithCampaignId
+    )
+    await sql.run('delete from table_seats')
+    await expect(seat(sql, rooms, PLAYER)).rejects.toThrow('They left that table here')
+    await expect(seat(sql, rooms, { ...PLAYER, invitedAt: 59 })).rejects.toThrow('They left')
+    expect(await sql.all('select 1 from table_seats')).toHaveLength(0)
+    expect((await seat(sql, rooms, { ...PLAYER, invitedAt: 61 })).tableId).toBe(made.tableId)
+    expect(await sql.all('select 1 from seat_leaves')).toHaveLength(0)
+  })
+
+  it('takes a player who left on Kith off the table, but not from a seat taken since', async () => {
+    const { sql, rooms } = seatingWorld()
+    await provision(sql, rooms, INPUT)
+    const seats = () => sql.all('select joined_at from table_seats')
+    // Nobody seated is fine already, and no account is made for them.
+    expect(await unseat(sql, rooms, { ...PLAYER, leftAt: 5 })).toEqual({})
+    expect(
+      await sql.first('select 1 from accounts where discord_id = ?', PLAYER.discordId)
+    ).toBeNull()
+    await seat(sql, rooms, PLAYER, 9000)
+    await unseat(sql, rooms, { ...PLAYER, leftAt: 8 })
+    expect(await seats()).toHaveLength(1)
+    await expect(
+      unseat(sql, rooms, { ...PLAYER, gm: '999999999999999999', leftAt: 9 })
+    ).rejects.toThrow('No campaign of that GM here')
+    // The room away: the seat stays, for Kith to ask again.
+    const failing: TableRooms = id =>
+      ({
+        ...rooms(id),
+        unseat: async () => {
+          throw new Error('room away')
+        }
+      }) as unknown as TableRoomStub
+    await expect(unseat(sql, failing, { ...PLAYER, leftAt: 9 })).rejects.toThrow('room away')
+    expect(await seats()).toEqual([{ joined_at: 9000 }])
+    const out: string[] = []
+    const room: TableRooms = id =>
+      ({ ...rooms(id), unseat: async (a: string) => void out.push(a) }) as unknown as TableRoomStub
+    expect(await unseat(sql, room, { ...PLAYER, leftAt: 9 })).toEqual({})
+    expect(out).toHaveLength(1)
+    expect(await seats()).toEqual([])
+    // No removal is kept: Kith may seat them again.
+    await seat(sql, rooms, PLAYER)
+    expect(await seats()).toHaveLength(1)
   })
 })

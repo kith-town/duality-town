@@ -40,6 +40,7 @@ import { HAND_OFF } from './auth'
 import { MAX_CAMPAIGNS } from './campaigns'
 import type { Sql } from './db'
 import { kept } from './kithName'
+import { leaveRoom } from './kithSeats'
 import { keepSeatAnswer, tableFor } from './kithTable'
 import { MAX_SEATS, MAX_TABLES, randomToken, type TableRooms, tableId, wake } from './tables'
 
@@ -58,6 +59,9 @@ type Linked = { id: string; campaign_id: string }
 
 /** A table its GM took off Kith.town (`kith_off`): Kith hears this. */
 const TAKEN_OFF = 'Its GM took that campaign off Kith.town'
+
+/** Left here, which Kith has not heard yet (`seat_leaves`): Kith hears this. */
+const LEFT = 'They left that table here'
 
 const campaignUrl = (campaignId: string) => `${SITE_ORIGIN}/campaigns/g/${campaignId}/`
 
@@ -123,7 +127,7 @@ export async function accountsHere(
 }
 
 /** `?, ?, …` for `n` values. */
-const marks = (n: number) => Array.from({ length: n }, () => '?').join(', ')
+export const marks = (n: number) => Array.from({ length: n }, () => '?').join(', ')
 
 /** The live table these accounts (one person's) linked to the Kith table first. */
 function linkedTable(
@@ -358,8 +362,9 @@ export async function siteAccount(sql: Sql, input: unknown): Promise<SiteAccount
  * table, when more than one GM here links it, when its GM is not the `gm`
  * Kith checked (Kith asks `seated` first), or the table is full; the
  * table's own roster is the one written. Kith's roster is the one that counts:
- * a player the GM took off here is seated again if Kith seats them again, as
- * the table's own invite would seat them again.
+ * only a player the GM took off here stays off, until the table's own invite
+ * brings them back, and one who left here whom Kith has not heard leave
+ * (`seat_leaves`), unless they followed an invite since (`invitedAt`).
  */
 export async function seat(
   sql: Sql,
@@ -384,6 +389,7 @@ export async function seat(
     { withoutDiscord: true }
   )
   const known = await accountsHere(sql, names, now, input.username)
+  const invitedAt = (Number.isFinite(raw.invitedAt) ? Number(raw.invitedAt) : 0) * 1000
   const answer = {
     campaignId: table.campaign_id,
     tableId: table.id,
@@ -399,6 +405,26 @@ export async function seat(
       ...known
     )
     if (removed !== null) throw new ProvisionRefusal('The GM took them off that table here')
+    const left = await sql.first(
+      `select 1 from seat_leaves where table_id = ? and left_at >= ?
+         and account_id in (${marks(known.length)})
+         and not exists (select 1 from table_seats
+           where table_id = ? and account_id in (${marks(known.length)}))`,
+      table.id,
+      invitedAt,
+      ...known,
+      table.id,
+      ...known
+    )
+    if (left !== null) throw new ProvisionRefusal(LEFT)
+    // By an invite followed since they left, seated below or not: Kith need not hear of that.
+    await sql.run(
+      `delete from seat_leaves where table_id = ? and left_at < ?
+         and account_id in (${marks(known.length)})`,
+      table.id,
+      invitedAt,
+      ...known
+    )
   }
   const room = await sql.first<{ n: number; mine: number }>(
     `select count(*) as n, coalesce(sum(account_id in (${marks(known.length + 1)})), 0) as mine
@@ -430,6 +456,8 @@ export async function seat(
     `insert into table_seats (table_id, account_id, joined_at)
      select ?, ?, ? where (select count(*) from table_seats where table_id = ?) < ?
        and not exists (select 1 from seat_removals where table_id = ? and account_id = ?)
+       and not exists (select 1 from seat_leaves
+         where table_id = ? and account_id = ? and left_at >= ?)
      on conflict do nothing returning account_id`,
     table.id,
     accountId,
@@ -437,7 +465,10 @@ export async function seat(
     table.id,
     MAX_SEATS,
     table.id,
-    accountId
+    accountId,
+    table.id,
+    accountId,
+    invitedAt
   )
   const seated = await sql.first<{ name: string | null }>(
     `select a.name from table_seats s join accounts a on a.account_id = s.account_id
@@ -452,6 +483,13 @@ export async function seat(
       accountId
     )
     if (removed !== null) throw new ProvisionRefusal('The GM took them off that table here')
+    const left = await sql.first(
+      'select 1 from seat_leaves where table_id = ? and account_id = ? and left_at >= ?',
+      table.id,
+      accountId,
+      invitedAt
+    )
+    if (left !== null) throw new ProvisionRefusal(LEFT)
     throw new ProvisionRefusal(`A campaign seats ${MAX_SEATS} players at most`)
   }
   try {
@@ -466,9 +504,7 @@ export async function seat(
         accountId,
         now
       )
-      await rooms(table.id)
-        .unseat(accountId)
-        .catch(() => undefined)
+      await leaveRoom(sql, rooms, { tableId: table.id, accountId }).catch(() => undefined)
     }
     throw error
   }
@@ -479,12 +515,12 @@ export async function seat(
     accountId
   )
   if (still === null) {
-    await rooms(table.id).unseat(accountId)
-    throw new ProvisionRefusal('The GM took them off that table here')
+    await leaveRoom(sql, rooms, { tableId: table.id, accountId })
+    throw new ProvisionRefusal('They came off that table here just now')
   }
   // Kith seated them there: opening the table never asks it again for this Kith table.
   // Best effort: the seat here stands whether or not its answer is kept.
-  await keepSeatAnswer(sql, table.id, accountId, kithCampaignId, now).catch(error =>
+  await keepSeatAnswer(sql, table.id, accountId, kithCampaignId, { asked: now }).catch(error =>
     console.warn('[kith] seat answer not kept', table.id, error)
   )
   return answer
