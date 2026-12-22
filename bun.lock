@@ -13,7 +13,7 @@
         "@types/react-dom": "19.2.4",
         "axe-core": "4.13.0",
         "bun-types": "1.4.5",
-        "jrvs-works-ci": "github:jrvs-works/ci#v1",
+        "jrvs-works-ci": "github:alxjrvs/ci#v1",
         "kithtown": "catalog:",
         "lefthook": "2.1.10",
         "typescript": "7.0.2",
@@ -828,7 +828,7 @@
 
     "is-plain-obj": ["is-plain-obj@4.1.0", "", {}, "sha512-+Pgi+vMuUNkJyExiMBt5IlFoMyKnr5zhJ4Uspz58WOhBF5QoIZkFyNHIbBAtHwzVAgk5RtndVNsDRN61/mmDqg=="],
 
-    "jrvs-works-ci": ["jrvs-works-ci@github:jrvs-works/ci#c9c5229", { "peerDependencies": { "@playwright/test": ">=1.52", "axe-core": ">=4.10" }, "optionalPeers": ["@playwright/test", "axe-core"], "bin": { "review-stamp": "bin/review-stamp.mjs", "audit-new": "bin/audit-new.mjs", "shot": "bin/shot.mjs", "gallery": "bin/gallery.mjs" } }, "jrvs-works-ci-c9c5229", "sha512-YcvbdUthdf24ma8CDDkQtVCWC9/kkYyHXoUMzZWi1kBnU5e3q32OTULR8jgr/CUpG9OwAbIKLhw8dhVu9FpDEw=="],
+    "jrvs-works-ci": ["jrvs-works-ci@github:alxjrvs/ci#c9c5229", { "peerDependencies": { "@playwright/test": ">=1.52", "axe-core": ">=4.10" }, "optionalPeers": ["@playwright/test", "axe-core"], "bin": { "review-stamp": "bin/review-stamp.mjs", "audit-new": "bin/audit-new.mjs", "shot": "bin/shot.mjs", "gallery": "bin/gallery.mjs" } }, "jrvs-works-ci-c9c5229", "sha512-YcvbdUthdf24ma8CDDkQtVCWC9/kkYyHXoUMzZWi1kBnU5e3q32OTULR8jgr/CUpG9OwAbIKLhw8dhVu9FpDEw=="],
 
     "jsonc-parser": ["jsonc-parser@3.3.1", "", {}, "sha512-HUgH65KyejrUFPvHFPbqOY0rsFip3Bo5wb4ngvdi1EpCYWUQDC5V+Y7mZws+DLkr4M//zQJoanu1SP+87Dv1oQ=="],
 

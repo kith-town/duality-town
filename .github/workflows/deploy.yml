@@ -1,5 +1,5 @@
 # Deploys duality.town and its Discord bot once CI is green on main. It runs the
-# shared Deploy from jrvs-works/ci, which replaced Cloudflare Workers Builds so
+# shared Deploy from alxjrvs/ci, which replaced Cloudflare Workers Builds so
 # every JRVS.works site ships the same way: only main's green head, one deploy
 # at a time per Worker. What each step does is still `tools/workers-builds.ts`
 # (docs/ops/deploys.md).
@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   site:
-    uses: jrvs-works/ci/.github/workflows/deploy.yml@v1
+    uses: alxjrvs/ci/.github/workflows/deploy.yml@v1
     permissions:
       contents: write
       actions: write
@@ -44,7 +44,7 @@ jobs:
   bot:
     # After the site: the bot binds its BotGateway entrypoint, which must exist first.
     needs: site
-    uses: jrvs-works/ci/.github/workflows/deploy.yml@v1
+    uses: alxjrvs/ci/.github/workflows/deploy.yml@v1
     permissions:
       contents: write
       actions: write

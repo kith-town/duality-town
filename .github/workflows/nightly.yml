@@ -1,7 +1,7 @@
 # The end-to-end suite once a day on main, so a change outside the repo (a
 # browser, a dependency, the platform) shows up even on a quiet week. While it
 # fails, one `nightly-failure` issue stays open. The shared Nightly from
-# https://github.com/jrvs-works/ci.
+# https://github.com/alxjrvs/ci.
 name: Nightly
 
 on:
@@ -20,7 +20,7 @@ jobs:
     permissions:
       contents: read
       issues: write
-    uses: jrvs-works/ci/.github/workflows/nightly.yml@v1
+    uses: alxjrvs/ci/.github/workflows/nightly.yml@v1
     with:
       # Builds the site, then runs every spec on desktop and phone.
       run: bun run e2e
