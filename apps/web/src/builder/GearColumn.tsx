@@ -50,7 +50,8 @@ export function GearColumn({ desk }: { desk: Desk }) {
 /** The active weapons and Proficiency: a box in the sheet's top, by Hit Points and Hope. */
 export function WeaponsBox({ desk }: { desk: Desk }) {
   const { c, d, play, roll, deal, short, open } = desk
-  const { uses, folded, fold } = deal
+  const { uses } = deal
+  const held = [d.primary?.name, d.secondary?.name].filter(Boolean)
   const achievements = [2, 5, 8].filter(l => l <= d.level).length
   const profLines = [
     '1 at level 1',
@@ -79,30 +80,38 @@ export function WeaponsBox({ desk }: { desk: Desk }) {
             play={play}
             roll={roll}
             uses={uses}
-            shut={folded('beast')}
-            fold={() => fold('beast')}
+            shut={short('beast')}
+            fold={() => open('beast')}
           />
         )}
-        <WeaponSlot
-          slot="Primary"
-          w={d.primary}
-          d={d}
-          shut={short('primary')}
-          fold={() => open('primary')}
-          change={href.build(c.id, 'primary')}
-          foot={d.cls?.slug === 'brawler' && d.primary?.slug ? <PutAway desk={desk} /> : undefined}
-          roll={d.beast ? undefined : roll}
-        />
-        <WeaponSlot
-          slot="Secondary"
-          w={d.secondary}
-          d={d}
-          shut={short('secondary')}
-          fold={() => open('secondary')}
-          change={href.build(c.id, 'secondary')}
-          roll={d.beast ? undefined : roll}
-          empty={handsFull(c) && d.primary ? `${d.primary.name} takes both hands` : undefined}
-        />
+        {d.beast && held.length > 0 && (
+          <p className="beast-note">{held.join(' and ')} can’t be used in this form.</p>
+        )}
+        {/* Put away in a Beastform: on paper they are still what the character owns. */}
+        <div className={d.beast ? 'in-hand print-only' : 'in-hand'}>
+          <WeaponSlot
+            slot="Primary"
+            w={d.primary}
+            d={d}
+            shut={short('primary')}
+            fold={() => open('primary')}
+            change={href.build(c.id, 'primary')}
+            foot={
+              d.cls?.slug === 'brawler' && d.primary?.slug ? <PutAway desk={desk} /> : undefined
+            }
+            roll={roll}
+          />
+          <WeaponSlot
+            slot="Secondary"
+            w={d.secondary}
+            d={d}
+            shut={short('secondary')}
+            fold={() => open('secondary')}
+            change={href.build(c.id, 'secondary')}
+            roll={roll}
+            empty={handsFull(c) && d.primary ? `${d.primary.name} takes both hands` : undefined}
+          />
+        </div>
       </div>
     </div>
   )

@@ -16,13 +16,20 @@ test('a hit asks under the marks, and what is picked changes what the answers ma
   page
 }) => {
   await openSheet(page, guardian)
+  const marks = page.locator('.vr-stress .track')
+  const place = () => marks.evaluate(el => el.getBoundingClientRect().top + window.scrollY)
+  const before = await place()
   await page.getByRole('button', { name: /^Severe/i }).click()
   const ask = page.locator('.damage-ask')
   await expect(ask.getByRole('button', { name: 'Mark 3 HP' })).toBeFocused()
-  // The thresholds stay in view, over the question.
-  const rail = await page.locator('.thresholds').boundingBox()
-  const box = await ask.boundingBox()
-  expect(box?.y).toBeGreaterThan((rail?.y ?? 0) + (rail?.height ?? 0))
+  // It moves no mark, and the thresholds stay in view, over the question.
+  expect(await place()).toBe(before)
+  const under = await ask.evaluate(
+    el =>
+      el.getBoundingClientRect().top -
+      (document.querySelector('.thresholds')?.getBoundingClientRect().bottom ?? 0)
+  )
+  expect(under).toBeGreaterThan(0)
 
   await ask.getByRole('button', { name: /^Iron Will/ }).click()
   await ask.getByRole('button', { name: /^Get Back Up/ }).click()

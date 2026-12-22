@@ -59,6 +59,7 @@ function ItemCard({
   href: link,
   tier,
   type,
+  lines,
   badge,
   badgeTitle,
   page,
@@ -73,7 +74,8 @@ function ItemCard({
   name: string
   href?: string
   tier: number
-  type: ReactNode
+  type?: ReactNode
+  lines?: { what?: ReactNode; how: ReactNode }
   badge?: ReactNode
   badgeTitle?: string
   page?: number
@@ -93,6 +95,7 @@ function ItemCard({
       name={name}
       href={link}
       type={type}
+      {...(lines ? { lines } : {})}
       badge={badge}
       badgeTitle={badgeTitle}
       page={page}
@@ -165,15 +168,17 @@ export function WeaponSlot({
         name={w.name}
         href={gearPath('weapons', w.slug)}
         tier={w.tier}
-        type={
-          <>
-            {slot} ·{' '}
-            <Calc lines={why} total={attack === null ? undefined : signed(attack)}>
-              {attack === null ? several : `${signed(attack)} ${cap(trait ?? '')}`}
-            </Calc>{' '}
-            · {w.range}
-          </>
-        }
+        lines={{
+          what: w.feature && <span title={w.feature.text}>{w.feature.name}</span>,
+          how: (
+            <>
+              <span>{w.range}</span>
+              <Calc lines={why} total={attack === null ? undefined : signed(attack)}>
+                {attack === null ? several : `${signed(attack)} ${cap(trait ?? '')}`}
+              </Calc>
+            </>
+          )
+        }}
         badge={
           <Calc
             end

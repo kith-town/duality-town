@@ -1195,6 +1195,13 @@ table.pick tr.on {
   background: var(--gold);
   color: var(--on-gold);
 }
+.death-moves.is-list {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.35rem 0.6rem;
+  align-items: center;
+  text-align: start;
+}
 .death-moves input {
   width: 3.2rem;
 }
@@ -1442,6 +1449,64 @@ table.pick tr.on {
     var(--head);
   color: #fff;
 }
+/* A header on two lines: name and what it is, then how it hits, its damage and Roll. */
+.pcard.two-line .pcard-head {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    'banner glyph title title fold'
+    'banner glyph how badge act';
+  gap: 0.2rem 0.5rem;
+  padding-block: 0.3rem;
+}
+.two-line .pcard-banner {
+  grid-area: banner;
+  margin-block: -0.3rem;
+}
+.two-line .pcard-glyph {
+  grid-area: glyph;
+}
+.two-line .pcard-title {
+  grid-area: title;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.55rem;
+}
+.two-line .pcard-badge {
+  grid-area: badge;
+}
+.two-line .pcard-roll {
+  grid-area: act;
+}
+.two-line .pcard-fold {
+  grid-area: fold;
+  justify-self: end;
+}
+.pcard-what {
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.pcard-how {
+  grid-area: how;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.beast-tag {
+  display: inline-block;
+  margin-left: 0.25rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: var(--sq);
+  background: color-mix(in srgb, var(--domain-sage) var(--fill-tone), var(--shade));
+  color: var(--on-band);
+  font: 700 0.56rem / 1.3 var(--font-body);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
 /* Shortform: the header alone. */
 .pcard.shut .pcard-head {
   border-radius: 9px;
@@ -1573,6 +1638,8 @@ table.pick tr.on {
   font-weight: 700;
 }
 .pcard-foot .src {
+  margin: 0;
+  text-align: start;
   flex: 1 1 8rem;
   min-width: 0;
   font-size: 0.62rem;
@@ -2740,6 +2807,10 @@ table.pick.armor th:nth-child(4) {
   background: var(--band);
   color: var(--gold);
 }
+.dice-head h2 small {
+  display: block;
+  font: 500 0.75rem / 1.3 var(--font-body);
+}
 .dice-head h2 {
   flex: 1;
   min-width: 0;
@@ -3776,14 +3847,14 @@ dialog.beast-pick {
 .counter-label b {
   color: var(--plum);
 }
-.counter .stepper button {
+:is(.counter, .class-res) .stepper button {
   border-color: var(--frame);
   color: var(--plum);
 }
-.counter .stepper-val {
+:is(.counter, .class-res) .stepper-val {
   color: var(--ink-muted);
 }
-.counter .stepper-val b {
+:is(.counter, .class-res) .stepper-val b {
   color: var(--plum);
 }
 .pcard-body > .counter {
@@ -4529,9 +4600,39 @@ st-stat-row.traits {
   background: none;
   box-shadow: none;
 }
-/* A phone hides the Spellcast badge: the trait's name carries a gold rule instead. */
-.sheet .traits .tstat.spellcast abbr {
-  border-bottom: 2px solid var(--gold);
+/* A phone: three across and two down, each number beside its Roll, over the whole name. */
+@media (max-width: 46rem) {
+  .sheet .traits::part(cells) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.45rem 0.2rem;
+  }
+  .sheet .traits .tstat {
+    align-content: start;
+    grid-template-columns: 1fr auto auto 1fr;
+    grid-template-rows: minmax(2.6rem, auto) auto;
+    grid-template-areas:
+      '. num roll .'
+      'name name name name';
+    gap: 0 0.4rem;
+  }
+  .sheet .traits .tstat-label .full {
+    display: inline;
+  }
+  .sheet .traits .tstat-label abbr {
+    display: none;
+  }
+  .sheet .traits .tstat-label b {
+    flex-wrap: wrap;
+    justify-content: center;
+    font-size: 0.82rem;
+  }
+  .two-line .pcard-glyph {
+    display: none;
+  }
+  /* A phone hides the Spellcast badge: the trait's name carries a gold rule instead. */
+  .sheet .traits .tstat.spellcast .full {
+    border-bottom: 2px solid var(--gold);
+  }
 }
 @media (hover: hover) and (pointer: fine) {
   .sheet .traits .tstat-roll {
@@ -4550,12 +4651,16 @@ st-stat-row.traits {
   align-items: stretch;
   margin-top: 0.55rem;
 }
+/* A small thing sits under the big thing it belongs to: the conditions under health,
+   Gold under the weapons. */
 @media (min-width: 40rem) {
   .top-groups {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: 1fr auto auto;
     grid-template-areas:
-      'health hope'
-      'weapons side';
+      'health weapons'
+      'cond gold'
+      'hope hope';
   }
   .grp-health {
     grid-area: health;
@@ -4566,40 +4671,65 @@ st-stat-row.traits {
   .grp-hope {
     grid-area: hope;
   }
-  .grp-stack {
-    grid-area: side;
+  .vr-cond {
+    grid-area: cond;
+  }
+  .vr-gold {
+    grid-area: gold;
   }
 }
 @media (min-width: 64rem) {
   .top-groups {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
     grid-template-areas:
       'health weapons hope'
-      'side side side';
+      'cond gold hope';
   }
-  .grp-stack {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-  }
-}
-/* A phone: Hope straight after health, then the weapons, the conditions and Gold. */
-@media (max-width: 39.99rem) {
-  .grp-hope {
-    order: -1;
-  }
-  .grp-health {
-    order: -2;
+  .top-groups > .grp-health {
+    align-content: center;
   }
 }
-.grp-stack {
+/* An empty slot in the top is a line of words, not a well; on paper it is one to write in. */
+@media screen {
+  .grp-weapons .equip-slot.is-empty .equip-empty {
+    justify-content: center;
+    min-height: 0;
+    padding: 0.2rem 0.7rem 0;
+    border: 0;
+  }
+}
+.grp-weapons .in-hand:not(.print-only) {
+  display: contents;
+}
+.vr-cond,
+.vr-gold {
   display: grid;
-  gap: 0.95rem 0.5rem;
-  min-width: 0;
+  align-content: center;
+  justify-items: center;
+  gap: 0.35rem;
+  padding-block: 0.8rem 0.5rem;
 }
-.grp-stack > .grp {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+.sheet .vr-cond .conditions {
   justify-content: center;
+}
+.cond-means,
+.beast-note {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  text-align: center;
+}
+.cond-means span {
+  display: block;
+}
+
+/* The damage question takes no room of its own, so opening it moves no mark. */
+.top-groups > .grp-health > .ask-well {
+  height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
 /* Damage and Health, and Hope: their parts stacked and centred, a rule between. */
@@ -4655,6 +4785,46 @@ st-stat-row.traits {
 .grp-weapons .prof-dots i {
   border-color: var(--frame);
 }
+.gold-sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem 1rem;
+  min-height: 26px;
+  padding: 0 0.4rem;
+  border: 0;
+  border-radius: var(--sq);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.gold-sum:hover:enabled {
+  background: var(--paper-sunk);
+}
+.gold-sum:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.gold-sum:disabled .caret {
+  display: none;
+}
+.gold-sum > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.gold-sum b {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+}
+.gold-sum .mark {
+  width: 18px;
+  height: 18px;
+}
 .vr-gold .gold {
   gap: 0.1rem;
 }
@@ -4667,23 +4837,48 @@ st-stat-row.traits {
   width: 16px;
   height: 16px;
 }
+/* What a class counts for itself, in half the line the Hope feature is on. */
+.hope-pair {
+  display: grid;
+  gap: 0.4rem;
+  align-items: start;
+}
+.hope-pair:has(> .class-res) {
+  grid-template-columns: minmax(7.5rem, auto) minmax(0, 1fr);
+}
+.hope-pair > .class-res {
+  display: grid;
+  gap: 0.35rem;
+  align-self: stretch;
+  align-content: start;
+  padding-right: 0.5rem;
+  border-right: 1px solid var(--rule);
+}
+.res-val {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+}
+.res-val b {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+}
+.vr-feature .pr-line {
+  flex-wrap: wrap;
+}
+.vr-feature .pr-text {
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+.vr-feature .pcard-src {
+  text-align: center;
+}
 .pr-line,
 .pr-list li {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-}
-.pr-name {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  font-weight: 700;
-  text-align: start;
-  text-decoration: underline dotted var(--ink-muted);
-  text-underline-offset: 3px;
-  cursor: pointer;
 }
 .pr-text {
   font-size: 0.85rem;
@@ -5013,11 +5208,9 @@ st-sheet.sheet:has(> p.notice[slot='stats'])::part(stats) {
 .dice:focus {
   outline: none;
 }
-/* On a phone every press is a finger: the page tabs and the Hope feature's name are
-   40px tall at least. */
+/* On a phone every press is a finger: the page tabs are 40px tall at least. */
 @media (max-width: 46rem) {
-  .sheet-tabs a,
-  .pr-name {
+  .sheet-tabs a {
     min-height: 2.5rem;
   }
   .sheet-tabs a {

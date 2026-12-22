@@ -24,7 +24,9 @@ import { StatRow } from 'kithtown/ui/react/stat-row'
 import { type ReactNode, useState } from 'react'
 import { Artwork } from './Artwork'
 import { contextOf } from './abilities'
+import { BeastTag } from './Beast'
 import { TRAIT_VERBS } from './Builder'
+import { ClassResource } from './ClassResource'
 import {
   type Character,
   derive,
@@ -198,10 +200,13 @@ export default function Sheet({
           <p className="sheet-lines">
             <span>
               {[d.subclass?.name, d.cls?.name].filter(Boolean).join(' ') || 'No class yet'}
+              {d.multi && `, multiclass ${d.multi.cls.name}`}
               {` · Tier ${d.tier}`}
             </span>
             <span>
-              {[d.ancestryName, d.community?.name, c.pronouns].filter(Boolean).join(' · ')}
+              {[d.ancestryName, d.community?.name, d.transformation?.name, c.pronouns]
+                .filter(Boolean)
+                .join(' · ')}
             </span>
             {table && <span className="sheet-seat">{table.line}</span>}
           </p>
@@ -223,14 +228,14 @@ export default function Sheet({
                 Level up
               </a>
             )}
+            <a className="btn on-plum-ghost" href={href.build(c.id)}>
+              Edit
+            </a>
             <Button native variant="quiet">
               <button type="button" className="btn on-plum-ghost" onClick={() => setResting(true)}>
                 Rest
               </button>
             </Button>
-            <a className="btn on-plum-ghost" href={href.build(c.id)}>
-              Edit
-            </a>
             <Button native variant="quiet">
               <button
                 type="button"
@@ -262,20 +267,27 @@ export default function Sheet({
           <div className="grp grp-defense">
             <h2 className="grp-label">Defense</h2>
             <div className="def vr-evasion">
-              <Calc className="def-num" lines={working(d.evasion)} total={d.evasion?.value}>
+              <Calc
+                className="def-num"
+                lines={['An attack that rolls this or more hits you', ...working(d.evasion)]}
+                total={d.evasion?.value}
+              >
                 {d.evasion?.value ?? '–'}
               </Calc>
-              <span className="def-label">Evasion</span>
+              <span className="def-label">
+                Evasion
+                {d.beast && <BeastTag />}
+              </span>
             </div>
             <div className="vr-cell vr-meter vr-armor">
               <span className="vr-label">
                 Armor
                 <Calc lines={working(d.armorScore)} total={d.armorScore.value}>
-                  <b>{d.armorScore.value}</b>
+                  <b>
+                    <span className="vr-marked">{c.play.armor}/</span>
+                    {d.armorScore.value}
+                  </b>
                 </Calc>
-                <span className="vr-marked">
-                  {c.play.armor}/{d.armorScore.value} marked
-                </span>
               </span>
               {d.armorScore.value ? (
                 <Track
@@ -308,6 +320,9 @@ export default function Sheet({
                         <span className="full">{cap(t)}</span>
                         <abbr title={cap(t)}>{t.slice(0, 3)}</abbr>
                         {spell && <span className="tstat-badge">Spellcast</span>}
+                        {(d.beast?.trait === t || (d.beast && c.play.beastTrait === t)) && (
+                          <BeastTag />
+                        )}
                       </b>
                       <small>{TRAIT_VERBS[t]}</small>
                     </span>
@@ -321,6 +336,7 @@ export default function Sheet({
                           onClick={() =>
                             setAsk({
                               label: spell ? `${cap(t)} or Spellcast` : cap(t),
+                              about: TRAIT_VERBS[t],
                               parts: [{ label: cap(t), value: stat.value }]
                             })
                           }
@@ -336,9 +352,9 @@ export default function Sheet({
           </div>
         </fieldset>
 
-        {/* Under them, three boxes by use: health (the damage thresholds, Hit Points,
-            Stress); the conditions over Gold; Hope with the Hope feature it pays for and
-            the Experiences it buys. Undo and Roll float at the corner. */}
+        {/* Under them, three boxes by use: health with the conditions under it, the weapons
+            with Gold under them, and Hope with what it pays for. Undo and Roll float at the
+            corner. */}
         <fieldset
           slot="stats"
           className="ro-lock"
@@ -349,6 +365,7 @@ export default function Sheet({
             <div className="grp grp-health vitals-row">
               <h2 className="grp-label">Damage and Health</h2>
               <div className="vr-cell vr-hp">
+                <DamageRail c={c} d={d} taken={taken} take={setTaken} />
                 <div className="vr-meter">
                   <span className="vr-label">
                     Hit Points
@@ -366,7 +383,6 @@ export default function Sheet({
                     onChange={hp => play({ hp })}
                   />
                 </div>
-                <DamageRail c={c} d={d} taken={taken} take={setTaken} />
               </div>
               <div className="vr-cell vr-meter vr-stress">
                 <span className="vr-label">
@@ -398,16 +414,17 @@ export default function Sheet({
                 party={party}
               />
             </div>
+            <ConditionsCell desk={desk} />
             <WeaponsBox desk={desk} />
+            <GoldCell desk={desk} />
             <div className="grp grp-hope">
               <h2 className="grp-label">Hope and Experience</h2>
               <HopeCell desk={desk} />
-              <FeatureCell desk={desk} />
+              <div className="hope-pair">
+                <ClassResource desk={desk} />
+                <FeatureCell desk={desk} />
+              </div>
               <ExperienceCell desk={desk} />
-            </div>
-            <div className="grp-stack">
-              <ConditionsCell desk={desk} />
-              <GoldCell desk={desk} />
             </div>
           </div>
         </fieldset>

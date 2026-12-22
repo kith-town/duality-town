@@ -426,7 +426,10 @@ export function DiceTray({
     >
       <header className="dice-head">
         <DieGlyph />
-        <h2>{current.label}</h2>
+        <h2>
+          {current.label}
+          {current.about && <small>{current.about}</small>}
+        </h2>
         <Button native>
           <button type="button" className="dice-close" aria-label="Close the dice" onClick={close}>
             ×

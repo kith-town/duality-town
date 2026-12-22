@@ -233,6 +233,7 @@ export function PlayCard({
   name,
   href: link,
   type,
+  lines,
   badge,
   badgeTitle,
   page,
@@ -257,6 +258,8 @@ export function PlayCard({
   name: ReactNode
   href?: string
   type?: ReactNode
+  /** A header on two lines, for what is attacked with: name and what it is, then how it hits. */
+  lines?: { what?: ReactNode; how: ReactNode }
   badge?: ReactNode
   badgeTitle?: string
   page?: number
@@ -275,7 +278,7 @@ export function PlayCard({
 }) {
   return (
     <article
-      className={`pcard${on ? ' on' : ''}${shut ? ' shut' : ''}${className ? ` ${className}` : ''}`}
+      className={`pcard${on ? ' on' : ''}${shut ? ' shut' : ''}${lines ? ' two-line' : ''}${className ? ` ${className}` : ''}`}
       style={{ '--c': color, '--c2': color2 ?? color } as React.CSSProperties}
     >
       <header className="pcard-head">
@@ -300,8 +303,10 @@ export function PlayCard({
         )}
         <div className="pcard-title">
           <h3>{link ? <a href={link}>{name}</a> : name}</h3>
+          {lines?.what && <span className="pcard-what">{lines.what}</span>}
           {type && <p className="pcard-type">{type}</p>}
         </div>
+        {lines && <span className="pcard-how">{lines.how}</span>}
         {badge && (
           <span className="pcard-badge" title={badgeTitle}>
             {badge}
@@ -326,16 +331,24 @@ export function PlayCard({
         <div className="pcard-body">
           {children}
           {note && <div className="pcard-note">{note}</div>}
-          {page && !foot && <span className="pcard-src">SRD p.{page}</span>}
+          {!foot && <Src page={page} href={link} />}
         </div>
       )}
       {!shut && foot && (
         <footer className="pcard-foot">
-          <span className="src">{page && `SRD p.${page}`}</span>
+          <Src page={page} href={link} />
           {foot}
         </footer>
       )}
     </article>
+  )
+}
+
+/** The SRD page a thing comes from, which opens its own page here. */
+export function Src({ page, href: to }: { page?: number | undefined; href?: string | undefined }) {
+  if (!page) return <span className="src" />
+  return (
+    <span className="src pcard-src">{to ? <a href={to}>SRD p.{page}</a> : `SRD p.${page}`}</span>
   )
 }
 

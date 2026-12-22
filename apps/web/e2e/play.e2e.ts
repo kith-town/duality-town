@@ -21,7 +21,7 @@ test('an Experience opens the tray picked, and its Hope is spent once, by the ro
   page
 }) => {
   await openSheet(page, wizard)
-  await page.getByRole('button', { name: 'Use Archivist: spend a Hope' }).click()
+  await page.getByRole('button', { name: 'Roll with Archivist: spend a Hope' }).click()
   const tray = page.getByRole('region', { name: 'Dice' })
   await expect(tray.getByRole('button', { name: /^Archivist/ })).toHaveAttribute(
     'aria-pressed',

@@ -65,9 +65,9 @@ test('a wide screen shows every column of the Sheet page side by side', async ({
   // Gold, Hope, the Hope feature, the Experiences and the conditions are in the top
   // boxes, above the pages: none of them is in a column.
   const grid = page.locator('.top-groups')
-  for (const part of ['.gold', '.hope-sec', '.vr-feature', '.vr-exp', '.conditions'])
+  for (const part of ['.gold-sum', '.hope-sec', '.vr-feature', '.vr-exp', '.conditions'])
     await expect(grid.locator(part)).toBeVisible()
-  await expect(page.locator('st-sheet-columns .gold')).toHaveCount(0)
+  await expect(page.locator('st-sheet-columns .gold-sum')).toHaveCount(0)
   const top = await box(page, '.top-groups')
   const pages = await box(page, '.sheet-tabs')
   expect(pages.y).toBeGreaterThanOrEqual(top.y + top.height)
