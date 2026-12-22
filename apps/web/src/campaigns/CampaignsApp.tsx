@@ -19,7 +19,7 @@ import { type Campaign, MAX_FEAR, uid } from './campaign'
 import { Dashboard } from './Dashboard'
 import EncounterView from './EncounterView'
 import HomebrewView from './HomebrewView'
-import { GmSync, JoinedTables, JoinView } from './LiveTable'
+import { CampaignStopSign, GmSync, JoinedTables, JoinView } from './LiveTable'
 import { FearTrack, Head } from './parts'
 import { partyTier, resolve } from './party'
 import RulesView from './RulesView'
@@ -70,16 +70,26 @@ export default function CampaignsApp() {
         <RulesView c={c} />
       </>
     )
-  if (route.view === 'homebrew') return <HomebrewView c={c} slug={route.slug} back={route.back} />
+  if (route.view === 'homebrew')
+    return (
+      <>
+        <GmSync c={c} />
+        <HomebrewView c={c} slug={route.slug} back={route.back} />
+      </>
+    )
   const e = c.encounters.find(x => x.id === route.eid)
   if (!e)
     return (
-      <div className="camp-missing">
-        <h1>Encounter not found</h1>
-        <p>
-          <a href={href.campaign(c.id)}>Back to {c.name || 'the campaign'}</a>
-        </p>
-      </div>
+      <>
+        <GmSync c={c} />
+        <div className="camp-missing">
+          <h1>Encounter not found</h1>
+          <p>
+            <a href={href.campaign(c.id)}>Back to {c.name || 'the campaign'}</a>
+          </p>
+          <CampaignStopSign c={c} />
+        </div>
+      </>
     )
   return (
     <>

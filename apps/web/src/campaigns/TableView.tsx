@@ -12,6 +12,7 @@ import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
 import { forTable, stamp, usePlayerSeat } from '../table/seat'
 import { sendTo, type TableState } from '../table/socket'
+import { StopNotice, StopSign } from '../table/stop'
 import { closeTable, useTables } from '../table/tables'
 import { KithPanel } from './KithTable'
 import { PartyCard } from './PartyCard'
@@ -81,7 +82,9 @@ export function TableView({ id }: { id: string }) {
   if (!table)
     return (
       <div className="camp-missing">
+        <StopNotice id={id} />
         <p className="muted">Opening the campaign…</p>
+        <StopSign id={id} />
       </div>
     )
 
@@ -92,122 +95,131 @@ export function TableView({ id }: { id: string }) {
   // top, the character under them, the party in the rail; the page scrolls, never
   // a part of it, and the site's footer follows.
   return (
-    <CampaignLayout className="camp live-table" railLabel="The party">
-      <header slot="head" className="camp-bar">
-        <a className="camp-back" href={href.list} aria-label="All campaigns">
-          ‹
-        </a>
-        <div className="camp-bar-name">
-          <h1 className="camp-name">{table.name || 'Untitled campaign'}</h1>
-          <p className="camp-pitch live-status" role="status">
-            <span className={`live-dot ${live ? 'on' : ''}`} aria-hidden="true" />
-            GM {table.gm.name}
-            {table.gm.online ? '' : ' (away)'}
-            {live ? '' : ' · reconnecting…'}
-          </p>
-        </div>
-        <LeaveButton id={id} />
-      </header>
-
-      <div className="live-scene">
-        <section aria-label="Fear">
-          <Head aside={`${table.fear}/12`}>Fear</Head>
-          <div className="camp-fear">
-            <FearTrack value={table.fear} big />
-          </div>
-        </section>
-        <section aria-label="Countdowns">
-          <Head aside={table.countdowns.length || undefined}>Countdowns</Head>
-          {table.countdowns.length ? (
-            <div className="countdowns">
-              {table.countdowns.map(cd => (
-                <div
-                  key={cd.id}
-                  className={`countdown k-${cd.kind}${cd.value === 0 ? ' done' : ''}`}
-                >
-                  <div className="cd-top">
-                    <span className="cd-num">{cd.value}</span>
-                    <span className="cd-name">
-                      <b>{cd.name}</b>
-                      <small>
-                        {cd.value} of {cd.start} left
-                      </small>
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="camp-empty static">No countdowns running.</p>
-          )}
-        </section>
-      </div>
-
-      <section className="live-mine" aria-label="Your character">
-        {kithCampaign !== undefined && <KithPanel key={kithCampaign} id={id} />}
-        <Head>Your character</Head>
-        <select
-          className="party-link"
-          value={assigned?.id ?? ''}
-          aria-label="Assign one of your characters to this campaign"
-          disabled={!live}
-          onChange={e => assign(e.target.value)}
-        >
-          <option value="">
-            {characters.length ? 'Assign a character…' : 'No characters yet'}
-          </option>
-          {assigned && !mine && (
-            <option value={assigned.id}>{assigned.name || 'Unnamed'} (on another device)</option>
-          )}
-          {characters.map(x => (
-            <option key={x.id} value={x.id}>
-              {x.name || 'Unnamed'}
-            </option>
-          ))}
-        </select>
-        {assigned && (
-          <Suggestions tableId={id} waiting={table.suggestions} assigned={upgrade(assigned)} />
-        )}
-        {mine ? (
-          <PartyCard c={mine} editable />
-        ) : assigned ? (
-          <>
-            <PartyCard c={upgrade(assigned)} />
-            <p className="live-line">
-              This character was made on another device. Open the <a href="/build/">Build</a> there
-              once while signed in, and it can be marked here.
+    <>
+      <StopNotice id={id} />
+      <CampaignLayout className="camp live-table" railLabel="The party">
+        <header slot="head" className="camp-bar">
+          <a className="camp-back" href={href.list} aria-label="All campaigns">
+            ‹
+          </a>
+          <div className="camp-bar-name">
+            <h1 className="camp-name">{table.name || 'Untitled campaign'}</h1>
+            <p className="camp-pitch live-status" role="status">
+              <span className={`live-dot ${live ? 'on' : ''}`} aria-hidden="true" />
+              GM {table.gm.name}
+              {table.gm.online ? '' : ' (away)'}
+              {live ? '' : ' · reconnecting…'}
             </p>
-          </>
-        ) : (
-          <p className="camp-empty static">
-            Assign one of your characters to this campaign: the GM and the party see it, and what
-            you mark here is saved to its sheet. Characters come from the{' '}
-            <a href="/build/">Build</a>.
-          </p>
-        )}
-      </section>
+          </div>
+          <StopSign id={id} />
+          <LeaveButton id={id} />
+        </header>
 
-      <RollFeed table={table} />
-
-      <section slot="rail" className="live-party" aria-label="The party">
-        <Head aside={others.length || undefined}>The party</Head>
-        {others.length === 0 && <p className="camp-empty static">Nobody else has joined yet.</p>}
-        {others.map(s => {
-          const ch = chars.get(s.accountId)
-          return ch ? (
-            <PartyCard key={s.accountId} c={ch} player={s} sheet={href.tablePc(id, s.accountId)} />
-          ) : (
-            <div key={s.accountId} className="pc-row">
-              <span className={`live-dot ${s.online ? 'on' : ''}`} aria-hidden="true" />
-              <span className="pc-name">
-                <b>{s.name}</b>
-                <small>Choosing a character</small>
-              </span>
+        <div className="live-scene">
+          <section aria-label="Fear">
+            <Head aside={`${table.fear}/12`}>Fear</Head>
+            <div className="camp-fear">
+              <FearTrack value={table.fear} big />
             </div>
-          )
-        })}
-      </section>
-    </CampaignLayout>
+          </section>
+          <section aria-label="Countdowns">
+            <Head aside={table.countdowns.length || undefined}>Countdowns</Head>
+            {table.countdowns.length ? (
+              <div className="countdowns">
+                {table.countdowns.map(cd => (
+                  <div
+                    key={cd.id}
+                    className={`countdown k-${cd.kind}${cd.value === 0 ? ' done' : ''}`}
+                  >
+                    <div className="cd-top">
+                      <span className="cd-num">{cd.value}</span>
+                      <span className="cd-name">
+                        <b>{cd.name}</b>
+                        <small>
+                          {cd.value} of {cd.start} left
+                        </small>
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="camp-empty static">No countdowns running.</p>
+            )}
+          </section>
+        </div>
+
+        <section className="live-mine" aria-label="Your character">
+          {kithCampaign !== undefined && <KithPanel key={kithCampaign} id={id} />}
+          <Head>Your character</Head>
+          <select
+            className="party-link"
+            value={assigned?.id ?? ''}
+            aria-label="Assign one of your characters to this campaign"
+            disabled={!live}
+            onChange={e => assign(e.target.value)}
+          >
+            <option value="">
+              {characters.length ? 'Assign a character…' : 'No characters yet'}
+            </option>
+            {assigned && !mine && (
+              <option value={assigned.id}>{assigned.name || 'Unnamed'} (on another device)</option>
+            )}
+            {characters.map(x => (
+              <option key={x.id} value={x.id}>
+                {x.name || 'Unnamed'}
+              </option>
+            ))}
+          </select>
+          {assigned && (
+            <Suggestions tableId={id} waiting={table.suggestions} assigned={upgrade(assigned)} />
+          )}
+          {mine ? (
+            <PartyCard c={mine} editable />
+          ) : assigned ? (
+            <>
+              <PartyCard c={upgrade(assigned)} />
+              <p className="live-line">
+                This character was made on another device. Open the <a href="/build/">Build</a>{' '}
+                there once while signed in, and it can be marked here.
+              </p>
+            </>
+          ) : (
+            <p className="camp-empty static">
+              Assign one of your characters to this campaign: the GM and the party see it, and what
+              you mark here is saved to its sheet. Characters come from the{' '}
+              <a href="/build/">Build</a>.
+            </p>
+          )}
+        </section>
+
+        <RollFeed table={table} />
+
+        <section slot="rail" className="live-party" aria-label="The party">
+          <Head aside={others.length || undefined}>The party</Head>
+          {others.length === 0 && <p className="camp-empty static">Nobody else has joined yet.</p>}
+          {others.map(s => {
+            const ch = chars.get(s.accountId)
+            return ch ? (
+              <PartyCard
+                key={s.accountId}
+                c={ch}
+                player={s}
+                sheet={href.tablePc(id, s.accountId)}
+              />
+            ) : (
+              <div key={s.accountId} className="pc-row">
+                <span className={`live-dot ${s.online ? 'on' : ''}`} aria-hidden="true" />
+                <span className="pc-name">
+                  <b>{s.name}</b>
+                  <small>Choosing a character</small>
+                </span>
+              </div>
+            )
+          })}
+        </section>
+      </CampaignLayout>
+    </>
   )
 }
 

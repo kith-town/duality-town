@@ -14,7 +14,6 @@ import { DurableObject } from 'cloudflare:workers'
 import {
   acceptSocket,
   closeQuietly,
-  dumpRoom,
   PING,
   PONG,
   type RoomDump,
@@ -25,6 +24,7 @@ import {
 import { CLOSED, readClientMessage, TABLE_PROTOCOL } from '../../table/protocol'
 import { d1Sql } from '../db'
 import { type MomentsEnv, postMoments } from './moments'
+import type { StopAnswered, StopRaised, StopTold } from './pause'
 import { type Person, TableLogic, type TableRoomApi } from './room'
 
 type Socket = WebSocket
@@ -75,9 +75,8 @@ export class TableRoom extends DurableObject implements TableRoomApi {
     if (this.logic.addFear(change)) this.broadcast()
   }
 
-  /** The room's whole storage, for the nightly backup (`./backup.ts`). */
   dump(): RoomDump {
-    return dumpRoom(storageSql(this.ctx.storage))
+    return this.logic.dump(Date.now())
   }
 
   characterOf(accountId: string): string | null {
@@ -88,6 +87,23 @@ export class TableRoom extends DurableObject implements TableRoomApi {
     this.logic.unseat(accountId)
     this.hub.close(CLOSED.removed, 'Removed', accountId)
     this.broadcast()
+  }
+
+  /** The stop sign pressed (`../stop.ts`): every open screen shows it at once. */
+  stop(player: Person): StopRaised {
+    const raised = this.logic.stop(player, Date.now())
+    if (raised.at !== null) this.broadcast()
+    return raised
+  }
+
+  stopTold(told: StopTold): StopAnswered {
+    return this.logic.stopTold(told, Date.now())
+  }
+
+  liftStop(accountId: string, at: number): boolean {
+    const lifted = this.logic.liftStop(accountId, at, Date.now())
+    if (lifted) this.broadcast()
+    return lifted
   }
 
   /** The GM closed the table: every socket is told, and the room keeps nothing. */

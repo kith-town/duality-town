@@ -8,8 +8,8 @@
  * keeps that schedule; this table keeps its own seats and plays on without it,
  * so nothing shows while Kith.town is unread or unreachable.
  *
- * Kith also runs the table's stop sign (`StopSign`), for every site alike, and
- * keeps its recaps: the last few played sessions show with what was written.
+ * Kith.town also keeps its recaps: the last few played sessions show with what
+ * was written. The stop sign needs none of this (`table/stop.tsx`).
  * Kith's times are unix seconds.
  */
 
@@ -21,7 +21,6 @@ import {
 } from 'kithtown/kith/ui/react/campaign-card'
 import { ManagedBy } from 'kithtown/kith/ui/react/managed-by'
 import { Button } from 'kithtown/ui/react/button'
-import { Confirm } from 'kithtown/ui/react/confirm'
 import { useCallback, useEffect, useState } from 'react'
 import type { TableInfo } from '../table/tables'
 
@@ -37,7 +36,7 @@ const SETUP_SETTLES_MS = 5_000
  * The table's Kith.town side: the Kith table; `off`, its GM took it off Kith.town
  * (as the page allowed before); `hidden`, its GM hid the section (still run there).
  */
-type Side = { table: ManagedTable | null; off?: true; hidden?: true; stop?: true }
+type Side = { table: ManagedTable | null; off?: true; hidden?: true }
 
 async function kithSide(id: string, path: string, init: RequestInit = {}): Promise<Side> {
   const res = await fetch(`/api/tables/${id}/kith/${path}`, {
@@ -50,7 +49,6 @@ async function kithSide(id: string, path: string, init: RequestInit = {}): Promi
     table?: ManagedTable | null
     off?: boolean
     hidden?: boolean
-    stop?: boolean
     errorMessage?: string
   }
   if (!res.ok)
@@ -58,8 +56,7 @@ async function kithSide(id: string, path: string, init: RequestInit = {}): Promi
   return {
     table: said.table ?? null,
     ...(said.off === true ? { off: true as const } : {}),
-    ...(said.hidden === true ? { hidden: true as const } : {}),
-    ...(said.stop === true ? { stop: true as const } : {})
+    ...(said.hidden === true ? { hidden: true as const } : {})
   }
 }
 
@@ -90,35 +87,7 @@ function useKith(id: string) {
 export function KithPanel({ id }: { id: string }) {
   const [side, setSide] = useKith(id)
   if (!side || !('table' in side)) return null
-  // Hidden by the GM: the section goes, the stop sign stays for whoever Kith counts at the table.
-  if (side.hidden) return side.stop ? <HiddenStopSign id={id} /> : null
   return side.table ? <KithCard id={id} table={side.table} onSide={setSide} /> : null
-}
-
-/**
- * The stop sign on its own, for a campaign dashboard's tabs away from its home
- * (where the Kith.town section carries it): whoever Kith.town counts at live
- * table `id` can press it from any tab. Nothing until Kith.town is read.
- */
-export function KithStopSign({ id, name }: { id: string; name: string }) {
-  const [side] = useKith(id)
-  if (!side || !('table' in side)) return null
-  const at = side.hidden ? side.stop : side.table && (side.table.member || side.table.runs)
-  if (!at) return null
-  return (
-    <div className="live-kith">
-      <StopSign id={id} name={name} />
-    </div>
-  )
-}
-
-/** The stop sign alone, where the GM hid the Kith.town section: a safety tool stays. */
-function HiddenStopSign({ id }: { id: string }) {
-  return (
-    <div className="live-kith">
-      <StopSign id={id} name={null} />
-    </div>
-  )
 }
 
 function KithCard({
@@ -167,72 +136,10 @@ function KithCard({
     <section className="live-kith-card" aria-label="Kith.town">
       <CampaignCard variant="member" campaign={memberCampaign(table)} onStAnswer={onStAnswer} />
       {error && <p className="live-error">{error}</p>}
-      {(table.member || table.runs) && <StopSign id={id} name={table.name} />}
       <ManagedBy target="_blank" href={table.url}>
         Powered by Kith.town
       </ManagedBy>
     </section>
-  )
-}
-
-/**
- * The stop sign, pressed on Kith: anybody at the table, any time, no reason
- * asked. Kith posts the alert in the table's Discord without your name and
- * tells whoever runs the campaign it was you. It asks once, so a stray tap sends
- * nothing.
- */
-function StopSign({ id, name }: { id: string; name: string | null }) {
-  const [asking, setAsking] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const [said, setSaid] = useState<{ ok: boolean; text: string } | null>(null)
-  const press = async () => {
-    setAsking(false)
-    setBusy(true)
-    setSaid(null)
-    try {
-      const res = await fetch(`/api/tables/${id}/kith/stop/`, {
-        method: 'POST',
-        credentials: 'same-origin',
-        cache: 'no-store'
-      })
-      const body = (await res.json().catch(() => ({}))) as {
-        stop?: { posted: boolean; unconfirmed: boolean }
-        errorMessage?: string
-      }
-      if (!res.ok || !body.stop)
-        throw new Error(body.errorMessage ?? 'Kith.town couldn’t be reached')
-      setSaid({
-        ok: true,
-        text:
-          body.stop.posted || body.stop.unconfirmed
-            ? 'Sent. The table has been told, without your name. Take whatever time you need.'
-            : 'Sent. Kith.town will keep trying Discord, so please tell the table yourself too.'
-      })
-    } catch (e) {
-      setSaid({ ok: false, text: (e as Error).message })
-    } finally {
-      setBusy(false)
-    }
-  }
-  return (
-    <span slot="actions" style={{ display: 'contents' }}>
-      <Button native size="sm" variant="danger">
-        <button type="button" className="mini" disabled={busy} onClick={() => setAsking(true)}>
-          Stop sign
-        </button>
-      </Button>
-      {said && <span className={said.ok ? undefined : 'live-error'}>{said.text}</span>}
-      <Confirm
-        open={asking}
-        heading="Press the stop sign?"
-        message={`Kith.town posts an alert in ${name === null ? 'the table' : name}’s Discord without your name, and tells whoever runs the campaign it was you. You don’t have to say why.`}
-        confirmLabel="Yes, send it"
-        cancelLabel="Not now"
-        danger
-        onStConfirm={() => void press()}
-        onStCancel={() => setAsking(false)}
-      />
-    </span>
   )
 }
 
@@ -297,7 +204,6 @@ export function KithLink({ info }: { info: TableInfo }) {
             You hid the Kith.town section, for everyone in this campaign. Kith.town still keeps its
             schedule and recaps, and the stop sign stays.
           </p>
-          {read.stop && <StopSign id={info.id} name={info.name} />}
           {toggle(false)}
         </>
       ) : (

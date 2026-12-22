@@ -14,6 +14,7 @@
  *   - `POST /api/tables/<id>/invite/` → the GM makes a new invite; the old one stops working.
  *   - `DELETE /api/tables/<id>/` → the GM closes the table, or a player leaves it.
  *   - `DELETE /api/tables/<id>/seats/<accountId>/` → the GM removes a player.
+ *   - `/api/tables/<id>/stop/` → the stop sign (`./stop.ts`).
  *   - `/api/tables/<id>/kith/…` → the Kith table it is linked to (`./kith.ts`).
  *   - `GET /api/tables/<id>/socket/` (WebSocket) → the room, for the GM or a seated
  *     player; served by the Worker ahead of Astro (`src/worker.ts`).
@@ -21,12 +22,14 @@
  * Everything else needs sign-in: a table is people, and people are accounts.
  */
 
+import type { RelayBinding } from 'kithtown/bot/relay'
 import type { KithBinding } from 'kithtown/client'
 import { toRoom } from 'kithtown/kith/worker/rooms'
 import { MAX_NAME, readClientMessage } from '../table/protocol'
 import { type Identity, json, sameOrigin } from './auth/index'
 import type { Sql } from './db'
 import { handleKith, seatOnKith, setUpOnKith } from './kith'
+import { handleStop } from './stop'
 import type { TableRoomApi } from './table/room'
 
 export const TABLES_PATH = '/api/tables'
@@ -105,7 +108,9 @@ export async function handleTables(
   now = Date.now(),
   kith?: KithBinding,
   /** The request's `waitUntil`: work that outlives the answer (a Kith seat). */
-  waitUntil?: (work: Promise<unknown>) => void
+  waitUntil?: (work: Promise<unknown>) => void,
+  /** The site's own bot, for a stop sign Kith.town did not post. */
+  bot?: RelayBinding
 ): Promise<Response | null> {
   const url = new URL(request.url)
   const path = url.pathname.replace(/(.)\/$/, '$1')
@@ -158,7 +163,9 @@ export async function handleTables(
     await sql.run('update live_tables set invite = ? where id = ?', invite, id)
     return json(info({ ...row, invite }, me.accountId))
   }
-  if (sub === 'kith' && rest.length === 0) {
+  // `/kith/stop/` is where a page from before this answer still open presses it.
+  const stop = accountId === undefined ? sub === 'stop' : sub === 'kith' && accountId === 'stop'
+  if ((sub === 'kith' || stop) && rest.length === 0) {
     const seated =
       !isGm &&
       (await sql.first<{ n: number }>(
@@ -166,6 +173,20 @@ export async function handleTables(
         id,
         me.accountId
       )) !== null
+    // A room set up in the shared database alone opens first, so it knows who presses.
+    if (stop)
+      return handleStop(
+        request,
+        sql,
+        me,
+        row,
+        rooms(id),
+        { isGm, seated },
+        kith,
+        bot,
+        waitUntil,
+        () => wake(sql, id, rooms)
+      )
     return handleKith(request, sql, me, row, accountId, { isGm, seated }, kith)
   }
   if (sub === 'seats' && accountId !== undefined && method === 'DELETE') {

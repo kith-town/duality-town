@@ -17,6 +17,8 @@ import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
 import type { SyncStatus } from '../lib/sync'
 import { SeatSync } from '../table/seat'
+import { useTable } from '../table/socket'
+import { StopNotice, StopSign, useMyTable } from '../table/stop'
 import Builder, { type ExampleGroup, type SrdNotes } from './Builder'
 import { exportCharacters, importCharacters } from './backup'
 import { type Character, derive, REQUIRED_STEPS, stepsDone } from './character'
@@ -37,7 +39,7 @@ import {
   useRoute
 } from './store'
 import { characterSync, useSyncStatus } from './sync'
-import { useParty } from './useParty'
+import { useParty, useSeatedAt } from './useParty'
 
 export default function BuilderApp({
   examples,
@@ -68,19 +70,32 @@ export default function BuilderApp({
     )
   // Levelling up needs a finished level 1 character: send an unfinished one to its builder.
   if (route.view === 'level' && stepsDone(c) < REQUIRED_STEPS.length)
-    return <Builder c={c} step={undefined} examples={examples} notes={notes} />
+    return (
+      <>
+        <Paused c={c} />
+        <Builder c={c} step={undefined} examples={examples} notes={notes} />
+      </>
+    )
   const notice = <SaveNotice sync={sync} what="character" />
   if (route.view === 'level')
     return (
       <>
         {notice}
+        <Paused c={c} />
         <LevelUp key={`${c.id}-${c.levels.length}`} c={c} />
       </>
     )
-  if (route.view === 'cards') return <PrintCards c={c} />
+  if (route.view === 'cards')
+    return (
+      <>
+        <Paused c={c} />
+        <PrintCards c={c} />
+      </>
+    )
   return route.view === 'build' ? (
     <>
       {notice}
+      <Paused c={c} />
       <Builder c={c} step={route.step} examples={examples} notes={notes} />
     </>
   ) : (
@@ -92,16 +107,37 @@ export default function BuilderApp({
   )
 }
 
+/** The tables `c` is at: those that hold its seat, and until it answers, the one it was stamped with. */
+function useTablesOf(c: Character): string[] {
+  const seated = useSeatedAt(c.id).map(t => t.id)
+  const stamped = useMyTable(c.campaign?.table)
+  const { table } = useTable(stamped)
+  return stamped && !seated.includes(stamped) && (!table || seated.length === 0)
+    ? [stamped, ...seated]
+    : seated
+}
+
+/** The pause, on every page of a character who is at a table: play may stop while they edit. */
+function Paused({ c }: { c: Character }) {
+  const tables = useTablesOf(c)
+  return tables.map(id => <StopNotice key={id} id={id} named={tables.length > 1} />)
+}
+
 /** The player's own sheet, with the party of the campaign it is assigned to. */
 function OwnSheet({ c, page }: { c: Character; page: SheetPage }) {
   const at = useParty(c.id)
+  const tables = useTablesOf(c)
   return (
-    <Sheet
-      c={c}
-      party={at?.party ?? null}
-      page={page}
-      notice={at && <Suggestions tableId={at.id} waiting={at.table.suggestions} assigned={c} />}
-    />
+    <>
+      <Paused c={c} />
+      <Sheet
+        c={c}
+        party={at?.party ?? null}
+        page={page}
+        notice={at && <Suggestions tableId={at.id} waiting={at.table.suggestions} assigned={c} />}
+        stopSign={tables.map(id => <StopSign key={id} id={id} named={tables.length > 1} />)}
+      />
+    </>
   )
 }
 

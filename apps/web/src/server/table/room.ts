@@ -12,7 +12,7 @@
  * and enforces roles itself.
  */
 
-import type { RoomSql } from 'kithtown/kith/worker/rooms'
+import { dumpRoom, type RoomDump, type RoomSql } from 'kithtown/kith/worker/rooms'
 import type { Countdown } from '../../campaigns/encounter'
 import { emptyRules, type Rules } from '../../campaigns/rulesets'
 import {
@@ -23,10 +23,12 @@ import {
   type Role,
   type RollSaid,
   type Seat,
+  type StopNow,
   type Suggestion,
   type TableRoll,
   type TableSnapshot
 } from '../../table/protocol'
+import type { StopAnswered, StopRaised, StopTold } from './pause'
 
 /** The Durable Object's SQLite (the kit's `storageSql`), or `bun:sqlite` in a test. */
 export type { RoomSql }
@@ -73,8 +75,17 @@ export type TableRoomApi = {
   addFear(change: number): void
   characterOf(accountId: string): string | null
   ensure(init: Parameters<TableLogic['open']>[0], players: Person[]): void
+  stop(player: Person): StopRaised
+  stopTold(told: StopTold): StopAnswered
+  liftStop(accountId: string, at: number): boolean
   close(): Promise<void>
 }
+
+/** How long Kith.town takes one person's presses for the same one (two minutes), and a little over. */
+const KITH_SAME_PRESS_MS = 130_000
+
+/** The least time between two stop sign posts by the site's own bot to one table's channel. */
+const STOP_POST_EVERY_MS = 60_000
 
 type Meta = {
   id: string
@@ -89,7 +100,29 @@ type Meta = {
   sessionAt: number
   /** The highest `triggered` posted to Discord per countdown id (`takeMoments`), so none posts twice. */
   posted: Record<string, number>
+  /**
+   * The stop sign while it is up, and who pressed it (only the GM is ever
+   * told). `shared` once it has been more than one person's, whoever has left since.
+   */
+  stop: { at: number; by: Person[]; shared: boolean } | null
+  /** The site's own bot's last stop sign post: when, and whether it went up, and for which pause (its `at`). */
+  stopPost: { at: number; up: boolean; pause: number } | null
+  /** The last pause this table's Discord was told of, or may have been by Kith.town. */
+  stopHeard: { pause: number; how: 'sent' | 'unsure' }
+  /** The presses Kith.town took lately, or may have (no `id`): never whose. */
+  stopKithIds: {
+    id: string | null
+    at: number
+    pause: number
+    /** Whether `pause` is only taken from a press before it that was cut off. */
+    guess?: boolean
+  }[]
+  /** When the last pause to be lifted went up. */
+  stopOver: number
 }
+
+const onlyBy = (stop: NonNullable<Meta['stop']>, accountId: string): boolean =>
+  !stop.shared && stop.by[0]?.accountId === accountId
 
 /** What `apply` did with a message: changed the table, had nothing to change, or refused it. */
 export type Applied = 'changed' | 'ignored' | 'refused'
@@ -196,6 +229,27 @@ export class TableLogic {
     this.sql.exec('delete from seats where account_id = ?', accountId)
     this.sql.exec('delete from suggestions where account_id = ?', accountId)
     this.sql.exec('delete from answers where account_id = ?', accountId)
+    // The pause they called for stays up; who called for it goes with them.
+    const stop = this.get('stop')
+    if (stop?.by.some(p => p.accountId === accountId))
+      this.set('stop', {
+        at: stop.at,
+        by: stop.by.filter(p => p.accountId !== accountId),
+        shared: true
+      })
+  }
+
+  /**
+   * The room's whole storage, for the nightly backup (`./backup.ts`), but for
+   * the stop sign: who pressed it is kept only while it is up. What is left of
+   * older presses goes with it.
+   */
+  dump(now: number): RoomDump {
+    if (this.get('stopKithIds')) this.set('stopKithIds', this.kithPresses(now))
+    const all = dumpRoom(this.sql)
+    const { meta = [] } = all.tables
+    const kept = meta.filter(row => row.key !== 'stop' && row.key !== 'stopKithIds')
+    return { ...all, tables: { ...all.tables, meta: kept } }
   }
 
   /** The GM closed the table: nothing is kept. */
@@ -351,6 +405,95 @@ export class TableLogic {
   }
 
   /**
+   * Anyone at the table presses the stop sign: up for everyone until whoever
+   * pressed it, or the GM, takes it down. Pressed by a second person while up,
+   * it is theirs too, and the GM's to take down.
+   */
+  stop(player: Person, now: number): StopRaised {
+    if (!this.isOpen()) return { at: null, post: 'go' }
+    // Their seat is `../stop.ts`'s to check: a room that missed them joining still stops.
+    const up = this.get('stop')
+    // Each pause has a time of its own, later than the last one's.
+    const at = up?.at ?? Math.max(now, (this.get('stopOver') ?? 0) + 1)
+    const others = (up?.by ?? []).filter(p => p.accountId !== player.accountId)
+    const shared = up?.shared === true || others.length > 0
+    this.set('stop', { at, by: [...others, player], shared })
+    const heard = this.get('stopHeard')
+    if (heard?.pause === at) return { at, post: heard.how }
+    const last = this.get('stopPost')
+    const turn = !last || now - last.at >= STOP_POST_EVERY_MS
+    if (turn) this.set('stopPost', { at: now, up: false, pause: at })
+    const before = last?.pause === at ? (last.up ? 'sent' : 'unsure') : 'wait'
+    return { at, post: turn ? 'go' : before }
+  }
+
+  /**
+   * Where a press went; a turn the bot surely didn't use is free again. Says
+   * whether Kith.town's answer was for this pause, or one before it: then it
+   * told nobody of this one.
+   */
+  stopTold({ pause, kith, byBot, byKith }: StopTold, now: number): StopAnswered {
+    // Closed while it was being told: nothing is kept of it.
+    if (!this.isOpen()) return 'this'
+    let answered: StopAnswered = 'this'
+    if (kith) {
+      const known = this.kithPresses(now)
+      const same = known.find(x => x.id !== null && x.id === kith.id)
+      // Kith.town never answered about that one, so this answer may be its.
+      const cutOff = known.find(x => x.id === null && x.pause !== pause)
+      const of = kith.id === null ? pause : ((same ?? cutOff)?.pause ?? pause)
+      const guess = same ? same.guess === true : cutOff !== undefined
+      if (of !== pause) answered = guess ? 'unsure' : 'earlier'
+      if (!same) this.set('stopKithIds', [...known, { id: kith.id, at: now, pause: of, guess }])
+    }
+    // An answer can come in late, after another pause went up: that one's own word stands.
+    const last = this.get('stopPost')
+    if (last?.pause === pause) {
+      if (byBot === 'no') this.set('stopPost', null)
+      else if (byBot === 'sent') this.set('stopPost', { ...last, up: true })
+    }
+    const how = byBot === 'sent' ? byBot : byKith
+    const heard = this.get('stopHeard')
+    const newer = !heard || heard.pause < pause || (heard.pause === pause && heard.how !== 'sent')
+    if (how && newer) this.set('stopHeard', { pause, how })
+    return answered
+  }
+
+  /** Kith.town's presses it would still answer a new one with. */
+  private kithPresses(now: number): Meta['stopKithIds'] {
+    return (this.get('stopKithIds') ?? []).filter(x => now - x.at < KITH_SAME_PRESS_MS)
+  }
+
+  /**
+   * The stop sign taken down, by the one person who pressed it or the GM; false
+   * for anyone else. Only the pause they saw (`at`): a newer one stays up.
+   */
+  liftStop(accountId: string, at: number, now: number): boolean {
+    const role = this.roleOf(accountId)
+    const stop = this.get('stop')
+    if (role === null) return false
+    if (!stop || stop.at !== at) return true
+    if (role !== 'gm' && !onlyBy(stop, accountId)) return false
+    this.set('stop', null)
+    this.set('stopOver', stop.at)
+    this.set('stopKithIds', this.kithPresses(now))
+    return true
+  }
+
+  /** The stop sign as `you` see it: who pressed it is the GM's alone to know. */
+  private stopFor(you: string, role: Role): StopNow | null {
+    const stop = this.get('stop')
+    if (!stop) return null
+    const others = stop.by.filter(p => p.accountId !== you).map(p => p.name)
+    return {
+      at: stop.at,
+      mine: others.length < stop.by.length,
+      mayLift: role === 'gm' || onlyBy(stop, you),
+      ...(role === 'gm' && others.length > 0 ? { by: others.join(' and ') } : {})
+    }
+  }
+
+  /**
    * What a GM's message marks for the campaign's Discord channel
    * (`./moments.ts`), taken before it is applied: a session started, a
    * countdown triggered. Plain words, one line each; nothing for anything else
@@ -433,6 +576,8 @@ export class TableLogic {
       rolls,
       ...(role === 'gm' ? { answers: this.answers() } : {}),
       session: this.get('session') ?? 0,
+      stop: this.stopFor(you, role),
+      stopOver: this.get('stopOver') ?? 0,
       you: { accountId: you, role }
     }
   }

@@ -103,6 +103,32 @@ export const MAX_ROLLS = 30
 /** What a player did with a suggestion, for the GM to read. */
 export type Answer = { id: string; to: string; at: number; applied: boolean }
 
+/**
+ * The stop sign while it is up, as one socket sees it. The table never learns
+ * who pressed it; only the GM's own screen is given the name (`by`).
+ */
+export type StopNow = {
+  at: number
+  /** Whether this account pressed it. */
+  mine: boolean
+  /** Whether this account may take it down: the GM, or whoever alone pressed it. */
+  mayLift: boolean
+  /** Who pressed it, for the GM alone, the GM left out. */
+  by?: string
+}
+
+/** What a press of the stop sign came to (`POST /api/tables/<id>/stop/`). */
+export type StopPressed = {
+  /** The table's open screens show it, since then (`StopNow.at`); `null` if they don't. */
+  at: number | null
+  /** Its Discord has the alert. */
+  posted: boolean
+  /** Discord never said whether the alert went up. */
+  unconfirmed: boolean
+  /** Not there yet: Kith.town keeps trying, for half an hour. */
+  trying: boolean
+}
+
 /** The room as every socket sees it. */
 export type TableSnapshot = {
   type: 'table'
@@ -126,6 +152,10 @@ export type TableSnapshot = {
    * rise starts a new session itself (`builder/sessions.ts`).
    */
   session: number
+  /** The stop sign, while it is up. A room not yet restarted sends none. */
+  stop?: StopNow | null
+  /** The last pause to be over, by when it went up (`StopNow.at`); 0 for none. */
+  stopOver?: number
   /** The account this socket belongs to, and its role. */
   you: { accountId: string; role: Role }
 }

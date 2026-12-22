@@ -336,6 +336,9 @@ st-campaign.camp-dash::part(tabs) {
   gap: 0.35rem;
   min-width: 0;
 }
+.camp-rail > st-button {
+  justify-self: start;
+}
 .camp-cols.two {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }

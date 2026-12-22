@@ -12,8 +12,13 @@ describe('the moments post', () => {
     expect(Object.keys(post ?? {}).sort()).toEqual(['components', 'flags'])
   })
 
-  test('posts nothing else: no stop sign or alert design', () => {
-    expect(design.stop).toBeUndefined()
+  test('the stop sign says the game is paused, never who paused it', () => {
+    const post = design.stop?.({ channelId: '1' })
+    expect(JSON.stringify(post?.components)).toContain('Stop sign: the game is paused')
+    expect(Object.keys(post ?? {}).sort()).toEqual(['components', 'flags'])
+  })
+
+  test('posts nothing else: no alert design', () => {
     expect(design.alert).toBeUndefined()
   })
 })

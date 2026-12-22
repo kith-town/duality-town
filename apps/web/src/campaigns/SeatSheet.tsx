@@ -24,6 +24,7 @@ import {
   type TableSnapshot
 } from '../table/protocol'
 import { sendTo, useTable } from '../table/socket'
+import { StopNotice, StopSign } from '../table/stop'
 import type { Campaign } from './campaign'
 import { GmSync, seatCharacters, useCampaignTable } from './LiveTable'
 import { Suggestions, SuggestionText } from './SeatSuggestions'
@@ -61,6 +62,7 @@ export function GmSeatSheet({
         <Missing
           back={back}
           text={info ? 'Opening the campaign…' : 'This campaign has no players.'}
+          table={info?.id}
         />
       )}
     </>
@@ -95,25 +97,45 @@ export function TableSeatSheet({
     )
   if (status === 'ended' || status === 'refused')
     return <Missing back={href.list} text="You are not in this campaign." />
-  if (!table) return <Missing back={back} text="Opening the campaign…" />
   return (
-    <SeatSheet
-      tableId={id}
-      table={table}
-      account={account}
-      back={back}
-      pc={a => href.tablePc(id, a)}
-      page={page}
-    />
+    <>
+      <StopNotice id={id} />
+      {table ? (
+        <SeatSheet
+          tableId={id}
+          table={table}
+          account={account}
+          back={back}
+          pc={a => href.tablePc(id, a)}
+          page={page}
+        />
+      ) : (
+        <Missing
+          back={back}
+          text="Opening the campaign…"
+          table={session.status === 'signedIn' ? id : undefined}
+        />
+      )}
+    </>
   )
 }
 
-function Missing({ back, text }: { back: string; text: string }) {
+/** No sheet to show; `table`, where they are at one, keeps its stop sign. */
+function Missing({
+  back,
+  text,
+  table
+}: {
+  back: string
+  text: string
+  table?: string | undefined
+}) {
   return (
     <div className="camp-missing">
       <p className="muted">
         {text} <a href={back}>Back</a>
       </p>
+      {table && <StopSign id={table} />}
     </div>
   )
 }
@@ -140,7 +162,8 @@ function SeatSheet({
   const gm = table.you.role === 'gm'
   const own = table.you.accountId === account
   const waiting = table.suggestions.filter(s => s.to === account)
-  if (!seat) return <Missing back={back} text="This player has left the campaign." />
+  if (!seat)
+    return <Missing back={back} text="This player has left the campaign." table={tableId} />
   if (!c)
     return (
       <div className="camp seat-sheet">
@@ -148,6 +171,7 @@ function SeatSheet({
           <a href={back}>‹ {table.name || 'Untitled campaign'}</a>
         </p>
         <p className="camp-empty static">{seat.name} has not chosen a character yet.</p>
+        <StopSign id={tableId} />
       </div>
     )
   const campaign = table.name || 'Untitled campaign'
@@ -169,11 +193,16 @@ function SeatSheet({
               {seat.online ? '' : ' (away)'}
             </>
           ),
-          actions: own ? (
-            <a className="btn on-plum-ghost" href={`/build/c/${c.id}/`}>
-              Edit in the Builder
-            </a>
-          ) : undefined,
+          actions: (
+            <>
+              <StopSign id={tableId} />
+              {own && (
+                <a className="btn on-plum-ghost" href={`/build/c/${c.id}/`}>
+                  Edit in the Builder
+                </a>
+              )}
+            </>
+          ),
           notice: (
             <>
               <p className="shared-note">

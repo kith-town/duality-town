@@ -2,6 +2,7 @@ import { Database } from 'bun:sqlite'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Sql, SqlValue } from '../db'
+import type { RoomSql } from '../table/room'
 
 /** The shared database for a test: `bun:sqlite` in memory, every migration applied in order. */
 const MIGRATIONS = join(import.meta.dir, '../../../migrations')
@@ -23,5 +24,14 @@ export function testSql(): Sql & { sqlite: Database } {
     async all<Row>(query: string, ...bindings: SqlValue[]) {
       return sqlite.query(query).all(...bindings) as Row[]
     }
+  }
+}
+
+/** A table room's own storage for a test. */
+export function roomSql(): RoomSql {
+  const db = new Database(':memory:')
+  return {
+    exec: (q, ...b) => db.query(q).all(...b) as never[],
+    transaction: fn => db.transaction(fn)()
   }
 }

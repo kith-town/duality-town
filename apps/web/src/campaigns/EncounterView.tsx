@@ -20,6 +20,7 @@ import {
 } from './data'
 import { type AdversaryType, BP_COST, budget, INTENSITY, lineCost } from './encounter'
 import { picksOf, setTable, withCount, withOneMore } from './fight'
+import { CampaignStopSign } from './LiveTable'
 import { AdversaryCard, Bubble, EnvironmentCard, Head } from './parts'
 import { addHomebrew, href, updateCampaign } from './store'
 
@@ -95,6 +96,7 @@ export default function EncounterView({ c, e }: { c: Campaign; e: Encounter }) {
             gold={b.left === 0}
           />
         </div>
+        <CampaignStopSign c={c} />
         <Button native variant="primary">
           <button type="button" className="btn gold" onClick={run}>
             {RUN_LABEL[e.status]}

@@ -24,6 +24,7 @@ import { navigate } from '../lib/router'
 import type { ClientMessage } from '../table/protocol'
 import { stamp } from '../table/seat'
 import { sendTo, useTable } from '../table/socket'
+import { StopNotice, StopSign } from '../table/stop'
 import {
   type Invited,
   inviteLink,
@@ -38,7 +39,7 @@ import {
 import { type Campaign, MAX_FEAR, uid } from './campaign'
 import { tierOf } from './encounter'
 import { InviteHint } from './InviteHint'
-import { KithLink, KithStopSign } from './KithTable'
+import { KithLink } from './KithTable'
 import { FearTrack, Head } from './parts'
 import { follow, readAgreed, type Sent, seatedParty, step, writeAgreed } from './roomSync'
 import { href, updateCampaign } from './store'
@@ -146,7 +147,8 @@ export function GmSync({ c }: { c: Campaign }) {
     if (party) updateCampaign(c.id, x => ({ ...x, party }))
   }, [table, status, c.id, c.party])
 
-  return null
+  // The one part of it seen: the stop sign, over whichever campaign screen is open.
+  return info ? <StopNotice id={info.id} /> : null
 }
 
 /**
@@ -268,15 +270,10 @@ export function InvitePlayers({ c }: { c: Campaign }) {
   )
 }
 
-/**
- * The stop sign in campaign `c`'s rail, on the tabs away from its home (the
- * Overview's Kith.town section carries it there), once Kith.town counts the GM at its table.
- */
-export function RailStopSign({ c }: { c: Campaign }) {
+/** The stop sign for campaign `c`'s table, once the GM has opened it to players. */
+export function CampaignStopSign({ c }: { c: Campaign }) {
   const info = useCampaignTable(c)
-  // Kith.town's own read decides: a table opened in this visit is linked before the list knows it.
-  if (!info) return null
-  return <KithStopSign key={info.id} id={info.id} name={info.name} />
+  return info ? <StopSign key={info.id} id={info.id} /> : null
 }
 
 /**

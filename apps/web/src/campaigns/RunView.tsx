@@ -22,7 +22,7 @@ import { findAdversary, findEnvironment } from './data'
 import { INTENSITY } from './encounter'
 import { Fighter } from './Fighter'
 import { isDown, setTable, withOneMore } from './fight'
-import { useSeats } from './LiveTable'
+import { CampaignStopSign, useSeats } from './LiveTable'
 import { Bubble, EnvironmentCard, FearTrack, Head } from './parts'
 import { resolve } from './party'
 import { GmRolls } from './RollFeed'
@@ -102,6 +102,7 @@ export default function RunView({ c, e }: { c: Campaign; e: Encounter }) {
             />
           </div>
           <Bubble value={standing} label="Standing" sub={`of ${table.length}`} />
+          <CampaignStopSign c={c} />
           <Button native variant="quiet">
             <button type="button" className="btn ghost run-print" onClick={() => window.print()}>
               Print stat blocks

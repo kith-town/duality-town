@@ -1,20 +1,11 @@
-import { Database } from 'bun:sqlite'
 import { describe, expect, it } from 'bun:test'
 import type { RelayBinding } from 'kithtown/bot/relay'
 import type { Countdown } from '../../campaigns/encounter'
 import { momentsChannel, postMoments } from '../table/moments'
-import { type RoomSql, TableLogic } from '../table/room'
-import { testSql } from './db'
+import { TableLogic } from '../table/room'
+import { roomSql, testSql } from './db'
 
 /** A live table's moments, for its campaign's bound channel (`src/server/table/moments.ts`). */
-
-const roomSql = (): RoomSql => {
-  const db = new Database(':memory:')
-  return {
-    exec: (q, ...b) => db.query(q).all(...b) as never[],
-    transaction: fn => db.transaction(fn)()
-  }
-}
 
 const clock: Countdown = {
   id: 'cd1',
