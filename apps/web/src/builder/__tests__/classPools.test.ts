@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { comboChain } from '../ClassDice'
-import { type Character, derive, newCharacter, type Play, setTransformation } from '../character'
+import { type Character, derive, newCharacter, type Play } from '../character'
 import {
   afterAction,
   boostsFor,
@@ -21,6 +21,7 @@ import { rollDuality } from '../rolls'
 import { asMarked } from '../selfCare'
 import { newSession } from '../sessions'
 import { settleRoll } from '../settleRoll'
+import { setTransformation } from '../transform'
 
 const make = (patch: Partial<Character>, play: Partial<Play> = {}): Character => {
   const c = newCharacter('c1')

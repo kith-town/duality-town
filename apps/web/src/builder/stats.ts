@@ -10,11 +10,11 @@ import { GEAR_MOD } from './gearText'
 export type Part = { label: string; value: number }
 export type Stat = { value: number; parts: Part[] }
 
-/** A number and what makes it up. One with a `max` counts slots, so it is never below 0. */
-export function stat(parts: Part[], max?: number): Stat {
+/** A number and what makes it up. One with a `max` counts slots, so it is never below `min`. */
+export function stat(parts: Part[], max?: number, min = 0): Stat {
   const kept = parts.filter((p, i) => i === 0 || p.value !== 0)
   const value = sum(kept)
-  return { value: max === undefined ? value : Math.max(0, Math.min(max, value)), parts: kept }
+  return { value: max === undefined ? value : Math.max(min, Math.min(max, value)), parts: kept }
 }
 const sum = (parts: Part[]) => parts.reduce((n, p) => n + p.value, 0)
 

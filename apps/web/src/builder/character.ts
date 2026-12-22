@@ -19,10 +19,11 @@ import {
   type Subclass,
   type Transformation
 } from './data'
+import { cleanBonuses, type HandBonus, handBonuses, handTraits } from './handBonus'
 import { handsFull } from './hands'
 import { armorOf, type Homebrew, isOwn, weaponOf } from './homebrew'
 import { cleanProjects, type Project } from './projects'
-import { countersWith, type DeathMove, deathKept, withLostSlots } from './selfCare'
+import { type DeathMove, deathKept, withLostSlots } from './selfCare'
 import { type ActiveStance, activeStance, FIRST_STANCES, levelsSince, stanceLost } from './stances'
 import {
   ANCESTRY_BONUS,
@@ -154,6 +155,8 @@ export type Play = {
   ruleText: Record<string, string>
   /** Long-term projects worked on in downtime, each with its countdown. See `projects.ts`. */
   projects: Project[]
+  /** Numbers the player set by hand. See `handBonus.ts`. */
+  bonuses: HandBonus[]
 }
 
 /** The tiers' advancement options. `cost: 2` takes both of a level's picks. */
@@ -393,7 +396,8 @@ export function newCharacter(id: string): Character {
       death: null,
       rules: {},
       ruleText: {},
-      projects: []
+      projects: [],
+      bonuses: []
     }
   }
 }
@@ -419,7 +423,13 @@ export function upgrade(c: Character): Character {
     ...c,
     levels,
     campaign: readLink(c.campaign),
-    play: { ...play, inventory, scars, projects: cleanProjects(play.projects) }
+    play: {
+      ...play,
+      inventory,
+      scars,
+      projects: cleanProjects(play.projects),
+      bonuses: cleanBonuses(play.bonuses)
+    }
   }
 }
 
@@ -444,28 +454,6 @@ export function setClass(c: Character, slug: string): Character {
     connections: [],
     primary: c.primary === UNARMED ? null : c.primary,
     play: { ...c.play, vault: [], stance: null }
-  }
-}
-
-/**
- * Take a transformation, or none. A character holds one at most, so a new one
- * replaces the old, and what belonged to the old one (answers, Feed tokens,
- * the kept ancestry feature) goes with it. Reanimated starts the loadout at
- * one card, as the SRD's rule for gaining it says (SRD 2.0 p.202).
- */
-export function setTransformation(c: Character, slug: string | null): Character {
-  if (c.transformation === slug) return c
-  return {
-    ...c,
-    transformation: slug,
-    transformationAnswers: [],
-    skinDeep: slug === 'shapeshifter' ? 0 : null,
-    play: {
-      ...c.play,
-      feed: 0,
-      counters: countersWith(c.play.counters),
-      loadoutMax: slug === 'reanimated' ? 1 : MAX_LOADOUT
-    }
   }
 }
 
@@ -765,10 +753,11 @@ export function derive(c: Character): Derived {
   const craft = holds('master-of-the-craft')
     ? [...new Set(c.cardChoices?.craft ?? [])].slice(0, 2)
     : []
+  bonuses.push(...handBonuses(c))
   const fromBonus = (key: keyof Bonus): Part[] =>
     bonuses.flatMap(b => (b.bonus[key] ? [{ label: b.label, value: b.bonus[key] }] : []))
 
-  const carried = itemBonuses(c)
+  const carried = [...itemBonuses(c), ...handTraits(c)]
   const traits = Object.fromEntries(
     TRAITS.map(t => {
       const v = c.traits[t]
@@ -822,7 +811,8 @@ export function derive(c: Character): Derived {
     MAX_ARMOR_SCORE
   )
 
-  const threshold = (key: 'major' | 'severe'): Stat => {
+  // Never so low that any damage is Major, or Major is above Severe.
+  const threshold = (key: 'major' | 'severe', min: number): Stat => {
     const base: Part = armor
       ? { label: armor.name, value: armor.thresholds[key] }
       : bareBones
@@ -830,7 +820,7 @@ export function derive(c: Character): Derived {
         : { label: 'Unarmored', value: key === 'major' ? 0 : level }
     const shell = ancestryFeatures.some(f => f.name === 'Shell')
     const enchanted = armor?.feature?.name === 'Enchanted' && !isOwn(armor.slug)
-    return stat([
+    const parts: Part[] = [
       base,
       { label: 'level', value: level },
       ...fromBonus(key),
@@ -840,15 +830,19 @@ export function derive(c: Character): Derived {
       ...(key === 'severe' && has('rise-up') ? [{ label: 'Rise Up', value: proficiency }] : []),
       ...(shell ? [{ label: 'Shell', value: proficiency }] : []),
       ...(enchanted ? [{ label: 'Enchanted', value: traitValue(spellcastTrait) }] : [])
-    ])
+    ]
+    return stat(parts, Number.POSITIVE_INFINITY, min)
   }
+
+  const major = threshold('major', 1)
 
   const ownHp = { label: cls?.name ?? '', value: cls?.startingHitPoints ?? 0 }
   const hpParts = [ownHp, ...fromBonus('hp'), ...fromLevels('hp')]
-  const hp = cls ? stat(withLostSlots(c, hpParts, MAX_SLOTS), MAX_SLOTS) : null
+  const hp = cls ? stat(withLostSlots(c, hpParts, MAX_SLOTS), MAX_SLOTS, 1) : null
   const stress = stat(
     [{ label: 'base', value: BASE_STRESS }, ...fromBonus('stress'), ...fromLevels('stress')],
-    MAX_SLOTS
+    MAX_SLOTS,
+    1
   )
 
   const primary: SheetWeapon | undefined = unarmed
@@ -985,8 +979,8 @@ export function derive(c: Character): Derived {
     armorScore,
     hp,
     stress,
-    major: threshold('major'),
-    severe: threshold('severe'),
+    major,
+    severe: threshold('severe', major.value),
     primary: boosted(primary),
     secondary: boosted(sheetWeapon(secondaryW, proficiency)),
     armor,

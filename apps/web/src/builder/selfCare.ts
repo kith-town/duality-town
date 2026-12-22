@@ -50,7 +50,10 @@ export function withLostSlots(
   /** The most slots a character can have: what is lost comes off that. */
   most: number
 ): Part[] {
-  const total = parts.reduce((n, p) => n + p.value, 0)
+  const total = Math.max(
+    0,
+    parts.reduce((n, p) => n + p.value, 0)
+  )
   const lost = c.transformation === 'reanimated' ? (c.play.counters?.[LOST_HP] ?? 0) : 0
   if (!lost) return parts
   const over = Math.max(0, total - most)

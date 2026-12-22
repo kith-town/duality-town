@@ -221,7 +221,7 @@ export function meCard(
   const blocks: Block[] = [
     {
       kind: 'text',
-      content: title(account.name ?? 'Your account', [
+      content: title(asWritten(account.name ?? 'Your account'), [
         'Duality.town account',
         plural(characters.length, 'character'),
         plural(campaigns.length, 'campaign')
@@ -235,7 +235,7 @@ export function meCard(
           .slice(0, 15)
           .map(
             c =>
-              `- [${c.name}](${sheetUrl(c.id)}) · Level ${c.level}${c.calling ? ` ${c.calling}` : ''}`
+              `- [${asWritten(c.name)}](${sheetUrl(c.id)}) · Level ${c.level}${c.calling ? ` ${c.calling}` : ''}`
           ),
         'None saved yet. Make one in the Builder.'
       )}`
@@ -247,7 +247,7 @@ export function meCard(
           .slice(0, 15)
           .map(
             g =>
-              `- [${g.name}](${campaignUrl(g.id)}) · ${plural(g.party.length, 'player')}${g.fear === null ? '' : ` · Fear ${g.fear}`}`
+              `- [${asWritten(g.name)}](${campaignUrl(g.id)}) · ${plural(g.party.length, 'player')}${g.fear === null ? '' : ` · Fear ${g.fear}`}`
           ),
         'None yet.'
       )}`
@@ -278,13 +278,17 @@ function weaponLine(slot: string, w: NonNullable<Derived['primary']>): string {
 /** The sheet, as close to the Builder's as Discord allows: every number a player looks up at the table. */
 export function characterCard(c: CharacterSummary): Card {
   const s = c.sheet
-  const meta = [`Level ${c.level}${c.calling ? ` ${c.calling}` : ''}`, c.heritage, s?.pronouns]
+  const meta = [
+    `Level ${c.level}${c.calling ? ` ${c.calling}` : ''}`,
+    c.heritage,
+    s?.pronouns && asWritten(s.pronouns)
+  ]
   if (!s) {
     const traits = c.traits.map(([t, v]) => `${cap(t)} ${signed(v)}`).join(' · ')
     return {
       accent: ACCENT.gold,
       blocks: [
-        { kind: 'text', content: title(c.name, meta) },
+        { kind: 'text', content: title(asWritten(c.name), meta) },
         ...(traits ? [{ kind: 'text' as const, content: `**Traits** ${traits}` }] : []),
         { kind: 'buttons', buttons: [{ label: 'Open the sheet', url: sheetUrl(c.id) }] }
       ]
@@ -293,7 +297,7 @@ export function characterCard(c: CharacterSummary): Card {
   const d = s.derived
   const p = s.play
   const header = [
-    title(c.name, meta),
+    title(asWritten(c.name), meta),
     stats([
       ['Evasion', d.evasion?.value],
       ['Armor', d.armorScore.value],
@@ -301,14 +305,19 @@ export function characterCard(c: CharacterSummary): Card {
       ['Spellcast', d.spellcastTrait ? cap(d.spellcastTrait) : null]
     ])
   ].join('\n')
-  const minor = Math.max(1, d.major.value - 1)
+  const [major, severe] = [d.major.value, d.severe.value]
+  const damage = [
+    major > 1 && `Minor 1–${major - 1}`,
+    severe > major && `Major ${major}–${severe - 1}`,
+    `Severe ${severe}+`
+  ].filter(Boolean)
   const tracks = [
-    `**Damage** Minor 1–${minor} · Major ${d.major.value}–${d.severe.value - 1} · Severe ${d.severe.value}+`,
+    `**Damage** ${damage.join(' · ')}`,
     ...(d.hp ? [`**Hit Points** ${track(p.hp, d.hp.value)}`] : []),
     `**Stress** ${track(p.stress, d.stress.value)}`,
     ...(d.armorScore.value ? [`**Armor Slots** ${track(p.armor, d.armorScore.value)}`] : []),
     `**Hope** ${track(p.hope, MAX_HOPE, '◆', '◇')}`,
-    ...(p.conditions.length ? [`**Conditions** ${p.conditions.join(', ')}`] : [])
+    ...(p.conditions.length ? [`**Conditions** ${p.conditions.map(asWritten).join(', ')}`] : [])
   ].join('\n')
   const traits = TRAITS.map((t, i) => {
     const v = d.traits[t]?.value
@@ -322,7 +331,9 @@ export function characterCard(c: CharacterSummary): Card {
   const kit = [
     ...(traits.length ? [`**Traits** ${traits.join(' · ')}`] : []),
     ...(d.experiences.length
-      ? [`**Experiences** ${d.experiences.map(x => `${x.name} ${signed(x.value)}`).join(' · ')}`]
+      ? [
+          `**Experiences** ${d.experiences.map(x => `${asWritten(x.name)} ${signed(x.value)}`).join(' · ')}`
+        ]
       : []),
     ...(d.primary ? [weaponLine('Primary', d.primary)] : []),
     ...(d.secondary ? [weaponLine('Secondary', d.secondary)] : []),
@@ -361,14 +372,14 @@ export function campaignCard(g: CampaignSummary): Card {
   const running = g.encounterStatus.running ?? 0
   const planned = g.encounterStatus.planned ?? 0
   const head = [
-    title(g.name, ['Campaign', plural(g.party.length, 'player')]),
-    ...(g.pitch ? [`*${g.pitch}*`] : [])
+    title(asWritten(g.name), ['Campaign', plural(g.party.length, 'player')]),
+    ...(g.pitch ? [`*${asWritten(g.pitch)}*`] : [])
   ].join('\n')
   const lines = [
     ...(g.fear === null ? [] : [`**Fear** ${track(g.fear, MAX_FEAR, '◆', '◇')}`]),
     ...(g.members.length
       ? [
-          `**Party** ${g.members.map(m => (m.level ? `${m.name} (${m.level})` : m.name)).join(' · ')}`
+          `**Party** ${g.members.map(m => (m.level ? `${asWritten(m.name)} (${m.level})` : asWritten(m.name))).join(' · ')}`
         ]
       : []),
     `**Encounters** ${
@@ -379,7 +390,9 @@ export function campaignCard(g: CampaignSummary): Card {
         : 'None yet'
     }`,
     ...(g.sessions.count
-      ? [`**Sessions** ${g.sessions.count}${g.sessions.last ? ` · last: ${g.sessions.last}` : ''}`]
+      ? [
+          `**Sessions** ${g.sessions.count}${g.sessions.last ? ` · last: ${asWritten(g.sessions.last)}` : ''}`
+        ]
       : [])
   ]
   const blocks: Block[] = [
@@ -393,7 +406,7 @@ export function campaignCard(g: CampaignSummary): Card {
       content: `**Countdowns**\n${g.countdowns
         .map(
           c =>
-            `- ${c.name} · ${c.start ? `${c.value} of ${c.start}` : c.value}${c.kind && c.kind !== 'standard' ? ` · ${cap(c.kind)}` : ''}`
+            `- ${asWritten(c.name)} · ${c.start ? `${c.value} of ${c.start}` : c.value}${c.kind && c.kind !== 'standard' ? ` · ${cap(c.kind)}` : ''}`
         )
         .join('\n')}`
     })

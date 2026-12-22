@@ -9,6 +9,7 @@
  */
 import { z } from 'zod'
 import { ADVANCEMENT_KINDS, type AdvancementKind, type Character, TRAITS } from './character'
+import { HAND_STATS, type HandStat, MAX_BONUS, MAX_WHY } from './handBonus'
 import {
   DAMAGE_DICE,
   DAMAGE_TYPES,
@@ -160,6 +161,17 @@ const play = z.object({
     .record(z.string(), count)
     .describe("What the campaign's rules track: Wither tokens, Credits, Scrap, switches as 0 or 1"),
   ruleText: z.record(z.string(), z.string()).describe('Words a campaign rule asks for'),
+  bonuses: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(40),
+        stat: z.enum(Object.keys(HAND_STATS) as [HandStat, ...HandStat[]]),
+        value: z.number().int().min(-MAX_BONUS).max(MAX_BONUS),
+        why: z.string().max(MAX_WHY).describe('What it is from; may be empty')
+      })
+    )
+    .default([])
+    .describe('Bonuses the player set by hand'),
   projects: z
     .array(
       z.object({

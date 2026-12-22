@@ -75,8 +75,9 @@ export function Calc({
     <span className={`calc${end ? ' end' : ''}${className ? ` ${className}` : ''}`} tabIndex={0}>
       {children}
       <span className="calc-tip" role="tooltip">
-        {lines.map(l => (
-          <span key={l}>{l}</span>
+        {lines.map((l, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: two bonuses can read the same
+          <span key={i}>{l}</span>
         ))}
         {total !== undefined && <b>= {total}</b>}
       </span>

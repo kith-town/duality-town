@@ -6,6 +6,8 @@
 
 import type { Item, Play } from './character'
 import { START_FAVOR } from './classPools'
+import { HAND_STATS, type HandBonus } from './handBonus'
+import { signed } from './stats'
 
 /** Names a key the sheet stores: a card slug, a use's owner ("card:book-of-ava", "class:Rally"). */
 export type Namer = (owner: string) => string | undefined
@@ -169,6 +171,14 @@ export function describeMarks(was: Play, patch: Partial<Play>, named: Namer = ()
     }
     if (!fresh.length && !gone.length && !lines.some(l => l.includes('left')))
       lines.push('Project updated')
+  }
+  if (has('bonuses')) {
+    const of = (p: Partial<Play>) => p.bonuses ?? []
+    const said = (b: HandBonus) => `${signed(b.value)} ${HAND_STATS[b.stat]}`
+    const without = (list: HandBonus[], ids: HandBonus[]) =>
+      list.filter(b => !ids.some(x => x.id === b.id))
+    for (const b of without(of(now), of(was))) lines.push(said(b))
+    for (const b of without(of(was), of(now))) lines.push(`${said(b)} removed`)
   }
   return lines.filter(Boolean)
 }

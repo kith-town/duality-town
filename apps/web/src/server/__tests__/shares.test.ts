@@ -106,10 +106,15 @@ describe('shared sheets', () => {
       damage: { dice: 'd8+2' },
       feature: { name: 'Swift', text: 'The storm hums. +1 to Evasion' }
     }
-    const body = { ...sheet('abcd', 5), homebrew: { weapons: [blade], armor: [] } }
+    const body = {
+      ...sheet('abcd', 5),
+      play: { hp: 2, bonuses: [{ id: 'b', stat: 'evasion', value: 1, why: 'Storm Saber oath' }] },
+      homebrew: { weapons: [blade], armor: [] }
+    }
     await call(RAE, 'PUT', '/abcd', body)
     const text = await (await read(await share(RAE, 'abcd'))).text()
     expect(text).not.toMatch(/Storm Saber|Swift|hums/)
+    expect(JSON.parse(text).play.bonuses).toEqual([{ id: 'b', stat: 'evasion', value: 1, why: '' }])
     expect(JSON.parse(text).homebrew.weapons[0]).toEqual({
       ...blade,
       name: 'Homebrew weapon',

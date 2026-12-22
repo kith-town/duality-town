@@ -1,6 +1,7 @@
 /** The left column: the Hope feature, Experience, conditions and every feature card. */
 import { Button } from 'kithtown/ui/react/button'
 import { ruleConditions } from '../campaigns/rulesets'
+import { BonusBox } from './BonusBox'
 import { classExtra } from './ClassFeatures'
 import { CONDITIONS, MAX_LOADOUT, TRAITS } from './character'
 import type { Desk } from './desk'
@@ -140,6 +141,7 @@ export function StateColumn({ desk }: { desk: Desk }) {
             </span>
           </div>
         </div>
+        <BonusBox desk={desk} />
         {d.cls && (
           <h2 className="pane-head sheet-banner">
             Class Feature

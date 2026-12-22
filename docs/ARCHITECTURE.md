@@ -121,6 +121,8 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   Homebrew weapons and armor are kept on the character (`Character.homebrew`) in the SRD's shape under an
   `own:` slug. Look gear up with `weaponOf`/`armorOf` (`homebrew.ts`), never `find`: they know both.
   Others reading a public sheet get its numbers without its words (`numbersOnly`, DPCGL §1.8 and §2.1(b)).
+  Numbers a player sets by hand are `play.bonuses` (`handBonus.ts`): marks, so Undo takes them back, and
+  each is a named line in the number's working.
   A Martial Artist's stances (SRD p.13) are read from the SRD text in `stances.ts`: the ones known are
   `Character.stances`, the active one is `play.stance`, and Focus is a counter. A level up offers a stance
   and a companion's training (`LevelGains.tsx`), which can also wait for the sheet.

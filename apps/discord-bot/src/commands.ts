@@ -54,10 +54,8 @@ import { lootCard, rollLoot } from './loot'
 import {
   characterOf,
   isRefusal,
-  MOVE_IDS,
   mark,
   type Refusal,
-  rest,
   type SheetRoll,
   sheetRoll,
   type TrackName,
@@ -75,9 +73,11 @@ import {
   search,
   urlOf
 } from './reference'
+import { MOVE_IDS, rest } from './resting'
 import { experiencesOf } from './sheetFacts'
 import type { BotStore } from './store'
 import { findTerms, MAX_TERMS } from './terms'
+import { userOf, whoOf } from './who'
 
 export const COMMAND = 'duality'
 export const MESSAGE_MENU = 'Look up in the SRD'
@@ -468,12 +468,6 @@ export const NEEDS_ACCOUNT = new Set([
 
 /** The site, which keeps every account, sheet, binding and note (store.ts); null when unbound. */
 type Ctx = { store: BotStore | null; token?: string | undefined }
-
-const userOf = (i: APIInteraction) => i.member?.user ?? i.user
-const whoOf = (i: APIInteraction) => {
-  const u = userOf(i)
-  return i.member?.nick ?? u?.global_name ?? u?.username ?? null
-}
 
 function subcommand(i: APIInteraction): {
   name: string
