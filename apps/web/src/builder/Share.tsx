@@ -75,7 +75,7 @@ export function ShareDialog({ c, close }: { c: Character; close: () => void }) {
         <p className="rest-sub">Print</p>
         <label className="share-check">
           <input type="checkbox" checked={blank} onChange={e => setBlank(e.target.checked)} />
-          Leave Hit Points, Stress, Armor Slots and Hope empty, to mark in pencil
+          Leave Hit Points, Stress, Armor Slots, Hope, gold and tokens empty, with lines to write on
         </label>
         <div className="share-row">
           <Button native>

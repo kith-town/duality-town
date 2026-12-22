@@ -222,7 +222,7 @@ export function RulesPanel({
 
         {has(r, 'witherwild.tokens') && (
           <PlayCard
-            className="rule-card"
+            className="rule-card wither-card"
             color="var(--domain-sage)"
             name="Wither tokens"
             type="Witherwild"

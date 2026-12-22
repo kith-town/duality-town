@@ -11,11 +11,11 @@
 
 import { Button } from 'kithtown/ui/react/button'
 import { Live } from 'kithtown/ui/react/live'
-import { useEffect, useState } from 'react'
-import { flushSync } from 'react-dom'
+import { useState } from 'react'
 import type { Advantage } from '../builder/rolls'
 import { useCharacters } from '../builder/store'
 import { type Toast, UndoToast } from '../builder/UndoToast'
+import { usePrinting } from '../builder/usePrinting'
 import { Countdowns } from './CampaignNotes'
 import { type Campaign, type Combatant, type Encounter, MAX_FEAR } from './campaign'
 import { findAdversary, findEnvironment } from './data'
@@ -36,18 +36,8 @@ export default function RunView({ c, e }: { c: Campaign; e: Encounter }) {
   const env = findEnvironment(e.environment, c.homebrew)
   const [open, setOpen] = useState<Record<string, boolean>>({})
   const [envShut, setEnvShut] = useState(true)
-  /** Printing (the button or the browser's own Print): every stat block opens for the paper. */
-  const [printing, setPrinting] = useState(false)
-  useEffect(() => {
-    const before = () => flushSync(() => setPrinting(true))
-    const after = () => setPrinting(false)
-    window.addEventListener('beforeprint', before)
-    window.addEventListener('afterprint', after)
-    return () => {
-      window.removeEventListener('beforeprint', before)
-      window.removeEventListener('afterprint', after)
-    }
-  }, [])
+  /** On paper every stat block is open. */
+  const printing = usePrinting() !== null
   /** Advantage or disadvantage for the GM's next d20. */
   const [how, setHow] = useState<Advantage>(null)
   /** What Start over cleared, for its Undo. */

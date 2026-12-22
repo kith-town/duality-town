@@ -205,7 +205,9 @@ dialog.share .rest-sub:not(:first-child) {
     print-color-adjust: exact;
   }
 
-  /* The sheet on paper: every section at once, no controls, two pages. */
+  /* The sheet on paper: every card in full, no controls, on as many pages as it
+     takes with none left blank. Three columns run on from page to page; grids and
+     flex boxes do not break across pages, so everything between is a block. */
   .sheet {
     zoom: 0.82;
   }
@@ -223,25 +225,67 @@ dialog.share .rest-sub:not(:first-child) {
       .pcard-fold,
       .pcard-roll,
       .tstat-roll,
-      .qb-undo,
+      .vr-acts,
       .art-empty,
       .art-actions,
       .hand-empty,
       .inv-add,
+      .stepper button,
+      .notes,
+      .pcard-foot .hint,
+      .hope-sec .scarred,
       a.stat-label
     ),
   .sheet .equip-slot.is-empty {
     display: none !important;
   }
-  .sheet .pane {
-    display: grid !important;
+  .sheet::part(body),
+  .sheet::part(page),
+  .sheet::part(rail),
+  st-sheet-columns.sheet-body::part(columns) {
+    display: block;
+  }
+  st-sheet-columns.sheet-body {
+    container-type: normal;
+  }
+  st-sheet-columns.sheet-body::part(columns),
+  .sheet .sheet-page,
+  .sheet .sheet-rail {
+    columns: 3;
+    column-gap: 0.75rem;
+    max-width: none;
+  }
+  .sheet .sheet-page,
+  .sheet .sheet-rail {
+    display: block;
+    margin-top: 0.6rem;
+  }
+  .sheet :is(.scol, .scol.pane, .hand, .slots, .sheet-body .ro-lock, .sheet-rail .ro-lock) {
+    display: block !important;
+  }
+  .sheet
+    :is(.scol, .hand, .slots, .ro-lock, .sheet-rail)
+    > :is(.pcard, .box, .equip-slot, .pane-head, .hand, .slots, .ab-note) {
+    margin: 0 0 0.4rem;
   }
   .sheet .pcard {
     box-shadow: none;
     break-inside: avoid;
   }
+  .sheet .pane-head {
+    letter-spacing: 0.06em;
+    break-after: avoid;
+  }
+  .sheet :is(.answers p, .inv li, .proj) {
+    break-inside: avoid;
+  }
   .sheet textarea {
     resize: none;
+    field-sizing: content;
+  }
+  .sheet .notes-print {
+    margin: 0;
+    white-space: pre-wrap;
   }
   html body {
     background: #fff;
@@ -250,10 +294,9 @@ dialog.share .rest-sub:not(:first-child) {
   .sheet .pane-head:has(+ .hand-empty) {
     display: none;
   }
-  /* Every column at once; the features start page 2. */
-  .sheet .feats,
-  .sheet .print-only {
-    break-before: page;
+  /* The six traits and Hope keep one row, and the damage bands their words. */
+  .traits::part(cells) {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) 1.2fr;
   }
   .sheet .traits {
     gap: 0.25rem;
@@ -266,20 +309,83 @@ dialog.share .rest-sub:not(:first-child) {
     min-width: 2.4rem;
   }
   .sheet .tstat-label b {
-    font-size: 0.85rem;
+    font-size: 0.74rem;
+  }
+  .sheet .vr-hp {
+    flex: 1 0 auto;
+  }
+  .sheet .vr-hp .damage {
+    flex: 1 0 26rem;
+  }
+  .sheet .th-band {
+    min-width: 5.5rem;
   }
   .sheet .art:has(.art-empty) {
     display: none;
   }
-  /* For pencil: the tracks print empty, every slot still drawn, no counts. */
-  .print-blank .sheet :is(.vitals-row, .hope-sec, .scol-state) :is(.box-label, .vr-label) b {
+  /* The licence's words, small: they follow the sheet instead of taking a page. */
+  body:has(.sheet) .site-footer {
+    margin-top: 0.4rem;
+    font-size: 6.5pt;
+  }
+  body:has(.sheet) .site-footer .footer-lockup {
+    display: none;
+  }
+  /* Nothing written: no box saying so. A sheet for pencil has the box, with lines. */
+  html:not(.print-blank)
+    .sheet
+    .ecard:is(
+      :has(.notes-print:empty),
+      :has(.answers > .muted),
+      .proj-card:not(:has(.proj-boxes))
+    ) {
+    display: none;
+  }
+
+  /* For pencil: the tracks print empty, every slot still drawn, no counts; a number
+     the player chose (Strange Patterns) stays, since it is not a mark. */
+  .print-blank
+    .sheet
+    :is(
+      .vitals-row .vr-label b,
+      .vr-marked,
+      .hope-sec .box-label b,
+      .gold .stat-label b,
+      .counter b:not(.chosen b),
+      .rule-count b,
+      .wither-card .pcard-badge,
+      .feed .track + span b,
+      .companion-stress .stat-label b
+    ) {
     visibility: hidden;
   }
-  .print-blank .sheet .gold .stat-label b {
-    visibility: hidden;
-  }
-  .print-blank .sheet :is(.vitals-row, .hope-sec, .scol-state, .gold) .mark.on,
-  .print-blank .sheet .quickbar .mark.on {
+  .print-blank .sheet .mark.on {
     fill: #fff;
+  }
+  .print-blank .sheet :is(.facet.use, .conditions .facet) {
+    background: none;
+    color: inherit;
+    text-decoration: none;
+  }
+  /* Lines to write on. */
+  .print-blank .sheet :is(.inv, .notes-print, .unanswered)::after {
+    content: '';
+    display: block;
+    height: calc(var(--lines) * 1.6rem);
+    background: repeating-linear-gradient(transparent 0 1.5rem, #9a90a8 1.5rem 1.6rem);
+    print-color-adjust: exact;
+  }
+  .print-blank .sheet .inv {
+    --lines: 5;
+  }
+  .print-blank .sheet .inv::after {
+    grid-column: 1 / -1;
+    column-span: all;
+  }
+  .print-blank .sheet .notes-print {
+    --lines: 8;
+  }
+  .print-blank .sheet .unanswered {
+    --lines: 2;
   }
 }
