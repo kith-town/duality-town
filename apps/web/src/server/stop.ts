@@ -32,7 +32,7 @@ import type { TableRoomStub } from './tables'
 
 /** Nothing worked: not one screen, nor Discord. */
 export const STOP_FAILED =
-  'The stop sign didn’t go through. Please tell the table yourself, out loud or in Discord'
+  'The stop sign didn’t go through. Please tell the table yourself, out loud'
 
 type StopRow = { id: string; kith_campaign_id: string | null }
 type Told = Omit<StopPressed, 'at'>
