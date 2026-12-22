@@ -83,7 +83,9 @@ function useKith(id: string, campaignId?: string) {
     (read: Side) => {
       saves.current++
       lastRead.set(readerOf(id), read)
-      sawSection({ id, campaignId }, read.table !== null && !read.hidden)
+      // Neither: Kith.town could not be reached, or is still being set up, which says nothing.
+      if (read.hidden || read.off) sawSection({ id, campaignId }, false)
+      else if (read.table) sawSection({ id, campaignId }, true)
       setShown(read)
     },
     [id, campaignId]
@@ -103,8 +105,44 @@ function useKith(id: string, campaignId?: string) {
   return [side, setSide] as const
 }
 
+/** What the GM reads in place of a section they hid. */
+function HiddenNote() {
+  return (
+    <p className="live-line">
+      You hid the Kith.town section, for everyone in this campaign. Kith.town still keeps its
+      schedule and recaps, and the stop sign stays.
+    </p>
+  )
+}
+
+/** The GM's control over the section: `hidden` is what pressing it makes it. */
+function HideToggle({
+  hidden,
+  disabled,
+  onPress
+}: {
+  hidden: boolean
+  disabled: boolean
+  onPress?: () => void
+}) {
+  return (
+    <Button native size="sm">
+      <button type="button" className="mini" disabled={disabled} onClick={onPress}>
+        {hidden ? 'Hide the Kith.town section' : 'Show the Kith.town section'}
+      </button>
+    </Button>
+  )
+}
+
 /** The section's place while Kith.town is first read, so it lands without pushing the page down. */
-export function KithWait({ gm = false }: { gm?: boolean }) {
+export function KithWait({ gm = false, hidden = false }: { gm?: boolean; hidden?: boolean }) {
+  if (hidden)
+    return (
+      <div className="live-kith is-waiting" aria-hidden="true">
+        <HiddenNote />
+        <HideToggle hidden={false} disabled />
+      </div>
+    )
   return <div className={`live-kith-wait${gm ? ' is-gm' : ''}`} aria-hidden="true" />
 }
 
@@ -216,27 +254,20 @@ export function KithLink({ info }: { info: TableInfo }) {
     [info.id, setSide]
   )
   if (side === undefined)
-    return info.kithCampaignId === undefined || hadSection(info.id) === false ? null : (
-      <KithWait gm />
+    return info.kithCampaignId === undefined ? null : (
+      <KithWait gm hidden={hadSection(info.id) === false} />
     )
   // Unread (Kith.town or this site away): its Kith section waits, the GM's control does not.
   const read: Side = 'table' in side ? side : { table: null }
   const toggle = (hidden: boolean) => (
-    <Button native size="sm">
-      <button type="button" className="mini" disabled={busy} onClick={() => void hide(hidden)}>
-        {hidden ? 'Hide the Kith.town section' : 'Show the Kith.town section'}
-      </button>
-    </Button>
+    <HideToggle hidden={hidden} disabled={busy} onPress={() => void hide(hidden)} />
   )
   return (
     <div className="live-kith">
       {'failed' in side && <p className="live-error">{side.failed}</p>}
       {read.hidden ? (
         <>
-          <p className="live-line">
-            You hid the Kith.town section, for everyone in this campaign. Kith.town still keeps its
-            schedule and recaps, and the stop sign stays.
-          </p>
+          <HiddenNote />
           {toggle(false)}
         </>
       ) : (

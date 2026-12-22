@@ -29,7 +29,7 @@ const idsOf = (t: Pick<TableInfo, 'id' | 'campaignId'>) =>
 /** Whether `id`'s page had the section: undefined when it was never read here. */
 export const hadSection = (id: string): boolean | undefined => read()[id]
 
-/** What a table's own read said: its section is there, or it is hidden or empty. */
+/** What a table's own read said: its section is there, or it was hidden or taken off Kith.town. */
 export function sawSection(t: Pick<TableInfo, 'id' | 'campaignId'>, shown: boolean): void {
   const kept = read()
   if (idsOf(t).every(id => kept[id] === shown)) return
@@ -41,7 +41,10 @@ export function keepSections(tables: TableInfo[], all = false): void {
   const was = read()
   const kept = all ? {} : { ...was }
   for (const t of tables)
-    for (const id of idsOf(t)) kept[id] = t.kithCampaignId !== undefined && (was[id] ?? true)
+    for (const id of idsOf(t)) {
+      if (t.kithCampaignId === undefined) delete kept[id]
+      else kept[id] = was[id] ?? true
+    }
   write(kept)
 }
 

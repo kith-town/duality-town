@@ -2063,7 +2063,7 @@ html[data-activity] main {
 }
 
 /* ---- What Kith.town and the GM send in later: neither moves the page ---- */
-.camp-kith.is-waiting {
+:is(.camp-kith, .live-kith).is-waiting {
   visibility: hidden;
 }
 /* The Kith.town section's usual height, a player's and the GM's, held while it is first read. */

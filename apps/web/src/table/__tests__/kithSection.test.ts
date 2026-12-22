@@ -24,10 +24,13 @@ const table = (id: string, more: Partial<TableInfo> = {}): TableInfo => ({
   ...more
 })
 
-test('a listed table on Kith.town has a section, by its campaign too; one that is not has none', () => {
+test('a listed table on Kith.town has a section, by its campaign too; one that is not is not known', () => {
   expect(hadSection('a')).toBeUndefined()
   keepSections([table('a', { campaignId: 'c', kithCampaignId: 'k' }), table('b')], true)
-  expect([hadSection('a'), hadSection('c'), hadSection('b')]).toEqual([true, true, false])
+  expect([hadSection('a'), hadSection('c'), hadSection('b')]).toEqual([true, true, undefined])
+  // Linked since: it has one now.
+  keepSections([table('b', { kithCampaignId: 'k' })], true)
+  expect(hadSection('b')).toBe(true)
 })
 
 test('a hidden section stays hidden through the next list, until its own read says otherwise', () => {

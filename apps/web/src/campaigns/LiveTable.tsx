@@ -294,7 +294,8 @@ export function CampaignKith({ c }: { c: Campaign }) {
   // While unknown its place is held, as tall as it was here last, so nothing flashes or jumps.
   const unknown = !signedOut && !loaded
   const away = waited && status === 'loading'
-  if (unknown && !away && hadSection(c.id)) return <KithWait gm />
+  const had = hadSection(c.id)
+  if (unknown && !away && had !== undefined) return <KithWait gm hidden={!had} />
   return (
     <div className={`camp-kith${unknown && !away ? ' is-waiting' : ''}`}>
       {info ? (
