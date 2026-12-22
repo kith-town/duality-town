@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 import { AUTH_PATHS } from '../paths'
-import { refreshSession, sessionState } from '../session'
+import { endSession, refreshSession, sessionState } from '../session'
 
 const real = globalThis.fetch
 afterEach(() => {
@@ -61,5 +61,34 @@ describe('asking who is signed in again', () => {
       url === AUTH_PATHS.session ? answers.shift() : answer(false, 0)) as unknown as typeof fetch
     expect(await refreshSession()).toBe(false)
     expect(sessionState().status).toBe('signedIn')
+    // Answered, so the page stops asking behind the next test's back.
+    globalThis.fetch = (() => answer(true, 0)) as unknown as typeof fetch
+    expect(await refreshSession()).toBe(true)
   })
+
+  test('an answer to an ask from before the change, or before signing out, does not count', async () => {
+    const late = Promise.withResolvers<Response>()
+    let asks = 0
+    // The first ask is slow, and everything after it is refused.
+    globalThis.fetch = (async (url: string) => {
+      if (url !== AUTH_PATHS.session) return answer(false, 0)
+      return asks++ === 0 ? late.promise : new Response('oops', { status: 500 })
+    }) as unknown as typeof fetch
+    const first = refreshSession()
+    expect(await refreshSession()).toBe(false)
+    late.resolve(new Response('', { status: 401 }))
+    expect(await first).toBe(false)
+    expect(sessionState().status).toBe('signedIn')
+
+    const slow = Promise.withResolvers<Response>()
+    globalThis.fetch = (async (url: string) =>
+      url === AUTH_PATHS.session
+        ? slow.promise
+        : new Response(null, { status: 204 })) as unknown as typeof fetch
+    const asking = refreshSession()
+    await endSession(AbortSignal.timeout(1000))
+    slow.resolve(await answer(true, 0))
+    await asking
+    expect(sessionState().status).toBe('signedOut')
+  }, 10_000)
 })

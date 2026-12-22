@@ -62,9 +62,7 @@ for (const event of ['visibilitychange', 'online'])
     await expect(page.getByRole('button', { name: 'Sam' })).toBeVisible({ timeout: 2500 })
   })
 
-test('while nobody can say who is signed in, the account page and an invite say so', async ({
-  page
-}) => {
+test('while nobody can say who is signed in, the pages that need it say so', async ({ page }) => {
   const unknown = page.locator('main').getByText('can’t tell who is signed in right now')
   await page.route('**/auth/session/', route => route.fulfill({ status: 500, body: 'oops' }))
   await page.goto('/account/')
@@ -72,4 +70,26 @@ test('while nobody can say who is signed in, the account page and an invite say 
   await page.goto('/campaigns/join/abc123/')
   await expect(unknown).toBeVisible()
   await expect(page.getByRole('button', { name: 'Sign in to join' })).toHaveCount(0)
+  for (const path of ['/campaigns/t/table1/', '/campaigns/t/table1/pc/acct-2/']) {
+    await page.goto(path)
+    await expect(unknown).toBeVisible()
+  }
+})
+
+test('signed in, a check that fails later is made again until it is answered', async ({ page }) => {
+  let status = 200
+  await page.route('**/auth/session/', route =>
+    status === 200
+      ? route.fulfill({ json: { account: 'acct-1', name: 'Sam', avatarUrl: null } })
+      : route.fulfill({ status, body: '' })
+  )
+  // Another account is signed in, says every list: the page asks who.
+  await page.route('**/api/characters/**', route => route.fulfill({ status: 409, body: '{}' }))
+  await page.goto('/build/')
+  await expect(page.getByRole('button', { name: 'Sam' })).toBeVisible()
+  status = 500
+  await page.evaluate(() => window.dispatchEvent(new Event('online')))
+  await page.waitForTimeout(4500)
+  status = 401
+  await expect(page.getByRole('button', { name: 'Sam' })).toHaveCount(0)
 })

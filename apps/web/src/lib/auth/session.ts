@@ -30,11 +30,21 @@ function settle(next: SessionState): void {
  */
 let asked = 0
 let answered = 0
+/** Set while a session believed so far could not be confirmed ({@link refreshSession}). */
+let unsure = false
+let retry: ReturnType<typeof setTimeout> | undefined
+
+/** Who is signed in is known, so nothing goes on asking. */
+function settled(next: SessionState): void {
+  unsure = false
+  clearTimeout(retry)
+  settle(next)
+}
 
 /** An ask with no answer by then has failed. */
 const ASK_TIMEOUT_MS = 10_000
 
-/** Asks once; false when that did not say who is signed in: unreached, or a Worker in trouble. */
+/** Asks once; false when who is signed in is still not known: unreached, a Worker in trouble, or an answer from before a change. */
 async function ask(): Promise<boolean> {
   const mine = ++asked
   let res: Response
@@ -55,37 +65,40 @@ async function ask(): Promise<boolean> {
       // Not the Worker's answer (a proxy's page): as good as unreached.
       return false
     }
-    if (mine < answered) return true
+    if (mine < answered) return !unsure
     answered = mine
-    settle({ status: 'signedIn', account })
+    settled({ status: 'signedIn', account })
     return true
   }
   await res.text().catch(() => '')
   // 401 is the answer "nobody", and 404 a static preview with no Worker to sign
   // in to. Anything else (a 5xx) leaves it unknown, never signed out.
   if (res.status !== 401 && res.status !== 404) return false
-  if (mine < answered) return true
+  if (mine < answered) return !unsure
   answered = mine
-  settle({ status: 'signedOut' })
+  settled({ status: 'signedOut' })
   return true
 }
 
 const FIRST_RETRY_MS = 1000
 const SLOWEST_RETRY_MS = 30_000
-/** After this long without an answer, only `online` or a return to the tab asks again. */
-const RETRY_FOR_MS = 5 * 60_000
-let retry: ReturnType<typeof setTimeout> | undefined
+
+/** A tab nobody is looking at waits for its return. */
+function askAgain(wait: number): void {
+  if (typeof document === 'undefined' || document.visibilityState === 'hidden') return
+  askUntilAnswered(wait)
+}
 
 /** Asks until someone answers, each wait twice the last. */
-function askUntilAnswered(wait = FIRST_RETRY_MS, until = Date.now() + RETRY_FOR_MS): void {
-  if (state.status !== 'loading') return
+function askUntilAnswered(wait = FIRST_RETRY_MS): void {
+  if (state.status !== 'loading' && !unsure) return
   clearTimeout(retry)
-  void ask().then(settled => {
-    if (!settled && state.status === 'loading' && !state.failed)
+  void ask().then(known => {
+    if (!known && state.status === 'loading' && !state.failed)
       settle({ status: 'loading', failed: true })
-    if (settled || Date.now() + wait > until) return
+    if (known) return
     clearTimeout(retry)
-    retry = setTimeout(askUntilAnswered, wait, Math.min(wait * 2, SLOWEST_RETRY_MS), until)
+    retry = setTimeout(askAgain, wait, Math.min(wait * 2, SLOWEST_RETRY_MS))
   })
 }
 
@@ -104,6 +117,9 @@ export function subscribeSession(listener: () => void): () => void {
   listeners.add(listener)
   return () => listeners.delete(listener)
 }
+
+/** What a page that needs to know who is signed in says when that can't be told. */
+export const SESSION_UNKNOWN = 'Duality.town can’t tell who is signed in right now. Trying again…'
 
 export const sessionState = (): SessionState => state
 
@@ -127,13 +143,28 @@ export function signIn(): void {
  * Worker did not say, so what this page believes is not confirmed.
  */
 export async function refreshSession(): Promise<boolean> {
+  const before = asked
   // A dropped network or a Worker in trouble gets two more tries, a second apart: this ask is the one
   // that sees the new session, so it must come back.
   for (let tries = 0; tries < 3; tries++) {
     if (await ask()) return true
     await new Promise(resolve => setTimeout(resolve, 1000))
   }
+  // Asked for because something said the session had changed: this page goes on asking.
+  // What was asked before the change says nothing about it, however late it answers.
+  unsure = true
+  answered = Math.max(answered, before + 1)
+  if (started) {
+    clearTimeout(retry)
+    retry = setTimeout(askAgain, FIRST_RETRY_MS, FIRST_RETRY_MS)
+  }
   return false
+}
+
+/** Signed out here: an answer still on its way is from before. */
+function out(): void {
+  answered = ++asked
+  settled({ status: 'signedOut' })
 }
 
 /**
@@ -147,7 +178,7 @@ export async function endSession(signal: AbortSignal): Promise<void> {
     signal
   })
   if (!res.ok) throw new Error(`sign-out answered ${res.status}`)
-  settle({ status: 'signedOut' })
+  out()
 }
 
 /**
@@ -159,8 +190,8 @@ export async function deleteAccount(): Promise<void> {
   if (!res.ok) {
     const body = (await res.json().catch(() => ({}))) as { errorMessage?: string }
     // Signed out already (the session lapsed): the page offers sign-in instead.
-    if (res.status === 401) settle({ status: 'signedOut' })
+    if (res.status === 401) out()
     throw new Error(body.errorMessage ?? `delete-account answered ${res.status}`)
   }
-  settle({ status: 'signedOut' })
+  out()
 }

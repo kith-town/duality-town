@@ -18,7 +18,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import { type Character, derive } from '../builder/character'
 import { seatCharacters } from '../builder/party'
 import { useCharacters } from '../builder/store'
-import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
+import { SESSION_UNKNOWN, sessionState, signIn, subscribeSession } from '../lib/auth/session'
 import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
 import type { ClientMessage } from '../table/protocol'
@@ -515,7 +515,7 @@ export function JoinView({ invite }: { invite: string }) {
     <div className="camp-missing">
       <h1>{name ? `Join ${name}` : 'Join a campaign'}</h1>
       {session.status === 'loading' && session.failed ? (
-        <p role="status">Duality.town can’t tell who is signed in right now. Trying again…</p>
+        <p role="status">{SESSION_UNKNOWN}</p>
       ) : error ? (
         <p>
           {error}. Ask your GM for a new link. <a href={href.list}>All campaigns</a>

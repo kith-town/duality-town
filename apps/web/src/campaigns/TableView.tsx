@@ -7,7 +7,7 @@ import { allCharacters } from '../builder/store'
 import { useSyncStatus as useCharacterSync } from '../builder/sync'
 import { catchUp } from '../builder/useParty'
 import { ask } from '../lib/ask'
-import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
+import { SESSION_UNKNOWN, sessionState, signIn, subscribeSession } from '../lib/auth/session'
 import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
 import { forTable, stamp, usePlayerSeat } from '../table/seat'
@@ -83,7 +83,11 @@ export function TableView({ id }: { id: string }) {
     return (
       <div className="camp-missing">
         <StopNotice id={id} />
-        <p className="muted">Opening the campaign…</p>
+        <p className="muted" role="status">
+          {session.status === 'loading' && session.failed
+            ? SESSION_UNKNOWN
+            : 'Opening the campaign…'}
+        </p>
         <StopSign id={id} />
       </div>
     )
