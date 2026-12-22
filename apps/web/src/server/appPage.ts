@@ -26,6 +26,7 @@ import communities from 'daggerheart-reference/data/communities.json'
 import subclasses from 'daggerheart-reference/data/subclasses.json'
 import { ogPath } from '../og/preview'
 import type { Sql } from './db'
+import { notAway } from './kithAway'
 import { PORTRAITS_PATH } from './portraits'
 import { type PublicCharacter, publicCharacter, sharedCharacter } from './shares'
 import type { TableRooms } from './tables'
@@ -135,12 +136,12 @@ export async function appMeta(sql: Sql, pathname: string): Promise<Meta | null> 
   // the GM's alone. Several GMs may use the same short id; the newest table is read.
   const t =
     kind === 't'
-      ? await sql.first<T>(`${TABLE} where t.id = ?`, id)
+      ? await sql.first<T>(`${TABLE} where t.id = ? and ${notAway('t')}`, id)
       : kind === 'join'
-        ? await sql.first<T>(`${TABLE} where t.invite = ?`, id)
+        ? await sql.first<T>(`${TABLE} where t.invite = ? and ${notAway('t')}`, id)
         : kind === 'g'
           ? await sql.first<T>(
-              `${TABLE} where t.campaign_id = ? order by t.created_at desc limit 1`,
+              `${TABLE} where t.campaign_id = ? and ${notAway('t')} order by t.created_at desc limit 1`,
               id
             )
           : null
@@ -194,8 +195,9 @@ export async function seatRedirect(
   if ((kind !== 'g' && kind !== 't') || !id || pc !== 'pc' || !account) return null
   const table = await sql.first<{ id: string; owner_id: string }>(
     kind === 't'
-      ? 'select id, owner_id from live_tables where id = ?'
-      : 'select id, owner_id from live_tables where campaign_id = ? order by created_at desc limit 1',
+      ? `select id, owner_id from live_tables t where id = ? and ${notAway('t')}`
+      : `select id, owner_id from live_tables t where campaign_id = ? and ${notAway('t')}
+         order by created_at desc limit 1`,
     id
   )
   if (!table) return null

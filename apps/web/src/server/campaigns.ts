@@ -7,16 +7,18 @@
  *     newer (`updatedAt`): the answer is the one kept, so the last edit wins
  *     and a stale device learns it lost. A save that names the copy it was edited
  *     from (`savedOn`) lands only on that copy, or is answered 412 with the newer one.
- *   - `DELETE /api/campaigns/<id>` → gone, for every device, and its table with it.
+ *   - `DELETE /api/campaigns/<id>` → gone, for every device, its table with it, and Kith.town told.
  *
  * Campaigns keep working signed out, from the browser's own copy
  * (`src/campaigns/store.ts`); these routes answer 401 then.
  */
 
+import type { KithBinding } from 'kithtown/client'
 import { isForAnother } from '../lib/auth/paths'
 import { savedOn } from '../lib/savedOn'
 import { type Identity, json, sameOrigin } from './auth/index'
 import type { Sql } from './db'
+import { tellKithGone } from './kithAway'
 import { saveOn } from './saveOn'
 import { closeCampaignTable, type TableRooms } from './tables'
 
@@ -39,7 +41,10 @@ export async function handleCampaigns(
   sql: Sql,
   who: (request: Request) => Promise<Identity | null>,
   rooms: TableRooms,
-  now = Date.now()
+  now = Date.now(),
+  kith?: KithBinding,
+  /** The request's `waitUntil`: work that outlives the answer (telling Kith.town). */
+  waitUntil?: (work: Promise<unknown>) => void
 ): Promise<Response | null> {
   const url = new URL(request.url)
   const path = url.pathname.replace(/(.)\/$/, '$1')
@@ -58,7 +63,10 @@ export async function handleCampaigns(
   if (method === 'PUT') return save(request, sql, me.accountId, id)
   if (method === 'DELETE') {
     // Before the campaign is marked gone, which a device takes as done and never sends again.
-    await closeCampaignTable(sql, rooms, me.accountId, id)
+    const kithCampaign = await closeCampaignTable(sql, rooms, me.accountId, id)
+    // Now, as the table that says which it was is gone: a try after a failed write finds none.
+    const told = tellKithGone(kith, sql, me, kithCampaign)
+    if (waitUntil) waitUntil(told)
     await sql.run(
       `insert into campaigns (account_id, id, body, updated_at, deleted_at) values (?, ?, '', ?, ?)
        on conflict (account_id, id) do update set body = '', updated_at = excluded.updated_at,
@@ -68,6 +76,7 @@ export async function handleCampaigns(
       now,
       now
     )
+    if (!waitUntil) await told
     return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } })
   }
   return null

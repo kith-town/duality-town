@@ -79,6 +79,7 @@ export type TableRoomApi = {
   stopTold(told: StopTold): StopAnswered
   liftStop(accountId: string, at: number): boolean
   close(): Promise<void>
+  sendAway(): void
 }
 
 /** How long Kith.town takes one person's presses for the same one (two minutes), and a little over. */

@@ -9,6 +9,7 @@ import { SITE_ORIGIN } from '../campaigns/activity/frame'
 import type { Campaign } from '../campaigns/campaign'
 import { onLocalChange } from '../campaigns/store'
 import { sessionState, subscribeSession } from '../lib/auth/session'
+import { keepAway, keptAway } from './awayCampaigns'
 import { forgetSections, keepSections } from './kithSection'
 import { dropTable } from './socket'
 
@@ -23,11 +24,17 @@ export type TableInfo = {
   kithCampaignId?: string
 }
 
-export type TablesState = { loaded: boolean; tables: TableInfo[]; error: string | null }
+export type TablesState = {
+  loaded: boolean
+  tables: TableInfo[]
+  /** The GM's own campaigns hidden with their Kith.town campaign (`src/server/kithAway.ts`). */
+  away: string[]
+  error: string | null
+}
 
 const API = '/api/tables/'
 
-let state: TablesState = { loaded: false, tables: [], error: null }
+let state: TablesState = { loaded: false, tables: [], away: keptAway(), error: null }
 const listeners = new Set<() => void>()
 function set(next: Partial<TablesState>) {
   state = { ...state, ...next }
@@ -46,6 +53,7 @@ function start() {
     if (status === 'signedIn') void refreshTables()
     else if (status === 'signedOut') {
       forgetSections()
+      // Hidden campaigns stay so: a session that lapsed leaves the browser its copies.
       set({ loaded: true, tables: [] })
     }
   }
@@ -91,9 +99,13 @@ async function call(path: string, init: RequestInit = {}): Promise<Response> {
 
 export async function refreshTables(): Promise<void> {
   try {
-    const { tables } = (await (await call('')).json()) as { tables: TableInfo[] }
+    const { tables, away = [] } = (await (await call('')).json()) as {
+      tables: TableInfo[]
+      away?: string[]
+    }
     keepSections(tables, true)
-    set({ loaded: true, tables, error: null })
+    keepAway(away)
+    set({ loaded: true, tables, away, error: null })
   } catch (e) {
     set({ loaded: true, error: (e as Error).message })
   }

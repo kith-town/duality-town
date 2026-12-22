@@ -22,7 +22,8 @@ import {
   type KithSite as KithSiteContract,
   kithSiteAnswer,
   type Seated,
-  type SeatedInput
+  type SeatedInput,
+  type ShownInput
 } from 'kithtown/kith/worker'
 import { ERROR_REPORT_PATH, handleErrorReport } from 'kithtown/worker/errors'
 import type { FeedbackRefusal } from 'kithtown/worker/feedback'
@@ -35,6 +36,7 @@ import { botStore } from './server/botStore'
 import { d1Sql } from './server/db'
 import type { Env } from './server/env'
 import { FEEDBACK_CRON, sweepFeedback } from './server/feedback'
+import { shown } from './server/kithAway'
 import {
   type AdoptInput,
   adopt,
@@ -65,9 +67,7 @@ type FromKith<T extends { aliases?: string[] }> = Omit<T, 'aliases'> & { aliases
 
 export class KithSite
   extends WorkerEntrypoint<Env, { caller?: string }>
-  // `shown` (a campaign hidden with its GM's switched off Kith account) is not taken yet:
-  // Kith asks again later until it is.
-  implements Omit<KithSiteContract<Provisioned>, 'shown'>
+  implements KithSiteContract<Provisioned>
 {
   /**
    * Make the GM's account, campaign and linked table here for a Kith table, or
@@ -114,6 +114,12 @@ export class KithSite
   seated(input: SeatedInput): Promise<Seated> {
     if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
     return seated(d1Sql(this.env.SHARED), input)
+  }
+
+  /** Hide what is linked to a Kith campaign, or show it again, as Kith does (`server/kithAway.ts`). */
+  shown(input: ShownInput): Promise<{ ok: true }> {
+    if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
+    return shown(d1Sql(this.env.SHARED), tableRooms, input)
   }
 }
 
