@@ -106,9 +106,10 @@
   --st-motion: 120ms;
 }
 
-/* Dark: the same sheet by lamplight. Deep plum paper, the bands a step lighter
-   than the page, the ink a pale lavender. Set on <html> by the head script in
-   Base.astro, from the reader's choice or else the system's; print stays light. */
+/* Dark: the same sheet by lamplight. Deep plum paper, the bands lighter than the
+   boxes they head and greyer than their frames, the ink a pale lavender. Set on
+   <html> by the head script in Base.astro, from the reader's choice or else the
+   system's; print stays light. */
 @media screen {
   :root[data-theme='dark'] {
     --page: #16111d;
@@ -122,7 +123,7 @@
     --ink-muted: #a99fba;
     --plum: #cdbcf2;
     --plum-tint: #c5bbda;
-    --band: #3b2b5e;
+    --band: #4a3f66;
     --chrome: #21183a;
     --frame: #7a66ad;
     --line: rgb(140 120 190 / 0.4);

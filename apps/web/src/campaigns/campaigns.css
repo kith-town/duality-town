@@ -132,7 +132,7 @@
   font-size: 0.82rem;
 }
 .camp-bar input::placeholder {
-  color: color-mix(in srgb, var(--plum-tint) 60%, transparent);
+  color: var(--plum-tint);
 }
 .camp .camp-bar input:focus {
   background: rgb(255 255 255 / 0.08);
@@ -419,7 +419,8 @@ st-campaign.camp-dash::part(main) {
   margin: 0;
   padding: 0.3rem 0.8rem 0.2rem;
   border-radius: 5px;
-  background: var(--band);
+  /* The frame's own colour, so the plaque is part of the line it sits on. */
+  background: var(--frame);
   color: var(--on-band);
   font-size: 0.7rem;
   line-height: 1;
