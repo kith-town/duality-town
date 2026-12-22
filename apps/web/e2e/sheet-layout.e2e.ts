@@ -74,7 +74,8 @@ test('a wide screen shows every column of the Sheet page side by side', async ({
   for (const part of ['.vr-gold', '.hope-sec', '.vr-feature', '.vr-exp', '.conditions'])
     await expect(grid.locator(part)).toBeVisible()
   await expect(page.locator('st-sheet-columns .vr-gold')).toHaveCount(0)
-  const top = await box(page, '.top-groups')
+  // Settled first: read while a font arrives, the two boxes are of different layouts.
+  const top = await settledBox(page, '.top-groups')
   const pages = await box(page, '.sheet-tabs')
   expect(pages.y).toBeGreaterThanOrEqual(top.y + top.height)
 
