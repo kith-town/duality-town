@@ -94,7 +94,8 @@ function useKith(id: string, campaignId?: string) {
     let live = true
     const before = saves.current
     kithSide(id, '').then(
-      // Something saved while this was read is the newer answer.
+      // Something saved while this was read is the newer answer. An empty one still replaces
+      // the last: a player taken off the table is told the same as when Kith.town is away.
       read => live && saves.current === before && setSide(read),
       (e: unknown) => live && setShown(was => was ?? { failed: (e as Error).message })
     )

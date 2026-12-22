@@ -127,8 +127,9 @@
 * {
   box-sizing: border-box;
 }
-/* A scrollbar that takes room takes it on every page, so none is wider than the next. */
-html {
+/* A scrollbar that takes room takes it on every page, so none is wider than the next;
+   an embedded card never scrolls. */
+html:not(:has(> body.embed)) {
   scrollbar-gutter: stable;
 }
 body {
