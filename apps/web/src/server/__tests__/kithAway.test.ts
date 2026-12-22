@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import type { KithBinding } from 'kithtown/client'
 import { d1Sql } from 'kithtown/worker/d1'
 import { testDatabase } from 'kithtown/worker/d1/testing'
-import { appMeta } from '../appPage'
+import { appMeta, seatRedirect } from '../appPage'
 import type { Identity } from '../auth/index'
 import { botStore } from '../botStore'
 import { handleCampaigns } from '../campaigns'
@@ -158,6 +158,16 @@ describe('a campaign hidden on Kith.town', () => {
     expect(
       (await tables(GM, 'POST', '', { campaignId: 'camp-tablehidden', name: 'x', fear: 0 })).status
     ).toBe(409)
+    expect((await tables(RAE, 'GET', `join/${INVITE}-tablehidden/`)).status).toBe(404)
+    expect((await tables(RAE, 'GET', `join/${INVITE}-tableplain/`)).status).toBe(200)
+    const seatOf = (kind: string, id: string) =>
+      seatRedirect(sql, new Request(ORIGIN), [kind, id, 'pc', RAE.accountId], {
+        who: async () => null,
+        rooms: () => ({ characterOf: async () => 'abcd' }) as unknown as TableRoomStub
+      })
+    expect(await seatOf('t', 'tablehidden')).toBeNull()
+    expect(await seatOf('g', 'camp-tablehidden')).toBeNull()
+    expect(await seatOf('t', 'tableplain')).toBe('/build/c/abcd/')
     expect(await appMeta(sql, '/campaigns/t/tablehidden/')).toBeNull()
     expect(await appMeta(sql, '/campaigns/t/tableplain/')).not.toBeNull()
 
@@ -219,6 +229,26 @@ describe('a campaign deleted here', () => {
     await tables(RAE, 'DELETE', 'tableother/')
     expect(told).toHaveLength(1)
     await tables(GM, 'DELETE', 'tableother/')
+    expect(told).toEqual([{ campaignId: 'k1' }, { campaignId: 'k2' }])
+  })
+
+  it('is told even when the campaign itself could not be marked gone, or was only asked onto it', async () => {
+    const { sql, told, forget } = world()
+    const run = sql.run
+    sql.run = async (q, ...b) => {
+      if (q.includes('insert into campaigns')) throw new Error('D1 hiccup')
+      return run(q, ...b)
+    }
+    await expect(forget('camp-tablehidden')).rejects.toThrow('D1 hiccup')
+    sql.run = run
+    await new Promise(resolve => setTimeout(resolve, 10))
+    expect(told).toEqual([{ campaignId: 'k1' }])
+    sql.sqlite
+      .query(
+        "update live_tables set kith_campaign_id = null, kith_asked_id = 'k2' where id = 'tableother'"
+      )
+      .run()
+    await forget('camp-tableother')
     expect(told).toEqual([{ campaignId: 'k1' }, { campaignId: 'k2' }])
   })
 

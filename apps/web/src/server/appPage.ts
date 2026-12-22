@@ -195,8 +195,9 @@ export async function seatRedirect(
   if ((kind !== 'g' && kind !== 't') || !id || pc !== 'pc' || !account) return null
   const table = await sql.first<{ id: string; owner_id: string }>(
     kind === 't'
-      ? 'select id, owner_id from live_tables where id = ?'
-      : 'select id, owner_id from live_tables where campaign_id = ? order by created_at desc limit 1',
+      ? `select id, owner_id from live_tables t where id = ? and ${notAway('t')}`
+      : `select id, owner_id from live_tables t where campaign_id = ? and ${notAway('t')}
+         order by created_at desc limit 1`,
     id
   )
   if (!table) return null

@@ -64,6 +64,9 @@ export async function handleCampaigns(
   if (method === 'DELETE') {
     // Before the campaign is marked gone, which a device takes as done and never sends again.
     const kithCampaign = await closeCampaignTable(sql, rooms, me.accountId, id)
+    // Now, as the table that says which it was is gone: a try after a failed write finds none.
+    const told = tellKithGone(kith, sql, me, kithCampaign)
+    if (waitUntil) waitUntil(told)
     await sql.run(
       `insert into campaigns (account_id, id, body, updated_at, deleted_at) values (?, ?, '', ?, ?)
        on conflict (account_id, id) do update set body = '', updated_at = excluded.updated_at,
@@ -73,9 +76,7 @@ export async function handleCampaigns(
       now,
       now
     )
-    const told = tellKithGone(kith, sql, me, kithCampaign)
-    if (waitUntil) waitUntil(told)
-    else await told
+    if (!waitUntil) await told
     return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } })
   }
   return null

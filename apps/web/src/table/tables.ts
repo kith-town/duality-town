@@ -33,7 +33,27 @@ export type TablesState = {
 
 const API = '/api/tables/'
 
-let state: TablesState = { loaded: false, tables: [], away: [], error: null }
+/** The hidden campaigns as last read, so they stay hidden until the next read, or if it fails. */
+const AWAY_KEY = 'duality.campaigns.away'
+
+function keptAway(): string[] {
+  try {
+    const kept: unknown = JSON.parse(localStorage.getItem(AWAY_KEY) ?? '[]')
+    return Array.isArray(kept) ? kept.filter(id => typeof id === 'string') : []
+  } catch {
+    return []
+  }
+}
+function keepAway(away: string[]) {
+  try {
+    if (away.length) localStorage.setItem(AWAY_KEY, JSON.stringify(away))
+    else localStorage.removeItem(AWAY_KEY)
+  } catch {
+    // Not kept: they are hidden once the tables are read.
+  }
+}
+
+let state: TablesState = { loaded: false, tables: [], away: keptAway(), error: null }
 const listeners = new Set<() => void>()
 function set(next: Partial<TablesState>) {
   state = { ...state, ...next }
@@ -52,6 +72,7 @@ function start() {
     if (status === 'signedIn') void refreshTables()
     else if (status === 'signedOut') {
       forgetSections()
+      keepAway([])
       set({ loaded: true, tables: [], away: [] })
     }
   }
@@ -97,12 +118,13 @@ async function call(path: string, init: RequestInit = {}): Promise<Response> {
 
 export async function refreshTables(): Promise<void> {
   try {
-    const { tables, away } = (await (await call('')).json()) as {
+    const { tables, away = [] } = (await (await call('')).json()) as {
       tables: TableInfo[]
       away?: string[]
     }
     keepSections(tables, true)
-    set({ loaded: true, tables, away: away ?? [], error: null })
+    keepAway(away)
+    set({ loaded: true, tables, away, error: null })
   } catch (e) {
     set({ loaded: true, error: (e as Error).message })
   }

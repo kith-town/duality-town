@@ -70,6 +70,7 @@ type Row = {
   name: string
   gm_name: string
   kith_campaign_id: string | null
+  kith_asked_id: string | null
 }
 
 const ID = /^[a-z0-9]{8,40}$/
@@ -155,7 +156,7 @@ export async function handleTables(
     if (isGm) {
       await closeTable(sql, rooms, id)
       // The Campaigns app closes a table only as its campaign is deleted.
-      await after(tellKithGone(kith, sql, me, row.kith_campaign_id), waitUntil)
+      await after(tellKithGone(kith, sql, me, kithIdOf(row)), waitUntil)
     } else {
       await sql.run(
         'delete from table_seats where table_id = ? and account_id = ?',
@@ -236,14 +237,18 @@ export async function closeCampaignTable(
   owner: string,
   campaignId: string
 ): Promise<string | null> {
-  const row = await sql.first<Pick<Row, 'id' | 'kith_campaign_id'>>(
-    'select id, kith_campaign_id from live_tables where owner_id = ? and campaign_id = ?',
+  const row = await sql.first<Pick<Row, 'id' | 'kith_campaign_id' | 'kith_asked_id'>>(
+    'select id, kith_campaign_id, kith_asked_id from live_tables where owner_id = ? and campaign_id = ?',
     owner,
     campaignId
   )
   if (row) await closeTable(sql, rooms, row.id)
-  return row?.kith_campaign_id ?? null
+  return row && kithIdOf(row)
 }
+
+/** The Kith.town campaign a table is on, or was asked onto before it was linked or since it was unlinked. */
+const kithIdOf = (row: Pick<Row, 'kith_campaign_id' | 'kith_asked_id'>): string | null =>
+  row.kith_campaign_id ?? (row.kith_asked_id || null)
 
 /** The campaign a Discord channel is bound to, as this account opens it; nothing when it can't. */
 async function boundTo(
@@ -346,7 +351,8 @@ async function open(
       invite: randomToken(18),
       name,
       gm_name: nameOf(me),
-      kith_campaign_id: null
+      kith_campaign_id: null,
+      kith_asked_id: null
     }
     await sql.run(
       `insert into live_tables (id, owner_id, campaign_id, invite, name, gm_name, created_at)
@@ -385,7 +391,8 @@ async function invited(sql: Sql, invite: string, me: Identity | null): Promise<R
   const row = INVITE.test(invite)
     ? await sql.first<Row>('select * from live_tables where invite = ?', invite)
     : null
-  if (!row) return json({ errorMessage: 'That invite is not valid any more' }, 404)
+  if (!row || (await isAway(sql, row.kith_campaign_id)))
+    return json({ errorMessage: 'That invite is not valid any more' }, 404)
   const joined =
     me !== null &&
     (row.owner_id === me.accountId ||
