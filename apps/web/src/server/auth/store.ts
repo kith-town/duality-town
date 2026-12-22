@@ -10,13 +10,14 @@ export { SESSION_MS, waitingFor } from 'kithtown/worker/auth'
 
 /**
  * Everything the account saved: its characters and their share links, its
- * campaigns, tables, seats and Discord channels.
+ * campaigns, their kept versions, tables, seats and Discord channels.
  * Each table that holds an account's rows is named here, so nothing relies on
  * the database enforcing its foreign keys.
  */
 export async function forgetSavedRows(sql: Sql, accountId: string): Promise<void> {
   await sql.run('delete from character_shares where account_id = ?', accountId)
   await sql.run('delete from characters where account_id = ?', accountId)
+  await sql.run('delete from saved_versions where account_id = ?', accountId)
   await sql.run('delete from discord_channels where account_id = ?', accountId)
   await sql.run('delete from campaigns where account_id = ?', accountId)
   await sql.run(

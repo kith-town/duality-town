@@ -288,6 +288,10 @@ describe('exporting an account', () => {
       "insert into kith_seat_asks (table_id, account_id, kith_campaign_id, answered_at) values ('t1', ?, 'k1', 14)",
       id
     )
+    run(
+      "insert into saved_versions (account_id, kind, item_id, body, updated_at, kept_at) values (?, 'campaign', 'c1', '{}', 4, 15)",
+      id
+    )
     const res = await answer(get(AUTH_PATHS.exportAccount, session), d)
     expect(res.status).toBe(200)
     expect(res.headers.get('content-disposition')).toStartWith('attachment; filename="dt-account-')
@@ -318,6 +322,9 @@ describe('exporting an account', () => {
       campaignsOffKithTown: [{ campaignId: 'c1', kithCampaignId: 'k1', offAt: 12 }],
       campaignsKithSectionHidden: [{ campaignId: 'c1', hiddenAt: 13 }],
       kithSeatAnswers: [{ tableId: 't1', kithCampaignId: 'k1', answeredAt: 14 }],
+      overwrittenVersions: [
+        { kind: 'campaign', id: 'c1', body: {}, updatedAt: 4, overwrittenAt: 15 }
+      ],
       feedback: [{ kind: 'report', text: 'Broke', page: null, sentAt: 11, issue: null }]
     })
   })
