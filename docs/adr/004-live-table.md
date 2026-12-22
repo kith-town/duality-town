@@ -56,7 +56,11 @@ PLAN.md's Phase 4, built the way salvageunion.io builds its Game rooms (SU-SRD A
   it (`suggestions`, the room's second migration, at most twenty waiting per player) and shows it
   only to the GM and that player. The player applies it, which changes their own sheet through the
   Builder's store and so reaches the room like any mark, or turns it down; the GM can withdraw it.
-  The room never writes a character: a suggestion is a message, not an edit.
+  The room never writes a character: a suggestion is a message, not an edit. It keeps what the
+  player did with it (`answers`), for the GM alone.
+- **Rolls on a seated character's sheet show to the whole table** (`campaigns/RollFeed.tsx`), kept
+  in the room until the next session starts, thirty at most. A roll with Fear does not raise the
+  Fear by itself: the GM adds it with one press (Jrvs, December 2026), once, whichever device.
 
 ## Licence
 
@@ -65,7 +69,6 @@ carries only SRD-derived characters the players made.
 
 ## Not done
 
-- **Rolls on the GM's screen** wait for dice on the sheet.
 - **No `previews` block** yet: Previews are off for this Worker (docs/ops/deploys.md). Add it
   before turning Previews on. Rooms are backed up to R2 each night (`dh-archive`,
   `src/server/table/backup.ts`); a restore loads a dump with the kit's `loadRoom` and is not

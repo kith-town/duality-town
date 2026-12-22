@@ -25,6 +25,7 @@ import { isDown, setTable, withOneMore } from './fight'
 import { useSeats } from './LiveTable'
 import { Bubble, EnvironmentCard, FearTrack, Head } from './parts'
 import { resolve } from './party'
+import { GmRolls } from './RollFeed'
 import { RunParty } from './RunParty'
 import { RunTools } from './RunTools'
 import { href, updateCampaign } from './store'
@@ -201,6 +202,7 @@ export default function RunView({ c, e }: { c: Campaign; e: Encounter }) {
             <Head aside={c.countdowns.length || undefined}>Countdowns</Head>
             <Countdowns c={c} compact />
           </section>
+          <GmRolls c={c} />
           {e.notes && (
             <section className="run-notes-cell" aria-label="Notes">
               <Head>Notes</Head>

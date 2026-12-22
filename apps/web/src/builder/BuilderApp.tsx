@@ -7,6 +7,7 @@
 
 import { Button } from 'kithtown/ui/react/button'
 import { useState } from 'react'
+import { Suggestions } from '../campaigns/SeatSuggestions'
 import BackupTools from '../components/BackupTools'
 import { SAVED_WHERE, SaveNotice } from '../components/SaveNotice'
 import { signIn } from '../lib/auth/session'
@@ -84,8 +85,15 @@ export default function BuilderApp({
 
 /** The player's own sheet, with the party of the campaign it is assigned to. */
 function OwnSheet({ c, page }: { c: Character; page: SheetPage }) {
-  const party = useParty(c.id)
-  return <Sheet c={c} party={party} page={page} />
+  const at = useParty(c.id)
+  return (
+    <Sheet
+      c={c}
+      party={at?.party ?? null}
+      page={page}
+      notice={at && <Suggestions tableId={at.id} waiting={at.table.suggestions} assigned={c} />}
+    />
+  )
 }
 
 function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatus }) {

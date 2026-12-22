@@ -16,11 +16,15 @@ import type { RoomSql } from 'kithtown/kith/worker/rooms'
 import type { Countdown } from '../../campaigns/encounter'
 import { emptyRules, type Rules } from '../../campaigns/rulesets'
 import {
+  type Answer,
   type ClientMessage,
   MAX_FEAR,
+  MAX_ROLLS,
   type Role,
+  type RollSaid,
   type Seat,
   type Suggestion,
+  type TableRoll,
   type TableSnapshot
 } from '../../table/protocol'
 
@@ -40,6 +44,17 @@ const MIGRATIONS = [
      id text primary key,
      account_id text not null,
      body text not null,
+     at integer not null
+   );`,
+  `create table if not exists rolls (
+     id text primary key,
+     body text not null,
+     at integer not null
+   );
+   create table if not exists answers (
+     id text primary key,
+     account_id text not null,
+     applied integer not null,
      at integer not null
    );`
 ]
@@ -180,6 +195,7 @@ export class TableLogic {
   unseat(accountId: string): void {
     this.sql.exec('delete from seats where account_id = ?', accountId)
     this.sql.exec('delete from suggestions where account_id = ?', accountId)
+    this.sql.exec('delete from answers where account_id = ?', accountId)
   }
 
   /** The GM closed the table: nothing is kept. */
@@ -187,6 +203,8 @@ export class TableLogic {
     this.sql.exec('delete from meta')
     this.sql.exec('delete from seats')
     this.sql.exec('delete from suggestions')
+    this.sql.exec('delete from rolls')
+    this.sql.exec('delete from answers')
   }
 
   roleOf(accountId: string): Role | null {
@@ -233,6 +251,33 @@ export class TableLogic {
       )[0]
       if (!row || (role !== 'gm' && row.account_id !== accountId)) return 'refused'
       this.sql.exec('delete from suggestions where id = ?', m.id)
+      if (role !== 'gm' && m.applied !== undefined) {
+        this.sql.exec(
+          'insert or replace into answers (id, account_id, applied, at) values (?, ?, ?, ?)',
+          m.id,
+          accountId,
+          m.applied ? 1 : 0,
+          now
+        )
+        this.sql.exec(
+          'delete from answers where id not in (select id from answers order by at desc, id limit ?)',
+          MAX_SUGGESTIONS
+        )
+      }
+      return 'changed'
+    }
+    if (m.type === 'roll') {
+      if (role !== 'player') return 'refused'
+      this.sql.exec(
+        'insert or ignore into rolls (id, body, at) values (?, ?, ?)',
+        m.id,
+        JSON.stringify(m.roll),
+        now
+      )
+      this.sql.exec(
+        'delete from rolls where id not in (select id from rolls order by at desc, id limit ?)',
+        MAX_ROLLS
+      )
       return 'changed'
     }
     if (m.type === 'character') {
@@ -247,8 +292,20 @@ export class TableLogic {
       return 'changed'
     }
     if (role !== 'gm') return 'refused'
+    if (m.type === 'took') {
+      const row = this.sql.exec<{ body: string }>('select body from rolls where id = ?', m.id)[0]
+      const said = row ? (JSON.parse(row.body) as RollSaid) : null
+      // Taken already, from the GM's other device.
+      if (!said?.fear) return 'ignored'
+      this.addFear(said.fear)
+      const took = JSON.stringify({ ...said, fear: 0 })
+      this.sql.exec('update rolls set body = ? where id = ?', took, m.id)
+      return 'changed'
+    }
     if (m.type === 'session') {
       if (this.sessionJustStarted(now)) return 'ignored'
+      this.sql.exec('delete from rolls')
+      this.sql.exec('delete from answers')
       this.set('session', (this.get('session') ?? 0) + 1)
       this.set('sessionAt', now)
       return 'changed'
@@ -317,6 +374,14 @@ export class TableLogic {
     return fired.map(c => `Countdown triggered: ${c.name}`)
   }
 
+  private answers(): Answer[] {
+    return this.sql
+      .exec<{ id: string; account_id: string; applied: number; at: number }>(
+        'select id, account_id, applied, at from answers order by at desc, id'
+      )
+      .map(r => ({ id: r.id, to: r.account_id, applied: r.applied === 1, at: r.at }))
+  }
+
   /** The table as `you` sees it, with `online` the accounts that have a socket open. */
   snapshot(you: string, online: ReadonlySet<string>): TableSnapshot | null {
     const gm = this.get('gm')
@@ -350,6 +415,11 @@ export class TableLogic {
           at: r.at
         })
       )
+    const rolls = this.sql
+      .exec<{ id: string; body: string; at: number }>(
+        'select id, body, at from rolls order by at desc, id'
+      )
+      .map((r): TableRoll => ({ ...(JSON.parse(r.body) as RollSaid), id: r.id, at: r.at }))
     return {
       type: 'table',
       id: this.get('id') ?? '',
@@ -360,6 +430,8 @@ export class TableLogic {
       gm: { ...gm, online: online.has(gm.accountId) },
       seats,
       suggestions,
+      rolls,
+      ...(role === 'gm' ? { answers: this.answers() } : {}),
       session: this.get('session') ?? 0,
       you: { accountId: you, role }
     }

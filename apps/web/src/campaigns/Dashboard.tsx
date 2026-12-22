@@ -26,6 +26,7 @@ import { CampaignKith, InvitePlayers, RailStopSign, StartSession, useSeats } fro
 import { Party } from './Party'
 import { Bubble, FearTrack, Head } from './parts'
 import { partyLevel, resolve } from './party'
+import { GmRolls } from './RollFeed'
 import { RulesList } from './RulesView'
 import { adopted } from './rulesets'
 import { CAMPAIGN_TABS, type CampaignTab, href, updateCampaign } from './store'
@@ -286,6 +287,7 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
         <Head>Players</Head>
         <InvitePlayers c={c} />
         {tab !== 'overview' && <RailStopSign c={c} />}
+        <GmRolls c={c} />
       </section>
     </CampaignLayout>
   )

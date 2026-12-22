@@ -10,7 +10,7 @@
  * on another character's roll, rest or session. Each entry cites its page;
  * the sheet, the dice tray and the rest dialog read them from here.
  */
-import type { Seat, TableSnapshot } from '../table/protocol'
+import type { RollSaid, Seat, TableSnapshot } from '../table/protocol'
 import { type Character, type Derived, derive, upgrade } from './character'
 
 export type Ally = {
@@ -29,6 +29,10 @@ export type Party = {
   /** The campaign, for a link back to it. */
   href: string
   allies: Ally[]
+  /** Shows a roll to the whole table; its id, or null when it is not connected. */
+  share?: (roll: RollSaid) => string | null
+  /** The rolls the table has. */
+  shown?: string[]
 }
 
 /** The seats' characters, by account, read as the Builder reads its own. */

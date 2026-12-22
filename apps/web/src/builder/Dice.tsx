@@ -22,7 +22,7 @@ import {
   ralliesFor,
   tagTeam
 } from './party'
-import { DieGlyph, type RollLog } from './rollLog'
+import { DieGlyph, type RollLog, useTableRolls } from './rollLog'
 import {
   type Advantage,
   type Damage,
@@ -117,6 +117,7 @@ export function DiceTray({
   /** A weapon that deals either type, used for magic damage. */
   const [asMagic, setAsMagic] = useState(false)
   const [damage, setDamage] = useState<Damage | null>(null)
+  const { say, told } = useTableRolls(keep, c, party)
   const go = useRef<HTMLButtonElement>(null)
 
   /** What a roll pays for is chosen again for each roll: nothing carries over unpaid. */
@@ -195,6 +196,7 @@ export function DiceTray({
       ...(teamTerms?.use ? [teamTerms.use] : []),
       ...(rallyFrom ? [RALLY_USE(rallyFrom.from)] : [])
     ]
+    const fear = r.outcome === 'fear' && !reaction ? (team ? 2 : 1) : 0
     const changes = [
       ...(chosen.length
         ? [`${chosen.length} Hope spent on ${chosen.map(e => e.name).join(' and ')}`]
@@ -211,20 +213,21 @@ export function DiceTray({
         : []),
       ...(team && r.outcome !== 'fear' ? [`${teamName} gains a Hope too, on their sheet`] : []),
       ...(gain.stress && c.play.stress > 0 ? ['Cleared a Stress'] : []),
-      ...(r.outcome === 'fear' && !reaction
-        ? [team ? 'The GM gains a Fear for each of you (2)' : 'The GM gains a Fear']
-        : []),
+      ...(fear ? [team ? 'The GM gains a Fear for each of you (2)' : 'The GM gains a Fear'] : []),
       ...(reaction ? ['Reaction roll: no Hope or Fear'] : [])
     ]
     mark({ hope, stress, ...(used.length !== (c.play.used ?? []).length ? { used } : {}) })
     setRolled({ roll: r, advantage, changes, reaction })
     setDamage(null)
-    keep({
-      label: team ? `${current.label} (Tag Team)` : current.label,
-      result: headline(r),
-      detail: dualityDetail(r, advantage),
-      tone: r.outcome
-    })
+    say(
+      {
+        label: team ? `${current.label} (Tag Team)` : current.label,
+        result: headline(r),
+        detail: dualityDetail(r, advantage),
+        tone: r.outcome
+      },
+      fear
+    )
   }
   /** The allies whose features can still change this result. */
   const helpers = rolled ? helpersFor(gifts, rolled.roll, rolled.reaction) : []
@@ -234,7 +237,7 @@ export function DiceTray({
     const dmg = rollDamage(damageDice, rolled?.roll.outcome === 'critical')
     if (!dmg) return
     setDamage(dmg)
-    keep({
+    say({
       label: `${current.label.replace(/ attack$/, '')} damage`,
       result: `${dmg.total} ${damageType}`,
       detail: damageDetail(dmg),
@@ -317,6 +320,7 @@ export function DiceTray({
               ))}
             </ul>
           )}
+          {told}
           {helpers.length > 0 && (
             <div className="dice-allies">
               <h3>The party can step in</h3>
