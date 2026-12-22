@@ -203,7 +203,8 @@ describe('deleting an account', () => {
   /** An account with one character here, and Kith.town beside it. */
   async function withCharacter(kith = fakeKith()) {
     const d = deps({ kith: kith.binding })
-    const session = await signedIn(d)
+    // The stand-in Kith.town can't say whose a Discord is, so it is not there for the sign-in.
+    const session = await signedIn({ ...d, kith: undefined })
     const me = await identityOf(get(AUTH_PATHS.session, session), d.sql)
     await d.sql.run(
       "insert into characters (account_id, id, body, updated_at) values (?, 'abc12345', ?, 5)",

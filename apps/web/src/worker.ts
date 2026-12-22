@@ -202,7 +202,7 @@ export class BotGateway extends WorkerEntrypoint<Env, { caller?: string }> imple
   /** The store, once the binding says it is the bot. Private (`#`), so RPC never offers it. */
   #store(): BotStore {
     if (this.ctx.props?.caller !== 'duality-discord-bot') throw new Error('not_the_bot')
-    return botStore(this.env.SHARED, tableRooms)
+    return botStore(this.env.SHARED, tableRooms, this.env.KITH)
   }
 }
 
