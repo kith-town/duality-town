@@ -201,7 +201,33 @@
   display: grid;
   justify-items: start;
   gap: 0.35rem;
-  padding: 0.4rem 0.1rem;
+}
+.camp-rail .camp-box {
+  margin-bottom: 0.4rem;
+}
+/* Within an open tab, which is a frame already: a lighter one, and its rows are parted by
+   hairlines instead of being boxes themselves. */
+.camp-dash :is(.camp-col, .live-mine, .camp-party) .camp-box {
+  border-width: 1px;
+}
+.camp-dash :is(.camp-col, .live-mine, .camp-party) .camp-box > .pane-head {
+  border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+}
+.camp-dash .camp-box :is(.countdown, .session, .npc) {
+  padding: 0 0 0.6rem;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+}
+.camp-dash .camp-box :is(.countdowns, .sessions, .npcs) {
+  gap: 0.6rem;
+}
+.camp-dash .camp-party > .pane-head {
+  padding: 6px 12px;
+}
+.camp-dash .camp-box :is(.countdowns > .countdown, .sessions > .session):last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 
 /* ---- Campaign list ---- */
@@ -535,7 +561,7 @@ st-campaign.camp-dash::part(main) {
 .camp-col {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.35rem;
+  gap: 12px;
   min-width: 0;
 }
 .camp-empty {
@@ -705,6 +731,7 @@ st-campaign.camp-dash::part(main) {
 }
 .cd-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.45rem;
 }
@@ -725,7 +752,7 @@ st-campaign.camp-dash::part(main) {
   color: var(--on-gold);
 }
 .cd-name {
-  flex: 1;
+  flex: 1 1 9rem;
   display: grid;
   min-width: 0;
   line-height: 1.2;
@@ -747,7 +774,7 @@ st-campaign.camp-dash::part(main) {
   border-radius: 3px;
 }
 .cd-boxes i.on {
-  background: var(--band);
+  background: var(--plum);
 }
 .cd-actions {
   display: flex;
@@ -770,6 +797,7 @@ st-campaign.camp-dash::part(main) {
 }
 .cd-tools {
   display: inline-flex;
+  margin-left: auto;
   gap: 0.15rem;
 }
 .cd-tool {
@@ -807,8 +835,8 @@ st-campaign.camp-dash::part(main) {
   align-items: center;
   gap: 0.4rem;
   padding-right: 0.4rem;
-  border: 2px solid var(--frame);
-  border-radius: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
   background: var(--paper-raised);
   overflow: hidden;
 }
@@ -1635,6 +1663,29 @@ st-campaign.camp-dash::part(main) {
     flex: 1;
     display: grid;
   }
+  /* A row's name keeps its line; what goes with it takes the next. */
+  .enc-row {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    padding: 0 0.4rem 0.4rem 0;
+    /* The tier's band runs the height of both lines. */
+    background: linear-gradient(to right, var(--band) 2.5rem, transparent 0);
+  }
+  .enc-row .pcard-banner {
+    width: 2.5rem;
+  }
+  .enc-row-main {
+    flex: 1 0 100%;
+  }
+  .camp-dash .session-top {
+    flex-wrap: wrap;
+  }
+  .camp-dash .session-title {
+    flex: 1 1 60%;
+  }
+  .camp .camp-bar .camp-pitch {
+    text-overflow: ellipsis;
+  }
   /* Rows of choices run to the screen's edge and scroll, fading where there is more. */
   .enc .type-chips {
     flex-wrap: nowrap;
@@ -1691,7 +1742,7 @@ st-campaign.camp-dash::part(main) {
 .hb-new,
 .hb-adapt {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.75rem), 1fr));
   gap: 0.3rem;
 }
 .hb-adapt select {
@@ -2184,13 +2235,15 @@ a.camp-empty {
   flex-basis: 100%;
   margin: 0;
 }
+.downtime-fear p:empty {
+  margin-top: -0.35rem;
+}
 
 /* ---- Dashboard: the party across the top, then three columns with fixed roles ----
    Fear and countdowns | encounters and sessions | rules, NPCs, homebrew, notes. */
 .camp-party {
   display: grid;
-  gap: 0.4rem;
-  margin-bottom: 0.9rem;
+  gap: 12px;
 }
 .camp .party {
   display: grid;
@@ -2232,12 +2285,6 @@ a.camp-empty {
 }
 .party-tools .live-line {
   margin: 0;
-}
-.camp-col > .pane-head + * {
-  margin-top: 0.1rem;
-}
-.camp-col > * + .pane-head {
-  margin-top: 0.75rem;
 }
 
 /* An NPC: the name reads as a title; description and motive carry labels. */
@@ -2396,19 +2443,12 @@ html[data-activity] main {
 .live-kith-wait.is-gm {
   min-height: 22.4rem;
 }
-/* A rest's result has its lines before it is said. */
-.downtime-fear [role='status'] {
-  min-height: 2lh;
-}
 @media (max-width: 46rem) {
   .live-kith-wait {
     min-height: 15.5rem;
   }
   .live-kith-wait.is-gm {
     min-height: 26rem;
-  }
-  .downtime-fear [role='status'] {
-    min-height: 3lh;
   }
 }
 /* Folded to its header and one line, it waits at that height. */
