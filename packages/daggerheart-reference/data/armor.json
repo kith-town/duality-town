@@ -336,6 +336,186 @@
     }
   },
   {
+    "slug": "stormthread-habit",
+    "name": "Stormthread Habit",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 73
+    },
+    "tier": 2,
+    "thresholds": {
+      "major": 9,
+      "severe": 20
+    },
+    "baseScore": 4,
+    "feature": {
+      "name": "Absorbing",
+      "text": "Once per scene when you take magic damage, you can clear an Armor Slot."
+    }
+  },
+  {
+    "slug": "elundrian-chain-armor",
+    "name": "Elundrian Chain Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 73
+    },
+    "tier": 2,
+    "thresholds": {
+      "major": 9,
+      "severe": 21
+    },
+    "baseScore": 4,
+    "feature": {
+      "name": "Warded",
+      "text": "You reduce incoming magic damage by your Armor Score before applying it to your damage thresholds."
+    }
+  },
+  {
+    "slug": "harrowbone-armor",
+    "name": "Harrowbone Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 73
+    },
+    "tier": 2,
+    "thresholds": {
+      "major": 9,
+      "severe": 21
+    },
+    "baseScore": 4,
+    "feature": {
+      "name": "Resilient",
+      "text": "Before you mark your last Armor Slot, roll a d6. On a result of 6, reduce the severity by one threshold without marking an Armor Slot."
+    }
+  },
+  {
+    "slug": "irontree-breastplate-armor",
+    "name": "Irontree Breastplate Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 73
+    },
+    "tier": 2,
+    "thresholds": {
+      "major": 9,
+      "severe": 20
+    },
+    "baseScore": 4,
+    "feature": {
+      "name": "Reinforced",
+      "text": "When you mark your last Armor Slot, increase your damage thresholds by +2 until you clear at least 1 Armor Slot."
+    }
+  },
+  {
+    "slug": "runetan-floating-armor",
+    "name": "Runetan Floating Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 73
+    },
+    "tier": 2,
+    "thresholds": {
+      "major": 9,
+      "severe": 20
+    },
+    "baseScore": 4,
+    "feature": {
+      "name": "Shifting",
+      "text": "When you are targeted for an attack, you can mark an Armor Slot to give the attack roll against you disadvantage."
+    }
+  },
+  {
+    "slug": "tyris-soft-armor",
+    "name": "Tyris Soft Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 73
+    },
+    "tier": 2,
+    "thresholds": {
+      "major": 8,
+      "severe": 18
+    },
+    "baseScore": 5,
+    "feature": {
+      "name": "Quiet",
+      "text": "You gain a +2 bonus to rolls you make to move silently."
+    }
+  },
+  {
+    "slug": "wyrdwood-splint-armor",
+    "name": "Wyrdwood Splint Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 73
+    },
+    "tier": 2,
+    "thresholds": {
+      "major": 10,
+      "severe": 21
+    },
+    "baseScore": 5,
+    "feature": {
+      "name": "Quick-Striding",
+      "text": "You can’t be *Restrained* and can move up to Far range as part of an action roll."
+    }
+  },
+  {
+    "slug": "rosewild-armor",
+    "name": "Rosewild Armor",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 73
+    },
+    "tier": 2,
+    "thresholds": {
+      "major": 11,
+      "severe": 23
+    },
+    "baseScore": 5,
+    "feature": {
+      "name": "Hopeful",
+      "text": "When you would spend a Hope, you can mark an Armor Slot instead."
+    }
+  },
+  {
+    "slug": "trollhide-cuirass",
+    "name": "Trollhide Cuirass",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 73
+    },
+    "tier": 2,
+    "thresholds": {
+      "major": 11,
+      "severe": 23
+    },
+    "baseScore": 5,
+    "feature": {
+      "name": "Self-Healing",
+      "text": "When you take a rest, clear an Armor Slot."
+    }
+  },
+  {
+    "slug": "gilded-sunplate",
+    "name": "Gilded Sunplate",
+    "source": {
+      "book": "SRD 2.0",
+      "page": 73
+    },
+    "tier": 2,
+    "thresholds": {
+      "major": 12,
+      "severe": 26
+    },
+    "baseScore": 5,
+    "feature": {
+      "name": "Resplendent",
+      "text": "Once per scene when you spend Hope, you can clear an Armor Slot."
+    }
+  },
+  {
     "slug": "advanced-mage-robes",
     "name": "Advanced Mage Robes",
     "source": {

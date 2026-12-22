@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { SECTIONS } from '../collections'
-import { matches } from '../listFilter'
+import { filterKey, holds, matches, plain, readFilter, writeFilter } from '../listFilter'
 import { COMPARABLE, compareTable, facetsFor, tokensFor } from '../listTools'
 import { all, bySlug } from '../srd'
 
@@ -67,5 +67,39 @@ describe('compareTable', () => {
     const w = bySlug('weapons', 'broadsword')
     expect(t.items.broadsword?.cells.at(-1)).toBe(`${w?.feature?.name}: ${w?.feature?.text}`)
     for (const it of Object.values(t.items)) for (const c of it.cells) expect(c).not.toContain('**')
+  })
+})
+
+describe('the filter in the address', () => {
+  const chips = new Map([
+    ['tier', new Set(['1', '2'])],
+    ['type', new Set(['solo'])]
+  ])
+  test('reads only the page’s own chips', () => {
+    const state = readFilter('?q=bow&tier=2&tier=9&type=nope&view=cards', chips)
+    expect(state.q).toBe('bow')
+    expect([...state.active]).toEqual([['tier', new Set(['2'])]])
+  })
+  test('writes the filter back beside what was there, and nothing when it is cleared', () => {
+    const state = { q: ' bow ', active: active({ tier: ['1', '2'] }) }
+    expect(writeFilter('?view=cards&q=old&tier=1', chips.keys(), state)).toBe(
+      '?view=cards&q=bow&tier=1&tier=2'
+    )
+    expect(
+      writeFilter('?q=old&tier=1', chips.keys(), { q: '', active: active({ tier: [] }) })
+    ).toBe('')
+  })
+  test('a list and its links keep one key, with or without the edition', () => {
+    expect(filterKey('/2.0/weapons/')).toBe(filterKey('/weapons/'))
+  })
+})
+
+describe('holds', () => {
+  test('any words of the row count, and a name typed apart', () => {
+    const text = plain('Potion  Clear 1d4 Hit\nPoints. You can’t')
+    expect(holds(text, 'Potion', 'hit points')).toBe(true)
+    expect(holds(text, 'Potion', "can't")).toBe(true)
+    expect(holds(plain('Longbow'), 'Longbow', 'long bow')).toBe(true)
+    expect(holds(text, 'Potion', 'stress')).toBe(false)
   })
 })

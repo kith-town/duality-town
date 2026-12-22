@@ -7,11 +7,14 @@
 import { longDay } from 'kithtown'
 import { changelogItemHtml, readChangelog } from 'kithtown/astro/changelog'
 import Base from '../layouts/Base.astro'
+import { forPlayers } from '../lib/whatsNew'
 
-const days = readChangelog(process.cwd(), {
-  scopes: ['web', 'bot', 'discord-bot', 'reference'],
-  repo: 'https://github.com/kith-town/duality-town'
-}).slice(0, 60)
+const days = forPlayers(
+  readChangelog(process.cwd(), {
+    scopes: ['web', 'bot', 'discord-bot', 'reference'],
+    repo: 'https://github.com/kith-town/duality-town'
+  })
+).slice(0, 60)
 ---
 <Base title="What’s new" description="What changed on Duality.town, a day at a time: new features and fixes on the site and the Discord bot.">
   <header class="page-head">

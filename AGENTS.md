@@ -51,4 +51,5 @@ CI's Review check fails any commit without a passing stamp for its exact diff. N
 
 `main` requires the shared checks from [alxjrvs/ci](https://github.com/alxjrvs/ci): Test, Audit
 and Review. Squash-merge only; titles are conventional commits with a scope
-(`feat(web):`, `fix(reference):`, `ci:`).
+(`feat(web):`, `fix(reference):`, `ci:`). Players read the `feat`, `fix` and `perf` titles on /whats-new/: say what
+changed for them, and use another type (`chore`, `refactor`) for what they can't notice.
