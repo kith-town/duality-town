@@ -29,7 +29,7 @@ import { SHOW_ON_STREAM, streamUrl } from './stream'
  */
 const CHOICES: readonly ShareChoice[] = [
   { value: 'link', label: 'Anyone with the link', description: 'Read-only, without your notes' },
-  { value: 'private', label: 'Private', description: 'Only you can open this sheet' }
+  { value: 'private', label: 'Private', description: 'Only you, and your campaign’s GM and party' }
 ]
 
 /** The address someone else opens to read this sheet: the sheet's own. */
@@ -112,10 +112,7 @@ export function ShareDialog({ c, close }: { c: Character; close: () => void }) {
           }}
         >
           {c.private ? (
-            <p className="hint">
-              Anyone else who opens the link sees nothing. Your campaign’s GM and party still see
-              the character at the table.
-            </p>
+            <p className="hint">Anyone else who opens the link sees nothing.</p>
           ) : signedIn ? (
             <p className="hint">
               It is this page’s address. Anyone who opens it reads the sheet as you play it, without

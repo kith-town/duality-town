@@ -481,6 +481,15 @@ st-campaign.camp-dash::part(main) {
   }
 }
 /* What starting a session did, in the window's corner: nothing moves, and no press lands on it. */
+.start-session .btn {
+  flex-direction: column;
+  gap: 0;
+  line-height: 1.2;
+}
+.start-session .btn small {
+  font-size: 0.68rem;
+  font-weight: 600;
+}
 .start-said {
   position: fixed;
   z-index: 24;

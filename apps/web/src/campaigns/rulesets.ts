@@ -206,7 +206,7 @@ export const RULESETS: Ruleset[] = [
       {
         name: 'Hunting equipment and the hunt',
         summary:
-          'Monster hunting equipment, the hunt, monsters and liminal clues. Transformations are already in the Builder.'
+          'Monster hunting equipment, the hunt, monsters and liminal clues. Transformations are already in Build.'
       }
     ],
     ['hunt']

@@ -18,9 +18,18 @@ import { href, type SheetPage, useCharacters } from './store'
 
 const REFRESH_MS = 30_000
 
-type Got = { state: 'loading' } | { state: 'gone' } | { state: 'ok'; c: Character }
+type Got =
+  | { state: 'loading'; failed?: boolean }
+  | { state: 'gone' }
+  | { state: 'ok'; c: Character }
 
-export default function Shared(props: ({ token: string } | { id: string }) & { page?: SheetPage }) {
+export default function Shared(
+  props: ({ token: string } | { id: string }) & {
+    page?: SheetPage
+    /** Why a sheet that is not here may still be the player's own, when that is so. */
+    unsure?: string | null
+  }
+) {
   const [got, setGot] = useState<Got>({ state: 'loading' })
   usePageTitle(got.state === 'ok' ? got.c.name.trim() || 'Unnamed character' : undefined)
   const source =
@@ -34,23 +43,26 @@ export default function Shared(props: ({ token: string } | { id: string }) & { p
   useEffect(() => {
     if (own) navigate(href.sheet(own), true)
   }, [own])
+  const [tries, setTries] = useState(0)
+  // `tries` asks again, from Try now.
   useEffect(() => {
     let live = true
+    /** Nothing to show yet: say so. A sheet already shown stays. */
+    const failed = () =>
+      live && setGot(was => (was.state === 'ok' ? was : { state: 'loading', failed: true }))
     const load = () =>
       fetch(source, { cache: 'no-store' })
         .then(async r => {
           if (!live) return
           if (r.status === 404) return setGot({ state: 'gone' })
-          if (!r.ok) return
+          if (!r.ok) return failed()
           const c = upgrade((await r.json()) as Character)
           // Keep the same object when nothing changed, so nothing re-renders.
           setGot(was =>
             was.state === 'ok' && was.c.updatedAt === c.updatedAt ? was : { state: 'ok', c }
           )
         })
-        .catch(() => {
-          // Offline: what is shown stays.
-        })
+        .catch(failed)
     void load()
     const timer = setInterval(() => document.visibilityState === 'visible' && load(), REFRESH_MS)
     const onShow = () => document.visibilityState === 'visible' && load()
@@ -60,9 +72,26 @@ export default function Shared(props: ({ token: string } | { id: string }) & { p
       clearInterval(timer)
       document.removeEventListener('visibilitychange', onShow)
     }
-  }, [source])
+  }, [source, tries])
 
+  if (got.state === 'loading' && got.failed)
+    return (
+      <p role="status">
+        This sheet could not be loaded. Trying again…{' '}
+        <Button native>
+          <button type="button" className="linkish" onClick={() => setTries(tries + 1)}>
+            Try now
+          </button>
+        </Button>
+      </p>
+    )
   if (got.state === 'loading') return <p className="muted">Loading the sheet…</p>
+  if (got.state === 'gone' && props.unsure)
+    return (
+      <p role="status">
+        {props.unsure} <a href={href.roster}>All characters</a>
+      </p>
+    )
   if (got.state === 'gone')
     return (
       <div className="roster">

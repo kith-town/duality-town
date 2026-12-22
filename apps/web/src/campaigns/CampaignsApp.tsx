@@ -23,7 +23,8 @@ import { type Campaign, MAX_FEAR, uid } from './campaign'
 import { Dashboard } from './Dashboard'
 import EncounterView from './EncounterView'
 import HomebrewView from './HomebrewView'
-import { CampaignStopSign, GmSync, JoinedTables, JoinView } from './LiveTable'
+import { JoinView } from './JoinView'
+import { CampaignStopSign, GmSync, JoinedTables } from './LiveTable'
 import { FearTrack, Head } from './parts'
 import { partyTier, resolve } from './party'
 import RulesView from './RulesView'
@@ -223,12 +224,12 @@ function List({
             </p>
             <ol className="camp-steps">
               <li>
-                <b>Start a campaign</b>
+                <b>New campaign</b>
                 <span>Name it and set the party’s level.</span>
               </li>
               <li>
                 <b>Add the party</b>
-                <span>Link characters from the Builder, or add them by name and level.</span>
+                <span>Add characters you made in Build, or add them by name and level.</span>
               </li>
               <li>
                 <b>Build an encounter</b>
@@ -240,7 +241,7 @@ function List({
             <span className="camp-start-buttons">
               <Button native>
                 <button type="button" className="btn" onClick={create}>
-                  Start a campaign
+                  New campaign
                 </button>
               </Button>
               <BackupTools

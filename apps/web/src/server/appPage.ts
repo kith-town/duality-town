@@ -96,7 +96,7 @@ export function campaignMeta(
   if (invite)
     return {
       title: `Join ${name} · Duality.town`,
-      description: `${gm} invited you to play in ${name}. Sign in and bring a character from the Builder.`,
+      description: `${gm} invited you to play in ${name}. Sign in and bring a character from Build.`,
       image: ogPath('invite'),
       sized: true
     }

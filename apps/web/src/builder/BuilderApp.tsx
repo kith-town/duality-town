@@ -15,7 +15,7 @@ import { signIn } from '../lib/auth/session'
 import { download, fileName, parseJson } from '../lib/backup'
 import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
-import { useSignedOutHere } from '../lib/settling'
+import { useSettling, useSignedOutHere, useUnreached } from '../lib/settling'
 import type { SyncStatus } from '../lib/sync'
 import { SeatSync } from '../table/seat'
 import { useTable } from '../table/socket'
@@ -54,6 +54,8 @@ export default function BuilderApp({
   const route = useRoute()
   // Read here, not in the roster, so a sheet opened by its link syncs too.
   const sync = useSyncStatus()
+  const settling = useSettling(sync)
+  const unreached = useUnreached(sync, 'a sheet of your own can’t be shown')
   const own = 'id' in route ? characters.find(x => x.id === route.id) : undefined
   // Someone else's sheet names the tab itself, once it is read (`Shared.tsx`).
   usePageTitle(
@@ -61,15 +63,23 @@ export default function BuilderApp({
       ? 'Character builder'
       : own && (own.name.trim() || 'Unnamed character')
   )
-  if (route.view === 'roster') return <Roster characters={characters} sync={sync} />
+  if (route.view === 'roster')
+    return <Roster characters={characters} sync={sync} settling={settling} />
   if (route.view === 'shared') return <Shared token={route.token} page={route.page} />
   if (route.view === 'new') return <Start slug={route.class} />
   if (route.view === 'quick') return <QuickStart examples={examples} />
   const c = own
   // Not this browser's: someone else's sheet, opened from its address, read-only.
+  // Until the account has answered it may be the player's own, and nobody else's to name.
+  if (!c && settling) return <p className="muted">Loading the sheet…</p>
   if (!c)
     return (
-      <Shared key={route.id} id={route.id} page={route.view === 'sheet' ? route.page : 'sheet'} />
+      <Shared
+        key={route.id}
+        id={route.id}
+        page={route.view === 'sheet' ? route.page : 'sheet'}
+        unsure={unreached}
+      />
     )
   // Levelling up needs a finished level 1 character: send an unfinished one to its builder.
   if (route.view === 'level' && stepsDone(c) < REQUIRED_STEPS.length)
@@ -153,9 +163,19 @@ function OwnSheet({ c, page }: { c: Character; page: SheetPage }) {
   )
 }
 
-function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatus }) {
+function Roster({
+  characters,
+  sync,
+  settling
+}: {
+  characters: Character[]
+  sync: SyncStatus
+  /** The account has not answered yet: an empty list is not known to be empty. */
+  settling: boolean
+}) {
   const [demiplane, setDemiplane] = useState<DemiplaneSaidState | null>(null)
   const offerSignIn = useSignedOutHere()
+  const unreached = useUnreached(sync, 'your characters aren’t shown')
   const create = () => {
     navigate(href.build(createCharacter().id))
   }
@@ -185,7 +205,9 @@ function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatu
       <div className="title-row">
         <h1>Character builder</h1>
         <p className="count" role="status">
-          {characters.length ? `${characters.length} ${SAVED_WHERE[sync]}` : cap(SAVED_WHERE[sync])}
+          {characters.length
+            ? `${characters.length} ${SAVED_WHERE[sync]}`
+            : !settling && !unreached && cap(SAVED_WHERE[sync])}
           {offerSignIn && (
             <>
               .{' '}
@@ -223,8 +245,11 @@ function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatu
         )}
       </div>
       {demiplane && <DemiplaneSaid said={demiplane} onClose={() => setDemiplane(null)} />}
-      {characters.length === 0 ? (
+      {characters.length === 0 && settling ? (
+        <p className="muted">Loading your characters…</p>
+      ) : characters.length === 0 ? (
         <div className="roster-empty">
+          {unreached && <p role="status">{unreached}</p>}
           <p>
             Build a level 1 character from the SRD: class, heritage, traits, gear, Experiences and
             domain cards. The sheet tracks Hit Points, Stress, Armor Slots and Hope at the table.
@@ -236,7 +261,7 @@ function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatu
           <span className="roster-new">
             <Button native>
               <button type="button" className="btn" onClick={create}>
-                Start a character
+                New character
               </button>
             </Button>
             <a className="btn ghost" href={href.quick}>

@@ -128,7 +128,7 @@ export function moveGain(id: MoveId, rest: Rest, tier: number): string {
   if (id === 'prepare') return 'Gain a Hope, or 2 if you prepare with someone'
   if (id === 'martial') return 'Train with the party: gain a d6 Slayer Die'
   if (id === 'tribute') return 'Gain Favor equal to your Spellcast trait, up to 6'
-  if (id === 'shape') return 'Swap your ancestry for another, in the builder'
+  if (id === 'shape') return 'Swap your ancestry for another, with Edit on the sheet'
   if (id === 'skin') return 'Use your ancestry’s other feature, on its card'
   return 'Advance a project’s countdown, or roll to, as the GM decides'
 }

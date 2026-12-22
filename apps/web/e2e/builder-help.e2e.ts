@@ -11,7 +11,7 @@ const saved = (page: Page) =>
 
 async function start(page: Page) {
   await page.goto('/build/')
-  await page.getByRole('button', { name: 'Start a character' }).click()
+  await page.getByRole('button', { name: 'New character' }).click()
 }
 
 test('a page says what it still needs, and goes there', async ({ page }) => {

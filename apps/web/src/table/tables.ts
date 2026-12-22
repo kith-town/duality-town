@@ -78,6 +78,16 @@ export function useTables(): TablesState {
   return useSyncExternalStore(subscribe, () => state)
 }
 
+/** What the server said no to, as `message` says; anything else may work if tried again. */
+export class Refused extends Error {
+  constructor(
+    message: string,
+    readonly status: number
+  ) {
+    super(message)
+  }
+}
+
 async function call(path: string, init: RequestInit = {}): Promise<Response> {
   const res = await fetch(`${API}${path}`, {
     credentials: 'same-origin',
@@ -92,7 +102,9 @@ async function call(path: string, init: RequestInit = {}): Promise<Response> {
     } catch {
       // Not JSON: keep the status.
     }
-    throw new Error(message)
+    throw res.status < 500 && res.status !== 429
+      ? new Refused(message, res.status)
+      : new Error(message)
   }
   return res
 }

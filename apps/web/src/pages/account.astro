@@ -35,7 +35,7 @@ const kith = kithAccountSettings('Duality.town')
       <h2>Download my data</h2>
       <p>
         One file with everything your account holds here: characters, the campaigns you run
-        and play in, bound Discord channels and any feedback not yet filed.
+        and play in, bound Discord channels and feedback you sent that we haven’t posted yet.
       </p>
       <p><st-button native><a class="btn ghost" href={AUTH_PATHS.exportAccount} download>Download my data</a></st-button></p>
 
@@ -51,7 +51,7 @@ const kith = kithAccountSettings('Duality.town')
       <form class="site-form" data-delete>
         <label>
           <span>Type <strong>DELETE</strong> to confirm</span>
-          <input name="confirm" autocomplete="off" required pattern="DELETE" />
+          <input name="confirm" autocomplete="off" required pattern="[Dd][Ee][Ll][Ee][Tt][Ee]" title="Type DELETE to confirm" />
         </label>
         <p><st-button native><button class="btn danger" type="submit">Delete account</button></st-button></p>
       </form>
@@ -63,6 +63,7 @@ const kith = kithAccountSettings('Duality.town')
 <script>
   import { AUTH_PATHS, signInFor } from '../lib/auth/paths'
   import { deleteAccount, refreshSession, sessionState, subscribeSession } from '../lib/auth/session'
+  import { dropFeedbackDraft } from '../lib/feedbackDraft'
 
   const signInLink = document.querySelector<HTMLAnchorElement>('[data-sign-in]')
   if (signInLink) signInLink.href = signInFor('/account/', window.location.hostname)
@@ -89,7 +90,7 @@ const kith = kithAccountSettings('Duality.town')
 
   form?.addEventListener('submit', async (event) => {
     event.preventDefault()
-    if (!answer || new FormData(form).get('confirm') !== 'DELETE') return
+    if (!answer || String(new FormData(form).get('confirm')).toUpperCase() !== 'DELETE') return
     const button = form.querySelector('button')
     if (button) button.disabled = true
     // This browser's copy goes with the account, as the page says.
@@ -111,6 +112,7 @@ const kith = kithAccountSettings('Duality.town')
       }
       sent = true
       await deleteAccount()
+      dropFeedbackDraft()
       answer.textContent = (await clear())
         ? 'Your account and everything it held on Duality.town are deleted.'
         : 'Your account is deleted, but its characters could not be removed from this browser. Clear this site’s data in your browser to remove them.'

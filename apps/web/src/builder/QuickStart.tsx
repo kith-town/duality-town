@@ -42,7 +42,7 @@ export default function QuickStart({ examples }: { examples: ExampleGroup[] }) {
       </div>
       <p className="quick-lede">
         A finished level 1 character in a minute, from the SRD’s options. Choose as much as you like
-        and roll the rest, or take one of ours. You can change anything in the builder later.
+        and roll the rest, or take one of ours. You can change anything in Build later.
       </p>
 
       <section className="quick-roll" aria-labelledby="quick-roll-h">
@@ -81,7 +81,7 @@ export default function QuickStart({ examples }: { examples: ExampleGroup[] }) {
           </Button>
           <Button native size="sm">
             <button type="button" className="mini" onClick={() => keep(c, 'build')}>
-              Change in the builder
+              Edit
             </button>
           </Button>
         </div>
