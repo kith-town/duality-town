@@ -1,7 +1,7 @@
 /**
  * What the bot asks duality.town for. The bot holds no database: its Worker
  * reaches the site's `BotGateway` over a service binding (`SITE` in
- * `wrangler.jsonc`), and the site answers from its own D1
+ * `cloudflare.config.ts`), and the site answers from its own D1
  * (apps/web/src/server/botStore.ts), as salvageunion.io's bot asks its site.
  *
  * The site keeps the data; the rules stay here (play.ts), so a roll from

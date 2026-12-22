@@ -1,8 +1,8 @@
 /**
  * One build, as in SU-SRD (ADR-001): Astro pre-renders the SRD reference pages
  * and, through the Cloudflare adapter, builds the Worker that will serve the
- * app routes (`/build`, `/campaign`, `/api`) later. `dist/client` is served as
- * Workers Static Assets; the Worker runs only for a miss and for its routes.
+ * app routes (`/build`, `/campaign`, `/api`) later. `.cloudflare/output` holds both:
+ * the pages are Workers Static Assets; the Worker runs only for a miss and for its routes.
  *
  * `kithtown/astro` adds `/api/info.json`, `/llms.txt`, the link-preview images, the sitemap and
  * the build's refusals (dead links, page heads, the home page).

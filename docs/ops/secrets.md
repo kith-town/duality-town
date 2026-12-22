@@ -46,9 +46,13 @@ The build token also needs **D1 edit**: the deploy applies `apps/web/migrations`
 before it ships the Worker.
 
 Local sign-in: add `http://localhost:8788/auth/callback/` to the Discord application's redirects,
-put the two values in `apps/web/dist/server/.dev.vars` after a build, apply the migrations with
-`bunx wrangler d1 migrations apply dh-shared --local -c dist/server/wrangler.json`, and run
-`bunx wrangler dev -c dist/server/wrangler.json --port 8788 --local-upstream localhost:8788`.
+put the two values in `apps/web/.dev.vars`, and from `apps/web` run:
+
+```bash
+bunx cf d1 migrations apply b6bfe2cb-33d9-41d1-af14-d43c92292a4c --dir migrations --local
+bunx astro build --mode development
+bunx astro preview --port 8788
+```
 
 Staging has one: the webhook of the Kith.town server's Staging channel (Edit Channel → Integrations
 → Webhooks → "Staging sites"), on its bot's Worker.

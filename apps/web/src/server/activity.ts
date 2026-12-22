@@ -1,5 +1,5 @@
 /**
- * The site's root, which the Worker runs first (`wrangler.jsonc`'s
+ * The site's root, which the Worker runs first (`cloudflare.config.ts`'s
  * `run_worker_first`) for the Discord Activity's launch. The portal's root URL
  * Mapping is this site (`src/campaigns/activity/mappings.ts`), and Discord
  * launches the Activity at `/` with its `frame_id` and `instance_id`. That

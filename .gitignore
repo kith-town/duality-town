@@ -6,6 +6,7 @@ pnpm-lock.yaml
 dist
 .astro
 .wrangler
+.cloudflare
 .dev.vars
 *.local
 *.tsbuildinfo

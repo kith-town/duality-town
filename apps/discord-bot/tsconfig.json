@@ -4,5 +4,5 @@
     "verbatimModuleSyntax": true,
     "types": ["node", "bun-types", "@cloudflare/workers-types"]
   },
-  "include": ["src/**/*"]
+  "include": ["src/**/*", "*.config.ts"]
 }

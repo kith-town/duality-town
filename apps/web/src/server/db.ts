@@ -1,7 +1,7 @@
 /**
  * The slice of D1 the server code uses, so tests run it on `bun:sqlite`
  * (`__tests__/db.ts`). The shared database is the `SHARED` binding
- * (`wrangler.jsonc`); its tables are `apps/web/migrations/*.sql`.
+ * (`cloudflare.config.ts`); its tables are `apps/web/migrations/*.sql`.
  */
 
 export type SqlValue = string | number | null

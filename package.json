@@ -15,7 +15,8 @@
       "react": "19.2.8",
       "react-dom": "19.2.8",
       "zod": "4.6.6",
-      "kithtown": "3.10.0"
+      "kithtown": "3.10.0",
+      "wrangler": "4.171.0"
     }
   },
   "devDependencies": {
@@ -32,7 +33,7 @@
     "lefthook": "2.1.10",
     "kithtown": "catalog:",
     "typescript": "7.0.2",
-    "wrangler": "4.171.0"
+    "wrangler": "catalog:"
   },
   "scripts": {
     "prepare": "[ -z \"$CI\" ] && [ -d .git ] && bunx lefthook install || true",

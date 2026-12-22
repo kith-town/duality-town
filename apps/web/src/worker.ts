@@ -1,5 +1,5 @@
 /**
- * The duality-town Worker, `wrangler.jsonc`'s `main`. Astro answers every
+ * The duality-town Worker, `cloudflare.config.ts`'s `entrypoint`. Astro answers every
  * request through the Cloudflare adapter's handler, as before; this module adds
  * what a Worker exports beside its `fetch`, the live tables' rooms
  * (docs/adr/004-live-table.md), and serves a table's socket ahead of Astro, so
@@ -65,7 +65,7 @@ import { usageRoute } from './server/usageRoute'
 export { TableRoom } from './server/table/durable'
 
 /**
- * Kith's door in, by service binding (Kith's `wrangler.jsonc` names this
+ * Kith's door in, by service binding (Kith's `cloudflare.config.ts` names this
  * entrypoint). Only a Worker on this Cloudflare account can bind it; that is
  * the access control. The `caller` prop is a label, so a binding made for
  * something else (a preview, a test) is refused rather than trusted.
@@ -160,7 +160,7 @@ export class KithSite
 }
 
 /**
- * The Discord bot's door in, by service binding (the bot's `wrangler.jsonc`
+ * The Discord bot's door in, by service binding (the bot's `cloudflare.config.ts`
  * `SITE`): every account, sheet, campaign, channel binding and feedback note
  * it reads or writes, answered from this app's database (`server/botStore.ts`).
  * As with `KithSite`, only a Worker on this Cloudflare account can bind it; that
@@ -245,7 +245,7 @@ export default {
   },
 
   /**
-   * The Cron Triggers (`wrangler.jsonc`'s `triggers`): hourly, waiting feedback
+   * The Cron Triggers (`cloudflare.config.ts`'s `triggers`): hourly, waiting feedback
    * filed as GitHub issues (`server/feedback.ts`), and leavings Kith.town has not
    * heard yet told again (`server/kithSeats.ts`); nightly, every table's room into R2.
    */

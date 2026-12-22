@@ -7,7 +7,7 @@
 # smoke: a DNS record, a Redirect Rule, a secret or the database can break between
 # deploys with nothing in the repo changing. It only reads, needs no credentials,
 # only curl and open egress. Exits 1 if any check fails, after running all of them.
-# SITE and BOT point it elsewhere, for a try against `wrangler dev`.
+# SITE and BOT point it elsewhere, for a try against `bun run preview`.
 set -euo pipefail
 
 SITE="${SITE:-https://duality.town}"

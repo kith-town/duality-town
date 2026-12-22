@@ -36,7 +36,7 @@ jobs:
       staging-environment: duality-town-staging
       # Full history: the What's new page reads main's log at build time.
       fetch-depth: 0
-      # D1 migrations on dh-shared (with cf), then `wrangler deploy` from apps/web.
+      # D1 migrations on dh-shared, then `cf deploy` from apps/web.
       build: WORKERS_CI_BRANCH="$BRANCH" WORKERS_CI_COMMIT_SHA="$SHA" bun tools/workers-builds.ts build
       run: WORKERS_CI_BRANCH="$BRANCH" bun tools/workers-builds.ts deploy
       op-environment-id: ${{ vars.OP_ENVIRONMENT_ID }}
@@ -63,7 +63,7 @@ jobs:
       # One manual run ships one commit to both.
       production-sha: ${{ needs.site.outputs.sha }}
       paths: '^(apps/discord-bot/|packages/|tools/workers-builds\.ts$|bun\.lock$|bunfig\.toml$|package\.json$|tsconfig[^/]*\.json$|\.bun-version$|\.github/workflows/deploy\.yml$)'
-      # `wrangler deploy` from apps/discord-bot, then the slash commands (production only).
+      # `cf deploy` from apps/discord-bot, then the slash commands (production only).
       run: >-
         DISCORD_CLIENT_ID="$DUALITY_DISCORD_CLIENT_ID"
         DISCORD_CLIENT_SECRET="$DUALITY_DISCORD_CLIENT_SECRET"

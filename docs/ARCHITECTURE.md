@@ -32,8 +32,8 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   latest SRD with the versioned page as canonical, and only versioned pages are in the sitemap; each collection as
   versioned JSON and JSON Schema at `/api/v1/<srd version>/` ([spec](architecture/dataset-api.md)),
   the older unversioned `/api/<collection>.json`, and the ⌘K search index at `/search.json` (a React island
-  loads it on first open). Output goes to `dist/client` (static assets) and
-  `dist/server` (the Worker the Cloudflare adapter builds).
+  loads it on first open). Output goes to `.cloudflare/output`
+  (static assets and the Worker the Cloudflare adapter builds).
 - **Link previews and embeds** (`apps/web/src/og`): every page has its own 1200×630 `og:image`:
   each reference page and rules section at `/og/<collection>/<slug>.png`, each list at
   `/og/list/<collection>.png`, each edition diff at `/og/changelog/<pair>.png`, and the site's own
@@ -244,7 +244,7 @@ Only the layout follows the paper sheet: its art, frames and trade dress are Pro
   `src/pages/api/characters/[...path].ts`) that hand the request to a plain function of
   `(Request, Sql)`, so the logic is tested on `bun:sqlite` with every migration applied
   (`server/__tests__/db.ts`). Bindings come from `cloudflare:workers`. Addresses end in a slash.
-- **`TableRoom` is a SQLite Durable Object** declared in `wrangler.jsonc`'s `exports` (no binding);
+- **`TableRoom` is a SQLite Durable Object** declared in `cloudflare.config.ts`'s `exports` (no binding);
   `src/worker.ts` is the Worker's `main`: the adapter's handler, the room class, and the tables'
   sockets served ahead of Astro.
 - **`KITH` is Kith's gateway** (a service binding to the `kith` Worker's `KithGateway`): the Kith
@@ -286,7 +286,7 @@ Only the layout follows the paper sheet: its art, frames and trade dress are Pro
 - Secrets on the Worker, set once with `cf workers secrets update`: `DISCORD_CLIENT_ID` and
   `DISCORD_CLIENT_SECRET` (docs/ops/secrets.md). Without them sign-in answers 503 and the site
   works signed out.
-- The Astro adapter adds a `SESSION` (KV) binding, pinned in `wrangler.jsonc` to the namespace
+- The Astro adapter adds a `SESSION` (KV) binding, pinned in `cloudflare.config.ts` to the namespace
   `duality-town-session` so no deploy tries to provision it again. Its image service is
   `passthrough`: no `IMAGES` binding, and nothing is resized on request.
 - `daggerheart.town` (and `www.`) are attached to the same Worker only so their zone can redirect.
@@ -299,7 +299,7 @@ Only the layout follows the paper sheet: its art, frames and trade dress are Pro
 
 - Deploys run from GitHub Actions with the shared Deploy from alxjrvs/ci: to staging once CI (Test,
   Audit and Review) is green on `main`, to production by hand: `bun tools/workers-builds.ts build`, then `deploy` (D1
-  migrations, then `wrangler deploy`), and the bot's `deploy-bot`. See [ops/deploys.md](ops/deploys.md), and [ops/undo.md](ops/undo.md) for the way back.
+  migrations, then `cf deploy`), and the bot's `deploy-bot`. See [ops/deploys.md](ops/deploys.md), and [ops/undo.md](ops/undo.md) for the way back.
 
 ## Decisions
 

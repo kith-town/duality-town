@@ -1,12 +1,14 @@
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { cli, DATABASE_IDS, type Shell } from '../workers-builds'
+import botConfig from '../../apps/discord-bot/cloudflare.config'
+import webConfig from '../../apps/web/cloudflare.config'
+import { cli, DATABASE, PRESET, type Shell } from '../workers-builds'
 
 const SQL = readFileSync(resolve(import.meta.dir, '../../apps/web/staging.sql'), 'utf8')
 
 /** A shell that records what would run, on a repo checked out at `branch`. */
-function fake(branch = 'main', fail?: string, built = 'duality-town') {
+function fake(branch = 'main', fail?: string, suffix = '') {
   const ran: string[] = []
   const sh: Shell = {
     run(cmd) {
@@ -14,7 +16,11 @@ function fake(branch = 'main', fail?: string, built = 'duality-town') {
       if (fail && cmd.join(' ').includes(fail)) throw new Error(`${fail} failed`)
     },
     read: cmd => (cmd.includes('--abbrev-ref') ? `${branch}\n` : 'abc123\n'),
-    file: path => (path.endsWith('wrangler.json') ? JSON.stringify({ name: built }) : SQL)
+    file: path => {
+      if (!path.endsWith('worker.config.json')) return SQL
+      const name = path.includes('discord-bot') ? 'duality-discord-bot' : 'duality-town'
+      return JSON.stringify({ name: `${name}${suffix}` })
+    }
   }
   return { sh, ran }
 }
@@ -53,20 +59,30 @@ describe('workers-builds', () => {
     expect(cli(['deploy'], { WORKERS_CI_BRANCH: 'main' }, sh)).toBe(0)
     expect(ran).toEqual([
       'bunx cf d1 migrations apply b6bfe2cb-33d9-41d1-af14-d43c92292a4c --dir migrations',
-      'bunx wrangler deploy'
+      'bunx cf deploy --prebuilt --force'
     ])
   })
 
-  test('the ids cf migrates are the databases the Worker binds', () => {
-    const config = readFileSync(resolve(import.meta.dir, '../../apps/web/wrangler.jsonc'), 'utf8')
-    const bound = config.matchAll(/"database_name": "([^"]+)",\s*"database_id": "([^"]+)"/g)
-    expect(Object.fromEntries([...bound].map(m => [m[1], m[2]]))).toEqual(DATABASE_IDS)
+  test('each mode builds the Worker the deploy checks for, and binds the database it migrates', () => {
+    const { site, bot } = PRESET
+    const worker = (config: typeof webConfig | typeof botConfig, mode: string) =>
+      config({ mode, isPreview: false }).worker
+    for (const [mode, siteName, botName] of [
+      ['production', site.worker, bot?.worker],
+      ['staging', site.staging?.worker, bot?.stagingWorker]
+    ] as const) {
+      expect(worker(webConfig, mode).name).toBe(siteName ?? '')
+      expect(worker(botConfig, mode).name).toBe(botName ?? '')
+      expect(worker(webConfig, mode).env).toMatchObject({ SHARED: { id: DATABASE[mode] } })
+    }
+    for (const config of [webConfig, botConfig])
+      expect(() => worker(config, 'stagign')).toThrow("'stagign' is no mode")
   })
 
   test('deploy-bot ships the bot, and registers commands only with the Discord client', () => {
     const { sh, ran } = fake()
     expect(cli(['deploy-bot'], { WRANGLER_CI_OVERRIDE_NAME: 'duality-discord-bot' }, sh)).toBe(0)
-    expect(ran).toEqual(['bunx wrangler deploy'])
+    expect(ran).toEqual(['bunx cf build --mode production', 'bunx cf deploy --prebuilt --force'])
     const env = { DISCORD_CLIENT_ID: 'id', DISCORD_CLIENT_SECRET: 's' }
     const second = fake()
     expect(cli(['deploy-bot'], env, second.sh)).toBe(0)
@@ -88,7 +104,7 @@ describe('workers-builds', () => {
   test('a failed migration stops the deploy', () => {
     const { sh, ran } = fake('main', 'migrations')
     expect(cli(['deploy'], {}, sh)).toBe(1)
-    expect(ran).not.toContain('bunx wrangler deploy')
+    expect(ran).toEqual([expect.stringContaining('bunx cf d1 migrations apply')])
   })
 
   test('deploy refuses any branch but main', () => {
@@ -99,15 +115,13 @@ describe('workers-builds', () => {
 
   test('a staging deploy touches staging alone, and refuses a production build', () => {
     const env = { TARGET: 'staging', WORKERS_CI_BRANCH: 'main' }
-    const { sh, ran } = fake('main', undefined, 'duality-town-staging')
+    const { sh, ran } = fake('main', undefined, '-staging')
     expect(cli(['deploy'], env, sh)).toBe(0)
     expect(ran).toEqual([
-      'bunx wrangler d1 execute dh-shared-staging --remote --yes --env staging --command DROP TRIGGER IF EXISTS staging_table;',
-      'bunx cf d1 migrations apply 477a909d-097f-42b8-aa77-7f9e5844d639 --dir migrations',
-      expect.stringMatching(
-        /^bunx wrangler d1 execute dh-shared-staging .* --file .*apps\/web\/staging\.sql$/
-      ),
-      'bunx wrangler deploy --env staging'
+      `bunx cf d1 query ${DATABASE.staging} --sql=DROP TRIGGER IF EXISTS staging_table;`,
+      `bunx cf d1 migrations apply ${DATABASE.staging} --dir migrations`,
+      `bunx cf d1 query ${DATABASE.staging} --sql=${SQL}`,
+      'bunx cf deploy --prebuilt --force'
     ])
     const wrong = fake()
     expect(cli(['deploy'], env, wrong.sh)).toBe(1)
@@ -115,10 +129,10 @@ describe('workers-builds', () => {
   })
 
   test('a staging bot registers no commands: they are the live bot’s', () => {
-    const { sh, ran } = fake()
+    const { sh, ran } = fake('main', undefined, '-staging')
     const env = { TARGET: 'staging', DISCORD_CLIENT_ID: 'id', DISCORD_CLIENT_SECRET: 's' }
     expect(cli(['deploy-bot'], env, sh)).toBe(0)
-    expect(ran).toEqual(['bunx wrangler deploy --env staging'])
+    expect(ran).toEqual(['bunx cf build --mode staging', 'bunx cf deploy --prebuilt --force'])
   })
 
   test('an unknown command is a usage error', () => {
