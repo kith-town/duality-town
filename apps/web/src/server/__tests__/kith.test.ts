@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test'
+import { fakeKith } from 'kithtown/client/testing'
 import type { Identity } from '../auth/index'
 import { KITH_REFUSALS } from '../kith'
 import { handleTables, type TableInfo, type TableRooms } from '../tables'
@@ -17,131 +18,6 @@ const who = (n: string, discordId: string): Identity => ({
 const GM = who('gm', '1')
 const RAE = who('rae', '2')
 const KIT = who('kit', '3')
-
-/** A Kith that knows table `c1`, run by the GM, with a seat for Rae and one session to come. */
-function fakeKith() {
-  const state = {
-    up: true,
-    odd: false,
-    intent: null as string | null,
-    viewers: [] as (string | null)[],
-    stops: [] as (string | null)[],
-    channel: true,
-    characters: [] as { viewer: string | null; body: unknown }[],
-    asked: [] as { viewer: string | null; body: unknown }[],
-    /** Set: a members-only table, hidden from all but these and its GM until seated. */
-    seatedOnKith: undefined as Set<string> | undefined,
-    seats: [] as (string | null)[],
-    /** Every request asked, answered or not. */
-    asks: [] as string[]
-  }
-  const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
-  const binding = {
-    fetch: async (request: Request): Promise<Response> => {
-      state.asks.push(`${request.method} ${new URL(request.url).pathname}`)
-      if (!state.up) throw new TypeError('Network connection lost.')
-      if (state.odd) return json({ error: { code: 'invalid', message: 'Odd.' } }, 400)
-      const path = new URL(request.url).pathname.replace(/^\/v1/, '')
-      const viewer = request.headers.get('kith-viewer')
-      state.viewers.push(viewer)
-      if (path === '/campaigns/c1/seat' && request.method === 'PUT') {
-        state.seats.push(viewer)
-        if (viewer !== null) state.seatedOnKith?.add(viewer)
-        return json({ campaignId: 'c1', outcome: 'joined' })
-      }
-      if (
-        state.seatedOnKith !== undefined &&
-        path.startsWith('/campaigns/c1') &&
-        viewer !== '1' &&
-        (viewer === null || !state.seatedOnKith.has(viewer))
-      )
-        return json({ error: { code: 'not_found', message: 'No such table.' } }, 404)
-      if (path === '/campaigns/c1')
-        return json({
-          id: 'c1',
-          listing: {
-            name: 'The Hollow Crown',
-            channelUrl: state.channel
-              ? 'https://discord.com/channels/100000000000000001/200000000000000002'
-              : null
-          },
-          member: true,
-          canEdit: viewer === '1'
-        })
-      if (path === '/campaigns/c1/sessions')
-        return json({
-          upcoming: [
-            {
-              sessionId: 's1',
-              title: 'Session 4',
-              startsAt: 1,
-              tally: { in: 0 },
-              canAnswer: true,
-              myIntent: state.intent
-            }
-          ],
-          past: [
-            {
-              sessionId: 's0',
-              number: 3,
-              startsAt: 0,
-              title: 'The bridge',
-              recaps: [
-                {
-                  author: { id: '2', name: 'Rae', avatarUrl: null },
-                  body: 'It held.',
-                  writtenAt: 0
-                }
-              ]
-            }
-          ]
-        })
-      if (path === '/sessions/s1/rsvp' && request.method === 'PUT') {
-        state.intent = ((await request.json()) as { intent: string }).intent
-        return json({ ok: true })
-      }
-      if (path === '/campaigns/c1/roster') {
-        // Rae (2) plays at it, the GM (1) runs it; a seat shows the last character put on it.
-        const seat = (id: string, role: 'gm' | 'player') => {
-          const put = state.characters.filter(c => c.viewer === id).at(-1)?.body as
-            | { name: string; sheetUrl: string | null; description: string | null }
-            | undefined
-          return {
-            person: { id, name: id, avatarUrl: null },
-            character: put?.name ?? null,
-            sheetUrl: put?.sheetUrl ?? null,
-            description: put?.description ?? 'Scarred.',
-            mine: viewer === id,
-            role,
-            state: 'in'
-          }
-        }
-        return json({ roster: [seat('1', 'gm'), seat('2', 'player')] })
-      }
-      if (path === '/homes/c1/character' && request.method === 'PUT') {
-        state.characters.push({ viewer, body: await request.json() })
-        return json({ ok: true })
-      }
-      if (path === '/site-campaigns' && request.method === 'POST') {
-        state.asked.push({ viewer, body: await request.json() })
-        return json({ campaignId: 'c1' }, 201)
-      }
-      if (path === '/homes/c1/stop' && request.method === 'POST') {
-        state.stops.push(viewer)
-        return json({
-          id: 'p1',
-          posted: true,
-          unconfirmed: false,
-          emailed: true,
-          postGaveUp: false,
-          emailGaveUp: false
-        })
-      }
-      return json({ error: { code: 'not_found', message: 'No such table.' } }, 404)
-    }
-  }
-  return { binding, state }
-}
 
 /** A table its GM took off Kith.town before that was retired: its row kept, its link gone. */
 function takenOffBefore(sql: ReturnType<typeof testSql>, id: string) {
@@ -325,7 +201,7 @@ describe('a live table run on Kith', () => {
         'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)'
       )
       .run(RILEY.accountId, RILEY.discordId)
-    kith.state.seatedOnKith = new Set()
+    kith.state.membersOnly = true
     const t = (await (
       await call(GM, 'POST', '', { campaignId: 'camp1', name: 'Marlowe', fear: 0, countdowns: [] })
     ).json()) as TableInfo
@@ -346,7 +222,7 @@ describe('a live table run on Kith', () => {
     expect(kith.state.seats).toEqual([RILEY.discordId])
     // They leave the table on Kith.town (their record there stays): opening the table here
     // never seats them there again; only leaving it here and joining again would.
-    kith.state.seatedOnKith?.delete(RILEY.discordId)
+    kith.state.seated.delete(RILEY.discordId)
     expect(await read(RILEY)).toBeNull()
     expect(kith.state.seats).toEqual([RILEY.discordId])
   })
@@ -364,7 +240,7 @@ describe('a live table run on Kith', () => {
     ).json()) as TableInfo
     await call(RILEY, 'POST', 'join/', { invite: t.invite })
     expect((await call(GM, 'PUT', `${t.id}/kith/`, { link: 'c1' })).status).toBe(200)
-    kith.state.seatedOnKith = new Set()
+    kith.state.membersOnly = true
     kith.state.up = false
     kith.state.asks.length = 0
     expect((await (await call(RILEY, 'GET', `${t.id}/kith/`)).json()) as object).toEqual({
