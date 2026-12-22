@@ -2,8 +2,8 @@
  * A campaign's page for its GM (`/campaigns/g/<id>/` and its tabs).
  */
 
+import { Campaign as CampaignLayout } from 'kithtown/kith/ui/react/campaign'
 import { Button } from 'kithtown/ui/react/button'
-import { Campaign as CampaignLayout } from 'kithtown/ui/react/campaign'
 import { useState } from 'react'
 import { rollDamage } from '../builder/rolls'
 import { useCharacters } from '../builder/store'

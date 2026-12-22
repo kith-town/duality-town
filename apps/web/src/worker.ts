@@ -16,8 +16,6 @@
 import { WorkerEntrypoint } from 'cloudflare:workers'
 import { handle } from '@astrojs/cloudflare/handler'
 import type { Account, Binding, BotFeedback, BotStore, Save, Saved } from 'discord-bot/store'
-import { ERROR_REPORT_PATH, handleErrorReport } from 'kithtown/worker/errors'
-import type { FeedbackRefusal } from 'kithtown/worker/feedback'
 import {
   type KithSiteAnswer as Answer,
   type KithPersonInput,
@@ -25,7 +23,9 @@ import {
   kithSiteAnswer,
   type Seated,
   type SeatedInput
-} from 'kithtown/worker/kith'
+} from 'kithtown/kith/worker'
+import { ERROR_REPORT_PATH, handleErrorReport } from 'kithtown/worker/errors'
+import type { FeedbackRefusal } from 'kithtown/worker/feedback'
 import { handleUsage, USAGE_PATH } from 'kithtown/worker/usage'
 import { pageForAddress } from './lib/router'
 import { serveRoot } from './server/activity'

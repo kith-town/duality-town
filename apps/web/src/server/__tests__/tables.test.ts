@@ -1,7 +1,7 @@
 import { Database } from 'bun:sqlite'
 import { describe, expect, it } from 'bun:test'
 import type { KithBinding } from 'kithtown/client'
-import { MEMBER_HEADER } from 'kithtown/worker/rooms'
+import { MEMBER_HEADER } from 'kithtown/kith/worker/rooms'
 import type { Countdown } from '../../campaigns/encounter'
 import { readClientMessage } from '../../table/protocol'
 import type { Identity } from '../auth/index'

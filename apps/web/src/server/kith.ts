@@ -33,7 +33,6 @@
  */
 
 import { type KithBinding, KithError, type ManagedTable } from 'kithtown/client'
-import { isDiscordId } from 'kithtown/worker/auth'
 import {
   answerKithSession,
   KITH_INTENTS,
@@ -44,7 +43,8 @@ import {
   pressKithStop,
   siteGateway,
   syncKithSeat
-} from 'kithtown/worker/kith'
+} from 'kithtown/kith/worker'
+import { isDiscordId } from 'kithtown/worker/auth'
 import { type Identity, json } from './auth/index'
 import type { Sql } from './db'
 import { keepSeatAnswer, tableFor } from './kithTable'
