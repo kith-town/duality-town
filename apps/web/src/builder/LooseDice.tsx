@@ -5,7 +5,7 @@ import { type CardDice, notationOf } from './cardDice'
 import type { Character, Derived } from './character'
 import { heldFeatures } from './party'
 import type { RollLog } from './rollLog'
-import { type Damage, parseDamage, rollDamage } from './rolls'
+import { type Damage, type DamageStyle, parseDamage, rollDamage } from './rolls'
 import type { PlayFn } from './Sheet'
 import { Facet, NumberLine } from './trayParts'
 
@@ -20,9 +20,10 @@ function throwDice(
   critical = false,
   read: Pick<CardDice, 'high' | 'over'> = {},
   /** Dice added from elsewhere: Slayer Dice, Wolf Form. */
-  extra: Pick<Damage, 'rolled' | 'total'> | null = null
+  extra: Pick<Damage, 'rolled' | 'total'> | null = null,
+  style: DamageStyle = {}
 ): Shown | null {
-  const own = rollDamage(notation, critical)
+  const own = rollDamage(notation, critical, style)
   if (!own) return null
   const r = {
     ...own,
@@ -37,6 +38,7 @@ function throwDice(
       : `${r.total}${type ? ` ${type}` : ''}`
   const detail = [
     r.rolled.map(x => `d${x.sides}: ${x.value}`).join(', '),
+    ...(r.dropped ? [`dropped d${r.dropped.sides}: ${r.dropped.value}`] : []),
     ...(r.flat ? [`+${r.flat}`] : []),
     ...(r.critical ? [`+${r.critical} critical`] : [])
   ].join(' · ')
@@ -68,6 +70,7 @@ export function CardDiceRolls({
   most,
   disabled,
   onRoll,
+  style,
   extraText = ''
 }: {
   label: string
@@ -88,6 +91,8 @@ export function CardDiceRolls({
    * the attack's damage; hands back the dice other things add to that.
    */
   onRoll?: (n: number, deals: boolean) => Pick<Damage, 'rolled' | 'total'> | null
+  /** What a martial stance does to the attack's damage dice. */
+  style?: DamageStyle
   /** Those added dice, for the buttons: " + d10". */
   extraText?: string
 }) {
@@ -149,7 +154,9 @@ export function CardDiceRolls({
                       x.type,
                       asCritical && x.damage,
                       x,
-                      extra
+                      extra,
+                      // Dice added to another roll are damage dice too, but not a set of their own.
+                      deals ? style : { ones: x.damage && !!style?.ones }
                     )
                   )
                 }}

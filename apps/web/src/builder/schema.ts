@@ -88,6 +88,7 @@ const play = z.object({
   beastTrait: trait.nullable(),
   companionStress: count,
   counters: z.record(z.string(), count),
+  stance: maybe.optional().describe('The martial stance a Martial Artist is in'),
   prayer: z
     .array(z.number().int().min(1).max(4))
     .optional()
@@ -182,6 +183,10 @@ export const characterSchema = z
       ])
       .nullable(),
     companion: companion.nullable(),
+    stances: z
+      .array(slug)
+      .optional()
+      .describe('The martial stances a Martial Artist knows, in the order learned'),
     patron: z
       .object({ name: z.string(), sphere: z.string() })
       .nullable()

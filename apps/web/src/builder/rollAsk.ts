@@ -1,0 +1,45 @@
+import type { CardDice } from './cardDice'
+import type { Trait } from './character'
+
+/** What a place on the sheet asks the tray to roll. */
+export type RollAsk = {
+  /** "Agility", "Longsword attack", "Spellcast: Book of Ava". */
+  label: string
+  /** What the sheet adds, part by part. Empty for a bare roll. */
+  parts: { label: string; value: number }[]
+  /** Traits to choose one from, when the roll does not name its trait: Brawler's Strike. */
+  traits?: Trait[]
+  /** An attack's damage: rolled after the attack, on request. */
+  damage?: {
+    notation: string
+    type: string
+    /** The dice when it is dealt as magic, for a weapon that can deal either and differs. */
+    magic?: string
+    /** A Melee attack, which can start a combo strike. */
+    melee?: boolean
+  }
+  /** Experiences to offer in place of the character's own: a companion's. */
+  experiences?: { index: number; name: string; value: number }[]
+  /** Experiences already picked when the tray opens. */
+  picked?: number[]
+  /** Opens as a reaction roll: no Hope, no Fear. */
+  reaction?: boolean
+  /** The dice a domain card's text asks for, rolled one by one. */
+  dice?: CardDice[]
+  /** Only those dice: the card asks for no Duality roll. */
+  only?: boolean
+  /** A Vampire's Feed token already picked, for a d20 Fear Die. */
+  fed?: boolean
+  /** Those dice are paid for in Favor: one for each die, or one for the lot. */
+  favor?: 'each' | 'once'
+  /** A combo strike on its own, for an attack rolled elsewhere. */
+  combo?: boolean
+  /** The roll costs a Focus: Focus Cannon. */
+  focus?: boolean
+  /** The limited use those dice spend: "once per rest". */
+  use?: string
+  /** The form this roll ends, by its counter's key: Howling Rampage drops Wolf Form. */
+  ends?: string
+  /** Damage that is not a damage roll of an attack: a rampage's. */
+  apart?: boolean
+}

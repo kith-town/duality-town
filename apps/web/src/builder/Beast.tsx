@@ -6,9 +6,9 @@
 import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useRef, useState } from 'react'
 import { type Character, type Derived, type Play, TRAITS, type Trait } from './character'
-import type { RollAsk } from './Dice'
 import { cap, PlayCard, typeShort } from './marks'
 import { Uses } from './Rest'
+import type { RollAsk } from './rollAsk'
 import { signed } from './stats'
 import { basesFor, formsFor, isEvolved, isHybrid, shapeOf, transformCost } from './wilds'
 

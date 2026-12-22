@@ -20,12 +20,13 @@ import {
   StandingLines,
   useSwap
 } from './ClassDice'
-import type { CardDice } from './cardDice'
+import { oneMoreDie, plusDamage } from './cardDice'
 import type { Character, Derived, Trait } from './character'
 import {
   type Boost,
   boostsFor,
   favorOf,
+  focusOf,
   netAdvantage,
   payAll,
   spendFavor,
@@ -40,6 +41,7 @@ import { cap } from './marks'
 import { PartyPicks } from './PartyPicks'
 import { borrowable, giftsFrom, type Party, tagTeam } from './party'
 import { damageDetail, dualityDetail, PartyHelp, RolledFaces, RollFoot } from './RolledFaces'
+import type { RollAsk } from './rollAsk'
 import { DieGlyph, type RollLog, useTableRolls } from './rollLog'
 import {
   type Advantage,
@@ -52,49 +54,9 @@ import {
 } from './rolls'
 import type { PlayFn } from './Sheet'
 import { hopeCost, type Settled, settleRoll } from './settleRoll'
+import { oneMoreProficiency, stanceAttack, stanceStyle } from './stances'
 import { addFlat, signed } from './stats'
 import { Facet, NumberLine, Opts } from './trayParts'
-
-/** What a place on the sheet asks the tray to roll. */
-export type RollAsk = {
-  /** "Agility", "Longsword attack", "Spellcast: Book of Ava". */
-  label: string
-  /** What the sheet adds, part by part. Empty for a bare roll. */
-  parts: { label: string; value: number }[]
-  /** Traits to choose one from, when the roll does not name its trait: Brawler's Strike. */
-  traits?: Trait[]
-  /** An attack's damage: rolled after the attack, on request. */
-  damage?: {
-    notation: string
-    type: string
-    /** The dice when it is dealt as magic, for a weapon that can deal either and differs. */
-    magic?: string
-    /** A Melee attack, which can start a combo strike. */
-    melee?: boolean
-  }
-  /** Experiences to offer in place of the character's own: a companion's. */
-  experiences?: { index: number; name: string; value: number }[]
-  /** Experiences already picked when the tray opens. */
-  picked?: number[]
-  /** Opens as a reaction roll: no Hope, no Fear. */
-  reaction?: boolean
-  /** The dice a domain card's text asks for, rolled one by one. */
-  dice?: CardDice[]
-  /** Only those dice: the card asks for no Duality roll. */
-  only?: boolean
-  /** A Vampire's Feed token already picked, for a d20 Fear Die. */
-  fed?: boolean
-  /** Those dice are paid for in Favor: one for each die, or one for the lot. */
-  favor?: 'each' | 'once'
-  /** A combo strike on its own, for an attack rolled elsewhere. */
-  combo?: boolean
-  /** The limited use those dice spend: "once per rest". */
-  use?: string
-  /** The form this roll ends, by its counter's key: Howling Rampage drops Wolf Form. */
-  ends?: string
-  /** Damage that is not a damage roll of an attack: a rampage's. */
-  apart?: boolean
-}
 
 export function DiceTray({
   c,
@@ -143,6 +105,7 @@ export function DiceTray({
     advantage: Advantage
     settled: Settled
     reaction: boolean
+    honed: boolean
   } | null>(null)
   /** Whether the last roll's Hope can be swapped for something else. */
   const swap = useSwap(depth)
@@ -154,6 +117,8 @@ export function DiceTray({
   const { say, told } = useTableRolls(keep, c, party)
   /** Counts the asks, so what one card rolled never shows under the next. */
   const [asks, setAsks] = useState(0)
+  /** The stance's damage bonus the ask came with: a shift since then changes it. */
+  const [came, setCame] = useState(0)
   const go = useRef<HTMLButtonElement>(null)
 
   /** What a roll pays for is chosen again for each roll: nothing carries over unpaid. */
@@ -178,6 +143,7 @@ export function DiceTray({
     setOpen(true)
     clearPaid()
     setExps(ask.picked ?? [])
+    setCame(d.stance?.damage ?? 0)
     setTrait(null)
     setMore(0)
     setAsMagic(false)
@@ -219,11 +185,16 @@ export function DiceTray({
   const deals =
     !current.apart && (!!current.damage || !!current.dice?.some(x => x.damage && !x.adds))
   const attack = !ask || deals
-  const boosts = boostsFor(c, d, allies)
+  const boosts = boostsFor(c, d, allies).filter(
+    b => !b.proficiency || (!reaction && (current.damage || current.dice?.some(x => x.proficient)))
+  )
   const kind = reaction ? 'reaction' : 'action'
   const onRoll = boosts.filter(b => fits(b, kind, attack))
-  const onDamage = deals ? boosts.filter(b => fits(b, 'damage', true)) : []
+  const onDamage = deals
+    ? boosts.filter(b => fits(b, 'damage', true) && !(b.proficiency && rolled))
+    : []
   const standing = deals && !reaction ? standingDice(c, d, 'attack') : []
+  const steady = deals && !reaction ? stanceAttack(d) : []
   const rollExtras = [...extrasOf(onRoll, spend), ...standing]
   const damageExtras = [
     ...extrasOf(onDamage, spend),
@@ -241,18 +212,26 @@ export function DiceTray({
   const using = traits.find(x => x.t === trait) ?? traits[0]
   const modifier =
     (using?.value ?? 0) +
-    current.parts.reduce((n, p) => n + p.value, 0) +
+    [...current.parts, ...steady].reduce((n, p) => n + p.value, 0) +
     chosen.reduce((n, e) => n + e.value, 0) +
     (lent?.value ?? 0) +
     other
 
   const magic = asMagic && current.damage?.magic
-  const damageDice = addFlat(magic || (current.damage?.notation ?? ''), more)
+  /** Honed: a Focus paid before the attack roll, or with the damage alone. */
+  const honed = rolled ? rolled.honed : !!spend.honed && onDamage.some(b => b.proficiency)
+  const shifted = ask ? (d.stance?.damage ?? 0) - came : 0
+  const baseDice = addFlat(magic || (current.damage?.notation ?? ''), more + shifted)
+  const damageDice = honed ? oneMoreProficiency(baseDice, d.proficiency) : baseDice
   const damageType = current.damage?.magic ? (magic ? 'mag' : 'phy') : current.damage?.type
 
+  /** A stance changes an attack's damage, not a reaction's. */
+  const style = (rolled ? rolled.reaction : reaction) ? undefined : stanceStyle(d)
+
   const surge = reaction ? 0 : surgeOf(c, d)
+  const broke = !!current.focus && (focusOf(c, d)?.held ?? 0) < (honed ? 2 : 1)
   const doRoll = () => {
-    if (cost > c.play.hope) return
+    if (cost > c.play.hope || broke) return
     const extra = throwExtras(rollExtras)
     const r = rollDuality(modifier + surge + extra.total, edge, fed ? 20 : 12)
     const settled = settleRoll(c, d, r, {
@@ -260,16 +239,12 @@ export function DiceTray({
       boosts: onRoll,
       picked: spend,
       fed,
+      focus: current.focus,
       extra: [...(surge ? [`Wild Surge Die: +${surge}`] : []), ...extra.lines]
     })
     mark(settled.patch)
     spentOn(onRoll)
-    setRolled({
-      roll: r,
-      advantage: edge,
-      settled,
-      reaction
-    })
+    setRolled({ roll: r, advantage: edge, settled, reaction, honed })
     swap.offer(r.outcome !== 'fear' && !reaction)
     setDamage(null)
     say(
@@ -287,10 +262,10 @@ export function DiceTray({
 
   const doDamage = () => {
     if (!current.damage) return
-    const own = rollDamage(damageDice, rolled?.roll.outcome === 'critical')
+    const own = rollDamage(damageDice, rolled?.roll.outcome === 'critical', style)
     if (!own) return
     // A critical adds the most the attack's own dice could show, not a bonus's.
-    const extra = throwExtras(damageExtras)
+    const extra = throwExtras(damageExtras, style)
     const dmg = {
       ...own,
       // The type it was rolled as: another picked after is the next roll's.
@@ -341,7 +316,10 @@ export function DiceTray({
       key={asks}
       after={rolled}
       label={current.label.replace(/^Spellcast: /, '')}
-      dice={current.dice}
+      dice={plusDamage(
+        honed ? oneMoreDie(current.dice, d.proficiency) : current.dice,
+        current.apart ? 0 : shifted
+      )}
       critical={current.only ? null : rolled?.roll.outcome === 'critical' && !rolled.reaction}
       keep={say}
       told={rolled ? null : told}
@@ -359,21 +337,20 @@ export function DiceTray({
           ...(current.use ? { used: [...used, current.use] } : {}),
           ...(current.ends ? switchForm(c.play, current.ends, false) : {})
         }
-        const extra = deals ? throwExtras(damageExtras) : null
+        const extra = deals ? throwExtras(damageExtras, style) : null
         const patch = { ...paid, ...(deals ? payAll({ ...c.play, ...paid }, onDamage, spend) : {}) }
         if (Object.keys(patch).length) mark(patch, current.label)
         if (deals) spentOn(onDamage)
         return extra
       }}
       extraText={extraText(damageExtras)}
+      style={current.apart ? undefined : style}
     />
   )
   const combo = (current.combo || (current.damage?.melee && damage)) && (
     <ComboStrike
       key={`${asks}/${hits}`}
-      play={c.play}
-      d={d}
-      mark={mark}
+      {...{ c, d, mark }}
       keep={say}
       base={current.combo ? undefined : damage?.total}
     />
@@ -469,7 +446,10 @@ export function DiceTray({
                 <b>{signed(p.value)}</b>
               </li>
             ))}
-            <StandingLines surge={surge} dice={standing} />
+            <StandingLines
+              {...{ surge, dice: standing, parts: steady }}
+              alone={deals && !reaction && d.stance?.slug === 'isolating'}
+            />
             <NumberLine id="dice-other" label="Other modifier" value={other} set={setOther} />
             {current.damage && moreDamage}
           </ul>
@@ -562,7 +542,7 @@ export function DiceTray({
                 type="button"
                 className="btn"
                 ref={go}
-                disabled={cost > c.play.hope}
+                disabled={cost > c.play.hope || broke}
                 onClick={doRoll}
               >
                 Roll {fed ? 'd12 + d20' : '2d12'}
@@ -570,7 +550,7 @@ export function DiceTray({
                 {extraText(rollExtras)}
               </button>
             </Button>
-            {current.damage && (
+            {current.damage && !current.focus && (
               <Button native variant="quiet">
                 <button type="button" className="btn ghost" onClick={doDamage}>
                   Damage only

@@ -99,24 +99,43 @@ export type Damage = {
   /** Each die as it fell, with its size. */
   rolled: { sides: number; value: number }[]
   flat: number
+  /** A die rolled and discarded: the Aggressive stance's lowest. */
+  dropped?: { sides: number; value: number }
   /** The critical's extra: the most the dice could show. */
   critical: number
   total: number
 }
 
-export function rollDamage(notation: string, critical: boolean): Damage | null {
+/** What a martial stance does to damage dice (SRD p.13). */
+export type DamageStyle = {
+  /** One more damage die, the lowest of them all discarded. */
+  extra?: boolean
+  /** A 1 counts as the die's highest. */
+  ones?: boolean
+}
+
+export function rollDamage(
+  notation: string,
+  critical: boolean,
+  style: DamageStyle = {}
+): Damage | null {
   const parsed = parseDamage(notation)
   if (!parsed) return null
-  const rolled = parsed.dice.flatMap(({ count, sides }) => {
+  const first = parsed.dice[0]
+  const dice = style.extra && first ? [...parsed.dice, { ...first, count: 1 }] : parsed.dice
+  const rolled = dice.flatMap(({ count, sides }) => {
     const r = roll(`${count}d${sides}`)
     const values = (r.rolls[0] as unknown as { rolls: number[] } | undefined)?.rolls ?? []
-    return values.map(value => ({ sides, value }))
+    return values.map(value => ({ sides, value: style.ones && value === 1 ? sides : value }))
   })
+  const lowest = rolled.findIndex(x => x.value === Math.min(...rolled.map(y => y.value)))
+  const [dropped] = style.extra ? rolled.splice(lowest, 1) : []
   const most = parsed.dice.reduce((n, x) => n + x.count * x.sides, 0)
   const extra = critical ? most : 0
   return {
     rolled,
     flat: parsed.flat,
+    ...(dropped ? { dropped } : {}),
     critical: extra,
     total: rolled.reduce((n, x) => n + x.value, 0) + parsed.flat + extra
   }
@@ -126,11 +145,14 @@ export function rollDamage(notation: string, critical: boolean): Damage | null {
 export type Extra = { name: string; count: number; sides: number }
 
 /** Rolls the extra dice: each as it fell, their sum, and a line for each set. */
-export function throwExtras(extras: Extra[]) {
+export function throwExtras(extras: Extra[], { ones }: DamageStyle = {}) {
   const rolled: Damage['rolled'] = []
   const lines: string[] = []
   for (const x of extras) {
-    const values = Array.from({ length: x.count }, () => roll(`1d${x.sides}`).total)
+    const values = Array.from({ length: x.count }, () => {
+      const n = roll(`1d${x.sides}`).total
+      return ones && n === 1 ? x.sides : n
+    })
     rolled.push(...values.map(value => ({ sides: x.sides, value })))
     lines.push(`${x.name} ${x.count > 1 ? x.count : ''}d${x.sides}: +${values.join(' +')}`)
   }

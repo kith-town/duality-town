@@ -15,7 +15,6 @@ import {
   ADVANCEMENTS,
   type Advancement,
   type Character,
-  type LevelUp as Draft,
   derive,
   isAchievementLevel,
   levelOf,
@@ -25,14 +24,17 @@ import {
 } from './character'
 import { SetAside } from './DeckMoves'
 import { find } from './data'
+import { LevelGains, StillToChoose } from './LevelGains'
 import { Frame } from './LevelUpFrame'
 import {
   advancementOptions,
   applyLevelUp,
   cardAllowed,
   cardPool,
+  type Draft,
   exchangeable,
   exchangePool,
+  keptPicks,
   levelHand,
   levelUpProblems,
   lockedTraits,
@@ -178,7 +180,7 @@ export default function LevelUp({ c }: { c: Character }) {
       : [])
   ]
 
-  const rows = changeRows(now, after, draft)
+  const rows = changeRows(now, after, { ...draft, ...keptPicks(c, draft) })
 
   const stepNav = (
     <nav slot="pages" className="sheet-pages lvl-steps" aria-label="Level up steps">
@@ -400,6 +402,8 @@ export default function LevelUp({ c }: { c: Character }) {
           </section>
         )}
 
+        {shown === 'advancements' && <LevelGains {...{ c, draft, after, setDraft }} />}
+
         {shown === 'card' && (
           <section className="box">
             <div className="box-label">
@@ -565,6 +569,7 @@ export default function LevelUp({ c }: { c: Character }) {
                 down={down}
                 set={aside => setDraft(x => ({ ...x, aside }))}
               />
+              <StillToChoose {...{ c, draft, after }} />
               {problems.length > 0 ? (
                 <ul className="todo">
                   {problems.map(p => (

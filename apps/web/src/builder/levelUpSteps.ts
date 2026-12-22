@@ -1,9 +1,11 @@
 /** The level up's steps, and the half-made level kept in the tab between visits. */
 
-import { type Derived, type LevelUp as Draft, TRAITS } from './character'
-import { emptyLevelUp } from './leveling'
+import { type Derived, TRAITS } from './character'
+import { type Draft, emptyLevelUp } from './leveling'
 import { cap } from './marks'
+import { stanceOf } from './stances'
 import { signed } from './stats'
+import { TRAINING, type Training } from './wilds'
 
 export type Step = 'achievement' | 'advancements' | 'card' | 'review'
 
@@ -32,6 +34,12 @@ export function restoreDraft(key: string): Draft {
         ...(typeof saved.experience === 'string' ? { experience: saved.experience } : {}),
         ...(Array.isArray(saved.aside)
           ? { aside: saved.aside.filter((s: unknown) => typeof s === 'string') }
+          : {}),
+        ...(Array.isArray(saved.training)
+          ? { training: saved.training.filter((t: Training) => t && t.option in TRAINING) }
+          : {}),
+        ...(Array.isArray(saved.stances)
+          ? { stances: saved.stances.filter((s: string) => stanceOf(s)) }
           : {})
       }
   } catch {
@@ -43,7 +51,11 @@ export function restoreDraft(key: string): Draft {
 /** Whether the draft under `key` has choices in it: opening the page alone stores an empty one. */
 export function isUnfinishedLevel(key: string): boolean {
   const draft = restoreDraft(key)
-  return draft.advancements.length > 0 || draft.card !== null || Boolean(draft.experience)
+  return (
+    draft.advancements.length > 0 ||
+    draft.card !== null ||
+    Boolean(draft.experience || draft.training?.length || draft.stances?.length)
+  )
 }
 
 export function restoreStep(key: string): Step {
@@ -88,6 +100,12 @@ export function changeRows(
     ...after.subclassCards
       .slice(now.subclassCards.length)
       .map(s => [`${s.stage} card`, 'none', 'gained'] as [string, string, string]),
+    ...(draft.training ?? []).map(
+      t => [`Companion: ${TRAINING[t.option].name}`, 'new', 'trained'] as [string, string, string]
+    ),
+    ...(draft.stances ?? []).map(
+      s => [`${stanceOf(s)?.name ?? s} stance`, 'new', 'learned'] as [string, string, string]
+    ),
     ...[...after.loadout, ...after.vault]
       .filter(k => k.slug === draft.card || extraCards.includes(k.slug))
       .map(k => [k.name, 'new', `${cap(k.domain)} ${k.level}`] as [string, string, string])

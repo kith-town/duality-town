@@ -1,13 +1,14 @@
 /** What single class, subclass and transformation features do on their own card: their rolls, dice and switches. */
 import { roll as rollDice } from '@randsum/roller'
-import { Button } from 'kithtown/ui/react/button'
 import type { ReactNode } from 'react'
 import { diceContext } from './cardDice'
 import { MAX_FEED, TRAITS } from './character'
 import {
   type Form,
   favorOf,
+  focusOf,
   formOf,
+  holdPool,
   patronDie,
   prayerCount,
   rollPrayer,
@@ -15,40 +16,13 @@ import {
   switchForm
 } from './classPools'
 import type { Desk } from './desk'
+import { Mini } from './Mini'
 import { Track } from './marks'
 import { heldFeatures } from './party'
 import { useKey } from './rests'
+import { StancePanel } from './StancePanel'
 import { signed } from './stats'
 import { updateCharacter } from './store'
-
-function Mini({
-  onClick,
-  disabled,
-  title,
-  label,
-  children
-}: {
-  onClick: () => void
-  disabled?: boolean
-  title?: string
-  label?: string
-  children: ReactNode
-}) {
-  return (
-    <Button native size="sm">
-      <button
-        type="button"
-        className="mini"
-        disabled={disabled}
-        title={title}
-        aria-label={label}
-        onClick={onClick}
-      >
-        {children}
-      </button>
-    </Button>
-  )
-}
 
 /** The Prayer Dice as they fell (SRD p.24): pick the ones to spend, then what they buy. */
 function PrayerDice({ desk: { c, d, play } }: { desk: Desk }) {
@@ -197,6 +171,43 @@ export function classExtra(name: string, desk: Desk): ReactNode {
       ) : null
     case 'Prayer Dice':
       return <PrayerDice desk={desk} />
+    case 'Stance Fighter':
+      return <StancePanel desk={desk} />
+    case 'Keen Defenses': {
+      const focus = focusOf(c, d)
+      return focus ? (
+        <Mini
+          title="When you are targeted by an attack: the bonus is against that attack"
+          disabled={!focus.held}
+          onClick={() =>
+            play(holdPool(c.play, focus, focus.held - 1), `+${d.tier} Evasion against the attack`)
+          }
+        >
+          +{d.tier} Evasion: a Focus
+        </Mini>
+      ) : null
+    }
+    case 'Focus Cannon': {
+      const notation = `${d.proficiency}d20${signed(3 + (diceContext(d).damage ?? 0))}`
+      return (
+        <Mini
+          label="Roll Focus Cannon"
+          title={`Instinct Roll within Far range, for a Focus: damage ${notation} magic`}
+          disabled={!focusOf(c, d)?.held}
+          onClick={() =>
+            roll({
+              label: name,
+              parts: [],
+              traits: ['instinct'],
+              damage: { notation, type: 'mag' },
+              focus: true
+            })
+          }
+        >
+          Roll
+        </Mini>
+      )
+    }
     case 'Patron’s Pact':
       return <PatronLines desk={desk} />
     case 'Wolf Form':

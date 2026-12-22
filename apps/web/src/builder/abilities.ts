@@ -33,6 +33,9 @@ export type Counter = {
   start: number
 }
 
+/** The most Focus a Martial Artist holds (SRD p.13). */
+export const MAX_FOCUS = 6
+
 export type CounterContext = {
   level: number
   /** Trait values, null for a trait not yet set. */
@@ -89,6 +92,9 @@ export function counterFor(f: Feature, x: CounterContext): Counter | null {
     // Slayer (SRD p.28): as many d6s as the Proficiency.
     case 'Slayer':
       return { label: 'Slayer Dice', max: x.proficiency ?? 1, min: 0, start: 0 }
+    // Martial Artist (SRD p.13): what a stance costs.
+    case 'Stance Fighter':
+      return { label: 'Focus', max: MAX_FOCUS, min: 0, start: 0 }
     // Dice kept on a domain card: d8s up to the level, or one die by its face, 0 while it is off.
     case 'Sigil of Retribution':
       return { label: 'd8s', max: x.level, min: 0, start: 0 }

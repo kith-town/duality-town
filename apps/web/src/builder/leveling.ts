@@ -30,8 +30,18 @@ import {
 } from './character'
 import { DOMAIN_CARDS, type DomainCard, find } from './data'
 import { ownSlots } from './selfCare'
+import { openStances, stanceOf } from './stances'
+import { openTraining, type Training } from './wilds'
 
-export function emptyLevelUp(): LevelUp {
+/** A level still being made: what it holds, and what the player picks for it that is kept elsewhere. */
+export type Draft = LevelUp & {
+  /** Options for a Beastbound's companion (SRD p.20). */
+  training?: Training[]
+  /** Stances a Martial Artist learns (SRD p.12). */
+  stances?: string[]
+}
+
+export function emptyLevelUp(): Draft {
   return { advancements: [], card: null }
 }
 
@@ -58,11 +68,52 @@ function owned(c: Character, draft: LevelUp): string[] {
 }
 
 /** The character as it would be if the draft were confirmed as it stands. */
-export function previewLevelUp(c: Character, draft: LevelUp): Character {
+export function previewLevelUp(c: Character, draft: Draft): Character {
+  return withPicks(
+    {
+      ...c,
+      levels: [...c.levels, draft],
+      play: { ...c.play, vault: vaultAfter(c, draft.exchange) }
+    },
+    draft
+  )
+}
+
+/** The training and stances of a draft that the level has room for: an advancement taken back takes its room too. */
+export function keptPicks(
+  c: Character,
+  draft: Draft,
+  next: Character = { ...c, levels: [...c.levels, draft] }
+): { training: Training[]; stances: string[] } {
+  if (!draft.training?.length && !draft.stances?.length) return { training: [], stances: [] }
+  const d = derive(next)
+  const known = [...(c.stances ?? [])]
+  const stances = (draft.stances ?? []).filter(s => {
+    const open = known.length < d.stanceSlots && openStances(known, d.tier).some(x => x.slug === s)
+    if (open) known.push(s)
+    return open
+  })
+  let k = c.companion
+  let room = d.companion?.toChoose ?? 0
+  const training = (draft.training ?? []).filter(t => {
+    if (!k || room < 1 || !openTraining(k).includes(t.option)) return false
+    k = { ...k, training: [...k.training, t] }
+    room -= 1
+    return true
+  })
+  return { training, stances }
+}
+
+/** The character with the picks a level has room for. */
+function withPicks(next: Character, draft: Draft): Character {
+  const { training, stances } = keptPicks(next, draft, next)
+  const k = next.companion
   return {
-    ...c,
-    levels: [...c.levels, draft],
-    play: { ...c.play, vault: vaultAfter(c, draft.exchange) }
+    ...next,
+    ...(k && training.length
+      ? { companion: { ...k, training: [...k.training, ...training] } }
+      : {}),
+    ...(stances.length ? { stances: [...(next.stances ?? []), ...stances] } : {})
   }
 }
 
@@ -70,7 +121,7 @@ export function previewLevelUp(c: Character, draft: LevelUp): Character {
  * The character after this level, its loadout settled: past the limit the newest
  * cards go to the vault, unless another was set aside for them.
  */
-export function levelHand(c: Character, draft: LevelUp) {
+export function levelHand(c: Character, draft: Draft) {
   const next = previewLevelUp(c, draft)
   const { loadout, loadoutMax } = derive(next)
   const hand = loadout.slice(0, loadoutMax)
@@ -285,7 +336,7 @@ export function levelUpProblems(c: Character, draft: LevelUp): string[] {
   return [...problems]
 }
 
-export function applyLevelUp(c: Character, draft: LevelUp): Character {
+export function applyLevelUp(c: Character, draft: Draft): Character {
   if (levelUpProblems(c, draft).length) return c
   const next = levelOf(c) + 1
   const level: LevelUp = {
@@ -296,11 +347,14 @@ export function applyLevelUp(c: Character, draft: LevelUp): Character {
     ...(draft.aside?.length ? { aside: draft.aside } : {})
   }
   // The store moves cards past the fifth into the vault when it saves.
-  return {
-    ...c,
-    levels: [...c.levels, level],
-    play: { ...c.play, vault: [...vaultAfter(c, level.exchange), ...(level.aside ?? [])] }
-  }
+  return withPicks(
+    {
+      ...c,
+      levels: [...c.levels, level],
+      play: { ...c.play, vault: [...vaultAfter(c, level.exchange), ...(level.aside ?? [])] }
+    },
+    draft
+  )
 }
 
 /** Take back the last level gained, and the cards it brought. */
@@ -321,11 +375,23 @@ export function undoLevel(c: Character): Character {
     }
   }
   // Cards set aside for this level return to the loadout, while it has room.
-  const { loadout, loadoutMax } = derive(back)
+  const { loadout, loadoutMax, companion, stanceSlots, tier } = derive(back)
   const aside = (last.aside ?? [])
     .map(s => (swap && s === swap.in ? (swap.out as string) : s))
     .filter(s => back.play.vault.includes(s))
     .slice(0, Math.max(0, loadoutMax - loadout.length))
   const vault = back.play.vault.filter(s => !aside.includes(s))
-  return { ...back, play: { ...back.play, vault } }
+  // So do the companion's training and the stance learned with it.
+  const k = back.companion
+  const kept = (back.stances ?? [])
+    .filter(s => (stanceOf(s)?.tier ?? 1) <= tier)
+    .slice(0, stanceSlots)
+  return {
+    ...back,
+    ...(k && k.training.length > (companion?.earned ?? 0)
+      ? { companion: { ...k, training: k.training.slice(0, companion?.earned ?? 0) } }
+      : {}),
+    ...(kept.length < (back.stances ?? []).length ? { stances: kept } : {}),
+    play: { ...back.play, vault }
+  }
 }

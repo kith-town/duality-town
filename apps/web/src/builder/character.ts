@@ -21,6 +21,7 @@ import {
 } from './data'
 import { cleanProjects, type Project } from './projects'
 import { countersWith, type DeathMove, deathKept, withLostSlots } from './selfCare'
+import { type ActiveStance, activeStance, FIRST_STANCES, levelsSince, stanceLost } from './stances'
 import {
   ANCESTRY_BONUS,
   addFlat,
@@ -134,6 +135,7 @@ export type Play = {
   /** What an ability card counts, keyed as its uses are: "class:Unstoppable". See `abilities.ts`. */
   counters: Record<string, number>
   prayer?: number[]
+  stance?: string | null
   /**
    * Scars (SRD p.53), each a crossed-out Hope slot, held as the note of its
    * lasting mark and how it might heal.
@@ -295,6 +297,7 @@ export type Character = {
   portrait: Portrait | null
   /** A Beastbound Ranger's animal companion (`wilds.ts`), once set up. */
   companion: Companion | null
+  stances?: string[]
   patron?: { name: string; sphere: string } | null
   /** What was chosen for the cards that change the sheet when taken. */
   cardChoices: CardChoices
@@ -426,11 +429,12 @@ export function setClass(c: Character, slug: string): Character {
     // A level 1 card stays if the new class draws from its domain too.
     cards: c.cards.filter(k => domains.includes(find.card(k)?.domain ?? '')),
     levels: [],
+    stances: [],
     classItem: null,
     background: [],
     connections: [],
     primary: c.primary === UNARMED ? null : c.primary,
-    play: { ...c.play, vault: [] }
+    play: { ...c.play, vault: [], stance: null }
   }
 }
 
@@ -685,12 +689,13 @@ export type Derived = {
   beastAttack: SheetWeapon | undefined
   /** The second class, its chosen domain and the subclass whose foundation card is held. */
   multi: { cls: Class; subclass: Subclass; domain: string } | null
-  /** The subclass grants an animal companion. */
   hasCompanion: boolean
   companion: CompanionSheet | null
+  /** The martial stance they are in, and how many they can know: 0 without Stance Fighter. */
+  stance: ActiveStance | null
+  stanceSlots: number
   /** Six, or seven with a companion's Light in the Dark, less a slot per scar. */
   hopeMax: number
-  /** Hope slots crossed out by scars. */
   scarred: number
   /** Grimdark's Shadow-Touched: damage bonus equal to the scars (SRD p.195), or 0. */
   shadowBonus: number
@@ -795,7 +800,7 @@ export function derive(c: Character): Derived {
   /** A weapon's damage with Gifted, Shadow-Touched and Combat Training added. */
   const boosted = (w: SheetWeapon | undefined): SheetWeapon | undefined => {
     if (!w) return w
-    const any = addFlat(w.damage, gifted + shadow)
+    const any = addFlat(w.damage, gifted + shadow + (stance?.damage ?? 0))
     if (!training || !w.type.includes('physical')) return { ...w, damage: any }
     const damage = addFlat(any, training)
     return { ...w, damage, ...(w.type.includes('magic') ? { magic: any } : {}) }
@@ -844,10 +849,9 @@ export function derive(c: Character): Derived {
         features: subclass[stage.toLowerCase() as 'foundation' | 'specialization' | 'mastery']
       }))
     : []
-  for (const f of [
-    ...subclassCards.flatMap(s => s.features),
-    ...(multi?.subclass.foundation ?? [])
-  ]) {
+  const held = [...subclassCards.flatMap(s => s.features), ...(multi?.subclass.foundation ?? [])]
+  const owned = held.map(f => f.name)
+  for (const f of held) {
     const bonus = SUBCLASS_BONUS[f.name]
     if (bonus) bonuses.push({ label: f.name, bonus })
   }
@@ -887,6 +891,10 @@ export function derive(c: Character): Derived {
     })
   ) as Record<Trait, Stat | null>
   const traitValue = (t: Trait | undefined) => (t ? (traits[t]?.value ?? 0) : 0)
+  const since = (card: string) => levelsSince(card, subclass, c.levels)
+  const stanceSlots = owned.includes('Stance Fighter') ? FIRST_STANCES + since('Stance Fighter') : 0
+  const stance = activeStance(c, stanceSlots, traitValue, beast)
+  if (stance?.bonus) bonuses.push({ label: `${stance.name} stance`, bonus: stance.bonus })
   const spellcastTraits = [
     ...new Set([subclass?.spellcastTrait, multi?.subclass.spellcastTrait])
   ].filter((t): t is Trait => !!t)
@@ -993,21 +1001,10 @@ export function derive(c: Character): Derived {
     ...(c.classItem !== null && items[c.classItem] ? [items[c.classItem] as string] : [])
   ]
 
-  const owned = [
-    ...subclassCards.flatMap(s => s.features),
-    ...(multi?.subclass.foundation ?? [])
-  ].map(f => f.name)
   const hasCompanion = owned.includes('Companion')
   const companion =
     hasCompanion && c.companion
-      ? companionSheet(
-          c.companion,
-          level -
-            1 +
-            (owned.includes('Expert Training') ? 1 : 0) +
-            (owned.includes('Advanced Training') ? 2 : 0),
-          experiences.length
-        )
+      ? companionSheet(c.companion, since('Companion'), experiences.length, owned)
       : null
 
   return {
@@ -1079,6 +1076,8 @@ export function derive(c: Character): Derived {
       : undefined,
     hasCompanion,
     companion,
+    stance,
+    stanceSlots,
     multi,
     hopeMax: Math.max(0, MAX_HOPE + (companion?.hopeSlot ? 1 : 0) - scarred),
     scarred,
@@ -1165,6 +1164,7 @@ export function clampPlay(c: Character): Character {
       0,
       Math.min(c.play.companionStress ?? 0, d.companion?.stressSlots ?? 0)
     ),
+    ...stanceLost(c.play, d),
     death: deathKept(c.play, d.hp?.value ?? 0),
     // A character who can no longer take a form is not in one.
     beastform: d.beast ? c.play.beastform : null,
