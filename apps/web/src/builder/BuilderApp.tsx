@@ -5,6 +5,7 @@
  * has a link.
  */
 
+import { confirmDialog } from 'kithtown/ui/confirm'
 import { Button } from 'kithtown/ui/react/button'
 import { useState } from 'react'
 import { Suggestions } from '../campaigns/SeatSuggestions'
@@ -12,6 +13,7 @@ import BackupTools from '../components/BackupTools'
 import { SAVED_WHERE, SaveNotice } from '../components/SaveNotice'
 import { signIn } from '../lib/auth/session'
 import { download, fileName, parseJson } from '../lib/backup'
+import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
 import type { SyncStatus } from '../lib/sync'
 import { SeatSync } from '../table/seat'
@@ -34,7 +36,7 @@ import {
   useCharacters,
   useRoute
 } from './store'
-import { useSyncStatus } from './sync'
+import { characterSync, useSyncStatus } from './sync'
 import { useParty } from './useParty'
 
 export default function BuilderApp({
@@ -48,10 +50,17 @@ export default function BuilderApp({
   const route = useRoute()
   // Read here, not in the roster, so a sheet opened by its link syncs too.
   const sync = useSyncStatus()
+  const own = 'id' in route ? characters.find(x => x.id === route.id) : undefined
+  // Someone else's sheet names the tab itself, once it is read (`Shared.tsx`).
+  usePageTitle(
+    route.view === 'roster' || route.view === 'quick'
+      ? 'Character builder'
+      : own && (own.name.trim() || 'Unnamed character')
+  )
   if (route.view === 'roster') return <Roster characters={characters} sync={sync} />
   if (route.view === 'shared') return <Shared token={route.token} page={route.page} />
   if (route.view === 'quick') return <QuickStart examples={examples} />
-  const c = characters.find(x => x.id === route.id)
+  const c = own
   // Not this browser's: someone else's sheet, opened from its address, read-only.
   if (!c)
     return (
@@ -97,10 +106,20 @@ function OwnSheet({ c, page }: { c: Character; page: SheetPage }) {
 }
 
 function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatus }) {
-  const [confirm, setConfirm] = useState<string | null>(null)
   const [demiplane, setDemiplane] = useState<DemiplaneSaidState | null>(null)
   const create = () => {
     navigate(href.build(createCharacter().id))
+  }
+  const remove = async (c: Character) => {
+    const sure = await confirmDialog({
+      heading: `Delete ${c.name || 'this unnamed character'}?`,
+      message: characterSync.goesFromAccount(c.id)
+        ? 'It goes from your account on every device, and it cannot be undone.'
+        : 'It goes from this browser, and it cannot be undone.',
+      confirmLabel: 'Delete',
+      danger: true
+    })
+    if (sure) deleteCharacter(c.id)
   }
   const exportOne = (c: Character) =>
     download(fileName(c.name || 'character'), exportCharacters([c]))
@@ -227,23 +246,11 @@ function Roster({ characters, sync }: { characters: Character[]; sync: SyncStatu
                       Export
                     </button>
                   </Button>
-                  {confirm === c.id ? (
-                    <Button native size="sm" variant="danger">
-                      <button
-                        type="button"
-                        className="mini danger"
-                        onClick={() => deleteCharacter(c.id)}
-                      >
-                        Delete for good
-                      </button>
-                    </Button>
-                  ) : (
-                    <Button native size="sm">
-                      <button type="button" className="mini" onClick={() => setConfirm(c.id)}>
-                        Delete
-                      </button>
-                    </Button>
-                  )}
+                  <Button native size="sm">
+                    <button type="button" className="mini" onClick={() => void remove(c)}>
+                      Delete
+                    </button>
+                  </Button>
                 </span>
               </li>
             )

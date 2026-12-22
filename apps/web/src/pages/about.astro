@@ -130,12 +130,11 @@ const about = await loadAbout()
 </Base>
 
 <style>
-  /* One measure for the page, as SU's (64rem): the intro on top, the colophon below. */
+  /* As wide as the header and the footer: the intro on top, the colophon below. */
   .about {
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    max-width: 64rem;
   }
   .about .box-label {
     margin: 0;
@@ -163,14 +162,5 @@ const about = await loadAbout()
   }
   .support .box-body {
     padding-block: 0.75rem;
-  }
-  .support .btn {
-    display: inline-block;
-    padding: 0.5rem 0.9rem;
-    border-radius: 0.6rem;
-    background: var(--band);
-    color: var(--on-band);
-    text-decoration: none;
-    font-weight: 600;
   }
 </style>

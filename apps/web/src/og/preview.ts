@@ -84,7 +84,7 @@ export function listPreview(
 /** A changelog page comparing two SRD editions. */
 export function changelogPreview(from: string, to: string, changed: number): Preview {
   return {
-    kicker: 'Changelog',
+    kicker: 'Rules changes',
     title: `SRD ${from} to ${to}`,
     body: `Every entry that changed between SRD ${from} and SRD ${to}, field by field.`,
     stats: [{ label: 'Entries changed', value: String(changed) }]
@@ -118,7 +118,7 @@ export const PAGE_PREVIEWS = {
     stats: []
   },
   changelog: {
-    kicker: 'Changelog',
+    kicker: 'Rules changes',
     title: 'SRD editions and errata',
     body: 'Each SRD edition this site is built from, the official errata it folds in, and every entry the errata corrected.',
     stats: []

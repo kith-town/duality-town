@@ -252,3 +252,12 @@ it('does not bring back one deleted while the list was on its way', async () => 
   expect(list).toEqual([])
   expect(account.size).toBe(0)
 })
+
+it('says a delete reaches the account while its copy is here, signed in or not', async () => {
+  who = null
+  await refreshSession()
+  edit({ notes: 'made signed out' }, 'mine')
+  expect(sync.status()).toBe('local')
+  expect(sync.goesFromAccount('a')).toBe(true)
+  expect(sync.goesFromAccount('mine')).toBe(false)
+})

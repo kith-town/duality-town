@@ -328,9 +328,8 @@ st-campaign.camp-dash::part(tabs) {
   background: rgb(255 255 255 / 0.08);
 }
 .camp-tab[aria-current='page'] {
-  background: rgb(255 255 255 / 0.14);
   color: var(--on-band);
-  box-shadow: inset 0 -2px 0 var(--gold);
+  box-shadow: inset 0 -3px 0 var(--gold);
 }
 .camp-rail {
   display: grid;

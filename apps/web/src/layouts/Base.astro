@@ -3,6 +3,7 @@ import 'kithtown/ui/page.css'
 import '../styles/global.css'
 import RollsBy from '@randsum/ui/astro/rolls-by'
 import { EDITION } from 'daggerheart-reference'
+import { longDay } from 'kithtown'
 import { componentEmbedScript } from 'kithtown/astro/head-tags'
 import Footer from 'kithtown/ui/astro/footer'
 import InstallPrompt from 'kithtown/ui/astro/install-prompt'
@@ -48,8 +49,8 @@ const current = (href: string, here: boolean) =>
 const footerLinks = [
   { href: '/downloads/', label: 'Official downloads' },
   { href: '/license/', label: 'License' },
-  { href: '/changelog/', label: 'Changelog' },
-  { href: '/whats-new/', label: "What's new" },
+  { href: '/changelog/', label: 'Rules changes' },
+  { href: '/whats-new/', label: 'What’s new' },
   { href: '/api/', label: 'API' },
   { href: '/bot/', label: 'Discord bot' },
   { href: '/about/', label: 'About' },
@@ -58,11 +59,8 @@ const footerLinks = [
 ]
 /* The footer's dates: the SRD file the data comes from, and this build, so a
    reader can see the site is kept up. */
-const longDate = (d: Date) =>
-  d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
-const srdDate = longDate(new Date(`${EDITION.date}T00:00:00Z`))
-const builtOn = new Date()
-const built = longDate(builtOn)
+const srdDate = longDay(EDITION.date)
+const builtOn = new Date().toISOString().slice(0, 10)
 ---
 <!doctype html>
 <html lang="en">
@@ -175,7 +173,7 @@ const built = longDate(builtOn)
           <p class="versions">
             <a href="/changelog/">{EDITION.book} of {srdDate}, with the official errata</a>
             <span aria-hidden="true"> · </span>
-            Site updated <time datetime={builtOn.toISOString().slice(0, 10)}>{built}</time>
+            Site updated <time datetime={builtOn}>{longDay(builtOn)}</time>
           </p>
         </div>
         <RollsBy slot="stamps" />

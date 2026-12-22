@@ -91,7 +91,6 @@ const groups = GROUPS.map((g, i) => ({
 ---
 <Base title="Discord bot" description="Add Duality.town to Discord: roll the Duality Dice, roll loot, look up anything in the SRD and play from your sheet with /duality. Daggerheart™ Compatible.">
   <header class="page-head">
-    <nav class="crumbs"><a href="/">Reference</a></nav>
     <div class="title-row">
       <h1>Discord bot</h1>
       <span class="count">Daggerheart™ Compatible</span>
@@ -280,17 +279,11 @@ const groups = GROUPS.map((g, i) => ({
     gap: 0.5rem;
     flex-wrap: wrap;
   }
+  /* The site's button in Discord's own blue. */
   .bot-add .btn {
-    display: inline-block;
-    padding: 0.6rem 1rem;
-    border-radius: 0.6rem;
+    border-color: #5865f2;
     background: #5865f2;
     color: #fff;
-    text-decoration: none;
-    font-weight: 600;
-  }
-  .bot-add .btn:hover {
-    background: #4752c4;
   }
   .box-label {
     margin: 0;

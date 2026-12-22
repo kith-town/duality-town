@@ -25,7 +25,7 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   edition alike and `lib/diff.ts` compares two, entity by entity and field by field. Both stay out
   of the package barrel (`daggerheart-reference/editions`, `/diff`) so snapshots never reach a
   client bundle. The site shows an errata mark on each corrected page (`ErrataNote.astro`), the
-  changelog at `/changelog/` and an edition diff at `/changelog/<from>-to-<to>/`.
+  changelog, titled Rules changes (site news is What’s new), at `/changelog/` and an edition diff at `/changelog/<from>-to-<to>/`.
 - **Site** (`apps/web`): Astro 7 with React islands. Every reference page is pre-rendered at
   `/<srd version>/<collection>/<slug>/` (rules at `/<srd version>/rules/<slug>/`) from the same JSON
   the dataset API serves (`src/lib/srd.ts`); the unversioned `/<collection>/<slug>/` renders the
@@ -122,7 +122,7 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   (`PlayCard`), marks and section headers; its own styles are `campaigns/campaigns.css`.
 - **Players and the live table** ([ADR-004](adr/004-live-table.md), `campaigns/LiveTable.tsx`,
   `src/table/`, `src/server/table/`): the GM invites players from the Party ("Invite players", a
-  link to `/campaigns/join/<invite>/`); signed-in players join (`/campaigns/t/<id>/`), bring a Builder character and stay
+  link to `/campaigns/join/<invite>/`); the page names the campaign and its GM, and a signed-in player joins on a press (`/campaigns/t/<id>/`), brings a Builder character and stay
   members until they leave or are removed. One SQLite Durable
   Object per table (`TableRoom`) holds Fear, countdowns and the characters, and answers every
   change with a snapshot over hibernating WebSockets; D1 (`live_tables`, `table_seats`) says who

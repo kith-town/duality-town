@@ -704,7 +704,7 @@ const official =
             if (run !== drawn) return
             if (card) slot.replaceChildren(document.importNode(card, true))
             else {
-              slot.textContent = `${it.name}: the card didn't load. Try Table.`
+              slot.textContent = `${it.name}: the card didn’t load. Try Table.`
               slot.classList.add('muted')
             }
           })

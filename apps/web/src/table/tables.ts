@@ -51,7 +51,8 @@ function start() {
   onLocalChange(change => {
     if (change.kind !== 'delete') return
     const t = state.tables.find(x => x.role === 'gm' && x.campaignId === change.id)
-    if (t) void closeTable(t.id)
+    // Refused or not sent: the campaign's own delete closes it, now or at the next sign-in.
+    if (t) closeTable(t.id).catch(() => forget(t.id))
   })
 }
 
@@ -73,7 +74,7 @@ async function call(path: string, init: RequestInit = {}): Promise<Response> {
     headers: init.body ? { 'content-type': 'application/json' } : undefined
   })
   if (!res.ok) {
-    let message = `The table could not be reached (${res.status})`
+    let message = `The campaign could not be reached (${res.status})`
     try {
       message = ((await res.json()) as { errorMessage?: string }).errorMessage ?? message
     } catch {
@@ -115,6 +116,13 @@ export async function openTable(c: Campaign): Promise<TableInfo> {
   return t
 }
 
+/** An invite as its page shows it, before a seat is taken (`server/tables.ts`). */
+export type Invited = { name: string; gmName: string; joined: boolean }
+
+export async function readInvite(invite: string): Promise<Invited> {
+  return (await (await call(`join/${encodeURIComponent(invite)}/`)).json()) as Invited
+}
+
 export async function joinTable(invite: string): Promise<TableInfo> {
   const t = (await (
     await call('join/', { method: 'POST', body: JSON.stringify({ invite }) })
@@ -131,6 +139,10 @@ export async function newInvite(id: string): Promise<void> {
 /** The GM closes the table, or a player leaves it. */
 export async function closeTable(id: string): Promise<void> {
   await call(`${id}/`, { method: 'DELETE' })
+  forget(id)
+}
+
+function forget(id: string) {
   dropTable(id)
   set({ tables: state.tables.filter(x => x.id !== id) })
 }

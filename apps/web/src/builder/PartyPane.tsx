@@ -79,7 +79,7 @@ export function AllyExperiences({ party, readOnly }: { party: Party | null; read
   if (!party)
     return readOnly ? null : (
       <p className="ally-exps-none">
-        Assign this character to a campaign and the party's Experiences are listed here.
+        Assign this character to a campaign and the party’s Experiences are listed here.
       </p>
     )
   const withExps = party.allies
@@ -88,7 +88,7 @@ export function AllyExperiences({ party, readOnly }: { party: Party | null; read
   if (!withExps.length)
     return <p className="ally-exps-none">Nobody in {party.name} has Experiences yet.</p>
   return (
-    <ul className="ally-exps" aria-label="The party's Experiences">
+    <ul className="ally-exps" aria-label="The party’s Experiences">
       {withExps.map(({ a, exps }) => (
         <li key={a.account}>
           <a href={a.sheet}>{a.c.name || a.player}</a>

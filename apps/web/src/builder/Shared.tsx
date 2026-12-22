@@ -7,6 +7,7 @@
  * edits: it is fetched again every half minute while the page is in view.
  */
 import { useEffect, useState } from 'react'
+import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
 import { type Character, upgrade } from './character'
 import Sheet from './Sheet'
@@ -18,6 +19,7 @@ type Got = { state: 'loading' } | { state: 'gone' } | { state: 'ok'; c: Characte
 
 export default function Shared(props: ({ token: string } | { id: string }) & { page?: SheetPage }) {
   const [got, setGot] = useState<Got>({ state: 'loading' })
+  usePageTitle(got.state === 'ok' ? got.c.name.trim() || 'Unnamed character' : undefined)
   const source =
     'id' in props
       ? `/api/sheets/${encodeURIComponent(props.id)}/`
@@ -70,7 +72,7 @@ export default function Shared(props: ({ token: string } | { id: string }) & { p
   return (
     <>
       <p className="shared-note">
-        Someone's sheet, read-only. It follows their changes.{' '}
+        Someone’s sheet, read-only. It follows their changes.{' '}
         <a href={href.roster}>Build your own</a>
       </p>
       <Sheet

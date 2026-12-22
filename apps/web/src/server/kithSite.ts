@@ -196,7 +196,7 @@ export async function provision(
       accountId
     )
     if ((tables?.n ?? 0) >= MAX_TABLES)
-      throw new ProvisionRefusal(`An account runs ${MAX_TABLES} tables at most`)
+      throw new ProvisionRefusal(`An account runs ${MAX_TABLES} campaigns with players at most`)
     const campaignId = uid()
     const table = tableId()
     const name = input.campaignName.trim().slice(0, MAX_NAME)
@@ -242,7 +242,7 @@ export async function provision(
     linked = await linkedTable(sql, owners, input.kithCampaignId)
     // Another call linked a table first: the campaign made for this one goes.
     if (linked?.id !== table) await unmake()
-    if (linked === null) throw new ProvisionRefusal('The table could not be made')
+    if (linked === null) throw new ProvisionRefusal('The campaign could not be made')
   }
   // The room opens as a table set up in the database alone does; one open already is left be.
   await wake(sql, linked.id, rooms)
@@ -409,7 +409,7 @@ export async function seat(
     table.id
   )
   if ((room?.n ?? 0) >= MAX_SEATS && !room?.mine)
-    throw new ProvisionRefusal(`A table seats ${MAX_SEATS} players at most`)
+    throw new ProvisionRefusal(`A campaign seats ${MAX_SEATS} players at most`)
   const accountId = await accountOf(sql, input, now)
   // Their account came to be another since the checks above: seated unchecked, not now.
   if (known.length > 0 && !known.includes(accountId))
@@ -453,7 +453,7 @@ export async function seat(
       accountId
     )
     if (removed !== null) throw new ProvisionRefusal('The GM took them off that table here')
-    throw new ProvisionRefusal(`A table seats ${MAX_SEATS} players at most`)
+    throw new ProvisionRefusal(`A campaign seats ${MAX_SEATS} players at most`)
   }
   try {
     await rooms(table.id).seat({ accountId, name: (seated.name ?? '').trim() || 'Someone' })

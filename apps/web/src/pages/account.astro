@@ -25,7 +25,7 @@ const kith = kithAccountSettings('Duality.town')
 
       <h2>{kith.heading}</h2>
       <p>{kith.body}</p>
-      <p><st-button native><a href={kith.href}>{kith.label}</a></st-button></p>
+      <p><st-button native><a class="btn ghost" href={kith.href}>{kith.label}</a></st-button></p>
       <p>
         On this site: light or dark and Table or Cards are kept in this browser, and each character
         is shared or made Private from its own sheet. <a href="/privacy/">Privacy Policy</a>
@@ -33,26 +33,26 @@ const kith = kithAccountSettings('Duality.town')
 
       <h2>Download my data</h2>
       <p>
-        One file with everything your account holds here: characters, campaigns, the tables you run
-        and sit at, bound Discord channels and any feedback not yet filed.
+        One file with everything your account holds here: characters, the campaigns you run
+        and play in, bound Discord channels and any feedback not yet filed.
       </p>
-      <p><st-button native><a href={AUTH_PATHS.exportAccount} download>Download my data</a></st-button></p>
+      <p><st-button native><a class="btn ghost" href={AUTH_PATHS.exportAccount} download>Download my data</a></st-button></p>
 
       <h2>Delete account</h2>
       <p>
         Deletes your Duality.town account and every character and campaign in it, uploaded artwork
         included. They go from this browser too, and your Duality.town characters come off your seats
-        on Kith.town. Tables you run end; your seats at others’ tables go. It cannot be undone.
+        on Kith.town. Campaigns you run end for their players too; your seats in others’ campaigns go. It cannot be undone.
       </p>
       <p>
         Your Kith.town and SalvageUnion.io accounts are separate and stay, with everything in them.
       </p>
-      <form data-delete>
+      <form class="site-form" data-delete>
         <label>
-          Type <strong>DELETE</strong> to confirm
+          <span>Type <strong>DELETE</strong> to confirm</span>
           <input name="confirm" autocomplete="off" required pattern="DELETE" />
         </label>
-        <p><st-button native><button type="submit">Delete account</button></st-button></p>
+        <p><st-button native><button class="btn danger" type="submit">Delete account</button></st-button></p>
       </form>
     </div>
     <p class="answer" role="status" data-answer></p>
@@ -140,7 +140,6 @@ const kith = kithAccountSettings('Duality.town')
     gap: 0.4rem;
   }
   input {
-    font: inherit;
     max-width: 14rem;
   }
 </style>

@@ -241,6 +241,22 @@ describe('live tables', () => {
     expect((await call(KIT, 'POST', 'join/', { invite: 'nope-nope-nope-nope' })).status).toBe(404)
   })
 
+  it('say what an invite is for before anybody takes a seat, signed in or not', async () => {
+    const { call, open, list } = world()
+    const t = await open()
+    const read = async (who: Identity | null, invite = t.invite) =>
+      call(who, 'GET', `join/${invite}/`)
+    const seen = await read(null)
+    expect(seen.status).toBe(200)
+    expect(await seen.json()).toEqual({ name: t.name, gmName: t.gmName, joined: false })
+    expect(await (await read(RAE)).json()).toMatchObject({ joined: false })
+    expect(await list(RAE)).toEqual([])
+    await call(RAE, 'POST', 'join/', { invite: t.invite })
+    expect(await (await read(RAE)).json()).toMatchObject({ joined: true })
+    expect(await (await read(GM)).json()).toMatchObject({ joined: true })
+    expect((await read(null, 'nope-nope-nope-nope')).status).toBe(404)
+  })
+
   it('stop the old invite when the GM makes a new one, keeping who is seated', async () => {
     const { call, open, list } = world()
     const t = await open()

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test'
 import type { Identity } from '../auth/index'
 import { CAMPAIGNS_PATH, type CampaignsAnswer, handleCampaigns, MAX_BODY_BYTES } from '../campaigns'
+import type { TableRoomStub } from '../tables'
 import { testSql } from './db'
 
 /** An account's saved campaigns (`src/server/campaigns.ts`). */
@@ -23,6 +24,7 @@ const KIT: Identity = {
 
 function table() {
   const sql = testSql()
+  const closed: string[] = []
   for (const who of [RAE, KIT])
     sql.sqlite
       .query(
@@ -45,13 +47,14 @@ function table() {
       }),
       sql,
       async () => who,
+      id => ({ close: async () => void closed.push(id) }) as unknown as TableRoomStub,
       1000
     )
     if (res === null) throw new Error('no answer')
     return res
   }
   const listed = async (who: Identity) => (await (await call(who, 'GET')).json()) as CampaignsAnswer
-  return { call, listed }
+  return { call, listed, sql, closed }
 }
 
 const camp = (id: string, updatedAt: number, name = 'Marlowe') => ({
@@ -62,6 +65,38 @@ const camp = (id: string, updatedAt: number, name = 'Marlowe') => ({
 })
 
 describe('saved campaigns', () => {
+  it('close their table when deleted, and no other', async () => {
+    const { call, sql, closed } = table()
+    for (const [id, owner, campaign] of [
+      ['t-rae', RAE, 'abc12345'],
+      ['t-rae-2', RAE, 'other123'],
+      ['t-kit', KIT, 'abc12345']
+    ] as const) {
+      await sql.run(
+        'insert into live_tables (id, owner_id, campaign_id, invite, created_at) values (?, ?, ?, ?, 0)',
+        id,
+        owner.accountId,
+        campaign,
+        `invite-${id}`
+      )
+      await sql.run(
+        'insert into table_seats (table_id, account_id, joined_at) values (?, ?, 0)',
+        id,
+        owner === RAE ? KIT.accountId : RAE.accountId
+      )
+    }
+    expect((await call(RAE, 'DELETE', '/abc12345')).status).toBe(204)
+    expect(closed).toEqual(['t-rae'])
+    expect(await sql.all('select id from live_tables order by id')).toEqual([
+      { id: 't-kit' },
+      { id: 't-rae-2' }
+    ])
+    expect(await sql.all('select table_id from table_seats order by table_id')).toEqual([
+      { table_id: 't-kit' },
+      { table_id: 't-rae-2' }
+    ])
+  })
+
   it('are nobody’s without a session', async () => {
     const { call } = table()
     expect((await call(null, 'GET')).status).toBe(401)

@@ -14,8 +14,20 @@ import { CONTACT } from '../lib/botLegal'
 
 // What every Kith Framework family site says the same way: who runs it, email, rights and the rest.
 const basics = privacyBasics({ site: 'Duality.town', contact: CONTACT, signIn: KITH_ACCOUNT })
+
+/** The page's own sections, in order; the shared ones (`basics`) follow them. */
+const contents = [
+  { id: 'without-an-account', heading: 'Without an account' },
+  { id: 'with-an-account', heading: 'With an account' },
+  { id: 'error-reports', heading: 'Error reports' },
+  { id: 'page-counts', heading: 'Page counts' },
+  { id: 'feedback', heading: 'Feedback' },
+  { id: 'who-handles-it', heading: 'Who handles it' },
+  { id: 'your-data', heading: 'Your data' },
+  ...basics
+]
 ---
-<LegalDoc site updated="22 December 2026" title="Privacy Policy" description="What Duality.town stores, where, and how to take it back: the reference, the Builder, Campaigns and signing in.">
+<LegalDoc site updated="22 December 2026" title="Privacy" heading="Privacy at Duality.town" contents={contents} description="What Duality.town stores, where, and how to take it back: the reference, the Builder, Campaigns and signing in.">
   <p>
     <strong>Short version:</strong> reading the reference stores nothing about you. Characters and
     campaigns stay in your browser until you sign in to keep them on every device. We
@@ -23,7 +35,7 @@ const basics = privacyBasics({ site: 'Duality.town', contact: CONTACT, signIn: K
     third-party trackers and no third-party cookies, and nothing is sold or shared.
   </p>
 
-  <h2>Without an account</h2>
+  <h2 id="without-an-account">Without an account</h2>
   <ul>
     <li>
       <strong>Reading the reference and the rules</strong> sends nothing but the page request and an
@@ -38,7 +50,7 @@ const basics = privacyBasics({ site: 'Duality.town', contact: CONTACT, signIn: K
     </li>
   </ul>
 
-  <h2>With an account</h2>
+  <h2 id="with-an-account">With an account</h2>
   <ul>
     <li>
       <strong>Signing in</strong> uses your Kith.town account, by email and password, Google or
@@ -58,18 +70,18 @@ const basics = privacyBasics({ site: 'Duality.town', contact: CONTACT, signIn: K
     </li>
     <li>
       <strong>What you save</strong> while signed in: characters, campaigns, the artwork you upload,
-      the share links you make and the tables you open for your players. Your browser keeps a copy
+      the share links you make and the campaigns you open to your players. Your browser keeps a copy
       of your characters and campaigns while you are signed in. Signing out removes it, and so does
       another account signing in on that browser after your sign-in has expired.
     </li>
     <li>
-      <strong>Sheets, share links and live tables</strong> show what you choose to share. A character
-      saved to your account can be read, without your notes, by anyone who has its sheet's address,
+      <strong>Sheets, share links and live campaigns</strong> show what you choose to share. A character
+      saved to your account can be read, without your notes, by anyone who has its sheet’s address,
       unless you make it private; then only you can open it.
     </li>
   </ul>
 
-  <h2>Error reports</h2>
+  <h2 id="error-reports">Error reports</h2>
   <p>
     When something breaks in your browser, the page sends us the error and the address of the page,
     without the part after <code>#</code> or <code>?</code>, which can name a character. It never sends
@@ -77,14 +89,14 @@ const basics = privacyBasics({ site: 'Duality.town', contact: CONTACT, signIn: K
     find and fix bugs.
   </p>
 
-  <h2>Page counts</h2>
+  <h2 id="page-counts">Page counts</h2>
   <p>
     Each page you open adds one to a count of views for that page, so we can see what gets used. The
     count holds the page’s address, with the Builder and Campaigns counted only as “Builder” and
-    “Campaigns” so no character, campaign or table ID is kept, and nothing else: no cookie, no IP address, no account and no browser details. Nothing is counted if your
+    “Campaigns” so no character or campaign ID is kept, and nothing else: no cookie, no IP address, no account and no browser details. Nothing is counted if your
     browser sends Global Privacy Control or Do Not Track.
   </p>
-  <h2>Feedback</h2>
+  <h2 id="feedback">Feedback</h2>
   <p>
     A note you send with <a href="/feedback/">Suggest or report</a> waits in our database with your
     Discord user ID (only to hold you to five notes a day), then becomes a public GitHub issue on the
@@ -92,7 +104,7 @@ const basics = privacyBasics({ site: 'Duality.town', contact: CONTACT, signIn: K
     text is deleted once it is filed, and the rest a day later.
   </p>
 
-  <h2>Who handles it</h2>
+  <h2 id="who-handles-it">Who handles it</h2>
   <ul>
     <li>
       <strong>Cloudflare</strong> hosts the site and stores accounts, characters and campaigns (in D1),
@@ -103,10 +115,10 @@ const basics = privacyBasics({ site: 'Duality.town', contact: CONTACT, signIn: K
       own Privacy Policy.
     </li>
     <li>
-      <strong>Kith.town</strong> also keeps a table for each table you open for your players: its
-      name, its campaign's ID here and your Discord user ID go there (seen by nobody until you sign
-      in there), for its schedule, answers and recaps. You can take a table off Kith.town from its
-      campaign, which stops Kith.town linking it here; what Kith.town already holds goes only with
+      <strong>Kith.town</strong> also keeps a campaign for each one you open to your players: its
+      name, its ID here and your Discord user ID go there (seen by nobody until you sign
+      in there), for its schedule, answers and recaps. You can take a campaign off Kith.town from its
+      page here, which stops Kith.town linking it here; what Kith.town already holds goes only with
       Kith.town’s own Delete my data.
     </li>
     <li>
@@ -118,7 +130,7 @@ const basics = privacyBasics({ site: 'Duality.town', contact: CONTACT, signIn: K
     in Discord.
   </p>
 
-  <h2>Your data</h2>
+  <h2 id="your-data">Your data</h2>
   <p>
     The Builder and Campaigns export everything you saved as a file at any time, and{' '}
     <a href="/account/">Your account</a> downloads everything your account holds as one file, or

@@ -7,6 +7,7 @@ import { allCharacters } from '../builder/store'
 import { useSyncStatus as useCharacterSync } from '../builder/sync'
 import { catchUp } from '../builder/useParty'
 import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
+import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
 import { forTable, stamp, usePlayerSeat } from '../table/seat'
 import { sendTo, type TableState } from '../table/socket'
@@ -35,6 +36,7 @@ export function TableView({ id }: { id: string }) {
   )
   const live = state.status === 'live'
   const table = state.table
+  usePageTitle(table ? table.name.trim() || 'Untitled campaign' : undefined)
   // The Kith table the GM linked this one to (docs/adr/006-kith-managed-tables.md).
   const kithCampaign = useTables().tables.find(t => t.id === id)?.kithCampaignId
 
@@ -67,7 +69,7 @@ export function TableView({ id }: { id: string }) {
         <h1>Campaign</h1>
         <p>Sign in to play in this campaign.</p>
         <Button native variant="primary">
-          <button type="button" className="btn gold" onClick={signIn}>
+          <button type="button" className="btn" onClick={signIn}>
             Sign in
           </button>
         </Button>

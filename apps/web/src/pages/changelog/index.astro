@@ -1,8 +1,9 @@
 ---
 import { type CollectionName, errata } from 'daggerheart-reference'
 import { editionPairs, editions } from 'daggerheart-reference/editions'
+import { longDay } from 'kithtown'
 import Base from '../../layouts/Base.astro'
-import { COLLECTION_ORDER, collectionTitle, diffUrl, formatDate } from '../../lib/changelog'
+import { COLLECTION_ORDER, collectionTitle, diffUrl } from '../../lib/changelog'
 import { all, ref } from '../../lib/srd'
 
 const list = editions().slice().reverse()
@@ -27,10 +28,9 @@ const ledger = sources
     }
   })
 ---
-<Base title="Changelog" description="Each SRD edition this site is built from, the official errata it folds in, and every entry the errata corrected.">
+<Base title="Rules changes" description="Each SRD edition this site is built from, the official errata it folds in, and every entry the errata corrected.">
   <header class="page-head">
-    <nav class="crumbs"><a href="/">Reference</a></nav>
-    <div class="title-row"><h1>Changelog</h1></div>
+    <div class="title-row"><h1>Rules changes</h1></div>
     <p class="lede">
       What changed in the rules this site is built from. Each SRD edition below, the official errata it folds in,
       and every entry those errata touched. Errata pages carry a mark that links back here.
@@ -46,7 +46,7 @@ const ledger = sources
           <li id={`srd-${edition.version}`}>
             <div class="row-head">
               <strong>{edition.book}</strong>
-              <span class="date">{formatDate(edition.date)}</span>
+              <span class="date">{longDay(edition.date)}</span>
               {current && <span class="tag">Current</span>}
             </div>
             <p>
@@ -69,7 +69,7 @@ const ledger = sources
       <h2 class="box-label">{source.title}</h2>
       <div class="box-body">
         <p class="errata-head">
-          Corrects the {source.corrects}, {formatDate(source.date)}.{' '}
+          Corrects the {source.corrects}, {longDay(source.date)}.{' '}
           {count} {count === 1 ? 'entry' : 'entries'} on this site{pending > 0 && <>, {pending} not yet in the SRD</>}.{' '}
           <a href={source.url} target="_blank" rel="noopener">Official errata<span aria-hidden="true"> ↗</span></a>
         </p>

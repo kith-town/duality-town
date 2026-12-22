@@ -51,15 +51,16 @@ import { keepSeatAnswer, tableFor } from './kithTable'
 
 /** What linking, or answering, refuses with. */
 export const KITH_REFUSALS = {
-  notALink: 'That is not a Kith.town table’s address: copy it from the table’s page on kith.town',
+  notALink:
+    'That is not a Kith.town campaign’s address: copy it from the campaign’s page on kith.town',
   unreachable: 'Kith.town can’t be reached just now: try again in a moment',
-  notFound: 'Kith.town has no such table you can see, or can’t be reached just now',
-  notYours: 'Only someone who runs that table on Kith.town can link this table to it',
-  notLinked: 'This table is not linked to a Kith.town table',
-  notNext: 'That is not the Kith.town table’s next session',
-  off: 'Its GM took this table off Kith.town for good',
+  notFound: 'Kith.town has no such campaign you can see, or can’t be reached just now',
+  notYours: 'Only someone who runs that campaign on Kith.town can link this one to it',
+  notLinked: 'This campaign is not linked to Kith.town',
+  notNext: 'That is not the campaign’s next session on Kith.town',
+  off: 'Its GM took this campaign off Kith.town for good',
   cantTakeOff:
-    'A table can’t be taken off Kith.town, which keeps every campaign. Its GM can hide its Kith.town section instead',
+    'A campaign can’t be taken off Kith.town, which keeps every campaign. Its GM can hide its Kith.town section instead',
   stopUnreachable:
     'Kith.town couldn’t take the stop sign just now. Please tell the table yourself, out loud or in Discord'
 } as const
@@ -291,7 +292,7 @@ export async function handleKith(
   kith: KithBinding | undefined
 ): Promise<Response | null> {
   const method = request.method
-  if (!rights.isGm && !rights.seated) return json({ errorMessage: 'No such table' }, 404)
+  if (!rights.isGm && !rights.seated) return json({ errorMessage: 'No such campaign' }, 404)
 
   if (sub === undefined && method === 'GET') {
     const noted = kith && notingHidden(kith)

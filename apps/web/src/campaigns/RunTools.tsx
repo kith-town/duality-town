@@ -29,7 +29,7 @@ export function RunTools({
   return (
     <div className="run-tools">
       <span className="run-d20">
-        <span title="The GM's die, for a reaction roll or any other roll">d20</span>
+        <span title="The GM’s die, for a reaction roll or any other roll">d20</span>
         <Button native size="sm">
           <button
             type="button"

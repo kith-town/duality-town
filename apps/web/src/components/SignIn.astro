@@ -175,6 +175,13 @@
     outline: 2px solid var(--link);
     outline-offset: -2px;
   }
+  /* Where the header takes two rows (Base.astro): Sign in alone, at the top right where the avatar
+     sits once signed in. The sign-in page offers Create account. */
+  @media (max-width: 50rem) {
+    .account::part(sign-up) {
+      display: none;
+    }
+  }
   /* Tablet and phone: "Sign in" and no name, so the row fits; the full label stays for screen readers. */
   @media (max-width: 58rem) {
     .account {
@@ -202,9 +209,6 @@
   @media (max-width: 24rem) {
     .account {
       min-width: 0;
-    }
-    .account::part(sign-up) {
-      display: none;
     }
     .account::part(control) {
       padding-inline: 0.55rem;

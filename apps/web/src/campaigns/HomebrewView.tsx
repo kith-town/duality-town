@@ -331,7 +331,7 @@ function Features({ list, set }: { list: Feature[]; set: (f: Feature[]) => void 
           </div>
           <textarea
             value={f.text}
-            placeholder="What it does. **Bold** and *italic* work, as on the SRD's cards."
+            placeholder="What it does. **Bold** and *italic* work, as on the SRD’s cards."
             aria-label="Feature text"
             onChange={ev => edit(i, { text: ev.target.value })}
           />

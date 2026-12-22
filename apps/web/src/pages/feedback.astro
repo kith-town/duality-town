@@ -11,11 +11,11 @@ import Base from '../layouts/Base.astro'
   <div class="feedback">
     <h1>Suggest or report</h1>
     <p>
-      An idea for the site, or something that broke? Tell us here, or with
-      <code>/duality feedback</code> in Discord. Each note becomes a public issue on the
+      An idea for the site, or something that broke? Tell us here, or with{' '}
+      <code>/duality feedback</code> in Discord. Each note becomes a public issue on the{' '}
       <a href="https://github.com/kith-town/duality-town/issues">site’s GitHub</a>, with no name on it.
     </p>
-    <form data-feedback>
+    <form class="site-form" data-feedback>
       <fieldset>
         <legend>What is it?</legend>
         <label><input type="radio" name="kind" value="suggestion" checked /> An idea</label>
@@ -25,7 +25,7 @@ import Base from '../layouts/Base.astro'
         Your note
         <textarea name="text" rows="6" required minlength={FEEDBACK_MIN} maxlength={FEEDBACK_MAX}></textarea>
       </label>
-      <p><st-button native><button type="submit">Send</button></st-button></p>
+      <p><st-button native><button class="btn" type="submit">Send</button></st-button></p>
       <p class="answer" role="status" data-answer></p>
     </form>
   </div>
@@ -96,10 +96,5 @@ import Base from '../layouts/Base.astro'
     display: grid;
     gap: 0.4rem;
     margin-top: 1rem;
-  }
-  textarea {
-    font: inherit;
-    width: 100%;
-    box-sizing: border-box;
   }
 </style>
