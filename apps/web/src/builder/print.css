@@ -328,11 +328,12 @@ dialog.share .rest-sub:not(:first-child) {
   .sheet .vr-hp {
     flex: 1 0 auto;
   }
+  /* The rail fills the health box, a cell of the top's grid: its bands may narrow. */
   .sheet .vr-hp .damage {
-    flex: 1 0 26rem;
+    flex: 1 1 auto;
   }
   .sheet .th-band {
-    min-width: 5.5rem;
+    min-width: 0;
   }
   .sheet .art:has(.art-empty) {
     display: none;
