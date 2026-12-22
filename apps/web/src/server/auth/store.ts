@@ -19,6 +19,7 @@ export async function forgetSavedRows(sql: Sql, accountId: string): Promise<void
   await sql.run('delete from characters where account_id = ?', accountId)
   await sql.run('delete from saved_versions where account_id = ?', accountId)
   await sql.run('delete from discord_channels where account_id = ?', accountId)
+  await sql.run('delete from channels_let_go where account_id = ?', accountId)
   await sql.run('delete from campaigns where account_id = ?', accountId)
   await sql.run(
     'delete from table_seats where account_id = ? or table_id in (select id from live_tables where owner_id = ?)',

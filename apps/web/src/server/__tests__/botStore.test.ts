@@ -97,6 +97,19 @@ describe('the bot’s store (BotGateway)', () => {
     ])
   })
 
+  test('a channel let go is kept as such for its campaign, until bound there again', async () => {
+    const { db, store } = seeded()
+    const letGo = () => db.sqlite.query('select * from channels_let_go').all()
+    const b = { channelId: 'ch', guildId: 'gu', accountId: 'acc', campaignId: 'g1' }
+    await store.bind(b)
+    await store.unbind('ch')
+    expect(letGo()).toEqual([{ account_id: 'acc', campaign_id: 'g1', channel_id: 'ch' }])
+    await store.bind({ ...b, campaignId: 'g2' })
+    expect(letGo()).toHaveLength(1)
+    await store.bind(b)
+    expect(letGo()).toEqual([])
+  })
+
   test('binds, rebinds and unbinds a channel', async () => {
     const { store } = seeded()
     expect(await store.binding('ch')).toBeNull()

@@ -20,6 +20,8 @@ export type TableInfo = {
   gmName: string
   campaignId?: string
   invite?: string
+  /** A player's: its GM's campaign, whose address sends them on to their own page. */
+  playing?: string
   /** The Kith table it is linked to (docs/adr/006-kith-managed-tables.md), when it is. */
   kithCampaignId?: string
 }
@@ -54,7 +56,7 @@ function start() {
     else if (status === 'signedOut') {
       forgetSections()
       // Hidden campaigns stay so: a session that lapsed leaves the browser its copies.
-      set({ loaded: true, tables: [] })
+      set({ loaded: true, tables: [], error: null })
     }
   }
   subscribeSession(onSession)

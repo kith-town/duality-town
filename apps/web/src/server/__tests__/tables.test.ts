@@ -143,7 +143,7 @@ describe('live tables', () => {
     const { sql, call, open } = world()
     const t = await open()
     await call(RAE, 'POST', 'join/', { invite: t.invite })
-    sql.sqlite.run("insert into discord_channels values ('55', '44', 'acct-gm', 'camp1', 0)")
+    sql.sqlite.run("insert into discord_channels values ('55', '44', 'acct-gm', 'camp1', 0, null)")
     const at = async (who: Identity, channel = '55') =>
       (await call(who, 'GET', `at/${channel}/`)).json()
     expect(await at(GM)).toEqual({ campaignId: 'camp1' })
@@ -235,7 +235,13 @@ describe('live tables', () => {
     const joined = (await (
       await call(RAE, 'POST', 'join/', { invite: t.invite })
     ).json()) as TableInfo
-    expect(joined).toEqual({ id: t.id, name: 'Marlowe', role: 'player', gmName: 'Morgan' })
+    expect(joined).toEqual({
+      id: t.id,
+      name: 'Marlowe',
+      role: 'player',
+      gmName: 'Morgan',
+      playing: 'camp1'
+    })
     expect(await list(RAE)).toEqual([joined])
     expect(logic(t.id).roleOf(RAE.accountId)).toBe('player')
     expect((await call(KIT, 'POST', 'join/', { invite: 'nope-nope-nope-nope' })).status).toBe(404)

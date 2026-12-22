@@ -25,7 +25,11 @@ export async function sitAtTable(page: Page, character: unknown): Promise<TableS
   await page.route('**/api/{characters,campaigns}/', route => route.fulfill({ status: 503 }))
   await page.route('**/api/tables/', route =>
     route.fulfill({
-      json: { tables: [{ id: 'e2e', name: table.name, role: 'player', gmName: 'Marlowe' }] }
+      json: {
+        tables: [
+          { id: 'e2e', name: table.name, role: 'player', gmName: 'Marlowe', playing: 'gms-own' }
+        ]
+      }
     })
   )
   await page.routeWebSocket('**/api/tables/e2e/socket/', ws => {

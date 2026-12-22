@@ -5,6 +5,7 @@
 
 import { KITH_SITE } from 'kithtown/kith/core'
 import { Button } from 'kithtown/ui/react/button'
+import { useEffect } from 'react'
 import { cap } from '../builder/marks'
 import { useCharacters } from '../builder/store'
 import BackupTools from '../components/BackupTools'
@@ -14,10 +15,10 @@ import { signIn } from '../lib/auth/session'
 import { download, fileName, parseJson } from '../lib/backup'
 import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
-import { useSettling, useSignedOutHere } from '../lib/settling'
+import { useSettling, useSignedOutHere, useWaited } from '../lib/settling'
 import type { SyncStatus } from '../lib/sync'
 import { UndoHost } from '../lib/undo'
-import { useTables } from '../table/tables'
+import { refreshTables, useTables } from '../table/tables'
 import { exportCampaigns, importCampaigns } from './backup'
 import { type Campaign, MAX_FEAR, uid } from './campaign'
 import { Dashboard } from './Dashboard'
@@ -30,7 +31,15 @@ import { partyTier, resolve } from './party'
 import RulesView from './RulesView'
 import RunView from './RunView'
 import { GmSeatSheet, TableSeatSheet } from './SeatSheet'
-import { addCampaigns, createCampaign, deleteCampaign, href, useCampaigns, useRoute } from './store'
+import {
+  addCampaigns,
+  createCampaign,
+  deleteCampaign,
+  href,
+  playerHref,
+  useCampaigns,
+  useRoute
+} from './store'
 import { campaignSync, useSyncStatus } from './sync'
 import { TableView } from './TableView'
 
@@ -45,14 +54,21 @@ export default function CampaignsApp() {
 
 function Views() {
   const all = useCampaigns()
-  const { away } = useTables()
+  const { away, tables, loaded, error } = useTables()
   // Hidden with their Kith.town campaign: kept, and shown again as they were when that is.
   const campaigns = away.length ? all.filter(c => !away.includes(c.id)) : all
   const route = useRoute()
   // Read here, not in the list, so a campaign opened by its link syncs too.
   const sync = useSyncStatus()
   const settling = useSettling(sync)
+  const waited = useWaited()
   const c = 'id' in route ? campaigns.find(x => x.id === route.id) : undefined
+  // The GM's address for a campaign they play in, as Kith.town and a shared link have it.
+  const at = 'id' in route && !c ? tables.find(t => t.playing === route.id)?.id : undefined
+  const mine = at && playerHref(route, at)
+  useEffect(() => {
+    if (mine) navigate(mine, true)
+  }, [mine])
   // A table's pages and an invite name the tab themselves, once they are read.
   usePageTitle(route.view === 'list' ? 'Campaigns' : c && (c.name.trim() || 'Untitled campaign'))
   if (route.view === 'list')
@@ -68,7 +84,19 @@ function Views() {
   if (route.view === 'tablePc')
     return <TableSeatSheet table={route.table} account={route.account} page={route.page} />
   if (route.view === 'join') return <JoinView invite={route.invite} />
-  if (!c && settling) return <Loading />
+  if (!c && (settling || (!loaded && !waited) || mine)) return <Loading />
+  if (!c && (error || !loaded))
+    return (
+      <div className="camp-missing">
+        <h1>Campaigns can’t be reached</h1>
+        <p role="status">The campaigns you play in could not be read. Check your connection.</p>
+        <Button native variant="primary">
+          <button type="button" className="btn" onClick={() => void refreshTables()}>
+            Try again
+          </button>
+        </Button>
+      </div>
+    )
   if (!c)
     return (
       <div className="camp-missing">

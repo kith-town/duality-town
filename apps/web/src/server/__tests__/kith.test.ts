@@ -107,6 +107,91 @@ describe('a Kith table’s Discord channel and recaps', () => {
     await call(GM, 'GET', `${t.id}/kith/`)
     expect(bound(sql)).toHaveLength(1)
   })
+
+  const link = { link: 'https://kith.town/table/campaign/c1' }
+  const bind = (
+    sql: ReturnType<typeof testSql>,
+    channel: string,
+    account: string,
+    camp: string,
+    kithTable: string | null = null
+  ) =>
+    sql.sqlite
+      .query(`insert into discord_channels (channel_id, guild_id, account_id, campaign_id, created_at, kith_table)
+         values (?, '100000000000000001', ?, ?, 0, ?)`)
+      .run(channel, account, camp, kithTable)
+
+  it('stays let go once unbound', async () => {
+    const { call, table, kith, sql } = world()
+    const t = await table()
+    await call(GM, 'PUT', `${t.id}/kith/`, link)
+    // As `/duality unbind` leaves it (`botStore.ts`).
+    sql.sqlite
+      .query("insert into channels_let_go values (?, 'camp1', '200000000000000002')")
+      .run(GM.accountId)
+    sql.sqlite.query('delete from discord_channels').run()
+    for (const has of [true, false, true]) {
+      kith.state.channel = has
+      await call(GM, 'GET', `${t.id}/kith/`)
+      expect(bound(sql)).toEqual([])
+    }
+  })
+
+  it('takes the place of the one Kith named before, and of none bound by hand', async () => {
+    const { call, table, sql } = world()
+    const t = await table()
+    bind(sql, '300000000000000003', GM.accountId, 'camp1', t.id)
+    bind(sql, '400000000000000004', GM.accountId, 'camp1')
+    await call(GM, 'PUT', `${t.id}/kith/`, link)
+    expect(
+      bound(sql)
+        .map(b => (b as { channel_id: string }).channel_id)
+        .sort()
+    ).toEqual(['200000000000000002', '400000000000000004'])
+  })
+
+  it('moves from another campaign Kith named it for', async () => {
+    const { call, table, sql } = world()
+    const t = await table()
+    bind(sql, '200000000000000002', KIT.accountId, 'old', 'oldtable1')
+    await call(GM, 'PUT', `${t.id}/kith/`, link)
+    expect(bound(sql)).toMatchObject([{ account_id: GM.accountId, campaign_id: 'camp1' }])
+  })
+
+  it('keeps its date when bound here already, so posts stay where they went', async () => {
+    const { call, table, sql } = world()
+    const t = await table()
+    bind(sql, '200000000000000002', GM.accountId, 'camp1')
+    await call(GM, 'PUT', `${t.id}/kith/`, link)
+    expect(sql.sqlite.query('select created_at from discord_channels').all()).toEqual([
+      { created_at: 0 }
+    ])
+  })
+
+  it('is let go when Kith has none for it any more', async () => {
+    const { call, table, kith, sql } = world()
+    const t = await table()
+    await call(GM, 'PUT', `${t.id}/kith/`, link)
+    expect(bound(sql)).toHaveLength(1)
+    kith.state.channel = false
+    await call(GM, 'GET', `${t.id}/kith/`)
+    expect(bound(sql)).toEqual([])
+  })
+
+  it('is never taken from another campaign, but from one deleted', async () => {
+    const { call, table, sql } = world()
+    const t = await table()
+    bind(sql, '200000000000000002', KIT.accountId, 'other')
+    await call(GM, 'PUT', `${t.id}/kith/`, link)
+    expect(bound(sql)).toMatchObject([{ account_id: KIT.accountId, campaign_id: 'other' }])
+    sql.sqlite
+      .query(
+        'insert into campaigns (account_id, id, body, updated_at, deleted_at) values (?, ?, ?, 1, 1)'
+      )
+      .run(KIT.accountId, 'other', '')
+    await call(GM, 'GET', `${t.id}/kith/`)
+    expect(bound(sql)).toMatchObject([{ account_id: GM.accountId, campaign_id: 'camp1' }])
+  })
 })
 
 describe('a seated player’s character on their Kith seat', () => {

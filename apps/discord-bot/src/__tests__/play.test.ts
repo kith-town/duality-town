@@ -317,7 +317,7 @@ describe('a channel bound to a campaign', () => {
 
   test('a rest in a bound channel rolls the GM’s Fear', async () => {
     const s = seeded()
-    s.sql.sqlite.run('insert into discord_channels values (?, ?, ?, ?, 0)', [
+    s.sql.sqlite.run('insert into discord_channels values (?, ?, ?, ?, 0, null)', [
       CHANNEL,
       GUILD,
       'acc',
@@ -340,7 +340,7 @@ describe('a channel bound to a campaign', () => {
   })
   test('a campaign that fails after the sheet is marked is said, not an error', async () => {
     const s = seeded()
-    s.sql.sqlite.run('insert into discord_channels values (?, ?, ?, ?, 0)', [
+    s.sql.sqlite.run('insert into discord_channels values (?, ?, ?, ?, 0, null)', [
       CHANNEL,
       GUILD,
       'acc',

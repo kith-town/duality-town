@@ -56,6 +56,8 @@ export type TableInfo = {
   /** The GM's own: which campaign the table is for, and its invite. */
   campaignId?: string
   invite?: string
+  /** A player's: its GM's campaign, so that page's address, shared by the GM or Kith.town, finds theirs. */
+  playing?: string
   /** The Kith table it is linked to (docs/adr/006-kith-managed-tables.md), when it is. */
   kithCampaignId?: string
 }
@@ -102,7 +104,7 @@ function info(row: Row, me: string): TableInfo {
     role: gm ? 'gm' : 'player',
     gmName: row.gm_name,
     ...(row.kith_campaign_id ? { kithCampaignId: row.kith_campaign_id } : {}),
-    ...(gm ? { campaignId: row.campaign_id, invite: row.invite } : {})
+    ...(gm ? { campaignId: row.campaign_id, invite: row.invite } : { playing: row.campaign_id })
   }
 }
 
