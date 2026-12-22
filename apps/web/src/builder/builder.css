@@ -1696,6 +1696,10 @@ table.pick tr.on {
   color: var(--plum);
   font-weight: 700;
 }
+.inv-name,
+.inv-note {
+  overflow-wrap: anywhere;
+}
 .inv-note {
   color: var(--ink-muted);
   font-size: 0.78em;
@@ -2378,6 +2382,12 @@ table.pick.armor th:nth-child(4) {
   width: 24px;
   height: 24px;
 }
+/* Six in the tile's width; a finger's slots stay wider and take a second row. */
+@media (pointer: fine) {
+  .traits .hope-sec .slot {
+    padding: 1px;
+  }
+}
 
 /* One corner for every small shape: a squircle, never a pill. The stat shields keep
    their half-round foot, which is theirs alone. */
@@ -2445,7 +2455,15 @@ table.pick.armor th:nth-child(4) {
   );
 }
 .sheet .th-num {
-  padding: 0 calc(var(--d) + 0.45rem);
+  padding: 0 calc(var(--d) + 0.3rem);
+}
+/* "Mark 3 HP" keeps to one line: the last band takes the room from the first. */
+.sheet .th-band span {
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.sheet .th-part:last-child .th-band {
+  flex-grow: 1.25;
 }
 .sheet .th-part + .th-part,
 .sheet .th-num + .th-band {
@@ -2525,13 +2543,6 @@ table.pick.armor th:nth-child(4) {
   border-color: var(--gold);
   background: var(--gold);
   color: var(--on-gold);
-}
-.dice-btn small,
-.qb-dice small {
-  padding-left: 0.35rem;
-  border-left: 1px solid currentColor;
-  font-size: 0.74rem;
-  font-weight: 600;
 }
 .dice {
   display: flex;
@@ -2860,9 +2871,13 @@ table.pick.armor th:nth-child(4) {
 }
 
 /* The rest: one dialog, choose, take, read what happened. */
+/* Held from its top, so a line added inside never slides the buttons above it. */
 dialog.rest {
+  --top: max(0.75rem, 8dvh);
+  margin-top: var(--top);
+  margin-bottom: auto;
   width: min(30rem, calc(100vw - 1.5rem));
-  max-height: calc(100dvh - 1.5rem);
+  max-height: calc(100dvh - var(--top) - 0.75rem);
   padding: 0;
   border: 2px solid var(--frame);
   border-radius: var(--radius);
@@ -3348,11 +3363,6 @@ dialog.beast-pick {
   .act-short {
     display: inline;
   }
-  /* On a phone the Roll button drops its last result, so the bars keep to one row. */
-  .dice-btn small,
-  .qb-dice small {
-    display: none;
-  }
   .qb-dice {
     justify-content: center;
   }
@@ -3512,7 +3522,7 @@ dialog.beast-pick {
 }
 .traits .tstat-label b {
   grid-area: name;
-  font-size: 1rem;
+  font-size: 0.9rem;
 }
 .traits .tstat-label small {
   grid-area: verbs;
@@ -3982,6 +3992,10 @@ st-stat-row.traits {
   text-transform: uppercase;
   white-space: nowrap;
 }
+.vr-label b,
+.vr-marked {
+  font-variant-numeric: tabular-nums;
+}
 .vr-label b {
   color: var(--ink);
   letter-spacing: 0.04em;
@@ -4139,7 +4153,8 @@ st-stat-row.traits {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  max-width: min(34rem, calc(100vw - 25rem));
+  min-width: min(20rem, calc(100vw - 1rem));
+  max-width: max(20rem, min(34rem, calc(100vw - 25rem)));
   padding: 0.45rem 0.5rem 0.45rem 0.8rem;
   border-radius: 8px;
   background: var(--shade);
@@ -4156,6 +4171,7 @@ st-stat-row.traits {
   display: none;
 }
 .undo-toast-text {
+  flex: 1;
   min-width: 0;
 }
 .undo-toast .mini {
@@ -4186,9 +4202,6 @@ st-stat-row.traits {
     right: 0.5rem;
     bottom: 0.5rem;
     max-width: none;
-  }
-  .undo-toast-text {
-    flex: 1;
   }
 }
 @media print {

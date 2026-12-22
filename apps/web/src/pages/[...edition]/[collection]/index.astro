@@ -551,8 +551,49 @@ const official =
     }
     return t
   }
+  // A table lays its columns out from the rows it shows, so filtering would slide them:
+  // each list keeps the widths of its whole self until the filter is cleared, or the window
+  // or the view changes.
+  const lists = [...document.querySelectorAll<HTMLTableElement>('.view-rows table.list')]
+  function hold(filtering: boolean) {
+    if (filtering && lists.some((table) => table.style.tableLayout !== 'fixed')) showAll()
+    for (const table of lists) {
+      const heads = [...(table.tHead?.rows[0]?.cells ?? [])]
+      if (filtering === (table.style.tableLayout === 'fixed')) continue
+      const widths = filtering ? heads.map((th) => th.getBoundingClientRect().width) : []
+      if (filtering && !widths.some(Boolean)) continue
+      heads.forEach((th, i) => {
+        th.style.width = widths[i] ? `${widths[i]}px` : ''
+      })
+      table.style.tableLayout = filtering ? 'fixed' : ''
+    }
+  }
+  /** Every row back, so a table is measured whole; `apply` hides what the filter leaves out. */
+  function showAll() {
+    for (const el of document.querySelectorAll<HTMLElement>('[data-name]')) el.hidden = false
+    for (const g of document.querySelectorAll<HTMLElement>('[data-group]')) {
+      g.hidden = false
+      regroup(g)
+    }
+  }
+  let width = window.innerWidth
+  window.addEventListener('resize', () => {
+    if (window.innerWidth === width) return
+    width = window.innerWidth
+    hold(false)
+    apply()
+  })
+  /** A class's name spans its subclasses' rows: it moves to the first one left, over those left. */
+  function regroup(group: HTMLElement) {
+    const head = group.querySelector<HTMLTableCellElement>('th[scope="rowgroup"]')
+    const rows = [...group.querySelectorAll<HTMLElement>('tr:not([hidden])')]
+    if (!head || !rows[0]) return
+    rows[0].prepend(head)
+    head.rowSpan = rows.length
+  }
   function apply() {
     const q = (input?.value ?? '').trim().toLowerCase()
+    hold(q !== '' || [...active.values()].some((v) => v.size > 0))
     let shown = 0
     for (const el of document.querySelectorAll<HTMLElement>('[data-name]')) {
       const textOk = !q || (el.dataset.name ?? '').toLowerCase().includes(q)
@@ -561,6 +602,7 @@ const official =
     }
     for (const g of document.querySelectorAll<HTMLElement>('[data-group]')) {
       g.hidden = !g.querySelector('[data-name]:not([hidden])')
+      regroup(g)
       if (g.id) {
         const link = document.querySelector<HTMLElement>(`.jumps a[href="#${g.id}"]`)
         if (link) link.hidden = g.hidden
@@ -629,6 +671,7 @@ const official =
         localStorage.setItem('duality.listView', v)
       } catch {}
     }
+    hold(false)
     apply()
   }
   setView(document.documentElement.dataset.listView ?? 'table')

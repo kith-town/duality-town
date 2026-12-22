@@ -117,6 +117,13 @@
   gap: 0.4rem 1rem;
 }
 
+/* As wide as its longest line, so the arrows stay under the finger. */
+.stepper .bubble-label {
+  min-width: 5.6rem;
+}
+.stepper .bubble-num {
+  font-variant-numeric: tabular-nums;
+}
 .stepper .step-btns {
   display: grid;
 }
@@ -322,6 +329,9 @@ st-campaign.camp-dash::part(tabs) {
   text-decoration: none;
 }
 .camp-tab small {
+  /* Held while there is nothing to count, so the tabs after it don't slide. */
+  min-width: 1ch;
+  font-variant-numeric: tabular-nums;
   opacity: 0.7;
 }
 .camp-tab:hover {
@@ -358,6 +368,7 @@ st-campaign.camp-dash::part(tabs) {
 }
 .camp-col {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.35rem;
   min-width: 0;
 }
@@ -710,11 +721,13 @@ st-campaign.camp-dash::part(tabs) {
 .sessions,
 .npcs {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.4rem;
 }
 .session,
 .npc {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.3rem;
   padding: 0.4rem;
   border: 1px solid var(--line);
@@ -859,10 +872,9 @@ st-campaign.camp-dash::part(tabs) {
   gap: 0.4rem;
   align-items: start;
 }
-.adv-list .pcard:not(.shut) {
-  grid-column: 1 / -1;
-}
 .pcard .pcard-use.mini {
+  min-width: 4.4rem;
+  font-variant-numeric: tabular-nums;
   border-color: #fff;
   background: rgb(255 255 255 / 0.92);
   color: var(--on-tint);
@@ -1041,6 +1053,31 @@ st-campaign.camp-dash::part(tabs) {
   display: grid;
   gap: 0.15rem;
 }
+.run-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.run-acts.in-scene {
+  display: none;
+}
+/* On a phone the bar is its name, Fear as a number and who is standing: the fight has the rest. */
+@media (max-width: 46rem) {
+  .camp-bar .run-acts {
+    display: none;
+  }
+  .run-acts.in-scene {
+    display: flex;
+  }
+  .run-fear {
+    grid-template-columns: auto auto;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .run-fear .fear > :not(.fear-btns) {
+    display: none;
+  }
+}
 .run-fear-label {
   font-size: 0.7rem;
   font-weight: 700;
@@ -1115,6 +1152,9 @@ st-campaign.camp-dash::part(tabs) {
   gap: 0.4rem;
   min-width: 0;
 }
+.run-table {
+  grid-template-columns: minmax(0, 1fr);
+}
 .run-party {
   align-content: start;
   margin-bottom: 0;
@@ -1137,7 +1177,7 @@ st-campaign.camp-dash::part(tabs) {
 }
 .run-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
   gap: 0.5rem;
   align-items: start;
 }
@@ -1756,10 +1796,12 @@ a.camp-empty {
 }
 .hbr-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.5rem;
 }
 .hbr {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.35rem;
   padding: 0.45rem 0.55rem;
   border: 1px solid var(--line);
@@ -2018,4 +2060,51 @@ html[data-activity] main {
 .activity-legal p {
   margin: 0 0 0.25rem;
   max-width: none;
+}
+
+/* ---- What Kith.town and the GM send in later: neither moves the page ---- */
+.camp-kith.is-waiting {
+  visibility: hidden;
+}
+/* The Kith.town section's usual height, a player's and the GM's, held while it is first read. */
+.live-kith-wait {
+  min-height: 15.5rem;
+}
+.live-kith-wait.is-gm {
+  min-height: 22.4rem;
+}
+/* A rest's result has its lines before it is said. */
+.downtime-fear [role='status'] {
+  min-height: 2lh;
+}
+@media (max-width: 46rem) {
+  .live-kith-wait {
+    min-height: 15.5rem;
+  }
+  .live-kith-wait.is-gm {
+    min-height: 26rem;
+  }
+  .downtime-fear [role='status'] {
+    min-height: 3lh;
+  }
+}
+.suggest-note {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 24;
+}
+.suggest-note a {
+  display: block;
+  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+  background: var(--shade);
+  color: var(--on-band);
+  font-size: 0.84rem;
+  box-shadow: 0 6px 18px rgb(36 26 51 / 0.35);
+}
+@media print {
+  .suggest-note {
+    display: none;
+  }
 }

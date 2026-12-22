@@ -13,12 +13,12 @@ import { navigate } from '../lib/router'
 import { forTable, stamp, usePlayerSeat } from '../table/seat'
 import { sendTo, type TableState } from '../table/socket'
 import { StopNotice, StopSign } from '../table/stop'
-import { closeTable, useTables } from '../table/tables'
-import { KithPanel } from './KithTable'
+import { closeTable, useTables, wasLinked } from '../table/tables'
+import { KithPanel, KithWait } from './KithTable'
 import { PartyCard } from './PartyCard'
 import { FearTrack, Head } from './parts'
 import { RollFeed } from './RollFeed'
-import { Suggestions } from './SeatSuggestions'
+import { SuggestedNote, Suggestions } from './SeatSuggestions'
 import { href } from './store'
 
 const useSession = () => useSyncExternalStore(subscribeSession, sessionState)
@@ -40,7 +40,8 @@ export function TableView({ id }: { id: string }) {
   const table = state.table
   usePageTitle(table ? table.name.trim() || 'Untitled campaign' : undefined)
   // The Kith table the GM linked this one to (docs/adr/006-kith-managed-tables.md).
-  const kithCampaign = useTables().tables.find(t => t.id === id)?.kithCampaignId
+  const { loaded, tables } = useTables()
+  const kithCampaign = tables.find(t => t.id === id)?.kithCampaignId
 
   // On a Kith-linked table, the assigned character goes on the player's Kith
   // roster seat (`/api/tables/<id>/kith/character/`): best effort, unseen.
@@ -150,7 +151,11 @@ export function TableView({ id }: { id: string }) {
         </div>
 
         <section className="live-mine" aria-label="Your character">
-          {kithCampaign !== undefined && <KithPanel key={kithCampaign} id={id} />}
+          {kithCampaign !== undefined ? (
+            <KithPanel key={kithCampaign} id={id} />
+          ) : (
+            !loaded && wasLinked(id) && <KithWait />
+          )}
           <Head>Your character</Head>
           <select
             className="party-link"
@@ -171,9 +176,6 @@ export function TableView({ id }: { id: string }) {
               </option>
             ))}
           </select>
-          {assigned && (
-            <Suggestions tableId={id} waiting={table.suggestions} assigned={upgrade(assigned)} />
-          )}
           {mine ? (
             <PartyCard c={mine} editable />
           ) : assigned ? (
@@ -191,6 +193,13 @@ export function TableView({ id }: { id: string }) {
               <a href="/build/">Build</a>.
             </p>
           )}
+          {/* Under the character, so one arriving never moves the marks being pressed. */}
+          {assigned && (
+            <div id="suggested">
+              <Suggestions tableId={id} waiting={table.suggestions} assigned={upgrade(assigned)} />
+            </div>
+          )}
+          {assigned && <SuggestedNote waiting={table.suggestions.length} at="suggested" />}
         </section>
 
         <RollFeed table={table} />

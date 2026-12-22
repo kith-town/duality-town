@@ -133,3 +133,27 @@ export function Suggestions({
     </>
   )
 }
+
+/**
+ * Says the GM suggested something while the suggestions are out of sight: over
+ * the page's foot, taking no room in it. It leads to them (`at`, their element's id).
+ */
+export function SuggestedNote({ waiting, at }: { waiting: number; at: string }) {
+  const [seen, setSeen] = useState(true)
+  useEffect(() => {
+    const list = waiting > 0 ? document.getElementById(at) : null
+    if (!list) return
+    const watch = new IntersectionObserver(entries => setSeen(!!entries.at(-1)?.isIntersecting))
+    watch.observe(list)
+    return () => watch.disconnect()
+  }, [waiting, at])
+  return (
+    <div className="suggest-note" role="status">
+      {waiting > 0 && !seen && (
+        <a href={`#${at}`}>
+          {waiting === 1 ? 'Your GM suggested something' : `Your GM made ${waiting} suggestions`}
+        </a>
+      )}
+    </div>
+  )
+}

@@ -21,7 +21,8 @@ import {
 } from 'kithtown/kith/ui/react/campaign-card'
 import { ManagedBy } from 'kithtown/kith/ui/react/managed-by'
 import { Button } from 'kithtown/ui/react/button'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { sessionState } from '../lib/auth/session'
 import type { TableInfo } from '../table/tables'
 
 /** Loads the kit's element; a failed load (a stale deploy) leaves the wrapper's plain host. */
@@ -60,33 +61,60 @@ async function kithSide(id: string, path: string, init: RequestInit = {}): Promi
   }
 }
 
+/** Each table's side as last read, by reader and table, so coming back to a tab draws it at once. */
+const lastRead = new Map<string, Side>()
+
+const readerOf = (id: string) => {
+  const session = sessionState()
+  return `${session.status === 'signedIn' ? session.account.account : ''}/${id}`
+}
+
 /**
- * The Kith.town side of live table `id`, read once: undefined until read, or
- * the reason it could not be read.
+ * The Kith.town side of live table `id`: what was last read of it, read again
+ * behind that; undefined until first read, or the reason it could not be read.
  */
 function useKith(id: string) {
-  const [side, setSide] = useState<Side | { failed: string } | undefined>(undefined)
+  const [side, setShown] = useState<Side | { failed: string } | undefined>(() =>
+    lastRead.get(readerOf(id))
+  )
+  const saves = useRef(0)
+  const setSide = useCallback(
+    (read: Side) => {
+      saves.current++
+      lastRead.set(readerOf(id), read)
+      setShown(read)
+    },
+    [id]
+  )
   useEffect(() => {
     let live = true
+    const before = saves.current
     kithSide(id, '').then(
-      read => live && setSide(read),
-      (e: unknown) => live && setSide({ failed: (e as Error).message })
+      // Something saved while this was read is the newer answer.
+      read => live && saves.current === before && setSide(read),
+      (e: unknown) => live && setShown(was => was ?? { failed: (e as Error).message })
     )
     return () => {
       live = false
     }
-  }, [id])
+  }, [id, setSide])
   return [side, setSide] as const
+}
+
+/** The section's place while Kith.town is first read, so it lands without pushing the page down. */
+export function KithWait({ gm = false }: { gm?: boolean }) {
+  return <div className={`live-kith-wait${gm ? ' is-gm' : ''}`} aria-hidden="true" />
 }
 
 /**
  * The kit's Kith section for live table `id`, for its GM or a seated player:
- * nothing until Kith.town's table is read. An answer goes to Kith.town through
+ * its place is held until Kith.town's table is read. An answer goes to Kith.town through
  * this site, and the card shows what was saved.
  */
 export function KithPanel({ id }: { id: string }) {
   const [side, setSide] = useKith(id)
-  if (!side || !('table' in side)) return null
+  if (side === undefined) return <KithWait />
+  if (!('table' in side)) return null
   return side.table ? <KithCard id={id} table={side.table} onSide={setSide} /> : null
 }
 
@@ -185,7 +213,7 @@ export function KithLink({ info }: { info: TableInfo }) {
     },
     [info.id, setSide]
   )
-  if (side === undefined) return null
+  if (side === undefined) return info.kithCampaignId === undefined ? null : <KithWait gm />
   // Unread (Kith.town or this site away): its Kith section waits, the GM's control does not.
   const read: Side = 'table' in side ? side : { table: null }
   const toggle = (hidden: boolean) => (

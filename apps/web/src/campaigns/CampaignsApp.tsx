@@ -4,16 +4,16 @@
  */
 
 import { Button } from 'kithtown/ui/react/button'
-import { useSyncExternalStore } from 'react'
 import { cap } from '../builder/marks'
 import { useCharacters } from '../builder/store'
 import BackupTools from '../components/BackupTools'
 import { SAVED_WHERE, SaveNotice } from '../components/SaveNotice'
 import { ask } from '../lib/ask'
-import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
+import { signIn } from '../lib/auth/session'
 import { download, fileName, parseJson } from '../lib/backup'
 import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
+import { useSettling, useSignedOutHere } from '../lib/settling'
 import type { SyncStatus } from '../lib/sync'
 import { exportCampaigns, importCampaigns } from './backup'
 import { type Campaign, MAX_FEAR, uid } from './campaign'
@@ -35,14 +35,16 @@ export default function CampaignsApp() {
   const route = useRoute()
   // Read here, not in the list, so a campaign opened by its link syncs too.
   const sync = useSyncStatus()
+  const settling = useSettling(sync)
   const c = 'id' in route ? campaigns.find(x => x.id === route.id) : undefined
   // A table's pages and an invite name the tab themselves, once they are read.
   usePageTitle(route.view === 'list' ? 'Campaigns' : c && (c.name.trim() || 'Untitled campaign'))
-  if (route.view === 'list') return <List campaigns={campaigns} sync={sync} />
+  if (route.view === 'list') return <List campaigns={campaigns} sync={sync} settling={settling} />
   if (route.view === 'table') return <TableView id={route.table} />
   if (route.view === 'tablePc')
     return <TableSeatSheet table={route.table} account={route.account} page={route.page} />
   if (route.view === 'join') return <JoinView invite={route.invite} />
+  if (!c && settling) return <Loading />
   if (!c)
     return (
       <div className="camp-missing">
@@ -101,10 +103,22 @@ export default function CampaignsApp() {
   )
 }
 
-function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) {
+/** As the page says before this app starts. */
+function Loading() {
+  return <p className="muted">Loading campaigns…</p>
+}
+
+function List({
+  campaigns,
+  sync,
+  settling
+}: {
+  campaigns: Campaign[]
+  sync: SyncStatus
+  settling: boolean
+}) {
+  const offerSignIn = useSignedOutHere()
   const characters = useCharacters()
-  // Not while who is signed in is still unknown: that is no reason to ask them to sign in.
-  const signedOut = useSyncExternalStore(subscribeSession, sessionState).status === 'signedOut'
   const create = () => {
     navigate(href.campaign(createCampaign().id))
   }
@@ -134,7 +148,7 @@ function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) 
         <h1>Campaigns</h1>
         <p className="count" role="status">
           {campaigns.length ? `${campaigns.length} ${SAVED_WHERE[sync]}` : cap(SAVED_WHERE[sync])}
-          {signedOut && (
+          {offerSignIn && (
             <>
               .{' '}
               <Button native>
@@ -166,7 +180,9 @@ function List({ campaigns, sync }: { campaigns: Campaign[]; sync: SyncStatus }) 
       </div>
       <section className="camp-section" aria-label="Campaigns you GM">
         <Head aside={campaigns.length || undefined}>Campaigns you GM</Head>
-        {campaigns.length === 0 ? (
+        {campaigns.length === 0 && settling ? (
+          <Loading />
+        ) : campaigns.length === 0 ? (
           <div className="camp-start">
             <p>
               Run a game from one screen: the party, Fear, countdowns, NPCs, a session log, and

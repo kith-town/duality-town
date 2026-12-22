@@ -104,7 +104,10 @@ export function useTableRolls(
   return { say, told }
 }
 
-/** Opens the tray from a fixed place on the sheet; shows the last result. */
+/**
+ * Opens the tray from a fixed place on the sheet. It says the last result to a screen
+ * reader alone: drawn here it widened the button and pushed the row about.
+ */
 export function DiceButton({
   log,
   onOpen,
@@ -128,7 +131,6 @@ export function DiceButton({
       >
         <DieGlyph />
         <span className="dice-word">Roll</span>
-        {log[0] && <small>{log[0].result}</small>}
       </button>
     </Button>
   )

@@ -68,6 +68,45 @@ export default function RunView({ c, e }: { c: Campaign; e: Encounter }) {
     setCleared({ table: was, toast: { text: 'Every mark is cleared', n: Date.now() } })
   }
 
+  // In the bar on a wide screen; on a phone in the Scene tab, so the fight has the room.
+  const acts = (
+    <>
+      <Button native variant="quiet">
+        <button type="button" className="btn ghost run-print" onClick={() => window.print()}>
+          Print stat blocks
+        </button>
+      </Button>
+      {ended ? (
+        <>
+          <Button native>
+            <button type="button" className="btn" onClick={startOver}>
+              Start over
+            </button>
+          </Button>
+          <Button native>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setE(x => ({ ...x, status: 'running' }))}
+            >
+              Reopen
+            </button>
+          </Button>
+        </>
+      ) : (
+        <Button native>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => setE(x => ({ ...x, status: 'done' }))}
+          >
+            End
+          </button>
+        </Button>
+      )}
+    </>
+  )
+
   return (
     <>
       <Live
@@ -103,39 +142,7 @@ export default function RunView({ c, e }: { c: Campaign; e: Encounter }) {
           </div>
           <Bubble value={standing} label="Standing" sub={`of ${table.length}`} />
           <CampaignStopSign c={c} />
-          <Button native variant="quiet">
-            <button type="button" className="btn ghost run-print" onClick={() => window.print()}>
-              Print stat blocks
-            </button>
-          </Button>
-          {ended ? (
-            <>
-              <Button native>
-                <button type="button" className="btn" onClick={startOver}>
-                  Start over
-                </button>
-              </Button>
-              <Button native>
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={() => setE(x => ({ ...x, status: 'running' }))}
-                >
-                  Reopen
-                </button>
-              </Button>
-            </>
-          ) : (
-            <Button native>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => setE(x => ({ ...x, status: 'done' }))}
-              >
-                End
-              </button>
-            </Button>
-          )}
+          <div className="run-acts">{acts}</div>
         </header>
 
         {pcs.length > 0 && <RunParty c={c} pcs={pcs} />}
@@ -210,6 +217,7 @@ export default function RunView({ c, e }: { c: Campaign; e: Encounter }) {
               <p className="run-notes">{e.notes}</p>
             </section>
           )}
+          <div className="run-acts in-scene">{acts}</div>
         </div>
       </Live>
       <UndoToast
