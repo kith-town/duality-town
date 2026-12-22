@@ -20,10 +20,17 @@ const saved = (r: Row): Saved => ({ id: r.id, body: r.body, updatedAt: r.updated
 export function botStore(db: D1Like, rooms?: TableRooms): BotStore {
   const sql = d1Sql(db)
 
+  /** SQL: no table of this GM's campaign is hidden with its Kith.town campaign (`./kithAway.ts`). */
+  const shows = (gm: string, campaign: string) =>
+    `not exists (select 1 from live_tables t join kith_away h on h.kith_campaign_id = t.kith_campaign_id
+       where t.owner_id = ${gm} and t.campaign_id = ${campaign})`
+
   const live = async (table: 'characters' | 'campaigns', accountId: string) =>
     (
       await sql.all<Row>(
-        `select id, body, updated_at from ${table} where account_id = ? and deleted_at is null order by updated_at desc`,
+        `select id, body, updated_at from ${table} where account_id = ? and deleted_at is null
+         ${table === 'campaigns' ? `and ${shows('campaigns.account_id', 'campaigns.id')}` : ''}
+         order by updated_at desc`,
         accountId
       )
     ).map(saved)
@@ -93,7 +100,8 @@ export function botStore(db: D1Like, rooms?: TableRooms): BotStore {
       // A database without the table yet reads as unbound.
       try {
         const row = await sql.first<{ account_id: string; campaign_id: string }>(
-          'select account_id, campaign_id from discord_channels where channel_id = ?',
+          `select account_id, campaign_id from discord_channels d
+           where channel_id = ? and ${shows('d.account_id', 'd.campaign_id')}`,
           channelId
         )
         return row ? { channelId, accountId: row.account_id, campaignId: row.campaign_id } : null

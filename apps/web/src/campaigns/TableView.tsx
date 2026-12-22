@@ -247,7 +247,7 @@ function TableGone({ state }: { state: TableState }) {
           ? 'You run it from your campaigns.'
           : state.status === 'refused'
             ? 'Ask your GM for an invite link.'
-            : 'The GM removed you, or deleted the campaign.'}{' '}
+            : 'The GM removed you, or the campaign was deleted or hidden.'}{' '}
         <a href={href.list}>All campaigns</a>
       </p>
     </div>

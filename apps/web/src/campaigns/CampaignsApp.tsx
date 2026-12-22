@@ -15,6 +15,7 @@ import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
 import { useSettling, useSignedOutHere } from '../lib/settling'
 import type { SyncStatus } from '../lib/sync'
+import { useTables } from '../table/tables'
 import { exportCampaigns, importCampaigns } from './backup'
 import { type Campaign, MAX_FEAR, uid } from './campaign'
 import { Dashboard } from './Dashboard'
@@ -31,7 +32,10 @@ import { campaignSync, useSyncStatus } from './sync'
 import { TableView } from './TableView'
 
 export default function CampaignsApp() {
-  const campaigns = useCampaigns()
+  const all = useCampaigns()
+  const { away } = useTables()
+  // Hidden with their Kith.town campaign: kept, and shown again as they were when that is.
+  const campaigns = away.length ? all.filter(c => !away.includes(c.id)) : all
   const route = useRoute()
   // Read here, not in the list, so a campaign opened by its link syncs too.
   const sync = useSyncStatus()
@@ -39,7 +43,15 @@ export default function CampaignsApp() {
   const c = 'id' in route ? campaigns.find(x => x.id === route.id) : undefined
   // A table's pages and an invite name the tab themselves, once they are read.
   usePageTitle(route.view === 'list' ? 'Campaigns' : c && (c.name.trim() || 'Untitled campaign'))
-  if (route.view === 'list') return <List campaigns={campaigns} sync={sync} settling={settling} />
+  if (route.view === 'list')
+    return (
+      <List
+        campaigns={campaigns}
+        hidden={all.length - campaigns.length}
+        sync={sync}
+        settling={settling}
+      />
+    )
   if (route.view === 'table') return <TableView id={route.table} />
   if (route.view === 'tablePc')
     return <TableSeatSheet table={route.table} account={route.account} page={route.page} />
@@ -110,10 +122,12 @@ function Loading() {
 
 function List({
   campaigns,
+  hidden,
   sync,
   settling
 }: {
   campaigns: Campaign[]
+  hidden: number
   sync: SyncStatus
   settling: boolean
 }) {
@@ -178,6 +192,14 @@ function List({
           </Button>
         )}
       </div>
+      {hidden > 0 && (
+        <p className="count" role="status">
+          {hidden === 1 ? '1 campaign is' : `${hidden} campaigns are`} hidden because the Kith.town
+          account that runs {hidden === 1 ? 'it' : 'them'} is deleted. Nothing is lost: sign in to{' '}
+          <a href="https://kith.town/sign-in/">Kith.town</a> with it to bring{' '}
+          {hidden === 1 ? 'it' : 'them'} back.
+        </p>
+      )}
       <section className="camp-section" aria-label="Campaigns you GM">
         <Head aside={campaigns.length || undefined}>Campaigns you GM</Head>
         {campaigns.length === 0 && settling ? (

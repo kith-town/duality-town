@@ -113,6 +113,11 @@ export class TableRoom extends DurableObject implements TableRoomApi {
     this.logic = new TableLogic(storageSql(this.ctx.storage))
   }
 
+  /** Its Kith.town campaign is hidden (`../kithAway.ts`): every socket is told, and the room keeps all it has. */
+  sendAway(): void {
+    this.hub.close(CLOSED.tableClosed, 'Hidden')
+  }
+
   /** A socket the Worker let through, for the account `toRoom` names (`../tables.ts`). */
   override async fetch(request: Request): Promise<Response> {
     const res = acceptSocket(this.ctx, request, {

@@ -169,7 +169,7 @@ const BUSY = new Set([408, 429])
  * Whether Kith names this person so: a Discord id, or `account:<id>` of an
  * account here tied to Kith's account `<id>`. Never this site's own account ids.
  */
-async function kithKnows(sql: Sql, person: string): Promise<boolean> {
+export async function kithKnows(sql: Sql, person: string): Promise<boolean> {
   if (isDiscordId(person)) return true
   if (!person.startsWith('account:')) return false
   const tied = await sql.first<{ tied: number }>(

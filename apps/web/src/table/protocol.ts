@@ -21,7 +21,7 @@ export const PONG = 'pong'
 
 /** Close codes the browser acts on (4000 to 4999 are an application's own). */
 export const CLOSED = {
-  /** The GM closed the table: stop reconnecting. */
+  /** The GM closed the table, or it is hidden with its Kith.town campaign: stop reconnecting. */
   tableClosed: 4001,
   /** This player was removed from the table: stop reconnecting. */
   removed: 4002

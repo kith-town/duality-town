@@ -89,6 +89,7 @@ function world(kith?: KithBinding) {
       closed.push(id)
       logic(id).wipe()
     },
+    sendAway: async () => {},
     fetch: async r => new Response(r.headers.get(MEMBER_HEADER), { status: 200 })
   })
   const call = async (who: Identity | null, method: string, path = '', body?: unknown) => {

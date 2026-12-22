@@ -3,7 +3,9 @@
  * The shared database says who sits at which table (`migrations/0004_live_tables.sql`);
  * the room (`./table/durable.ts`) holds what the table shares while it plays.
  *
- *   - `GET /api/tables/` → `{ tables }`: the tables this account runs or sits at.
+ *   - `GET /api/tables/` → `{ tables, away }`: the tables this account runs or sits at, and
+ *     its own campaigns hidden with their Kith.town campaign (`./kithAway.ts`), which every
+ *     other door here answers as if they were not there.
  *   - `POST /api/tables/` `{ campaignId, name, fear, countdowns }` → the GM opens
  *     (or opens again) the table for one of their campaigns; answers it with its invite.
  *   - `GET /api/tables/at/<channelId>/` → `{ campaignId }` for the GM, `{ tableId }` for a seated
@@ -29,6 +31,7 @@ import { MAX_NAME, readClientMessage } from '../table/protocol'
 import { type Identity, json, sameOrigin } from './auth/index'
 import type { Sql } from './db'
 import { handleKith, seatOnKith, setUpOnKith } from './kith'
+import { isAway, notAway, tellKithGone } from './kithAway'
 import { handleStop } from './stop'
 import type { TableRoomApi } from './table/room'
 
@@ -143,10 +146,16 @@ export async function handleTables(
   const row = await sql.first<Row>('select * from live_tables where id = ?', id)
   if (!row) return json({ errorMessage: 'No such campaign' }, 404)
   const isGm = row.owner_id === me.accountId
+  // A page open since before it was hidden may still delete the campaign: its table goes with it.
+  const closing = isGm && sub === undefined && method === 'DELETE'
+  if (!closing && (await isAway(sql, row.kith_campaign_id)))
+    return json({ errorMessage: 'No such campaign' }, 404)
 
   if (sub === undefined && method === 'DELETE') {
     if (isGm) {
       await closeTable(sql, rooms, id)
+      // The Campaigns app closes a table only as its campaign is deleted.
+      await after(tellKithGone(kith, sql, me, row.kith_campaign_id), waitUntil)
     } else {
       await sql.run(
         'delete from table_seats where table_id = ? and account_id = ?',
@@ -217,19 +226,23 @@ async function closeTable(sql: Sql, rooms: TableRooms, id: string): Promise<void
   await sql.run('delete from live_tables where id = ?', id)
 }
 
-/** A deleted campaign closes its table, so nobody is left at one with no GM. */
+/**
+ * A deleted campaign closes its table, so nobody is left at one with no GM.
+ * Says which Kith.town campaign it was on, if any.
+ */
 export async function closeCampaignTable(
   sql: Sql,
   rooms: TableRooms,
   owner: string,
   campaignId: string
-): Promise<void> {
-  const row = await sql.first<{ id: string }>(
-    'select id from live_tables where owner_id = ? and campaign_id = ?',
+): Promise<string | null> {
+  const row = await sql.first<Pick<Row, 'id' | 'kith_campaign_id'>>(
+    'select id, kith_campaign_id from live_tables where owner_id = ? and campaign_id = ?',
     owner,
     campaignId
   )
   if (row) await closeTable(sql, rooms, row.id)
+  return row?.kith_campaign_id ?? null
 }
 
 /** The campaign a Discord channel is bound to, as this account opens it; nothing when it can't. */
@@ -242,7 +255,7 @@ async function boundTo(
     `select d.account_id, d.campaign_id, s.table_id from discord_channels d
        left join live_tables t on t.owner_id = d.account_id and t.campaign_id = d.campaign_id
        left join table_seats s on s.table_id = t.id and s.account_id = ?
-     where d.channel_id = ?`,
+     where d.channel_id = ? and ${notAway('t')}`,
     me,
     channelId
   )
@@ -252,14 +265,28 @@ async function boundTo(
 
 async function list(sql: Sql, me: string): Promise<Response> {
   const rows = await sql.all<Row>(
-    `select t.* from live_tables t where t.owner_id = ?
+    `select t.* from live_tables t where t.owner_id = ? and ${notAway('t')}
      union
-     select t.* from live_tables t join table_seats s on s.table_id = t.id where s.account_id = ?
+     select t.* from live_tables t join table_seats s on s.table_id = t.id
+       where s.account_id = ? and ${notAway('t')}
      order by name`,
     me,
     me
   )
-  return json({ tables: rows.map(r => info(r, me)) })
+  const away = await sql.all<{ campaign_id: string }>(
+    `select t.campaign_id from live_tables t where t.owner_id = ? and not ${notAway('t')}`,
+    me
+  )
+  return json({ tables: rows.map(r => info(r, me)), away: away.map(r => r.campaign_id) })
+}
+
+/** Work that outlives the answer where the request can keep it alive. */
+async function after(
+  work: Promise<unknown>,
+  waitUntil?: (work: Promise<unknown>) => void
+): Promise<void> {
+  if (waitUntil) waitUntil(work)
+  else await work
 }
 
 async function body(request: Request): Promise<Record<string, unknown> | null> {
@@ -300,6 +327,8 @@ async function open(
     me.accountId,
     campaignId
   )
+  if (row && (await isAway(sql, row.kith_campaign_id)))
+    return json({ errorMessage: 'This campaign is hidden with its Kith.town campaign' }, 409)
   if (!row) {
     const count = await sql.first<{ n: number }>(
       'select count(*) as n from live_tables where owner_id = ?',
@@ -347,11 +376,7 @@ async function open(
     countdowns: countdowns.countdowns
   })
   // Not on Kith.town yet: its side is asked for on its own, after the answer (`setUpOnKith`).
-  if (row.kith_campaign_id === null) {
-    const setUp = setUpOnKith(sql, kith, me, row)
-    if (waitUntil) waitUntil(setUp)
-    else await setUp
-  }
+  if (row.kith_campaign_id === null) await after(setUpOnKith(sql, kith, me, row), waitUntil)
   return json(info(row, me.accountId))
 }
 
@@ -385,7 +410,8 @@ async function join(
   if (typeof invite !== 'string' || !INVITE.test(invite))
     return json({ errorMessage: 'That invite is not valid' }, 404)
   const row = await sql.first<Row>('select * from live_tables where invite = ?', invite)
-  if (!row) return json({ errorMessage: 'That invite is not valid any more' }, 404)
+  if (!row || (await isAway(sql, row.kith_campaign_id)))
+    return json({ errorMessage: 'That invite is not valid any more' }, 404)
   if (row.owner_id === me.accountId) return json(info(row, me.accountId))
   const seated = await sql.first(
     'select 1 from table_seats where table_id = ? and account_id = ?',
@@ -415,11 +441,7 @@ async function join(
   await rooms(row.id).seat({ accountId: me.accountId, name: nameOf(me) })
   // A new player only, after the answer where the request can keep it alive (Kith calls back
   // here to check the seat). Somebody seated already, opening the link again, sends nothing.
-  if (!seated) {
-    const seating = seatOnKith(kith, sql, me, row)
-    if (waitUntil) waitUntil(seating)
-    else await seating
-  }
+  if (!seated) await after(seatOnKith(kith, sql, me, row), waitUntil)
   return json(info(row, me.accountId))
 }
 
@@ -447,18 +469,21 @@ export async function tableSocket(
   const me = await who(request)
   if (me === null) return new Response(null, { status: 403 })
   const allowed = await sql.first(
-    `select 1 from live_tables where id = ? and owner_id = ?
-     union select 1 from table_seats where table_id = ? and account_id = ?`,
+    `select 1 from live_tables t where t.id = ? and ${notAway('t')} and (t.owner_id = ?
+       or exists (select 1 from table_seats s where s.table_id = t.id and s.account_id = ?))`,
     id,
     me.accountId,
-    id,
     me.accountId
   )
   if (!allowed) return new Response(null, { status: 403 })
   await wake(sql, id, rooms)
   await bringPending(sql, id, rooms)
   // The room trusts the member `toRoom` names; it overwrites whatever the browser sent.
-  return rooms(id).fetch(toRoom(request, me.accountId))
+  const res = await rooms(id).fetch(toRoom(request, me.accountId))
+  // Hidden while they were connecting: sent away like whoever was there already.
+  if (await sql.first(`select 1 from live_tables t where t.id = ? and not ${notAway('t')}`, id))
+    await rooms(id).sendAway()
+  return res
 }
 
 /**

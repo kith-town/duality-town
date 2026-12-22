@@ -59,6 +59,16 @@ its own seats.
   table is linked to the Kith table and its address answered. What is linked here decides: a table
   linked to another Kith table keeps it, as does a Kith table another of their tables holds, and
   Kith is told why. A table already linked to that Kith table answers as linked, so a call cut off finishes.
+- **Hidden with Kith.** A Kith.town account its owner deletes is switched off, and the campaigns
+  only they run are hidden there and here until they sign in to Kith.town again (Jrvs, Dec 22: "The
+  game sites lose their campaigns, but none of the individual accounts"). Kith calls
+  `KithSite.shown` until it is answered, and this site keeps the Kith table's id in `kith_away`
+  (`migrations/0015_kith_away.sql`, `src/server/kithAway.ts`). Every door treats its live tables as
+  not there, everybody at one is sent away, the bot leaves its channel alone (one bound to another
+  campaign meanwhile stays with that one), and the GM's list says
+  how to bring it back. Nothing is written over or erased: characters stay their players', in the Builder.
+- **Deleted here.** Deleting a campaign tells Kith (`siteCampaignGone`), which drops its own if it
+  never met, or asks its GM there whether to conclude it. A miss (tried twice) leaves it on Kith.
 - **Kith is optional.** The seats, invites, Fear, countdowns and characters stay this site's.
   Kith keeps only its own schedule and answers, and writes a live table only to seat a player (below).
   Unbound, unreachable or answering nothing, Kith's panel is left out and the table plays on as
