@@ -741,7 +741,7 @@ table.pick tr.on {
   font-weight: 600;
 }
 .notice a {
-  color: var(--plum);
+  color: var(--on-gold);
 }
 .notice.inline {
   margin: 0 0 0.6rem;
@@ -1878,7 +1878,7 @@ table.pick tr.on {
   gap: 0.75rem;
   padding: 0.5rem 0.7rem;
   border-radius: var(--sq);
-  background: var(--frame);
+  background: var(--band);
   color: var(--on-band);
   box-shadow: 0 -8px 18px -10px rgb(36 26 51 / 0.6);
 }

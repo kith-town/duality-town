@@ -511,8 +511,8 @@ const official =
       <script type="application/json" id="compare-data" set:html={JSON.stringify(compare).replace(/</g, '\\u003c')}></script>
       <div class="compare-tray js-only" data-compare-tray hidden>
         <p class="compare-picked" data-compare-picked></p>
-        <st-button native><button type="button" class="tool-btn" data-compare-open>Compare</button></st-button>
-        <st-button native variant="quiet"><button type="button" class="tool-btn ghost" data-compare-clear>Clear</button></st-button>
+        <st-button native><button type="button" class="btn" data-compare-open>Compare</button></st-button>
+        <st-button native variant="quiet"><button type="button" class="btn ghost" data-compare-clear>Clear</button></st-button>
       </div>
       <dialog class="compare-dialog" closedby="any" aria-labelledby="compare-title" data-compare-dialog data-collection={collection} data-mode="cards">
         <div class="compare-head">
@@ -521,7 +521,7 @@ const official =
             <st-button native><button type="button" data-compare-mode="cards" aria-pressed="true">Cards</button></st-button>
             <st-button native><button type="button" data-compare-mode="table" aria-pressed="false">Table</button></st-button>
           </div>
-          <st-button native variant="quiet"><button type="button" class="tool-btn ghost" data-compare-close>Close</button></st-button>
+          <st-button native variant="quiet"><button type="button" class="btn ghost" data-compare-close>Close</button></st-button>
         </div>
         <div class="compare-body">
           <div class="compare-cards" data-compare-cards></div>

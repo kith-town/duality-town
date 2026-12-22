@@ -845,7 +845,7 @@ st-campaign.camp-dash::part(tabs) {
   border: 1.5px solid var(--c);
   border-radius: 8px;
   background: var(--paper-raised);
-  color: color-mix(in srgb, var(--c) 70%, var(--ink));
+  color: color-mix(in srgb, var(--c) var(--tone), var(--tone-to));
   font-size: 0.72rem;
   font-weight: 700;
   cursor: pointer;
@@ -860,8 +860,8 @@ st-campaign.camp-dash::part(tabs) {
   font-size: 0.65rem;
 }
 .type-chip.on {
-  background: color-mix(in srgb, var(--c) 70%, var(--shade));
-  color: #fff;
+  background: color-mix(in srgb, var(--c) var(--fill-tone), var(--shade));
+  color: var(--on-band);
 }
 .type-chip.on small {
   background: rgb(255 255 255 / 0.25);
@@ -875,9 +875,9 @@ st-campaign.camp-dash::part(tabs) {
 .pcard .pcard-use.mini {
   min-width: 4.4rem;
   font-variant-numeric: tabular-nums;
-  border-color: #fff;
-  background: rgb(255 255 255 / 0.92);
-  color: var(--on-tint);
+  border-color: transparent;
+  background: var(--paper-raised);
+  color: var(--plum);
 }
 
 /* Battle Points: one squircle cell per point. */
@@ -1984,6 +1984,7 @@ html[data-activity] :is(.site-header, .site-footer, .skip) {
 }
 html[data-activity] main {
   max-width: none;
+  margin-inline: 0;
   padding-inline: 0.75rem;
 }
 .activity-splash {

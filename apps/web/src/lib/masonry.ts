@@ -30,6 +30,9 @@ export function layOut(g: Grid): void {
   // Counted on the plain grid: a card still in column 3 would keep a third one alive.
   if (g.placed?.width !== width) delete el.dataset.lanes
   const style = getComputedStyle(el)
+  // The gap between cards, read while the grid is plain (the lanes set its row gap to 0)
+  // and each time it is, because the page's own styles can arrive after the grid.
+  if (el.dataset.lanes === undefined) g.gap = Number.parseFloat(style.rowGap) || 0
   const columns = style.gridTemplateColumns.split(' ').filter(Boolean).length
   const items = [...el.children].filter(
     (c): c is HTMLElement => c instanceof HTMLElement && c.offsetParent !== null
@@ -99,9 +102,7 @@ export function startMasonry(root: HTMLElement = document.body): void {
 
   const watch = (el: HTMLElement) => {
     if (grids.has(el)) return
-    // The gap between cards, read before the lanes set the grid's own row gap to 0.
-    const gap = Number.parseFloat(getComputedStyle(el).rowGap) || 0
-    const g: Grid = { el, gap, width: -1 }
+    const g: Grid = { el, gap: 0, width: -1 }
     grids.set(el, g)
     sizes.observe(el)
     for (const c of el.children) sizes.observe(c)

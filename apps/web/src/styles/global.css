@@ -38,8 +38,11 @@
   /* Roles that differ between light and dark (the dark values are below). In
      light they are the palette above. --band fills the strips and bars that
      carry light text (--on-band); --frame is the line round a box; --shade
-     darkens a colour to make a card's head; --link is a link and the focus ring. */
+     darkens a colour to make a card's head; --link is a link and the focus ring.
+     --chrome is the header's and footer's own band: darker than --band by lamplight,
+     so the frame of the page never outshines what is in it. */
   --band: #2e2147;
+  --chrome: #2e2147;
   --frame: #2e2147;
   /* A quiet line round a secondary box (a tile, a stat, a pager link), so the
      heavy --frame is kept for what carries weight: stat blocks, cards, labelled boxes. */
@@ -47,6 +50,12 @@
   --on-band: #fffdf8;
   --shade: #241a33;
   --link: #0f6b70;
+  /* A domain's or a type's colour as small text: mixed this far towards --tone-to it
+     reads at 4.5:1 or better on every paper, whichever colour it is. As a fill under
+     --on-band it is mixed --fill-tone towards --shade, for the same reason. */
+  --tone: 60%;
+  --tone-to: var(--shade);
+  --fill-tone: 60%;
   /* Text on gold: dark in both themes. */
   --on-gold: #241a33;
   /* Text on --plum-tint: plum in both themes. */
@@ -104,8 +113,8 @@
   :root[data-theme='dark'] {
     --page: #16111d;
     --page-grain: none;
-    --paper: #1e1828;
-    --paper-raised: #251e31;
+    --paper: #221b2d;
+    --paper-raised: #2b2338;
     --paper-sunk: #1a1522;
     --rule: #3b3249;
     --ink: #eee8f5;
@@ -114,11 +123,14 @@
     --plum: #cdbcf2;
     --plum-tint: #c5bbda;
     --band: #3b2b5e;
-    --frame: #54437e;
+    --chrome: #21183a;
+    --frame: #7a66ad;
     --line: rgb(140 120 190 / 0.4);
     --on-band: #fffdf8;
     --shade: #241a33;
     --link: #62c6cb;
+    --tone: 55%;
+    --tone-to: #fff;
     --domain-dread: #7a68ad;
     color-scheme: dark;
   }
@@ -128,9 +140,12 @@
   box-sizing: border-box;
 }
 /* A scrollbar that takes room takes it on every page, so none is wider than the next;
-   an embedded card never scrolls. */
-html:not(:has(> body.embed)) {
-  scrollbar-gutter: stable;
+   an embedded card never scrolls. Wide windows have room to spare: there the frame is
+   centred on the whole window instead (Base.astro), and the header runs to its edge. */
+@media (max-width: 78rem) {
+  html:not(:has(> body.embed)) {
+    scrollbar-gutter: stable;
+  }
 }
 body {
   margin: 0;
@@ -227,6 +242,7 @@ h1 {
   cursor: pointer;
 }
 .btn.ghost {
+  border-color: var(--link);
   background: transparent;
   color: var(--link);
 }
@@ -687,8 +703,7 @@ a.chip:hover {
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--domain);
-  filter: brightness(0.8);
+  color: color-mix(in srgb, var(--domain) var(--tone), var(--tone-to));
 }
 .dcard-text {
   flex: 1 1 auto;
@@ -1349,8 +1364,11 @@ a.chip:hover {
   background: var(--domain, var(--band));
   color: var(--on-band);
 }
+.facet[style*='--domain'][aria-pressed='true'] {
+  background: color-mix(in srgb, var(--domain) var(--fill-tone), var(--shade));
+}
 .facet[aria-pressed='true'] .domain-icon {
-  background: var(--paper-raised);
+  background: var(--on-band);
 }
 .jumps {
   display: flex;
@@ -1715,7 +1733,7 @@ html[data-list-view='deck'] .by-domain {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--teal);
+  color: var(--link);
   font: inherit;
   font-size: 0.8rem;
   font-weight: 600;
@@ -1741,33 +1759,6 @@ html[data-list-view='deck'] .by-domain {
   cursor: pointer;
 }
 .pick input:disabled {
-  cursor: not-allowed;
-}
-.tool-btn {
-  min-height: 34px;
-  padding: 0.2rem 0.9rem;
-  border: 2px solid var(--teal);
-  border-radius: 6px;
-  background: var(--teal);
-  color: var(--paper-raised);
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-.tool-btn.ghost {
-  background: transparent;
-  color: var(--teal);
-}
-.tool-btn:hover:not(:disabled) {
-  filter: brightness(0.92);
-}
-.tool-btn.ghost:hover:not(:disabled) {
-  filter: none;
-  background: rgb(15 107 112 / 0.08);
-}
-.tool-btn:disabled {
-  opacity: 0.45;
   cursor: not-allowed;
 }
 /* The tray: what is ticked, and the way into the comparison. */

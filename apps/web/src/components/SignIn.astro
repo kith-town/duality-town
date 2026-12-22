@@ -32,6 +32,21 @@
           return false
         }
       })
+    // Signed in, the control is narrower than "Sign in" and "Create account": the next page
+    // holds this much room for it (the head script in Base.astro), not a hole beside it.
+    const keepWidth = async () => {
+      await menu.updateComplete
+      const control = menu.shadowRoot?.querySelector('[part~="control"]')
+      if (!control || !matchMedia('(min-width: 58.01rem)').matches) return
+      try {
+        localStorage.setItem('duality.accountWidth', String(Math.ceil(control.getBoundingClientRect().width)))
+      } catch {}
+    }
+    const forgetWidth = () => {
+      try {
+        localStorage.removeItem('duality.accountWidth')
+      } catch {}
+    }
     let dropping = false
     const render = () => {
       const s = sessionState()
@@ -40,6 +55,7 @@
       if (s.status === 'signedIn') {
         menu.name = s.account.name ?? 'Signed in'
         menu.avatar = s.account.avatarUrl ?? undefined
+        void keepWidth()
         // On any page, not only where the lists are drawn.
         if (!dropping && holdsAnothers(s.account.account)) {
           dropping = true
@@ -53,6 +69,7 @@
       } else {
         menu.name = undefined
         menu.avatar = undefined
+        if (s.status === 'signedOut') forgetWidth()
       }
     }
     // Back to the page the press was on: the link follows the address as it
@@ -95,7 +112,7 @@
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    min-width: 13.7rem;
+    min-width: var(--account-width, 13.7rem);
     font-size: 0.85rem;
   }
   .account[data-waiting] {
