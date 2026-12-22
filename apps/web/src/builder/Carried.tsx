@@ -52,7 +52,7 @@ const TIERS = [1, 2, 3, 4].map(tier => ({
   weapons: WEAPONS.filter(w => w.tier === tier).sort((a, b) => a.name.localeCompare(b.name))
 }))
 
-export function CarriedWeapons({ desk: { c, d, play, short, open } }: { desk: Desk }) {
+export function CarriedWeapons({ desk: { c, d, play, short, open, readOnly } }: { desk: Desk }) {
   const hands = handsOf(c)
   const carried = hands.carried ?? []
   /** After a swap the cards are short again: a second press can't land on the weapon put away. */
@@ -69,7 +69,15 @@ export function CarriedWeapons({ desk: { c, d, play, short, open } }: { desk: De
   const own = ownWeapons(c)
   const stressed = c.play.stress >= d.stress.value
   return (
-    <>
+    <section className="slots carried" aria-label="Weapons carried">
+      {(carried.length > 0 || !readOnly) && (
+        <h3 className="stat-label">
+          Weapons carried{' '}
+          <b>
+            {carried.length}/{MAX_CARRIED}
+          </b>
+        </h3>
+      )}
       {carried.map((slug, i) => {
         const held = inHand(c, slug)
         const swap = swapIn(c, i)
@@ -97,6 +105,7 @@ export function CarriedWeapons({ desk: { c, d, play, short, open } }: { desk: De
             <EquipSlot
               key={`${slug}-${i}`}
               slot="Carried"
+              bare
               empty={
                 <>
                   Not a weapon this character has: {slug} {drop}
@@ -108,6 +117,7 @@ export function CarriedWeapons({ desk: { c, d, play, short, open } }: { desk: De
           <WeaponSlot
             key={`${slug}-${i}`}
             slot="Carried"
+            bare
             w={held.w}
             d={held.d}
             shut={short(key)}
@@ -165,6 +175,7 @@ export function CarriedWeapons({ desk: { c, d, play, short, open } }: { desk: De
       {carried.length < MAX_CARRIED && (
         <EquipSlot
           slot="Carried"
+          bare
           empty={
             <select
               className="swap-out"
@@ -192,6 +203,6 @@ export function CarriedWeapons({ desk: { c, d, play, short, open } }: { desk: De
           }
         />
       )}
-    </>
+    </section>
   )
 }

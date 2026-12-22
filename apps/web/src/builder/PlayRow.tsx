@@ -8,7 +8,7 @@ import { has, ruleConditions } from '../campaigns/rulesets'
 import { CONDITIONS, TRAITS } from './character'
 import { barredFrom, conditionsOf } from './classPools'
 import type { Desk } from './desk'
-import { Calc, Mark, Md, Src, Track } from './marks'
+import { Calc, Md, Src, Track } from './marks'
 import { Uses } from './Rest'
 import { hopeGain } from './selfCare'
 import { signed } from './stats'
@@ -219,52 +219,32 @@ export function ConditionsCell({ desk }: { desk: Desk }) {
 }
 
 /**
- * Gold in one line of plain numbers; pressed, the paper sheet's marks to change it by. Tech-based
- * campaigns trade in Credits instead (SRD p.196).
+ * Gold as the paper sheet has it: a row of marks each for handfuls, bags and the chest, with its
+ * count. Tech-based campaigns trade in Credits instead (SRD p.196).
  */
 export function GoldCell({ desk }: { desk: Desk }) {
-  const { c, play, short, open } = desk
+  const { c, play } = desk
   if (has(c.campaign?.rules, 'tech.credits')) return null
   const { gold } = c.play
-  const shut = short('gold')
   return (
     <div className="grp vr-meter vr-gold">
       <h2 className="grp-label">Gold</h2>
-      <Button native>
-        <button
-          type="button"
-          className="gold-sum"
-          aria-expanded={!shut}
-          title={shut ? 'Change your Gold' : 'Back to the numbers'}
-          onClick={() => open('gold')}
-        >
-          {GOLD.map(([key, label, , kind]) => (
-            <span key={key}>
-              <Mark kind={kind} on={gold[key] > 0} />
-              <b>{gold[key]}</b> {gold[key] === 1 ? label.replace(/s$/, '') : label}{' '}
+      <div className="gold">
+        {GOLD.map(([key, label, max, kind]) => (
+          <div key={key} className="gold-row">
+            <span className="stat-label">
+              <b>{gold[key]}</b> {gold[key] === 1 ? label.replace(/s$/, '') : label}
             </span>
-          ))}
-          <span className="caret" aria-hidden="true">
-            {shut ? '▸' : '▾'}
-          </span>
-        </button>
-      </Button>
-      {!shut && (
-        <div className="gold">
-          {GOLD.map(([key, label, max, kind]) => (
-            <div key={key} className="gold-row">
-              <span className="stat-label">{label}</span>
-              <Track
-                kind={kind}
-                label={label}
-                value={gold[key]}
-                max={max}
-                onChange={n => play({ gold: { ...gold, [key]: n } })}
-              />
-            </div>
-          ))}
-        </div>
-      )}
+            <Track
+              kind={kind}
+              label={label}
+              value={gold[key]}
+              max={max}
+              onChange={n => play({ gold: { ...gold, [key]: n } })}
+            />
+          </div>
+        ))}
+      </div>
     </div>
   )
 }

@@ -1,10 +1,10 @@
-/** The active weapons, for the sheet's top, and the gear column: armor, the companion and the inventory. */
-import { type ReactNode, useState } from 'react'
+/** The active weapons, for the sheet's top, and the gear column: the companion and the inventory. */
+import type { ReactNode } from 'react'
 import { BeastSlot } from './Beast'
 import { CarriedWeapons, PutAway } from './Carried'
 import { CompanionCard } from './Companion'
 import type { Desk } from './desk'
-import { ArmorSlot, WeaponSlot } from './Gear'
+import { WeaponSlot } from './Gear'
 import { handsFull } from './hands'
 import { Inventory } from './Inventory'
 import { Calc } from './marks'
@@ -20,18 +20,12 @@ export function GearColumn({ desk, children }: { desk: Desk; children: ReactNode
   )
 }
 
-/** In the order a fight asks for it: potions, carried weapons, the companion; then the rest. */
+/** The companion, then everything carried: one Inventory of potions, items and weapons. */
 export function GearPane({ desk }: { desk: Desk }) {
-  const { c, d, play, roll, deal, short, open } = desk
+  const { c, d, play, roll, deal } = desk
   const { uses, folded, fold } = deal
-  const [editing, setEditing] = useState<number | null>(null)
-  const bag = { desk, editing, setEditing }
   return (
     <section className="scol pane" id="pane-gear" data-pane="gear" aria-label="Gear">
-      <Inventory {...bag} potions />
-      <div className="slots">
-        <CarriedWeapons desk={desk} />
-      </div>
       {d.hasCompanion && (
         <CompanionCard
           c={c}
@@ -43,22 +37,16 @@ export function GearPane({ desk }: { desk: Desk }) {
           fold={() => fold('companion')}
         />
       )}
-      <div className="slots">
-        <ArmorSlot
-          d={d}
-          shut={short('armor')}
-          fold={() => open('armor')}
-          change={href.build(c.id, 'armor')}
-        />
-      </div>
-      <Inventory {...bag} />
+      <Inventory desk={desk}>
+        <CarriedWeapons desk={desk} />
+      </Inventory>
     </section>
   )
 }
 
 /** The active weapons and Proficiency: a box in the sheet's top, by Hit Points and Hope. */
 export function WeaponsBox({ desk }: { desk: Desk }) {
-  const { c, d, play, roll, deal, short, open } = desk
+  const { c, d, play, roll, deal } = desk
   const { uses } = deal
   const held = [d.primary?.name, d.secondary?.name].filter(Boolean)
   const achievements = [2, 5, 8].filter(l => l <= d.level).length
@@ -82,17 +70,7 @@ export function WeaponsBox({ desk }: { desk: Desk }) {
         </Calc>
       </span>
       <div className="slots">
-        {d.canBeast && (
-          <BeastSlot
-            c={c}
-            d={d}
-            play={play}
-            roll={roll}
-            uses={uses}
-            shut={short('beast')}
-            fold={() => open('beast')}
-          />
-        )}
+        {d.canBeast && <BeastSlot c={c} d={d} play={play} roll={roll} uses={uses} />}
         {d.beast && held.length > 0 && (
           <p className="beast-note">{held.join(' and ')} can’t be used in this form.</p>
         )}
@@ -102,8 +80,6 @@ export function WeaponsBox({ desk }: { desk: Desk }) {
             slot="Primary"
             w={d.primary}
             d={d}
-            shut={short('primary')}
-            fold={() => open('primary')}
             change={href.build(c.id, 'primary')}
             foot={
               d.cls?.slug === 'brawler' && d.primary?.slug ? <PutAway desk={desk} /> : undefined
@@ -114,8 +90,6 @@ export function WeaponsBox({ desk }: { desk: Desk }) {
             slot="Secondary"
             w={d.secondary}
             d={d}
-            shut={short('secondary')}
-            fold={() => open('secondary')}
             change={href.build(c.id, 'secondary')}
             roll={roll}
             empty={handsFull(c) && d.primary ? `${d.primary.name} takes both hands` : undefined}

@@ -1927,6 +1927,15 @@ table.pick tr.on {
   column-span: all;
   padding-bottom: 0.3rem;
 }
+/* The weapons carried, at the foot of the Inventory: named in small, then their cards. */
+.carried {
+  margin-top: 0.4rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid var(--rule);
+}
+.carried > h3 {
+  margin: 0;
+}
 /* A custom item is its own edit button: tap the name to change it. */
 .inv-item {
   display: grid;
@@ -4600,7 +4609,7 @@ st-stat-row.traits {
 
 /* ---- The sheet's top: the same on every page ----
    Boxes of paper, each named on a plaque centred on its top edge, their contents
-   centred under it. First Defense beside the Traits; then Damage and Health,
+   centred under it. First the Traits; then Defense and Health,
    Active Weapons, and Hope and Experience side by side, as the paper sheet
    pairs them; then the Conditions and Gold. */
 .grp {
@@ -4641,34 +4650,34 @@ st-stat-row.traits {
   justify-content: center;
 }
 
-/* Defense, then the traits. */
+/* The traits, on a line of their own. */
 .sheet fieldset.top-stats {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 0.95rem 0.5rem;
+  display: block;
   margin-top: 0.9rem;
 }
-@media (max-width: 39.99rem) {
-  .sheet fieldset.top-stats {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-.grp-defense {
+/* What a hit meets, first in the health box: Evasion, then the Armor Slots. */
+.health-guard {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 1.1rem;
+  gap: 0.4rem 1.1rem;
 }
-.grp-defense .vr-evasion {
+.health-guard .vr-evasion {
   display: grid;
   justify-items: center;
   gap: 0.2rem;
 }
-.grp-defense .vr-armor {
+.health-guard .vr-armor {
   gap: 0.3rem;
 }
 .grp-traits {
   padding-inline: 0.4rem;
+}
+@media (min-width: 46.01rem) {
+  .sheet .traits::part(cells) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 @media (min-width: 64rem) {
   .sheet .traits::part(cells) {
@@ -4808,7 +4817,7 @@ st-stat-row.traits {
 }
 /* An empty slot in the top is a line of words, not a well; on paper it is one to write in. */
 @media screen {
-  .grp-weapons .equip-slot.is-empty .equip-empty {
+  .grp .equip-slot.is-empty .equip-empty {
     justify-content: center;
     min-height: 0;
     padding: 0.2rem 0.7rem 0;
@@ -4901,53 +4910,23 @@ st-stat-row.traits {
 .grp-weapons .prof-dots i {
   border-color: var(--frame);
 }
-.gold-sum {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.2rem 1rem;
-  min-height: 26px;
-  padding: 0 0.4rem;
-  border: 0;
-  border-radius: var(--sq);
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-.gold-sum:hover:enabled {
-  background: var(--paper-sunk);
-}
-.gold-sum:disabled {
-  opacity: 1;
-  cursor: default;
-}
-.gold-sum:disabled .caret {
-  display: none;
-}
-.gold-sum > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-}
-.gold-sum b {
-  font-family: var(--font-heading);
-  font-size: 1.05rem;
-}
-.gold-sum .mark {
-  width: 18px;
-  height: 18px;
-}
 .vr-gold .gold {
-  gap: 0.1rem;
+  container: gold / inline-size;
+  width: 100%;
 }
 .vr-gold .gold-row {
   display: grid;
-  grid-template-columns: 5.5rem minmax(0, 1fr);
+  grid-template-columns: 6.2rem minmax(0, 1fr);
   align-items: center;
+  min-height: 22px;
+}
+.vr-gold .gold-row .track {
+  justify-self: start;
+}
+.vr-gold .gold-row b {
+  display: inline-block;
+  min-width: 1.1ch;
+  font-size: 0.95rem;
 }
 .vr-gold .gold-row .mark {
   width: 16px;
@@ -5380,14 +5359,14 @@ st-sheet.sheet:has(> p.notice[slot='stats'])::part(stats) {
 .scol .slots,
 .scol .equip-slot,
 .grp-weapons .slots,
-.grp-weapons .equip-slot {
+.grp .equip-slot {
   min-inline-size: 0;
 }
 .scol .pane,
 .scol .slots,
 .scol .equip-slot,
 .grp-weapons .slots,
-.grp-weapons .equip-slot {
+.grp .equip-slot {
   grid-template-columns: minmax(0, 1fr);
 }
 

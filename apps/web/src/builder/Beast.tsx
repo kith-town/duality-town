@@ -23,17 +23,13 @@ export function BeastSlot({
   d,
   play,
   roll,
-  uses,
-  shut,
-  fold
+  uses
 }: {
   c: Character
   d: Derived
   play: PlayFn
   roll: (ask: RollAsk) => void
   uses: UsesProps
-  shut: boolean
-  fold: () => void
 }) {
   const [picking, setPicking] = useState(false)
   const b = d.beast
@@ -76,8 +72,6 @@ export function BeastSlot({
             </>
           }
           page={b.page}
-          shut={shut}
-          fold={fold}
           action={
             <Button native size="sm">
               <button

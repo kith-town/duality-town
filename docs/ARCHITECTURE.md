@@ -61,8 +61,8 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   `ownedCards`), and the two cards that change the sheet when taken, Vitality and Master of the
   Craft, keep their choices in `Character.cardChoices` and stay in the vault. Everything a character holds is drawn with one card frame (`PlayCard` in `marks.tsx`): domain
   cards, weapons, armor, the class, each subclass stage, ancestry and community. The colour header
-  carries the card's identity; Shortform is the header alone (the default for weapons, armor and
-  vault cards), Full adds the text. The symbols (`marks.tsx`) give
+  carries the card's identity; Shortform is the header alone (the default for carried weapons and
+  vault cards; nothing in the top folds), Full adds the text. The symbols (`marks.tsx`) give
   each resource one shape: Hope a diamond, a Hit Point a rounded square, Stress a slanted box, an
   Armor Slot a shield, Proficiency a dot, gold a coin. Styles are in `builder/builder.css`.
   The sheet rolls its own dice (`Dice.tsx`, rules in `rolls.ts`): a trait, a weapon's Attack or a

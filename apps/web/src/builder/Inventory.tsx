@@ -1,6 +1,6 @@
-/** What is in the bag: the potions, ready to use, and the rest of the inventory. */
+/** What is in the bag: the potions, ready to use, the items and the weapons carried. */
 import { Button } from 'kithtown/ui/react/button'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { type Item, item, MAX_QTY, type Play } from './character'
 import type { Desk } from './desk'
 import { NOUN } from './rests'
@@ -8,23 +8,20 @@ import { rollDamage } from './rolls'
 import { ECard } from './SheetCards'
 import { potionOf, withoutOne } from './selfCare'
 
-/** The bag. `potions`: those alone, with what each does in words and the button that does it. */
+const isPotion = (name: string) => potionOf(name) !== null
+
+/** The bag, under one name: potions first, with what each does and its Use, then the rest. */
 export function Inventory({
   desk: { c, d, play },
-  editing,
-  setEditing,
-  potions = false
+  children
 }: {
   desk: Desk
-  /** Which item is open for changes, by its place in the bag: one, wherever it shows. */
-  editing: number | null
-  setEditing: (at: number | null) => void
-  potions?: boolean
+  /** What is carried but is not an item: the weapons beside the active ones. */
+  children?: ReactNode
 }) {
-  const here = (name: string) => (potionOf(name) !== null) === potions
-  const starting = d.startingItems.filter(x => !c.play.spent.includes(x) && here(x))
+  /** Which item is open for changes, by its place in the bag. */
+  const [editing, setEditing] = useState<number | null>(null)
   const items = c.play.inventory
-  if (potions && !starting.length && !items.some(x => here(x.name))) return null
   const put = (next: Item[]) => play({ inventory: next })
   /** A potion's Use: rolls its dice, clears the marks and takes one from the bag. */
   const drink = (name: string, taken: () => Partial<Play>) => {
@@ -59,10 +56,13 @@ export function Inventory({
       potion && <span className="inv-note">{`Clear ${potion.dice} ${NOUN[potion.clears]}`}</span>
     )
   }
-  return (
-    <ECard kind="gear" type={potions ? 'Potions' : 'Inventory'}>
+  const starting = (potions: boolean) =>
+    d.startingItems.filter(x => !c.play.spent.includes(x) && isPotion(x) === potions)
+  const list = (potions: boolean) => {
+    if (potions && !starting(true).length && !items.some(x => isPotion(x.name))) return null
+    return (
       <ul className={potions ? 'inv potions' : 'inv'}>
-        {starting.map(name => (
+        {starting(potions).map(name => (
           <li key={name}>
             <span className="inv-item">
               <span className="inv-name">{name}</span>
@@ -82,7 +82,7 @@ export function Inventory({
           </li>
         ))}
         {items.map((it, i) =>
-          !here(it.name) ? null : editing === i ? (
+          isPotion(it.name) !== potions ? null : editing === i ? (
             <li key={`${it.name}-${i}`} className="inv-editing">
               <ItemForm
                 start={it}
@@ -134,9 +134,16 @@ export function Inventory({
           )
         )}
       </ul>
-      {!potions && editing === null && (
+    )
+  }
+  return (
+    <ECard kind="gear" type="Inventory">
+      {list(true)}
+      {list(false)}
+      {editing === null && (
         <ItemForm label="Add an item" submit="Add" onSubmit={next => put([...items, next])} />
       )}
+      {children}
     </ECard>
   )
 }
