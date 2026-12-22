@@ -170,6 +170,9 @@ dialog.share .rest-sub:not(:first-child) {
   display: none;
 }
 /* A card is too narrow for a long badge on one line beside its name. */
+.pp-card .two-line .pcard-badge {
+  max-width: none;
+}
 .pp-card .pcard-badge {
   flex: 0 1 auto;
   max-width: 45%;
@@ -232,6 +235,8 @@ dialog.share .rest-sub:not(:first-child) {
       .pcard-roll,
       .tstat-roll,
       .vr-acts,
+      .gold-sum,
+      .class-res,
       .art-empty,
       .art-actions,
       .hand-empty,
@@ -308,6 +313,14 @@ dialog.share .rest-sub:not(:first-child) {
   .sheet .pane-head:has(+ .hand-empty) {
     display: none;
   }
+  /* The top's three boxes side by side, as on a wide screen. */
+  .sheet .top-groups {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: 1fr auto;
+    grid-template-areas:
+      'health weapons hope'
+      'cond gold hope';
+  }
   /* The six traits keep one row, and the damage bands their words. */
   .traits::part(cells) {
     grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -377,6 +390,9 @@ dialog.share .rest-sub:not(:first-child) {
   }
   .print-blank .sheet .mark.on {
     fill: #fff;
+  }
+  .print-blank .sheet .cond-means {
+    display: none;
   }
   .bonuses.none {
     display: none;

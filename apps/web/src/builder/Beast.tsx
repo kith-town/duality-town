@@ -15,6 +15,9 @@ import { basesFor, formsFor, isEvolved, isHybrid, shapeOf, transformCost } from 
 type PlayFn = (patch: Partial<Play>) => void
 type UsesProps = { used: string[]; toggle: (key: string) => void }
 
+/** On a number the form changed. */
+export const BeastTag = () => <i className="beast-tag">Beastform</i>
+
 export function BeastSlot({
   c,
   d,
@@ -56,7 +59,17 @@ export function BeastSlot({
           banner={{ label: 'Tier', value: b.tier }}
           name={b.name}
           href="/beastforms/"
-          type={`Beastform · ${signed(mod?.value ?? 0)} ${cap(b.trait)} · ${w.range}`}
+          lines={{
+            what: b.features.map(f => f.name).join(', '),
+            how: (
+              <>
+                <span>{w.range}</span>
+                <span>
+                  {signed(mod?.value ?? 0)} {cap(b.trait)}
+                </span>
+              </>
+            )
+          }}
           badge={
             <>
               {w.damage} <small>{typeShort(w.type)}</small>
@@ -109,11 +122,6 @@ export function BeastSlot({
             , <b>Evasion {signed(b.evasion)}</b>. Attack with {cap(b.trait)} at {w.range} range for{' '}
             <b>{w.damage}</b> {w.type} damage.
           </p>
-          {b.advantages.length > 0 && (
-            <p className="item-line">
-              <b>Advantage on:</b> {b.advantages.join(', ')}
-            </p>
-          )}
           {b.features.map(f => (
             <div key={f.name} className="feat">
               <b>{f.name}.</b> {plain(f.text)}
@@ -133,6 +141,11 @@ export function BeastSlot({
               Transform
             </button>
           </Button>
+        </p>
+      )}
+      {b && b.advantages.length > 0 && (
+        <p className="beast-note">
+          <b>Advantage on</b> {b.advantages.join(', ')}
         </p>
       )}
       {picking && <BeastPicker c={c} d={d} play={play} close={() => setPicking(false)} />}

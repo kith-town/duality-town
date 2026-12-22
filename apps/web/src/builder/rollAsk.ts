@@ -5,6 +5,8 @@ import type { Trait } from './character'
 export type RollAsk = {
   /** "Agility", "Longsword attack", "Spellcast: Book of Ava". */
   label: string
+  /** What it is for, under the label: a trait's verbs. */
+  about?: string
   /** What the sheet adds, part by part. Empty for a bare roll. */
   parts: { label: string; value: number }[]
   /** Traits to choose one from, when the roll does not name its trait: Brawler's Strike. */

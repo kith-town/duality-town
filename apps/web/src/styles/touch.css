@@ -18,7 +18,8 @@
       .wz-rail-step,
       .mx-cell,
       .qb-undo,
-      .qb-dice
+      .qb-dice,
+      .gold-sum
     ) {
     min-height: 40px;
   }

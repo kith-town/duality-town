@@ -103,37 +103,30 @@ function DeathMoves({ c, d, readOnly, play, keep, party }: Props) {
           '. This campaign is less lethal: a move that would end the character sends them to the infirmary for a while instead.'}
       </span>
       {!readOnly && !death && (
-        <span className="death-moves">
+        <span className="death-moves is-list">
           <Button native size="sm">
-            <button
-              type="button"
-              className="mini"
-              title="One final action, a critical success; then the character dies"
-              onClick={blaze}
-            >
+            <button type="button" className="mini" onClick={blaze}>
               Blaze of Glory
             </button>
           </Button>
+          <span>One final action, a critical success. Then the character dies.</span>
           <Button native size="sm">
-            <button
-              type="button"
-              className="mini"
-              title={`Roll your Hope Die (d${hopeDie}): at ${d.level} or under, gain a scar`}
-              onClick={avoid}
-            >
+            <button type="button" className="mini" onClick={avoid}>
               Avoid Death
             </button>
           </Button>
+          <span>
+            Fall unconscious, and roll your Hope Die (d{hopeDie}): at {d.level} or under, gain a
+            scar.
+          </span>
           <Button native size="sm">
-            <button
-              type="button"
-              className="mini"
-              title={`Roll your Duality Dice (Hope d${hopeDie}, Fear d12): Hope clears marks, Fear is death`}
-              onClick={risk}
-            >
+            <button type="button" className="mini" onClick={risk}>
               Risk It All
             </button>
           </Button>
+          <span>
+            Roll your Duality Dice (Hope d{hopeDie}, Fear d12). Hope clears marks; Fear is death.
+          </span>
           <Button native size="sm">
             <button
               type="button"
@@ -144,6 +137,7 @@ function DeathMoves({ c, d, readOnly, play, keep, party }: Props) {
               Gain a scar
             </button>
           </Button>
+          <span>Cross out a Hope slot for good, when your GM or a feature says so.</span>
         </span>
       )}
       {told}
