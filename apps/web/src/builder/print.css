@@ -197,6 +197,7 @@ dialog.share .rest-sub:not(:first-child) {
     display: none;
   }
   .pp-bar,
+  .suggest,
   .shared-note {
     display: none;
   }

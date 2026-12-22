@@ -2702,6 +2702,15 @@ table.pick.armor th:nth-child(4) {
   margin-left: auto;
   background: var(--tint);
 }
+.dice-told {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+.dice-told.lost {
+  color: var(--ink);
+  font-weight: 600;
+}
 .dice-changes {
   margin: 0;
   padding-left: 1.1rem;
@@ -4162,4 +4171,51 @@ st-stat-row.traits {
   .undo-toast {
     display: none;
   }
+}
+
+/* ---- The GM's suggestions on a player's sheet (campaigns/SeatSuggestions.tsx), under the band ---- */
+.seat-notice {
+  display: grid;
+  gap: 0.5rem;
+}
+.suggest {
+  display: grid;
+  gap: 0.5rem;
+}
+.suggestions {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.suggestion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.8rem;
+  padding: 0.5rem 0.65rem;
+  border: 1.5px solid var(--frame);
+  border-left: 4px solid var(--gold);
+  border-radius: 8px;
+  background: var(--paper-raised);
+}
+.suggestion-text {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+.suggestion-text q {
+  color: var(--ink-soft);
+  font-style: italic;
+}
+.suggestion-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+.live-table .suggest.mine {
+  margin-bottom: 0.4rem;
 }

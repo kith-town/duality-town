@@ -1571,11 +1571,6 @@ st-campaign.camp-dash::part(tabs) {
 .seat-sheet .shared-note {
   margin: 0;
 }
-/* A seat's note and suggestions, under the band (Sheet's `table.notice`). */
-.seat-notice {
-  display: grid;
-  gap: 0.5rem;
-}
 /* Who plays a seat's sheet, a line on the plum band (Sheet's `table.line`). */
 .sheet-seat {
   display: inline-flex;
@@ -1584,10 +1579,6 @@ st-campaign.camp-dash::part(tabs) {
   font-weight: 400;
 }
 
-.suggest {
-  display: grid;
-  gap: 0.5rem;
-}
 .suggest-start {
   display: flex;
   flex-wrap: wrap;
@@ -1636,42 +1627,58 @@ st-campaign.camp-dash::part(tabs) {
   min-width: 1.6rem;
   text-align: center;
 }
-.suggestions {
+
+/* ---- The players' rolls at the table (RollFeed.tsx) ---- */
+.rolls {
   display: grid;
+  align-content: start;
   gap: 0.4rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.suggestion {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem 0.8rem;
-  padding: 0.5rem 0.65rem;
-  border: 1.5px solid var(--frame);
-  border-left: 4px solid var(--gold);
-  border-radius: 8px;
-  background: var(--paper-raised);
-}
-.suggestion-text {
-  display: grid;
-  gap: 0.1rem;
   min-width: 0;
 }
-.suggestion-text q {
-  color: var(--ink-soft);
-  font-style: italic;
+.roll-feed {
+  display: grid;
+  gap: 0.25rem;
+  max-height: 22rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
 }
-.suggestion-acts {
+.roll-feed li {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.3rem;
+  gap: 0.2rem 0.5rem;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--frame);
+  border-radius: 8px;
+  background: var(--paper-raised);
+  font-size: 0.82rem;
 }
-.live-table .suggest.mine {
-  margin-bottom: 0.4rem;
+.roll-feed .tone-hope,
+.roll-feed .tone-critical {
+  border-left-color: var(--gold);
+}
+.roll-feed .tone-fear {
+  border-left-color: var(--plum);
+}
+.roll-said {
+  flex: 1 1 8rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.roll-said small {
+  display: block;
+  color: var(--ink-muted);
+}
+.roll-feed time {
+  color: var(--ink-muted);
+  font-size: 0.74rem;
+}
+.run-scene .roll-feed {
+  max-height: none;
 }
 
 /* ---- Rules (RulesView.tsx) ---- */

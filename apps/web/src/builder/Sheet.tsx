@@ -25,7 +25,6 @@ import { has } from '../campaigns/rulesets'
 import { Artwork } from './Artwork'
 import { contextOf } from './abilities'
 import { TRAIT_VERBS } from './Builder'
-import { describeMarks, summarize } from './changes'
 import {
   type Character,
   derive,
@@ -51,11 +50,11 @@ import { Answers, ECard } from './SheetCards'
 import { SheetLog } from './SheetLog'
 import { StateColumn } from './StateColumn'
 import { signed } from './stats'
-import { href, type SheetPage, updateCharacter } from './store'
-import { type Toast, UndoToast } from './UndoToast'
+import { href, type SheetPage } from './store'
+import { UndoToast } from './UndoToast'
+import { useMarks } from './useMarks'
 import { usePrinting } from './usePrinting'
 import { DamageRail, Stepper } from './Vitals'
-import { shapeOf } from './wilds'
 
 /** The sheet's pages, the same three on every Kith.town game site. */
 const SHEET_PAGES: readonly (readonly [SheetPage, string])[] = [
@@ -82,33 +81,6 @@ export type AtTable = {
   notice?: ReactNode
 }
 
-/** What a mark changes. Undo puts these back and leaves notes and folded cards alone. */
-const MARKED = [
-  'hp',
-  'stress',
-  'armor',
-  'hope',
-  'conditions',
-  'vault',
-  'gold',
-  'inventory',
-  'spent',
-  'feed',
-  'used',
-  'shortRests',
-  'beastform',
-  'beastBase',
-  'beastTrait',
-  'companionStress',
-  'counters',
-  'scars',
-  'rules',
-  'projects'
-] as const
-type Marks = Pick<Play, (typeof MARKED)[number]>
-const marksOf = (p: Play): Marks =>
-  Object.fromEntries(MARKED.map(k => [k, p[k]])) as unknown as Marks
-
 /**
  * `readOnly`: someone else's sheet, opened from its shared link. Everything
  * reads as it does for the owner, but nothing can be marked or changed, and
@@ -120,7 +92,8 @@ export default function Sheet({
   party = null,
   page = 'sheet',
   at = p => (p === 'sheet' ? href.sheet(c.id) : href.sheetPage(c.id, p)),
-  table = null
+  table = null,
+  notice = table?.notice
 }: {
   c: Character
   readOnly?: boolean
@@ -132,48 +105,18 @@ export default function Sheet({
   at?: (p: SheetPage) => string
   /** A seat's sheet in a campaign: its back link, player, actions and notice. */
   table?: AtTable | null
+  /** Under the band on every page: the GM's suggestions, on the player's own sheet. */
+  notice?: ReactNode
 }) {
   const d = derive(c)
   const rules = hasRulesPanel(c)
-  const [undo, setUndo] = useState<Marks | null>(null)
   /** What the dice tray has been asked to roll. */
   const [ask, setAsk] = useState<RollAsk | null>(null)
   const [diceOpen, setDiceOpen] = useState(false)
   const rolls = useRollLog(c.id)
   const [resting, setResting] = useState(false)
   const [sharing, setSharing] = useState(false)
-  /** A change made at the table: one step of it can be taken back. */
-  const [toast, setToast] = useState<Toast | null>(null)
-  const play: PlayFn = (marks, say) => {
-    // Marking the last Hit Point drops a Druid out of Beastform (SRD p.14).
-    const lastHp = c.play.beastform && marks.hp !== undefined && marks.hp >= (d.hp?.value ?? 0)
-    const patch = lastHp ? { ...marks, beastform: null, beastBase: null, beastTrait: null } : marks
-    if (MARKED.every(k => !(k in patch) || patch[k] === c.play[k])) return
-    setUndo(marksOf(c.play))
-    updateCharacter(c.id, x => ({ ...x, play: { ...x.play, ...patch } }))
-    setToast(t => ({
-      text: summarize([...(say ? [say] : []), ...describeMarks(c.play, patch, namer)]),
-      n: (t?.n ?? 0) + 1
-    }))
-  }
-  /** Card, ability and campaign-rule names, for the toast's line. */
-  const namer = (owner: string) => {
-    if (owner.startsWith('card:')) {
-      const slug = owner.slice(5)
-      return [...d.loadout, ...d.vault].find(k => k.slug === slug)?.name
-    }
-    if (owner.startsWith('beastform:')) return shapeOf(owner.slice(10), null)?.name
-    return undefined
-  }
-  /** A change that is not a mark (typing, folding a card): no undo step. */
-  const quiet: PlayFn = patch =>
-    updateCharacter(c.id, x => ({ ...x, play: { ...x.play, ...patch } }))
-  const takeBack = () => {
-    if (!undo) return
-    updateCharacter(c.id, x => ({ ...x, play: { ...x.play, ...undo } }))
-    setUndo(null)
-    setToast(null)
-  }
+  const { play, quiet, undo, takeBack, toast, closeToast } = useMarks(c, d)
   const toggle = (key: string) =>
     quiet({
       collapsed: c.play.collapsed.includes(key)
@@ -290,9 +233,9 @@ export default function Sheet({
           </span>
         )}
 
-        {table?.notice && (
+        {notice && (
           <div slot="stats" className="seat-notice">
-            {table.notice}
+            {notice}
           </div>
         )}
         {!ready && !readOnly && (
@@ -588,7 +531,7 @@ export default function Sheet({
         <RestDialog c={c} d={d} mark={play} close={() => setResting(false)} party={party} />
       )}
       {sharing && <ShareDialog c={c} close={() => setSharing(false)} />}
-      {!readOnly && <UndoToast toast={toast} onUndo={takeBack} onClose={() => setToast(null)} />}
+      {!readOnly && <UndoToast toast={toast} onUndo={takeBack} onClose={closeToast} />}
     </>
   )
 }

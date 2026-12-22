@@ -14,7 +14,8 @@ import { closeTable, useTables } from '../table/tables'
 import { KithPanel } from './KithTable'
 import { PartyCard } from './PartyCard'
 import { FearTrack, Head } from './parts'
-import { Suggestions } from './SeatSheet'
+import { RollFeed } from './RollFeed'
+import { Suggestions } from './SeatSuggestions'
 import { href } from './store'
 
 const useSession = () => useSyncExternalStore(subscribeSession, sessionState)
@@ -146,6 +147,7 @@ export function TableView({ id }: { id: string }) {
           className="party-link"
           value={assigned?.id ?? ''}
           aria-label="Assign one of your characters to this campaign"
+          disabled={!live}
           onChange={e => assign(e.target.value)}
         >
           <option value="">
@@ -181,6 +183,8 @@ export function TableView({ id }: { id: string }) {
           </p>
         )}
       </section>
+
+      <RollFeed table={table} />
 
       <section slot="rail" className="live-party" aria-label="The party">
         <Head aside={others.length || undefined}>The party</Head>

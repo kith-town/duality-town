@@ -8,33 +8,26 @@
 
 import { Button } from 'kithtown/ui/react/button'
 import { useState, useSyncExternalStore } from 'react'
-import { describeMarks, summarize } from '../builder/changes'
-import { type Character, CONDITIONS, derive, type Play } from '../builder/character'
+import { type Character, CONDITIONS, derive } from '../builder/character'
 import { Track } from '../builder/marks'
 import { ProjectBoxes } from '../builder/ProjectsCard'
 import { partyOf } from '../builder/party'
 import { leftText, MAX_START } from '../builder/projects'
 import Sheet from '../builder/Sheet'
 import type { SheetPage } from '../builder/store'
-import { updateCharacter, useCharacters } from '../builder/store'
-import { useSyncStatus as useCharacterSync } from '../builder/sync'
-import { type Toast, UndoToast } from '../builder/UndoToast'
 import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
-import { SUGGESTED_MARKS, type Suggestion, type TableSnapshot } from '../table/protocol'
+import {
+  type Answer,
+  SUGGESTED_MARKS,
+  type Suggestion,
+  type TableSnapshot
+} from '../table/protocol'
 import { sendTo, useTable } from '../table/socket'
 import type { Campaign } from './campaign'
 import { GmSync, seatCharacters, useCampaignTable } from './LiveTable'
+import { Suggestions, SuggestionText } from './SeatSuggestions'
 import { href } from './store'
-import {
-  applySuggestion,
-  changesSheet,
-  type Draft,
-  draftOf,
-  linesOf,
-  MARK_LABEL,
-  partsOf,
-  resize
-} from './suggestions'
+import { type Draft, draftOf, MARK_LABEL, partsOf, resize } from './suggestions'
 
 const useSession = () => useSyncExternalStore(subscribeSession, sessionState)
 
@@ -188,7 +181,15 @@ function SeatSheet({
                     ? `Only ${seat.name} can change this sheet. You can suggest a change, and they choose whether to apply it.`
                     : `Only ${seat.name} can change this sheet. It follows their changes.`}
               </p>
-              {gm && <Suggest tableId={tableId} to={account} c={c} waiting={waiting} />}
+              {gm && (
+                <Suggest
+                  tableId={tableId}
+                  to={account}
+                  c={c}
+                  waiting={waiting}
+                  last={table.answers?.find(a => a.to === account)}
+                />
+              )}
               {own && <Suggestions tableId={tableId} waiting={waiting} assigned={c} />}
             </>
           )
@@ -205,15 +206,18 @@ function Suggest({
   tableId,
   to,
   c,
-  waiting
+  waiting,
+  last
 }: {
   tableId: string
   to: string
   c: Character
   waiting: Suggestion[]
+  /** What the player did with the last one they settled, which a newer one may have followed. */
+  last?: Answer | undefined
 }) {
   const [draft, setDraft] = useState<Draft | null>(null)
-  const [sent, setSent] = useState(false)
+  const [lost, setLost] = useState(false)
   const d = derive(c)
   const max = {
     hp: d.hp?.value ?? 0,
@@ -224,10 +228,9 @@ function Suggest({
   const parts = draft ? partsOf(c, draft) : null
   const send = () => {
     if (!parts) return
-    if (sendTo(tableId, { type: 'suggest', to, ...parts })) {
-      setDraft(null)
-      setSent(true)
-    }
+    const heard = sendTo(tableId, { type: 'suggest', to, ...parts })
+    setLost(!heard)
+    if (heard) setDraft(null)
   }
   const name = c.name || 'this character'
   return (
@@ -243,7 +246,7 @@ function Suggest({
                   <button
                     type="button"
                     className="mini"
-                    onClick={() => sendTo(tableId, { type: 'resolve', id: s.id })}
+                    onClick={() => setLost(!sendTo(tableId, { type: 'resolve', id: s.id }))}
                   >
                     Withdraw
                   </button>
@@ -261,17 +264,17 @@ function Suggest({
               className="btn gold"
               onClick={() => {
                 setDraft(draftOf(c))
-                setSent(false)
               }}
             >
               Suggest a change
             </button>
           </Button>
-          {sent && (
-            <span className="live-line" role="status">
-              Sent. It waits on their sheet until they apply it or turn it down.
-            </span>
-          )}
+          <span className="live-line" role="status">
+            {waiting.length > 0
+              ? 'It waits on their sheet until they apply it or turn it down.'
+              : last &&
+                `They ${last.applied ? 'took' : 'turned down'} your suggestion at ${new Date(last.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}.`}
+          </span>
         </div>
       ) : (
         <div className="suggest-form">
@@ -394,104 +397,11 @@ function Suggest({
           </div>
         </div>
       )}
+      {lost && (
+        <p className="live-error" role="alert">
+          Not connected to the campaign. Try again in a moment.
+        </p>
+      )}
     </section>
-  )
-}
-
-/* ------------------------------------------------------------- Player ---- */
-
-function SuggestionText({ s, c }: { s: Suggestion; c: Character | null }) {
-  const lines = linesOf(s, c)
-  return (
-    <span className="suggestion-text">
-      {lines.map(l => (
-        <b key={l}>{l}</b>
-      ))}
-      {s.note && <q>{s.note}</q>}
-    </span>
-  )
-}
-
-/**
- * The GM's suggestions for the player's own character. Applying one changes
- * the sheet in the Builder (which sends it on to the campaign); turning it
- * down only clears it.
- */
-export function Suggestions({
-  tableId,
-  waiting,
-  assigned
-}: {
-  tableId: string
-  waiting: Suggestion[]
-  /** The character the player brought, as the room has it. */
-  assigned: Character
-}) {
-  useCharacterSync()
-  const characters = useCharacters()
-  const mine = characters.find(x => x.id === assigned.id) ?? null
-  /** The marks the last applied suggestion changed, as they were before: Undo puts them back. */
-  const [back, setBack] = useState<{ id: string; play: Partial<Play> } | null>(null)
-  const [toast, setToast] = useState<Toast | null>(null)
-  const settle = (s: Suggestion, apply: boolean) => {
-    if (apply && mine && changesSheet(s)) {
-      const was = mine.play
-      const now = applySuggestion(mine, s).play
-      const keys = (Object.keys(now) as (keyof Play)[]).filter(k => now[k] !== was[k])
-      updateCharacter(mine.id, x => applySuggestion(x, s))
-      setBack({ id: mine.id, play: Object.fromEntries(keys.map(k => [k, was[k]])) })
-      setToast(t => ({
-        text: summarize(['Applied your GM’s suggestion', ...describeMarks(was, now)]),
-        n: (t?.n ?? 0) + 1
-      }))
-    }
-    sendTo(tableId, { type: 'resolve', id: s.id })
-  }
-  const undo = () => {
-    if (back) updateCharacter(back.id, x => ({ ...x, play: { ...x.play, ...back.play } }))
-    setBack(null)
-    setToast(null)
-  }
-  // The toast outlives the list: applying the last suggestion empties it.
-  const toastEl = <UndoToast toast={toast} onUndo={undo} onClose={() => setToast(null)} />
-  if (!waiting.length) return toastEl
-  return (
-    <>
-      <section className="suggest mine" aria-label="Suggestions from your GM">
-        <h2 className="pane-head">
-          Suggested by your GM<span className="stat-label">{waiting.length}</span>
-        </h2>
-        <ul className="suggestions">
-          {waiting.map(s => (
-            <li key={s.id} className="suggestion">
-              <SuggestionText s={s} c={mine ?? assigned} />
-              <span className="suggestion-acts">
-                <Button native size="sm" variant="primary">
-                  <button
-                    type="button"
-                    className="mini gold"
-                    disabled={changesSheet(s) && !mine}
-                    title={
-                      changesSheet(s) && !mine
-                        ? 'This character is on another device: apply it there'
-                        : undefined
-                    }
-                    onClick={() => settle(s, true)}
-                  >
-                    {changesSheet(s) ? 'Apply' : 'Done'}
-                  </button>
-                </Button>
-                <Button native size="sm">
-                  <button type="button" className="mini" onClick={() => settle(s, false)}>
-                    Turn down
-                  </button>
-                </Button>
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
-      {toastEl}
-    </>
   )
 }

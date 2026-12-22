@@ -81,6 +81,28 @@ export type Suggestion = {
   note?: string
 }
 
+export const ROLL_TONES = ['hope', 'fear', 'critical', 'damage'] as const
+export type RollTone = (typeof ROLL_TONES)[number]
+
+/** A roll a player made on their sheet, in the words the sheet shows it in. */
+export type RollSaid = {
+  /** The character who rolled. */
+  who: string
+  /** "Agility", "Longsword damage". */
+  label: string
+  /** "14 with Fear", "9 phy". */
+  result: string
+  detail: string
+  tone: RollTone
+  /** The Fear it gives the GM, who adds it with one press; 0 once they have. */
+  fear: number
+}
+export type TableRoll = RollSaid & { id: string; at: number }
+export const MAX_ROLLS = 30
+
+/** What a player did with a suggestion, for the GM to read. */
+export type Answer = { id: string; to: string; at: number; applied: boolean }
+
 /** The room as every socket sees it. */
 export type TableSnapshot = {
   type: 'table'
@@ -95,6 +117,10 @@ export type TableSnapshot = {
   seats: Seat[]
   /** Suggestions waiting: all of them for the GM, a player's own for a player. */
   suggestions: Suggestion[]
+  /** This session's rolls, newest first. Missing from a room not yet on this version. */
+  rolls?: TableRoll[]
+  /** For the GM: what players did with their last suggestions, newest first. */
+  answers?: Answer[]
   /**
    * How many sessions the GM has started here. A player's sheet that sees it
    * rise starts a new session itself (`builder/sessions.ts`).
@@ -106,7 +132,7 @@ export type TableSnapshot = {
 
 /**
  * What a socket may send. The GM sets the table and suggests changes; a player
- * sets only their own character and settles suggestions made to it.
+ * sets only their own character, settles suggestions made to it and shares rolls.
  */
 export type ClientMessage =
   | { type: 'name'; name: string }
@@ -115,7 +141,12 @@ export type ClientMessage =
   | { type: 'rules'; rules: Rules }
   | { type: 'character'; character: unknown | null }
   | ({ type: 'suggest' } & Omit<Suggestion, 'id' | 'at'>)
-  | { type: 'resolve'; id: string }
+  /** `applied`: whether the player took it; a GM who withdraws it says nothing. */
+  | { type: 'resolve'; id: string; applied?: boolean }
+  /** `id` is the browser's own, which it looks for in the next snapshot. */
+  | { type: 'roll'; id: string; roll: RollSaid }
+  /** The GM adds the Fear a player's roll gave them. */
+  | { type: 'took'; id: string }
   /** The GM starts a new session for the whole table. */
   | { type: 'session' }
 
@@ -150,6 +181,25 @@ function character(x: unknown): unknown | null | undefined {
   if (c.version !== 1 || typeof c.id !== 'string' || typeof c.play !== 'object') return undefined
   if (new TextEncoder().encode(JSON.stringify(x)).length > MAX_CHARACTER_BYTES) return undefined
   return x
+}
+
+function rollSaid(x: unknown): RollSaid | null {
+  if (x === null || typeof x !== 'object') return null
+  const r = x as Record<string, unknown>
+  const { who, label, result, detail, fear } = r
+  if (typeof who !== 'string' || typeof label !== 'string') return null
+  if (typeof result !== 'string' || typeof detail !== 'string') return null
+  const tone = ROLL_TONES.find(t => t === r.tone)
+  // A Tag Team Roll with Fear gives one for each of the two.
+  if (!tone || !int(fear, 0, 2)) return null
+  return {
+    who: who.slice(0, MAX_NAME),
+    label: label.slice(0, MAX_NAME),
+    result: result.slice(0, MAX_NAME),
+    detail: detail.slice(0, MAX_NOTE),
+    tone,
+    fear
+  }
 }
 
 /** A suggestion's parts, checked: null when it has none or a part is wrong. */
@@ -232,7 +282,20 @@ export function readClientMessage(raw: string | ArrayBuffer): ClientMessage | nu
     case 'suggest':
       return suggest(m)
     case 'resolve':
-      return typeof m.id === 'string' && m.id.length <= 80 ? { type: 'resolve', id: m.id } : null
+      return typeof m.id === 'string' && m.id.length <= 80
+        ? {
+            type: 'resolve',
+            id: m.id,
+            ...(typeof m.applied === 'boolean' ? { applied: m.applied } : {})
+          }
+        : null
+    case 'roll': {
+      const said = rollSaid(m.roll)
+      if (!said || typeof m.id !== 'string' || !m.id || m.id.length > 80) return null
+      return { type: 'roll', id: m.id, roll: said }
+    }
+    case 'took':
+      return typeof m.id === 'string' && m.id.length <= 80 ? { type: 'took', id: m.id } : null
     case 'session':
       return { type: 'session' }
     default:
