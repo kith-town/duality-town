@@ -1,10 +1,10 @@
 ---
+import Plate from '../components/Plate.astro'
 import Base from '../layouts/Base.astro'
 import { ref } from '../lib/srd'
 ---
 <Base title="Page not found" description="There is no page at this address." noindex>
-  <div class="not-found">
-    <h1>Page not found</h1>
+  <Plate title="Page not found">
     <p>
       There is no page at this address. It may have been mistyped, or the link that brought you here
       may be out of date.
@@ -23,7 +23,7 @@ import { ref } from '../lib/srd'
       <li><a href="/build/">Build</a></li>
       <li><a href="/campaigns/">Campaigns</a></li>
     </ul>
-  </div>
+  </Plate>
 </Base>
 
 <script>
@@ -86,9 +86,6 @@ import { ref } from '../lib/srd'
 </script>
 
 <style>
-  .not-found {
-    max-width: 38rem;
-  }
   ul {
     margin-block: 0.5rem;
     padding-left: 1.1rem;
@@ -99,8 +96,9 @@ import { ref } from '../lib/srd'
   .did-you-mean {
     margin-block: 1rem;
     padding: 0.6rem 0.9rem;
-    border-left: 3px solid var(--gold);
-    background: var(--paper-raised);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    background: var(--paper-sunk);
   }
   .did-you-mean p {
     margin: 0 0 0.25rem;

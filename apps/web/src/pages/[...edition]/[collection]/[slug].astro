@@ -5,7 +5,9 @@ import Citation from 'kithtown/ui/astro/citation'
 import StatBlock from 'kithtown/ui/astro/stat-block'
 import DomainCard from '../../../components/DomainCard.astro'
 import DomainChip from '../../../components/DomainChip.astro'
+import EntryBox from '../../../components/EntryBox.astro'
 import ErrataNote from '../../../components/ErrataNote.astro'
+import Facts from '../../../components/Facts.astro'
 import Features from '../../../components/Features.astro'
 import Md from '../../../components/Md.astro'
 import OfficialLink from '../../../components/OfficialLink.astro'
@@ -46,6 +48,10 @@ const weapon = is('weapons')
 const armor = is('armor')
 const loot = is('items') ?? is('consumables')
 const stat = is('adversaries') ?? is('environments')
+
+/** One box is the whole entry: its name and page head the box (`EntryBox`), not the page. */
+const boxed = !!(stat || weapon || armor || loot || beast)
+const levels = (tier: number) => TIER_LEVELS[tier]?.toLowerCase()
 
 const parentClass = sub ? bySlug('classes', sub.class) : undefined
 const subclasses = cls ? cls.subclasses.map(s => bySlug('subclasses', s)).filter(s => !!s) : []
@@ -131,8 +137,8 @@ const embed = isEmbeddable(collection)
 >
   {embed && <link slot="head" rel="alternate" type="application/json+oembed" href={new URL(embed.oembed, Astro.site).href} title={entity.name} />}
   <nav class="crumbs"><a href="/">Reference</a> / <a href={ref(collection)}>{section.title}</a></nav>
-  <h1>{entity.name}</h1>
-  <div class="source-row">
+  {!boxed && <h1>{entity.name}</h1>}
+  {!boxed && <div class="source-row">
     <Citation class="source" book={entity.source.book} page={entity.source.page} />
     {card && <OfficialLink file={OFFICIAL.cards} label="Printable cards" />}
     {(cls || sub) && <OfficialLink file={OFFICIAL.sheets} label="Character sheets" />}
@@ -145,8 +151,8 @@ const embed = isEmbeddable(collection)
         </label>
       </details>
     )}
-  </div>
-  <ErrataNote collection={collection} slug={slug} />
+  </div>}
+  {!boxed && <ErrataNote collection={collection} slug={slug} />}
 
   {cls && (
     <div class="detail class-detail">
@@ -213,7 +219,7 @@ const embed = isEmbeddable(collection)
     </div>
   )}
 
-  <div class:list={{ 'entity-layout': rail }}>
+  <div class:list={{ 'entity-layout': rail, 'card-page': card }}>
     <div class="entity-main">
   {sub && (
         <div class="detail">
@@ -238,12 +244,12 @@ const embed = isEmbeddable(collection)
       )}
     
       {beast && (
-        <div class="detail">
+        <div class="detail"><EntryBox name={beast.name} kind={`Tier ${beast.tier} beastform, ${levels(beast.tier)}`} source={beast.source}>
+          <ErrataNote collection={collection} slug={slug} />
           <p class="flavour">{beast.examples}</p>
           <StatBlock
             class="stats"
             stats={[
-              { label: 'Tier', value: beast.tier },
               ...(beast.traitBonus ? [{ label: cap(beast.traitBonus.trait), value: `+${beast.traitBonus.bonus}` }] : []),
               ...(beast.evasionBonus !== undefined ? [{ label: 'Evasion', value: `+${beast.evasionBonus}` }] : []),
             ]}
@@ -251,7 +257,7 @@ const embed = isEmbeddable(collection)
           {beast.attack && <p><strong>Attack:</strong> {beast.attack.range}, {cap(beast.attack.trait)}, {beast.attack.damage} {beast.attack.damageType}</p>}
           {beast.advantages && <p><strong>Gain advantage on:</strong> {beast.advantages.join(', ')}</p>}
           <Features features={beast.features} />
-        </div>
+        </EntryBox></div>
       )}
     
       {heritage && (
@@ -272,44 +278,47 @@ const embed = isEmbeddable(collection)
     
       {weapon && (
         <div class="detail">
-          <StatBlock
-            class="stats"
-            stats={[
-              { label: 'Tier', value: weapon.tier },
-              { label: 'Slot', value: cap(weapon.slot) },
+          <EntryBox name={weapon.name} kind={`Tier ${weapon.tier} ${weapon.slot} weapon, ${levels(weapon.tier)}${weapon.wheelchair ? `. Combat wheelchair, ${weapon.wheelchair} frame` : ''}`} source={weapon.source}>
+            <ErrataNote collection={collection} slug={slug} />
+            <Facts facts={[
+              { label: `${cap(weapon.damage.type)} damage`, value: weapon.damage.dice },
               { label: 'Trait', value: cap(weapon.trait) },
               { label: 'Range', value: weapon.range },
-              { label: 'Damage', value: `${weapon.damage.dice} ${weapon.damage.type}` },
               { label: 'Burden', value: weapon.burden },
-            ]}
-          />
-          <p class="tier-note">Tier {weapon.tier}: {TIER_LEVELS[weapon.tier]}{weapon.wheelchair && ` · Combat wheelchair, ${weapon.wheelchair} frame`}</p>
-          {weapon.feature && <Features features={[weapon.feature]} />}
+            ]} />
+            {weapon.feature && <Features features={[weapon.feature]} />}
+          </EntryBox>
         </div>
       )}
-    
+
       {armor && (
         <div class="detail">
-          <StatBlock
-            class="stats"
-            stats={[
-              { label: 'Tier', value: armor.tier },
-              { label: 'Thresholds', value: `${armor.thresholds.major} / ${armor.thresholds.severe}` },
+          <EntryBox name={armor.name} kind={`Tier ${armor.tier} armor, ${levels(armor.tier)}`} source={armor.source}>
+            <ErrataNote collection={collection} slug={slug} />
+            <Facts facts={[
               { label: 'Base score', value: armor.baseScore },
-            ]}
-          />
-          {armor.feature && <Features features={[armor.feature]} />}
+              { label: 'Major threshold', value: armor.thresholds.major },
+              { label: 'Severe threshold', value: armor.thresholds.severe },
+            ]} />
+            {armor.feature && <Features features={[armor.feature]} />}
+          </EntryBox>
         </div>
       )}
-    
+
       {loot && (
         <div class="detail">
-          <p class="tier-note">Roll {loot.roll} on the {loot.coreSet ? 'Core Set' : 'additional'} {section.title.toLowerCase()} table</p>
-          <Md text={loot.text} />
+          <EntryBox name={loot.name} kind={`Roll ${loot.roll} on the ${loot.coreSet ? 'Core Set' : 'additional'} ${lower} table`} source={loot.source}>
+            <ErrataNote collection={collection} slug={slug} />
+            <Md text={loot.text} />
+          </EntryBox>
         </div>
       )}
-    
-      {stat && <div class="detail"><AdversaryBlock entity={stat} /></div>}
+
+      {stat && (
+        <div class="detail">
+          <AdversaryBlock entity={stat}><ErrataNote collection={collection} slug={slug} /></AdversaryBlock>
+        </div>
+      )}
     </div>
     {rail && (
       <aside class="entity-rail" aria-label="Related">

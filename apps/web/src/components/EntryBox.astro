@@ -1,0 +1,27 @@
+---
+/**
+ * An entry with one box to itself (a stat block, a weapon, armor, loot, a beastform): its name,
+ * what kind of thing it is and its page in the book head the box, so the page's title and its
+ * first fact are read together.
+ */
+import Citation from 'kithtown/ui/astro/citation'
+
+interface Props {
+  name: string
+  /** What it is, in one line: "Tier 1 primary weapon, level 1". */
+  kind: string
+  source: { book: string; page: number }
+  class?: string
+}
+const { name, kind, source, class: className } = Astro.props
+---
+<article class:list={['box entry', className]}>
+  <header class="entry-head">
+    <div>
+      <h1>{name}</h1>
+      <p>{kind}</p>
+    </div>
+    <Citation class="source" book={source.book} page={source.page} />
+  </header>
+  <div class="entry-body"><slot /></div>
+</article>

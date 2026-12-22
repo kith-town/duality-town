@@ -30,10 +30,10 @@ const about = await loadAbout()
     </div>
   </header>
 
-  <div class="about">
+  <div class="about reading">
     <section class="box">
       <h2 class="box-label">What is this?</h2>
-      <div class="box-body">
+      <div class="box-body intro">
         <p>
           Duality.town is an unofficial, community-built, Daggerheart™ Compatible System Reference
           Document site. It provides a searchable, browsable reference for the Public Game Content in the
@@ -154,8 +154,23 @@ const about = await loadAbout()
   .about .box + .box {
     margin-top: 0;
   }
+  .box-body {
+    padding-block: 0.85rem;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  /* The full width would run past an easy line to read: two columns instead. */
+  @media (min-width: 60rem) {
+    .intro {
+      columns: 2;
+      column-gap: 2.5rem;
+    }
+    .intro p {
+      break-inside: avoid;
+    }
+  }
   .box-body p {
-    margin: 0 0 0.6rem;
+    margin: 0 0 0.75rem;
   }
   .box-body p:last-child {
     margin-bottom: 0;

@@ -2,6 +2,7 @@
 import type { Entity } from 'daggerheart-reference'
 import StatBlock from 'kithtown/ui/astro/stat-block'
 import { TIER_LEVELS } from '../lib/collections'
+import EntryBox from './EntryBox.astro'
 import Features from './Features.astro'
 
 interface Props {
@@ -10,13 +11,12 @@ interface Props {
 const { entity } = Astro.props
 const adv = 'motives' in entity ? entity : undefined
 const env = 'impulses' in entity ? entity : undefined
+/** "Tier 1 horde (3/HP) adversary, level 1" */
+const kind = `Tier ${entity.tier} ${entity.type.toLowerCase()}${adv?.hordeHp ? ` (${adv.hordeHp}/HP)` : ''} ${adv ? 'adversary' : 'environment'}, ${TIER_LEVELS[entity.tier]?.toLowerCase()}`
 const th = (n: number | null) => (n === null ? '—' : String(n))
 ---
-<article class="box statblock">
-  <div class="box-label">
-    Tier {entity.tier} {entity.type}{adv?.hordeHp ? ` (${adv.hordeHp}/HP)` : ''} · {TIER_LEVELS[entity.tier]}
-  </div>
-  <div class="statblock-body">
+<EntryBox name={entity.name} kind={kind} source={entity.source} class="statblock">
+    <slot />
     <p class="flavour">{entity.description}</p>
     {adv && <p><strong>Motives & Tactics:</strong> {adv.motives}</p>}
     {env && <p><strong>Impulses:</strong> {env.impulses}</p>}
@@ -44,5 +44,4 @@ const th = (n: number | null) => (n === null ? '—' : String(n))
     <h3 class="sub">Features</h3>
     <Features features={entity.features} />
     <p class="compat-mark">Daggerheart™ Compatible. Terms at Daggerheart.com.</p>
-  </div>
-</article>
+</EntryBox>

@@ -22,7 +22,7 @@ const days = readChangelog(process.cwd(), {
     </p>
   </header>
 
-  <section class="box">
+  <section class="box reading">
     <h2 class="box-label">Changes</h2>
     {days.length === 0 ? (
       <p class="box-body empty">Nothing to show yet.</p>
@@ -53,7 +53,7 @@ const days = readChangelog(process.cwd(), {
   .box-label {
     margin: 0;
   }
-  .rows {
+  ul.rows {
     list-style: none;
     margin: 0;
     padding: 0;
