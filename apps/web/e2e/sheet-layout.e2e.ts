@@ -51,14 +51,20 @@ test('a wide screen shows every column of the Sheet page side by side', async ({
   await openSheet(page)
   const state = await box(page, '.scol-state')
   const cards = await box(page, '.scol-cards')
-  const gear = await box(page, '.scol-gear')
+  const [left, right] = await Promise.all([
+    box(page, '.stacks > :nth-child(1)'),
+    box(page, '.stacks > :nth-child(2)')
+  ])
+  const gear = await box(page, '#pane-gear')
   expect(state.x + state.width).toBeLessThanOrEqual(cards.x)
-  expect(cards.x + cards.width).toBeLessThanOrEqual(gear.x)
+  expect(left.x + left.width).toBeLessThanOrEqual(right.x)
+  // The gear has the room under the second stack of cards.
+  expect(gear.x).toBe(right.x)
   // No sub-tabs: features, loadout and vault are all on the page.
   await expect(page.getByRole('tab')).toHaveCount(0)
   await expect(page.locator('#pane-features')).toBeVisible()
-  await expect(page.locator('#deck-loadout')).toBeVisible()
-  await expect(page.locator('#deck-vault')).toBeVisible()
+  await expect(page.locator('[data-deck="loadout"]').first()).toBeVisible()
+  await expect(page.locator('[data-deck="vault"]')).toBeVisible()
   await expect(
     page.locator('.scol-state').getByRole('heading', { name: /Class Feature/ })
   ).toBeVisible()
@@ -72,26 +78,32 @@ test('a wide screen shows every column of the Sheet page side by side', async ({
   const pages = await box(page, '.sheet-tabs')
   expect(pages.y).toBeGreaterThanOrEqual(top.y + top.height)
 
-  // Folding a domain card leaves the left column's last card where it was.
+  // Folding a domain card leaves the left column's last card, and the other stack, alone.
   const last = '.scol-state .pcard >> nth=-1'
   const before = await settledBox(page, last)
-  await page.locator('#deck-loadout .pcard-fold').first().click()
+  const beside = await box(page, '.stacks > :nth-child(2) .pcard >> nth=0')
+  await page.locator('[data-deck="loadout"] .pcard-fold').first().click()
   expect(await box(page, last)).toEqual(before)
+  expect(await box(page, '.stacks > :nth-child(2) .pcard >> nth=0')).toEqual(beside)
 })
 
 const seated = { class: 'warrior', primary: 'longsword', armor: 'unarmored', name: 'Bram' }
 
-test('the gear stays beside the cards when the side panel shows', async ({ page, isMobile }) => {
+test('the gear stays in view of the cards when the side panel shows', async ({
+  page,
+  isMobile
+}) => {
   test.skip(isMobile, 'columns side by side need a wide screen')
   // A scar brings up the panel at the right.
   await openSaved(page, { ...seated, play: { scars: ['Grey River'] } })
   await expect(page.locator('.sheet-rail')).toBeVisible()
   const state = await box(page, '.scol-state')
   const cards = await box(page, '.scol-cards')
-  const gear = await box(page, '.scol-gear')
-  expect(gear.y).toBe(state.y)
-  expect(gear.x).toBeGreaterThan(cards.x)
-  expect(cards.x).toBeGreaterThan(state.x)
+  const gear = await box(page, '#pane-gear')
+  const rail = await box(page, '.sheet-rail')
+  expect(cards.y).toBe(state.y)
+  expect(gear.x).toBeGreaterThan(state.x)
+  expect(gear.x + gear.width).toBeLessThanOrEqual(rail.x)
 })
 
 test('the weapons sit in the top, above the pages, on any screen', async ({ page, isMobile }) => {
@@ -128,13 +140,13 @@ test('Story and Log are pages of their own, under the top that stays', async ({ 
   await pages.getByRole('link', { name: 'Story' }).click()
   await expect(page).toHaveURL(/\/build\/c\/[^/]+\/story\/$/)
   await expect(page.getByRole('textbox', { name: 'Notes' })).toBeVisible()
-  await expect(page.locator('#deck-loadout')).toBeHidden()
+  await expect(page.locator('[data-deck="loadout"]').first()).toBeHidden()
   await expect(page.locator('.top-groups .hope-sec')).toBeVisible()
   await pages.getByRole('link', { name: 'Log' }).click()
   await expect(page).toHaveURL(/\/build\/c\/[^/]+\/log\/$/)
   await expect(page.getByRole('heading', { name: 'Level-ups' })).toBeVisible()
   await pages.getByRole('link', { name: 'Sheet' }).click()
-  await expect(page.locator('#deck-loadout')).toBeVisible()
+  await expect(page.locator('[data-deck="loadout"]').first()).toBeVisible()
 })
 
 test('every roll button says Roll and its tooltip names the dice', async ({ page }) => {

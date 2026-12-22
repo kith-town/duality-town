@@ -117,7 +117,7 @@ export function CarriedWeapons({ desk: { c, d, play, short, open } }: { desk: De
                 <Button native size="sm">
                   <button
                     type="button"
-                    className="mini"
+                    className="mini pcard-roll"
                     aria-label={`Equip ${name}…`}
                     onClick={() => open(key)}
                   >

@@ -264,9 +264,6 @@ dialog.share .rest-sub:not(:first-child) {
   st-sheet-columns.sheet-body::part(columns) {
     display: block;
   }
-  st-sheet-columns.sheet-body {
-    container-type: normal;
-  }
   st-sheet-columns.sheet-body::part(columns),
   .sheet .sheet-page,
   .sheet .sheet-rail {
@@ -410,10 +407,10 @@ dialog.share .rest-sub:not(:first-child) {
     background: repeating-linear-gradient(transparent 0 1.5rem, #9a90a8 1.5rem 1.6rem);
     print-color-adjust: exact;
   }
-  .print-blank .sheet .inv {
+  .print-blank .sheet .inv:not(.potions) {
     --lines: 5;
   }
-  .print-blank .sheet .inv::after {
+  .print-blank .sheet .inv:not(.potions)::after {
     grid-column: 1 / -1;
     column-span: all;
   }

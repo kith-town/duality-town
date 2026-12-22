@@ -62,6 +62,33 @@ export const contextOf = (d: Derived): CounterContext => ({
   sage: [...d.loadout, ...d.vault].filter(k => k.domain === 'sage').length
 })
 
+/** The numbers of the sheet a feature can add to, as the sheet names them. */
+const COUNTED = [
+  ['evasion', 'Evasion'],
+  ['armorScore', 'Armor Score'],
+  ['major', 'Major'],
+  ['severe', 'Severe'],
+  ['hp', 'Hit Points'],
+  ['stress', 'Stress']
+] as const
+
+/** Each feature the sheet's numbers hold already, and where: "Evasion", "Major and Severe". */
+export function countedIn(d: Derived): Map<string, string> {
+  // By a map: a bonus's label can be the player's own words.
+  const at = new Map<string, string[]>()
+  for (const [key, name] of COUNTED)
+    for (const p of d[key]?.parts ?? []) at.set(p.label, [...(at.get(p.label) ?? []), name])
+  return new Map(
+    [...at].map(([feature, names]) => [feature, names.join(', ').replace(/, ([^,]+)$/, ' and $1')])
+  )
+}
+
+/** A feature that is a bonus and nothing else: nothing to read at the table once it is counted. */
+export const addsOnly = (text: string): boolean =>
+  /^(?:You’ve [^.]*\. )?(?:You g|G)ain (?:a|an) (?:permanent |additional )?[^.]*(?:bonus|slot)[^.]*\.$/.test(
+    text.trim()
+  )
+
 /** The most tokens the text says the card holds, from "equal to your …" or "Place N tokens". */
 function tokenMax(text: string, x: CounterContext): number | null {
   const placed = text.match(/place (\d+) tokens/i)

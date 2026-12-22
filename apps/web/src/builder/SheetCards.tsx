@@ -1,8 +1,9 @@
 /** The cards the sheet deals: a section's box, a class's or ancestry's abilities, and the counters on them. */
 import { Button } from 'kithtown/ui/react/button'
 import type { ReactNode } from 'react'
-import { abilities, type Counter, type CounterContext, counterFor } from './abilities'
+import { abilities, addsOnly, type Counter, type CounterContext, counterFor } from './abilities'
 import { type Character, type Derived, VITALITY, type VitalityGain } from './character'
+import { FoldButton } from './Fold'
 import { Md, PlayCard, Track } from './marks'
 import { Uses } from './Rest'
 import { usesOf } from './rests'
@@ -51,19 +52,12 @@ export function ECard({
     >
       <div className="box-label">
         {k && fold ? (
-          <Button native>
-            <button
-              type="button"
-              className="strip-fold"
-              aria-expanded={!shut}
-              onClick={() => fold(k)}
-            >
-              <span className="caret" aria-hidden="true">
-                {shut ? '▸' : '▾'}
-              </span>
-              {type}
-            </button>
-          </Button>
+          <FoldButton className="strip-fold" shut={shut} onClick={() => fold(k)}>
+            <span className="caret" aria-hidden="true">
+              {shut ? '▸' : '▾'}
+            </span>
+            {type}
+          </FoldButton>
         ) : (
           <span>{type}</span>
         )}
@@ -144,7 +138,10 @@ export function Abilities({
   setCounter,
   uses,
   folded,
-  fold
+  fold,
+  short,
+  open,
+  counted
 }: {
   list: { name: string; text: string }[]
   /** Who the abilities belong to, as uses are keyed: "class", "subclass:Foundation". */
@@ -158,6 +155,10 @@ export function Abilities({
   uses: { used: string[]; toggle: (key: string) => void }
   folded: (key: string) => boolean
   fold: (key: string) => void
+  /** An ability that is only a number the sheet has counted already starts short. */
+  short: (key: string) => boolean
+  open: (key: string) => void
+  counted: Map<string, string>
 }) {
   return (
     <>
@@ -166,14 +167,18 @@ export function Abilities({
         const counter = counterFor(a, x)
         const more = extra?.(a)
         const tracks = !!counter || usesOf(key, a.text).length > 0 || !!more
+        const where = tracks || !addsOnly(a.text) ? undefined : counted.get(a.name)
+        const face = look(a, i)
+        const shut = where ? short(`ab:${key}`) : folded(`ab:${key}`)
         return (
           <PlayCard
             key={key}
             className="ability"
-            {...look(a, i)}
+            {...face}
+            type={where && shut ? `Counted in ${where}` : face.type}
             name={a.name}
-            shut={folded(`ab:${key}`)}
-            fold={() => fold(`ab:${key}`)}
+            shut={shut}
+            fold={() => (where ? open : fold)(`ab:${key}`)}
             foot={
               tracks ? (
                 <>

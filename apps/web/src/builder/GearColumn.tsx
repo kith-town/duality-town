@@ -1,49 +1,58 @@
 /** The active weapons, for the sheet's top, and the gear column: armor, the companion and the inventory. */
+import { type ReactNode, useState } from 'react'
 import { BeastSlot } from './Beast'
 import { CarriedWeapons, PutAway } from './Carried'
 import { CompanionCard } from './Companion'
 import type { Desk } from './desk'
-import { ArmorSlot, Inventory, WeaponSlot } from './Gear'
+import { ArmorSlot, WeaponSlot } from './Gear'
 import { handsFull } from './hands'
+import { Inventory } from './Inventory'
 import { Calc } from './marks'
 import { href } from './store'
 
-export function GearColumn({ desk }: { desk: Desk }) {
-  const { c, d, readOnly, play, roll, deal, short, open } = desk
-  const { uses, folded, fold } = deal
+export function GearColumn({ desk, children }: { desk: Desk; children: ReactNode }) {
   return (
     <div className="scol scol-gear">
-      <fieldset className="ro-lock" disabled={readOnly}>
-        <section
-          className="scol pane"
-          id="pane-gear"
-          data-pane="gear"
-          aria-label="Armor and inventory"
-        >
-          <div className="slots">
-            <ArmorSlot
-              d={d}
-              shut={short('armor')}
-              fold={() => open('armor')}
-              change={href.build(c.id, 'armor')}
-            />
-            <CarriedWeapons desk={desk} />
-          </div>
-          {d.hasCompanion && (
-            <CompanionCard
-              c={c}
-              d={d}
-              play={play}
-              roll={roll}
-              uses={uses}
-              shut={folded('companion')}
-              fold={() => fold('companion')}
-            />
-          )}
-          <Inventory c={c} d={d} play={play} />
-        </section>
+      <fieldset className="ro-lock" disabled={desk.readOnly}>
+        {children}
       </fieldset>
     </div>
+  )
+}
+
+/** In the order a fight asks for it: potions, carried weapons, the companion; then the rest. */
+export function GearPane({ desk }: { desk: Desk }) {
+  const { c, d, play, roll, deal, short, open } = desk
+  const { uses, folded, fold } = deal
+  const [editing, setEditing] = useState<number | null>(null)
+  const bag = { desk, editing, setEditing }
+  return (
+    <section className="scol pane" id="pane-gear" data-pane="gear" aria-label="Gear">
+      <Inventory {...bag} potions />
+      <div className="slots">
+        <CarriedWeapons desk={desk} />
+      </div>
+      {d.hasCompanion && (
+        <CompanionCard
+          c={c}
+          d={d}
+          play={play}
+          roll={roll}
+          uses={uses}
+          shut={folded('companion')}
+          fold={() => fold('companion')}
+        />
+      )}
+      <div className="slots">
+        <ArmorSlot
+          d={d}
+          shut={short('armor')}
+          fold={() => open('armor')}
+          change={href.build(c.id, 'armor')}
+        />
+      </div>
+      <Inventory {...bag} />
+    </section>
   )
 }
 
