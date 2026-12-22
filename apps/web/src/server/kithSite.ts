@@ -36,10 +36,10 @@ import {
 import { accountForPerson, accountIdOfPerson, refreshProfile } from 'kithtown/worker/auth'
 import { newCampaign, uid } from '../campaigns/campaign'
 import { SITE_ORIGIN } from '../lib/site'
-import { MAX_NAME } from '../table/protocol'
 import { HAND_OFF } from './auth'
 import { MAX_CAMPAIGNS } from './campaigns'
 import type { Sql } from './db'
+import { kept } from './kithName'
 import { keepSeatAnswer, tableFor } from './kithTable'
 import { MAX_SEATS, MAX_TABLES, randomToken, type TableRooms, tableId, wake } from './tables'
 
@@ -198,7 +198,7 @@ export async function provision(
       throw new ProvisionRefusal(`An account runs ${MAX_TABLES} campaigns with players at most`)
     const campaignId = uid()
     const table = tableId()
-    const name = input.campaignName.trim().slice(0, MAX_NAME)
+    const name = kept(input.campaignName)
     // The campaign first, so a table made here always has one; a found table's is never written.
     await sql.run(
       `insert into campaigns (account_id, id, body, updated_at, deleted_at) values (?, ?, ?, ?, null)`,

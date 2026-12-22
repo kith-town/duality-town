@@ -67,6 +67,11 @@ export class TableRoom extends DurableObject implements TableRoomApi {
     this.broadcast()
   }
 
+  /** Kith.town's new name for the campaign (`../kithName.ts`). */
+  rename(name: string): void {
+    if (this.logic.rename(name)) this.broadcast()
+  }
+
   assign(accountId: string, character: unknown): void {
     if (this.logic.assign(accountId, character)) this.broadcast()
   }

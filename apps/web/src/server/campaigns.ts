@@ -19,6 +19,7 @@ import { savedOn } from '../lib/savedOn'
 import { type Identity, json, sameOrigin } from './auth/index'
 import type { Sql } from './db'
 import { tellKithGone } from './kithAway'
+import { tellNames } from './kithName'
 import { saveOn } from './saveOn'
 import { closeCampaignTable, type TableRooms } from './tables'
 
@@ -58,9 +59,24 @@ export async function handleCampaigns(
   if (isForAnother(request, me.accountId))
     return json({ errorMessage: 'Another account is signed in' }, 409)
 
-  if (id === '') return method === 'GET' ? list(sql, me.accountId) : null
+  // A name typed here that Kith.town has not taken yet, after the answer (`./kithName.ts`).
+  const named = async (campaignId?: string) => {
+    const telling = tellNames(kith, sql, me, campaignId)
+    if (waitUntil) waitUntil(telling)
+    else await telling
+  }
+  if (id === '') {
+    if (method !== 'GET') return null
+    const answer = await list(sql, me.accountId)
+    await named()
+    return answer
+  }
   if (!ID.test(id)) return json({ errorMessage: 'No such campaign' }, 404)
-  if (method === 'PUT') return save(request, sql, me.accountId, id)
+  if (method === 'PUT') {
+    const answer = await save(request, sql, me.accountId, id)
+    if (answer.ok) await named(id)
+    return answer
+  }
   if (method === 'DELETE') {
     // Before the campaign is marked gone, which a device takes as done and never sends again.
     const kithCampaign = await closeCampaignTable(sql, rooms, me.accountId, id)

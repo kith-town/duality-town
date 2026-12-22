@@ -69,6 +69,13 @@ its own seats.
   how to bring it back. Nothing is written over or erased: characters stay their players', in the Builder.
 - **Deleted here.** Deleting a campaign tells Kith (`siteCampaignGone`), which drops its own if it
   never met, or asks its GM there whether to conclude it. A miss (tried twice) leaves it on Kith.
+- **The name is Kith's.** Kith.town holds what is the campaign's, this site what is the game's
+  (Jrvs, Dec 22), so the name players here see (`live_tables.name`: invites, previews, lists) is a
+  copy. The GM still names a campaign here, in their own saved copy, online or not; after each save
+  the Worker asks Kith first (`siteCampaignChanged`, `src/server/kithName.ts`) and the live table's
+  row follows once Kith has taken it. Kith away or refusing leaves the row as it was, the new name
+  waiting (`name_pending`, `migrations/0017_name_pending.sql`), and it is asked again at the next save or the next time the GM's campaigns are read. Renamed on Kith, it calls
+  `KithSite.renamed` until it is answered: the GM's saved campaign, the open room and the row all take it.
 - **Kith is optional.** The seats, invites, Fear, countdowns and characters stay this site's.
   Kith keeps only its own schedule and answers, and writes a live table only to seat a player (below).
   Unbound, unreachable or answering nothing, Kith's panel is left out and the table plays on as

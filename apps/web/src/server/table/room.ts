@@ -80,6 +80,7 @@ export type TableRoomApi = {
   liftStop(accountId: string, at: number): boolean
   close(): Promise<void>
   sendAway(): void
+  rename(name: string): void
 }
 
 /** How long Kith.town takes one person's presses for the same one (two minutes), and a little over. */
@@ -178,11 +179,20 @@ export class TableLogic {
     fear: number
     countdowns: Countdown[]
   }): void {
+    // Open already, it has had every rename since; what opens it may be older.
+    const named = this.isOpen() && this.get('name')
     this.set('id', init.id)
     this.set('gm', init.gm)
-    this.set('name', init.name)
+    if (!named) this.set('name', init.name)
     this.set('fear', init.fear)
     this.set('countdowns', init.countdowns)
+  }
+
+  /** Kith.town's new name for the campaign; whether an open table's changed (a space the GM is typing is no change). */
+  rename(name: string): boolean {
+    if (!this.isOpen() || this.get('name')?.trim() === name) return false
+    this.set('name', name)
+    return true
   }
 
   /** A player joins (or joins again, with their name as Discord has it now). */

@@ -90,6 +90,7 @@ function world(kith?: KithBinding) {
       logic(id).wipe()
     },
     sendAway: async () => {},
+    rename: async name => void logic(id).rename(name),
     fetch: async r => new Response(r.headers.get(MEMBER_HEADER), { status: 200 })
   })
   const call = async (who: Identity | null, method: string, path = '', body?: unknown) => {
@@ -403,6 +404,25 @@ describe('a table room', () => {
     expect(fear()).toBe(start + 1)
     room.addFear(40)
     expect(fear()).toBe(12)
+  })
+
+  it('takes Kith.town’s new name while it is open', () => {
+    const room = opened()
+    expect(room.rename('Iron Coast')).toBe(true)
+    expect(room.rename('Iron Coast')).toBe(false)
+    expect(room.snapshot('gm', new Set())?.name).toBe('Iron Coast')
+    room.apply('gm', { type: 'name', name: 'Iron Coast ' })
+    expect(room.rename('Iron Coast')).toBe(false)
+    // Opened again from a page or a row that still has the old one.
+    room.open({
+      id: 't',
+      gm: { accountId: 'gm', name: 'Morgan' },
+      name: 'Old',
+      fear: 0,
+      countdowns: []
+    })
+    expect(room.snapshot('gm', new Set())?.name.trim()).toBe('Iron Coast')
+    expect(new TableLogic(roomSql()).rename('Nobody’s')).toBe(false)
   })
 
   it('lets the GM set the name, Fear and countdowns, and nobody else', () => {

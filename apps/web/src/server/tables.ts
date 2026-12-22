@@ -27,11 +27,12 @@
 import type { RelayBinding } from 'kithtown/bot/relay'
 import type { KithBinding } from 'kithtown/client'
 import { toRoom } from 'kithtown/kith/worker/rooms'
-import { MAX_NAME, readClientMessage } from '../table/protocol'
+import { readClientMessage } from '../table/protocol'
 import { type Identity, json, sameOrigin } from './auth/index'
 import type { Sql } from './db'
 import { handleKith, seatOnKith, setUpOnKith } from './kith'
 import { isAway, notAway, tellKithGone } from './kithAway'
+import { kept, tellNames } from './kithName'
 import { handleStop } from './stop'
 import type { TableRoomApi } from './table/room'
 
@@ -71,6 +72,8 @@ type Row = {
   gm_name: string
   kith_campaign_id: string | null
   kith_asked_id: string | null
+  /** The GM's new name for it, until Kith.town takes it (`./kithName.ts`). */
+  name_pending: string | null
 }
 
 const ID = /^[a-z0-9]{8,40}$/
@@ -318,7 +321,8 @@ async function open(
   const campaignId = b?.campaignId
   if (typeof campaignId !== 'string' || !CAMPAIGN_ID.test(campaignId))
     return json({ errorMessage: 'Not a campaign' }, 400)
-  const name = typeof b?.name === 'string' ? b.name.slice(0, MAX_NAME) : ''
+  // A new table's; one opened again keeps its own, which only a saved rename changes.
+  const name = typeof b?.name === 'string' ? kept(b.name) : ''
   // The table starts from the GM's own Fear and countdowns, checked as a socket's would be.
   const fear = readClientMessage(JSON.stringify({ type: 'fear', fear: b?.fear }))
   const countdowns = readClientMessage(
@@ -352,11 +356,16 @@ async function open(
       name,
       gm_name: nameOf(me),
       kith_campaign_id: null,
-      kith_asked_id: null
+      kith_asked_id: null,
+      name_pending: null
     }
-    await sql.run(
+    // The saved campaign's name, over the page's, which may be an old copy.
+    const made = await sql.first<{ name: string }>(
       `insert into live_tables (id, owner_id, campaign_id, invite, name, gm_name, created_at)
-       values (?, ?, ?, ?, ?, ?, ?)`,
+       values (?1, ?2, ?3, ?4, coalesce((select nullif(substr(trim(json_extract(body, '$.name')), 1, 80), '')
+           from campaigns where account_id = ?2 and id = ?3 and deleted_at is null and json_valid(body)
+         ), ?5), ?6, ?7)
+       returning name`,
       row.id,
       row.owner_id,
       row.campaign_id,
@@ -365,24 +374,26 @@ async function open(
       row.gm_name,
       now
     )
+    row = { ...row, name: made?.name ?? name }
   } else {
-    row = { ...row, name, gm_name: nameOf(me) }
-    await sql.run(
-      'update live_tables set name = ?, gm_name = ? where id = ?',
-      name,
-      row.gm_name,
-      row.id
-    )
+    row = { ...row, gm_name: nameOf(me) }
+    await sql.run('update live_tables set gm_name = ? where id = ?', row.gm_name, row.id)
   }
   await rooms(row.id).open({
     id: row.id,
     gm: { accountId: me.accountId, name: row.gm_name },
-    name,
+    // Never the page's own, which may be an old one; the GM's screen follows it from here.
+    name: row.name_pending ?? (row.name || name),
     fear: fear.fear,
     countdowns: countdowns.countdowns
   })
   // Not on Kith.town yet: its side is asked for on its own, after the answer (`setUpOnKith`).
-  if (row.kith_campaign_id === null) await after(setUpOnKith(sql, kith, me, row), waitUntil)
+  const { id, kith_campaign_id: linked } = row
+  const told = tellNames(kith, sql, me, campaignId)
+  await after(
+    linked === null ? told.then(() => setUpOnKith(sql, kith, me, { id })) : told,
+    waitUntil
+  )
   return json(info(row, me.accountId))
 }
 
