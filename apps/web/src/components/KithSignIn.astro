@@ -10,6 +10,7 @@
  */
 import 'kithtown/kith/ui/sign-in.css'
 import { AUTH_PATHS, KITH, SIGN_IN_PAGES } from '../lib/auth/paths'
+import Plate from './Plate.astro'
 
 type Props = { view: 'sign-in' | 'sign-up' | 'reset' }
 const { view } = Astro.props
@@ -25,7 +26,7 @@ const paths = JSON.stringify({
 })
 ---
 
-<div class="kith-sign-in">
+<Plate width="28rem">
   <st-sign-in
     data-kith-sign-in
     data-paths={paths}
@@ -36,7 +37,7 @@ const paths = JSON.stringify({
     sign-in-href={SIGN_IN_PAGES.signIn}
     sign-up-href={SIGN_IN_PAGES.signUp}
   ></st-sign-in>
-</div>
+</Plate>
 
 <script>
   import 'kithtown/kith/ui/sign-in'
@@ -56,11 +57,3 @@ const paths = JSON.stringify({
     }
   }
 </script>
-
-<style>
-  .kith-sign-in {
-    max-width: 28rem;
-    margin-inline: auto;
-    padding-block: 2.5rem;
-  }
-</style>

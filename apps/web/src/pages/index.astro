@@ -1,14 +1,13 @@
 ---
 import DomainChip from '../components/DomainChip.astro'
+import Mark from '../components/Mark.astro'
 import Base from '../layouts/Base.astro'
 import { DOMAIN_SLUGS, GROUPS } from '../lib/collections'
+import { anchor } from '../lib/md'
 import { all, ref } from '../lib/srd'
 
 const rules = all('rules')
-const chapters = [...new Set(rules.map(r => r.chapter))].map(c => ({
-  chapter: c,
-  first: rules.find(r => r.chapter === c)
-}))
+const chapters = [...new Set(rules.map(r => r.chapter))]
 /* Four columns of boxes; Equipment and Running the game share one, so the
    columns come out near the same height and end on one line. */
 const group = (title: string) => GROUPS.filter(g => g.title === title)
@@ -19,13 +18,20 @@ const columns = [
 ]
 ---
 <Base title="SRD and Character Manager">
-  <section class="hero">
+  <section class="hero" slot="band">
+    <div class="hero-text">
     <h1>Rules reference and character builder</h1>
     <p class="lede">
       A searchable, linkable reference for the Daggerheart™ Compatible System Reference Document 2.0:
       every rule, card and stat block, with a <a href="/build/">character builder</a>{' and '}
       <a href="/campaigns/">campaign tools</a> built on it.
     </p>
+    <p class="newcomer">
+      New to Daggerheart? It’s a fantasy tabletop roleplaying game.{' '}
+      <a href={ref('rules', 'the-basics')}>Read the basics</a>, then <a href="/build/">make a character</a>.
+    </p>
+    </div>
+    <div class="hero-mark"><Mark size={104} /></div>
   </section>
 
   <div class="groups">
@@ -53,12 +59,10 @@ const columns = [
       </div>
     ))}
     <div class="col">
-      <section class="box hope">
+      <section class="box">
         <div class="box-label">Rules</div>
         <ul class="box-body sections">
-          {chapters.map(({ chapter, first }) => (
-            <li><a href={first ? ref('rules', first.slug) : ref('rules')}>{chapter}</a></li>
-          ))}
+          {chapters.map((chapter) => <li><a href={`${ref('rules')}#${anchor(chapter)}`}>{chapter}</a></li>)}
           <li><a href={ref('rules')}>All {rules.length} sections</a></li>
           <li><a href="/downloads/">Official downloads to print</a></li>
         </ul>
@@ -69,18 +73,40 @@ const columns = [
 
 <style>
   .hero {
-    padding-block: 0.25rem 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
   }
   .hero h1 {
-    font-size: clamp(1.7rem, 4vw, 2.4rem);
+    font-size: clamp(1.75rem, 4vw, 2.75rem);
+    line-height: 1;
     margin: 0;
+    color: var(--on-band);
+  }
+  .hero-mark {
+    flex: none;
+  }
+  /* Narrower, the title takes the line to itself. */
+  @media (max-width: 75rem) {
+    .hero-mark {
+      display: none;
+    }
   }
   .lede {
     font-family: var(--font-flavour);
     font-style: italic;
-    color: var(--ink-soft);
+    color: var(--plum-tint);
     max-width: 44rem;
-    margin: 0.25rem 0 0;
+    margin: 0.5rem 0 0;
+  }
+  .newcomer {
+    margin: 0.4rem 0 0;
+    color: var(--plum-tint);
+    font-size: 0.875rem;
+  }
+  .hero a {
+    color: var(--gold);
   }
   /* Four columns that end level: each column's last box stretches to the
      tallest column's foot. */
@@ -88,7 +114,7 @@ const columns = [
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr));
     gap: 1rem;
-    margin-block: 1.25rem 0;
+    margin: 0;
   }
   .col {
     display: flex;
@@ -137,10 +163,37 @@ const columns = [
     color: var(--ink-muted);
     font-size: 0.78rem;
   }
+  /* On paper the band is gone, so its words are ink. */
+  @media print {
+    .hero h1,
+    .lede,
+    .newcomer,
+    .hero a {
+      color: var(--ink);
+    }
+  }
+  /* The ten domains, two to a row, each on its own colour. */
   .domains {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.35rem;
     list-style: none;
     border-top: 1px solid var(--rule);
+  }
+  .domains :global(.chip) {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.25rem 0.5rem;
+    border: 0;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--domain) 13%, var(--paper-raised));
+  }
+  .domains :global(.chip:hover) {
+    background: color-mix(in srgb, var(--domain) 26%, var(--paper-raised));
+  }
+  .domains :global(.domain-icon) {
+    width: 1.5rem;
+    height: 1.5rem;
   }
 </style>

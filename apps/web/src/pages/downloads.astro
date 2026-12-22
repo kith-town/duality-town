@@ -16,7 +16,7 @@ import { OFFICIAL_GROUPS, OFFICIAL_PAGES } from '../lib/official'
       <a href={OFFICIAL_PAGES.srd} target="_blank" rel="noopener">SRD page</a> for newer editions.
     </p>
   </header>
-  <div class="downloads">
+  <div class="downloads reading">
     {OFFICIAL_GROUPS.map((g) => (
       <section class="box" id={g.id}>
         <h2 class="box-label dl-head">{g.title}</h2>
@@ -38,7 +38,7 @@ import { OFFICIAL_GROUPS, OFFICIAL_PAGES } from '../lib/official'
     margin: 0;
   }
   .lede {
-    max-width: 44rem;
+    max-width: 54rem;
     margin: 0.4rem 0 0;
     color: var(--ink-soft);
   }
@@ -51,7 +51,7 @@ import { OFFICIAL_GROUPS, OFFICIAL_PAGES } from '../lib/official'
     break-inside: avoid;
     margin: 0 0 1rem;
   }
-  .dl-list {
+  ul.dl-list {
     list-style: none;
     padding: 0;
   }

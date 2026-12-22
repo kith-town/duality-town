@@ -213,7 +213,7 @@ h1 {
 :where(a):focus-visible {
   border-radius: 2px;
 }
-:where(.site-header, .site-footer, .box-label, thead) :focus-visible {
+:where(.site-header, .site-footer, .band, .box-label, thead) :focus-visible {
   outline-color: var(--gold);
 }
 :where(button, .btn, .chip, .facet) {
@@ -322,6 +322,14 @@ h1 {
   text-transform: uppercase;
   padding: 5px 10px;
 }
+/* A page to read (About, Rules changes, Downloads, the bot): its boxes are headed as
+   sections are, in the heading face, not with a form's small capitals. */
+:is(.reading .box, .box.reading) > .box-label {
+  padding: 0.55rem 0.85rem 0.5rem;
+  font: 800 1.0625rem / 1.2 var(--font-heading);
+  letter-spacing: 0;
+  text-transform: none;
+}
 .box.hope > .box-label {
   background: var(--gold);
   color: var(--on-gold);
@@ -361,6 +369,10 @@ table.list td a {
 .crumbs a:hover,
 table.list td a:hover {
   text-decoration: underline;
+}
+/* The entry starts level with the rail beside it. */
+.entity-main > .detail > :first-child {
+  margin-top: 0;
 }
 /* Prose outside a box stops at the measure, however wide the page. */
 main > :is(p, ul, ol),
@@ -759,14 +771,45 @@ a.chip:hover {
   font-variant-numeric: normal;
   color: var(--plum);
 }
-.statblock {
+/* An entry that is one box (components/EntryBox.astro): its name heads the box. */
+.entry {
   max-width: var(--measure);
 }
-.statblock-body {
-  padding: 0.75rem 1rem 1rem;
+.entry-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.9rem 1.25rem 0.8rem;
+  background: var(--band);
+  color: var(--on-band);
 }
-.statblock-body p {
+.entry-head h1 {
+  margin: 0;
+  color: inherit;
+  line-height: 1;
+}
+.entry-head p {
+  margin: 0.35rem 0 0;
+  color: var(--plum-tint);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.entry-body {
+  padding: 1rem 1.25rem 1.1rem;
+}
+.entry-body p {
   margin: 0.35rem 0;
+}
+.entry-body > :first-child {
+  margin-top: 0;
+}
+.entry-body > :last-child {
+  margin-bottom: 0;
+}
+.entry-body > .facts + * {
+  margin-top: 0.75rem;
 }
 .sub {
   font-size: 1.1rem;
@@ -993,6 +1036,18 @@ a.chip:hover {
 .entity-rail .box + .box {
   margin-top: 0;
 }
+/* The rail is beside the entry, not another one: a hairline and a plain heading. */
+.entity-rail .box {
+  border: 1px solid var(--line);
+}
+.entity-rail .box > .box-label {
+  padding: 0.7rem 0.85rem 0;
+  background: none;
+  color: var(--plum);
+  font: 800 1rem / 1.2 var(--font-heading);
+  letter-spacing: 0;
+  text-transform: none;
+}
 .rail-list {
   list-style: none;
   font-size: 0.9rem;
@@ -1015,8 +1070,16 @@ a.chip:hover {
 .box-body .embed-code label {
   font-size: 0.82rem;
 }
+/* A domain card on its own page is as tall as its text, with the rail next to it. */
+.entity-layout.card-page {
+  grid-template-columns: minmax(0, 26rem) minmax(14rem, 22rem);
+}
+.card-page .dcard {
+  aspect-ratio: auto;
+}
 @media (max-width: 52rem) {
-  .entity-layout {
+  .entity-layout,
+  .entity-layout.card-page {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -2111,6 +2174,14 @@ html[data-list-view='deck'] .by-domain {
     background: none;
     color: #000;
     border-bottom: 1px solid #000;
+  }
+  .entry-head {
+    background: none;
+    border-bottom: 1px solid #000;
+  }
+  .entry-head,
+  .entry-head p {
+    color: #000;
   }
   .md th,
   .table-wrap thead th,

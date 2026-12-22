@@ -1,0 +1,67 @@
+---
+/** One framed plate in the middle of a page that has little to say (not found, sign in), under the mark. */
+import Mark from './Mark.astro'
+
+interface Props {
+  /** The page's title; without one the plate's strip is the site's name, and what is in it has the title. */
+  title?: string
+  width?: string
+}
+const { title, width = '40rem' } = Astro.props
+---
+<div class="plate" style={`--plate:${width}`}>
+  <div class="plate-head">
+    <Mark size={title ? 52 : 36} />
+    {title ? <h1>{title}</h1> : <p>Duality.town</p>}
+  </div>
+  <div class="plate-body"><slot /></div>
+</div>
+
+<style>
+  .plate {
+    width: min(100%, var(--plate));
+    margin: 0.75rem auto;
+    border: 2px solid var(--frame);
+    border-radius: var(--radius);
+    background: var(--paper-raised);
+    overflow: hidden;
+  }
+  .plate-head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1.5rem;
+    background: var(--band);
+    color: var(--on-band);
+  }
+  .plate-head :is(h1, p) {
+    margin: 0;
+    color: inherit;
+  }
+  .plate-head p {
+    font: 800 1.2rem / 1 var(--font-heading);
+  }
+  .plate-body {
+    padding: 1rem 1.5rem 1.25rem;
+  }
+  .plate-body > :global(:first-child) {
+    margin-top: 0;
+  }
+  /* In the middle of the space the page has, not at the top of it. */
+  :global(main:has(> .plate)) {
+    display: grid;
+    align-content: center;
+  }
+  @media (max-width: 40rem) {
+    .plate-head,
+    .plate-body {
+      padding-inline: 1rem;
+    }
+  }
+  @media print {
+    .plate-head {
+      background: none;
+      color: #000;
+    }
+  }
+</style>

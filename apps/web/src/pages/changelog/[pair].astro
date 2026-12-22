@@ -45,7 +45,7 @@ const v = { from: before.edition.version, to: after.edition.version }
   {diff.length === 0 && <p>No entry differs between these editions.</p>}
 
   {diff.map((d) => (
-    <section class="box" id={d.collection}>
+    <section class="box reading" id={d.collection}>
       <h2 class="box-label">{collectionTitle(d.collection)} <small>{d.changed.length + d.added.length + d.removed.length}</small></h2>
       <div class="box-body">
         {d.added.length > 0 && (

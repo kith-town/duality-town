@@ -37,7 +37,7 @@ const ledger = sources
     </p>
   </header>
 
-  <section class="box">
+  <section class="box reading">
     <h2 class="box-label">SRD editions</h2>
     <ul class="box-body rows">
       {list.map(({ edition, current }) => {
@@ -65,7 +65,7 @@ const ledger = sources
   </section>
 
   {ledger.map(({ source, count, pending, groups }) => (
-    <section class="box errata" id={source.id}>
+    <section class="box errata reading" id={source.id}>
       <h2 class="box-label">{source.title}</h2>
       <div class="box-body">
         <p class="errata-head">
@@ -109,7 +109,7 @@ const ledger = sources
   .box-label {
     margin: 0;
   }
-  .rows {
+  ul.rows {
     list-style: none;
     padding: 0;
   }
