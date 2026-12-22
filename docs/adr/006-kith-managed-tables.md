@@ -31,7 +31,7 @@ its own seats.
   last recap, with a "Powered by Kith.town" link. A player with a seat at the Kith table answers
   that session through it (`PUT /api/tables/<id>/kith/answer/`), which Kith keeps as their own
   answer.
-- **The stop sign.** Kith.town runs it for every site, through the kit (`kithtown/kith/worker`,
+- **The stop sign**, which this site calls the X Card (Jrvs, 2026-12-22). Kith.town runs it for every site, through the kit (`kithtown/kith/worker`,
   `kithtown/ui/stop-sign`): the red button at the lower left of every page of the campaign and of
   each character in it (`src/table/stop.tsx`). A press here is sent to Kith (`src/server/stop.ts`),
   which posts it in Discord, tells the GM, and tells each site the campaign is on

@@ -145,7 +145,7 @@ function HiddenNote() {
   return (
     <p className="live-line">
       You hid the Kith.town section, for everyone in this campaign. Kith.town still keeps its
-      schedule and recaps, and the stop sign stays.
+      schedule and recaps, and the X Card stays.
     </p>
   )
 }
