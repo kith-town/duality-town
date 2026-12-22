@@ -69,7 +69,7 @@ import { Calc, cap, DomainIcon, HandCard, Mark, Md, PlayCard, working } from './
 import { type Draft, OwnGear } from './OwnGear'
 import { Features } from './SheetCards'
 import { Finished, LevelsNote, StillHere } from './StillToChoose'
-import { Looks } from './StoryCards'
+import { Looks } from './StoryPane'
 import { type Stat, sheetWeapon, signed } from './stats'
 import { href, updateCharacter } from './store'
 import { suggestTraits, traitsLeft } from './traitSpread'
@@ -943,8 +943,7 @@ function Top({ c, d, set, done, of }: StepProps & { done: number; of: number }) 
         <span className="sr"> steps done</span>
       </span>
       <a className="btn on-plum" href={href.sheet(c.id)}>
-        <span className="long">Open sheet</span>
-        <span className="short">Sheet</span>
+        Done
       </a>
     </div>
   )

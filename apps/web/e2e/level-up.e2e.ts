@@ -4,10 +4,7 @@ import { buildBard } from './_wizard'
 /** Levelling up in the sheet's frame, one step at a time (`src/builder/LevelUp.tsx`). */
 test('levels a Bard from 1 to 2 through the steps', async ({ page }) => {
   await buildBard(page)
-  await page
-    .getByRole('link', { name: /Open sheet|Sheet/ })
-    .first()
-    .click()
+  await page.getByRole('link', { name: 'Done' }).first().click()
   await page.getByRole('link', { name: 'Level up' }).click()
 
   const steps = page.getByRole('navigation', { name: 'Level up steps' })

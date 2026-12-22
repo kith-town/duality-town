@@ -4,8 +4,9 @@ import { type ReactNode, useEffect, useState, useSyncExternalStore } from 'react
 import { sessionState, subscribeSession } from '../lib/auth/session'
 import { useTable } from '../table/socket'
 import { refreshTables, useTables } from '../table/tables'
-import type { Character } from './character'
+import type { Character, Play } from './character'
 import type { Party } from './party'
+import { OWN_SESSIONS } from './sessions'
 
 type Entry = {
   id: number
@@ -13,6 +14,8 @@ type Entry = {
   result: string
   detail: string
   tone: 'hope' | 'fear' | 'critical' | 'damage'
+  /** The sessions counted when it was rolled. */
+  sessions?: Play['sessions']
 }
 
 const KEEP = 20
@@ -29,20 +32,58 @@ function readLog(id: string): Entry[] {
   }
 }
 
+/**
+ * Whether a roll made when the sessions counted `then` is of the session they count `now`: none
+ * was started since, on the sheet or at a table. Undo takes a count back, and its rolls return.
+ */
+export const inSession = (
+  then: Play['sessions'] | undefined,
+  now: Play['sessions'] | undefined
+): boolean =>
+  !then ||
+  Object.entries(now ?? {}).every(([at, n]) =>
+    // A table not joined yet at the time had no count: joining starts no session.
+    at in then || at === OWN_SESSIONS ? n <= (then[at] ?? 0) : true
+  )
+
+/** The rolls with the count of each table joined since: from here its next session is a new one. */
+export function withTables<E extends Pick<Entry, 'sessions'>>(
+  log: E[],
+  now: Play['sessions'] | undefined
+): E[] {
+  const joined = (then: Play['sessions'] = {}) =>
+    Object.entries(now ?? {}).filter(([at]) => at !== OWN_SESSIONS && !(at in then))
+  if (!log.some(e => joined(e.sessions).length)) return log
+  return log.map(e => ({
+    ...e,
+    sessions: { ...e.sessions, ...Object.fromEntries(joined(e.sessions)) }
+  }))
+}
+
 /** The session's rolls for a character, newest first, kept in sessionStorage. */
-export function useRollLog(id: string) {
+export function useRollLog(id: string, sessions: Play['sessions'] | undefined) {
   const [log, setLog] = useState<Entry[]>(() => readLog(id))
-  const keep = (entry: Omit<Entry, 'id'>) =>
+  const change = (next: (old: Entry[]) => Entry[]) =>
     setLog(old => {
-      const next = [{ ...entry, id: Date.now() + Math.random() }, ...old].slice(0, KEEP)
+      const list = next(old)
+      if (list === old) return old
       try {
-        sessionStorage.setItem(logKey(id), JSON.stringify(next))
+        sessionStorage.setItem(logKey(id), JSON.stringify(list))
       } catch {
         // A full or blocked store only costs the log.
       }
-      return next
+      return list
     })
-  return { log, keep }
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only a new count asks for this
+  useEffect(() => change(old => withTables(old, sessions)), [sessions])
+  const keep = (entry: Omit<Entry, 'id' | 'sessions'>) =>
+    change(old =>
+      [{ ...entry, id: Date.now() + Math.random(), sessions: sessions ?? {} }, ...old].slice(
+        0,
+        KEEP
+      )
+    )
+  return { log: log.filter(e => inSession(e.sessions, sessions)), keep }
 }
 export type RollLog = ReturnType<typeof useRollLog>
 
@@ -67,11 +108,11 @@ export function useTableRolls(
   keep: RollLog['keep'],
   c: Character,
   party: Party | null | undefined
-): { say: (entry: Omit<Entry, 'id'>, fear?: number) => void; told: ReactNode } {
+): { say: (entry: Omit<Entry, 'id' | 'sessions'>, fear?: number) => void; told: ReactNode } {
   const [sent, setSent] = useState<{ id: string | null; seen?: true } | null>(null)
   const plays = usePlaysAt(c.campaign?.table ?? null)
   const [late, setLate] = useState(false)
-  const say = (entry: Omit<Entry, 'id'>, fear = 0) => {
+  const say = (entry: Omit<Entry, 'id' | 'sessions'>, fear = 0) => {
     keep(entry)
     // A character of a campaign whose table has not answered yet has nobody to show it to.
     if (!party?.share && !plays) return setSent(null)

@@ -7,7 +7,7 @@ import { buildBard } from './_wizard'
  */
 test('the sheet is public by its address until made Private', async ({ page }) => {
   await buildBard(page)
-  await page.locator('.wz-top').getByRole('link', { name: /sheet/i }).click()
+  await page.locator('.wz-top').getByRole('link', { name: 'Done' }).click()
   await page.getByRole('button', { name: 'Print and share' }).first().click()
 
   const dialog = page.getByRole('dialog', { name: 'Print and share' })

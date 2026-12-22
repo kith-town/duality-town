@@ -265,13 +265,13 @@ dialog.share .rest-sub:not(:first-child) {
     display: block;
   }
   st-sheet-columns.sheet-body::part(columns),
-  .sheet .sheet-page,
+  .sheet :is(.sheet-page, .sheet-story),
   .sheet .sheet-rail {
     columns: 3;
     column-gap: 0.75rem;
     max-width: none;
   }
-  .sheet .sheet-page,
+  .sheet :is(.sheet-page, .sheet-story),
   .sheet .sheet-rail {
     display: block;
     margin-top: 0.6rem;
@@ -280,9 +280,13 @@ dialog.share .rest-sub:not(:first-child) {
     display: block !important;
   }
   .sheet
-    :is(.scol, .hand, .slots, .ro-lock, .sheet-rail)
+    :is(.scol, .hand, .slots, .ro-lock, .sheet-rail, .story-side, .story-told)
     > :is(.pcard, .box, .equip-slot, .pane-head, .hand, .slots, .ab-note) {
     margin: 0 0 0.4rem;
+  }
+  .story-side,
+  .story-told {
+    display: contents;
   }
   .sheet .pcard {
     box-shadow: none;
