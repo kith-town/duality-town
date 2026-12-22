@@ -241,7 +241,7 @@ export function CounterMarks({
             −
           </button>
         </Button>
-        <span className="stepper-val">
+        <span className={min > 0 ? 'stepper-val chosen' : 'stepper-val'}>
           <b>{max === null ? value : `${value}/${max}`}</b>
           {label}
         </span>
@@ -277,7 +277,7 @@ export function Answers({
     <div className="answers">
       {rows.length ? (
         rows.map(([q, a]) => (
-          <p key={q}>
+          <p key={q} className={a ? undefined : 'unanswered'}>
             <i>{q}</i> {a}
           </p>
         ))

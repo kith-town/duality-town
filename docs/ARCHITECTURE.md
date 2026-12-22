@@ -91,8 +91,8 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   (`/api/portraits/`, `server/portraits.ts`) and the character holds its key; signed out a
   smaller copy sits in localStorage beside the character (`duality.portrait.<id>`), never in
   its body, and is uploaded at the next sign-in.
-  Print and share (`Share.tsx`, `print.css`): the sheet prints on two pages without its controls
-  (tracks optionally empty, for pencil); `/build/c/<id>/cards/` (`PrintCards.tsx`) lays everything
+  Print and share (`Share.tsx`, `print.css`): the sheet prints every card in full, in three columns
+  that run on from page to page, without its controls (or empty, with lines to write on, for pencil); `/build/c/<id>/cards/` (`PrintCards.tsx`) lays everything
   the character holds out as poker-size cards in the site's own frame, nine to a page. The sheet's
   own address is its link: a browser that does not hold the character opens it read-only
   (`Shared.tsx`) from the account's saved copy at `/api/sheets/<id>` (`server/shares.ts`), without

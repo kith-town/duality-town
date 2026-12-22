@@ -53,6 +53,7 @@ import { StateColumn } from './StateColumn'
 import { signed } from './stats'
 import { href, type SheetPage, updateCharacter } from './store'
 import { type Toast, UndoToast } from './UndoToast'
+import { usePrinting } from './usePrinting'
 import { DamageRail, Stepper } from './Vitals'
 import { shapeOf } from './wilds'
 
@@ -181,11 +182,12 @@ export default function Sheet({
     })
   /**
    * Shortform or Full. Class, heritage and loadout cards are Full until folded;
-   * weapons, armor and vault cards are Shortform until opened.
+   * weapons, armor and vault cards are Shortform until opened. On paper all are Full.
    */
-  const folded = (key: string) => c.play.collapsed.includes(key)
+  const printing = usePrinting()
+  const folded = (key: string) => !printing && c.play.collapsed.includes(key)
   const fold = (key: string) => toggle(key)
-  const short = (key: string) => !c.play.collapsed.includes(`open:${key}`)
+  const short = (key: string) => !printing && !c.play.collapsed.includes(`open:${key}`)
   const open = (key: string) => toggle(`open:${key}`)
 
   const hpMax = d.hp?.value ?? 0
@@ -532,10 +534,18 @@ export default function Sheet({
               >
                 <Projects list={c.play.projects ?? []} play={play} readOnly={readOnly} />
                 <ECard kind="gear" type="Background">
-                  <Answers questions={d.cls?.backgroundQuestions} answers={c.background} />
+                  <Answers
+                    questions={d.cls?.backgroundQuestions}
+                    answers={c.background}
+                    all={printing === 'blank'}
+                  />
                 </ECard>
                 <ECard kind="gear" type="Connections">
-                  <Answers questions={d.cls?.connections} answers={c.connections} />
+                  <Answers
+                    questions={d.cls?.connections}
+                    answers={c.connections}
+                    all={printing === 'blank'}
+                  />
                 </ECard>
                 {!readOnly && (
                   <ECard kind="gear" type="Notes">
@@ -547,6 +557,8 @@ export default function Sheet({
                       placeholder="Temporary effects, session notes, names to remember"
                       onChange={e => quiet({ notes: e.target.value })}
                     />
+                    {/* A text box prints only what shows in it: the paper gets the words. */}
+                    <p className="notes-print print-only">{c.play.notes}</p>
                   </ECard>
                 )}
               </section>
