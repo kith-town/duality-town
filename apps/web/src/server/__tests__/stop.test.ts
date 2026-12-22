@@ -441,7 +441,9 @@ describe('what the presser is told', () => {
       stopSaid({ at: up ? 1 : null, posted, unconfirmed, trying })
     expect(said(true, true, false)).toContain('Discord show the pause')
     expect(said(true, false, true)).toContain('hasn’t confirmed')
-    expect(said(true, false, false)).toContain('didn’t reach Discord')
+    // The campaign may have no Discord at all, and needs none.
+    expect(said(true, false, false)).toContain('doesn’t have this site open')
+    expect(said(true, false, false)).not.toContain('Discord')
     expect(said(true, false, false, true)).toContain('keeps trying')
     expect(said(false, true, false)).toContain('couldn’t show it')
     expect(said(false, false, true)).toContain('tell them yourself')

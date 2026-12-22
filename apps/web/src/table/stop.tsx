@@ -53,7 +53,7 @@ export function stopSaid(stop: StopPressed): string {
   if (stop.at !== null && stop.trying)
     return 'Sent. Every open screen shows the pause, without your name. It hasn’t reached Discord yet: Kith.town keeps trying, so tell anyone away from this site yourself.'
   if (stop.at !== null)
-    return 'Sent. Every open screen shows the pause, without your name. It didn’t reach Discord, so anyone away from this site won’t know yet.'
+    return 'Sent. Every open screen shows the pause, without your name. Anyone who doesn’t have this site open won’t see it, so tell them yourself.'
   if (stop.posted)
     return 'Sent to the table’s Discord, without your name. This site couldn’t show it, so tell anyone who isn’t there.'
   if (stop.trying)
