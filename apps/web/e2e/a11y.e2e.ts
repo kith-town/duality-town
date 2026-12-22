@@ -15,7 +15,13 @@ test('the top sections have no accessibility violations', async ({
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'the scan emulates both devices itself')
   test.setTimeout(120_000)
-  const { results, violations } = await scanPages({ browser, baseURL: baseURL ?? '', pages: PAGES })
+  const { results, violations } = await scanPages({
+    browser,
+    baseURL: baseURL ?? '',
+    pages: PAGES,
+    // The Builder and Campaigns are drawn in the browser: no heading is there until they are.
+    settled: (page, { timeout }) => page.locator('h1').first().waitFor({ timeout })
+  })
   await testInfo.attach('a11y-report.json', {
     body: JSON.stringify(results, null, 2),
     contentType: 'application/json'

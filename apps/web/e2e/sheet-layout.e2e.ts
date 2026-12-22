@@ -17,6 +17,25 @@ const box = async (page: Page, selector: string) => {
   return b
 }
 
+/** Where it is once it stops moving: the same place, and the same scroll, for half a second. */
+async function settledBox(page: Page, selector: string) {
+  await page.evaluate(() => document.fonts.ready)
+  let last = await box(page, selector)
+  let still = 0
+  await expect
+    .poll(
+      async () => {
+        const now = await box(page, selector)
+        still = JSON.stringify(now) === JSON.stringify(last) ? still + 1 : 0
+        last = now
+        return still
+      },
+      { intervals: [100] }
+    )
+    .toBeGreaterThanOrEqual(5)
+  return last
+}
+
 async function openSheet(page: Page) {
   await buildBard(page)
   await page.locator('.wz-top').getByRole('link', { name: /sheet/i }).click()
@@ -51,7 +70,7 @@ test('a wide screen shows every column of the Sheet page side by side', async ({
 
   // Folding a domain card leaves the left column's last card where it was.
   const last = '.scol-state .pcard >> nth=-1'
-  const before = await box(page, last)
+  const before = await settledBox(page, last)
   await page.locator('#deck-loadout .pcard-fold').first().click()
   expect(await box(page, last)).toEqual(before)
 })
