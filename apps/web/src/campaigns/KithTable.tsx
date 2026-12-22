@@ -6,7 +6,7 @@
  * session and who is coming, their answer, the Discord channel, what is coming
  * up and the last recap (`/api/tables/<id>/kith/`, `src/server/kith.ts`). Kith.town
  * keeps that schedule; this table keeps its own seats and plays on without it,
- * so nothing shows while Kith.town is unread or unreachable.
+ * and the section says why whenever Kith.town has no campaign to show here.
  *
  * Kith.town also keeps its recaps: the last few played sessions show with what
  * was written. The stop sign needs none of this (`table/stop.tsx`).
@@ -17,6 +17,7 @@ import type { ManagedTable } from 'kithtown/client'
 import {
   CampaignCard,
   type CampaignCardAnswerDetail,
+  type CampaignCardWaiting,
   memberCampaign
 } from 'kithtown/kith/ui/react/campaign-card'
 import { ManagedBy } from 'kithtown/kith/ui/react/managed-by'
@@ -34,11 +35,20 @@ function define(): Promise<unknown> {
 /** How long after a table opens its Kith.town side is read again, once it may be set up. */
 const SETUP_SETTLES_MS = 5_000
 
+/** How often a section with nothing to show yet is read again, on a page being looked at. */
+const ASKED_AGAIN_MS = 60_000
+
 /**
  * The table's Kith.town side: the Kith table; `off`, its GM took it off Kith.town
- * (as the page allowed before); `hidden`, its GM hid the section (still run there).
+ * (as the page allowed before); `hidden`, its GM hid the section (still run there);
+ * `why`, the card's reason for no table.
  */
-type Side = { table: ManagedTable | null; off?: true; hidden?: true }
+type Side = {
+  table: ManagedTable | null
+  off?: true
+  hidden?: true
+  why?: CampaignCardWaiting
+}
 
 async function kithSide(id: string, path: string, init: RequestInit = {}): Promise<Side> {
   const res = await fetch(`/api/tables/${id}/kith/${path}`, {
@@ -51,6 +61,7 @@ async function kithSide(id: string, path: string, init: RequestInit = {}): Promi
     table?: ManagedTable | null
     off?: boolean
     hidden?: boolean
+    why?: CampaignCardWaiting
     errorMessage?: string
   }
   if (!res.ok)
@@ -58,7 +69,8 @@ async function kithSide(id: string, path: string, init: RequestInit = {}): Promi
   return {
     table: said.table ?? null,
     ...(said.off === true ? { off: true as const } : {}),
-    ...(said.hidden === true ? { hidden: true as const } : {})
+    ...(said.hidden === true ? { hidden: true as const } : {}),
+    ...(said.why === undefined ? {} : { why: said.why })
   }
 }
 
@@ -103,6 +115,28 @@ function useKith(id: string, campaignId?: string) {
       live = false
     }
   }, [id, setSide])
+  // Kith.town away, or this campaign not there yet, is read again now and then, and
+  // as the reader comes back to the page.
+  const missing = side !== undefined && 'why' in side
+  useEffect(() => {
+    if (!missing) return
+    let live = true
+    const again = () => {
+      if (document.visibilityState !== 'visible') return
+      const before = saves.current
+      kithSide(id, '').then(
+        read => live && saves.current === before && setSide(read),
+        () => undefined
+      )
+    }
+    const timer = setInterval(again, ASKED_AGAIN_MS)
+    document.addEventListener('visibilitychange', again)
+    return () => {
+      live = false
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', again)
+    }
+  }, [missing, id, setSide])
   return [side, setSide] as const
 }
 
@@ -162,15 +196,49 @@ export function KithWait({
 
 /**
  * The kit's Kith section for live table `id`, for its GM or a seated player:
- * its place is held until Kith.town's table is read. An answer goes to Kith.town through
+ * its place is held until Kith.town's table is read, a line's worth for one not `linked`
+ * there. An answer goes to Kith.town through
  * this site, and the card shows what was saved.
  */
-export function KithPanel({ id }: { id: string }) {
+export function KithPanel({ id, linked = true }: { id: string; linked?: boolean }) {
   const [side, setSide] = useKith(id)
   if (side === undefined)
-    return hadSection(id) === false ? null : <KithWait folded={isFolded(id)} />
+    return hadSection(id) === false ? null : <KithWait folded={!linked || isFolded(id)} />
   if (!('table' in side)) return null
-  return side.table ? <KithCard id={id} table={side.table} onSide={setSide} /> : null
+  if (side.table) return <KithCard id={id} table={side.table} onSide={setSide} />
+  return side.why ? <KithWhyNot why={side.why} /> : null
+}
+
+/**
+ * A campaign goes on Kith.town after its GM opens it here, once it has a name and
+ * its GM has signed in there: often a minute, but nobody can promise when.
+ */
+const NOT_THERE_YET =
+  'This campaign isn’t on Kith.town, so its schedule and recaps don’t show here. A new campaign is added once it has a name and its GM has signed in at kith.town.'
+
+/** Kith.town won't show it: usually no seat there, but it may be gone from there too. */
+const NOT_SHOWN = {
+  gm: 'Kith.town isn’t showing you this campaign as its GM, so its schedule and recaps don’t show here. The campaign here still works.',
+  player:
+    'Kith.town isn’t showing you this campaign, so you may not have a seat there. Ask your GM. The campaign here still works.'
+}
+
+/** The section with no campaign to show, and why. */
+function KithWhyNot({ why, gm = false }: { why: CampaignCardWaiting; gm?: boolean }) {
+  useEffect(() => {
+    void define()
+  }, [])
+  return (
+    <section className="live-kith-card" aria-label="Kith.town">
+      <CampaignCard
+        variant="member"
+        waiting={why}
+        pendingLabel={NOT_THERE_YET}
+        unseatedLabel={gm ? NOT_SHOWN.gm : NOT_SHOWN.player}
+      />
+      <ManagedBy target="_blank">Powered by Kith.town</ManagedBy>
+    </section>
+  )
 }
 
 function KithCard({
@@ -260,15 +328,18 @@ export function KithLink({ info }: { info: TableInfo }) {
     side !== undefined && 'table' in side && side.table === null && !side.off && !side.hidden
   useEffect(() => {
     if (!waiting) return
+    let live = true
     const timer = setTimeout(() => {
       kithSide(info.id, '').then(
-        read => {
-          if (read.table !== null || read.off) setSide(read)
-        },
+        // Hidden since it was asked, that is the newer answer.
+        read => live && setSide(read),
         () => undefined
       )
     }, SETUP_SETTLES_MS)
-    return () => clearTimeout(timer)
+    return () => {
+      live = false
+      clearTimeout(timer)
+    }
   }, [waiting, info.id, setSide])
   const hide = useCallback(
     async (hidden: boolean) => {
@@ -316,6 +387,8 @@ export function KithLink({ info }: { info: TableInfo }) {
             <p className="live-line">
               You took this campaign off Kith.town. It plays on here alone.
             </p>
+          ) : read.why ? (
+            <KithWhyNot why={read.why} gm />
           ) : (
             <ManagedBy target="_blank">Powered by Kith.town</ManagedBy>
           )}

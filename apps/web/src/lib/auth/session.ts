@@ -4,9 +4,10 @@
  * One store for the header, the builder and Campaigns.
  */
 
+import { kithSignOutHref } from 'kithtown/kith/core'
 import { inActivityFrame } from 'kithtown/worker/activity/browser'
 import type { SessionAnswer } from './paths'
-import { AUTH_PATHS, signInFor } from './paths'
+import { AUTH_PATHS, KITH, SIGN_IN_PAGES, SITE_HOST, signInFor } from './paths'
 
 export type SessionState =
   /** Not known: not answered yet, or (`failed`) the Worker could not say, and is being asked again. */
@@ -123,10 +124,89 @@ export const SESSION_UNKNOWN = 'Duality.town can’t tell who is signed in right
 
 export const sessionState = (): SessionState => state
 
+/** How long signing out waits to hear that Kith.town is there. */
+const KITH_ANSWERS_MS = 4_000
+/** And, once it has set off, how long before the page is the reader's again. */
+const KITH_LOADS_MS = 10_000
+
 /** The sign-in address that comes back to the page as it is now. */
 export function signInHref(): string {
-  const here = `${window.location.pathname}${window.location.search}${window.location.hash}`
-  return signInFor(here, window.location.hostname)
+  return signInFor(hereNow(), window.location.hostname)
+}
+
+/** Create account's address, whose sign-up comes back to the page as it is now. */
+export function signUpHref(): string {
+  const { pathname, search } = window.location
+  // From one of the sign-in pages: on to wherever that one was going.
+  const to = Object.values<string>(SIGN_IN_PAGES).includes(pathname)
+    ? new URLSearchParams(search).get('to')
+    : hereNow()
+  return to === null ? SIGN_IN_PAGES.signUp : `${SIGN_IN_PAGES.signUp}?to=${encodeURIComponent(to)}`
+}
+
+const hereNow = () => `${window.location.pathname}${window.location.search}${window.location.hash}`
+
+/** Holds the page still, but for its notices, which say why. Answers what lets it go. */
+function holdPage(): () => void {
+  const held = [...document.body.children].filter(
+    (part): part is HTMLElement =>
+      part instanceof HTMLElement && part.localName !== 'st-toaster' && !part.inert
+  )
+  for (const part of held) part.inert = true
+  return () => {
+    for (const part of held) part.inert = false
+  }
+}
+
+/**
+ * For signing out: the way to end the session Kith.town's sign-in left in this
+ * browser too, which would sign the next person straight back in. Asked as Sign
+ * out is pressed, so the wait to hear whether Kith.town answers (going there
+ * while it doesn't would strand the browser) is over by the time it is needed.
+ * What it answers, called once signed out here, goes to Kith.town and back to
+ * this page, or says `away`. Nothing to end on a local build, or in the Discord
+ * Activity's frame.
+ */
+export function leavingKith(): () => Promise<'done' | 'away'> {
+  const { hostname } = window.location
+  if (hostname !== SITE_HOST || inActivityFrame(hostname)) return async () => 'done'
+  // Only whether it answers: another origin's answer can't be read, and need not be.
+  const ask = () =>
+    fetch(new URL('/healthz', kithSignOutHref(KITH.self, '/')), {
+      mode: 'no-cors',
+      cache: 'no-store',
+      signal: AbortSignal.timeout(KITH_ANSWERS_MS)
+    }).then(
+      () => true,
+      () => false
+    )
+  const asked = Date.now()
+  const first = ask()
+  // Asked again if that was a no, or is old by now: signing out may have waited on a question.
+  const answers = async () =>
+    (Date.now() - asked < 2 * KITH_ANSWERS_MS && (await first)) || (await ask())
+  return async () => {
+    // Nothing is started on a page about to go.
+    const letGo = holdPage()
+    if (await answers()) {
+      window.location.assign(kithSignOutHref(KITH.self, hereNow()))
+      const went = await new Promise<boolean>(resolve => {
+        // Still here: stopped on the way, or Kith.town never came.
+        const timer = setTimeout(resolve, KITH_LOADS_MS, false)
+        const gone = () => {
+          clearTimeout(timer)
+          resolve(true)
+        }
+        window.addEventListener('pagehide', gone, { once: true })
+      })
+      // Told it never came, the reader isn't then taken off to it.
+      if (!went) window.stop()
+      letGo()
+      return went ? 'done' : 'away'
+    }
+    letGo()
+    return 'away'
+  }
 }
 
 /** Off to sign in (with Kith on duality.town), and back to the page the press was on. */

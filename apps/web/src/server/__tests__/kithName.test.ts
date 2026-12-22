@@ -175,6 +175,20 @@ describe('a campaign renamed here', () => {
     expect(kith.asked).toEqual([])
   })
 
+  it('is said to be gone when it was deleted while Kith.town was still making it', async () => {
+    const { sql, run } = world({ kithId: null })
+    const asked: string[] = []
+    const binding: KithBinding = {
+      fetch: async request => {
+        asked.push(new URL(request.url).pathname.split('/').at(-1) ?? '')
+        run('delete from live_tables')
+        return Response.json(asked.length === 1 ? { campaignId: 'k9' } : { outcome: 'removed' })
+      }
+    }
+    await setUpOnKith(sql, binding, GM, { id: TABLE })
+    expect(asked).toEqual(['site-campaigns', 'site-campaign-gone'])
+  })
+
   it('tells the name it has by then to the campaign Kith.town was still making', async () => {
     const { sql, run, kith } = world({ kithId: null })
     const binding: KithBinding = {

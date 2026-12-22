@@ -240,7 +240,8 @@ describe('a live table run on Kith', () => {
     kith.state.up = false
     kith.state.asks.length = 0
     expect((await (await call(RILEY, 'GET', `${t.id}/kith/`)).json()) as object).toEqual({
-      table: null
+      table: null,
+      why: 'away'
     })
     expect(kith.state.asks.filter(a => a.startsWith('PUT'))).toEqual([])
     // Back: the seat Kith never answered is asked again.
@@ -248,6 +249,16 @@ describe('a live table run on Kith', () => {
     expect(
       ((await (await call(RILEY, 'GET', `${t.id}/kith/`)).json()) as { table: unknown }).table
     ).toMatchObject({ name: 'The Hollow Crown' })
+  })
+
+  it('says why there is no Kith.town side: being set up, or no seat there', async () => {
+    const { call, table, sql } = world()
+    const t = await table()
+    const read = async () => (await (await call(RAE, 'GET', `${t.id}/kith/`)).json()) as object
+    expect(await read()).toEqual({ table: null, why: 'setup' })
+    // A campaign there that does not open to this player, seat asked for or not.
+    sql.sqlite.query("update live_tables set kith_campaign_id = 'other' where id = ?").run(t.id)
+    expect(await read()).toEqual({ table: null, why: 'unseated' })
   })
 
   it('the GM hides the Kith.town section for everyone and shows it again; a player may not', async () => {
@@ -307,27 +318,29 @@ describe('a live table run on Kith', () => {
     ).toBe(400)
     await call(GM, 'PUT', `${t.id}/kith/`, { link: ' ' })
     expect((await (await call(RAE, 'GET', `${t.id}/kith/`)).json()) as object).toEqual({
-      table: null
+      table: null,
+      why: 'setup'
     })
   })
 
-  it('with Kith unreachable or unbound, the table shows none and plays on', async () => {
+  it('with Kith unreachable or unbound, the table says so and plays on', async () => {
     const { call, table, kith } = world()
     const t = await table()
     await call(GM, 'PUT', `${t.id}/kith/`, { link: 'c1' })
     kith.state.up = false
     expect((await (await call(RAE, 'GET', `${t.id}/kith/`)).json()) as object).toEqual({
-      table: null
+      table: null,
+      why: 'away'
     })
     kith.state.up = true
     kith.state.odd = true
     const odd = await call(RAE, 'GET', `${t.id}/kith/`)
     expect(odd.status).toBe(200)
-    expect((await odd.json()) as object).toEqual({ table: null })
+    expect((await odd.json()) as object).toEqual({ table: null, why: 'away' })
     kith.state.odd = false
     expect(
       (await (await call(RAE, 'GET', `${t.id}/kith/`, undefined, false)).json()) as object
-    ).toEqual({ table: null })
+    ).toEqual({ table: null, why: 'away' })
   })
 })
 

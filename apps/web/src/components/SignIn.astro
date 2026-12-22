@@ -17,7 +17,7 @@
 <script>
   import 'kithtown/ui/account-menu'
   import type { StAccountMenu } from 'kithtown/ui/account-menu'
-  import { sessionState, signInHref, subscribeSession } from '../lib/auth/session'
+  import { sessionState, signInHref, signUpHref, subscribeSession } from '../lib/auth/session'
 
   const menu = document.querySelector<StAccountMenu>('[data-account]')
   if (menu) {
@@ -72,10 +72,11 @@
         if (s.status === 'signedOut') forgetWidth()
       }
     }
-    // Back to the page the press was on: the link follows the address as it
-    // changes, and is brought up to date again as a pointer or the keyboard reaches it.
+    // Back to the page the press was on: the links follow the address as it
+    // changes, and are brought up to date again as a pointer or the keyboard reaches it.
     const here = () => {
       menu.signInHref = signInHref()
+      menu.signUpHref = signUpHref()
     }
     here()
     for (const type of ['hashchange', 'popstate']) window.addEventListener(type, here)

@@ -52,8 +52,12 @@ export const SIGN_IN_PAGES = {
  */
 export const SIGN_IN_FAILED = 'dt_sign_in=failed'
 
-/** Kith, where this site's accounts sign in (`handOff`), and its hand-off address. */
-export const KITH = { name: 'kith', handOff: `${KITH_SITE}/auth/hand-off/` } as const
+/** Kith, where this site's accounts sign in (`handOff`), its hand-off address, and what it calls this site. */
+export const KITH = {
+  name: 'kith',
+  self: 'duality-town',
+  handOff: `${KITH_SITE}/auth/hand-off/`
+} as const
 
 /** The one host Kith hands visitors back to: a local build signs in with Discord. */
 export const SITE_HOST: string = new URL(SITE_ORIGIN).host
