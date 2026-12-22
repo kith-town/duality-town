@@ -24,7 +24,7 @@ import {
   type TableSnapshot
 } from '../table/protocol'
 import { sendTo, useTable } from '../table/socket'
-import { StopNotice, StopSign } from '../table/stop'
+import { TableStop } from '../table/stop'
 import type { Campaign, Encounter } from './campaign'
 import { GmSync, seatCharacters, useCampaignTable } from './LiveTable'
 import { Suggestions, SuggestionText } from './SeatSuggestions'
@@ -72,7 +72,6 @@ export function GmSeatSheet({
         <Missing
           back={back}
           text={info ? 'Opening the campaign…' : 'This campaign has no players.'}
-          table={info?.id}
         />
       )}
     </>
@@ -109,7 +108,7 @@ export function TableSeatSheet({
     return <Missing back={href.list} text="You are not in this campaign." />
   return (
     <>
-      <StopNotice id={id} />
+      <TableStop ids={[id]} />
       {table ? (
         <SeatSheet
           tableId={id}
@@ -127,29 +126,19 @@ export function TableSeatSheet({
               ? SESSION_UNKNOWN
               : 'Opening the campaign…'
           }
-          table={session.status === 'signedIn' ? id : undefined}
         />
       )}
     </>
   )
 }
 
-/** No sheet to show; `table`, where they are at one, keeps its stop sign. */
-function Missing({
-  back,
-  text,
-  table
-}: {
-  back: string
-  text: string
-  table?: string | undefined
-}) {
+/** No sheet to show. */
+function Missing({ back, text }: { back: string; text: string }) {
   return (
     <div className="camp-missing">
       <p className="muted">
         {text} <a href={back}>Back</a>
       </p>
-      {table && <StopSign id={table} />}
     </div>
   )
 }
@@ -183,8 +172,7 @@ function SeatSheet({
   const own = table.you.accountId === account
   const campaign = fight ? fight.name || 'the encounter' : table.name || 'Untitled campaign'
   const waiting = table.suggestions.filter(s => s.to === account)
-  if (!seat)
-    return <Missing back={back} text="This player has left the campaign." table={tableId} />
+  if (!seat) return <Missing back={back} text="This player has left the campaign." />
   if (!c)
     return (
       <div className="camp seat-sheet">
@@ -192,7 +180,6 @@ function SeatSheet({
           <a href={back}>‹ {campaign}</a>
         </p>
         <p className="camp-empty static">{seat.name} has not chosen a character yet.</p>
-        <StopSign id={tableId} />
       </div>
     )
   const within = (path: string) => (fight ? fromFight(path, fight.id) : path)
@@ -214,15 +201,10 @@ function SeatSheet({
               {seat.online ? '' : ' (away)'}
             </>
           ),
-          actions: (
-            <>
-              <StopSign id={tableId} />
-              {own && (
-                <a className="btn on-plum-ghost" href={`/build/c/${c.id}/`}>
-                  Edit
-                </a>
-              )}
-            </>
+          actions: own && (
+            <a className="btn on-plum-ghost" href={`/build/c/${c.id}/`}>
+              Edit
+            </a>
           ),
           notice: (
             <>

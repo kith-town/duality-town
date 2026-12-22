@@ -24,7 +24,7 @@ import {
 import { CLOSED, readClientMessage, TABLE_PROTOCOL } from '../../table/protocol'
 import { d1Sql } from '../db'
 import { type MomentsEnv, postMoments } from './moments'
-import type { StopAnswered, StopRaised, StopTold } from './pause'
+import type { StopHeard, StopRaised, StopTurn } from './pause'
 import { type Person, TableLogic, type TableRoomApi } from './room'
 
 type Socket = WebSocket
@@ -81,7 +81,7 @@ export class TableRoom extends DurableObject implements TableRoomApi {
   }
 
   dump(): RoomDump {
-    return this.logic.dump(Date.now())
+    return this.logic.dump()
   }
 
   characterOf(accountId: string): string | null {
@@ -96,18 +96,37 @@ export class TableRoom extends DurableObject implements TableRoomApi {
 
   /** The stop sign pressed (`../stop.ts`): every open screen shows it at once. */
   stop(player: Person): StopRaised {
-    const raised = this.logic.stop(player, Date.now())
-    if (raised.at !== null) this.broadcast()
+    const raised = this.logic.stop(player, crypto.randomUUID(), Date.now())
+    if (raised) this.broadcast()
     return raised
   }
 
-  stopTold(told: StopTold): StopAnswered {
-    return this.logic.stopTold(told, Date.now())
+  stopTaken(id: string, kithId: string): void {
+    this.logic.stopTaken(id, kithId)
   }
 
-  liftStop(accountId: string, at: number): boolean {
-    const lifted = this.logic.liftStop(accountId, at, Date.now())
+  stopTurn(at: number): StopTurn {
+    return this.logic.stopTurn(at, Date.now())
+  }
+
+  stopPosted(at: number, how: 'sent' | 'unsure' | 'no'): void {
+    this.logic.stopPosted(at, how)
+  }
+
+  stopTold(at: number, how: 'sent' | 'unsure'): void {
+    this.logic.stopTold(at, how)
+  }
+
+  liftStop(accountId: string, at: number): readonly string[] | null {
+    const lifted = this.logic.liftStop(accountId, at)
     if (lifted) this.broadcast()
+    return lifted
+  }
+
+  /** The stop sign as Kith.town has it now (`KithSite.stopped`). */
+  hearStop(told: StopHeard): string[] {
+    const lifted = this.logic.hearStop(told, Date.now())
+    this.broadcast()
     return lifted
   }
 

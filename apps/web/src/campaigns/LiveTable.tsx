@@ -23,7 +23,7 @@ import { hadSection, isFolded } from '../table/kithSection'
 import type { ClientMessage } from '../table/protocol'
 import { stamp } from '../table/seat'
 import { sendTo, useTable } from '../table/socket'
-import { StopNotice, StopSign } from '../table/stop'
+import { TableStop } from '../table/stop'
 import {
   inviteLink,
   newInvite,
@@ -144,7 +144,7 @@ export function GmSync({ c }: { c: Campaign }) {
   }, [table, status, c.id, c.party])
 
   // The one part of it seen: the stop sign, over whichever campaign screen is open.
-  return info ? <StopNotice id={info.id} /> : null
+  return info ? <TableStop ids={[info.id]} /> : null
 }
 
 /**
@@ -264,20 +264,6 @@ export function InvitePlayers({ c }: { c: Campaign }) {
       {error && <p className="live-error">{error}</p>}
     </div>
   )
-}
-
-/** The stop sign for campaign `c`'s table, once the GM has opened it to players. */
-export function CampaignStopSign({ c }: { c: Campaign }) {
-  const info = useCampaignTable(c)
-  const awaited = useTableAwaited(c)
-  if (info) return <StopSign key={info.id} id={info.id} />
-  return awaited ? (
-    <Button native size="sm" variant="danger">
-      <button type="button" className="mini danger stop-sign held-place" disabled>
-        Stop sign
-      </button>
-    </Button>
-  ) : null
 }
 
 /** Whether players have joined campaign `c`: a copy brought in from a file names them with no table of theirs. */

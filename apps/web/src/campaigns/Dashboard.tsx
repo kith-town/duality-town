@@ -23,14 +23,7 @@ import {
 import { findAdversary } from './data'
 import { budget, type Pick, tierOf } from './encounter'
 import { HomebrewList } from './HomebrewView'
-import {
-  CampaignKith,
-  CampaignStopSign,
-  InvitePlayers,
-  StartSession,
-  useJoined,
-  useSeats
-} from './LiveTable'
+import { CampaignKith, InvitePlayers, StartSession, useJoined, useSeats } from './LiveTable'
 import { Party } from './Party'
 import { Bubble, Head, Panel } from './parts'
 import { partyLevel, resolve } from './party'
@@ -132,7 +125,6 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
           </Button>
         )}
         <StartSession c={c} />
-        <CampaignStopSign c={c} />
       </header>
 
       <CampaignTop
@@ -248,11 +240,9 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
             </label>
           )}
           {joined && (
-            <>
-              <Panel title="Invite">
-                <InvitePlayers c={c} />
-              </Panel>
-            </>
+            <Panel title="Invite">
+              <InvitePlayers c={c} />
+            </Panel>
           )}
         </section>
       )}

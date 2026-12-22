@@ -6,37 +6,40 @@
  *     room), and told in Discord.
  *   - `DELETE /api/tables/<id>/stop/?at=<when it went up>` → taken down, by whoever pressed it or the GM.
  *
- * A table on Kith.town is told there, which runs the alert for every site: it
- * posts in the table's Discord without the presser's name and tells whoever
- * runs the table who it was. This site's own bot posts only where Kith.town
- * won't: the table isn't on it, it can't be reached, it has no channel for the
- * table, or it took this for a press it already had. Where it says it may have
- * posted (`unconfirmed`), or has a channel and keeps trying, the bot stays
- * quiet. Where it doesn't answer in time the bot posts all the same: should
- * both arrive, a table told twice is better than one not told.
- *
- * The table never learns who pressed it. The GM does: from Kith.town, and from
- * this site's own screen (`StopNow.by`).
+ * Kith.town runs the stop sign for every site (`kithtown/kith/worker`): a
+ * campaign on it is told there of each press and lift, and tells the campaign's
+ * other site. It posts in the campaign's Discord, never saying who, and tells the
+ * GM who it was. The room keeps a copy, so the pause is on every screen here at
+ * once, and still works while Kith.town is away; what is done on Kith.town, or on
+ * another site, comes back through `KithSite.stopped` ({@link stopped}). This
+ * site's own bot posts only where Kith.town doesn't answer, or has no channel for
+ * the campaign.
  */
 
 import type { RelayBinding } from 'kithtown/bot/relay'
 import { relayClient } from 'kithtown/bot/relay'
-import { type KithBinding, managedTable } from 'kithtown/client'
-import { KithRefusal, pressKithStop, siteGateway } from 'kithtown/kith/worker'
+import type { KithBinding } from 'kithtown/client'
+import {
+  KITH_CAMPAIGN_ID,
+  pressKithStop,
+  resumeKithStop,
+  type StoppedAnswer,
+  stoppedOf,
+  tellStop
+} from 'kithtown/kith/worker'
 import type { StopPressed } from '../table/protocol'
 import { type Identity, json } from './auth/index'
 import type { Sql } from './db'
+import { accountsHere } from './kithSite'
 import { momentsChannel } from './table/moments'
-import type { StopAnswered, StopRaised, StopTold } from './table/pause'
-import type { TableRoomStub } from './tables'
+import type { StopRaised, StopTurn } from './table/pause'
+import { type TableRoomStub, type TableRooms, wake } from './tables'
 
 /** Nothing worked: not one screen, nor Discord. */
 export const STOP_FAILED =
   'The stop sign didn’t go through. Please tell the table yourself, out loud'
 
 type StopRow = { id: string; kith_campaign_id: string | null }
-type Told = Omit<StopPressed, 'at'>
-const NOT_TOLD: Told = { posted: false, unconfirmed: false, trying: false }
 
 const failed =
   (what: string) =>
@@ -44,6 +47,25 @@ const failed =
     console.error(`[stop] ${what}`, error)
     return null
   }
+
+/** The bot's post for a pause, once ({@link StopTurn}): a room that never answered can't count them. */
+async function post(
+  sql: Sql,
+  bot: RelayBinding | undefined,
+  tableId: string,
+  room: TableRoomStub,
+  raised: StopRaised
+): Promise<'sent' | 'unsure' | 'no'> {
+  if (raised === null) return postByBot(sql, bot, tableId)
+  // A room that doesn't answer now holds back nothing: the screens may be out of reach too.
+  const turn = (await room
+    .stopTurn(raised.at)
+    .catch(failed('the room gave no turn'))) as StopTurn | null
+  if (turn !== null && turn !== 'go') return turn === 'wait' ? 'no' : turn
+  const how = await postByBot(sql, bot, tableId).catch(failed('the bot did not post'))
+  await room.stopPosted(raised.at, how ?? 'no').catch(failed('the room did not note it'))
+  return how ?? 'no'
+}
 
 /** This site's own bot, to the channel bound to the campaign: posted, surely not, or it can't tell. */
 async function postByBot(
@@ -62,94 +84,6 @@ async function postByBot(
   return /may still arrive|could not be reached/.test(answer.message) ? 'unsure' : 'no'
 }
 
-/** The press told in Discord, by Kith.town or else by this site's bot. Never throws. */
-async function tell(
-  sql: Sql,
-  me: Identity,
-  row: StopRow,
-  room: TableRoomStub,
-  raised: StopRaised | null,
-  kith: KithBinding | undefined,
-  bot: RelayBinding | undefined
-): Promise<Told> {
-  const on = row.kith_campaign_id
-  let elsewhere = false
-  if (on !== null) {
-    let refused = false
-    const press = await pressKithStop(kith, me.discordId, on).catch(error => {
-      refused = kith === undefined || (error instanceof KithRefusal && error.status < 500)
-      return failed('Kith.town did not take it')(error)
-    })
-    // Kith.town takes two presses by one person close together for one, so a
-    // new pause it answers with an earlier press was not told to anybody.
-    // Cut off on its way, it may have been taken all the same; refused, it surely wasn't.
-    const answered = refused
-      ? 'this'
-      : await note(room, raised, { kith: { id: press?.id ?? null } })
-    if (press !== null && answered === 'unsure') elsewhere = press.posted || press.unconfirmed
-    if (press !== null && answered === 'this') {
-      const home = await kithHasChannel(kith, me, on)
-      // With no channel for this table, Kith.town posts in its group's instead:
-      // one bound here is the table's own, and still hears of it below.
-      const here = home || (await momentsChannel(sql, row.id).catch(() => null)) === null
-      const { posted, unconfirmed } = press
-      const trying = home && !posted && !unconfirmed && !press.postGaveUp
-      if (here && (posted || unconfirmed || trying)) {
-        const byKith = posted ? 'sent' : 'unsure'
-        await note(room, raised, trying ? { byBot: 'no' } : { byBot: 'no', byKith })
-        // Told already, of somebody's press before this one.
-        if (raised?.post === 'sent') return { ...NOT_TOLD, posted: true }
-        return { posted, unconfirmed, trying }
-      }
-      elsewhere = posted || unconfirmed
-    }
-  }
-  // Told somewhere else, or maybe of an earlier pause: this table isn't known to have it.
-  const nowhere: Told = { ...NOT_TOLD, unconfirmed: elsewhere }
-  // A room that never answered can't count presses, and the table must still hear.
-  let post = raised?.post ?? 'go'
-  if (post === 'go') {
-    const byBot = (await postByBot(sql, bot, row.id).catch(failed('the bot did not post'))) ?? 'no'
-    await note(room, raised, { byBot })
-    post = byBot === 'no' ? 'wait' : byBot
-  }
-  if (post === 'sent') return { ...NOT_TOLD, posted: true }
-  return post === 'unsure' ? { ...NOT_TOLD, unconfirmed: true } : nowhere
-}
-
-/**
- * Tells the room where a press went (`TableLogic.stopTold`): the bot's part
- * only of a press given its turn. Says which pause Kith.town's answer was for.
- */
-async function note(
-  room: TableRoomStub,
-  raised: StopRaised | null,
-  { byBot, byKith, kith }: Omit<StopTold, 'pause'>
-): Promise<StopAnswered> {
-  if (raised === null || raised.at === null) return 'this'
-  const told: StopTold = { pause: raised.at }
-  if (kith) told.kith = kith
-  if (byKith) told.byKith = byKith
-  if (byBot && raised.post === 'go') told.byBot = byBot
-  const answered = (await room
-    .stopTold(told)
-    .catch(failed('the room did not note it'))) as StopAnswered | null
-  return answered ?? 'this'
-}
-
-/** Whether Kith.town has a channel for this table, whose press it took: yes, unless it says no. */
-async function kithHasChannel(
-  kith: KithBinding | undefined,
-  me: Identity,
-  campaignId: string
-): Promise<boolean> {
-  if (kith === undefined) return false
-  const table = await managedTable(siteGateway(kith, me.discordId), campaignId).catch(() => null)
-  if (table === null || table.channel != null) return true
-  // Somebody Kith.town doesn't count at the table isn't shown its channel either way.
-  return !table.member && !table.runs
-}
-
 export async function handleStop(
   request: Request,
   sql: Sql,
@@ -161,34 +95,96 @@ export async function handleStop(
   bot?: RelayBinding,
   waitUntil?: (work: Promise<unknown>) => void,
   /** Opens a room whose data was put away. */
-  wake: () => Promise<unknown> = async () => {}
+  open: () => Promise<unknown> = async () => {}
 ): Promise<Response | null> {
   if (!rights.isGm && !rights.seated) return json({ errorMessage: 'No such table' }, 404)
   if (request.method === 'DELETE') {
-    if (!(await room.liftStop(me.accountId, Number(new URL(request.url).searchParams.get('at')))))
+    const at = Number(new URL(request.url).searchParams.get('at'))
+    const ids = (await room.liftStop(me.accountId, at)) as readonly string[] | null
+    if (ids === null)
       return json({ errorMessage: 'Only whoever pressed it, or the GM, can take it down' }, 403)
+    if (ids.length > 0 && row.kith_campaign_id !== null) {
+      // Not taken there now, Kith.town finds it out as it next tells this site (`stopped`).
+      const resuming = resumeKithStop(kith, me.discordId, row.kith_campaign_id, ids).catch(
+        failed('Kith.town did not take it down')
+      )
+      if (waitUntil) waitUntil(resuming)
+      else await resuming
+    }
     return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } })
   }
   if (request.method !== 'POST') return null
   const name = (me.name ?? '').trim() || 'Someone'
   const pressing = (async () => {
-    await wake().catch(failed('waking the room'))
+    await open().catch(failed('waking the room'))
     // The screens first: they need neither Kith.town nor Discord.
     const raised = (await room
       .stop({ accountId: me.accountId, name })
       .catch(failed('the room did not take it'))) as StopRaised | null
-    return { raised, told: await tell(sql, me, row, room, raised, kith, bot) }
+    const on = row.kith_campaign_id
+    let byBot = false
+    const { kithId, ...told } = await tellStop({
+      press: on === null ? null : () => pressKithStop(kith, me.discordId, on, raised?.id),
+      post: () => {
+        byBot = true
+        return post(sql, bot, row.id, room, raised)
+      }
+    })
+    if (raised && kithId !== null)
+      await room.stopTaken(raised.id, kithId).catch(failed('the room did not note it'))
+    if (raised && !byBot && (told.posted || told.unconfirmed))
+      await room
+        .stopTold(raised.at, told.posted ? 'sent' : 'unsure')
+        .catch(failed('the room did not note it'))
+    return { raised, told }
   })()
   // Finished even if whoever pressed it closes the page now.
   waitUntil?.(pressing)
   const { raised, told } = await pressing
-  const stop: StopPressed = {
-    at: raised?.at ?? null,
-    posted: told.posted,
-    unconfirmed: told.unconfirmed,
-    trying: told.trying
-  }
+  const stop: StopPressed = { at: raised?.at ?? null, ...told }
   if (stop.at === null && !stop.posted && !stop.unconfirmed && !told.trying)
     return json({ errorMessage: STOP_FAILED }, 503)
   return json({ stop })
+}
+
+/** The live tables here linked to a Kith.town campaign, but for those whose campaign was deleted. */
+const linkedTables = (sql: Sql, kithCampaignId: string): Promise<{ id: string }[]> =>
+  sql.all<{ id: string }>(
+    `select t.id from live_tables t where t.kith_campaign_id = ? and not exists (
+       select 1 from campaigns c where c.account_id = t.owner_id and c.id = t.campaign_id
+         and c.deleted_at is not null)`,
+    kithCampaignId
+  )
+
+/** Whether a Kith.town campaign is played here (`KithSite.linked`). */
+export async function linked(sql: Sql, raw: unknown): Promise<boolean> {
+  const { kithCampaignId } = (raw ?? {}) as { kithCampaignId?: unknown }
+  if (typeof kithCampaignId !== 'string' || !KITH_CAMPAIGN_ID.test(kithCampaignId)) return false
+  return (await linkedTables(sql, kithCampaignId)).length > 0
+}
+
+/**
+ * Kith.town's word on a campaign's stop sign (`KithSite.stopped`): up or down on
+ * every screen here as it is there. Answers with what came down here that
+ * Kith.town still has up.
+ */
+export async function stopped(sql: Sql, rooms: TableRooms, raw: unknown): Promise<StoppedAnswer> {
+  const told = stoppedOf(raw)
+  if (told === null) throw new Error('not a stop sign')
+  const tables = await linkedTables(sql, told.kithCampaignId)
+  const up = await Promise.all(
+    told.up.map(async ({ id, name, names, gm }) => ({
+      id,
+      name,
+      accounts: await accountsHere(sql, names),
+      gms: await accountsHere(sql, gm)
+    }))
+  )
+  const lifted = await Promise.all(
+    tables.map(async ({ id }) => {
+      if (up.length > 0) await wake(sql, id, rooms)
+      return (await rooms(id).hearStop({ rev: told.rev, up })) as string[]
+    })
+  )
+  return { ok: true, lifted: [...new Set(lifted.flat())] }
 }

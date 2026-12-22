@@ -104,8 +104,7 @@ export default function Sheet({
   at = p => (p === 'sheet' ? href.sheet(c.id) : href.sheetPage(c.id, p)),
   table = null,
   campaign,
-  notice = table?.notice,
-  stopSign
+  notice = table?.notice
 }: {
   c: Character
   readOnly?: boolean
@@ -121,8 +120,6 @@ export default function Sheet({
   campaign?: { href: string; name: string; fear: number } | undefined
   /** Under the band on every page: the GM's suggestions, on the player's own sheet. */
   notice?: ReactNode
-  /** The stop sign of the campaign their own character plays in, among the actions. */
-  stopSign?: React.ReactNode
 }) {
   const d = derive(c)
   const rules = hasRulesPanel(c)
@@ -242,7 +239,6 @@ export default function Sheet({
           </span>
         ) : (
           <span slot="actions" className="sheet-actions">
-            {stopSign}
             {ready && d.level < MAX_LEVEL && (
               <a className="btn on-plum" href={href.level(c.id)}>
                 Level up

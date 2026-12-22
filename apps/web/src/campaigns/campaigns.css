@@ -486,11 +486,6 @@ st-campaign.camp-dash::part(main) {
     justify-content: center;
     padding-inline: 0.4rem;
   }
-  /* Always at the bar's end, where a thumb finds it. */
-  .camp-dash .camp-bar .stop-sign {
-    min-height: 40px;
-    margin-inline-start: auto;
-  }
   /* The GM's marks are a thumb apart: two even rows of six. */
   .fact-fear .fear:has(.fear-btns) .track {
     max-width: 16rem;

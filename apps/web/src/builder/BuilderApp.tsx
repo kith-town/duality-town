@@ -19,7 +19,7 @@ import { useSettling, useSignedOutHere, useUnreached } from '../lib/settling'
 import type { SyncStatus } from '../lib/sync'
 import { SeatSync } from '../table/seat'
 import { useTable } from '../table/socket'
-import { StopNotice, StopSign, useMyTable } from '../table/stop'
+import { TableStop, useMyTable } from '../table/stop'
 import Builder, { type ExampleGroup, type SrdNotes } from './Builder'
 import { exportCharacters, importCharacters } from './backup'
 import { type Character, derive, REQUIRED_STEPS, stepsDone } from './character'
@@ -86,7 +86,7 @@ export default function BuilderApp({
   if (route.view === 'level' && stepsDone(c) < REQUIRED_STEPS.length)
     return (
       <>
-        <Paused c={c} />
+        <Stop c={c} />
         <Builder c={c} step={undefined} examples={examples} notes={notes} />
       </>
     )
@@ -95,21 +95,21 @@ export default function BuilderApp({
     return (
       <>
         {notice}
-        <Paused c={c} />
+        <Stop c={c} />
         <LevelUp key={`${c.id}-${c.levels.length}`} c={c} />
       </>
     )
   if (route.view === 'cards')
     return (
       <>
-        <Paused c={c} />
+        <Stop c={c} />
         <PrintCards c={c} />
       </>
     )
   return route.view === 'build' ? (
     <>
       {notice}
-      <Paused c={c} />
+      <Stop c={c} />
       <Builder c={c} step={route.step} examples={examples} notes={notes} />
     </>
   ) : (
@@ -140,20 +140,18 @@ function useTablesOf(c: Character): string[] {
     : seated
 }
 
-/** The pause, on every page of a character who is at a table: play may stop while they edit. */
-function Paused({ c }: { c: Character }) {
-  const tables = useTablesOf(c)
-  return tables.map(id => <StopNotice key={id} id={id} named={tables.length > 1} />)
+/** The stop sign, on every page of a character who is at a table: play may stop while they edit. */
+function Stop({ c }: { c: Character }) {
+  return <TableStop ids={useTablesOf(c)} />
 }
 
 /** The player's own sheet, with the party of the campaign it is assigned to. */
 function OwnSheet({ c, page }: { c: Character; page: SheetPage }) {
   const at = useParty(c.id)
   const carried = useCarried(c)
-  const tables = useTablesOf(c)
   return (
     <>
-      <Paused c={c} />
+      <Stop c={c} />
       <Sheet
         c={c}
         party={at?.party ?? null}
@@ -176,7 +174,6 @@ function OwnSheet({ c, page }: { c: Character; page: SheetPage }) {
             stepsDone(c) === REQUIRED_STEPS.length && <SeatWaiting c={c} />
           )
         }
-        stopSign={tables.map(id => <StopSign key={id} id={id} named={tables.length > 1} />)}
       />
       {at && !carried && <NewlySeated table={at.id} character={c} />}
       {at && <SuggestedNote waiting={at.table.suggestions.length} at="suggested" />}

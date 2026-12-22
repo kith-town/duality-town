@@ -135,8 +135,9 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   (`encounter.ts`) is the SRD's Battle Points (p.94), adjustments that follow from the roster are
   applied automatically, and countdowns follow p.91. It reuses the Builder's card frame
   (`PlayCard`), marks and section headers; its own styles are `campaigns/campaigns.css`.
-  A campaign page is the same for its GM and its players (`campaigns/CampaignTop.tsx`): the bar with the stop
-  sign, a row with Fear and the nearest countdown, then the tabs, on every tab. Notes is the GM's alone.
+  A campaign page is the same for its GM and its players (`campaigns/CampaignTop.tsx`): the bar, a
+  row with Fear and the nearest countdown, then the tabs, on every tab. Notes is the GM's alone. The stop
+  sign floats at the lower left of all of them ([ADR-006](adr/006-kith-managed-tables.md)).
 - **Players and the live table** ([ADR-004](adr/004-live-table.md), `campaigns/LiveTable.tsx`,
   `src/table/`, `src/server/table/`): the GM invites players from the Party ("Invite players", a
   link to `/campaigns/join/<invite>/`); the page names the campaign and its GM, and a signed-in player joins on a press (`/campaigns/t/<id>/`), brings a Builder character and stay

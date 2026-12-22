@@ -22,7 +22,7 @@ import { findAdversary, findEnvironment } from './data'
 import { INTENSITY } from './encounter'
 import { Fighter } from './Fighter'
 import { isDown, setTable, withOneMore } from './fight'
-import { CampaignStopSign, useSeats } from './LiveTable'
+import { useSeats } from './LiveTable'
 import { Bubble, EnvironmentCard, FearTrack, Head } from './parts'
 import { resolve } from './party'
 import { GmRolls } from './RollFeed'
@@ -166,7 +166,6 @@ export default function RunView({ c, e }: { c: Campaign; e: Encounter }) {
           />
         </div>
         <Bubble value={standing} label="Standing" sub={`of ${table.length}`} />
-        <CampaignStopSign c={c} />
         <div className="run-acts">{acts}</div>
       </header>
 
