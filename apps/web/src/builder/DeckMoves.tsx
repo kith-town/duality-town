@@ -1,56 +1,27 @@
 /** What the deck lets a player do: roll a card's dice, and move cards between loadout and vault. */
 import { Button } from 'kithtown/ui/react/button'
 import { useState } from 'react'
-import { cardDice, diceContext, notationOf } from './cardDice'
-import { type Character, type Derived, TRAITS, VAULT_FOR_GOOD } from './character'
+import { type Character, type Derived, VAULT_FOR_GOOD } from './character'
 import type { DomainCard } from './data'
 import type { Desk } from './desk'
-import { cap } from './marks'
+import { askTitle, cardAsk, cardVerb } from './rollAsks'
 import type { PlayFn } from './Sheet'
-import { signed } from './stats'
 
-/** A card's Roll: its Spellcast Roll, and the dice its text asks for. */
+/** A card's way into the dice tray: its Spellcast Roll, and the dice its text asks for. */
 export function CardRoll({ card, desk: { d, roll } }: { card: DomainCard; desk: Desk }) {
-  const text = card.text.replace(/\*/g, '')
-  const reacts = /reaction roll [^.]*?using your Spellcast trait/i.test(text)
-  /** The trait the card names for its own roll: "make a Strength Roll", not "when you make". */
-  const named = TRAITS.find(t => new RegExp(`(?<!when you )make an? ${t} Roll`, 'i').test(text))
-  // Nature's Tongue asks for Instinct first, and speaks of Spellcast Rolls after.
-  const cast = text.search(/Spellcast Roll/i)
-  const first = named ? text.search(new RegExp(`make an? ${named} Roll`, 'i')) : -1
-  const spell = !!d.spellcastTrait && (reacts || (cast >= 0 && !(named && first < cast)))
-  const rolls = spell ? d.spellcastTraits : named ? [named] : []
-  const dice = cardDice(card.text, diceContext(d))
-  if (!rolls.length && !dice.length) return null
-  const traits = rolls.map(t => `${signed(d.traits[t]?.value ?? 0)} ${cap(t)}`)
-  const title = [
-    ...(rolls.length
-      ? [`${spell ? 'Spellcast' : cap(named ?? '')} Roll: 2d12 ${traits.join(' or ')}`]
-      : []),
-    ...dice.map(x =>
-      [notationOf(x), x.type, x.damage ? 'damage' : '', x.per ? `by ${x.per}` : '']
-        .filter(Boolean)
-        .join(' ')
-    )
-  ].join(', ')
+  const ask = cardAsk(card, d)
+  if (!ask) return null
+  const verb = cardVerb(card)
   return (
     <Button native size="sm">
       <button
         type="button"
         className="mini"
-        aria-label={spell ? `Roll Spellcast: ${card.name}` : `Roll ${card.name}`}
-        title={title}
-        onClick={() =>
-          roll({
-            label: spell ? `Spellcast: ${card.name}` : card.name,
-            parts: [],
-            ...(rolls.length ? { traits: rolls } : { only: true }),
-            ...(reacts && !/Spellcast Roll/i.test(text) ? { reaction: true } : {}),
-            ...(dice.length ? { dice } : {})
-          })
-        }
+        aria-label={`${verb} ${card.name}`}
+        title={askTitle(ask, d)}
+        onClick={() => roll(ask)}
       >
-        Roll
+        {verb}
       </button>
     </Button>
   )

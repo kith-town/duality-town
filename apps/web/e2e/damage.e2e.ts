@@ -65,39 +65,44 @@ test('the Unstoppable Die adds to damage, turns up with a hit, and bars two cond
 }) => {
   await openSheet(page, guardian)
   await expect(page.getByRole('button', { name: 'Restrained' })).toBeDisabled()
-  await page.getByRole('button', { name: 'Roll Battleaxe attack' }).click()
+  await page.getByRole('button', { name: 'Attack with Battleaxe' }).click()
   const tray = page.getByRole('region', { name: 'Dice' })
+  await tray.getByRole('button', { name: 'Another modifier…' }).click()
   await expect(tray.getByText('Unstoppable Die, to damage')).toBeVisible()
-  await tray.getByRole('button', { name: 'Damage only' }).click()
+  await tray.getByRole('button', { name: 'Roll only the damage' }).click()
   await tray.getByRole('button', { name: 'It marked HP: Unstoppable Die to 3' }).click()
   await expect(tray.getByRole('button', { name: /^It marked HP/ })).toHaveCount(0)
 })
 
 test('a Rogue adds Sneak Attack after the attack roll', async ({ page }) => {
   await openSheet(page, { class: 'rogue', traits, armor: 'gambeson-armor', primary: 'greatstaff' })
-  await page.getByRole('button', { name: 'Roll Greatstaff attack' }).click()
+  await page.getByRole('button', { name: 'Attack with Greatstaff' }).click()
   const tray = page.getByRole('region', { name: 'Dice' })
-  await tray.getByRole('button', { name: /^Roll 2d12/ }).click()
+  // Closed, "Another modifier" leaves nothing it held in the roll.
+  const more = tray.getByRole('button', { name: 'Another modifier…' })
+  await more.click()
   await tray.getByRole('button', { name: /^Sneak Attack/ }).click()
-  await tray.getByRole('button', { name: /^Roll damage .* \+ d6$/ }).click()
+  await expect(tray.getByText(/magic \+ d6$/)).toBeVisible()
+  await more.click()
+  await expect(tray.getByText(/magic \+ d6$/)).toHaveCount(0)
+  await tray.getByRole('button', { name: 'Roll', exact: true }).click()
+  await tray.getByRole('button', { name: /^Sneak Attack/ }).click()
+  await tray.getByRole('button', { name: 'It hits: roll damage + d6' }).click()
   // Powerful: one more die, the lowest discarded.
   await expect(tray.locator('.dice-damage')).toContainText('dropped')
 })
 
-test('Roll opens on the traits, with none picked, and Escape gives the focus back', async ({
+test('Roll asks what to roll, a trait is one press, and Escape gives the focus back', async ({
   page
 }) => {
   await openSheet(page, guardian)
   const roll = page.locator('.fabs').getByRole('button', { name: /^Roll/ })
   await roll.click()
   const tray = page.getByRole('region', { name: 'Dice' })
-  await expect(tray.getByRole('button', { name: 'Roll 2d12' })).toBeFocused()
-  await expect(tray.getByRole('button', { name: 'No trait' })).toHaveAttribute(
-    'aria-pressed',
-    'true'
-  )
-  await tray.getByRole('button', { name: /^Strength/ }).click()
-  await expect(tray.getByRole('button', { name: 'Roll 2d12+2' })).toBeVisible()
+  await expect(tray).toBeFocused()
+  await tray.getByRole('button', { name: '+2 Strength' }).click()
+  await expect(tray.getByText('2d12 +2')).toBeVisible()
+  await expect(tray.getByRole('button', { name: 'Roll', exact: true })).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(tray).toHaveCount(0)
   await expect(roll).toBeFocused()

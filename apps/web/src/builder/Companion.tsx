@@ -1,13 +1,13 @@
 /** The Beastbound Ranger's companion sheet as one card, with its form and training. Rules: `wilds.ts`. */
 import { Button } from 'kithtown/ui/react/button'
 import { useState } from 'react'
-import { diceContext } from './cardDice'
 import type { Character, Derived, Play } from './character'
 import { Mini } from './Mini'
-import { PlayCard, Track, typeShort } from './marks'
+import { PlayCard, Track } from './marks'
 import { Uses } from './Rest'
 import type { RollAsk } from './rollAsk'
-import { addFlat, signed } from './stats'
+import { askTitle, companionAsk } from './rollAsks'
+import { signed } from './stats'
 import { updateCharacter } from './store'
 import {
   type Companion,
@@ -69,14 +69,10 @@ export function CompanionCard({
       </>
     )
 
-  // It gains what applies to the ranger's own attacks (SRD p.22), their damage bonuses too.
-  const bonus = diceContext(d)
-  const damage = addFlat(
-    `${d.proficiency}${s.die}`,
-    (bonus.damage ?? 0) + (k.damageType === 'physical' ? (bonus.physical ?? 0) : 0)
-  )
   const out = s.stressSlots > 0 && c.play.companionStress >= s.stressSlots
-  const type = typeShort(k.damageType)
+  const attack = companionAsk(c, d)
+  const hit = attack?.damage
+  const ask = out ? null : attack
 
   return (
     <>
@@ -97,7 +93,7 @@ export function CompanionCard({
         type={`${k.animal || 'Animal companion'} · Evasion ${s.evasion} · ${s.range}`}
         badge={
           <>
-            {damage} <small>{type}</small>
+            {hit?.notation} <small>{hit?.type}</small>
           </>
         }
         page={21}
@@ -108,21 +104,12 @@ export function CompanionCard({
             <button
               type="button"
               className="mini pcard-roll"
-              disabled={out}
-              aria-label={`Roll ${k.name || 'Companion'}: command with a Spellcast Roll`}
-              title={`Spellcast Roll to command, damage ${damage}`}
-              onClick={() =>
-                roll({
-                  label: `${k.name || 'Companion'}: Spellcast Roll`,
-                  parts: [],
-                  traits: d.spellcastTraits,
-                  // It gains what applies to the ranger's own attacks (SRD p.22): Wolf Form, Slayer Dice.
-                  damage: { notation: damage, type },
-                  experiences: s.experiences
-                })
-              }
+              disabled={!ask}
+              aria-label={`Attack with ${k.name || 'your companion'}`}
+              title={ask ? `Spellcast Roll to command: ${askTitle(ask, d)}` : undefined}
+              onClick={() => ask && roll(ask)}
             >
-              Roll
+              Attack
             </button>
           </Button>
         }
@@ -150,8 +137,8 @@ export function CompanionCard({
         )}
         <p className="item-line">
           {k.attack ? `${k.attack}: ` : 'Attack: '}
-          <b>{damage}</b> {k.damageType} damage at <b>{s.range}</b> range, using your Proficiency.
-          Any damage they take marks 1 Stress.
+          <b>{hit?.notation}</b> {k.damageType} damage at <b>{s.range}</b> range, using your
+          Proficiency. Any damage they take marks 1 Stress.
         </p>
         <p className="item-line">
           <b>Experiences:</b>{' '}

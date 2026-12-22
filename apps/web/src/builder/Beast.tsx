@@ -9,6 +9,7 @@ import { type Character, type Derived, type Play, TRAITS, type Trait } from './c
 import { cap, PlayCard, typeShort } from './marks'
 import { Uses } from './Rest'
 import type { RollAsk } from './rollAsk'
+import { askTitle, beastAsk } from './rollAsks'
 import { signed } from './stats'
 import { basesFor, formsFor, isEvolved, isHybrid, shapeOf, transformCost } from './wilds'
 
@@ -35,6 +36,7 @@ export function BeastSlot({
   const b = d.beast
   const w = d.beastAttack
   const mod = b ? d.traits[b.trait] : null
+  const ask = beastAsk(d)
   return (
     <div className="equip-slot">
       <h2 className="pane-head">
@@ -73,23 +75,19 @@ export function BeastSlot({
           }
           page={b.page}
           action={
-            <Button native size="sm">
-              <button
-                type="button"
-                className="mini pcard-roll"
-                onClick={() =>
-                  roll({
-                    label: `${b.name} attack`,
-                    parts: mod ? [{ label: cap(b.trait), value: mod.value }] : [],
-                    damage: { notation: w.damage, type: typeShort(w.type) }
-                  })
-                }
-                aria-label={`Roll ${b.name} attack`}
-                title={`Attack roll: 2d12${mod ? ` ${signed(mod.value)} ${cap(b.trait)}` : ''}, damage ${w.damage}`}
-              >
-                Roll
-              </button>
-            </Button>
+            ask && (
+              <Button native size="sm">
+                <button
+                  type="button"
+                  className="mini pcard-roll"
+                  onClick={() => roll(ask)}
+                  aria-label={`Attack with ${b.name}`}
+                  title={`Attack roll: ${askTitle(ask, d)}`}
+                >
+                  Attack
+                </button>
+              </Button>
+            )
           }
           foot={
             <Button native size="sm">

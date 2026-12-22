@@ -1,8 +1,5 @@
-/** What single class, subclass and transformation features do on their own card: their rolls, dice and switches. */
-import { roll as rollDice } from '@randsum/roller'
 import type { ReactNode } from 'react'
-import { diceContext } from './cardDice'
-import { MAX_FEED, TRAITS } from './character'
+import { MAX_FEED } from './character'
 import {
   type Form,
   favorOf,
@@ -11,17 +8,14 @@ import {
   holdPool,
   patronDie,
   prayerCount,
-  rollPrayer,
   spendFavor,
   switchForm
 } from './classPools'
 import type { Desk } from './desk'
 import { Mini } from './Mini'
 import { Track } from './marks'
-import { heldFeatures } from './party'
-import { useKey } from './rests'
+import { askTitle, canPay, featureAttack } from './rollAsks'
 import { StancePanel } from './StancePanel'
-import { signed } from './stats'
 import { updateCharacter } from './store'
 
 /** The Prayer Dice as they fell (SRD p.24): pick the ones to spend, then what they buy. */
@@ -63,21 +57,7 @@ function PrayerDice({ desk: { c, d, play } }: { desk: Desk }) {
         </span>
       ))}
       {spent && n > 0 && <span>All spent until the next session</span>}
-      {!c.play.prayer && (
-        <Mini
-          disabled={n === 0}
-          title={
-            n
-              ? 'At the start of each session; Start a new session rolls them too'
-              : 'Equal to your Seraph Spellcast trait, which is 0 or lower'
-          }
-          onClick={() =>
-            play({ prayer: rollPrayer(d, () => rollDice('1d4').total) ?? [] }, 'Rolled Prayer Dice')
-          }
-        >
-          Roll {n}d4 Prayer Dice
-        </Mini>
-      )}
+      {!c.play.prayer && <span>Not rolled yet this session</span>}
     </span>
   )
 }
@@ -154,19 +134,11 @@ function FormSwitch({ form, desk: { c, d, play } }: { form: Form; desk: Desk }) 
 /** Whatever a feature's card does beyond its uses and its counter; null for most. */
 export function classExtra(name: string, desk: Desk): ReactNode {
   const { c, d, play, roll } = desk
-  const patron = { sides: patronDie(d), flat: 0, type: '', damage: false }
   switch (name) {
     case 'Combo Strike':
       return d.comboDie ? (
         <span className="feed">
           Combo Die <b>{d.comboDie}</b>
-          <Mini
-            label="Roll a combo strike"
-            title="After a Melee weapon's damage: mark a Stress and roll the Combo Die"
-            onClick={() => roll({ label: 'Combo Strike', parts: [], only: true, combo: true })}
-          >
-            Roll
-          </Mini>
         </span>
       ) : null
     case 'Prayer Dice':
@@ -187,107 +159,25 @@ export function classExtra(name: string, desk: Desk): ReactNode {
         </Mini>
       ) : null
     }
-    case 'Focus Cannon': {
-      const notation = `${d.proficiency}d20${signed(3 + (diceContext(d).damage ?? 0))}`
-      return (
+    case 'Focus Cannon':
+    case 'Fangs': {
+      const ask = featureAttack(name, d)
+      return ask ? (
         <Mini
-          label="Roll Focus Cannon"
-          title={`Instinct Roll within Far range, for a Focus: damage ${notation} magic`}
-          disabled={!focusOf(c, d)?.held}
-          onClick={() =>
-            roll({
-              label: name,
-              parts: [],
-              traits: ['instinct'],
-              damage: { notation, type: 'mag' },
-              focus: true
-            })
-          }
+          label={`Attack with ${name}`}
+          title={`Attack roll: ${askTitle(ask, d)}${ask.focus ? ', for a Focus' : ''}`}
+          disabled={!canPay(ask, c, d)}
+          onClick={() => roll(ask)}
         >
-          Roll
+          Attack
         </Mini>
-      )
+      ) : null
     }
     case 'Patron’s Pact':
       return <PatronLines desk={desk} />
     case 'Wolf Form':
     case 'Patron’s Fury':
       return <FormSwitch form={name} desk={desk} />
-    case 'Howling Rampage': {
-      const wolf = formOf(c, d, 'Wolf Form')
-      return wolf?.on ? (
-        <Mini
-          label="Roll Howling Rampage"
-          title={`When you mark your last Stress: ${d.tier}d20 physical damage, then Wolf Form ends`}
-          onClick={() =>
-            roll({
-              label: name,
-              parts: [],
-              only: true,
-              dice: [{ count: d.tier, sides: 20, flat: 0, type: 'phy', damage: true }],
-              ends: wolf.key,
-              apart: true
-            })
-          }
-        >
-          Roll
-        </Mini>
-      ) : null
-    }
-    case 'Deathless Embrace':
-    case 'Otherworldly Ire':
-    case 'Deadly Vengeance': {
-      const once = name === 'Deadly Vengeance'
-      const owner = heldFeatures(d).find(f => f.name === name)?.owner
-      const use = once || !owner ? undefined : useKey('rest', owner, 0)
-      return (
-        <Mini
-          label={`Roll ${name}`}
-          title={`Patron Dice, d${patron.sides} each: ${once ? 'a Favor for all of them' : 'a Favor each'}`}
-          disabled={!favorOf(c, d)?.held || (!!use && (c.play.used ?? []).includes(use))}
-          onClick={() =>
-            roll({
-              label: name,
-              parts: [],
-              only: true,
-              favor: once ? 'once' : 'each',
-              ...(use ? { use } : {}),
-              dice: [
-                {
-                  ...patron,
-                  count: 1,
-                  per: once ? 'Hit Points marked' : 'Favor spent',
-                  ...(name === 'Otherworldly Ire' ? { high: true } : { over: 4 })
-                }
-              ]
-            })
-          }
-        >
-          Roll
-        </Mini>
-      )
-    }
-    case 'Fangs': {
-      const x = diceContext(d)
-      const bonus = (x.damage ?? 0) + (x.physical ?? 0)
-      const notation = `${d.proficiency}d6${bonus ? signed(bonus) : ''}`
-      return (
-        <Mini
-          label="Roll Fangs attack"
-          title={`Attack roll: 2d12 with a trait of your choice, damage ${notation}`}
-          onClick={() =>
-            roll({
-              label: 'Fangs attack',
-              parts: [],
-              traits: [...TRAITS],
-              damage: { notation, type: 'phy' }
-            })
-          }
-        >
-          Roll
-        </Mini>
-      )
-    }
     case 'Feed':
       return (
         <span className="feed">
@@ -305,16 +195,6 @@ export function classExtra(name: string, desk: Desk): ReactNode {
             tokens
             {c.play.feed === 0 && ': disadvantage on action and reaction rolls'}
           </span>
-          <Mini
-            label="Roll with a d20 Fear Die: a Feed token"
-            title="Spend a Feed token on an action roll: your Fear Die is a d20"
-            disabled={c.play.feed === 0}
-            onClick={() =>
-              roll({ label: 'Duality Roll', parts: [], traits: [...TRAITS], fed: true })
-            }
-          >
-            Roll
-          </Mini>
         </span>
       )
   }

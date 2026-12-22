@@ -5,6 +5,7 @@ import { type Derived, TRAITS } from './character'
 import { gearPath } from './homebrew'
 import { Calc, cap, Mark, PlayCard } from './marks'
 import type { RollAsk } from './rollAsk'
+import { weaponAsk, weaponTraits, weaponType } from './rollAsks'
 import { stanceAttack } from './stances'
 import { type SheetWeapon, signed } from './stats'
 
@@ -102,10 +103,6 @@ function ItemCard({
   )
 }
 
-/** Powerful and Massive: "roll an additional damage die and discard the lowest result". */
-const rollsExtra = (w: SheetWeapon) =>
-  /roll an additional damage die and discard the lowest/i.test(w.feature?.text ?? '')
-
 export function WeaponSlot({
   slot,
   w,
@@ -129,7 +126,7 @@ export function WeaponSlot({
   change?: string
   note?: ReactNode
   foot?: ReactNode
-  /** In the card's header, in place of its Roll. */
+  /** In the card's header, in place of its Attack. */
   action?: ReactNode
   bare?: boolean
   /** On the sheet: hands an attack with this weapon to the dice tray. */
@@ -137,8 +134,7 @@ export function WeaponSlot({
 }) {
   if (!w) return <EquipSlot slot={slot} change={change} empty={empty ?? 'Nothing equipped'} />
   /** The traits it can attack with: its own, a Spellcast trait, or any (Brawler's Strike). */
-  const own = TRAITS.find(t => t === w.trait)
-  const choices = own ? [own] : w.trait === 'spellcast' ? d.spellcastTraits : [...TRAITS]
+  const choices = weaponTraits(w, d)
   const trait = choices.length === 1 ? choices[0] : undefined
   const mod = trait ? d.traits[trait] : null
   const several =
@@ -154,7 +150,7 @@ export function WeaponSlot({
         ...steady.map(p => `${signed(p.value)} ${p.label}`)
       ]
     : [choices.length ? 'Uses a trait of your choice' : 'Attacks with a Spellcast trait: none yet']
-  const kind = w.type === 'physical or magic' ? 'phy or mag' : w.type === 'physical' ? 'phy' : 'mag'
+  const kind = weaponType(w)
   return (
     <EquipSlot slot={slot} change={change} empty="" {...(bare ? { bare } : {})}>
       <ItemCard
@@ -204,29 +200,11 @@ export function WeaponSlot({
               <button
                 type="button"
                 className="mini pcard-roll"
-                onClick={() =>
-                  roll({
-                    label: `${w.name} attack`,
-                    parts: [
-                      ...(mod && trait ? [{ label: cap(trait), value: mod.value }] : []),
-                      ...(w.attackBonus
-                        ? [{ label: w.feature?.name ?? 'Weapon', value: w.attackBonus }]
-                        : [])
-                    ],
-                    ...(choices.length > 1 ? { traits: choices } : {}),
-                    damage: {
-                      notation: w.damage,
-                      type: kind,
-                      ...(w.range === 'Melee' ? { melee: true } : {}),
-                      ...(w.magic ? { magic: w.magic } : {}),
-                      ...(rollsExtra(w) ? { extra: w.feature?.name } : {})
-                    }
-                  })
-                }
-                aria-label={`Roll ${w.name} attack`}
+                onClick={() => roll(weaponAsk(w, d))}
+                aria-label={`Attack with ${w.name}`}
                 title={`Attack roll: 2d12${attack === null ? '' : ` ${signed(attack)}`}, damage ${w.damage}`}
               >
-                Roll
+                Attack
               </button>
             </Button>
           ))

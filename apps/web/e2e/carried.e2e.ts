@@ -22,11 +22,11 @@ test('a second weapon is carried, equipped for a Stress, and taken back', async 
   await gear.getByLabel('Carry another weapon').selectOption({ label: 'Longbow' })
   await gear.getByRole('button', { name: 'Equip Longbow…' }).click()
   await gear.getByRole('button', { name: 'Now: mark a Stress, equip Longbow' }).click()
-  await expect(gear.getByRole('button', { name: 'Roll Longbow attack' })).toBeVisible()
-  await expect(gear.getByRole('button', { name: 'Roll Rapier attack' })).toHaveCount(0)
+  await expect(gear.getByRole('button', { name: 'Attack with Longbow' })).toBeVisible()
+  await expect(gear.getByRole('button', { name: 'Attack with Rapier' })).toHaveCount(0)
   await expect(page.getByText(/Equipped Longbow · Marked a Stress/)).toBeVisible()
   await page.getByRole('button', { name: 'Undo' }).last().click()
-  await expect(gear.getByRole('button', { name: 'Roll Rapier attack' })).toBeVisible()
+  await expect(gear.getByRole('button', { name: 'Attack with Rapier' })).toBeVisible()
   await expect(gear.getByRole('button', { name: 'Equip Longbow…' })).toBeVisible()
 })
 
@@ -34,7 +34,7 @@ test('a Brawler puts a weapon away and fights barehanded again', async ({ page }
   await openSheet(page, { ...bard, class: 'brawler', subclass: 'martial-artist' })
   const gear = page.locator('#pane-gear, .grp-weapons')
   await gear.getByRole('button', { name: 'Put away' }).click()
-  await expect(gear.getByRole('button', { name: /Roll Brawler.s Strike attack/ })).toBeVisible()
+  await expect(gear.getByRole('button', { name: /Attack with Brawler.s Strike/ })).toBeVisible()
   await expect(gear.getByRole('button', { name: 'Equip Rapier…' })).toBeVisible()
 })
 

@@ -26,12 +26,12 @@ test('a feature the numbers already hold starts as one line that says where', as
   ).toBeVisible()
 })
 
-test('a folded card keeps its Roll, and a grimoire the names of its spells', async ({ page }) => {
+test('a folded card keeps its Cast, and a grimoire the names of its spells', async ({ page }) => {
   await openSheet(page, wizard)
   const book = page.locator('.pcard', { hasText: 'Book of Ava' })
   await book.locator('.pcard-fold').click()
   await expect(book).toContainText('Power Push, Tava’s Armor, Ice Spike')
-  await expect(book.getByRole('button', { name: /^Roll/ })).toBeVisible()
+  await expect(book.getByRole('button', { name: /^Cast/ })).toBeVisible()
 })
 
 test('potions come first in the Inventory, and say what they do', async ({ page }) => {

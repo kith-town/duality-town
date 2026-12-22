@@ -114,7 +114,7 @@ test('the weapons sit in the top, above the pages, on any screen', async ({ page
   if (!isMobile) await page.setViewportSize({ width: 768, height: 1024 })
   await openSaved(page, seated)
   const weapons = page.locator('.top-groups .grp-weapons')
-  await expect(weapons.getByRole('button', { name: 'Roll Longsword attack' })).toBeVisible()
+  await expect(weapons.getByRole('button', { name: 'Attack with Longsword' })).toBeVisible()
   await expect(page.locator('st-sheet-columns .grp-weapons')).toHaveCount(0)
   const pages = await box(page, '.sheet-tabs')
   const w = await box(page, '.grp-weapons')
@@ -124,7 +124,7 @@ test('the weapons sit in the top, above the pages, on any screen', async ({ page
 test('the Undo message never covers the dice tray', async ({ page, isMobile }) => {
   if (!isMobile) await page.setViewportSize({ width: 760, height: 900 })
   await openSaved(page, seated)
-  await page.getByRole('button', { name: 'Roll Longsword attack' }).click()
+  await page.getByRole('button', { name: 'Attack with Longsword' }).click()
   await page
     .locator('.hope-sec')
     .getByRole('button', { name: 'Hope 3' })
@@ -151,11 +151,4 @@ test('Story and Log are pages of their own, under the top that stays', async ({ 
   await expect(page.getByRole('heading', { name: 'Level-ups' })).toBeVisible()
   await pages.getByRole('link', { name: 'Sheet' }).click()
   await expect(page.locator('[data-deck="loadout"]').first()).toBeVisible()
-})
-
-test('every roll button says Roll and its tooltip names the dice', async ({ page }) => {
-  await openSheet(page)
-  const roll = page.locator('.traits').getByRole('button', { name: /^Roll/ }).first()
-  await expect(roll).toHaveText('Roll')
-  await expect(roll).toHaveAttribute('title', /2d12/)
 })

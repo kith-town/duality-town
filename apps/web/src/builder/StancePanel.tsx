@@ -1,18 +1,13 @@
 /** The Martial Artist's stances on the sheet: Focus, the active stance, and the ones they know. Rules: `stances.ts`. */
-import { roll as rollDice } from '@randsum/roller'
 import { useState } from 'react'
-import { contextOf } from './abilities'
 import type { Play } from './character'
 import { focusOf, holdPool, type Pool } from './classPools'
 import type { Desk } from './desk'
 import { Mini } from './Mini'
 import { Md } from './marks'
 import { heldFeatures } from './party'
-import { useKey } from './rests'
 import { openStances, STANCES } from './stances'
 import { updateCharacter } from './store'
-
-const REFOCUSED = useKey('rest', 'focus', 0)
 
 /** The stances still to learn, each with what it does. */
 export function StancePicks({
@@ -50,41 +45,9 @@ export function StancePicks({
   )
 }
 
-/** Clears Focus and rolls it anew: a d6 for each point of Instinct, keeping the highest. */
-function Refocus({ desk: { c, d, play }, focus }: { desk: Desk; focus: Pool }) {
-  const n = Math.max(0, contextOf(d).traits.instinct ?? 0)
-  const used = c.play.used ?? []
-  const go = () => {
-    const dice = Array.from({ length: n }, () => rollDice('1d6').total)
-    play(
-      { ...holdPool(c.play, focus, Math.max(...dice)), used: [...used, REFOCUSED] },
-      `Refocused: ${dice.join(', ')}`
-    )
-  }
-  return (
-    <span className="feed">
-      Refocus, once per rest
-      <Mini
-        label="Roll to refocus"
-        title={
-          n
-            ? `${n}d6, your Instinct: clear your Focus, then gain the highest`
-            : 'As many d6s as your Instinct, which is 0 or lower'
-        }
-        disabled={n === 0 || used.includes(REFOCUSED)}
-        onClick={go}
-      >
-        Roll
-      </Mini>
-    </span>
-  )
-}
-
 /** What the active stance's own words let a player spend or mark. */
 function StanceCosts({ desk: { c, d, play }, focus }: { desk: Desk; focus: Pool }) {
   const stance = d.stance
-  /** The last d4 that gave no Focus. */
-  const [miss, setMiss] = useState<number | null>(null)
   // Honed is paid for in the dice tray, with the attack it adds to.
   if (!stance || stance.slug === 'honed') return null
   const says = (what: string) => stance.text.toLowerCase().includes(`**${what}**`)
@@ -109,28 +72,11 @@ function StanceCosts({ desk: { c, d, play }, focus }: { desk: Desk; focus: Pool 
           Use it: a Hope
         </Mini>
       )}
-      {stance.slug === 'invigorating' && (
-        <Mini
-          label="Roll for a Focus"
-          title="After a successful attack: d4, and a 4 gives a Focus"
-          disabled={focus.held >= focus.max}
-          onClick={() => {
-            const n = rollDice('1d4').total
-            setMiss(n === 4 ? null : n)
-            if (n === 4) play(holdPool(c.play, focus, focus.held + 1), 'Rolled a 4 on the d4')
-          }}
-        >
-          Roll
-        </Mini>
-      )}
-      {miss !== null && stance.slug === 'invigorating' && (
-        <small aria-live="polite">Rolled a {miss}: no Focus</small>
-      )}
     </>
   )
 }
 
-/** Stance Fighter's card: refocus, shift between the stances known, drop out, and learn more. */
+/** Stance Fighter's card: shift between the stances known, drop out, and learn more. */
 export function StancePanel({ desk }: { desk: Desk }) {
   const { c, d, play } = desk
   const [changing, setChanging] = useState(false)
@@ -150,7 +96,6 @@ export function StancePanel({ desk }: { desk: Desk }) {
     }))
   return (
     <div className="stances">
-      <Refocus desk={desk} focus={focus} />
       <ul>
         {STANCES.filter(s => known.includes(s.slug)).map(s => {
           const on = d.stance?.slug === s.slug

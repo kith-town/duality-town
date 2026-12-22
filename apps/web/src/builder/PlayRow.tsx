@@ -5,7 +5,7 @@
  */
 import { Button } from 'kithtown/ui/react/button'
 import { has, ruleConditions } from '../campaigns/rulesets'
-import { CONDITIONS, TRAITS } from './character'
+import { CONDITIONS } from './character'
 import { barredFrom, conditionsOf } from './classPools'
 import type { Desk } from './desk'
 import { Calc, Md, Src, Track } from './marks'
@@ -99,9 +99,9 @@ export function FeatureCell({ desk }: { desk: Desk }) {
   )
 }
 
-/** Each Experience on a line: name, bonus, Roll. */
+/** Each Experience on a line: name and bonus. A roll adds one in the dice tray. */
 export function ExperienceCell({ desk }: { desk: Desk }) {
-  const { c, d, roll } = desk
+  const { c, d } = desk
   return (
     <div className="vr-cell vr-meter vr-exp">
       <span className="vr-label">Experience</span>
@@ -123,20 +123,6 @@ export function ExperienceCell({ desk }: { desk: Desk }) {
                 >
                   <b>{signed(e.value)}</b>
                 </Calc>
-                <Button native size="sm">
-                  <button
-                    type="button"
-                    className="mini pcard-use"
-                    disabled={c.play.hope < 1}
-                    title="Spend a Hope to add this Experience to a roll it fits"
-                    aria-label={`Roll with ${e.name}: spend a Hope`}
-                    onClick={() =>
-                      roll({ label: e.name, parts: [], traits: [...TRAITS], picked: [e.index] })
-                    }
-                  >
-                    Roll
-                  </button>
-                </Button>
               </li>
             )
           })}

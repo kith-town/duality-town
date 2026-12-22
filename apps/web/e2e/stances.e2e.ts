@@ -31,13 +31,23 @@ test('a Martial Artist learns two stances, shifts into one and drops out of it',
   await page.getByRole('button', { name: 'Shift into Reliable for a Focus' }).click()
   await expect(page.getByRole('group', { name: 'Focus: 0 of 6' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Shift into Quick for a Focus' })).toBeDisabled()
-  await page.getByRole('button', { name: 'Roll Brawler’s Strike attack' }).click()
+  await page.getByRole('button', { name: 'Attack with Brawler’s Strike' }).click()
   await expect(tray(page).getByText('Reliable stance')).toBeVisible()
-  await expect(tray(page).getByRole('button', { name: 'Roll 2d12+3' })).toBeVisible()
+  await expect(tray(page).getByText('2d12 +3')).toBeVisible()
   await tray(page).getByRole('button', { name: 'Close the dice' }).click()
 
-  await page.getByRole('button', { name: 'Roll to refocus' }).click()
-  await expect(page.getByRole('button', { name: 'Roll to refocus' })).toBeDisabled()
+  await page.locator('.dice-btn').click()
+  const refocus = tray(page).getByRole('button', { name: /^Refocus/ })
+  await refocus.click()
+  await expect(tray(page).getByText(/^Rolled \d/)).toBeVisible()
+  // An Attack on the sheet takes the place of what was thrown.
+  await page
+    .getByRole('button', { name: 'Attack with Brawler’s Strike' })
+    .evaluate(b => (b as HTMLElement).click())
+  await expect(tray(page).getByText('2d12 +3')).toBeVisible()
+  await tray(page).getByRole('button', { name: '‹ Back' }).click()
+  await expect(refocus).toBeDisabled()
+  await tray(page).getByRole('button', { name: 'Close the dice' }).click()
   await page.getByRole('button', { name: 'Drop out of Reliable' }).click()
   await expect(page.getByRole('button', { name: 'Shift into Reliable for a Focus' })).toBeEnabled()
 })
@@ -91,15 +101,15 @@ test('Focus Cannon and Honed each cost a Focus', async ({ page }) => {
     stances: ['honed', 'quick'],
     play: { stance: 'honed', counters: { [FOCUS]: 2 } }
   })
-  await page.getByRole('button', { name: 'Roll Focus Cannon' }).click()
-  await expect(tray(page).getByRole('button', { name: 'Damage only' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Attack with Focus Cannon' }).click()
   const honed = tray(page).getByRole('button', { name: /^Honed/ })
   await honed.click()
-  await tray(page)
-    .getByRole('button', { name: /^Roll 2d12/ })
-    .click()
+  await tray(page).getByRole('button', { name: 'Roll', exact: true }).click()
   await expect(page.getByRole('group', { name: 'Focus: 0 of 6' })).toBeVisible()
-  await expect(tray(page).getByRole('button', { name: /^Roll damage 4d20/ })).toBeVisible()
-  await tray(page).getByRole('button', { name: 'Roll again' }).click()
-  await expect(tray(page).getByRole('button', { name: /^Roll 2d12/ })).toBeDisabled()
+  await expect(tray(page).getByRole('button', { name: /^It hits/ })).toHaveAttribute(
+    'title',
+    /^4d20/
+  )
+  await tray(page).getByRole('button', { name: 'Done' }).click()
+  await expect(page.getByRole('button', { name: 'Attack with Focus Cannon' })).toBeDisabled()
 })
