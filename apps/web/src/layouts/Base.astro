@@ -185,6 +185,7 @@ const builtOn = new Date().toISOString().slice(0, 10)
       </Footer>
     </st-page>
     <script>
+      import { SIGN_IN_FAILED } from '../lib/auth/paths'
       import { initBrowserObservability } from '../lib/observability'
       import { startMasonry } from '../lib/masonry'
       import { countViews } from 'kithtown/worker/usage/browser'
@@ -194,6 +195,9 @@ const builtOn = new Date().toISOString().slice(0, 10)
       // Anonymous page counts; skipped when the browser asks not to be tracked.
       countViews()
       startMasonry()
+      // A sign-in that did not finish and came back to this page: its one notice.
+      if (document.cookie.includes(SIGN_IN_FAILED))
+        void import('../lib/auth/signInFailed').then(m => m.saySignInFailed()).catch(() => undefined)
     </script>
   </body>
 </html>

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, spyOn } from 'bun:test'
 import { fakeKith } from 'kithtown/client/testing'
 import type { SessionAnswer } from '../../lib/auth/paths'
-import { AUTH_PATHS, KITH, SITE_HOST, signInFor } from '../../lib/auth/paths'
+import { AUTH_PATHS, KITH, SIGN_IN_FAILED, SITE_HOST, signInFor } from '../../lib/auth/paths'
 import type { AuthDeps } from '../auth/index'
 import { discordAvatar, handleAuth, identityOf, KITH_AWAY } from '../auth/index'
 import { SESSION_MS, waitingFor } from '../auth/store'
@@ -377,6 +377,31 @@ describe('Sign in with Kith', () => {
     expect(kith.origin + kith.pathname).toBe(KITH.handOff)
     expect(kith.searchParams.get('for')).toBe('duality-town')
     expect(kith.searchParams.get('sign-in')).toBe('here')
+  })
+
+  it('marks a sign-in Kith could not finish, so the page can say so', async () => {
+    const errors = spyOn(console, 'error').mockImplementation(() => undefined)
+    try {
+      const d = deps()
+      const start = await answer(get(`${AUTH_PATHS.handOff}?from=kith&sign-in=1&to=%2Fbuild%2F`), d)
+      const state = new URL(start.headers.get('location') ?? '').searchParams.get('state')
+      const back = (query: string) =>
+        answer(
+          get(
+            `${AUTH_PATHS.handOff}?from=kith&sign-in=here&state=${state}&${query}`,
+            cookies(start)[0]
+          ),
+          d
+        )
+      // The stand-in Kith answers 500 (`beforeEach`).
+      const broken = await back(`code=${'a'.repeat(64)}`)
+      expect(broken.headers.get('location')).toBe('/sign-in/?to=%2Fbuild%2F')
+      expect(cookies(broken)).toContain(SIGN_IN_FAILED)
+      // Only signed out there: the sign-in page, and nothing went wrong.
+      expect(cookies(await back('none=1'))).not.toContain(SIGN_IN_FAILED)
+    } finally {
+      errors.mockRestore()
+    }
   })
 
   it('gives no passes: Kith is the only site that does', async () => {
