@@ -1,11 +1,13 @@
 /** The Beastbound Ranger's companion sheet as one card, with its form and training. Rules: `wilds.ts`. */
 import { Button } from 'kithtown/ui/react/button'
 import { useState } from 'react'
+import { diceContext } from './cardDice'
 import type { Character, Derived, Play } from './character'
-import type { RollAsk } from './Dice'
+import { Mini } from './Mini'
 import { PlayCard, Track, typeShort } from './marks'
 import { Uses } from './Rest'
-import { signed } from './stats'
+import type { RollAsk } from './rollAsk'
+import { addFlat, signed } from './stats'
 import { updateCharacter } from './store'
 import {
   type Companion,
@@ -67,7 +69,12 @@ export function CompanionCard({
       </>
     )
 
-  const damage = `${d.proficiency}${s.die}`
+  // It gains what applies to the ranger's own attacks (SRD p.22), their damage bonuses too.
+  const bonus = diceContext(d)
+  const damage = addFlat(
+    `${d.proficiency}${s.die}`,
+    (bonus.damage ?? 0) + (k.damageType === 'physical' ? (bonus.physical ?? 0) : 0)
+  )
   const out = s.stressSlots > 0 && c.play.companionStress >= s.stressSlots
   const type = typeShort(k.damageType)
 
@@ -153,7 +160,14 @@ export function CompanionCard({
             .map(e => `${e.name} ${signed(e.value)}`)
             .join(', ') || 'none named yet'}
         </p>
-        <TrainingList c={c} k={k} toChoose={s.toChoose} names={s.experiences} uses={uses} />
+        <TrainingList
+          k={k}
+          toChoose={s.toChoose}
+          earned={s.earned}
+          names={s.experiences}
+          uses={uses}
+          setTraining={training => save({ training })}
+        />
       </PlayCard>
     </>
   )
@@ -229,23 +243,27 @@ function CompanionForm({
   )
 }
 
-function TrainingList({
-  c,
+/** The training a companion has, and the options still to choose. */
+export function TrainingList({
   k,
   toChoose,
+  earned,
   names,
-  uses
+  uses,
+  from = 0,
+  setTraining
 }: {
-  c: Character
   k: Companion
   toChoose: number
+  /** How many count: a character with more has picked past what their levels give. */
+  earned: number
   names: { index: number; name: string }[]
-  uses: UsesProps
+  /** The options' limited uses, on the sheet. A level up has none, and spells out what each gives. */
+  uses?: UsesProps
+  /** Lists only the options after this many: a level up's own. */
+  from?: number
+  setTraining: (training: Training[]) => void
 }) {
-  const setTraining = (training: Training[]) =>
-    updateCharacter(c.id, x =>
-      x.companion ? { ...x, companion: { ...x.companion, training } } : x
-    )
   const add = (option: TrainingId) =>
     setTraining([
       ...k.training,
@@ -263,52 +281,75 @@ function TrainingList({
         <b>Training</b>
         {toChoose > 0 && <span className="tstat-badge">{toChoose} to choose</span>}
       </p>
-      {k.training.length > 0 && (
+      {k.training.length > from && (
         <ul>
-          {k.training.map((t, i) => (
-            <li key={i}>
+          {k.training.map((t, i) =>
+            i < from ? null : (
+              <li key={i}>
+                <span>
+                  <b>{TRAINING[t.option].name}.</b> {TRAINING[t.option].gain}
+                  {i >= earned && <i> More than your levels give: it does not count.</i>}
+                  {uses && (
+                    <Uses
+                      owner={`companion:${t.option}`}
+                      text={TRAINING[t.option].gain}
+                      {...uses}
+                    />
+                  )}
+                </span>
+                {t.option === 'intelligent' && (
+                  <select
+                    aria-label="Experience raised"
+                    value={t.experience ?? 0}
+                    onChange={e => patch(i, { experience: Number(e.target.value) })}
+                  >
+                    {names.map(n => (
+                      <option key={n.index} value={n.index}>
+                        {n.name || `Experience ${n.index + 1}`}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                {t.option === 'vicious' && (
+                  <select
+                    aria-label="What Vicious steps up"
+                    value={t.step ?? 'damage'}
+                    onChange={e => patch(i, { step: e.target.value as Training['step'] })}
+                  >
+                    <option value="damage">Damage die</option>
+                    <option value="range">Range</option>
+                  </select>
+                )}
+                <Button native size="sm">
+                  <button
+                    type="button"
+                    className="mini"
+                    aria-label={`Remove ${TRAINING[t.option].name}`}
+                    onClick={() => setTraining(k.training.filter((_, j) => j !== i))}
+                  >
+                    Remove
+                  </button>
+                </Button>
+              </li>
+            )
+          )}
+        </ul>
+      )}
+      {toChoose > 0 && !uses && (
+        <ul>
+          {openTraining(k).map(id => (
+            <li key={id}>
               <span>
-                <b>{TRAINING[t.option].name}.</b> {TRAINING[t.option].gain}
-                <Uses owner={`companion:${t.option}`} text={TRAINING[t.option].gain} {...uses} />
+                <b>{TRAINING[id].name}.</b> {TRAINING[id].gain}
               </span>
-              {t.option === 'intelligent' && (
-                <select
-                  aria-label="Experience raised"
-                  value={t.experience ?? 0}
-                  onChange={e => patch(i, { experience: Number(e.target.value) })}
-                >
-                  {names.map(n => (
-                    <option key={n.index} value={n.index}>
-                      {n.name || `Experience ${n.index + 1}`}
-                    </option>
-                  ))}
-                </select>
-              )}
-              {t.option === 'vicious' && (
-                <select
-                  aria-label="What Vicious steps up"
-                  value={t.step ?? 'damage'}
-                  onChange={e => patch(i, { step: e.target.value as Training['step'] })}
-                >
-                  <option value="damage">Damage die</option>
-                  <option value="range">Range</option>
-                </select>
-              )}
-              <Button native size="sm">
-                <button
-                  type="button"
-                  className="mini"
-                  aria-label={`Remove ${TRAINING[t.option].name}`}
-                  onClick={() => setTraining(k.training.filter((_, j) => j !== i))}
-                >
-                  Remove
-                </button>
-              </Button>
+              <Mini label={`Train ${TRAINING[id].name}`} onClick={() => add(id)}>
+                Train
+              </Mini>
             </li>
           ))}
         </ul>
       )}
-      {toChoose > 0 && (
+      {toChoose > 0 && uses && (
         <span className="training-add">
           {openTraining(k).map(id => (
             <Button native key={id}>

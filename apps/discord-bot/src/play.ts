@@ -47,6 +47,7 @@ import {
   throwExtras
 } from '../../web/src/builder/rolls'
 import { asMarked } from '../../web/src/builder/selfCare'
+import { stanceAttack, stanceStyle } from '../../web/src/builder/stances'
 import type { SheetWeapon } from '../../web/src/builder/stats'
 import { MAX_FEAR } from '../../web/src/campaigns/campaign'
 import { type Account, sheetUrl } from './account'
@@ -289,6 +290,7 @@ export async function sheetRoll(
   const parts = [
     ...ask.parts,
     ...(exp ? [{ label: exp.name, value: exp.value }] : []),
+    ...(ask.damage && !req.reaction ? stanceAttack(d) : []),
     ...(surge ? [{ label: 'Wild Surge Die', value: surge }] : []),
     ...(extra.total ? [{ label: 'Wolf Form', value: extra.total }] : [])
   ]
@@ -326,8 +328,9 @@ export async function sheetRoll(
     fear: r.fear,
     die: r.die
   }
-  const own = ask.damage ? rollDamage(ask.damage.notation, r.outcome === 'critical') : null
-  const more = throwExtras(own ? standingDice(c, d, 'damage') : [])
+  const style = req.reaction ? undefined : stanceStyle(d)
+  const own = ask.damage ? rollDamage(ask.damage.notation, r.outcome === 'critical', style) : null
+  const more = throwExtras(own ? standingDice(c, d, 'damage') : [], style)
   const damage = own && {
     ...own,
     rolled: [...own.rolled, ...more.rolled],
@@ -511,7 +514,7 @@ export async function takeDamage(
   if (dm.hp > 0) {
     const m = markPatch(loaded, 'hp', dm.hp)
     if (isRefusal(m)) return m
-    patch = { ...patch, ...m.patch }
+    patch = { ...patch, ...m.patch, ...(dm.hp >= 3 && d.stance ? { stance: null } : {}) }
     lines.push(...m.lines)
   } else lines.push('No Hit Points marked')
   const saved = Object.keys(patch).length

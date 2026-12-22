@@ -31,6 +31,7 @@ function nameOf(owner: string, named: Namer): string {
   const known = named(owner)
   if (known) return known
   if (owner === 'hope-feature') return 'Hope feature'
+  if (owner.endsWith(':Stance Fighter') || owner === 'focus') return 'Focus'
   const rest = owner.includes(':') ? owner.slice(owner.lastIndexOf(':') + 1) : owner
   return rest.replace(/-/g, ' ').replace(/^./, x => x.toUpperCase())
 }
@@ -123,6 +124,12 @@ export function describeMarks(was: Play, patch: Partial<Play>, named: Namer = ()
       if (a !== b) lines.push(`${nameOf(k, named)}: ${a} → ${b}`)
     }
   }
+  if (has('stance') && (now.stance || was.stance))
+    lines.push(
+      now.stance
+        ? `Shifted into ${nameOf(now.stance, named)} stance`
+        : `Dropped out of ${nameOf(was.stance ?? '', named)} stance`
+    )
   if (has('prayer')) {
     const faces = (l: number[] | undefined) => (l?.length ? l.join(', ') : 'none')
     lines.push(`Prayer Dice: ${faces(now.prayer)}`)

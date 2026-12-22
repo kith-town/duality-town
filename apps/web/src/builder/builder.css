@@ -3282,10 +3282,43 @@ dialog.beast-pick {
   flex: 1 1 12rem;
 }
 .training .tstat-badge {
+  display: inline;
   margin-left: 0.4rem;
   font-size: 0.62rem;
   font-weight: 700;
   text-transform: uppercase;
+}
+/* The Martial Artist's stances: the active one stands out. */
+.stances {
+  display: grid;
+  gap: 0.35rem;
+  width: 100%;
+}
+.stances > ul {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stances > ul > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.5rem;
+  padding: 0.3rem 0.45rem;
+  border-radius: 6px;
+  background: var(--paper-sunk);
+  font-size: 0.82rem;
+}
+.stances > ul > li.on {
+  box-shadow: inset 0 0 0 2px var(--plum-tint);
+}
+.stances > ul > li > span:first-child {
+  flex: 1 1 100%;
+}
+.stances > st-button > button {
+  justify-self: start;
 }
 .training-add {
   display: flex;

@@ -30,10 +30,16 @@ export function hopeGain(text: string, play: Play): Partial<Play> {
 /** Where Won’t Stay Dead keeps the Hit Points it has marked for good (SRD p.45). */
 export const LOST_HP = 'transformation:Won’t Stay Dead'
 
-/** Marks as the sheet takes them: the last Hit Point drops a Druid out of Beastform (SRD p.14). */
+/**
+ * Marks as the sheet takes them: the last Hit Point drops a Druid out of Beastform
+ * (SRD p.14) and a Martial Artist out of a stance (p.13). */
 export const asMarked = (play: Play, marks: Partial<Play>, hpMax: number): Partial<Play> =>
-  play.beastform && marks.hp !== undefined && marks.hp >= hpMax
-    ? { ...marks, beastform: null, beastBase: null, beastTrait: null }
+  marks.hp !== undefined && marks.hp >= hpMax
+    ? {
+        ...marks,
+        ...(play.beastform ? { beastform: null, beastBase: null, beastTrait: null } : {}),
+        ...(play.stance ? { stance: null } : {})
+      }
     : marks
 
 type Part = { label: string; value: number }

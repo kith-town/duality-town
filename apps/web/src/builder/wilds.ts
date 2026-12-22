@@ -164,17 +164,27 @@ export type CompanionSheet = {
   die: string
   range: string
   experiences: { index: number; name: string; value: number }[]
-  /** Training options the character has earned and not yet chosen. */
+  /** Training options the character has earned, and those not yet chosen. */
+  earned: number
   toChoose: number
   hopeSlot: boolean
   has: (id: TrainingId) => boolean
 }
 
+/** Training the subclass's later cards give on their own (p.20). */
+const TRAINED_BY: Record<string, number> = { 'Expert Training': 1, 'Advanced Training': 2 }
+
 /**
- * The companion's numbers. `earned` is how many training options the
- * character has: one per level gained, plus the subclass's own (p.20, p.22).
+ * The companion's numbers. The training a character has earned is one option per
+ * level gained with the companion, plus the subclass's own features (p.20, p.22).
  */
-export function companionSheet(k: Companion, earned: number, experiences: number): CompanionSheet {
+export function companionSheet(
+  k: Companion,
+  levels: number,
+  experiences: number,
+  features: string[] = []
+): CompanionSheet {
+  const earned = features.reduce((n, f) => n + (TRAINED_BY[f] ?? 0), levels)
   const taken = k.training.slice(0, earned)
   const count = (id: TrainingId) => taken.filter(t => t.option === id).length
   const steps = (what: 'damage' | 'range') =>
@@ -190,6 +200,7 @@ export function companionSheet(k: Companion, earned: number, experiences: number
       name: name.trim(),
       value: 2 + taken.filter(t => t.option === 'intelligent' && t.experience === index).length
     })),
+    earned,
     toChoose: Math.max(0, earned - k.training.length),
     hopeSlot: count('light') > 0,
     has: id => count(id) > 0

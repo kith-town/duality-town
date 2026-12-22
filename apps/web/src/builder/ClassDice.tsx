@@ -2,8 +2,9 @@
 import { roll } from '@randsum/roller'
 import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useState } from 'react'
-import type { Character, Derived, Play } from './character'
-import { type Boost, insteadOfHope, takeInstead } from './classPools'
+import type { Character, Derived } from './character'
+import { type Boost, focusOf, holdPool, insteadOfHope, takeInstead } from './classPools'
+import { heldFeatures } from './party'
 import type { RollLog } from './rollLog'
 import type { Extra } from './rolls'
 import type { PlayFn } from './Sheet'
@@ -20,7 +21,7 @@ const pickedOf = (b: Boost, picked: Record<string, number>) =>
 /** The dice the picked boosts put on a roll. */
 export const extrasOf = (boosts: Boost[], picked: Record<string, number>): Extra[] =>
   boosts.flatMap(b => {
-    const n = pickedOf(b, picked)
+    const n = b.proficiency ? 0 : pickedOf(b, picked)
     return n ? [{ name: b.name, count: n, sides: b.sides }] : []
   })
 
@@ -73,7 +74,7 @@ export function BoostPicks({
             title={b.title}
             onClick={() => set({ ...picked, [b.key]: now === n ? 0 : n })}
           >
-            {b.name} {n > 1 ? n : ''}d{b.sides}
+            {b.name} {b.proficiency ? '' : `${n > 1 ? n : ''}d${b.sides}`}
             {b.who ? <small> {b.who}</small> : null}
           </Facet>
         ))
@@ -171,13 +172,13 @@ export function comboChain(throwDie: () => number, most = 100): number[] {
 
 /** Combo Strike: a Stress, then the chain, its total added to the attack's damage. */
 export function ComboStrike({
-  play,
+  c,
   d,
   mark,
   keep,
   base
 }: {
-  play: Play
+  c: Character
   d: Derived
   mark: PlayFn
   keep: RollLog['keep']
@@ -187,13 +188,19 @@ export function ComboStrike({
   const [chain, setChain] = useState<number[] | null>(null)
   if (!d.comboDie) return null
   const extra = chain?.reduce((n, x) => n + x, 0) ?? 0
-  const start = () => {
+  const { play } = c
+  // Flow State (SRD p.12): a Focus in place of the Stress.
+  const focus = heldFeatures(d).some(f => f.name === 'Flow State') ? focusOf(c, d) : null
+  const start = (withFocus = false) => {
     const rolled = comboChain(
       () => roll({ sides: Number(d.comboDie?.slice(1)), quantity: 1 }).total
     )
     const total = rolled.reduce((n, x) => n + x, 0)
     setChain(rolled)
-    mark({ stress: play.stress + 1 }, 'Combo strike')
+    mark(
+      withFocus && focus ? holdPool(play, focus, focus.held - 1) : { stress: play.stress + 1 },
+      'Combo strike'
+    )
     keep({
       label: 'Combo strike',
       result: `+${total} damage`,
@@ -219,11 +226,24 @@ export function ComboStrike({
               className="btn ghost"
               disabled={play.stress >= d.stress.value}
               title="Mark a Stress, then roll your Combo Die until a result is lower than the one before"
-              onClick={start}
+              onClick={() => start()}
             >
               Combo strike: a Stress, {d.comboDie}
             </button>
           </Button>
+          {focus && (
+            <Button native variant="quiet">
+              <button
+                type="button"
+                className="btn ghost"
+                disabled={!focus.held}
+                title="Flow State: spend a Focus instead of marking a Stress"
+                onClick={() => start(true)}
+              >
+                Combo strike: a Focus, {d.comboDie}
+              </button>
+            </Button>
+          )}
         </div>
       )}
     </>
@@ -231,9 +251,32 @@ export function ComboStrike({
 }
 
 /** What is on already and adds to the roll by itself: the Wild Surge Die, Wolf Form. */
-export function StandingLines({ surge, dice }: { surge: number; dice: Extra[] }) {
+export function StandingLines({
+  surge,
+  dice,
+  parts,
+  alone
+}: {
+  surge: number
+  dice: Extra[]
+  /** What the active stance adds to an attack. */
+  parts: { label: string; value: number }[]
+  /** The Isolating stance: the player says whether anyone else is near. */
+  alone: boolean
+}) {
   return (
     <>
+      {parts.map(p => (
+        <li key={p.label}>
+          <span>{p.label}</span>
+          <b>+{p.value}</b>
+        </li>
+      ))}
+      {alone && (
+        <li>
+          <span>Isolating stance: take advantage if no one else is near you or your target</span>
+        </li>
+      )}
       {surge > 0 && (
         <li>
           <span>Wild Surge Die</span>

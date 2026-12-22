@@ -1,6 +1,6 @@
 /** What a Duality roll does to the sheet that made it, worked out in one step so Undo takes back all of it. */
 import type { Character, Derived, Play } from './character'
-import { afterAction, type Boost, payAll } from './classPools'
+import { afterAction, type Boost, focusOf, holdPool, payAll } from './classPools'
 import type { Borrowed } from './party'
 import { type Duality, gains } from './rolls'
 
@@ -18,6 +18,8 @@ export type Stakes = {
   picked: Record<string, number>
   /** A Vampire's Feed token spent on a d20 Fear Die. */
   fed: boolean
+  /** The roll itself costs a Focus: Focus Cannon. */
+  focus?: boolean
   /** What the extra dice came to, to read out. */
   extra: string[]
 }
@@ -53,6 +55,8 @@ export function settleRoll(c: Character, d: Derived, r: Duality, s: Stakes): Set
     ...(s.fed ? { feed: Math.max(0, c.play.feed - 1) } : {})
   }
   play = { ...play, ...payAll(play, s.boosts, s.picked) }
+  const focus = s.focus ? focusOf({ play }, d) : null
+  if (focus) play = { ...play, ...holdPool(play, focus, focus.held - 1) }
   const after = reaction ? { patch: {}, lines: [] } : afterAction(c, d, play, r.outcome)
   play = { ...play, ...after.patch }
   const fear = r.outcome === 'fear' && !reaction ? (team ? 2 : 1) : 0
@@ -72,6 +76,10 @@ export function settleRoll(c: Character, d: Derived, r: Duality, s: Stakes): Set
         : []),
       ...(lent ? [`A Hope spent on ${lent.ally}'s ${lent.name} (${lent.via})`] : []),
       ...(s.fed ? ['A Feed token spent: the Fear Die was a d20'] : []),
+      ...(focus ? ['A Focus spent'] : []),
+      ...(s.boosts.some(b => b.proficiency && s.picked[b.key])
+        ? ['A Focus spent: +1 Proficiency for this attack']
+        : []),
       ...s.extra,
       ...(team
         ? [

@@ -72,7 +72,9 @@ export function DamageRail({ c, d, play }: { c: Character; d: Derived; play: Pla
   const hit = taken === null ? undefined : bands[taken]
   const lower = taken === null ? undefined : bands[taken - 1]
   const mark = (hp: number, armor: number) => {
-    play({ hp: Math.min(hpMax, c.play.hp + hp), armor: c.play.armor + armor })
+    // Severe damage drops a Martial Artist out of a stance (SRD p.13).
+    const severe = hp >= 3 && d.stance ? { stance: null } : {}
+    play({ hp: Math.min(hpMax, c.play.hp + hp), armor: c.play.armor + armor, ...severe })
     setTaken(null)
   }
   const ask = useRef<HTMLDivElement>(null)

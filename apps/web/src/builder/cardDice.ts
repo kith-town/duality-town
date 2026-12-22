@@ -20,6 +20,8 @@ export type CardDice = {
   bonus?: number
   /** Dice a card adds to damage rolled elsewhere, not a damage roll of its own. */
   adds?: boolean
+  /** As many dice as the Proficiency: the Honed stance adds one more. */
+  proficient?: boolean
   /** What the player counts the dice by: "Hope spent". */
   per?: string
 }
@@ -29,7 +31,7 @@ export type DiceContext = {
   proficiency: number
   level: number
   spellcast: number
-  /** Added to every damage roll: Gifted, Shadow-Touched. */
+  /** Added to every damage roll: Gifted, Shadow-Touched, the Favored stance. */
   damage?: number
   /** Added to physical damage only: Combat Training. */
   physical?: number
@@ -40,7 +42,7 @@ export const diceContext = (d: Derived): DiceContext => ({
   level: d.level,
   // Gifted adds to rolls, not to the trait itself. A multiclass has two Spellcast traits: a roll starts from the better one.
   spellcast: Math.max(0, ...d.spellcastTraits.map(t => d.traits[t]?.value ?? 0)) - d.rollBonus,
-  damage: d.rollBonus + d.shadowBonus,
+  damage: d.rollBonus + d.shadowBonus + (d.stance?.damage ?? 0),
   physical: d.trainingBonus
 })
 
@@ -102,6 +104,7 @@ export function cardDice(text: string, x: DiceContext): CardDice[] {
       flat,
       type: gives ?? (damage && kind ? (kind.toLowerCase() === 'magic' ? 'mag' : 'phy') : ''),
       damage,
+      ...(times !== undefined && known === 'proficiency' ? { proficient: true } : {}),
       ...(high ? { high } : {}),
       ...(bonus ? { bonus } : {}),
       ...(damage && !own ? { adds: true } : {}),
@@ -112,6 +115,14 @@ export function cardDice(text: string, x: DiceContext): CardDice[] {
   }
   return out
 }
+
+/** A card's dice at one more Proficiency, where they count it. */
+export const oneMoreDie = (dice: CardDice[], proficiency: number): CardDice[] =>
+  dice.map(x => (x.proficient ? { ...x, count: x.count + x.count / proficiency } : x))
+
+/** The card's own damage dice with more added to the character's bonus. */
+export const plusDamage = (dice: CardDice[], n: number): CardDice[] =>
+  n ? dice.map(x => (x.damage && !x.adds ? { ...x, bonus: (x.bonus ?? 0) + n } : x)) : dice
 
 /** The dice as notation, `n` of whatever the player counts them by. */
 export function notationOf(d: CardDice, n = 1): string {

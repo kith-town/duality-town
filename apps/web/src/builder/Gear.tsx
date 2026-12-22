@@ -10,13 +10,14 @@ import {
   type Play,
   TRAITS
 } from './character'
-import type { RollAsk } from './Dice'
 import { Calc, cap, Mark, PlayCard } from './marks'
 import { NOUN } from './rests'
+import type { RollAsk } from './rollAsk'
 import { rollDamage } from './rolls'
 import type { PlayFn } from './Sheet'
 import { ECard } from './SheetCards'
 import { potionOf, withoutOne } from './selfCare'
+import { stanceAttack } from './stances'
 import { type SheetWeapon, signed } from './stats'
 
 /** A slot on the sheet for one piece of equipment: a well that an item card sits in. */
@@ -139,11 +140,13 @@ export function WeaponSlot({
     choices.length === TRAITS.length
       ? 'Any trait'
       : choices.map(cap).join(' or ') || 'No Spellcast trait'
-  const attack = mod ? mod.value + w.attackBonus : null
+  const steady = stanceAttack(d)
+  const attack = mod ? steady.reduce((n, p) => n + p.value, mod.value + w.attackBonus) : null
   const why = mod
     ? [
         `${signed(mod.value)} ${cap(trait ?? '')}`,
-        ...(w.attackBonus ? [`${signed(w.attackBonus)} ${w.feature?.name}`] : [])
+        ...(w.attackBonus ? [`${signed(w.attackBonus)} ${w.feature?.name}`] : []),
+        ...steady.map(p => `${signed(p.value)} ${p.label}`)
       ]
     : [choices.length ? 'Uses a trait of your choice' : 'Attacks with a Spellcast trait: none yet']
   const kind = w.type === 'physical or magic' ? 'phy or mag' : w.type === 'physical' ? 'phy' : 'mag'
@@ -171,6 +174,7 @@ export function WeaponSlot({
               `Proficiency ${d.proficiency} multiplies the dice`,
               ...(d.rollBonus ? [`${signed(d.rollBonus)} Gifted`] : []),
               ...(d.shadowBonus ? [`${signed(d.shadowBonus)} Shadow-Touched`] : []),
+              ...(d.stance?.damage ? [`${signed(d.stance.damage)} Favored stance`] : []),
               ...(d.trainingBonus && w.type.includes('physical')
                 ? [`${signed(d.trainingBonus)} Combat Training${w.magic ? ', physical only' : ''}`]
                 : [])

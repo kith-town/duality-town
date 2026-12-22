@@ -1,7 +1,7 @@
 import type { CounterContext } from './abilities'
 import type { Character, Derived } from './character'
-import type { RollAsk } from './Dice'
 import type { Party } from './party'
+import type { RollAsk } from './rollAsk'
 import type { PlayFn } from './Sheet'
 
 /** What the Sheet page's three columns take from the sheet: the character and how to change it. */

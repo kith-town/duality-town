@@ -23,9 +23,10 @@ export function mergeCharacter(base: Character, later: Character, earlier: Chara
         classItem,
         background,
         connections,
-        primary
+        primary,
+        stances: from.stances ?? []
       },
-      play: { ...c.play, vault: from.play.vault }
+      play: { ...c.play, vault: from.play.vault, stance: from.play.stance ?? null }
     }
   }
   if (later.transformation !== earlier.transformation) {

@@ -86,6 +86,7 @@ export function applySuggestion(c: Character, s: Suggestion): Character {
     play: {
       ...c.play,
       ...s.marks,
+      // Marks are not one hit: the player ends a stance themselves if the damage was Severe.
       ...(s.conditions ? { conditions: [...s.conditions] } : {}),
       ...(s.projects
         ? {

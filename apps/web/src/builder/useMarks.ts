@@ -28,6 +28,7 @@ const MARKED = [
   'companionStress',
   'counters',
   'prayer',
+  'stance',
   'sessions',
   'scars',
   'death',

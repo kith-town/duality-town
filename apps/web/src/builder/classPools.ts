@@ -7,6 +7,7 @@
  * its Undo and the campaign's copy all see them; Prayer Dice, whose faces
  * matter, live in `play.prayer`.
  */
+import { MAX_FOCUS } from './abilities'
 import { type Character, type Derived, MAX_FEED, type Play, type Trait } from './character'
 import { type Ally, heldFeatures, RALLY_USE, ralliesFor } from './party'
 import type { Advantage, Extra } from './rolls'
@@ -37,6 +38,15 @@ export function favorOf(c: Sheet, d: Derived): Pool | null {
 export const spendFavor = (play: Play, favor: Pool, n: number) =>
   setCount(play, favor.key, favor.held - n)
 
+/** A Martial Artist's Focus, or null. */
+export function focusOf(c: Sheet, d: Derived): Pool | null {
+  const key = ownerOf(d, 'Stance Fighter')
+  return key ? { key, held: Math.min(MAX_FOCUS, count(c, key)), max: MAX_FOCUS } : null
+}
+
+/** The marks after a pool holds `n`. */
+export const holdPool = (play: Play, pool: Pool, n: number) => setCount(play, pool.key, n)
+
 /** The Slayer's pool, or the dice Martial Preparation gave anyone else; null with neither. */
 export function slayerOf(c: Sheet, d: Derived): (Pool & { trained?: boolean }) | null {
   const key = ownerOf(d, 'Slayer')
@@ -62,6 +72,8 @@ export type Boost = {
   on: { action?: boolean; reaction?: boolean; damage?: boolean }
   /** Only on a roll that attacks. */
   attack?: boolean
+  /** It adds a Proficiency to the attack rather than dice of its own: the Honed stance. */
+  proficiency?: boolean
   /** Whose they are, when not the character's own. */
   who?: string
   title: string
@@ -83,6 +95,19 @@ export function boostsFor(c: Character, d: Derived, allies: Ally[]): Boost[] {
       on: { action: true },
       title: 'Spend a Favor on an action roll within your patron’s sphere of influence',
       pay: drain(favor.key, favor.held)
+    })
+  const focus = d.stance?.slug === 'honed' ? focusOf(c, d) : null
+  if (focus?.held)
+    out.push({
+      key: 'honed',
+      name: 'Honed: a Focus, +1 Proficiency',
+      sides: 0,
+      most: 1,
+      on: { action: true, damage: true },
+      attack: true,
+      proficiency: true,
+      title: 'Spend a Focus before the attack roll: one more of each of its damage dice',
+      pay: drain(focus.key, focus.held)
     })
   const slayer = slayerOf(c, d)
   // Someone who becomes the Slayer keeps the dice Martial Preparation gave them before.
@@ -266,7 +291,7 @@ export function rollPrayer(d: Derived, d4: () => number): number[] | null {
 
 /* ---------------------------------------------------- rests and sessions ---- */
 
-/** What a rest ends: the Wild Surge (marking a Stress), Wolf Form, Patron's Fury. */
+/** What a rest ends: the Wild Surge (marking a Stress), Wolf Form, Patron's Fury, a stance. */
 export function endAtRest(c: Sheet, d: Derived): { patch: Partial<Play>; lines: string[] } {
   const lines: string[] = []
   let play = c.play
@@ -288,6 +313,10 @@ export function endAtRest(c: Sheet, d: Derived): { patch: Partial<Play>; lines: 
     if (!form?.on) continue
     add(setCount(play, form.key, 0))
     lines.push(`${name} ended`)
+  }
+  if (d.stance) {
+    add({ stance: null })
+    lines.push(`Dropped out of ${d.stance.name} stance`)
   }
   return { patch, lines }
 }
