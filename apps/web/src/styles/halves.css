@@ -85,6 +85,21 @@ main :has(.halves) {
   min-width: 0;
   padding: 1.4rem 2.6rem 1.5rem 0;
 }
+/* What goes with it (Base.astro's `more`): last on the dark half, and in a narrow window after the
+   light one. Of its two copies one shows; a single one moved by CSS would be read aloud and tabbed
+   through out of order. */
+.rest {
+  row-gap: 1.15rem;
+}
+.stay > .rest {
+  display: grid;
+  min-width: 0;
+}
+@media (min-width: 60.01rem) {
+  .halves > .rest {
+    display: none;
+  }
+}
 .half-dark :is(h1, h2, h3, p, ul, ol, dl, dd, figure) {
   margin: 0;
 }
@@ -521,6 +536,9 @@ a.go {
   align-items: start;
   gap: 1rem;
 }
+.wp + .blocks {
+  margin-top: 1rem;
+}
 /* The packed grid ends in one more gap than it shows. */
 .blocks[data-lanes] {
   margin-bottom: -1rem;
@@ -593,8 +611,10 @@ a.go {
 
 /* ---- Contents ------------------------------------------------------------------------------- */
 
-/* What is on the page, beside it: a long list scrolls inside the half, never past the window. */
-.toc-box {
+/* What is on the page, beside it: a long list scrolls inside the half, never past the window. And
+   more like what the page is of, in the same rows. */
+.toc-box,
+.near {
   font-size: 0.9rem;
 }
 @media screen and (min-width: 60.01rem) {
@@ -627,7 +647,7 @@ a.go {
 .toc-box ul {
   margin: 0.4rem 0 0;
 }
-.toc-box li a {
+:is(.toc-box, .near) li a {
   display: block;
   padding: 0.24rem 0.6rem;
   border-radius: 8px;
@@ -635,7 +655,7 @@ a.go {
   line-height: 1.35;
   text-decoration: none;
 }
-.toc-box li a:hover {
+:is(.toc-box, .near) li a:hover {
   color: var(--ink);
 }
 /* The section being read (lib/sections.ts), or the page you are on. */
@@ -677,7 +697,7 @@ a.go {
 @media (max-width: 60rem) {
   .halves {
     grid-template-columns: var(--st-gutter) minmax(0, 1fr) var(--st-gutter);
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto auto 1fr auto;
   }
   .half-dark {
     grid-column: 1 / -1;
@@ -689,6 +709,21 @@ a.go {
   .half-light {
     grid-row: 3;
     grid-column: 1 / -1;
+  }
+  .half-dark > .stay > .rest {
+    display: none;
+  }
+  .halves > .rest {
+    grid-row: 4;
+    padding-block: 1.2rem 1.9rem;
+  }
+  .halves > .rest > * {
+    grid-column: 2;
+    min-width: 0;
+  }
+  .near ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
   }
   .half-light > * {
     grid-column: 2;
@@ -741,7 +776,8 @@ a.go {
   .halves,
   .half-dark,
   .half-light,
-  .stay {
+  .stay,
+  .stay > .rest {
     display: block;
     position: static;
     padding: 0;
@@ -753,7 +789,11 @@ a.go {
   .half-light > .seal {
     display: none;
   }
-  .half-dark .stay > * + * {
+  .halves > .rest {
+    padding-block: 0.8rem 0;
+  }
+  .half-dark :is(.stay, .rest) > * + *,
+  .halves > .rest > * + * {
     margin-top: 0.6rem;
   }
   .half-light > .light-in {

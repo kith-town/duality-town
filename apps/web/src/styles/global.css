@@ -392,8 +392,7 @@ kbd {
 
 /* ---- Boxes to write in ---- */
 .filter,
-.site-form :is(input:not([type='radio'], [type='checkbox']), textarea),
-.embed-code textarea {
+.site-form :is(input:not([type='radio'], [type='checkbox']), textarea) {
   box-sizing: border-box;
   width: 100%;
   min-height: 36px;
@@ -408,8 +407,7 @@ kbd {
   color: var(--ink-muted);
   opacity: 1;
 }
-.site-form textarea,
-.embed-code textarea {
+.site-form textarea {
   resize: vertical;
 }
 /* A form on a page of prose (Suggest or report, Your account): its labels over its boxes. */
