@@ -508,14 +508,15 @@
   min-block-size: 2.4rem;
 }
 
-/* Kith.town's own card keeps its colours; the tab is its own, so it never folds. */
+/* Kith.town's own page fills the tab, in its colours, light or dark with the site's. */
 .kith {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.8rem;
-  max-width: 32rem;
 }
-.kith st-campaign-card::part(toggle) {
-  display: none;
+.kith > .live-error {
+  /* Brought into view clear of what sticks to the window's top. */
+  scroll-margin-block: 6rem;
 }
 .kith-foot {
   display: flex;

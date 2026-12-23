@@ -268,6 +268,9 @@ function KithWhyNot({
   )
 }
 
+/** Brings a message into view as it is drawn: a reader scrolled to the answer buttons is past it. */
+const intoView = (message: HTMLElement | null) => message?.scrollIntoView({ block: 'nearest' })
+
 function KithCard({
   id,
   table,
@@ -315,9 +318,13 @@ function KithCard({
   )
   return (
     <section className="kith" aria-label="Kith.town">
-      {/* It has the tab to itself, so it never folds (campaigns.css takes its toggle away). */}
+      {/* Over the card: under it, a long recap would put this off the screen from the buttons. */}
+      {error && (
+        <p ref={intoView} className="live-error" role="alert">
+          {error}
+        </p>
+      )}
       <CampaignCard variant="member" campaign={memberCampaign(table)} onStAnswer={onStAnswer} />
-      {error && <p className="live-error">{error}</p>}
       <div className="kith-foot">
         <ManagedBy target="_blank" href={table.url}>
           Powered by Kith.town

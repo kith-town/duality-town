@@ -118,3 +118,66 @@ test('a Kith.town tab that could not be read is read again on coming back to it'
   await campaignTab(page, 'Kith.town').click()
   await expect(page.locator('st-campaign-card')).toContainText('Nothing scheduled yet')
 })
+
+test('the Kith.town tab fills the page, light or dark with the site', async ({ page }) => {
+  await sitAtLinkedTable(page)
+  await page.route(KITH_READ, route => route.fulfill({ json: { table: onKith() } }))
+  await page.goto('/campaigns/t/e2e/kith/')
+  const card = page.locator('st-campaign-card')
+  await expect(card).toContainText('Nothing scheduled yet')
+  await expect(card.getByRole('button', { name: /Kith\.town/ })).toHaveCount(0)
+  /** How light the section's own ground is, 0 to 1. */
+  const ground = (theme: 'light' | 'dark') =>
+    card.evaluate((element, wear) => {
+      document.documentElement.dataset.theme = wear
+      const section = element.shadowRoot?.querySelector('section') as HTMLElement
+      const [red = 0] = (getComputedStyle(section).backgroundColor.match(/[\d.]+/g) ?? []).map(
+        Number
+      )
+      return red / 255
+    }, theme)
+  expect(await ground('light')).toBeGreaterThan(0.9)
+  expect(await ground('dark')).toBeLessThan(0.2)
+  const [tab, section] = await Promise.all([
+    page.locator('section.kith').boundingBox(),
+    card.boundingBox()
+  ])
+  expect(section?.width).toBeCloseTo(tab?.width ?? 0, 0)
+})
+
+test('an answer that did not save says why over the card, however long the recap', async ({
+  page
+}) => {
+  await sitAtLinkedTable(page)
+  const now = Math.floor(Date.now() / 1000)
+  await page.route(KITH_READ, route =>
+    route.fulfill({
+      json: {
+        table: {
+          ...onKith(),
+          next: {
+            sessionId: 's0',
+            startsAt: now + 7200,
+            canAnswer: true,
+            myIntent: null,
+            tally: { in: 0, maybe: 0, out: 0, noReply: 1 }
+          },
+          recent: [{ number: 1, recaps: [{ body: 'The road went on.\n'.repeat(60) }] }]
+        }
+      }
+    })
+  )
+  await page.route('**/api/tables/e2e/kith/answer/', route =>
+    route.fulfill({ status: 502, json: { errorMessage: 'Kith.town did not take that' } })
+  )
+  await page.goto('/campaigns/t/e2e/kith/')
+  // Scrolled until the button is at the top of the window, the card's own top is off it.
+  const maybe = page.locator('st-campaign-card').getByRole('button', { name: 'Maybe' })
+  await maybe.evaluate(button => {
+    button.scrollIntoView({ block: 'start' })
+    window.scrollBy(0, -80)
+  })
+  await maybe.click()
+  await expect(page.getByRole('alert')).toContainText('did not take that')
+  await expect(page.getByRole('alert')).toBeInViewport()
+})
