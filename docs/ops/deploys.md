@@ -47,7 +47,7 @@ reaches both; what differs between them is a field of `Target`.
   that can post nowhere else (`DISCORD_WEBHOOK_URL`, [secrets.md](secrets.md)); the bot holds no
   token. `apps/web/staging.sql`, run after the migrations, counts every campaign with a table as
   bound to a channel, so nobody binds one.
-- Slash commands, their buttons and the Activity stay on production: Discord sends each
+- Slash commands and their buttons stay on production: Discord sends each
   application's to one place.
 - The staging Workers bind each other, so a new one needs a placeholder Worker exporting its
   entrypoints before the first deploy that names it.

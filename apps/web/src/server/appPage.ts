@@ -230,11 +230,7 @@ export async function appPage(
   const url = new URL(request.url)
   const at = appAddress(url.pathname)
   if (!at) return null
-  // In a frame (only Discord's Activity may frame Campaigns, public/_headers), a
-  // redirect to the Builder would load a page the frame refuses and end the
-  // Activity: the campaign's page answers, and the app shows what it can.
-  const framed = request.headers.get('sec-fetch-dest') === 'iframe'
-  if (at.app === 'campaigns' && seats && !framed) {
+  if (at.app === 'campaigns' && seats) {
     const to = await seatRedirect(sql, request, at.parts, seats).catch(() => null)
     if (to)
       return new Response(null, {

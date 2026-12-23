@@ -3,12 +3,10 @@
  * `src/server/tables.ts`), as one store for the campaign screens, and the
  * calls that open, join, leave and close them.
  */
-import { inActivityFrame } from 'kithtown/worker/activity/browser'
 import { useSyncExternalStore } from 'react'
 import type { Campaign } from '../campaigns/campaign'
 import { onLocalChange } from '../campaigns/store'
 import { sessionState, subscribeSession } from '../lib/auth/session'
-import { SITE_ORIGIN } from '../lib/site'
 import { keepAway, keptAway } from './awayCampaigns'
 import { forgetSections, keepSections } from './kithSection'
 import { dropTable } from './socket'
@@ -206,12 +204,4 @@ export async function removeSeat(id: string, accountId: string): Promise<void> {
  * The link a GM shares: the join screen's own address, whose preview names the campaign
  * (`src/server/appPage.ts`). Older invites, `/join/<invite>/`, still lead there.
  */
-export const inviteLink = (invite: string) => `${siteOrigin()}/campaigns/join/${invite}/`
-
-/**
- * The site's own origin, for a link that leaves the page. In the Discord
- * Activity the page's origin is Discord's proxy, which opens nowhere else.
- */
-function siteOrigin(): string {
-  return inActivityFrame(window.location.hostname) ? SITE_ORIGIN : window.location.origin
-}
+export const inviteLink = (invite: string) => `${window.location.origin}/campaigns/join/${invite}/`

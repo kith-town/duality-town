@@ -7,7 +7,6 @@
  */
 import type { LinkChoice } from 'kithtown/kith/ui/react/link-dialog'
 import { toast } from 'kithtown/ui/toaster'
-import { inActivityFrame } from 'kithtown/worker/activity/browser'
 import { useEffect, useRef, useState } from 'react'
 import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
 import { NOTICE_MS } from '../lib/auth/signInFailed'
@@ -155,8 +154,6 @@ export function useStartCampaign(): Starting {
     const mine = going.current
     if (mine === null || shown === null) return
     if (shown.signedOut) {
-      if (inActivityFrame(window.location.hostname))
-        return setError('Discord signs you in here: close the Activity, then open it again.')
       keepPress(mine.press)
       return signIn()
     }

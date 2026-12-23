@@ -1197,9 +1197,6 @@ span.track[role='img'] {
       bottom: var(--stop-room);
     }
   }
-  &[data-activity] {
-    --st-stop-sign-lift: var(--discord-safe-area-inset-bottom, 0px);
-  }
   & .undo-toast:not(.empty) {
     left: var(--stop-side);
     min-width: min(16rem, calc(100vw - 1rem));
@@ -1239,8 +1236,7 @@ span.track[role='img'] {
   }
   /* Room at the page's foot, so the button never sits on its last words. */
   @media screen {
-    & st-footer.site-footer::part(footer),
-    & .activity-shell {
+    & st-footer.site-footer::part(footer) {
       padding-bottom: calc(var(--stop-room) + 0.5rem);
     }
   }

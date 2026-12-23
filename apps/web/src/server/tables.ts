@@ -8,8 +8,6 @@
  *     other door here answers as if they were not there.
  *   - `POST /api/tables/` `{ campaignId, name, createdAt, fear, countdowns }` → the GM opens
  *     (or opens again) the table for one of their campaigns; answers it with its invite.
- *   - `GET /api/tables/at/<channelId>/` → `{ campaignId }` for the GM, `{ tableId }` for a seated
- *     player: the campaign bound to a Discord channel, for the Activity opened there. Else `{}`.
  *   - `GET /api/tables/join/<invite>/` → `{ name, gmName, joined }`: what an invite is for, before
  *     anybody takes a seat. The one answer that needs no sign-in: the link is the way in.
  *   - `POST /api/tables/join/` `{ invite }` → a player takes a seat; answers the table.
@@ -135,9 +133,6 @@ export async function handleTables(
   if (parts.length === 1 && parts[0] === 'join' && method === 'POST')
     return join(request, sql, me, rooms, now, kith, waitUntil)
 
-  if (parts.length === 2 && parts[0] === 'at' && method === 'GET')
-    return json(await boundTo(sql, parts[1] ?? '', me.accountId))
-
   const [id = '', sub, accountId, ...rest] = parts
   if (!ID.test(id)) return json({ errorMessage: 'No such campaign' }, 404)
   const row = await sql.first<Row>('select * from live_tables where id = ?', id)
@@ -243,24 +238,6 @@ export async function closeCampaignTable(
 /** The Kith.town campaign a table is on, or was asked onto before it was linked or since it was unlinked. */
 const kithIdOf = (row: Pick<Row, 'kith_campaign_id' | 'kith_asked_id'>): string | null =>
   row.kith_campaign_id ?? (row.kith_asked_id || null)
-
-/** The campaign a Discord channel is bound to, as this account opens it; nothing when it can't. */
-async function boundTo(
-  sql: Sql,
-  channelId: string,
-  me: string
-): Promise<{ campaignId?: string; tableId?: string }> {
-  const row = await sql.first<{ account_id: string; campaign_id: string; table_id: string | null }>(
-    `select d.account_id, d.campaign_id, s.table_id from discord_channels d
-       left join live_tables t on t.owner_id = d.account_id and t.campaign_id = d.campaign_id
-       left join table_seats s on s.table_id = t.id and s.account_id = ?
-     where d.channel_id = ? and ${notAway('t')}`,
-    me,
-    channelId
-  )
-  if (row?.account_id === me) return { campaignId: row.campaign_id }
-  return row?.table_id ? { tableId: row.table_id } : {}
-}
 
 async function list(sql: Sql, me: string): Promise<Response> {
   const rows = await sql.all<Row>(

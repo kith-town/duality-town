@@ -95,8 +95,6 @@ export default defineConfig((ctx: ConfigContext) => {
       compatibilityFlags: ['nodejs_compat'],
       workersDev: target.workersDev,
       domains: target.domains,
-      // The root runs the Worker first: Discord launches the Activity there (src/server/activity.ts).
-      assets: { runWorkerFirst: ['/'] },
       // Workers Logs, traces, and Issues: the error tracker. Issues groups
       // uncaught exceptions, 5xx answers and every `console.error` (`reportError`
       // and the browser's reports, kithtown/worker/errors) and alerts on them from

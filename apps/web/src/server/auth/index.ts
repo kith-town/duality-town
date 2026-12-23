@@ -18,8 +18,7 @@
 import type { KithBinding } from 'kithtown/client'
 import { forgetKithCharacters, KithRefusal } from 'kithtown/kith/worker'
 import { json } from 'kithtown/worker'
-import { type Auth, activityOrigin, createAuth, type Identity } from 'kithtown/worker/auth'
-import { ACTIVITY_MAPPINGS } from '../../campaigns/activity/mappings'
+import { type Auth, createAuth, type Identity } from 'kithtown/worker/auth'
 import { AUTH_PATHS, KITH, SIGN_IN_FAILED, SIGN_IN_PAGES } from '../../lib/auth/paths'
 import type { Sql } from '../db'
 import { dropPortraits, type PortraitStore, portraitKeys } from '../portraits'
@@ -41,13 +40,10 @@ export const HAND_OFF = {
 export { json }
 
 /**
- * Whether a request came from this site's own pages: its origin, or its
- * Discord Activity's frame (`<client id>.discordsays.com`), which Discord's
- * proxy forwards here (`campaigns/activity/`). Any other site's page is refused.
+ * Whether a request came from this site's own pages. Any other site's page is refused.
  */
 export function sameOrigin(request: Request, url: URL = new URL(request.url)): boolean {
-  const origin = request.headers.get('origin')
-  return origin === url.origin || origin === activityOrigin(ACTIVITY_MAPPINGS.clientId)
+  return request.headers.get('origin') === url.origin
 }
 export { discordAvatar, type Identity } from 'kithtown/worker/auth'
 
@@ -149,9 +145,7 @@ function authOf(deps: AuthDeps): Auth {
       else await again
       return null
     },
-    exportAccount: who => exportSavedRows(deps.sql, who),
-    // The Discord Activity signs in with the SDK's code (`campaigns/activity/`).
-    activity: true
+    exportAccount: who => exportSavedRows(deps.sql, who)
   })
 }
 

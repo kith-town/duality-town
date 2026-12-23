@@ -27,9 +27,8 @@ Three choices differ from SU's, each smaller:
 
 ## Not done
 
-- **Game features SU has and we don't:** `play` (SU's live Play Activity) has no Duality.town
-  counterpart yet. `feedback` (a GitHub issue) waits for a public issue tracker. Our `bind` feeds a
-  campaign's Fear, where SU's posts a Game's site rolls to the channel, which needs a bot token.
+- **Game features SU has and we don't:** `feedback` (a GitHub issue) waits for a public issue tracker.
+  Our `bind` feeds a campaign's Fear, where SU's posts a Game's site rolls to the channel, which needs a bot token.
 - **The full sheet comes from the Builder's own code.** `sheet` runs `upgrade` and `derive` from
   `apps/web/src/builder/character.ts`, so Evasion, thresholds, maxima, weapon damage and the loadout
   match the site exactly. That file and its `data.ts` are plain TypeScript over the reference JSON, so

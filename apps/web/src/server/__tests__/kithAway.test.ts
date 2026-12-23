@@ -155,8 +155,6 @@ describe('a campaign hidden on Kith.town', () => {
       expect(await socket(who, 'tablehidden')).toBe(403)
       expect(await socket(who, 'tableplain')).toBe(200)
       expect((await tables(who, 'GET', 'tablehidden/kith/')).status).toBe(404)
-      expect(await (await tables(who, 'GET', 'at/chan-tablehidden/')).json()).toEqual({})
-      expect(await (await tables(who, 'GET', 'at/chan-tableplain/')).json()).not.toEqual({})
     }
     expect((await tables(RAE, 'POST', 'join/', { invite: `${INVITE}-tablehidden` })).status).toBe(
       404

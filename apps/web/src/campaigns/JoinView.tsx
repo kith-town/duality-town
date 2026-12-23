@@ -1,9 +1,7 @@
 import { Button } from 'kithtown/ui/react/button'
-import { inActivityFrame } from 'kithtown/worker/activity/browser'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { SESSION_UNKNOWN, sessionState, signIn, subscribeSession } from '../lib/auth/session'
 import { usePageTitle } from '../lib/pageTitle'
-import { navigate } from '../lib/router'
 import { type Invited, joinTable, Refused, readInvite } from '../table/tables'
 import { href } from './store'
 
@@ -47,10 +45,9 @@ export function JoinView({ invite }: { invite: string }) {
     try {
       const t = await joinTable(invite)
       if (!here.current) return
-      const to = t.role === 'gm' && t.campaignId ? href.campaign(t.campaignId) : href.table(t.id)
-      // In the Discord Activity a page load would end it: the app moves instead.
-      if (inActivityFrame(window.location.hostname)) navigate(to, true)
-      else window.location.replace(to)
+      window.location.replace(
+        t.role === 'gm' && t.campaignId ? href.campaign(t.campaignId) : href.table(t.id)
+      )
     } catch (e) {
       if (!here.current) return
       setError(e as Error)
