@@ -1,13 +1,10 @@
 import { describe, expect, test } from 'bun:test'
-import { gains, headline, outcomeOf, parseDamage, rollDamage, rollDuality } from '../rolls'
+import { gains, headline, parseDamage, rollDamage, rollDuality } from '../rolls'
+
+const outcomeOf = (hope: number, fear: number) =>
+  hope === fear ? 'critical' : hope > fear ? 'hope' : 'fear'
 
 describe('duality dice', () => {
-  test('the higher die names the roll and a match is a critical', () => {
-    expect(outcomeOf(9, 4)).toBe('hope')
-    expect(outcomeOf(4, 9)).toBe('fear')
-    expect(outcomeOf(7, 7)).toBe('critical')
-  })
-
   test('a roll adds both dice, the advantage die and the modifier', () => {
     for (let i = 0; i < 200; i++) {
       const r = rollDuality(3, i % 3 === 0 ? 'advantage' : i % 3 === 1 ? 'disadvantage' : null)
@@ -22,6 +19,19 @@ describe('duality dice', () => {
       expect(r.total).toBe(r.hope + r.fear + r.die + 3)
       expect(r.outcome).toBe(outcomeOf(r.hope, r.fear))
     }
+  })
+
+  test('a Feed token rolls a d20 as the Fear Die', () => {
+    const fears = Array.from({ length: 400 }, () => rollDuality(0, null, true).fear)
+    expect(Math.max(...fears)).toBeGreaterThan(12)
+    expect(Math.max(...fears)).toBeLessThanOrEqual(20)
+  })
+
+  test('a modifier past ±30 still counts in full', () => {
+    const r = rollDuality(42, null)
+    expect(r.total).toBe(r.hope + r.fear + 42)
+    const low = rollDuality(-35, null)
+    expect(low.total).toBe(low.hope + low.fear - 35)
   })
 
   test('announced as the SRD has it', () => {

@@ -9,6 +9,7 @@
  */
 import { roll as rollDualityDice } from '@randsum/games/daggerheart'
 import { roll } from '@randsum/roller'
+import { diceMaximum } from '@randsum/roller/results'
 
 export type Advantage = 'advantage' | 'disadvantage' | null
 export type Outcome = 'critical' | 'hope' | 'fear'
@@ -23,38 +24,35 @@ export type Duality = {
   outcome: Outcome
 }
 
-export function outcomeOf(hope: number, fear: number): Outcome {
-  if (hope === fear) return 'critical'
-  return hope > fear ? 'hope' : 'fear'
+/** RANDSUM takes a modifier from -30 to 30; a handful of Slayer Dice can pass that, so the rest is added here. */
+const MODIFIER_RANGE = 30
+
+/** RANDSUM's name for each outcome, in this sheet's words. */
+const OUTCOME: Record<'critical_hope' | 'hope' | 'fear', Outcome> = {
+  critical_hope: 'critical',
+  hope: 'hope',
+  fear: 'fear'
 }
 
-/** A Duality roll. A Vampire who spends a Feed token rolls a d20 as the Fear Die (SRD p.45). */
-export function rollDuality(modifier: number, advantage: Advantage, fearSides = 12): Duality {
-  if (fearSides !== 12) {
-    const hope = roll('1d12').total
-    const fear = roll(`1d${fearSides}`).total
-    const die = advantage ? roll('1d6').total * (advantage === 'advantage' ? 1 : -1) : 0
-    return {
-      ...{ hope, fear, die, modifier },
-      total: hope + fear + die + modifier,
-      outcome: outcomeOf(hope, fear)
-    }
-  }
-  // The modifier is added here: RANDSUM takes none above 30, which a handful of Slayer Dice can pass.
-  const r = rollDualityDice(
-    advantage ? { rollingWith: advantage === 'advantage' ? 'Advantage' : 'Disadvantage' } : {}
-  )
-  const d = r.details
-  const hope = d.hope.roll
-  const fear = d.fear.roll
-  const die = d.extraDie ? d.extraDie.advantageRoll - d.extraDie.disadvantageRoll : 0
+/**
+ * A Duality roll, rolled by `@randsum/games/daggerheart`. A Vampire who spends a
+ * Feed token rolls a d20 as the Fear Die (SRD p.45): RANDSUM's `amplifyFear`.
+ */
+export function rollDuality(modifier: number, advantage: Advantage, fed = false): Duality {
+  const within = Math.max(-MODIFIER_RANGE, Math.min(MODIFIER_RANGE, modifier))
+  const r = rollDualityDice({
+    modifier: within,
+    amplifyFear: fed,
+    ...(advantage ? { rollingWith: advantage === 'advantage' ? 'Advantage' : 'Disadvantage' } : {})
+  })
+  const { hope, fear, extraDie } = r.details
   return {
-    hope,
-    fear,
-    die,
+    hope: hope.roll,
+    fear: fear.roll,
+    die: extraDie ? extraDie.advantageRoll - extraDie.disadvantageRoll : 0,
     modifier,
-    total: hope + fear + die + modifier,
-    outcome: outcomeOf(hope, fear)
+    total: r.total + modifier - within,
+    outcome: OUTCOME[r.result]
   }
 }
 
@@ -124,17 +122,20 @@ export function rollDamage(
   const first = parsed.dice[0]
   const dice =
     style.extra && first ? [...parsed.dice, { ...first, count: style.extra }] : parsed.dice
-  const rolled = dice.flatMap(({ count, sides }) => {
-    const r = roll(`${count}d${sides}`)
-    const values = (r.rolls[0] as unknown as { rolls: number[] } | undefined)?.rolls ?? []
-    return values.map(value => ({ sides, value: style.ones && value === 1 ? sides : value }))
-  })
+  const thrown = dice.map(({ count, sides }) => roll(`${count}d${sides}`))
+  const rolled = thrown.flatMap(r =>
+    r.rolls.flatMap(({ rolls, parameters: { sides } }) =>
+      rolls.map(value => ({ sides, value: style.ones && value === 1 ? sides : value }))
+    )
+  )
   const dropped = Array.from({ length: style.extra ?? 0 }, () => {
     const lowest = rolled.findIndex(x => x.value === Math.min(...rolled.map(y => y.value)))
     return rolled.splice(lowest, 1)
   }).flat()
-  const most = parsed.dice.reduce((n, x) => n + x.count * x.sides, 0)
-  const extra = critical ? most : 0
+  // The critical adds the most the weapon's own dice could show, not a stance's extra die (p.50).
+  const extra = critical
+    ? diceMaximum(thrown.slice(0, parsed.dice.length).flatMap(r => r.rolls))
+    : 0
   return {
     rolled,
     flat: parsed.flat,
