@@ -2,6 +2,7 @@
 
 import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { type Character, type Derived, type Play, TRAITS, type Trait } from './character'
 import type { Desk } from './desk'
 import { cap, typeShort } from './marks'
@@ -23,7 +24,13 @@ export function BeastBlock({ desk: { c, d, play, roll, deal } }: { desk: Desk })
   const b = d.beast
   const w = d.beastAttack
   const ask = beastAsk(d)
-  const picker = picking && <BeastPicker c={c} d={d} play={play} close={() => setPicking(false)} />
+  // Out of the sheet, like its other dialogs: they have a look of their own.
+  const picker =
+    picking &&
+    createPortal(
+      <BeastPicker c={c} d={d} play={play} close={() => setPicking(false)} />,
+      document.body
+    )
   if (!b || !w)
     return (
       <div className="says">

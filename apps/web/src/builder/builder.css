@@ -99,6 +99,7 @@ span.track[role='img'] {
   border-radius: 6px;
   background: var(--paper-raised);
   color: var(--plum);
+  font-family: inherit;
   font-size: 0.75rem;
   font-weight: 700;
   text-decoration: none;

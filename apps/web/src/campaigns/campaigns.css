@@ -158,11 +158,15 @@
   display: grid;
 }
 .stepper .step-btns button {
+  width: 26px;
+  height: 26px;
   border: 0;
+  border-radius: 6px;
   background: none;
   padding: 0 0.2rem;
   color: var(--gold);
   font-size: 0.7rem;
+  font-weight: 700;
   line-height: 1;
   cursor: pointer;
 }
@@ -1978,6 +1982,10 @@ st-campaign.camp-dash::part(main) {
 }
 .suggest-form .party-card-tracks {
   margin: 0;
+}
+/* "Hit Points" and "Armor Slots" in full, each on one line. */
+.suggest-form .party-card-tracks > div {
+  grid-template-columns: 5.6rem 1fr;
 }
 .suggest-projects {
   display: grid;

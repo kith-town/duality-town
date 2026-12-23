@@ -67,22 +67,32 @@ test('a level up offers a stance', async ({ page }) => {
   await expect(page.getByText('Still to choose')).toHaveCount(0)
 })
 
+const wolf = {
+  name: 'Ash',
+  animal: 'Wolf',
+  attack: 'Bite',
+  damageType: 'physical',
+  experiences: ['Scout', 'Fetch'],
+  stressSlots: 3,
+  training: [] as { option: string }[]
+}
+const ranger = {
+  ...base,
+  class: 'ranger',
+  subclass: 'beastbound',
+  primary: 'shortbow',
+  cards: ['gifted-tracker', 'untouchable']
+}
+
+test('a companion’s training past its levels says it does not count', async ({ page }) => {
+  await openSheet(page, { ...ranger, companion: { ...wolf, training: [{ option: 'aware' }] } })
+  await expect(page.locator('.wp', { hasText: 'Aware' })).toContainText('it does not count')
+})
+
 test('a level up offers a companion its training', async ({ page }) => {
   await openSheet(page, {
-    ...base,
-    class: 'ranger',
-    subclass: 'beastbound',
-    primary: 'shortbow',
-    cards: ['gifted-tracker', 'untouchable'],
-    companion: {
-      name: 'Ash',
-      animal: 'Wolf',
-      attack: 'Bite',
-      damageType: 'physical',
-      experiences: ['Scout', 'Fetch'],
-      stressSlots: 3,
-      training: []
-    }
+    ...ranger,
+    companion: wolf
   })
   await page.goto(`${page.url()}level/`)
   const steps = page.getByRole('navigation', { name: 'Level up steps' })

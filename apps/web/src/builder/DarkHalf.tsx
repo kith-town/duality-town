@@ -289,7 +289,7 @@ function Hope({ desk: { c, d, play, deal } }: { desk: Desk }) {
   const feature = d.cls?.hopeFeature
   const cost = Number(feature?.text.match(/spend (\d+) Hope/i)?.[1] ?? 0)
   return (
-    <div className="hope">
+    <div className="hope-box">
       <Vital
         kind="hope"
         name="Hope"

@@ -111,7 +111,7 @@ test('Bare Bones is named as what sets the numbers of who wears no armor', async
 test('Gold shows its marks and counts, with nothing to open', async ({ page }) => {
   await openSheet(page, { ...guardian, play: { gold: { handfuls: 4, bags: 2, chest: 0 } } })
   await toTab(page, 'Gear')
-  const gold = page.locator('.gold')
+  const gold = page.locator('.gold-box')
   await expect(gold).toContainText(/4\s*Handfuls\s*2\s*Bags\s*0\s*Chest/)
   await gold.getByRole('button', { name: 'Bags 3' }).click()
   await expect(gold).toContainText(/3\s*Bags/)
@@ -224,7 +224,7 @@ test('Gold’s marks stay in their box on a touch screen, at every width', async
     await expect
       .poll(
         () =>
-          page.locator('.gold').evaluate(box => {
+          page.locator('.gold-box').evaluate(box => {
             const { left, right } = box.getBoundingClientRect()
             return [...box.querySelectorAll('button')].filter(mark => {
               const at = mark.getBoundingClientRect()

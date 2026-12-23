@@ -62,6 +62,15 @@ test('loadout and vault print in full, and none covers another', async ({ page, 
   await expect(page.locator('.halves .notes')).toBeHidden()
 })
 
+test('a note left open does not print over the sheet', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'paper is the same from any screen')
+  await openSheet(page, wizard)
+  await page.getByRole('button', { name: /^Evasion \d+$/ }).click()
+  await expect(page.locator('.tell-note')).toBeVisible()
+  await onPaper(page)
+  await expect(page.locator('.tell-note')).toBeHidden()
+})
+
 test('the bar that follows a phone down the page stays off the paper', async ({
   page,
   isMobile

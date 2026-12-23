@@ -111,7 +111,7 @@ test('the Undo message never covers the dice tray', async ({ page, isMobile }) =
   await openSheet(page, seated)
   await page.getByRole('button', { name: 'Attack with Longsword' }).click()
   await page
-    .locator('.hope')
+    .locator('.hope-box')
     .getByRole('button', { name: 'Hope 3' })
     .evaluate(b => (b as HTMLElement).click())
   await expect(page.locator('.undo-toast')).toContainText('Hope')

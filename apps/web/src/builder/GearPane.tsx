@@ -75,7 +75,7 @@ function Gold({ desk: { c, play } }: { desk: Desk }) {
   return (
     <>
       <h2>Gold</h2>
-      <div className="gold">
+      <div className="gold-box">
         {GOLD.map(([key, label, max, kind]) => (
           <div key={key} className="gold-row">
             <b>{gold[key]}</b>

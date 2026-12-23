@@ -28,6 +28,7 @@
   .halves
     :is(
       .quickbar,
+      .tell-note,
       .back,
       .who-camp,
       .art:has(.art-empty),
@@ -159,13 +160,13 @@
     margin: 0 0 0.35rem;
     break-after: avoid;
   }
-  .half-light :is(section:not(.exps), .gold, .answers p, .says) {
+  .half-light :is(section:not(.exps), .gold-box, .answers p, .says) {
     margin: 0 0 0.7rem;
   }
   .half-light .deck > .says {
     break-after: avoid;
   }
-  .half-light :is(.answers p, .inv li, .wear li, .proj, .gold) {
+  .half-light :is(.answers p, .inv li, .wear li, .proj, .gold-box) {
     break-inside: avoid;
   }
   .half-light :is(.wear, .inv) li {

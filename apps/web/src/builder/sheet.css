@@ -95,7 +95,6 @@ main :has(.halves) {
     --paper-sunk: color-mix(in srgb, #000 20%, var(--dark));
     --rule: color-mix(in srgb, #fff 18%, var(--dark));
     --link: #8fdde1;
-    --teal: #8fdde1;
     --tone: 55%;
     --tone-to: #fff;
   }
@@ -229,6 +228,10 @@ main :has(.halves) {
   background: color-mix(in srgb, var(--ink) 6%, transparent);
   color: var(--ink);
   font: 500 0.9rem / 1.45 var(--font-body);
+}
+.halves ::placeholder {
+  color: var(--ink-muted);
+  opacity: 1;
 }
 .halves :is(select, option, optgroup) {
   color: var(--ink);
@@ -657,7 +660,7 @@ main :has(.halves) {
   display: grid;
   gap: 0.35rem;
 }
-.hope {
+.hope-box {
   display: grid;
   gap: 0.8rem;
 }
@@ -1088,7 +1091,7 @@ main :has(.halves) {
   font-weight: 700;
   text-align: center;
 }
-.gold {
+.gold-box {
   container: gold / inline-size;
   margin-top: 0.1rem;
 }
@@ -1286,7 +1289,7 @@ main :has(.halves) {
   gap: 0.5rem 1rem;
 }
 .sheet-lead .suggestion {
-  background: color-mix(in srgb, #fff 9%, var(--dark));
+  background: color-mix(in srgb, #fff 17%, var(--dark));
 }
 .halves .suggest-form {
   padding: 0;
@@ -1376,7 +1379,7 @@ main :has(.halves) {
 }
 
 /* Somebody else's sheet: everything to read, nothing to press. */
-.halves.readonly :disabled {
+.halves.readonly .ro-lock :disabled {
   cursor: default;
   opacity: 1;
 }

@@ -92,7 +92,11 @@ export function CompanionBlock({ desk: { c, d, roll, deal, readOnly } }: { desk:
           // biome-ignore lint/suspicious/noArrayIndexKey: the same training can be taken twice
           <div key={i}>
             <b>{TRAINING[t.option].name}:</b> {TRAINING[t.option].gain}
-            <Uses owner={`companion:${t.option}`} text={TRAINING[t.option].gain} {...deal.uses} />
+            {i < s.earned ? (
+              <Uses owner={`companion:${t.option}`} text={TRAINING[t.option].gain} {...deal.uses} />
+            ) : (
+              <i> More than your levels give: it does not count.</i>
+            )}
           </div>
         ))
       )}

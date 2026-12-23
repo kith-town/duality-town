@@ -211,9 +211,11 @@ export function FeaturesPane({ desk }: { desk: Desk }) {
           >
             Use it instead (downtime move)
           </button>{' '}
-          <a className="lnk" href={href.build(c.id, 'ancestry')}>
-            Change shape
-          </a>
+          {!readOnly && (
+            <a className="lnk" href={href.build(c.id, 'ancestry')}>
+              Change shape
+            </a>
+          )}
         </p>
       )}
       {d.multi && (
