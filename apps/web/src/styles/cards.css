@@ -1,0 +1,117 @@
+/* An entry in Cards (RefCard.astro), whole in a comparison or on somebody else's page
+   (SrdCard.astro), a domain card (DomainCard.astro), and an adversary or environment in a campaign
+   (campaigns/StatBlocks.tsx): each is a block, as on a sheet. */
+.rcard,
+.dcard {
+  position: relative;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.rcard-head,
+.dcard-title {
+  display: grid;
+  gap: 0.15rem;
+}
+/* Room for the compare tick, which stands in the corner. */
+:is(.rcard, .dcard):has(.pick) :is(.rcard-head, .dcard-title) {
+  padding-right: 1.6rem;
+}
+.rcard-name,
+.dcard h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  color: var(--ink);
+  font: 800 1.12rem / 1.15 var(--font-heading);
+  text-decoration: none;
+}
+:is(.rcard-name, .dcard h3) a {
+  color: inherit;
+  text-decoration: none;
+}
+a.rcard-name:hover,
+:is(.rcard-name, .dcard h3) a:hover {
+  text-decoration: underline;
+}
+:is(.rcard, .dcard) .domain-icon {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.rcard-kicker,
+.dcard-type {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+}
+.dcard-type {
+  color: color-mix(in srgb, var(--domain) var(--tone), var(--tone-to));
+  font-weight: 600;
+}
+/* An entry's numbers, smaller: over their names, as on its own page. */
+.rcard .figures {
+  gap: 0.5rem 1rem;
+  margin: 0.1rem 0;
+}
+.rcard .chip {
+  padding: 0.12rem 0.55rem 0.12rem 0.35rem;
+  font-size: 0.82rem;
+}
+.rcard .figures .num {
+  font-size: 1.5rem;
+}
+.rcard .figures .num.word {
+  padding-bottom: 0.1rem;
+  font-size: 1.05rem;
+}
+/* An adversary's four, on one line. */
+.rcard .figures:has(> :nth-child(4)) {
+  column-gap: 0.6rem;
+}
+.rcard .figures:has(> :nth-child(4)) .num {
+  font-size: 1.35rem;
+}
+.rcard .figure-name {
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+.rcard .figure dd,
+.rcard dl {
+  margin: 0;
+}
+.rcard-body {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.rcard-body > *,
+.rcard .feature p {
+  margin: 0;
+}
+.rcard-body:not(:has(*)) {
+  display: none;
+}
+.rcard-meta {
+  color: var(--ink-soft);
+  font-size: 0.84rem;
+}
+/* Features one after another in a card. */
+.features {
+  display: grid;
+  gap: 0.5rem;
+}
+.feature-name {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.6rem;
+  margin: 0;
+  font-weight: 700;
+}
+.dcard-text .md p {
+  margin: 0 0 0.45rem;
+}
+.dcard-text .md > :last-child {
+  margin-bottom: 0;
+}

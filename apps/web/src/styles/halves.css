@@ -83,7 +83,7 @@ main :has(.halves) {
   align-self: start;
   gap: 1.15rem;
   min-width: 0;
-  padding: 1.4rem 2.6rem max(1.5rem, var(--stop-room, 0px)) 0;
+  padding: 1.4rem 2.6rem 1.5rem 0;
 }
 .half-dark :is(h1, h2, h3, p, ul, ol, dl, dd, figure) {
   margin: 0;
@@ -412,6 +412,11 @@ main :has(.halves) {
   gap: 0.2rem;
   margin-right: -0.8rem;
 }
+/* The words of a plain one end where the page does; a filled one does so itself. */
+.acts:has(> :is(.btn, .go):last-child, > st-button:last-child) {
+  column-gap: 0.6rem;
+  margin-right: 0;
+}
 .act {
   appearance: none;
   display: inline-flex;
@@ -657,8 +662,19 @@ a.go {
   }
 }
 
-/* ---- Narrower: the halves stack, the dark one first ----------------------------------------- */
+/* ---- Narrower ------------------------------------------------------------------------------- */
 
+/* Room for the tabs and the buttons after them on one line. */
+@media (min-width: 60.01rem) and (max-width: 72rem) {
+  .sheet-tabs {
+    gap: 0.95rem;
+  }
+  .sheet-tabs a {
+    font-size: 1.08rem;
+  }
+}
+
+/* The halves stack, the dark one first. */
 @media (max-width: 60rem) {
   .halves {
     grid-template-columns: var(--st-gutter) minmax(0, 1fr) var(--st-gutter);
@@ -688,6 +704,9 @@ a.go {
   .half-light:has(> .seal) > .light-in {
     padding-top: 2.2rem;
   }
+  .half-light:has(> .seal) > .sheet-bar {
+    padding-top: 1.8rem;
+  }
   .seal svg {
     width: 56px;
     height: 56px;
@@ -697,7 +716,7 @@ a.go {
   }
 }
 @media (max-width: 40rem) {
-  .sheet-tabs {
+  .sheet-tabs:has(> :nth-child(4)) {
     width: 100%;
     gap: 0;
     justify-content: space-between;
@@ -705,7 +724,7 @@ a.go {
   .sheet-tabs a {
     font-size: 1.02rem;
   }
-  .acts {
+  .acts:not(:has(> :is(.btn, .go):first-child, > st-button:first-child)) {
     margin-left: -0.8rem;
   }
   .blocks {

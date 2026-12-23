@@ -1,2415 +1,1072 @@
-/* Campaigns: the GM's side of the working sheet. Same tokens, card frame, section headers
-   and marks as the Builder (builder.css loads first). Corners are squircles, never pills:
-   8px on bars and chips, the card frame's 12px on cards. */
+/* The campaign pages: the list, a campaign for its GM and for its players, its rules and homebrew,
+   the encounter builder, and the screen an encounter is run from. The halves, and the numbers,
+   blocks, tabs and buttons every page has, are in styles/halves.css; rows, forms and notes in
+   builder/sheet.css; an adversary's words in styles/cards.css. */
 
-.camp,
-.camp-list,
-.camp-missing {
-  font-size: 0.9rem;
-  line-height: 1.4;
-  --tint: rgb(232 195 106 / 0.22);
-  /* A field's edge: 3:1 on the paper it sits on. */
-  --field: #7a6f8c;
+/* ---- Words and boxes ------------------------------------------------------------------------- */
+
+:is(.camp > .half-dark, .run .half-dark) h2 {
+  font-size: 1.06rem;
 }
-[data-theme='dark'] :is(.camp, .camp-list, .camp-missing) {
-  --field: var(--frame);
-}
-:where(.camp, .camp-list) :where(button, input, textarea, select) {
-  font: inherit;
-  color: inherit;
-}
-.camp :focus-visible,
-.camp-list :focus-visible {
-  outline: 2px solid var(--link);
-  outline-offset: 1px;
-}
-.camp-bar :focus-visible {
-  outline-color: var(--gold);
-}
-.camp .pane-head,
-.camp-list .pane-head {
-  border-radius: 8px;
-  margin-top: 0.6rem;
-}
-.camp .pane-head:first-child {
-  margin-top: 0;
-}
-/* A section: its header joined to a framed body, so what belongs together reads as one.
-   What sits inside keeps to hairlines. The corners are the header's own, not a clip:
-   a sum shown in the header opens past the box. */
-.camp-box {
-  min-width: 0;
-  border: 2px solid var(--frame);
-  border-radius: var(--radius);
-  background: var(--paper-raised);
-}
-.camp .camp-box > .pane-head {
-  margin: 0;
-  padding: 6px 12px;
-  border-radius: calc(var(--radius) - 2px) calc(var(--radius) - 2px) 0 0;
-}
-.camp-box-body {
+.parts {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.6rem;
+  align-content: start;
+  gap: 1.8rem;
   min-width: 0;
-  padding: 12px;
 }
-.camp input:not([type='checkbox']),
-.camp select,
-.camp textarea {
-  min-height: 30px;
+/* Words written where they stand, a name or a pitch: like any others until they are pressed. */
+.halves textarea.in-place {
+  width: calc(100% + 0.9rem);
+  max-width: none;
+  margin: -0.15rem -0.45rem;
   padding: 0.15rem 0.45rem;
-  border: 1px solid var(--field);
-  border-radius: 6px;
-  background: var(--paper-raised);
+  overflow: hidden;
+  background: none;
+  color: inherit;
+  font: inherit;
+  resize: none;
 }
-.camp textarea {
-  width: 100%;
-  min-height: 4.5rem;
-  resize: vertical;
+.halves textarea.in-place:hover {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
 }
-.mini.gold,
-.btn.gold {
-  background: var(--gold);
-  border-color: var(--gold);
-  color: var(--on-gold);
+.halves textarea.in-place:focus {
+  background: color-mix(in srgb, var(--ink) 11%, transparent);
 }
-.mini:disabled {
-  opacity: 0.4;
-  cursor: default;
+.halves .is-of .pitch {
+  color: var(--ink-muted);
+  font: 500 0.92rem / 1.45 var(--font-body);
 }
-.mini small {
-  margin-left: 0.2rem;
-  opacity: 0.75;
+.halves .blk-head > textarea.in-place {
+  flex: 1;
+  color: var(--ink);
+  font: 800 1.16rem / 1.2 var(--font-heading);
 }
-
-/* ---- The bar: a plum name bar like the sheet's ---- */
-.camp-bar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  padding: 0.5rem 0.7rem 0.5rem 0.35rem;
-  margin-bottom: 0.6rem;
-  border-radius: var(--radius);
-  background: var(--band);
-  color: var(--plum-tint);
-}
-.camp-back {
-  padding: 0 0.4rem;
-  color: var(--plum-tint);
-  font-size: 1.6rem;
-  line-height: 1;
-  text-decoration: none;
-}
-.camp-bar-name {
-  flex: 1 1 16rem;
+/* A line to tick, pressed anywhere on it. */
+.halves .check {
   display: grid;
-  min-width: 0;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 0.65rem;
+  margin-inline: -0.6rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  cursor: pointer;
 }
-.camp .camp-bar .camp-name,
-.camp-name.static {
-  min-height: 0;
-  padding: 0 0.2rem;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--on-band);
-  font-family: var(--font-heading);
-  font-size: 1.6rem;
-  font-weight: 800;
-  line-height: 1.1;
-  text-transform: uppercase;
+.fields .check {
+  display: grid;
+  align-self: end;
+  align-items: start;
+  margin-inline: 0;
+  padding-inline: 0;
+  font-weight: 500;
 }
-.camp .camp-bar .camp-pitch,
-.camp-pitch-static {
-  min-height: 0;
-  padding: 0 0.2rem;
-  border: 0;
-  background: transparent;
-  color: var(--plum-tint);
+.halves :is(.check, .cd-loop) input {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0.1rem 0 0;
+  padding: 0;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+.half-light .check:has(:checked) {
+  --ink-muted: var(--ink-soft);
+  background: var(--chosen);
+}
+.check small {
+  display: block;
+  color: var(--ink-muted);
   font-size: 0.82rem;
 }
-.camp-bar input::placeholder {
-  color: var(--plum-tint);
+/* A box in a form whose name is not a label round it. */
+.field {
+  display: grid;
+  align-content: start;
+  gap: 0.2rem;
 }
-.camp .camp-bar input:focus {
-  background: rgb(255 255 255 / 0.08);
+.field > :is(label, legend) {
+  font-size: 0.86rem;
+  font-weight: 600;
 }
-/* A button whose table is still being read: its place, and nothing to see or press. */
+.field > legend {
+  margin-bottom: 0.2rem;
+}
+.fields.few {
+  grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+}
+.halves [aria-invalid='true'] {
+  box-shadow: inset 0 0 0 2px var(--domain-blade);
+}
+.halves .wrong,
+.live-error {
+  color: color-mix(in srgb, var(--domain-blade) var(--tone), var(--tone-to));
+}
+.live-error {
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+/* In its place before it can be pressed, so nothing moves once it can. */
 .held-place {
   visibility: hidden;
 }
-.camp-bar-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 1rem;
-}
-
-/* As wide as its longest line, so the arrows stay under the finger. */
-.stepper .bubble-label {
-  min-width: 5.6rem;
-}
-.stepper .bubble-num {
-  font-variant-numeric: tabular-nums;
-}
-.stepper .step-btns {
-  display: grid;
-}
-.stepper .step-btns button {
-  width: 26px;
-  height: 26px;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  padding: 0 0.2rem;
-  color: var(--gold);
-  font-size: 0.7rem;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-}
-.stepper .step-btns button:disabled {
-  opacity: 0.3;
-  cursor: default;
-}
-
-/* ---- Fear: plum diamonds (Hope is gold, Fear is plum) ---- */
-.fear {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.3rem 0.5rem;
-}
-.fear .mark-hope.on {
-  fill: var(--plum);
-}
-.fear.big .mark {
-  width: 24px;
-  height: 24px;
-}
-.fear-btns {
-  display: inline-flex;
-  gap: 0.25rem;
-}
-.camp-bar .fear .mark {
-  fill: transparent;
-  stroke: var(--plum-tint);
-}
-.camp-bar .fear .mark-hope.on {
-  fill: var(--gold);
-  stroke: var(--gold);
-}
-.camp-fear {
-  display: grid;
-  justify-items: start;
-  gap: 0.35rem;
-}
-.camp-rail .camp-box {
-  margin-bottom: 0.4rem;
-}
-/* Within an open tab, which is a frame already: a lighter one, and its rows are parted by
-   hairlines instead of being boxes themselves. */
-.camp-dash :is(.camp-col, .live-mine, .camp-party) .camp-box {
-  border-width: 1px;
-}
-.camp-dash :is(.camp-col, .live-mine, .camp-party) .camp-box > .pane-head {
-  border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
-}
-.camp-dash .camp-box :is(.countdown, .session, .npc) {
-  padding: 0 0 0.6rem;
-  border: 0;
-  border-bottom: 1px solid var(--rule);
-  border-radius: 0;
-}
-.camp-dash .camp-box :is(.countdowns, .sessions, .npcs) {
-  gap: 0.6rem;
-}
-.camp-dash .camp-party > .pane-head {
-  padding: 6px 12px;
-}
-.camp-dash .camp-box :is(.countdowns > .countdown, .sessions > .session):last-child {
-  padding-bottom: 0;
-  border-bottom: 0;
-}
-
-/* ---- Campaign list ---- */
-.camp-list .title-row {
-  align-items: center;
-  margin-bottom: 0.75rem;
-}
-.camp-list .title-row .btn {
-  margin-left: auto;
-}
-.camp-list .title-row .count {
-  order: 9;
-  flex-basis: 100%;
-}
-.camp-start {
-  display: grid;
-  justify-items: start;
-  gap: 0.6rem;
-  max-width: 46rem;
-  padding: 1.25rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--paper-raised);
-}
-.camp-start-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-.camp-start p {
-  margin: 0;
-}
-.camp-steps {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-  gap: 0.5rem;
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: step;
-}
-.camp-steps li {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: 0.5rem;
-  counter-increment: step;
-}
-.camp-steps li::before {
-  content: counter(step);
-  grid-row: span 2;
-  display: grid;
-  place-items: center;
-  width: 1.9rem;
-  height: 1.9rem;
-  border-radius: 999px 8px 8px 999px;
-  background: var(--band);
-  color: var(--gold);
-  font-family: var(--font-heading);
-  font-size: 1.1rem;
-}
-.camp-steps span {
-  font-size: 0.82rem;
-  color: var(--ink-soft);
-}
-.camp-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
-  gap: 0.75rem;
-}
-.camp-card {
-  display: flex;
-  flex-direction: column;
-  border: 2px solid var(--frame);
-  border-radius: 12px;
-  background: var(--paper-raised);
-  box-shadow: 0 6px 14px -10px rgb(36 26 51 / 0.45);
-}
-.camp-card-head {
-  display: flex;
-  align-items: stretch;
-  gap: 0.5rem;
-  padding: 0.2rem 0.5rem;
-  border-radius: 9px 9px 0 0;
-  background: var(--band);
-  color: #fff;
-  text-decoration: none;
-}
-.camp-card-title {
-  display: grid;
-  align-content: center;
-  min-width: 0;
-  padding: 0.25rem 0;
-}
-.camp-card-title b {
-  font-family: var(--font-heading);
-  font-size: 1.1rem;
-  text-transform: uppercase;
-}
-.camp-card-title small {
-  overflow: hidden;
-  font-size: 0.72rem;
-  color: var(--plum-tint);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.camp-card-body {
-  display: grid;
-  gap: 0.35rem;
-  padding: 0.5rem 0.65rem;
-  justify-items: start;
-}
-.camp-card-line {
-  margin: 0;
-  font-size: 0.8rem;
-  color: var(--ink-soft);
-}
-.camp-card-foot {
-  display: flex;
-  gap: 0.3rem;
-  justify-content: flex-end;
-  padding: 0.25rem 0.55rem 0.3rem;
-  border-top: 1px solid var(--rule);
-}
-
-/* ---- The campaign page: the family's layout (st-campaign) in Duality's look:
-   the plum bar is its head, then the row and the tabs; the rail holds the
-   players' rolls. ---- */
-st-campaign.camp-dash {
-  display: block;
-  font-family: inherit;
-  color: inherit;
-  --st-campaign-rail: 19rem;
-}
-st-campaign.camp-dash::part(head) {
-  flex-basis: 100%;
-}
-/* Fear, the nearest countdown and the tabs: their own lines under the bar, on every tab. */
-st-campaign.camp-dash::part(page) {
-  gap: 0;
-}
-st-campaign.camp-dash::part(tabs) {
-  flex: 1 1 100%;
-  margin: 0;
-}
-st-campaign.camp-dash::part(body) {
-  gap: 0.75rem 1rem;
-}
-/* The open tab's page, with the tabs standing on its edge. */
-st-campaign.camp-dash::part(main) {
-  padding: 0.75rem;
-  border: 2px solid var(--frame);
-  border-radius: 8px;
-  background: var(--paper-raised);
-}
-.camp-dash .camp-bar {
-  margin-bottom: 0;
-}
-.camp-top {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.9rem;
-}
-.camp-facts {
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: 1.1rem 0.6rem;
-  padding-top: 0.6rem;
-}
-.camp-fact {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem 0.75rem;
-  min-width: 0;
-  min-height: 4.25rem;
-  padding: 1.1rem 0.75rem 0.6rem;
-  border: 2px solid var(--frame);
-  border-radius: 8px;
-  background: var(--paper-raised);
-  --k: var(--band);
-}
-.camp-fact > h2 {
-  position: absolute;
-  top: -0.7rem;
-  left: 50%;
-  margin: 0;
-  padding: 0.3rem 0.8rem 0.2rem;
-  border-radius: 5px;
-  /* The frame's own colour, so the plaque is part of the line it sits on. */
-  background: var(--frame);
-  color: var(--on-band);
-  font-size: 0.7rem;
-  line-height: 1;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  transform: translateX(-50%);
-}
-.camp-fact .fear {
-  justify-content: center;
-  gap: 0.4rem 0.75rem;
-}
-.fact-name {
-  display: grid;
-  min-width: 0;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-.camp-tabs {
-  display: flex;
-  gap: 0.25rem;
-  padding-inline: 0.5rem;
-}
-.camp-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  min-height: 44px;
-  padding: 0.35rem 1rem;
-  border: 2px solid var(--frame);
-  border-bottom: 0;
-  border-radius: 6px 6px 0 0;
-  background: var(--paper-sunk);
-  color: var(--ink-soft);
-  font-weight: 700;
-  text-decoration: none;
-}
-.camp-tab small:empty {
-  display: none;
-}
-.camp-tab small {
-  font-variant-numeric: tabular-nums;
-}
-.camp-tab:hover {
-  color: var(--ink);
-}
-.camp-tab[aria-current='page'] {
-  position: relative;
-  z-index: 1;
-  margin-bottom: -2px;
-  padding-bottom: calc(0.35rem + 2px);
-  background: var(--paper-raised);
-  color: var(--ink);
-}
-@media (max-width: 46rem) {
-  .camp-facts {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .camp-tabs {
-    padding-inline: 0.25rem;
-  }
-  .camp-tab {
-    flex: 1 1 auto;
-    justify-content: center;
-    padding-inline: 0.4rem;
-  }
-  /* The GM's marks are a thumb apart: two even rows of six. */
-  .fact-fear .fear:has(.fear-btns) .track {
-    max-width: 16rem;
-    justify-content: center;
-  }
-}
-/* The tabs stay on one line: on phones the counts give way to the names. */
-@media (max-width: 33rem) {
-  .camp-tab {
-    padding-inline: 0.25rem;
-  }
-  .camp-tab small {
-    display: none;
-  }
-}
-@media (max-width: 25rem) {
-  .camp-tabs {
-    gap: 0.15rem;
-    padding-inline: 0;
-  }
-  .camp-tab {
-    padding-inline: 0;
-    font-size: 0.75rem;
-  }
-}
-/* What starting a session did, in the window's corner: nothing moves, and no press lands on it. */
-.start-session .btn {
-  flex-direction: column;
-  gap: 0;
-  line-height: 1.2;
-}
-.start-session .btn small {
-  font-size: 0.68rem;
-  font-weight: 600;
-}
-.start-said {
-  position: fixed;
-  z-index: 24;
-  right: 1rem;
-  bottom: 1rem;
-  max-width: min(24rem, calc(100vw - 2rem));
-  padding: 0.6rem 0.9rem;
-  border-radius: 8px;
-  background: var(--shade);
-  color: var(--on-band);
-  font-size: 0.84rem;
-  box-shadow: 0 6px 18px rgb(36 26 51 / 0.35);
-  pointer-events: none;
-}
-.start-said:empty {
-  display: none;
-}
-.camp-rail {
-  display: grid;
-  gap: 0.35rem;
-  min-width: 0;
-}
-.camp-rail > st-button {
-  justify-self: start;
-}
-.camp-cols.two {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-/* Overview, the campaign's home: its Kith.town section, then the columns. */
-.camp-home {
-  display: grid;
-  gap: 0.75rem;
-  min-width: 0;
-}
-
-/* ---- Campaign dashboard ---- */
-.camp-cols {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
-  align-items: start;
-}
-.camp-col {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  min-width: 0;
-}
-.camp-empty {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  width: 100%;
-  min-height: 34px;
-  padding: 0.35rem 0.65rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--paper-raised);
-  color: var(--plum);
-  font-size: 0.82rem;
-  font-weight: 700;
-  text-align: left;
-  cursor: pointer;
-}
-:is(button, a).camp-empty::before {
-  content: '+';
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 1.25rem;
-  height: 1.25rem;
-  border-radius: 6px;
-  background: var(--band);
-  color: var(--gold);
-  font-size: 0.95rem;
-  line-height: 1;
-}
-:is(button, a).camp-empty:hover {
-  border-color: var(--frame);
-  color: var(--link);
-}
-.camp-empty.static {
-  display: block;
-  color: var(--ink-soft);
-  font-weight: 400;
-  cursor: default;
-}
-.camp-level {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-}
-.camp-level input {
-  width: 4rem;
-}
-
-/* Party rows */
-.party {
-  display: grid;
-  gap: 0.3rem;
-}
-.pc-row {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.25rem 0.3rem;
-  border-bottom: 1px solid var(--rule);
-}
-.pc-level {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 1.8rem;
-  height: 1.8rem;
-  border: 2px solid var(--frame);
-  border-radius: 999px 8px 8px 999px;
-  color: var(--plum);
-  font-family: var(--font-heading);
-  font-size: 1rem;
-}
-.pc-name {
-  flex: 1;
-  display: grid;
-  min-width: 0;
-  line-height: 1.2;
-}
-.pc-name b,
-.pc-name a {
-  font-weight: 700;
-}
-.pc-name small {
-  font-size: 0.7rem;
-  color: var(--ink-muted);
-}
-.pc-stat {
-  display: grid;
-  justify-items: center;
-  line-height: 1.1;
-}
-.pc-stat b {
-  font-family: var(--font-heading);
-  font-size: 0.95rem;
-  color: var(--plum);
-}
-.pc-stat small {
-  font-size: 0.58rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-}
-.camp .pc-level-input {
-  width: 3.4rem;
-}
-.party-add {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem;
-}
-.cd-add {
-  display: grid;
-  grid-template-columns: 3.6rem minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 0.3rem;
-}
-.cd-add input:first-child {
-  grid-column: 1 / -1;
-}
-.party-add input:first-child {
-  flex: 1 1 8rem;
-}
-.party-add input[type='number'],
-.cd-add input[type='number'] {
-  width: 3.6rem;
-}
-.cd-loop {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  font-size: 0.78rem;
-}
-
-/* Countdowns */
-.countdowns {
-  display: grid;
-  gap: 0.35rem;
-}
-.countdown {
-  display: grid;
-  gap: 0.3rem;
-  padding: 0.35rem 0.45rem;
-  --k: var(--band);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--paper-raised);
-}
-:is(.countdown, .camp-fact).k-progress {
-  --k: color-mix(in srgb, var(--teal) var(--fill-tone), var(--shade));
-}
-:is(.countdown, .camp-fact).k-consequence {
-  --k: #a3261f;
-}
-:is(.countdown, .camp-fact).k-long-term {
-  --k: var(--gold);
-}
-.countdown.done {
-  background: var(--tint);
-}
-.cd-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.45rem;
-}
-.cd-num {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 1.8rem;
-  height: 1.8rem;
-  border-radius: 999px 8px 8px 999px;
-  /* The count is the badge: its colour is the countdown's kind. */
-  background: var(--k);
-  color: var(--on-band);
-  font-family: var(--font-heading);
-  font-size: 1.05rem;
-}
-:is(.countdown, .camp-fact).k-long-term .cd-num {
-  color: var(--on-gold);
-}
-.cd-name {
-  flex: 1 1 9rem;
-  display: grid;
-  min-width: 0;
-  line-height: 1.2;
-}
-.cd-name small {
-  font-size: 0.68rem;
-  color: var(--ink-muted);
-}
-.cd-boxes {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  max-width: 8rem;
-}
-.cd-boxes i {
-  width: 11px;
-  height: 11px;
-  border: 1.5px solid var(--frame);
-  border-radius: 3px;
-}
-.cd-boxes i.on {
-  background: var(--plum);
-}
-.cd-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-}
-.cd-actions.rolls {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.cd-actions .mini {
-  padding: 0 0.35rem;
-  font-size: 0.72rem;
-}
-.cd-actions.rolls .mini {
-  justify-content: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.cd-tools {
-  display: inline-flex;
-  margin-left: auto;
-  gap: 0.15rem;
-}
-.cd-tool {
-  display: grid;
-  place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--ink-muted);
-  font-size: 0.95rem;
-  line-height: 1;
-  cursor: pointer;
-}
-.cd-tool:hover:not(:disabled) {
-  background: var(--paper-sunk);
-  color: var(--ink);
-}
-.cd-tool:disabled {
-  opacity: 0.3;
-  cursor: default;
-}
-
-/* Encounter rows */
-.enc-list {
-  display: grid;
-  gap: 0.35rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.enc-row {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding-right: 0.4rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--paper-raised);
-  overflow: hidden;
-}
-.enc-row.s-running {
-  border-color: var(--gold);
-  box-shadow: 0 0 0 2px var(--tint);
-}
-.enc-row.s-done {
-  opacity: 0.7;
-}
-.enc-row-main {
-  flex: 1;
-  display: flex;
-  align-items: stretch;
-  gap: 0.5rem;
-  min-width: 0;
-  color: inherit;
-  text-decoration: none;
-}
-.enc-row .pcard-banner,
-.camp-card .pcard-banner {
-  margin: 0;
-  border-radius: 0;
-  background: var(--band);
-  color: #fff;
-  padding: 0.2rem 0.4rem;
-}
-.camp-card .pcard-banner {
-  margin: -0.2rem 0 -0.2rem -0.5rem;
-  border-radius: 9px 0 0 0;
-  background: rgb(0 0 0 / 0.28);
-}
-.enc-row-title {
-  flex: 1;
-  display: grid;
-  align-content: center;
-  min-width: 0;
-  padding: 0.3rem 0;
-  line-height: 1.2;
-}
-.enc-row-title b {
-  font-family: var(--font-heading);
-  font-size: 1rem;
-  text-transform: uppercase;
-  color: var(--plum);
-}
-.enc-row-title small {
-  font-size: 0.72rem;
-  color: var(--ink-muted);
-}
-.bp-chip {
-  align-self: center;
-  padding: 0.05rem 0.45rem;
-  border: 1.5px solid var(--frame);
-  border-radius: 8px;
-  font-family: var(--font-heading);
-  font-size: 0.95rem;
-  color: var(--plum);
-  white-space: nowrap;
-}
-.bp-chip small {
-  font-family: var(--font-body);
-  font-size: 0.62rem;
-  font-weight: 700;
-}
-.bp-chip.over {
-  border-color: #a3261f;
-  color: #a3261f;
-}
-.enc-row-status {
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-}
-
-/* Sessions and NPCs */
-.sessions,
-.npcs {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.4rem;
-}
-.session,
-.npc {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.3rem;
-  padding: 0.4rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--paper-raised);
-}
-.session-top,
-.npc-top {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-.session-num {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 1.8rem;
-  height: 1.8rem;
-  border-radius: 999px 8px 8px 999px;
-  background: var(--band);
-  color: var(--gold);
-  font-family: var(--font-heading);
-}
-.session-title,
-.npc-name {
-  flex: 1;
-  min-width: 0;
-  font-weight: 700;
-}
-.camp .session textarea {
-  min-height: 3rem;
-}
-.npc-diff {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2rem;
-}
-.npc-diff small {
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-}
-.camp .npc-diff input {
-  width: 3.4rem;
-}
-
-/* ---- A number that shows its working on hover or focus (marks.tsx) ---- */
-
-.calc {
-  position: relative;
-  cursor: help;
-}
-.calc:focus-visible {
-  outline-offset: 2px;
-}
-.calc > .calc-tip {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 50%;
-  translate: -50% 0;
-  z-index: 30;
-  display: none;
-  width: max-content;
-  max-width: 16rem;
-  padding: 0.35rem 0.6rem;
-  border-radius: 8px;
-  background: var(--shade);
-  color: var(--on-band);
-  font-family: var(--font-body);
-  font-size: 0.76rem;
-  font-weight: 500;
-  letter-spacing: 0;
-  line-height: 1.45;
-  text-align: left;
-  text-transform: none;
-  white-space: normal;
-  box-shadow: 0 8px 18px -8px rgb(36 26 51 / 0.7);
-}
-.calc.end .calc-tip {
-  left: auto;
-  right: 0;
-  translate: none;
-}
-.calc:hover > .calc-tip,
-.calc:focus > .calc-tip {
-  display: grid;
-}
-.calc > .calc-tip > b {
-  margin-top: 0.15rem;
-  padding-top: 0.15rem;
-  border-top: 1px solid rgb(255 255 255 / 0.3);
-  color: var(--gold);
-  font-family: var(--font-body);
-  font-size: inherit;
-}
-.calc > .calc-tip > span {
-  display: block;
-  font: inherit;
-  letter-spacing: 0;
-  color: inherit;
-}
-
-/* ---- Encounter builder ---- */
-.enc-cols {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(19rem, 1fr);
-  gap: 0.75rem;
-  align-items: start;
-}
-.enc-browse,
-.enc-side {
-  display: grid;
-  gap: 12px;
-  min-width: 0;
-}
-/* Beside the list as it scrolls; taller than the window, the column scrolls on its own. */
-@media screen and (min-width: 860.02px) {
-  .enc-side {
-    position: sticky;
-    top: 0.5rem;
-    max-height: calc(100vh - 1rem);
-    overflow-y: auto;
-    scrollbar-width: thin;
-  }
-}
-.enc-acts {
+/* Kept where it is for the state in it, with no box of its own. */
+.no-box {
   display: contents;
 }
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
+/* One thing to say, and the way on right under it. */
+.camp-told .light-in {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 1rem;
 }
-.filters input[type='search'] {
-  flex: 1 1 12rem;
+/* A press that opens something under it says so. */
+.opens::after,
+.offers .name[aria-expanded]::after {
+  display: inline-block;
+  width: 0.38em;
+  height: 0.38em;
+  margin-left: 0.5em;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  content: '';
+  rotate: 45deg;
+  translate: 0 -0.2em;
 }
-/* Cells of one width, so the choices fill the frame however wide it is. */
-.seg {
-  display: inline-grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  border: 1.5px solid var(--frame);
-  border-radius: 8px;
-  overflow: hidden;
+:is(.opens, .offers .name)[aria-expanded='true']::after {
+  rotate: 225deg;
+  translate: 0 0.05em;
 }
-.camp .seg button {
-  min-height: 28px;
-  column-gap: 0.25em;
-  padding: 0 0.6rem;
+/* A thing's name in a list, which leads to it. */
+.offers .name {
+  font-weight: 700;
+}
+.offers a.name {
+  text-decoration: none;
+}
+.offers a.name:hover,
+.offers button.name:hover {
+  text-decoration: underline;
+}
+.offers button.name {
+  padding: 0;
   border: 0;
-  border-left: 1.5px solid var(--frame);
-  background: var(--paper-raised);
-  color: var(--plum);
-  font-size: 0.75rem;
+  background: none;
+  color: inherit;
+  font: inherit;
   font-weight: 700;
+  text-align: left;
   cursor: pointer;
 }
-.camp .seg st-button:first-child > button {
-  border-left: 0;
+/* A button is as wide as what it says, whatever stands over it. */
+.offers a.mini,
+.parts > .lnk,
+.tale > :is(a.mini, .lnk),
+.tale > st-button > button {
+  justify-self: start;
+  text-decoration: none;
 }
-.camp .seg button.on {
-  background: var(--band);
-  color: var(--on-band);
+.halves .mini small {
+  margin-left: 0.15rem;
+  font-size: 0.8rem;
+  font-weight: 500;
 }
-/* Five choices in a column that can be as narrow as a phone. */
-.seg.wrap {
-  container: choices / inline-size;
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-}
-@media (max-width: 68rem) {
-  .camp .seg.wrap button {
-    padding: 0;
-    font-size: 0.6875rem;
-    letter-spacing: -0.01em;
+/* Taking a thing away waits until it is looked for. */
+@media (hover: hover) and (pointer: fine) {
+  .camp .blk-head .x,
+  .camp .party-card .x {
+    opacity: 0;
   }
-}
-@container choices (max-width: 19.5rem) {
-  .camp .seg.wrap button {
-    font-size: 0.625rem;
+  .camp .blk:is(:hover, :focus-within) .x {
+    opacity: 1;
   }
-}
-@container choices (max-width: 16.5rem) {
-  .camp .seg.wrap button {
-    font-size: 0.5625rem;
-  }
-}
-.camp .seg button small {
-  opacity: 0.8;
-}
-.type-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-}
-.type-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  min-height: 26px;
-  padding: 0 0.25rem 0 0.5rem;
-  border: 1.5px solid var(--c);
-  border-radius: 8px;
-  background: var(--paper-raised);
-  color: color-mix(in srgb, var(--c) var(--tone), var(--tone-to));
-  font-size: 0.72rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-.type-chip small {
-  display: grid;
-  place-items: center;
-  min-width: 1.1rem;
-  height: 1.1rem;
-  border-radius: 5px;
-  background: color-mix(in srgb, var(--c) 18%, transparent);
-  font-size: 0.65rem;
-}
-.type-chip.on {
-  background: color-mix(in srgb, var(--c) var(--fill-tone), var(--shade));
-  color: var(--on-band);
-}
-.type-chip.on small {
-  background: rgb(255 255 255 / 0.25);
-}
-.adv-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr));
-  gap: 0.4rem;
-  align-items: start;
-}
-.adv-list .pcard-use.mini {
-  min-width: 3.4rem;
-  font-variant-numeric: tabular-nums;
-  border-color: var(--link);
-  color: var(--link);
 }
 
-/* Battle Points: one squircle cell per point. */
+/* ---- The list -------------------------------------------------------------------------------- */
+
+.camp-list .light-in > .tale {
+  max-width: none;
+}
+.camp-card {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.3rem;
+}
+.camp-card:hover {
+  filter: brightness(0.98);
+}
+.camp-card p {
+  font-size: 0.9rem;
+}
+.camp-card .says {
+  font-size: 0.86rem;
+}
+.camp-card h3 {
+  overflow-wrap: break-word;
+}
+.camp-card h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+/* The whole block opens the campaign; what else it does lies over that. */
+.camp-card h3 a::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  content: '';
+}
+.camp-card h3 a:focus-visible {
+  outline: none;
+}
+.camp-card h3 a:focus-visible::after {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+.camp-card .roster-acts {
+  grid-column: auto;
+  align-items: center;
+  margin-top: 0.35rem;
+}
+.camp-more {
+  display: flex;
+  gap: 1.1rem;
+}
+.camp-start {
+  gap: 0.9rem;
+  max-width: var(--measure);
+  padding: 1.2rem 1.3rem 1.3rem;
+}
+.camp-start .camp-steps {
+  display: grid;
+  gap: 0.45rem;
+  padding-left: 1.25rem;
+  list-style: decimal;
+}
+.camp-steps li::marker {
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+/* ---- A campaign: the dark half ---------------------------------------------------------------- */
+
+/* A part of the dark half: its heading, and what is under it. */
+.side-part {
+  display: grid;
+  gap: 0.55rem;
+}
+/* Fear is the first thing anybody looks for. */
+.camp :is(.fear, .points) .num {
+  font-size: 2.9rem;
+}
+.camp .guard {
+  align-items: center;
+}
+.camp .fear + .vital .vital-marks {
+  --mark: 26px;
+}
+@media (pointer: coarse) {
+  .camp .fear + .vital .vital-marks:has(button) {
+    --mark: 40px;
+  }
+}
+.half-dark .mark-fear.on {
+  fill: var(--plum-tint);
+  stroke: var(--plum-tint);
+}
+.fear-btns {
+  display: flex;
+  gap: 0.4rem;
+}
+/* A thing the table counts, a line each: its name, and the number between its two buttons. */
+.cds,
+.camp-who {
+  display: grid;
+  justify-items: start;
+  gap: 0.45rem;
+}
+.cds > *,
+.camp-who > .part-head,
+.camp-who > ul {
+  width: 100%;
+}
+.tally {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.35rem 0.4rem 0.35rem 0.8rem;
+  border-radius: 8px;
+}
+.tally:nth-child(odd) {
+  background: var(--row);
+}
+.tally.rang {
+  background: color-mix(in srgb, var(--gold) 24%, transparent);
+}
+.tally-what {
+  display: grid;
+  flex: 1;
+  justify-items: start;
+  min-width: 0;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+.tally-what small {
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+.tally.rang .tally-what small {
+  color: var(--ink-soft);
+}
+/* Tall enough to press, over the note beside its cost. */
+.tally-what > a {
+  margin-top: -0.3rem;
+  padding-top: 0.3rem;
+  color: inherit;
+  text-decoration: none;
+}
+.tally-what > a:hover {
+  text-decoration: underline;
+}
+.tally .num {
+  min-width: 1.9rem;
+  font-size: 1.35rem;
+  text-align: center;
+}
+.cd-new {
+  box-sizing: border-box;
+  padding: 0.9rem 1rem 1rem;
+  border-radius: 12px;
+  background: var(--block);
+}
+.fields .cd-loop {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 0.6rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.cd-go,
+.side-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.2rem;
+}
+.camp-who ul {
+  display: grid;
+  gap: 0.25rem;
+}
+.camp-who li {
+  overflow-wrap: break-word;
+}
+.camp-who li :is(a, b) {
+  margin-right: 0.4rem;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.camp-who li a:hover {
+  text-decoration: underline;
+}
+.camp-who .live-dot {
+  margin: 0 0 0 0.45rem;
+}
+
+/* ---- A campaign: the light half --------------------------------------------------------------- */
+
+/* How many there are, on the tab they are on. */
+.sheet-tabs small {
+  margin-left: 0.32rem;
+  color: var(--ink-muted);
+  font: 600 0.82rem / 1 var(--font-body);
+}
+/* A tab with something to ask the reader. */
+.camp-tabs a {
+  position: relative;
+}
+.tab-wants {
+  position: absolute;
+  top: 0.65rem;
+  left: calc(100% + 0.15rem);
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.rests,
+.invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.invite input {
+  flex: 1 1 16rem;
+}
+/* What was rolled, newest first: gold came with Hope, lavender with Fear. */
+.roll-feed {
+  max-height: 27rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.roll-result {
+  flex: none;
+  padding: 0.15rem 0.6rem;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  font-size: 0.86rem;
+}
+:is(.tone-hope, .tone-critical) > .roll-result {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+.tone-fear > .roll-result {
+  background: var(--plum-tint);
+  color: var(--on-tint);
+}
+.pc-level,
+.pc-add {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+}
+.pc-level input {
+  width: 4rem;
+}
+.pc-add {
+  grid-column: span 2;
+  align-items: flex-end;
+}
+.pc-add label:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.pc-add label + label {
+  width: 4rem;
+}
+/* As tall as the boxes it stands beside. */
+:is(.pc-add, .invite, .hb-new, .run-add) .mini {
+  min-height: 2rem;
+}
+.hb-new {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.4rem 0.6rem;
+}
+.camp .blk input[type='date'] {
+  justify-self: start;
+  padding-block: 0.2rem;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+}
+.blk-head > .num {
+  font-size: 1.35rem;
+}
+
+/* The safety tools (`<st-safety>`), as blocks. */
+.camp-safety {
+  accent-color: var(--gold);
+  --st-line: transparent;
+  --st-line-strong: transparent;
+  --st-raised: color-mix(in srgb, var(--ink) 9%, transparent);
+  --st-brand: var(--gold);
+  --st-on-brand: var(--on-gold);
+  --st-text-sm: 0.84rem;
+  --st-text-md: 0.92rem;
+  --st-tap: 38px;
+  --st-radius: 8px;
+}
+.camp-safety st-safety::part(section) {
+  padding: 0.95rem 1.1rem 1.05rem;
+  border: 0;
+  border-radius: 12px;
+  background: var(--block);
+}
+.camp-safety st-safety::part(heading) {
+  font: 800 1.16rem / 1.2 var(--font-heading);
+}
+.camp-safety st-safety::part(input) {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.camp-safety st-safety::part(line) {
+  min-block-size: 2.4rem;
+}
+
+/* Kith.town's own card keeps its colours; the tab is its own, so it never folds. */
+.kith {
+  display: grid;
+  gap: 0.8rem;
+  max-width: 32rem;
+}
+.kith st-campaign-card::part(toggle) {
+  display: none;
+}
+.kith-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.3rem 1rem;
+}
+.kith > .lnk {
+  justify-self: start;
+}
+
+/* ---- Rules and homebrew ----------------------------------------------------------------------- */
+
+.own-track {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.own-track input:not([type='number']) {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+.own-track input[type='number'] {
+  width: 5.2rem;
+}
+.blk-foot > .at-end {
+  margin-left: auto;
+}
+.hb .stay > .figures {
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.hb-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.hb-top > input {
+  flex: 1 1 12rem;
+  font-weight: 700;
+}
+.hb-moves {
+  display: flex;
+}
+.hb-moves .x {
+  min-width: 1.6rem;
+  min-height: 1.6rem;
+}
+.hb-moves .x:disabled {
+  cursor: not-allowed;
+  opacity: 0.3;
+}
+/* What it reads as, on the dark half: an entry of the reference, without its block. */
+.hb .rcard-body {
+  gap: 0.6rem;
+  font-size: 0.9rem;
+}
+.hb .features {
+  gap: 0.7rem;
+}
+
+/* ---- The encounter builder (EncounterView.tsx) ------------------------------------------------- */
+
+.dials {
+  display: flex;
+  gap: 1.8rem;
+}
+.dials .num {
+  min-width: 2.4rem;
+  font-size: 2.3rem;
+}
+/* What a fight may cost, a mark to a point. */
 .bp-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 3px;
+  gap: 4px;
 }
 .bp-bar i {
-  flex: 1 0 14px;
-  max-width: 26px;
-  height: 14px;
-  border: 1.5px solid var(--frame);
+  width: 15px;
+  height: 15px;
   border-radius: 4px;
-  background: var(--paper-raised);
+  box-shadow: inset 0 0 0 1.7px var(--frame);
 }
-.bp-bar i.on {
+.bp-bar .on {
   background: var(--gold);
-  border-color: color-mix(in srgb, var(--gold) 60%, var(--frame));
+  box-shadow: none;
 }
-.bp-bar i.over {
-  background: #a3261f;
-  border-color: #a3261f;
+.bp-bar .over {
+  background: var(--domain-blade);
+  box-shadow: none;
 }
 .adjust {
   display: grid;
-  gap: 0.25rem;
+  gap: 0.5rem;
 }
-.adj-row {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin: 0;
-  font-size: 0.8rem;
-}
-.adj-row span:not(.auto-tag) {
-  flex: 1;
-}
-.adj-row b {
-  font-family: var(--font-heading);
-  color: var(--plum);
-}
-.auto-tag {
-  padding: 0 0.3rem;
-  border-radius: 4px;
-  background: var(--paper-sunk);
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-}
-.roster-lines {
-  container: roster / inline-size;
-  display: grid;
+.adjust .check {
   margin: 0;
   padding: 0;
-  list-style: none;
+  font-size: 0.86rem;
 }
-.roster-lines li {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-height: 32px;
-  padding: 0.1rem 0;
-  border-bottom: 1px solid var(--rule);
+.adjust .check .of,
+.adj-row .of {
+  margin-left: 0.25rem;
 }
-.roster-lines li:last-child {
-  border-bottom: 0;
-}
-.rl-type {
-  flex: none;
-  min-width: 5.2rem;
-  padding: 0.1rem 0.4rem;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--c) var(--fill-tone), var(--shade));
-  color: var(--on-band);
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-align: center;
-}
-.rl-name {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  font-weight: 700;
-  color: var(--ink);
-  text-decoration: none;
-}
-.rl-name:hover {
-  text-decoration: underline;
-}
-.rl-name small {
-  color: var(--ink-muted);
-}
-.rl-count {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.1rem;
-}
-.rl-count b {
-  min-width: 1.4rem;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-.rl-cost {
-  min-width: 2rem;
-  font-family: var(--font-heading);
-  font-size: 1rem;
-  text-align: right;
-  color: var(--plum);
-}
-@container roster (max-width: 24rem) {
-  /* A roster line: the type over the name, so the name keeps its width. */
-  .roster-lines li {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    gap: 0.1rem 0.4rem;
-    padding: 0.35rem 0;
-  }
-  .rl-type {
-    grid-area: 1 / 1;
-    justify-self: start;
-    min-width: 0;
-  }
-  .rl-name {
-    grid-area: 2 / 1;
-  }
-  .rl-count,
-  .rl-cost {
-    grid-row: 1 / 3;
-    align-self: center;
-  }
-}
-.enc-warn {
-  margin: 0;
-  padding: 0.3rem 0.5rem;
-  border-radius: 8px;
-  background: #f7dcd8;
-  color: #7c1d17;
-  font-size: 0.8rem;
-}
-.enc-stale {
-  margin-bottom: 0.6rem;
-}
-.enc-help,
-.who-sees {
-  margin: 0;
-  color: var(--ink-soft);
-  font-size: 0.8rem;
+.adj-row {
+  font-size: 0.86rem;
 }
 .adj-row.gone {
   color: var(--ink-muted);
 }
-.enc-delete {
-  justify-self: start;
+.enc-stale {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
 }
-/* What is left to spend, over the long list on a narrow screen. */
+.half-dark .enc-warn {
+  background: color-mix(in oklab, var(--domain-blade) 42%, var(--dark));
+}
+/* Beside the list on a wide window, the dark half says what is left. */
 .enc-left {
   display: none;
 }
-.run-rolled > span + span::before {
-  content: ' · ';
+.adv-find {
+  display: grid;
+  gap: 0.55rem;
 }
-.enc-warn.soft {
-  background: var(--tint);
-  color: var(--ink-soft);
-}
-.camp .env-pick {
+.adv-find input {
   width: 100%;
 }
-
-/* Stat blocks inside cards */
-.sb-desc {
-  margin: 0 0 0.25rem;
-  font-family: var(--font-flavour);
-  font-style: italic;
-  font-size: 0.78rem;
-  color: var(--ink-soft);
+.adv-list > li > .of {
+  flex: none;
 }
-.sb-motives,
-.sb-attack,
-.sb-exp {
-  margin: 0.15rem 0;
-}
-.sb-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.2rem 0.9rem;
-  margin: 0.3rem 0;
-  padding: 0.25rem 0.4rem;
-  border-radius: 6px;
-  background: var(--paper-sunk);
-}
-.sb-stats div {
-  display: flex;
-  gap: 0.3rem;
-  align-items: baseline;
-}
-.sb-stats dt {
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-}
-.sb-stats dd {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-size: 1rem;
-  color: var(--plum);
-}
-.sb-features {
+.adv-open {
   display: grid;
-  gap: 0.3rem;
-  margin-top: 0.35rem;
+  flex-basis: 100%;
+  gap: 0.7rem;
+  padding: 0.3rem 0 0.7rem;
 }
-.sb-feature .md p {
-  margin: 0;
+.adv-open .lnk {
+  justify-self: start;
 }
 
-/* ---- Running an encounter ---- */
-.run-fear {
-  display: grid;
-  gap: 0.15rem;
+/* ---- Running an encounter (RunView.tsx) -------------------------------------------------------- */
+
+/* The kit's live dashboard keeps to the window, and each part scrolls inside itself. */
+.halves.run {
+  display: block;
+  container: run / inline-size;
 }
-.run-acts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-.run-acts.in-scene {
-  display: none;
-}
-/* On a phone the bar is its name, Fear as a number and who is standing: the fight has the rest. */
-@media (max-width: 46rem) {
-  .camp-bar .run-acts {
-    display: none;
-  }
-  .run-acts.in-scene {
-    display: flex;
-  }
-  .run-fear {
-    grid-template-columns: auto auto;
-    align-items: center;
-    gap: 0.5rem;
-  }
-  .run-fear .fear > :not(.fear-btns) {
-    display: none;
+@media (max-width: 78rem) {
+  .halves.run {
+    --edge: max(var(--st-gutter), calc((100cqw - var(--st-frame)) / 2));
   }
 }
-.run-fear-label {
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--on-band);
+.run st-live {
+  font: inherit;
 }
-.run-fear-label b {
-  color: var(--gold);
-  font-size: 0.9rem;
-}
-.camp-bar .btn.ghost {
-  border-color: rgb(255 255 255 / 0.45);
-  background: transparent;
-  color: var(--on-band);
-}
-.camp-bar .btn.ghost:hover:not(:disabled) {
-  border-color: var(--gold);
-  color: var(--gold);
-}
-.run-party {
+.run .half-dark {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
-  gap: 0.4rem;
-  margin-bottom: 0.6rem;
-}
-.run-pc {
-  display: grid;
-  gap: 0.2rem;
-  padding: 0.35rem 0.55rem 0.4rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--paper-raised);
-  font-size: 0.8rem;
-}
-.run-pc-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.1rem 0.75rem;
-  color: var(--ink-soft);
-}
-.run-pc-head > b {
-  flex: 1 1 auto;
-  color: var(--ink);
-  font-size: 0.88rem;
-}
-.run-pc-head span b {
-  font-family: var(--font-heading);
-  color: var(--plum);
-}
-.run-party .run-pc .mark {
-  width: 14px;
-  height: 14px;
-}
-/* The kit's live dashboard (st-live): the bar, the adversaries in the main
-   area, the party to its right, the scene's cells in the row under both. */
-.camp.run {
-  --st-live-side: 20rem;
-  /* As tall as the scene needs, up to 15rem, so the fight has the rest. */
-  --st-live-bottom: fit-content(15rem);
-  --st-live-gap: 0.75rem;
-  min-width: 0;
-}
-.run .camp-bar {
-  margin-bottom: 0;
-}
-.run-table,
-.run-scene > section {
-  display: grid;
-  align-content: start;
-  gap: 0.4rem;
-  min-width: 0;
-}
-.run-table {
+  grid-area: auto;
   grid-template-columns: minmax(0, 1fr);
+  gap: 1.3rem;
 }
-.run-party {
-  align-content: start;
-  margin-bottom: 0;
+.run st-live::part(bar),
+.run st-live::part(side) {
+  background: var(--dark);
+  color-scheme: dark;
 }
-/* An open environment is a page of text: the row under the fight grows for it. */
-.camp.run.env-open {
-  --st-live-bottom: min(50dvh, 32rem);
+.run st-live::part(main) {
+  background: var(--light);
 }
-/* Under 64rem the fight's tabs are at the foot of the screen: Undo stands above them. */
-@media (max-width: 68rem) {
-  :root:has(.camp.run) .undo-toast {
-    bottom: 4.25rem;
-  }
+/* The scene around the fight: a tint, not a line, says where it begins. */
+.run st-live::part(bottom) {
+  background: var(--block);
 }
-/* On a phone the scene's three parts are one tab, one under another. */
-.run-scene {
-  display: grid;
-  align-content: start;
-  gap: 0.75rem;
+.run .sheet-bar {
+  margin-bottom: 0.9rem;
 }
-/* On a desk each is a cell of the row that scrolls inside itself. */
-.run-scene > section {
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+.run .notice {
+  margin-bottom: 0.9rem;
+}
+.run-tools,
+.run-d20,
+.run-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+}
+.run-tools {
+  column-gap: 1.4rem;
+  margin-bottom: 1.1rem;
+}
+.run-d20 output {
+  min-width: 1.6rem;
+  font-size: 0.86rem;
+}
+.run-d20 .num {
+  font-size: 1.35rem;
+}
+.run-add {
+  flex: 1 1 15rem;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+}
+.run-add select {
+  flex: 0 1 15rem;
 }
 .run-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
-  gap: 0.5rem;
   align-items: start;
+  gap: 1rem;
 }
 .run-card {
-  display: grid;
-  border-radius: 12px;
-  background: var(--paper-raised);
-}
-.run-card .pcard.shut {
-  border-radius: 12px 12px 0 0;
-}
-.run-card .pcard.shut .pcard-head {
-  border-radius: 9px 9px 0 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.65rem;
 }
 .run-tracks {
   display: grid;
-  gap: 0.2rem;
-  padding: 0.35rem 0.55rem 0.4rem;
-  border: 1px solid var(--line);
-  border-top: 0;
-  border-radius: 0 0 12px 12px;
-}
-.run-track {
-  display: flex;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 0.4rem;
+  gap: 1.1rem;
 }
-.run-track .track {
-  flex: 1;
-  min-width: 0;
+.run-tracks .num {
+  font-size: 1.9rem;
 }
-.run-track > span {
-  width: 3.8rem;
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+/* As wide as "Defeated", which a group of Minions counts. */
+.run-tracks .mark-rows > div {
+  grid-template-columns: 4.2rem 1fr;
+}
+.run-tracks .figure-name {
   color: var(--ink-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
 }
-.run-line {
+/* What a hit marks: the sheet's rail, slim, in tints of the ink. */
+.run-card .thresholds {
+  --d: 8px;
+  height: 28px;
+}
+.run-card .th-band {
+  background: color-mix(in srgb, var(--ink) var(--deep), transparent);
+}
+.run-card .th-num {
+  padding-inline: calc(var(--d) + 0.15rem);
+  background: color-mix(in srgb, var(--ink) 3%, transparent);
+  color: var(--ink);
+  font-size: 1rem;
+}
+.run-attack {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.15rem 0.6rem;
-  margin: 0;
-  font-size: 0.78rem;
-  color: var(--ink-soft);
+  gap: 0.4rem 0.6rem;
 }
-.run-line .mini {
-  margin-left: -0.25rem;
+.run-attack p {
+  flex-basis: 100%;
 }
-.run-line b {
-  color: var(--ink);
+.run-attack .opens {
+  margin-left: auto;
 }
 .run-rolled:empty {
   display: none;
 }
 .run-rolled {
-  font-size: 0.85rem;
-  color: var(--ink);
+  padding: 0.4rem 0.8rem;
+  border-radius: 8px;
+  background: var(--chosen);
 }
 .run-rolled small {
   color: var(--ink-soft);
 }
-.run-keep {
+.run-kept,
+.run-tokens {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem;
-}
-.run-keep .mini.on {
-  background: var(--band);
-  color: var(--gold);
+  gap: 0.9rem;
 }
 .run-tokens {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  margin-left: auto;
-  font-size: 0.75rem;
-  color: var(--ink-soft);
+  flex: none;
+  gap: 0.5rem;
+}
+.run-tokens .num {
+  min-width: 1.6rem;
+  font-size: 1.15rem;
+  text-align: center;
 }
 .run-note {
-  flex: 1 1 100%;
-  min-width: 0;
+  flex: 1;
 }
-/* Open, the tracks sit inside the card, above its features. */
-.run-card .pcard .run-tracks {
-  margin: 0.4rem 0;
-  padding: 0.4rem 0.5rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-}
-.run-tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem 0.75rem;
-  font-size: 0.8rem;
-}
-.run-tools select {
-  flex: 0 1 14rem;
-  min-width: 0;
-  margin-left: auto;
-}
-.run-d20 {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-.run-ended {
-  margin: 0;
-  font-size: 0.85rem;
-}
+/* Out of the fight: quieter, and its name struck through. */
 .run-card.down {
-  opacity: 0.5;
+  color: var(--ink-muted);
 }
-.run-card.down .pcard-title h3 {
+.run-card.down h3 {
+  color: inherit;
   text-decoration: line-through;
 }
+/* The card has these already: its attack with its dice, and what it looks like under its name. */
+@media screen {
+  .run-card .rcard-body > :is(.says, .rcard-attack) {
+    display: none;
+  }
+}
+.run-pcs {
+  display: grid;
+  gap: 1.1rem;
+}
+.run-pc {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.35rem 1rem;
+}
+.run-pc h3 {
+  font-size: 1rem;
+  overflow-wrap: break-word;
+}
+.run-pc h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+.run-pc h3 a:hover {
+  text-decoration: underline;
+}
+.run-pc-nums {
+  display: flex;
+  gap: 0.8rem;
+}
+.run-pc-nums > div {
+  display: grid;
+  justify-items: center;
+}
+.run-pc-nums dt {
+  order: 1;
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+}
+.run-pc-nums .num {
+  font-size: 1.15rem;
+}
+.run-pc > :is(.mark-rows, .cond-tags) {
+  grid-column: 1 / -1;
+}
+.run-pc .mark-rows {
+  gap: 0.15rem;
+}
+.run-pc .mark {
+  width: 15px;
+  height: 15px;
+}
+.run-scene {
+  display: grid;
+  align-content: start;
+  gap: 1.6rem;
+}
+.run-scene .rcard {
+  padding: 0;
+  background: none;
+}
 .run-notes {
-  margin: 0;
-  white-space: pre-wrap;
-  font-size: 0.85rem;
+  white-space: pre-line;
 }
 
-@media (max-width: 1100px) {
-  .camp-cols {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@container run (min-width: 64rem) {
+  .run st-live::part(frame) {
+    grid-template:
+      'bar main' auto
+      'side main' minmax(0, 1fr)
+      'side bottom' fit-content(15rem) / calc(var(--edge) + var(--side)) minmax(0, 1fr);
   }
-  .camp-cols:not(.two) > .camp-col:last-child {
-    grid-column: 1 / -1;
+  /* An environment being read is a page of text: its row grows for it. */
+  .run st-live.env-open::part(frame) {
+    grid-template-rows: auto minmax(0, 1fr) min(50dvh, 32rem);
+  }
+  .run st-live::part(body) {
+    display: contents;
+  }
+  .run st-live::part(bar) {
+    padding: 1.4rem 2.6rem 1.3rem var(--edge);
+  }
+  .run st-live::part(side) {
+    padding: 0 2.6rem 1.5rem var(--edge);
+  }
+  .run st-live::part(main) {
+    padding: 0 var(--edge) 1.5rem 2.6rem;
+  }
+  .run st-live::part(bottom) {
+    padding: 1.1rem var(--edge) 1.1rem 2.6rem;
+  }
+  .run st-live:not(:has(.run-scene > section))::part(bottom),
+  .run .in-scene {
+    display: none;
+  }
+  .run-scene {
+    gap: 2.6rem;
+  }
+  .run-scene > section {
+    align-content: start;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .run-scene .roll-feed {
+    max-height: none;
+    overflow: visible;
   }
 }
-@media (max-width: 860px) {
-  .camp-cols,
-  .enc-cols {
-    grid-template-columns: minmax(0, 1fr);
+/* A phone, or half a window: the name and Fear stay on top, and the rest is a tab each. */
+@container run (max-width: 63.99rem) {
+  .run st-live::part(bar) {
+    padding: 0.8rem var(--st-gutter) 0.9rem;
   }
-  .enc-side {
-    order: -1;
+  .run st-live::part(side) {
+    padding: 0.3rem var(--st-gutter) 1.5rem;
   }
+  .run st-live::part(main) {
+    padding: 0 var(--st-gutter) 1.5rem;
+  }
+  .run st-live::part(bottom) {
+    padding: 1.2rem var(--st-gutter) 1.5rem;
+  }
+  .run [slot='bar'] {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+  .run [slot='bar'] .is-of {
+    min-width: 0;
+  }
+  .run [slot='bar'] h1 {
+    font-size: 1.4rem;
+  }
+  .run [slot='bar'] .vital-marks,
+  .run .sheet-bar .acts {
+    display: none;
+  }
+  .run [slot='bar'] .fear .num {
+    font-size: 2.2rem;
+  }
+  .run .guard {
+    flex: none;
+    gap: 0.9rem;
+  }
+  .run .in-scene {
+    margin: 0 -0.8rem;
+  }
+  .run st-live::part(tabs) {
+    border: 0;
+    background: var(--dark);
+  }
+  .run st-live::part(tab) {
+    color: var(--soft-dark);
+    font: 800 1.02rem / 1 var(--font-heading);
+  }
+  .run st-live::part(tab-open) {
+    box-shadow: inset 0 4px 0 var(--gold);
+    color: var(--on-dark);
+  }
+}
+
+/* ---- Narrower ---------------------------------------------------------------------------------- */
+
+@media (min-width: 40.01rem) and (max-width: 60rem) {
+  /* What is counted stands beside the rest, not under it. */
+  .camp:not(.run, .hb, .rules-view) > .half-dark > .stay {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2.6rem;
+  }
+  .camp:not(.run) > .half-dark > .stay > .is-of {
+    grid-column: 1 / -1;
+  }
+  .camp > .half-dark > .stay > .cds {
+    grid-row: 2 / span 2;
+    grid-column: 2;
+    align-self: start;
+  }
+  .camp.enc > .half-dark > .stay > .cds {
+    grid-row: 2 / span 4;
+  }
+}
+@media (max-width: 72rem) {
+  /* On a line of their own the buttons keep to the right: the stop sign floats at the left. */
+  .halves.camp .sheet-bar > .acts {
+    margin-left: auto;
+  }
+}
+@media (max-width: 60rem) {
+  /* The points left to spend, over the long list. */
   .enc-left {
-    display: block;
     position: sticky;
     top: 0;
     z-index: 3;
-    margin: 0;
-    padding: 0.35rem 0.6rem;
-    border-radius: 0 0 8px 8px;
-    background: var(--band);
-    color: var(--on-band);
-    font-size: 0.85rem;
-  }
-  .camp .camp-bar .camp-name,
-  .camp-name.static {
-    font-size: 1.3rem;
+    display: block;
+    margin: -0.6rem calc(0px - var(--st-gutter)) -0.7rem;
+    padding: 0.55rem var(--st-gutter);
+    background: var(--light);
+    font-size: 0.92rem;
   }
 }
 @media (max-width: 40rem) {
-  /* The encounter's bar: a line to a number with its arrows at the end, then what is
-     left beside the button. */
-  .enc .camp-bar {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 0.25rem 0.5rem;
-  }
-  .enc .camp-bar-name {
-    grid-column: 2 / -1;
-  }
-  .enc .camp-bar-stats {
-    grid-column: 1 / -1;
-    display: grid;
-    gap: 0.25rem;
-    padding-left: 0.35rem;
-  }
-  /* The working opens from the number, which now sits at the screen's edge. */
-  .enc .camp-bar-stats .calc-tip {
-    left: 0;
-    translate: none;
-  }
-  .enc .stepper .bubble-label {
-    flex: 1;
-  }
-  .enc .stepper .step-btns {
+  /* The Party tab has them in full: here the marks come first. */
+  .camp-who.some:not(:has(> p)) {
     grid-auto-flow: column;
-    direction: rtl;
+    justify-content: space-between;
+    align-items: baseline;
   }
-  .enc-acts {
+  .camp-who.some > ul,
+  .camp-who.some:not(:has(button)) {
+    display: none;
+  }
+  .pc-add,
+  .fields:has(.pc-add) > label {
     grid-column: 1 / -1;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding-left: 0.35rem;
   }
-  .enc-acts > st-button:last-child {
+  /* A roll and how it is made on one line, and who joins the fight on the next. */
+  .run-tools {
+    column-gap: 0.5rem;
+  }
+  .run-d20 {
+    gap: 0.4rem;
+  }
+  .run .run-tools :is(.mini, .facet) {
+    padding-inline: 0.55rem;
+    font-size: 0.82rem;
+  }
+  .run-add {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+  .run-add select {
     flex: 1;
-    display: grid;
-  }
-  /* A row's name keeps its line; what goes with it takes the next. */
-  .enc-row {
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    padding: 0 0.4rem 0.4rem 0;
-    /* The tier's band runs the height of both lines. */
-    background: linear-gradient(to right, var(--band) 2.5rem, transparent 0);
-  }
-  .enc-row .pcard-banner {
-    width: 2.5rem;
-  }
-  .enc-row-main {
-    flex: 1 0 100%;
-  }
-  .camp-dash .session-top {
-    flex-wrap: wrap;
-  }
-  .camp-dash .session-title {
-    flex: 1 1 60%;
-  }
-  .camp .camp-bar .camp-pitch {
-    text-overflow: ellipsis;
-  }
-  /* Rows of choices run to the screen's edge and scroll, fading where there is more. */
-  .enc .type-chips {
-    flex-wrap: nowrap;
-    margin-right: -12px;
-    padding-right: 12px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .enc .type-chip {
-    flex: none;
+    min-width: 0;
   }
 }
-
-/* ---- Homebrew ---- */
-.hb-list {
-  display: grid;
-  gap: 0.3rem;
+/* A phone: six tabs in one row, as wide as it is, and their names say enough. */
+@media (max-width: 30rem) {
+  .camp .camp-tabs a {
+    font-size: clamp(0.74rem, 3.75vw, 1.02rem);
+  }
+  .camp .camp-tabs small {
+    display: none;
+  }
 }
-.hb-row {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.3rem 0.45rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--paper-raised);
-  color: inherit;
-  text-decoration: none;
-}
-.hb-row:hover {
-  border-color: var(--c);
-}
-/* The tier is the badge, in its type's colour. */
-.hb-row .pcard-banner {
-  margin: 0;
-  padding: 0.25rem 0.3rem;
-  border-radius: 5px;
-  background: color-mix(in srgb, var(--c) var(--fill-tone), var(--shade));
-  color: var(--on-band);
-}
-.hb-row-title {
-  display: grid;
-  min-width: 0;
-}
-.hb-row-title b {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.hb-row-title small {
-  font-size: 0.72rem;
-  color: var(--ink-soft);
-}
-.hb-new,
-.hb-adapt {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.75rem), 1fr));
-  gap: 0.3rem;
-}
-.hb-adapt select {
-  min-width: 0;
-  font-size: 0.78rem;
-}
-.hb-private {
-  margin: 0;
-  font-size: 0.72rem;
-  color: var(--ink-muted);
-}
-.hb-cols {
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(19rem, 1fr);
-  gap: 0.75rem;
-  align-items: start;
-}
-.hb-form,
-.hb-preview {
-  display: grid;
-  gap: 0.4rem;
-  min-width: 0;
-}
-.hb-preview {
-  position: sticky;
-  top: 0.5rem;
-}
-.hb-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
-  gap: 0.4rem 0.5rem;
-}
-.hb-f {
-  display: grid;
-  gap: 0.15rem;
-  align-content: start;
-  min-width: 0;
-}
-.hb-f.wide {
-  grid-column: 1 / -1;
-}
-.hb-f > label,
-.hb-f > span {
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-}
-.hb-f input,
-.hb-f select {
-  width: 100%;
-  min-width: 0;
-}
-.hb-f [aria-invalid='true'] {
-  border-color: var(--domain-blade);
-}
-.hb-wrong {
-  color: var(--ink);
-  font-size: 0.75rem;
-}
-.hb-f .seg {
-  width: max-content;
-}
-.hb-check {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  align-self: end;
-  min-height: 30px;
-}
-.hb-check input {
-  width: auto;
-}
-.hb-check > span {
-  font-size: 0.8rem;
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
-  color: inherit;
-}
-.hb-features {
-  display: grid;
-  gap: 0.35rem;
-}
-.hb-feature .npc-name {
-  flex: 1 1 5rem;
-  width: 0;
-}
-.hb-feature select {
-  flex: 0 1 8rem;
-  min-width: 0;
-}
-.hb-used {
-  margin: 0;
-  font-size: 0.78rem;
-  color: var(--ink-soft);
-}
-@media (max-width: 860px) {
-  .hb-cols {
+@media (max-width: 22rem) {
+  .camp .guard {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+  :root .halves.camp .camp-tabs a {
+    min-width: 0;
+  }
+  .run-tracks .mark-rows > div {
     grid-template-columns: minmax(0, 1fr);
   }
-  .hb-preview {
-    position: static;
-  }
-}
-.adv-list > .camp-empty {
-  grid-column: 1 / -1;
-}
-
-/* ---- Live table (LiveTable.tsx): the GM's panel and the players' view ---- */
-.live {
-  display: grid;
-  justify-items: start;
-  gap: 0.4rem;
-  padding: 0.3rem 0.1rem 0.2rem;
-}
-.live-line {
-  margin: 0;
-  font-size: 0.8rem;
-  color: var(--ink-soft);
-}
-.live-status {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin: 0;
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-.live-invite {
-  display: flex;
-  gap: 0.3rem;
-  width: 100%;
-}
-.live-invite input {
-  flex: 1;
-  min-width: 0;
-  font-size: 0.75rem;
-}
-.live-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem;
-}
-.live-recaps {
-  display: grid;
-  gap: 0.4rem;
-  margin-top: 0.4rem;
-  font-size: 0.8rem;
-}
-.live-recaps h4 {
-  margin: 0;
-  font-size: 0.8rem;
-}
-.live-recaps blockquote {
-  margin: 0.2rem 0 0;
-  padding: 0.35rem 0.6rem;
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-  background: var(--paper-sunk);
-}
-.live-recaps blockquote p {
-  margin: 0;
-  white-space: pre-line;
-}
-.live-recaps footer {
-  opacity: 0.75;
-}
-.live-error {
-  margin: 0;
-  font-size: 0.8rem;
-  color: color-mix(in srgb, var(--domain-blade) var(--tone), var(--tone-to));
-}
-.live-table h1.camp-name {
-  margin: 0;
-  border: 0;
-  background: none;
-  padding: 0;
-}
-.live-table .camp-bar .live-status {
-  font-weight: 400;
-}
-.live-table .camp-bar .live-dot,
-.sheet-seat .live-dot {
-  border-color: var(--on-band);
-}
-.live-table .camp-bar .live-dot.on,
-.sheet-seat .live-dot.on {
-  border-color: var(--gold);
-  background: var(--gold);
-}
-/* The player's table is a campaign page like the GM's (st-campaign). Nothing scrolls inside itself: the page does, when it must. */
-.camp.live-table {
-  min-width: 0;
-}
-.live-mine {
-  display: grid;
-  align-content: start;
-  gap: 0.35rem;
-  min-width: 0;
-}
-/* Nothing listed: it holds only the Undo message, which takes no room in the page. */
-.toast-only {
-  display: contents;
-}
-.party {
-  gap: 0.5rem;
-}
-
-/* ---- A player's sheet in a campaign (SeatSheet.tsx) and the GM's suggestions ---- */
-/* Who plays a seat's sheet, a line on the plum band (Sheet's `table.line`). */
-.sheet-seat {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-weight: 400;
-}
-
-.suggest-form {
-  display: grid;
-  gap: 0.6rem;
-  padding: 0.7rem;
-  border: 1.5px solid var(--frame);
-  border-radius: 12px;
-  background: var(--paper-raised);
-}
-.suggest-form .party-card-tracks {
-  margin: 0;
-}
-/* "Hit Points" and "Armor Slots" in full, each on one line. */
-.suggest-form .party-card-tracks > div {
-  grid-template-columns: 5.6rem 1fr;
-}
-.suggest-projects {
-  display: grid;
-  gap: 0.3rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.suggest-projects li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.3rem 0.6rem;
-  padding: 0.3rem 0.45rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--paper-raised);
-}
-.suggest-project-name {
-  display: grid;
-  flex: 1 1 10rem;
-  line-height: 1.2;
-}
-.suggest-project-name small {
-  font-size: 0.72rem;
-  color: var(--ink-muted);
-}
-.suggest-size {
-  min-width: 1.6rem;
-  text-align: center;
-}
-
-/* ---- The players' rolls at the table (RollFeed.tsx) ---- */
-.rolls {
-  display: grid;
-  align-content: start;
-  gap: 0.4rem;
-  min-width: 0;
-}
-.roll-feed {
-  display: grid;
-  gap: 0.25rem;
-  max-height: 22rem;
-  margin: 0;
-  padding: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  list-style: none;
-}
-.roll-feed li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.2rem 0.5rem;
-  padding: 0.3rem 0.5rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--paper-raised);
-  font-size: 0.82rem;
-}
-/* What a roll came to is its badge: gold with Hope, plum with Fear. */
-.roll-result {
-  padding: 0.05rem 0.45rem;
-  border-radius: 4px;
-  background: var(--paper-sunk);
-}
-.roll-feed :is(.tone-hope, .tone-critical) .roll-result {
-  background: var(--gold);
-  color: var(--on-gold);
-}
-.roll-feed .tone-fear .roll-result {
-  background: var(--band);
-  color: var(--on-band);
-}
-.roll-said {
-  flex: 1 1 8rem;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.roll-said small {
-  display: block;
-  color: var(--ink-muted);
-}
-.roll-feed time {
-  color: var(--ink-muted);
-  font-size: 0.74rem;
-}
-.run-scene .roll-feed {
-  max-height: none;
-}
-
-/* ---- Rules (RulesView.tsx) ---- */
-a.camp-empty {
-  text-decoration: none;
-}
-.rules-cols {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: 0.75rem;
-  align-items: start;
-}
-.rset-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
-  gap: 0.5rem;
-  align-items: start;
-}
-.rset {
-  padding: 0.45rem 0.6rem 0.5rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--paper-raised);
-}
-.rset.on {
-  background: color-mix(in srgb, var(--plum-tint) 22%, var(--paper-raised));
-}
-.rset-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-.rset-all {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 1rem;
-  cursor: pointer;
-}
-.rset-src {
-  flex: none;
-  font-size: 0.72rem;
-  color: var(--ink-soft);
-}
-.rset-pitch {
-  margin: 0.15rem 0 0.35rem;
-  font-size: 0.8rem;
-  color: var(--ink-soft);
-}
-.rset-rules {
-  display: grid;
-  gap: 0.3rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.rset-rules label {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.45rem;
-  cursor: pointer;
-}
-.rset-rules input {
-  margin-top: 0.2rem;
-}
-.rset-rules span {
-  display: grid;
-  gap: 0.05rem;
-}
-.rset-rules b {
-  font-size: 0.86rem;
-}
-.rset-rules small {
-  font-size: 0.76rem;
-  color: var(--ink-soft);
-}
-.rset-rules .rset-sheet {
-  color: var(--plum);
-  font-weight: 600;
-}
-.hbr-list {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.5rem;
-}
-.hbr {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.35rem;
-  padding: 0.45rem 0.55rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--paper-raised);
-}
-.hbr textarea {
-  width: 100%;
-  font: inherit;
-  font-size: 0.85rem;
-  resize: vertical;
-}
-.hbr-row {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-.hbr-row input:not([type='number']) {
-  flex: 1;
-  min-width: 0;
-}
-.hbr-name {
-  font-weight: 700;
-}
-.hbr-tracker input[type='number'] {
-  width: 4.5rem;
-}
-.hbr-check {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.82rem;
-}
-@media (max-width: 860px) {
-  .rules-cols {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-/* ---- The list's two sections: campaigns you GM, campaigns you play in ---- */
-.camp-section + .camp-section {
-  margin-top: 1.2rem;
-}
-.camp-section > .pane-head {
-  margin-bottom: 0.6rem;
-}
-
-/* The party rests: one button per kind of downtime, each rolling the GM's Fear. */
-.downtime-fear {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.85rem;
-}
-.downtime-fear p {
-  flex-basis: 100%;
-  margin: 0;
-}
-.downtime-fear p:empty {
-  margin-top: -0.35rem;
-}
-
-/* ---- Dashboard: the party across the top, then three columns with fixed roles ----
-   Fear and countdowns | encounters and sessions | rules, NPCs, homebrew, notes. */
-.camp-party {
-  display: grid;
-  gap: 12px;
-}
-.camp .party {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
-  gap: 0.6rem;
-  align-items: start;
-}
-.camp .pc-row {
-  min-height: 3rem;
-  padding: 0.45rem 0.55rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--paper-raised);
-}
-.camp-none {
-  margin: 0;
-  padding: 0.6rem 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--paper-raised);
-  color: var(--ink-soft);
-  font-size: 0.85rem;
-}
-.party-tools {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-  gap: 0.5rem 1.25rem;
-  align-items: start;
-  padding: 0.55rem 0.65rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-}
-.party-adds {
-  display: grid;
-  gap: 0.3rem;
-}
-.party-tools .live {
-  padding: 0;
-}
-.party-tools .live-line {
-  margin: 0;
-}
-
-/* An NPC: the name reads as a title; description and motive carry labels. */
-.camp .npc-name {
-  border-color: transparent;
-  background: transparent;
-  font-size: 0.95rem;
-}
-.camp .npc-name:hover,
-.camp .npc-name:focus {
-  border-color: var(--line);
-  background: var(--paper);
-}
-.npc-f {
-  display: grid;
-  grid-template-columns: 5.2rem minmax(0, 1fr);
-  align-items: center;
-  gap: 0.4rem;
-}
-.npc-f small {
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-}
-.npc-f input {
-  min-width: 0;
-}
-
-/* The list's cards: Fear says what it is. */
-.camp-card-fear {
-  display: grid;
-  gap: 0.15rem;
-}
-.camp-card-fear > span {
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-}
-.camp-card-fear > span b {
-  color: var(--plum);
-  font-size: 0.8rem;
-}
-
-/* Phones: Fear and countdowns come before the party, as the GM reaches for them most. */
-@media (max-width: 860px) {
-  .camp-cols.two {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-@media (max-width: 480px) {
-  .cd-actions.rolls {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* ---- What Kith.town and the GM send in later: neither moves the page ---- */
-:is(.camp-kith, .live-kith).is-waiting {
-  visibility: hidden;
-}
-/* The Kith.town section's usual height, a player's and the GM's, held while it is first read. */
-.live-kith-wait {
-  min-height: 15.5rem;
-}
-.live-kith-wait.is-gm {
-  min-height: 22.4rem;
-}
-@media (max-width: 46rem) {
-  .live-kith-wait {
-    min-height: 15.5rem;
-  }
-  .live-kith-wait.is-gm {
-    min-height: 26rem;
-  }
-}
-/* Folded to its header and one line, it waits at that height. */
-.live-kith-wait.is-folded {
-  min-height: 8rem;
-}
-.live-kith-wait.is-gm.is-folded {
-  min-height: 10rem;
 }

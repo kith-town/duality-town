@@ -11,34 +11,23 @@
  * the Builder's own store and sends it to the room after every change.
  */
 
-import { ManagedBy } from 'kithtown/kith/ui/react/managed-by'
 import { Button } from 'kithtown/ui/react/button'
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { type Character, derive } from '../builder/character'
+import { type ReactNode, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import type { Character } from '../builder/character'
 import { seatCharacters } from '../builder/party'
 import { useCharacters } from '../builder/store'
-import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
+import { Afloat } from '../lib/Afloat'
+import { SESSION_UNKNOWN, sessionState, subscribeSession } from '../lib/auth/session'
 import { useSignedOutHere, useWaited } from '../lib/settling'
-import { hadSection, isFolded } from '../table/kithSection'
+import { hadSection } from '../table/kithSection'
 import type { ClientMessage } from '../table/protocol'
 import { stamp } from '../table/seat'
 import { sendTo, useTable } from '../table/socket'
 import { TableStop } from '../table/stop'
-import {
-  inviteLink,
-  newInvite,
-  openTable,
-  removeSeat,
-  type TableInfo,
-  useTables
-} from '../table/tables'
-import { type Campaign, MAX_FEAR, uid } from './campaign'
-import { tierOf } from './encounter'
-import { InviteHint } from './InviteHint'
-import { KithLink, KithWait } from './KithTable'
-import { FearTrack, Head } from './parts'
+import { refreshTables, removeSeat, type TableInfo, useTables } from '../table/tables'
+import { type Campaign, uid } from './campaign'
 import { follow, readAgreed, type Sent, seatedParty, step, writeAgreed } from './roomSync'
-import { href, updateCampaign } from './store'
+import { updateCampaign } from './store'
 import { campaignSync, useSyncStatus } from './sync'
 
 const useSession = () => useSyncExternalStore(subscribeSession, sessionState)
@@ -147,126 +136,6 @@ export function GmSync({ c }: { c: Campaign }) {
   return info ? <TableStop ids={[info.id]} /> : null
 }
 
-/**
- * The party's invite: the GM makes one link for the campaign and shares it.
- * Players who join stay members until the GM removes them or deletes the
- * campaign; the link can be replaced without removing anyone.
- */
-export function InvitePlayers({ c }: { c: Campaign }) {
-  const session = useSession()
-  const { loaded } = useTables()
-  const info = useCampaignTable(c)
-  const { status, table } = useTable(info?.id ?? null)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [copied, setCopied] = useState(false)
-
-  const run = async (f: () => Promise<unknown>) => {
-    setBusy(true)
-    setError(null)
-    try {
-      await f()
-    } catch (e) {
-      setError((e as Error).message)
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  if (session.status === 'loading') return null
-  if (session.status === 'signedOut')
-    return (
-      <p className="live-line">
-        <Button native>
-          <button type="button" className="linkish" onClick={signIn}>
-            Sign in
-          </button>
-        </Button>{' '}
-        to invite players: they join from their own accounts and bring their characters.
-      </p>
-    )
-  if (!loaded) return null
-
-  if (!info)
-    return (
-      <div className="live">
-        <Button native variant="primary">
-          <button
-            type="button"
-            className="btn"
-            disabled={busy}
-            onClick={() => run(() => openTable(c))}
-          >
-            Invite players
-          </button>
-        </Button>
-        <InviteHint />
-        {error && <p className="live-error">{error}</p>}
-      </div>
-    )
-
-  const link = info.invite ? inviteLink(info.invite) : ''
-  const seats = table?.seats ?? []
-  return (
-    <div className="live">
-      <p className="live-status" role="status">
-        <span className={`live-dot ${status === 'live' ? 'on' : ''}`} aria-hidden="true" />
-        {status === 'live'
-          ? seats.length
-            ? `${seats.length} ${seats.length === 1 ? 'player' : 'players'} · ${seats.filter(s => s.online).length} online`
-            : 'No players have joined yet'
-          : status === 'ended'
-            ? 'Not connected'
-            : 'Connecting…'}
-      </p>
-      <div className="live-invite">
-        <input readOnly value={link} aria-label="Invite link" onFocus={e => e.target.select()} />
-        <Button native size="sm">
-          <button
-            type="button"
-            className="mini"
-            onClick={() =>
-              void navigator.clipboard?.writeText(link).then(() => {
-                setCopied(true)
-                setTimeout(() => setCopied(false), 1500)
-              })
-            }
-          >
-            {copied ? 'Copied' : 'Copy link'}
-          </button>
-        </Button>
-      </div>
-      {seats.length === 0 && !c.party.some(m => m.seat) && <InviteHint />}
-      <div className="live-actions">
-        <Button native size="sm">
-          <button
-            type="button"
-            className="mini"
-            disabled={busy}
-            title="The old link stops working; players who joined stay"
-            onClick={() => run(() => newInvite(info.id))}
-          >
-            New link
-          </button>
-        </Button>
-        {status === 'ended' && (
-          <Button native size="sm">
-            <button
-              type="button"
-              className="mini"
-              disabled={busy}
-              onClick={() => run(() => openTable(c))}
-            >
-              Reconnect
-            </button>
-          </Button>
-        )}
-      </div>
-      {error && <p className="live-error">{error}</p>}
-    </div>
-  )
-}
-
 /** Whether players have joined campaign `c`: a copy brought in from a file names them with no table of theirs. */
 export function useJoined(c: Campaign): boolean {
   const { loaded, error } = useTables()
@@ -276,8 +145,8 @@ export function useJoined(c: Campaign): boolean {
 }
 
 /**
- * Whether campaign `c`'s live table, seen here before, is still being read: the
- * bar keeps the places of its buttons, so none arrives later and pushes the page down.
+ * Whether campaign `c`'s live table, seen here before, is still being read: its
+ * button keeps its place, so it doesn't arrive later and push the page down.
  */
 function useTableAwaited(c: Campaign): boolean {
   const { loaded } = useTables()
@@ -286,33 +155,49 @@ function useTableAwaited(c: Campaign): boolean {
 }
 
 /**
- * Campaign `c`'s Kith.town section, which leads its home (the Overview tab) on
- * every Kith.town site: the kit's Kith card once its live table is on
- * Kith.town (`KithLink`, with the GM's hide control), and before the GM has
- * opened a table, or named the campaign, or signed out, a line saying the campaign is powered by
- * Kith.town.
+ * What a campaign has only once it is open to players, since the site keeps it for them all: until
+ * then, or where it can't be read, why there is nothing yet.
  */
-export function CampaignKith({ c }: { c: Campaign }) {
-  const { loaded } = useTables()
-  const info = useCampaignTable(c)
+export function OnceOpen({
+  c,
+  soon,
+  away,
+  waiting,
+  children
+}: {
+  c: Campaign
+  /** Shown before the GM has invited anybody. */
+  soon: ReactNode
+  /** Said when this site can't be reached. */
+  away: string
+  /** Shown while it is read. */
+  waiting: ReactNode
+  children: (info: TableInfo) => ReactNode
+}) {
+  const { loaded, error } = useTables()
   const { status } = useSession()
   const signedOut = useSignedOutHere()
-  const waited = useWaited()
-  // While unknown its place is held, as tall as it was here last, so nothing flashes or jumps.
-  const unknown = !signedOut && !loaded
-  const away = waited && status === 'loading'
-  const had = hadSection(c.id)
-  if (unknown && !away && had !== undefined)
-    return <KithWait gm hidden={!had} folded={isFolded(c.id)} />
-  return (
-    <div className={`camp-kith${unknown && !away ? ' is-waiting' : ''}`}>
-      {info && (info.kithCampaignId || c.name.trim()) ? (
-        <KithLink key={info.kithCampaignId ?? ''} info={info} name={c.name} />
-      ) : (
-        <ManagedBy target="_blank">Powered by Kith.town</ManagedBy>
-      )}
-    </div>
-  )
+  // Offline the session never answers, and asks again on its own.
+  const unknown = useWaited() && status === 'loading' && !signedOut
+  const info = useCampaignTable(c)
+  if (info) return children(info)
+  if (error && !signedOut)
+    return (
+      <p className="says" role="alert">
+        {away}{' '}
+        <button type="button" className="lnk" onClick={() => void refreshTables()}>
+          Try again
+        </button>
+      </p>
+    )
+  if (loaded || signedOut) return soon
+  if (unknown)
+    return (
+      <p className="says" role="status">
+        {SESSION_UNKNOWN}
+      </p>
+    )
+  return waiting
 }
 
 /**
@@ -325,7 +210,7 @@ export function StartSession({ c }: { c: Campaign }) {
   const info = useCampaignTable(c)
   const { status, table } = useTable(info?.id ?? null)
   const [said, setSaid] = useState<string | null>(null)
-  // Said over the page, under the bar, so nothing below it moves; then it goes.
+  // Said over the page's foot, so nothing on it moves; then it goes.
   useEffect(() => {
     if (!said) return
     const timer = setTimeout(() => setSaid(null), 8000)
@@ -359,22 +244,24 @@ export function StartSession({ c }: { c: Campaign }) {
     )
   }
   return (
-    <div className="start-session">
-      <Button native variant="primary">
+    <>
+      <Button native>
         <button
           type="button"
-          className={`btn gold${table ? '' : ' held-place'}`}
+          className={`go${table ? '' : ' held-place'}`}
+          title="Gives every player their uses back, and logs today"
           disabled={status !== 'live'}
           onClick={start}
         >
           Start session
-          <small>refreshes uses, logs today</small>
         </button>
       </Button>
-      <span className="start-said" role="status">
-        {said}
-      </span>
-    </div>
+      <Afloat>
+        <p className="start-said" role="status">
+          {said}
+        </p>
+      </Afloat>
+    </>
   )
 }
 
@@ -408,78 +295,5 @@ export function usePlayers(c: Campaign): Map<string, { name: string; online: boo
   return useMemo(
     () => new Map((table?.seats ?? []).map(s => [s.accountId, { name: s.name, online: s.online }])),
     [table]
-  )
-}
-
-/* ------------------------------------------------------------ Players ---- */
-
-/** The campaigns this account plays in, for the campaigns list: cards like the GM's own. */
-export function JoinedTables() {
-  const { tables } = useTables()
-  const joined = tables.filter(t => t.role === 'player')
-  if (!joined.length) return null
-  return (
-    <section className="camp-section" aria-label="Campaigns you play in">
-      <Head aside={joined.length}>Campaigns you play in</Head>
-      <div className="camp-grid masonry">
-        {joined.map(t => (
-          <JoinedCard key={t.id} t={t} />
-        ))}
-      </div>
-    </section>
-  )
-}
-
-/**
- * A campaign this account plays in, drawn as the GM's campaign cards are: the
- * party's tier, the name and the party, then Fear. It reads the table live,
- * so Fear and the party are as the GM has them now.
- */
-function JoinedCard({ t }: { t: TableInfo }) {
-  const { status, table } = useTable(t.id)
-  const gone = status === 'ended' || status === 'refused'
-  const me = table?.you.accountId
-  const chars = seatCharacters(table?.seats)
-  const party = (table?.seats ?? []).map(s => chars.get(s.accountId)?.name || s.name)
-  const levels = [...chars.values()].map(c => derive(c).level)
-  const level = levels.length ? Math.round(levels.reduce((a, b) => a + b, 0) / levels.length) : 1
-  const mine = me ? chars.get(me) : undefined
-  const name = table?.name || t.name || 'Untitled campaign'
-  return (
-    <article className="camp-card">
-      <a className="camp-card-head" href={href.table(t.id)}>
-        <span className="pcard-banner">
-          <small>Tier</small>
-          {tierOf(level)}
-        </span>
-        <span className="camp-card-title">
-          <b>{name}</b>
-          <small>{party.length ? party.join(', ') : 'No party yet'}</small>
-        </span>
-      </a>
-      <div className="camp-card-body">
-        {table && (
-          <div className="camp-card-fear">
-            <span>
-              Fear <b>{table.fear}</b>/{MAX_FEAR}
-            </span>
-            <FearTrack value={table.fear} />
-          </div>
-        )}
-        <p className="camp-card-line">
-          {gone
-            ? 'You are no longer in this campaign.'
-            : [
-                `GM ${table?.gm.name || t.gmName}`,
-                mine ? `Playing ${mine.name || 'an unnamed character'}` : 'No character assigned'
-              ].join(' · ')}
-        </p>
-      </div>
-      <footer className="camp-card-foot">
-        <a className="mini" href={href.table(t.id)}>
-          Open
-        </a>
-      </footer>
-    </article>
   )
 }

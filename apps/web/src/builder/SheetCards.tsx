@@ -2,48 +2,9 @@
 import { Button } from 'kithtown/ui/react/button'
 import type { Counter } from './abilities'
 import { type Character, type Derived, VITALITY, type VitalityGain } from './character'
-import { Md, Track } from './marks'
-import { Uses } from './Rest'
+import { Track } from './marks'
 import { signed } from './stats'
 import { updateCharacter } from './store'
-
-export function Features({
-  list,
-  from,
-  uses
-}: {
-  list: { name: string; text: string }[]
-  /** For Mixed Ancestry: which ancestry each feature came from. */
-  from?: string[]
-  /** On the sheet: each feature's limited uses can be marked spent. */
-  uses?: { owner: string; used: string[]; toggle: (key: string) => void }
-}) {
-  return (
-    <div className="ecard-feats">
-      {list.map((f, i) =>
-        f.name === 'Tip' ? (
-          <details key={f.name} className="tip">
-            <summary>Tip</summary>
-            <Md text={f.text} />
-          </details>
-        ) : (
-          <div key={f.name} className="feat">
-            {from?.[i] && <span className="feat-from">{from[i]}</span>}
-            <b>{f.name}.</b> <Md text={f.text} />
-            {uses && (
-              <Uses
-                owner={`${uses.owner}:${f.name}`}
-                text={f.text}
-                used={uses.used}
-                toggle={uses.toggle}
-              />
-            )}
-          </div>
-        )
-      )}
-    </div>
-  )
-}
 
 /** An ability's counter: dots when it holds a few, a number with − and + otherwise. */
 export function CounterMarks({

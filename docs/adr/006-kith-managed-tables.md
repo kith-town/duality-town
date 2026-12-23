@@ -16,7 +16,7 @@ its own seats.
   table is gone, linked or taken off). Kith keeps a hidden table for the campaign in the GM's own
   circle and links it back (`KithSite.adopt`, below) at once if they use Kith, else when they
   first sign in there. The GM can't take a table off Kith.town (Jrvs, Dec 16: every campaign
-  is kept there); they can only hide its section from every page here and show it again (`PUT
+  is kept there); they can only hide its tab from the players here and show it again (`PUT
   /api/tables/<id>/kith/hide/` `{ hidden }`, a `kith_hidden` row by GM and campaign,
   `migrations/0014_kith_hidden.sql`). Tables taken off before (`PUT /api/tables/<id>/kith/`
   `{ link: null, off: true }`, now refused), linked or not yet, keep a
@@ -25,11 +25,13 @@ its own seats.
   table it had, and a hand link. A blank link alone, from a page open from before, only unlinks: while that table stands it
   is not asked onto Kith again, though Kith may still link it when the GM first signs in there
   (only taking it off keeps it off).
-- **What it shows.** The GM and every seated player see the kit's Kith section
-  (`<st-campaign-card variant="member">`, the same on every site, `campaigns/KithTable.tsx`): the
+- **What it shows.** The last tab of a campaign's page, Kith.town, holds all that is done through
+  Kith (Jrvs, 2026-12-23), for the GM and every seated player: the kit's campaign card
+  (`<st-campaign-card variant="member">`, the same on every site, `campaigns/KithTab.tsx`) with the
   next session and who is coming, their answer, the Discord channel, what is coming up and the
-  last recap, with a "Powered by Kith.town" link. A player with a seat at the Kith table answers
-  that session through it (`PUT /api/tables/<id>/kith/answer/`), which Kith keeps as their own
+  last recap, and a "Powered by Kith.town" link. A dot on the tab says the next session still wants
+  the reader's answer; the dark half and the other tabs repeat nothing of the card. A player with a
+  seat at the Kith table answers that session through it (`PUT /api/tables/<id>/kith/answer/`), which Kith keeps as their own
   answer.
 - **The stop sign**, which this site calls the X Card (Jrvs, 2026-12-22). Kith.town runs it for every site, through the kit (`kithtown/kith/worker`,
   `kithtown/ui/stop-sign`): the red button at the lower left of every page of the campaign and of

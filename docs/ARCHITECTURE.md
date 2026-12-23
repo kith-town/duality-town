@@ -150,11 +150,13 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   localStorage (`duality.campaigns.v1`) and, signed in, to the account (`/api/campaigns`,
   `migrations/0003_campaigns.sql`, synced by `lib/sync.ts` the way characters are). The encounter maths
   (`encounter.ts`) is the SRD's Battle Points (p.94), adjustments that follow from the roster are
-  applied automatically, and countdowns follow p.91. It reuses the Builder's card frame
-  (`PlayCard`), marks and section headers; its own styles are `campaigns/campaigns.css`.
-  A campaign page is the same for its GM and its players (`campaigns/CampaignTop.tsx`): the bar, a
-  row with Fear and the nearest countdown, then the tabs, on every tab. Notes is the GM's alone. The stop
-  sign floats at the lower left of all of them ([ADR-006](adr/006-kith-managed-tables.md)).
+  applied automatically, and countdowns follow p.91. It is drawn with the sheet's halves,
+  blocks, marks and notes; its own styles are `campaigns/campaigns.css`, and a stat block is
+  `campaigns/StatBlocks.tsx` in the encounter builder, the running fight and on paper.
+  A campaign page is the same for its GM and its players (`campaigns/CampaignFrame.tsx`): on the dark
+  half its name, Fear, the countdowns and who is in it, on every tab; on the light half one tab. Notes
+  is the GM's alone. The last tab, Kith.town, has all that is done through Kith.town
+  (`campaigns/KithTab.tsx`, [ADR-006](adr/006-kith-managed-tables.md)), and nothing else does.
   Starting one, or importing one, needs the GM linked to Kith.town, or links them (`campaigns/StartDialog.tsx`,
   `server/kithStart.ts`, [ADR-006](adr/006-kith-managed-tables.md)); the ones already made carry on as they are.
 - **Players and the live table** ([ADR-004](adr/004-live-table.md), `campaigns/LiveTable.tsx`,
@@ -201,8 +203,7 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   run the one list.
 - **Themes:** light and dark share one set of tokens (`styles/global.css`); a page's dark half is
   `--dark`, its light half `--light`, a block on it `--block`, what comes next `--gold`, a link
-  `--link`; where the Builder and Campaigns still draw a band, `--band` with `--on-band` on it, and a
-  box's line, `--frame`. `<html data-theme>` is set before the first paint (Base.astro): the device's
+  `--link`, text on the header and footer `--on-band`, and a mark's line `--frame`. `<html data-theme>` is set before the first paint (Base.astro): the device's
   setting unless Light or Dark was picked with the header's theme toggle; print is always light.
   Touch sizes (40px) are `styles/touch.css`.
 
@@ -214,13 +215,17 @@ what it belongs to: no box, line or label in capitals round it. Small print goes
 `styles/halves.css` is the frame and its parts (numbers over their names, the threshold rail, the
 seal on the seam, tabs, blocks, the contents list), for the character sheet and every page alike.
 An Astro page fills it through Base.astro's slots: `side` (open it with `Side.astro`), `seal`, and
-the default one for the light half. The reference's own pages add `styles/reference.css`; what an
+the default one for the light half. A page with no `side` stops the build, unless it is an `app`
+that draws its own halves: the Builder's and Campaigns' React pages do, through `builder/Halves.tsx`. What floats over a page
+(the stop sign, Undo, Roll, a toast) goes through `lib/Afloat.tsx` into a strip of no height just before
+the footer, which sticks to the window's foot and comes to rest above the footer
+(`styles/afloat.css`). The reference's own pages add `styles/reference.css`; what an
 entry is, in a line and in numbers, is `lib/entry.ts`, for its page, its cards and the comparison.
 
 Tokens and type are style E "Hero's Sheet" from the design spec (project files
 `design/design-spec.md`), in `apps/web/src/styles/global.css`: the split-d12 mark as `public/logo.svg` (header, footer, link previews), the app icon (the same
 die in Kith.town's sign frame) as `public/favicon.svg`, League Spartan as the
-stand-in for Eveleth Clean, Montserrat and Merriweather from `@fontsource`. Domain icons are CSS
+stand-in for Eveleth Clean and Montserrat, both from `@fontsource`. Domain icons are CSS
 masks (`.domain-icon`) recoloured with the `--domain-*` tokens.
 
 On the Kith Framework (`kithtown/ui`): `global.css` fills the kit's `--st-*` roles from the
@@ -245,7 +250,7 @@ site's own pages, built with `kithtown/api`'s paths, hashes and `jsonResponse`; 
 Duality Town's own.
 
 Every grid of cards is masonry: add `masonry` to the grid (`.card-grid`, `.ref-grid`,
-`.card-picks`, `.camp-grid`, `.adv-list`, `.run-grid`, the sheet's `.blocks`). Each card keeps its own height and goes
+`.blocks`, `.run-grid`). Each card keeps its own height and goes
 into the column that frees up first, in source order, so tab order is reading order. CSS grid
 lanes where the browser has them; elsewhere `lib/masonry.ts` (started in Base.astro) gives each
 card a row span from its height. One column, no script and print are the plain layout.

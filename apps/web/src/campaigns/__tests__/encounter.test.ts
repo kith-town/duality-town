@@ -11,7 +11,7 @@ import {
   tick,
   tierOf
 } from '../encounter'
-import { BASE, href, PLAYER_TABS, parse } from '../store'
+import { BASE, CAMPAIGN_TABS, ENCOUNTER_TABS, href, PLAYER_TABS, parse } from '../store'
 
 const plain: Choices = { pace: 'standard', damageBoost: false }
 const pick = (type: Pick['type'], count = 1, tier = 1): Pick => ({ slug: type, type, tier, count })
@@ -108,14 +108,21 @@ describe('routes', () => {
     expect(at('/campaigns/')).toEqual({ view: 'list' })
     expect(at('/campaigns/g/abc/')).toEqual({ view: 'campaign', id: 'abc', tab: 'overview' })
     expect(at('/campaigns/g/abc')).toEqual({ view: 'campaign', id: 'abc', tab: 'overview' })
-    for (const tab of ['party', 'table', 'safety', 'notes'] as const)
-      expect(at(`/campaigns/g/abc/${tab}/`)).toEqual({ view: 'campaign', id: 'abc', tab })
+    for (const tab of CAMPAIGN_TABS)
+      expect(at(href.campaignTab('abc', tab))).toEqual({ view: 'campaign', id: 'abc', tab })
     expect(at('/campaigns/g/abc/nonsense/')).toEqual({
       view: 'campaign',
       id: 'abc',
       tab: 'overview'
     })
-    expect(at('/campaigns/g/abc/e/x1/')).toEqual({ view: 'encounter', id: 'abc', eid: 'x1' })
+    for (const tab of ENCOUNTER_TABS)
+      expect(at(href.encounter('abc', 'x1', tab))).toEqual({
+        view: 'encounter',
+        id: 'abc',
+        eid: 'x1',
+        tab
+      })
+    expect(at('/campaigns/g/abc/e/x1/')).toMatchObject({ view: 'encounter', tab: 'adversaries' })
     expect(at('/campaigns/g/abc/e/x1/run/')).toEqual({ view: 'run', id: 'abc', eid: 'x1' })
     expect(at('/campaigns/g/abc/pc/acct/')).toEqual({
       view: 'pc',

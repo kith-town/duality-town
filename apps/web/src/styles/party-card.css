@@ -1,56 +1,3 @@
-/*
- * A player character as a campaign shows it (campaigns/PartyCard.tsx), with its
- * stat bubbles and the dot that says a player is here: on the campaign screens
- * and on a Builder sheet's Party pane alike.
- */
-/* A stat bubble: round on the left, a squircle on the right; a small sign. */
-.bubble {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  color: var(--on-band);
-}
-.bubble-num {
-  display: inline-grid;
-  grid-auto-flow: column;
-  align-items: center;
-  place-content: center;
-  min-width: 2.1rem;
-  height: 2.1rem;
-  padding: 0 0.35rem 0 0.45rem;
-  border: 2px solid var(--gold);
-  border-radius: 999px 8px 8px 999px;
-  color: var(--gold);
-  font-family: var(--font-heading);
-  font-size: 1.35rem;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-.bubble.gold .bubble-num {
-  background: var(--gold);
-  color: var(--on-gold);
-}
-.bubble-num .sign {
-  margin-right: 0.05rem;
-  font-size: 0.55em;
-}
-.bubble-label {
-  display: grid;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  line-height: 1.2;
-  text-transform: uppercase;
-  color: var(--on-band);
-}
-.bubble-label small {
-  font-size: 0.66rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: none;
-  color: var(--plum-tint);
-}
-
 .live-dot {
   display: inline-block;
   flex: none;
@@ -58,13 +5,13 @@
   height: 0.55rem;
   margin-right: 0.3rem;
   border: 1.5px solid var(--ink-muted);
-  border-radius: 3px;
+  border-radius: 50%;
   background: transparent;
   vertical-align: 0.05em;
 }
 .live-dot.on {
-  border-color: var(--teal);
-  background: var(--teal);
+  border-color: var(--link);
+  background: var(--link);
 }
 
 /* ---- A player character on a campaign (PartyCard.tsx): one of the sheet's blocks ---- */
@@ -124,29 +71,29 @@
 .party-card-nums dd {
   font: 800 1.45rem / 1.1 var(--font-heading);
 }
-.party-card-tracks {
+.mark-rows {
   display: grid;
   gap: 0.3rem;
   margin: 0;
 }
-.party-card-tracks > div {
+.mark-rows > div {
   display: grid;
   grid-template-columns: 3.4rem 1fr;
   align-items: center;
 }
-.party-card-tracks dt {
+.mark-rows dt {
   font-size: 0.8rem;
 }
-.party-card-tracks dd {
+.mark-rows dd {
   margin: 0;
 }
-.party-card-conditions {
+.cond-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem;
   margin: 0;
 }
-.party-card-conditions span {
+.cond-tags span {
   padding: 0.1rem 0.6rem;
   border-radius: 6px;
   background: var(--domain-blade);
@@ -165,31 +112,4 @@
   display: inline-flex;
   align-items: center;
   font-size: 0.86rem;
-}
-
-/* The GM suggested something, said while the suggestions are out of sight. */
-.suggest-note {
-  position: fixed;
-  right: 1rem;
-  bottom: 1rem;
-  z-index: 24;
-}
-.suggest-note a {
-  display: block;
-  padding: 0.6rem 0.9rem;
-  border-radius: 8px;
-  background: var(--shade);
-  color: var(--on-band);
-  font-size: 0.84rem;
-  box-shadow: 0 6px 18px rgb(36 26 51 / 0.35);
-}
-@media print {
-  .suggest-note {
-    display: none;
-  }
-}
-/* On the sheet the foot is Undo's and Roll's: the note stands at the top. */
-:root:has(.fabs) .suggest-note {
-  top: 1rem;
-  bottom: auto;
 }

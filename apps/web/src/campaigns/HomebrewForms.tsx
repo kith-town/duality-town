@@ -1,11 +1,12 @@
-/** The homebrew editor's fields: an adversary's stat block, or an environment's. */
+/** The homebrew editor's fields: an adversary's stat block, an environment's, and the features of either. */
 import { Button } from 'kithtown/ui/react/button'
 import { cloneElement, type ReactElement, useId, useState } from 'react'
+import { Part } from '../builder/Part'
 import { TYPE_NOTES, TYPES } from './data'
 import { type AdversaryType, BP_COST } from './encounter'
 import { playable } from './fight'
 import { type HomebrewAdversary, type HomebrewEnvironment, toTier } from './homebrew'
-import { Head } from './parts'
+import { Check } from './parts'
 
 const RANGES = ['Melee', 'Very Close', 'Close', 'Far', 'Very Far'] as const
 const DAMAGE = ['physical', 'magic', 'physical or magic'] as const
@@ -29,16 +30,16 @@ function F({
   }>
 }) {
   const id = useId()
-  const hint = `${id}-wrong`
+  const hint = `${id}-hint`
   return (
-    <div className={`hb-f${wide ? ' wide' : ''}`}>
+    <div className={wide ? 'field wide' : 'field'}>
       <label htmlFor={id}>{label}</label>
-      {cloneElement(
-        children,
-        wrong ? { id, 'aria-invalid': true, 'aria-describedby': hint } : { id }
-      )}
+      {cloneElement(children, {
+        id,
+        ...(wrong && { 'aria-invalid': true, 'aria-describedby': hint })
+      })}
       {wrong && (
-        <small id={hint} className="hb-wrong">
+        <small id={hint} className="wrong">
           {wrong}
         </small>
       )}
@@ -83,20 +84,23 @@ function Whole({
 
 function TierPick({ value, onChange }: { value: number; onChange: (n: number) => void }) {
   return (
-    <div className="seg">
-      {[1, 2, 3, 4].map(t => (
-        <Button native key={t}>
-          <button
-            type="button"
-            aria-pressed={value === t}
-            className={value === t ? 'on' : ''}
-            onClick={() => onChange(t)}
-          >
-            T{t}
-          </button>
-        </Button>
-      ))}
-    </div>
+    <fieldset className="field">
+      <legend>Tier</legend>
+      <div className="facets">
+        {[1, 2, 3, 4].map(t => (
+          <Button native size="sm" key={t}>
+            <button
+              type="button"
+              className="facet"
+              aria-pressed={value === t}
+              onClick={() => onChange(t)}
+            >
+              {t}
+            </button>
+          </Button>
+        ))}
+      </div>
+    </fieldset>
   )
 }
 
@@ -108,150 +112,151 @@ export function AdversaryForm({
   set: (p: Partial<HomebrewAdversary>) => void
 }) {
   const { major, severe } = a.thresholds
+  const typeSays = useId()
   const atk = (p: Partial<HomebrewAdversary['attack']>) => set({ attack: { ...a.attack, ...p } })
   return (
     <>
-      <Head>Adversary</Head>
-      <p className="who-sees">
-        A new one starts with the SRD’s usual numbers for its tier. Change any of them.
-      </p>
-      <div className="hb-grid">
-        <div className="hb-f">
-          <span>Tier</span>
+      <Part name="What it is">
+        <div className="fields">
           <TierPick value={a.tier} onChange={tier => set(toTier(a, tier))} />
-        </div>
-        <F label="Type">
-          <select
-            value={a.type}
-            title={TYPE_NOTES[a.type]}
-            onChange={ev => {
-              const type = ev.target.value as AdversaryType
-              set({ type, hordeHp: type === 'Horde' ? (a.hordeHp ?? 2) : undefined })
-            }}
-          >
-            {TYPES.map(t => (
-              <option key={t} value={t}>
-                {t} ({BP_COST[t]} BP{t === 'Minion' ? ' a group' : ''})
-              </option>
-            ))}
-          </select>
-        </F>
-        {a.type === 'Horde' && (
-          <F label="Members per HP">
-            <Whole value={a.hordeHp} onChange={n => set({ hordeHp: n ?? undefined })} />
+          <F label="Type">
+            <select
+              value={a.type}
+              aria-describedby={typeSays}
+              onChange={ev => {
+                const type = ev.target.value as AdversaryType
+                set({ type, hordeHp: type === 'Horde' ? (a.hordeHp ?? 2) : undefined })
+              }}
+            >
+              {TYPES.map(t => (
+                <option key={t}>{t}</option>
+              ))}
+            </select>
           </F>
-        )}
-        <F label="Description" wide>
-          <input
-            value={a.description}
-            placeholder="One line: what the PCs see"
-            onChange={ev => set({ description: ev.target.value })}
-          />
-        </F>
-        <F label="Motives & tactics" wide>
-          <input
-            value={a.motives}
-            placeholder="Ambush, hoard, protect the nest"
-            onChange={ev => set({ motives: ev.target.value })}
-          />
-        </F>
-        <F label="Difficulty">
-          <Whole
-            value={typeof a.difficulty === 'number' ? a.difficulty : null}
-            onChange={n => n !== null && set({ difficulty: n })}
-          />
-        </F>
-        <F label="Major">
-          <Whole
-            value={a.thresholds.major}
-            placeholder="–"
-            onChange={n => set({ thresholds: { ...a.thresholds, major: n } })}
-          />
-        </F>
-        <F
-          label="Severe"
-          wrong={major !== null && severe !== null && severe <= major && 'Higher than Major'}
-        >
-          <Whole
-            value={a.thresholds.severe}
-            placeholder="–"
-            onChange={n => set({ thresholds: { ...a.thresholds, severe: n } })}
-          />
-        </F>
-        <F label="HP">
-          <Whole min={0} value={a.hp} placeholder="–" onChange={n => set({ hp: n })} />
-        </F>
-        <F label="Stress">
-          <Whole min={0} value={a.stress} placeholder="–" onChange={n => set({ stress: n })} />
-        </F>
-      </div>
+          {a.type === 'Horde' && (
+            <F label="Members per HP">
+              <Whole value={a.hordeHp} onChange={n => set({ hordeHp: n ?? undefined })} />
+            </F>
+          )}
+          <small id={typeSays} className="wide">
+            {TYPE_NOTES[a.type]} {BP_COST[a.type]} Battle Points{a.type === 'Minion' && ' a group'}.
+          </small>
+          <F label="Description" wide>
+            <input
+              value={a.description}
+              placeholder="One line: what the PCs see"
+              onChange={ev => set({ description: ev.target.value })}
+            />
+          </F>
+          <F label="Motives & Tactics" wide>
+            <input
+              value={a.motives}
+              placeholder="Ambush, hoard, protect the nest"
+              onChange={ev => set({ motives: ev.target.value })}
+            />
+          </F>
+          <F label="Experiences" wide>
+            <input
+              value={(a.experiences ?? []).join(', ')}
+              placeholder="Keen Senses +2, Tracker +3"
+              onChange={ev =>
+                set({
+                  experiences: ev.target.value
+                    .split(',')
+                    .map(x => x.trimStart())
+                    .filter((x, i, all) => x || i === all.length - 1)
+                })
+              }
+            />
+          </F>
+        </div>
+      </Part>
 
-      <Head>Attack</Head>
-      <div className="hb-grid">
-        <F label="Modifier" wrong={!playable(a.attack.modifier) && 'A number, such as +2'}>
-          <input
-            value={a.attack.modifier}
-            placeholder="+2"
-            onChange={ev => atk({ modifier: ev.target.value })}
-          />
-        </F>
-        <F label="Attack name">
-          <input
-            value={a.attack.name}
-            placeholder="Claws"
-            onChange={ev => atk({ name: ev.target.value })}
-          />
-        </F>
-        <F label="Range">
-          <select
-            value={a.attack.range}
-            onChange={ev => atk({ range: ev.target.value as (typeof RANGES)[number] })}
+      <Part name="Numbers" of="the SRD’s usual ones for its tier, until you change them">
+        <div className="fields few">
+          <F label="Difficulty">
+            <Whole
+              value={typeof a.difficulty === 'number' ? a.difficulty : null}
+              onChange={n => n !== null && set({ difficulty: n })}
+            />
+          </F>
+          <F label="Major">
+            <Whole
+              value={major}
+              placeholder="–"
+              onChange={n => set({ thresholds: { ...a.thresholds, major: n } })}
+            />
+          </F>
+          <F
+            label="Severe"
+            wrong={major !== null && severe !== null && severe <= major && 'Higher than Major'}
           >
-            {RANGES.map(r => (
-              <option key={r}>{r}</option>
-            ))}
-          </select>
-        </F>
-        <F label="Damage" wrong={!playable(a.attack.damage) && 'Dice, such as 1d10+2'}>
-          <input
-            value={a.attack.damage}
-            placeholder="1d10+2"
-            onChange={ev => atk({ damage: ev.target.value })}
-          />
-        </F>
-        <F label="Damage type">
-          <select
-            value={a.attack.damageType}
-            onChange={ev => atk({ damageType: ev.target.value as (typeof DAMAGE)[number] })}
-          >
-            {DAMAGE.map(d => (
-              <option key={d}>{d}</option>
-            ))}
-          </select>
-        </F>
-        <label className="hb-f hb-check">
-          <input
-            type="checkbox"
+            <Whole
+              value={severe}
+              placeholder="–"
+              onChange={n => set({ thresholds: { ...a.thresholds, severe: n } })}
+            />
+          </F>
+          <F label="Hit Points">
+            <Whole min={0} value={a.hp} placeholder="–" onChange={n => set({ hp: n })} />
+          </F>
+          <F label="Stress">
+            <Whole min={0} value={a.stress} placeholder="–" onChange={n => set({ stress: n })} />
+          </F>
+        </div>
+      </Part>
+
+      <Part name="Attack">
+        <div className="fields">
+          <F label="Attack name">
+            <input
+              value={a.attack.name}
+              placeholder="Claws"
+              onChange={ev => atk({ name: ev.target.value })}
+            />
+          </F>
+          <F label="Modifier" wrong={!playable(a.attack.modifier) && 'A number, such as +2'}>
+            <input
+              value={a.attack.modifier}
+              placeholder="+2"
+              onChange={ev => atk({ modifier: ev.target.value })}
+            />
+          </F>
+          <F label="Range">
+            <select
+              value={a.attack.range}
+              onChange={ev => atk({ range: ev.target.value as (typeof RANGES)[number] })}
+            >
+              {RANGES.map(r => (
+                <option key={r}>{r}</option>
+              ))}
+            </select>
+          </F>
+          <F label="Damage" wrong={!playable(a.attack.damage) && 'Dice, such as 1d10+2'}>
+            <input
+              value={a.attack.damage}
+              placeholder="1d10+2"
+              onChange={ev => atk({ damage: ev.target.value })}
+            />
+          </F>
+          <F label="Damage type">
+            <select
+              value={a.attack.damageType}
+              onChange={ev => atk({ damageType: ev.target.value as (typeof DAMAGE)[number] })}
+            >
+              {DAMAGE.map(d => (
+                <option key={d}>{d}</option>
+              ))}
+            </select>
+          </F>
+          <Check
             checked={!!a.attack.direct}
-            onChange={ev => atk({ direct: ev.target.checked || undefined })}
-          />
-          <span>Direct damage</span>
-        </label>
-        <F label="Experiences" wide>
-          <input
-            value={(a.experiences ?? []).join(', ')}
-            placeholder="Keen Senses +2, Tracker +3"
-            onChange={ev =>
-              set({
-                experiences: ev.target.value
-                  .split(',')
-                  .map(x => x.trimStart())
-                  .filter((x, i, all) => x || i === all.length - 1)
-              })
-            }
-          />
-        </F>
-      </div>
+            onChange={direct => atk({ direct: direct || undefined })}
+          >
+            Direct damage
+          </Check>
+        </div>
+      </Part>
     </>
   )
 }
@@ -264,13 +269,9 @@ export function EnvironmentForm({
   set: (p: Partial<HomebrewEnvironment>) => void
 }) {
   return (
-    <>
-      <Head>Environment</Head>
-      <div className="hb-grid">
-        <div className="hb-f">
-          <span>Tier</span>
-          <TierPick value={e.tier} onChange={tier => set({ tier })} />
-        </div>
+    <Part name="What it is">
+      <div className="fields">
+        <TierPick value={e.tier} onChange={tier => set({ tier })} />
         <F label="Type">
           <select
             value={e.type}
@@ -301,7 +302,7 @@ export function EnvironmentForm({
             onChange={ev => set({ impulses: ev.target.value })}
           />
         </F>
-        <F label="Potential adversaries" wide>
+        <F label="Potential Adversaries" wide>
           <input
             value={e.potentialAdversaries}
             placeholder="Who might show up here"
@@ -309,6 +310,107 @@ export function EnvironmentForm({
           />
         </F>
       </div>
-    </>
+    </Part>
+  )
+}
+
+type Feature = HomebrewAdversary['features'][number]
+
+const KINDS: { key: NonNullable<Feature['kind']>; label: string }[] = [
+  { key: 'passive', label: 'Passive' },
+  { key: 'action', label: 'Action' },
+  { key: 'reaction', label: 'Reaction' },
+  { key: 'fear', label: 'Fear Feature' },
+  { key: 'evolution', label: 'Evolution' }
+]
+
+export function FeaturesForm({ list, set }: { list: Feature[]; set: (f: Feature[]) => void }) {
+  const edit = (i: number, p: Partial<Feature>) =>
+    set(list.map((f, j) => (j === i ? { ...f, ...p } : f)))
+  const move = (i: number, by: number) => {
+    const j = i + by
+    if (j < 0 || j >= list.length) return
+    const next = [...list]
+    const [f] = next.splice(i, 1)
+    if (f) next.splice(j, 0, f)
+    set(next)
+  }
+  return (
+    <Part name="Features">
+      {list.map((f, i) => (
+        <article key={i} className="blk hb-feature" aria-label={f.name || `Feature ${i + 1}`}>
+          <div className="hb-top">
+            <input
+              value={f.name}
+              placeholder="Feature name"
+              aria-label="Feature name"
+              onChange={ev => edit(i, { name: ev.target.value })}
+            />
+            <select
+              value={f.kind ?? ''}
+              aria-label="Kind"
+              onChange={ev => edit(i, { kind: (ev.target.value || undefined) as Feature['kind'] })}
+            >
+              <option value="">No kind</option>
+              {KINDS.map(k => (
+                <option key={k.key} value={k.key}>
+                  {k.label}
+                </option>
+              ))}
+            </select>
+            <span className="hb-moves">
+              <Button native size="sm">
+                <button
+                  type="button"
+                  className="x"
+                  aria-label="Move up"
+                  disabled={i === 0}
+                  onClick={() => move(i, -1)}
+                >
+                  ▴
+                </button>
+              </Button>
+              <Button native size="sm">
+                <button
+                  type="button"
+                  className="x"
+                  aria-label="Move down"
+                  disabled={i === list.length - 1}
+                  onClick={() => move(i, 1)}
+                >
+                  ▾
+                </button>
+              </Button>
+              <Button native size="sm">
+                <button
+                  type="button"
+                  className="x"
+                  aria-label={`Remove ${f.name || 'feature'}`}
+                  onClick={() => set(list.filter((_, j) => j !== i))}
+                >
+                  ×
+                </button>
+              </Button>
+            </span>
+          </div>
+          <textarea
+            value={f.text}
+            rows={2}
+            placeholder="What it does. **Bold** and *italic* work, as on the SRD’s cards."
+            aria-label="Feature text"
+            onChange={ev => edit(i, { text: ev.target.value })}
+          />
+        </article>
+      ))}
+      <Button native>
+        <button
+          type="button"
+          className="mini"
+          onClick={() => set([...list, { name: '', kind: 'action', text: '' }])}
+        >
+          Add a feature
+        </button>
+      </Button>
+    </Part>
   )
 }

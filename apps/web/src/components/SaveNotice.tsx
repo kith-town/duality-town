@@ -21,7 +21,7 @@ export function SaveNotice({ sync, what }: { sync: SyncStatus; what: string }) {
   return (
     <div className="save-notice" role="status">
       {shown && (
-        <p className="notice inline">
+        <p>
           {shown === 'failed'
             ? 'Your last changes are in this browser only. They go to your account once it can be reached.'
             : shown === 'notLinked'

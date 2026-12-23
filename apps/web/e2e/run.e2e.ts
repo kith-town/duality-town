@@ -87,8 +87,10 @@ test('an adversary who joins leaves the marks alone', async ({ page }) => {
 test('an open card has its tracks above its features', async ({ page }) => {
   await openRun(page)
   const card = page.locator('.run-card').filter({ hasText: 'Swarm of Rats' })
-  await card.getByRole('button', { name: 'Show the full card' }).click()
+  await card.getByRole('button', { name: 'Features' }).click()
   const tracks = await card.locator('.run-tracks').boundingBox()
-  const features = await card.locator('.sb-features').boundingBox()
+  const features = await card.locator('.features').boundingBox()
   expect(tracks && features && tracks.y + tracks.height <= features.y).toBe(true)
+  // And all of it stays inside the card, however long a feature's name is.
+  expect(await card.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0)
 })

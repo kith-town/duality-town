@@ -118,9 +118,7 @@ export function Projects({
                       onClick={() => setEditing(p.id)}
                     >
                       <b className="inv-name">{p.name}</b>
-                      <small>
-                        {leftText(p)} · {modeText(p)}
-                      </small>
+                      <small>{isDone(p) ? leftText(p) : `${leftText(p)}. ${modeText(p)}.`}</small>
                       {p.note && <span className="inv-note">{p.note}</span>}
                     </button>
                   </Button>
@@ -212,7 +210,7 @@ function ProjectForm({
         <>
           <div className="inv-row">
             <span className="inv-count" title="The countdown the GM sets">
-              <span className="stat-label">Countdown</span>
+              <span className="says">Countdown</span>
               <Button native>
                 <button
                   type="button"

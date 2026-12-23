@@ -5,10 +5,29 @@ import { buildBard } from './_wizard'
 
 /**
  * The X Card, the kit's stop sign by this site's name: the red button at the lower left of every page of a campaign,
- * and of each sheet in it. It asks once, then the pause is on the page.
+ * and of each sheet in it, over the footer and never on it. It asks once, then the pause is on the page.
  */
 
 const sign = (page: Page) => page.getByRole('button', { name: 'X Card' })
+
+test('its question stays up as the campaign opens under it', async ({ page }) => {
+  const table = await sitAtTable(page, null)
+  let answer = () => {}
+  const late = new Promise<void>(done => {
+    answer = done
+  })
+  await page.routeWebSocket('**/api/tables/e2e/socket/', ws => {
+    void late.then(() => ws.send(JSON.stringify(table)))
+  })
+  await page.goto('/campaigns/t/e2e/')
+  await expect(page.getByText('Opening the campaign…')).toBeVisible()
+  await sign(page).click()
+  const yes = page.getByRole('button', { name: 'Yes, stop the game' })
+  await expect(yes).toBeVisible()
+  answer()
+  await expect(page.getByRole('heading', { name: 'The Witherwild' })).toBeVisible()
+  await expect(yes).toBeVisible()
+})
 
 test('the X Card floats on the campaign and on a sheet in it, over nothing', async ({ page }) => {
   await buildBard(page)
@@ -49,10 +68,11 @@ test('the X Card floats on the campaign and on a sheet in it, over nothing', asy
     said.y >= red.y + red.height
   expect(apart).toBe(true)
 
-  // At the page's foot, the footer's last words are clear of it.
+  // At the page's foot it stops where the footer starts.
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
-  const words = await box(page.locator('st-footer.site-footer').getByText(/Site updated/))
-  expect(words.y + words.height).toBeLessThanOrEqual((await box(sign(page))).y)
+  const still = await box(sign(page))
+  const foot = await box(page.locator('st-footer.site-footer'))
+  expect(still.y + still.height).toBeLessThanOrEqual(foot.y)
 
   await page.route('**/api/tables/e2e/stop/', route =>
     route.fulfill({ json: { stop: { at: 5, posted: true, unconfirmed: false, trying: false } } })

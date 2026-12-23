@@ -9,6 +9,7 @@
 
 import { Button } from 'kithtown/ui/react/button'
 import { type ReactNode, useState } from 'react'
+import { Afloat } from '../lib/Afloat'
 import { contextOf, countedIn } from './abilities'
 import { type Character, derive, type Play, REQUIRED_STEPS, stepsDone } from './character'
 import { DarkHalf } from './DarkHalf'
@@ -148,20 +149,22 @@ export default function Sheet({
         {passed && <QuickBar desk={desk} pages={pages} page={page} at={at} />}
       </div>
       {!readOnly && (
-        <span className="fabs">
-          <Button native>
-            <button
-              type="button"
-              className="btn fab-undo"
-              disabled={undo === null}
-              title={undo === null ? undefined : `Undo: ${undo}`}
-              onClick={takeBack}
-            >
-              Undo
-            </button>
-          </Button>
-          <DiceButton log={rolls.log} onOpen={() => setDiceOpen(true)} />
-        </span>
+        <Afloat>
+          <span className="fabs">
+            <Button native>
+              <button
+                type="button"
+                className="btn fab-undo"
+                disabled={undo === null}
+                title={undo === null ? undefined : `Undo: ${undo}`}
+                onClick={takeBack}
+              >
+                Undo
+              </button>
+            </Button>
+            <DiceButton log={rolls.log} onOpen={() => setDiceOpen(true)} />
+          </span>
+        </Afloat>
       )}
       {!readOnly && (
         <DiceTray

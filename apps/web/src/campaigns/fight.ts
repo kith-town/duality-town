@@ -103,18 +103,20 @@ export function inBrackets(a: Adversary, feature: string): string | null {
   return null
 }
 
-/** How many Hit Points a hit marks, by its damage: the thresholds, as the GM uses them. */
-export function hitLine(a: Adversary): string[] {
-  if (a.type === 'Minion') {
-    const each = inBrackets(a, 'Minion')
-    return ['Any damage defeats one', ...(each ? [`each ${each} defeats another`] : [])]
-  }
+/** What a hit marks, from the least damage up: `from` is what the damage has to reach. */
+export function hitBands(a: Adversary): { from: number | null; hp: number }[] {
   const { major, severe } = a.thresholds
   return [
-    'any 1 HP',
-    ...(major === null ? [] : [`${major}+ 2 HP`]),
-    ...(severe === null ? [] : [`${severe}+ 3 HP`])
+    { from: null, hp: 1 },
+    ...(major === null ? [] : [{ from: major, hp: 2 }]),
+    ...(severe === null ? [] : [{ from: severe, hp: 3 }])
   ]
+}
+
+/** What a hit does to a group of Minions, which have no thresholds. */
+export function minionLine(a: Adversary): string {
+  const each = inBrackets(a, 'Minion')
+  return `Any damage defeats one${each ? `, each ${each} defeats another` : ''}.`
 }
 
 /** What the standard attack deals now: less for a Horde at half its Hit Points, more in a harder fight. */
@@ -133,7 +135,7 @@ export function typeLine(a: Adversary): string {
     relentless && `Relentless (${relentless})`
   ]
     .filter(Boolean)
-    .join(' · ')
+    .join(', ')
 }
 
 const whole = (text: string) => {

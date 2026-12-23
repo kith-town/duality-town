@@ -4,8 +4,8 @@ import { type ScanOptions, scanPages } from 'jrvs-works-ci/playwright/axe'
 /**
  * WCAG 2.2 AA (axe-core, the family's shared scan in
  * `jrvs-works-ci/playwright/axe`) on each top section's front page, a reference entry, every
- * page of a character sheet and the pages that make one, at a desktop and as a Pixel 7. The scan
- * sets its own devices, so it runs once, on the desktop project.
+ * page of a character sheet, the pages that make one, and every page of a campaign, at a desktop
+ * and as a Pixel 7. The scan sets its own devices, so it runs once, on the desktop project.
  */
 const PAGES = ['/', '/classes/bard/', '/build/', '/campaigns/', '/how-to-use/join-a-campaign/']
 
@@ -58,6 +58,58 @@ const SHEET = {
   cards: ['book-of-ava', 'bolt-beacon'],
   play: { hp: 2, stress: 1, vault: ['bolt-beacon'], conditions: ['Hidden'] }
 }
+/** A campaign with something on each of its pages. */
+const CAMPAIGN = {
+  id: 'e2e-camp',
+  version: 1,
+  createdAt: 1,
+  updatedAt: 1,
+  name: 'The Long Ford',
+  pitch: 'A river town with one bridge.',
+  partyLevel: 2,
+  fear: 4,
+  party: [
+    { id: 'p1', name: 'Petra', level: 2, characterId: null },
+    { id: 'p2', name: SHEET.name, level: 1, characterId: SHEET.id }
+  ],
+  countdowns: [
+    { id: 'k1', name: 'The bridge burns', start: 6, value: 4, kind: 'standard' },
+    { id: 'k2', name: 'The marsh finds them', start: 8, value: 0, kind: 'consequence' }
+  ],
+  npcs: [{ id: 'n1', name: 'Old Marn', description: 'Keeps the ferry' }],
+  notes: 'Remember the bell.',
+  encounters: [
+    {
+      id: 'e1',
+      name: 'Ambush',
+      partySize: 2,
+      tier: 1,
+      choices: { pace: 'standard', damageBoost: false },
+      roster: [
+        { slug: 'cave-ogre', count: 1 },
+        { slug: 'giant-rat', count: 4 }
+      ],
+      environment: 'abandoned-grove',
+      intensity: 'standard',
+      notes: 'They wait above the ford.',
+      status: 'planned',
+      table: []
+    }
+  ],
+  homebrew: { adversaries: [], environments: [] },
+  rules: {
+    on: ['core.massive'],
+    homebrew: [
+      {
+        id: 'r1',
+        name: 'Lamp oil',
+        text: 'A lit lamp burns **one oil** each scene.',
+        scars: false,
+        trackers: [{ id: 't1', name: 'Oil', kind: 'counter', max: 6 }]
+      }
+    ]
+  }
+}
 const saved = (origin: string, theme: string): ScanOptions['storageState'] => ({
   cookies: [],
   origins: [
@@ -65,6 +117,7 @@ const saved = (origin: string, theme: string): ScanOptions['storageState'] => ({
       origin,
       localStorage: [
         { name: 'duality.characters.v1', value: JSON.stringify([SHEET]) },
+        { name: 'duality.campaigns.v1', value: JSON.stringify([CAMPAIGN]) },
         { name: 'theme', value: theme }
       ]
     }
@@ -93,6 +146,19 @@ for (const theme of ['light', 'dark']) {
         'level/',
         'cards/'
       ].map(at => `/build/c/${SHEET.id}/${at}`),
+      storageState: saved(new URL(baseURL ?? '').origin, theme)
+    }))
+
+  test(`every page of a campaign has no accessibility violations, ${theme}`, ({
+    browser,
+    baseURL
+  }, testInfo) =>
+    scan(browser, testInfo, {
+      heading: /^(The Long Ford|Rules|Ambush)$/,
+      pages: [
+        ...['', 'party/', 'table/', 'safety/', 'notes/', 'kith/', 'rules/'],
+        ...['', 'scene/', 'run/'].map(at => `e/e1/${at}`)
+      ].map(at => `/campaigns/g/${CAMPAIGN.id}/${at}`),
       storageState: saved(new URL(baseURL ?? '').origin, theme)
     }))
 }

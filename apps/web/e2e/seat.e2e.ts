@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { sitAtTable } from './_seat'
+import { marks } from './_sheet'
 import { buildBard } from './_wizard'
 
 /** A player's way between their campaign and their own sheet. */
@@ -86,6 +87,38 @@ test('in a campaign the sheet gains a Party tab and nothing else, wherever it is
     await expect(page.locator('.party-pane')).toContainText('Petra')
     await expect(page.locator('.half-dark')).toBeVisible()
   }
+})
+
+test('what the GM suggested is said over a sheet scrolled past it, and never over the tray or an Undo', async ({
+  page
+}) => {
+  await buildBard(page)
+  const sheet = new URL(page.url()).pathname.replace(/(\/c\/[^/]+\/).*/, '$1')
+  const character = await page.evaluate(
+    () => JSON.parse(localStorage.getItem('duality.characters.v1') ?? '[]')[0]
+  )
+  const table = await sitAtTable(page, null)
+  if (table.seats[0]) table.seats[0].character = character
+  table.suggestions = [{ id: 's1', to: 'me', at: 1, note: 'The lamp goes out.' }]
+  await page.goto(sheet)
+  await expect(page.getByText('The lamp goes out.')).toBeVisible()
+  const note = page.getByRole('link', { name: 'Your GM suggested something' })
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
+  await expect(note).toBeVisible()
+  await page.locator('.fabs').getByRole('button', { name: 'Roll' }).click()
+  await expect(page.locator('.dice')).toBeVisible()
+  await expect(note).toBeHidden()
+  await page.locator('.dice').getByRole('button', { name: 'Close' }).click()
+  await expect(note).toBeVisible()
+
+  // On a phone it is said at the top too: the suggestions are under the tabs.
+  await page.evaluate(() => scrollTo(0, 0))
+  await marks(page, 'Hit Points').getByRole('button', { name: 'Hit Points 2' }).click()
+  const toast = page.locator('.undo-toast:not(.empty)')
+  await expect(toast).toContainText('Marked 2 Hit Points')
+  await expect(note).toBeHidden()
+  await toast.getByRole('button', { name: 'Undo' }).click()
+  await expect(page.getByRole('group', { name: /^Hit Points: 0 of/ })).toBeVisible()
 })
 
 test('on someone else’s sheet, who may change it and the GM’s button are one row over the name', async ({

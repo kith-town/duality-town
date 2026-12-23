@@ -51,7 +51,7 @@ const undo = (page: Page) =>
   page.locator('.undo-toast').getByRole('button', { name: 'Undo' }).click()
 
 test('a deleted encounter comes back from the campaign page', async ({ page }) => {
-  await open(page, '/campaigns/g/c1/e/e1/')
+  await open(page, '/campaigns/g/c1/e/e1/scene/')
   await page.getByRole('button', { name: 'Delete encounter' }).click()
   await expect(page).toHaveURL(/\/campaigns\/g\/c1\/$/)
   await expect(page.locator('.undo-toast')).toContainText('Deleted Ambush')
@@ -76,7 +76,11 @@ test('a fight says what a hit marks, keeps the attack beside its damage, and und
 }) => {
   await open(page, '/campaigns/g/c1/e/e1/run/')
   const card = page.locator('.run-card').filter({ hasText: 'Cave Ogre' })
-  await expect(card).toContainText('Damage: any 1 HP · 8+ 2 HP · 15+ 3 HP')
+  await expect(
+    card.getByRole('img', {
+      name: 'Damage: any marks 1 HP, 8 or more 2 HP, 15 or more 3 HP'
+    })
+  ).toBeVisible()
   await card.getByRole('button', { name: "Roll Cave Ogre's attack" }).click()
   await card.getByRole('button', { name: "Roll Cave Ogre's damage" }).click()
   await expect(card.locator('.run-rolled')).toContainText(/Attack .*damage/)

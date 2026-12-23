@@ -54,7 +54,8 @@ export function PageName({
   children
 }: {
   back?: { href: string; label: string }
-  title: string
+  /** Its words, or the box they are written in. */
+  title: ReactNode
   children?: ReactNode
 }) {
   return (

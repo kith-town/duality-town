@@ -4,7 +4,6 @@
 @import '@fontsource/montserrat/400.css';
 @import '@fontsource/montserrat/600.css';
 @import '@fontsource/montserrat/700.css';
-@import '@fontsource/merriweather/400-italic.css';
 
 /* Arial set to Montserrat's measure, so the text keeps its lines when the font lands. */
 @font-face {
@@ -21,9 +20,6 @@
      The kit's sheet and campaign layouts read the same two. */
   --st-frame: 73.5rem;
   --st-gutter: 1.25rem;
-  /* The page itself: warm paper with a fine grain. Frames and panels sit on it in --paper. */
-  --page: #efe6d1;
-  --page-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.36 0 0 0 0 0.27 0 0 0 0 0.16 0 0 0 0.11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --paper: #f5f0e4;
   --paper-raised: #fffdf8;
   --paper-sunk: #eae2d0;
@@ -86,7 +82,6 @@
 
   --font-heading: 'League Spartan', 'Eveleth Clean', sans-serif;
   --font-body: 'Montserrat', 'Montserrat Fallback', system-ui, sans-serif;
-  --font-flavour: 'Merriweather', Georgia, serif;
   --radius: 8px;
   /* The widest a column of prose runs. */
   --measure: 43rem;
@@ -97,7 +92,7 @@
   /* The Kith Framework's roles (kithtown/ui), filled from the palette above, so
      every st-* element wears the Hero's Sheet. They read the variables, so
      the dark values below carry over with no second list. */
-  --st-ground: var(--page);
+  --st-ground: var(--light);
   --st-raised: var(--paper-raised);
   --st-sunken: var(--paper-sunk);
   --st-overlay: color-mix(in srgb, var(--shade) 50%, transparent);
@@ -123,8 +118,6 @@
    system's; print stays light. */
 @media screen {
   :root[data-theme='dark'] {
-    --page: #16111d;
-    --page-grain: none;
     --paper: #221b2d;
     --paper-raised: #2b2338;
     --paper-sunk: #1a1522;
@@ -137,7 +130,7 @@
     --dark: #191028;
     --light: #2a2237;
     --block: #352c44;
-    --chosen: color-mix(in srgb, var(--gold) 24%, transparent);
+    --chosen: color-mix(in srgb, var(--gold) 21%, transparent);
     --band: #4a3f66;
     --chrome: #21183a;
     --frame: #7a66ad;
@@ -163,9 +156,10 @@
     scrollbar-gutter: stable;
   }
 }
+/* Past the page's ends, and in the room kept for a scrollbar, the header and footer carry on. */
 body {
   margin: 0;
-  background: var(--page-grain), var(--page);
+  background: var(--chrome);
   color: var(--ink);
   font-family: var(--font-body);
   font-size: 15px;
@@ -256,11 +250,6 @@ kbd {
 }
 .empty-note {
   color: var(--ink-muted);
-}
-.flavour {
-  font-family: var(--font-flavour);
-  font-style: italic;
-  color: var(--ink-soft);
 }
 
 /* ---- States: one focus ring, one hover, one press, everywhere ---- */
@@ -401,20 +390,6 @@ kbd {
 }
 
 /* ---- A block with a name: what it is called, over what is in it ---- */
-.box {
-  border-radius: 12px;
-  background: var(--block);
-  overflow: hidden;
-}
-.box > .box-label {
-  margin: 0;
-  padding: 0.95rem 1.1rem 0;
-  color: var(--ink);
-  font: 800 1.16rem / 1.2 var(--font-heading);
-}
-.box + .box {
-  margin-top: 1rem;
-}
 
 /* A Domain icon, recoloured by mask: <span class="domain-icon" style="--icon:url(/domains/sage.png);--domain:var(--domain-sage)"> */
 .domain-icon {
@@ -424,24 +399,6 @@ kbd {
   background: color-mix(in srgb, var(--domain, currentColor) var(--tone), var(--tone-to));
   mask: var(--icon) center / contain no-repeat;
   vertical-align: middle;
-}
-
-/* A list's title with what stands beside it (the Builder's and Campaigns' lists). */
-.title-row {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.75rem;
-}
-.title-row h1 {
-  margin: 0;
-}
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.75rem;
-  margin-top: 0.6rem;
 }
 
 /* ---- Markdown from the SRD ---- */
@@ -521,8 +478,7 @@ st-prose.md {
 @supports (animation-timeline: scroll(self inline)) {
   /* A mask clips a focus ring, so chips get one only at the widths where they scroll. */
   @media (max-width: 40rem) {
-    .facet-chips,
-    .enc .type-chips {
+    .facet-chips {
       mask-image: linear-gradient(to left, transparent, #000 var(--more, 0px));
       /* Longhands: the build folds a timeline into the shorthand, which no browser reads. */
       animation-name: more-to-the-right;
@@ -847,27 +803,6 @@ st-prose.md {
 st-backup-tools.backup-tools {
   display: contents;
 }
-.title-row .backup-tools::part(tools) {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1.2rem;
-  margin-left: auto;
-}
-.title-row .backup-tools ~ .btn,
-.camp-list .title-row .backup-tools ~ .btn,
-.camp-list .title-row .backup-tools ~ st-button > .btn {
-  margin-left: 0;
-}
-.title-row .backup-tools::part(status) {
-  order: 1;
-  flex-basis: 100%;
-  font-size: 0.875rem;
-  text-align: right;
-}
-.title-row .backup-tools::part(status bad) {
-  color: var(--domain-blade);
-}
 
 /* ---- Masonry: every grid of cards (lib/masonry.ts) ---- */
 /* Cards keep their own height and stack into the column that frees up first, in
@@ -909,7 +844,6 @@ st-backup-tools.backup-tools {
     font-size: 10.5pt;
   }
   /* The header, footer and page frame set their own print rules in the layout. */
-  .toolbar,
   .btn {
     display: none;
   }
@@ -925,8 +859,7 @@ st-backup-tools.backup-tools {
   }
   h1,
   h2,
-  h3,
-  .box-label {
+  h3 {
     break-after: avoid;
   }
   p,
@@ -934,14 +867,8 @@ st-backup-tools.backup-tools {
     orphans: 3;
     widows: 3;
   }
-  .box,
   tr {
     break-inside: avoid;
-  }
-  /* A tint is left to the printer; a fine line keeps a block together where it drops them. */
-  .box {
-    border: 1px solid var(--rule);
-    background: none;
   }
   :is(.md, .table-wrap) thead th {
     position: static;

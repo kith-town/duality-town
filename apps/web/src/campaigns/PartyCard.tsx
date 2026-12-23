@@ -99,7 +99,7 @@ export function PartyCard({
           </div>
         ))}
       </dl>
-      <dl className="party-card-tracks">
+      <dl className="mark-rows">
         {tracks.map(
           ([kind, short, label, max]) =>
             max > 0 && (
@@ -119,7 +119,7 @@ export function PartyCard({
         )}
       </dl>
       {c.play.conditions.length > 0 && (
-        <p className="party-card-conditions">
+        <p className="cond-tags">
           {c.play.conditions.map(x => (
             <span key={x}>{x}</span>
           ))}

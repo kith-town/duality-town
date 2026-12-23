@@ -9,6 +9,7 @@
 import { Button } from 'kithtown/ui/react/button'
 import { useState, useSyncExternalStore } from 'react'
 import { type Character, CONDITIONS, derive } from '../builder/character'
+import { Waiting } from '../builder/Halves'
 import { Track } from '../builder/marks'
 import { ProjectBoxes } from '../builder/ProjectsCard'
 import { partyOf } from '../builder/party'
@@ -19,6 +20,7 @@ import { SESSION_UNKNOWN, sessionState, signIn, subscribeSession } from '../lib/
 import { usePageTitle } from '../lib/pageTitle'
 import {
   type Answer,
+  type ProjectChange,
   SUGGESTED_MARKS,
   type Suggestion,
   type TableSnapshot
@@ -27,6 +29,7 @@ import { sendTo, useTable } from '../table/socket'
 import { TableStop } from '../table/stop'
 import type { Campaign, Encounter } from './campaign'
 import { GmSync, seatCharacters, useCampaignTable } from './LiveTable'
+import { Told } from './parts'
 import { Suggestions, SuggestionText } from './SeatSuggestions'
 import { href } from './store'
 import { type Draft, draftOf, MARK_LABEL, partsOf, resize } from './suggestions'
@@ -68,11 +71,12 @@ export function GmSeatSheet({
           fight={fight}
           home={href.campaignTab(c.id, 'party')}
         />
+      ) : info ? (
+        <Opening />
       ) : (
-        <Missing
-          back={back}
-          text={info ? 'Opening the campaign…' : 'This campaign has no players.'}
-        />
+        <Told title="No players yet" back={{ href: back, label: c.name || 'Untitled campaign' }}>
+          <p>Nobody has joined this campaign, so there is no sheet to show.</p>
+        </Told>
       )}
     </>
   )
@@ -94,18 +98,21 @@ export function TableSeatSheet({
   const back = href.tableTab(id, 'party')
   if (session.status === 'signedOut')
     return (
-      <div className="camp-missing">
-        <h1>Campaign</h1>
+      <Told title="Campaign" back={{ href: href.list, label: 'All campaigns' }}>
         <p>Sign in to see the party’s sheets.</p>
-        <Button native variant="primary">
+        <Button native>
           <button type="button" className="btn" onClick={signIn}>
             Sign in
           </button>
         </Button>
-      </div>
+      </Told>
     )
   if (status === 'ended' || status === 'refused')
-    return <Missing back={href.list} text="You are not in this campaign." />
+    return (
+      <Told title="You are not in this campaign" back={{ href: href.list, label: 'All campaigns' }}>
+        <p>Only the people in a campaign can see its sheets.</p>
+      </Told>
+    )
   return (
     <>
       <TableStop ids={[id]} />
@@ -119,29 +126,19 @@ export function TableSeatSheet({
           page={page}
         />
       ) : (
-        <Missing
-          back={back}
-          text={
-            session.status === 'loading' && session.failed
-              ? SESSION_UNKNOWN
-              : 'Opening the campaign…'
-          }
+        <Opening
+          text={session.status === 'loading' && session.failed ? SESSION_UNKNOWN : undefined}
         />
       )}
     </>
   )
 }
 
-/** No sheet to show. */
-function Missing({ back, text }: { back: string; text: string }) {
-  return (
-    <div className="camp-missing">
-      <p className="muted">
-        {text} <a href={back}>Back</a>
-      </p>
-    </div>
-  )
-}
+const Opening = ({ text = 'Opening the campaign…' }: { text?: string | undefined }) => (
+  <div data-waiting-page="">
+    <Waiting>{text}</Waiting>
+  </div>
+)
 
 function SeatSheet({
   tableId,
@@ -172,15 +169,18 @@ function SeatSheet({
   const own = table.you.accountId === account
   const campaign = fight ? fight.name || 'the encounter' : table.name || 'Untitled campaign'
   const waiting = table.suggestions.filter(s => s.to === account)
-  if (!seat) return <Missing back={back} text="This player has left the campaign." />
+  const way = { href: back, label: campaign }
+  if (!seat)
+    return (
+      <Told title="No longer here" back={way}>
+        <p>This player has left the campaign.</p>
+      </Told>
+    )
   if (!c)
     return (
-      <div className="camp seat-sheet">
-        <p className="muted">
-          <a href={back}>‹ {campaign}</a>
-        </p>
-        <p className="camp-empty static">{seat.name} has not chosen a character yet.</p>
-      </div>
+      <Told title={seat.name} back={way}>
+        <p>They have not chosen a character yet.</p>
+      </Told>
     )
   const within = (path: string) => (fight ? fromFight(path, fight.id) : path)
   return (
@@ -193,7 +193,7 @@ function SeatSheet({
         page={page}
         at={p => within(`${pc(account)}${p === 'sheet' ? '' : `${p}/`}`)}
         table={{
-          back: { href: back, label: campaign },
+          back: way,
           line: (
             <>
               <span className={`live-dot ${seat.online ? 'on' : ''}`} aria-hidden="true" />
@@ -292,7 +292,7 @@ function Suggest({
           <Button native>
             <button
               type="button"
-              className="btn on-plum"
+              className="btn"
               onClick={() => {
                 setDraft(draftOf(c))
               }}
@@ -308,7 +308,7 @@ function Suggest({
             <li key={s.id} className="suggestion">
               <SuggestionText s={s} c={c} />
               <span className="suggestion-acts">
-                <span className="stat-label">Waiting for the player</span>
+                <small className="of">Waiting for the player</small>
                 <Button native size="sm">
                   <button
                     type="button"
@@ -323,133 +323,100 @@ function Suggest({
           ))}
         </ul>
       )}
-      {!draft ? (
-        <span className="live-line" role="status">
+      {draft ? (
+        <div className="suggest-form">
+          <p className="says">
+            Set the marks and project countdowns as they should be after the change, or write what
+            you suggest.
+          </p>
+          <div>
+            <dl className="mark-rows">
+              {SUGGESTED_MARKS.filter(k => max[k] > 0).map(k => (
+                <div key={k}>
+                  <dt>{MARK_LABEL[k].replace(' marked', '')}</dt>
+                  <dd>
+                    <Track
+                      kind={k}
+                      label={`Suggested ${MARK_LABEL[k]} for ${name}`}
+                      value={draft.marks[k]}
+                      max={max[k]}
+                      onChange={n => setDraft({ ...draft, marks: { ...draft.marks, [k]: n } })}
+                    />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <div className="facets">
+              {CONDITIONS.map(x => {
+                const on = draft.conditions.includes(x)
+                return (
+                  <Button native key={x}>
+                    <button
+                      type="button"
+                      className="facet"
+                      aria-pressed={on}
+                      onClick={() =>
+                        setDraft({
+                          ...draft,
+                          conditions: on
+                            ? draft.conditions.filter(y => y !== x)
+                            : [...draft.conditions, x]
+                        })
+                      }
+                    >
+                      {x}
+                    </button>
+                  </Button>
+                )
+              })}
+            </div>
+          </div>
+          <div>
+            {draft.projects.length > 0 && (
+              <ul className="offers" aria-label="Projects">
+                {draft.projects.map(p => (
+                  <DraftProject
+                    key={p.id}
+                    p={p}
+                    put={next =>
+                      setDraft({
+                        ...draft,
+                        projects: draft.projects.map(x => (x.id === p.id ? next : x))
+                      })
+                    }
+                  />
+                ))}
+              </ul>
+            )}
+            <textarea
+              aria-label="A note for the player"
+              placeholder="A note for the player (optional): what happened, or a change to make by hand"
+              rows={3}
+              maxLength={500}
+              value={draft.note}
+              onChange={e => setDraft({ ...draft, note: e.target.value })}
+            />
+            <div className="side-acts">
+              <Button native>
+                <button type="button" className="btn" disabled={!parts} onClick={send}>
+                  Send suggestion
+                </button>
+              </Button>
+              <Button native>
+                <button type="button" className="btn ghost" onClick={() => setDraft(null)}>
+                  Cancel
+                </button>
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <p className="says" role="status">
           {waiting.length > 0
             ? 'It waits on their sheet until they apply it or turn it down.'
             : last &&
               `They ${last.applied ? 'took' : 'turned down'} your suggestion at ${new Date(last.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}.`}
-        </span>
-      ) : (
-        <div className="suggest-form">
-          <p className="live-line">
-            Set the marks and project countdowns as they should be after the change, or write what
-            you suggest.
-          </p>
-          <dl className="party-card-tracks">
-            {SUGGESTED_MARKS.filter(k => max[k] > 0).map(k => (
-              <div key={k}>
-                <dt>{MARK_LABEL[k].replace(' marked', '')}</dt>
-                <dd>
-                  <Track
-                    kind={k}
-                    label={`Suggested ${MARK_LABEL[k]} for ${name}`}
-                    value={draft.marks[k]}
-                    max={max[k]}
-                    onChange={n => setDraft({ ...draft, marks: { ...draft.marks, [k]: n } })}
-                  />
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <span className="conditions">
-            {CONDITIONS.map(x => {
-              const on = draft.conditions.includes(x)
-              return (
-                <Button native key={x}>
-                  <button
-                    type="button"
-                    className="facet"
-                    aria-pressed={on}
-                    onClick={() =>
-                      setDraft({
-                        ...draft,
-                        conditions: on
-                          ? draft.conditions.filter(y => y !== x)
-                          : [...draft.conditions, x]
-                      })
-                    }
-                  >
-                    {x}
-                  </button>
-                </Button>
-              )
-            })}
-          </span>
-          {draft.projects.length > 0 && (
-            <ul className="suggest-projects" aria-label="Projects">
-              {draft.projects.map(p => {
-                const put = (next: typeof p) =>
-                  setDraft({
-                    ...draft,
-                    projects: draft.projects.map(x => (x.id === p.id ? next : x))
-                  })
-                return (
-                  <li key={p.id}>
-                    <span className="suggest-project-name">
-                      <b>{p.name}</b>
-                      <small>{leftText(p)}</small>
-                    </span>
-                    <ProjectBoxes p={p} set={put} />
-                    <span className="inv-count" title="The countdown you set for it">
-                      <span className="stat-label">Countdown</span>
-                      <Button native>
-                        <button
-                          type="button"
-                          aria-label={`Shorter countdown for ${p.name}`}
-                          disabled={p.start <= 1}
-                          onClick={() => put(resize(p, p.start - 1))}
-                        >
-                          −
-                        </button>
-                      </Button>
-                      <b className="suggest-size">{p.start}</b>
-                      <Button native>
-                        <button
-                          type="button"
-                          aria-label={`Longer countdown for ${p.name}`}
-                          disabled={p.start >= MAX_START}
-                          onClick={() => put(resize(p, p.start + 1))}
-                        >
-                          +
-                        </button>
-                      </Button>
-                    </span>
-                    <Button native>
-                      <button
-                        type="button"
-                        className="facet"
-                        aria-pressed={p.roll}
-                        onClick={() => put({ ...p, roll: !p.roll })}
-                      >
-                        Action roll to advance
-                      </button>
-                    </Button>
-                  </li>
-                )
-              })}
-            </ul>
-          )}
-          <textarea
-            aria-label="A note for the player"
-            placeholder="A note for the player (optional): what happened, or a change to make by hand"
-            maxLength={500}
-            value={draft.note}
-            onChange={e => setDraft({ ...draft, note: e.target.value })}
-          />
-          <div className="live-actions">
-            <Button native variant="primary">
-              <button type="button" className="btn" disabled={!parts} onClick={send}>
-                Send suggestion
-              </button>
-            </Button>
-            <Button native variant="quiet">
-              <button type="button" className="btn ghost" onClick={() => setDraft(null)}>
-                Cancel
-              </button>
-            </Button>
-          </div>
-        </div>
+        </p>
       )}
       {lost && (
         <p className="live-error" role="alert">
@@ -457,5 +424,54 @@ function Suggest({
         </p>
       )}
     </section>
+  )
+}
+
+/** One of the character's projects in the draft: what is ticked, how long it runs, and whether it takes a roll. */
+function DraftProject({ p, put }: { p: ProjectChange; put: (p: ProjectChange) => void }) {
+  return (
+    <li>
+      <span>
+        <b>{p.name}</b>
+        <small>{leftText(p)}</small>
+      </span>
+      <span className="stepper" title="The countdown you set for it">
+        <Button native>
+          <button
+            type="button"
+            aria-label={`Shorter countdown for ${p.name}`}
+            disabled={p.start <= 1}
+            onClick={() => put(resize(p, p.start - 1))}
+          >
+            −
+          </button>
+        </Button>
+        <span className="stepper-val">
+          <b>{p.start}</b>
+          Countdown
+        </span>
+        <Button native>
+          <button
+            type="button"
+            aria-label={`Longer countdown for ${p.name}`}
+            disabled={p.start >= MAX_START}
+            onClick={() => put(resize(p, p.start + 1))}
+          >
+            +
+          </button>
+        </Button>
+      </span>
+      <ProjectBoxes p={p} set={put} />
+      <Button native>
+        <button
+          type="button"
+          className="facet"
+          aria-pressed={p.roll}
+          onClick={() => put({ ...p, roll: !p.roll })}
+        >
+          Action roll to advance
+        </button>
+      </Button>
+    </li>
   )
 }

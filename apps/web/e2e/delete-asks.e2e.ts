@@ -18,6 +18,9 @@ for (const { what, start, card } of [
     const cards = page.locator(card)
     await expect(cards).toHaveCount(1)
     const exportButton = cards.getByRole('button', { name: 'Export' })
+    // With a mouse they show for the card under it.
+    await cards.hover()
+    await expect(exportButton).toHaveCSS('opacity', '1')
     const before = await exportButton.boundingBox()
     await cards.getByRole('button', { name: 'Delete' }).dblclick()
     const question = page.locator('st-confirm')

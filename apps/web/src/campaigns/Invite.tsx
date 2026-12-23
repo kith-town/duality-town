@@ -1,0 +1,183 @@
+/**
+ * The party's invite: the GM makes one link for the campaign and shares it. Players who join stay
+ * members until the GM removes them or deletes the campaign; the link can be replaced without
+ * removing anyone. The campaign's dark half has the link to copy, on every tab, and the Party tab
+ * the rest.
+ */
+import { Button } from 'kithtown/ui/react/button'
+import { type ReactNode, useState, useSyncExternalStore } from 'react'
+import { Part } from '../builder/Part'
+import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
+import { useTable } from '../table/socket'
+import { inviteLink, newInvite, openTable, useTables } from '../table/tables'
+import type { Campaign } from './campaign'
+import { useCampaignTable } from './LiveTable'
+import { counted } from './parts'
+
+/** Something asked of the server: whether it is still being asked, and what went wrong. */
+function useAsked() {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const ask = async (f: () => Promise<unknown>) => {
+    setBusy(true)
+    setError(null)
+    try {
+      await f()
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return { busy, error, ask }
+}
+
+function CopyLink({
+  invite,
+  className,
+  children
+}: {
+  invite: string | undefined
+  className: string
+  children: ReactNode
+}) {
+  const [copied, setCopied] = useState(false)
+  const link = invite ? inviteLink(invite) : ''
+  return (
+    <Button native size="sm">
+      <button
+        type="button"
+        className={className}
+        disabled={!link}
+        onClick={() =>
+          void navigator.clipboard?.writeText(link).then(() => {
+            setCopied(true)
+            setTimeout(() => setCopied(false), 1500)
+          })
+        }
+      >
+        {copied ? 'Copied' : children}
+      </button>
+    </Button>
+  )
+}
+
+/** What inviting players does, said until one joins. */
+function InviteHint() {
+  return (
+    <p className="says">
+      Send your players the link. They join with their own account, bring a character, and see the
+      party, Fear and countdowns as you change them.
+    </p>
+  )
+}
+
+/** Under who is in it: the link to copy, or the press that makes one. `joined`: somebody has. */
+export function InviteLink({ c, joined }: { c: Campaign; joined: boolean }) {
+  const { status } = useSyncExternalStore(subscribeSession, sessionState)
+  const { loaded } = useTables()
+  const info = useCampaignTable(c)
+  const { busy, error, ask } = useAsked()
+  if (status === 'signedOut')
+    return (
+      <p className="says">
+        <Button native>
+          <button type="button" className="linkish" onClick={signIn}>
+            Sign in
+          </button>
+        </Button>{' '}
+        to invite players: they join from their own accounts and bring their characters.
+      </p>
+    )
+  return (
+    <>
+      {info ? (
+        <CopyLink invite={info.invite} className={joined ? 'lnk' : 'btn ghost'}>
+          Copy invite link
+        </CopyLink>
+      ) : (
+        <Button native>
+          <button
+            type="button"
+            className={`btn ghost${loaded ? '' : ' held-place'}`}
+            disabled={busy}
+            onClick={() => void ask(() => openTable(c))}
+          >
+            Invite players
+          </button>
+        </Button>
+      )}
+      {!joined && <InviteHint />}
+      {error && (
+        <p className="live-error" role="alert">
+          {error}
+        </p>
+      )}
+    </>
+  )
+}
+
+/** On the Party tab, once there is a link: the link itself, and a new one in its place. */
+export function Invite({ c }: { c: Campaign }) {
+  const info = useCampaignTable(c)
+  const { status, table } = useTable(info?.id ?? null)
+  const { busy, error, ask } = useAsked()
+  if (!info) return null
+  const seats = table?.seats ?? []
+  return (
+    <Part
+      name="Invite"
+      of={
+        <span role="status">
+          {status === 'live'
+            ? seats.length
+              ? `${counted(seats.length, 'player')}, ${seats.filter(s => s.online).length} online`
+              : 'no players have joined yet'
+            : status === 'ended'
+              ? 'not connected'
+              : 'connecting…'}
+        </span>
+      }
+    >
+      <div className="invite">
+        <input
+          readOnly
+          value={info.invite ? inviteLink(info.invite) : ''}
+          aria-label="Invite link"
+          onFocus={e => e.target.select()}
+        />
+        <CopyLink invite={info.invite} className="mini">
+          Copy link
+        </CopyLink>
+        <Button native size="sm">
+          <button
+            type="button"
+            className="mini"
+            disabled={busy}
+            onClick={() => void ask(() => newInvite(info.id))}
+          >
+            New link
+          </button>
+        </Button>
+        {status === 'ended' && (
+          <Button native size="sm">
+            <button
+              type="button"
+              className="mini"
+              disabled={busy}
+              onClick={() => void ask(() => openTable(c))}
+            >
+              Reconnect
+            </button>
+          </Button>
+        )}
+      </div>
+      <p className="says">With a new link the old one stops working. Players who joined stay.</p>
+      {error && (
+        <p className="live-error" role="alert">
+          {error}
+        </p>
+      )}
+    </Part>
+  )
+}

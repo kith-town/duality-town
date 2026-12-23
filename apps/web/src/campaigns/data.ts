@@ -56,17 +56,3 @@ export const TYPE_NOTES: Record<AdversaryType, string> = {
   Standard: 'Representative of their fictional group.',
   Support: 'Enhance their allies and disrupt their opponents.'
 }
-
-/** A colour per type, so a roster reads at a glance. Our own, from the site tokens. */
-export const TYPE_COLOR: Record<AdversaryType, string> = {
-  Bruiser: 'var(--domain-blade)',
-  Horde: 'var(--domain-valor)',
-  Leader: 'var(--domain-splendor)',
-  Minion: 'var(--domain-bone)',
-  Ranged: 'var(--domain-codex)',
-  Skulk: 'var(--domain-midnight)',
-  Social: 'var(--domain-grace)',
-  Solo: 'var(--domain-dread)',
-  Standard: 'var(--teal)',
-  Support: 'var(--domain-sage)'
-}

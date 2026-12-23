@@ -2,12 +2,10 @@ import { expect, test } from '@playwright/test'
 import { openCampaign } from './campaign'
 
 /**
- * A campaign page wears the layout every campaign page in the Kith Framework family
- * shares (`<st-campaign>`): Fear, the nearest countdown and the tabs stay under
- * the plum bar whatever tab is open, each tab is its own page address, and the
- * rail holds the players. Overview, the
- * campaign's home, opens on its Kith.town section: a new campaign, not on
- * Kith.town yet, says it is powered by it.
+ * A campaign's page has the site's two halves, as every campaign page in the Kith Framework
+ * family does: the dark one holds its name, Fear, the countdowns and who is in it, whatever tab is
+ * open on the light one. Each tab is its own page address, and all that is done through Kith.town
+ * has the last.
  */
 test('a campaign opens on Overview, and each tab is its own page', async ({ page }) => {
   await openCampaign(page)
@@ -15,55 +13,118 @@ test('a campaign opens on Overview, and each tab is its own page', async ({ page
   const tabs = page.getByRole('navigation', { name: 'Campaign' })
   await expect(tabs.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page')
   await expect(page.getByRole('button', { name: 'Build the first encounter' })).toBeVisible()
-  await expect(page.getByRole('complementary', { name: 'The table' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Powered by Kith.town' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Who is in it' })).toBeVisible()
 
   await tabs.getByRole('link', { name: 'Party' }).click()
   await expect(page).toHaveURL(/\/party\/$/)
   await expect(tabs.getByRole('link', { name: 'Party' })).toHaveAttribute('aria-current', 'page')
   await expect(page.getByRole('textbox', { name: 'PC name' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Powered by Kith.town' })).toHaveCount(0)
 
   await tabs.getByRole('link', { name: 'Notes' }).click()
   await expect(page.getByRole('textbox', { name: 'Campaign notes' })).toBeVisible()
 
   await tabs.getByRole('link', { name: 'Table' }).click()
   await expect(page.getByRole('heading', { name: 'NPCs' })).toBeVisible()
+
+  await expect(page.getByRole('link', { name: 'Powered by Kith.town' })).toHaveCount(0)
+  await expect(tabs.getByRole('link').last()).toHaveText('Kith.town')
+  await tabs.getByRole('link', { name: 'Kith.town' }).click()
+  await expect(page).toHaveURL(/\/kith\/$/)
+  await expect(page.getByRole('link', { name: 'Powered by Kith.town' })).toBeVisible()
 })
 
-test('Fear, the next countdown and the tabs hold still on every tab', async ({ page }) => {
+test('Fear, the countdowns and the tabs hold still on every tab', async ({ page }) => {
   await openCampaign(page)
-  const next = page.getByRole('region', { name: 'Next countdown' })
-  await expect(next).toContainText('None running')
-  await page.getByRole('textbox', { name: 'Countdown name' }).fill('The bridge burns')
-  await page.getByRole('button', { name: 'Add', exact: true }).click()
-  await next.getByRole('button', { name: 'Take one off The bridge burns' }).click()
-  await expect(next.getByTitle('3 left of 4')).toBeVisible()
-  await next.getByRole('button', { name: 'Put one back on The bridge burns' }).click()
-  await expect(next.getByTitle('4 left of 4')).toBeVisible()
+  const countdowns = page.getByRole('region', { name: 'Countdowns' })
+  await countdowns.getByRole('button', { name: 'New countdown' }).click()
+  await countdowns.getByRole('textbox', { name: 'Countdown name' }).fill('The bridge burns')
+  await countdowns.getByRole('button', { name: 'Add', exact: true }).click()
+  await countdowns.getByRole('button', { name: 'Take one off The bridge burns' }).click()
+  await expect(countdowns.getByTitle('3 left of 4')).toBeVisible()
+  await countdowns.getByRole('button', { name: 'Put one back on The bridge burns' }).click()
+  await expect(countdowns.getByTitle('4 left of 4')).toBeVisible()
   await page.getByRole('button', { name: 'Gain a Fear' }).click()
   await expect(page.getByRole('heading', { name: 'Fear 1/12' })).toBeVisible()
 
   const tabs = page.getByRole('navigation', { name: 'Campaign' })
   const place = () => tabs.evaluate(el => el.getBoundingClientRect().top + window.scrollY)
   const before = await place()
-  for (const name of ['Party', 'Table', 'Safety', 'Notes']) {
+  for (const name of ['Party', 'Table', 'Safety', 'Notes', 'Kith.town']) {
     await tabs.getByRole('link', { name }).click()
     await expect(tabs.getByRole('link', { name })).toHaveAttribute('aria-current', 'page')
     await expect(page.getByRole('heading', { name: 'Fear 1/12' })).toBeVisible()
+    await expect(countdowns.getByTitle('4 left of 4')).toBeVisible()
     expect(await place()).toBe(before)
   }
 })
 
-test('the tabs fit any phone, however many each one counts', async ({ page }) => {
+test('a countdown that loops is marked as it comes round, until it moves on', async ({ page }) => {
+  await openCampaign(page, {
+    countdowns: [
+      { id: 'k', name: 'The tide', kind: 'standard', start: 2, value: 1, loop: true, triggered: 0 }
+    ]
+  })
+  const tide = page
+    .getByRole('region', { name: 'Countdowns' })
+    .getByRole('listitem')
+    .filter({ hasText: 'The tide' })
+  const off = tide.getByRole('button', { name: 'Take one off The tide' })
+  for (const times of ['once', 'twice']) {
+    await expect(tide.getByTitle('1 left of 2')).toBeVisible()
+    await expect(tide).not.toHaveClass(/rang/)
+    await off.click()
+    await expect(tide).toContainText(`triggered ${times}`)
+    await expect(tide).toHaveClass(/rang/)
+    await off.click()
+  }
+  await expect(tide).not.toHaveClass(/rang/)
+})
+
+test('a player whose character is not read yet shows as the campaign last had them', async ({
+  page
+}) => {
+  await openCampaign(page, {
+    party: [{ id: 'seat-a', name: 'Petra', level: 3, characterId: null, seat: 'a' }]
+  })
+  // A phone has them on the Party tab alone.
+  await expect(page.locator('.camp-who li')).toHaveText('Petralevel 3')
+  await page
+    .getByRole('navigation', { name: 'Campaign' })
+    .getByRole('link', { name: 'Party' })
+    .click()
+  await expect(page.getByRole('article').filter({ hasText: 'Petra' })).toContainText('Level 3')
+})
+
+test('Enter is done with a name, but not with a word still being put together', async ({
+  page
+}) => {
+  await openCampaign(page)
+  const name = page.getByRole('textbox', { name: 'Campaign name' })
+  await name.fill('みち')
+  await name.dispatchEvent('keydown', { key: 'Enter', isComposing: true })
+  await expect(name).toBeFocused()
+  await name.press('Enter')
+  await expect(name).not.toBeFocused()
+  await expect(name).toHaveValue('みち')
+})
+
+test('the tabs fit any window and never touch, however many each one counts', async ({ page }) => {
   await openCampaign(page)
   const tabs = page.getByRole('navigation', { name: 'Campaign' })
   await expect(tabs).toBeVisible()
   await tabs.evaluate(el => {
     for (const count of el.querySelectorAll('small')) count.textContent = '24'
   })
-  for (const width of [320, 360, 390, 410, 480, 540]) {
+  for (const width of [320, 360, 390, 410, 480, 540, 700, 960, 1024, 1100, 1280]) {
     await page.setViewportSize({ width, height: 700 })
-    expect(await tabs.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0)
+    const { over, gaps } = await tabs.evaluate(el => {
+      const at = [...el.children].map(tab => tab.getBoundingClientRect())
+      return {
+        over: el.scrollWidth - el.clientWidth,
+        gaps: at.slice(1).map((tab, i) => tab.left - (at[i]?.right ?? 0))
+      }
+    })
+    expect(over, `${width}px`).toBe(0)
+    expect(Math.min(...gaps), `${width}px`).toBeGreaterThan(6)
   }
 })

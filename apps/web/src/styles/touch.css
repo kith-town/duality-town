@@ -5,21 +5,7 @@
    and `:root` keeps these ahead of the per-component sizes they replace. */
 @media (pointer: coarse) {
   /* Buttons with a word on them: the height grows, the width follows the word. */
-  :root
-    :is(
-      .btn,
-      .mini,
-      .facet,
-      .type-chip,
-      .seg button,
-      .camp-empty,
-      .mx-cell,
-      .act,
-      .go,
-      .lnk,
-      .tick,
-      .tell-foot a
-    ) {
+  :root :is(.btn, .mini, .facet, .mx-cell, .act, .go, .lnk, .tick, .tell-foot a) {
     min-height: 40px;
   }
   :root :is(.lnk, .tick, .tell-foot a) {
@@ -50,19 +36,7 @@
   }
   /* Buttons that are only a mark or a sign: a 40px square around it. */
   :root
-    :is(
-      .back,
-      .camp-back,
-      .x,
-      .wz-toast-x,
-      .pcard-fold,
-      .stepper button,
-      .inv-count button,
-      .proj-box,
-      .step-btns button,
-      .fear-btns .mini,
-      .seg button
-    ) {
+    :is(.back, .x, .wz-toast-x, .stepper button, .inv-count button, .proj-box, .fear-btns .mini) {
     min-width: 40px;
     min-height: 40px;
     display: inline-flex;
@@ -97,19 +71,16 @@
     min-height: 40px;
   }
   /* A checkbox is pressed by its whole label. */
-  :root :is(.cd-loop, .adj-row) label,
   :root label:has(> input[type='checkbox']) {
     display: inline-flex;
     align-items: center;
     min-height: 40px;
   }
-  /* "Change" in a section's label strip: the press area grows past the strip
-     without making it taller. */
-  :root .pane-head a.stat-label {
-    display: inline-flex;
-    align-items: center;
-    min-height: 40px;
-    margin-block: -14px;
+  /* With more than a word to it, the box stays by the first line. */
+  :root label.check:has(> input[type='checkbox']) {
+    display: grid;
+    align-content: center;
+    align-items: start;
   }
   :root .wz-srd > summary {
     display: flex;
