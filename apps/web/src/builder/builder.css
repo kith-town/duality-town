@@ -667,8 +667,7 @@ table.pick tr.on {
   font-size: 0.84rem;
   font-weight: 600;
 }
-.bld textarea,
-.sheet textarea {
+.bld textarea {
   width: 100%;
   padding: 0.35rem 0.5rem;
   border: 1.5px solid var(--plum-tint);
@@ -677,8 +676,7 @@ table.pick tr.on {
   font-weight: 400;
   resize: vertical;
 }
-.bld textarea:focus,
-.sheet textarea:focus {
+.bld textarea:focus {
   outline: none;
   border-color: var(--frame);
 }

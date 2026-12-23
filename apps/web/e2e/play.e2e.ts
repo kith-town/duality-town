@@ -67,7 +67,7 @@ test('the last Hit Point offers the death moves, and a scar', async ({ page }) =
   await expect(notice.getByRole('button', { name: 'Blaze of Glory' })).toBeFocused()
   await notice.getByRole('button', { name: 'Gain a scar' }).click()
   await expect(notice.getByRole('button', { name: 'Avoid Death' })).toBeVisible()
-  await expect(page.locator('.hope')).toContainText('1 slot scarred')
+  await expect(page.locator('.hope-box')).toContainText('1 slot scarred')
 })
 
 test('a death move taken stays taken through a reload', async ({ page }) => {
