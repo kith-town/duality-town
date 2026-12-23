@@ -27,7 +27,7 @@ const contents = [
   ...basics
 ]
 ---
-<LegalDoc site updated="22 December 2026" title="Privacy" heading="Privacy at Duality.town" contents={contents} description="What Duality.town stores, where, and how to take it back: the reference, the Builder, Campaigns and signing in.">
+<LegalDoc site updated="23 December 2026" title="Privacy" heading="Privacy at Duality.town" contents={contents} description="What Duality.town stores, where, and how to take it back: the reference, the Builder, Campaigns and signing in.">
   <p>
     <strong>Short version:</strong> reading the reference stores nothing about you. Characters and
     campaigns stay in your browser until you sign in to keep them on every device. We
@@ -57,7 +57,8 @@ const contents = [
       <strong>Signing in</strong> uses your Kith.town account, by email and password, Google or
       Discord. This site’s sign-in page passes your email and password straight to Kith.town, which
       checks them; we never store a password. Kith.town only tells us who you are; your characters
-      and campaigns stay here.
+      and campaigns are kept here, and <a href="#who-handles-it">Who handles it</a> says what
+      Kith.town hears of them.
     </li>
     <li>
       <strong>Your account</strong> keeps your Discord user ID, name, avatar and the email address
@@ -80,13 +81,16 @@ const contents = [
     <li>
       <strong>Sheets, share links and live campaigns</strong> show what you choose to share. A character
       saved to your account can be read, without your notes, by anyone who has its sheet’s address,
-      unless you make it private; then only you can open it.
+      unless you make it private; then only you, and the GM and players of a campaign you play it in,
+      can open it.
     </li>
     <li>
       If you press the X Card in a campaign, everyone there sees that the game is paused, never who
       asked. Your GM can see that it was you. The campaign keeps your name with the pause until play
       resumes; on a campaign Kith.town keeps, Kith.town records who pressed it, tells your
-      GM, and pauses the campaign on any other site it is on.
+      GM, by email too if they have an address there, whether or not they turned its reminders on, and pauses the campaign on any other site it
+      is on. If nothing reaches your GM, anybody else who runs the campaign’s circle on Kith.town is
+      emailed instead, if they have an address there, without your name.
     </li>
   </ul>
 
@@ -127,7 +131,17 @@ const contents = [
       <strong>Kith.town</strong> also keeps a campaign for each one you start or open to your
       players: its name, its ID here and your Discord user ID (or your Kith.town account ID, without
       Discord) go there (seen by nobody until you sign in there), for its schedule, answers and
-      recaps. That ID goes there as soon as you go to start a campaign, to ask which of your
+      recaps. The character you play in one shows on your seat there: its name, to anyone who can
+      open the campaign on Kith.town, even if you made the character private, and its sheet’s
+      address, to the people in the campaign and whoever runs its circle, unless you did. When you
+      stop playing it or delete it, it comes off that seat; if Kith.town can’t be reached just then,
+      it does the next time you open the campaign here. Kith.town’s record of changes keeps what
+      it showed, and so may a campaign that
+      concluded there, or whose GM deleted it or their account here; deleting your
+      account here takes those off too. When you join or leave a campaign, or its GM removes you,
+      Kith.town is told, by the same ID. Deleting your account here leaves your place in a campaign
+      on Kith.town as it is.
+      Your ID goes there as soon as you go to start a campaign, to ask which of your
       campaigns there it could be. You link your account once, before your first campaign; we keep
       when you did, and the campaign there you picked, until you next pick one. You can hide a campaign’s
       Kith.town section from its page here. Deleting the campaign here takes it off Kith.town too if
@@ -158,6 +172,19 @@ const contents = [
       <>
         <h2 id={section.id}>{section.heading}</h2>
         {section.paragraphs.map(line => <p>{line}</p>)}
+        {section.id === 'email' ? (
+          <p>
+            One email comes whatever you turned on: Kith.town’s to the GM when a player presses the X
+            Card, or to whoever stands in for them.
+          </p>
+        ) : null}
+        {section.id === 'changes' ? (
+          <p>
+            Corrected on 23 December 2026: this page said that nobody but you can open a private
+            character, and that characters never leave this site. The GM and players of a campaign you
+            play one in could always open it, and Kith.town shows its name on your seat, as above.
+          </p>
+        ) : null}
         {section.items ? <ul>{section.items.map(item => <li>{item}</li>)}</ul> : null}
       </>
     ))
