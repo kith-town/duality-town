@@ -9,6 +9,7 @@ import { Button } from 'kithtown/ui/react/button'
 import { StopNotice } from 'kithtown/ui/react/stop-notice'
 import { StopSign } from 'kithtown/ui/react/stop-sign'
 import { useEffect, useState, useSyncExternalStore } from 'react'
+import { Afloat } from '../lib/Afloat'
 import { sessionState, subscribeSession } from '../lib/auth/session'
 import type { StopPressed } from './protocol'
 import { type TableState, useTable, useTablesLive } from './socket'
@@ -114,24 +115,26 @@ export function TableStop({ ids }: { ids: string[] }) {
       {tables.map(({ id }) => (
         <TablePaused key={id} id={id} named={tables.length > 1} />
       ))}
-      <StopSign
-        xCard
-        game={first?.state.table?.name}
-        games={
-          tables.length > 1
-            ? tables.map(({ id, state }) => ({
-                id,
-                name: state.table?.name || 'Untitled campaign'
-              }))
-            : undefined
-        }
-        runs={first?.state.table?.you.role === 'gm'}
-        busy={busy}
-        onStStop={event => {
-          const id = event.detail.id ?? first?.id
-          if (id) press(id)
-        }}
-      />
+      <Afloat>
+        <StopSign
+          xCard
+          game={first?.state.table?.name}
+          games={
+            tables.length > 1
+              ? tables.map(({ id, state }) => ({
+                  id,
+                  name: state.table?.name || 'Untitled campaign'
+                }))
+              : undefined
+          }
+          runs={first?.state.table?.you.role === 'gm'}
+          busy={busy}
+          onStStop={event => {
+            const id = event.detail.id ?? first?.id
+            if (id) press(id)
+          }}
+        />
+      </Afloat>
     </>
   )
 }

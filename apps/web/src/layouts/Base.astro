@@ -28,8 +28,11 @@ interface Props {
   image?: string
   /** The card Discord draws when this page's link is pasted (`entryEmbed`): a Component Embed's JSON. */
   componentEmbed?: string | undefined
+  /** A page whose script draws its own two halves (the Builder, Campaigns). */
+  app?: boolean
 }
 const {
+  app = false,
   noindex = false,
   title,
   description = 'An unofficial rules reference built on the Daggerheart™ Compatible System Reference Document 2.0.'
@@ -65,11 +68,14 @@ const footerLinks = [
   { href: '/feedback/', label: 'Suggest or report' },
   { href: '/privacy/', label: 'Privacy' }
 ]
+/* Every page has two halves (Jrvs), so one that says nothing on its dark half stops the build. */
+if (!app && !Astro.slots.has('side')) {
+  throw new Error(
+    `${pathname} has no dark half: put what the page is of in <Side slot="side"> (docs/ARCHITECTURE.md#design)`
+  )
+}
 /* The footer's dates: the SRD file the data comes from, and this build, so a
    reader can see the site is kept up. */
-/** What the page is of, and what is set there, on the dark half (`slot="side"`, styles/halves.css). The
-    Builder and Campaigns draw their own halves, once their script runs. */
-const side = Astro.slots.has('side')
 const srdDate = longDay(EDITION.date)
 const builtOn = new Date().toISOString().slice(0, 10)
 ---
@@ -163,7 +169,9 @@ const builtOn = new Date().toISOString().slice(0, 10)
         </div>
       </header>
       <main id="main" tabindex="-1">
-        {side ? (
+        {app ? (
+          <slot />
+        ) : (
           <div class="halves">
             <div class="half-dark"><div class="stay"><slot name="side" /></div></div>
             <div class="half-light">
@@ -171,10 +179,10 @@ const builtOn = new Date().toISOString().slice(0, 10)
               <div class="light-in"><slot /></div>
             </div>
           </div>
-        ) : (
-          <slot />
         )}
       </main>
+      {/* Where a page's floating buttons hang, so they stop over the footer (lib/Afloat.tsx). */}
+      <div id="afloat" class="afloat"></div>
       {/* The kit's footer (st-footer): the site's links, the licence as its note,
           and the stamps row: Rolls by RANDSUM (the dice roll on it), then the kit's
           own Kith.town and JRVS.works. */}

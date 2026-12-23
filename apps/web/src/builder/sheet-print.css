@@ -18,7 +18,6 @@
     background: none;
   }
   .sheet-lead,
-  .sheet + .fabs,
   .sheet
     :is(
       .quickbar,
@@ -199,11 +198,11 @@
   }
 
   /* The licence's words, small: they follow the sheet, or the cards, instead of taking a page. */
-  body:has(:is(.sheet, .pp-page)) .site-footer {
+  body:has(:is(.sheet, .pp-page, .run)) .site-footer {
     margin-top: 0.4rem;
     font-size: 6.5pt;
   }
-  body:has(:is(.sheet, .pp-page)) .site-footer .footer-lockup {
+  body:has(:is(.sheet, .pp-page, .run)) .site-footer .footer-lockup {
     display: none;
   }
 

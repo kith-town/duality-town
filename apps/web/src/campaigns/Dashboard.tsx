@@ -1,32 +1,45 @@
 /**
- * A campaign's page for its GM (`/campaigns/g/<id>/` and its tabs).
+ * A campaign's page for its GM (`/campaigns/g/<id>/` and its tabs), in the frame its players have
+ * too (`CampaignFrame.tsx`). On the dark half its name and pitch are written where they stand, and
+ * Fear and the countdowns are the GM's to press. Overview is what a session needs: the encounters,
+ * the party's rests and the players' rolls. Party has the PCs and the invite; Table this game's own
+ * rules, NPCs and homebrew; Safety the lines and veils, codes of conduct and the X Card; Notes the
+ * session log and notes; Kith.town the schedule, which it keeps, so no other tab repeats it.
  */
 
-import { Campaign as CampaignLayout } from 'kithtown/kith/ui/react/campaign'
 import { Button } from 'kithtown/ui/react/button'
 import { useState } from 'react'
+import { PageName } from '../builder/Halves'
+import { Note } from '../builder/Note'
+import { Part } from '../builder/Part'
 import { rollDamage } from '../builder/rolls'
+import { Seal } from '../builder/Seal'
 import { useCharacters } from '../builder/store'
 import { navigate } from '../lib/router'
 import { MAX_NAME } from '../table/protocol'
-import { Countdowns, Npcs, Sessions } from './CampaignNotes'
-import { CampaignTop, FearBox, NextCountdown, stepped } from './CampaignTop'
+import { CampaignFrame, WhoIsIn } from './CampaignFrame'
+import { Notes, Npcs, Sessions } from './CampaignNotes'
+import { Countdowns } from './Countdowns'
 import {
   type Campaign,
   clampFear,
   DOWNTIME,
   type Downtime,
   downtimeFear,
+  type Encounter,
   MAX_FEAR,
   newEncounter
 } from './campaign'
 import { findAdversary } from './data'
 import { budget, type Pick, tierOf } from './encounter'
+import { Fear } from './Fear'
 import { HomebrewList } from './HomebrewView'
-import { CampaignKith, InvitePlayers, StartSession, useJoined, useSeats } from './LiveTable'
-import { Party } from './Party'
-import { Bubble, Head, Panel } from './parts'
-import { partyLevel, resolve } from './party'
+import { Invite, InviteLink } from './Invite'
+import { answerWanted, CampaignKith, useCampaignKith } from './KithTab'
+import { StartSession, useJoined, usePlayers, useSeats } from './LiveTable'
+import { Party, sheetOf } from './Party'
+import { counted, InPlace } from './parts'
+import { type Pc, partyLevel, resolve } from './party'
 import { GmRolls } from './RollFeed'
 import { RulesList } from './RulesView'
 import { adopted } from './rulesets'
@@ -34,7 +47,7 @@ import { CampaignSafety } from './Safety'
 import { CAMPAIGN_TABS, type CampaignTab, href, updateCampaign } from './store'
 
 /** Points spent and available, for an encounter in a list. */
-export function encounterBudget(c: Campaign, e: Campaign['encounters'][number]) {
+export function encounterBudget(c: Campaign, e: Encounter) {
   const picks: Pick[] = e.roster.flatMap(l => {
     const a = findAdversary(l.slug, c.homebrew)
     return a ? [{ slug: l.slug, type: a.type, tier: a.tier, count: l.count }] : []
@@ -42,31 +55,20 @@ export function encounterBudget(c: Campaign, e: Campaign['encounters'][number]) 
   return budget(e.partySize, e.tier, picks, e.choices)
 }
 
-/**
- * The GM's campaign page, in the layout every campaign page in the Kith.town
- * family shares (`<st-campaign>`): the plum bar with the actions and the stop
- * sign, then Fear, the nearest countdown and the tabs (`CampaignTop.tsx`), the
- * open tab's sections, and a rail beside them with the players' rolls. The
- * invite is the rail's until somebody has joined, then the Party tab's.
- * Overview, the campaign's home, opens on its Kith.town section
- * (`CampaignKith`), then what a session needs (rests, countdowns, encounters); Party the PCs; Table this game's own rules, NPCs and homebrew;
- * Safety its lines and veils, codes of conduct and the X Card;
- * Notes the session log and notes. Kith.town keeps the schedule, so no tab
- * repeats it.
- */
 export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
   const characters = useCharacters()
   const seats = useSeats(c)
+  const players = usePlayers(c)
   const pcs = c.party.map(m => resolve(m, characters, seats))
   const level = partyLevel(c, pcs)
   const tier = tierOf(level)
-  const set = (change: (c: Campaign) => Campaign) => updateCampaign(c.id, change)
   const joined = useJoined(c)
-  const patch = (p: Partial<Campaign>) => set(x => ({ ...x, ...p }))
+  const kith = useCampaignKith(c)
+  const patch = (p: Partial<Campaign>) => updateCampaign(c.id, x => ({ ...x, ...p }))
 
   const addEncounter = () => {
     const e = newEncounter(pcs.length || 4, tier, c.encounters.length + 1)
-    set(x => ({ ...x, encounters: [...x.encounters, e] }))
+    updateCampaign(c.id, x => ({ ...x, encounters: [...x.encounters, e] }))
     navigate(href.encounter(c.id, e.id))
   }
 
@@ -81,217 +83,184 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
   }
 
   return (
-    <CampaignLayout className="camp camp-dash" railLabel="The table">
-      <header slot="head" className="camp-bar">
-        <a className="camp-back" href={href.list} aria-label="All campaigns">
-          ‹
-        </a>
-        <div className="camp-bar-name">
-          <input
-            className="camp-name"
-            value={c.name}
-            maxLength={MAX_NAME}
-            placeholder="Name the campaign"
-            aria-label="Campaign name"
-            onChange={e => patch({ name: e.target.value })}
-          />
-          <input
-            className="camp-pitch"
-            value={c.pitch}
-            placeholder="A one-line pitch"
-            aria-label="Campaign pitch"
-            onChange={e => patch({ pitch: e.target.value })}
-          />
-        </div>
-        <div className="camp-bar-stats">
-          <Bubble
-            value={level}
-            label="Level"
-            sub={`Tier ${tier}`}
-            lines={
-              pcs.length
-                ? [...pcs.map(p => `${p.level} ${p.name}`), `÷ ${pcs.length}, rounded`]
-                : ['Set by the campaign until a PC is added']
+    <CampaignFrame
+      side={
+        <>
+          <PageName
+            back={{ href: href.list, label: 'All campaigns' }}
+            title={
+              <InPlace
+                label="Campaign name"
+                value={c.name}
+                placeholder="Name the campaign"
+                max={MAX_NAME}
+                wide={18}
+                onChange={name => patch({ name })}
+              />
             }
-            total={level}
-          />
-        </div>
-        {/* With none yet, "Build the first encounter" on Overview is the one button. */}
-        {c.encounters.length > 0 && (
-          <Button native variant="primary">
-            <button type="button" className="btn gold" onClick={addEncounter}>
-              New encounter
-            </button>
-          </Button>
-        )}
-        <StartSession c={c} />
-      </header>
-
-      <CampaignTop
-        tabs={CAMPAIGN_TABS}
-        tab={tab}
-        to={t => href.campaignTab(c.id, t)}
-        counts={counts}
-      >
-        <FearBox value={c.fear} onChange={fear => patch({ fear })} />
-        <NextCountdown
-          list={c.countdowns}
-          onStep={(cd, by) => set(x => ({ ...x, countdowns: stepped(x.countdowns, cd.id, by) }))}
+          >
+            <InPlace
+              className="pitch"
+              label="Campaign pitch"
+              value={c.pitch}
+              placeholder="A one-line pitch"
+              wide={40}
+              onChange={pitch => patch({ pitch })}
+            />
+          </PageName>
+          <Fear value={c.fear} onChange={fear => patch({ fear })} />
+          <Countdowns c={c} />
+          <WhoIsIn members={pcs.map(p => member(p, c, players))}>
+            <InviteLink c={c} joined={joined} />
+          </WhoIsIn>
+        </>
+      }
+      seal={
+        <Seal
+          level={level}
+          tier={tier}
+          name="Party level"
+          lines={
+            pcs.length
+              ? [...pcs.map(p => `${p.level} ${p.name}`), `÷ ${pcs.length}, rounded`]
+              : ['Set on the Party tab until a PC is added.']
+          }
         />
-      </CampaignTop>
-
+      }
+      tabs={CAMPAIGN_TABS}
+      tab={tab}
+      to={t => href.campaignTab(c.id, t)}
+      counts={counts}
+      wants={{ kith: answerWanted(kith) }}
+      acts={<StartSession c={c} />}
+    >
       {tab === 'overview' && (
-        <div className="camp-home">
-          <CampaignKith c={c} />
-          <div className="camp-cols two">
-            <section className="camp-col" aria-label="Countdowns">
-              <Panel title="Countdowns" aside={c.countdowns.length || undefined}>
-                <Countdowns c={c} />
-              </Panel>
-            </section>
-
-            <section className="camp-col" aria-label="Encounters and rests">
-              <Panel title="Encounters" aside={c.encounters.length || undefined}>
-                {c.encounters.length === 0 ? (
-                  <Button native>
-                    <button type="button" className="camp-empty" onClick={addEncounter}>
-                      Build the first encounter
-                    </button>
-                  </Button>
-                ) : (
-                  <ul className="enc-list">
-                    {c.encounters.map(e => {
-                      const b = encounterBudget(c, e)
-                      const count = e.roster.reduce((n, l) => n + l.count, 0)
-                      return (
-                        <li key={e.id} className={`enc-row s-${e.status}`}>
-                          <a className="enc-row-main" href={href.encounter(c.id, e.id)}>
-                            <span className="pcard-banner">
-                              <small>Tier</small>
-                              {e.tier}
-                            </span>
-                            <span className="enc-row-title">
-                              <b>{e.name || 'Untitled encounter'}</b>
-                              <small>
-                                {count} {count === 1 ? 'adversary' : 'adversaries'} · {e.partySize}{' '}
-                                PCs
-                              </small>
-                            </span>
-                            <span
-                              className={`bp-chip${b.left < 0 ? ' over' : ''}`}
-                              title="Battle Points spent of the budget"
-                            >
-                              {b.spent}/{b.total}
-                              <small> BP</small>
-                            </span>
-                          </a>
-                          {e.status !== 'planned' && (
-                            <span className="enc-row-status">{e.status}</span>
-                          )}
-                          <a className="mini" href={href.run(c.id, e.id)}>
-                            {{ planned: 'Run', running: 'Resume', done: 'Look back' }[e.status]}
-                          </a>
-                        </li>
-                      )
-                    })}
-                  </ul>
-                )}
-              </Panel>
-
-              {/* Last, so what a rest rolled is said under it and moves nothing else here. */}
-              <Panel title="Rests">
-                <div className="camp-fear">
-                  <DowntimeFear c={c} pcs={pcs.length} />
-                </div>
-              </Panel>
-            </section>
+        <div className="pane-body two">
+          <div className="parts">
+            <Encounters c={c} add={addEncounter} />
+            {joined && <Rests c={c} pcs={pcs.length} />}
+          </div>
+          <div className="parts">
+            {joined ? <GmRolls c={c} joined /> : <Rests c={c} pcs={pcs.length} />}
           </div>
         </div>
       )}
 
       {tab === 'party' && (
-        <section className="camp-party" aria-label="Party">
-          <Head aside={pcs.length ? `${pcs.length} PCs` : undefined}>Party</Head>
+        <div className="pane-body">
           <Party c={c} pcs={pcs} characters={characters} />
-          {pcs.length === 0 && (
-            <label className="camp-level">
-              Party level
-              <input
-                type="number"
-                min={1}
-                max={10}
-                value={c.partyLevel}
-                onChange={e =>
-                  patch({ partyLevel: Math.max(1, Math.min(10, Number(e.target.value) || 1)) })
-                }
-              />
-            </label>
-          )}
-          {joined && (
-            <Panel title="Invite">
-              <InvitePlayers c={c} />
-            </Panel>
-          )}
-        </section>
+          <Invite c={c} />
+        </div>
       )}
 
       {tab === 'table' && (
-        <div className="camp-cols two">
-          <section className="camp-col" aria-label="Rules">
-            <Panel
-              title="Rules"
-              aside={adopted(c.rules).length + c.rules.homebrew.length || undefined}
-            >
-              <RulesList c={c} />
-            </Panel>
-            <Panel
-              title="Homebrew"
-              aside={c.homebrew.adversaries.length + c.homebrew.environments.length || undefined}
-            >
-              <HomebrewList c={c} tier={tier} />
-            </Panel>
-          </section>
-          <section className="camp-col" aria-label="NPCs">
-            <Panel title="NPCs" aside={c.npcs.length || undefined}>
-              <Npcs c={c} />
-            </Panel>
-          </section>
+        <div className="pane-body two">
+          <div className="parts">
+            <RulesList c={c} />
+            <HomebrewList c={c} tier={tier} />
+          </div>
+          <Npcs c={c} />
         </div>
       )}
 
-      {tab === 'safety' && <CampaignSafety c={c} />}
+      {tab === 'safety' && (
+        <div className="pane-body">
+          <CampaignSafety c={c} />
+        </div>
+      )}
 
       {tab === 'notes' && (
-        <div className="camp-cols two">
-          <section className="camp-col" aria-label="Session log">
-            <Panel title="Sessions" aside={c.sessions.length || undefined}>
-              <Sessions c={c} />
-            </Panel>
-          </section>
-          <section className="camp-col" aria-label="Notes">
-            <Panel title="Notes">
-              <p className="who-sees">Only you see this.</p>
-              <textarea
-                className="camp-notes"
-                value={c.notes}
-                placeholder="Threads, secrets, names to remember"
-                aria-label="Campaign notes"
-                onChange={e => patch({ notes: e.target.value })}
-              />
-            </Panel>
-          </section>
+        <div className="pane-body two">
+          <Sessions c={c} />
+          <Notes c={c} />
         </div>
       )}
 
-      <section slot="rail" className="camp-rail" aria-label={joined ? 'Rolls' : 'Players'}>
-        {!joined && (
-          <Panel title="Players">
-            <InvitePlayers c={c} />
-          </Panel>
-        )}
-        <GmRolls c={c} joined={joined} />
-      </section>
-    </CampaignLayout>
+      {tab === 'kith' && (
+        <div className="pane-body">
+          <CampaignKith c={c} kith={kith} />
+        </div>
+      )}
+    </CampaignFrame>
+  )
+}
+
+/** One of the party as the dark half names them. */
+function member(p: Pc, c: Campaign, players: ReturnType<typeof usePlayers>) {
+  const { seat } = p.member
+  const player = seat ? players.get(seat) : undefined
+  return {
+    key: p.member.id,
+    name: p.name,
+    sheet: sheetOf(p, c),
+    online: seat ? player?.online === true : undefined,
+    // What a player brought is only known once the room is read: until then, as it was last.
+    says: !p.character
+      ? player
+        ? 'choosing a character'
+        : `level ${p.level}`
+      : player && player.name !== p.name
+        ? player.name
+        : undefined
+  }
+}
+
+const STEP = { planned: 'Run', running: 'Resume', done: 'Look back' }
+
+function Encounters({ c, add }: { c: Campaign; add: () => void }) {
+  return (
+    <Part
+      name="Encounters"
+      act={
+        c.encounters.length > 0 && (
+          <button type="button" className="lnk" onClick={add}>
+            New encounter
+          </button>
+        )
+      }
+    >
+      {c.encounters.length === 0 ? (
+        <>
+          <p className="says">
+            Spend Battle Points on adversaries, then run the fight with live Hit Points and Stress.
+          </p>
+          <Button native>
+            <button type="button" className="btn" onClick={add}>
+              Build the first encounter
+            </button>
+          </Button>
+        </>
+      ) : (
+        <ul className="offers">
+          {c.encounters.map(e => {
+            const b = encounterBudget(c, e)
+            const count = e.roster.reduce((n, l) => n + l.count, 0)
+            const name = e.name || 'Untitled encounter'
+            const now = e.status === 'running'
+            return (
+              <li key={e.id} className={now ? 'on' : e.status === 'done' ? 'off' : undefined}>
+                <span>
+                  <a className="name" href={href.encounter(c.id, e.id)}>
+                    {name}
+                  </a>
+                  <small>
+                    Tier {e.tier}, {counted(count, 'adversary', 'adversaries')}, {b.spent} of{' '}
+                    {b.total} Battle Points
+                  </small>
+                </span>
+                <a
+                  className={now ? 'go' : 'mini'}
+                  href={href.run(c.id, e.id)}
+                  aria-label={`${STEP[e.status]}: ${name}`}
+                >
+                  {STEP[e.status]}
+                </a>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </Part>
   )
 }
 
@@ -299,7 +268,7 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
  * The Fear a rest or a jump in time gives the GM (SRD pp.52, 184): one button
  * each, which rolls the dice and adds the Fear, up to 12.
  */
-function DowntimeFear({ c, pcs }: { c: Campaign; pcs: number }) {
+function Rests({ c, pcs }: { c: Campaign; pcs: number }) {
   const [last, setLast] = useState<string | null>(null)
   const gain = (kind: Downtime) => {
     const notation = downtimeFear(kind, pcs)
@@ -314,23 +283,33 @@ function DowntimeFear({ c, pcs }: { c: Campaign; pcs: number }) {
     setLast(`${label}: ${notation} rolled ${r.total}. Fear is ${fear}${capped}.${later}`)
   }
   return (
-    <div className="downtime-fear">
-      <span className="muted">The party rests:</span>
-      {DOWNTIME.map(d => (
-        <Button native size="sm" key={d.key}>
-          <button
-            type="button"
-            className="mini"
-            onClick={() => gain(d.key)}
-            title={`Gain ${downtimeFear(d.key, pcs)} Fear (SRD p.${d.page})`}
-          >
-            {d.label} <small>+{downtimeFear(d.key, pcs)}</small>
-          </button>
-        </Button>
-      ))}
-      <p className="muted" role="status">
+    <Part
+      name="Rests"
+      heading={
+        <Note
+          as="h2"
+          title="Rests"
+          text="When the party rests, or time jumps ahead, you gain Fear. Each button rolls it and adds it."
+          page={52}
+          href="/rules/downtime/"
+        >
+          Rests
+        </Note>
+      }
+      of="roll the Fear you gain"
+    >
+      <div className="rests">
+        {DOWNTIME.map(d => (
+          <Button native size="sm" key={d.key}>
+            <button type="button" className="mini" onClick={() => gain(d.key)}>
+              {d.label} <small>{downtimeFear(d.key, pcs)}</small>
+            </button>
+          </Button>
+        ))}
+      </div>
+      <p className="says" role="status">
         {last}
       </p>
-    </div>
+    </Part>
   )
 }

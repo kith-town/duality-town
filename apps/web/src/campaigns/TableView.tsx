@@ -1,7 +1,8 @@
-import { Campaign as CampaignLayout } from 'kithtown/kith/ui/react/campaign'
 import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useSyncExternalStore } from 'react'
 import { type Character, derive, upgrade } from '../builder/character'
+import { PageName } from '../builder/Halves'
+import { Part } from '../builder/Part'
 import { seatCharacters } from '../builder/party'
 import { allCharacters, href as builder } from '../builder/store'
 import { useSyncStatus as useCharacterSync } from '../builder/sync'
@@ -10,15 +11,16 @@ import { ask } from '../lib/ask'
 import { SESSION_UNKNOWN, sessionState, signIn, subscribeSession } from '../lib/auth/session'
 import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
-import { hadSection, isFolded } from '../table/kithSection'
 import { forTable, stamp, useKithSeat, usePlayerSeat } from '../table/seat'
 import { sendTo, type TableState } from '../table/socket'
 import { TableStop } from '../table/stop'
 import { closeTable, useTables } from '../table/tables'
-import { CampaignTop, FearBox, NextCountdown } from './CampaignTop'
-import { KithPanel, KithWait } from './KithTable'
+import { CampaignFrame, WhoIsIn } from './CampaignFrame'
+import { TableCountdowns } from './Countdowns'
+import { Fear } from './Fear'
+import { answerWanted, hasKithTab, PlayerKith, useKith } from './KithTab'
 import { PartyCard } from './PartyCard'
-import { Head, Panel } from './parts'
+import { Told } from './parts'
 import { RollFeed } from './RollFeed'
 import { PlayerRules } from './RulesView'
 import { adopted } from './rulesets'
@@ -33,6 +35,8 @@ const atLastHitPoint = (c: Character) => {
 }
 
 const useSession = () => useSyncExternalStore(subscribeSession, sessionState)
+
+const LIST = { href: href.list, label: 'All campaigns' }
 
 /**
  * `/campaigns/t/<id>/`: a campaign as one of its players sees it. The player assigns one
@@ -52,7 +56,9 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
   usePageTitle(table ? table.name.trim() || 'Untitled campaign' : undefined)
   // The Kith table the GM linked this one to (docs/adr/006-kith-managed-tables.md).
   const { loaded, tables } = useTables()
-  const kithCampaign = tables.find(t => t.id === id)?.kithCampaignId
+  const kithCampaignId = tables.find(t => t.id === id)?.kithCampaignId
+  // One that is not on Kith.town is asked for too: the answer says why.
+  const kith = useKith(loaded || kithCampaignId !== undefined ? id : null, { kithCampaignId })
 
   useKithSeat(id, live)
 
@@ -66,218 +72,216 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
     sendTo(id, { type: 'character', character: c ? forTable(c) : null })
   }
 
+  const tabs = {
+    tabs: PLAYER_TABS.filter(t => t !== 'kith' || hasKithTab(id, kith)),
+    tab,
+    to: (t: PlayerTab) => href.tableTab(id, t),
+    wants: { kith: answerWanted(kith) }
+  }
   if (session.status === 'signedOut')
     return (
-      <div className="camp-missing">
-        <h1>Campaign</h1>
+      <Told title="Campaign" back={LIST}>
         <p>Sign in to play in this campaign.</p>
-        <Button native variant="primary">
+        <Button native>
           <button type="button" className="btn" onClick={signIn}>
             Sign in
           </button>
         </Button>
-      </div>
+      </Told>
     )
   if (state.status === 'ended' || state.status === 'refused' || (table && table.you.role === 'gm'))
     return <TableGone state={state} />
   if (!table)
     return (
       <>
-        {/* Where the open campaign has it, so a question asked meanwhile stays up. */}
+        {/* Both where the open campaign has them, so a question asked meanwhile stays up. */}
         <TableStop ids={[id]} />
-        <div className="camp-missing">
-          <p className="muted" role="status">
-            {session.status === 'loading' && session.failed
-              ? SESSION_UNKNOWN
-              : 'Opening the campaign…'}
-          </p>
-        </div>
+        <CampaignFrame
+          {...tabs}
+          side={
+            <p className="says" role="status" data-waiting-page="">
+              {session.status === 'loading' && session.failed
+                ? SESSION_UNKNOWN
+                : 'Opening the campaign…'}
+            </p>
+          }
+          acts={null}
+        >
+          {null}
+        </CampaignFrame>
       </>
     )
 
   const me = table.you.accountId
   const others = table.seats.filter(s => s.accountId !== me)
   const chars = seatCharacters(table.seats)
-  const homebrew = table.rules.homebrew
-  // The GM's page as a player has it (st-campaign, `CampaignTop.tsx`): the same bar,
-  // row and tabs; Overview is their character, and the rail the table's rolls.
+  const name = table.name.trim() || 'Untitled campaign'
+  const waiting = assigned && tab === 'overview' ? table.suggestions : []
+  // The GM's page as a player has it: the same dark half, to read, and the same tabs, of which
+  // Overview is their own character beside the table's rolls.
   return (
     <>
       <TableStop ids={[id]} />
-      <CampaignLayout className="camp camp-dash live-table" railLabel="The table">
-        <header slot="head" className="camp-bar">
-          <a className="camp-back" href={href.list} aria-label="All campaigns">
-            ‹
-          </a>
-          <div className="camp-bar-name">
-            <h1 className="camp-name">{table.name || 'Untitled campaign'}</h1>
-            <p className="camp-pitch live-status" role="status">
-              <span className={`live-dot ${live ? 'on' : ''}`} aria-hidden="true" />
-              GM {table.gm.name}
-              {table.gm.online ? '' : ' (away)'}
-              {live ? '' : ' · reconnecting…'}
-            </p>
-          </div>
-          <LeaveButton id={id} />
-        </header>
-
-        <CampaignTop
-          tabs={PLAYER_TABS}
-          tab={tab}
-          to={t => href.tableTab(id, t)}
-          counts={{ table: adopted(table.rules).length + homebrew.length }}
-        >
-          <FearBox value={table.fear} />
-          <NextCountdown list={table.countdowns} />
-        </CampaignTop>
-
-        {tab === 'overview' && (
-          <section className="live-mine" aria-label="Your character">
-            {loaded || kithCampaign !== undefined ? (
-              // Not on Kith.town too: it says why.
-              <KithPanel key={kithCampaign ?? ''} id={id} linked={kithCampaign !== undefined} />
-            ) : (
-              hadSection(id) && <KithWait folded={isFolded(id)} />
+      <CampaignFrame
+        {...tabs}
+        counts={{ table: adopted(table.rules).length + table.rules.homebrew.length }}
+        side={
+          <>
+            <PageName back={LIST} title={name}>
+              <p role="status">
+                <span
+                  className={`live-dot ${live && table.gm.online ? 'on' : ''}`}
+                  aria-hidden="true"
+                />
+                GM {table.gm.name}
+                {table.gm.online ? '' : ', away'}
+                {live ? '' : '. Reconnecting…'}
+              </p>
+            </PageName>
+            <Fear value={table.fear} />
+            <TableCountdowns list={table.countdowns} />
+            <WhoIsIn
+              members={table.seats.map(s => {
+                const ch = chars.get(s.accountId)
+                const you = s.accountId === me
+                return {
+                  key: s.accountId,
+                  name: ch ? ch.name || 'Unnamed' : s.name,
+                  sheet: !ch
+                    ? undefined
+                    : !you
+                      ? href.tablePc(id, s.accountId)
+                      : mine
+                        ? builder.sheet(mine.id)
+                        : undefined,
+                  says: you ? 'you' : ch ? s.name : 'choosing a character',
+                  online: s.online
+                }
+              })}
+            />
+          </>
+        }
+        acts={
+          <>
+            <LeaveButton id={id} />
+            {mine && (
+              <a className="go" href={builder.sheet(mine.id)}>
+                Open sheet
+              </a>
             )}
-            <Head>Your character</Head>
-            <select
-              className="party-link"
-              value={assigned?.id ?? ''}
-              aria-label="Assign one of your characters to this campaign"
-              disabled={!live}
-              onChange={e => assign(e.target.value)}
-            >
-              <option value="">
-                {characters.length ? 'Assign a character…' : 'No characters yet'}
-              </option>
-              {assigned && !mine && (
-                <option value={assigned.id}>
-                  {assigned.name || 'Unnamed'} (on another device)
+          </>
+        }
+      >
+        <div className={tab === 'overview' ? 'pane-body two' : 'pane-body'}>
+          {tab === 'overview' && (
+            <Part name="Your character">
+              <select
+                value={assigned?.id ?? ''}
+                aria-label="Assign one of your characters to this campaign"
+                disabled={!live}
+                onChange={e => assign(e.target.value)}
+              >
+                <option value="">
+                  {characters.length ? 'Assign a character…' : 'No characters yet'}
                 </option>
-              )}
-              {characters.map(x => (
-                <option key={x.id} value={x.id}>
-                  {x.name || 'Unnamed'}
-                </option>
-              ))}
-            </select>
-            {mine ? (
-              <>
-                <PartyCard c={mine} editable />
-                <div role="status">
-                  {atLastHitPoint(mine) && (
-                    <p className="live-line">
-                      Last Hit Point marked.{' '}
-                      <a href={builder.sheet(mine.id)}>Make a death move on your sheet</a>.
-                    </p>
-                  )}
-                </div>
-              </>
-            ) : assigned ? (
-              <>
-                <PartyCard c={upgrade(assigned)} />
-                <p className="live-line">
-                  This character was made on another device. Open <a href="/build/">Build</a> on
-                  this device once while signed in, then you can mark it here.
-                </p>
-              </>
-            ) : (
-              <div className="camp-empty static">
-                <p>
-                  Pick who you’re playing: the GM and the party see them, and what you mark here is
-                  saved to their sheet.
-                </p>
-                <Button native variant={characters.length ? 'quiet' : 'primary'}>
+                {assigned && !mine && (
+                  <option value={assigned.id}>
+                    {assigned.name || 'Unnamed'} (on another device)
+                  </option>
+                )}
+                {characters.map(x => (
+                  <option key={x.id} value={x.id}>
+                    {x.name || 'Unnamed'}
+                  </option>
+                ))}
+              </select>
+              {mine ? (
+                <>
+                  <PartyCard c={mine} editable />
+                  <div role="status">
+                    {atLastHitPoint(mine) && (
+                      <p className="notice">
+                        Last Hit Point marked.{' '}
+                        <a href={builder.sheet(mine.id)}>Make a death move on your sheet</a>.
+                      </p>
+                    )}
+                  </div>
+                </>
+              ) : assigned ? (
+                <>
+                  <PartyCard c={upgrade(assigned)} />
+                  <p className="says">
+                    This character was made on another device. Open <a href="/build/">Build</a> on
+                    this device once while signed in, then you can mark it here.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="says">
+                    Pick who you’re playing: the GM and the party see them, and what you mark here
+                    is saved to their sheet.
+                  </p>
                   {/* Its finished sheet offers to play it here (`builder/SeatWaiting.tsx`). */}
                   <a className={characters.length ? 'btn ghost' : 'btn'} href={builder.start(null)}>
                     Make a character for {table.name.trim() || 'this campaign'}
                   </a>
-                </Button>
+                </>
+              )}
+            </Part>
+          )}
+
+          {tab === 'party' && (
+            <Part name="The party">
+              {others.length === 0 && <p className="says">Nobody else has joined yet.</p>}
+              <div className="blocks masonry">
+                {others.map(s => {
+                  const ch = chars.get(s.accountId)
+                  return ch ? (
+                    <PartyCard
+                      key={s.accountId}
+                      c={ch}
+                      player={s}
+                      sheet={href.tablePc(id, s.accountId)}
+                    />
+                  ) : (
+                    <article key={s.accountId} className="blk">
+                      <h3>{s.name}</h3>
+                      <p className="says">
+                        <span
+                          className={`live-dot ${s.online ? 'on' : ''}`}
+                          title={s.online ? 'On Duality.town now' : 'Away'}
+                        />
+                        Choosing a character
+                      </p>
+                    </article>
+                  )
+                })}
+              </div>
+            </Part>
+          )}
+
+          {tab === 'table' && <PlayerRules rules={table.rules} />}
+
+          {tab === 'safety' && <TableSafety key={kithCampaignId ?? ''} id={id} />}
+
+          {tab === 'kith' && <PlayerKith id={id} kith={kith} />}
+
+          {/* Beside the character, so a suggestion arriving never moves the marks being pressed;
+              there on every tab, so the Undo of one just applied outlasts a change of tab. */}
+          <div className={tab === 'overview' ? 'parts' : 'no-box'}>
+            {assigned && (
+              <div id="suggested" className={waiting.length ? undefined : 'no-box'}>
+                <Suggestions
+                  tableId={id}
+                  waiting={table.suggestions}
+                  assigned={upgrade(assigned)}
+                  away={tab !== 'overview'}
+                />
               </div>
             )}
-          </section>
-        )}
-        {/* Under the character, so one arriving never moves the marks being pressed; on every
-            tab, so the Undo of one just applied outlasts a change of tab. */}
-        {assigned && (
-          <div
-            id="suggested"
-            className={tab === 'overview' && table.suggestions.length ? 'live-mine' : 'toast-only'}
-          >
-            <Suggestions
-              tableId={id}
-              waiting={table.suggestions}
-              assigned={upgrade(assigned)}
-              away={tab !== 'overview'}
-            />
+            {tab === 'overview' && <RollFeed table={table} />}
           </div>
-        )}
-
-        {tab === 'overview' && table.countdowns.length > 1 && (
-          <section className="live-mine" aria-label="Countdowns">
-            <Panel title="Countdowns" aside={table.countdowns.length}>
-              <div className="countdowns">
-                {table.countdowns.map(cd => (
-                  <div
-                    key={cd.id}
-                    className={`countdown k-${cd.kind}${cd.value === 0 ? ' done' : ''}`}
-                  >
-                    <div className="cd-top">
-                      <span className="cd-num">{cd.value}</span>
-                      <span className="cd-name">
-                        <b>{cd.name}</b>
-                        <small>
-                          {cd.value} of {cd.start} left
-                        </small>
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </Panel>
-          </section>
-        )}
-
-        {tab === 'party' && (
-          <section className="camp-party" aria-label="The party">
-            <Head aside={others.length || undefined}>The party</Head>
-            {others.length === 0 && (
-              <p className="camp-empty static">Nobody else has joined yet.</p>
-            )}
-            <div className="party masonry">
-              {others.map(s => {
-                const ch = chars.get(s.accountId)
-                return ch ? (
-                  <PartyCard
-                    key={s.accountId}
-                    c={ch}
-                    player={s}
-                    sheet={href.tablePc(id, s.accountId)}
-                  />
-                ) : (
-                  <div key={s.accountId} className="pc-row">
-                    <span className={`live-dot ${s.online ? 'on' : ''}`} aria-hidden="true" />
-                    <span className="pc-name">
-                      <b>{s.name}</b>
-                      <small>Choosing a character</small>
-                    </span>
-                  </div>
-                )
-              })}
-            </div>
-          </section>
-        )}
-
-        {tab === 'table' && (
-          <section className="camp-col" aria-label="Rules">
-            <Panel title="Rules" aside={adopted(table.rules).length + homebrew.length || undefined}>
-              <PlayerRules rules={table.rules} />
-            </Panel>
-          </section>
-        )}
-
-        {tab === 'safety' && <TableSafety key={kithCampaign ?? ''} id={id} />}
-
+        </div>
         {assigned && (
           <SuggestedNote
             key={tab}
@@ -286,11 +290,7 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
             away={tab === 'overview' ? undefined : href.table(id)}
           />
         )}
-
-        <div slot="rail" className="camp-rail">
-          <RollFeed table={table} />
-        </div>
-      </CampaignLayout>
+      </CampaignFrame>
     </>
   )
 }
@@ -298,17 +298,18 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
 function TableGone({ state }: { state: TableState }) {
   const gm = state.table?.you.role === 'gm'
   return (
-    <div className="camp-missing">
-      <h1>{gm ? 'This is your campaign' : 'You are not in this campaign'}</h1>
+    <Told title={gm ? 'This is your campaign' : 'You are not in this campaign'} back={LIST}>
       <p>
         {gm
           ? 'You run it from your campaigns.'
           : state.status === 'refused'
             ? 'Ask your GM for an invite link.'
-            : 'You left on Kith.town, the GM removed you, or the campaign was deleted or hidden.'}{' '}
-        <a href={href.list}>All campaigns</a>
+            : 'You left on Kith.town, the GM removed you, or the campaign was deleted or hidden.'}
       </p>
-    </div>
+      <a className="btn" href={href.list}>
+        All campaigns
+      </a>
+    </Told>
   )
 }
 
@@ -326,10 +327,8 @@ function LeaveButton({ id }: { id: string }) {
     navigate(href.list)
   }
   return (
-    <Button native size="sm">
-      <button type="button" className="mini" onClick={() => void leave()}>
-        Leave campaign
-      </button>
-    </Button>
+    <button type="button" className="act" onClick={() => void leave()}>
+      Leave campaign
+    </button>
   )
 }

@@ -1,7 +1,7 @@
 /**
- * Which live tables' pages showed a Kith.town section when this browser last
- * read them, so a page holds the section's place only where one is coming.
- * Kept by table id, and by campaign id for the GM's pages; it goes at sign-out.
+ * Which campaigns showed Kith.town's section when this browser last read them, so a player's page
+ * has its tab from the start only where there is one. Kept by table id, and by campaign id for the
+ * GM's pages; it goes at sign-out.
  */
 import type { TableInfo } from './tables'
 
@@ -48,29 +48,8 @@ export function keepSections(tables: TableInfo[], all = false): void {
   write(kept)
 }
 
+/** Which sections the reader had folded, while the section could fold: it is a tab of its own now. */
 const FOLDED = 'duality.campaigns.kithFolded'
-
-function readFolded(): string[] {
-  try {
-    const kept: unknown = JSON.parse(localStorage.getItem(FOLDED) ?? '[]')
-    return Array.isArray(kept) ? kept.filter(id => typeof id === 'string') : []
-  } catch {
-    return []
-  }
-}
-
-/** Whether this reader folded `id`'s section to its one line on this device: a table's, or the GM's campaign's. */
-export const isFolded = (id: string): boolean => readFolded().includes(id)
-
-export function keepFolded(t: Pick<TableInfo, 'id' | 'campaignId'>, folded: boolean): void {
-  const ids = idsOf(t)
-  const others = readFolded().filter(x => !ids.includes(x))
-  try {
-    localStorage.setItem(FOLDED, JSON.stringify(folded ? [...others, ...ids] : others))
-  } catch {
-    // Not kept: it opens again on the next visit.
-  }
-}
 
 export function forgetSections(): void {
   try {

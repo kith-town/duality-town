@@ -1,35 +1,38 @@
 /**
- * Homebrew in a campaign: the list on the dashboard, and the editor for one
- * adversary or environment, with its card drawn live beside the form.
- * Everything here stays inside the campaign (see `homebrew.ts` for why).
+ * Homebrew in a campaign: its list on the Table tab, and the page of one adversary or environment,
+ * with what it is on the dark half, as an entry of the reference has it, and the form that writes it
+ * on the light one. Everything here stays inside the campaign (see `homebrew.ts` for why).
  */
 
 import { Button } from 'kithtown/ui/react/button'
+import { Halves, PageName } from '../builder/Halves'
+import { Part } from '../builder/Part'
+import { NARROW } from '../builder/useStep'
 import { ask } from '../lib/ask'
 import { navigate } from '../lib/router'
+import { useMedia } from '../lib/useMedia'
 import type { Campaign } from './campaign'
-import { ADVERSARIES, ENVIRONMENTS, TYPE_COLOR } from './data'
-import { AdversaryForm, EnvironmentForm } from './HomebrewForms'
+import { ADVERSARIES, ENVIRONMENTS } from './data'
+import { AdversaryForm, EnvironmentForm, FeaturesForm } from './HomebrewForms'
 import {
   type HomebrewAdversary,
   type HomebrewEnvironment,
   type HomebrewKind,
   usedIn
 } from './homebrew'
-import { AdversaryCard, EnvironmentCard, Head } from './parts'
+import { EntryOptions, InPlace, Told } from './parts'
+import {
+  AdversaryNumbers,
+  AdversaryWords,
+  adversaryKind,
+  EnvironmentNumbers,
+  EnvironmentWords,
+  environmentKind,
+  typeOf
+} from './StatBlocks'
 import { addHomebrew, deleteHomebrew, href, updateCampaign } from './store'
 
-type Feature = HomebrewAdversary['features'][number]
-
-const KINDS: { key: NonNullable<Feature['kind']>; label: string }[] = [
-  { key: 'passive', label: 'Passive' },
-  { key: 'action', label: 'Action' },
-  { key: 'reaction', label: 'Reaction' },
-  { key: 'fear', label: 'Fear Feature' },
-  { key: 'evolution', label: 'Evolution' }
-]
-
-/* ---- On the dashboard ---- */
+/* ---- On the Table tab ---- */
 
 export function HomebrewList({ c, tier }: { c: Campaign; tier: number }) {
   const { adversaries, environments } = c.homebrew
@@ -41,99 +44,71 @@ export function HomebrewList({ c, tier }: { c: Campaign; tier: number }) {
     navigate(href.homebrew(c.id, addHomebrew(c.id, kind, tier, src)))
   }
   return (
-    <div className="hb-list">
-      {adversaries.map(a => (
-        <a
-          key={a.slug}
-          className="hb-row"
-          href={href.homebrew(c.id, a.slug)}
-          style={{ '--c': TYPE_COLOR[a.type] } as React.CSSProperties}
-        >
-          <span className="pcard-banner">
-            <small>Tier</small>
-            {a.tier}
-          </span>
-          <span className="hb-row-title">
-            <b>{a.name || 'Unnamed adversary'}</b>
-            <small>
-              {a.type} adversary · Diff {a.difficulty} · HP {a.hp ?? '–'}
-            </small>
-          </span>
-        </a>
-      ))}
-      {environments.map(e => (
-        <a
-          key={e.slug}
-          className="hb-row"
-          href={href.homebrew(c.id, e.slug)}
-          style={{ '--c': 'var(--teal)' } as React.CSSProperties}
-        >
-          <span className="pcard-banner">
-            <small>Tier</small>
-            {e.tier}
-          </span>
-          <span className="hb-row-title">
-            <b>{e.name || 'Unnamed environment'}</b>
-            <small>
-              {e.type} environment · Diff {e.difficulty}
-            </small>
-          </span>
-        </a>
-      ))}
+    <Part name="Homebrew" of="only you see it">
+      {adversaries.length + environments.length === 0 ? (
+        <p className="says">Adversaries and environments of your own, for this campaign only.</p>
+      ) : (
+        <ul className="offers">
+          {adversaries.map(a => (
+            <li key={a.slug}>
+              <span>
+                <a className="name" href={href.homebrew(c.id, a.slug)}>
+                  {a.name || 'Unnamed adversary'}
+                </a>
+                <small>
+                  Tier {a.tier} {typeOf(a)}, Difficulty {a.difficulty}
+                  {a.hp !== null && `, ${a.hp} Hit Points`}
+                </small>
+              </span>
+            </li>
+          ))}
+          {environments.map(e => (
+            <li key={e.slug}>
+              <span>
+                <a className="name" href={href.homebrew(c.id, e.slug)}>
+                  {e.name || 'Unnamed environment'}
+                </a>
+                <small>
+                  Tier {e.tier} {e.type} environment, Difficulty {e.difficulty}
+                </small>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
       <div className="hb-new">
-        <Button native>
-          <button type="button" className="camp-empty" onClick={() => go('adversary')}>
+        <Button native size="sm">
+          <button type="button" className="mini" onClick={() => go('adversary')}>
             New adversary
           </button>
         </Button>
-        <Button native>
-          <button type="button" className="camp-empty" onClick={() => go('environment')}>
-            New environment
-          </button>
-        </Button>
-      </div>
-      <div className="hb-adapt">
         <select
           value=""
           aria-label="Adapt an SRD adversary"
           onChange={ev => ev.target.value && go('adversary', ev.target.value)}
         >
-          <option value="">Adapt an SRD adversary…</option>
-          {[1, 2, 3, 4].map(t => (
-            <optgroup key={t} label={`Tier ${t}`}>
-              {ADVERSARIES.filter(a => a.tier === t).map(a => (
-                <option key={a.slug} value={a.slug}>
-                  {a.name} ({a.type})
-                </option>
-              ))}
-            </optgroup>
-          ))}
+          <option value="">From the SRD…</option>
+          <EntryOptions srd={ADVERSARIES} />
         </select>
+        <Button native size="sm">
+          <button type="button" className="mini" onClick={() => go('environment')}>
+            New environment
+          </button>
+        </Button>
         <select
           value=""
           aria-label="Adapt an SRD environment"
           onChange={ev => ev.target.value && go('environment', ev.target.value)}
         >
-          <option value="">Adapt an SRD environment…</option>
-          {[1, 2, 3, 4].map(t => (
-            <optgroup key={t} label={`Tier ${t}`}>
-              {ENVIRONMENTS.filter(e => e.tier === t).map(e => (
-                <option key={e.slug} value={e.slug}>
-                  {e.name} ({e.type})
-                </option>
-              ))}
-            </optgroup>
-          ))}
+          <option value="">From the SRD…</option>
+          <EntryOptions srd={ENVIRONMENTS} />
         </select>
       </div>
-      <p className="hb-private">
-        Only you see your homebrew. It is kept with this campaign, never published.
-      </p>
-    </div>
+    </Part>
   )
 }
 
-/* ---- The editor ---- */
+/* ---- The page of one ---- */
 
 export default function HomebrewView({
   c,
@@ -146,19 +121,19 @@ export default function HomebrewView({
 }) {
   const adv = c.homebrew.adversaries.find(a => a.slug === slug)
   const env = c.homebrew.environments.find(e => e.slug === slug)
-  const backEncounter = back ? c.encounters.find(e => e.id === back) : undefined
-  const [backHref, backLabel] = backEncounter
-    ? [href.encounter(c.id, backEncounter.id), `Back to ${backEncounter.name || 'the encounter'}`]
-    : [href.campaignTab(c.id, 'table'), 'Back to the campaign']
+  const entry: HomebrewAdversary | HomebrewEnvironment | undefined = adv ?? env
+  // On a phone, what it reads as comes after the form that writes it.
+  const narrow = useMedia(NARROW)
+  const from = back ? c.encounters.find(e => e.id === back) : undefined
+  const way = from
+    ? { href: href.encounter(c.id, from.id), label: from.name || 'The encounter' }
+    : { href: href.campaignTab(c.id, 'table'), label: c.name || 'The campaign' }
 
-  if (!adv && !env)
+  if (!entry)
     return (
-      <div className="camp-missing">
-        <h1>Homebrew not found</h1>
-        <p>
-          It may have been deleted. <a href={backHref}>{backLabel}</a>
-        </p>
-      </div>
+      <Told title="Homebrew not found" back={way}>
+        <p>It may have been deleted.</p>
+      </Told>
     )
 
   const setAdv = (p: Partial<HomebrewAdversary>) =>
@@ -177,60 +152,10 @@ export default function HomebrewView({
         environments: x.homebrew.environments.map(e => (e.slug === slug ? { ...e, ...p } : e))
       }
     }))
-  const entry = (adv ?? env) as HomebrewAdversary | HomebrewEnvironment
+  const set = adv ? setAdv : setEnv
   const used = usedIn(slug, c.encounters)
+  const words = adv ? <AdversaryWords a={adv} /> : env && <EnvironmentWords e={env} />
 
-  return (
-    <div className="camp hb">
-      <header className="camp-bar">
-        <a className="camp-back" href={backHref} aria-label={backLabel}>
-          ‹
-        </a>
-        <div className="camp-bar-name">
-          <input
-            className="camp-name"
-            value={entry.name}
-            placeholder={adv ? 'Name the adversary' : 'Name the environment'}
-            aria-label={adv ? 'Adversary name' : 'Environment name'}
-            onChange={ev => (adv ? setAdv : setEnv)({ name: ev.target.value })}
-          />
-          <span className="camp-pitch-static">
-            Homebrew {adv ? 'adversary' : 'environment'} · {c.name || 'Untitled campaign'}
-          </span>
-        </div>
-        <Delete
-          used={used}
-          onDelete={() => {
-            deleteHomebrew(c.id, slug)
-            navigate(backHref)
-          }}
-        />
-        <a className="btn gold" href={backHref}>
-          Done
-        </a>
-      </header>
-
-      <div className="hb-cols">
-        <section className="hb-form" aria-label="Stat block">
-          {adv && <AdversaryForm a={adv} set={setAdv} />}
-          {env && <EnvironmentForm e={env} set={setEnv} />}
-          <Head aside={entry.features.length || undefined}>Features</Head>
-          <Features list={entry.features} set={features => (adv ? setAdv : setEnv)({ features })} />
-        </section>
-        <section className="hb-preview" aria-label="Preview">
-          <Head>Card</Head>
-          {adv && <AdversaryCard a={adv} partySize={4} />}
-          {env && <EnvironmentCard e={env} />}
-          {used.length > 0 && (
-            <p className="hb-used">In {used.join(', ')}. Changes show there at once.</p>
-          )}
-        </section>
-      </div>
-    </div>
-  )
-}
-
-function Delete({ used, onDelete }: { used: string[]; onDelete: () => void }) {
   const remove = async () => {
     const leaves =
       used.length === 0
@@ -241,102 +166,50 @@ function Delete({ used, onDelete }: { used: string[]; onDelete: () => void }) {
       message: `${leaves}It cannot be undone.`,
       confirmLabel: 'Delete'
     })
-    if (sure) onDelete()
+    if (!sure) return
+    deleteHomebrew(c.id, slug)
+    navigate(way.href)
   }
-  return (
-    <Button native>
-      <button type="button" className="btn" onClick={() => void remove()}>
-        Delete
-      </button>
-    </Button>
-  )
-}
 
-function Features({ list, set }: { list: Feature[]; set: (f: Feature[]) => void }) {
-  const edit = (i: number, p: Partial<Feature>) =>
-    set(list.map((f, j) => (j === i ? { ...f, ...p } : f)))
-  const move = (i: number, by: number) => {
-    const j = i + by
-    if (j < 0 || j >= list.length) return
-    const next = [...list]
-    const [f] = next.splice(i, 1)
-    if (f) next.splice(j, 0, f)
-    set(next)
-  }
   return (
-    <div className="hb-features">
-      {list.map((f, i) => (
-        <div key={i} className="npc hb-feature">
-          <div className="npc-top">
-            <input
-              className="npc-name"
-              value={f.name}
-              placeholder="Feature name"
-              aria-label="Feature name"
-              onChange={ev => edit(i, { name: ev.target.value })}
-            />
-            <select
-              value={f.kind ?? ''}
-              aria-label="Kind"
-              onChange={ev => edit(i, { kind: (ev.target.value || undefined) as Feature['kind'] })}
-            >
-              <option value="">No kind</option>
-              {KINDS.map(k => (
-                <option key={k.key} value={k.key}>
-                  {k.label}
-                </option>
-              ))}
-            </select>
-            <Button native size="sm">
-              <button
-                type="button"
-                className="x"
-                aria-label="Move up"
-                disabled={i === 0}
-                onClick={() => move(i, -1)}
-              >
-                ▴
-              </button>
-            </Button>
-            <Button native size="sm">
-              <button
-                type="button"
-                className="x"
-                aria-label="Move down"
-                disabled={i === list.length - 1}
-                onClick={() => move(i, 1)}
-              >
-                ▾
-              </button>
-            </Button>
-            <Button native size="sm">
-              <button
-                type="button"
-                className="x"
-                aria-label={`Remove ${f.name || 'feature'}`}
-                onClick={() => set(list.filter((_, j) => j !== i))}
-              >
-                ×
-              </button>
-            </Button>
+    <Halves
+      className="camp hb"
+      side={
+        <>
+          <PageName
+            back={way}
+            title={
+              <InPlace
+                label={adv ? 'Adversary name' : 'Environment name'}
+                value={entry.name}
+                placeholder={adv ? 'Name the adversary' : 'Name the environment'}
+                wide={18}
+                onChange={name => set({ name })}
+              />
+            }
+          >
+            <p className="kind">{adv ? adversaryKind(adv) : env && environmentKind(env)}</p>
+            {used.length > 0 && <p>In {used.join(', ')}. Changes show there at once.</p>}
+          </PageName>
+          {adv ? <AdversaryNumbers a={adv} /> : env && <EnvironmentNumbers e={env} />}
+          <div className="side-acts">
+            <a className="btn" href={way.href}>
+              Done
+            </a>
+            <button type="button" className="lnk" onClick={() => void remove()}>
+              Delete
+            </button>
           </div>
-          <textarea
-            value={f.text}
-            placeholder="What it does. **Bold** and *italic* work, as on the SRD’s cards."
-            aria-label="Feature text"
-            onChange={ev => edit(i, { text: ev.target.value })}
-          />
-        </div>
-      ))}
-      <Button native>
-        <button
-          type="button"
-          className="camp-empty"
-          onClick={() => set([...list, { name: '', kind: 'action', text: '' }])}
-        >
-          Add a feature
-        </button>
-      </Button>
-    </div>
+          {!narrow && words}
+        </>
+      }
+    >
+      <div className="pane-body">
+        {adv && <AdversaryForm a={adv} set={setAdv} />}
+        {env && <EnvironmentForm e={env} set={setEnv} />}
+        <FeaturesForm list={entry.features} set={features => set({ features })} />
+        {narrow && <Part name="As it reads">{words}</Part>}
+      </div>
+    </Halves>
   )
 }

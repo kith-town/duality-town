@@ -4,19 +4,25 @@ import { Note } from './Note'
 export function Seal({
   level,
   was,
-  tier
+  tier,
+  name = 'Level',
+  lines = []
 }: {
   level: number
   /** Levelling up: the level it goes up from, on the dark side of the mark. */
   was?: number
   tier: number
+  /** Whose level it is, where that is not a character's own. */
+  name?: string
+  /** The sum behind it. */
+  lines?: string[]
 }) {
   const size = (n: number) => (n > 9 ? 'seal-n long' : 'seal-n')
   const foot = (n: number) => (n > 9 ? 38.5 : 41)
-  const name = was ? `Level ${was} to ${level}` : `Level ${level}`
+  const said = was ? `${name} ${was} to ${level}` : `${name} ${level}`
   return (
     <div className="seal">
-      <Note label={`${name}, tier ${tier}`} title={name} text={`Tier ${tier}.`}>
+      <Note label={`${said}, tier ${tier}`} title={said} text={`Tier ${tier}.`} lines={lines}>
         <svg viewBox="0 0 64 64" aria-hidden="true">
           <polygon
             className="seal-all"

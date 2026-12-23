@@ -1,59 +1,88 @@
 /*
- * An encounter's stat blocks on paper (Run view, "Print stat blocks"): every
- * adversary's full card with its HP and Stress boxes, two to a row, then the
- * environment. Fear, the party and the screen's controls stay off the paper.
+ * An encounter's stat blocks on paper (RunView.tsx, "Print stat blocks"): its name, every
+ * adversary's full card with its Hit Point and Stress boxes, two to a row, then the environment.
+ * What is counted or pressed on the screen, the party and the GM's notes stay off the paper.
  */
 @media print {
   html body {
     background: #fff;
   }
-  .run .camp-bar :is(.camp-back, .run-fear, .bubble, .btn),
-  .run .run-acts,
-  .run .run-party,
-  .run .pcard-fold,
-  .run .rolls,
-  .run .run-countdowns,
-  .run .run-tools,
-  .run .run-ended,
-  .run .undo-toast,
-  .run .run-line,
-  .run .run-rolled,
-  .run .run-keep :is(.mini, .run-tokens),
-  .run .run-note:placeholder-shown,
-  .run .run-notes-cell {
+  .run {
+    zoom: 0.77;
+  }
+  body:has(.run) .save-notice,
+  .run
+    :is(
+      .crumbs,
+      .guard,
+      [slot='side'],
+      .sheet-bar,
+      .notice,
+      .run-tools,
+      .ticks,
+      .run-attack,
+      .run-rolled,
+      .run-tokens,
+      .run-kept:not(:has(.run-note:not(:placeholder-shown))),
+      .opens,
+      .acts
+    ),
+  .run .run-scene > :not(:has(.rcard)) {
     display: none !important;
   }
-  .run .camp-bar {
+  .run st-live::part(bar),
+  .run st-live::part(side),
+  .run st-live::part(main),
+  .run st-live::part(bottom) {
+    padding: 0;
     background: none;
-    color: #000;
-    print-color-adjust: exact;
   }
-  .run .camp-bar :is(.camp-name, .camp-pitch-static) {
-    color: #000;
+  /* Blocks all the way down, so a page can end between any two lines. */
+  .run :is(.half-dark, .rcard, .rcard-body, .features) {
+    display: block;
+  }
+  .run :is(.rcard, .rcard-body, .features) > * + * {
+    margin-top: 0.4rem;
+  }
+  .run [slot='bar'] {
+    margin-bottom: 0.8rem;
   }
   /* Columns, not a grid: a long stat block does not leave a hole beside it. */
   .run .run-grid {
     display: block;
+    height: auto;
     columns: 2;
-    column-gap: 0.5rem;
+    column-gap: 0.8rem;
   }
   .run .run-card {
-    margin-bottom: 0.5rem;
+    position: static;
+    width: auto;
+    margin-bottom: 0.8rem;
     break-inside: avoid;
     print-color-adjust: exact;
   }
-  .run .run-card.down {
-    opacity: 1;
+  .run .run-card.down,
+  .run .run-card.down h3 {
+    color: inherit;
+    text-decoration: none;
   }
-  .run .run-card .pcard {
-    box-shadow: none;
+  .run .run-card .mark {
+    width: 17px;
+    height: 17px;
   }
-  .run .run-env {
-    margin-top: 0.75rem;
-    min-height: auto;
-    overflow: visible;
+  .run .run-note {
+    padding: 0;
+    background: none;
   }
-  .run .run-env .pcard {
-    break-inside: avoid;
+  .run .run-scene {
+    display: block;
+    margin-block: 1rem;
+  }
+  .run .run-scene .rcard {
+    margin-top: 0.4rem;
+  }
+  .run .run-scene .rcard-body {
+    columns: 2;
+    column-gap: 1.2rem;
   }
 }

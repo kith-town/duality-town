@@ -1,0 +1,305 @@
+/* What floats over a page of the Builder or a campaign: the stop sign at its lower left, Undo and
+   Roll at its lower right, and what is said there for a moment. It all hangs from one strip of no
+   height before the footer (lib/Afloat.tsx), which keeps to the window's foot and comes to rest over
+   the footer. The pause the stop sign puts up, at the page's top, is here too (table/stop.tsx). */
+
+:root {
+  /* What stands at the window's foot under all of it. */
+  --foot-lift: 0px;
+  --foot: calc(max(1rem, env(safe-area-inset-bottom)) + var(--foot-lift));
+}
+/* The run screen's tabs, once its parts are a tab each (and up to where a scrollbar may be all that
+   makes it so). */
+@media (max-width: 65rem) {
+  :root:has(.run) {
+    --foot-lift: 2.75rem;
+  }
+}
+.afloat {
+  position: sticky;
+  bottom: 0;
+  z-index: 21;
+  height: 0;
+}
+.afloat > * {
+  position: absolute;
+  bottom: var(--foot);
+}
+@media print {
+  .afloat {
+    display: none;
+  }
+}
+
+/* ---- Undo and Roll, on every page of a sheet you play ------------------------------------------ */
+
+/* The last of the page scrolls clear of them. */
+:root:has(.fabs) {
+  --pane-foot: calc(var(--foot) + 4rem);
+}
+.fabs {
+  right: max(1rem, env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.fabs .btn {
+  min-height: 3.25rem;
+  padding: 0 1.2rem;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.28);
+  font-size: 1.05rem;
+}
+/* It floats over the sheet in the sheet's own colour, so a hairline says where it ends. */
+.fabs .fab-undo {
+  background: var(--paper-raised);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 4px 14px rgb(0 0 0 / 0.28);
+  color: var(--plum);
+}
+.fabs .fab-undo:disabled {
+  color: var(--ink-muted);
+  opacity: 1;
+}
+/* While the damage question is open, nothing floats over its answers; while the dice tray
+   is, its own Roll is the one to press. The Undo message still carries an Undo. */
+:root:has(.damage-ask) .fabs,
+:root:has(.dice) .fabs {
+  display: none;
+}
+
+/* ---- What is said for a moment, with a way back or on ------------------------------------------- */
+
+.undo-toast,
+.start-said,
+.suggest-note a {
+  border-radius: 10px;
+  background: var(--shade);
+  box-shadow: 0 12px 32px -8px rgb(20 10 40 / 0.6);
+  color: var(--on-band);
+  font-size: 0.88rem;
+}
+:root[data-theme='dark'] :is(.undo-toast, .start-said, .suggest-note a) {
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.12),
+    0 12px 32px -8px rgb(0 0 0 / 0.8);
+}
+.start-said,
+.suggest-note {
+  right: 1rem;
+}
+.start-said {
+  max-width: min(24rem, calc(100vw - 2rem));
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  pointer-events: none;
+}
+.start-said:empty {
+  display: none;
+}
+.suggest-note a {
+  display: block;
+  padding: 0.6rem 0.9rem;
+}
+/* Over Undo and Roll, but for while the tray or a question has that corner. */
+.afloat:has(.fabs) > .suggest-note {
+  bottom: calc(var(--foot) + 4rem);
+}
+:root:is(:has(.dice), :has(.damage-ask)) .suggest-note {
+  display: none;
+}
+.undo-toast {
+  left: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: min(20rem, calc(100vw - 1rem));
+  max-width: max(20rem, min(34rem, calc(100vw - 25rem)));
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+}
+.undo-toast:not(.empty) {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: undo-toast-in 200ms ease-out both;
+  }
+}
+.undo-toast.empty,
+/* The dice tray's result has an Undo of its own beside what the roll marked. */
+:root:has(.dice-undo) .undo-toast {
+  display: none;
+}
+.undo-toast-text {
+  flex: 1;
+  min-width: 0;
+}
+/* A message stands outside the halves, whose buttons these are not. */
+:is(.undo-toast, .stop-said) .mini {
+  flex: none;
+  padding: 0.3rem 0.9rem;
+  border: 0;
+  border-radius: 8px;
+  font-size: 0.84rem;
+}
+.undo-toast .mini {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+.undo-toast-x {
+  flex: none;
+  border: 0;
+  background: none;
+  color: var(--plum-tint);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+@keyframes undo-toast-in {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+
+/* ---- The stop sign, and what makes way for it ---------------------------------------------------- */
+
+:root:has(st-stop-sign) {
+  --stop-room: calc(var(--foot) + 4.25rem);
+  --stop-side: calc(max(1rem, env(safe-area-inset-left)) + 4.25rem);
+  /* What the keyboard reaches scrolls clear of the button. */
+  scroll-padding-bottom: var(--stop-room);
+}
+:root:has(st-stop-sign) .undo-toast {
+  left: var(--stop-side);
+  min-width: min(16rem, calc(100vw - 1rem));
+  max-width: max(16rem, min(34rem, calc(100vw - 29.25rem)));
+}
+:root:has(st-stop-sign) .start-said {
+  max-width: min(24rem, calc(100vw - var(--stop-side) - 1.5rem));
+}
+/* It stands over the last of the dark half, but for windows wide enough to have it in the margin. */
+@media screen and (min-width: 60.01rem) and (max-width: 84rem) {
+  :root:has(st-stop-sign) .half-dark > .stay {
+    padding-bottom: var(--stop-room);
+  }
+}
+/* The parts of the run screen end over its tabs, so what they need is the sign's own height. */
+@media screen and (max-width: 84rem) {
+  :root:has(st-stop-sign) .run st-live::part(side) {
+    padding-bottom: 5.25rem;
+  }
+}
+@media screen and (max-width: 65rem) {
+  :root:has(st-stop-sign) .run st-live::part(main),
+  :root:has(st-stop-sign) .run st-live::part(bottom) {
+    padding-bottom: 5.25rem;
+  }
+}
+/* One half over the other, with buttons along the foot: the sign stands over them, what the page
+   still needs is said beside it, and a message lies over both. */
+@media screen and (max-width: 60rem) {
+  :root:has(st-stop-sign) {
+    --pane-foot: var(--stop-room);
+
+    & .wz-nav > .wz-left {
+      max-width: calc(100% - var(--stop-side));
+    }
+    & .half-light > .wz-toast {
+      bottom: var(--stop-room);
+    }
+    & .half-light > .light-in {
+      padding-bottom: var(--stop-room);
+    }
+  }
+}
+
+/* ---- Narrow windows ------------------------------------------------------------------------------- */
+
+@media (max-width: 46rem) {
+  /* They take less of the sheet, and Undo shows only when there is something to take back. */
+  .fabs .btn {
+    min-height: 2.9rem;
+    padding: 0 0.95rem;
+  }
+  .fabs .fab-undo:disabled,
+  /* The Undo message, which carries its own Undo, stands in for the button beside Roll. */
+  :root:has(.undo-toast:not(.empty)) .fab-undo {
+    display: none;
+  }
+  .undo-toast {
+    right: 0.5rem;
+    left: 0.5rem;
+    max-width: none;
+  }
+  .afloat:has(.fabs) > .undo-toast {
+    right: calc(var(--fab-roll, 7.5rem) + 1.5rem);
+    min-width: 0;
+    min-height: 3.25rem;
+  }
+  /* Over Roll and the stop sign, which leave no room between them. What the GM suggested is said
+     there too, and waits. */
+  :root:has(st-stop-sign) .afloat > .undo-toast {
+    right: 0.5rem;
+    bottom: var(--stop-room);
+    left: 0.5rem;
+    max-width: none;
+  }
+  .afloat:has(.fabs):has(.undo-toast:not(.empty)) > .suggest-note {
+    display: none;
+  }
+  /* The open tray reaches the window's foot, over the footer too, and so does the strip: the stop
+     sign, and a message beside it, lie under what the tray holds. */
+  :root:has(.dice) .afloat {
+    position: fixed;
+    right: 0;
+    left: 0;
+  }
+  :root:has(.dice) .afloat > .undo-toast {
+    right: 0.5rem;
+    bottom: var(--foot);
+  }
+  :root:has(.dice):has(st-stop-sign) .afloat > .undo-toast {
+    left: var(--stop-side);
+  }
+  :root:has(st-stop-sign) .dice,
+  :root:has(.undo-toast:not(.empty)):not(:has(.dice-undo)) .dice {
+    max-height: 80dvh;
+    padding-bottom: var(--stop-room, 4.25rem);
+  }
+}
+
+/* ---- The pause ------------------------------------------------------------------------------------- */
+
+/* A strip the width of the window in the stop sign's red, over whichever page of the campaign is
+   open, and still in sight as that page scrolls. */
+.stop-notice {
+  --st-brand: #fff;
+  --st-on-brand: #8f0d20;
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  font-size: 0.9rem;
+}
+.stop-notice::part(notice),
+.stop-said {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.4rem;
+  padding: 0.7rem max(var(--st-gutter), (100% - var(--st-frame)) / 2);
+  border: 0;
+  border-radius: 0;
+  background: #c8102e;
+  color: #fff;
+}
+.stop-notice p {
+  margin: 0;
+}
+.stop-said .mini {
+  background: var(--st-brand);
+  color: var(--st-on-brand);
+}
+@media print {
+  .stop-notice {
+    display: none !important;
+  }
+}

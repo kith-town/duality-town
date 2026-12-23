@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { SESSION_UNKNOWN, sessionState, signIn, subscribeSession } from '../lib/auth/session'
 import { usePageTitle } from '../lib/pageTitle'
 import { type Invited, joinTable, Refused, readInvite } from '../table/tables'
+import { Told } from './parts'
 import { href } from './store'
 
 /**
@@ -63,14 +64,16 @@ export function JoinView({ invite }: { invite: string }) {
   const name = asked && (asked.name.trim() || 'Untitled campaign')
   usePageTitle(name ? `Join ${name}` : undefined)
   return (
-    <div className="camp-missing">
-      <h1>{name ? `Join ${name}` : 'Join a campaign'}</h1>
+    <Told
+      title={name ? `Join ${name}` : 'Join a campaign'}
+      back={{ href: href.list, label: 'All campaigns' }}
+    >
       {session.status === 'loading' && session.failed ? (
         <p role="status">{SESSION_UNKNOWN}</p>
       ) : error && !(error instanceof Refused) ? (
         <>
           <p role="alert">The invite could not be read. Check your connection.</p>
-          <Button native variant="primary">
+          <Button native>
             <button type="button" className="btn" onClick={() => setTries(tries + 1)}>
               Try again
             </button>
@@ -78,18 +81,17 @@ export function JoinView({ invite }: { invite: string }) {
         </>
       ) : error ? (
         <p>
-          {error.message}.{error.status === 404 && ' Ask your GM for a new link.'}{' '}
-          <a href={href.list}>All campaigns</a>
+          {error.message}.{error.status === 404 && ' Ask your GM for a new link.'}
         </p>
       ) : !asked || joining || back ? (
-        <p className="muted">{asked ? 'Joining…' : 'Reading the invite…'}</p>
+        <p className="says">{asked ? 'Joining…' : 'Reading the invite…'}</p>
       ) : (
         <>
           <p>
             {asked.gmName || 'Your GM'} invited you to play. Join, then bring a character from the
             Build section.
           </p>
-          <Button native variant="primary">
+          <Button native>
             {session.status === 'signedIn' ? (
               <button type="button" className="btn" onClick={() => void join()}>
                 Join campaign
@@ -102,6 +104,6 @@ export function JoinView({ invite }: { invite: string }) {
           </Button>
         </>
       )}
-    </div>
+    </Told>
   )
 }

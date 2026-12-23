@@ -11,7 +11,6 @@ export type Pc = {
   member: PartyMember
   name: string
   level: number
-  line: string
   character?: Character
   evasion?: number
   hp?: { value: number; max: number }
@@ -37,13 +36,12 @@ export function resolve(
     : m.characterId
       ? characters.find(x => x.id === m.characterId)
       : undefined
-  if (!c) return { member: m, name: m.name || 'Unnamed', level: m.level, line: `Level ${m.level}` }
+  if (!c) return { member: m, name: m.name || 'Unnamed', level: m.level }
   const d = derive(c)
   return {
     member: m,
     name: c.name || m.name || 'Unnamed',
     level: d.level,
-    line: [`Level ${d.level}`, d.cls?.name, d.subclass?.name].filter(Boolean).join(' · '),
     character: c,
     evasion: d.evasion?.value,
     hp: d.hp ? { value: c.play.hp, max: d.hp.value } : undefined,

@@ -1,5 +1,6 @@
 import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useRef, useState } from 'react'
+import { Afloat } from '../lib/Afloat'
 
 /** How long a toast stays when nobody is pointing at it or tabbed into it. */
 export const TOAST_MS = 6000
@@ -35,31 +36,33 @@ export function UndoToast({
   useEffect(() => setHeld(false), [toast?.n])
 
   return (
-    <div
-      className={toast ? 'undo-toast' : 'undo-toast empty'}
-      role="status"
-      onPointerEnter={() => setHeld(true)}
-      onPointerLeave={() => setHeld(false)}
-      onFocus={() => setHeld(true)}
-      onBlur={() => setHeld(false)}
-    >
-      {toast && (
-        <>
-          <span className="undo-toast-text" key={toast.n}>
-            {toast.text}
-          </span>
-          <Button native size="sm">
-            <button type="button" className="mini" onClick={onUndo}>
-              Undo
-            </button>
-          </Button>
-          <Button native>
-            <button type="button" className="undo-toast-x" aria-label="Dismiss" onClick={onClose}>
-              ×
-            </button>
-          </Button>
-        </>
-      )}
-    </div>
+    <Afloat>
+      <div
+        className={toast ? 'undo-toast' : 'undo-toast empty'}
+        role="status"
+        onPointerEnter={() => setHeld(true)}
+        onPointerLeave={() => setHeld(false)}
+        onFocus={() => setHeld(true)}
+        onBlur={() => setHeld(false)}
+      >
+        {toast && (
+          <>
+            <span className="undo-toast-text" key={toast.n}>
+              {toast.text}
+            </span>
+            <Button native size="sm">
+              <button type="button" className="mini" onClick={onUndo}>
+                Undo
+              </button>
+            </Button>
+            <Button native>
+              <button type="button" className="undo-toast-x" aria-label="Dismiss" onClick={onClose}>
+                ×
+              </button>
+            </Button>
+          </>
+        )}
+      </div>
+    </Afloat>
   )
 }

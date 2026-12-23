@@ -125,7 +125,7 @@ export const HOW_TO: HowTo = {
         },
         {
           title: 'Copy the invite link.',
-          text: 'It’s under Players on the campaign’s page. Send it to them. Each player needs a free account to join, and brings a character.'
+          text: 'It’s under Party, on every tab of the campaign’s page. Send it to them. Each player needs a free account to join, and brings a character.'
         },
         {
           title: 'Pick any optional rules.',

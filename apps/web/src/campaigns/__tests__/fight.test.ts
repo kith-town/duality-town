@@ -5,8 +5,9 @@ import { ADVERSARIES, type Adversary, findAdversary } from '../data'
 import { tick, untick } from '../encounter'
 import {
   attackDamage,
-  hitLine,
+  hitBands,
   isDown,
+  minionLine,
   playable,
   rollAttackDamage,
   rollModifier,
@@ -136,9 +137,15 @@ test('a tick can be put back, with the trigger it set off', () => {
   expect(untick(tick(loop))).toEqual(loop)
 })
 
-test('a hit is written as the Hit Points it marks', () => {
-  expect(hitLine(find('cave-ogre'))).toEqual(['any 1 HP', '8+ 2 HP', '15+ 3 HP'])
-  expect(hitLine(find('giant-rat'))).toEqual(['Any damage defeats one', 'each 3 defeats another'])
-  const open = { ...find('cave-ogre'), thresholds: { major: 8, severe: null } }
-  expect(hitLine(open)).toEqual(['any 1 HP', '8+ 2 HP'])
+test('a hit marks more Hit Points at each threshold, and defeats Minions one by one', () => {
+  const ogre = find('cave-ogre')
+  const bands = [
+    { from: null, hp: 1 },
+    { from: 8, hp: 2 },
+    { from: 15, hp: 3 }
+  ]
+  expect(hitBands(ogre)).toEqual(bands)
+  const open = { ...ogre, thresholds: { major: 8, severe: null } }
+  expect(hitBands(open)).toEqual(bands.slice(0, 2))
+  expect(minionLine(find('giant-rat'))).toBe('Any damage defeats one, each 3 defeats another.')
 })

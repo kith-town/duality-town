@@ -2,9 +2,10 @@
  * The Story page: the writing, and the picture, read and written in place. The notes and
  * the long-term projects sit beside them where there is room.
  */
-import { type ReactNode, useState } from 'react'
+import { useState } from 'react'
 import { Artwork } from './Artwork'
 import type { Character, Derived } from './character'
+import { Part } from './Part'
 import { Projects } from './ProjectsCard'
 import type { PlayFn } from './Sheet'
 import { Answers } from './SheetCards'
@@ -12,19 +13,6 @@ import { updateCharacter } from './store'
 import type { Printing } from './usePrinting'
 
 type Told = 'description' | 'background' | 'connections'
-
-/** A part of the story under its own heading, with what changes it at the end of the line. */
-function Part({ name, act, children }: { name: string; act?: ReactNode; children: ReactNode }) {
-  return (
-    <section className="tale" aria-label={name}>
-      <div className="part-head">
-        <h2>{name}</h2>
-        {act}
-      </div>
-      {children}
-    </section>
-  )
-}
 
 export function StoryPane({
   c,

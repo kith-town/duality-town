@@ -1,5 +1,5 @@
-/* What the Builder and the campaigns' pages share: the marks, the small buttons, the campaigns'
-   cards of rules, and what floats over a sheet. The sheet's own look is in sheet.css. */
+/* What the Builder and the campaigns' pages share under the sheet's look (sheet.css): the marks,
+   the small buttons, and the forms and lists a sheet and a campaign both have. */
 
 .sheet {
   font-size: 0.9rem;
@@ -24,8 +24,7 @@
 .mark.on {
   fill: var(--plum);
 }
-.mark-hope.on,
-.mark-coin.on {
+.mark-hope.on {
   fill: var(--gold);
 }
 .track {
@@ -57,32 +56,11 @@ span.track[role='img'] {
   }
 }
 
-.stat-label {
-  font-size: 0.69rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-  white-space: nowrap;
-}
-.stat-label b {
-  color: var(--plum);
-  margin-left: 0.25rem;
-  letter-spacing: 0;
-  font-variant-numeric: tabular-nums;
-}
-
 /* The site's main button, `.btn`, is global.css's: every page draws it. */
 .mini {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 26px;
-  padding: 0 0.6rem;
-  border: 1.5px solid var(--frame);
-  border-radius: 6px;
-  background: var(--paper-raised);
-  color: var(--plum);
   font-family: inherit;
   font-size: 0.75rem;
   font-weight: 700;
@@ -93,43 +71,10 @@ span.track[role='img'] {
 .mini:hover {
   background: var(--tint);
 }
-/* Three ranks in a row of tools: the one to press first, the others, and the seldom used. */
-.mini.main {
-  background: var(--teal);
-  border-color: var(--teal);
-  color: var(--on-band);
-}
-.mini.main:hover {
-  filter: brightness(0.92);
-}
-.mini.quiet {
-  border-color: transparent;
-  background: none;
-  color: var(--ink-muted);
-  font-weight: 600;
-}
-.mini.quiet:hover {
-  color: var(--ink);
-  text-decoration: underline;
-}
 .mini.danger {
   background: #a3261f;
   border-color: #a3261f;
   color: #fff;
-}
-@media (pointer: coarse) {
-  .mini {
-    min-height: 36px;
-  }
-}
-
-/* ---- Roster ---- */
-.camp-start-buttons .backup-tools::part(tools) {
-  display: contents;
-}
-.camp-start-buttons .backup-tools::part(status) {
-  flex-basis: 100%;
-  font-size: 0.875rem;
 }
 
 .back {
@@ -147,99 +92,14 @@ span.track[role='img'] {
   color: var(--gold);
 }
 
-/* Features: a bold name running into its text */
-.feat {
-  margin: 0.3rem 0;
-}
-.feat > .md,
-.feat > .md > p:first-child {
-  display: inline;
-}
-.feat .md ul {
-  margin: 0.2rem 0;
-  padding-left: 1.1rem;
-}
-.feat .md p {
-  margin: 0.3rem 0 0;
-}
-.feat b:first-child {
-  color: var(--plum);
-}
-.disabled {
-  opacity: 0.45;
-  pointer-events: none;
-}
-
-/* ---- Sheet ---- */
-.mini:disabled,
-.facet:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-.btn.wide {
-  width: 100%;
-}
-.notice {
-  margin: 0.5rem 0 0;
-  padding: 0.3rem 0.75rem;
-  border-radius: 6px;
-  background: var(--gold);
-  color: var(--on-gold);
-  font-size: 0.82rem;
-  font-weight: 600;
-}
-.notice a {
-  color: var(--on-gold);
-}
-.notice.inline {
-  margin: 0 0 0.6rem;
-}
 .hint {
   margin: 0.25rem 0 0;
   font-size: 0.74rem;
   color: var(--ink-muted);
 }
-.pcard-use {
-  flex: none;
-}
-.conditions {
-  display: flex;
-  gap: 0.25rem;
-}
 .sheet .facet {
   min-height: 26px;
   font-size: 0.76rem;
-}
-.mini.use {
-  min-height: 22px;
-  margin-left: 0.3rem;
-  vertical-align: baseline;
-}
-.pane-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0 0.6rem;
-  margin: 0;
-  padding: 3px 0.75rem;
-  border-radius: 8px;
-  background: var(--band);
-  color: var(--on-band);
-  font-family: var(--font-body);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-.pane-head .stat-label,
-.pane-head .stat-label b {
-  color: var(--plum-tint);
-}
-* + .pane-head {
-  margin-top: 0.3rem;
-}
-.ecard-feats > :last-child {
-  margin-bottom: 0;
 }
 
 .undo-ask {
@@ -250,341 +110,8 @@ span.track[role='img'] {
   font-size: 0.78rem;
   font-weight: 600;
 }
-.mini[aria-pressed='true'] {
-  background: var(--band);
-  color: var(--gold);
-}
-.pane-head a.stat-label {
-  text-decoration: underline;
-}
-.feat-from {
-  margin-right: 0.35rem;
-  padding: 0 0.35rem;
-  border-radius: 4px;
-  background: var(--paper-sunk);
-  font-size: 0.69rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
-/* The one card frame. The colour band is the header and holds the card's whole
-   identity; the colour is a domain's, or the kind's own. */
-.sheet,
-.pp-page {
-  --kind-weapon: #4b4a5e;
-  --kind-armor: var(--teal);
-  --kind-heritage: #77609e;
-  --kind-experience: #7d5a3a;
-  --kind-hope: #a07a1f;
-}
-.pcard {
-  --head: color-mix(in srgb, var(--c) 55%, var(--shade));
-  --head2: color-mix(in srgb, var(--c2) 55%, var(--shade));
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  border: 2px solid var(--head);
-  border-radius: 12px;
-  background: var(--paper-raised);
-  font-size: 0.82rem;
-  line-height: 1.4;
-  box-shadow: 0 6px 14px -10px rgb(36 26 51 / 0.45);
-}
-.pcard-head {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 2.3rem;
-  padding: 0.2rem 0.5rem;
-  border-radius: 9px 9px 0 0;
-  /* One flat colour; a card of two colours shows the second as half of a rule
-     along the foot of the head, as the class strip does, never as a fade. */
-  background:
-    linear-gradient(90deg, transparent 50%, var(--head2) 50%) bottom / 100% 3px no-repeat,
-    var(--head);
-  color: #fff;
-}
-/* A header on two lines: name and what it is, then how it hits, its damage and Roll. */
-.pcard.two-line .pcard-head {
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
-  grid-template-areas:
-    'banner glyph title title fold'
-    'banner glyph how badge act';
-  gap: 0.2rem 0.5rem;
-  padding-block: 0.3rem;
-}
-.two-line .pcard-banner {
-  grid-area: banner;
-  margin-block: -0.3rem;
-}
-.two-line .pcard-glyph {
-  grid-area: glyph;
-}
-.two-line .pcard-title {
-  grid-area: title;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 0.55rem;
-}
-.two-line .pcard-badge {
-  grid-area: badge;
-}
-.two-line .pcard-fold {
-  grid-area: fold;
-  justify-self: end;
-}
-.pcard-what {
-  font-size: 0.78rem;
-  font-weight: 600;
-}
-.pcard-how {
-  grid-area: how;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 0.7rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  line-height: 1.25;
-}
-/* Shortform: the header alone. */
-.pcard.shut .pcard-head {
-  border-radius: 9px;
-}
-/* An adversary or environment: its type's colour is in the tier badge and the type's
-   name, so a list of them is read by those and not as a wall of coloured heads. */
-.pcard.typed {
-  border: 1px solid var(--line);
-  box-shadow: none;
-}
-.pcard.typed .pcard-head {
-  min-height: 2.9rem;
-  background: none;
-  color: var(--ink);
-}
-.pcard.typed .pcard-title h3 {
-  color: var(--plum);
-}
-.pcard.typed .pcard-banner {
-  border-radius: 11px 0 0 0;
-  background: color-mix(in srgb, var(--c) var(--fill-tone), var(--shade));
-  color: var(--on-band);
-}
-.pcard.typed.shut .pcard-banner {
-  border-radius: 11px 0 0 11px;
-}
-.pcard.typed .pcard-type {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 0.5rem;
-  color: var(--ink-muted);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
-}
-.pcard.typed .pcard-type b {
-  color: color-mix(in srgb, var(--c) var(--tone), var(--tone-to));
-}
-.pcard.typed .pcard-badge {
-  padding: 0;
-  background: none;
-  color: var(--ink);
-}
-.pcard.typed .pcard-fold {
-  background: var(--paper-sunk);
-  color: var(--ink);
-}
-.pcard.typed .pcard-head :focus-visible {
-  outline-color: var(--link);
-}
-.pcard-glyph {
-  flex: none;
-  width: 1.25rem;
-  height: 1.25rem;
-  fill: #fff;
-  stroke: #fff;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.pcard-src {
-  display: block;
-  margin-top: 0.15rem;
-  text-align: right;
-  font-size: 0.66rem;
-  color: var(--ink-muted);
-}
-.pcard-banner {
-  flex: none;
-  display: grid;
-  justify-items: center;
-  align-self: stretch;
-  align-content: center;
-  min-width: 1.9rem;
-  margin: -0.2rem 0 -0.2rem -0.5rem;
-  padding: 0 0.3rem;
-  border-radius: 9px 0 0 0;
-  background: rgb(0 0 0 / 0.28);
-  font-family: var(--font-heading);
-  font-size: 1.2rem;
-  line-height: 1;
-}
-.pcard-banner small {
-  font-family: var(--font-body);
-  font-size: 0.55rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  opacity: 0.85;
-}
-.pcard .pcard-icon {
-  flex: none;
-  width: 1.5rem;
-  height: 1.5rem;
-  background: #fff;
-}
-.pcard .pcard-icon + .pcard-icon {
-  margin-left: -0.25rem;
-}
-.pcard-title {
-  flex: 1;
-  min-width: 0;
-}
-.pcard-title h3 {
-  margin: 0;
-  color: #fff;
-  font-size: 1rem;
-  line-height: 1.1;
-}
-.pcard-title a {
-  color: inherit;
-  text-decoration: none;
-}
-.pcard-title a:hover {
-  text-decoration: underline;
-}
-.pcard-type {
-  margin: 0.1rem 0 0;
-  font-size: 0.69rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  line-height: 1.15;
-  text-transform: uppercase;
-}
-.pcard-badge small {
-  font-family: var(--font-body);
-  font-size: 0.66rem;
-  font-weight: 700;
-}
-.pcard-foot .src {
-  margin: 0;
-  text-align: start;
-  flex: 1 1 8rem;
-  min-width: 0;
-  font-size: 0.62rem;
-  line-height: 1.3;
-}
-.pcard-badge {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.15rem;
-  padding: 0.1rem 0.5rem;
-  border-radius: var(--sq);
-  background: var(--paper-raised);
-  color: var(--plum);
-  font-family: var(--font-heading);
-  font-size: 0.95rem;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-.pcard-badge .mark {
-  width: 14px;
-  height: 14px;
-}
-.pcard-fold {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 26px;
-  height: 26px;
-  border: 0;
-  border-radius: 6px;
-  background: rgb(0 0 0 / 0.22);
-  color: #fff;
-  cursor: pointer;
-}
-.pcard-head :focus-visible {
-  outline-color: #fff;
-}
-.pcard-body {
-  padding: 0.45rem 0.65rem 0.4rem;
-}
-.pcard-body > :last-child,
-.pcard-body .md > :last-child {
-  margin-bottom: 0;
-}
-.pcard-body .md p {
-  margin: 0 0 0.4rem;
-}
-.pcard-body .md ul {
-  margin: 0.2rem 0;
-  padding-left: 1.1rem;
-}
-.pcard-foot {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.3rem;
-  padding: 0.2rem 0.55rem 0.25rem;
-  border-top: 1px solid var(--rule);
-}
-.pcard.shut .pcard-foot {
-  border-top: 0;
-}
-.pcard-foot .src {
-  margin-right: auto;
-  font-size: 0.68rem;
-  color: var(--ink-muted);
-}
-.pcard.on {
-  box-shadow: 0 0 0 3px var(--gold);
-}
-@media (pointer: coarse) {
-  .pcard-fold {
-    width: 36px;
-    height: 36px;
-  }
-}
 
-/* A tip: set into the card it belongs to, shut until asked for. */
-.tip {
-  margin: 0.35rem 0 0;
-  border-radius: 8px;
-  background: var(--paper-sunk);
-  box-shadow: inset 0 1px 3px rgb(36 26 51 / 0.18);
-  font-size: 0.8rem;
-}
-.tip summary {
-  padding: 0.2rem 0.6rem;
-  font-size: 0.69rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-  cursor: pointer;
-}
-.tip > .md {
-  padding: 0 0.6rem 0.4rem;
-}
-.tip > .md > :last-child {
-  margin-bottom: 0;
-}
-
-/* A transformation's own counter in its card's footer: Feed tokens, Reanimated's loadout limit. */
+/* A transformation's own counter: Feed tokens, Reanimated's loadout limit. */
 .feed {
   display: flex;
   align-items: center;
@@ -629,11 +156,6 @@ span.track[role='img'] {
   color: var(--ink);
   font: inherit;
 }
-.tip > .answers,
-.tip > a {
-  display: block;
-  padding: 0 0.6rem 0.4rem;
-}
 
 .x {
   border: 0;
@@ -649,10 +171,6 @@ span.track[role='img'] {
 }
 /* A custom item is its own edit button: tap the name to change it. */
 .inv-item {
-  display: grid;
-  flex: 1;
-  min-width: 0;
-  padding: 0.1rem 0;
   border: 0;
   background: none;
   color: inherit;
@@ -674,20 +192,12 @@ span.track[role='img'] {
 .inv-note {
   overflow-wrap: anywhere;
 }
-.inv-note {
-  color: var(--ink-muted);
-  font-size: 0.78em;
-  line-height: 1.25;
-}
 .inv-add {
   display: grid;
-  gap: 0.3rem;
-  margin-top: 0.4rem;
 }
 .inv-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3rem;
   align-items: center;
 }
 .inv-row > .inv-in {
@@ -727,28 +237,8 @@ span.track[role='img'] {
   margin: 0;
 }
 .inv-count button {
-  width: 26px;
-  height: 26px;
-  border: 1.5px solid var(--plum-tint);
-  border-radius: var(--sq, 5px);
-  background: var(--paper-raised);
-  color: var(--plum);
   font-weight: 700;
   line-height: 1;
-  cursor: pointer;
-}
-.inv-count button:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-.gold {
-  display: grid;
-  gap: 0.1rem;
-}
-.gold-row {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
 }
 .gold-row .mark {
   width: 20px;
@@ -762,10 +252,8 @@ span.track[role='img'] {
   padding: 2px;
 }
 
-/* ---- Narrow screens ---- */
 @media (pointer: coarse) {
-  .sheet .facet,
-  .mini.use {
+  .sheet .facet {
     min-height: 36px;
   }
   .back {
@@ -777,19 +265,9 @@ span.track[role='img'] {
     min-height: 36px;
   }
 }
-.pcard.item .pcard-type {
-  letter-spacing: 0.04em;
-}
-.sheet .conditions {
-  flex-wrap: wrap;
-}
-/* One corner for every small shape: a squircle, never a pill. The stat shields keep
-   their half-round foot, which is theirs alone. */
+/* One corner for every small shape: a squircle, never a pill. */
 .sheet {
   --sq: 5px;
-}
-.sheet .pane-head {
-  border-radius: var(--sq);
 }
 :is(.sheet, .lvl) :is(.facet, .mini, .type) {
   border-radius: var(--sq);
@@ -822,10 +300,6 @@ span.track[role='img'] {
   background: var(--gold);
   color: var(--on-gold);
 }
-/* Room under the sheet so the Dice button never covers its last card. */
-.sheet {
-  padding-bottom: 3.5rem;
-}
 @media print {
   .dice-btn {
     display: none;
@@ -838,10 +312,6 @@ span.track[role='img'] {
   flex-wrap: wrap;
   gap: 0.25rem;
   margin-top: 0.2rem;
-}
-.feat > .uses,
-.pcard-body > .uses {
-  display: flex;
 }
 
 /* Projects on the sheet: each a countdown of boxes ticked as progress is made. */
@@ -872,7 +342,8 @@ span.track[role='img'] {
   border-radius: 3px;
 }
 .proj-boxes i.on {
-  background: var(--band);
+  border-color: var(--plum);
+  background: var(--plum);
 }
 .for-good {
   display: flex;
@@ -884,19 +355,12 @@ span.track[role='img'] {
   flex-basis: 100%;
   margin: 0;
 }
-
-/* A card's foot: its page on the left, its buttons together on the right, also
-   when they wrap. */
-.pcard-foot {
-  justify-content: flex-end;
-}
 /* A little room at the foot of the sheet. */
 .sheet {
   padding-bottom: 1rem;
 }
 
-/* Ability cards: one card per ability of a class, subclass, ancestry, community or
-   transformation. What the ability tracks sits in its foot. */
+/* What an ability tracks: its marks, or a number, and its name. */
 .counter {
   display: inline-flex;
   flex-wrap: wrap;
@@ -906,12 +370,6 @@ span.track[role='img'] {
 }
 .counter-label b {
   color: var(--plum);
-}
-/* What applies to a group of ability cards rather than one: Only Skin Deep, Reanimated's
-   loadout limit, a transformation's questions. */
-.pane-head .stat-label {
-  font-weight: 700;
-  letter-spacing: 0.1em;
 }
 
 .ro-lock {
@@ -934,7 +392,6 @@ span.track[role='img'] {
   align-items: flex-start;
   gap: 0.35rem;
 }
-.scar-list textarea,
 .scar-list textarea {
   font: inherit;
   resize: vertical;
@@ -969,95 +426,6 @@ span.track[role='img'] {
     display: none;
   }
 }
-
-@media (max-width: 46rem) {
-  .two-line .pcard-glyph {
-    display: none;
-  }
-}
-
-@media (pointer: coarse) {
-  .pane-head a.stat-label {
-    min-height: 40px;
-  }
-  .pane-head a.stat-label {
-    display: inline-flex;
-    align-items: center;
-    min-width: 40px;
-  }
-}
-/* ---- Undo toast: what a mark did, with a way back ----
-   Bottom left, clear of the dice tray in the bottom right corner. */
-.undo-toast {
-  position: fixed;
-  left: 1rem;
-  bottom: 1rem;
-  z-index: 25;
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  min-width: min(20rem, calc(100vw - 1rem));
-  max-width: max(20rem, min(34rem, calc(100vw - 25rem)));
-  padding: 0.5rem 0.5rem 0.5rem 1rem;
-  border-radius: 12px;
-  background: #241a33;
-  box-shadow: 0 12px 32px -8px rgb(20 10 40 / 0.6);
-  color: #f4eefc;
-  font-size: 0.88rem;
-}
-:root[data-theme='dark'] .undo-toast {
-  box-shadow:
-    0 0 0 1px rgb(255 255 255 / 0.12),
-    0 12px 32px -8px rgb(0 0 0 / 0.8);
-}
-.undo-toast:not(.empty) {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: undo-toast-in 200ms ease-out both;
-  }
-}
-.undo-toast.empty {
-  display: none;
-}
-.undo-toast-text {
-  flex: 1;
-  min-width: 0;
-}
-.undo-toast .mini {
-  flex: none;
-  border-color: var(--gold);
-  background: var(--gold);
-  color: var(--on-gold);
-}
-.undo-toast-x {
-  flex: none;
-  border: 0;
-  background: none;
-  color: var(--plum-tint);
-  font-size: 1.2rem;
-  line-height: 1;
-  cursor: pointer;
-}
-@keyframes undo-toast-in {
-  from {
-    opacity: 0;
-    translate: 0 0.5rem;
-  }
-}
-/* Narrow screens: full width along the foot, in the strip the open dice tray keeps free. */
-@media (max-width: 46rem) {
-  .undo-toast {
-    left: 0.5rem;
-    right: 0.5rem;
-    bottom: 0.5rem;
-    max-width: none;
-  }
-}
-@media print {
-  .undo-toast {
-    display: none;
-  }
-}
-
 /* ---- The GM's suggestions on a player's sheet (campaigns/SeatSuggestions.tsx), under the band ---- */
 .suggest {
   display: grid;
@@ -1085,180 +453,6 @@ span.track[role='img'] {
   align-items: center;
   gap: 0.3rem;
 }
-.live-table .suggest.mine {
-  margin-bottom: 0.4rem;
-}
-/* ---- The stop sign (table/stop.tsx): the pause, over whichever page of the
-   table is open, and still in sight as that page scrolls. Its red button floats
-   at the lower left of all of them; what else floats there makes way. ---- */
-.stop-notice {
-  position: sticky;
-  z-index: 20;
-  top: 0.5rem;
-  margin: 0 0 0.6rem;
-}
-.stop-said {
-  display: grid;
-  justify-items: start;
-  gap: 0.35rem;
-  padding: 0.6rem 0.8rem;
-  border: 2px solid var(--domain-blade);
-  border-radius: 10px;
-  background: var(--paper-raised);
-  color: var(--ink);
-  font-size: 0.9rem;
-}
-.stop-notice p {
-  margin: 0;
-}
-@media print {
-  .stop-notice {
-    display: none !important;
-  }
-}
-
-/* Undo and Roll float at the screen's corner, on every page of a sheet you play. */
-.fabs {
-  position: fixed;
-  right: max(1rem, env(safe-area-inset-right));
-  bottom: max(1rem, env(safe-area-inset-bottom));
-  z-index: 21;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-.fabs .btn {
-  min-height: 3.25rem;
-  padding: 0 1.2rem;
-  border-radius: 14px;
-  box-shadow: 0 4px 14px rgb(0 0 0 / 0.28);
-  font-size: 1.05rem;
-}
-/* It floats over the sheet in the sheet's own colour, so a hairline says where it ends. */
-.fabs .fab-undo {
-  background: var(--paper-raised);
-  box-shadow:
-    inset 0 0 0 1px var(--line),
-    0 4px 14px rgb(0 0 0 / 0.28);
-  color: var(--plum);
-}
-.fabs .fab-undo:disabled {
-  color: var(--ink-muted);
-  opacity: 1;
-}
-@media print {
-  .fabs {
-    display: none;
-  }
-}
-
-/* On a phone the Undo message, which carries its own Undo, stands in for the Undo
-   button beside Roll, on the same line. */
-@media (max-width: 46rem) {
-  :root:has(.undo-toast:not(.empty)) .fab-undo {
-    display: none;
-  }
-  :root:has(.fabs) .undo-toast:not(.empty) {
-    right: calc(var(--fab-roll, 7.5rem) + 1.5rem);
-    bottom: max(1rem, env(safe-area-inset-bottom));
-    min-width: 0;
-    min-height: 3.25rem;
-  }
-  :root:has(.dice) .undo-toast:not(.empty) {
-    right: 0.5rem;
-  }
-  /* Room for that message under what the tray holds. */
-  :root:has(.undo-toast:not(.empty)):not(:has(.dice-undo)) .dice {
-    max-height: 80dvh;
-    padding-bottom: var(--stop-room, 4.25rem);
-  }
-}
-/* The result has an Undo of its own beside what the roll marked: no message says it twice. */
-:root:has(.dice-undo) .undo-toast {
-  display: none;
-}
-/* What floats beside the stop sign, or would lie under it, makes way for it. */
-:root:root:has(st-stop-sign) {
-  --stop-room: calc(
-    max(1rem, env(safe-area-inset-bottom)) +
-    var(--st-stop-sign-lift, 0px) +
-    4.25rem
-  );
-  --stop-side: calc(max(1rem, env(safe-area-inset-left)) + 4.25rem);
-  /* What the keyboard reaches scrolls clear of the button. */
-  scroll-padding-bottom: var(--stop-room);
-  /* One half over the other, with buttons along the foot: the sign stands over them, what the
-     page still needs is said beside it, and a message lies over both. */
-  @media (max-width: 60rem) {
-    & .wz-nav > .wz-left {
-      max-width: calc(100% - var(--stop-side));
-    }
-    & .wz-toast {
-      bottom: var(--stop-room);
-    }
-  }
-  & .undo-toast:not(.empty) {
-    left: var(--stop-side);
-    min-width: min(16rem, calc(100vw - 1rem));
-    max-width: max(16rem, min(34rem, calc(100vw - 29.25rem)));
-  }
-  & .start-said {
-    max-width: min(24rem, calc(100vw - var(--stop-side) - 1.5rem));
-  }
-  /* The run screen's tabs are at the foot under 64rem, and each region scrolls on its own. */
-  @media (max-width: 68rem) {
-    &:has(.camp.run) {
-      --st-stop-sign-lift: 2.75rem;
-    }
-  }
-  & .camp.run > *:not([slot='bar']),
-  & .run-scene > section:first-child {
-    padding-bottom: var(--stop-room);
-  }
-  @media (max-width: 46rem) {
-    /* Over Roll and the stop sign, which leave no room between them. */
-    & .undo-toast:not(.empty) {
-      left: 0.5rem;
-      right: 0.5rem;
-      bottom: var(--stop-room);
-      max-width: none;
-    }
-    /* The open tray reaches the foot: the button lies in a strip of its own there,
-       with that message beside it. */
-    & .dice {
-      max-height: 80dvh;
-      padding-bottom: var(--stop-room);
-    }
-    &:has(.dice) .undo-toast:not(.empty) {
-      left: var(--stop-side);
-      bottom: max(1rem, env(safe-area-inset-bottom));
-    }
-  }
-  /* Room at the page's foot, so the button never sits on its last words. */
-  @media screen {
-    & st-footer.site-footer::part(footer) {
-      padding-bottom: calc(var(--stop-room) + 0.5rem);
-    }
-  }
-}
-/* While the damage question is open, nothing floats over its answers; while the dice tray
-   is, its own Roll is the one to press. The Undo message still carries an Undo. */
-:root:has(.damage-ask) .fabs,
-:root:has(.dice) .fabs {
-  display: none;
-}
-/* On a phone the floating buttons take less of the sheet: Undo shows only when there
-   is something to take back, and both are a little smaller. */
-@media (max-width: 46rem) {
-  .fabs .fab-undo:disabled {
-    display: none;
-  }
-  .fabs .btn {
-    min-height: 2.9rem;
-    padding: 0 0.95rem;
-  }
-}
-
 /* ---- A finger on the sheet: what is pressed in play is 44px, marks and card buttons 40 ---- */
 @media (pointer: coarse) {
   .sheet .slot {
@@ -1266,16 +460,5 @@ span.track[role='img'] {
   }
   .sheet :is(.mini, .btn, .x) {
     min-height: 40px;
-  }
-  .sheet .pcard-fold {
-    width: 40px;
-    height: 40px;
-  }
-  /* A card's name is its link: the height of its header, without a taller header. */
-  .sheet .pcard-title h3 a {
-    display: inline-block;
-    min-width: 40px;
-    margin-block: -0.75rem;
-    padding-block: 0.75rem;
   }
 }

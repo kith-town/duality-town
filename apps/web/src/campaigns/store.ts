@@ -167,10 +167,10 @@ export function deleteHomebrew(id: string, slug: string) {
 
 /**
  * ---- Routes, real paths under /campaigns/ (`lib/router.ts`): /campaigns/ the list,
- * /campaigns/g/<id>/ a campaign, /campaigns/g/<id>/e/<eid>/[run/],
+ * /campaigns/g/<id>/ a campaign, /campaigns/g/<id>/e/<eid>/[scene/ or run/],
  * /campaigns/g/<id>/h/<slug>/[e/<eid>/] a homebrew entry (opened from an encounter),
  * /campaigns/g/<id>/pc/<account>/ a player's sheet as the GM sees it,
- * /campaigns/g/<id>/party/, …/table/, …/notes/ its tabs (the campaign's own address is Overview),
+ * /campaigns/g/<id>/party/, …/table/, …/kith/ its tabs (the campaign's own address is Overview),
  * /campaigns/g/<id>/rules/ the campaign's rules,
  * /campaigns/t/<table id>/ a live table as a player sees it, …/party/ and …/table/ its tabs,
  * /campaigns/t/<table id>/pc/<account>/ a fellow player's sheet, /campaigns/join/<invite>/ ----
@@ -178,7 +178,7 @@ export function deleteHomebrew(id: string, slug: string) {
 export type Route =
   | { view: 'list' }
   | { view: 'campaign'; id: string; tab: CampaignTab }
-  | { view: 'encounter'; id: string; eid: string }
+  | { view: 'encounter'; id: string; eid: string; tab: EncounterTab }
   | { view: 'run'; id: string; eid: string }
   | { view: 'homebrew'; id: string; slug: string; back: string | null }
   /** A seat's sheet, with the Builder's own pages: `…/pc/<account>/features/`, `…/story/`, `…/log/` and the rest. */
@@ -192,16 +192,21 @@ export const BASE = '/campaigns/'
 
 /**
  * A campaign page's tabs: the tab row every campaign page in the Kith.town
- * family shares (Overview, the party, the game's own Table, Safety, Notes), in Duality
- * Town's own look. Each is its own page address (`/campaigns/g/<id>/party/`);
- * the campaign's own address is Overview, so every old link lands where it did.
+ * family shares (Overview, the party, the game's own Table, Safety, Notes, and Kith.town last, with
+ * all that is done through it), in Duality Town's own look. Each is its own page address
+ * (`/campaigns/g/<id>/party/`); the campaign's own address is Overview, so every old link lands
+ * where it did.
  */
-export const CAMPAIGN_TABS = ['overview', 'party', 'table', 'safety', 'notes'] as const
+export const CAMPAIGN_TABS = ['overview', 'party', 'table', 'safety', 'notes', 'kith'] as const
 export type CampaignTab = (typeof CAMPAIGN_TABS)[number]
 
 /** The same tabs as a player has them. Notes is the GM's alone: nothing in it is shared. */
-export const PLAYER_TABS = ['overview', 'party', 'table', 'safety'] as const
+export const PLAYER_TABS = ['overview', 'party', 'table', 'safety', 'kith'] as const
 export type PlayerTab = (typeof PLAYER_TABS)[number]
+
+/** An encounter's pages while it is built: who to put in it, and the scene around them. */
+export const ENCOUNTER_TABS = ['adversaries', 'scene'] as const
+export type EncounterTab = (typeof ENCOUNTER_TABS)[number]
 
 export function parse(parts: string[]): Route {
   const [g, id, e, eid, run, back] = parts
@@ -216,7 +221,9 @@ export function parse(parts: string[]): Route {
   if (e === 'h' && eid)
     return { view: 'homebrew', id, slug: eid, back: run === 'e' && back ? back : null }
   if (e === 'e' && eid)
-    return run === 'run' ? { view: 'run', id, eid } : { view: 'encounter', id, eid }
+    return run === 'run'
+      ? { view: 'run', id, eid }
+      : { view: 'encounter', id, eid, tab: run === 'scene' ? 'scene' : 'adversaries' }
   return { view: 'campaign', id, tab: CAMPAIGN_TABS.find(t => t === e) ?? 'overview' }
 }
 
@@ -242,7 +249,9 @@ export const href = {
   campaign: g,
   /** One of a campaign's tabs; Overview is the campaign's own address. */
   campaignTab: (id: string, tab: CampaignTab) => (tab === 'overview' ? g(id) : `${g(id)}${tab}/`),
-  encounter: (id: string, eid: string) => `${g(id)}e/${eid}/`,
+  /** Its scene has a page of its own; its adversaries are at the encounter's own address. */
+  encounter: (id: string, eid: string, tab: EncounterTab = 'adversaries') =>
+    `${g(id)}e/${eid}/${tab === 'adversaries' ? '' : `${tab}/`}`,
   run: (id: string, eid: string) => `${g(id)}e/${eid}/run/`,
   homebrew: (id: string, slug: string, back?: string) =>
     `${g(id)}h/${slug}/${back ? `e/${back}/` : ''}`,

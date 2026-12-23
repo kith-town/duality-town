@@ -79,13 +79,13 @@
 .roster-acts .lnk {
   white-space: nowrap;
 }
-/* Seldom wanted: they show for the character under the pointer, or reached by the keyboard. */
+/* Seldom wanted: they show for the character or campaign under the pointer, or reached by the keyboard. */
 @media (hover: hover) and (pointer: fine) {
   .roster-acts button {
     opacity: 0;
     transition: opacity var(--ease);
   }
-  .roster-list > li:is(:hover, :focus-within) .roster-acts button {
+  :is(.roster-list > li, .camp-card):is(:hover, :focus-within) .roster-acts button {
     opacity: 1;
   }
 }

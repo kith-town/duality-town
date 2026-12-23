@@ -354,7 +354,7 @@ function Count({
 }) {
   return (
     <span className="rule-count">
-      <span className="stat-label">{label}</span>
+      <span className="says">{label}</span>
       <span className="inv-count">
         <Button native>
           <button

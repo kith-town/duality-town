@@ -7,6 +7,7 @@ import { type Character, clampPlay, type Play } from '../builder/character'
 import { allCharacters, updateCharacter, useCharacters } from '../builder/store'
 import { useSyncStatus as useCharacterSync } from '../builder/sync'
 import { type Toast, UndoToast } from '../builder/UndoToast'
+import { Afloat } from '../lib/Afloat'
 import { dropUndo, onOffer } from '../lib/undo'
 import type { Suggestion } from '../table/protocol'
 import { sendTo } from '../table/socket'
@@ -108,7 +109,7 @@ export function Suggestions({
                   <Button native size="sm" variant="primary">
                     <button
                       type="button"
-                      className="mini gold"
+                      className="go"
                       disabled={changesSheet(s) && !mine}
                       title={
                         changesSheet(s) && !mine
@@ -164,12 +165,14 @@ export function SuggestedNote({
     return () => watch.disconnect()
   }, [waiting, at])
   return (
-    <div className="suggest-note" role="status">
-      {waiting > 0 && (away || !seen) && (
-        <a href={away ?? `#${at}`}>
-          {waiting === 1 ? 'Your GM suggested something' : `Your GM made ${waiting} suggestions`}
-        </a>
-      )}
-    </div>
+    <Afloat>
+      <div className="suggest-note" role="status">
+        {waiting > 0 && (away || !seen) && (
+          <a href={away ?? `#${at}`}>
+            {waiting === 1 ? 'Your GM suggested something' : `Your GM made ${waiting} suggestions`}
+          </a>
+        )}
+      </div>
+    </Afloat>
   )
 }
