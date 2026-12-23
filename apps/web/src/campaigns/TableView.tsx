@@ -1,7 +1,7 @@
 import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useSyncExternalStore } from 'react'
 import { type Character, derive, upgrade } from '../builder/character'
-import { PageName } from '../builder/Halves'
+import { PageName, Waiting } from '../builder/Halves'
 import { Part } from '../builder/Part'
 import { seatCharacters } from '../builder/party'
 import { allCharacters, href as builder } from '../builder/store'
@@ -94,21 +94,13 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
   if (!table)
     return (
       <>
-        {/* Both where the open campaign has them, so a question asked meanwhile stays up. */}
+        {/* Where the open campaign has it, so a question asked meanwhile stays up. */}
         <TableStop ids={[id]} />
-        <CampaignFrame
-          {...tabs}
-          side={
-            <p className="says" role="status" data-waiting-page="">
-              {session.status === 'loading' && session.failed
-                ? SESSION_UNKNOWN
-                : 'Opening the campaign…'}
-            </p>
-          }
-          acts={null}
-        >
-          {null}
-        </CampaignFrame>
+        <Waiting key="waiting">
+          {session.status === 'loading' && session.failed
+            ? SESSION_UNKNOWN
+            : 'Opening the campaign…'}
+        </Waiting>
       </>
     )
 

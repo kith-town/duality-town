@@ -98,3 +98,40 @@ test('a filtered list prints whole, and is measured whole when its view changes'
   await page.emulateMedia({ media: 'print' })
   await expect(table).toHaveCSS('table-layout', 'auto')
 })
+
+/** How far what is on the page has moved since it opened, as the browser scores it. */
+const shifted = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<number>(done => {
+        let sum = 0
+        const seen = new PerformanceObserver(list => {
+          for (const entry of list.getEntries())
+            sum += (entry as unknown as { value: number }).value
+        })
+        seen.observe({ type: 'layout-shift', buffered: true })
+        setTimeout(() => done(sum), 300)
+      })
+  )
+
+for (const path of [
+  '/build/',
+  '/campaigns/',
+  '/account/',
+  '/sign-in/',
+  '/feedback/',
+  '/build/c/nobody-has-it/'
+])
+  test(`${path} opens without moving, however late the answers are`, async ({ page }) => {
+    const release = await holdSession(page)
+    await page.route('**/api/sheets/**', route => route.fulfill({ status: 404, json: {} }))
+    await page.goto(path)
+    // Loading: the page says so after a moment, and the footer waits for it to come.
+    if (path.startsWith('/build/c/') || path === '/account/')
+      await expect(page.locator('main [data-waiting-page]')).toBeVisible()
+    release()
+    await expect(page.locator('.site-header [data-account]')).toBeVisible()
+    await expect(page.locator('main [data-waiting-page]')).toHaveCount(0)
+    await expect(page.locator('.site-footer')).toHaveCSS('visibility', 'visible')
+    expect(await shifted(page)).toBeLessThan(0.02)
+  })

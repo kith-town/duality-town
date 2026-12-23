@@ -42,8 +42,16 @@
         localStorage.setItem('duality.accountWidth', String(Math.ceil(control.getBoundingClientRect().width)))
       } catch {}
     }
+    /** Who was here last, for the next page's first moment (the head script in Base.astro). */
+    const keepHere = () => {
+      try {
+        localStorage.setItem('duality.accountHere', '1')
+      } catch {}
+    }
     const forgetWidth = () => {
       try {
+        // Lists kept here say otherwise once a session has lapsed: this answer wins.
+        localStorage.setItem('duality.accountHere', '0')
         localStorage.removeItem('duality.accountWidth')
       } catch {}
     }
@@ -56,6 +64,7 @@
         menu.name = s.account.name ?? 'Signed in'
         menu.avatar = s.account.avatarUrl ?? undefined
         void keepWidth()
+        keepHere()
         // On any page, not only where the lists are drawn.
         if (!dropping && holdsAnothers(s.account.account)) {
           dropping = true
@@ -226,7 +235,8 @@
   /* The smallest phones: tighter, so the lockup, Search and this still share one row. */
   @media (max-width: 26rem) {
     .account {
-      min-width: 3.75rem;
+      /* "Sign in", which stands here unseen until the answer is in, is this wide. */
+      min-width: 4.3rem;
     }
     .account::part(control) {
       padding-inline: 0.55rem;

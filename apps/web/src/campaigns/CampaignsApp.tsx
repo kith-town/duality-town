@@ -62,7 +62,7 @@ function Views() {
         campaigns={campaigns}
         hidden={all.length - campaigns.length}
         sync={sync}
-        settling={settling}
+        settling={settling || (!loaded && !waited)}
       />
     )
   if (route.view === 'table') return <TableView id={route.table} tab={route.tab} />
@@ -142,9 +142,5 @@ function Views() {
 
 /** As the page says before this app starts. */
 function Loading() {
-  return (
-    <div data-waiting-page="">
-      <Waiting>Loading campaigns…</Waiting>
-    </div>
-  )
+  return <Waiting>Loading campaigns…</Waiting>
 }

@@ -20,7 +20,7 @@ import Base from '../layouts/Base.astro'
     </p>
   </Side>
 
-  <p data-signed-out hidden>
+  <p data-signed-out data-guess>
     You need to be signed in to send this. Your note is kept while you{' '}
     <a href="/sign-in/" data-sign-in>sign in</a>.
   </p>
@@ -60,7 +60,12 @@ import Base from '../layouts/Base.astro'
   const signInLink = document.querySelector<HTMLAnchorElement>('[data-sign-in]')
   if (signInLink) signInLink.href = signInFor('/feedback/', window.location.hostname)
   const render = () => {
-    if (signedOut) signedOut.hidden = sessionState().status !== 'signedOut'
+    const session = sessionState()
+    const { status } = session
+    // Until the answer is in it stands or not by who was here last (the head script, Base.astro).
+    if (!signedOut || (session.status === 'loading' && !session.failed)) return
+    signedOut.removeAttribute('data-guess')
+    signedOut.hidden = status !== 'signedOut'
   }
   subscribeSession(render)
   render()
