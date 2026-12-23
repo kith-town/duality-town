@@ -56,18 +56,13 @@ export function StateColumn({ desk }: { desk: Desk }) {
                 owner={`subclass:${sc.stage}`}
                 {...deal}
                 extra={extra}
-                look={(_, j) => ({
+                look={() => ({
                   color: `var(--domain-${d.cls?.domains[0]})`,
                   color2: `var(--domain-${d.cls?.domains[1] ?? d.cls?.domains[0]})`,
                   banner: { label: 'Stage', value: 'I'.repeat(i + 1) },
                   type: sc.stage,
                   href: `/subclasses/${d.subclass?.slug}/`,
-                  page: d.subclass?.source.page,
-                  badge:
-                    d.subclass?.spellcastTrait && sc.stage === 'Foundation' && j === 0
-                      ? `Spellcast ${cap(d.subclass.spellcastTrait)}`
-                      : undefined,
-                  badgeTitle: 'Spellcast trait'
+                  page: d.subclass?.source.page
                 })}
               />
             ))}
@@ -100,16 +95,12 @@ export function StateColumn({ desk }: { desk: Desk }) {
               owner="multi-subclass"
               {...deal}
               extra={extra}
-              look={(_, j) => ({
+              look={() => ({
                 color: `var(--domain-${d.multi?.domain})`,
                 banner: { label: 'Stage', value: 'I' },
                 type: `${d.multi?.subclass.name} · Foundation`,
                 href: `/subclasses/${d.multi?.subclass.slug}/`,
-                page: d.multi?.subclass.source.page,
-                badge:
-                  j === 0 ? `Spellcast ${cap(d.multi?.subclass.spellcastTrait ?? '')}` : undefined,
-                badgeTitle:
-                  'This foundation’s Spellcast trait: use either one when you make a Spellcast Roll'
+                page: d.multi?.subclass.source.page
               })}
             />
           )}

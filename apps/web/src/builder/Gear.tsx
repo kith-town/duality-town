@@ -232,11 +232,20 @@ export function WeaponSlot({
 }
 
 export function ArmorSlot({ d, change }: { d: Derived; change?: string }) {
+  // Bare Bones (a Valor card) sets the numbers of who wears none.
+  const bare = d.armorScore.parts.some(p => p.label === 'Bare Bones')
   return (
     <EquipSlot
       slot="Armor"
       change={change}
-      empty="Unarmored: Major is your level, Severe is twice your level"
+      empty={
+        <span>
+          <b>Unarmored.</b>{' '}
+          {bare
+            ? 'Bare Bones sets your Armor Score and thresholds.'
+            : 'Major is your level, Severe is twice your level.'}
+        </span>
+      }
     >
       {d.armor && (
         <ItemCard

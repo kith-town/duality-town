@@ -103,8 +103,8 @@ export function FeatureCell({ desk }: { desk: Desk }) {
 export function ExperienceCell({ desk }: { desk: Desk }) {
   const { c, d } = desk
   return (
-    <div className="vr-cell vr-meter vr-exp">
-      <span className="vr-label">Experience</span>
+    <div className="grp vr-exp">
+      <h2 className="grp-label">Experience</h2>
       {d.experiences.length ? (
         <ul className="pr-list">
           {d.experiences.map(e => {

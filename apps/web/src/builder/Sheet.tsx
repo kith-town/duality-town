@@ -1,10 +1,10 @@
 /**
  * The character sheet for play, laid out as cards, on the shared Kith.town sheet
  * layout: one band with the name and the actions. Under it, the same on every
- * page: Evasion and Armor beside the six traits, then three boxes by use:
- * health (the damage thresholds, Hit Points, Stress); the conditions over
- * Gold; Hope with its Hope feature and the Experiences. Undo and Roll float at
- * the screen's corner. Then the sheet's three pages (Sheet,
+ * page: the six traits, then small boxes in three columns by use, each as tall
+ * as what it holds: Defense (Evasion and armor), Health and the conditions; the
+ * weapons; Hope, the Experiences and Gold. Undo and Roll float at the
+ * screen's corner. Then the sheet's three pages (Sheet,
  * Story, Log), which switch only what is under them.
  *
  * The Sheet page shows the rest at once, with no sub-tabs: bonuses and every
@@ -289,12 +289,12 @@ export default function Sheet({
                       <b>
                         <span className="full">{cap(t)}</span>
                         <abbr title={cap(t)}>{t.slice(0, 3)}</abbr>
-                        {spell && <span className="tstat-badge">Spellcast</span>}
                         {(d.beast?.trait === t || (d.beast && c.play.beastTrait === t)) && (
                           <BeastTag />
                         )}
                       </b>
                       <small>{TRAIT_VERBS[t]}</small>
+                      {spell && <span className="tstat-badge">Spellcast</span>}
                     </span>
                   </div>
                 )
@@ -303,9 +303,8 @@ export default function Sheet({
           </div>
         </fieldset>
 
-        {/* Under them, three boxes by use: Evasion, armor and health with the conditions under
-            them, the weapons with Gold under them, and Hope with what it pays for. Undo and Roll float at the
-            corner. */}
+        {/* Under them, three columns by use. No box stretches to match its neighbour. Undo and
+            Roll float at the corner. */}
         <fieldset
           slot="stats"
           className="ro-lock"
@@ -313,107 +312,119 @@ export default function Sheet({
           aria-label="Health, conditions, Gold and Hope"
         >
           <div className="top-groups">
-            <div className="grp grp-health vitals-row">
-              <h2 className="grp-label">Defense and Health</h2>
-              <div className="health-guard">
-                <div className="def vr-evasion">
-                  <Calc
-                    className="def-num"
-                    lines={['An attack that rolls this or more hits you', ...working(d.evasion)]}
-                    total={d.evasion?.value}
-                  >
-                    {d.evasion?.value ?? '–'}
-                  </Calc>
-                  <span className="def-label">
-                    Evasion
-                    {d.beast && <BeastTag />}
-                  </span>
-                </div>
-                <div className="vr-cell vr-meter vr-armor">
-                  <span className="vr-label">
-                    Armor Slots
-                    <Calc lines={working(d.armorScore)} total={d.armorScore.value}>
-                      <b>
-                        <span className="vr-marked">{c.play.armor}/</span>
-                        {d.armorScore.value}
-                      </b>
+            {/* What harms you. */}
+            <div className="top-col">
+              <div className="grp grp-defense">
+                <h2 className="grp-label">Defense</h2>
+                <div className="health-guard">
+                  <div className="def vr-evasion">
+                    <Calc
+                      className="def-num"
+                      lines={['An attack that rolls this or more hits you', ...working(d.evasion)]}
+                      total={d.evasion?.value}
+                    >
+                      {d.evasion?.value ?? '–'}
                     </Calc>
-                  </span>
-                  {d.armorScore.value ? (
-                    <Track
-                      kind="armor"
-                      label="Armor Slots"
-                      value={c.play.armor}
-                      max={d.armorScore.value}
-                      onChange={armor => play({ armor })}
-                    />
-                  ) : (
-                    <span className="muted">No Armor Slots</span>
-                  )}
+                    <span className="def-label">
+                      Evasion
+                      {d.beast && <BeastTag />}
+                    </span>
+                  </div>
+                  <div className="vr-cell vr-meter vr-armor">
+                    <span className="vr-label">
+                      Armor Slots
+                      <Calc lines={working(d.armorScore)} total={d.armorScore.value}>
+                        <b>
+                          <span className="vr-marked">{c.play.armor}/</span>
+                          {d.armorScore.value}
+                        </b>
+                      </Calc>
+                    </span>
+                    {d.armorScore.value ? (
+                      <Track
+                        kind="armor"
+                        label="Armor Slots"
+                        value={c.play.armor}
+                        max={d.armorScore.value}
+                        onChange={armor => play({ armor })}
+                      />
+                    ) : (
+                      <span className="muted">No Armor Slots</span>
+                    )}
+                  </div>
                 </div>
+                <ArmorSlot d={d} change={href.build(c.id, 'armor')} />
               </div>
-              <div className="vr-cell vr-hp">
-                <DamageRail c={c} d={d} taken={taken} take={setTaken} />
-                <div className="vr-meter">
+              <div className="grp grp-health vitals-row">
+                <h2 className="grp-label">Health</h2>
+                <div className="vr-cell vr-hp">
+                  <DamageRail c={c} d={d} taken={taken} take={setTaken} />
+                  <div className="vr-meter">
+                    <span className="vr-label">
+                      Hit Points
+                      <Calc lines={working(d.hp)} total={`${hpMax} slots`}>
+                        <b>
+                          {c.play.hp}/{hpMax}
+                        </b>
+                      </Calc>
+                    </span>
+                    <Track
+                      kind="hp"
+                      label="Hit Points"
+                      value={c.play.hp}
+                      max={hpMax}
+                      onChange={hp => play({ hp })}
+                    />
+                  </div>
+                </div>
+                <div className="vr-cell vr-meter vr-stress">
                   <span className="vr-label">
-                    Hit Points
-                    <Calc lines={working(d.hp)} total={`${hpMax} slots`}>
+                    Stress
+                    <Calc lines={working(d.stress)} total={`${d.stress.value} slots`}>
                       <b>
-                        {c.play.hp}/{hpMax}
+                        {c.play.stress}/{d.stress.value}
                       </b>
                     </Calc>
                   </span>
                   <Track
-                    kind="hp"
-                    label="Hit Points"
-                    value={c.play.hp}
-                    max={hpMax}
-                    onChange={hp => play({ hp })}
+                    kind="stress"
+                    label="Stress"
+                    value={c.play.stress}
+                    max={d.stress.value}
+                    onChange={stress => play({ stress })}
                   />
                 </div>
-              </div>
-              <div className="vr-cell vr-meter vr-stress">
-                <span className="vr-label">
-                  Stress
-                  <Calc lines={working(d.stress)} total={`${d.stress.value} slots`}>
-                    <b>
-                      {c.play.stress}/{d.stress.value}
-                    </b>
-                  </Calc>
-                </span>
-                <Track
-                  kind="stress"
-                  label="Stress"
-                  value={c.play.stress}
-                  max={d.stress.value}
-                  onChange={stress => play({ stress })}
+                {taken !== null && (
+                  <DamageAsk c={c} d={d} band={taken} play={play} close={() => setTaken(null)} />
+                )}
+                {/* The last Hit Point's moves and a full Stress line, with the marks they follow. */}
+                <LastMarks
+                  c={c}
+                  d={d}
+                  readOnly={readOnly}
+                  play={play}
+                  keep={rolls.keep}
+                  party={party}
                 />
               </div>
-              {taken !== null && (
-                <DamageAsk c={c} d={d} band={taken} play={play} close={() => setTaken(null)} />
-              )}
-              {/* The last Hit Point's moves and a full Stress line, with the marks they follow. */}
-              <LastMarks
-                c={c}
-                d={d}
-                readOnly={readOnly}
-                play={play}
-                keep={rolls.keep}
-                party={party}
-              />
-              <ArmorSlot d={d} change={href.build(c.id, 'armor')} />
+              <ConditionsCell desk={desk} />
             </div>
-            <ConditionsCell desk={desk} />
-            <WeaponsBox desk={desk} />
-            <GoldCell desk={desk} />
-            <div className="grp grp-hope">
-              <h2 className="grp-label">Hope and Experience</h2>
-              <HopeCell desk={desk} />
-              <div className="hope-pair">
-                <ClassResource desk={desk} />
-                <FeatureCell desk={desk} />
+            {/* What you attack with. */}
+            <div className="top-col">
+              <WeaponsBox desk={desk} />
+            </div>
+            {/* What you spend. */}
+            <div className="top-col top-spend">
+              <div className="grp grp-hope">
+                <h2 className="grp-label">Hope</h2>
+                <HopeCell desk={desk} />
+                <div className="hope-pair">
+                  <ClassResource desk={desk} />
+                  <FeatureCell desk={desk} />
+                </div>
               </div>
               <ExperienceCell desk={desk} />
+              <GoldCell desk={desk} />
             </div>
           </div>
         </fieldset>
