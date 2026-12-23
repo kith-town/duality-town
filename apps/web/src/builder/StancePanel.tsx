@@ -89,7 +89,7 @@ export function StancePanel({ desk }: { desk: Desk }) {
     }))
   return (
     <div className="stances">
-      <ul>
+      <ul className="offers">
         {STANCES.filter(s => known.includes(s.slug)).map(s => {
           const on = d.stance?.slug === s.slug
           return (

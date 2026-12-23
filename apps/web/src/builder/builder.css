@@ -1,6 +1,5 @@
-/* The builder and the character sheet: the "working sheet" side of the Hero's Sheet style.
-   Same tokens, boxes and type as the reference pages, tightened for a surface that is
-   used, not read: 13.5px text, 10px labels, 30px controls, and one shape per resource. */
+/* What the Builder and the campaigns' pages share: the marks, the small buttons, the campaigns'
+   cards of rules, and what floats over a sheet. The sheet's own look is in sheet.css. */
 
 .sheet {
   font-size: 0.9rem;
@@ -10,11 +9,6 @@
 .sheet :focus-visible {
   outline: 2px solid var(--link);
   outline-offset: 1px;
-}
-/* On plum the teal ring disappears: use gold there. */
-.sheet-ident :focus-visible,
-.box-label :focus-visible {
-  outline-color: var(--gold);
 }
 
 /* ---- Marks: one shape per resource ---- */
@@ -138,8 +132,6 @@ span.track[role='img'] {
   font-size: 0.875rem;
 }
 
-/* ---- Quick start ---- */
-
 .back {
   display: grid;
   place-items: center;
@@ -173,106 +165,12 @@ span.track[role='img'] {
 .feat b:first-child {
   color: var(--plum);
 }
-
-.ref {
-  font-family: var(--font-body);
-  font-size: 0.72rem;
-  font-weight: 600;
-  text-transform: none;
-}
-.sheet-level .was {
-  background: transparent;
-  box-shadow: inset 0 0 0 2px var(--plum-tint);
-  color: var(--plum-tint);
-}
 .disabled {
   opacity: 0.45;
   pointer-events: none;
 }
-.exp-mod {
-  font-family: var(--font-heading);
-  font-weight: 800;
-  font-size: 1.3rem;
-  color: var(--plum);
-}
-
-/* Cards */
-.card-picks {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.6rem;
-  align-items: start;
-}
 
 /* ---- Sheet ---- */
-.sheet-ident {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.4rem 1rem;
-  color: var(--plum-tint);
-}
-.sheet-name {
-  display: flex;
-  align-items: baseline;
-  gap: 0.6rem;
-}
-.sheet-name h1 {
-  margin: 0;
-  color: var(--on-band);
-  font-size: 1.6rem;
-  line-height: 1;
-}
-.pronouns {
-  font-size: 0.78rem;
-}
-.sheet-lines {
-  display: grid;
-  margin: 0;
-  font-size: 0.78rem;
-  font-weight: 600;
-  line-height: 1.3;
-}
-.sheet-lines span:first-child {
-  color: var(--on-band);
-}
-/* Evasion, Armor Score and Proficiency ride in the name bar: what you are, then what you have. */
-.def {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-.sheet-level {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.69rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  line-height: 1.25;
-  text-transform: uppercase;
-}
-.sheet-level b {
-  display: grid;
-  place-items: center;
-  min-width: 2.1rem;
-  height: 2.1rem;
-  border-radius: 6px 6px 14px 14px;
-  background: var(--gold);
-  color: var(--on-gold);
-  font-family: var(--font-heading);
-  font-size: 1.4rem;
-  letter-spacing: 0;
-}
-.sheet-actions {
-  display: flex;
-  gap: 0.4rem;
-}
-.btn.on-plum-ghost {
-  background: transparent;
-  border-color: var(--plum-tint);
-  color: var(--on-band);
-}
 .mini:disabled,
 .facet:disabled {
   opacity: 0.45;
@@ -301,101 +199,9 @@ span.track[role='img'] {
   font-size: 0.74rem;
   color: var(--ink-muted);
 }
-
-/* The compact bar: the four tracks as numbers. The kit's st-sheet sticks it to the top
-   once the stat rows have scrolled away. */
-
-/* The six traits: one strip, each a number in a shield beside its name and verbs,
-   the same lockup as the level and defences in the name bar. */
-.traits {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 0.4rem;
-  margin-top: 0.4rem;
-}
-.tstat {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: 0;
-  padding: 0.35rem 0.55rem;
-  border: 2px solid var(--frame);
-  border-radius: var(--radius);
-  background: var(--paper-raised);
-}
-.tstat-num {
-  flex: none;
-  display: grid;
-  place-items: center;
-  min-width: 3rem;
-  height: 2.6rem;
-  padding: 0 0.25rem;
-  border: 2px solid var(--frame);
-  border-radius: 7px 7px 17px 17px;
-  color: var(--plum);
-  font-family: var(--font-heading);
-  font-size: 1.7rem;
-  font-weight: 800;
-  line-height: 1;
-}
-.tstat-label {
-  display: grid;
-  min-width: 0;
-  line-height: 1.2;
-}
-.tstat-label b {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.1rem 0.35rem;
-  font-family: var(--font-heading);
-  font-size: 1.1rem;
-  line-height: 1.05;
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
-  color: var(--plum);
-}
-.tstat-label abbr {
-  display: none;
-  text-decoration: none;
-}
-.tstat-label small {
-  font-size: 0.68rem;
-  color: var(--ink-muted);
-}
-.tstat.spellcast .tstat-num {
-  border-color: var(--gold);
-  box-shadow: 0 0 0 2px var(--frame);
-  background: var(--tint);
-}
-.tstat-badge {
-  padding: 0 0.35rem;
-  border-radius: var(--sq);
-  background: var(--gold);
-  color: var(--on-gold);
-  font-size: 0.56rem;
-  letter-spacing: 0.06em;
-}
-/* A column of the vitals row that stacks its own cards. */
 .pcard-use {
   flex: none;
 }
-
-.vitals .box + .box,
-.pane .box + .box {
-  margin-top: 0;
-}
-.box-label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-.sheet .box-label {
-  padding-block: 3px;
-}
-/* What the character can do about the hit, a line to itself under the answers. */
-/* Hit Points, Stress and Armor Slots: one section each, name at the left, marks at the right. */
 .conditions {
   display: flex;
   gap: 0.25rem;
@@ -408,13 +214,6 @@ span.track[role='img'] {
   min-height: 22px;
   margin-left: 0.3rem;
   vertical-align: baseline;
-}
-
-/* Columns of cards: the layout is at the end of this file ("Three columns"). */
-.pane {
-  display: grid;
-  gap: 0.5rem;
-  align-content: start;
 }
 .pane-head {
   display: flex;
@@ -442,41 +241,6 @@ span.track[role='img'] {
 .ecard-feats > :last-child {
   margin-bottom: 0;
 }
-/* The reference pages' stat pills, tightened for a card. */
-.stats.compact {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(4.4rem, 1fr));
-  gap: 0.35rem;
-  margin: 0.2rem 0 0.35rem;
-}
-.stats.compact > div {
-  min-width: 0;
-  flex: 1 1 auto;
-  padding: 0.2rem 0.5rem 0.3rem;
-  border-width: 1.5px;
-  border-radius: 8px 8px 14px 14px;
-}
-.stats.compact dt {
-  font-size: 0.69rem;
-  color: var(--ink-soft);
-}
-.stats.compact dd {
-  font-size: 1rem;
-  line-height: 1.15;
-}
-.stats.compact dd small {
-  display: block;
-  font-family: var(--font-body);
-  font-size: 0.62rem;
-  font-weight: 600;
-  color: var(--ink-muted);
-}
-.stats.compact .key {
-  background: var(--tint);
-}
-.stats.compact .key dd {
-  font-size: 1.3rem;
-}
 
 .undo-ask {
   display: inline-flex;
@@ -490,30 +254,8 @@ span.track[role='img'] {
   background: var(--band);
   color: var(--gold);
 }
-/* Active equipment: each slot is a well, and the item in it is a card of its own
-   in the domain card's frame. Weapons are plum, armor is teal. */
-.slots {
-  display: grid;
-  gap: 0.45rem;
-}
 .pane-head a.stat-label {
   text-decoration: underline;
-}
-.equip-slot {
-  display: grid;
-  gap: 0.3rem;
-}
-/* An empty slot is a dashed row the height of a card's header, never taller. */
-.equip-slot.is-empty .equip-empty {
-  display: flex;
-  align-items: center;
-  min-height: 2.3rem;
-  padding: 0 0.7rem;
-  border: 2px dashed var(--plum-tint);
-  border-radius: 10px;
-}
-.item-line {
-  margin: 0 0 0.3rem;
 }
 .feat-from {
   margin-right: 0.35rem;
@@ -589,9 +331,6 @@ span.track[role='img'] {
 }
 .two-line .pcard-badge {
   grid-area: badge;
-}
-.two-line .pcard-roll {
-  grid-area: act;
 }
 .two-line .pcard-fold {
   grid-area: fold;
@@ -748,9 +487,6 @@ span.track[role='img'] {
   font-size: 0.62rem;
   line-height: 1.3;
 }
-.pcard-type .calc {
-  white-space: nowrap;
-}
 .pcard-badge {
   flex: none;
   display: inline-flex;
@@ -764,12 +500,6 @@ span.track[role='img'] {
   font-size: 0.95rem;
   line-height: 1.2;
   white-space: nowrap;
-}
-.pcard-badge .bolt {
-  width: 0.55em;
-  height: 0.8em;
-  margin-left: 0.1em;
-  color: var(--domain-splendor);
 }
 .pcard-badge .mark {
   width: 14px;
@@ -804,9 +534,6 @@ span.track[role='img'] {
   margin: 0.2rem 0;
   padding-left: 1.1rem;
 }
-.pcard-body .stats.compact {
-  margin-top: 0;
-}
 .pcard-foot {
   display: flex;
   align-items: center;
@@ -831,64 +558,6 @@ span.track[role='img'] {
     width: 36px;
     height: 36px;
   }
-}
-
-/* A number that shows its working on hover or focus. */
-.calc {
-  position: relative;
-  cursor: help;
-}
-.calc:focus-visible {
-  outline-offset: 2px;
-}
-.calc > .calc-tip {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 50%;
-  translate: -50% 0;
-  z-index: 30;
-  display: none;
-  width: max-content;
-  max-width: 16rem;
-  padding: 0.35rem 0.6rem;
-  border-radius: 8px;
-  background: var(--shade);
-  color: var(--on-band);
-  font-family: var(--font-body);
-  font-size: 0.76rem;
-  font-weight: 500;
-  letter-spacing: 0;
-  line-height: 1.45;
-  text-align: left;
-  text-transform: none;
-  white-space: normal;
-  box-shadow: 0 8px 18px -8px rgb(36 26 51 / 0.7);
-}
-.calc.end .calc-tip {
-  left: auto;
-  right: 0;
-  translate: none;
-}
-.calc:hover > .calc-tip,
-.calc:focus > .calc-tip {
-  display: grid;
-}
-.calc > .calc-tip > b {
-  margin-top: 0.15rem;
-  padding-top: 0.15rem;
-  border-top: 1px solid rgb(255 255 255 / 0.3);
-  color: var(--gold);
-  font-family: var(--font-body);
-  font-size: inherit;
-}
-.calc > .calc-tip > span {
-  display: block;
-  font: inherit;
-  letter-spacing: 0;
-  color: inherit;
-}
-.stats.compact dd .calc {
-  display: inline-block;
 }
 
 /* A tip: set into the card it belongs to, shut until asked for. */
@@ -964,12 +633,6 @@ span.track[role='img'] {
 .tip > a {
   display: block;
   padding: 0 0.6rem 0.4rem;
-}
-
-/* A domain card held by a character: the reference card as it is, without the fixed
-   5:7 shape, with a lower art band and a row of actions above the fine print. */
-.pane .compat-mark {
-  text-align: center;
 }
 
 .x {
@@ -1099,27 +762,7 @@ span.track[role='img'] {
   padding: 2px;
 }
 
-/* ---- Level up ---- */
-/* On a phone the steps keep to one row: numbers, and the current step's name. */
-
 /* ---- Narrow screens ---- */
-@media (max-width: 68rem) {
-  .traits {
-    gap: 0.4rem;
-  }
-  .sheet-ident .sheet-level span {
-    display: none;
-  }
-  .sheet-ident {
-    gap: 0.4rem 0.6rem;
-  }
-  .sheet-ident .btn {
-    padding-inline: 0.7rem;
-  }
-  .def {
-    gap: 0.3rem;
-  }
-}
 @media (pointer: coarse) {
   .sheet .facet,
   .mini.use {
@@ -1134,158 +777,25 @@ span.track[role='img'] {
     min-height: 36px;
   }
 }
-@media (max-width: 46rem) {
-  .hide-narrow {
-    display: none;
-  }
-  .card-picks {
-    grid-template-columns: 1fr;
-  }
-  .sheet-ident {
-    gap: 0.15rem 0.6rem;
-  }
-  .sheet-ident .btn {
-    min-height: 32px;
-  }
-  .sheet-name {
-    flex: 1 1 50%;
-    min-width: 0;
-  }
-  .sheet-ident .sheet-level {
-    order: 1;
-    margin-left: auto;
-  }
-  .sheet-ident .sheet-level span {
-    display: none;
-  }
-  .sheet-ident .sheet-lines {
-    order: 2;
-    flex: 1 1 40%;
-  }
-  .sheet-ident .sheet-actions {
-    order: 3;
-  }
-  .sheet-name h1 {
-    font-size: 1.35rem;
-  }
-  .sheet-name h1 {
-    overflow-wrap: anywhere;
-  }
-  .traits {
-    gap: 0.25rem;
-  }
-}
 .pcard.item .pcard-type {
   letter-spacing: 0.04em;
-}
-/* With no defence stats before it (the level-up bar), the level badge takes the right edge. */
-.sheet-ident .sheet-lines + .sheet-level {
-  margin-left: auto;
-}
-@media (max-width: 68rem) {
-  .tstat {
-    gap: 0.4rem;
-    padding: 0.3rem 0.4rem;
-  }
-  .tstat-num {
-    min-width: 2.6rem;
-    font-size: 1.5rem;
-  }
-  .tstat-label b {
-    font-size: 0.92rem;
-  }
-}
-@media (max-width: 46rem) {
-  .tstat {
-    flex-direction: column-reverse;
-    gap: 0.1rem;
-    padding: 0.25rem 0 0.3rem;
-  }
-  .tstat-num {
-    min-width: 0;
-    height: auto;
-    border: 0;
-    box-shadow: none;
-    background: none;
-    font-size: 1.5rem;
-  }
-  .traits {
-    gap: 0.25rem;
-  }
-  .tstat.spellcast {
-    border-color: var(--gold);
-    box-shadow: 0 0 0 1px var(--frame);
-  }
-  .tstat.spellcast .tstat-num {
-    box-shadow: none;
-    background: none;
-  }
-  .tstat-label small,
-  .tstat-label .full,
-  .tstat-badge {
-    display: none;
-  }
-  .tstat-label abbr {
-    display: inline;
-  }
-}
-
-/* Every section of the sheet is a pill header over its content: no boxes. */
-.sheet .box {
-  border: 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-  overflow: visible;
-}
-.sheet .box > .box-label {
-  padding: 3px 0.75rem;
-  border-radius: 8px;
-  background: var(--band);
-  color: var(--on-band);
-  font-family: var(--font-body);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-.sheet .box > .box-label b {
-  color: var(--gold);
 }
 .sheet .conditions {
   flex-wrap: wrap;
 }
-/* Six in the tile's width; a finger's slots stay wider and take a second row. */
-
 /* One corner for every small shape: a squircle, never a pill. The stat shields keep
    their half-round foot, which is theirs alone. */
 .sheet {
   --sq: 5px;
 }
-.sheet .pane-head,
-.sheet .box > .box-label {
+.sheet .pane-head {
   border-radius: var(--sq);
 }
-:is(.sheet, .lvl) :is(.facet, .mini, .type, .equip-empty) {
+:is(.sheet, .lvl) :is(.facet, .mini, .type) {
   border-radius: var(--sq);
-}
-.tstat-num {
-  grid-auto-flow: column;
-  justify-content: center;
-}
-.sheet-ident .sheet-level {
-  margin-left: 0;
-}
-@media (max-width: 46rem) {
-  .sheet-ident .sheet-level {
-    order: 0;
-    margin-left: 0;
-  }
 }
 
-/* "Mark 3 HP" keeps to one line. */
-/* In a narrow box, and with Massive as a fourth band, "mark 3 HP" is said in "3 HP". */
-/* Four bands with three-digit numbers do not fit a small phone's row: they take two. */
+/* A button that reads as a link in a line of text. */
 .linkish {
   padding: 0;
   border: 0;
@@ -1296,12 +806,6 @@ span.track[role='img'] {
   text-decoration: underline;
   cursor: pointer;
 }
-
-/* The dice tray: asks, rolls and the session's log, in the corner of the sheet. */
-.pcard-roll {
-  flex: none;
-  min-height: 22px;
-}
 .die-glyph {
   flex: none;
   width: 1.1rem;
@@ -1311,7 +815,7 @@ span.track[role='img'] {
   stroke-width: 1.8;
   stroke-linejoin: round;
 }
-/* The Dice button in the name bar: a button like its neighbours, in gold. */
+/* The floating Roll. */
 .btn.dice-btn {
   gap: 0.35rem;
   border-color: var(--gold);
@@ -1322,20 +826,8 @@ span.track[role='img'] {
 .sheet {
   padding-bottom: 3.5rem;
 }
-@media (max-width: 46rem) {
-  .tstat {
-    flex-direction: column;
-  }
-  .tstat > .tstat-num {
-    order: 2;
-  }
-  .tstat > .tstat-label {
-    order: 1;
-  }
-}
 @media print {
-  .dice-btn,
-  .pcard-roll {
+  .dice-btn {
     display: none;
   }
 }
@@ -1353,7 +845,6 @@ span.track[role='img'] {
 }
 
 /* Projects on the sheet: each a countdown of boxes ticked as progress is made. */
-/* The count is the project's badge: teal while it runs, gold once it is done. */
 .proj-boxes {
   grid-column: 1 / -1;
   display: flex;
@@ -1394,35 +885,15 @@ span.track[role='img'] {
   margin: 0;
 }
 
-/* Tablet: the six traits as two rows of three, so each name fits beside its Roll. */
-@media screen and (min-width: 46.01rem) and (max-width: 68rem) {
-  .traits {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
 /* A card's foot: its page on the left, its buttons together on the right, also
    when they wrap. */
 .pcard-foot {
   justify-content: flex-end;
 }
-/* The name bar's buttons wrap rather than run out of the bar, and a phone says "Share". */
-.sheet-actions {
-  flex-wrap: wrap;
-}
 /* A little room at the foot of the sheet. */
 .sheet {
   padding-bottom: 1rem;
 }
-@media (max-width: 46rem) {
-  .sheet-actions {
-    gap: 0.3rem;
-  }
-  .sheet-actions .btn {
-    padding-inline: 0.7rem;
-  }
-}
-
-/* Replace and Remove sit along the picture's foot, on a band so they read on any picture. */
 
 /* Ability cards: one card per ability of a class, subclass, ancestry, community or
    transformation. What the ability tracks sits in its foot. */
@@ -1443,39 +914,6 @@ span.track[role='img'] {
   letter-spacing: 0.1em;
 }
 
-/* Each trait is a tile of its own: number and name on top, its verbs
-   under them, so nothing is cut however narrow it gets. */
-.traits .tstat {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas:
-    'num name name'
-    'verbs verbs verbs';
-  gap: 0.1rem 0.45rem;
-  align-items: center;
-}
-.traits .tstat-num {
-  grid-area: num;
-}
-.traits .tstat-label {
-  display: contents;
-}
-.traits .tstat-label b {
-  grid-area: name;
-  font-size: 0.9rem;
-}
-.traits .tstat-label small {
-  grid-area: verbs;
-  line-height: 1.2;
-}
-@media (max-width: 46rem) {
-  /* Phone: a trait's verbs fold away. */
-  .traits .tstat {
-    grid-template-areas: 'num name name';
-  }
-  /* Phone: a small portrait beside the name bar. */
-}
-
 .ro-lock {
   display: contents;
   min-width: 0;
@@ -1483,26 +921,8 @@ span.track[role='img'] {
   padding: 0;
   border: 0;
 }
-.shared-note {
-  margin: 0.5rem 0 0;
-  padding: 0.35rem 0.65rem;
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-  background: var(--paper-sunk);
-  font-size: 0.84rem;
-}
-
-/* The hand of domain cards, and a campaign's rule cards: one card under another. */
-.hand {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.5rem;
-}
 
 /* ---- Campaign rules on the sheet (RulesPanel.tsx) ---- */
-.rules-pane .pane-head .stat-label a {
-  color: inherit;
-}
 .scar-list {
   display: grid;
   gap: 0.3rem;
@@ -1519,14 +939,6 @@ span.track[role='img'] {
   font: inherit;
   resize: vertical;
 }
-.rules-pane .pane-head {
-  flex-wrap: wrap;
-}
-.rules-pane .pane-head .stat-label {
-  min-width: 0;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
 /* ---- The sheet's Party page (PartyPane.tsx, party.ts) ---- */
 .party-grid {
   display: grid;
@@ -1535,41 +947,6 @@ span.track[role='img'] {
   align-items: start;
 }
 
-/* ---- The paper sheet's layout ---- */
-/* The kit's sheet layout (st-sheet, st-stat-row, st-sheet-columns) in Duality Town's
-   look: a plum band for the name, the pages and the actions; paper strips for the
-   stat rows; the Sheet page's columns, each one stack. */
-st-sheet.sheet {
-  /* Three columns still fit beside the rail on a laptop. */
-  --st-sheet-column: 17rem;
-  --st-sheet-rail: 18rem;
-  --st-stat-row-rule: var(--rule);
-  --st-stat-row-tile: 9.5rem;
-}
-.sheet::part(top) {
-  padding: 0.55rem 0.7rem 0.55rem 0.4rem;
-  border-radius: var(--radius);
-  background: var(--band);
-  color: var(--plum-tint);
-}
-.sheet::part(stats) {
-  margin-block-start: 0.5rem;
-  gap: 0.4rem;
-}
-.sheet::part(body) {
-  margin-block-start: 0.6rem;
-  gap: 0.75rem;
-}
-/* A long badge takes a second line before it covers the name. */
-.ability .pcard-title {
-  min-width: min-content;
-}
-.ability .pcard-badge {
-  flex: 0 1 auto;
-  min-width: 0;
-  text-align: end;
-  white-space: normal;
-}
 /* Story: the writing, with the notes and the projects at its right. */
 .story,
 .story-side,
@@ -1587,169 +964,19 @@ st-sheet.sheet {
     grid-area: 1 / 1;
   }
 }
-/* Nothing written: one line, with the button that opens the boxes. */
-/* The first stat row: the six traits, then Hope, each a tile. */
-st-stat-row.traits {
-  display: block;
-  margin: 0;
-}
-
-/* The second stat row: Evasion, Hit Points with the thresholds beside them, Stress,
-   Armor Slots, then Undo and Roll. One strip of paper, its cells split by rules. */
-.vitals-row::part(row) {
-  padding: 0.35rem 0.5rem;
-  border: 2px solid var(--frame);
-  border-radius: var(--radius);
-  background: var(--paper-raised);
-}
 @media screen {
   .print-only {
     display: none;
   }
 }
 
-/* The portrait rides in the name band, small, as on a phone. */
-
-/* The sheet's three pages, to the right of the name: a link each, the current one
-   underlined in gold. */
-.sheet-pages {
-  display: flex;
-  align-self: stretch;
-  align-items: stretch;
-  gap: 0.15rem;
-  padding-left: 0.9rem;
-  border-left: 1px solid color-mix(in srgb, var(--on-band) 22%, transparent);
-}
-.sheet-pages a {
-  display: flex;
-  align-items: center;
-  padding: 0.2rem 0.6rem;
-  border-bottom: 3px solid transparent;
-  color: var(--plum-tint);
-  font-weight: 600;
-  text-decoration: none;
-}
-.sheet-pages a:hover {
-  color: var(--on-band);
-}
-.sheet-pages a[aria-current='page'] {
-  border-bottom-color: var(--gold);
-  color: var(--on-band);
-  font-weight: 700;
-}
-
-/* The sheet's pages, under the stat rows: tabs on the box that holds what
-   they switch, so the top stays put and only the box changes. */
-
-/* ---- The sheet's top: the same on every page ----
-   Boxes of paper, each named on a plaque centred on its top edge, their contents
-   centred under it. First the Traits; then what harms you, what you attack with and
-   what you spend, a column each. */
-
-/* The traits, on a line of their own. */
-/* What a hit meets: Evasion, then the Armor Slots. */
-@media (min-width: 46.01rem) {
-  .sheet .traits::part(cells) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-@media (min-width: 64rem) {
-  .sheet .traits::part(cells) {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-}
-/* A trait: its number over its name and verbs, centred, with no box of its own. */
-.sheet .traits .tstat,
-.sheet .traits .tstat.spellcast {
-  position: relative;
-  gap: 0.1rem;
-  padding: 0.1rem 0.2rem;
-  border: 0;
-  background: none;
-  box-shadow: none;
-  text-align: center;
-}
-/* Wider than a phone: the number over the name over the verbs, centred. */
-@media (min-width: 46.01rem) {
-  .sheet .traits .tstat {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'num' 'name' 'verbs' 'tag';
-    justify-items: center;
-    align-content: start;
-  }
-  .sheet .traits .tstat-num {
-    font-size: 1.9rem;
-  }
-  .sheet .traits .tstat-label b {
-    justify-content: center;
-  }
-}
-/* The Spellcast trait's tag: centred under the trait, on a line of its own. */
-.sheet .traits .tstat-badge {
-  grid-area: tag;
-  display: block;
-  justify-self: center;
-  margin-top: 0.15rem;
-  padding: 0.15rem 0.5rem;
-  font-size: 0.62rem;
-  font-weight: 700;
-  line-height: 1.2;
-  text-transform: uppercase;
-}
-.sheet .traits .tstat-num {
-  min-width: 0;
-  height: auto;
-  padding: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-}
-/* A phone: three across and two down, each number over its whole name. */
 @media (max-width: 46rem) {
-  .sheet .traits::part(cells) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.45rem 0.2rem;
-  }
-  .sheet .traits .tstat {
-    align-content: start;
-    justify-items: center;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'num' 'name' 'tag';
-    gap: 0;
-  }
-  .sheet .traits .tstat-label .full {
-    display: inline;
-  }
-  .sheet .traits .tstat-label abbr {
-    display: none;
-  }
-  .sheet .traits .tstat-label b {
-    flex-wrap: wrap;
-    justify-content: center;
-    font-size: 0.82rem;
-  }
   .two-line .pcard-glyph {
     display: none;
   }
 }
 
-/* Three columns by use, of small boxes. Each box is as tall as what it holds, so none
-   stretches to match a taller neighbour. */
-
-/* Defense, Health and Hope: their parts stacked and centred, a rule between. */
-
-/* The Log page: one line per level gained or roll made. */
-/* The newest level's way back, at the end of its row. */
-
-@media (max-width: 46rem) {
-  .sheet-pages {
-    padding-left: 0;
-    border-left: 0;
-  }
-}
-/* Story has the column to itself: the notes get room to be read. */
 @media (pointer: coarse) {
-  .sheet-pages a,
   .pane-head a.stat-label {
     min-height: 40px;
   }
@@ -1757,25 +984,6 @@ st-stat-row.traits {
     display: inline-flex;
     align-items: center;
     min-width: 40px;
-  }
-}
-/* A trait beside Evasion and Armor has less room: a smaller number, so its verbs fit. */
-@media screen and (min-width: 46.01rem) {
-  .stat-row .tstat {
-    column-gap: 0.35rem;
-    padding: 0.3rem 0.4rem;
-  }
-  .stat-row .tstat-num {
-    min-width: 2.3rem;
-    height: 2.3rem;
-    font-size: 1.35rem;
-  }
-  .stat-row .tstat-label b {
-    letter-spacing: 0.02em;
-  }
-  .stat-row .tstat-label small {
-    font-size: 0.64rem;
-    hyphens: auto;
   }
 }
 /* ---- Undo toast: what a mark did, with a way back ----
@@ -1790,12 +998,17 @@ st-stat-row.traits {
   gap: 0.6rem;
   min-width: min(20rem, calc(100vw - 1rem));
   max-width: max(20rem, min(34rem, calc(100vw - 25rem)));
-  padding: 0.45rem 0.5rem 0.45rem 0.8rem;
-  border-radius: 8px;
-  background: var(--shade);
-  color: var(--on-band);
-  font-size: 0.84rem;
-  box-shadow: 0 6px 18px rgb(36 26 51 / 0.35);
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border-radius: 12px;
+  background: #241a33;
+  box-shadow: 0 12px 32px -8px rgb(20 10 40 / 0.6);
+  color: #f4eefc;
+  font-size: 0.88rem;
+}
+:root[data-theme='dark'] .undo-toast {
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.12),
+    0 12px 32px -8px rgb(0 0 0 / 0.8);
 }
 .undo-toast:not(.empty) {
   @media (prefers-reduced-motion: no-preference) {
@@ -1964,9 +1177,6 @@ st-stat-row.traits {
 :root:has(.dice-undo) .undo-toast {
   display: none;
 }
-/* On a phone every press is a finger: the page tabs are 40px tall at least. */
-
-/* Room under the page's last line, so the floating buttons never cover it. */
 /* What floats beside the stop sign, or would lie under it, makes way for it. */
 :root:root:has(st-stop-sign) {
   --stop-room: calc(

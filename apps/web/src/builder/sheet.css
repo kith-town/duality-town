@@ -92,7 +92,7 @@
   text-align: left;
   text-transform: none;
 }
-:is(.halves, .win) :is(.mini, .facet):hover:not(:disabled) {
+:is(.halves, .win) :is(.mini, .facet):hover:not(:disabled, [aria-pressed='true']) {
   background: color-mix(in srgb, var(--ink) 16%, transparent);
 }
 :is(.halves, .win) :is(.mini, .facet)[aria-pressed='true'] {
@@ -127,7 +127,7 @@
 /* A form in a block: each box under its own name. */
 .fields {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(8.75rem, 1fr));
   align-items: start;
   gap: 0.7rem 1rem;
 }
@@ -154,10 +154,12 @@
 /* Things to take one of, or to give back, a row each: what it is, then the button. */
 .offers {
   display: grid;
+  gap: 0.2rem;
   width: 100%;
 }
 .offers > li {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem 1rem;
   padding: 0.5rem 0.9rem;
@@ -172,8 +174,9 @@
 .offers > li.off > :first-child {
   color: var(--ink-muted);
 }
+/* Where a block is narrow, the button goes under the words. */
 .offers > li > :first-child {
-  flex: 1 1 0;
+  flex: 1 1 11rem;
   min-width: 0;
 }
 .offers small {
@@ -323,11 +326,6 @@
   max-width: 7rem;
   max-height: 9rem;
   border-radius: 10px;
-}
-.sheet-ident .art-frame img {
-  max-width: 6rem;
-  max-height: 4.75rem;
-  border-radius: 8px;
 }
 .art-empty {
   display: grid;
@@ -625,6 +623,14 @@ button.th-band:hover:not(:disabled) {
 }
 .counted {
   font-size: 0.9rem;
+}
+
+/* The Martial Artist's stances: those known, then those to learn. */
+.stances {
+  display: grid;
+  justify-items: start;
+  gap: 0.7rem;
+  width: 100%;
 }
 
 /* ---- Gear, Story, Log, Party ---------------------------------------------------------------- */

@@ -43,6 +43,7 @@
 
 .half-light > .lvl-top {
   display: grid;
+  align-content: start;
   justify-items: start;
   gap: 0.8rem;
 }

@@ -69,11 +69,6 @@
     align-items: center;
     justify-content: center;
   }
-  /* Small buttons inside a card's head: the head is a row of them, so they
-     grow with it rather than overflow. */
-  :root :is(.pcard-use, .pcard-roll, .facet.use) {
-    min-height: 40px;
-  }
   /* A custom item in the inventory is pressed to edit it. */
   :root .inv-item {
     min-height: 40px;
