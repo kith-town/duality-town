@@ -114,14 +114,16 @@ export function PageFrame({
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
   }, [viewing, shut])
-  // Select goes once it is pressed, so the keyboard is handed to what takes its place.
+  // The button that takes an entry goes once it is taken, so the keyboard is handed to the way on.
   const on = useRef<HTMLAnchorElement>(null)
-  const selected = useRef<string | null>(null)
-  const chosen = entry?.chosen ? entry.name : null
+  const read = viewing ? entry.name : null
+  const chosen = entry?.chosen ? read : null
+  const reading = useRef<string | null>(null)
   useEffect(() => {
-    if (chosen && selected.current === chosen) on.current?.focus({ preventScroll: true })
-    selected.current = null
-  }, [chosen])
+    if (chosen && reading.current === chosen && document.activeElement === document.body)
+      on.current?.focus({ preventScroll: true })
+    reading.current = read
+  }, [chosen, read])
   if (!f) return null
   const name = viewing ? entry.name : title
   // Gold once this page has all it needs: the way on is then what comes next.
@@ -187,14 +189,7 @@ export function PageFrame({
           <StillHere c={f.c} page={f.page} peek={peek} />
           <span className="wz-on">
             {viewing && entry.choose && (
-              <button
-                type="button"
-                className="btn"
-                onClick={() => {
-                  selected.current = entry.name
-                  entry.choose?.run()
-                }}
-              >
+              <button type="button" className="btn" onClick={entry.choose.run}>
                 {entry.choose.label}
               </button>
             )}

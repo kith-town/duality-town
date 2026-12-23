@@ -86,6 +86,36 @@ test('Escape closes a note, then the entry it was read in', async ({ page }) => 
   await expect(select).toHaveCount(0)
 })
 
+test('the keyboard keeps its place when the button it pressed goes', async ({ page }) => {
+  await start(page)
+  await next(page, 'Ancestry')
+  const onward = wizard(page).getByRole('link', { name: /Community/ })
+  await wizard(page).getByRole('button', { name: /^Elf/ }).first().click()
+  await wizard(page).getByRole('button', { name: 'Select Elf' }).press('Enter')
+  await expect(onward).toBeFocused()
+
+  // One feature of another ancestry, then its other: whole again, and both buttons are gone.
+  await wizard(page)
+    .getByRole('button', { name: /^‹ Back/ })
+    .click()
+  await wizard(page)
+    .getByRole('button', { name: /^Dwarf/ })
+    .first()
+    .click()
+  const takeOne = wizard(page).getByRole('button', { name: 'Take only this feature' })
+  await takeOne.first().press('Enter')
+  await expect(takeOne).toHaveCount(1)
+  await takeOne.press('Enter')
+  await expect(onward).toBeFocused()
+
+  await next(page, 'Community')
+  await next(page, 'Transformation')
+  await next(page, 'Traits')
+  await wizard(page).getByRole('button', { name: 'Use suggested' }).first().click()
+  await wizard(page).getByRole('button', { name: 'Clear' }).press('Enter')
+  await expect(wizard(page).getByRole('button', { name: 'Use suggested' }).first()).toBeFocused()
+})
+
 test('a new character uses the empty one left before', async ({ page }) => {
   await start(page)
   await page.goto('/build/')
