@@ -1921,7 +1921,7 @@ st-campaign.camp-dash::part(main) {
 .live-error {
   margin: 0;
   font-size: 0.8rem;
-  color: var(--domain-blade);
+  color: color-mix(in srgb, var(--domain-blade) var(--tone), var(--tone-to));
 }
 .live-table h1.camp-name {
   margin: 0;

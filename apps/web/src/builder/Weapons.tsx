@@ -1,6 +1,6 @@
 /** What a character attacks with, on the sheet's Play page: a block to each, and its Attack. */
 import type { ReactNode } from 'react'
-import { numbersOnly } from './abilities'
+import { allCounted } from './abilities'
 import { type Derived, TRAITS } from './character'
 import { gearPath } from './homebrew'
 import { cap, Md } from './marks'
@@ -78,7 +78,7 @@ export const damageSum = (w: SheetWeapon, d: Derived): string[] => [
 ]
 
 /** What a weapon adds to its attack roll: the trait it uses, or the ones it can. */
-function attackOf(w: SheetWeapon, d: Derived) {
+export function attackOf(w: SheetWeapon, d: Derived) {
   const choices = weaponTraits(w, d)
   const trait = choices.length === 1 ? choices[0] : undefined
   const mod = trait ? d.traits[trait] : null
@@ -117,7 +117,7 @@ export function WeaponBlock({
 }) {
   const { total, words, lines } = attackOf(w, d)
   const { feature } = w
-  const counted = feature && numbersOnly(feature.text)
+  const counted = feature && allCounted(feature.text)
   const burden = w.burden ? `, ${w.burden.toLowerCase()}` : ''
   return (
     <AttackBlock

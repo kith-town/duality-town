@@ -31,6 +31,19 @@ test('a second weapon is carried, equipped for a Stress, and taken back', async 
   await expect(page.getByRole('button', { name: 'Equip Longbow…' })).toBeVisible()
 })
 
+test('a carried weapon’s note has the numbers it will have in hand', async ({ page }) => {
+  // Reliable adds one to a Broadsword's attack rolls.
+  await openSheet(page, { ...bard, carried: ['broadsword'] })
+  await toTab(page, 'Gear')
+  await page.getByRole('button', { name: 'Broadsword', exact: true }).click()
+  await expect(page.locator('.tell-note')).toContainText('Melee, Agility +1')
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Equip Broadsword…' }).click()
+  await page.getByRole('button', { name: 'Now: mark a Stress, equip Broadsword' }).click()
+  await toTab(page, 'Play')
+  await expect(page.locator('.wp', { hasText: 'Broadsword' })).toContainText('Agility +1')
+})
+
 test('a Brawler puts a weapon away and fights barehanded again', async ({ page }) => {
   await openSheet(page, { ...bard, class: 'brawler', subclass: 'martial-artist' })
   await toTab(page, 'Gear')

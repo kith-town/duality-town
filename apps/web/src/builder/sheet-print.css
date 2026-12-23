@@ -25,9 +25,9 @@
   }
   .sheet-lead,
   .halves + .fabs,
-  .halves ~ .quickbar,
   .halves
     :is(
+      .quickbar,
       .back,
       .who-camp,
       .art:has(.art-empty),
@@ -219,7 +219,13 @@
   }
   .print-blank
     .halves
-    :is(.gold-row > b, .counter .stepper-val:not(.chosen) b, .rule-count b, .prayer-die b) {
+    :is(
+      .gold-row > b,
+      .counter .stepper-val:not(.chosen) b,
+      .rule-count b,
+      .feed .track + span,
+      .prayer-die b
+    ) {
     visibility: hidden;
   }
   /* Lines to write on. */

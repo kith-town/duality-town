@@ -9,7 +9,7 @@ import { type CSSProperties, type ReactNode, type RefObject, useState } from 're
 import { ruleConditions } from '../campaigns/rulesets'
 import { MAX_FEAR } from '../table/protocol'
 import { Artwork } from './Artwork'
-import { numbersOnly } from './abilities'
+import { allCounted } from './abilities'
 import { BeastTag } from './Beast'
 import { ClassResource } from './ClassResource'
 import { CONDITIONS } from './character'
@@ -155,7 +155,7 @@ function Guard({ desk: { c, d, play } }: { desk: Desk }) {
   const feature = armor?.feature
   // Bare Bones (a Valor card) sets the numbers of who wears none.
   const bare = d.armorScore.parts.some(p => p.label === 'Bare Bones')
-  const counted = feature && numbersOnly(feature.text)
+  const counted = feature && allCounted(feature.text)
   return (
     <div className="guard">
       <div className="figure evasion">

@@ -62,6 +62,18 @@ test('loadout and vault print in full, and none covers another', async ({ page, 
   await expect(page.locator('.halves .notes')).toBeHidden()
 })
 
+test('the bar that follows a phone down the page stays off the paper', async ({
+  page,
+  isMobile
+}) => {
+  test.skip(!isMobile, 'a wide window has no bar')
+  await openSheet(page, wizard)
+  await page.locator('[data-deck="vault"]').scrollIntoViewIfNeeded()
+  await expect(page.locator('.quickbar')).toBeVisible()
+  await onPaper(page)
+  await expect(page.locator('.quickbar')).toBeHidden()
+})
+
 test('a sheet for pencil has no marks and lines to write on', async ({ page, isMobile }) => {
   test.skip(isMobile, 'paper is the same from any screen')
   await openSheet(page, wizard)

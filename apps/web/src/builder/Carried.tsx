@@ -14,10 +14,9 @@ import {
   swapIn
 } from './hands'
 import { gearPath, ownWeapons, weaponOf } from './homebrew'
-import { cap, Md } from './marks'
+import { Md } from './marks'
 import { Note } from './Note'
-import { weaponTraits } from './rollAsks'
-import { signed } from './stats'
+import { attackOf } from './Weapons'
 
 /** On a Brawler's primary: the way back to Brawler's Strike, with the weapon kept. */
 export function PutAway({ desk: { c, play } }: { desk: Desk }) {
@@ -56,10 +55,7 @@ const TIERS = [1, 2, 3, 4].map(tier => ({
 /** What a carried weapon would do in hand, in a line. */
 function inShort({ w, d }: ReturnType<typeof inHand>): string {
   if (!w) return ''
-  const traits = weaponTraits(w, d).map(t => `${cap(t)} ${signed(d.traits[t]?.value ?? 0)}`)
-  const [only] = traits
-  const how = traits.length === 1 && only ? only : 'a trait of your choice'
-  return `${w.range}, ${how}, ${w.damage} ${w.type}.${
+  return `${w.range}, ${attackOf(w, d).words}, ${w.damage} ${w.type}.${
     w.feature ? ` ${w.feature.name}: ${w.feature.text}` : ''
   }`
 }

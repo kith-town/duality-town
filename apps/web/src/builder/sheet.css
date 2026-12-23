@@ -419,7 +419,7 @@ main :has(.halves) {
 }
 .art-note {
   max-width: 14rem;
-  color: #ffb4a8;
+  color: color-mix(in srgb, var(--domain-blade) var(--tone), var(--tone-to));
   font-size: 0.82rem;
 }
 
