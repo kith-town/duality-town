@@ -53,6 +53,7 @@ import {
   safetyChangeOf,
   siteGateway
 } from 'kithtown/kith/worker'
+import { reportError } from 'kithtown/worker/errors'
 import { type Identity, json } from './auth/index'
 import type { Sql } from './db'
 import { notAway, tellKithGone } from './kithAway'
@@ -223,6 +224,7 @@ export async function setUpOnKith(
   const client = siteGateway(kith, me.discordId)
   /** The name Kith may have made it with, though its answer never came. */
   let first: string | undefined
+  let failed: unknown
   try {
     for (const pause of [0, wait]) {
       if (pause > 0) await new Promise(resolve => setTimeout(resolve, pause))
@@ -283,7 +285,10 @@ export async function setUpOnKith(
         await tellNames(kith, sql, me, row.campaign_id)
         return
       } catch (error) {
-        if (!(error instanceof KithError) || error.status >= 500 || BUSY.has(error.status)) continue
+        if (!(error instanceof KithError) || error.status >= 500 || BUSY.has(error.status)) {
+          failed = error
+          continue
+        }
         // Refused (another GM's table, a bad name): asking again changes nothing.
         if (picked === undefined || pick !== undefined) return
         // Its pick can't be linked any more (it ended, say): a new one, then, as for any other.
@@ -295,6 +300,7 @@ export async function setUpOnKith(
         )
       }
     }
+    if (failed !== undefined) reportError(failed, { where: 'kith.setup', table: id })
   } catch (error) {
     console.warn('[kith] a table’s Kith.town side was not set up', error)
   }
