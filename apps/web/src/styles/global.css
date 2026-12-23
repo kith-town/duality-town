@@ -43,6 +43,8 @@
   --block: color-mix(in srgb, var(--ink) 5%, var(--light));
   --row: color-mix(in srgb, var(--ink) 4%, transparent);
   --gold: #e8c36a;
+  /* What is chosen: gold, thin enough for words to read on. Small words there take --ink-soft. */
+  --chosen: color-mix(in srgb, var(--gold) 32%, transparent);
   --teal: #0f6b70;
   /* Roles that differ between light and dark (the dark values are below). In
      light they are the palette above. --band fills the strips and bars that
@@ -129,12 +131,13 @@
     --rule: #3b3249;
     --ink: #eee8f5;
     --ink-soft: #d5cde2;
-    --ink-muted: #a99fba;
+    --ink-muted: #b4abc5;
     --plum: #cdbcf2;
     --plum-tint: #c5bbda;
     --dark: #191028;
     --light: #2a2237;
     --block: #352c44;
+    --chosen: color-mix(in srgb, var(--gold) 24%, transparent);
     --band: #4a3f66;
     --chrome: #21183a;
     --frame: #7a66ad;

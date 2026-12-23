@@ -169,7 +169,8 @@
   background: var(--row);
 }
 .offers > li.on {
-  background: color-mix(in srgb, var(--gold) 32%, transparent);
+  --ink-muted: var(--ink-soft);
+  background: var(--chosen);
 }
 .offers > li.off > :first-child {
   color: var(--ink-muted);
@@ -933,6 +934,7 @@ button.th-band:hover:not(:disabled) {
 }
 .halves .notice,
 .suggestion {
+  --ink-muted: var(--ink-soft);
   margin: 0;
   padding: 0.75rem 1.1rem;
   border: 0;

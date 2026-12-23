@@ -127,6 +127,7 @@
 /* ---- What came over from Demiplane (DemiplaneImport.tsx) ------------------------------------- */
 
 .dp-said {
+  --ink-muted: var(--ink-soft);
   display: grid;
   justify-items: start;
   gap: 0.6rem;
@@ -139,7 +140,7 @@
 .dp-said.bad {
   background: color-mix(in srgb, var(--domain-blade) 14%, var(--light));
 }
-.dp-said > h3 {
+.dp-notes > h2 {
   font-size: 1.06rem;
 }
 .dp-said :is(ul, ol) {

@@ -252,9 +252,15 @@
   background: color-mix(in srgb, var(--gold) 16%, transparent);
 }
 .mx-row.on {
-  background: color-mix(in srgb, var(--gold) 32%, transparent);
+  --ink-muted: var(--ink-soft);
+  background: var(--chosen);
 }
-.mx-row.off {
+/* What cannot be taken now is quieter, and can still be read. */
+.mx-row.off,
+.mx-row.off :is(b, .mx-text, .mx-subs) {
+  color: var(--ink-muted);
+}
+.mx-row.off .domain-icon {
   opacity: 0.6;
 }
 /* A row that opens says so at its end, and there the one that is chosen has its mark. */

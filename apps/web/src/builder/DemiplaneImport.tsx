@@ -140,7 +140,7 @@ export function ImportNotes({
     })
   return (
     <section className="dp-said dp-notes" aria-label="Import notes">
-      <h3>From Demiplane: check these</h3>
+      <h2>From Demiplane: check these</h2>
       <ul>
         {notes.map((n, i) => (
           <li key={n}>
