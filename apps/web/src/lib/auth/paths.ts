@@ -47,11 +47,16 @@ export const SIGN_IN_PAGES = {
  */
 export const SIGN_IN_FAILED = 'dt_sign_in=failed'
 
+/** As `SIGN_IN_FAILED`, for one not started since Kith.town isn't answering (`awayMark`). */
+export const SIGN_IN_AWAY = 'dt_sign_in=away'
+
 /** Kith, where this site's accounts sign in (`handOff`), its hand-off address, and what it calls this site. */
 export const KITH = {
   name: 'kith',
   self: 'duality-town',
-  handOff: `${KITH_SITE}/auth/hand-off/`
+  handOff: `${KITH_SITE}/auth/hand-off/`,
+  /** Answers well while Kith.town works: asked before a visitor is sent there to sign in. */
+  health: '/healthz'
 } as const
 
 /** The one host Kith hands visitors back to: a local build signs in with Discord. */

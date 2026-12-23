@@ -1,7 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, spyOn } from 'bun:test'
 import { fakeKith } from 'kithtown/client/testing'
 import type { SessionAnswer } from '../../lib/auth/paths'
-import { AUTH_PATHS, KITH, SIGN_IN_FAILED, SITE_HOST, signInFor } from '../../lib/auth/paths'
+import {
+  AUTH_PATHS,
+  KITH,
+  SIGN_IN_AWAY,
+  SIGN_IN_FAILED,
+  SITE_HOST,
+  signInFor
+} from '../../lib/auth/paths'
 import type { AuthDeps } from '../auth/index'
 import { discordAvatar, handleAuth, identityOf, KITH_AWAY } from '../auth/index'
 import { SESSION_MS, waitingFor } from '../auth/store'
@@ -15,9 +22,12 @@ const ORIGIN = 'https://duality.town'
 type Call = { url: string; authorization: string | null }
 let calls: Call[]
 let discordUser: Record<string, unknown>
+const kithHealth = new URL(KITH.health, KITH.handOff).href
+let kithWell = true
 
 beforeEach(() => {
   calls = []
+  kithWell = true
   discordUser = { id: '80351110224678912', username: 'rae', global_name: 'Rae Voss', avatar: null }
   spyOn(globalThis, 'fetch').mockImplementation((async (
     input: string | URL | Request,
@@ -29,6 +39,7 @@ beforeEach(() => {
       return Response.json({ access_token: 'discord-token', token_type: 'Bearer' })
     // The kit asks Discord's versioned API.
     if (request.url === 'https://discord.com/api/v10/users/@me') return Response.json(discordUser)
+    if (request.url === kithHealth) return new Response(null, { status: kithWell ? 200 : 503 })
     return new Response('unexpected', { status: 500 })
   }) as unknown as typeof fetch)
 })
@@ -394,6 +405,21 @@ describe('Sign in with Kith', () => {
     expect(kith.origin + kith.pathname).toBe(KITH.handOff)
     expect(kith.searchParams.get('for')).toBe('duality-town')
     expect(kith.searchParams.get('sign-in')).toBe('here')
+  })
+
+  it('keeps the visitor here, told so, while Kith.town isn’t answering', async () => {
+    kithWell = false
+    const errors = spyOn(console, 'error').mockImplementation(() => undefined)
+    try {
+      const start = await answer(
+        get(`${AUTH_PATHS.handOff}?from=kith&sign-in=1&to=%2Fbuild%2F`),
+        deps()
+      )
+      expect(start.headers.get('location')).toBe('/sign-in/?to=%2Fbuild%2F')
+      expect(cookies(start)).toContain(SIGN_IN_AWAY)
+    } finally {
+      errors.mockRestore()
+    }
   })
 
   it('marks a sign-in Kith could not finish, so the page can say so', async () => {

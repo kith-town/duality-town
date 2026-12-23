@@ -19,7 +19,7 @@ import type { KithBinding } from 'kithtown/client'
 import { forgetKithCharacters, KithRefusal } from 'kithtown/kith/worker'
 import { json } from 'kithtown/worker'
 import { type Auth, createAuth, type Identity } from 'kithtown/worker/auth'
-import { AUTH_PATHS, KITH, SIGN_IN_FAILED, SIGN_IN_PAGES } from '../../lib/auth/paths'
+import { AUTH_PATHS, KITH, SIGN_IN_AWAY, SIGN_IN_FAILED, SIGN_IN_PAGES } from '../../lib/auth/paths'
 import type { Sql } from '../db'
 import { dropPortraits, type PortraitStore, portraitKeys } from '../portraits'
 import { exportSavedRows } from './export'
@@ -94,6 +94,8 @@ function authOf(deps: AuthDeps): Auth {
     frontDoor: '/build/',
     // A sign-in that did not finish, so the page it comes back to can say so.
     failedMark: SIGN_IN_FAILED,
+    // Nor one that Kith.town can't be asked for just now: they stay here, told so.
+    awayMark: SIGN_IN_AWAY,
     // A first sign-in takes over the account made ahead under its Discord
     // username, so the characters and seats saved for that player wait for them.
     // Staging has no Discord client, so it can't ask Discord for the username.
@@ -108,6 +110,7 @@ function authOf(deps: AuthDeps): Auth {
       ...HAND_OFF,
       // Signed out of Kith.town, Sign in lands on this site's own page.
       ownSignIn: SIGN_IN_PAGES.signIn,
+      health: KITH.health,
       ...(deps.kith ? { relay: deps.kith } : {})
     },
     now: deps.now,
