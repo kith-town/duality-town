@@ -25,8 +25,19 @@ function opens(href: string): boolean {
   }
 }
 
+/** One tier's value in a weapon or armor table: "Tier 2: d8+4 phy", "Tier 1: 5/11". */
+const TIER_VALUE = /Tier \d: \S+(?: (?:phy|mag))?/g
+
 const marked = new Marked({
   gfm: true,
+  // A tier's value stays on one line ("Tier 1: d8+1 phy Tier / 2:" does not read).
+  walkTokens(token) {
+    if (token.type === 'text' && /^Tier 1: .* Tier 2: /.test(token.text)) {
+      token.text = token.text.replace(TIER_VALUE, (value: string) =>
+        value.replaceAll(' ', '\u00a0')
+      )
+    }
+  },
   // A GM's own rules are drawn on every player's page. HTML is never read as HTML, so all of it
   // is text, which is escaped: reading it and escaping it later lets what follows a `<kbd>` through.
   tokenizer: {
@@ -41,6 +52,11 @@ const marked = new Marked({
     // The SRD has no pictures, and one in a GM's rule would have every player's browser fetch it.
     image({ text }) {
       return escaped(text)
+    },
+    // A table cell of sentences, not a value, is marked for the stylesheet's measure.
+    tablecell({ header, text, tokens }) {
+      if (header || text.length < 80) return false
+      return `<td class="prose-cell">${this.parser.parseInline(tokens)}</td>\n`
     },
     heading({ tokens, depth }) {
       const html = this.parser.parseInline(tokens)

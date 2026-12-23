@@ -105,4 +105,22 @@ describe('text a GM wrote', () => {
     expect(md('![A map](https://elsewhere.example/x.png)')).toBe('<p>A map</p>\n')
     expect(md('![A map](/auth/sign-in/)')).toBe('<p>A map</p>\n')
   })
+
+  test('each tier of a value in a table stays on one line', () => {
+    const cell = '| Tier 1: d8+1 phy Tier 2: d8+4 phy | Tier 1: 5/11 Tier 2: 7/16 |'
+    const html = md(`| Damage | Thresholds |\n| --- | --- |\n${cell}`)
+    expect(html).toContain(
+      '<td>Tier\u00a01:\u00a0d8+1\u00a0phy Tier\u00a02:\u00a0d8+4\u00a0phy</td>'
+    )
+    expect(html).toContain('<td>Tier\u00a01:\u00a05/11 Tier\u00a02:\u00a07/16</td>')
+    expect(md('Tier 1: the first tier.')).toBe('<p>Tier 1: the first tier.</p>\n')
+  })
+
+  test('a table cell of sentences is marked, a value is not', () => {
+    const prose =
+      'On a successful attack, you can temporarily rope the target instead of dealing damage.'
+    const html = md(`| Name | Feature |\n| --- | --- |\n| Lasso | ${prose} |`)
+    expect(html).toContain(`<td class="prose-cell">${prose}</td>`)
+    expect(html).toContain('<td>Lasso</td>')
+  })
 })
