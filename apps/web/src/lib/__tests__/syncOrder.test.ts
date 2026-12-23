@@ -15,7 +15,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 let account = new Map<string, Item>()
 let refused = 0
 /** What happens on the way: 'lost' takes the save and drops the answer. */
-let way: 'ok' | 'lost' | 'down' | 'large' = 'ok'
+let way: 'ok' | 'lost' | 'down' | 'large' | 'unlinked' = 'ok'
 let slow = 0
 let duringList: () => void = () => {}
 let who: string | null = null
@@ -35,6 +35,7 @@ async function worker(url: string, init?: RequestInit): Promise<Response> {
     return json({})
   }
   if (way === 'large') return json({}, 413)
+  if (way === 'unlinked') return json({}, 403)
   const body = JSON.parse(String(init?.body)) as Item
   await Bun.sleep(slow)
   const on = Number(new Headers(init?.headers).get(SAVED_ON) ?? Number.NaN)
@@ -237,6 +238,19 @@ it('says an item is too large rather than that the account is away', async () =>
   way = 'ok'
   edit({ notes: 'short' })
   await Bun.sleep(850)
+  expect(sync.status()).toBe('saved')
+})
+
+it('says a campaign waits for the link to Kith.town, and saves it once linked', async () => {
+  way = 'unlinked'
+  edit({ notes: 'x' })
+  await Bun.sleep(850)
+  expect(sync.status()).toBe('notLinked')
+  way = 'down'
+  await refresh()
+  expect(sync.status()).toBe('failed')
+  way = 'ok'
+  await refresh()
   expect(sync.status()).toBe('saved')
 })
 

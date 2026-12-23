@@ -22,6 +22,7 @@ import { refreshSession, sessionState, subscribeSession } from './auth/session'
 import { merge3 } from './merge3'
 import { mergeLists, type Synced, same } from './mergeLists'
 import { SAVED_ON } from './savedOn'
+import type { SyncStatus } from './syncStatus'
 
 const SEND_AFTER_MS = 800
 /** The first and the longest pause before what did not arrive is sent again. */
@@ -31,16 +32,6 @@ const MAX_RETRY_MS = 120_000
 const FOCUS_MS = 10_000
 /** How often one save is merged and sent again while another device keeps saving. */
 const MAX_MERGES = 4
-
-export type SyncStatus =
-  /** Signed out: this browser only. */
-  | 'local'
-  | 'syncing'
-  | 'saved'
-  /** Signed in, but a send did not arrive; it is tried again with a growing pause. */
-  | 'failed'
-  /** Something here is larger than the account takes, so it stays in this browser alone. */
-  | 'tooLarge'
 
 /** What a store tells its sync: an item saved or deleted on this device. */
 export type LocalChange<T> =
@@ -308,8 +299,11 @@ export function createAccountSync<T extends Synced, Name extends string>({
 
   /** Items over the account's size limit: sending one again, unchanged, changes nothing. */
   const tooLarge = new Set<string>()
+  /** New campaigns refused until their GM's account is linked (`src/server/kithStart.ts`). */
+  const notLinked = new Set<string>()
 
   async function put(c: T, merges = 0): Promise<void> {
+    notLinked.delete(c.id)
     const asked = removals
     const base = baseOf(c)
     noteSent(c)
@@ -331,6 +325,7 @@ export function createAccountSync<T extends Synced, Name extends string>({
       tooLarge.add(c.id)
       return
     }
+    if (res.status === 403) notLinked.add(c.id)
     if (!res.ok && res.status !== 412) throw new Error(`save answered ${res.status}`)
     const theirs = upgrade((await res.json()) as T)
     if (asked !== removals) return
@@ -385,7 +380,11 @@ export function createAccountSync<T extends Synced, Name extends string>({
         return setStatus(unsent.length ? 'tooLarge' : 'saved')
       }
     }
-    setStatus('failed')
+    const linkOnly =
+      notLinked.size > 0 &&
+      pendingDeletes().length === 0 &&
+      all().every(item => !isUnsent(item) || notLinked.has(item.id) || tooLarge.has(item.id))
+    setStatus(linkOnly ? 'notLinked' : 'failed')
     if (retry || accountId() === null) return
     retry = setTimeout(() => {
       retry = null
@@ -415,6 +414,7 @@ export function createAccountSync<T extends Synced, Name extends string>({
   }
 
   async function readAccount(): Promise<void> {
+    notLinked.clear()
     setStatus('syncing')
     deletedMeanwhile.clear()
     try {

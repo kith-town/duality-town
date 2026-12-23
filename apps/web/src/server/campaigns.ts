@@ -7,9 +7,11 @@
  *     newer (`updatedAt`): the answer is the one kept, so the last edit wins
  *     and a stale device learns it lost. A save that names the copy it was edited
  *     from (`savedOn`) lands only on that copy, or is answered 412 with the newer one.
+ *     A new one needs its GM linked to Kith.town (`./kithStart.ts`).
+ *   - `/api/campaigns/start` → starting one (`./kithStart.ts`).
  *   - `DELETE /api/campaigns/<id>` → gone, for every device, its table with it, and Kith.town told.
  *
- * Campaigns keep working signed out, from the browser's own copy
+ * Campaigns already made keep working signed out, from the browser's own copy
  * (`src/campaigns/store.ts`); these routes answer 401 then.
  */
 
@@ -19,18 +21,19 @@ import { savedOn } from '../lib/savedOn'
 import { type Identity, json, sameOrigin } from './auth/index'
 import type { Sql } from './db'
 import { tellKithGone } from './kithAway'
-import { tellNames } from './kithName'
+import { NAMING_MS, tellNames } from './kithName'
+import { handleStart, mayKeepNew, START_REFUSALS } from './kithStart'
+import { MAX_CAMPAIGNS } from './newTable'
 import { saveOn } from './saveOn'
 import { closeCampaignTable, type TableRooms } from './tables'
 
 export const CAMPAIGNS_PATH = '/api/campaigns'
 /** A campaign with a long session log is tens of kilobytes; this leaves room. */
 export const MAX_BODY_BYTES = 256 * 1024
-export const MAX_CAMPAIGNS = 100
 
 const ID = /^[a-z0-9-]{4,40}$/
 
-type Saved = { id: string; version: number; updatedAt: number }
+type Saved = { id: string; version: number; updatedAt: number; createdAt?: unknown }
 
 type Row = { id: string; body: string; updated_at: number; deleted_at: number | null }
 
@@ -61,7 +64,7 @@ export async function handleCampaigns(
 
   // A name typed here that Kith.town has not taken yet, after the answer (`./kithName.ts`).
   const named = async (campaignId?: string) => {
-    const telling = tellNames(kith, sql, me, campaignId)
+    const telling = tellNames(kith, sql, me, campaignId, Date.now, waitUntil ? NAMING_MS : 0)
     if (waitUntil) waitUntil(telling)
     else await telling
   }
@@ -71,9 +74,11 @@ export async function handleCampaigns(
     await named()
     return answer
   }
+  const starting = { sql, me, now, kith, waitUntil }
+  if (id === 'start') return handleStart(request, starting)
   if (!ID.test(id)) return json({ errorMessage: 'No such campaign' }, 404)
   if (method === 'PUT') {
-    const answer = await save(request, sql, me.accountId, id)
+    const answer = await save(request, starting, id)
     if (answer.ok) await named(id)
     return answer
   }
@@ -111,7 +116,13 @@ async function list(sql: Sql, accountId: string): Promise<Response> {
   return json(answer)
 }
 
-async function save(request: Request, sql: Sql, accountId: string, id: string): Promise<Response> {
+async function save(
+  request: Request,
+  starting: Parameters<typeof mayKeepNew>[0],
+  id: string
+): Promise<Response> {
+  const { sql } = starting
+  const { accountId } = starting.me
   const text = await request.text()
   if (new TextEncoder().encode(text).length > MAX_BODY_BYTES)
     return json({ errorMessage: 'That campaign is too large to save' }, 413)
@@ -150,16 +161,25 @@ async function save(request: Request, sql: Sql, accountId: string, id: string): 
       'select count(*) as n from campaigns where account_id = ? and deleted_at is null',
       accountId
     )
-    if ((count?.n ?? 0) >= MAX_CAMPAIGNS)
-      return json({ errorMessage: `An account holds ${MAX_CAMPAIGNS} campaigns at most` }, 409)
+    if ((count?.n ?? 0) >= MAX_CAMPAIGNS) return json({ errorMessage: START_REFUSALS.full }, 409)
+    const refusal = await mayKeepNew(starting, body.createdAt)
+    if (refusal !== null) return refusal
   }
   await sql.run(
     `insert into campaigns (account_id, id, body, updated_at, deleted_at) values (?, ?, ?, ?, null)
-     on conflict (account_id, id) do update set body = excluded.body, updated_at = excluded.updated_at`,
+     on conflict (account_id, id) do update set body = excluded.body, updated_at = excluded.updated_at
+       where campaigns.deleted_at is null and campaigns.updated_at <= excluded.updated_at`,
     accountId,
     id,
     text,
     body.updatedAt
   )
-  return json(body)
+  // Deleted, or saved newer, while Kith was asked: that stands.
+  const saved = await sql.first<{ body: string }>(
+    'select body from campaigns where account_id = ? and id = ? and deleted_at is null',
+    accountId,
+    id
+  )
+  if (saved === null) return json({ errorMessage: 'Deleted' }, 410)
+  return json(JSON.parse(saved.body))
 }

@@ -294,6 +294,11 @@ describe('exporting an account', () => {
       "insert into saved_versions (account_id, kind, item_id, body, updated_at, kept_at) values (?, 'campaign', 'c1', '{}', 4, 15)",
       id
     )
+    run('insert into kith_linked (account_id, linked_at) values (?, 16)', id)
+    run(
+      "insert into kith_picks (account_id, kith_campaign_id, campaign_id, name, picked_at) values (?, 'k2', 'c2', 'Salt', 17)",
+      id
+    )
     const res = await answer(get(AUTH_PATHS.exportAccount, session), d)
     expect(res.status).toBe(200)
     expect(res.headers.get('content-disposition')).toStartWith('attachment; filename="dt-account-')
@@ -325,6 +330,8 @@ describe('exporting an account', () => {
       campaignsOffKithTown: [{ campaignId: 'c1', kithCampaignId: 'k1', offAt: 12 }],
       campaignsKithSectionHidden: [{ campaignId: 'c1', hiddenAt: 13 }],
       kithSeatAnswers: [{ tableId: 't1', kithCampaignId: 'k1', answeredAt: 14 }],
+      kithLinkedAt: 16,
+      kithPicks: [{ campaignId: 'c2', kithCampaignId: 'k2', name: 'Salt', pickedAt: 17 }],
       overwrittenVersions: [
         { kind: 'campaign', id: 'c1', body: {}, updatedAt: 4, overwrittenAt: 15 }
       ],

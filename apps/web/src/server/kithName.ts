@@ -49,15 +49,23 @@ type Waiting = {
 }
 
 /**
+ * How long a campaign's first name is left to be typed before Kith makes its side,
+ * whose address there keeps the name it is made with. `waitUntil` gives 30 seconds in all.
+ */
+export const NAMING_MS = 10_000
+
+/**
  * Kith is asked for each name of this GM's that waits (one campaign's, or all),
- * and the live table takes it once Kith has. Runs after the answer; never throws.
+ * and the live table takes it once Kith has. `naming` waits for the rest of a first name.
+ * Runs after the answer; never throws.
  */
 export async function tellNames(
   kith: KithBinding | undefined,
   sql: Sql,
   me: Identity,
   campaignId?: string,
-  clock: () => number = Date.now
+  clock: () => number = Date.now,
+  naming = 0
 ): Promise<void> {
   try {
     const tables = await sql.all<{ id: string }>(
@@ -68,7 +76,11 @@ export async function tellNames(
       campaignId ?? null
     )
     for (const { id } of tables)
-      for (let asks = 0; asks < MAX_ASKS && (await tellName(kith, sql, me, id, clock)); asks++);
+      for (
+        let asks = 0;
+        asks < MAX_ASKS && (await tellName(kith, sql, me, id, clock, naming));
+        asks++
+      );
   } catch (error) {
     console.warn('[kith] a campaign’s new name was not told', error)
   }
@@ -80,7 +92,8 @@ async function tellName(
   sql: Sql,
   me: Identity,
   id: string,
-  clock: () => number
+  clock: () => number,
+  naming: number
 ): Promise<boolean> {
   const at = clock()
   const row = await sql.first<Waiting>(
@@ -119,8 +132,10 @@ async function tellName(
     kept(row.name_pending)
   )
   // Nameless until now, so Kith was never asked for its side of it.
-  if (taken && row.name.trim() === '' && row.kith_campaign_id === null)
+  if (taken && row.name.trim() === '' && row.kith_campaign_id === null) {
+    if (naming > 0) await new Promise(resolve => setTimeout(resolve, naming))
     await setUpOnKith(sql, kith, me, row)
+  }
   return taken
 }
 

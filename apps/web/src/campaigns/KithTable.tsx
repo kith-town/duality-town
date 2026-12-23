@@ -32,8 +32,11 @@ function define(): Promise<unknown> {
   return import('kithtown/kith/ui/campaign-card').catch(() => undefined)
 }
 
-/** How long after a table opens its Kith.town side is read again, once it may be set up. */
-const SETUP_SETTLES_MS = 5_000
+/**
+ * How long after a table opens, or gets its name, its Kith.town side is read again, once it may be
+ * set up: the server gives a first name 10 seconds to be typed (`NAMING_MS`).
+ */
+const SETUP_SETTLES_MS = [5_000, 15_000]
 
 /** How often a section is read again on a page being looked at: a session added since shows. */
 const ASKED_AGAIN_MS = 60_000
@@ -344,28 +347,29 @@ function KithCard({
  * every campaign is kept, only hide its section). Nothing to link by hand: a
  * table made here gets its Kith.town side on its own.
  */
-export function KithLink({ info }: { info: TableInfo }) {
+export function KithLink({ info, name }: { info: TableInfo; name: string }) {
   const [side, setSide] = useKith(info.id, info.campaignId)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  // Not on Kith.town yet: its side is being set up after the table opened, so read once more.
+  // Not on Kith.town yet: its side is being set up after the table opened, so read again.
   const waiting =
     side !== undefined && 'table' in side && side.table === null && !side.off && !side.hidden
   useEffect(() => {
     if (!waiting) return
     let live = true
-    const timer = setTimeout(() => {
+    const read = () =>
       kithSide(info.id, '').then(
         // Hidden since it was asked, that is the newer answer.
-        read => live && setSide(read),
+        side => live && setSide(side),
         () => undefined
       )
-    }, SETUP_SETTLES_MS)
+    const timers = SETUP_SETTLES_MS.map(after => setTimeout(read, after))
     return () => {
       live = false
-      clearTimeout(timer)
+      for (const timer of timers) clearTimeout(timer)
     }
-  }, [waiting, info.id, setSide])
+    // `name`: typed on, its side is made later.
+  }, [waiting, info.id, name, setSide])
   const hide = useCallback(
     async (hidden: boolean) => {
       setBusy(true)

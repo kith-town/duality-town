@@ -6,7 +6,7 @@
  *   - `GET /api/tables/` → `{ tables, away }`: the tables this account runs or sits at, and
  *     its own campaigns hidden with their Kith.town campaign (`./kithAway.ts`), which every
  *     other door here answers as if they were not there.
- *   - `POST /api/tables/` `{ campaignId, name, fear, countdowns }` → the GM opens
+ *   - `POST /api/tables/` `{ campaignId, name, createdAt, fear, countdowns }` → the GM opens
  *     (or opens again) the table for one of their campaigns; answers it with its invite.
  *   - `GET /api/tables/at/<channelId>/` → `{ campaignId }` for the GM, `{ tableId }` for a seated
  *     player: the campaign bound to a Discord channel, for the Activity opened there. Else `{}`.
@@ -32,13 +32,14 @@ import { type Identity, json, sameOrigin } from './auth/index'
 import type { Sql } from './db'
 import { handleKith, setUpOnKith } from './kith'
 import { isAway, notAway, tellKithGone } from './kithAway'
-import { kept, tellNames } from './kithName'
+import { kept, NAMING_MS, tellNames } from './kithName'
 import { leaveSeat, seatOnKith, tellLeft } from './kithSeats'
+import { mayKeepNew } from './kithStart'
+import { CAMPAIGN_ID, MAX_TABLES, nameOf, randomToken, tableId } from './newTable'
 import { handleStop } from './stop'
 import type { TableRoomApi } from './table/room'
 
 export const TABLES_PATH = '/api/tables'
-export const MAX_TABLES = 100
 export const MAX_SEATS = 12
 
 /** A table's room as this code reaches it: its RPC methods and its socket door. */
@@ -75,27 +76,16 @@ type Row = {
   gm_name: string
   kith_campaign_id: string | null
   kith_asked_id: string | null
+  /** When Kith.town last took a name of it. */
+  name_taken_at?: number | null
   /** The GM's new name for it, until Kith.town takes it (`./kithName.ts`). */
   name_pending: string | null
 }
 
 const ID = /^[a-z0-9]{8,40}$/
-const CAMPAIGN_ID = /^[a-z0-9-]{4,40}$/
 const INVITE = /^[A-Za-z0-9_-]{16,64}$/
 
 const noStore = { 'cache-control': 'no-store' }
-
-export function randomToken(bytes: number): string {
-  const b = crypto.getRandomValues(new Uint8Array(bytes))
-  return btoa(String.fromCharCode(...b))
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/, '')
-}
-/** A new live table's id. */
-export const tableId = (): string => crypto.randomUUID().replace(/-/g, '')
-
-const nameOf = (who: Identity) => (who.name ?? '').trim() || 'Someone'
 
 function info(row: Row, me: string): TableInfo {
   const gm = row.owner_id === me
@@ -201,8 +191,11 @@ export async function handleTables(
         () => wake(sql, id, rooms)
       )
     const answer = await handleKith(request, sql, me, row, accountId, { isGm, seated }, kith)
-    // Never on Kith.town, which may only have been away when it was asked: asked again as its GM looks.
-    if (isGm && method === 'GET' && row.kith_campaign_id === null && row.kith_asked_id === null)
+    // Never on Kith.town, which may only have been away when it was asked: asked again as its GM
+    // looks, unless its first name may still be on its way (`tellNames`).
+    const naming = now - (row.name_taken_at ?? 0) < NAMING_MS
+    const unasked = row.kith_campaign_id === null && row.kith_asked_id === null
+    if (isGm && method === 'GET' && unasked && !naming)
       await after(setUpOnKith(sql, kith, me, { id }), waitUntil)
     return answer
   }
@@ -346,14 +339,25 @@ async function open(
   if (fear?.type !== 'fear' || countdowns?.type !== 'countdowns')
     return json({ errorMessage: 'Not a campaign' }, 400)
 
-  let row = await sql.first<Row>(
-    'select * from live_tables where owner_id = ? and campaign_id = ?',
-    me.accountId,
-    campaignId
-  )
+  const opened = () =>
+    sql.first<Row>(
+      'select * from live_tables where owner_id = ? and campaign_id = ?',
+      me.accountId,
+      campaignId
+    )
+  let row = await opened()
   if (row && (await isAway(sql, row.kith_campaign_id)))
     return json({ errorMessage: 'This campaign is hidden with its Kith.town campaign' }, 409)
   if (!row) {
+    // Never saved to the account, so nothing has asked yet whether they may start one.
+    const saved = await sql.first(
+      'select 1 from campaigns where account_id = ? and id = ?',
+      me.accountId,
+      campaignId
+    )
+    const createdAt = b?.createdAt ?? now
+    const refusal = saved === null && (await mayKeepNew({ sql, me, now, kith }, createdAt))
+    if (refusal) return refusal
     const count = await sql.first<{ n: number }>(
       'select count(*) as n from live_tables where owner_id = ?',
       me.accountId
@@ -380,7 +384,7 @@ async function open(
        values (?1, ?2, ?3, ?4, coalesce((select nullif(substr(trim(json_extract(body, '$.name')), 1, 80), '')
            from campaigns where account_id = ?2 and id = ?3 and deleted_at is null and json_valid(body)
          ), ?5), ?6, ?7)
-       returning name`,
+       on conflict do nothing returning name`,
       row.id,
       row.owner_id,
       row.campaign_id,
@@ -389,7 +393,8 @@ async function open(
       row.gm_name,
       now
     )
-    row = { ...row, name: made?.name ?? name }
+    // Pressed twice, the other may have opened it while Kith was asked.
+    row = made ? { ...row, name: made.name } : ((await opened()) ?? row)
   } else {
     row = { ...row, gm_name: nameOf(me) }
     await sql.run('update live_tables set gm_name = ? where id = ?', row.gm_name, row.id)

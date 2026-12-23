@@ -54,7 +54,18 @@ its own seats.
   Worker on this Cloudflare account can make; its props name it `{ caller: "kith" }`), which finds or
   makes the GM's account by Discord id (or claims one made ahead for their username), a campaign named for the Kith table and its live table,
   already linked (`src/server/kithSite.ts`), and answers the campaign's address. Asking again for
-  the same Kith table answers the same campaign. A GM can still make a campaign here alone.
+  the same Kith table answers the same campaign.
+- **Started here.** Campaigns are kept on Kith.town, so a GM links their account to it, once, before
+  they start one here, and none starts while Kith isn't answering (Jrvs, Dec 22: "require for new
+  campaigns, backfill for existing ones"; "ask them to wait"). The Campaigns page asks with the kit's
+  `<st-link-dialog>` (`campaigns/useStartCampaign.ts`); `src/server/kithStart.ts` refuses the same for
+  a start, for a new campaign a device saves or imports, and for one opened to players unsaved. One
+  made before (`kith_required.since`, set by `migrations/0020_kith_linked.sql`) passes. A new campaign
+  gets its live table at once, and its Kith side when it has a name; an imported one, when it is
+  opened to players. A GM may pick a campaign they run on Kith that no game site has: Kith notes the
+  pick under the new campaign's id before it is made, so one Kith won't take leaves nothing to undo,
+  `adopt` has Kith ask again while it is being made, and a start that failed is offered and tried
+  again under the same id (`kith_picks`). A start whose answer got lost is answered with what it made.
 - **Brought onto Kith.** Kith keeps a table for every campaign made here before it (its back-port),
   in the GM's own circle, and links nothing until they first sign in to Kith. Then it calls
   `KithSite.adopt` once with the campaign (`src/server/kithSite.ts`), and keeps the answer: if it

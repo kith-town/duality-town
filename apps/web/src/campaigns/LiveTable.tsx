@@ -76,7 +76,7 @@ export function GmSync({ c }: { c: Campaign }) {
   const sync = useSyncStatus()
   const [current, setCurrent] = useState(false)
   useEffect(() => {
-    if (sync === 'saved' || sync === 'tooLarge') setCurrent(true)
+    if (sync === 'saved' || sync === 'tooLarge' || sync === 'notLinked') setCurrent(true)
   }, [sync])
 
   // What this device sent and the room has not answered yet; a dropped connection may have lost it.
@@ -236,6 +236,7 @@ export function InvitePlayers({ c }: { c: Campaign }) {
           </button>
         </Button>
       </div>
+      {seats.length === 0 && !c.party.some(m => m.seat) && <InviteHint />}
       <div className="live-actions">
         <Button native size="sm">
           <button
@@ -288,7 +289,7 @@ function useTableAwaited(c: Campaign): boolean {
  * Campaign `c`'s Kith.town section, which leads its home (the Overview tab) on
  * every Kith.town site: the kit's Kith card once its live table is on
  * Kith.town (`KithLink`, with the GM's hide control), and before the GM has
- * opened a table, or signed out, a line saying the campaign is powered by
+ * opened a table, or named the campaign, or signed out, a line saying the campaign is powered by
  * Kith.town.
  */
 export function CampaignKith({ c }: { c: Campaign }) {
@@ -305,8 +306,8 @@ export function CampaignKith({ c }: { c: Campaign }) {
     return <KithWait gm hidden={!had} folded={isFolded(c.id)} />
   return (
     <div className={`camp-kith${unknown && !away ? ' is-waiting' : ''}`}>
-      {info ? (
-        <KithLink key={info.kithCampaignId ?? ''} info={info} />
+      {info && (info.kithCampaignId || c.name.trim()) ? (
+        <KithLink key={info.kithCampaignId ?? ''} info={info} name={c.name} />
       ) : (
         <ManagedBy target="_blank">Powered by Kith.town</ManagedBy>
       )}

@@ -22,7 +22,7 @@ export default function BackupTools({
   count: number
   onExport: () => void
   /** Adds what the file holds and says what was added, or throws an ImportError. */
-  onImport: (text: string) => string
+  onImport: (text: string) => string | Promise<string>
   /** A full-size button among others (an empty list's), not a small one beside a title. */
   button?: boolean
 }) {

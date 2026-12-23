@@ -1256,6 +1256,38 @@ a.chip:hover {
     white-space: nowrap;
   }
 }
+/* "Link to Kith.town" (st-link-dialog): the plum bar of a card, its two sides boxed. */
+.link-dialog {
+  --st-brand: var(--teal);
+  --st-on-brand: var(--on-band);
+}
+.link-dialog::part(dialog) {
+  border: 2px solid var(--frame);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+  color: var(--ink);
+}
+.link-dialog::part(header) {
+  /* The ink of the kit's close button, which has no part of its own. */
+  --_ink-muted: var(--on-band);
+  border-block-end: 0;
+  background: var(--band);
+  color: var(--on-band);
+}
+.link-dialog::part(heading) {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 1.3rem;
+}
+.link-dialog::part(side) {
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.link-dialog::part(deletion) {
+  border-radius: var(--radius);
+  background: var(--paper-sunk);
+}
 /* The kit's dialog and search box (st-dialog, st-search) in Duality Town's look. */
 /* Until its script defines it, the closed dialog's field and Close stay out of the header. */
 .search-dialog:not(:defined) {

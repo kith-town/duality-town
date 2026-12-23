@@ -156,6 +156,7 @@ export async function openTable(c: Campaign): Promise<TableInfo> {
       body: JSON.stringify({
         campaignId: c.id,
         name: c.name,
+        createdAt: c.createdAt,
         fear: c.fear,
         countdowns: c.countdowns
       })

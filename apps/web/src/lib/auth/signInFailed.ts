@@ -7,7 +7,7 @@ import { toast } from 'kithtown/ui/toaster'
 import { SIGN_IN_FAILED } from './paths'
 
 /** How long the notice stays: it arrives with the page, not under a press. */
-const NOTICE_MS = 8000
+export const NOTICE_MS = 8000
 
 export function saySignInFailed(): void {
   if (!document.cookie.split('; ').includes(SIGN_IN_FAILED)) return

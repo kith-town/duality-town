@@ -16,7 +16,7 @@ import { download, fileName, parseJson } from '../lib/backup'
 import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
 import { useSettling, useSignedOutHere, useWaited } from '../lib/settling'
-import type { SyncStatus } from '../lib/sync'
+import type { SyncStatus } from '../lib/syncStatus'
 import { UndoHost } from '../lib/undo'
 import { refreshTables, useTables } from '../table/tables'
 import { exportCampaigns, importCampaigns } from './backup'
@@ -31,17 +31,11 @@ import { partyTier, resolve } from './party'
 import RulesView from './RulesView'
 import RunView from './RunView'
 import { GmSeatSheet, TableSeatSheet } from './SeatSheet'
-import {
-  addCampaigns,
-  createCampaign,
-  deleteCampaign,
-  href,
-  playerHref,
-  useCampaigns,
-  useRoute
-} from './store'
+import { StartDialog } from './StartDialog'
+import { addCampaigns, deleteCampaign, href, playerHref, useCampaigns, useRoute } from './store'
 import { campaignSync, useSyncStatus } from './sync'
 import { TableView } from './TableView'
+import { useStartCampaign } from './useStartCampaign'
 
 export default function CampaignsApp() {
   return (
@@ -175,9 +169,7 @@ function List({
   // Someone who only plays comes for their game, not for how to run one.
   const playsOnly = campaigns.length === 0 && tables.some(t => t.role === 'player')
   const characters = useCharacters()
-  const create = () => {
-    navigate(href.campaign(createCampaign().id))
-  }
+  const starting = useStartCampaign()
   const remove = async (c: Campaign) => {
     const sure = await ask({
       heading: `Delete ${c.name || 'this untitled campaign'}?`,
@@ -188,9 +180,10 @@ function List({
     })
     if (sure) deleteCampaign(c.id)
   }
-  const importFile = (text: string) => {
+  const importFile = async (text: string) => {
     const ids = new Set(characters.map(x => x.id))
     const { items, rejected } = importCampaigns(parseJson(text), uid, ids)
+    if (items.length > 0) await starting.mayImport()
     addCampaigns(items)
     const added =
       items.length === 1
@@ -200,6 +193,7 @@ function List({
   }
   return (
     <div className="camp-list">
+      <StartDialog starting={starting} />
       <div className="title-row">
         <h1>Campaigns</h1>
         <p className="count" role="status">
@@ -228,7 +222,12 @@ function List({
         {/* With none yet, the empty state below holds the one button. */}
         {campaigns.length > 0 && (
           <Button native>
-            <button type="button" className="btn" onClick={create}>
+            <button
+              type="button"
+              className="btn"
+              aria-busy={starting.busy}
+              onClick={starting.create}
+            >
               New campaign
             </button>
           </Button>
@@ -273,7 +272,12 @@ function List({
             )}
             <span className="camp-start-buttons">
               <Button native>
-                <button type="button" className="btn" onClick={create}>
+                <button
+                  type="button"
+                  className="btn"
+                  aria-busy={starting.busy}
+                  onClick={starting.create}
+                >
                   New campaign
                 </button>
               </Button>

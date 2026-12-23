@@ -1,20 +1,19 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
+import { openCampaign, savedCampaign } from './campaign'
 
 /** Deleting asks in a dialog: the row holds still, and a double press never deletes. */
-for (const { what, path, start, card } of [
-  {
-    what: 'campaign',
-    path: '/campaigns/',
-    start: 'New campaign',
-    card: '.camp-card'
-  },
-  { what: 'character', path: '/build/', start: 'New character', card: '.roster li' }
+async function newCharacter(page: Page): Promise<void> {
+  await page.goto('/build/')
+  await page.getByRole('button', { name: 'New character' }).first().click()
+  await expect(page).toHaveURL(/\/c\/\w+\//)
+  await page.goto('/build/')
+}
+for (const { what, start, card } of [
+  { what: 'campaign', start: savedCampaign, card: '.camp-card' },
+  { what: 'character', start: newCharacter, card: '.roster li' }
 ]) {
   test(`deleting a ${what} asks first, in place`, async ({ page }) => {
-    await page.goto(path)
-    await page.getByRole('button', { name: start }).first().click()
-    await expect(page).toHaveURL(/\/(c|g)\/\w+\//)
-    await page.goto(path)
+    await start(page)
 
     const cards = page.locator(card)
     await expect(cards).toHaveCount(1)
@@ -34,9 +33,7 @@ for (const { what, path, start, card } of [
 }
 
 test('leaving the page takes its question with it', async ({ page }) => {
-  await page.goto('/campaigns/')
-  await page.getByRole('button', { name: 'New campaign' }).first().click()
-  await expect(page).toHaveURL(/\/g\/\w+\//)
+  await openCampaign(page)
   await page.evaluate(() => history.pushState(null, '', '/campaigns/'))
   await page.evaluate(() => dispatchEvent(new Event('dt:navigate')))
   await page.locator('.camp-card').getByRole('button', { name: 'Delete' }).click()

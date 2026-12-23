@@ -14,8 +14,7 @@
  *     shows the Kith side at once.
  *
  * Asking twice for the same Kith table answers the campaign made the first
- * time. A GM can still make a campaign here alone, without Kith: nothing here
- * runs unless Kith asks.
+ * time. A campaign started here goes to Kith the other way (`./kithStart.ts`).
  */
 
 import {
@@ -37,12 +36,13 @@ import { accountForPerson, accountIdOfPerson, refreshProfile } from 'kithtown/wo
 import { newCampaign, uid } from '../campaigns/campaign'
 import { SITE_ORIGIN } from '../lib/site'
 import { HAND_OFF } from './auth'
-import { MAX_CAMPAIGNS } from './campaigns'
 import type { Sql } from './db'
 import { kept } from './kithName'
 import { leaveRoom } from './kithSeats'
+import { beingMade } from './kithStart'
 import { keepSeatAnswer, tableFor } from './kithTable'
-import { MAX_SEATS, MAX_TABLES, randomToken, type TableRooms, tableId, wake } from './tables'
+import { MAX_CAMPAIGNS, MAX_TABLES, randomToken, tableId } from './newTable'
+import { MAX_SEATS, type TableRooms, wake } from './tables'
 
 export type { ProvisionInput, SeatInput, SiteAccount }
 export { ProvisionRefusal }
@@ -297,8 +297,12 @@ export async function adopt(sql: Sql, raw: unknown): Promise<Provisioned> {
           ...owners,
           campaignId
         )
-  if (table === null)
+  if (table === null) {
+    // Not a refusal, which Kith would keep: it asks again.
+    if (await beingMade(sql, owners, campaignId))
+      throw new Error('that campaign is being made just now: ask again')
     throw new ProvisionRefusal('They no longer run that campaign, or it has no table')
+  }
   if (
     (await sql.first(
       'select 1 as off from kith_off where account_id = ? and campaign_id = ?',

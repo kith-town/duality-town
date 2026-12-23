@@ -132,8 +132,8 @@ export async function appMeta(sql: Sql, pathname: string): Promise<Meta | null> 
           : null
     return c && characterMeta(c)
   }
-  // A campaign by its own id is named only once its GM opened a table for it: until then it is
-  // the GM's alone. Several GMs may use the same short id; the newest table is read.
+  // A campaign by its own id is named only once a player sits in it: until then it is the GM's
+  // alone. Several GMs may use the same short id; the newest table is read.
   const t =
     kind === 't'
       ? await sql.first<T>(`${TABLE} where t.id = ? and ${notAway('t')}`, id)
@@ -141,7 +141,8 @@ export async function appMeta(sql: Sql, pathname: string): Promise<Meta | null> 
         ? await sql.first<T>(`${TABLE} where t.invite = ? and ${notAway('t')}`, id)
         : kind === 'g'
           ? await sql.first<T>(
-              `${TABLE} where t.campaign_id = ? and ${notAway('t')} order by t.created_at desc limit 1`,
+              `${TABLE} where t.campaign_id = ? and ${notAway('t')}
+                 and exists (select 1 from table_seats s where s.table_id = t.id) order by t.created_at desc limit 1`,
               id
             )
           : null

@@ -187,17 +187,31 @@ const BUSY = new Set([408, 429])
  * they sign in there. Asked when the GM opens a table not on Kith yet, until
  * Kith answers once (`kith_asked_id`), after the answer (`waitUntil`), so opening
  * never waits on Kith; tried twice, and skipped once the table is gone, linked,
- * unlinked by hand or taken off. Never throws.
+ * unlinked by hand or taken off. `pick` is the Kith campaign its GM picked for it
+ * (`./kithStart.ts`). Never throws.
  */
 export async function setUpOnKith(
   sql: Sql,
   kith: KithBinding | undefined,
   me: Identity,
-  { id }: { id: string },
+  { id, pick }: { id: string; pick?: string },
   wait: number = SETUP_RETRY_MS
 ): Promise<void> {
   if (kith === undefined) return
   if (!(await kithKnows(sql, me.discordId).catch(() => false))) return
+  // Its campaign was made on a pick that stopped short of here: still that one, not a new one.
+  let picked =
+    pick ??
+    (
+      await sql
+        .first<{ pick: string }>(
+          `select p.kith_campaign_id as pick from kith_picks p
+             join live_tables t on t.owner_id = p.account_id and t.campaign_id = p.campaign_id
+           where t.id = ?`,
+          id
+        )
+        .catch(() => null)
+    )?.pick
   const client = siteGateway(kith, me.discordId)
   /** The name Kith may have made it with, though its answer never came. */
   let first: string | undefined
@@ -229,7 +243,11 @@ export async function setUpOnKith(
       }
       first ??= name
       try {
-        const { campaignId } = await client.siteCampaign({ siteCampaignId: row.campaign_id, name })
+        const { campaignId } = await client.siteCampaign({
+          siteCampaignId: row.campaign_id,
+          name,
+          ...(picked === undefined ? {} : { campaignId: picked })
+        })
         // Kept, so taking it off before Kith links it still names Kith's table (`kith_off`),
         // also when the GM took it off while Kith was answering.
         // Renamed here while Kith was making it, when it had none to rename: that waits to be told.
@@ -257,8 +275,16 @@ export async function setUpOnKith(
         await tellNames(kith, sql, me, row.campaign_id)
         return
       } catch (error) {
+        if (!(error instanceof KithError) || error.status >= 500 || BUSY.has(error.status)) continue
         // Refused (another GM's table, a bad name): asking again changes nothing.
-        if (error instanceof KithError && error.status < 500 && !BUSY.has(error.status)) return
+        if (picked === undefined || pick !== undefined) return
+        // Its pick can't be linked any more (it ended, say): a new one, then, as for any other.
+        picked = undefined
+        await sql.run(
+          'delete from kith_picks where account_id = ? and campaign_id = ?',
+          row.owner_id,
+          row.campaign_id
+        )
       }
     }
   } catch (error) {
