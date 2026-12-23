@@ -45,7 +45,11 @@ function nameOf(i: APIInteraction): string | null {
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(
+    request: Request,
+    env: Env,
+    ctx?: { waitUntil(work: Promise<unknown>): void }
+  ): Promise<Response> {
     const { pathname } = new URL(request.url)
     if (request.method === 'GET' && pathname === '/health') {
       const configured = {
@@ -81,7 +85,11 @@ export default {
     )
     try {
       return Response.json(
-        await handle(interaction, { store: env.SITE ?? null, token: env.DISCORD_TOKEN })
+        await handle(interaction, {
+          store: env.SITE ?? null,
+          token: env.DISCORD_TOKEN,
+          waitUntil: ctx && (work => ctx.waitUntil(work))
+        })
       )
     } catch (error) {
       // A Workers Issue, with the stack: the command's name, never who or what they typed.

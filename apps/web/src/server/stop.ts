@@ -6,6 +6,8 @@
  *     room), and told in Discord.
  *   - `DELETE /api/tables/<id>/stop/?at=<when it went up>` → taken down, by whoever pressed it or the GM.
  *
+ * The Discord bot's `/duality x-card` is the same press and lift (`./stopByBot.ts`).
+ *
  * Kith.town runs the stop sign for every site (`kithtown/kith/worker`): a
  * campaign on it is told there of each press and lift, and tells the campaign's
  * other site. It posts in the campaign's Discord, never saying who, and tells the
@@ -83,6 +85,70 @@ async function postByBot(
   return /may still arrive|could not be reached/.test(answer.message) ? 'unsure' : 'no'
 }
 
+/** Whoever presses it or takes it down, as this site and Kith.town each know them. */
+type StopPerson = Pick<Identity, 'accountId' | 'discordId' | 'name'>
+
+/** What a press or a lift goes through: the table's room, Kith.town, and this site's own bot. */
+export type StopReach = {
+  sql: Sql
+  room: TableRoomStub
+  kith?: KithBinding | undefined
+  bot?: RelayBinding | undefined
+  /** Opens a room whose data was put away. */
+  open?: () => Promise<unknown>
+}
+
+/** Take down the pause that went up at `at`: false where it isn't theirs to. `telling` is Kith.town hearing of it. */
+export async function liftAt(
+  { room, kith }: StopReach,
+  me: StopPerson,
+  row: StopRow,
+  at: number
+): Promise<{ lifted: boolean; telling?: Promise<unknown> }> {
+  const ids = (await room.liftStop(me.accountId, at)) as readonly string[] | null
+  if (ids === null) return { lifted: false }
+  if (ids.length === 0 || row.kith_campaign_id === null) return { lifted: true }
+  // Not taken there now, Kith.town finds it out as it next tells this site (`stopped`).
+  const telling = resumeKithStop(kith, me.discordId, row.kith_campaign_id, ids).catch(
+    failed('Kith.town did not take it down')
+  )
+  return { lifted: true, telling }
+}
+
+/** Press it, for somebody at the table: what it came to, or null where nothing worked. */
+export async function pressAt(
+  { sql, room, kith, bot, open = async () => {} }: StopReach,
+  me: StopPerson,
+  row: StopRow,
+  /** Told once the screens show it, before anybody else is. */
+  up: (at: number) => void = () => {}
+): Promise<StopPressed | null> {
+  const name = (me.name ?? '').trim() || 'Someone'
+  await open().catch(failed('waking the room'))
+  // The screens first: they need neither Kith.town nor Discord.
+  const raised = (await room
+    .stop({ accountId: me.accountId, name })
+    .catch(failed('the room did not take it'))) as StopRaised | null
+  if (raised) up(raised.at)
+  const on = row.kith_campaign_id
+  let byBot = false
+  const { kithId, ...told } = await tellStop({
+    press: on === null ? null : () => pressKithStop(kith, me.discordId, on, raised?.id),
+    post: () => {
+      byBot = true
+      return post(sql, bot, row.id, room, raised)
+    }
+  })
+  if (raised && kithId !== null)
+    await room.stopTaken(raised.id, kithId).catch(failed('the room did not note it'))
+  if (raised && !byBot && (told.posted || told.unconfirmed))
+    await room
+      .stopTold(raised.at, told.posted ? 'sent' : 'unsure')
+      .catch(failed('the room did not note it'))
+  const stop: StopPressed = { at: raised?.at ?? null, ...told }
+  return stop.at === null && !stop.posted && !stop.unconfirmed && !stop.trying ? null : stop
+}
+
 export async function handleStop(
   request: Request,
   sql: Sql,
@@ -97,53 +163,22 @@ export async function handleStop(
   open: () => Promise<unknown> = async () => {}
 ): Promise<Response | null> {
   if (!rights.isGm && !rights.seated) return json({ errorMessage: 'No such table' }, 404)
+  const reach: StopReach = { sql, room, kith, bot, open }
   if (request.method === 'DELETE') {
     const at = Number(new URL(request.url).searchParams.get('at'))
-    const ids = (await room.liftStop(me.accountId, at)) as readonly string[] | null
-    if (ids === null)
+    const { lifted, telling } = await liftAt(reach, me, row, at)
+    if (!lifted)
       return json({ errorMessage: 'Only whoever pressed it, or the GM, can take it down' }, 403)
-    if (ids.length > 0 && row.kith_campaign_id !== null) {
-      // Not taken there now, Kith.town finds it out as it next tells this site (`stopped`).
-      const resuming = resumeKithStop(kith, me.discordId, row.kith_campaign_id, ids).catch(
-        failed('Kith.town did not take it down')
-      )
-      if (waitUntil) waitUntil(resuming)
-      else await resuming
-    }
+    if (telling && waitUntil) waitUntil(telling)
+    else await telling
     return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } })
   }
   if (request.method !== 'POST') return null
-  const name = (me.name ?? '').trim() || 'Someone'
-  const pressing = (async () => {
-    await open().catch(failed('waking the room'))
-    // The screens first: they need neither Kith.town nor Discord.
-    const raised = (await room
-      .stop({ accountId: me.accountId, name })
-      .catch(failed('the room did not take it'))) as StopRaised | null
-    const on = row.kith_campaign_id
-    let byBot = false
-    const { kithId, ...told } = await tellStop({
-      press: on === null ? null : () => pressKithStop(kith, me.discordId, on, raised?.id),
-      post: () => {
-        byBot = true
-        return post(sql, bot, row.id, room, raised)
-      }
-    })
-    if (raised && kithId !== null)
-      await room.stopTaken(raised.id, kithId).catch(failed('the room did not note it'))
-    if (raised && !byBot && (told.posted || told.unconfirmed))
-      await room
-        .stopTold(raised.at, told.posted ? 'sent' : 'unsure')
-        .catch(failed('the room did not note it'))
-    return { raised, told }
-  })()
+  const pressing = pressAt(reach, me, row)
   // Finished even if whoever pressed it closes the page now.
   waitUntil?.(pressing)
-  const { raised, told } = await pressing
-  const stop: StopPressed = { at: raised?.at ?? null, ...told }
-  if (stop.at === null && !stop.posted && !stop.unconfirmed && !told.trying)
-    return json({ errorMessage: STOP_FAILED }, 503)
-  return json({ stop })
+  const stop = await pressing
+  return stop === null ? json({ errorMessage: STOP_FAILED }, 503) : json({ stop })
 }
 
 /** The live tables here linked to a Kith.town campaign, but for those whose campaign was deleted. */

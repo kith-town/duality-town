@@ -15,7 +15,16 @@
 
 import { WorkerEntrypoint } from 'cloudflare:workers'
 import { handle } from '@astrojs/cloudflare/handler'
-import type { Account, Binding, BotFeedback, BotStore, Save, Saved } from 'discord-bot/store'
+import type {
+  Account,
+  Binding,
+  BotFeedback,
+  BotStore,
+  Save,
+  Saved,
+  StopAnswer,
+  StopTable
+} from 'discord-bot/store'
 import {
   type KithSiteAnswer as Answer,
   type KithPersonInput,
@@ -191,6 +200,15 @@ export class BotGateway extends WorkerEntrypoint<Env, { caller?: string }> imple
   unbind(channelId: string): Promise<void> {
     return this.#store().unbind(channelId)
   }
+  stopTables(accountId: string): Promise<StopTable[]> {
+    return this.#store().stopTables(accountId)
+  }
+  pressStop(...asked: Parameters<BotStore['pressStop']>): Promise<StopAnswer> {
+    return this.#store().pressStop(...asked)
+  }
+  liftStop(...asked: Parameters<BotStore['liftStop']>): Promise<boolean> {
+    return this.#store().liftStop(...asked)
+  }
   feedback(note: BotFeedback): Promise<FeedbackRefusal | null> {
     return this.#store().feedback(note)
   }
@@ -198,7 +216,9 @@ export class BotGateway extends WorkerEntrypoint<Env, { caller?: string }> imple
   /** The store, once the binding says it is the bot. Private (`#`), so RPC never offers it. */
   #store(): BotStore {
     if (this.ctx.props?.caller !== 'duality-discord-bot') throw new Error('not_the_bot')
-    return botStore(this.env.SHARED, tableRooms, this.env.KITH)
+    return botStore(this.env.SHARED, tableRooms, this.env.KITH, this.env.BOT, work =>
+      this.ctx.waitUntil(work)
+    )
   }
 }
 

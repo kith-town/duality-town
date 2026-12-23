@@ -5,6 +5,7 @@ import type { StopPressed } from '../../table/protocol'
 import { stopSaid } from '../../table/stop'
 import type { Identity } from '../auth/index'
 import { linked, STOP_FAILED, stopped } from '../stop'
+import { stopByBot } from '../stopByBot'
 import { TableLogic } from '../table/room'
 import { handleTables, type TableInfo, type TableRooms } from '../tables'
 import { roomSql, testSql } from './db'
@@ -146,8 +147,130 @@ async function world() {
       }))
     })
   }
-  return { call, t, kith, room, now, posts, press, bind, link, seen, sql, hear }
+  /** A second campaign, with nobody at it but its GM. */
+  const another = (as: Identity, name: string) =>
+    sql.sqlite
+      .query(
+        `insert into live_tables (id, owner_id, campaign_id, invite, name, created_at)
+         values (?1, ?2, 'other', ?1, ?3, 0)`
+      )
+      .run(`table-${name}`, as.accountId, name)
+  /** The press as Discord's `/duality x-card` makes it. */
+  const fromBot = (keep?: (work: Promise<unknown>) => void) =>
+    stopByBot(sql, rooms, now.bound ? kithBinding : undefined, bot, keep)
+  return { call, t, kith, room, now, posts, press, bind, link, seen, sql, hear, fromBot, another }
 }
+
+describe('the X Card from Discord', () => {
+  const ANYWHERE = { table: null, channelIds: [], within: 1000 }
+
+  it('pauses their only campaign, as the button on the site does', async () => {
+    const { fromBot, t, press, seen, link, kith } = await world()
+    await link()
+    expect(await fromBot().stopTables(RAE.accountId)).toEqual([{ id: t.id, name: 'Marlowe' }])
+    const answer = await fromBot().pressStop(RAE, ANYWHERE)
+    expect(answer).toMatchObject({
+      up: { id: t.id, name: 'Marlowe', at: 10 * MINUTE, runs: false }
+    })
+    expect(seen(KIT)).toEqual({ at: 10 * MINUTE, mine: false, mayLift: false })
+    expect(seen(GM)).toMatchObject({ by: 'rae' })
+    expect(kith.state.stops).toEqual([RAE.discordId])
+    expect((await press(KIT)).status).toBe(200)
+  })
+
+  it('comes down for whoever may, and only for them', async () => {
+    const { fromBot, t, seen } = await world()
+    await fromBot().pressStop(RAE, ANYWHERE)
+    expect(await fromBot().liftStop(KIT, t.id, 10 * MINUTE)).toBe(false)
+    expect(await fromBot().liftStop(LEE, t.id, 10 * MINUTE)).toBe(false)
+    expect(seen(KIT)).not.toBeNull()
+    expect(await fromBot().liftStop(RAE, t.id, 10 * MINUTE)).toBe(true)
+    expect(seen(KIT)).toBeNull()
+  })
+
+  it('is nobody’s who isn’t in the campaign, even in its channel', async () => {
+    const { fromBot, t, bind, seen } = await world()
+    bind()
+    expect(await fromBot().pressStop(LEE, { table: t.id, channelIds: [], within: 1000 })).toEqual({
+      no: 'not-yours'
+    })
+    expect(
+      await fromBot().pressStop(LEE, { table: null, channelIds: ['77'], within: 1000 })
+    ).toEqual({
+      no: 'none'
+    })
+    expect(seen(GM)).toBeNull()
+  })
+
+  it('takes the channel’s campaign, a thread’s by its channel, and asks where it can’t tell', async () => {
+    const { fromBot, t, bind, another, seen } = await world()
+    bind()
+    another(RAE, 'Other')
+    const asked = await fromBot().pressStop(RAE, ANYWHERE)
+    expect('pick' in asked && asked.pick.map(({ name }) => name)).toEqual(['Marlowe', 'Other'])
+    expect(seen(GM)).toBeNull()
+    const here = await fromBot().pressStop(RAE, {
+      table: null,
+      channelIds: ['thread', '77'],
+      within: 1000
+    })
+    expect(here).toMatchObject({ up: { id: t.id } })
+    // Typed rather than picked, a name is enough.
+    expect(
+      await fromBot().pressStop(RAE, { table: ' marlowe', channelIds: [], within: 1000 })
+    ).toMatchObject({
+      up: { id: t.id }
+    })
+  })
+
+  it('asks where two campaigns have the name typed', async () => {
+    const { fromBot, another, seen } = await world()
+    another(RAE, 'Marlowe')
+    expect(
+      await fromBot().pressStop(RAE, { table: 'marlowe', channelIds: [], within: 1000 })
+    ).toMatchObject({
+      pick: [{ name: 'Marlowe' }, { name: 'Marlowe' }]
+    })
+    expect(seen(GM)).toBeNull()
+  })
+
+  it('asks first in the channel of a campaign they aren’t in', async () => {
+    const { fromBot, bind, another, seen } = await world()
+    bind()
+    another(LEE, 'Lee’s')
+    expect(
+      await fromBot().pressStop(LEE, { table: null, channelIds: ['77'], within: 1000 })
+    ).toMatchObject({
+      pick: [{ name: 'Lee’s' }]
+    })
+    expect(seen(GM)).toBeNull()
+  })
+
+  it('says it is up in time, however long its alert takes', async () => {
+    const { fromBot, link, kith, seen } = await world()
+    await link()
+    const quick = kith.binding.fetch
+    kith.binding.fetch = async request => {
+      await new Promise(done => setTimeout(done, 600))
+      return quick(request)
+    }
+    const kept: Promise<unknown>[] = []
+    const answer = await fromBot(work => kept.push(work)).pressStop(RAE, {
+      ...ANYWHERE,
+      within: 200
+    })
+    expect(answer).toMatchObject({ up: { at: 10 * MINUTE, posted: false, sending: true } })
+    expect(seen(KIT)).not.toBeNull()
+    await Promise.all(kept)
+    expect(kith.state.stops).toEqual([RAE.discordId])
+  })
+
+  it('says so when nothing worked', async () => {
+    const { fromBot, now } = await world()
+    now.roomUp = false
+    expect(await fromBot().pressStop(RAE, ANYWHERE)).toEqual({ no: 'failed' })
+  })
+})
 
 describe('the stop sign at a table', () => {
   it('shows on every screen and names the presser to the GM alone', async () => {

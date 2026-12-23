@@ -10,10 +10,12 @@
 
 import { feedback } from 'discord-bot/feedback'
 import type { Account, Binding, BotFeedback, BotStore, Save, Saved } from 'discord-bot/store'
+import type { RelayBinding } from 'kithtown/bot/relay'
 import { accountById, accountIdOfAttached, type HandOffConfig } from 'kithtown/worker/auth'
 import { type D1Like, d1Sql } from 'kithtown/worker/d1'
 import { reportError } from 'kithtown/worker/errors'
 import { HAND_OFF } from './auth'
+import { stopByBot } from './stopByBot'
 import type { TableRooms } from './tables'
 
 type Row = { id: string; body: string; updated_at: number }
@@ -34,7 +36,10 @@ export function botStore(
   db: D1Like,
   rooms?: TableRooms,
   /** The `KITH` binding, asked whose account a Discord is attached to there. */
-  kith?: HandOffConfig['relay']
+  kith?: HandOffConfig['relay'],
+  /** This site's own bot, for an X Card Kith.town does not post. */
+  bot?: RelayBinding,
+  waitUntil?: (work: Promise<unknown>) => void
 ): BotStore {
   const sql = d1Sql(db)
 
@@ -168,6 +173,7 @@ export function botStore(
       )
       await sql.run('delete from discord_channels where channel_id = ?', channelId)
     },
+    ...stopByBot(sql, rooms, kith, bot, waitUntil),
     feedback: (note: BotFeedback) =>
       feedback.accept(db, {
         sender: note.sender,

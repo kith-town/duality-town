@@ -15,7 +15,7 @@ import type { LootTable } from './reference'
 import { LOOT_TABLES } from './reference'
 
 const ids = customIds({
-  actions: ['roll', 'post', 'dice', 'dpost', 'loot', 'lpost', 'show'],
+  actions: ['roll', 'post', 'dice', 'dpost', 'loot', 'lpost', 'show', 'xpress', 'xlift'],
   retired: []
 })
 
@@ -27,6 +27,8 @@ export type Press =
   | { action: 'loot'; owner: string; private: boolean; table: LootTable; dice: number }
   | { action: 'lpost'; table: LootTable; rolls: number[] }
   | { action: 'show'; key: string }
+  | { action: 'xpress'; table: string }
+  | { action: 'xlift'; table: string; at: number }
 
 const adv = (a: Advantage) => (a === 'advantage' ? 'a' : a === 'disadvantage' ? 'd' : '-')
 const unadv = (s: string | undefined): Advantage =>
@@ -69,6 +71,10 @@ function payloadOf(p: Press): string {
       return [p.table, p.rolls.join('.')].join(':')
     case 'show':
       return p.key
+    case 'xpress':
+      return p.table
+    case 'xlift':
+      return [p.table, p.at].join(':')
   }
 }
 
@@ -127,5 +133,12 @@ export function decode(id: string): Press | string {
     }
     case 'show':
       return payload ? { action, key: payload } : bad
+    case 'xpress':
+      return payload ? { action, table: payload } : bad
+    case 'xlift': {
+      // A time in milliseconds, longer than the number fields of a roll.
+      const at = /^\d{1,15}$/.test(f[1] ?? '') ? Number(f[1]) : null
+      return f[0] && at !== null ? { action, table: f[0], at } : bad
+    }
   }
 }

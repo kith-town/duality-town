@@ -249,6 +249,17 @@ export const DISCORD_COMMANDS: readonly DiscordCommand[] = [
     needsAccount: true
   },
   {
+    name: 'x-card',
+    description: 'Pause the game, no reason needed. Only your GM learns it was you',
+    options: [
+      {
+        name: 'campaign',
+        required: false
+      }
+    ],
+    needsAccount: true
+  },
+  {
     name: 'feedback',
     description: 'Suggest an idea or report a problem (filed as a public GitHub issue, unnamed)',
     options: [
