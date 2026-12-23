@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { AUTH_PATHS } from '../paths'
-import { endSession, refreshSession, sessionState, signUpHref } from '../session'
+import { AUTH_PATHS, signInFor } from '../paths'
+import { endSession, refreshSession, sessionState, signInHref, signUpHref } from '../session'
 
 const real = globalThis.fetch
 afterEach(() => {
@@ -114,5 +114,15 @@ describe('leaving this page for an account', () => {
     expect(signUpHref()).toBe(`/sign-up/?to=${encodeURIComponent('/campaigns/')}`)
     at('https://duality.town/sign-in/')
     expect(signUpHref()).toBe('/sign-up/')
+  })
+
+  test('so does Sign in', () => {
+    at('https://duality.town/build/c/ch1/?tab=notes#gear')
+    expect(signInHref()).toBe(signInFor('/build/c/ch1/?tab=notes#gear', 'duality.town'))
+    // Back on the sign-in page after Kith.town was away.
+    at('https://duality.town/sign-in/?to=%2Fcampaigns%2F')
+    expect(signInHref()).toBe(signInFor('/campaigns/', 'duality.town'))
+    at('https://duality.town/sign-in/')
+    expect(signInHref()).toBe(signInFor('/', 'duality.town'))
   })
 })

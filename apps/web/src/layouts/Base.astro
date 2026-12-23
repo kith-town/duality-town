@@ -234,7 +234,7 @@ const builtOn = new Date().toISOString().slice(0, 10)
       <template data-page-end></template>
     </st-page>
     <script>
-      import { SIGN_IN_FAILED } from '../lib/auth/paths'
+      import { SIGN_IN_AWAY, SIGN_IN_FAILED } from '../lib/auth/paths'
       import { startHeaderReturn } from '../lib/headerReturn'
       import { initBrowserObservability } from '../lib/observability'
       import { startMasonry } from '../lib/masonry'
@@ -248,8 +248,8 @@ const builtOn = new Date().toISOString().slice(0, 10)
       startMasonry()
       for (const el of document.querySelectorAll<HTMLElement>('main > .halves .stay')) keepTall(el)
       startHeaderReturn()
-      // A sign-in that did not finish and came back to this page: its one notice.
-      if (document.cookie.includes(SIGN_IN_FAILED))
+      // A sign-in that did not finish, or could not start, and came back to this page: its one notice.
+      if ([SIGN_IN_FAILED, SIGN_IN_AWAY].some((mark) => document.cookie.includes(mark)))
         void import('../lib/auth/signInFailed').then(m => m.saySignInFailed()).catch(() => undefined)
     </script>
   </body>

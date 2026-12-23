@@ -124,20 +124,22 @@ export const sessionState = (): SessionState => state
 
 /** The sign-in address that comes back to the page as it is now. */
 export function signInHref(): string {
-  return signInFor(hereNow(), window.location.hostname)
+  return signInFor(comesBackTo() ?? '/', window.location.hostname)
 }
 
 /** Create account's address, whose sign-up comes back to the page as it is now. */
 export function signUpHref(): string {
-  const { pathname, search } = window.location
-  // From one of the sign-in pages: on to wherever that one was going.
-  const to = Object.values<string>(SIGN_IN_PAGES).includes(pathname)
-    ? new URLSearchParams(search).get('to')
-    : hereNow()
+  const to = comesBackTo()
   return to === null ? SIGN_IN_PAGES.signUp : `${SIGN_IN_PAGES.signUp}?to=${encodeURIComponent(to)}`
 }
 
-const hereNow = () => `${window.location.pathname}${window.location.search}${window.location.hash}`
+/** This page; from one of the sign-in pages, wherever that one was going, if anywhere. */
+function comesBackTo(): string | null {
+  const { pathname, search, hash } = window.location
+  return Object.values<string>(SIGN_IN_PAGES).includes(pathname)
+    ? new URLSearchParams(search).get('to')
+    : `${pathname}${search}${hash}`
+}
 
 /** Off to sign in (with Kith on duality.town), and back to the page the press was on. */
 export function signIn(): void {
