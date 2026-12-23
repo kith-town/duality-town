@@ -1,0 +1,242 @@
+/* The sheet on paper: both halves on white and every page of it in full, on as many sheets as it
+   takes with none left blank. The marks go across the top, then the traits, Experiences and
+   weapons; the cards, features, gear and story follow in three columns that run on from page to
+   page. A sheet for pencil (`.print-blank`, Share.tsx) has every mark empty and lines to write on. */
+
+@page sheet {
+  margin: 6mm !important;
+}
+@media print {
+  body:has(.halves) {
+    page: sheet;
+  }
+  html body {
+    background: #fff;
+  }
+  /* Blocks all the way down: a flex box or a grid would not break across pages. */
+  body main:has(.halves),
+  main :has(.halves),
+  .halves {
+    display: block;
+  }
+  .halves {
+    zoom: 0.82;
+    background: none;
+  }
+  .sheet-lead,
+  .halves + .fabs,
+  .halves ~ .quickbar,
+  .halves
+    :is(
+      .back,
+      .who-camp,
+      .art:has(.art-empty),
+      .art-actions,
+      .seal,
+      .sheet-bar,
+      .seat-notice,
+      .act,
+      .go,
+      .lnk,
+      .mini,
+      .x,
+      .swap-out,
+      .inv-add,
+      .notes,
+      .stepper button,
+      .damage-ask,
+      .last-mark,
+      .counted,
+      .hint,
+      .bonuses:not(:has(li)),
+      .proj-card:not(:has(.proj))
+    ),
+  /* The Log and the Party. */
+  .half-light > .pane-body {
+    display: none !important;
+  }
+
+  /* The marks: two columns, the second for Hope and what the class counts. */
+  .half-dark,
+  .stay {
+    display: block;
+    position: static;
+    padding: 0;
+    background: none;
+  }
+  .who {
+    display: flex;
+    margin-bottom: 0.7rem;
+  }
+  .half-dark .marks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 2rem;
+  }
+  .half-dark .marks > div {
+    gap: 0.6rem;
+  }
+  .half-dark .thresholds {
+    height: 40px;
+  }
+  .half-dark .th-band {
+    background: color-mix(in srgb, var(--plum) calc(var(--deep) + 4%), #fff);
+  }
+  .halves .half-dark .th-num {
+    background: #fff;
+    color: var(--ink);
+  }
+
+  /* Everything else. */
+  .half-light {
+    display: block;
+    margin-top: 0.9rem;
+    background: none;
+  }
+  .half-light > *,
+  .half-light fieldset {
+    display: block;
+    padding: 0;
+  }
+  .half-light .flow {
+    columns: 3;
+    column-gap: 1rem;
+  }
+  .flow :is(.pane-on, .print-only:has(> fieldset), fieldset, .story-told, .story-side) {
+    display: contents;
+  }
+  .half-light :is(.trait-row, .exps, .weapons) {
+    margin-bottom: 0.7rem;
+  }
+  .half-light :is(section:not(.exps), .blocks, .answers, .inv, .wear) {
+    display: block;
+  }
+  .half-light .in-hand {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 0.6rem;
+  }
+  .half-light .blk,
+  .half-light .wp {
+    padding: 0.55rem 0.7rem;
+    break-inside: avoid;
+  }
+  .half-light .blk {
+    margin: 0 0 0.55rem;
+  }
+  /* A long card runs on into the next column: kept whole, it would send every card before it to
+     the next page and leave this one half empty. */
+  .half-light .blk[data-long] {
+    display: block;
+    break-inside: auto;
+    box-decoration-break: clone;
+    orphans: 3;
+    widows: 3;
+  }
+  .half-light .blk[data-long] > * + * {
+    margin-top: 0.45rem;
+  }
+  .half-light .blk[data-long] :is(.blk-head, .md:has(+ .blk-foot)) {
+    break-after: avoid;
+  }
+  .half-light .blk[data-long] :is(.blk-head, .blk-foot, li) {
+    break-inside: avoid;
+  }
+  .half-light .blocks {
+    margin: 0;
+  }
+  /* What a card is, on a line of its own under its name. */
+  .halves .blk-head {
+    flex-wrap: wrap;
+  }
+  .halves .blk-head > .print-only {
+    flex: 1 0 100%;
+    margin: 0;
+    text-align: left;
+  }
+  .half-light .part-head,
+  .half-light :is(section, fieldset) > h2 {
+    margin: 0 0 0.35rem;
+    break-after: avoid;
+  }
+  .half-light :is(section:not(.exps), .gold, .answers p, .says) {
+    margin: 0 0 0.7rem;
+  }
+  .half-light .deck > .says {
+    break-after: avoid;
+  }
+  .half-light :is(.answers p, .inv li, .wear li, .proj, .gold) {
+    break-inside: avoid;
+  }
+  .half-light :is(.wear, .inv) li {
+    margin-bottom: 0.35rem;
+    padding: 0;
+  }
+  .halves .gold-row {
+    grid-template-columns: 1rem 4.3rem auto;
+    padding: 0;
+  }
+  .halves .gold-row .track {
+    grid-column: auto;
+  }
+  .halves .tell {
+    text-decoration: none;
+  }
+  .halves .stepper,
+  .halves .stepper-val {
+    min-width: 0;
+    padding: 0;
+  }
+  .halves .notes-print {
+    margin: 0;
+    white-space: pre-wrap;
+  }
+  /* Nothing written, nothing chosen: no heading saying so. A sheet for pencil has them, with lines. */
+  html:not(.print-blank) .half-light .tale:is(:has(.notes-print:empty), :has(.answers > .muted)) {
+    display: none;
+  }
+
+  /* The licence's words, small: they follow the sheet instead of taking a page. */
+  body:has(.halves) .site-footer {
+    margin-top: 0.4rem;
+    font-size: 6.5pt;
+  }
+  body:has(.halves) .site-footer .footer-lockup {
+    display: none;
+  }
+
+  /* For pencil: every mark still drawn and none filled, no counts. A number the player
+     chose (Strange Patterns) stays, since it is not a mark. */
+  .print-blank .halves .mark.on {
+    fill: #fff;
+    stroke: var(--frame);
+  }
+  .print-blank .halves .tick[aria-pressed='true']::before {
+    background: none;
+  }
+  .print-blank .halves .conds .says {
+    display: none;
+  }
+  .print-blank
+    .halves
+    :is(.gold-row > b, .counter .stepper-val:not(.chosen) b, .rule-count b, .prayer-die b) {
+    visibility: hidden;
+  }
+  /* Lines to write on. */
+  .print-blank .halves :is(.inv, .notes-print, .unanswered)::after {
+    content: '';
+    display: block;
+    height: calc(var(--lines) * 1.6rem);
+    background: repeating-linear-gradient(transparent 0 1.5rem, #9a90a8 1.5rem 1.6rem);
+    print-color-adjust: exact;
+  }
+  .print-blank .halves .inv:not(.potions) {
+    --lines: 5;
+  }
+  .print-blank .halves .notes-print {
+    --lines: 8;
+  }
+  .print-blank .halves .unanswered {
+    --lines: 2;
+  }
+}

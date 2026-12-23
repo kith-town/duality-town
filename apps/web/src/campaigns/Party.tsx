@@ -67,11 +67,9 @@ export function Party({
                   }
                   player={p.member.seat ? players.get(p.member.seat) : undefined}
                   action={
-                    <Button native>
-                      <button type="button" className="pcard-x" aria-label={label} onClick={remove}>
-                        ×
-                      </button>
-                    </Button>
+                    <button type="button" className="x" aria-label={label} onClick={remove}>
+                      ×
+                    </button>
                   }
                 />
               )

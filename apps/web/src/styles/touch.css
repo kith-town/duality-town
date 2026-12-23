@@ -10,17 +10,41 @@
       .btn,
       .mini,
       .facet,
-      .strip-btn,
-      .strip-fold,
       .type-chip,
       .seg button,
       .camp-empty,
       .wz-rail-step,
       .mx-cell,
-      .qb-undo,
-      .qb-dice
+      .act,
+      .go,
+      .lnk,
+      .tick,
+      .tell-foot a
     ) {
     min-height: 40px;
+  }
+  :root :is(.lnk, .tick, .tell-foot a) {
+    display: inline-flex;
+    align-items: center;
+  }
+  /* A word with a note on it: the press area grows around the word, and the lines stay put. */
+  :root .tell:not(.th-num) {
+    margin: -0.65rem -0.35rem;
+    padding: 0.65rem 0.35rem;
+  }
+  :root .exps li {
+    min-height: 40px;
+  }
+  :root .exps .num {
+    margin: -0.75rem -0.65rem;
+    padding: 0.75rem 0.65rem;
+  }
+  :root .halves .sheet-tabs a {
+    justify-content: center;
+    min-width: 40px;
+  }
+  :root .wear li {
+    padding-block: 0.1rem;
   }
   /* Buttons that are only a mark or a sign: a 40px square around it. */
   :root
@@ -34,8 +58,7 @@
       .proj-box,
       .step-btns button,
       .fear-btns .mini,
-      .seg button,
-      .qb-dice
+      .seg button
     ) {
     min-width: 40px;
     min-height: 40px;
@@ -68,19 +91,6 @@
   :root .gold-row .track {
     display: grid;
     grid-template-columns: repeat(5, 40px);
-  }
-  /* A box too narrow for the name and five marks side by side puts the name above. */
-  @container gold (width < 19rem) {
-    :root .gold-row {
-      grid-template-columns: minmax(0, 1fr);
-      justify-items: center;
-    }
-    :root .gold-row .track {
-      justify-self: center;
-    }
-    :root .gold-row .track:has(> :only-child) {
-      grid-template-columns: 40px;
-    }
   }
   /* Fields and pickers: one height for every text box, number and select. The
      campaign's name and pitch in its bar stay as they are: they run the width

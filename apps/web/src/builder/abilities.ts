@@ -89,6 +89,14 @@ export const addsOnly = (text: string): boolean =>
     text.trim()
   )
 
+/** A number the sheet keeps, as a weapon's or an armor's feature names it. */
+const KEPT =
+  '(?:your )?(?:Evasion|Armor Score|(?:Severe |Major )?damage thresholds?|(?:all character traits|Agility|Strength|Finesse|Instinct|Presence|Knowledge)(?: and Evasion)?)'
+
+/** A weapon's or an armor's feature that only changes numbers the sheet keeps: "−1 to Evasion". */
+export const numbersOnly = (text: string): boolean =>
+  new RegExp(`^(?:[+−-]\\d+ to ${KEPT}(?:; |\\.?$))+$`).test(text.trim())
+
 /** The most tokens the text says the card holds, from "equal to your …" or "Place N tokens". */
 function tokenMax(text: string, x: CounterContext): number | null {
   const placed = text.match(/place (\d+) tokens/i)

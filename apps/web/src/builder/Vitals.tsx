@@ -13,7 +13,8 @@ import {
   settleHit,
   slotKind
 } from './hits'
-import { Calc, working } from './marks'
+import { working } from './marks'
+import { Note } from './Note'
 import type { PlayFn } from './Sheet'
 import { Facet, Opts } from './trayParts'
 
@@ -86,46 +87,40 @@ export function DamageRail({
   taken: number | null
   take: (band: number | null) => void
 }) {
+  /** The damage a band starts at. */
+  const from = (band: number) =>
+    band === 1 ? d.major.value : d.severe.value * (band === 3 ? 2 : 1)
   return (
     <div className="damage">
       <div className="thresholds">
         {bandsOf(c).map((s, i) => (
           <span key={s.name} className="th-part">
-            {(i === 1 || i === 2) && (
-              <Calc
+            {i > 0 && (
+              <Note
                 className="th-num"
-                lines={working(i === 1 ? d.major : d.severe)}
-                total={(i === 1 ? d.major : d.severe).value}
+                label={`${s.name} from ${from(i)}`}
+                title={s.name}
+                text={`${from(i)} damage or more marks ${s.hp} Hit Points.`}
+                lines={
+                  i === 3 ? [`${d.severe.value} Severe × 2`] : working(i === 1 ? d.major : d.severe)
+                }
+                total={from(i)}
               >
-                {(i === 1 ? d.major : d.severe).value}
-              </Calc>
+                {from(i)}
+              </Note>
             )}
-            {i === 3 && (
-              <Calc
-                className="th-num"
-                lines={[`${d.severe.value} Severe × 2`]}
-                total={d.severe.value * 2}
-              >
-                {d.severe.value * 2}
-              </Calc>
-            )}
-            <Button native>
-              <button
-                type="button"
-                className="th-band"
-                disabled={!d.hp?.value}
-                aria-pressed={taken === i}
-                onClick={() => take(taken === i ? null : i)}
-                // The question takes the focus a frame after it opens: Escape works here too.
-                onKeyDown={e => e.key === 'Escape' && taken === i && take(null)}
-              >
-                <b>{s.name}</b>
-                <span>
-                  <i>mark </i>
-                  {s.hp} HP
-                </span>
-              </button>
-            </Button>
+            <button
+              type="button"
+              className="th-band"
+              disabled={!d.hp?.value}
+              aria-pressed={taken === i}
+              onClick={() => take(taken === i ? null : i)}
+              // The question takes the focus a frame after it opens: Escape works here too.
+              onKeyDown={e => e.key === 'Escape' && taken === i && take(null)}
+            >
+              <b>{s.name}</b>
+              <span>{s.hp} HP</span>
+            </button>
           </span>
         ))}
       </div>
@@ -218,22 +213,19 @@ export function DamageAsk({
       <div className="damage-ask" ref={ask} onKeyDown={e => e.key === 'Escape' && close()}>
         <b>{hit.name} damage.</b>
         {answers.map(slot => (
-          <Button native key={String(slot)} {...(slot ? { variant: 'quiet' as const } : {})}>
-            <button
-              type="button"
-              className={slot ? 'btn ghost' : 'btn'}
-              onClick={() => commit(slot)}
-            >
-              {sayHit(slot ? armored : bare)}
-              {slot && only ? ` (${only} damage only)` : ''}
-            </button>
-          </Button>
-        ))}
-        <Button native size="sm">
-          <button type="button" className="mini" onClick={close}>
-            Cancel
+          <button
+            key={String(slot)}
+            type="button"
+            className={slot ? 'mini' : 'go'}
+            onClick={() => commit(slot)}
+          >
+            {sayHit(slot ? armored : bare)}
+            {slot && only ? ` (${only} damage only)` : ''}
           </button>
-        </Button>
+        ))}
+        <button type="button" className="lnk" onClick={close}>
+          Cancel
+        </button>
         {chips(
           'Yours to use',
           options.filter(o => !o.kind)

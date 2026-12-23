@@ -4,6 +4,9 @@ import { buildBard } from './_wizard'
 
 /** A player's way between their campaign and their own sheet. */
 
+/** A sheet's pages outside a campaign. */
+const OWN = ['Play', 'Features', 'Gear', 'Story', 'Log']
+
 test('a finished sheet offers its campaign, then names it and its Fear', async ({ page }) => {
   await buildBard(page)
   const sheet = new URL(page.url()).pathname.replace(/(\/c\/[^/]+\/).*/, '$1')
@@ -28,7 +31,7 @@ test('a finished sheet offers its campaign, then names it and its Fear', async (
   await page.locator('.undo-toast').getByRole('button', { name: 'Undo' }).click()
   await expect.poll(marked).toBe(0)
 
-  await page.getByRole('link', { name: /^The Witherwild · Fear 3/ }).click()
+  await page.getByRole('link', { name: 'The Witherwild, Fear 3' }).click()
   await expect(page).toHaveURL(/\/campaigns\/t\/e2e\/$/)
   await expect(page.getByRole('heading', { name: 'The Witherwild' })).toBeVisible()
 
@@ -66,7 +69,7 @@ test('in a campaign the sheet gains a Party tab and nothing else, wherever it is
   const own = new URL(page.url()).pathname.replace(/(\/c\/[^/]+\/).*/, '$1')
   const pages = page.getByRole('navigation', { name: 'Sheet pages' })
   await page.goto(own)
-  await expect(pages.getByRole('link')).toHaveText(['Sheet', 'Story', 'Log'])
+  await expect(pages.getByRole('link')).toHaveText(OWN)
   const character = await page.evaluate(
     () => JSON.parse(localStorage.getItem('duality.characters.v1') ?? '[]')[0]
   )
@@ -76,12 +79,12 @@ test('in a campaign the sheet gains a Party tab and nothing else, wherever it is
   // The player's own sheet, and the same one from the campaign's pages.
   for (const sheet of [own, '/campaigns/t/e2e/pc/me/']) {
     await page.goto(sheet)
-    await expect(pages.getByRole('link')).toHaveText(['Sheet', 'Story', 'Log', 'Party'])
-    await expect(page.locator('.party-pane, .sheet-rail')).toHaveCount(0)
+    await expect(pages.getByRole('link')).toHaveText([...OWN, 'Party'])
+    await expect(page.locator('.party-pane')).toHaveCount(0)
     await pages.getByRole('link', { name: 'Party' }).click()
     await expect(page).toHaveURL(new RegExp(`${sheet}party/$`))
     await expect(page.locator('.party-pane')).toContainText('Petra')
-    await expect(page.locator('.top-groups')).toBeVisible()
+    await expect(page.locator('.half-dark')).toBeVisible()
   }
 })
 

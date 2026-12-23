@@ -1,5 +1,7 @@
-import { expect, test } from '@playwright/test'
-import { openSheet } from './_sheet'
+import { expect, type Locator, test } from '@playwright/test'
+import { marks, openSheet, toTab } from './_sheet'
+
+/** What you mark, on the dark half, and the numbers you read first on the light one. */
 
 const traits = { agility: 0, strength: 2, finesse: 0, instinct: 1, presence: 1, knowledge: -1 }
 const guardian = {
@@ -10,121 +12,138 @@ const guardian = {
   primary: 'battleaxe'
 }
 
-test('small boxes in three columns, none stretched to match its neighbour', async ({
-  page,
-  isMobile
+const middle = async (part: Locator) => {
+  const box = await part.boundingBox()
+  return (box?.x ?? 0) + (box?.width ?? 0) / 2
+}
+
+test('the dark half runs from who they are to what they spend, with room for their picture', async ({
+  page
 }) => {
   await openSheet(page, guardian)
-  const at = async (sel: string) => {
-    const box = await page.locator(sel).boundingBox()
-    return {
-      x: Math.round(box?.x ?? 0),
-      top: box?.y ?? 0,
-      foot: (box?.y ?? 0) + (box?.height ?? 0)
-    }
-  }
-  const defense = await at('.grp-defense')
-  const health = await at('.grp-health')
-  const conditions = await at('.vr-cond')
-  const weapons = await at('.grp-weapons')
-  const hope = await at('.grp-hope')
-  const experience = await at('.vr-exp')
-  const gold = await at('.vr-gold')
-  expect(health.x).toBe(defense.x)
-  expect(health.top).toBeGreaterThan(defense.foot)
-  expect(conditions.x).toBe(health.x)
-  expect(conditions.top).toBeGreaterThan(health.foot)
-  expect(experience.x).toBe(hope.x)
-  expect(experience.top).toBeGreaterThan(hope.foot)
-  expect(gold.x).toBe(hope.x)
-  expect(gold.top).toBeGreaterThan(experience.foot)
-  // A phone: what harms you, what you attack with, then what you spend.
-  if (isMobile) {
-    expect(weapons.top).toBeGreaterThan(conditions.foot)
-    expect(hope.top).toBeGreaterThan(weapons.foot)
-  } else {
-    expect(weapons.top).toBe(defense.top)
-    expect(hope.top).toBe(defense.top)
-  }
-  // Each box ends just under the last thing in it.
-  const spare = await page.locator('.top-groups .grp').evaluateAll(boxes =>
-    boxes.map(box => {
-      const foot = Math.max(
-        ...[...box.children]
-          .filter(x => !x.matches('.ask-well'))
-          .map(x => x.getBoundingClientRect().bottom)
-      )
-      return box.getBoundingClientRect().bottom - foot
-    })
-  )
-  expect(spare).toHaveLength(7)
-  expect(Math.max(...spare)).toBeLessThan(20)
+  const at = (sel: string) => page.locator(`.half-dark ${sel}`).first().boundingBox()
+  const order = [
+    '.who',
+    '.guard',
+    '.thresholds',
+    '.vital-hp',
+    '.vital-stress',
+    '.conds',
+    '.vital-hope',
+    '.hope-feature',
+    '.vital-dot'
+  ]
+  const boxes = await Promise.all(order.map(at))
+  boxes.slice(1).forEach((b, i) => {
+    const before = boxes[i]
+    expect(b?.y, order[i + 1]).toBeGreaterThanOrEqual((before?.y ?? 0) + (before?.height ?? 0) - 1)
+  })
+  // Beside the name, until there is a picture: the way to add one.
+  await expect(page.locator('.who').getByRole('button', { name: 'Add artwork' })).toBeVisible()
 })
 
-test('a character without armor says so, by the thresholds that gives', async ({ page }) => {
+test('the picture a player adds stands beside the name, and changes on the Story page', async ({
+  page
+}) => {
+  await openSheet(page, { ...guardian, name: 'Brannoc' })
+  const file = await page.evaluate(() => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: 60, height: 80 })
+    return canvas.toDataURL('image/png')
+  })
+  await page.locator('.who input[type="file"]').setInputFiles({
+    name: 'brannoc.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(file.split(',')[1] ?? '', 'base64')
+  })
+  const picture = page.locator('.who').getByRole('img', { name: 'Artwork of Brannoc' })
+  await expect(picture).toBeVisible()
+  const name = await page.getByRole('heading', { name: 'Brannoc' }).boundingBox()
+  const art = await picture.boundingBox()
+  expect((art?.x ?? 0) + (art?.width ?? 0)).toBeLessThanOrEqual(name?.x ?? 0)
+  await expect(page.getByRole('button', { name: 'Remove the artwork of Brannoc' })).toHaveCount(0)
+  await toTab(page, 'Story')
+  await expect(picture).toBeVisible()
+  await page.getByRole('button', { name: 'Remove the artwork of Brannoc' }).click()
+  await expect(picture).toHaveCount(0)
+  await expect(page.locator('.who').getByRole('button', { name: 'Add artwork' })).toBeVisible()
+})
+
+test('a number stands centred over its name, and a trait says what it is rolled for', async ({
+  page
+}) => {
+  await openSheet(page, { ...guardian, class: 'wizard', subclass: 'school-of-war' })
+  const figures = page.locator('.halves .figure')
+  await expect(figures).toHaveCount(7)
+  for (const figure of await figures.all()) {
+    const number = figure.locator('.num')
+    const name = figure.locator('.figure-name')
+    expect(Math.abs((await middle(number)) - (await middle(name)))).toBeLessThan(1.5)
+    const [over, under] = [await number.boundingBox(), await name.boundingBox()]
+    expect(over?.y).toBeLessThan(under?.y ?? 0)
+  }
+  await expect(page.locator('.trait-row .figure', { hasText: 'Agility' })).toContainText(
+    /sprint, leap, maneuver/i
+  )
+  // The trait a class casts with says so, under its name.
+  const cast = page.locator('.trait-row .figure', { hasText: 'Knowledge' })
+  await expect(cast.locator('.figure-tag')).toHaveText('Spellcast')
+  expect(
+    Math.abs((await middle(cast.locator('.figure-tag'))) - (await middle(cast.locator('.num'))))
+  ).toBeLessThan(1.5)
+  await expect(page.locator('.figure-tag')).toHaveCount(1)
+})
+
+test('a character without armor says so', async ({ page }) => {
   await openSheet(page, { ...guardian, armor: 'unarmored' })
-  const defense = page.locator('.grp-defense')
-  await expect(defense).toContainText('Unarmored. Major is your level')
-  await expect(defense.getByRole('link', { name: 'Change' })).toBeVisible()
+  const armor = page.locator('.vital-armor')
+  await expect(armor).toContainText('Unarmored')
+  await expect(armor).toContainText('No Armor Slots')
+  await toTab(page, 'Gear')
+  await expect(page.getByRole('link', { name: 'Change armor' })).toBeVisible()
 })
 
 test('Bare Bones is named as what sets the numbers of who wears no armor', async ({ page }) => {
   await openSheet(page, { ...guardian, armor: 'unarmored', cards: ['bare-bones'] })
-  await expect(page.locator('.grp-defense')).toContainText('Unarmored. Bare Bones sets your')
-})
-
-test('the Spellcast tag is centred under its trait', async ({ page }) => {
-  await openSheet(page, { ...guardian, class: 'wizard', subclass: 'school-of-war' })
-  const trait = page.locator('.tstat', { hasText: 'Knowledge' })
-  const middle = (box: { x: number; width: number } | null) => (box?.x ?? 0) + (box?.width ?? 0) / 2
-  const name = await trait.locator('.full').boundingBox()
-  const tag = await trait.locator('.tstat-badge').boundingBox()
-  expect(Math.abs(middle(name) - middle(tag))).toBeLessThan(2)
-  expect(tag?.y).toBeGreaterThan((name?.y ?? 0) + (name?.height ?? 0) - 1)
+  await expect(page.locator('.vital-armor .of')).toHaveText('Bare Bones')
+  await expect(marks(page, 'Armor Slots')).toBeVisible()
 })
 
 test('Gold shows its marks and counts, with nothing to open', async ({ page }) => {
   await openSheet(page, { ...guardian, play: { gold: { handfuls: 4, bags: 2, chest: 0 } } })
-  const gold = page.locator('.vr-gold')
-  await expect(gold).toContainText(/4 Handfuls\s*2 Bags\s*0 Chest/)
+  await toTab(page, 'Gear')
+  const gold = page.locator('.gold')
+  await expect(gold).toContainText(/4\s*Handfuls\s*2\s*Bags\s*0\s*Chest/)
   await gold.getByRole('button', { name: 'Bags 3' }).click()
-  await expect(gold).toContainText('3 Bags')
-})
-
-test('armor sits with Evasion above Hit Points, and nothing in the top folds', async ({ page }) => {
-  await openSheet(page, { ...guardian, primary: 'mace', secondary: 'tower-shield' })
-  const defense = page.locator('.grp-defense')
-  for (const part of ['.vr-evasion', '.vr-armor']) await expect(defense.locator(part)).toBeVisible()
-  for (const part of ['.thresholds', '.vr-hp'])
-    await expect(page.locator('.grp-health').locator(part)).toBeVisible()
-  await expect(defense.locator('.pcard')).toContainText('Heavy. −1 to Evasion')
-  await expect(page.locator('.grp-weapons')).toContainText('Barrier. +2 to Armor Score')
-  await expect(page.locator('[slot="stats"] .pcard-fold')).toHaveCount(0)
-  await expect(page.locator('st-sheet-columns')).not.toContainText('Chainmail Armor')
+  await expect(gold).toContainText(/3\s*Bags/)
 })
 
 test('a condition says what it does while it is on', async ({ page }) => {
   await openSheet(page, guardian)
-  await expect(page.locator('.cond-means')).toHaveCount(0)
-  await page.getByRole('button', { name: 'Restrained' }).click()
-  await expect(page.locator('.cond-means')).toHaveText(/^Restrained: You can’t move/)
-  await expect(page.locator('.cond-means a')).toHaveAttribute('href', '/rules/conditions/')
+  const conditions = page.locator('.conds')
+  await expect(conditions.locator('.says')).toHaveCount(0)
+  await conditions.getByRole('button', { name: 'Restrained' }).click()
+  await expect(conditions.locator('.says')).toHaveText(/^Restrained: You can’t move/)
+  await expect(conditions.locator('.says a')).toHaveAttribute('href', '/rules/conditions/')
 })
 
 test('the Hope feature shows what it does, and says it again once paid for', async ({ page }) => {
   await openSheet(page, { ...guardian, play: { hope: 4, armor: 3 } })
-  const cell = page.locator('.vr-feature')
-  await expect(cell).toContainText('Clear 2 Armor Slots.')
-  await cell.getByRole('button', { name: 'Spend 3 Hope: Frontline Tank' }).click()
+  const feature = page.locator('.hope-feature')
+  await expect(feature).toContainText('Clear 2 Armor Slots.')
+  await feature.getByRole('button', { name: 'Spend 3 Hope: Frontline Tank' }).click()
   await expect(page.locator('.undo-toast')).toContainText('Frontline Tank: Clear 2 Armor Slots.')
-  await expect(page.locator('.vr-armor')).toContainText('1/4')
+  await expect(marks(page, 'Armor Slots')).toHaveAccessibleName('Armor Slots: 1 of 4')
+  await expect(marks(page, 'Hope')).toHaveAccessibleName('Hope: 1 of 6')
 })
 
-test('a class’s own count is at hand in the top, the same one its card holds', async ({ page }) => {
+test('what a class counts is marked in one place, with its rule in a note', async ({ page }) => {
   await openSheet(page, guardian)
-  await page.getByRole('button', { name: 'Unstoppable Die: one more' }).click()
-  await expect(page.locator('.class-res')).toContainText('1/4')
-  await expect(page.locator('.scol-state')).toContainText(/Unstoppable Die\s*1\/4/)
+  await page.getByRole('button', { name: 'Unstoppable Die 1' }).click()
+  await expect(marks(page, 'Unstoppable Die')).toHaveAccessibleName('Unstoppable Die: 1 of 4')
+  await page.locator('.vital-dot h2 .tell').click()
+  await expect(page.locator('.tell-note')).toContainText('Once per long rest')
+  await toTab(page, 'Features')
+  await expect(page.getByRole('group', { name: /^Unstoppable Die/ })).toHaveCount(1)
 })
 
 test('a Beastform shows in full, tags what it changed and puts the weapons away', async ({
@@ -137,19 +156,20 @@ test('a Beastform shows in full, tags what it changed and puts the weapons away'
     secondary: 'round-shield',
     play: { beastform: 'agile-scout' }
   })
-  const box = page.locator('.grp-weapons')
-  const cards = box.locator('.pcard').filter({ visible: true })
-  await expect(cards).toHaveCount(1)
-  await expect(cards).toContainText('Drop out of Beastform')
-  await expect(box).toContainText('Advantage on deceive, locate, sneak')
-  await expect(box).toContainText('Shortstaff and Round Shield can’t be used in this form.')
-  await expect(page.locator('.vr-evasion .beast-tag')).toBeVisible()
-  await expect(page.locator('.tstat', { hasText: 'Agility' }).locator('.beast-tag')).toBeVisible()
+  const weapons = page.locator('.weapons')
+  const blocks = weapons.locator('.wp').filter({ visible: true })
+  await expect(blocks).toHaveCount(1)
+  await expect(weapons).toContainText('Drop out of Beastform')
+  await expect(weapons).toContainText('Advantage on deceive, locate, sneak')
+  await expect(weapons).toContainText('Shortstaff and Round Shield can’t be used in this form.')
+  await expect(page.locator('.evasion .beast-tag')).toBeVisible()
+  await expect(
+    page.locator('.trait-row .figure', { hasText: 'Agility' }).locator('.beast-tag')
+  ).toBeVisible()
   await expect(page.locator('.beast-tag')).toHaveCount(2)
   // Paper keeps what the character owns.
   await page.emulateMedia({ media: 'print' })
-  await expect(box).toContainText('Shortstaff')
-  await expect(cards).toHaveCount(3)
+  await expect(blocks).toHaveCount(3)
 })
 
 for (const [bands, on] of [
@@ -170,15 +190,20 @@ for (const [bands, on] of [
           () =>
             page.locator('.thresholds').evaluate(rail => {
               const end = rail.getBoundingClientRect().right + 0.5
-              const notch = Number.parseFloat(getComputedStyle(rail).getPropertyValue('--d'))
-              return [...rail.querySelectorAll('.th-band')].flatMap((band, i, all) => {
-                const box = band.getBoundingClientRect()
-                const words = document.createRange()
-                words.selectNodeContents(band)
-                const text = words.getBoundingClientRect()
-                const right = Math.min(end, box.right - (i < all.length - 1 ? notch : 0))
-                const fits = text.left >= box.left + (i ? notch : 0) && text.right <= right
-                return fits && box.right <= end ? [] : [band.textContent]
+              const words = (part: Element) => {
+                const range = document.createRange()
+                range.selectNodeContents(part)
+                return range.getBoundingClientRect()
+              }
+              // Name and number, left to right: none over the next in its row, all on the rail.
+              const parts = [...rail.querySelectorAll('.th-num, .th-band')].map(part => ({
+                text: part.textContent,
+                at: words(part)
+              }))
+              return parts.flatMap(({ text, at }, i) => {
+                const next = parts[i + 1]?.at
+                const last = !next || next.top > at.bottom ? end : next.left
+                return at.right <= last ? [] : [text]
               })
             }),
           { message: `at ${width}px` }
@@ -193,12 +218,13 @@ test('Gold’s marks stay in their box on a touch screen, at every width', async
 }) => {
   test.skip(!isMobile, 'marks are finger-sized on touch screens only')
   await openSheet(page, guardian)
+  await toTab(page, 'Gear')
   for (const width of [320, 390, 640, 720, 768, 1024]) {
     await page.setViewportSize({ width, height: 876 })
     await expect
       .poll(
         () =>
-          page.locator('.vr-gold').evaluate(box => {
+          page.locator('.gold').evaluate(box => {
             const { left, right } = box.getBoundingClientRect()
             return [...box.querySelectorAll('button')].filter(mark => {
               const at = mark.getBoundingClientRect()

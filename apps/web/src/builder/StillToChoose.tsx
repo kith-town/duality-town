@@ -127,7 +127,7 @@ export function Unfinished({ c }: { c: Character }) {
   const left = gaps(c)
   const named = left.length > NAMED ? left.slice(0, NAMED - 1) : left
   return (
-    <p slot="stats" className="notice">
+    <p className="notice">
       This character is not finished: {stepsDone(c)} of {REQUIRED_STEPS.length} steps done. Still to
       choose:{' '}
       {named.map((g, i) => (

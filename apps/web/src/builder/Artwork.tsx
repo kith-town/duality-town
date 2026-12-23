@@ -1,13 +1,11 @@
 /**
  * The character's artwork on the sheet: the player's own picture, or an empty
- * frame that takes one. It sits at the top left, beside the name bar and the
- * traits, as a portrait does on most character sheets. The picture is shown
- * whole (never cropped) on sunk paper; On the Story page Replace and
- * Remove sit along its foot.
+ * frame that takes one. It sits at the top of the dark half, beside the name.
+ * The picture is shown whole, never cropped. On the Story page it is large, with
+ * Replace and Remove under it.
  * Where a picture is kept is `portrait.ts`'s business.
  */
 
-import { Button } from 'kithtown/ui/react/button'
 import { useRef, useState } from 'react'
 import { sessionState } from '../lib/auth/session'
 import { captureException } from '../lib/observability'
@@ -59,6 +57,8 @@ export function Artwork({
   }
   const choose = () => input.current?.click()
   const local = c.portrait?.kind === 'local'
+  // Someone else's sheet has no empty frame to fill.
+  if (readOnly && !shown) return null
 
   return (
     <div className="art">
@@ -67,49 +67,45 @@ export function Artwork({
           <img src={src} alt={`Artwork of ${name}`} onError={() => setFailed(src)} />
         </div>
       ) : (
-        <Button native>
-          <button type="button" className="art-frame art-empty" disabled={busy} onClick={choose}>
-            <b>{busy ? 'Saving…' : 'Add artwork'}</b>
-            <small>JPEG, PNG or WebP</small>
-          </button>
-        </Button>
+        <button
+          type="button"
+          className="art-empty"
+          title="A JPEG, PNG or WebP picture"
+          disabled={busy}
+          onClick={choose}
+        >
+          {busy ? 'Saving…' : 'Add artwork'}
+        </button>
       )}
       {edit && c.portrait && !readOnly && (
         <span className="art-actions">
+          <button
+            type="button"
+            className="lnk"
+            disabled={busy}
+            onClick={choose}
+            aria-label={`Replace the artwork of ${name}`}
+          >
+            {busy ? 'Saving…' : 'Replace'}
+          </button>
+          <button
+            type="button"
+            className="lnk"
+            disabled={busy}
+            onClick={remove}
+            aria-label={`Remove the artwork of ${name}`}
+          >
+            Remove
+          </button>
           {local && shown && (
-            <span
-              className="art-local"
-              title="Kept in this browser only. Sign in to keep it with the character."
-            >
-              This browser
+            <span className="says">
+              Kept in this browser. Sign in to keep it with the character.
             </span>
           )}
-          <Button native>
-            <button
-              type="button"
-              className="strip-btn"
-              disabled={busy}
-              onClick={choose}
-              aria-label={`Replace the artwork of ${name}`}
-            >
-              {busy ? 'Saving…' : 'Replace'}
-            </button>
-          </Button>
-          <Button native variant="quiet">
-            <button
-              type="button"
-              className="strip-btn ghost"
-              disabled={busy}
-              onClick={remove}
-              aria-label={`Remove the artwork of ${name}`}
-            >
-              Remove
-            </button>
-          </Button>
         </span>
       )}
       {error && (
-        <p className="art-note error" role="alert">
+        <p className="art-note" role="alert">
           {error}
         </p>
       )}

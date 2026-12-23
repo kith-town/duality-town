@@ -65,21 +65,20 @@ export function Uses({
         const key = useKey(l.kind, owner, i)
         const on = used.includes(key)
         return (
-          <Button native key={i}>
-            <button
-              type="button"
-              className="facet use"
-              aria-pressed={on}
-              title={
-                on
-                  ? `Used until ${UNTIL[l.kind]}. Press to make it available again`
-                  : 'Press when you use it'
-              }
-              onClick={() => toggle(key)}
-            >
-              {on ? (l.named ? `${l.label}: used` : `Used until ${UNTIL[l.kind]}`) : l.label}
-            </button>
-          </Button>
+          <button
+            key={i}
+            type="button"
+            className="tick"
+            aria-pressed={on}
+            title={
+              on
+                ? `Used until ${UNTIL[l.kind]}. Press to make it available again`
+                : 'Press when you use it'
+            }
+            onClick={() => toggle(key)}
+          >
+            {on ? (l.named ? `${l.label}: used` : `Used until ${UNTIL[l.kind]}`) : l.label}
+          </button>
         )
       })}
     </span>

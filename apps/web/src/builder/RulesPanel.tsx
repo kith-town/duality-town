@@ -1,5 +1,5 @@
 /**
- * The campaign's rules on the sheet: one card per rule that changes what a
+ * The campaign's rules on the sheet: one block per rule that changes what a
  * character tracks (`campaigns/rulesets.ts`). Scars show for any character
  * that has one, campaign or not, since they are a core rule (SRD p.53).
  *
@@ -7,14 +7,15 @@
  * tokens (p.189). Tech-Based: Credits and Scrap, the Tech Link (pp.195-196).
  * Floating Magic School: Flight (p.199). The GM's own rules: their text and
  * trackers. Conditions (Cursed and the GM's) and Less Lethal live on the
- * Conditions card and the death move notice, in `Sheet.tsx`.
+ * sheet's dark half, with the conditions and the death moves.
  */
 
 import { Button } from 'kithtown/ui/react/button'
 import { useState } from 'react'
 import { adopted, has, MAX_COUNTER, usesScars } from '../campaigns/rulesets'
+import { Block } from './Block'
 import type { Character, Derived, Play } from './character'
-import { Md, PlayCard } from './marks'
+import { Md } from './marks'
 
 type PlayFn = (patch: Partial<Play>) => void
 
@@ -76,54 +77,41 @@ export function RulesPanel({
   }
 
   return (
-    <section
-      className="scol pane rules-pane"
-      id="pane-rules"
-      data-pane="rules"
-      aria-label="Campaign rules"
-    >
-      <h2 className="pane-head">
-        {c.campaign ? 'Campaign rules' : 'Scars'}
+    <section className="rules-pane" aria-label="Campaign rules">
+      <div className="part-head">
+        <h2>{c.campaign ? 'Campaign rules' : 'Scars'}</h2>
         {c.campaign && (
-          <span className="stat-label">
+          <span className="of">
             {c.campaign.name || 'Untitled campaign'}
-            {sets.length > 0 && ' · '}
-            {sets.map((s, i) => (
+            {sets.map(s => (
               <span key={s.id}>
-                {i > 0 && ', '}
-                {s.rule ? <a href={`/rules/${s.rule}/`}>{s.name}</a> : s.name}
+                , {s.rule ? <a href={`/rules/${s.rule}/`}>{s.name}</a> : s.name}
               </span>
             ))}
           </span>
         )}
-      </h2>
-      <div className="hand">
+      </div>
+      <div className="blocks masonry">
         {(scars.length > 0 || usesScars(r)) && (
-          <PlayCard
-            className="rule-card"
-            color="var(--kind-hope)"
-            glyph="hope"
+          <Block
             name="Scars"
-            type="Each crosses out a Hope slot"
-            href="/rules/death/"
+            from={scars.length > 0 ? scars.length : undefined}
+            note="Each crosses out a Hope slot."
             page={53}
-            badge={`${scars.length}`}
-            badgeTitle="Scars"
-            action={
-              <Button native size="sm">
-                <button
-                  type="button"
-                  className="mini pcard-use"
-                  disabled={d.hopeMax <= 0}
-                  onClick={() => gainScar()}
-                >
-                  Gain a scar
-                </button>
-              </Button>
+            href="/rules/death/"
+            foot={
+              <button
+                type="button"
+                className="mini"
+                disabled={d.hopeMax <= 0}
+                onClick={() => gainScar()}
+              >
+                Gain a scar
+              </button>
             }
           >
             {scars.length === 0 ? (
-              <p className="muted">
+              <p className="says">
                 None. Avoid Death can leave one: roll your Hope Die, and at or under your level you
                 gain a scar.
               </p>
@@ -162,30 +150,24 @@ export function RulesPanel({
                   : 'Every Hope slot is scarred: this character’s journey ends.'}
               </p>
             )}
-          </PlayCard>
+          </Block>
         )}
 
         {has(r, 'grimdark.shadow-pcs') && (
-          <PlayCard
-            className="rule-card"
-            color="var(--plum)"
+          <Block
             name="Shadow-Touched"
-            type="Grimdark"
-            href="/rules/grimdark-campaigns/"
+            from="Grimdark"
             page={195}
-            badge={shadow ? `+${scars.length}` : undefined}
-            badgeTitle="Damage bonus, one per scar"
-            action={
-              <Button native size="sm">
-                <button
-                  type="button"
-                  className="mini pcard-use"
-                  aria-pressed={shadow}
-                  onClick={() => mark('shadow', shadow ? 0 : 1)}
-                >
-                  {shadow ? 'Touched' : 'Not touched'}
-                </button>
-              </Button>
+            href="/rules/grimdark-campaigns/"
+            foot={
+              <button
+                type="button"
+                className="mini"
+                aria-pressed={shadow}
+                onClick={() => mark('shadow', shadow ? 0 : 1)}
+              >
+                {shadow ? 'Touched' : 'Not touched'}
+              </button>
             }
           >
             <p>
@@ -193,43 +175,30 @@ export function RulesPanel({
               {shadow ? ` (+${scars.length} on your weapons now)` : ''}. When your last Hope slot is
               scarred, you give in to the dark instead of making a death move.
             </p>
-          </PlayCard>
+          </Block>
         )}
 
         {has(r, 'grimdark.bonfires') && (
-          <PlayCard
-            className="rule-card"
-            color="var(--gold)"
+          <Block
             name="Sacred Bonfire"
-            type="Grimdark"
-            href="/rules/grimdark-campaigns/"
+            from="Grimdark"
             page={195}
-            action={
-              <Button native size="sm">
-                <button
-                  type="button"
-                  className="mini pcard-use"
-                  disabled={c.play.hope >= d.hopeMax}
-                  onClick={() => play({ hope: Math.min(d.hopeMax, c.play.hope + 3) })}
-                >
-                  Relit: +3 Hope
-                </button>
-              </Button>
+            href="/rules/grimdark-campaigns/"
+            foot={
+              <button
+                type="button"
+                className="mini"
+                disabled={c.play.hope >= d.hopeMax}
+                onClick={() => play({ hope: Math.min(d.hopeMax, c.play.hope + 3) })}
+              >
+                Relit: +3 Hope
+              </button>
             }
-            shut
           />
         )}
 
         {has(r, 'witherwild.tokens') && (
-          <PlayCard
-            className="rule-card wither-card"
-            color="var(--domain-sage)"
-            name="Wither tokens"
-            type="Witherwild"
-            page={189}
-            badge={`${tokens}`}
-            badgeTitle="Wither tokens"
-          >
+          <Block name="Wither tokens" from="Witherwild" page={189}>
             <p>
               Severe damage from something Withered: take a token and roll your Fear Die. At or
               under your tokens, gain a scar and clear them. If you die with tokens, the Witherwild
@@ -264,17 +233,15 @@ export function RulesPanel({
                 {witherRoll}
               </p>
             )}
-          </PlayCard>
+          </Block>
         )}
 
         {(has(r, 'tech.credits') || has(r, 'tech.link')) && (
-          <PlayCard
-            className="rule-card"
-            color="var(--kind-armor)"
+          <Block
             name={has(r, 'tech.credits') ? 'Credits and Scrap' : 'Tech Link'}
-            type="Tech-Based"
-            href="/rules/tech-based-campaigns/"
+            from="Tech-Based"
             page={196}
+            href="/rules/tech-based-campaigns/"
           >
             {has(r, 'tech.credits') && (
               <>
@@ -292,34 +259,30 @@ export function RulesPanel({
                     onChange={n => mark('scrap', n)}
                   />
                 </div>
-                <p className="muted">10 Credits are a handful of gold, 100 a bag, 1000 a chest.</p>
+                <p className="says">10 Credits are a handful of gold, 100 a bag, 1000 a chest.</p>
               </>
             )}
             {has(r, 'tech.link') && (
               <p>Tech Link: you need it on the network to make downtime moves.</p>
             )}
-          </PlayCard>
+          </Block>
         )}
 
         {has(r, 'school.flight') && (
-          <PlayCard
-            className="rule-card"
-            color="var(--domain-arcana)"
+          <Block
             name="Flight"
-            type="Floating Magic School"
-            href="/rules/floating-magic-school-campaigns/"
+            from="Floating Magic School"
             page={199}
-            action={
-              <Button native size="sm">
-                <button
-                  type="button"
-                  className="mini pcard-use"
-                  aria-pressed={!!marks.flying}
-                  onClick={() => mark('flying', marks.flying ? 0 : 1)}
-                >
-                  {marks.flying ? 'Flying' : 'Grounded'}
-                </button>
-              </Button>
+            href="/rules/floating-magic-school-campaigns/"
+            foot={
+              <button
+                type="button"
+                className="mini"
+                aria-pressed={!!marks.flying}
+                onClick={() => mark('flying', marks.flying ? 0 : 1)}
+              >
+                {marks.flying ? 'Flying' : 'Grounded'}
+              </button>
             }
           >
             <input
@@ -334,20 +297,14 @@ export function RulesPanel({
               Move as usual within Close range; roll a fitting trait to fly farther, or when flying
               is the action.
             </p>
-          </PlayCard>
+          </Block>
         )}
 
         {r?.homebrew.map(h => {
           const key = (t: string) => `hb:${h.id}:${t}`
           const counters = h.trackers.filter(t => t.kind !== 'condition' && t.name.trim())
           return (
-            <PlayCard
-              key={h.id}
-              className="rule-card"
-              color="var(--ink-soft)"
-              name={h.name || 'Untitled rule'}
-              type="Your GM’s rule"
-            >
+            <Block key={h.id} name={h.name || 'Untitled rule'} from="Your GM’s rule">
               {h.text.trim() && <Md text={h.text} />}
               {counters.length > 0 && (
                 <div className="rule-row">
@@ -375,7 +332,7 @@ export function RulesPanel({
                   )}
                 </div>
               )}
-            </PlayCard>
+            </Block>
           )
         })}
       </div>

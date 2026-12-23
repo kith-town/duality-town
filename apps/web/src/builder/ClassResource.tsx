@@ -1,75 +1,148 @@
 /**
- * What a class counts for itself (Favor, Focus, the Unstoppable Die), in half a line beside the
- * Hope feature. The feature's own card, below, still has its rules and everything it does.
+ * What a class counts for itself, on the sheet's dark half: Favor, Focus, Slayer Dice, the
+ * Unstoppable Die, the Prayer Dice. Here only: the feature it belongs to, on the Features page,
+ * has the rules and what it is spent on, and the name here opens them in a note.
  */
 import { Button } from 'kithtown/ui/react/button'
 import { counterFor } from './abilities'
+import { prayerCount } from './classPools'
+import { Vital } from './DarkHalf'
 import type { Desk } from './desk'
+import { Mini } from './Mini'
+import { Md } from './marks'
+import { Note } from './Note'
 import { heldFeatures } from './party'
 
-const COUNTED = ['Unstoppable', 'Slayer', 'Stance Fighter', 'Favor', 'Strange Patterns']
+const COUNTED = [
+  'Unstoppable',
+  'Slayer',
+  'Stance Fighter',
+  'Favor',
+  'Strange Patterns',
+  'Prayer Dice'
+]
 
-export function ClassResource({ desk }: { desk: Desk }) {
-  const { c, d, deal } = desk
-  const held = heldFeatures(d)
-  const prayer = held.find(f => f.name === 'Prayer Dice')
-  const counted = held.flatMap(f => {
-    const counter = COUNTED.includes(f.name) ? counterFor(f, deal.x) : null
-    return counter ? [{ ...f, counter }] : []
-  })
-  if (!prayer && !counted.length) return null
+/** Whether a feature's count is marked here, so its own block leaves it out. */
+export const countedHere = (feature: string) => COUNTED.includes(feature)
+
+/** The Prayer Dice as they fell (SRD p.24): each spent on a roll or against damage, or for Hope. */
+function PrayerDice({ desk: { c, d, play } }: { desk: Desk }) {
+  const dice = c.play.prayer ?? []
+  const spend = (at: number, forHope: boolean) => {
+    const value = dice[at] ?? 0
+    play(
+      {
+        prayer: dice.filter((_, i) => i !== at),
+        ...(forHope ? { hope: Math.min(d.hopeMax, c.play.hope + value) } : {})
+      },
+      `Spent a Prayer Die: ${value}`
+    )
+  }
+  if (!c.play.prayer) return <p className="says">Not rolled yet this session</p>
+  if (!dice.length)
+    return (prayerCount(d) ?? 0) > 0 ? (
+      <p className="says">All spent until the next session</p>
+    ) : null
   return (
-    <div className="class-res">
-      {prayer && (
-        <div className="vr-cell vr-meter">
-          <span className="vr-label">Prayer Dice</span>
-          <span className="res-val">
-            {!c.play.prayer ? (
-              <small>Not rolled yet</small>
-            ) : c.play.prayer.length ? (
-              <b>{c.play.prayer.join(' · ')}</b>
-            ) : (
-              <small>All spent</small>
-            )}
-          </span>
-        </div>
-      )}
-      {counted.map(({ owner, name, counter: { label, max, min, start } }) => {
-        const top = max ?? Number.POSITIVE_INFINITY
-        const value = Math.max(min, Math.min(top, deal.counters[owner] ?? start))
-        // A number chosen after a rest is read here and set on its card.
-        const chosen = min > 0
-        const step = (n: number, does: string) => (
-          <Button native>
-            <button
-              type="button"
-              disabled={value + n < min || value + n > top}
-              aria-label={`${label}: one ${does}`}
-              onClick={() => deal.setCounter(owner, value + n)}
-            >
-              {n < 0 ? '−' : '+'}
-            </button>
-          </Button>
-        )
-        return (
-          <div key={owner} className="vr-cell vr-meter">
-            <span className="vr-label">{chosen ? name : label}</span>
-            {chosen ? (
-              <span className="res-val">
-                <b>{value}</b>
-              </span>
-            ) : (
-              <span className="stepper">
-                {step(-1, 'fewer')}
-                <span className="stepper-val">
-                  <b>{max === null ? value : `${value}/${max}`}</b>
-                </span>
-                {step(1, 'more')}
-              </span>
-            )}
-          </div>
-        )
-      })}
+    <div className="prayer">
+      {dice.map((v, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: dice have no name but their place
+        <span className="prayer-die" key={i}>
+          <b>{v}</b>
+          <Mini
+            label={`Spend the ${v} on a roll or against damage`}
+            title={`Add ${v} to a roll after it is made, or take ${v} off incoming damage`}
+            onClick={() => spend(i, false)}
+          >
+            Spend
+          </Mini>
+          <Mini
+            label={`Spend the ${v} for Hope`}
+            title={`Gain ${v} Hope`}
+            disabled={c.play.hope >= d.hopeMax}
+            onClick={() => spend(i, true)}
+          >
+            Hope
+          </Mini>
+        </span>
+      ))}
     </div>
   )
+}
+
+/** A number chosen after a rest (Strange Patterns), rather than spent. */
+function Chosen({
+  name,
+  value,
+  max,
+  set
+}: {
+  name: string
+  value: number
+  max: number
+  set: (n: number) => void
+}) {
+  const step = (n: number, does: string) => (
+    <Button native>
+      <button
+        type="button"
+        disabled={value + n < 1 || value + n > max}
+        aria-label={`${name}: one ${does}`}
+        onClick={() => set(value + n)}
+      >
+        {n < 0 ? '−' : '+'}
+      </button>
+    </Button>
+  )
+  return (
+    <span className="stepper">
+      {step(-1, 'fewer')}
+      <span className="stepper-val">
+        <b>{value}</b>
+      </span>
+      {step(1, 'more')}
+    </span>
+  )
+}
+
+export function ClassResource({ desk }: { desk: Desk }) {
+  const { d, deal } = desk
+  return heldFeatures(d)
+    .filter(f => countedHere(f.name))
+    .map(f => {
+      const text = <Md text={f.text} />
+      const counter = counterFor(f, deal.x)
+      const value = counter ? (deal.counters[f.owner] ?? counter.start) : 0
+      if (counter?.max && counter.min === 0)
+        return (
+          <Vital
+            key={f.owner}
+            kind="dot"
+            name={counter.label}
+            value={Math.min(counter.max, value)}
+            max={counter.max}
+            text={text}
+            onChange={n => deal.setCounter(f.owner, n)}
+          />
+        )
+      return (
+        <div key={f.owner} className="vital vital-chosen">
+          <div className="vital-name">
+            <Note as="h2" title={f.name} text={text}>
+              {f.name}
+            </Note>
+          </div>
+          {counter ? (
+            <Chosen
+              name={f.name}
+              value={value}
+              max={counter.max ?? 12}
+              set={n => deal.setCounter(f.owner, n)}
+            />
+          ) : (
+            <PrayerDice desk={desk} />
+          )}
+        </div>
+      )
+    })
 }

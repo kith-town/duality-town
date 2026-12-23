@@ -13,17 +13,15 @@ export function CardRoll({ card, desk: { d, roll } }: { card: DomainCard; desk: 
   if (!ask) return null
   const verb = cardVerb(card)
   return (
-    <Button native size="sm">
-      <button
-        type="button"
-        className="mini"
-        aria-label={`${verb} ${card.name}`}
-        title={askTitle(ask, d)}
-        onClick={() => roll(ask)}
-      >
-        {verb}
-      </button>
-    </Button>
+    <button
+      type="button"
+      className="go"
+      aria-label={`${verb} ${card.name}`}
+      title={askTitle(ask, d)}
+      onClick={() => roll(ask)}
+    >
+      {verb}
+    </button>
   )
 }
 

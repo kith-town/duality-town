@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { toTab } from './_sheet'
 import { buildBard } from './_wizard'
 
 /** Items the player writes in on the sheet: add, edit, remove, and kept on reload. */
@@ -6,7 +7,8 @@ import { buildBard } from './_wizard'
 test('a custom item is added with a count and note, edited, kept and removed', async ({ page }) => {
   await buildBard(page)
   await page.locator('.wz-top').getByRole('link', { name: 'Done' }).click()
-  const inv = page.locator('.ecard:has(.inv)')
+  await toTab(page, 'Gear')
+  const inv = page.getByRole('region', { name: 'Carrying' })
   const add = inv.getByRole('form', { name: 'Add an item' })
 
   await add.getByRole('textbox', { name: 'Add an item' }).fill('Lantern oil')

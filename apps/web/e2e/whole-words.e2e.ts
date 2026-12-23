@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 import { kitSettled } from 'kithtown/gates/playwright'
+import { toTab } from './_sheet'
 import { buildBard } from './_wizard'
 
 /**
@@ -56,5 +57,9 @@ test('no word is split across two lines on a reference page', async ({ page }) =
 
 test('no word is split across two lines on a character sheet', async ({ page }) => {
   await buildBard(page)
-  await whole(page, 'the sheet')
+  await page.locator('.wz-top').getByRole('link', { name: 'Done' }).click()
+  for (const tab of ['Play', 'Features', 'Gear', 'Story', 'Log'] as const) {
+    await toTab(page, tab)
+    await whole(page, `the sheet’s ${tab} page`)
+  }
 })

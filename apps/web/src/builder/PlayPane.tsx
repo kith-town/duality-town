@@ -1,0 +1,266 @@
+/**
+ * The Play page: what you reach for on your turn. The six traits, the Experiences, what you attack
+ * with, then the domain cards, each in full: the loadout, and under it the vault.
+ */
+import { counterFor } from './abilities'
+import { BeastBlock, BeastTag } from './Beast'
+import { Block, isLong } from './Block'
+import { TRAIT_VERBS } from './Builder'
+import { CompanionBlock } from './Companion'
+import { type Derived, TRAITS, VAULT_FOR_GOOD } from './character'
+import { CardRoll, FromVault } from './DeckMoves'
+import type { DomainCard } from './data'
+import type { Desk } from './desk'
+import { cap, DomainIcon, Md, working } from './marks'
+import { Note } from './Note'
+import { Uses } from './Rest'
+import { CounterMarks, ForGood } from './SheetCards'
+import { signed } from './stats'
+import { href } from './store'
+import { WeaponBlock } from './Weapons'
+
+export function PlayPane({ desk }: { desk: Desk }) {
+  return (
+    <fieldset className="ro-lock pane-body" disabled={desk.readOnly}>
+      <Traits desk={desk} />
+      <Experiences desk={desk} />
+      <Weapons desk={desk} />
+    </fieldset>
+  )
+}
+
+/** The six traits: the number over its name, and under it what it is rolled for. */
+function Traits({ desk: { c, d } }: { desk: Desk }) {
+  return (
+    <ul className="trait-row" aria-label="Traits">
+      {TRAITS.map(t => {
+        const stat = d.traits[t]
+        const shown = stat ? signed(stat.value) : '–'
+        const spell = d.spellcastTraits.includes(t)
+        return (
+          <li key={t} className="figure">
+            <Note
+              className="num"
+              label={`${cap(t)} ${stat ? shown : 'not set'}`}
+              title={cap(t)}
+              text={
+                spell
+                  ? `${TRAIT_VERBS[t]}. You use this trait for Spellcast Rolls.`
+                  : `${TRAIT_VERBS[t]}.`
+              }
+              lines={working(stat)}
+              total={stat ? shown : undefined}
+            >
+              {shown}
+            </Note>
+            <span className="figure-name">{cap(t)}</span>
+            <small>{TRAIT_VERBS[t]}</small>
+            {spell && <span className="figure-tag">Spellcast</span>}
+            {(d.beast?.trait === t || (d.beast && c.play.beastTrait === t)) && <BeastTag />}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+/** Each Experience with its bonus. A roll adds one in the dice tray. */
+function Experiences({ desk: { c, d } }: { desk: Desk }) {
+  return (
+    <section className="exps" aria-label="Experiences">
+      <Note as="h2" title="Experiences" text="Spend a Hope to add one to a roll it fits.">
+        Experiences
+      </Note>
+      {d.experiences.length ? (
+        <ul>
+          {d.experiences.map(e => {
+            const boost = c.boostedExperience === e.index ? 1 : 0
+            const rest = e.value - 2 - boost
+            return (
+              <li key={e.index}>
+                <Note
+                  className="num"
+                  label={`${e.name} ${signed(e.value)}`}
+                  title={e.name}
+                  lines={[
+                    '+2 Experience',
+                    ...(boost ? ['+1 Purposeful Design'] : []),
+                    ...(rest ? [`+${rest} advancements`] : [])
+                  ]}
+                  total={signed(e.value)}
+                >
+                  {signed(e.value)}
+                </Note>{' '}
+                <span>{e.name}</span>
+              </li>
+            )
+          })}
+        </ul>
+      ) : (
+        <p className="says">None yet.</p>
+      )}
+    </section>
+  )
+}
+
+/** Where a Proficiency comes from. */
+function proficiencySum(d: Derived): string[] {
+  const tiers = [2, 5, 8].filter(l => l <= d.level).length
+  const taken = d.proficiency - 1 - tiers
+  return [
+    '1 at level 1',
+    ...(tiers ? [`+${tiers} tier achievements`] : []),
+    ...(taken ? [`+${taken} advancements`] : [])
+  ]
+}
+
+function Weapons({ desk }: { desk: Desk }) {
+  const { c, d, roll, readOnly } = desk
+  const held = [d.primary?.name, d.secondary?.name].filter(Boolean)
+  return (
+    <section className="weapons" aria-label="Weapons">
+      <div className="part-head">
+        <h2>Weapons</h2>
+        <Note
+          className="of"
+          title="Proficiency"
+          text="How many damage dice your weapons roll."
+          lines={proficiencySum(d)}
+          total={d.proficiency}
+        >
+          Proficiency {d.proficiency}
+        </Note>
+      </div>
+      {d.canBeast && <BeastBlock desk={desk} />}
+      {d.beast && held.length > 0 && (
+        <p className="says">{held.join(' and ')} can’t be used in this form.</p>
+      )}
+      <div className="wps">
+        {/* Put away in a Beastform: on paper they are still what the character owns. */}
+        {held.length > 0 && (
+          <div className={d.beast ? 'in-hand print-only' : 'in-hand'}>
+            {d.primary && <WeaponBlock slot="Primary" w={d.primary} d={d} roll={roll} />}
+            {d.secondary && <WeaponBlock slot="Secondary" w={d.secondary} d={d} roll={roll} />}
+          </div>
+        )}
+        {d.hasCompanion && <CompanionBlock desk={desk} />}
+      </div>
+      {held.length === 0 && !d.beast && (
+        <p className="says">
+          Nothing equipped.{' '}
+          {!readOnly && (
+            <a className="lnk" href={href.build(c.id, 'primary')}>
+              Choose a weapon
+            </a>
+          )}
+        </p>
+      )}
+    </section>
+  )
+}
+
+/** Level 1 Valor ability. */
+const sortOf = (k: DomainCard) => `Level ${k.level} ${cap(k.domain)} ${k.type}`
+
+function CardBlock({
+  card: k,
+  desk,
+  deck
+}: {
+  card: DomainCard
+  desk: Desk
+  deck: 'loadout' | 'vault'
+}) {
+  const { c, d, play, deal, readOnly } = desk
+  const key = `card:${k.slug}`
+  const out = deck === 'loadout'
+  const counter = out ? counterFor(k, deal.x) : null
+  return (
+    <Block
+      name={k.name}
+      color={`var(--domain-${k.domain})`}
+      from={<DomainIcon domain={k.domain} />}
+      note={`${sortOf(k)}. ${
+        k.recallCost
+          ? `Moving it from your vault into your loadout between rests costs ${k.recallCost} Stress. During a rest it is free.`
+          : 'Moving it from your vault into your loadout is free.'
+      }`}
+      paper={`${sortOf(k)}, recall ${k.recallCost}`}
+      page={k.source.page}
+      href={`/domain-cards/${k.slug}/`}
+      long={isLong(k.text)}
+      acts={
+        out &&
+        !readOnly && (
+          <button
+            type="button"
+            className="lnk"
+            onClick={() => play({ vault: [...c.play.vault, k.slug] })}
+          >
+            To vault
+          </button>
+        )
+      }
+      foot={
+        out ? (
+          <>
+            {counter && (
+              <CounterMarks
+                counter={counter}
+                value={deal.counters[key]}
+                onChange={n => deal.setCounter(key, n)}
+              />
+            )}
+            <Uses owner={key} text={k.text} {...deal.uses} />
+            <CardRoll card={k} desk={desk} />
+          </>
+        ) : VAULT_FOR_GOOD.includes(k.slug) ? (
+          <ForGood c={c} d={d} slug={k.slug} />
+        ) : (
+          !readOnly && <FromVault card={k} desk={desk} />
+        )
+      }
+    >
+      <Md text={k.text} />
+    </Block>
+  )
+}
+
+/** The domain cards, each in full: the loadout, and under it the vault. */
+export function DeckPane({ desk }: { desk: Desk }) {
+  const { d } = desk
+  return (
+    <fieldset className="ro-lock pane-body" disabled={desk.readOnly}>
+      <section className="deck" aria-label="Loadout">
+        <div className="part-head">
+          <h2>Loadout</h2>
+          <span className="of">
+            {d.loadout.length} of {d.loadoutMax}
+          </span>
+        </div>
+        {d.beast && d.loadout.length > 0 && (
+          <p className="says">You can’t cast spells from domain cards in Beastform.</p>
+        )}
+        <div className="blocks masonry" data-deck="loadout">
+          {d.loadout.map(k => (
+            <CardBlock key={k.slug} card={k} desk={desk} deck="loadout" />
+          ))}
+        </div>
+        {d.loadout.length === 0 && <p className="says">No domain cards yet.</p>}
+      </section>
+      {d.vault.length > 0 && (
+        <section className="deck" aria-label="Vault">
+          <div className="part-head">
+            <h2>Vault</h2>
+            <span className="of">{d.vault.length}</span>
+          </div>
+          <div className="blocks masonry" data-deck="vault">
+            {d.vault.map(k => (
+              <CardBlock key={k.slug} card={k} desk={desk} deck="vault" />
+            ))}
+          </div>
+        </section>
+      )}
+    </fieldset>
+  )
+}

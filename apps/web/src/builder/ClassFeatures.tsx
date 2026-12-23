@@ -7,7 +7,6 @@ import {
   formOf,
   holdPool,
   patronDie,
-  prayerCount,
   spendFavor,
   switchForm
 } from './classPools'
@@ -17,50 +16,6 @@ import { Track } from './marks'
 import { askTitle, canPay, featureAttack } from './rollAsks'
 import { StancePanel } from './StancePanel'
 import { updateCharacter } from './store'
-
-/** The Prayer Dice as they fell (SRD p.24): pick the ones to spend, then what they buy. */
-function PrayerDice({ desk: { c, d, play } }: { desk: Desk }) {
-  const dice = c.play.prayer ?? []
-  const spent = !!c.play.prayer && dice.length === 0
-  const n = prayerCount(d) ?? 0
-  const spend = (at: number, forHope: boolean) => {
-    const value = dice[at] ?? 0
-    play(
-      {
-        prayer: dice.filter((_, i) => i !== at),
-        ...(forHope ? { hope: Math.min(d.hopeMax, c.play.hope + value) } : {})
-      },
-      `Spent a Prayer Die: ${value}`
-    )
-  }
-  return (
-    <span className="prayer">
-      {dice.map((v, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: dice have no name but their place
-        <span className="prayer-die" key={i}>
-          <b>{v}</b>
-          <Mini
-            label={`Spend the ${v} on a roll or against damage`}
-            title={`Add ${v} to a roll after it is made, or take ${v} off incoming damage`}
-            onClick={() => spend(i, false)}
-          >
-            Spend
-          </Mini>
-          <Mini
-            label={`Spend the ${v} for Hope`}
-            title={`Gain ${v} Hope`}
-            disabled={c.play.hope >= d.hopeMax}
-            onClick={() => spend(i, true)}
-          >
-            Hope
-          </Mini>
-        </span>
-      ))}
-      {spent && n > 0 && <span>All spent until the next session</span>}
-      {!c.play.prayer && <span>Not rolled yet this session</span>}
-    </span>
-  )
-}
 
 /** The patron's name and sphere of influence, which the SRD has a Warlock write on the sheet (p.26). */
 function PatronLines({ desk: { c, d, readOnly } }: { desk: Desk }) {
@@ -141,8 +96,6 @@ export function classExtra(name: string, desk: Desk): ReactNode {
           Combo Die <b>{d.comboDie}</b>
         </span>
       ) : null
-    case 'Prayer Dice':
-      return <PrayerDice desk={desk} />
     case 'Stance Fighter':
       return <StancePanel desk={desk} />
     case 'Keen Defenses': {

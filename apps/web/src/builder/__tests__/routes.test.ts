@@ -6,11 +6,11 @@ describe('sheet pages', () => {
   const at = (pathname: string) => parse(routeParts(BASE, { pathname }))
   test('a sheet has its pages, each its own address', () => {
     expect(at('/build/c/abc/')).toEqual({ view: 'sheet', id: 'abc', page: 'sheet' })
-    expect(at('/build/c/abc/story/')).toEqual({ view: 'sheet', id: 'abc', page: 'story' })
-    expect(at('/build/c/abc/log/')).toEqual({ view: 'sheet', id: 'abc', page: 'log' })
-    expect(at('/build/c/abc/party/')).toEqual({ view: 'sheet', id: 'abc', page: 'party' })
+    for (const page of ['features', 'gear', 'story', 'log', 'party'] as const) {
+      expect(at(`/build/c/abc/${page}/`)).toEqual({ view: 'sheet', id: 'abc', page })
+      expect(href.sheetPage('abc', page)).toBe(`/build/c/abc/${page}/`)
+    }
     expect(at('/build/c/abc/other/')).toEqual({ view: 'sheet', id: 'abc', page: 'sheet' })
-    expect(href.sheetPage('abc', 'story')).toBe('/build/c/abc/story/')
   })
   test('an old share link keeps its pages on the token', () => {
     expect(at('/build/s/tok/')).toEqual({ view: 'shared', token: 'tok', page: 'sheet' })

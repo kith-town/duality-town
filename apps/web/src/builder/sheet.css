@@ -1,0 +1,1506 @@
+/* The character sheet (Sheet.tsx): the page is the site's mark, a dark half and a light one. The
+   dark half holds what you mark, and stays in view; the light half holds what you do, a page at a
+   time. Neither has a line or a box in it: the side a thing is on says what sort of thing it is,
+   and a block of rules is a tint of what it belongs to. */
+
+/* ---- The two halves ------------------------------------------------------------------------- */
+
+/* The halves run to the window's edges, and down to the footer. */
+body:has(.halves) .site-footer {
+  margin-top: 0;
+}
+body main:has(.halves) {
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+main :has(.halves) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.halves {
+  --edge: max(var(--st-gutter), calc((100% - var(--st-frame)) / 2));
+  display: grid;
+  flex: 1;
+  grid-template-columns: var(--edge) 22rem minmax(0, 51.5rem) minmax(var(--st-gutter), 1fr);
+  grid-template-rows: auto 1fr;
+  padding: 0;
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+.half-dark,
+.half-light {
+  display: grid;
+  grid-row: 2;
+  grid-template-columns: subgrid;
+  align-content: start;
+}
+.half-dark {
+  grid-column: 1 / 3;
+  background: var(--dark);
+  color: var(--ink);
+}
+.half-light {
+  position: relative;
+  grid-column: 3 / 5;
+  background: var(--light);
+}
+/* The pages from the cards on are one run on paper; on screen each is a row like the rest. */
+.flow {
+  display: contents;
+}
+.half-light > *,
+.flow > * {
+  grid-column: 1;
+  min-width: 0;
+  padding-left: 2.6rem;
+}
+/* What is marked stays beside what is done. One taller than the window sticks by its foot. */
+.stay {
+  position: sticky;
+  top: min(0px, calc(100dvh - var(--tall, 0px)));
+  grid-column: 2;
+  align-self: start;
+  padding: 1.4rem 2.6rem max(1.5rem, var(--stop-room, 0px)) 0;
+}
+.stay,
+.marks,
+.marks > div {
+  display: grid;
+  align-content: start;
+  gap: 1.15rem;
+  min-width: 0;
+}
+
+/* On screen the dark half is dark in both themes; on paper it is paper. */
+@media screen {
+  .halves .print-only {
+    display: none;
+  }
+  .half-dark,
+  .sheet-lead,
+  .quickbar {
+    color-scheme: dark;
+    --ink: var(--on-dark);
+    --ink-soft: #ddd5ea;
+    --ink-muted: var(--soft-dark);
+    --plum: #cdbcf2;
+    --frame: #9a8bbd;
+    --band: #4a3f66;
+    --paper: var(--dark);
+    --paper-raised: color-mix(in srgb, #fff 9%, var(--dark));
+    --paper-sunk: color-mix(in srgb, #000 20%, var(--dark));
+    --rule: color-mix(in srgb, #fff 18%, var(--dark));
+    --link: #8fdde1;
+    --teal: #8fdde1;
+    --tone: 55%;
+    --tone-to: #fff;
+  }
+}
+
+.halves :is(h1, h2, h3, h4, p, ul, ol) {
+  margin: 0;
+  padding: 0;
+}
+:where(.halves) fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.halves :is(h1, h2, h3) {
+  color: var(--ink);
+  font-family: var(--font-heading);
+  font-weight: 800;
+  line-height: 1.1;
+  text-transform: none;
+  text-wrap: balance;
+}
+.halves h2 {
+  font-size: 1.3rem;
+}
+.halves :is(ul, ol) {
+  list-style: none;
+}
+.halves .md :is(ul, ol) {
+  padding-left: 1.1rem;
+  list-style: disc;
+}
+.halves .md > * + * {
+  margin-top: 0.45rem;
+}
+
+/* ---- Words and numbers ---------------------------------------------------------------------- */
+
+.num {
+  font-family: var(--font-heading);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  line-height: 1;
+}
+/* A number you read, over what it is. */
+.figure {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.15rem;
+  text-align: center;
+}
+.figure-name {
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.figure small {
+  color: var(--ink-muted);
+  font-size: 0.76rem;
+  line-height: 1.3;
+}
+.figure-tag,
+.beast-tag {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 0.76rem;
+  font-style: normal;
+  font-weight: 700;
+}
+/* Quieter: what explains a mark, and what is not there yet. */
+.says {
+  color: var(--ink-muted);
+  font-size: 0.86rem;
+}
+.of {
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+.lnk {
+  appearance: none;
+  padding: 0.15rem 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: 700 0.86rem / 1.4 var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+}
+.lnk:hover {
+  text-decoration: underline;
+}
+.lnk:disabled {
+  color: var(--ink-muted);
+  cursor: not-allowed;
+}
+
+/* A quieter button than gold's, and the boxes to write in. */
+.halves .mini,
+.halves .facet {
+  min-height: 0;
+  padding: 0.25rem 0.7rem;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  color: var(--ink);
+  font: 700 0.84rem / 1.4 var(--font-body);
+  letter-spacing: normal;
+  text-align: left;
+  text-transform: none;
+}
+.halves :is(.mini, .facet):hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
+}
+.halves :is(.mini, .facet)[aria-pressed='true'] {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+.halves :is(.mini, .facet):disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.halves :is(select, textarea, input:not([type='file'])) {
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.35rem 0.6rem;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--ink);
+  font: 500 0.9rem / 1.45 var(--font-body);
+}
+.halves :is(select, option, optgroup) {
+  color: var(--ink);
+}
+.halves option,
+.halves optgroup {
+  background: var(--paper-raised);
+}
+
+/* What explains itself: a dotted line under a word, and a note on hover, press or focus. */
+.tell {
+  border-radius: 3px;
+  text-decoration: underline dotted 1px color-mix(in srgb, currentColor 30%, transparent);
+  text-underline-offset: 0.26em;
+  cursor: help;
+}
+.tell:hover,
+.tell[aria-expanded='true'] {
+  text-decoration-color: currentColor;
+}
+.tell.num,
+.seal .tell {
+  text-decoration: none;
+}
+.tell-note {
+  position: fixed;
+  inset: auto;
+  z-index: 60;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(21rem, calc(100vw - 1.5rem));
+  max-height: min(26rem, calc(100dvh - 1.5rem));
+  margin: 0;
+  padding: 0.7rem 0.85rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: 10px;
+  background: #241a33;
+  box-shadow: 0 8px 28px rgb(20 10 40 / 0.35);
+  color: #f4eefc;
+  font: 500 0.84rem / 1.45 var(--font-body);
+  text-align: left;
+  text-transform: none;
+  --link: #8fdde1;
+}
+/* Light on dark: on the dark half, and everywhere in the dark theme. */
+.half-dark .tell-note,
+:root[data-theme='dark'] .tell-note {
+  background: #f4eefc;
+  color: #241a33;
+  color-scheme: light;
+  --link: #0f6b70;
+}
+.tell-title {
+  display: block;
+  margin-bottom: 0.2rem;
+  font: 800 0.98rem / 1.15 var(--font-heading);
+}
+.tell-text > * + * {
+  margin-top: 0.4rem;
+}
+.tell-note .tell-sum {
+  margin-top: 0.4rem;
+  font-variant-numeric: tabular-nums;
+}
+.tell-sum li:not(.tell-line) b {
+  display: inline-block;
+  min-width: 1.6em;
+}
+.tell-note .tell-total:not(:first-child) {
+  margin-top: 0.25rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+}
+.tell-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 1rem;
+  margin-top: 0.5rem;
+}
+.tell-foot a {
+  color: var(--link);
+}
+
+/* ---- The dark half -------------------------------------------------------------------------- */
+
+.who {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+.who .back {
+  display: flex;
+  gap: 0.3em;
+  grid-column: 1 / -1;
+  justify-self: start;
+  width: auto;
+  height: auto;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-muted);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.who .back:hover {
+  color: var(--ink);
+}
+.who-is {
+  grid-column: 2;
+}
+.who-is:nth-child(2):last-child,
+.who-is:first-child {
+  grid-column: 1 / -1;
+}
+.who h1 {
+  font-size: 1.85rem;
+  overflow-wrap: break-word;
+}
+.who-is p,
+.sheet-seat {
+  color: var(--ink-muted);
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+.who-is .who-class {
+  margin-top: 0.3rem;
+  color: var(--ink);
+  font-weight: 600;
+}
+.who-camp {
+  color: var(--link);
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.who-camp:hover {
+  text-decoration: underline;
+}
+/* The character's own picture, whole and never cropped, or the place for one. */
+.art {
+  display: grid;
+  justify-items: start;
+  gap: 0.4rem;
+}
+.art-frame img {
+  display: block;
+  max-width: 100%;
+  max-height: 24rem;
+  border-radius: 12px;
+}
+.who .art-frame img {
+  max-width: 7rem;
+  max-height: 9rem;
+  border-radius: 10px;
+}
+.sheet-ident .art-frame img {
+  max-width: 6rem;
+  max-height: 4.75rem;
+  border-radius: 8px;
+}
+.art-empty {
+  display: grid;
+  place-content: center;
+  width: 5.6rem;
+  height: 6.6rem;
+  padding: 0.5rem;
+  border: 1.5px dashed color-mix(in srgb, var(--frame) 80%, transparent);
+  border-radius: 10px;
+  background: none;
+  color: var(--ink);
+  font: 700 0.86rem / 1.4 var(--font-body);
+  text-align: center;
+  cursor: pointer;
+}
+.art-empty:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+.art-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 1rem;
+}
+.art-note {
+  max-width: 14rem;
+  color: #ffb4a8;
+  font-size: 0.82rem;
+}
+
+.guard {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.5rem 1.3rem;
+}
+.evasion .num {
+  font-size: 2.9rem;
+}
+.vital {
+  display: grid;
+  justify-items: start;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.vital-name {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 0.75rem;
+  width: 100%;
+}
+.halves .vital-name h2,
+.halves .hope-line h3 {
+  font: 600 0.92rem / 1.3 var(--font-body);
+}
+/* Marks: rows of one length, however many there are. */
+.vital-marks {
+  --mark: 22px;
+  --gap: 4px;
+}
+.vital-marks .track {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+  max-width: calc(var(--n) * (var(--mark) + var(--gap)));
+  margin: 0;
+}
+.vital-marks .slot {
+  width: var(--mark);
+  height: var(--mark);
+  padding: 0;
+}
+.half-dark .mark {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--frame);
+}
+.half-dark .mark.on {
+  fill: var(--ink);
+  stroke: var(--ink);
+}
+.half-dark .mark-hope.on {
+  fill: var(--gold);
+  stroke: var(--gold);
+}
+.vital-hope .vital-marks {
+  --mark: 27px;
+}
+.vital-dot .vital-marks {
+  --mark: 20px;
+  /* A dot is smaller than its square: the first one lines up with its name. */
+  margin-left: -3px;
+}
+@media (pointer: coarse) {
+  .halves .vital-marks {
+    --mark: 40px;
+    --gap: 4px;
+  }
+  .vital-marks .track {
+    max-width: calc(var(--n-touch) * (var(--mark) + var(--gap)));
+  }
+}
+.vital .stepper {
+  justify-self: start;
+}
+.harm {
+  position: relative;
+  display: grid;
+  gap: 0.8rem;
+}
+/* The threshold rail points the way damage climbs: at or past a number, read to its right. Each
+   piece is an arrow that nests into the next, a shade deeper as the harm grows. */
+.damage {
+  container: rail / inline-size;
+}
+.thresholds {
+  --d: 11px;
+  display: flex;
+  overflow: clip;
+  height: 46px;
+  border-radius: 8px;
+}
+.th-part {
+  display: flex;
+  flex: 1 1 auto;
+}
+.th-band,
+.halves .th-num {
+  display: grid;
+  place-content: center;
+  margin: 0;
+  border: 0;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--d)) 0,
+    100% 50%,
+    calc(100% - var(--d)) 100%,
+    0 100%,
+    var(--d) 50%
+  );
+}
+.th-part + .th-part,
+.halves .th-num ~ .th-band {
+  margin-left: calc(0px - var(--d));
+}
+.th-band {
+  --deep: 9%;
+  flex: 1 1 auto;
+  justify-items: center;
+  padding: 0 calc(var(--d) + 2px);
+  background: color-mix(in srgb, #fff var(--deep), var(--dark));
+  color: var(--ink);
+  font: 500 0.78rem / 1.25 var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.th-band b {
+  font-size: 0.9rem;
+}
+.th-part:nth-child(2) .th-band {
+  --deep: 15%;
+}
+.th-part:nth-child(3) .th-band {
+  --deep: 21%;
+}
+.th-part:nth-child(4) .th-band {
+  --deep: 27%;
+}
+.halves .th-num {
+  padding: 0 calc(var(--d) + 0.25rem);
+  background: color-mix(in srgb, #000 34%, var(--dark));
+  color: var(--gold);
+  font: 800 1.3rem / 1 var(--font-heading);
+  text-decoration: none;
+}
+.th-part:first-child .th-band {
+  padding-left: 0.4rem;
+  clip-path: polygon(0 0, calc(100% - var(--d)) 0, 100% 50%, calc(100% - var(--d)) 100%, 0 100%);
+}
+.th-part:last-child .th-band {
+  padding-right: 0.4rem;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, var(--d) 50%);
+}
+.th-band:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--gold) 30%, var(--dark));
+}
+.th-band[aria-pressed='true'],
+.th-band[aria-pressed='true']:hover:not(:disabled) {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+.th-band:disabled {
+  cursor: not-allowed;
+}
+.th-band:focus-visible,
+.halves .th-num:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 3px var(--link);
+}
+/* Four bands, with Massive damage: smaller, and where even that is too wide, two rows. */
+@container rail (width < 24rem) {
+  .thresholds:has(.th-part:nth-child(4)) {
+    --d: 7px;
+  }
+  .thresholds:has(.th-part:nth-child(4)) .th-band {
+    padding-inline: calc(var(--d) + 1px);
+    font-size: 0.68rem;
+  }
+  .thresholds:has(.th-part:nth-child(4)) .th-band b {
+    font-size: 0.74rem;
+  }
+  .thresholds:has(.th-part:nth-child(4)) .th-num {
+    padding-inline: calc(var(--d) + 1px);
+    font-size: 1rem;
+  }
+}
+@container rail (width < 18.5rem) {
+  .thresholds:has(.th-part:nth-child(4)) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: 88px;
+  }
+  .thresholds:has(.th-part:nth-child(4)) .th-part:nth-child(3) {
+    margin-left: 0;
+  }
+}
+.ticks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.95rem;
+}
+.tick {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.1rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 600 0.86rem / 1.4 var(--font-body);
+  cursor: pointer;
+}
+.tick::before {
+  width: 0.95em;
+  height: 0.95em;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1.7px currentColor;
+  content: '';
+}
+.tick[aria-pressed='true']::before {
+  background: currentColor;
+}
+.tick:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.conds {
+  display: grid;
+  gap: 0.35rem;
+}
+.hope {
+  display: grid;
+  gap: 0.8rem;
+}
+.hope-feature {
+  display: grid;
+  gap: 0.25rem;
+}
+.hope-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+.halves .hope-line h3 {
+  font-weight: 700;
+}
+.price {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: 0.4rem;
+  color: var(--gold);
+}
+.price .mark {
+  width: 0.9em;
+  height: 0.9em;
+}
+
+/* ---- The light half ------------------------------------------------------------------------- */
+
+/* The level, on the seam. */
+.half-light > .seal {
+  position: absolute;
+  top: 1.05rem;
+  left: 0;
+  z-index: 2;
+  padding: 0;
+  translate: -50% 0;
+}
+.seal .tell {
+  display: block;
+  border-radius: 50%;
+}
+.seal svg {
+  display: block;
+  width: 66px;
+  height: 66px;
+}
+.seal-all {
+  fill: var(--dark);
+  stroke: var(--gold);
+  stroke-linejoin: round;
+  stroke-width: 3;
+}
+.seal-half {
+  fill: var(--gold);
+}
+.seal text {
+  font-family: var(--font-heading);
+  font-weight: 800;
+}
+.seal-word {
+  fill: var(--gold);
+  font-size: 15px;
+}
+.seal-n {
+  fill: var(--on-gold);
+  font-size: 26px;
+}
+.seal-n.long {
+  font-size: 20px;
+}
+
+.sheet-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0 1rem;
+  padding-top: 1.3rem;
+}
+.halves .sheet-tabs {
+  display: flex;
+  gap: 1.5rem;
+  margin: 0;
+  padding-left: 0.6rem;
+  border: 0;
+  background: none;
+}
+.halves .sheet-tabs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-muted);
+  font: 800 1.18rem / 1 var(--font-heading);
+  letter-spacing: normal;
+  text-decoration: none;
+  text-transform: none;
+}
+.halves .sheet-tabs a:hover {
+  color: var(--ink);
+}
+.halves .sheet-tabs a[aria-current] {
+  box-shadow: inset 0 -4px 0 var(--gold);
+  color: var(--ink);
+}
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  margin-right: -0.8rem;
+}
+.act {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 0.8rem;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  font: 700 0.9rem / 1.2 var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+}
+.act:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+/* Gold is for what rolls. */
+.go {
+  appearance: none;
+  flex: none;
+  min-height: 34px;
+  padding: 0 0.95rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--gold);
+  color: var(--on-gold);
+  font: 700 0.88rem / 1.2 var(--font-body);
+  cursor: pointer;
+}
+.go:hover:not(:disabled) {
+  background: #dfb552;
+}
+.go:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.pane-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.7rem;
+  padding-top: 1.35rem;
+  padding-bottom: 5rem;
+}
+/* The cards follow the weapons on the same page. */
+.play-top > .pane-body {
+  padding-bottom: 1.7rem;
+}
+.play-top + .flow > :first-child > .pane-body {
+  padding-top: 0;
+}
+.part-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.8rem;
+}
+.part-head .lnk {
+  margin-left: auto;
+}
+
+.trait-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.trait-row .num {
+  font-size: 2.2rem;
+}
+.exps {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.2rem 1.6rem;
+}
+.halves .exps h2 {
+  font: 600 0.92rem / 1.6 var(--font-body);
+}
+.exps ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.15rem 1rem;
+}
+.exps li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.exps .num {
+  min-width: 1.6em;
+  font-size: 1.1rem;
+}
+
+/* A block: a tint of what it belongs to. */
+.blk,
+.wp {
+  display: grid;
+  align-content: start;
+  gap: 0.45rem;
+  min-width: 0;
+  padding: 0.95rem 1.1rem 1.05rem;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ink) 5%, var(--light));
+}
+.blk[data-tint] {
+  background: color-mix(in srgb, var(--t) 11%, var(--light));
+}
+@media screen {
+  :root[data-theme='dark'] :is(.blk, .wp) {
+    background: #352c44;
+  }
+  :root[data-theme='dark'] .blk[data-tint] {
+    background: color-mix(in oklab, var(--t) 15%, #2f273d);
+  }
+}
+.blk-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+.halves .blk-head h3 {
+  font-size: 1.16rem;
+}
+.from {
+  flex: none;
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+}
+.blk .md,
+.wp p {
+  font-size: 0.9rem;
+}
+.blk .domain-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.blk-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+}
+.blk-foot:empty {
+  display: none;
+}
+.blk-foot > .go {
+  margin-left: auto;
+}
+.blk.off {
+  opacity: 0.6;
+}
+.tale,
+.weapons,
+.deck,
+.rules-pane,
+.bonuses {
+  display: grid;
+  gap: 0.7rem;
+}
+.wps,
+.in-hand,
+.blocks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+.wps > .in-hand:not(.print-only) {
+  display: contents;
+}
+.blocks {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+/* The packed grid ends in one more gap than it shows. */
+.blocks[data-lanes] {
+  margin-bottom: -1rem;
+}
+.wp-damage {
+  font-size: 1.55rem;
+  white-space: nowrap;
+}
+.wp-how {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+.counted {
+  font-size: 0.9rem;
+}
+
+/* ---- Gear, Story, Log, Party ---------------------------------------------------------------- */
+
+.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1.8rem 2.6rem;
+}
+.two > * {
+  display: grid;
+  gap: 0.6rem;
+}
+.story-told,
+.story-side {
+  gap: 1.8rem;
+}
+.tale {
+  gap: 0.5rem;
+}
+/* A thing a line: what is worn, what is carried. */
+.wear li,
+.inv li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.9rem;
+  padding: 0.35rem 0;
+}
+.wear-what,
+.halves .inv-item {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+.wear-what {
+  justify-items: start;
+}
+.wear-what small,
+.halves .inv-note {
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+.wear-ask {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.9rem;
+}
+.carried,
+.bag {
+  display: grid;
+  justify-items: start;
+  gap: 0.35rem;
+}
+.carried > ul,
+.bag > * {
+  width: 100%;
+}
+.inv li.inv-editing {
+  display: block;
+}
+/* Taking a thing out waits until it is looked for. */
+.inv .x {
+  opacity: 0;
+}
+.inv li:is(:hover, :focus-within) .x {
+  opacity: 1;
+}
+@media (hover: none) {
+  .inv .x {
+    opacity: 0.7;
+  }
+}
+.halves .inv-add {
+  gap: 0.4rem;
+  margin: 0.4rem 0 0;
+}
+.halves .inv-row {
+  gap: 0.4rem;
+}
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.stepper-val {
+  display: grid;
+  justify-items: center;
+  min-width: 2.6rem;
+  color: var(--ink-muted);
+  font-size: 0.76rem;
+  line-height: 1.2;
+  text-align: center;
+}
+.stepper-val b {
+  color: var(--ink);
+  font: 800 1.15rem / 1.1 var(--font-heading);
+}
+.halves :is(.inv-count, .stepper) button {
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  color: var(--ink);
+  font: 700 1rem / 1 var(--font-body);
+  cursor: pointer;
+}
+.halves :is(.inv-count, .stepper) button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+.bonuses output,
+.rule-count b {
+  min-width: 2.2rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  text-align: center;
+}
+.gold {
+  container: gold / inline-size;
+  margin-top: 0.1rem;
+}
+.carried + h2 {
+  margin-top: 1.1rem;
+}
+.halves .gold-row {
+  display: grid;
+  grid-template-columns: 1.4rem 5.2rem auto;
+  align-items: center;
+  justify-content: start;
+  gap: 0.4rem;
+  padding: 0.15rem 0;
+}
+.gold-row b {
+  font-family: var(--font-heading);
+  text-align: right;
+}
+/* Too narrow for the name and its nine marks side by side: the name goes above. */
+@container gold (width < 21rem) {
+  .halves .gold-row {
+    grid-template-columns: auto 1fr;
+  }
+  .halves .gold-row .track {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+/* The story: a question in small, and under it what the player says. */
+.answers {
+  display: grid;
+  gap: 0.85rem;
+}
+.answers p {
+  white-space: pre-line;
+}
+.answers i {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 0.84rem;
+  font-style: normal;
+  line-height: 1.4;
+}
+.halves .question {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+.halves textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  field-sizing: content;
+  resize: vertical;
+}
+.halves .notes {
+  min-height: 8rem;
+}
+.proj-list,
+.log-list,
+.scar-list,
+.bonuses ul {
+  display: grid;
+  gap: 0.6rem;
+}
+.proj {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.35rem 1rem;
+}
+.proj.editing {
+  display: block;
+}
+.proj-num {
+  order: 1;
+  font: 800 1.3rem / 1.1 var(--font-heading);
+}
+.proj.done {
+  color: var(--ink-muted);
+}
+.proj-name small {
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+}
+.log-list li {
+  display: grid;
+  gap: 0.05rem;
+  font-size: 0.9rem;
+}
+.log-undo {
+  justify-self: start;
+}
+.scar-list li,
+.bonuses li,
+.rule-row,
+.rule-count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+}
+.bonuses li {
+  justify-content: space-between;
+}
+.scar-list textarea {
+  flex: 1;
+}
+.bonuses > *,
+.rules-pane > * {
+  min-width: 0;
+}
+.bonuses > * {
+  max-width: 24rem;
+}
+.party-grid {
+  gap: 1rem;
+}
+.ally-exps {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.86rem;
+}
+.ally-exps li > a {
+  margin-right: 0.6rem;
+  color: var(--link);
+  font-weight: 700;
+}
+.ally-exp + .ally-exp::before {
+  content: ', ';
+}
+
+/* ---- What the sheet says, and asks ---------------------------------------------------------- */
+
+/* Whose sheet it is, on somebody else's: one row over both halves, joined to them. */
+.sheet-lead {
+  display: grid;
+  grid-row: 1;
+  grid-column: 1 / -1;
+  gap: 0.6rem;
+  padding: 0.45rem var(--edge);
+  background: color-mix(in srgb, #fff 9%, var(--dark));
+  color: var(--ink);
+  font-size: 0.88rem;
+}
+.sheet-lead .suggest,
+.sheet-lead .suggestions {
+  gap: 0.6rem;
+}
+.lead-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+.lead-row > :not(p) {
+  flex: none;
+}
+.sheet-lead .live-line:empty {
+  position: absolute;
+}
+/* What waits on the player, over every page. */
+.seat-notice {
+  display: grid;
+  gap: 0.6rem;
+}
+.seat-notice:not(:has(p, section)) {
+  position: absolute;
+}
+.half-light > .seat-notice:has(p, section) {
+  padding-top: 1rem;
+}
+.halves .notice,
+.suggestion {
+  margin: 0;
+  padding: 0.75rem 1.1rem;
+  border: 0;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--gold) 24%, var(--light));
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.halves .notice a {
+  color: var(--link);
+  font-weight: 700;
+}
+.suggestion {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+.sheet-lead .suggestion {
+  background: color-mix(in srgb, #fff 9%, var(--dark));
+}
+.halves .suggest-form {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+/* A word from the site itself runs the width of the window, like the row above. */
+:has(> .halves) > .save-notice > .notice {
+  margin: 0;
+  padding: 0.45rem max(var(--st-gutter), (100% - var(--st-frame)) / 2);
+  border-radius: 0;
+}
+
+/* A hit's question, under the marks it is about to change and over what follows: out of the flow,
+   so nothing moves for it. */
+.ask-well {
+  position: absolute;
+  inset: 100% -0.9rem auto;
+  z-index: 5;
+}
+.damage-ask {
+  margin-top: 0.6rem;
+}
+.damage-ask,
+.half-dark .last-mark {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.7rem;
+  padding: 0.9rem;
+  border-radius: 12px;
+  background: color-mix(in srgb, #fff 13%, var(--dark));
+  color: var(--ink);
+  font-size: 0.88rem;
+}
+.damage-ask {
+  box-shadow: 0 16px 36px rgb(0 0 0 / 0.45);
+}
+.damage-ask > b {
+  flex-basis: 100%;
+  font: 800 1.1rem / 1.2 var(--font-heading);
+}
+.halves .dice-opts,
+.ask-also {
+  flex-basis: 100%;
+  gap: 0.35rem;
+}
+.halves .dice-opts legend {
+  padding: 0.2rem 0 0.3rem;
+  font: 600 0.82rem / 1.3 var(--font-body);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.halves .dice-opts .facet small {
+  font-weight: 500;
+}
+.ask-also summary {
+  cursor: pointer;
+}
+.ask-also ul {
+  margin-top: 0.3rem;
+}
+.half-dark .last-hp {
+  background: color-mix(in oklab, var(--domain-blade) 42%, var(--dark));
+}
+.half-dark .last-mark > span,
+.death-moves {
+  flex-basis: 100%;
+}
+.death-moves {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+}
+.death-moves.is-list {
+  display: grid;
+  justify-items: start;
+}
+.death-moves.is-list > span {
+  margin-bottom: 0.4rem;
+  color: var(--ink-soft);
+  font-size: 0.84rem;
+}
+.death-moves input {
+  width: 3.4rem;
+}
+
+/* Somebody else's sheet: everything to read, nothing to press. */
+.halves.readonly :disabled {
+  cursor: default;
+  opacity: 1;
+}
+.halves.readonly .ro-lock :is(.mini, .go, .x, .inv-add, .swap-out, button.lnk, .stepper button) {
+  display: none;
+}
+
+/* ---- Narrower: the halves stack, the dark one first ----------------------------------------- */
+
+/* Once the dark half has scrolled away, its marks and the tabs follow in a bar. */
+.quickbar {
+  display: none;
+}
+@media (max-width: 60rem) {
+  .halves {
+    grid-template-columns: var(--st-gutter) minmax(0, 1fr) var(--st-gutter);
+    grid-template-rows: auto auto 1fr;
+  }
+  .half-dark {
+    grid-column: 1 / -1;
+  }
+  .stay {
+    position: static;
+    padding: 1.2rem 0 1.9rem;
+  }
+  .half-light {
+    grid-row: 3;
+    grid-column: 1 / -1;
+  }
+  .half-light > *,
+  .flow > * {
+    grid-column: 2;
+    padding-left: 0;
+  }
+  .half-light > .seal {
+    top: -1.8rem;
+    right: var(--st-gutter);
+    left: auto;
+    translate: none;
+  }
+  .seal svg {
+    width: 56px;
+    height: 56px;
+  }
+  .halves .sheet-tabs {
+    padding-left: 0;
+  }
+  .quickbar {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 19;
+    display: grid;
+    gap: 0.2rem;
+    padding: 0.4rem max(var(--st-gutter), env(safe-area-inset-right)) 0
+      max(var(--st-gutter), env(safe-area-inset-left));
+    background: var(--dark);
+    box-shadow: 0 6px 20px rgb(20 10 40 / 0.35);
+    color: var(--ink);
+    font-size: 0.8rem;
+  }
+  .quickbar .ro-lock {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.35rem 0.75rem;
+  }
+  .qb-fixed {
+    display: flex;
+    grid-column: 1 / -1;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--ink-muted);
+  }
+  .qb-fixed b,
+  .quickbar .stepper-val b {
+    color: var(--ink);
+    font: 800 1.05rem / 1.1 var(--font-heading);
+  }
+  .halves .quickbar .stepper.is-hope b {
+    color: var(--gold);
+  }
+  .quickbar .stepper {
+    display: grid;
+    grid-template-columns: auto minmax(3.2rem, 1fr) auto;
+  }
+  .halves .quickbar .stepper button {
+    width: 44px;
+    height: 44px;
+  }
+  .quickbar .sheet-tabs {
+    max-width: 30rem;
+  }
+}
+@media (min-width: 40.01rem) and (max-width: 60rem) {
+  .marks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.6rem;
+  }
+}
+@media (max-width: 40rem) {
+  .trait-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem 0.5rem;
+  }
+  .halves .sheet-tabs {
+    width: 100%;
+    gap: 0;
+    justify-content: space-between;
+  }
+  .halves .sheet-tabs a {
+    font-size: 1.02rem;
+  }
+  .acts {
+    margin-left: -0.8rem;
+  }
+  .blocks,
+  .two,
+  .exps,
+  .exps ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lead-more {
+    display: none;
+  }
+  .quickbar .ro-lock {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

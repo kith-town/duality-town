@@ -157,16 +157,16 @@ export function deleteCharacter(id: string) {
 /**
  * ---- Routes, real paths under /build/ (`lib/router.ts`): /build/ (roster), /build/quick/,
  * /build/?class=<class> (starts one of that class), /build/?new (starts one),
- * /build/c/<id>/ (sheet; /story/, /log/ and /party/ are its other pages), /build/c/<id>/build/<step>/, /build/c/<id>/level/,
+ * /build/c/<id>/ (sheet; /features/, /gear/, /story/, /log/ and /party/ are its other pages), /build/c/<id>/build/<step>/, /build/c/<id>/level/,
  * /build/c/<id>/cards/ (print-and-play cards), /build/s/<token>/ (an old shared-sheet link; its pages stay on the token).
  * A sheet's address is its link: anyone without the character opens it read-only. ----
  */
 
 /**
- * A character sheet's pages, the same on every Kith.town game site: three, and
- * the Party while the character is in a campaign.
+ * A character sheet's pages. The bare address is the one a turn is played from; the Party is
+ * there while the character is in a campaign.
  */
-export type SheetPage = 'sheet' | 'story' | 'log' | 'party'
+export type SheetPage = 'sheet' | 'features' | 'gear' | 'story' | 'log' | 'party'
 
 export type Route =
   | { view: 'roster' }
@@ -181,8 +181,9 @@ export type Route =
 export const BASE = '/build/'
 
 /** The page an address's last part names, the Sheet for anything else. */
+const OTHER_PAGES: readonly string[] = ['features', 'gear', 'story', 'log', 'party']
 export const sheetPage = (part: string | undefined): SheetPage =>
-  part === 'story' || part === 'log' || part === 'party' ? part : 'sheet'
+  part && OTHER_PAGES.includes(part) ? (part as SheetPage) : 'sheet'
 
 export function parse(parts: string[], search = ''): Route {
   const query = new URLSearchParams(parts.length ? '' : search)

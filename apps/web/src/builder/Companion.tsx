@@ -1,14 +1,14 @@
-/** The Beastbound Ranger's companion sheet as one card, with its form and training. Rules: `wilds.ts`. */
+/** The Beastbound Ranger's companion: its attack, its form and its training. Rules: `wilds.ts`. */
 import { Button } from 'kithtown/ui/react/button'
 import { useState } from 'react'
-import type { Character, Derived, Play } from './character'
+import type { Desk } from './desk'
 import { Mini } from './Mini'
-import { PlayCard, Track } from './marks'
+import { Note } from './Note'
 import { Uses } from './Rest'
-import type { RollAsk } from './rollAsk'
 import { askTitle, companionAsk } from './rollAsks'
 import { signed } from './stats'
 import { updateCharacter } from './store'
+import { AttackBlock } from './Weapons'
 import {
   type Companion,
   newCompanion,
@@ -18,26 +18,10 @@ import {
   type TrainingId
 } from './wilds'
 
-type PlayFn = (patch: Partial<Play>) => void
 type UsesProps = { used: string[]; toggle: (key: string) => void }
 
-export function CompanionCard({
-  c,
-  d,
-  play,
-  roll,
-  uses,
-  shut,
-  fold
-}: {
-  c: Character
-  d: Derived
-  play: PlayFn
-  roll: (ask: RollAsk) => void
-  uses: UsesProps
-  shut: boolean
-  fold: () => void
-}) {
+/** The companion as something to attack with. What is marked on it is on the sheet's dark half. */
+export function CompanionBlock({ desk: { c, d, roll, deal, readOnly } }: { desk: Desk }) {
   const [editing, setEditing] = useState(false)
   const k = c.companion
   const s = d.companion
@@ -49,114 +33,80 @@ export function CompanionCard({
 
   if (!k || !s)
     return (
-      <>
-        <h2 className="pane-head">Companion</h2>
-        <p className="equip-empty">
-          No companion yet.{' '}
-          <Button native size="sm">
-            <button
-              type="button"
-              className="mini"
-              onClick={() => {
-                save({})
-                setEditing(true)
-              }}
-            >
-              Set up your companion
-            </button>
-          </Button>
-        </p>
-      </>
+      <p className="says">
+        No companion yet.{' '}
+        {!readOnly && (
+          <button
+            type="button"
+            className="lnk"
+            onClick={() => {
+              save({})
+              setEditing(true)
+            }}
+          >
+            Set up your companion
+          </button>
+        )}
+      </p>
     )
 
   const out = s.stressSlots > 0 && c.play.companionStress >= s.stressSlots
   const attack = companionAsk(c, d)
-  const hit = attack?.damage
-  const ask = out ? null : attack
-
+  const name = k.name || 'your companion'
+  const known = s.experiences.filter(e => e.name)
   return (
-    <>
-      <h2 className="pane-head">
-        Companion
-        <Button native>
-          <button type="button" className="stat-label as-link" onClick={() => setEditing(!editing)}>
-            {editing ? 'Done' : 'Edit'}
-          </button>
-        </Button>
-      </h2>
-      <PlayCard
-        className="companion"
-        color="var(--domain-sage)"
-        glyph="ancestry"
-        name={k.name || 'Unnamed companion'}
-        href="/rules/ranger-companion/"
-        type={`${k.animal || 'Animal companion'} · Evasion ${s.evasion} · ${s.range}`}
-        badge={
-          <>
-            {hit?.notation} <small>{hit?.type}</small>
-          </>
-        }
-        page={21}
-        shut={shut && !editing}
-        fold={fold}
-        action={
-          <Button native size="sm">
-            <button
-              type="button"
-              className="mini pcard-roll"
-              disabled={!ask}
-              aria-label={`Attack with ${k.name || 'your companion'}`}
-              title={ask ? `Spellcast Roll to command: ${askTitle(ask, d)}` : undefined}
-              onClick={() => ask && roll(ask)}
-            >
-              Attack
-            </button>
-          </Button>
-        }
-      >
-        {editing && <CompanionForm k={k} names={s.experiences.length} save={save} />}
-        <div className="companion-stress">
-          <span className="stat-label">
-            Stress{' '}
-            <b>
-              {c.play.companionStress}/{s.stressSlots}
-            </b>
-          </span>
-          <Track
-            kind="stress"
-            label="Companion Stress"
-            value={c.play.companionStress}
-            max={s.stressSlots}
-            onChange={companionStress => play({ companionStress })}
+    <AttackBlock
+      name={name}
+      heading={
+        <Note
+          as="h3"
+          title={k.name || 'Unnamed companion'}
+          text={`${k.animal || 'Animal companion'}. Make a Spellcast Roll to command them. They roll your Proficiency in damage dice. Any damage they take marks 1 Stress instead.`}
+          page={21}
+          href="/rules/ranger-companion/"
+        >
+          {k.name || 'Unnamed companion'}
+        </Note>
+      }
+      damage={attack?.damage?.notation}
+      how={`${k.attack ? `${k.attack}, ` : ''}${s.range}, Spellcast Roll, ${k.damageType}`}
+      attack={{
+        title: attack ? `Spellcast Roll to command: ${askTitle(attack, d)}` : undefined,
+        press: attack && !out ? () => roll(attack) : undefined
+      }}
+    >
+      {known.length > 0 && <p>{known.map(e => `${e.name} ${signed(e.value)}`).join(', ')}</p>}
+      {editing ? (
+        <>
+          <CompanionForm k={k} names={s.experiences.length} save={save} />
+          <TrainingList
+            k={k}
+            toChoose={s.toChoose}
+            earned={s.earned}
+            names={s.experiences}
+            setTraining={training => save({ training })}
           />
-        </div>
-        {out && (
-          <p className="notice inline">
-            Last Stress marked: they leave the scene until your next long rest.
-          </p>
-        )}
-        <p className="item-line">
-          {k.attack ? `${k.attack}: ` : 'Attack: '}
-          <b>{hit?.notation}</b> {k.damageType} damage at <b>{s.range}</b> range, using your
-          Proficiency. Any damage they take marks 1 Stress.
-        </p>
-        <p className="item-line">
-          <b>Experiences:</b>{' '}
-          {s.experiences
-            .filter(e => e.name)
-            .map(e => `${e.name} ${signed(e.value)}`)
-            .join(', ') || 'none named yet'}
-        </p>
-        <TrainingList
-          k={k}
-          toChoose={s.toChoose}
-          earned={s.earned}
-          names={s.experiences}
-          uses={uses}
-          setTraining={training => save({ training })}
-        />
-      </PlayCard>
-    </>
+        </>
+      ) : (
+        k.training.map((t, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: the same training can be taken twice
+          <div key={i}>
+            <b>{TRAINING[t.option].name}:</b> {TRAINING[t.option].gain}
+            <Uses owner={`companion:${t.option}`} text={TRAINING[t.option].gain} {...deal.uses} />
+          </div>
+        ))
+      )}
+      {!readOnly && (
+        <footer className="blk-foot">
+          <button type="button" className="lnk" onClick={() => setEditing(!editing)}>
+            {editing ? 'Done' : 'Edit companion'}
+          </button>
+          {!editing && s.toChoose > 0 && (
+            <span className="figure-tag">{s.toChoose} training to choose</span>
+          )}
+        </footer>
+      )}
+    </AttackBlock>
   )
 }
 

@@ -1955,24 +1955,6 @@ st-campaign.camp-dash::part(main) {
 .toast-only {
   display: contents;
 }
-.pcard-x {
-  flex: none;
-  display: grid;
-  place-items: center;
-  min-width: 1.6rem;
-  padding-inline: 0.4rem;
-  height: 1.6rem;
-  border: 1.5px solid rgb(255 255 255 / 0.55);
-  border-radius: 6px;
-  background: transparent;
-  color: #fff;
-  font-size: 1rem;
-  line-height: 1;
-  cursor: pointer;
-}
-.pcard-x:hover {
-  background: rgb(255 255 255 / 0.15);
-}
 .party {
   gap: 0.5rem;
 }

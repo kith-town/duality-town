@@ -1,10 +1,9 @@
 /**
- * The bar the kit shows once the top has scrolled away: the name, what is marked in a
- * fight, the sheet's pages and Edit.
+ * The bar a phone has once the dark half has scrolled away: what is marked in a fight, and the
+ * sheet's pages.
  */
 import type { MouseEvent } from 'react'
-import type { Character, Derived } from './character'
-import type { PlayFn } from './Sheet'
+import type { Desk } from './desk'
 import type { SheetPage } from './store'
 import { Stepper } from './Vitals'
 
@@ -13,7 +12,7 @@ const toStart = (e: MouseEvent) => {
   // To a new tab or window: this page stays where it is.
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
   requestAnimationFrame(() => {
-    const tabs = document.querySelector('.sheet-tabs')
+    const tabs = document.querySelector('.sheet-bar .sheet-tabs')
     tabs?.scrollIntoView()
     // The bar goes with the pressed link in it: its place is kept on the same tab.
     tabs?.querySelector<HTMLElement>('[aria-current]')?.focus({ preventScroll: true })
@@ -21,57 +20,48 @@ const toStart = (e: MouseEvent) => {
 }
 
 export function QuickBar({
-  c,
-  d,
-  play,
+  desk: { c, d, play, readOnly },
   pages,
   page,
-  at,
-  edit
+  at
 }: {
-  c: Character
-  d: Derived
-  play: PlayFn
+  desk: Desk
   pages: readonly (readonly [SheetPage, string])[]
   page: SheetPage
   at: (p: SheetPage) => string
-  edit?: string | undefined
 }) {
+  const marks = [
+    ['HP', 'hp', d.hp?.value ?? 0],
+    ['Stress', 'stress', d.stress.value],
+    ['Armor', 'armor', d.armorScore.value],
+    ['Hope', 'hope', d.hopeMax]
+  ] as const
   return (
     <div className="quickbar">
-      <span className="qb-fixed">
-        <b className="qb-name">{c.name || 'Unnamed'}</b>
-        <span>
-          <b>{d.evasion?.value ?? '–'}</b> Evasion
+      <fieldset className="ro-lock" disabled={readOnly} aria-label="Marks">
+        <span className="qb-fixed">
+          <span>
+            <b>{d.evasion?.value ?? '–'}</b> Evasion
+          </span>
+          <span>
+            <b>
+              {d.major.value} / {d.severe.value}
+            </b>{' '}
+            Major / Severe
+          </span>
         </span>
-        <span>
-          <b>
-            {d.major.value} / {d.severe.value}
-          </b>{' '}
-          Major / Severe
-        </span>
-      </span>
-      <Stepper label="HP" value={c.play.hp} max={d.hp?.value ?? 0} onChange={hp => play({ hp })} />
-      <Stepper
-        label="Stress"
-        value={c.play.stress}
-        max={d.stress.value}
-        onChange={stress => play({ stress })}
-      />
-      <Stepper
-        label="Armor"
-        value={c.play.armor}
-        max={d.armorScore.value}
-        onChange={armor => play({ armor })}
-      />
-      <Stepper
-        label="Hope"
-        value={c.play.hope}
-        max={d.hopeMax}
-        onChange={hope => play({ hope })}
-        hope
-      />
-      <nav className="qb-pages" aria-label="Pages">
+        {marks.map(([label, key, max]) => (
+          <Stepper
+            key={key}
+            label={label}
+            value={c.play[key]}
+            max={max}
+            onChange={n => play({ [key]: n })}
+            hope={key === 'hope'}
+          />
+        ))}
+      </fieldset>
+      <nav className="sheet-tabs" aria-label="Pages">
         {pages.map(([id, label]) => (
           <a
             key={id}
@@ -82,11 +72,6 @@ export function QuickBar({
             {label}
           </a>
         ))}
-        {edit && (
-          <a className="qb-edit" href={edit}>
-            Edit
-          </a>
-        )}
       </nav>
     </div>
   )

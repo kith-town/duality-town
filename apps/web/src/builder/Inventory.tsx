@@ -1,24 +1,16 @@
-/** What is in the bag: the potions, ready to use, the items and the weapons carried. */
+/** What is in the bag: the potions, ready to use, then the items. */
 import { Button } from 'kithtown/ui/react/button'
-import { type ReactNode, useState } from 'react'
+import { useState } from 'react'
 import { type Item, item, MAX_QTY, type Play } from './character'
 import type { Desk } from './desk'
 import { NOUN } from './rests'
 import { rollDamage } from './rolls'
-import { ECard } from './SheetCards'
 import { potionOf, withoutOne } from './selfCare'
 
 const isPotion = (name: string) => potionOf(name) !== null
 
-/** The bag, under one name: potions first, with what each does and its Use, then the rest. */
-export function Inventory({
-  desk: { c, d, play },
-  children
-}: {
-  desk: Desk
-  /** What is carried but is not an item: the weapons beside the active ones. */
-  children?: ReactNode
-}) {
+/** Potions first, with what each does and its Use, then the rest. */
+export function Inventory({ desk: { c, d, play, readOnly } }: { desk: Desk }) {
   /** Which item is open for changes, by its place in the bag. */
   const [editing, setEditing] = useState<number | null>(null)
   const items = c.play.inventory
@@ -32,7 +24,7 @@ export function Inventory({
       <Button native size="sm">
         <button
           type="button"
-          className="mini"
+          className="go"
           disabled={marked === 0}
           title={marked === 0 ? `No ${NOUN[potion.clears]} marked` : undefined}
           aria-label={`Use ${name}`}
@@ -137,14 +129,13 @@ export function Inventory({
     )
   }
   return (
-    <ECard kind="gear" type="Inventory">
+    <div className="bag">
       {list(true)}
       {list(false)}
-      {editing === null && (
+      {editing === null && !readOnly && (
         <ItemForm label="Add an item" submit="Add" onSubmit={next => put([...items, next])} />
       )}
-      {children}
-    </ECard>
+    </div>
   )
 }
 

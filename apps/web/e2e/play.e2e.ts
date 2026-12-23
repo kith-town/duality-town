@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { openSheet } from './_sheet'
+import { marks, openSheet, toTab } from './_sheet'
 
 /** What a player does mid-scene: death moves, Experiences, potions, a card's dice, vault swaps. */
 
@@ -23,15 +23,16 @@ test('an Experience’s Hope is spent once, by the roll', async ({ page }) => {
   const tray = page.getByRole('region', { name: 'Dice' })
   await tray.getByRole('button', { name: /Knowledge$/ }).click()
   await tray.getByRole('button', { name: /^Archivist/ }).click()
-  await expect(page.locator('.hope-sec .box-label')).toContainText('3/6')
+  await expect(marks(page, 'Hope')).toHaveAccessibleName('Hope: 3 of 6')
   await tray.getByRole('button', { name: 'Roll', exact: true }).click()
   await expect(tray.getByText('1 Hope spent on Archivist')).toBeVisible()
 })
 
 test('a potion clears Hit Points and leaves the bag', async ({ page }) => {
   await openSheet(page, { ...wizard, play: { ...wizard.play, hp: 4 } })
+  await toTab(page, 'Gear')
   await page.getByRole('button', { name: 'Use Minor Health Potion' }).click()
-  await expect(page.locator('.vr-hp .vr-label')).not.toContainText('4/')
+  await expect(marks(page, 'Hit Points')).not.toHaveAccessibleName(/^Hit Points: 4 of/)
   await expect(page.getByRole('button', { name: 'Use Minor Health Potion' })).toHaveCount(0)
 })
 
@@ -51,7 +52,7 @@ test('helping an ally spends a Hope and rolls a d6', async ({ page }) => {
   await expect(tray.getByText('Spends 1 Hope')).toBeVisible()
   await tray.getByRole('button', { name: 'Roll', exact: true }).click()
   await expect(tray.getByText(/^Tell your ally to add/)).toBeVisible()
-  await expect(page.locator('.hope-sec .box-label')).toContainText('2/6')
+  await expect(marks(page, 'Hope')).toHaveAccessibleName('Hope: 2 of 6')
 })
 
 test('the last Hit Point offers the death moves, and a scar', async ({ page }) => {
@@ -66,7 +67,7 @@ test('the last Hit Point offers the death moves, and a scar', async ({ page }) =
   await expect(notice.getByRole('button', { name: 'Blaze of Glory' })).toBeFocused()
   await notice.getByRole('button', { name: 'Gain a scar' }).click()
   await expect(notice.getByRole('button', { name: 'Avoid Death' })).toBeVisible()
-  await expect(page.locator('.hope-sec .box-label')).toContainText('1 slot scarred')
+  await expect(page.locator('.hope')).toContainText('1 slot scarred')
 })
 
 test('a death move taken stays taken through a reload', async ({ page }) => {
@@ -87,7 +88,7 @@ test('Undo after a scar from Avoid Death offers the moves again', async ({ page 
   await page.getByRole('button', { name: 'Avoid Death' }).click()
   await expect(page.locator('.death-came')).toContainText('a scar')
   await expect(page.getByRole('button', { name: 'Choose again' })).toHaveCount(0)
-  await expect(page.locator('.hope-sec .box-label')).toContainText('5/5')
+  await expect(marks(page, 'Hope')).toHaveAccessibleName('Hope: 5 of 5')
   await page
     .locator('.fabs, .undo-toast')
     .getByRole('button', { name: 'Undo', exact: true })
@@ -95,7 +96,7 @@ test('Undo after a scar from Avoid Death offers the moves again', async ({ page 
     .first()
     .click()
   await expect(page.locator('.death-came')).toHaveCount(0)
-  await expect(page.locator('.hope-sec .box-label')).toContainText('6/6')
+  await expect(marks(page, 'Hope')).toHaveAccessibleName('Hope: 6 of 6')
   await expect(page.getByRole('button', { name: 'Avoid Death' })).toBeVisible()
 })
 
@@ -122,7 +123,7 @@ test('Undo after Risk It All brings back the dice to divide again', async ({ pag
 test('a full Stress track offers a Hit Point instead', async ({ page }) => {
   await openSheet(page, { ...wizard, play: { ...wizard.play, stress: 99 } })
   await page.getByRole('button', { name: 'Mark a Hit Point' }).click()
-  await expect(page.locator('.vr-hp .vr-label')).toContainText('3/')
+  await expect(marks(page, 'Hit Points')).toHaveAccessibleName(/^Hit Points: 3 of/)
 })
 
 test('a full loadout swaps a card out for one from the vault', async ({ page }) => {
@@ -130,17 +131,15 @@ test('a full loadout swaps a card out for one from the vault', async ({ page }) 
   await openSheet(page, {
     ...wizard,
     cards: [...cards, 'reassurance'],
-    play: { ...wizard.play, vault: ['reassurance'], collapsed: ['open:vault:reassurance'] }
+    play: { ...wizard.play, vault: ['reassurance'] }
   })
   await page.getByLabel('Set aside for Reassurance').selectOption({ label: 'Bolt Beacon' })
   await page
     .locator('[data-deck="vault"]')
     .getByRole('button', { name: /Move to loadout|Swap in at a rest/ })
     .click()
-  await expect(page.locator('[data-deck="vault"] .pcard', { hasText: 'Bolt Beacon' })).toBeVisible()
-  await expect(
-    page.locator('[data-deck="loadout"] .pcard', { hasText: 'Reassurance' })
-  ).toBeVisible()
+  await expect(page.locator('[data-deck="vault"] .blk', { hasText: 'Bolt Beacon' })).toBeVisible()
+  await expect(page.locator('[data-deck="loadout"] .blk', { hasText: 'Reassurance' })).toBeVisible()
 })
 
 test('levelling up with a full loadout says where the new card goes', async ({ page }) => {
@@ -176,8 +175,6 @@ test('levelling up with a full loadout says where the new card goes', async ({ p
   await aside.getByRole('button', { name: 'Bolt Beacon' }).click()
   await expect(aside).toContainText('Reassurance joins your loadout')
   await page.getByRole('button', { name: 'Confirm level 4' }).click()
-  await expect(page.locator('[data-deck="vault"] .pcard', { hasText: 'Bolt Beacon' })).toBeVisible()
-  await expect(
-    page.locator('[data-deck="loadout"] .pcard', { hasText: 'Reassurance' })
-  ).toBeVisible()
+  await expect(page.locator('[data-deck="vault"] .blk', { hasText: 'Bolt Beacon' })).toBeVisible()
+  await expect(page.locator('[data-deck="loadout"] .blk', { hasText: 'Reassurance' })).toBeVisible()
 })

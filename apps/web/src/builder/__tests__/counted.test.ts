@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { addsOnly, countedIn } from '../abilities'
+import { addsOnly, countedIn, numbersOnly } from '../abilities'
 import { derive, upgrade } from '../character'
 import { ANCESTRIES, SUBCLASSES } from '../data'
 
@@ -34,4 +34,14 @@ test('the sheet says which of its numbers hold a feature', () => {
   )
   expect(countedIn(d).get('Nimble')).toBe('Evasion')
   expect(countedIn(d).get('Unwavering')).toBe('Major and Severe')
+})
+
+test('a weapon or armor feature that only changes numbers the sheet keeps is told from one to use', () => {
+  expect(numbersOnly('−1 to Evasion')).toBe(true)
+  expect(numbersOnly('−2 to Evasion; −1 to Agility')).toBe(true)
+  expect(numbersOnly('+3 to Armor Score; −1 to Evasion')).toBe(true)
+  expect(numbersOnly('+1 to attack rolls')).toBe(false)
+  expect(numbersOnly('−1 to Evasion; on a successful attack, roll an additional damage die')).toBe(
+    false
+  )
 })

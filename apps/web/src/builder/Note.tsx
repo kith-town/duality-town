@@ -1,0 +1,224 @@
+/**
+ * A word or a number that explains itself. It carries a dotted underline, and a note opens beside it
+ * on hover, on a press, or when the keyboard reaches it. The note holds what a player needs only now
+ * and then: the sum behind a number, the rule in a sentence, the SRD page.
+ */
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState
+} from 'react'
+
+/** Shuts the note that is open: there is only ever one. */
+let shutOther: (() => void) | null = null
+
+const GAP = 8
+const EDGE = 12
+
+/** Puts the note under what it explains, or above it with no room below. False once that has left the window. */
+function place(note: HTMLElement, from: HTMLElement): boolean {
+  const at = from.getClientRects()[0] ?? from.getBoundingClientRect()
+  const { clientWidth, clientHeight } = document.documentElement
+  if (at.bottom < 0 || at.top > clientHeight) return false
+  const { offsetWidth: width, offsetHeight: height } = note
+  const under = at.bottom + GAP
+  const over = at.top - GAP - height
+  const top = under + height > clientHeight - EDGE && over >= EDGE ? over : under
+  const left = at.left + Math.min(at.width, 200) / 2 - width / 2
+  note.style.left = `${Math.max(EDGE, Math.min(clientWidth - width - EDGE, left))}px`
+  note.style.top = `${Math.max(EDGE, Math.min(clientHeight - height - EDGE, top))}px`
+  return true
+}
+
+/** One line of a sum, "+2 Heritage", with its number set apart. */
+function SumLine({ line }: { line: string }) {
+  const [, n, what] = line.match(/^([+−-]?\d+) (.*)$/) ?? []
+  return n ? (
+    <li>
+      <b>{n}</b> {what}
+    </li>
+  ) : (
+    <li className="tell-line">{line}</li>
+  )
+}
+
+export function Note({
+  as: Tag = 'span',
+  className = '',
+  label,
+  title,
+  text,
+  lines = [],
+  total,
+  page,
+  href: to,
+  acts,
+  children
+}: {
+  /** A heading keeps its own element, with the note opening from the words in it. */
+  as?: 'span' | 'h2' | 'h3' | 'h4'
+  className?: string
+  /** What a bare number is, for a screen reader: "Evasion 11". */
+  label?: string | undefined
+  title: string
+  text?: ReactNode
+  /** The sum behind a number, a part to a line. */
+  lines?: string[]
+  total?: ReactNode
+  /** The SRD page it comes from, linked to its page on this site. */
+  page?: number | undefined
+  href?: string | undefined
+  /** Buttons that belong to the thing, used too seldom to stand on the sheet. */
+  acts?: ReactNode
+  children: ReactNode
+}) {
+  const id = useId()
+  const from = useRef<HTMLSpanElement>(null)
+  const note = useRef<HTMLDivElement>(null)
+  const [open, setOpen] = useState(false)
+  /** Pressed open: moving the mouse away leaves it. */
+  const kept = useRef(false)
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  /** Focus sent back here by Escape does not open it again. */
+  const quiet = useRef(false)
+
+  const shut = useCallback(() => {
+    clearTimeout(timer.current)
+    kept.current = false
+    setOpen(false)
+  }, [])
+  const show = () => {
+    clearTimeout(timer.current)
+    if (shutOther !== shut) shutOther?.()
+    shutOther = shut
+    setOpen(true)
+  }
+  const toggle = () => {
+    if (open && kept.current) return shut()
+    show()
+    kept.current = true
+  }
+  const soon = (then: () => void, ms: number) => {
+    clearTimeout(timer.current)
+    timer.current = setTimeout(then, ms)
+  }
+  const leave = () => {
+    if (!kept.current) soon(shut, 160)
+  }
+  useEffect(() => () => clearTimeout(timer.current), [])
+
+  useLayoutEffect(() => {
+    const el = note.current
+    if (!open || !el || !from.current) return
+    el.showPopover()
+    place(el, from.current)
+  }, [open])
+
+  useEffect(() => {
+    if (!open) return
+    const inside = (e: Event) =>
+      e.target instanceof Node &&
+      (note.current?.contains(e.target) || from.current?.contains(e.target))
+    const away = (e: Event) => {
+      if (!inside(e)) shut()
+    }
+    const byKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      if (note.current?.contains(document.activeElement)) {
+        quiet.current = true
+        from.current?.focus()
+        quiet.current = false
+      }
+      shut()
+    }
+    // The keyboard scrolls what it reaches into view, so the note follows it rather than closing.
+    const follow = () => {
+      if (!note.current || !from.current || !place(note.current, from.current)) shut()
+    }
+    document.addEventListener('pointerdown', away)
+    document.addEventListener('focusin', away)
+    document.addEventListener('keydown', byKey)
+    window.addEventListener('scroll', follow, { passive: true })
+    window.addEventListener('resize', follow)
+    return () => {
+      document.removeEventListener('pointerdown', away)
+      document.removeEventListener('focusin', away)
+      document.removeEventListener('keydown', byKey)
+      window.removeEventListener('scroll', follow)
+      window.removeEventListener('resize', follow)
+    }
+  }, [open, shut])
+
+  const trigger = (
+    // biome-ignore lint/a11y/useSemanticElements: a reader's sheet is a disabled fieldset, where a <button> would not open its note.
+    <span
+      ref={from}
+      className={Tag === 'span' ? `tell ${className}`.trim() : 'tell'}
+      role="button"
+      tabIndex={0}
+      aria-expanded={open}
+      aria-controls={open ? id : undefined}
+      aria-label={label}
+      onPointerEnter={e => {
+        if (e.pointerType === 'mouse') soon(show, 90)
+      }}
+      onPointerLeave={e => {
+        if (e.pointerType === 'mouse') leave()
+      }}
+      onFocus={e => {
+        if (!quiet.current && e.currentTarget.matches(':focus-visible')) show()
+      }}
+      onClick={toggle}
+      onKeyDown={e => {
+        if (e.key !== 'Enter' && e.key !== ' ') return
+        e.preventDefault()
+        toggle()
+      }}
+    >
+      {children}
+    </span>
+  )
+
+  return (
+    <>
+      {Tag === 'span' ? trigger : <Tag className={className || undefined}>{trigger}</Tag>}
+      {open && (
+        <div
+          ref={note}
+          id={id}
+          className="tell-note"
+          popover="manual"
+          onPointerEnter={() => clearTimeout(timer.current)}
+          onPointerLeave={e => {
+            if (e.pointerType === 'mouse') leave()
+          }}
+        >
+          <b className="tell-title">{title}</b>
+          {text && <div className="tell-text">{text}</div>}
+          {(lines.length > 0 || total !== undefined) && (
+            <ul className="tell-sum">
+              {lines.map(line => (
+                <SumLine key={line} line={line} />
+              ))}
+              {total !== undefined && (
+                <li className="tell-total">
+                  <b>{total}</b> in all
+                </li>
+              )}
+            </ul>
+          )}
+          {(acts || page) && (
+            <div className="tell-foot">
+              {acts}
+              {page && (to ? <a href={to}>SRD page {page}</a> : <span>SRD page {page}</span>)}
+            </div>
+          )}
+        </div>
+      )}
+    </>
+  )
+}

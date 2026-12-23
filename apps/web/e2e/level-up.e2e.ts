@@ -32,5 +32,5 @@ test('levels a Bard from 1 to 2 through the steps', async ({ page }) => {
 
   await foot.getByRole('button', { name: 'Confirm level 2' }).click()
   await expect(page.getByRole('link', { name: 'Level up' })).toBeVisible()
-  await expect(page.locator('.sheet-ident .sheet-level')).toContainText('2')
+  await expect(page.getByRole('button', { name: 'Level 2, tier 2' })).toBeVisible()
 })

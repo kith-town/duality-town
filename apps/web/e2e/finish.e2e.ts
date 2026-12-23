@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { toTab } from './_sheet'
 import { buildBard } from './_wizard'
 
 /** The finishing pass: touch targets, the header at 320px and the dark theme. */
@@ -7,19 +8,22 @@ test('every control on a phone sheet is at least 40px to press', async ({ page, 
   test.skip(!isMobile, 'touch sizes apply to touch screens')
   await buildBard(page)
   await page.locator('.wz-top').getByRole('link', { name: 'Done' }).click()
-  await expect(page.locator('st-sheet.sheet')).toBeVisible()
-  const small = await page.locator('main').evaluate(main =>
-    [...main.querySelectorAll<HTMLElement>('button, a, input, select, summary')]
-      .filter(el => {
-        const r = el.getBoundingClientRect()
-        if (r.width === 0 || r.height === 0 || el.classList.contains('sr-only')) return false
-        // A link set in a line of text (a name, a sentence) is exempt (WCAG 2.5.8).
-        if (el.tagName === 'A' && getComputedStyle(el).display === 'inline') return false
-        return r.height < 39.5 || r.width < 39.5
-      })
-      .map(el => `${el.tagName} ${el.className} "${el.textContent?.trim().slice(0, 20)}"`)
-  )
-  expect(small).toEqual([])
+  await expect(page.locator('.halves')).toBeVisible()
+  for (const tab of ['Play', 'Features', 'Gear', 'Story', 'Log'] as const) {
+    await toTab(page, tab)
+    const small = await page.locator('main').evaluate(main =>
+      [...main.querySelectorAll<HTMLElement>('button, a, input, select, summary, [role="button"]')]
+        .filter(el => {
+          const r = el.getBoundingClientRect()
+          if (r.width === 0 || r.height === 0 || el.classList.contains('sr-only')) return false
+          // Something set in a line of text (a name, a sentence) is exempt (WCAG 2.5.8).
+          if (getComputedStyle(el).display === 'inline') return false
+          return r.height < 39.5 || r.width < 39.5
+        })
+        .map(el => `${el.tagName} ${el.className} "${el.textContent?.trim().slice(0, 20)}"`)
+    )
+    expect.soft(small, tab).toEqual([])
+  }
 })
 
 test('the header keeps the lockup, search, theme and sign-in on one row at 320px', async ({

@@ -181,7 +181,7 @@ export type Route =
   | { view: 'encounter'; id: string; eid: string }
   | { view: 'run'; id: string; eid: string }
   | { view: 'homebrew'; id: string; slug: string; back: string | null }
-  /** A seat's sheet, with the Builder's own pages: `…/pc/<account>/story/`, `…/log/`, `…/party/`. */
+  /** A seat's sheet, with the Builder's own pages: `…/pc/<account>/features/`, `…/story/`, `…/log/` and the rest. */
   | { view: 'pc'; id: string; account: string; page: SheetPage }
   | { view: 'rules'; id: string }
   | { view: 'table'; table: string; tab: PlayerTab }
