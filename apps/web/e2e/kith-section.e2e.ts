@@ -44,6 +44,8 @@ test('a session added on Kith.town shows on a page already open', async ({ page 
 
   table.next = {
     sessionId: 's0',
+    title: 'The Witherwild — Session 0',
+    campaignName: 'The Witherwild',
     startsAt: now - 60,
     endsAt: now + 7200,
     state: 'SCHEDULED',
@@ -53,6 +55,7 @@ test('a session added on Kith.town shows on a page already open', async ({ page 
   }
   await comeBack()
   await expect(card).toContainText('On now')
+  await expect(card).toContainText('Session 0 · 4 in')
 
   // Kith.town away for a moment takes nothing off the page.
   away = true
