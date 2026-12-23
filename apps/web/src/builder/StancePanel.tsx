@@ -21,27 +21,20 @@ export function StancePicks({
   tier: number
   learn: (slug: string) => void
 }) {
-  const left = slots - known.length
-  if (left <= 0) return null
+  if (slots <= known.length) return null
   return (
-    <div className="training">
-      <p className="item-line">
-        <b>Learn a stance</b>
-        <span className="tstat-badge">{left} to choose</span>
-      </p>
-      <ul>
-        {openStances(known, tier).map(s => (
-          <li key={s.slug}>
-            <span>
-              <b>{s.name}</b> <small>Tier {s.tier}</small> <Md inline text={s.text} />
-            </span>
-            <Mini label={`Learn ${s.name}`} onClick={() => learn(s.slug)}>
-              Learn
-            </Mini>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul className="offers">
+      {openStances(known, tier).map(s => (
+        <li key={s.slug}>
+          <span>
+            <b>{s.name}</b> <span className="of">Tier {s.tier}</span> <Md inline text={s.text} />
+          </span>
+          <Mini label={`Learn ${s.name}`} onClick={() => learn(s.slug)}>
+            Learn
+          </Mini>
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -96,7 +89,7 @@ export function StancePanel({ desk }: { desk: Desk }) {
     }))
   return (
     <div className="stances">
-      <ul>
+      <ul className="offers">
         {STANCES.filter(s => known.includes(s.slug)).map(s => {
           const on = d.stance?.slug === s.slug
           return (
@@ -146,6 +139,11 @@ export function StancePanel({ desk }: { desk: Desk }) {
           )
         })}
       </ul>
+      {known.length < d.stanceSlots && (
+        <h4>
+          Learn a stance <span className="of">{d.stanceSlots - known.length} to choose</span>
+        </h4>
+      )}
       <StancePicks known={known} slots={d.stanceSlots} tier={d.tier} learn={learn} />
       {known.length > 0 && (
         <Mini onClick={() => setChanging(!changing)}>{changing ? 'Done' : 'Change stances'}</Mini>

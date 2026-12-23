@@ -13,6 +13,7 @@ import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
 import { useSignedOutHere } from '../lib/settling'
 import { type Character, upgrade } from './character'
+import { Halves, PageName, Waiting } from './Halves'
 import Sheet from './Sheet'
 import { href, type SheetPage, useCharacters } from './store'
 
@@ -74,48 +75,71 @@ export default function Shared(
     }
   }, [source, tries])
 
-  if (got.state === 'loading' && got.failed)
+  if (got.state === 'loading' && !got.failed) return <Waiting>Loading the sheet…</Waiting>
+  const all = { href: href.roster, label: 'All characters' }
+  if (got.state === 'loading')
     return (
-      <p role="status">
-        This sheet could not be loaded. Trying again…{' '}
-        <Button native>
-          <button type="button" className="linkish" onClick={() => setTries(tries + 1)}>
-            Try now
-          </button>
-        </Button>
-      </p>
+      <Halves
+        side={
+          <>
+            <PageName back={all} title="Character sheet">
+              <p role="status">This sheet could not be loaded. Trying again…</p>
+            </PageName>
+            <button type="button" className="btn" onClick={() => setTries(tries + 1)}>
+              Try now
+            </button>
+          </>
+        }
+      >
+        {null}
+      </Halves>
     )
-  if (got.state === 'loading') return <p className="muted">Loading the sheet…</p>
   if (got.state === 'gone' && props.unsure)
     return (
-      <p role="status">
-        {props.unsure} <a href={href.roster}>All characters</a>
-      </p>
+      <Halves
+        side={
+          <PageName back={all} title="Character sheet">
+            <p role="status">{props.unsure}</p>
+          </PageName>
+        }
+      >
+        {null}
+      </Halves>
     )
   if (got.state === 'gone')
     return (
-      <div className="roster">
-        <h1>This sheet is not here</h1>
-        <p>
-          Its player keeps it private, keeps it only in their own browser, or deleted it.{' '}
-          <a href={href.roster}>Build a character of your own</a>
-        </p>
-        <p>
-          Is it yours?{' '}
-          {signedOut ? (
-            <>
-              <Button native>
-                <button type="button" className="linkish" onClick={signIn}>
-                  Sign in
-                </button>
-              </Button>{' '}
-              if you saved it to your account. If not, it is only in the browser you made it in.
-            </>
-          ) : (
-            'If it was never saved to your account, it is only in the browser you made it in.'
-          )}
-        </p>
-      </div>
+      <Halves
+        side={
+          <>
+            <PageName title="This sheet is not here">
+              <p>Its player keeps it private, keeps it only in their own browser, or deleted it.</p>
+            </PageName>
+            <a className="btn" href={href.roster}>
+              Build a character of your own
+            </a>
+          </>
+        }
+      >
+        <div className="light-in">
+          <section className="blk">
+            <h2>Is it yours?</h2>
+            <p>
+              {signedOut ? (
+                <>
+                  <Button native>
+                    <button type="button" className="linkish" onClick={signIn}>
+                      Sign in
+                    </button>
+                  </Button>{' '}
+                  if you saved it to your account. If not, it is only in the browser you made it in.
+                </>
+              ) : (
+                'If it was never saved to your account, it is only in the browser you made it in.'
+              )}
+            </p>
+          </section>
+        </div>
+      </Halves>
     )
   return (
     <Sheet

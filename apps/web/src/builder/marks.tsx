@@ -145,35 +145,6 @@ export function Track({
   )
 }
 
-/** A number in a shield, with the sum it came from as its tooltip. */
-export function Shield({
-  label,
-  stat,
-  signed: withSign,
-  className,
-  end,
-  children
-}: {
-  label: ReactNode
-  stat: Stat | null
-  signed?: boolean
-  className?: string
-  end?: boolean
-  children?: ReactNode
-}) {
-  const n = stat?.value ?? 0
-  const shown = !stat ? '–' : withSign ? signedNum(n) : n
-  return (
-    <div className={`shield${className ? ` ${className}` : ''}`}>
-      <span className="shield-label">{label}</span>
-      <Calc className="shield-num" lines={working(stat)} total={shown} end={end}>
-        {shown}
-      </Calc>
-      {children}
-    </div>
-  )
-}
-
 export function DomainIcon({ domain }: { domain: string }) {
   return (
     <span
@@ -353,67 +324,6 @@ export function Src({ page, href: to }: { page?: number | undefined; href?: stri
 /** The names of the spells a grimoire holds; none for any other card. */
 export const spellsOf = (text: string): string[] =>
   [...text.matchAll(/^\*\*\*([^*]+?):?\*\*\*/gm)].flatMap(m => (m[1] ? [m[1]] : []))
-
-/** A domain card held by a character. */
-export function HandCard({
-  card,
-  on,
-  shut,
-  fold,
-  action,
-  note,
-  children
-}: {
-  card: {
-    slug: string
-    name: string
-    domain: string
-    level: number
-    type: string
-    recallCost: number
-    text: string
-    source: { page: number }
-  }
-  on?: boolean
-  /** Shortform: the header alone, as cards in the vault are until opened. */
-  shut?: boolean
-  fold?: () => void
-  /** What the card rolls, in the header of a short one. */
-  action?: ReactNode
-  note?: ReactNode
-  children?: ReactNode
-}) {
-  /** A grimoire's spells, by name: short, it still says what it holds. */
-  const spells = spellsOf(card.text)
-  return (
-    <PlayCard
-      color={`var(--domain-${card.domain})`}
-      banner={{ label: 'Lvl', value: card.level }}
-      icons={[card.domain]}
-      name={card.name}
-      href={`/domain-cards/${card.slug}/`}
-      type={shut && spells.length ? spells.join(', ') : `${cap(card.domain)} ${card.type}`}
-      badge={
-        <>
-          {card.recallCost}
-          <svg className="bolt" viewBox="0 0 10 14" aria-hidden="true">
-            <path d="M6 0 0 8h4l-1 6 7-8.5H6L7 0z" fill="currentColor" />
-          </svg>
-        </>
-      }
-      badgeTitle="Recall Cost"
-      page={card.source.page}
-      on={on}
-      shut={shut}
-      fold={fold}
-      action={shut ? action : undefined}
-      note={note}
-      foot={children}
-    >
-      <Md text={card.text} />
-    </PlayCard>
-  )
-}
 
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 /** A damage type as a weapon badge writes it: phy, mag. */

@@ -262,7 +262,7 @@ export function RollSteps({
       total: own.total + extra.total
     }
     const paid = payAll(c.play, onDamage, spend)
-    if (Object.keys(paid).length) mark(paid, extra.lines.join(' · '))
+    if (Object.keys(paid).length) mark(paid, extra.lines.join(', '))
     spentOn(onDamage)
     setDamage(dmg)
     setTurned(false)
@@ -303,10 +303,8 @@ export function RollSteps({
   )
   const shownDamage = damage && ask.damage && (
     <p className="dice-damage" aria-live="polite">
-      <b>
-        {damage.total} {damage.type}
-      </b>{' '}
-      damage <span>{damageDetail(damage)}</span>
+      <b>{inFull(`${damage.total}`, damage.type ?? '')} damage</b>{' '}
+      <span>{damageDetail(damage)}</span>
     </p>
   )
   /** Unstoppable: damage that marks a Hit Point turns the die up (SRD p.19). */
@@ -429,7 +427,7 @@ export function RollSteps({
 
   if (ask.only)
     return (
-      <div className="dice-body">
+      <div className="win-body">
         <BoostPicks boosts={onDamage} picked={spend} set={setSpend} />
         {cardRolls ?? told}
         {turnUp && <div className="dice-actions">{turnUp}</div>}
@@ -441,7 +439,7 @@ export function RollSteps({
     )
   if (rolled || damage)
     return (
-      <div className="dice-body" aria-live="polite">
+      <div className="win-body" aria-live="polite">
         {rolled && <RolledFaces roll={rolled.roll} advantage={rolled.advantage} />}
         {rolled && rolled.roll.outcome !== 'critical' && (
           <p className="dice-tell">
@@ -488,12 +486,12 @@ export function RollSteps({
       </div>
     )
   return (
-    <div className="dice-body">
+    <div className="win-body">
       <dl className="dice-facts">
         {facts.map(([k, v]) => (
-          <div key={k}>
-            <dt>{k}</dt>
-            <dd>{v}</dd>
+          <div key={k} className="figure">
+            <dt className="figure-name">{k}</dt>
+            <dd className="num">{v}</dd>
           </div>
         ))}
       </dl>

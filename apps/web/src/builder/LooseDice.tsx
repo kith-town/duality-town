@@ -42,7 +42,7 @@ function throwDice(
     ...(r.dropped ?? []).map(x => `dropped d${x.sides}: ${x.value}`),
     ...(r.flat ? [`+${r.flat}`] : []),
     ...(r.critical ? [`+${r.critical} critical`] : [])
-  ].join(' · ')
+  ].join(', ')
   keep({ label, result: total, detail, tone: 'damage' })
   return { label, total, detail }
 }
@@ -234,7 +234,7 @@ export function AnyDice({ keep, told, go, close }: LooseProps) {
     return n ? [`${n}d${s}`] : []
   }).join('+')
   return (
-    <div className="dice-body">
+    <div className="win-body">
       <Result shown={shown} told={told} />
       <div className="dice-pool">
         {SIDES.map(s => (
@@ -301,7 +301,7 @@ export function HelpAlly({
   useResultFocus(tray, shown)
   if (shown)
     return (
-      <div className="dice-body" aria-live="polite">
+      <div className="win-body" aria-live="polite">
         <p className="dice-result">{shown.total}</p>
         <p className="dice-tell">
           Tell your ally to add <b>{shown.total}</b> to their roll. Of several helpers, only the
@@ -314,7 +314,7 @@ export function HelpAlly({
       </div>
     )
   return (
-    <div className="dice-body">
+    <div className="win-body">
       <p className="dice-tell">You roll a {die}, and your ally adds it to their roll.</p>
       {helps.length > 1 && (
         <Opts legend="Your die">

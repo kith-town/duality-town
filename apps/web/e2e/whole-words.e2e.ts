@@ -93,7 +93,7 @@ test('no column of a list prints over the next, however wide the window', async 
 
 test('no word is split across two lines on a character sheet', async ({ page }) => {
   await buildBard(page)
-  await page.locator('.wz-top').getByRole('link', { name: 'Done' }).click()
+  await page.locator('.half-dark').getByRole('link', { name: 'Done' }).click()
   for (const tab of ['Play', 'Features', 'Gear', 'Story', 'Log'] as const) {
     await toTab(page, tab)
     await whole(page, `the sheet’s ${tab} page`)

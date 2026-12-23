@@ -1,5 +1,5 @@
 /** How the dice tray shows a roll: its faces, its words for the log, and the log itself. */
-import { Button } from 'kithtown/ui/react/button'
+import type { ReactNode } from 'react'
 import type { helpersFor } from './helpers'
 import type { RollLog } from './rollLog'
 import { type Advantage, type Damage, type Duality, headline } from './rolls'
@@ -13,7 +13,7 @@ export const dualityDetail = (r: Duality, advantage: Advantage) =>
       ? [`${advantage === 'advantage' ? 'Advantage' : 'Disadvantage'} ${signed(r.die)}`]
       : []),
     ...(r.modifier ? [`Modifier ${signed(r.modifier)}`] : [])
-  ].join(' · ') + (r.outcome === 'critical' ? ` · total ${r.total}` : '')
+  ].join(', ') + (r.outcome === 'critical' ? `, total ${r.total}` : '')
 
 export const damageDetail = (d: Damage) =>
   [
@@ -21,38 +21,48 @@ export const damageDetail = (d: Damage) =>
     ...(d.dropped ?? []).map(x => `dropped d${x.sides}: ${x.value}`),
     ...(d.flat ? [signed(d.flat)] : []),
     ...(d.critical ? [`+${d.critical} critical`] : [])
-  ].join(' · ')
+  ].join(', ')
 
-/** The result in words, with each die as it fell. */
+/** The result in words, with each die as it fell: its number over what it is. */
 export function RolledFaces({ roll, advantage }: { roll: Duality; advantage: Advantage }) {
   return (
     <>
       <p className={`dice-result ${roll.outcome}`}>{headline(roll)}</p>
-      <p className="dice-faces">
-        <span className="face hope">
-          <small>Hope</small>
+      <ul className="faces">
+        <Face name="Hope" className="hope">
           {roll.hope}
-        </span>
-        <span className="face fear">
-          <small>Fear</small>
+        </Face>
+        <Face name="Fear" className="fear">
           {roll.fear}
-        </span>
+        </Face>
         {advantage && (
-          <span className="face">
-            <small>{advantage === 'advantage' ? 'Adv' : 'Dis'}</small>
+          <Face name={advantage === 'advantage' ? 'Advantage' : 'Disadvantage'}>
             {signed(roll.die)}
-          </span>
+          </Face>
         )}
-        <span className="face flat">
-          <small>Mod</small>
-          {signed(roll.modifier)}
-        </span>
-        <span className="face total">
-          <small>Total</small>
+        <Face name="Modifier">{signed(roll.modifier)}</Face>
+        <Face name="Total" className="total">
           {roll.total}
-        </span>
-      </p>
+        </Face>
+      </ul>
     </>
+  )
+}
+
+function Face({
+  name,
+  className = '',
+  children
+}: {
+  name: string
+  className?: string
+  children: ReactNode
+}) {
+  return (
+    <li className={`face ${className}`.trim()}>
+      <b className="num">{children}</b>
+      <small>{name}</small>
+    </li>
   )
 }
 
@@ -73,11 +83,9 @@ export function RollMarks({
     <p className="dice-tell">
       {changes.join('. ')}.{' '}
       {newest && undo && (
-        <Button native>
-          <button type="button" className="as-link dice-undo" onClick={undo}>
-            Undo
-          </button>
-        </Button>
+        <button type="button" className="lnk dice-undo" onClick={undo}>
+          Undo
+        </button>
       )}
     </p>
   )

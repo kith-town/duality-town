@@ -3,16 +3,21 @@ import { type ScanOptions, scanPages } from 'jrvs-works-ci/playwright/axe'
 
 /**
  * WCAG 2.2 AA (axe-core, the family's shared scan in
- * `jrvs-works-ci/playwright/axe`) on each top section's front page, a reference entry and every
- * page of a character sheet, at a desktop and as a Pixel 7. The scan sets its own devices, so it
- * runs once, on the desktop project.
+ * `jrvs-works-ci/playwright/axe`) on each top section's front page, a reference entry, every
+ * page of a character sheet and the pages that make one, at a desktop and as a Pixel 7. The scan
+ * sets its own devices, so it runs once, on the desktop project.
  */
 const PAGES = ['/', '/classes/bard/', '/build/', '/campaigns/', '/how-to-use/join-a-campaign/']
 
 async function scan(
   browser: Browser,
   testInfo: TestInfo,
-  { heading = '', ...options }: Pick<ScanOptions, 'pages' | 'storageState'> & { heading?: string }
+  {
+    heading = '',
+    ...options
+  }: Pick<ScanOptions, 'pages' | 'storageState'> & {
+    heading?: string | RegExp
+  }
 ) {
   test.skip(testInfo.project.name !== 'desktop', 'the scan emulates both devices itself')
   test.setTimeout(120_000)
@@ -34,39 +39,60 @@ async function scan(
 test('the top sections have no accessibility violations', ({ browser }, testInfo) =>
   scan(browser, testInfo, { pages: PAGES }))
 
-for (const theme of ['light', 'dark'])
+/** A finished character, with a two-handed weapon: the second hand's page has weapons that cannot be taken. */
+const SHEET = {
+  id: 'e2e-sheet',
+  version: 1,
+  updatedAt: 1,
+  name: 'Aglet',
+  class: 'wizard',
+  subclass: 'school-of-war',
+  ancestry: 'simiah',
+  community: 'wanderborne',
+  traits: { agility: 0, strength: -1, finesse: 1, instinct: 1, presence: 0, knowledge: 2 },
+  experiences: ['Look With Your Hands', 'Odd Job'],
+  primary: 'greatstaff',
+  armor: 'leather-armor',
+  potion: 'health',
+  classItem: 0,
+  cards: ['book-of-ava', 'bolt-beacon'],
+  play: { hp: 2, stress: 1, vault: ['bolt-beacon'], conditions: ['Hidden'] }
+}
+const saved = (origin: string, theme: string): ScanOptions['storageState'] => ({
+  cookies: [],
+  origins: [
+    {
+      origin,
+      localStorage: [
+        { name: 'duality.characters.v1', value: JSON.stringify([SHEET]) },
+        { name: 'theme', value: theme }
+      ]
+    }
+  ]
+})
+
+for (const theme of ['light', 'dark']) {
   test(`every page of a character sheet has no accessibility violations, ${theme}`, ({
     browser,
     baseURL
-  }, testInfo) => {
-    const sheet = {
-      id: 'e2e-sheet',
-      version: 1,
-      updatedAt: 1,
-      name: 'Aglet',
-      class: 'wizard',
-      subclass: 'school-of-war',
-      ancestry: 'simiah',
-      community: 'wanderborne',
-      traits: { agility: 0, strength: -1, finesse: 1, instinct: 1, presence: 0, knowledge: 2 },
-      experiences: ['Look With Your Hands', 'Odd Job'],
-      primary: 'greatstaff',
-      armor: 'leather-armor',
-      cards: ['book-of-ava', 'bolt-beacon'],
-      play: { hp: 2, stress: 1, vault: ['bolt-beacon'], conditions: ['Hidden'] }
-    }
-    const saved = { 'duality.characters.v1': JSON.stringify([sheet]), theme }
-    return scan(browser, testInfo, {
-      heading: sheet.name,
-      pages: ['', 'features/', 'gear/', 'story/', 'log/'].map(at => `/build/c/${sheet.id}/${at}`),
-      storageState: {
-        cookies: [],
-        origins: [
-          {
-            origin: new URL(baseURL ?? '').origin,
-            localStorage: Object.entries(saved).map(([name, value]) => ({ name, value }))
-          }
-        ]
-      }
-    })
-  })
+  }, testInfo) =>
+    scan(browser, testInfo, {
+      heading: SHEET.name,
+      pages: ['', 'features/', 'gear/', 'story/', 'log/'].map(at => `/build/c/${SHEET.id}/${at}`),
+      storageState: saved(new URL(baseURL ?? '').origin, theme)
+    }))
+
+  test(`editing, levelling and printing a character has no accessibility violations, ${theme}`, ({
+    browser,
+    baseURL
+  }, testInfo) =>
+    scan(browser, testInfo, {
+      heading: /^(Edit character|Level up|Print-and-play cards)$/,
+      pages: [
+        ...['class', 'traits', 'secondary', 'cards', 'story'].map(step => `build/${step}/`),
+        'level/',
+        'cards/'
+      ].map(at => `/build/c/${SHEET.id}/${at}`),
+      storageState: saved(new URL(baseURL ?? '').origin, theme)
+    }))
+}

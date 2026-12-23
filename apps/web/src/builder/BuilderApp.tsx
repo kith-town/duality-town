@@ -5,43 +5,29 @@
  * has a link.
  */
 
-import { Button } from 'kithtown/ui/react/button'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { SuggestedNote, Suggestions } from '../campaigns/SeatSuggestions'
-import BackupTools from '../components/BackupTools'
-import { SAVED_WHERE, SaveNotice } from '../components/SaveNotice'
-import { ask } from '../lib/ask'
-import { signIn } from '../lib/auth/session'
-import { download, fileName, parseJson } from '../lib/backup'
+import { SaveNotice } from '../components/SaveNotice'
 import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
-import { useSettling, useSignedOutHere, useUnreached } from '../lib/settling'
-import type { SyncStatus } from '../lib/syncStatus'
+import { useSettling, useUnreached } from '../lib/settling'
 import { SeatSync } from '../table/seat'
 import { useTable } from '../table/socket'
 import { TableStop, useMyTable } from '../table/stop'
-import Builder, { type ExampleGroup, type SrdNotes } from './Builder'
-import { exportCharacters, importCharacters } from './backup'
-import { type Character, derive, REQUIRED_STEPS, stepsDone } from './character'
-import { DemiplaneButton, DemiplaneSaid, type DemiplaneSaidState } from './DemiplaneImport'
+import Builder, { type SrdNotes } from './Builder'
+import { type Character, REQUIRED_STEPS, stepsDone } from './character'
 import { find } from './data'
+import type { ExampleGroup } from './ExperiencesStep'
+import { Waiting } from './Halves'
 import LevelUp from './LevelUp'
-import { cap } from './marks'
 import PrintCards from './PrintCards'
 import QuickStart from './QuickStart'
+import Roster from './Roster'
 import { SeatWaiting, useCampaignLeft, useCarried } from './SeatWaiting'
 import Shared from './Shared'
 import Sheet from './Sheet'
-import {
-  addCharacters,
-  createCharacter,
-  deleteCharacter,
-  href,
-  type SheetPage,
-  useCharacters,
-  useRoute
-} from './store'
-import { characterSync, useSyncStatus } from './sync'
+import { createCharacter, href, type SheetPage, useCharacters, useRoute } from './store'
+import { useSyncStatus } from './sync'
 import { useParty, useSeatedAt } from './useParty'
 
 export default function BuilderApp({
@@ -72,7 +58,7 @@ export default function BuilderApp({
   const c = own
   // Not this browser's: someone else's sheet, opened from its address, read-only.
   // Until the account has answered it may be the player's own, and nobody else's to name.
-  if (!c && settling) return <p className="muted">Loading the sheet…</p>
+  if (!c && settling) return <Waiting>Loading the sheet…</Waiting>
   if (!c)
     return (
       <Shared
@@ -181,191 +167,3 @@ function OwnSheet({ c, page }: { c: Character; page: SheetPage }) {
     </>
   )
 }
-
-function Roster({
-  characters,
-  sync,
-  settling
-}: {
-  characters: Character[]
-  sync: SyncStatus
-  /** The account has not answered yet: an empty list is not known to be empty. */
-  settling: boolean
-}) {
-  const [demiplane, setDemiplane] = useState<DemiplaneSaidState | null>(null)
-  const offerSignIn = useSignedOutHere()
-  const unreached = useUnreached(sync, 'your characters aren’t shown')
-  const create = () => {
-    navigate(href.build(createCharacter().id))
-  }
-  const remove = async (c: Character) => {
-    const sure = await ask({
-      heading: `Delete ${c.name || 'this unnamed character'}?`,
-      message: characterSync.goesFromAccount(c.id)
-        ? 'It goes from your account on every device, and it cannot be undone.'
-        : 'It goes from this browser, and it cannot be undone.',
-      confirmLabel: 'Delete'
-    })
-    if (sure) deleteCharacter(c.id)
-  }
-  const exportOne = (c: Character) =>
-    download(fileName(c.name || 'character'), exportCharacters([c]))
-  const importFile = (text: string) => {
-    const { items, rejected } = importCharacters(parseJson(text), newId)
-    addCharacters(items)
-    const added =
-      items.length === 1
-        ? `Added ${items[0]?.name || 'an unnamed character'}`
-        : `Added ${items.length} characters`
-    return rejected ? `${added}; ${rejected} could not be read.` : `${added}.`
-  }
-  return (
-    <div className="roster">
-      <div className="title-row">
-        <h1>Character builder</h1>
-        <p className="count" role="status">
-          {characters.length
-            ? `${characters.length} ${SAVED_WHERE[sync]}`
-            : !settling && !unreached && cap(SAVED_WHERE[sync])}
-          {offerSignIn && (
-            <>
-              .{' '}
-              <Button native>
-                <button type="button" className="linkish" onClick={signIn}>
-                  Sign in
-                </button>
-              </Button>{' '}
-              to keep them on every device (<a href="/privacy/">privacy</a>)
-            </>
-          )}
-        </p>
-        {/* With none yet, Import sits with the empty state's other buttons. */}
-        {characters.length > 0 && (
-          <BackupTools
-            noun="characters"
-            count={characters.length}
-            onExport={() => download(fileName('duality-characters'), exportCharacters(characters))}
-            onImport={importFile}
-          />
-        )}
-        {/* With none yet, the empty state below holds the buttons. */}
-        {characters.length > 0 && (
-          <span className="roster-new">
-            <a className="btn ghost" href={href.quick}>
-              Quick start
-            </a>
-            <DemiplaneButton onSaid={setDemiplane} />
-            <Button native>
-              <button type="button" className="btn" onClick={create}>
-                New character
-              </button>
-            </Button>
-          </span>
-        )}
-      </div>
-      {demiplane && <DemiplaneSaid said={demiplane} onClose={() => setDemiplane(null)} />}
-      {characters.length === 0 && settling ? (
-        <p className="muted">Loading your characters…</p>
-      ) : characters.length === 0 ? (
-        <div className="roster-empty">
-          {unreached && <p role="status">{unreached}</p>}
-          <p>
-            Build a level 1 character from the SRD: class, heritage, traits, gear, Experiences and
-            domain cards. The sheet tracks Hit Points, Stress, Armor Slots and Hope at the table.
-          </p>
-          <p>
-            New to the game, or need someone for a one-shot? The quick start rolls a finished
-            character in a minute, or hands you one of ours.
-          </p>
-          <span className="roster-new">
-            <Button native>
-              <button type="button" className="btn" onClick={create}>
-                New character
-              </button>
-            </Button>
-            <a className="btn ghost" href={href.quick}>
-              Quick start
-            </a>
-            <DemiplaneButton onSaid={setDemiplane} />
-            <BackupTools
-              noun="characters"
-              count={0}
-              onExport={() => {}}
-              onImport={importFile}
-              button
-            />
-          </span>
-        </div>
-      ) : (
-        <ul className="roster-list">
-          {characters.map(c => {
-            const d = derive(c)
-            const done = stepsDone(c)
-            const ready = done === REQUIRED_STEPS.length
-            const first = d.cls?.domains[0]
-            return (
-              <li key={c.id}>
-                {first && (
-                  <span
-                    className="roster-badge"
-                    aria-hidden="true"
-                    style={
-                      {
-                        '--domain': `var(--domain-${first})`,
-                        '--icon': `url(/domains/${first}.png)`
-                      } as React.CSSProperties
-                    }
-                  >
-                    <span className="domain-icon" />
-                  </span>
-                )}
-                <a className="roster-main" href={ready ? href.sheet(c.id) : href.build(c.id)}>
-                  <span className="roster-name">{c.name || 'Unnamed'}</span>
-                  <span className="roster-line">
-                    {[
-                      `Level ${d.level}`,
-                      d.cls?.name,
-                      d.subclass?.name,
-                      d.ancestryName,
-                      d.community?.name
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </span>
-                </a>
-                <span className="roster-progress">
-                  {ready ? null : `Unfinished: ${done} of ${REQUIRED_STEPS.length} steps`}
-                </span>
-                <span className="roster-actions">
-                  <a className={`mini${ready ? ' main' : ''}`} href={href.sheet(c.id)}>
-                    Sheet
-                  </a>
-                  <a className={`mini${ready ? '' : ' main'}`} href={href.build(c.id)}>
-                    Edit
-                  </a>
-                  <Button native size="sm">
-                    <button
-                      type="button"
-                      className="mini quiet"
-                      onClick={() => exportOne(c)}
-                      title="Save this character to a JSON file"
-                    >
-                      Export
-                    </button>
-                  </Button>
-                  <Button native size="sm">
-                    <button type="button" className="mini quiet" onClick={() => void remove(c)}>
-                      Delete
-                    </button>
-                  </Button>
-                </span>
-              </li>
-            )
-          })}
-        </ul>
-      )}
-    </div>
-  )
-}
-
-const newId = () => crypto.randomUUID().slice(0, 8)

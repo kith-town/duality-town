@@ -139,23 +139,21 @@ export function ImportNotes({
       return left.length ? { ...x, importNotes: left } : rest
     })
   return (
-    <section className="dp-notes" aria-label="Import notes">
+    <section className="dp-said dp-notes" aria-label="Import notes">
       <h2>From Demiplane: check these</h2>
       <ul>
         {notes.map((n, i) => (
           <li key={n}>
             <span>{n}</span>
-            <Button native size="sm">
-              <button
-                type="button"
-                className="mini"
-                aria-label="Delete this note"
-                title="Delete this note"
-                onClick={() => drop(i)}
-              >
-                ×
-              </button>
-            </Button>
+            <button
+              type="button"
+              className="x"
+              aria-label="Delete this note"
+              title="Delete this note"
+              onClick={() => drop(i)}
+            >
+              ×
+            </button>
           </li>
         ))}
       </ul>

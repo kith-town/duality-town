@@ -6,7 +6,7 @@ import { buildBard } from './_wizard'
 
 test('a custom item is added with a count and note, edited, kept and removed', async ({ page }) => {
   await buildBard(page)
-  await page.locator('.wz-top').getByRole('link', { name: 'Done' }).click()
+  await page.locator('.half-dark').getByRole('link', { name: 'Done' }).click()
   await toTab(page, 'Gear')
   const inv = page.getByRole('region', { name: 'Carrying' })
   const add = inv.getByRole('form', { name: 'Add an item' })

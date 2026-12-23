@@ -1,6 +1,7 @@
 /** The level up's steps, and the half-made level kept in the tab between visits. */
 
-import { type Derived, TRAITS } from './character'
+import type { Dispatch, SetStateAction } from 'react'
+import { type Advancement, type Character, type Derived, TRAITS } from './character'
 import { type Draft, emptyLevelUp } from './leveling'
 import { cap } from './marks'
 import { stanceOf } from './stances'
@@ -15,6 +16,21 @@ export const STEP_LABELS: Record<Step, string> = {
   card: 'Domain card',
   review: 'Review'
 }
+
+/** What each step works on: the half-made level, and the sheet as it is and as it will be. */
+export type LevelProps = {
+  c: Character
+  draft: Draft
+  now: Derived
+  after: Derived
+  setDraft: Dispatch<SetStateAction<Draft>>
+}
+
+/** The draft with a change to one of its advancements. */
+export const withAdvancement = (x: Draft, i: number, patch: Partial<Advancement>): Draft => ({
+  ...x,
+  advancements: x.advancements.map((a, j) => (j === i ? { ...a, ...patch } : a))
+})
 
 /** Which step a problem from `levelUpProblems` is fixed on. */
 export const stepOf = (problem: string): Step =>
@@ -32,6 +48,14 @@ export function restoreDraft(key: string): Draft {
         advancements: saved.advancements.filter((a: unknown) => a && typeof a === 'object'),
         card: typeof saved.card === 'string' ? saved.card : null,
         ...(typeof saved.experience === 'string' ? { experience: saved.experience } : {}),
+        ...(typeof saved.exchange?.out === 'string'
+          ? {
+              exchange: {
+                out: saved.exchange.out,
+                in: typeof saved.exchange.in === 'string' ? saved.exchange.in : null
+              }
+            }
+          : {}),
         ...(Array.isArray(saved.aside)
           ? { aside: saved.aside.filter((s: unknown) => typeof s === 'string') }
           : {}),
@@ -68,46 +92,38 @@ export function restoreStep(key: string): Step {
   return 'achievement'
 }
 
+type Row = [name: string, was: string | number, will: string | number]
+/** What was not on the sheet before this level. */
+const NEW = '–'
+
 /** Every number and card the level changes, as it was and as it will be, for the Review step. */
-export function changeRows(
-  now: Derived,
-  after: Derived,
-  draft: Draft
-): [string, string | number, string | number][] {
-  const level = now.level
+export function changeRows(now: Derived, after: Derived, draft: Draft): Row[] {
   const extraCards = draft.advancements.filter(a => a.kind === 'card').map(a => a.card)
-  return [
-    ['Level', level, level + 1],
+  const rows: Row[] = [
     ['Tier', now.tier, after.tier],
     ['Proficiency', now.proficiency, after.proficiency],
     ['Major threshold', now.major.value, after.major.value],
     ['Severe threshold', now.severe.value, after.severe.value],
     ['Evasion', now.evasion?.value ?? 0, after.evasion?.value ?? 0],
-    ['Hit Point slots', now.hp?.value ?? 0, after.hp?.value ?? 0],
-    ['Stress slots', now.stress.value, after.stress.value],
+    ['Hit Points', now.hp?.value ?? 0, after.hp?.value ?? 0],
+    ['Stress', now.stress.value, after.stress.value],
     ...TRAITS.map(
-      t =>
-        [cap(t), signed(now.traits[t]?.value ?? 0), signed(after.traits[t]?.value ?? 0)] as [
-          string,
-          string,
-          string
-        ]
+      (t): Row => [cap(t), signed(now.traits[t]?.value ?? 0), signed(after.traits[t]?.value ?? 0)]
     ),
-    ...after.experiences.map(e => {
+    ...after.experiences.map((e): Row => {
       const was = now.experiences.find(x => x.index === e.index)
-      return [e.name, was ? signed(was.value) : 'new', signed(e.value)] as [string, string, string]
+      return [e.name, was ? signed(was.value) : NEW, signed(e.value)]
     }),
     ...after.subclassCards
       .slice(now.subclassCards.length)
-      .map(s => [`${s.stage} card`, 'none', 'gained'] as [string, string, string]),
+      .map((s): Row => [`${s.stage} card`, NEW, 'Gained']),
     ...(draft.training ?? []).map(
-      t => [`Companion: ${TRAINING[t.option].name}`, 'new', 'trained'] as [string, string, string]
+      (t): Row => [`Companion: ${TRAINING[t.option].name}`, NEW, 'Trained']
     ),
-    ...(draft.stances ?? []).map(
-      s => [`${stanceOf(s)?.name ?? s} stance`, 'new', 'learned'] as [string, string, string]
-    ),
+    ...(draft.stances ?? []).map((s): Row => [`${stanceOf(s)?.name ?? s} stance`, NEW, 'Learned']),
     ...[...after.loadout, ...after.vault]
       .filter(k => k.slug === draft.card || extraCards.includes(k.slug))
-      .map(k => [k.name, 'new', `${cap(k.domain)} ${k.level}`] as [string, string, string])
+      .map((k): Row => [k.name, NEW, `Level ${k.level} ${cap(k.domain)}`])
   ]
+  return rows.filter(([, was, will]) => was !== will)
 }

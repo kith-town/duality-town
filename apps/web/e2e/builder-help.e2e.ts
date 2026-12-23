@@ -20,7 +20,7 @@ test('a page says what it still needs, and goes there', async ({ page }) => {
     .getByRole('button', { name: /^Seraph/ })
     .first()
     .click()
-  await wizard(page).getByRole('button', { name: 'Select', exact: true }).click()
+  await wizard(page).getByRole('button', { name: 'Select Seraph' }).click()
   await expect(left(page)).toContainText('Still to choose here: subclass')
   await left(page).getByRole('button', { name: 'subclass' }).click()
   await expect(wizard(page).locator('.wz-subs-head')).toBeInViewport()
@@ -36,7 +36,7 @@ test('a page says what it still needs, and goes there', async ({ page }) => {
   await wizard(page)
     .getByRole('button', { name: /^Leather Armor/ })
     .click()
-  await wizard(page).getByRole('button', { name: 'Select', exact: true }).click()
+  await wizard(page).getByRole('button', { name: 'Select Leather Armor' }).click()
   await expect(left(page)).toContainText('potion, class item')
   await left(page).getByRole('button', { name: 'potion' }).click()
   const potion = wizard(page).getByRole('button', { name: /^Minor Health Potion/ })
@@ -73,6 +73,53 @@ test('Back closes the entry being read', async ({ page }) => {
   await expect(page).toHaveURL(/\/build\/$/)
 })
 
+test('Escape closes a note, then the entry it was read in', async ({ page }) => {
+  await start(page)
+  await wizard(page).getByRole('button', { name: /^Bard/ }).first().click()
+  const select = wizard(page).getByRole('button', { name: 'Select Troubadour' })
+  await wizard(page).getByRole('button', { name: 'Make a Scene' }).click()
+  await expect(page.locator('.tell-note')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.tell-note')).toHaveCount(0)
+  await expect(select).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(select).toHaveCount(0)
+})
+
+test('the keyboard keeps its place when the button it pressed goes', async ({ page }) => {
+  await start(page)
+  await next(page, 'Ancestry')
+  const onward = wizard(page).getByRole('link', { name: /Community/ })
+  await wizard(page).getByRole('button', { name: /^Elf/ }).first().click()
+  await wizard(page).getByRole('button', { name: 'Select Elf' }).press('Enter')
+  await expect(onward).toBeFocused()
+
+  // One feature of another ancestry, then its other: whole again, and both buttons are gone.
+  await wizard(page)
+    .getByRole('button', { name: /^‹ Back/ })
+    .click()
+  await wizard(page)
+    .getByRole('button', { name: /^Dwarf/ })
+    .first()
+    .click()
+  const takeOne = wizard(page).getByRole('button', { name: 'Take only this feature' })
+  await takeOne.first().press('Enter')
+  await expect(takeOne).toHaveCount(1)
+  await takeOne.press('Enter')
+  await expect(onward).toBeFocused()
+
+  await next(page, 'Community')
+  await next(page, 'Transformation')
+  await next(page, 'Traits')
+  await wizard(page).getByRole('button', { name: 'Use suggested' }).first().click()
+  await wizard(page).getByRole('button', { name: 'Clear' }).press('Enter')
+  await expect(wizard(page).getByRole('img', { name: /^Left to assign: \+2/ })).toBeFocused()
+  // Pressed again, it takes nothing: the way back is still there.
+  await page.keyboard.press('Enter')
+  await toast(page).getByRole('button', { name: 'Undo' }).click()
+  await expect(wizard(page).getByRole('button', { name: 'Suggested ✓' })).toBeVisible()
+})
+
 test('a new character uses the empty one left before', async ({ page }) => {
   await start(page)
   await page.goto('/build/')
@@ -99,14 +146,7 @@ test('a class page starts a character of that class', async ({ page }) => {
 
 test('a third card or Experience says which it replaced, and can be undone', async ({ page }) => {
   await buildBard(page)
-  await wizard(page)
-    .getByRole('button', { name: /^‹ Back/ })
-    .click()
-  await wizard(page)
-    .getByRole('button', { name: /^Bare Bones|^Inspirational Words/ })
-    .first()
-    .click()
-  await wizard(page).getByRole('button', { name: 'Select', exact: true }).click()
+  await wizard(page).getByRole('button', { name: 'Select Inspirational Words' }).click()
   await expect(toast(page)).toContainText('Inspirational Words replaced Enrapture.')
   await toast(page).getByRole('button', { name: 'Undo' }).click()
   expect((await saved(page))[0].cards).toEqual(['enrapture', 'book-of-ava'])
@@ -134,7 +174,7 @@ test('a class with no Spellcast trait is told about magic weapons', async ({ pag
   await expect(wizard(page)).toContainText(
     'Magic weapons need a Spellcast trait. A Warrior has none.'
   )
-  await expect(wizard(page).getByRole('button', { name: 'Select', exact: true })).toBeVisible()
+  await expect(wizard(page).getByRole('button', { name: /^Select \w/ })).toBeVisible()
 })
 
 test('Story says the character is done, where it is kept, and asks for a name', async ({

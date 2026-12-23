@@ -1,0 +1,640 @@
+/* What opens over the sheet (Window.tsx). Rest, Print and share and the Beastform list stop the
+   page, and have the light half's ground: something to do, then it is gone. The dice tray stops
+   nothing: it floats at the corner, dark in both themes (styles/halves.css), as what you mark is. */
+
+/* ---- The window ----------------------------------------------------------------------------- */
+
+.win {
+  --pad: 1.25rem;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px;
+  background: var(--light);
+  box-shadow: 0 18px 48px -12px rgb(20 10 40 / 0.6);
+  color: var(--ink);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+/* Held from its top, so a line added inside never slides the buttons above it. */
+dialog.win {
+  --top: max(0.75rem, 8dvh);
+  width: min(31rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - var(--top) - 0.75rem);
+  margin: var(--top) auto auto;
+}
+dialog.win.beast-pick {
+  width: min(38rem, calc(100vw - 1.5rem));
+}
+dialog.win::backdrop {
+  background: rgb(20 10 40 / 0.6);
+}
+dialog.win[open],
+.dice {
+  display: flex;
+  flex-direction: column;
+}
+.win > * {
+  flex: none;
+}
+/* What it holds scrolls; its name, and the way out, never do. */
+.win > .win-body {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: 0.9rem;
+  min-height: 0;
+  padding: 0.2rem var(--pad) var(--pad);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.win-body > * {
+  flex: none;
+}
+.win-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1.1rem var(--pad) 0.7rem;
+}
+.win-head > div {
+  min-width: 0;
+}
+.win .win-head h2 {
+  font-size: 1.45rem;
+}
+.win-head .says {
+  margin-top: 0.25rem;
+}
+.win-back,
+.win-close {
+  appearance: none;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.win-back {
+  margin: -0.2rem 0 0.25rem -0.4rem;
+  padding: 0.2rem 0.4rem;
+  font: 600 0.86rem / 1.4 var(--font-body);
+}
+.win-close {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin: -0.35rem -0.5rem 0 0;
+  padding: 0;
+  font-size: 1.55rem;
+  line-height: 1;
+}
+.win-back:hover,
+.win-close:hover {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  color: var(--ink);
+}
+.win h3 {
+  font-size: 1.12rem;
+}
+/* What it is for, once the choices are made. */
+.win-go {
+  align-self: flex-start;
+}
+.win-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.win-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+.win .win-check input {
+  flex: none;
+  min-height: 0;
+  margin: 0.25rem 0 0;
+}
+
+/* ---- Rest ----------------------------------------------------------------------------------- */
+
+.rest-kind {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.rest-kind .says {
+  margin-left: 0.3rem;
+}
+.rest-cards summary {
+  color: var(--link);
+  font-weight: 700;
+  cursor: pointer;
+}
+.rest-cards small {
+  margin-left: 0.3rem;
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+.rest-cards .facets {
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+.win .part-head {
+  margin-bottom: -0.4rem;
+}
+.rest-chosen {
+  gap: 0.35rem;
+}
+.rest-chosen > li {
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.rest-chosen > li > :first-child {
+  flex-basis: 8rem;
+}
+@media (max-width: 30rem) {
+  .rest-chosen > li:has(> st-button > .facet) > :first-child {
+    flex-basis: 100%;
+  }
+}
+.rest-lines > li {
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+}
+.rest-lines > li:nth-child(odd) {
+  background: var(--row);
+}
+/* Work on a Project: which one, or a new one's name and countdown, under the move's name. */
+.rest-project {
+  display: flex;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  order: 1;
+  align-items: center;
+  gap: 0.4rem;
+}
+.rest-project small {
+  flex-basis: 100%;
+}
+.rest-project .rest-missing {
+  color: var(--st-danger);
+  font-weight: 600;
+}
+.rest-project-new,
+.rest-results,
+.proj-size {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.rest-project-new > input {
+  flex: 1 1 10rem;
+}
+.proj-size {
+  font-size: 0.86rem;
+}
+.proj-size input {
+  width: 4rem;
+  text-align: center;
+}
+
+/* ---- Beastforms ----------------------------------------------------------------------------- */
+
+.beast-pick h3 {
+  margin-bottom: 0.4rem;
+}
+.beast-list button {
+  appearance: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  width: 100%;
+  padding: 0.5rem 0.9rem;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+.beast-list li:nth-child(odd) button {
+  background: var(--row);
+}
+.beast-list button:hover {
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.beast-list button > :first-child {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.beast-list small {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+}
+/* Its trait, its Evasion and its attack: in columns down the list. */
+.beast-nums {
+  display: grid;
+  flex: none;
+  grid-template-columns: 4.6rem 4rem 4.4rem;
+}
+.beast-nums .num {
+  font-size: 1.15rem;
+}
+.beast-nums .figure small {
+  font-size: 0.76rem;
+}
+.win-body > .beast-nums {
+  justify-content: start;
+  gap: 1rem;
+  grid-template-columns: repeat(3, auto);
+}
+.win-body > .beast-nums .num {
+  font-size: 2rem;
+}
+.win-body > .beast-nums small {
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+@media (max-width: 30rem) {
+  .beast-list button {
+    flex-wrap: wrap;
+  }
+  .beast-list button > :first-child {
+    flex-basis: 100%;
+  }
+  .beast-list .beast-nums {
+    justify-items: start;
+  }
+}
+
+/* ---- Print and share ------------------------------------------------------------------------ */
+
+.win .blk {
+  gap: 0.7rem;
+}
+/* The kit's st-share (`::part`s), as one more block. */
+.dt-share {
+  padding: 0.95rem 1.1rem 1.05rem;
+  border-radius: 12px;
+  background: var(--block);
+  font: 500 0.92rem / 1.5 var(--font-body);
+}
+.dt-share::part(legend) {
+  margin: 0 0 0.5rem;
+  color: var(--ink);
+  font: 800 1.16rem / 1.1 var(--font-heading);
+}
+.dt-share::part(choice) {
+  gap: 0.6rem;
+  min-block-size: 0;
+}
+.dt-share::part(description) {
+  color: var(--ink-muted);
+  font-size: 0.84rem;
+}
+.dt-share::part(frame) {
+  padding: 0;
+  border: 0;
+}
+.dt-share::part(url),
+.dt-share::part(copy) {
+  min-block-size: 36px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--ink);
+}
+.dt-share::part(url) {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  font: 500 0.86rem / 1.2 var(--font-body);
+}
+.dt-share::part(copy) {
+  padding: 0 0.95rem;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  font: 700 0.88rem / 1.2 var(--font-body);
+}
+
+/* ---- The dice tray: what to roll, what changes it, what it came to --------------------------- */
+
+.dice {
+  --pad: 1rem;
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 20;
+  width: min(23rem, calc(100vw - 1.5rem));
+  max-height: min(36rem, calc(100dvh - 2rem));
+}
+/* On a dark page a hairline of light says where the dark tray ends. */
+:root[data-theme='dark'] .dice {
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.1),
+    0 18px 48px -12px rgb(0 0 0 / 0.8);
+}
+.dice:focus {
+  outline: none;
+}
+.dice > .win-head {
+  padding-bottom: 0.6rem;
+}
+.dice > .win-body {
+  gap: 0.75rem;
+}
+/* One: what can be rolled, a row each, and the six traits. */
+.roll-group h3 {
+  margin-bottom: 0.35rem;
+}
+.roll-pick {
+  appearance: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.4rem 0.75rem;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  font: 600 0.92rem / 1.3 var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+.roll-pick:nth-of-type(odd) {
+  background: var(--row);
+}
+.roll-pick:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.roll-pick:disabled {
+  color: var(--ink-muted);
+  cursor: not-allowed;
+}
+.roll-pick small {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+.roll-pick .num {
+  flex: none;
+  font-size: 1.05rem;
+}
+.roll-traits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.roll-traits button {
+  appearance: none;
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  min-height: 44px;
+  padding: 0.5rem 0.2rem 0.4rem;
+  border: 0;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  color: var(--ink);
+  font: 600 0.84rem / 1.3 var(--font-body);
+  cursor: pointer;
+}
+.roll-traits button:hover {
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
+}
+.roll-traits .num {
+  font-size: 1.4rem;
+}
+/* Two: the roll's own numbers, the choices, then what they cost beside Roll. */
+.dice-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.6rem 1.5rem;
+  margin: 0;
+}
+.dice-facts dd {
+  order: -1;
+  margin: 0;
+  font-size: 1.25rem;
+}
+.dice-facts dt {
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+}
+.dice-parts {
+  display: grid;
+  gap: 0.25rem;
+}
+.dice-parts li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+.dice-parts b {
+  font-variant-numeric: tabular-nums;
+}
+.win .dice-parts input {
+  width: 4.5rem;
+  text-align: center;
+}
+.dice-pool,
+.dice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.dice-actions:empty {
+  display: none;
+}
+.dice-alone {
+  display: grid;
+  gap: 0.5rem;
+}
+/* Roll stays at the tray's foot however long the choices above it run. */
+.dice > .win-body:has(> .dice-go) {
+  padding-bottom: 0;
+}
+.dice-go {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: auto calc(0px - var(--pad)) 0;
+  padding: 0.5rem var(--pad) 0.8rem;
+  background: var(--light);
+}
+.dice-go > span {
+  flex: none;
+  max-width: 50%;
+  font-size: 0.88rem;
+}
+.dice-go > st-button {
+  flex: 1;
+}
+.dice-go .btn {
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+}
+/* Three: what it came to, each die over its name, and what it marked. */
+.dice-result {
+  font: 800 1.8rem / 1.05 var(--font-heading);
+}
+.dice-result:is(.hope, .critical) {
+  color: var(--gold);
+}
+.dice-result.fear {
+  color: var(--plum-tint);
+}
+.faces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.face {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.2rem;
+  min-width: 3.1rem;
+  padding: 0.5rem 0.4rem 0.4rem;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.face .num {
+  font-size: 1.5rem;
+}
+.face small {
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.face.hope {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+.face.fear {
+  background: var(--plum-tint);
+  color: var(--on-tint);
+}
+.face.total {
+  margin-left: auto;
+}
+.dice-told {
+  color: var(--ink-muted);
+  font-size: 0.86rem;
+}
+.dice-told.lost {
+  color: var(--ink);
+  font-weight: 600;
+}
+.win .dice-damage,
+.dice-allies {
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  background: var(--block);
+}
+.dice-damage b {
+  font: 800 1.25rem / 1.2 var(--font-heading);
+}
+.dice-damage span {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 0.84rem;
+}
+.dice-allies li {
+  display: grid;
+  margin-top: 0.35rem;
+  font-size: 0.86rem;
+}
+.dice-allies .off {
+  color: var(--ink-muted);
+}
+/* The session's rolls: what each came to in its own colour. */
+.dice > .dice-log {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  font-size: 0.86rem;
+}
+.dice-log summary {
+  padding: 0.35rem var(--pad);
+  color: var(--link);
+  font-weight: 700;
+  cursor: pointer;
+}
+.win .dice-log ol {
+  padding: 0 calc(var(--pad) - 0.6rem) 0.4rem;
+}
+.dice-log li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 0.75rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 8px;
+}
+.dice-log li:nth-child(odd) {
+  background: var(--row);
+}
+.dice-log b {
+  padding: 0.05rem 0.5rem;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.dice-log :is(.hope, .critical) > b {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+.dice-log .fear > b {
+  background: var(--plum-tint);
+  color: var(--on-tint);
+}
+.dice-log small {
+  grid-column: 1 / -1;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+}
+.win .dice-credit {
+  padding: 0.3rem var(--pad) 0.7rem;
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+}
+@media (max-width: 46rem) {
+  .dice {
+    right: 0;
+    bottom: 0;
+    width: 100vw;
+    max-height: 80dvh;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-radius: 14px 14px 0 0;
+  }
+}
+
+@media (pointer: coarse) {
+  .win-back,
+  .win-close {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}
+@media print {
+  .win {
+    display: none;
+  }
+}

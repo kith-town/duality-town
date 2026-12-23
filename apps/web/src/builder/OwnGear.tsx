@@ -1,5 +1,4 @@
 /** The table's own weapons and armor on the Builder's gear pages: write one in, change it, delete it. */
-import { Button } from 'kithtown/ui/react/button'
 import type { Character } from './character'
 import {
   DAMAGE_DICE,
@@ -110,52 +109,46 @@ export function OwnGear({
                 <b>{x.name}</b> Homebrew, Tier {x.tier}
                 {x.tier > tier && ': above your tier for now'}
               </span>
-              <Button native size="sm">
-                <button
-                  type="button"
-                  className="mini"
-                  aria-label={`Edit ${x.name}`}
-                  onClick={() => setDraft(drafted(x, `Edit ${x.name}`))}
-                >
-                  Edit
-                </button>
-              </Button>
-              <Button native size="sm">
-                <button
-                  type="button"
-                  className="mini"
-                  aria-label={`Delete ${x.name}`}
-                  onClick={() =>
-                    act?.(
-                      y => dropOwn(y, x.slug),
-                      () => `Deleted ${x.name}.`
-                    )
-                  }
-                >
-                  Delete
-                </button>
-              </Button>
+              <button
+                type="button"
+                className="lnk"
+                aria-label={`Edit ${x.name}`}
+                onClick={() => setDraft(drafted(x, `Edit ${x.name}`))}
+              >
+                Edit
+              </button>
+              <button
+                type="button"
+                className="lnk"
+                aria-label={`Delete ${x.name}`}
+                onClick={() =>
+                  act?.(
+                    y => dropOwn(y, x.slug),
+                    () => `Deleted ${x.name}.`
+                  )
+                }
+              >
+                Delete
+              </button>
             </li>
           ))}
         </ul>
       )}
       {all.length < MAX_OWN && (
-        <Button native size="sm">
-          <button
-            type="button"
-            className="mini"
-            onClick={() =>
-              setDraft(
-                drafted(
-                  kind === 'armor' ? newArmor(tier) : newWeapon(slot, tier),
-                  `New homebrew ${what}`
-                )
+        <button
+          type="button"
+          className="lnk"
+          onClick={() =>
+            setDraft(
+              drafted(
+                kind === 'armor' ? newArmor(tier) : newWeapon(slot, tier),
+                `New homebrew ${what}`
               )
-            }
-          >
-            {kind === 'armor' ? 'Add homebrew armor' : 'Add a homebrew weapon'}
-          </button>
-        </Button>
+            )
+          }
+        >
+          {kind === 'armor' ? 'Add homebrew armor' : 'Add a homebrew weapon'}
+        </button>
       )}
     </section>
   )
@@ -211,7 +204,7 @@ function OwnForm({
   )
   return (
     <form
-      className="own-gear"
+      className="own-gear blk"
       aria-label={label}
       onSubmit={e => {
         e.preventDefault()
@@ -225,8 +218,8 @@ function OwnForm({
         } as Any)
       }}
     >
-      <h2 className="wz-sub">{label}</h2>
-      <div className="companion-form">
+      <h3>{label}</h3>
+      <div className="fields">
         <label>
           Name
           <input
@@ -283,7 +276,7 @@ function OwnForm({
             onChange={e => setFeature({ ...feature, name: e.target.value })}
           />
         </label>
-        <label className="own-text">
+        <label className="wide">
           What it does <small>the sheet adds a bonus written like “+1 to Evasion”</small>
           <textarea
             rows={2}
@@ -293,19 +286,15 @@ function OwnForm({
           />
         </label>
       </div>
-      {badThresholds && <p className="hint">Severe can’t be below Major.</p>}
-      <div className="own-foot">
-        <Button native size="sm">
-          <button type="button" className="mini" onClick={cancel}>
-            Cancel
-          </button>
-        </Button>
-        <Button native size="sm">
-          <button type="submit" className="mini" disabled={!ok}>
-            Save
-          </button>
-        </Button>
-      </div>
+      {badThresholds && <p className="says">Severe can’t be below Major.</p>}
+      <footer className="blk-foot">
+        <button type="button" className="mini" onClick={cancel}>
+          Cancel
+        </button>
+        <button type="submit" className="go" disabled={!ok}>
+          Save
+        </button>
+      </footer>
     </form>
   )
 }

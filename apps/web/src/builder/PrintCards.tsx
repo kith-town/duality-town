@@ -1,19 +1,19 @@
 /**
- * Print-and-play cards (`/build/c/<id>/cards/`): everything a character holds, as
- * cards to cut out and keep at the table. Each is drawn in the site's own
- * card frame (the sheet's), never the printed game's (DPCGL §1.5), at the
- * size of a poker card, nine to a page with cut lines. A card with a lot of
- * text is drawn smaller until it fits.
+ * Print-and-play cards (`/build/c/<id>/cards/`): everything a character holds, as cards to cut out
+ * and keep at the table. The dark half says which to print; the light one has them as they will
+ * be, in the sheet's own blocks, never the printed game's cards (DPCGL §1.5): the size of a poker
+ * card, nine to a page.
  */
-
-import { Button } from 'kithtown/ui/react/button'
-import { type ReactNode, useLayoutEffect, useRef, useState } from 'react'
+import { Fragment, type ReactNode, useState } from 'react'
 import { inHand } from './Carried'
-import { type Character, derive } from './character'
-import { ArmorSlot, WeaponSlot } from './Gear'
-import { cap, HandCard, Md, PlayCard } from './marks'
-import { Features } from './SheetCards'
+import { type Character, type Derived, derive } from './character'
+import type { DomainCard } from './data'
+import { Halves, PageName } from './Halves'
+import { cap, Md } from './marks'
+import { PrintCard } from './PrintCard'
+import type { SheetWeapon } from './stats'
 import { href } from './store'
+import { attackOf } from './Weapons'
 
 const GROUPS = [
   ['loadout', 'Loadout'],
@@ -23,13 +23,9 @@ const GROUPS = [
   ['gear', 'Weapons and armor']
 ] as const
 type Group = (typeof GROUPS)[number][0]
-
-/** The largest and smallest a card's contents are drawn, as a share of the sheet's size. */
-const LARGEST = 0.95
-const SMALLEST = 0.42
+type Cards = Record<Group, { key: string; card: ReactNode }[]>
 
 export default function PrintCards({ c }: { c: Character }) {
-  const d = derive(c)
   const [on, setOn] = useState<Record<Group, boolean>>({
     loadout: true,
     vault: false,
@@ -37,205 +33,283 @@ export default function PrintCards({ c }: { c: Character }) {
     heritage: true,
     gear: true
   })
-  const cards: { key: string; group: Group; node: ReactNode }[] = []
-  const add = (group: Group, key: string, node: ReactNode) => cards.push({ key, group, node })
-
-  for (const k of d.loadout) add('loadout', `card:${k.slug}`, <HandCard card={k} />)
-  for (const k of d.vault) add('vault', `vault:${k.slug}`, <HandCard card={k} />)
-  if (d.cls) {
-    add(
-      'class',
-      'class',
-      <PlayCard
-        color={`var(--domain-${d.cls.domains[0]})`}
-        color2={`var(--domain-${d.cls.domains[1] ?? d.cls.domains[0]})`}
-        icons={d.cls.domains}
-        name={d.cls.name}
-        type={`Class · ${d.cls.domains.map(cap).join(' and ')}`}
-        page={d.cls.source.page}
-      >
-        <Features list={d.cls.classFeatures} />
-      </PlayCard>
-    )
-    add(
-      'class',
-      'hope',
-      <PlayCard
-        color="var(--kind-hope)"
-        glyph="hope"
-        name={d.cls.hopeFeature.name}
-        type={`Hope Feature · ${d.cls.name}`}
-        page={d.cls.source.page}
-      >
-        <Md text={d.cls.hopeFeature.text} />
-      </PlayCard>
-    )
-  }
-  if (d.subclass)
-    for (const [i, sc] of d.subclassCards.entries())
-      add(
-        'class',
-        `subclass:${sc.stage}`,
-        <PlayCard
-          color={`var(--domain-${d.cls?.domains[0]})`}
-          color2={`var(--domain-${d.cls?.domains[1] ?? d.cls?.domains[0]})`}
-          banner={{ label: 'Stage', value: 'I'.repeat(i + 1) }}
-          name={d.subclass?.name}
-          type={`Subclass · ${sc.stage}`}
-          badge={
-            d.subclass?.spellcastTrait && sc.stage === 'Foundation'
-              ? `Spellcast ${cap(d.subclass.spellcastTrait)}`
-              : undefined
-          }
-          page={d.subclass?.source.page}
-        >
-          <Features list={sc.features} />
-        </PlayCard>
-      )
-  if (d.multi) {
-    add(
-      'class',
-      'multi-class',
-      <PlayCard
-        color={`var(--domain-${d.multi.domain})`}
-        icons={[d.multi.domain]}
-        name={d.multi.cls.name}
-        type={`Multiclass · ${cap(d.multi.domain)}`}
-        page={d.multi.cls.source.page}
-      >
-        <Features list={d.multi.cls.classFeatures} />
-      </PlayCard>
-    )
-    add(
-      'class',
-      'multi-subclass',
-      <PlayCard
-        color={`var(--domain-${d.multi.domain})`}
-        banner={{ label: 'Stage', value: 'I' }}
-        name={d.multi.subclass.name}
-        type="Multiclass subclass · Foundation"
-        page={d.multi.subclass.source.page}
-      >
-        <Features list={d.multi.subclass.foundation} />
-      </PlayCard>
-    )
-  }
-  if (d.ancestryFeatures.length)
-    add(
-      'heritage',
-      'ancestry',
-      <PlayCard
-        color="var(--kind-heritage)"
-        glyph="ancestry"
-        name={d.ancestries.map(a => a.name).join(' / ')}
-        type={d.ancestries.length > 1 ? 'Mixed Ancestry' : 'Ancestry'}
-        page={d.ancestries[0]?.page}
-      >
-        <Features list={d.ancestryFeatures} />
-      </PlayCard>
-    )
-  if (d.community)
-    add(
-      'heritage',
-      'community',
-      <PlayCard
-        color="var(--kind-heritage)"
-        glyph="community"
-        name={d.community.name}
-        type="Community"
-        page={d.community.source.page}
-      >
-        <Features list={d.community.features} />
-      </PlayCard>
-    )
-  if (d.transformation)
-    add(
-      'heritage',
-      'transformation',
-      <PlayCard
-        color="var(--kind-heritage)"
-        glyph="transformation"
-        name={d.transformation.name}
-        type="Transformation"
-        page={d.transformation.source.page}
-      >
-        <Features list={d.transformation.features} />
-      </PlayCard>
-    )
-  if (d.primary) add('gear', 'primary', <WeaponSlot slot="Primary" w={d.primary} d={d} />)
-  if (d.secondary) add('gear', 'secondary', <WeaponSlot slot="Secondary" w={d.secondary} d={d} />)
-  for (const [i, slug] of (c.carried ?? []).entries()) {
-    const { w, d: held } = inHand(c, slug)
-    if (w) add('gear', `carried-${i}`, <WeaponSlot slot="Carried" w={w} d={held} />)
-  }
-  if (d.armor) add('gear', 'armor', <ArmorSlot d={d} />)
-
-  const shown = cards.filter(x => on[x.group])
-  const counts = Object.fromEntries(
-    GROUPS.map(([g]) => [g, cards.filter(x => x.group === g).length])
-  ) as Record<Group, number>
-
+  const cards = cardsOf(c)
+  const shown = GROUPS.flatMap(([g]) => (on[g] ? cards[g] : []))
   return (
-    <div className="pp-page">
-      <div className="pp-bar">
-        <a className="back" href={href.sheet(c.id)} aria-label="Back to the sheet">
-          ‹
-        </a>
-        <h1>
-          Print-and-play cards <small>{c.name || 'Unnamed'}</small>
-        </h1>
-        <fieldset className="pp-groups">
-          <legend className="sr-only">Cards to print</legend>
-          {GROUPS.map(([g, label]) =>
-            counts[g] ? (
-              <label key={g}>
-                <input
-                  type="checkbox"
-                  checked={on[g]}
-                  onChange={e => setOn({ ...on, [g]: e.target.checked })}
-                />
-                {label} <small>{counts[g]}</small>
-              </label>
-            ) : null
-          )}
-        </fieldset>
-        <Button native>
-          <button type="button" className="btn" onClick={() => window.print()}>
-            Print {shown.length} {shown.length === 1 ? 'card' : 'cards'}
-          </button>
-        </Button>
-        <p className="hint">
-          Poker-card size (63 × 88 mm), nine to a page. Print at 100% scale, then cut on the lines.
-        </p>
+    <Halves
+      className="pp-page"
+      side={
+        <>
+          <PageName
+            back={{ href: href.sheet(c.id), label: 'Back to the sheet' }}
+            title="Print-and-play cards"
+          >
+            <p>What {c.name || 'your character'} holds, to cut out and keep at the table.</p>
+          </PageName>
+          <section className="pp-groups" aria-label="Cards to print">
+            <h2>Cards to print</h2>
+            <div className="facets">
+              {GROUPS.map(([g, label]) =>
+                cards[g].length ? (
+                  <button
+                    key={g}
+                    type="button"
+                    className="facet"
+                    aria-pressed={on[g]}
+                    onClick={() => setOn({ ...on, [g]: !on[g] })}
+                  >
+                    {label} <small>{cards[g].length}</small>
+                  </button>
+                ) : null
+              )}
+            </div>
+          </section>
+          <div className="pp-print">
+            <button
+              type="button"
+              className="btn"
+              disabled={!shown.length}
+              onClick={() => window.print()}
+            >
+              Print {shown.length} {shown.length === 1 ? 'card' : 'cards'}
+            </button>
+            <p className="says">
+              Poker-card size (63 × 88 mm), nine to a page. Print at 100% scale, then cut on the
+              lines.
+            </p>
+          </div>
+        </>
+      }
+    >
+      <div className="light-in">
+        <div className="pp-sheet">
+          {shown.map(x => (
+            <Fragment key={x.key}>{x.card}</Fragment>
+          ))}
+        </div>
+        {!shown.length && <p className="says">Choose what to print.</p>}
       </div>
-      <div className="pp-sheet">
-        {shown.map(x => (
-          <Fitted key={x.key}>{x.node}</Fitted>
-        ))}
-      </div>
-    </div>
+    </Halves>
   )
 }
 
-/** One card in its cut box, drawn as large as still fits. */
-function Fitted({ children }: { children: ReactNode }) {
-  const box = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => {
-    const el = box.current
-    if (!el) return
-    let s = LARGEST
-    el.style.setProperty('--s', String(s))
-    while (s > SMALLEST && el.scrollHeight > el.clientHeight + 1) {
-      s = Math.round((s - 0.02) * 100) / 100
-      el.style.setProperty('--s', String(s))
-    }
-  })
-  return (
-    <div className="pp">
-      <div className="pp-card" ref={box}>
-        {children}
-        <p className="compat-mark">Daggerheart™ Compatible. Terms at Daggerheart.com.</p>
-      </div>
-    </div>
+const domainColor = (domain: string | undefined) =>
+  domain ? { color: `var(--domain-${domain})` } : {}
+
+/** Each feature with its rules. A tip is for whoever builds the character, not for the table. */
+function Rules({ list }: { list: { name: string; text: string }[] }) {
+  return list
+    .filter(f => f.name !== 'Tip')
+    .map(f => <Md key={f.name} text={`**${f.name}.** ${f.text}`} />)
+}
+
+/** Everything the character holds, by what it is printed with. */
+function cardsOf(c: Character): Cards {
+  const d = derive(c)
+  const { cls, subclass, multi, ancestries, community, transformation } = d
+  const carried = (c.carried ?? []).map(slug => inHand(c, slug))
+  return {
+    loadout: d.loadout.map(k => domainCard(k, 'card')),
+    vault: d.vault.map(k => domainCard(k, 'vault')),
+    class: [
+      ...(cls
+        ? [
+            {
+              key: 'class',
+              card: (
+                <PrintCard
+                  name={cls.name}
+                  sort={`Class, ${cls.domains.map(cap).join(' and ')}`}
+                  {...domainColor(cls.domains[0])}
+                  domains={cls.domains}
+                  page={cls.source.page}
+                >
+                  <Rules list={cls.classFeatures} />
+                </PrintCard>
+              )
+            },
+            {
+              key: 'hope',
+              card: (
+                <PrintCard
+                  name={cls.hopeFeature.name}
+                  sort={`${cls.name} Hope feature`}
+                  color="var(--gold)"
+                  page={cls.source.page}
+                >
+                  <Md text={cls.hopeFeature.text} />
+                </PrintCard>
+              )
+            }
+          ]
+        : []),
+      ...(subclass
+        ? d.subclassCards.map(sc => ({
+            key: `subclass:${sc.stage}`,
+            card: (
+              <PrintCard
+                name={subclass.name}
+                sort={
+                  subclass.spellcastTrait && sc.stage === 'Foundation'
+                    ? `Subclass foundation, Spellcast ${cap(subclass.spellcastTrait)}`
+                    : `Subclass ${sc.stage.toLowerCase()}`
+                }
+                {...domainColor(cls?.domains[0])}
+                page={subclass.source.page}
+              >
+                <Rules list={sc.features} />
+              </PrintCard>
+            )
+          }))
+        : []),
+      ...(multi
+        ? [
+            {
+              key: 'multi-class',
+              card: (
+                <PrintCard
+                  name={multi.cls.name}
+                  sort={`Multiclass, ${cap(multi.domain)}`}
+                  {...domainColor(multi.domain)}
+                  domains={[multi.domain]}
+                  page={multi.cls.source.page}
+                >
+                  <Rules list={multi.cls.classFeatures} />
+                </PrintCard>
+              )
+            },
+            {
+              key: 'multi-subclass',
+              card: (
+                <PrintCard
+                  name={multi.subclass.name}
+                  sort="Multiclass subclass foundation"
+                  {...domainColor(multi.domain)}
+                  page={multi.subclass.source.page}
+                >
+                  <Rules list={multi.subclass.foundation} />
+                </PrintCard>
+              )
+            }
+          ]
+        : [])
+    ],
+    heritage: [
+      ...(d.ancestryFeatures.length
+        ? [
+            {
+              key: 'ancestry',
+              card: (
+                <PrintCard
+                  name={ancestries.map(a => a.name).join(' / ')}
+                  sort={ancestries.length > 1 ? 'Mixed Ancestry' : 'Ancestry'}
+                  page={ancestries[0]?.page}
+                >
+                  <Rules list={d.ancestryFeatures} />
+                </PrintCard>
+              )
+            }
+          ]
+        : []),
+      ...(community
+        ? [
+            {
+              key: 'community',
+              card: (
+                <PrintCard name={community.name} sort="Community" page={community.source.page}>
+                  <Rules list={community.features} />
+                </PrintCard>
+              )
+            }
+          ]
+        : []),
+      ...(transformation
+        ? [
+            {
+              key: 'transformation',
+              card: (
+                <PrintCard
+                  name={transformation.name}
+                  sort="Transformation"
+                  page={transformation.source.page}
+                >
+                  <Rules list={transformation.features} />
+                </PrintCard>
+              )
+            }
+          ]
+        : [])
+    ],
+    gear: [
+      ...(d.primary ? [weaponCard('primary', 'primary', d.primary, d)] : []),
+      ...(d.secondary ? [weaponCard('secondary', 'secondary', d.secondary, d)] : []),
+      ...carried.flatMap(({ w, d: held }, i) =>
+        w ? [weaponCard(`carried-${i}`, 'carried', w, held)] : []
+      ),
+      ...(d.armor
+        ? [
+            {
+              key: 'armor',
+              card: (
+                <PrintCard
+                  name={d.armor.name}
+                  sort={`Tier ${d.armor.tier} armor`}
+                  figure={{ num: d.armor.baseScore, name: 'Armor Score' }}
+                  page={d.armor.source.page || undefined}
+                >
+                  <p>
+                    Base thresholds{' '}
+                    <b>
+                      {d.armor.thresholds.major} / {d.armor.thresholds.severe}
+                    </b>
+                    .
+                  </p>
+                  {d.armor.feature && <Rules list={[d.armor.feature]} />}
+                </PrintCard>
+              )
+            }
+          ]
+        : [])
+    ]
+  }
+}
+
+const domainCard = (k: DomainCard, deck: string) => ({
+  key: `${deck}:${k.slug}`,
+  card: (
+    <PrintCard
+      name={k.name}
+      sort={`Level ${k.level} ${cap(k.domain)} ${k.type}`}
+      {...domainColor(k.domain)}
+      domains={[k.domain]}
+      figure={{ num: k.recallCost, name: 'Recall' }}
+      page={k.source.page}
+    >
+      <Md text={k.text} />
+    </PrintCard>
   )
+})
+
+function weaponCard(key: string, slot: string, w: SheetWeapon, d: Derived) {
+  const { words } = attackOf(w, d)
+  return {
+    key,
+    card: (
+      <PrintCard
+        name={w.name}
+        sort={`Tier ${w.tier} ${slot} weapon`}
+        figure={{ num: w.damage, name: `${w.type} damage` }}
+        page={w.page}
+      >
+        <p>
+          {w.burden && `${cap(w.burden.toLowerCase())}. `}Attack with <b>{words}</b> at{' '}
+          <b>{w.range}</b> range.
+        </p>
+        {w.feature && <Rules list={[w.feature]} />}
+        {w.notes.map(n => (
+          <Md key={n.name} text={`**${n.name}** (from your secondary)**.** ${n.text}`} />
+        ))}
+      </PrintCard>
+    )
+  }
 }
