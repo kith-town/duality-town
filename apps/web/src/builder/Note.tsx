@@ -131,6 +131,8 @@ export function Note({
     }
     const byKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
+      // The press closes the note alone, not the window or the entry it was opened from.
+      e.preventDefault()
       if (note.current?.contains(document.activeElement)) {
         quiet.current = true
         from.current?.focus()

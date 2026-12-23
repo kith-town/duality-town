@@ -110,7 +110,7 @@ export function PageFrame({
   }, [viewing, from])
   useEffect(() => {
     if (!viewing) return
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && shut?.(null)
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && !e.defaultPrevented && shut?.(null)
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
   }, [viewing, shut])

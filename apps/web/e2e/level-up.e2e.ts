@@ -27,6 +27,17 @@ test('levels a Bard from 1 to 2 through the steps', async ({ page }) => {
   await page.getByRole('button', { name: 'Take' }).nth(2).click()
 
   await foot.getByRole('button', { name: /Domain card/ }).click()
+  // The card level looked at stays, through other steps and when a card is given back.
+  const level1 = page.getByRole('button', { name: 'Level 1', exact: true })
+  await level1.click()
+  await page
+    .getByRole('button', { name: /^Select/ })
+    .first()
+    .click()
+  await foot.getByRole('button', { name: /Review/ }).click()
+  await steps.getByRole('button', { name: /Domain card/ }).click()
+  await page.locator('.blk.on button').first().click()
+  await expect(level1).toHaveAttribute('aria-pressed', 'true')
   await page
     .getByRole('button', { name: /^Select/ })
     .first()

@@ -73,6 +73,19 @@ test('Back closes the entry being read', async ({ page }) => {
   await expect(page).toHaveURL(/\/build\/$/)
 })
 
+test('Escape closes a note, then the entry it was read in', async ({ page }) => {
+  await start(page)
+  await wizard(page).getByRole('button', { name: /^Bard/ }).first().click()
+  const select = wizard(page).getByRole('button', { name: 'Select Troubadour' })
+  await wizard(page).getByRole('button', { name: 'Make a Scene' }).click()
+  await expect(page.locator('.tell-note')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.tell-note')).toHaveCount(0)
+  await expect(select).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(select).toHaveCount(0)
+})
+
 test('a new character uses the empty one left before', async ({ page }) => {
   await start(page)
   await page.goto('/build/')

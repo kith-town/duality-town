@@ -31,6 +31,7 @@ export default function LevelUp({ c }: { c: Character }) {
   const draftKey = `duality.levelup.${c.id}.${c.levels.length}`
   const [draft, setDraft] = useState<Draft>(() => restoreDraft(draftKey))
   const [step, setStep] = useState<Step>(() => restoreStep(`${draftKey}.step`))
+  const [cardLevel, setCardLevel] = useState(() => find.card(draft.card)?.level ?? null)
   const row = useRef<HTMLElement>(null)
   const moved = useStep(row, step)
   // A reload or a look at the sheet keeps the half-made level; closing the tab drops it.
@@ -150,7 +151,9 @@ export default function LevelUp({ c }: { c: Character }) {
               </label>
             )}
             {shown === 'advancements' && <Advancements {...props} />}
-            {shown === 'card' && <DomainCardStep {...props} />}
+            {shown === 'card' && (
+              <DomainCardStep {...props} picked={cardLevel} setPicked={setCardLevel} />
+            )}
             {shown === 'review' && <LevelReview {...props} problems={problems} go={setStep} />}
           </div>
         </div>

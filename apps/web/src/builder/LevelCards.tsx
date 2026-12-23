@@ -2,7 +2,7 @@
  * The domain card a level brings, and the ones its advancements add: every card open to the
  * character at one level, in full, by domain. Under them, one they hold can be exchanged.
  */
-import { type ReactNode, useState } from 'react'
+import type { ReactNode } from 'react'
 import { Block, isLong } from './Block'
 import { levelOf, MAX_LEVEL } from './character'
 import { DOMAIN_CARDS, type DomainCard, find } from './data'
@@ -10,16 +10,24 @@ import { cardAllowed, cardPool, exchangeable, exchangePool, TIER_TOP } from './l
 import { type LevelProps, withAdvancement } from './levelUpSteps'
 import { cap, DomainIcon, Md } from './marks'
 
-export function DomainCardStep({ c, draft, setDraft }: LevelProps) {
-  const [picked, setPicked] = useState<number | null>(null)
+export function DomainCardStep({
+  c,
+  draft,
+  setDraft,
+  picked,
+  setPicked
+}: LevelProps & {
+  /** The card level looked at, kept by the page while the player goes between steps. */
+  picked: number | null
+  setPicked: (level: number) => void
+}) {
   // A level can hold two additional cards: one from each of two tier lists.
   const extras = draft.advancements.filter(a => a.kind === 'card')
   const chosen = [draft.card, ...extras.map(a => a.card)].filter(Boolean)
   const pool = new Set(cardPool(c, draft).map(k => k.slug))
   const open = DOMAIN_CARDS.filter(k => pool.has(k.slug) || chosen.includes(k.slug))
   const levels = [...new Set(open.map(k => k.level))].sort((a, b) => b - a)
-  const level =
-    [picked, find.card(draft.card)?.level].find(l => l && levels.includes(l)) ?? levels[0]
+  const level = picked && levels.includes(picked) ? picked : levels[0]
   const cards = open.filter(k => k.level === level)
 
   const press = (k: DomainCard) => {

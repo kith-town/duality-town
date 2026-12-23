@@ -983,6 +983,62 @@ st-campaign.camp-dash::part(main) {
   width: 3.4rem;
 }
 
+/* ---- A number that shows its working on hover or focus (marks.tsx) ---- */
+
+.calc {
+  position: relative;
+  cursor: help;
+}
+.calc:focus-visible {
+  outline-offset: 2px;
+}
+.calc > .calc-tip {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  translate: -50% 0;
+  z-index: 30;
+  display: none;
+  width: max-content;
+  max-width: 16rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 8px;
+  background: var(--shade);
+  color: var(--on-band);
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.45;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+  box-shadow: 0 8px 18px -8px rgb(36 26 51 / 0.7);
+}
+.calc.end .calc-tip {
+  left: auto;
+  right: 0;
+  translate: none;
+}
+.calc:hover > .calc-tip,
+.calc:focus > .calc-tip {
+  display: grid;
+}
+.calc > .calc-tip > b {
+  margin-top: 0.15rem;
+  padding-top: 0.15rem;
+  border-top: 1px solid rgb(255 255 255 / 0.3);
+  color: var(--gold);
+  font-family: var(--font-body);
+  font-size: inherit;
+}
+.calc > .calc-tip > span {
+  display: block;
+  font: inherit;
+  letter-spacing: 0;
+  color: inherit;
+}
+
 /* ---- Encounter builder ---- */
 .enc-cols {
   display: grid;
