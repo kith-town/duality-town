@@ -5,7 +5,7 @@
  * and an encounter have a link.
  */
 import { useSyncExternalStore } from 'react'
-import type { SheetPage } from '../builder/store'
+import { type SheetPage, sheetPage } from '../builder/store'
 import { routeParts, subscribeRoute } from '../lib/router'
 import type { LocalChange } from '../lib/sync'
 import { type Campaign, upgrade } from './campaign'
@@ -181,6 +181,7 @@ export type Route =
   | { view: 'encounter'; id: string; eid: string }
   | { view: 'run'; id: string; eid: string }
   | { view: 'homebrew'; id: string; slug: string; back: string | null }
+  /** A seat's sheet, with the Builder's own pages: `…/pc/<account>/story/`, `…/log/`, `…/party/`. */
   | { view: 'pc'; id: string; account: string; page: SheetPage }
   | { view: 'rules'; id: string }
   | { view: 'table'; table: string; tab: PlayerTab }
@@ -201,10 +202,6 @@ export type CampaignTab = (typeof CAMPAIGN_TABS)[number]
 /** The same tabs as a player has them. Notes is the GM's alone: nothing in it is shared. */
 export const PLAYER_TABS = ['overview', 'party', 'table'] as const
 export type PlayerTab = (typeof PLAYER_TABS)[number]
-
-/** A seat's sheet has the Builder's three pages: `…/pc/<account>/story/`, `…/log/`. */
-const sheetPage = (part: string | undefined): SheetPage =>
-  part === 'story' || part === 'log' ? part : 'sheet'
 
 export function parse(parts: string[]): Route {
   const [g, id, e, eid, run, back] = parts

@@ -4,16 +4,16 @@
  * page: the six traits, then small boxes in three columns by use, each as tall
  * as what it holds: Defense (Evasion and armor), Health and the conditions; the
  * weapons; Hope, the Experiences and Gold. Undo and Roll float at the
- * screen's corner. Then the sheet's three pages (Sheet,
- * Story, Log), which switch only what is under them.
+ * screen's corner. Then the sheet's pages (Sheet, Story, Log), which switch
+ * only what is under them. In a campaign there is one more, the Party: it is
+ * all a campaign adds, so the sheet is the same wherever it is opened.
  *
  * The Sheet page shows the rest at once, with no sub-tabs: bonuses and every
  * feature card; the loadout and the vault; weapons, armor and inventory.
  * Each column one stack, the weapons first where there is only one. Beside them
- * the campaign's rules, and on a seat's sheet in a campaign the Party: the one
- * thing it adds to the player's own. Story (projects, background,
- * connections, notes) and Log (level-ups, this session's rolls) are pages of
- * their own, each a real address. A card here is the same object as on its
+ * the campaign's rules. Story (projects, background, connections, notes), Log
+ * (level-ups, this session's rolls) and Party are pages of their own, each a
+ * real address. A card here is the same object as on its
  * reference page: same strip, same badges, same link.
  */
 
@@ -64,12 +64,15 @@ import { useMarks } from './useMarks'
 import { usePrinting } from './usePrinting'
 import { DamageAsk, DamageRail } from './Vitals'
 
-/** The sheet's pages, the same three on every Kith.town game site. */
+/** The sheet's pages, the same three on every Kith.town game site, in a campaign or not. */
 const SHEET_PAGES: readonly (readonly [SheetPage, string])[] = [
   ['sheet', 'Sheet'],
   ['story', 'Story'],
   ['log', 'Log']
 ]
+
+/** In a campaign, the Party after them: last, so it moves no other tab when the campaign answers. */
+const PARTY_PAGES: typeof SHEET_PAGES = [...SHEET_PAGES, ['party', 'Party']]
 
 /**
  * A mark. `say` names it ahead of what changed, in the Undo toast's line; `hands` are the
@@ -88,8 +91,6 @@ export type AtTable = {
   line: ReactNode
   /** Beside Print: the owner's way into the Builder. */
   actions?: ReactNode
-  /** Under the band on every page: who may change it, and the GM's suggestions. */
-  notice?: ReactNode
 }
 
 /**
@@ -105,7 +106,8 @@ export default function Sheet({
   at = p => (p === 'sheet' ? href.sheet(c.id) : href.sheetPage(c.id, p)),
   table = null,
   campaign,
-  notice = table?.notice
+  lead,
+  notice
 }: {
   c: Character
   readOnly?: boolean
@@ -119,11 +121,15 @@ export default function Sheet({
   table?: AtTable | null
   /** The campaign their own character plays in: its page and its Fear. */
   campaign?: { href: string; name: string; fear: number } | undefined
+  /** On someone else's sheet: who may change it, a strip on the band's top edge, over the name. */
+  lead?: ReactNode
   /** Under the band on every page: the GM's suggestions, on the player's own sheet. */
   notice?: ReactNode
 }) {
   const d = derive(c)
   const rules = hasRulesPanel(c)
+  /** The Party's own address keeps its tab while the campaign is still answering. */
+  const pages = party || page === 'party' ? PARTY_PAGES : SHEET_PAGES
   /** What the dice tray has been asked to roll. */
   const [ask, setAsk] = useState<RollAsk | null>(null)
   const [diceOpen, setDiceOpen] = useState(false)
@@ -182,6 +188,7 @@ export default function Sheet({
   const desk: Desk = { c, d, readOnly, party, play, quiet, roll: setAsk, deal, short, open }
   return (
     <Reading value={readOnly}>
+      {lead && <div className="sheet-lead">{lead}</div>}
       <KitSheet
         className={`sheet sheet-${page}${readOnly ? ' readonly' : ''}`}
         railLabel="At the table"
@@ -429,9 +436,9 @@ export default function Sheet({
           </div>
         </fieldset>
 
-        {/* Under the top, the same on every page: the sheet's three pages. */}
+        {/* Under the top, the same on every page: the sheet's pages. */}
         <nav slot="stats" className="sheet-tabs" aria-label="Sheet pages">
-          {SHEET_PAGES.map(([id, label]) => (
+          {pages.map(([id, label]) => (
             <a key={id} href={at(id)} aria-current={page === id ? 'page' : undefined}>
               {label}
             </a>
@@ -444,7 +451,7 @@ export default function Sheet({
             c={c}
             d={d}
             play={play}
-            pages={SHEET_PAGES}
+            pages={pages}
             page={page}
             at={at}
             edit={readOnly ? undefined : href.build(c.id)}
@@ -453,20 +460,17 @@ export default function Sheet({
 
         {/* The playing sheet is on paper from every page: off the Sheet page it prints only. */}
         <Columns desk={desk} paper={page !== 'sheet'} printing={!!printing} />
-        {/* At the table: the Party (a campaign's sheet only), then the campaign's rules. */}
-        {page === 'sheet' && ((table && party) || rules) && (
+        {/* At the table: the campaign's rules, where the character carries any. */}
+        {page === 'sheet' && rules && (
           <div slot="rail" className="sheet-rail">
-            {table && party && <PartyPane party={party} />}
-            {rules && (
-              <fieldset className="ro-lock" disabled={readOnly}>
-                <RulesPanel c={c} d={d} play={play} quiet={quiet} />
-              </fieldset>
-            )}
+            <fieldset className="ro-lock" disabled={readOnly}>
+              <RulesPanel c={c} d={d} play={play} quiet={quiet} />
+            </fieldset>
           </div>
         )}
-        {/* On the Sheet page the story is there for paper only, so a printed sheet keeps it. */}
+        {/* Off its own page the story is there for paper only, so a printed sheet keeps it. */}
         {page !== 'log' && (
-          <div className={`sheet-body sheet-story${page === 'sheet' ? ' print-only' : ''}`}>
+          <div className={`sheet-body sheet-story${page === 'story' ? '' : ' print-only'}`}>
             <StoryPane
               c={c}
               d={d}
@@ -480,6 +484,11 @@ export default function Sheet({
         {page === 'log' && (
           <div className="sheet-body sheet-page">
             <SheetLog c={c} log={readOnly ? [] : rolls.log} readOnly={readOnly} />
+          </div>
+        )}
+        {page === 'party' && (
+          <div className="sheet-body sheet-party">
+            <PartyPane party={party} />
           </div>
         )}
       </KitSheet>

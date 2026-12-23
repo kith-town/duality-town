@@ -157,13 +157,16 @@ export function deleteCharacter(id: string) {
 /**
  * ---- Routes, real paths under /build/ (`lib/router.ts`): /build/ (roster), /build/quick/,
  * /build/?class=<class> (starts one of that class), /build/?new (starts one),
- * /build/c/<id>/ (sheet; /story/ and /log/ are its other pages), /build/c/<id>/build/<step>/, /build/c/<id>/level/,
+ * /build/c/<id>/ (sheet; /story/, /log/ and /party/ are its other pages), /build/c/<id>/build/<step>/, /build/c/<id>/level/,
  * /build/c/<id>/cards/ (print-and-play cards), /build/s/<token>/ (an old shared-sheet link; its pages stay on the token).
  * A sheet's address is its link: anyone without the character opens it read-only. ----
  */
 
-/** A character sheet's pages, the same three on every Kith.town game site. */
-export type SheetPage = 'sheet' | 'story' | 'log'
+/**
+ * A character sheet's pages, the same on every Kith.town game site: three, and
+ * the Party while the character is in a campaign.
+ */
+export type SheetPage = 'sheet' | 'story' | 'log' | 'party'
 
 export type Route =
   | { view: 'roster' }
@@ -177,8 +180,9 @@ export type Route =
 
 export const BASE = '/build/'
 
-const sheetPage = (part: string | undefined): SheetPage =>
-  part === 'story' || part === 'log' ? part : 'sheet'
+/** The page an address's last part names, the Sheet for anything else. */
+export const sheetPage = (part: string | undefined): SheetPage =>
+  part === 'story' || part === 'log' || part === 'party' ? part : 'sheet'
 
 export function parse(parts: string[], search = ''): Route {
   const query = new URLSearchParams(parts.length ? '' : search)
@@ -216,7 +220,7 @@ export const href = {
   /** Starts a character of a class: where the class pages' button goes. */
   start: (slug: string | null) => `${BASE}?${slug ? `class=${slug}` : 'new'}`,
   sheet: (id: string) => `${BASE}c/${id}/`,
-  /** The sheet's Story or Log page. */
+  /** The sheet's Story, Log or Party page. */
   sheetPage: (id: string, page: Exclude<SheetPage, 'sheet'>) => `${BASE}c/${id}/${page}/`,
   level: (id: string) => `${BASE}c/${id}/level/`,
   cards: (id: string) => `${BASE}c/${id}/cards/`,

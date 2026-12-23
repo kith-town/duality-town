@@ -4193,12 +4193,21 @@ dialog.beast-pick {
   white-space: normal;
   overflow-wrap: anywhere;
 }
-/* ---- The party on the sheet (PartyPane.tsx, party.ts) ---- */
-.party-grid {
+/* ---- The sheet's Party page (PartyPane.tsx, party.ts) ---- */
+.party-pane {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+.party-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
   gap: 0.5rem;
   align-items: start;
+}
+.party-none {
+  margin: 0;
+  color: var(--ink-muted);
 }
 .party-gifts > .hand {
   padding: 0.5rem;
@@ -4548,7 +4557,7 @@ st-stat-row.traits {
   font-weight: 700;
 }
 
-/* The sheet's three pages, under the stat rows: tabs on the box that holds what
+/* The sheet's pages, under the stat rows: tabs on the box that holds what
    they switch, so the top stays put and only the box changes. */
 .sheet-tabs {
   display: flex;
@@ -5111,6 +5120,62 @@ st-stat-row.traits {
 }
 
 /* ---- The GM's suggestions on a player's sheet (campaigns/SeatSuggestions.tsx), under the band ---- */
+/* Whose sheet it is, on someone else's: one row on the band's top edge, over the name.
+   What it opens (a suggestion, one that waits) goes under the row, on the same strip. */
+.sheet-lead {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.35rem 0.7rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--plum-tint) 35%, transparent);
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--band);
+  color: var(--plum-tint);
+  font-size: 0.84rem;
+}
+.sheet-lead + .sheet::part(top) {
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+.lead-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+.lead-row p {
+  margin: 0;
+}
+.lead-row > :not(p) {
+  flex: none;
+}
+.lead-row a {
+  color: inherit;
+}
+.sheet-lead .suggestion,
+.sheet-lead .suggest-form {
+  color: var(--ink);
+}
+.sheet-lead > .suggest > .live-line {
+  color: inherit;
+}
+.sheet-lead .live-line:empty {
+  position: absolute;
+}
+/* An error keeps its red, on paper: on the band it is too dark to read. */
+.sheet-lead .live-error {
+  padding: 0.35rem 0.65rem;
+  border-radius: 6px;
+  background: var(--paper-raised);
+}
+.sheet-lead :focus-visible {
+  outline-color: var(--gold);
+}
+/* A phone keeps the row: who may change it, and the button. */
+@media (max-width: 46rem) {
+  .lead-more {
+    display: none;
+  }
+}
 .seat-notice {
   display: grid;
   gap: 0.5rem;

@@ -1,5 +1,5 @@
 /**
- * The party on a character's sheet, when the character is assigned to a
+ * The Party page of a character's sheet, when the character is assigned to a
  * campaign (`party.ts`): the other characters, read only, each linked to
  * their full sheet in the campaign, and the features they hold that reach
  * this character. Notes never come into it: the campaign's room has none.
@@ -12,7 +12,14 @@ import { signed } from './stats'
 
 const nameOf = (g: Gift) => g.ally.c.name || g.ally.player
 
-export function PartyPane({ party }: { party: Party }) {
+/** `party` is null at the page's address with no campaign, or one that has not answered yet. */
+export function PartyPane({ party }: { party: Party | null }) {
+  if (!party)
+    return (
+      <p className="party-none">
+        While this character is in a campaign, the others in it show here.
+      </p>
+    )
   const gifts = giftsFrom(party.allies)
   return (
     <section className="scol pane party-pane" id="pane-party" data-pane="party" aria-label="Party">
@@ -34,7 +41,7 @@ export function PartyPane({ party }: { party: Party }) {
           ))}
         </div>
       ) : (
-        <p className="hand-empty">Nobody else in this campaign has brought a character yet.</p>
+        <p className="party-none">Nobody else in this campaign has brought a character yet.</p>
       )}
       {gifts.length > 0 && (
         <div className="box party-gifts">
