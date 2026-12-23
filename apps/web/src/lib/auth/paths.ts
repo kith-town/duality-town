@@ -26,11 +26,6 @@ export const AUTH_PATHS = {
    */
   handOff: '/auth/hand-off/',
   /**
-   * The Discord Activity's sign-in (`kithtown/worker/auth` `activity`): `GET` the
-   * client id the Embedded App SDK starts with, `POST {code}` for the session.
-   */
-  activity: '/auth/activity/',
-  /**
    * This site's own sign-in page's email routes (`/sign-in/`), relayed to
    * Kith.town's accounts over the `KITH` binding (`kithtown/worker/auth`
    * `handOff.relay`): `sign-in/`, `sign-up/`, `forgot/` and `reset/` under it.

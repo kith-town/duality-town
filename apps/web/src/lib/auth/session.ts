@@ -5,7 +5,6 @@
  */
 
 import { kithSignOutHref } from 'kithtown/kith/core'
-import { inActivityFrame } from 'kithtown/worker/activity/browser'
 import type { SessionAnswer } from './paths'
 import { AUTH_PATHS, KITH, SIGN_IN_PAGES, SITE_HOST, signInFor } from './paths'
 
@@ -164,12 +163,10 @@ function holdPage(): () => void {
  * out is pressed, so the wait to hear whether Kith.town answers (going there
  * while it doesn't would strand the browser) is over by the time it is needed.
  * What it answers, called once signed out here, goes to Kith.town and back to
- * this page, or says `away`. Nothing to end on a local build, or in the Discord
- * Activity's frame.
+ * this page, or says `away`. Nothing to end on a local build.
  */
 export function leavingKith(): () => Promise<'done' | 'away'> {
-  const { hostname } = window.location
-  if (hostname !== SITE_HOST || inActivityFrame(hostname)) return async () => 'done'
+  if (window.location.hostname !== SITE_HOST) return async () => 'done'
   // Only whether it answers: another origin's answer can't be read, and need not be.
   const ask = () =>
     fetch(new URL('/healthz', kithSignOutHref(KITH.self, '/')), {
@@ -211,15 +208,11 @@ export function leavingKith(): () => Promise<'done' | 'away'> {
 
 /** Off to sign in (with Kith on duality.town), and back to the page the press was on. */
 export function signIn(): void {
-  // In the Discord Activity's frame Discord signs the player in, and a page
-  // loaded into the frame would end the Activity (`campaigns/activity/`).
-  if (inActivityFrame(window.location.hostname)) return
   window.location.assign(signInHref())
 }
 
 /**
- * Asks the Worker again who is signed in: after a sign-in that set the
- * session cookie without a page load (the Discord Activity's). False when the
+ * Asks the Worker again who is signed in. False when the
  * Worker did not say, so what this page believes is not confirmed.
  */
 export async function refreshSession(): Promise<boolean> {

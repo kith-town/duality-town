@@ -54,9 +54,6 @@
   },
   "overrides": {
     "css-select": "7.0.0",
-    "@discord/embedded-app-sdk": {
-      "zod": "4.6.6"
-    },
     "parse5": "8.1.1"
   }
 }

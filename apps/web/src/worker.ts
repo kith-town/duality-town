@@ -34,7 +34,6 @@ import { ERROR_REPORT_PATH, handleErrorReport } from 'kithtown/worker/errors'
 import type { FeedbackRefusal } from 'kithtown/worker/feedback'
 import { handleUsage, USAGE_PATH } from 'kithtown/worker/usage'
 import { pageForAddress } from './lib/router'
-import { serveRoot } from './server/activity'
 import { appPage } from './server/appPage'
 import { identityOf } from './server/auth/index'
 import { botStore } from './server/botStore'
@@ -217,8 +216,6 @@ export default {
     if (pathname === ERROR_REPORT_PATH)
       return handleErrorReport(request, { app: 'web', limiter: env.ERROR_REPORT_LIMIT })
     if (pathname === USAGE_PATH) return countView(request, env)
-    // The root runs here first for the Discord Activity's launch (`server/activity.ts`).
-    if (pathname === '/') return serveRoot(request, env.ASSETS)
     const id = socketTableId(pathname)
     if (id !== null) {
       const sql = d1Sql(env.SHARED)

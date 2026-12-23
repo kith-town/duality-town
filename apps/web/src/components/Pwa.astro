@@ -12,14 +12,8 @@
 <meta name="apple-mobile-web-app-title" content="Duality" />
 
 <script>
-  /* Production only, so `astro dev` never has a worker between it and the page.
-     Never in the Discord Activity's frame (`<id>.discordsays.com`): its launch
-     must reach the Worker every time, never a copy of a page kept offline. */
-  if (
-    import.meta.env.PROD &&
-    'serviceWorker' in navigator &&
-    !location.hostname.endsWith('.discordsays.com')
-  ) {
+  /* Production only, so `astro dev` never has a worker between it and the page. */
+  if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     const container = navigator.serviceWorker
     /* No controller: this page loaded without the worker, so the worker kept nothing of it. */
     const uncontrolled = !container.controller

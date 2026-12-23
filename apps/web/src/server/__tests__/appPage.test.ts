@@ -202,13 +202,4 @@ describe("a campaign's address", () => {
     w.as(null)
     expect((await w.open(`/campaigns/t/${TABLE}/pc/acct-rae/`))?.status).toBe(200)
   })
-
-  it("keeps a framed seat's address in Campaigns: the Discord Activity's frame", async () => {
-    const w = world()
-    w.as(null)
-    const out = await w.open(`/campaigns/t/${TABLE}/pc/acct-kit/`, 'GET', {
-      'sec-fetch-dest': 'iframe'
-    })
-    expect(out?.status).toBe(200)
-  })
 })
