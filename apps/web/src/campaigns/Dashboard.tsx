@@ -30,6 +30,7 @@ import { partyLevel, resolve } from './party'
 import { GmRolls } from './RollFeed'
 import { RulesList } from './RulesView'
 import { adopted } from './rulesets'
+import { CampaignSafety } from './Safety'
 import { CAMPAIGN_TABS, type CampaignTab, href, updateCampaign } from './store'
 
 /** Points spent and available, for an encounter in a list. */
@@ -49,6 +50,7 @@ export function encounterBudget(c: Campaign, e: Campaign['encounters'][number]) 
  * invite is the rail's until somebody has joined, then the Party tab's.
  * Overview, the campaign's home, opens on its Kith.town section
  * (`CampaignKith`), then what a session needs (rests, countdowns, encounters); Party the PCs; Table this game's own rules, NPCs and homebrew;
+ * Safety its lines and veils, codes of conduct and the X Card;
  * Notes the session log and notes. Kith.town keeps the schedule, so no tab
  * repeats it.
  */
@@ -256,6 +258,8 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
           </section>
         </div>
       )}
+
+      {tab === 'safety' && <CampaignSafety c={c} />}
 
       {tab === 'notes' && (
         <div className="camp-cols two">

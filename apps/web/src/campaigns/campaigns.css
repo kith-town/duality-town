@@ -493,13 +493,23 @@ st-campaign.camp-dash::part(main) {
     justify-content: center;
   }
 }
-/* The tabs stay on one line: on the narrowest phones the counts give way to the names. */
-@media (max-width: 27rem) {
+/* The tabs stay on one line: on phones the counts give way to the names. */
+@media (max-width: 33rem) {
   .camp-tab {
     padding-inline: 0.25rem;
   }
   .camp-tab small {
     display: none;
+  }
+}
+@media (max-width: 25rem) {
+  .camp-tabs {
+    gap: 0.15rem;
+    padding-inline: 0;
+  }
+  .camp-tab {
+    padding-inline: 0;
+    font-size: 0.75rem;
   }
 }
 /* What starting a session did, in the window's corner: nothing moves, and no press lands on it. */

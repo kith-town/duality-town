@@ -39,6 +39,11 @@ its own seats.
   the same way. The room keeps a copy, so every open screen shows the pause at once, and it still
   works for an unlinked table or with Kith away, when this site's bot posts it. Whoever pressed it,
   or the GM, resumes play, on any of them. Only the GM learns who pressed it.
+- **The Safety tab.** The kit's `<st-safety>` (`campaigns/Safety.tsx`), for the GM and every
+  player: what the X Card does, the campaign's lines and veils, its codes of conduct and, for a
+  player, a suggestion box. Kith keeps all of it and this site keeps nothing
+  (`/api/tables/<id>/kith/safety/`). Never log a change: nobody, the GM included, is told who
+  added a line. Codes of conduct are written on Kith.
 - **The channel.** When the GM reads or links a Kith table they run and Kith names its Discord
   channel (`ManagedTable.channel`), that channel is bound to the live table's campaign, the same
   `discord_channels` row `/duality bind` writes, so rolls there give the campaign Fear with no

@@ -13,6 +13,10 @@
  *     `off: true` and no link, the GM takes it off Kith.town for good (`kith_off`):
  *     nothing links it again. A new table gets its Kith.town side on its own
  *     (`setUpOnKith`), so the page itself links nothing by hand.
+ *   - `GET /api/tables/<id>/kith/safety/` → `{ safety }`: the lines and veils and codes of
+ *     conduct Kith.town keeps for it, or null while it isn't there. `POST` with a
+ *     `SafetyChange` (a line or veil added or taken off, a suggestion) makes it first.
+ *     Never logged: nobody is told who added a line.
  *   - `PUT /api/tables/<id>/kith/hide/` `{ hidden }` → the GM hides the table's
  *     Kith.town section from every page here (`kith_hidden`), or shows it again;
  *     the table stays run on Kith.town. Hidden, `GET` answers `{ table: null, hidden: true, stop }`,
@@ -43,8 +47,10 @@ import {
   KITH_INTENTS,
   type KithIntent,
   KithRefusal,
+  kithSafety,
   linkKithTable,
   readKithTable,
+  safetyChangeOf,
   siteGateway,
   syncKithSeat
 } from 'kithtown/kith/worker'
@@ -63,6 +69,7 @@ export const KITH_REFUSALS = {
   notFound: 'Kith.town has no such campaign you can see',
   notYours: 'Only someone who runs that campaign on Kith.town can link this one to it',
   notLinked: 'This campaign is not linked to Kith.town',
+  unmet: 'Kith.town doesn’t have you in this campaign yet: ask your GM for its invite',
   notNext: 'That is not the campaign’s next session on Kith.town',
   off: 'Its GM took this campaign off Kith.town for good',
   cantTakeOff:
@@ -70,6 +77,8 @@ export const KITH_REFUSALS = {
 } as const
 
 const CHARACTER_ID = /^[A-Za-z0-9_-]{1,64}$/
+/** The longest suggestion, with every character escaped. */
+const SAFETY_BODY = 16 * 1024
 const SESSION_ID = /^[A-Za-z0-9_-]{1,100}$/
 
 /** Why a table's page has no Kith.town side to show: the kit card's words for it (`waiting`). */
@@ -292,9 +301,12 @@ export async function setUpOnKith(
   }
 }
 
-async function body(request: Request): Promise<Record<string, unknown> | null> {
+async function body(
+  request: Request,
+  most: number = 4 * 1024
+): Promise<Record<string, unknown> | null> {
   const text = await request.text()
-  if (text.length > 4 * 1024) return null
+  if (text.length > most) return null
   try {
     const x = JSON.parse(text)
     return x !== null && typeof x === 'object' && !Array.isArray(x) ? x : null
@@ -472,6 +484,35 @@ export async function handleKith(
         stop: table !== null && (table.member || table.runs)
       })
     return json(await answer(sql, row, got, me))
+  }
+
+  if (sub === 'safety' && (method === 'GET' || method === 'POST')) {
+    const change = method === 'POST' ? safetyChangeOf(await body(request, SAFETY_BODY)) : null
+    if (method === 'POST' && change === null)
+      return json({ errorMessage: 'Write something first, and keep it short' }, 400)
+    if (row.kith_campaign_id === null && change === null) return json({ safety: null })
+    const ask = () => kithSafety(kith, me.discordId, row.kith_campaign_id, change)
+    try {
+      return json({ safety: await ask() })
+    } catch (error) {
+      // Seated here before a seat here was a seat there, as the table's own read mends (above).
+      // A 401 is somebody Kith.town has never met.
+      const unseated =
+        error instanceof KithRefusal &&
+        error.code === 'kith' &&
+        (error.status === 404 || error.status === 401)
+      if (rights.isGm || !unseated) return refused(error)
+      // Asked again whatever it says: the page's own table read may have just seated them.
+      await seatOnKith(kith, sql, me, row)
+    }
+    try {
+      return json({ safety: await ask() })
+    } catch (error) {
+      // Never Kith.town's "Sign in first" to somebody signed in here.
+      if (error instanceof KithRefusal && error.code === 'kith' && error.status === 401)
+        return json({ errorMessage: KITH_REFUSALS.unmet }, 404)
+      return refused(error)
+    }
   }
 
   if (sub === 'answer' && method === 'PUT') {
