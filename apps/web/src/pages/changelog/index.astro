@@ -2,6 +2,7 @@
 import { type CollectionName, errata } from 'daggerheart-reference'
 import { editionPairs, editions } from 'daggerheart-reference/editions'
 import { longDay } from 'kithtown'
+import Side from '../../components/Side.astro'
 import Base from '../../layouts/Base.astro'
 import { COLLECTION_ORDER, collectionTitle, diffUrl } from '../../lib/changelog'
 import { all, ref } from '../../lib/srd'
@@ -29,35 +30,40 @@ const ledger = sources
   })
 ---
 <Base title="Rules changes" description="Each SRD edition this site is built from, the official errata it folds in, and every entry the errata corrected.">
-  <header class="page-head">
-    <div class="title-row"><h1>Rules changes</h1></div>
-    <p class="lede">
-      What changed in the rules this site is built from. Each SRD edition below, the official errata it folds in,
+  <Side slot="side" title="Rules changes">
+    <p>
+      What changed in the rules this site is built from: each SRD edition, the official errata it folds in,
       and every entry those errata touched. Errata pages carry a mark that links back here.
     </p>
-  </header>
+    <p class="says">
+      Notes are ours: the errata documents correct the rulebooks and are not part of the SRD, so this site applies a
+      correction only once the SRD carries it, and says so where it does not.
+    </p>
+  </Side>
 
-  <section class="box reading">
-    <h2 class="box-label">SRD editions</h2>
-    <ul class="box-body rows">
+  <section>
+    <h2>SRD editions</h2>
+    <ul class="editions">
       {list.map(({ edition, current }) => {
         const from = pairs.get(edition.version)
         return (
-          <li id={`srd-${edition.version}`}>
-            <div class="row-head">
-              <strong>{edition.book}</strong>
-              <span class="date">{longDay(edition.date)}</span>
-              {current && <span class="tag">Current</span>}
+          <li class="blk" id={`srd-${edition.version}`}>
+            <div class="blk-head">
+              <h3>{edition.book}</h3>
+              <span class="from">{longDay(edition.date)}</span>
             </div>
             <p>
-              {from ? <a href={diffUrl(from, edition.version)}>What changed from SRD {from}</a> : 'The first edition this site serves.'}
-              {current && <>{' · '}<a href={`/api/v1/${edition.version}/index.json`}>Data</a></>}
-              {' · '}
-              <a href={edition.pdf.url} target="_blank" rel="noopener">Official PDF<span aria-hidden="true"> ↗</span></a>
+              {from
+                ? <>{current && 'The current edition. '}<a href={diffUrl(from, edition.version)}>What changed from SRD {from}</a></>
+                : current ? 'The current edition, and the first this site serves.' : 'The first edition this site serves.'}
             </p>
             {edition.errata.length > 0 && (
-              <p class="muted">Folds in: {edition.errata.map((e, i) => <>{i > 0 && '; '}{e.title}</>)}.</p>
+              <p>Folds in: {edition.errata.map((e, i) => <>{i > 0 && '; '}{e.title}</>)}.</p>
             )}
+            <p class="says">
+              <a href={edition.pdf.url} target="_blank" rel="noopener">Official PDF<span aria-hidden="true"> ↗</span></a>
+              {current && <>, <a href={`/api/v1/${edition.version}/index.json`}>data</a></>}
+            </p>
           </li>
         )
       })}
@@ -65,131 +71,75 @@ const ledger = sources
   </section>
 
   {ledger.map(({ source, count, pending, groups }) => (
-    <section class="box errata reading" id={source.id}>
-      <h2 class="box-label">{source.title}</h2>
-      <div class="box-body">
-        <p class="errata-head">
-          Corrects the {source.corrects}, {longDay(source.date)}.{' '}
-          {count} {count === 1 ? 'entry' : 'entries'} on this site{pending > 0 && <>, {pending} not yet in the SRD</>}.{' '}
-          <a href={source.url} target="_blank" rel="noopener">Official errata<span aria-hidden="true"> ↗</span></a>
-        </p>
-        {groups.map(({ collection, rows }) => (
-          <>
-            <h3>{collectionTitle(collection)}</h3>
-            <ul class="ledger">
-              {rows.map((e) => (
-                <li class:list={{ pending: e.status === 'not-in-srd' }}>
-                  <a href={ref(collection, e.slug)}>{nameOf(collection, e.slug)}</a>
-                  <span>{e.note}</span>
-                  {e.status === 'not-in-srd' && <span class="tag warn">Not in the SRD</span>}
-                </li>
-              ))}
-            </ul>
-          </>
-        ))}
-      </div>
+    <section class="wide" id={source.id}>
+      <h2>{source.title}</h2>
+      <p class="says">
+        Corrects the {source.corrects}, {longDay(source.date)}.{' '}
+        {count} {count === 1 ? 'entry' : 'entries'} on this site{pending > 0 && <>, {pending} not yet in the SRD</>}.{' '}
+        <a href={source.url} target="_blank" rel="noopener">Official errata<span aria-hidden="true"> ↗</span></a>
+      </p>
+      {groups.map(({ collection, rows }) => (
+        <>
+          <h3>{collectionTitle(collection)}</h3>
+          <ul class="ledger">
+            {rows.map((e) => (
+              <li>
+                <a href={ref(collection, e.slug)}>{nameOf(collection, e.slug)}</a>
+                <span>{e.note}{e.status === 'not-in-srd' && <strong> Not in the SRD.</strong>}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      ))}
     </section>
   ))}
-
-  <p class="muted foot">
-    Notes are ours: the errata documents correct the rulebooks and are not part of the SRD, so this site applies a
-    correction only once the SRD carries it, and says so where it does not.
-  </p>
 </Base>
 
 <style>
-  .lede {
-    max-width: 44rem;
-    margin: 0.4rem 0 0;
-    color: var(--ink-soft);
+  section > h2 {
+    margin: 0 0 0.6rem;
   }
-  .box {
-    margin-top: 1rem;
-  }
-  .box-label {
-    margin: 0;
-  }
-  ul.rows {
-    list-style: none;
-    padding: 0;
-  }
-  .rows li {
-    padding: 0.6rem 0.85rem;
-    border-top: 1px solid var(--rule);
-  }
-  .rows li:first-child {
-    border-top: 0;
-  }
-  .rows p {
-    margin: 0.2rem 0 0;
-    font-size: 0.9rem;
-  }
-  .row-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.6rem;
-  }
-  .date,
-  .muted {
-    color: var(--ink-muted);
-  }
-  .tag {
-    padding: 0.05rem 0.45rem;
-    border-radius: 4px;
-    background: var(--gold);
-    color: var(--plum);
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-  .tag.warn {
-    background: none;
-    border: 1px solid var(--domain-blade);
-    color: var(--domain-blade);
-  }
-  .errata .box-body {
-    padding: 0.6rem 0.85rem 0.85rem;
-  }
-  .errata-head {
-    margin: 0 0 0.4rem;
-    font-size: 0.9rem;
+  section + section {
+    margin-top: 2rem;
   }
   h3 {
-    margin: 0.9rem 0 0.2rem;
-    font-size: 0.8rem;
-    letter-spacing: 0.1em;
+    margin: 1.1rem 0 0.4rem;
+    font-size: 1.06rem;
+  }
+  .editions,
+  .ledger {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .editions {
+    display: grid;
+    gap: 0.75rem;
   }
   .ledger {
-    list-style: none;
-    padding: 0;
-    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.45;
   }
   .ledger li {
     display: grid;
-    grid-template-columns: minmax(9rem, 14rem) 1fr auto;
-    gap: 0.2rem 1rem;
-    align-items: baseline;
-    padding: 0.3rem 0;
-    border-top: 1px solid var(--rule);
-    font-size: 0.9rem;
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: 0.1rem 1rem;
+    padding: 0.42rem 0.6rem;
+    border-radius: 8px;
+  }
+  .ledger li:nth-child(odd) {
+    background: var(--row);
   }
   .ledger a {
-    font-weight: 600;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .ledger a:hover {
+    text-decoration: underline;
   }
   @media (max-width: 40rem) {
     .ledger li {
-      grid-template-columns: 1fr auto;
+      grid-template-columns: minmax(0, 1fr);
     }
-    .ledger li > span:not(.tag) {
-      grid-column: 1 / -1;
-      grid-row: 2;
-    }
-  }
-  .foot {
-    max-width: 44rem;
-    margin-top: 1rem;
-    font-size: 0.85rem;
   }
 </style>

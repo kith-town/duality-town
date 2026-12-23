@@ -197,16 +197,26 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   observability wiring, tests, build, a parse of the built `/sw.js`, and the Playwright specs (`apps/web/e2e`, run on
   the built Worker in CI, on a desktop and a phone). `bun run check`, pre-push (`--fast`) and CI
   run the one list.
-- **Themes:** light and dark share one set of tokens (`styles/global.css`); a colour that sits
-  under light text is `--band`, the text on it `--on-band`, a box's line `--frame`, a link
-  `--link`. `<html data-theme>` is set before the first paint (Base.astro): the device's
+- **Themes:** light and dark share one set of tokens (`styles/global.css`); a page's dark half is
+  `--dark`, its light half `--light`, a block on it `--block`, what comes next `--gold`, a link
+  `--link`; where the Builder and Campaigns still draw a band, `--band` with `--on-band` on it, and a
+  box's line, `--frame`. `<html data-theme>` is set before the first paint (Base.astro): the device's
   setting unless Light or Dark was picked with the header's theme toggle; print is always light.
   Touch sizes (40px) are `styles/touch.css`.
 
 ## Design
 
-Style E "Hero's Sheet" from the design spec (project files `design/design-spec.md`): tokens in
-`apps/web/src/styles/global.css`, the split-d12 mark as `public/logo.svg` (header, footer, link previews), the app icon (the same
+**Two halves**, after the site's mark. A page's dark half says what the page is of and holds what you
+set or mark there, and stays in view; the light half holds what you read or do. A block is a tint of
+what it belongs to: no box, line or label in capitals round it. Small print goes in a hover note.
+`styles/halves.css` is the frame and its parts (numbers over their names, the threshold rail, the
+seal on the seam, tabs, blocks, the contents list), for the character sheet and every page alike.
+An Astro page fills it through Base.astro's slots: `side` (open it with `Side.astro`), `seal`, and
+the default one for the light half. The reference's own pages add `styles/reference.css`; what an
+entry is, in a line and in numbers, is `lib/entry.ts`, for its page, its cards and the comparison.
+
+Tokens and type are style E "Hero's Sheet" from the design spec (project files
+`design/design-spec.md`), in `apps/web/src/styles/global.css`: the split-d12 mark as `public/logo.svg` (header, footer, link previews), the app icon (the same
 die in Kith.town's sign frame) as `public/favicon.svg`, League Spartan as the
 stand-in for Eveleth Clean, Montserrat and Merriweather from `@fontsource`. Domain icons are CSS
 masks (`.domain-icon`) recoloured with the `--domain-*` tokens.

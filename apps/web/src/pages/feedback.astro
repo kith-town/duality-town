@@ -5,34 +5,38 @@ import { FEEDBACK_MAX, FEEDBACK_MIN } from 'discord-bot/feedback'
  * `POST /api/feedback/` (src/server/feedback.ts), then becomes a public GitHub
  * issue with no name on it. `/duality feedback` does the same from Discord.
  */
+import Side from '../components/Side.astro'
 import Base from '../layouts/Base.astro'
 ---
 <Base title="Suggest or report" description="Send an idea or report a problem with Duality.town.">
-  <div class="feedback">
-    <h1>Suggest or report</h1>
+  <Side slot="side" title="Suggest or report">
     <p>
       An idea for the site, or something that broke? Tell us here, or with{' '}
-      <code>/duality feedback</code> in Discord. Each note becomes a public issue on the{' '}
+      <code>/duality feedback</code> in Discord.
+    </p>
+    <p class="says">
+      Each note becomes a public issue on the{' '}
       <a href="https://github.com/kith-town/duality-town/issues">site’s GitHub</a>, with no name on it.
     </p>
-    <p data-signed-out hidden>
-      You need to be signed in to send this. Your note is kept while you{' '}
-      <a href="/sign-in/" data-sign-in>sign in</a>.
-    </p>
-    <form class="site-form" data-feedback>
-      <fieldset>
-        <legend>What is it?</legend>
-        <label><input type="radio" name="kind" value="suggestion" checked /> An idea</label>
-        <label><input type="radio" name="kind" value="report" /> Something broken</label>
-      </fieldset>
-      <label class="note">
-        Your note
-        <textarea name="text" rows="6" required minlength={FEEDBACK_MIN} maxlength={FEEDBACK_MAX}></textarea>
-      </label>
-      <p><st-button native><button class="btn" type="submit">Send</button></st-button></p>
-      <p class="answer" role="status" data-answer></p>
-    </form>
-  </div>
+  </Side>
+
+  <p data-signed-out hidden>
+    You need to be signed in to send this. Your note is kept while you{' '}
+    <a href="/sign-in/" data-sign-in>sign in</a>.
+  </p>
+  <form class="site-form" data-feedback>
+    <fieldset>
+      <legend>What is it?</legend>
+      <label><input type="radio" name="kind" value="suggestion" checked /> An idea</label>
+      <label><input type="radio" name="kind" value="report" /> Something broken</label>
+    </fieldset>
+    <label class="note">
+      Your note
+      <textarea name="text" rows="6" required minlength={FEEDBACK_MIN} maxlength={FEEDBACK_MAX}></textarea>
+    </label>
+    <p><st-button native><button class="btn" type="submit">Send</button></st-button></p>
+    <p class="answer" role="status" data-answer></p>
+  </form>
 </Base>
 
 <script>
@@ -117,22 +121,19 @@ import Base from '../layouts/Base.astro'
 </script>
 
 <style>
-  .feedback {
-    max-width: 38rem;
-  }
   fieldset {
-    border: 0;
-    padding: 0;
     display: flex;
-    gap: 1rem;
     flex-wrap: wrap;
+    gap: 0.4rem 1.2rem;
+    padding: 0;
+    border: 0;
   }
   legend {
     margin-bottom: 0.4rem;
+    padding: 0;
+    font-weight: 600;
   }
   .note {
-    display: grid;
-    gap: 0.4rem;
-    margin-top: 1rem;
+    margin-block: 1.1rem 0.9rem;
   }
 </style>

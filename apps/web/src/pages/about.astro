@@ -11,6 +11,7 @@
  * endorsement (§2.3, §6.4).
  */
 import { loadAbout } from 'kithtown'
+import Side from '../components/Side.astro'
 import Base from '../layouts/Base.astro'
 import { OFFICIAL_PAGES } from '../lib/official'
 
@@ -23,159 +24,108 @@ const about = await loadAbout()
   title="About"
   description="About Duality.town, an unofficial, Daggerheart™ Compatible rules reference built on the SRD 2.0, and who made it."
 >
-  <header class="page-head">
-    <div class="title-row">
-      <h1>About Duality.town</h1>
-      <span class="count">Daggerheart™ Compatible</span>
-    </div>
-  </header>
+  <Fragment slot="side">
+    <Side title="About Duality.town" kind="Daggerheart™ Compatible" />
+    <section class="support">
+      <h2>Support the project</h2>
+      <a class="btn" href={KOFI} target="_blank" rel="noopener">Support me on Ko-fi</a>
+    </section>
+    <section class="small-print">
+      <h2>License and attribution</h2>
+      <p>
+        This product includes materials from the Daggerheart System Reference Document 2.0, © Critical
+        Role, LLC. under the terms of the Darrington Press Community Gaming (DPCGL) License. More
+        information can be found at <a href="https://www.daggerheart.com">https://www.daggerheart.com</a>.
+        There are no previous modifications by others.
+      </p>
+      <p>
+        More on the <a href="/license/">License</a> page. For the table, print the official{' '}
+        <a href="/downloads/">free downloads</a>.
+      </p>
+    </section>
+  </Fragment>
 
-  <div class="about reading">
-    <section class="box">
-      <h2 class="box-label">What is this?</h2>
-      <div class="box-body intro">
-        <p>
-          Duality.town is an unofficial, community-built, Daggerheart™ Compatible System Reference
-          Document site. It provides a searchable, browsable reference for the Public Game Content in the
-          Daggerheart System Reference Document 2.0, the open rules of the fantasy tabletop RPG published by{' '}
-          <a href="https://darringtonpress.com" target="_blank" rel="noopener"><b>Darrington Press</b></a>.
-        </p>
-        <p>
-          Its app is the character builder and game manager: make characters in{' '}
-          <a href="/build/"><b>Build</b></a>, then run them at the table in your{' '}
-          <a href="/campaigns/"><b>Campaigns</b></a>, with encounters and sheets you can share. Reading needs
-          no account. Sign in, and everything you make saves to your account. The{' '}
-          <a href="/bot/"><b>Discord bot</b></a> brings the dice and the SRD into your server.
-        </p>
-        <p>
-          I am not the owner or publisher of this content. Daggerheart and all associated names, marks,
-          characters, and artwork are the property of Critical Role, LLC. Game text and mechanics are used
-          under the{' '}
-          <a href={OFFICIAL_PAGES.license} target="_blank" rel="noopener"><b>Darrington Press Community Gaming License</b></a>.
-          No official artwork, logos or trade dress appear here. This is an unofficial fan project, and is
-          not affiliated with, sponsored by, or endorsed by Darrington Press or Critical Role.
-        </p>
-      </div>
+  <div class="columns">
+    <section>
+      <h2>What is this?</h2>
+      <p>
+        Duality.town is an unofficial, community-built, Daggerheart™ Compatible System Reference
+        Document site. It provides a searchable, browsable reference for the Public Game Content in the
+        Daggerheart System Reference Document 2.0, the open rules of the fantasy tabletop RPG published by{' '}
+        <a href="https://darringtonpress.com" target="_blank" rel="noopener"><b>Darrington Press</b></a>.
+      </p>
+      <p>
+        Its app is the character builder and game manager: make characters in{' '}
+        <a href="/build/"><b>Build</b></a>, then run them at the table in your{' '}
+        <a href="/campaigns/"><b>Campaigns</b></a>, with encounters and sheets you can share. Reading needs
+        no account. Sign in, and everything you make saves to your account. The{' '}
+        <a href="/bot/"><b>Discord bot</b></a> brings the dice and the SRD into your server.
+      </p>
+      <p>
+        I am not the owner or publisher of this content. Daggerheart and all associated names, marks,
+        characters, and artwork are the property of Critical Role, LLC. Game text and mechanics are used
+        under the{' '}
+        <a href={OFFICIAL_PAGES.license} target="_blank" rel="noopener"><b>Darrington Press Community Gaming License</b></a>.
+        No official artwork, logos or trade dress appear here. This is an unofficial fan project, and is
+        not affiliated with, sponsored by, or endorsed by Darrington Press or Critical Role.
+      </p>
     </section>
 
-    <div class="colophon">
-      <div class="stack">
-        <section class="box">
-          <h2 class="box-label">{about.heading}</h2>
-          <div class="box-body">
-            {about.paragraphs.map(runs => (
-              <p>
-                {runs.map(run =>
-                  run.kind === 'link' ? (
-                    <a href={run.href} target="_blank" rel="noopener">
-                      {run.text}
-                    </a>
-                  ) : (
-                    run.text
-                  )
-                )}
-              </p>
-            ))}
-          </div>
-        </section>
+    <section>
+      <h2>{about.heading}</h2>
+      {about.paragraphs.map(runs => (
+        <p>
+          {runs.map(run =>
+            run.kind === 'link' ? (
+              <a href={run.href} target="_blank" rel="noopener">
+                {run.text}
+              </a>
+            ) : (
+              run.text
+            )
+          )}
+        </p>
+      ))}
+    </section>
 
-        <section class="box support">
-          <h2 class="box-label">Support the project</h2>
-          <div class="box-body">
-            <a class="btn" href={KOFI} target="_blank" rel="noopener">Support me on Ko-fi</a>
-          </div>
-        </section>
-
-        <section class="box">
-          <h2 class="box-label">License and attribution</h2>
-          <div class="box-body">
-            <p>
-              This product includes materials from the Daggerheart System Reference Document 2.0, © Critical
-              Role, LLC. under the terms of the Darrington Press Community Gaming (DPCGL) License. More
-              information can be found at <a href="https://www.daggerheart.com">https://www.daggerheart.com</a>.
-              There are no previous modifications by others.
-            </p>
-            <p>
-              More on the <a href="/license/">License</a> page. For the table, print the official{' '}
-              <a href="/downloads/">free downloads</a>.
-            </p>
-          </div>
-        </section>
-      </div>
-
-      <section class="box">
-        <h2 class="box-label">LLM statement</h2>
-        <div class="box-body">
-          <p>
-            In the development of this project, I have made use of LLM coding tools, chiefly Claude, to aid
-            in the production of code, features, design, documentation, deployments, and bug fixes. All LLM
-            changes were directed, reviewed, and deployed by me, in addition to any actions taken by the
-            LLMs. Bugs and errors are my responsibility, and the blame for them falls on me.
-          </p>
-          <p>
-            All game content is sourced from the Daggerheart System Reference Document 2.0 by Darrington
-            Press, and no LLMs have been used in the production of game rules or content on this site. No
-            LLMs are in use or being called while using this site. No LLMs are used in my playing of this
-            game, nor should they be.
-          </p>
-          <p>
-            I support open-weight models. I am against consolidated ownership of LLM infrastructure, and
-            against the obtrusive, environmentally unsound data centers built to serve it.
-          </p>
-          <p>Software, like games, will eternally be a human endeavor.</p>
-        </div>
-      </section>
-    </div>
+    <section>
+      <h2>LLM statement</h2>
+      <p>
+        In the development of this project, I have made use of LLM coding tools, chiefly Claude, to aid
+        in the production of code, features, design, documentation, deployments, and bug fixes. All LLM
+        changes were directed, reviewed, and deployed by me, in addition to any actions taken by the
+        LLMs. Bugs and errors are my responsibility, and the blame for them falls on me.
+      </p>
+      <p>
+        All game content is sourced from the Daggerheart System Reference Document 2.0 by Darrington
+        Press, and no LLMs have been used in the production of game rules or content on this site. No
+        LLMs are in use or being called while using this site. No LLMs are used in my playing of this
+        game, nor should they be.
+      </p>
+      <p>
+        I support open-weight models. I am against consolidated ownership of LLM infrastructure, and
+        against the obtrusive, environmentally unsound data centers built to serve it.
+      </p>
+      <p>Software, like games, will eternally be a human endeavor.</p>
+    </section>
   </div>
 </Base>
 
 <style>
-  /* As wide as the header and the footer: the intro on top, the colophon below. */
-  .about {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-  .about .box-label {
-    margin: 0;
-  }
-  /* Two columns from tablet up, as SU's colophon: bio, support and licence | LLM statement. */
-  .colophon {
+  .support,
+  .small-print {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-    gap: 1rem;
-    align-items: start;
+    gap: 0.5rem;
   }
-  .stack {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
+  .support h2,
+  .small-print h2 {
+    font-size: 1.16rem;
   }
-  .about .box + .box {
-    margin-top: 0;
+  .support .btn {
+    justify-self: start;
   }
-  .box-body {
-    padding-block: 0.85rem;
-    font-size: 1rem;
-    line-height: 1.6;
-  }
-  /* The full width would run past an easy line to read: two columns instead. */
-  @media (min-width: 60rem) {
-    .intro {
-      columns: 2;
-      column-gap: 2.5rem;
-    }
-    .intro p {
-      break-inside: avoid;
-    }
-  }
-  .box-body p {
-    margin: 0 0 0.75rem;
-  }
-  .box-body p:last-child {
-    margin-bottom: 0;
-  }
-  .support .box-body {
-    padding-block: 0.75rem;
+  .small-print p {
+    color: var(--ink-muted);
+    font-size: 0.84rem;
   }
 </style>

@@ -1,8 +1,5 @@
 ---
-/** /sign-up/: this site's own page for a Kith.town account (`components/KithSignIn.astro`). */
+/** /sign-up/: this site's own page for a Kith.town account. */
 import KithSignIn from '../components/KithSignIn.astro'
-import Base from '../layouts/Base.astro'
 ---
-<Base title="Create account" description="Your Kith.town account, for Duality.town and every Kith.town site." noindex>
-  <KithSignIn view="sign-up" />
-</Base>
+<KithSignIn view="sign-up" title="Create account" />

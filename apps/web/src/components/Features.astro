@@ -1,22 +1,43 @@
 ---
 import type { Feature } from 'daggerheart-reference'
+import { cap } from '../lib/collections'
 import Md from './Md.astro'
 
 interface Props {
   features: Feature[]
+  /** Each in a block of its own, two across: on the entry's own page. Without it, one after another in a card. */
+  blocks?: boolean
+  /** The heading each block's name is: under a part's own `h2` it is an `h3`. */
+  as?: 'h2' | 'h3'
 }
-const { features } = Astro.props
+const { features, blocks = false, as: Name = 'h3' } = Astro.props
 ---
-<div class="features">
-  {features.map((f) => (
-    <div class="feature">
-      {f.name && (
-        <p class="feature-name">
-          {f.name}
-          {f.kind && <span class={`tag tag-${f.kind}`}>{f.kind}</span>}
-        </p>
-      )}
-      <Md text={f.text} />
-    </div>
-  ))}
-</div>
+{blocks ? (
+  <div class="blocks masonry">
+    {features.map((f) => (
+      <article class="blk feature">
+        {f.name && (
+          <header class="blk-head">
+            <Name>{f.name}</Name>
+            {f.kind && <span class="from">{cap(f.kind)}</span>}
+          </header>
+        )}
+        <Md text={f.text} />
+      </article>
+    ))}
+  </div>
+) : (
+  <div class="features">
+    {features.map((f) => (
+      <div class="feature">
+        {f.name && (
+          <p class="feature-name">
+            {f.name}
+            {f.kind && <span class="from">{cap(f.kind)}</span>}
+          </p>
+        )}
+        <Md text={f.text} />
+      </div>
+    ))}
+  </div>
+)}

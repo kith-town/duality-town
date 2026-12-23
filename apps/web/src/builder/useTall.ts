@@ -1,15 +1,10 @@
 import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { keepTall } from '../lib/tall'
 
-/** Writes an element's height on it as `--tall`: one taller than the window then sticks by its foot, not its head. */
+/** Keeps an element's height on it as `--tall` (lib/tall.ts). */
 export function useTall<T extends HTMLElement>(): RefObject<T | null> {
   const ref = useRef<T>(null)
-  useLayoutEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const watch = new ResizeObserver(() => el.style.setProperty('--tall', `${el.offsetHeight}px`))
-    watch.observe(el)
-    return () => watch.disconnect()
-  }, [])
+  useLayoutEffect(() => (ref.current ? keepTall(ref.current) : undefined), [])
   return ref
 }
 

@@ -1,6 +1,6 @@
 /**
- * Rules pages: a link beside every section heading, and the contents rail that
- * marks the section being read. Enhancement only: without it the headings keep
+ * Rules pages: a link beside every section heading, and the contents, which
+ * mark the section being read. Enhancement only: without it the headings keep
  * their ids and the contents still link to them.
  */
 
@@ -57,12 +57,12 @@ function trackContents(toc: HTMLElement) {
     current?.removeAttribute('aria-current')
     next?.setAttribute('aria-current', 'location')
     current = next
-    // A long list scrolls in its rail: keep the marked entry in sight, without moving the page.
-    const list = next?.closest('ul')
-    if (next && list && list.scrollHeight > list.clientHeight) {
-      const top = next.offsetTop - list.offsetTop
-      if (top < list.scrollTop || top + next.offsetHeight > list.scrollTop + list.clientHeight) {
-        list.scrollTop = top - list.clientHeight / 2
+    // A long list scrolls in its half: keep the marked entry in sight, without moving the page.
+    if (next && toc.scrollHeight > toc.clientHeight) {
+      const at = next.getBoundingClientRect()
+      const box = toc.getBoundingClientRect()
+      if (at.top < box.top || at.bottom > box.bottom) {
+        toc.scrollTop += at.top - box.top - box.height / 2
       }
     }
   }
@@ -83,6 +83,19 @@ function trackContents(toc: HTMLElement) {
   update()
 }
 
+/** Wide, the contents stay open beside the text; narrow, they start folded above it. */
+export function foldContents(toc: HTMLDetailsElement) {
+  const wide = matchMedia('(min-width: 60.01rem)')
+  const fit = () => {
+    toc.open = wide.matches
+  }
+  fit()
+  wide.addEventListener('change', fit)
+  toc.querySelector('summary')?.addEventListener('click', e => {
+    if (wide.matches) e.preventDefault()
+  })
+}
+
 export function startSections() {
   const body = document.querySelector<HTMLElement>('.rules-body')
   if (!body) return
@@ -95,15 +108,6 @@ export function startSections() {
   addPermalinks(body, status)
   const toc = document.querySelector<HTMLDetailsElement>('.toc-box')
   if (!toc) return
-  // Wide, the contents are a rail that stays open; narrow, they start folded above the text.
-  const wide = matchMedia('(min-width: 60.01rem)')
-  const fit = () => {
-    toc.open = wide.matches
-  }
-  fit()
-  wide.addEventListener('change', fit)
-  toc.querySelector('summary')?.addEventListener('click', e => {
-    if (wide.matches) e.preventDefault()
-  })
+  foldContents(toc)
   trackContents(toc)
 }

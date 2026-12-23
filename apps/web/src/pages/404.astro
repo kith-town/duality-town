@@ -1,29 +1,32 @@
 ---
-import Plate from '../components/Plate.astro'
+import Mark from '../components/Mark.astro'
+import Side from '../components/Side.astro'
 import Base from '../layouts/Base.astro'
 import { ref } from '../lib/srd'
 ---
 <Base title="Page not found" description="There is no page at this address." noindex>
-  <Plate title="Page not found">
+  <Side slot="side" title="Page not found">
     <p>
       There is no page at this address. It may have been mistyped, or the link that brought you here
       may be out of date.
     </p>
-    <div class="did-you-mean" hidden>
-      <p>Did you mean:</p>
-      <ul></ul>
-    </div>
-    <p>
-      To find a rule, class, card or adversary by name, use Search in the header. Or
-      start from one of these:
-    </p>
-    <ul>
-      <li><a href="/">Reference</a>: every collection in the SRD</li>
-      <li><a href={ref('rules')}>Rules</a></li>
-      <li><a href="/build/">Build</a></li>
-      <li><a href="/campaigns/">Campaigns</a></li>
-    </ul>
-  </Plate>
+  </Side>
+  <div slot="seal" class="seal"><Mark size={66} /></div>
+
+  <div class="blk did-you-mean" hidden>
+    <h2>Did you mean</h2>
+    <ul></ul>
+  </div>
+  <p>
+    To find a rule, class, card or adversary by name, use Search in the header. Or
+    start from one of these:
+  </p>
+  <ul class="places">
+    <li><a href="/">Reference</a> <small>Every collection in the SRD</small></li>
+    <li><a href={ref('rules')}>Rules</a></li>
+    <li><a href="/build/">Build</a></li>
+    <li><a href="/campaigns/">Campaigns</a></li>
+  </ul>
 </Base>
 
 <script>
@@ -88,25 +91,11 @@ import { ref } from '../lib/srd'
 </script>
 
 <style>
-  ul {
-    margin-block: 0.5rem;
-    padding-left: 1.1rem;
-  }
-  li {
-    margin-block: 0.25rem;
-  }
   .did-you-mean {
-    margin-block: 1rem;
-    padding: 0.6rem 0.9rem;
-    border: 1px solid var(--rule);
-    border-radius: 6px;
-    background: var(--paper-sunk);
-  }
-  .did-you-mean p {
-    margin: 0 0 0.25rem;
-    font-weight: 700;
+    max-width: var(--measure);
+    margin-bottom: 1.2rem;
   }
   .did-you-mean ul {
-    margin: 0;
+    padding-left: 1.1rem;
   }
 </style>

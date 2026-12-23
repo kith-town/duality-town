@@ -13,23 +13,20 @@ interface Props {
 const { card, link = true, pick = false } = Astro.props
 const domain = card.domain.charAt(0).toUpperCase() + card.domain.slice(1)
 /*
- * Laid out like a printed domain card: portrait, level banner top left, recall
- * cost top right, a domain-coloured panel where the art would be, then name,
- * type and text. The panel uses only our own domain icon: the DPCGL (§1.5)
- * bars the official card art and trade dress.
+ * As a character sheet draws it: a block in its domain's tint, with our own domain icon, its name,
+ * and its level, type and recall cost in words. The DPCGL (§1.5) bars the official card's art and
+ * trade dress, so it takes nothing from the printed one.
  */
 ---
-<article class="dcard" style={`--domain:var(--domain-${card.domain})`}>
-  <div class="dcard-art" aria-hidden="true">
-    <span class="dcard-glyph domain-icon" style={`--icon:url(/domains/${card.domain}.png)`}></span>
-  </div>
-  <span class="dcard-level" title="Level"><small>Lvl</small>{card.level}</span>
-  <span class="dcard-recall" title="Recall Cost">{card.recallCost}<svg class="bolt" viewBox="0 0 10 14" aria-hidden="true"><path d="M6 0 0 8h4l-1 6 7-8.5H6L7 0z" fill="currentColor"/></svg></span>
-  <div class="dcard-title">
-    <h3>{link ? <a href={ref('domain-cards', card.slug)}>{card.name}</a> : card.name}</h3>
-    <p class="dcard-type">{domain} {card.type}</p>
-    {pick && <Pick slug={card.slug} name={card.name} />}
-  </div>
+<article class="dcard blk" data-tint style={`--t:var(--domain-${card.domain});--domain:var(--domain-${card.domain})`}>
+  <header class="dcard-title">
+    <h3>
+      <span class="domain-icon" style={`--icon:url(/domains/${card.domain}.png)`} aria-hidden="true"></span>
+      {link ? <a href={ref('domain-cards', card.slug)}>{card.name}</a> : card.name}
+    </h3>
+    <p class="dcard-type">Level {card.level} {domain} {card.type}, recall {card.recallCost}</p>
+  </header>
+  {pick && <Pick slug={card.slug} name={card.name} />}
   <div class="dcard-text"><Md text={card.text} /></div>
   <p class="compat-mark">Daggerheart™ Compatible. Terms at Daggerheart.com.</p>
 </article>

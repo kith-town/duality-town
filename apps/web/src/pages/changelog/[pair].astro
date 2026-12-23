@@ -3,6 +3,7 @@ import type { CollectionName } from 'daggerheart-reference'
 import { diffEditions, wordDiff } from 'daggerheart-reference/diff'
 import { type EditionData, editionPairs } from 'daggerheart-reference/editions'
 import { longDay } from 'kithtown'
+import Side from '../../components/Side.astro'
 import Base from '../../layouts/Base.astro'
 import {
   CHANGELOG,
@@ -28,93 +29,85 @@ const total = (k: 'added' | 'removed' | 'changed') => diff.reduce((n, d) => n + 
 // Pages of the newer edition: the current edition is served unversioned too, so link the versioned page.
 const link = (c: CollectionName, slug: string) => ref(c, slug, after.edition.version)
 const v = { from: before.edition.version, to: after.edition.version }
+/** How many entries of a collection differ. */
+const size = (d: (typeof diff)[number]) => d.changed.length + d.added.length + d.removed.length
 ---
 <Base title={`SRD ${v.from} to ${v.to}`} description={`Every entry that changed between SRD ${v.from} and SRD ${v.to}, field by field.`}>
-  <header class="page-head">
-    <nav class="crumbs"><a href={CHANGELOG}>Rules changes</a></nav>
-    <div class="title-row">
-      <h1>SRD {v.from} to {v.to}</h1>
-      <span class="count">{longDay(before.edition.date)} → {longDay(after.edition.date)}</span>
-    </div>
-    <p class="lede">
+  <Side
+    slot="side"
+    back={{ href: CHANGELOG, label: 'Rules changes' }}
+    title={`SRD ${v.from} to ${v.to}`}
+    kind={`${longDay(before.edition.date)} to ${longDay(after.edition.date)}`}
+  >
+    <p>
       {total('changed')} changed, {total('added')} new and {total('removed')} removed, compared entry by entry. Page
       numbers are left out: they move whenever anything before them does.
     </p>
-  </header>
+    {diff.length > 1 && (
+      <ul class="jump">
+        {diff.map((d) => (
+          <li><a href={`#${d.collection}`}>{collectionTitle(d.collection)}</a> <span class="of">{size(d)}</span></li>
+        ))}
+      </ul>
+    )}
+  </Side>
 
   {diff.length === 0 && <p>No entry differs between these editions.</p>}
 
   {diff.map((d) => (
-    <section class="box reading" id={d.collection}>
-      <h2 class="box-label">{collectionTitle(d.collection)} <small>{d.changed.length + d.added.length + d.removed.length}</small></h2>
-      <div class="box-body">
-        {d.added.length > 0 && (
-          <p class="list"><strong>New:</strong> {d.added.map((e, i) => <>{i > 0 && ', '}<a href={link(d.collection, e.slug)}>{e.name}</a></>)}</p>
-        )}
-        {d.removed.length > 0 && (
-          <p class="list"><strong>Removed:</strong> {d.removed.map((e, i) => <>{i > 0 && ', '}{e.name}</>)}</p>
-        )}
-        {d.changed.map((e) => (
-          <article class="entity">
-            <h3><a href={link(d.collection, e.slug)}>{e.name}</a></h3>
-            <dl>
-              {e.fields.map((f) => (
-                <div>
-                  <dt>{fieldLabel(f.path)}</dt>
-                  <dd>
-                    {f.before !== undefined && f.after !== undefined
-                      ? wordDiff(plain(f.before), plain(f.after)).map((w) =>
-                          w.op === '=' ? w.text : w.op === '-' ? <del>{w.text}</del> : <ins>{w.text}</ins>,
-                        )
-                      : f.after !== undefined
-                        ? <ins>{plain(f.after)}</ins>
-                        : <del>{plain(f.before)}</del>}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </article>
-        ))}
-      </div>
+    <section class="wide" id={d.collection}>
+      <h2>{collectionTitle(d.collection)} <small>{size(d)}</small></h2>
+      {d.added.length > 0 && (
+        <p><strong>New:</strong> {d.added.map((e, i) => <>{i > 0 && ', '}<a href={link(d.collection, e.slug)}>{e.name}</a></>)}</p>
+      )}
+      {d.removed.length > 0 && (
+        <p><strong>Removed:</strong> {d.removed.map((e, i) => <>{i > 0 && ', '}{e.name}</>)}</p>
+      )}
+      {d.changed.map((e) => (
+        <article class="blk">
+          <h3><a href={link(d.collection, e.slug)}>{e.name}</a></h3>
+          <dl>
+            {e.fields.map((f) => (
+              <div>
+                <dt>{fieldLabel(f.path)}</dt>
+                <dd>
+                  {f.before !== undefined && f.after !== undefined
+                    ? wordDiff(plain(f.before), plain(f.after)).map((w) =>
+                        w.op === '=' ? w.text : w.op === '-' ? <del>{w.text}</del> : <ins>{w.text}</ins>,
+                      )
+                    : f.after !== undefined
+                      ? <ins>{plain(f.after)}</ins>
+                      : <del>{plain(f.before)}</del>}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </article>
+      ))}
     </section>
   ))}
 </Base>
 
 <style>
-  .lede {
-    max-width: 44rem;
-    margin: 0.4rem 0 0;
-    color: var(--ink-soft);
+  h2 {
+    margin: 0 0 0.6rem;
   }
-  .box {
-    margin-top: 1rem;
+  section + section {
+    margin-top: 2rem;
   }
-  .box-label {
-    margin: 0;
+  .blk {
+    margin-top: 0.75rem;
   }
-  .box-body {
-    padding: 0.4rem 0.85rem 0.85rem;
+  .blk h3 a {
+    color: inherit;
+    text-decoration: none;
   }
-  .list {
-    margin: 0.4rem 0;
-  }
-  .entity {
-    padding: 0.5rem 0;
-    border-top: 1px solid var(--rule);
-  }
-  .entity:first-child {
-    border-top: 0;
-  }
-  h3 {
-    margin: 0 0 0.3rem;
-    font-size: 0.95rem;
-  }
-  dl {
-    margin: 0;
+  .blk h3 a:hover {
+    text-decoration: underline;
   }
   dl > div {
     display: grid;
-    grid-template-columns: minmax(7rem, 12rem) 1fr;
+    grid-template-columns: 10rem minmax(0, 1fr);
     gap: 0.1rem 1rem;
     padding: 0.15rem 0;
     font-size: 0.9rem;
@@ -125,24 +118,25 @@ const v = { from: before.edition.version, to: after.edition.version }
   }
   dd {
     margin: 0;
-    max-width: var(--measure);
     white-space: pre-line;
   }
-  del {
-    background: #f6d9d6;
-    color: #7a1f19;
+  del,
+  ins {
+    --said: #a3261f;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--said) 18%, transparent);
+    color: color-mix(in srgb, var(--said) 60%, var(--tone-to));
+  }
+  ins {
+    --said: #2b7a40;
   }
   del + ins,
   ins + del {
     margin-left: 0.2em;
   }
-  ins {
-    background: #d7ecdc;
-    color: #1d5a2c;
-  }
   @media (max-width: 40rem) {
     dl > div {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

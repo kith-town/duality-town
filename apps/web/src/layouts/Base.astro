@@ -4,6 +4,7 @@ import bodyFont from '@fontsource/montserrat/files/montserrat-latin-400-normal.w
 import boldFont from '@fontsource/montserrat/files/montserrat-latin-600-normal.woff2?url'
 import 'kithtown/ui/page.css'
 import '../styles/global.css'
+import '../styles/halves.css'
 import RollsBy from '@randsum/ui/astro/rolls-by'
 import { EDITION } from 'daggerheart-reference'
 import { longDay } from 'kithtown'
@@ -66,8 +67,9 @@ const footerLinks = [
 ]
 /* The footer's dates: the SRD file the data comes from, and this build, so a
    reader can see the site is kept up. */
-/** A page may open in the header's own plum (`slot="band"`): the band runs the width of the window. */
-const band = Astro.slots.has('band')
+/** What the page is of, and what is set there, on the dark half (`slot="side"`, styles/halves.css). The
+    Builder and Campaigns draw their own halves, once their script runs. */
+const side = Astro.slots.has('side')
 const srdDate = longDay(EDITION.date)
 const builtOn = new Date().toISOString().slice(0, 10)
 ---
@@ -141,7 +143,7 @@ const builtOn = new Date().toISOString().slice(0, 10)
         fills the screen with the footer at its foot, in the flow. Its layout is
         kithtown/ui/page.css, so it needs no script. */}
     <st-page native>
-      <header class:list={['site-header', { opens: band, returns: sections[0]?.here }]}>
+      <header class:list={['site-header', { returns: sections[0]?.here }]}>
         <div class="inner">
           <a class="lockup" href="/">
             <Mark size={30} />
@@ -157,12 +159,15 @@ const builtOn = new Date().toISOString().slice(0, 10)
           <SignIn />
         </div>
       </header>
-      <main id="main" tabindex="-1" class:list={{ banded: band }}>
-        {band ? (
-          <Fragment>
-            <div class="band"><div class="inner"><slot name="band" /></div></div>
-            <div class="inner under-band"><slot /></div>
-          </Fragment>
+      <main id="main" tabindex="-1">
+        {side ? (
+          <div class="halves">
+            <div class="half-dark"><div class="stay"><slot name="side" /></div></div>
+            <div class="half-light">
+              <slot name="seal" />
+              <div class="light-in"><slot /></div>
+            </div>
+          </div>
         ) : (
           <slot />
         )}
@@ -212,6 +217,7 @@ const builtOn = new Date().toISOString().slice(0, 10)
       import { startHeaderReturn } from '../lib/headerReturn'
       import { initBrowserObservability } from '../lib/observability'
       import { startMasonry } from '../lib/masonry'
+      import { keepTall } from '../lib/tall'
       import { countViews } from 'kithtown/worker/usage/browser'
       // The kit's button element, for the pages' st-button wrappers (they work before it).
       import 'kithtown/ui/button'
@@ -219,6 +225,7 @@ const builtOn = new Date().toISOString().slice(0, 10)
       // Anonymous page counts; skipped when the browser asks not to be tracked.
       countViews()
       startMasonry()
+      for (const el of document.querySelectorAll<HTMLElement>('main > .halves .stay')) keepTall(el)
       startHeaderReturn()
       // A sign-in that did not finish and came back to this page: its one notice.
       if (document.cookie.includes(SIGN_IN_FAILED))
@@ -338,26 +345,6 @@ const builtOn = new Date().toISOString().slice(0, 10)
      short page fits one screen (Jrvs: no scrolling the content does not need). */
   main {
     padding-block: 1.25rem;
-  }
-  /* A page that opens in a band: joined to the header, the gold rule at the band's foot. */
-  .site-header.opens {
-    border-bottom: 0;
-  }
-  main.banded {
-    max-width: none;
-    margin-inline: 0;
-    padding: 0;
-  }
-  .band {
-    background: var(--band);
-    color: var(--on-band);
-    border-bottom: 3px solid var(--gold);
-  }
-  .band .inner {
-    padding-block: 0.75rem 1rem;
-  }
-  .under-band {
-    padding-block: 1rem;
   }
 
   /* Footer: the kit's st-footer on the band. Its roles are set on the element,
@@ -622,7 +609,6 @@ const builtOn = new Date().toISOString().slice(0, 10)
   @media print {
     .skip,
     .site-header,
-    .band :global(svg),
     :global(st-footer.site-footer)::part(links),
     :global(st-footer.site-footer)::part(stamps) {
       display: none;
@@ -630,10 +616,6 @@ const builtOn = new Date().toISOString().slice(0, 10)
     main {
       max-width: none;
       padding: 0;
-    }
-    .band {
-      background: none;
-      border: 0;
     }
     :global(st-footer.site-footer) {
       --st-sunken: transparent;
