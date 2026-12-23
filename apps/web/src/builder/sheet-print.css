@@ -13,12 +13,6 @@
   html body {
     background: #fff;
   }
-  /* Blocks all the way down: a flex box or a grid would not break across pages. */
-  body main:has(.halves),
-  main :has(.halves),
-  .halves {
-    display: block;
-  }
   .halves {
     zoom: 0.82;
     background: none;

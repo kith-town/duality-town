@@ -62,6 +62,23 @@ test('loadout and vault print in full, and none covers another', async ({ page, 
   await expect(page.locator('.halves .notes')).toBeHidden()
 })
 
+test('the licence’s words print after the sheet, not over its last page', async ({
+  page,
+  isMobile
+}) => {
+  test.skip(isMobile, 'paper is the same from any screen')
+  await openSheet(page, wizard)
+  await onPaper(page)
+  // A flex box or a grid is measured before it breaks across pages: only blocks grow with them.
+  const boxes = await page.locator('.halves').evaluate(sheet => {
+    const out: string[] = []
+    for (let x: Element | null = sheet; x && x !== document.body; x = x.parentElement)
+      out.push(getComputedStyle(x).display)
+    return out
+  })
+  expect(boxes.filter(d => d !== 'block' && d !== 'contents')).toEqual([])
+})
+
 test('a note left open does not print over the sheet', async ({ page, isMobile }) => {
   test.skip(isMobile, 'paper is the same from any screen')
   await openSheet(page, wizard)

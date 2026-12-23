@@ -710,6 +710,10 @@ a.go {
 /* ---- Paper: both halves on white, one after the other --------------------------------------- */
 
 @media print {
+  /* Blocks all the way down: a flex box or a grid would not break across pages, and what follows
+     it would print over its last ones. */
+  body main:has(.halves),
+  main :has(.halves),
   .halves,
   .half-dark,
   .half-light,
