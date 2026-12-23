@@ -59,12 +59,13 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   tooltip, and is the only place a rule is written. Levels are a list of level-ups (`leveling.ts` checks a draft and appends it); multiclassing is an
   advancement from level 5 (`multiclassOf`), a level can exchange one held card (`LevelUp.exchange`,
   `ownedCards`), and the two cards that change the sheet when taken, Vitality and Master of the
-  Craft, keep their choices in `Character.cardChoices` and stay in the vault. The Builder's steps and the
-  cards made for print draw what a character holds with one card frame (`PlayCard` in `marks.tsx`), whose
-  colour header carries the card's identity. The sheet has its own shape (below). The symbols
-  (`marks.tsx`) give each resource one shape: Hope a diamond, a Hit Point a rounded square, Stress a slanted
-  box, an Armor Slot a shield, gold a coin. Styles are in `builder/builder.css`, the sheet's in
-  `builder/sheet.css` and, on paper, `builder/sheet-print.css`.
+  Craft, keep their choices in `Character.cardChoices` and stay in the vault. The Builder's pages
+  and the sheet draw what a character holds as one block (`Block.tsx`; `PrintCard.tsx` for paper), tinted with
+  its domain's or class's colour. The symbols (`marks.tsx`) give each resource one shape: Hope a diamond, a Hit Point a rounded square, Stress a slanted
+  box, an Armor Slot a shield, gold a coin. Each part has its own styles in
+  `builder/`: `roster.css`, `wizard.css`, `levelup.css`, `print.css` (the cards), `windows.css` (the windows
+  and the dice tray), and the sheet's `sheet.css` and, on paper, `sheet-print.css`. `builder.css` holds the
+  symbols' own styles and what the campaign pages still use.
   The sheet (`Sheet.tsx`) has two halves, like the site's own mark. The dark one (`DarkHalf.tsx`) holds what
   you mark: name and picture, Evasion and armor, the damage thresholds over the Hit Points, Stress, the
   conditions, Hope with the feature it pays for, and what the class counts (`ClassResource.tsx`). It is the
