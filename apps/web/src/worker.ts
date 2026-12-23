@@ -50,6 +50,7 @@ import { d1Sql } from './server/db'
 import type { Env } from './server/env'
 import { FEEDBACK_CRON, sweepFeedback } from './server/feedback'
 import { shown } from './server/kithAway'
+import { sayMissing } from './server/kithDay'
 import { renamed } from './server/kithName'
 import { sweepLeaves } from './server/kithSeats'
 import {
@@ -261,7 +262,8 @@ export default {
   /**
    * The Cron Triggers (`cloudflare.config.ts`'s `triggers`): hourly, waiting feedback
    * filed as GitHub issues (`server/feedback.ts`), and leavings Kith.town has not
-   * heard yet told again (`server/kithSeats.ts`); nightly, every table's room into R2.
+   * heard yet told again (`server/kithSeats.ts`); nightly, every table's room into R2, and the
+   * campaigns missing on Kith.town counted (`server/kithDay.ts`).
    */
   async scheduled(controller: ScheduledController, env: Env): Promise<void> {
     if (controller.cron === FEEDBACK_CRON) {
@@ -277,6 +279,7 @@ export default {
       console.log(JSON.stringify({ evt: 'feedback-sweep', ...result }))
       return
     }
+    if (env.KITH) await sayMissing(d1Sql(env.SHARED), controller.scheduledTime)
     if (env.ARCHIVE === undefined) return
     await backUpTables(d1Sql(env.SHARED), env.ARCHIVE, dumpTable, controller.scheduledTime)
   }
