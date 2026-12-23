@@ -1,12 +1,11 @@
 ---
 import type { Figure } from '../lib/entry'
 import Figures from './Figures.astro'
-import Pick from './Pick.astro'
 
 /*
  * One entry of a reference list in Cards view: its name and what it is, its numbers, then a short
  * body. The full text is on its page. `data-name` and `data-f` pass through, so the list's filter
- * and chips work on cards as they do on table rows.
+ * and chips work on cards as they do on table rows; `data-slug` is the same on an entry's row.
  */
 interface Props {
   href: string
@@ -17,16 +16,15 @@ interface Props {
   /** A domain slug tints the card with that domain, and gives it its icon. */
   domain?: string
   stats?: Figure[]
-  /** With a compare tick, like the table's rows. */
-  pick?: boolean
   [data: `data-${string}`]: string | undefined
 }
-const { href, name, slug, kicker, domain, stats = [], pick = false, ...rest } = Astro.props
+const { href, name, slug, kicker, domain, stats = [], ...rest } = Astro.props
 ---
 <article
   class="rcard blk"
   data-tint={domain ? '' : undefined}
   style={domain ? `--t:var(--domain-${domain});--domain:var(--domain-${domain})` : undefined}
+  data-slug={slug}
   {...rest}
 >
   <header class="rcard-head">
@@ -36,7 +34,6 @@ const { href, name, slug, kicker, domain, stats = [], pick = false, ...rest } = 
     </a>
     {kicker && <span class="rcard-kicker">{kicker}</span>}
   </header>
-  {pick && <Pick slug={slug} name={name} />}
   <Figures figures={stats} />
   <div class="rcard-body"><slot /></div>
 </article>

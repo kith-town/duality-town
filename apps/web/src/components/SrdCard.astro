@@ -13,9 +13,8 @@ import Thresholds from './Thresholds.astro'
 /*
  * Any SRD entry as one self-contained card: everything you need to use it at the table. It is its
  * page in small, the dark half over the light one: what it is and its numbers, then its rules, with
- * the compatibility line at the foot. A domain card is the block it is everywhere (DomainCard). The
- * compare dialog lays these side by side, and /embed/ serves each one on its own; `data-srd-card`
- * marks the card in those pages.
+ * the compatibility line at the foot. A domain card is the block it is everywhere (DomainCard).
+ * /embed/ serves each one on its own.
  */
 interface Props {
   collection: CollectionName
@@ -43,9 +42,9 @@ const tint = domain?.slug
 const classesOf = (d: string) => all('classes').filter(c => c.domains.includes(d))
 ---
 {card ? (
-  <div class="scard-dcard" data-srd-card><DomainCard card={card} link={link} /></div>
+  <div class="scard-dcard"><DomainCard card={card} link={link} /></div>
 ) : (
-  <article class="rcard blk scard" data-srd-card style={tint ? `--domain:var(--domain-${tint})` : undefined}>
+  <article class="rcard blk scard" style={tint ? `--domain:var(--domain-${tint})` : undefined}>
     <header class="scard-top">
       <div class="rcard-head">
         <h3 class="rcard-name">

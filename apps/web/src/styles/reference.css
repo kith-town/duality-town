@@ -1,4 +1,4 @@
-/* The reference: its lists, their cards and the comparison, an entry's own page and the rules.
+/* The reference: its lists, their cards, an entry's own page and the rules.
    On the dark half: what you are looking at, and what narrows it. On the light half: the rules. */
 @import './cards.css';
 
@@ -184,13 +184,6 @@ table.list :is(td, th).name {
 }
 table.list td.name {
   white-space: nowrap;
-}
-/* A long name's second line starts under its first, not under the tick. */
-table.list td.name:has(.pick) {
-  padding-left: 2.1rem;
-}
-table.list td.name .pick {
-  margin: 0 0.5rem 0 -1.5rem;
 }
 table.list td.name .chip {
   vertical-align: middle;
@@ -434,196 +427,6 @@ a.chip:hover {
   display: flex;
 }
 
-/* ---- Compare -------------------------------------------------------------------------------- */
-
-.pick {
-  display: inline-flex;
-  vertical-align: -2px;
-  margin-right: 0.45rem;
-  cursor: pointer;
-}
-.pick input {
-  width: 15px;
-  height: 15px;
-  margin: 0;
-  accent-color: var(--plum);
-  cursor: pointer;
-}
-.pick input:disabled {
-  cursor: not-allowed;
-}
-:is(.rcard, .dcard) .pick {
-  position: absolute;
-  top: 1.05rem;
-  right: 1.05rem;
-  margin: 0;
-}
-/* The tray: what is ticked, and the way into the comparison. Dark, as what is set always is. */
-.compare-tray {
-  position: sticky;
-  bottom: 0.75rem;
-  z-index: 5;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.75rem;
-  margin-top: 1rem;
-  padding: 0.6rem 0.6rem 0.6rem 1.1rem;
-  border-radius: 14px;
-  background: var(--dark);
-  box-shadow: 0 8px 28px -8px rgb(20 10 40 / 0.6);
-  color: var(--ink);
-}
-.compare-tray[hidden] {
-  display: none;
-}
-.compare-picked {
-  flex: 1 1 12rem;
-  margin: 0;
-  font-size: 0.88rem;
-  font-weight: 600;
-}
-/* One width and one top for Cards and for Table, so the switch stays under the pointer. */
-.compare-dialog {
-  width: min(88rem, 96vw);
-  max-height: 86dvh;
-  margin-top: 7dvh;
-  padding: 0;
-  border: 0;
-  border-radius: 14px;
-  background: var(--light);
-  color: var(--ink);
-  box-shadow: 0 18px 48px -12px rgb(20 10 40 / 0.6);
-}
-.compare-dialog:modal {
-  overscroll-behavior: contain;
-}
-.compare-dialog[open] {
-  display: flex;
-  flex-direction: column;
-}
-.compare-dialog::backdrop {
-  background: rgb(20 10 40 / 0.6);
-  overflow: hidden;
-  overscroll-behavior: contain;
-}
-.compare-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem 1rem;
-  padding: 0.9rem 1.1rem 0.7rem;
-}
-.compare-head h2 {
-  margin: 0;
-}
-.compare-head .view-toggle {
-  margin-left: auto;
-}
-.compare-body {
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding: 0 1.1rem 1.1rem;
-}
-.compare-table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  font-size: 0.875rem;
-  line-height: 1.45;
-}
-.compare-table :is(th, td) {
-  padding: 0.5rem 0.7rem;
-  text-align: left;
-  vertical-align: top;
-  white-space: pre-line;
-}
-.compare-table thead th {
-  position: sticky;
-  top: 0;
-  background: var(--light);
-}
-.compare-table thead th + th {
-  min-width: 11rem;
-}
-.compare-table thead a {
-  color: var(--ink);
-  font: 800 1.06rem / 1.2 var(--font-heading);
-  text-decoration: none;
-}
-.compare-table thead a:hover {
-  text-decoration: underline;
-}
-.compare-table tbody th {
-  width: 1%;
-  color: var(--ink-muted);
-  font-size: 0.82rem;
-  font-weight: 600;
-}
-.compare-table tbody tr:nth-child(odd) > * {
-  background: var(--row);
-}
-.compare-table tbody tr > :first-child {
-  border-radius: 8px 0 0 8px;
-}
-.compare-table tbody tr > :last-child {
-  border-radius: 0 8px 8px 0;
-}
-/* Rows where the picks differ are the ones to read: the rest step back. */
-.compare-table tbody tr:has(td:not(.differs)) td {
-  color: var(--ink-muted);
-}
-.compare-table tbody tr:has(.differs) th {
-  color: var(--ink);
-}
-.compare-drop {
-  min-width: 28px;
-  min-height: 28px;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: inherit;
-  font: 600 1rem / 1 var(--font-body);
-  cursor: pointer;
-}
-.compare-drop:hover {
-  background: color-mix(in srgb, var(--ink) 9%, transparent);
-}
-.compare-name {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.4rem;
-}
-/* Compare as Cards (the default) or Table: the dialog shows one. */
-.compare-dialog[data-mode='cards'] .compare-table,
-.compare-dialog[data-mode='table'] .compare-cards {
-  display: none;
-}
-/* The picks' cards side by side, one column each, top-aligned; sideways scroll when narrow. */
-.compare-cards {
-  display: grid;
-  grid-template-columns: repeat(var(--n, 2), minmax(17rem, 1fr));
-  gap: 1rem;
-  align-items: start;
-}
-.compare-col-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.2rem;
-  font-size: 0.84rem;
-  font-weight: 600;
-}
-.compare-slot {
-  font-size: 0.85rem;
-}
-.compare-col:has(.dcard) {
-  max-width: 24rem;
-}
-
 /* ---- The rules ------------------------------------------------------------------------------ */
 
 /* Section links: a "#" after a rules heading, shown on hover or focus; it copies the address. */
@@ -723,26 +526,6 @@ a.chip:hover {
   .pager-next {
     grid-row: 1;
   }
-  .compare-head h2 {
-    flex: 1 0 100%;
-  }
-  .compare-head .view-toggle {
-    margin-left: 0;
-  }
-  .compare-picked {
-    flex-basis: 100%;
-  }
-  .compare-table thead th + th {
-    min-width: 8.5rem;
-  }
-  /* A phone shows one card and the edge of the next: swipe across. */
-  .compare-body:has(.compare-cards) {
-    scroll-padding-inline: 1.1rem;
-    scroll-snap-type: x proximity;
-  }
-  .compare-col {
-    scroll-snap-align: start;
-  }
   /* Each field's choices are one row that scrolls sideways, to the screen's edge. */
   .facet-row {
     align-items: center;
@@ -765,9 +548,6 @@ a.chip:hover {
   .crumbs,
   .facet-groups,
   .list-set,
-  .pick,
-  .compare-hint,
-  .compare-tray,
   .jumps,
   .pager,
   .official-link,
@@ -796,9 +576,6 @@ a.chip:hover {
   }
   table.list td {
     white-space: normal;
-  }
-  table.list td.name:has(.pick) {
-    padding-left: 0.6rem;
   }
   /* A wide table on paper: columns sized by their content, in smaller type, so none overprint. */
   table.list.fixed,

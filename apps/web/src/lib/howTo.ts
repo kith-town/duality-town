@@ -19,7 +19,7 @@ export const HOW_TO: HowTo = {
     {
       slug: 'look-up-a-rule',
       title: 'Look up a rule',
-      summary: 'Search, filter, and compare entries side by side.',
+      summary: 'Search from any page, or filter a list.',
       group: 'playing',
       lede: 'You don’t need an account to read anything here.',
       steps: [

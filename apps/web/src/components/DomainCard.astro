@@ -2,15 +2,12 @@
 import type { Entity } from 'daggerheart-reference'
 import { ref } from '../lib/srd'
 import Md from './Md.astro'
-import Pick from './Pick.astro'
 
 interface Props {
   card: Entity<'domain-cards'>
   link?: boolean
-  /** With a compare tick, as on the list pages. */
-  pick?: boolean
 }
-const { card, link = true, pick = false } = Astro.props
+const { card, link = true } = Astro.props
 const domain = card.domain.charAt(0).toUpperCase() + card.domain.slice(1)
 /*
  * As a character sheet draws it: a block in its domain's tint, with our own domain icon, its name,
@@ -26,7 +23,6 @@ const domain = card.domain.charAt(0).toUpperCase() + card.domain.slice(1)
     </h3>
     <p class="dcard-type">Level {card.level} {domain} {card.type}, recall {card.recallCost}</p>
   </header>
-  {pick && <Pick slug={card.slug} name={card.name} />}
   <div class="dcard-text"><Md text={card.text} /></div>
   <p class="compat-mark">Daggerheart™ Compatible. Terms at Daggerheart.com.</p>
 </article>

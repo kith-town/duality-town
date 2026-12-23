@@ -1,8 +1,7 @@
 import { describe, expect, test } from 'bun:test'
-import { SECTIONS } from '../collections'
 import { filterKey, holds, matches, plain, readFilter, writeFilter } from '../listFilter'
-import { COMPARABLE, compareTable, facetsFor, tokensFor } from '../listTools'
-import { all, bySlug } from '../srd'
+import { facetsFor, tokensFor } from '../listTools'
+import { all } from '../srd'
 
 const active = (o: Record<string, string[]>) =>
   new Map(Object.entries(o).map(([k, v]) => [k, new Set(v)]))
@@ -48,25 +47,6 @@ describe('facets and tokens', () => {
     expect(t).toContain('class:bard')
     expect(t).toContain('class:wizard')
     expect(t).not.toContain('class:warrior')
-  })
-})
-
-describe('compareTable', () => {
-  test('every entry has one cell per row', () => {
-    for (const c of COMPARABLE) {
-      const t = compareTable(c)
-      expect(Object.keys(t.items)).toHaveLength(all(c).length)
-      for (const it of Object.values(t.items)) expect(it.cells).toHaveLength(t.rows.length)
-    }
-  })
-  test('every reference list can compare', () => {
-    expect([...COMPARABLE].sort() as string[]).toEqual(SECTIONS.map(s => s.collection).sort())
-  })
-  test('cells are plain text', () => {
-    const t = compareTable('weapons')
-    const w = bySlug('weapons', 'broadsword')
-    expect(t.items.broadsword?.cells.at(-1)).toBe(`${w?.feature?.name}: ${w?.feature?.text}`)
-    for (const it of Object.values(t.items)) for (const c of it.cells) expect(c).not.toContain('**')
   })
 })
 

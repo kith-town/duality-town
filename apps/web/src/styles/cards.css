@@ -1,4 +1,4 @@
-/* An entry in Cards (RefCard.astro), whole in a comparison or on somebody else's page
+/* An entry in Cards (RefCard.astro), whole on somebody else's page
    (SrdCard.astro), a domain card (DomainCard.astro), and an adversary or environment in a campaign
    (campaigns/StatBlocks.tsx): each is a block, as on a sheet. */
 .rcard,
@@ -11,10 +11,6 @@
 .dcard-title {
   display: grid;
   gap: 0.15rem;
-}
-/* Room for the compare tick, which stands in the corner. */
-:is(.rcard, .dcard):has(.pick) :is(.rcard-head, .dcard-title) {
-  padding-right: 1.6rem;
 }
 .rcard-name,
 .dcard h3 {

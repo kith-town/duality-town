@@ -5,19 +5,12 @@ import DomainChip from '../../../components/DomainChip.astro'
 import Features from '../../../components/Features.astro'
 import Md from '../../../components/Md.astro'
 import OfficialLink from '../../../components/OfficialLink.astro'
-import Pick from '../../../components/Pick.astro'
 import RefCard from '../../../components/RefCard.astro'
 import Side from '../../../components/Side.astro'
 import Base from '../../../layouts/Base.astro'
 import { cap, DOMAIN_SLUGS, SECTIONS, sectionOf, TIER_LEVELS } from '../../../lib/collections'
 import { figuresOf } from '../../../lib/entry'
-import {
-  COMPARE_MAX,
-  compareTable,
-  facetsFor,
-  isComparable,
-  tokensFor
-} from '../../../lib/listTools'
+import { facetsFor, tokensFor } from '../../../lib/listTools'
 import { OFFICIAL } from '../../../lib/official'
 import { all, bySlug, EDITION_SEGMENTS, ref } from '../../../lib/srd'
 import '../../../styles/reference.css'
@@ -88,10 +81,9 @@ const names = (xs: { name: string }[]) => xs.map(x => x.name).join(', ')
 /** An environment's Difficulty can be a sentence: its page has it. */
 const difficulty = (d: number | string) => (typeof d === 'number' ? d : 'Special')
 
-// Chip groups that narrow the list (data-f on each row), and what compare can show.
+// Chip groups that narrow the list (data-f on each row).
 const facets = facetsFor(collection)
 const tokens = (e: Entity<CollectionName>) => tokensFor(collection, e)
-const compare = isComparable(collection) ? compareTable(collection) : undefined
 
 // The two loot tables, one after the other: the other lists' chips narrow to a part instead.
 const jumps: { href: string; label: string }[] = loot
@@ -142,10 +134,11 @@ const official =
     {jumps.length > 0 && (
       <nav class="jumps" aria-label="Jump to">{jumps.map((j) => <a class="lnk" href={j.href}>{j.label}</a>)}</nav>
     )}
-    <footer class="from-book">
-      {compare && <p class="js-only compare-hint">Tick up to {COMPARE_MAX} to compare them side by side.</p>}
-      {official && <OfficialLink file={official} />}
-    </footer>
+    {official && (
+      <footer class="from-book">
+        <OfficialLink file={official} />
+      </footer>
+    )}
   </Fragment>
 
   {classes && (
@@ -155,8 +148,8 @@ const official =
           <thead><tr><th>Class</th><th>Domains</th><th class="num">Evasion</th><th class="num">HP</th><th>Subclasses</th></tr></thead>
           <tbody>
             {classes.map((c) => (
-              <tr data-name={`${c.name} ${c.domains.join(' ')} ${c.subclasses.join(' ')}`}>
-                <td class="name"><Pick slug={c.slug} name={c.name} /><a href={ref('classes', c.slug)}>{c.name}</a></td>
+              <tr data-slug={c.slug} data-name={`${c.name} ${c.domains.join(' ')} ${c.subclasses.join(' ')}`}>
+                <td class="name"><a href={ref('classes', c.slug)}>{c.name}</a></td>
                 <td class="nowrap">{c.domains.map((d) => <DomainChip domain={d} />)}</td>
                 <td class="num">{c.startingEvasion}</td>
                 <td class="num">{c.startingHitPoints}</td>
@@ -168,7 +161,7 @@ const official =
       </div>
       <div class="ref-grid view-cards masonry">
         {classes.map((c) => (
-          <RefCard href={ref('classes', c.slug)} name={c.name} slug={c.slug} pick
+          <RefCard href={ref('classes', c.slug)} name={c.name} slug={c.slug}
             stats={[{ name: 'Evasion', value: c.startingEvasion }, { name: 'HP', value: c.startingHitPoints }]}
             data-name={`${c.name} ${c.domains.join(' ')} ${c.subclasses.join(' ')}`}>
             <p class="chips">{c.domains.map((d) => <DomainChip domain={d} />)}</p>
@@ -191,9 +184,9 @@ const official =
             return (
               <tbody class="group" data-group>
                 {subs.map((s, i) => (
-                  <tr data-name={`${s.name} ${c.name}`}>
+                  <tr data-slug={s.slug} data-name={`${s.name} ${c.name}`}>
                     {i === 0 && <th scope="rowgroup" rowspan={subs.length} class="name"><a href={ref('classes', c.slug)}>{c.name}</a></th>}
-                    <td class="name"><Pick slug={s.slug} name={s.name} /><a href={ref('subclasses', s.slug)}>{s.name}</a></td>
+                    <td class="name"><a href={ref('subclasses', s.slug)}>{s.name}</a></td>
                     <td class="nowrap">{s.spellcastTrait ? cap(s.spellcastTrait) : '—'}</td>
                     <td class="muted hide-sm">{playIt(s.description)}</td>
                   </tr>
@@ -205,7 +198,7 @@ const official =
       </div>
       <div class="ref-grid view-cards masonry">
         {all('classes').flatMap((c) => subclasses.filter((s) => s.class === c.slug).map((s) => (
-          <RefCard href={ref('subclasses', s.slug)} name={s.name} slug={s.slug} kicker={`${c.name} subclass`} pick
+          <RefCard href={ref('subclasses', s.slug)} name={s.name} slug={s.slug} kicker={`${c.name} subclass`}
             stats={[{ name: 'Spellcast', value: s.spellcastTrait ? cap(s.spellcastTrait) : '—' }]}
             data-name={`${s.name} ${c.name}`}>
             <p><span data-label>Play it if you want to</span> {playIt(s.description).replace(/^./, (m) => m.toLowerCase())}</p>
@@ -225,8 +218,8 @@ const official =
             {ordered(heritage).map((h) => {
               const variant = 'variantOf' in h && h.variantOf ? bySlug('ancestries', h.variantOf) : undefined
               return (
-                <tr data-name={`${h.name} ${h.features.map((f) => f.name).join(' ')}`}>
-                  <td class="name"><Pick slug={h.slug} name={h.name} /><a href={ref(collection, h.slug)}>{h.name}</a>{variant && <span class="entry-tag"> {variant.name}</span>}</td>
+                <tr data-slug={h.slug} data-name={`${h.name} ${h.features.map((f) => f.name).join(' ')}`}>
+                  <td class="name"><a href={ref(collection, h.slug)}>{h.name}</a>{variant && <span class="entry-tag"> {variant.name}</span>}</td>
                   <td class="muted hide-sm">{first(h.description)}</td>
                   <td>{names(h.features)}</td>
                 </tr>
@@ -240,7 +233,7 @@ const official =
           const variant = 'variantOf' in h && h.variantOf ? bySlug('ancestries', h.variantOf) : undefined
           return (
             <RefCard href={ref(collection, h.slug)} name={h.name} slug={h.slug}
-              kicker={variant ? `Kind of ${variant.name}` : undefined} pick
+              kicker={variant ? `Kind of ${variant.name}` : undefined}
               data-name={`${h.name} ${h.features.map((f) => f.name).join(' ')}`}>
               <p>{first(h.description)}</p>
               {'adjectives' in h && h.adjectives.length > 0 && <p class="says">Often {h.adjectives.join(', ')}.</p>}
@@ -259,8 +252,8 @@ const official =
           <colgroup><col style="width:21%" /><col class="hide-sm" style="width:44%" /><col style="width:27%" /><col style="width:8%" /></colgroup><thead><tr><th>Domain</th><th class="hide-sm">Description</th><th>Classes</th><th class="num">Cards</th></tr></thead>
           <tbody>
             {domains.map((d) => (
-              <tr data-name={d.name}>
-                <td class="name"><Pick slug={d.slug} name={d.name} /><DomainChip domain={d.slug} /></td>
+              <tr data-slug={d.slug} data-name={d.name}>
+                <td class="name"><DomainChip domain={d.slug} /></td>
                 <td class="muted hide-sm">{first(d.description)}</td>
                 <td>{classesOf(d.slug).map((c, i) => <>{i > 0 && ', '}<a href={ref('classes', c.slug)}>{c.name}</a></>)}</td>
                 <td class="num">{cardsIn(d.slug)}</td>
@@ -271,7 +264,7 @@ const official =
       </div>
       <div class="ref-grid view-cards masonry">
         {domains.map((d) => (
-          <RefCard href={ref('domains', d.slug)} name={d.name} slug={d.slug} domain={d.slug} pick data-name={d.name}>
+          <RefCard href={ref('domains', d.slug)} name={d.name} slug={d.slug} domain={d.slug} data-name={d.name}>
             <p>{first(d.description)}</p>
             <p class="rcard-meta"><strong data-label>Classes:</strong> {classesOf(d.slug).map((c, i) => <>{i > 0 && ', '}<a href={ref('classes', c.slug)}>{c.name}</a></>)}</p>
           </RefCard>
@@ -285,7 +278,7 @@ const official =
       <h2 class="group-head"><span class="domain-icon" style={`--icon:url(/domains/${d}.png)`}></span><a href={ref('domains', d)}>{cap(d)}</a></h2>
       <div class="card-grid view-cards masonry">
         {cards.filter((c) => c.domain === d).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name)).map((c) => (
-          <div data-name={`${c.name} ${c.domain} ${c.type}`} data-f={tokens(c)} data-level={c.level} data-order={`${c.domain} ${c.name}`}><DomainCard card={c} pick /></div>
+          <div data-name={`${c.name} ${c.domain} ${c.type}`} data-f={tokens(c)} data-level={c.level} data-order={`${c.domain} ${c.name}`} data-slug={c.slug}><DomainCard card={c} /></div>
         ))}
       </div>
       <div class="table-wrap view-rows">
@@ -293,9 +286,9 @@ const official =
           <colgroup><col style="width:7%" /><col style="width:24%" /><col style="width:11%" /><col style="width:9%" /><col class="hide-sm" style="width:49%" /></colgroup><thead><tr><th class="num">Level</th><th>Card</th><th>Type</th><th class="num">Recall</th><th class="hide-sm">Text</th></tr></thead>
           <tbody>
             {cards.filter((c) => c.domain === d).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name)).map((c) => (
-              <tr data-name={`${c.name} ${c.domain} ${c.type}`} data-f={tokens(c)}>
+              <tr data-slug={c.slug} data-name={`${c.name} ${c.domain} ${c.type}`} data-f={tokens(c)}>
                 <td class="num">{c.level}</td>
-                <td class="name"><Pick slug={c.slug} name={c.name} /><a href={ref('domain-cards', c.slug)}>{c.name}</a></td>
+                <td class="name"><a href={ref('domain-cards', c.slug)}>{c.name}</a></td>
                 <td class="nowrap">{cap(c.type)}</td>
                 <td class="num">{c.recallCost}</td>
                 <td class="muted hide-sm">{excerpt(c.text)}</td>
@@ -317,8 +310,8 @@ const official =
           <colgroup><col style="width:22%" /><col class="hide-sm" style="width:28%" /><col style="width:14%" /><col style="width:10%" /><col style="width:26%" /></colgroup><thead><tr><th>Beastform</th><th class="hide-sm">Examples</th><th>Trait</th><th class="num">Evasion</th><th>Attack</th></tr></thead>
           <tbody>
             {beasts.filter((b) => b.tier === t).map((b) => (
-              <tr data-name={`${b.name} ${b.examples}`} data-f={tokens(b)}>
-                <td class="name"><Pick slug={b.slug} name={b.name} /><a href={ref('beastforms', b.slug)}>{b.name}</a></td>
+              <tr data-slug={b.slug} data-name={`${b.name} ${b.examples}`} data-f={tokens(b)}>
+                <td class="name"><a href={ref('beastforms', b.slug)}>{b.name}</a></td>
                 <td class="muted hide-sm">{b.examples}</td>
                 <td class="nowrap">{b.traitBonus ? `${cap(b.traitBonus.trait)} +${b.traitBonus.bonus}` : '—'}</td>
                 <td class="num">{b.evasionBonus ? `+${b.evasionBonus}` : '—'}</td>
@@ -330,7 +323,7 @@ const official =
       </div>
       <div class="ref-grid view-cards masonry">
         {beasts.filter((b) => b.tier === t).map((b) => (
-          <RefCard href={ref('beastforms', b.slug)} name={b.name} slug={b.slug} kicker={b.examples} pick
+          <RefCard href={ref('beastforms', b.slug)} name={b.name} slug={b.slug} kicker={b.examples}
             stats={figuresOf('beastforms', b)}
             data-name={`${b.name} ${b.examples}`} data-f={tokens(b)}>
             {b.attack && <p><strong data-label>Attack:</strong> {b.attack.range}, {cap(b.attack.trait)}, {b.attack.damage} {dmg(b.attack.damageType)}</p>}
@@ -350,8 +343,8 @@ const official =
           <colgroup><col style="width:20%" /><col style="width:12.6%" /><col style="width:11.5%" /><col style="width:15.6%" /><col style="width:14.3%" /><col style="width:26%" /></colgroup><thead><tr><th>Weapon</th><th>Trait</th><th>Range</th><th>Damage</th><th>Burden</th><th>Feature</th></tr></thead>
           <tbody>
             {weapons.filter((w) => w.slot === slot && w.tier === t).map((w) => (
-              <tr data-name={`${w.name} ${w.trait} ${w.range} ${w.feature?.name ?? ''}`} data-f={tokens(w)}>
-                <td class="name"><Pick slug={w.slug} name={w.name} /><a href={ref('weapons', w.slug)}>{w.name}</a></td>
+              <tr data-slug={w.slug} data-name={`${w.name} ${w.trait} ${w.range} ${w.feature?.name ?? ''}`} data-f={tokens(w)}>
+                <td class="name"><a href={ref('weapons', w.slug)}>{w.name}</a></td>
                 <td class="nowrap">{cap(w.trait)}</td>
                 <td class="nowrap">{w.range}</td>
                 <td class="nowrap">{w.damage.dice} {dmg(w.damage.type)}</td>
@@ -364,7 +357,7 @@ const official =
       </div>
       <div class="ref-grid view-cards masonry">
         {weapons.filter((w) => w.slot === slot && w.tier === t).map((w) => (
-          <RefCard href={ref('weapons', w.slug)} name={w.name} slug={w.slug} kicker={`${w.burden}, ${cap(w.trait)}`} pick
+          <RefCard href={ref('weapons', w.slug)} name={w.name} slug={w.slug} kicker={`${w.burden}, ${cap(w.trait)}`}
             stats={[{ name: `${cap(w.damage.type)} damage`, value: w.damage.dice }, { name: 'Range', value: w.range }]}
             data-name={`${w.name} ${w.trait} ${w.range} ${w.feature?.name ?? ''}`} data-f={tokens(w)}>
             {w.feature && <p><strong><em>{w.feature.name}:</em></strong> <Md text={w.feature.text} inline /></p>}
@@ -382,8 +375,8 @@ const official =
           <colgroup><col style="width:28%" /><col style="width:16%" /><col style="width:10%" /><col style="width:46%" /></colgroup><thead><tr><th>Armor</th><th class="num">Thresholds</th><th class="num">Score</th><th>Feature</th></tr></thead>
           <tbody>
             {armor.filter((a) => a.tier === t).map((a) => (
-              <tr data-name={`${a.name} ${a.feature?.name ?? ''}`} data-f={tokens(a)}>
-                <td class="name"><Pick slug={a.slug} name={a.name} /><a href={ref('armor', a.slug)}>{a.name}</a></td>
+              <tr data-slug={a.slug} data-name={`${a.name} ${a.feature?.name ?? ''}`} data-f={tokens(a)}>
+                <td class="name"><a href={ref('armor', a.slug)}>{a.name}</a></td>
                 <td class="num">{a.thresholds.major} / {a.thresholds.severe}</td>
                 <td class="num">{a.baseScore}</td>
                 <td>{a.feature ? <><strong><em>{a.feature.name}:</em></strong> <Md text={a.feature.text} inline /></> : <span class="muted">—</span>}</td>
@@ -394,7 +387,7 @@ const official =
       </div>
       <div class="ref-grid view-cards masonry">
         {armor.filter((a) => a.tier === t).map((a) => (
-          <RefCard href={ref('armor', a.slug)} name={a.name} slug={a.slug} pick
+          <RefCard href={ref('armor', a.slug)} name={a.name} slug={a.slug}
             stats={[{ name: 'Thresholds', value: `${a.thresholds.major}/${a.thresholds.severe}` }, { name: 'Armor Score', value: a.baseScore }]}
             data-name={`${a.name} ${a.feature?.name ?? ''}`} data-f={tokens(a)}>
             {a.feature && <p><strong><em>{a.feature.name}:</em></strong> <Md text={a.feature.text} inline /></p>}
@@ -412,14 +405,14 @@ const official =
           <colgroup><col style="width:7%" /><col style="width:30%" /><col style="width:63%" /></colgroup><thead><tr><th class="num">d60</th><th>Name</th><th>Effect</th></tr></thead>
           <tbody>
             {loot.filter((x) => x.coreSet === core).map((x) => (
-              <tr data-name={x.name}><td class="num">{x.roll}</td><td class="name"><Pick slug={x.slug} name={x.name} /><a href={ref(collection, x.slug)}>{x.name}</a></td><td><Md text={x.text} inline /></td></tr>
+              <tr data-slug={x.slug} data-name={x.name}><td class="num">{x.roll}</td><td class="name"><a href={ref(collection, x.slug)}>{x.name}</a></td><td><Md text={x.text} inline /></td></tr>
             ))}
           </tbody>
         </table>
       </div>
       <div class="ref-grid view-cards masonry">
         {loot.filter((x) => x.coreSet === core).map((x) => (
-          <RefCard href={ref(collection, x.slug)} name={x.name} slug={x.slug} kicker={`${x.roll} on the d60 table`} pick data-name={x.name}>
+          <RefCard href={ref(collection, x.slug)} name={x.name} slug={x.slug} kicker={`${x.roll} on the d60 table`} data-name={x.name}>
             <p><Md text={x.text} inline /></p>
           </RefCard>
         ))}
@@ -435,8 +428,8 @@ const official =
           <colgroup><col style="width:26%" /><col style="width:12%" /><col style="width:11%" /><col style="width:6%" /><col style="width:8%" /><col class="hide-sm" style="width:37%" /></colgroup><thead><tr><th>Adversary</th><th>Type</th><th class="num">Difficulty</th><th class="num">HP</th><th class="num">Stress</th><th class="hide-sm">Description</th></tr></thead>
           <tbody>
             {byName(adversaries.filter((s) => s.tier === t)).map((s) => (
-              <tr data-name={`${s.name} ${s.type}`} data-f={tokens(s)}>
-                <td class="name"><Pick slug={s.slug} name={s.name} /><a href={ref('adversaries', s.slug)}>{s.name}</a></td>
+              <tr data-slug={s.slug} data-name={`${s.name} ${s.type}`} data-f={tokens(s)}>
+                <td class="name"><a href={ref('adversaries', s.slug)}>{s.name}</a></td>
                 <td class="nowrap">{s.type}</td>
                 <td class="num">{s.difficulty}</td>
                 <td class="num">{s.hp ?? '—'}</td>
@@ -449,7 +442,7 @@ const official =
       </div>
       <div class="ref-grid view-cards masonry">
         {byName(adversaries.filter((s) => s.tier === t)).map((s) => (
-          <RefCard href={ref('adversaries', s.slug)} name={s.name} slug={s.slug} kicker={`${s.type}${s.hordeHp ? ` (${s.hordeHp}/HP)` : ''}`} pick
+          <RefCard href={ref('adversaries', s.slug)} name={s.name} slug={s.slug} kicker={`${s.type}${s.hordeHp ? ` (${s.hordeHp}/HP)` : ''}`}
             stats={[
               { name: 'Difficulty', value: s.difficulty },
               { name: 'Thresholds', value: `${s.thresholds.major ?? '—'}/${s.thresholds.severe ?? '—'}` },
@@ -474,8 +467,8 @@ const official =
           <colgroup><col style="width:28%" /><col style="width:14%" /><col style="width:11%" /><col class="hide-sm" style="width:47%" /></colgroup><thead><tr><th>Environment</th><th>Type</th><th class="num">Difficulty</th><th class="hide-sm">Description</th></tr></thead>
           <tbody>
             {byName(environments.filter((s) => s.tier === t)).map((s) => (
-              <tr data-name={`${s.name} ${s.type}`} data-f={tokens(s)}>
-                <td class="name"><Pick slug={s.slug} name={s.name} /><a href={ref('environments', s.slug)}>{s.name}</a></td>
+              <tr data-slug={s.slug} data-name={`${s.name} ${s.type}`} data-f={tokens(s)}>
+                <td class="name"><a href={ref('environments', s.slug)}>{s.name}</a></td>
                 <td class="nowrap">{s.type}</td>
                 <td class="num">{difficulty(s.difficulty)}</td>
                 <td class="muted hide-sm">{s.description}</td>
@@ -486,7 +479,7 @@ const official =
       </div>
       <div class="ref-grid view-cards masonry">
         {byName(environments.filter((s) => s.tier === t)).map((s) => (
-          <RefCard href={ref('environments', s.slug)} name={s.name} slug={s.slug} kicker={s.type} pick
+          <RefCard href={ref('environments', s.slug)} name={s.name} slug={s.slug} kicker={s.type}
             stats={figuresOf('environments', s)}
             data-name={`${s.name} ${s.type}`} data-f={tokens(s)}>
             <p class="says">{s.description}</p>
@@ -498,37 +491,10 @@ const official =
     </section>
   ))}
   <p class="empty-note" data-empty hidden>Nothing matches. Clear the filter to see everything.</p>
-
-  {compare && (
-    <>
-      <script type="application/json" id="compare-data" set:html={JSON.stringify(compare).replace(/</g, '\\u003c')}></script>
-      <div class="compare-tray js-only" data-compare-tray hidden>
-        <p class="compare-picked" data-compare-picked></p>
-        <st-button native><button type="button" class="btn" data-compare-open>Compare</button></st-button>
-        <st-button native variant="quiet"><button type="button" class="btn ghost" data-compare-clear>Clear</button></st-button>
-      </div>
-      <dialog class="compare-dialog" closedby="any" aria-labelledby="compare-title" data-compare-dialog data-collection={collection} data-mode="cards">
-        <div class="compare-head">
-          <h2 id="compare-title">Compare {section.title.toLowerCase()}</h2>
-          <div class="view-toggle" role="group" aria-label="Compare as">
-            <st-button native><button type="button" data-compare-mode="cards" aria-pressed="true">Cards</button></st-button>
-            <st-button native><button type="button" data-compare-mode="table" aria-pressed="false">Table</button></st-button>
-          </div>
-          <st-button native variant="quiet"><button type="button" class="btn ghost" data-compare-close>Close</button></st-button>
-        </div>
-        <div class="compare-body">
-          <div class="compare-cards" data-compare-cards></div>
-          <table class="list compare-table" data-compare-table></table>
-        </div>
-      </dialog>
-    </>
-  )}
 </Base>
 
 <script>
   import {
-    COMPARE_MAX,
-    type CompareTable,
     filterKey,
     holds,
     matches,
@@ -621,8 +587,7 @@ const official =
   // What a row says, in either view: an entry's table row can hold only an excerpt of what
   // its card says, so both are searched as one. Read once, when something is first typed.
   let texts: Map<string, string> | undefined
-  const slugOf = (el: HTMLElement) =>
-    el.querySelector<HTMLElement>('[data-pick]')?.dataset.pick ?? el.dataset.name ?? ''
+  const slugOf = (el: HTMLElement) => el.dataset.slug ?? ''
   function textOf(el: HTMLElement) {
     if (!texts) {
       texts = new Map()
@@ -630,8 +595,8 @@ const official =
         const words = [row.dataset.name ?? '']
         const walk = document.createTreeWalker(row, NodeFilter.SHOW_TEXT)
         while (walk.nextNode()) {
-          // Every row says these: its tick box, its labels and kicker, a card's licence line.
-          if (walk.currentNode.parentElement?.closest('.pick, dt, .rcard-kicker, .dcard-type, [data-label], .compat-mark')) continue
+          // Every row says these: its labels and kicker, a card's licence line.
+          if (walk.currentNode.parentElement?.closest('dt, .rcard-kicker, .dcard-type, [data-label], .compat-mark')) continue
           words.push(walk.currentNode.textContent ?? '')
         }
         const slug = slugOf(row)
@@ -775,182 +740,4 @@ const official =
   if ((active.size > 0 || input?.value.trim()) && location.hash)
     document.getElementById(location.hash.slice(1))?.scrollIntoView()
   for (const b of views) b.addEventListener('click', () => setView(b.dataset.view ?? 'table', true))
-
-  // Compare: tick rows or cards, then see them side by side, one column each. The
-  // dialog shows each pick's full card (the /embed/ page's, fetched once) by default,
-  // or a table whose differing rows stand out. Ticks are read through the document, so
-  // the Deck's cloned cards tick too.
-  const dataEl = document.getElementById('compare-data')
-  if (dataEl) {
-    const data = JSON.parse(dataEl.textContent ?? '{}') as CompareTable
-    const tray = document.querySelector<HTMLElement>('[data-compare-tray]')
-    const picked = document.querySelector<HTMLElement>('[data-compare-picked]')
-    const openBtn = document.querySelector<HTMLButtonElement>('[data-compare-open]')
-    const dialog = document.querySelector<HTMLDialogElement>('[data-compare-dialog]')
-    const table = document.querySelector<HTMLTableElement>('[data-compare-table]')
-    const cardsEl = document.querySelector<HTMLElement>('[data-compare-cards]')
-    const modes = [...document.querySelectorAll<HTMLButtonElement>('[data-compare-mode]')]
-    const collection = dialog?.dataset.collection ?? ''
-    const chosen: string[] = []
-    const picks = () => [...document.querySelectorAll<HTMLInputElement>('[data-pick]')]
-
-    const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text?: string) => {
-      const e = document.createElement(tag)
-      if (text !== undefined) e.textContent = text
-      return e
-    }
-    const dropButton = (slug: string, name: string) => {
-      const drop = el('button', '×')
-      drop.type = 'button'
-      drop.className = 'compare-drop'
-      drop.setAttribute('aria-label', `Remove ${name}`)
-      drop.addEventListener('click', () => toggle(slug))
-      return drop
-    }
-
-    // Each pick's card, parsed from its embed page. Fetched when picked, so the dialog
-    // usually opens with every card ready.
-    const cards = new Map<string, Promise<Element | null>>()
-    const cardOf = (slug: string) => {
-      let p = cards.get(slug)
-      if (!p) {
-        p = fetch(`/embed/${collection}/${slug}/`)
-          .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
-          .then((html) => new DOMParser().parseFromString(html, 'text/html').querySelector('[data-srd-card]'))
-          .catch(() => {
-            cards.delete(slug)
-            return null
-          })
-        cards.set(slug, p)
-      }
-      return p
-    }
-    let drawn = 0
-    function renderCards(items: { slug: string; name: string; href: string }[]) {
-      if (!cardsEl) return
-      const run = ++drawn
-      cardsEl.style.setProperty('--n', String(Math.max(items.length, 1)))
-      cardsEl.replaceChildren(
-        ...items.map((it) => {
-          const col = el('div')
-          col.className = 'compare-col'
-          const bar = el('div')
-          bar.className = 'compare-col-bar'
-          const a = el('a', 'Full page')
-          a.href = it.href
-          bar.append(a, dropButton(it.slug, it.name))
-          const slot = el('div', 'Loading…')
-          slot.className = 'compare-slot'
-          col.append(bar, slot)
-          void cardOf(it.slug).then((card) => {
-            if (run !== drawn) return
-            if (card) slot.replaceChildren(document.importNode(card, true))
-            else {
-              slot.textContent = `${it.name}: the card didn’t load. Try Table.`
-              slot.classList.add('muted')
-            }
-          })
-          return col
-        }),
-      )
-    }
-
-    function render() {
-      for (const p of picks()) {
-        p.checked = chosen.includes(p.dataset.pick ?? '')
-        p.disabled = !p.checked && chosen.length >= COMPARE_MAX
-      }
-      if (tray) tray.hidden = chosen.length === 0
-      if (picked) {
-        picked.textContent =
-          chosen.length === 1
-            ? `${data.items[chosen[0] ?? '']?.name}: tick one more to compare.`
-            : chosen.map((s) => data.items[s]?.name).join(', ')
-      }
-      if (openBtn) openBtn.disabled = chosen.length < 2
-      const items = chosen.flatMap((s) => (data.items[s] ? [{ slug: s, ...data.items[s] }] : []))
-      if (dialog?.open) renderCards(items)
-      if (!table) return
-      table.replaceChildren()
-      const head = el('tr')
-      head.append(el('th'))
-      for (const it of items) {
-        const th = el('th')
-        th.scope = 'col'
-        const a = el('a', it.name)
-        a.href = it.href
-        const cell = el('div')
-        cell.className = 'compare-name'
-        cell.append(a, dropButton(it.slug, it.name))
-        th.append(cell)
-        head.append(th)
-      }
-      const thead = el('thead')
-      thead.append(head)
-      const tbody = el('tbody')
-      data.rows.forEach((label, i) => {
-        const tr = el('tr')
-        const th = el('th', label)
-        th.scope = 'row'
-        tr.append(th)
-        const cells = items.map((it) => it.cells[i] ?? '—')
-        const same = cells.every((c) => c === cells[0])
-        for (const c of cells) {
-          const td = el('td', c)
-          if (!same) td.className = 'differs'
-          tr.append(td)
-        }
-        tbody.append(tr)
-      })
-      table.append(thead, tbody)
-      if (dialog?.open && items.length < 2) dialog.close()
-    }
-    function toggle(slug: string) {
-      const i = chosen.indexOf(slug)
-      if (i >= 0) chosen.splice(i, 1)
-      else if (chosen.length < COMPARE_MAX) {
-        chosen.push(slug)
-        void cardOf(slug)
-      }
-      render()
-    }
-    document.addEventListener('change', (event) => {
-      const t = event.target
-      if (t instanceof HTMLInputElement && t.dataset.pick !== undefined) toggle(t.dataset.pick)
-    })
-    document.querySelector('[data-compare-clear]')?.addEventListener('click', () => {
-      chosen.length = 0
-      render()
-    })
-    // Cards by default; Table holds for the rest of the visit.
-    function setMode(m: string) {
-      if (dialog) dialog.dataset.mode = m
-      for (const b of modes) b.setAttribute('aria-pressed', String(b.dataset.compareMode === m))
-    }
-    for (const b of modes) b.addEventListener('click', () => setMode(b.dataset.compareMode ?? 'cards'))
-    openBtn?.addEventListener('click', () => {
-      dialog?.showModal()
-      render()
-    })
-    document.querySelector('[data-compare-close]')?.addEventListener('click', () => dialog?.close())
-    // Light dismiss where the browser has no closedby yet: a click on the backdrop closes.
-    if (dialog && !('closedBy' in HTMLDialogElement.prototype)) {
-      dialog.addEventListener('click', (event) => {
-        if (event.target !== dialog) return
-        const r = dialog.getBoundingClientRect()
-        const inside =
-          r.top <= event.clientY && event.clientY <= r.bottom && r.left <= event.clientX && event.clientX <= r.right
-        if (!inside) dialog.close()
-      })
-    }
-    // A page restored from the back/forward cache keeps its ticks: read them back.
-    for (const p of picks()) {
-      const slug = p.dataset.pick ?? ''
-      if (p.checked && !chosen.includes(slug) && chosen.length < COMPARE_MAX) {
-        chosen.push(slug)
-        void cardOf(slug)
-      }
-    }
-    render()
-  }
 </script>

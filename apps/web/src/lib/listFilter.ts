@@ -23,18 +23,6 @@ export function matches(tokens: Tokens, active: Active): boolean {
   return true
 }
 
-/** At most this many entries side by side: more no longer fits a laptop screen. */
-export const COMPARE_MAX = 4
-
-/**
- * Compare data: one label per row of the comparison, and each entry's cells in that
- * order. Cells are plain text; a newline starts a new line in the cell.
- */
-export type CompareTable = {
-  rows: string[]
-  items: Record<string, { name: string; href: string; cells: string[] }>
-}
-
 /** A list's filter, as its address keeps it: `?q=bow&tier=2&tier=3`. */
 export type FilterState = { q: string; active: Active }
 

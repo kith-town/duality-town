@@ -1,6 +1,6 @@
 /**
- * What an entry is, in a line, and the numbers it is looked up for. Its own page and its card (a
- * comparison's, an embed's) both read them here, so the two say the same.
+ * What an entry is, in a line, and the numbers it is looked up for. Its own page and its embed
+ * card both read them here, so the two say the same.
  */
 import type { CollectionName, Entity } from 'daggerheart-reference'
 import { cap, TIER_LEVELS } from './collections'
