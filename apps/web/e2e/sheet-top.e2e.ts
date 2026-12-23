@@ -10,7 +10,10 @@ const guardian = {
   primary: 'battleaxe'
 }
 
-test('conditions sit under health and Gold under the weapons', async ({ page, isMobile }) => {
+test('small boxes in three columns, none stretched to match its neighbour', async ({
+  page,
+  isMobile
+}) => {
   await openSheet(page, guardian)
   const at = async (sel: string) => {
     const box = await page.locator(sel).boundingBox()
@@ -20,20 +23,64 @@ test('conditions sit under health and Gold under the weapons', async ({ page, is
       foot: (box?.y ?? 0) + (box?.height ?? 0)
     }
   }
+  const defense = await at('.grp-defense')
   const health = await at('.grp-health')
   const conditions = await at('.vr-cond')
   const weapons = await at('.grp-weapons')
-  const gold = await at('.vr-gold')
   const hope = await at('.grp-hope')
+  const experience = await at('.vr-exp')
+  const gold = await at('.vr-gold')
+  expect(health.x).toBe(defense.x)
+  expect(health.top).toBeGreaterThan(defense.foot)
   expect(conditions.x).toBe(health.x)
   expect(conditions.top).toBeGreaterThan(health.foot)
-  expect(gold.x).toBe(weapons.x)
-  expect(gold.top).toBeGreaterThan(weapons.foot)
-  // A phone: health, weapons, then Hope, each with its small box.
+  expect(experience.x).toBe(hope.x)
+  expect(experience.top).toBeGreaterThan(hope.foot)
+  expect(gold.x).toBe(hope.x)
+  expect(gold.top).toBeGreaterThan(experience.foot)
+  // A phone: what harms you, what you attack with, then what you spend.
   if (isMobile) {
     expect(weapons.top).toBeGreaterThan(conditions.foot)
-    expect(hope.top).toBeGreaterThan(gold.foot)
-  } else expect(hope.top).toBe(health.top)
+    expect(hope.top).toBeGreaterThan(weapons.foot)
+  } else {
+    expect(weapons.top).toBe(defense.top)
+    expect(hope.top).toBe(defense.top)
+  }
+  // Each box ends just under the last thing in it.
+  const spare = await page.locator('.top-groups .grp').evaluateAll(boxes =>
+    boxes.map(box => {
+      const foot = Math.max(
+        ...[...box.children]
+          .filter(x => !x.matches('.ask-well'))
+          .map(x => x.getBoundingClientRect().bottom)
+      )
+      return box.getBoundingClientRect().bottom - foot
+    })
+  )
+  expect(spare).toHaveLength(7)
+  expect(Math.max(...spare)).toBeLessThan(20)
+})
+
+test('a character without armor says so, by the thresholds that gives', async ({ page }) => {
+  await openSheet(page, { ...guardian, armor: 'unarmored' })
+  const defense = page.locator('.grp-defense')
+  await expect(defense).toContainText('Unarmored. Major is your level')
+  await expect(defense.getByRole('link', { name: 'Change' })).toBeVisible()
+})
+
+test('Bare Bones is named as what sets the numbers of who wears no armor', async ({ page }) => {
+  await openSheet(page, { ...guardian, armor: 'unarmored', cards: ['bare-bones'] })
+  await expect(page.locator('.grp-defense')).toContainText('Unarmored. Bare Bones sets your')
+})
+
+test('the Spellcast tag is centred under its trait', async ({ page }) => {
+  await openSheet(page, { ...guardian, class: 'wizard', subclass: 'school-of-war' })
+  const trait = page.locator('.tstat', { hasText: 'Knowledge' })
+  const middle = (box: { x: number; width: number } | null) => (box?.x ?? 0) + (box?.width ?? 0) / 2
+  const name = await trait.locator('.full').boundingBox()
+  const tag = await trait.locator('.tstat-badge').boundingBox()
+  expect(Math.abs(middle(name) - middle(tag))).toBeLessThan(2)
+  expect(tag?.y).toBeGreaterThan((name?.y ?? 0) + (name?.height ?? 0) - 1)
 })
 
 test('Gold shows its marks and counts, with nothing to open', async ({ page }) => {
@@ -44,12 +91,13 @@ test('Gold shows its marks and counts, with nothing to open', async ({ page }) =
   await expect(gold).toContainText('3 Bags')
 })
 
-test('armor sits with Evasion and Hit Points, and nothing in the top folds', async ({ page }) => {
+test('armor sits with Evasion above Hit Points, and nothing in the top folds', async ({ page }) => {
   await openSheet(page, { ...guardian, primary: 'mace', secondary: 'tower-shield' })
-  const health = page.locator('.grp-health')
-  for (const part of ['.vr-evasion', '.vr-armor', '.thresholds', '.vr-hp'])
-    await expect(health.locator(part)).toBeVisible()
-  await expect(health.locator('.pcard')).toContainText('Heavy. −1 to Evasion')
+  const defense = page.locator('.grp-defense')
+  for (const part of ['.vr-evasion', '.vr-armor']) await expect(defense.locator(part)).toBeVisible()
+  for (const part of ['.thresholds', '.vr-hp'])
+    await expect(page.locator('.grp-health').locator(part)).toBeVisible()
+  await expect(defense.locator('.pcard')).toContainText('Heavy. −1 to Evasion')
   await expect(page.locator('.grp-weapons')).toContainText('Barrier. +2 to Armor Score')
   await expect(page.locator('[slot="stats"] .pcard-fold')).toHaveCount(0)
   await expect(page.locator('st-sheet-columns')).not.toContainText('Chainmail Armor')

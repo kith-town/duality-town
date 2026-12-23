@@ -107,3 +107,12 @@ test('Roll asks what to roll, a trait is one press, and Escape gives the focus b
   await expect(tray).toHaveCount(0)
   await expect(roll).toBeFocused()
 })
+
+test('opening the question makes no box taller', async ({ page }) => {
+  await openSheet(page, { class: 'guardian', subclass: 'stalwart', armor: 'chainmail-armor' })
+  const tall = () => page.locator('.grp-health').evaluate(box => box.getBoundingClientRect().height)
+  const before = await tall()
+  await page.getByRole('button', { name: /^Major/ }).click()
+  await expect(page.locator('.damage-ask')).toBeVisible()
+  expect(await tall()).toBe(before)
+})

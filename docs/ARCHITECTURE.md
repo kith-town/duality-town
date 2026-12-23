@@ -222,11 +222,12 @@ Every grid of cards is masonry: add `masonry` to the grid (`.card-grid`, `.ref-g
 into the column that frees up first, in source order, so tab order is reading order. CSS grid
 lanes where the browser has them; elsewhere `lib/masonry.ts` (started in Base.astro) gives each
 card a row span from its height. One column, no script and print are the plain layout. The
-character sheet is the exception: it is the kit's shared sheet layout (`st-sheet`). The traits and
-Hope, then Evasion, Hit Points, Stress and armor are two rows across the top. Under them the Sheet
-page has three columns, each one stack: features (`StateColumn.tsx`), domain cards
-(`DeckColumn.tsx`) and gear (`GearColumn.tsx`). Two columns put the gear over the cards; a phone is
-one column with the gear first, right under the stat rows. The rail (party, campaign rules, scars)
+character sheet is the exception: it is the kit's shared sheet layout (`st-sheet`). The traits run
+across the top, then small boxes in three columns, none stretched to match its neighbour: Defense,
+Health and conditions; weapons; Hope, Experiences and Gold. Under them the Sheet page has three
+columns, each one stack: features (`StateColumn.tsx`), domain cards (`DeckColumn.tsx`) and gear
+(`GearColumn.tsx`). Two columns put the gear over the cards; a phone is one column with the gear
+first, right under the stat rows. The rail (party, campaign rules, scars)
 sits beside them. Story and Log are pages of their own.
 Only the layout follows the paper sheet: its art, frames and trade dress are Prohibited Content
 (DPCGL §1.5).

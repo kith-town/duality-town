@@ -312,13 +312,17 @@ dialog.share .rest-sub:not(:first-child) {
   .sheet .pane-head:has(+ .hand-empty) {
     display: none;
   }
-  /* The top's three boxes side by side, as on a wide screen. */
+  /* The top's three columns side by side, as on a wide screen. */
   .sheet .top-groups {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: 1fr auto;
-    grid-template-areas:
-      'health weapons hope'
-      'cond gold hope';
+  }
+  .sheet .top-spend {
+    grid-column: auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+  .sheet .top-spend > .grp-hope {
+    grid-row: auto;
   }
   /* The six traits keep one row, and the damage bands their words. */
   .sheet .traits::part(cells) {

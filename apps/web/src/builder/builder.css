@@ -4117,6 +4117,9 @@ dialog.beast-pick {
 .sheet .th-part .th-band[aria-pressed='true'] {
   background: var(--gold);
 }
+.sheet .th-part .th-band[aria-pressed='true'] :is(b, span) {
+  color: var(--on-gold);
+}
 .sheet .th-part .th-band:hover:not(:disabled, [aria-pressed='true']) {
   background: color-mix(in srgb, var(--gold) 30%, var(--paper-raised));
 }
@@ -4591,9 +4594,8 @@ st-stat-row.traits {
 
 /* ---- The sheet's top: the same on every page ----
    Boxes of paper, each named on a plaque centred on its top edge, their contents
-   centred under it. First the Traits; then Defense and Health,
-   Active Weapons, and Hope and Experience side by side, as the paper sheet
-   pairs them; then the Conditions and Gold. */
+   centred under it. First the Traits; then what harms you, what you attack with and
+   what you spend, a column each. */
 .grp {
   position: relative;
   min-width: 0;
@@ -4637,7 +4639,7 @@ st-stat-row.traits {
   display: block;
   margin-top: 0.9rem;
 }
-/* What a hit meets, first in the health box: Evasion, then the Armor Slots. */
+/* What a hit meets: Evasion, then the Armor Slots. */
 .health-guard {
   display: flex;
   flex-wrap: wrap;
@@ -4681,7 +4683,7 @@ st-stat-row.traits {
 @media (min-width: 46.01rem) {
   .sheet .traits .tstat {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'num' 'name' 'verbs';
+    grid-template-areas: 'num' 'name' 'verbs' 'tag';
     justify-items: center;
     align-content: start;
   }
@@ -4691,6 +4693,18 @@ st-stat-row.traits {
   .sheet .traits .tstat-label b {
     justify-content: center;
   }
+}
+/* The Spellcast trait's tag: centred under the trait, on a line of its own. */
+.sheet .traits .tstat-badge {
+  grid-area: tag;
+  display: block;
+  justify-self: center;
+  margin-top: 0.15rem;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: uppercase;
 }
 .sheet .traits .tstat-num {
   min-width: 0;
@@ -4710,7 +4724,7 @@ st-stat-row.traits {
     align-content: start;
     justify-items: center;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'num' 'name';
+    grid-template-areas: 'num' 'name' 'tag';
     gap: 0;
   }
   .sheet .traits .tstat-label .full {
@@ -4727,57 +4741,46 @@ st-stat-row.traits {
   .two-line .pcard-glyph {
     display: none;
   }
-  /* A phone hides the Spellcast badge: the trait's name carries a gold rule instead. */
-  .sheet .traits .tstat.spellcast .full {
-    border-bottom: 2px solid var(--gold);
-  }
 }
 
-/* The three boxes by use, then the Conditions and Gold. */
-.top-groups {
+/* Three columns by use, of small boxes. Each box is as tall as what it holds, so none
+   stretches to match a taller neighbour. */
+.top-groups,
+.top-col {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.95rem 0.5rem;
-  align-items: stretch;
+  align-content: start;
+  align-items: start;
+}
+.top-groups {
   margin-top: 0.55rem;
 }
-/* A small thing sits under the big thing it belongs to: the conditions under health,
-   Gold under the weapons. */
 @media (min-width: 40rem) {
   .top-groups {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: 1fr auto auto;
-    grid-template-areas:
-      'health weapons'
-      'cond gold'
-      'hope hope';
   }
-  .grp-health {
-    grid-area: health;
+  /* A tablet: what you spend is a row of its own, Hope beside the Experiences and Gold. */
+  .top-spend {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
   }
-  .grp-weapons {
-    grid-area: weapons;
-  }
-  .grp-hope {
-    grid-area: hope;
-  }
-  .vr-cond {
-    grid-area: cond;
-  }
-  .vr-gold {
-    grid-area: gold;
+  .top-spend > .grp-hope {
+    grid-row: 1 / -1;
   }
 }
 @media (min-width: 64rem) {
   .top-groups {
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.1fr) minmax(0, 1fr);
-    grid-template-rows: 1fr auto;
-    grid-template-areas:
-      'health weapons hope'
-      'cond gold hope';
   }
-  .top-groups > .grp-health {
-    align-content: center;
+  .top-spend {
+    grid-column: auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+  .top-spend > .grp-hope {
+    grid-row: auto;
   }
 }
 /* An empty slot in the top is a line of words, not a well; on paper it is one to write in. */
@@ -4787,7 +4790,11 @@ st-stat-row.traits {
     min-height: 0;
     padding: 0.2rem 0.7rem 0;
     border: 0;
+    text-align: center;
   }
+}
+.equip-empty b {
+  color: var(--ink);
 }
 .grp-weapons .in-hand:not(.print-only) {
   display: contents;
@@ -4815,14 +4822,15 @@ st-stat-row.traits {
 }
 
 /* The damage question takes no room of its own, so opening it moves no mark. */
-.top-groups > .grp-health > .ask-well {
+.top-col > .grp-health > .ask-well {
   height: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
 
-/* Damage and Health, and Hope: their parts stacked and centred, a rule between. */
+/* Defense, Health and Hope: their parts stacked and centred, a rule between. */
+.grp-defense,
 .grp-health,
 .grp-hope {
   display: grid;
@@ -4830,7 +4838,7 @@ st-stat-row.traits {
   gap: 0;
   padding-inline: 0.6rem;
 }
-:is(.grp-health, .grp-hope) > :not(.grp-label) + * {
+:is(.grp-defense, .grp-health, .grp-hope) > :not(.grp-label) + * {
   margin-top: 0.4rem;
   padding-top: 0.45rem;
   border-top: 1px solid var(--rule);
@@ -4849,10 +4857,6 @@ st-stat-row.traits {
 }
 .grp-hope .vr-feature .pr-line {
   justify-content: center;
-}
-.grp-hope .vr-exp {
-  justify-items: stretch;
-  text-align: start;
 }
 
 /* Active Weapons: Proficiency centred under the plaque, then the two slots. */
