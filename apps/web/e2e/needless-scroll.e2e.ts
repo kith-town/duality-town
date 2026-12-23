@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 import { kitSettled, needlessScroll } from 'kithtown/gates/playwright'
 import { sitAtTable } from './_seat'
+import { sheetTabs } from './_sheet'
 import { buildBard } from './_wizard'
 import { openCampaign } from './campaign'
 
@@ -98,7 +99,7 @@ test('the Builder scrolls only when its content demands it', async ({ page }) =>
   }
   for (const view of ['', 'features/', 'gear/', 'story/', 'log/']) {
     await visit(page, `${base}${view}`)
-    await expect(page.locator('.halves')).toBeVisible()
+    await expect(sheetTabs(page)).toBeVisible()
     await holds(page, `the sheet: ${view || 'its first page'}`)
   }
   await visit(page, `${base}cards/`)
@@ -174,7 +175,7 @@ test('a live table scrolls only when its content demands it', async ({ page }) =
 
   for (const view of ['', 'features/', 'gear/', 'story/', 'log/']) {
     await visit(page, `/campaigns/t/e2e/pc/friend/${view}`)
-    await expect(page.locator('.halves')).toBeVisible()
+    await expect(sheetTabs(page)).toBeVisible()
     await holds(page, `a party member's sheet: ${view || 'its first page'}`)
   }
 

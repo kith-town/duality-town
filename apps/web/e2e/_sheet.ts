@@ -23,7 +23,12 @@ export async function openSheet(page: Page, c: Record<string, unknown>) {
     })
   )
   await page.goto(`/build/c/${id}/`)
+  await sheetTabs(page).waitFor()
 }
+
+/** The sheet's own tabs: they say it is there. The page that loads it has the same two halves. */
+export const sheetTabs = (page: Page): Locator =>
+  page.getByRole('navigation', { name: 'Sheet pages' })
 
 /** One line of marks, by its name and what is marked: "Hit Points: 2 of 6". */
 export const marks = (page: Page, name: string): Locator =>
@@ -31,7 +36,4 @@ export const marks = (page: Page, name: string): Locator =>
 
 /** To another page of the sheet, by its tab. */
 export const toTab = (page: Page, name: 'Play' | 'Features' | 'Gear' | 'Story' | 'Log' | 'Party') =>
-  page
-    .getByRole('navigation', { name: 'Sheet pages' })
-    .getByRole('link', { name, exact: true })
-    .click()
+  sheetTabs(page).getByRole('link', { name, exact: true }).click()
