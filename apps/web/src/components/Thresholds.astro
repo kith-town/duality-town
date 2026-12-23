@@ -1,0 +1,29 @@
+---
+/**
+ * Damage thresholds as the character sheet draws them (halves.css): a rail of arrows that points the
+ * way damage climbs. At or past a number, a hit is read to its right. A stat block can lack either.
+ */
+interface Props {
+  major: number | null
+  severe: number | null
+}
+const { major, severe } = Astro.props
+const bands = [
+  { name: 'Minor', marks: '1 HP', to: major },
+  ...(major === null ? [] : [{ name: 'Major', marks: '2 HP', to: severe }]),
+  ...(severe === null ? [] : [{ name: 'Severe', marks: '3 HP', to: null }])
+]
+const said = [major !== null && `Major ${major}`, severe !== null && `Severe ${severe}`]
+---
+{bands.length > 1 && (
+  <div class="damage" role="img" aria-label={`Damage thresholds: ${said.filter(Boolean).join(', ')}`}>
+    <div class="thresholds">
+      {bands.map(({ name, marks, to }) => (
+        <div class="th-part">
+          <span class="th-band"><b>{name}</b> {marks}</span>
+          {to !== null && <span class="th-num">{to}</span>}
+        </div>
+      ))}
+    </div>
+  </div>
+)}

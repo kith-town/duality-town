@@ -8,6 +8,7 @@
  * the last group.
  */
 import DiscordReply from 'kithtown/ui/astro/discord-reply'
+import Side from '../../components/Side.astro'
 import {
   COMMAND,
   DISCORD_COMMANDS,
@@ -90,146 +91,128 @@ const groups = GROUPS.map((g, i) => ({
 }))
 ---
 <Base title="Discord bot" description="Add Duality.town to Discord: roll the Duality Dice, roll loot, look up anything in the SRD and play from your sheet with /duality. Daggerheart™ Compatible.">
-  <header class="page-head">
-    <div class="title-row">
-      <h1>Discord bot</h1>
-      <span class="count">Daggerheart™ Compatible</span>
+  <Fragment slot="side">
+    <Side title="Discord bot" kind="Daggerheart™ Compatible" />
+    <div class="add">
+      <a class="btn" href={install(0)} target="_blank" rel="noopener noreferrer">Add to your server</a>
+      <a class="btn ghost" href={install(1)} target="_blank" rel="noopener noreferrer">Add to your apps</a>
     </div>
-  </header>
-  <div class="bot reading">
-    <div class="bot-main">
-      <section class="bot-intro">
-        <p>
-          The Duality.town bot brings this reference to your table’s Discord: roll the Duality Dice,
-          any other dice and the SRD’s loot tables, and look up any rule, class, card, adversary or
-          piece of gear without leaving the conversation. Every lookup links back to its page here.
-          Sign in with the same Discord and it plays your characters from their sheets too.
-        </p>
-        <p>
-          It’s free. On a server it asks to view channels and send messages, so a campaign’s
-          sessions can post to the channel its GM picks. Beyond that it only answers{' '}
-          <code>/{COMMAND}</code> and its “{MESSAGE_MENU}” menu.
-        </p>
-        <div class="bot-add">
-          <a class="btn" href={install(0)} target="_blank" rel="noopener noreferrer">Add to your server</a>
-          <a class="btn" href={install(1)} target="_blank" rel="noopener noreferrer">Add to your apps</a>
-        </div>
-      </section>
-
-      <section class="box">
-        <h2 class="box-label">How to install it</h2>
-        <div class="box-body bot-install">
-          <div>
-            <h3>On a server, for everyone there</h3>
-            <ol>
-              <li>Press <strong>Add to your server</strong>. Discord opens and asks which server.</li>
-              <li>Pick one where you have the Manage Server permission, or ask someone who does.</li>
-              <li>Press <strong>Authorize</strong>. Everyone on that server can now type <code>/{COMMAND}</code>.</li>
-            </ol>
-            <p class="bot-note">
-              Added it before December 2026 and want sessions to post to a channel? Add it again the
-              same way. Nothing is lost.
-            </p>
-          </div>
-          <div>
-            <h3>In your own apps, for you anywhere</h3>
-            <ol>
-              <li>Press <strong>Add to your apps</strong>, then <strong>Authorize</strong>.</li>
-              <li>
-                <code>/{COMMAND}</code> now works for you on any server, in DMs and in group DMs, whether or
-                not the server added it.
-              </li>
-            </ol>
-            <p class="bot-note">
-              A server that limits outside apps may show your replies only to you. Add the bot to the
-              server to share them with the table.
-            </p>
-          </div>
-          <p class="bot-note">
-            Then type <code>/{COMMAND}</code> in any channel and pick a command; Discord shows what each one
-            needs as you go. To remove it, open the server’s Integrations settings, or your own
-            Authorized Apps.
-          </p>
-        </div>
-      </section>
-
-      <h2 class="bot-h">Commands</h2>
-      {groups.map((g) => (
-        <section class="box">
-          <h3 class="box-label">{g.title}</h3>
-          <div class="box-body">
-            <p class="bot-group-intro">{g.intro}</p>
-            <dl class="bot-commands">
-              {g.commands.map((c) => (
-                <div>
-                  <dt><code>{usage(c)}</code></dt>
-                  <dd>
-                    {c.description}.
-                    {EXAMPLES[c.name] && (
-                      <ul class="bot-examples">
-                        {EXAMPLES[c.name].map(([cmd, what]) => (
-                          <li><code>{cmd}</code> {what}</li>
-                        ))}
-                      </ul>
-                    )}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </section>
-      ))}
-      <section class="box">
-        <h3 class="box-label">On any message</h3>
-        <div class="box-body">
-          <dl class="bot-commands">
-            <div>
-              <dt><code>Apps → {MESSAGE_MENU}</code></dt>
-              <dd>
-                Right-click or long-press a message, then Apps. Every SRD entry the message names,
-                only for you, each with a button to post it.
-              </dd>
-            </div>
-          </dl>
-        </div>
-      </section>
-
-      <section class="bot-good">
-        <h2 class="bot-h">Good to know</h2>
-        <ul>
-          <li>
-            Typing <code>/{COMMAND}</code> filters Discord’s command list to just this bot, so your roll
-            never hides among other bots’ commands of the same name.
-          </li>
-          <li>
-            Duality, dice and loot rolls carry a <strong>Roll again</strong> button that only the person
-            who rolled can press.
-          </li>
-          <li>
-            The bot answers from the same SRD 2.0 data as this site, and is built from the same code, so
-            the two never disagree.
-          </li>
-          <li>
-            Running a campaign? Make characters in <a href="/build/">Build</a>, run the table
-            in <a href="/campaigns/">Campaigns</a>, then bind a channel so the bot keeps the GM’s Fear.
-          </li>
-        </ul>
-      </section>
-
-      <p class="bot-credit">
-        Rolls by <a href="https://randsum.dev" target="_blank" rel="noopener noreferrer"><strong>RANDSUM</strong></a>
-      </p>
-      <p class="bot-legal">
-        <a href="/bot/terms/">Terms of Service</a><span aria-hidden="true"> · </span><a href="/bot/privacy/">Privacy Policy</a>
-      </p>
-    </div>
-
-    <aside class="bot-side" aria-label="In your server">
-      <h2 class="bot-h">In your server</h2>
+    <aside class="replies" aria-label="In your server">
+      <h2>In your server</h2>
       <DiscordReply class="dc" reply={DISCORD_SAMPLES.roll} author="Duality.town" avatar="/logo.svg" label="The bot’s reply to a Duality roll: Success with Hope, 17 against 15." />
       <DiscordReply class="dc" reply={DISCORD_SAMPLES.lookup} author="Duality.town" avatar="/logo.svg" label="The bot’s reply to a lookup: the Whirlwind domain card, with a link to its page." />
     </aside>
+    <p class="says">
+      Rolls by <a href="https://randsum.dev" target="_blank" rel="noopener noreferrer">RANDSUM</a>.{' '}
+      <a href="/bot/terms/">Terms of Service</a> and <a href="/bot/privacy/">Privacy Policy</a>.
+    </p>
+  </Fragment>
+
+  <p>
+    The Duality.town bot brings this reference to your table’s Discord: roll the Duality Dice,
+    any other dice and the SRD’s loot tables, and look up any rule, class, card, adversary or
+    piece of gear without leaving the conversation. Every lookup links back to its page here.
+    Sign in with the same Discord and it plays your characters from their sheets too.
+  </p>
+  <p>
+    It’s free. On a server it asks to view channels and send messages, so a campaign’s
+    sessions can post to the channel its GM picks. Beyond that it only answers{' '}
+    <code>/{COMMAND}</code> and its “{MESSAGE_MENU}” menu.
+  </p>
+
+  <h2>How to install it</h2>
+  <div class="blocks">
+    <section class="blk">
+      <h3>On a server, for everyone there</h3>
+      <ol>
+        <li>Press <strong>Add to your server</strong>. Discord opens and asks which server.</li>
+        <li>Pick one where you have the Manage Server permission, or ask someone who does.</li>
+        <li>Press <strong>Authorize</strong>. Everyone on that server can now type <code>/{COMMAND}</code>.</li>
+      </ol>
+      <p class="says">
+        Added it before December 2026 and want sessions to post to a channel? Add it again the
+        same way. Nothing is lost.
+      </p>
+    </section>
+    <section class="blk">
+      <h3>In your own apps, for you anywhere</h3>
+      <ol>
+        <li>Press <strong>Add to your apps</strong>, then <strong>Authorize</strong>.</li>
+        <li>
+          <code>/{COMMAND}</code> now works for you on any server, in DMs and in group DMs, whether or
+          not the server added it.
+        </li>
+      </ol>
+      <p class="says">
+        A server that limits outside apps may show your replies only to you. Add the bot to the
+        server to share them with the table.
+      </p>
+    </section>
   </div>
+  <p>
+    Then type <code>/{COMMAND}</code> in any channel and pick a command; Discord shows what each one
+    needs as you go. To remove it, open the server’s Integrations settings, or your own
+    Authorized Apps.
+  </p>
+
+  <h2>Commands</h2>
+  <div class="blocks masonry">
+    {groups.map((g) => (
+      <section class="blk">
+        <h3>{g.title}</h3>
+        <p class="says">{g.intro}</p>
+        <dl>
+          {g.commands.map((c) => (
+            <div>
+              <dt><code>{usage(c)}</code></dt>
+              <dd>
+                {c.description}.
+                {EXAMPLES[c.name] && (
+                  <ul>
+                    {EXAMPLES[c.name].map(([cmd, what]) => (
+                      <li><code>{cmd}</code> {what}</li>
+                    ))}
+                  </ul>
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    ))}
+    <section class="blk">
+      <h3>On any message</h3>
+      <dl>
+        <div>
+          <dt><code>Apps → {MESSAGE_MENU}</code></dt>
+          <dd>
+            Right-click or long-press a message, then Apps. Every SRD entry the message names,
+            only for you, each with a button to post it.
+          </dd>
+        </div>
+      </dl>
+    </section>
+  </div>
+
+  <h2>Good to know</h2>
+  <ul>
+    <li>
+      Typing <code>/{COMMAND}</code> filters Discord’s command list to just this bot, so your roll
+      never hides among other bots’ commands of the same name.
+    </li>
+    <li>
+      Duality, dice and loot rolls carry a <strong>Roll again</strong> button that only the person
+      who rolled can press.
+    </li>
+    <li>
+      The bot answers from the same SRD 2.0 data as this site, and is built from the same code, so
+      the two never disagree.
+    </li>
+    <li>
+      Running a campaign? Make characters in <a href="/build/">Build</a>, run the table
+      in <a href="/campaigns/">Campaigns</a>, then bind a channel so the bot keeps the GM’s Fear.
+    </li>
+  </ul>
 </Base>
 <style is:global>
   /* The kit's picture of a reply, with the site's mark on its paper disc. */
@@ -240,111 +223,31 @@ const groups = GROUPS.map((g, i) => ({
   }
 </style>
 <style>
-  .bot {
-    display: grid;
-    gap: 1.5rem;
-    align-items: start;
+  .add {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
-  @media (min-width: 64rem) {
-    .bot {
-      grid-template-columns: minmax(0, 1fr) 22rem;
-    }
-    .bot-side {
-      position: sticky;
-      top: 1rem;
-    }
-  }
-  .bot-main,
-  .bot-side {
+  .replies {
     display: grid;
-    gap: 0.75rem;
+    gap: 0.6rem;
     min-width: 0;
   }
-  .bot-main > *,
-  .bot-main > .box + .box {
-    margin: 0;
+  .replies h2 {
+    font-size: 1.16rem;
   }
-  .bot-intro p {
-    margin: 0 0 0.75rem;
-    max-width: var(--measure);
+  dl > div + div {
+    margin-top: 0.7rem;
   }
-  .bot-h {
-    margin: 0.75rem 0 0;
+  dt code {
+    font-weight: 700;
   }
-  .bot-side .bot-h {
-    margin: 0;
+  dd {
+    margin: 0.1rem 0 0;
   }
-  .bot-add {
-    display: flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
-  /* The site's button in Discord's own blue. */
-  .bot-add .btn {
-    border-color: #5865f2;
-    background: #5865f2;
-    color: #fff;
-  }
-  .box-label {
-    margin: 0;
-  }
-  .bot-install {
-    display: grid;
-    gap: 0.75rem;
-  }
-  .bot-install h3 {
-    margin: 0.25rem 0 0.25rem;
-    font-size: 1rem;
-  }
-  .bot-install ol {
-    margin: 0;
-    padding-left: 1.25rem;
-  }
-  .bot-note,
-  .bot-group-intro {
-    margin: 0.35rem 0 0;
+  dd ul {
+    margin: 0.25rem 0 0;
     color: var(--ink-muted);
-    font-size: 0.9rem;
-  }
-  .bot-group-intro {
-    margin: 0 0 0.6rem;
-  }
-  .bot-commands {
-    margin: 0;
-  }
-  .bot-commands > div + div {
-    margin-top: 0.75rem;
-  }
-  .bot-commands dt code {
-    overflow-wrap: anywhere;
-  }
-  .bot-commands dd {
-    margin: 0.15rem 0 0;
-  }
-  .bot-examples {
-    margin: 0.3rem 0 0;
-    padding-left: 1.1rem;
-    font-size: 0.9rem;
-  }
-  .bot-examples code {
-    overflow-wrap: anywhere;
-  }
-  .bot-good ul {
-    margin: 0.5rem 0 0;
-    padding-left: 1.25rem;
-    max-width: var(--measure);
-  }
-  .bot-legal {
-    margin: 0;
-    text-align: center;
-    font-size: 0.85rem;
-  }
-  .bot-credit {
-    margin-top: 0.5rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--rule);
-    text-align: center;
-    font-size: 0.85rem;
-    color: var(--ink-muted);
+    font-size: 0.86rem;
   }
 </style>

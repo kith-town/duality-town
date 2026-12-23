@@ -1,6 +1,8 @@
 ---
 import type { Entity } from 'daggerheart-reference'
 import '../../../../styles/global.css'
+import '../../../../styles/halves.css'
+import '../../../../styles/reference.css'
 import SrdCard from '../../../../components/SrdCard.astro'
 import { all, ref } from '../../../../lib/srd'
 import { EMBEDDABLE, type Embeddable, oembedPath } from '../../../../og/embed'
@@ -77,7 +79,7 @@ const card = collection === 'domain-cards'
   }
   .embed-foot > a {
     font-size: 0.8rem;
-    color: var(--plum);
+    font-weight: 600;
   }
   .embed-foot p {
     margin: 0.3rem 0 0;

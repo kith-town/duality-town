@@ -2,17 +2,34 @@
 /** /how-to-use/<topic>/: one topic, with the others beside it (`lib/howTo.ts`). */
 import { howToTopicHtml } from 'kithtown/core/how-to'
 import 'kithtown/ui/how-to.css'
+import '../../styles/how-to.css'
+import Side from '../../components/Side.astro'
 import Base from '../../layouts/Base.astro'
 import { HOW_TO } from '../../lib/howTo'
 
 export const getStaticPaths = () =>
   HOW_TO.topics.map(topic => ({ params: { topic: topic.slug }, props: { topic } }))
 const { topic } = Astro.props
+/* The kit draws the topic, then the list of them all: the topic is the light half's, the list
+   the dark one's. */
+const html = howToTopicHtml(HOW_TO, topic.slug)
+const list = html.indexOf('<nav')
+const topics = html.slice(list, html.lastIndexOf('</div>'))
+const article = `${html.slice(0, list)}</div>`
 ---
 <Base title={topic.title} description={topic.summary}>
-  <header class="page-head">
-    <a href={HOW_TO.href}>How to use Duality.town</a>
-    <h1>{topic.title}</h1>
-  </header>
-  <Fragment set:html={howToTopicHtml(HOW_TO, topic.slug)} />
+  <Fragment slot="side">
+    <Side back={{ href: HOW_TO.href, label: 'How to use Duality.town' }} title={topic.title} />
+    <details class="toc-box st-how-to-all" open>
+      <summary>All topics</summary>
+      <Fragment set:html={topics} />
+    </details>
+  </Fragment>
+  <Fragment set:html={article} />
 </Base>
+
+<script>
+  import { foldContents } from '../../lib/sections'
+  const all = document.querySelector<HTMLDetailsElement>('.toc-box')
+  if (all) foldContents(all)
+</script>

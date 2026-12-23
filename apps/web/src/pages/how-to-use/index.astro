@@ -2,13 +2,17 @@
 /** /how-to-use/: every topic of the section, by who it is for (`lib/howTo.ts`). */
 import { howToIndexHtml } from 'kithtown/core/how-to'
 import 'kithtown/ui/how-to.css'
+import '../../styles/how-to.css'
+import Side from '../../components/Side.astro'
 import Base from '../../layouts/Base.astro'
 import { HOW_TO } from '../../lib/howTo'
+
+const description =
+  'Short pages on using Duality.town: looking up a rule, making a character, joining a campaign and running one.'
 ---
-<Base
-  title="How to use Duality.town"
-  description="Short pages on using Duality.town: looking up a rule, making a character, joining a campaign and running one."
->
-  <header class="page-head"><h1>How to use Duality.town</h1></header>
+<Base title="How to use Duality.town" description={description}>
+  <Side slot="side" title="How to use Duality.town">
+    <p>{description}</p>
+  </Side>
   <Fragment set:html={howToIndexHtml(HOW_TO)} />
 </Base>

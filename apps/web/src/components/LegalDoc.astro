@@ -1,7 +1,8 @@
 ---
-/** A legal page (the site's privacy, the bot's terms and privacy): a plain column of prose under a title. */
+/** A legal page (the site's privacy, the bot's terms and privacy): its sections beside a plain column of prose. */
 import Base from '../layouts/Base.astro'
 import { LAST_UPDATED } from '../lib/botLegal'
+import Side from './Side.astro'
 
 interface Props {
   title: string
@@ -25,40 +26,31 @@ const {
 } = Astro.props
 ---
 <Base title={site ? title : `Discord bot ${title}`} description={description}>
-  <header class="page-head">
-    {!site && <nav class="crumbs"><a href="/bot/">Discord bot</a></nav>}
-    <h1>{heading}</h1>
-    <p class="legal-updated">{site ? 'Duality.town' : 'Duality.town Discord bot'} · Last updated {updated}</p>
-  </header>
-  <div class:list={contents.length > 0 && 'rules-layout'}>
+  <Fragment slot="side">
+    <Side back={site ? undefined : { href: '/bot/', label: 'Discord bot' }} title={heading}>
+      <p slot="about">Last updated {updated}</p>
+    </Side>
     {contents.length > 0 && (
-      <details class="box toc-box" open>
-        <summary class="box-label">On this page</summary>
-        <ul class="box-body">
-          {contents.map((c) => <li><a href={`#${c.id}`}>{c.heading}</a></li>)}
-        </ul>
+      <details class="toc-box" open>
+        <summary>On this page</summary>
+        <ul>{contents.map((c) => <li><a href={`#${c.id}`}>{c.heading}</a></li>)}</ul>
       </details>
     )}
-    <article class="legal rules-body">
-      <slot />
-    </article>
-  </div>
+  </Fragment>
+  <article class="legal rules-body">
+    <slot />
+  </article>
 </Base>
 <script>
   import { startSections } from '../lib/sections'
   startSections()
 </script>
 <style>
-  .legal-updated {
-    margin: 0.25rem 0 0;
-    color: var(--ink-muted);
-    font-size: 0.85rem;
-  }
-  .legal {
-    max-width: var(--measure);
-  }
   .legal :global(h2) {
     margin: 1.5rem 0 0.4rem;
+  }
+  .legal > :global(:first-child) {
+    margin-top: 0;
   }
   .legal :global(h3) {
     margin: 1rem 0 0.3rem;
@@ -72,8 +64,6 @@ const {
   }
   .legal :global(.legal-see) {
     margin-top: 1.5rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--rule);
     color: var(--ink-muted);
     font-size: 0.9rem;
   }

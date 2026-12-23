@@ -1,0 +1,24 @@
+---
+/**
+ * How a page's dark half opens (`slot="side"` of Base.astro): the way back, the page's name, and
+ * what it is in a line. What is set or marked there follows in the slot.
+ */
+interface Props {
+  back?: { href: string; label: string } | undefined
+  title: string
+  /** What it is, under the name: "Tier 1 solo adversary, level 1". */
+  kind?: string | undefined
+}
+const { back, title, kind } = Astro.props
+---
+<header class="is-of">
+  {back && (
+    <nav class="crumbs" aria-label="Back">
+      <a href={back.href}><span aria-hidden="true">‹</span> {back.label}</a>
+    </nav>
+  )}
+  <h1>{title}</h1>
+  {kind && <p class="kind">{kind}</p>}
+  <slot name="about" />
+</header>
+<slot />

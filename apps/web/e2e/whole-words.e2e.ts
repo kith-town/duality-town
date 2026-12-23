@@ -55,6 +55,42 @@ test('no word is split across two lines on a reference page', async ({ page }) =
   }
 })
 
+/** The words of a list that end past their own column. */
+const pastTheirColumn = (page: Page) =>
+  page.evaluate(() => {
+    const past: string[] = []
+    const range = document.createRange()
+    for (const cell of document.querySelectorAll('.view-rows :is(td, th)')) {
+      if (!cell.checkVisibility()) continue
+      const edge = cell.getBoundingClientRect().right
+      const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT)
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!node.textContent?.trim() || node.parentElement?.closest('.pick')) continue
+        range.selectNodeContents(node)
+        const ends = [...range.getClientRects()].map(box => box.right)
+        if (Math.max(0, ...ends) > edge + 1) past.push(node.textContent)
+      }
+    }
+    return past
+  })
+
+test('no column of a list prints over the next, however wide the window', async ({
+  page,
+  isMobile
+}) => {
+  test.skip(isMobile, 'a window is resized')
+  for (const list of ['weapons', 'armor', 'domain-cards', 'adversaries']) {
+    await page.goto(`/${list}/`)
+    await kitSettled(page)
+    await page.evaluate(() => document.fonts.ready)
+    for (const width of [700, 768, 1024, 1180, 1280]) {
+      await page.setViewportSize({ width, height: 800 })
+      expect.soft(await pastTheirColumn(page), `${list} at ${width}px`).toEqual([])
+      expect.soft(await sideways(page), `${list} at ${width}px`).toBeLessThanOrEqual(0)
+    }
+  }
+})
+
 test('no word is split across two lines on a character sheet', async ({ page }) => {
   await buildBard(page)
   await page.locator('.wz-top').getByRole('link', { name: 'Done' }).click()

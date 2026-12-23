@@ -7,6 +7,7 @@ import { kithAccountSettings } from 'kithtown/kith/core'
  * "Delete account" posts `/auth/delete-account/` once the player has typed
  * DELETE, then signs out here and removes this browser's copy. Kith.town's Account page links here.
  */
+import Side from '../components/Side.astro'
 import Base from '../layouts/Base.astro'
 import { AUTH_PATHS } from '../lib/auth/paths'
 
@@ -14,31 +15,36 @@ import { AUTH_PATHS } from '../lib/auth/paths'
 const kith = kithAccountSettings('Duality.town')
 ---
 <Base title="Your account" description="Your Duality.town account: where sign-in, email and notifications are set, and downloading or deleting your data.">
-  <div class="account-page">
-    <h1>Your account</h1>
-    <p data-signed-out hidden>
-      <a href={`${AUTH_PATHS.signIn}?to=${encodeURIComponent('/account/')}`} data-sign-in>Sign in</a>
-      to download or delete your account’s data.
-    </p>
-    <p data-unknown role="status" hidden>Duality.town can’t tell who is signed in right now. Trying again…</p>
-    <div data-signed-in hidden>
-      <p>Signed in as <strong data-name></strong>.</p>
+  <Side slot="side" title="Your account">
+    <p slot="about" data-signed-in hidden>Signed in as <strong data-name></strong></p>
+  </Side>
 
+  <p data-signed-out hidden>
+    <a href={`${AUTH_PATHS.signIn}?to=${encodeURIComponent('/account/')}`} data-sign-in>Sign in</a>{' '}
+    to download or delete your account’s data.
+  </p>
+  <p data-unknown role="status" hidden>Duality.town can’t tell who is signed in right now. Trying again…</p>
+  <div class="blocks masonry" data-signed-in hidden>
+    <section class="blk">
       <h2>{kith.heading}</h2>
       <p>{kith.body}</p>
       <p><st-button native><a class="btn ghost" href={kith.href}>{kith.label}</a></st-button></p>
-      <p>
+      <p class="says">
         On this site: light or dark and Table or Cards are kept in this browser, and each character
         is shared or made Private from its own sheet. <a href="/privacy/">Privacy Policy</a>
       </p>
+    </section>
 
+    <section class="blk">
       <h2>Download my data</h2>
       <p>
         One file with everything your account holds here: characters, the campaigns you run
         and play in, bound Discord channels and feedback you sent that we haven’t posted yet.
       </p>
       <p><st-button native><a class="btn ghost" href={AUTH_PATHS.exportAccount} download>Download my data</a></st-button></p>
+    </section>
 
+    <section class="blk">
       <h2>Delete account</h2>
       <p>
         Deletes your Duality.town account and every character and campaign in it, uploaded artwork
@@ -53,11 +59,11 @@ const kith = kithAccountSettings('Duality.town')
           <span>Type <strong>DELETE</strong> to confirm</span>
           <input name="confirm" autocomplete="off" required pattern="[Dd][Ee][Ll][Ee][Tt][Ee]" title="Type DELETE to confirm" />
         </label>
-        <p><st-button native><button class="btn danger" type="submit">Delete account</button></st-button></p>
+        <st-button native><button class="btn danger" type="submit">Delete account</button></st-button>
       </form>
-    </div>
-    <p class="answer" role="status" data-answer></p>
+    </section>
   </div>
+  <p class="answer" role="status" data-answer></p>
 </Base>
 
 <script>
@@ -68,7 +74,7 @@ const kith = kithAccountSettings('Duality.town')
   const signInLink = document.querySelector<HTMLAnchorElement>('[data-sign-in]')
   if (signInLink) signInLink.href = signInFor('/account/', window.location.hostname)
 
-  const signedIn = document.querySelector<HTMLElement>('[data-signed-in]')
+  const signedIn = document.querySelectorAll<HTMLElement>('[data-signed-in]')
   const signedOut = document.querySelector<HTMLElement>('[data-signed-out]')
   const unknown = document.querySelector<HTMLElement>('[data-unknown]')
   const name = document.querySelector<HTMLElement>('[data-name]')
@@ -77,7 +83,7 @@ const kith = kithAccountSettings('Duality.town')
 
   const render = () => {
     const s = sessionState()
-    if (signedIn) signedIn.hidden = s.status !== 'signedIn'
+    for (const el of signedIn) el.hidden = s.status !== 'signedIn'
     if (signedOut) signedOut.hidden = s.status !== 'signedOut'
     if (unknown) unknown.hidden = !(s.status === 'loading' && s.failed)
     if (name && s.status === 'signedIn') name.textContent = s.account.name ?? 'you'
@@ -137,14 +143,17 @@ const kith = kithAccountSettings('Duality.town')
 </script>
 
 <style>
-  .account-page {
-    max-width: 38rem;
-  }
-  label {
-    display: grid;
-    gap: 0.4rem;
+  form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+    margin-top: 0.3rem;
   }
   input {
-    max-width: 14rem;
+    max-width: 10rem;
+  }
+  .answer:empty {
+    margin: 0;
   }
 </style>

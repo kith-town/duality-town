@@ -36,17 +36,18 @@ export const embedPath = (c: Embeddable, slug: string) => `/embed/${c}/${slug}/`
 export const oembedPath = (c: Embeddable, slug: string) => `/embed/${c}/${slug}/oembed.json`
 
 /**
- * The iframe's starting size, before `/embed.js` fits its height to the content. Domain cards are
- * a fixed shape; any other card's height follows its text, so it is estimated from the length
- * (fitted to the built pages, erring tall: a short frame scrolls, a tall one only leaves space).
+ * The iframe's starting size, before `/embed.js` fits its height to the content. A card's height
+ * follows its text, so it is estimated from the length (fitted to the built pages, erring tall: a
+ * short frame scrolls, a tall one only leaves space). A domain card is narrow.
  */
 export function embedSize(
   c: Embeddable,
   entity: Entity<Embeddable>
 ): { width: number; height: number } {
-  if (c === 'domain-cards') return { width: 340, height: 600 }
   const chars = JSON.stringify(entity).length
-  return { width: 560, height: Math.min(2400, Math.round(360 + chars * 0.45)) }
+  return c === 'domain-cards'
+    ? { width: 340, height: Math.round(220 + chars * 0.6) }
+    : { width: 560, height: Math.min(2400, Math.round(400 + chars * 0.45)) }
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')

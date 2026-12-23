@@ -1,0 +1,19 @@
+---
+/** An entry's numbers in a row, each over its name: what a class, a weapon or a stat block is read for first. */
+import type { Figure } from '../lib/entry'
+
+interface Props {
+  figures: Figure[]
+}
+const { figures } = Astro.props
+---
+{figures.length > 0 && (
+  <dl class="figures">
+    {figures.map(({ name, value }) => (
+      <div class="figure">
+        <dt class="figure-name">{name}</dt>
+        <dd class:list={['num', { word: !/\d/.test(String(value)) }]}>{value}</dd>
+      </div>
+    ))}
+  </dl>
+)}

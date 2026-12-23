@@ -276,7 +276,7 @@ const SPECS: { [C in Comparable]: { rows: string[]; cells: (e: Entity<C>) => str
       `${dash(a.thresholds.major)}/${dash(a.thresholds.severe)}`,
       dash(a.hp),
       dash(a.stress),
-      `${a.attack.modifier} ${a.attack.name}\n${a.attack.range} · ${a.attack.damage} ${a.attack.direct ? 'direct ' : ''}${dmg(a.attack.damageType)}`,
+      `${a.attack.modifier} ${a.attack.name}\n${a.attack.range}, ${a.attack.damage} ${a.attack.direct ? 'direct ' : ''}${dmg(a.attack.damageType)}`,
       a.experiences?.length ? a.experiences.join('\n') : '—',
       a.motives,
       names(a.features)
@@ -321,7 +321,7 @@ const SPECS: { [C in Comparable]: { rows: string[]; cells: (e: Entity<C>) => str
       b.examples,
       b.traitBonus ? `${cap(b.traitBonus.trait)} +${b.traitBonus.bonus}` : '—',
       b.evasionBonus ? `+${b.evasionBonus}` : '—',
-      b.attack ? `${b.attack.range} · ${b.attack.damage} ${dmg(b.attack.damageType)}` : '—',
+      b.attack ? `${b.attack.range}, ${b.attack.damage} ${dmg(b.attack.damageType)}` : '—',
       b.advantages?.length ? b.advantages.map(cap).join(', ') : '—',
       names(b.features)
     ]

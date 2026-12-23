@@ -1,0 +1,745 @@
+/* Every page is the site's mark: a dark half and a light one. The dark half says what the page is
+   of, and holds what you set or mark there; it stays in view. The light half is what you read, or
+   what you do, a page of it at a time. Neither has a line or a box in it: the side a thing is on
+   says what sort of thing it is, and a block of rules is a tint of what it belongs to. */
+
+/* ---- The two halves ------------------------------------------------------------------------- */
+
+/* The halves run to the window's edges, and down to the footer. */
+body:has(.halves) .site-footer {
+  margin-top: 0;
+}
+body main:has(.halves) {
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+main :has(.halves) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.halves {
+  --edge: max(var(--st-gutter), calc((100% - var(--st-frame)) / 2));
+  --side: 22rem;
+  display: grid;
+  flex: 1;
+  grid-template-columns:
+    var(--edge) var(--side) minmax(0, calc(var(--st-frame) - var(--side)))
+    minmax(var(--st-gutter), 1fr);
+  grid-template-rows: auto 1fr;
+  padding: 0;
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+/* Wide windows: from the window's own middle, as the header is (Base.astro). */
+@media screen and (min-width: 78.01rem) {
+  .halves {
+    --edge: calc((100vw - var(--st-frame)) / 2);
+  }
+}
+.half-dark,
+.half-light {
+  display: grid;
+  grid-row: 2;
+  grid-template-columns: subgrid;
+  align-content: start;
+}
+.half-dark {
+  grid-column: 1 / 3;
+  background: var(--dark);
+  color: var(--ink);
+}
+.half-light {
+  position: relative;
+  grid-column: 3 / 5;
+  background: var(--light);
+}
+.half-light > * {
+  grid-column: 1;
+  min-width: 0;
+  padding-left: 2.6rem;
+}
+/* What a page of the site's own has on its light half (Base.astro): one run of text and blocks. */
+.half-light > .light-in {
+  padding-block: 1.5rem 2.5rem;
+}
+.light-in > :first-child {
+  margin-top: 0;
+}
+.light-in > :last-child {
+  margin-bottom: 0;
+}
+/* The dark half stays beside the light one. One taller than the window sticks by its foot
+   (lib/tall.ts writes `--tall`). */
+.stay {
+  position: sticky;
+  top: min(0px, calc(100dvh - var(--tall, 0px)));
+  display: grid;
+  grid-column: 2;
+  align-content: start;
+  align-self: start;
+  gap: 1.15rem;
+  min-width: 0;
+  padding: 1.4rem 2.6rem max(1.5rem, var(--stop-room, 0px)) 0;
+}
+.half-dark :is(h1, h2, h3, p, ul, ol, dl, dd, figure) {
+  margin: 0;
+}
+.half-dark :is(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+
+/* On screen the dark half is dark in both themes; on paper it is paper. */
+@media screen {
+  .half-dark,
+  .sheet-lead,
+  .quickbar,
+  .scard-top,
+  .compare-tray {
+    color-scheme: dark;
+    --ink: var(--on-dark);
+    --ink-soft: #ddd5ea;
+    --ink-muted: var(--soft-dark);
+    --plum: #cdbcf2;
+    --frame: #9a8bbd;
+    --band: #4a3f66;
+    --paper: var(--dark);
+    --paper-raised: color-mix(in srgb, #fff 9%, var(--dark));
+    --paper-sunk: color-mix(in srgb, #000 20%, var(--dark));
+    --rule: color-mix(in srgb, #fff 18%, var(--dark));
+    --light: var(--dark);
+    --block: var(--paper-raised);
+    --link: #8fdde1;
+    --tone: 55%;
+    --tone-to: #fff;
+  }
+}
+
+/* ---- What a page is of ---------------------------------------------------------------------- */
+
+/* The way back, over the name. */
+.crumbs a,
+.who .back {
+  display: inline-flex;
+  gap: 0.3em;
+  color: var(--ink-muted);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.crumbs a:hover,
+.who .back:hover {
+  color: var(--ink);
+}
+.half-dark h1 {
+  font-size: 1.85rem;
+  overflow-wrap: break-word;
+}
+/* A page's name, with what it is in a line or two under it. */
+.is-of {
+  display: grid;
+  gap: 0.3rem;
+}
+.is-of p {
+  color: var(--ink-muted);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+.is-of .kind {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ---- Words and numbers ---------------------------------------------------------------------- */
+
+.num {
+  font-family: var(--font-heading);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  line-height: 1;
+}
+/* A number you read, over what it is. */
+.figure {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.15rem;
+  text-align: center;
+}
+.figure-name {
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.figure small {
+  color: var(--ink-muted);
+  font-size: 0.76rem;
+  line-height: 1.3;
+}
+/* An entry's numbers in a row (Figures.astro), feet and names level whatever their size. */
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.9rem 1.9rem;
+}
+.figures .num {
+  order: -1;
+  font-size: 2.3rem;
+}
+.figures .num.word {
+  padding-bottom: 0.15rem;
+  font-size: 1.35rem;
+}
+/* Quieter: what explains a mark, and what is not there yet. */
+.says {
+  color: var(--ink-muted);
+  font-size: 0.86rem;
+}
+.of {
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+.lnk {
+  appearance: none;
+  padding: 0.15rem 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: 700 0.86rem / 1.4 var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+}
+.lnk:hover {
+  text-decoration: underline;
+}
+.lnk:disabled {
+  color: var(--ink-muted);
+  cursor: not-allowed;
+}
+
+/* The threshold rail points the way damage climbs: at or past a number, read to its right. Each
+   piece is an arrow that nests into the next, a shade deeper as the harm grows. */
+.damage {
+  container: rail / inline-size;
+}
+.thresholds {
+  --d: 11px;
+  display: flex;
+  overflow: clip;
+  height: 46px;
+  border-radius: 8px;
+}
+.th-part {
+  display: flex;
+  flex: 1 1 auto;
+}
+.th-band,
+.thresholds .th-num {
+  display: grid;
+  place-content: center;
+  margin: 0;
+  border: 0;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--d)) 0,
+    100% 50%,
+    calc(100% - var(--d)) 100%,
+    0 100%,
+    var(--d) 50%
+  );
+}
+.th-part + .th-part,
+.thresholds .th-num ~ .th-band {
+  margin-left: calc(0px - var(--d));
+}
+.th-band {
+  --deep: 9%;
+  flex: 1 1 auto;
+  justify-items: center;
+  padding: 0 calc(var(--d) + 2px);
+  background: color-mix(in srgb, #fff var(--deep), var(--dark));
+  color: var(--ink);
+  font: 500 0.78rem / 1.25 var(--font-body);
+  white-space: nowrap;
+}
+.th-band b {
+  font-size: 0.9rem;
+}
+.th-part:nth-child(2) .th-band {
+  --deep: 15%;
+}
+.th-part:nth-child(3) .th-band {
+  --deep: 21%;
+}
+.th-part:nth-child(4) .th-band {
+  --deep: 27%;
+}
+.thresholds .th-num {
+  padding: 0 calc(var(--d) + 0.25rem);
+  background: color-mix(in srgb, #000 34%, var(--dark));
+  color: var(--gold);
+  font: 800 1.3rem / 1 var(--font-heading);
+  text-decoration: none;
+}
+.th-part:first-child .th-band {
+  padding-left: 0.4rem;
+  clip-path: polygon(0 0, calc(100% - var(--d)) 0, 100% 50%, calc(100% - var(--d)) 100%, 0 100%);
+}
+.th-part:last-child .th-band {
+  padding-right: 0.4rem;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, var(--d) 50%);
+}
+/* Four bands, with Massive damage: smaller, and where even that is too wide, two rows. */
+@container rail (width < 24rem) {
+  .thresholds:has(.th-part:nth-child(4)) {
+    --d: 7px;
+  }
+  .thresholds:has(.th-part:nth-child(4)) .th-band {
+    padding-inline: calc(var(--d) + 1px);
+    font-size: 0.68rem;
+  }
+  .thresholds:has(.th-part:nth-child(4)) .th-band b {
+    font-size: 0.74rem;
+  }
+  .thresholds:has(.th-part:nth-child(4)) .th-num {
+    padding-inline: calc(var(--d) + 1px);
+    font-size: 1rem;
+  }
+}
+@container rail (width < 18.5rem) {
+  .thresholds:has(.th-part:nth-child(4)) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: 88px;
+  }
+  .thresholds:has(.th-part:nth-child(4)) .th-part:nth-child(3) {
+    margin-left: 0;
+  }
+}
+
+/* A level or a tier on the seam between the halves, in the site's mark: half dark, half gold. */
+.half-light > .seal {
+  position: absolute;
+  top: 1.05rem;
+  left: 0;
+  z-index: 2;
+  padding: 0;
+  translate: -50% 0;
+}
+.seal .tell {
+  display: block;
+  border-radius: 50%;
+}
+.seal svg {
+  display: block;
+  width: 66px;
+  height: 66px;
+}
+.seal-all {
+  fill: var(--dark);
+  stroke: var(--gold);
+  stroke-linejoin: round;
+  stroke-width: 3;
+}
+.seal-half {
+  fill: var(--gold);
+}
+.seal text {
+  font-family: var(--font-heading);
+  font-weight: 800;
+}
+.seal-word {
+  fill: var(--gold);
+  font-size: 15px;
+}
+.seal-word.long {
+  font-size: 12px;
+}
+.seal-n {
+  fill: var(--on-gold);
+  font-size: 26px;
+}
+.seal-n.long {
+  font-size: 20px;
+}
+
+/* ---- What you press ------------------------------------------------------------------------- */
+
+/* The pages of a thing, over them: a gold line under the one you are on. */
+.sheet-tabs {
+  display: flex;
+  gap: 1.5rem;
+  margin: 0;
+  padding-left: 0.6rem;
+  border: 0;
+  background: none;
+}
+.sheet-tabs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-muted);
+  font: 800 1.18rem / 1 var(--font-heading);
+  letter-spacing: normal;
+  text-decoration: none;
+  text-transform: none;
+}
+.sheet-tabs a:hover {
+  color: var(--ink);
+}
+.sheet-tabs a[aria-current] {
+  box-shadow: inset 0 -4px 0 var(--gold);
+  color: var(--ink);
+}
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  margin-right: -0.8rem;
+}
+.act {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 0.8rem;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  font: 700 0.9rem / 1.2 var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+}
+.act:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+/* Gold is for what comes next: a roll on the sheet, the way on from a page. */
+.go {
+  appearance: none;
+  flex: none;
+  min-height: 34px;
+  padding: 0 0.95rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--gold);
+  color: var(--on-gold);
+  font: 700 0.88rem / 1.2 var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+}
+a.go {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+}
+.go:hover:not(:disabled) {
+  background: #dfb552;
+}
+.go:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* ---- Blocks --------------------------------------------------------------------------------- */
+
+/* A block: a tint of what it belongs to. */
+.blk,
+.wp {
+  display: grid;
+  align-content: start;
+  gap: 0.45rem;
+  min-width: 0;
+  padding: 0.95rem 1.1rem 1.05rem;
+  border-radius: 12px;
+  background: var(--block);
+}
+.blk[data-tint] {
+  background: color-mix(in srgb, var(--t) 11%, var(--light));
+}
+@media screen {
+  :root[data-theme='dark'] .blk[data-tint] {
+    background: color-mix(in oklab, var(--t) 15%, #2f273d);
+  }
+}
+:is(.blk, .wp) > * {
+  margin: 0;
+}
+.blk-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+.blk > :is(h2, h3),
+.blk-head :is(h2, h3) {
+  margin: 0;
+  font-size: 1.16rem;
+}
+.blk-head :is(h2, h3) a {
+  color: inherit;
+  text-decoration: none;
+}
+.blk-head :is(h2, h3) a:hover {
+  text-decoration: underline;
+}
+.from {
+  flex: none;
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+}
+.blk .md,
+.wp p {
+  font-size: 0.9rem;
+}
+.blk .domain-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.blocks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+/* The packed grid ends in one more gap than it shows. */
+.blocks[data-lanes] {
+  margin-bottom: -1rem;
+}
+.wp-damage {
+  font-size: 1.55rem;
+  white-space: nowrap;
+}
+.wp-how {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+
+/* ---- Reading -------------------------------------------------------------------------------- */
+
+/* Prose on the light half keeps the measure it is read at, and so does a block on its own. */
+.light-in > :is(.md, p, ul, ol, form, article, section:not(.wide, [data-group])) {
+  max-width: var(--measure);
+}
+.light-in > .blocks:not(:has(> :nth-child(2))) {
+  grid-template-columns: minmax(0, var(--measure));
+}
+:where(.light-in) :is(ul, ol):where(:not([class])) {
+  padding-left: 1.2rem;
+}
+:where(.light-in :is(ul, ol):not([class])) > li + li {
+  margin-top: 0.25rem;
+}
+/* Sections in columns, in the order they are read: as many as are wide enough. */
+.columns {
+  columns: 2 19rem;
+  column-gap: 2rem;
+  margin-bottom: -1.9rem;
+}
+.columns > * {
+  break-inside: avoid;
+  margin: 0 0 1.9rem;
+}
+.columns h2 {
+  margin: 0 0 0.45rem;
+}
+.columns > * > :last-child {
+  margin-bottom: 0;
+}
+/* Places to go: each a link, with what is there under it. */
+.places {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.places li > a:not(.chip) {
+  font-weight: 700;
+  text-decoration: none;
+}
+.places li > a:not(.chip):hover {
+  text-decoration: underline;
+}
+.places small {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+/* ---- Contents ------------------------------------------------------------------------------- */
+
+/* What is on the page, beside it: a long list scrolls inside the half, never past the window. */
+.toc-box {
+  font-size: 0.9rem;
+}
+@media screen and (min-width: 60.01rem) {
+  .stay:has(> .toc-box) {
+    display: flex;
+    flex-direction: column;
+    max-height: 100dvh;
+  }
+  .stay:has(> .toc-box) > * {
+    flex: none;
+  }
+  .stay > .toc-box {
+    flex: 0 1 auto;
+    min-height: 6rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+}
+.toc-box > summary {
+  margin: 0;
+  color: var(--ink);
+  font: 800 1.06rem / 1.3 var(--font-heading);
+  list-style: none;
+  cursor: default;
+}
+.toc-box > summary::-webkit-details-marker {
+  display: none;
+}
+.toc-box ul {
+  margin: 0.4rem 0 0;
+}
+.toc-box li a {
+  display: block;
+  padding: 0.24rem 0.6rem;
+  border-radius: 8px;
+  color: var(--ink-muted);
+  line-height: 1.35;
+  text-decoration: none;
+}
+.toc-box li a:hover {
+  color: var(--ink);
+}
+/* The section being read (lib/sections.ts), or the page you are on. */
+.toc-box li a[aria-current] {
+  background: color-mix(in srgb, var(--gold) 20%, transparent);
+  color: var(--ink);
+  font-weight: 700;
+}
+@media (max-width: 60rem) {
+  /* Narrow: the contents come before the text, folded, and open on a tap. */
+  .toc-box > summary {
+    display: flex;
+    justify-content: space-between;
+    cursor: pointer;
+  }
+  .toc-box > summary::after {
+    content: 'Show';
+    color: var(--link);
+    font: 700 0.86rem / 1.6 var(--font-body);
+  }
+  .toc-box[open] > summary::after {
+    content: 'Hide';
+  }
+}
+
+/* ---- Narrower: the halves stack, the dark one first ----------------------------------------- */
+
+@media (max-width: 60rem) {
+  .halves {
+    grid-template-columns: var(--st-gutter) minmax(0, 1fr) var(--st-gutter);
+    grid-template-rows: auto auto 1fr;
+  }
+  .half-dark {
+    grid-column: 1 / -1;
+  }
+  .stay {
+    position: static;
+    padding: 1.2rem 0 1.9rem;
+  }
+  .half-light {
+    grid-row: 3;
+    grid-column: 1 / -1;
+  }
+  .half-light > * {
+    grid-column: 2;
+    padding-left: 0;
+  }
+  .half-light > .seal {
+    top: -1.8rem;
+    right: var(--st-gutter);
+    left: auto;
+    translate: none;
+  }
+  .half-light:has(> .seal) > .light-in {
+    padding-top: 2.2rem;
+  }
+  .seal svg {
+    width: 56px;
+    height: 56px;
+  }
+  .sheet-tabs {
+    padding-left: 0;
+  }
+}
+@media (max-width: 40rem) {
+  .sheet-tabs {
+    width: 100%;
+    gap: 0;
+    justify-content: space-between;
+  }
+  .sheet-tabs a {
+    font-size: 1.02rem;
+  }
+  .acts {
+    margin-left: -0.8rem;
+  }
+  .blocks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- Paper: both halves on white, one after the other --------------------------------------- */
+
+@media print {
+  .halves,
+  .half-dark,
+  .half-light,
+  .stay {
+    display: block;
+    position: static;
+    padding: 0;
+    background: none;
+  }
+  .half-light > * {
+    padding: 0;
+  }
+  .half-light > .seal {
+    display: none;
+  }
+  .half-dark .stay > * + * {
+    margin-top: 0.6rem;
+  }
+  .half-light > .light-in {
+    padding-block: 0.8rem 0;
+  }
+  .toc-box {
+    display: none;
+  }
+  .th-band {
+    background: color-mix(in srgb, var(--plum) calc(var(--deep) + 4%), #fff);
+    print-color-adjust: exact;
+  }
+  .thresholds .th-num {
+    background: #fff;
+    color: var(--ink);
+  }
+}

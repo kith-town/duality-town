@@ -1,0 +1,80 @@
+/* How to use (kithtown/ui/how-to.css) in the two halves: its boxes are tinted blocks with no line
+   round them, and nothing in a list has a rule over it. */
+
+.st-how-to-index {
+  gap: 1rem;
+}
+.st-how-to-group {
+  padding: 0.95rem 1.1rem 1.05rem;
+  border: 0;
+  border-radius: 12px;
+  background: var(--block);
+}
+:is(.st-how-to-group, .st-how-to-lists) h2 {
+  font: 800 1.16rem / 1.2 var(--font-heading);
+}
+.st-how-to-group li {
+  padding-block: 0.45rem 0;
+}
+.st-how-to-group li + li {
+  border: 0;
+}
+.st-how-to-group a {
+  padding-block: 0.1rem;
+  text-decoration: none;
+}
+.st-how-to-group a:hover {
+  text-decoration: underline;
+}
+.st-how-to-group li p {
+  font-size: 0.86rem;
+}
+
+.st-how-to-topic {
+  grid-template-columns: minmax(0, 1fr);
+}
+.st-how-to-topic > article {
+  max-inline-size: var(--measure);
+}
+.st-how-to-lede {
+  font-size: 1.06rem;
+}
+.st-how-to-steps > li::before {
+  color: var(--ink);
+  font: 800 1.5rem / 1 var(--font-heading);
+}
+.st-how-to-lists li {
+  padding-block: 0.2rem;
+  border: 0;
+}
+.st-how-to-topic .st-how-to-action {
+  min-block-size: 36px;
+  padding-inline: 0.95rem;
+  border-radius: 8px;
+  background: var(--gold);
+  color: var(--on-gold);
+  font-size: 0.88rem;
+}
+.st-how-to-topic .st-how-to-action:hover {
+  filter: brightness(0.94);
+}
+
+/* Every topic, on the dark half: whom each group is for, over its topics. */
+.st-how-to-all nav > p {
+  margin-top: 0.7rem;
+  color: var(--ink);
+  font-weight: 700;
+}
+.st-how-to-all nav > ul {
+  margin-top: 0.15rem;
+}
+@media (pointer: coarse) {
+  .st-how-to-topic .st-how-to-action {
+    min-block-size: 44px;
+  }
+}
+@media print {
+  .st-how-to-foot {
+    display: none;
+  }
+}

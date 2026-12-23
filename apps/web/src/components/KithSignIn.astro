@@ -6,14 +6,17 @@
  * Kith.town from this site's Worker (`AUTH_PATHS.relay`), never from the page;
  * Discord and Google pass through Kith.town only as redirects and come
  * straight back. "Sign in" signs in at once when the visitor is already
- * signed in on Kith.town, and lands here otherwise (`ownSignIn`).
+ * signed in on Kith.town, and lands here otherwise (`ownSignIn`). The form draws
+ * the page's heading and says whose account it is, so the dark half says what it is for.
  */
 import 'kithtown/kith/ui/sign-in.css'
+import Base from '../layouts/Base.astro'
 import { AUTH_PATHS, KITH, SIGN_IN_PAGES } from '../lib/auth/paths'
-import Plate from './Plate.astro'
+import Mark from './Mark.astro'
 
-type Props = { view: 'sign-in' | 'sign-up' | 'reset' }
-const { view } = Astro.props
+type Props = { view: 'sign-in' | 'sign-up' | 'reset'; title: string }
+const { view, title } = Astro.props
+const about = 'Your Kith.town account, for Duality.town and every Kith.town site.'
 const through = (provider: 'discord' | 'google') =>
   `${AUTH_PATHS.handOff}?from=${KITH.name}&sign-in=${provider}`
 const paths = JSON.stringify({
@@ -26,7 +29,13 @@ const paths = JSON.stringify({
 })
 ---
 
-<Plate width="28rem">
+<Base title={title} description={about} noindex>
+  <div slot="side" class="whose">
+    <p class="name">Duality.town</p>
+    <p>Reading needs no account. Sign in, and everything you make saves to your account.</p>
+  </div>
+  <div slot="seal" class="seal"><Mark size={66} /></div>
+
   <st-sign-in
     data-kith-sign-in
     data-paths={paths}
@@ -37,7 +46,7 @@ const paths = JSON.stringify({
     sign-in-href={SIGN_IN_PAGES.signIn}
     sign-up-href={SIGN_IN_PAGES.signUp}
   ></st-sign-in>
-</Plate>
+</Base>
 
 <script>
   import 'kithtown/kith/ui/sign-in'
@@ -57,3 +66,26 @@ const paths = JSON.stringify({
     }
   }
 </script>
+
+<style>
+  .whose {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .name {
+    font: 800 1.85rem / 1.15 var(--font-heading);
+  }
+  /* The kit's form in the site's look: gold for the way in, boxes that are a tint of the ink. */
+  st-sign-in {
+    margin-inline: 0;
+    --st-raised: color-mix(in srgb, var(--ink) 8%, transparent);
+    --st-brand: var(--gold);
+    --st-on-brand: var(--on-gold);
+  }
+  st-sign-in :global(:is(h1, p)) {
+    margin: 0;
+  }
+  st-sign-in :global([part='input']) {
+    border: 0;
+  }
+</style>

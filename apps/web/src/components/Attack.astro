@@ -1,0 +1,17 @@
+---
+/** What something strikes with, as the character sheet draws a weapon: its name, how it is made, and its damage. */
+interface Props {
+  name: string
+  /** Its range, its roll and its kind of damage, in one line. */
+  how: string[]
+  damage: string
+}
+const { name, how, damage } = Astro.props
+---
+<div class="wp">
+  <div class="blk-head">
+    <h2>{name}</h2>
+    <span class="num wp-damage">{damage}</span>
+  </div>
+  <p class="wp-how">{how.join(', ')}</p>
+</div>

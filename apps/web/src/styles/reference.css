@@ -1,0 +1,940 @@
+/* The reference: its lists, their cards and the comparison, an entry's own page and the rules.
+   On the dark half: what you are looking at, and what narrows it. On the light half: the rules. */
+
+/* ---- The dark half ------------------------------------------------------------------------- */
+
+/* Where the words are from, and what else there is of this: quiet, at the half's foot. */
+.from-book {
+  display: grid;
+  justify-items: start;
+  gap: 0.3rem;
+  color: var(--ink-muted);
+  font-size: 0.84rem;
+}
+.source {
+  --st-line: transparent;
+}
+.source::part(chip) {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-muted);
+  font: 500 0.84rem / 1.5 var(--font-body);
+}
+.official-link {
+  color: var(--link);
+  font-weight: 600;
+  text-decoration: none;
+}
+.official-link:hover {
+  text-decoration: underline;
+}
+/* "Embed": the iframe code to copy, folded away until asked for. */
+.embed-code {
+  justify-self: stretch;
+}
+.embed-code summary {
+  width: fit-content;
+  color: var(--link);
+  font-weight: 600;
+  cursor: pointer;
+}
+.embed-code label {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+}
+.embed-code textarea {
+  font:
+    0.76rem / 1.45 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+}
+/* What a class does with its Hope. */
+.hope-of h2 {
+  margin-bottom: 0.2rem;
+  font-size: 1.16rem;
+}
+
+/* ---- What narrows a list ------------------------------------------------------------------- */
+
+/* Each field's choices beside its name. */
+.facet-groups {
+  display: grid;
+  gap: 0.55rem;
+}
+.facet-row {
+  display: grid;
+  grid-template-columns: 4.1rem minmax(0, 1fr);
+  align-items: baseline;
+}
+.facet-label {
+  color: var(--ink-muted);
+  font-size: 0.84rem;
+}
+.facet-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.facet .domain-icon {
+  width: 1.15em;
+  height: 1.15em;
+  background: color-mix(in srgb, var(--domain) var(--tone), var(--tone-to));
+}
+.facet[aria-pressed='true'] .domain-icon {
+  background: var(--on-gold);
+}
+.facet-clear {
+  justify-self: start;
+}
+.jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+}
+/* Table, Cards or Deck: one track, the part you are on raised. */
+.view-toggle {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: 3px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.view-toggle button {
+  min-height: 30px;
+  padding: 0.1rem 0.9rem;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--ink-muted);
+  font: 700 0.86rem / 1.2 var(--font-body);
+  cursor: pointer;
+}
+.view-toggle button:hover {
+  color: var(--ink);
+}
+.view-toggle button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
+  color: var(--ink);
+}
+.list-set {
+  display: grid;
+  gap: 0.6rem;
+}
+@media (pointer: coarse) {
+  .view-toggle button {
+    min-height: 38px;
+  }
+}
+
+/* ---- An entry's page ------------------------------------------------------------------------ */
+
+/* A weapon's four, two and two. */
+.stay > .figures:has(> :nth-child(4)) {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  justify-content: start;
+}
+
+/* Two short lists of questions, side by side. */
+.ask-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 2rem;
+}
+.ask-two ul {
+  margin-bottom: 0;
+}
+.more {
+  margin-top: 2.4rem;
+}
+
+/* ---- Lists ---------------------------------------------------------------------------------- */
+
+:is(.light-in, .view-deck) > section + section:not([hidden]) {
+  margin-top: 1.9rem;
+}
+.group-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+}
+.group-head small {
+  margin: 0.2rem 0 0;
+}
+.group-head a {
+  color: inherit;
+  text-decoration: none;
+}
+.group-head a:hover {
+  text-decoration: underline;
+}
+.group-head .domain-icon {
+  background: color-mix(in srgb, var(--domain) var(--tone), var(--tone-to));
+}
+.table-wrap a {
+  text-decoration: none;
+}
+.table-wrap a:hover {
+  text-decoration: underline;
+}
+table.list :is(td, th).name {
+  font-weight: 600;
+}
+table.list td.name {
+  white-space: nowrap;
+}
+/* A long name's second line starts under its first, not under the tick. */
+table.list td.name:has(.pick) {
+  padding-left: 2.1rem;
+}
+table.list td.name .pick {
+  margin: 0 0.5rem 0 -1.5rem;
+}
+table.list td.name .chip {
+  vertical-align: middle;
+}
+.table-wrap table.list tbody tr:hover > td {
+  background: color-mix(in srgb, var(--gold) 16%, transparent);
+}
+/* Rows that share a cell are one block, parted from the next. */
+.table-wrap table.list tbody.group::before {
+  content: '';
+  display: block;
+  height: 0.45rem;
+}
+.table-wrap table.list tbody.group tr:not([hidden]) > * {
+  background: var(--row);
+  border-radius: 0;
+}
+.table-wrap table.list tbody.group th {
+  border-radius: 8px 0 0 8px;
+}
+.table-wrap table.list tbody.group tr:nth-child(1 of :not([hidden])) > :last-child {
+  border-top-right-radius: 8px;
+}
+.table-wrap table.list tbody.group tr:nth-last-child(1 of :not([hidden])) > :last-child {
+  border-bottom-right-radius: 8px;
+}
+:is(td, th).num {
+  font-family: var(--font-body);
+  font-weight: 600;
+  line-height: inherit;
+  text-align: right;
+  white-space: nowrap;
+}
+.nowrap {
+  white-space: nowrap;
+}
+/* Whose variant it is, by an entry's name. */
+.entry-tag {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+/* Wide screens: the table fits, so its header row can stay in view down a long tier. A weapon's
+   six columns fit from 73rem, where the light half has the 44.5rem they need. */
+@media (min-width: 60.01rem) {
+  .table-wrap:not(:has(> .six)) {
+    overflow-x: visible;
+    mask-image: none;
+  }
+  .table-wrap thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--light);
+  }
+}
+/* Repeated tier tables share column widths, so they line up down the page. */
+@media (min-width: 40.01rem) {
+  table.list.fixed {
+    table-layout: fixed;
+  }
+  table.list.fixed td.name {
+    white-space: normal;
+  }
+}
+@media screen and (min-width: 40.01rem) {
+  table.list.six {
+    min-width: 44.5rem;
+  }
+}
+@media (min-width: 73.01rem) {
+  .table-wrap {
+    overflow-x: visible;
+  }
+}
+/* A phone, or the light half beside the dark one on a small laptop: no room for prose too. */
+@media (max-width: 40rem), screen and (max-width: 46rem),
+  screen and (min-width: 60.01rem) and (max-width: 73rem) {
+  .hide-sm {
+    display: none;
+  }
+}
+@media (max-width: 40rem) {
+  table.list :is(td, th).name {
+    white-space: normal;
+  }
+  table.list.fixed col {
+    width: auto !important;
+  }
+  table.list.wide {
+    min-width: 38rem;
+  }
+}
+
+/* Table or Cards (and Deck on domain cards), <html data-list-view>. Table is the default and
+   what shows without script. A list without Deck shows Deck as Cards. */
+html:not([data-list-view='cards'], [data-list-view='deck']) .view-cards,
+html:is([data-list-view='cards'], [data-list-view='deck']) .view-rows {
+  display: none;
+}
+/* Domain cards: Deck lays the cards out by level instead of by domain. */
+.view-deck {
+  display: none;
+}
+html[data-list-view='deck'] .view-deck {
+  display: block;
+}
+html[data-list-view='deck'] .by-domain {
+  display: none;
+}
+
+/* ---- Cards ---------------------------------------------------------------------------------- */
+
+.card-grid,
+.ref-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 0.9rem;
+}
+/* The packed grid ends in one more gap than it shows. */
+:is(.card-grid, .ref-grid)[data-lanes] {
+  margin-bottom: -0.9rem;
+}
+.near {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.3rem;
+  margin: 0;
+}
+.near a {
+  font-weight: 600;
+  text-decoration: none;
+}
+.near a:hover {
+  text-decoration: underline;
+}
+/* A domain's name on its colour. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.65rem 0.2rem 0.45rem;
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--domain) 17%, var(--light));
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+}
+@media screen {
+  :root[data-theme='dark'] .chip,
+  .half-dark .chip {
+    background: color-mix(in oklab, var(--domain) 32%, var(--light));
+  }
+}
+a.chip:hover {
+  background: color-mix(in oklab, var(--domain) 42%, var(--light));
+}
+.chip .domain-icon {
+  width: 1.25em;
+  height: 1.25em;
+  background: color-mix(in srgb, var(--domain) var(--tone), var(--tone-to));
+}
+.table-wrap td .chip:not(:last-child) {
+  margin-right: 0.35rem;
+}
+/* Where the light half is at its narrowest, a class's two domains stand one over the other. */
+@media (min-width: 60.01rem) and (max-width: 62.5rem) {
+  .table-wrap td:has(.chip) {
+    white-space: normal;
+  }
+  .table-wrap td .chip {
+    margin-block: 0.1rem;
+  }
+}
+
+/* An entry in Cards (RefCard.astro), whole in a comparison or on somebody else's page
+   (SrdCard.astro), and a domain card (DomainCard.astro): each is a block, as on a sheet. */
+.rcard,
+.dcard {
+  position: relative;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.rcard-head,
+.dcard-title {
+  display: grid;
+  gap: 0.15rem;
+}
+/* Room for the compare tick, which stands in the corner. */
+:is(.rcard, .dcard):has(.pick) :is(.rcard-head, .dcard-title) {
+  padding-right: 1.6rem;
+}
+.rcard-name,
+.dcard h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  color: var(--ink);
+  font: 800 1.12rem / 1.15 var(--font-heading);
+  text-decoration: none;
+}
+:is(.rcard-name, .dcard h3) a {
+  color: inherit;
+  text-decoration: none;
+}
+a.rcard-name:hover,
+:is(.rcard-name, .dcard h3) a:hover {
+  text-decoration: underline;
+}
+:is(.rcard, .dcard) .domain-icon {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  background: color-mix(in srgb, var(--domain) var(--tone), var(--tone-to));
+}
+.rcard-kicker,
+.dcard-type {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+}
+.dcard-type {
+  color: color-mix(in srgb, var(--domain) var(--tone), var(--tone-to));
+  font-weight: 600;
+}
+/* An entry's numbers, smaller: over their names, as on its own page. */
+.rcard .figures {
+  gap: 0.5rem 1rem;
+  margin: 0.1rem 0;
+}
+.rcard .chip {
+  padding: 0.12rem 0.55rem 0.12rem 0.35rem;
+  font-size: 0.82rem;
+}
+.rcard .figures .num {
+  font-size: 1.5rem;
+}
+.rcard .figures .num.word {
+  padding-bottom: 0.1rem;
+  font-size: 1.05rem;
+}
+/* An adversary's four, on one line. */
+.rcard .figures:has(> :nth-child(4)) {
+  column-gap: 0.6rem;
+}
+.rcard .figures:has(> :nth-child(4)) .num {
+  font-size: 1.35rem;
+}
+.rcard .figure-name {
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+.rcard .figure dd,
+.rcard dl {
+  margin: 0;
+}
+.rcard-body {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.rcard-body > *,
+.rcard .feature p {
+  margin: 0;
+}
+.rcard-body:not(:has(*)) {
+  display: none;
+}
+.rcard-meta {
+  color: var(--ink-soft);
+  font-size: 0.84rem;
+}
+/* Features one after another in a card. */
+.features {
+  display: grid;
+  gap: 0.5rem;
+}
+.feature-name {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.6rem;
+  margin: 0;
+  font-weight: 700;
+}
+.dcard-text .md p {
+  margin: 0 0 0.45rem;
+}
+.dcard-text .md > :last-child {
+  margin-bottom: 0;
+}
+.compat-mark {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.56rem;
+  line-height: 1.4;
+}
+/* The one card on its own page: at the width a card is read at. */
+.card-alone {
+  max-width: 30rem;
+}
+.card-alone .dcard {
+  padding: 1.2rem 1.35rem 1.1rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+/* A whole entry on one card: the two halves, one over the other. */
+.scard {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+/* A weapon's four numbers, two and two where they are too wide for a line. */
+.scard {
+  container: scard / inline-size;
+}
+@container scard (width < 24rem) {
+  .scard-top .figures:has(> :nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    justify-content: start;
+  }
+}
+.scard-top {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.95rem 1.1rem 1rem;
+  background: var(--dark);
+  color: var(--ink);
+}
+.scard-body {
+  gap: 0.55rem;
+  padding: 0.95rem 1.1rem 0.6rem;
+}
+.scard-body .md :is(p, ul) {
+  margin: 0 0 0.35rem;
+}
+.scard-body .md > :last-child {
+  margin-bottom: 0;
+}
+.scard-sub {
+  margin: 0.5rem 0 -0.15rem;
+  font: 800 1.02rem / 1.2 var(--font-heading);
+}
+.scard > .compat-mark {
+  padding: 0 1.1rem 0.7rem;
+}
+.scard-dcard {
+  display: flex;
+}
+
+/* ---- Compare -------------------------------------------------------------------------------- */
+
+.pick {
+  display: inline-flex;
+  vertical-align: -2px;
+  margin-right: 0.45rem;
+  cursor: pointer;
+}
+.pick input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--plum);
+  cursor: pointer;
+}
+.pick input:disabled {
+  cursor: not-allowed;
+}
+:is(.rcard, .dcard) .pick {
+  position: absolute;
+  top: 1.05rem;
+  right: 1.05rem;
+  margin: 0;
+}
+/* The tray: what is ticked, and the way into the comparison. Dark, as what is set always is. */
+.compare-tray {
+  position: sticky;
+  bottom: 0.75rem;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-top: 1rem;
+  padding: 0.6rem 0.6rem 0.6rem 1.1rem;
+  border-radius: 14px;
+  background: var(--dark);
+  box-shadow: 0 8px 28px -8px rgb(20 10 40 / 0.6);
+  color: var(--ink);
+}
+.compare-tray[hidden] {
+  display: none;
+}
+.compare-picked {
+  flex: 1 1 12rem;
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+/* One width and one top for Cards and for Table, so the switch stays under the pointer. */
+.compare-dialog {
+  width: min(88rem, 96vw);
+  max-height: 86dvh;
+  margin-top: 7dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: var(--light);
+  color: var(--ink);
+  box-shadow: 0 18px 48px -12px rgb(20 10 40 / 0.6);
+}
+.compare-dialog:modal {
+  overscroll-behavior: contain;
+}
+.compare-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.compare-dialog::backdrop {
+  background: rgb(20 10 40 / 0.6);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.compare-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  padding: 0.9rem 1.1rem 0.7rem;
+}
+.compare-head h2 {
+  margin: 0;
+}
+.compare-head .view-toggle {
+  margin-left: auto;
+}
+.compare-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 1.1rem 1.1rem;
+}
+.compare-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.compare-table :is(th, td) {
+  padding: 0.5rem 0.7rem;
+  text-align: left;
+  vertical-align: top;
+  white-space: pre-line;
+}
+.compare-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--light);
+}
+.compare-table thead th + th {
+  min-width: 11rem;
+}
+.compare-table thead a {
+  color: var(--ink);
+  font: 800 1.06rem / 1.2 var(--font-heading);
+  text-decoration: none;
+}
+.compare-table thead a:hover {
+  text-decoration: underline;
+}
+.compare-table tbody th {
+  width: 1%;
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.compare-table tbody tr:nth-child(odd) > * {
+  background: var(--row);
+}
+.compare-table tbody tr > :first-child {
+  border-radius: 8px 0 0 8px;
+}
+.compare-table tbody tr > :last-child {
+  border-radius: 0 8px 8px 0;
+}
+/* Rows where the picks differ are the ones to read: the rest step back. */
+.compare-table tbody tr:has(td:not(.differs)) td {
+  color: var(--ink-muted);
+}
+.compare-table tbody tr:has(.differs) th {
+  color: var(--ink);
+}
+.compare-drop {
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: 600 1rem / 1 var(--font-body);
+  cursor: pointer;
+}
+.compare-drop:hover {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.compare-name {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+/* Compare as Cards (the default) or Table: the dialog shows one. */
+.compare-dialog[data-mode='cards'] .compare-table,
+.compare-dialog[data-mode='table'] .compare-cards {
+  display: none;
+}
+/* The picks' cards side by side, one column each, top-aligned; sideways scroll when narrow. */
+.compare-cards {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 2), minmax(17rem, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+.compare-col-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.2rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+.compare-slot {
+  font-size: 0.85rem;
+}
+.compare-col:has(.dcard) {
+  max-width: 24rem;
+}
+
+/* ---- The rules ------------------------------------------------------------------------------ */
+
+/* Section links: a "#" after a rules heading, shown on hover or focus; it copies the address. */
+.md :is(h2, h3, h4)[id] {
+  position: relative;
+}
+.permalink {
+  margin-left: 0.4em;
+  padding-inline: 0.15em;
+  color: var(--ink-muted);
+  text-decoration: none;
+  font-weight: 600;
+  opacity: 0;
+}
+:is(h2, h3, h4):hover > .permalink,
+.permalink:focus-visible,
+.permalink[data-copied] {
+  opacity: 1;
+}
+.permalink:hover {
+  color: var(--link);
+}
+.permalink[data-copied]::after {
+  content: 'Link copied';
+  /* Over the end of the line, so a full one doesn't wrap for it. */
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 0.1rem 0.5rem;
+  border-radius: 6px;
+  background: var(--block);
+  color: var(--ink-muted);
+  font: 600 0.75rem / 1.5 var(--font-body);
+}
+/* On a phone there is no hover: the mark stays, faint. */
+@media (hover: none) {
+  .permalink {
+    opacity: 0.45;
+  }
+}
+/* Arrived by a link: the heading carries a gold mark that fades, so the eye finds it. */
+.md :is(h2, h3, h4):target,
+.chapter:target > h2 {
+  box-shadow: inset 0 -0.35em 0 color-mix(in srgb, var(--gold) 55%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .md :is(h2, h3, h4):target,
+  .chapter:target > h2 {
+    animation: target-fade 2.4s ease-out 0.6s both;
+  }
+}
+@keyframes target-fade {
+  to {
+    box-shadow: inset 0 -0.35em 0 transparent;
+  }
+}
+/* Previous and next, the way a book's running foot points on. */
+.pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  max-width: var(--measure);
+  margin-top: 2.5rem;
+}
+.pager a {
+  display: grid;
+  align-content: start;
+  gap: 0.15rem;
+  padding: 0.8rem 1.1rem 0.85rem;
+  border-radius: 12px;
+  background: var(--block);
+  color: var(--ink);
+  text-decoration: none;
+}
+.pager a:hover .pager-name {
+  text-decoration: underline;
+}
+.pager-next {
+  text-align: right;
+}
+.pager-dir,
+.pager-chapter {
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+}
+.pager-name {
+  font: 800 1.06rem / 1.2 var(--font-heading);
+}
+
+/* ---- Narrow --------------------------------------------------------------------------------- */
+
+@media (max-width: 40rem) {
+  .ask-two,
+  .pager {
+    grid-template-columns: 1fr;
+  }
+  .pager-next {
+    grid-row: 1;
+  }
+  .compare-head h2 {
+    flex: 1 0 100%;
+  }
+  .compare-head .view-toggle {
+    margin-left: 0;
+  }
+  .compare-picked {
+    flex-basis: 100%;
+  }
+  .compare-table thead th + th {
+    min-width: 8.5rem;
+  }
+  /* A phone shows one card and the edge of the next: swipe across. */
+  .compare-body:has(.compare-cards) {
+    scroll-padding-inline: 1.1rem;
+    scroll-snap-type: x proximity;
+  }
+  .compare-col {
+    scroll-snap-align: start;
+  }
+  /* Each field's choices are one row that scrolls sideways, to the screen's edge. */
+  .facet-row {
+    align-items: center;
+    margin-right: calc(0px - var(--st-gutter));
+  }
+  .facet-chips {
+    flex-wrap: nowrap;
+    padding-right: var(--st-gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .facet-chips .facet {
+    flex: none;
+  }
+}
+
+/* ---- Paper ---------------------------------------------------------------------------------- */
+
+@media print {
+  .crumbs,
+  .facet-groups,
+  .list-set,
+  .pick,
+  .compare-hint,
+  .compare-tray,
+  .jumps,
+  .pager,
+  .official-link,
+  .embed-code {
+    display: none;
+  }
+  .rcard,
+  .dcard,
+  .feature {
+    break-inside: avoid;
+  }
+  .rcard,
+  .dcard {
+    border: 1px solid var(--rule);
+  }
+  .scard-top {
+    background: none;
+  }
+  .rcard .figures .num,
+  .figures .num {
+    font-size: 1.3rem;
+  }
+  table.list :is(td, th) {
+    font-size: 8.5pt;
+    overflow-wrap: break-word;
+  }
+  table.list td {
+    white-space: normal;
+  }
+  table.list td.name:has(.pick) {
+    padding-left: 0.6rem;
+  }
+  /* A wide table on paper: columns sized by their content, in smaller type, so none overprint. */
+  table.list.fixed,
+  /* A filtered list's held widths are the screen's (`hold`, the collection page). */
+  .view-rows table.list {
+    table-layout: auto !important;
+  }
+  .view-rows table.list thead th,
+  table.list col {
+    width: auto !important;
+  }
+  table.list.wide {
+    min-width: 0;
+  }
+  .compat-mark {
+    font-size: 6pt;
+  }
+}

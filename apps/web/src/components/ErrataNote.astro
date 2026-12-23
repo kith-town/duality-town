@@ -23,7 +23,7 @@ const notes = errataFor(collection, slug)
         tone={entry.status === 'in-srd' ? 'errata' : 'warning'}
         heading={entry.status === 'in-srd' ? 'Errata applied' : 'Errata not in the SRD'}
         href={errataUrl(source.id)}
-        class={entry.status === 'in-srd' ? 'errata-line' : 'errata-line pending'}
+        class="errata-line"
       >
         {entry.note}{' '}<small>{source.title}, {longDay(source.date)}.</small>
       </Note>
@@ -34,8 +34,7 @@ const notes = errataFor(collection, slug)
 <style>
   .errata-note {
     max-width: var(--measure);
-    margin: -0.4rem 0 1rem;
-    font-size: 0.85rem;
+    font-size: 0.86rem;
   }
   small {
     font-size: 0.8125rem;
@@ -44,38 +43,27 @@ const notes = errataFor(collection, slug)
 </style>
 
 <style is:global>
-  /* Each line is the kit's inline st-note, in the page's own look. */
+  /* Each line is the kit's inline st-note, in the page's own look: its heading a link, in words. */
   st-note.errata-line {
     margin: 0 0 0.3rem;
     color: var(--ink-soft);
     font-size: inherit;
   }
   st-note.errata-line::part(note) {
-    gap: 0.2rem 0.6rem;
+    gap: 0 0.5rem;
   }
   st-note.errata-line::part(tag) {
     flex: none;
-    padding: 0.05rem 0.45rem;
-    border: 1px solid var(--frame);
-    border-radius: 4px;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    line-height: inherit;
-    color: var(--plum);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--link);
+    font: 700 0.86rem / 1.5 var(--font-body);
+    letter-spacing: normal;
     text-decoration: none;
+    text-transform: none;
   }
   st-note.errata-line::part(tag):hover {
-    background: var(--band);
-    color: var(--on-band);
-  }
-  st-note.errata-line.pending::part(tag) {
-    border-color: var(--domain-blade);
-    color: var(--domain-blade);
-  }
-  st-note.errata-line.pending::part(tag):hover {
-    background: var(--domain-blade);
-    color: var(--paper-raised);
+    text-decoration: underline;
   }
 </style>

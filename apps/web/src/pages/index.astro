@@ -5,11 +5,11 @@ import Base from '../layouts/Base.astro'
 import { DOMAIN_SLUGS, GROUPS } from '../lib/collections'
 import { anchor } from '../lib/md'
 import { all, ref } from '../lib/srd'
+import '../styles/reference.css'
 
 const rules = all('rules')
 const chapters = [...new Set(rules.map(r => r.chapter))]
-/* Four columns of boxes; Equipment and Running the game share one, so the
-   columns come out near the same height and end on one line. */
+/* Three columns; Equipment and Running the game share one, so they come out near one height. */
 const group = (title: string) => GROUPS.filter(g => g.title === title)
 const columns = [
   group('Characters'),
@@ -18,39 +18,37 @@ const columns = [
 ]
 ---
 <Base title="SRD and Character Manager">
-  <section class="hero" slot="band">
-    <div class="hero-text">
+  <Fragment slot="side">
     <h1>Rules reference and character builder</h1>
-    <p class="lede">
+    <p>
       A searchable, linkable reference for the Daggerheart™ Compatible System Reference Document 2.0:
       every rule, card and stat block, with a <a href="/build/">character builder</a>{' and '}
       <a href="/campaigns/">campaign tools</a> built on it.
     </p>
-    <p class="newcomer">
+    <p>
       New to Daggerheart? It’s a fantasy tabletop roleplaying game.{' '}
-      <a href={ref('rules', 'the-basics')}>Read the basics</a>, then <a href="/build/">make a character</a>.
+      <a href={ref('rules', 'the-basics')}>Read the basics</a>, then make a character.
     </p>
-    </div>
-    <div class="hero-mark"><Mark size={104} /></div>
-  </section>
+    <a class="btn" href="/build/">Make a character</a>
+  </Fragment>
+  <div slot="seal" class="seal"><Mark size={66} /></div>
 
-  <div class="groups">
+  <div class="ways">
     {columns.map((col) => (
       <div class="col">
         {col.map((g) => (
-          <section class="box">
-            <div class="box-label">{g.title}</div>
-            <ul class="box-body sections">
+          <section>
+            <h2>{g.title}</h2>
+            <ul class="places">
               {g.sections.map(({ collection, title, blurb }) => (
                 <li>
-                  <a href={ref(collection)}>{title}</a>
-                  <span class="n">{all(collection).length}</span>
+                  <a href={ref(collection)}>{title}</a> <span class="n">{all(collection).length}</span>
                   <small>{blurb}</small>
                 </li>
               ))}
             </ul>
             {g.title === 'Domains' && (
-              <ul class="box-body domains" aria-label="The ten domains">
+              <ul class="places ten" aria-label="The ten domains">
                 {DOMAIN_SLUGS.map((d) => <li><DomainChip domain={d} /></li>)}
               </ul>
             )}
@@ -58,142 +56,56 @@ const columns = [
         ))}
       </div>
     ))}
-    <div class="col">
-      <section class="box">
-        <div class="box-label">Rules</div>
-        <ul class="box-body sections">
-          {chapters.map((chapter) => <li><a href={`${ref('rules')}#${anchor(chapter)}`}>{chapter}</a></li>)}
-          <li><a href={ref('rules')}>All {rules.length} sections</a></li>
-          <li><a href="/downloads/">Official downloads to print</a></li>
-        </ul>
-      </section>
-    </div>
+    <section class="rules">
+      <h2>Rules</h2>
+      <ul class="places">
+        {chapters.map((chapter) => <li><a href={`${ref('rules')}#${anchor(chapter)}`}>{chapter}</a></li>)}
+        <li><a href={ref('rules')}>All {rules.length} sections</a></li>
+        <li><a href="/downloads/">Official downloads to print</a></li>
+      </ul>
+    </section>
   </div>
 </Base>
 
 <style>
-  .hero {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 2rem;
-  }
-  .hero h1 {
-    font-size: clamp(1.75rem, 4vw, 2.75rem);
-    line-height: 1;
-    margin: 0;
-    color: var(--on-band);
-  }
-  .hero-mark {
-    flex: none;
-  }
-  /* Narrower, the title takes the line to itself. */
-  @media (max-width: 75rem) {
-    .hero-mark {
-      display: none;
-    }
-  }
-  .lede {
-    font-family: var(--font-flavour);
-    font-style: italic;
-    color: var(--plum-tint);
-    max-width: 44rem;
-    margin: 0.5rem 0 0;
-  }
-  .newcomer {
-    margin: 0.4rem 0 0;
-    color: var(--plum-tint);
-    font-size: 0.875rem;
-  }
-  .hero a {
-    color: var(--gold);
-  }
-  /* Four columns that end level: each column's last box stretches to the
-     tallest column's foot. */
-  .groups {
+  .ways {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr));
-    gap: 1rem;
-    margin: 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.9rem 2rem;
   }
   .col {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-  .col > .box:last-child {
-    flex: 1;
-  }
-  .col > .box + .box {
-    margin-top: 0;
-  }
-  @media (max-width: 34rem) {
-    .col > .box:last-child {
-      flex: none;
-    }
-  }
-  .sections {
-    list-style: none;
-    margin: 0;
-  }
-  .sections li {
     display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: baseline;
-    padding-block: 0.3rem;
-    border-bottom: 1px solid var(--rule);
+    align-content: start;
+    gap: 1.9rem;
   }
-  .sections li:last-child {
-    border-bottom: 0;
+  .ways h2 {
+    margin: 0 0 0.4rem;
   }
-  .sections a {
-    font-weight: 700;
-    text-decoration: none;
-  }
-  .sections a:hover {
-    text-decoration: underline;
-  }
-  .sections .n {
+  .n {
     color: var(--ink-muted);
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     font-variant-numeric: tabular-nums;
   }
-  .sections small {
-    grid-column: 1 / -1;
-    color: var(--ink-muted);
-    font-size: 0.78rem;
-  }
-  /* On paper the band is gone, so its words are ink. */
-  @media print {
-    .hero h1,
-    .lede,
-    .newcomer,
-    .hero a {
-      color: var(--ink);
-    }
-  }
   /* The ten domains, two to a row, each on its own colour. */
-  .domains {
-    display: grid;
+  .ten {
     grid-template-columns: 1fr 1fr;
-    gap: 0.35rem;
-    list-style: none;
-    border-top: 1px solid var(--rule);
+    gap: 0.4rem;
+    margin-top: 0.9rem;
   }
-  .domains :global(.chip) {
+  .ten :global(.chip) {
     display: flex;
-    gap: 0.5rem;
-    margin: 0;
-    padding: 0.25rem 0.5rem;
-    border: 0;
-    border-radius: 6px;
-    background: color-mix(in srgb, var(--domain) 13%, var(--paper-raised));
   }
-  .domains :global(.chip:hover) {
-    background: color-mix(in srgb, var(--domain) 26%, var(--paper-raised));
+  /* The chapters run across, in book order. */
+  .rules {
+    grid-column: 1 / -1;
   }
-  .domains :global(.domain-icon) {
-    width: 1.5rem;
-    height: 1.5rem;
+  .rules .places {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+    gap: 0.5rem 2rem;
+  }
+  @media (max-width: 48rem) {
+    .ways {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    }
   }
 </style>

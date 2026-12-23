@@ -7,8 +7,10 @@ import Md from '../../../components/Md.astro'
 import OfficialLink from '../../../components/OfficialLink.astro'
 import Pick from '../../../components/Pick.astro'
 import RefCard from '../../../components/RefCard.astro'
+import Side from '../../../components/Side.astro'
 import Base from '../../../layouts/Base.astro'
 import { cap, DOMAIN_SLUGS, SECTIONS, sectionOf, TIER_LEVELS } from '../../../lib/collections'
+import { figuresOf } from '../../../lib/entry'
 import {
   COMPARE_MAX,
   compareTable,
@@ -18,6 +20,7 @@ import {
 } from '../../../lib/listTools'
 import { OFFICIAL } from '../../../lib/official'
 import { all, bySlug, EDITION_SEGMENTS, ref } from '../../../lib/srd'
+import '../../../styles/reference.css'
 
 export function getStaticPaths() {
   return EDITION_SEGMENTS.flatMap(edition =>
@@ -30,8 +33,9 @@ export function getStaticPaths() {
  * - grouped by tier, with chips to narrow (weapons, armor, beastforms, adversaries,
  *   environments);
  * - look up by parent (subclasses by class, domain cards by domain).
- * Every list shows as a Table or as Cards (masonry, components/RefCard.astro;
- * domain cards as DomainCard, plus Deck). Full text lives on each entry's page.
+ * The dark half holds what narrows the list, in view all the way down it; the light half is
+ * the list, as a Table or as Cards (masonry, components/RefCard.astro; domain cards as
+ * DomainCard, plus Deck). Full text lives on each entry's page.
  */
 
 const { collection } = Astro.props as { collection: CollectionName }
@@ -80,27 +84,22 @@ const cardsIn = (domain: string) => all('domain-cards').filter(c => c.domain ===
 /** "Ancestries" to "Ancestry", "Communities" to "Community". */
 const singular = (s: string) => s.replace(/ies$/, 'y').replace(/s$/, '')
 const dmg = (t: string) => (t === 'physical' ? 'phy' : t === 'magic' ? 'mag' : 'phy/mag')
-const slugOf = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+const names = (xs: { name: string }[]) => xs.map(x => x.name).join(', ')
+/** An environment's Difficulty can be a sentence: its page has it. */
+const difficulty = (d: number | string) => (typeof d === 'number' ? d : 'Special')
 
 // Chip groups that narrow the list (data-f on each row), and what compare can show.
 const facets = facetsFor(collection)
 const tokens = (e: Entity<CollectionName>) => tokensFor(collection, e)
 const compare = isComparable(collection) ? compareTable(collection) : undefined
 
-// Jump links to each group on long pages.
-const jumps: { href: string; label: string }[] =
-  adversaries || environments || armor || beasts
-    ? tiers.map(t => ({ href: `#tier-${t}`, label: `Tier ${t}` }))
-    : weapons
-      ? ['primary', 'secondary'].flatMap(s =>
-          tiers.map(t => ({ href: `#${s}-${t}`, label: `${cap(s)} T${t}` }))
-        )
-      : loot
-        ? [
-            { href: '#core', label: 'Core Set' },
-            { href: '#additional', label: 'Additional' }
-          ]
-        : []
+// The two loot tables, one after the other: the other lists' chips narrow to a part instead.
+const jumps: { href: string; label: string }[] = loot
+  ? [
+      { href: '#core', label: 'Core Set' },
+      { href: '#additional', label: 'Additional' }
+    ]
+  : []
 // Where the official printable version helps, link it (DPCGL: link, never mirror).
 const official =
   collection === 'domain-cards'
@@ -110,51 +109,49 @@ const official =
       : undefined
 ---
 <Base title={section.title}>
-  <header class="page-head">
-    <nav class="crumbs"><a href="/">Reference</a></nav>
-    <div class="title-row">
-      <h1>{section.title}</h1>
-      <span class="count" role="status" data-count={entities.length} data-tier-first={weapons || armor ? '' : undefined}>{entities.length} in the SRD</span>
-    </div>
-    {official && (
-      <p class="official-links">
-        <OfficialLink file={official} />
-        <a href="/downloads/">More official downloads</a>
-      </p>
-    )}
-    <div class="toolbar js-only">
+  <Fragment slot="side">
+    <Side back={{ href: '/', label: 'Reference' }} title={section.title}>
+      <p slot="about" class="count" role="status" data-count={entities.length} data-tier-first={weapons || armor ? '' : undefined}>{entities.length} in the SRD</p>
+    </Side>
+    <div class="list-set js-only">
+      <input class="filter" type="search" placeholder={`Filter ${section.title.toLowerCase()}…`} aria-label="Filter" data-filter />
       <div class="view-toggle" role="group" aria-label="View as">
         <st-button native><button type="button" data-view="table" aria-pressed="true">Table</button></st-button>
         <st-button native><button type="button" data-view="cards" aria-pressed="false">Cards</button></st-button>
         {cards && <st-button native><button type="button" data-view="deck" aria-pressed="false">Deck</button></st-button>}
       </div>
-      <input class="filter" type="search" placeholder={`Filter ${section.title.toLowerCase()}…`} aria-label="Filter" data-filter />
-      {compare && <p class="compare-hint">Tick up to {COMPARE_MAX} to compare side by side.</p>}
     </div>
     {facets.length > 0 && (
       <div class="facet-groups js-only">
         {facets.map((f) => (
-          <div class="facets" role="group" aria-label={`Filter by ${f.label.toLowerCase()}`} data-facet-key={f.key}>
+          <div class="facet-row" role="group" aria-label={`Filter by ${f.label.toLowerCase()}`} data-facet-key={f.key}>
             <span class="facet-label" aria-hidden="true">{f.label}</span>
-            {f.values.map((v) => (
-              <st-button native><button type="button" class="facet" data-facet-value={v.value} aria-pressed="false"
-                style={f.key === 'domain' ? `--domain:var(--domain-${v.value})` : undefined}>
-                {f.key === 'domain' && <span class="domain-icon" style={`--icon:url(/domains/${v.value}.png)`}></span>}{v.label}
-              </button></st-button>
-            ))}
+            <div class="facet-chips">
+              {f.values.map((v) => (
+                <st-button native><button type="button" class="facet" data-facet-value={v.value} aria-pressed="false"
+                  style={f.key === 'domain' ? `--domain:var(--domain-${v.value})` : undefined}>
+                  {f.key === 'domain' && <span class="domain-icon" style={`--icon:url(/domains/${v.value}.png)`}></span>}{v.label}
+                </button></st-button>
+              ))}
+            </div>
           </div>
         ))}
-        <st-button native><button type="button" class="facet-clear" data-facet-clear hidden>Clear filters</button></st-button>
+        <st-button native><button type="button" class="lnk facet-clear" data-facet-clear hidden>Clear filters</button></st-button>
       </div>
     )}
     {jumps.length > 0 && (
-      <nav class="jumps" aria-label="Jump to">{jumps.map((j) => <a href={j.href}>{j.label}</a>)}</nav>
+      <nav class="jumps" aria-label="Jump to">{jumps.map((j) => <a class="lnk" href={j.href}>{j.label}</a>)}</nav>
     )}
-  </header>
+    <footer class="from-book">
+      {compare && <p class="js-only compare-hint">Tick up to {COMPARE_MAX} to compare them side by side.</p>}
+      {official && <OfficialLink file={official} />}
+    </footer>
+  </Fragment>
+
   {classes && (
     <>
       <div class="table-wrap view-rows">
-        <table class="list">
+        <table class="list wide">
           <thead><tr><th>Class</th><th>Domains</th><th class="num">Evasion</th><th class="num">HP</th><th>Subclasses</th></tr></thead>
           <tbody>
             {classes.map((c) => (
@@ -163,7 +160,7 @@ const official =
                 <td class="nowrap">{c.domains.map((d) => <DomainChip domain={d} />)}</td>
                 <td class="num">{c.startingEvasion}</td>
                 <td class="num">{c.startingHitPoints}</td>
-                <td>{c.subclasses.map((s, i) => <>{i > 0 && ' · '}<a href={ref('subclasses', s)}>{bySlug('subclasses', s)?.name ?? s}</a></>)}</td>
+                <td>{c.subclasses.map((s, i) => <>{i > 0 && ', '}<a href={ref('subclasses', s)}>{bySlug('subclasses', s)?.name ?? s}</a></>)}</td>
               </tr>
             ))}
           </tbody>
@@ -171,13 +168,13 @@ const official =
       </div>
       <div class="ref-grid view-cards masonry">
         {classes.map((c) => (
-          <RefCard href={ref('classes', c.slug)} name={c.name} slug={c.slug} kicker="Class" pick
-            stats={[{ label: 'Evasion', value: c.startingEvasion }, { label: 'HP', value: c.startingHitPoints }]}
+          <RefCard href={ref('classes', c.slug)} name={c.name} slug={c.slug} pick
+            stats={[{ name: 'Evasion', value: c.startingEvasion }, { name: 'HP', value: c.startingHitPoints }]}
             data-name={`${c.name} ${c.domains.join(' ')} ${c.subclasses.join(' ')}`}>
-            <p class="rcard-chips">{c.domains.map((d) => <DomainChip domain={d} />)}</p>
+            <p class="chips">{c.domains.map((d) => <DomainChip domain={d} />)}</p>
             <p>{first(c.description)}</p>
             <p class="rcard-meta"><strong data-label>Hope:</strong> {c.hopeFeature.name}</p>
-            <p class="rcard-meta"><strong data-label>Subclasses:</strong> {c.subclasses.map((s, i) => <>{i > 0 && ' · '}<a href={ref('subclasses', s)}>{bySlug('subclasses', s)?.name ?? s}</a></>)}</p>
+            <p class="rcard-meta"><strong data-label>Subclasses:</strong> {c.subclasses.map((s, i) => <>{i > 0 && ', '}<a href={ref('subclasses', s)}>{bySlug('subclasses', s)?.name ?? s}</a></>)}</p>
           </RefCard>
         ))}
       </div>
@@ -209,10 +206,10 @@ const official =
       <div class="ref-grid view-cards masonry">
         {all('classes').flatMap((c) => subclasses.filter((s) => s.class === c.slug).map((s) => (
           <RefCard href={ref('subclasses', s.slug)} name={s.name} slug={s.slug} kicker={`${c.name} subclass`} pick
-            stats={[{ label: 'Spellcast', value: s.spellcastTrait ? cap(s.spellcastTrait) : '—' }]}
+            stats={[{ name: 'Spellcast', value: s.spellcastTrait ? cap(s.spellcastTrait) : '—' }]}
             data-name={`${s.name} ${c.name}`}>
             <p><span data-label>Play it if you want to</span> {playIt(s.description).replace(/^./, (m) => m.toLowerCase())}</p>
-            <p class="rcard-meta"><strong data-label>Foundation:</strong> {s.foundation.map((f) => f.name).join(' · ')}</p>
+            <p class="rcard-meta"><strong data-label>Foundation:</strong> {names(s.foundation)}</p>
           </RefCard>
         )))}
       </div>
@@ -223,15 +220,15 @@ const official =
     <>
       <div class="table-wrap view-rows">
         <table class="list fixed">
-          <colgroup><col style="width:20%" /><col style="width:50%" /><col style="width:30%" /></colgroup><thead><tr><th>{singular(section.title)}</th><th class="hide-sm">Description</th><th>Features</th></tr></thead>
+          <colgroup><col style="width:20%" /><col class="hide-sm" style="width:50%" /><col style="width:30%" /></colgroup><thead><tr><th>{singular(section.title)}</th><th class="hide-sm">Description</th><th>Features</th></tr></thead>
           <tbody>
             {ordered(heritage).map((h) => {
               const variant = 'variantOf' in h && h.variantOf ? bySlug('ancestries', h.variantOf) : undefined
               return (
                 <tr data-name={`${h.name} ${h.features.map((f) => f.name).join(' ')}`}>
-                  <td class="name"><Pick slug={h.slug} name={h.name} /><a href={ref(collection, h.slug)}>{h.name}</a>{variant && <span class="entry-tag">{variant.name}</span>}</td>
+                  <td class="name"><Pick slug={h.slug} name={h.name} /><a href={ref(collection, h.slug)}>{h.name}</a>{variant && <span class="entry-tag"> {variant.name}</span>}</td>
                   <td class="muted hide-sm">{first(h.description)}</td>
-                  <td>{h.features.map((f) => f.name).join(' · ')}</td>
+                  <td>{names(h.features)}</td>
                 </tr>
               )
             })}
@@ -243,10 +240,10 @@ const official =
           const variant = 'variantOf' in h && h.variantOf ? bySlug('ancestries', h.variantOf) : undefined
           return (
             <RefCard href={ref(collection, h.slug)} name={h.name} slug={h.slug}
-              kicker={variant ? `Kind of ${variant.name}` : singular(section.title)} pick
+              kicker={variant ? `Kind of ${variant.name}` : undefined} pick
               data-name={`${h.name} ${h.features.map((f) => f.name).join(' ')}`}>
               <p>{first(h.description)}</p>
-              {'adjectives' in h && h.adjectives.length > 0 && <p class="rcard-meta"><em>{h.adjectives.join(', ')}</em></p>}
+              {'adjectives' in h && h.adjectives.length > 0 && <p class="says">Often {h.adjectives.join(', ')}.</p>}
               <Features features={h.features} />
             </RefCard>
           )
@@ -259,13 +256,13 @@ const official =
     <>
       <div class="table-wrap view-rows">
         <table class="list fixed">
-          <colgroup><col style="width:18%" /><col style="width:52%" /><col style="width:22%" /><col style="width:8%" /></colgroup><thead><tr><th>Domain</th><th class="hide-sm">Description</th><th>Classes</th><th class="num">Cards</th></tr></thead>
+          <colgroup><col style="width:21%" /><col class="hide-sm" style="width:44%" /><col style="width:27%" /><col style="width:8%" /></colgroup><thead><tr><th>Domain</th><th class="hide-sm">Description</th><th>Classes</th><th class="num">Cards</th></tr></thead>
           <tbody>
             {domains.map((d) => (
               <tr data-name={d.name}>
                 <td class="name"><Pick slug={d.slug} name={d.name} /><DomainChip domain={d.slug} /></td>
                 <td class="muted hide-sm">{first(d.description)}</td>
-                <td>{classesOf(d.slug).map((c, i) => <>{i > 0 && ' · '}<a href={ref('classes', c.slug)}>{c.name}</a></>)}</td>
+                <td>{classesOf(d.slug).map((c, i) => <>{i > 0 && ', '}<a href={ref('classes', c.slug)}>{c.name}</a></>)}</td>
                 <td class="num">{cardsIn(d.slug)}</td>
               </tr>
             ))}
@@ -274,10 +271,9 @@ const official =
       </div>
       <div class="ref-grid view-cards masonry">
         {domains.map((d) => (
-          <RefCard href={ref('domains', d.slug)} name={d.name} slug={d.slug} domain={d.slug} kicker="Domain" pick
-            stats={[{ label: 'Cards', value: cardsIn(d.slug) }]} data-name={d.name}>
+          <RefCard href={ref('domains', d.slug)} name={d.name} slug={d.slug} domain={d.slug} pick data-name={d.name}>
             <p>{first(d.description)}</p>
-            <p class="rcard-meta"><strong data-label>Classes:</strong> {classesOf(d.slug).map((c, i) => <>{i > 0 && ' · '}<a href={ref('classes', c.slug)}>{c.name}</a></>)}</p>
+            <p class="rcard-meta"><strong data-label>Classes:</strong> {classesOf(d.slug).map((c, i) => <>{i > 0 && ', '}<a href={ref('classes', c.slug)}>{c.name}</a></>)}</p>
           </RefCard>
         ))}
       </div>
@@ -289,15 +285,15 @@ const official =
       <h2 class="group-head"><span class="domain-icon" style={`--icon:url(/domains/${d}.png)`}></span><a href={ref('domains', d)}>{cap(d)}</a></h2>
       <div class="card-grid view-cards masonry">
         {cards.filter((c) => c.domain === d).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name)).map((c) => (
-          <div data-name={`${c.name} ${c.type}`} data-f={tokens(c)} data-level={c.level} data-order={`${c.domain} ${c.name}`}><DomainCard card={c} pick /></div>
+          <div data-name={`${c.name} ${c.domain} ${c.type}`} data-f={tokens(c)} data-level={c.level} data-order={`${c.domain} ${c.name}`}><DomainCard card={c} pick /></div>
         ))}
       </div>
       <div class="table-wrap view-rows">
         <table class="list fixed">
-          <colgroup><col style="width:5%" /><col style="width:19%" /><col style="width:8%" /><col style="width:7%" /><col style="width:61%" /></colgroup><thead><tr><th class="num">Lvl</th><th>Card</th><th>Type</th><th class="num">Recall</th><th class="hide-sm">Text</th></tr></thead>
+          <colgroup><col style="width:7%" /><col style="width:24%" /><col style="width:11%" /><col style="width:9%" /><col class="hide-sm" style="width:49%" /></colgroup><thead><tr><th class="num">Level</th><th>Card</th><th>Type</th><th class="num">Recall</th><th class="hide-sm">Text</th></tr></thead>
           <tbody>
             {cards.filter((c) => c.domain === d).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name)).map((c) => (
-              <tr data-name={`${c.name} ${c.type}`} data-f={tokens(c)}>
+              <tr data-name={`${c.name} ${c.domain} ${c.type}`} data-f={tokens(c)}>
                 <td class="num">{c.level}</td>
                 <td class="name"><Pick slug={c.slug} name={c.name} /><a href={ref('domain-cards', c.slug)}>{c.name}</a></td>
                 <td class="nowrap">{cap(c.type)}</td>
@@ -318,7 +314,7 @@ const official =
       <h2 class="group-head">Tier {t} <small>{TIER_LEVELS[t]}</small></h2>
       <div class="table-wrap view-rows">
         <table class="list fixed">
-          <colgroup><col style="width:22%" /><col style="width:30%" /><col style="width:14%" /><col style="width:10%" /><col style="width:24%" /></colgroup><thead><tr><th>Beastform</th><th class="hide-sm">Examples</th><th>Trait</th><th class="num">Evasion</th><th>Attack</th></tr></thead>
+          <colgroup><col style="width:22%" /><col class="hide-sm" style="width:28%" /><col style="width:14%" /><col style="width:10%" /><col style="width:26%" /></colgroup><thead><tr><th>Beastform</th><th class="hide-sm">Examples</th><th>Trait</th><th class="num">Evasion</th><th>Attack</th></tr></thead>
           <tbody>
             {beasts.filter((b) => b.tier === t).map((b) => (
               <tr data-name={`${b.name} ${b.examples}`} data-f={tokens(b)}>
@@ -326,7 +322,7 @@ const official =
                 <td class="muted hide-sm">{b.examples}</td>
                 <td class="nowrap">{b.traitBonus ? `${cap(b.traitBonus.trait)} +${b.traitBonus.bonus}` : '—'}</td>
                 <td class="num">{b.evasionBonus ? `+${b.evasionBonus}` : '—'}</td>
-                <td class="nowrap">{b.attack ? `${b.attack.range} · ${b.attack.damage} ${dmg(b.attack.damageType)}` : '—'}</td>
+                <td class="nowrap">{b.attack ? `${b.attack.range}, ${b.attack.damage} ${dmg(b.attack.damageType)}` : '—'}</td>
               </tr>
             ))}
           </tbody>
@@ -335,14 +331,11 @@ const official =
       <div class="ref-grid view-cards masonry">
         {beasts.filter((b) => b.tier === t).map((b) => (
           <RefCard href={ref('beastforms', b.slug)} name={b.name} slug={b.slug} kicker={b.examples} pick
-            stats={[
-              { label: 'Trait', value: b.traitBonus ? `${cap(b.traitBonus.trait)} +${b.traitBonus.bonus}` : '—' },
-              { label: 'Evasion', value: b.evasionBonus ? `+${b.evasionBonus}` : '—' },
-            ]}
+            stats={figuresOf('beastforms', b)}
             data-name={`${b.name} ${b.examples}`} data-f={tokens(b)}>
-            {b.attack && <p><strong data-label>Attack:</strong> {cap(b.attack.trait)} · {b.attack.range} · {b.attack.damage} {dmg(b.attack.damageType)}</p>}
+            {b.attack && <p><strong data-label>Attack:</strong> {b.attack.range}, {cap(b.attack.trait)}, {b.attack.damage} {dmg(b.attack.damageType)}</p>}
             {b.advantages && b.advantages.length > 0 && <p class="rcard-meta"><strong data-label>Advantage on:</strong> {b.advantages.join(', ')}</p>}
-            {b.features.length > 0 && <p class="rcard-meta"><strong data-label>Features:</strong> {b.features.map((f) => f.name).join(' · ')}</p>}
+            {b.features.length > 0 && <p class="rcard-meta"><strong data-label>Features:</strong> {names(b.features)}</p>}
           </RefCard>
         ))}
       </div>
@@ -351,10 +344,10 @@ const official =
 
   {weapons && ['primary', 'secondary'].map((slot) => tiers.map((t) => (
     <section data-group id={`${slot}-${t}`}>
-      <h2 class="group-head">{cap(slot)} · Tier {t} <small>{TIER_LEVELS[t]}</small></h2>
+      <h2 class="group-head">{cap(slot)}, tier {t} <small>{TIER_LEVELS[t]}</small></h2>
       <div class="table-wrap view-rows">
-        <table class="list fixed wide">
-          <colgroup><col style="width:16%" /><col style="width:9%" /><col style="width:10%" /><col style="width:10%" /><col style="width:11%" /><col style="width:44%" /></colgroup><thead><tr><th>Weapon</th><th>Trait</th><th>Range</th><th>Damage</th><th>Burden</th><th>Feature</th></tr></thead>
+        <table class="list fixed wide six">
+          <colgroup><col style="width:20%" /><col style="width:12.6%" /><col style="width:11.5%" /><col style="width:15.6%" /><col style="width:14.3%" /><col style="width:26%" /></colgroup><thead><tr><th>Weapon</th><th>Trait</th><th>Range</th><th>Damage</th><th>Burden</th><th>Feature</th></tr></thead>
           <tbody>
             {weapons.filter((w) => w.slot === slot && w.tier === t).map((w) => (
               <tr data-name={`${w.name} ${w.trait} ${w.range} ${w.feature?.name ?? ''}`} data-f={tokens(w)}>
@@ -371,8 +364,8 @@ const official =
       </div>
       <div class="ref-grid view-cards masonry">
         {weapons.filter((w) => w.slot === slot && w.tier === t).map((w) => (
-          <RefCard href={ref('weapons', w.slug)} name={w.name} slug={w.slug} kicker={`${w.burden} · ${cap(w.trait)}`} pick
-            stats={[{ label: 'Range', value: w.range }, { label: 'Damage', value: `${w.damage.dice} ${dmg(w.damage.type)}` }]}
+          <RefCard href={ref('weapons', w.slug)} name={w.name} slug={w.slug} kicker={`${w.burden}, ${cap(w.trait)}`} pick
+            stats={[{ name: `${cap(w.damage.type)} damage`, value: w.damage.dice }, { name: 'Range', value: w.range }]}
             data-name={`${w.name} ${w.trait} ${w.range} ${w.feature?.name ?? ''}`} data-f={tokens(w)}>
             {w.feature && <p><strong><em>{w.feature.name}:</em></strong> <Md text={w.feature.text} inline /></p>}
           </RefCard>
@@ -386,7 +379,7 @@ const official =
       <h2 class="group-head">Tier {t} <small>{TIER_LEVELS[t]}</small></h2>
       <div class="table-wrap view-rows">
         <table class="list fixed wide">
-          <colgroup><col style="width:22%" /><col style="width:11%" /><col style="width:7%" /><col style="width:60%" /></colgroup><thead><tr><th>Armor</th><th class="num">Thresholds</th><th class="num">Score</th><th>Feature</th></tr></thead>
+          <colgroup><col style="width:28%" /><col style="width:16%" /><col style="width:10%" /><col style="width:46%" /></colgroup><thead><tr><th>Armor</th><th class="num">Thresholds</th><th class="num">Score</th><th>Feature</th></tr></thead>
           <tbody>
             {armor.filter((a) => a.tier === t).map((a) => (
               <tr data-name={`${a.name} ${a.feature?.name ?? ''}`} data-f={tokens(a)}>
@@ -401,8 +394,8 @@ const official =
       </div>
       <div class="ref-grid view-cards masonry">
         {armor.filter((a) => a.tier === t).map((a) => (
-          <RefCard href={ref('armor', a.slug)} name={a.name} slug={a.slug} kicker={`Tier ${t} armor`} pick
-            stats={[{ label: 'Thresholds', value: `${a.thresholds.major} / ${a.thresholds.severe}` }, { label: 'Score', value: a.baseScore }]}
+          <RefCard href={ref('armor', a.slug)} name={a.name} slug={a.slug} pick
+            stats={[{ name: 'Thresholds', value: `${a.thresholds.major}/${a.thresholds.severe}` }, { name: 'Armor Score', value: a.baseScore }]}
             data-name={`${a.name} ${a.feature?.name ?? ''}`} data-f={tokens(a)}>
             {a.feature && <p><strong><em>{a.feature.name}:</em></strong> <Md text={a.feature.text} inline /></p>}
           </RefCard>
@@ -416,7 +409,7 @@ const official =
       <h2 class="group-head">{core ? 'Core Set' : 'Additional'} <small>roll d60</small></h2>
       <div class="table-wrap view-rows">
         <table class="list fixed">
-          <colgroup><col style="width:6%" /><col style="width:22%" /><col style="width:72%" /></colgroup><thead><tr><th class="num">d60</th><th>Name</th><th>Effect</th></tr></thead>
+          <colgroup><col style="width:7%" /><col style="width:30%" /><col style="width:63%" /></colgroup><thead><tr><th class="num">d60</th><th>Name</th><th>Effect</th></tr></thead>
           <tbody>
             {loot.filter((x) => x.coreSet === core).map((x) => (
               <tr data-name={x.name}><td class="num">{x.roll}</td><td class="name"><Pick slug={x.slug} name={x.name} /><a href={ref(collection, x.slug)}>{x.name}</a></td><td><Md text={x.text} inline /></td></tr>
@@ -426,7 +419,7 @@ const official =
       </div>
       <div class="ref-grid view-cards masonry">
         {loot.filter((x) => x.coreSet === core).map((x) => (
-          <RefCard href={ref(collection, x.slug)} name={x.name} slug={x.slug} kicker={`d60 roll ${x.roll}`} pick data-name={x.name}>
+          <RefCard href={ref(collection, x.slug)} name={x.name} slug={x.slug} kicker={`${x.roll} on the d60 table`} pick data-name={x.name}>
             <p><Md text={x.text} inline /></p>
           </RefCard>
         ))}
@@ -439,12 +432,12 @@ const official =
       <h2 class="group-head">Tier {t} <small>{TIER_LEVELS[t]}</small></h2>
       <div class="table-wrap view-rows">
         <table class="list fixed">
-          <colgroup><col style="width:20%" /><col style="width:11%" /><col style="width:6%" /><col style="width:5%" /><col style="width:7%" /><col style="width:51%" /></colgroup><thead><tr><th>Adversary</th><th>Type</th><th class="num">Diff</th><th class="num">HP</th><th class="num">Stress</th><th class="hide-sm">Description</th></tr></thead>
+          <colgroup><col style="width:26%" /><col style="width:12%" /><col style="width:11%" /><col style="width:6%" /><col style="width:8%" /><col class="hide-sm" style="width:37%" /></colgroup><thead><tr><th>Adversary</th><th>Type</th><th class="num">Difficulty</th><th class="num">HP</th><th class="num">Stress</th><th class="hide-sm">Description</th></tr></thead>
           <tbody>
             {byName(adversaries.filter((s) => s.tier === t)).map((s) => (
               <tr data-name={`${s.name} ${s.type}`} data-f={tokens(s)}>
                 <td class="name"><Pick slug={s.slug} name={s.name} /><a href={ref('adversaries', s.slug)}>{s.name}</a></td>
-                <td class="nowrap"><span class={`type type-${slugOf(s.type)}`}>{s.type}</span></td>
+                <td class="nowrap">{s.type}</td>
                 <td class="num">{s.difficulty}</td>
                 <td class="num">{s.hp ?? '—'}</td>
                 <td class="num">{s.stress ?? '—'}</td>
@@ -456,17 +449,17 @@ const official =
       </div>
       <div class="ref-grid view-cards masonry">
         {byName(adversaries.filter((s) => s.tier === t)).map((s) => (
-          <RefCard href={ref('adversaries', s.slug)} name={s.name} slug={s.slug} kicker={`Tier ${t} ${s.type}${s.hordeHp ? ` (${s.hordeHp}/HP)` : ''}`} pick
+          <RefCard href={ref('adversaries', s.slug)} name={s.name} slug={s.slug} kicker={`${s.type}${s.hordeHp ? ` (${s.hordeHp}/HP)` : ''}`} pick
             stats={[
-              { label: 'Diff', value: s.difficulty },
-              { label: 'Thresholds', value: `${s.thresholds.major ?? '—'}/${s.thresholds.severe ?? '—'}` },
-              { label: 'HP', value: s.hp ?? '—' },
-              { label: 'Stress', value: s.stress ?? '—' },
+              { name: 'Difficulty', value: s.difficulty },
+              { name: 'Thresholds', value: `${s.thresholds.major ?? '—'}/${s.thresholds.severe ?? '—'}` },
+              { name: 'HP', value: s.hp ?? '—' },
+              { name: 'Stress', value: s.stress ?? '—' },
             ]}
             data-name={`${s.name} ${s.type}`} data-f={tokens(s)}>
-            <p class="rcard-flavour">{s.description}</p>
-            <p><strong data-label>ATK {s.attack.modifier}</strong> · {s.attack.name} · {s.attack.range} · {s.attack.damage} {s.attack.direct ? 'direct ' : ''}{dmg(s.attack.damageType)}</p>
-            {s.features.length > 0 && <p class="rcard-meta"><strong data-label>Features:</strong> {s.features.map((f) => f.name).join(' · ')}</p>}
+            <p class="says">{s.description}</p>
+            <p><strong>{s.attack.name}:</strong> {s.attack.modifier} <span data-label>to hit</span>, {s.attack.range}, {s.attack.damage} {s.attack.direct ? 'direct ' : ''}{dmg(s.attack.damageType)}</p>
+            {s.features.length > 0 && <p class="rcard-meta"><strong data-label>Features:</strong> {names(s.features)}</p>}
           </RefCard>
         ))}
       </div>
@@ -478,13 +471,13 @@ const official =
       <h2 class="group-head">Tier {t} <small>{TIER_LEVELS[t]}</small></h2>
       <div class="table-wrap view-rows">
         <table class="list fixed">
-          <colgroup><col style="width:24%" /><col style="width:12%" /><col style="width:7%" /><col style="width:57%" /></colgroup><thead><tr><th>Environment</th><th>Type</th><th class="num">Diff</th><th class="hide-sm">Description</th></tr></thead>
+          <colgroup><col style="width:28%" /><col style="width:14%" /><col style="width:11%" /><col class="hide-sm" style="width:47%" /></colgroup><thead><tr><th>Environment</th><th>Type</th><th class="num">Difficulty</th><th class="hide-sm">Description</th></tr></thead>
           <tbody>
             {byName(environments.filter((s) => s.tier === t)).map((s) => (
               <tr data-name={`${s.name} ${s.type}`} data-f={tokens(s)}>
                 <td class="name"><Pick slug={s.slug} name={s.name} /><a href={ref('environments', s.slug)}>{s.name}</a></td>
-                <td class="nowrap"><span class="type">{s.type}</span></td>
-                <td class="num">{s.difficulty}</td>
+                <td class="nowrap">{s.type}</td>
+                <td class="num">{difficulty(s.difficulty)}</td>
                 <td class="muted hide-sm">{s.description}</td>
               </tr>
             ))}
@@ -493,12 +486,12 @@ const official =
       </div>
       <div class="ref-grid view-cards masonry">
         {byName(environments.filter((s) => s.tier === t)).map((s) => (
-          <RefCard href={ref('environments', s.slug)} name={s.name} slug={s.slug} kicker={`Tier ${t} ${s.type}`} pick
-            stats={[{ label: 'Diff', value: s.difficulty }]}
+          <RefCard href={ref('environments', s.slug)} name={s.name} slug={s.slug} kicker={s.type} pick
+            stats={figuresOf('environments', s)}
             data-name={`${s.name} ${s.type}`} data-f={tokens(s)}>
-            <p class="rcard-flavour">{s.description}</p>
+            <p class="says">{s.description}</p>
             <p><strong data-label>Impulses:</strong> {s.impulses}</p>
-            {s.features.length > 0 && <p class="rcard-meta"><strong data-label>Features:</strong> {s.features.map((f) => f.name).join(' · ')}</p>}
+            {s.features.length > 0 && <p class="rcard-meta"><strong data-label>Features:</strong> {names(s.features)}</p>}
           </RefCard>
         ))}
       </div>
@@ -638,7 +631,7 @@ const official =
         const walk = document.createTreeWalker(row, NodeFilter.SHOW_TEXT)
         while (walk.nextNode()) {
           // Every row says these: its tick box, its labels and kicker, a card's licence line.
-          if (walk.currentNode.parentElement?.closest('.pick, dt, .rcard-kicker, [data-label], .compat-mark')) continue
+          if (walk.currentNode.parentElement?.closest('.pick, dt, .rcard-kicker, .dcard-type, [data-label], .compat-mark')) continue
           words.push(walk.currentNode.textContent ?? '')
         }
         const slug = slugOf(row)
