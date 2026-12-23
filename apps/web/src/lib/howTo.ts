@@ -107,7 +107,8 @@ export const HOW_TO: HowTo = {
       ],
       notes: [
         '**On Discord?** The [Discord bot](/bot/) can roll from the same sheet.',
-        '**Prefer paper?** “Print and share” prints the sheet, or its cards.'
+        '**A dotted line under a word or a number?** Point at it or press it: it explains itself, down to the SRD page.',
+        '**Prefer paper?** “Share” prints the sheet, or its cards.'
       ],
       action: { label: 'Open your characters', href: '/build/' }
     },
@@ -208,7 +209,7 @@ export const HOW_TO: HowTo = {
       notes: [
         '**What a file leaves out:** pictures you added while signed out, and which character belongs to which campaign. Add those again.',
         '**Signing out** clears your saved copies from that browser. They stay in your account.',
-        '**Sharing a sheet:** once it’s in your account, anyone with its link can read it but not change it. Under “Print and share” you can make it private, so only your GM and party can.'
+        '**Sharing a sheet:** once it’s in your account, anyone with its link can read it but not change it. Under “Share” you can make it private, so only your GM and party can.'
       ],
       action: { label: 'Open your account', href: '/account/' }
     },

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { openSheet } from './_sheet'
+import { marks, openSheet } from './_sheet'
 
 const traits = { agility: 2, strength: 1, finesse: 1, instinct: 0, presence: 0, knowledge: -1 }
 
@@ -58,7 +58,7 @@ test('a Warrior holds a secondary beside a two-handed weapon and adds the level 
     secondary: 'shortsword',
     armor: 'unarmored'
   })
-  const gear = page.locator('.grp-weapons')
+  const gear = page.getByRole('region', { name: 'Weapons' })
   await expect(gear.getByRole('button', { name: 'Attack with Shortsword' })).toBeVisible()
   await expect(gear.getByRole('button', { name: 'Attack with Longsword' })).toHaveAttribute(
     'title',
@@ -92,12 +92,12 @@ test('Roll walks through three steps: what, the choices, the result with its Und
   await tray.getByRole('button', { name: '‹ Back' }).click()
   await tray.getByRole('button', { name: /^Greatstaff/ }).click()
   await tray.getByRole('button', { name: 'Roll', exact: true }).click()
-  const hope = page.locator('.hope-sec .box-label')
-  await expect(hope).toContainText('3/6')
+  const hope = marks(page, 'Hope')
+  await expect(hope).toHaveAccessibleName('Hope: 3 of 6')
   // The tray's own Undo is the only one: no message repeats it.
   await expect(page.locator('.undo-toast')).toBeHidden()
   await tray.getByRole('button', { name: 'Undo' }).click()
-  await expect(hope).toContainText('2/6')
+  await expect(hope).toHaveAccessibleName('Hope: 2 of 6')
   await expect(tray.getByText(/^Undone/)).toBeVisible()
   await expect(tray).toBeFocused()
   await tray.getByRole('button', { name: 'Done' }).click()
@@ -113,9 +113,9 @@ test('only weapons and cards have a roll of their own, Attack, Cast or Use', asy
     cards: ['book-of-ava', 'book-of-illiat'],
     experiences: ['Old Soldier', 'Night Watch']
   })
-  await expect(page.locator('.grp-weapons .pcard-roll').first()).toHaveText('Attack')
+  await expect(page.getByRole('button', { name: 'Attack with Greatstaff' })).toHaveText('Attack')
   await expect(page.getByRole('button', { name: 'Cast Book of Ava' })).toHaveText('Cast')
-  await expect(page.locator('.sheet').getByRole('button', { name: /^Roll/ })).toHaveCount(0)
+  await expect(page.locator('.halves').getByRole('button', { name: /^Roll/ })).toHaveCount(0)
 })
 
 test('the tray keeps the focus through Other dice and Help an Ally, so Escape closes it', async ({

@@ -15,7 +15,6 @@ const wizard = {
   play: {
     hp: 2,
     vault: ['book-of-ava'],
-    collapsed: ['card:book-of-illiat'],
     notes: Array.from({ length: 30 }, (_, i) => `Note ${i + 1}`).join('\n')
   }
 }
@@ -42,17 +41,14 @@ test('a sheet fills its pages: a level 1 character takes two', async ({ page, is
   expect(await pages(page)).toBe(2)
 })
 
-test('folded and vaulted cards print in full, and none covers another', async ({
-  page,
-  isMobile
-}) => {
+test('loadout and vault print in full, and none covers another', async ({ page, isMobile }) => {
   test.skip(isMobile, 'paper is the same from any screen')
   await openSheet(page, wizard)
   await expect(page.getByRole('heading', { name: 'Book of Illiat' })).toBeVisible()
   await onPaper(page)
-  await expect(page.locator('.sheet .hand .pcard:not(.shut)')).toHaveCount(3)
+  await expect(page.locator('[data-deck] .blk')).toHaveCount(3)
   const boxes = await page
-    .locator('.sheet .sheet-body .pcard')
+    .locator('.halves .blk, .halves .wp')
     .evaluateAll(all => all.map(x => x.getBoundingClientRect().toJSON() as DOMRect))
   boxes.forEach((a, i) => {
     for (const b of boxes.slice(i + 1)) {
@@ -63,7 +59,28 @@ test('folded and vaulted cards print in full, and none covers another', async ({
     }
   })
   await expect(page.locator('.notes-print')).toContainText('Note 30')
-  await expect(page.locator('.sheet .notes')).toBeHidden()
+  await expect(page.locator('.halves .notes')).toBeHidden()
+})
+
+test('a note left open does not print over the sheet', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'paper is the same from any screen')
+  await openSheet(page, wizard)
+  await page.getByRole('button', { name: /^Evasion \d+$/ }).click()
+  await expect(page.locator('.tell-note')).toBeVisible()
+  await onPaper(page)
+  await expect(page.locator('.tell-note')).toBeHidden()
+})
+
+test('the bar that follows a phone down the page stays off the paper', async ({
+  page,
+  isMobile
+}) => {
+  test.skip(!isMobile, 'a wide window has no bar')
+  await openSheet(page, wizard)
+  await page.locator('[data-deck="vault"]').scrollIntoViewIfNeeded()
+  await expect(page.locator('.quickbar')).toBeVisible()
+  await onPaper(page)
+  await expect(page.locator('.quickbar')).toBeHidden()
 })
 
 test('a sheet for pencil has no marks and lines to write on', async ({ page, isMobile }) => {
@@ -71,8 +88,7 @@ test('a sheet for pencil has no marks and lines to write on', async ({ page, isM
   await openSheet(page, wizard)
   await expect(page.getByRole('heading', { name: 'Book of Illiat' })).toBeVisible()
   await onPaper(page, true)
-  const filled = page.locator('.vr-hp .mark.on').first()
+  const filled = page.locator('.vital-hp .mark.on').first()
   await expect(filled).toHaveCSS('fill', 'rgb(255, 255, 255)')
-  await expect(page.locator('.vr-marked')).toBeHidden()
   await expect(page.locator('.unanswered').first()).toBeVisible()
 })

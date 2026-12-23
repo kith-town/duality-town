@@ -6,6 +6,7 @@
  */
 import type { Feature } from 'daggerheart-reference'
 import { castWith, type Derived, TRAITS, type Trait } from './character'
+import { GEAR_MOD } from './gearText'
 import type { Held } from './party'
 
 /** One ability, with the Tip or Note printed after it folded inside. */
@@ -88,6 +89,13 @@ export const addsOnly = (text: string): boolean =>
   /^(?:You’ve [^.]*\. )?(?:You g|G)ain (?:a|an) (?:permanent |additional )?[^.]*(?:bonus|slot)[^.]*\.$/.test(
     text.trim()
   )
+
+/** A weapon's or an armor's feature that is only numbers the sheet has counted: "−1 to Evasion". */
+export function allCounted(text: string): boolean {
+  const rest = text.replace(GEAR_MOD, '')
+  // An attack bonus is counted for the weapon that has it, and nowhere else.
+  return rest !== text && /^[;,.\s]*$/.test(rest) && !text.includes('attack rolls')
+}
 
 /** The most tokens the text says the card holds, from "equal to your …" or "Place N tokens". */
 function tokenMax(text: string, x: CounterContext): number | null {

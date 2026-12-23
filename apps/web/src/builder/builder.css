@@ -23,7 +23,6 @@
 }
 /* On plum the teal ring disappears: use gold there. */
 .sheet-ident :focus-visible,
-.quickbar :focus-visible,
 .box-label :focus-visible {
   outline-color: var(--gold);
 }
@@ -100,6 +99,7 @@ span.track[role='img'] {
   border-radius: 6px;
   background: var(--paper-raised);
   color: var(--plum);
+  font-family: inherit;
   font-size: 0.75rem;
   font-weight: 700;
   text-decoration: none;
@@ -667,8 +667,7 @@ table.pick tr.on {
   font-size: 0.84rem;
   font-weight: 600;
 }
-.bld textarea,
-.sheet textarea {
+.bld textarea {
   width: 100%;
   padding: 0.35rem 0.5rem;
   border: 1.5px solid var(--plum-tint);
@@ -677,8 +676,7 @@ table.pick tr.on {
   font-weight: 400;
   resize: vertical;
 }
-.bld textarea:focus,
-.sheet textarea:focus {
+.bld textarea:focus {
   outline: none;
   border-color: var(--frame);
 }
@@ -712,53 +710,14 @@ table.pick tr.on {
   font-weight: 600;
   line-height: 1.3;
 }
-.sheet-camp {
-  justify-self: start;
-  color: var(--gold);
-}
 .sheet-lines span:first-child {
   color: var(--on-band);
 }
 /* Evasion, Armor Score and Proficiency ride in the name bar: what you are, then what you have. */
-.sheet-def {
-  display: flex;
-  gap: 0.2rem 1.1rem;
-  margin-left: auto;
-  padding-right: 1rem;
-  border-right: 1px solid color-mix(in srgb, var(--plum-tint) 35%, transparent);
-}
 .def {
   display: flex;
   align-items: center;
   gap: 0.45rem;
-}
-.def-num {
-  display: grid;
-  place-items: center;
-  min-width: 2.1rem;
-  height: 2.1rem;
-  padding: 0 0.3rem;
-  border: 2px solid var(--gold);
-  border-radius: 6px 6px 14px 14px;
-  color: var(--gold);
-  font-family: var(--font-heading);
-  font-size: 1.4rem;
-  line-height: 1;
-}
-.def-label {
-  display: grid;
-  color: var(--on-band);
-  font-size: 0.69rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  line-height: 1.25;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.def-label small {
-  color: var(--plum-tint);
-  font-size: inherit;
-  font-weight: 600;
 }
 .sheet-level {
   display: flex;
@@ -822,100 +781,6 @@ table.pick tr.on {
 
 /* The compact bar: the four tracks as numbers. The kit's st-sheet sticks it to the top
    once the stat rows have scrolled away. */
-.quickbar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0.2rem 1rem;
-  padding: 0.3rem 0.75rem;
-  border-radius: 0 0 var(--radius) var(--radius);
-  background: var(--band);
-  color: var(--plum-tint);
-  font-size: 0.72rem;
-  font-weight: 600;
-  box-shadow: 0 6px 12px -8px rgb(36 26 51 / 0.7);
-}
-.qb-fixed {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-.qb-name {
-  max-width: 14rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.qb-pages {
-  display: flex;
-  align-items: center;
-  gap: 0.15rem;
-}
-.qb-pages a {
-  display: grid;
-  place-items: center;
-  min-height: 1.9rem;
-  padding: 0 0.6rem;
-  border-bottom: 3px solid transparent;
-  color: var(--plum-tint);
-  text-decoration: none;
-}
-.qb-pages a:hover {
-  color: var(--on-band);
-}
-.qb-pages a[aria-current='page'] {
-  border-bottom-color: var(--gold);
-  color: var(--on-band);
-}
-.qb-pages .qb-edit {
-  margin-inline-start: 0.4rem;
-  border: 1.5px solid var(--plum-tint);
-  border-radius: 6px;
-}
-.qb-fixed b {
-  color: var(--gold);
-  font-family: var(--font-heading);
-  font-size: 1.05rem;
-}
-.stepper {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-.stepper button {
-  width: 26px;
-  height: 26px;
-  border: 1.5px solid var(--plum-tint);
-  border-radius: 6px;
-  background: transparent;
-  color: var(--on-band);
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-}
-.stepper button:disabled {
-  opacity: 0.35;
-}
-.stepper-val {
-  display: grid;
-  justify-items: center;
-  min-width: 2.6rem;
-  font-size: 0.6rem;
-  letter-spacing: 0.08em;
-  line-height: 1.1;
-  text-transform: uppercase;
-}
-.stepper-val b {
-  color: var(--on-band);
-  font-family: var(--font-heading);
-  font-size: 1.05rem;
-  letter-spacing: 0;
-}
-.stepper.is-hope .stepper-val b {
-  color: var(--gold);
-}
 
 /* The six traits: one strip, each a number in a shield beside its name and verbs,
    the same lockup as the level and defences in the name bar. */
@@ -989,24 +854,8 @@ table.pick tr.on {
   letter-spacing: 0.06em;
 }
 /* A column of the vitals row that stacks its own cards. */
-.vstack {
-  display: grid;
-  align-content: start;
-  gap: 0.4rem;
-  min-width: 0;
-}
-.vstack .pane-head {
-  margin: 0;
-}
 .pcard-use {
   flex: none;
-}
-/* A card whose numbers show their working must let the working hang outside it. */
-.sheet .vcard {
-  overflow: visible;
-}
-.sheet .vcard > .box-label {
-  border-radius: 8px 8px 0 0;
 }
 
 .vitals .box + .box,
@@ -1023,199 +872,7 @@ table.pick tr.on {
 .lvl .box-label {
   padding-block: 3px;
 }
-.vcard-body,
-.ecard-body {
-  padding: 0.5rem 0.65rem 0.55rem;
-  font-size: 0.84rem;
-}
-.strip-btn,
-.strip-fold {
-  border: 0;
-  background: none;
-  padding: 0;
-  letter-spacing: inherit;
-  text-transform: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-.strip-btn {
-  margin-block: -3px;
-  padding: 3px 0.5rem;
-  border-radius: 4px;
-  background: var(--gold);
-  color: var(--on-gold);
-}
-/* The strip says what kind of thing a card is: class cards carry the class's two
-   domain colours, heritage is tinted plum, gear is sunk paper, the rest is plain plum. */
-.ecard[data-kind='class'] > .box-label {
-  box-shadow: inset 0 -3px 0 0 var(--d1);
-  background-image: linear-gradient(90deg, transparent 50%, var(--d2) 50%);
-  background-size: 100% 3px;
-  background-position: bottom;
-  background-repeat: no-repeat;
-}
-.ecard[data-kind='heritage'] > .box-label {
-  background: var(--plum-tint);
-  color: var(--on-tint);
-}
-.ecard[data-kind='gear'] > .box-label {
-  background: var(--paper-sunk);
-  color: var(--plum);
-  border-bottom: 1.5px solid var(--frame);
-}
-.strip-fold .caret {
-  display: inline-block;
-  width: 1em;
-}
-.strip-src {
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  opacity: 0.75;
-}
-/* The threshold rail: three bands of damage, parted by the two numbers that divide them. */
-.thresholds {
-  display: flex;
-  align-items: stretch;
-  gap: 5px;
-  height: 40px;
-}
-.th-part {
-  flex: 1 1 0;
-  display: flex;
-  gap: 5px;
-}
-.th-band {
-  flex: 1 1 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  border: 1.5px solid var(--frame);
-  background: var(--paper-sunk);
-  line-height: 1.1;
-  cursor: pointer;
-}
-.th-band {
-  border-radius: 8px;
-}
-.th-band b {
-  font-size: 0.74rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--plum);
-}
-.th-band span {
-  font-size: 0.69rem;
-  font-weight: 600;
-  color: var(--ink-soft);
-}
-.th-band:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
-.th-band:hover {
-  background: var(--tint);
-}
-.th-band[aria-pressed='true'] {
-  background: var(--gold);
-}
-.th-num {
-  display: grid;
-  place-items: center;
-  min-width: 3.2rem;
-  padding: 0 0.7rem;
-  border-radius: 8px;
-  background: var(--band);
-  color: var(--gold);
-  font-family: var(--font-heading);
-  font-weight: 800;
-  font-size: 1.45rem;
-}
-.ask-well {
-  position: relative;
-}
-.damage-ask {
-  /* Under the marks it is about to change, over what follows: the thresholds stay in view. */
-  position: absolute;
-  top: 0.35rem;
-  left: 0;
-  right: 0;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.35rem;
-  padding: 0.45rem 0.5rem;
-  border: 2px solid var(--frame);
-  border-radius: 8px;
-  background: var(--paper-raised);
-  box-shadow: 0 8px 18px -8px rgb(36 26 51 / 0.6);
-}
 /* What the character can do about the hit, a line to itself under the answers. */
-.damage-ask .dice-opts,
-.ask-also {
-  flex: 1 1 100%;
-}
-.damage-ask .btn {
-  max-width: 100%;
-  white-space: normal;
-}
-.damage-ask .facet {
-  text-align: left;
-  white-space: normal;
-}
-.damage-ask .facet small {
-  font-weight: 500;
-}
-.ask-also {
-  font-size: 0.78rem;
-}
-.ask-also summary {
-  cursor: pointer;
-}
-.ask-also ul {
-  margin: 0.25rem 0 0;
-  padding-left: 1.1rem;
-}
-.notice.last-hp {
-  margin: 0;
-  background: var(--band);
-  color: var(--on-band);
-}
-.notice.last-hp a {
-  color: var(--gold);
-}
-.notice.last-mark {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem 0.6rem;
-  margin: 0;
-}
-.death-moves {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem;
-}
-.last-hp .mini:hover:not(:disabled) {
-  background: var(--gold);
-  color: var(--on-gold);
-}
-.death-moves.is-list {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 0.35rem 0.6rem;
-  align-items: center;
-  text-align: start;
-}
-.death-moves input {
-  width: 3.2rem;
-}
-.death-came {
-  flex-basis: 100%;
-}
 /* Hit Points, Stress and Armor Slots: one section each, name at the left, marks at the right. */
 .conditions {
   display: flex;
@@ -1230,26 +887,6 @@ table.pick tr.on {
   min-height: 22px;
   margin-left: 0.3rem;
   vertical-align: baseline;
-}
-/* Conditions ride in the Damage and Health strip, so the card stays two rows tall. */
-.strip-conditions {
-  margin-left: auto;
-}
-.sheet .strip-conditions .facet {
-  min-height: 20px;
-  padding: 0 0.5rem;
-  border-color: var(--plum-tint);
-  background: transparent;
-  color: var(--on-band);
-  font-size: 0.69rem;
-  letter-spacing: 0.04em;
-  text-transform: none;
-}
-.sheet .strip-conditions .facet[aria-pressed='true'] {
-  border-color: var(--gold);
-  background: var(--gold);
-  color: var(--on-gold);
-  opacity: 1;
 }
 
 /* Columns of cards: the layout is at the end of this file ("Three columns"). */
@@ -1281,52 +918,6 @@ table.pick tr.on {
 * + .pane-head {
   margin-top: 0.3rem;
 }
-.ecard-name {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.1rem 0.6rem;
-  margin: 0 0 0.25rem;
-  font-size: 1.1rem;
-}
-.ecard-name a {
-  color: inherit;
-  text-decoration: none;
-}
-.ecard-name a:hover {
-  text-decoration: underline;
-}
-.ecard-chips {
-  display: inline-flex;
-  margin-left: auto;
-  font-family: var(--font-body);
-  text-transform: none;
-}
-.ecard-chips .chip {
-  margin: 0 0 0 0.3rem;
-  font-size: 0.74rem;
-}
-.ecard-meta {
-  margin-left: auto;
-  font-family: var(--font-body);
-  font-size: 0.7rem;
-  font-weight: 600;
-  text-transform: none;
-  color: var(--ink-muted);
-}
-.ecard.shut .ecard-feats {
-  display: none;
-}
-.ecard.shut .ecard-name {
-  margin-bottom: 0;
-}
-.ecard-names {
-  margin: 0.1rem 0 0;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--ink-soft);
-}
-.ecard-body > :last-child,
 .ecard-feats > :last-child {
   margin-bottom: 0;
 }
@@ -1504,17 +1095,6 @@ table.pick tr.on {
   font-size: 0.8rem;
   font-weight: 600;
   line-height: 1.25;
-}
-.beast-tag {
-  display: inline-block;
-  margin-left: 0.25rem;
-  padding: 0.1rem 0.4rem;
-  border-radius: var(--sq);
-  background: color-mix(in srgb, var(--domain-sage) var(--fill-tone), var(--shade));
-  color: var(--on-band);
-  font: 700 0.56rem / 1.3 var(--font-body);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
 /* Shortform: the header alone. */
 .pcard.shut .pcard-head {
@@ -1874,39 +1454,10 @@ table.pick tr.on {
 
 /* A domain card held by a character: the reference card as it is, without the fixed
    5:7 shape, with a lower art band and a row of actions above the fine print. */
-
-.hand-empty {
-  margin: 0;
-  padding: 0.5rem;
-  border: 2px dashed var(--plum-tint);
-  border-radius: 12px;
-  text-align: center;
-  font-size: 0.78rem;
-  color: var(--ink-muted);
-}
 .pane .compat-mark {
   text-align: center;
 }
 
-.inv {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  columns: 2;
-  column-gap: 1rem;
-}
-.inv.potions {
-  columns: 1;
-}
-.inv li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.25rem;
-  break-inside: avoid;
-  border-bottom: 1px solid var(--rule);
-  min-height: 26px;
-}
 .x {
   border: 0;
   background: none;
@@ -1918,23 +1469,6 @@ table.pick tr.on {
 }
 .x:hover {
   color: #a3261f;
-}
-.inv li.inv-own {
-  align-items: stretch;
-}
-.inv li.inv-editing {
-  display: block;
-  column-span: all;
-  padding-bottom: 0.3rem;
-}
-/* The weapons carried, at the foot of the Inventory: named in small, then their cards. */
-.carried {
-  margin-top: 0.4rem;
-  padding-top: 0.4rem;
-  border-top: 1px solid var(--rule);
-}
-.carried > h3 {
-  margin: 0;
 }
 /* A custom item is its own edit button: tap the name to change it. */
 .inv-item {
@@ -1972,9 +1506,6 @@ table.pick tr.on {
   display: grid;
   gap: 0.3rem;
   margin-top: 0.4rem;
-}
-.inv li .inv-add {
-  margin-top: 0.3rem;
 }
 .inv-row {
   display: flex;
@@ -2042,9 +1573,6 @@ table.pick tr.on {
   align-items: center;
   gap: 0.4rem;
 }
-.gold-row .stat-label {
-  flex: 0 0 5.4rem;
-}
 .gold-row .mark {
   width: 20px;
   height: 20px;
@@ -2054,23 +1582,7 @@ table.pick tr.on {
   fill: var(--gold);
 }
 .gold-row .slot {
-  padding: 1px;
-}
-.answers p {
-  white-space: pre-line;
-  margin: 0.2rem 0 0.4rem;
-}
-.answers i {
-  color: var(--ink-muted);
-}
-.sheet textarea.notes {
-  display: block;
-}
-.answers > :last-child {
-  margin-bottom: 0;
-}
-.story-told .ecard-body:not(:has(> .answers > .muted)) .mini {
-  margin-top: 0.3rem;
+  padding: 2px;
 }
 
 /* ---- Level up ---- */
@@ -2368,13 +1880,8 @@ table.pick.armor th:nth-child(4) {
   .traits {
     gap: 0.4rem;
   }
-  .def-label small,
   .sheet-ident .sheet-level span {
     display: none;
-  }
-  .sheet-def {
-    gap: 0.2rem 0.6rem;
-    padding-right: 0.6rem;
   }
   .sheet-ident {
     gap: 0.4rem 0.6rem;
@@ -2385,21 +1892,12 @@ table.pick.armor th:nth-child(4) {
   .def {
     gap: 0.3rem;
   }
-  .def-label {
-    font-size: 0.64rem;
-    letter-spacing: 0.04em;
-  }
 }
 @media (pointer: coarse) {
-  .stepper button,
   .sheet .facet,
   .lvl .facet,
   .mini.use {
     min-height: 36px;
-  }
-  .strip-fold,
-  .strip-btn {
-    min-height: 32px;
   }
   .back {
     min-width: 36px;
@@ -2411,13 +1909,6 @@ table.pick.armor th:nth-child(4) {
   .x {
     min-width: 36px;
     min-height: 36px;
-  }
-  .gold-row .mark {
-    width: 22px;
-    height: 22px;
-  }
-  .gold-row .slot {
-    padding: 4px 3px;
   }
 }
 @media (max-width: 46rem) {
@@ -2453,27 +1944,6 @@ table.pick.armor th:nth-child(4) {
   .sheet-ident .btn {
     min-height: 32px;
   }
-  .sheet-ident .sheet-def {
-    order: 4;
-    flex: 1 1 100%;
-    justify-content: space-between;
-    gap: 0.4rem;
-    margin: 0.2rem 0 0;
-    padding: 0.4rem 0.3rem 0;
-    border-right: 0;
-    border-top: 1px solid color-mix(in srgb, var(--plum-tint) 35%, transparent);
-  }
-  .sheet-def .def {
-    flex: 1 1 0;
-    justify-content: center;
-    gap: 0.35rem;
-    min-width: 0;
-  }
-  .def-label {
-    font-size: 0.62rem;
-    letter-spacing: 0.04em;
-    white-space: normal;
-  }
   .sheet-name {
     flex: 1 1 50%;
     min-width: 0;
@@ -2500,56 +1970,6 @@ table.pick.armor th:nth-child(4) {
   }
   .traits {
     gap: 0.25rem;
-  }
-  .th-num {
-    min-width: 2.3rem;
-    padding: 0 0.3rem;
-    font-size: 1.25rem;
-  }
-  .quickbar {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.25rem 0.2rem;
-    justify-items: center;
-    padding-inline: 0.2rem;
-  }
-  .qb-fixed {
-    grid-column: 1 / -1;
-    width: 100%;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding-inline: 0.4rem;
-  }
-  .stepper {
-    gap: 0;
-  }
-  .stepper button {
-    min-width: 0;
-    width: 24px;
-    height: 36px;
-  }
-  .stepper-val {
-    min-width: 2.1rem;
-    font-size: 0.52rem;
-    letter-spacing: 0.04em;
-  }
-  .stepper-val b {
-    font-size: 0.95rem;
-  }
-  .thresholds,
-  .th-part {
-    gap: 3px;
-  }
-  .th-band span {
-    white-space: nowrap;
-    letter-spacing: -0.02em;
-  }
-  .sheet .vcard > .box-label {
-    flex-wrap: wrap;
-    row-gap: 0.25rem;
-  }
-  .strip-conditions {
-    margin-left: 0;
   }
   .opts {
     columns: 1;
@@ -2618,8 +2038,7 @@ table.pick.armor th:nth-child(4) {
   box-shadow: none;
   overflow: visible;
 }
-.sheet .box > .box-label,
-.sheet .vcard > .box-label {
+.sheet .box > .box-label {
   padding: 3px 0.75rem;
   border-radius: 8px;
   background: var(--band);
@@ -2633,23 +2052,10 @@ table.pick.armor th:nth-child(4) {
 .sheet .box > .box-label b {
   color: var(--gold);
 }
-.sheet .box > :is(.vcard-body, .ecard-body) {
-  padding: 0.35rem 0.1rem 0;
-  background: none;
-}
 .sheet .conditions {
   flex-wrap: wrap;
 }
-.hope-sec .mark {
-  width: 24px;
-  height: 24px;
-}
 /* Six in the tile's width; a finger's slots stay wider and take a second row. */
-@media (pointer: fine) {
-  .traits .hope-sec .slot {
-    padding: 1px;
-  }
-}
 
 /* One corner for every small shape: a squircle, never a pill. The stat shields keep
    their half-round foot, which is theirs alone. */
@@ -2662,8 +2068,7 @@ table.pick.armor th:nth-child(4) {
 .sheet .pane-head,
 .bld .pane-head,
 .lvl .pane-head,
-.sheet .box > .box-label,
-.sheet .vcard > .box-label {
+.sheet .box > .box-label {
   border-radius: var(--sq);
 }
 :is(.bld, .sheet, .lvl) :is(.facet, .mini, .type, .token, .equip-empty) {
@@ -2691,139 +2096,9 @@ table.pick.armor th:nth-child(4) {
   }
 }
 
-/* The threshold rail points the way damage climbs: at or past a number, read to its right.
-   Each piece is a chevron that nests into the next; the outline is drawn on the rail,
-   because a clipped piece cannot carry its own border. */
-.sheet .thresholds {
-  --d: 11px;
-  gap: 0;
-  filter: drop-shadow(1px 0 0 var(--plum)) drop-shadow(-1px 0 0 var(--plum))
-    drop-shadow(0 1px 0 var(--plum)) drop-shadow(0 -1px 0 var(--plum));
-}
-.sheet .th-part {
-  gap: 0;
-  /* Room goes by what each part holds, so the two with a number keep their words whole. */
-  flex: 1 1 auto;
-}
-.sheet .th-band {
-  flex: 1 1 auto;
-  padding: 0 calc(var(--d) + 1px);
-}
-.sheet .th-band,
-.sheet .th-num {
-  border: 0;
-  border-radius: 0;
-  clip-path: polygon(
-    0 0,
-    calc(100% - var(--d)) 0,
-    100% 50%,
-    calc(100% - var(--d)) 100%,
-    0 100%,
-    var(--d) 50%
-  );
-}
-.sheet .th-num {
-  min-width: 0;
-  padding: 0 calc(var(--d) + 0.3rem);
-}
 /* "Mark 3 HP" keeps to one line. */
-.sheet .th-band i {
-  font-style: normal;
-}
-.sheet .th-band span {
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-}
-/* The pieces nest with no gap between them: one rail, read left to right. */
-.sheet .th-part + .th-part,
-.sheet .th-num + * {
-  margin-left: calc(0px - var(--d));
-}
-.sheet .th-part:first-child .th-band {
-  padding-left: 3px;
-  clip-path: polygon(0 0, calc(100% - var(--d)) 0, 100% 50%, calc(100% - var(--d)) 100%, 0 100%);
-}
-.sheet .th-part:last-child .th-band {
-  padding-right: 3px;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, var(--d) 50%);
-}
-.sheet .th-band:focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 3px var(--teal);
-}
-@media (max-width: 46rem) {
-  .sheet .thresholds {
-    --d: 8px;
-  }
-  .sheet .th-num {
-    padding: 0 calc(var(--d) + 0.2rem);
-  }
-}
 /* In a narrow box, and with Massive as a fourth band, "mark 3 HP" is said in "3 HP". */
-.sheet .damage {
-  container: rail / inline-size;
-}
-@container rail (width < 29.5rem) {
-  .sheet .thresholds:has(.th-part:nth-child(4)) {
-    --d: 7px;
-  }
-  .sheet .thresholds:has(.th-part:nth-child(4)) .th-band b {
-    font-size: 0.62rem;
-    letter-spacing: 0.02em;
-  }
-  .sheet .thresholds:has(.th-part:nth-child(4)) .th-num {
-    padding: 0 calc(var(--d) + 1px);
-    font-size: 1.1rem;
-  }
-  .sheet .thresholds:has(.th-part:nth-child(4)) .th-band i {
-    display: none;
-  }
-}
-@container rail (width < 20.5rem) {
-  .sheet .thresholds {
-    --d: 7px;
-  }
-  .sheet .th-num {
-    padding: 0 calc(var(--d) + 1px);
-    font-size: 1.2rem;
-  }
-  .sheet .th-band i {
-    display: none;
-  }
-}
-@container rail (width < 16rem) {
-  .sheet .th-band b {
-    font-size: 0.66rem;
-    letter-spacing: 0.04em;
-  }
-}
-@container rail (width < 20.5rem) {
-  .sheet .thresholds:has(.th-part:nth-child(4)) {
-    --d: 5px;
-  }
-  .sheet .thresholds:has(.th-part:nth-child(4)) .th-band b {
-    font-size: 0.58rem;
-    letter-spacing: 0;
-  }
-  .sheet .thresholds:has(.th-part:nth-child(4)) .th-num {
-    font-size: 1rem;
-  }
-}
 /* Four bands with three-digit numbers do not fit a small phone's row: they take two. */
-@container rail (width < 18rem) {
-  .sheet .thresholds:has(.th-part:nth-child(4)) {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    height: 76px;
-  }
-  .sheet .th-part:nth-child(3):not(:last-child) {
-    margin-left: 0;
-  }
-}
-/* Opaque, because the rail's outline is a shadow that would show through a tint. */
-.sheet .th-band:hover:not(:disabled, [aria-pressed='true']) {
-  background: color-mix(in srgb, var(--gold) 30%, var(--paper-raised));
-}
 .linkish {
   padding: 0;
   border: 0;
@@ -3050,15 +2325,6 @@ table.pick.armor th:nth-child(4) {
   color: var(--ink);
   font-weight: 600;
 }
-.last-hp .dice-told {
-  flex-basis: 100%;
-  color: inherit;
-}
-.dice-changes {
-  margin: 0;
-  padding-left: 1.1rem;
-  font-size: 0.8rem;
-}
 .dice-damage {
   margin: 0;
   padding: 0.3rem 0.5rem;
@@ -3086,11 +2352,6 @@ table.pick.armor th:nth-child(4) {
   flex-wrap: wrap;
   gap: 0.3rem;
   margin: 0.4rem 0;
-}
-.swap-out {
-  max-width: 100%;
-  font-family: inherit;
-  font-size: 0.76rem;
 }
 .set-aside {
   margin: 0.6rem 0;
@@ -3191,13 +2452,6 @@ table.pick.armor th:nth-child(4) {
 .feat > .uses,
 .pcard-body > .uses {
   display: flex;
-}
-.facet.use {
-  min-height: 22px;
-  font-size: 0.68rem;
-}
-.facet.use[aria-pressed='true'] {
-  text-decoration: line-through;
 }
 
 /* The rest: one dialog, choose, take, read what happened. */
@@ -3366,54 +2620,7 @@ dialog.rest::backdrop {
 }
 
 /* Projects on the sheet: each a countdown of boxes ticked as progress is made. */
-.proj-hint {
-  margin: 0 0 0.2rem;
-  font-size: 0.82rem;
-  color: var(--ink-muted);
-}
-.proj-list {
-  display: grid;
-  gap: 0.3rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.proj {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 0.15rem 0.5rem;
-  padding: 0.3rem 0.4rem;
-  border: 1.5px solid var(--rule);
-  border-radius: 8px;
-  background: var(--paper-raised);
-}
-.proj.editing {
-  display: block;
-}
-.proj.done {
-  background: var(--tint, var(--paper-sunk));
-}
 /* The count is the project's badge: teal while it runs, gold once it is done. */
-.proj-num {
-  display: grid;
-  place-items: center;
-  width: 1.8rem;
-  height: 1.8rem;
-  border-radius: 999px 8px 8px 999px;
-  background: color-mix(in srgb, var(--teal) var(--fill-tone), var(--shade));
-  color: var(--on-band);
-  font-family: var(--font-heading);
-  font-size: 1.05rem;
-}
-.proj.done .proj-num {
-  background: var(--gold);
-  color: var(--on-gold);
-}
-.proj-name small {
-  font-size: 0.72rem;
-  color: var(--ink-muted);
-}
 .proj-boxes {
   grid-column: 1 / -1;
   display: flex;
@@ -3442,12 +2649,6 @@ dialog.rest::backdrop {
 }
 .proj-boxes i.on {
   background: var(--band);
-}
-.proj-card .inv-add {
-  margin-top: 0.45rem;
-}
-.proj-form .stat-label {
-  margin-right: 0.15rem;
 }
 
 /* Beastform and the companion. */
@@ -3522,12 +2723,6 @@ dialog.beast-pick {
   font-weight: 600;
   text-align: right;
 }
-.companion-stress {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.3rem;
-}
 .companion-form {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
@@ -3562,36 +2757,6 @@ dialog.beast-pick {
   font-weight: 500;
 }
 /* Bonuses set by hand, under the conditions. */
-.bonuses ul {
-  display: grid;
-  gap: 0.2rem;
-  margin: 0 0 0.4rem;
-  padding: 0;
-  list-style: none;
-}
-.bonuses li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem;
-}
-.bonuses .inv-add {
-  margin: 0;
-}
-.bonuses select {
-  min-height: 28px;
-  padding: 0 0.4rem;
-  border: 1.5px solid var(--plum-tint);
-  border-radius: 5px;
-  background: var(--paper-raised);
-  color: var(--ink);
-  font: inherit;
-}
-.bonuses output {
-  min-width: 2.2rem;
-  text-align: center;
-  font-weight: 700;
-}
 /* Homebrew gear, above the lists on the Builder's gear pages. */
 .own-gear {
   display: grid;
@@ -3790,120 +2955,20 @@ dialog.beast-pick {
 .sheet-actions {
   flex-wrap: wrap;
 }
-.act-short {
-  display: none;
-}
 /* A little room at the foot of the sheet. */
 .sheet {
   padding-bottom: 1rem;
 }
 @media (max-width: 46rem) {
-  .act-long {
-    display: none;
-  }
-  .act-short {
-    display: inline;
-  }
   .sheet-actions {
     gap: 0.3rem;
   }
   .sheet-actions .btn {
     padding-inline: 0.7rem;
   }
-  /* The bar that follows the scroll: two trackers a row, so each keeps 40px buttons. */
-  .quickbar {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
-/* ---- Artwork ---- */
-.art {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-height: 9rem;
-}
-.art-frame {
-  position: relative;
-  flex: 1 1 auto;
-  min-height: 9rem;
-  border: 2px solid var(--frame);
-  border-radius: var(--radius);
-  background: var(--paper-sunk);
-  overflow: hidden;
-}
-.art-frame img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.art-empty {
-  display: grid;
-  place-content: center;
-  gap: 0.15rem;
-  border-style: dashed;
-  border-color: color-mix(in srgb, var(--frame) 45%, transparent);
-  color: var(--plum);
-  font: inherit;
-  text-align: center;
-  cursor: pointer;
-}
-.art-empty b {
-  font-size: 0.85rem;
-}
-.art-empty small {
-  color: var(--ink-muted);
-  font-size: 0.68rem;
-}
-.art-empty:hover:not(:disabled) {
-  border-color: var(--frame);
-}
-.art-empty:focus-visible {
-  outline: 2px solid var(--frame);
-  outline-offset: 2px;
-}
 /* Replace and Remove sit along the picture's foot, on a band so they read on any picture. */
-.art-actions {
-  position: absolute;
-  inset: auto 2px 2px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.25rem;
-  padding: 0.25rem;
-  border-radius: 0 0 calc(var(--radius) - 2px) calc(var(--radius) - 2px);
-  background: color-mix(in srgb, var(--band) 85%, transparent);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.art-actions .strip-btn {
-  margin: 0;
-  border: 0;
-  font: inherit;
-  letter-spacing: inherit;
-  cursor: pointer;
-}
-.art-local {
-  margin-right: auto;
-  color: var(--plum-tint);
-  cursor: help;
-}
-.art-note {
-  margin: 0.25rem 0 0;
-  font-size: 0.72rem;
-}
-.art-note.error {
-  padding: 0.2rem 0.5rem;
-  border-radius: var(--sq);
-  background: var(--gold);
-  color: var(--on-gold);
-  font-weight: 600;
-}
 
 /* Ability cards: one card per ability of a class, subclass, ancestry, community or
    transformation. What the ability tracks sits in its foot. */
@@ -3917,25 +2982,8 @@ dialog.beast-pick {
 .counter-label b {
   color: var(--plum);
 }
-:is(.counter, .class-res) .stepper button {
-  border-color: var(--frame);
-  color: var(--plum);
-}
-:is(.counter, .class-res) .stepper-val {
-  color: var(--ink-muted);
-}
-:is(.counter, .class-res) .stepper-val b {
-  color: var(--plum);
-}
-.pcard-body > .counter {
-  margin-top: 0.3rem;
-}
 /* What applies to a group of ability cards rather than one: Only Skin Deep, Reanimated's
    loadout limit, a transformation's questions. */
-.ab-note {
-  margin: 0;
-  font-size: 0.8rem;
-}
 .pane-head .stat-label {
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -3972,29 +3020,6 @@ dialog.beast-pick {
     grid-template-areas: 'num name name';
   }
   /* Phone: a small portrait beside the name bar. */
-  .art,
-  .art-frame {
-    min-height: 4.75rem;
-  }
-  .art-empty small,
-  .art-local {
-    display: none;
-  }
-  .art-actions {
-    position: static;
-    margin-top: 0.2rem;
-    padding: 0;
-    background: none;
-    justify-content: stretch;
-  }
-  .art-actions .strip-btn {
-    flex: 1;
-    padding: 0.25rem;
-  }
-  .art-actions .strip-btn.ghost {
-    box-shadow: inset 0 0 0 1px var(--frame);
-    color: var(--plum);
-  }
 }
 /* "From Demiplane" on the roster: what was imported and what to check (DemiplaneImport.tsx). */
 .dp-said {
@@ -4053,36 +3078,12 @@ dialog.beast-pick {
   flex: none;
 }
 
-/* ---- A read-only sheet (a shared link, or a campaign member's): everything to read, nothing to press ---- */
 .ro-lock {
   display: contents;
   min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
-}
-.sheet.readonly :disabled:not(.seat-notice *) {
-  opacity: 1;
-  cursor: default;
-}
-.sheet.readonly
-  :is(
-    .swap-out,
-    .equip-slot .pcard-foot .hint,
-    .mini,
-    .x,
-    .strip-btn,
-    .pcard-roll,
-    .art-empty,
-    .art-actions,
-    .hand-empty,
-    .inv-add,
-    a.stat-label
-  ):not(.seat-notice *),
-.sheet.readonly .equip-slot.is-empty,
-.sheet.readonly .pane-head:has(+ .hand-empty),
-.sheet.readonly .art:has(.art-empty) {
-  display: none;
 }
 .shared-note {
   margin: 0.5rem 0 0;
@@ -4099,37 +3100,10 @@ dialog.beast-pick {
   grid-template-columns: minmax(0, 1fr);
   gap: 0.5rem;
 }
-.hand > .hand-empty {
-  margin: 0;
-}
-
-/* Damage thresholds: each band its own fill, deepening from Minor to Severe, so the
-   rail stands off the sheet's paper in either theme. */
-.sheet .th-part:nth-child(1) .th-band {
-  background: var(--paper-raised);
-}
-.sheet .th-part:nth-child(2) .th-band {
-  background: color-mix(in srgb, var(--band) 12%, var(--paper-raised));
-}
-.sheet .th-part:nth-child(3) .th-band {
-  background: color-mix(in srgb, var(--band) 24%, var(--paper-raised));
-}
-.sheet .th-part .th-band[aria-pressed='true'] {
-  background: var(--gold);
-}
-.sheet .th-part .th-band[aria-pressed='true'] :is(b, span) {
-  color: var(--on-gold);
-}
-.sheet .th-part .th-band:hover:not(:disabled, [aria-pressed='true']) {
-  background: color-mix(in srgb, var(--gold) 30%, var(--paper-raised));
-}
 
 /* ---- Campaign rules on the sheet (RulesPanel.tsx) ---- */
 .rules-pane .pane-head .stat-label a {
   color: inherit;
-}
-.rule-card .pcard-body > p {
-  margin: 0 0 0.35rem;
 }
 .scar-list {
   display: grid;
@@ -4143,44 +3117,6 @@ dialog.beast-pick {
   gap: 0.35rem;
 }
 .scar-list textarea,
-.rule-in {
-  flex: 1;
-  min-width: 0;
-  width: 100%;
-  font-size: 0.85rem;
-}
-.rule-in {
-  margin-bottom: 0.35rem;
-}
-.rule-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem 0.75rem;
-  margin-top: 0.3rem;
-}
-.rule-count {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-.rule-count b {
-  min-width: 1.8rem;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-.rule-roll {
-  margin: 0.35rem 0 0;
-  padding: 0.25rem 0.45rem;
-  border-radius: var(--sq, 5px);
-  background: var(--paper-sunk);
-  font-size: 0.82rem;
-}
-.hope-sec .scarred {
-  font-weight: 400;
-  color: inherit;
-  opacity: 0.8;
-}
 .scar-list textarea {
   font: inherit;
   resize: vertical;
@@ -4194,70 +3130,16 @@ dialog.beast-pick {
   overflow-wrap: anywhere;
 }
 /* ---- The sheet's Party page (PartyPane.tsx, party.ts) ---- */
-.party-pane {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.75rem;
-}
 .party-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
   gap: 0.5rem;
   align-items: start;
 }
-.party-none {
-  margin: 0;
-  color: var(--ink-muted);
-}
-.party-gifts > .hand {
-  padding: 0.5rem;
-}
-.party-gifts .pcard-body p {
-  margin: 0;
-}
-.party-gift-off,
-.ally-exps-none {
-  color: var(--ink-muted);
-}
-.party-gifts .off .pcard-body,
 .dice-allies li.off {
   color: var(--ink-muted);
 }
 /* Found Family: the allies' Experiences, on the card's foot. */
-.ally-exps {
-  display: grid;
-  flex-basis: 100%;
-  gap: 0.25rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 0.78rem;
-}
-.ally-exps li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.4rem;
-}
-.ally-exps li > a {
-  font-weight: 700;
-}
-.ally-exps li > span {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-}
-.ally-exp {
-  padding: 0.05rem 0.4rem;
-  border: 1.5px solid var(--kind-experience, var(--frame));
-  border-radius: 6px;
-  background: var(--paper);
-}
-.ally-exps-none {
-  flex-basis: 100%;
-  margin: 0;
-  font-size: 0.75rem;
-}
 /* After a roll: the allies whose features can still change it. */
 .dice-allies {
   padding: 0.35rem 0.5rem;
@@ -4311,39 +3193,6 @@ st-sheet.sheet {
   margin-block-start: 0.6rem;
   gap: 0.75rem;
 }
-.sheet-body {
-  --st-space-4: 0.75rem;
-  --st-space-3: 0.4rem;
-}
-/* The columns by the room there is (Columns.tsx). Two: the features on the left, the
-   cards over the gear on the right. Wide: the features, then the cards in two stacks. */
-st-sheet-columns.sheet-body::part(columns) {
-  grid-template-columns: minmax(0, 1fr);
-}
-st-sheet-columns.sheet-body.two::part(columns) {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: auto 1fr;
-}
-.sheet-body.two > .scol-state {
-  grid-area: 1 / 1 / span 2;
-}
-st-sheet-columns.sheet-body.wide::part(columns) {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2.06fr);
-}
-.stacks {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: 0.75rem;
-}
-.gear-host {
-  display: contents;
-}
-.stacks > .scol {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.5rem;
-}
 /* A long badge takes a second line before it covers the name. */
 .ability .pcard-title {
   min-width: min-content;
@@ -4354,19 +3203,7 @@ st-sheet-columns.sheet-body.wide::part(columns) {
   text-align: end;
   white-space: normal;
 }
-.sheet-rail {
-  display: grid;
-  gap: 0.6rem;
-}
-/* Story and Log: one column, read at a comfortable width. */
-.sheet-page {
-  display: grid;
-  max-width: 46rem;
-}
 /* Story: the writing, with the notes and the projects at its right. */
-.sheet-story {
-  container: story / inline-size;
-}
 .story,
 .story-side,
 .story-told {
@@ -4384,55 +3221,10 @@ st-sheet-columns.sheet-body.wide::part(columns) {
   }
 }
 /* Nothing written: one line, with the button that opens the boxes. */
-.story .ecard-body:has(> .answers > .muted) {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem;
-}
-.story .art {
-  width: 14rem;
-  max-width: 100%;
-  margin-block-end: 0.5rem;
-}
-/* A section of the paper sheet: its name centred on the band. */
-.sheet .pane-head.sheet-banner {
-  justify-content: center;
-  gap: 0.6rem;
-  text-align: center;
-}
-* + .pane-head.sheet-banner {
-  margin-top: 0.35rem;
-}
-/* Proficiency as the paper sheet draws it: six dots on the Active Weapons band. */
-.pane-head .prof {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-.prof-dots {
-  display: inline-flex;
-  gap: 3px;
-  vertical-align: middle;
-}
-.prof-dots i {
-  width: 9px;
-  height: 9px;
-  border: 1.5px solid var(--plum-tint);
-  border-radius: 50%;
-}
-.prof-dots i.on {
-  border-color: var(--gold);
-  background: var(--gold);
-}
 /* The first stat row: the six traits, then Hope, each a tile. */
 st-stat-row.traits {
   display: block;
   margin: 0;
-}
-.traits .hope-sec {
-  display: grid;
-  align-content: center;
 }
 
 /* The second stat row: Evasion, Hit Points with the thresholds beside them, Stress,
@@ -4443,69 +3235,6 @@ st-stat-row.traits {
   border-radius: var(--radius);
   background: var(--paper-raised);
 }
-.vr-evasion .def-num {
-  min-width: 2.6rem;
-  height: 2.6rem;
-  border-color: var(--frame);
-  color: var(--plum);
-  font-size: 1.6rem;
-  font-weight: 800;
-}
-.vr-evasion .def-label {
-  color: var(--plum);
-  font-size: 0.66rem;
-}
-.vr-hp {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex: 1 1 26rem;
-}
-.vr-hp .damage {
-  flex: 1 1 15rem;
-  min-width: 0;
-}
-.vr-meter {
-  display: grid;
-  gap: 0.2rem;
-}
-.vr-label {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  color: var(--plum);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.vr-label b,
-.vr-marked {
-  font-variant-numeric: tabular-nums;
-}
-.vr-label b {
-  color: var(--ink);
-  letter-spacing: 0.04em;
-}
-.vr-marked {
-  color: var(--ink-muted);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: none;
-}
-.vr-acts {
-  display: flex;
-  gap: 0.4rem;
-}
-.vr-acts .btn {
-  min-height: 2rem;
-}
-@media (pointer: coarse) {
-  .vr-acts .btn {
-    min-height: 44px;
-  }
-}
 @media screen {
   .print-only {
     display: none;
@@ -4513,21 +3242,6 @@ st-stat-row.traits {
 }
 
 /* The portrait rides in the name band, small, as on a phone. */
-.sheet-ident > .art,
-.sheet-ident .art-frame {
-  width: 4.75rem;
-  min-height: 4.75rem;
-}
-.sheet-ident .art-empty small,
-.sheet-ident .art-local {
-  display: none;
-}
-.sheet-ident .art-actions {
-  position: static;
-  margin-top: 0.2rem;
-  padding: 0;
-  background: none;
-}
 
 /* The sheet's three pages, to the right of the name: a link each, the current one
    underlined in gold. */
@@ -4559,114 +3273,14 @@ st-stat-row.traits {
 
 /* The sheet's pages, under the stat rows: tabs on the box that holds what
    they switch, so the top stays put and only the box changes. */
-.sheet-tabs {
-  display: flex;
-  gap: 0.25rem;
-  margin-block-start: 0.2rem;
-  padding-inline: 0.5rem;
-}
-.sheet-tabs a {
-  display: flex;
-  align-items: center;
-  padding: 0.25rem 0.9rem;
-  border: 2px solid var(--frame);
-  border-bottom: 0;
-  border-radius: var(--sq) var(--sq) 0 0;
-  background: var(--paper);
-  color: var(--ink-muted);
-  font-weight: 600;
-  text-decoration: none;
-}
-.sheet-tabs a:hover {
-  color: var(--plum);
-}
-.sheet-tabs a[aria-current='page'] {
-  position: relative;
-  /* Over the box's top rule, so the open tab and its box read as one. */
-  margin-bottom: -2px;
-  padding-bottom: calc(0.25rem + 2px);
-  background: var(--paper-raised);
-  color: var(--plum);
-  font-weight: 700;
-}
-@media screen {
-  st-sheet.sheet:has(> .sheet-tabs)::part(body) {
-    margin-block-start: 0;
-  }
-  st-sheet.sheet:has(> .sheet-tabs)::part(page) {
-    padding: 0.5rem;
-    border: 2px solid var(--frame);
-    border-radius: var(--radius);
-    background: var(--paper-raised);
-  }
-}
 
 /* ---- The sheet's top: the same on every page ----
    Boxes of paper, each named on a plaque centred on its top edge, their contents
    centred under it. First the Traits; then what harms you, what you attack with and
    what you spend, a column each. */
-.grp {
-  position: relative;
-  min-width: 0;
-  padding: 1.05rem 0.7rem 0.6rem;
-  border: 2px solid var(--frame);
-  border-radius: var(--radius);
-  background: var(--paper-raised);
-}
-.grp-label {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  translate: -50% -55%;
-  margin: 0;
-  padding: 0.12rem 0.85rem;
-  border-radius: var(--sq);
-  /* The frame's own colour, so the plaque is part of the line it sits on. */
-  background: var(--frame);
-  color: var(--on-band);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  line-height: 1.4;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-/* A part's own name inside a box: small, centred, its count beside it. */
-.grp .vr-label {
-  justify-content: center;
-}
-.grp .vr-meter {
-  justify-items: center;
-  text-align: center;
-}
-.sheet .grp .track {
-  justify-content: center;
-}
 
 /* The traits, on a line of their own. */
-.sheet fieldset.top-stats {
-  display: block;
-  margin-top: 0.9rem;
-}
 /* What a hit meets: Evasion, then the Armor Slots. */
-.health-guard {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem 1.1rem;
-}
-.health-guard .vr-evasion {
-  display: grid;
-  justify-items: center;
-  gap: 0.2rem;
-}
-.health-guard .vr-armor {
-  gap: 0.3rem;
-}
-.grp-traits {
-  padding-inline: 0.4rem;
-}
 @media (min-width: 46.01rem) {
   .sheet .traits::part(cells) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -4754,269 +3368,25 @@ st-stat-row.traits {
 
 /* Three columns by use, of small boxes. Each box is as tall as what it holds, so none
    stretches to match a taller neighbour. */
-.top-groups,
-.top-col {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.95rem 0.5rem;
-  align-content: start;
-  align-items: start;
-}
-.top-groups {
-  margin-top: 0.55rem;
-}
-@media (min-width: 40rem) {
-  .top-groups {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  /* A tablet: what you spend is a row of its own, Hope beside the Experiences and Gold. */
-  .top-spend {
-    grid-column: 1 / -1;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: auto 1fr;
-  }
-  .top-spend > .grp-hope {
-    grid-row: 1 / -1;
-  }
-}
-@media (min-width: 64rem) {
-  .top-groups {
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.1fr) minmax(0, 1fr);
-  }
-  .top-spend {
-    grid-column: auto;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-  }
-  .top-spend > .grp-hope {
-    grid-row: auto;
-  }
-}
 /* An empty slot in the top is a line of words, not a well; on paper it is one to write in. */
-@media screen {
-  .grp .equip-slot.is-empty .equip-empty {
-    justify-content: center;
-    min-height: 0;
-    padding: 0.2rem 0.7rem 0;
-    border: 0;
-    text-align: center;
-  }
-}
 .equip-empty b {
   color: var(--ink);
 }
-.grp-weapons .in-hand:not(.print-only) {
-  display: contents;
-}
-.vr-cond,
-.vr-gold {
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: 0.35rem;
-  padding-block: 0.8rem 0.5rem;
-}
-.sheet .vr-cond .conditions {
-  justify-content: center;
-}
-.cond-means,
-.beast-note {
-  margin: 0;
-  font-size: 0.8rem;
-  line-height: 1.35;
-  text-align: center;
-}
-.cond-means span {
-  display: block;
-}
-
-/* The damage question takes no room of its own, so opening it moves no mark. */
-.top-col > .grp-health > .ask-well {
-  height: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
 
 /* Defense, Health and Hope: their parts stacked and centred, a rule between. */
-.grp-defense,
-.grp-health,
-.grp-hope {
-  display: grid;
-  align-content: start;
-  gap: 0;
-  padding-inline: 0.6rem;
-}
-:is(.grp-defense, .grp-health, .grp-hope) > :not(.grp-label) + * {
-  margin-top: 0.4rem;
-  padding-top: 0.45rem;
-  border-top: 1px solid var(--rule);
-}
-.grp-health > .vr-hp {
-  display: grid;
-  justify-items: center;
-  gap: 0.45rem;
-}
-.grp-health > .vr-hp .damage {
-  width: 100%;
-}
-.grp-hope .hope-sec .mark {
-  width: 24px;
-  height: 24px;
-}
-.grp-hope .vr-feature .pr-line {
-  justify-content: center;
-}
-
-/* Active Weapons: Proficiency centred under the plaque, then the two slots. */
-.grp-weapons {
-  display: grid;
-  align-content: start;
-  gap: 0.4rem;
-}
-.grp-weapons > .prof {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  color: var(--plum);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-.grp-weapons .prof-dots i {
-  border-color: var(--frame);
-}
-.vr-gold .gold {
-  container: gold / inline-size;
-  width: 100%;
-}
-.vr-gold .gold-row {
-  display: grid;
-  grid-template-columns: 6.2rem minmax(0, 1fr);
-  align-items: center;
-  min-height: 22px;
-}
-.vr-gold .gold-row .track {
-  justify-self: start;
-}
-.vr-gold .gold-row b {
-  display: inline-block;
-  min-width: 1.1ch;
-  font-size: 0.95rem;
-}
-.vr-gold .gold-row .mark {
-  width: 16px;
-  height: 16px;
-}
-/* What a class counts for itself, in half the line the Hope feature is on. */
-.hope-pair {
-  display: grid;
-  gap: 0.4rem;
-  align-items: start;
-}
-.hope-pair:has(> .class-res) {
-  grid-template-columns: minmax(7.5rem, auto) minmax(0, 1fr);
-}
-.hope-pair > .class-res {
-  display: grid;
-  gap: 0.35rem;
-  align-self: stretch;
-  align-content: start;
-  padding-right: 0.5rem;
-  border-right: 1px solid var(--rule);
-}
-.res-val {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 28px;
-}
-.res-val b {
-  font-family: var(--font-heading);
-  font-size: 1.15rem;
-}
-.vr-feature .pr-line {
-  flex-wrap: wrap;
-}
-.vr-feature .pr-text {
-  font-size: 0.8rem;
-  line-height: 1.35;
-}
-.vr-feature .pcard-src {
-  text-align: center;
-}
-.pr-line,
-.pr-list li {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-.pr-text {
-  font-size: 0.85rem;
-}
-.pr-text p {
-  margin: 0.2rem 0 0;
-}
-.pr-list {
-  display: grid;
-  gap: 0.2rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.pr-exp-name {
-  flex: 1;
-  min-width: 0;
-  font-weight: 600;
-}
 
 /* The Log page: one line per level gained or roll made. */
-.log-list {
-  display: grid;
-  gap: 0.25rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.log-list li {
-  display: grid;
-  grid-template-columns: 9rem minmax(0, 1fr);
-  gap: 0.6rem;
-  padding: 0.35rem 0.6rem;
-  border-radius: var(--sq);
-  background: var(--paper-raised);
-  font-size: 0.85rem;
-}
 /* The newest level's way back, at the end of its row. */
-.log-undo {
-  grid-column: 2;
-  justify-self: end;
-}
-.sheet-log {
-  display: grid;
-  gap: 0.4rem;
-}
 
 @media (max-width: 46rem) {
-  .vr-hp {
-    flex-wrap: wrap;
-  }
   .sheet-pages {
     padding-left: 0;
     border-left: 0;
   }
 }
 /* Story has the column to itself: the notes get room to be read. */
-@media screen {
-  .pane[data-pane='story'] textarea.notes {
-    min-height: 14rem;
-  }
-}
 @media (pointer: coarse) {
   .sheet-pages a,
-  .sheet-tabs a,
   .pane-head a.stat-label {
     min-height: 40px;
   }
@@ -5025,13 +3395,6 @@ st-stat-row.traits {
     align-items: center;
     min-width: 40px;
   }
-}
-/* The paper sheet's sections in the two columns: names centred on their bands. */
-.scol-state .box > .box-label,
-.scol-state .ecard > .box-label,
-.sheet-body .pane[data-pane='gear'] > .ecard > .box-label {
-  justify-content: center;
-  gap: 0.6rem;
 }
 /* A trait beside Evasion and Armor has less room: a smaller number, so its verbs fit. */
 @media screen and (min-width: 46.01rem) {
@@ -5120,73 +3483,13 @@ st-stat-row.traits {
 }
 
 /* ---- The GM's suggestions on a player's sheet (campaigns/SeatSuggestions.tsx), under the band ---- */
-/* Whose sheet it is, on someone else's: one row on the band's top edge, over the name.
-   What it opens (a suggestion, one that waits) goes under the row, on the same strip. */
-.sheet-lead {
-  display: grid;
-  gap: 0.5rem;
-  padding: 0.35rem 0.7rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--plum-tint) 35%, transparent);
-  border-radius: var(--radius) var(--radius) 0 0;
-  background: var(--band);
-  color: var(--plum-tint);
-  font-size: 0.84rem;
-}
-.sheet-lead + .sheet::part(top) {
-  border-start-start-radius: 0;
-  border-start-end-radius: 0;
-}
-.lead-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.8rem;
-}
-.lead-row p {
-  margin: 0;
-}
-.lead-row > :not(p) {
-  flex: none;
-}
-.lead-row a {
-  color: inherit;
-}
-.sheet-lead .suggestion,
-.sheet-lead .suggest-form {
-  color: var(--ink);
-}
-.sheet-lead > .suggest > .live-line {
-  color: inherit;
-}
-.sheet-lead .live-line:empty {
-  position: absolute;
-}
-/* An error keeps its red, on paper: on the band it is too dark to read. */
-.sheet-lead .live-error {
-  padding: 0.35rem 0.65rem;
-  border-radius: 6px;
-  background: var(--paper-raised);
-}
-.sheet-lead :focus-visible {
-  outline-color: var(--gold);
-}
-/* A phone keeps the row: who may change it, and the button. */
-@media (max-width: 46rem) {
-  .lead-more {
-    display: none;
-  }
-}
-.seat-notice {
-  display: grid;
-  gap: 0.5rem;
-}
-/* Out of the flow, not hidden: the Undo of the last one applied is still in it. */
-.seat-notice:not(:has(p, section)) {
-  position: absolute;
-}
 .suggest {
   display: grid;
   gap: 0.5rem;
+}
+.suggest > h2 {
+  margin: 0;
+  font-size: 1.1rem;
 }
 .suggestions {
   display: grid;
@@ -5195,25 +3498,10 @@ st-stat-row.traits {
   padding: 0;
   list-style: none;
 }
-.suggestion {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem 0.8rem;
-  padding: 0.5rem 0.65rem;
-  border: 1.5px solid var(--frame);
-  border-radius: 8px;
-  background: var(--paper-raised);
-}
 .suggestion-text {
   display: grid;
   gap: 0.1rem;
   min-width: 0;
-}
-.suggestion-text q {
-  color: var(--ink-soft);
-  font-style: italic;
 }
 .suggestion-acts {
   display: flex;
@@ -5285,19 +3573,6 @@ st-stat-row.traits {
   .fabs {
     display: none;
   }
-}
-
-/* An unfinished character's note hangs from the name band, joined to it. */
-st-sheet.sheet:has(> p.notice[slot='stats'])::part(top) {
-  border-bottom-right-radius: 0;
-  border-bottom-left-radius: 0;
-}
-st-sheet.sheet:has(> p.notice[slot='stats'])::part(stats) {
-  margin-block-start: 0;
-}
-.sheet > p.notice[slot='stats'] {
-  margin: 0;
-  border-radius: 0 0 var(--radius) var(--radius);
 }
 
 /* On a phone the Undo message, which carries its own Undo, stands in for the Undo
@@ -5471,22 +3746,8 @@ st-sheet.sheet:has(> p.notice[slot='stats'])::part(stats) {
   outline: none;
 }
 /* On a phone every press is a finger: the page tabs are 40px tall at least. */
-@media (max-width: 46rem) {
-  .sheet-tabs a {
-    min-height: 2.5rem;
-  }
-  .sheet-tabs a {
-    flex: 1 1 0;
-    justify-content: center;
-  }
-}
 
 /* Room under the page's last line, so the floating buttons never cover it. */
-@media screen {
-  body:has(.fabs) .sheet-body {
-    padding-bottom: 4.5rem;
-  }
-}
 /* What floats beside the stop sign, or would lie under it, makes way for it. */
 :root:root:has(st-stop-sign) {
   --stop-room: calc(
@@ -5561,12 +3822,6 @@ st-sheet.sheet:has(> p.notice[slot='stats'])::part(stats) {
     }
   }
 }
-/* The last Hit Point and a full Stress line speak inside the box with the marks. */
-.grp-health .last-mark {
-  justify-content: center;
-  margin-top: 0.5rem;
-  text-align: center;
-}
 /* While the damage question is open, nothing floats over its answers; while the dice tray
    is, its own Roll is the one to press. The Undo message still carries an Undo. */
 :root:has(.damage-ask) .fabs,
@@ -5584,38 +3839,13 @@ st-sheet.sheet:has(> p.notice[slot='stats'])::part(stats) {
     padding: 0 0.95rem;
   }
 }
-/* A fieldset is as wide as its widest line unless told otherwise: the gear keeps to
-   its column. */
-.scol fieldset,
-.scol .pane,
-.scol .slots,
-.scol .equip-slot,
-.grp-weapons .slots,
-.grp .equip-slot {
-  min-inline-size: 0;
-}
-.scol .pane,
-.scol .slots,
-.scol .equip-slot,
-.grp-weapons .slots,
-.grp .equip-slot {
-  grid-template-columns: minmax(0, 1fr);
-}
 
 /* ---- A finger on the sheet: what is pressed in play is 44px, marks and card buttons 40 ---- */
 @media (pointer: coarse) {
-  :root .sheet .quickbar .stepper button {
-    min-width: 44px;
-    min-height: 44px;
-  }
-  .qb-pages a,
-  .sheet .sheet-tabs a {
-    min-height: 44px;
-  }
   .sheet .slot {
     min-height: 40px;
   }
-  .sheet :is(.mini, .btn, .strip-fold, .x),
+  .sheet :is(.mini, .btn, .x),
   .dice :is(.mini, .btn) {
     min-height: 40px;
   }
@@ -5629,16 +3859,5 @@ st-sheet.sheet:has(> p.notice[slot='stats'])::part(stats) {
     min-width: 40px;
     margin-block: -0.75rem;
     padding-block: 0.75rem;
-  }
-}
-@media (max-width: 46rem) {
-  .qb-name {
-    max-width: 9rem;
-  }
-  .qb-pages {
-    grid-column: 1 / -1;
-    justify-content: space-between;
-    width: 100%;
-    padding-inline: 0.4rem;
   }
 }

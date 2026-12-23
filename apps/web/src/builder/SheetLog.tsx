@@ -32,51 +32,55 @@ export function SheetLog({
   readOnly?: boolean | undefined
 }) {
   return (
-    <section className="scol sheet-log" id="pane-log" aria-label="Log">
-      <h2 className="pane-head sheet-banner">Level-ups</h2>
-      {c.levels.length ? (
-        <ol className="log-list">
-          {c.levels.map((l, i) => {
-            const cards = [l.card, ...l.advancements.map(a => a.card ?? null)]
-              .map(slug => find.card(slug)?.name)
-              .filter(Boolean)
-            return (
-              <li key={`level-${i + 2}`}>
-                <b>Level {i + 2}</b>
-                <span>
-                  {[
-                    ...l.advancements.map(a => taken(a, c)),
-                    ...(l.experience ? [`Experience: ${l.experience}`] : []),
-                    ...(cards.length ? [`Cards: ${cards.join(', ')}`] : [])
-                  ].join(' · ')}
-                </span>
-                {!readOnly && i === c.levels.length - 1 && (
-                  <span className="log-undo">
-                    <UndoLevel c={c} />
+    <section className="pane-body two sheet-log" aria-label="Log">
+      <div>
+        <h2>Level-ups</h2>
+        {c.levels.length ? (
+          <ol className="log-list">
+            {c.levels.map((l, i) => {
+              const cards = [l.card, ...l.advancements.map(a => a.card ?? null)]
+                .map(slug => find.card(slug)?.name)
+                .filter(Boolean)
+              return (
+                <li key={`level-${i + 2}`}>
+                  <b>Level {i + 2}</b>
+                  <span>
+                    {[
+                      ...l.advancements.map(a => taken(a, c)),
+                      ...(l.experience ? [`Experience: ${l.experience}`] : []),
+                      ...(cards.length ? [`Cards: ${cards.join(', ')}`] : [])
+                    ].join('. ')}
                   </span>
-                )}
+                  {!readOnly && i === c.levels.length - 1 && (
+                    <span className="log-undo">
+                      <UndoLevel c={c} />
+                    </span>
+                  )}
+                </li>
+              )
+            })}
+          </ol>
+        ) : (
+          <p className="says">No level-ups yet.</p>
+        )}
+      </div>
+      <div>
+        <h2>Rolls this session</h2>
+        {log.length ? (
+          <ol className="log-list">
+            {log.map(e => (
+              <li key={e.id} className={e.tone}>
+                <b>{e.label}</b>
+                <span>
+                  {e.result}, {e.detail}
+                </span>
               </li>
-            )
-          })}
-        </ol>
-      ) : (
-        <p className="muted">No level-ups yet.</p>
-      )}
-      <h2 className="pane-head sheet-banner">Rolls this session</h2>
-      {log.length ? (
-        <ol className="log-list">
-          {log.map(e => (
-            <li key={e.id} className={e.tone}>
-              <b>{e.label}</b>
-              <span>
-                {e.result} · {e.detail}
-              </span>
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <p className="muted">No rolls yet this session.</p>
-      )}
+            ))}
+          </ol>
+        ) : (
+          <p className="says">No rolls yet this session.</p>
+        )}
+      </div>
     </section>
   )
 }

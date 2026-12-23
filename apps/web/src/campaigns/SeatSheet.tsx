@@ -202,7 +202,7 @@ function SeatSheet({
             </>
           ),
           actions: own && (
-            <a className="btn on-plum-ghost" href={`/build/c/${c.id}/`}>
+            <a className="act" href={`/build/c/${c.id}/`}>
               Edit
             </a>
           )

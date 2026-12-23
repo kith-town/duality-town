@@ -1,4 +1,4 @@
-/** The Bonuses box on the sheet: numbers the player sets by hand (`handBonus.ts`). */
+/** Bonuses on the sheet's Features page: numbers the player sets by hand (`handBonus.ts`). */
 import { Button } from 'kithtown/ui/react/button'
 import { useState } from 'react'
 import type { Desk } from './desk'
@@ -29,9 +29,11 @@ export function BonusBox({ desk: { c, readOnly, play } }: { desk: Desk }) {
     setValue(next === 0 ? n : Math.max(-MAX_BONUS, Math.min(MAX_BONUS, next)))
   }
   return (
-    <section className={`box vcard bonuses${list.length ? '' : ' none'}`} aria-label="Bonuses">
-      <div className="box-label">Bonuses</div>
-      <div className="vcard-body">
+    <section className="bonuses" aria-label="Bonuses">
+      <div className="part-head">
+        <h2>Bonuses</h2>
+      </div>
+      <div>
         {list.length > 0 && (
           <ul>
             {list.map(b => (

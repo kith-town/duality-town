@@ -7,6 +7,7 @@
 import { Button } from 'kithtown/ui/react/button'
 import { useState } from 'react'
 import type { Play } from './character'
+import { Note } from './Note'
 import {
   isDone,
   leftText,
@@ -71,19 +72,20 @@ export function Projects({
   const put = (next: Project[]) => play({ projects: next })
   const set = (p: Project) => put(list.map(x => (x.id === p.id ? p : x)))
   return (
-    <section className="box ecard proj-card" data-kind="gear" aria-label="Projects">
-      <div className="box-label">
-        <span>Projects</span>
-        <span className="strip-src">SRD p.52</span>
+    <section className="tale proj-card" aria-label="Projects">
+      <div className="part-head">
+        <Note
+          as="h2"
+          title="Projects"
+          text="With the GM’s approval, a downtime move in a long rest can go towards something long: deciphering an ancient text, or crafting a new weapon. The GM sets its countdown."
+          page={52}
+          href="/rules/downtime/"
+        >
+          Projects
+        </Note>
       </div>
-      <div className="ecard-body">
-        {list.length === 0 && (
-          <p className="proj-hint">
-            {readOnly
-              ? 'No projects yet.'
-              : 'With the GM’s approval, pursue a long-term project, such as deciphering an ancient text or crafting a new weapon. The GM sets its countdown; work on it as a downtime move in a long rest.'}
-          </p>
-        )}
+      <div>
+        {list.length === 0 && readOnly && <p className="says">No projects yet.</p>}
         {list.length > 0 && (
           <ul className="proj-list">
             {list.map(p =>

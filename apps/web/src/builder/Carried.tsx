@@ -1,9 +1,8 @@
 /** The Inventory Weapons: up to two carried beside the active ones, and the way into a hand (SRD p.55). */
-import { Button } from 'kithtown/ui/react/button'
+import { useState } from 'react'
 import { type Character, type Derived, derive } from './character'
 import { WEAPONS } from './data'
 import type { Desk } from './desk'
-import { EquipSlot, WeaponSlot } from './Gear'
 import {
   armorAfter,
   barehanded,
@@ -14,24 +13,25 @@ import {
   setPrimary,
   swapIn
 } from './hands'
-import { ownWeapons, weaponOf } from './homebrew'
+import { gearPath, ownWeapons, weaponOf } from './homebrew'
+import { Md } from './marks'
+import { Note } from './Note'
+import { attackOf } from './Weapons'
 
 /** On a Brawler's primary: the way back to Brawler's Strike, with the weapon kept. */
 export function PutAway({ desk: { c, play } }: { desk: Desk }) {
   const next = barehanded(c)
   return 'why' in next ? (
-    <span className="hint">{next.why}</span>
+    <span className="says">{next.why}</span>
   ) : (
-    <Button native size="sm">
-      <button
-        type="button"
-        className="mini"
-        title="Fight with Brawler’s Strike"
-        onClick={() => play(armorAfter(c, next), 'Weapons put away', next)}
-      >
-        Put away
-      </button>
-    </Button>
+    <button
+      type="button"
+      className="lnk"
+      title="Fight with Brawler’s Strike"
+      onClick={() => play(armorAfter(c, next), 'Weapons put away', next)}
+    >
+      Put away
+    </button>
   )
 }
 
@@ -52,97 +52,76 @@ const TIERS = [1, 2, 3, 4].map(tier => ({
   weapons: WEAPONS.filter(w => w.tier === tier).sort((a, b) => a.name.localeCompare(b.name))
 }))
 
-export function CarriedWeapons({ desk: { c, d, play, short, open, readOnly } }: { desk: Desk }) {
+/** What a carried weapon would do in hand, in a line. */
+function inShort({ w, d }: ReturnType<typeof inHand>): string {
+  if (!w) return ''
+  return `${w.range}, ${attackOf(w, d).words}, ${w.damage} ${w.type}.${
+    w.feature ? ` ${w.feature.name}: ${w.feature.text}` : ''
+  }`
+}
+
+export function CarriedWeapons({ desk: { c, d, play, readOnly } }: { desk: Desk }) {
+  /** The carried weapon being equipped, by its place: it asks whether that is at a rest or now. */
+  const [asking, setAsking] = useState<number | null>(null)
   const hands = handsOf(c)
   const carried = hands.carried ?? []
-  /** After a swap the cards are short again: a second press can't land on the weapon put away. */
-  const equip = (next: Hands, name: string, stress = 0) =>
+  const equip = (next: Hands, name: string, stress = 0) => {
     play(
-      {
-        ...armorAfter(c, next),
-        ...(stress ? { stress: c.play.stress + stress } : {}),
-        collapsed: c.play.collapsed.filter(k => !k.startsWith('open:carried:'))
-      },
+      { ...armorAfter(c, next), ...(stress ? { stress: c.play.stress + stress } : {}) },
       `Equipped ${name}`,
       next
     )
+    setAsking(null)
+  }
+  const drop = (i: number, name: string) => {
+    play({}, `Put down ${name}`, { ...hands, carried: carried.filter((_, j) => j !== i) })
+    setAsking(null)
+  }
   const own = ownWeapons(c)
   const stressed = c.play.stress >= d.stress.value
+  if (!carried.length && readOnly) return null
   return (
-    <section className="slots carried" aria-label="Weapons carried">
-      {(carried.length > 0 || !readOnly) && (
-        <h3 className="stat-label">
-          Weapons carried{' '}
-          <b>
-            {carried.length}/{MAX_CARRIED}
-          </b>
-        </h3>
-      )}
-      {carried.map((slug, i) => {
-        const held = inHand(c, slug)
-        const swap = swapIn(c, i)
-        const name = held.w?.name ?? slug
-        const key = `carried:${slug}`
-        const drop = (
-          <Button native size="sm">
-            <button
-              type="button"
-              className="x"
-              aria-label={`Stop carrying ${name}`}
-              onClick={() =>
-                play({}, `Put down ${name}`, {
-                  ...hands,
-                  carried: carried.filter((_, j) => j !== i)
-                })
-              }
-            >
-              ×
-            </button>
-          </Button>
-        )
-        if (!held.w)
+    <section className="carried" aria-label="Weapons carried">
+      <ul className="wear">
+        {carried.map((slug, i) => {
+          const held = inHand(c, slug)
+          const swap = swapIn(c, i)
+          const name = held.w?.name ?? slug
           return (
-            <EquipSlot
-              key={`${slug}-${i}`}
-              slot="Carried"
-              bare
-              empty={
-                <>
-                  Not a weapon this character has: {slug} {drop}
-                </>
-              }
-            />
-          )
-        return (
-          <WeaponSlot
-            key={`${slug}-${i}`}
-            slot="Carried"
-            bare
-            w={held.w}
-            d={held.d}
-            shut={short(key)}
-            fold={() => open(key)}
-            action={
-              short(key) && (
-                <Button native size="sm">
-                  <button
-                    type="button"
-                    className="mini pcard-roll"
-                    aria-label={`Equip ${name}…`}
-                    onClick={() => open(key)}
+            <li key={`${slug}-${i}`}>
+              <span className="wear-what">
+                <small>Carried</small>
+                {held.w ? (
+                  <Note
+                    title={name}
+                    text={<Md text={inShort(held)} />}
+                    page={held.w.page}
+                    href={gearPath('weapons', held.w.slug)}
                   >
-                    Equip
-                  </button>
-                </Button>
-              )
-            }
-            foot={
-              <>
-                {'why' in swap ? (
-                  <span className="hint">{swap.why}</span>
+                    {name}
+                  </Note>
                 ) : (
-                  <>
-                    <Button native size="sm">
+                  `${slug}, not a weapon this character has`
+                )}
+                <span className="print-only">{inShort(held)}</span>
+              </span>
+              {!readOnly && (
+                <button
+                  type="button"
+                  className="lnk"
+                  aria-expanded={asking === i}
+                  aria-label={`Equip ${name}…`}
+                  onClick={() => setAsking(asking === i ? null : i)}
+                >
+                  Equip
+                </button>
+              )}
+              {asking === i && (
+                <span className="wear-ask">
+                  {'why' in swap ? (
+                    <span className="says">{swap.why}</span>
+                  ) : (
+                    <>
                       <button
                         type="button"
                         className="mini"
@@ -152,8 +131,6 @@ export function CarriedWeapons({ desk: { c, d, play, short, open, readOnly } }: 
                       >
                         Equip at rest
                       </button>
-                    </Button>
-                    <Button native size="sm">
                       <button
                         type="button"
                         className="mini"
@@ -163,45 +140,46 @@ export function CarriedWeapons({ desk: { c, d, play, short, open, readOnly } }: 
                       >
                         Now: mark a Stress
                       </button>
-                    </Button>
-                  </>
-                )}
-                {drop}
-              </>
-            }
-          />
-        )
-      })}
-      {carried.length < MAX_CARRIED && (
-        <EquipSlot
-          slot="Carried"
-          bare
-          empty={
-            <select
-              className="swap-out"
-              aria-label="Carry another weapon"
-              value=""
-              onChange={e => {
-                const w = weaponOf(c, e.target.value)
-                if (w) play({}, `Carrying ${w.name}`, { ...hands, carried: [...carried, w.slug] })
-              }}
-            >
-              <option value="">Carry another weapon…</option>
-              {[...(own.length ? [{ label: 'Homebrew', weapons: own }] : []), ...TIERS].map(
-                ({ label, weapons }) => (
-                  <optgroup key={label} label={label}>
-                    {weapons.map(w => (
-                      <option key={w.slug} value={w.slug}>
-                        {w.name}
-                        {w.slot === 'secondary' ? ' (secondary)' : ''}
-                      </option>
-                    ))}
-                  </optgroup>
-                )
+                    </>
+                  )}
+                  <button
+                    type="button"
+                    className="lnk"
+                    aria-label={`Stop carrying ${name}`}
+                    onClick={() => drop(i, name)}
+                  >
+                    Stop carrying
+                  </button>
+                </span>
               )}
-            </select>
-          }
-        />
+            </li>
+          )
+        })}
+      </ul>
+      {carried.length < MAX_CARRIED && !readOnly && (
+        <select
+          className="swap-out"
+          aria-label="Carry another weapon"
+          value=""
+          onChange={e => {
+            const w = weaponOf(c, e.target.value)
+            if (w) play({}, `Carrying ${w.name}`, { ...hands, carried: [...carried, w.slug] })
+          }}
+        >
+          <option value="">Carry another weapon…</option>
+          {[...(own.length ? [{ label: 'Homebrew', weapons: own }] : []), ...TIERS].map(
+            ({ label, weapons }) => (
+              <optgroup key={label} label={label}>
+                {weapons.map(w => (
+                  <option key={w.slug} value={w.slug}>
+                    {w.name}
+                    {w.slot === 'secondary' ? ' (secondary)' : ''}
+                  </option>
+                ))}
+              </optgroup>
+            )
+          )}
+        </select>
       )}
     </section>
   )

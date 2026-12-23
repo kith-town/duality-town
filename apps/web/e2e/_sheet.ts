@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 /**
  * Opens the sheet of a character saved in this browser. The sheet fills in
@@ -14,7 +14,24 @@ export async function openSheet(page: Page, c: Record<string, unknown>) {
     },
     JSON.stringify([{ id, version: 1, updatedAt: 1, name: 'Test Sheet', ...c }])
   )
-  await page.goto(`/build/c/${id}/`)
   // Under `astro dev` its toolbar covers the foot of a phone, where the dice tray is.
-  await page.addStyleTag({ content: 'astro-dev-toolbar { display: none }' })
+  await page.addInitScript(() =>
+    document.addEventListener('DOMContentLoaded', () => {
+      const style = document.createElement('style')
+      style.textContent = 'astro-dev-toolbar { display: none }'
+      document.head.appendChild(style)
+    })
+  )
+  await page.goto(`/build/c/${id}/`)
 }
+
+/** One line of marks, by its name and what is marked: "Hit Points: 2 of 6". */
+export const marks = (page: Page, name: string): Locator =>
+  page.locator('.half-dark').getByRole('group', { name: new RegExp(`^${name}: `) })
+
+/** To another page of the sheet, by its tab. */
+export const toTab = (page: Page, name: 'Play' | 'Features' | 'Gear' | 'Story' | 'Log' | 'Party') =>
+  page
+    .getByRole('navigation', { name: 'Sheet pages' })
+    .getByRole('link', { name, exact: true })
+    .click()

@@ -1,72 +1,37 @@
 /**
- * The character sheet for play, laid out as cards, on the shared Kith.town sheet
- * layout: one band with the name and the actions. Under it, the same on every
- * page: the six traits, then small boxes in three columns by use, each as tall
- * as what it holds: Defense (Evasion and armor), Health and the conditions; the
- * weapons; Hope, the Experiences and Gold. Undo and Roll float at the
- * screen's corner. Then the sheet's pages (Sheet, Story, Log), which switch
- * only what is under them. In a campaign there is one more, the Party: it is
- * all a campaign adds, so the sheet is the same wherever it is opened.
- *
- * The Sheet page shows the rest at once, with no sub-tabs: bonuses and every
- * feature card; the loadout and the vault; weapons, armor and inventory.
- * Each column one stack, the weapons first where there is only one. Beside them
- * the campaign's rules. Story (projects, background, connections, notes), Log
- * (level-ups, this session's rolls) and Party are pages of their own, each a
- * real address. A card here is the same object as on its
- * reference page: same strip, same badges, same link.
+ * The character sheet for play, in the shape of the site's own mark: a dark half and a light one.
+ * The dark half holds what you mark (`DarkHalf.tsx`) and stays in view; the light half holds what
+ * you do (`LightHalf.tsx`), a page at a time. There are no boxes and no lines between things: a
+ * thing's side says what sort of thing it is, and small print waits in a note on its name
+ * (`Note.tsx`). Undo and Roll float at the corner of the screen. A campaign adds only a page, the
+ * Party, so the sheet is the same wherever it is opened.
  */
 
 import { Button } from 'kithtown/ui/react/button'
-import { Sheet as KitSheet } from 'kithtown/ui/react/sheet'
-import { StatRow } from 'kithtown/ui/react/stat-row'
 import { type ReactNode, useState } from 'react'
-import { MAX_FEAR } from '../table/protocol'
-import { Artwork } from './Artwork'
 import { contextOf, countedIn } from './abilities'
-import { BeastTag } from './Beast'
-import { TRAIT_VERBS } from './Builder'
-import { ClassResource } from './ClassResource'
-import { Columns } from './Columns'
-import {
-  type Character,
-  derive,
-  MAX_LEVEL,
-  type Play,
-  REQUIRED_STEPS,
-  stepsDone,
-  TRAITS
-} from './character'
+import { type Character, derive, type Play, REQUIRED_STEPS, stepsDone } from './character'
+import { DarkHalf } from './DarkHalf'
 import { DiceTray } from './Dice'
 import type { Desk } from './desk'
-import { Reading } from './Fold'
-import { ArmorSlot } from './Gear'
-import { WeaponsBox } from './GearColumn'
 import type { Hands } from './hands'
-import { LastMarks } from './LastMarks'
-import { Calc, cap, Track, working } from './marks'
-import { PartyPane } from './PartyPane'
-import { ConditionsCell, ExperienceCell, FeatureCell, GoldCell, HopeCell } from './PlayRow'
+import { LightHalf } from './LightHalf'
 import type { Party } from './party'
 import { QuickBar } from './QuickBar'
 import { RestDialog } from './Rest'
-import { hasRulesPanel, RulesPanel } from './RulesPanel'
 import type { RollAsk } from './rollAsk'
 import { DiceButton, useRollLog } from './rollLog'
 import { ShareDialog } from './Share'
-import { SheetLog } from './SheetLog'
-import { Unfinished } from './StillToChoose'
-import { StoryPane } from './StoryPane'
-import { signed } from './stats'
 import { href, type SheetPage } from './store'
 import { UndoToast } from './UndoToast'
 import { useMarks } from './useMarks'
 import { usePrinting } from './usePrinting'
-import { DamageAsk, DamageRail } from './Vitals'
+import { usePassed, useTall } from './useTall'
 
-/** The sheet's pages, the same three on every Kith.town game site, in a campaign or not. */
 const SHEET_PAGES: readonly (readonly [SheetPage, string])[] = [
-  ['sheet', 'Sheet'],
+  ['sheet', 'Play'],
+  ['features', 'Features'],
+  ['gear', 'Gear'],
   ['story', 'Story'],
   ['log', 'Log']
 ]
@@ -80,14 +45,11 @@ const PARTY_PAGES: typeof SHEET_PAGES = [...SHEET_PAGES, ['party', 'Party']]
  */
 export type PlayFn = (patch: Partial<Play>, say?: string, hands?: Hands) => void
 
-/**
- * A seat's sheet inside a campaign (`SeatSheet.tsx`): the campaign's own
- * pieces, slotted into the shared sheet layout rather than stacked above it.
- */
+/** A seat's sheet inside a campaign (`SeatSheet.tsx`): the campaign's own pieces, in their places on it. */
 export type AtTable = {
   /** Back to the campaign, where the Builder's ‹ goes back to the roster. */
   back: { href: string; label: string }
-  /** Who plays it, a line in the band under the class and heritage. */
+  /** Who plays it, a line under the class and heritage. */
   line: ReactNode
   /** Beside Print: the owner's way into the Builder. */
   actions?: ReactNode
@@ -121,13 +83,12 @@ export default function Sheet({
   table?: AtTable | null
   /** The campaign their own character plays in: its page and its Fear. */
   campaign?: { href: string; name: string; fear: number } | undefined
-  /** On someone else's sheet: who may change it, a strip on the band's top edge, over the name. */
+  /** On someone else's sheet: who may change it, one row over the name. */
   lead?: ReactNode
-  /** Under the band on every page: the GM's suggestions, on the player's own sheet. */
+  /** Over every page: the GM's suggestions, on the player's own sheet. */
   notice?: ReactNode
 }) {
   const d = derive(c)
-  const rules = hasRulesPanel(c)
   /** The Party's own address keeps its tab while the campaign is still answering. */
   const pages = party || page === 'party' ? PARTY_PAGES : SHEET_PAGES
   /** What the dice tray has been asked to roll. */
@@ -135,364 +96,57 @@ export default function Sheet({
   const [diceOpen, setDiceOpen] = useState(false)
   const rolls = useRollLog(c.id, c.play.sessions)
   const [resting, setResting] = useState(false)
-  /** The band of the damage just taken, until its question is answered. */
-  const [taken, setTaken] = useState<number | null>(null)
   const [sharing, setSharing] = useState(false)
   const { play, quiet, undo, depth, takeBack, toast, closeToast } = useMarks(c, d)
-  /** Which cards are folded: the player's own are kept, a reader's last while they read. */
-  const [readers, setReaders] = useState(c.play.collapsed)
-  const collapsed = readOnly ? readers : c.play.collapsed
-  const toggle = (key: string) => {
-    const next = collapsed.includes(key) ? collapsed.filter(k => k !== key) : [...collapsed, key]
-    if (readOnly) setReaders(next)
-    else quiet({ collapsed: next })
-  }
-  /**
-   * Shortform or Full. Class, heritage and loadout cards are Full until folded; carried
-   * weapons and vault cards are Shortform until opened. Nothing in the sheet's top folds,
-   * and on paper all are Full.
-   */
   const printing = usePrinting()
-  const folded = (key: string) => !printing && collapsed.includes(key)
-  const fold = (key: string) => toggle(key)
-  const short = (key: string) => !printing && !collapsed.includes(`open:${key}`)
-  const open = (key: string) => toggle(`open:${key}`)
+  const stay = useTall<HTMLDivElement>()
+  // The tabs under it go too: the bar has its own.
+  const passed = usePassed(stay, 72)
 
-  const hpMax = d.hp?.value ?? 0
   const used = c.play.used ?? []
-  /** A limited use, spent or given back. */
-  const uses = {
-    used,
-    toggle: (key: string) =>
-      play({ used: used.includes(key) ? used.filter(k => k !== key) : [...used, key] })
-  }
-  const done = stepsDone(c)
-  const ready = done === REQUIRED_STEPS.length
-  /** What a counter on an ability card is worked out from. */
-  const counterContext = contextOf(d)
   const counters = c.play.counters ?? {}
-  const setCounter = (key: string, n: number) => play({ counters: { ...counters, [key]: n } })
-  /** What every ability card needs from the sheet. */
-  const deal = {
-    x: counterContext,
-    counters,
-    setCounter,
-    uses,
-    folded,
-    fold,
-    short,
-    open,
-    counted: countedIn(d)
+  const desk: Desk = {
+    c,
+    d,
+    readOnly,
+    party,
+    play,
+    quiet,
+    roll: setAsk,
+    deal: {
+      x: contextOf(d),
+      counters,
+      setCounter: (key, n) => play({ counters: { ...counters, [key]: n } }),
+      /** A limited use, spent or given back. */
+      uses: {
+        used,
+        toggle: key =>
+          play({ used: used.includes(key) ? used.filter(k => k !== key) : [...used, key] })
+      },
+      counted: countedIn(d)
+    }
   }
-  /** What the sheet's columns share. */
-  const desk: Desk = { c, d, readOnly, party, play, quiet, roll: setAsk, deal, short, open }
   return (
-    <Reading value={readOnly}>
-      {lead && <div className="sheet-lead">{lead}</div>}
-      <KitSheet
-        className={`sheet sheet-${page}${readOnly ? ' readonly' : ''}`}
-        railLabel="At the table"
-      >
-        <header slot="head" className="sheet-ident">
-          {!(readOnly && !c.portrait) && <Artwork c={c} readOnly={readOnly} />}
-          {table ? (
-            <a className="back" href={table.back.href} aria-label={`Back to ${table.back.label}`}>
-              ‹
-            </a>
-          ) : (
-            !readOnly && (
-              <a className="back" href={href.roster} aria-label="All characters">
-                ‹
-              </a>
-            )
-          )}
-          <span className="sheet-level" title={`Level ${d.level}, tier ${d.tier}`}>
-            <b>{d.level}</b>
-            <span className="sr-only">Level</span>
-          </span>
-          <div className="sheet-name">
-            <h1>{c.name || 'Unnamed'}</h1>
-          </div>
-          <p className="sheet-lines">
-            <span>
-              {[d.subclass?.name, d.cls?.name].filter(Boolean).join(' ') || 'No class yet'}
-              {d.multi && `, multiclass ${d.multi.cls.name}`}
-              {` · Tier ${d.tier}`}
-            </span>
-            <span>
-              {[d.ancestryName, d.community?.name, d.transformation?.name, c.pronouns]
-                .filter(Boolean)
-                .join(' · ')}
-            </span>
-            {table && <span className="sheet-seat">{table.line}</span>}
-            {campaign && (
-              <a className="sheet-camp" href={campaign.href}>
-                {campaign.name} · Fear {campaign.fear}/{MAX_FEAR}
-              </a>
-            )}
-          </p>
-        </header>
-        {readOnly ? (
-          <span slot="actions" className="sheet-actions">
-            {table?.actions}
-            <Button native variant="quiet">
-              <button type="button" className="btn on-plum-ghost" onClick={() => window.print()}>
-                Print
-              </button>
-            </Button>
-          </span>
-        ) : (
-          <span slot="actions" className="sheet-actions">
-            {ready && d.level < MAX_LEVEL && (
-              <a className="btn on-plum" href={href.level(c.id)}>
-                Level up
-              </a>
-            )}
-            <a className="btn on-plum-ghost" href={href.build(c.id)}>
-              Edit
-            </a>
-            <Button native variant="quiet">
-              <button type="button" className="btn on-plum-ghost" onClick={() => setResting(true)}>
-                Rest
-              </button>
-            </Button>
-            <Button native variant="quiet">
-              <button
-                type="button"
-                className="btn on-plum-ghost"
-                aria-label="Print and share"
-                onClick={() => setSharing(true)}
-              >
-                <span className="act-long">Print and share</span>
-                <span className="act-short">Share</span>
-              </button>
-            </Button>
-          </span>
-        )}
-
-        {notice && (
-          <div slot="stats" className="seat-notice">
-            {notice}
-          </div>
-        )}
-        {!ready && !readOnly && <Unfinished c={c} />}
-
-        {/* The first row: the six traits. */}
-        <fieldset slot="stats" className="ro-lock top-stats" disabled={readOnly}>
-          <div className="grp grp-traits">
-            <h2 className="grp-label">Traits</h2>
-            <StatRow tiles label="Traits" className="traits">
-              {TRAITS.map((t, i) => {
-                const stat = d.traits[t]
-                const shown = stat ? signed(stat.value) : '–'
-                const spell = d.spellcastTraits.includes(t)
-                return (
-                  <div key={t} className={`tstat${spell ? ' spellcast' : ''}`}>
-                    <Calc className="tstat-num" lines={working(stat)} total={shown} end={i > 3}>
-                      <small>{shown.slice(0, 1)}</small>
-                      {shown.slice(1)}
-                    </Calc>
-                    <span className="tstat-label">
-                      <b>
-                        <span className="full">{cap(t)}</span>
-                        <abbr title={cap(t)}>{t.slice(0, 3)}</abbr>
-                        {(d.beast?.trait === t || (d.beast && c.play.beastTrait === t)) && (
-                          <BeastTag />
-                        )}
-                      </b>
-                      <small>{TRAIT_VERBS[t]}</small>
-                      {spell && <span className="tstat-badge">Spellcast</span>}
-                    </span>
-                  </div>
-                )
-              })}
-            </StatRow>
-          </div>
-        </fieldset>
-
-        {/* Under them, three columns by use. No box stretches to match its neighbour. Undo and
-            Roll float at the corner. */}
-        <fieldset
-          slot="stats"
-          className="ro-lock"
-          disabled={readOnly}
-          aria-label="Health, conditions, Gold and Hope"
-        >
-          <div className="top-groups">
-            {/* What harms you. */}
-            <div className="top-col">
-              <div className="grp grp-defense">
-                <h2 className="grp-label">Defense</h2>
-                <div className="health-guard">
-                  <div className="def vr-evasion">
-                    <Calc
-                      className="def-num"
-                      lines={['An attack that rolls this or more hits you', ...working(d.evasion)]}
-                      total={d.evasion?.value}
-                    >
-                      {d.evasion?.value ?? '–'}
-                    </Calc>
-                    <span className="def-label">
-                      Evasion
-                      {d.beast && <BeastTag />}
-                    </span>
-                  </div>
-                  <div className="vr-cell vr-meter vr-armor">
-                    <span className="vr-label">
-                      Armor Slots
-                      <Calc lines={working(d.armorScore)} total={d.armorScore.value}>
-                        <b>
-                          <span className="vr-marked">{c.play.armor}/</span>
-                          {d.armorScore.value}
-                        </b>
-                      </Calc>
-                    </span>
-                    {d.armorScore.value ? (
-                      <Track
-                        kind="armor"
-                        label="Armor Slots"
-                        value={c.play.armor}
-                        max={d.armorScore.value}
-                        onChange={armor => play({ armor })}
-                      />
-                    ) : (
-                      <span className="muted">No Armor Slots</span>
-                    )}
-                  </div>
-                </div>
-                <ArmorSlot d={d} change={href.build(c.id, 'armor')} />
-              </div>
-              <div className="grp grp-health vitals-row">
-                <h2 className="grp-label">Health</h2>
-                <div className="vr-cell vr-hp">
-                  <DamageRail c={c} d={d} taken={taken} take={setTaken} />
-                  <div className="vr-meter">
-                    <span className="vr-label">
-                      Hit Points
-                      <Calc lines={working(d.hp)} total={`${hpMax} slots`}>
-                        <b>
-                          {c.play.hp}/{hpMax}
-                        </b>
-                      </Calc>
-                    </span>
-                    <Track
-                      kind="hp"
-                      label="Hit Points"
-                      value={c.play.hp}
-                      max={hpMax}
-                      onChange={hp => play({ hp })}
-                    />
-                  </div>
-                </div>
-                <div className="vr-cell vr-meter vr-stress">
-                  <span className="vr-label">
-                    Stress
-                    <Calc lines={working(d.stress)} total={`${d.stress.value} slots`}>
-                      <b>
-                        {c.play.stress}/{d.stress.value}
-                      </b>
-                    </Calc>
-                  </span>
-                  <Track
-                    kind="stress"
-                    label="Stress"
-                    value={c.play.stress}
-                    max={d.stress.value}
-                    onChange={stress => play({ stress })}
-                  />
-                </div>
-                {taken !== null && (
-                  <DamageAsk c={c} d={d} band={taken} play={play} close={() => setTaken(null)} />
-                )}
-                {/* The last Hit Point's moves and a full Stress line, with the marks they follow. */}
-                <LastMarks
-                  c={c}
-                  d={d}
-                  readOnly={readOnly}
-                  play={play}
-                  keep={rolls.keep}
-                  party={party}
-                />
-              </div>
-              <ConditionsCell desk={desk} />
-            </div>
-            {/* What you attack with. */}
-            <div className="top-col">
-              <WeaponsBox desk={desk} />
-            </div>
-            {/* What you spend. */}
-            <div className="top-col top-spend">
-              <div className="grp grp-hope">
-                <h2 className="grp-label">Hope</h2>
-                <HopeCell desk={desk} />
-                <div className="hope-pair">
-                  <ClassResource desk={desk} />
-                  <FeatureCell desk={desk} />
-                </div>
-              </div>
-              <ExperienceCell desk={desk} />
-              <GoldCell desk={desk} />
-            </div>
-          </div>
-        </fieldset>
-
-        {/* Under the top, the same on every page: the sheet's pages. */}
-        <nav slot="stats" className="sheet-tabs" aria-label="Sheet pages">
-          {pages.map(([id, label]) => (
-            <a key={id} href={at(id)} aria-current={page === id ? 'page' : undefined}>
-              {label}
-            </a>
-          ))}
-        </nav>
-
-        {/* The compact bar: the kit shows it once the stat rows have scrolled away. */}
-        <fieldset slot="bar" className="ro-lock" disabled={readOnly}>
-          <QuickBar
-            c={c}
-            d={d}
-            play={play}
-            pages={pages}
-            page={page}
-            at={at}
-            edit={readOnly ? undefined : href.build(c.id)}
-          />
-        </fieldset>
-
-        {/* The playing sheet is on paper from every page: off the Sheet page it prints only. */}
-        <Columns desk={desk} paper={page !== 'sheet'} printing={!!printing} />
-        {/* At the table: the campaign's rules, where the character carries any. */}
-        {page === 'sheet' && rules && (
-          <div slot="rail" className="sheet-rail">
-            <fieldset className="ro-lock" disabled={readOnly}>
-              <RulesPanel c={c} d={d} play={play} quiet={quiet} />
-            </fieldset>
-          </div>
-        )}
-        {/* Off its own page the story is there for paper only, so a printed sheet keeps it. */}
-        {page !== 'log' && (
-          <div className={`sheet-body sheet-story${page === 'story' ? '' : ' print-only'}`}>
-            <StoryPane
-              c={c}
-              d={d}
-              play={play}
-              quiet={quiet}
-              readOnly={readOnly}
-              printing={printing}
-            />
-          </div>
-        )}
-        {page === 'log' && (
-          <div className="sheet-body sheet-page">
-            <SheetLog c={c} log={readOnly ? [] : rolls.log} readOnly={readOnly} />
-          </div>
-        )}
-        {page === 'party' && (
-          <div className="sheet-body sheet-party">
-            <PartyPane party={party} />
-          </div>
-        )}
-      </KitSheet>
-      {/* Undo and Roll, always at hand: buttons floating at the corner of the screen. */}
+    <>
+      <div className={`sheet halves${readOnly ? ' readonly' : ''}`} data-page={page}>
+        {lead && <div className="sheet-lead">{lead}</div>}
+        <DarkHalf desk={desk} keep={rolls.keep} table={table} campaign={campaign} stay={stay} />
+        <LightHalf
+          desk={desk}
+          page={page}
+          pages={pages}
+          at={at}
+          ready={stepsDone(c) === REQUIRED_STEPS.length}
+          table={table}
+          notice={notice}
+          log={readOnly ? [] : rolls.log}
+          printing={printing}
+          rest={() => setResting(true)}
+          share={() => setSharing(true)}
+        />
+        {/* Where the dark half comes first, on a phone: its marks again once it has scrolled away. */}
+        {passed && <QuickBar desk={desk} pages={pages} page={page} at={at} />}
+      </div>
       {!readOnly && (
         <span className="fabs">
           <Button native>
@@ -529,6 +183,6 @@ export default function Sheet({
       )}
       {sharing && <ShareDialog c={c} close={() => setSharing(false)} />}
       {!readOnly && <UndoToast toast={toast} onUndo={takeBack} onClose={closeToast} />}
-    </Reading>
+    </>
   )
 }

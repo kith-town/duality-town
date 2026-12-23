@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-import { openSheet } from './_sheet'
+import { marks, openSheet, toTab } from './_sheet'
 
 /** Each class's own dice and tokens, from the card that carries them to the roll that spends them. */
 
@@ -21,7 +21,7 @@ const slayer = {
   play: { hope: 2, counters: { 'subclass:Foundation:Slayer': 1 } }
 }
 const tray = (page: Page) => page.getByRole('region', { name: 'Dice' })
-const card = (page: Page, name: string) => page.locator('.pcard.ability', { hasText: name })
+const card = (page: Page, name: string) => page.locator('.blk', { hasText: name })
 
 /** Every die lands on 1: a Duality roll is a critical, which gives a Hope. */
 const allOnes = (page: Page) =>
@@ -32,6 +32,7 @@ const allOnes = (page: Page) =>
 
 test('a Warlock names a patron, and spends a Favor on a Patron Die', async ({ page }) => {
   await openSheet(page, warlock)
+  await toTab(page, 'Features')
   await page.getByLabel('Patron', { exact: true }).fill('The Tide')
   await page.reload()
   await expect(page.getByLabel('Patron', { exact: true })).toHaveValue('The Tide')
@@ -55,7 +56,7 @@ test('a Warlock takes a Favor instead of the Hope', async ({ page }) => {
   const take = tray(page).getByRole('button', { name: 'Take a Favor instead of the Hope' })
   await take.click()
   await expect(take).toHaveCount(0)
-  await expect(page.locator('.hope-sec .box-label')).toContainText('2/6')
+  await expect(marks(page, 'Hope')).toHaveAccessibleName('Hope: 2 of 6')
   await expect(page.getByRole('group', { name: 'Favor: 4 of 6' })).toBeVisible()
   // The swap undone, the choice is there again; the roll undone, it is not.
   await page.locator('.undo-toast').getByRole('button', { name: 'Undo', exact: true }).click()
@@ -114,7 +115,7 @@ test('a Seraph rolls Prayer Dice with the session and turns one into Hope', asyn
     .first()
     .click()
   await expect(page.locator('.prayer-die')).toHaveCount(1)
-  await expect(page.locator('.hope-sec .box-label')).not.toContainText('0/6')
+  await expect(marks(page, 'Hope')).not.toHaveAccessibleName('Hope: 0 of 6')
 })
 
 test('a Brawler starts a combo strike for a Stress', async ({ page }) => {
@@ -146,6 +147,7 @@ test('a Vampire with no tokens rolls with disadvantage; one with a token rolls a
   await tray(page).getByRole('button', { name: 'Roll', exact: true }).click()
   await expect(tray(page).getByText('A Feed token spent: the Fear Die was a d20')).toBeVisible()
   await tray(page).getByRole('button', { name: 'Done' }).click()
+  await toTab(page, 'Features')
   await page.getByRole('button', { name: 'Attack with Fangs' }).click()
   await expect(
     tray(page).getByRole('button', { name: 'Disadvantage', exact: true })
@@ -160,7 +162,9 @@ test('a Werewolf’s Wolf Form adds a d10 to attacks until it ends', async ({ pa
     primary: 'longsword',
     transformation: 'werewolf'
   })
+  await toTab(page, 'Features')
   await card(page, 'Wolf Form').getByRole('button', { name: 'Enter: a Stress' }).click()
+  await toTab(page, 'Play')
   await page.getByRole('button', { name: 'Attack with Longsword' }).click()
   await expect(tray(page).getByText(/^2d12 \S+ \+ d10$/)).toBeVisible()
   await tray(page).getByRole('button', { name: '‹ Back' }).click()
@@ -169,6 +173,8 @@ test('a Werewolf’s Wolf Form adds a d10 to attacks until it ends', async ({ pa
     .click()
   await tray(page).getByRole('button', { name: 'Roll damage 1d20 phy' }).click()
   await expect(tray(page).getByRole('button', { name: 'Roll damage 1d20 phy' })).toBeDisabled()
+  await page.keyboard.press('Escape')
+  await toTab(page, 'Features')
   await expect(
     card(page, 'Wolf Form').getByRole('button', { name: 'Enter: a Stress' })
   ).toBeVisible()

@@ -5,8 +5,8 @@
  * this character. Notes never come into it: the campaign's room has none.
  */
 import { PartyCard } from '../campaigns/PartyCard'
+import { Block } from './Block'
 import { derive } from './character'
-import { PlayCard } from './marks'
 import { type Gift, giftsFrom, type Party, rallyDie } from './party'
 import { signed } from './stats'
 
@@ -16,19 +16,19 @@ const nameOf = (g: Gift) => g.ally.c.name || g.ally.player
 export function PartyPane({ party }: { party: Party | null }) {
   if (!party)
     return (
-      <p className="party-none">
+      <p className="pane-body says">
         While this character is in a campaign, the others in it show here.
       </p>
     )
   const gifts = giftsFrom(party.allies)
   return (
-    <section className="scol pane party-pane" id="pane-party" data-pane="party" aria-label="Party">
-      <h2 className="pane-head">
-        Party
-        <a className="stat-label" href={party.href}>
+    <section className="pane-body party-pane" aria-label="Party">
+      <div className="part-head">
+        <h2>Party</h2>
+        <a className="lnk" href={party.href}>
           {party.name}
         </a>
-      </h2>
+      </div>
       {party.allies.length ? (
         <div className="party-grid">
           {party.allies.map(a => (
@@ -41,24 +41,23 @@ export function PartyPane({ party }: { party: Party | null }) {
           ))}
         </div>
       ) : (
-        <p className="party-none">Nobody else in this campaign has brought a character yet.</p>
+        <p className="says">Nobody else in this campaign has brought a character yet.</p>
       )}
       {gifts.length > 0 && (
-        <div className="box party-gifts">
-          <div className="box-label">From the party</div>
-          <div className="hand">
+        <>
+          <h2>From the party</h2>
+          <div className="blocks masonry">
             {gifts.map(g => {
-              const [first, second] = (derive(g.ally.c).cls?.domains ?? []) as string[]
+              const [domain] = derive(g.ally.c).cls?.domains ?? []
               return (
-                <PlayCard
+                <Block
                   key={`${g.ally.account}:${g.rule.name}`}
-                  className={`rule-card${g.blocked ? ' off' : ''}`}
-                  color={first ? `var(--domain-${first})` : 'var(--band)'}
-                  color2={second ? `var(--domain-${second})` : undefined}
                   name={g.rule.name}
-                  href={g.rule.href}
-                  type={`From ${nameOf(g)}`}
+                  {...(domain ? { color: `var(--domain-${domain})` } : {})}
+                  {...(g.blocked ? { className: 'off' } : {})}
+                  from={nameOf(g)}
                   page={g.rule.page}
+                  href={g.rule.href}
                 >
                   <p>
                     {g.rule.moment === 'rally'
@@ -66,12 +65,12 @@ export function PartyPane({ party }: { party: Party | null }) {
                       : g.rule.gives}
                     {g.rule.hope ? `, for ${g.rule.hope} of their Hope` : ''}.
                   </p>
-                  {g.blocked && <p className="party-gift-off">{g.blocked}.</p>}
-                </PlayCard>
+                  {g.blocked && <p className="says">{g.blocked}.</p>}
+                </Block>
               )
             })}
           </div>
-        </div>
+        </>
       )}
     </section>
   )
@@ -85,15 +84,14 @@ export function PartyPane({ party }: { party: Party | null }) {
 export function AllyExperiences({ party, readOnly }: { party: Party | null; readOnly: boolean }) {
   if (!party)
     return readOnly ? null : (
-      <p className="ally-exps-none">
+      <p className="says">
         Assign this character to a campaign and the party’s Experiences are listed here.
       </p>
     )
   const withExps = party.allies
     .map(a => ({ a, exps: derive(a.c).experiences.filter(e => e.name) }))
     .filter(x => x.exps.length)
-  if (!withExps.length)
-    return <p className="ally-exps-none">Nobody in {party.name} has Experiences yet.</p>
+  if (!withExps.length) return <p className="says">Nobody in {party.name} has Experiences yet.</p>
   return (
     <ul className="ally-exps" aria-label="The party’s Experiences">
       {withExps.map(({ a, exps }) => (

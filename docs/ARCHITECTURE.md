@@ -59,12 +59,23 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   tooltip, and is the only place a rule is written. Levels are a list of level-ups (`leveling.ts` checks a draft and appends it); multiclassing is an
   advancement from level 5 (`multiclassOf`), a level can exchange one held card (`LevelUp.exchange`,
   `ownedCards`), and the two cards that change the sheet when taken, Vitality and Master of the
-  Craft, keep their choices in `Character.cardChoices` and stay in the vault. Everything a character holds is drawn with one card frame (`PlayCard` in `marks.tsx`): domain
-  cards, weapons, armor, the class, each subclass stage, ancestry and community. The colour header
-  carries the card's identity; Shortform is the header alone (the default for carried weapons and
-  vault cards; nothing in the top folds), Full adds the text. The symbols (`marks.tsx`) give
-  each resource one shape: Hope a diamond, a Hit Point a rounded square, Stress a slanted box, an
-  Armor Slot a shield, Proficiency a dot, gold a coin. Styles are in `builder/builder.css`.
+  Craft, keep their choices in `Character.cardChoices` and stay in the vault. The Builder's steps and the
+  cards made for print draw what a character holds with one card frame (`PlayCard` in `marks.tsx`), whose
+  colour header carries the card's identity. The sheet has its own shape (below). The symbols
+  (`marks.tsx`) give each resource one shape: Hope a diamond, a Hit Point a rounded square, Stress a slanted
+  box, an Armor Slot a shield, gold a coin. Styles are in `builder/builder.css`, the sheet's in
+  `builder/sheet.css` and, on paper, `builder/sheet-print.css`.
+  The sheet (`Sheet.tsx`) has two halves, like the site's own mark. The dark one (`DarkHalf.tsx`) holds what
+  you mark: name and picture, Evasion and armor, the damage thresholds over the Hit Points, Stress, the
+  conditions, Hope with the feature it pays for, and what the class counts (`ClassResource.tsx`). It is the
+  same on every page, and stays in view while the light half scrolls; under 60rem it comes first, and
+  `QuickBar.tsx` has its marks once it has scrolled away. The light one (`LightHalf.tsx`) holds what you do,
+  a page at a time, each at its own address: Play (`PlayPane.tsx`: traits, Experiences, weapons, loadout and
+  vault), Features (`FeaturesPane.tsx`), Gear (`GearPane.tsx`), Story (`StoryPane.tsx`), Log (`SheetLog.tsx`) and, in
+  a campaign, Party. Nothing folds and nothing is boxed: a card or a feature is a tinted block (`Block.tsx`),
+  and its small print (the sum behind a number, what sort of thing it is, its SRD page) waits in a note on
+  its name (`Note.tsx`), which paper has in full. A feature that is only a number the sheet has counted is a
+  name in one line (`numbersOnly`, `addsOnly` in `abilities.ts`).
   The sheet rolls its own dice (`Dice.tsx`, rules in `rolls.ts`): every roll starts from the
   floating Roll, in three steps. "What are you rolling?" lists the attacks, cards, traits and features
   that roll (`rollPicks.ts`; what each asks for is in `rollAsks.ts`); a weapon's Attack and a card's Cast
@@ -89,13 +100,15 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   training options) with its Stress in `play.companionStress`; one training option is earned per
   level plus the subclass's own, and Light in the Dark makes `hopeMax` seven. The hybrids' chosen
   advantages and features are not tracked.
-  The sheet's Artwork card (`Artwork.tsx`, `portrait.ts`) takes the player's own picture, scaled
+  The character's artwork (`Artwork.tsx`, `portrait.ts`), beside the name on the sheet and changed on its
+  Story page, is the player's own picture, scaled
   and re-encoded in the browser (WebP, EXIF dropped). Signed in it goes to R2
   (`/api/portraits/`, `server/portraits.ts`) and the character holds its key; signed out a
   smaller copy sits in localStorage beside the character (`duality.portrait.<id>`), never in
   its body, and is uploaded at the next sign-in.
-  Print and share (`Share.tsx`, `print.css`): the sheet prints every card in full, in three columns
-  that run on from page to page, without its controls (or empty, with lines to write on, for pencil); `/build/c/<id>/cards/` (`PrintCards.tsx`) lays everything
+  Print and share (`Share.tsx`, `print.css`): the sheet prints its marks, traits and weapons on top, then every
+  card and page in full in three columns that run on from page to page (all but the Log and the Party),
+  without its controls (or empty, with lines to write on, for pencil); `/build/c/<id>/cards/` (`PrintCards.tsx`) lays everything
   the character holds out as poker-size cards in the site's own frame, nine to a page. The sheet's
   own address is its link: a browser that does not hold the character opens it read-only
   (`Shared.tsx`) from the account's saved copy at `/api/sheets/<id>` (`server/shares.ts`), without
@@ -220,19 +233,12 @@ site's own pages, built with `kithtown/api`'s paths, hashes and `jsonResponse`; 
 Duality Town's own.
 
 Every grid of cards is masonry: add `masonry` to the grid (`.card-grid`, `.ref-grid`,
-`.card-picks`, `.camp-grid`, `.adv-list`, `.run-grid`). Each card keeps its own height and goes
+`.card-picks`, `.camp-grid`, `.adv-list`, `.run-grid`, the sheet's `.blocks`). Each card keeps its own height and goes
 into the column that frees up first, in source order, so tab order is reading order. CSS grid
 lanes where the browser has them; elsewhere `lib/masonry.ts` (started in Base.astro) gives each
-card a row span from its height. One column, no script and print are the plain layout. The
-character sheet is the exception: it is the kit's shared sheet layout (`st-sheet`). The traits run
-across the top, then small boxes in three columns, none stretched to match its neighbour: Defense,
-Health and conditions; weapons; Hope, Experiences and Gold. Under them the Sheet page has three
-columns, each one stack: features (`StateColumn.tsx`), domain cards (`DeckColumn.tsx`) and gear
-(`GearColumn.tsx`). Two columns put the gear over the cards; a phone is one column with the gear
-first, right under the stat rows. The rail (party, campaign rules, scars)
-sits beside them. Story and Log are pages of their own.
-Only the layout follows the paper sheet: its art, frames and trade dress are Prohibited Content
-(DPCGL §1.5).
+card a row span from its height. One column, no script and print are the plain layout.
+The character sheet takes nothing from the paper one: its art, frames and trade dress are Prohibited
+Content (DPCGL §1.5).
 
 ## Accounts and the server routes
 

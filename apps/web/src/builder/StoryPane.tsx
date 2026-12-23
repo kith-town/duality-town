@@ -2,17 +2,29 @@
  * The Story page: the writing, and the picture, read and written in place. The notes and
  * the long-term projects sit beside them where there is room.
  */
-import { Button } from 'kithtown/ui/react/button'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { Artwork } from './Artwork'
 import type { Character, Derived } from './character'
 import { Projects } from './ProjectsCard'
 import type { PlayFn } from './Sheet'
-import { Answers, ECard } from './SheetCards'
+import { Answers } from './SheetCards'
 import { updateCharacter } from './store'
 import type { Printing } from './usePrinting'
 
 type Told = 'description' | 'background' | 'connections'
+
+/** A part of the story under its own heading, with what changes it at the end of the line. */
+function Part({ name, act, children }: { name: string; act?: ReactNode; children: ReactNode }) {
+  return (
+    <section className="tale" aria-label={name}>
+      <div className="part-head">
+        <h2>{name}</h2>
+        {act}
+      </div>
+      {children}
+    </section>
+  )
+}
 
 export function StoryPane({
   c,
@@ -46,44 +58,37 @@ export function StoryPane({
   ]
   const told = cards.filter(x => x.answers.some(a => a?.trim()))
   return (
-    <fieldset className="ro-lock" disabled={readOnly}>
-      <section
-        className="scol pane story"
-        id="pane-story"
-        data-pane="story"
-        aria-label="Story and notes"
-      >
-        <div className="story-side">
-          {!readOnly && (
-            <ECard kind="gear" type="Notes">
-              <textarea
-                className="notes"
-                rows={3}
-                value={c.play.notes}
-                aria-label="Notes"
-                placeholder="Temporary effects, session notes, names to remember"
-                onChange={e => quiet({ notes: e.target.value })}
-              />
-              {/* A text box prints only what shows in it: the paper gets the words. */}
-              <p className="notes-print print-only">{c.play.notes}</p>
-            </ECard>
-          )}
-          <Projects list={c.play.projects ?? []} play={play} readOnly={readOnly} />
-        </div>
-        <div className="story-told">
-          {(readOnly && !printing ? told : cards).map(({ key, ...card }) => (
-            <Writing key={key} {...card} c={c} at={key} readOnly={readOnly} printing={printing} />
-          ))}
-          {readOnly && !printing && !told.length && (
-            <p className="muted">Their player has not written a story yet.</p>
-          )}
-        </div>
-      </section>
+    <fieldset className="ro-lock pane-body two" disabled={readOnly}>
+      <div className="story-told">
+        {(readOnly && !printing ? told : cards).map(({ key, ...card }) => (
+          <Writing key={key} {...card} c={c} at={key} readOnly={readOnly} printing={printing} />
+        ))}
+        {readOnly && !printing && !told.length && (
+          <p className="says">Their player has not written a story yet.</p>
+        )}
+      </div>
+      <div className="story-side">
+        {!readOnly && (
+          <Part name="Notes">
+            <textarea
+              className="notes"
+              rows={3}
+              value={c.play.notes}
+              aria-label="Notes"
+              placeholder="Temporary effects, session notes, names to remember"
+              onChange={e => quiet({ notes: e.target.value })}
+            />
+            {/* A text box prints only what shows in it: the paper gets the words. */}
+            <p className="notes-print print-only">{c.play.notes}</p>
+          </Part>
+        )}
+        <Projects list={c.play.projects ?? []} play={play} readOnly={readOnly} />
+      </div>
     </fieldset>
   )
 }
 
-/** One card of answers, and the boxes to write them in when its button is pressed. */
+/** One part of the story: its answers, and the boxes to write them in when its button is pressed. */
 function Writing({
   c,
   at,
@@ -105,7 +110,22 @@ function Writing({
   const empty = !answers.some(a => a?.trim())
   const change = !readOnly && !printing
   return (
-    <ECard kind="gear" type={type}>
+    <Part
+      name={type}
+      act={
+        change &&
+        !!questions?.length && (
+          <button
+            type="button"
+            className="lnk"
+            aria-label={`${writing ? 'Done with' : empty ? 'Write' : 'Edit'} ${type.toLowerCase()}`}
+            onClick={() => setWriting(!writing)}
+          >
+            {writing ? 'Done' : empty ? 'Write' : 'Edit'}
+          </button>
+        )
+      }
+    >
       {at === 'description' && change && c.portrait && <Artwork c={c} edit />}
       {writing && change ? (
         questions?.map((q, i) => (
@@ -125,19 +145,7 @@ function Writing({
           all={printing === 'blank' || (change && !empty)}
         />
       )}
-      {change && !!questions?.length && (
-        <Button native size="sm">
-          <button
-            type="button"
-            className="mini"
-            aria-label={`${writing ? 'Done with' : empty ? 'Write' : 'Edit'} ${type.toLowerCase()}`}
-            onClick={() => setWriting(!writing)}
-          >
-            {writing ? 'Done' : empty ? 'Write' : 'Edit'}
-          </button>
-        </Button>
-      )}
-    </ECard>
+    </Part>
   )
 }
 

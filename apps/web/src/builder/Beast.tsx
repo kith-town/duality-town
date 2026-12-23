@@ -1,147 +1,101 @@
-/**
- * The Druid's Beastform on the sheet. `BeastSlot` sits above the weapons: the form
- * the Druid is in as a card, or the way into one. Rules: `wilds.ts`.
- */
+/** The Druid's Beastform on the sheet, over the weapons it puts away. Rules: `wilds.ts`. */
 
 import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { type Character, type Derived, type Play, TRAITS, type Trait } from './character'
-import { cap, PlayCard, typeShort } from './marks'
+import type { Desk } from './desk'
+import { cap, typeShort } from './marks'
+import { Note } from './Note'
 import { Uses } from './Rest'
-import type { RollAsk } from './rollAsk'
 import { askTitle, beastAsk } from './rollAsks'
 import { signed } from './stats'
+import { AttackBlock } from './Weapons'
 import { basesFor, formsFor, isEvolved, isHybrid, shapeOf, transformCost } from './wilds'
 
 type PlayFn = (patch: Partial<Play>) => void
-type UsesProps = { used: string[]; toggle: (key: string) => void }
 
 /** On a number the form changed. */
 export const BeastTag = () => <i className="beast-tag">Beastform</i>
 
-export function BeastSlot({
-  c,
-  d,
-  play,
-  roll,
-  uses
-}: {
-  c: Character
-  d: Derived
-  play: PlayFn
-  roll: (ask: RollAsk) => void
-  uses: UsesProps
-}) {
+/** The form the Druid is in, as what they attack with, or the way into one. */
+export function BeastBlock({ desk: { c, d, play, roll, deal } }: { desk: Desk }) {
   const [picking, setPicking] = useState(false)
   const b = d.beast
   const w = d.beastAttack
-  const mod = b ? d.traits[b.trait] : null
   const ask = beastAsk(d)
+  // Out of the sheet, like its other dialogs: they have a look of their own.
+  const picker =
+    picking &&
+    createPortal(
+      <BeastPicker c={c} d={d} play={play} close={() => setPicking(false)} />,
+      document.body
+    )
+  if (!b || !w)
+    return (
+      <div className="says">
+        You are in your own form.{' '}
+        <button type="button" className="lnk" onClick={() => setPicking(true)}>
+          Transform
+        </button>
+        {picker}
+      </div>
+    )
   return (
-    <div className="equip-slot">
-      <h2 className="pane-head">
-        Beastform
-        {b && (
-          <Button native>
-            <button type="button" className="stat-label as-link" onClick={() => setPicking(true)}>
-              Change
-            </button>
-          </Button>
+    <>
+      <AttackBlock
+        name={b.name}
+        heading={
+          <Note
+            as="h3"
+            title={b.name}
+            text={
+              <>
+                Tier {b.tier} Beastform: {b.examples}. {cap(b.trait)} {signed(b.traitBonus)},
+                Evasion {signed(b.evasion)}
+                {c.play.beastTrait && `, ${cap(c.play.beastTrait)} +1 from Evolution`}. No weapons
+                and no spells from domain cards while transformed. Armor Slots you mark stay marked
+                when you drop out.
+              </>
+            }
+            page={b.page}
+            href="/beastforms/"
+          >
+            {b.name}
+          </Note>
+        }
+        damage={w.damage}
+        how={`${w.range}, ${cap(b.trait)} ${signed(d.traits[b.trait]?.value ?? 0)}, ${w.type}`}
+        attack={
+          ask ? { title: `Attack roll: ${askTitle(ask, d)}`, press: () => roll(ask) } : undefined
+        }
+      >
+        {b.advantages.length > 0 && (
+          <p>
+            <b>Advantage on</b> {b.advantages.join(', ')}.
+          </p>
         )}
-      </h2>
-      {b && w ? (
-        <PlayCard
-          className="item beast"
-          color="var(--domain-sage)"
-          glyph="ancestry"
-          banner={{ label: 'Tier', value: b.tier }}
-          name={b.name}
-          href="/beastforms/"
-          lines={{
-            what: b.features.map(f => f.name).join(', '),
-            how: (
-              <>
-                <span>{w.range}</span>
-                <span>
-                  {signed(mod?.value ?? 0)} {cap(b.trait)}
-                </span>
-              </>
-            )
-          }}
-          badge={
-            <>
-              {w.damage} <small>{typeShort(w.type)}</small>
-            </>
-          }
-          page={b.page}
-          action={
-            ask && (
-              <Button native size="sm">
-                <button
-                  type="button"
-                  className="mini pcard-roll"
-                  onClick={() => roll(ask)}
-                  aria-label={`Attack with ${b.name}`}
-                  title={`Attack roll: ${askTitle(ask, d)}`}
-                >
-                  Attack
-                </button>
-              </Button>
-            )
-          }
-          foot={
-            <Button native size="sm">
-              <button
-                type="button"
-                className="mini"
-                onClick={() => play({ beastform: null, beastBase: null, beastTrait: null })}
-              >
-                Drop out of Beastform
-              </button>
-            </Button>
-          }
-        >
-          <p className="item-line">
-            {b.examples}.{' '}
-            <b>
-              {cap(b.trait)} {signed(b.traitBonus)}
-            </b>
-            {c.play.beastTrait && (
-              <>
-                , <b>{cap(c.play.beastTrait)} +1</b> from Evolution
-              </>
-            )}
-            , <b>Evasion {signed(b.evasion)}</b>. Attack with {cap(b.trait)} at {w.range} range for{' '}
-            <b>{w.damage}</b> {w.type} damage.
-          </p>
-          {b.features.map(f => (
-            <div key={f.name} className="feat">
-              <b>{f.name}.</b> {plain(f.text)}
-              <Uses owner={`beast:${b.slug}:${f.name}`} text={f.text} {...uses} />
-            </div>
-          ))}
-          <p className="hint">
-            No weapons and no spells from domain cards while transformed. Armor Slots you mark stay
-            marked when you drop out.
-          </p>
-        </PlayCard>
-      ) : (
-        <p className="equip-empty">
-          In your own form.{' '}
-          <Button native size="sm">
-            <button type="button" className="mini" onClick={() => setPicking(true)}>
-              Transform
-            </button>
-          </Button>
-        </p>
-      )}
-      {b && b.advantages.length > 0 && (
-        <p className="beast-note">
-          <b>Advantage on</b> {b.advantages.join(', ')}
-        </p>
-      )}
-      {picking && <BeastPicker c={c} d={d} play={play} close={() => setPicking(false)} />}
-    </div>
+        {b.features.map(f => (
+          <div key={f.name}>
+            <b>{f.name}:</b> {plain(f.text)}
+            <Uses owner={`beast:${b.slug}:${f.name}`} text={f.text} {...deal.uses} />
+          </div>
+        ))}
+        <footer className="blk-foot">
+          <button type="button" className="lnk" onClick={() => setPicking(true)}>
+            Change form
+          </button>
+          <button
+            type="button"
+            className="lnk"
+            onClick={() => play({ beastform: null, beastBase: null, beastTrait: null })}
+          >
+            Drop out of Beastform
+          </button>
+        </footer>
+      </AttackBlock>
+      {picker}
+    </>
   )
 }
 

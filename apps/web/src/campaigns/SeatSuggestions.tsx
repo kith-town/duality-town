@@ -99,9 +99,7 @@ export function Suggestions({
     <>
       {waiting.length > 0 && !away && (
         <section className="suggest mine" aria-label="Suggestions from your GM">
-          <h2 className="pane-head">
-            Suggested by your GM<span className="stat-label">{waiting.length}</span>
-          </h2>
+          <h2>Suggested by your GM</h2>
           <ul className="suggestions">
             {waiting.map(s => (
               <li key={s.id} className="suggestion">

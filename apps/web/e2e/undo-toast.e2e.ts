@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { marks } from './_sheet'
 import { buildBard } from './_wizard'
 
 /** A mark on the sheet shows what it changed, with Undo that puts it back. */
@@ -9,7 +10,7 @@ test('marking Hit Points shows a toast whose Undo takes the mark back', async ({
   // Under `astro dev` its toolbar covers the foot of a phone, where the toast is.
   await page.addStyleTag({ content: 'astro-dev-toolbar { display: none }' })
 
-  const hp = page.locator('.vitals-row').getByRole('group', { name: /^Hit Points: / })
+  const hp = marks(page, 'Hit Points')
   await hp.getByRole('button', { name: 'Hit Points 2' }).click()
   await expect(hp).toHaveAccessibleName(/^Hit Points: 2 of/)
 
@@ -24,7 +25,7 @@ test('Undo goes back more than one mark, and names the next', async ({ page }) =
   await buildBard(page)
   await page.locator('.wz-top').getByRole('link', { name: 'Done' }).click()
   await page.addStyleTag({ content: 'astro-dev-toolbar { display: none }' })
-  const hp = page.locator('.vitals-row').getByRole('group', { name: /^Hit Points: / })
+  const hp = marks(page, 'Hit Points')
   for (const n of [1, 2, 3]) {
     await hp.getByRole('button', { name: `Hit Points ${n}` }).click()
     await expect(hp).toHaveAccessibleName(new RegExp(`^Hit Points: ${n} of`))

@@ -96,9 +96,9 @@ test('the Builder scrolls only when its content demands it', async ({ page }) =>
     await expect(page.locator('.wz-main')).toBeVisible()
     await holds(page, `the wizard's ${step} step`)
   }
-  for (const view of ['', 'story/', 'log/']) {
+  for (const view of ['', 'features/', 'gear/', 'story/', 'log/']) {
     await visit(page, `${base}${view}`)
-    await expect(page.locator('st-sheet.sheet')).toBeVisible()
+    await expect(page.locator('.halves')).toBeVisible()
     await holds(page, `the sheet: ${view || 'its first page'}`)
   }
   await visit(page, `${base}cards/`)
@@ -169,9 +169,9 @@ test('a live table scrolls only when its content demands it', async ({ page }) =
   await expect(page.getByRole('heading', { name: 'The Witherwild' })).toBeVisible()
   await holds(page, 'the table')
 
-  for (const view of ['', 'story/', 'log/']) {
+  for (const view of ['', 'features/', 'gear/', 'story/', 'log/']) {
     await visit(page, `/campaigns/t/e2e/pc/friend/${view}`)
-    await expect(page.locator('st-sheet.sheet')).toBeVisible()
+    await expect(page.locator('.halves')).toBeVisible()
     await holds(page, `a party member's sheet: ${view || 'its first page'}`)
   }
 

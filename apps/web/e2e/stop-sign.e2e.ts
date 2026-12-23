@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, test } from '@playwright/test'
 import { sitAtTable } from './_seat'
+import { marks } from './_sheet'
 import { buildBard } from './_wizard'
 
 /**
@@ -31,7 +32,7 @@ test('the X Card floats on the campaign and on a sheet in it, over nothing', asy
   await page.getByRole('button', { name: /^Play .* there$/ }).click()
   await expect(sign(page)).toBeVisible()
 
-  const hp = page.locator('.vitals-row').getByRole('group', { name: /^Hit Points: / })
+  const hp = marks(page, 'Hit Points')
   await hp.getByRole('button', { name: 'Hit Points 2' }).click()
   const toast = page.locator('.undo-toast:not(.empty)')
   await expect(toast).toContainText('Marked 2 Hit Points')

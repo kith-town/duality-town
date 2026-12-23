@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { openSheet } from './_sheet'
+import { marks, openSheet } from './_sheet'
 
 const traits = { agility: 0, strength: 2, finesse: 0, instinct: 1, presence: 1, knowledge: -1 }
 const guardian = {
@@ -16,10 +16,10 @@ test('a hit asks under the marks, and what is picked changes what the answers ma
   page
 }) => {
   await openSheet(page, guardian)
-  const marks = page.locator('.vr-stress .track')
-  const place = () => marks.evaluate(el => el.getBoundingClientRect().top + window.scrollY)
+  const place = () =>
+    marks(page, 'Stress').evaluate(el => el.getBoundingClientRect().top + window.scrollY)
   const before = await place()
-  await page.getByRole('button', { name: /^Severe/i }).click()
+  await page.getByRole('button', { name: /^Severe.*3 HP/ }).click()
   const ask = page.locator('.damage-ask')
   await expect(ask.getByRole('button', { name: 'Mark 3 HP' })).toBeFocused()
   // It moves no mark, and the thresholds stay in view, over the question.
@@ -35,14 +35,14 @@ test('a hit asks under the marks, and what is picked changes what the answers ma
   await ask.getByRole('button', { name: /^Get Back Up/ }).click()
   await ask.getByRole('button', { name: 'Mark 2 Armor Slots and a Stress: no HP' }).click()
   await expect(ask).toHaveCount(0)
-  await expect(page.locator('.vr-armor')).toContainText('2/4')
-  await expect(page.locator('.vr-stress')).toContainText('1/')
-  await expect(page.locator('.vr-hp')).toContainText('0/')
+  await expect(marks(page, 'Armor Slots')).toHaveAccessibleName('Armor Slots: 2 of 4')
+  await expect(marks(page, 'Stress')).toHaveAccessibleName(/^Stress: 1 of/)
+  await expect(marks(page, 'Hit Points')).toHaveAccessibleName(/^Hit Points: 0 of/)
 })
 
 test('someone with nothing to use gets the two answers alone', async ({ page }) => {
   await openSheet(page, { class: 'rogue', traits, armor: 'gambeson-armor' })
-  await page.getByRole('button', { name: /^Major/i }).click()
+  await page.getByRole('button', { name: /^Major.*2 HP/ }).click()
   const ask = page.locator('.damage-ask')
   await expect(ask.getByRole('button')).toHaveText([
     'Mark 2 HP',
@@ -53,7 +53,7 @@ test('someone with nothing to use gets the two answers alone', async ({ page }) 
   await expect(ask).toHaveCount(0)
 
   // Escape closes it from the threshold too, where the focus is until the question takes it.
-  const major = page.getByRole('button', { name: /^Major/i })
+  const major = page.getByRole('button', { name: /^Major.*2 HP/ })
   await major.click()
   await expect(ask.getByRole('button', { name: 'Mark 2 HP' })).toBeFocused()
   await major.press('Escape')
@@ -108,11 +108,11 @@ test('Roll asks what to roll, a trait is one press, and Escape gives the focus b
   await expect(roll).toBeFocused()
 })
 
-test('opening the question makes no box taller', async ({ page }) => {
+test('opening the question makes nothing taller', async ({ page }) => {
   await openSheet(page, { class: 'guardian', subclass: 'stalwart', armor: 'chainmail-armor' })
-  const tall = () => page.locator('.grp-health').evaluate(box => box.getBoundingClientRect().height)
+  const tall = () => page.locator('.harm').evaluate(box => box.getBoundingClientRect().height)
   const before = await tall()
-  await page.getByRole('button', { name: /^Major/ }).click()
+  await page.getByRole('button', { name: /^Major.*2 HP/ }).click()
   await expect(page.locator('.damage-ask')).toBeVisible()
   expect(await tall()).toBe(before)
 })

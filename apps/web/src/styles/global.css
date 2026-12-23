@@ -33,6 +33,12 @@
   --ink-muted: #5e5470;
   --plum: #2e2147;
   --plum-tint: #c5bbda;
+  /* The two halves of the site's mark, as a sheet is laid out: what is marked on the dark one,
+     what is done on the light one. --soft-dark is quieter text on the dark one. */
+  --dark: #2e2147;
+  --on-dark: #fffdf8;
+  --soft-dark: #c5bbda;
+  --light: #fffdf8;
   --gold: #e8c36a;
   --teal: #0f6b70;
   /* Roles that differ between light and dark (the dark values are below). In
@@ -123,6 +129,8 @@
     --ink-muted: #a99fba;
     --plum: #cdbcf2;
     --plum-tint: #c5bbda;
+    --dark: #191028;
+    --light: #2a2237;
     --band: #4a3f66;
     --chrome: #21183a;
     --frame: #7a66ad;

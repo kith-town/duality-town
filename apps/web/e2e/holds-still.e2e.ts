@@ -22,7 +22,7 @@ async function holdSession(page: Page): Promise<() => void> {
   const gate = new Promise<void>(done => {
     release = done
   })
-  await page.route('**/auth/session**', async route => {
+  await page.route('**/auth/session/', async route => {
     await gate
     await route.fulfill({ status: 401, json: {} })
   })
@@ -63,7 +63,7 @@ test('a roll leaves the sheet’s buttons where they were', async ({ page }) => 
   const parts = [
     page.getByRole('button', { name: /^Roll(, last roll|$)/ }).first(),
     // Undo floats beside Roll and, on a phone, shows only once there is something to undo.
-    page.locator('.grp-weapons')
+    page.locator('.weapons')
   ]
   const before = await places(...parts)
   await parts[0]?.click()
