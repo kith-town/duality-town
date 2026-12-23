@@ -42,6 +42,9 @@ test('a list finds what an entry does, and says how many', async ({ page }) => {
   await filter(page).fill('restrained')
   await expect(count(page)).toHaveText(/^[1-9]\d* of 210$/)
   await expect(page.locator('[data-empty]')).toBeHidden()
+  // A domain's name finds its cards.
+  await filter(page).fill('arcana')
+  await expect(count(page)).toHaveText('21 of 210')
   // What every card says (its tick box, its licence line) finds none of them.
   await filter(page).fill('compatible')
   await expect(count(page)).toHaveText('0 of 210')

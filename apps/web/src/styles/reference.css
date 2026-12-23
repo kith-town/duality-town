@@ -154,7 +154,7 @@
 
 /* ---- Lists ---------------------------------------------------------------------------------- */
 
-.light-in > section + section:not([hidden]) {
+:is(.light-in, .view-deck) > section + section:not([hidden]) {
   margin-top: 1.9rem;
 }
 .group-head {
@@ -257,11 +257,23 @@ table.list td.name .chip {
   table.list.fixed td.name {
     white-space: normal;
   }
+  /* A weapon's five short columns and its feature, no word over the next column. */
+  table.list.six {
+    min-width: 44.5rem;
+  }
 }
-@media (max-width: 40rem) {
+/* A phone, or the light half beside the dark one on a small laptop: no room for prose too. */
+@media (max-width: 46rem), (min-width: 60.01rem) and (max-width: 73rem) {
   .hide-sm {
     display: none;
   }
+}
+@media (min-width: 60.01rem) and (max-width: 73rem) {
+  .table-wrap:has(> .six) {
+    overflow-x: auto;
+  }
+}
+@media (max-width: 40rem) {
   table.list :is(td, th).name {
     white-space: normal;
   }

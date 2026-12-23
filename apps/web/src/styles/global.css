@@ -527,7 +527,7 @@ st-prose.md {
       animation-timeline: scroll(self inline);
     }
   }
-  @media (max-width: 60rem) {
+  @media (max-width: 73rem) {
     .table-wrap {
       mask-image: linear-gradient(to left, transparent, #000 var(--more, 0px));
       /* Longhands: the build folds a timeline into the shorthand, which no browser reads. */
