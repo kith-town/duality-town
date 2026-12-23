@@ -35,7 +35,7 @@ export function TraitsStep({
   traitNotes: Record<string, string>
 }) {
   const f = useContext(Frame)
-  const suggest = useRef<HTMLButtonElement>(null)
+  const tokens = useRef<HTMLSpanElement>(null)
   const left = traitsLeft(c)
   const { sug, matches, apply } = useSuggested(c)
   const blank = TRAITS.every(t => c.traits[t] === null)
@@ -101,6 +101,8 @@ export function TraitsStep({
     >
       <div className="wz-pool">
         <span
+          ref={tokens}
+          tabIndex={-1}
           className="wz-tokens"
           role="img"
           aria-label={`Left to assign: ${left.map(signed).join(', ') || 'none'}`}
@@ -114,7 +116,6 @@ export function TraitsStep({
         </span>
         <span className="says">{left.length ? 'left to assign' : 'all assigned'}</span>
         <button
-          ref={suggest}
           type="button"
           className="mini"
           aria-pressed={matches}
@@ -134,8 +135,8 @@ export function TraitsStep({
                 }),
                 () => 'Traits cleared.'
               )
-              // Clear goes with the last value, so the keyboard keeps its place beside it.
-              suggest.current?.focus()
+              // Clear goes with the last value, so the keyboard is handed to the values it gave back.
+              tokens.current?.focus()
             }}
           >
             Clear
