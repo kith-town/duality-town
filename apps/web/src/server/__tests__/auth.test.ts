@@ -442,6 +442,19 @@ describe('Sign in with Kith', () => {
     expect((await identityOf(get('/', session), d.sql))?.name).toBe('Rae')
   })
 
+  it('signed out here, asks nothing of Kith.town’s own session: another account can be chosen', async () => {
+    const d = deps()
+    const left = cookies(await answer(post(AUTH_PATHS.signOut, await signedIn(d)), d))
+      .filter(c => !c.endsWith('='))
+      .join('; ')
+    const go = async (query: string) =>
+      (
+        await answer(get(`${AUTH_PATHS.handOff}?from=kith${query}&to=%2Fbuild%2F`, left), d)
+      ).headers.get('location')
+    expect(await go('&sign-in=1')).toBe('/sign-in/?to=%2Fbuild%2F')
+    expect(await go('')).toBe('/build/')
+  })
+
   it('gives no passes: Kith is the only site that does', async () => {
     const res = await answer(
       new Request(

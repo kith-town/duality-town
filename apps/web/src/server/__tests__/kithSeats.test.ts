@@ -66,7 +66,7 @@ describe('coming off a campaign that is on Kith.town', () => {
   it('leaves it there too, as the player', async () => {
     const { kith, call, t, waiting } = await world()
     expect((await call(RAE, 'DELETE', `${t.id}/`)).status).toBe(204)
-    expect(kith.state.left).toEqual([{ viewer: RAE_ID, body: {} }])
+    expect(kith.state.left).toEqual([{ viewer: RAE_ID, body: { leftAt: expect.any(Number) } }])
     expect(await waiting()).toEqual([])
     // Again, with no seat: nothing more to say.
     await call(RAE, 'DELETE', `${t.id}/`)
@@ -76,7 +76,9 @@ describe('coming off a campaign that is on Kith.town', () => {
   it('says it was the GM who removed them', async () => {
     const { kith, call, t } = await world()
     expect((await call(GM, 'DELETE', `${t.id}/seats/${RAE.accountId}/`)).status).toBe(204)
-    expect(kith.state.left).toEqual([{ viewer: RAE_ID, body: { removed: true } }])
+    expect(kith.state.left).toEqual([
+      { viewer: RAE_ID, body: { removed: true, leftAt: expect.any(Number) } }
+    ])
   })
 
   it('waits while Kith.town is away, and the hourly job says it', async () => {
@@ -104,6 +106,30 @@ describe('coming off a campaign that is on Kith.town', () => {
     expect(kith.state.seated.has(RAE_ID)).toBe(true)
   })
 
+  it('a removal Kith.town refuses for a campaign deleted here since is settled, not asked for ever', async () => {
+    const { kith, sql, call, t, waiting } = await world()
+    kith.state.up = false
+    await call(GM, 'DELETE', `${t.id}/seats/${RAE.accountId}/`)
+    expect(await waiting()).toHaveLength(1)
+    await sql.run('delete from live_tables')
+    expect(await waiting()).toHaveLength(1)
+    kith.state.up = true
+    // No to the removal, as nobody here can say whose campaign it was; then they are back there.
+    const asked: unknown[] = []
+    kith.binding.fetch = (async (request: Request) => {
+      asked.push(await request.clone().json())
+      const code = asked.length === 1 ? 'forbidden' : 'conflict'
+      return Response.json(
+        { error: { code, message: 'No.' } },
+        { status: code === 'forbidden' ? 403 : 409 }
+      )
+    }) as typeof kith.binding.fetch
+    await sweepLeaves(sql, kith.binding)
+    const leftAt = expect.any(Number)
+    expect(asked).toEqual([{ removed: true, leftAt }, { leftAt }])
+    expect(await waiting()).toEqual([])
+  })
+
   it('says nothing for a campaign Kith.town has nothing to do with', async () => {
     const { kith, sql, call, t, waiting } = await world()
     await sql.run('update live_tables set kith_campaign_id = null')
@@ -116,7 +142,7 @@ describe('coming off a campaign that is on Kith.town', () => {
     const { kith, sql, call, t, join } = await world()
     kith.state.membersOnly = true
     kith.state.seated.delete(RAE_ID)
-    kith.state.left.push({ viewer: RAE_ID, body: {} })
+    kith.state.left.push({ viewer: RAE_ID, body: { leftAt: expect.any(Number) } })
     const read = async () =>
       (await (await call(RAE, 'GET', `${t.id}/kith/`)).json()) as {
         table: unknown

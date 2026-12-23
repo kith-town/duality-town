@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 import { AUTH_PATHS } from '../paths'
-import { endSession, leavingKith, refreshSession, sessionState, signUpHref } from '../session'
+import { endSession, refreshSession, sessionState, signUpHref } from '../session'
 
 const real = globalThis.fetch
 afterEach(() => {
@@ -95,22 +95,15 @@ describe('asking who is signed in again', () => {
 
 describe('leaving this page for an account', () => {
   const realWindow = globalThis.window
-  const realDocument = globalThis.document
   afterEach(() => {
     globalThis.window = realWindow
-    globalThis.document = realDocument
   })
-  /** The browser at `href`, and where the page sends it. */
+  /** The browser at `href`. */
   const at = (href: string) => {
     const { hostname, pathname, search, hash } = new URL(href)
-    const went: string[] = []
     globalThis.window = {
-      location: { hostname, pathname, search, hash, assign: (to: string) => went.push(to) },
-      // Gone as soon as it is sent.
-      addEventListener: (_: string, gone: () => void) => gone()
+      location: { hostname, pathname, search, hash }
     } as unknown as typeof window
-    globalThis.document = { body: { children: [] } } as unknown as typeof document
-    return went
   }
 
   test('Create account comes back to the page it was pressed on', () => {
@@ -121,30 +114,5 @@ describe('leaving this page for an account', () => {
     expect(signUpHref()).toBe(`/sign-up/?to=${encodeURIComponent('/campaigns/')}`)
     at('https://duality.town/sign-in/')
     expect(signUpHref()).toBe('/sign-up/')
-  })
-
-  test('signing out goes on to Kith.town, which sends the browser back here', async () => {
-    const went = at('https://duality.town/campaigns/')
-    globalThis.fetch = (async () => new Response()) as unknown as typeof fetch
-    expect(await leavingKith()()).toBe('done')
-    expect(went).toHaveLength(1)
-    const to = new URL(went[0] as string)
-    expect(to.origin).toBe('https://kith.town')
-    expect(to.searchParams.get('to')).toBe('/campaigns/')
-    expect([...to.searchParams.values()]).toContain('duality-town')
-  })
-
-  test('stays on the page, and says so, when Kith.town does not answer', async () => {
-    const went = at('https://duality.town/campaigns/')
-    globalThis.fetch = (() =>
-      Promise.reject(new TypeError('Failed to fetch'))) as unknown as typeof fetch
-    expect(await leavingKith()()).toBe('away')
-    expect(went).toEqual([])
-  })
-
-  test('nothing to end on Kith.town from a local build', async () => {
-    const went = at('http://localhost:4321/campaigns/')
-    expect(await leavingKith()()).toBe('done')
-    expect(went).toEqual([])
   })
 })
