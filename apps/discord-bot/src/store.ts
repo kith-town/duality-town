@@ -34,6 +34,31 @@ export type Save = {
   ifAt: number
 }
 
+/** A campaign whose X Card somebody may press, by its live table here. */
+export type StopTable = { id: string; name: string }
+
+/** Whoever presses the X Card or takes it down: their account here, and the Discord they did it from. */
+export type StopPerson = { accountId: string; discordId: string; name: string | null }
+
+/** What a press of the X Card came to, as the site's own button is told (`StopPressed`). */
+export type StopUp = StopTable & {
+  /** The open screens show it since then; null if they don't. */
+  at: number | null
+  posted: boolean
+  unconfirmed: boolean
+  trying: boolean
+  /** Its alert was still on its way when this was answered. */
+  sending: boolean
+  /** They run the campaign, so there is no GM to tell. */
+  runs: boolean
+}
+
+export type StopAnswer =
+  | { up: StopUp }
+  /** More than one it could be, or another campaign's channel: nothing is up. */
+  | { pick: StopTable[] }
+  | { no: 'none' | 'not-yours' | 'failed' }
+
 export interface BotStore {
   account(discordId: string): Promise<Account | null>
   /** The account's live characters, most recently saved first. */
@@ -48,6 +73,19 @@ export interface BotStore {
   /** Bind a channel (rebinding it if bound); false when binding isn't set up on the site. */
   bind(binding: Binding & { guildId: string }): Promise<boolean>
   unbind(channelId: string): Promise<void>
+  /** The campaigns whose X Card the account may press: those it runs or has a seat in. */
+  stopTables(accountId: string): Promise<StopTable[]>
+  /**
+   * Press the X Card of the campaign at `table`, or with none the one these
+   * channels (a thread's, then its channel's) are bound to, or their only one. The answer comes within `within` milliseconds
+   * once the screens show it, with the alert still on its way if it must.
+   */
+  pressStop(
+    who: StopPerson,
+    where: { table: string | null; channelIds: string[]; within: number }
+  ): Promise<StopAnswer>
+  /** Take down the pause that went up at `at`: false when it isn't theirs to. */
+  liftStop(who: StopPerson, table: string, at: number): Promise<boolean>
   /** A note into the feedback desk: null when it is in, else why not. */
   feedback(note: BotFeedback): Promise<FeedbackRefusal | null>
 }

@@ -235,6 +235,7 @@ export const HOW_TO: HowTo = {
       slug: 'the-x-card',
       notes: [
         '**No button yet?** It appears once your campaign has its invite link. If you play without accounts, agree on a word or a card at the table instead.',
+        '**In Discord?** Type **/duality x-card** and only you see the answer. Kith.town’s bot has it too, as **/x-card**, for anybody with the campaign’s Discord role.',
         '**No Discord?** Somebody who doesn’t have the campaign open won’t see it, so say out loud that you’re stopping.',
         '**Take the time you need.** The game starts again when you’re ready.',
         'Based on the [X-Card](https://tinyurl.com/x-card-rpg) by John Stavropoulos.'

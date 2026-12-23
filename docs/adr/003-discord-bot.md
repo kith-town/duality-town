@@ -58,6 +58,10 @@ Three choices differ from SU's, each smaller:
   with Fear (not a reaction) gives the GM a Fear, and a rest gives the 1d4 (short) or 1d4 + PCs
   (long) the SRD names (p.52), up to 12. Plain `/duality roll` feeds nothing, since its buttons
   re-roll and re-post.
+- **The X Card.** `/duality x-card` pauses a campaign the asker runs or sits in (`src/stop.ts`): the
+  one named, else the channel's, else their only one; otherwise it asks, and nothing is up until they
+  pick. It is the site's own press (`apps/web/src/server/stopByBot.ts`), so Kith.town runs it and only
+  the GM learns who. Its answers are always ephemeral.
 - **Left out.** A live table's Fear (ADR-004, when it lands) is held in its room while it runs; the
   bot writes the campaign, not the room. Companion Experiences, ally and together options on
   downtime moves, and per-rest uses of cards are on the site only.

@@ -33,7 +33,7 @@ import {
   noAccountCard
 } from './account'
 import { bind, placeOf, unbind } from './binding'
-import { ACCENT, type Button, type Card, message, notice, signed, title } from './components'
+import { ACCENT, type Button, type Card, message, notice, signed } from './components'
 import { decode, encode } from './customId'
 import { type DiceResult, diceCard, rollDice } from './dice'
 import {
@@ -64,19 +64,17 @@ import {
 import {
   choiceOf,
   entryCard,
-  keyOf,
   LOOT_TABLES,
   type LootTable,
-  metaOf,
   RARITY_DICE,
   resolve,
-  search,
-  urlOf
+  search
 } from './reference'
 import { MOVE_IDS, rest } from './resting'
 import { experiencesOf } from './sheetFacts'
+import { channelsOf, X_CARD, xCard } from './stop'
 import type { BotStore } from './store'
-import { findTerms, MAX_TERMS } from './terms'
+import { termsCard } from './terms'
 import { userOf, whoOf } from './who'
 
 export const COMMAND = 'duality'
@@ -419,6 +417,7 @@ export const COMMANDS: RESTPutAPIApplicationCommandsJSONBody = [
         name: 'unbind',
         description: 'Stop this channel feeding a campaign'
       },
+      X_CARD,
       {
         type: S.Subcommand,
         name: 'feedback',
@@ -461,13 +460,19 @@ export const NEEDS_ACCOUNT = new Set([
   'damage',
   'rest',
   'bind',
-  'unbind'
+  'unbind',
+  'x-card'
 ])
 
 // ---- Reading an interaction ----------------------------------------------------------------
 
 /** The site, which keeps every account, sheet, binding and note (store.ts); null when unbound. */
-type Ctx = { store: BotStore | null; token?: string | undefined }
+type Ctx = {
+  store: BotStore | null
+  token?: string | undefined
+  /** Keeps work going past the answer; none in a test, which waits for it. */
+  waitUntil?: ((work: Promise<unknown>) => void) | undefined
+}
 
 function subcommand(i: APIInteraction): {
   name: string
@@ -508,6 +513,10 @@ const denial = (title: string, text: string): APIInteractionResponse => ({
   type: InteractionResponseType.ChannelMessageWithSource,
   data: notice(title, text)
 })
+
+/** An answer only whoever asked sees. */
+const privately = (card: Card | Refusal) =>
+  isRefusal(card) ? denial(card.refused, card.why) : reply(card, true)
 
 // ---- Rolls -----------------------------------------------------------------------------------
 
@@ -661,6 +670,10 @@ async function execute(i: APIInteraction, ctx: Ctx): Promise<APIInteractionRespo
     case 'bind':
     case 'unbind':
       return playReply(sub.name, o, i, owner, who, ctx)
+    case 'x-card':
+      return privately(
+        await xCard(ctx, owner, { table: optString(o, 'campaign'), channelIds: channelsOf(i) })
+      )
     case 'feedback':
       return feedbackReply(optString(o, 'kind'), optString(o, 'note') ?? '', owner, ctx)
     default:
@@ -791,40 +804,6 @@ async function playReply(
   }
 }
 
-/** The message menu's answer: every SRD entry the message names, each with a way to post it. */
-export function termsCard(text: string, author: string | null): Card {
-  const whose = author ? `${author}’s message` : 'that message'
-  const terms = findTerms(text)
-  if (terms.length === 0)
-    return {
-      accent: ACCENT.error,
-      blocks: [
-        {
-          kind: 'text',
-          content: `${title('Nothing to look up', [`In ${whose}`])}\nNo SRD name in it, as the book capitalises one. Try \`/duality lookup\`.`
-        }
-      ]
-    }
-  const count = `${terms.length}${terms.length === MAX_TERMS ? '+' : ''}`
-  return {
-    accent: ACCENT.plum,
-    blocks: [
-      {
-        kind: 'text',
-        content: title(`Found in ${whose}`, [
-          `${count} SRD ${terms.length === 1 ? 'entry' : 'entries'}`
-        ])
-      },
-      { kind: 'separator' },
-      ...terms.map(e => ({
-        kind: 'section' as const,
-        content: `**[${e.name}](${urlOf(e)})**\n-# ${metaOf(e)}`,
-        button: { label: 'Post', customId: encode({ action: 'show', key: keyOf(e) }) }
-      }))
-    ]
-  }
-}
-
 // ---- Autocomplete ----------------------------------------------------------------------------
 
 async function autocomplete(
@@ -858,7 +837,10 @@ async function autocomplete(
           name: `${c.name} · Level ${c.level}${c.calling ? ` ${c.calling}` : ''}`,
           value: c.id
         }))
-      : (await campaignsOf(ctx.store, account.accountId)).map(g => ({
+      : (sub.name === 'x-card'
+          ? await ctx.store.stopTables(account.accountId)
+          : await campaignsOf(ctx.store, account.accountId)
+        ).map(g => ({
           name: g.name,
           value: g.id
         }))
@@ -870,7 +852,7 @@ async function autocomplete(
 
 // ---- Buttons ---------------------------------------------------------------------------------
 
-function press(i: APIInteraction): APIInteractionResponse {
+async function press(i: APIInteraction, ctx: Ctx): Promise<APIInteractionResponse> {
   const id = (i.data as { custom_id?: string }).custom_id ?? ''
   const p = decode(id)
   if (typeof p === 'string') return denial('Can’t do that', p)
@@ -899,6 +881,10 @@ function press(i: APIInteraction): APIInteractionResponse {
       const card = entry && entryCard(entry)
       return card ? reply(card) : denial('Not found', 'That entry is no longer in the SRD data.')
     }
+    case 'xpress':
+      return privately(await xCard(ctx, presser, { table: p.table, channelIds: [] }))
+    case 'xlift':
+      return privately(await xCard(ctx, presser, { table: p.table, liftAt: p.at }))
   }
 }
 
@@ -915,7 +901,7 @@ export async function handle(i: APIInteraction, ctx: Ctx): Promise<APIInteractio
         data: { choices: await autocomplete(i, ctx) }
       }
     case InteractionType.MessageComponent:
-      return press(i)
+      return press(i, ctx)
     default:
       return denial('Not supported', 'The bot doesn’t answer that yet.')
   }

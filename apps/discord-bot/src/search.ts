@@ -52,7 +52,10 @@ export function rankSearch<T>(
 ): T[] {
   // A word left half-typed ("Chicken-") reads as the word: the kit would take
   // the dangling dash for a slip. Only dashes: the kit reads a "?" itself.
-  const parsed = tokenizeSearchQuery(fold(query).replace(/[-\u2010-\u2015]+(?=\s|$)/gu, ''))
+  const parsed = tokenizeSearchQuery(
+    // Each run of dashes is matched once, whatever follows, so a long one costs no more.
+    fold(query).replace(/[-\u2010-\u2015]+(\S)?/gu, (run, next?: string) => (next ? run : ''))
+  )
   if (!parsed) return []
   // A query the kit cut ("the ba" read as "ba") still means what was typed:
   // a name holding the typed words ("The Basics") leads one holding the rest.
