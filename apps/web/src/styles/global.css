@@ -485,9 +485,19 @@ st-prose.md {
 .md {
   overflow-wrap: anywhere;
 }
+/* A column is never narrower than its longest word ("Revol/ver"): the table scrolls instead. */
+.md :is(th, td) {
+  overflow-wrap: break-word;
+}
 .md table {
   display: block;
   overflow-x: auto;
+}
+/* A cell of prose (lib/md.ts) keeps a readable measure, so a phone's row is not a screen tall. */
+@media screen and (max-width: 40rem) {
+  .md td.prose-cell {
+    min-width: 14rem;
+  }
 }
 .table-wrap {
   overflow-x: auto;
@@ -963,7 +973,7 @@ a.chip:hover {
 }
 @media (max-width: 60rem) {
   .rules-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   /* Narrow: the contents come before the text, folded, and open on a tap. */
   .rules-body {
@@ -2241,8 +2251,17 @@ html[data-list-view='deck'] .by-domain {
   table.list tbody tr:hover {
     background: none;
   }
+  /* Paper has no scrolling: smaller type and tighter cells keep a wide table on the page. */
   .md table {
     display: table;
+    font-size: 8pt;
+  }
+  .md :is(th, td) {
+    padding: 0.2rem 0.3rem;
+  }
+  .md th {
+    letter-spacing: 0;
+    white-space: normal;
   }
   .table-wrap {
     overflow: visible;
