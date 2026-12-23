@@ -129,7 +129,7 @@ function CompanionForm({
     save({ experiences })
   }
   return (
-    <div className="companion-form">
+    <div className="fields">
       <label>
         Name
         <input value={k.name} onChange={e => save({ name: e.target.value })} />

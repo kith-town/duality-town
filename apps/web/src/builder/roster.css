@@ -1,0 +1,236 @@
+/* The Builder's first two pages, the character list (Roster.tsx) and quick start (QuickStart.tsx).
+   The halves, their blocks and their buttons are in styles/halves.css. */
+
+/* ---- The character list --------------------------------------------------------------------- */
+
+.roster-new {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.roster-files .backup-tools::part(tools),
+.roster-new .backup-tools::part(tools) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.2rem;
+}
+.roster .backup-tools::part(status) {
+  flex-basis: 100%;
+  font-size: 0.88rem;
+}
+.roster .backup-tools::part(status bad) {
+  color: color-mix(in srgb, var(--domain-blade) var(--tone), var(--tone-to));
+}
+.roster .light-in > .roster-list {
+  display: grid;
+  max-width: none;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem;
+}
+.roster-list > li {
+  position: relative;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.4rem 1rem;
+}
+.roster-list > li:hover {
+  filter: brightness(0.98);
+}
+.roster-who {
+  align-self: center;
+  line-height: 1.4;
+}
+.roster-who h2 {
+  margin-bottom: 0.25rem;
+  overflow-wrap: break-word;
+}
+.roster-who h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+/* The whole block opens the character; what else it does lies over that. */
+.roster-who h2 a::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  content: '';
+}
+.roster-who h2 a:focus-visible {
+  outline: none;
+}
+.roster-who h2 a:focus-visible::after {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+.roster-left {
+  margin-top: 0.2rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+.roster-acts {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2;
+  gap: 0 1.1rem;
+  justify-self: start;
+}
+.roster-acts .lnk {
+  white-space: nowrap;
+}
+/* Seldom wanted: they show for the character under the pointer, or reached by the keyboard. */
+@media (hover: hover) and (pointer: fine) {
+  .roster-acts button {
+    opacity: 0;
+    transition: opacity var(--ease);
+  }
+  .roster-list > li:is(:hover, :focus-within) .roster-acts button {
+    opacity: 1;
+  }
+}
+
+/* The character's own picture (Face.tsx), or the two domains of their class, half and half. */
+.likeness {
+  display: flex;
+  overflow: hidden;
+  width: 5rem;
+  height: 5rem;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+.likeness > span {
+  display: grid;
+  flex: 1;
+  place-content: center;
+  background: color-mix(in srgb, var(--t) 78%, var(--shade));
+}
+.likeness .domain-icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  background: var(--on-dark);
+}
+
+/* None yet: the ways to have one. */
+.roster-ways {
+  display: grid;
+  gap: 1rem;
+  max-width: var(--measure);
+}
+.roster-ways .blk {
+  gap: 0.6rem;
+  padding: 1.2rem 1.3rem 1.3rem;
+}
+
+/* ---- What came over from Demiplane (DemiplaneImport.tsx) ------------------------------------- */
+
+.dp-said {
+  display: grid;
+  justify-items: start;
+  gap: 0.6rem;
+  max-width: var(--measure);
+  margin-bottom: 1rem;
+  padding: 0.95rem 1.1rem 1.05rem;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--gold) 24%, var(--light));
+}
+.dp-said.bad {
+  background: color-mix(in srgb, var(--domain-blade) 14%, var(--light));
+}
+.dp-said > h3 {
+  font-size: 1.06rem;
+}
+.dp-said :is(ul, ol) {
+  padding-left: 1.2rem;
+  list-style: disc;
+}
+.dp-help {
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+}
+
+/* ---- Quick start ---------------------------------------------------------------------------- */
+
+.quick-pins {
+  display: grid;
+  gap: 0.9rem;
+}
+.quick-pin {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.quick-rolled {
+  gap: 0.6rem;
+  padding: 1.3rem 1.5rem 1.4rem;
+}
+.quick-rolled h2 {
+  font-size: 1.7rem;
+}
+.quick-kind {
+  margin-top: 0.3rem;
+  font-weight: 600;
+}
+.quick-rolled .figures {
+  display: grid;
+  grid-template-columns: repeat(6, auto);
+  justify-content: space-between;
+  margin-block: 0.7rem;
+}
+.quick-has {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.45rem 1.2rem;
+}
+.quick-has dt {
+  color: var(--ink-muted);
+}
+.quick-has dd {
+  margin: 0;
+}
+.quick-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+}
+.quick-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.7rem;
+}
+.quick .light-in > :is(section, .quick-ready) {
+  max-width: none;
+}
+.quick .light-in > h2 {
+  margin-top: 2rem;
+}
+.quick .light-in > .says {
+  margin: 0.2rem 0 0.9rem;
+}
+.quick-ready .mini {
+  justify-self: start;
+  margin-top: 0.3rem;
+}
+@media (max-width: 60rem) {
+  .quick-pins {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+}
+@media (max-width: 40rem) {
+  .quick-rolled {
+    padding: 1.1rem 1.1rem 1.2rem;
+  }
+  .quick-rolled .figures {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .quick-has {
+    gap: 0.45rem 0.9rem;
+  }
+}

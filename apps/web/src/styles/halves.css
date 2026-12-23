@@ -176,6 +176,7 @@ main :has(.halves) {
   line-height: 1.25;
 }
 .figure small {
+  display: block;
   color: var(--ink-muted);
   font-size: 0.76rem;
   line-height: 1.3;
@@ -189,6 +190,7 @@ main :has(.halves) {
 }
 .figures .num {
   order: -1;
+  margin: 0;
   font-size: 2.3rem;
 }
 .figures .num.word {
@@ -202,8 +204,7 @@ main :has(.halves) {
 }
 .of {
   color: var(--ink-muted);
-  font-size: 0.82rem;
-  font-weight: 500;
+  font: 500 0.82rem / 1.4 var(--font-body);
 }
 .lnk {
   appearance: none;

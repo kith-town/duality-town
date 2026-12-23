@@ -20,7 +20,7 @@ test('a page says what it still needs, and goes there', async ({ page }) => {
     .getByRole('button', { name: /^Seraph/ })
     .first()
     .click()
-  await wizard(page).getByRole('button', { name: 'Select', exact: true }).click()
+  await wizard(page).getByRole('button', { name: 'Select Seraph' }).click()
   await expect(left(page)).toContainText('Still to choose here: subclass')
   await left(page).getByRole('button', { name: 'subclass' }).click()
   await expect(wizard(page).locator('.wz-subs-head')).toBeInViewport()
@@ -36,7 +36,7 @@ test('a page says what it still needs, and goes there', async ({ page }) => {
   await wizard(page)
     .getByRole('button', { name: /^Leather Armor/ })
     .click()
-  await wizard(page).getByRole('button', { name: 'Select', exact: true }).click()
+  await wizard(page).getByRole('button', { name: 'Select Leather Armor' }).click()
   await expect(left(page)).toContainText('potion, class item')
   await left(page).getByRole('button', { name: 'potion' }).click()
   const potion = wizard(page).getByRole('button', { name: /^Minor Health Potion/ })
@@ -99,14 +99,7 @@ test('a class page starts a character of that class', async ({ page }) => {
 
 test('a third card or Experience says which it replaced, and can be undone', async ({ page }) => {
   await buildBard(page)
-  await wizard(page)
-    .getByRole('button', { name: /^‹ Back/ })
-    .click()
-  await wizard(page)
-    .getByRole('button', { name: /^Bare Bones|^Inspirational Words/ })
-    .first()
-    .click()
-  await wizard(page).getByRole('button', { name: 'Select', exact: true }).click()
+  await wizard(page).getByRole('button', { name: 'Select Inspirational Words' }).click()
   await expect(toast(page)).toContainText('Inspirational Words replaced Enrapture.')
   await toast(page).getByRole('button', { name: 'Undo' }).click()
   expect((await saved(page))[0].cards).toEqual(['enrapture', 'book-of-ava'])
@@ -134,7 +127,7 @@ test('a class with no Spellcast trait is told about magic weapons', async ({ pag
   await expect(wizard(page)).toContainText(
     'Magic weapons need a Spellcast trait. A Warrior has none.'
   )
-  await expect(wizard(page).getByRole('button', { name: 'Select', exact: true })).toBeVisible()
+  await expect(wizard(page).getByRole('button', { name: /^Select \w/ })).toBeVisible()
 })
 
 test('Story says the character is done, where it is kept, and asks for a name', async ({

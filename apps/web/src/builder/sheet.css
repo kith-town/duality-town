@@ -115,6 +115,32 @@
 .halves optgroup {
   background: var(--paper-raised);
 }
+/* A form in a block: each box under its own name. */
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  align-items: start;
+  gap: 0.7rem 1rem;
+}
+.fields label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.4rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.fields :is(input, select, textarea) {
+  flex: 1 0 100%;
+}
+.fields .wide {
+  grid-column: 1 / -1;
+}
+.fields small {
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
 
 /* What explains itself: a dotted line under a word, and a note on hover, press or focus. */
 .tell {

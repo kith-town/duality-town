@@ -7,7 +7,7 @@ import { buildBard } from './_wizard'
 test('every control on a phone sheet is at least 40px to press', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'touch sizes apply to touch screens')
   await buildBard(page)
-  await page.locator('.wz-top').getByRole('link', { name: 'Done' }).click()
+  await page.locator('.half-dark').getByRole('link', { name: 'Done' }).click()
   await expect(page.locator('.halves')).toBeVisible()
   for (const tab of ['Play', 'Features', 'Gear', 'Story', 'Log'] as const) {
     await toTab(page, tab)

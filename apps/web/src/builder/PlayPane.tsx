@@ -5,7 +5,6 @@
 import { counterFor } from './abilities'
 import { BeastBlock, BeastTag } from './Beast'
 import { Block, isLong } from './Block'
-import { TRAIT_VERBS } from './Builder'
 import { CompanionBlock } from './Companion'
 import { type Derived, TRAITS, VAULT_FOR_GOOD } from './character'
 import { CardRoll, FromVault } from './DeckMoves'
@@ -17,6 +16,7 @@ import { Uses } from './Rest'
 import { CounterMarks, ForGood } from './SheetCards'
 import { signed } from './stats'
 import { href } from './store'
+import { TRAIT_VERBS } from './traitSpread'
 import { WeaponBlock } from './Weapons'
 
 export function PlayPane({ desk }: { desk: Desk }) {

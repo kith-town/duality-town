@@ -81,7 +81,6 @@
 .facet .domain-icon {
   width: 1.15em;
   height: 1.15em;
-  background: color-mix(in srgb, var(--domain) var(--tone), var(--tone-to));
 }
 .facet[aria-pressed='true'] .domain-icon {
   background: var(--on-gold);
@@ -172,9 +171,6 @@
 }
 .group-head a:hover {
   text-decoration: underline;
-}
-.group-head .domain-icon {
-  background: color-mix(in srgb, var(--domain) var(--tone), var(--tone-to));
 }
 .table-wrap a {
   text-decoration: none;
@@ -362,7 +358,6 @@ a.chip:hover {
 .chip .domain-icon {
   width: 1.25em;
   height: 1.25em;
-  background: color-mix(in srgb, var(--domain) var(--tone), var(--tone-to));
 }
 .table-wrap td .chip:not(:last-child) {
   margin-right: 0.35rem;
@@ -416,7 +411,6 @@ a.rcard-name:hover,
   flex: none;
   width: 1.5rem;
   height: 1.5rem;
-  background: color-mix(in srgb, var(--domain) var(--tone), var(--tone-to));
 }
 .rcard-kicker,
 .dcard-type {

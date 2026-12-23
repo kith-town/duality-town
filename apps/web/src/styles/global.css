@@ -418,7 +418,7 @@ kbd {
   display: inline-block;
   width: 1.5em;
   height: 1.5em;
-  background: var(--domain, currentColor);
+  background: color-mix(in srgb, var(--domain, currentColor) var(--tone), var(--tone-to));
   mask: var(--icon) center / contain no-repeat;
   vertical-align: middle;
 }
@@ -852,8 +852,6 @@ st-backup-tools.backup-tools {
   margin-left: auto;
 }
 .title-row .backup-tools ~ .btn,
-.roster .title-row .backup-tools ~ .roster-new,
-.roster .title-row .backup-tools ~ .btn,
 .camp-list .title-row .backup-tools ~ .btn,
 .camp-list .title-row .backup-tools ~ st-button > .btn {
   margin-left: 0;
@@ -971,7 +969,7 @@ st-backup-tools.backup-tools {
     print-color-adjust: exact;
   }
   /* The builder and Campaigns are sheets, drawn with fills: they print as they look. */
-  main:has(:is(.sheet, .bld, .wz, .lvl, .camp, .pp)) {
+  main:has(:is(.sheet, .wz, .lvl, .camp, .pp)) {
     print-color-adjust: exact;
   }
 }

@@ -31,7 +31,8 @@ export function StillHere({
     const el = want && document.querySelector<HTMLElement>(`.wz-scroll ${want}`)
     if (!el) return
     setWant(null)
-    el.scrollIntoView({ block: 'start' })
+    // Closing an entry goes back a step, and the browser puts the page where it was first.
+    requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }))
     const first =
       [...el.querySelectorAll('input')].find(x => !x.value.trim()) ??
       el.querySelector<HTMLElement>('button[tabindex="0"]')

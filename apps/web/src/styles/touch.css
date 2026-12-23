@@ -13,7 +13,6 @@
       .type-chip,
       .seg button,
       .camp-empty,
-      .wz-rail-step,
       .mx-cell,
       .act,
       .go,
@@ -32,8 +31,11 @@
     margin: -0.65rem -0.35rem;
     padding: 0.65rem 0.35rem;
   }
-  :root .exps li {
+  :root :is(.exps li, .wz-rail a) {
     min-height: 40px;
+  }
+  :root .mx-row {
+    min-height: 44px;
   }
   :root .exps .num {
     margin: -0.75rem -0.65rem;
@@ -52,6 +54,7 @@
       .back,
       .camp-back,
       .x,
+      .wz-toast-x,
       .pcard-fold,
       .stepper button,
       .inv-count button,

@@ -1,5 +1,5 @@
 /**
- * Import and Export all, beside a list's title (the Builder's roster, the
+ * Import and Export all, beside a list's title (the Builder's characters, the
  * campaigns list): the kit's `st-backup-tools`, holding this site's own
  * buttons. The list's own module turns the file into entries
  * (`builder/backup.ts`, `campaigns/backup.ts`); the kit reads the file and
@@ -23,7 +23,7 @@ export default function BackupTools({
   onExport: () => void
   /** Adds what the file holds and says what was added, or throws an ImportError. */
   onImport: (text: string) => string | Promise<string>
-  /** A full-size button among others (an empty list's), not a small one beside a title. */
+  /** A full-size button among others (an empty list's), not a quiet word beside a title. */
   button?: boolean
 }) {
   return (
@@ -41,7 +41,7 @@ export default function BackupTools({
       <Button native slot="import">
         <button
           type="button"
-          className={button ? 'btn ghost' : 'mini'}
+          className={button ? 'btn ghost' : 'lnk'}
           title={`Add ${noun} from a JSON file`}
         >
           {button ? 'Import a file' : 'Import'}
@@ -50,7 +50,7 @@ export default function BackupTools({
       <Button native size="sm" slot="export">
         <button
           type="button"
-          className="mini"
+          className="lnk"
           title={`Save every one of these ${noun} to a JSON file`}
         >
           Export all

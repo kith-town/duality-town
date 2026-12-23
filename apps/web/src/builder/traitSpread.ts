@@ -1,7 +1,17 @@
-/** The trait modifiers of a new character: the spread the site suggests, and what is left to assign. */
+/** The six traits: what each is rolled for, the spread the site suggests, and what is left to assign. */
 import { type Character, TRAIT_POOL, TRAITS, type Trait } from './character'
 import { find, type Subclass, type Weapon } from './data'
 import { weaponOf } from './homebrew'
+
+/** What each trait is rolled for, in the SRD's words. */
+export const TRAIT_VERBS: Record<Trait, string> = {
+  agility: 'Sprint, Leap, Maneuver',
+  strength: 'Lift, Smash, Grapple',
+  finesse: 'Control, Hide, Tinker',
+  instinct: 'Perceive, Sense, Navigate',
+  presence: 'Charm, Perform, Deceive',
+  knowledge: 'Recall, Analyze, Comprehend'
+}
 
 /** A spread of the pool for this build, with what each trait's place rests on. */
 export type TraitSuggestion = {

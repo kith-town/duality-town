@@ -74,28 +74,40 @@ export function Stepper({
 const bandsOf = (c: Character) =>
   has(c.campaign?.rules, 'core.massive') ? [...SEVERITY, { name: 'Massive', hp: 4 }] : SEVERITY
 
-/** The threshold rail. Pick the damage you took: `DamageAsk` then says what it marks. */
+/**
+ * The threshold rail. Pick the damage you took: `DamageAsk` then says what it marks. Without `take`
+ * it is only to be read, and `unset` has no numbers yet.
+ */
 export function DamageRail({
   c,
   d,
-  taken,
-  take
+  taken = null,
+  take,
+  unset = false
 }: {
   c: Character
   d: Derived
   /** The band picked, by its place on the rail. */
-  taken: number | null
-  take: (band: number | null) => void
+  taken?: number | null
+  take?: (band: number | null) => void
+  unset?: boolean
 }) {
   /** The damage a band starts at. */
   const from = (band: number) =>
     band === 1 ? d.major.value : d.severe.value * (band === 3 ? 2 : 1)
+  const words = (s: { name: string; hp: number }) => (
+    <>
+      <b>{s.name}</b>
+      <span>{s.hp} HP</span>
+    </>
+  )
   return (
     <div className="damage">
       <div className="thresholds">
         {bandsOf(c).map((s, i) => (
           <span key={s.name} className="th-part">
-            {i > 0 && (
+            {i > 0 && unset && <span className="th-num">–</span>}
+            {i > 0 && !unset && (
               <Note
                 className="th-num"
                 label={`${s.name} from ${from(i)}`}
@@ -109,18 +121,21 @@ export function DamageRail({
                 {from(i)}
               </Note>
             )}
-            <button
-              type="button"
-              className="th-band"
-              disabled={!d.hp?.value}
-              aria-pressed={taken === i}
-              onClick={() => take(taken === i ? null : i)}
-              // The question takes the focus a frame after it opens: Escape works here too.
-              onKeyDown={e => e.key === 'Escape' && taken === i && take(null)}
-            >
-              <b>{s.name}</b>
-              <span>{s.hp} HP</span>
-            </button>
+            {take ? (
+              <button
+                type="button"
+                className="th-band"
+                disabled={!d.hp?.value}
+                aria-pressed={taken === i}
+                onClick={() => take(taken === i ? null : i)}
+                // The question takes the focus a frame after it opens: Escape works here too.
+                onKeyDown={e => e.key === 'Escape' && taken === i && take(null)}
+              >
+                {words(s)}
+              </button>
+            ) : (
+              <span className="th-band">{words(s)}</span>
+            )}
           </span>
         ))}
       </div>

@@ -57,6 +57,7 @@ export function Note({
   page,
   href: to,
   acts,
+  glance,
   children
 }: {
   /** A heading keeps its own element, with the note opening from the words in it. */
@@ -74,6 +75,8 @@ export function Note({
   href?: string | undefined
   /** Buttons that belong to the thing, used too seldom to stand on the sheet. */
   acts?: ReactNode
+  /** Only the mouse opens it: it stands in a row that is itself pressed, to read the same in full. */
+  glance?: boolean
   children: ReactNode
 }) {
   const id = useId()
@@ -153,31 +156,34 @@ export function Note({
     }
   }, [open, shut])
 
+  const press = {
+    role: 'button',
+    tabIndex: 0,
+    'aria-expanded': open,
+    'aria-controls': open ? id : undefined,
+    'aria-label': label,
+    onFocus: (e: React.FocusEvent) => {
+      if (!quiet.current && e.currentTarget.matches(':focus-visible')) show()
+    },
+    onClick: toggle,
+    onKeyDown: (e: React.KeyboardEvent) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return
+      e.preventDefault()
+      toggle()
+    }
+  }
   const trigger = (
-    // biome-ignore lint/a11y/useSemanticElements: a reader's sheet is a disabled fieldset, where a <button> would not open its note.
+    // A <button> would not open its note on a reader's sheet, which is a disabled fieldset.
     <span
       ref={from}
       className={Tag === 'span' ? `tell ${className}`.trim() : 'tell'}
-      role="button"
-      tabIndex={0}
-      aria-expanded={open}
-      aria-controls={open ? id : undefined}
-      aria-label={label}
       onPointerEnter={e => {
-        if (e.pointerType === 'mouse') soon(show, 90)
+        if (e.pointerType === 'mouse') soon(show, glance ? 250 : 90)
       }}
       onPointerLeave={e => {
         if (e.pointerType === 'mouse') leave()
       }}
-      onFocus={e => {
-        if (!quiet.current && e.currentTarget.matches(':focus-visible')) show()
-      }}
-      onClick={toggle}
-      onKeyDown={e => {
-        if (e.key !== 'Enter' && e.key !== ' ') return
-        e.preventDefault()
-        toggle()
-      }}
+      {...(glance ? {} : press)}
     >
       {children}
     </span>

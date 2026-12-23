@@ -71,9 +71,9 @@ export async function buildBard(page: Page) {
   await expect(page.locator('.wz-progress')).toContainText('5/6')
   await next(page, 'Domain cards', 'cards')
 
-  await pick(page, 'Enrapture')
-  await backToList(page)
-  await pick(page, 'Book of Ava')
+  // Every card is on the page in full, with its own Select.
+  await wizard(page).getByRole('button', { name: 'Select Enrapture' }).click()
+  await wizard(page).getByRole('button', { name: 'Select Book of Ava' }).click()
   await expect(page.locator('.wz-progress')).toContainText('6/6')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/edit character/i)
 }
