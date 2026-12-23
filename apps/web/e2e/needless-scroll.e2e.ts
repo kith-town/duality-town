@@ -133,7 +133,7 @@ test('a campaign scrolls only when its content demands it', async ({ page }) => 
   await expect(page).toHaveURL(/\/campaigns\/g\/[^/]+\/$/)
   const base = new URL(page.url()).pathname
   await holds(page, 'Overview')
-  for (const view of ['party', 'table', 'notes', 'rules']) {
+  for (const view of ['party', 'table', 'safety', 'notes', 'rules']) {
     await visit(page, `${base}${view}/`)
     await expect(page.locator('.camp')).toBeVisible()
     await holds(page, view)

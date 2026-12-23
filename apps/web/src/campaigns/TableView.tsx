@@ -22,6 +22,7 @@ import { Head, Panel } from './parts'
 import { RollFeed } from './RollFeed'
 import { PlayerRules } from './RulesView'
 import { adopted } from './rulesets'
+import { TableSafety } from './Safety'
 import { SuggestedNote, Suggestions } from './SeatSuggestions'
 import { href, PLAYER_TABS, type PlayerTab } from './store'
 
@@ -274,6 +275,8 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
             </Panel>
           </section>
         )}
+
+        {tab === 'safety' && <TableSafety key={kithCampaign ?? ''} id={id} />}
 
         {assigned && (
           <SuggestedNote

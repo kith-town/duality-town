@@ -192,15 +192,15 @@ export const BASE = '/campaigns/'
 
 /**
  * A campaign page's tabs: the tab row every campaign page in the Kith.town
- * family shares (Overview, the party, the game's own Table, Notes), in Duality
+ * family shares (Overview, the party, the game's own Table, Safety, Notes), in Duality
  * Town's own look. Each is its own page address (`/campaigns/g/<id>/party/`);
  * the campaign's own address is Overview, so every old link lands where it did.
  */
-export const CAMPAIGN_TABS = ['overview', 'party', 'table', 'notes'] as const
+export const CAMPAIGN_TABS = ['overview', 'party', 'table', 'safety', 'notes'] as const
 export type CampaignTab = (typeof CAMPAIGN_TABS)[number]
 
 /** The same tabs as a player has them. Notes is the GM's alone: nothing in it is shared. */
-export const PLAYER_TABS = ['overview', 'party', 'table'] as const
+export const PLAYER_TABS = ['overview', 'party', 'table', 'safety'] as const
 export type PlayerTab = (typeof PLAYER_TABS)[number]
 
 export function parse(parts: string[]): Route {
@@ -208,17 +208,16 @@ export function parse(parts: string[]): Route {
   if (g === 't' && id)
     return e === 'pc' && eid
       ? { view: 'tablePc', table: id, account: eid, page: sheetPage(run) }
-      : { view: 'table', table: id, tab: e === 'party' || e === 'table' ? e : 'overview' }
+      : { view: 'table', table: id, tab: PLAYER_TABS.find(t => t === e) ?? 'overview' }
   if (g === 'join' && id) return { view: 'join', invite: id }
   if (g !== 'g' || !id) return { view: 'list' }
   if (e === 'pc' && eid) return { view: 'pc', id, account: eid, page: sheetPage(run) }
   if (e === 'rules') return { view: 'rules', id }
-  if (e === 'party' || e === 'table' || e === 'notes') return { view: 'campaign', id, tab: e }
   if (e === 'h' && eid)
     return { view: 'homebrew', id, slug: eid, back: run === 'e' && back ? back : null }
   if (e === 'e' && eid)
     return run === 'run' ? { view: 'run', id, eid } : { view: 'encounter', id, eid }
-  return { view: 'campaign', id, tab: 'overview' }
+  return { view: 'campaign', id, tab: CAMPAIGN_TABS.find(t => t === e) ?? 'overview' }
 }
 
 let lastPath = ''

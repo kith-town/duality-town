@@ -108,7 +108,7 @@ describe('routes', () => {
     expect(at('/campaigns/')).toEqual({ view: 'list' })
     expect(at('/campaigns/g/abc/')).toEqual({ view: 'campaign', id: 'abc', tab: 'overview' })
     expect(at('/campaigns/g/abc')).toEqual({ view: 'campaign', id: 'abc', tab: 'overview' })
-    for (const tab of ['party', 'table', 'notes'] as const)
+    for (const tab of ['party', 'table', 'safety', 'notes'] as const)
       expect(at(`/campaigns/g/abc/${tab}/`)).toEqual({ view: 'campaign', id: 'abc', tab })
     expect(at('/campaigns/g/abc/nonsense/')).toEqual({
       view: 'campaign',

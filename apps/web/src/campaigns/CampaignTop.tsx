@@ -14,6 +14,7 @@ const TAB_NAMES = {
   overview: 'Overview',
   party: 'Party',
   table: 'Table',
+  safety: 'Safety',
   notes: 'Notes'
 } as const
 

@@ -47,7 +47,7 @@ test('Fear, the next countdown and the tabs hold still on every tab', async ({ p
   const tabs = page.getByRole('navigation', { name: 'Campaign' })
   const place = () => tabs.evaluate(el => el.getBoundingClientRect().top + window.scrollY)
   const before = await place()
-  for (const name of ['Party', 'Table', 'Notes']) {
+  for (const name of ['Party', 'Table', 'Safety', 'Notes']) {
     await tabs.getByRole('link', { name }).click()
     await expect(tabs.getByRole('link', { name })).toHaveAttribute('aria-current', 'page')
     await expect(page.getByRole('heading', { name: 'Fear 1/12' })).toBeVisible()
@@ -55,14 +55,14 @@ test('Fear, the next countdown and the tabs hold still on every tab', async ({ p
   }
 })
 
-test('the tabs fit the narrowest phones, however many each one counts', async ({ page }) => {
+test('the tabs fit any phone, however many each one counts', async ({ page }) => {
   await openCampaign(page)
   const tabs = page.getByRole('navigation', { name: 'Campaign' })
   await expect(tabs).toBeVisible()
   await tabs.evaluate(el => {
     for (const count of el.querySelectorAll('small')) count.textContent = '24'
   })
-  for (const width of [320, 360, 390]) {
+  for (const width of [320, 360, 390, 410, 480, 540]) {
     await page.setViewportSize({ width, height: 700 })
     expect(await tabs.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0)
   }

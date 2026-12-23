@@ -529,3 +529,76 @@ describe('a table made here runs on Kith.town on its own', () => {
     expect((await call(RAE, 'PUT', `${t.id}/kith/`, { link: null, off: true })).status).toBe(403)
   })
 })
+
+describe('the Safety tab, which Kith.town keeps', () => {
+  type Answered = { safety: { lines: { id: string; body: string }[]; runs: boolean } | null }
+  const linked = async (kith = fakeKith()) => {
+    const w = world(kith)
+    const t = await w.table()
+    await w.call(GM, 'PUT', `${t.id}/kith/`, { link: 'c1' })
+    return { ...w, path: `${t.id}/kith/safety/` }
+  }
+
+  it('a player adds a line everyone in the campaign reads, and only its GM takes it off', async () => {
+    const { call, path } = await linked()
+    const body = 'Spiders'
+    const added = (await (
+      await call(RAE, 'POST', path, { act: 'add', kind: 'line', body })
+    ).json()) as Answered
+    expect(added.safety).toMatchObject({ runs: false, lines: [{ kind: 'line', body }] })
+    const seen = (await (await call(GM, 'GET', path)).json()) as Answered
+    expect(seen.safety).toMatchObject({ runs: true, lines: [{ body }] })
+    const off = { act: 'remove', id: seen.safety?.lines[0]?.id }
+    expect((await call(RAE, 'POST', path, off)).status).toBe(403)
+    expect((await (await call(GM, 'POST', path, off)).json()) as unknown).toMatchObject({
+      safety: { lines: [] }
+    })
+  })
+
+  it('a long suggestion gets there, with no name unless they chose one', async () => {
+    const { call, path, kith } = await linked()
+    const body = '龍'.repeat(2000)
+    expect((await call(RAE, 'POST', path, { act: 'suggest', body })).status).toBe(200)
+    expect(kith.state.suggestions).toEqual([{ viewer: null, body }])
+  })
+
+  it('nobody outside the campaign has it, and nothing ill-formed is sent', async () => {
+    const { call, path, kith } = await linked()
+    expect((await call(KIT, 'GET', path)).status).toBe(404)
+    const asked = kith.state.asks.length
+    expect((await call(RAE, 'POST', path, { act: 'add', kind: 'line', body: ' ' })).status).toBe(
+      400
+    )
+    expect(kith.state.asks).toHaveLength(asked)
+  })
+
+  it('a player Kith.town has never met is not told to sign in', async () => {
+    const { call, path, kith } = await linked()
+    const answer = kith.binding.fetch
+    kith.binding.fetch = async (...args: Parameters<typeof answer>) => {
+      const url = String(args[0] instanceof Request ? args[0].url : args[0])
+      if (/\/(lines|conduct)/.test(url))
+        return Response.json(
+          { error: { code: 'unauthenticated', message: 'Sign in first.' } },
+          { status: 401 }
+        )
+      return answer(...args)
+    }
+    const got = await call(RAE, 'GET', path)
+    expect(got.status).toBe(404)
+    expect((await got.json()) as unknown).toEqual({ errorMessage: KITH_REFUSALS.unmet })
+  })
+
+  it('says so when Kith.town is away, and has none for a campaign not there', async () => {
+    const { call, path, kith } = await linked()
+    kith.state.up = false
+    const away = await call(RAE, 'GET', path)
+    expect(away.status).toBe(503)
+    expect((await away.json()) as unknown).toEqual({ errorMessage: KITH_REFUSALS.unreachable })
+    const alone = world()
+    const t = await alone.table()
+    expect(
+      (await (await alone.call(RAE, 'GET', `${t.id}/kith/safety/`)).json()) as unknown
+    ).toEqual({ safety: null })
+  })
+})
