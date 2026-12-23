@@ -155,7 +155,6 @@ describe('coming off a campaign that is on Kith.town', () => {
     await join()
     const late = {
       discordId: RAE_ID,
-      aliases: [],
       kithCampaignId: 'c1',
       gm: GM_ID,
       leftAt: 5
