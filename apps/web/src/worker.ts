@@ -21,6 +21,7 @@ import {
   type KithPersonInput,
   type KithSite as KithSiteContract,
   kithSiteAnswer,
+  type ProvisionCall,
   type RenamedInput,
   type Seated,
   type SeatedInput,
@@ -47,7 +48,6 @@ import {
   type AdoptInput,
   adopt,
   type Provisioned,
-  type ProvisionInput,
   provision,
   type SeatInput,
   type SiteAccount,
@@ -70,9 +70,6 @@ export { TableRoom } from './server/table/durable'
  * the access control. The `caller` prop is a label, so a binding made for
  * something else (a preview, a test) is refused rather than trusted.
  */
-/** What Kith sends: its older names for the person (`aliases`) only from a Kith that sends them. */
-type FromKith<T extends { aliases?: string[] }> = Omit<T, 'aliases'> & { aliases?: string[] }
-
 export class KithSite
   extends WorkerEntrypoint<Env, { caller?: string }>
   implements KithSiteContract<Provisioned>
@@ -82,7 +79,7 @@ export class KithSite
    * find them. A refusal comes back as words for the GM; anything else is logged
    * here and reaches Kith as a bare failure, its text kept back.
    */
-  provision(input: FromKith<ProvisionInput>): Promise<KithSiteAnswer> {
+  provision(input: ProvisionCall): Promise<KithSiteAnswer> {
     return kithSiteAnswer(this.ctx.props, 'provision', () =>
       provision(d1Sql(this.env.SHARED), tableRooms, input)
     )

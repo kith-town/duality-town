@@ -21,6 +21,7 @@ import {
   adoptInput,
   isKithPerson,
   type AdoptInput as KithAdoptInput,
+  type KithPersonInput,
   kithNames,
   kithNamesHere,
   type ProvisionInput,
@@ -256,12 +257,8 @@ export async function provision(
   }
 }
 
-/** A campaign made here alone, and the Kith table Kith has made for it since. */
-export type AdoptInput = {
-  /** Its GM, as Kith names them (a Discord id, or `account:<id>`): whoever Kith made the table for. */
-  discordId: string
-  /** Their other names here, after Kith's own (`kithNames`). */
-  aliases?: string[]
+/** Whoever Kith made the table for (its GM), a campaign made here alone, and that table. */
+export type AdoptInput = KithPersonInput & {
   /** The campaign's id here (its page is `/campaigns/g/<id>/`). */
   campaignId: string
   kithCampaignId: string
@@ -349,7 +346,7 @@ export async function adopt(sql: Sql, raw: unknown): Promise<Provisioned> {
 export const ACCOUNT_PAGE: string = `${SITE_ORIGIN}/account/`
 
 /**
- * Whether the person Kith names (`discordId`, then its `aliases`) signs in to
+ * Whether the person Kith names (`kithNames`) signs in to
  * an account here. Nothing of the account crosses but `held`.
  */
 export async function siteAccount(sql: Sql, input: unknown): Promise<SiteAccount> {
@@ -389,7 +386,7 @@ export async function seat(
   // Their account as sign-in would find it (by Discord id, or made ahead for their
   // username), read only: a refusal below leaves no account behind.
   const input = provisionInput(
-    { ...raw, discordId: names[0], aliases: names.slice(1), kithCampaignId, campaignName: '-' },
+    { ...raw, kithCampaignId, campaignName: '-' },
     { withoutDiscord: true }
   )
   const known = await accountsHere(sql, names, now, input.username)
