@@ -1,0 +1,19 @@
+---
+/** Where to go from a page, on its dark half: a line each, and a word on what is there. */
+interface Props {
+  title: string
+  links: readonly { href: string; name: string; about?: string }[]
+  /** The way to the whole list, after a few of it. */
+  whole?: { href: string; name: string } | undefined
+}
+const { title, links, whole } = Astro.props
+---
+<nav class="near" aria-label={title}>
+  <h2>{title}</h2>
+  <ul>
+    {links.map(({ href, name, about }) => (
+      <li><a href={href}>{name}{about && <small>{about}</small>}</a></li>
+    ))}
+    {whole && <li><a class="near-all" href={whole.href}>{whole.name}</a></li>}
+  </ul>
+</nav>

@@ -6,6 +6,7 @@
  */
 import { longDay } from 'kithtown'
 import { changelogItemHtml, readChangelog } from 'kithtown/astro/changelog'
+import Contents from '../components/Contents.astro'
 import Side from '../components/Side.astro'
 import Base from '../layouts/Base.astro'
 import { forPlayers } from '../lib/whatsNew'
@@ -18,12 +19,17 @@ const days = forPlayers(
 ).slice(0, 60)
 ---
 <Base title="What’s new" description="What changed on Duality.town, a day at a time: new features and fixes on the site and the Discord bot.">
-  <Side slot="side" title="What’s new">
-    <p>
-      New features and fixes on the site and the Discord bot, newest first. For changes to the rules
-      themselves, see the <a href="/changelog/">Rules changes</a>.
-    </p>
-  </Side>
+  <Fragment slot="side">
+    <Side title="What’s new">
+      <p>
+        New features and fixes on the site and the Discord bot, newest first. For changes to the rules
+        themselves, see the <a href="/changelog/">Rules changes</a>.
+      </p>
+    </Side>
+    {days.length > 1 && (
+      <Contents title="By day" entries={days.map((day) => ({ href: `#${day.date}`, name: longDay(day.date) }))} />
+    )}
+  </Fragment>
 
   {days.length === 0 && <p class="says">Nothing to show yet.</p>}
   {days.map((day) => (
@@ -35,6 +41,11 @@ const days = forPlayers(
     </section>
   ))}
 </Base>
+
+<script>
+  import { startSections } from '../lib/sections'
+  startSections()
+</script>
 
 <style>
   section + section {

@@ -13,6 +13,28 @@ export function anchor(text: string): string {
     .replace(/^-|-$/g, '')
 }
 
+/** Anchors for the headings of one text, in its order: a name that comes again is numbered. */
+function numbered(): (heading: string) => string {
+  const seen = new Map<string, number>()
+  return heading => {
+    const id = anchor(heading)
+    const times = (seen.get(id) ?? 0) + 1
+    seen.set(id, times)
+    return times > 1 ? `${id}-${times}` : id
+  }
+}
+/** The text being drawn has its own (`md`). */
+let idOf = numbered()
+
+/** The sections (`###`) of a text, each with the id `md` gives its heading. */
+export function sections(text: string): { name: string; id: string }[] {
+  const id = numbered()
+  return [...text.matchAll(/^(#{1,6}) (.+)$/gm)]
+    .map(([, depth = '', name = '']) => ({ depth, name: name.replace(/[*_]/g, ''), id: id(name) }))
+    .filter(h => h.depth === '###')
+    .map(({ name, id }) => ({ name, id }))
+}
+
 const escaped = (text: string): string =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
@@ -60,13 +82,14 @@ const marked = new Marked({
     },
     heading({ tokens, depth }) {
       const html = this.parser.parseInline(tokens)
-      return `<h${depth} id="${anchor(html)}">${html}</h${depth}>\n`
+      return `<h${depth} id="${idOf(html)}">${html}</h${depth}>\n`
     }
   }
 })
 
 /** SRD Markdown (bold, italic, lists, ### headings, tables) to HTML. A GM's own text goes through it too, so raw HTML never does. */
 export function md(text: string): string {
+  idOf = numbered()
   return marked.parse(text, { async: false })
 }
 

@@ -1,0 +1,27 @@
+---
+/**
+ * What is on a page, or in the chapter it is in, on its dark half: open beside the text, folded over
+ * it in a narrow window. `startSections` (lib/sections.ts) marks the section being read.
+ */
+interface Entry {
+  href: string
+  name: string
+}
+interface Props {
+  title?: string
+  /** `here` is the page you are on, with its own sections (`parts`) under it. */
+  entries: readonly (Entry & { here?: boolean; parts?: readonly Entry[] })[]
+}
+const { title = 'On this page', entries } = Astro.props
+---
+<details class="toc-box" open>
+  <summary>{title}</summary>
+  <ul>
+    {entries.map(({ href, name, here, parts = [] }) => (
+      <li>
+        <a href={href} aria-current={here ? 'page' : undefined}>{name}</a>
+        {parts.length > 0 && <ul>{parts.map((part) => <li><a href={part.href}>{part.name}</a></li>)}</ul>}
+      </li>
+    ))}
+  </ul>
+</details>

@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro'
 import { SECTIONS } from '../lib/collections'
-import { anchor } from '../lib/md'
+import { anchor, sections } from '../lib/md'
 import type { SearchRow } from '../lib/search'
 import { aliasRows } from '../lib/searchAliases'
 import { all, bySlug, ref } from '../lib/srd'
@@ -10,10 +10,8 @@ export const GET: APIRoute = () => {
   const rows: SearchRow[] = []
   for (const r of all('rules')) rows.push([r.name, `Rules · ${r.chapter}`, ref('rules', r.slug)])
   for (const r of all('rules'))
-    for (const m of r.body.matchAll(/^### (.+)$/gm)) {
-      const h = (m[1] ?? '').replace(/[*_]/g, '')
-      rows.push([h, `Rules · ${r.name}`, `${ref('rules', r.slug)}#${anchor(h)}`])
-    }
+    for (const { name, id } of sections(r.body))
+      rows.push([name, `Rules · ${r.name}`, `${ref('rules', r.slug)}#${id}`])
   // After the rules' own names, so a section with that very name leads.
   rows.push(
     ...aliasRows(

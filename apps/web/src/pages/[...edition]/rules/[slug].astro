@@ -1,10 +1,12 @@
 ---
 import Citation from 'kithtown/ui/astro/citation'
+import Contents from '../../../components/Contents.astro'
 import ErrataNote from '../../../components/ErrataNote.astro'
 import Md from '../../../components/Md.astro'
+import Near from '../../../components/Near.astro'
 import Side from '../../../components/Side.astro'
 import Base from '../../../layouts/Base.astro'
-import { anchor } from '../../../lib/md'
+import { anchor, sections } from '../../../lib/md'
 import { all, bySlug, EDITION_SEGMENTS, ref } from '../../../lib/srd'
 import { clip, ogPath, previewOf } from '../../../og/preview'
 import '../../../styles/reference.css'
@@ -49,8 +51,30 @@ const SEE_ALSO: Record<string, [slug: string, about: string][]> = {
     ['downtime', 'healing']
   ]
 }
-const seeAlso = SEE_ALSO[rule.slug] ?? []
-const toc = [...rule.body.matchAll(/^### (.+)$/gm)].map(m => m[1] ?? '')
+const seeAlso = (SEE_ALSO[rule.slug] ?? []).map(([slug, about]) => ({
+  href: ref('rules', slug),
+  name: bySlug('rules', slug)?.name ?? slug,
+  about
+}))
+/* The tables these sections point to are lists of their own here. */
+const TABLES: Record<string, { href: string; name: string }[]> = {
+  loot: [
+    { href: `${ref('items')}#core`, name: 'Core Set items' },
+    { href: `${ref('items')}#additional`, name: 'Additional items' },
+    { href: `${ref('consumables')}#core`, name: 'Core Set consumables' },
+    { href: `${ref('consumables')}#additional`, name: 'Additional consumables' }
+  ],
+  weapons: [
+    { href: `${ref('weapons')}#primary-1`, name: 'Primary weapons' },
+    { href: `${ref('weapons')}#secondary-1`, name: 'Secondary weapons' }
+  ],
+  armor: [{ href: ref('armor'), name: 'All armor' }]
+}
+const tables = TABLES[rule.slug] ?? []
+/* The page's own headings; one alone says no more than the page's name. */
+const headings = sections(rule.body).map(({ name, id }) => ({ href: `#${id}`, name }))
+const parts = headings.length > 1 ? headings : []
+const chapter = all('rules').filter(r => r.chapter === rule.chapter)
 ---
 <Base title={rule.name} description={description} image={ogPath('rules', rule.slug)}>
   <Fragment slot="side">
@@ -59,12 +83,21 @@ const toc = [...rule.body.matchAll(/^### (.+)$/gm)].map(m => m[1] ?? '')
         <p slot="about"><a href={`${ref('rules')}#${anchor(rule.chapter)}`}>{rule.chapter}</a></p>
       )}
     </Side>
-    {toc.length > 1 && (
-      <details class="toc-box" open>
-        <summary>On this page</summary>
-        <ul>{toc.map((t) => <li><a href={`#${anchor(t)}`}>{t.replace(/[*_]/g, '')}</a></li>)}</ul>
-      </details>
+    {chapter.length > 1 ? (
+      <Contents
+        title="In this chapter"
+        entries={chapter.map((r) => {
+          const here = r.slug === rule.slug
+          return { href: ref('rules', r.slug), name: r.name, here, parts: here ? parts : [] }
+        })}
+      />
+    ) : (
+      parts.length > 0 && <Contents entries={parts} />
     )}
+    {tables.length > 0 && <Near title="The tables" links={tables} />}
+  </Fragment>
+  <Fragment slot="more">
+    {seeAlso.length > 0 && <Near title="See also" links={seeAlso} />}
     <ErrataNote collection="rules" slug={rule.slug} />
     <footer class="from-book">
       <Citation class="source" book={rule.source.book} page={rule.source.page} />
@@ -72,34 +105,6 @@ const toc = [...rule.body.matchAll(/^### (.+)$/gm)].map(m => m[1] ?? '')
   </Fragment>
 
   <article class="rules-body">
-    {/* The loot tables the text points to are the Items and Consumables lists. */}
-    {rule.slug === 'loot' && (
-      <p class="says">
-        The tables:{' '}
-        <a href={`${ref('items')}#core`}>Core Set items</a>,{' '}
-        <a href={`${ref('items')}#additional`}>additional items</a>,{' '}
-        <a href={`${ref('consumables')}#core`}>Core Set consumables</a> and{' '}
-        <a href={`${ref('consumables')}#additional`}>additional consumables</a>.
-      </p>
-    )}
-    {rule.slug === 'weapons' && (
-      <p class="says">
-        The tables:{' '}
-        <a href={`${ref('weapons')}#primary-1`}>primary weapons</a> and{' '}
-        <a href={`${ref('weapons')}#secondary-1`}>secondary weapons</a>.
-      </p>
-    )}
-    {rule.slug === 'armor' && (
-      <p class="says">The table: <a href={ref('armor')}>all armor</a>.</p>
-    )}
-    {seeAlso.length > 0 && (
-      <p class="says">
-        See also:{' '}
-        {seeAlso.map(([slug, about], i) => (
-          <>{i > 0 && ', '}<a href={ref('rules', slug)}>{bySlug('rules', slug)?.name}</a> ({about})</>
-        ))}.
-      </p>
-    )}
     <Md text={rule.body} />
   </article>
   <nav class="pager" aria-label="Rules, in book order">

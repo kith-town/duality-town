@@ -154,7 +154,7 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   blocks, marks and notes; its own styles are `campaigns/campaigns.css`, and a stat block is
   `campaigns/StatBlocks.tsx` in the encounter builder, the running fight and on paper.
   A campaign page is the same for its GM and its players (`campaigns/CampaignFrame.tsx`): on the dark
-  half its name, Fear, the countdowns and who is in it, on every tab; on the light half one tab. Notes
+  half its name, Fear (with the rests that give it, for the GM), the countdowns and who is in it, on every tab; on the light half one tab. Notes
   is the GM's alone. The last tab, Kith.town, has all that is done through Kith.town
   (`campaigns/KithTab.tsx`, [ADR-006](adr/006-kith-managed-tables.md)), and nothing else does.
   Starting one, or importing one, needs the GM linked to Kith.town, or links them (`campaigns/StartDialog.tsx`,
@@ -218,7 +218,9 @@ what it belongs to: no box, line or label in capitals round it. Small print goes
 seal on the seam, tabs, blocks, the contents list), for the character sheet and every page alike.
 An Astro page fills it through Base.astro's slots: `side` (open it with `Side.astro`), `seal`, the
 default one for the light half, and `more`, for what goes with the page rather than names it: last on
-the dark half, and in a narrow window after the light one. A page with no `side` stops the build, unless it is an `app`
+the dark half, and in a narrow window after the light one. There `Contents.astro` lists what is on a long page,
+or in a rules page's chapter, and `Near.astro` where to go next. The contents take the height that is there and
+scroll, so they never make a page longer. A page with no `side` stops the build, unless it is an `app`
 that draws its own halves: the Builder's and Campaigns' React pages do, through `builder/Halves.tsx`. What floats over a page
 (the stop sign, Undo, Roll, a toast) goes through `lib/Afloat.tsx` into a strip of no height just before
 the footer, which sticks to the window's foot and comes to rest above the footer

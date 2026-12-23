@@ -9,6 +9,7 @@ import ErrataNote from '../../../components/ErrataNote.astro'
 import Features from '../../../components/Features.astro'
 import Figures from '../../../components/Figures.astro'
 import Md from '../../../components/Md.astro'
+import Near from '../../../components/Near.astro'
 import OfficialLink from '../../../components/OfficialLink.astro'
 import Seal from '../../../components/Seal.astro'
 import Side from '../../../components/Side.astro'
@@ -80,10 +81,10 @@ const asked = [
   }
 ].filter(ask => ask.questions)
 /* More entries like this one, a short walk from it. */
-type Near = { slug: string; name: string }
-type Links = { title: string; items: Near[]; more?: { href: string; label: string } }
-const byName = (items: Near[]) => [...items].sort((a, b) => a.name.localeCompare(b.name))
-const around = (items: Near[], size = 6): Near[] => {
+type Like = { slug: string; name: string }
+type Links = { title: string; items: Like[]; whole?: { href: string; name: string } }
+const byName = (items: Like[]) => [...items].sort((a, b) => a.name.localeCompare(b.name))
+const around = (items: Like[], size = 6): Like[] => {
   const i = items.findIndex(e => e.slug === slug)
   const start = Math.max(0, Math.min(i - Math.floor(size / 2), items.length - size - 1))
   return items
@@ -96,13 +97,13 @@ const related: Links | undefined = sub
   ? {
       title: `More ${parentClass?.name ?? ''} subclasses`,
       items: all('subclasses').filter(s => s.class === sub.class && s.slug !== slug),
-      more: { href: ref('classes', sub.class), label: `The ${parentClass?.name ?? ''} class` }
+      whole: { href: ref('classes', sub.class), name: `The ${parentClass?.name ?? ''} class` }
     }
   : card
     ? {
         title: `More ${cap(card.domain)} cards`,
         items: around(all('domain-cards').filter(c => c.domain === card.domain)),
-        more: { href: ref('domains', card.domain), label: `Every ${cap(card.domain)} card` }
+        whole: { href: ref('domains', card.domain), name: `Every ${cap(card.domain)} card` }
       }
     : stat
       ? {
@@ -142,7 +143,7 @@ const related: Links | undefined = sub
                   )
                 }
               : undefined
-if (related && !related.more) related.more = { href: ref(collection), label: `All ${lower}` }
+if (related && !related.whole) related.whole = { href: ref(collection), name: `All ${lower}` }
 const near: Links[] = [
   { title: `Kinds of ${entity.name}`, items: variants },
   ...(related ? [related] : [])
@@ -195,14 +196,8 @@ const thresholds = thresholdsOf(collection, entity)
       </section>
     ))}
     <ErrataNote collection={collection} slug={slug} />
-    {near.map(({ title, items, more }) => (
-      <nav class="near" aria-label={title}>
-        <h2>{title}</h2>
-        <ul>
-          {items.map((e) => <li><a href={ref(collection, e.slug)}>{e.name}</a></li>)}
-          {more && <li><a class="near-all" href={more.href}>{more.label}</a></li>}
-        </ul>
-      </nav>
+    {near.map(({ title, items, whole }) => (
+      <Near title={title} links={items.map((e) => ({ href: ref(collection, e.slug), name: e.name }))} whole={whole} />
     ))}
     <footer class="from-book">
       <Citation class="source" book={entity.source.book} page={entity.source.page} />

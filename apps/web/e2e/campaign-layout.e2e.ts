@@ -58,6 +58,21 @@ test('Fear, the countdowns and the tabs hold still on every tab', async ({ page 
   }
 })
 
+test('a rest gives the GM its Fear, whatever tab is open', async ({ page }) => {
+  await openCampaign(page, { fear: 2 })
+  const tabs = page.getByRole('navigation', { name: 'Campaign' })
+  await tabs.getByRole('link', { name: 'Notes' }).click()
+  const rests = page.getByRole('region', { name: 'Rests' })
+  await rests.getByRole('button', { name: 'Short 1d4' }).click()
+  const said = rests.getByRole('status')
+  await expect(said).toHaveText(/^Short rest: 1d4 rolled [1-4]\. Fear is [3-6]\.$/)
+  const fear = (await said.textContent())?.match(/Fear is (\d)/)?.[1]
+  await expect(page.getByRole('heading', { name: `Fear ${fear}/12` })).toBeVisible()
+  // What it rolled goes once the Fear it says there is has changed.
+  await page.getByRole('button', { name: 'Spend a Fear' }).click()
+  await expect(said).toBeEmpty()
+})
+
 test('a countdown that loops is marked as it comes round, until it moves on', async ({ page }) => {
   await openCampaign(page, {
     countdowns: [

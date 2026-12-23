@@ -8,15 +8,23 @@
  */
 import LegalDoc from '../../components/LegalDoc.astro'
 import { CONTACT } from '../../lib/botLegal'
+
+const contents = [
+  { id: 'what-we-collect', heading: 'What we collect' },
+  { id: 'error-diagnostics', heading: 'Error diagnostics' },
+  { id: 'what-the-bot-does-not-do', heading: 'What the Bot does not do' },
+  { id: 'third-parties', heading: 'Third parties' },
+  { id: 'your-data', heading: 'Your data' }
+]
 ---
-<LegalDoc title="Privacy Policy" description="Privacy Policy for the Duality.town Discord bot and Discord sign-in: what is stored, what is counted, and how to remove it.">
+<LegalDoc title="Privacy Policy" contents={contents} description="Privacy Policy for the Duality.town Discord bot and Discord sign-in: what is stored, what is counted, and how to remove it.">
   <p>
     <strong>Short version:</strong> rolling dice and looking things up store nothing about you. If you
     sign in to Duality.town with Discord, the Bot can show and play your characters and campaigns, and
     a GM can bind a channel to a campaign. We store only what those features need.
   </p>
 
-  <h2>What we collect</h2>
+  <h2 id="what-we-collect">What we collect</h2>
   <ul>
     <li>
       <strong>Rolls and lookups</strong> (<code>/duality roll</code>, <code>dice</code>, <code>loot</code>, <code>lookup</code> and “Look up in the SRD”): we keep no record; they answer
@@ -62,14 +70,14 @@ import { CONTACT } from '../../lib/botLegal'
     </li>
   </ul>
 
-  <h2>Error diagnostics</h2>
+  <h2 id="error-diagnostics">Error diagnostics</h2>
   <p>
     To keep the Bot and Duality.town working, unexpected errors are logged by our host, Cloudflare,
     with the command that hit them. We use these logs only to find and fix bugs, and Cloudflare keeps
     them for its standard retention.
   </p>
 
-  <h2>What the Bot does not do</h2>
+  <h2 id="what-the-bot-does-not-do">What the Bot does not do</h2>
   <p>
     It does not read messages, except the one you choose for “Look up in the SRD”, and never stores
     them. It never sells your data, and shares it only as this page says.
@@ -81,7 +89,7 @@ import { CONTACT } from '../../lib/botLegal'
     pressed it.
   </p>
 
-  <h2>Third parties</h2>
+  <h2 id="third-parties">Third parties</h2>
   <ul>
     <li>
       <strong>Discord</strong> carries every command and signs you in; your use of Discord is governed
@@ -100,7 +108,7 @@ import { CONTACT } from '../../lib/botLegal'
     </li>
   </ul>
 
-  <h2>Your data</h2>
+  <h2 id="your-data">Your data</h2>
   <p>
     The Builder and Campaigns can export everything you saved as a file. To delete your
     account and everything it holds, including your bound channels and uploaded artwork, or for

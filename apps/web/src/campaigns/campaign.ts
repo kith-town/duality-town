@@ -154,10 +154,11 @@ export const clampFear = (n: number) => Math.max(0, Math.min(MAX_FEAR, n))
  */
 export type Downtime = 'short' | 'long' | 'extended'
 
-export const DOWNTIME: { key: Downtime; label: string; page: number }[] = [
-  { key: 'short', label: 'Short rest', page: 52 },
-  { key: 'long', label: 'Long rest', page: 52 },
-  { key: 'extended', label: 'Extended downtime', page: 184 }
+/** `name` is for a button in a row of them, under "Rests". */
+export const DOWNTIME: { key: Downtime; name: string; label: string }[] = [
+  { key: 'short', name: 'Short', label: 'Short rest' },
+  { key: 'long', name: 'Long', label: 'Long rest' },
+  { key: 'extended', name: 'Extended', label: 'Extended downtime' }
 ]
 
 /** The dice the GM rolls for Fear, as notation: "1d4", "1d4+4", "4d6". */
