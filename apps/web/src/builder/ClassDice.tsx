@@ -9,6 +9,7 @@ import type { RollLog } from './rollLog'
 import type { Extra } from './rolls'
 import type { PlayFn } from './Sheet'
 import { Facet, Opts } from './trayParts'
+import { useRoll } from './useRoll'
 
 /** Whether a boost can go on this roll. */
 export const fits = (b: Boost, on: keyof Boost['on'], attack: boolean) =>
@@ -42,9 +43,11 @@ export function BoostPicks({
   /** Lets a Rally Die clear Stress instead (SRD p.10); absent once the roll is made. */
   clear?: { c: Character; mark: PlayFn; keep: RollLog['keep'] }
 }) {
-  if (!boosts.length) return null
   const rally = boosts.find(b => b.key.startsWith('rally:') && pickedOf(b, picked))
-  const clearStress = (b: Boost, { c, mark, keep }: NonNullable<typeof clear>) => {
+  const clearStress = useRoll(() => {
+    if (!rally || !clear || clear.c.play.stress === 0) return
+    const b = rally
+    const { c, mark, keep } = clear
     const n = roll(`1d${b.sides}`).total
     const cleared = Math.min(n, c.play.stress)
     set({ ...picked, [b.key]: 0 })
@@ -55,7 +58,8 @@ export function BoostPicks({
       detail: `d${b.sides}: ${n}`,
       tone: 'hope'
     })
-  }
+  })
+  if (!boosts.length) return null
   const facets = (list: Boost[]) =>
     list.flatMap(b => {
       const now = pickedOf(b, picked)
@@ -102,7 +106,7 @@ export function BoostPicks({
                 type="button"
                 className="mini"
                 title="Roll the Rally Die and clear that many Stress, in place of adding it to a roll"
-                onClick={() => clearStress(rally, clear)}
+                onClick={clearStress}
               >
                 Clear Stress with it instead
               </button>
@@ -250,12 +254,13 @@ export function ComboStrike({
   base?: number
 }) {
   const [chain, setChain] = useState<number[] | null>(null)
-  if (!d.comboDie) return null
   const extra = chain?.reduce((n, x) => n + x, 0) ?? 0
   const { play } = c
   // Flow State (SRD p.12): a Focus in place of the Stress.
   const focus = heldFeatures(d).some(f => f.name === 'Flow State') ? focusOf(c, d) : null
-  const start = (withFocus = false) => {
+  const start = useRoll((withFocus: boolean) => {
+    // What pays for it may have gone while the dice were in the air.
+    if (withFocus ? !focus?.held : play.stress >= d.stress.value) return
     const rolled = comboChain(
       () => roll({ sides: Number(d.comboDie?.slice(1)), quantity: 1 }).total
     )
@@ -271,7 +276,8 @@ export function ComboStrike({
       detail: `${d.comboDie}: ${rolled.join(', ')}`,
       tone: 'damage'
     })
-  }
+  })
+  if (!d.comboDie) return null
   return (
     <>
       {chain && (
@@ -290,7 +296,7 @@ export function ComboStrike({
               className="btn ghost"
               disabled={play.stress >= d.stress.value}
               title="Mark a Stress, then roll your Combo Die until a result is lower than the one before"
-              onClick={() => start()}
+              onClick={() => start(false)}
             >
               Combo strike: a Stress, {d.comboDie}
             </button>

@@ -18,6 +18,7 @@ import { type Pins, quickCharacter, READY_MADE, readyMade } from './quick'
 import { signed } from './stats'
 import { addCharacter, href, newId } from './store'
 import { tint } from './tint'
+import { useRoll } from './useRoll'
 
 const firstName = (c: Character) => c.name.split(' ')[0]
 const kindOf = (c: Character) =>
@@ -29,6 +30,7 @@ export default function QuickStart({ examples }: { examples: ExampleGroup[] }) {
   const [pins, setPins] = useState<Pins>({})
   const roll = (p: Pins) => quickCharacter(newId(), examples, p)
   const [c, setC] = useState<Character>(() => roll({}))
+  const again = useRoll(() => setC(roll(pins)))
   const pin = (key: keyof Pins, value: string) => {
     const next = { ...pins, [key]: value || null }
     setPins(next)
@@ -71,7 +73,7 @@ export default function QuickStart({ examples }: { examples: ExampleGroup[] }) {
             />
           </div>
           <Button native variant="quiet">
-            <button type="button" className="btn ghost" onClick={() => setC(roll(pins))}>
+            <button type="button" className="btn ghost" onClick={again}>
               Roll again
             </button>
           </Button>

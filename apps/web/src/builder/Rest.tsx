@@ -41,6 +41,7 @@ import {
 } from './rests'
 import { luckbringers, newSession, OWN_SESSIONS } from './sessions'
 import { newId } from './store'
+import { throwsDice, useRoll } from './useRoll'
 import { Window } from './Window'
 
 const UNTIL = { rest: 'your next rest', long: 'your next long rest', session: 'next session' }
@@ -119,7 +120,7 @@ export function RestDialog({
   /** Luckbringer (SRD p.36): a Hope as a session starts, one per Halfling in the party. */
   const luck = luckbringers(c, d, party?.allies ?? [])
   const [started, setStarted] = useState<string | null>(null)
-  const startSession = () => {
+  const beginSession = () => {
     const sessions = c.play.sessions ?? {}
     const patch = {
       ...newSession(c, d, party?.allies ?? []),
@@ -138,6 +139,9 @@ export function RestDialog({
       ].join(' ')
     )
   }
+  const rollSession = useRoll(beginSession)
+  const startSession = () =>
+    throwsDice(die => newSession(c, d, party?.allies ?? [], die)) ? rollSession() : beginSession()
 
   const pick = (r: Rest) => {
     setRest(r)
@@ -158,17 +162,26 @@ export function RestDialog({
           : { move, fresh: project({ id: newId(), name: '' }) }
     ])
   const missing = choices.map(x => unready(x, projects))
+  const resting = (die: () => number, asked = rest, moves = choices) =>
+    takeRest(
+      c.play,
+      restSheet(c, d, asked),
+      asked,
+      moves.map(x => (x.fresh ? { ...x, fresh: project(x.fresh) } : x)),
+      die
+    )
+  /** The rest as it was pressed, whatever is touched while its dice are in the air. */
+  const settle = (asked: Rest, moves: Choice[]) => {
+    const r = resting(() => roll('1d4').total, asked, moves)
+    setRest(asked)
+    mark(r.patch, `${asked === 'long' ? 'Long' : 'Short'} rest taken`)
+    setDone(r.lines)
+  }
+  const rollRest = useRoll(settle)
   const take = () => {
     if (missing.some(Boolean)) return
-    const r = takeRest(
-      c.play,
-      restSheet(c, d, rest),
-      rest,
-      choices.map(x => (x.fresh ? { ...x, fresh: project(x.fresh) } : x)),
-      () => roll('1d4').total
-    )
-    mark(r.patch, `${rest === 'long' ? 'Long' : 'Short'} rest taken`)
-    setDone(r.lines)
+    if (throwsDice(die => resting(die))) rollRest(rest, choices)
+    else settle(rest, choices)
   }
 
   return (

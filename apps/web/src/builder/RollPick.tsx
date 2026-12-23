@@ -6,6 +6,7 @@ import type { RollAsk } from './rollAsk'
 import { traitAsk } from './rollAsks'
 import { type Choice, type ChoiceGroup, rollPicks } from './rollPicks'
 import { signed } from './stats'
+import { useRoll } from './useRoll'
 
 /** One line: what it is, what goes into it, and its number. */
 function Row({
@@ -24,6 +25,14 @@ function Row({
       {value && <b className="num">{value}</b>}
     </button>
   )
+}
+
+/** A line that throws its dice at once. */
+function Toss({ pick, take }: { pick: Choice; take: (choice: Choice) => void }) {
+  const press = useRoll(() => {
+    if (!pick.off) take(pick)
+  })
+  return <Row {...pick} onClick={press} />
 }
 
 export function RollPick({
@@ -47,9 +56,13 @@ export function RollPick({
   const list = ({ name, picks }: ChoiceGroup) => (
     <section key={name} className="roll-group" aria-label={name}>
       <h3>{name}</h3>
-      {picks.map(p => (
-        <Row key={p.name} {...p} onClick={() => take(p)} />
-      ))}
+      {picks.map(p =>
+        'toss' in p ? (
+          <Toss key={p.name} pick={p} take={take} />
+        ) : (
+          <Row key={p.name} {...p} onClick={() => take(p)} />
+        )
+      )}
     </section>
   )
   return (

@@ -90,6 +90,7 @@ test('a Slayer spends a die on damage', async ({ page }) => {
   await expect(tray(page).locator('dd', { hasText: 'd6' })).toHaveCount(1)
   await die.click()
   await tray(page).getByRole('button', { name: 'Roll', exact: true }).click()
+  await expect(tray(page).getByRole('button', { name: /^It hits/ })).toBeVisible()
   await tray(page).getByRole('button', { name: 'Slayer Die d6' }).click()
   await tray(page).getByRole('button', { name: 'It hits: roll damage + d6' }).click()
   await expect(page.getByRole('group', { name: 'Slayer Dice: 0 of 1' })).toBeVisible()

@@ -17,6 +17,7 @@ import { working } from './marks'
 import { Note } from './Note'
 import type { PlayFn } from './Sheet'
 import { Facet, Opts } from './trayParts'
+import { throwsDice, useRoll } from './useRoll'
 
 const SEVERITY = [
   { name: 'Minor', hp: 1 },
@@ -175,9 +176,17 @@ export function DamageAsk({
     return () => cancelAnimationFrame(frame)
   }, [band])
   const hit = bandsOf(c)[band]
-  if (!hit) return null
-  const options = optionsFor(c, d, hit.hp)
+  const options = hit ? optionsFor(c, d, hit.hp) : []
   const on = options.filter(o => picked.includes(o.key))
+  const take = (slot: boolean, asked = band) => {
+    // Another band picked while the die was in the air is another question.
+    if (!hit || asked !== band) return
+    const done = settleHit(c, d, hit.hp, slot, on, () => roll('1d6').total)
+    play(done.patch, done.lines.join(' · ') || undefined)
+    close()
+  }
+  const rollHit = useRoll(take)
+  if (!hit) return null
   const bare = settleHit(c, d, hit.hp, false, on)
   const armored = settleHit(c, d, hit.hp, true, on)
   // An Armor Slot is offered while one is left and it would do something.
@@ -185,11 +194,8 @@ export function DamageAsk({
   const only = slotKind(d)
   const notes = notesFor(c, d)
   const also = [...notes.before, ...notes.after]
-  const commit = (slot: boolean) => {
-    const done = settleHit(c, d, hit.hp, slot, on, () => roll('1d6').total)
-    play(done.patch, done.lines.join(' · ') || undefined)
-    close()
-  }
+  const commit = (slot: boolean) =>
+    throwsDice(die => settleHit(c, d, hit.hp, slot, on, die)) ? rollHit(slot, band) : take(slot)
   const pick = (o: HitOption) =>
     setPicked(
       picked.includes(o.key)
@@ -238,7 +244,7 @@ export function DamageAsk({
             {slot && only ? ` (${only} damage only)` : ''}
           </button>
         ))}
-        <button type="button" className="lnk" onClick={close}>
+        <button type="button" className="lnk" data-calls-off onClick={close}>
           Cancel
         </button>
         {chips(

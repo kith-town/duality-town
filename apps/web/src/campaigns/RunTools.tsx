@@ -2,6 +2,7 @@
 import { Button } from 'kithtown/ui/react/button'
 import { useState } from 'react'
 import type { Advantage } from '../builder/rolls'
+import { useRoll } from '../builder/useRoll'
 import type { Campaign } from './campaign'
 import { ADVERSARIES, type Adversary, findAdversary } from './data'
 import { d20Dice, rollD20 } from './Fighter'
@@ -25,6 +26,10 @@ export function RunTools({
 }) {
   const [last, setLast] = useState<{ kept: number; dice: number[] } | null>(null)
   const [pick, setPick] = useState('')
+  const press = useRoll(() => {
+    setLast(rollD20(0, how))
+    setHow(null)
+  })
   const joining = findAdversary(pick, c.homebrew)
   return (
     <div className="run-tools">
@@ -34,10 +39,7 @@ export function RunTools({
             type="button"
             className="mini"
             title={`For a reaction roll or any other roll: ${d20Dice(how)}`}
-            onClick={() => {
-              setLast(rollD20(0, how))
-              setHow(null)
-            }}
+            onClick={press}
           >
             Roll a d20
           </button>

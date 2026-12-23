@@ -59,6 +59,7 @@ import { addFlat, signed } from './stats'
 import { ExperiencePicks, RollWith, TraitPick } from './TrayChoices'
 import { useResultFocus } from './trayFocus'
 import { Facet, NumberLine, Opts } from './trayParts'
+import { useRoll } from './useRoll'
 import { useRollMark } from './useRollMark'
 
 export function RollSteps({
@@ -275,6 +276,10 @@ export function RollSteps({
     })
   }
 
+  // One hook for both, so only one of them is in the air at a time.
+  const press = useRoll((what: 'roll' | 'damage') => (what === 'roll' ? doRoll() : doDamage()))
+  const pressDamage = () => press('damage')
+
   /** What else goes into the damage, said before it is rolled. */
   const moreDamage = (unstoppable > 0 || !!ask.damage?.extra) && (
     <ul className="dice-parts">
@@ -475,7 +480,7 @@ export function RollSteps({
                 type="button"
                 className="btn"
                 title={inFull(damageDice, damageType ?? '') + extraText(damageExtras)}
-                onClick={doDamage}
+                onClick={pressDamage}
               >
                 It hits: roll damage{extraText(damageExtras)}
               </button>
@@ -546,7 +551,7 @@ export function RollSteps({
           {moreDamage}
           <div className="dice-actions">
             <Button native variant="quiet">
-              <button type="button" className="btn ghost" onClick={doDamage}>
+              <button type="button" className="btn ghost" onClick={pressDamage}>
                 Roll only the damage
               </button>
             </Button>
@@ -574,7 +579,7 @@ export function RollSteps({
             className="btn"
             ref={go}
             disabled={cost > c.play.hope || broke}
-            onClick={doRoll}
+            onClick={() => press('roll')}
           >
             Roll
           </button>
