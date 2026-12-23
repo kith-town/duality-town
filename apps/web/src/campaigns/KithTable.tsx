@@ -35,8 +35,11 @@ function define(): Promise<unknown> {
 /** How long after a table opens its Kith.town side is read again, once it may be set up. */
 const SETUP_SETTLES_MS = 5_000
 
-/** How often a section with nothing to show yet is read again, on a page being looked at. */
+/** How often a section is read again on a page being looked at: a session added since shows. */
 const ASKED_AGAIN_MS = 60_000
+
+/** Such a read, for which the site takes no Discord channel from another campaign (`src/server/kith.ts`). */
+const ASKED_AGAIN = '?again'
 
 /**
  * The table's Kith.town side: the Kith table; `off`, its GM took it off Kith.town
@@ -95,6 +98,7 @@ function useKith(id: string, campaignId?: string) {
     lastRead.get(readerOf(id))
   )
   const saves = useRef(0)
+  const asks = useRef(0)
   const setSide = useCallback(
     (read: Side) => {
       saves.current++
@@ -119,17 +123,26 @@ function useKith(id: string, campaignId?: string) {
       live = false
     }
   }, [id, setSide])
-  // Kith.town away, or this campaign not there yet, is read again now and then, and
-  // as the reader comes back to the page.
-  const missing = side !== undefined && 'why' in side
+  // A schedule changes on Kith.town while this page stays open, and Kith.town may be away
+  // or this campaign not there yet: read again now and then, and as the reader comes back.
+  const shown = side !== undefined && 'table' in side && side.table !== null
+  // Hidden too: its GM may show it again.
+  const kept = shown || (side !== undefined && ('why' in side || 'hidden' in side))
   useEffect(() => {
-    if (!missing) return
+    if (!kept) return
     let live = true
     const again = () => {
       if (document.visibilityState !== 'visible') return
       const before = saves.current
-      kithSide(id, '').then(
-        read => live && saves.current === before && setSide(read),
+      const ask = ++asks.current
+      kithSide(id, ASKED_AGAIN).then(
+        read => {
+          // Only the newest ask, and nothing saved since, is the schedule as it stands.
+          if (!live || saves.current !== before || asks.current !== ask) return
+          // Away for a moment takes nothing off the page: what was read stands.
+          if (shown && read.why === 'away') return
+          setSide(read)
+        },
         () => undefined
       )
     }
@@ -140,7 +153,7 @@ function useKith(id: string, campaignId?: string) {
       clearInterval(timer)
       document.removeEventListener('visibilitychange', again)
     }
-  }, [missing, id, setSide])
+  }, [kept, shown, id, setSide])
   return [side, setSide] as const
 }
 
