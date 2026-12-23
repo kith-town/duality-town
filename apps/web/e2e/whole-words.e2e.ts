@@ -65,7 +65,7 @@ const pastTheirColumn = (page: Page) =>
       const edge = cell.getBoundingClientRect().right
       const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT)
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-        if (!node.textContent?.trim() || node.parentElement?.closest('.pick')) continue
+        if (!node.textContent?.trim()) continue
         range.selectNodeContents(node)
         const ends = [...range.getClientRects()].map(box => box.right)
         if (Math.max(0, ...ends) > edge + 1) past.push(node.textContent)

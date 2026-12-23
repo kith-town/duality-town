@@ -102,7 +102,6 @@ main :has(.halves) {
   .sheet-lead,
   .quickbar,
   .scard-top,
-  .compare-tray,
   .dice {
     color-scheme: dark;
     --ink: var(--on-dark);

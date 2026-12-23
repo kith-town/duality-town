@@ -48,8 +48,7 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   in `src/og/previews.ts`; the dev server draws them on request), never in the Worker. Every reference entry also has its full card
   (`components/SrdCard.astro`; domain cards keep `DomainCard`) on an iframe page at
   `/embed/<collection>/<slug>/` with an oEmbed file beside it; `/embed/*` is the only path another
-  site may frame (`public/_headers`), and `public/embed.js` fits the iframe's height. Every list's
-  compare dialog fetches those pages to show the picks' cards side by side (Table is the other mode).
+  site may frame (`public/_headers`), and `public/embed.js` fits the iframe's height.
 - **Builder** (`apps/web/src/builder`, served at `/build/`): one React island (`client:only`) with
   views on real addresses ([ADR-005](adr/005-app-addresses.md), `lib/router.ts`): the roster
   (`/build/`), the builder (`/build/c/<id>/build/<step>/`), level up (`/build/c/<id>/level/`) and
@@ -220,7 +219,7 @@ that draws its own halves: the Builder's and Campaigns' React pages do, through 
 (the stop sign, Undo, Roll, a toast) goes through `lib/Afloat.tsx` into a strip of no height just before
 the footer, which sticks to the window's foot and comes to rest above the footer
 (`styles/afloat.css`). The reference's own pages add `styles/reference.css`; what an
-entry is, in a line and in numbers, is `lib/entry.ts`, for its page, its cards and the comparison.
+entry is, in a line and in numbers, is `lib/entry.ts`, for its page and its cards.
 
 Tokens and type are style E "Hero's Sheet" from the design spec (project files
 `design/design-spec.md`), in `apps/web/src/styles/global.css`: the split-d12 mark as `public/logo.svg` (header, footer, link previews), the app icon (the same
