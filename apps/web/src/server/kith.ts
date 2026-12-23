@@ -29,9 +29,9 @@
  * would), so rolls there give the campaign Fear without a second step. Never
  * one the GM let go, nor one bound to another campaign by hand.
  *
- *   - `PUT /api/tables/<id>/kith/character/` `{ characterId }` → a seated player's
- *     character at this table goes on their Kith roster seat: its name, and its
- *     sheet's address unless they made it private. Kith refusing (not a player
+ *   - `PUT /api/tables/<id>/kith/character/` → a seated player's character at this
+ *     table goes on their Kith roster seat, or comes off it (`./kithCharacter.ts`),
+ *     should the room's own word of it have missed. Kith refusing (not a player
  *     there) or away answers `{ synced: false }`; the table plays on.
  */
 
@@ -51,8 +51,7 @@ import {
   linkKithTable,
   readKithTable,
   safetyChangeOf,
-  siteGateway,
-  syncKithSeat
+  siteGateway
 } from 'kithtown/kith/worker'
 import { type Identity, json } from './auth/index'
 import type { Sql } from './db'
@@ -60,6 +59,7 @@ import { notAway, tellKithGone } from './kithAway'
 import { tellNames } from './kithName'
 import { invitedHere, seatOnKith } from './kithSeats'
 import { inviteSeenTo, kithKnows } from './kithTable'
+import type { TableRoomStub } from './tables'
 
 /** What linking, or answering, refuses with. */
 export const KITH_REFUSALS = {
@@ -76,7 +76,6 @@ export const KITH_REFUSALS = {
     'A campaign can’t be taken off Kith.town, which keeps every campaign. Its GM can hide its Kith.town section instead'
 } as const
 
-const CHARACTER_ID = /^[A-Za-z0-9_-]{1,64}$/
 /** The longest suggestion, with every character escaped. */
 const SAFETY_BODY = 16 * 1024
 const SESSION_ID = /^[A-Za-z0-9_-]{1,100}$/
@@ -380,7 +379,8 @@ export async function handleKith(
   row: KithRow,
   sub: string | undefined,
   rights: { isGm: boolean; seated: boolean },
-  kith: KithBinding | undefined
+  kith: KithBinding | undefined,
+  room: Pick<TableRoomStub, 'tellKith'>
 ): Promise<Response | null> {
   const method = request.method
   if (!rights.isGm && !rights.seated) return json({ errorMessage: 'No such campaign' }, 404)
@@ -539,25 +539,8 @@ export async function handleKith(
 
   if (sub === 'character' && method === 'PUT') {
     if (!rights.seated) return json({ errorMessage: 'Only a seated player can do that' }, 403)
-    const characterId = (await body(request))?.characterId
-    if (typeof characterId !== 'string' || !CHARACTER_ID.test(characterId))
-      return json({ errorMessage: 'No such character' }, 400)
     if (row.kith_campaign_id === null) return json({ errorMessage: KITH_REFUSALS.notLinked }, 404)
-    const saved = await sql.first<{ body: string }>(
-      'select body from characters where account_id = ? and id = ? and deleted_at is null',
-      me.accountId,
-      characterId
-    )
-    if (!saved) return json({ errorMessage: 'No such character' }, 404)
-    const character = JSON.parse(saved.body) as { name?: unknown; private?: unknown }
-    const name = typeof character.name === 'string' ? character.name.trim() : ''
-    const sheetUrl =
-      character.private === true
-        ? null
-        : new URL(`/build/c/${characterId}/`, new URL(request.url).origin).href
-    return json({
-      synced: await syncKithSeat(kith, me.discordId, row.kith_campaign_id, { name, sheetUrl })
-    })
+    return json({ synced: (await room.tellKith(me.accountId)) === true })
   }
 
   return null

@@ -176,21 +176,13 @@ export async function handleTables(
         id,
         me.accountId
       )) !== null
+    const here = { isGm, seated }
     // A room set up in the shared database alone opens first, so it knows who presses.
     if (stop)
-      return handleStop(
-        request,
-        sql,
-        me,
-        row,
-        rooms(id),
-        { isGm, seated },
-        kith,
-        bot,
-        waitUntil,
-        () => wake(sql, id, rooms)
+      return handleStop(request, sql, me, row, rooms(id), here, kith, bot, waitUntil, () =>
+        wake(sql, id, rooms)
       )
-    const answer = await handleKith(request, sql, me, row, accountId, { isGm, seated }, kith)
+    const answer = await handleKith(request, sql, me, row, accountId, here, kith, rooms(id))
     // Never on Kith.town, which may only have been away when it was asked: asked again as its GM
     // looks, unless its first name may still be on its way (`tellNames`).
     const naming = now - (row.name_taken_at ?? 0) < NAMING_MS

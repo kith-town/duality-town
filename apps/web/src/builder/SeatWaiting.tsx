@@ -5,7 +5,7 @@
 import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useSyncExternalStore } from 'react'
 import { sessionState, subscribeSession } from '../lib/auth/session'
-import { forTable, SeatSync, stamp, useKithSeat } from '../table/seat'
+import { forTable, stamp } from '../table/seat'
 import { sendTo, useTablesLive } from '../table/socket'
 import { hasLeft, useTables } from '../table/tables'
 import type { Character } from './character'
@@ -65,10 +65,4 @@ export function SeatWaiting({ c }: { c: Character }) {
       </p>
     )
   })
-}
-
-/** A character seated from its own sheet: from here on the sheet and the campaign keep in step. */
-export function NewlySeated({ table, character }: { table: string; character: Character }) {
-  useKithSeat(table, character)
-  return <SeatSync table={table} />
 }

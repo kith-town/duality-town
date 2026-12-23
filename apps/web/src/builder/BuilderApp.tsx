@@ -29,7 +29,7 @@ import LevelUp from './LevelUp'
 import { cap } from './marks'
 import PrintCards from './PrintCards'
 import QuickStart from './QuickStart'
-import { NewlySeated, SeatWaiting, useCampaignLeft, useCarried } from './SeatWaiting'
+import { SeatWaiting, useCampaignLeft, useCarried } from './SeatWaiting'
 import Shared from './Shared'
 import Sheet from './Sheet'
 import {
@@ -176,7 +176,7 @@ function OwnSheet({ c, page }: { c: Character; page: SheetPage }) {
           )
         }
       />
-      {at && !carried && <NewlySeated table={at.id} character={c} />}
+      {at && !carried && <SeatSync table={at.id} />}
       {at && <SuggestedNote waiting={at.table.suggestions.length} at="suggested" />}
     </>
   )

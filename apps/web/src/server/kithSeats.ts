@@ -24,6 +24,10 @@ const INVITE_COUNTS_MS = 24 * 60 * 60 * 1000
 /** How long Kith's answer to a seat is kept before a page opening asks again. */
 const ASKED_AGAIN_MS = 60 * 60 * 1000
 
+/** Account `a` as Kith names them, in SQL: their Discord id, or without one their Kith account. */
+export const PERSON = `coalesce(a.discord_id, case when a.central_id like 'kith:%'
+  then 'account:' || substr(a.central_id, 6) end)`
+
 type Seat = { tableId: string; accountId: string }
 
 /** Whether Kith heard and answered, though it was a no: asking again changes nothing. */
@@ -230,8 +234,7 @@ export async function tellLeft(
     }>(
       // Named as Kith names them: their Discord id, or without one their Kith account.
       `select l.kith_campaign_id, l.removed, l.left_at,
-         coalesce(a.discord_id, case when a.central_id like 'kith:%'
-           then 'account:' || substr(a.central_id, 6) end) as person
+         ${PERSON} as person
        from seat_leaves l join accounts a on a.account_id = l.account_id
        where l.table_id = ? and l.account_id = ?`,
       tableId,

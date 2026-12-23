@@ -91,21 +91,20 @@ export function usePlayerSeat(id: string | null): PlayerSeat {
 }
 
 /**
- * On a Kith-linked table, the assigned character goes on the player's Kith
- * roster seat (`/api/tables/<id>/kith/character/`): best effort, unseen.
+ * Opening a Kith-linked table's page has its room say the player's character on
+ * their Kith roster seat again (`/api/tables/<id>/kith/character/`), should its own
+ * word of a change have missed: best effort, unseen.
  */
-export function useKithSeat(id: string, assigned: Character | null | undefined): void {
+export function useKithSeat(id: string, live: boolean): void {
   const kithCampaign = useTables().tables.find(t => t.id === id)?.kithCampaignId
   useEffect(() => {
-    if (kithCampaign === undefined || !assigned?.id) return
+    if (kithCampaign === undefined || !live) return
     void fetch(`/api/tables/${id}/kith/character/`, {
       method: 'PUT',
       credentials: 'same-origin',
-      cache: 'no-store',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ characterId: assigned.id })
+      cache: 'no-store'
     }).catch(() => undefined)
-  }, [id, kithCampaign, assigned?.id, assigned?.name])
+  }, [id, kithCampaign, live])
 }
 
 /**

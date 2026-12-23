@@ -38,38 +38,12 @@ import {
   type TableRoll,
   type TableSnapshot
 } from '../../table/protocol'
+import { type Played, playedOf } from '../kithCharacter'
 import type { StopHeard, StopRaised, StopTurn } from './pause'
+import { MIGRATIONS } from './schema'
 
 /** The Durable Object's SQLite (the kit's `storageSql`), or `bun:sqlite` in a test. */
 export type { RoomSql }
-
-/** Each entry runs once, in order; the room's schema version is how many have run. */
-const MIGRATIONS = [
-  `create table if not exists meta (key text primary key, value text not null);
-   create table if not exists seats (
-     account_id text primary key,
-     name text not null,
-     character text,
-     joined_at integer not null
-   );`,
-  `create table if not exists suggestions (
-     id text primary key,
-     account_id text not null,
-     body text not null,
-     at integer not null
-   );`,
-  `create table if not exists rolls (
-     id text primary key,
-     body text not null,
-     at integer not null
-   );
-   create table if not exists answers (
-     id text primary key,
-     account_id text not null,
-     applied integer not null,
-     at integer not null
-   );`
-]
 
 /** The most suggestions one player may have waiting. */
 export const MAX_SUGGESTIONS = 20
@@ -84,6 +58,7 @@ export type TableRoomApi = {
   assign(accountId: string, character: unknown): void
   addFear(change: number): void
   characterOf(accountId: string): string | null
+  tellKith(accountId: string): Promise<boolean>
   ensure(init: Parameters<TableLogic['open']>[0], players: Person[]): void
   stop(player: Person): StopRaised
   stopTaken(id: string, kithId: string): void
@@ -211,13 +186,13 @@ export class TableLogic {
    * someone outside the campaign (`src/server/appPage.ts`), who is sent to its own sheet.
    */
   characterOf(accountId: string): string | null {
-    const row = this.sql.exec<{ character: string | null }>(
-      'select character from seats where account_id = ?',
-      accountId
-    )[0]
-    if (!row?.character) return null
-    const id = (JSON.parse(row.character) as { id?: unknown }).id
-    return typeof id === 'string' ? id : null
+    return this.playedBy(accountId)?.id ?? null
+  }
+
+  /** The character a seated player plays, as Kith.town is told of it (`../kithCharacter.ts`). */
+  playedBy(accountId: string): Played | null {
+    const character = this.characterAt(accountId)
+    return character === null ? null : playedOf(character)
   }
 
   /**
@@ -390,14 +365,21 @@ export class TableLogic {
     return at !== undefined && now - at < SESSION_AGAIN_MS
   }
 
+  /** The seat's character as it is kept. */
+  private characterAt(accountId: string): string | null {
+    return (
+      this.sql.exec<{ character: string | null }>(
+        'select character from seats where account_id = ?',
+        accountId
+      )[0]?.character ?? null
+    )
+  }
+
   /** Whether the seat's character is the same one as `character`, saved later. */
   private holdsNewer(accountId: string, character: unknown): boolean {
-    const row = this.sql.exec<{ character: string | null }>(
-      'select character from seats where account_id = ?',
-      accountId
-    )[0]
-    if (!row?.character) return false
-    const held = JSON.parse(row.character) as { id?: unknown; updatedAt?: unknown }
+    const seated = this.characterAt(accountId)
+    if (seated === null) return false
+    const held = JSON.parse(seated) as { id?: unknown; updatedAt?: unknown }
     const sent = character as { id?: unknown; updatedAt?: unknown }
     return (
       held.id === sent.id &&
