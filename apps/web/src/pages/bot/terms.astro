@@ -5,14 +5,22 @@
  */
 import LegalDoc from '../../components/LegalDoc.astro'
 import { CONTACT } from '../../lib/botLegal'
+
+const contents = [
+  { id: 'the-service', heading: 'The service' },
+  { id: 'acceptable-use', heading: 'Acceptable use' },
+  { id: 'intellectual-property', heading: 'Intellectual property' },
+  { id: 'liability', heading: 'Liability' },
+  { id: 'contact', heading: 'Contact' }
+]
 ---
-<LegalDoc title="Terms of Service" description="Terms of Service for the Duality.town Discord bot, an unofficial, free reference and dice tool. Daggerheart™ Compatible.">
+<LegalDoc title="Terms of Service" contents={contents} description="Terms of Service for the Duality.town Discord bot, an unofficial, free reference and dice tool. Daggerheart™ Compatible.">
     <p>
       By adding or using the Duality.town bot (“the Bot”) on a Discord server, or in your own apps,
       you agree to these terms.
     </p>
 
-    <h2>The service</h2>
+    <h2 id="the-service">The service</h2>
     <p>
       The Bot rolls dice and looks up the Daggerheart™ Compatible System Reference Document through
       Discord slash commands (<code>/duality</code>) and the “Look up in the SRD” message menu. With a
@@ -22,13 +30,13 @@ import { CONTACT } from '../../lib/botLegal'
       any time.
     </p>
 
-    <h2>Acceptable use</h2>
+    <h2 id="acceptable-use">Acceptable use</h2>
     <p>
       Don’t use the Bot to break Discord’s Terms of Service or Community Guidelines, to abuse or
       overload the service, or for anything unlawful. Bind a channel only where you’re allowed to post.
     </p>
 
-    <h2>Intellectual property</h2>
+    <h2 id="intellectual-property">Intellectual property</h2>
     <p>
       Daggerheart is © Critical Role, LLC. The rules text the Bot shows comes from the Daggerheart
       System Reference Document 2.0, used under the terms of the Darrington Press Community Gaming
@@ -37,13 +45,13 @@ import { CONTACT } from '../../lib/botLegal'
       Darrington Press or Critical Role. Its reference data is the same as <a href="/">Duality.town</a>’s.
     </p>
 
-    <h2>Liability</h2>
+    <h2 id="liability">Liability</h2>
     <p>
       To the fullest extent the law allows, the people who run the Bot are not liable for any damages
       arising from its use or from its being unavailable.
     </p>
 
-    <h2>Contact</h2>
+    <h2 id="contact">Contact</h2>
     <p>Questions about these terms: <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.</p>
 
     <p class="legal-see">See also the <a href="/bot/privacy/">Privacy Policy</a>.</p>

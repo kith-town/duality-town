@@ -18,6 +18,16 @@ const v = `/api/v1/${EDITION.version}`
       newest SRD version served.
     </p>
   </Side>
+  <section slot="more" class="small-print">
+    <h2>License</h2>
+    <p>
+      The content is Public Game Content under the {LICENSE.name}, offered under that license and no
+      other terms. Every file carries a <code>license</code> object with the attribution: keep it with
+      anything you build from the data.
+    </p>
+    <p>{LICENSE.attribution}</p>
+    <p>{LICENSE.modifications}</p>
+  </section>
 
   <h2>Addresses</h2>
   <ul>
@@ -54,14 +64,6 @@ const v = `/api/v1/${EDITION.version}`
     The older unversioned files at <code>/api/&lt;collection&gt;.json</code> (a bare array) still
     work but carry no version; use v1.
   </p>
-  <h2>License</h2>
-  <p>
-    The content is Public Game Content under the {LICENSE.name}, offered under that license and no
-    other terms. Every file carries a <code>license</code> object with the attribution: keep it with
-    anything you build from the data.
-  </p>
-  <p>{LICENSE.attribution}</p>
-  <p>{LICENSE.modifications}</p>
 </Base>
 
 <style>

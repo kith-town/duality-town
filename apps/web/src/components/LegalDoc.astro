@@ -2,14 +2,15 @@
 /** A legal page (the site's privacy, the bot's terms and privacy): its sections beside a plain column of prose. */
 import Base from '../layouts/Base.astro'
 import { LAST_UPDATED } from '../lib/botLegal'
+import Contents from './Contents.astro'
 import Side from './Side.astro'
 
 interface Props {
   title: string
   /** The heading, where it says more than the tab: "Privacy at Duality.town". */
   heading?: string
-  /** The sections to list beside the text; none, no list. */
-  contents?: readonly { id: string; heading: string }[]
+  /** The sections to list beside the text. */
+  contents: readonly { id: string; heading: string }[]
   description: string
   /** The whole site's page, not the Discord bot's. */
   site?: boolean
@@ -19,7 +20,7 @@ interface Props {
 const {
   title,
   heading = title,
-  contents = [],
+  contents,
   description,
   site = false,
   updated = LAST_UPDATED
@@ -30,12 +31,7 @@ const {
     <Side back={site ? undefined : { href: '/bot/', label: 'Discord bot' }} title={heading}>
       <p slot="about">Last updated {updated}</p>
     </Side>
-    {contents.length > 0 && (
-      <details class="toc-box" open>
-        <summary>On this page</summary>
-        <ul>{contents.map((c) => <li><a href={`#${c.id}`}>{c.heading}</a></li>)}</ul>
-      </details>
-    )}
+    <Contents entries={contents.map((c) => ({ href: `#${c.id}`, name: c.heading }))} />
   </Fragment>
   <article class="legal rules-body">
     <slot />

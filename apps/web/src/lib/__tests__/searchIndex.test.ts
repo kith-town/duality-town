@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { GET } from '../../pages/search.json'
-import { anchor } from '../md'
+import { sections } from '../md'
 import { prepareSearchRows, rankSearchRows, type SearchRow } from '../search'
 import { all, ref } from '../srd'
 
@@ -13,9 +13,7 @@ describe('the ⌘K index', () => {
     const places = new Set(
       all('rules').flatMap(r => [
         ref('rules', r.slug),
-        ...[...r.body.matchAll(/^### (.+)$/gm)].map(
-          m => `${ref('rules', r.slug)}#${anchor(m[1] ?? '')}`
-        )
+        ...sections(r.body).map(({ id }) => `${ref('rules', r.slug)}#${id}`)
       ])
     )
     const lost = rows.filter(([, , url]) => url.startsWith(ref('rules')) && !places.has(url))

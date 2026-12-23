@@ -1,7 +1,7 @@
 /**
- * Rules pages: a link beside every section heading, and the contents, which
- * mark the section being read. Enhancement only: without it the headings keep
- * their ids and the contents still link to them.
+ * Long pages: a link beside every section heading of a rules or legal page, and the
+ * contents (Contents.astro), which mark the section being read. Enhancement only:
+ * without it the headings keep their ids and the contents still link to them.
  */
 
 /** Give each heading with an id a "#" link; pressing it copies the section's address too. */
@@ -32,6 +32,18 @@ function addPermalinks(root: HTMLElement, status: HTMLElement) {
   }
 }
 
+/** What a long list's name and its fading foot cover of it (halves.css). */
+const EDGE = 40
+
+/** A long list scrolls in its half: bring an entry of it into sight, without moving the page. */
+function keepInSight(toc: HTMLElement, entry: Element) {
+  if (toc.scrollHeight <= toc.clientHeight) return
+  const at = entry.getBoundingClientRect()
+  const box = toc.getBoundingClientRect()
+  if (at.top < box.top + EDGE || at.bottom > box.bottom - EDGE)
+    toc.scrollTop += at.top - box.top - box.height / 2
+}
+
 /** Mark the contents entry of the section at the top of the window. */
 function trackContents(toc: HTMLElement) {
   const links = new Map<string, HTMLAnchorElement>()
@@ -57,14 +69,7 @@ function trackContents(toc: HTMLElement) {
     current?.removeAttribute('aria-current')
     next?.setAttribute('aria-current', 'location')
     current = next
-    // A long list scrolls in its half: keep the marked entry in sight, without moving the page.
-    if (next && toc.scrollHeight > toc.clientHeight) {
-      const at = next.getBoundingClientRect()
-      const box = toc.getBoundingClientRect()
-      if (at.top < box.top || at.bottom > box.bottom) {
-        toc.scrollTop += at.top - box.top - box.height / 2
-      }
-    }
+    if (next) keepInSight(toc, next)
   }
   let queued = false
   window.addEventListener(
@@ -83,8 +88,25 @@ function trackContents(toc: HTMLElement) {
   update()
 }
 
+/**
+ * The half is as tall as the window, to give a long list room (halves.css). One whose contents need
+ * less says how much here, and so stays in sight down to the footer.
+ */
+function endWithContents(toc: HTMLElement) {
+  const half = toc.parentElement
+  const last = half?.lastElementChild
+  if (!half || !last) return
+  const sized = new ResizeObserver(() => {
+    const drawn = last.getBoundingClientRect().bottom - half.getBoundingClientRect().top
+    const foot = Number.parseFloat(getComputedStyle(half).paddingBottom)
+    const whole = drawn + foot + toc.scrollHeight - toc.clientHeight
+    half.style.setProperty('--whole', `${Math.ceil(whole)}px`)
+  })
+  for (const el of [half, ...toc.children]) sized.observe(el)
+}
+
 /** Wide, the contents stay open beside the text; narrow, they start folded above it. */
-export function foldContents(toc: HTMLDetailsElement) {
+export function startContents(toc: HTMLDetailsElement) {
   const wide = matchMedia('(min-width: 60.01rem)')
   const fit = () => {
     toc.open = wide.matches
@@ -94,20 +116,25 @@ export function foldContents(toc: HTMLDetailsElement) {
   toc.querySelector('summary')?.addEventListener('click', e => {
     if (wide.matches) e.preventDefault()
   })
+  endWithContents(toc)
 }
 
 export function startSections() {
   const body = document.querySelector<HTMLElement>('.rules-body')
-  if (!body) return
-  const status = document.createElement('p')
-  status.className = 'sr-only'
-  status.setAttribute('role', 'status')
-  // At the page's top, not after its end, where it would lengthen the page.
-  status.style.top = '0'
-  document.body.appendChild(status)
-  addPermalinks(body, status)
+  if (body) {
+    const status = document.createElement('p')
+    status.className = 'sr-only'
+    status.setAttribute('role', 'status')
+    // At the page's top, not after its end, where it would lengthen the page.
+    status.style.top = '0'
+    document.body.appendChild(status)
+    addPermalinks(body, status)
+  }
   const toc = document.querySelector<HTMLDetailsElement>('.toc-box')
   if (!toc) return
-  foldContents(toc)
+  startContents(toc)
+  // halves.css opens the list at the page you are on, where the browser can.
+  const here = toc.querySelector('[aria-current="page"]')
+  if (here && !CSS.supports('scroll-initial-target', 'nearest')) keepInSight(toc, here)
   trackContents(toc)
 }

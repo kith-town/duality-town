@@ -509,7 +509,7 @@ st-prose.md {
     .facet-chips {
       mask-image: linear-gradient(to left, transparent, #000 var(--more, 0px));
       /* Longhands: the build folds a timeline into the shorthand, which no browser reads. */
-      animation-name: more-to-the-right;
+      animation-name: more-ahead;
       animation-timing-function: linear;
       animation-timeline: scroll(self inline);
     }
@@ -518,7 +518,7 @@ st-prose.md {
     .table-wrap {
       mask-image: linear-gradient(to left, transparent, #000 var(--more, 0px));
       /* Longhands: the build folds a timeline into the shorthand, which no browser reads. */
-      animation-name: more-to-the-right;
+      animation-name: more-ahead;
       animation-timing-function: linear;
       animation-timeline: scroll(self inline);
     }
@@ -529,7 +529,7 @@ st-prose.md {
   inherits: false;
   initial-value: 0px;
 }
-@keyframes more-to-the-right {
+@keyframes more-ahead {
   0%,
   85% {
     --more: 2.25rem;

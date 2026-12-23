@@ -29,7 +29,7 @@ const article = `${html.slice(0, list)}</div>`
 </Base>
 
 <script>
-  import { foldContents } from '../../lib/sections'
+  import { startContents } from '../../lib/sections'
   const all = document.querySelector<HTMLDetailsElement>('.toc-box')
-  if (all) foldContents(all)
+  if (all) startContents(all)
 </script>

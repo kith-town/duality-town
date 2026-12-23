@@ -128,6 +128,14 @@
 
 /* ---- An entry's page ------------------------------------------------------------------------ */
 
+.near li a:has(small) {
+  color: var(--ink-soft);
+}
+.near small {
+  margin-left: 0.6em;
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+}
 /* The way to the whole list, after a few of it. */
 .near .near-all {
   color: var(--link);
@@ -135,8 +143,8 @@
 }
 @media (pointer: coarse) {
   .near li a {
-    display: grid;
-    align-content: center;
+    display: flex;
+    align-items: center;
     min-height: 40px;
   }
 }

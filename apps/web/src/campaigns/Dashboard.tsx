@@ -1,10 +1,10 @@
 /**
  * A campaign's page for its GM (`/campaigns/g/<id>/` and its tabs), in the frame its players have
  * too (`CampaignFrame.tsx`). On the dark half its name and pitch are written where they stand, and
- * Fear and the countdowns are the GM's to press. Overview is what a session needs: the encounters,
- * the party's rests and the players' rolls. Party has the PCs and the invite; Table this game's own
- * rules, NPCs and homebrew; Safety the lines and veils, codes of conduct and the X Card; Notes the
- * session log and notes; Kith.town the schedule, which it keeps, so no other tab repeats it.
+ * Fear, the rests that give it and the countdowns are the GM's to press. Overview is what a session
+ * needs: the encounters and the players' rolls. Party has the PCs and the invite; Table this game's
+ * own rules, NPCs and homebrew; Safety the lines and veils, codes of conduct and the X Card; Notes
+ * the session log and notes; Kith.town the schedule, which it keeps, so no other tab repeats it.
  */
 
 import { Button } from 'kithtown/ui/react/button'
@@ -109,6 +109,7 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
             />
           </PageName>
           <Fear value={c.fear} onChange={fear => patch({ fear })} />
+          <Rests c={c} pcs={pcs.length} />
           <Countdowns c={c} />
           <WhoIsIn members={pcs.map(p => member(p, c, players))}>
             <InviteLink c={c} joined={joined} />
@@ -135,14 +136,9 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
       acts={<StartSession c={c} />}
     >
       {tab === 'overview' && (
-        <div className="pane-body two">
-          <div className="parts">
-            <Encounters c={c} add={addEncounter} />
-            {joined && <Rests c={c} pcs={pcs.length} />}
-          </div>
-          <div className="parts">
-            {joined ? <GmRolls c={c} joined /> : <Rests c={c} pcs={pcs.length} />}
-          </div>
+        <div className={`pane-body${joined ? ' two' : ''}`}>
+          <Encounters c={c} add={addEncounter} />
+          {joined && <GmRolls c={c} joined />}
         </div>
       )}
 
@@ -269,7 +265,9 @@ function Encounters({ c, add }: { c: Campaign; add: () => void }) {
  * each, which rolls the dice and adds the Fear, up to 12.
  */
 function Rests({ c, pcs }: { c: Campaign; pcs: number }) {
-  const [last, setLast] = useState<string | null>(null)
+  /** What the last one rolled. It goes once the Fear it says there is has changed. */
+  const [last, setLast] = useState<{ said: string; fear: number } | null>(null)
+  if (last && last.fear !== c.fear) setLast(null)
   const gain = (kind: Downtime) => {
     const notation = downtimeFear(kind, pcs)
     const r = rollDamage(notation, false)
@@ -280,7 +278,8 @@ function Rests({ c, pcs }: { c: Campaign; pcs: number }) {
     const capped = c.fear + r.total > MAX_FEAR ? ` (capped at ${MAX_FEAR})` : ''
     const later =
       kind === 'short' ? '' : ' Advance any long-term countdowns as the story calls for.'
-    setLast(`${label}: ${notation} rolled ${r.total}. Fear is ${fear}${capped}.${later}`)
+    const said = `${label}: ${notation} rolled ${r.total}. Fear is ${fear}${capped}.${later}`
+    setLast({ said, fear })
   }
   return (
     <Part
@@ -289,7 +288,7 @@ function Rests({ c, pcs }: { c: Campaign; pcs: number }) {
         <Note
           as="h2"
           title="Rests"
-          text="When the party rests, or time jumps ahead, you gain Fear. Each button rolls it and adds it."
+          text="On a short or long rest, or across extended downtime, you gain Fear. Each button rolls it and adds it."
           page={52}
           href="/rules/downtime/"
         >
@@ -302,13 +301,13 @@ function Rests({ c, pcs }: { c: Campaign; pcs: number }) {
         {DOWNTIME.map(d => (
           <Button native size="sm" key={d.key}>
             <button type="button" className="mini" onClick={() => gain(d.key)}>
-              {d.label} <small>{downtimeFear(d.key, pcs)}</small>
+              {d.name} <small>{downtimeFear(d.key, pcs)}</small>
             </button>
           </Button>
         ))}
       </div>
       <p className="says" role="status">
-        {last}
+        {last?.said}
       </p>
     </Part>
   )

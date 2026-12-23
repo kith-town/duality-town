@@ -225,6 +225,18 @@ main :has(.halves) {
   color: var(--ink-muted);
   font: 500 0.82rem / 1.4 var(--font-body);
 }
+/* Under what terms: on the dark half, last. */
+.small-print {
+  display: grid;
+  gap: 0.5rem;
+}
+.small-print h2 {
+  font-size: 1.16rem;
+}
+.small-print p {
+  color: var(--ink-muted);
+  font-size: 0.84rem;
+}
 .lnk {
   appearance: none;
   padding: 0.15rem 0;
@@ -611,27 +623,59 @@ a.go {
 
 /* ---- Contents ------------------------------------------------------------------------------- */
 
-/* What is on the page, beside it: a long list scrolls inside the half, never past the window. And
-   more like what the page is of, in the same rows. */
+/* What is on the page, or in its chapter, beside it: a long list takes the height that is there and
+   scrolls, so it never makes a page longer. And more like what the page is of, in the same rows. */
 .toc-box,
 .near {
   font-size: 0.9rem;
 }
 @media screen and (min-width: 60.01rem) {
+  .half-dark:has(> .stay > .toc-box) {
+    align-content: stretch;
+  }
+  /* As tall as the half, up to the window; no taller than what is in it (`--whole`, lib/sections.ts),
+     so that it stays in sight down to the footer. */
   .stay:has(> .toc-box) {
     display: flex;
     flex-direction: column;
-    max-height: 100dvh;
+    align-self: stretch;
+    min-height: min-content;
+    max-height: min(100dvh, var(--whole, 100dvh));
   }
   .stay:has(> .toc-box) > * {
     flex: none;
   }
+  /* Its name and five rows count towards the page's height; it grows into what is left over. */
   .stay > .toc-box {
-    flex: 0 1 auto;
-    min-height: 6rem;
+    flex: 1 0 10rem;
+    max-height: max-content;
     overflow-y: auto;
     overscroll-behavior: contain;
+    scroll-padding-block: 2rem;
     scrollbar-width: thin;
+  }
+  /* Its name stays over it, and the rows go under that softly. */
+  .stay > .toc-box > summary {
+    position: sticky;
+    top: 0;
+    margin-bottom: -0.5rem;
+    padding-bottom: 0.5rem;
+    background: linear-gradient(to top, transparent, var(--dark) 0.5rem);
+  }
+  /* It opens at the page you are on (where the browser can't, lib/sections.ts sees to it). */
+  .toc-box a[aria-current='page'] {
+    /* biome-ignore lint/correctness/noUnknownProperty: Chrome and Edge know it */
+    scroll-initial-target: nearest;
+    scroll-snap-align: center;
+  }
+  /* While more of it is below, its foot fades, as the end of a table's row does (global.css). */
+  @supports (animation-timeline: scroll(self block)) {
+    .stay > .toc-box {
+      mask-image: linear-gradient(to top, transparent, #000 var(--more, 0px));
+      animation-name: more-ahead;
+      animation-timing-function: linear;
+      animation-timeline: scroll(self block);
+    }
   }
 }
 .toc-box > summary {
@@ -658,11 +702,18 @@ a.go {
 :is(.toc-box, .near) li a:hover {
   color: var(--ink);
 }
+/* The sections of the page you are on, under it. */
+.toc-box ul ul {
+  margin: 0 0 0.3rem 0.9rem;
+}
 /* The section being read (lib/sections.ts), or the page you are on. */
 .toc-box li a[aria-current] {
-  background: color-mix(in srgb, var(--gold) 20%, transparent);
   color: var(--ink);
   font-weight: 700;
+}
+.toc-box li:not(:has([aria-current='location'])) > a[aria-current],
+.toc-box a[aria-current='location'] {
+  background: color-mix(in srgb, var(--gold) 20%, transparent);
 }
 @media (max-width: 60rem) {
   /* Narrow: the contents come before the text, folded, and open on a tap. */
@@ -724,6 +775,9 @@ a.go {
   .near ul {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  }
+  .near ul:has(small) {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
   }
   .half-light > * {
     grid-column: 2;

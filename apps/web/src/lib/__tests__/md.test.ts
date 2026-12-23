@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { all, COLLECTIONS, type CollectionName } from 'daggerheart-reference'
-import { anchor, md } from '../md'
+import { anchor, md, sections } from '../md'
 
 /** Every string in the SRD data, with where it came from. */
 function strings(value: unknown, path: string, out: [string, string][] = []): [string, string][] {
@@ -58,15 +58,25 @@ describe('anchor', () => {
     }
   })
 
-  test('every rules heading in the contents and search lands on a heading id', () => {
+  test('every rules heading in the contents and search lands on a heading id of its own', () => {
     const missed = all('rules').flatMap(r => {
-      const ids = new Set([...md(r.body).matchAll(/id="([^"]+)"/g)].map(m => m[1]))
-      return [...r.body.matchAll(/^### (.+)$/gm)]
-        .map(m => anchor(m[1] ?? ''))
-        .filter(a => !ids.has(a))
-        .map(a => `${r.slug}#${a}`)
+      const ids = [...md(r.body).matchAll(/id="([^"]+)"/g)].map(m => m[1])
+      return sections(r.body)
+        .filter(({ id }) => ids.filter(i => i === id).length !== 1)
+        .map(({ id }) => `${r.slug}#${id}`)
     })
     expect(missed).toEqual([])
+  })
+
+  test('a heading that comes again in a text is numbered, and the next text starts over', () => {
+    const text = '### Tier\n\n#### Tier\n\n### *Tier*'
+    const ids = () => [...md(text).matchAll(/id="([^"]+)"/g)].map(m => m[1])
+    expect(ids()).toEqual(['tier', 'tier-2', 'tier-3'])
+    expect(ids()).toEqual(['tier', 'tier-2', 'tier-3'])
+    expect(sections(text)).toEqual([
+      { name: 'Tier', id: 'tier' },
+      { name: 'Tier', id: 'tier-3' }
+    ])
   })
 })
 
