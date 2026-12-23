@@ -6,6 +6,7 @@
  * or unreachable, Kith shows nothing and the table plays on.
  *
  *   - `GET /api/tables/<id>/kith/` → `{ table }`: the Kith table, or null.
+ *     With `?again`, a page already open reads it again: a channel another campaign has stays there.
  *   - `GET` also answers `off`: its GM took the table off Kith.town for good.
  *   - `PUT /api/tables/<id>/kith/` `{ link }` → the GM links a Kith table they
  *     run (its kith.town address), or unlinks it (`link` blank or null). With
@@ -93,44 +94,53 @@ export type KithRow = {
  * left as it is, unless its campaign is deleted or hidden. The channel Kith
  * named before goes. Bound here already, it keeps its date, as the newest is
  * where the table's posts go. Best effort: a table plays on whether or not the
- * channel is bound.
+ * channel is bound. `again`, for a page left open, takes it from no other table's,
+ * nor one its GM let go in any campaign.
  */
 export async function bindKithChannel(
   sql: Sql,
   row: KithRow,
   table: ManagedTable | null,
-  now: number = Date.now()
+  now: number = Date.now(),
+  again = false
 ): Promise<void> {
   if (table === null || !table.runs) return
   try {
-    await sql.run(
-      'delete from discord_channels where kith_table = ? and channel_id <> ?',
-      row.id,
-      table.channel?.channelId ?? ''
-    )
-    if (table.channel === null) return
+    if (table.channel === null)
+      return void (await sql.run('delete from discord_channels where kith_table = ?', row.id))
     const ours = `discord_channels.account_id = excluded.account_id
       and discord_channels.campaign_id = excluded.campaign_id`
     await sql.run(
       `insert into discord_channels
          (channel_id, guild_id, account_id, campaign_id, created_at, kith_table)
        select ?1, ?2, ?3, ?4, ?5, ?6 where not exists (select 1 from channels_let_go
-         where account_id = ?3 and campaign_id = ?4 and channel_id = ?1)
+         where account_id = ?3 and (campaign_id = ?4 or ?7) and channel_id = ?1)
        on conflict (channel_id) do update set guild_id = excluded.guild_id,
          account_id = excluded.account_id, campaign_id = excluded.campaign_id,
          created_at = iif(${ours}, discord_channels.created_at, excluded.created_at),
          kith_table = iif(${ours}, discord_channels.kith_table, excluded.kith_table)
-       where discord_channels.kith_table is not null
+       where (not ?7 or discord_channels.kith_table = ?6)
+         and (discord_channels.kith_table is not null
          or exists (select 1 from campaigns c where c.account_id = discord_channels.account_id
            and c.id = discord_channels.campaign_id and c.deleted_at is not null)
          or exists (select 1 from live_tables t where t.owner_id = discord_channels.account_id
-           and t.campaign_id = discord_channels.campaign_id and not ${notAway('t')})`,
+           and t.campaign_id = discord_channels.campaign_id and not ${notAway('t')}))`,
       table.channel.channelId,
       table.channel.guildId,
       row.owner_id,
       row.campaign_id,
       now,
-      row.id
+      row.id,
+      again ? 1 : 0
+    )
+    // The one Kith named before, once the new one is settled; `again` keeps it until then.
+    await sql.run(
+      `delete from discord_channels where kith_table = ?1 and channel_id <> ?2
+         and (not ?3 or exists (select 1 from discord_channels d
+           where d.channel_id = ?2 and d.kith_table = ?1))`,
+      row.id,
+      table.channel.channelId,
+      again ? 1 : 0
     )
   } catch {
     // Not bound this time; the GM can still `/duality bind` by hand.
@@ -353,7 +363,9 @@ export async function handleKith(
       got = await read(row, me, kith)
     const table = shown(got)
     if (!rights.isGm && table?.member) await inviteSeenTo(sql, row.id, me.accountId, asked)
-    if (rights.isGm) await bindKithChannel(sql, row, table)
+    // The campaign opened last has a channel two share, so a page left open takes none back.
+    const again = new URL(request.url).searchParams.has('again')
+    if (rights.isGm) await bindKithChannel(sql, row, table, Date.now(), again)
     // Hidden by its GM: nobody's page shows it, but it was still read, so its channel stays
     // bound and a player's missing seat is mended.
     if (await kithHidden(sql, row))

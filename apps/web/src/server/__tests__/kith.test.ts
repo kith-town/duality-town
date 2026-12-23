@@ -104,8 +104,23 @@ describe('a Kith table’s Discord channel and recaps', () => {
     kith.state.channel = true
     await call(RAE, 'GET', `${t.id}/kith/`)
     expect(bound(sql)).toEqual([])
-    await call(GM, 'GET', `${t.id}/kith/`)
+    // A page left open binds one picked since.
+    await call(GM, 'GET', `${t.id}/kith/?again`)
     expect(bound(sql)).toHaveLength(1)
+    // But one another campaign has by now stays there until this one is opened.
+    const at = () => (bound(sql)[0] as { campaign_id: string }).campaign_id
+    sql.sqlite.query("update discord_channels set campaign_id = 'camp2', kith_table = 't2'").run()
+    await call(GM, 'GET', `${t.id}/kith/?again`)
+    expect(at()).toBe('camp2')
+    // Nor does one its GM let go there come here by itself.
+    sql.sqlite.query('delete from discord_channels').run()
+    sql.sqlite
+      .query("insert into channels_let_go values (?, 'camp2', '200000000000000002')")
+      .run(GM.accountId)
+    await call(GM, 'GET', `${t.id}/kith/?again`)
+    expect(bound(sql)).toEqual([])
+    await call(GM, 'GET', `${t.id}/kith/`)
+    expect(at()).toBe('camp1')
   })
 
   const link = { link: 'https://kith.town/table/campaign/c1' }

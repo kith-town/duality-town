@@ -36,6 +36,7 @@ export async function sitAtTable(page: Page, character: unknown): Promise<TableS
     ws.send(JSON.stringify(table))
     // The room answers an assigned character or a settled suggestion by sending the table back.
     ws.onMessage(said => {
+      if (said === 'ping') return
       const m = JSON.parse(String(said)) as ClientMessage
       const [mine, ...rest] = table.seats
       if (m.type === 'character' && mine)
