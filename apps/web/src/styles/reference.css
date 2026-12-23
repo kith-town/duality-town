@@ -237,10 +237,12 @@ table.list td.name .chip {
   font-size: 0.8rem;
   font-weight: 500;
 }
-/* Wide screens: the table fits, so its header row can stay in view down a long tier. */
+/* Wide screens: the table fits, so its header row can stay in view down a long tier. A weapon's
+   six columns fit from 73rem, where the light half has the 44.5rem they need. */
 @media (min-width: 60.01rem) {
-  .table-wrap {
+  .table-wrap:not(:has(> .six)) {
     overflow-x: visible;
+    mask-image: none;
   }
   .table-wrap thead th {
     position: sticky;
@@ -257,20 +259,22 @@ table.list td.name .chip {
   table.list.fixed td.name {
     white-space: normal;
   }
-  /* A weapon's five short columns and its feature, no word over the next column. */
+}
+@media screen and (min-width: 40.01rem) {
   table.list.six {
     min-width: 44.5rem;
   }
 }
-/* A phone, or the light half beside the dark one on a small laptop: no room for prose too. */
-@media (max-width: 46rem), (min-width: 60.01rem) and (max-width: 73rem) {
-  .hide-sm {
-    display: none;
+@media (min-width: 73.01rem) {
+  .table-wrap {
+    overflow-x: visible;
   }
 }
-@media (min-width: 60.01rem) and (max-width: 73rem) {
-  .table-wrap:has(> .six) {
-    overflow-x: auto;
+/* A phone, or the light half beside the dark one on a small laptop: no room for prose too. */
+@media (max-width: 40rem), screen and (max-width: 46rem),
+  screen and (min-width: 60.01rem) and (max-width: 73rem) {
+  .hide-sm {
+    display: none;
   }
 }
 @media (max-width: 40rem) {
@@ -360,8 +364,17 @@ a.chip:hover {
   height: 1.25em;
   background: color-mix(in srgb, var(--domain) var(--tone), var(--tone-to));
 }
-.table-wrap td .chip + .chip {
-  margin-left: 0.35rem;
+.table-wrap td .chip:not(:last-child) {
+  margin-right: 0.35rem;
+}
+/* Where the light half is at its narrowest, a class's two domains stand one over the other. */
+@media (min-width: 60.01rem) and (max-width: 62.5rem) {
+  .table-wrap td:has(.chip) {
+    white-space: normal;
+  }
+  .table-wrap td .chip {
+    margin-block: 0.1rem;
+  }
 }
 
 /* An entry in Cards (RefCard.astro), whole in a comparison or on somebody else's page

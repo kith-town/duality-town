@@ -104,11 +104,14 @@ const builtOn = new Date().toISOString().slice(0, 10)
           localStorage.getItem('duality.listView') ||
           (old === 'rows' ? 'table' : old)
         if (view === 'rows') view = 'table'
-        // Two lists too wide for a phone's table open as cards there, until the reader picks.
+        // Two lists too wide for a phone's table open as cards there, and weapons, the widest,
+        // beside the dark half on a small laptop too, until the reader picks.
+        const wide = /^\/(2\.0\/)?(weapons|armor)\/?$/.exec(location.pathname)?.[2]
         if (
           !view &&
-          /^\/(2\.0\/)?(weapons|armor)\/?$/.test(location.pathname) &&
-          matchMedia('(max-width: 40rem)').matches
+          (wide && matchMedia('(max-width: 40rem)').matches ||
+            wide === 'weapons' &&
+              matchMedia('(min-width: 60.01rem) and (max-width: 73rem)').matches)
         )
           view = 'cards'
         if (view === 'cards' || view === 'deck') document.documentElement.dataset.listView = view
