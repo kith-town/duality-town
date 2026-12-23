@@ -106,7 +106,7 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   The party (`party.ts`, `useParty.ts`, `PartyPane.tsx`): signed in, the sheet watches every
   campaign its player sits at and finds the one its character is assigned to; the other seats'
   characters (the room never holds notes) become read-only allies. The sheet shows them in a
-  Party pane linked to their campaign sheets; Found Family and a Communion Relic offer their
+  Party tab, linked to their campaign sheets; Found Family and a Communion Relic offer their
   Experiences in the dice tray; `PARTY_FEATURES` lists the allies' features that reach this
   character (Rally Die, Tag Team cost, rerolls after a roll, Luckbringer, Martial Preparation),
   each with its SRD page. Nothing writes to an ally's sheet.

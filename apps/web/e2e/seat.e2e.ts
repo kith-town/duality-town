@@ -58,3 +58,51 @@ test('someone who only plays sees their campaigns first', async ({ page }) => {
   await expect(page.locator('.camp-steps')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'New campaign' }).first()).toBeVisible()
 })
+
+test('in a campaign the sheet gains a Party tab and nothing else, wherever it is opened', async ({
+  page
+}) => {
+  await buildBard(page)
+  const own = new URL(page.url()).pathname.replace(/(\/c\/[^/]+\/).*/, '$1')
+  const pages = page.getByRole('navigation', { name: 'Sheet pages' })
+  await page.goto(own)
+  await expect(pages.getByRole('link')).toHaveText(['Sheet', 'Story', 'Log'])
+  const character = await page.evaluate(
+    () => JSON.parse(localStorage.getItem('duality.characters.v1') ?? '[]')[0]
+  )
+  const table = await sitAtTable(page, { ...character, id: 'ally', name: 'Petra' })
+  if (table.seats[0]) table.seats[0].character = character
+
+  // The player's own sheet, and the same one from the campaign's pages.
+  for (const sheet of [own, '/campaigns/t/e2e/pc/me/']) {
+    await page.goto(sheet)
+    await expect(pages.getByRole('link')).toHaveText(['Sheet', 'Story', 'Log', 'Party'])
+    await expect(page.locator('.party-pane, .sheet-rail')).toHaveCount(0)
+    await pages.getByRole('link', { name: 'Party' }).click()
+    await expect(page).toHaveURL(new RegExp(`${sheet}party/$`))
+    await expect(page.locator('.party-pane')).toContainText('Petra')
+    await expect(page.locator('.top-groups')).toBeVisible()
+  }
+})
+
+test('on someone else’s sheet, who may change it and the GM’s button are one row over the name', async ({
+  page
+}) => {
+  await buildBard(page)
+  const character = await page.evaluate(
+    () => JSON.parse(localStorage.getItem('duality.characters.v1') ?? '[]')[0]
+  )
+  const table = await sitAtTable(page, { ...character, id: 'ally', name: 'Petra' })
+  table.you.role = 'gm'
+  await page.goto('/campaigns/t/e2e/pc/friend/')
+  const row = page.locator('.lead-row')
+  await expect(row).toContainText('Only Rowan can change this sheet.')
+  const button = row.getByRole('button', { name: 'Suggest a change' })
+  const [strip, name] = await Promise.all([
+    page.locator('.sheet-lead').boundingBox(),
+    page.getByRole('heading', { name: 'Petra' }).boundingBox()
+  ])
+  expect((strip?.y ?? 0) + (strip?.height ?? 0)).toBeLessThanOrEqual(name?.y ?? 0)
+  await button.click()
+  await expect(page.locator('.sheet-lead .suggest-form')).toBeVisible()
+})

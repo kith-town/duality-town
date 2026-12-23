@@ -4,10 +4,12 @@ import { BASE, href, parse } from '../store'
 
 describe('sheet pages', () => {
   const at = (pathname: string) => parse(routeParts(BASE, { pathname }))
-  test('a sheet has three pages, each its own address', () => {
+  test('a sheet has its pages, each its own address', () => {
     expect(at('/build/c/abc/')).toEqual({ view: 'sheet', id: 'abc', page: 'sheet' })
     expect(at('/build/c/abc/story/')).toEqual({ view: 'sheet', id: 'abc', page: 'story' })
     expect(at('/build/c/abc/log/')).toEqual({ view: 'sheet', id: 'abc', page: 'log' })
+    expect(at('/build/c/abc/party/')).toEqual({ view: 'sheet', id: 'abc', page: 'party' })
+    expect(at('/build/c/abc/other/')).toEqual({ view: 'sheet', id: 'abc', page: 'sheet' })
     expect(href.sheetPage('abc', 'story')).toBe('/build/c/abc/story/')
   })
   test('an old share link keeps its pages on the token', () => {

@@ -201,6 +201,7 @@ dialog.share .rest-sub:not(:first-child) {
   }
   .pp-bar,
   .suggest,
+  .sheet-lead,
   .shared-note {
     display: none;
   }
@@ -224,6 +225,7 @@ dialog.share .rest-sub:not(:first-child) {
       .sheet-actions,
       .sheet-pages,
       .sheet-tabs,
+      .sheet-party,
       .quickbar,
       .notice,
       .mini,

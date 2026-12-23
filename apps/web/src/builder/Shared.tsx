@@ -118,19 +118,22 @@ export default function Shared(
       </div>
     )
   return (
-    <>
-      <p className="shared-note">
-        Someone’s sheet, read-only. It follows their changes.{' '}
-        <a href={href.roster}>Build your own</a>
-      </p>
-      <Sheet
-        key={got.c.id}
-        c={got.c}
-        readOnly
-        page={props.page ?? 'sheet'}
-        // An old share link keeps its pages on the token, never the id address.
-        {...('token' in props ? { at: (p: SheetPage) => href.shared(props.token, p) } : {})}
-      />
-    </>
+    <Sheet
+      key={got.c.id}
+      c={got.c}
+      readOnly
+      page={props.page ?? 'sheet'}
+      lead={
+        <div className="lead-row">
+          <p>
+            Someone’s sheet, read-only.
+            <span className="lead-more"> It follows their changes.</span>
+          </p>
+          <a href={href.roster}>Build your own</a>
+        </div>
+      }
+      // An old share link keeps its pages on the token, never the id address.
+      {...('token' in props ? { at: (p: SheetPage) => href.shared(props.token, p) } : {})}
+    />
   )
 }

@@ -205,29 +205,37 @@ function SeatSheet({
             <a className="btn on-plum-ghost" href={`/build/c/${c.id}/`}>
               Edit
             </a>
-          ),
-          notice: (
+          )
+        }}
+        lead={
+          gm && !own ? (
+            <Suggest
+              tableId={tableId}
+              to={account}
+              player={seat.name}
+              c={c}
+              waiting={waiting}
+              last={table.answers?.find(a => a.to === account)}
+            />
+          ) : (
             <>
-              <p className="shared-note">
-                {own
-                  ? 'Your character as the party sees it. Your notes stay private.'
-                  : gm
-                    ? `Only ${seat.name} can change this sheet. You can suggest a change, and they choose whether to apply it.`
-                    : `Only ${seat.name} can change this sheet. It follows their changes.`}
-              </p>
-              {gm && (
-                <Suggest
-                  tableId={tableId}
-                  to={account}
-                  c={c}
-                  waiting={waiting}
-                  last={table.answers?.find(a => a.to === account)}
-                />
-              )}
+              <div className="lead-row">
+                {own ? (
+                  <p>
+                    Your character as the party sees it.
+                    <span className="lead-more"> Your notes stay private.</span>
+                  </p>
+                ) : (
+                  <p>
+                    Only {seat.name} can change this sheet.
+                    <span className="lead-more"> It follows their changes.</span>
+                  </p>
+                )}
+              </div>
               {own && <Suggestions tableId={tableId} waiting={waiting} assigned={c} />}
             </>
           )
-        }}
+        }
       />
     </div>
   )
@@ -239,12 +247,15 @@ function SeatSheet({
 function Suggest({
   tableId,
   to,
+  player,
   c,
   waiting,
   last
 }: {
   tableId: string
   to: string
+  /** Who plays it, and alone may change it. */
+  player: string
   c: Character
   waiting: Suggestion[]
   /** What the player did with the last one they settled, which a newer one may have followed. */
@@ -269,6 +280,28 @@ function Suggest({
   const name = c.name || 'this character'
   return (
     <section className="suggest" aria-label="Suggest a change">
+      <div className="lead-row">
+        <p>
+          Only {player} can change this sheet.
+          <span className="lead-more">
+            {' '}
+            You can suggest a change, and they choose whether to apply it.
+          </span>
+        </p>
+        {!draft && (
+          <Button native>
+            <button
+              type="button"
+              className="btn on-plum"
+              onClick={() => {
+                setDraft(draftOf(c))
+              }}
+            >
+              Suggest a change
+            </button>
+          </Button>
+        )}
+      </div>
       {waiting.length > 0 && (
         <ul className="suggestions">
           {waiting.map(s => (
@@ -291,25 +324,12 @@ function Suggest({
         </ul>
       )}
       {!draft ? (
-        <div className="suggest-start">
-          <Button native variant="primary">
-            <button
-              type="button"
-              className="btn"
-              onClick={() => {
-                setDraft(draftOf(c))
-              }}
-            >
-              Suggest a change
-            </button>
-          </Button>
-          <span className="live-line" role="status">
-            {waiting.length > 0
-              ? 'It waits on their sheet until they apply it or turn it down.'
-              : last &&
-                `They ${last.applied ? 'took' : 'turned down'} your suggestion at ${new Date(last.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}.`}
-          </span>
-        </div>
+        <span className="live-line" role="status">
+          {waiting.length > 0
+            ? 'It waits on their sheet until they apply it or turn it down.'
+            : last &&
+              `They ${last.applied ? 'took' : 'turned down'} your suggestion at ${new Date(last.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}.`}
+        </span>
       ) : (
         <div className="suggest-form">
           <p className="live-line">

@@ -1968,9 +1968,6 @@ st-campaign.camp-dash::part(main) {
 }
 
 /* ---- A player's sheet in a campaign (SeatSheet.tsx) and the GM's suggestions ---- */
-.seat-sheet .shared-note {
-  margin: 0;
-}
 /* Who plays a seat's sheet, a line on the plum band (Sheet's `table.line`). */
 .sheet-seat {
   display: inline-flex;
@@ -1979,12 +1976,6 @@ st-campaign.camp-dash::part(main) {
   font-weight: 400;
 }
 
-.suggest-start {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem;
-}
 .suggest-form {
   display: grid;
   gap: 0.6rem;
