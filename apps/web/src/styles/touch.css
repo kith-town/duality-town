@@ -28,8 +28,8 @@
   }
   /* A word with a note on it: the press area grows around the word, and the lines stay put. */
   :root .tell:not(.th-num) {
-    margin: -0.65rem -0.35rem;
-    padding: 0.65rem 0.35rem;
+    margin: -0.7rem -0.35rem;
+    padding: 0.7rem 0.35rem;
   }
   :root :is(.exps li, .wz-rail a, .wz-rail button) {
     min-height: 40px;
