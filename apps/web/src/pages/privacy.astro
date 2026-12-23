@@ -68,7 +68,9 @@ const contents = [
     <li>
       <strong>A session cookie</strong> (<code>dt_session</code>) keeps you signed in on that browser
       for up to 30 days. Besides it, signing in sets only short-lived cookies that last the round trip
-      through Kith.town or Discord. None is used for anything else.
+      through Kith.town or Discord. Signing out leaves one (<code>dt_left</code>) that says only that
+      someone signed out here, so the next “Sign in” asks who it is. It goes at the next sign-in.
+      None is used for anything else.
     </li>
     <li>
       <strong>What you save</strong> while signed in: characters, campaigns, the artwork you upload,

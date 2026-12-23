@@ -242,15 +242,26 @@ export async function tellLeft(
     )
     if (left === null) return
     const { kith_campaign_id: campaignId, person } = left
+    // When they left, in Kith's seconds: a place taken there since stands.
+    const leftAt = Math.floor(left.left_at / 1000)
     if (person !== null && (await kithKnows(sql, person)))
       try {
-        await siteGateway(kith, person).leave(campaignId, left.removed ? { removed: true } : {})
+        await siteGateway(kith, person).leave(
+          campaignId,
+          left.removed ? { removed: true, leftAt } : { leftAt }
+        )
       } catch (error) {
         // Deleted here since, Kith can't ask who its GM is: their leaving is all there is to say.
         const gone =
           left.removed === 1 &&
           (await sql.first('select 1 from live_tables where id = ?', tableId)) === null
-        if (gone && answered(error)) await siteGateway(kith, person).leave(campaignId, {})
+        if (gone && answered(error))
+          await siteGateway(kith, person)
+            .leave(campaignId, { leftAt })
+            .catch(failed => {
+              // Its no settles this too: they weren't on it, or took a place there since.
+              if (!answered(failed)) throw failed
+            })
         else if (!answered(error)) {
           // Back here meanwhile, and Kith may take them off all the same: their page says so again.
           await sayAgain(sql, { tableId, accountId })
