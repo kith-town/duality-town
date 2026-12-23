@@ -124,7 +124,7 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
           tabs={PLAYER_TABS}
           tab={tab}
           to={t => href.tableTab(id, t)}
-          counts={{ party: others.length, table: adopted(table.rules).length + homebrew.length }}
+          counts={{ table: adopted(table.rules).length + homebrew.length }}
         >
           <FearBox value={table.fear} />
           <NextCountdown list={table.countdowns} />

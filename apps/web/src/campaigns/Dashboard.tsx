@@ -68,16 +68,14 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
     navigate(href.encounter(c.id, e.id))
   }
 
-  const counts: Record<CampaignTab, number | undefined> = {
-    overview: undefined,
-    party: pcs.length || undefined,
+  const counts: Partial<Record<CampaignTab, number>> = {
     table:
       adopted(c.rules).length +
-        c.rules.homebrew.length +
-        c.npcs.length +
-        c.homebrew.adversaries.length +
-        c.homebrew.environments.length || undefined,
-    notes: c.sessions.length || undefined
+      c.rules.homebrew.length +
+      c.npcs.length +
+      c.homebrew.adversaries.length +
+      c.homebrew.environments.length,
+    notes: c.sessions.length
   }
 
   return (
