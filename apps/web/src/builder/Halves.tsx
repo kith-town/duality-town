@@ -32,6 +32,21 @@ export function Halves({
   )
 }
 
+/** Before there is anything to show: the halves are there already, so nothing jumps when it comes. */
+export function Waiting({ children }: { children: string }) {
+  return (
+    <Halves
+      side={
+        <p className="says" role="status">
+          {children}
+        </p>
+      }
+    >
+      {null}
+    </Halves>
+  )
+}
+
 /** How a dark half opens: the way back, the page's name, and a line or two on what it is. */
 export function PageName({
   back,

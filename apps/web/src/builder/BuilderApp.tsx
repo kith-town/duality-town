@@ -18,6 +18,7 @@ import Builder, { type SrdNotes } from './Builder'
 import { type Character, REQUIRED_STEPS, stepsDone } from './character'
 import { find } from './data'
 import type { ExampleGroup } from './ExperiencesStep'
+import { Waiting } from './Halves'
 import LevelUp from './LevelUp'
 import PrintCards from './PrintCards'
 import QuickStart from './QuickStart'
@@ -57,7 +58,7 @@ export default function BuilderApp({
   const c = own
   // Not this browser's: someone else's sheet, opened from its address, read-only.
   // Until the account has answered it may be the player's own, and nobody else's to name.
-  if (!c && settling) return <p className="muted">Loading the sheet…</p>
+  if (!c && settling) return <Waiting>Loading the sheet…</Waiting>
   if (!c)
     return (
       <Shared

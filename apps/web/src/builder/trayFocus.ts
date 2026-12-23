@@ -34,7 +34,7 @@ export function useTrayFocus(open: boolean, step: string) {
 }
 
 function toTop(tray: RefObject<HTMLElement | null>): void {
-  tray.current?.querySelector('.dice-body')?.scrollTo({ top: 0 })
+  tray.current?.querySelector('.win-body')?.scrollTo({ top: 0 })
 }
 
 /** `rolled` and `after`: the result, and whatever else takes away the button just pressed. */

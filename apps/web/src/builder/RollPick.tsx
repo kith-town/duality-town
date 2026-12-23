@@ -1,5 +1,4 @@
 /** Step one of the dice tray: "What are you rolling?", everything the character can roll in one list. */
-import { Button } from 'kithtown/ui/react/button'
 import { useId } from 'react'
 import { type Character, type Derived, TRAITS } from './character'
 import { cap } from './marks'
@@ -17,15 +16,13 @@ function Row({
   onClick
 }: Pick<Choice, 'name' | 'note' | 'value' | 'off'> & { onClick: () => void }) {
   return (
-    <Button native>
-      <button type="button" className="roll-pick" disabled={!!off} onClick={onClick}>
-        <span>
-          {name}
-          <small>{off ?? note}</small>
-        </span>
-        {value && <b>{value}</b>}
-      </button>
-    </Button>
+    <button type="button" className="roll-pick" disabled={!!off} onClick={onClick}>
+      <span>
+        {name}
+        <small>{off ?? note}</small>
+      </span>
+      {value && <b className="num">{value}</b>}
+    </button>
   )
 }
 
@@ -56,18 +53,16 @@ export function RollPick({
     </section>
   )
   return (
-    <div className="dice-body">
+    <div className="win-body">
       {above.map(list)}
       <section className="roll-group" aria-labelledby={id}>
         <h3 id={id}>A trait</h3>
         <div className="roll-traits">
           {TRAITS.map(t => (
-            <Button native key={t}>
-              <button type="button" onClick={() => roll(traitAsk(t, d))}>
-                <b>{signed(d.traits[t]?.value ?? 0)}</b>
-                {cap(t)}
-              </button>
-            </Button>
+            <button key={t} type="button" onClick={() => roll(traitAsk(t, d))}>
+              <b className="num">{signed(d.traits[t]?.value ?? 0)}</b>
+              {cap(t)}
+            </button>
           ))}
         </div>
       </section>

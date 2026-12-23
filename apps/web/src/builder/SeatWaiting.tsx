@@ -51,8 +51,8 @@ export function SeatWaiting({ c }: { c: Character }) {
   return empty.map(({ id, table }) => {
     const name = table.name.trim() || 'Untitled campaign'
     return (
-      <p key={id} className="shared-note">
-        {name} is waiting for your character.{' '}
+      <p key={id} className="suggestion">
+        {name} is waiting for your character.
         <Button native size="sm">
           <button
             type="button"

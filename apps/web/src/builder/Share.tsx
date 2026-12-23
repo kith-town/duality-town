@@ -14,14 +14,14 @@
  * and for a private sheet. Hidden for now: `SHOW_ON_STREAM` brings it back.
  */
 
-import { Button } from 'kithtown/ui/react/button'
 import type { ShareChoice } from 'kithtown/ui/react/share'
 import { Share } from 'kithtown/ui/react/share'
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
 import type { Character } from './character'
 import { href, updateCharacter } from './store'
 import { SHOW_ON_STREAM, streamUrl } from './stream'
+import { Window } from './Window'
 
 /**
  * Who can read the sheet (the kit's `st-share`): public by its address unless
@@ -48,8 +48,6 @@ export function printSheet(blank: boolean) {
 }
 
 export function ShareDialog({ c, close }: { c: Character; close: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null)
-  useEffect(() => dialog.current?.showModal(), [])
   const session = useSyncExternalStore(subscribeSession, sessionState, sessionState)
   const signedIn = session.status === 'signedIn'
   const [blank, setBlank] = useState(true)
@@ -62,96 +60,79 @@ export function ShareDialog({ c, close }: { c: Character; close: () => void }) {
   const url = sheetUrl(c.id)
 
   return (
-    <dialog className="rest share" ref={dialog} onClose={close} aria-labelledby="share-title">
-      <header className="rest-head">
-        <h2 id="share-title">Print and share</h2>
-        <Button native>
-          <button type="button" className="dice-close" aria-label="Close" onClick={close}>
-            ×
-          </button>
-        </Button>
-      </header>
-      <div className="rest-body">
-        <p className="rest-sub">Print</p>
-        <label className="share-check">
+    <Window title="Print and share" close={close}>
+      <section className="blk" aria-label="Print">
+        <h3>Print</h3>
+        <label className="win-check">
           <input type="checkbox" checked={blank} onChange={e => setBlank(e.target.checked)} />
           Leave Hit Points, Stress, Armor Slots, Hope, gold and tokens empty, with lines to write on
         </label>
-        <div className="share-row">
-          <Button native>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => {
-                close()
-                // After the dialog has gone, so it is not on the paper.
-                setTimeout(() => printSheet(blank), 50)
-              }}
-            >
-              Print the sheet
-            </button>
-          </Button>
+        <div className="win-acts">
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              close()
+              // After the dialog has gone, so it is not on the paper.
+              setTimeout(() => printSheet(blank), 50)
+            }}
+          >
+            Print the sheet
+          </button>
           <a className="btn ghost" href={href.cards(c.id)}>
             Print-and-play cards
           </a>
         </div>
+      </section>
 
-        <Share
-          className="dt-share"
-          name={`share-${c.id}`}
-          legend="Link"
-          value={c.private === true ? 'private' : 'link'}
-          choices={CHOICES}
-          url={url}
-          urlLabel="This sheet’s link"
-          copyLabel="Copy this sheet’s link"
-          onStChange={event => {
-            // The store holds the answer: the element shows it once it is saved.
-            event.preventDefault()
-            setPrivate(event.detail.value === 'private')
-          }}
-        >
-          {c.private ? (
-            <p className="hint">Anyone else who opens the link sees nothing.</p>
-          ) : signedIn ? (
-            <p className="hint">
-              It is this page’s address. Anyone who opens it reads the sheet as you play it, without
-              your notes, and cannot change it. Pasted in Discord, it shows the character’s name,
-              class and artwork.
-            </p>
-          ) : (
-            <p className="hint">
-              Others can open it once the sheet is saved to your account.{' '}
-              <Button native>
-                <button type="button" className="linkish" onClick={signIn}>
-                  Sign in
-                </button>
-              </Button>
-            </p>
-          )}
-        </Share>
-
-        {SHOW_ON_STREAM && (
-          <>
-            <p className="rest-sub">Stream</p>
-            <div className="share-row">
-              <a
-                className="btn ghost"
-                href={streamUrl(c)}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Show on stream
-              </a>
-            </div>
-            <p className="hint">
-              Opens this character in Vellum, a HUD for OBS that sits over your webcam. The
-              character travels in the link, and Vellum keeps it in your browser, not in an account.
-              Marks you change here later do not follow it: open the link again to bring them over.
-            </p>
-          </>
+      <Share
+        className="dt-share"
+        name={`share-${c.id}`}
+        legend="Link"
+        value={c.private === true ? 'private' : 'link'}
+        choices={CHOICES}
+        url={url}
+        urlLabel="This sheet’s link"
+        copyLabel="Copy this sheet’s link"
+        onStChange={event => {
+          // The store holds the answer: the element shows it once it is saved.
+          event.preventDefault()
+          setPrivate(event.detail.value === 'private')
+        }}
+      >
+        {c.private ? (
+          <p className="says">Anyone else who opens the link sees nothing.</p>
+        ) : signedIn ? (
+          <p className="says">
+            It is this page’s address. Anyone who opens it reads the sheet as you play it, without
+            your notes, and cannot change it. Pasted in Discord, it shows the character’s name,
+            class and artwork.
+          </p>
+        ) : (
+          <p className="says">
+            Others can open it once the sheet is saved to your account.{' '}
+            <button type="button" className="lnk" onClick={signIn}>
+              Sign in
+            </button>
+          </p>
         )}
-      </div>
-    </dialog>
+      </Share>
+
+      {SHOW_ON_STREAM && (
+        <section className="blk" aria-label="Stream">
+          <h3>Stream</h3>
+          <div className="win-acts">
+            <a className="btn ghost" href={streamUrl(c)} target="_blank" rel="noopener noreferrer">
+              Show on stream
+            </a>
+          </div>
+          <p className="says">
+            Opens this character in Vellum, a HUD for OBS that sits over your webcam. The character
+            travels in the link, and Vellum keeps it in your browser, not in an account. Marks you
+            change here later do not follow it: open the link again to bring them over.
+          </p>
+        </section>
+      )}
+    </Window>
   )
 }

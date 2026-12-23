@@ -88,6 +88,9 @@ main :has(.halves) {
 .half-dark :is(h1, h2, h3, p, ul, ol, dl, dd, figure) {
   margin: 0;
 }
+.stay > .btn {
+  justify-self: start;
+}
 .half-dark :is(ul, ol) {
   padding: 0;
   list-style: none;
@@ -99,7 +102,8 @@ main :has(.halves) {
   .sheet-lead,
   .quickbar,
   .scard-top,
-  .compare-tray {
+  .compare-tray,
+  .dice {
     color-scheme: dark;
     --ink: var(--on-dark);
     --ink-soft: #ddd5ea;
@@ -113,6 +117,7 @@ main :has(.halves) {
     --rule: color-mix(in srgb, #fff 18%, var(--dark));
     --light: var(--dark);
     --block: var(--paper-raised);
+    --row: color-mix(in srgb, #fff 6%, transparent);
     --link: #8fdde1;
     --tone: 55%;
     --tone-to: #fff;

@@ -8,7 +8,7 @@
 
 import { roll } from '@randsum/roller'
 import { Button } from 'kithtown/ui/react/button'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import type { Character, Derived, Play } from './character'
 import { endSession } from './classPools'
 import { RestCards } from './DeckMoves'
@@ -41,6 +41,7 @@ import {
 } from './rests'
 import { luckbringers, newSession, OWN_SESSIONS } from './sessions'
 import { newId } from './store'
+import { Window } from './Window'
 
 const UNTIL = { rest: 'your next rest', long: 'your next long rest', session: 'next session' }
 
@@ -100,12 +101,10 @@ export function RestDialog({
   /** The campaign's other characters: their features can add a downtime move or a Hope. */
   party?: Party | null
 }) {
-  const dialog = useRef<HTMLDialogElement>(null)
   const mustBeLong = (c.play.shortRests ?? 0) >= SHORT_RESTS_IN_A_ROW
   const [rest, setRest] = useState<Rest>(mustBeLong ? 'long' : 'short')
   const [choices, setChoices] = useState<Choice[]>([])
   const [done, setDone] = useState<string[] | null>(null)
-  useEffect(() => dialog.current?.showModal(), [])
 
   const sessionUses = (c.play.used ?? []).filter(k => k.startsWith('session:')).length
   const mine = heldFeatures(d).map(f => f.name)
@@ -173,39 +172,28 @@ export function RestDialog({
   }
 
   return (
-    <dialog className="rest" ref={dialog} onClose={close} aria-labelledby="rest-title">
-      <header className="rest-head">
-        <h2 id="rest-title">
-          {done ? `${rest === 'long' ? 'Long' : 'Short'} rest taken` : 'Rest'}
-        </h2>
-        <Button native>
-          <button type="button" className="dice-close" aria-label="Close" onClick={close}>
-            ×
-          </button>
-        </Button>
-      </header>
+    <Window
+      title={done ? `${rest === 'long' ? 'Long' : 'Short'} rest taken` : 'Rest'}
+      close={close}
+    >
       {done ? (
-        <div className="rest-body">
+        <>
           <ul className="rest-lines">
             {done.map(l => (
               <li key={l}>{l}</li>
             ))}
             {done.length === 0 && <li>No downtime moves taken.</li>}
           </ul>
-          <p className="hint">
+          <p className="says">
             {consequence(rest)} Effects that last until your next rest
             {rest === 'long' ? ' or long rest' : ''} end.
           </p>
-          <div className="dice-actions">
-            <Button native>
-              <button type="button" className="btn" onClick={close}>
-                Done
-              </button>
-            </Button>
-          </div>
-        </div>
+          <button type="button" className="btn win-go" onClick={close}>
+            Done
+          </button>
+        </>
       ) : (
-        <div className="rest-body">
+        <>
           <div className="rest-kind">
             {(['short', 'long'] as const).map(r => (
               <Button native key={r}>
@@ -220,20 +208,20 @@ export function RestDialog({
                 </button>
               </Button>
             ))}
-            <span className="hint">
+            <span className="says">
               {mustBeLong
                 ? 'Three short rests in a row: this one is a long rest.'
                 : `${c.play.shortRests ?? 0} of ${SHORT_RESTS_IN_A_ROW} short rests in a row`}
             </span>
           </div>
           <RestCards c={c} d={d} play={mark} />
-          <h3 className="rest-sub">
-            Downtime moves{' '}
-            <small>
+          <div className="part-head">
+            <h3>Downtime moves</h3>
+            <span className="of">
               {choices.length} of {MOVES_PER_REST} chosen
-            </small>
-          </h3>
-          <ul className="rest-moves">
+            </span>
+          </div>
+          <ul className="offers rest-moves">
             {movesFor(rest, own).map(id => (
               <li key={id}>
                 <span>
@@ -255,9 +243,9 @@ export function RestDialog({
             ))}
           </ul>
           {choices.length > 0 && (
-            <ol className="rest-chosen">
+            <ol className="offers rest-chosen">
               {choices.map((x, i) => (
-                <li key={i}>
+                <li key={i} className="on">
                   <b>{moveName(x.move, rest)}</b>
                   {MOVES[x.move].ally && (
                     <Button native>
@@ -305,38 +293,32 @@ export function RestDialog({
               ))}
             </ol>
           )}
-          <div className="dice-actions">
-            <Button native>
-              <button
-                type="button"
-                className="btn"
-                disabled={missing.some(Boolean)}
-                title={missing.find(Boolean) ?? undefined}
-                onClick={take}
-              >
-                Take the {rest} rest
-              </button>
-            </Button>
-          </div>
+          <button
+            type="button"
+            className="btn win-go"
+            disabled={missing.some(Boolean)}
+            title={missing.find(Boolean) ?? undefined}
+            onClick={take}
+          >
+            Take the {rest} rest
+          </button>
           {started ? (
-            <p className="hint" role="status">
+            <p className="says" role="status">
               {started}
             </p>
           ) : (
-            <p className="hint">
+            <p className="says">
               {sessionUses > 0 &&
                 `${sessionUses} once-per-session ${sessionUses === 1 ? 'use is' : 'uses are'} spent. `}
               {luck.length > 0 && `Luckbringer: a Hope as the session starts. `}
-              <Button native size="sm">
-                <button type="button" className="mini" onClick={startSession}>
-                  Start a new session
-                </button>
-              </Button>
+              <button type="button" className="lnk" onClick={startSession}>
+                Start a new session
+              </button>
             </p>
           )}
-        </div>
+        </>
       )}
-    </dialog>
+    </Window>
   )
 }
 

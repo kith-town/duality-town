@@ -1,16 +1,17 @@
 /** The Druid's Beastform on the sheet, over the weapons it puts away. Rules: `wilds.ts`. */
 
-import { Button } from 'kithtown/ui/react/button'
-import { useEffect, useRef, useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { type Character, type Derived, type Play, TRAITS, type Trait } from './character'
 import type { Desk } from './desk'
-import { cap, typeShort } from './marks'
+import { cap } from './marks'
 import { Note } from './Note'
 import { Uses } from './Rest'
 import { askTitle, beastAsk } from './rollAsks'
 import { signed } from './stats'
+import { Facet, Opts } from './trayParts'
 import { AttackBlock } from './Weapons'
+import { Window } from './Window'
 import { basesFor, formsFor, isEvolved, isHybrid, shapeOf, transformCost } from './wilds'
 
 type PlayFn = (patch: Partial<Play>) => void
@@ -113,8 +114,6 @@ function BeastPicker({
   play: PlayFn
   close: () => void
 }) {
-  const dialog = useRef<HTMLDialogElement>(null)
-  useEffect(() => dialog.current?.showModal(), [])
   const [slug, setSlug] = useState<string | null>(null)
   const [base, setBase] = useState<string | null>(null)
   const [trait, setTrait] = useState<Trait | null>(null)
@@ -139,145 +138,165 @@ function BeastPicker({
   const hasEvolution = d.cls?.hopeFeature.name === 'Evolution'
 
   return (
-    <dialog className="rest beast-pick" ref={dialog} onClose={close} aria-labelledby="beast-title">
-      <header className="rest-head">
-        <h2 id="beast-title">{form ? form.name : 'Choose a Beastform'}</h2>
-        <Button native>
-          <button type="button" className="dice-close" aria-label="Close" onClick={close}>
-            ×
-          </button>
-        </Button>
-      </header>
+    <Window
+      className="beast-pick"
+      title={form ? form.name : 'Choose a Beastform'}
+      back={
+        form && {
+          label: 'All forms',
+          press: () => {
+            setSlug(null)
+            setBase(null)
+          }
+        }
+      }
+      close={close}
+    >
       {form ? (
-        <div className="rest-body">
-          <Button native size="sm">
-            <button
-              type="button"
-              className="mini back-row"
-              onClick={() => {
-                setSlug(null)
-                setBase(null)
-              }}
-            >
-              ‹ All forms
-            </button>
-          </Button>
+        <>
           {isEvolved(form.slug) && (
-            <fieldset className="dice-opts">
-              <legend>Built on</legend>
+            <Opts legend="Built on">
               {basesFor(form.slug).map(x => (
-                <Button native key={x.slug}>
-                  <button
-                    type="button"
-                    className="facet"
-                    aria-pressed={base === x.slug}
-                    onClick={() => setBase(x.slug)}
-                  >
-                    {x.name}
-                  </button>
-                </Button>
+                <Facet key={x.slug} on={base === x.slug} onClick={() => setBase(x.slug)}>
+                  {x.name}
+                </Facet>
               ))}
-            </fieldset>
+            </Opts>
           )}
           {shape && (
-            <p className="item-line">
-              <b>
-                {cap(shape.trait)} {signed(shape.traitBonus)}
-              </b>
-              , <b>Evasion {signed(shape.evasion)}</b>, {shape.attack.range}{' '}
-              <b>{shape.attack.dice}</b> {typeShort(shape.attack.type)}
-              {shape.advantages.length > 0 && <>. Advantage on: {shape.advantages.join(', ')}</>}
-            </p>
+            <>
+              <BeastNumbers
+                trait={shape.trait}
+                bonus={shape.traitBonus}
+                evasion={shape.evasion}
+                damage={shape.attack.dice}
+                type={shape.attack.type}
+              />
+              <p>
+                <b>Attacks</b> at {shape.attack.range} range.
+                {shape.advantages.length > 0 && (
+                  <>
+                    {' '}
+                    <b>Advantage on</b> {shape.advantages.join(', ')}.
+                  </>
+                )}
+              </p>
+            </>
           )}
           {(shape?.features ?? form.features).map(f => (
-            <div key={f.name} className="feat">
-              <b>{f.name}.</b> {plain(f.text)}
-            </div>
+            <p key={f.name}>
+              <b>{f.name}:</b> {plain(f.text)}
+            </p>
           ))}
           {isHybrid(form.slug) && (
-            <p className="hint">
+            <p className="says">
               Note the advantages and features you choose for this form in your Notes: the sheet
               does not track them.
             </p>
           )}
           {hasEvolution && (
-            <fieldset className="dice-opts">
-              <legend>
-                Evolution <small>3 Hope: raise one trait by 1 in this form</small>
-              </legend>
+            <Opts
+              legend={
+                <>
+                  Evolution <small>3 Hope: raise one trait by 1 in this form</small>
+                </>
+              }
+            >
               {TRAITS.map(t => (
-                <Button native key={t}>
-                  <button
-                    type="button"
-                    className="facet"
-                    aria-pressed={trait === t}
-                    onClick={() => setTrait(trait === t ? null : t)}
-                  >
-                    {cap(t)}
-                  </button>
-                </Button>
+                <Facet key={t} on={trait === t} onClick={() => setTrait(trait === t ? null : t)}>
+                  {cap(t)}
+                </Facet>
               ))}
-            </fieldset>
+            </Opts>
           )}
-          <div className="dice-actions">
-            <Button native>
+          <div className="win-acts">
+            <button
+              type="button"
+              className="btn"
+              disabled={!shape || (byStress?.stress ?? 0) > stressLeft}
+              onClick={() => transform(false)}
+            >
+              Transform: mark {byStress?.stress} Stress
+            </button>
+            {hasEvolution && (
               <button
                 type="button"
-                className="btn"
-                disabled={!shape || (byStress?.stress ?? 0) > stressLeft}
-                onClick={() => transform(false)}
+                className="btn ghost"
+                disabled={
+                  !shape ||
+                  !trait ||
+                  c.play.hope < (byHope?.hope ?? 0) ||
+                  (byHope?.stress ?? 0) > stressLeft
+                }
+                onClick={() => transform(true)}
               >
-                Transform: mark {byStress?.stress} Stress
+                Evolution: spend 3 Hope
+                {byHope?.stress ? ` and mark ${byHope.stress} Stress` : ''}
               </button>
-            </Button>
-            {hasEvolution && (
-              <Button native variant="quiet">
-                <button
-                  type="button"
-                  className="btn ghost"
-                  disabled={
-                    !shape ||
-                    !trait ||
-                    c.play.hope < (byHope?.hope ?? 0) ||
-                    (byHope?.stress ?? 0) > stressLeft
-                  }
-                  onClick={() => transform(true)}
-                >
-                  Evolution: spend 3 Hope
-                  {byHope?.stress ? ` and mark ${byHope.stress} Stress` : ''}
-                </button>
-              </Button>
             )}
           </div>
-        </div>
+        </>
       ) : (
-        <ul className="beast-list">
-          {forms.map(f => (
-            <li key={f.slug}>
-              <Button native>
-                <button type="button" onClick={() => setSlug(f.slug)}>
-                  <span className="beast-tier">T{f.tier}</span>
-                  <span>
-                    <b>{f.name}</b>
-                    <small>{f.examples}</small>
-                  </span>
-                  <span className="beast-nums">
-                    {f.traitBonus && f.attack ? (
-                      <>
-                        {cap(f.traitBonus.trait)} {signed(f.traitBonus.bonus)} · Evasion{' '}
-                        {signed(f.evasionBonus ?? 0)} · {f.attack.damage}{' '}
-                        {typeShort(f.attack.damageType)}
-                      </>
-                    ) : (
-                      'Builds on a lower form'
-                    )}
-                  </span>
-                </button>
-              </Button>
-            </li>
-          ))}
-        </ul>
+        [...new Set(forms.map(f => f.tier))].map(tier => (
+          <section key={tier} aria-label={`Tier ${tier}`}>
+            <h3>Tier {tier}</h3>
+            <ul className="beast-list">
+              {forms
+                .filter(f => f.tier === tier)
+                .map(f => (
+                  <li key={f.slug}>
+                    <button type="button" onClick={() => setSlug(f.slug)}>
+                      <span>
+                        <b>{f.name}</b>
+                        <small>{f.examples}</small>
+                      </span>
+                      {f.traitBonus && f.attack ? (
+                        <BeastNumbers
+                          trait={f.traitBonus.trait}
+                          bonus={f.traitBonus.bonus}
+                          evasion={f.evasionBonus ?? 0}
+                          damage={f.attack.damage}
+                          type={f.attack.damageType}
+                        />
+                      ) : (
+                        <small>Builds on a lower form</small>
+                      )}
+                    </button>
+                  </li>
+                ))}
+            </ul>
+          </section>
+        ))
       )}
-    </dialog>
+    </Window>
+  )
+}
+
+/** What a form changes, each number over its name: its trait, its Evasion, its attack. */
+function BeastNumbers({
+  trait,
+  bonus,
+  evasion,
+  damage,
+  type
+}: {
+  trait: string
+  bonus: number
+  evasion: number
+  damage: string
+  type: string
+}) {
+  const figure = (num: ReactNode, name: string) => (
+    <span className="figure">
+      <b className="num">{num}</b>
+      <small>{name}</small>
+    </span>
+  )
+  return (
+    <span className="beast-nums">
+      {figure(signed(bonus), cap(trait))}
+      {figure(signed(evasion), 'Evasion')}
+      {figure(damage, type)}
+    </span>
   )
 }

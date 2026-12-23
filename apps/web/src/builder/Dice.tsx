@@ -7,7 +7,6 @@
  * sheet, with an Undo, and the damage when it hits.
  */
 
-import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useState } from 'react'
 import type { Character, Derived } from './character'
 import { AnyDice, Done, Go, HelpAlly } from './LooseDice'
@@ -16,10 +15,11 @@ import { RollFoot } from './RolledFaces'
 import { RollPick } from './RollPick'
 import { RollSteps } from './RollSteps'
 import type { RollAsk } from './rollAsk'
-import { DieGlyph, type RollLog, useTableRolls } from './rollLog'
+import { type RollLog, useTableRolls } from './rollLog'
 import type { Choice } from './rollPicks'
 import type { PlayFn } from './Sheet'
 import { useTrayFocus } from './trayFocus'
+import { WindowHead } from './Window'
 
 /** Step one, or one of its lines that is no Duality roll. */
 type Page = keyof typeof PAGES | { name: string; line: string }
@@ -99,31 +99,19 @@ export function DiceTray({
   return (
     // biome-ignore lint/a11y/noNoninteractiveElementInteractions: Escape closes the tray from any control in it
     <section
-      className="dice"
+      className="win dice"
       aria-label="Dice"
       ref={tray}
       tabIndex={-1}
       onKeyDown={e => e.key === 'Escape' && close()}
     >
-      <header className="dice-head">
-        <DieGlyph />
-        <h2>
-          {name}
-          {ask?.about && <small>{ask.about}</small>}
-        </h2>
-        {!first && !said && !(ask && done) && (
-          <Button native>
-            <button type="button" className="dice-back" onClick={back}>
-              ‹ Back
-            </button>
-          </Button>
-        )}
-        <Button native>
-          <button type="button" className="dice-close" aria-label="Close the dice" onClick={close}>
-            ×
-          </button>
-        </Button>
-      </header>
+      <WindowHead
+        title={name}
+        about={ask?.about}
+        back={!first && !said && !(ask && done) ? { label: 'Back', press: back } : undefined}
+        close={close}
+        closes="Close the dice"
+      />
 
       {first ? (
         <RollPick
@@ -135,7 +123,7 @@ export function DiceTray({
           dice={() => setPage('dice')}
         />
       ) : said ? (
-        <div className="dice-body" aria-live="polite">
+        <div className="win-body" aria-live="polite">
           <p className="dice-tell">{said.line}</p>
           <Go>
             <Done onClick={close} />

@@ -2,6 +2,7 @@
 import { bySlug } from 'daggerheart-reference'
 import '../../builder/builder.css'
 import '../../builder/sheet.css'
+import '../../builder/windows.css'
 import '../../builder/sheet-print.css'
 import '../../builder/roster.css'
 import '../../builder/wizard.css'
@@ -44,9 +45,14 @@ const traits = Object.fromEntries(
   description="Build and play a Daggerheart™ Compatible character from the System Reference Document 2.0, saved in your browser."
 >
   <BuilderApp client:only="react" examples={examples} notes={{ steps, traits }}>
-    <div slot="fallback" class="island-wait">
-      <p class="muted js-only">Loading the builder…</p>
-      <noscript><p>The builder runs in your browser and needs JavaScript. The <a href="/">reference</a> works without it.</p></noscript>
+    <div slot="fallback" class="halves island-wait">
+      <div class="half-dark">
+        <div class="stay">
+          <p class="says js-only">Loading the builder…</p>
+          <noscript><p>The builder runs in your browser and needs JavaScript. The <a href="/">reference</a> works without it.</p></noscript>
+        </div>
+      </div>
+      <div class="half-light"></div>
     </div>
   </BuilderApp>
 </Base>

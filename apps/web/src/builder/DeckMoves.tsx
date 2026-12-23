@@ -90,7 +90,7 @@ export function RestCards({ c, d, play }: { c: Character; d: Derived; play: Play
           {d.loadout.length} of {d.loadoutMax} in your loadout
         </small>
       </summary>
-      <div className="rest-hand">
+      <div className="facets">
         {d.loadout.map(k => (
           <Button native key={k.slug}>
             <button
