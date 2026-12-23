@@ -67,7 +67,7 @@ async function holds(page: Page, what: string, { fills = false } = {}) {
   await kitSettled(page)
   expect.soft(await needlessScroll(page, fills ? { room: false } : {}), what).toEqual([])
   for (const half of fills ? RUN_HALVES : HALVES)
-    await expect.soft(page.locator(half), `${what}: ${half}`).toBeVisible()
+    await expect.soft(page.locator(half).first(), `${what}: ${half}`).toBeVisible()
 }
 
 for (const path of PAGES) {

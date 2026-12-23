@@ -48,7 +48,8 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   in `src/og/previews.ts`; the dev server draws them on request), never in the Worker. Every reference entry also has its full card
   (`components/SrdCard.astro`; domain cards keep `DomainCard`) on an iframe page at
   `/embed/<collection>/<slug>/` with an oEmbed file beside it; `/embed/*` is the only path another
-  site may frame (`public/_headers`), and `public/embed.js` fits the iframe's height.
+  site may frame (`public/_headers`), and `public/embed.js` fits the iframe's height. No page offers
+  the code to paste any more (Jrvs); these stay for the cards other sites already have.
 - **Builder** (`apps/web/src/builder`, served at `/build/`): one React island (`client:only`) with
   views on real addresses ([ADR-005](adr/005-app-addresses.md), `lib/router.ts`): the roster
   (`/build/`), the builder (`/build/c/<id>/build/<step>/`), level up (`/build/c/<id>/level/`) and
@@ -209,12 +210,15 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
 ## Design
 
 **Two halves**, after the site's mark. A page's dark half says what the page is of and holds what you
-set or mark there, and stays in view; the light half holds what you read or do. A block is a tint of
+set or mark there, and stays in view; the light half holds what you read or do. What is short and
+about the page goes on the dark half: numbers, facts in a line, questions to answer, the way to more
+like it, where it is from. The light half has the text: descriptions, features, cards, tables. A block is a tint of
 what it belongs to: no box, line or label in capitals round it. Small print goes in a hover note.
 `styles/halves.css` is the frame and its parts (numbers over their names, the threshold rail, the
 seal on the seam, tabs, blocks, the contents list), for the character sheet and every page alike.
-An Astro page fills it through Base.astro's slots: `side` (open it with `Side.astro`), `seal`, and
-the default one for the light half. A page with no `side` stops the build, unless it is an `app`
+An Astro page fills it through Base.astro's slots: `side` (open it with `Side.astro`), `seal`, the
+default one for the light half, and `more`, for what goes with the page rather than names it: last on
+the dark half, and in a narrow window after the light one. A page with no `side` stops the build, unless it is an `app`
 that draws its own halves: the Builder's and Campaigns' React pages do, through `builder/Halves.tsx`. What floats over a page
 (the stop sign, Undo, Roll, a toast) goes through `lib/Afloat.tsx` into a strip of no height just before
 the footer, which sticks to the window's foot and comes to rest above the footer

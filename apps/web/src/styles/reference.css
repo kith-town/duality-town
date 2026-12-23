@@ -30,32 +30,28 @@
 .official-link:hover {
   text-decoration: underline;
 }
-/* "Embed": the iframe code to copy, folded away until asked for. */
-.embed-code {
-  justify-self: stretch;
+/* What a class does with its Hope, what a player answers about a character, more like this. */
+:is(.hope-of, .asks, .near) h2 {
+  margin-bottom: 0.25rem;
+  font-size: 1.16rem;
 }
-.embed-code summary {
-  width: fit-content;
-  color: var(--link);
+/* A line about it, under what it says. */
+.facts {
+  display: grid;
+  gap: 0.7rem;
+}
+.facts dt {
   font-weight: 600;
-  cursor: pointer;
 }
-.embed-code label {
+.facts dd,
+.asks {
+  color: var(--ink-soft);
+}
+.asks ul {
   display: grid;
   gap: 0.4rem;
-  margin-top: 0.35rem;
-}
-.embed-code textarea {
-  font:
-    0.76rem / 1.45 ui-monospace,
-    SFMono-Regular,
-    Menlo,
-    monospace;
-}
-/* What a class does with its Hope. */
-.hope-of h2 {
-  margin-bottom: 0.2rem;
-  font-size: 1.16rem;
+  font-size: 0.9rem;
+  line-height: 1.42;
 }
 
 /* ---- What narrows a list ------------------------------------------------------------------- */
@@ -132,24 +128,23 @@
 
 /* ---- An entry's page ------------------------------------------------------------------------ */
 
+/* The way to the whole list, after a few of it. */
+.near .near-all {
+  color: var(--link);
+  font-weight: 600;
+}
+@media (pointer: coarse) {
+  .near li a {
+    display: grid;
+    align-content: center;
+    min-height: 40px;
+  }
+}
 /* A weapon's four, two and two. */
 .stay > .figures:has(> :nth-child(4)) {
   display: grid;
   grid-template-columns: repeat(2, auto);
   justify-content: start;
-}
-
-/* Two short lists of questions, side by side. */
-.ask-two {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 2rem;
-}
-.ask-two ul {
-  margin-bottom: 0;
-}
-.more {
-  margin-top: 2.4rem;
 }
 
 /* ---- Lists ---------------------------------------------------------------------------------- */
@@ -308,19 +303,6 @@ html[data-list-view='deck'] .by-domain {
 :is(.card-grid, .ref-grid)[data-lanes] {
   margin-bottom: -0.9rem;
 }
-.near {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.3rem;
-  margin: 0;
-}
-.near a {
-  font-weight: 600;
-  text-decoration: none;
-}
-.near a:hover {
-  text-decoration: underline;
-}
 /* A domain's name on its colour. */
 .chips {
   display: flex;
@@ -371,6 +353,9 @@ a.chip:hover {
   color: var(--ink-muted);
   font-size: 0.56rem;
   line-height: 1.4;
+}
+.light-in > .compat-mark {
+  margin-top: 1rem;
 }
 /* The one card on its own page: at the width a card is read at. */
 .card-alone {
@@ -519,7 +504,6 @@ a.chip:hover {
 /* ---- Narrow --------------------------------------------------------------------------------- */
 
 @media (max-width: 40rem) {
-  .ask-two,
   .pager {
     grid-template-columns: 1fr;
   }
@@ -550,8 +534,8 @@ a.chip:hover {
   .list-set,
   .jumps,
   .pager,
-  .official-link,
-  .embed-code {
+  .near,
+  .official-link {
     display: none;
   }
   .rcard,

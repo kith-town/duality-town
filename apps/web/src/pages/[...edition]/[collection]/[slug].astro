@@ -18,7 +18,7 @@ import { cap, SECTIONS, sectionOf } from '../../../lib/collections'
 import { figuresOf, kindOf, thresholdsOf } from '../../../lib/entry'
 import { OFFICIAL } from '../../../lib/official'
 import { all, bySlug, EDITION_SEGMENTS, ref } from '../../../lib/srd'
-import { embedSnippet, isEmbeddable, oembedPath } from '../../../og/embed'
+import { isEmbeddable, oembedPath } from '../../../og/embed'
 import { clip, ogPath, previewOf } from '../../../og/preview'
 import '../../../styles/reference.css'
 
@@ -61,8 +61,27 @@ const domainClasses = domain ? all('classes').filter(c => c.domains.includes(dom
 const variants =
   collection === 'ancestries' ? all('ancestries').filter(a => a.variantOf === slug) : []
 const description = clip(previewOf(collection, entity).body, 155) || undefined
-/* The side rail: more entries like this one, a short walk from it. */
+/** What is said of it in a line, under its numbers. */
+const facts = [
+  { name: 'Class items', said: cls?.classItems },
+  { name: 'Gain advantage on', said: beast?.advantages?.join(', ') },
+  { name: 'Motives & Tactics', said: adv?.motives },
+  { name: 'Experience', said: adv?.experiences?.join(', ') },
+  { name: 'Impulses', said: env?.impulses },
+  { name: 'Potential Adversaries', said: env?.potentialAdversaries }
+].filter(fact => fact.said)
+/** What a player answers about a character who has it. */
+const asked = [
+  { title: 'Background questions', questions: cls?.backgroundQuestions },
+  { title: 'Connections', questions: cls?.connections },
+  {
+    title: 'Questions',
+    questions: heritage && 'questions' in heritage ? heritage.questions : undefined
+  }
+].filter(ask => ask.questions)
+/* More entries like this one, a short walk from it. */
 type Near = { slug: string; name: string }
+type Links = { title: string; items: Near[]; more?: { href: string; label: string } }
 const byName = (items: Near[]) => [...items].sort((a, b) => a.name.localeCompare(b.name))
 const around = (items: Near[], size = 6): Near[] => {
   const i = items.findIndex(e => e.slug === slug)
@@ -73,9 +92,7 @@ const around = (items: Near[], size = 6): Near[] => {
     .slice(0, size)
 }
 const lower = section.title.toLowerCase()
-const related:
-  | { title: string; items: Near[]; more?: { href: string; label: string } }
-  | undefined = sub
+const related: Links | undefined = sub
   ? {
       title: `More ${parentClass?.name ?? ''} subclasses`,
       items: all('subclasses').filter(s => s.class === sub.class && s.slug !== slug),
@@ -115,19 +132,21 @@ const related:
                 title: `More tier ${beast.tier} beastforms`,
                 items: around(byName(all('beastforms').filter(b => b.tier === beast.tier)))
               }
-            : loot || heritage
+            : loot || heritage || domain
               ? {
                   title: `More ${lower}`,
                   items: around(
-                    heritage ? byName(all(collection) as Near[]) : (all(collection) as Near[])
+                    loot
+                      ? all(collection)
+                      : byName(all(collection).filter(e => !variants.some(v => v.slug === e.slug)))
                   )
                 }
               : undefined
 if (related && !related.more) related.more = { href: ref(collection), label: `All ${lower}` }
-const embed = isEmbeddable(collection)
-  ? { snippet: embedSnippet(collection, entity as never), oembed: oembedPath(collection, slug) }
-  : undefined
-
+const near: Links[] = [
+  { title: `Kinds of ${entity.name}`, items: variants },
+  ...(related ? [related] : [])
+].filter(links => links.items.length > 0)
 const tier = stat?.tier ?? weapon?.tier ?? armor?.tier ?? beast?.tier
 const thresholds = thresholdsOf(collection, entity)
 ---
@@ -137,7 +156,9 @@ const thresholds = thresholdsOf(collection, entity)
   image={ogPath(collection, slug)}
   componentEmbed={entryEmbed(collection, slug)}
 >
-  {embed && <link slot="head" rel="alternate" type="application/json+oembed" href={new URL(embed.oembed, Astro.site).href} title={entity.name} />}
+  {isEmbeddable(collection) && (
+    <link slot="head" rel="alternate" type="application/json+oembed" href={new URL(oembedPath(collection, slug), Astro.site).href} title={entity.name} />
+  )}
   <Fragment slot="side">
     <Side back={{ href: ref(collection), label: section.title }} title={entity.name} kind={sub ? undefined : kindOf(collection, entity)}>
       <Fragment slot="about">
@@ -145,6 +166,9 @@ const thresholds = thresholdsOf(collection, entity)
         {weapon?.wheelchair && <p>Combat wheelchair, {weapon.wheelchair} frame</p>}
         {beast && <p>{beast.examples}</p>}
         {domain && <p>{domainClasses.map((c, i) => <>{i > 0 && ', '}<a href={ref('classes', c.slug)}>{c.name}</a></>)}</p>}
+        {(sub ?? domain) && <Md text={(sub ?? domain)?.description ?? ''} />}
+        {stat && <p>{stat.description}</p>}
+        {heritage && 'adjectives' in heritage && <p>Often {heritage.adjectives.join(', ')}.</p>}
       </Fragment>
     </Side>
     {cls && <p class="chips">{cls.domains.map((d) => <DomainChip domain={d} />)}</p>}
@@ -156,21 +180,34 @@ const thresholds = thresholdsOf(collection, entity)
         <Md text={cls.hopeFeature.text} />
       </section>
     )}
+    {facts.length > 0 && (
+      <dl class="facts">
+        {facts.map(({ name, said }) => <div><dt>{name}</dt><dd>{said}</dd></div>)}
+      </dl>
+    )}
     {cls && <a class="btn" href={`/build/?class=${cls.slug}`}>Build {/^[AEIOU]/.test(cls.name) ? 'an' : 'a'} {cls.name}</a>}
+  </Fragment>
+  <Fragment slot="more">
+    {asked.map(({ title, questions }) => (
+      <section class="asks">
+        <h2>{title}</h2>
+        <ul>{questions?.map((q) => <li>{q}</li>)}</ul>
+      </section>
+    ))}
     <ErrataNote collection={collection} slug={slug} />
+    {near.map(({ title, items, more }) => (
+      <nav class="near" aria-label={title}>
+        <h2>{title}</h2>
+        <ul>
+          {items.map((e) => <li><a href={ref(collection, e.slug)}>{e.name}</a></li>)}
+          {more && <li><a class="near-all" href={more.href}>{more.label}</a></li>}
+        </ul>
+      </nav>
+    ))}
     <footer class="from-book">
       <Citation class="source" book={entity.source.book} page={entity.source.page} />
       {card && <OfficialLink file={OFFICIAL.cards} label="Printable cards" />}
       {(cls || sub) && <OfficialLink file={OFFICIAL.sheets} label="Character sheets" />}
-      {embed && (
-        <details class="embed-code">
-          <summary>Embed</summary>
-          <label>
-            Paste this on your site to show this card, with a link back here.
-            <textarea readonly rows="4">{embed.snippet}</textarea>
-          </label>
-        </details>
-      )}
     </footer>
   </Fragment>
   {tier && <Seal slot="seal" word="Tier" n={tier} />}
@@ -189,18 +226,6 @@ const thresholds = thresholdsOf(collection, entity)
           </article>
         ))}
       </div>
-      <div class="ask-two">
-        <section>
-          <h2>Background questions</h2>
-          <ul>{cls.backgroundQuestions.map((q) => <li>{q}</li>)}</ul>
-        </section>
-        <section>
-          <h2>Connections</h2>
-          <ul>{cls.connections.map((q) => <li>{q}</li>)}</ul>
-        </section>
-      </div>
-      <h2>Class items</h2>
-      <p>{cls.classItems}</p>
       {cls.sections?.map((s) => (
         <section class="extra">
           <h2>{s.title}</h2>
@@ -213,7 +238,6 @@ const thresholds = thresholdsOf(collection, entity)
 
   {sub && (
     <>
-      <Md text={sub.description} />
       <h2>Foundation</h2>
       <Features features={sub.foundation} blocks />
       <h2>Specialization</h2>
@@ -227,8 +251,7 @@ const thresholds = thresholdsOf(collection, entity)
 
   {domain && (
     <>
-      <Md text={domain.description} />
-      <h2>Cards</h2>
+      <h2 class="sr-only">Cards</h2>
       <div class="card-grid masonry">{domainCards.map((c) => <DomainCard card={c} />)}</div>
     </>
   )}
@@ -236,7 +259,6 @@ const thresholds = thresholdsOf(collection, entity)
   {beast && (
     <>
       {beast.attack && <Attack name="Attack" how={[beast.attack.range, cap(beast.attack.trait), beast.attack.damageType]} damage={beast.attack.damage} />}
-      {beast.advantages && <p><strong>Gain advantage on:</strong> {beast.advantages.join(', ')}</p>}
       <Features features={beast.features} blocks as="h2" />
     </>
   )}
@@ -244,20 +266,10 @@ const thresholds = thresholdsOf(collection, entity)
   {heritage && (
     <>
       <Md text={heritage.description} />
-      {'adjectives' in heritage && <p class="says">Often {heritage.adjectives.join(', ')}.</p>}
-      {variants.length > 0 && (
-        <p class="near">{variants.map((v) => <a href={ref('ancestries', v.slug)}>{v.name}</a>)}</p>
-      )}
       {heritage.features.length > 0 && (
         <>
           <h2>Features</h2>
           <Features features={heritage.features} blocks />
-        </>
-      )}
-      {'questions' in heritage && (
-        <>
-          <h2>Questions</h2>
-          <ul>{heritage.questions.map((q) => <li>{q}</li>)}</ul>
         </>
       )}
     </>
@@ -269,30 +281,15 @@ const thresholds = thresholdsOf(collection, entity)
       : <p class="says">No feature.</p>
   )}
 
-  {loot && <Md text={loot.text} />}
+  {loot && <article class="blk"><Md text={loot.text} /></article>}
 
   {stat && (
     <>
-      <p class="says">{stat.description}</p>
       {adv && <Attack name={adv.attack.name} how={[adv.attack.range, `${adv.attack.modifier} to hit`, `${adv.attack.direct ? 'direct ' : ''}${adv.attack.damageType}`]} damage={adv.attack.damage} />}
-      {adv && <p><strong>Motives & Tactics:</strong> {adv.motives}</p>}
-      {env && <p><strong>Impulses:</strong> {env.impulses}</p>}
-      {adv?.experiences && <p><strong>Experience:</strong> {adv.experiences.join(', ')}</p>}
-      {env && <p><strong>Potential Adversaries:</strong> {env.potentialAdversaries}</p>}
       <h2>Features</h2>
       <Features features={stat.features} blocks />
       <p class="compat-mark">Daggerheart™ Compatible. Terms at Daggerheart.com.</p>
     </>
-  )}
-
-  {related && related.items.length > 0 && (
-    <aside class="more" aria-label="Related">
-      <h2>{related.title}</h2>
-      <p class="near">
-        {related.items.map((e) => <a href={ref(collection, e.slug)}>{e.name}</a>)}
-        {related.more && <a class="near-all" href={related.more.href}>{related.more.label}</a>}
-      </p>
-    </aside>
   )}
 </Base>
 
@@ -306,11 +303,4 @@ const thresholds = thresholdsOf(collection, entity)
       link.search = sessionStorage.getItem(filterKey(link.pathname)) ?? ''
     } catch {}
   }
-
-  // The embed code selects itself when focused, ready to copy. A listener, not an onfocus
-  // attribute: the site's CSP runs no inline handler.
-  document.addEventListener('focusin', (event) => {
-    const { target } = event
-    if (target instanceof HTMLTextAreaElement && target.closest('.embed-code')) target.select()
-  })
 </script>

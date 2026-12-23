@@ -74,6 +74,9 @@ if (!app && !Astro.slots.has('side')) {
     `${pathname} has no dark half: put what the page is of in <Side slot="side"> (docs/ARCHITECTURE.md#design)`
   )
 }
+/* What goes with it (slot `more`) ends the dark half; in a narrow window it comes after the light one.
+   So it is drawn in both places, and halves.css shows one. */
+const more = Astro.slots.has('more')
 /* The footer's dates: the SRD file the data comes from, and this build, so a
    reader can see the site is kept up. */
 const srdDate = longDay(EDITION.date)
@@ -181,11 +184,17 @@ const builtOn = new Date().toISOString().slice(0, 10)
           <slot />
         ) : (
           <div class="halves">
-            <div class="half-dark"><div class="stay"><slot name="side" /></div></div>
+            <div class="half-dark">
+              <div class="stay">
+                <slot name="side" />
+                {more && <div class="rest"><slot name="more" /></div>}
+              </div>
+            </div>
             <div class="half-light">
               <slot name="seal" />
               <div class="light-in"><slot /></div>
             </div>
+            {more && <div class="half-dark rest"><slot name="more" /></div>}
           </div>
         )}
       </main>
