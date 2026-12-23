@@ -14,11 +14,10 @@ import {
 } from './character'
 import { find } from './data'
 import { Face } from './Face'
-import { PageName } from './Halves'
-import { cap, working } from './marks'
-import { Note } from './Note'
+import { Figure, PageName } from './Halves'
+import { cap } from './marks'
 import { LevelsNote } from './StillToChoose'
-import { type Stat, signed } from './stats'
+import { signed } from './stats'
 import { href } from './store'
 import { traitsLeft } from './traitSpread'
 import { DamageRail } from './Vitals'
@@ -166,24 +165,5 @@ export function WizardSide({
         </ol>
       </nav>
     </>
-  )
-}
-
-/** A number, over its name; it says on hover what it is and what it adds up from. */
-function Figure({ name, stat, text }: { name: string; stat: Stat | null; text: string }) {
-  return (
-    <li className="figure">
-      <Note
-        className="num"
-        label={`${name} ${stat ? stat.value : 'not known yet'}`}
-        title={name}
-        text={text}
-        lines={working(stat)}
-        total={stat?.value}
-      >
-        {stat?.value ?? '–'}
-      </Note>
-      <span className="figure-name">{name}</span>
-    </li>
   )
 }

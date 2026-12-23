@@ -9,8 +9,8 @@ test('levels a Bard from 1 to 2 through the steps', async ({ page }) => {
 
   const steps = page.getByRole('navigation', { name: 'Level up steps' })
   const foot = page.locator('.lvl-foot')
-  // The sheet's band stays: the name, and the level going up.
-  await expect(page.locator('.sheet-ident .sheet-level')).toContainText('2')
+  // The level going up, in words and on the seal between the halves.
+  await expect(page.locator('.half-dark')).toContainText('Level 1 to 2, tier 2')
   await expect(steps.getByRole('button', { name: /Achievement/ })).toHaveAttribute(
     'aria-current',
     'step'
@@ -21,12 +21,16 @@ test('levels a Bard from 1 to 2 through the steps', async ({ page }) => {
   await page.getByRole('button', { name: 'Take' }).first().click()
   await page.locator('.pick-detail button').nth(0).click()
   await page.locator('.pick-detail button').nth(1).click()
-  // The stat rows preview the raised traits.
-  await expect(page.locator('.tstat.lvl-up')).toHaveCount(2)
+  // The dark half has the two raised traits as they will be.
+  const traits = page.getByRole('list', { name: 'Your traits after this level' })
+  await expect(traits.locator('.up')).toHaveCount(2)
   await page.getByRole('button', { name: 'Take' }).nth(2).click()
 
   await foot.getByRole('button', { name: /Domain card/ }).click()
-  await page.getByRole('button', { name: 'Choose as level card' }).first().click()
+  await page
+    .getByRole('button', { name: /^Select/ })
+    .first()
+    .click()
   await foot.getByRole('button', { name: /Review/ }).click()
   await expect(page.locator('.lvl-review .diff')).toContainText('Tavern Legend')
 

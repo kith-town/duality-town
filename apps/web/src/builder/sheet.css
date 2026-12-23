@@ -37,6 +37,15 @@
   padding: 0;
   border: 0;
 }
+/* Floated, a legend stands in its fieldset's padding like any other line of it. */
+:where(.halves) legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+}
+:where(.halves) legend + * {
+  clear: both;
+}
 .halves :is(h1, h2, h3) {
   color: var(--ink);
   font-family: var(--font-heading);
@@ -140,6 +149,37 @@
   color: var(--ink-muted);
   font-size: 0.8rem;
   font-weight: 500;
+}
+
+/* Things to take one of, or to give back, a row each: what it is, then the button. */
+.offers {
+  display: grid;
+  width: 100%;
+}
+.offers > li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+}
+.offers > li:nth-child(odd) {
+  background: var(--row);
+}
+.offers > li.on {
+  background: color-mix(in srgb, var(--gold) 32%, transparent);
+}
+.offers > li.off > :first-child {
+  color: var(--ink-muted);
+}
+.offers > li > :first-child {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.offers small {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 0.82rem;
 }
 
 /* What explains itself: a dotted line under a word, and a note on hover, press or focus. */

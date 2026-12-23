@@ -54,7 +54,7 @@ export type Option = {
 }
 
 /** The highest level in a tier: an additional card from a tier's list is capped by it. */
-const TIER_TOP = [1, 1, 4, 7, 10]
+export const TIER_TOP = [1, 1, 4, 7, 10]
 
 const cost = (a: Advancement) => ADVANCEMENTS[a?.kind]?.cost ?? 99
 export const picksUsed = (draft: LevelUp) => draft.advancements.reduce((n, a) => n + cost(a), 0)

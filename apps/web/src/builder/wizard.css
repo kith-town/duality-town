@@ -51,7 +51,7 @@
   grid-template-columns: 1.6rem minmax(0, 1fr);
   column-gap: 0.4rem;
 }
-.wz-rail li > a {
+.wz-rail li > :is(a, button) {
   grid-column: 2;
 }
 .wz-rail-n {
@@ -72,23 +72,25 @@
   background: var(--gold);
   color: var(--on-gold);
 }
-.wz-rail a {
+.wz-rail :is(a, button) {
   display: grid;
   grid-template-columns: 7.9rem minmax(0, 1fr);
   align-items: baseline;
   gap: 0.4rem;
   padding: 0.22rem 0.5rem;
+  border: 0;
   border-radius: 8px;
+  background: none;
   color: var(--ink);
-  font-size: 0.9rem;
-  font-weight: 600;
-  line-height: 1.35;
+  font: 600 0.9rem / 1.35 var(--font-body);
+  text-align: left;
   text-decoration: none;
+  cursor: pointer;
 }
-.wz-rail a:hover {
+.wz-rail :is(a, button):hover {
   background: color-mix(in srgb, var(--ink) 8%, transparent);
 }
-.wz-rail a[aria-current] {
+.wz-rail :is(a, button)[aria-current] {
   background: color-mix(in srgb, var(--gold) 20%, transparent);
 }
 .wz-rail-sum {
@@ -658,7 +660,7 @@
   .wz-rail-sum {
     display: none;
   }
-  .wz-rail a {
+  .wz-rail :is(a, button) {
     display: flex;
     align-items: center;
     min-height: 44px;

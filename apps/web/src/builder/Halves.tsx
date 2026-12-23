@@ -4,6 +4,9 @@
  * own has them from Base.astro and Side.astro.
  */
 import type { ReactNode } from 'react'
+import { working } from './marks'
+import { Note } from './Note'
+import { type Stat, signed } from './stats'
 import { useTall } from './useTall'
 
 export function Halves({
@@ -51,5 +54,43 @@ export function PageName({
       <h1>{title}</h1>
       {children}
     </header>
+  )
+}
+
+/** A number on a dark half, over its name: on hover, what it is and what it adds up from. */
+export function Figure({
+  name,
+  stat,
+  text,
+  was,
+  plus = false
+}: {
+  name: string
+  stat: Stat | null | undefined
+  text?: ReactNode
+  /** What it is before the level being gained: one that changes says so. */
+  was?: number | undefined
+  /** Said with its sign, as a trait is. */
+  plus?: boolean
+}) {
+  const say = (n: number) => (plus ? signed(n) : n)
+  const up = was !== undefined && !!stat && stat.value !== was
+  return (
+    <li className={up ? 'figure up' : 'figure'}>
+      <Note
+        className="num"
+        label={`${name} ${stat ? say(stat.value) : 'not known yet'}`}
+        title={name}
+        text={text}
+        lines={working(stat)}
+        total={stat?.value}
+      >
+        {stat ? say(stat.value) : '–'}
+      </Note>
+      <span className="figure-name">
+        {name}
+        {up && <small>was {say(was)}</small>}
+      </span>
+    </li>
   )
 }

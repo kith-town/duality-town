@@ -120,7 +120,10 @@ test('levelling up scrolls only when its content demands it', async ({ page }) =
   await holds(page, 'Advancements')
 
   await foot.getByRole('button', { name: /Domain card/ }).click()
-  await page.getByRole('button', { name: 'Choose as level card' }).first().click()
+  await page
+    .getByRole('button', { name: /^Select/ })
+    .first()
+    .click()
   await holds(page, 'Domain card')
 
   await foot.getByRole('button', { name: /Review/ }).click()

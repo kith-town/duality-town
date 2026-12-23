@@ -1,0 +1,172 @@
+/* Levelling up, in the wizard's own frame (wizard.css): the dark half has the numbers as the level
+   will leave them, the light one a step at a time. */
+
+/* ---- The dark half -------------------------------------------------------------------------- */
+
+.seal .seal-was {
+  fill: var(--gold);
+}
+.lvl-who {
+  align-self: center;
+}
+.lvl-name {
+  font: 800 1.25rem / 1.2 var(--font-heading);
+}
+.lvl-who > :nth-child(2) {
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+/* A number this level changes is gold, over what it was. */
+.up > .figure-name {
+  color: var(--ink);
+}
+.up .num {
+  color: var(--gold);
+}
+.lvl-harm {
+  display: grid;
+  gap: 0.35rem;
+}
+.lvl .wz-nums {
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+}
+.lvl .lvl-traits {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-content: stretch;
+}
+.lvl-traits .num {
+  font-size: 1.45rem;
+}
+
+/* ---- The light half ------------------------------------------------------------------------- */
+
+.half-light > .lvl-top {
+  display: grid;
+  justify-items: start;
+  gap: 0.8rem;
+}
+.lvl .exp-input {
+  max-width: var(--measure);
+}
+/* What was taken is gold, as a chosen row of the wizard's is; what it still asks is under it. */
+.lvl-picks {
+  display: grid;
+  gap: 0.4rem;
+}
+.lvl-picks > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--gold) 32%, transparent);
+}
+.pick-detail {
+  grid-column: 1 / -1;
+}
+.pick-detail:not(.facets, .says) {
+  display: grid;
+  gap: 0.9rem;
+}
+.pick-detail legend {
+  margin-bottom: 0.35rem;
+  font-weight: 700;
+}
+.lvl-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6rem;
+}
+/* An option, its dots, and the button or why it cannot be taken. */
+.offers > li:has(> .track) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 9.5rem;
+}
+.offers > li > .track + * {
+  justify-self: end;
+  text-align: right;
+}
+.lvl .fields {
+  grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+  max-width: var(--measure);
+}
+.lvl-of {
+  align-items: center;
+}
+.lvl-of > span {
+  margin-right: 0.3rem;
+  color: var(--ink-muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.lvl .lvl-of .facet {
+  justify-content: center;
+  min-width: 2.3rem;
+}
+
+/* ---- The review ----------------------------------------------------------------------------- */
+
+.lvl-review {
+  display: grid;
+  justify-items: start;
+  gap: 1.2rem;
+}
+.diff {
+  width: 100%;
+  max-width: var(--measure);
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.diff :is(th, td) {
+  padding: 0.45rem 0.9rem;
+  text-align: center;
+}
+.diff tr > :first-child {
+  text-align: left;
+}
+.diff thead th {
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.diff tbody tr:nth-child(odd) > * {
+  background: var(--row);
+}
+.diff tbody tr > :first-child {
+  border-radius: 8px 0 0 8px;
+  font-weight: 700;
+}
+.diff tbody tr > :last-child {
+  border-radius: 0 8px 8px 0;
+  font-weight: 700;
+}
+.diff tbody td {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Narrower ------------------------------------------------------------------------------- */
+
+/* The steps slide along the foot of the dark half, where the seal would lie over them: the levels
+   are in words under the page's name. */
+@media (max-width: 60rem) {
+  .lvl .seal {
+    display: none;
+  }
+}
+@media (max-width: 40rem) {
+  .lvl-picks > li,
+  .offers > li:has(> .track) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0.3rem;
+  }
+  .lvl-picks > li > .of,
+  .offers > li > .track {
+    grid-area: 2 / 1;
+  }
+  .lvl-picks .pick-detail {
+    margin-top: 0.3rem;
+  }
+}

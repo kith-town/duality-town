@@ -7,40 +7,16 @@ import { MAX_LEVEL } from './character'
 import type { Desk } from './desk'
 import { FeaturesPane } from './FeaturesPane'
 import { GearPane } from './GearPane'
-import { Note } from './Note'
 import { PartyPane } from './PartyPane'
 import { DeckPane, PlayPane } from './PlayPane'
 import type { RollLog } from './rollLog'
+import { Seal } from './Seal'
 import type { AtTable } from './Sheet'
 import { SheetLog } from './SheetLog'
 import { Unfinished } from './StillToChoose'
 import { StoryPane } from './StoryPane'
 import { href, type SheetPage } from './store'
 import type { Printing } from './usePrinting'
-
-/** The level on the seam between the halves, in the site's own mark: half dark, half gold. */
-function Seal({ level, tier }: { level: number; tier: number }) {
-  const long = level > 9
-  return (
-    <div className="seal">
-      <Note label={`Level ${level}, tier ${tier}`} title={`Level ${level}`} text={`Tier ${tier}.`}>
-        <svg viewBox="0 0 64 64" aria-hidden="true">
-          <polygon
-            className="seal-all"
-            points="32,4 48.5,9.3 58.6,23.3 58.6,40.7 48.5,54.7 32,60 15.5,54.7 5.4,40.7 5.4,23.3 15.5,9.3"
-          />
-          <path className="seal-half" d="M32 4 48.5 9.3 58.6 23.3V40.7L48.5 54.7 32 60Z" />
-          <text className="seal-word" x="30" y="37.5" textAnchor="end">
-            Lv
-          </text>
-          <text className={long ? 'seal-n long' : 'seal-n'} x="34" y={long ? 38.5 : 41}>
-            {level}
-          </text>
-        </svg>
-      </Note>
-    </div>
-  )
-}
 
 /** What the owner does with the whole sheet, or a reader. */
 function Acts({

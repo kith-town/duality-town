@@ -31,7 +31,7 @@
     margin: -0.65rem -0.35rem;
     padding: 0.65rem 0.35rem;
   }
-  :root :is(.exps li, .wz-rail a) {
+  :root :is(.exps li, .wz-rail a, .wz-rail button) {
     min-height: 40px;
   }
   :root .mx-row {

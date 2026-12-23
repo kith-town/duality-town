@@ -139,31 +139,32 @@ export function SetAside({
   if (!over.length) return null
   const vaulted = over.slice(down.length).map(k => k.name)
   return (
-    <fieldset className="set-aside">
-      <legend>Your loadout is full</legend>
-      <p className="hint">
+    <fieldset className="blk">
+      <legend>
+        <h3>Your loadout is full</h3>
+      </legend>
+      <p>
         {vaulted.length
           ? `${vaulted.join(' and ')} ${vaulted.length === 1 ? 'goes' : 'go'} to your vault. To hold ${vaulted.length === 1 ? 'it' : 'one'} now, for free, set another card aside:`
           : `${over.map(k => k.name).join(' and ')} ${over.length === 1 ? 'joins' : 'join'} your loadout. Set aside in the vault:`}
       </p>
-      <div className="rest-hand">
+      <div className="facets">
         {hand.map(k => (
-          <Button native key={k.slug}>
-            <button
-              type="button"
-              className="facet"
-              aria-pressed={down.includes(k.slug)}
-              onClick={() =>
-                set(
-                  down.includes(k.slug)
-                    ? down.filter(s => s !== k.slug)
-                    : [...down, k.slug].slice(-over.length)
-                )
-              }
-            >
-              {k.name}
-            </button>
-          </Button>
+          <button
+            key={k.slug}
+            type="button"
+            className="facet"
+            aria-pressed={down.includes(k.slug)}
+            onClick={() =>
+              set(
+                down.includes(k.slug)
+                  ? down.filter(s => s !== k.slug)
+                  : [...down, k.slug].slice(-over.length)
+              )
+            }
+          >
+            {k.name}
+          </button>
         ))}
       </div>
     </fieldset>

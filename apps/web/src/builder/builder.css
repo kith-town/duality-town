@@ -2,14 +2,12 @@
    Same tokens, boxes and type as the reference pages, tightened for a surface that is
    used, not read: 13.5px text, 10px labels, 30px controls, and one shape per resource. */
 
-.sheet,
-.lvl {
+.sheet {
   font-size: 0.9rem;
   line-height: 1.4;
   --tint: rgb(232 195 106 / 0.22);
 }
-.sheet :focus-visible,
-.lvl :focus-visible {
+.sheet :focus-visible {
   outline: 2px solid var(--link);
   outline-offset: 1px;
 }
@@ -393,8 +391,7 @@ span.track[role='img'] {
   justify-content: space-between;
   gap: 0.5rem;
 }
-.sheet .box-label,
-.lvl .box-label {
+.sheet .box-label {
   padding-block: 3px;
 }
 /* What the character can do about the hit, a line to itself under the answers. */
@@ -403,8 +400,7 @@ span.track[role='img'] {
   display: flex;
   gap: 0.25rem;
 }
-.sheet .facet,
-.lvl .facet {
+.sheet .facet {
   min-height: 26px;
   font-size: 0.76rem;
 }
@@ -538,7 +534,6 @@ span.track[role='img'] {
 /* The one card frame. The colour band is the header and holds the card's whole
    identity; the colour is a domain's, or the kind's own. */
 .sheet,
-.lvl,
 .pp-page {
   --kind-weapon: #4b4a5e;
   --kind-armor: var(--teal);
@@ -1110,271 +1105,7 @@ span.track[role='img'] {
 }
 
 /* ---- Level up ---- */
-
-.lvl-sec {
-  padding: 0.55rem 0.7rem 0.65rem;
-}
-.lvl-sec > p:first-child {
-  margin-top: 0;
-}
-.lvl-done {
-  margin-top: 1rem;
-}
-/* The level up sits in the sheet's frame: one step at a time under the stat rows,
-   with Back and Next at its foot, kept in view while the step scrolls. */
-.lvl-step {
-  display: grid;
-  gap: 0.75rem;
-  margin-top: 0.75rem;
-  scroll-margin-top: 4rem;
-}
-.lvl-step .box {
-  margin-top: 0;
-}
-.lvl-foot {
-  position: sticky;
-  bottom: 0;
-  z-index: 4;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.5rem 0.7rem;
-  border-radius: var(--sq);
-  background: var(--band);
-  color: var(--on-band);
-  box-shadow: 0 -8px 18px -10px rgb(36 26 51 / 0.6);
-}
-.lvl-foot-left {
-  flex: 1;
-  color: var(--plum-tint);
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-.lvl-foot .btn.ghost {
-  background: transparent;
-  border-color: var(--plum-tint);
-  color: var(--on-band);
-}
-.lvl-foot :focus-visible {
-  outline-color: var(--gold);
-}
-/* The steps take the place of the sheet's pages in the band. */
-.lvl-steps button {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.2rem 0.6rem;
-  border: 0;
-  border-bottom: 3px solid transparent;
-  background: none;
-  color: var(--plum-tint);
-  font-weight: 600;
-  cursor: pointer;
-}
-.lvl-steps button:hover {
-  color: var(--on-band);
-}
-.lvl-steps button[aria-current='step'] {
-  border-bottom-color: var(--gold);
-  color: var(--on-band);
-  font-weight: 700;
-}
-.lvl-step-n {
-  display: grid;
-  place-items: center;
-  width: 1.3rem;
-  height: 1.3rem;
-  border: 1.5px solid currentColor;
-  border-radius: var(--sq);
-  font-size: 0.72rem;
-  font-weight: 800;
-}
-.lvl-steps .done .lvl-step-n {
-  border-color: var(--gold);
-  background: var(--gold);
-  color: var(--on-gold);
-}
-/* A number this level changes: gold, with what it was under its name. */
-.tstat.lvl-up {
-  border-color: var(--gold);
-  background: var(--tint);
-}
-.tstat.lvl-up .tstat-num {
-  border-color: var(--gold);
-}
-.lvl-vital {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.15rem 0.2rem;
-}
-.lvl-vital b {
-  display: grid;
-  place-items: center;
-  min-width: 2.1rem;
-  height: 2.1rem;
-  padding: 0 0.3rem;
-  border: 2px solid var(--frame);
-  border-radius: 6px 6px 14px 14px;
-  color: var(--plum);
-  font-family: var(--font-heading);
-  font-size: 1.3rem;
-  line-height: 1;
-}
-.lvl-vital > span {
-  display: grid;
-  font-size: 0.69rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  line-height: 1.25;
-  text-transform: uppercase;
-}
-.lvl-vital small {
-  color: var(--ink-muted);
-  font-size: inherit;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: none;
-}
-.lvl-vital.lvl-up b {
-  border-color: var(--gold);
-  background: var(--tint);
-}
-.lvl-review .diff {
-  max-width: 34rem;
-}
 /* On a phone the steps keep to one row: numbers, and the current step's name. */
-@media (max-width: 46rem) {
-  .lvl-steps button:not([aria-current='step']) .lvl-step-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .lvl-foot {
-    gap: 0.5rem;
-    padding-inline: 0.5rem;
-  }
-}
-.todo-go {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--link);
-  font: inherit;
-  text-align: left;
-  text-decoration: underline;
-  cursor: pointer;
-}
-.picks {
-  list-style: none;
-  margin: 0 0 0.6rem;
-  padding: 0;
-  display: grid;
-  gap: 0.35rem;
-}
-.picks li {
-  padding: 0.35rem 0.5rem;
-  border: 2px solid var(--gold);
-  border-radius: 8px;
-  background: var(--tint);
-}
-.pick-head {
-  display: flex;
-  align-items: baseline;
-  gap: 0.6rem;
-}
-.pick-head .mini {
-  margin-left: auto;
-}
-.pick-detail {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  margin: 0.3rem 0 0;
-}
-.opt-tier h3 {
-  margin: 0.5rem 0 0.2rem;
-  font-size: 0.9rem;
-}
-.opt-tier h3 small {
-  font-family: var(--font-body);
-  font-size: 0.72rem;
-  font-weight: 600;
-  text-transform: none;
-  color: var(--ink-muted);
-}
-.opts {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  columns: 2;
-  column-gap: 1.25rem;
-}
-.opts li {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 30px;
-  break-inside: avoid;
-  border-bottom: 1px solid var(--rule);
-}
-.opt-gain {
-  font-weight: 600;
-}
-.opt-gain i {
-  font-weight: 400;
-  color: var(--ink-muted);
-}
-.opts li.blocked .opt-gain {
-  color: var(--ink-muted);
-}
-.opt-why {
-  margin-left: auto;
-  font-size: 0.72rem;
-  color: var(--ink-muted);
-  text-align: right;
-}
-.opts .track {
-  flex: none;
-}
-.opts .mark {
-  width: 14px;
-  height: 14px;
-}
-.diff {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.84rem;
-}
-.diff th {
-  text-align: left;
-  font-weight: 600;
-  padding: 0.15rem 0;
-}
-.diff td {
-  padding: 0.15rem 0.3rem;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.diff tr + tr {
-  border-top: 1px solid var(--rule);
-}
-.diff b {
-  font-family: var(--font-heading);
-  font-size: 1.05rem;
-  color: var(--plum);
-}
-.todo {
-  margin: 0.6rem 0;
-  padding: 0.4rem 0.5rem 0.4rem 1.5rem;
-  border-radius: 8px;
-  background: var(--tint);
-  font-size: 0.8rem;
-  font-weight: 600;
-}
 
 /* ---- Narrow screens ---- */
 @media (max-width: 68rem) {
@@ -1396,7 +1127,6 @@ span.track[role='img'] {
 }
 @media (pointer: coarse) {
   .sheet .facet,
-  .lvl .facet,
   .mini.use {
     min-height: 36px;
   }
@@ -1448,9 +1178,6 @@ span.track[role='img'] {
   }
   .traits {
     gap: 0.25rem;
-  }
-  .opts {
-    columns: 1;
   }
 }
 .pcard.item .pcard-type {
@@ -1537,12 +1264,10 @@ span.track[role='img'] {
 
 /* One corner for every small shape: a squircle, never a pill. The stat shields keep
    their half-round foot, which is theirs alone. */
-.sheet,
-.lvl {
+.sheet {
   --sq: 5px;
 }
 .sheet .pane-head,
-.lvl .pane-head,
 .sheet .box > .box-label {
   border-radius: var(--sq);
 }
@@ -1808,14 +1533,6 @@ span.track[role='img'] {
   flex-wrap: wrap;
   gap: 0.3rem;
   margin: 0.4rem 0;
-}
-.set-aside {
-  margin: 0.6rem 0;
-  padding: 0;
-  border: 0;
-}
-.set-aside legend {
-  font-weight: 700;
 }
 .dice-log {
   border-top: 1px solid var(--rule);
@@ -2179,42 +1896,6 @@ dialog.beast-pick {
   font-weight: 600;
   text-align: right;
 }
-.training select {
-  min-width: 0;
-  min-height: 28px;
-  padding: 0 0.4rem;
-  border: 1.5px solid var(--plum-tint);
-  border-radius: 5px;
-  background: var(--paper-raised);
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.82rem;
-  font-weight: 500;
-}
-.training ul {
-  display: grid;
-  gap: 0.3rem;
-  margin: 0.2rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-.training li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.3rem 0.5rem;
-  font-size: 0.82rem;
-}
-.training li > span {
-  flex: 1 1 12rem;
-}
-.training .tstat-badge {
-  display: inline;
-  margin-left: 0.4rem;
-  font-size: 0.62rem;
-  font-weight: 700;
-  text-transform: uppercase;
-}
 /* The Martial Artist's stances: the active one stands out. */
 .stances {
   display: grid;
@@ -2247,12 +1928,6 @@ dialog.beast-pick {
 .stances > st-button > button {
   justify-self: start;
 }
-.training-add {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  margin-top: 0.35rem;
-}
 @media (max-width: 46rem) {
   .beast-list button {
     flex-wrap: wrap;
@@ -2263,63 +1938,6 @@ dialog.beast-pick {
     padding-left: 2.5rem;
     text-align: left;
   }
-}
-
-/* Multiclass, card exchange and the cards that stay in the vault for good. */
-.multi-pick {
-  display: grid;
-  gap: 0.45rem;
-  margin-top: 0.35rem;
-}
-.multi-gain {
-  padding: 0.35rem 0.55rem;
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-  background: var(--paper-sunk);
-  font-size: 0.8rem;
-}
-.multi-gain p {
-  margin: 0 0 0.25rem;
-}
-.multi-gain p:last-child {
-  margin-bottom: 0;
-}
-.exchange {
-  display: grid;
-  gap: 0.35rem;
-  margin-top: 0.75rem;
-  padding-top: 0.55rem;
-  border-top: 1px solid var(--rule);
-}
-.exchange h3 {
-  margin: 0;
-  font-size: 0.9rem;
-}
-.exchange h3 small {
-  font-family: var(--font-body);
-  font-size: 0.72rem;
-  font-weight: 500;
-  color: var(--ink-muted);
-}
-.exchange label {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.2rem 0.5rem;
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-.exchange select {
-  flex: 1 1 14rem;
-  min-width: 0;
-  min-height: 30px;
-  padding: 0 0.4rem;
-  border: 1.5px solid var(--frame);
-  border-radius: 5px;
-  background: var(--paper-raised);
-  color: var(--ink);
-  font: inherit;
-  font-weight: 500;
 }
 .for-good {
   display: flex;
@@ -3098,9 +2716,6 @@ st-stat-row.traits {
   /* One half over the other, with buttons along the foot: the sign stands over them, what the
      page still needs is said beside it, and a message lies over both. */
   @media (max-width: 60rem) {
-    &:has(.wz-foot, .lvl-foot) {
-      --st-stop-sign-lift: 3.6rem;
-    }
     & .wz-nav > .wz-left {
       max-width: calc(100% - var(--stop-side));
     }

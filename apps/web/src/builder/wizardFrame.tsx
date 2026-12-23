@@ -18,6 +18,7 @@ import { Note } from './Note'
 import { StillHere } from './StillToChoose'
 import { href } from './store'
 import { focusSoon, type Peek } from './usePeek'
+import { NARROW } from './useStep'
 import { gaps, PAGE_LABEL, type Page } from './wizardPages'
 
 export type Change = (change: (c: Character) => Character) => void
@@ -45,9 +46,6 @@ export type FrameCtx = {
   ) => void
 }
 export const Frame = createContext<FrameCtx | null>(null)
-
-/** The page's width where the halves stack (styles/halves.css). */
-export const NARROW = '(max-width: 60rem)'
 
 /** An entry of a page's list, read in full. */
 export type Entry = {

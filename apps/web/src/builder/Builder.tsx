@@ -16,8 +16,9 @@ import { ownBack } from './homebrew'
 import { StoryStep } from './StoryStep'
 import { updateCharacter } from './store'
 import { TraitsStep } from './TraitsStep'
+import { useStep } from './useStep'
 import { WizardSide } from './WizardSide'
-import { type Change, Frame, type FrameCtx, NARROW } from './wizardFrame'
+import { type Change, Frame, type FrameCtx } from './wizardFrame'
 import { noOffhand, PAGES, type Page } from './wizardPages'
 
 /** SRD text the page hands in: each creation step's own words, and each trait's. */
@@ -90,22 +91,8 @@ export default function Builder({
     p === 'secondary' && noOffhand(c) ? PAGES[PAGES.indexOf(p) + dir] : p
   const [full, setFull] = useFull()
   const [toast, setToast] = useState<Notice | null>(null)
-  const [moved, setMoved] = useState(false)
-  const last = useRef(page)
   const steps = useRef<HTMLElement>(null)
-  // The next step starts at its top: on a phone, under the row of steps, which keeps it in view.
-  useEffect(() => {
-    const row = steps.current
-    const el = row?.querySelector<HTMLElement>('[aria-current]')
-    if (row && el && row.scrollWidth > row.clientWidth)
-      row.scrollLeft = el.offsetLeft - (row.clientWidth - el.offsetWidth) / 2
-    if (last.current === page) return
-    last.current = page
-    setMoved(true)
-    const top = window.matchMedia(NARROW).matches ? row : row?.closest('.halves')
-    if (top && top.getBoundingClientRect().top < 0)
-      top.scrollIntoView({ block: 'start', behavior: 'instant' })
-  }, [page])
+  const moved = useStep(steps, page)
   useEffect(() => {
     if (!toast) return
     const t = window.setTimeout(() => setToast(null), 30000)
