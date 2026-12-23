@@ -54,7 +54,7 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
   const { loaded, tables } = useTables()
   const kithCampaign = tables.find(t => t.id === id)?.kithCampaignId
 
-  useKithSeat(id, assigned)
+  useKithSeat(id, live)
 
   // A session the GM started: the assigned character starts it too, once.
   useEffect(() => {

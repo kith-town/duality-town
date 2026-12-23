@@ -21,6 +21,7 @@ import { isForAnother } from '../lib/auth/paths'
 import { savedOn } from '../lib/savedOn'
 import { type Identity, json, sameOrigin } from './auth/index'
 import type { Sql } from './db'
+import { showsAnew } from './kithCharacter'
 import { dropPortraits, type PortraitStore, portraitKeys } from './portraits'
 import { saveOn } from './saveOn'
 import { dropShare, handleShare } from './shares'
@@ -44,7 +45,9 @@ export async function handleCharacters(
   sql: Sql,
   who: (request: Request) => Promise<Identity | null>,
   now = Date.now(),
-  portraits?: PortraitStore
+  portraits?: PortraitStore,
+  /** A character deleted, or saved with another name or privacy: its campaigns' Kith.town pages hear after the answer. */
+  changed?: (accountId: string, id: string) => void
 ): Promise<Response | null> {
   const url = new URL(request.url)
   const path = url.pathname.replace(/(.)\/$/, '$1')
@@ -65,7 +68,7 @@ export async function handleCharacters(
       ? handleShare(request, sql, me, share, now)
       : json({ errorMessage: 'No such character' }, 404)
   if (!ID.test(id)) return json({ errorMessage: 'No such character' }, 404)
-  if (method === 'PUT') return save(request, sql, me.accountId, id, portraits)
+  if (method === 'PUT') return save(request, sql, me.accountId, id, portraits, changed)
   if (method === 'DELETE') {
     const before = await sql.first<{ body: string }>(
       'select body from characters where account_id = ? and id = ?',
@@ -83,6 +86,7 @@ export async function handleCharacters(
     )
     await dropPortraits(sql, portraits, me.accountId, portraitKeys(before?.body))
     await dropShare(sql, me.accountId, id)
+    changed?.(me.accountId, id)
     return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } })
   }
   return null
@@ -106,7 +110,8 @@ async function save(
   sql: Sql,
   accountId: string,
   id: string,
-  portraits: PortraitStore | undefined
+  portraits: PortraitStore | undefined,
+  changed?: (accountId: string, id: string) => void
 ): Promise<Response> {
   const text = await request.text()
   if (new TextEncoder().encode(text).length > MAX_BODY_BYTES)
@@ -138,6 +143,7 @@ async function save(
     const saved = await saveOn(sql, 'characters', { accountId, id, on }, body)
     if ('answer' in saved) return saved.answer
     await dropGone(sql, portraits, accountId, existing.body, text)
+    if (showsAnew(existing.body, text)) changed?.(accountId, id)
     return json(saved.kept)
   }
   // The saved one is newer: it is kept, and answered, so the caller takes it.
@@ -159,6 +165,7 @@ async function save(
     body.updatedAt
   )
   await dropGone(sql, portraits, accountId, existing?.body, text)
+  if (showsAnew(existing?.body, text)) changed?.(accountId, id)
   return json(body)
 }
 

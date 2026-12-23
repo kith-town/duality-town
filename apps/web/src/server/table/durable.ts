@@ -23,6 +23,8 @@ import {
 } from 'kithtown/kith/worker/rooms'
 import { CLOSED, readClientMessage, TABLE_PROTOCOL } from '../../table/protocol'
 import { d1Sql } from '../db'
+import type { Env } from '../env'
+import { type Played, tellCharacter } from '../kithCharacter'
 import { type MomentsEnv, postMoments } from './moments'
 import type { StopHeard, StopRaised, StopTurn } from './pause'
 import { type Person, TableLogic, type TableRoomApi } from './room'
@@ -33,11 +35,12 @@ export class TableRoom extends DurableObject implements TableRoomApi {
   private logic: TableLogic
   private readonly hub: RoomHub<Socket>
 
-  private readonly momentsEnv: MomentsEnv
+  private readonly bindings: MomentsEnv & Pick<Env, 'KITH'>
+  private readonly telling = new Map<string, Promise<boolean>>()
 
   constructor(ctx: DurableObjectState, env: unknown) {
     super(ctx, env as never)
-    this.momentsEnv = env as MomentsEnv
+    this.bindings = env as MomentsEnv & Pick<Env, 'KITH'>
     this.hub = new RoomHub(ctx)
     this.logic = new TableLogic(storageSql(ctx.storage))
     // A keep-alive the room answers without waking from hibernation.
@@ -73,7 +76,37 @@ export class TableRoom extends DurableObject implements TableRoomApi {
   }
 
   assign(accountId: string, character: unknown): void {
-    if (this.logic.assign(accountId, character)) this.broadcast()
+    const played = this.logic.playedBy(accountId)
+    if (!this.logic.assign(accountId, character)) return
+    this.broadcast()
+    this.tellPlayed(accountId, played)
+  }
+
+  /** The character they play now, on their Kith.town seat; whether it shows there. */
+  tellKith(accountId: string): Promise<boolean> {
+    // One at a time, each saying what is played by its turn: the last one said is the last there.
+    const said = (this.telling.get(accountId) ?? Promise.resolve(false)).then(async () => {
+      const tableId = this.logic.tableId()
+      const { KITH, SHARED } = this.bindings
+      if (tableId === null || !SHARED) return false
+      const seat = { tableId, accountId }
+      const played = this.logic.playedBy(accountId)
+      return tellCharacter(KITH, d1Sql(SHARED), seat, played).catch(error => {
+        console.warn('[tables] a character was not told to Kith.town', error)
+        return false
+      })
+    })
+    this.telling.set(accountId, said)
+    void said.then(() => {
+      if (this.telling.get(accountId) === said) this.telling.delete(accountId)
+    })
+    return said
+  }
+
+  /** Told only what Kith.town shows of it: not every mark on the sheet. */
+  private tellPlayed(accountId: string, before: Played | null): void {
+    if (JSON.stringify(before) === JSON.stringify(this.logic.playedBy(accountId))) return
+    this.ctx.waitUntil(this.tellKith(accountId))
   }
 
   addFear(change: number): void {
@@ -164,6 +197,7 @@ export class TableRoom extends DurableObject implements TableRoomApi {
       return
     }
     const moments = this.logic.takeMoments(account, message)
+    const played = message.type === 'character' ? this.logic.playedBy(account) : null
     const applied = this.logic.apply(account, message)
     if (applied === 'refused') {
       sendQuietly(ws, JSON.stringify({ type: 'refused', reason: 'Not yours to change' }))
@@ -177,15 +211,14 @@ export class TableRoom extends DurableObject implements TableRoomApi {
     }
     this.broadcast()
     this.post(moments)
+    if (message.type === 'character') this.tellPlayed(account, played)
   }
 
   /** Moments to the campaign's bound channel, after the table has them; never holds the room up. */
   private post(lines: string[]): void {
     const tableId = this.logic.tableId()
-    if (lines.length === 0 || tableId === null || !this.momentsEnv.SHARED) return
-    this.ctx.waitUntil(
-      postMoments(d1Sql(this.momentsEnv.SHARED), this.momentsEnv.BOT, tableId, lines)
-    )
+    if (lines.length === 0 || tableId === null || !this.bindings.SHARED) return
+    this.ctx.waitUntil(postMoments(d1Sql(this.bindings.SHARED), this.bindings.BOT, tableId, lines))
   }
 
   override webSocketClose(ws: Socket, code: number): void {

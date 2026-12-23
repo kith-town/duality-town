@@ -31,10 +31,15 @@ function takenOffBefore(sql: ReturnType<typeof testSql>, id: string) {
   sql.sqlite.query('update live_tables set kith_campaign_id = null where id = ?').run(id)
 }
 
-const rooms: TableRooms = () =>
-  new Proxy({}, { get: () => async () => undefined }) as ReturnType<TableRooms>
-
 function world(kith = fakeKith()) {
+  /** Whose character the room was asked to say again. */
+  const told: string[] = []
+  const tellKith = async (accountId: string) => told.push(accountId) > 0
+  const rooms: TableRooms = () =>
+    new Proxy(
+      {},
+      { get: (_, name) => (name === 'tellKith' ? tellKith : async () => undefined) }
+    ) as ReturnType<TableRooms>
   const sql = testSql()
   for (const w of [GM, RAE, KIT])
     sql.sqlite
@@ -65,7 +70,7 @@ function world(kith = fakeKith()) {
     await call(RAE, 'POST', 'join/', { invite: t.invite })
     return t
   }
-  return { call, table, kith, sql }
+  return { call, table, kith, sql, told }
 }
 
 describe('a Kith table’s Discord channel and recaps', () => {
@@ -210,61 +215,15 @@ describe('a Kith table’s Discord channel and recaps', () => {
 })
 
 describe('a seated player’s character on their Kith seat', () => {
-  const save = (
-    sql: ReturnType<typeof testSql>,
-    account: Identity,
-    id: string,
-    body: Record<string, unknown>
-  ) =>
-    sql.sqlite
-      .query('insert into characters (account_id, id, body, updated_at) values (?, ?, ?, 0)')
-      .run(account.accountId, id, JSON.stringify({ id, ...body }))
-
-  it('puts its name and sheet address on Kith, as the player', async () => {
-    const { call, table, kith, sql } = world()
+  it('is said again by the room when their page asks, and by nobody else’s', async () => {
+    const { call, table, told } = world()
     const t = await table()
+    const ask = (as: Identity) => call(as, 'PUT', `${t.id}/kith/character/`)
+    expect((await ask(RAE)).status).toBe(404)
     await call(GM, 'PUT', `${t.id}/kith/`, { link: 'https://kith.town/table/campaign/c1' })
-    save(sql, RAE, 'ch1', { name: ' Marlowe ' })
-    const res = await call(RAE, 'PUT', `${t.id}/kith/character/`, { characterId: 'ch1' })
-    expect((await res.json()) as unknown).toEqual({ synced: true })
-    expect(kith.state.characters).toEqual([
-      {
-        viewer: '2',
-        body: {
-          name: 'Marlowe',
-          sheetUrl: 'https://duality.town/build/c/ch1/'
-        }
-      }
-    ])
-  })
-
-  it('leaves a private sheet’s address out, and sends nobody else’s character', async () => {
-    const { call, table, kith, sql } = world()
-    const t = await table()
-    await call(GM, 'PUT', `${t.id}/kith/`, { link: 'https://kith.town/table/campaign/c1' })
-    save(sql, RAE, 'ch1', { name: 'Marlowe', private: true })
-    save(sql, GM, 'ch2', { name: 'Not hers' })
-    await call(RAE, 'PUT', `${t.id}/kith/character/`, { characterId: 'ch1' })
-    expect(kith.state.characters.map(c => c.body)).toEqual([{ name: 'Marlowe', sheetUrl: null }])
-    expect((await call(RAE, 'PUT', `${t.id}/kith/character/`, { characterId: 'ch2' })).status).toBe(
-      404
-    )
-    expect((await call(GM, 'PUT', `${t.id}/kith/character/`, { characterId: 'ch2' })).status).toBe(
-      403
-    )
-    expect(kith.state.characters).toHaveLength(1)
-  })
-
-  it('answers synced: false when Kith is away, and the table plays on', async () => {
-    const kith = fakeKith()
-    const { call, table, sql } = world(kith)
-    const t = await table()
-    await call(GM, 'PUT', `${t.id}/kith/`, { link: 'https://kith.town/table/campaign/c1' })
-    save(sql, RAE, 'ch1', { name: 'Marlowe' })
-    kith.state.up = false
-    const res = await call(RAE, 'PUT', `${t.id}/kith/character/`, { characterId: 'ch1' })
-    expect(res.status).toBe(200)
-    expect((await res.json()) as unknown).toEqual({ synced: false })
+    expect((await (await ask(RAE)).json()) as unknown).toEqual({ synced: true })
+    expect((await ask(GM)).status).toBe(403)
+    expect(told).toEqual([RAE.accountId])
   })
 })
 

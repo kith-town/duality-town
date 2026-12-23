@@ -50,10 +50,11 @@ its own seats.
   second step (`bindKithChannel`, `src/server/kith.ts`). Unlinking leaves the binding; `/duality
   unbind` clears it. Unlinked tables bind by hand as before.
 - **The character.** A seated player's character at a linked table goes on their own seat on
-  the Kith roster (`PUT /api/tables/<id>/kith/character/`, sent when they assign it or rename
-  it): its name as saved to their account, and its sheet's address (`/build/c/<id>/`) unless
-  they made the sheet private. Kith keeps it as the player's own character; Kith refusing or away
-  changes nothing here.
+  the Kith roster: its name, and its sheet's address (`/build/c/<id>/`) unless they made the sheet
+  private. The table's room says it as it changes there (`src/server/kithCharacter.ts`): brought,
+  renamed, shared or not, and off again once they play none or delete it. Opening the campaign's
+  page has the room say it again (`PUT /api/tables/<id>/kith/character/`), for one that missed.
+  Kith keeps it as the player's own character; Kith refusing or away changes nothing here.
 - **Made on Kith.** A GM who makes a table on Kith and picks Daggerheart may have it made here
   too: Kith calls the `KithSite` entrypoint (`src/worker.ts`, by a service binding, which only a
   Worker on this Cloudflare account can make; its props name it `{ caller: "kith" }`), which finds or
