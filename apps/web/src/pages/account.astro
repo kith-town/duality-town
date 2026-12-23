@@ -16,7 +16,7 @@ const kith = kithAccountSettings('Duality.town')
 ---
 <Base title="Your account" description="Your Duality.town account: where sign-in, email and notifications are set, and downloading or deleting your data.">
   <Side slot="side" title="Your account">
-    <p slot="about" data-signed-in hidden>Signed in as <strong data-name></strong></p>
+    <p slot="about" class="js-only" data-who data-waiting-page>Loading your account…</p>
   </Side>
 
   <p data-signed-out hidden>
@@ -70,6 +70,7 @@ const kith = kithAccountSettings('Duality.town')
   import { AUTH_PATHS, signInFor } from '../lib/auth/paths'
   import { deleteAccount, refreshSession, sessionState, subscribeSession } from '../lib/auth/session'
   import { dropFeedbackDraft } from '../lib/feedbackDraft'
+  import { layOut } from '../lib/masonry'
 
   const signInLink = document.querySelector<HTMLAnchorElement>('[data-sign-in]')
   if (signInLink) signInLink.href = signInFor('/account/', window.location.hostname)
@@ -77,7 +78,8 @@ const kith = kithAccountSettings('Duality.town')
   const signedIn = document.querySelectorAll<HTMLElement>('[data-signed-in]')
   const signedOut = document.querySelector<HTMLElement>('[data-signed-out]')
   const unknown = document.querySelector<HTMLElement>('[data-unknown]')
-  const name = document.querySelector<HTMLElement>('[data-name]')
+  const who = document.querySelector<HTMLElement>('[data-who]')
+  const blocks = document.querySelector<HTMLElement>('.masonry[data-signed-in]')
   const form = document.querySelector<HTMLFormElement>('[data-delete]')
   const answer = document.querySelector<HTMLElement>('[data-answer]')
 
@@ -86,7 +88,19 @@ const kith = kithAccountSettings('Duality.town')
     for (const el of signedIn) el.hidden = s.status !== 'signedIn'
     if (signedOut) signedOut.hidden = s.status !== 'signedOut'
     if (unknown) unknown.hidden = !(s.status === 'loading' && s.failed)
-    if (name && s.status === 'signedIn') name.textContent = s.account.name ?? 'you'
+    if (who && (s.status !== 'loading' || s.failed)) {
+      // One line whoever is here, so what is under it keeps its place.
+      const name = document.createElement('strong')
+      if (s.status === 'signedIn') name.textContent = s.account.name ?? 'you'
+      who.replaceChildren(
+        ...(s.status === 'signedIn'
+          ? ['Signed in as ', name]
+          : [s.status === 'signedOut' ? 'You are not signed in.' : 'Not known yet.'])
+      )
+      who.removeAttribute('data-waiting-page')
+    }
+    // Set in its columns as it shows, not a frame later.
+    if (blocks && !blocks.hidden) layOut({ el: blocks, gap: 0, width: blocks.clientWidth })
   }
   subscribeSession(render)
   render()

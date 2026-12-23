@@ -135,9 +135,7 @@ export function TableSeatSheet({
 }
 
 const Opening = ({ text = 'Opening the campaign…' }: { text?: string | undefined }) => (
-  <div data-waiting-page="">
-    <Waiting>{text}</Waiting>
-  </div>
+  <Waiting>{text}</Waiting>
 )
 
 function SeatSheet({

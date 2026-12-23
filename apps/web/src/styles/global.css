@@ -5,14 +5,44 @@
 @import '@fontsource/montserrat/600.css';
 @import '@fontsource/montserrat/700.css';
 
-/* Arial set to Montserrat's measure, so the text keeps its lines when the font lands. */
+/* Arial set to each face's own measure, a weight at a time, so the text keeps its lines when the
+   font lands. */
 @font-face {
   font-family: 'Montserrat Fallback';
+  /* 500 too: with no file of its own, it is drawn with 400's. */
+  font-weight: 400 500;
   src: local('Arial'), local('Liberation Sans'), local('Helvetica');
-  ascent-override: 85.79%;
-  descent-override: 22.24%;
+  ascent-override: 86.74%;
+  descent-override: 22.49%;
   line-gap-override: 0%;
-  size-adjust: 112.83%;
+  size-adjust: 111.6%;
+}
+@font-face {
+  font-family: 'Montserrat Fallback';
+  font-weight: 600;
+  src: local('Arial Bold'), local('Liberation Sans Bold'), local('Helvetica Bold');
+  ascent-override: 89.22%;
+  descent-override: 23.13%;
+  line-gap-override: 0%;
+  size-adjust: 108.5%;
+}
+@font-face {
+  font-family: 'Montserrat Fallback';
+  font-weight: 700 900;
+  src: local('Arial Bold'), local('Liberation Sans Bold'), local('Helvetica Bold');
+  ascent-override: 88.3%;
+  descent-override: 22.9%;
+  line-gap-override: 0%;
+  size-adjust: 109.63%;
+}
+@font-face {
+  font-family: 'League Spartan Fallback';
+  font-weight: 400 900;
+  src: local('Arial Bold'), local('Liberation Sans Bold'), local('Helvetica Bold');
+  ascent-override: 74.45%;
+  descent-override: 23.4%;
+  line-gap-override: 0%;
+  size-adjust: 94.02%;
 }
 
 :root {
@@ -80,7 +110,7 @@
   /* Dread is not in the spec yet: plum until it is chosen. */
   --domain-dread: #2e2147;
 
-  --font-heading: 'League Spartan', 'Eveleth Clean', sans-serif;
+  --font-heading: 'League Spartan', 'Eveleth Clean', 'League Spartan Fallback', sans-serif;
   --font-body: 'Montserrat', 'Montserrat Fallback', system-ui, sans-serif;
   --radius: 8px;
   /* The widest a column of prose runs. */
@@ -785,17 +815,32 @@ st-prose.md {
 
 /* ---- The builder and Campaigns before their script runs ---- */
 /* The line waits a moment before it shows, so a fast load never flashes it. */
-.island-wait {
+.island-wait,
+.halves:has([data-waiting-page]) {
   /* The footer waits below the screen, not in the middle of it. */
   min-height: 100svh;
 }
-.island-wait .js-only {
+.island-wait .js-only,
+[data-waiting-page] {
   animation: late 0s 0.4s backwards;
 }
 @keyframes late {
   from {
     visibility: hidden;
   }
+}
+/* A page that is not here yet (`Waiting`, builder/Halves.tsx) says so with `data-waiting-page`.
+   The footer is not shown under it: it would jump down as the page arrives. Four seconds at
+   most, so a page that never comes has it still. */
+@media (scripting: enabled) {
+  body:has(main [data-waiting-page]) .site-footer {
+    animation: late 0s 4s backwards;
+  }
+}
+
+/* What only a visitor sees, on a page that already knows a player was here last. */
+[data-account-here] [data-guess] {
+  display: none;
 }
 
 /* Import / Export all beside a list's title (components/BackupTools.tsx). */

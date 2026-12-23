@@ -13,7 +13,7 @@ import { exportCharacters, importCharacters } from './backup'
 import { type Character, derive, REQUIRED_STEPS, stepsDone } from './character'
 import { DemiplaneButton, DemiplaneSaid, type DemiplaneSaidState } from './DemiplaneImport'
 import { Face } from './Face'
-import { Halves, PageName } from './Halves'
+import { Halves, PageName, Waiting } from './Halves'
 import { cap } from './marks'
 import { addCharacters, createCharacter, deleteCharacter, href, newId } from './store'
 import { characterSync } from './sync'
@@ -69,6 +69,12 @@ export default function Roster({
   const offerSignIn = useSignedOutHere()
   const unreached = useUnreached(sync, 'your characters aren’t shown')
   const some = characters.length > 0
+  if (!some && settling)
+    return (
+      <Waiting key="waiting" title="Character builder">
+        Loading your characters…
+      </Waiting>
+    )
   return (
     <Halves
       className="roster"
@@ -78,7 +84,7 @@ export default function Roster({
             <p role="status">
               {some
                 ? `${characters.length} ${SAVED_WHERE[sync]}`
-                : !settling && !unreached && cap(SAVED_WHERE[sync])}
+                : !unreached && cap(SAVED_WHERE[sync])}
               {offerSignIn && (
                 <>
                   .{' '}
@@ -123,8 +129,6 @@ export default function Roster({
               <Entry key={c.id} c={c} />
             ))}
           </ul>
-        ) : settling ? (
-          <p className="says">Loading your characters…</p>
         ) : (
           <>
             {unreached && (

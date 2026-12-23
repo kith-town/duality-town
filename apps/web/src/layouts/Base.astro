@@ -103,6 +103,14 @@ const builtOn = new Date().toISOString().slice(0, 10)
         // The room the header holds for the account, once signed in (components/SignIn.astro).
         const account = Number(localStorage.getItem('duality.accountWidth'))
         if (account > 0) document.documentElement.style.setProperty('--account-width', `${account}px`)
+        // Someone was signed in when this browser was last here.
+        if (
+          localStorage.getItem('duality.accountHere') !== '0' &&
+          ['accountHere', 'accountWidth', 'characters.holding', 'campaigns.holding'].some(
+            key => localStorage.getItem(`duality.${key}`) !== null
+          )
+        )
+          document.documentElement.dataset.accountHere = ''
         // Reference lists: Table (the default), Cards or Deck, for the whole site.
         const old = localStorage.getItem('cardView')
         let view =
@@ -222,6 +230,8 @@ const builtOn = new Date().toISOString().slice(0, 10)
         </div>
         <RollsBy slot="stamps" />
       </Footer>
+      {/* The whole page is here: until then the footer is not shown (the styles below). */}
+      <template data-page-end></template>
     </st-page>
     <script>
       import { SIGN_IN_FAILED } from '../lib/auth/paths'
@@ -303,6 +313,10 @@ const builtOn = new Date().toISOString().slice(0, 10)
     gap: 1.5rem;
     min-height: 52px;
   }
+  /* Shown whole: with only its first parts here yet, they would stand where the rest belongs. */
+  .site-header .inner:not(:has(:global([data-account]))) {
+    visibility: hidden;
+  }
   .lockup {
     display: flex;
     align-items: center;
@@ -363,6 +377,10 @@ const builtOn = new Date().toISOString().slice(0, 10)
      laid out as before: the licence at a reading width, the links in their own
      column, the stamps under the licence. The element is rendered outside this
      component's scope, hence :global. */
+  /* Shown whole: it is as tall as what has come of it, and would grow as the rest does. */
+  :global(st-page:not(:has(> [data-page-end])) > .site-footer) {
+    visibility: hidden;
+  }
   :global(st-footer.site-footer) {
     --st-sunken: var(--chrome);
     --st-ink: var(--gold);
@@ -581,8 +599,11 @@ const builtOn = new Date().toISOString().slice(0, 10)
       column-gap: 0.4rem;
     }
   }
-  /* The four links on one row. */
+  /* The four links on one row, and the lockup, Search, the theme and Sign in on another. */
   @media (max-width: 26rem) {
+    .site-header .inner {
+      column-gap: 0.25rem;
+    }
     .site-header nav {
       gap: 0.8rem;
     }
@@ -591,11 +612,11 @@ const builtOn = new Date().toISOString().slice(0, 10)
     }
     .lockup {
       font-size: 1.05rem;
-      gap: 0.4rem;
+      gap: 0.25rem;
     }
   }
   /* The smallest phones: the four sections spread across the row instead of running off it. */
-  @media (max-width: 22.5rem) {
+  @media (max-width: 23rem) {
     /* The wordmark alone, so the four controls keep one row. */
     .lockup :global(svg) {
       display: none;

@@ -199,7 +199,7 @@ export const hasKithTab = (id: string, { side }: Kith): boolean =>
 
 /** While Kith.town is first asked. */
 const Asking = () => (
-  <p className="says" role="status" data-waiting-page>
+  <p className="says" role="status">
     Asking Kith.town…
   </p>
 )

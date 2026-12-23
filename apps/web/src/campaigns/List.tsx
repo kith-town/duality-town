@@ -5,7 +5,7 @@
 import { KITH_SITE } from 'kithtown/kith/core'
 import { Button } from 'kithtown/ui/react/button'
 import { derive } from '../builder/character'
-import { Halves, PageName } from '../builder/Halves'
+import { Halves, PageName, Waiting } from '../builder/Halves'
 import { cap } from '../builder/marks'
 import { Part } from '../builder/Part'
 import { seatCharacters } from '../builder/party'
@@ -50,7 +50,7 @@ export function List({
   /** How many are hidden with their Kith.town campaign. */
   hidden: number
   sync: SyncStatus
-  /** The account has not answered yet: an empty list is not known to be empty. */
+  /** The account has not answered yet, or which campaigns they play in is not read. */
   settling: boolean
 }) {
   const offerSignIn = useSignedOutHere()
@@ -81,6 +81,13 @@ export function List({
       </div>
     </Part>
   )
+  // Both lists come at once, so neither pushes the other down.
+  if (!some && settling)
+    return (
+      <Waiting key="waiting" title="Campaigns">
+        Loading campaigns…
+      </Waiting>
+    )
   return (
     <Halves
       className="camp-list"
@@ -141,8 +148,6 @@ export function List({
                 <Mine key={c.id} c={c} characters={characters} />
               ))}
             </div>
-          ) : settling ? (
-            <p className="says">Loading campaigns…</p>
           ) : (
             <Start short={playsOnly} starting={starting} onImport={importFile} />
           )}
