@@ -9,6 +9,7 @@ import { type Damage, type DamageStyle, parseDamage, rollDamage } from './rolls'
 import type { PlayFn } from './Sheet'
 import { useResultFocus } from './trayFocus'
 import { Facet, NumberLine, Opts } from './trayParts'
+import { useRoll } from './useRoll'
 
 type Shown = { label: string; total: string; detail: string }
 
@@ -110,6 +111,27 @@ export function CardDiceRolls({
     setShown(null)
     setAsCritical(critical === true)
   }, [after])
+  // By their place on the card: a boost picked while they are in the air changes these dice too.
+  const press = useRoll((at: number, n: number) => {
+    const x = dice[at]
+    // What pays for them may have gone while they were in the air.
+    if (!x || disabled || (most !== undefined && n > most)) return
+    const deals = x.damage && !x.adds
+    const extra = onRoll?.(n, deals)
+    setShown(
+      throwDice(
+        keep,
+        x.damage ? `${label} damage` : label,
+        notationOf(x, n),
+        x.type,
+        asCritical && x.damage,
+        x,
+        extra,
+        // Dice added to another roll are damage dice too, but not a set of their own.
+        deals ? style : { ones: x.damage && !!style?.ones }
+      )
+    )
+  })
   const pers = [...new Set(dice.flatMap(x => (x.per ? [x.per] : [])))]
   return (
     <>
@@ -137,7 +159,7 @@ export function CardDiceRolls({
         </Facet>
       )}
       <div className="dice-actions">
-        {dice.map(x => {
+        {dice.map((x, at) => {
           const n = x.per ? (counts[x.per] ?? 1) : 1
           const notation = notationOf(x, n)
           const deals = x.damage && !x.adds
@@ -149,22 +171,7 @@ export function CardDiceRolls({
                 disabled={
                   disabled || n < 1 || !parseDamage(notation) || (most !== undefined && n > most)
                 }
-                onClick={() => {
-                  const extra = onRoll?.(n, deals)
-                  setShown(
-                    throwDice(
-                      keep,
-                      x.damage ? `${label} damage` : label,
-                      notation,
-                      x.type,
-                      asCritical && x.damage,
-                      x,
-                      extra,
-                      // Dice added to another roll are damage dice too, but not a set of their own.
-                      deals ? style : { ones: x.damage && !!style?.ones }
-                    )
-                  )
-                }}
+                onClick={() => press(at, n)}
               >
                 Roll {x.damage ? 'damage ' : ''}
                 {notation}
@@ -229,6 +236,7 @@ type LooseProps = {
 export function AnyDice({ keep, told, go, close }: LooseProps) {
   const [picked, setPicked] = useState<number[]>([])
   const [shown, setShown] = useState<Shown | null>(null)
+  const press = useRoll((dice: string) => setShown(throwDice(keep, 'Dice', dice)))
   const notation = SIDES.flatMap(s => {
     const n = picked.filter(x => x === s).length
     return n ? [`${n}d${s}`] : []
@@ -268,7 +276,7 @@ export function AnyDice({ keep, told, go, close }: LooseProps) {
             className="btn"
             ref={go}
             disabled={!notation}
-            onClick={() => setShown(throwDice(keep, 'Dice', notation))}
+            onClick={() => press(notation)}
           >
             Roll
           </button>
@@ -299,6 +307,11 @@ export function HelpAlly({
   const [die, setDie] = useState('d6')
   const [shown, setShown] = useState<Shown | null>(null)
   useResultFocus(tray, shown)
+  const press = useRoll(() => {
+    if (c.play.hope < 1) return
+    setShown(throwDice(keep, 'Help an Ally', `1${die}`))
+    mark({ hope: c.play.hope - 1 }, 'Helped an ally')
+  })
   if (shown)
     return (
       <div className="win-body" aria-live="polite">
@@ -327,16 +340,7 @@ export function HelpAlly({
       )}
       <Go cost={c.play.hope < 1 ? 'You have no Hope left' : 'Spends 1 Hope'}>
         <Button native>
-          <button
-            type="button"
-            className="btn"
-            ref={go}
-            disabled={c.play.hope < 1}
-            onClick={() => {
-              setShown(throwDice(keep, 'Help an Ally', `1${die}`))
-              mark({ hope: c.play.hope - 1 }, 'Helped an ally')
-            }}
-          >
+          <button type="button" className="btn" ref={go} disabled={c.play.hope < 1} onClick={press}>
             Roll
           </button>
         </Button>

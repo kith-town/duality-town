@@ -73,6 +73,7 @@ test('the last Hit Point offers the death moves, and a scar', async ({ page }) =
 test('a death move taken stays taken through a reload', async ({ page }) => {
   await openSheet(page, { ...wizard, play: { ...wizard.play, hp: 99 } })
   await page.getByRole('button', { name: 'Avoid Death' }).click()
+  await expect(page.locator('.death-came')).toContainText('Avoid Death: Hope Die')
   await page.reload()
   await expect(page.locator('.death-came')).toContainText('Avoid Death: Hope Die')
   await expect(page.getByRole('button', { name: 'Risk It All' })).toHaveCount(0)

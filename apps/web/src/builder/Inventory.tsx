@@ -6,8 +6,57 @@ import type { Desk } from './desk'
 import { NOUN } from './rests'
 import { rollDamage } from './rolls'
 import { potionOf, withoutOne } from './selfCare'
+import { useRoll } from './useRoll'
 
 const isPotion = (name: string) => potionOf(name) !== null
+
+/** A potion's Use: rolls its dice, clears the marks and takes one from the bag. */
+function Drink({
+  name,
+  taken,
+  desk: { c, play },
+  start,
+  used
+}: {
+  name: string
+  /** The bag without it. */
+  taken: () => Partial<Play>
+  desk: Pick<Desk, 'c' | 'play'>
+  /** It was pressed. */
+  start: () => void
+  /** Its dice landed, and it is gone from the bag. */
+  used?: () => void
+}) {
+  const potion = potionOf(name)
+  const press = useRoll(() => {
+    if (!potion || c.play[potion.clears] === 0) return
+    const rolled = rollDamage(potion.dice, false)?.total ?? 0
+    play(
+      { ...taken(), [potion.clears]: Math.max(0, c.play[potion.clears] - rolled) },
+      `${name}: rolled ${rolled}`
+    )
+    used?.()
+  })
+  if (!potion) return null
+  const unmarked = c.play[potion.clears] === 0
+  return (
+    <Button native size="sm">
+      <button
+        type="button"
+        className="go"
+        disabled={unmarked}
+        title={unmarked ? `No ${NOUN[potion.clears]} marked` : undefined}
+        aria-label={`Use ${name}`}
+        onClick={() => {
+          start()
+          press()
+        }}
+      >
+        Use
+      </button>
+    </Button>
+  )
+}
 
 /** Potions first, with what each does and its Use, then the rest. */
 export function Inventory({ desk: { c, d, play, readOnly } }: { desk: Desk }) {
@@ -15,33 +64,21 @@ export function Inventory({ desk: { c, d, play, readOnly } }: { desk: Desk }) {
   const [editing, setEditing] = useState<number | null>(null)
   const items = c.play.inventory
   const put = (next: Item[]) => play({ inventory: next })
-  /** A potion's Use: rolls its dice, clears the marks and takes one from the bag. */
-  const drink = (name: string, taken: () => Partial<Play>) => {
-    const potion = potionOf(name)
-    if (!potion) return null
-    const marked = c.play[potion.clears]
-    return (
-      <Button native size="sm">
-        <button
-          type="button"
-          className="go"
-          disabled={marked === 0}
-          title={marked === 0 ? `No ${NOUN[potion.clears]} marked` : undefined}
-          aria-label={`Use ${name}`}
-          onClick={() => {
-            const rolled = rollDamage(potion.dice, false)?.total ?? 0
-            play(
-              { ...taken(), [potion.clears]: Math.max(0, marked - rolled) },
-              `${name}: rolled ${rolled}`
-            )
-            setEditing(null)
-          }}
-        >
-          Use
-        </button>
-      </Button>
-    )
-  }
+  const drink = (name: string, taken: () => Partial<Play>, used?: () => void) => (
+    <Drink
+      name={name}
+      taken={taken}
+      desk={{ c, play }}
+      start={() => setEditing(null)}
+      {...(used ? { used } : {})}
+    />
+  )
+  /** The last of an item is used up: one open for changes below it moves up a place. */
+  const closeUp = (it: Item, i: number) => () =>
+    it.qty <= 1 && setEditing(at => (at === null || at < i ? at : at === i ? null : at - 1))
+  /** A row's own key: its name, and which of that name it is. It keeps its roll as others are used up. */
+  const keyOf = (it: Item, i: number) =>
+    `${it.name}-${items.slice(0, i).filter(x => x.name === it.name).length}`
   const effect = (name: string) => {
     const potion = potionOf(name)
     return (
@@ -75,7 +112,7 @@ export function Inventory({ desk: { c, d, play, readOnly } }: { desk: Desk }) {
         ))}
         {items.map((it, i) =>
           isPotion(it.name) !== potions ? null : editing === i ? (
-            <li key={`${it.name}-${i}`} className="inv-editing">
+            <li key={keyOf(it, i)} className="inv-editing">
               <ItemForm
                 start={it}
                 label={`Edit ${it.name}`}
@@ -92,7 +129,7 @@ export function Inventory({ desk: { c, d, play, readOnly } }: { desk: Desk }) {
               />
             </li>
           ) : (
-            <li key={`${it.name}-${i}`} className="inv-own">
+            <li key={keyOf(it, i)} className="inv-own">
               <Button native>
                 <button
                   type="button"
@@ -108,7 +145,7 @@ export function Inventory({ desk: { c, d, play, readOnly } }: { desk: Desk }) {
                   {it.note && <span className="inv-note">{it.note}</span>}
                 </button>
               </Button>
-              {drink(it.name, () => ({ inventory: withoutOne(items, i) }))}
+              {drink(it.name, () => ({ inventory: withoutOne(items, i) }), closeUp(it, i))}
               <Button native size="sm">
                 <button
                   type="button"

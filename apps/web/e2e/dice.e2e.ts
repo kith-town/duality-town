@@ -133,3 +133,40 @@ test('the tray keeps the focus through Other dice and Help an Ally, so Escape cl
   await page.keyboard.press('Escape')
   await expect(tray).toHaveCount(0)
 })
+
+test('a roll is in the air for a moment, and closing the tray before it lands rolls nothing', async ({
+  page
+}) => {
+  await openSheet(page, {
+    class: 'guardian',
+    traits,
+    experiences: ['Old Soldier'],
+    play: { hope: 1 }
+  })
+  const tray = page.getByRole('region', { name: 'Dice' })
+  const plate = page.getByRole('status').filter({ hasText: 'Rolling…' })
+  const ready = async () => {
+    await page.locator('.dice-btn').click()
+    await tray.getByRole('button', { name: '+2 Agility' }).click()
+    await tray.getByRole('button', { name: /^Old Soldier/ }).click()
+    await tray.getByRole('button', { name: 'Roll', exact: true }).click()
+    await expect(plate).toBeVisible()
+    // Nothing is spent until it lands.
+    await expect(marks(page, 'Hope')).toHaveAccessibleName('Hope: 1 of 6')
+  }
+  await ready()
+  await page.keyboard.press('Escape')
+  await expect(tray).toHaveCount(0)
+  await expect(plate).toHaveCount(0)
+  await page.waitForTimeout(1000)
+  await expect(marks(page, 'Hope')).toHaveAccessibleName('Hope: 1 of 6')
+  // By its button too, though the page takes no other press meanwhile.
+  await ready()
+  await tray.getByRole('button', { name: 'Close the dice' }).click()
+  await expect(tray).toHaveCount(0)
+  await page.waitForTimeout(1000)
+  await expect(marks(page, 'Hope')).toHaveAccessibleName('Hope: 1 of 6')
+  await ready()
+  await expect(tray.getByRole('button', { name: 'Done' })).toBeVisible()
+  await expect(plate).toHaveCount(0)
+})

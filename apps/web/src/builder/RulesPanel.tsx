@@ -16,6 +16,7 @@ import { adopted, has, MAX_COUNTER, usesScars } from '../campaigns/rulesets'
 import { Block } from './Block'
 import type { Character, Derived, Play } from './character'
 import { Md } from './marks'
+import { useRoll } from './useRoll'
 
 type PlayFn = (patch: Partial<Play>) => void
 
@@ -64,7 +65,7 @@ export function RulesPanel({
   const gainScar = (extra: Partial<Play> = {}) => play({ scars: [...scars, ''], ...extra })
   const tokens = marks.wither ?? 0
   /** Severe damage from something Withered: a token, then the Fear Die against the tokens. */
-  const withered = () => {
+  const withered = useRoll(() => {
     const now = tokens + 1
     const roll = 1 + Math.floor(Math.random() * FEAR_DIE)
     if (roll <= now) {
@@ -74,7 +75,7 @@ export function RulesPanel({
       setWitherRoll(`Fear Die ${roll}, over ${now} ${now === 1 ? 'token' : 'tokens'}: no scar.`)
       mark('wither', now)
     }
-  }
+  })
 
   return (
     <section className="rules-pane" aria-label="Campaign rules">

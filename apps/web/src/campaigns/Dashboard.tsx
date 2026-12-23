@@ -15,6 +15,7 @@ import { Part } from '../builder/Part'
 import { rollDamage } from '../builder/rolls'
 import { Seal } from '../builder/Seal'
 import { useCharacters } from '../builder/store'
+import { useRoll } from '../builder/useRoll'
 import { navigate } from '../lib/router'
 import { MAX_NAME } from '../table/protocol'
 import { CampaignFrame, WhoIsIn } from './CampaignFrame'
@@ -268,7 +269,7 @@ function Rests({ c, pcs }: { c: Campaign; pcs: number }) {
   /** What the last one rolled. It goes once the Fear it says there is has changed. */
   const [last, setLast] = useState<{ said: string; fear: number } | null>(null)
   if (last && last.fear !== c.fear) setLast(null)
-  const gain = (kind: Downtime) => {
+  const gain = useRoll((kind: Downtime) => {
     const notation = downtimeFear(kind, pcs)
     const r = rollDamage(notation, false)
     if (!r) return
@@ -280,7 +281,7 @@ function Rests({ c, pcs }: { c: Campaign; pcs: number }) {
       kind === 'short' ? '' : ' Advance any long-term countdowns as the story calls for.'
     const said = `${label}: ${notation} rolled ${r.total}. Fear is ${fear}${capped}.${later}`
     setLast({ said, fear })
-  }
+  })
   return (
     <Part
       name="Rests"

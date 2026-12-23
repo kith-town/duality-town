@@ -31,7 +31,13 @@ export function WindowHead({
         <h2 id={id}>{title}</h2>
         {about && <p className="says">{about}</p>}
       </div>
-      <button type="button" className="win-close" aria-label={closes} onClick={close}>
+      <button
+        type="button"
+        className="win-close"
+        data-calls-off
+        aria-label={closes}
+        onClick={close}
+      >
         ×
       </button>
     </header>

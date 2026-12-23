@@ -10,6 +10,7 @@ import { Block } from '../builder/Block'
 import { CONDITIONS } from '../builder/character'
 import { Track } from '../builder/marks'
 import type { Advantage } from '../builder/rolls'
+import { useRoll } from '../builder/useRoll'
 import type { Combatant, Encounter } from './campaign'
 import { type Adversary, pageOf } from './data'
 import {
@@ -98,7 +99,7 @@ export function Fighter({
   /** Shut, a card shows the tokens and the note only when it has a use for them. */
   const counts = open || tokens > 0 || a.features.some(f => /\btokens?\b/i.test(f.text))
 
-  const attack = () => {
+  const attack = useRoll(() => {
     const mod = rollModifier(a.attack.modifier)
     const r = rollD20(mod, how)
     setDealt(null)
@@ -108,8 +109,8 @@ export function Fighter({
       critical: r.critical
     })
     onRolled()
-  }
-  const hurt = () => {
+  })
+  const hurt = useRoll(() => {
     // A second damage roll is a new hit: the critical was the first one's.
     const critical = !!hit?.critical && !dealt
     const r = rollAttackDamage(damage.dice, critical)
@@ -125,7 +126,7 @@ export function Fighter({
         .filter(Boolean)
         .join(' ')
     })
-  }
+  })
 
   return (
     <Block

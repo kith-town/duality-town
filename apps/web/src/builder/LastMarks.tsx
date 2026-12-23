@@ -13,6 +13,7 @@ import { type RollLog, useTableRolls } from './rollLog'
 import type { Outcome } from './rolls'
 import type { PlayFn } from './Sheet'
 import { LOST_HP } from './selfCare'
+import { useRoll } from './useRoll'
 
 type Props = {
   c: Character
@@ -62,7 +63,8 @@ function DeathMoves({ c, d, readOnly, play, keep, party }: Props) {
       'Blaze of Glory: take one final action. It critically succeeds if the GM agrees, and then you die.',
       'Blaze of Glory'
     )
-  const avoid = () => {
+  const avoid = useRoll(() => {
+    if (death) return
     const die = roll(`1d${hopeDie}`).total
     const scarred = die <= d.level
     const last = scarred && d.hopeMax <= 1
@@ -80,8 +82,9 @@ function DeathMoves({ c, d, readOnly, play, keep, party }: Props) {
       detail: `Hope Die ${die}, level ${d.level}`,
       tone: scarred ? 'fear' : 'hope'
     })
-  }
-  const risk = () => {
+  })
+  const risk = useRoll(() => {
+    if (death) return
     const hope = roll(`1d${hopeDie}`).total
     const fear = roll('1d12').total
     play({ death: { hope, fear } }, `Risk It All: Hope ${hope}, Fear ${fear}`)
@@ -91,7 +94,7 @@ function DeathMoves({ c, d, readOnly, play, keep, party }: Props) {
       detail: 'Duality Dice, before any bonus',
       tone: riskOutcome(hope, fear)
     })
-  }
+  })
 
   return (
     <div className="notice last-hp last-mark">

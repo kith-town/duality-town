@@ -82,6 +82,7 @@ test('a fight says what a hit marks, keeps the attack beside its damage, and und
     })
   ).toBeVisible()
   await card.getByRole('button', { name: "Roll Cave Ogre's attack" }).click()
+  await expect(card.locator('.run-rolled')).toContainText(/Attack \d/)
   await card.getByRole('button', { name: "Roll Cave Ogre's damage" }).click()
   await expect(card.locator('.run-rolled')).toContainText(/Attack .*damage/)
   const hp = page.getByRole('group', { name: /^Cave Ogre's Hit Points/ })
