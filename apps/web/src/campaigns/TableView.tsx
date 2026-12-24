@@ -197,8 +197,9 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
                 <>
                   <PartyCard c={upgrade(assigned)} />
                   <p className="says">
-                    This character was made on another device. Open <a href="/build/">Build</a> on
-                    this device once while signed in, then you can play from its sheet.
+                    This character was made on another device. Open the{' '}
+                    <a href="/build/">Builder</a> on this device once while signed in, then you can
+                    play from its sheet.
                   </p>
                 </>
               ) : (

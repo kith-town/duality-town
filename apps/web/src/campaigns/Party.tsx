@@ -18,7 +18,7 @@ import { href, updateCampaign } from './store'
 
 const asLevel = (said: string) => Math.max(1, Math.min(10, Number(said) || 1))
 
-/** A PC's sheet as the GM opens it: their seat's in the campaign, or their own in Build. */
+/** A PC's sheet as the GM opens it: their seat's in the campaign, or their own in the Builder. */
 export const sheetOf = (p: Pc, c: Campaign): string | undefined =>
   p.character && (p.member.seat ? href.pc(c.id, p.member.seat) : `/build/c/${p.character.id}/`)
 
@@ -146,7 +146,7 @@ export function Party({
   )
 }
 
-/** A character made in Build in this browser, or a name and a level. */
+/** A character made in the Builder in this browser, or a name and a level. */
 function Add({
   c,
   characters,
@@ -165,10 +165,10 @@ function Add({
       <div className="fields">
         {free.length > 0 && (
           <label>
-            From Build
+            From the Builder
             <select
               value=""
-              aria-label="Add a character from Build"
+              aria-label="Add a character from the Builder"
               onChange={e => {
                 const ch = characters.find(x => x.id === e.target.value)
                 if (ch)

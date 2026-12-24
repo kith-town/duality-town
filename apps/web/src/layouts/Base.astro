@@ -45,11 +45,11 @@ const imageUrl = new URL(Astro.props.image ?? pageOgPath(pathname), Astro.site).
 
 /* The header's sections, and which one this page is in. */
 const top = pathname.split('/').filter(Boolean)[0]
-/* Every SRD site reads Reference, Build, Campaigns, then How to use at the row's right end
+/* Every SRD site reads Reference, Builder, Campaigns, then How to use at the row's right end
    (Jrvs): the rules chapters are part of the reference. */
 const sections = [
   { href: '/', label: 'Reference', here: pathname === '/' || !!canonical },
-  { href: '/build/', label: 'Build', here: top === 'build' },
+  { href: '/build/', label: 'Builder', here: top === 'build' },
   { href: '/campaigns/', label: 'Campaigns', here: top === 'campaigns' },
   { href: '/how-to-use/', label: 'How to use', here: top === 'how-to-use' }
 ]

@@ -36,7 +36,7 @@ export const SITE_PREVIEW: Preview = {
 export const INVITE_PREVIEW: Preview = {
   kicker: 'Campaign invite',
   title: 'Join the campaign',
-  body: 'Your GM invited you to play. Sign in, bring a character from Build, and follow the party, Fear and countdowns as they change.',
+  body: 'Your GM invited you to play. Sign in, bring a character from the Builder, and follow the party, Fear and countdowns as they change.',
   stats: []
 }
 

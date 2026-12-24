@@ -89,7 +89,7 @@ export function JoinView({ invite }: { invite: string }) {
         <>
           <p>
             {asked.gmName || 'Your GM'} invited you to play. Join, then bring a character from the
-            Build section.
+            Builder.
           </p>
           <Button native>
             {session.status === 'signedIn' ? (

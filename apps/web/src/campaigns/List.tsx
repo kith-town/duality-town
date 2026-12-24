@@ -193,7 +193,8 @@ function Start({
             <b>New campaign.</b> Name it and set the party’s level.
           </li>
           <li>
-            <b>Add the party.</b> Add characters you made in Build, or add them by name and level.
+            <b>Add the party.</b> Add characters you made in the Builder, or add them by name and
+            level.
           </li>
           <li>
             <b>Build an encounter.</b> Spend Battle Points on adversaries, and set the scene.
