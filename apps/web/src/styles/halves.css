@@ -534,6 +534,20 @@ a.go {
   color: var(--ink-muted);
   font-size: 0.82rem;
 }
+/* What a card costs to use, under its name. */
+.costs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.9rem;
+  margin: 0;
+  padding: 0;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+.costs [data-short] {
+  color: var(--ink-muted);
+  font-weight: 400;
+}
 .blk .md,
 .wp p {
   font-size: 0.9rem;
