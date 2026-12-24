@@ -229,6 +229,50 @@ describe('what an option costs', () => {
     expect(answers(room(2), 3, ...on)[0]).toBe('Mark 2 HP and a Stress')
   })
 
+  test('Gracetouched pays the Stress there is no room for with Armor Slots', () => {
+    const grace = ['gracetouched', 'notorious', 'never-upstaged', 'endless-charisma']
+    const c = make({
+      class: 'guardian',
+      cards: ['get-back-up', ...grace],
+      levels: Array.from({ length: 7 }, () => ({ advancements: [], card: null }))
+    })
+    const d = derive(c)
+    const slots = d.armorScore.value
+    const at = (stress: number, armor: number): Character => ({
+      ...c,
+      play: { ...c.play, stress: d.stress.value - stress, armor: slots - armor }
+    })
+    const block = (x: Character, cards = d) => {
+      const o = optionsFor(x, cards, 3).find(y => y.key === 'get-back-up')
+      return o && blockedBy(x, cards, o, [])
+    }
+    // Stress goes first.
+    expect(answers(at(1, 2), 3, 'get-back-up')[0]).toBe('Mark 2 HP and a Stress')
+    // None left: a slot pays, beside the one that softens the hit.
+    expect(block(at(0, 2))).toBeNull()
+    expect(answers(at(0, 2), 3, 'get-back-up')).toEqual([
+      'Mark an Armor Slot: Major, 2 HP',
+      'Mark 2 Armor Slots: Minor, 1 HP'
+    ])
+    expect(marks(at(0, 2), 3, false, ['get-back-up']).patch).toEqual({
+      hp: 2,
+      armor: slots - 1
+    })
+    // The last slot pays for the card, so it can't soften the hit as well.
+    expect(marks(at(0, 1), 3, true, ['get-back-up']).patch).toEqual({ hp: 2, armor: slots })
+    expect(block(at(0, 0))).toBe('Not enough Stress left to mark')
+    // Lined negates only Minor damage: picked on a Major hit, it keeps no slot from softening it.
+    const lined = { ...at(0, 1), armor: 'advanced-brigandine-armor' }
+    const worn = derive(lined)
+    lined.play = { ...lined.play, armor: worn.armorScore.value - 1 }
+    expect(answers(lined, 2, 'lined')).toEqual(['Mark 2 HP', 'Mark an Armor Slot: Minor, 1 HP'])
+    lined.play = { ...lined.play, armor: worn.armorScore.value - 2 }
+    expect(answers(lined, 2, 'lined')[1]).toBe('Mark 2 Armor Slots: no HP')
+    // Below 4 Grace cards it does nothing.
+    const three = { ...d, loadout: d.loadout.filter(k => k.slug !== 'notorious') }
+    expect(block(at(0, 2), three)).toBe('Not enough Stress left to mark')
+  })
+
   test('a slot Unyielding Armor spares never brings in one the button did not name', () => {
     const c = guardian({ cards: ['unyielding-armor', 'brace'], armor: 'full-fortified-armor' })
     expect(derive(c).armor?.feature?.name).toBe('Fortified')

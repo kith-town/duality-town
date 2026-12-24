@@ -7,7 +7,7 @@
  * Where the order of two effects matters it is the player's to choose (the SRD's
  * Simultaneous Effects), so a card for Severe damage works beside an Armor Slot.
  */
-import { touched } from './cardCosts'
+import { slotsForStress, touched } from './cardCosts'
 import type { Character, Derived, Play } from './character'
 import { favorOf, spendFavor } from './classPools'
 import { MAX_BONUSES } from './handBonus'
@@ -302,9 +302,14 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
 /** Why an option can't be used now, or null. */
 export function blockedBy(c: Character, d: Derived, o: HitOption, picked: HitOption[]) {
   const others = picked.filter(x => x.key !== o.key && !(o.oneOf && x.oneOf === o.oneOf))
-  const sum = (k: 'stress' | 'hope') => others.reduce((n, x) => n + (x[k] ?? 0), 0)
-  if (o.stress && c.play.stress + sum('stress') + o.stress > d.stress.value)
-    return 'Not enough Stress left to mark'
+  const sum = (k: 'stress' | 'hope' | 'armor') => others.reduce((n, x) => n + (x[k] ?? 0), 0)
+  const over = c.play.stress + sum('stress') + (o.stress ?? 0) - d.stress.value
+  // Past the last Stress, Gracetouched marks the Armor Slots the options leave.
+  const slots = slotsForStress(c.play, d)
+  if ((o.stress || (o.armor && slots)) && over > Math.max(0, slots - sum('armor') - (o.armor ?? 0)))
+    return slots
+      ? 'Not enough Stress or Armor Slots left to mark'
+      : 'Not enough Stress left to mark'
   if (o.hope && sum('hope') + o.hope > c.play.hope) return 'Not enough Hope'
   return null
 }
@@ -333,13 +338,34 @@ export function settleHit(
   picked: HitOption[],
   d6?: () => number
 ): Hit {
+  // An option that does nothing on this hit has no Armor Slot kept back for its Stress.
+  const { uses } = settle(c, d, band, slot, picked)
+  const paid = slotsForStress(c.play, d) ? picked.filter(o => !o.stress || uses.has(o.key)) : picked
+  return settle(c, d, band, slot, paid, d6).hit
+}
+
+function settle(
+  c: Character,
+  d: Derived,
+  band: number,
+  slot: boolean,
+  picked: HitOption[],
+  d6?: () => number
+): { hit: Hit; uses: Set<string> } {
   const { has } = reader(c, d)
   const feature = armorFeature(d)
   const lines: string[] = []
   const total = (k: 'steps' | 'fewer' | 'slotSteps' | 'slots' | 'armor') =>
     picked.reduce((n, o) => n + (o[k] ?? 0), 0)
   const spentByCards = total('armor')
-  const free = Math.max(0, d.armorScore.value - c.play.armor - spentByCards)
+  const stressLeft = Math.max(0, d.stress.value - c.play.stress)
+  const swappable = slotsForStress(c.play, d)
+  // Slots Gracetouched marks for the options' Stress are kept back: a picked option is paid first.
+  const keep = Math.min(
+    swappable,
+    Math.max(0, picked.reduce((n, o) => n + (o.stress ?? 0), 0) - stressLeft)
+  )
+  const free = Math.max(0, d.armorScore.value - c.play.armor - spentByCards - keep)
 
   // Armor Slots first: as many as are allowed, left and of use.
   let severity = Math.max(0, band - total('steps'))
@@ -407,7 +433,12 @@ export function settleHit(
   hope += costs('hope')
 
   // What the armor asks for by itself.
-  const marked = armor + (live.some(o => o.armor) ? spentByCards : 0)
+  const forHit = armor + (live.some(o => o.armor) ? spentByCards : 0)
+  // Gracetouched: Stress past the last slot is marked on the armor.
+  const swapped = Math.min(Math.max(0, stress - stressLeft), Math.max(0, swappable - forHit))
+  stress -= swapped
+  if (swapped) lines.push('Gracetouched')
+  const marked = forHit + swapped
   const owed = (feature === 'Painful' ? marked : 0) + (feature === 'Bulky' && severity >= 3 ? 1 : 0)
   if (feature === 'Painful' && marked) lines.push('Painful armor')
   if (feature === 'Bulky' && severity >= 3) lines.push('Bulky armor')
@@ -445,7 +476,7 @@ export function settleHit(
   const patch = Object.fromEntries(
     Object.entries(play).filter(([k, v]) => v !== c.play[k as keyof Play])
   ) as Partial<Play>
-  return { severity, hp, armor: marked, stress, hope, patch, lines }
+  return { hit: { severity, hp, armor: marked, stress, hope, patch, lines }, uses }
 }
 
 const list = (parts: string[]) =>
