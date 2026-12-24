@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { RelayBinding } from 'kithtown/bot/relay'
 import type { Countdown } from '../../campaigns/encounter'
-import { momentsChannel, postMoments } from '../table/moments'
+import { momentsChannel, postMoments, postRoll, rollsChannel } from '../table/moments'
 import { TableLogic } from '../table/room'
 import { roomSql, testSql } from './db'
 
@@ -88,13 +88,13 @@ describe('posting moments', () => {
       .run()
     return sql
   }
-  const bind = (sql: ReturnType<typeof testSql>, channel: string, at: number) =>
+  const bind = (sql: ReturnType<typeof testSql>, channel: string, at: number, kith?: string) =>
     sql.sqlite
       .query(
-        `insert into discord_channels (channel_id, account_id, campaign_id, created_at)
-         values (?, 'gm', 'camp', ?)`
+        `insert into discord_channels (channel_id, account_id, campaign_id, created_at, kith_table)
+         values (?, 'gm', 'camp', ?, ?)`
       )
-      .run(channel, at)
+      .run(channel, at, kith ?? null)
 
   it('finds the campaign’s latest bound channel, or none', async () => {
     const sql = bound()
@@ -102,6 +102,41 @@ describe('posting moments', () => {
     bind(sql, '111', 1)
     bind(sql, '222', 2)
     expect(await momentsChannel(sql, 't1')).toBe('222')
+  })
+
+  it('rolls go to the channel the GM bound, news to Kith.town’s', async () => {
+    const sql = bound()
+    bind(sql, '333', 3, 't1')
+    expect(await rollsChannel(sql, 't1'), 'none bound by hand').toBeNull()
+    bind(sql, '111', 1)
+    bind(sql, '444', 4)
+    expect(await rollsChannel(sql, 't1')).toBe('444')
+    expect(await momentsChannel(sql, 't1')).toBe('333')
+  })
+
+  it('sends a roll to the rolls channel, and nowhere without one', async () => {
+    const sql = bound()
+    const sent: unknown[] = []
+    const bot: RelayBinding = {
+      fetch: async (url, init) => {
+        sent.push([url, JSON.parse(String(init?.body))])
+        return Response.json({ ok: true, messageId: 'm1' })
+      }
+    }
+    const roll = {
+      who: 'Mira',
+      label: 'Agility',
+      result: '9 with Fear',
+      detail: 'Hope 3 · Fear 6',
+      tone: 'fear',
+      fear: 1
+    } as const
+    bind(sql, '333', 3, 't1')
+    await postRoll(sql, bot, 't1', roll)
+    expect(sent).toEqual([])
+    bind(sql, '111', 1)
+    await postRoll(sql, bot, 't1', roll)
+    expect(sent).toEqual([['https://relay/relay/post-roll', { channelId: '111', roll }]])
   })
 
   it('sends the lines to the bot’s relay', async () => {

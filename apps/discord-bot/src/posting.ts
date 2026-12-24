@@ -48,12 +48,12 @@ export async function canPost(
 }
 
 const MOMENTS =
-  'At your live table, the start of a session, a countdown that triggers and a player who joins post here too'
+  'Dice your players roll on their sheets post here. So do the start of a session, a countdown that triggers and a player who joins, unless Kith.town gave the campaign a channel for its news'
 
 /** What a newly bound channel's GM is told of it. */
 export const POSTING_SAID: Record<Posting, string> = {
   yes: `${MOMENTS}.`,
   no: `${MOMENTS}, but **the bot can’t post in this channel yet**: add it to the server again from https://duality.town/bot/, and let it view this channel and send messages in it.`,
-  unset: 'Your live table’s sessions don’t post here yet: posting isn’t set up on Duality.town.',
+  unset: 'Your players’ rolls don’t post here yet: posting isn’t set up on Duality.town.',
   unknown: `${MOMENTS}, if the bot may view this channel and send messages in it: Discord didn’t say just now.`
 }

@@ -28,7 +28,7 @@ Three choices differ from SU's, each smaller:
 ## Not done
 
 - **Game features SU has and we don't:** `feedback` (a GitHub issue) waits for a public issue tracker.
-  Our `bind` feeds a campaign's Fear, where SU's posts a Game's site rolls to the channel, which needs a bot token.
+  Our `bind` also feeds a campaign's Fear.
 - **The full sheet comes from the Builder's own code.** `sheet` runs `upgrade` and `derive` from
   `apps/web/src/builder/character.ts`, so Evasion, thresholds, maxima, weapon damage and the loadout
   match the site exactly. That file and its `data.ts` are plain TypeScript over the reference JSON, so
@@ -58,6 +58,11 @@ Three choices differ from SU's, each smaller:
   with Fear (not a reaction) gives the GM a Fear, and a rest gives the 1d4 (short) or 1d4 + PCs
   (long) the SRD names (p.52), up to 12. Plain `/duality roll` feeds nothing, since its buttons
   re-roll and re-post.
+- **Rolls from the site.** A roll a player makes on their sheet, once their campaign's table has it,
+  posts as a card in the channel the GM bound with `bind` (`apps/web/src/server/table/moments.ts`,
+  `src/rollPost.ts`), never in the one Kith.town gave the campaign (`discord_channels.kith_table`),
+  which is for schedules and news. With no channel bound by hand, rolls post nowhere. The table's
+  moments go to Kith.town's channel, or with none to the GM's.
 - **The X Card.** `/duality x-card` pauses a campaign the asker runs or sits in (`src/stop.ts`): the
   one named, else the channel's, else their only one; otherwise it asks, and nothing is up until they
   pick. It is the site's own press (`apps/web/src/server/stopByBot.ts`), so Kith.town runs it and only

@@ -12,13 +12,16 @@
  *
  * A live table's moments post (`apps/web/src/server/table/moments.ts`): a
  * session started, a countdown triggered, a player sat down. So does its stop
- * sign, where Kith.town did not post it (`apps/web/src/server/stop.ts`).
+ * sign, where Kith.town did not post it (`apps/web/src/server/stop.ts`). A roll made on a
+ * player's sheet posts as its card (`./rollPost.ts`), this game's own addition to the relay.
  */
 
 import { WorkerEntrypoint } from 'cloudflare:workers'
 import { createRelay } from 'kithtown/bot/relay'
 import { reportError } from 'kithtown/worker/errors'
+import { POST_ROLL_PATH } from '../../web/src/table/protocol'
 import { design } from './relayDesign'
+import { postRoll } from './rollPost'
 import type { Env } from './worker'
 
 /** @public The site's way to post (its `BOT` service binding names it as its `entrypoint`). */
@@ -30,6 +33,7 @@ export class Relay extends WorkerEntrypoint<Env> {
         ? { webhook: { url: this.env.DISCORD_WEBHOOK_URL, name: 'Duality.town staging' } }
         : {}),
       design,
+      routes: { [POST_ROLL_PATH]: postRoll },
       onError: error => reportError(error, { evt: 'relay' })
     })(request)
   }

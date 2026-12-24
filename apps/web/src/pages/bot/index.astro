@@ -77,7 +77,7 @@ const GROUPS: { title: string; intro: string; names: string[] }[] = [
   {
     title: 'Campaign channels',
     intro:
-      'A GM binds a channel to a campaign. Then a roll with Fear made there gives the GM a Fear, and a rest gives the Fear it calls for, on the campaign in Duality.town. The start of a session at your live table, a countdown that triggers and a player who joins post there too.',
+      'A GM binds a channel to a campaign. Then a roll with Fear made there gives the GM a Fear, and a rest gives the Fear it calls for, on the campaign in Duality.town. Dice your players roll on their sheets post there too. So do the start of a session, a countdown that triggers and a player who joins, unless Kith.town gave the campaign its own channel: then those go there.',
     names: ['bind', 'unbind']
   }
 ]
@@ -116,7 +116,7 @@ const groups = GROUPS.map((g, i) => ({
   </p>
   <p>
     It’s free. On a server it asks to view channels and send messages, so a campaign’s
-    sessions can post to the channel its GM picks. Beyond that it only answers{' '}
+    rolls can post to the channel its GM picks. Beyond that it only answers{' '}
     <code>/{COMMAND}</code> and its “{MESSAGE_MENU}” menu.
   </p>
 
@@ -130,7 +130,7 @@ const groups = GROUPS.map((g, i) => ({
         <li>Press <strong>Authorize</strong>. Everyone on that server can now type <code>/{COMMAND}</code>.</li>
       </ol>
       <p class="says">
-        Added it before December 2026 and want sessions to post to a channel? Add it again the
+        Added it before December 2026 and want rolls to post to a channel? Add it again the
         same way. Nothing is lost.
       </p>
     </section>

@@ -309,7 +309,7 @@ describe('a channel bound to a campaign', () => {
       answers(403)
       expect(await bind()).toContain('can’t post in this channel yet')
       answers(200)
-      expect(await bind()).toContain('a player who joins post here too.')
+      expect(await bind()).toContain('Dice your players roll on their sheets post here.')
     } finally {
       globalThis.fetch = real
     }

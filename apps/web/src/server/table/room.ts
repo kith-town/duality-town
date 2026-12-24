@@ -300,8 +300,10 @@ export class TableLogic {
     }
     if (m.type === 'roll') {
       if (role !== 'player') return 'refused'
+      // Heard already: it is shown, and posted, once.
+      if (this.sql.exec('select 1 from rolls where id = ?', m.id).length > 0) return 'ignored'
       this.sql.exec(
-        'insert or ignore into rolls (id, body, at) values (?, ?, ?)',
+        'insert into rolls (id, body, at) values (?, ?, ?)',
         m.id,
         JSON.stringify(m.roll),
         now
