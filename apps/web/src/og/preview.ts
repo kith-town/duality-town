@@ -25,7 +25,7 @@ export interface Preview {
 export const SITE_PREVIEW: Preview = {
   kicker: 'Daggerheart™ Compatible',
   title: 'Duality.town',
-  body: 'An unofficial rules reference, character builder and campaign tools, built on the Daggerheart System Reference Document 2.0.',
+  body: 'An unofficial rules reference, with a character builder and campaigns, built on the Daggerheart System Reference Document 2.0.',
   stats: []
 }
 

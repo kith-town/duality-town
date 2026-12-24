@@ -10,7 +10,7 @@ import { kithAccountSettings } from 'kithtown/kith/core'
 import 'kithtown/ui/ghost.css'
 import Side from '../components/Side.astro'
 import Base from '../layouts/Base.astro'
-import { AUTH_PATHS } from '../lib/auth/paths'
+import { AUTH_PATHS, SIGN_IN_PAGES } from '../lib/auth/paths'
 
 // What Kith.town owns for this account: sign-ins, email and notifications, set there once.
 const kith = kithAccountSettings('Duality.town')
@@ -20,10 +20,14 @@ const kith = kithAccountSettings('Duality.town')
     <p slot="about" class="js-only" data-who data-waiting-page><st-ghost label="Loading your account…"></st-ghost></p>
   </Side>
 
-  <p data-signed-out hidden>
-    <a href={`${AUTH_PATHS.signIn}?to=${encodeURIComponent('/account/')}`} data-sign-in>Sign in</a>{' '}
-    to download or delete your account’s data.
-  </p>
+  <section class="signed-out" data-signed-out hidden>
+    <h2>Sign in to see your account</h2>
+    <p>Your characters and campaigns are kept in it, on every device.</p>
+    <p class="ways-in">
+      <a class="btn" href={`${AUTH_PATHS.signIn}?to=${encodeURIComponent('/account/')}`} data-sign-in>Sign in</a>
+      <a class="btn ghost" href={`${SIGN_IN_PAGES.signUp}?to=${encodeURIComponent('/account/')}`}>Create account</a>
+    </p>
+  </section>
   <p data-unknown role="status" hidden>Duality.town can’t tell who is signed in right now. Trying again…</p>
   <div class="blocks js-only" data-ghosts aria-hidden="true">
     {[1, 2, 3].map(() => (
@@ -164,6 +168,14 @@ const kith = kithAccountSettings('Duality.town')
 <style>
   .blk {
     font-size: var(--fs-small);
+  }
+  .signed-out h2 {
+    margin: 0 0 0.4rem;
+  }
+  .ways-in {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
   }
   /* The long block beside the two others. */
   @media (min-width: 40.01rem) {

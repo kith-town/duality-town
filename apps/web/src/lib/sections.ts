@@ -64,6 +64,8 @@ function trackContents(toc: HTMLElement) {
       if (h.getBoundingClientRect().top <= line) here = h
       else break
     }
+    // At the page's top the first is the one being read, though the next may be in sight.
+    if (here && window.scrollY <= 0) here = headings[0]
     const next = here ? links.get(here.id) : undefined
     if (next === current) return
     current?.removeAttribute('aria-current')

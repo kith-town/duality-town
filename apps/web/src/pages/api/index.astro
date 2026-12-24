@@ -1,5 +1,6 @@
 ---
 import { all, COLLECTIONS, type CollectionName, EDITION, LICENSE } from 'daggerheart-reference'
+import { longDay } from 'kithtown'
 import Side from '../../components/Side.astro'
 import Base from '../../layouts/Base.astro'
 
@@ -14,7 +15,7 @@ const v = `/api/v1/${EDITION.version}`
     </p>
     <p>
       The path names the API version and then the SRD version the data comes from:{' '}
-      <code>{v}/</code> is {EDITION.book} ({EDITION.date}), and <code>/api/v1/latest/</code> is the
+      <code>{v}/</code> is {EDITION.book} ({longDay(EDITION.date)}), and <code>/api/v1/latest/</code> is the
       newest SRD version served.
     </p>
   </Side>

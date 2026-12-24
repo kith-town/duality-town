@@ -6,6 +6,7 @@
 import { keepPlace } from 'kithtown/ui/focus'
 import { Button } from 'kithtown/ui/react/button'
 import { useState } from 'react'
+import { callName } from '../builder/callName'
 import { Part } from '../builder/Part'
 import type { useCharacters } from '../builder/store'
 import { ask } from '../lib/ask'
@@ -222,7 +223,7 @@ function Add({
               <option value="">Choose a character…</option>
               {free.map(x => (
                 <option key={x.id} value={x.id}>
-                  {x.name || 'Unnamed'}
+                  {callName(x)}
                 </option>
               ))}
             </select>

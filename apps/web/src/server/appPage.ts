@@ -64,16 +64,16 @@ export function appAddress(
 }
 
 export function characterMeta(c: PublicCharacter): Meta {
-  const name = c.name?.trim() || 'An unnamed character'
+  const name = c.name?.trim() || 'Unnamed character'
   const cls = (c.class && CLASS.get(c.class)) || null
   const sub = (c.subclass && SUBCLASS.get(c.subclass)) || null
   const ancestry = (c.ancestry && ANCESTRY.get(c.ancestry)) || null
   const community = (c.community && COMMUNITY.get(c.community)) || null
   const level = 1 + (Array.isArray(c.levels) ? c.levels.length : 0)
-  const who = [`Level ${level}`, ancestry, cls].filter(Boolean).join(' ')
-  const what = [sub ? `${who} (${sub})` : who, community && `of the ${community}`]
+  const heritage = [community, ancestry].filter(Boolean).join(' ')
+  const what = [[`Level ${level}`, cls].filter(Boolean).join(' '), sub, heritage]
     .filter(Boolean)
-    .join(' ')
+    .join(', ')
   const key = c.portrait?.kind === 'upload' ? c.portrait.key : undefined
   return {
     title: cls ? `${name}, ${cls} · Duality.town` : `${name} · Duality.town`,

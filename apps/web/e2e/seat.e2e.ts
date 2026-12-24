@@ -52,7 +52,7 @@ test('a finished sheet offers its campaign, then names it and its Fear', async (
 test('a player with no character for a campaign can make one from it', async ({ page }) => {
   await sitAtTable(page, null)
   await page.goto('/campaigns/t/e2e/')
-  await page.getByRole('link', { name: 'Make a character for The Witherwild' }).click()
+  await page.getByRole('link', { name: 'New character for The Witherwild' }).click()
   await expect(page).toHaveURL(/\/build\/c\/[^/]+\/build\//)
 })
 

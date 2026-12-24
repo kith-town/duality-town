@@ -1,5 +1,6 @@
 import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useState, useSyncExternalStore } from 'react'
+import { callName, UNNAMED } from '../builder/callName'
 import { type Character, derive, upgrade } from '../builder/character'
 import { PageName, Waiting } from '../builder/Halves'
 import { Part } from '../builder/Part'
@@ -10,6 +11,7 @@ import { catchUp } from '../builder/useParty'
 import { Afloat } from '../lib/Afloat'
 import { ask } from '../lib/ask'
 import { SESSION_UNKNOWN, sessionState, signIn, subscribeSession } from '../lib/auth/session'
+import { keepLast } from '../lib/lastOpened'
 import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
 import { forTable, stamp, useKithSeat, usePlayerSeat } from '../table/seat'
@@ -66,6 +68,19 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
   const kith = useKith(loaded || kithCampaignId !== undefined ? id : null, { kithCampaignId })
 
   useKithSeat(id, live)
+
+  // What the home page leads back to.
+  const playing = table?.you.role === 'player' ? table : null
+  const [title, gm] = [playing?.name.trim() || 'Untitled campaign', playing?.gm.name]
+  useEffect(() => {
+    if (gm !== undefined)
+      keepLast('campaign', {
+        id,
+        name: title,
+        line: `Campaign, run by ${gm}`,
+        href: href.table(id)
+      })
+  }, [id, title, gm])
 
   // A session the GM started: the assigned character starts it too, once.
   useEffect(() => {
@@ -140,7 +155,7 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
                 const you = s.accountId === me
                 return {
                   key: s.accountId,
-                  name: ch ? ch.name || 'Unnamed' : s.name,
+                  name: ch ? callName(ch) : s.name,
                   sheet: !ch
                     ? undefined
                     : !you
@@ -179,12 +194,12 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
                 </option>
                 {assigned && !mine && (
                   <option value={assigned.id}>
-                    {assigned.name || 'Unnamed'} (on another device)
+                    {assigned.name || UNNAMED} (on another device)
                   </option>
                 )}
                 {characters.map(x => (
                   <option key={x.id} value={x.id}>
-                    {x.name || 'Unnamed'}
+                    {callName(x)}
                   </option>
                 ))}
               </select>
@@ -217,7 +232,7 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
                   </p>
                   {/* Its finished sheet offers to play it here (`builder/SeatWaiting.tsx`). */}
                   <a className={characters.length ? 'btn ghost' : 'btn'} href={builder.start(null)}>
-                    Make a character for {table.name.trim() || 'this campaign'}
+                    New character for {table.name.trim() || 'this campaign'}
                   </a>
                 </>
               )}

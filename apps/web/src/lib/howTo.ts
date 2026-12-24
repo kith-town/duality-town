@@ -142,7 +142,7 @@ export const HOW_TO: HowTo = {
     },
     {
       slug: 'run-a-fight',
-      title: 'Build a fight',
+      title: 'Build an encounter',
       summary: 'Spend Battle Points on adversaries.',
       group: 'running',
       lede: 'Build an encounter ahead of time, with its adversaries’ stat blocks to hand.',

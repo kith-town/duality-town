@@ -7,6 +7,7 @@ import { useSyncExternalStore } from 'react'
 import type { Campaign } from '../campaigns/campaign'
 import { onLocalChange } from '../campaigns/store'
 import { sessionState, subscribeSession } from '../lib/auth/session'
+import { isPlayed, pruneLast } from '../lib/lastOpened'
 import { keepAway, keptAway } from './awayCampaigns'
 import { forgetSections, keepSections } from './kithSection'
 import { dropTable } from './socket'
@@ -135,6 +136,9 @@ export async function refreshTables(): Promise<void> {
     }
     keepSections(tables, true)
     keepAway(away)
+    pruneLast('campaign', last =>
+      isPlayed(last) ? tables.some(t => t.id === last.id) : !away.includes(last.id)
+    )
     // An answer from before it named the hidden ones can't tell left from hidden.
     const places = awaySeats ? new Set([...tables.map(t => t.id), ...awaySeats]) : null
     set({ loaded: true, read: true, tables, away, places, error: null })
@@ -223,6 +227,7 @@ export async function closeTable(id: string): Promise<void> {
 
 function forget(id: string) {
   dropTable(id)
+  pruneLast('campaign', last => last.id !== id)
   set({ tables: state.tables.filter(x => x.id !== id) })
 }
 

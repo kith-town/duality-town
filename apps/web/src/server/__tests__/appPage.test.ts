@@ -112,7 +112,7 @@ describe("a sheet's address", () => {
       expect(res?.status).toBe(200)
       const html = (await res?.text()) ?? ''
       expect(html).toContain('<title>Marlowe &lt;the Bold&gt;, Bard · Duality.town</title>')
-      expect(html).toContain('Level 3 Elf Bard (Troubadour) of the Ridgeborne.')
+      expect(html).toContain('Level 3 Bard, Troubadour, Ridgeborne Elf.')
       expect(html).toContain('content="https://duality.town/og/character/bard.png"')
       expect(html).toContain('<meta property="og:image:width" content="1200">')
       expect(html).toContain('<meta name="robots" content="noindex">')

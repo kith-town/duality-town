@@ -7,7 +7,8 @@
  * Discord and Google pass through Kith.town only as redirects and come
  * straight back. "Sign in" signs in at once when the visitor is already
  * signed in on Kith.town, and lands here otherwise (`ownSignIn`). The form draws
- * the page's heading and says whose account it is, so the dark half says what it is for.
+ * the page's heading and says whose account it is, so the dark half says what it is for;
+ * on the page that makes one the dark half says both, so no two accounts are named.
  */
 import 'kithtown/kith/ui/sign-in.css'
 import Base from '../layouts/Base.astro'
@@ -15,7 +16,10 @@ import { AUTH_PATHS, KITH, SIGN_IN_PAGES } from '../lib/auth/paths'
 
 type Props = { view: 'sign-in' | 'sign-up' | 'reset'; title: string }
 const { view, title } = Astro.props
-const about = 'Your Kith.town account, for Duality.town and every Kith.town site.'
+const making = view === 'sign-up'
+const about = making
+  ? 'One free account for Duality.town, SalvageUnion.io and Kith.town, where campaigns are kept.'
+  : 'Your Kith.town account, for Duality.town and every Kith.town site.'
 const through = (provider: 'discord' | 'google') =>
   `${AUTH_PATHS.handOff}?from=${KITH.name}&sign-in=${provider}`
 const paths = JSON.stringify({
@@ -31,7 +35,14 @@ const paths = JSON.stringify({
 <Base title={title} description={about} noindex>
   <div slot="side" class="whose">
     <p class="name">Duality.town</p>
-    <p>Reading needs no account. Sign in, and everything you make saves to your account.</p>
+    {making ? (
+      <>
+        <p>{about}</p>
+        <p>Reading needs no account. <a href="/privacy/">What we keep</a></p>
+      </>
+    ) : (
+      <p>Reading needs no account. Sign in, and everything you make saves to your account.</p>
+    )}
   </div>
 
   <st-sign-in
@@ -39,8 +50,8 @@ const paths = JSON.stringify({
     data-paths={paths}
     view={view}
     methods="email google discord"
-    site="Duality.town"
-    account="Kith.town"
+    site={making ? undefined : 'Duality.town'}
+    account={making ? undefined : 'Kith.town'}
     sign-in-href={SIGN_IN_PAGES.signIn}
     sign-up-href={SIGN_IN_PAGES.signUp}
   ></st-sign-in>

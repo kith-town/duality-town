@@ -22,7 +22,8 @@ import { pageOgPath } from '../og/preview'
 
 interface Props {
   title: string
-  description?: string
+  /** What the page is, in search results and link previews: its own words. */
+  description: string
   /** A page that is no destination of its own (not found, offline): kept out of search engines. */
   noindex?: boolean
   /** The link preview image (`ogPath`); by default the one drawn for this page's path (`pageOgPath`). */
@@ -32,13 +33,9 @@ interface Props {
   /** A page whose script draws its own two halves (the Builder, Campaigns). */
   app?: boolean
 }
-const {
-  app = false,
-  noindex = false,
-  title,
-  description = 'An unofficial rules reference built on the Daggerheart™ Compatible System Reference Document 2.0.'
-} = Astro.props
+const { app = false, noindex = false, title, description } = Astro.props
 const { pathname } = Astro.url
+if (!description?.trim()) throw new Error(`${pathname} has no description for search results`)
 const canonical = canonicalOf(pathname)
 const canonicalUrl = new URL(addressOf(pathname), Astro.site).href
 const pageTitle = `${title} · Duality.town`

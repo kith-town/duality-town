@@ -23,6 +23,52 @@ test('a note to the site is kept while its writer signs in', async ({ page }) =>
   await expect(page.getByRole('radio', { name: 'Something broken' })).toBeChecked()
 })
 
+test('a visitor’s note goes on to sign in, and waits filled in for them to send', async ({
+  page
+}) => {
+  await signedOut(page)
+  await page.route('**/auth/sign-in/**', r => r.fulfill({ contentType: 'text/html', body: 'away' }))
+  await page.goto('/feedback/')
+  await page.getByLabel('Your note').fill('The dice tray closes when I scroll.')
+  await page.getByRole('button', { name: 'Sign in and send' }).click()
+  await expect(page).toHaveURL(/\/auth\/sign-in\/\?to=%2Ffeedback%2F$/)
+  await page.unroute('**/auth/session/')
+  await page.route('**/auth/session/', r =>
+    r.fulfill(json(200, { account: 'a1', name: 'Ana', avatarUrl: null }))
+  )
+  await page.goto('/feedback/')
+  await expect(page.getByText('Press Send to send your note.')).toBeVisible()
+  await expect(page.getByLabel('Your note')).toHaveValue('The dice tray closes when I scroll.')
+  await expect(page.getByRole('button', { name: 'Send', exact: true })).toBeVisible()
+})
+
+test('the home page leads back to the character open last, until they are gone', async ({
+  page
+}) => {
+  await signedOut(page)
+  await page.goto('/')
+  await expect(page.getByText('New to Daggerheart?')).toBeVisible()
+  await expect(page.getByText('Pick up where you left off')).toBeHidden()
+  await page.goto('/build/quick/')
+  await page
+    .getByRole('button', { name: /^Play / })
+    .first()
+    .click()
+  const name = await page.getByRole('heading', { level: 1 }).innerText()
+  await page.goto('/')
+  await expect(page.getByText('New to Daggerheart?')).toBeHidden()
+  await page.getByRole('link', { name: new RegExp(`^${name} Level 1 .*Open$`) }).click()
+  await expect(page.getByRole('heading', { level: 1, name })).toBeVisible()
+  await page.evaluate(() => localStorage.removeItem('duality.last.character'))
+  await page.goto('/build/')
+  await page.getByRole('button', { name: `Delete ${name}` }).click()
+  await page.waitForTimeout(600)
+  await page.getByRole('button', { name: 'Delete character' }).click()
+  await expect(page.getByRole('button', { name: `Delete ${name}` })).toHaveCount(0)
+  await page.goto('/')
+  await expect(page.getByText('New to Daggerheart?')).toBeVisible()
+})
+
 test('an account that does not answer is not told as an empty one', async ({ page }) => {
   await page.route('**/auth/session/', r =>
     r.fulfill(json(200, { accountId: 'a1', name: 'Ana', avatar: null }))

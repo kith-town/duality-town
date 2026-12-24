@@ -6,6 +6,7 @@
 
 import { Button } from 'kithtown/ui/react/button'
 import { captureException } from '../lib/observability'
+import { callName, levelLine } from './callName'
 import { type Character, derive } from './character'
 import { DemiplaneError, type DemiplaneImport, fromDemiplane } from './demiplane'
 import { addCharacter, href, newId } from './store'
@@ -83,12 +84,12 @@ export function DemiplaneSaid({ said, onClose }: { said: Said; onClose: () => vo
     )
   const c = said.done.character
   const d = derive(c)
-  const line = [`level ${d.level}`, d.cls?.name, d.subclass?.name].filter(Boolean).join(' ')
+  const line = levelLine(d)
   return (
     <div className="dp-said" role="status">
       <p>
-        <strong>Added {c.name || 'an unnamed character'}</strong>
-        {line ? `, ${line},` : ''} from Demiplane. <a href={href.sheet(c.id)}>Open the sheet</a> or{' '}
+        <strong>Added {callName(c)}</strong> ({line}) from Demiplane.{' '}
+        <a href={href.sheet(c.id)}>Open the sheet</a> or{' '}
         <a href={href.build(c.id)}>check the build</a>.
       </p>
       {said.done.notes.length > 0 && (

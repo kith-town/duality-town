@@ -44,9 +44,32 @@ export function entryDescription<C extends CollectionName>(
 const featureOf = ({ feature }: Entity<'weapons'> | Entity<'armor'>): string =>
   feature ? plain(`${feature.name}: ${feature.text}`) : ''
 
-/** A rules section's description: its opening words. */
-export const ruleDescription = (rule: Entity<'rules'>): string =>
-  clip(`${rule.name}: ${previewOf('rules', rule).body}`, DESCRIPTION_MAX)
+/** Where the page opens on a list, what the list is of. */
+const OPENS: Record<string, string> = {
+  classes:
+    'What a class decides about a character: domains, Hit Points, Evasion, class items, features and a subclass.',
+  death: 'What to do when a character marks their last Hit Point, and the three death moves.',
+  'leveling-up-your-companion':
+    'The options a companion can gain when its character levels up: choose one and mark it on the sheet.'
+}
+
+/**
+ * A rules section's description: its opening sentences, as many as fit whole. A list, and a
+ * sentence that only leads into one, says nothing without the rest.
+ */
+export function ruleDescription(rule: Entity<'rules'>): string {
+  const sentences = rule.body
+    .replace(/^\s*(?:[-*•]|\d+\.)\s.*$/gm, '')
+    .split(/\n{2,}/)
+    .flatMap(p => plain(p).split(/(?<=[.!?][”"’)]*)\s+(?=[A-Z“"])/))
+    .filter(s => /[.!?][”"’)]*$/.test(s))
+  let said = `${rule.name}: ${OPENS[rule.slug] ?? sentences.shift() ?? ''}`
+  for (const next of sentences) {
+    if (said.length + next.length + 1 > DESCRIPTION_MAX) break
+    said += ` ${next}`
+  }
+  return clip(said, DESCRIPTION_MAX)
+}
 
 /** A list page's description. */
 export const listDescription = ({ title, blurb }: Section, count: number): string =>

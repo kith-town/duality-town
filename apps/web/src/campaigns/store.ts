@@ -6,6 +6,7 @@
  */
 import { useSyncExternalStore } from 'react'
 import { type SheetPage, sheetPage } from '../builder/store'
+import { isPlayed, pruneLast } from '../lib/lastOpened'
 import { routeParts, subscribeRoute } from '../lib/router'
 import type { LocalChange } from '../lib/sync'
 import { type Campaign, upgrade } from './campaign'
@@ -55,6 +56,7 @@ function write(list: Campaign[]) {
   } catch {
     // Storage is full or blocked: keep working from memory.
   }
+  pruneLast('campaign', last => isPlayed(last) || list.some(c => c.id === last.id))
   for (const l of listeners) l()
 }
 

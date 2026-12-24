@@ -8,7 +8,8 @@
 import { Button } from 'kithtown/ui/react/button'
 import { useState } from 'react'
 import { navigate } from '../lib/router'
-import { type Character, POTIONS, TRAITS } from './character'
+import { classLine, heritageLine } from './callName'
+import { type Character, derive, POTIONS, TRAITS } from './character'
 import { ANCESTRIES, CLASSES, COMMUNITIES, classItems, find } from './data'
 import type { ExampleGroup } from './ExperiencesStep'
 import { Halves, PageName } from './Halves'
@@ -21,10 +22,8 @@ import { tint } from './tint'
 import { useRoll } from './useRoll'
 
 const firstName = (c: Character) => c.name.split(' ')[0]
-const kindOf = (c: Character) =>
-  [find.class(c.class)?.name, find.subclass(c.subclass)?.name].filter(Boolean).join(', ')
-const heritageOf = (c: Character) =>
-  [find.community(c.community)?.name, find.ancestry(c.ancestry)?.name].filter(Boolean).join(' ')
+const kindOf = (c: Character) => classLine(derive(c))
+const heritageOf = (c: Character) => heritageLine(derive(c))
 
 export default function QuickStart({ examples }: { examples: ExampleGroup[] }) {
   const [pins, setPins] = useState<Pins>({})

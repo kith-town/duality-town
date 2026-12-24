@@ -13,7 +13,7 @@ import { useSignedOutHere, useUnreached } from '../lib/settling'
 import type { SyncStatus } from '../lib/syncStatus'
 import { offerUndo } from '../lib/undo'
 import { exportCharacters, importCharacters } from './backup'
-import { callName } from './callName'
+import { callName, heritageLine, levelLine } from './callName'
 import { type Character, derive, REQUIRED_STEPS, stepsDone } from './character'
 import { DemiplaneButton, DemiplaneSaid, type DemiplaneSaidState } from './DemiplaneImport'
 import { Face } from './Face'
@@ -97,7 +97,7 @@ export default function Roster({
   const some = characters.length > 0
   if (!some && settling)
     return (
-      <Waiting key="waiting" title="Character builder" of="characters">
+      <Waiting key="waiting" title="Builder" of="characters">
         Loading your characters…
       </Waiting>
     )
@@ -106,7 +106,7 @@ export default function Roster({
       className="roster"
       side={
         <>
-          <PageName title="Character builder">
+          <PageName title="Builder">
             <p role="status">
               {some
                 ? `${characters.length} ${SAVED_WHERE[sync]}`
@@ -176,7 +176,7 @@ function Entry({ c }: { c: Character }) {
   const name = callName(c)
   const campaign = useCampaignOf(c)
   const edit = ready ? 'Edit' : 'Keep building'
-  const heritage = [d.community?.name, d.ancestryName].filter(Boolean).join(' ')
+  const heritage = heritageLine(d)
   return (
     <li className="blk" {...tint(d.cls?.domains[0])}>
       <Face c={c} />
@@ -184,11 +184,7 @@ function Entry({ c }: { c: Character }) {
         <h2>
           <a href={ready ? href.sheet(c.id) : href.build(c.id)}>{name}</a>
         </h2>
-        <p>
-          {[`Level ${d.level}${d.cls ? ` ${d.cls.name}` : ''}`, d.subclass?.name]
-            .filter(Boolean)
-            .join(', ')}
-        </p>
+        <p>{levelLine(d)}</p>
         {heritage && <p className="says">{heritage}</p>}
         {campaign && (
           <p className="roster-camp">

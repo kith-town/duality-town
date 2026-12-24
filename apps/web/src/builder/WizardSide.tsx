@@ -3,6 +3,7 @@
  * the steps, each with what was chosen on it. Nothing is gated: any step opens at any time.
  */
 import type { RefObject } from 'react'
+import { classLine } from './callName'
 import {
   type Character,
   type Derived,
@@ -40,7 +41,7 @@ export function summary(page: Page, c: Character, d: Derived): string {
   const list = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(', ')
   switch (page) {
     case 'class':
-      return list(d.cls?.name, d.subclass?.name)
+      return classLine(d)
     case 'ancestry':
       return d.ancestryName
     case 'community':

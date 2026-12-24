@@ -9,6 +9,7 @@ import { useEffect } from 'react'
 import { SuggestedNote, Suggestions } from '../campaigns/SeatSuggestions'
 import { SaveNotice } from '../components/SaveNotice'
 import { useFocusOnMove } from '../lib/focus'
+import { keepLast, lastOpened } from '../lib/lastOpened'
 import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
 import { useSettling, useUnreached } from '../lib/settling'
@@ -17,8 +18,8 @@ import { SeatSync } from '../table/seat'
 import { useTable } from '../table/socket'
 import { TableStop, useMyTable } from '../table/stop'
 import Builder, { pageOf, type SrdNotes } from './Builder'
-import { callName } from './callName'
-import { type Character, REQUIRED_STEPS, stepsDone } from './character'
+import { callName, levelLine } from './callName'
+import { type Character, derive, REQUIRED_STEPS, stepsDone } from './character'
 import { find } from './data'
 import type { ExampleGroup } from './ExperiencesStep'
 import { Waiting } from './Halves'
@@ -69,7 +70,7 @@ export default function BuilderApp({
   // Someone else's sheet names the tab itself, once it is read (`Shared.tsx`).
   usePageTitle(
     ...(route.view === 'roster' || route.view === 'new'
-      ? ['Character builder']
+      ? ['Builder']
       : route.view === 'quick'
         ? ['Quick start']
         : own
@@ -77,6 +78,20 @@ export default function BuilderApp({
           : [])
   )
   useFocusOnMove()
+  // What the home page leads back to: the one that is open, or on the list, with none kept yet, the
+  // latest. A draft nothing is chosen on is in no list, and is left out.
+  const onList = route.view === 'roster' && !lastOpened('character')
+  const open = onList ? characters[0] : characters.find(x => x.id === own?.id)
+  useEffect(() => {
+    if (!open) return
+    const ready = stepsDone(open) === REQUIRED_STEPS.length
+    keepLast('character', {
+      id: open.id,
+      name: callName(open),
+      line: levelLine(derive(open)),
+      href: ready ? href.sheet(open.id) : href.build(open.id)
+    })
+  }, [open])
   if (route.view === 'roster')
     return (
       <>

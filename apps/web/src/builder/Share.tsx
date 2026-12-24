@@ -104,9 +104,8 @@ export function ShareDialog({ c, close }: { c: Character; close: () => void }) {
           <p className="says">Anyone else who opens the link sees nothing.</p>
         ) : signedIn ? (
           <p className="says">
-            It is this page’s address. Anyone who opens it reads the sheet as you play it, without
-            your notes, and cannot change it. Pasted in Discord, it shows the character’s name,
-            class and artwork.
+            Anyone with the link can read the sheet as you play it. They can’t see your notes or
+            change anything. Pasted in Discord, it shows the character’s name, class and artwork.
           </p>
         ) : (
           <p className="says">
