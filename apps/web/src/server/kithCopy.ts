@@ -319,11 +319,21 @@ async function handOn(
   return { id: to, moved: true }
 }
 
+/** Whether one of these accounts came off the table here (`noteOff`). */
+const cameOff = async (sql: Sql, id: string, accounts: readonly string[]): Promise<boolean> =>
+  (await sql.first(
+    `select 1 from seat_removals where table_id = ? and account_id in (${marks(accounts.length + 1)})`,
+    id,
+    '',
+    ...accounts
+  )) !== null
+
 /**
  * The seats as the copy has them: one for each player with an account here, however many they
  * have, and none for anybody else. Somebody with no account here is only `waiting`: none is
  * made for them, and their seat comes with their first sign-in (`comeIn`). Somebody Kith has
- * no name for (an account made ahead) can't be on a copy, so theirs stays.
+ * no name for (an account made ahead) can't be on a copy, so theirs stays. One that has ended
+ * seats nobody who came off it here.
  */
 async function seats(
   sql: Sql,
@@ -341,7 +351,10 @@ async function seats(
   for (const player of copy.players) {
     const theirs = await accountsHere(sql, kithNames(player), now, player.username)
     if (theirs.includes(owner)) continue
-    const account = theirs.find(a => here.some(s => s.account_id === a)) ?? theirs[0]
+    const sits = theirs.find(a => here.some(s => s.account_id === a))
+    // One that has ended keeps its roster on Kith.town, so whoever came off here since stays off.
+    if (copy.state === 'ended' && sits === undefined && (await cameOff(sql, id, theirs))) continue
+    const account = sits ?? theirs[0]
     if (account === undefined) waiting.push(player)
     else wanted.add(account)
   }

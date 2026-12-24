@@ -241,6 +241,26 @@ describe('a campaign deleted before it is linked', () => {
   })
 })
 
+describe('a campaign that has ended on Kith.town', () => {
+  it('lets a player leave or be taken off here alone, and stay off', async () => {
+    for (const how of ['leave', 'remove'] as const) {
+      const { change, send, here, kith } = await linked()
+      await send({ state: 'ended' })
+      expect((await here())?.seats).toEqual([RAE.accountId])
+      const asked = kith.state.changes.length
+      expect((await change[how]()).ok).toBe(true)
+      expect(kith.state.changes).toHaveLength(asked)
+      expect(await here()).toMatchObject({ seats: [], room: { seats: [] } })
+      // The copy still has them on it, and comes again, with somebody who joined as it ended.
+      await send({ state: 'ended', players: [person(RAE.discordId), person(KIT.discordId)] })
+      expect(await here()).toMatchObject({
+        seats: [KIT.accountId],
+        room: { seats: [KIT.accountId] }
+      })
+    }
+  })
+})
+
 describe('a campaign’s name', () => {
   it('goes to Kith.town with the campaign’s first', async () => {
     const { save, open, kith, here } = world()
