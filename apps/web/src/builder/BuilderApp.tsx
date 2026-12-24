@@ -58,7 +58,7 @@ export default function BuilderApp({
   const c = own
   // Not this browser's: someone else's sheet, opened from its address, read-only.
   // Until the account has answered it may be the player's own, and nobody else's to name.
-  if (!c && settling) return <Waiting>Loading the sheet…</Waiting>
+  if (!c && settling) return <Waiting of="tabs">Loading the sheet…</Waiting>
   if (!c)
     return (
       <Shared

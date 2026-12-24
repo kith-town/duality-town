@@ -811,22 +811,17 @@ st-prose.md {
 }
 
 /* ---- The builder and Campaigns before their script runs ---- */
-/* The line waits a moment before it shows, so a fast load never flashes it. */
 .island-wait,
 .halves:has([data-waiting-page]) {
   /* The footer waits below the screen, not in the middle of it. */
   min-height: 100svh;
-}
-.island-wait .js-only,
-[data-waiting-page] {
-  animation: late 0s 0.4s backwards;
 }
 @keyframes late {
   from {
     visibility: hidden;
   }
 }
-/* A page that is not here yet (`Waiting`, builder/Halves.tsx) says so with `data-waiting-page`.
+/* A page that is not here yet (`Waiting`, builder/Halves.tsx) marks itself with `data-waiting-page`.
    The footer is not shown under it: it would jump down as the page arrives. Four seconds at
    most, so a page that never comes has it still. */
 @media (scripting: enabled) {

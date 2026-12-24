@@ -88,7 +88,7 @@ export function List({
   // Both lists come at once, so neither pushes the other down.
   if (!some && settling)
     return (
-      <Waiting key="waiting" title="Campaigns">
+      <Waiting key="waiting" title="Campaigns" of="cards">
         Loading campaigns…
       </Waiting>
     )

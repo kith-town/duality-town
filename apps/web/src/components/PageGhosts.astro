@@ -1,0 +1,33 @@
+---
+/**
+ * An app's page before its script runs, in the two halves: the kit's ghost boxes, drawn by
+ * kithtown/ui/ghost.css alone. Which of the app's pages it will be is not known yet, so these fit
+ * any. `builder/Ghosts.tsx` takes over from them.
+ */
+import 'kithtown/ui/ghost.css'
+
+interface Props {
+  /** What a screen reader hears. */
+  label: string
+}
+const { label } = Astro.props
+---
+<div class="halves island-wait">
+  <div class="half-dark">
+    <div class="stay">
+      <div class="js-only" role="status" aria-label={label} data-waiting-page>
+        <st-ghost heading lines="2" label=""></st-ghost>
+      </div>
+      <noscript><slot /></noscript>
+    </div>
+  </div>
+  <div class="half-light">
+    <div class="light-in js-only" data-ghosts aria-hidden="true">
+      <div class="blocks">
+        {[1, 2, 3, 4].map(() => (
+          <div class="blk"><st-ghost heading lines="3" label=""></st-ghost></div>
+        ))}
+      </div>
+    </div>
+  </div>
+</div>

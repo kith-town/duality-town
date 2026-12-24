@@ -72,7 +72,7 @@ export default function Roster({
   const some = characters.length > 0
   if (!some && settling)
     return (
-      <Waiting key="waiting" title="Character builder">
+      <Waiting key="waiting" title="Character builder" of="characters">
         Loading your characters…
       </Waiting>
     )

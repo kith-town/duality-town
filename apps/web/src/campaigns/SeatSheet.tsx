@@ -117,15 +117,17 @@ export function TableSeatSheet({
         />
       ) : (
         <Opening
-          text={session.status === 'loading' && session.failed ? SESSION_UNKNOWN : undefined}
+          why={session.status === 'loading' && session.failed ? SESSION_UNKNOWN : undefined}
         />
       )}
     </>
   )
 }
 
-const Opening = ({ text = 'Opening the campaign…' }: { text?: string | undefined }) => (
-  <Waiting>{text}</Waiting>
+const Opening = ({ why }: { why?: string | undefined }) => (
+  <Waiting of="tabs" why={why}>
+    Opening the campaign…
+  </Waiting>
 )
 
 function SeatSheet({

@@ -135,7 +135,7 @@ function Views() {
   )
 }
 
-/** As the page says before this app starts. */
+/** One campaign, or a page of it. */
 function Loading() {
-  return <Waiting>Loading campaigns…</Waiting>
+  return <Waiting of="tabs">Opening the campaign…</Waiting>
 }

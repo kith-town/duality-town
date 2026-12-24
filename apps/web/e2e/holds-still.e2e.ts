@@ -120,15 +120,16 @@ for (const path of [
   '/account/',
   '/sign-in/',
   '/feedback/',
-  '/build/c/nobody-has-it/'
+  '/build/c/nobody-has-it/',
+  '/campaigns/join/nobody-has-it/'
 ])
   test(`${path} opens without moving, however late the answers are`, async ({ page }) => {
     const release = await holdSession(page)
-    await page.route('**/api/sheets/**', route => route.fulfill({ status: 404, json: {} }))
+    await page.route('**/api/{sheets,tables}/**', route => route.fulfill({ status: 404, json: {} }))
     await page.goto(path)
-    // Loading: the page says so after a moment, and the footer waits for it to come.
+    // Loading: ghost boxes stand where the words will be, and the footer waits for them to come.
     if (path.startsWith('/build/c/') || path === '/account/')
-      await expect(page.locator('main [data-waiting-page]')).toBeVisible()
+      await expect(page.locator('main [data-waiting-page] st-ghost')).toBeVisible()
     release()
     await expect(page.locator('.site-header [data-account]')).toBeVisible()
     await expect(page.locator('main [data-waiting-page]')).toHaveCount(0)

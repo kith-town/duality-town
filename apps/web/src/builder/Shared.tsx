@@ -73,7 +73,7 @@ export default function Shared(
     }
   }, [source, tries])
 
-  if (got.state === 'loading' && !got.failed) return <Waiting>Loading the sheet…</Waiting>
+  if (got.state === 'loading' && !got.failed) return <Waiting of="tabs">Loading the sheet…</Waiting>
   const all = { href: href.roster, label: 'All characters' }
   if (got.state === 'loading')
     return (
