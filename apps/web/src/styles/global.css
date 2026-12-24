@@ -412,10 +412,10 @@ kbd {
   background: #9c1f1f;
   color: #fff;
 }
-:is(.btn, .go, .mini.danger):hover:not(:disabled, [aria-disabled='true']) {
+:is(.btn, .go, .mini.danger):hover:where(:not(:disabled, [aria-disabled='true'])) {
   filter: brightness(0.94);
 }
-:is(.btn, .go, .mini.danger):active:not(:disabled, [aria-disabled='true']) {
+:is(.btn, .go, .mini.danger):active:where(:not(:disabled, [aria-disabled='true'])) {
   filter: brightness(0.86);
 }
 /* Weak enough for a message to give its own button another ground (styles/afloat.css). */
