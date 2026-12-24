@@ -1,6 +1,8 @@
 /** What is in the bag: the potions, ready to use, then the items. */
+
+import { keepPlace, pressable } from 'kithtown/ui/focus'
 import { Button } from 'kithtown/ui/react/button'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { type Item, item, MAX_QTY, type Play } from './character'
 import type { Desk } from './desk'
 import { NOUN } from './rests'
@@ -28,8 +30,10 @@ function Drink({
   used?: () => void
 }) {
   const potion = potionOf(name)
+  const button = useRef<HTMLButtonElement>(null)
   const press = useRoll(() => {
     if (!potion || c.play[potion.clears] === 0) return
+    keepPlace(button.current)
     const rolled = rollDamage(potion.dice, false)?.total ?? 0
     play(
       { ...taken(), [potion.clears]: Math.max(0, c.play[potion.clears] - rolled) },
@@ -44,13 +48,13 @@ function Drink({
       <button
         type="button"
         className="go"
-        disabled={unmarked}
         title={unmarked ? `No ${NOUN[potion.clears]} marked` : undefined}
         aria-label={`Use ${name}`}
-        onClick={() => {
+        {...pressable(unmarked, () => {
           start()
           press()
-        }}
+        })}
+        ref={button}
       >
         Use
       </button>
@@ -103,7 +107,10 @@ export function Inventory({ desk: { c, d, play, readOnly } }: { desk: Desk }) {
                 type="button"
                 className="x"
                 aria-label={`Remove ${name}`}
-                onClick={() => play({ spent: [...c.play.spent, name] })}
+                onClick={e => {
+                  keepPlace(e.currentTarget, '.x')
+                  play({ spent: [...c.play.spent, name] })
+                }}
               >
                 ×
               </button>
@@ -118,11 +125,16 @@ export function Inventory({ desk: { c, d, play, readOnly } }: { desk: Desk }) {
                 label={`Edit ${it.name}`}
                 submit="Save"
                 onSubmit={next => {
+                  keepPlace(document.activeElement, '.inv-item')
                   put(items.map((x, j) => (j === i ? next : x)))
                   setEditing(null)
                 }}
-                onCancel={() => setEditing(null)}
+                onCancel={() => {
+                  keepPlace(document.activeElement, '.inv-item')
+                  setEditing(null)
+                }}
                 onRemove={() => {
+                  keepPlace(document.activeElement)
                   put(items.filter((_, j) => j !== i))
                   setEditing(null)
                 }}
@@ -240,8 +252,7 @@ function ItemForm({
               <button
                 type="button"
                 aria-label="One fewer"
-                disabled={qty <= 1}
-                onClick={() => setQty(n => Math.max(1, n - 1))}
+                {...pressable(qty <= 1, () => setQty(n => Math.max(1, n - 1)))}
               >
                 −
               </button>
@@ -259,8 +270,7 @@ function ItemForm({
               <button
                 type="button"
                 aria-label="One more"
-                disabled={qty >= MAX_QTY}
-                onClick={() => setQty(n => Math.min(MAX_QTY, n + 1))}
+                {...pressable(qty >= MAX_QTY, () => setQty(n => Math.min(MAX_QTY, n + 1)))}
               >
                 +
               </button>

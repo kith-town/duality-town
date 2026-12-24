@@ -19,6 +19,19 @@ const Time = ({ at }: { at: number }) => (
   <time dateTime={new Date(at).toISOString()}>{time(at)}</time>
 )
 
+/** The button goes once its Fear is in: on to the next roll that gives some, or the list's name. */
+function toNextFear(button: HTMLElement) {
+  const next = [...(button.closest('ol')?.querySelectorAll<HTMLElement>('button') ?? [])]
+  const at = next.indexOf(button)
+  const other = next[at + 1] ?? next[at - 1]
+  if (other) other.focus()
+  else {
+    const name = button.closest('section')?.querySelector<HTMLElement>('h1, h2, h3')
+    if (name) name.tabIndex = -1
+    name?.focus({ preventScroll: true })
+  }
+}
+
 export function RollFeed({
   table,
   take
@@ -68,19 +81,27 @@ export function RollFeed({
                     {x.roll.detail && `, ${x.roll.detail}`}
                   </small>
                 </span>
-                <b className="roll-result">{x.roll.result}</b>
-                {take && x.roll.fear > 0 && (
-                  <Button native size="sm">
-                    <button
-                      type="button"
-                      className="go"
-                      aria-label={`Add ${x.roll.fear} Fear from ${x.roll.who}’s roll`}
-                      onClick={() => setLost(!take(x.roll))}
-                    >
-                      +{x.roll.fear} Fear
-                    </button>
-                  </Button>
-                )}
+                <span className="roll-end">
+                  <b className="roll-result">{x.roll.result}</b>
+                  {take && x.roll.fear > 0 && (
+                    <Button native size="sm">
+                      <button
+                        type="button"
+                        className="mini"
+                        aria-label={`Add ${x.roll.fear} Fear from ${x.roll.who}’s roll`}
+                        onClick={e => {
+                          const button = e.currentTarget
+                          if (take(x.roll)) {
+                            setLost(false)
+                            toNextFear(button)
+                          } else setLost(true)
+                        }}
+                      >
+                        +{x.roll.fear} Fear
+                      </button>
+                    </Button>
+                  )}
+                </span>
               </li>
             )
           )}

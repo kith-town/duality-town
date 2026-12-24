@@ -162,7 +162,7 @@ export default function HomebrewView({
         ? ''
         : `It also leaves ${used.length === 1 ? 'one encounter' : `${used.length} encounters`}. `
     const sure = await ask({
-      heading: 'Delete this homebrew?',
+      heading: `Delete ${entry.name || 'this homebrew'}?`,
       message: `${leaves}It cannot be undone.`,
       confirmLabel: 'Delete'
     })
@@ -196,7 +196,7 @@ export default function HomebrewView({
             <a className="btn" href={way.href}>
               Done
             </a>
-            <button type="button" className="lnk" onClick={() => void remove()}>
+            <button type="button" className="lnk del" onClick={() => void remove()}>
               Delete
             </button>
           </div>

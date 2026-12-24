@@ -1,4 +1,6 @@
 /** A card's small button: what a feature does, in a word or two. */
+
+import { pressable } from 'kithtown/ui/focus'
 import { Button } from 'kithtown/ui/react/button'
 import type { ReactNode } from 'react'
 
@@ -20,10 +22,9 @@ export function Mini({
       <button
         type="button"
         className="mini"
-        disabled={disabled}
         title={title}
         aria-label={label}
-        onClick={onClick}
+        {...pressable(!!disabled, onClick)}
       >
         {children}
       </button>

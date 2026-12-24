@@ -173,16 +173,6 @@
   font-size: 0.8rem;
   font-weight: 500;
 }
-/* Taking a thing away waits until it is looked for. */
-@media (hover: hover) and (pointer: fine) {
-  .camp .blk-head .x,
-  .camp .party-card .x {
-    opacity: 0;
-  }
-  .camp .blk:is(:hover, :focus-within) .x {
-    opacity: 1;
-  }
-}
 
 /* ---- The list -------------------------------------------------------------------------------- */
 
@@ -232,6 +222,19 @@
 .camp-more {
   display: flex;
   gap: 1.1rem;
+}
+/* At the foot of the campaign's own page, under all that is played from. */
+.camp-foot {
+  grid-column: 1 / -1;
+}
+.camp-foot button.lnk {
+  color: var(--ink-muted);
+}
+.none-match {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.1rem;
 }
 .camp-start {
   gap: 0.9rem;
@@ -421,18 +424,24 @@
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
-.roll-result {
+/* What it came to, and the Fear it gives under that. */
+.roll-end {
+  display: grid;
   flex: none;
+  justify-items: end;
+  gap: 0.35rem;
+}
+.roll-result {
   padding: 0.15rem 0.6rem;
   border-radius: 6px;
   background: color-mix(in srgb, var(--ink) 9%, transparent);
   font-size: 0.86rem;
 }
-:is(.tone-hope, .tone-critical) > .roll-result {
+:is(.tone-hope, .tone-critical) .roll-result {
   background: var(--gold);
   color: var(--on-gold);
 }
-.tone-fear > .roll-result {
+.tone-fear .roll-result {
   background: var(--plum-tint);
   color: var(--on-tint);
 }
@@ -736,4 +745,8 @@
   :root .halves.camp .camp-tabs a {
     min-width: 0;
   }
+}
+/* A flex button drops the space between its words. */
+.halves .mini .again {
+  margin-left: 0.45rem;
 }

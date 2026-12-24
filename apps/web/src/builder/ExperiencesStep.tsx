@@ -43,14 +43,15 @@ export function ExperiencesStep({ c, d, set, examples }: StepProps & { examples:
         {NAMES.map((name, i) => (
           <div key={name} className="exp-input">
             <span className="num">{signed(2 + (clank && c.boostedExperience === i ? 1 : 0))}</span>
-            <input
-              value={c.experiences[i] ?? ''}
-              placeholder={name}
-              aria-label={name}
-              maxLength={60}
-              onFocus={() => setActive(i)}
-              onChange={e => f?.act(writing(i, e.target.value))}
-            />
+            <label className="wz-field">
+              {name}
+              <input
+                value={c.experiences[i] ?? ''}
+                maxLength={60}
+                onFocus={() => setActive(i)}
+                onChange={e => f?.act(writing(i, e.target.value))}
+              />
+            </label>
             {clank && (
               <button
                 type="button"

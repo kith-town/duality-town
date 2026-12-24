@@ -40,6 +40,9 @@ const SHEET_PAGES: readonly (readonly [SheetPage, string])[] = [
 /** In a campaign, the Party after them: last, so it moves no other tab when the campaign answers. */
 const PARTY_PAGES: typeof SHEET_PAGES = [...SHEET_PAGES, ['party', 'Party']]
 
+/** The pages by name, for the browser's tab. */
+export const PAGE_NAMES = Object.fromEntries(PARTY_PAGES) as Record<SheetPage, string>
+
 /**
  * A mark. `say` names it ahead of what changed, in the Undo toast's line; `hands` are the
  * weapons held after it, when it swaps them.

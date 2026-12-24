@@ -92,14 +92,15 @@
   text-align: left;
   text-transform: none;
 }
-:is(.halves, .win) :is(.mini, .facet):hover:not(:disabled, [aria-pressed='true']) {
+:is(.halves, .win)
+  :is(.mini, .facet):hover:not(:disabled, [aria-disabled='true'], [aria-pressed='true']) {
   background: color-mix(in srgb, var(--ink) 16%, transparent);
 }
 :is(.halves, .win) :is(.mini, .facet)[aria-pressed='true'] {
   background: var(--gold);
   color: var(--on-gold);
 }
-:is(.halves, .win) :is(.mini, .facet):disabled {
+:is(.halves, .win) :is(.mini, .facet):is(:disabled, [aria-disabled='true']) {
   cursor: not-allowed;
   opacity: 0.5;
 }
@@ -189,7 +190,7 @@
 /* What explains itself: a dotted line under a word, and a note on hover, press or focus. */
 .tell {
   border-radius: 3px;
-  text-decoration: underline dotted 1px color-mix(in srgb, currentColor 30%, transparent);
+  text-decoration: underline dotted 1.5px color-mix(in srgb, currentColor 60%, transparent);
   text-underline-offset: 0.26em;
   cursor: help;
 }
@@ -200,6 +201,26 @@
 .tell.num,
 .seal .tell {
   text-decoration: none;
+}
+/* A number's own name has the line instead, and both open its note. */
+.figure:has(> .tell) .figure-name {
+  text-decoration: underline dotted 1.5px color-mix(in srgb, currentColor 60%, transparent);
+  text-underline-offset: 0.26em;
+}
+.figure:hover:has(> .tell) .figure-name {
+  text-decoration-color: currentColor;
+}
+.figure:has(> .tell) {
+  position: relative;
+}
+.figure > .tell.num::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.figure-name .tell {
+  position: relative;
+  z-index: 1;
 }
 .tell-note {
   position: fixed;
@@ -607,6 +628,10 @@ button.th-band:hover:not(:disabled) {
 .blk-foot > .go {
   margin-left: auto;
 }
+/* Last and quiet: what the card does comes first. */
+.blk-foot > .to-vault {
+  order: 1;
+}
 .blk.off {
   opacity: 0.6;
 }
@@ -704,18 +729,6 @@ button.th-band:hover:not(:disabled) {
 .inv li.inv-editing {
   display: block;
 }
-/* Taking a thing out waits until it is looked for. */
-.inv .x {
-  opacity: 0;
-}
-.inv li:is(:hover, :focus-within) .x {
-  opacity: 1;
-}
-@media (hover: none) {
-  .inv .x {
-    opacity: 0.7;
-  }
-}
 .halves .inv-add {
   gap: 0.4rem;
   margin: 0.4rem 0 0;
@@ -755,7 +768,7 @@ button.th-band:hover:not(:disabled) {
   font: 700 1rem / 1 var(--font-body);
   cursor: pointer;
 }
-.halves :is(.inv-count, .stepper) button:disabled {
+.halves :is(.inv-count, .stepper) button:is(:disabled, [aria-disabled='true']) {
   cursor: not-allowed;
   opacity: 0.4;
 }

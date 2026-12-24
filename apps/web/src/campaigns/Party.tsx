@@ -3,6 +3,7 @@
  * table, or a name and a level), and the ways to add one.
  */
 
+import { keepPlace } from 'kithtown/ui/focus'
 import { Button } from 'kithtown/ui/react/button'
 import { useState } from 'react'
 import { Part } from '../builder/Part'
@@ -38,10 +39,11 @@ export function Party({
     updateCampaign(c.id, x => ({ ...x, party: change(x.party) }))
 
   /** A player leaves their campaign, so that is asked first; a name is only written down here. */
-  const remove = async (p: Pc) => {
+  const remove = async (p: Pc, from: Element) => {
     const { seat } = p.member
     if (!seat) {
       const at = c.party.findIndex(m => m.id === p.member.id)
+      keepPlace(from, '.x')
       set(party => party.filter(m => m.id !== p.member.id))
       offerUndo(`Removed ${p.name}`, () => set(party => putBack(party, p.member, at)))
       return
@@ -54,7 +56,7 @@ export function Party({
     })
     if (!sure) return
     setFailed(null)
-    removeFromTable(c, table, seat).catch(() => setFailed(p.name))
+    removeFromTable(c, table, seat, () => keepPlace(from, '.x')).catch(() => setFailed(p.name))
   }
 
   return (
@@ -70,7 +72,7 @@ export function Party({
                     type="button"
                     className="x"
                     aria-label={`Remove ${p.name}${p.member.seat ? ' from the campaign' : ''}`}
-                    onClick={() => void remove(p)}
+                    onClick={e => void remove(p, e.currentTarget)}
                   >
                     ×
                   </button>

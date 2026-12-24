@@ -54,7 +54,8 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   views on real addresses ([ADR-005](adr/005-app-addresses.md), `lib/router.ts`): the roster
   (`/build/`), the builder (`/build/c/<id>/build/<step>/`), level up (`/build/c/<id>/level/`) and
   the sheet (`/build/c/<id>/`). Characters are saved in the browser's localStorage (`store.ts`)
-  and, signed in, in the account (`sync.ts`, below). A character stores only choices and table state. `character.ts` derives
+  and, signed in, in the account (`sync.ts`, below). A new one is only the tab's until something is
+  chosen or written on it (`draftWith`), so looking at the builder leaves nothing in the list. A character stores only choices and table state. `character.ts` derives
   Evasion, thresholds, slots and the rest from the SRD data, keeps the parts of each sum for the
   tooltip, and is the only place a rule is written. Levels are a list of level-ups (`leveling.ts` checks a draft and appends it); multiclassing is an
   advancement from level 5 (`multiclassOf`), a level can exchange one held card (`LevelUp.exchange`,
@@ -124,7 +125,7 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   Experiences in the dice tray; `PARTY_FEATURES` lists the allies' features that reach this
   character (Rally Die, Tag Team cost, rerolls after a roll, Luckbringer, Martial Preparation),
   each with its SRD page. Nothing writes to an ally's sheet.
-  The GM's "Start a new session" (`StartSession` in `LiveTable.tsx`) raises the room's session
+  The GM's "Start session" (`StartSession` in `LiveTable.tsx`), which asks first, raises the room's session
   count; each player's browser that holds the assigned character starts the session on it once
   (`sessions.ts`: once-per-session uses back, a Hope per Luckbringer) and keeps the count in
   `play.sessions`, so a character seeing a table for the first time starts nothing.
@@ -294,7 +295,8 @@ Content (DPCGL §1.5).
   bucket must exist before a deploy that carries the binding.
 - **Characters stay local-first.** The builder reads and writes the browser's copy; for someone
   signed in, `lib/sync.ts` merges it with the account's on sign-in and sends every later save.
-  Signed out, nothing leaves the browser.
+  Signed out, nothing leaves the browser. A deleted character can be put back for ten seconds: the
+  account hears of it after them (`takeBack`), as it never takes a deleted id again.
 - **No device overwrites another's work.** Each save names the account's copy it was made from
   (`lib/savedOn.ts`); when the account has moved on, the Worker answers 412 with its copy
   (`server/saveOn.ts`), the browser merges the two field by field against what both started from

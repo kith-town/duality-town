@@ -11,14 +11,15 @@ import {
   useLayoutEffect,
   useRef
 } from 'react'
-import type { Character, Derived } from './character'
+import { type Character, type Derived, derive } from './character'
 import { ImportNotes } from './DemiplaneImport'
 import { Md } from './marks'
 import { Note } from './Note'
-import { StillHere } from './StillToChoose'
+import { StillHere, useGoToGap } from './StillToChoose'
 import { href } from './store'
 import { focusSoon, type Peek } from './usePeek'
 import { NARROW } from './useStep'
+import { summary } from './WizardSide'
 import { gaps, PAGE_LABEL, type Page } from './wizardPages'
 
 export type Change = (change: (c: Character) => Character) => void
@@ -115,7 +116,8 @@ export function PageFrame({
     return () => window.removeEventListener('keydown', key)
   }, [viewing, shut])
   // The button that takes an entry goes once it is taken, so the keyboard is handed to the way on.
-  const on = useRef<HTMLAnchorElement>(null)
+  const on = useRef<HTMLElement | null>(null)
+  const toGap = useGoToGap(f?.c as Character, f?.page, peek)
   const read = viewing ? entry.name : null
   const chosen = entry?.chosen ? read : null
   const reading = useRef<string | null>(null)
@@ -128,6 +130,9 @@ export function PageFrame({
   const name = viewing ? entry.name : title
   // Gold once this page has all it needs: the way on is then what comes next.
   const ready = gaps(f.c, f.next ? f.page : undefined).length === 0
+  const left = gaps(f.c, f.page)
+  /** The one thing left once an entry is taken, elsewhere on this page: that is what comes next. */
+  const then = viewing && entry.chosen && left.length === 1 && left[0]?.at ? left[0] : null
   return (
     <section className="wz-main" aria-label={name} ref={main}>
       <div className="light-in">
@@ -186,7 +191,7 @@ export function PageFrame({
           ) : (
             <span />
           )}
-          <StillHere c={f.c} page={f.page} peek={peek} />
+          {then ? <span /> : <StillHere left={left} reading={viewing} go={toGap} />}
           <span className="wz-on">
             {viewing && entry.choose && (
               <button type="button" className="btn" onClick={entry.choose.run}>
@@ -195,12 +200,28 @@ export function PageFrame({
             )}
             {viewing && entry.chosen && (
               <span className="wz-chosen" role="status">
-                Selected ✓
+                {left.length > 0
+                  ? `${entry.name} chosen`
+                  : `${summary(f.page, f.c, derive(f.c)) || entry.name} ✓`}
               </span>
             )}
-            {(!viewing || entry.chosen) && (
+            {then && (
+              <button
+                ref={el => {
+                  on.current = el
+                }}
+                type="button"
+                className="btn"
+                onClick={() => toGap(then)}
+              >
+                Choose a {then.what}
+              </button>
+            )}
+            {(!viewing || entry.chosen) && !then && (
               <a
-                ref={on}
+                ref={el => {
+                  on.current = el
+                }}
                 className={ready ? 'btn' : 'btn ghost'}
                 href={f.next ? href.build(f.c.id, f.next) : href.sheet(f.c.id)}
               >

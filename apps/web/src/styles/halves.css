@@ -133,6 +133,7 @@ main :has(.halves) {
     --block: var(--paper-raised);
     --row: color-mix(in srgb, #fff 6%, transparent);
     --link: #8fdde1;
+    --del: #ff9d94;
     --tone: 55%;
     --tone-to: #fff;
   }
@@ -250,8 +251,16 @@ main :has(.halves) {
 .lnk:hover {
   text-decoration: underline;
 }
-.lnk:disabled {
+/* Taking something away: quiet until it is reached for. */
+button.lnk.del {
   color: var(--ink-muted);
+}
+button.lnk.del:is(:hover, :focus-visible) {
+  color: var(--del);
+}
+.lnk:is(:disabled, [aria-disabled='true']) {
+  color: var(--ink-muted);
+  text-decoration: none;
   cursor: not-allowed;
 }
 
@@ -492,10 +501,10 @@ a.go {
   align-items: center;
   justify-self: start;
 }
-.go:hover:not(:disabled) {
+.go:hover:not(:disabled, [aria-disabled='true']) {
   background: #dfb552;
 }
-.go:disabled {
+.go:is(:disabled, [aria-disabled='true']) {
   cursor: not-allowed;
   opacity: 0.45;
 }

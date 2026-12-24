@@ -1,4 +1,6 @@
 /** Bonuses on the sheet's Features page: numbers the player sets by hand (`handBonus.ts`). */
+
+import { pressable } from 'kithtown/ui/focus'
 import { Button } from 'kithtown/ui/react/button'
 import { useState } from 'react'
 import type { Desk } from './desk'
@@ -93,8 +95,7 @@ export function BonusBox({ desk: { c, readOnly, play } }: { desk: Desk }) {
                       <button
                         type="button"
                         aria-label="Lower"
-                        disabled={value <= -MAX_BONUS}
-                        onClick={() => step(-1)}
+                        {...pressable(value <= -MAX_BONUS, () => step(-1))}
                       >
                         −
                       </button>
@@ -104,8 +105,7 @@ export function BonusBox({ desk: { c, readOnly, play } }: { desk: Desk }) {
                       <button
                         type="button"
                         aria-label="Raise"
-                        disabled={value >= MAX_BONUS}
-                        onClick={() => step(1)}
+                        {...pressable(value >= MAX_BONUS, () => step(1))}
                       >
                         +
                       </button>

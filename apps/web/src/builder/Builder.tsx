@@ -26,6 +26,9 @@ export type SrdNotes = { steps: Record<string, string>; traits: Record<string, s
 
 /** Links made before the sub-pages existed. */
 const OLD_PAGE: Record<string, Page> = { heritage: 'ancestry', gear: 'primary' }
+/** The page an address's step names, the first for anything else. */
+export const pageOf = (step: string | undefined): Page =>
+  PAGES.find(s => s === step) ?? OLD_PAGE[step ?? ''] ?? 'class'
 /** The SRD creation step each page's rules come from. */
 const SRD_STEP: Record<Page, string[]> = {
   class: ['1'],
@@ -83,7 +86,7 @@ export default function Builder({
   notes?: SrdNotes
 }) {
   const d = derive(c)
-  const page: Page = PAGES.find(s => s === step) ?? OLD_PAGE[step ?? ''] ?? 'class'
+  const page = pageOf(step)
   const set: Change = change => updateCharacter(c.id, change)
   const at = PAGES.indexOf(page)
   // A primary that takes both hands leaves the Secondary page with nothing to choose.

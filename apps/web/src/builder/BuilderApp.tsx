@@ -8,13 +8,16 @@
 import { useEffect } from 'react'
 import { SuggestedNote, Suggestions } from '../campaigns/SeatSuggestions'
 import { SaveNotice } from '../components/SaveNotice'
+import { useFocusOnMove } from '../lib/focus'
 import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
 import { useSettling, useUnreached } from '../lib/settling'
+import { UndoHost } from '../lib/undo'
 import { SeatSync } from '../table/seat'
 import { useTable } from '../table/socket'
 import { TableStop, useMyTable } from '../table/stop'
-import Builder, { type SrdNotes } from './Builder'
+import Builder, { pageOf, type SrdNotes } from './Builder'
+import { callName } from './callName'
 import { type Character, REQUIRED_STEPS, stepsDone } from './character'
 import { find } from './data'
 import type { ExampleGroup } from './ExperiencesStep'
@@ -25,10 +28,28 @@ import QuickStart from './QuickStart'
 import Roster from './Roster'
 import { SeatWaiting, useCampaignLeft, useCampaignOf, useCarried } from './SeatWaiting'
 import Shared from './Shared'
-import Sheet from './Sheet'
-import { createCharacter, href, type SheetPage, useCharacters, useRoute } from './store'
+import Sheet, { PAGE_NAMES } from './Sheet'
+import {
+  createCharacter,
+  draftWith,
+  href,
+  type Route,
+  type SheetPage,
+  useCharacters,
+  useRoute
+} from './store'
 import { useSyncStatus } from './sync'
 import { useParty, useSeatedAt } from './useParty'
+import { PAGE_LABEL } from './wizardPages'
+
+/** What a page of a character shows, for the browser's tab: the page they are played from goes by their name. */
+function viewName(route: Route): string | undefined {
+  if (route.view === 'sheet') return route.page === 'sheet' ? undefined : PAGE_NAMES[route.page]
+  if (route.view === 'build') return PAGE_LABEL[pageOf(route.step)]
+  if (route.view === 'level') return 'Level up'
+  if (route.view === 'cards') return 'Cards to print'
+  return undefined
+}
 
 export default function BuilderApp({
   examples,
@@ -43,15 +64,26 @@ export default function BuilderApp({
   const sync = useSyncStatus()
   const settling = useSettling(sync)
   const unreached = useUnreached(sync, 'a sheet of your own can’t be shown')
-  const own = 'id' in route ? characters.find(x => x.id === route.id) : undefined
+  const own =
+    'id' in route ? (characters.find(x => x.id === route.id) ?? draftWith(route.id)) : undefined
   // Someone else's sheet names the tab itself, once it is read (`Shared.tsx`).
   usePageTitle(
-    route.view === 'roster' || route.view === 'quick' || route.view === 'new'
-      ? 'Character builder'
-      : own && (own.name.trim() || 'Unnamed character')
+    ...(route.view === 'roster' || route.view === 'new'
+      ? ['Character builder']
+      : route.view === 'quick'
+        ? ['Quick start']
+        : own
+          ? [viewName(route), callName(own)]
+          : [])
   )
+  useFocusOnMove()
   if (route.view === 'roster')
-    return <Roster characters={characters} sync={sync} settling={settling} />
+    return (
+      <>
+        <Roster characters={characters} sync={sync} settling={settling} />
+        <UndoHost />
+      </>
+    )
   if (route.view === 'shared') return <Shared token={route.token} page={route.page} />
   if (route.view === 'new') return <Start slug={route.class} />
   if (route.view === 'quick') return <QuickStart examples={examples} />

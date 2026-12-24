@@ -102,7 +102,7 @@ test('a player whose character is not read yet shows as the campaign last had th
     party: [{ id: 'seat-a', name: 'Petra', level: 3, characterId: null, seat: 'a' }]
   })
   // A phone has them on the Party tab alone.
-  await expect(page.locator('.camp-who li')).toHaveText('Petralevel 3')
+  await expect(page.locator('.camp-who li')).toHaveText('Petra level 3')
   await page
     .getByRole('navigation', { name: 'Campaign' })
     .getByRole('link', { name: 'Party' })

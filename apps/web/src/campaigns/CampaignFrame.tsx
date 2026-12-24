@@ -9,7 +9,7 @@
 import type { ReactNode } from 'react'
 import { Halves } from '../builder/Halves'
 
-const TAB_NAMES = {
+export const TAB_NAMES = {
   overview: 'Overview',
   party: 'Party',
   table: 'Table',
@@ -50,7 +50,7 @@ export function CampaignFrame<T extends keyof typeof TAB_NAMES>({
           {tabs.map(t => (
             <a key={t} href={to(t)} aria-current={t === tab ? 'page' : undefined}>
               {TAB_NAMES[t]}
-              {counts[t] ? <small>{counts[t]}</small> : null}
+              {counts[t] ? <small> {counts[t]}</small> : null}
               {wants[t] && (
                 <i className="tab-wants" title={wants[t]}>
                   <span className="sr-only">, {wants[t]}</span>
@@ -85,7 +85,7 @@ export function WhoIsIn({ members, children }: { members: Member[]; children?: R
           {members.map(m => (
             <li key={m.key}>
               {m.sheet ? <a href={m.sheet}>{m.name}</a> : <b>{m.name}</b>}
-              {m.says && <span className="of">{m.says}</span>}
+              {m.says && <span className="of"> {m.says}</span>}
             </li>
           ))}
         </ul>

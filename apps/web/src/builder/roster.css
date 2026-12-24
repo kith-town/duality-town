@@ -83,15 +83,9 @@
 .roster-acts .lnk {
   white-space: nowrap;
 }
-/* Seldom wanted: they show for the character or campaign under the pointer, or reached by the keyboard. */
-@media (hover: hover) and (pointer: fine) {
-  .roster-acts button {
-    opacity: 0;
-    transition: opacity var(--ease);
-  }
-  :is(.roster-list > li, .camp-card):is(:hover, :focus-within) .roster-acts button {
-    opacity: 1;
-  }
+/* Seldom wanted, so quiet, but always there to be found. */
+.roster-acts button.lnk {
+  color: var(--ink-muted);
 }
 
 /* The character's own picture (Face.tsx), or the two domains of their class, half and half. */

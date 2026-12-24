@@ -1,4 +1,6 @@
 /** Fear, as everybody in the campaign sees it; with `onChange`, the GM's to spend and to gain. */
+
+import { pressable } from 'kithtown/ui/focus'
 import { Button } from 'kithtown/ui/react/button'
 import type { CSSProperties } from 'react'
 import { Track } from '../builder/marks'
@@ -37,8 +39,7 @@ export function Fear({ value, onChange }: { value: number; onChange?: (n: number
                 type="button"
                 className="mini"
                 aria-label="Spend a Fear"
-                disabled={value === 0}
-                onClick={() => to(value - 1)}
+                {...pressable(value === 0, () => to(value - 1))}
               >
                 Spend
               </button>
@@ -48,8 +49,7 @@ export function Fear({ value, onChange }: { value: number; onChange?: (n: number
                 type="button"
                 className="mini"
                 aria-label="Gain a Fear"
-                disabled={value === MAX_FEAR}
-                onClick={() => to(value + 1)}
+                {...pressable(value === MAX_FEAR, () => to(value + 1))}
               >
                 Gain
               </button>

@@ -77,7 +77,7 @@ test('a name opens a note with its small print, by mouse, finger or keyboard', a
   await expect(note(page)).toBeVisible()
   // The keyboard goes on into the note, and Escape brings it back to the name.
   await page.keyboard.press('Tab')
-  await expect(note(page).getByRole('button', { name: 'To vault' })).toBeFocused()
+  await expect(note(page).getByRole('link', { name: 'SRD page 221' })).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(note(page)).toHaveCount(0)
   await expect(card).toBeFocused()

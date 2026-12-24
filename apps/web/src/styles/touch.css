@@ -35,6 +35,31 @@
     padding-block: 0.1rem;
   }
   /* Buttons that are only a mark or a sign: a 40px square around it. */
+  :root .x {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  /* A way back or on, small on its own line: the room around it grows, and the line stays put. */
+  :root :is(.back, .crumbs a, .toc-box > summary, .facet-clear, .tally-what > a) {
+    position: relative;
+  }
+  :root :is(.back, .crumbs a, .toc-box > summary, .facet-clear, .tally-what > a)::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    min-width: 44px;
+    height: 44px;
+    translate: -50% -50%;
+  }
+  /* An adversary's name stands between two notes to press, so it grows only into the gap over it. */
+  :root .tally-what > a::before {
+    top: auto;
+    bottom: 0;
+    height: 34px;
+    translate: -50% 0;
+  }
   :root
     :is(.back, .x, .wz-toast-x, .stepper button, .inv-count button, .proj-box, .fear-btns .mini) {
     min-width: 40px;

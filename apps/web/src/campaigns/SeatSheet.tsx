@@ -7,15 +7,17 @@
  */
 
 import { Button } from 'kithtown/ui/react/button'
-import { useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { callName } from '../builder/callName'
 import { type Character, CONDITIONS, derive } from '../builder/character'
 import { Waiting } from '../builder/Halves'
 import { Track } from '../builder/marks'
 import { ProjectBoxes } from '../builder/ProjectsCard'
 import { partyOf } from '../builder/party'
 import { leftText, MAX_START } from '../builder/projects'
-import Sheet from '../builder/Sheet'
+import Sheet, { PAGE_NAMES } from '../builder/Sheet'
 import type { SheetPage } from '../builder/store'
+import { focusSoon } from '../builder/usePeek'
 import { SESSION_UNKNOWN, sessionState, signIn, subscribeSession } from '../lib/auth/session'
 import { usePageTitle } from '../lib/pageTitle'
 import {
@@ -84,7 +86,6 @@ export function TableSeatSheet({
 }) {
   const session = useSession()
   const { status, table } = useTable(session.status === 'signedIn' ? id : null)
-  usePageTitle(table ? table.name.trim() || 'Untitled campaign' : undefined)
   const back = href.tableTab(id, 'party')
   if (session.status === 'signedOut')
     return (
@@ -152,6 +153,11 @@ function SeatSheet({
   const gm = table.you.role === 'gm'
   const own = table.you.accountId === account
   const campaign = table.name || 'Untitled campaign'
+  usePageTitle(
+    page !== 'sheet' && PAGE_NAMES[page],
+    c ? callName(c) : seat?.name,
+    table.name.trim() || 'Untitled campaign'
+  )
   const waiting = table.suggestions.filter(s => s.to === account)
   const way = { href: back, label: campaign }
   if (!seat)
@@ -240,6 +246,15 @@ function Suggest({
 }) {
   const [draft, setDraft] = useState<Draft | null>(null)
   const [lost, setLost] = useState(false)
+  const box = useRef<HTMLElement>(null)
+  const open = draft !== null
+  const was = useRef(open)
+  // What was pressed goes as the form opens or shuts: on to its first box, or back to the button.
+  useEffect(() => {
+    if (was.current === open) return
+    was.current = open
+    focusSoon(box.current?.querySelector<HTMLElement>(open ? '.suggest-form button' : '.btn'))
+  }, [open])
   const d = derive(c)
   const max = {
     hp: d.hp?.value ?? 0,
@@ -256,7 +271,7 @@ function Suggest({
   }
   const name = c.name || 'this character'
   return (
-    <section className="suggest" aria-label="Suggest a change">
+    <section className="suggest" aria-label="Suggest a change" ref={box}>
       <div className="lead-row">
         <p>
           Only {player} can change this sheet.

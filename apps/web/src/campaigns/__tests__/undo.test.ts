@@ -19,3 +19,13 @@ test('another toast hears of a new offer, not of one dropped', () => {
   dropUndo()
   expect(heard).toBe(1)
 })
+
+test('an offer says when it can’t be taken back any more', () => {
+  const gone: string[] = []
+  offerUndo('Deleted Wren', () => {}, { gone: () => gone.push('Wren') })
+  expect(gone).toEqual([])
+  offerUndo('Deleted Pell', () => {}, { gone: () => gone.push('Pell') })
+  expect(gone).toEqual(['Wren'])
+  dropUndo()
+  expect(gone).toEqual(['Wren', 'Pell'])
+})

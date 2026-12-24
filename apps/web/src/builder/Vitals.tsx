@@ -1,5 +1,6 @@
 /** The sheet's fight controls: the compact bar's steppers and the damage threshold rail. */
 import { roll } from '@randsum/roller'
+import { pressable } from 'kithtown/ui/focus'
 import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useRef, useState } from 'react'
 import { has } from '../campaigns/rulesets'
@@ -44,9 +45,8 @@ export function Stepper({
       <Button native>
         <button
           type="button"
-          disabled={value <= 0}
           aria-label={`${label}: one fewer`}
-          onClick={() => onChange(value - 1)}
+          {...pressable(value <= 0, () => onChange(value - 1))}
         >
           −
         </button>
@@ -60,9 +60,8 @@ export function Stepper({
       <Button native>
         <button
           type="button"
-          disabled={value >= max}
           aria-label={`${label}: one more`}
-          onClick={() => onChange(value + 1)}
+          {...pressable(value >= max, () => onChange(value + 1))}
         >
           +
         </button>
@@ -98,8 +97,7 @@ export function DamageRail({
     band === 1 ? d.major.value : d.severe.value * (band === 3 ? 2 : 1)
   const words = (s: { name: string; hp: number }) => (
     <>
-      <b>{s.name}</b>
-      <span>{s.hp} HP</span>
+      <b>{s.name}</b> <span>{s.hp} HP</span>
     </>
   )
   return (
