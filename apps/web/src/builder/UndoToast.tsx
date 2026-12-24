@@ -1,5 +1,6 @@
+import { backTo, markPlace, type Place } from 'kithtown/ui/focus'
 import { Button } from 'kithtown/ui/react/button'
-import { useEffect, useRef, useState } from 'react'
+import { type MouseEvent, useEffect, useRef, useState } from 'react'
 import { Afloat } from '../lib/Afloat'
 
 /** How long a toast stays when nobody is pointing at it or tabbed into it. */
@@ -9,6 +10,8 @@ export type Toast = {
   text: string
   /** A new number for each change, so the same words twice still restart the clock. */
   n: number
+  /** How long it stays, where not as long as any other. */
+  ms?: number
 }
 
 /**
@@ -29,11 +32,23 @@ export function UndoToast({
   close.current = onClose
   useEffect(() => {
     if (!toast || held) return
-    const t = window.setTimeout(() => close.current(), TOAST_MS)
+    const t = window.setTimeout(() => close.current(), toast.ms ?? TOAST_MS)
     return () => window.clearTimeout(t)
   }, [toast, held])
   // A fresh toast starts its own clock, even if the last one was being held.
   useEffect(() => setHeld(false), [toast?.n])
+  /** What was pressed to raise it, for the keyboard to go back to. */
+  const raised = useRef<Place>([])
+  useEffect(() => {
+    if (toast?.n === undefined) return
+    return markPlace(place => {
+      if (!place[0]?.closest('.undo-toast')) raised.current = place
+    })
+  }, [toast?.n])
+  const press = (does: () => void) => (e: MouseEvent) => {
+    does()
+    backTo(raised.current, e)
+  }
 
   return (
     <Afloat>
@@ -51,12 +66,17 @@ export function UndoToast({
               {toast.text}
             </span>
             <Button native size="sm">
-              <button type="button" className="mini" onClick={onUndo}>
+              <button type="button" className="mini" onClick={press(onUndo)}>
                 Undo
               </button>
             </Button>
             <Button native>
-              <button type="button" className="undo-toast-x" aria-label="Dismiss" onClick={onClose}>
+              <button
+                type="button"
+                className="undo-toast-x"
+                aria-label="Dismiss"
+                onClick={press(onClose)}
+              >
                 ×
               </button>
             </Button>

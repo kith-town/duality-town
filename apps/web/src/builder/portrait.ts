@@ -79,7 +79,7 @@ export function readLocal(id: string): string | null {
   }
 }
 
-function writeLocal(id: string, dataUrl: string) {
+export function writeLocal(id: string, dataUrl: string) {
   try {
     localStorage.setItem(LOCAL_PREFIX + id, dataUrl)
   } catch {

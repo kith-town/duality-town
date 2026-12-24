@@ -8,8 +8,12 @@ const SITE = 'Duality.town'
 
 export const pageTitle = (name: string): string => `${name} · ${SITE}`
 
-/** Names the tab while a view shows; undefined leaves the name it was served with. */
-export function usePageTitle(name: string | undefined): void {
+/**
+ * Names the tab while a view shows, what is only this page's first: "Gear · Pell Lanterly". With
+ * nothing to say yet, the name it was served with stays.
+ */
+export function usePageTitle(...names: (string | undefined | false)[]): void {
+  const name = names.filter(Boolean).join(' · ')
   useEffect(() => {
     if (name) document.title = pageTitle(name)
   }, [name])

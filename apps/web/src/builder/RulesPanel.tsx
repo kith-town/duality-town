@@ -10,6 +10,7 @@
  * sheet's dark half, with the conditions and the death moves.
  */
 
+import { pressable } from 'kithtown/ui/focus'
 import { Button } from 'kithtown/ui/react/button'
 import { useState } from 'react'
 import { adopted, has, MAX_COUNTER, usesScars } from '../campaigns/rulesets'
@@ -189,8 +190,9 @@ export function RulesPanel({
               <button
                 type="button"
                 className="mini"
-                disabled={c.play.hope >= d.hopeMax}
-                onClick={() => play({ hope: Math.min(d.hopeMax, c.play.hope + 3) })}
+                {...pressable(c.play.hope >= d.hopeMax, () =>
+                  play({ hope: Math.min(d.hopeMax, c.play.hope + 3) })
+                )}
               >
                 Relit: +3 Hope
               </button>
@@ -221,9 +223,8 @@ export function RulesPanel({
                 <button
                   type="button"
                   className="mini"
-                  disabled={tokens === 0}
                   title="At the end of a session: the GM gains as much Fear"
-                  onClick={() => mark('wither', 0)}
+                  {...pressable(tokens === 0, () => mark('wither', 0))}
                 >
                   Session ends: clear
                 </button>
@@ -361,8 +362,7 @@ function Count({
           <button
             type="button"
             aria-label={`${label}: one fewer`}
-            disabled={value <= 0}
-            onClick={() => onChange(value - 1)}
+            {...pressable(value <= 0, () => onChange(value - 1))}
           >
             −
           </button>
@@ -372,8 +372,7 @@ function Count({
           <button
             type="button"
             aria-label={`${label}: one more`}
-            disabled={value >= max}
-            onClick={() => onChange(value + 1)}
+            {...pressable(value >= max, () => onChange(value + 1))}
           >
             +
           </button>

@@ -12,7 +12,7 @@ const { title, links, whole } = Astro.props
   <h2>{title}</h2>
   <ul>
     {links.map(({ href, name, about }) => (
-      <li><a href={href}>{name}{about && <small>{about}</small>}</a></li>
+      <li><a href={href}>{name}{about && <small> {about}</small>}</a></li>
     ))}
     {whole && <li><a class="near-all" href={whole.href}>{whole.name}</a></li>}
   </ul>

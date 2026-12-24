@@ -3,21 +3,30 @@
  * with Undo. It outlives the view it was made in, so deleting an encounter can
  * be undone from the campaign's page. Each app shows it once (`<UndoHost>`).
  */
-import { useSyncExternalStore } from 'react'
-import { type Toast, UndoToast } from '../builder/UndoToast'
+import { useEffect, useSyncExternalStore } from 'react'
+import { TOAST_MS, type Toast, UndoToast } from '../builder/UndoToast'
 
-type Offer = Toast & { undo: () => void }
+type Offer = Toast & { undo: () => void; gone?: (() => void) | undefined }
 
 let now: Offer | null = null
 let n = 0
 const listeners = new Set<() => void>()
-const put = (next: Offer | null) => {
+const put = (next: Offer | null, undone = false) => {
+  const was = now
   now = next
+  if (!undone) was?.gone?.()
   for (const l of listeners) l()
 }
 
-/** Say what a change did, and how to take it back. A newer one replaces it. */
-export const offerUndo = (text: string, undo: () => void) => put({ text, undo, n: ++n })
+/**
+ * Say what a change did, and how to take it back. A newer one replaces it. `ms` is how long it
+ * stays, where not as long as any other; `gone` is told once it can't be taken back any more.
+ */
+export const offerUndo = (
+  text: string,
+  undo: () => void,
+  { ms, gone }: { ms?: number; gone?: () => void } = {}
+) => put({ text, undo, gone, n: ++n, ...(ms ? { ms } : {}) })
 /** The way back no longer fits: what it would put back has changed since. */
 export const dropUndo = () => now && put(null)
 
@@ -30,7 +39,16 @@ export function onOffer(told: () => void): () => void {
   }
 }
 
+/** The clock of an offer whose page was left: it shows again on the way back, for a while. */
+let leaving: ReturnType<typeof setTimeout> | undefined
+
 export function UndoHost() {
+  useEffect(() => {
+    clearTimeout(leaving)
+    return () => {
+      leaving = setTimeout(() => put(null), now?.ms ?? TOAST_MS)
+    }
+  }, [])
   const offer = useSyncExternalStore(
     l => {
       listeners.add(l)
@@ -43,7 +61,7 @@ export function UndoHost() {
     <UndoToast
       toast={offer}
       onUndo={() => {
-        put(null)
+        put(null, true)
         offer?.undo()
       }}
       onClose={() => put(null)}

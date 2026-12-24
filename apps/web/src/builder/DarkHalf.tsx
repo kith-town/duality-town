@@ -4,14 +4,17 @@
  * with the feature it pays for; and what the class counts. It is the same on every page of the
  * sheet. Beside the light half it stays in view while that scrolls; on a phone it comes first.
  */
+
+import { pressable } from 'kithtown/ui/focus'
 import { Button } from 'kithtown/ui/react/button'
-import { type CSSProperties, type ReactNode, type RefObject, useState } from 'react'
+import { type CSSProperties, type ReactNode, type RefObject, useRef, useState } from 'react'
 import { ruleConditions } from '../campaigns/rulesets'
 import { MAX_FEAR } from '../table/protocol'
 import { Artwork } from './Artwork'
 import { allCounted } from './abilities'
 import { BeastTag } from './Beast'
 import { ClassResource } from './ClassResource'
+import { callName } from './callName'
 import { CONDITIONS } from './character'
 import { barredFrom, conditionsOf } from './classPools'
 import type { Desk } from './desk'
@@ -122,7 +125,7 @@ function Who({
       )}
       <Artwork c={c} readOnly={readOnly} />
       <div className="who-is">
-        <h1>{c.name || 'Unnamed'}</h1>
+        <h1>{callName(c)}</h1>
         <p className="who-class">
           {[d.subclass?.name, d.cls?.name].filter(Boolean).join(' ') || 'No class yet'}
           {d.multi && `, multiclass ${d.multi.cls.name}`}
@@ -318,13 +321,12 @@ function Hope({ desk: { c, d, play, deal } }: { desk: Desk }) {
                   type="button"
                   className="mini"
                   aria-label={`Spend ${cost} Hope: ${feature.name}`}
-                  disabled={c.play.hope < cost}
-                  onClick={() =>
+                  {...pressable(c.play.hope < cost, () =>
                     play(
                       { hope: c.play.hope - cost, ...hopeGain(feature.text, c.play) },
                       `${feature.name}: ${paidFor(feature.text)}`
                     )
-                  }
+                  )}
                 >
                   Spend
                   <span className="price">
@@ -393,6 +395,14 @@ export function DarkHalf({
   const { c, d, play, readOnly, party } = desk
   /** The band of the damage just taken, until its question is answered. */
   const [taken, setTaken] = useState<number | null>(null)
+  const rail = useRef<HTMLDivElement>(null)
+  /** The question goes, and the focus with it: back to the band that asked it. */
+  const answered = () => {
+    rail.current
+      ?.querySelector<HTMLElement>('.th-band[aria-pressed="true"]')
+      ?.focus({ preventScroll: true })
+    setTaken(null)
+  }
   return (
     <section className="half-dark" aria-label="What you mark">
       <div className="stay" ref={stay}>
@@ -404,7 +414,7 @@ export function DarkHalf({
         >
           <div>
             <Guard desk={desk} />
-            <div className="harm">
+            <div className="harm" ref={rail}>
               <DamageRail c={c} d={d} taken={taken} take={setTaken} />
               <Vital
                 kind="hp"
@@ -417,7 +427,7 @@ export function DarkHalf({
                 onChange={hp => play({ hp })}
               />
               {taken !== null && (
-                <DamageAsk c={c} d={d} band={taken} play={play} close={() => setTaken(null)} />
+                <DamageAsk c={c} d={d} band={taken} play={play} close={answered} />
               )}
             </div>
             <Vital

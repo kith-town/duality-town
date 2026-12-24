@@ -4,6 +4,7 @@
  * the adversaries to choose from, and the scene around them.
  */
 
+import { keepPlace, pressable } from 'kithtown/ui/focus'
 import { Button } from 'kithtown/ui/react/button'
 import { Halves, PageName } from '../builder/Halves'
 import { Note } from '../builder/Note'
@@ -11,7 +12,7 @@ import { Part } from '../builder/Part'
 import { useCharacters } from '../builder/store'
 import { navigate } from '../lib/router'
 import { offerUndo, putBack } from '../lib/undo'
-import { AdversaryList } from './AdversaryList'
+import { AdversaryList, findOf } from './AdversaryList'
 import type { Campaign, Encounter } from './campaign'
 import { ENVIRONMENTS, findEnvironment, pageOf } from './data'
 import {
@@ -123,7 +124,7 @@ export default function EncounterView({
           {ENCOUNTER_TABS.map(t => (
             <a
               key={t}
-              href={href.encounter(c.id, e.id, t)}
+              href={`${href.encounter(c.id, e.id, t)}${t === 'adversaries' ? findOf(e.id) : ''}`}
               aria-current={t === tab ? 'page' : undefined}
             >
               {TAB_NAMES[t]}
@@ -170,8 +171,7 @@ function Dial({
         <button
           type="button"
           aria-label={less}
-          disabled={value <= 1}
-          onClick={() => onChange(value - 1)}
+          {...pressable(value <= 1, () => onChange(value - 1))}
         >
           −
         </button>
@@ -179,8 +179,7 @@ function Dial({
         <button
           type="button"
           aria-label={more}
-          disabled={value >= max}
-          onClick={() => onChange(value + 1)}
+          {...pressable(value >= max, () => onChange(value + 1))}
         >
           +
         </button>
@@ -361,11 +360,12 @@ function InThisFight({
                   <button
                     type="button"
                     aria-label={`One fewer ${name}`}
-                    onClick={() =>
+                    onClick={ev => {
+                      keepPlace(ev.currentTarget)
                       set(x =>
                         withCount(c, x, p.slug, p.count - (p.type === 'Minion' ? e.partySize : 1))
                       )
-                    }
+                    }}
                   >
                     −
                   </button>
@@ -467,7 +467,7 @@ function Scene({ c, e, patch }: { c: Campaign; e: Encounter; patch: Patch }) {
             onChange={ev => patch({ notes: ev.target.value })}
           />
         </Part>
-        <button type="button" className="lnk" onClick={remove}>
+        <button type="button" className="lnk del" onClick={remove}>
           Delete encounter
         </button>
       </div>

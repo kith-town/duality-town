@@ -1,5 +1,7 @@
 /** What a GM writes about a campaign: its session log, its NPCs and their notes. Only they see it. */
 
+import { localDay } from 'kithtown'
+import { keepPlace } from 'kithtown/ui/focus'
 import { Button } from 'kithtown/ui/react/button'
 import { Part } from '../builder/Part'
 import { offerUndo, putBack } from '../lib/undo'
@@ -37,7 +39,7 @@ export function Sessions({ c }: { c: Campaign }) {
       {
         id: uid(),
         number: next,
-        date: new Date().toISOString().slice(0, 10),
+        date: localDay(),
         title: '',
         notes: ''
       }
@@ -72,7 +74,10 @@ export function Sessions({ c }: { c: Campaign }) {
                 type="button"
                 className="x"
                 aria-label={`Delete session ${s.number}`}
-                onClick={() => takeOff(c, 'sessions', s.id, `Deleted session ${s.number}`)}
+                onClick={e => {
+                  keepPlace(e.currentTarget, '.x')
+                  takeOff(c, 'sessions', s.id, `Deleted session ${s.number}`)
+                }}
               >
                 ×
               </button>
@@ -136,8 +141,11 @@ export function Npcs({ c }: { c: Campaign }) {
               <button
                 type="button"
                 className="x"
-                aria-label={`Remove ${n.name || 'NPC'}`}
-                onClick={() => takeOff(c, 'npcs', n.id, `Removed ${n.name || 'the NPC'}`)}
+                aria-label={`Delete ${n.name || 'this NPC'}`}
+                onClick={e => {
+                  keepPlace(e.currentTarget, '.x')
+                  takeOff(c, 'npcs', n.id, `Deleted ${n.name || 'the NPC'}`)
+                }}
               >
                 ×
               </button>

@@ -3,21 +3,19 @@
  * signed in, and the ones they play in. The dark half says where they are kept, and starts one.
  */
 import { KITH_SITE } from 'kithtown/kith/core'
+import { keepPlace } from 'kithtown/ui/focus'
 import { Button } from 'kithtown/ui/react/button'
 import { derive } from '../builder/character'
 import { Halves, PageName, Waiting } from '../builder/Halves'
-import { cap } from '../builder/marks'
 import { Part } from '../builder/Part'
 import { seatCharacters } from '../builder/party'
-import { allCharacters, useCharacters } from '../builder/store'
+import { useCharacters } from '../builder/store'
 import BackupTools from '../components/BackupTools'
 import { SAVED_WHERE } from '../components/SaveNotice'
-import { ask } from '../lib/ask'
 import { signIn } from '../lib/auth/session'
 import { download, fileName, parseJson } from '../lib/backup'
 import { useSignedOutHere } from '../lib/settling'
 import type { SyncStatus } from '../lib/syncStatus'
-import { stamp } from '../table/seat'
 import { useTable } from '../table/socket'
 import { type TableInfo, useTables } from '../table/tables'
 import { exportCampaigns, importCampaigns } from './backup'
@@ -25,24 +23,10 @@ import { type Campaign, uid } from './campaign'
 import { tierOf } from './encounter'
 import { counted } from './parts'
 import { partyTier, resolve } from './party'
+import { removeCampaign } from './remove'
 import { StartDialog } from './StartDialog'
-import { addCampaigns, deleteCampaign, href } from './store'
-import { campaignSync } from './sync'
+import { addCampaigns, href } from './store'
 import { type Starting, useStartCampaign } from './useStartCampaign'
-
-const remove = async (c: Campaign) => {
-  const sure = await ask({
-    heading: `Delete ${c.name || 'this untitled campaign'}?`,
-    message: `Its encounters, notes and homebrew go with it${
-      campaignSync.goesFromAccount(c.id) ? ', and any players lose their seats' : ''
-    }. It cannot be undone.`,
-    confirmLabel: 'Delete'
-  })
-  if (!sure) return
-  deleteCampaign(c.id)
-  // The GM's own characters in it stay in the Builder, in no campaign.
-  for (const x of allCharacters()) if (x.campaign?.id === c.id) stamp(x.id, null)
-}
 
 export function List({
   campaigns,
@@ -99,8 +83,12 @@ export function List({
         <>
           <PageName title="Campaigns">
             <p role="status">
-              {some ? `${campaigns.length} ${SAVED_WHERE[sync]}` : cap(SAVED_WHERE[sync])}
-              {offerSignIn && (
+              {some
+                ? `${campaigns.length} ${SAVED_WHERE[sync]}`
+                : offerSignIn
+                  ? 'Running a campaign needs a free account.'
+                  : sync === 'failed' && 'Your account could not be reached.'}
+              {some && offerSignIn && (
                 <>
                   .{' '}
                   <Button native>
@@ -153,7 +141,12 @@ export function List({
               ))}
             </div>
           ) : (
-            <Start short={playsOnly} starting={starting} onImport={importFile} />
+            <Start
+              short={playsOnly}
+              signedOut={offerSignIn}
+              starting={starting}
+              onImport={importFile}
+            />
           )}
         </Part>
         {!playsOnly && playing}
@@ -162,10 +155,10 @@ export function List({
   )
 }
 
-const NewCampaign = ({ starting }: { starting: Starting }) => (
+const NewCampaign = ({ starting, signedOut }: { starting: Starting; signedOut?: boolean }) => (
   <Button native>
     <button type="button" className="btn" aria-busy={starting.busy} onClick={starting.create}>
-      New campaign
+      {signedOut ? 'Sign in to start a campaign' : 'New campaign'}
     </button>
   </Button>
 )
@@ -173,24 +166,23 @@ const NewCampaign = ({ starting }: { starting: Starting }) => (
 /** None yet: what running one here is like, and the ways to begin. */
 function Start({
   short,
+  signedOut,
   starting,
   onImport
 }: {
   /** For somebody who plays here already: without the steps. */
   short: boolean
+  signedOut: boolean
   starting: Starting
   onImport: (text: string) => Promise<string>
 }) {
   return (
     <article className="blk camp-start">
-      <p>
-        Run a game from one screen: the party, Fear, countdowns, NPCs, a session log, and encounters
-        built with the SRD’s Battle Points from its adversaries and environments.
-      </p>
+      <p>Keep the party, Fear, countdowns, encounters and notes of your game together.</p>
       {!short && (
         <ol className="camp-steps">
           <li>
-            <b>New campaign.</b> Name it and set the party’s level.
+            <b>New campaign.</b> Give it a name.
           </li>
           <li>
             <b>Add the party.</b> Add characters you made in the Builder, or add them by name and
@@ -202,7 +194,7 @@ function Start({
         </ol>
       )}
       <div className="roster-new">
-        <NewCampaign starting={starting} />
+        <NewCampaign starting={starting} signedOut={signedOut} />
         <BackupTools noun="campaigns" count={0} onExport={() => {}} onImport={onImport} button />
       </div>
     </article>
@@ -243,9 +235,12 @@ function Mine({ c, characters }: { c: Campaign; characters: ReturnType<typeof us
           </button>
           <button
             type="button"
-            className="lnk"
+            className="lnk del"
             aria-label={`Delete ${name}`}
-            onClick={() => void remove(c)}
+            onClick={e => {
+              const button = e.currentTarget
+              void removeCampaign(c, () => keepPlace(button, 'h3 a'))
+            }}
           >
             Delete
           </button>

@@ -10,7 +10,7 @@ const { name, how, damage } = Astro.props
 ---
 <div class="wp">
   <div class="blk-head">
-    <h2>{name}</h2>
+    <h2>{name}</h2>{' '}
     <span class="num wp-damage">{damage}</span>
   </div>
   <p class="wp-how">{how.join(', ')}</p>

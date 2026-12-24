@@ -3,6 +3,8 @@
  * Unstoppable Die, the Prayer Dice. Here only: the feature it belongs to, on the Features page,
  * has the rules and what it is spent on, and the name here opens them in a note.
  */
+
+import { pressable } from 'kithtown/ui/focus'
 import { Button } from 'kithtown/ui/react/button'
 import { counterFor } from './abilities'
 import { prayerCount } from './classPools'
@@ -86,9 +88,8 @@ function Chosen({
     <Button native>
       <button
         type="button"
-        disabled={value + n < 1 || value + n > max}
         aria-label={`${name}: one ${does}`}
-        onClick={() => set(value + n)}
+        {...pressable(value + n < 1 || value + n > max, () => set(value + n))}
       >
         {n < 0 ? '−' : '+'}
       </button>

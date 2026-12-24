@@ -12,9 +12,10 @@ import { signIn } from '../lib/auth/session'
 import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
 import { useSignedOutHere } from '../lib/settling'
+import { callName } from './callName'
 import { type Character, upgrade } from './character'
 import { Halves, PageName, Waiting } from './Halves'
-import Sheet from './Sheet'
+import Sheet, { PAGE_NAMES } from './Sheet'
 import { href, type SheetPage, useCharacters } from './store'
 
 const REFRESH_MS = 30_000
@@ -30,7 +31,10 @@ export default function Shared(
   }
 ) {
   const [got, setGot] = useState<Got>({ state: 'loading' })
-  usePageTitle(got.state === 'ok' ? got.c.name.trim() || 'Unnamed character' : undefined)
+  const { page = 'sheet' } = props
+  usePageTitle(
+    ...(got.state === 'ok' ? [page !== 'sheet' && PAGE_NAMES[page], callName(got.c)] : [])
+  )
   const source =
     'id' in props
       ? `/api/sheets/${encodeURIComponent(props.id)}/`
@@ -144,7 +148,7 @@ export default function Shared(
       key={got.c.id}
       c={got.c}
       readOnly
-      page={props.page ?? 'sheet'}
+      page={page}
       lead={
         <div className="lead-row">
           <p>
