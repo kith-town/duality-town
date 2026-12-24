@@ -2,7 +2,7 @@
  * Loot (SRD 2.0 p.75 items, p.80 consumables): choose a rarity, roll that many
  * d12s, sum them, and read the table at the total.
  */
-import { roll } from '@randsum/roller'
+import { rollTable } from '@randsum/games/tables'
 import { ACCENT, type Button, type Card, die, FOOTER, sourceLine, title } from './components'
 import {
   discordMarkdown,
@@ -10,12 +10,14 @@ import {
   LOOT_TABLES,
   type LootTable,
   lootEntry,
+  lootRows,
   RARITY_DICE,
   urlOf
 } from './reference'
 
-export function rollLoot(dice: number): number[] {
-  return roll({ sides: 12, quantity: dice }).rolls[0]?.rolls ?? []
+/** Each d12 as it fell, rolled on the table by `@randsum/games/tables`; `lootCard` reads the total. */
+export function rollLoot(table: LootTable, dice: number): number[] {
+  return [...rollTable(lootRows(table), { dice: { sides: 12, quantity: dice } }).dice]
 }
 
 export function lootCard(

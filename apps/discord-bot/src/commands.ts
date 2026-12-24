@@ -571,7 +571,7 @@ function lootReply(
   who: string | null,
   isPrivate: boolean
 ) {
-  const rolls = rollLoot(dice)
+  const rolls = rollLoot(table, dice)
   const buttons: Button[] = [
     {
       label: '↻ Roll again',

@@ -216,7 +216,7 @@ export function RollSteps({
   const doRoll = () => {
     if (cost > c.play.hope || broke) return
     const extra = throwExtras(rollExtras)
-    const r = rollDuality(modifier + surge + extra.total, edge, fed ? 20 : 12)
+    const r = rollDuality(modifier + surge + extra.total, edge, fed)
     const settled = settleRoll(c, d, r, {
       ...stakes,
       boosts: onRoll,

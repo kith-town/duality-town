@@ -2,6 +2,7 @@
  * The SRD as the bot shows it: one index of every entry for search and
  * autocomplete, and one card per entry, linking its page on duality.town.
  */
+import { findRow, type TableRows } from '@randsum/games/tables'
 import {
   all,
   COLLECTIONS,
@@ -352,10 +353,18 @@ export const RARITY_DICE: { value: number; name: string }[] = [
   { value: 5, name: '5d12 · Legendary' }
 ]
 
-/** The entry a loot roll lands on. */
-export function lootEntry(table: LootTable, roll: number): Entry | undefined {
+/** A loot table's rows by the total each lands on, as `@randsum/games/tables` reads them. */
+export function lootRows(table: LootTable): TableRows<Entry> {
   const collection = table.startsWith('items') ? 'items' : 'consumables'
   const core = !table.endsWith('-expansion')
-  const hit = all(collection).find(l => l.roll === roll && l.coreSet === core)
-  return hit ? { collection, slug: hit.slug, name: hit.name } : undefined
+  return Object.fromEntries(
+    all(collection)
+      .filter(l => l.coreSet === core)
+      .map(l => [String(l.roll), { collection, slug: l.slug, name: l.name }])
+  )
+}
+
+/** The entry a loot roll lands on. */
+export function lootEntry(table: LootTable, roll: number): Entry | undefined {
+  return findRow(lootRows(table), roll)?.row
 }
