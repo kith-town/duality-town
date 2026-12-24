@@ -4,7 +4,7 @@
  * the roll "with Hope" or "with Fear". Advantage adds a d6, disadvantage
  * subtracts one, and they cancel (p.49). Rolled by @randsum/games/daggerheart.
  */
-import { roll } from '@randsum/games/daggerheart'
+import { announce, roll } from '@randsum/games/daggerheart'
 import { ACCENT, type Block, type Card, die, FOOTER, signed, title } from './components'
 
 export type Advantage = 'advantage' | 'disadvantage' | null
@@ -47,13 +47,24 @@ export function totalOf(r: DualityResult): number {
   return r.hope + r.fear + r.die + r.modifier
 }
 
+/** RANDSUM's name for each outcome, to have it announce a roll made earlier. */
+const RESULT: Record<Outcome, 'critical_hope' | 'hope' | 'fear'> = {
+  critical: 'critical_hope',
+  hope: 'hope',
+  fear: 'fear'
+}
+
+/** RANDSUM's announcement of a stored roll: its headline and whether it met the Difficulty. */
+function announced(r: DualityResult) {
+  return announce(
+    { total: totalOf(r), result: RESULT[outcomeOf(r)] },
+    r.difficulty === null ? {} : { difficulty: r.difficulty }
+  )
+}
+
 /** The headline, as the SRD has a player announce it (p.48): "13 with Fear", "Critical Success!". */
 export function headline(r: DualityResult): string {
-  const outcome = outcomeOf(r)
-  if (outcome === 'critical') return 'Critical Success!'
-  const name = outcome === 'hope' ? 'Hope' : 'Fear'
-  if (r.difficulty === null) return `${totalOf(r)} with ${name}`
-  return `${totalOf(r) >= r.difficulty ? 'Success' : 'Failure'} with ${name}`
+  return announced(r).headline
 }
 
 /** What happens next (p.47), in a line. */
@@ -61,7 +72,7 @@ export function consequence(r: DualityResult): string {
   const outcome = outcomeOf(r)
   if (outcome === 'critical')
     return 'Automatic success with a bonus: gain a Hope and clear a Stress.'
-  const success = r.difficulty === null ? null : totalOf(r) >= r.difficulty
+  const success = announced(r).success ?? null
   if (outcome === 'hope')
     return success === false
       ? 'Fail with a minor consequence and gain a Hope. The spotlight swings to the GM.'
