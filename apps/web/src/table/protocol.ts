@@ -100,6 +100,10 @@ export type RollSaid = {
 export type TableRoll = RollSaid & { id: string; at: number }
 export const MAX_ROLLS = 30
 
+/** Where the site asks its Discord bot to post a roll (`discord-bot`'s relay), and what it sends. */
+export const POST_ROLL_PATH = '/relay/post-roll'
+export type PostRollRequest = { channelId: string; roll: RollSaid }
+
 /** What a player did with a suggestion, for the GM to read. */
 export type Answer = { id: string; to: string; at: number; applied: boolean }
 
@@ -213,7 +217,8 @@ function character(x: unknown): unknown | null | undefined {
   return x
 }
 
-function rollSaid(x: unknown): RollSaid | null {
+/** A roll as it was sent, checked and cut to length: null when a part is missing or wrong. */
+export function rollSaid(x: unknown): RollSaid | null {
   if (x === null || typeof x !== 'object') return null
   const r = x as Record<string, unknown>
   const { who, label, result, detail, fear } = r

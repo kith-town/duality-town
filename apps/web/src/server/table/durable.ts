@@ -21,11 +21,11 @@ import {
   sendQuietly,
   storageSql
 } from 'kithtown/kith/worker/rooms'
-import { CLOSED, readClientMessage, TABLE_PROTOCOL } from '../../table/protocol'
+import { CLOSED, type RollSaid, readClientMessage, TABLE_PROTOCOL } from '../../table/protocol'
 import { d1Sql } from '../db'
 import type { Env } from '../env'
 import { type Played, tellCharacter } from '../kithCharacter'
-import { type MomentsEnv, postMoments } from './moments'
+import { type MomentsEnv, postMoments, postRoll } from './moments'
 import type { StopHeard, StopRaised, StopTurn } from './pause'
 import { type Person, TableLogic, type TableRoomApi } from './room'
 
@@ -211,6 +211,7 @@ export class TableRoom extends DurableObject implements TableRoomApi {
     }
     this.broadcast()
     this.post(moments)
+    if (message.type === 'roll') this.postRoll(message.roll)
     if (message.type === 'character') this.tellPlayed(account, played)
   }
 
@@ -219,6 +220,18 @@ export class TableRoom extends DurableObject implements TableRoomApi {
     const tableId = this.logic.tableId()
     if (lines.length === 0 || tableId === null || !this.bindings.SHARED) return
     this.ctx.waitUntil(postMoments(d1Sql(this.bindings.SHARED), this.bindings.BOT, tableId, lines))
+  }
+
+  /** The last roll on its way to Discord: a table's rolls post one at a time, in the order made. */
+  private rolling: Promise<void> = Promise.resolve()
+
+  /** A player's roll to the campaign's rolls channel, after the table has it. */
+  private postRoll(roll: RollSaid): void {
+    const tableId = this.logic.tableId()
+    const { SHARED, BOT } = this.bindings
+    if (tableId === null || !SHARED) return
+    this.rolling = this.rolling.then(() => postRoll(d1Sql(SHARED), BOT, tableId, roll))
+    this.ctx.waitUntil(this.rolling)
   }
 
   override webSocketClose(ws: Socket, code: number): void {

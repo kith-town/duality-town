@@ -41,6 +41,14 @@ it('shows a player’s roll to the table, and adds its Fear once when the GM tak
   expect(t.see('rae')).toMatchObject({ fear: 3, rolls: [{ fear: 0 }] })
 })
 
+it('hears a roll sent twice once, so it posts once', () => {
+  const t = table()
+  const once = roll(0)
+  expect(t.say('rae', once)).toBe('changed')
+  expect(t.say('rae', once)).toBe('ignored')
+  expect(t.see('gm')?.rolls?.length).toBe(1)
+})
+
 it('keeps the last rolls of the session, newest first', () => {
   const t = table()
   for (let n = 0; n < MAX_ROLLS + 5; n++) t.say('rae', roll(0, `r${n}`))

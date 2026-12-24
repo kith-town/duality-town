@@ -88,7 +88,7 @@ export async function unbind(
     blocks: [
       {
         kind: 'text',
-        content: `${title('Unbound', ['This channel'])}\nRolls here no longer give a campaign Fear.`
+        content: `${title('Unbound', ['This channel'])}\nRolls here no longer give a campaign Fear, and dice rolled on its players’ sheets no longer post here.`
       }
     ]
   }

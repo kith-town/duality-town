@@ -33,7 +33,7 @@ import type { StopPressed } from '../table/protocol'
 import { type Identity, json } from './auth/index'
 import type { Sql } from './db'
 import { accountsHere } from './kithSite'
-import { momentsChannel } from './table/moments'
+import { newsChannels, postToFirst } from './table/moments'
 import type { StopRaised, StopTurn } from './table/pause'
 import { type TableRoomStub, type TableRooms, wake } from './tables'
 
@@ -74,9 +74,12 @@ async function postByBot(
   bot: RelayBinding | undefined,
   tableId: string
 ): Promise<'sent' | 'unsure' | 'no'> {
-  const channelId = await momentsChannel(sql, tableId)
-  if (channelId === null || bot === undefined) return 'no'
-  const answer = await relayClient(bot).stop({ channelId })
+  if (bot === undefined) return 'no'
+  const said = await postToFirst(await newsChannels(sql, tableId), channelId =>
+    relayClient(bot).stop({ channelId })
+  )
+  if (said === null) return 'no'
+  const { channelId, answer } = said
   if (answer.ok) return 'sent'
   console.error(`[stop] post to ${channelId} failed: ${answer.message}`)
   // Cut off on its way, or Discord's own trouble: it may have gone up. A bot that gave no answer
