@@ -18,6 +18,7 @@ import {
   fileSize,
   migrations,
   observability,
+  styleScale,
   testLayout,
   workflows
 } from 'kithtown/gates'
@@ -56,13 +57,22 @@ const CHECKS: readonly CheckSpec[] = [
     cmd: ['bun', '--filter', 'daggerheart-reference', 'validate'],
     profiles: ALL
   },
-  {
-    id: 'text-sizes',
+  styleScale({
     guards: 'text is one of the eight sizes in global.css (12px is the smallest)',
     fix: 'use the nearest --fs-* token in the file it names',
-    cmd: ['bun', 'tools/text-sizes.ts'],
+    text: {
+      tokens: ['note', 'small', 'text', 'block', 'section', 'page', 'figure', 'big'].map(
+        name => `--fs-${name}`
+      ),
+      except: [{ selector: /\.seal\b/, why: 'in the drawing’s own units, not the page’s' }]
+    },
+    // About two thirds of the files scanned when the gate landed: a catastrophe floor.
+    floor: 125,
+    // The kit's own list, and what is set for paper.
+    skipFile:
+      /(?:(?:^|\/)(?:__tests__|e2e|test|generated|og)\/|\.(?:test|e2e|gen|generated|d)\.[^.]+$|print)/,
     profiles: ALL
-  },
+  }),
   {
     id: 'no-rules-text',
     guards: 'no rules text is tracked (dh-rules is private)',

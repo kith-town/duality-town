@@ -263,7 +263,7 @@ Duality Town's own.
 
 Every grid of cards (`.card-grid`, `.ref-grid`, `.blocks`) is plain CSS rows: each card as tall as
 the tallest beside it, so an order reads across. Text is one of eight sizes, the `--fs-*` tokens
-(the `text-sizes` gate, `tools/text-sizes.ts`). Gold is only for what to press next; what is chosen
+(the `style-scale` gate). Gold is only for what to press next; what is chosen
 is in the other half's colour (`--pick`), and a block of a domain's stands on its `--tint-*`.
 The character sheet takes nothing from the paper one: its art, frames and trade dress are Prohibited
 Content (DPCGL §1.5).
