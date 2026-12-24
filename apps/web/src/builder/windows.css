@@ -182,7 +182,7 @@ dialog.win[open],
   flex-basis: 100%;
 }
 .rest-project .rest-missing {
-  color: var(--st-danger);
+  color: var(--st-danger-ink, light-dark(#9c1f1f, #ff9d94));
   font-weight: 600;
 }
 .rest-project-new,

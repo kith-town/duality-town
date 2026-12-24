@@ -31,14 +31,14 @@ async function signedIn(page: Page, start: Start) {
 
 const newCampaign = (page: Page) => page.getByRole('button', { name: 'New campaign' }).first()
 
-test('signed out, a new campaign asks to sign in, and Not now gives the button back', async ({
+test('signed out, a new campaign asks to sign in, and Cancel gives the button back', async ({
   page
 }) => {
   await page.goto('/campaigns/')
   await newCampaign(page).click()
   const dialog = page.locator('st-link-dialog')
   await expect(dialog.getByText(/Campaigns are kept/)).toBeVisible()
-  await dialog.getByRole('button', { name: 'Not now' }).click()
+  await page.getByRole('button', { name: 'Cancel' }).click()
   await expect(dialog.getByRole('dialog')).toBeHidden()
   await expect(newCampaign(page)).toBeFocused()
   await expect(page.locator('.camp-card')).toHaveCount(0)

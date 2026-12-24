@@ -24,10 +24,10 @@ export { ERROR_REPORT_PATH }
 
 /**
  * Noise beyond the kit's own, matched as substrings of `${name}: ${message}`: the
- * browser abandoning its own cross-document view transition, and any error from
- * the `window.ethereum` a wallet extension injects. A filtered error is never seen again.
+ * browser abandoning its own cross-document view transition. A filtered error is
+ * never seen again.
  */
-export const IGNORE_ERRORS: readonly string[] = [...ABANDONED_VIEW_TRANSITIONS, 'window.ethereum']
+export const IGNORE_ERRORS: readonly string[] = ABANDONED_VIEW_TRANSITIONS
 
 /** This site's reporter; tests pass their own transport. */
 export const siteObservability = (config: BrowserObservabilityConfig = {}) =>
