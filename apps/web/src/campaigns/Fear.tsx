@@ -5,6 +5,7 @@ import { Button } from 'kithtown/ui/react/button'
 import type { CSSProperties } from 'react'
 import { Track } from '../builder/marks'
 import { Note } from '../builder/Note'
+import { useSaid } from '../lib/useSaid'
 import { clampFear, MAX_FEAR } from './campaign'
 
 /** Two rows of six, whatever presses them. */
@@ -12,6 +13,7 @@ const ROWS = { '--n': MAX_FEAR / 2, '--n-touch': MAX_FEAR / 2 } as CSSProperties
 
 export function Fear({ value, onChange }: { value: number; onChange?: (n: number) => void }) {
   const to = onChange && ((n: number) => onChange(clampFear(n)))
+  useSaid(value, `Fear ${value} of ${MAX_FEAR}`)
   return (
     <section className="guard" aria-label="Fear">
       <div className="figure fear">

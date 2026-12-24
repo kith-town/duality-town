@@ -15,9 +15,6 @@ import { isOwn } from './homebrew'
 import { heldFeatures } from './party'
 import { useKey, usesOf } from './rests'
 
-/** Severity as the Hit Points it marks: Minor 1, Major 2, Severe 3, Massive 4. */
-export const SEVERITY_NAMES = ['no damage', 'Minor', 'Major', 'Severe', 'Massive'] as const
-
 /** Something the player may use on a hit. */
 export type HitOption = {
   key: string
@@ -482,20 +479,36 @@ function settle(
 const list = (parts: string[]) =>
   parts.length < 2 ? (parts[0] ?? '') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`
 
-/** An answer's words: "Mark 2 HP", "Mark an Armor Slot: Major, 2 HP", "Mark 2 Armor Slots and a Stress: no HP". */
+const slots = (n: number) => `${n} Armor ${n === 1 ? 'Slot' : 'Slots'}`
+
+/** An answer's words: "Mark 2 Hit Points", "Use 1 Armor Slot, mark 1 Hit Point", "Use 2 Armor Slots, mark 1 Stress: no Hit Points". */
 export function sayHit(hit: Hit): string {
-  const stress = hit.stress ? [hit.stress === 1 ? 'a Stress' : `${hit.stress} Stress`] : []
-  const hope = hit.hope ? `, spend ${hit.hope} Hope` : ''
-  if (!hit.armor)
-    return hit.hp || hit.stress
-      ? `Mark ${list([...(hit.hp ? [`${hit.hp} HP`] : []), ...stress])}${hope}`
-      : hit.hope
-        ? `Spend ${hit.hope} Hope: no HP`
-        : 'No HP to mark'
-  const armor = hit.armor === 1 ? 'an Armor Slot' : `${hit.armor} Armor Slots`
-  const to = hit.hp ? `${SEVERITY_NAMES[hit.severity]}, ${hit.hp} HP` : 'no HP'
-  return `Mark ${list([armor, ...stress])}${hope}: ${to}`
+  const marks = [
+    ...(hit.hp ? [`${hit.hp} ${hit.hp === 1 ? 'Hit Point' : 'Hit Points'}`] : []),
+    ...(hit.stress ? [`${hit.stress} Stress`] : [])
+  ]
+  const parts = [
+    ...(hit.armor ? [`use ${slots(hit.armor)}`] : []),
+    ...(marks.length ? [`mark ${list(marks)}`] : []),
+    ...(hit.hope ? [`spend ${hit.hope} Hope`] : [])
+  ].join(', ')
+  if (!parts) return 'No Hit Points to mark'
+  return `${parts[0]?.toUpperCase()}${parts.slice(1)}${hit.hp ? '' : ': no Hit Points'}`
 }
+
+/** Under an answer: how much of what it marks is marked already. */
+export function hitFacts(c: Character, d: Derived, hit: Hit): string {
+  return [
+    ...(hit.armor ? [`${c.play.armor} of ${slots(d.armorScore.value)} used`] : []),
+    ...(hit.hp && !hit.armor ? [`${c.play.hp} of ${d.hp?.value ?? 0} marked`] : []),
+    ...(hit.stress ? [stressFact(c, d)] : []),
+    ...(hit.hope ? [`you hold ${c.play.hope}`] : [])
+  ].join(', ')
+}
+
+/** How much Stress is marked, for what costs more of it. */
+export const stressFact = (c: Character, d: Derived) =>
+  `${c.play.stress} of ${d.stress.value} Stress marked`
 
 /** What takes damage off before the player compares it with the thresholds. */
 const BEFORE: Record<string, string> = {

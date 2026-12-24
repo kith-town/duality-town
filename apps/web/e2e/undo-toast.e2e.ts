@@ -16,7 +16,9 @@ test('marking Hit Points shows a toast whose Undo takes the mark back', async ({
 
   const toast = page.locator('.undo-toast')
   await expect(toast).toContainText('Marked 2 Hit Points')
-  await toast.getByRole('button', { name: 'Undo' }).click()
+  // On a phone the bar under it has the Undo.
+  const undo = page.locator('.undo-toast, .fabs').getByRole('button', { name: 'Undo' })
+  await undo.filter({ visible: true }).first().click()
   await expect(hp).toHaveAccessibleName(/^Hit Points: 0 of/)
   await expect(toast).toBeHidden()
 })
@@ -36,5 +38,5 @@ test('Undo goes back more than one mark, and names the next', async ({ page }) =
     await undo.click()
     await expect(hp).toHaveAccessibleName(new RegExp(`^Hit Points: ${n} of`))
   }
-  await expect(undo).toBeDisabled()
+  await expect(undo).toHaveCount(0)
 })

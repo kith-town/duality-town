@@ -12,13 +12,17 @@ const guardian = {
   primary: 'battleaxe'
 }
 
+/** Where the name and the picture are: a phone's sheet has them over its tabs. */
+const who = (phone: boolean) => (phone ? '.ph-who' : '.half-dark .who')
+
 const middle = async (part: Locator) => {
   const box = await part.boundingBox()
   return (box?.x ?? 0) + (box?.width ?? 0) / 2
 }
 
 test('the dark half runs from who they are to what they spend, with room for their picture', async ({
-  page
+  page,
+  isMobile
 }) => {
   await openSheet(page, guardian)
   const at = (sel: string) => page.locator(`.half-dark ${sel}`).first().boundingBox()
@@ -39,33 +43,40 @@ test('the dark half runs from who they are to what they spend, with room for the
     expect(b?.y, order[i + 1]).toBeGreaterThanOrEqual((before?.y ?? 0) + (before?.height ?? 0) - 1)
   })
   // Beside the name, until there is a picture: the way to add one.
-  await expect(page.locator('.who').getByRole('button', { name: 'Add artwork' })).toBeVisible()
+  await expect(
+    page.locator(who(isMobile)).getByRole('button', { name: 'Add artwork' })
+  ).toBeVisible()
 })
 
 test('the picture a player adds stands beside the name, and changes on the Story page', async ({
-  page
+  page,
+  isMobile
 }) => {
   await openSheet(page, { ...guardian, name: 'Brannoc' })
   const file = await page.evaluate(() => {
     const canvas = Object.assign(document.createElement('canvas'), { width: 60, height: 80 })
     return canvas.toDataURL('image/png')
   })
-  await page.locator('.who input[type="file"]').setInputFiles({
+  await page.locator(`${who(isMobile)} input[type="file"]`).setInputFiles({
     name: 'brannoc.png',
     mimeType: 'image/png',
     buffer: Buffer.from(file.split(',')[1] ?? '', 'base64')
   })
-  const picture = page.locator('.who').getByRole('img', { name: 'Artwork of Brannoc' })
+  const picture = page.locator(who(isMobile)).getByRole('img', { name: 'Artwork of Brannoc' })
   await expect(picture).toBeVisible()
   const name = await page.getByRole('heading', { name: 'Brannoc' }).boundingBox()
   const art = await picture.boundingBox()
-  expect((art?.x ?? 0) + (art?.width ?? 0)).toBeLessThanOrEqual(name?.x ?? 0)
+  // Before the name; on a phone, small, at the end of its row.
+  const [first, then] = isMobile ? [name, art] : [art, name]
+  expect((first?.x ?? 0) + (first?.width ?? 0)).toBeLessThanOrEqual(then?.x ?? 0)
   await expect(page.getByRole('button', { name: 'Remove the artwork of Brannoc' })).toHaveCount(0)
   await toTab(page, 'Story')
   await expect(picture).toBeVisible()
   await page.getByRole('button', { name: 'Remove the artwork of Brannoc' }).click()
   await expect(picture).toHaveCount(0)
-  await expect(page.locator('.who').getByRole('button', { name: 'Add artwork' })).toBeVisible()
+  await expect(
+    page.locator(who(isMobile)).getByRole('button', { name: 'Add artwork' })
+  ).toBeVisible()
 })
 
 test('a number stands centred over its name, and a trait says what it is rolled for', async ({
@@ -136,14 +147,20 @@ test('the Hope feature shows what it does, and says it again once paid for', asy
   await expect(marks(page, 'Hope')).toHaveAccessibleName('Hope: 1 of 6')
 })
 
-test('what a class counts is marked in one place, with its rule in a note', async ({ page }) => {
+test('what a class counts is marked in one place, with its rule in a note', async ({
+  page,
+  isMobile
+}) => {
   await openSheet(page, guardian)
   await page.getByRole('button', { name: 'Unstoppable Die 1' }).click()
   await expect(marks(page, 'Unstoppable Die')).toHaveAccessibleName('Unstoppable Die: 1 of 4')
+  await page.getByRole('button', { name: 'Dismiss' }).click()
   await page.locator('.vital-dot h2 .tell').click()
   await expect(page.locator('.tell-note')).toContainText('Once per long rest')
   await toTab(page, 'Features')
-  await expect(page.getByRole('group', { name: /^Unstoppable Die/ })).toHaveCount(1)
+  await expect(page.getByRole('toolbar', { name: /^Unstoppable Die/ })).toHaveCount(
+    isMobile ? 0 : 1
+  )
 })
 
 test('a Beastform shows in full, tags what it changed and puts the weapons away', async ({

@@ -16,12 +16,15 @@ import { updateCharacter } from './store'
 export function Artwork({
   c,
   readOnly = false,
-  edit = false
+  edit = false,
+  small
 }: {
   c: Character
   readOnly?: boolean
   /** On the Story page: with Replace and Remove. Elsewhere a picture is only shown. */
   edit?: boolean
+  /** In a phone's name row: the picture leads to this address, the Story page's, to be changed there. */
+  small?: string
 }) {
   const input = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
@@ -60,21 +63,27 @@ export function Artwork({
   // Someone else's sheet has no empty frame to fill.
   if (readOnly && !shown) return null
 
+  const picture = shown && (
+    <img src={src} alt={`Artwork of ${name}`} onError={() => setFailed(src)} />
+  )
+  const says = busy ? 'Saving…' : 'Add artwork'
+
   return (
     <div className="art">
       {shown ? (
         <div className="art-frame">
-          <img src={src} alt={`Artwork of ${name}`} onError={() => setFailed(src)} />
+          {small && !readOnly ? <a href={small}>{picture}</a> : picture}
         </div>
       ) : (
         <button
           type="button"
           className="art-empty"
           title="A JPEG, PNG or WebP picture"
+          aria-label={small ? says : undefined}
           disabled={busy}
           onClick={choose}
         >
-          {busy ? 'Saving…' : 'Add artwork'}
+          {small ? <span aria-hidden="true">{busy ? '…' : '+'}</span> : says}
         </button>
       )}
       {edit && c.portrait && !readOnly && (

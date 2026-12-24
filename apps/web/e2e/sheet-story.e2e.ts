@@ -39,13 +39,14 @@ test('a new session starts with no rolls in the log', async ({ page }) => {
   )
   await page.goto('/build/c/e2e-sheet/log/')
   await expect(page.getByRole('region', { name: 'Log' })).toContainText('Agility')
+  // A phone has Rest on Play.
+  await toTab(page, 'Play')
   await page.getByRole('button', { name: 'Rest', exact: true }).click()
   await page.getByRole('button', { name: /new session/i }).click()
-  await expect(page.getByRole('region', { name: 'Log' })).toContainText(
-    'No rolls yet this session.'
-  )
-  // Pressed by mistake, Undo brings them back.
   await page.keyboard.press('Escape')
-  await page.locator('.undo-toast').getByRole('button', { name: 'Undo' }).click()
+  await toTab(page, 'Log')
+  await expect(page.getByRole('region', { name: 'Log' })).toContainText('No rolls yet.')
+  // Pressed by mistake, Undo brings them back.
+  await page.locator('.fab-undo').click()
   await expect(page.getByRole('region', { name: 'Log' })).toContainText('Agility')
 })

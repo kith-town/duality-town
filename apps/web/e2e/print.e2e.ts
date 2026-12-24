@@ -88,16 +88,13 @@ test('a note left open does not print over the sheet', async ({ page, isMobile }
   await expect(page.locator('.tell-note')).toBeHidden()
 })
 
-test('the bar that follows a phone down the page stays off the paper', async ({
-  page,
-  isMobile
-}) => {
+test('what follows a phone down the page stays off the paper', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'a wide window has no bar')
   await openSheet(page, wizard)
   await page.locator('[data-deck="vault"]').scrollIntoViewIfNeeded()
-  await expect(page.locator('.quickbar')).toBeVisible()
+  await expect(page.locator('.ph-nums')).toBeVisible()
   await onPaper(page)
-  await expect(page.locator('.quickbar')).toBeHidden()
+  await expect(page.locator('.ph-nums')).toBeHidden()
 })
 
 test('a sheet for pencil has no marks and lines to write on', async ({ page, isMobile }) => {

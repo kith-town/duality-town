@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Locator, type Page, test } from '@playwright/test'
 import { marks, openSheet, toTab } from './_sheet'
 
 /** What a player does mid-scene: death moves, Experiences, potions, a card's dice, vault swaps. */
@@ -32,8 +32,9 @@ test('a potion clears Hit Points and leaves the bag', async ({ page }) => {
   await openSheet(page, { ...wizard, play: { ...wizard.play, hp: 4 } })
   await toTab(page, 'Gear')
   await page.getByRole('button', { name: 'Use Minor Health Potion' }).click()
-  await expect(marks(page, 'Hit Points')).not.toHaveAccessibleName(/^Hit Points: 4 of/)
   await expect(page.getByRole('button', { name: 'Use Minor Health Potion' })).toHaveCount(0)
+  await toTab(page, 'Play')
+  await expect(marks(page, 'Hit Points')).not.toHaveAccessibleName(/^Hit Points: 4 of/)
 })
 
 test('a card rolls the dice its text asks for', async ({ page }) => {
@@ -55,28 +56,48 @@ test('helping an ally spends a Hope and rolls a d6', async ({ page }) => {
   await expect(marks(page, 'Hope')).toHaveAccessibleName('Hope: 2 of 6')
 })
 
-test('the last Hit Point offers the death moves, and a scar', async ({ page }) => {
+/** Avoid Death, taken. */
+const avoid = (moves: Locator) =>
+  moves.getByRole('listitem').filter({ hasText: 'Avoid Death' }).getByRole('button').click()
+
+/** Opens the death moves from the sheet, in their window. */
+async function dying(page: Page) {
+  await page
+    .locator('.last-hp')
+    .getByRole('button', { name: /death move$/ })
+    .click()
+  return page.getByRole('dialog', { name: 'Death move' })
+}
+
+test('the last Hit Point offers the death moves in a window, and Hope a scar', async ({ page }) => {
   await openSheet(page, { ...wizard, play: { ...wizard.play, hp: 99 } })
-  const notice = page.locator('.last-hp')
-  for (const move of ['Blaze of Glory', 'Avoid Death', 'Risk It All'])
-    await expect(notice.getByRole('button', { name: move })).toBeVisible()
+  const moves = await dying(page)
+  await expect(moves.getByRole('listitem')).toHaveText([
+    /^Blaze of Glory/,
+    /^Avoid Death/,
+    /^Risk It All/
+  ])
+  await moves.getByRole('button', { name: 'Not yet' }).click()
+  await expect(moves).toHaveCount(0)
   // Roll leads there too.
   await page.locator('.dice-btn').click()
   await page.getByRole('button', { name: /^A death move/ }).click()
   await expect(page.getByRole('region', { name: 'Dice' })).toHaveCount(0)
-  await expect(notice.getByRole('button', { name: 'Blaze of Glory' })).toBeFocused()
-  await notice.getByRole('button', { name: 'Gain a scar' }).click()
-  await expect(notice.getByRole('button', { name: 'Avoid Death' })).toBeVisible()
+  await expect(moves).toBeVisible()
+  await page.keyboard.press('Escape')
+  // A scar is Hope's.
+  await page.locator('.vital-hope .vital-name .tell').click()
+  await page.getByRole('button', { name: 'Gain a scar' }).click()
   await expect(page.locator('.hope-box')).toContainText('1 slot scarred')
 })
 
 test('a death move taken stays taken through a reload', async ({ page }) => {
   await openSheet(page, { ...wizard, play: { ...wizard.play, hp: 99 } })
-  await page.getByRole('button', { name: 'Avoid Death' }).click()
+  await avoid(await dying(page))
   await expect(page.locator('.death-came')).toContainText('Avoid Death: Hope Die')
   await page.reload()
   await expect(page.locator('.death-came')).toContainText('Avoid Death: Hope Die')
-  await expect(page.getByRole('button', { name: 'Risk It All' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Make a death move' })).toHaveCount(0)
 })
 
 test('Undo after a scar from Avoid Death offers the moves again', async ({ page }) => {
@@ -86,9 +107,10 @@ test('Undo after a scar from Avoid Death offers the moves again', async ({ page 
     Math.random = () => 0
   })
   await openSheet(page, { ...wizard, play: { ...wizard.play, hp: 99, hope: 6 } })
-  await page.getByRole('button', { name: 'Avoid Death' }).click()
+  await avoid(await dying(page))
   await expect(page.locator('.death-came')).toContainText('a scar')
   await expect(page.getByRole('button', { name: 'Choose again' })).toHaveCount(0)
+  await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click()
   await expect(marks(page, 'Hope')).toHaveAccessibleName('Hope: 5 of 5')
   await page
     .locator('.fabs, .undo-toast')
@@ -98,7 +120,7 @@ test('Undo after a scar from Avoid Death offers the moves again', async ({ page 
     .click()
   await expect(page.locator('.death-came')).toHaveCount(0)
   await expect(marks(page, 'Hope')).toHaveAccessibleName('Hope: 6 of 6')
-  await expect(page.getByRole('button', { name: 'Avoid Death' })).toBeVisible()
+  await expect(page.locator('.last-hp').getByRole('button')).toHaveText('Make a death move')
 })
 
 test('Undo after Risk It All brings back the dice to divide again', async ({ page }) => {
@@ -106,16 +128,19 @@ test('Undo after Risk It All brings back the dice to divide again', async ({ pag
     ...wizard,
     play: { ...wizard.play, hp: 99, stress: 3, death: { hope: 8, fear: 3 } }
   })
+  const moves = await dying(page)
   const came = page.locator('.death-came')
   await came.getByLabel('Hit Points').fill('0')
   await came.getByRole('button', { name: 'Clear them' }).click()
   await expect(came).toContainText('you stay on your feet')
+  await moves.getByRole('button', { name: 'Done' }).click()
   await page
     .locator('.fabs, .undo-toast')
     .getByRole('button', { name: 'Undo', exact: true })
     .filter({ visible: true })
     .first()
     .click()
+  await dying(page)
   await expect(came).toContainText('Hope 8, Fear 3')
   await came.getByRole('button', { name: 'Clear them' }).click()
   await expect(page.locator('.last-hp')).toHaveCount(0)

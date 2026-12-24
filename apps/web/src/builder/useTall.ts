@@ -8,7 +8,7 @@ export function useTall<T extends HTMLElement>(): RefObject<T | null> {
   return ref
 }
 
-/** Whether an element has scrolled away over the top of the window, and `by` more pixels with it. */
+/** Whether an element has scrolled away over the top of the window, and `by` more pixels with it: fewer, where `by` is under 0. */
 export function usePassed(ref: RefObject<HTMLElement | null>, by: number): boolean {
   const [passed, setPassed] = useState(false)
   useEffect(() => {
@@ -16,7 +16,7 @@ export function usePassed(ref: RefObject<HTMLElement | null>, by: number): boole
     if (!el) return
     const watch = new IntersectionObserver(
       ([at]) => {
-        if (at) setPassed(!at.isIntersecting && at.boundingClientRect.bottom <= 0)
+        if (at) setPassed(!at.isIntersecting && at.boundingClientRect.bottom <= Math.max(0, -by))
       },
       { rootMargin: `${by}px 0px 0px` }
     )

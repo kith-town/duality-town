@@ -2,15 +2,15 @@ import { expect, test } from '@playwright/test'
 import { buildBard } from './_wizard'
 
 /**
- * Who can read a sheet, from Print and share (the kit's st-share): its link is
+ * Who can read a sheet, from Share (the kit's st-share): its link is
  * the sheet's own address, public until the player makes it Private.
  */
 test('the sheet is public by its address until made Private', async ({ page }) => {
   await buildBard(page)
   await page.locator('.half-dark').getByRole('link', { name: 'Done' }).click()
-  await page.getByRole('button', { name: 'Print and share' }).first().click()
+  await page.getByRole('button', { name: 'Share', exact: true }).click()
 
-  const dialog = page.getByRole('dialog', { name: 'Print and share' })
+  const dialog = page.getByRole('dialog', { name: 'Share' })
   const anyone = dialog.getByRole('radio', { name: /anyone with the link/i })
   const hidden = dialog.getByRole('radio', { name: /private/i })
   await expect(anyone).toBeChecked()
@@ -21,6 +21,7 @@ test('the sheet is public by its address until made Private', async ({ page }) =
   await hidden.check()
   await expect(hidden).toBeChecked()
   await expect(address).toBeHidden()
+  await expect(page.locator('.private').first()).toHaveText('Private')
   await expect(dialog).toContainText('Anyone else who opens the link sees nothing')
 
   await anyone.check()

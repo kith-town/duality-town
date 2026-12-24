@@ -8,7 +8,12 @@ import { type RefObject, useEffect, useRef, useState } from 'react'
 export const NARROW = '(max-width: 60rem)'
 
 /** True once the player has moved on from the step they came in on: a new step then takes the focus. */
-export function useStep(steps: RefObject<HTMLElement | null>, step: string): boolean {
+export function useStep(
+  steps: RefObject<HTMLElement | null>,
+  step: string,
+  /** On a phone too, a step starts from the page's own top. */
+  whole = false
+): boolean {
   const [moved, setMoved] = useState(false)
   const last = useRef(step)
   useEffect(() => {
@@ -19,9 +24,9 @@ export function useStep(steps: RefObject<HTMLElement | null>, step: string): boo
     if (last.current === step) return
     last.current = step
     setMoved(true)
-    const top = window.matchMedia(NARROW).matches ? row : row?.closest('.halves')
+    const top = !whole && window.matchMedia(NARROW).matches ? row : row?.closest('.halves')
     if (top && top.getBoundingClientRect().top < 0)
       top.scrollIntoView({ block: 'start', behavior: 'instant' })
-  }, [steps, step])
+  }, [steps, step, whole])
   return moved
 }

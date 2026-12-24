@@ -192,7 +192,8 @@ export function Note({
       onPointerLeave={e => {
         if (e.pointerType === 'mouse') leave()
       }}
-      {...(glance ? {} : press)}
+      // Pressing what it stands in is an answer to it.
+      {...(glance ? { onClick: shut } : press)}
     >
       {children}
     </span>

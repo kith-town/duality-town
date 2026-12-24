@@ -5,7 +5,7 @@ import { buildBard } from './_wizard'
 
 /**
  * The X-Card, the kit's stop sign by this site's name: the red button at the lower left of every page of a campaign,
- * and of each sheet in it, over the footer and never on it. It asks once, then the pause is on the page.
+ * and of each sheet in it: in the window's corner, or on a phone in the bar at its foot, which rests over the footer. It asks once, then the pause is on the page.
  */
 
 const sign = (page: Page) => page.getByRole('button', { name: 'X-Card' })
@@ -29,7 +29,10 @@ test('its question stays up as the campaign opens under it', async ({ page }) =>
   await expect(yes).toBeVisible()
 })
 
-test('the X-Card floats on the campaign and on a sheet in it, over nothing', async ({ page }) => {
+test('the X-Card floats on the campaign and on a sheet in it, over nothing', async ({
+  page,
+  isMobile
+}) => {
   await buildBard(page)
   const sheet = new URL(page.url()).pathname.replace(/(\/c\/[^/]+\/).*/, '$1')
   // Under `astro dev` its toolbar covers the foot of the page.
@@ -68,11 +71,17 @@ test('the X-Card floats on the campaign and on a sheet in it, over nothing', asy
     said.y >= red.y + red.height
   expect(apart).toBe(true)
 
-  // At the page's foot it stops where the footer starts.
+  // At the page's end it is in the corner still, clear of the footer's words; a phone's bar stops
+  // where the footer starts.
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
   const still = await box(sign(page))
   const foot = await box(page.locator('st-footer.site-footer'))
-  expect(still.y + still.height).toBeLessThanOrEqual(foot.y)
+  if (isMobile) expect(still.y + still.height).toBeLessThanOrEqual(foot.y)
+  else {
+    expect(still.y).toBe(red.y)
+    const words = await box(page.locator('st-footer.site-footer a').first())
+    expect(still.x + still.width).toBeLessThanOrEqual(words.x)
+  }
 
   await page.route('**/api/tables/e2e/stop/', route =>
     route.fulfill({ json: { stop: { at: 5, posted: true, unconfirmed: false, trying: false } } })

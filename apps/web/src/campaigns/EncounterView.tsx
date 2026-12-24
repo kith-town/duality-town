@@ -6,10 +6,12 @@
 
 import { keepPlace, pressable } from 'kithtown/ui/focus'
 import { Button } from 'kithtown/ui/react/button'
+import { say } from 'kithtown/ui/say'
 import { Halves, PageName } from '../builder/Halves'
 import { Note } from '../builder/Note'
 import { Part } from '../builder/Part'
 import { useCharacters } from '../builder/store'
+import { Facets } from '../lib/Facets'
 import { navigate } from '../lib/router'
 import { offerUndo, putBack } from '../lib/undo'
 import { AdversaryList, findOf } from './AdversaryList'
@@ -140,7 +142,10 @@ export default function EncounterView({
           e={e}
           left={b.left}
           total={b.total}
-          onAdd={a => set(x => withOneMore(c, x, a))}
+          onAdd={a => {
+            set(x => withOneMore(c, x, a))
+            say(`${a.name} added`)
+          }}
         />
       )}
     </Halves>
@@ -254,7 +259,7 @@ function Adjust({
   const choose = (p: Partial<Choices>) => patch({ choices: { ...e.choices, ...p } })
   return (
     <div className="adjust">
-      <fieldset className="facets" aria-label="How hard a fight">
+      <Facets label="How hard a fight">
         {PACES.map(([pace, name, points]) => (
           <Button native size="sm" key={pace}>
             <button
@@ -268,7 +273,7 @@ function Adjust({
             </button>
           </Button>
         ))}
-      </fieldset>
+      </Facets>
       <Check checked={e.choices.damageBoost} onChange={damageBoost => choose({ damageBoost })}>
         +1d4 (or +2) to all adversary damage <span className="of">−2</span>
       </Check>
@@ -429,7 +434,7 @@ function Scene({ c, e, patch }: { c: Campaign; e: Encounter; patch: Patch }) {
           }
           of={INTENSITY.find(i => i.key === e.intensity)?.fear}
         >
-          <fieldset className="facets" aria-label="What sort of scene">
+          <Facets label="What sort of scene">
             {INTENSITY.map(i => (
               <Button native size="sm" key={i.key}>
                 <button
@@ -443,7 +448,7 @@ function Scene({ c, e, patch }: { c: Campaign; e: Encounter; patch: Patch }) {
                 </button>
               </Button>
             ))}
-          </fieldset>
+          </Facets>
         </Part>
         <Part name="Environment">
           <select

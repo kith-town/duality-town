@@ -7,7 +7,8 @@
  * sheet, with an Undo, and the damage when it hits.
  */
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { sayAfter } from '../lib/sayAfter'
 import type { Character, Derived } from './character'
 import { AnyDice, Done, Go, HelpAlly } from './LooseDice'
 import type { Party } from './party'
@@ -19,6 +20,7 @@ import { type RollLog, useTableRolls } from './rollLog'
 import type { Choice } from './rollPicks'
 import type { PlayFn } from './Sheet'
 import { useTrayFocus } from './trayFocus'
+import { useAlone } from './useAlone'
 import { WindowHead } from './Window'
 
 /** Step one, or one of its lines that is no Duality roll. */
@@ -36,7 +38,8 @@ export function DiceTray({
   open,
   setOpen,
   rolls: { log, keep },
-  party
+  party,
+  die
 }: {
   c: Character
   d: Derived
@@ -53,6 +56,8 @@ export function DiceTray({
   rolls: RollLog
   /** The campaign's other characters, when this one is assigned to a campaign. */
   party?: Party | null
+  /** Opens the death moves, in a window of their own. */
+  die: () => void
 }) {
   const [page, setPage] = useState<Page>('pick')
   /** Whether the ask has been rolled. */
@@ -78,33 +83,40 @@ export function DiceTray({
     setOpen(false)
     back()
   }
-  /** A line of step one: a roll to set up, dice thrown at once, or a place on the sheet. */
+  /** A line of step one: a roll to set up, dice thrown at once, or the death moves. */
   const take = (choice: Choice) => {
     if ('ask' in choice) return setAsk(choice.ask)
-    if ('at' in choice) {
-      const button = document.querySelector<HTMLElement>(`${choice.at} button`)
-      button?.scrollIntoView({ block: 'center' })
-      button?.focus({ preventScroll: true })
-      return close()
+    if ('death' in choice) {
+      close()
+      return die()
     }
     const { patch, line } = choice.toss()
     mark(patch, choice.name)
+    sayAfter(`${choice.name}: ${line}`)
     setPage({ name: choice.name, line })
   }
   const name = ask ? (ask.name ?? ask.label) : said ? said.name : PAGES[page as keyof typeof PAGES]
   const first = !ask && page === 'pick'
 
+  const shut = useRef(close)
+  shut.current = close
+  // Escape closes it from anywhere on the page, but for what has an Escape of its own.
+  useEffect(() => {
+    if (!open) return
+    const byKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('dialog[open]')) return
+      if (document.activeElement?.closest('st-stop-sign')) return
+      shut.current()
+    }
+    window.addEventListener('keydown', byKey)
+    return () => window.removeEventListener('keydown', byKey)
+  }, [open])
+  useAlone(tray, open)
+
   if (!open) return null
 
   return (
-    // biome-ignore lint/a11y/noNoninteractiveElementInteractions: Escape closes the tray from any control in it
-    <section
-      className="win dice"
-      aria-label="Dice"
-      ref={tray}
-      tabIndex={-1}
-      onKeyDown={e => e.key === 'Escape' && close()}
-    >
+    <section className="win dice" aria-label="Dice" ref={tray} tabIndex={-1}>
       <WindowHead
         title={name}
         about={ask?.about}
@@ -123,7 +135,7 @@ export function DiceTray({
           dice={() => setPage('dice')}
         />
       ) : said ? (
-        <div className="win-body" aria-live="polite">
+        <div className="win-body">
           <p className="dice-tell">{said.line}</p>
           <Go>
             <Done onClick={close} />
@@ -141,7 +153,7 @@ export function DiceTray({
         />
       )}
 
-      <RollFoot log={first ? log : []} />
+      <RollFoot log={first ? log : []} credit={!!said || (!!ask && done)} />
     </section>
   )
 }

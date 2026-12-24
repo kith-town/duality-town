@@ -1,4 +1,4 @@
-/** The sheet's fight controls: the compact bar's steppers and the damage threshold rail. */
+/** The sheet's fight controls: the phone row's steppers and the damage threshold rail. */
 import { roll } from '@randsum/roller'
 import { pressable } from 'kithtown/ui/focus'
 import { Button } from 'kithtown/ui/react/button'
@@ -8,16 +8,18 @@ import type { Character, Derived } from './character'
 import {
   blockedBy,
   type HitOption,
+  hitFacts,
   notesFor,
   optionsFor,
   sayHit,
   settleHit,
-  slotKind
+  slotKind,
+  stressFact
 } from './hits'
-import { working } from './marks'
+import { cap, working } from './marks'
 import { Note } from './Note'
 import type { PlayFn } from './Sheet'
-import { Facet, Opts } from './trayParts'
+import { Opts } from './trayParts'
 import { throwsDice, useRoll } from './useRoll'
 
 const SEVERITY = [
@@ -26,7 +28,7 @@ const SEVERITY = [
   { name: 'Severe', hp: 3 }
 ] as const
 
-/** HP, Stress, Armor or Hope as a number with − and +, for the compact bar. */
+/** HP, Stress, Armor or Hope as a number with − and +, for a phone's row. */
 export function Stepper({
   label,
   value,
@@ -128,7 +130,11 @@ export function DamageRail({
                 aria-pressed={taken === i}
                 onClick={() => take(taken === i ? null : i)}
                 // The question takes the focus a frame after it opens: Escape works here too.
-                onKeyDown={e => e.key === 'Escape' && taken === i && take(null)}
+                onKeyDown={e => {
+                  if (e.key !== 'Escape' || taken !== i) return
+                  e.preventDefault()
+                  take(null)
+                }}
               >
                 {words(s)}
               </button>
@@ -203,25 +209,26 @@ export function DamageAsk({
             o.key
           ]
     )
-  const chips = (legend: string, list: HitOption[]) =>
+  const rows = (legend: string, list: HitOption[]) =>
     list.length > 0 && (
       <Opts legend={legend}>
         {list.map(o => {
           const why = picked.includes(o.key) ? null : blockedBy(c, d, o, on)
           return (
-            <Facet
+            <button
               key={o.key}
-              on={picked.includes(o.key)}
+              type="button"
+              className="ask-row"
+              aria-pressed={picked.includes(o.key)}
               disabled={!!why}
-              {...(why ? { title: why } : {})}
               onClick={() => pick(o)}
             >
-              {o.name}{' '}
+              <b>{o.name}</b>{' '}
               <small>
-                {o.gives}
-                {o.when ? `, ${o.when}` : ''}
+                {why ??
+                  `${o.when ? `${cap(o.when)}: ` : ''}${o.gives}${o.stress ? ` (${stressFact(c, d)})` : ''}`}
               </small>
-            </Facet>
+            </button>
           )
         })}
       </Opts>
@@ -229,27 +236,35 @@ export function DamageAsk({
   return (
     <div className="ask-well">
       {/* biome-ignore lint/a11y/noStaticElementInteractions: Escape closes the prompt from any button in it */}
-      <div className="damage-ask" ref={ask} onKeyDown={e => e.key === 'Escape' && close()}>
-        <b>{hit.name} damage.</b>
+      <div
+        className="damage-ask"
+        ref={ask}
+        onKeyDown={e => {
+          if (e.key !== 'Escape') return
+          e.preventDefault()
+          close()
+        }}
+      >
+        <h3>{hit.name} damage</h3>
         {answers.map(slot => (
           <button
             key={String(slot)}
             type="button"
-            className={slot ? 'mini' : 'go'}
+            className={slot ? 'ask-row' : 'ask-row first'}
             onClick={() => commit(slot)}
           >
-            {sayHit(slot ? armored : bare)}
-            {slot && only ? ` (${only} damage only)` : ''}
+            <b>{sayHit(slot ? armored : bare)}</b>{' '}
+            <small>
+              {hitFacts(c, d, slot ? armored : bare)}
+              {slot && only ? `, ${only} damage only` : ''}
+            </small>
           </button>
         ))}
-        <button type="button" className="lnk" data-calls-off onClick={close}>
-          Cancel
-        </button>
-        {chips(
+        {rows(
           'Yours to use',
           options.filter(o => !o.kind)
         )}
-        {chips(
+        {rows(
           'If it’s physical',
           options.filter(o => o.kind === 'physical')
         )}
@@ -270,6 +285,9 @@ export function DamageAsk({
             </ul>
           </details>
         )}
+        <button type="button" className="lnk" data-calls-off onClick={close}>
+          Cancel
+        </button>
       </div>
     </div>
   )

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { sitAtTable } from './_seat'
-import { marks } from './_sheet'
+import { marks, toTab } from './_sheet'
 import { buildBard } from './_wizard'
 
 /** A player's way between their campaign and their own sheet. */
@@ -41,7 +41,7 @@ test('a finished sheet offers its campaign, then names it and its Fear', async (
   await expect(said).toBeVisible()
   await expect(page.locator('.party-card').getByRole('button')).toHaveCount(0)
   await said.click()
-  await expect(page.getByRole('button', { name: 'Risk It All' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Make a death move' })).toBeVisible()
 
   // The Builder's list names the campaign beside the character, and leads there.
   await page.goto('/build/')
@@ -65,7 +65,8 @@ test('someone who only plays sees their campaigns first', async ({ page }) => {
 })
 
 test('in a campaign the sheet gains a Party tab and nothing else, wherever it is opened', async ({
-  page
+  page,
+  isMobile
 }) => {
   await buildBard(page)
   const own = new URL(page.url()).pathname.replace(/(\/c\/[^/]+\/).*/, '$1')
@@ -86,12 +87,14 @@ test('in a campaign the sheet gains a Party tab and nothing else, wherever it is
     await pages.getByRole('link', { name: 'Party' }).click()
     await expect(page).toHaveURL(new RegExp(`${sheet}party/$`))
     await expect(page.locator('.party-pane')).toContainText('Petra')
-    await expect(page.locator('.half-dark')).toBeVisible()
+    // Beside it; on a phone the marks in full are Play's.
+    await expect(page.locator('.half-dark')).toBeVisible({ visible: !isMobile })
   }
 })
 
-test('what the GM suggested is said over a sheet scrolled past it, and never over the tray or an Undo', async ({
-  page
+test('what the GM suggests stands at the top of the sheet, on every tab, and floats over nothing', async ({
+  page,
+  isMobile
 }) => {
   await buildBard(page)
   const sheet = new URL(page.url()).pathname.replace(/(\/c\/[^/]+\/).*/, '$1')
@@ -103,27 +106,25 @@ test('what the GM suggested is said over a sheet scrolled past it, and never ove
   table.suggestions = [{ id: 's1', to: 'me', at: 1, note: 'The lamp goes out.' }]
   await page.goto(sheet)
   await expect(page.getByText('The lamp goes out.')).toBeVisible()
-  const note = page.getByRole('link', { name: 'Your GM suggested something' })
-  await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
-  await expect(note).toBeVisible()
-  await page.locator('.fabs').getByRole('button', { name: 'Roll' }).click()
-  await expect(page.locator('.dice')).toBeVisible()
-  await expect(note).toBeHidden()
-  await page.locator('.dice').getByRole('button', { name: 'Close' }).click()
-  await expect(note).toBeVisible()
-
-  // On a phone it is said at the top too: the suggestions are under the tabs.
-  await page.evaluate(() => scrollTo(0, 0))
+  // Over the marks and the page alike.
+  const top = async (at: string) => (await page.locator(at).first().boundingBox())?.y ?? 0
+  const list = page.getByRole('region', { name: 'Suggestions from your GM' })
+  if (isMobile) expect(await top('.suggest.mine')).toBeLessThan(await top('.half-dark .stay'))
+  await toTab(page, 'Gear')
+  await expect(list).toHaveCount(1)
+  await expect(list).toBeInViewport()
+  await toTab(page, 'Play')
+  // Applied, its Undo is the one on offer.
   await marks(page, 'Hit Points').getByRole('button', { name: 'Hit Points 2' }).click()
-  const toast = page.locator('.undo-toast:not(.empty)')
-  await expect(toast).toContainText('Marked 2 Hit Points')
-  await expect(note).toBeHidden()
-  await toast.getByRole('button', { name: 'Undo' }).click()
-  await expect(page.getByRole('group', { name: /^Hit Points: 0 of/ })).toBeVisible()
+  await expect(page.locator('.undo-toast:not(.empty)')).toContainText('Marked 2 Hit Points')
+  await list.getByRole('button', { name: 'Turn down' }).click()
+  await page.locator('.fab-undo').click()
+  await expect(marks(page, 'Hit Points')).toHaveAccessibleName(/^Hit Points: 0 of/)
 })
 
-test('on someone else’s sheet, who may change it and the GM’s button are one row over the name', async ({
-  page
+test('on someone else’s sheet, who may change it and the GM’s button are one row over the marks', async ({
+  page,
+  isMobile
 }) => {
   await buildBard(page)
   const character = await page.evaluate(
@@ -137,7 +138,8 @@ test('on someone else’s sheet, who may change it and the GM’s button are one
   const button = row.getByRole('button', { name: 'Suggest a change' })
   const [strip, name] = await Promise.all([
     page.locator('.sheet-lead').boundingBox(),
-    page.getByRole('heading', { name: 'Petra' }).boundingBox()
+    // On a phone the name and the tabs come first.
+    page.locator(isMobile ? '.half-dark .stay' : '.half-dark h1').boundingBox()
   ])
   expect((strip?.y ?? 0) + (strip?.height ?? 0)).toBeLessThanOrEqual(name?.y ?? 0)
   await button.click()

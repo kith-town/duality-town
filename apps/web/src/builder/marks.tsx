@@ -10,6 +10,7 @@
 import { Button } from 'kithtown/ui/react/button'
 import type { ReactNode } from 'react'
 import { mdInline, md as mdToHtml } from '../lib/md'
+import { useRoving } from '../lib/useRoving'
 import type { Stat } from './stats'
 
 export type MarkKind =
@@ -60,7 +61,7 @@ export function Mark({ kind, on }: { kind: MarkKind; on: boolean }) {
 
 /**
  * A row of slots. Click a slot to mark up to it; click the last marked slot to
- * clear it. Without `onChange` it is a read-only picture of the same thing.
+ * clear it. The keyboard has it as one stop, the arrow keys between its slots. Without `onChange` it is a read-only picture of the same thing.
  */
 export function Track({
   kind,
@@ -75,6 +76,7 @@ export function Track({
   max: number
   onChange?: (value: number) => void
 }) {
+  const row = useRoving<HTMLSpanElement>()
   const slots = Array.from({ length: max }, (_, i) => i)
   if (!onChange)
     return (
@@ -85,8 +87,7 @@ export function Track({
       </span>
     )
   return (
-    // biome-ignore lint/a11y/useSemanticElements: a fieldset cannot sit inline in a stat cell
-    <span className="track" role="group" aria-label={`${label}: ${value} of ${max}`}>
+    <span className="track" role="toolbar" aria-label={`${label}: ${value} of ${max}`} ref={row}>
       {slots.map(i => (
         <Button native key={i}>
           <button

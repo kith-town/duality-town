@@ -32,7 +32,7 @@ export const sheetTabs = (page: Page): Locator =>
 
 /** One line of marks, by its name and what is marked: "Hit Points: 2 of 6". */
 export const marks = (page: Page, name: string): Locator =>
-  page.locator('.half-dark').getByRole('group', { name: new RegExp(`^${name}: `) })
+  page.locator('.half-dark').getByRole('toolbar', { name: new RegExp(`^${name}: `) })
 
 /** To another page of the sheet, by its tab. */
 export const toTab = (page: Page, name: 'Play' | 'Features' | 'Gear' | 'Story' | 'Log' | 'Party') =>

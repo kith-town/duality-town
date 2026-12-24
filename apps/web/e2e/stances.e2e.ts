@@ -30,9 +30,9 @@ test('a Martial Artist learns two stances, shifts into one and drops out of it',
   await expect(page.getByText('Learn a stance')).toHaveCount(0)
 
   await page.getByRole('button', { name: 'Shift into Reliable for a Focus' }).click()
-  await expect(page.getByRole('group', { name: 'Focus: 0 of 6' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Shift into Quick for a Focus' })).toBeDisabled()
   await toTab(page, 'Play')
+  await expect(page.getByRole('toolbar', { name: 'Focus: 0 of 6' })).toBeVisible()
   await page.getByRole('button', { name: 'Attack with Brawler’s Strike' }).click()
   await expect(tray(page).getByText('Reliable stance')).toBeVisible()
   await expect(tray(page).getByText('2d12 +3')).toBeVisible()
@@ -119,11 +119,12 @@ test('Focus Cannon and Honed each cost a Focus', async ({ page }) => {
   const honed = tray(page).getByRole('button', { name: /^Honed/ })
   await honed.click()
   await tray(page).getByRole('button', { name: 'Roll', exact: true }).click()
-  await expect(page.getByRole('group', { name: 'Focus: 0 of 6' })).toBeVisible()
   await expect(tray(page).getByRole('button', { name: /^It hits/ })).toHaveAttribute(
     'title',
     /^4d20/
   )
   await tray(page).getByRole('button', { name: 'Done' }).click()
   await expect(page.getByRole('button', { name: 'Attack with Focus Cannon' })).toBeDisabled()
+  await toTab(page, 'Play')
+  await expect(page.getByRole('toolbar', { name: 'Focus: 0 of 6' })).toBeVisible()
 })

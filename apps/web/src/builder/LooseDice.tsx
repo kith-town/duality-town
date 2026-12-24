@@ -52,7 +52,7 @@ function Result({ shown, told }: { shown: Shown | null; told: ReactNode }) {
   return (
     shown && (
       <>
-        <p className="dice-damage" aria-live="polite">
+        <p className="dice-damage">
           <b>{shown.total}</b> <span>{shown.detail}</span>
         </p>
         {told}
@@ -314,7 +314,7 @@ export function HelpAlly({
   })
   if (shown)
     return (
-      <div className="win-body" aria-live="polite">
+      <div className="win-body">
         <p className="dice-result">{shown.total}</p>
         <p className="dice-tell">
           Tell your ally to add <b>{shown.total}</b> to their roll. Of several helpers, only the

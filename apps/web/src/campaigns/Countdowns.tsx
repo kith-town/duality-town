@@ -9,6 +9,7 @@ import { keepPlace, pressable } from 'kithtown/ui/focus'
 import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Note } from '../builder/Note'
+import { useSaid } from '../lib/useSaid'
 import { MAX_NAME } from '../table/protocol'
 import { takeOff } from './CampaignNotes'
 import { type Campaign, newCountdown } from './campaign'
@@ -70,6 +71,8 @@ function Line({
   ]
     .filter(Boolean)
     .join(', ')
+  const left = c.value === 0 ? 'run out' : `${c.value} left`
+  useSaid(`${c.value}/${triggered}`, `${c.name}, ${rang && c.value ? `triggered, ${left}` : left}`)
   const dynamic = c.kind === 'progress' || c.kind === 'consequence' ? c.kind : null
   return (
     <li className={rang ? 'tally rang' : 'tally'}>
@@ -126,7 +129,7 @@ function Line({
         >
           {c.name}
         </Note>
-        <small role="status">
+        <small>
           {said}
           {c.loop && triggered > 0 && `, triggered ${times(triggered)}`}
         </small>
@@ -237,7 +240,9 @@ function NewCountdown({ onAdd, onClose }: { onAdd: (c: Countdown) => void; onClo
         }
       }}
       onKeyDown={e => {
-        if (e.key === 'Escape') onClose()
+        if (e.key !== 'Escape') return
+        e.preventDefault()
+        onClose()
       }}
     >
       <label className="wide">

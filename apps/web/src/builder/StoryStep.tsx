@@ -1,7 +1,11 @@
 /** The wizard's last page: how the character looks, where they come from and who they know. */
+
+import { useMedia } from '../lib/useMedia'
 import { Finished } from './StillToChoose'
 import { Looks } from './StoryPane'
 import { href } from './store'
+import { NARROW } from './useStep'
+import { NameBoxes } from './WizardSide'
 import { PageFrame, type StepProps } from './wizardFrame'
 import { gaps } from './wizardPages'
 
@@ -28,6 +32,7 @@ export function StoryStep({ c, d: { cls }, set }: StepProps) {
     </section>
   )
   const open = gaps(c)
+  const phone = useMedia(NARROW)
   return (
     <PageFrame
       title="Story"
@@ -46,6 +51,11 @@ export function StoryStep({ c, d: { cls }, set }: StepProps) {
           ))}
           .
         </p>
+      )}
+      {phone && (
+        <div className="wz-named">
+          <NameBoxes c={c} set={set} />
+        </div>
       )}
       <Looks c={c} write={description => set(x => ({ ...x, description }))} />
       {cls ? (

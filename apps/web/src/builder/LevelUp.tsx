@@ -161,7 +161,11 @@ export default function LevelUp({ c }: { c: Character }) {
           <nav className="wz-nav" aria-label="Steps">
             {before ? (
               <button type="button" className="btn ghost" onClick={() => setStep(before)}>
-                ‹<span className="long">&nbsp;{STEP_LABELS[before]}</span>
+                ‹
+                <span className="short" aria-hidden="true">
+                  &nbsp;Back
+                </span>
+                <span className="long">&nbsp;{STEP_LABELS[before]}</span>
               </button>
             ) : (
               <a className="btn ghost" href={href.sheet(c.id)}>

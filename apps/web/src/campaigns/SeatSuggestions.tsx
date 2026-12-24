@@ -1,13 +1,13 @@
 /** The GM's suggestions on a player's own character: on the Builder's sheet, the campaign page and the seat's sheet. */
 
 import { Button } from 'kithtown/ui/react/button'
-import { useEffect, useState } from 'react'
+import { say } from 'kithtown/ui/say'
+import { useEffect, useRef, useState } from 'react'
 import { describeMarks, summarize } from '../builder/changes'
 import { type Character, clampPlay, type Play } from '../builder/character'
 import { allCharacters, updateCharacter, useCharacters } from '../builder/store'
 import { useSyncStatus as useCharacterSync } from '../builder/sync'
 import { type Toast, UndoToast } from '../builder/UndoToast'
-import { Afloat } from '../lib/Afloat'
 import { dropUndo, onOffer } from '../lib/undo'
 import type { Suggestion } from '../table/protocol'
 import { sendTo } from '../table/socket'
@@ -95,6 +95,12 @@ export function Suggestions({
     setBack(null)
     setToast(null)
   }
+  // Said as one arrives: it takes its place at the top of the sheet, wherever the page is scrolled to.
+  const count = useRef(waiting.length)
+  useEffect(() => {
+    if (waiting.length > count.current) say(suggested(waiting.length))
+    count.current = waiting.length
+  }, [waiting.length])
   // The toast outlives the list: applying the last suggestion empties it.
   return (
     <>
@@ -142,37 +148,16 @@ export function Suggestions({
   )
 }
 
-/**
- * Says the GM suggested something while the suggestions are out of sight: over
- * the page's foot, taking no room in it. It leads to them (`at`, their element's id).
- */
-export function SuggestedNote({
-  waiting,
-  at,
-  away
-}: {
-  waiting: number
-  at: string
-  /** On another tab, where the suggestions are not drawn: the address that has them. */
-  away?: string
-}) {
-  const [seen, setSeen] = useState(true)
-  useEffect(() => {
-    const list = waiting > 0 ? document.getElementById(at) : null
-    if (!list) return
-    const watch = new IntersectionObserver(entries => setSeen(!!entries.at(-1)?.isIntersecting))
-    watch.observe(list)
-    return () => watch.disconnect()
-  }, [waiting, at])
+/** On a tab that doesn't list them: that the GM suggested something, and the way there. */
+export function SuggestedLine({ waiting, to }: { waiting: number; to: string }) {
+  if (!waiting) return null
   return (
-    <Afloat>
-      <div className="suggest-note" role="status">
-        {waiting > 0 && (away || !seen) && (
-          <a href={away ?? `#${at}`}>
-            {waiting === 1 ? 'Your GM suggested something' : `Your GM made ${waiting} suggestions`}
-          </a>
-        )}
-      </div>
-    </Afloat>
+    <p className="suggestion suggestion-line">
+      <b>{suggested(waiting)}</b>
+      <a href={to}>{waiting === 1 ? 'See it' : 'See them'}</a>
+    </p>
   )
 }
+
+const suggested = (n: number) =>
+  n === 1 ? 'Your GM suggested something' : `Your GM made ${n} suggestions`

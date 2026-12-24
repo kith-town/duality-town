@@ -332,6 +332,49 @@ dialog.win > .win-body {
   font: 700 var(--fs-small) / 1.2 var(--font-body);
 }
 
+/* ---- The death moves ------------------------------------------------------------------------ */
+
+.death {
+  display: grid;
+  gap: 0.9rem;
+}
+.death:focus {
+  outline: none;
+}
+.death-moves {
+  display: grid;
+  gap: 0.4rem;
+}
+.death-moves li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 10px;
+  background: var(--row);
+}
+.death-moves p {
+  margin: 0.1rem 0 0;
+  color: var(--ink-muted);
+  font-size: var(--fs-small);
+}
+.death-moves .btn {
+  justify-content: center;
+  min-width: 5.6rem;
+  min-height: 44px;
+}
+.death-split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-top: 0.7rem;
+}
+.death-split input {
+  width: 3.6rem;
+}
+
 /* ---- The dice tray: what to roll, what changes it, what it came to --------------------------- */
 
 .dice {

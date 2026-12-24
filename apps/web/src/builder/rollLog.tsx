@@ -1,7 +1,9 @@
 /** The session's rolls for a character, and the button that opens the dice tray. */
 import { Button } from 'kithtown/ui/react/button'
+import { say as sayAloud } from 'kithtown/ui/say'
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from 'react'
 import { sessionState, subscribeSession } from '../lib/auth/session'
+import { sayAfter } from '../lib/sayAfter'
 import { useTable } from '../table/socket'
 import { refreshTables, useTables } from '../table/tables'
 import type { Character, Play } from './character'
@@ -103,17 +105,24 @@ function usePlaysAt(id: string | null): boolean {
   return listed || !known
 }
 
-/** Keeps a roll in the log and shows it to the campaign's table, when the character plays at one. */
+const LOST = 'Not connected to the campaign: tell your GM about this roll.'
+
+/** Keeps a roll in the log, says it to a screen reader and shows it to the campaign's table, when the character plays at one. */
 export function useTableRolls(
   keep: RollLog['keep'],
   c: Character,
   party: Party | null | undefined
-): { say: (entry: Omit<Entry, 'id' | 'sessions'>, fear?: number) => void; told: ReactNode } {
+): {
+  /** `marked`: what the roll changed on the sheet, said after it. */
+  say: (entry: Omit<Entry, 'id' | 'sessions'>, fear?: number, marked?: string[]) => void
+  told: ReactNode
+} {
   const [sent, setSent] = useState<{ id: string | null; seen?: true } | null>(null)
   const plays = usePlaysAt(c.campaign?.table ?? null)
   const [late, setLate] = useState(false)
-  const say = (entry: Omit<Entry, 'id' | 'sessions'>, fear = 0) => {
+  const say = (entry: Omit<Entry, 'id' | 'sessions'>, fear = 0, marked: string[] = []) => {
     keep(entry)
+    sayAfter([`${entry.label}: ${entry.result}`, ...marked].map(x => `${x}.`).join(' '))
     // A character of a campaign whose table has not answered yet has nobody to show it to.
     if (!party?.share && !plays) return setSent(null)
     setLate(false)
@@ -133,12 +142,15 @@ export function useTableRolls(
     return () => clearTimeout(t)
   }, [sent, seen])
   const lost = sent !== null && !seen && (late || sent.id === null)
+  useEffect(() => {
+    if (lost) sayAloud(LOST)
+  }, [lost])
   const told = sent && (
     <p className={lost ? 'dice-told lost' : 'dice-told'}>
       {seen
         ? `Everyone in ${party?.name || 'the campaign'} can see this roll.`
         : lost
-          ? 'Not connected to the campaign: tell your GM about this roll.'
+          ? LOST
           : 'Showing it to the campaign…'}
     </p>
   )

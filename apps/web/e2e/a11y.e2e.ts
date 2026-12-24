@@ -140,7 +140,8 @@ for (const theme of ['light', 'dark']) {
     baseURL
   }, testInfo) =>
     scan(browser, testInfo, {
-      heading: /^(Edit character|Level up|Print-and-play cards)$/,
+      // On a phone the wizard is headed by the character's own name.
+      heading: /^(Edit character|Aglet|Level up|Print-and-play cards)$/,
       pages: [
         ...['class', 'traits', 'secondary', 'cards', 'story'].map(step => `build/${step}/`),
         'level/',

@@ -1,11 +1,11 @@
 import { expect, type Page, test } from '@playwright/test'
-import { openSheet, toTab } from './_sheet'
+import { openSheet, sheetTabs, toTab } from './_sheet'
 
 /**
  * The sheet in two halves. The dark one holds what you mark and stays in view; the light one holds
  * what you do, a page at a time (Play, Features, Gear, Story and Log), each at its own address.
- * Beside each other on a wide screen; on a phone the dark half comes first, and a bar has its
- * marks once it has scrolled away.
+ * Beside each other on a wide screen; on a phone the name, the tabs and the numbers come first, the marks in full are Play's,
+ * and the tabs and the numbers stay at the top.
  */
 
 const box = async (page: Page, selector: string) => {
@@ -40,7 +40,7 @@ test('beside each other, the dark half stays while the light half scrolls', asyn
   await page.getByRole('region', { name: 'Vault' }).scrollIntoViewIfNeeded()
   await page.mouse.wheel(0, 2000)
   await expect(page.locator('.vital-hp')).toBeInViewport({ ratio: 1 })
-  await expect(page.locator('.quickbar')).toHaveCount(0)
+  await expect(page.locator('.ph')).toHaveCount(0)
 })
 
 test('a dark half taller than the window sticks by its foot', async ({ page, isMobile }) => {
@@ -52,34 +52,47 @@ test('a dark half taller than the window sticks by its foot', async ({ page, isM
   await expect(page.locator('.hope-feature')).toBeInViewport({ ratio: 1 })
 })
 
-test('on a phone the dark half comes first, and its marks follow in a bar', async ({
+test('on a phone the name, the tabs and the numbers come first, and stay', async ({
   page,
   isMobile
 }) => {
   test.skip(!isMobile, 'a wide screen has the dark half in view')
   await openSheet(page, seated)
-  const dark = await box(page, '.half-dark')
-  const light = await box(page, '.half-light')
+  const tabs = sheetTabs(page)
+  const [who, pages, dark, light] = [
+    await box(page, '.ph-who'),
+    await box(page, '.ph-tabs'),
+    await box(page, '.half-dark'),
+    await box(page, '.half-light')
+  ]
+  expect(who.y + who.height).toBeLessThanOrEqual(pages.y + 1)
+  expect(pages.y + pages.height).toBeLessThanOrEqual(dark.y + 1)
   expect(dark.y + dark.height).toBeLessThanOrEqual(light.y + 1)
-  const pages = page.getByRole('navigation', { name: 'Pages', exact: true })
-  await expect(pages).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Bram' })).toHaveCount(1)
+  // On Play the numbers come once the marks have gone.
+  const bar = page.getByRole('group', { name: 'Marks' })
+  await expect(bar).toHaveCount(0)
   await page.getByRole('region', { name: 'Vault' }).scrollIntoViewIfNeeded()
-  await expect(pages).toBeInViewport({ ratio: 1 })
-  const bar = page.locator('.quickbar')
+  await expect(tabs).toBeInViewport({ ratio: 1 })
+  await expect(bar).toBeInViewport({ ratio: 1 })
   await expect(bar).toContainText('Evasion')
-  await expect(bar).toContainText('Major / Severe')
-  const more = bar.getByRole('button', { name: 'HP: one more' })
+  await expect(bar).toContainText(/Major \d+, Severe \d+/)
+  await bar.getByRole('button', { name: /HP$/ }).click()
+  const more = page.getByRole('button', { name: 'HP: one more' })
   const size = await more.boundingBox()
   expect(Math.min(size?.width ?? 0, size?.height ?? 0)).toBeGreaterThanOrEqual(44)
   await more.click()
   await expect(bar).toContainText('1/6')
-  // A page opened from the bar opens at its start: its tabs are on screen.
-  await pages.getByRole('link', { name: 'Story' }).click()
+  // A page opened from there opens at its start, with the numbers and without the marks.
+  await tabs.getByRole('link', { name: 'Story' }).click()
   await expect(page).toHaveURL(/\/story\/$/)
-  await expect(page.locator('.sheet-bar .sheet-tabs')).toBeInViewport()
+  await expect(page.locator('.half-dark')).toBeHidden()
+  await expect(bar).toBeInViewport({ ratio: 1 })
+  const top = await box(page, '.half-light')
+  expect(top.y).toBeGreaterThanOrEqual(0)
 })
 
-test('each page has its own address, and shows only its own', async ({ page }) => {
+test('each page has its own address, and shows only its own', async ({ page, isMobile }) => {
   await openSheet(page, seated)
   const tabs = page.getByRole('navigation', { name: 'Sheet pages' })
   const shows = {
@@ -100,7 +113,10 @@ test('each page has its own address, and shows only its own', async ({ page }) =
     await expect(tabs.getByRole('link', { name })).toHaveAttribute('aria-current', 'page')
     for (const [other, there] of Object.entries(shows))
       await expect(there, `${other} on ${name}`).toBeVisible({ visible: other === name })
-    await expect(page.locator('.half-dark .vital-hp')).toBeVisible()
+    // The marks stay beside every page; on a phone they are Play's.
+    await expect(page.locator('.half-dark .vital-hp')).toBeVisible({
+      visible: !isMobile || name === 'Play'
+    })
   }
   await page.reload()
   await expect(shows.Log).toBeVisible()
@@ -116,7 +132,7 @@ test('the Undo message never covers the dice tray', async ({ page, isMobile }) =
     .evaluate(b => (b as HTMLElement).click())
   await expect(page.locator('.undo-toast')).toContainText('Hope')
   const toast = await box(page, '.undo-toast')
-  const last = await box(page, '.dice-credit')
+  const last = await box(page, '.dice > .win-body')
   const tray = await box(page, '.dice')
   // Beside the tray, or in the empty strip under its last line.
   expect(toast.y >= last.y + last.height || toast.x + toast.width <= tray.x).toBe(true)

@@ -1,11 +1,11 @@
 /**
  * What the last mark asks of the player, under the stat rows: a full Stress track
  * turns the next Stress into a Hit Point (SRD p.50), and the last Hit Point calls
- * for a death move (p.53).
+ * for a death move (p.53), made in a window of its own.
  */
 import { roll } from '@randsum/roller'
 import { Button } from 'kithtown/ui/react/button'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { has } from '../campaigns/rulesets'
 import type { Character, Derived, Play } from './character'
 import { heldFeatures, type Party } from './party'
@@ -14,22 +14,52 @@ import type { Outcome } from './rolls'
 import type { PlayFn } from './Sheet'
 import { LOST_HP } from './selfCare'
 import { useRoll } from './useRoll'
+import { Window } from './Window'
 
 type Props = {
   c: Character
   d: Derived
-  readOnly: boolean
   play: PlayFn
-  keep: RollLog['keep']
-  /** The campaign, whose table sees a death move's dice. */
-  party: Party | null
 }
 
-export function LastMarks(props: Props) {
-  const { c, d, readOnly, play } = props
+/** Under the marks. `dying`: the window with the death moves is open, and says the rest. */
+export function LastMarks({
+  c,
+  d,
+  readOnly,
+  play,
+  dying,
+  die
+}: Props & { readOnly: boolean; dying: boolean; die: () => void }) {
   const hpMax = d.hp?.value ?? 0
-  const last = hpMax > 0 && c.play.hp >= hpMax
-  if (last) return <DeathMoves {...props} />
+  const { death } = c.play
+  if (hpMax > 0 && c.play.hp >= hpMax)
+    return (
+      <div className="notice last-hp last-mark">
+        <span>
+          Last Hit Point marked.{' '}
+          {d.hopeMax <= 0 && 'Every Hope slot is scarred: this character’s journey ends. '}
+          {!dying && death?.line && <span className="death-came">{death.line}</span>}
+        </span>
+        {!readOnly &&
+          !dying &&
+          (death?.line ? (
+            <Again
+              label={death.final ? 'New death move' : undefined}
+              onClick={() => {
+                play({ death: null }, AGAIN)
+                die()
+              }}
+            />
+          ) : (
+            <Button native size="sm">
+              <button type="button" className="go" onClick={die}>
+                {death ? 'Finish your death move' : 'Make a death move'}
+              </button>
+            </Button>
+          ))}
+      </div>
+    )
   if (readOnly || !hpMax || d.stress.value === 0 || c.play.stress < d.stress.value) return null
   return (
     <p className="notice last-mark">
@@ -47,14 +77,29 @@ export function LastMarks(props: Props) {
   )
 }
 
-function DeathMoves({ c, d, readOnly, play, keep, party }: Props) {
+const AGAIN = 'Ready for a new death move'
+
+/** The three death moves in a window, and what the one taken came to. */
+export function DeathMove({
+  c,
+  d,
+  play,
+  keep,
+  party,
+  close
+}: Props & {
+  keep: RollLog['keep']
+  /** The campaign, whose table sees a death move's dice. */
+  party: Party | null
+  close: () => void
+}) {
   const { say: tell, told } = useTableRolls(keep, c, party)
   // Kept with the marks, so Undo and a reload treat the move and what it cost as one.
   const { scars, death } = c.play
   const risked = death?.hope !== undefined && death.fear !== undefined && !death.line
   const settle = (line: string, say: string, patch: Partial<Play> = {}) =>
     play({ death: { line, final: Object.keys(patch).length > 0 }, ...patch }, say)
-  const again = () => play({ death: null }, 'Ready for a new death move')
+  const again = () => play({ death: null }, AGAIN)
 
   /** Rise to the Challenge lets the Hope Die be a d20, with this few Hit Points left. */
   const hopeDie = heldFeatures(d).some(f => f.name === 'Rise to the Challenge') ? 20 : 12
@@ -96,75 +141,93 @@ function DeathMoves({ c, d, readOnly, play, keep, party }: Props) {
     })
   })
 
+  const level = `at ${d.level} or under, gain a scar`
+  const moves: readonly (readonly [string, string, () => void])[] = [
+    ['Blaze of Glory', 'One final action, a critical success. Then the character dies.', blaze],
+    ['Avoid Death', `Fall unconscious, and roll your Hope Die (d${hopeDie}): ${level}.`, avoid],
+    [
+      'Risk It All',
+      `Roll your Duality Dice (Hope d${hopeDie}, Fear d12). Hope clears marks; Fear is death.`,
+      risk
+    ]
+  ]
+  const body = useRef<HTMLDivElement>(null)
+  // The button pressed is gone: the keyboard goes on from what came of it.
+  const step = death ? (risked ? 'risk' : 'done') : 'moves'
+  const was = useRef(step)
+  useEffect(() => {
+    if (was.current === step) return
+    was.current = step
+    body.current?.focus()
+  }, [step])
+
   return (
-    <div className="notice last-hp last-mark">
-      <span>
-        Last Hit Point marked.{' '}
-        {d.hopeMax <= 0 && 'Every Hope slot is scarred: this character’s journey ends. '}
-        <a href="/rules/death/">Make a death move</a>
-        {has(c.campaign?.rules, 'school.less-lethal') &&
-          '. This campaign is less lethal: a move that would end the character sends them to the infirmary for a while instead.'}
-      </span>
-      {!readOnly && !death && (
-        <span className="death-moves is-list">
-          <Button native size="sm">
-            <button type="button" className="mini" onClick={blaze}>
-              Blaze of Glory
-            </button>
-          </Button>
-          <span>One final action, a critical success. Then the character dies.</span>
-          <Button native size="sm">
-            <button type="button" className="mini" onClick={avoid}>
-              Avoid Death
-            </button>
-          </Button>
-          <span>
-            Fall unconscious, and roll your Hope Die (d{hopeDie}): at {d.level} or under, gain a
-            scar.
-          </span>
-          <Button native size="sm">
-            <button type="button" className="mini" onClick={risk}>
-              Risk It All
-            </button>
-          </Button>
-          <span>
-            Roll your Duality Dice (Hope d{hopeDie}, Fear d12). Hope clears marks; Fear is death.
-          </span>
-          <Button native size="sm">
-            <button
-              type="button"
-              className="mini"
-              disabled={d.hopeMax <= 0}
-              onClick={() => play({ scars: [...scars, ''] }, 'Gained a scar')}
-            >
-              Gain a scar
-            </button>
-          </Button>
-          <span>Cross out a Hope slot for good, when your GM or a feature says so.</span>
-        </span>
-      )}
-      {told}
-      {death?.line && (
-        <span className="death-came" role="status">
-          {death.line}{' '}
-          {!readOnly && (
+    <Window
+      title="Death move"
+      close={close}
+      foot={
+        <Button native>
+          <button
+            type="button"
+            className={death?.line ? 'btn' : 'btn ghost'}
+            data-calls-off={death?.line ? undefined : ''}
+            onClick={close}
+          >
+            {death?.line ? 'Done' : 'Not yet'}
+          </button>
+        </Button>
+      }
+    >
+      <div className="death" ref={body} tabIndex={-1}>
+        {!death && (
+          <>
+            <p className="says">
+              Your last Hit Point is marked. <a href="/rules/death/">How death works</a>
+            </p>
+            {has(c.campaign?.rules, 'school.less-lethal') && (
+              <p className="says">
+                This campaign is less lethal: a move that would end the character sends them to the
+                infirmary for a while instead.
+              </p>
+            )}
+            <ul className="death-moves">
+              {moves.map(([name, does, take]) => (
+                <li key={name}>
+                  <div>
+                    <b id={`move-${slugOf(name)}`}>{name}</b>
+                    <p>{does}</p>
+                  </div>
+                  <Button native>
+                    <button
+                      type="button"
+                      className="btn"
+                      aria-describedby={`move-${slugOf(name)}`}
+                      onClick={take}
+                    >
+                      {name === 'Blaze of Glory' ? 'Choose' : 'Roll'}
+                    </button>
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        {death?.line && (
+          <p className="death-came">
+            {death.line}{' '}
             <Again onClick={again} label={death.final ? 'New death move' : undefined} />
-          )}
-        </span>
-      )}
-      {!readOnly && risked && (
-        <Risked
-          c={c}
-          d={d}
-          play={play}
-          hope={death.hope ?? 0}
-          fear={death.fear ?? 0}
-          again={again}
-        />
-      )}
-    </div>
+          </p>
+        )}
+        {risked && (
+          <Risked {...{ c, d, play, again }} hope={death.hope ?? 0} fear={death.fear ?? 0} />
+        )}
+        {told}
+      </div>
+    </Window>
   )
 }
+
+const slugOf = (name: string) => name.toLowerCase().replace(/ /g, '-')
 
 const Again = ({ onClick, label }: { onClick: () => void; label?: string | undefined }) => (
   <Button native size="sm">
@@ -224,14 +287,16 @@ function Risked({
     )
   }
   return (
-    <span className="death-came" role="status">
-      Risk It All: Hope {hope}, Fear {fear}.{' '}
+    <div className="death-came">
+      <b>
+        Risk It All: Hope {hope}, Fear {fear}.
+      </b>{' '}
       {outcome === 'critical'
         ? 'The dice match: you stay up and clear everything.'
         : lives
           ? `You stay on your feet. Divide ${hope} between your marks.`
           : 'The Fear Die is higher: you die.'}
-      <span className="death-moves">
+      <div className="death-split">
         <DeathNumber label="Hope Die bonus" value={bonus} max={20} set={setBonus} />
         {outcome === 'fear' && canStay && (
           <Button native size="sm">
@@ -260,8 +325,8 @@ function Risked({
           </Button>
         )}
         <Again onClick={again} />
-      </span>
-    </span>
+      </div>
+    </div>
   )
 }
 
