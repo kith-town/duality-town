@@ -32,6 +32,18 @@ export async function leaveRoom(sql: Sql, rooms: TableRooms, seat: Seat): Promis
   await seatInRoom(sql, rooms, seat)
 }
 
+/** Note that somebody came off the table here alone, first, so nothing of Kith's seats them again. */
+export async function noteOff(sql: Sql, { tableId, accountId }: Seat, now: number): Promise<void> {
+  await sql.run(
+    `insert into seat_removals (table_id, account_id, removed_at)
+     select ?, account_id, ? from accounts where account_id = ?
+     on conflict (table_id, account_id) do update set removed_at = excluded.removed_at`,
+    tableId,
+    now,
+    accountId
+  )
+}
+
 /** Take a player's seat away here: never one taken since `now`, following the invite again. */
 export async function leaveSeat(
   sql: Sql,

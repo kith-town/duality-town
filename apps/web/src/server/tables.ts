@@ -34,11 +34,11 @@ import { type Identity, json, sameOrigin } from './auth/index'
 import type { Sql } from './db'
 import { handleKith } from './kith'
 import { isAway, notAway } from './kithAway'
-import { askKith, CHANGE_REFUSALS, DELETE, notChanged, personOn } from './kithChange'
-import { comeIn, settle } from './kithCopy'
+import { askKith, CHANGE_REFUSALS, DELETE, LEAVE, notChanged, personOn } from './kithChange'
+import { comeIn, heldCopy, settle } from './kithCopy'
 import { type KithDeps, linkUp, NAMING_MS } from './kithLink'
 import { kept } from './kithName'
-import { leaveSeat } from './kithSeats'
+import { leaveSeat, noteOff } from './kithSeats'
 import { mayKeepNew } from './kithStart'
 import { CAMPAIGN_ID, MAX_TABLES, nameOf, randomToken, tableId } from './newTable'
 import { handleStop } from './stop'
@@ -185,10 +185,15 @@ export async function handleTables(
 
   if (sub === undefined && method === 'DELETE') {
     // The Campaigns app closes a table only as its campaign is deleted.
-    const asked = await askKith(deps, me, id, isGm ? DELETE : () => ({ change: 'leave' }))
+    const asked = await askKith(deps, me, id, isGm ? DELETE : LEAVE)
     if (typeof asked !== 'string') return notChanged(asked)
     if (isGm) await closeTable(sql, rooms, id)
-    else await leaveSeat(sql, rooms, { tableId: id, accountId: me.accountId }, now)
+    else {
+      const seat = { tableId: id, accountId: me.accountId }
+      const ended = (await heldCopy(sql, id))?.copy.state === 'ended'
+      if (asked === 'alone' && ended) await noteOff(sql, seat, now)
+      await leaveSeat(sql, rooms, seat, now)
+    }
     return new Response(null, { status: 204, headers: noStore })
   }
   if (sub === 'invite' && accountId === undefined && method === 'POST') {
@@ -242,21 +247,16 @@ export async function handleTables(
     if (!isGm) return json({ errorMessage: 'Only the GM can do that' }, 403)
     const asked = await askKith(deps, me, id, async copy => {
       const person = await personOn(sql, copy, decodeURIComponent(accountId))
-      return person === null ? null : { change: 'remove', person }
+      // Off here alone once it has ended (`LEAVE`), unless they are only waiting for an account.
+      const ended = copy.state === 'ended' && person !== decodeURIComponent(accountId)
+      return person === null || ended ? null : { change: 'remove', person }
     })
     if (typeof asked !== 'string') return notChanged(asked)
     // Nobody the copy has: this site's own seat, or one it no longer lists.
     if (asked === 'alone') {
       // Kept first, so a Kith seating at this moment (`KithSite.seat`) can't slip in between;
       // the table's invite still may bring them back.
-      await sql.run(
-        `insert into seat_removals (table_id, account_id, removed_at)
-         select ?, account_id, ? from accounts where account_id = ?
-         on conflict (table_id, account_id) do update set removed_at = excluded.removed_at`,
-        id,
-        now,
-        accountId
-      )
+      await noteOff(sql, { tableId: id, accountId }, now)
       await leaveSeat(sql, rooms, { tableId: id, accountId }, now)
     }
     return new Response(null, { status: 204, headers: noStore })

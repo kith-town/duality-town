@@ -30,6 +30,13 @@ export const CHANGE_REFUSALS = {
 
 const STATUS = { away: 503, unsure: 504, refused: 409, gone: 409 } as const
 
+/**
+ * Leaving it. Kith keeps an ended campaign's roster as its record and lets nobody off, so they
+ * come off here alone, noted (`noteOff`) so that no copy seats them again.
+ */
+export const LEAVE = (copy: CampaignCopy) =>
+  copy.state === 'ended' ? null : ({ change: 'leave' } as const)
+
 /** Deleting it. */
 export const DELETE = () => ({ change: 'delete' }) as const
 

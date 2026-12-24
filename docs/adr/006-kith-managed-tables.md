@@ -28,6 +28,8 @@ its own seats.
 - **Not on a copy.** A player with no account here is shown to the GM as waiting, and gets their seat
   when they first sign in. A seat of an account Kith can have no name for (one made ahead for
   somebody) stays as it is.
+- **Ended there**, a campaign's roster on Kith is its record: a player leaves, or is taken off, here
+  alone (`seat_removals`), and no later copy seats them again.
 - **A new GM.** A copy that names another GM hands the campaign to them here: its saved body, versions,
   roll channels and settings move in the same write (trigger `live_tables_handed_on`), and the old GM
   is a player if the copy says so. There is no button for it here: it is done on Kith.town.
