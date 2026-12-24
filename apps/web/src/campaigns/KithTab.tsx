@@ -444,7 +444,7 @@ function GmKith({
             <>
               <p className="says">
                 You hid this tab from everyone in the campaign. Kith.town still keeps its schedule
-                and recaps, and the X Card stays.
+                and recaps, and the X-Card stays.
               </p>
               {press(false)}
             </>

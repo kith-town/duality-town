@@ -33,7 +33,7 @@ its own seats.
   the reader's answer; the dark half and the other tabs repeat nothing of the card. A player with a
   seat at the Kith table answers that session through it (`PUT /api/tables/<id>/kith/answer/`), which Kith keeps as their own
   answer.
-- **The stop sign**, which this site calls the X Card (Jrvs, 2026-12-22). Kith.town runs it for every site, through the kit (`kithtown/kith/worker`,
+- **The stop sign**, which this site calls the X-Card (Jrvs, 2026-12-22). Kith.town runs it for every site, through the kit (`kithtown/kith/worker`,
   `kithtown/ui/stop-sign`): the red button at the lower left of every page of the campaign and of
   each character in it (`src/table/stop.tsx`). A press here is sent to Kith (`src/server/stop.ts`),
   which posts it in Discord, tells the GM, and tells each site the campaign is on
@@ -42,7 +42,7 @@ its own seats.
   works for an unlinked table or with Kith away, when this site's bot posts it. Whoever pressed it,
   or the GM, resumes play, on any of them. Only the GM learns who pressed it.
 - **The Safety tab.** The kit's `<st-safety>` (`campaigns/Safety.tsx`), for the GM and every
-  player: what the X Card does, the campaign's lines and veils, its codes of conduct and, for a
+  player: what the X-Card does, the campaign's lines and veils, its codes of conduct and, for a
   player, a suggestion box. Kith keeps all of it and this site keeps nothing
   (`/api/tables/<id>/kith/safety/`). Never log a change: nobody, the GM included, is told who
   added a line. Codes of conduct are written on Kith.

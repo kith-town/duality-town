@@ -1,5 +1,5 @@
 /**
- * The X Card from Discord: `/duality x-card` pauses the game, as the red button
+ * The X-Card from Discord: `/duality x-card` pauses the game, as the red button
  * on the site does, and the site runs it (`apps/web/src/server/stopByBot.ts`).
  * The answer is only for whoever pressed it, and nothing here says who that was.
  * Typing the command is the asking once the button does, so it goes up at once,
@@ -55,16 +55,16 @@ const personOf = (account: Account, discordId: string): StopPerson => ({
 
 /** They have no account here, so there is no seat to press it from. */
 const NO_ACCOUNT = refuse(
-  'The X Card isn’t up',
+  'The X-Card isn’t up',
   `This Discord account isn’t signed in on Duality.town, so the bot can’t tell which campaign you’re in. ${TELL} ${KITH_TOO}`
 )
 
 /** The answer didn't come in time for Discord, or at all: it may be up. */
-const NOT_SURE = refuse('The X Card may not be up', `Duality.town didn’t answer in time. ${TELL}`)
+const NOT_SURE = refuse('The X-Card may not be up', `Duality.town didn’t answer in time. ${TELL}`)
 
 /** The same, of taking it down. */
 const NOT_SURE_DOWN = refuse(
-  'The X Card may still be up',
+  'The X-Card may still be up',
   'Duality.town didn’t answer in time. Look at your campaign’s page before you play on.'
 )
 
@@ -81,16 +81,16 @@ async function pressCard(
   switch (answer.no) {
     case 'none':
       return refuse(
-        'The X Card isn’t up',
+        'The X-Card isn’t up',
         `You aren’t in a campaign on Duality.town that has its invite link yet. ${TELL} ${KITH_TOO}`
       )
     case 'not-yours':
       return refuse(
-        'The X Card isn’t up',
+        'The X-Card isn’t up',
         `That isn’t one of your campaigns. Pick one from the list as you type. ${TELL}`
       )
     case 'failed':
-      return refuse('The X Card didn’t go through', TELL)
+      return refuse('The X-Card didn’t go through', TELL)
   }
 }
 
@@ -113,8 +113,8 @@ function upCard(up: StopUp): Card {
   // On no screen and not known to be in Discord, nobody may have seen it.
   const heading =
     up.at === null && !up.posted
-      ? title(`The X Card may not be up for ${asWritten(up.name)}`, [])
-      : title(`The X Card is up for ${asWritten(up.name)}`, ['The game is paused'])
+      ? title(`The X-Card may not be up for ${asWritten(up.name)}`, [])
+      : title(`The X-Card is up for ${asWritten(up.name)}`, ['The game is paused'])
   return {
     accent: ACCENT.error,
     blocks: [
@@ -150,7 +150,7 @@ function pickCard(tables: StopTable[]): Card {
     blocks: [
       {
         kind: 'text',
-        content: title('Which game do you want to pause?', ['The X Card isn’t up yet'])
+        content: title('Which game do you want to pause?', ['The X-Card isn’t up yet'])
       },
       ...Array.from({ length: Math.ceil(buttons.length / ROW) }, (_, n) => ({
         kind: 'buttons' as const,
@@ -169,14 +169,14 @@ async function liftCard(
   if (!(await store.liftStop(who, table, at)))
     return refuse(
       'Your GM takes it down now',
-      'Somebody else has pressed the X Card too, or it isn’t yours to take down.'
+      'Somebody else has pressed the X-Card too, or it isn’t yours to take down.'
     )
   return {
     accent: ACCENT.gold,
     blocks: [
       {
         kind: 'text',
-        content: `${title('That pause is over', ['Play on when you’re ready'])}\nIf the X Card has gone up again since, that one is still up.`
+        content: `${title('That pause is over', ['Play on when you’re ready'])}\nIf the X-Card has gone up again since, that one is still up.`
       }
     ]
   }

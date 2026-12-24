@@ -189,7 +189,7 @@ export const HOW_TO: HowTo = {
           items: [
             'Encounters and adversaries',
             'NPCs, your notes and your session log',
-            'Who pressed the X Card, if you ask'
+            'Who pressed the X-Card, if you ask'
           ]
         }
       ],
@@ -232,7 +232,7 @@ export const HOW_TO: HowTo = {
     {
       ...stopSignTopic({
         gm: 'GM',
-        sign: 'X Card',
+        sign: 'X-Card',
         where:
           'the red button at the lower left of every page of your campaign, and of your sheet in one',
         told: 'Every open page of the campaign says so, and so does its Discord channel if it has one.',

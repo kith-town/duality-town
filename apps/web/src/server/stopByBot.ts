@@ -1,5 +1,5 @@
 /**
- * The X Card from Discord (`/duality x-card`, `apps/discord-bot/src/stop.ts`):
+ * The X-Card from Discord (`/duality x-card`, `apps/discord-bot/src/stop.ts`):
  * the press and the lift the site's own button makes (`./stop.ts`), for whoever
  * could make them here, the GM and everybody with a seat.
  */
