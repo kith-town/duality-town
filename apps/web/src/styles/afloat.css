@@ -166,6 +166,10 @@
   :root:has(st-stop-sign) .site-footer {
     padding-left: var(--stop-side);
   }
+  /* In the room that leaves, not on the window's own middle: it would run off the right. */
+  :root:has(st-stop-sign) .site-footer::part(footer) {
+    margin-inline: auto;
+  }
 }
 
 /* The wizard's bar at the foot: what the keyboard reaches scrolls clear of it. */
