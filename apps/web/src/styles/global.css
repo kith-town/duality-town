@@ -685,8 +685,7 @@ st-prose.md {
 }
 
 /* ---- Dialogs: the light half's ground, with no line round it ---- */
-/* Every window has one head: its name, a rule under it, and the way out at the right (Window.tsx
-   draws the same one). */
+/* Every window has the kit's head: its name, a rule under it, and the way out at the right. */
 :is(st-dialog, .link-dialog)::part(heading) {
   font: 800 var(--fs-section) / 1.2 var(--font-heading);
 }

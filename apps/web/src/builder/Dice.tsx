@@ -104,7 +104,12 @@ export function DiceTray({
   useEffect(() => {
     if (!open) return
     const byKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('dialog[open]')) return
+      if (
+        e.key !== 'Escape' ||
+        e.defaultPrevented ||
+        document.querySelector('dialog[open], st-dialog[open]')
+      )
+        return
       if (document.activeElement?.closest('st-stop-sign')) return
       shut.current()
     }

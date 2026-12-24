@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { sheetWindow } from './_sheet'
 import { buildBard } from './_wizard'
 
 /**
@@ -10,7 +11,7 @@ test('the sheet is public by its address until made Private', async ({ page }) =
   await page.locator('.half-dark').getByRole('link', { name: 'Done' }).click()
   await page.getByRole('button', { name: 'Share', exact: true }).click()
 
-  const dialog = page.getByRole('dialog', { name: 'Share' })
+  const dialog = sheetWindow(page, 'Share')
   const anyone = dialog.getByRole('radio', { name: /anyone with the link/i })
   const hidden = dialog.getByRole('radio', { name: /private/i })
   await expect(anyone).toBeChecked()

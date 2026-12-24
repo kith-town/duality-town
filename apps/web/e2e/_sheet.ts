@@ -37,3 +37,8 @@ export const marks = (page: Page, name: string): Locator =>
 /** To another page of the sheet, by its tab. */
 export const toTab = (page: Page, name: 'Play' | 'Features' | 'Gear' | 'Story' | 'Log' | 'Party') =>
   sheetTabs(page).getByRole('link', { name, exact: true }).click()
+
+/** The window over the sheet, by its name (builder/Window.tsx). What it holds is the kit element's
+    own, not its dialog's, so look for it from here. */
+export const sheetWindow = (page: Page, name: string): Locator =>
+  page.locator('st-dialog.win').filter({ has: page.getByRole('heading', { name, exact: true }) })

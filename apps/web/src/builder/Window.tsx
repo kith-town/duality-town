@@ -1,16 +1,15 @@
 /** What opens over the sheet (windows.css): its name, the way out of it, and what it holds. */
-import { type ReactNode, useEffect, useId, useRef } from 'react'
+import { Dialog } from 'kithtown/ui/react/dialog'
+import { type ReactNode, useEffect, useRef } from 'react'
 
-/** A window's first line. The dice tray has one too: it is no dialog, and stops nothing. */
+/** The dice tray's first line, as a window's is: the tray is no dialog, and stops nothing. */
 export function WindowHead({
-  id,
   title,
   about,
   back,
   close,
   closes = 'Close'
 }: {
-  id?: string
   title: string
   /** Under the name: what it is for. */
   about?: string | undefined
@@ -28,7 +27,7 @@ export function WindowHead({
             ‹ {back.label}
           </button>
         )}
-        <h2 id={id}>{title}</h2>
+        <h2>{title}</h2>
         {about && <p className="says">{about}</p>}
       </div>
       <button
@@ -44,7 +43,13 @@ export function WindowHead({
   )
 }
 
-/** A dialog over the sheet: the page behind it waits. */
+/** A press beside the window (its `<dialog>` itself, not what it holds) stops here, short of the
+    kit's own close: what was picked in it would go. */
+const staysOpen = (event: Event) => {
+  if (event.composedPath()[0] instanceof HTMLDialogElement) event.stopPropagation()
+}
+
+/** A dialog over the sheet, the kit's: the page behind it waits. */
 export function Window({
   title,
   back,
@@ -61,14 +66,28 @@ export function Window({
   foot?: ReactNode
   children: ReactNode
 }) {
-  const dialog = useRef<HTMLDialogElement>(null)
-  const id = useId()
-  useEffect(() => dialog.current?.showModal(), [])
+  const host = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const at = host.current
+    at?.addEventListener('click', staysOpen, true)
+    return () => at?.removeEventListener('click', staysOpen, true)
+  }, [])
   return (
-    <dialog className={`win ${className}`.trim()} ref={dialog} onClose={close} aria-labelledby={id}>
-      <WindowHead id={id} title={title} back={back} close={close} />
+    <Dialog
+      ref={host}
+      open
+      className={`win ${className}`.trim()}
+      heading={title}
+      back={back?.label}
+      onStBack={back?.press}
+      onStClose={close}
+    >
       <div className="win-body">{children}</div>
-      {foot && <footer className="win-foot">{foot}</footer>}
-    </dialog>
+      {foot && (
+        <div slot="actions" className="win-foot">
+          {foot}
+        </div>
+      )}
+    </Dialog>
   )
 }

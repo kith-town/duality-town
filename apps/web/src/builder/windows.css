@@ -6,43 +6,58 @@
 
 .win {
   --pad: 1.25rem;
-  padding: 0;
+  color: var(--ink);
+  font-size: var(--fs-small);
+  line-height: 1.5;
+}
+.win::part(dialog),
+.dice {
   overflow: hidden;
   border: 0;
   border-radius: 14px;
   background: var(--light);
   box-shadow: 0 18px 48px -12px rgb(20 10 40 / 0.6);
-  color: var(--ink);
-  font-size: var(--fs-small);
-  line-height: 1.5;
 }
 /* Held from its top, so a line added inside never slides the buttons above it. */
-dialog.win {
+.win::part(dialog) {
   --top: max(0.75rem, 8dvh);
   width: min(31rem, calc(100vw - 1.5rem));
   max-height: calc(100dvh - var(--top) - 0.75rem);
   margin: var(--top) auto auto;
+  color: inherit;
+  font: inherit;
 }
-dialog.win.beast-pick {
+/* Too short a window for its name and its foot beside what it holds: it all scrolls (as the kit's). */
+@media (max-height: 22rem) {
+  .win::part(dialog) {
+    overflow: auto;
+  }
+}
+.win.beast-pick::part(dialog) {
   width: min(38rem, calc(100vw - 1.5rem));
 }
-dialog.win::backdrop {
+.win::part(dialog)::backdrop {
   background: rgb(20 10 40 / 0.6);
 }
-dialog.win[open],
+.win::part(body) {
+  padding: 1rem var(--pad) var(--pad);
+  overscroll-behavior: contain;
+}
+.win-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
 .dice {
   display: flex;
   flex-direction: column;
 }
-.win > * {
+.dice > * {
   flex: none;
 }
 /* What it holds scrolls; its name, and the way out, never do. */
-.win > .win-body {
-  display: flex;
+.dice > .win-body {
   flex: 0 1 auto;
-  flex-direction: column;
-  gap: 0.9rem;
   min-height: 0;
   padding: 0.2rem var(--pad) var(--pad);
   overflow-y: auto;
@@ -58,13 +73,6 @@ dialog.win[open],
   gap: 0.75rem;
   min-height: 56px;
   padding: 0.35rem 0.5rem 0.35rem var(--pad);
-}
-/* One head for every window that stops the page, this one and the kit's (styles/global.css). */
-dialog > .win-head {
-  border-bottom: 1px solid var(--line);
-}
-dialog.win > .win-body {
-  padding-top: 1rem;
 }
 .win-head > div {
   min-width: 0;
@@ -111,8 +119,10 @@ dialog.win > .win-body {
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.5rem;
+}
+.win::part(actions) {
   padding: 0.75rem var(--pad);
-  border-top: 1px solid var(--line);
+  border-block-start: 1px solid var(--line);
 }
 .win-acts {
   display: flex;

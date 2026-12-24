@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page, test } from '@playwright/test'
-import { marks, openSheet, toTab } from './_sheet'
+import { marks, openSheet, sheetWindow, toTab } from './_sheet'
 
 /** What a player does mid-scene: death moves, Experiences, potions, a card's dice, vault swaps. */
 
@@ -66,7 +66,7 @@ async function dying(page: Page) {
     .locator('.last-hp')
     .getByRole('button', { name: /death move$/ })
     .click()
-  return page.getByRole('dialog', { name: 'Death move' })
+  return sheetWindow(page, 'Death move')
 }
 
 test('the last mark of a line says what happens next, and not before', async ({ page }) => {
@@ -125,7 +125,7 @@ test('Undo after a scar from Avoid Death offers the moves again', async ({ page 
   await avoid(await dying(page))
   await expect(page.locator('.death-came')).toContainText('a scar')
   await expect(page.getByRole('button', { name: 'Choose again' })).toHaveCount(0)
-  await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click()
+  await sheetWindow(page, 'Death move').getByRole('button', { name: 'Done' }).click()
   await expect(marks(page, 'Hope')).toHaveAccessibleName('Hope: 5 of 5')
   await page
     .locator('.fabs, .undo-toast')
@@ -218,4 +218,33 @@ test('levelling up with a full loadout says where the new card goes', async ({ p
   await page.getByRole('button', { name: 'Confirm level 4' }).click()
   await expect(page.locator('[data-deck="vault"] .blk', { hasText: 'Bolt Beacon' })).toBeVisible()
   await expect(page.locator('[data-deck="loadout"] .blk', { hasText: 'Reassurance' })).toBeVisible()
+})
+
+test('Rest keeps what was picked through a press beside it, and fits a short screen', async ({
+  page
+}) => {
+  await openSheet(page, wizard)
+  await page.getByRole('button', { name: 'Rest', exact: true }).click()
+  const rest = sheetWindow(page, 'Rest')
+  await rest.getByRole('button', { name: /^Add/ }).first().click()
+  await expect(rest).toContainText('1 of 2 chosen')
+  await page.mouse.click(4, 4)
+  await expect(rest).toContainText('1 of 2 chosen')
+  await page.setViewportSize({ width: 700, height: 320 })
+  const take = rest.getByRole('button', { name: 'Take the short rest' })
+  await take.scrollIntoViewIfNeeded()
+  await expect(take).toBeInViewport({ ratio: 1 })
+  // The × calls the window off.
+  await rest.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(rest).toHaveCount(0)
+})
+
+test('the × of a window calls off a roll in the air', async ({ page }) => {
+  await openSheet(page, { ...wizard, play: { ...wizard.play, hp: 99 } })
+  const moves = await dying(page)
+  await avoid(moves)
+  await moves.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(moves).toHaveCount(0)
+  await expect(page.locator('.death-came')).toHaveCount(0)
+  await expect(page.locator('.last-hp').getByRole('button', { name: /death move$/ })).toBeVisible()
 })

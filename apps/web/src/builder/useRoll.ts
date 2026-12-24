@@ -8,13 +8,13 @@ let inTheAir = 0
 
 // Until they land the page takes no other press: whatever it would change, the roll was made
 // before it. Two are never held up: the stop sign, its question too, and what calls the roll off
-// (`data-calls-off`: a window's Close, a question's Cancel).
+// (`data-calls-off`, a question's Cancel; `part="close"`, the × the kit draws on a window).
 if (typeof window !== 'undefined')
   window.addEventListener(
     'click',
     event => {
       if (inTheAir === 0) return
-      const free = 'st-stop-sign, [data-calls-off]'
+      const free = 'st-stop-sign, [data-calls-off], [part="close"]'
       if (event.composedPath().some(at => at instanceof Element && at.matches(free))) return
       event.preventDefault()
       event.stopImmediatePropagation()
