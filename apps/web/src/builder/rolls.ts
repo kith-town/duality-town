@@ -7,7 +7,7 @@
  * reaction roll does neither (p.49). Critical damage adds the most the damage
  * dice could show (p.50). Every die comes from RANDSUM.
  */
-import { roll as rollDualityDice } from '@randsum/games/daggerheart'
+import { announce, roll as rollDualityDice } from '@randsum/games/daggerheart'
 import { roll } from '@randsum/roller'
 import { diceMaximum } from '@randsum/roller/results'
 
@@ -24,12 +24,16 @@ export type Duality = {
   outcome: Outcome
 }
 
-/** RANDSUM takes a modifier from -30 to 30; a handful of Slayer Dice can pass that, so the rest is added here. */
-const MODIFIER_RANGE = 30
-
 /** RANDSUM's name for each outcome, in this sheet's words. */
 const OUTCOME: Record<'critical_hope' | 'hope' | 'fear', Outcome> = {
   critical_hope: 'critical',
+  hope: 'hope',
+  fear: 'fear'
+}
+
+/** Each outcome by RANDSUM's name for it, to have RANDSUM announce a roll made earlier. */
+const RESULT: Record<Outcome, 'critical_hope' | 'hope' | 'fear'> = {
+  critical: 'critical_hope',
   hope: 'hope',
   fear: 'fear'
 }
@@ -39,9 +43,8 @@ const OUTCOME: Record<'critical_hope' | 'hope' | 'fear', Outcome> = {
  * Feed token rolls a d20 as the Fear Die (SRD p.45): RANDSUM's `amplifyFear`.
  */
 export function rollDuality(modifier: number, advantage: Advantage, fed = false): Duality {
-  const within = Math.max(-MODIFIER_RANGE, Math.min(MODIFIER_RANGE, modifier))
   const r = rollDualityDice({
-    modifier: within,
+    modifier,
     amplifyFear: fed,
     ...(advantage ? { rollingWith: advantage === 'advantage' ? 'Advantage' : 'Disadvantage' } : {})
   })
@@ -51,21 +54,21 @@ export function rollDuality(modifier: number, advantage: Advantage, fed = false)
     fear: fear.roll,
     die: extraDie ? extraDie.advantageRoll - extraDie.disadvantageRoll : 0,
     modifier,
-    total: r.total + modifier - within,
+    total: r.total,
     outcome: OUTCOME[r.result]
   }
 }
 
 /** As the SRD has a player say it (p.48): "13 with Fear", "Critical Success!". */
 export function headline(r: Pick<Duality, 'total' | 'outcome'>): string {
-  if (r.outcome === 'critical') return 'Critical Success!'
-  return `${r.total} with ${r.outcome === 'hope' ? 'Hope' : 'Fear'}`
+  return announce({ total: r.total, result: RESULT[r.outcome] }).headline
 }
 
 /** What the roll gives the character: Hope gained and Stress cleared. */
 export function gains(outcome: Outcome, reaction: boolean): { hope: number; stress: number } {
-  if (reaction || outcome === 'fear') return { hope: 0, stress: 0 }
-  return { hope: 1, stress: outcome === 'critical' ? 1 : 0 }
+  // RANDSUM counts a cleared Stress as a change of -1; the sheet counts Stress cleared.
+  const { effects } = announce({ total: 0, result: RESULT[outcome] }, { reaction })
+  return { hope: effects.hope ?? 0, stress: 0 - (effects.stress ?? 0) }
 }
 
 export type DamageDice = { dice: { count: number; sides: number }[]; flat: number }
