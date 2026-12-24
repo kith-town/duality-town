@@ -80,7 +80,7 @@ export function Party({
     <>
       <Part name="Party" of={pcs.length > 0 && counted(pcs.length, 'PC')}>
         {pcs.length > 0 ? (
-          <div className="blocks masonry">
+          <div className="blocks">
             {pcs.map(p => {
               const player = p.member.seat ? players.get(p.member.seat) : undefined
               const x = (
@@ -155,7 +155,7 @@ export function Party({
           </>
         )}
         {waiting.length > 0 && (
-          <div className="blocks masonry">
+          <div className="blocks">
             {waiting.map(p => (
               <article key={p.person} className="blk">
                 <header className="blk-head">

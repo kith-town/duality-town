@@ -55,7 +55,7 @@
   text-wrap: balance;
 }
 :is(.halves, .win) h2 {
-  font-size: 1.3rem;
+  font-size: var(--fs-section);
 }
 :is(.halves, .win) :is(ul, ol) {
   list-style: none;
@@ -74,45 +74,80 @@
 .beast-tag {
   display: block;
   color: var(--ink-soft);
-  font-size: 0.76rem;
+  font-size: var(--fs-note);
   font-style: normal;
   font-weight: 700;
 }
-/* A quieter button than gold's, and the boxes to write in. */
-:is(.halves, .win) .mini,
-:is(.halves, .win) .facet {
-  min-height: 0;
-  padding: 0.25rem 0.7rem;
-  border: 0;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--ink) 9%, transparent);
-  color: var(--ink);
-  font: 700 0.84rem / 1.4 var(--font-body);
-  letter-spacing: normal;
-  text-align: left;
-  text-transform: none;
-}
+/* The boxes to write in: a tint, and an edge that says where they are. */
 :is(.halves, .win)
-  :is(.mini, .facet):hover:not(:disabled, [aria-disabled='true'], [aria-pressed='true']) {
-  background: color-mix(in srgb, var(--ink) 16%, transparent);
-}
-:is(.halves, .win) :is(.mini, .facet)[aria-pressed='true'] {
-  background: var(--gold);
-  color: var(--on-gold);
-}
-:is(.halves, .win) :is(.mini, .facet):is(:disabled, [aria-disabled='true']) {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
-:is(.halves, .win) :is(select, textarea, input:not([type='file'])) {
+  :is(select, textarea, input:not([type='file'], [type='checkbox'], [type='radio'])) {
   min-width: 0;
   max-width: 100%;
-  padding: 0.35rem 0.6rem;
-  border: 0;
+  min-height: 32px;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--field);
   border-radius: 8px;
   background: color-mix(in srgb, var(--ink) 6%, transparent);
   color: var(--ink);
-  font: 500 0.9rem / 1.45 var(--font-body);
+  font: 500 var(--fs-small) / 1.45 var(--font-body);
+}
+/* The list a menu opens is the browser's; the box it stands in is ours, with a drawn arrow. */
+@media (forced-colors: none) {
+  :is(.halves, .win) select:not([multiple]) {
+    appearance: none;
+    padding-right: 2.25rem;
+    background:
+      linear-gradient(45deg, transparent 50%, currentColor 50%) no-repeat right 18px center / 6px
+      6px,
+      linear-gradient(-45deg, transparent 50%, currentColor 50%) no-repeat right 12px center / 6px
+      6px,
+      color-mix(in srgb, var(--ink) 6%, transparent);
+  }
+}
+/* A line that grows as it is written, so it needs no handle. */
+:is(.halves, .win) textarea[rows='1'] {
+  resize: none;
+  field-sizing: content;
+}
+/* A box to tick, drawn on the real one. */
+:is(.halves, .win) input[type='checkbox'] {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-content: center;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 2px solid var(--field);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--on-pick);
+  cursor: pointer;
+}
+:is(.halves, .win) input[type='checkbox']:checked {
+  border-color: var(--pick);
+  background: var(--pick);
+}
+:is(.halves, .win) input[type='checkbox']:checked::before {
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  clip-path: polygon(14% 47%, 4% 60%, 40% 92%, 98% 18%, 86% 8%, 38% 68%);
+  content: '';
+}
+@media (forced-colors: active) {
+  :is(.halves, .win) input[type='checkbox']:checked::before {
+    background: CanvasText;
+  }
+}
+@media (pointer: coarse) {
+  /* Under 16px a phone zooms the page when a box is pressed. */
+  :is(.halves, .win)
+    :is(select, textarea, input:not([type='file'], [type='checkbox'], [type='radio'])) {
+    min-height: 44px;
+    font-size: var(--fs-text);
+  }
 }
 :is(.halves, .win) ::placeholder {
   color: var(--ink-muted);
@@ -137,27 +172,29 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.2rem 0.4rem;
-  font-size: 0.86rem;
+  font-size: var(--fs-small);
   font-weight: 600;
 }
-.fields :is(input, select, textarea) {
+.fields :is(input:not([type='checkbox']), select, textarea) {
   flex: 1 0 100%;
+  min-height: 40px;
 }
 .fields .wide {
   grid-column: 1 / -1;
 }
 .fields small {
   color: var(--ink-muted);
-  font-size: 0.8rem;
+  font-size: var(--fs-small);
   font-weight: 500;
 }
 
 /* Things to take one of, or to give back, a row each: what it is, then the button. */
 .offers {
   display: grid;
-  gap: 0.2rem;
+  gap: 4px;
   width: 100%;
 }
+/* Every one alike, so none looks chosen but the one that is. */
 .offers > li {
   display: flex;
   flex-wrap: wrap;
@@ -165,8 +202,6 @@
   gap: 0.4rem 1rem;
   padding: 0.5rem 0.9rem;
   border-radius: 8px;
-}
-.offers > li:nth-child(odd) {
   background: var(--row);
 }
 .offers > li.on {
@@ -184,7 +219,7 @@
 .offers small {
   display: block;
   color: var(--ink-muted);
-  font-size: 0.82rem;
+  font-size: var(--fs-small);
 }
 
 /* What explains itself: a dotted line under a word, and a note on hover, press or focus. */
@@ -239,7 +274,7 @@
   background: #241a33;
   box-shadow: 0 8px 28px rgb(20 10 40 / 0.35);
   color: #f4eefc;
-  font: 500 0.84rem / 1.45 var(--font-body);
+  font: 500 var(--fs-small) / 1.45 var(--font-body);
   text-align: left;
   text-transform: none;
   --link: #8fdde1;
@@ -255,7 +290,7 @@
 .tell-title {
   display: block;
   margin-bottom: 0.2rem;
-  font: 800 0.98rem / 1.15 var(--font-heading);
+  font: 800 var(--fs-text) / 1.15 var(--font-heading);
 }
 .tell-text > * + * {
   margin-top: 0.4rem;
@@ -309,13 +344,13 @@
   grid-column: 1 / -1;
 }
 .who h1 {
-  font-size: 1.85rem;
+  font-size: var(--fs-page);
   overflow-wrap: break-word;
 }
 .who-is p,
 .sheet-seat {
   color: var(--ink-muted);
-  font-size: 0.92rem;
+  font-size: var(--fs-small);
   line-height: 1.4;
 }
 .who-is .who-class {
@@ -325,7 +360,7 @@
 }
 .who-camp {
   color: var(--link);
-  font-size: 0.92rem;
+  font-size: var(--fs-small);
   font-weight: 600;
   text-decoration: none;
 }
@@ -359,7 +394,7 @@
   border-radius: 10px;
   background: none;
   color: var(--ink);
-  font: 700 0.86rem / 1.4 var(--font-body);
+  font: 700 var(--fs-small) / 1.4 var(--font-body);
   text-align: center;
   cursor: pointer;
 }
@@ -375,7 +410,7 @@
 .art-note {
   max-width: 14rem;
   color: color-mix(in srgb, var(--domain-blade) var(--tone), var(--tone-to));
-  font-size: 0.82rem;
+  font-size: var(--fs-small);
 }
 
 .guard {
@@ -385,7 +420,7 @@
   gap: 0.5rem 1.3rem;
 }
 .evasion .num {
-  font-size: 2.9rem;
+  font-size: var(--fs-big);
 }
 .vital {
   display: grid;
@@ -403,7 +438,7 @@
 }
 .halves .vital-name h2,
 .halves .hope-line h3 {
-  font: 600 0.92rem / 1.3 var(--font-body);
+  font: 600 var(--fs-small) / 1.3 var(--font-body);
 }
 /* Marks: rows of one length, however many there are. */
 .vital-marks {
@@ -471,12 +506,12 @@ button.th-band {
   cursor: pointer;
 }
 button.th-band:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--gold) 30%, var(--dark));
+  background: color-mix(in srgb, #fff 34%, var(--dark));
 }
 .th-band[aria-pressed='true'],
 .th-band[aria-pressed='true']:hover:not(:disabled) {
-  background: var(--gold);
-  color: var(--on-gold);
+  background: var(--pick);
+  color: var(--on-pick);
 }
 .th-band:disabled {
   cursor: not-allowed;
@@ -489,28 +524,31 @@ button.th-band:hover:not(:disabled) {
 .ticks {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3rem 0.95rem;
+  gap: 0.3rem 0.75rem;
 }
 .tick {
   appearance: none;
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.35rem;
   padding: 0.1rem 0;
   border: 0;
   background: none;
   color: inherit;
-  font: 600 0.86rem / 1.4 var(--font-body);
+  font: 600 var(--fs-small) / 1.4 var(--font-body);
   cursor: pointer;
 }
 .tick::before {
-  width: 0.95em;
-  height: 0.95em;
-  border-radius: 3px;
-  box-shadow: inset 0 0 0 1.7px currentColor;
+  /* Three stand in a line of the dark half. */
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 2px var(--field);
   content: '';
 }
 .tick[aria-pressed='true']::before {
+  box-shadow: none;
   background: currentColor;
 }
 .tick:disabled {
@@ -590,7 +628,7 @@ button.th-band:hover:not(:disabled) {
   gap: 0.5rem;
 }
 .trait-row .num {
-  font-size: 2.2rem;
+  font-size: var(--fs-figure);
 }
 .exps {
   display: grid;
@@ -598,7 +636,7 @@ button.th-band:hover:not(:disabled) {
   gap: 0.2rem 1.6rem;
 }
 .halves .exps h2 {
-  font: 600 0.92rem / 1.6 var(--font-body);
+  font: 600 var(--fs-small) / 1.6 var(--font-body);
 }
 .exps ul {
   display: grid;
@@ -612,7 +650,7 @@ button.th-band:hover:not(:disabled) {
 }
 .exps .num {
   min-width: 1.6em;
-  font-size: 1.1rem;
+  font-size: var(--fs-block);
   text-align: right;
 }
 
@@ -654,7 +692,7 @@ button.th-band:hover:not(:disabled) {
   display: contents;
 }
 .counted {
-  font-size: 0.9rem;
+  font-size: var(--fs-small);
 }
 
 /* The Martial Artist's stances: those known, then those to learn. */
@@ -706,7 +744,7 @@ button.th-band:hover:not(:disabled) {
 .wear-what small,
 .halves .inv-note {
   color: var(--ink-muted);
-  font-size: 0.8rem;
+  font-size: var(--fs-small);
   line-height: 1.35;
 }
 .wear-ask {
@@ -746,13 +784,13 @@ button.th-band:hover:not(:disabled) {
   justify-items: center;
   min-width: 2.6rem;
   color: var(--ink-muted);
-  font-size: 0.76rem;
+  font-size: var(--fs-note);
   line-height: 1.2;
   text-align: center;
 }
 .stepper-val b {
   color: var(--ink);
-  font: 800 1.15rem / 1.1 var(--font-heading);
+  font: 800 var(--fs-block) / 1.1 var(--font-heading);
 }
 .inv-count > .says {
   margin-right: 0.35rem;
@@ -765,7 +803,7 @@ button.th-band:hover:not(:disabled) {
   border-radius: 8px;
   background: color-mix(in srgb, var(--ink) 9%, transparent);
   color: var(--ink);
-  font: 700 1rem / 1 var(--font-body);
+  font: 700 var(--fs-text) / 1 var(--font-body);
   cursor: pointer;
 }
 .halves :is(.inv-count, .stepper) button:is(:disabled, [aria-disabled='true']) {
@@ -820,14 +858,14 @@ button.th-band:hover:not(:disabled) {
 .answers i {
   display: block;
   color: var(--ink-muted);
-  font-size: 0.84rem;
+  font-size: var(--fs-small);
   font-style: normal;
   line-height: 1.4;
 }
 .halves .question {
   margin: 0;
   color: var(--ink-muted);
-  font-size: 0.84rem;
+  font-size: var(--fs-small);
   font-weight: 500;
 }
 .halves textarea {
@@ -858,19 +896,19 @@ button.th-band:hover:not(:disabled) {
 }
 .proj-num {
   grid-area: 1 / 2;
-  font: 800 1.3rem / 1.1 var(--font-heading);
+  font: 800 var(--fs-section) / 1.1 var(--font-heading);
 }
 .proj.done {
   color: var(--ink-muted);
 }
 .proj-name small {
   color: var(--ink-muted);
-  font-size: 0.8rem;
+  font-size: var(--fs-small);
 }
 .log-list li {
   display: grid;
   gap: 0.05rem;
-  font-size: 0.9rem;
+  font-size: var(--fs-small);
 }
 .log-undo {
   justify-self: start;
@@ -903,7 +941,7 @@ button.th-band:hover:not(:disabled) {
 .ally-exps {
   display: grid;
   gap: 0.35rem;
-  font-size: 0.86rem;
+  font-size: var(--fs-small);
 }
 .ally-exps li > a {
   margin-right: 0.6rem;
@@ -925,7 +963,7 @@ button.th-band:hover:not(:disabled) {
   padding: 0.45rem var(--edge);
   background: color-mix(in srgb, #fff 9%, var(--dark));
   color: var(--ink);
-  font-size: 0.88rem;
+  font-size: var(--fs-small);
 }
 .sheet-lead .suggest,
 .sheet-lead .suggestions {
@@ -963,8 +1001,28 @@ button.th-band:hover:not(:disabled) {
   border-radius: 12px;
   background: color-mix(in srgb, var(--gold) 24%, var(--light));
   color: var(--ink);
-  font-size: 0.9rem;
+  font-size: var(--fs-small);
   font-weight: 500;
+}
+/* Something to know: a plain block with a mark, so it is not taken for a chosen row. */
+.halves .notice {
+  position: relative;
+  padding-left: 2.9rem;
+  background: var(--block);
+}
+.halves .notice::before {
+  position: absolute;
+  top: 0.8rem;
+  left: 1.1rem;
+  display: grid;
+  place-content: center;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--light);
+  content: 'i' / '';
+  font: 700 var(--fs-note) / 1 var(--font-body);
 }
 .halves .notice a {
   color: var(--link);
@@ -1000,7 +1058,7 @@ button.th-band:hover:not(:disabled) {
   grid-template-columns: 5.6rem 1fr;
 }
 .suggest-form .mark-rows dt {
-  font-size: 0.86rem;
+  font-size: var(--fs-small);
 }
 .suggest-form textarea {
   width: 100%;
@@ -1014,7 +1072,7 @@ button.th-band:hover:not(:disabled) {
   padding: 0.45rem max(var(--st-gutter), (100% - var(--st-frame)) / 2);
   background: var(--gold);
   color: var(--on-gold);
-  font-size: 0.82rem;
+  font-size: var(--fs-small);
   font-weight: 600;
 }
 
@@ -1038,14 +1096,14 @@ button.th-band:hover:not(:disabled) {
   border-radius: 12px;
   background: color-mix(in srgb, #fff 13%, var(--dark));
   color: var(--ink);
-  font-size: 0.88rem;
+  font-size: var(--fs-small);
 }
 .damage-ask {
   box-shadow: 0 16px 36px rgb(0 0 0 / 0.45);
 }
 .damage-ask > b {
   flex-basis: 100%;
-  font: 800 1.1rem / 1.2 var(--font-heading);
+  font: 800 var(--fs-block) / 1.2 var(--font-heading);
 }
 .dice-opts,
 .ask-also {
@@ -1056,11 +1114,11 @@ button.th-band:hover:not(:disabled) {
 }
 .dice-opts legend {
   padding: 0.2rem 0 0.3rem;
-  font: 600 0.86rem / 1.3 var(--font-body);
+  font: 600 var(--fs-small) / 1.3 var(--font-body);
 }
 .dice-opts legend small {
   color: var(--ink-muted);
-  font-size: 0.82rem;
+  font-size: var(--fs-small);
   font-weight: 500;
 }
 .dice-opts .facet small {
@@ -1072,6 +1130,9 @@ button.th-band:hover:not(:disabled) {
 }
 .ask-also ul {
   margin-top: 0.3rem;
+}
+.half-dark .last-mark::before {
+  content: none;
 }
 .half-dark .last-hp {
   background: color-mix(in oklab, var(--domain-blade) 42%, var(--dark));
@@ -1093,7 +1154,7 @@ button.th-band:hover:not(:disabled) {
 .death-moves.is-list > span {
   margin-bottom: 0.4rem;
   color: var(--ink-soft);
-  font-size: 0.84rem;
+  font-size: var(--fs-small);
 }
 .death-moves input {
   width: 3.4rem;
@@ -1130,7 +1191,7 @@ button.th-band:hover:not(:disabled) {
     background: var(--dark);
     box-shadow: 0 6px 20px rgb(20 10 40 / 0.35);
     color: var(--ink);
-    font-size: 0.8rem;
+    font-size: var(--fs-small);
   }
   .quickbar .ro-lock {
     display: grid;
@@ -1147,7 +1208,7 @@ button.th-band:hover:not(:disabled) {
   .qb-fixed b,
   .quickbar .stepper-val b {
     color: var(--ink);
-    font: 800 1.05rem / 1.1 var(--font-heading);
+    font: 800 var(--fs-block) / 1.1 var(--font-heading);
   }
   .halves .quickbar .stepper.is-hope b {
     color: var(--gold);

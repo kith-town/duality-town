@@ -39,7 +39,7 @@
   padding: 0 1.2rem;
   border-radius: 14px;
   box-shadow: 0 4px 14px rgb(0 0 0 / 0.28);
-  font-size: 1.05rem;
+  font-size: var(--fs-block);
 }
 /* It floats over the sheet in the sheet's own colour, so a hairline says where it ends. */
 .fabs .fab-undo {
@@ -69,7 +69,7 @@
   background: var(--shade);
   box-shadow: 0 12px 32px -8px rgb(20 10 40 / 0.6);
   color: var(--on-band);
-  font-size: 0.88rem;
+  font-size: var(--fs-small);
 }
 :root[data-theme='dark'] :is(.undo-toast, .start-said, .suggest-note a) {
   box-shadow:
@@ -126,21 +126,20 @@
 /* A message stands outside the halves, whose buttons these are not. */
 :is(.undo-toast, .stop-said) .mini {
   flex: none;
-  padding: 0.3rem 0.9rem;
-  border: 0;
-  border-radius: 8px;
-  font-size: 0.84rem;
 }
-.undo-toast .mini {
+:root .undo-toast .mini {
   background: var(--gold);
   color: var(--on-gold);
+}
+:is(.undo-toast, .stop-said) .mini:hover {
+  filter: brightness(0.94);
 }
 .undo-toast-x {
   flex: none;
   border: 0;
   background: none;
   color: var(--plum-tint);
-  font-size: 1.2rem;
+  font-size: var(--fs-block);
   line-height: 1;
   cursor: pointer;
 }
@@ -208,6 +207,8 @@
     right: 0.5rem;
     left: 0.5rem;
     max-width: none;
+    /* Its button is tall enough for a finger, and it still fits under the dice tray. */
+    padding-block: 0.25rem;
   }
   .afloat:has(.fabs) > .undo-toast {
     right: calc(var(--fab-roll, 7.5rem) + 1.5rem);
@@ -256,7 +257,7 @@
   position: sticky;
   z-index: 20;
   top: 0;
-  font-size: 0.9rem;
+  font-size: var(--fs-small);
 }
 .stop-notice::part(notice),
 .stop-said {
@@ -273,7 +274,7 @@
 .stop-notice p {
   margin: 0;
 }
-.stop-said .mini {
+:root .stop-said .mini {
   background: var(--st-brand);
   color: var(--st-on-brand);
 }

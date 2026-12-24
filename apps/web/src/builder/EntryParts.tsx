@@ -42,7 +42,7 @@ export function FeatureBlocks({
   foot?: (i: number) => ReactNode
 }) {
   return (
-    <div className="blocks masonry">
+    <div className="blocks">
       {abilities(list).map((a, i) => (
         <Block
           key={a.name}

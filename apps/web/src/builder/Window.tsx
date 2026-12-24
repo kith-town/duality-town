@@ -50,12 +50,15 @@ export function Window({
   back,
   close,
   className = '',
+  foot,
   children
 }: {
   title: string
   back?: { label: string; press: () => void } | undefined
   close: () => void
   className?: string
+  /** What the window is for, at the right of its foot: the main action last. */
+  foot?: ReactNode
   children: ReactNode
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -65,6 +68,7 @@ export function Window({
     <dialog className={`win ${className}`.trim()} ref={dialog} onClose={close} aria-labelledby={id}>
       <WindowHead id={id} title={title} back={back} close={close} />
       <div className="win-body">{children}</div>
+      {foot && <footer className="win-foot">{foot}</footer>}
     </dialog>
   )
 }

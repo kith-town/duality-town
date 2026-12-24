@@ -41,7 +41,7 @@ export function PartyPane({ party }: { party: Party | null }) {
       {gifts.length > 0 && (
         <>
           <h2>From the party</h2>
-          <div className="blocks masonry">
+          <div className="blocks">
             {gifts.map(g => {
               const [domain] = derive(g.ally.c).cls?.domains ?? []
               return (

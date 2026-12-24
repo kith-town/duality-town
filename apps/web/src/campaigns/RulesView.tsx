@@ -124,7 +124,7 @@ export function PlayerRules({ rules }: { rules: Rules }) {
       {sets.length + rules.homebrew.length === 0 ? (
         <p className="says">Your GM hasn’t added any optional rules.</p>
       ) : (
-        <div className="blocks masonry">
+        <div className="blocks">
           {sets.map(s => (
             <Block key={s.id} name={s.name} note={s.pitch} {...source(s)}>
               <Said rules={on(rules, s)} />
@@ -186,7 +186,7 @@ export default function RulesView({ c }: { c: Campaign }) {
     >
       <div className="pane-body">
         <Part name="From the SRD">
-          <div className="blocks masonry">
+          <div className="blocks">
             {RULESETS.map(s => (
               <RulesetBlock key={s.id} c={c} s={s} />
             ))}

@@ -11,7 +11,7 @@
   background: var(--block);
 }
 :is(.st-how-to-group, .st-how-to-lists) h2 {
-  font: 800 1.16rem / 1.2 var(--font-heading);
+  font: 800 var(--fs-block) / 1.2 var(--font-heading);
 }
 .st-how-to-group li {
   padding-block: 0.45rem 0;
@@ -27,7 +27,7 @@
   text-decoration: underline;
 }
 .st-how-to-group li p {
-  font-size: 0.86rem;
+  font-size: var(--fs-small);
 }
 
 .st-how-to-topic {
@@ -37,11 +37,11 @@
   max-inline-size: var(--measure);
 }
 .st-how-to-lede {
-  font-size: 1.06rem;
+  font-size: var(--fs-block);
 }
 .st-how-to-steps > li::before {
   color: var(--ink);
-  font: 800 1.5rem / 1 var(--font-heading);
+  font: 800 var(--fs-section) / 1 var(--font-heading);
 }
 .st-how-to-lists li {
   padding-block: 0.2rem;
@@ -53,7 +53,7 @@
   border-radius: 8px;
   background: var(--gold);
   color: var(--on-gold);
-  font-size: 0.88rem;
+  font-size: var(--fs-small);
 }
 .st-how-to-topic .st-how-to-action:hover {
   filter: brightness(0.94);

@@ -229,7 +229,7 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
               {others.length + toCome.length === 0 && (
                 <p className="says">Nobody else has joined yet.</p>
               )}
-              <div className="blocks masonry">
+              <div className="blocks">
                 {others.map(s => {
                   const ch = chars.get(s.accountId)
                   return ch ? (

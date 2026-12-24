@@ -237,7 +237,7 @@ export function FeaturesPane({ desk }: { desk: Desk }) {
           </button>
         </p>
       )}
-      <div className="blocks masonry">
+      <div className="blocks">
         {held.map(block)}
         {transformation && (
           <Block

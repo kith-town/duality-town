@@ -27,7 +27,7 @@ export function getStaticPaths() {
  *   environments);
  * - look up by parent (subclasses by class, domain cards by domain).
  * The dark half holds what narrows the list, in view all the way down it; the light half is
- * the list, as a Table or as Cards (masonry, components/RefCard.astro; domain cards as
+ * the list, as a Table or as Cards (components/RefCard.astro; domain cards as
  * DomainCard, plus Deck). Full text lives on each entry's page.
  */
 
@@ -159,7 +159,7 @@ const official =
           </tbody>
         </table>
       </div>
-      <div class="ref-grid view-cards masonry">
+      <div class="ref-grid view-cards">
         {classes.map((c) => (
           <RefCard href={ref('classes', c.slug)} name={c.name} slug={c.slug}
             stats={[{ name: 'Evasion', value: c.startingEvasion }, { name: 'HP', value: c.startingHitPoints }]}
@@ -196,7 +196,7 @@ const official =
           })}
         </table>
       </div>
-      <div class="ref-grid view-cards masonry">
+      <div class="ref-grid view-cards">
         {all('classes').flatMap((c) => subclasses.filter((s) => s.class === c.slug).map((s) => (
           <RefCard href={ref('subclasses', s.slug)} name={s.name} slug={s.slug} kicker={`${c.name} subclass`}
             stats={[{ name: 'Spellcast', value: s.spellcastTrait ? cap(s.spellcastTrait) : '—' }]}
@@ -228,7 +228,7 @@ const official =
           </tbody>
         </table>
       </div>
-      <div class="ref-grid view-cards masonry">
+      <div class="ref-grid view-cards">
         {ordered(heritage).map((h) => {
           const variant = 'variantOf' in h && h.variantOf ? bySlug('ancestries', h.variantOf) : undefined
           return (
@@ -262,7 +262,7 @@ const official =
           </tbody>
         </table>
       </div>
-      <div class="ref-grid view-cards masonry">
+      <div class="ref-grid view-cards">
         {domains.map((d) => (
           <RefCard href={ref('domains', d.slug)} name={d.name} slug={d.slug} domain={d.slug} data-name={d.name}>
             <p>{first(d.description)}</p>
@@ -276,7 +276,7 @@ const official =
   {cards && DOMAIN_SLUGS.map((d) => (
     <section class="by-domain" data-group id={d} style={`--domain:var(--domain-${d})`}>
       <h2 class="group-head"><span class="domain-icon" style={`--icon:url(/domains/${d}.png)`}></span><a href={ref('domains', d)}>{cap(d)}</a></h2>
-      <div class="card-grid view-cards masonry">
+      <div class="card-grid view-cards">
         {cards.filter((c) => c.domain === d).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name)).map((c) => (
           <div data-name={`${c.name} ${c.domain} ${c.type}`} data-f={tokens(c)} data-level={c.level} data-order={`${c.domain} ${c.name}`} data-slug={c.slug}><DomainCard card={c} /></div>
         ))}
@@ -321,7 +321,7 @@ const official =
           </tbody>
         </table>
       </div>
-      <div class="ref-grid view-cards masonry">
+      <div class="ref-grid view-cards">
         {beasts.filter((b) => b.tier === t).map((b) => (
           <RefCard href={ref('beastforms', b.slug)} name={b.name} slug={b.slug} kicker={b.examples}
             stats={figuresOf('beastforms', b)}
@@ -355,7 +355,7 @@ const official =
           </tbody>
         </table>
       </div>
-      <div class="ref-grid view-cards masonry">
+      <div class="ref-grid view-cards">
         {weapons.filter((w) => w.slot === slot && w.tier === t).map((w) => (
           <RefCard href={ref('weapons', w.slug)} name={w.name} slug={w.slug} kicker={`${w.burden}, ${cap(w.trait)}`}
             stats={[{ name: `${cap(w.damage.type)} damage`, value: w.damage.dice }, { name: 'Range', value: w.range }]}
@@ -385,7 +385,7 @@ const official =
           </tbody>
         </table>
       </div>
-      <div class="ref-grid view-cards masonry">
+      <div class="ref-grid view-cards">
         {armor.filter((a) => a.tier === t).map((a) => (
           <RefCard href={ref('armor', a.slug)} name={a.name} slug={a.slug}
             stats={[{ name: 'Thresholds', value: `${a.thresholds.major}/${a.thresholds.severe}` }, { name: 'Armor Score', value: a.baseScore }]}
@@ -410,7 +410,7 @@ const official =
           </tbody>
         </table>
       </div>
-      <div class="ref-grid view-cards masonry">
+      <div class="ref-grid view-cards">
         {loot.filter((x) => x.coreSet === core).map((x) => (
           <RefCard href={ref(collection, x.slug)} name={x.name} slug={x.slug} kicker={`${x.roll} on the d60 table`} data-name={x.name}>
             <p><Md text={x.text} inline /></p>
@@ -440,7 +440,7 @@ const official =
           </tbody>
         </table>
       </div>
-      <div class="ref-grid view-cards masonry">
+      <div class="ref-grid view-cards">
         {byName(adversaries.filter((s) => s.tier === t)).map((s) => (
           <RefCard href={ref('adversaries', s.slug)} name={s.name} slug={s.slug} kicker={`${s.type}${s.hordeHp ? ` (${s.hordeHp}/HP)` : ''}`}
             stats={[
@@ -477,7 +477,7 @@ const official =
           </tbody>
         </table>
       </div>
-      <div class="ref-grid view-cards masonry">
+      <div class="ref-grid view-cards">
         {byName(environments.filter((s) => s.tier === t)).map((s) => (
           <RefCard href={ref('environments', s.slug)} name={s.name} slug={s.slug} kicker={s.type}
             stats={figuresOf('environments', s)}
@@ -707,7 +707,7 @@ const official =
       head.className = 'group-head'
       head.textContent = `Level ${level}`
       const grid = document.createElement('div')
-      grid.className = 'card-grid masonry'
+      grid.className = 'card-grid'
       grid.append(...at.map((c) => c.cloneNode(true)))
       section.append(head, grid)
       deck.append(section)

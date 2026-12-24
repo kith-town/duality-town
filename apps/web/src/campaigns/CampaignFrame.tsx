@@ -31,6 +31,7 @@ export function CampaignFrame<T extends keyof typeof TAB_NAMES>({
 }: {
   /** The dark half. */
   side: ReactNode
+  /** The party's level and tier, on the seam. */
   seal?: ReactNode
   tabs: readonly T[]
   tab: T

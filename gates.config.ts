@@ -57,6 +57,13 @@ const CHECKS: readonly CheckSpec[] = [
     profiles: ALL
   },
   {
+    id: 'text-sizes',
+    guards: 'text is one of the eight sizes in global.css (12px is the smallest)',
+    fix: 'use the nearest --fs-* token in the file it names',
+    cmd: ['bun', 'tools/text-sizes.ts'],
+    profiles: ALL
+  },
+  {
     id: 'no-rules-text',
     guards: 'no rules text is tracked (dh-rules is private)',
     fix: 'rules text belongs in dh-rules: git rm --cached it',

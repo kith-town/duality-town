@@ -11,5 +11,5 @@ const text = label ?? file.title
 const lower = /^[A-Z][a-z]/.test(text) ? text.charAt(0).toLowerCase() + text.slice(1) : text
 ---
 <a class="official-link" href={file.url} target="_blank" rel="noopener" title={`${file.note} Opens daggerheart.com.`}>
-  Official {lower}<span aria-hidden="true"> ↗</span>
+  Official {lower}<span aria-hidden="true">&nbsp;↗</span>
 </a>

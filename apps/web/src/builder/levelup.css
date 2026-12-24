@@ -10,10 +10,10 @@
   align-self: center;
 }
 .lvl-name {
-  font: 800 1.25rem / 1.2 var(--font-heading);
+  font: 800 var(--fs-block) / 1.2 var(--font-heading);
 }
 .lvl-who > :nth-child(2) {
-  font-size: 0.92rem;
+  font-size: var(--fs-small);
   line-height: 1.4;
 }
 /* A number this level changes is gold, over what it was. */
@@ -36,7 +36,7 @@
   justify-content: stretch;
 }
 .lvl-traits .num {
-  font-size: 1.45rem;
+  font-size: var(--fs-section);
 }
 
 /* ---- The light half ------------------------------------------------------------------------- */
@@ -100,7 +100,7 @@
 .lvl-of > span {
   margin-right: 0.3rem;
   color: var(--ink-muted);
-  font-size: 0.88rem;
+  font-size: var(--fs-small);
   font-weight: 600;
 }
 .lvl .lvl-of .facet {
@@ -130,7 +130,7 @@
 }
 .diff thead th {
   color: var(--ink-muted);
-  font-size: 0.8rem;
+  font-size: var(--fs-small);
   font-weight: 600;
   white-space: nowrap;
 }

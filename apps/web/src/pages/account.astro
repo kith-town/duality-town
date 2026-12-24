@@ -30,7 +30,7 @@ const kith = kithAccountSettings('Duality.town')
       <div class="blk"><st-ghost heading lines="3" label=""></st-ghost></div>
     ))}
   </div>
-  <div class="blocks masonry" data-signed-in hidden>
+  <div class="blocks" data-signed-in hidden>
     <section class="blk">
       <h2>{kith.heading}</h2>
       <p>{kith.body}</p>
@@ -76,7 +76,6 @@ const kith = kithAccountSettings('Duality.town')
   import { AUTH_PATHS, signInFor } from '../lib/auth/paths'
   import { deleteAccount, refreshSession, sessionState, subscribeSession } from '../lib/auth/session'
   import { dropFeedbackDraft } from '../lib/feedbackDraft'
-  import { layOut } from '../lib/masonry'
   import 'kithtown/ui/ghost'
 
   const signInLink = document.querySelector<HTMLAnchorElement>('[data-sign-in]')
@@ -86,7 +85,6 @@ const kith = kithAccountSettings('Duality.town')
   const signedOut = document.querySelector<HTMLElement>('[data-signed-out]')
   const unknown = document.querySelector<HTMLElement>('[data-unknown]')
   const who = document.querySelector<HTMLElement>('[data-who]')
-  const blocks = document.querySelector<HTMLElement>('.masonry[data-signed-in]')
   const ghosts = document.querySelector<HTMLElement>('[data-ghosts]')
   const form = document.querySelector<HTMLFormElement>('[data-delete]')
   const answer = document.querySelector<HTMLElement>('[data-answer]')
@@ -108,8 +106,6 @@ const kith = kithAccountSettings('Duality.town')
       who.removeAttribute('data-waiting-page')
       ghosts?.remove()
     }
-    // Set in its columns as it shows, not a frame later.
-    if (blocks && !blocks.hidden) layOut({ el: blocks, gap: 0, width: blocks.clientWidth })
   }
   subscribeSession(render)
   render()
@@ -166,6 +162,15 @@ const kith = kithAccountSettings('Duality.town')
 </script>
 
 <style>
+  .blk {
+    font-size: var(--fs-small);
+  }
+  /* The long block beside the two others. */
+  @media (min-width: 40.01rem) {
+    .blocks > :first-child {
+      grid-row: span 2;
+    }
+  }
   form {
     display: flex;
     flex-wrap: wrap;
