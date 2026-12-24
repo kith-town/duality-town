@@ -13,16 +13,7 @@ import { mdInline, md as mdToHtml } from '../lib/md'
 import type { Stat } from './stats'
 
 export type MarkKind =
-  | 'hope'
-  | 'fear'
-  | 'hp'
-  | 'stress'
-  | 'armor'
-  | 'dot'
-  | 'coin'
-  | 'handful'
-  | 'bag'
-  | 'chest'
+  'hope' | 'fear' | 'hp' | 'stress' | 'armor' | 'dot' | 'coin' | 'handful' | 'bag' | 'chest'
 
 const SHAPES: Record<MarkKind, ReactNode> = {
   hope: <path d="M10 1.8 18.2 10 10 18.2 1.8 10Z" />,

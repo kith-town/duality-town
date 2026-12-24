@@ -72,15 +72,7 @@ export function refreshed(used: string[], at: Rest | 'session'): string[] {
 export const SHORT_RESTS_IN_A_ROW = 3
 
 export type MoveId =
-  | 'wounds'
-  | 'stress'
-  | 'armor'
-  | 'prepare'
-  | 'project'
-  | 'martial'
-  | 'tribute'
-  | 'shape'
-  | 'skin'
+  'wounds' | 'stress' | 'armor' | 'prepare' | 'project' | 'martial' | 'tribute' | 'shape' | 'skin'
 
 export const MOVES: Record<
   MoveId,

@@ -20,9 +20,7 @@ import { href, type SheetPage, useCharacters } from './store'
 const REFRESH_MS = 30_000
 
 type Got =
-  | { state: 'loading'; failed?: boolean }
-  | { state: 'gone' }
-  | { state: 'ok'; c: Character }
+  { state: 'loading'; failed?: boolean } | { state: 'gone' } | { state: 'ok'; c: Character }
 
 export default function Shared(
   props: ({ token: string } | { id: string }) & {

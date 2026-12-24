@@ -4,7 +4,9 @@ updates:
   # ships: one grouped PR, merged once its checks are green. Dependabot holds
   # every release back 3 days unless told otherwise, and the kit ships several
   # times a day, so the cooldown exempts every allowed package, like
-  # bunfig.toml's minimumReleaseAgeExcludes. Everything else is updated by hand.
+  # bunfig.toml's minimumReleaseAgeExcludes. The core tools (TypeScript, Biome,
+  # lefthook, Wrangler, cf) come in a second grouped PR once a release is 7 days
+  # old. Everything else is updated by hand.
   - package-ecosystem: "bun"
     directory: "/"
     schedule:
@@ -16,8 +18,15 @@ updates:
       - dependency-name: "kithtown"
       - dependency-name: "@kithtown/*"
       - dependency-name: "@randsum/*"
+      - dependency-name: "typescript"
+      - dependency-name: "@biomejs/biome"
+      - dependency-name: "lefthook"
+      - dependency-name: "wrangler"
+      - dependency-name: "cf"
     groups:
       jrvs-works:
         patterns: ["kithtown", "@kithtown/*", "@randsum/*"]
+      core-tools:
+        patterns: ["typescript", "@biomejs/biome", "lefthook", "wrangler", "cf"]
     commit-message:
       prefix: "chore(deps)"

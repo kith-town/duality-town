@@ -16,11 +16,11 @@
       "react-dom": "19.2.8",
       "zod": "4.6.6",
       "kithtown": "3.15.1",
-      "wrangler": "4.171.0"
+      "wrangler": "4.176.0"
     }
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
+    "@biomejs/biome": "2.6.11",
     "@cloudflare/workers-types": "5.20261201.1",
     "@playwright/test": "1.63.0",
     "@types/node": "26.2.0",
@@ -28,11 +28,11 @@
     "@types/react-dom": "19.2.4",
     "axe-core": "4.13.0",
     "bun-types": "1.4.5",
-    "cf": "1.1.0",
+    "cf": "1.2.0",
     "jrvs-works-ci": "github:alxjrvs/ci#v1",
-    "lefthook": "2.1.10",
+    "lefthook": "2.3.3",
     "kithtown": "catalog:",
-    "typescript": "7.0.2",
+    "typescript": "7.1.2",
     "wrangler": "catalog:"
   },
   "scripts": {
