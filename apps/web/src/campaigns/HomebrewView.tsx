@@ -1,5 +1,5 @@
 /**
- * Homebrew in a campaign: its list on the Table tab, and the page of one adversary or environment,
+ * Homebrew in a campaign: its list on the Prep tab, and the page of one adversary or environment,
  * with what it is on the dark half, as an entry of the reference has it, and the form that writes it
  * on the light one. Everything here stays inside the campaign (see `homebrew.ts` for why).
  */
@@ -20,7 +20,7 @@ import {
   type HomebrewKind,
   usedIn
 } from './homebrew'
-import { EntryOptions, InPlace, Told } from './parts'
+import { EntryOptions, Told } from './parts'
 import {
   AdversaryNumbers,
   AdversaryWords,
@@ -32,7 +32,7 @@ import {
 } from './StatBlocks'
 import { addHomebrew, deleteHomebrew, href, updateCampaign } from './store'
 
-/* ---- On the Table tab ---- */
+/* ---- On the Prep tab ---- */
 
 export function HomebrewList({ c, tier }: { c: Campaign; tier: number }) {
   const { adversaries, environments } = c.homebrew
@@ -126,8 +126,16 @@ export default function HomebrewView({
   const narrow = useMedia(NARROW)
   const from = back ? c.encounters.find(e => e.id === back) : undefined
   const way = from
-    ? { href: href.encounter(c.id, from.id), label: from.name || 'The encounter' }
-    : { href: href.campaignTab(c.id, 'table'), label: c.name || 'The campaign' }
+    ? {
+        // Back to its block, or to the list it was made from.
+        href: href.encounter(
+          c.id,
+          from.id,
+          from.roster.some(l => l.slug === slug) ? 'fight' : 'add'
+        ),
+        label: from.name || 'The encounter'
+      }
+    : { href: href.campaignTab(c.id, 'prep'), label: c.name || 'The campaign' }
 
   if (!entry)
     return (
@@ -178,15 +186,7 @@ export default function HomebrewView({
         <>
           <PageName
             back={way}
-            title={
-              <InPlace
-                label={adv ? 'Adversary name' : 'Environment name'}
-                value={entry.name}
-                placeholder={adv ? 'Name the adversary' : 'Name the environment'}
-                wide={18}
-                onChange={name => set({ name })}
-              />
-            }
+            title={entry.name.trim() || (adv ? 'Unnamed adversary' : 'Unnamed environment')}
           >
             <p className="kind">{adv ? adversaryKind(adv) : env && environmentKind(env)}</p>
             {used.length > 0 && <p>In {used.join(', ')}. Changes show there at once.</p>}

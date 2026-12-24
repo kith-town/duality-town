@@ -19,52 +19,6 @@ export const NOT_IN_YET = 'Hasn’t signed in here yet'
 /** "3 adversaries", "1 adversary". */
 export const counted = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
-/**
- * A name written where it stands: words like any other until it is pressed or reached. It wraps as
- * the words do, but holds one line of text, so Enter is done with it.
- */
-export function InPlace({
-  label,
-  value,
-  placeholder,
-  max,
-  wide = 26,
-  className = '',
-  onChange,
-  onDone
-}: {
-  label: string
-  value: string
-  placeholder: string
-  max?: number
-  /** About how many letters fit its line, for a browser that can't fit the box to its words. */
-  wide?: number
-  className?: string
-  onChange: (value: string) => void
-  /** They have left it. */
-  onDone?: () => void
-}) {
-  return (
-    <textarea
-      className={`in-place ${className}`.trim()}
-      rows={Math.max(1, Math.ceil(value.length / wide))}
-      value={value}
-      maxLength={max}
-      placeholder={placeholder}
-      aria-label={label}
-      onChange={e => onChange(e.target.value.replace(/\s*\n\s*/g, ' '))}
-      onBlur={onDone}
-      onKeyDown={e => {
-        // The Enter that takes a word an input method offers is not the end of the name (Safari
-        // says so only by its code).
-        if (e.key !== 'Enter' || e.nativeEvent.isComposing || e.keyCode === 229) return
-        e.preventDefault()
-        e.currentTarget.blur()
-      }}
-    />
-  )
-}
-
 /** A line to tick, with what it does under its name. */
 export function Check({
   checked,

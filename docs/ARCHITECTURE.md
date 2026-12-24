@@ -147,7 +147,7 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   and a companion's training (`LevelGains.tsx`), which can also wait for the sheet.
 - **Campaigns** (`apps/web/src/campaigns`, served at `/campaigns/`): one React island with
   views on real addresses (ADR-005): the list (`/campaigns/`), a campaign (`/campaigns/g/<id>/`),
-  an encounter (`/campaigns/g/<id>/e/<eid>/`) and running it (`.../run/`). A campaign holds the party (members can link a Builder character in the
+  an encounter (`/campaigns/g/<id>/e/<eid>/fight/`, a page to read with every stat block, and `.../add/`). A campaign holds the party (members can link a Builder character in the
   same browser, read live), Fear, countdowns, encounters, NPCs, a session log and notes, saved in
   localStorage (`duality.campaigns.v1`) and, signed in, to the account (`/api/campaigns`,
   `migrations/0003_campaigns.sql`, synced by `lib/sync.ts` the way characters are). The encounter maths
@@ -157,8 +157,11 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   `campaigns/StatBlocks.tsx`. The screen that ran a fight, and who is online, are away for now
   (Jrvs, December 2026): a campaign keeps the marks its fights had (`campaigns/fight.ts`), and the room still says who has a socket open.
   A campaign page is the same for its GM and its players (`campaigns/CampaignFrame.tsx`): on the dark
-  half its name, Fear (with the rests that give it, for the GM), the countdowns and who is in it, on every tab; on the light half one tab. Notes
-  is the GM's alone. The last tab, Kith.town, has all that is done through Kith.town
+  half its name, Fear (with the rests that give it, for the GM), the countdowns and who is in it, on every tab; on the light half one tab. Up to 60rem
+  (`builder/PhoneTop.tsx`, shared with the sheet) the dark half is a name line, the tabs and one row of
+  counters that stay in view, and the countdowns are on Overview alone. The GM's Prep tab has the rules,
+  homebrew and NPCs; a player's Rules tab is there once a rule is on. Notes is the GM's alone. An address
+  from before (`table/`, `scene/`, `run/`) still opens (`campaigns/store.ts`). The last tab, Kith.town, has all that is done through Kith.town
   (`campaigns/KithTab.tsx`, [ADR-006](adr/006-kith-managed-tables.md)), and nothing else does.
   Starting one, or importing one, needs the GM linked to Kith.town, or links them (`campaigns/StartDialog.tsx`,
   `server/kithStart.ts`, [ADR-006](adr/006-kith-managed-tables.md)); the ones already made carry on as they are.

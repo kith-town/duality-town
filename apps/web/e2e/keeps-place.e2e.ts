@@ -70,12 +70,16 @@ test('a search for adversaries is kept, and says where else there is a match', a
   await page.getByRole('button', { name: /^Show \d+ in other tiers$/ }).click()
   await expect(search).toBeFocused()
   await expect(page).toHaveURL(/\?q=dragon&tier=any$/)
-  await page.getByRole('link', { name: 'Scene' }).click()
-  await page.getByRole('link', { name: 'Adversaries' }).click()
+  await page.getByRole('link', { name: 'The fight' }).click()
+  await page
+    .getByRole('navigation', { name: 'Encounter' })
+    .getByRole('link', { name: 'Add adversaries' })
+    .click()
   await expect(search).toHaveValue('dragon')
 })
 
-test('the parts of a label stay apart when read or copied', async ({ page }) => {
+test('the parts of a label stay apart when read or copied', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'a phone has the party on its own tab')
   await openCampaign(page, { party: [{ id: 'm1', name: 'Ana', level: 2, characterId: null }] })
   await expect(page.locator('.camp-who li')).toHaveText('Ana level 2')
 })

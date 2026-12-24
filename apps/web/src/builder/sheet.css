@@ -79,7 +79,7 @@
   font-weight: 700;
 }
 /* The boxes to write in: a tint, and an edge that says where they are. */
-:is(.halves, .win)
+:is(.halves, .win, .ph)
   :is(select, textarea, input:not([type='file'], [type='checkbox'], [type='radio'])) {
   min-width: 0;
   max-width: 100%;
@@ -93,7 +93,7 @@
 }
 /* The list a menu opens is the browser's; the box it stands in is ours, with a drawn arrow. */
 @media (forced-colors: none) {
-  :is(.halves, .win) select:not([multiple]) {
+  :is(.halves, .win, .ph) select:not([multiple]) {
     appearance: none;
     padding-right: 2.25rem;
     background:
@@ -105,12 +105,12 @@
   }
 }
 /* A line that grows as it is written, so it needs no handle. */
-:is(.halves, .win) textarea[rows='1'] {
+:is(.halves, .win, .ph) textarea[rows='1'] {
   resize: none;
   field-sizing: content;
 }
 /* A box to tick, drawn on the real one. */
-:is(.halves, .win) input[type='checkbox'] {
+:is(.halves, .win, .ph) input[type='checkbox'] {
   appearance: none;
   flex: none;
   display: grid;
@@ -125,11 +125,11 @@
   color: var(--on-pick);
   cursor: pointer;
 }
-:is(.halves, .win) input[type='checkbox']:checked {
+:is(.halves, .win, .ph) input[type='checkbox']:checked {
   border-color: var(--pick);
   background: var(--pick);
 }
-:is(.halves, .win) input[type='checkbox']:checked::before {
+:is(.halves, .win, .ph) input[type='checkbox']:checked::before {
   width: 12px;
   height: 12px;
   background: currentColor;
@@ -137,27 +137,27 @@
   content: '';
 }
 @media (forced-colors: active) {
-  :is(.halves, .win) input[type='checkbox']:checked::before {
+  :is(.halves, .win, .ph) input[type='checkbox']:checked::before {
     background: CanvasText;
   }
 }
 @media (pointer: coarse) {
   /* Under 16px a phone zooms the page when a box is pressed. */
-  :is(.halves, .win)
+  :is(.halves, .win, .ph)
     :is(select, textarea, input:not([type='file'], [type='checkbox'], [type='radio'])) {
     min-height: 44px;
     font-size: var(--fs-text);
   }
 }
-:is(.halves, .win) ::placeholder {
+:is(.halves, .win, .ph) ::placeholder {
   color: var(--ink-muted);
   opacity: 1;
 }
-:is(.halves, .win) :is(select, option, optgroup) {
+:is(.halves, .win, .ph) :is(select, option, optgroup) {
   color: var(--ink);
 }
-:is(.halves, .win) option,
-:is(.halves, .win) optgroup {
+:is(.halves, .win, .ph) option,
+:is(.halves, .win, .ph) optgroup {
   background: var(--paper-raised);
 }
 /* A form in a block: each box under its own name. */
@@ -925,7 +925,7 @@ button.th-band:hover:not(:disabled) {
   font-size: var(--fs-small);
   font-weight: 500;
 }
-.halves textarea {
+:is(.halves, .ph) textarea {
   display: block;
   box-sizing: border-box;
   width: 100%;

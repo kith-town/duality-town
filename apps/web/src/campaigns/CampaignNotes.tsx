@@ -3,11 +3,12 @@
 import { localDay } from 'kithtown'
 import { keepPlace } from 'kithtown/ui/focus'
 import { Button } from 'kithtown/ui/react/button'
+import { useState } from 'react'
 import { Part } from '../builder/Part'
 import { offerUndo, putBack } from '../lib/undo'
 import { type Campaign, type Npc, type Session, uid } from './campaign'
-import { InPlace } from './parts'
 import { updateCampaign } from './store'
+import { useEdit } from './useEdit'
 
 const PRIVATE = 'only you see these'
 
@@ -25,6 +26,47 @@ export function takeOff(
   offerUndo(said, () =>
     updateCampaign(c.id, x => ({ ...x, [key]: putBack<{ id: string }>(x[key], item, at) }))
   )
+}
+
+/** At the foot of an entry: what opens its fields, and what takes it away. */
+function Foot({
+  name,
+  edit,
+  opener,
+  onDelete
+}: {
+  name: string
+  /** Not while its fields are open. */
+  edit?: (() => void) | false
+  opener?: ReturnType<typeof useEdit>['opener']
+  onDelete: () => void
+}) {
+  return (
+    <footer className="blk-foot">
+      {edit && (
+        <button ref={opener} type="button" className="lnk whole" onClick={edit}>
+          Edit<span className="sr-only"> {name}</span>
+        </button>
+      )}
+      <button
+        type="button"
+        className="lnk del at-end"
+        onClick={e => {
+          keepPlace(e.currentTarget, 'button.lnk')
+          onDelete()
+        }}
+      >
+        Delete<span className="sr-only"> {name}</span>
+      </button>
+    </footer>
+  )
+}
+
+const DAY = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' })
+/** "2026-12-17" as "17 December 2026". */
+const dayOf = (date: string) => {
+  const at = new Date(`${date}T00:00:00Z`)
+  return Number.isNaN(at.getTime()) ? '' : DAY.format(at)
 }
 
 export function Sessions({ c }: { c: Campaign }) {
@@ -59,46 +101,86 @@ export function Sessions({ c }: { c: Campaign }) {
           Starting a session logs it here with today’s date, once your players have joined.
         </p>
       )}
-      {sorted.map(s => (
-        <article key={s.id} className="blk" aria-label={`Session ${s.number}`}>
-          <header className="blk-head">
-            <b className="num">{s.number}</b>
-            <InPlace
-              label={`Session ${s.number} title`}
-              value={s.title}
-              placeholder="What happened"
-              onChange={title => edit(s.id, { title })}
-            />
-            <Button native size="sm">
-              <button
-                type="button"
-                className="x"
-                aria-label={`Delete session ${s.number}`}
-                onClick={e => {
-                  keepPlace(e.currentTarget, '.x')
-                  takeOff(c, 'sessions', s.id, `Deleted session ${s.number}`)
-                }}
-              >
-                ×
-              </button>
-            </Button>
-          </header>
-          <input
-            type="date"
-            value={s.date}
-            aria-label={`Session ${s.number} date`}
-            onChange={e => edit(s.id, { date: e.target.value })}
-          />
-          <textarea
-            value={s.notes}
-            rows={2}
-            placeholder="Recap, loot, Fear at the end"
-            aria-label={`Session ${s.number} notes`}
-            onChange={e => edit(s.id, { notes: e.target.value })}
-          />
-        </article>
+      {sorted.map((s, i) => (
+        <SessionEntry
+          key={s.id}
+          s={s}
+          latest={i === 0}
+          edit={p => edit(s.id, p)}
+          onDelete={() => takeOff(c, 'sessions', s.id, `Deleted session ${s.number}`)}
+        />
       ))}
     </Part>
+  )
+}
+
+/** A session: the latest is open to write in, an older one is words until it is pressed. */
+function SessionEntry({
+  s,
+  latest,
+  edit,
+  onDelete
+}: {
+  s: Session
+  latest: boolean
+  edit: (p: Partial<Session>) => void
+  onDelete: () => void
+}) {
+  const { editing, open, box, opener } = useEdit<HTMLElement>()
+  const what = `Session ${s.number}`
+  const day = dayOf(s.date)
+  return (
+    <article className="blk entry" aria-label={what} ref={box}>
+      {latest || editing ? (
+        <>
+          <h3>{what}</h3>
+          <div className="fields">
+            <label className="wide">
+              Title
+              <input
+                value={s.title}
+                placeholder="What happened"
+                aria-label={`${what} title`}
+                onChange={e => edit({ title: e.target.value })}
+              />
+            </label>
+            <label>
+              Date
+              <input
+                type="date"
+                value={s.date}
+                aria-label={`${what} date`}
+                onChange={e => edit({ date: e.target.value })}
+              />
+            </label>
+            <label className="wide">
+              Notes
+              <textarea
+                value={s.notes}
+                rows={2}
+                placeholder="Recap, loot, Fear at the end"
+                aria-label={`${what} notes`}
+                onChange={e => edit({ notes: e.target.value })}
+              />
+            </label>
+          </div>
+        </>
+      ) : (
+        <>
+          <header className="blk-head">
+            <h3>{s.title.trim() ? `${s.number}. ${s.title}` : what}</h3>
+            {day && <span className="from">{day}</span>}
+          </header>
+          {s.notes.trim() && <p className="written">{s.notes}</p>}
+        </>
+      )}
+      <Foot
+        name={what.toLowerCase()}
+        edit={!latest && !editing && open}
+        opener={opener}
+        onDelete={onDelete}
+      />
+    </article>
   )
 }
 
@@ -117,6 +199,8 @@ export function Notes({ c }: { c: Campaign }) {
 }
 
 export function Npcs({ c }: { c: Campaign }) {
+  /** The one just added, which opens to be written. */
+  const [added, setAdded] = useState<string | null>(null)
   const set = (npcs: Npc[]) => updateCampaign(c.id, x => ({ ...x, npcs }))
   const edit = (id: string, p: Partial<Npc>) =>
     set(c.npcs.map(n => (n.id === id ? { ...n, ...p } : n)))
@@ -129,74 +213,98 @@ export function Npcs({ c }: { c: Campaign }) {
         </p>
       )}
       {c.npcs.map(n => (
-        <article key={n.id} className="blk" aria-label={n.name || 'An NPC'}>
-          <header className="blk-head">
-            <InPlace
-              label="NPC name"
-              value={n.name}
-              placeholder="Name"
-              onChange={name => edit(n.id, { name })}
-            />
-            <Button native size="sm">
-              <button
-                type="button"
-                className="x"
-                aria-label={`Delete ${n.name || 'this NPC'}`}
-                onClick={e => {
-                  keepPlace(e.currentTarget, '.x')
-                  takeOff(c, 'npcs', n.id, `Deleted ${n.name || 'the NPC'}`)
-                }}
-              >
-                ×
-              </button>
-            </Button>
-          </header>
-          <div className="fields">
-            <label className="wide">
-              Description
-              <textarea
-                rows={1}
-                value={n.description}
-                placeholder="Who they are, at a glance"
-                onChange={e => edit(n.id, { description: e.target.value })}
-              />
-            </label>
-            <label>
-              Motive
-              <textarea
-                rows={1}
-                value={n.motive}
-                placeholder="What they want"
-                onChange={e => edit(n.id, { motive: e.target.value })}
-              />
-            </label>
-            <label>
-              Difficulty
-              <input
-                type="number"
-                min={1}
-                max={30}
-                value={n.difficulty ?? ''}
-                placeholder="None"
-                onChange={e =>
-                  edit(n.id, { difficulty: e.target.value ? Number(e.target.value) : null })
-                }
-              />
-            </label>
-          </div>
-        </article>
+        <NpcEntry
+          key={n.id}
+          n={n}
+          start={n.id === added}
+          edit={p => edit(n.id, p)}
+          onDelete={() => takeOff(c, 'npcs', n.id, `Deleted ${n.name || 'the NPC'}`)}
+        />
       ))}
       <Button native>
         <button
           type="button"
           className="btn ghost"
-          onClick={() =>
-            set([...c.npcs, { id: uid(), name: '', description: '', motive: '', difficulty: null }])
-          }
+          onClick={() => {
+            const id = uid()
+            setAdded(id)
+            set([...c.npcs, { id, name: '', description: '', motive: '', difficulty: null }])
+          }}
         >
-          Add an NPC
+          New NPC
         </button>
       </Button>
     </Part>
+  )
+}
+
+/** An NPC: words until it is pressed, then the fields that write them. */
+function NpcEntry({
+  n,
+  start,
+  edit,
+  onDelete
+}: {
+  n: Npc
+  start: boolean
+  edit: (p: Partial<Npc>) => void
+  onDelete: () => void
+}) {
+  const { editing, open, box, opener } = useEdit<HTMLElement>({ start })
+  const name = n.name.trim() || 'Unnamed NPC'
+  return (
+    <article className="blk entry" aria-label={name} ref={box}>
+      {editing ? (
+        <div className="fields">
+          <label className="wide">
+            Name
+            <input
+              value={n.name}
+              aria-label="NPC name"
+              onChange={e => edit({ name: e.target.value })}
+            />
+          </label>
+          <label className="wide">
+            Description
+            <textarea
+              rows={1}
+              value={n.description}
+              placeholder="Who they are, at a glance"
+              onChange={e => edit({ description: e.target.value })}
+            />
+          </label>
+          <label className="wide">
+            Wants
+            <textarea
+              rows={1}
+              value={n.motive}
+              placeholder="What they are after"
+              onChange={e => edit({ motive: e.target.value })}
+            />
+          </label>
+          <label>
+            Difficulty
+            <input
+              type="number"
+              min={1}
+              max={30}
+              value={n.difficulty ?? ''}
+              placeholder="None"
+              onChange={e => edit({ difficulty: e.target.value ? Number(e.target.value) : null })}
+            />
+          </label>
+        </div>
+      ) : (
+        <>
+          <header className="blk-head">
+            <h3>{name}</h3>
+            {n.difficulty !== null && <span className="from">Difficulty {n.difficulty}</span>}
+          </header>
+          {n.description.trim() && <p className="written">{n.description}</p>}
+          {n.motive.trim() && <p className="written says">Wants: {n.motive}</p>}
+        </>
+      )}
+      <Foot name={name} edit={!editing && open} opener={opener} onDelete={onDelete} />
+    </article>
   )
 }

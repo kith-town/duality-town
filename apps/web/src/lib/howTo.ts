@@ -126,12 +126,12 @@ export const HOW_TO: HowTo = {
           text: 'Signed out, the button asks you to sign in first. You need a free account, linked to Kith.town, where campaigns are kept: the page asks you once. Then give it a name. The party’s level comes from its characters, or you can set it on the Party tab until there are some.'
         },
         {
-          title: 'Copy the invite link.',
-          text: 'Press “Copy invite link” under Party, on any tab of the campaign’s page, and send it to your players. Each player needs a free account to join, and brings a character.'
+          title: 'Invite your players.',
+          text: 'Press “Invite players” on the Overview tab, and send them the link. Later, the Party tab has it. Each player needs a free account to join, and brings a character.'
         },
         {
           title: 'Pick any optional rules.',
-          text: 'They’re on the Table tab. Your players see the ones you turn on, and some add their own boxes to the sheets too.'
+          text: 'They’re on the Prep tab. Your players see the ones you turn on, and some add their own boxes to the sheets too.'
         }
       ],
       notes: [
@@ -148,21 +148,20 @@ export const HOW_TO: HowTo = {
       lede: 'Build an encounter ahead of time, with its adversaries’ stat blocks to hand.',
       steps: [
         {
-          title:
-            'Press “New encounter” on the campaign’s Overview tab, or “Build the first encounter”.',
+          title: 'Press “New encounter” on the campaign’s Overview tab, or “Build” for the first.',
           text: 'It works out your Battle Points from the size of the party.'
         },
         {
           title: 'Add adversaries.',
-          text: 'The bar shows how many points are left. You can add an environment, or write your own adversary.'
+          text: 'On the Add adversaries tab. The number at the top says how many points are left. You can write your own adversary too.'
         },
         {
           title: 'Set the scene.',
-          text: 'On the Scene tab, pick how much Fear it’s worth, and write down what the adversaries want.'
+          text: 'The fight tab has every stat block. There, pick an environment and how much Fear to spend, and write down what the adversaries want.'
         }
       ],
       notes: [
-        '**At the table:** a name in the encounter opens its stat block, and Fear and countdowns are on the campaign’s page. Keep the adversaries’ Hit Points and Stress yourself, since the site doesn’t count them.',
+        '**At the table:** a name in the encounter goes to its stat block, and Fear and countdowns are on the campaign’s page. Keep the adversaries’ Hit Points and Stress yourself, since the site doesn’t count them.',
         '**How Battle Points work** is in the rules: [Adversaries and Environments](/rules/adversaries-and-environments/).'
       ],
       action: { label: 'Go to Campaigns', href: '/campaigns/' }

@@ -51,7 +51,7 @@ const undo = (page: Page) =>
   page.locator('.undo-toast').getByRole('button', { name: 'Undo' }).click()
 
 test('a deleted encounter comes back from the campaign page', async ({ page }) => {
-  await open(page, '/campaigns/g/c1/e/e1/scene/')
+  await open(page, '/campaigns/g/c1/e/e1/fight/')
   await page.getByRole('button', { name: 'Delete encounter' }).click()
   await expect(page).toHaveURL(/\/campaigns\/g\/c1\/$/)
   await expect(page.locator('.undo-toast')).toContainText('Deleted Ambush')
@@ -66,9 +66,8 @@ test('an encounter takes the size and tier of the party as it is now', async ({ 
   await expect(stale).toContainText('Your party is now 2 PCs at Tier 3.')
   await stale.getByRole('button', { name: 'Use these' }).click()
   await expect(stale).toHaveCount(0)
-  // Over budget with a Solo in it: the bonus that went is still in the list, struck through.
-  await expect(page.locator('.enc-warn')).toContainText('over budget')
-  await expect(page.locator('.adj-row.gone')).toContainText('No longer applies')
+  // Fewer PCs have fewer Battle Points: what is over is said, not only shown in red.
+  await expect(page.locator('.left-over').filter({ visible: true }).first()).toHaveText('over')
 })
 
 test('the address of a fight, from before, opens its encounter', async ({ page }) => {

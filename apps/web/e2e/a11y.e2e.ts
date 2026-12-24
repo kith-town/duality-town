@@ -157,8 +157,8 @@ for (const theme of ['light', 'dark']) {
     scan(browser, testInfo, {
       heading: /^(The Long Ford|Rules|Ambush)$/,
       pages: [
-        ...['', 'party/', 'table/', 'safety/', 'notes/', 'kith/', 'rules/'],
-        ...['', 'scene/', 'run/'].map(at => `e/e1/${at}`)
+        ...['', 'party/', 'prep/', 'safety/', 'notes/', 'kith/', 'rules/'],
+        ...['', 'fight/', 'add/'].map(at => `e/e1/${at}`)
       ].map(at => `/campaigns/g/${CAMPAIGN.id}/${at}`),
       storageState: saved(new URL(baseURL ?? '').origin, theme)
     }))

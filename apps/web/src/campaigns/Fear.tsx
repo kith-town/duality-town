@@ -2,32 +2,40 @@
 
 import { pressable } from 'kithtown/ui/focus'
 import { Button } from 'kithtown/ui/react/button'
-import type { CSSProperties } from 'react'
+import { type CSSProperties, type ReactNode, useId, useState } from 'react'
 import { Track } from '../builder/marks'
 import { Note } from '../builder/Note'
+import { PhoneRow } from '../builder/PhoneTop'
 import { useSaid } from '../lib/useSaid'
 import { clampFear, MAX_FEAR } from './campaign'
 
 /** Two rows of six, whatever presses them. */
 const ROWS = { '--n': MAX_FEAR / 2, '--n-touch': MAX_FEAR / 2 } as CSSProperties
 
+const says = (value: number) => `Fear ${value} of ${MAX_FEAR}`
+
+/** The number, which says what Fear is. */
+const Figure = ({ value }: { value: number }) => (
+  <Note
+    as="h2"
+    className="num"
+    label={`Fear ${value}/${MAX_FEAR}`}
+    title="Fear"
+    text={`The GM gains one whenever a player rolls with Fear, and spends them on GM moves and Fear Features. They carry over between sessions, ${MAX_FEAR} at most.`}
+    page={47}
+    href="/rules/making-moves-taking-action/#fear"
+  >
+    {value}
+  </Note>
+)
+
 export function Fear({ value, onChange }: { value: number; onChange?: (n: number) => void }) {
   const to = onChange && ((n: number) => onChange(clampFear(n)))
-  useSaid(value, `Fear ${value} of ${MAX_FEAR}`)
+  useSaid(value, says(value))
   return (
     <section className="guard" aria-label="Fear">
       <div className="figure fear">
-        <Note
-          as="h2"
-          className="num"
-          label={`Fear ${value}/${MAX_FEAR}`}
-          title="Fear"
-          text={`The GM gains one whenever a player rolls with Fear, and spends them on GM moves and Fear Features. They carry over between sessions, ${MAX_FEAR} at most.`}
-          page={47}
-          href="/rules/making-moves-taking-action/#fear"
-        >
-          {value}
-        </Note>
+        <Figure value={value} />
         <span className="figure-name">Fear</span>
       </div>
       <div className="vital">
@@ -60,5 +68,63 @@ export function Fear({ value, onChange }: { value: number; onChange?: (n: number
         )}
       </div>
     </section>
+  )
+}
+
+/** The same on a phone, in the row under the tabs. `rests` opens under it. */
+export function FearRow({
+  value,
+  onChange,
+  rests
+}: {
+  value: number
+  onChange?: (n: number) => void
+  rests?: ReactNode
+}) {
+  const to = onChange && ((n: number) => onChange(clampFear(n)))
+  const [resting, setResting] = useState(false)
+  const panel = useId()
+  useSaid(value, says(value))
+  return (
+    <PhoneRow>
+      <section className="ph-fear" aria-label="Fear">
+        <Figure value={value} />
+        <span aria-hidden="true">of {MAX_FEAR} Fear</span>
+        {to && (
+          <span className="ph-acts">
+            <button
+              type="button"
+              aria-label="Spend a Fear"
+              {...pressable(value === 0, () => to(value - 1))}
+            >
+              −
+            </button>
+            <button
+              type="button"
+              aria-label="Gain a Fear"
+              {...pressable(value === MAX_FEAR, () => to(value + 1))}
+            >
+              +
+            </button>
+            {rests && (
+              <button
+                type="button"
+                className="word"
+                aria-expanded={resting}
+                aria-controls={panel}
+                onClick={() => setResting(!resting)}
+              >
+                Rest
+              </button>
+            )}
+          </span>
+        )}
+      </section>
+      {rests && (
+        <div id={panel} className="ph-open" hidden={!resting}>
+          {rests}
+        </div>
+      )}
+    </PhoneRow>
   )
 }

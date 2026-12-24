@@ -169,18 +169,18 @@ export function deleteHomebrew(id: string, slug: string) {
 
 /**
  * ---- Routes, real paths under /campaigns/ (`lib/router.ts`): /campaigns/ the list,
- * /campaigns/g/<id>/ a campaign, /campaigns/g/<id>/e/<eid>/[scene/ or run/],
+ * /campaigns/g/<id>/ a campaign, /campaigns/g/<id>/e/<eid>/[fight/ or add/],
  * /campaigns/g/<id>/h/<slug>/[e/<eid>/] a homebrew entry (opened from an encounter),
  * /campaigns/g/<id>/pc/<account>/ a player's sheet as the GM sees it,
- * /campaigns/g/<id>/party/, …/table/, …/kith/ its tabs (the campaign's own address is Overview),
+ * /campaigns/g/<id>/party/, …/prep/, …/kith/ its tabs (the campaign's own address is Overview),
  * /campaigns/g/<id>/rules/ the campaign's rules,
- * /campaigns/t/<table id>/ a live table as a player sees it, …/party/ and …/table/ its tabs,
+ * /campaigns/t/<table id>/ a live table as a player sees it, …/party/ and …/rules/ its tabs,
  * /campaigns/t/<table id>/pc/<account>/ a fellow player's sheet, /campaigns/join/<invite>/ ----
  */
 export type Route =
   | { view: 'list' }
   | { view: 'campaign'; id: string; tab: CampaignTab }
-  | { view: 'encounter'; id: string; eid: string; tab: EncounterTab }
+  | { view: 'encounter'; id: string; eid: string; tab: EncounterTab | null }
   | { view: 'homebrew'; id: string; slug: string; back: string | null }
   /** A seat's sheet, with the Builder's own pages: `…/pc/<account>/features/`, `…/story/`, `…/log/` and the rest. */
   | { view: 'pc'; id: string; account: string; page: SheetPage }
@@ -193,28 +193,35 @@ export const BASE = '/campaigns/'
 
 /**
  * A campaign page's tabs: the tab row every campaign page in the Kith.town
- * family shares (Overview, the party, the game's own Table, Safety, Notes, and Kith.town last, with
+ * family shares (Overview, the party, the GM's Prep, Safety, Notes, and Kith.town last, with
  * all that is done through it), in Duality Town's own look. Each is its own page address
  * (`/campaigns/g/<id>/party/`); the campaign's own address is Overview, so every old link lands
  * where it did.
  */
-export const CAMPAIGN_TABS = ['overview', 'party', 'table', 'safety', 'notes', 'kith'] as const
+export const CAMPAIGN_TABS = ['overview', 'party', 'prep', 'safety', 'notes', 'kith'] as const
 export type CampaignTab = (typeof CAMPAIGN_TABS)[number]
 
-/** The same tabs as a player has them. Notes is the GM's alone: nothing in it is shared. */
-export const PLAYER_TABS = ['overview', 'party', 'table', 'safety', 'kith'] as const
+/** The same tabs as a player has them. Prep and Notes are the GM's: of those, players see the rules. */
+export const PLAYER_TABS = ['overview', 'party', 'rules', 'safety', 'kith'] as const
 export type PlayerTab = (typeof PLAYER_TABS)[number]
 
-/** An encounter's pages while it is built: who to put in it, and the scene around them. */
-export const ENCOUNTER_TABS = ['adversaries', 'scene'] as const
+/** An encounter's pages: all it takes to run it, and whom to put in it. */
+export const ENCOUNTER_TABS = ['fight', 'add'] as const
 export type EncounterTab = (typeof ENCOUNTER_TABS)[number]
+
+/** The addresses tabs had before, which old links still lead to. */
+const WAS: Record<string, string> = { table: 'prep', scene: 'fight', run: 'fight' }
 
 export function parse(parts: string[]): Route {
   const [g, id, e, eid, run, back] = parts
   if (g === 't' && id)
     return e === 'pc' && eid
       ? { view: 'tablePc', table: id, account: eid, page: sheetPage(run) }
-      : { view: 'table', table: id, tab: PLAYER_TABS.find(t => t === e) ?? 'overview' }
+      : {
+          view: 'table',
+          table: id,
+          tab: PLAYER_TABS.find(t => t === (e === 'table' ? 'rules' : e)) ?? 'overview'
+        }
   if (g === 'join' && id) return { view: 'join', invite: id }
   if (g !== 'g' || !id) return { view: 'list' }
   if (e === 'pc' && eid) return { view: 'pc', id, account: eid, page: sheetPage(run) }
@@ -222,8 +229,17 @@ export function parse(parts: string[]): Route {
   if (e === 'h' && eid)
     return { view: 'homebrew', id, slug: eid, back: run === 'e' && back ? back : null }
   if (e === 'e' && eid)
-    return { view: 'encounter', id, eid, tab: run === 'scene' ? 'scene' : 'adversaries' }
-  return { view: 'campaign', id, tab: CAMPAIGN_TABS.find(t => t === e) ?? 'overview' }
+    return {
+      view: 'encounter',
+      id,
+      eid,
+      tab: ENCOUNTER_TABS.find(t => t === (WAS[run ?? ''] ?? run)) ?? null
+    }
+  return {
+    view: 'campaign',
+    id,
+    tab: CAMPAIGN_TABS.find(t => t === (WAS[e ?? ''] ?? e)) ?? 'overview'
+  }
 }
 
 let lastPath = ''
@@ -248,9 +264,9 @@ export const href = {
   campaign: g,
   /** One of a campaign's tabs; Overview is the campaign's own address. */
   campaignTab: (id: string, tab: CampaignTab) => (tab === 'overview' ? g(id) : `${g(id)}${tab}/`),
-  /** Its scene has a page of its own; its adversaries are at the encounter's own address. */
-  encounter: (id: string, eid: string, tab: EncounterTab = 'adversaries') =>
-    `${g(id)}e/${eid}/${tab === 'adversaries' ? '' : `${tab}/`}`,
+  /** Its own address opens the tab that fits: the fight, or while nobody is in it, whom to add. */
+  encounter: (id: string, eid: string, tab?: EncounterTab) =>
+    `${g(id)}e/${eid}/${tab ? `${tab}/` : ''}`,
   homebrew: (id: string, slug: string, back?: string) =>
     `${g(id)}h/${slug}/${back ? `e/${back}/` : ''}`,
   /** A player's sheet: from the GM's campaign, or from a table the viewer plays at. */
@@ -268,6 +284,6 @@ export const href = {
 export function playerHref(route: Route, table: string): string {
   if (route.view === 'pc')
     return `${href.tablePc(table, route.account)}${route.page === 'sheet' ? '' : `${route.page}/`}`
-  if (route.view === 'campaign' && route.tab !== 'notes') return href.tableTab(table, route.tab)
-  return href.table(table)
+  const tab = route.view === 'campaign' && (route.tab === 'prep' ? 'rules' : route.tab)
+  return tab && tab !== 'notes' ? href.tableTab(table, tab) : href.table(table)
 }

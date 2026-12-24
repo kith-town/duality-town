@@ -141,10 +141,10 @@ export type RollResult = 'crit' | 'hope' | 'fear' | 'fail-hope' | 'fail-fear'
 
 export const ROLL_RESULTS: { key: RollResult; label: string }[] = [
   { key: 'crit', label: 'Critical' },
-  { key: 'hope', label: 'Success w/ Hope' },
-  { key: 'fear', label: 'Success w/ Fear' },
-  { key: 'fail-hope', label: 'Failure w/ Hope' },
-  { key: 'fail-fear', label: 'Failure w/ Fear' }
+  { key: 'hope', label: 'Success with Hope' },
+  { key: 'fear', label: 'Success with Fear' },
+  { key: 'fail-hope', label: 'Failure with Hope' },
+  { key: 'fail-fear', label: 'Failure with Fear' }
 ]
 
 /** How far a dynamic countdown ticks for a roll result. */

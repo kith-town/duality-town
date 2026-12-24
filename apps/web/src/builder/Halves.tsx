@@ -75,11 +75,13 @@ export function Waiting({
 export function PageName({
   back,
   title,
+  heading = <h1>{title}</h1>,
   children
 }: {
   back?: { href: string; label: string }
-  /** Its words, or the box they are written in. */
-  title: ReactNode
+  title?: ReactNode
+  /** In place of the plain heading: one that can be edited (`campaigns/Named.tsx`). */
+  heading?: ReactNode
   children?: ReactNode
 }) {
   return (
@@ -91,7 +93,7 @@ export function PageName({
           </a>
         </nav>
       )}
-      <h1>{title}</h1>
+      {heading}
       {children}
     </header>
   )

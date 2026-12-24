@@ -170,7 +170,7 @@ function Views() {
     <>
       {notice}
       <GmSync c={c} />
-      <EncounterView c={c} e={e} tab={route.tab} />
+      <EncounterView key={e.id} c={c} e={e} tab={route.tab} />
     </>
   )
 }
