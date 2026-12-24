@@ -3,8 +3,9 @@
  * what it belongs to and nothing else: no line, no box in a box, no badges. Its name opens a note
  * with the rest (what sort of thing it is, its SRD page), which paper has in full beside the name.
  */
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Note } from './Note'
+import { tintOf } from './tint'
 
 /** Rules text too long to keep whole on paper: about a third of a page in one of its columns. */
 export const isLong = (text: string) => text.length > 600
@@ -45,8 +46,7 @@ export function Block({
   return (
     <article
       className={`blk ${className}`.trim()}
-      style={color ? ({ '--t': color } as CSSProperties) : undefined}
-      data-tint={color ? '' : undefined}
+      {...tintOf(color)}
       data-long={long ? '' : undefined}
     >
       <header className="blk-head">

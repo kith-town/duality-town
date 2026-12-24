@@ -206,9 +206,6 @@
     margin-top: 0.4rem;
     font-size: 6.5pt;
   }
-  body:has(:is(.sheet, .pp-page)) .site-footer .footer-lockup {
-    display: none;
-  }
 
   /* For pencil: every mark still drawn and none filled, no counts. A number the player
      chose (Strange Patterns) stays, since it is not a mark. */

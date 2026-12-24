@@ -15,7 +15,7 @@ const domain = card.domain.charAt(0).toUpperCase() + card.domain.slice(1)
  * trade dress, so it takes nothing from the printed one.
  */
 ---
-<article class="dcard blk" data-tint style={`--t:var(--domain-${card.domain});--domain:var(--domain-${card.domain})`}>
+<article class="dcard blk" data-tint style={`--t:var(--domain-${card.domain});--wash:var(--tint-${card.domain});--domain:var(--domain-${card.domain})`}>
   <header class="dcard-title">
     <h3>
       <span class="domain-icon" style={`--icon:url(/domains/${card.domain}.png)`} aria-hidden="true"></span>

@@ -12,7 +12,6 @@
 import 'kithtown/kith/ui/sign-in.css'
 import Base from '../layouts/Base.astro'
 import { AUTH_PATHS, KITH, SIGN_IN_PAGES } from '../lib/auth/paths'
-import Mark from './Mark.astro'
 
 type Props = { view: 'sign-in' | 'sign-up' | 'reset'; title: string }
 const { view, title } = Astro.props
@@ -34,7 +33,6 @@ const paths = JSON.stringify({
     <p class="name">Duality.town</p>
     <p>Reading needs no account. Sign in, and everything you make saves to your account.</p>
   </div>
-  <div slot="seal" class="seal"><Mark size={66} /></div>
 
   <st-sign-in
     data-kith-sign-in
@@ -73,7 +71,7 @@ const paths = JSON.stringify({
     gap: 0.4rem;
   }
   .name {
-    font: 800 1.85rem / 1.15 var(--font-heading);
+    font: 800 var(--fs-page) / 1.15 var(--font-heading);
   }
   /* The kit's form in the site's look: gold for the way in, boxes that are a tint of the ink. */
   st-sign-in {

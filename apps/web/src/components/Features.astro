@@ -13,7 +13,7 @@ interface Props {
 const { features, blocks = false, as: Name = 'h3' } = Astro.props
 ---
 {blocks ? (
-  <div class="blocks masonry">
+  <div class="blocks">
     {features.map((f) => (
       <article class="blk feature">
         {f.name && (

@@ -188,6 +188,23 @@ export function RestDialog({
     <Window
       title={done ? `${rest === 'long' ? 'Long' : 'Short'} rest taken` : 'Rest'}
       close={close}
+      foot={
+        done ? (
+          <button type="button" className="btn" onClick={close}>
+            Done
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="btn"
+            disabled={missing.some(Boolean)}
+            title={missing.find(Boolean) ?? undefined}
+            onClick={take}
+          >
+            Take the {rest} rest
+          </button>
+        )
+      }
     >
       {done ? (
         <>
@@ -201,9 +218,6 @@ export function RestDialog({
             {consequence(rest)} Effects that last until your next rest
             {rest === 'long' ? ' or long rest' : ''} end.
           </p>
-          <button type="button" className="btn win-go" onClick={close}>
-            Done
-          </button>
         </>
       ) : (
         <>
@@ -239,6 +253,7 @@ export function RestDialog({
               <li key={id}>
                 <span>
                   <b>{moveName(id, rest)}</b>
+                  {choices.some(x => x.move === id) && <span className="of"> Added ✓</span>}
                   <small>{moveGain(id, rest, d.tier)}</small>
                 </span>
                 <Button native size="sm">
@@ -306,15 +321,6 @@ export function RestDialog({
               ))}
             </ol>
           )}
-          <button
-            type="button"
-            className="btn win-go"
-            disabled={missing.some(Boolean)}
-            title={missing.find(Boolean) ?? undefined}
-            onClick={take}
-          >
-            Take the {rest} rest
-          </button>
           {started ? (
             <p className="says" role="status">
               {started}

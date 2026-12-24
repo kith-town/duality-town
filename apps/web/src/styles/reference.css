@@ -10,7 +10,7 @@
   justify-items: start;
   gap: 0.3rem;
   color: var(--ink-muted);
-  font-size: 0.84rem;
+  font-size: var(--fs-small);
 }
 .source {
   --st-line: transparent;
@@ -20,7 +20,7 @@
   border: 0;
   background: none;
   color: var(--ink-muted);
-  font: 500 0.84rem / 1.5 var(--font-body);
+  font: 500 var(--fs-small) / 1.5 var(--font-body);
 }
 .official-link {
   color: var(--link);
@@ -33,7 +33,7 @@
 /* What a class does with its Hope, what a player answers about a character, more like this. */
 :is(.hope-of, .asks, .near) h2 {
   margin-bottom: 0.25rem;
-  font-size: 1.16rem;
+  font-size: var(--fs-block);
 }
 /* A line about it, under what it says. */
 .facts {
@@ -50,7 +50,7 @@
 .asks ul {
   display: grid;
   gap: 0.4rem;
-  font-size: 0.9rem;
+  font-size: var(--fs-small);
   line-height: 1.42;
 }
 
@@ -68,7 +68,7 @@
 }
 .facet-label {
   color: var(--ink-muted);
-  font-size: 0.84rem;
+  font-size: var(--fs-small);
 }
 .facet-chips {
   display: flex;
@@ -80,7 +80,7 @@
   height: 1.15em;
 }
 .facet[aria-pressed='true'] .domain-icon {
-  background: var(--on-gold);
+  background: var(--on-pick);
 }
 .facet-clear {
   justify-self: start;
@@ -90,7 +90,7 @@
   flex-wrap: wrap;
   gap: 0.2rem 1rem;
 }
-/* Table, Cards or Deck: one track, the part you are on raised. */
+/* Table, Cards or Deck: one track, the part you are on in the other half's colour. */
 .view-toggle {
   display: grid;
   grid-auto-flow: column;
@@ -106,15 +106,15 @@
   border-radius: 7px;
   background: none;
   color: var(--ink-muted);
-  font: 700 0.86rem / 1.2 var(--font-body);
+  font: 700 var(--fs-small) / 1.2 var(--font-body);
   cursor: pointer;
 }
 .view-toggle button:hover {
   color: var(--ink);
 }
 .view-toggle button[aria-pressed='true'] {
-  background: color-mix(in srgb, var(--ink) 18%, transparent);
-  color: var(--ink);
+  background: var(--pick);
+  color: var(--on-pick);
 }
 .list-set {
   display: grid;
@@ -134,7 +134,7 @@
 .near small {
   margin-left: 0.6em;
   color: var(--ink-muted);
-  font-size: 0.82rem;
+  font-size: var(--fs-small);
 }
 /* The way to the whole list, after a few of it. */
 .near .near-all {
@@ -150,9 +150,8 @@
 }
 /* A weapon's four, two and two. */
 .stay > .figures:has(> :nth-child(4)) {
-  display: grid;
-  grid-template-columns: repeat(2, auto);
-  justify-content: start;
+  grid-auto-flow: row;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 /* ---- Lists ---------------------------------------------------------------------------------- */
@@ -227,7 +226,7 @@ table.list td.name .chip {
 .entry-tag {
   display: block;
   color: var(--ink-muted);
-  font-size: 0.8rem;
+  font-size: var(--fs-small);
   font-weight: 500;
 }
 /* Wide screens: the table fits, so its header row can stay in view down a long tier. A weapon's
@@ -305,11 +304,11 @@ html[data-list-view='deck'] .by-domain {
 .ref-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-  gap: 0.9rem;
+  gap: 1rem;
 }
-/* The packed grid ends in one more gap than it shows. */
-:is(.card-grid, .ref-grid)[data-lanes] {
-  margin-bottom: -0.9rem;
+/* In rows, each as tall as its tallest card, so the order reads across. */
+.card-grid > div {
+  display: grid;
 }
 /* A domain's name on its colour. */
 .chips {
@@ -325,7 +324,7 @@ html[data-list-view='deck'] .by-domain {
   border-radius: 8px;
   background: color-mix(in oklab, var(--domain) 17%, var(--light));
   color: var(--ink);
-  font-size: 0.86rem;
+  font-size: var(--fs-small);
   font-weight: 600;
   line-height: 1.4;
   text-decoration: none;
@@ -359,7 +358,7 @@ a.chip:hover {
 .compat-mark {
   margin: 0;
   color: var(--ink-muted);
-  font-size: 0.56rem;
+  font-size: var(--fs-note);
   line-height: 1.4;
 }
 .light-in > .compat-mark {
@@ -371,7 +370,7 @@ a.chip:hover {
 }
 .card-alone .dcard {
   padding: 1.2rem 1.35rem 1.1rem;
-  font-size: 0.95rem;
+  font-size: var(--fs-small);
   line-height: 1.55;
 }
 
@@ -387,9 +386,8 @@ a.chip:hover {
 }
 @container scard (width < 24rem) {
   .scard-top .figures:has(> :nth-child(4)) {
-    display: grid;
-    grid-template-columns: repeat(2, auto);
-    justify-content: start;
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 .scard-top {
@@ -411,7 +409,7 @@ a.chip:hover {
 }
 .scard-sub {
   margin: 0.5rem 0 -0.15rem;
-  font: 800 1.02rem / 1.2 var(--font-heading);
+  font: 800 var(--fs-text) / 1.2 var(--font-heading);
 }
 .scard > .compat-mark {
   padding: 0 1.1rem 0.7rem;
@@ -452,7 +450,7 @@ a.chip:hover {
   border-radius: 6px;
   background: var(--block);
   color: var(--ink-muted);
-  font: 600 0.75rem / 1.5 var(--font-body);
+  font: 600 var(--fs-note) / 1.5 var(--font-body);
 }
 /* On a phone there is no hover: the mark stays, faint. */
 @media (hover: none) {
@@ -503,10 +501,10 @@ a.chip:hover {
 .pager-dir,
 .pager-chapter {
   color: var(--ink-muted);
-  font-size: 0.82rem;
+  font-size: var(--fs-small);
 }
 .pager-name {
-  font: 800 1.06rem / 1.2 var(--font-heading);
+  font: 800 var(--fs-block) / 1.2 var(--font-heading);
 }
 
 /* ---- Narrow --------------------------------------------------------------------------------- */

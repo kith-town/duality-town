@@ -209,16 +209,12 @@ const builtOn = new Date().toISOString().slice(0, 10)
         ))}
         <InstallPrompt class="install-app" />
         <div slot="note" class="legal">
-          <a class="footer-lockup" href="/">
-            <Mark size={24} />
-            <span>DUALITY<span class="tld">.TOWN</span></span>
-          </a>
           <p class="compat">
             Daggerheart™ Compatible. An unofficial rules reference built on the Daggerheart System Reference
             Document 2.0.<span class="dpcgl-link"
               >{' '}<a href="/license/">Used under the DPCGL</a>.</span
             >
-          </p>
+          </p>{' '}
           {/* `dpcgl`, never `notice`: the Builder's stylesheet draws `.notice` as a gold
               callout, which once gave its pages a second footer. */}
           <p class="dpcgl">
@@ -226,11 +222,11 @@ const builtOn = new Date().toISOString().slice(0, 10)
             Role, LLC. under the terms of the Darrington Press Community Gaming (DPCGL) License. More
             information can be found at <a href="https://www.daggerheart.com">https://www.daggerheart.com</a>.
             There are no previous modifications by others.
-          </p>
+          </p>{' '}
           <p class="dpcgl">
             Duality.town is an independent fan project. It is not endorsed or sponsored by, or associated
             with, Darrington Press or Critical Role.
-          </p>
+          </p>{' '}
           <p class="versions">
             <a href="/changelog/">{EDITION.book} of {srdDate}, with the official errata</a>
             <span aria-hidden="true"> · </span>
@@ -246,7 +242,6 @@ const builtOn = new Date().toISOString().slice(0, 10)
       import { SIGN_IN_AWAY, SIGN_IN_FAILED } from '../lib/auth/paths'
       import { startHeaderReturn } from '../lib/headerReturn'
       import { initBrowserObservability } from '../lib/observability'
-      import { startMasonry } from '../lib/masonry'
       import { keepTall } from '../lib/tall'
       import { countViews } from 'kithtown/worker/usage/browser'
       // The kit's button element, for the pages' st-button wrappers (they work before it).
@@ -254,7 +249,6 @@ const builtOn = new Date().toISOString().slice(0, 10)
       initBrowserObservability()
       // Anonymous page counts; skipped when the browser asks not to be tracked.
       countViews()
-      startMasonry()
       for (const el of document.querySelectorAll<HTMLElement>('main > .halves .stay')) keepTall(el)
       startHeaderReturn()
       // A sign-in that did not finish, or could not start, and came back to this page: its one notice.
@@ -303,7 +297,7 @@ const builtOn = new Date().toISOString().slice(0, 10)
     background: var(--gold);
     color: var(--on-gold);
     font-weight: 700;
-    font-size: 0.9rem;
+    font-size: var(--fs-small);
     text-decoration: none;
     translate: 0 -200%;
   }
@@ -334,7 +328,7 @@ const builtOn = new Date().toISOString().slice(0, 10)
     text-decoration: none;
     font-family: var(--font-heading);
     font-weight: 800;
-    font-size: 1.2rem;
+    font-size: var(--fs-block);
     line-height: 1;
   }
   .lockup .tld {
@@ -347,14 +341,15 @@ const builtOn = new Date().toISOString().slice(0, 10)
   .site-header nav {
     align-self: stretch;
     flex: 1;
-    gap: 1.1rem;
+    flex-wrap: wrap;
+    gap: 0 1.1rem;
   }
   .site-header nav a {
     display: flex;
     align-items: center;
     color: var(--plum-tint);
     font-weight: 600;
-    font-size: 0.92rem;
+    font-size: var(--fs-small);
     text-decoration: none;
     white-space: nowrap;
     transition: color var(--ease);
@@ -381,37 +376,33 @@ const builtOn = new Date().toISOString().slice(0, 10)
     padding-block: 1.25rem;
   }
 
-  /* Footer: the kit's st-footer on the band. Its roles are set on the element,
-     so the shadow parts (links, stamps) take the band's colours; its parts are
-     laid out as before: the licence at a reading width, the links in their own
-     column, the stamps under the licence. The element is rendered outside this
-     component's scope, hence :global. */
+  /* Footer: the kit's st-footer, a step darker than the dark half. Its roles are set on the
+     element, so the shadow parts (links, stamps) take its colours. The links are one row, the
+     licence one run of small text under it, and the stamps stand at its right. The element is
+     rendered outside this component's scope, hence :global. */
   /* Shown whole: it is as tall as what has come of it, and would grow as the rest does. */
   :global(st-page:not(:has(> [data-page-end])) > .site-footer) {
     visibility: hidden;
   }
   :global(st-footer.site-footer) {
-    --st-sunken: var(--chrome);
-    --st-ink: var(--gold);
+    --st-sunken: var(--footer);
+    --st-ink: var(--plum-tint);
     --st-ink-muted: var(--plum-tint);
     --st-focus: var(--gold);
     border: 0;
-    font-size: 0.78rem;
-    line-height: 1.55;
+    border-top: 1px solid rgb(255 255 255 / 0.12);
+    font-size: var(--fs-note);
+    line-height: 1.5;
   }
   :global(st-footer.site-footer)::part(footer) {
-    /* A grid of our own over the kit's wrapping row. The header's and main's
-       width and gutter, so the logo never moves. */
+    /* A grid of our own over the kit's wrapping row, in the header's and main's width and gutter. */
     display: grid;
     inline-size: min(100% - 2 * var(--st-gutter), var(--st-frame));
-    grid-template-columns: minmax(0, 54rem) auto;
-    /* The stamps sit under the links, in the space the taller licence column
-       leaves, so they add no height to the footer (Jrvs). */
-    grid-template-rows: auto 1fr;
-    grid-template-areas: 'note links' 'note stamps';
+    grid-template-columns: minmax(0, 50rem) auto;
+    grid-template-areas: 'links links' 'note stamps';
     justify-content: space-between;
-    gap: 1rem 3rem;
-    padding-block: 1.5rem;
+    gap: 0.5rem 2rem;
+    padding-block: 0.75rem 1rem;
   }
   :global(st-footer.site-footer)::part(note) {
     grid-area: note;
@@ -425,32 +416,33 @@ const builtOn = new Date().toISOString().slice(0, 10)
     gap: 1rem;
     color: var(--plum-tint);
   }
-
-  /* The site's links in two short columns, level with the logo. */
   :global(st-footer.site-footer)::part(links) {
     grid-area: links;
-    display: grid;
-    grid-template-columns: repeat(2, auto);
-    align-content: start;
-    gap: 0.35rem 2rem;
-    font-size: 0.85rem;
-    font-weight: 600;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.5rem;
+    font-size: var(--fs-small);
+    font-weight: 500;
   }
   .site-footer > a {
-    min-height: 0;
-    color: var(--gold);
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    color: var(--plum-tint);
     text-decoration: none;
   }
   .site-footer > a:hover,
   .site-footer > a[aria-current] {
+    color: var(--on-band);
     text-decoration: underline;
   }
   /* The kit's install button reads as one of the links beside it. */
   :global(st-footer.site-footer > .install-app) {
-    color: var(--gold);
+    color: var(--plum-tint);
   }
   :global(st-footer.site-footer > .install-app)::part(control) {
-    min-block-size: 0;
+    min-block-size: 32px;
     text-decoration: none;
   }
   :global(st-footer.site-footer > .install-app)::part(control):hover {
@@ -462,7 +454,14 @@ const builtOn = new Date().toISOString().slice(0, 10)
     border-radius: 2px;
   }
   .legal a {
-    color: var(--gold);
+    color: inherit;
+  }
+  .legal p {
+    display: inline;
+    margin: 0;
+  }
+  .legal .compat {
+    font-weight: 700;
   }
   /* On a phone the full DPCGL notice was half a screen tall, so every short page
      scrolled (Jrvs chose this): the footer keeps the Compatible line and links
@@ -481,94 +480,37 @@ const builtOn = new Date().toISOString().slice(0, 10)
       padding-block-end: 1rem;
     }
   }
-  .legal .footer-lockup {
-    color: var(--on-band);
-  }
-  .legal p {
-    margin: 0;
-  }
-  .legal p + p {
-    margin-top: 0.5rem;
-  }
-  .legal .compat {
-    font-weight: 700;
-  }
-  .footer-lockup {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    margin-bottom: 0.75rem;
-    color: var(--on-band);
-    font-family: var(--font-heading);
-    font-weight: 800;
-    font-size: 1rem;
-    line-height: 1;
-    text-decoration: none;
-  }
-  .footer-lockup .tld {
-    opacity: 0.75;
-  }
-  .legal .versions {
-    margin-top: 0.75rem;
-    padding-top: 0.6rem;
-    border-top: 1px solid rgb(197 187 218 / 0.25);
-  }
-  .legal .versions a {
-    color: inherit;
-  }
-
+  /* Narrow: the licence, the stamps, then the links in rows a finger can press. */
   @media (max-width: 52rem) {
     :global(st-footer.site-footer)::part(footer) {
-      /* The stamps sit in the logo's row, at its end, so they add no height. */
-      grid-template-columns: 1fr;
-      grid-template-rows: auto;
-      grid-template-areas: 'note' 'links';
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'note' 'stamps' 'links';
+      gap: 0.75rem;
+      padding-block: 1rem 0.75rem;
     }
     :global(st-footer.site-footer)::part(stamps) {
-      grid-area: note;
-      align-self: start;
-      justify-self: end;
-    }
-    /* The logo's row is as tall as the stamps, at any text size, so they
-       never reach the licence below. */
-    .legal .footer-lockup {
-      min-height: 1.5rem;
-      /* Less margin by what the row grew, so the footer is no taller. */
-      margin-bottom: max(0px, 0.75rem + 22px - 1.5rem);
+      justify-self: start;
     }
     :global(st-footer.site-footer)::part(links) {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0 1.25rem;
-      padding-top: 0.5rem;
+      gap: 0 1rem;
+      padding-top: 0.25rem;
       border-top: 1px solid rgb(197 187 218 / 0.3);
     }
     .site-footer > a {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
+      min-height: 40px;
     }
     :global(st-footer.site-footer > .install-app)::part(control) {
-      min-block-size: 44px;
+      min-block-size: 40px;
+    }
+    .legal .versions {
+      display: block;
+      margin-top: 0.5rem;
     }
   }
-  /* Phones: the three stamps no longer fit beside the footer's logo, so they
-     take a row of their own under the licence; on the smallest, closer
-     together. In rem, so a larger default text size moves the breakpoints
-     with it. */
+  /* The smallest phones: the stamps closer together, on their one row. */
   @media (max-width: 24rem) {
     :global(st-footer.site-footer)::part(stamps) {
       gap: 0.5rem;
-    }
-  }
-  @media (max-width: 27.5rem) {
-    :global(st-footer.site-footer)::part(footer) {
-      grid-template-areas: 'note' 'stamps' 'links';
-    }
-    :global(st-footer.site-footer)::part(stamps) {
-      grid-area: stamps;
-      justify-self: start;
     }
   }
   /* Narrow: the lockup, search, theme and account on one row, the sections on a second. */
@@ -585,7 +527,7 @@ const builtOn = new Date().toISOString().slice(0, 10)
       order: 3;
       flex: none;
       width: 100%;
-      gap: 1.25rem;
+      gap: 0 1.25rem;
     }
     .site-header nav a {
       min-height: 44px;
@@ -614,13 +556,13 @@ const builtOn = new Date().toISOString().slice(0, 10)
       column-gap: 0.25rem;
     }
     .site-header nav {
-      gap: 0.8rem;
+      gap: 0 0.8rem;
     }
     .site-header nav a {
-      font-size: 0.85rem;
+      font-size: var(--fs-small);
     }
     .lockup {
-      font-size: 1.05rem;
+      font-size: var(--fs-block);
       gap: 0.25rem;
     }
   }
@@ -636,7 +578,7 @@ const builtOn = new Date().toISOString().slice(0, 10)
     }
     .site-header nav a {
       margin: 0;
-      font-size: 0.8rem;
+      font-size: var(--fs-small);
     }
     .site-header nav a:last-child {
       margin: 0;
@@ -674,9 +616,6 @@ const builtOn = new Date().toISOString().slice(0, 10)
     .legal a {
       color: var(--ink-muted);
       text-decoration: none;
-    }
-    .legal .footer-lockup {
-      color: var(--ink);
     }
   }
 </style>

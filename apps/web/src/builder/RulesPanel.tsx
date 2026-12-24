@@ -93,7 +93,7 @@ export function RulesPanel({
           </span>
         )}
       </div>
-      <div className="blocks masonry">
+      <div className="blocks">
         {(scars.length > 0 || usesScars(r)) && (
           <Block
             name="Scars"

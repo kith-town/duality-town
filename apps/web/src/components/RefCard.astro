@@ -23,7 +23,7 @@ const { href, name, slug, kicker, domain, stats = [], ...rest } = Astro.props
 <article
   class="rcard blk"
   data-tint={domain ? '' : undefined}
-  style={domain ? `--t:var(--domain-${domain});--domain:var(--domain-${domain})` : undefined}
+  style={domain ? `--t:var(--domain-${domain});--wash:var(--tint-${domain});--domain:var(--domain-${domain})` : undefined}
   data-slug={slug}
   {...rest}
 >

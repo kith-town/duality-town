@@ -67,7 +67,7 @@ export function CardsStep({ c, d }: StepProps) {
                       ) : (
                         <button
                           type="button"
-                          className={on ? 'mini' : 'go'}
+                          className="mini"
                           aria-pressed={on}
                           onClick={() => take(k.slug)}
                         >

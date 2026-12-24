@@ -237,15 +237,14 @@ masks (`.domain-icon`) recoloured with the `--domain-*` tokens.
 
 On the Kith Framework (`kithtown/ui`): `global.css` fills the kit's `--st-*` roles from the
 palette, light and dark, so every `st-*` element wears the Hero's Sheet. The footer is the kit's
-`st-footer` (Base.astro), carrying the JRVS.works and Rolls by RANDSUM stamps in the space the
-licence column leaves, so it is no taller than before (below 17.5rem, where they cannot fit beside
-the logo, they take a row of their own). The kit's elements render on
+`st-footer` (Base.astro): one row of links, the licence
+in small text under it, and the stamps at its right. The kit's elements render on
 the server with `@lit-labs/ssr`, whose DOM shim needs Node, so pages prerender under Node
 (`prerenderEnvironment: 'node'` in `astro.config.ts`), not workerd: a prerendered page cannot
 use workerd-only APIs. The owner's own libraries (`kithtown/*`, `@randsum/*`) are exempt from the install cooldown
 (`bunfig.toml`). The Rolls by RANDSUM stamp is `@randsum/ui`'s `<randsum-rolls-by>`.
-The footer's tab order is the kit's (links, then the licence, then the stamps), not its visual
-order on a wide screen (licence left, links right).
+The footer's tab order is the kit's (links, then the licence, then the stamps); on a phone the links
+show last.
 
 The build goes through `kithtown/astro` (`astro.config.ts`), from the game config in
 `daggerheart-reference/game`: the link-preview images, the sitemap (versioned reference pages
@@ -256,11 +255,10 @@ editions, the dataset API's path) and `/llms.txt` (`src/llms.ts`). The dataset A
 site's own pages, built with `kithtown/api`'s paths, hashes and `jsonResponse`; their shapes stay
 Duality Town's own.
 
-Every grid of cards is masonry: add `masonry` to the grid (`.card-grid`, `.ref-grid`,
-`.blocks`, `.run-grid`). Each card keeps its own height and goes
-into the column that frees up first, in source order, so tab order is reading order. CSS grid
-lanes where the browser has them; elsewhere `lib/masonry.ts` (started in Base.astro) gives each
-card a row span from its height. One column, no script and print are the plain layout.
+Every grid of cards (`.card-grid`, `.ref-grid`, `.blocks`) is plain CSS rows: each card as tall as
+the tallest beside it, so an order reads across. Text is one of eight sizes, the `--fs-*` tokens
+(the `text-sizes` gate, `tools/text-sizes.ts`). Gold is only for what to press next; what is chosen
+is in the other half's colour (`--pick`), and a block of a domain's stands on its `--tint-*`.
 The character sheet takes nothing from the paper one: its art, frames and trade dress are Prohibited
 Content (DPCGL §1.5).
 

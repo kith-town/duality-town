@@ -20,7 +20,6 @@ export const TAB_NAMES = {
 
 export function CampaignFrame<T extends keyof typeof TAB_NAMES>({
   side,
-  seal,
   tabs,
   tab,
   to,
@@ -31,7 +30,6 @@ export function CampaignFrame<T extends keyof typeof TAB_NAMES>({
 }: {
   /** The dark half. */
   side: ReactNode
-  seal?: ReactNode
   tabs: readonly T[]
   tab: T
   to: (tab: T) => string
@@ -44,7 +42,6 @@ export function CampaignFrame<T extends keyof typeof TAB_NAMES>({
 }) {
   return (
     <Halves className="camp" side={side}>
-      {seal}
       <div className="sheet-bar">
         <nav className="sheet-tabs camp-tabs" aria-label="Campaign">
           {tabs.map(t => (
@@ -76,10 +73,24 @@ export type Member = {
 }
 
 /** Who is in it, a line each. The Party tab has them in full. */
-export function WhoIsIn({ members, children }: { members: Member[]; children?: ReactNode }) {
+export function WhoIsIn({
+  members,
+  level,
+  children
+}: {
+  members: Member[]
+  /** The party's average level, which sets its tier. */
+  level?: { is: number; tier: number; sum: string }
+  children?: ReactNode
+}) {
   return (
     <section className={`camp-who${members.length ? ' some' : ''}`} aria-label="Who is in it">
       <h2>Party</h2>
+      {level && (
+        <p className="of" title={level.sum}>
+          Level {level.is} on average, tier {level.tier}
+        </p>
+      )}
       {members.length > 0 && (
         <ul>
           {members.map(m => (

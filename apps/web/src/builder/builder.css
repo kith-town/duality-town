@@ -2,9 +2,8 @@
    the small buttons, and the forms and lists a sheet and a campaign both have. */
 
 .sheet {
-  font-size: 0.9rem;
+  font-size: var(--fs-small);
   line-height: 1.4;
-  --tint: rgb(232 195 106 / 0.22);
 }
 .sheet :focus-visible {
   outline: 2px solid var(--link);
@@ -56,27 +55,6 @@ span.track[role='img'] {
   }
 }
 
-/* The site's main button, `.btn`, is global.css's: every page draws it. */
-.mini {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: inherit;
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.mini:hover {
-  background: var(--tint);
-}
-.mini.danger {
-  background: #9c1f1f;
-  border-color: #9c1f1f;
-  color: #fff;
-}
-
 .back {
   display: grid;
   place-items: center;
@@ -84,7 +62,7 @@ span.track[role='img'] {
   height: 28px;
   border-radius: 6px;
   color: var(--plum-tint);
-  font-size: 1.5rem;
+  font-size: var(--fs-section);
   line-height: 1;
   text-decoration: none;
 }
@@ -94,12 +72,8 @@ span.track[role='img'] {
 
 .hint {
   margin: 0.25rem 0 0;
-  font-size: 0.74rem;
+  font-size: var(--fs-note);
   color: var(--ink-muted);
-}
-.sheet .facet {
-  min-height: 26px;
-  font-size: 0.76rem;
 }
 
 .undo-ask {
@@ -107,7 +81,7 @@ span.track[role='img'] {
   align-items: center;
   flex-wrap: wrap;
   gap: 0.3rem;
-  font-size: 0.78rem;
+  font-size: var(--fs-note);
   font-weight: 600;
 }
 
@@ -117,7 +91,7 @@ span.track[role='img'] {
   align-items: center;
   flex-wrap: wrap;
   gap: 0.4rem;
-  font-size: 0.8rem;
+  font-size: var(--fs-small);
 }
 /* A Seraph's Prayer Dice, each with what it buys, and a Warlock's patron. */
 .prayer,
@@ -126,7 +100,7 @@ span.track[role='img'] {
   align-items: center;
   flex-wrap: wrap;
   gap: 0.4rem 0.7rem;
-  font-size: 0.8rem;
+  font-size: var(--fs-small);
 }
 .prayer-die {
   display: inline-flex;
@@ -148,13 +122,6 @@ span.track[role='img'] {
 }
 .patron input {
   width: 100%;
-  min-height: 28px;
-  padding: 0 0.35rem;
-  border: 1.5px solid var(--frame);
-  border-radius: 5px;
-  background: var(--paper-raised);
-  color: var(--ink);
-  font: inherit;
 }
 
 .x {
@@ -164,7 +131,7 @@ span.track[role='img'] {
   background: none;
   padding: 0 0.3rem;
   color: var(--ink-muted);
-  font-size: 1rem;
+  font-size: var(--fs-text);
   line-height: 1;
   cursor: pointer;
 }
@@ -214,12 +181,6 @@ span.track[role='img'] {
 .inv-add input {
   flex: 1;
   min-width: 0;
-  min-height: 26px;
-  padding: 0 0.4rem;
-  border: 1.5px solid var(--plum-tint);
-  border-radius: var(--sq, 5px);
-  background: var(--paper-raised);
-  color: inherit;
 }
 .inv-count {
   display: inline-flex;
@@ -255,9 +216,6 @@ span.track[role='img'] {
 }
 
 @media (pointer: coarse) {
-  .sheet .facet {
-    min-height: 36px;
-  }
   .back {
     min-width: 36px;
     min-height: 36px;
@@ -267,14 +225,6 @@ span.track[role='img'] {
     min-height: 36px;
   }
 }
-/* One corner for every small shape: a squircle, never a pill. */
-.sheet {
-  --sq: 5px;
-}
-:is(.sheet, .lvl) :is(.facet, .mini, .type) {
-  border-radius: var(--sq);
-}
-
 /* A button that reads as a link in a line of text. */
 .linkish {
   padding: 0;
@@ -298,9 +248,6 @@ span.track[role='img'] {
 /* The floating Roll. */
 .btn.dice-btn {
   gap: 0.35rem;
-  border-color: var(--gold);
-  background: var(--gold);
-  color: var(--on-gold);
 }
 @media print {
   .dice-btn {
@@ -368,7 +315,7 @@ span.track[role='img'] {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.15rem 0.45rem;
-  font-size: 0.78rem;
+  font-size: var(--fs-note);
 }
 .counter-label b {
   color: var(--plum);
@@ -435,7 +382,7 @@ span.track[role='img'] {
 }
 .suggest > h2 {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: var(--fs-block);
 }
 .suggestions {
   display: grid;
@@ -460,7 +407,7 @@ span.track[role='img'] {
   .sheet .slot {
     min-height: 40px;
   }
-  .sheet :is(.mini, .btn, .x) {
+  .sheet .x {
     min-height: 40px;
   }
 }

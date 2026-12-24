@@ -138,7 +138,7 @@ function Take({
   children: ReactNode
 }) {
   return (
-    <button type="button" className={on ? 'mini' : 'go'} aria-pressed={on} onClick={run}>
+    <button type="button" className="mini" aria-pressed={on} onClick={run}>
       {on ? 'Selected' : 'Select'} {children}
       {on && ' ✓'}
       <span className="sr-only"> {name}</span>

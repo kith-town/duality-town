@@ -68,18 +68,28 @@
   /* A block on the light half, and a row of a table: tints of the ink, never a line round it. */
   --block: color-mix(in srgb, var(--ink) 5%, var(--light));
   --row: color-mix(in srgb, var(--ink) 4%, transparent);
+  /* Gold says what to press next: roll, go on, save. */
   --gold: #e8c36a;
-  /* What is chosen: gold, thin enough for words to read on. Small words there take --ink-soft. */
+  /* A pressed chip, a value picked: the other half's colour, so it never looks like the next thing
+     to press. */
+  --pick: #2e2147;
+  --on-pick: #fffdf8;
+  /* The bar under the page you are on. */
+  --here: #2e2147;
+  /* The edge of a box you write in: 3:1 on whatever it stands on. */
+  --field: #8a809a;
+  /* A row or card that was chosen: gold, thin enough for words to read on. Small words there take --ink-soft. */
   --chosen: color-mix(in srgb, var(--gold) 32%, transparent);
   --teal: #0f6b70;
   /* Roles that differ between light and dark (the dark values are below). In
      light they are the palette above. --band fills the strips and bars that
      carry light text (--on-band); --frame is the line round a box; --shade
      darkens a colour to make a card's head; --link is a link and the focus ring.
-     --chrome is the header's and footer's own band: darker than --band by lamplight,
-     so the frame of the page never outshines what is in it. */
+     --chrome is the header's own band, one with the dark half; --footer is a step
+     darker than it, so the dark half does not run into the page's foot. */
   --band: #2e2147;
   --chrome: #2e2147;
+  --footer: #231837;
   --frame: #2e2147;
   /* A quiet line round a secondary box (a tile, a stat, a pager link), so the
      heavy --frame is kept for what carries weight: stat blocks, cards, labelled boxes. */
@@ -92,7 +102,7 @@
   /* A domain's or a type's colour as small text: mixed this far towards --tone-to it
      reads at 4.5:1 or better on every paper, whichever colour it is. As a fill under
      --on-band it is mixed --fill-tone towards --shade, for the same reason. */
-  --tone: 60%;
+  --tone: 54%;
   --tone-to: var(--shade);
   --fill-tone: 60%;
   /* Text on gold: dark in both themes. */
@@ -111,9 +121,30 @@
   --domain-valor: #e0782a;
   /* Dread is not in the spec yet: plum until it is chosen. */
   --domain-dread: #2e2147;
+  /* A block of what belongs to a domain. Set by hand: one mix for all ten left Midnight and Bone
+     grey, and three others alike. */
+  --tint-arcana: #ebe0ff;
+  --tint-blade: #ffdeda;
+  --tint-bone: #e4e8ec;
+  --tint-codex: #d5eafc;
+  --tint-grace: #ffe0ee;
+  --tint-midnight: #dadff5;
+  --tint-sage: #d8f0dc;
+  --tint-splendor: #f5eac8;
+  --tint-valor: #fce6d2;
+  --tint-dread: #ecdbe8;
 
   --font-heading: 'League Spartan', 'Eveleth Clean', 'League Spartan Fallback', sans-serif;
   --font-body: 'Montserrat', 'Montserrat Fallback', system-ui, sans-serif;
+  /* The eight sizes of text, and no others (the `text-sizes` gate): 12, 14, 16, 18, 22, 30, 36, 46px. */
+  --fs-note: 0.75rem;
+  --fs-small: 0.875rem;
+  --fs-text: 1rem;
+  --fs-block: 1.125rem;
+  --fs-section: 1.375rem;
+  --fs-page: 1.875rem;
+  --fs-figure: 2.25rem;
+  --fs-big: 2.875rem;
   --radius: 8px;
   /* The widest a column of prose runs. */
   --measure: 43rem;
@@ -129,7 +160,9 @@
   --st-sunken: var(--paper-sunk);
   --st-overlay: color-mix(in srgb, var(--shade) 50%, transparent);
   --st-line: var(--line);
-  --st-line-strong: var(--frame);
+  --st-line-strong: var(--field);
+  --st-chosen: var(--pick);
+  --st-on-chosen: var(--on-pick);
   --st-ink: var(--ink);
   --st-ink-muted: var(--ink-soft);
   --st-ink-subtle: var(--ink-muted);
@@ -139,31 +172,40 @@
   --st-focus: var(--link);
   --st-font-body: var(--font-body);
   --st-font-display: var(--font-heading);
+  --st-text-sm: var(--fs-small);
+  --st-text-md: var(--fs-text);
+  --st-text-lg: var(--fs-block);
+  --st-text-xl: var(--fs-section);
   --st-radius: var(--radius);
   --st-motion: 120ms;
 }
 
-/* Dark: the same sheet by lamplight. Deep plum paper, the bands lighter than the
-   boxes they head and greyer than their frames, the ink a pale lavender. Set on
+/* Dark: the same sheet by lamplight. The footer is darkest, then the dark half and the
+   header, then the light half, then its blocks; the ink is a pale lavender. Set on
    <html> by the head script in Base.astro, from the reader's choice or else the
    system's; print stays light. */
 @media screen {
   :root[data-theme='dark'] {
     --paper: #221b2d;
-    --paper-raised: #2b2338;
+    --paper-raised: #403552;
     --paper-sunk: #1a1522;
     --rule: #3b3249;
     --ink: #eee8f5;
     --ink-soft: #d5cde2;
-    --ink-muted: #b4abc5;
+    --ink-muted: #c0b7d0;
     --plum: #cdbcf2;
     --plum-tint: #c5bbda;
-    --dark: #191028;
-    --light: #2a2237;
-    --block: #352c44;
+    --dark: #150d22;
+    --light: #332944;
+    --block: #403552;
+    --pick: #fffdf8;
+    --on-pick: #2e2147;
+    --here: var(--gold);
+    --field: #9a8bbd;
     --chosen: color-mix(in srgb, var(--gold) 21%, transparent);
     --band: #4a3f66;
-    --chrome: #21183a;
+    --chrome: #150d22;
+    --footer: #0f0919;
     --frame: #7a66ad;
     --line: rgb(140 120 190 / 0.4);
     --on-band: #fffdf8;
@@ -173,6 +215,16 @@
     --tone: 55%;
     --tone-to: #fff;
     --domain-dread: #7a68ad;
+    --tint-arcana: #443261;
+    --tint-blade: #57312e;
+    --tint-bone: #3e4349;
+    --tint-codex: #264056;
+    --tint-grace: #533044;
+    --tint-midnight: #2f334c;
+    --tint-sage: #2b4431;
+    --tint-splendor: #483f23;
+    --tint-valor: #513622;
+    --tint-dread: #412f3d;
     color-scheme: dark;
   }
 }
@@ -188,13 +240,17 @@
     scrollbar-gutter: stable;
   }
 }
+/* What stands small beside other words, wherever nothing says how small. */
+:where(small) {
+  font-size: var(--fs-note);
+}
 /* Past the page's ends, and in the room kept for a scrollbar, the header and footer carry on. */
 body {
   margin: 0;
   background: var(--chrome);
   color: var(--ink);
   font-family: var(--font-body);
-  font-size: 15px;
+  font-size: var(--fs-text);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -238,23 +294,23 @@ h3 {
 }
 h1 {
   margin: 0.1rem 0 0.25rem;
-  font-size: clamp(1.6rem, 3.4vw, 2.2rem);
+  font-size: var(--fs-page);
 }
 h2 {
   margin: 1.6rem 0 0.6rem;
-  font-size: 1.35rem;
+  font-size: var(--fs-section);
 }
 h2 small {
   margin-left: 0.4rem;
   color: var(--ink-muted);
-  font: 500 0.82rem / 1.2 var(--font-body);
+  font: 500 var(--fs-small) / 1.2 var(--font-body);
 }
 code {
   overflow-wrap: anywhere;
 }
 kbd {
   font-family: var(--font-body);
-  font-size: 0.75em;
+  font-size: var(--fs-note);
   border: 1px solid currentColor;
   border-radius: 4px;
   padding: 0 0.3em;
@@ -278,7 +334,7 @@ kbd {
 }
 .count {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: var(--fs-small);
 }
 .empty-note {
   color: var(--ink-muted);
@@ -317,50 +373,69 @@ kbd {
 }
 
 /* ---- Buttons ---- */
-/* Gold is what comes next; any other button is a tint of the ink. */
-.btn {
+/* One button in three ranks: gold for what comes next, a tint for the rest, words alone for what is
+   seldom wanted. Two sizes: 40px for the page (`.btn`, `.act`), 32px in a row or a block (`.go` in
+   gold, `.mini` in the tint), and 44px for a finger. `.act` and `.lnk` are the words alone. Teal is
+   only for what leads to another page. */
+.btn,
+.go,
+.mini {
+  appearance: none;
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  min-height: 36px;
-  padding: 0.25rem 0.95rem;
+  gap: 0.35rem;
+  min-height: 32px;
+  padding: 0 0.8rem;
   border: 0;
   border-radius: 8px;
   background: var(--gold);
   color: var(--on-gold);
-  font: 700 0.88rem / 1.2 var(--font-body);
+  font: 700 var(--fs-small) / 1.2 var(--font-body);
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
 }
-.btn.ghost {
+.btn {
+  min-height: 40px;
+  padding: 0 1rem;
+  font-size: var(--fs-text);
+}
+.btn.ghost,
+.mini {
   background: color-mix(in srgb, var(--ink) 9%, transparent);
   color: var(--ink);
 }
-.btn.danger {
+.btn.danger,
+.mini.danger {
   background: #9c1f1f;
   color: #fff;
 }
-.btn:hover:not(:disabled) {
+:is(.btn, .go, .mini.danger):hover:not(:disabled, [aria-disabled='true']) {
   filter: brightness(0.94);
 }
-.btn:active:not(:disabled) {
+:is(.btn, .go, .mini.danger):active:not(:disabled, [aria-disabled='true']) {
   filter: brightness(0.86);
 }
-.btn.ghost:hover:not(:disabled) {
+/* Weak enough for a message to give its own button another ground (styles/afloat.css). */
+.btn.ghost:hover:where(:not(:disabled, [aria-disabled='true'])),
+.mini:hover:where(:not(.danger, :disabled, [aria-disabled='true'], [aria-pressed='true'])) {
   filter: none;
   background: color-mix(in srgb, var(--ink) 16%, transparent);
 }
-.btn:disabled {
+:is(.btn, .go, .mini):is(:disabled, [aria-disabled='true']) {
   opacity: 0.45;
   cursor: not-allowed;
 }
 @media (pointer: coarse) {
-  .btn {
+  .btn,
+  .go,
+  .mini {
     min-height: 44px;
   }
 }
-/* A choice among several, on or off: a filter's, a move's. On is gold. */
+/* A choice among several, on or off: a filter's, a move's. */
 .facets {
   display: flex;
   flex-wrap: wrap;
@@ -376,15 +451,15 @@ kbd {
   border-radius: 8px;
   background: color-mix(in srgb, var(--ink) 9%, transparent);
   color: var(--ink);
-  font: 600 0.8rem / 1.3 var(--font-body);
+  font: 600 var(--fs-small) / 1.3 var(--font-body);
   cursor: pointer;
 }
 .facet:hover:not(:disabled, [aria-pressed='true']) {
   background: color-mix(in srgb, var(--ink) 16%, transparent);
 }
-.facet[aria-pressed='true'] {
-  background: var(--gold);
-  color: var(--on-gold);
+:is(.facet, .mini)[aria-pressed='true'] {
+  background: var(--pick);
+  color: var(--on-pick);
 }
 @media (pointer: coarse) {
   .facet {
@@ -397,13 +472,20 @@ kbd {
 .site-form :is(input:not([type='radio'], [type='checkbox']), textarea) {
   box-sizing: border-box;
   width: 100%;
-  min-height: 36px;
+  min-height: 40px;
   padding: 0.4rem 0.7rem;
-  border: 0;
+  border: 1px solid var(--field);
   border-radius: 8px;
   background: color-mix(in srgb, var(--ink) 8%, transparent);
   color: var(--ink);
-  font: 500 0.92rem / 1.45 var(--font-body);
+  font: 500 var(--fs-small) / 1.45 var(--font-body);
+}
+@media (pointer: coarse) {
+  .filter,
+  .site-form :is(input:not([type='radio'], [type='checkbox']), textarea) {
+    min-height: 44px;
+    font-size: var(--fs-text);
+  }
 }
 :is(.filter, .site-form input, .site-form textarea)::placeholder {
   color: var(--ink-muted);
@@ -451,7 +533,7 @@ st-prose.md {
 }
 .md h3 {
   margin: 1.6rem 0 0.5rem;
-  font-size: 1.2rem;
+  font-size: var(--fs-block);
 }
 
 /* ---- Tables: rows of a faint tint, one in two, and no lines ---- */
@@ -459,7 +541,7 @@ st-prose.md {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 0.875rem;
+  font-size: var(--fs-small);
   line-height: 1.4;
 }
 :is(.md, .table-wrap) :is(th, td) {
@@ -469,7 +551,7 @@ st-prose.md {
 }
 :is(.md, .table-wrap) thead th {
   color: var(--ink-muted);
-  font-size: 0.8rem;
+  font-size: var(--fs-small);
   font-weight: 600;
   line-height: 1.3;
   vertical-align: bottom;
@@ -556,7 +638,7 @@ st-prose.md {
   background: transparent;
   color: var(--on-band);
   font: inherit;
-  font-size: 0.85rem;
+  font-size: var(--fs-small);
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -613,6 +695,16 @@ st-prose.md {
 }
 
 /* ---- Dialogs: the light half's ground, with no line round it ---- */
+/* Every window has one head: its name, a rule under it, and the way out at the right (Window.tsx
+   draws the same one). */
+:is(st-dialog, .link-dialog)::part(heading) {
+  font: 800 var(--fs-section) / 1.2 var(--font-heading);
+}
+:is(st-dialog, .link-dialog)::part(header) {
+  min-block-size: 56px;
+  padding: 0.35rem 0.5rem 0.35rem 1.25rem;
+  border-block-end: 1px solid var(--line);
+}
 /* "Link to Kith.town" (st-link-dialog): its two sides are blocks. */
 .link-dialog {
   --st-brand: var(--gold);
@@ -623,14 +715,6 @@ st-prose.md {
   border-radius: 14px;
   background: var(--light);
   color: var(--ink);
-}
-.link-dialog::part(header) {
-  border-block-end: 0;
-}
-.link-dialog::part(heading) {
-  font-family: var(--font-heading);
-  font-weight: 800;
-  font-size: 1.3rem;
 }
 .link-dialog::part(side) {
   padding: 0.75rem 0.875rem;
@@ -722,7 +806,7 @@ st-prose.md {
   border-radius: 14px 0 0 0;
   padding: 1rem 1.1rem;
   font: inherit;
-  font-size: 1.1rem;
+  font-size: var(--fs-block);
   color: var(--ink);
   background: var(--light);
 }
@@ -753,7 +837,7 @@ st-prose.md {
   background: none;
   color: var(--ink-muted);
   font: inherit;
-  font-size: 0.8rem;
+  font-size: var(--fs-small);
   font-weight: 600;
   cursor: pointer;
 }
@@ -798,7 +882,7 @@ st-prose.md {
 }
 .search-field st-search::part(kicker) {
   flex: none;
-  font-size: 0.8em;
+  font-size: var(--fs-small);
   color: var(--ink-muted);
 }
 .search-field st-search::part(none) {
@@ -844,24 +928,52 @@ st-backup-tools.backup-tools {
   display: contents;
 }
 
-/* ---- Masonry: every grid of cards (lib/masonry.ts) ---- */
-/* Cards keep their own height and stack into the column that frees up first, in
-   reading order, so tabbing runs as the eye does: top to bottom, left to right.
-   Each grid keeps its own columns and gap. The script gives each card a column,
-   which it keeps when a card opens, and a row span from its height. Without script
-   it is the plain grid. Print keeps its own layouts: all of this is screen only. */
-@media screen {
-  :root .masonry {
-    align-items: start;
+/* ---- Windows high contrast ---- */
+/* The reader's own few colours: fills go, so what is marked, chosen or pressable has an edge. */
+@media (forced-colors: active) {
+  :root .mark:not(.on) {
+    forced-color-adjust: none;
+    fill: Canvas;
+    stroke: CanvasText;
   }
-  :root .masonry[data-lanes] {
-    grid-auto-rows: var(--lane, 4px);
-    grid-auto-flow: row dense;
-    row-gap: 0;
+  :root .mark.on {
+    forced-color-adjust: none;
+    fill: CanvasText;
+    stroke: CanvasText;
   }
-  :root .masonry[data-lanes] > * {
-    grid-column-start: var(--col, auto);
-    grid-row-end: span var(--rows, 1);
+  :is(
+    .btn,
+    .go,
+    .mini,
+    .facet,
+    .act,
+    .view-toggle button,
+    .roll-pick,
+    .roll-traits button,
+    .th-band
+  ) {
+    border: 1px solid ButtonBorder;
+  }
+  .tick::before {
+    border: 1px solid CanvasText;
+  }
+  .tick[aria-pressed='true']::before,
+  :is(.bp-bar .on, .proj-boxes i.on) {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+  .bp-bar i {
+    border: 1px solid CanvasText;
+  }
+  :root :is(.facet, .mini, .th-band, .view-toggle button)[aria-pressed='true'],
+  :root :is(.sheet-tabs, .toc-box, .wz-rail) [aria-current] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  :is(.mx-row, .offers > li, .wz-cards .blk).on {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
   }
 }
 

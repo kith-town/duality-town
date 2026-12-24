@@ -63,7 +63,7 @@ export function List({
   }
   const playing = joined.length > 0 && (
     <Part name="Campaigns you play in">
-      <div className="blocks masonry">
+      <div className="blocks">
         {joined.map(t => (
           <Joined key={t.id} t={t} />
         ))}
@@ -136,7 +136,7 @@ export function List({
         {playsOnly && playing}
         <Part name="Campaigns you GM">
           {some ? (
-            <div className="blocks masonry">
+            <div className="blocks">
               {campaigns.map(c => (
                 <Mine key={c.id} c={c} characters={characters} />
               ))}

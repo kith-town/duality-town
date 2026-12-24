@@ -5,10 +5,10 @@
  * artwork, then Evasion and thresholds as numbers over their names, and their
  * Hit Points, Stress, Hope and Armor Slots, to read: they are marked on the sheet alone.
  */
-import type { CSSProperties } from 'react'
 import { type Character, derive } from '../builder/character'
 import { Track } from '../builder/marks'
 import { PORTRAITS_API, readLocal } from '../builder/portrait'
+import { tint } from '../builder/tint'
 
 /** The artwork's address: the account's upload, or this browser's own copy. */
 function artOf(c: Character): string | null {
@@ -55,11 +55,7 @@ export function PartyCard({
   ] as const
 
   return (
-    <article
-      className="blk party-card"
-      data-tint={domain}
-      style={domain ? ({ '--t': `var(--domain-${domain})` } as CSSProperties) : undefined}
-    >
+    <article className="blk party-card" {...tint(domain)}>
       <header className="party-card-who">
         {art && <img className="party-card-art" src={art} alt={`Artwork of ${name}`} />}
         <div>

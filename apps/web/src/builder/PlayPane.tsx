@@ -260,7 +260,7 @@ export function DeckPane({ desk }: { desk: Desk }) {
         {d.beast && d.loadout.length > 0 && (
           <p className="says">You can’t cast spells from domain cards in Beastform.</p>
         )}
-        <div className="blocks masonry" data-deck="loadout">
+        <div className="blocks" data-deck="loadout">
           {d.loadout.map(k => (
             <CardBlock key={k.slug} card={k} desk={desk} deck="loadout" />
           ))}
@@ -273,7 +273,7 @@ export function DeckPane({ desk }: { desk: Desk }) {
             <h2>Vault</h2>
             <span className="of">{d.vault.length}</span>
           </div>
-          <div className="blocks masonry" data-deck="vault">
+          <div className="blocks" data-deck="vault">
             {d.vault.map(k => (
               <CardBlock key={k.slug} card={k} desk={desk} deck="vault" />
             ))}

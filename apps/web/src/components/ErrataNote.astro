@@ -34,10 +34,10 @@ const notes = errataFor(collection, slug)
 <style>
   .errata-note {
     max-width: var(--measure);
-    font-size: 0.86rem;
+    font-size: var(--fs-small);
   }
   small {
-    font-size: 0.8125rem;
+    font-size: var(--fs-small);
     color: var(--ink-muted);
   }
 </style>
@@ -58,7 +58,7 @@ const notes = errataFor(collection, slug)
     border: 0;
     background: none;
     color: var(--link);
-    font: 700 0.86rem / 1.5 var(--font-body);
+    font: 700 var(--fs-small) / 1.5 var(--font-body);
     letter-spacing: normal;
     text-decoration: none;
     text-transform: none;

@@ -159,7 +159,7 @@ export function ClassStep({ c, d }: StepProps) {
                 <footer className="blk-foot">
                   <button
                     type="button"
-                    className={on ? 'mini' : 'go'}
+                    className="mini"
                     aria-pressed={on}
                     onClick={() => take(cls.slug, s.slug)}
                   >
