@@ -2,9 +2,10 @@
  * Draws a link preview image (1200×630 PNG) from a `Preview`, at build time and in dev only, with
  * the kit's renderer (`kithtown/astro/og`: Satori and resvg in Node, never in the Worker).
  *
- * The look is the site's own (style E "Hero's Sheet": paper, plum, gold, League Spartan and
- * Montserrat), with our own domain icons and logo. No official art, card frame or trade dress
- * (DPCGL §1.5), and the compatibility line on every image.
+ * It is the page in small (styles/halves.css): the header's plum band over a gold line, the dark
+ * half with the name and its figures, the light one with the text on a block, tinted when it
+ * belongs to a domain, and the gold d12 on the seam. Our own domain icons and mark: no official
+ * art, card frame or trade dress (DPCGL §1.5), and the compatibility line on every image.
  */
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -25,29 +26,31 @@ import type { Preview } from './preview'
 export const WIDTH = PREVIEW_WIDTH
 export const HEIGHT = PREVIEW_HEIGHT
 
+/** As `:root` and `.half-dark` in styles/global.css and styles/halves.css. */
 const C = {
-  page: '#efe6d1',
-  paper: '#f5f0e4',
+  dark: '#2e2147',
+  onDark: '#fffdf8',
+  softDark: '#c5bbda',
+  light: '#fffdf8',
   ink: '#241a33',
-  inkSoft: '#3d3350',
   inkMuted: '#5e5470',
-  plum: '#2e2147',
-  plumTint: '#c5bbda',
+  /** `--block`: 5% of the ink on the light half. */
+  block: '#f4f2ee',
   gold: '#e8c36a',
-  rule: '#ddd3bd'
+  onGold: '#241a33'
 }
-/** As `--domain-*` in global.css. */
-const DOMAIN: Record<string, string> = {
-  arcana: '#7b4fd6',
-  blade: '#c4372f',
-  bone: '#8c939e',
-  codex: '#2f6fd0',
-  grace: '#d6479a',
-  midnight: '#4a4f78',
-  sage: '#3f9b58',
-  splendor: '#d9a520',
-  valor: '#e0782a',
-  dread: '#2e2147'
+/** As `--domain-*` and `--tint-*` in global.css. */
+const DOMAIN: Record<string, { color: string; tint: string }> = {
+  arcana: { color: '#7b4fd6', tint: '#ebe0ff' },
+  blade: { color: '#c4372f', tint: '#ffdeda' },
+  bone: { color: '#8c939e', tint: '#e4e8ec' },
+  codex: { color: '#2f6fd0', tint: '#d5eafc' },
+  grace: { color: '#d6479a', tint: '#ffe0ee' },
+  midnight: { color: '#4a4f78', tint: '#dadff5' },
+  sage: { color: '#3f9b58', tint: '#d8f0dc' },
+  splendor: { color: '#d9a520', tint: '#f5eac8' },
+  valor: { color: '#e0782a', tint: '#fce6d2' },
+  dread: { color: '#2e2147', tint: '#ecdbe8' }
 }
 
 const font = (file: string) => packageFile(`@fontsource/${file}`, import.meta.url)
@@ -77,158 +80,210 @@ const FONTS = (): PreviewFont[] => [
   }
 ]
 
-let logo: string | undefined
-const logoUri = () => {
-  logo ??= dataUri('image/svg+xml', publicFile('logo.svg'))
-  return logo
-}
+/** The mark in gold on the dark ground, as `components/Mark.astro` draws it. */
+const MARK = dataUri(
+  'image/svg+xml',
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="5 4 54 56" fill="${C.gold}" stroke="${C.gold}" stroke-width="3" stroke-linejoin="round"><polygon points="32,7 46.69,11.77 55.78,24.27 55.78,39.73 46.69,52.23 32,57 17.31,52.23 8.22,39.73 8.22,24.27 17.31,11.77" fill="${C.dark}"/><polygon points="32,7 46.69,11.77 55.78,24.27 55.78,39.73 46.69,52.23 32,57" stroke="none"/><path d="M32 7V57"/></svg>`
+)
 
-/** A domain icon in white: the icons are masks (shape in alpha), recoloured as the site does with CSS. */
+/** A domain icon in its colour: the icons are masks (shape in alpha), recoloured as the site does with CSS. */
 const icons = new Map<string, Promise<string>>()
-function domainIcon(domain: string): Promise<string> {
+function domainIcon(domain: string, color: string): Promise<string> {
   let uri = icons.get(domain)
   if (!uri) {
-    uri = tint(publicFile(`domains/${domain}.png`), 'image/png', '#ffffff', 350)
+    uri = tint(publicFile(`domains/${domain}.png`), 'image/png', color, 350)
     icons.set(domain, uri)
   }
   return uri
 }
 
-async function tree(p: Preview): Promise<PreviewNode> {
-  const accent = (p.domain && DOMAIN[p.domain]) ?? C.plum
-  const titleSize = p.title.length > 30 ? 58 : p.title.length > 18 ? 68 : 80
+const BAND = 84
+const SIDE = 500
+const PAD = 56
+const SEAL = 112
+
+const heading = (size: number) => ({
+  fontFamily: 'League Spartan',
+  fontWeight: 800 as const,
+  fontSize: size
+})
+
+/** The name's size: the largest its longest word and its length leave room for on the dark half. */
+function titleSize(title: string): number {
+  const longest = Math.max(...title.split(/[\s-]+/).map(w => w.length))
+  const bySize = title.length > 30 ? 48 : title.length > 18 ? 56 : 68
+  return Math.min(bySize, Math.floor((SIDE - PAD - SEAL / 2) / (longest * 0.62)))
+}
+
+/** The text's size: a short line fills the light half as a long one does. */
+const bodySize = (body: string) => (body.length > 200 ? 27 : body.length > 110 ? 32 : 38)
+
+/** The d12 on the seam: the mark, or an entry's tier. */
+function seal(tier?: number): PreviewNode {
   return h(
     'div',
     {
-      width: WIDTH,
-      height: HEIGHT,
-      display: 'flex',
-      background: C.page,
-      fontFamily: 'Montserrat',
-      color: C.ink
+      position: 'absolute',
+      left: SIDE - SEAL / 2,
+      top: BAND + 40,
+      width: SEAL,
+      height: SEAL,
+      display: 'flex'
     },
-    // The side panel: the domain's colour and icon, or plum and the site's mark.
-    h(
-      'div',
-      {
-        width: 300,
-        height: HEIGHT,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: accent,
-        borderRight: `10px solid ${C.gold}`
-      },
-      p.domain
-        ? img(await domainIcon(p.domain), 190)
-        : h(
-            'div',
-            { display: 'flex', padding: 8, background: C.gold, borderRadius: 22 },
-            img(logoUri(), 150)
-          )
-    ),
-    h(
-      'div',
-      { flex: 1, display: 'flex', flexDirection: 'column', padding: '52px 64px 40px 60px' },
+    img(MARK, SEAL),
+    tier !== undefined &&
       h(
         'div',
         {
-          fontSize: 24,
-          fontWeight: 700,
-          letterSpacing: 2,
-          textTransform: 'uppercase',
-          color: p.domain ? accent : C.inkMuted
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          width: SEAL,
+          height: SEAL,
+          display: 'flex',
+          alignItems: 'center'
         },
-        p.kicker
-      ),
-      h(
-        'div',
-        {
-          marginTop: 10,
-          fontFamily: 'League Spartan',
-          fontWeight: 800,
-          fontSize: titleSize,
-          lineHeight: 1,
-          color: C.plum,
-          lineClamp: 2
-        },
-        p.title
-      ),
-      h('div', { marginTop: 22, width: 96, height: 6, background: C.gold, borderRadius: 3 }),
-      p.body &&
         h(
           'div',
           {
-            marginTop: 22,
-            fontSize: 25,
-            lineHeight: 1.45,
-            color: C.inkSoft,
-            lineClamp: p.stats.length ? 4 : 6
+            width: SEAL / 2,
+            display: 'flex',
+            justifyContent: 'center',
+            fontSize: 18,
+            fontWeight: 700,
+            color: C.gold
           },
-          p.body
+          'Tier'
         ),
-      h('div', { flex: 1 }),
-      p.stats.length > 0 &&
         h(
           'div',
-          { display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 26 },
-          ...p.stats.map(s =>
-            h(
-              'div',
-              {
-                display: 'flex',
-                alignItems: 'baseline',
-                gap: 8,
-                padding: '8px 14px',
-                background: C.paper,
-                border: `2px solid ${C.rule}`,
-                borderRadius: 10
-              },
-              h(
-                'div',
-                {
-                  fontSize: 15,
-                  fontWeight: 700,
-                  letterSpacing: 1,
-                  textTransform: 'uppercase',
-                  color: C.inkMuted
-                },
-                s.label
-              ),
-              h('div', { fontSize: 25, fontWeight: 700, color: C.plum }, s.value)
-            )
-          )
-        ),
+          {
+            width: SEAL / 2,
+            display: 'flex',
+            justifyContent: 'center',
+            paddingRight: 8,
+            color: C.onGold,
+            ...heading(48)
+          },
+          String(tier)
+        )
+      )
+  )
+}
+
+async function tree(p: Preview): Promise<PreviewNode> {
+  const domain = p.domain ? DOMAIN[p.domain] : undefined
+  // The heading font has no glyph for the SRD's non-breaking hyphen.
+  const title = p.title.replace(/\u2011/g, '-')
+  const figure = p.stats.some(s => s.value.length > 5) ? 30 : 42
+  return h(
+    'div',
+    {
+      position: 'relative',
+      width: WIDTH,
+      height: HEIGHT,
+      display: 'flex',
+      flexDirection: 'column',
+      background: C.light,
+      fontFamily: 'Montserrat',
+      color: C.ink
+    },
+    h(
+      'div',
+      {
+        height: BAND,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 14,
+        paddingLeft: PAD,
+        background: C.dark,
+        borderBottom: `4px solid ${C.gold}`,
+        color: C.onDark,
+        ...heading(32)
+      },
+      img(MARK, 44),
+      h('div', { display: 'flex' }, 'DUALITY', h('span', { color: C.softDark }, '.TOWN'))
+    ),
+    h(
+      'div',
+      { flex: 1, display: 'flex' },
       h(
         'div',
         {
+          width: SIDE - PAD,
           display: 'flex',
-          alignItems: 'center',
+          flexDirection: 'column',
+          padding: `48px 0 44px ${PAD}px`,
+          background: C.dark,
+          color: C.onDark
+        },
+        h(
+          'div',
+          {
+            width: SIDE - PAD - SEAL / 2,
+            lineHeight: 1.02,
+            lineClamp: 4,
+            ...heading(titleSize(title))
+          },
+          title
+        ),
+        h(
+          'div',
+          {
+            width: SIDE - PAD - SEAL / 2,
+            marginTop: 14,
+            fontSize: 24,
+            fontWeight: 600,
+            lineHeight: 1.3,
+            color: C.softDark
+          },
+          p.kicker
+        ),
+        h('div', { flex: 1 }),
+        p.stats.length > 0 &&
+          h(
+            'div',
+            { display: 'flex', flexWrap: 'wrap', columnGap: 24, rowGap: 14, paddingRight: 16 },
+            ...p.stats.map(s =>
+              h(
+                'div',
+                { display: 'flex', flexDirection: 'column' },
+                h('div', { lineHeight: 1.1, ...heading(figure) }, s.value),
+                h('div', { fontSize: 19, color: C.softDark }, s.label)
+              )
+            )
+          )
+      ),
+      h(
+        'div',
+        {
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
           justifyContent: 'space-between',
-          borderTop: `2px solid ${C.rule}`,
-          paddingTop: 18
+          padding: `36px ${PAD}px 28px 84px`
         },
         h(
           'div',
           {
             display: 'flex',
-            alignItems: 'center',
+            flexDirection: 'column',
             gap: 12,
-            fontFamily: 'League Spartan',
-            fontWeight: 800,
-            fontSize: 28,
-            color: C.plum
+            padding: '22px 30px',
+            background: domain?.tint ?? C.block,
+            borderRadius: 16
           },
-          img(logoUri(), 34),
-          h('div', { display: 'flex' }, 'DUALITY', h('span', { color: C.inkMuted }, '.TOWN'))
+          p.domain && domain && img(await domainIcon(p.domain, domain.color), 52),
+          h('div', { fontSize: bodySize(p.body), lineHeight: 1.4 }, p.body)
         ),
         h(
           'div',
-          { fontSize: 15, color: C.inkMuted },
+          { fontSize: 18, color: C.inkMuted },
           'Daggerheart™ Compatible. Terms at Daggerheart.com.'
         )
       )
-    )
+    ),
+    !domain && seal(p.tier)
   )
 }
 

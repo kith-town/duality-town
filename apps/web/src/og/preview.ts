@@ -19,6 +19,8 @@ export interface Preview {
   stats: { label: string; value: string }[]
   /** A domain's colour and icon, when the page has one. */
   domain?: string
+  /** An entry's tier, on the image's seal. */
+  tier?: number
 }
 
 /** The site-wide image, for pages that are not one entity. */
@@ -293,6 +295,7 @@ export function previewOf(kind: PreviewKind, entity: unknown): Preview {
   const adv = is('adversaries')
   if (adv)
     return out({
+      tier: adv.tier,
       kicker: `Tier ${adv.tier} ${adv.type} · ${TIER_LEVELS[adv.tier]}`,
       body: adv.description,
       stats: [
@@ -306,6 +309,7 @@ export function previewOf(kind: PreviewKind, entity: unknown): Preview {
   const env = is('environments')
   if (env)
     return out({
+      tier: env.tier,
       kicker: `Tier ${env.tier} ${env.type} Environment`,
       body: `${env.description} Impulses: ${env.impulses}.`,
       stats: [{ label: 'Difficulty', value: String(env.difficulty) }]
@@ -331,6 +335,7 @@ export function previewOf(kind: PreviewKind, entity: unknown): Preview {
   const beast = is('beastforms')
   if (beast)
     return out({
+      tier: beast.tier,
       kicker: `Tier ${beast.tier} Beastform`,
       body: [beast.examples, ...beast.features.map(f => `${f.name}: ${f.text}`)].join('. '),
       stats: [
@@ -348,6 +353,7 @@ export function previewOf(kind: PreviewKind, entity: unknown): Preview {
   const weapon = is('weapons')
   if (weapon)
     return out({
+      tier: weapon.tier,
       kicker: `Tier ${weapon.tier} ${cap(weapon.slot)} Weapon`,
       body: weapon.feature ? `${weapon.feature.name}: ${weapon.feature.text}` : weapon.burden,
       stats: [
@@ -363,6 +369,7 @@ export function previewOf(kind: PreviewKind, entity: unknown): Preview {
   const armor = is('armor')
   if (armor)
     return out({
+      tier: armor.tier,
       kicker: `Tier ${armor.tier} Armor`,
       body: armor.feature ? `${armor.feature.name}: ${armor.feature.text}` : 'No feature.',
       stats: [
