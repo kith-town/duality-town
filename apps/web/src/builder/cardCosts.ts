@@ -182,6 +182,12 @@ export const waitsFor = (
     ? `needs 4 ${k.domain[0]?.toUpperCase()}${k.domain.slice(1)} cards`
     : null
 
+/** Armor Slots that can be marked in place of a Stress: those left, with Gracetouched at work. */
+export const slotsForStress = (
+  play: Pick<Character['play'], 'armor'>,
+  d: Pick<Derived, 'armorScore' | 'loadout'>
+): number => (touched(d, 'grace') ? Math.max(0, d.armorScore.value - play.armor) : 0)
+
 /** What the character is short of for a cost, in words, or null when they can pay it. */
 export function shortOf(
   cost: CardCost,
@@ -189,9 +195,6 @@ export function shortOf(
   d: Pick<Derived, 'stress' | 'armorScore' | 'loadout'>
 ): string | null {
   if (cost.pay === 'Hope') return play.hope < cost.least ? `you have ${play.hope}` : null
-  // Gracetouched, with 4 Grace cards out, marks an Armor Slot in place of a Stress.
-  const left =
-    Math.max(0, d.stress.value - play.stress) +
-    (touched(d, 'grace') ? Math.max(0, d.armorScore.value - play.armor) : 0)
+  const left = Math.max(0, d.stress.value - play.stress) + slotsForStress(play, d)
   return left < cost.least ? `${left} ${left === 1 ? 'slot' : 'slots'} left` : null
 }
