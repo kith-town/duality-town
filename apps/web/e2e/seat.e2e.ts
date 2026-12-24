@@ -32,20 +32,21 @@ test('a finished sheet offers its campaign, then names it and its Fear', async (
   await page.locator('.undo-toast').getByRole('button', { name: 'Undo' }).click()
   await expect.poll(marked).toBe(0)
 
+  // Every Hit Point marked: the campaign's page only reads them, and leads back to the death moves.
+  await marks(page, 'Hit Points').getByRole('button').last().click()
   await page.getByRole('link', { name: 'The Witherwild, Fear 3' }).click()
   await expect(page).toHaveURL(/\/campaigns\/t\/e2e\/$/)
   await expect(page.getByRole('heading', { name: 'The Witherwild' })).toBeVisible()
-
-  // Out of Hit Points on the campaign's page, the death moves are a press away.
   const said = page.getByRole('link', { name: 'Make a death move on your sheet' })
-  await expect(said).toHaveCount(0)
-  await page
-    .getByRole('group', { name: /Hit Points/ })
-    .getByRole('button')
-    .last()
-    .click()
+  await expect(said).toBeVisible()
+  await expect(page.locator('.party-card').getByRole('button')).toHaveCount(0)
   await said.click()
   await expect(page.getByRole('button', { name: 'Risk It All' })).toBeVisible()
+
+  // The Builder's list names the campaign beside the character, and leads there.
+  await page.goto('/build/')
+  await page.locator('.roster-camp').getByRole('link', { name: 'The Witherwild' }).click()
+  await expect(page).toHaveURL(/\/campaigns\/t\/e2e\/$/)
 })
 
 test('a player with no character for a campaign can make one from it', async ({ page }) => {

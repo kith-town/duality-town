@@ -20,7 +20,6 @@ import { List } from './List'
 import { GmSync } from './LiveTable'
 import { Told } from './parts'
 import RulesView from './RulesView'
-import RunView from './RunView'
 import { GmSeatSheet, TableSeatSheet } from './SeatSheet'
 import { href, playerHref, useCampaigns, useRoute } from './store'
 import { useSyncStatus } from './sync'
@@ -131,11 +130,7 @@ function Views() {
     <>
       {notice}
       <GmSync c={c} />
-      {route.view === 'run' ? (
-        <RunView c={c} e={e} />
-      ) : (
-        <EncounterView c={c} e={e} tab={route.tab} />
-      )}
+      <EncounterView c={c} e={e} tab={route.tab} />
     </>
   )
 }

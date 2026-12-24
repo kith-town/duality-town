@@ -2,15 +2,13 @@
  * A player character as a campaign shows it: the GM's party, a player's
  * campaign view and the Party page of a sheet draw the same card. It is one of
  * the sheet's blocks, tinted by their class: who they are, with the player's
- * artwork, then Evasion and thresholds as numbers over their names, and live
- * Hit Points, Stress, Hope and Armor Slots in the sheet's marks.
+ * artwork, then Evasion and thresholds as numbers over their names, and their
+ * Hit Points, Stress, Hope and Armor Slots, to read: they are marked on the sheet alone.
  */
 import type { CSSProperties } from 'react'
 import { type Character, derive } from '../builder/character'
 import { Track } from '../builder/marks'
 import { PORTRAITS_API, readLocal } from '../builder/portrait'
-import { updateCharacter } from '../builder/store'
-import { offerUndo } from '../lib/undo'
 
 /** The artwork's address: the account's upload, or this browser's own copy. */
 function artOf(c: Character): string | null {
@@ -19,20 +17,18 @@ function artOf(c: Character): string | null {
   return null
 }
 
-const MARKS = { hp: 'Hit Points', stress: 'Stress', hope: 'Hope', armor: 'Armor Slots' }
-
 export function PartyCard({
   c,
   player,
-  editable,
+  own,
   sheet,
   action
 }: {
   c: Character
-  /** Who plays them, and whether they have the campaign open now. */
-  player?: { name: string; online: boolean }
-  /** The player's own: the tracks mark the character in the Builder. */
-  editable?: boolean
+  /** Who plays them. */
+  player?: { name: string }
+  /** The reader's own: its sheet in the Builder is where it is played, so the way there says so. */
+  own?: boolean
   /** A link to the full sheet: the Builder's, or the campaign's read-only copy. */
   sheet?: string
   /** A control in the header, such as the GM's remove button. */
@@ -44,22 +40,6 @@ export function PartyCard({
   const heritage = [d.ancestries.map(a => a.name).join(' and '), d.community?.name]
     .filter(Boolean)
     .join(', ')
-  const mark = (key: keyof typeof MARKS) => {
-    const put = (n: number) => updateCharacter(c.id, x => ({ ...x, play: { ...x.play, [key]: n } }))
-    return editable
-      ? (n: number) => {
-          const was = c.play[key]
-          put(n)
-          if (n !== was)
-            offerUndo(`${MARKS[key]}: ${was} to ${n}`, () =>
-              // Not over a change that came since, such as the GM's suggestion.
-              updateCharacter(c.id, x =>
-                x.play[key] === n ? { ...x, play: { ...x.play, [key]: was } } : x
-              )
-            )
-        }
-      : undefined
-  }
   const name = c.name || 'Unnamed'
 
   const numbers = [
@@ -106,13 +86,7 @@ export function PartyCard({
               <div key={kind}>
                 <dt>{short}</dt>
                 <dd>
-                  <Track
-                    kind={kind}
-                    label={`${name}'s ${label}`}
-                    value={c.play[kind]}
-                    max={max}
-                    onChange={mark(kind)}
-                  />
+                  <Track kind={kind} label={`${name}'s ${label}`} value={c.play[kind]} max={max} />
                 </dd>
               </div>
             )
@@ -125,27 +99,13 @@ export function PartyCard({
           ))}
         </p>
       )}
-      {(player || editable || sheet) && (
+      {(player || sheet) && (
         <footer className="party-card-foot">
-          {player && (
-            <span className="party-card-player">
-              <span
-                className={`live-dot ${player.online ? 'on' : ''}`}
-                title={player.online ? 'On Duality.town now' : 'Away'}
-              />
-              {player.name}
-            </span>
-          )}
-          {editable ? (
-            <a className="lnk" href={`/build/c/${c.id}/`}>
-              Play from the sheet: roll, rest, take damage
+          {player && <span className="party-card-player">{player.name}</span>}
+          {sheet && (
+            <a className="lnk" href={sheet}>
+              {own ? 'Play from the sheet: roll, rest, take damage' : 'View the full sheet'}
             </a>
-          ) : (
-            sheet && (
-              <a className="lnk" href={sheet}>
-                View the full sheet
-              </a>
-            )
           )}
         </footer>
       )}

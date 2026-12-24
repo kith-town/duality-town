@@ -114,7 +114,7 @@ export const PAGE_PREVIEWS = {
   campaigns: {
     kicker: 'Campaigns',
     title: 'Run a campaign',
-    body: 'Party, Fear, countdowns, NPCs, sessions and an encounter builder on the SRD’s Battle Points, with a live table your players join.',
+    body: 'Party, Fear, countdowns, NPCs, sessions and an encounter builder on the SRD’s Battle Points. Your players join with a link and bring their characters.',
     stats: []
   },
   changelog: {

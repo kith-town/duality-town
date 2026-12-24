@@ -23,7 +23,7 @@ import LevelUp from './LevelUp'
 import PrintCards from './PrintCards'
 import QuickStart from './QuickStart'
 import Roster from './Roster'
-import { SeatWaiting, useCampaignLeft, useCarried } from './SeatWaiting'
+import { SeatWaiting, useCampaignLeft, useCampaignOf, useCarried } from './SeatWaiting'
 import Shared from './Shared'
 import Sheet from './Sheet'
 import { createCharacter, href, type SheetPage, useCharacters, useRoute } from './store'
@@ -135,6 +135,7 @@ function Stop({ c }: { c: Character }) {
 function OwnSheet({ c, page }: { c: Character; page: SheetPage }) {
   const at = useParty(c.id)
   const carried = useCarried(c)
+  const kept = useCampaignOf(c)
   useCampaignLeft(c)
   return (
     <>
@@ -150,7 +151,7 @@ function OwnSheet({ c, page }: { c: Character; page: SheetPage }) {
                 name: at.table.name.trim() || 'Untitled campaign',
                 fear: at.table.fear
               }
-            : undefined
+            : (kept ?? undefined)
         }
         notice={
           at ? (

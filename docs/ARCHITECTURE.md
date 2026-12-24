@@ -152,7 +152,8 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   (`encounter.ts`) is the SRD's Battle Points (p.94), adjustments that follow from the roster are
   applied automatically, and countdowns follow p.91. It is drawn with the sheet's halves,
   blocks, marks and notes; its own styles are `campaigns/campaigns.css`, and a stat block is
-  `campaigns/StatBlocks.tsx` in the encounter builder, the running fight and on paper.
+  `campaigns/StatBlocks.tsx`. The screen that ran a fight, and who is online, are away for now
+  (Jrvs, December 2026): a campaign keeps the marks its fights had (`campaigns/fight.ts`), and the room still says who has a socket open.
   A campaign page is the same for its GM and its players (`campaigns/CampaignFrame.tsx`): on the dark
   half its name, Fear (with the rests that give it, for the GM), the countdowns and who is in it, on every tab; on the light half one tab. Notes
   is the GM's alone. The last tab, Kith.town, has all that is done through Kith.town
@@ -161,7 +162,7 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   `server/kithStart.ts`, [ADR-006](adr/006-kith-managed-tables.md)); the ones already made carry on as they are.
 - **Players and the live table** ([ADR-004](adr/004-live-table.md), `campaigns/LiveTable.tsx`,
   `src/table/`, `src/server/table/`): the GM invites players from the Party ("Invite players", a
-  link to `/campaigns/join/<invite>/`); the page names the campaign and its GM, and a signed-in player joins on a press (`/campaigns/t/<id>/`), brings a Builder character and stay
+  link to `/campaigns/join/<invite>/`); the page names the campaign and its GM, and a signed-in player joins on a press (`/campaigns/t/<id>/`), brings a Builder character (the campaign links to it: it is marked on its own sheet alone, and the Builder's list names its campaign) and stay
   members until they leave or are removed. One SQLite Durable
   Object per table (`TableRoom`) holds Fear, countdowns and the characters, and answers every
   change with a snapshot over hibernating WebSockets; D1 (`live_tables`, `table_seats`) says who

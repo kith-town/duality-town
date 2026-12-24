@@ -7,8 +7,8 @@
  * The GM's campaign stays the one they edit (in this browser and their
  * account): `GmSync` keeps its name, Fear, countdowns and rules and the room's
  * the same (`roomSync.ts`), and folds the players' seats into the party. A player's
- * character stays theirs too, in the Builder: the table view marks it with
- * the Builder's own store and sends it to the room after every change.
+ * character stays theirs too, in the Builder, where alone it is marked: every
+ * change goes to the room, and the campaign links to it.
  */
 
 import { Button } from 'kithtown/ui/react/button'
@@ -288,12 +288,12 @@ export async function removeFromTable(
   updateCampaign(c.id, x => ({ ...x, party: x.party.filter(m => m.seat !== accountId) }))
 }
 
-/** The players at campaign `c`'s table, by account: their name and whether they are here now. */
-export function usePlayers(c: Campaign): Map<string, { name: string; online: boolean }> {
+/** The players at campaign `c`'s table, by account: their name. */
+export function usePlayers(c: Campaign): Map<string, { name: string }> {
   const info = useCampaignTable(c)
   const { table } = useTable(info?.id ?? null)
   return useMemo(
-    () => new Map((table?.seats ?? []).map(s => [s.accountId, { name: s.name, online: s.online }])),
+    () => new Map((table?.seats ?? []).map(s => [s.accountId, { name: s.name }])),
     [table]
   )
 }

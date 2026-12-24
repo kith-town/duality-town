@@ -32,12 +32,7 @@ export function PartyPane({ party }: { party: Party | null }) {
       {party.allies.length ? (
         <div className="party-grid">
           {party.allies.map(a => (
-            <PartyCard
-              key={a.account}
-              c={a.c}
-              player={{ name: a.player, online: a.online }}
-              sheet={a.sheet}
-            />
+            <PartyCard key={a.account} c={a.c} player={{ name: a.player }} sheet={a.sheet} />
           ))}
         </div>
       ) : (

@@ -83,7 +83,7 @@ export default function Sheet({
   /** A seat's sheet in a campaign: its back link, player, actions and notice. */
   table?: AtTable | null
   /** The campaign their own character plays in: its page and its Fear. */
-  campaign?: { href: string; name: string; fear: number } | undefined
+  campaign?: { href: string; name: string; fear?: number } | undefined
   /** On someone else's sheet: who may change it, one row over the name. */
   lead?: ReactNode
   /** Over every page: the GM's suggestions, on the player's own sheet. */

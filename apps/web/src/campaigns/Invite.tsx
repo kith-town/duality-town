@@ -131,7 +131,7 @@ export function Invite({ c }: { c: Campaign }) {
         <span role="status">
           {status === 'live'
             ? seats.length
-              ? `${counted(seats.length, 'player')}, ${seats.filter(s => s.online).length} online`
+              ? counted(seats.length, 'player')
               : 'no players have joined yet'
             : status === 'ended'
               ? 'not connected'

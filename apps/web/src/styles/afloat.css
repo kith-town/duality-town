@@ -4,16 +4,7 @@
    the footer. The pause the stop sign puts up, at the page's top, is here too (table/stop.tsx). */
 
 :root {
-  /* What stands at the window's foot under all of it. */
-  --foot-lift: 0px;
-  --foot: calc(max(1rem, env(safe-area-inset-bottom)) + var(--foot-lift));
-}
-/* The run screen's tabs, once its parts are a tab each (and up to where a scrollbar may be all that
-   makes it so). */
-@media (max-width: 65rem) {
-  :root:has(.run) {
-    --foot-lift: 2.75rem;
-  }
+  --foot: max(1rem, env(safe-area-inset-bottom));
 }
 .afloat {
   position: sticky;
@@ -180,18 +171,6 @@
 @media screen and (min-width: 60.01rem) and (max-width: 84rem) {
   :root:has(st-stop-sign) .half-dark > .stay {
     padding-bottom: var(--stop-room);
-  }
-}
-/* The parts of the run screen end over its tabs, so what they need is the sign's own height. */
-@media screen and (max-width: 84rem) {
-  :root:has(st-stop-sign) .run st-live::part(side) {
-    padding-bottom: 5.25rem;
-  }
-}
-@media screen and (max-width: 65rem) {
-  :root:has(st-stop-sign) .run st-live::part(main),
-  :root:has(st-stop-sign) .run st-live::part(bottom) {
-    padding-bottom: 5.25rem;
   }
 }
 /* One half over the other, with buttons along the foot: the sign stands over them, what the page

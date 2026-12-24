@@ -135,8 +135,6 @@ export type CampaignSummary = {
   fear: number | null
   countdowns: { name: string; value: number; start: number | null; kind: string | null }[]
   encounters: number
-  /** Encounters by status: planned, running, done. */
-  encounterStatus: Record<string, number>
   sessions: { count: number; last: string | null }
 }
 
@@ -148,11 +146,6 @@ export function summarizeCampaign(b: Body): CampaignSummary | null {
     const name = str((p as Body | null)?.name)
     return name ? [{ name, level: num((p as Body).level) }] : []
   })
-  const encounterStatus: Record<string, number> = {}
-  for (const e of list(b.encounters)) {
-    const status = str((e as Body | null)?.status) ?? 'planned'
-    encounterStatus[status] = (encounterStatus[status] ?? 0) + 1
-  }
   const sessions = list(b.sessions)
     .map(x => x as Body | null)
     .filter((x): x is Body => !!x)
@@ -173,7 +166,6 @@ export function summarizeCampaign(b: Body): CampaignSummary | null {
         : []
     }),
     encounters: list(b.encounters).length,
-    encounterStatus,
     sessions: {
       count: sessions.length,
       last: sessions[0] ? str(sessions[0].title)?.trim() || null : null
@@ -368,9 +360,6 @@ export function characterCard(c: CharacterSummary): Card {
 const MAX_FEAR = 12
 
 export function campaignCard(g: CampaignSummary): Card {
-  const done = g.encounterStatus.done ?? 0
-  const running = g.encounterStatus.running ?? 0
-  const planned = g.encounterStatus.planned ?? 0
   const head = [
     title(asWritten(g.name), ['Campaign', plural(g.party.length, 'player')]),
     ...(g.pitch ? [`*${asWritten(g.pitch)}*`] : [])
@@ -382,13 +371,7 @@ export function campaignCard(g: CampaignSummary): Card {
           `**Party** ${g.members.map(m => (m.level ? `${asWritten(m.name)} (${m.level})` : asWritten(m.name))).join(' · ')}`
         ]
       : []),
-    `**Encounters** ${
-      g.encounters
-        ? [running && `${running} running`, planned && `${planned} planned`, done && `${done} done`]
-            .filter(Boolean)
-            .join(' · ')
-        : 'None yet'
-    }`,
+    `**Encounters** ${g.encounters || 'None yet'}`,
     ...(g.sessions.count
       ? [
           `**Sessions** ${g.sessions.count}${g.sessions.last ? ` · last: ${asWritten(g.sessions.last)}` : ''}`

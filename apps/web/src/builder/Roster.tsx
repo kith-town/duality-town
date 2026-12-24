@@ -15,6 +15,7 @@ import { DemiplaneButton, DemiplaneSaid, type DemiplaneSaidState } from './Demip
 import { Face } from './Face'
 import { Halves, PageName, Waiting } from './Halves'
 import { cap } from './marks'
+import { useCampaignOf } from './SeatWaiting'
 import { addCharacters, createCharacter, deleteCharacter, href, newId } from './store'
 import { characterSync } from './sync'
 import { tint } from './tint'
@@ -150,6 +151,7 @@ function Entry({ c }: { c: Character }) {
   const done = stepsDone(c)
   const ready = done === REQUIRED_STEPS.length
   const name = c.name || 'Unnamed'
+  const campaign = useCampaignOf(c)
   const edit = ready ? 'Edit' : 'Keep building'
   const heritage = [d.community?.name, d.ancestryName].filter(Boolean).join(' ')
   return (
@@ -165,6 +167,11 @@ function Entry({ c }: { c: Character }) {
             .join(', ')}
         </p>
         {heritage && <p className="says">{heritage}</p>}
+        {campaign && (
+          <p className="roster-camp">
+            In <a href={campaign.href}>{campaign.name}</a>
+          </p>
+        )}
         {!ready && (
           <p className="roster-left">
             Unfinished: {done} of {REQUIRED_STEPS.length} steps
