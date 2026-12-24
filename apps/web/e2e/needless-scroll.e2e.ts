@@ -142,24 +142,24 @@ test('a campaign scrolls only when its content demands it', async ({ page }) => 
   await expect(page).toHaveURL(/\/campaigns\/g\/[^/]+\/$/)
   const base = new URL(page.url()).pathname
   await holds(page, 'Overview')
-  for (const view of ['party', 'table', 'safety', 'notes', 'kith', 'rules']) {
+  for (const view of ['party', 'prep', 'safety', 'notes', 'kith', 'rules']) {
     await visit(page, `${base}${view}/`)
     await expect(page.locator('.camp')).toBeVisible()
     await holds(page, view)
   }
 
-  await visit(page, `${base}table/`)
+  await visit(page, `${base}prep/`)
   await page.getByRole('button', { name: 'New adversary' }).click()
   await expect(page).toHaveURL(/\/h\/[^/]+\/$/)
   await holds(page, 'a homebrew adversary')
 
   await visit(page, base)
   await page.getByRole('button', { name: 'Build the first encounter' }).click()
-  await expect(page).toHaveURL(/\/e\/[^/]+\/$/)
+  await expect(page).toHaveURL(/\/e\/[^/]+\//)
   await holds(page, 'an encounter')
-  await page.getByRole('link', { name: 'Scene' }).click()
-  await expect(page).toHaveURL(/\/scene\/$/)
-  await holds(page, 'its scene')
+  await page.getByRole('link', { name: 'The fight' }).click()
+  await expect(page).toHaveURL(/\/fight\/$/)
+  await holds(page, 'its fight')
 
   await visit(page, '/campaigns/')
   await expect(page.getByRole('button', { name: 'New campaign' })).toBeVisible()
@@ -177,7 +177,7 @@ test('a live table scrolls only when its content demands it', async ({ page }) =
   await visit(page, '/campaigns/t/e2e/')
   await expect(page.getByRole('heading', { name: 'The Witherwild' })).toBeVisible()
   await holds(page, 'the table')
-  for (const view of ['party', 'table', 'safety', 'kith']) {
+  for (const view of ['party', 'rules', 'safety', 'kith']) {
     await visit(page, `/campaigns/t/e2e/${view}/`)
     await expect(page.locator('.camp')).toBeVisible()
     await holds(page, `the table: ${view}`)

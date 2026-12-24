@@ -232,7 +232,7 @@ dialog.win > .win-body {
   text-align: left;
   cursor: pointer;
 }
-.beast-list ul {
+.beast-list {
   display: grid;
   gap: 4px;
 }

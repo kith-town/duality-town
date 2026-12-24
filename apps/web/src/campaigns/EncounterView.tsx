@@ -1,40 +1,37 @@
 /**
- * The encounter builder, `/campaigns/g/<id>/e/<eid>/`. On the dark half the fight itself: whom it is
- * for, its Battle Points, and who is in it so far. On the light half what goes in it, a tab each:
- * the adversaries to choose from, and the scene around them.
+ * An encounter, `/campaigns/g/<id>/e/<eid>/`. On the dark half its make-up: whom it is for, its
+ * Battle Points, and who is in it so far. The light half has two tabs: the fight to run it from, with
+ * the stat block of everyone in it and the scene around them, and the adversaries to add. On a phone
+ * the numbers are in the row under the tabs (`builder/PhoneTop.tsx`).
  */
 
-import { keepPlace, pressable } from 'kithtown/ui/focus'
+import { focusWords, keepPlace } from 'kithtown/ui/focus'
 import { Button } from 'kithtown/ui/react/button'
 import { say } from 'kithtown/ui/say'
+import { type MouseEvent, useState } from 'react'
 import { Halves, PageName } from '../builder/Halves'
 import { Note } from '../builder/Note'
 import { Part } from '../builder/Part'
+import { PHONE, PhoneTop } from '../builder/PhoneTop'
 import { useCharacters } from '../builder/store'
 import { Facets } from '../lib/Facets'
 import { navigate } from '../lib/router'
 import { offerUndo, putBack } from '../lib/undo'
+import { useMedia } from '../lib/useMedia'
 import { AdversaryList, findOf } from './AdversaryList'
 import type { Campaign, Encounter } from './campaign'
-import { ENVIRONMENTS, findEnvironment, pageOf } from './data'
-import {
-  BP_COST,
-  type Budget,
-  budget,
-  type Choices,
-  HEAVY,
-  INTENSITY,
-  LIGHT,
-  lineCost
-} from './encounter'
+import { ENVIRONMENTS, findEnvironment } from './data'
+import { Adjust, Dial, EncounterRow, Points } from './EncounterPoints'
+import { BP_COST, budget, HEAVY, INTENSITY, lineCost } from './encounter'
 import { picksOf, withCount, withOneMore } from './fight'
 import { useSeats } from './LiveTable'
-import { Check, counted, EntryOptions, InPlace } from './parts'
+import { Named } from './Named'
+import { counted, EntryOptions } from './parts'
 import { partyTier, resolve } from './party'
-import { EnvironmentCard } from './StatBlocks'
+import { AdversaryCard, blockOf, EnvironmentCard } from './StatBlocks'
 import { ENCOUNTER_TABS, type EncounterTab, href, updateCampaign } from './store'
 
-const TAB_NAMES: Record<EncounterTab, string> = { adversaries: 'Adversaries', scene: 'Scene' }
+const TAB_NAMES: Record<EncounterTab, string> = { fight: 'The fight', add: 'Add adversaries' }
 
 const LEVELS = ['', 'Level 1', 'Levels 2–4', 'Levels 5–7', 'Levels 8–10']
 
@@ -43,12 +40,17 @@ type Patch = (p: Partial<Encounter>) => void
 export default function EncounterView({
   c,
   e,
-  tab
+  tab: asked
 }: {
   c: Campaign
   e: Encounter
-  tab: EncounterTab
+  /** The one its address names. */
+  tab: EncounterTab | null
 }) {
+  // As it was opened: the first adversary added does not take the list away.
+  const [first] = useState<EncounterTab>(e.roster.length ? 'fight' : 'add')
+  const tab = asked ?? first
+  const phone = useMedia(PHONE)
   const set = (change: (e: Encounter) => Encounter) =>
     updateCampaign(c.id, x => ({
       ...x,
@@ -69,234 +71,135 @@ export default function EncounterView({
     e.status !== 'done' &&
     (party.partySize !== e.partySize || party.tier !== e.tier)
 
-  return (
-    <Halves
-      className="camp enc"
-      side={
-        <>
-          <PageName
-            back={{ href: href.campaign(c.id), label: c.name || 'The campaign' }}
-            title={
-              <InPlace
-                label="Encounter name"
-                value={e.name}
-                placeholder="Name the encounter"
-                wide={18}
-                onChange={name => patch({ name })}
-              />
-            }
-          />
-          <div className="dials">
-            <Dial
-              name="PCs"
-              value={e.partySize}
-              max={8}
-              less="One PC fewer"
-              more="One more PC"
-              onChange={partySize => patch({ partySize })}
-            />
-            <Dial
-              name="Tier"
-              says={LEVELS[e.tier]}
-              value={e.tier}
-              max={4}
-              less="A lower tier"
-              more="A higher tier"
-              onChange={tier => patch({ tier })}
-            />
-          </div>
-          {stale && (
-            <p className="notice enc-stale">
-              Your party is now {counted(party.partySize, 'PC')} at Tier {party.tier}.{' '}
-              <Button native size="sm">
-                <button type="button" className="mini" onClick={() => patch(party)}>
-                  Use these
-                </button>
-              </Button>
-            </p>
-          )}
-          <Points b={b} />
-          <Adjust b={b} e={e} patch={patch} heavy={picks.some(p => HEAVY.includes(p.type))} />
-          <InThisFight c={c} e={e} b={b} set={set} />
-        </>
-      }
+  const back = { href: href.campaign(c.id), label: c.name || 'The campaign' }
+  const heading = (
+    <Named
+      name={e.name.trim() || 'Untitled encounter'}
+      edit="Edit the encounter’s name"
+      line={phone && <p>{c.name.trim() || 'Untitled campaign'}</p>}
     >
-      <div className="sheet-bar">
-        <nav className="sheet-tabs" aria-label="Encounter">
-          {ENCOUNTER_TABS.map(t => (
-            <a
-              key={t}
-              href={`${href.encounter(c.id, e.id, t)}${t === 'adversaries' ? findOf(e.id) : ''}`}
-              aria-current={t === tab ? 'page' : undefined}
-            >
-              {TAB_NAMES[t]}
-            </a>
-          ))}
-        </nav>
-      </div>
-      {tab === 'scene' ? (
-        <Scene c={c} e={e} patch={patch} />
-      ) : (
-        <AdversaryList
-          c={c}
-          e={e}
-          left={b.left}
-          total={b.total}
-          onAdd={a => {
-            set(x => withOneMore(c, x, a))
-            say(`${a.name} added`)
-          }}
-        />
-      )}
-    </Halves>
+      <label className="wide">
+        Encounter name
+        <input value={e.name} onChange={ev => patch({ name: ev.target.value })} />
+      </label>
+    </Named>
   )
-}
-
-/** A number the GM sets, over its name. */
-function Dial({
-  name,
-  says,
-  value,
-  max,
-  less,
-  more,
-  onChange
-}: {
-  name: string
-  says?: string | undefined
-  value: number
-  max: number
-  less: string
-  more: string
-  onChange: (n: number) => void
-}) {
-  return (
-    <div className="figure">
-      <span className="stepper">
-        <button
-          type="button"
-          aria-label={less}
-          {...pressable(value <= 1, () => onChange(value - 1))}
-        >
-          −
+  const links = ENCOUNTER_TABS.map(t => ({
+    key: t,
+    href: `${href.encounter(c.id, e.id, t)}${t === 'add' ? findOf(e.id) : ''}`,
+    here: t === tab,
+    children: TAB_NAMES[t]
+  }))
+  const dials = {
+    PCs: (
+      <Dial
+        name="PCs"
+        value={e.partySize}
+        max={8}
+        less="One PC fewer"
+        more="One more PC"
+        onChange={partySize => patch({ partySize })}
+      />
+    ),
+    Tier: (
+      <Dial
+        name="Tier"
+        says={LEVELS[e.tier]}
+        value={e.tier}
+        max={4}
+        less="A lower tier"
+        more="A higher tier"
+        onChange={tier => patch({ tier })}
+      />
+    )
+  }
+  const points = (
+    <>
+      <Points b={b} heavy={picks.some(p => HEAVY.includes(p.type))} />
+      <Adjust b={b} e={e} patch={patch} />
+    </>
+  )
+  const changed = stale && (
+    <p className="notice enc-stale">
+      Your party is now {counted(party.partySize, 'PC')} at Tier {party.tier}.{' '}
+      <Button native size="sm">
+        <button type="button" className="mini" onClick={() => patch(party)}>
+          Use these
         </button>
-        <b className="num">{value}</b>
-        <button
-          type="button"
-          aria-label={more}
-          {...pressable(value >= max, () => onChange(value + 1))}
-        >
-          +
-        </button>
-      </span>
-      <span className="figure-name">
-        {name}
-        {says && <small>{says}</small>}
-      </span>
-    </div>
+      </Button>
+    </p>
   )
-}
+  /** To someone's block, from their name in the list. */
+  const toBlock = (ev: MouseEvent, slug: string) => {
+    if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return
+    ev.preventDefault()
+    if (tab !== 'fight') navigate(href.encounter(c.id, e.id, 'fight'))
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        const block = document.getElementById(blockOf(slug))
+        block?.scrollIntoView({ block: 'start' })
+        focusWords(block?.querySelector('h3'))
+      })
+    )
+  }
+  const fight = <InThisFight c={c} e={e} set={set} toBlock={toBlock} />
 
-/** What there is to spend, a mark to a point: gold once spent, red over what there is. */
-function Points({ b }: { b: Budget }) {
   return (
-    <section className="guard" aria-label="Battle Points">
-      <div className="figure points">
-        <Note
-          className="num"
-          label={`${b.left} Battle Points left`}
-          title="Battle Points"
-          text="A fair fight spends about all of these. Each type of adversary has its own cost."
-          lines={b.working}
-          total={b.total}
-          page={94}
-          href="/rules/adversaries-and-environments/#building-balanced-encounters"
-        >
-          {b.left < 0 ? `−${-b.left}` : b.left}
-        </Note>
-        <span className="figure-name">left</span>
-      </div>
-      <div className="vital">
-        <div className="vital-name">
-          <h2>Battle Points</h2>
-          <span className="of">
-            {b.spent} of {b.total} spent
-          </span>
-        </div>
-        <div
-          className="bp-bar"
-          role="img"
-          aria-label={`${b.spent} of ${b.total} Battle Points spent`}
-        >
-          {Array.from({ length: Math.max(b.spent, b.total) }, (_, i) => (
-            <i key={i} className={i >= b.total ? 'over' : i < b.spent ? 'on' : undefined} />
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-const PACES: [pace: Choices['pace'], name: string, points: string][] = [
-  ['easier', 'Easier', '−1'],
-  ['standard', 'Standard', ''],
-  ['harder', 'Harder', '+2']
-]
-
-/** What changes the points: the GM's own choices, then what follows from who is in the fight. */
-function Adjust({
-  b,
-  e,
-  patch,
-  heavy
-}: {
-  b: Budget
-  e: Encounter
-  patch: Patch
-  /** A Bruiser, Horde, Leader or Solo is in it: the point for having none is gone. */
-  heavy: boolean
-}) {
-  const choose = (p: Partial<Choices>) => patch({ choices: { ...e.choices, ...p } })
-  return (
-    <div className="adjust">
-      <Facets label="How hard a fight">
-        {PACES.map(([pace, name, points]) => (
-          <Button native size="sm" key={pace}>
-            <button
-              type="button"
-              className="facet"
-              aria-pressed={e.choices.pace === pace}
-              onClick={() => choose({ pace })}
-            >
-              {name}
-              {points && <small>{points}</small>}
-            </button>
-          </Button>
-        ))}
-      </Facets>
-      <Check checked={e.choices.damageBoost} onChange={damageBoost => choose({ damageBoost })}>
-        +1d4 (or +2) to all adversary damage <span className="of">−2</span>
-      </Check>
-      {b.adjustments
-        .filter(a => a.auto)
-        .map(a => (
-          <p key={a.key} className="adj-row">
-            {a.label}{' '}
-            <span className="of">
-              {a.value > 0 ? '+' : '−'}
-              {Math.abs(a.value)}
-            </span>
-          </p>
-        ))}
-      {heavy && (
-        <p className="adj-row gone">
-          <s>
-            {LIGHT} <span className="of">+1</span>
-          </s>{' '}
-          No longer applies
-        </p>
+    <>
+      {phone && (
+        <PhoneTop back={back} name={heading} label="Encounter" tabs={links}>
+          <EncounterRow e={e} b={b} dials={dials} points={points} />
+        </PhoneTop>
       )}
-    </div>
+      <Halves
+        className={
+          phone ? `camp enc under-ph${tab === 'fight' || stale ? '' : ' light-only'}` : 'camp enc'
+        }
+        side={
+          phone ? (
+            <>
+              {changed}
+              {tab === 'fight' && fight}
+            </>
+          ) : (
+            <>
+              <PageName back={back} heading={heading} />
+              <div className="dials">
+                {dials.PCs}
+                {dials.Tier}
+              </div>
+              {changed}
+              {points}
+              {fight}
+            </>
+          )
+        }
+      >
+        {!phone && (
+          <div className="sheet-bar">
+            <nav className="sheet-tabs" aria-label="Encounter">
+              {links.map(l => (
+                <a key={l.key} href={l.href} aria-current={l.here ? 'page' : undefined}>
+                  {l.children}
+                </a>
+              ))}
+            </nav>
+          </div>
+        )}
+        {tab === 'fight' ? (
+          <Fight c={c} e={e} patch={patch} />
+        ) : (
+          <AdversaryList
+            c={c}
+            e={e}
+            onAdd={a => {
+              set(x => withOneMore(c, x, a))
+              say(`${a.name} added`)
+            }}
+          />
+        )}
+      </Halves>
+    </>
   )
 }
 
@@ -304,16 +207,15 @@ function Adjust({
 function InThisFight({
   c,
   e,
-  b,
-  set
+  set,
+  toBlock
 }: {
   c: Campaign
   e: Encounter
-  b: Budget
   set: (change: (e: Encounter) => Encounter) => void
+  toBlock: (ev: MouseEvent, slug: string) => void
 }) {
   const picks = picksOf(c, e)
-  const heavy = picks.some(p => HEAVY.includes(p.type))
   const higher = picks.filter(p => p.tier > e.tier)
   return (
     <section className="cds" aria-label="In this fight">
@@ -342,7 +244,10 @@ function InThisFight({
             return (
               <li key={p.slug} className="tally">
                 <span className="tally-what">
-                  <a href={pageOf('adversaries', p.a) ?? href.homebrew(c.id, p.slug, e.id)}>
+                  <a
+                    href={`${href.encounter(c.id, e.id, 'fight')}#${blockOf(p.slug)}`}
+                    onClick={ev => toBlock(ev, p.slug)}
+                  >
                     {name}
                   </a>
                   <small>
@@ -388,13 +293,6 @@ function InThisFight({
           })}
         </ul>
       )}
-      {b.left < 0 && (
-        <p className="notice enc-warn">
-          {counted(-b.left, 'point')} over budget
-          {heavy && b.left === -1 && ', because the +1 above no longer applies'}. Drop an adversary,
-          or accept a harder fight.
-        </p>
-      )}
       {higher.length > 0 && (
         <p className="says">
           {higher.map(p => p.a.name).join(', ')} {higher.length === 1 ? 'is' : 'are'} from a higher
@@ -405,9 +303,13 @@ function InThisFight({
   )
 }
 
-/** What is around the fight: how much Fear it is worth, where it is, and the GM's own notes. */
-function Scene({ c, e, patch }: { c: Campaign; e: Encounter; patch: Patch }) {
+/**
+ * All it takes to run it: the stat block of everyone in it, and beside them how much Fear the scene is
+ * worth, where it is, and the GM's own notes.
+ */
+function Fight({ c, e, patch }: { c: Campaign; e: Encounter; patch: Patch }) {
   const env = findEnvironment(e.environment, c.homebrew)
+  const picks = picksOf(c, e)
   const remove = () => {
     const at = c.encounters.findIndex(x => x.id === e.id)
     navigate(href.campaign(c.id))
@@ -417,7 +319,28 @@ function Scene({ c, e, patch }: { c: Campaign; e: Encounter; patch: Patch }) {
     )
   }
   return (
-    <div className="pane-body two">
+    <div className="pane-body two fight">
+      <section className="foes" aria-label="Stat blocks">
+        {picks.length === 0 ? (
+          <>
+            <p className="says">
+              Nobody is in this fight yet. The stat block of everyone you add is here.
+            </p>
+            <a className="btn" href={`${href.encounter(c.id, e.id, 'add')}${findOf(e.id)}`}>
+              Add adversaries
+            </a>
+          </>
+        ) : (
+          picks.map(p => (
+            <AdversaryCard
+              key={p.slug}
+              a={p.a}
+              count={p.count}
+              edit={href.homebrew(c.id, p.slug, e.id)}
+            />
+          ))
+        )}
+      </section>
       <div className="parts">
         <Part
           name="Fear to spend"
@@ -461,8 +384,6 @@ function Scene({ c, e, patch }: { c: Campaign; e: Encounter; patch: Patch }) {
           </select>
           {env && <EnvironmentCard e={env} />}
         </Part>
-      </div>
-      <div className="parts">
         <Part name="Notes">
           <textarea
             className="notes"

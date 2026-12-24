@@ -1,8 +1,8 @@
 /**
  * A campaign's countdowns, a line each: its name, and what is left of it between the presses that take
- * one off and put it back. The name says on hover how that countdown goes down, and holds what is
- * seldom wanted: a roll's ticks, back to the start, and taking it away. Players see the same lines
- * with nothing to press.
+ * one off and put it back. The name says on hover how that countdown goes down, and holds what a roll
+ * takes off it and what is seldom wanted: editing it, back to the start, and taking it away. Players
+ * see the same lines with nothing to press.
  */
 
 import { keepPlace, pressable } from 'kithtown/ui/focus'
@@ -24,21 +24,23 @@ import {
 } from './encounter'
 import { updateCampaign } from './store'
 
-const KINDS: Record<CountdownKind, { name: string; ticks: string }> = {
-  standard: { name: 'Standard', ticks: 'Goes down by 1 whenever a player makes an action roll.' },
+/** `takes`: how a roll takes it down, which the GM's own note has as buttons. */
+const KINDS: Record<CountdownKind, { name: string; is: string; takes?: string }> = {
+  standard: { name: 'Standard', is: 'Goes down by 1 whenever a player makes an action roll.' },
   progress: {
     name: 'Progress',
-    ticks:
-      'Counts toward something good. An action roll takes it down: by 1 on a success with Fear, 2 on a success with Hope, 3 on a critical success.'
+    is: 'Counts toward something good.',
+    takes:
+      'An action roll takes it down: by 1 on a success with Fear, 2 on a success with Hope, 3 on a critical success.'
   },
   consequence: {
     name: 'Consequence',
-    ticks:
-      'Counts toward something bad. An action roll takes it down: by 1 on a success with Fear, 2 on a failure with Hope, 3 on a failure with Fear.'
+    is: 'Counts toward something bad.',
+    takes:
+      'An action roll takes it down: by 1 on a success with Fear, 2 on a failure with Hope, 3 on a failure with Fear.'
   },
-  'long-term': { name: 'Long-term', ticks: 'Goes down after a rest, not after an action roll.' }
+  'long-term': { name: 'Long-term', is: 'Goes down after a rest, not after an action roll.' }
 }
-const RULES = { page: 91, href: '/rules/core-gm-mechanics/#countdowns' }
 
 /** A countdown as the table hears of it: a room of an older make leaves the last two out. */
 type Shown = Pick<Countdown, 'id' | 'name' | 'kind' | 'value' | 'start'> &
@@ -49,10 +51,12 @@ const times = (n: number) => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times
 function Line({
   c,
   onChange,
+  onEdit,
   onRemove
 }: {
   c: Shown
   onChange?: (change: (c: Countdown) => Countdown) => void
+  onEdit?: () => void
   onRemove?: () => void
 }) {
   const kind = KINDS[c.kind]
@@ -75,46 +79,62 @@ function Line({
   useSaid(`${c.value}/${triggered}`, `${c.name}, ${rang && c.value ? `triggered, ${left}` : left}`)
   const dynamic = c.kind === 'progress' || c.kind === 'consequence' ? c.kind : null
   return (
-    <li className={rang ? 'tally rang' : 'tally'}>
+    <li className={rang ? 'tally rang' : 'tally'} data-cd={c.id}>
       <span className="tally-what">
         <Note
           title={c.name}
           text={
             <>
-              <p>{kind.ticks}</p>
+              <p>
+                {kind.is} {!onChange && kind.takes}{' '}
+                <a href="/rules/core-gm-mechanics/#countdowns">SRD page 91</a>
+              </p>
               {c.loop && <p>Once it runs out it starts again.</p>}
             </>
           }
-          {...RULES}
+          more={
+            onChange &&
+            dynamic && (
+              <div className="tell-rolls">
+                <b>After a roll</b>
+                {ROLL_RESULTS.map(r => ({ ...r, n: dynamicTicks(dynamic, r.key) }))
+                  .filter(r => r.n > 0)
+                  .map(r => (
+                    <button
+                      key={r.key}
+                      type="button"
+                      {...pressable(c.value === 0, () => onChange(x => tick(x, r.n)))}
+                    >
+                      {r.label} <span>−{r.n}</span>
+                    </button>
+                  ))}
+              </div>
+            )
+          }
           acts={
             onChange && (
               <>
-                {dynamic &&
-                  ROLL_RESULTS.map(r => ({ ...r, n: dynamicTicks(dynamic, r.key) }))
-                    .filter(r => r.n > 0)
-                    .map(r => (
-                      <button
-                        key={r.key}
-                        type="button"
-                        className="lnk"
-                        {...pressable(c.value === 0, () => onChange(x => tick(x, r.n)))}
-                      >
-                        {r.label} −{r.n}
-                      </button>
-                    ))}
                 <button
                   type="button"
                   className="lnk"
-                  aria-label={`Reset ${c.name}`}
-                  {...pressable(c.value === c.start, () =>
-                    onChange(x => ({ ...x, value: x.start }))
-                  )}
+                  aria-label={`Edit ${c.name}`}
+                  onClick={onEdit}
                 >
-                  Back to {c.start}
+                  Edit
                 </button>
                 <button
                   type="button"
                   className="lnk"
+                  aria-label={`Reset ${c.name} to ${c.start}`}
+                  {...pressable(c.value === c.start, () =>
+                    onChange(x => ({ ...x, value: x.start }))
+                  )}
+                >
+                  Reset to {c.start}
+                </button>
+                <button
+                  type="button"
+                  className="lnk del"
                   aria-label={`Delete ${c.name}`}
                   onClick={e => {
                     keepPlace(e.currentTarget, '.tell')
@@ -168,62 +188,122 @@ export const changed = (
   change: (c: Countdown) => Countdown
 ): Countdown[] => list.map(c => (c.id === id ? change(c) : c))
 
-/** The GM's: each can be ticked, put back and taken away, and new ones begun. */
-export function Countdowns({ c }: { c: Campaign }) {
-  const [adding, setAdding] = useState(false)
+/** How many of them a phone shows until it is asked for all. */
+const FEW = 3
+
+/** The rest of a phone's list, once pressed. */
+function useFew<T>(list: readonly T[], few: boolean) {
+  const [all, setAll] = useState(false)
+  const cut = few && !all && list.length > FEW
+  return {
+    shown: cut ? list.slice(0, FEW) : list,
+    showAll: () => setAll(true),
+    more: cut && (
+      <button type="button" className="lnk" onClick={() => setAll(true)}>
+        All {list.length} countdowns
+      </button>
+    )
+  }
+}
+
+/** The GM's: each can be ticked, put back, changed and taken away, and new ones begun. */
+export function Countdowns({ c, few = false }: { c: Campaign; few?: boolean }) {
+  /** What is being written: a new one, or the one with this id. */
+  const [form, setForm] = useState<string | null>(null)
   const set = (change: (list: Countdown[]) => Countdown[]) =>
     updateCampaign(c.id, x => ({ ...x, countdowns: change(x.countdowns) }))
-  const opener = useRef<HTMLButtonElement>(null)
-  const was = useRef(false)
+  const { shown, showAll, more } = useFew(c.countdowns, few)
+  const part = useRef<HTMLElement>(null)
+  const was = useRef(form)
   useEffect(() => {
+    const closed = was.current
+    was.current = form
     // The form is gone with its focus: back to what opened it.
-    if (was.current && !adding) opener.current?.focus()
-    was.current = adding
-  }, [adding])
+    if (closed && !form)
+      part.current
+        ?.querySelector<HTMLElement>(
+          closed === NEW ? '.part-head .lnk' : `[data-cd="${CSS.escape(closed)}"] .tell`
+        )
+        ?.focus()
+  }, [form])
   return (
-    <section className="cds" aria-label="Countdowns">
+    <section className="cds" aria-label="Countdowns" ref={part}>
       <div className="part-head">
         <h2>Countdowns</h2>
         <span className="of">players see these</span>
-        {!adding && (
-          <button ref={opener} type="button" className="lnk" onClick={() => setAdding(true)}>
+        {form !== NEW && (
+          <button type="button" className="lnk" onClick={() => setForm(NEW)}>
             New<span className="sr-only"> countdown</span>
           </button>
         )}
       </div>
-      {c.countdowns.length > 0 && (
+      {shown.length > 0 && (
         <ul>
-          {c.countdowns.map(cd => (
-            <Line
-              key={cd.id}
-              c={cd}
-              onChange={change => set(list => changed(list, cd.id, change))}
-              onRemove={() =>
-                takeOff(c, 'countdowns', cd.id, `Deleted ${cd.name || 'the countdown'}`)
-              }
-            />
-          ))}
+          {shown.map(cd =>
+            form === cd.id ? (
+              <li key={cd.id}>
+                <CountdownForm
+                  was={cd}
+                  onSave={next => {
+                    // What is left stays, as far as the new size has room for it.
+                    set(list =>
+                      changed(list, cd.id, x => ({
+                        ...x,
+                        ...next,
+                        value: Math.min(x.value, next.start)
+                      }))
+                    )
+                    setForm(null)
+                  }}
+                  onClose={() => setForm(null)}
+                />
+              </li>
+            ) : (
+              <Line
+                key={cd.id}
+                c={cd}
+                onChange={change => set(list => changed(list, cd.id, change))}
+                onEdit={() => setForm(cd.id)}
+                onRemove={() =>
+                  takeOff(c, 'countdowns', cd.id, `Deleted ${cd.name || 'the countdown'}`)
+                }
+              />
+            )
+          )}
         </ul>
       )}
-      {adding && (
-        <NewCountdown
-          onAdd={cd => {
-            set(list => [...list, cd])
-            setAdding(false)
+      {more}
+      {form === NEW && (
+        <CountdownForm
+          onSave={({ name, start, kind, loop }) => {
+            set(list => [...list, { ...newCountdown(name, start, kind), loop }])
+            showAll()
+            setForm(null)
           }}
-          onClose={() => setAdding(false)}
+          onClose={() => setForm(null)}
         />
       )}
     </section>
   )
 }
 
-function NewCountdown({ onAdd, onClose }: { onAdd: (c: Countdown) => void; onClose: () => void }) {
-  const [name, setName] = useState('')
-  const [start, setStart] = useState(4)
-  const [kind, setKind] = useState<CountdownKind>('standard')
-  const [loop, setLoop] = useState(false)
-  /** Add was pressed with no name. */
+const NEW = 'new'
+
+/** A new countdown, or one as it `was`, to change. */
+function CountdownForm({
+  was,
+  onSave,
+  onClose
+}: {
+  was?: Countdown
+  onSave: (c: Pick<Countdown, 'name' | 'start' | 'kind' | 'loop'>) => void
+  onClose: () => void
+}) {
+  const [name, setName] = useState(was?.name ?? '')
+  const [start, setStart] = useState(was?.start ?? 4)
+  const [kind, setKind] = useState<CountdownKind>(was?.kind ?? 'standard')
+  const [loop, setLoop] = useState(was?.loop ?? false)
+  /** It was to be saved with no name. */
   const [nameless, setNameless] = useState(false)
   const wrong = useId()
   const first = useRef<HTMLInputElement>(null)
@@ -233,7 +313,7 @@ function NewCountdown({ onAdd, onClose }: { onAdd: (c: Countdown) => void; onClo
       className="fields cd-new"
       onSubmit={e => {
         e.preventDefault()
-        if (name.trim()) onAdd({ ...newCountdown(name.trim(), start, kind), loop })
+        if (name.trim()) onSave({ name: name.trim(), start, kind, loop })
         else {
           setNameless(true)
           first.current?.focus()
@@ -285,7 +365,9 @@ function NewCountdown({ onAdd, onClose }: { onAdd: (c: Countdown) => void; onClo
           ))}
         </select>
       </label>
-      <p className="wide says">{KINDS[kind].ticks}</p>
+      <p className="wide says">
+        {KINDS[kind].is} {KINDS[kind].takes}
+      </p>
       <label className="wide cd-loop">
         <input type="checkbox" checked={loop} onChange={e => setLoop(e.target.checked)} />
         Starts again once it runs out
@@ -293,7 +375,7 @@ function NewCountdown({ onAdd, onClose }: { onAdd: (c: Countdown) => void; onClo
       <div className="wide cd-go">
         <Button native>
           <button type="submit" className="go">
-            Add
+            {was ? 'Save' : 'Add'}
           </button>
         </Button>
         <button type="button" className="lnk" onClick={onClose}>
@@ -305,16 +387,18 @@ function NewCountdown({ onAdd, onClose }: { onAdd: (c: Countdown) => void; onClo
 }
 
 /** The players': the same countdowns, to read. */
-export function TableCountdowns({ list }: { list: readonly Shown[] }) {
+export function TableCountdowns({ list, few = false }: { list: readonly Shown[]; few?: boolean }) {
+  const { shown, more } = useFew(list, few)
   if (!list.length) return null
   return (
     <section className="cds" aria-label="Countdowns">
       <h2>Countdowns</h2>
       <ul>
-        {list.map(cd => (
+        {shown.map(cd => (
           <Line key={cd.id} c={cd} />
         ))}
       </ul>
+      {more}
     </section>
   )
 }

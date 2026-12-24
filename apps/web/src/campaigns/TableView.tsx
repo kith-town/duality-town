@@ -2,25 +2,25 @@ import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { callName, UNNAMED } from '../builder/callName'
 import { type Character, derive, upgrade } from '../builder/character'
-import { PageName, Waiting } from '../builder/Halves'
+import { Waiting } from '../builder/Halves'
 import { Part } from '../builder/Part'
+import { PHONE } from '../builder/PhoneTop'
 import { seatCharacters } from '../builder/party'
 import { allCharacters, href as builder } from '../builder/store'
 import { useSyncStatus as useCharacterSync } from '../builder/sync'
 import { catchUp } from '../builder/useParty'
-import { Afloat } from '../lib/Afloat'
 import { ask } from '../lib/ask'
 import { SESSION_UNKNOWN, sessionState, signIn, subscribeSession } from '../lib/auth/session'
 import { keepLast } from '../lib/lastOpened'
 import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
+import { useMedia } from '../lib/useMedia'
 import { forTable, stamp, useKithSeat, usePlayerSeat } from '../table/seat'
 import { sendTo, type TableState } from '../table/socket'
 import { TableStop } from '../table/stop'
 import { closeTable, useTables } from '../table/tables'
 import { CampaignFrame, TAB_NAMES, WhoIsIn } from './CampaignFrame'
 import { TableCountdowns } from './Countdowns'
-import { Fear } from './Fear'
 import { answerWanted, hasKithTab, PlayerKith, useKith } from './KithTab'
 import { PartyCard } from './PartyCard'
 import { NOT_IN_YET, Told } from './parts'
@@ -28,7 +28,7 @@ import { RollFeed } from './RollFeed'
 import { PlayerRules } from './RulesView'
 import { adopted } from './rulesets'
 import { TableSafety } from './Safety'
-import { SuggestedLine, Suggestions } from './SeatSuggestions'
+import { SuggestedLine, Suggestions, suggestedDot } from './SeatSuggestions'
 import { href, PLAYER_TABS, type PlayerTab } from './store'
 
 /** Out of Hit Points, with no death move made yet: the moves are on the sheet (`builder/LastMarks.tsx`). */
@@ -55,6 +55,7 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
     session.status === 'signedIn' ? id : null
   )
   const live = state.status === 'live'
+  const phone = useMedia(PHONE)
   const table = state.table
   usePageTitle(
     ...(table
@@ -92,12 +93,6 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
     sendTo(id, { type: 'character', character: c ? forTable(c) : null })
   }
 
-  const tabs = {
-    tabs: PLAYER_TABS.filter(t => t !== 'kith' || hasKithTab(id, kith)),
-    tab,
-    to: (t: PlayerTab) => href.tableTab(id, t),
-    wants: { kith: answerWanted(kith) }
-  }
   if (session.status === 'signedOut')
     return (
       <Told title="Campaign" back={LIST}>
@@ -131,57 +126,84 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
   const chars = seatCharacters(table.seats)
   const name = table.name.trim() || 'Untitled campaign'
   const waiting = assigned && tab === 'overview' ? table.suggestions : []
+  const rules = adopted(table.rules).length + table.rules.homebrew.length
+  // Beside the character, so one arriving never moves the marks being pressed; on a phone over them,
+  // since under them it would not be seen. There on every tab, so the Undo of one just applied
+  // outlasts a change of tab.
+  const suggestions = assigned && (
+    <div id="suggested" className={waiting.length ? undefined : 'no-box'}>
+      <Suggestions
+        tableId={id}
+        waiting={table.suggestions}
+        assigned={upgrade(assigned)}
+        away={tab !== 'overview'}
+      />
+    </div>
+  )
   // The GM's page as a player has it: the same dark half, to read, and the same tabs, of which
   // Overview is their own character beside the table's rolls.
   return (
     <>
       <TableStop ids={[id]} />
       <CampaignFrame
-        {...tabs}
-        counts={{ table: adopted(table.rules).length + table.rules.homebrew.length }}
-        side={
+        back={LIST}
+        name={
           <>
-            <PageName back={LIST} title={name}>
-              <p role="status">
-                GM {table.gm.name}
-                {live ? '' : '. Reconnecting…'}
-              </p>
-            </PageName>
-            <Fear value={table.fear} />
-            <TableCountdowns list={table.countdowns} />
-            <WhoIsIn
-              members={table.seats.map(s => {
-                const ch = chars.get(s.accountId)
-                const you = s.accountId === me
-                return {
-                  key: s.accountId,
-                  name: ch ? callName(ch) : s.name,
-                  sheet: !ch
-                    ? undefined
-                    : !you
-                      ? href.tablePc(id, s.accountId)
-                      : mine
-                        ? builder.sheet(mine.id)
-                        : undefined,
-                  says: you ? 'you' : ch ? s.name : 'choosing a character'
-                }
-              })}
-            />
+            <h1>{name}</h1>
+            <p role="status">
+              GM {table.gm.name}
+              {live ? '' : '. Reconnecting…'}
+            </p>
           </>
         }
+        fear={table.fear}
+        countdowns={<TableCountdowns list={table.countdowns} few={phone} />}
+        who={
+          <WhoIsIn
+            members={table.seats.map(s => {
+              const ch = chars.get(s.accountId)
+              const you = s.accountId === me
+              return {
+                key: s.accountId,
+                name: ch ? callName(ch) : s.name,
+                sheet: !ch
+                  ? undefined
+                  : !you
+                    ? href.tablePc(id, s.accountId)
+                    : mine
+                      ? builder.sheet(mine.id)
+                      : undefined,
+                says: you ? 'you' : ch ? s.name : 'choosing a character'
+              }
+            })}
+          />
+        }
+        // Turned off while it is open, the rules' tab says so before it goes.
+        tabs={PLAYER_TABS.filter(t =>
+          t === 'kith' ? hasKithTab(id, kith) : t !== 'rules' || rules > 0 || tab === 'rules'
+        )}
+        tab={tab}
+        to={t => href.tableTab(id, t)}
+        counts={{ rules }}
+        wants={{
+          kith: answerWanted(kith),
+          overview:
+            phone && assigned && tab !== 'overview'
+              ? suggestedDot(table.suggestions.length)
+              : undefined
+        }}
         acts={
-          <>
-            <LeaveButton id={id} />
-            {mine && (
-              <a className="go" href={builder.sheet(mine.id)}>
-                Open sheet
-              </a>
-            )}
-          </>
+          mine &&
+          !phone && (
+            <a className="go" href={builder.sheet(mine.id)}>
+              Open sheet
+            </a>
+          )
         }
       >
         <div className={tab === 'overview' ? 'pane-body two' : 'pane-body'}>
-          {assigned && tab !== 'overview' && (
+          {phone && suggestions}
+          {!phone && assigned && tab !== 'overview' && (
             <SuggestedLine waiting={table.suggestions.length} to={href.table(id)} />
           )}
           {tab === 'overview' && (
@@ -208,6 +230,11 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
               </select>
               {mine ? (
                 <>
+                  {phone && (
+                    <a className="btn" href={builder.sheet(mine.id)}>
+                      Open sheet
+                    </a>
+                  )}
                   <PartyCard c={mine} own sheet={builder.sheet(mine.id)} />
                   <div role="status">
                     {atLastHitPoint(mine) && (
@@ -271,28 +298,18 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
                   </article>
                 ))}
               </div>
+              <LeaveButton id={id} name={name} />
             </Part>
           )}
 
-          {tab === 'table' && <PlayerRules rules={table.rules} />}
+          {tab === 'rules' && <PlayerRules rules={table.rules} />}
 
           {tab === 'safety' && <TableSafety key={kithCampaignId ?? ''} id={id} />}
 
           {tab === 'kith' && <PlayerKith id={id} kith={kith} />}
 
-          {/* Beside the character, so a suggestion arriving never moves the marks being pressed;
-              there on every tab, so the Undo of one just applied outlasts a change of tab. */}
           <div className={tab === 'overview' ? 'parts' : 'no-box'}>
-            {assigned && (
-              <div id="suggested" className={waiting.length ? undefined : 'no-box'}>
-                <Suggestions
-                  tableId={id}
-                  waiting={table.suggestions}
-                  assigned={upgrade(assigned)}
-                  away={tab !== 'overview'}
-                />
-              </div>
-            )}
+            {!phone && suggestions}
             {tab === 'overview' && <RollFeed table={table} />}
           </div>
         </div>
@@ -319,14 +336,14 @@ function TableGone({ state }: { state: TableState }) {
   )
 }
 
-function LeaveButton({ id }: { id: string }) {
+function LeaveButton({ id, name }: { id: string; name: string }) {
   const [failed, setFailed] = useState<string | null>(null)
   const leave = async () => {
     setFailed(null)
     const sure = await ask({
-      heading: 'Leave this campaign?',
+      heading: `Leave ${name}?`,
       message: 'Your character stays yours. To come back you need an invite from the GM.',
-      confirmLabel: 'Leave'
+      confirmLabel: 'Leave campaign'
     })
     if (!sure) return
     try {
@@ -340,14 +357,14 @@ function LeaveButton({ id }: { id: string }) {
   }
   return (
     <>
-      <button type="button" className="act" onClick={() => void leave()}>
+      <button type="button" className="lnk" onClick={() => void leave()}>
         Leave campaign
       </button>
-      <Afloat>
-        <p className="start-said" role="alert">
+      {failed && (
+        <p className="live-error" role="alert">
           {failed}
         </p>
-      </Afloat>
+      )}
     </>
   )
 }

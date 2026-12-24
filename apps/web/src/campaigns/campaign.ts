@@ -137,11 +137,16 @@ export function newCountdown(name: string, start: number, kind: Countdown['kind'
   return { id: uid(), name, kind, start, value: start, loop: false, triggered: 0 }
 }
 
+const blankNpc = { name: '', description: '', motive: '', difficulty: null }
+const blankSession = { date: '', title: '', notes: '' }
+
 /** Fill in fields an older save lacks. */
 export function upgrade(c: Campaign): Campaign {
   return {
     ...newCampaign(c.id),
     ...c,
+    npcs: (c.npcs ?? []).map(n => ({ ...blankNpc, ...n })),
+    sessions: (c.sessions ?? []).map(s => ({ ...blankSession, ...s })),
     homebrew: cleanHomebrew(c.homebrew),
     rules: readRules(c.rules)
   }

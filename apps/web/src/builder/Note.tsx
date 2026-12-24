@@ -57,6 +57,7 @@ export function Note({
   total,
   page,
   href: to,
+  more,
   acts,
   glance,
   children
@@ -74,6 +75,8 @@ export function Note({
   /** The SRD page it comes from, linked to its page on this site. */
   page?: number | undefined
   href?: string | undefined
+  /** Under the words, and not read out with them: what is pressed in play. */
+  more?: ReactNode
   /** Buttons that belong to the thing, used too seldom to stand on the sheet. */
   acts?: ReactNode
   /** Only the mouse opens it: it stands in a row that is itself pressed, to read the same in full. */
@@ -227,6 +230,7 @@ export function Note({
               )}
             </ul>
           )}
+          {more}
           {(acts || page) && (
             <div className="tell-foot">
               {acts}

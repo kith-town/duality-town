@@ -1,6 +1,6 @@
 /**
  * A campaign's rules: the SRD's optional rulesets, adopted whole or rule by rule, and rules the GM
- * writes. The Table tab lists what is on, for the GM as for the players; `/campaigns/g/<id>/rules/`
+ * writes. The GM's Prep tab and the players' Rules tab list what is on; `/campaigns/g/<id>/rules/`
  * is where the GM turns them on and writes their own: on its dark half what the campaign plays by
  * now, on the light one every ruleset. Rules reach the sheets of the campaign's characters through
  * its table (`LiveTable.tsx`, `table/seat.ts`).
@@ -52,7 +52,7 @@ const Said = ({ rules }: { rules: Rule[] }) =>
     </p>
   ))
 
-/* ---- On the Table tab ---- */
+/* ---- On the Prep tab, and the players' Rules tab ---- */
 
 export function RulesList({ c }: { c: Campaign }) {
   const sets = adopted(c.rules)
@@ -152,7 +152,7 @@ export default function RulesView({ c }: { c: Campaign }) {
       side={
         <>
           <PageName
-            back={{ href: href.campaignTab(c.id, 'table'), label: c.name || 'The campaign' }}
+            back={{ href: href.campaignTab(c.id, 'prep'), label: c.name || 'The campaign' }}
             title="Rules"
           >
             <p>

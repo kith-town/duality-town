@@ -18,13 +18,13 @@ import {
   type CampaignCardWaiting,
   memberCampaign
 } from 'kithtown/kith/ui/react/campaign-card'
-import { ManagedBy } from 'kithtown/kith/ui/react/managed-by'
-import { Button } from 'kithtown/ui/react/button'
-import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
+import { Switch } from 'kithtown/ui/react/switch'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { sessionState } from '../lib/auth/session'
 import { hadSection, sawSection } from '../table/kithSection'
 import type { TableInfo } from '../table/tables'
 import type { Campaign } from './campaign'
+import { InvitePress } from './Invite'
 import { OnceOpen, useCampaignTable } from './LiveTable'
 
 /** Loads the kit's element; a failed load (a stale deploy) leaves the wrapper's plain host. */
@@ -234,15 +234,7 @@ function Unread({ why, again }: { why: string; again: () => void }) {
 }
 
 /** The section with no campaign to show, and why. */
-function KithWhyNot({
-  why,
-  gm = false,
-  children
-}: {
-  why: CampaignCardWaiting
-  gm?: boolean
-  children?: ReactNode
-}) {
+function KithWhyNot({ why, gm = false }: { why: CampaignCardWaiting; gm?: boolean }) {
   useEffect(() => {
     void define()
   }, [])
@@ -254,10 +246,6 @@ function KithWhyNot({
         pendingLabel={NOT_THERE_YET}
         unseatedLabel={gm ? NOT_SHOWN.gm : NOT_SHOWN.player}
       />
-      <div className="kith-foot">
-        <ManagedBy target="_blank">Powered by Kith.town</ManagedBy>
-        {children}
-      </div>
     </section>
   )
 }
@@ -268,14 +256,11 @@ const intoView = (message: HTMLElement | null) => message?.scrollIntoView({ bloc
 function KithCard({
   id,
   table,
-  onSide,
-  children
+  onSide
 }: {
   id: string
   table: ManagedTable
   onSide: (side: Side) => void
-  /** The GM's control over the tab, at its foot. */
-  children?: ReactNode
 }) {
   useEffect(() => {
     void define()
@@ -319,12 +304,6 @@ function KithCard({
         </p>
       )}
       <CampaignCard variant="member" campaign={memberCampaign(table)} onStAnswer={onStAnswer} />
-      <div className="kith-foot">
-        <ManagedBy target="_blank" href={table.url}>
-          Powered by Kith.town
-        </ManagedBy>
-        {children}
-      </div>
     </section>
   )
 }
@@ -335,14 +314,12 @@ export function CampaignKith({ c, kith }: { c: Campaign; kith: Kith }) {
     <OnceOpen
       c={c}
       soon={
-        <section className="kith" aria-label="Kith.town">
+        <section className="kith soon" aria-label="Kith.town">
           <p className="says">
             Kith.town keeps a campaign’s schedule, who is coming and its recaps. They show here once
             you invite players.
           </p>
-          <div className="kith-foot">
-            <ManagedBy target="_blank">Powered by Kith.town</ManagedBy>
-          </div>
+          <InvitePress c={c} brief />
         </section>
       }
       away="This campaign’s Kith.town side can’t be read just now."
@@ -374,7 +351,7 @@ function GmKith({
   kith: Kith
 }) {
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [failed, setFailed] = useState(false)
   // Not on Kith.town yet: its side is being set up after the table opened, so read again.
   const waiting =
     side !== undefined && 'table' in side && side.table === null && !side.off && !side.hidden
@@ -394,68 +371,89 @@ function GmKith({
     }
     // `name`: typed on, its side is made later.
   }, [waiting, info.id, name, setSide])
+  const hidden = side !== undefined && 'table' in side && side.hidden === true
   const hide = useCallback(
     async (hidden: boolean) => {
       setBusy(true)
-      setError(null)
+      setFailed(false)
       try {
         setSide(
           await kithSide(info.id, 'hide/', { method: 'PUT', body: JSON.stringify({ hidden }) })
         )
-      } catch (e) {
-        setError((e as Error).message)
+      } catch {
+        setFailed(true)
       } finally {
         setBusy(false)
       }
     },
     [info.id, setSide]
   )
-  const press = (hidden: boolean) => (
-    <Button native size="sm">
-      <button type="button" className="lnk" disabled={busy} onClick={() => void hide(hidden)}>
-        {hidden ? 'Hide this tab from everyone' : 'Show the tab to everyone'}
-      </button>
-    </Button>
-  )
   // A campaign with no name yet: it is not asked for until it has one.
   if (!name.trim() && !info.kithCampaignId) return <KithWhyNot why="setup" gm />
   if (side === undefined) return <Asking />
   // Unread (Kith.town or this site away): its Kith section waits, the GM's control does not.
   const read: Side = 'table' in side ? side : { table: null }
+  // The switch keeps its place under whatever this is, and the keyboard's on it.
   return (
     <>
       {read.table ? (
-        <KithCard id={info.id} table={read.table} onSide={setSide}>
-          {press(true)}
-        </KithCard>
+        <KithCard id={info.id} table={read.table} onSide={setSide} />
       ) : read.why ? (
-        <KithWhyNot why={read.why} gm>
-          {press(true)}
-        </KithWhyNot>
+        <KithWhyNot why={read.why} gm />
       ) : (
         <section className="kith" aria-label="Kith.town">
-          {read.hidden ? (
-            <>
-              <p className="says">
-                You hid this tab from everyone in the campaign. Kith.town still keeps its schedule
-                and recaps, and the X-Card stays.
-              </p>
-              {press(false)}
-            </>
-          ) : read.off ? (
+          {read.off && (
             <p className="says">You took this campaign off Kith.town. It plays on here alone.</p>
-          ) : (
-            <>
-              {'failed' in side && <Unread why={side.failed} again={again} />}
-              <div className="kith-foot">
-                <ManagedBy target="_blank">Powered by Kith.town</ManagedBy>
-                {press(true)}
-              </div>
-            </>
           )}
+          {read.hidden && (
+            <p className="says">
+              Nobody in the campaign sees this tab. Kith.town still keeps its schedule and recaps,
+              and the X-Card stays.
+            </p>
+          )}
+          {'failed' in side && <Unread why={side.failed} again={again} />}
         </section>
       )}
-      {error && <p className="live-error">{error}</p>}
+      {!read.off && (
+        <ForPlayers on={!hidden} busy={busy} failed={failed} onChange={on => void hide(!on)} />
+      )}
     </>
+  )
+}
+
+/** The GM's one control over the tab. It is saved as it is pressed, and says so if it was not. */
+function ForPlayers({
+  on,
+  busy,
+  failed,
+  onChange
+}: {
+  on: boolean
+  busy: boolean
+  failed: boolean
+  onChange: (on: boolean) => void
+}) {
+  useEffect(() => {
+    void import('kithtown/ui/switch').catch(() => undefined)
+  }, [])
+  return (
+    <div className="kith-shown">
+      <Switch
+        checked={on}
+        onChange={e => {
+          // It turns once that is saved.
+          e.preventDefault()
+          if (!busy) onChange(!on)
+        }}
+      >
+        Show this tab to players
+      </Switch>
+      <p className="says">They see the next game and can answer.</p>
+      {failed && (
+        <p className="live-error" role="alert">
+          That did not save. Try again.
+        </p>
+      )}
+    </div>
   )
 }

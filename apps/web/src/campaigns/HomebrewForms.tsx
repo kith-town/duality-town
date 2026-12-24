@@ -118,6 +118,9 @@ export function AdversaryForm({
     <>
       <Part name="What it is">
         <div className="fields">
+          <F label="Name" wide>
+            <input value={a.name} onChange={ev => set({ name: ev.target.value })} />
+          </F>
           <TierPick value={a.tier} onChange={tier => set(toTier(a, tier))} />
           <F label="Type">
             <select
@@ -271,6 +274,9 @@ export function EnvironmentForm({
   return (
     <Part name="What it is">
       <div className="fields">
+        <F label="Name" wide>
+          <input value={e.name} onChange={ev => set({ name: ev.target.value })} />
+        </F>
         <TierPick value={e.tier} onChange={tier => set({ tier })} />
         <F label="Type">
           <select

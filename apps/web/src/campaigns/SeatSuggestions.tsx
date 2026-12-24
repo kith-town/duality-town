@@ -148,6 +148,10 @@ export function Suggestions({
   )
 }
 
+/** On the name of the tab that lists them. */
+export const suggestedDot = (waiting: number): string | undefined =>
+  waiting ? suggested(waiting) : undefined
+
 /** On a tab that doesn't list them: that the GM suggested something, and the way there. */
 export function SuggestedLine({ waiting, to }: { waiting: number; to: string }) {
   if (!waiting) return null

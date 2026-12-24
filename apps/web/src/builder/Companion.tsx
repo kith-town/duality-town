@@ -76,7 +76,9 @@ export function CompanionBlock({ desk: { c, d, roll, deal, readOnly } }: { desk:
       {editing ? (
         <>
           <CompanionForm k={k} names={s.experiences.length} save={save} />
-          <h4>Training {s.toChoose > 0 && <span className="of">{s.toChoose} to choose</span>}</h4>
+          {(k.training.length > 0 || s.toChoose > 0) && (
+            <h4>Training {s.toChoose > 0 && <span className="of">{s.toChoose} to choose</span>}</h4>
+          )}
           <TrainingList
             k={k}
             toChoose={s.toChoose}
@@ -164,7 +166,7 @@ function CompanionForm({
           <input value={k.experiences[i] ?? ''} onChange={e => setName(i, e.target.value)} />
         </label>
       ))}
-      <label>
+      <label className="wide">
         Stress slots <small>from your companion sheet, before Resilient</small>
         <input
           type="number"

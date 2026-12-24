@@ -122,13 +122,13 @@ describe('routes', () => {
         eid: 'x1',
         tab
       })
-    expect(at('/campaigns/g/abc/e/x1/')).toMatchObject({ view: 'encounter', tab: 'adversaries' })
-    expect(at('/campaigns/g/abc/e/x1/run/')).toEqual({
-      view: 'encounter',
-      id: 'abc',
-      eid: 'x1',
-      tab: 'adversaries'
-    })
+    // Its own address says neither: the page opens the one that fits.
+    expect(at('/campaigns/g/abc/e/x1/')).toMatchObject({ view: 'encounter', tab: null })
+    // The addresses these had before.
+    for (const was of ['run', 'scene'])
+      expect(at(`/campaigns/g/abc/e/x1/${was}/`)).toMatchObject({ view: 'encounter', tab: 'fight' })
+    expect(at('/campaigns/g/abc/table/')).toMatchObject({ view: 'campaign', tab: 'prep' })
+    expect(at('/campaigns/t/t1/table/')).toMatchObject({ view: 'table', tab: 'rules' })
     expect(at('/campaigns/g/abc/pc/acct/')).toEqual({
       view: 'pc',
       id: 'abc',

@@ -158,7 +158,7 @@ export function useJoined(c: Campaign): boolean {
  * Whether campaign `c`'s live table, seen here before, is still being read: its
  * button keeps its place, so it doesn't arrive later and push the page down.
  */
-function useTableAwaited(c: Campaign): boolean {
+export function useTableAwaited(c: Campaign): boolean {
   const { loaded } = useTables()
   const signedOut = useSignedOutHere()
   return !loaded && !signedOut && (hadSection(c.id) !== undefined || c.party.some(m => m.seat))

@@ -63,15 +63,10 @@ const cost = (type: AdversaryType, partySize: number) =>
 export function AdversaryList({
   c,
   e,
-  left,
-  total,
   onAdd
 }: {
   c: Campaign
   e: Encounter
-  /** Battle Points still to spend, and all there are. */
-  left: number
-  total: number
   onAdd: (a: Adversary) => void
 }) {
   const [find, setFind] = useState(() => readFind(window.location.search))
@@ -116,10 +111,6 @@ export function AdversaryList({
 
   return (
     <div className="pane-body">
-      {/* Beside this list on a wide window, the dark half says it. */}
-      <p className="enc-left" aria-hidden="true">
-        <b>{left}</b> of {total} Battle Points left
-      </p>
       <section className="tale" aria-label="Adversaries">
         <div className="adv-find">
           <input

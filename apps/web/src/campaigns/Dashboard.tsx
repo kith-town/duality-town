@@ -1,17 +1,17 @@
 /**
  * A campaign's page for its GM (`/campaigns/g/<id>/` and its tabs), in the frame its players have
- * too (`CampaignFrame.tsx`). On the dark half its name and pitch are written where they stand, and
- * Fear, the rests that give it and the countdowns are the GM's to press. Overview is what a session
- * needs: the encounters and the players' rolls. Party has the PCs and the invite; Table this game's
- * own rules, NPCs and homebrew; Safety the lines and veils, codes of conduct and the X-Card; Notes
+ * too (`CampaignFrame.tsx`). On the dark half Fear, the rests that give it and the countdowns are the
+ * GM's to press. Overview is what a session needs: the encounters and the players' rolls, and before
+ * that how to set the campaign up. Party has the PCs and the invite; Prep this game's own rules, NPCs
+ * and homebrew; Safety the lines and veils, codes of conduct and the X-Card; Notes
  * the session log and notes; Kith.town the schedule, which it keeps, so no other tab repeats it.
  */
 
 import { Button } from 'kithtown/ui/react/button'
-import { useState } from 'react'
-import { PageName } from '../builder/Halves'
+import { type ReactNode, useState } from 'react'
 import { Note } from '../builder/Note'
 import { Part } from '../builder/Part'
+import { PHONE } from '../builder/PhoneTop'
 import { rollDamage } from '../builder/rolls'
 import { Seal } from '../builder/Seal'
 import { useCharacters } from '../builder/store'
@@ -19,8 +19,7 @@ import { useRoll } from '../builder/useRoll'
 import { Afloat } from '../lib/Afloat'
 import { download, fileName } from '../lib/backup'
 import { navigate } from '../lib/router'
-import { MAX_NAME } from '../table/protocol'
-import { renameTable, tableNow, useTables } from '../table/tables'
+import { useMedia } from '../lib/useMedia'
 import { exportCampaigns } from './backup'
 import { CampaignFrame, WhoIsIn } from './CampaignFrame'
 import { Notes, Npcs, Sessions } from './CampaignNotes'
@@ -35,30 +34,23 @@ import {
   MAX_FEAR,
   newEncounter
 } from './campaign'
+import { useCampaignName } from './campaignName'
 import { findAdversary } from './data'
 import { budget, type Pick, tierOf } from './encounter'
-import { Fear } from './Fear'
 import { HomebrewList } from './HomebrewView'
 import { Invite, InviteLink } from './Invite'
 import { answerWanted, CampaignKith, useCampaignKith } from './KithTab'
-import {
-  StartSession,
-  useCampaignTable,
-  useJoined,
-  useLinked,
-  usePlayers,
-  useSeats
-} from './LiveTable'
+import { StartSession, useJoined, usePlayers, useSeats } from './LiveTable'
+import { Named } from './Named'
 import { Party, sheetOf } from './Party'
-import { counted, InPlace } from './parts'
+import { counted } from './parts'
 import { type Pc, partyLevel, resolve } from './party'
 import { GmRolls } from './RollFeed'
 import { RulesList } from './RulesView'
 import { removeCampaign } from './remove'
-import { adopted } from './rulesets'
 import { CampaignSafety } from './Safety'
+import { Setup, settingUp, useInvited } from './Setup'
 import { CAMPAIGN_TABS, type CampaignTab, href, updateCampaign } from './store'
-import { campaignSync } from './sync'
 
 /** Points spent and available, for an encounter in a list. */
 export function encounterBudget(c: Campaign, e: Encounter) {
@@ -79,7 +71,11 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
   const joined = useJoined(c)
   const [notDeleted, setNotDeleted] = useState<string | null>(null)
   const kith = useCampaignKith(c)
-  const patch = (p: Partial<Campaign>) => updateCampaign(c.id, x => ({ ...x, ...p }))
+  const name = useCampaignName(c)
+  const invited = useInvited(c)
+  const [naming, setNaming] = useState(false)
+  const setup = tab === 'overview' && (naming || settingUp(c, invited))
+  const phone = useMedia(PHONE)
 
   const addEncounter = () => {
     const e = newEncounter(pcs.length || 4, tier, c.encounters.length + 1)
@@ -87,40 +83,31 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
     navigate(href.encounter(c.id, e.id))
   }
 
-  const counts: Partial<Record<CampaignTab, number>> = {
-    table:
-      adopted(c.rules).length +
-      c.rules.homebrew.length +
-      c.npcs.length +
-      c.homebrew.adversaries.length +
-      c.homebrew.environments.length,
-    notes: c.sessions.length
-  }
-
   return (
     <CampaignFrame
-      side={
-        <>
-          <PageName
-            back={{ href: href.list, label: 'All campaigns' }}
-            title={<CampaignName c={c} />}
-          >
-            <InPlace
-              className="pitch"
-              label="Campaign pitch"
-              value={c.pitch}
-              placeholder="A one-line pitch"
-              wide={40}
-              onChange={pitch => patch({ pitch })}
-            />
-          </PageName>
-          <Fear value={c.fear} onChange={fear => patch({ fear })} />
-          <Rests c={c} pcs={pcs.length} />
-          <Countdowns c={c} />
-          <WhoIsIn members={pcs.map(p => member(p, c, players))}>
-            <InviteLink c={c} joined={joined} />
-          </WhoIsIn>
-        </>
+      back={{ href: href.list, label: 'All campaigns' }}
+      name={
+        <CampaignName
+          c={c}
+          name={name}
+          line={
+            phone ? (
+              <p>{pcs.length ? counted(pcs.length, 'PC') : 'No PCs yet'}</p>
+            ) : (
+              c.pitch.trim() && <p>{c.pitch}</p>
+            )
+          }
+        />
+      }
+      fear={c.fear}
+      onFear={fear => updateCampaign(c.id, x => ({ ...x, fear }))}
+      rests={<Rests c={c} pcs={pcs.length} />}
+      countdowns={<Countdowns c={c} few={phone} />}
+      who={
+        <WhoIsIn members={pcs.map(p => member(p, c, players))}>
+          {/* Until there is a link, and while Overview says how to make one, it is not said twice. */}
+          {invited && !setup && <InviteLink c={c} joined={joined} />}
+        </WhoIsIn>
       }
       seal={
         <Seal
@@ -137,13 +124,27 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
       tabs={CAMPAIGN_TABS}
       tab={tab}
       to={t => href.campaignTab(c.id, t)}
-      counts={counts}
+      counts={{ notes: c.sessions.length }}
       wants={{ kith: answerWanted(kith) }}
       acts={<StartSession c={c} />}
     >
       {tab === 'overview' && (
         <div className={`pane-body${joined ? ' two' : ''}`}>
-          <Encounters c={c} add={addEncounter} />
+          {(setup || c.encounters.length > 0) && (
+            <div className="parts">
+              {setup && (
+                <Setup
+                  c={c}
+                  name={name}
+                  naming={naming}
+                  setNaming={setNaming}
+                  invited={invited}
+                  build={addEncounter}
+                />
+              )}
+              {c.encounters.length > 0 && <Encounters c={c} add={addEncounter} />}
+            </div>
+          )}
           {joined && <GmRolls c={c} joined />}
           <div className="camp-more camp-foot">
             <button
@@ -183,7 +184,7 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
         </div>
       )}
 
-      {tab === 'table' && (
+      {tab === 'prep' && (
         <div className="pane-body two">
           <div className="parts">
             <RulesList c={c} />
@@ -215,50 +216,44 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
   )
 }
 
-/**
- * Its name, written where it stands. One Kith.town keeps is renamed there once it is typed, and
- * says so when it can't be.
- */
-function CampaignName({ c }: { c: Campaign }) {
-  const info = useCampaignTable(c)
-  const linked = useLinked(c)
-  const { read } = useTables()
-  // Until the site has said, it may be Kith.town's: the name waits rather than be undone.
-  const held = linked || (!read && campaignSync.goesFromAccount(c.id))
-  const [typed, setTyped] = useState<string | null>(null)
-  const [failed, setFailed] = useState<string | null>(null)
-  const take = (name: string) => updateCampaign(c.id, x => ({ ...x, name }))
-  const done = async () => {
-    const name = typed?.trim()
-    if (name && name !== c.name) {
-      try {
-        const table = info ?? (await tableNow(c.id))
-        take(table ? await renameTable(table.id, name) : name)
-      } catch (e) {
-        setFailed((e as Error).message)
-      }
-    }
-    // Typed on meanwhile, that is for the next time they leave it.
-    setTyped(now => (now === typed ? null : now))
-  }
+/** Its name and pitch. Until it has a name, Overview asks for one (`Setup.tsx`). */
+function CampaignName({
+  c,
+  name,
+  line
+}: {
+  c: Campaign
+  name: ReturnType<typeof useCampaignName>
+  line: ReactNode
+}) {
   return (
     <>
-      <InPlace
-        label="Campaign name"
-        value={typed ?? c.name}
-        placeholder="Name the campaign"
-        max={MAX_NAME}
-        wide={18}
-        onChange={name => {
-          setFailed(null)
-          if (held) setTyped(name)
-          else take(name)
-        }}
-        onDone={() => void done()}
-      />
+      {c.name.trim() ? (
+        <Named name={c.name} edit="Edit name and pitch" line={line} onDone={name.done}>
+          <label className="wide">
+            Campaign name
+            <input
+              value={name.value}
+              maxLength={name.max}
+              onChange={e => name.type(e.target.value)}
+            />
+          </label>
+          <label className="wide">
+            Pitch
+            <textarea
+              rows={2}
+              value={c.pitch}
+              placeholder="The campaign in a line"
+              onChange={e => updateCampaign(c.id, x => ({ ...x, pitch: e.target.value }))}
+            />
+          </label>
+        </Named>
+      ) : (
+        <h1>New campaign</h1>
+      )}
       <Afloat>
         <p className="start-said" role="alert">
-          {failed}
+          {name.failed}
         </p>
       </Afloat>
     </>
@@ -289,44 +284,31 @@ function Encounters({ c, add }: { c: Campaign; add: () => void }) {
     <Part
       name="Encounters"
       act={
-        c.encounters.length > 0 && (
-          <button type="button" className="lnk" onClick={add}>
-            New encounter
-          </button>
-        )
+        <button type="button" className="lnk" onClick={add}>
+          New encounter
+        </button>
       }
     >
-      {c.encounters.length === 0 ? (
-        <>
-          <p className="says">Spend Battle Points on adversaries, and set the scene around them.</p>
-          <Button native>
-            <button type="button" className="btn" onClick={add}>
-              Build the first encounter
-            </button>
-          </Button>
-        </>
-      ) : (
-        <ul className="offers">
-          {c.encounters.map(e => {
-            const b = encounterBudget(c, e)
-            const count = e.roster.reduce((n, l) => n + l.count, 0)
-            const name = e.name || 'Untitled encounter'
-            return (
-              <li key={e.id}>
-                <span>
-                  <a className="name" href={href.encounter(c.id, e.id)}>
-                    {name}
-                  </a>
-                  <small>
-                    Tier {e.tier}, {counted(count, 'adversary', 'adversaries')}, {b.spent} of{' '}
-                    {b.total} Battle Points
-                  </small>
-                </span>
-              </li>
-            )
-          })}
-        </ul>
-      )}
+      <ul className="offers">
+        {c.encounters.map(e => {
+          const b = encounterBudget(c, e)
+          const count = e.roster.reduce((n, l) => n + l.count, 0)
+          const name = e.name || 'Untitled encounter'
+          return (
+            <li key={e.id}>
+              <span>
+                <a className="name" href={href.encounter(c.id, e.id)}>
+                  {name}
+                </a>
+                <small>
+                  Tier {e.tier}, {counted(count, 'adversary', 'adversaries')}, {b.spent} of{' '}
+                  {b.total} Battle Points
+                </small>
+              </span>
+            </li>
+          )
+        })}
+      </ul>
     </Part>
   )
 }

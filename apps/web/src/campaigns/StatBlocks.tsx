@@ -1,7 +1,7 @@
 /**
  * An adversary or an environment in a campaign, as the reference draws one (styles/cards.css): its
- * name and what it is, its numbers each over its name, then its words. The encounter builder opens
- * one under its line, and the homebrew editor draws the one being written.
+ * name and what it is, its numbers each over its name, then its words. An encounter has the block of
+ * each adversary in it, its list opens one under its line, and the homebrew editor draws the one being written.
  */
 import type { ReactNode } from 'react'
 import { Md } from '../builder/marks'
@@ -127,21 +127,44 @@ function StatCard({
   name,
   kind,
   href,
+  id,
   children
 }: {
-  name: string
+  name: ReactNode
   kind: ReactNode
   href?: string | undefined
+  id?: string
   children: ReactNode
 }) {
   return (
-    <article className="rcard blk">
+    <article className="rcard blk" id={id}>
       <header className="rcard-head">
         <h3 className="rcard-name">{href ? <a href={href}>{name}</a> : name}</h3>
         <span className="rcard-kicker">{kind}</span>
       </header>
       {children}
     </article>
+  )
+}
+
+/** Where an adversary's block stands in its fight. */
+export const blockOf = (slug: string) => `foe-${slug}`
+
+/** One in a fight: how many of them there are, and its whole stat block. */
+export function AdversaryCard({ a, count, edit }: { a: Adversary; count: number; edit: string }) {
+  const page = pageOf('adversaries', a)
+  return (
+    <StatCard
+      id={blockOf(a.slug)}
+      name={`${a.name || 'Unnamed adversary'}${count > 1 ? `, ${count}` : ''}`}
+      kind={adversaryKind(a)}
+    >
+      <AdversaryNumbers a={a} />
+      <AdversaryWords a={a} />
+      <a className="lnk" href={page ?? edit}>
+        {page ? 'Its page in the reference' : 'Edit'}
+      </a>
+    </StatCard>
   )
 }
 

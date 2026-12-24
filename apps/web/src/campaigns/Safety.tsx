@@ -7,6 +7,7 @@
 import { Safety, type SafetySend } from 'kithtown/kith/ui/react/safety'
 import { useCallback } from 'react'
 import type { Campaign } from './campaign'
+import { InvitePress } from './Invite'
 import { OnceOpen } from './LiveTable'
 
 type Answer = { safety?: Awaited<ReturnType<SafetySend>>; errorMessage?: string }
@@ -46,9 +47,12 @@ export function CampaignSafety({ c }: { c: Campaign }) {
     <OnceOpen
       c={c}
       soon={
-        <p className="says">
-          The X-Card, lines and veils, and your code of conduct are here once you invite players.
-        </p>
+        <div className="soon">
+          <p className="says">
+            The X-Card, lines and veils, and your code of conduct are here once you invite players.
+          </p>
+          <InvitePress c={c} brief />
+        </div>
       }
       away="This campaign’s safety tools can’t be reached just now."
       waiting={

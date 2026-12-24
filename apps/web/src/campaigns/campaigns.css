@@ -15,40 +15,78 @@
   gap: 1.8rem;
   min-width: 0;
 }
-/* Words written where they stand, a name or a pitch: like any others until they are pressed. */
-.halves textarea.in-place {
-  width: calc(100% + 0.9rem);
-  max-width: none;
-  min-height: 0;
-  margin: calc(-0.15rem - 1px) calc(-0.45rem - 1px);
-  padding: 0.15rem 0.45rem;
-  overflow: hidden;
-  border-color: transparent;
+/* A campaign's or an encounter's name, and the pencil that turns it into fields (Named.tsx). */
+.named {
+  position: relative;
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+}
+.named-line {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.named-line h1 {
+  min-width: 0;
+}
+.pencil {
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: 32px;
+  height: 32px;
+  margin-block: -0.2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
   background: none;
-  color: inherit;
-  font: inherit;
-  resize: none;
-}
-.halves textarea.in-place:is(:hover, :focus) {
-  border-color: var(--field);
-}
-.halves textarea.in-place:hover {
-  background: color-mix(in srgb, var(--ink) 7%, transparent);
-}
-.halves textarea.in-place:focus {
-  background: color-mix(in srgb, var(--ink) 11%, transparent);
-}
-.halves .is-of .pitch {
   color: var(--ink-muted);
-  font: 500 var(--fs-small) / 1.45 var(--font-body);
+  cursor: pointer;
 }
-.halves .blk-head > textarea.in-place {
-  flex: 1;
+.pencil:hover {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
   color: var(--ink);
-  font: 800 var(--fs-block) / 1.2 var(--font-heading);
+}
+@media (pointer: coarse) {
+  .pencil {
+    width: 44px;
+    height: 44px;
+    margin-block: -0.4rem;
+  }
+}
+/* An entry the GM wrote: words, and the fields that write them once it is pressed. */
+.entry {
+  position: relative;
+}
+.entry .written {
+  font-size: var(--fs-small);
+  overflow-wrap: break-word;
+  white-space: pre-line;
+}
+/* The whole block opens it; what else it does lies over that. */
+.entry .whole::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  content: '';
+}
+.entry .whole:focus-visible {
+  outline: none;
+}
+.entry .whole:focus-visible::after {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+.entry .at-end {
+  z-index: 1;
+}
+.entry .lnk.del {
+  position: relative;
 }
 /* A line to tick, pressed anywhere on it. */
-.halves .check {
+:is(.halves, .ph) .check {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 0 0.65rem;
@@ -67,7 +105,7 @@
   padding-inline: 0;
   font-weight: 500;
 }
-.halves :is(.check, .cd-loop) input {
+:is(.halves, .ph) :is(.check, .cd-loop) input {
   flex: none;
   margin: 0;
 }
@@ -260,11 +298,77 @@
   display: grid;
   gap: 0.55rem;
 }
+/* What to do first with a new campaign (Setup.tsx). */
+.setup {
+  display: grid;
+  max-width: 36rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.setup > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  padding-block: 1.1rem;
+  border-bottom: 1px solid var(--rule);
+}
+.setup > li:first-child {
+  padding-top: 0;
+}
+.setup h2,
+.setup p {
+  margin: 0;
+}
+.setup h2 {
+  font-size: var(--fs-block);
+}
+.setup li > .live-error,
+.setup li > .says {
+  grid-column: 2 / -1;
+}
+.setup input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 0.4rem;
+  border-color: var(--field);
+}
+.setup > li:has(input) {
+  align-items: start;
+}
+.setup > li:has(input) > div {
+  grid-column: 2 / -1;
+}
+.setup-n {
+  display: grid;
+  place-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--frame);
+  font: 800 var(--fs-small) / 1 var(--font-heading);
+}
+.setup .done .setup-n {
+  background: var(--gold);
+  box-shadow: none;
+  color: var(--on-gold);
+}
+.setup .done h2 {
+  color: var(--ink-muted);
+}
+/* Nothing there yet, and the press that brings it. */
+.soon {
+  display: grid;
+  justify-items: start;
+  gap: 0.8rem;
+}
 /* Fear is the first thing anybody looks for. */
-.camp :is(.fear, .points) .num {
+:is(.camp, .ph) :is(.fear, .points) .num {
   font-size: var(--fs-big);
 }
-.camp .guard {
+:is(.camp, .ph) .guard {
   align-items: center;
 }
 .camp .fear + .vital .vital-marks {
@@ -284,6 +388,10 @@
   gap: 0.4rem;
 }
 /* A thing the table counts, a line each: its name, and the number between its two buttons. */
+/* One of them being changed stands among the lines. */
+.cds li > form {
+  margin: 0.25rem 0;
+}
 .cds,
 .camp-who {
   display: grid;
@@ -335,6 +443,54 @@
 }
 .tally-what > a:hover {
   text-decoration: underline;
+}
+/* In a countdown's note: what each roll takes off it, then what is seldom wanted. */
+.tell-note {
+  --ink: currentColor;
+  --del: #ff9d94;
+}
+.half-dark .tell-note,
+:root[data-theme='dark'] .tell-note {
+  --del: #9c1f1f;
+}
+.tell-rolls {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 0.7rem;
+}
+.tell-rolls button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  min-height: 32px;
+  padding: 0 0.7rem;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  color: inherit;
+  font: 600 var(--fs-small) / 1.2 var(--font-body);
+  cursor: pointer;
+}
+.tell-rolls button:hover {
+  background: color-mix(in srgb, currentColor 17%, transparent);
+}
+.tell-rolls button[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+@media (pointer: coarse) {
+  .tell-rolls button {
+    min-height: 44px;
+  }
+}
+.tell-note:has(.lnk.del) .tell-foot {
+  margin-top: 0.8rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+}
+.tell-foot .lnk.del {
+  margin-left: auto;
 }
 .tally .num {
   min-width: 1.9rem;
@@ -526,15 +682,15 @@
   /* Brought into view clear of what sticks to the window's top. */
   scroll-margin-block: 6rem;
 }
-.kith-foot {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.3rem 1rem;
-}
-.kith > .lnk {
-  justify-self: start;
+/* What the GM shows of it, under it. */
+.kith-shown {
+  display: grid;
+  justify-items: start;
+  gap: 0.15rem;
+  --st-text-md: var(--fs-text);
+  --st-line-strong: var(--field);
+  --st-brand: var(--gold);
+  --st-on-brand: var(--on-gold);
 }
 
 /* ---- Rules and homebrew ----------------------------------------------------------------------- */
@@ -629,15 +785,11 @@
   padding: 0;
   font-size: var(--fs-small);
 }
-.adjust .check .of,
 .adj-row .of {
   margin-left: 0.25rem;
 }
 .adj-row {
   font-size: var(--fs-small);
-}
-.adj-row.gone {
-  color: var(--ink-muted);
 }
 .enc-stale {
   display: flex;
@@ -645,12 +797,37 @@
   align-items: center;
   gap: 0.4rem 0.8rem;
 }
-.half-dark .enc-warn {
-  background: color-mix(in oklab, var(--domain-blade) 42%, var(--dark));
+/* Over what there is to spend: red, and with a mark that says so without the colour. */
+:is(.half-dark, .ph) .points.over {
+  color: var(--del);
 }
-/* Beside the list on a wide window, the dark half says what is left. */
-.enc-left {
-  display: none;
+.left-over {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.adjust-name {
+  font-size: var(--fs-block);
+}
+.facet small {
+  font-size: var(--fs-note);
+}
+/* The stat blocks take the room beside the scene. */
+.foes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1rem;
+  min-width: 0;
+}
+.foes > .btn {
+  justify-self: start;
+}
+.foes .lnk {
+  justify-self: start;
+}
+.foes h3:focus {
+  outline: none;
 }
 .adv-find {
   display: grid;
@@ -681,57 +858,13 @@
 
 /* ---- Narrower ---------------------------------------------------------------------------------- */
 
-@media (min-width: 40.01rem) and (max-width: 60rem) {
-  /* What is counted stands beside the rest, not under it. */
-  .camp:not(.hb, .rules-view) > .half-dark > .stay {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 2.6rem;
-  }
-  .camp > .half-dark > .stay > .is-of {
-    grid-column: 1 / -1;
-  }
-  .camp > .half-dark > .stay > .cds {
-    grid-row: 2 / span 2;
-    grid-column: 2;
-    align-self: start;
-  }
-  .camp > .half-dark > .stay:has(.rests) > .cds {
-    grid-row: 2 / span 3;
-  }
-  .camp.enc > .half-dark > .stay > .cds {
-    grid-row: 2 / span 4;
-  }
-}
 @media (max-width: 72rem) {
   /* On a line of their own the buttons keep to the right: the stop sign floats at the left. */
   .halves.camp .sheet-bar > .acts {
     margin-left: auto;
   }
 }
-@media (max-width: 60rem) {
-  /* The points left to spend, over the long list. */
-  .enc-left {
-    position: sticky;
-    top: 0;
-    z-index: 3;
-    display: block;
-    margin: -0.6rem calc(0px - var(--st-gutter)) -0.7rem;
-    padding: 0.55rem var(--st-gutter);
-    background: var(--light);
-    font-size: var(--fs-small);
-  }
-}
 @media (max-width: 40rem) {
-  /* The Party tab has them in full: here the marks come first. */
-  .camp-who.some:not(:has(> p)) {
-    grid-auto-flow: column;
-    justify-content: space-between;
-    align-items: baseline;
-  }
-  .camp-who.some > ul,
-  .camp-who.some:not(:has(button)) {
-    display: none;
-  }
   .pc-add,
   .fields:has(.pc-add) > label {
     grid-column: 1 / -1;
@@ -739,10 +872,10 @@
 }
 /* A phone: six tabs in one row, as wide as it is, and their names say enough. */
 @media (max-width: 30rem) {
-  .camp .camp-tabs a {
+  .ph.camp-tabs a {
     font-size: var(--fs-small);
   }
-  .camp .camp-tabs small {
+  .camp-tabs small {
     display: none;
   }
 }
@@ -751,7 +884,9 @@
     grid-template-columns: minmax(0, 1fr);
     justify-items: start;
   }
-  :root .halves.camp .camp-tabs a {
+}
+@media (max-width: 24rem) {
+  :root .ph.camp-tabs a {
     min-width: 0;
     font-size: var(--fs-note);
   }
@@ -759,4 +894,8 @@
 /* A flex button drops the space between its words. */
 .halves .mini .again {
   margin-left: 0.45rem;
+}
+/* On a tab that lists none of them: that the GM suggested something. */
+.halves .suggestion-line {
+  padding: 0.6rem 1.1rem;
 }

@@ -1,5 +1,5 @@
-/* A sheet where its halves stack (PhoneHead.tsx): whose it is, the tabs, then the numbers in one
-   row. The tabs and the row keep to the top of the window, under a pause while there is one
+/* A sheet, a campaign or an encounter where its halves stack (PhoneTop.tsx): whose or what it is,
+   the tabs, then the numbers in one row. The tabs and the row keep to the top of the window, under a pause while there is one
    (`--pause`, table/stop.tsx). Paper has the sheet itself. */
 
 .ph {
@@ -163,7 +163,7 @@
     grid-template-columns: auto minmax(7rem, auto) auto;
     align-items: center;
   }
-  .ph-step .stepper button {
+  .ph .stepper button {
     border: 0;
     border-radius: 8px;
     background: var(--paper-raised);
@@ -173,10 +173,95 @@
     width: 44px;
     height: 44px;
   }
-  .ph-step .stepper button:is(:disabled, [aria-disabled='true']) {
+  .ph .stepper button:is(:disabled, [aria-disabled='true']) {
     cursor: not-allowed;
     opacity: 0.4;
   }
+  /* Fear, on a campaign. */
+  .ph-fear {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 56px;
+    padding-inline: var(--st-gutter);
+    border-top: 1px solid var(--rule);
+    color: var(--ink-muted);
+    font-size: var(--fs-small);
+  }
+  .ph-fear .num {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--fs-page);
+  }
+  .ph-acts {
+    display: flex;
+    gap: 0.4rem;
+    margin-left: auto;
+  }
+  .ph-acts button {
+    min-width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: var(--paper-raised);
+    color: var(--ink);
+    font: 700 var(--fs-block) / 1 var(--font-body);
+    cursor: pointer;
+  }
+  .ph-acts .word {
+    padding-inline: 0.9rem;
+    font-size: var(--fs-small);
+  }
+  .ph-acts button[aria-expanded='true'] {
+    background: var(--pick);
+    color: var(--on-pick);
+  }
+  .ph-acts button[aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+  /* What one of them opens. */
+  .ph-open:not([hidden]) {
+    display: grid;
+    gap: 0.8rem;
+    max-height: calc(100dvh - 12rem);
+    padding: 0.6rem var(--st-gutter) 1rem;
+    overflow-y: auto;
+  }
+  .ph-open :is(h2, p) {
+    margin: 0;
+  }
+  .ph-open h2 {
+    font-size: var(--fs-block);
+  }
+  .ph-dial {
+    display: grid;
+    justify-items: center;
+  }
+  .ph-dial .num {
+    min-width: 4rem;
+    font-size: var(--fs-figure);
+    text-align: center;
+  }
+  .ph-nums.three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ph-nums .ph-over :is(b, .left-over) {
+    color: var(--del);
+  }
+  /* The page under it leaves out what this has said. */
+  .under-ph.light-only > .half-dark,
+  .under-ph > .half-dark:not(:has(.cds, .notice)) {
+    display: none;
+  }
+  .under-ph .stay {
+    padding-block: 0.8rem 1.3rem;
+  }
+  .under-ph .sheet-bar:not(:has(button, a)) {
+    display: none;
+  }
+
   .ph-dying {
     display: flex;
     justify-content: space-between;

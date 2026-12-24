@@ -21,6 +21,7 @@ import type { Hands } from './hands'
 import { DeathMove } from './LastMarks'
 import { LightHalf } from './LightHalf'
 import { PhoneHead } from './PhoneHead'
+import { PHONE } from './PhoneTop'
 import type { Party } from './party'
 import { RestDialog } from './Rest'
 import type { RollAsk } from './rollAsk'
@@ -51,9 +52,6 @@ export const PAGE_NAMES = Object.fromEntries(PARTY_PAGES) as Record<SheetPage, s
  * weapons held after it, when it swaps them. `stays` keeps that line until the next change.
  */
 export type PlayFn = (patch: Partial<Play>, say?: string, hands?: Hands, stays?: boolean) => void
-
-/** Where the halves stack. Paper is as narrow, and has both. */
-const PHONE = 'screen and (max-width: 60rem)'
 
 /** A seat's sheet inside a campaign (`SeatSheet.tsx`): the campaign's own pieces, in their places on it. */
 export type AtTable = {

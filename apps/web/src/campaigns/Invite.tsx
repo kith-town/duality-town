@@ -1,7 +1,7 @@
 /**
  * The party's invite: the GM makes one link for the campaign and shares it. Players who join stay
  * members until the GM removes them or deletes the campaign; the link can be replaced without
- * removing anyone. The campaign's dark half has the link to copy, on every tab, and the Party tab
+ * removing anyone. Once it is made, the campaign's dark half has the link to copy, and the Party tab
  * the rest.
  */
 import { Button } from 'kithtown/ui/react/button'
@@ -76,14 +76,35 @@ function InviteHint() {
   )
 }
 
-/** Under who is in it: the link to copy, or the press that makes one. `joined`: somebody has. */
-export function InviteLink({ c, joined }: { c: Campaign; joined: boolean }) {
+/**
+ * The link to copy, or the press that makes one. `first`: it is what to do next here, so it is gold;
+ * `brief`: what stands beside it says the rest.
+ */
+export function InvitePress({
+  c,
+  first = false,
+  joined = false,
+  brief = false
+}: {
+  c: Campaign
+  first?: boolean
+  /** Somebody has joined: the link is seldom wanted now. */
+  joined?: boolean
+  brief?: boolean
+}) {
   const { status } = useSyncExternalStore(subscribeSession, sessionState)
   const { loaded } = useTables()
   const info = useCampaignTable(c)
   const { busy, error, ask } = useAsked()
+  const look = first ? 'btn' : 'btn ghost'
   if (status === 'signedOut')
-    return (
+    return brief ? (
+      <Button native>
+        <button type="button" className={look} onClick={signIn}>
+          Sign in to invite
+        </button>
+      </Button>
+    ) : (
       <p className="says">
         <Button native>
           <button type="button" className="linkish" onClick={signIn}>
@@ -98,14 +119,14 @@ export function InviteLink({ c, joined }: { c: Campaign; joined: boolean }) {
       {info && !info.invite ? (
         <p className="says">{NO_INVITE}</p>
       ) : info ? (
-        <CopyLink invite={info.invite} className={joined ? 'lnk' : 'btn ghost'}>
+        <CopyLink invite={info.invite} className={joined ? 'lnk' : look}>
           Copy invite link
         </CopyLink>
       ) : (
         <Button native>
           <button
             type="button"
-            className={`btn ghost${loaded ? '' : ' held-place'}`}
+            className={`${look}${loaded ? '' : ' held-place'}`}
             disabled={busy}
             onClick={() => void ask(() => openTable(c))}
           >
@@ -113,7 +134,6 @@ export function InviteLink({ c, joined }: { c: Campaign; joined: boolean }) {
           </button>
         </Button>
       )}
-      {!joined && (!info || info.invite) && <InviteHint />}
       {error && (
         <p className="live-error" role="alert">
           {error}
@@ -123,12 +143,29 @@ export function InviteLink({ c, joined }: { c: Campaign; joined: boolean }) {
   )
 }
 
-/** On the Party tab, once there is a link: the link itself, and a new one in its place. */
+/** Under who is in it: the link, and what it is for until somebody has `joined`. */
+export function InviteLink({ c, joined }: { c: Campaign; joined: boolean }) {
+  const { status } = useSyncExternalStore(subscribeSession, sessionState)
+  const info = useCampaignTable(c)
+  return (
+    <>
+      <InvitePress c={c} joined={joined} />
+      {!joined && status !== 'signedOut' && (!info || info.invite) && <InviteHint />}
+    </>
+  )
+}
+
+/** On the Party tab: the press that makes a link, then the link itself and a new one in its place. */
 export function Invite({ c }: { c: Campaign }) {
   const info = useCampaignTable(c)
   const { status, table } = useTable(info?.id ?? null)
   const { busy, error, ask } = useAsked()
-  if (!info) return null
+  if (!info)
+    return (
+      <Part name="Invite">
+        <InviteLink c={c} joined={false} />
+      </Part>
+    )
   const seats = table?.seats ?? []
   return (
     <Part
