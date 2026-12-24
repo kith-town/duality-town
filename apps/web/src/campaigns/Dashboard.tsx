@@ -16,9 +16,11 @@ import { rollDamage } from '../builder/rolls'
 import { Seal } from '../builder/Seal'
 import { useCharacters } from '../builder/store'
 import { useRoll } from '../builder/useRoll'
+import { Afloat } from '../lib/Afloat'
 import { download, fileName } from '../lib/backup'
 import { navigate } from '../lib/router'
 import { MAX_NAME } from '../table/protocol'
+import { renameTable, tableNow, useTables } from '../table/tables'
 import { exportCampaigns } from './backup'
 import { CampaignFrame, WhoIsIn } from './CampaignFrame'
 import { Notes, Npcs, Sessions } from './CampaignNotes'
@@ -39,7 +41,14 @@ import { Fear } from './Fear'
 import { HomebrewList } from './HomebrewView'
 import { Invite, InviteLink } from './Invite'
 import { answerWanted, CampaignKith, useCampaignKith } from './KithTab'
-import { StartSession, useJoined, usePlayers, useSeats } from './LiveTable'
+import {
+  StartSession,
+  useCampaignTable,
+  useJoined,
+  useLinked,
+  usePlayers,
+  useSeats
+} from './LiveTable'
 import { Party, sheetOf } from './Party'
 import { counted, InPlace } from './parts'
 import { type Pc, partyLevel, resolve } from './party'
@@ -49,6 +58,7 @@ import { removeCampaign } from './remove'
 import { adopted } from './rulesets'
 import { CampaignSafety } from './Safety'
 import { CAMPAIGN_TABS, type CampaignTab, href, updateCampaign } from './store'
+import { campaignSync } from './sync'
 
 /** Points spent and available, for an encounter in a list. */
 export function encounterBudget(c: Campaign, e: Encounter) {
@@ -67,6 +77,7 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
   const level = partyLevel(c, pcs)
   const tier = tierOf(level)
   const joined = useJoined(c)
+  const [notDeleted, setNotDeleted] = useState<string | null>(null)
   const kith = useCampaignKith(c)
   const patch = (p: Partial<Campaign>) => updateCampaign(c.id, x => ({ ...x, ...p }))
 
@@ -92,16 +103,7 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
         <>
           <PageName
             back={{ href: href.list, label: 'All campaigns' }}
-            title={
-              <InPlace
-                label="Campaign name"
-                value={c.name}
-                placeholder="Name the campaign"
-                max={MAX_NAME}
-                wide={18}
-                onChange={name => patch({ name })}
-              />
-            }
+            title={<CampaignName c={c} />}
           >
             <InPlace
               className="pitch"
@@ -155,12 +157,21 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
             <button
               type="button"
               className="lnk del"
-              onClick={async () => {
-                if (await removeCampaign(c)) navigate(href.list)
+              onClick={() => {
+                setNotDeleted(null)
+                removeCampaign(c).then(
+                  gone => gone && navigate(href.list),
+                  (e: Error) => setNotDeleted(e.message)
+                )
               }}
             >
               Delete campaign
             </button>
+            {notDeleted && (
+              <p className="live-error" role="alert">
+                The campaign was not deleted. {notDeleted}
+              </p>
+            )}
           </div>
         </div>
       )}
@@ -201,6 +212,56 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
         </div>
       )}
     </CampaignFrame>
+  )
+}
+
+/**
+ * Its name, written where it stands. One Kith.town keeps is renamed there once it is typed, and
+ * says so when it can't be.
+ */
+function CampaignName({ c }: { c: Campaign }) {
+  const info = useCampaignTable(c)
+  const linked = useLinked(c)
+  const { read } = useTables()
+  // Until the site has said, it may be Kith.town's: the name waits rather than be undone.
+  const held = linked || (!read && campaignSync.goesFromAccount(c.id))
+  const [typed, setTyped] = useState<string | null>(null)
+  const [failed, setFailed] = useState<string | null>(null)
+  const take = (name: string) => updateCampaign(c.id, x => ({ ...x, name }))
+  const done = async () => {
+    const name = typed?.trim()
+    if (name && name !== c.name) {
+      try {
+        const table = info ?? (await tableNow(c.id))
+        take(table ? await renameTable(table.id, name) : name)
+      } catch (e) {
+        setFailed((e as Error).message)
+      }
+    }
+    // Typed on meanwhile, that is for the next time they leave it.
+    setTyped(now => (now === typed ? null : now))
+  }
+  return (
+    <>
+      <InPlace
+        label="Campaign name"
+        value={typed ?? c.name}
+        placeholder="Name the campaign"
+        max={MAX_NAME}
+        wide={18}
+        onChange={name => {
+          setFailed(null)
+          if (held) setTyped(name)
+          else take(name)
+        }}
+        onDone={() => void done()}
+      />
+      <Afloat>
+        <p className="start-said" role="alert">
+          {failed}
+        </p>
+      </Afloat>
+    </>
   )
 }
 

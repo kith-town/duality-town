@@ -62,6 +62,10 @@ function CopyLink({
   )
 }
 
+/** Kith.town keeps the campaign and has no invite for it now. */
+const NO_INVITE =
+  'This campaign isn’t taking new players on Kith.town, so it has no invite link just now.'
+
 /** What inviting players does, said until one joins. */
 function InviteHint() {
   return (
@@ -91,7 +95,9 @@ export function InviteLink({ c, joined }: { c: Campaign; joined: boolean }) {
     )
   return (
     <>
-      {info ? (
+      {info && !info.invite ? (
+        <p className="says">{NO_INVITE}</p>
+      ) : info ? (
         <CopyLink invite={info.invite} className={joined ? 'lnk' : 'btn ghost'}>
           Copy invite link
         </CopyLink>
@@ -107,7 +113,7 @@ export function InviteLink({ c, joined }: { c: Campaign; joined: boolean }) {
           </button>
         </Button>
       )}
-      {!joined && <InviteHint />}
+      {!joined && (!info || info.invite) && <InviteHint />}
       {error && (
         <p className="live-error" role="alert">
           {error}
@@ -140,25 +146,29 @@ export function Invite({ c }: { c: Campaign }) {
       }
     >
       <div className="invite">
-        <input
-          readOnly
-          value={info.invite ? inviteLink(info.invite) : ''}
-          aria-label="Invite link"
-          onFocus={e => e.target.select()}
-        />
-        <CopyLink invite={info.invite} className="mini">
-          Copy link
-        </CopyLink>
-        <Button native size="sm">
-          <button
-            type="button"
-            className="mini"
-            disabled={busy}
-            onClick={() => void ask(() => newInvite(info.id))}
-          >
-            New link
-          </button>
-        </Button>
+        {info.invite && (
+          <>
+            <input
+              readOnly
+              value={inviteLink(info.invite)}
+              aria-label="Invite link"
+              onFocus={e => e.target.select()}
+            />
+            <CopyLink invite={info.invite} className="mini">
+              Copy link
+            </CopyLink>
+            <Button native size="sm">
+              <button
+                type="button"
+                className="mini"
+                disabled={busy}
+                onClick={() => void ask(() => newInvite(info.id))}
+              >
+                New link
+              </button>
+            </Button>
+          </>
+        )}
         {status === 'ended' && (
           <Button native size="sm">
             <button
@@ -172,7 +182,11 @@ export function Invite({ c }: { c: Campaign }) {
           </Button>
         )}
       </div>
-      <p className="says">With a new link the old one stops working. Players who joined stay.</p>
+      <p className="says">
+        {info.invite
+          ? 'With a new link the old one stops working. Players who joined stay.'
+          : NO_INVITE}
+      </p>
       {error && (
         <p className="live-error" role="alert">
           {error}

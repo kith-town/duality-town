@@ -1,0 +1,33 @@
+/** What a table's room is told and answers, for the Worker's side of it. */
+
+import type { StopHeard, StopRaised, StopTurn } from './pause'
+import type { TableLogic } from './room'
+
+export type Person = { accountId: string; name: string }
+
+/** The campaign as the newest copy has it here (`../kithCopy.ts`): the room is told it whole. */
+export type Kept = { number: number; name: string; gm: Person; players: Person[] }
+
+/** What a table room offers the Worker over RPC (`./durable.ts`). */
+export type TableRoomApi = {
+  open(init: Parameters<TableLogic['open']>[0]): void
+  seat(player: Person): void
+  unseat(accountId: string): void
+  assign(accountId: string, character: unknown): void
+  addFear(change: number): void
+  characterOf(accountId: string): string | null
+  tellKith(accountId: string): Promise<boolean>
+  ensure(init: Parameters<TableLogic['open']>[0], players: Person[]): void
+  stop(player: Person): StopRaised
+  stopTaken(id: string, kithId: string): void
+  stopTurn(at: number): StopTurn
+  stopPosted(at: number, how: 'sent' | 'unsure' | 'no'): void
+  stopTold(at: number, how: 'sent' | 'unsure'): void
+  liftStop(accountId: string, at: number): readonly string[] | null
+  hearStop(told: StopHeard): string[]
+  close(): Promise<void>
+  sendAway(): void
+  rename(name: string): void
+  keep(campaign: Kept): void
+  letGo(): void
+}

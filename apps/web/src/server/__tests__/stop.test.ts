@@ -9,6 +9,7 @@ import { stopByBot } from '../stopByBot'
 import { TableLogic } from '../table/room'
 import { handleTables, type TableInfo, type TableRooms } from '../tables'
 import { roomSql, testSql } from './db'
+import * as kithed from './kithed'
 
 /** The stop sign (`../stop.ts`): the screens, Kith.town or the bot, and who learns what. */
 
@@ -70,6 +71,8 @@ async function world() {
           return async (...how: Parameters<TableLogic['stopPosted']>) => room.stopPosted(...how)
         if (name === 'hearStop')
           return async (told: Parameters<TableLogic['hearStop']>[0]) => room.hearStop(told, now.at)
+        if (name === 'keep')
+          return async (k: Parameters<TableLogic['keep']>[0]) => room.keep(k, now.at)
         if (name === 'unseat') return async (a: string) => room.unseat(a)
         if (name === 'liftStop') return async (a: string, at: number) => room.liftStop(a, at)
         return async () => undefined
@@ -129,7 +132,7 @@ async function world() {
       )
       .run(GM.accountId)
   const link = async () => {
-    await call(GM, 'PUT', `${t.id}/kith/`, { link: 'c1' })
+    await kithed.link(sql, rooms, kith, t.id, { name: 'Marlowe' })
     posts.length = 0
   }
   const seen = (as: Identity) => room.snapshot(as.accountId, new Set())?.stop

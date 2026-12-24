@@ -25,6 +25,7 @@ import type {
   StopAnswer,
   StopTable
 } from 'discord-bot/store'
+import type { CampaignCopy, CopyAnswer, SiteLinkAnswer, SiteLinkAsk } from 'kithtown/client'
 import {
   type KithSiteAnswer as Answer,
   type KithPersonInput,
@@ -50,9 +51,10 @@ import { d1Sql } from './server/db'
 import type { Env } from './server/env'
 import { FEEDBACK_CRON, sweepFeedback } from './server/feedback'
 import { shown } from './server/kithAway'
-import { sayMissing } from './server/kithDay'
+import { takeCopy } from './server/kithCopy'
+import { link } from './server/kithLink'
 import { renamed } from './server/kithName'
-import { sweepLeaves } from './server/kithSeats'
+import { checkCopies } from './server/kithNight'
 import {
   type AdoptInput,
   adopt,
@@ -150,6 +152,19 @@ export class KithSite
   async renamed(input: RenamedInput): Promise<{ ok: true }> {
     if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
     return renamed(d1Sql(this.env.SHARED), tableRooms, input)
+  }
+
+  /** A linked campaign as it is on Kith now, whole (`server/kithCopy.ts`). */
+  async campaign(copy: CampaignCopy): Promise<CopyAnswer> {
+    if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
+    return takeCopy(d1Sql(this.env.SHARED), tableRooms, copy)
+  }
+
+  /** Link a campaign here to Kith's, or make one, and say what is here (`server/kithLink.ts`). */
+  link(ask: SiteLinkAsk): Promise<SiteLinkAnswer> {
+    return kithSiteAnswer(this.ctx.props, 'link', () =>
+      link(d1Sql(this.env.SHARED), tableRooms, ask)
+    )
   }
 
   /** Whether a Kith campaign is played here: asked before Kith says who pressed a stop sign. */
@@ -261,16 +276,11 @@ export default {
 
   /**
    * The Cron Triggers (`cloudflare.config.ts`'s `triggers`): hourly, waiting feedback
-   * filed as GitHub issues (`server/feedback.ts`), and leavings Kith.town has not
-   * heard yet told again (`server/kithSeats.ts`); nightly, every table's room into R2, and the
-   * campaigns missing on Kith.town counted (`server/kithDay.ts`).
+   * filed as GitHub issues (`server/feedback.ts`); nightly, every table's room into R2, and
+   * the copies of Kith.town's campaigns checked (`server/kithNight.ts`).
    */
   async scheduled(controller: ScheduledController, env: Env): Promise<void> {
     if (controller.cron === FEEDBACK_CRON) {
-      // First, and on its own: neither job waits on the other's trouble.
-      await sweepLeaves(d1Sql(env.SHARED), env.KITH).catch(error =>
-        console.error('[tables] leavings not told to Kith.town', error)
-      )
       const result = await sweepFeedback(
         env.SHARED,
         env.GITHUB_FEEDBACK_TOKEN,
@@ -279,9 +289,13 @@ export default {
       console.log(JSON.stringify({ evt: 'feedback-sweep', ...result }))
       return
     }
-    if (env.KITH) await sayMissing(d1Sql(env.SHARED), controller.scheduledTime)
-    if (env.ARCHIVE === undefined) return
-    await backUpTables(d1Sql(env.SHARED), env.ARCHIVE, dumpTable, controller.scheduledTime)
+    const sql = d1Sql(env.SHARED)
+    // The backup first: the two share what one run may ask of the database.
+    try {
+      if (env.ARCHIVE) await backUpTables(sql, env.ARCHIVE, dumpTable, controller.scheduledTime)
+    } finally {
+      await checkCopies({ sql, rooms: tableRooms, kith: env.KITH })
+    }
   }
 }
 

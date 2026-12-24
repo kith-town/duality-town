@@ -138,7 +138,11 @@ export async function appMeta(sql: Sql, pathname: string): Promise<Meta | null> 
     kind === 't'
       ? await sql.first<T>(`${TABLE} where t.id = ? and ${notAway('t')}`, id)
       : kind === 'join'
-        ? await sql.first<T>(`${TABLE} where t.invite = ? and ${notAway('t')}`, id)
+        ? await sql.first<T>(
+            `${TABLE} where (t.invite = ?1 or exists (select 1 from kith_copies k
+                 where k.table_id = t.id and k.invite = ?1)) and ${notAway('t')}`,
+            id
+          )
         : kind === 'g'
           ? await sql.first<T>(
               `${TABLE} where t.campaign_id = ? and ${notAway('t')}

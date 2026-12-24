@@ -5,6 +5,7 @@
 import { KITH_SITE } from 'kithtown/kith/core'
 import { keepPlace } from 'kithtown/ui/focus'
 import { Button } from 'kithtown/ui/react/button'
+import { useState } from 'react'
 import { derive } from '../builder/character'
 import { Halves, PageName, Waiting } from '../builder/Halves'
 import { Part } from '../builder/Part'
@@ -206,6 +207,7 @@ function Mine({ c, characters }: { c: Campaign; characters: ReturnType<typeof us
   const pcs = c.party.map(m => resolve(m, characters))
   const last = [...c.sessions].sort((a, b) => b.number - a.number)[0]
   const name = c.name || 'Untitled campaign'
+  const [failed, setFailed] = useState<string | null>(null)
   return (
     <article className="blk camp-card">
       <h3>
@@ -239,13 +241,21 @@ function Mine({ c, characters }: { c: Campaign; characters: ReturnType<typeof us
             aria-label={`Delete ${name}`}
             onClick={e => {
               const button = e.currentTarget
-              void removeCampaign(c, () => keepPlace(button, 'h3 a'))
+              setFailed(null)
+              removeCampaign(c, () => keepPlace(button, 'h3 a')).catch((e: Error) =>
+                setFailed(e.message)
+              )
             }}
           >
             Delete
           </button>
         </span>
       </div>
+      {failed && (
+        <p className="live-error" role="alert">
+          {name} was not deleted. {failed}
+        </p>
+      )}
     </article>
   )
 }

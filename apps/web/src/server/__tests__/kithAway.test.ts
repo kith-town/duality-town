@@ -7,7 +7,7 @@ import { appMeta, seatRedirect } from '../appPage'
 import type { Identity } from '../auth/index'
 import { botStore } from '../botStore'
 import { handleCampaigns } from '../campaigns'
-import { shown, tellKithGone } from '../kithAway'
+import { shown } from '../kithAway'
 import { handleTables, type TableRoomStub, type TableRooms, tableSocket } from '../tables'
 
 /** Campaigns that come and go with Kith.town (`src/server/kithAway.ts`). */
@@ -24,7 +24,7 @@ const GM = person('acct-gm', '111111111111111111')
 const RAE = person('acct-rae', '222222222222222222')
 const INVITE = 'an-invite-long-enough'
 
-function world(answers: number[] = []) {
+function world() {
   const db = testDatabase({ migrations: join(import.meta.dir, '../../../migrations') })
   const sql = { ...d1Sql(db), sqlite: db.sqlite }
   const run = (q: string, ...b: (string | number | null)[]) => sql.sqlite.query(q).run(...b)
@@ -76,16 +76,8 @@ function world(answers: number[] = []) {
         return method === 'fetch' ? new Response(null) : undefined
       }
     })
-  const told: unknown[] = []
-  const kith: KithBinding = {
-    fetch: async request => {
-      const at = new URL(request.url).pathname
-      if (!at.endsWith('/site-campaign-gone')) return new Response(null, { status: 404 })
-      told.push(await request.json())
-      const status = answers.shift() ?? 200
-      return Response.json({ outcome: 'removed' }, { status })
-    }
-  }
+  /** Kith.town has none of them: they stay as they are here. */
+  const kith: KithBinding = { fetch: async () => new Response(null, { status: 404 }) }
   const tables = async (who: Identity, method: string, path = '', body?: unknown) =>
     (await handleTables(
       new Request(`${ORIGIN}/api/tables/${path}`, {
@@ -131,7 +123,7 @@ function world(answers: number[] = []) {
       1,
       kith
     )) as Response
-  return { db, sql, rooms, away, told, kith, tables, list, socket, forget }
+  return { db, sql, rooms, away, tables, list, socket, forget }
 }
 
 describe('a campaign hidden on Kith.town', () => {
@@ -219,54 +211,5 @@ describe('a campaign hidden on Kith.town', () => {
     const { sql, rooms } = world()
     await expect(shown(sql, rooms, { kithCampaignId: 'k1' })).rejects.toThrow()
     await expect(shown(sql, rooms, { kithCampaignId: 'a b', shown: false })).rejects.toThrow()
-  })
-})
-
-describe('a campaign deleted here', () => {
-  it('is told to Kith.town once its GM deletes it, and only if it was on it', async () => {
-    const { told, tables, forget } = world()
-    await forget('camp-tablehidden')
-    expect(told).toEqual([{ campaignId: 'k1' }])
-    await forget('camp-tableplain')
-    expect(told).toHaveLength(1)
-    // A player leaving deletes nothing.
-    await tables(RAE, 'DELETE', 'tableother/')
-    expect(told).toHaveLength(1)
-    await tables(GM, 'DELETE', 'tableother/')
-    expect(told).toEqual([{ campaignId: 'k1' }, { campaignId: 'k2' }])
-  })
-
-  it('is told even when the campaign itself could not be marked gone, or was only asked onto it', async () => {
-    const { sql, told, forget } = world()
-    const run = sql.run
-    sql.run = async (q, ...b) => {
-      if (q.includes('insert into campaigns')) throw new Error('D1 hiccup')
-      return run(q, ...b)
-    }
-    await expect(forget('camp-tablehidden')).rejects.toThrow('D1 hiccup')
-    sql.run = run
-    await new Promise(resolve => setTimeout(resolve, 10))
-    expect(told).toEqual([{ campaignId: 'k1' }])
-    sql.sqlite
-      .query(
-        "update live_tables set kith_campaign_id = null, kith_asked_id = 'k2' where id = 'tableother'"
-      )
-      .run()
-    await forget('camp-tableother')
-    expect(told).toEqual([{ campaignId: 'k1' }, { campaignId: 'k2' }])
-  })
-
-  it('is not told while another table here is linked to it', async () => {
-    const { sql, told, forget } = world()
-    sql.sqlite.query("update live_tables set kith_campaign_id = 'k1' where id = 'tableother'").run()
-    await forget('camp-tablehidden')
-    expect(told).toEqual([])
-  })
-
-  it('is told once more when Kith.town misses it, and never fails the deletion', async () => {
-    const { sql, kith, told } = world([500, 500])
-    sql.sqlite.query('delete from live_tables').run()
-    await tellKithGone(kith, sql, GM, 'k1', 0)
-    expect(told).toHaveLength(2)
   })
 })

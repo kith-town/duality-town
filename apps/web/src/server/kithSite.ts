@@ -64,14 +64,14 @@ const TAKEN_OFF = 'Its GM took that campaign off Kith.town'
 /** Left here, which Kith has not heard yet (`seat_leaves`): Kith hears this. */
 const LEFT = 'They left that table here'
 
-const campaignUrl = (campaignId: string) => `${SITE_ORIGIN}/campaigns/g/${campaignId}/`
+export const campaignUrl = (campaignId: string) => `${SITE_ORIGIN}/campaigns/g/${campaignId}/`
 
 /**
  * Their account: the one any of Kith's names for them signs in to (their
  * Discord id, one made ahead for their username, or tied to their Kith account
  * without Discord), made now as their first sign-in would make it if need be.
  */
-async function accountOf(
+export async function accountOf(
   sql: Sql,
   input: Omit<ProvisionInput, 'campaignName' | 'kithCampaignId'>,
   now: number
@@ -146,7 +146,7 @@ function linkedTable(
 }
 
 /** A new campaign's body, as the Campaigns app makes one. */
-const campaignBody = (id: string, name: string, now: number) =>
+export const campaignBody = (id: string, name: string, now: number) =>
   JSON.stringify({ ...newCampaign(id), name, createdAt: now, updatedAt: now })
 
 /**

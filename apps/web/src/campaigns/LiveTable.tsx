@@ -83,7 +83,7 @@ export function GmSync({ c }: { c: Campaign }) {
     }
     if (!info || status !== 'live' || !table || table.you.role !== 'gm') return
     const mine = { name: c.name, fear: c.fear, countdowns: c.countdowns, rules: c.rules }
-    const next = step(mine, table, readAgreed(c.id, info.id), sent.current, current)
+    const next = step(mine, table, readAgreed(c.id, info.id), sent.current, current, table.linked)
     writeAgreed(c.id, info.id, next.agreed)
     follow(c.id, next.agreed.fear !== undefined && next.sent.fear === undefined)
     const { name, countdowns, rules } = next.send
@@ -108,6 +108,13 @@ export function GmSync({ c }: { c: Campaign }) {
     if (Object.keys(next.adopt).length) updateCampaign(c.id, x => ({ ...x, ...next.adopt }))
     return () => clearTimeout(moment)
   }, [info, status, table, current, waited, c.id, c.name, c.fear, c.countdowns, c.rules])
+
+  // Linked to Kith.town since the list was read: its invite and its section are there now.
+  const linked = table?.linked === true
+  const listed = info?.kithCampaignId !== undefined
+  useEffect(() => {
+    if (linked && !listed) void refreshTables()
+  }, [linked, listed])
 
   // The GM's own characters in the party carry the campaign's rules to their sheets.
   const characters = useCharacters()
@@ -301,6 +308,13 @@ export async function removeFromTable(
   }
   before?.()
   updateCampaign(c.id, x => ({ ...x, party: x.party.filter(m => m.seat !== accountId) }))
+}
+
+/** Whether Kith.town keeps campaign `c`, so changes to it are made there first. */
+export function useLinked(c: Campaign): boolean {
+  const info = useCampaignTable(c)
+  const { table } = useTable(info?.id ?? null)
+  return info?.kithCampaignId !== undefined || table?.linked === true
 }
 
 /** The players at campaign `c`'s table, by account: their name. */

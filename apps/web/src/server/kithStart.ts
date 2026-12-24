@@ -17,8 +17,8 @@
  * must pass the same (`mayKeepNew`), unless it was made before linking was asked for.
  *
  * Kith notes a pick under the new campaign's id before anything is made here,
- * so one it won't take leaves nothing to undo, and links the two just after
- * (`KithSite.adopt`).
+ * so one it won't take leaves nothing to undo, and the two are linked just after
+ * (`./kithLink.ts`).
  */
 
 import type { KithBinding, TablesToLink } from 'kithtown/client'
@@ -27,10 +27,11 @@ import { siteGateway } from 'kithtown/kith/worker'
 import { type Campaign, newCampaign, uid } from '../campaigns/campaign'
 import { type Identity, json } from './auth/index'
 import type { Sql } from './db'
-import { setUpOnKith } from './kith'
+import { linkUp } from './kithLink'
 import { kept } from './kithName'
 import { kithKnows } from './kithTable'
 import { CAMPAIGN_ID, MAX_CAMPAIGNS, MAX_TABLES, nameOf, randomToken, tableId } from './newTable'
+import type { TableRooms } from './tables'
 
 /** What starting a campaign refuses with: the GM's words. */
 export const START_REFUSALS = {
@@ -58,6 +59,7 @@ export type KithStart = {
 
 type StartDeps = {
   sql: Sql
+  rooms: TableRooms
   me: Identity
   now: number
   /** Kith's gateway; unbound (a test build), a campaign starts without it. */
@@ -294,7 +296,7 @@ async function cleared(
 }
 
 async function start(deps: StartDeps, fresh: string, picked?: string): Promise<Campaign> {
-  const { sql, me, kith, waitUntil } = deps
+  const { sql, me } = deps
   const before = await madeBefore(deps, fresh, picked)
   const { id, name } =
     before && !before.deleted
@@ -302,33 +304,14 @@ async function start(deps: StartDeps, fresh: string, picked?: string): Promise<C
       : await cleared(deps, before ? uid() : fresh, picked)
   const campaign = await make(deps, id, name)
   if (picked === undefined) return campaign
-  // Kith links it now, though it may have asked too early or let go of the pick meanwhile.
+  // Linked before it is shown, with whoever plays in it. A miss waits for Kith's hourly run.
   const table = await sql.first<{ id: string }>(
     'select id from live_tables where owner_id = ? and campaign_id = ?',
     me.accountId,
     id
   )
-  const linking = table && setUpOnKith(sql, kith, me, { id: table.id, pick: picked })
-  if (linking && waitUntil) waitUntil(linking.then(() => askAgain(deps, table.id, picked)))
-  else await linking
+  if (table) await linkUp(deps, table.id, { pick: picked, retry: null })
   return campaign
-}
-
-/** How long Kith may still hold a pick it came for before the campaign was there. */
-const HELD_MS = 3_000
-
-/** Asks Kith once more to link a pick it hasn't: held as it was asked, it comes back only at its hourly sweep. */
-async function askAgain({ sql, me, kith }: StartDeps, table: string, picked: string) {
-  await new Promise(resolve => setTimeout(resolve, HELD_MS))
-  const row = await sql.first<{ campaign_id: string; name: string }>(
-    'select campaign_id, name from live_tables where id = ? and kith_campaign_id is null',
-    table
-  )
-  if (row === null || kith === undefined) return
-  const ask = { siteCampaignId: row.campaign_id, name: row.name, campaignId: picked }
-  await siteGateway(kith, me.discordId)
-    .siteCampaign(ask)
-    .catch(error => console.warn('[kith] a pick waits for the hourly sweep', table, error))
 }
 
 const refused = (error: unknown): Response => {
