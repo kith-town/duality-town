@@ -1,4 +1,4 @@
-/** A level on the seam between the halves, in the site's own mark: half dark, half gold. */
+/** A level and its tier on the seam between the halves, in the site's own mark: half dark, half gold. */
 import { Note } from './Note'
 
 export function Seal({
@@ -19,6 +19,7 @@ export function Seal({
 }) {
   const size = (n: number) => (n > 9 ? 'seal-n long' : 'seal-n')
   const foot = (n: number) => (n > 9 ? 38.5 : 41)
+  const row = level > 9 ? 31 : 33
   const said = was ? `${name} ${was} to ${level}` : `${name} ${level}`
   return (
     <div className="seal">
@@ -34,11 +35,19 @@ export function Seal({
               {was}
             </text>
           ) : (
-            <text className="seal-word" x="30" y="37.5" textAnchor="end">
-              Lv
-            </text>
+            <>
+              <text className="seal-word" x="30" y={row - 2} textAnchor="end">
+                Lv
+              </text>
+              <text className="seal-word tier" x="30" y="47" textAnchor="end">
+                Tier
+              </text>
+              <text className="seal-n tier" x="34" y="48">
+                {tier}
+              </text>
+            </>
           )}
-          <text className={size(level)} x={was ? 36 : 34} y={foot(level)}>
+          <text className={size(level)} x={was ? 36 : 34} y={was ? foot(level) : row}>
             {level}
           </text>
         </svg>

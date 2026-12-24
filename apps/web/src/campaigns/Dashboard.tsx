@@ -13,6 +13,7 @@ import { PageName } from '../builder/Halves'
 import { Note } from '../builder/Note'
 import { Part } from '../builder/Part'
 import { rollDamage } from '../builder/rolls'
+import { Seal } from '../builder/Seal'
 import { useCharacters } from '../builder/store'
 import { useRoll } from '../builder/useRoll'
 import { Afloat } from '../lib/Afloat'
@@ -116,21 +117,22 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
           <Fear value={c.fear} onChange={fear => patch({ fear })} />
           <Rests c={c} pcs={pcs.length} />
           <Countdowns c={c} />
-          <WhoIsIn
-            members={pcs.map(p => member(p, c, players))}
-            level={
-              pcs.length
-                ? {
-                    is: level,
-                    tier,
-                    sum: `${pcs.map(p => `${p.level} ${p.name}`).join(', ')}, divided by ${pcs.length} and rounded`
-                  }
-                : undefined
-            }
-          >
+          <WhoIsIn members={pcs.map(p => member(p, c, players))}>
             <InviteLink c={c} joined={joined} />
           </WhoIsIn>
         </>
+      }
+      seal={
+        <Seal
+          level={level}
+          tier={tier}
+          name="Party level"
+          lines={
+            pcs.length
+              ? [...pcs.map(p => `${p.level} ${p.name}`), `÷ ${pcs.length}, rounded`]
+              : ['Set on the Party tab until a PC is added.']
+          }
+        />
       }
       tabs={CAMPAIGN_TABS}
       tab={tab}

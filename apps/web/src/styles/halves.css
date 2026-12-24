@@ -396,8 +396,8 @@ button.lnk.del {
 }
 .seal svg {
   display: block;
-  width: 66px;
-  height: 66px;
+  width: 72px;
+  height: 72px;
 }
 .seal-all {
   fill: var(--dark);
@@ -420,12 +420,18 @@ button.lnk.del {
 .seal-word.long {
   font-size: 13px;
 }
+.seal-word.tier {
+  font-size: 11px;
+}
 .seal-n {
   fill: var(--on-gold);
   font-size: 26px;
 }
 .seal-n.long {
   font-size: 20px;
+}
+.seal-n.tier {
+  font-size: 15px;
 }
 
 /* ---- What you press ------------------------------------------------------------------------- */
@@ -817,7 +823,7 @@ button.lnk.del {
     padding-left: 0;
   }
   .half-light > .seal {
-    top: -1.8rem;
+    top: -2.2rem;
     right: var(--st-gutter);
     left: auto;
     translate: none;
@@ -829,8 +835,8 @@ button.lnk.del {
     padding-top: 1.8rem;
   }
   .seal svg {
-    width: 56px;
-    height: 56px;
+    width: 70px;
+    height: 70px;
   }
 }
 @media (max-width: 40rem) {
