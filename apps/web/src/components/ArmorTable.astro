@@ -1,0 +1,26 @@
+---
+import type { Entity } from 'daggerheart-reference'
+import { tokensFor } from '../lib/listTools'
+import { ref } from '../lib/srd'
+import Md from './Md.astro'
+
+/** Armor to compare, a row each; on a phone its numbers stand under its name (styles/reference.css). */
+interface Props {
+  armor: Entity<'armor'>[]
+}
+const { armor } = Astro.props
+---
+<table class="list fixed armor-rows">
+  <colgroup><col style="width:26%" /><col style="width:18%" /><col style="width:11%" /><col style="width:45%" /></colgroup>
+  <thead><tr><th>Armor</th><th class="num">Thresholds</th><th class="num">Score</th><th>Feature</th></tr></thead>
+  <tbody>
+    {armor.map((a) => (
+      <tr data-slug={a.slug} data-name={`${a.name} ${a.feature?.name ?? ''}`} data-f={tokensFor('armor', a)}>
+        <td class="name"><a href={ref('armor', a.slug)}>{a.name}</a></td>
+        <td class="num" data-th="Thresholds">{a.thresholds.major} / {a.thresholds.severe}</td>
+        <td class="num" data-th="Armor Score">{a.baseScore}</td>
+        <td class="words">{a.feature ? <><strong><em>{a.feature.name}:</em></strong> <Md text={a.feature.text} inline /></> : <span class="muted">—</span>}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>

@@ -43,9 +43,9 @@ describe('the SRD index', () => {
     expect(search('wall walk with me?')[0]?.name).toBe('Wall Walk')
   })
 
-  test('links go to the versioned page', () => {
+  test('links go to the page’s short address', () => {
     expect(urlOf({ collection: 'classes', slug: 'bard' })).toBe(
-      'https://duality.town/2.0/classes/bard/'
+      'https://duality.town/classes/bard/'
     )
   })
 })

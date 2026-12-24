@@ -1,11 +1,12 @@
 ---
 import type { Feature } from 'daggerheart-reference'
 import { cap } from '../lib/collections'
+import { anchor } from '../lib/md'
 import Md from './Md.astro'
 
 interface Props {
   features: Feature[]
-  /** Each in a block of its own, two across: on the entry's own page. Without it, one after another in a card. */
+  /** Each in a block of its own, two across, with an id a link opens: on the entry's own page. Without it, one after another in a card. */
   blocks?: boolean
   /** The heading each block's name is: under a part's own `h2` it is an `h3`. */
   as?: 'h2' | 'h3'
@@ -15,7 +16,7 @@ const { features, blocks = false, as: Name = 'h3' } = Astro.props
 {blocks ? (
   <div class="blocks">
     {features.map((f) => (
-      <article class="blk feature">
+      <article class="blk feature" id={f.name ? anchor(f.name) : undefined}>
         {f.name && (
           <header class="blk-head">
             <Name>{f.name}</Name>

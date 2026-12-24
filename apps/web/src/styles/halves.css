@@ -117,6 +117,7 @@ main :has(.halves) {
   .sheet-lead,
   .quickbar,
   .scard-top,
+  .light-in > .damage,
   .dice {
     color-scheme: dark;
     --ink: var(--on-dark);

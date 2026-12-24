@@ -1,3 +1,4 @@
+import { HOW_TO } from './howTo'
 import type { SearchRow } from './search'
 
 /**
@@ -45,3 +46,29 @@ export function aliasRows(
     hrefOf(rule, heading)
   ])
 }
+
+/** The site's own pages, by the words someone looks for them with. */
+const PAGES: readonly (readonly [url: string, ...names: string[]])[] = [
+  ['/build/', 'Character builder', 'Character sheet', 'My characters'],
+  ['/campaigns/', 'Campaigns', 'Encounter builder', 'Party'],
+  ['/downloads/', 'Official downloads', 'Print', 'PDF', 'Printable cards'],
+  ['/changelog/', 'Rules changes', 'Errata'],
+  ['/bot/', 'Discord bot'],
+  ['/how-to-use/', 'How to use Duality.town', 'Help'],
+  ['/account/', 'Account', 'Settings'],
+  ['/sign-in/', 'Sign in', 'Log in', 'Login'],
+  ['/sign-up/', 'Create account', 'Sign up', 'Register'],
+  ['/feedback/', 'Suggest or report', 'Feedback', 'Report a bug', 'Contact'],
+  ['/whats-new/', 'What’s new', 'Updates'],
+  ['/privacy/', 'Privacy'],
+  ['/license/', 'License'],
+  ['/about/', 'About Duality.town'],
+  ['/api/', 'API']
+]
+
+export const siteRows = (): SearchRow[] => [
+  ...PAGES.flatMap(([url, ...names]) => names.map((name): SearchRow => [name, 'Site', url])),
+  ...HOW_TO.topics.map(
+    ({ slug, title }): SearchRow => [title, 'How to use', `${HOW_TO.href}${slug}/`]
+  )
+]

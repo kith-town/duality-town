@@ -29,7 +29,8 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
 - **Site** (`apps/web`): Astro 7 with React islands. Every reference page is pre-rendered at
   `/<srd version>/<collection>/<slug>/` (rules at `/<srd version>/rules/<slug>/`) from the same JSON
   the dataset API serves (`src/lib/srd.ts`); the unversioned `/<collection>/<slug>/` renders the
-  latest SRD with the versioned page as canonical, and only versioned pages are in the sitemap; each collection as
+  latest SRD and is the main address: what the site links to, the versioned page's canonical while
+  that SRD is the latest, and the one in the sitemap; each collection as
   versioned JSON and JSON Schema at `/api/v1/<srd version>/` ([spec](architecture/dataset-api.md)),
   the older unversioned `/api/<collection>.json`, and the ⌘K search index at `/search.json` (a React island
   loads it on first open). Output goes to `.cloudflare/output`
@@ -213,9 +214,11 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
 
 **Two halves**, after the site's mark. A page's dark half says what the page is of and holds what you
 set or mark there, and stays in view; the light half holds what you read or do. What is short and
-about the page goes on the dark half: numbers, facts in a line, questions to answer, the way to more
-like it, where it is from. The light half has the text: descriptions, features, cards, tables. A block is a tint of
-what it belongs to: no box, line or label in capitals round it. Small print goes in a hover note.
+about the page goes on the dark half: numbers, facts in a line, the way to more like it, where it is
+from. The light half has the text: descriptions, features, cards, tables, a class's questions. A
+weapon's and an armor's numbers are what their pages are for, so they lead that half, over others to
+compare. A block is a tint of what it belongs to: no box, line or label in capitals round it. Small
+print goes in a hover note.
 `styles/halves.css` is the frame and its parts (numbers over their names, the threshold rail, the
 seal on the seam, tabs, blocks, the contents list), for the character sheet and every page alike.
 An Astro page fills it through Base.astro's slots: `side` (open it with `Side.astro`), `seal`, the
@@ -247,7 +250,7 @@ The footer's tab order is the kit's (links, then the licence, then the stamps); 
 show last.
 
 The build goes through `kithtown/astro` (`astro.config.ts`), from the game config in
-`daggerheart-reference/game`: the link-preview images, the sitemap (versioned reference pages
+`daggerheart-reference/game`: the link-preview images, the sitemap (short reference addresses
 only) and the build's refusals: a dead same-site link, a UUID in a link, a page with no title,
 an unstyled or missing home page, or a bad redirect stops the build (the full list is in the
 `kithtown/astro` README). It also writes `/api/info.json` (the family's contract: name, game,

@@ -83,7 +83,7 @@ test('no column of a list prints over the next, however wide the window', async 
     await page.goto(`/${list}/`)
     await kitSettled(page)
     await page.evaluate(() => document.fonts.ready)
-    for (const width of [700, 768, 1024, 1180, 1280]) {
+    for (const width of [700, 768, 961, 1024, 1180, 1280]) {
       await page.setViewportSize({ width, height: 800 })
       expect.soft(await pastTheirColumn(page), `${list} at ${width}px`).toEqual([])
       expect.soft(await sideways(page), `${list} at ${width}px`).toBeLessThanOrEqual(0)

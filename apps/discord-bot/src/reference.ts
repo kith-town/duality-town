@@ -7,7 +7,6 @@ import {
   all,
   COLLECTIONS,
   type CollectionName,
-  EDITION,
   type Entity,
   type Feature
 } from 'daggerheart-reference'
@@ -50,7 +49,7 @@ export type Entry = { collection: CollectionName; slug: string; name: string }
 export const keyOf = (e: Pick<Entry, 'collection' | 'slug'>) => `${e.collection}/${e.slug}`
 
 export function urlOf(e: Pick<Entry, 'collection' | 'slug'>, site = SITE): string {
-  return `${site}/${EDITION.version}/${e.collection}/${e.slug}/`
+  return `${site}/${e.collection}/${e.slug}/`
 }
 
 let index: Entry[] | null = null

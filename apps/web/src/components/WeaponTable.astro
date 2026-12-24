@@ -1,0 +1,37 @@
+---
+import type { Entity } from 'daggerheart-reference'
+import { cap } from '../lib/collections'
+import { shortDamage } from '../lib/entry'
+import { tokensFor } from '../lib/listTools'
+import { ref } from '../lib/srd'
+import Md from './Md.astro'
+
+/**
+ * Weapons to compare: a row each, with its feature on a line of its own under the numbers. On a phone
+ * each is two lines and its feature (styles/reference.css).
+ */
+interface Props {
+  weapons: Entity<'weapons'>[]
+  /** The numbers alone, beside a weapon's own page. */
+  brief?: boolean
+}
+const { weapons, brief = false } = Astro.props
+---
+<table class="list fixed weapon-rows">
+  <colgroup><col style="width:22%" /><col style="width:18.3%" /><col style="width:16.7%" /><col style="width:22.4%" /><col style="width:20.6%" /></colgroup>
+  <thead><tr><th>Weapon</th><th>Trait</th><th>Range</th><th>Damage</th><th>Burden</th></tr></thead>
+  {weapons.map((w) => (
+    <tbody class="entry" data-slug={w.slug} data-name={`${w.name} ${w.trait} ${w.range} ${w.feature?.name ?? ''}`} data-f={tokensFor('weapons', w)}>
+      <tr>
+        <td class="name"><a href={ref('weapons', w.slug)}>{w.name}</a></td>
+        <td class="nowrap">{cap(w.trait)}</td>
+        <td class="nowrap">{w.range}</td>
+        <td class="nowrap">{w.damage.dice} {shortDamage(w.damage.type)}</td>
+        <td class="nowrap">{w.burden}</td>
+      </tr>
+      {w.feature && !brief && (
+        <tr class="entry-feature"><td colspan="5"><strong><em>{w.feature.name}:</em></strong> <Md text={w.feature.text} inline /></td></tr>
+      )}
+    </tbody>
+  ))}
+</table>

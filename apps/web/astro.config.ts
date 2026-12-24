@@ -10,7 +10,6 @@
 import cloudflare from '@astrojs/cloudflare'
 import react from '@astrojs/react'
 import { defineConfig } from 'astro/config'
-import { COLLECTIONS } from 'daggerheart-reference'
 import { VERSION } from 'daggerheart-reference/api'
 import { GAME } from 'daggerheart-reference/game'
 import { datasetPath } from 'kithtown/api'
@@ -20,8 +19,8 @@ import { previews } from './src/og/previews'
 import { renderPreview } from './src/og/render'
 import { devAppPages } from './src/server/devAppPages'
 
-/** Unversioned reference pages (`/classes/bard/`) alias the versioned ones; only those go in the sitemap. */
-const ALIASES = [...Object.keys(COLLECTIONS), 'rules'].map(name => `/${name}/*`)
+/** The latest edition's numbered addresses (`/2.0/classes/bard/`) alias the short ones; only those go in the sitemap. */
+const ALIASES = [`/${VERSION}/*`]
 
 /** A staging build's own address and the Kith.town it talks to (tools/workers-builds.ts). */
 const { PUBLIC_SITE_ORIGIN, KITH_ORIGIN } = process.env

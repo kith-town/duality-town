@@ -256,7 +256,7 @@
         "body": "The following sections will run you through the basics of working with your companion.\n\n### Using Spellcast Rolls, Hope, and Experiences\n\nMake a Spellcast Roll to connect with your companion and command them to take action. Spend a Hope to add an applicable Companion Experience to the roll. On a success with Hope, if your next action builds on their success, you gain advantage on the roll.\n\n### Attacking with Your Companion\n\nWhen you command your companion to attack, they gain any benefits that would normally only apply to you (such as the effects of “Ranger’s Focus”). On a success, their damage roll uses your Proficiency and their damage die.\n\n### Taking Damage as Stress\n\n- When your companion would take any amount of damage, they mark a Stress. When they mark their last Stress, they drop out of the scene (by hiding, fleeing, or a similar action). They remain unavailable until the start of your next long rest, where they return with 1 Stress cleared.\n- When you choose a downtime move that clears Stress on yourself, your companion clears an equal number of Stress."
       },
       {
-        "title": "Leveling up Your Companion",
+        "title": "Leveling Up Your Companion",
         "source": {
           "book": "SRD 2.0",
           "page": 22

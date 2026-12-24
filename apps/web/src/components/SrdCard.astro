@@ -42,15 +42,15 @@ const tint = domain?.slug
 const classesOf = (d: string) => all('classes').filter(c => c.domains.includes(d))
 ---
 {card ? (
-  <div class="scard-dcard"><DomainCard card={card} link={link} /></div>
+  <div class="scard-dcard"><DomainCard card={card} link={link} as="h1" /></div>
 ) : (
   <article class="rcard blk scard" style={tint ? `--domain:var(--domain-${tint})` : undefined}>
     <header class="scard-top">
       <div class="rcard-head">
-        <h3 class="rcard-name">
+        <h1 class="rcard-name">
           {tint && <span class="domain-icon" style={`--icon:url(/domains/${tint}.png)`}></span>}
           {link ? <a href={ref(collection, entity.slug)}>{entity.name}</a> : entity.name}
-        </h3>
+        </h1>
         <span class="rcard-kicker">{kindOf(collection, entity)}</span>
       </div>
       {cls && <p class="chips">{cls.domains.map((d) => <DomainChip domain={d} />)}</p>}
@@ -62,9 +62,9 @@ const classesOf = (d: string) => all('classes').filter(c => c.domains.includes(d
         <>
           <Md text={cls.description} />
           <p class="rcard-meta"><strong>Class items:</strong> {cls.classItems}</p>
-          <h4 class="scard-sub">Hope feature</h4>
+          <h2 class="scard-sub">Hope feature</h2>
           <Features features={[cls.hopeFeature]} />
-          <h4 class="scard-sub">Class features</h4>
+          <h2 class="scard-sub">Class features</h2>
           <Features features={cls.classFeatures} />
           <p class="rcard-meta"><strong>Subclasses:</strong> {cls.subclasses.map((s, i) => <>{i > 0 && ', '}<a href={ref('subclasses', s)}>{bySlug('subclasses', s)?.name ?? s}</a></>)}</p>
         </>
@@ -72,11 +72,11 @@ const classesOf = (d: string) => all('classes').filter(c => c.domains.includes(d
       {sub && (
         <>
           <Md text={sub.description} />
-          <h4 class="scard-sub">Foundation</h4>
+          <h2 class="scard-sub">Foundation</h2>
           <Features features={sub.foundation} />
-          <h4 class="scard-sub">Specialization</h4>
+          <h2 class="scard-sub">Specialization</h2>
           <Features features={sub.specialization} />
-          <h4 class="scard-sub">Mastery</h4>
+          <h2 class="scard-sub">Mastery</h2>
           <Features features={sub.mastery} />
         </>
       )}
@@ -104,10 +104,10 @@ const classesOf = (d: string) => all('classes').filter(c => c.domains.includes(d
       {weapon && (
         <>
           {weapon.wheelchair && <p class="says">Combat wheelchair, {weapon.wheelchair} frame</p>}
-          {weapon.feature ? <Features features={[weapon.feature]} /> : <p class="says">No feature.</p>}
+          {weapon.feature && <Features features={[weapon.feature]} />}
         </>
       )}
-      {armor && (armor.feature ? <Features features={[armor.feature]} /> : <p class="says">No feature.</p>)}
+      {armor?.feature && <Features features={[armor.feature]} />}
       {loot && <Md text={loot.text} />}
       {adv && (
         <>
@@ -115,7 +115,7 @@ const classesOf = (d: string) => all('classes').filter(c => c.domains.includes(d
           <p><strong>Motives & Tactics:</strong> {adv.motives}</p>
           <p><strong>{adv.attack.name}:</strong> {adv.attack.modifier} to hit, {adv.attack.range}, {adv.attack.damage} {adv.attack.direct ? 'direct ' : ''}{adv.attack.damageType}</p>
           {adv.experiences && adv.experiences.length > 0 && <p><strong>Experience:</strong> {adv.experiences.join(', ')}</p>}
-          <h4 class="scard-sub">Features</h4>
+          <h2 class="scard-sub">Features</h2>
           <Features features={adv.features} />
         </>
       )}
@@ -124,7 +124,7 @@ const classesOf = (d: string) => all('classes').filter(c => c.domains.includes(d
           <p class="says">{env.description}</p>
           <p><strong>Impulses:</strong> {env.impulses}</p>
           <p><strong>Potential Adversaries:</strong> {env.potentialAdversaries}</p>
-          <h4 class="scard-sub">Features</h4>
+          <h2 class="scard-sub">Features</h2>
           <Features features={env.features} />
         </>
       )}

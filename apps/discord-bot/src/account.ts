@@ -260,7 +260,7 @@ const TRAIT_NAMES = TRAITS.map(cap)
 
 /** A name with its rules page, or alone: the table's own gear has none, and its name is a player's text. */
 const linked = (name: string, path: string | undefined) =>
-  path ? `[${name}](${SITE}/2.0${path})` : asWritten(name)
+  path ? `[${name}](${SITE}${path})` : asWritten(name)
 
 function weaponLine(slot: string, w: NonNullable<Derived['primary']>): string {
   const attack = w.attackBonus ? ` (${signed(w.attackBonus)} to hit)` : ''

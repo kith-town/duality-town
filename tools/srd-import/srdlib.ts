@@ -226,8 +226,7 @@ const SMALL = new Set([
   'the',
   'to',
   'with',
-  'over',
-  'up'
+  'over'
 ])
 const ACRONYM: Record<string, string> = {
   Gm: 'GM',
@@ -244,7 +243,7 @@ export function titlecase(s: string): string {
     .toLowerCase()
     .split(' ')
   const out = w.map((word, i) =>
-    i && SMALL.has(word)
+    i && i < w.length - 1 && SMALL.has(word)
       ? word
       : word
           .split('-')

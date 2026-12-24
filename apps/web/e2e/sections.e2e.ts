@@ -70,7 +70,7 @@ test('a section in the contents leads to it', async ({ page }) => {
   const toc = await contents(page)
   await toc.getByRole('link', { name: 'Hit Points & Damage Thresholds' }).click()
   await expect(page).toHaveURL(/#hit-points-damage-thresholds$/)
-  await expect(page.locator('h3:target')).toHaveText(/Hit Points & Damage Thresholds/)
+  await expect(page.locator('h2:target')).toHaveText(/Hit Points & Damage Thresholds/)
 })
 
 test('a section heading carries a link to itself', async ({ page }) => {

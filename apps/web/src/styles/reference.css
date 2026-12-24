@@ -82,8 +82,14 @@
 .facet[aria-pressed='true'] .domain-icon {
   background: var(--on-pick);
 }
-.facet-clear {
-  justify-self: start;
+/* How many there are, and the one way back to all of them. */
+.count .facet-clear {
+  margin-left: 0.6rem;
+  padding-block: 0;
+}
+/* A phone's chips wait behind it (below). */
+.filter-bar {
+  display: none;
 }
 .jumps {
   display: flex;
@@ -148,10 +154,63 @@
     min-height: 40px;
   }
 }
-/* A weapon's four, two and two. */
-.stay > .figures:has(> :nth-child(4)) {
-  grid-auto-flow: row;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+/* A weapon's or an armor's numbers are what its page is for: first on the light half. */
+.light-in > .figures {
+  grid-auto-columns: max-content;
+  gap: 0.9rem 2.5rem;
+  margin: 0.2rem 0 1.5rem;
+}
+@media (max-width: 40rem) {
+  .light-in > .figures:has(> :nth-child(4)) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, max-content);
+  }
+}
+.light-in > .damage {
+  max-width: 24rem;
+  margin-bottom: 1.5rem;
+}
+/* Others like it, to compare. */
+.more-like {
+  margin-top: 1.9rem;
+  > h2 {
+    margin: 0 0 0.6rem;
+  }
+  > p {
+    margin: 0.8rem 0 0;
+    font-weight: 600;
+  }
+}
+.light-in > .more-like:first-child {
+  margin-top: 0;
+}
+/* A few domain cards, two across. */
+.card-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+}
+/* What a player answers about a character of a class, one list beside the other. */
+.asked {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1.9rem 2rem;
+  margin-top: 1.9rem;
+  h2 {
+    margin: 0 0 0.6rem;
+  }
+  ul {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+/* Whose feature it is, over its name. */
+.hope-of .hope-kind {
+  color: var(--ink-muted);
+  font-size: var(--fs-small);
 }
 
 /* ---- Lists ---------------------------------------------------------------------------------- */
@@ -160,10 +219,21 @@
   margin-top: 1.9rem;
 }
 .group-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  margin: 0 0 0.5rem;
+  min-height: 44px;
+  margin: 0;
+  padding: 0.35rem 0;
+  background: var(--light);
+}
+/* What the tab key lands on is not under the headings that stay in view. */
+.light-in > section :is(a, button) {
+  scroll-margin-top: 5.5rem;
 }
 .group-head small {
   margin: 0.2rem 0 0;
@@ -190,8 +260,30 @@ table.list td.name {
 table.list td.name .chip {
   vertical-align: middle;
 }
-.table-wrap table.list tbody tr:hover > td {
+.table-wrap table.list tbody:not(.entry) tr:hover > td,
+.table-wrap table.list tbody.entry:hover > tr > td {
   background: color-mix(in srgb, var(--gold) 16%, transparent);
+}
+/* A weapon: its numbers, and its feature on a line of its own under them. The two are one row. */
+@media screen {
+  .table-wrap table.list tbody.entry:nth-child(odd of :where(tbody:not([hidden]))) td {
+    background: var(--row);
+  }
+}
+.table-wrap table.list tr:has(+ .entry-feature) {
+  > td {
+    padding-bottom: 0.15rem;
+  }
+  > :first-child {
+    border-radius: 8px 0 0;
+  }
+  > :last-child {
+    border-radius: 0 8px 0 0;
+  }
+}
+.table-wrap table.list .entry-feature td {
+  padding-top: 0;
+  border-radius: 0 0 8px 8px;
 }
 /* Rows that share a cell are one block, parted from the next. */
 .table-wrap table.list tbody.group::before {
@@ -229,10 +321,10 @@ table.list td.name .chip {
   font-size: var(--fs-small);
   font-weight: 500;
 }
-/* Wide screens: the table fits, so its header row can stay in view down a long tier. A weapon's
-   six columns fit from 73rem, where the light half has the 44.5rem they need. */
+/* Wide screens: the table fits, so its header row can stay in view down a long tier, under the
+   heading that does. */
 @media (min-width: 60.01rem) {
-  .table-wrap:not(:has(> .six)) {
+  .table-wrap {
     overflow-x: visible;
     mask-image: none;
   }
@@ -242,6 +334,15 @@ table.list td.name .chip {
     z-index: 1;
     background: var(--light);
   }
+  .group-head ~ .table-wrap thead th {
+    top: 44px;
+  }
+}
+/* Beside the dark half in its narrowest window, every column still holds its longest word. */
+@media screen and (min-width: 60.01rem) and (max-width: 66rem) {
+  .table-wrap :is(.weapon-rows, .armor-rows) :is(th, td) {
+    padding-inline: 0.4rem;
+  }
 }
 /* Repeated tier tables share column widths, so they line up down the page. */
 @media (min-width: 40.01rem) {
@@ -250,16 +351,6 @@ table.list td.name .chip {
   }
   table.list.fixed td.name {
     white-space: normal;
-  }
-}
-@media screen and (min-width: 40.01rem) {
-  table.list.six {
-    min-width: 44.5rem;
-  }
-}
-@media (min-width: 73.01rem) {
-  .table-wrap {
-    overflow-x: visible;
   }
 }
 /* A phone, or the light half beside the dark one on a small laptop: no room for prose too. */
@@ -276,9 +367,184 @@ table.list td.name .chip {
   table.list.fixed col {
     width: auto !important;
   }
-  table.list.wide {
-    min-width: 38rem;
+}
+
+/* On a phone a class, a weapon or an armor is a block of two lines or three, none past the screen's
+   edge: its name, its numbers with their names, then its words. */
+@media screen and (max-width: 40rem) {
+  :is(.class-rows, .weapon-rows, .armor-rows) {
+    &,
+    & tbody {
+      display: block;
+    }
+    & thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    & tr:not([hidden]) {
+      display: grid;
+      align-items: baseline;
+      gap: 0.15rem 0.35rem;
+      padding: 0.6rem 0.7rem;
+      border-radius: 8px;
+    }
+    & td {
+      padding: 0;
+      border-radius: 0;
+      text-align: left;
+    }
+    & td.name {
+      font-size: var(--fs-text);
+    }
+    & td.num {
+      font-weight: 500;
+    }
+    /* Its column's name is over the table for a screen reader, and here for the eye. */
+    & td[data-th]::before {
+      color: var(--ink-muted);
+      content: attr(data-th) ' ' / '';
+    }
+    & .words {
+      grid-column: 1 / -1;
+    }
   }
+  .table-wrap :is(.class-rows, .armor-rows) tbody tr:not([hidden]) {
+    &:nth-child(odd of :not([hidden])) {
+      background: var(--row);
+    }
+    & > td {
+      background: none;
+    }
+  }
+  .class-rows tr:not([hidden]) {
+    grid-template-columns: 6.2rem minmax(0, 1fr);
+  }
+  .armor-rows tr:not([hidden]) {
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 1rem;
+    & .name {
+      grid-column: 1 / -1;
+    }
+    & .words:has(> .muted) {
+      display: none;
+    }
+  }
+  .table-wrap .weapon-rows tbody.entry {
+    border-radius: 8px;
+    &:nth-child(odd of tbody:not([hidden])) {
+      background: var(--row);
+      & td {
+        background: none;
+      }
+    }
+  }
+  .weapon-rows tr:not([hidden], .entry-feature) {
+    grid-template-columns: auto auto auto minmax(0, 1fr) auto;
+    & > :nth-child(1) {
+      grid-column: 1 / 5;
+    }
+    & > :nth-child(4) {
+      grid-row: 1;
+      grid-column: 5;
+      font-weight: 600;
+    }
+    & > :nth-child(5) {
+      grid-column: 3 / -1;
+    }
+    & > :is(:nth-child(2), :nth-child(3)) {
+      grid-row: 2;
+    }
+    & > :is(:nth-child(2), :nth-child(3))::after {
+      content: ',' / '';
+    }
+  }
+  .table-wrap table.weapon-rows tr:has(+ .entry-feature) {
+    padding-bottom: 0.15rem;
+    > td {
+      padding-bottom: 0;
+    }
+  }
+  .weapon-rows tr.entry-feature:not([hidden]) {
+    padding-top: 0;
+  }
+}
+
+/* A phone reads weapons and armor a tier at a time: the others are folded under their headings,
+   each a block that opens. */
+.tier-toggle {
+  display: none;
+}
+@media screen and (max-width: 40rem) and (scripting: enabled) {
+  .tier-name {
+    display: none;
+  }
+  .tier-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    &::after {
+      flex: none;
+      width: 0.55rem;
+      height: 0.55rem;
+      margin-right: 0.3rem;
+      border: solid var(--ink-muted);
+      border-width: 0 2px 2px 0;
+      translate: 0 -0.15rem;
+      rotate: 45deg;
+      content: '';
+    }
+    &[aria-expanded='true']::after {
+      translate: 0 0.15rem;
+      rotate: 225deg;
+    }
+  }
+  .tier-head {
+    padding: 0;
+  }
+  [data-tier]:has([data-tier-toggle][aria-expanded='false']) {
+    > :not(.group-head) {
+      display: none;
+    }
+    > .group-head {
+      position: static;
+      padding: 0.25rem 0.9rem;
+      border-radius: 12px;
+      background: var(--block);
+    }
+  }
+  .light-in > [data-tier] + [data-tier]:not([hidden]) {
+    margin-top: 0.7rem;
+  }
+}
+
+/* Nothing found: what was looked for, and the way back to the whole list. */
+.no-match {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  > * {
+    margin: 0;
+  }
+  > p {
+    margin-bottom: 0.7rem;
+    color: var(--ink-muted);
+  }
+}
+.no-match[hidden] {
+  display: none;
 }
 
 /* Table or Cards (and Deck on domain cards), <html data-list-view>. Table is the default and
@@ -364,14 +630,34 @@ a.chip:hover {
 .light-in > .compat-mark {
   margin-top: 1rem;
 }
-/* The one card on its own page: at the width a card is read at. */
+/* The one card on its own page: its words, at the size they are read at. */
 .card-alone {
-  max-width: 30rem;
-}
-.card-alone .dcard {
   padding: 1.2rem 1.35rem 1.1rem;
-  font-size: var(--fs-small);
-  line-height: 1.55;
+  .md {
+    font-size: var(--fs-text);
+    line-height: 1.55;
+  }
+}
+/* What an item does is all its page says. */
+.light-in > .blk.effect .md {
+  font-size: var(--fs-text);
+}
+/* Arrived by a link to it: a gold edge that fades, so the eye finds it. */
+.feature:target,
+.hope-of:target {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 70%, transparent);
+  border-radius: 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .feature:target,
+  .hope-of:target {
+    animation: feature-fade 2.4s ease-out 0.6s both;
+  }
+}
+@keyframes feature-fade {
+  to {
+    box-shadow: 0 0 0 3px transparent;
+  }
 }
 
 /* A whole entry on one card: the two halves, one over the other. */
@@ -516,19 +802,26 @@ a.chip:hover {
   .pager-next {
     grid-row: 1;
   }
-  /* Each field's choices are one row that scrolls sideways, to the screen's edge. */
-  .facet-row {
+  /* The chips wait behind one button, with the count beside it. */
+  .filter-bar {
+    display: flex;
     align-items: center;
-    margin-right: calc(0px - var(--st-gutter));
+    gap: 1rem;
   }
-  .facet-chips {
-    flex-wrap: nowrap;
-    padding-right: var(--st-gutter);
-    overflow-x: auto;
-    scrollbar-width: none;
+  .filter-bar > .count {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
   }
-  .facet-chips .facet {
-    flex: none;
+  .stay:has(.filter-bar) .is-of .count {
+    display: none;
+  }
+  .facet-groups:not([data-open]) {
+    display: none;
+  }
+  .facet-row {
+    row-gap: 0.55rem;
   }
 }
 
@@ -538,6 +831,8 @@ a.chip:hover {
   .crumbs,
   .facet-groups,
   .list-set,
+  .filter-bar,
+  .facet-clear,
   .jumps,
   .pager,
   .near,
@@ -577,8 +872,11 @@ a.chip:hover {
   table.list col {
     width: auto !important;
   }
-  table.list.wide {
-    min-width: 0;
+  tbody.entry {
+    break-inside: avoid;
+  }
+  .group-head {
+    position: static;
   }
   .compat-mark {
     font-size: 6pt;

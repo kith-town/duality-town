@@ -3,9 +3,10 @@
  *
  * Pages read the same JSON files the API serves (`collectionFile` from
  * `daggerheart-reference/api`), so a page and `/api/v1/<srd>/<collection>.json` cannot disagree.
- * Every entity lives at `/<srd>/<collection>/<slug>/` (rules at `/<srd>/rules/<slug>/`);
- * the unversioned `/<collection>/<slug>/` renders the latest SRD and names the versioned page as
- * canonical, as `/api/v1/latest/` does for the API.
+ * Every entity of the latest SRD lives at `/<collection>/<slug>/` (rules at `/rules/<slug>/`): what
+ * the site links to and search engines list. `/<srd>/<collection>/<slug>/` keeps a link on one
+ * edition's text: it names the short address as canonical while that edition is the latest, and
+ * itself after.
  */
 import { COLLECTIONS, type CollectionName, EDITION, type Entity } from 'daggerheart-reference'
 import { collectionFile } from 'daggerheart-reference/api'
@@ -34,19 +35,21 @@ export function bySlug<C extends CollectionName>(collection: C, slug: string) {
   return all(collection).find(e => e.slug === slug)
 }
 
-/** The versioned URL of a reference page: a collection, an entity, or a rules section. */
-export function ref(collection: CollectionName | 'rules', slug?: string, srd: string = LATEST) {
-  return slug ? `/${srd}/${collection}/${slug}/` : `/${srd}/${collection}/`
+/** The URL of a reference page: a collection, an entity, or a rules section. */
+export function ref(collection: CollectionName | 'rules', slug?: string) {
+  return slug ? `/${collection}/${slug}/` : `/${collection}/`
 }
 
 const REF_ROOTS = new Set<string>([...Object.keys(COLLECTIONS), 'rules'])
 
 /**
- * The canonical URL of a reference page: the versioned one. An unversioned alias
- * (`/classes/bard/`) names `/<latest>/classes/bard/`; pages that are not reference pages get none.
+ * The canonical URL of a reference page: the short one. The latest edition's own address
+ * (`/<latest>/classes/bard/`) names `/classes/bard/`; an older edition's page names itself. Pages
+ * that are not reference pages get none.
  */
 export function canonicalOf(path: string): string | undefined {
   const [first] = path.split('/').filter(Boolean)
+  if (first === LATEST) return path.slice(LATEST.length + 1)
   if (first && (EDITIONS as readonly string[]).includes(first)) return path
-  return first && REF_ROOTS.has(first) ? `/${LATEST}${path}` : undefined
+  return first && REF_ROOTS.has(first) ? path : undefined
 }

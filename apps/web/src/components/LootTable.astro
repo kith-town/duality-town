@@ -1,0 +1,25 @@
+---
+import type { Entity } from 'daggerheart-reference'
+import { ref } from '../lib/srd'
+import Md from './Md.astro'
+
+/** Items or consumables, a row each: what it is on the d60, its name and what it does. */
+interface Props {
+  collection: 'items' | 'consumables'
+  loot: Entity<'items'>[]
+}
+const { collection, loot } = Astro.props
+---
+<table class="list fixed">
+  <colgroup><col style="width:7%" /><col style="width:30%" /><col style="width:63%" /></colgroup>
+  <thead><tr><th class="num">d60</th><th>Name</th><th>Effect</th></tr></thead>
+  <tbody>
+    {loot.map((x) => (
+      <tr data-slug={x.slug} data-name={x.name}>
+        <td class="num">{x.roll}</td>
+        <td class="name"><a href={ref(collection, x.slug)}>{x.name}</a></td>
+        <td><Md text={x.text} inline /></td>
+      </tr>
+    ))}
+  </tbody>
+</table>

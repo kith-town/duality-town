@@ -23,8 +23,9 @@ function numbered(): (heading: string) => string {
     return times > 1 ? `${id}-${times}` : id
   }
 }
-/** The text being drawn has its own (`md`). */
+/** The text being drawn has its own (`md`), and how far its headings move up. */
 let idOf = numbered()
+let lift = 0
 
 /** The sections (`###`) of a text, each with the id `md` gives its heading. */
 export function sections(text: string): { name: string; id: string }[] {
@@ -82,14 +83,17 @@ const marked = new Marked({
     },
     heading({ tokens, depth }) {
       const html = this.parser.parseInline(tokens)
-      return `<h${depth} id="${idOf(html)}">${html}</h${depth}>\n`
+      const at = Math.max(2, depth - lift)
+      return `<h${at} id="${idOf(html)}">${html}</h${at}>\n`
     }
   }
 })
 
-/** SRD Markdown (bold, italic, lists, ### headings, tables) to HTML. A GM's own text goes through it too, so raw HTML never does. */
-export function md(text: string): string {
+/** SRD Markdown (bold, italic, lists, ### headings, tables) to HTML. A GM's own text goes through it too, so raw HTML never does.
+ *  `top` is the heading its sections (`###`) are: 2 where the text is a page's own. */
+export function md(text: string, top: 2 | 3 = 3): string {
   idOf = numbered()
+  lift = 3 - top
   return marked.parse(text, { async: false })
 }
 

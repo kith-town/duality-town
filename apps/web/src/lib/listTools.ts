@@ -148,3 +148,33 @@ export function tokensFor<C extends CollectionName>(collection: C, entity: Entit
   }
   return t.join(' ')
 }
+
+/** A card's list, one after another: "- Gain Hope\n- Clear a Stress" reads "Gain Hope; Clear a Stress". */
+const inLine = (text: string) =>
+  text
+    .replace(/[*#_]/g, '')
+    .split(/\n+/)
+    .map(line => ({
+      item: /^\s*(?:[-•]|\d+\.)\s+/.test(line),
+      said: line.replace(/^\s*(?:[-•]|\d+\.)\s+/, '').trim()
+    }))
+    .filter(line => line.said)
+    .reduce((all, { item, said }, i, lines) => {
+      if (!all) return said
+      return lines[i - 1]?.item && item
+        ? `${all.replace(/[.;,]$/, '')}; ${said}`
+        : `${lines[i - 1]?.item ? all.replace(/(?<![.!?])$/, '.') : all} ${said}`
+    }, '')
+
+/**
+ * What a card says, in a row of a list: whole sentences, as many as fit in about 220 characters. One
+ * that is longer than that alone is cut at a word.
+ */
+export function excerptOf(text: string, most = 220): string {
+  const said = inLine(text)
+  if (said.length <= most) return said
+  const ends = [...said.slice(0, most + 1).matchAll(/[.!?][)”’"']?(?=\s)/g)]
+  const last = ends.at(-1)
+  if (last) return said.slice(0, last.index + last[0].length)
+  return `${said.slice(0, said.lastIndexOf(' ', most)).replace(/[,;:]$/, '')}…`
+}

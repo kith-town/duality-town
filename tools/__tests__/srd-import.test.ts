@@ -76,7 +76,9 @@ describe('tables', () => {
 
 describe('names', () => {
   test('title-cases with small words and acronyms', () => {
-    expect(titlecase('LEVELING UP YOUR COMPANION')).toBe('Leveling up Your Companion')
+    expect(titlecase('LEVELING UP YOUR COMPANION')).toBe('Leveling Up Your Companion')
+    expect(titlecase('GOAD THEM ON')).toBe('Goad Them On')
+    expect(titlecase('LEAN ON ME')).toBe('Lean on Me')
     expect(titlecase('THE GM’S TOOLS')).toBe('The GM’s Tools')
     expect(titlecase('SHADOW-WALKER OF THE NPCS')).toBe('Shadow-Walker of the NPCs')
   })

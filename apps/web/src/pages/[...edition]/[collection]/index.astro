@@ -1,16 +1,20 @@
 ---
 import type { CollectionName, Entity } from 'daggerheart-reference'
+import ArmorTable from '../../../components/ArmorTable.astro'
 import DomainCard from '../../../components/DomainCard.astro'
 import DomainChip from '../../../components/DomainChip.astro'
 import Features from '../../../components/Features.astro'
+import LootTable from '../../../components/LootTable.astro'
 import Md from '../../../components/Md.astro'
 import OfficialLink from '../../../components/OfficialLink.astro'
 import RefCard from '../../../components/RefCard.astro'
 import Side from '../../../components/Side.astro'
+import TierHead from '../../../components/TierHead.astro'
+import WeaponTable from '../../../components/WeaponTable.astro'
 import Base from '../../../layouts/Base.astro'
 import { cap, DOMAIN_SLUGS, SECTIONS, sectionOf, TIER_LEVELS } from '../../../lib/collections'
-import { figuresOf } from '../../../lib/entry'
-import { facetsFor, tokensFor } from '../../../lib/listTools'
+import { shortDamage as dmg, figuresOf } from '../../../lib/entry'
+import { excerptOf, facetsFor, tokensFor } from '../../../lib/listTools'
 import { OFFICIAL } from '../../../lib/official'
 import { listDescription } from '../../../lib/seo'
 import { all, bySlug, EDITION_SEGMENTS, ref } from '../../../lib/srd'
@@ -60,14 +64,6 @@ const heritage = list('ancestries') ?? list('communities') ?? list('transformati
 
 /** First sentence of a Markdown string, without emphasis marks. */
 const first = (s: string) => (s.replace(/[*#_]/g, '').split(/(?<=[.!?])\s/)[0] ?? '').trim()
-/** About 150 characters of a card's text, cut at a word. */
-const excerpt = (s: string) => {
-  const t = s
-    .replace(/[*#_]/g, '')
-    .replace(/\s*\n\s*-?\s*/g, ' ')
-    .trim()
-  return t.length <= 150 ? t : `${t.slice(0, t.lastIndexOf(' ', 150))}…`
-}
 /** A subclass's "Play the X if you want to …", from "…" on, capitalised. */
 const playIt = (s: string) =>
   first(s)
@@ -77,7 +73,6 @@ const classesOf = (domain: string) => all('classes').filter(c => c.domains.inclu
 const cardsIn = (domain: string) => all('domain-cards').filter(c => c.domain === domain).length
 /** "Ancestries" to "Ancestry", "Communities" to "Community". */
 const singular = (s: string) => s.replace(/ies$/, 'y').replace(/s$/, '')
-const dmg = (t: string) => (t === 'physical' ? 'phy' : t === 'magic' ? 'mag' : 'phy/mag')
 const names = (xs: { name: string }[]) => xs.map(x => x.name).join(', ')
 /** An environment's Difficulty can be a sentence: its page has it. */
 const difficulty = (d: number | string) => (typeof d === 'number' ? d : 'Special')
@@ -93,6 +88,10 @@ const jumps: { href: string; label: string }[] = loot
       { href: '#additional', label: 'Additional' }
     ]
   : []
+/** The rules page on these, where the SRD has one by the same name. */
+const rule = bySlug('rules', collection)
+/** "weapons", as a sentence has it. */
+const lower = section.title.toLowerCase()
 // Where the official printable version helps, link it (DPCGL: link, never mirror).
 const official =
   collection === 'domain-cards'
@@ -104,10 +103,13 @@ const official =
 <Base title={section.title} description={listDescription(section, entities.length)}>
   <Fragment slot="side">
     <Side back={{ href: '/', label: 'Reference' }} title={section.title}>
-      <p slot="about" class="count" role="status" data-count={entities.length} data-tier-first={weapons || armor ? '' : undefined}>{entities.length} in the SRD</p>
+      <Fragment slot="about">
+        <p class="count"><span role="status" data-count={entities.length}>{entities.length} in the SRD</span> <button type="button" class="lnk facet-clear" data-clear hidden>Clear all</button></p>
+        {rule && <p><a href={ref('rules', rule.slug)}>How {lower} work{lower === 'armor' ? 's' : ''}</a></p>}
+      </Fragment>
     </Side>
     <div class="list-set js-only">
-      <input class="filter" type="search" placeholder={`Filter ${section.title.toLowerCase()}…`} aria-label="Filter" data-filter />
+      <input class="filter" type="search" placeholder={`Filter ${lower}…`} aria-label="Filter" data-filter />
       <div class="view-toggle" role="group" aria-label="View as">
         <st-button native><button type="button" data-view="table" aria-pressed="true">Table</button></st-button>
         <st-button native><button type="button" data-view="cards" aria-pressed="false">Cards</button></st-button>
@@ -115,7 +117,11 @@ const official =
       </div>
     </div>
     {facets.length > 0 && (
-      <div class="facet-groups js-only">
+      <div class="filter-bar js-only">
+        <st-button native><button type="button" class="btn ghost" data-filters aria-expanded="false" aria-controls="filters">Filters</button></st-button>
+        <p class="count"><span role="status" data-count-too>{entities.length} {lower}</span> <button type="button" class="lnk facet-clear" data-clear hidden>Clear all</button></p>
+      </div>
+      <div class="facet-groups js-only" id="filters">
         {facets.map((f) => (
           <div class="facet-row" role="group" aria-label={`Filter by ${f.label.toLowerCase()}`} data-facet-key={f.key}>
             <span class="facet-label" aria-hidden="true">{f.label}</span>
@@ -129,7 +135,6 @@ const official =
             </div>
           </div>
         ))}
-        <st-button native><button type="button" class="lnk facet-clear" data-facet-clear hidden>Clear filters</button></st-button>
       </div>
     )}
     {jumps.length > 0 && (
@@ -145,16 +150,16 @@ const official =
   {classes && (
     <>
       <div class="table-wrap view-rows">
-        <table class="list wide">
-          <thead><tr><th>Class</th><th>Domains</th><th class="num">Evasion</th><th class="num">HP</th><th>Subclasses</th></tr></thead>
+        <table class="list class-rows">
+          <thead><tr><th>Class</th><th>Domains</th><th class="num">Evasion</th><th class="num">Hit Points</th><th>Subclasses</th></tr></thead>
           <tbody>
             {classes.map((c) => (
               <tr data-slug={c.slug} data-name={`${c.name} ${c.domains.join(' ')} ${c.subclasses.join(' ')}`}>
                 <td class="name"><a href={ref('classes', c.slug)}>{c.name}</a></td>
                 <td class="nowrap">{c.domains.map((d) => <DomainChip domain={d} />)}</td>
-                <td class="num">{c.startingEvasion}</td>
-                <td class="num">{c.startingHitPoints}</td>
-                <td>{c.subclasses.map((s, i) => <>{i > 0 && ', '}<a href={ref('subclasses', s)}>{bySlug('subclasses', s)?.name ?? s}</a></>)}</td>
+                <td class="num" data-th="Evasion">{c.startingEvasion}</td>
+                <td class="num" data-th="Hit Points">{c.startingHitPoints}</td>
+                <td class="words">{c.subclasses.map((s, i) => <>{i > 0 && ', '}<a href={ref('subclasses', s)}>{bySlug('subclasses', s)?.name ?? s}</a></>)}</td>
               </tr>
             ))}
           </tbody>
@@ -163,7 +168,7 @@ const official =
       <div class="ref-grid view-cards">
         {classes.map((c) => (
           <RefCard href={ref('classes', c.slug)} name={c.name} slug={c.slug}
-            stats={[{ name: 'Evasion', value: c.startingEvasion }, { name: 'HP', value: c.startingHitPoints }]}
+            stats={[{ name: 'Evasion', value: c.startingEvasion }, { name: 'Hit Points', value: c.startingHitPoints }]}
             data-name={`${c.name} ${c.domains.join(' ')} ${c.subclasses.join(' ')}`}>
             <p class="chips">{c.domains.map((d) => <DomainChip domain={d} />)}</p>
             <p>{first(c.description)}</p>
@@ -292,7 +297,7 @@ const official =
                 <td class="name"><a href={ref('domain-cards', c.slug)}>{c.name}</a></td>
                 <td class="nowrap">{cap(c.type)}</td>
                 <td class="num">{c.recallCost}</td>
-                <td class="muted hide-sm">{excerpt(c.text)}</td>
+                <td class="muted hide-sm">{excerptOf(c.text)}</td>
               </tr>
             ))}
           </tbody>
@@ -337,24 +342,10 @@ const official =
   ))}
 
   {weapons && ['primary', 'secondary'].map((slot) => tiers.map((t) => (
-    <section data-group id={`${slot}-${t}`}>
-      <h2 class="group-head">{cap(slot)}, tier {t} <small>{TIER_LEVELS[t]}</small></h2>
+    <section data-group data-tier id={`${slot}-${t}`}>
+      <TierHead name={`${cap(slot)}, tier ${t}`} levels={TIER_LEVELS[t]} many={`${weapons.filter((w) => w.slot === slot && w.tier === t).length} weapons`} open={slot === 'primary' && t === 1} />
       <div class="table-wrap view-rows">
-        <table class="list fixed wide six">
-          <colgroup><col style="width:20%" /><col style="width:12.6%" /><col style="width:11.5%" /><col style="width:15.6%" /><col style="width:14.3%" /><col style="width:26%" /></colgroup><thead><tr><th>Weapon</th><th>Trait</th><th>Range</th><th>Damage</th><th>Burden</th><th>Feature</th></tr></thead>
-          <tbody>
-            {weapons.filter((w) => w.slot === slot && w.tier === t).map((w) => (
-              <tr data-slug={w.slug} data-name={`${w.name} ${w.trait} ${w.range} ${w.feature?.name ?? ''}`} data-f={tokens(w)}>
-                <td class="name"><a href={ref('weapons', w.slug)}>{w.name}</a></td>
-                <td class="nowrap">{cap(w.trait)}</td>
-                <td class="nowrap">{w.range}</td>
-                <td class="nowrap">{w.damage.dice} {dmg(w.damage.type)}</td>
-                <td class="nowrap">{w.burden}</td>
-                <td>{w.feature ? <><strong><em>{w.feature.name}:</em></strong> <Md text={w.feature.text} inline /></> : <span class="muted">—</span>}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <WeaponTable weapons={weapons.filter((w) => w.slot === slot && w.tier === t)} />
       </div>
       <div class="ref-grid view-cards">
         {weapons.filter((w) => w.slot === slot && w.tier === t).map((w) => (
@@ -369,22 +360,10 @@ const official =
   )))}
 
   {armor && tiers.map((t) => (
-    <section data-group id={`tier-${t}`}>
-      <h2 class="group-head">Tier {t} <small>{TIER_LEVELS[t]}</small></h2>
+    <section data-group data-tier id={`tier-${t}`}>
+      <TierHead name={`Tier ${t}`} levels={TIER_LEVELS[t]} many={`${armor.filter((a) => a.tier === t).length} armor`} open={t === 1} />
       <div class="table-wrap view-rows">
-        <table class="list fixed wide">
-          <colgroup><col style="width:28%" /><col style="width:16%" /><col style="width:10%" /><col style="width:46%" /></colgroup><thead><tr><th>Armor</th><th class="num">Thresholds</th><th class="num">Score</th><th>Feature</th></tr></thead>
-          <tbody>
-            {armor.filter((a) => a.tier === t).map((a) => (
-              <tr data-slug={a.slug} data-name={`${a.name} ${a.feature?.name ?? ''}`} data-f={tokens(a)}>
-                <td class="name"><a href={ref('armor', a.slug)}>{a.name}</a></td>
-                <td class="num">{a.thresholds.major} / {a.thresholds.severe}</td>
-                <td class="num">{a.baseScore}</td>
-                <td>{a.feature ? <><strong><em>{a.feature.name}:</em></strong> <Md text={a.feature.text} inline /></> : <span class="muted">—</span>}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <ArmorTable armor={armor.filter((a) => a.tier === t)} />
       </div>
       <div class="ref-grid view-cards">
         {armor.filter((a) => a.tier === t).map((a) => (
@@ -402,14 +381,7 @@ const official =
     <section data-group id={core ? 'core' : 'additional'}>
       <h2 class="group-head">{core ? 'Core Set' : 'Additional'} <small>roll d60</small></h2>
       <div class="table-wrap view-rows">
-        <table class="list fixed">
-          <colgroup><col style="width:7%" /><col style="width:30%" /><col style="width:63%" /></colgroup><thead><tr><th class="num">d60</th><th>Name</th><th>Effect</th></tr></thead>
-          <tbody>
-            {loot.filter((x) => x.coreSet === core).map((x) => (
-              <tr data-slug={x.slug} data-name={x.name}><td class="num">{x.roll}</td><td class="name"><a href={ref(collection, x.slug)}>{x.name}</a></td><td><Md text={x.text} inline /></td></tr>
-            ))}
-          </tbody>
-        </table>
+        <LootTable collection={collection as 'items' | 'consumables'} loot={loot.filter((x) => x.coreSet === core)} />
       </div>
       <div class="ref-grid view-cards">
         {loot.filter((x) => x.coreSet === core).map((x) => (
@@ -491,256 +463,14 @@ const official =
       </div>
     </section>
   ))}
-  <p class="empty-note" data-empty hidden>Nothing matches. Clear the filter to see everything.</p>
+  <div class="no-match" data-empty hidden>
+    <h2>No {lower} match{lower === 'armor' ? 'es' : ''}</h2>
+    <p data-looked></p>
+    <st-button native><button type="button" class="btn ghost" data-clear>Clear all</button></st-button>
+  </div>
 </Base>
 
 <script>
-  import {
-    filterKey,
-    holds,
-    matches,
-    plain,
-    readFilter,
-    writeFilter,
-  } from '../../../lib/listFilter'
-
-  // Progressive enhancement: text filter plus chip groups. Within a group chips widen
-  // (Bruiser or Solo); across groups they narrow (Tier 2 and Bruiser). Groups with no
-  // visible rows hide, and so does their jump link.
-  const input = document.querySelector<HTMLInputElement>('[data-filter]')
-  const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-facet-value]')]
-  const clear = document.querySelector<HTMLButtonElement>('[data-facet-clear]')
-  const count = document.querySelector<HTMLElement>('[data-count]')
-  const chipKey = (chip: HTMLElement) =>
-    chip.closest<HTMLElement>('[data-facet-key]')?.dataset.facetKey ?? ''
-  const chipValues = new Map<string, Set<string>>()
-  for (const chip of chips) {
-    const key = chipKey(chip)
-    chipValues.set(key, (chipValues.get(key) ?? new Set()).add(chip.dataset.facetValue ?? ''))
-  }
-  // The filter is in the address, so a reload, a bookmark or a shared link keeps it.
-  const start = readFilter(location.search, chipValues)
-  const active = start.active
-  if (input && start.q) input.value = start.q
-  // Weapons and armor on a phone: cards, a tier at a time (all of them are 50,000px long).
-  // `?tier=all` is a reader who asked for every tier; a link to a tier's heading picks that one.
-  const phone = matchMedia('(max-width: 40rem)').matches
-  const tierFirst = phone && count?.dataset.tierFirst !== undefined
-  const asked = new URLSearchParams(location.search)
-  // Until a chip is pressed, the first tier is only where the page opens: typing searches them
-  // all, and the address says nothing of it.
-  let ownTier = tierFirst && ![...chipValues.keys()].some((k) => asked.has(k))
-  const firstTier = /-([1-4])$/.exec(location.hash)?.[1] ?? '1'
-  const openTier = () => {
-    // Any view but Table is Cards on these lists.
-    const cards = !!document.documentElement.dataset.listView
-    if (ownTier) active.set('tier', new Set(cards && !input?.value.trim() ? [firstTier] : []))
-  }
-  const tokensOf = new WeakMap<HTMLElement, string[]>()
-  const tokens = (el: HTMLElement) => {
-    let t = tokensOf.get(el)
-    if (!t) {
-      t = (el.dataset.f ?? '').split(' ').filter(Boolean)
-      tokensOf.set(el, t)
-    }
-    return t
-  }
-  // A table lays its columns out from the rows it shows, so filtering would slide them:
-  // each list keeps the widths of its whole self until the filter is cleared, or the window
-  // or the view changes.
-  const lists = [...document.querySelectorAll<HTMLTableElement>('.view-rows table.list')]
-  function hold(filtering: boolean) {
-    if (filtering && lists.some((table) => table.style.tableLayout !== 'fixed')) showAll()
-    for (const table of lists) {
-      const heads = [...(table.tHead?.rows[0]?.cells ?? [])]
-      if (filtering === (table.style.tableLayout === 'fixed')) continue
-      const widths = filtering ? heads.map((th) => th.getBoundingClientRect().width) : []
-      if (filtering && !widths.some(Boolean)) continue
-      heads.forEach((th, i) => {
-        th.style.width = widths[i] ? `${widths[i]}px` : ''
-      })
-      table.style.tableLayout = filtering ? 'fixed' : ''
-    }
-  }
-  /** Every row back, so a table is measured whole; `apply` hides what the filter leaves out. */
-  function showAll() {
-    for (const el of document.querySelectorAll<HTMLElement>('[data-name]')) el.hidden = false
-    for (const g of document.querySelectorAll<HTMLElement>('[data-group]')) {
-      g.hidden = false
-      regroup(g)
-    }
-  }
-  let width = window.innerWidth
-  window.addEventListener('resize', () => {
-    if (window.innerWidth === width) return
-    width = window.innerWidth
-    hold(false)
-    apply()
-  })
-  /** A class's name spans its subclasses' rows: it moves to the first one left, over those left. */
-  function regroup(group: HTMLElement) {
-    const head = group.querySelector<HTMLTableCellElement>('th[scope="rowgroup"]')
-    const rows = [...group.querySelectorAll<HTMLElement>('tr:not([hidden])')]
-    if (!head || !rows[0]) return
-    rows[0].prepend(head)
-    head.rowSpan = rows.length
-  }
-  // What a row says, in either view: an entry's table row can hold only an excerpt of what
-  // its card says, so both are searched as one. Read once, when something is first typed.
-  let texts: Map<string, string> | undefined
-  const slugOf = (el: HTMLElement) => el.dataset.slug ?? ''
-  function textOf(el: HTMLElement) {
-    if (!texts) {
-      texts = new Map()
-      for (const row of document.querySelectorAll<HTMLElement>('[data-name]')) {
-        const words = [row.dataset.name ?? '']
-        const walk = document.createTreeWalker(row, NodeFilter.SHOW_TEXT)
-        while (walk.nextNode()) {
-          // Every row says these: its labels and kicker, a card's licence line.
-          if (walk.currentNode.parentElement?.closest('dt, .rcard-kicker, .dcard-type, [data-label], .compat-mark')) continue
-          words.push(walk.currentNode.textContent ?? '')
-        }
-        const slug = slugOf(row)
-        texts.set(slug, `${texts.get(slug) ?? ''} ${plain(words.join(' '))}`)
-      }
-    }
-    return texts.get(slugOf(el)) ?? ''
-  }
-  /** The filter goes into the address, and is kept for the visit for the entry pages' breadcrumb. */
-  function remember() {
-    const state = { q: input?.value ?? '', active: new Map(active) }
-    if (ownTier) state.active.delete('tier')
-    let query = writeFilter(location.search, chipValues.keys(), state)
-    if (tierFirst && !ownTier && !active.get('tier')?.size) query = `${query || '?'}${query ? '&' : ''}tier=all`
-    if (query !== location.search) history.replaceState(history.state, '', `${location.pathname}${query}${location.hash}`)
-    try {
-      // Not `view`: Table or Cards is kept for the whole site, and may change on the way.
-      const kept = new URLSearchParams(query)
-      kept.delete('view')
-      sessionStorage.setItem(filterKey(location.pathname), kept.size ? `?${kept}` : '')
-    } catch {}
-  }
-  function apply() {
-    const q = (input?.value ?? '').trim()
-    const filtering = q !== '' || [...active.values()].some((v) => v.size > 0)
-    hold(filtering)
-    const found = new Set<string>()
-    for (const el of document.querySelectorAll<HTMLElement>('[data-name]')) {
-      const textOk = !q || holds(textOf(el), el.dataset.name ?? '', q)
-      el.hidden = !(textOk && matches(tokens(el), active))
-      if (!el.hidden) found.add(slugOf(el))
-    }
-    for (const g of document.querySelectorAll<HTMLElement>('[data-group]')) {
-      g.hidden = !g.querySelector('[data-name]:not([hidden])')
-      regroup(g)
-      if (g.id) {
-        const link = document.querySelector<HTMLElement>(`.jumps a[href="#${g.id}"]`)
-        if (link) link.hidden = g.hidden
-      }
-    }
-    const empty = document.querySelector<HTMLElement>('[data-empty]')
-    if (empty) empty.hidden = found.size > 0
-    if (count) {
-      const all = count.dataset.count
-      const says = filtering ? `${found.size} of ${all}` : `${all} in the SRD`
-      if (count.textContent !== says) count.textContent = says
-    }
-    if (clear) clear.hidden = ![...active.values()].some((v) => v.size > 0)
-  }
-  /** The chips as `active` has them. */
-  function press() {
-    for (const chip of chips)
-      chip.setAttribute(
-        'aria-pressed',
-        String(!!active.get(chipKey(chip))?.has(chip.dataset.facetValue ?? '')),
-      )
-  }
-  input?.addEventListener('input', () => {
-    openTier()
-    press()
-    apply()
-    remember()
-  })
-  for (const chip of chips) {
-    const key = chipKey(chip)
-    chip.addEventListener('click', () => {
-      const v = chip.dataset.facetValue ?? ''
-      const set = active.get(key) ?? new Set<string>()
-      if (set.has(v)) set.delete(v)
-      else set.add(v)
-      active.set(key, set)
-      ownTier = false
-      press()
-      apply()
-      remember()
-    })
-  }
-  clear?.addEventListener('click', () => {
-    active.clear()
-    ownTier = false
-    press()
-    apply()
-    remember()
-    // The button goes with the last filter.
-    input?.focus()
-  })
-
-  // Table or Cards on every list (domain cards add Deck), one choice for the whole
-  // site, settable with ?view=. Base.astro sets <html data-list-view> before the
-  // first paint; a list without Deck shows Deck as Cards. Deck lays the domain
-  // cards out by level, so with a class picked it reads as that class's deck from
-  // level 1 up. It is built from the Cards view on first use.
-  const views = [...document.querySelectorAll<HTMLButtonElement>('[data-view]')]
-  const hasDeck = views.some((b) => b.dataset.view === 'deck')
-  function buildDeck() {
-    const deck = document.querySelector<HTMLElement>('[data-deck]')
-    if (!deck || deck.childElementCount) return
-    const cards = [...document.querySelectorAll<HTMLElement>('.view-cards > [data-level]')]
-    for (let level = 1; level <= 10; level++) {
-      const at = cards
-        .filter((c) => c.dataset.level === String(level))
-        .sort((a, b) => (a.dataset.order ?? '').localeCompare(b.dataset.order ?? ''))
-      if (!at.length) continue
-      const section = document.createElement('section')
-      section.dataset.group = ''
-      section.id = `level-${level}`
-      const head = document.createElement('h2')
-      head.className = 'group-head'
-      head.textContent = `Level ${level}`
-      const grid = document.createElement('div')
-      grid.className = 'card-grid'
-      grid.append(...at.map((c) => c.cloneNode(true)))
-      section.append(head, grid)
-      deck.append(section)
-    }
-  }
-  function setView(v: string, keep = false) {
-    if (v === 'deck' && hasDeck) buildDeck()
-    if (v === 'table') delete document.documentElement.dataset.listView
-    else document.documentElement.dataset.listView = v
-    const pressed = v === 'deck' && !hasDeck ? 'cards' : v
-    for (const b of views) b.setAttribute('aria-pressed', String(b.dataset.view === pressed))
-    if (keep) {
-      // The pick wins over a link's `?view=` from here on.
-      const params = new URLSearchParams(location.search)
-      if (params.has('view')) {
-        params.delete('view')
-        const query = params.size ? `?${params}` : ''
-        history.replaceState(history.state, '', `${location.pathname}${query}${location.hash}`)
-      }
-      try {
-        localStorage.setItem('duality.listView', v)
-      } catch {}
-    }
-    openTier()
-    press()
-    hold(false)
-    apply()
-  }
-  setView(document.documentElement.dataset.listView ?? 'table')
-  remember()
-  // What the filter hides was above the heading the address asks for: find it again.
-  if ((active.size > 0 || input?.value.trim()) && location.hash)
-    document.getElementById(location.hash.slice(1))?.scrollIntoView()
-  for (const b of views) b.addEventListener('click', () => setView(b.dataset.view ?? 'table', true))
+  import { startList } from '../../../lib/listPage'
+  startList()
 </script>

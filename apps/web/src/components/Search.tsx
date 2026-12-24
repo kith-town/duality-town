@@ -19,7 +19,12 @@ export default function Search() {
   const [failed, setFailed] = useState(false)
   // The shortcut as this keyboard names it; ⌘ until the browser says it is not a Mac.
   const [mac, setMac] = useState(true)
-  useEffect(() => setMac(/Mac|iPhone|iPad/.test(navigator.platform)), [])
+  // On a phone the longer hint runs off the end of the field.
+  const [narrow, setNarrow] = useState(false)
+  useEffect(() => {
+    setMac(/Mac|iPhone|iPad/.test(navigator.platform))
+    setNarrow(matchMedia('(max-width: 40rem)').matches)
+  }, [])
 
   const show = () => {
     setOpen(true)
@@ -76,7 +81,7 @@ export default function Search() {
   }, [rows, q])
 
   const empty = rows
-    ? 'No rule, card or stat block has that name. Try one word.'
+    ? `Nothing found for “${q.trim()}”. Check the spelling.`
     : failed
       ? 'Search could not load. Check your connection.'
       : 'Loading…'
@@ -112,7 +117,7 @@ export default function Search() {
           <StSearch
             ref={box}
             label="Search the SRD"
-            placeholder="Search classes, cards, adversaries, rules…"
+            placeholder={narrow ? 'Search the SRD' : 'Search classes, cards, adversaries, rules…'}
             autoactive
             results={results}
             emptyLabel={empty}

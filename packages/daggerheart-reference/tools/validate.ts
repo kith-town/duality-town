@@ -46,6 +46,18 @@ const problems: Diagnostic[] = failed
   : [...keys, ...findSlugCollisions(dataset(), { labelOf }), ...findSelfCitations(dataset())]
 if (problems.length) console.error(formatDiagnostics(problems))
 else if (!failed) console.log('✓ keys, slugs, citations')
+// A name's last word is capitalised, whatever it is ("Get Back Up"), and so are a rule's headings'.
+const small = failed
+  ? []
+  : (Object.keys(COLLECTIONS) as CollectionName[]).flatMap(collection =>
+      all(collection).flatMap(row => {
+        const headings = 'body' in row ? [...row.body.matchAll(/^#+ (.+)$/gm)].map(m => m[1]) : []
+        return [row.name, ...headings]
+          .filter(name => /\s\p{Ll}[\p{L}’']*$/u.test(name ?? ''))
+          .map(name => `${collection}/${row.slug}: "${name}"`)
+      })
+    )
+for (const name of small) console.error(`✗ a name ends in a small word: ${name}`)
 const broken = failed ? [] : brokenLinks()
 for (const b of broken) console.error(`✗ broken link ${b}`)
 let badErrata: string[] = []
@@ -56,4 +68,4 @@ try {
   badErrata = [err instanceof Error ? err.message : String(err)]
 }
 for (const b of badErrata) console.error(`✗ errata ${b}`)
-process.exit(failed || problems.length || broken.length || badErrata.length ? 1 : 0)
+process.exit(failed || problems.length || broken.length || small.length || badErrata.length ? 1 : 0)
