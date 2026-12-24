@@ -42,10 +42,11 @@ const CHECKS: readonly CheckSpec[] = [
     profiles: ALL
   },
   {
+    // Writes Astro's types first (`astro sync`): a fresh checkout has none until it builds.
     id: 'typecheck',
     guards: 'TypeScript across the tools, packages, site and bot',
     fix: 'fix the type errors printed',
-    cmd: ['bunx', 'tsc', '-b', '.', 'apps/web', 'apps/discord-bot'],
+    cmd: ['bun', 'run', 'typecheck'],
     profiles: ALL
   },
   {
@@ -94,7 +95,8 @@ const CHECKS: readonly CheckSpec[] = [
   testLayout({ floor: 40, script: 'bun test', profiles: ALL }),
   migrations({ dir: 'apps/web/migrations', profiles: ALL }),
   workflows({ profiles: ALL }),
-  docDrift({ registry: () => CHECKS, profiles: ALL }),
+  // `size`: every session loads AGENTS.md (through CLAUDE.md), so its characters are capped.
+  docDrift({ registry: () => CHECKS, size: { claudeMd: 4_000 }, profiles: ALL }),
   {
     id: 'test',
     guards: 'every workspace’s tests',

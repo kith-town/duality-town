@@ -40,7 +40,7 @@
     "dev": "bun --filter web dev",
     "build": "bun --filter web build",
     "preview": "bun --filter web preview",
-    "typecheck": "tsc -b . apps/web apps/discord-bot",
+    "typecheck": "(cd apps/web && bunx astro sync) && tsc -b . apps/web apps/discord-bot",
     "lint": "biome lint .",
     "format": "biome format --write .",
     "test": "bun --filter '*' test",
