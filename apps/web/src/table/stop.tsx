@@ -1,5 +1,5 @@
 /**
- * The stop sign at a live table, which this site calls the X Card: anybody at it, any time, no reason asked. The
+ * The stop sign at a live table, which this site calls the X-Card: anybody at it, any time, no reason asked. The
  * button and the pause are the ones every site shows (the kit's), and Kith.town
  * runs it (`src/server/stop.ts`). Pressing it pauses the game on every open
  * screen of the campaign and tells its Discord, never saying who; only the GM is
@@ -20,8 +20,8 @@ async function send(id: string, lift?: number): Promise<StopPressed | null> {
   const [offline, refused] =
     method === 'POST'
       ? [
-          'The X Card didn’t go through: you’re not connected. Please tell the table yourself, out loud',
-          'The X Card didn’t go through. Please tell the table yourself, out loud'
+          'The X-Card didn’t go through: you’re not connected. Please tell the table yourself, out loud',
+          'The X-Card didn’t go through. Please tell the table yourself, out loud'
         ]
       : ['Couldn’t resume play: you’re not connected', 'Couldn’t resume play']
   let res: Response
@@ -160,7 +160,7 @@ function TablePaused({ id, named }: { id: string; named: boolean }) {
   // took it), whoever pressed it still reads what came of it.
   if (!stop)
     return press && (press.at === null || press.at > (table?.stopOver ?? 0)) ? (
-      <section className="stop-notice stop-said" role="alert" aria-label="X Card">
+      <section className="stop-notice stop-said" role="alert" aria-label="X-Card">
         <p>{press.text}</p>
         <Button native size="sm">
           <button type="button" className="mini" onClick={() => say(id, null)}>

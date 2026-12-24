@@ -63,7 +63,7 @@ Three choices differ from SU's, each smaller:
   `src/rollPost.ts`), never in the one Kith.town gave the campaign (`discord_channels.kith_table`),
   which is for schedules and news. With no channel bound by hand, rolls post nowhere. The table's
   moments go to Kith.town's channel, or with none to the GM's.
-- **The X Card.** `/duality x-card` pauses a campaign the asker runs or sits in (`src/stop.ts`): the
+- **The X-Card.** `/duality x-card` pauses a campaign the asker runs or sits in (`src/stop.ts`): the
   one named, else the channel's, else their only one; otherwise it asks, and nothing is up until they
   pick. It is the site's own press (`apps/web/src/server/stopByBot.ts`), so Kith.town runs it and only
   the GM learns who. Its answers are always ephemeral.

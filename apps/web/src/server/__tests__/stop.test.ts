@@ -161,7 +161,7 @@ async function world() {
   return { call, t, kith, room, now, posts, press, bind, link, seen, sql, hear, fromBot, another }
 }
 
-describe('the X Card from Discord', () => {
+describe('the X-Card from Discord', () => {
   const ANYWHERE = { table: null, channelIds: [], within: 1000 }
 
   it('pauses their only campaign, as the button on the site does', async () => {

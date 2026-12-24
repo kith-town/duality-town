@@ -37,7 +37,7 @@ export function botStore(
   rooms?: TableRooms,
   /** The `KITH` binding, asked whose account a Discord is attached to there. */
   kith?: HandOffConfig['relay'],
-  /** This site's own bot, for an X Card Kith.town does not post. */
+  /** This site's own bot, for an X-Card Kith.town does not post. */
   bot?: RelayBinding,
   waitUntil?: (work: Promise<unknown>) => void
 ): BotStore {

@@ -2,7 +2,7 @@
  * A campaign's Safety tab, for its GM and its players alike: the kit's
  * `<st-safety>`, the same on every site. Kith.town keeps the lines and veils, the
  * codes of conduct and the suggestions (`/api/tables/<id>/kith/safety/`,
- * `src/server/kith.ts`); the X Card's button floats on the page (`table/stop.tsx`).
+ * `src/server/kith.ts`); the X-Card's button floats on the page (`table/stop.tsx`).
  */
 import { Safety, type SafetySend } from 'kithtown/kith/ui/react/safety'
 import { useCallback } from 'react'
@@ -47,7 +47,7 @@ export function CampaignSafety({ c }: { c: Campaign }) {
       c={c}
       soon={
         <p className="says">
-          The X Card, lines and veils, and your code of conduct are here once you invite players.
+          The X-Card, lines and veils, and your code of conduct are here once you invite players.
         </p>
       }
       away="This campaign’s safety tools can’t be reached just now."

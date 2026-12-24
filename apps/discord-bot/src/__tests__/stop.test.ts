@@ -48,7 +48,7 @@ describe('/duality x-card', () => {
     expect(asked).toEqual([
       [ME, { table: null, channelIds: ['9', '8'], within: expect.any(Number) }]
     ])
-    expect(textOf(res)).toContain('The X Card is up for The \\*Vale\\*')
+    expect(textOf(res)).toContain('The X-Card is up for The \\*Vale\\*')
     expect(textOf(res)).toContain('Only your GM is told it was you')
     expect(textOf(res)).toContain('Its Discord channel has the alert.')
     const [resume = ''] = customIds(res)

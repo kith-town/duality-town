@@ -31,7 +31,7 @@ test('a player reads the lines and veils and adds one', async ({ page }) => {
   await tabs.getByRole('link', { name: 'Safety' }).click()
   await expect(page).toHaveURL(/\/campaigns\/t\/e2e\/safety\/$/)
   const safety = page.getByRole('region', { name: 'Safety' })
-  await expect(safety.getByRole('heading', { name: 'X Card' })).toBeVisible()
+  await expect(safety.getByRole('heading', { name: 'X-Card' })).toBeVisible()
   await expect(safety.getByText('Surgery')).toBeVisible()
   await safety.getByRole('button', { name: 'Add a line or a veil' }).click()
   await safety.getByRole('textbox').first().fill('Spiders')

@@ -34,13 +34,13 @@ export type Save = {
   ifAt: number
 }
 
-/** A campaign whose X Card somebody may press, by its live table here. */
+/** A campaign whose X-Card somebody may press, by its live table here. */
 export type StopTable = { id: string; name: string }
 
-/** Whoever presses the X Card or takes it down: their account here, and the Discord they did it from. */
+/** Whoever presses the X-Card or takes it down: their account here, and the Discord they did it from. */
 export type StopPerson = { accountId: string; discordId: string; name: string | null }
 
-/** What a press of the X Card came to, as the site's own button is told (`StopPressed`). */
+/** What a press of the X-Card came to, as the site's own button is told (`StopPressed`). */
 export type StopUp = StopTable & {
   /** The open screens show it since then; null if they don't. */
   at: number | null
@@ -73,10 +73,10 @@ export interface BotStore {
   /** Bind a channel (rebinding it if bound); false when binding isn't set up on the site. */
   bind(binding: Binding & { guildId: string }): Promise<boolean>
   unbind(channelId: string): Promise<void>
-  /** The campaigns whose X Card the account may press: those it runs or has a seat in. */
+  /** The campaigns whose X-Card the account may press: those it runs or has a seat in. */
   stopTables(accountId: string): Promise<StopTable[]>
   /**
-   * Press the X Card of the campaign at `table`, or with none the one these
+   * Press the X-Card of the campaign at `table`, or with none the one these
    * channels (a thread's, then its channel's) are bound to, or their only one. The answer comes within `within` milliseconds
    * once the screens show it, with the alert still on its way if it must.
    */

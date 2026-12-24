@@ -4,11 +4,11 @@ import { marks } from './_sheet'
 import { buildBard } from './_wizard'
 
 /**
- * The X Card, the kit's stop sign by this site's name: the red button at the lower left of every page of a campaign,
+ * The X-Card, the kit's stop sign by this site's name: the red button at the lower left of every page of a campaign,
  * and of each sheet in it, over the footer and never on it. It asks once, then the pause is on the page.
  */
 
-const sign = (page: Page) => page.getByRole('button', { name: 'X Card' })
+const sign = (page: Page) => page.getByRole('button', { name: 'X-Card' })
 
 test('its question stays up as the campaign opens under it', async ({ page }) => {
   const table = await sitAtTable(page, null)
@@ -29,7 +29,7 @@ test('its question stays up as the campaign opens under it', async ({ page }) =>
   await expect(yes).toBeVisible()
 })
 
-test('the X Card floats on the campaign and on a sheet in it, over nothing', async ({ page }) => {
+test('the X-Card floats on the campaign and on a sheet in it, over nothing', async ({ page }) => {
   await buildBard(page)
   const sheet = new URL(page.url()).pathname.replace(/(\/c\/[^/]+\/).*/, '$1')
   // Under `astro dev` its toolbar covers the foot of the page.

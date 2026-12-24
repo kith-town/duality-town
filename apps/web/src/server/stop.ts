@@ -38,7 +38,7 @@ import type { StopRaised, StopTurn } from './table/pause'
 import { type TableRoomStub, type TableRooms, wake } from './tables'
 
 /** Nothing worked: not one screen, nor Discord. */
-export const STOP_FAILED = 'The X Card didn’t go through. Please tell the table yourself, out loud'
+export const STOP_FAILED = 'The X-Card didn’t go through. Please tell the table yourself, out loud'
 
 type StopRow = { id: string; kith_campaign_id: string | null }
 

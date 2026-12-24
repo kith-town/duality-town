@@ -3,7 +3,7 @@
  * too (`CampaignFrame.tsx`). On the dark half its name and pitch are written where they stand, and
  * Fear, the rests that give it and the countdowns are the GM's to press. Overview is what a session
  * needs: the encounters and the players' rolls. Party has the PCs and the invite; Table this game's
- * own rules, NPCs and homebrew; Safety the lines and veils, codes of conduct and the X Card; Notes
+ * own rules, NPCs and homebrew; Safety the lines and veils, codes of conduct and the X-Card; Notes
  * the session log and notes; Kith.town the schedule, which it keeps, so no other tab repeats it.
  */
 

@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "packageManager": "bun@1.4.5",
+  "packageManager": "bun@1.5.0",
   "license": "SEE LICENSE IN LICENSE.md",
   "workspaces": {
     "packages": [
@@ -15,7 +15,7 @@
       "react": "19.2.8",
       "react-dom": "19.2.8",
       "zod": "4.6.6",
-      "kithtown": "3.15.1",
+      "kithtown": "4.0.0",
       "wrangler": "4.176.0"
     }
   },
@@ -27,7 +27,7 @@
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.4",
     "axe-core": "4.13.0",
-    "bun-types": "1.4.5",
+    "bun-types": "1.5.0",
     "cf": "1.2.0",
     "jrvs-works-ci": "github:alxjrvs/ci#v1",
     "lefthook": "2.3.3",
