@@ -187,7 +187,7 @@ function Guard({ desk: { c, d, play } }: { desk: Desk }) {
         value={c.play.armor}
         max={d.armorScore.value}
         most={7}
-        touch={5}
+        touch={4}
         text={
           <>
             {armor && `${armor.name}, tier ${armor.tier}.`}
@@ -201,6 +201,11 @@ function Guard({ desk: { c, d, play } }: { desk: Desk }) {
         none="No Armor Slots"
         onChange={n => play({ armor: n })}
       >
+        {d.armorScore.value > 0 && c.play.armor >= d.armorScore.value && (
+          <p className="says screen-only">
+            Every Armor Slot is marked. Armor can’t lower damage until you clear one.
+          </p>
+        )}
         {feature && (
           <p className={counted ? 'says print-only' : 'says'}>
             <b>{feature.name}:</b> <Md text={feature.text} inline />

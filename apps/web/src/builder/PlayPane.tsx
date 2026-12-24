@@ -41,7 +41,9 @@ function Traits({ desk: { c, d, roll, readOnly } }: { desk: Desk }) {
         const spell = d.spellcastTraits.includes(t)
         const note = {
           title: cap(t),
-          text: stat ? undefined : 'Not set yet.',
+          text:
+            [spell && 'Your Spellcast trait.', !stat && 'Not set yet.'].filter(Boolean).join(' ') ||
+            undefined,
           lines: working(stat),
           total: stat ? shown : undefined
         }
@@ -49,13 +51,25 @@ function Traits({ desk: { c, d, roll, readOnly } }: { desk: Desk }) {
           <>
             <span className="figure-name">{cap(t)}</span>
             <small>{TRAIT_VERBS[t]}</small>
-            {spell && <span className="figure-tag">Spellcast</span>}
+            {/* On screen the box is gold with a spark in its corner; paper has the word. */}
+            {spell && (
+              <>
+                <svg className="cast-spark" viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M10 1 12.4 7.6 19 10 12.4 12.4 10 19 7.6 12.4 1 10 7.6 7.6Z" />
+                </svg>
+                <span className="figure-tag print-only">Spellcast</span>
+              </>
+            )}
             {(d.beast?.trait === t || (d.beast && c.play.beastTrait === t)) && <BeastTag />}
           </>
         )
         return readOnly ? (
-          <li key={t} className="figure">
-            <Note className="num" label={`${cap(t)} ${stat ? shown : 'not set'}`} {...note}>
+          <li key={t} className="figure" data-cast={spell || undefined}>
+            <Note
+              className="num"
+              label={`${cap(t)} ${stat ? shown : 'not set'}${spell ? ', Spellcast' : ''}`}
+              {...note}
+            >
               {shown}
             </Note>
             {under}
@@ -66,7 +80,10 @@ function Traits({ desk: { c, d, roll, readOnly } }: { desk: Desk }) {
               <button
                 type="button"
                 className="figure trait"
-                aria-label={`Roll ${cap(t)} ${stat ? shown : ''}`.trim()}
+                data-cast={spell || undefined}
+                aria-label={
+                  `Roll ${cap(t)} ${stat ? shown : ''}`.trim() + (spell ? ', Spellcast' : '')
+                }
                 onClick={() => roll(traitAsk(t, d))}
               >
                 <span className="num">{shown}</span>

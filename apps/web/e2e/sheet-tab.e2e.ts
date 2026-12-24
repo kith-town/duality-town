@@ -117,7 +117,7 @@ test('a reader opens the notes of someone else’s sheet, and marks nothing', as
   )
   await page.goto('/build/c/theirs/')
   await expect(page.locator('.halves.readonly')).toBeVisible()
-  await page.getByRole('button', { name: 'Knowledge not set' }).click()
+  await page.getByRole('button', { name: 'Knowledge not set, Spellcast' }).click()
   await expect(note(page)).toContainText('Not set yet.')
   await expect(page.getByRole('button', { name: 'Hope 3' })).toBeDisabled()
   await expect(page.getByRole('button', { name: /^Attack/ })).toHaveCount(0)
