@@ -355,7 +355,7 @@ describe('exporting an account', () => {
       overwrittenVersions: [
         { kind: 'campaign', id: 'c1', body: {}, updatedAt: 4, overwrittenAt: 15 }
       ],
-      feedback: [{ kind: 'report', text: 'Broke', page: null, sentAt: 11, issue: null }]
+      feedback: [{ kind: 'report', text: 'Broke', page: null, sentAt: 11, emailed: false }]
     })
   })
 

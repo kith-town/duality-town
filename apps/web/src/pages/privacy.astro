@@ -114,16 +114,16 @@ const contents = [
   <h2 id="feedback">Feedback</h2>
   <p>
     A note you send with <a href="/feedback/">Suggest or report</a> waits in our database with your
-    Discord user ID (only to hold you to five notes a day), then becomes a public GitHub issue on the
-    site’s repository within the hour, with no name on it, and the page you sent it from. The note’s
-    text is deleted once it is filed, and the rest a day later.
+    Discord user ID (only to hold you to five notes a day), then is emailed to
+    feedback@duality.town within the hour, with no name on it, and the page you sent it from, and kept
+    in that inbox. The note’s text is deleted from our database once it is sent, and the rest a day later.
   </p>
 
   <h2 id="who-handles-it">Who handles it</h2>
   <ul>
     <li>
       <strong>Cloudflare</strong> hosts the site and stores accounts, characters and campaigns (in D1),
-      uploaded artwork (in R2) and the page counts (in Analytics Engine).
+      uploaded artwork (in R2) and the page counts (in Analytics Engine). It also sends us your feedback.
     </li>
     <li>
       <strong>Kith.town</strong> (our own) and <strong>Discord</strong> sign you in, Discord under its
@@ -150,7 +150,10 @@ const contents = [
       do with it. What else Kith.town holds goes only with Kith.town’s own Delete my data.
     </li>
     <li>
-      <strong>GitHub</strong> hosts the issues your feedback becomes, in public.
+      <strong>Google</strong> (Gmail) holds our inbox, where your feedback and anything else you write to us is kept.
+    </li>
+    <li>
+      <strong>GitHub</strong> hosts the public issues that older feedback became. New notes are emailed instead.
     </li>
   </ul>
   <p>

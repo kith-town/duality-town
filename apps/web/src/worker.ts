@@ -8,7 +8,7 @@
  * (`kithtown/worker/usage`: no cookie, no address, no account), and every address inside
  * the two apps gets its app's page with its own preview (`server/appPage.ts`). Its Cron
  * Trigger backs up every table's room to R2 each night (`server/table/backup.ts`)
- * and files waiting feedback as GitHub issues each hour (`server/feedback.ts`).
+ * and emails waiting feedback each hour (`server/feedback.ts`).
  * `KithSite` is Kith's door in: a table made on Kith, made here too (`server/kithSite.ts`).
  * `BotGateway` is the Discord bot's: its accounts, sheets and bindings (`server/botStore.ts`).
  */
@@ -276,16 +276,12 @@ export default {
 
   /**
    * The Cron Triggers (`cloudflare.config.ts`'s `triggers`): hourly, waiting feedback
-   * filed as GitHub issues (`server/feedback.ts`); nightly, every table's room into R2, and
+   * emailed (`server/feedback.ts`); nightly, every table's room into R2, and
    * the copies of Kith.town's campaigns checked (`server/kithNight.ts`).
    */
   async scheduled(controller: ScheduledController, env: Env): Promise<void> {
     if (controller.cron === FEEDBACK_CRON) {
-      const result = await sweepFeedback(
-        env.SHARED,
-        env.GITHUB_FEEDBACK_TOKEN,
-        controller.scheduledTime
-      )
+      const result = await sweepFeedback(env, controller.scheduledTime)
       console.log(JSON.stringify({ evt: 'feedback-sweep', ...result }))
       return
     }

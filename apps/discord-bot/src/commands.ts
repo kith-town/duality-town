@@ -421,8 +421,7 @@ export const COMMANDS: RESTPutAPIApplicationCommandsJSONBody = [
       {
         type: S.Subcommand,
         name: 'feedback',
-        description:
-          'Suggest an idea or report a problem (filed as a public GitHub issue, unnamed)',
+        description: 'Suggest an idea or report a problem (emailed to us without your name)',
         options: [
           {
             type: S.String,

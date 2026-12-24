@@ -10,6 +10,7 @@ import { bindings, type ConfigContext, defineConfig, exports, triggers } from 'c
 
 interface Target {
   readonly name: string
+  readonly env: 'production' | 'staging'
   readonly workersDev: boolean
   readonly domains: string[]
   readonly usage: string
@@ -29,6 +30,7 @@ interface Target {
 
 const PRODUCTION: Target = {
   name: 'duality-town',
+  env: 'production',
   workersDev: true,
   // `www` is attached so a Redirect Rule can 301 it to the apex.
   // daggerheart.town, the first name (registered on this account), is attached
@@ -49,6 +51,7 @@ const PRODUCTION: Target = {
 // Storage of its own and the staging Kith.town and bot, never a live one.
 const STAGING: Target = {
   name: 'duality-town-staging',
+  env: 'staging',
   workersDev: false,
   domains: ['staging.duality.town'],
   usage: 'duality_town_staging_usage',
@@ -146,6 +149,10 @@ export default defineConfig((ctx: ConfigContext) => {
           exportName: 'KithGateway',
           props: { site: 'duality-town' }
         }),
+        // Cloudflare Email Sending (duality.town is onboarded): feedback notes, to
+        // feedback@duality.town (src/server/feedback.ts). SITE_ENV marks staging's.
+        EMAIL: bindings.sendEmail({ allowedSenderAddresses: ['feedback@duality.town'] }),
+        SITE_ENV: bindings.text(target.env),
         // This site's own bot (apps/discord-bot/src/relay.ts): a live table's moments posted
         // to its campaign's bound channel (src/server/table/moments.ts). Unbound, nothing posts.
         BOT: bindings.worker({ worker: target.bot, exportName: 'Relay' })

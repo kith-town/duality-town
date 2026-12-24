@@ -2,8 +2,8 @@
 import { FEEDBACK_MAX, FEEDBACK_MIN } from 'discord-bot/feedback'
 /**
  * /feedback/: "Suggest or report". A signed-in player's note goes to
- * `POST /api/feedback/` (src/server/feedback.ts), then becomes a public GitHub
- * issue with no name on it. `/duality feedback` does the same from Discord.
+ * `POST /api/feedback/` (src/server/feedback.ts), then is emailed to
+ * feedback@duality.town with no name on it. `/duality feedback` does the same from Discord.
  */
 import Side from '../components/Side.astro'
 import Base from '../layouts/Base.astro'
@@ -15,8 +15,7 @@ import Base from '../layouts/Base.astro'
       <code>/duality feedback</code> in Discord.
     </p>
     <p class="says">
-      Each note becomes a public issue on the{' '}
-      <a href="https://github.com/kith-town/duality-town/issues">site’s GitHub</a>, with no name on it.
+      Each note is emailed to us with no name on it. If you’d like an answer, say how to reach you.
     </p>
   </Side>
 
@@ -69,7 +68,7 @@ import Base from '../layouts/Base.astro'
     signedOut.removeAttribute('data-guess')
     signedOut.hidden = status !== 'signedOut'
     if (form) form.dataset.as = status === 'signedOut' ? 'out' : 'in'
-    // Back from signing in, the note is still theirs to send: it becomes public.
+    // Back from signing in, the note is still theirs to send.
     if (status === 'signedIn' && answer && kept()?.sending) {
       keepDraft(false)
       answer.textContent = 'You’re signed in. Press Send to send your note.'
