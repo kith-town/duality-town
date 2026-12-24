@@ -61,6 +61,11 @@ test('the header toggle moves System, Light, Dark, and the choice is kept', asyn
   await expect(html).toHaveAttribute('data-theme', 'dark')
   await page.reload()
   await expect(html).toHaveAttribute('data-theme', 'dark')
+  // A page's first press always changes what is on screen, so System, dark here too, comes later.
+  await toggle.click()
+  await expect(html).toHaveAttribute('data-theme', 'light')
+  await toggle.click()
+  await expect(html).toHaveAttribute('data-theme', 'dark')
   await toggle.click()
   await expect(toggle).toHaveAttribute('aria-label', /^Theme: System/)
   await expect(html).toHaveAttribute('data-theme', 'dark')

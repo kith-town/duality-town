@@ -126,18 +126,16 @@ test('the Kith.town tab fills the page, light or dark with the site', async ({ p
   const card = page.locator('st-campaign-card')
   await expect(card).toContainText('Nothing scheduled yet')
   await expect(card.getByRole('button', { name: /Kith\.town/ })).toHaveCount(0)
-  /** How light the section's own ground is, 0 to 1. */
-  const ground = (theme: 'light' | 'dark') =>
+  /** How light the section's words are, 0 to 1: it stands on the page's own ground, so they turn with it. */
+  const words = (theme: 'light' | 'dark') =>
     card.evaluate((element, wear) => {
       document.documentElement.dataset.theme = wear
       const section = element.shadowRoot?.querySelector('section') as HTMLElement
-      const [red = 0] = (getComputedStyle(section).backgroundColor.match(/[\d.]+/g) ?? []).map(
-        Number
-      )
+      const [red = 0] = (getComputedStyle(section).color.match(/[\d.]+/g) ?? []).map(Number)
       return red / 255
     }, theme)
-  expect(await ground('light')).toBeGreaterThan(0.9)
-  expect(await ground('dark')).toBeLessThan(0.2)
+  expect(await words('light')).toBeLessThan(0.3)
+  expect(await words('dark')).toBeGreaterThan(0.8)
   const [tab, section] = await Promise.all([
     page.locator('section.kith').boundingBox(),
     card.boundingBox()
