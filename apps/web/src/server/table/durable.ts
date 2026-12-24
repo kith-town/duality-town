@@ -222,12 +222,16 @@ export class TableRoom extends DurableObject implements TableRoomApi {
     this.ctx.waitUntil(postMoments(d1Sql(this.bindings.SHARED), this.bindings.BOT, tableId, lines))
   }
 
+  /** The last roll on its way to Discord: a table's rolls post one at a time, in the order made. */
+  private rolling: Promise<void> = Promise.resolve()
+
   /** A player's roll to the campaign's rolls channel, after the table has it. */
   private postRoll(roll: RollSaid): void {
     const tableId = this.logic.tableId()
     const { SHARED, BOT } = this.bindings
     if (tableId === null || !SHARED) return
-    this.ctx.waitUntil(postRoll(d1Sql(SHARED), BOT, tableId, roll))
+    this.rolling = this.rolling.then(() => postRoll(d1Sql(SHARED), BOT, tableId, roll))
+    this.ctx.waitUntil(this.rolling)
   }
 
   override webSocketClose(ws: Socket, code: number): void {

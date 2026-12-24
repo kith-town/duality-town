@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { RelayBinding } from 'kithtown/bot/relay'
 import type { Countdown } from '../../campaigns/encounter'
-import { momentsChannel, postMoments, postRoll, rollsChannel } from '../table/moments'
+import { newsChannels, postMoments, postRoll, rollsChannel } from '../table/moments'
 import { TableLogic } from '../table/room'
 import { roomSql, testSql } from './db'
 
@@ -96,12 +96,12 @@ describe('posting moments', () => {
       )
       .run(channel, at, kith ?? null)
 
-  it('finds the campaign’s latest bound channel, or none', async () => {
+  it('finds the campaign’s bound channels, the latest first, or none', async () => {
     const sql = bound()
-    expect(await momentsChannel(sql, 't1')).toBeNull()
+    expect(await newsChannels(sql, 't1')).toEqual([])
     bind(sql, '111', 1)
     bind(sql, '222', 2)
-    expect(await momentsChannel(sql, 't1')).toBe('222')
+    expect(await newsChannels(sql, 't1')).toEqual(['222', '111'])
   })
 
   it('rolls go to the channel the GM bound, news to Kith.town’s', async () => {
@@ -111,7 +111,7 @@ describe('posting moments', () => {
     bind(sql, '111', 1)
     bind(sql, '444', 4)
     expect(await rollsChannel(sql, 't1')).toBe('444')
-    expect(await momentsChannel(sql, 't1')).toBe('333')
+    expect(await newsChannels(sql, 't1')).toEqual(['333', '444', '111'])
   })
 
   it('sends a roll to the rolls channel, and nowhere without one', async () => {
@@ -137,6 +137,41 @@ describe('posting moments', () => {
     bind(sql, '111', 1)
     await postRoll(sql, bot, 't1', roll)
     expect(sent).toEqual([['https://relay/relay/post-roll', { channelId: '111', roll }]])
+  })
+
+  it('news goes to the GM’s channel where the bot is not let into Kith.town’s', async () => {
+    const sql = bound()
+    bind(sql, '333', 3, 't1')
+    bind(sql, '111', 1)
+    const tried: string[] = []
+    const bot: RelayBinding = {
+      fetch: async (_, init) => {
+        const { channelId } = JSON.parse(String(init?.body))
+        tried.push(channelId)
+        return Response.json(
+          channelId === '333'
+            ? { ok: false, status: 403, message: 'no' }
+            : { ok: true, messageId: 'm' }
+        )
+      }
+    }
+    await postMoments(sql, bot, 't1', ['A session started'])
+    expect(tried).toEqual(['333', '111'])
+  })
+
+  it('a roll Discord had no room for is sent once more', async () => {
+    const sql = bound()
+    bind(sql, '111', 1)
+    let sent = 0
+    const bot: RelayBinding = {
+      fetch: async () => {
+        sent++
+        return Response.json({ ok: false, status: 429, message: 'wait' })
+      }
+    }
+    const roll = { who: 'M', label: 'A', result: '9', detail: '', tone: 'hope', fear: 0 } as const
+    await postRoll(sql, bot, 't1', roll, 0)
+    expect(sent).toBe(2)
   })
 
   it('sends the lines to the bot’s relay', async () => {
@@ -168,8 +203,8 @@ describe('posting moments', () => {
       insert into accounts (account_id, discord_id, created_at, updated_at) values ('gm', '1', 0, 0);
       insert into live_tables (id, owner_id, campaign_id, invite, created_at)
         values ('t1', 'gm', 'one', 'a', 0), ('t2', 'gm', 'two', 'b', 0);`)
-    const first = await momentsChannel(sql, 't1')
-    const second = await momentsChannel(sql, 't2')
+    const [first] = await newsChannels(sql, 't1')
+    const [second] = await newsChannels(sql, 't2')
     expect(first).toMatch(/^\d{17}$/)
     expect(second).toMatch(/^\d{17}$/)
     expect(second).not.toBe(first)
