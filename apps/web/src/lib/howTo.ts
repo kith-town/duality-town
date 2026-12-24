@@ -77,7 +77,7 @@ export const HOW_TO: HowTo = {
         },
         {
           title: 'Bring a character.',
-          text: 'Pick one of yours on the campaign’s page, or make a new one there. It stays yours, and you can swap it later.'
+          text: 'Pick one of yours on the campaign’s Overview tab, or make a new one from there. It stays yours, and you can swap it later.'
         }
       ],
       notes: [
@@ -90,7 +90,7 @@ export const HOW_TO: HowTo = {
       title: 'Play from your sheet',
       summary: 'Roll, mark, rest and level up without leaving it.',
       group: 'playing',
-      lede: 'Your sheet rolls the dice and keeps the marks, so you can play a whole session from one page.',
+      lede: 'Your sheet rolls the dice and keeps the marks. What you mark is on the dark half, the same on every tab. What you do is on the other half, in tabs: Play, Features, Gear, Story and Log.',
       steps: [
         {
           title: 'Press Roll.',
@@ -106,6 +106,8 @@ export const HOW_TO: HowTo = {
         }
       ],
       notes: [
+        '**What a card costs:** each card in your loadout shows the Hope or Stress it takes to use, and says when you’re short.',
+        '**In a campaign?** Your sheet gets a Party tab, with everybody else’s characters.',
         '**On Discord?** The [Discord bot](/bot/) can roll from the same sheet.',
         '**A dotted line under a word or a number?** Point at it or press it: it explains itself, down to the SRD page.',
         '**Prefer paper?** “Share” prints the sheet, or its cards.'
@@ -125,14 +127,15 @@ export const HOW_TO: HowTo = {
         },
         {
           title: 'Copy the invite link.',
-          text: 'It’s under Party, on every tab of the campaign’s page. Send it to them. Each player needs a free account to join, and brings a character.'
+          text: 'Press “Copy invite link” under Party, on any tab of the campaign’s page, and send it to your players. Each player needs a free account to join, and brings a character.'
         },
         {
           title: 'Pick any optional rules.',
-          text: 'Your players see the ones you turn on. Some add their own boxes to the sheets too.'
+          text: 'They’re on the Table tab. Your players see the ones you turn on, and some add their own boxes to the sheets too.'
         }
       ],
       notes: [
+        '**Each time you play,** press “Start session”, which is there once a player has joined. Every player gets their once-a-session uses back, and today goes in your session log.',
         '**Playing in person?** You can also add characters by name and level, so your players need no accounts.'
       ],
       action: { label: 'Go to Campaigns', href: '/campaigns/' }
@@ -145,7 +148,8 @@ export const HOW_TO: HowTo = {
       lede: 'Build an encounter ahead of time, with its adversaries’ stat blocks to hand.',
       steps: [
         {
-          title: 'Press “New encounter” on your campaign, or “Build the first encounter”.',
+          title:
+            'Press “New encounter” on the campaign’s Overview tab, or “Build the first encounter”.',
           text: 'It works out your Battle Points from the size of the party.'
         },
         {
@@ -154,10 +158,11 @@ export const HOW_TO: HowTo = {
         },
         {
           title: 'Set the scene.',
-          text: 'Pick how much Fear it’s worth, and write down what the adversaries want. In play, a name opens its stat block, and Fear and countdowns are on the campaign’s page.'
+          text: 'On the Scene tab, pick how much Fear it’s worth, and write down what the adversaries want.'
         }
       ],
       notes: [
+        '**At the table:** a name in the encounter opens its stat block, and Fear and countdowns are on the campaign’s page. Keep the adversaries’ Hit Points and Stress yourself, since the site doesn’t count them.',
         '**How Battle Points work** is in the rules: [Adversaries and Environments](/rules/adversaries-and-environments/).'
       ],
       action: { label: 'Go to Campaigns', href: '/campaigns/' }
@@ -175,7 +180,8 @@ export const HOW_TO: HowTo = {
             'Fear, and every countdown by name',
             'The party, and each other’s sheets',
             'The party’s rolls',
-            'The optional rules you turned on'
+            'The optional rules you turned on',
+            'Lines and veils, and your code of conduct, on the Safety tab'
           ]
         },
         {
@@ -238,6 +244,7 @@ export const HOW_TO: HowTo = {
         '**In Discord?** Type **/duality x-card** and only you see the answer. Kith.town’s bot has it too, as **/x-card**, for anybody with the campaign’s Discord role.',
         '**No Discord?** Somebody who doesn’t have the campaign open won’t see it, so say out loud that you’re stopping.',
         '**Take the time you need.** The game starts again when you’re ready.',
+        '**Before you play,** the campaign’s Safety tab has its lines and veils, for what stays out of the game or out of view. Anybody in the campaign can add one, and nobody is told who did.',
         'Based on the [X-Card](https://tinyurl.com/x-card-rpg) by John Stavropoulos.'
       ]
     }
