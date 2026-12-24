@@ -14,7 +14,7 @@
     "register": "bun src/register.ts",
     "gen:command-list": "bun src/gen-command-list.ts",
     "gen:sample-replies": "bun src/gen-sample-replies.ts",
-    "typecheck": "tsc -b",
+    "typecheck": "bun check --no-script",
     "test": "bun test",
     "dev": "cf dev",
     "worker:bundle": "cf deploy --mode production --dry-run"

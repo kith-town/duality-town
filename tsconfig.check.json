@@ -1,0 +1,6 @@
+{
+  // What `bun run typecheck` checks, in one `bun check -b`: the root project
+  // (`tools/` and every `packages/*`), then each app under its own options.
+  "files": [],
+  "references": [{ "path": "." }, { "path": "apps/web" }, { "path": "apps/discord-bot" }]
+}

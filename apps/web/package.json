@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "typecheck": "tsc -b",
+    "typecheck": "bun check --no-script",
     "test": "bun test",
     "deploy": "cf deploy --prebuilt",
     "worker:bundle": "cf deploy --prebuilt --dry-run",
