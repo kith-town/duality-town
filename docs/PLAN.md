@@ -9,7 +9,7 @@ The living plan is the "Duality.town app plan" doc
    chosen visual style, DPCGL attribution.
 3. **Phase 2, Tools:** domain-card browser, printable stat blocks, encounter calculator, dice
    (`@randsum/daggerheart`).
-4. **Phase 3, Build (`/build`):** the character builder, local-first, React + TanStack Router in
+4. **Phase 3, the Builder (`/build`):** the character builder, local-first, React + TanStack Router in
    the same build; Discord sign-in and D1 for saved and shared sheets.
 5. **Phase 4, Campaign (`/campaign`):** games, live party view, Fear tracker, countdowns; SQLite
    Durable Object rooms, D1, R2, preview deploys with their own data.

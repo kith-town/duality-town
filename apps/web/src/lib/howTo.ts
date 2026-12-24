@@ -43,7 +43,7 @@ export const HOW_TO: HowTo = {
       title: 'Make a character',
       summary: 'Step by step, or a finished one in a minute.',
       group: 'playing',
-      lede: 'Start in Build. You can stop at any step and pick it up later.',
+      lede: 'Start in the Builder. You can stop at any step and pick it up later.',
       steps: [
         {
           title: 'Choose how to start.',
@@ -59,9 +59,9 @@ export const HOW_TO: HowTo = {
         }
       ],
       notes: [
-        '**Already have one elsewhere?** Build can import a character from Demiplane, or from a file you exported here.'
+        '**Already have one elsewhere?** The Builder can import a character from Demiplane, or from a file you exported here.'
       ],
-      action: { label: 'Go to Build', href: '/build/' }
+      action: { label: 'Go to the Builder', href: '/build/' }
     },
     {
       slug: 'join-a-campaign',

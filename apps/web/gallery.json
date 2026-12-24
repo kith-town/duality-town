@@ -7,6 +7,6 @@
       { "path": "/classes/bard/", "label": "Bard" }
     ]
   },
-  { "title": "Build", "pages": [{ "path": "/build/", "label": "Builder" }] },
+  { "title": "Builder", "pages": [{ "path": "/build/", "label": "Builder" }] },
   { "title": "Campaigns", "pages": [{ "path": "/campaigns/", "label": "Campaigns" }] }
 ]

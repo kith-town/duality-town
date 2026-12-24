@@ -127,7 +127,7 @@ export const noCharacter = (pick: string | null) =>
     'No such character',
     pick
       ? 'Pick one of yours from the list as you type.'
-      : 'You have no saved characters yet. Make one in Build on Duality.town.'
+      : 'You have no saved characters yet. Make one in the Builder on Duality.town.'
   )
 
 // ---- Channels and campaigns ----------------------------------------------------------------
