@@ -15,7 +15,7 @@ const chapters = [...new Set(rules.map(r => r.chapter))].map(c => ({
   sections: rules.filter(r => r.chapter === c)
 }))
 ---
-<Base title="Rules">
+<Base title="Rules" description="Every chapter of the Daggerheart™ Compatible System Reference Document 2.0, from making a character to running the game, with a link to each section.">
   <Fragment slot="side">
     <Side back={{ href: '/', label: 'Reference' }} title="Rules">
       <p slot="about" class="count">{rules.length} sections of the SRD 2.0, in book order</p>

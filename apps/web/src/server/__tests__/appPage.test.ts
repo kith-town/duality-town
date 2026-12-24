@@ -19,6 +19,7 @@ const RAE: Identity = {
 const TABLE = '0123456789abcdef0123456789abcdef'
 const SHELL = `<!doctype html><html><head><title>Character builder · Duality.town</title>
 <meta name="description" content="Build a character.">
+<link rel="canonical" href="https://duality.town/build/">
 <meta property="og:site_name" content="Duality.town">
 <meta property="og:title" content="Character builder · Duality.town">
 <meta property="og:description" content="Build a character.">
@@ -115,6 +116,7 @@ describe("a sheet's address", () => {
       expect(html).toContain('content="https://duality.town/og/character/bard.png"')
       expect(html).toContain('<meta property="og:image:width" content="1200">')
       expect(html).toContain('<meta name="robots" content="noindex">')
+      expect(html).not.toContain('canonical')
       expect(html).toContain('<div id="app"></div>')
       expect(html).not.toContain('secret')
       expect(res?.headers.get('etag')).toBeNull()

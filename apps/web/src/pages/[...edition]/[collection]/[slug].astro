@@ -18,9 +18,10 @@ import Base from '../../../layouts/Base.astro'
 import { cap, SECTIONS, sectionOf } from '../../../lib/collections'
 import { figuresOf, kindOf, thresholdsOf } from '../../../lib/entry'
 import { OFFICIAL } from '../../../lib/official'
+import { entryDescription } from '../../../lib/seo'
 import { all, bySlug, EDITION_SEGMENTS, ref } from '../../../lib/srd'
 import { isEmbeddable, oembedPath } from '../../../og/embed'
-import { clip, ogPath, previewOf } from '../../../og/preview'
+import { ogPath } from '../../../og/preview'
 import '../../../styles/reference.css'
 
 export function getStaticPaths() {
@@ -61,7 +62,7 @@ const domainCards = domain ? all('domain-cards').filter(c => c.domain === domain
 const domainClasses = domain ? all('classes').filter(c => c.domains.includes(domain.slug)) : []
 const variants =
   collection === 'ancestries' ? all('ancestries').filter(a => a.variantOf === slug) : []
-const description = clip(previewOf(collection, entity).body, 155) || undefined
+const description = entryDescription(collection, entity)
 /** What is said of it in a line, under its numbers. */
 const facts = [
   { name: 'Class items', said: cls?.classItems },

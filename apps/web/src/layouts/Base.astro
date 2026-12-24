@@ -16,6 +16,7 @@ import Pwa from '../components/Pwa.astro'
 import Search from '../components/Search'
 import SignIn from '../components/SignIn.astro'
 import Theme from '../components/Theme.astro'
+import { addressOf, listOf, structuredData } from '../lib/seo'
 import { canonicalOf } from '../lib/srd'
 import { pageOgPath } from '../og/preview'
 
@@ -39,8 +40,14 @@ const {
 } = Astro.props
 const { pathname } = Astro.url
 const canonical = canonicalOf(pathname)
-const canonicalUrl = canonical && new URL(canonical, Astro.site).href
+const canonicalUrl = new URL(addressOf(pathname), Astro.site).href
 const pageTitle = `${title} · Duality.town`
+/* The tab and a search result name an entry's list too: a Vampire is an adversary and a transformation.
+   A rules page's own title says it is one. */
+const list = listOf(pathname)
+const tabTitle =
+  list && list.title !== 'Rules' ? `${title} · ${list.title} · Duality.town` : pageTitle
+const about = noindex ? undefined : structuredData(pathname, title, Astro.site ?? Astro.url)
 const imageUrl = new URL(Astro.props.image ?? pageOgPath(pathname), Astro.site).href
 
 /* The header's sections, and which one this page is in. */
@@ -134,24 +141,25 @@ const builtOn = new Date().toISOString().slice(0, 10)
         if (view === 'cards' || view === 'deck') document.documentElement.dataset.listView = view
       } catch {}
     </script>
-    <title>{pageTitle}</title>
+    <title>{tabTitle}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {/* The three faces every page's first screen is set in, asked for with the page. */}
     {[headingFont, bodyFont, boldFont].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
-    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    {!noindex && <link rel="canonical" href={canonicalUrl} />}
     <meta property="og:site_name" content="Duality.town" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
-    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+    {canonical && <meta property="og:url" content={canonicalUrl} />}
     <meta property="og:image" content={imageUrl} />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={`${title}: ${description}`} />
     <meta name="twitter:card" content="summary_large_image" />
+    {about && <script is:inline type="application/ld+json" set:html={JSON.stringify(about).replaceAll('<', '\\u003c')}></script>}
     <slot name="head" />
     <Pwa />
     <noscript><style>.js-only { display: none !important; }</style></noscript>
