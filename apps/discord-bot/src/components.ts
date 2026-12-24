@@ -15,8 +15,7 @@ import {
 
 /** A button: an action the bot answers (`customId`) or a link out (`url`). */
 export type Button =
-  | { label: string; customId: string | null; primary?: boolean }
-  | { label: string; url: string }
+  { label: string; customId: string | null; primary?: boolean } | { label: string; url: string }
 
 export type Block =
   | { kind: 'text'; content: string }
