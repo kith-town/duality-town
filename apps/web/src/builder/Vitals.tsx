@@ -19,6 +19,7 @@ import {
 import { cap, working } from './marks'
 import { Note } from './Note'
 import type { PlayFn } from './Sheet'
+import type { Stat } from './stats'
 import { Opts } from './trayParts'
 import { throwsDice, useRoll } from './useRoll'
 
@@ -76,6 +77,10 @@ export function Stepper({
 const bandsOf = (c: Character) =>
   has(c.campaign?.rules, 'core.massive') ? [...SEVERITY, { name: 'Massive', hp: 4 }] : SEVERITY
 
+/** What a threshold adds up from, saying which parts are the Proficiency (`threshold` in character.ts). */
+const thresholdSum = (s: Stat): string[] =>
+  working(s).map(line => line.replace(/^(\+\d+ (?:Shell|Rise Up))$/, '$1 (Proficiency)'))
+
 /**
  * The threshold rail. Pick the damage you took: `DamageAsk` then says what it marks. Without `take`
  * it is only to be read, and `unset` has no numbers yet.
@@ -113,9 +118,11 @@ export function DamageRail({
                 className="th-num"
                 label={`${s.name} from ${from(i)}`}
                 title={s.name}
-                text={`${from(i)} damage or more marks ${s.hp} Hit Points.`}
+                text={`${from(i)}+ damage: ${s.hp} HP`}
                 lines={
-                  i === 3 ? [`${d.severe.value} Severe × 2`] : working(i === 1 ? d.major : d.severe)
+                  i === 3
+                    ? [`${d.severe.value} Severe × 2`]
+                    : thresholdSum(i === 1 ? d.major : d.severe)
                 }
                 total={from(i)}
               >

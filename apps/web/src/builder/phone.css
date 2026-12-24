@@ -51,8 +51,11 @@
     line-height: 1.35;
   }
   .ph .seal svg {
-    width: 52px;
-    height: 52px;
+    width: 48px;
+    height: 48px;
+  }
+  .ph .seal svg + svg {
+    margin-left: -5px;
   }
   .ph .art-frame img {
     width: 44px;
@@ -297,6 +300,13 @@
   }
 }
 @media screen and (max-width: 24rem) {
+  /* One over the other again, so the name keeps its width. */
+  .ph .seal .tell {
+    flex-direction: column;
+  }
+  .ph .seal svg + svg {
+    margin: -5px 0 0;
+  }
   .ph-tabs.ph a {
     font-size: var(--fs-small);
   }

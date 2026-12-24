@@ -8,6 +8,7 @@ import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useRef, useState } from 'react'
 import { has } from '../campaigns/rulesets'
 import type { Character, Derived, Play } from './character'
+import { conditionsOf } from './classPools'
 import { heldFeatures, type Party } from './party'
 import { type RollLog, useTableRolls } from './rollLog'
 import type { Outcome } from './rolls'
@@ -39,6 +40,10 @@ export function LastMarks({
         <span>
           Last Hit Point marked.{' '}
           {d.hopeMax <= 0 && 'Every Hope slot is scarred: this character’s journey ends. '}
+          {d.hopeMax > 0 &&
+            !death &&
+            !dying &&
+            'Your death move decides what happens now: take one final action, fall unconscious, or risk it all on the dice. '}
           {!dying && death?.line && <span className="death-came">{death.line}</span>}
         </span>
         {!readOnly &&
@@ -63,7 +68,11 @@ export function LastMarks({
   if (readOnly || !hpMax || d.stress.value === 0 || c.play.stress < d.stress.value) return null
   return (
     <p className="notice last-mark">
-      <span>Every Stress is marked. If you must mark another, mark a Hit Point instead.</span>
+      <span>
+        Every Stress is marked
+        {conditionsOf(c, d).includes('Vulnerable') && ', so you are Vulnerable until you clear one'}
+        . If you must mark another, mark a Hit Point instead.
+      </span>
       <Button native size="sm">
         <button
           type="button"

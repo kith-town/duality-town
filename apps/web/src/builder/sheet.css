@@ -428,6 +428,14 @@
   gap: 0.35rem;
   min-width: 0;
 }
+/* What is worn: a card of its own beside the Evasion. */
+@media screen {
+  .guard > .vital-armor {
+    padding: 0.6rem 0.8rem 0.7rem;
+    border-radius: 10px;
+    background: color-mix(in srgb, #fff 9%, var(--dark));
+  }
+}
 .vital-name {
   display: flex;
   flex-wrap: wrap;
@@ -622,6 +630,70 @@ button.th-band:hover:not(:disabled) {
   margin: -0.15rem 0 -0.15rem auto;
 }
 
+/* The trait a class casts with: its own box in gold, a spark in the corner, and no taller for it. */
+@media screen {
+  .trait-row .figure[data-cast] {
+    position: relative;
+    border-radius: 8px;
+    background: var(--chosen);
+    box-shadow: inset 0 0 0 2px var(--gold);
+  }
+  .trait-row .figure[data-cast] small {
+    color: var(--ink-soft);
+  }
+  .trait-row .trait[data-cast]:hover {
+    background: color-mix(in srgb, var(--ink) 8%, var(--chosen));
+  }
+}
+.cast-spark {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 16px;
+  height: 16px;
+  fill: var(--ink);
+}
+@media print {
+  .cast-spark {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .trait-row .figure[data-cast]:not(:focus-visible) {
+    outline: 2px solid CanvasText;
+    outline-offset: -2px;
+  }
+  .cast-spark {
+    fill: CanvasText;
+  }
+}
+/* The Proficiency: gold over the weapons, and again in each damage that counts its dice by it. */
+.prof {
+  border-radius: 6px;
+  background: var(--gold);
+  color: var(--on-gold);
+}
+.wp-damage .prof {
+  margin-right: 0.08em;
+  padding: 0 0.18em;
+}
+:root .part-head .tell.prof-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+  text-decoration: none;
+}
+.prof-line .figure-name {
+  text-decoration: underline dotted 1.5px color-mix(in srgb, currentColor 60%, transparent);
+  text-underline-offset: 0.26em;
+}
+.prof-line .prof {
+  min-width: 1.5em;
+  padding: 0.22em 0.3em 0.14em;
+  font-size: var(--fs-figure);
+  text-align: center;
+}
 .trait-row {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));

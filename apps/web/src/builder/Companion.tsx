@@ -7,7 +7,7 @@ import { Uses } from './Rest'
 import { askTitle, companionAsk } from './rollAsks'
 import { signed } from './stats'
 import { updateCharacter } from './store'
-import { AttackBlock } from './Weapons'
+import { AttackBlock, damageSum } from './Weapons'
 import {
   type Companion,
   newCompanion,
@@ -66,6 +66,8 @@ export function CompanionBlock({ desk: { c, d, roll, deal, readOnly } }: { desk:
         </Note>
       }
       damage={attack?.damage?.notation}
+      prof={d.proficiency}
+      sum={damageSum({ name, dice: s.die, type: k.damageType }, d)}
       how={`${k.attack ? `${k.attack}, ` : ''}${s.range}, Spellcast Roll, ${k.damageType}`}
       attack={{
         title: attack ? `Spellcast Roll to command: ${askTitle(attack, d)}` : undefined,

@@ -8,13 +8,14 @@ import { Note } from './Note'
 import type { RollAsk } from './rollAsk'
 import { weaponAsk, weaponTraits } from './rollAsks'
 import { stanceAttack } from './stances'
-import { type SheetWeapon, signed } from './stats'
+import { damageFormula, type SheetWeapon, signed } from './stats'
 
 /** Something that attacks: its name, its damage, how it hits, and what else it does. */
 export function AttackBlock({
   name,
   heading,
   damage,
+  prof,
   sum,
   how,
   attack,
@@ -24,6 +25,8 @@ export function AttackBlock({
   /** The name with its note. */
   heading: ReactNode
   damage: string | undefined
+  /** The Proficiency in the damage: how many of each die it rolls. */
+  prof: number
   /** What the damage adds up from. */
   sum?: string[]
   how: ReactNode
@@ -39,10 +42,11 @@ export function AttackBlock({
           className="num wp-damage"
           label={`${name}: ${damage} damage`}
           title="Damage"
+          text={damage && damageFormula(damage)}
           lines={sum ?? []}
           total={damage}
         >
-          {damage}
+          {damage && <Dice notation={damage} prof={prof} />}
         </Note>
       </header>
       <div className="wp-how">
@@ -65,10 +69,27 @@ export function AttackBlock({
   )
 }
 
-/** The dice a weapon's damage starts from, and what multiplies and adds to them. */
-export const damageSum = (w: SheetWeapon, d: Derived): string[] => [
-  `${w.dice} on the weapon`,
-  `Proficiency ${d.proficiency} multiplies the dice`,
+/** Damage with the Proficiency in it in gold, as the number over the weapons is. */
+function Dice({ notation, prof }: { notation: string; prof: number }) {
+  return notation.split(/(\d+(?=d\d))/).map((part, i) =>
+    i % 2 && Number(part) === prof ? (
+      // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one number, in their order
+      <span key={i} className="prof">
+        {part}
+      </span>
+    ) : (
+      part
+    )
+  )
+}
+
+/** The damage a die, a weapon or a beast deals, before anything is added to it. */
+type Dealt = Pick<SheetWeapon, 'name' | 'dice' | 'type' | 'magic'>
+
+/** What a damage adds up from: the Proficiency, the dice it counts, and what is added to them. */
+export const damageSum = (w: Dealt, d: Derived): string[] => [
+  `${d.proficiency} Proficiency`,
+  `${w.dice} ${w.name}`,
   ...(d.rollBonus ? [`${signed(d.rollBonus)} Gifted`] : []),
   ...(d.shadowBonus ? [`${signed(d.shadowBonus)} Shadow-Touched`] : []),
   ...(d.stance?.damage ? [`${signed(d.stance.damage)} Favored stance`] : []),
@@ -136,6 +157,7 @@ export function WeaponBlock({
         </Note>
       }
       damage={w.damage}
+      prof={d.proficiency}
       sum={damageSum(w, d)}
       how={
         <>

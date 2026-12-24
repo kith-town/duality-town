@@ -95,13 +95,15 @@ test('a number stands centred over its name, and a trait says what it is rolled 
   await expect(page.locator('.trait-row .figure', { hasText: 'Agility' })).toContainText(
     /sprint, leap, maneuver/i
   )
-  // The trait a class casts with says so, under its name.
+  // The trait a class casts with is marked in its own box, which is no taller than the rest.
   const cast = page.locator('.trait-row .figure', { hasText: 'Knowledge' })
-  await expect(cast.locator('.figure-tag')).toHaveText('Spellcast')
-  expect(
-    Math.abs((await middle(cast.locator('.figure-tag'))) - (await middle(cast.locator('.num'))))
-  ).toBeLessThan(1.5)
-  await expect(page.locator('.figure-tag')).toHaveCount(1)
+  await expect(cast.locator('.cast-spark')).toBeVisible()
+  await expect(cast.locator('.figure-tag')).toBeHidden()
+  await expect(page.locator('.cast-spark')).toHaveCount(1)
+  await expect(page.getByRole('button', { name: 'Roll Knowledge −1, Spellcast' })).toBeVisible()
+  const words = (n: string) =>
+    page.locator('.trait-row .figure', { hasText: n }).locator('small').boundingBox()
+  expect((await words('Knowledge'))?.y).toBe((await words('Presence'))?.y)
 })
 
 test('a character without armor says so', async ({ page }) => {
