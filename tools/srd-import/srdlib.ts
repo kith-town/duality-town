@@ -445,6 +445,29 @@ export function richMd(lines: readonly Line[], lvl = 3): string {
 export type Row = Map<number, Line[]>
 export type Context = Record<string, unknown>
 
+/**
+ * How far right a table's columns moved when it runs on over a page break with no new header (left
+ * and right pages have different margins), or undefined when the new page's first lines are not
+ * another row: every column must line up with the first row's.
+ */
+function carriedOver(
+  lines: readonly Line[],
+  i: number,
+  first: Row | undefined
+): number | undefined {
+  const next = lines[i] as Line
+  const cols = [...(first?.values() ?? [])].map(c => c[0])
+  const x0 = cols[0]?.x0
+  if (x0 === undefined || cols.length < 2 || next.kind !== 'P') return undefined
+  const shift = next.x0 - x0
+  const beside = lines
+    .slice(i, i + cols.length)
+    .filter(l => l.kind === 'P' && l.page === next.page && Math.abs(l.y0 - next.y0) < 3)
+  return cols.every(c => c && beside.some(l => Math.abs(l.x0 - c.x0 - shift) < 3))
+    ? shift
+    : undefined
+}
+
 /** Find tables (a row of H8 header cells) and return [context, header names, rows of {col: lines}]. */
 export function tables(
   lines: readonly Line[],
@@ -483,7 +506,7 @@ export function tables(
       const names = xs.map(x =>
         strip((cols.get(x) as string).replace(new RegExp(`${S}+`, 'g'), ' '))
       )
-      const bounds = xs.map(x => x - 6)
+      let bounds = xs.map(x => x - 6)
       const col = (line: Line): number => {
         let c = 0
         for (const [k, b] of bounds.entries()) if (line.x0 >= b) c = k
@@ -492,9 +515,17 @@ export function tables(
       const rows: Row[] = []
       let cur: Row | undefined
       let last0: Line | undefined
+      let page = l.page
       while (i < n) {
         const m = lines[i] as Line
-        if (m.kind !== 'P' || m.page !== l.page || m.x0 < (bounds[0] as number) - 4) break
+        if (m.page !== page) {
+          const shift = m.page === page + 1 ? carriedOver(lines, i, rows[0]) : undefined
+          if (shift === undefined) break
+          page = m.page
+          bounds = xs.map(x => x - 6 + shift)
+          last0 = undefined
+        }
+        if (m.kind !== 'P' || m.x0 < (bounds[0] as number) - 4) break
         const c = col(m)
         if (c === 0 && (last0 === undefined || m.y0 - last0.y1 > 2.5)) {
           cur = new Map(xs.map((_x, k) => [k, []]))
