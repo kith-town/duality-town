@@ -49,30 +49,36 @@ import { ref } from '../lib/srd'
     return prev[b.length] ?? 0
   }
 
+  const slugOf = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-')
   const parts = decodeURIComponent(location.pathname)
     .toLowerCase()
     .split('/')
     .filter(Boolean)
-    .map((p) => p.replace(/\.html?$/, '').replace(/[^a-z0-9]+/g, '-'))
+    .map((p) => slugOf(p.replace(/\.html?$/, '')))
   const wanted = parts.at(-1)
   const box = document.querySelector<HTMLElement>('.did-you-mean')
   if (wanted && box) {
     fetch('/search.json')
       .then((r) => r.json())
       .then((rows: Row[]) => {
-        const limit = Math.max(2, Math.floor(wanted.length / 3))
-        // One place, once: a rule is also listed under the everyday words for it.
-        const places = rows.filter((row, i) => rows.findIndex((r) => r[2] === row[2]) === i)
-        const near = places
+        // Two letters of "bard" are half of it: a short address allows one.
+        const limit = wanted.length <= 4 ? 1 : Math.max(2, Math.floor(wanted.length / 3))
+        const near = rows
+          // A list already narrowed ("/weapons/?q=…") is nobody's mistyped address.
+          .filter((row) => !row[2].includes('?'))
           .map((row) => {
             const segs = row[2].split('/').filter(Boolean)
-            const slug = segs.at(-1) ?? ''
+            const slug = segs.at(-1)?.replace(/^#/, '') ?? ''
             // Same collection as the address asked for: a small head start.
             const same = parts.slice(0, -1).some((p) => segs.includes(p)) ? -0.5 : 0
-            return { row, d: distance(wanted, slug) + same }
+            // By its address or by its name, whichever is nearer.
+            const d = Math.min(distance(wanted, slug), distance(wanted, slugOf(row[0])))
+            return { row, d: d + same }
           })
           .filter(({ d }) => d <= limit)
           .sort((a, b) => a.d - b.d)
+          // One place, once: a rule is also listed under the everyday words for it.
+          .filter(({ row }, i, all) => all.findIndex((n) => n.row[2] === row[2]) === i)
           .slice(0, 4)
         const list = box.querySelector('ul')
         if (!list || near.length === 0) return

@@ -53,6 +53,8 @@ function writeFind({ q, tier, types, from }: Find): string {
 const byName = (a: Adversary, b: Adversary) =>
   Number(!!b.homebrew) - Number(!!a.homebrew) || a.tier - b.tier || a.name.localeCompare(b.name)
 
+/** A number and what it counts, on one line. */
+const kept = (text: string) => text.replaceAll(' ', '\u00a0')
 /** "4 points", or what a group of Minions as large as the party costs. */
 const cost = (type: AdversaryType, partySize: number) =>
   type === 'Minion' ? `1 point for ${partySize}` : counted(BP_COST[type], 'point')
@@ -235,12 +237,21 @@ export function AdversaryList({
                     {name}
                   </button>
                   <small>
-                    {a.homebrew && 'Homebrew '}Tier {a.tier} {typeOf(a)}, Difficulty {a.difficulty}
-                    {a.hp !== null && `, ${counted(a.hp, 'Hit Point')}`}
+                    {a.homebrew && 'Homebrew '}
+                    {tier === 'any' && `${kept(`Tier ${a.tier}`)} `}
+                    {typeOf(a)}, {kept(`Difficulty ${a.difficulty}`)}
+                    {a.hp !== null && `, ${kept(counted(a.hp, 'Hit Point'))}`}
                     {n && <b>, {n} in this fight</b>}
                   </small>
                 </span>
-                <span className="of">{cost(a.type, e.partySize)}</span>
+                {a.type === 'Minion' ? (
+                  <span className="of">
+                    <span aria-hidden="true">1 per {e.partySize}</span>
+                    <span className="sr-only">{cost(a.type, e.partySize)}</span>
+                  </span>
+                ) : (
+                  <span className="of">{cost(a.type, e.partySize)}</span>
+                )}
                 <Button native size="sm">
                   <button
                     type="button"

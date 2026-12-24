@@ -1,0 +1,21 @@
+---
+/**
+ * The heading of a tier of weapons or armor. On a phone it is a button: every tier but the first is
+ * folded under it there (styles/reference.css), and the page's script opens it.
+ */
+interface Props {
+  name: string
+  levels: string | undefined
+  /** "70 weapons": what opening it shows. */
+  many: string
+  /** Whether a phone opens the page with it unfolded. */
+  open: boolean
+}
+const { name, levels, many, open } = Astro.props
+---
+<h2 class="group-head tier-head">
+  <span class="tier-name">{name} <small>{levels}</small></span>
+  <button type="button" class="tier-toggle js-only" data-tier-toggle aria-expanded={open ? 'true' : 'false'}>
+    <span>{name} <small>{many}</small></span>
+  </button>
+</h2>

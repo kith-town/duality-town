@@ -1,5 +1,5 @@
 /** The wizard's first step: a class, and one of its subclasses. */
-import { useContext, useState } from 'react'
+import { type CSSProperties, useContext, useState } from 'react'
 import { type Character, setClass, setSubclass, TRAITS } from './character'
 import { CLASS_LINE } from './classLines'
 import { CLASSES, DOMAIN_GLOSS, find, SUBCLASSES } from './data'
@@ -61,7 +61,7 @@ export function ClassStep({ c, d }: StepProps) {
       </>,
       <span className="mx-domains">
         {k.domains.map(x => (
-          <span key={x}>
+          <span key={x} style={{ '--domain': `var(--domain-${x})` } as CSSProperties}>
             <DomainIcon domain={x} /> {cap(x)}
           </span>
         ))}

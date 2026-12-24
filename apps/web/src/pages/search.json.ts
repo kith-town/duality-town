@@ -2,12 +2,17 @@ import type { APIRoute } from 'astro'
 import { SECTIONS } from '../lib/collections'
 import { anchor, sections } from '../lib/md'
 import type { SearchRow } from '../lib/search'
-import { aliasRows } from '../lib/searchAliases'
+import { aliasRows, siteRows } from '../lib/searchAliases'
+import { featureRows } from '../lib/searchFeatures'
 import { all, bySlug, ref } from '../lib/srd'
 
 /** The ⌘K search index: [name, section title, url, page]. Small enough to load on first open. */
 export const GET: APIRoute = () => {
-  const rows: SearchRow[] = []
+  // The lists first: "weapons" is the list of them, then the rules on them.
+  const rows: SearchRow[] = [
+    ...SECTIONS.map(({ collection, title }): SearchRow => [title, 'List', ref(collection)]),
+    ['Rules', 'List', ref('rules')]
+  ]
   for (const r of all('rules')) rows.push([r.name, `Rules · ${r.chapter}`, ref('rules', r.slug)])
   for (const r of all('rules'))
     for (const { name, id } of sections(r.body))
@@ -21,6 +26,7 @@ export const GET: APIRoute = () => {
   )
   for (const { collection, title } of SECTIONS)
     for (const e of all(collection)) rows.push([e.name, title, ref(collection, e.slug)])
+  rows.push(...featureRows(), ...siteRows())
   return new Response(JSON.stringify(rows), {
     headers: { 'Content-Type': 'application/json; charset=utf-8' }
   })

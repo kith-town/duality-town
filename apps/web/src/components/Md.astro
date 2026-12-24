@@ -12,7 +12,9 @@ import { md, mdInline } from '../lib/md'
 interface Props {
   text: string
   inline?: boolean
+  /** The heading its sections are: 2 where the text is all of a page. */
+  top?: 2 | 3
 }
-const { text, inline = false } = Astro.props
+const { text, inline = false, top = 3 } = Astro.props
 ---
-{inline ? <span set:html={mdInline(text)} /> : <st-prose class="md" set:html={md(text)} />}
+{inline ? <span set:html={mdInline(text)} /> : <st-prose class="md" set:html={md(text, top)} />}

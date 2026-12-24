@@ -20,7 +20,7 @@ const { collection, entity } = Astro.props as { collection: Embeddable; entity: 
 const page = new URL(ref(collection, entity.slug), Astro.site).href
 const card = collection === 'domain-cards'
 /*
- * The card alone, for an iframe on another site: no header or footer, links open in a new tab,
+ * The card alone, for an iframe on another site, on a ground of its own: no header or footer, links open in a new tab,
  * and the page tells its parent its height (public/embed.js fits the iframe to it).
  * Only /embed/ may be framed (public/_headers).
  */
@@ -31,13 +31,25 @@ const card = collection === 'domain-cards'
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      // Light or dark as the reader's system is: the page around it can't say.
+      ;(() => {
+        const dark = matchMedia('(prefers-color-scheme: dark)')
+        const wear = () => {
+          document.documentElement.dataset.theme = dark.matches ? 'dark' : 'light'
+        }
+        wear()
+        dark.addEventListener('change', wear)
+      })()
+    </script>
     <title>{entity.name} · Duality.town</title>
     <link rel="canonical" href={page} />
     <link rel="alternate" type="application/json+oembed" href={new URL(oembedPath(collection, entity.slug), Astro.site).href} title={entity.name} />
     <base target="_blank" />
   </head>
   <body class:list={['embed', card ? 'embed-card' : 'embed-stat']}>
-    <SrdCard collection={collection} entity={entity} link={false} />
+    <main><SrdCard collection={collection} entity={entity} link={false} /></main>
     <footer class="embed-foot">
       <a href={page} rel="noopener">{entity.name} on <strong>Duality.town</strong> ↗</a>
       <p>
@@ -61,8 +73,9 @@ const card = collection === 'domain-cards'
 <style is:global>
   body.embed {
     margin: 0;
-    padding: 8px;
-    background: transparent;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--light);
   }
   .embed-card .dcard {
     max-width: 320px;

@@ -30,10 +30,12 @@ Worker from `apps/web/.cloudflare/output`. The files' contents come from `dagger
    Serve it at `/api/v1/<version>/` beside the old one; `latest` moves. (Serving the old edition's
    pages and API from its snapshot is not built yet.) Update `data/errata.json` for what the new
    SRD folds in.
-7. **Pages follow the API** — reference pages live at `/<srd>/<collection>/<slug>/` and read the
-   API's collection files (`apps/web/src/lib/srd.ts`), so a page and its JSON cannot disagree.
-   `/<collection>/<slug>/` is the latest-SRD alias, as `/api/v1/latest/` is, with a canonical link
-   to the versioned page.
+7. **Pages follow the API** — reference pages read the API's collection files
+   (`apps/web/src/lib/srd.ts`), so a page and its JSON cannot disagree. A page's address is the short
+   one, `/<collection>/<slug>/`, on the latest SRD: links, the canonical tag and the sitemap use it
+   (Jrvs, 2026-12-24; it was the numbered one before). `/<srd>/<collection>/<slug>/` answers too, so
+   a link can stay on one edition; its canonical is the short page while that edition is the latest,
+   and itself once it is replaced.
 8. **No package** — nothing is published to npm, as in SU-SRD: the deployed commit is the release
    and the manifest's hashes say what changed.
 9. **Character schema** — `/api/v1/character.schema.json` is the JSON Schema of one stored

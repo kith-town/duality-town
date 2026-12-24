@@ -220,7 +220,7 @@
   display: grid;
   grid-template-columns: var(--cols);
   column-gap: 1rem;
-  padding: 0.5rem 2.2rem 0.5rem 0.9rem;
+  padding: 0.5rem 2.2rem 0.5rem 0.75rem;
 }
 .mx-head {
   position: sticky;
@@ -248,7 +248,7 @@
   align-items: center;
   border-radius: 8px;
 }
-:where(.mx-row:nth-child(even of .mx-row)) {
+:where(.mx-row:nth-child(odd of .mx-row)) {
   background: var(--row);
 }
 .mx-row.pickable {
@@ -328,9 +328,9 @@
   border: 5px solid var(--ink);
 }
 .mx .c-num {
-  font: 800 var(--fs-block) / 1 var(--font-heading);
+  font: 600 var(--fs-small) / 1.4 var(--font-body);
   font-variant-numeric: tabular-nums;
-  text-align: center;
+  text-align: right;
 }
 .mx .c-tag {
   font-size: var(--fs-small);
@@ -366,6 +366,27 @@
 .mx-subs {
   display: grid;
   gap: 0.1rem;
+}
+/* As the reference has them: each on a tint of its own. */
+.mx-domains {
+  justify-items: start;
+  gap: 0.25rem;
+}
+.mx-domains > * {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.65rem 0.2rem 0.45rem;
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--domain) 17%, var(--light));
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.4;
+}
+@media screen {
+  :root[data-theme='dark'] .mx-domains > * {
+    background: color-mix(in oklab, var(--domain) 32%, var(--light));
+  }
 }
 .mx-domains .domain-icon {
   width: 1.15rem;

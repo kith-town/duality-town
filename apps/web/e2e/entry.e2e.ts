@@ -14,9 +14,15 @@ const rules = (page: Page) => page.locator('.half-light')
 
 test('what is said of an entry in a line is on the dark half', async ({ page }) => {
   await page.goto('/classes/bard/')
-  await onSide(page, 'Evasion', 'Class items', 'Background questions', 'Connections')
+  await onSide(page, 'Evasion', 'Class items', 'Hope feature')
   await expect(rules(page)).toContainText('Class features')
-  await expect(rules(page)).not.toContainText('Background questions')
+  await expect(rules(page)).toContainText('Background questions')
+  await expect(rules(page)).toContainText('Connections')
+
+  // Gear is chosen by its numbers, so they lead the light half, over others to compare.
+  await page.goto('/weapons/longsword/')
+  await expect(rules(page).locator('.figures')).toContainText('Physical damage')
+  await expect(rules(page).getByRole('heading')).toHaveText('More tier 1 primary weapons')
 
   await page.goto('/adversaries/acid-burrower/')
   await onSide(page, 'Motives & Tactics', 'Experience', 'More tier 1 adversaries')

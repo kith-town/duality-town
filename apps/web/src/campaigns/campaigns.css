@@ -659,12 +659,19 @@
 .adv-find input {
   width: 100%;
 }
+/* What each costs and its button, in one place down the list. */
+.adv-list > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 0 0.75rem;
+}
 .adv-list > li > .of {
-  flex: none;
+  text-align: right;
+  white-space: nowrap;
 }
 .adv-open {
   display: grid;
-  flex-basis: 100%;
+  grid-column: 1 / -1;
   gap: 0.7rem;
   padding: 0.3rem 0 0.7rem;
 }

@@ -6,6 +6,7 @@ import Md from '../../../components/Md.astro'
 import Near from '../../../components/Near.astro'
 import Side from '../../../components/Side.astro'
 import Base from '../../../layouts/Base.astro'
+import { SECTIONS } from '../../../lib/collections'
 import { anchor, sections } from '../../../lib/md'
 import { ruleDescription } from '../../../lib/seo'
 import { all, bySlug, EDITION_SEGMENTS, ref } from '../../../lib/srd'
@@ -57,7 +58,7 @@ const seeAlso = (SEE_ALSO[rule.slug] ?? []).map(([slug, about]) => ({
   name: bySlug('rules', slug)?.name ?? slug,
   about
 }))
-/* The tables these sections point to are lists of their own here. */
+/* What these pages are about has a list of its own here. */
 const TABLES: Record<string, { href: string; name: string }[]> = {
   loot: [
     { href: `${ref('items')}#core`, name: 'Core Set items' },
@@ -69,15 +70,25 @@ const TABLES: Record<string, { href: string; name: string }[]> = {
     { href: `${ref('weapons')}#primary-1`, name: 'Primary weapons' },
     { href: `${ref('weapons')}#secondary-1`, name: 'Secondary weapons' }
   ],
-  armor: [{ href: ref('armor'), name: 'All armor' }]
+  armor: [{ href: ref('armor'), name: 'All armor' }],
+  classes: [{ href: ref('classes'), name: 'All classes' }],
+  domains: [
+    { href: ref('domains'), name: 'All domains' },
+    { href: ref('domain-cards'), name: 'All domain cards' }
+  ],
+  ancestries: [{ href: ref('ancestries'), name: 'All ancestries' }],
+  communities: [{ href: ref('communities'), name: 'All communities' }],
+  transformations: [{ href: ref('transformations'), name: 'All transformations' }]
 }
 const tables = TABLES[rule.slug] ?? []
+/* "Weapons" is the list of them: this page is the rules on them. */
+const title = SECTIONS.some(s => s.collection === rule.slug) ? `${rule.name} rules` : rule.name
 /* The page's own headings; one alone says no more than the page's name. */
 const headings = sections(rule.body).map(({ name, id }) => ({ href: `#${id}`, name }))
 const parts = headings.length > 1 ? headings : []
 const chapter = all('rules').filter(r => r.chapter === rule.chapter)
 ---
-<Base title={rule.name} description={description} image={ogPath('rules', rule.slug)}>
+<Base title={title} description={description} image={ogPath('rules', rule.slug)}>
   <Fragment slot="side">
     <Side back={{ href: ref('rules'), label: 'Rules' }} title={rule.name}>
       {rule.chapter !== rule.name && (
@@ -95,7 +106,7 @@ const chapter = all('rules').filter(r => r.chapter === rule.chapter)
     ) : (
       parts.length > 0 && <Contents entries={parts} />
     )}
-    {tables.length > 0 && <Near title="The tables" links={tables} />}
+    {tables.length > 0 && <Near title={tables.length > 1 ? 'The lists' : 'The list'} links={tables} />}
   </Fragment>
   <Fragment slot="more">
     {seeAlso.length > 0 && <Near title="See also" links={seeAlso} />}
@@ -106,7 +117,7 @@ const chapter = all('rules').filter(r => r.chapter === rule.chapter)
   </Fragment>
 
   <article class="rules-body">
-    <Md text={rule.body} />
+    <Md text={rule.body} top={2} />
   </article>
   <nav class="pager" aria-label="Rules, in book order">
     {prev ? (

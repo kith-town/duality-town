@@ -2,21 +2,25 @@
 import type { CollectionName, Entity } from 'daggerheart-reference'
 import { entryEmbed } from 'discord-bot/embed'
 import Citation from 'kithtown/ui/astro/citation'
+import ArmorTable from '../../../components/ArmorTable.astro'
 import Attack from '../../../components/Attack.astro'
 import DomainCard from '../../../components/DomainCard.astro'
 import DomainChip from '../../../components/DomainChip.astro'
 import ErrataNote from '../../../components/ErrataNote.astro'
 import Features from '../../../components/Features.astro'
 import Figures from '../../../components/Figures.astro'
+import LootTable from '../../../components/LootTable.astro'
 import Md from '../../../components/Md.astro'
 import Near from '../../../components/Near.astro'
 import OfficialLink from '../../../components/OfficialLink.astro'
 import Seal from '../../../components/Seal.astro'
 import Side from '../../../components/Side.astro'
 import Thresholds from '../../../components/Thresholds.astro'
+import WeaponTable from '../../../components/WeaponTable.astro'
 import Base from '../../../layouts/Base.astro'
 import { cap, SECTIONS, sectionOf } from '../../../lib/collections'
 import { figuresOf, kindOf, thresholdsOf } from '../../../lib/entry'
+import { anchor } from '../../../lib/md'
 import { OFFICIAL } from '../../../lib/official'
 import { entryDescription } from '../../../lib/seo'
 import { all, bySlug, EDITION_SEGMENTS, ref } from '../../../lib/srd'
@@ -72,20 +76,21 @@ const facts = [
   { name: 'Impulses', said: env?.impulses },
   { name: 'Potential Adversaries', said: env?.potentialAdversaries }
 ].filter(fact => fact.said)
-/** What a player answers about a character who has it. */
-const asked = [
-  { title: 'Background questions', questions: cls?.backgroundQuestions },
-  { title: 'Connections', questions: cls?.connections },
-  {
-    title: 'Questions',
-    questions: heritage && 'questions' in heritage ? heritage.questions : undefined
-  }
-].filter(ask => ask.questions)
+/** What a player answers about a character of a class: two lists, on the light half. */
+const asked = cls
+  ? [
+      { title: 'Background questions', questions: cls.backgroundQuestions },
+      { title: 'Connections', questions: cls.connections }
+    ]
+  : []
+/** A transformation's own, beside it. */
+const questions = heritage && 'questions' in heritage ? heritage.questions : undefined
 /* More entries like this one, a short walk from it. */
 type Like = { slug: string; name: string }
 type Links = { title: string; items: Like[]; whole?: { href: string; name: string } }
-const byName = (items: Like[]) => [...items].sort((a, b) => a.name.localeCompare(b.name))
-const around = (items: Like[], size = 6): Like[] => {
+const byName = <T extends Like>(items: T[]) =>
+  [...items].sort((a, b) => a.name.localeCompare(b.name))
+const around = <T extends Like>(items: T[], size = 6): T[] => {
   const i = items.findIndex(e => e.slug === slug)
   const start = Math.max(0, Math.min(i - Math.floor(size / 2), items.length - size - 1))
   return items
@@ -117,38 +122,37 @@ const related: Links | undefined = sub
             )
           )
         }
-      : weapon
+      : beast
         ? {
-            title: `More tier ${weapon.tier} ${weapon.slot} weapons`,
-            items: around(
-              byName(all('weapons').filter(w => w.tier === weapon.tier && w.slot === weapon.slot))
-            )
+            title: `More tier ${beast.tier} beastforms`,
+            items: around(byName(all('beastforms').filter(b => b.tier === beast.tier)))
           }
-        : armor
+        : heritage || domain
           ? {
-              title: `More tier ${armor.tier} armor`,
-              items: around(byName(all('armor').filter(a => a.tier === armor.tier)))
+              title: `More ${lower}`,
+              items: around(
+                byName(all(collection).filter(e => !variants.some(v => v.slug === e.slug)))
+              )
             }
-          : beast
-            ? {
-                title: `More tier ${beast.tier} beastforms`,
-                items: around(byName(all('beastforms').filter(b => b.tier === beast.tier)))
-              }
-            : loot || heritage || domain
-              ? {
-                  title: `More ${lower}`,
-                  items: around(
-                    loot
-                      ? all(collection)
-                      : byName(all(collection).filter(e => !variants.some(v => v.slug === e.slug)))
-                  )
-                }
-              : undefined
+          : undefined
 if (related && !related.whole) related.whole = { href: ref(collection), name: `All ${lower}` }
 const near: Links[] = [
   { title: `Kinds of ${entity.name}`, items: variants },
   ...(related ? [related] : [])
 ].filter(links => links.items.length > 0)
+/* Gear and cards are chosen by comparing: their neighbors stand on the light half, whole. */
+const likeWeapon = weapon
+  ? around(byName(all('weapons').filter(w => w.tier === weapon.tier && w.slot === weapon.slot)), 8)
+  : []
+const likeArmor = armor ? around(byName(all('armor').filter(a => a.tier === armor.tier)), 8) : []
+const likeLoot = loot ? around(all(collection) as (typeof loot)[], 8) : []
+const likeCards = card
+  ? byName(
+      all('domain-cards').filter(
+        c => c.domain === card.domain && c.level === card.level && c.slug !== slug
+      )
+    )
+  : []
 const tier = stat?.tier ?? weapon?.tier ?? armor?.tier ?? beast?.tier
 const thresholds = thresholdsOf(collection, entity)
 ---
@@ -174,10 +178,11 @@ const thresholds = thresholdsOf(collection, entity)
       </Fragment>
     </Side>
     {cls && <p class="chips">{cls.domains.map((d) => <DomainChip domain={d} />)}</p>}
-    <Figures figures={figuresOf(collection, entity)} />
-    {thresholds && <Thresholds major={thresholds.major} severe={thresholds.severe} />}
+    {!(weapon || armor) && <Figures figures={figuresOf(collection, entity)} />}
+    {thresholds && !armor && <Thresholds major={thresholds.major} severe={thresholds.severe} />}
     {cls && (
-      <section class="hope-of">
+      <section class="hope-of" id={anchor(cls.hopeFeature.name)}>
+        <p class="hope-kind">Hope feature</p>
         <h2>{cls.hopeFeature.name}</h2>
         <Md text={cls.hopeFeature.text} />
       </section>
@@ -190,12 +195,12 @@ const thresholds = thresholdsOf(collection, entity)
     {cls && <a class="btn" href={`/build/?class=${cls.slug}`}>Build {/^[AEIOU]/.test(cls.name) ? 'an' : 'a'} {cls.name}</a>}
   </Fragment>
   <Fragment slot="more">
-    {asked.map(({ title, questions }) => (
+    {questions && (
       <section class="asks">
-        <h2>{title}</h2>
-        <ul>{questions?.map((q) => <li>{q}</li>)}</ul>
+        <h2>Questions</h2>
+        <ul>{questions.map((q) => <li>{q}</li>)}</ul>
       </section>
-    ))}
+    )}
     <ErrataNote collection={collection} slug={slug} />
     {near.map(({ title, items, whole }) => (
       <Near title={title} links={items.map((e) => ({ href: ref(collection, e.slug), name: e.name }))} whole={whole} />
@@ -222,6 +227,14 @@ const thresholds = thresholdsOf(collection, entity)
           </article>
         ))}
       </div>
+      <div class="asked">
+        {asked.map(({ title, questions }) => (
+          <section>
+            <h2>{title}</h2>
+            <ul>{questions.map((q) => <li>{q}</li>)}</ul>
+          </section>
+        ))}
+      </div>
       {cls.sections?.map((s) => (
         <section class="extra">
           <h2>{s.title}</h2>
@@ -243,7 +256,17 @@ const thresholds = thresholdsOf(collection, entity)
     </>
   )}
 
-  {card && <div class="card-alone"><DomainCard card={card} link={false} /></div>}
+  {card && (
+    <>
+      <DomainCard card={card} plain />
+      {likeCards.length > 0 && (
+        <section class="more-like wide">
+          <h2>More level {card.level} {cap(card.domain)} cards</h2>
+          <div class="card-pair">{likeCards.map((c) => <DomainCard card={c} />)}</div>
+        </section>
+      )}
+    </>
+  )}
 
   {domain && (
     <>
@@ -272,12 +295,32 @@ const thresholds = thresholdsOf(collection, entity)
   )}
 
   {(weapon || armor) && (
-    weapon?.feature || armor?.feature
-      ? <Features features={[weapon?.feature ?? armor?.feature].filter((f) => !!f)} blocks as="h2" />
-      : <p class="says">No feature.</p>
+    <>
+      <Figures figures={figuresOf(collection, entity)} />
+      {armor && thresholds && <Thresholds major={thresholds.major} severe={thresholds.severe} />}
+      <Features features={[weapon?.feature ?? armor?.feature].filter((f) => !!f)} blocks as="h2" />
+      <section class="more-like wide">
+        <h2>More tier {tier} {weapon ? `${weapon.slot} weapons` : 'armor'}</h2>
+        <div class="table-wrap">
+          {weapon ? <WeaponTable weapons={likeWeapon} brief /> : <ArmorTable armor={likeArmor} />}
+        </div>
+        <p><a href={ref(collection)}>All {lower}</a></p>
+      </section>
+    </>
   )}
 
-  {loot && <article class="blk"><Md text={loot.text} /></article>}
+  {loot && (
+    <>
+      <article class="blk effect"><Md text={loot.text} /></article>
+      <section class="more-like wide">
+        <h2>More {lower}</h2>
+        <div class="table-wrap">
+          <LootTable collection={collection as 'items' | 'consumables'} loot={likeLoot} />
+        </div>
+        <p><a href={ref(collection)}>All {lower}</a></p>
+      </section>
+    </>
+  )}
 
   {stat && (
     <>

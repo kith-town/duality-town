@@ -18,7 +18,7 @@ test('search finds a rule by the words people use, and a miss leads to the rules
   await box.fill('short rest')
   await expect(page.getByRole('option').first()).toContainText('Rules · Downtime')
   await box.fill('xyzzyq')
-  await expect(page.getByText('No rule, card or stat block has that name.')).toBeVisible()
+  await expect(page.getByText('Nothing found for “xyzzyq”. Check the spelling.')).toBeVisible()
   await page.getByRole('link', { name: 'Browse all rules' }).click()
   await expect(page).toHaveURL(/\/rules\/$/)
 })
@@ -59,15 +59,19 @@ test('a list finds what an entry does, and says how many', async ({ page }) => {
   }
 })
 
-test('a filter is kept by a reload and by the way back from an entry', async ({ page }) => {
+test('a filter is kept by a reload and by the way back from an entry', async ({
+  page,
+  isMobile
+}) => {
   await page.goto('/adversaries/')
+  if (isMobile) await page.getByRole('button', { name: 'Filters', exact: true }).click()
   await page.getByRole('button', { name: '2', exact: true }).click()
   await filter(page).fill('undead')
   const says = await count(page).textContent()
   await expect(page).toHaveURL(/\/adversaries\/\?q=undead&tier=2$/)
   await page.reload()
   await expect(filter(page)).toHaveValue('undead')
-  await expect(page.getByRole('button', { name: '2', exact: true })).toHaveAttribute(
+  await expect(page.locator('[data-facet-key="tier"] [data-facet-value="2"]')).toHaveAttribute(
     'aria-pressed',
     'true'
   )
@@ -82,37 +86,77 @@ test('a filter is kept by a reload and by the way back from an entry', async ({ 
 test('weapons open on a phone as cards, one tier at a time', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'a wide screen fits the table')
   await page.goto('/weapons/')
-  await expect(page.locator('.ref-grid').first()).toBeVisible()
-  const one = page.getByRole('button', { name: '1', exact: true })
-  await expect(one).toHaveAttribute('aria-pressed', 'true')
-  await expect(count(page)).toHaveText(/^\d+ of \d+$/)
-  // Typing looks in every tier.
+  await expect(page.locator('#primary-1 .ref-grid')).toBeVisible()
+  await expect(page.locator('#primary-2 .ref-grid')).toBeHidden()
+  await expect(count(page)).toHaveText('315 in the SRD')
+  const second = page.getByRole('button', { name: 'Primary, tier 2 70 weapons' })
+  await second.click()
+  await expect(page.locator('#primary-2 .ref-grid')).toBeVisible()
+  // Closed from deep inside it, by the heading that stays in view, the page stays with it.
+  await page.evaluate(() => window.scrollBy({ top: 4000, behavior: 'instant' }))
+  await second.click()
+  await expect(page.locator('#primary-2 .ref-grid')).toBeHidden()
+  await expect(second).toBeInViewport()
+  // Typing looks in every tier, and opens the one it finds something in.
   await filter(page).fill('legendary longbow')
   await expect(count(page)).toHaveText(/^1 of/)
+  await expect(page.locator('#primary-4 .ref-grid')).toBeVisible()
   await filter(page).fill('')
-  await expect(one).toHaveAttribute('aria-pressed', 'true')
-  // Another chip keeps the tier with it, on a reload too.
-  const agility = page.getByRole('button', { name: 'Agility', exact: true })
-  await agility.click()
-  const says = (await count(page).textContent()) ?? ''
-  await page.reload()
-  await expect(count(page)).toHaveText(says)
-  await agility.click()
-  // Every tier, once asked for, is kept.
-  await one.click()
-  await expect(count(page)).toHaveText(/in the SRD$/)
-  await page.reload()
-  await expect(count(page)).toHaveText(/in the SRD$/)
-  // A link to a tier's heading lands on it.
+  await expect(page.locator('#primary-4 .ref-grid')).toBeHidden()
+  // A link to a tier's heading opens it and lands on it.
   await page.goto('/weapons/#secondary-3')
+  await expect(page.locator('#secondary-3 .ref-grid')).toBeVisible()
   await expect(page.locator('#secondary-3')).toBeInViewport()
   await expect(page.locator('.site-header')).not.toBeInViewport()
-  // The Table shows them all; back in Cards, a tier again.
-  await page.goto('/armor/')
-  await page.getByRole('button', { name: 'Table', exact: true }).click()
-  await expect(count(page)).toHaveText(/in the SRD$/)
+})
+
+test('a phone keeps a list’s chips behind a button that counts them', async ({
+  page,
+  isMobile
+}) => {
+  test.skip(!isMobile, 'a wide screen shows them')
+  await page.goto('/adversaries/')
+  const chip = page.getByRole('button', { name: 'Bruiser', exact: true })
+  await expect(chip).toBeHidden()
+  await page.getByRole('button', { name: 'Filters', exact: true }).click()
+  await chip.click()
+  await expect(page.getByRole('button', { name: 'Filters (1)' })).toBeVisible()
+  await page.getByRole('button', { name: 'Clear all' }).click()
+  await expect(page.getByRole('button', { name: 'Filters', exact: true })).toBeFocused()
+  await expect(page.locator('[data-count-too]')).toHaveText('264 adversaries')
+})
+
+test('words, a chip’s name and a slip each find a weapon', async ({ page }) => {
+  await page.goto('/weapons/?view=table')
+  const first = page.locator('.view-rows [data-name]:not([hidden]) td.name').first()
+  await filter(page).fill('tier 2 two handed bow')
+  await expect(first).toHaveText(/bow/i)
+  await expect(
+    page.locator('.view-rows [data-name]:not([hidden]):not([data-f*="tier:2"])')
+  ).toHaveCount(0)
+  await filter(page).fill('longsowrd')
+  await expect(first).toHaveText(/longsword/i)
+  await filter(page).fill('zzzz')
+  await expect(page.getByRole('heading', { name: 'No weapons match' })).toBeVisible()
+  await page.locator('[data-empty]').getByRole('button', { name: 'Clear all' }).click()
+  await expect(filter(page)).toHaveValue('')
+  await expect(count(page)).toHaveText('315 in the SRD')
+})
+
+test('a change of filter starts at the top, and a change of view keeps the place', async ({
+  page,
+  isMobile
+}) => {
+  test.skip(isMobile, 'the filter goes by with the page')
+  await page.goto('/domain-cards/')
+  const row = page.locator('.view-rows [data-slug="battle-cry"]')
+  await row.evaluate(el => {
+    window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 88, behavior: 'instant' })
+  })
   await page.getByRole('button', { name: 'Cards', exact: true }).click()
-  await expect(one).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.view-cards [data-slug="battle-cry"]')).toBeInViewport()
+  await page.getByRole('button', { name: 'Codex', exact: true }).click()
+  await expect(page.locator('#codex .group-head')).toBeInViewport()
 })
 
 test('the header comes back on the way up a long rule', async ({ page, isMobile }) => {

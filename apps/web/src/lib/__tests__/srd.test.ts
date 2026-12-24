@@ -9,17 +9,17 @@ describe('reference pages follow the API', () => {
       expect(all(c)).toEqual(collectionFile(c).items)
   })
 
-  test('every page is versioned like the API, plus the unversioned latest alias', () => {
+  test('every page is at a short address, and at its edition’s', () => {
     expect(LATEST).toBe('2.0')
     expect(EDITION_SEGMENTS).toEqual([undefined, '2.0'])
-    expect(ref('classes', 'bard')).toBe('/2.0/classes/bard/')
-    expect(ref('rules')).toBe('/2.0/rules/')
+    expect(ref('classes', 'bard')).toBe('/classes/bard/')
+    expect(ref('rules')).toBe('/rules/')
   })
 
-  test('aliases name the versioned page as canonical', () => {
-    expect(canonicalOf('/classes/bard/')).toBe('/2.0/classes/bard/')
-    expect(canonicalOf('/2.0/classes/bard/')).toBe('/2.0/classes/bard/')
-    expect(canonicalOf('/rules/death/')).toBe('/2.0/rules/death/')
+  test('the latest edition’s address names the short one as canonical', () => {
+    expect(canonicalOf('/classes/bard/')).toBe('/classes/bard/')
+    expect(canonicalOf('/2.0/classes/bard/')).toBe('/classes/bard/')
+    expect(canonicalOf('/rules/death/')).toBe('/rules/death/')
     expect(canonicalOf('/build/')).toBeUndefined()
     expect(canonicalOf('/')).toBeUndefined()
   })

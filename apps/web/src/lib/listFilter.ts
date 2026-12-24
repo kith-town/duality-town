@@ -48,18 +48,98 @@ export function writeFilter(search: string, keys: Iterable<string>, state: Filte
   return out && `?${out}`
 }
 
-/** Text as the filter compares it: one case, straight apostrophes, single spaces. */
+/** Text as the filter compares it: one case, straight apostrophes, no hyphens, single spaces. */
 export const plain = (text: string) =>
   text
     .toLowerCase()
     .replace(/[\u2018\u2019]/g, "'")
-    .replace(/\s+/g, ' ')
+    .replace(/[-\u2010\u2011\s]+/g, ' ')
     .trim()
 
-/** Whether a row's text holds what was typed, its words together ("long bow" is Longbow too). */
-export function holds(text: string, name: string, query: string): boolean {
-  const q = plain(query)
-  return !q || text.includes(q) || plain(name).replaceAll(' ', '').includes(q.replaceAll(' ', ''))
+/** Words that say which chip is meant, and the chip: none for the list's own name. */
+export type Phrases = ReadonlyMap<string, readonly string[]>
+
+/** "Weapons" to "Weapon", "Ancestries" to "Ancestry", "Classes" to "Class". */
+export const singular = (name: string) =>
+  name
+    .replace(/ies$/, 'y')
+    .replace(/sses$/, 'ss')
+    .replace(/(?<!s)s$/, '')
+
+/**
+ * What the chips are called, as someone would type it: "magic", "magic damage", "tier 2". And a
+ * feature that entries share (`feature:quick`), which has no chip: "quick feature".
+ */
+export function phrasesOf(
+  facets: readonly Facet[],
+  own: readonly string[] = [],
+  features: Iterable<string> = []
+): Phrases {
+  const out = new Map<string, string[]>()
+  for (const slug of features) out.set(`${slug.replaceAll('-', ' ')} feature`, [`feature:${slug}`])
+  for (const name of own) out.set(plain(name), [])
+  for (const { key, label, values } of facets) {
+    const field = plain(label)
+    for (const { value, label: name } of values) {
+      const said = plain(name)
+      // A number alone is not a tier: "10" is as likely a die.
+      const ways = [`${field} ${said}`, ...(/^\d+$/.test(said) ? [] : [said, `${said} ${field}`])]
+      for (const way of ways) out.set(way, [...(out.get(way) ?? []), `${key}:${value}`])
+    }
+  }
+  return out
+}
+
+/** What was typed, read once: the words as they are, and the chips and words they come apart into. */
+export type Query = { whole: string; active: Active; words: string[] }
+
+/** Words that join others and ask for nothing. */
+const JOINS = new Set(['a', 'an', 'and', 'for', 'of', 'or', 'the', 'with'])
+
+export function readQuery(typed: string, phrases: Phrases): Query {
+  const whole = plain(typed)
+  const active: Active = new Map()
+  const words: string[] = []
+  const all = whole.split(/[\s,]+/).filter(Boolean)
+  const longest = Math.max(1, ...[...phrases.keys()].map(p => p.split(' ').length))
+  for (let i = 0; i < all.length; ) {
+    let took = 0
+    for (let n = Math.min(longest, all.length - i); n > 0 && !took; n--) {
+      const tokens = phrases.get(all.slice(i, i + n).join(' '))
+      if (!tokens) continue
+      took = n
+      for (const token of tokens) {
+        const at = token.indexOf(':')
+        const key = token.slice(0, at)
+        active.set(key, (active.get(key) ?? new Set()).add(token.slice(at + 1)))
+      }
+    }
+    const word = all[i] ?? ''
+    if (!took && !JOINS.has(word)) words.push(word)
+    i += took || 1
+  }
+  return { whole, active, words }
+}
+
+/** Whether a row's text has a word that starts so; a number is a whole word ("1" is not "10"). */
+const hasWord = (text: string, word: string) =>
+  /^\d+$/.test(word)
+    ? new RegExp(`(?<![\\w+])${word}(?!\\w)`).test(text)
+    : ` ${text.replace(/[^\p{L}\p{N}'+]+/gu, ' ')}`.includes(` ${word}`)
+
+/**
+ * Whether a row is what was typed: its text holds the words together ("long bow" is Longbow too), or
+ * it is of every chip they name and has each word left over.
+ */
+export function holds(text: string, name: string, tokens: Tokens, query: Query): boolean {
+  const { whole, active, words } = query
+  if (!whole || text.includes(whole)) return true
+  if (plain(name).replaceAll(' ', '').includes(whole.replaceAll(' ', ''))) return true
+  return (
+    (active.size > 0 || words.length > 0) &&
+    matches(tokens, active) &&
+    words.every(word => hasWord(text, word))
+  )
 }
 
 /** Where the last filter of a list is kept for the visit, so its breadcrumb goes back to it. */

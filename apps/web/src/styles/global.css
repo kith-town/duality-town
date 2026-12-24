@@ -531,7 +531,7 @@ st-prose.md {
 .md > :last-child {
   margin-bottom: 0;
 }
-.md h3 {
+.md :is(h2, h3) {
   margin: 1.6rem 0 0.5rem;
   font-size: var(--fs-block);
 }
@@ -556,7 +556,7 @@ st-prose.md {
   line-height: 1.3;
   vertical-align: bottom;
 }
-:is(.md, .table-wrap) tbody tr:nth-child(odd of :not([hidden])) > * {
+:is(.md, .table-wrap) tbody:where(:not(.entry)) tr:nth-child(odd of :where(:not([hidden]))) > * {
   background: var(--row);
 }
 :is(.md, .table-wrap) tbody tr > :first-child {
@@ -588,16 +588,6 @@ st-prose.md {
 /* A row that scrolls sideways on a phone fades at its right edge while there is more. The
    fade runs on the row's own scroll, so a row that fits has none, nor has one at its end. */
 @supports (animation-timeline: scroll(self inline)) {
-  /* A mask clips a focus ring, so chips get one only at the widths where they scroll. */
-  @media (max-width: 40rem) {
-    .facet-chips {
-      mask-image: linear-gradient(to left, transparent, #000 var(--more, 0px));
-      /* Longhands: the build folds a timeline into the shorthand, which no browser reads. */
-      animation-name: more-ahead;
-      animation-timing-function: linear;
-      animation-timeline: scroll(self inline);
-    }
-  }
   @media (max-width: 73rem) {
     .table-wrap {
       mask-image: linear-gradient(to left, transparent, #000 var(--more, 0px));
@@ -861,7 +851,6 @@ st-prose.md {
 }
 .search-field st-search::part(result) {
   gap: 1rem;
-  min-height: 0;
   padding: 0.5rem 0.6rem;
   border-radius: 8px;
   color: var(--ink);
@@ -881,7 +870,6 @@ st-prose.md {
   }
 }
 .search-field st-search::part(kicker) {
-  flex: none;
   font-size: var(--fs-small);
   color: var(--ink-muted);
 }
@@ -1027,7 +1015,7 @@ st-backup-tools.backup-tools {
     border-bottom: 1.5px solid #000;
     color: #000;
   }
-  :is(.md, .table-wrap) tbody tr:nth-child(odd of :not([hidden])) > * {
+  :is(.md, .table-wrap) tbody:where(:not(.entry)) tr:nth-child(odd of :where(:not([hidden]))) > * {
     background: none;
   }
   :is(.md, .table-wrap) tbody tr > * {
