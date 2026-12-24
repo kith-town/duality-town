@@ -24,6 +24,7 @@ describe('descriptions', () => {
     const seen = new Set<string>()
     expect(said.filter(d => seen.size === seen.add(d).size)).toEqual([])
     expect(said.filter(d => d.length > 155)).toEqual([])
+    expect(said.filter(d => d.length < 40)).toEqual([])
   })
 
   test('gear opens with its numbers', () => {
@@ -32,6 +33,12 @@ describe('descriptions', () => {
     const said = entryDescription('weapons', weapon)
     expect(said).toStartWith(`${weapon.name}: Tier ${weapon.tier} ${weapon.slot} weapon`)
     expect(said).toContain(`Range ${weapon.range}`)
+  })
+
+  test('a rules page is described in sentences, never by a piece of a list', () => {
+    const said = all('rules').map(ruleDescription)
+    expect(said.filter(d => / - |: *$|: -/.test(d))).toEqual([])
+    expect(said.filter(d => !/[.!?…][”"’)]*$/.test(d))).toEqual([])
   })
 
   test('a list says how many it holds', () => {

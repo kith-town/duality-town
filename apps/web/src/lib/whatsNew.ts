@@ -3,9 +3,15 @@ import type { ChangelogEntry } from 'kithtown/astro/changelog'
 /**
  * /whats-new/ is read from pull request titles, and players read it. Titles written before
  * that was the rule are put in their words here, by pull request; `null` leaves out what no
- * player can notice. New ones need no line here: write the title for the player.
+ * player can notice, and what a later change took back. New ones need no line here: write the
+ * title for the player.
  */
 const SAYS: Record<number, string | null> = {
+  296: 'Campaigns link to each character’s own sheet',
+  294: 'Dice take a moment to roll before the result shows',
+  279: null,
+  281: null,
+  250: null,
   228: 'Your last ten overwritten versions of a character or campaign are kept safe',
   226: null,
   224: 'Set a bonus on your sheet by hand',
@@ -23,11 +29,11 @@ const SAYS: Record<number, string | null> = {
   211: null,
   210: 'Death moves, a card’s own dice, potions and vault swaps on the sheet',
   209: 'Named tabs and clearer invites',
-  208: 'The bot can join your server, and the Activity opens a channel’s campaign',
+  208: 'The bot can join your server',
   207: 'Show your rolls to the party, and see the GM’s suggestions on your sheet',
   206: 'Changes made on two devices, or by two people at once, are all kept',
   205: 'The printed sheet shows every card in full, with no blank pages',
-  204: 'Run a fight with every mark kept, dice for the GM, and what each adversary deals now',
+  204: null,
   203: 'Weapons stay in view beside the side panel on phones and tablets',
   202: 'Correct weapon damage, paid rolls and what a rest clears',
   201: 'Deleting your account removes this browser’s copy and your Kith.town characters',
@@ -38,18 +44,62 @@ const SAYS: Record<number, string | null> = {
   190: null,
   188: null,
   187: null,
-  181: 'A player’s campaign page is a full page, with the footer under it'
+  181: 'A player’s campaign page is a full page, with the footer under it',
+  172: null,
+  171: null,
+  169: null,
+  165: null,
+  160: null,
+  158: null,
+  157: null,
+  154: null,
+  153: null,
+  152: null,
+  151: null,
+  150: null,
+  149: null,
+  148: null,
+  122: null,
+  118: null,
+  112: null,
+  111: null,
+  110: null,
+  106: null,
+  103: null,
+  102: null,
+  93: null,
+  85: null,
+  83: null,
+  75: null,
+  63: 'A full card for every SRD entry',
+  52: null,
+  50: null,
+  37: null,
+  26: 'Filters for the reference lists',
+  18: null
 }
 
-/** The changelog in the reader's words, with the days that say nothing to them left out. */
-export function forPlayers(days: readonly ChangelogEntry[]): ChangelogEntry[] {
-  return days.flatMap(day => {
-    const items = day.items.flatMap(item => {
-      const link = / \(\[#(\d+)\]\([^)]+\)\)$/.exec(item)
-      const says = link ? SAYS[Number(link[1])] : undefined
-      if (says === null) return []
-      return says && link ? `${says}${link[0]}` : item.charAt(0).toUpperCase() + item.slice(1)
-    })
-    return items.length ? [{ ...day, items }] : []
+/** One day of the page: what is new, then what was put right. */
+export type Day = { date: string; added: string[]; fixed: string[] }
+
+/** One kind's titles in the reader's words, without their numbers; what says nothing to them left out. */
+const inWords = (items: readonly string[]): string[] =>
+  items.flatMap(item => {
+    const link = / \(\[#(\d+)\]\([^)]+\)\)$/.exec(item)
+    const title = link ? item.slice(0, link.index) : item
+    const says = link ? SAYS[Number(link[1])] : undefined
+    return says === null ? [] : [says ?? title.charAt(0).toUpperCase() + title.slice(1)]
   })
+
+/** The changelog by the day, newest first, from its new things and its fixes read apart. */
+export function newAndFixed(
+  added: readonly ChangelogEntry[],
+  fixed: readonly ChangelogEntry[]
+): Day[] {
+  const on = (list: readonly ChangelogEntry[], date: string) =>
+    inWords(list.find(day => day.date === date)?.items ?? [])
+  return [...new Set([...added, ...fixed].map(day => day.date))]
+    .sort((a, b) => b.localeCompare(a))
+    .map(date => ({ date, added: on(added, date), fixed: on(fixed, date) }))
+    .filter(day => day.added.length + day.fixed.length > 0)
 }

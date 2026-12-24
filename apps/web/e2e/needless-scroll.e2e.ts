@@ -76,7 +76,7 @@ test('the Builder scrolls only when its content demands it', async ({ page }) =>
   await buildBard(page)
   const base = new URL(page.url()).pathname.replace(/build\/[^/]+\/$/, '')
   await visit(page, '/build/')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Character builder')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Builder')
   await holds(page, 'the roster with a character')
   await visit(page, '/build/quick/')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Quick start')

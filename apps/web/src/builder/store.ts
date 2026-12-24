@@ -5,6 +5,7 @@
  * the same list.
  */
 import { useSyncExternalStore } from 'react'
+import { pruneLast } from '../lib/lastOpened'
 import { routeParts, subscribeRoute } from '../lib/router'
 import type { LocalChange } from '../lib/sync'
 import { putBack } from '../lib/undo'
@@ -46,6 +47,7 @@ function write(list: Character[]) {
   } catch {
     // Storage is full or blocked: the session keeps working from memory.
   }
+  pruneLast('character', last => list.some(c => c.id === last.id))
   for (const l of listeners) l()
 }
 

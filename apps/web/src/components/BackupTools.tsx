@@ -1,5 +1,5 @@
 /**
- * Import and Export all, beside a list's title (the Builder's characters, the
+ * Import a file and Export all, beside a list's title (the Builder's characters, the
  * campaigns list): the kit's `st-backup-tools`, holding this site's own
  * buttons. The list's own module turns the file into entries
  * (`builder/backup.ts`, `campaigns/backup.ts`); the kit reads the file and
@@ -44,7 +44,7 @@ export default function BackupTools({
           className={button ? 'btn ghost' : 'lnk'}
           title={`Add ${noun} from a JSON file`}
         >
-          {button ? 'Import a file' : 'Import'}
+          Import a file
         </button>
       </Button>
       <Button native size="sm" slot="export">

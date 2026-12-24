@@ -8,6 +8,7 @@ import { useEffect } from 'react'
 import { Waiting } from '../builder/Halves'
 import { SaveNotice } from '../components/SaveNotice'
 import { useFocusOnMove } from '../lib/focus'
+import { keepLast, lastOpened } from '../lib/lastOpened'
 import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
 import { useSettling, useWaited } from '../lib/settling'
@@ -21,7 +22,7 @@ import HomebrewView from './HomebrewView'
 import { JoinView } from './JoinView'
 import { List } from './List'
 import { GmSync } from './LiveTable'
-import { Told } from './parts'
+import { counted, Told } from './parts'
 import RulesView from './RulesView'
 import { GmSeatSheet, TableSeatSheet } from './SeatSheet'
 import { href, playerHref, type Route, useCampaigns, useRoute } from './store'
@@ -81,6 +82,19 @@ function Views() {
         : [])
   )
   useFocusOnMove()
+  // What the home page leads back to: the one that is open, or on the list, with none kept yet, the
+  // latest. One they play in is kept by its own page (`TableView.tsx`).
+  const open = c ?? (route.view === 'list' && !lastOpened('campaign') ? campaigns[0] : undefined)
+  useEffect(() => {
+    if (!open) return
+    const players = open.party.length
+    keepLast('campaign', {
+      id: open.id,
+      name: open.name.trim() || 'Untitled campaign',
+      line: players ? `Campaign, ${counted(players, 'player')}` : 'Campaign',
+      href: href.campaign(open.id)
+    })
+  }, [open])
   if (route.view === 'list')
     return (
       <List

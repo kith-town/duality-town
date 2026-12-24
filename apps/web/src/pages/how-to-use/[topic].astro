@@ -19,7 +19,7 @@ const article = `${html.slice(0, list)}</div>`
 ---
 <Base title={topic.title} description={topic.summary}>
   <Fragment slot="side">
-    <Side back={{ href: HOW_TO.href, label: 'How to use Duality.town' }} title={topic.title} />
+    <Side back={{ href: HOW_TO.href, label: 'How to use' }} title={topic.title} />
     <details class="toc-box st-how-to-all" open>
       <summary>All topics</summary>
       <Fragment set:html={topics} />

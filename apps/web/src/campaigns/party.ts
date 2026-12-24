@@ -2,6 +2,7 @@
  * The party as the campaign sees it. A member linked to a Builder character in
  * this browser takes its name, level and defences from that sheet, live.
  */
+import { callName, UNNAMED } from '../builder/callName'
 import { type Character, derive } from '../builder/character'
 import { conditionsOf } from '../builder/classPools'
 import type { Campaign, PartyMember } from './campaign'
@@ -36,11 +37,11 @@ export function resolve(
     : m.characterId
       ? characters.find(x => x.id === m.characterId)
       : undefined
-  if (!c) return { member: m, name: m.name || 'Unnamed', level: m.level }
+  if (!c) return { member: m, name: m.name || UNNAMED, level: m.level }
   const d = derive(c)
   return {
     member: m,
-    name: c.name || m.name || 'Unnamed',
+    name: c.name || m.name || callName(c),
     level: d.level,
     character: c,
     evasion: d.evasion?.value,

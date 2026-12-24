@@ -13,7 +13,7 @@ export function StartDialog({ starting }: { starting: Starting }) {
       open={starting.open}
       site="Duality.town"
       keeps="Your account, your characters, and the Fear, countdowns and encounters you run."
-      returns="characters go back to their owners’ Builders"
+      returns="characters go back to their owners"
       signedOut={starting.signedOut}
       linked={starting.start.linked}
       away={starting.start.away}

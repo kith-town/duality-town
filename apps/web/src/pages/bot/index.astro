@@ -31,8 +31,15 @@ const install = (type: 0 | 1) =>
     type === 0 ? `bot+applications.commands&permissions=${POSTING}` : 'applications.commands'
   }`
 
-const usage = (c: DiscordCommand) =>
-  [`/${COMMAND} ${c.name}`, ...c.options.map(o => (o.required ? o.name : `[${o.name}]`))].join(' ')
+/** What a command takes, in words: "Asks for: trait. Optional: character, difficulty." */
+const takes = ({ options }: DiscordCommand) =>
+  [
+    ['Asks for', options.filter(o => o.required)] as const,
+    ['Optional', options.filter(o => !o.required)] as const
+  ]
+    .filter(([, some]) => some.length > 0)
+    .map(([lead, some]) => `${lead}: ${some.map(o => o.name).join(', ')}.`)
+    .join(' ')
 
 /** Worked examples for the commands anyone can use, by subcommand. */
 const EXAMPLES: Record<string, [string, string][]> = {
@@ -164,9 +171,10 @@ const groups = GROUPS.map((g, i) => ({
         <dl>
           {g.commands.map((c) => (
             <div>
-              <dt><code>{usage(c)}</code></dt>
+              <dt><code>/{COMMAND} {c.name}</code></dt>
               <dd>
                 {c.description}.
+                {c.options.length > 0 && <small>{takes(c)}</small>}
                 {EXAMPLES[c.name] && (
                   <ul>
                     {EXAMPLES[c.name].map(([cmd, what]) => (
@@ -244,6 +252,11 @@ const groups = GROUPS.map((g, i) => ({
   }
   dd {
     margin: 0.1rem 0 0;
+  }
+  dd small {
+    display: block;
+    color: var(--ink-muted);
+    font-size: var(--fs-small);
   }
   dd ul {
     margin: 0.25rem 0 0;

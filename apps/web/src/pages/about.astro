@@ -28,7 +28,7 @@ const about = await loadAbout()
     <Side title="About Duality.town" kind="Daggerheart™ Compatible" />
     <section class="support">
       <h2>Support the project</h2>
-      <a class="btn" href={KOFI} target="_blank" rel="noopener">Support me on Ko-fi</a>
+      <a class="btn" href={KOFI} target="_blank" rel="noopener">Tip jar</a>
     </section>
     <section class="small-print">
       <h2>License and attribution</h2>
@@ -50,13 +50,12 @@ const about = await loadAbout()
       <h2>What is this?</h2>
       <p>
         Duality.town is an unofficial, community-built, Daggerheart™ Compatible System Reference
-        Document site. It provides a searchable, browsable reference for the Public Game Content in the
+        Document site. I made it to search and browse the Public Game Content in the
         Daggerheart System Reference Document 2.0, the open rules of the fantasy tabletop RPG published by{' '}
         <a href="https://darringtonpress.com" target="_blank" rel="noopener"><b>Darrington Press</b></a>.
       </p>
       <p>
-        Its app is the character builder and game manager: make characters in{' '}
-        the <a href="/build/"><b>Builder</b></a>, then run them at the table in your{' '}
+        Make characters in the <a href="/build/"><b>Builder</b></a>, then run them at the table in your{' '}
         <a href="/campaigns/"><b>Campaigns</b></a>, with encounters and sheets you can share. Reading needs
         no account. Sign in, and everything you make saves to your account. The{' '}
         <a href="/bot/"><b>Discord bot</b></a> brings the dice and the SRD into your server.
@@ -72,7 +71,7 @@ const about = await loadAbout()
     </section>
 
     <section>
-      <h2>{about.heading}</h2>
+      <h2>Who made it</h2>
       {about.paragraphs.map(runs => (
         <p>
           {runs.map(run =>

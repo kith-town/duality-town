@@ -17,6 +17,7 @@
 <script>
   import 'kithtown/ui/account-menu'
   import type { StAccountMenu } from 'kithtown/ui/account-menu'
+  import { isPlayed, pruneLast } from '../lib/lastOpened'
   import { sessionState, signInHref, signUpHref, subscribeSession } from '../lib/auth/session'
 
   const menu = document.querySelector<StAccountMenu>('[data-account]')
@@ -49,6 +50,7 @@
       } catch {}
     }
     const forgetWidth = () => {
+      pruneLast('campaign', (last) => !isPlayed(last))
       try {
         // Lists kept here say otherwise once a session has lapsed: this answer wins.
         localStorage.setItem('duality.accountHere', '0')

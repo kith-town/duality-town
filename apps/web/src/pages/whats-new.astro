@@ -5,25 +5,27 @@
  * (SRD editions and errata) are on /changelog/.
  */
 import { longDay } from 'kithtown'
-import { changelogItemHtml, readChangelog } from 'kithtown/astro/changelog'
+import { type ChangelogOptions, changelogItemHtml, readChangelog } from 'kithtown/astro/changelog'
 import Contents from '../components/Contents.astro'
 import Side from '../components/Side.astro'
 import Base from '../layouts/Base.astro'
-import { forPlayers } from '../lib/whatsNew'
+import { newAndFixed } from '../lib/whatsNew'
 
-const days = forPlayers(
+const REPO = 'https://github.com/kith-town/duality-town'
+const read = (types: ChangelogOptions['types']) =>
   readChangelog(process.cwd(), {
     scopes: ['web', 'bot', 'discord-bot', 'reference'],
-    repo: 'https://github.com/kith-town/duality-town'
+    repo: REPO,
+    ...(types && { types })
   })
-).slice(0, 60)
+const days = newAndFixed(read(['feat']), read(['fix', 'perf'])).slice(0, 60)
 ---
 <Base title="What’s new" description="What changed on Duality.town, a day at a time: new features and fixes on the site and the Discord bot.">
   <Fragment slot="side">
     <Side title="What’s new">
       <p>
         New features and fixes on the site and the Discord bot, newest first. For changes to the rules
-        themselves, see the <a href="/changelog/">Rules changes</a>.
+        themselves, see <a href="/changelog/">Rules changes</a>.
       </p>
     </Side>
     {days.length > 1 && (
@@ -35,11 +37,22 @@ const days = forPlayers(
   {days.map((day) => (
     <section id={day.date}>
       <h2>{longDay(day.date)}</h2>
-      <ul>
-        {day.items.map((item) => <li set:html={changelogItemHtml(item)} />)}
-      </ul>
+      {[
+        ['New', day.added] as const,
+        ['Fixed', day.fixed] as const
+      ].map(([kind, items]) => items.length > 0 && (
+        <>
+          <h3>{kind}</h3>
+          <ul>
+            {items.map((item) => <li set:html={changelogItemHtml(item)} />)}
+          </ul>
+        </>
+      ))}
     </section>
   ))}
+  {days.length > 0 && (
+    <p class="says every"><a href={`${REPO}/commits/main/`} target="_blank" rel="noopener">Every change on GitHub</a></p>
+  )}
 </Base>
 
 <script>
@@ -53,6 +66,13 @@ const days = forPlayers(
   }
   h2 {
     margin: 0 0 0.4rem;
+  }
+  h3 {
+    margin: 0.7rem 0 0.2rem;
+    font-size: var(--fs-text);
+  }
+  .every {
+    margin-top: 1.6rem;
   }
   ul {
     margin: 0;

@@ -14,7 +14,7 @@ import { Artwork } from './Artwork'
 import { allCounted } from './abilities'
 import { BeastTag } from './Beast'
 import { ClassResource } from './ClassResource'
-import { callName } from './callName'
+import { callName, classLine, heritageLine } from './callName'
 import { CONDITIONS } from './character'
 import { barredFrom, conditionsOf } from './classPools'
 import type { Desk } from './desk'
@@ -127,15 +127,11 @@ function Who({
       <div className="who-is">
         <h1>{callName(c)}</h1>
         <p className="who-class">
-          {[d.subclass?.name, d.cls?.name].filter(Boolean).join(' ') || 'No class yet'}
+          {classLine(d) || 'No class yet'}
           {d.multi && `, multiclass ${d.multi.cls.name}`}
           <span className="print-only">{`, level ${d.level}, tier ${d.tier}`}</span>
         </p>
-        <p>
-          {[d.ancestryName, d.community?.name, d.transformation?.name, c.pronouns]
-            .filter(Boolean)
-            .join(', ')}
-        </p>
+        <p>{heritageLine(d, c.pronouns)}</p>
         {table && <div className="sheet-seat">{table.line}</div>}
         {campaign && (
           <a

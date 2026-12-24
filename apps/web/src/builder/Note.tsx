@@ -21,11 +21,10 @@ let shutOther: (() => void) | null = null
 const GAP = 8
 const EDGE = 12
 
-/** Puts the note under what it explains, or above it with no room below. False once that has left the window. */
+/** Puts the note under what it explains, or above it with no room below. False while that is out of the window. */
 function place(note: HTMLElement, from: HTMLElement): boolean {
   const at = from.getClientRects()[0] ?? from.getBoundingClientRect()
   const { clientWidth, clientHeight } = document.documentElement
-  if (at.bottom < 0 || at.top > clientHeight) return false
   const { offsetWidth: width, offsetHeight: height } = note
   const under = at.bottom + GAP
   const over = at.top - GAP - height
@@ -33,7 +32,7 @@ function place(note: HTMLElement, from: HTMLElement): boolean {
   const left = at.left + Math.min(at.width, 200) / 2 - width / 2
   note.style.left = `${Math.max(EDGE, Math.min(clientWidth - width - EDGE, left))}px`
   note.style.top = `${Math.max(EDGE, Math.min(clientHeight - height - EDGE, top))}px`
-  return true
+  return at.bottom >= 0 && at.top <= clientHeight
 }
 
 /** One line of a sum, "+2 Heritage", with its number set apart. */
@@ -90,6 +89,8 @@ export function Note({
   /** How often it was pressed open: each time it is read out. */
   const [pressed, setPressed] = useState(0)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  /** What it explains has been in the window since it opened. */
+  const seen = useRef(false)
 
   const shut = useCallback(() => {
     clearTimeout(timer.current)
@@ -121,7 +122,7 @@ export function Note({
     const el = note.current
     if (!open || !el || !from.current) return
     el.showPopover()
-    place(el, from.current)
+    seen.current = place(el, from.current)
   }, [open])
   useEffect(() => {
     if (!pressed || !note.current) return
@@ -146,9 +147,12 @@ export function Note({
       }
       shut()
     }
-    // The keyboard scrolls what it reaches into view, so the note follows it rather than closing.
+    // The keyboard scrolls what it reaches into view, so the note follows it rather than closing. A
+    // quick press opens it before the scroll has arrived: only what was in view can leave it.
     const follow = () => {
-      if (!note.current || !from.current || !place(note.current, from.current)) shut()
+      if (!note.current || !from.current) return shut()
+      if (place(note.current, from.current)) seen.current = true
+      else if (seen.current) shut()
     }
     document.addEventListener('pointerdown', away)
     document.addEventListener('focusin', away)

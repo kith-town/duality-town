@@ -51,6 +51,23 @@ test('unsaved work is sent, then removed from the browser', async ({ page }) => 
   await expect.poll(() => kept(page)).toEqual([0, null])
 })
 
+test('the home page stops leading back to a character once they are signed out', async ({
+  page
+}) => {
+  await signedIn(page, true)
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'duality.last.character',
+      JSON.stringify({ id: 'mira0001', name: 'Mira', line: 'Level 1', href: '/build/c/mira0001/' })
+    )
+  )
+  await page.reload()
+  await expect(page.getByRole('link', { name: 'Mira Level 1 Open' })).toBeVisible()
+  await pressSignOut(page)
+  await expect(page.getByRole('link', { name: 'Mira Level 1 Open' })).toBeHidden()
+  await expect(page.getByText('New to Daggerheart?')).toBeVisible()
+})
+
 test('work that cannot be sent is named, and staying keeps it', async ({ page }) => {
   await signedIn(page, false)
   await pressSignOut(page)

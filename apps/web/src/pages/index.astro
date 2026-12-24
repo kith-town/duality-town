@@ -3,12 +3,26 @@ import DomainChip from '../components/DomainChip.astro'
 import Mark from '../components/Mark.astro'
 import Base from '../layouts/Base.astro'
 import { DOMAIN_SLUGS, GROUPS } from '../lib/collections'
-import { anchor } from '../lib/md'
-import { all, ref } from '../lib/srd'
+import { LAST } from '../lib/lastOpened'
+import { all, bySlug, ref } from '../lib/srd'
 import '../styles/reference.css'
 
 const rules = all('rules')
-const chapters = [...new Set(rules.map(r => r.chapter))]
+/* What people look up in play, by the rules' own names; the rest are on the list of them all. */
+const LOOKED_UP = [
+  'the-basics',
+  'making-moves-taking-action',
+  'combat',
+  'conditions',
+  'downtime',
+  'death',
+  'leveling-up',
+  'gm-guidance'
+].map(slug => {
+  const rule = bySlug('rules', slug)
+  if (!rule) throw new Error(`The home page links a rules page that is not there: ${slug}`)
+  return rule
+})
 /* Three columns; Equipment and Running the game share one, so they come out near one height. */
 const group = (title: string) => GROUPS.filter(g => g.title === title)
 const columns = [
@@ -17,19 +31,62 @@ const columns = [
   [...group('Equipment'), ...group('Running the game')]
 ]
 ---
-<Base title="SRD and Character Manager" description="Search every rule, class, card, weapon and adversary in the Daggerheart™ Compatible System Reference Document 2.0, then build a character and run a campaign.">
+<Base title="Rules reference and character builder" description="Search every rule, class, card, weapon and adversary in the Daggerheart™ Compatible System Reference Document 2.0, then build a character and run a campaign.">
+  {/* Before the first paint: somebody back here is led to what they had open, not greeted as new. */}
+  <script slot="head" is:inline define:vars={{ keys: Object.values(LAST) }}>
+    try {
+      if (keys.some((key) => localStorage.getItem(key))) document.documentElement.dataset.returning = ''
+    } catch {}
+  </script>
   <Fragment slot="side">
     <h1>Rules reference and character builder</h1>
     <p>
       A searchable, linkable reference for the Daggerheart™ Compatible System Reference Document 2.0:
-      every rule, card and stat block, with a <a href="/build/">character builder</a>{' and '}
-      <a href="/campaigns/">campaign tools</a> built on it.
+      every rule, card and stat block, with a character <a href="/build/">Builder</a>{' and '}
+      <a href="/campaigns/">Campaigns</a> built on it.
     </p>
-    <p>
+    <p class="newcomer">
       New to Daggerheart? It’s a fantasy tabletop roleplaying game.{' '}
       <a href={ref('rules', 'the-basics')}>Read the basics</a>, then make a character.
     </p>
-    <a class="btn" href="/build/">Make a character</a>
+    <a class="btn newcomer" href="/build/">New character</a>
+    <section class="back-to" data-back-to>
+      <h2>Pick up where you left off</h2>
+      {Object.values(LAST).map((key) => (
+        <a class="last" data-last={key} hidden>
+          <span class="last-who"><strong></strong> <small></small></span>
+          <span class="last-open">Open</span>
+        </a>
+      ))}
+      <a href="/build/">All characters</a>
+    </section>
+    <script is:inline>
+      {
+        const block = document.querySelector('[data-back-to]')
+        const draw = () => {
+          let some = false
+          for (const row of block.querySelectorAll('[data-last]')) {
+            row.hidden = true
+            try {
+              const last = JSON.parse(localStorage.getItem(row.dataset.last))
+              // An address on this site only.
+              if (!last || !/^\/(build|campaigns)\//.test(last.href)) continue
+              row.href = last.href
+              row.querySelector('strong').textContent = last.name
+              row.querySelector('small').textContent = last.line
+              row.hidden = false
+              some = true
+            } catch {}
+          }
+          document.documentElement.toggleAttribute('data-returning', some)
+        }
+        draw()
+        // Signed out here, changed in another tab, or come back to with Back.
+        addEventListener('duality:last', draw)
+        addEventListener('storage', draw)
+        addEventListener('pageshow', (event) => event.persisted && draw())
+      }
+    </script>
   </Fragment>
   <div slot="seal" class="seal"><Mark size={66} /></div>
 
@@ -59,8 +116,8 @@ const columns = [
     <section class="rules">
       <h2>Rules</h2>
       <ul class="places">
-        {chapters.map((chapter) => <li><a href={`${ref('rules')}#${anchor(chapter)}`}>{chapter}</a></li>)}
-        <li><a href={ref('rules')}>All {rules.length} sections</a></li>
+        {LOOKED_UP.map(({ slug, name }) => <li><a href={ref('rules', slug)}>{name}</a></li>)}
+        <li><a href={ref('rules')}>All {rules.length} rules pages</a></li>
         <li><a href="/downloads/">Official downloads to print</a></li>
       </ul>
     </section>
@@ -95,7 +152,64 @@ const columns = [
   .ten :global(.chip) {
     display: flex;
   }
-  /* The chapters run across, in book order. */
+  /* Theirs, or a newcomer's: one of the two, from the first paint. */
+  :global([data-returning]) .newcomer,
+  :global(:root:not([data-returning])) .back-to {
+    display: none;
+  }
+  .back-to {
+    display: grid;
+    justify-items: start;
+    gap: 0.5rem;
+  }
+  .back-to h2 {
+    font: 700 var(--fs-text) / 1.4 var(--font-body);
+  }
+  .last {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    justify-self: stretch;
+    min-width: 0;
+    padding: 0.7rem 0.9rem;
+    border-radius: 8px;
+    background: var(--block);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .last[hidden] {
+    display: none;
+  }
+  .last-who {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+  .last strong {
+    display: block;
+    font: 800 var(--fs-block) / 1.2 var(--font-heading);
+  }
+  .last small {
+    color: var(--ink-muted);
+    font-size: var(--fs-small);
+  }
+  .last-open {
+    flex: none;
+    padding: 0.45rem 0.9rem;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--ink) 12%, transparent);
+    font-weight: 700;
+  }
+  .last:hover .last-open {
+    background: color-mix(in srgb, var(--ink) 20%, transparent);
+  }
+  /* The first is the way on. */
+  .back-to h2 + .last:not([hidden]) .last-open,
+  .back-to .last[hidden] + .last .last-open {
+    background: var(--gold);
+    color: var(--on-gold);
+  }
+  /* What is looked up in play runs across, in book order. */
   .rules {
     grid-column: 1 / -1;
   }

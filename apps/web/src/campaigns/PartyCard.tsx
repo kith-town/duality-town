@@ -5,6 +5,7 @@
  * artwork, then Evasion and thresholds as numbers over their names, and their
  * Hit Points, Stress, Hope and Armor Slots, to read: they are marked on the sheet alone.
  */
+import { callName, heritageLine, levelLine } from '../builder/callName'
 import { type Character, derive } from '../builder/character'
 import { Track } from '../builder/marks'
 import { PORTRAITS_API, readLocal } from '../builder/portrait'
@@ -37,10 +38,8 @@ export function PartyCard({
   const d = derive(c)
   const [domain] = d.cls?.domains ?? []
   const art = artOf(c)
-  const heritage = [d.ancestries.map(a => a.name).join(' and '), d.community?.name]
-    .filter(Boolean)
-    .join(', ')
-  const name = c.name || 'Unnamed'
+  const heritage = heritageLine(d)
+  const name = callName(c)
 
   const numbers = [
     ['Evasion', d.evasion?.value],
@@ -60,9 +59,7 @@ export function PartyCard({
         {art && <img className="party-card-art" src={art} alt={`Artwork of ${name}`} />}
         <div>
           <h3>{sheet ? <a href={sheet}>{name}</a> : name}</h3>
-          <p>
-            Level {d.level} {[d.subclass?.name, d.cls?.name].filter(Boolean).join(' ')}
-          </p>
+          <p>{levelLine(d)}</p>
           {heritage && <p className="party-card-quiet">{heritage}</p>}
         </div>
         {action}

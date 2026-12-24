@@ -34,7 +34,7 @@ import Base from '../layouts/Base.astro'
       Your note
       <textarea name="text" rows="6" required minlength={FEEDBACK_MIN} maxlength={FEEDBACK_MAX}></textarea>
     </label>
-    <p><st-button native><button class="btn" type="submit">Send</button></st-button></p>
+    <p><st-button native><button class="btn" type="submit"><span data-send="in">Send</span><span data-send="out">Sign in and send</span></button></st-button></p>
     <p class="answer" role="status" data-answer></p>
   </form>
 </Base>
@@ -56,6 +56,8 @@ import Base from '../layouts/Base.astro'
     }
   })()
 
+  const signedOutHere = () => sessionState().status === 'signedOut'
+  const signIn = () => location.assign(signInFor('/feedback/', window.location.hostname))
   const signedOut = document.querySelector<HTMLElement>('[data-signed-out]')
   const signInLink = document.querySelector<HTMLAnchorElement>('[data-sign-in]')
   if (signInLink) signInLink.href = signInFor('/feedback/', window.location.hostname)
@@ -66,15 +68,22 @@ import Base from '../layouts/Base.astro'
     if (!signedOut || (session.status === 'loading' && !session.failed)) return
     signedOut.removeAttribute('data-guess')
     signedOut.hidden = status !== 'signedOut'
+    if (form) form.dataset.as = status === 'signedOut' ? 'out' : 'in'
+    // Back from signing in, the note is still theirs to send: it becomes public.
+    if (status === 'signedIn' && answer && kept()?.sending) {
+      keepDraft(false)
+      answer.textContent = 'You’re signed in. Press Send to send your note.'
+    }
   }
-  subscribeSession(render)
-  render()
-
   // The note, kept in this tab until it is sent: signing in leaves the page.
   const kept = (change?: (s: Storage) => void) => {
     try {
       change?.(sessionStorage)
-      return JSON.parse(sessionStorage.getItem(DRAFT) ?? 'null') as { kind: string; text: string } | null
+      return JSON.parse(sessionStorage.getItem(DRAFT) ?? 'null') as {
+        kind: string
+        text: string
+        sending?: boolean
+      } | null
     } catch {
       return null
     }
@@ -86,14 +95,26 @@ import Base from '../layouts/Base.astro'
     for (const r of form.querySelectorAll<HTMLInputElement>('[name="kind"]'))
       r.checked = r.value === draft.kind
   }
-  form?.addEventListener('input', () => {
+  /** `sending`: its writer pressed Send, and is off to sign in. */
+  const keepDraft = (sending: boolean) => {
+    if (!form) return
     const data = new FormData(form)
-    kept((s) => s.setItem(DRAFT, JSON.stringify({ kind: data.get('kind'), text: data.get('text') })))
-  })
+    kept((s) =>
+      s.setItem(DRAFT, JSON.stringify({ kind: data.get('kind'), text: data.get('text'), sending }))
+    )
+  }
+  form?.addEventListener('input', () => keepDraft(false))
+  subscribeSession(render)
+  render()
 
   form?.addEventListener('submit', async (event) => {
     event.preventDefault()
     if (!answer) return
+    if (signedOutHere()) {
+      keepDraft(true)
+      signIn()
+      return
+    }
     const data = new FormData(form)
     const button = form.querySelector('button')
     if (button) button.disabled = true
@@ -105,11 +126,9 @@ import Base from '../layouts/Base.astro'
       })
       const body = (await res.json().catch(() => ({}))) as { message?: string; error?: string }
       if (res.status === 401) {
-        answer.innerHTML = ''
-        const link = document.createElement('a')
-        link.href = signInFor('/feedback/', window.location.hostname)
-        link.textContent = 'Sign in'
-        answer.append(link, ' to send a note. It is kept while you do.')
+        // The session ended since the page opened.
+        keepDraft(true)
+        signIn()
       } else if (res.ok) {
         answer.textContent = body.message ?? 'Thank you!'
         form.reset()
@@ -132,6 +151,16 @@ import Base from '../layouts/Base.astro'
     gap: 0.4rem 1.2rem;
     padding: 0;
     border: 0;
+  }
+  /* The button says what a press does for whoever is here, a visitor until the answer is in. */
+  form[data-as='in'] [data-send='out'],
+  form[data-as='out'] [data-send='in'],
+  form:not([data-as]) [data-send='in'],
+  :global([data-account-here]) form:not([data-as]) [data-send='out'] {
+    display: none;
+  }
+  :global([data-account-here]) form:not([data-as]) [data-send='in'] {
+    display: inline;
   }
   legend {
     margin-bottom: 0.4rem;
