@@ -25,9 +25,10 @@ import { CLOSED, type RollSaid, readClientMessage, TABLE_PROTOCOL } from '../../
 import { d1Sql } from '../db'
 import type { Env } from '../env'
 import { type Played, tellCharacter } from '../kithCharacter'
+import type { Kept, Person, TableRoomApi } from './api'
 import { type MomentsEnv, postMoments, postRoll } from './moments'
 import type { StopHeard, StopRaised, StopTurn } from './pause'
-import { type Person, TableLogic, type TableRoomApi } from './room'
+import { TableLogic } from './room'
 
 type Socket = WebSocket
 
@@ -73,6 +74,20 @@ export class TableRoom extends DurableObject implements TableRoomApi {
   /** Kith.town's new name for the campaign (`../kithName.ts`). */
   rename(name: string): void {
     if (this.logic.rename(name)) this.broadcast()
+  }
+
+  /** The campaign as Kith.town keeps it (`../kithCopy.ts`); whoever is no longer who they were is sent off. */
+  keep(campaign: Kept): void {
+    const done = this.logic.keep(campaign, Date.now())
+    if (done === null) return
+    for (const accountId of done.left) this.hub.close(CLOSED.removed, 'Removed', accountId)
+    this.broadcast()
+    // Everybody at the first copy may have sat here all along.
+    if (!done.first) this.post(done.arrived.map(p => `${p.name} sat down at the table`))
+  }
+
+  letGo(): void {
+    this.logic.letGo()
   }
 
   assign(accountId: string, character: unknown): void {

@@ -68,12 +68,7 @@ export async function keepSeatAnswer(
 }
 
 /** They are on the Kith table, as asked at `asked`: an invite followed here by then has done its work. */
-export function inviteSeenTo(
-  sql: Sql,
-  tableId: string,
-  accountId: string,
-  asked: number
-): Promise<void> {
+function inviteSeenTo(sql: Sql, tableId: string, accountId: string, asked: number): Promise<void> {
   return sql.run(
     `update table_seats set invited_at = null
      where table_id = ? and account_id = ? and invited_at <= ?`,
@@ -82,6 +77,10 @@ export function inviteSeenTo(
     asked
   )
 }
+
+/** Whether Kith can have a name such as `PERSON` gives an account (`./kithSeats.ts`): not one made ahead of its first sign-in. */
+export const nameable = (person: string | null): person is string =>
+  person !== null && (isDiscordId(person) || person.startsWith('account:'))
 
 /**
  * Whether Kith names this person so: a Discord id, or `account:<id>` of an

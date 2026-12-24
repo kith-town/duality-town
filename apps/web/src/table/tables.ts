@@ -20,12 +20,16 @@ export type TableInfo = {
   invite?: string
   /** A player's: its GM's campaign, whose address sends them on to their own page. */
   playing?: string
+  /** Players Kith.town has on it who have not signed in here yet: no seat, only a name. */
+  waiting?: { person: string; name: string }[]
   /** The Kith table it is linked to (docs/adr/006-kith-managed-tables.md), when it is. */
   kithCampaignId?: string
 }
 
 export type TablesState = {
   loaded: boolean
+  /** The site has said which there are, since they signed in: what is not listed is not there. */
+  read: boolean
   tables: TableInfo[]
   /** The GM's own campaigns hidden with their Kith.town campaign (`src/server/kithAway.ts`). */
   away: string[]
@@ -36,7 +40,14 @@ export type TablesState = {
 
 const API = '/api/tables/'
 
-let state: TablesState = { loaded: false, tables: [], away: keptAway(), places: null, error: null }
+let state: TablesState = {
+  loaded: false,
+  read: false,
+  tables: [],
+  away: keptAway(),
+  places: null,
+  error: null
+}
 const listeners = new Set<() => void>()
 function set(next: Partial<TablesState>) {
   state = { ...state, ...next }
@@ -56,7 +67,7 @@ function start() {
     else if (status === 'signedOut') {
       forgetSections()
       // Hidden campaigns stay so: a session that lapsed leaves the browser its copies.
-      set({ loaded: true, tables: [], places: null, error: null })
+      set({ loaded: true, read: false, tables: [], places: null, error: null })
     }
   }
   subscribeSession(onSession)
@@ -126,10 +137,20 @@ export async function refreshTables(): Promise<void> {
     keepAway(away)
     // An answer from before it named the hidden ones can't tell left from hidden.
     const places = awaySeats ? new Set([...tables.map(t => t.id), ...awaySeats]) : null
-    set({ loaded: true, tables, away, places, error: null })
+    set({ loaded: true, read: true, tables, away, places, error: null })
   } catch (e) {
     set({ loaded: true, error: (e as Error).message })
   }
+}
+
+/**
+ * The table of the GM's campaign `campaignId`, asked just now, before what Kith.town may have to
+ * be asked for: as it was last while the site can't be reached. Rejects when it was never read.
+ */
+export async function tableNow(campaignId: string): Promise<TableInfo | undefined> {
+  await refreshTables()
+  if (!state.read) throw new Error(state.error ?? 'The campaign could not be reached')
+  return state.tables.find(t => t.role === 'gm' && t.campaignId === campaignId)
 }
 
 /** Whether this account has no place in campaign `id`, asked just now; false when the site couldn't say. */
@@ -185,6 +206,15 @@ export async function newInvite(id: string): Promise<void> {
   upsert((await (await call(`${id}/invite/`, { method: 'POST' })).json()) as TableInfo)
 }
 
+/** Renames a campaign that Kith.town keeps, there first; its name now. Rejects when it did not happen. */
+export async function renameTable(id: string, name: string): Promise<string> {
+  const t = (await (
+    await call(`${id}/name/`, { method: 'PUT', body: JSON.stringify({ name }) })
+  ).json()) as TableInfo
+  upsert(t)
+  return t.name
+}
+
 /** The GM closes the table, or a player leaves it. */
 export async function closeTable(id: string): Promise<void> {
   await call(`${id}/`, { method: 'DELETE' })
@@ -196,8 +226,9 @@ function forget(id: string) {
   set({ tables: state.tables.filter(x => x.id !== id) })
 }
 
-export async function removeSeat(id: string, accountId: string): Promise<void> {
-  await call(`${id}/seats/${accountId}/`, { method: 'DELETE' })
+/** `who`: a player's account, or the `person` of one who is still `waiting`. */
+export async function removeSeat(id: string, who: string): Promise<void> {
+  await call(`${id}/seats/${encodeURIComponent(who)}/`, { method: 'DELETE' })
 }
 
 /**

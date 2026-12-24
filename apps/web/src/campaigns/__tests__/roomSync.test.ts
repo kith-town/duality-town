@@ -184,3 +184,10 @@ it('keeps the table’s Fear over the account’s while this page follows the ta
   follow('camp', false)
   expect(mergeCampaign(at(3), at(3), at(4)).fear).toBe(4)
 })
+
+it('takes the table’s name and never sends its own once Kith.town keeps the campaign', () => {
+  const mine = shared({ name: 'Marlowe', fear: 4 })
+  const next = step(mine, shared({ name: 'Iron Coast' }), { name: '"Iron Coast"' }, {}, true, true)
+  expect(next.adopt).toEqual({ name: 'Iron Coast' })
+  expect(next.send).toEqual({ fear: 4 })
+})

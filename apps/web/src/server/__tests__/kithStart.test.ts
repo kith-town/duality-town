@@ -3,7 +3,7 @@ import { type FakeKith, fakeKith } from 'kithtown/client/testing'
 import type { Campaign } from '../../campaigns/campaign'
 import type { Identity } from '../auth/index'
 import { CAMPAIGNS_PATH, handleCampaigns } from '../campaigns'
-import { setUpOnKith } from '../kith'
+import { linkUp } from '../kithLink'
 import { adopt } from '../kithSite'
 import { type KithStart, START_REFUSALS } from '../kithStart'
 import { handleTables, TABLES_PATH, type TableRoomStub } from '../tables'
@@ -40,6 +40,7 @@ beforeEach(() => {
 })
 
 type Kith = FakeKith['binding']
+const rooms = () => new Proxy({}, { get: () => async () => undefined }) as unknown as TableRoomStub
 const request = (method: string, path: string, body?: unknown) =>
   new Request(`${ORIGIN}${path}`, {
     method,
@@ -56,7 +57,7 @@ const call = async (
     request(method, `${CAMPAIGNS_PATH}/${path}`, body),
     sql,
     async () => me,
-    () => ({ close: async () => undefined }) as unknown as TableRoomStub,
+    rooms,
     now,
     binding
   )
@@ -137,7 +138,7 @@ describe('starting a campaign', () => {
     now += 1
     const named = { version: 1, id, name: 'Marlowe', updatedAt: now, createdAt: now }
     expect((await call('PUT', `${id}/`, named)).status).toBe(200)
-    expect(kith.state.asked.at(-1)?.body).toEqual({ siteCampaignId: id, name: 'Marlowe' })
+    expect(kith.state.asked.at(-1)?.body).toMatchObject({ siteCampaignId: id, name: 'Marlowe' })
   })
 
   it('is made once for one press, though its answer got lost', async () => {
@@ -180,14 +181,17 @@ describe('starting a campaign', () => {
     await link()
     const { id } = await madeBy(await start('salt', { binding: picksAnswer(503, 0) }))
     // As if no ask after the campaign was made had been answered, and the pick ended since.
-    await sql.run('update live_tables set kith_asked_id = null')
+    await sql.run('delete from kith_copies')
+    await sql.run('update live_tables set kith_campaign_id = null, kith_asked_id = null')
+    kith.state.copy = null
     const [table] = await sql.all<{ id: string }>('select id from live_tables')
     const before = kith.state.asked.length
     const ended = picksAnswer(409, 1)
-    await setUpOnKith(sql, ended, RAE, { id: table?.id ?? '' }, 0)
-    expect(kith.state.asked.slice(before).map(one => one.body)).toEqual([
-      { siteCampaignId: id, name: 'The Salt Road' }
+    await linkUp({ sql, rooms, kith: ended }, table?.id ?? '', { retry: 0 })
+    expect(kith.state.asked.slice(before)).toMatchObject([
+      { body: { siteCampaignId: id, name: 'The Salt Road' } }
     ])
+    expect(kith.state.asked.at(-1)?.body).not.toHaveProperty('campaignId')
     expect(await sql.all('select * from kith_picks')).toEqual([])
   })
 
@@ -256,9 +260,8 @@ describe('a campaign a device saves', () => {
   it('never saved, takes no players either', async () => {
     const open = async (createdAt: number) => {
       const table = { campaignId: 'abc12345', name: 'A', createdAt, fear: 0, countdowns: [] }
-      const room = () => ({ open: async () => undefined }) as unknown as TableRoomStub
       const asked = request('POST', TABLES_PATH, table)
-      return (await handleTables(asked, sql, async () => RAE, room, now, kith.binding)) as Response
+      return (await handleTables(asked, sql, async () => RAE, rooms, now, kith.binding)) as Response
     }
     expect(await refusal(await open(now))).toEqual([403, START_REFUSALS.notLinked])
     // Made before linking was asked for, and too large to be saved, say.

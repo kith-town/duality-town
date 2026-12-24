@@ -95,6 +95,8 @@ function world(kith?: KithBinding) {
       logic(id).wipe()
     },
     sendAway: async () => {},
+    keep: async kept => void logic(id).keep(kept, 1),
+    letGo: async () => void logic(id).letGo(),
     rename: async name => void logic(id).rename(name),
     fetch: async r => new Response(r.headers.get(MEMBER_HEADER), { status: 200 })
   })
@@ -165,56 +167,6 @@ describe('live tables', () => {
     expect(snap?.fear).toBe(2)
     expect(snap?.countdowns).toEqual([clock])
     expect(snap?.gm.name).toBe('Morgan')
-  })
-
-  it('seat a player who joins by invite at the linked Kith table too, best effort', async () => {
-    const asked: { method: string; path: string; viewer: string | null }[] = []
-    let up = true
-    const kith = {
-      fetch: async (request: Request) => {
-        if (!up) throw new TypeError('Network connection lost.')
-        asked.push({
-          method: request.method,
-          path: new URL(request.url).pathname,
-          viewer: request.headers.get('kith-viewer')
-        })
-        return new Response(JSON.stringify({ seated: true }), { status: 200 })
-      }
-    } as unknown as KithBinding
-    const { sql, call, open } = world(kith)
-    const t = await open()
-    sql.sqlite.query("update live_tables set kith_campaign_id = 'k1' where id = ?").run(t.id)
-    const RILEY: Identity = { ...KIT, accountId: 'acct-riley', discordId: '111111111111111111' }
-    sql.sqlite
-      .query(
-        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)'
-      )
-      .run(RILEY.accountId, RILEY.discordId)
-    expect((await call(RILEY, 'POST', 'join/', { invite: t.invite })).status).toBe(200)
-    expect(asked).toEqual([
-      { method: 'PUT', path: '/v1/campaigns/k1/seat', viewer: RILEY.discordId }
-    ])
-    // Seated already, following the link again: said again, as they may have left on Kith.
-    await call(RILEY, 'POST', 'join/', { invite: t.invite })
-    expect(asked).toHaveLength(2)
-    // A later table of the GM's linked to it too: Kith reads the first, so nothing is sent.
-    const later = await open('camp2')
-    sql.sqlite
-      .query("update live_tables set kith_campaign_id = 'k1', created_at = 2000 where id = ?")
-      .run(later.id)
-    expect((await call(RILEY, 'POST', 'join/', { invite: later.invite })).status).toBe(200)
-    expect(asked).toHaveLength(2)
-    // No Discord, nothing sent; Kith down, the seat here stands.
-    await call(RAE, 'POST', 'join/', { invite: t.invite })
-    expect(asked).toHaveLength(2)
-    up = false
-    const SAM: Identity = { ...KIT, accountId: 'acct-sam', discordId: '222222222222222222' }
-    sql.sqlite
-      .query(
-        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)'
-      )
-      .run(SAM.accountId, SAM.discordId)
-    expect((await call(SAM, 'POST', 'join/', { invite: t.invite })).status).toBe(200)
   })
 
   it('seat a player by invite, and list the table for them without its invite', async () => {

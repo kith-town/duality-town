@@ -41,9 +41,11 @@ export function JoinView({ invite }: { invite: string }) {
       here.current = false
     }
   }, [])
+  const [notJoined, setNotJoined] = useState<string | null>(null)
   const join = async () => {
     setJoining(true)
     setError(null)
+    setNotJoined(null)
     try {
       const t = await joinTable(invite)
       if (!here.current) return
@@ -52,7 +54,9 @@ export function JoinView({ invite }: { invite: string }) {
       )
     } catch (e) {
       if (!here.current) return
-      setError(e as Error)
+      // Not valid any more; else nothing is wrong with the invite, and they may press again.
+      if (e instanceof Refused && e.status === 404) setError(e)
+      else setNotJoined((e as Error).message)
       setJoining(false)
     }
   }
@@ -86,7 +90,7 @@ export function JoinView({ invite }: { invite: string }) {
         </p>
       ) : !asked ? (
         <WaitingLines lines={2} label="Reading the invite…" />
-      ) : joining || back ? (
+      ) : joining || (back && !notJoined) ? (
         <p className="says">Joining…</p>
       ) : (
         <>
@@ -105,6 +109,11 @@ export function JoinView({ invite }: { invite: string }) {
               </button>
             )}
           </Button>
+          {notJoined && (
+            <p className="live-error" role="alert">
+              {notJoined}
+            </p>
+          )}
         </>
       )}
     </Told>

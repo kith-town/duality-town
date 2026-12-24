@@ -37,14 +37,16 @@ function asKept<F extends Field>(field: F, value: Shared[F]): Shared[F] | undefi
 /**
  * One look at both sides. Where the two have never agreed (a new table, a new
  * device) the campaign's value goes to the room, once `current`: this device
- * has read the account's copy. Exported for the tests: no storage, no socket.
+ * has read the account's copy. The name of a campaign that Kith.town keeps (`linked`) only
+ * comes in. Exported for the tests: no storage, no socket.
  */
 export function step(
   mine: Shared,
   room: Shared,
   agreed: Agreed,
   sent: Sent,
-  current: boolean
+  current: boolean,
+  linked = false
 ): Step {
   const out: Step = { send: {}, adopt: {}, agreed: { ...agreed }, sent: { ...sent } }
   const look = <F extends Field>(f: F) => {
@@ -63,6 +65,7 @@ export function step(
       out.adopt[f] = room[f]
       agree(there)
     }
+    if (linked && f === 'name') return here === there ? agree(here) : adopt()
     if (here === there && (last === undefined || last === here)) return agree(here)
     if (last === undefined) {
       if (was === undefined && !current) return

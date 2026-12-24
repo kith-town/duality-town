@@ -139,6 +139,8 @@ export type TableSnapshot = {
   id: string
   /** The campaign's name, as the GM keeps it. */
   name: string
+  /** Kith.town keeps the campaign, so its name changes there first. */
+  linked?: true
   fear: number
   countdowns: Countdown[]
   /** The optional rules the campaign plays by (`campaigns/rulesets.ts`). */

@@ -10,10 +10,11 @@ import { Part } from '../builder/Part'
 import type { useCharacters } from '../builder/store'
 import { ask } from '../lib/ask'
 import { offerUndo, putBack } from '../lib/undo'
+import { refreshTables, removeSeat } from '../table/tables'
 import { type Campaign, type PartyMember, uid } from './campaign'
 import { removeFromTable, useCampaignTable, usePlayers } from './LiveTable'
 import { PartyCard } from './PartyCard'
-import { counted } from './parts'
+import { counted, NOT_IN_YET } from './parts'
 import type { Pc } from './party'
 import { href, updateCampaign } from './store'
 
@@ -34,9 +35,13 @@ export function Party({
 }) {
   const [failed, setFailed] = useState<string | null>(null)
   const table = useCampaignTable(c)
+  const waiting = table?.waiting ?? []
   const players = usePlayers(c)
   const set = (change: (party: PartyMember[]) => PartyMember[]) =>
     updateCampaign(c.id, x => ({ ...x, party: change(x.party) }))
+
+  const notRemoved = (name: string) => (e: Error) =>
+    setFailed(`${name} was not removed. ${e.message}`)
 
   /** A player leaves their campaign, so that is asked first; a name is only written down here. */
   const remove = async (p: Pc, from: Element) => {
@@ -56,7 +61,19 @@ export function Party({
     })
     if (!sure) return
     setFailed(null)
-    removeFromTable(c, table, seat, () => keepPlace(from, '.x')).catch(() => setFailed(p.name))
+    removeFromTable(c, table, seat, () => keepPlace(from, '.x')).catch(notRemoved(p.name))
+  }
+  /** One who has not signed in here yet has no seat, only a place on Kith.town. */
+  const removeWaiting = async ({ person, name }: { person: string; name: string }) => {
+    if (!table) return
+    const sure = await ask({
+      heading: `Remove ${name} from the campaign?`,
+      message: 'They leave the campaign and need a new invite to come back.',
+      confirmLabel: 'Remove'
+    })
+    if (!sure) return
+    setFailed(null)
+    await removeSeat(table.id, person).then(refreshTables, notRemoved(name))
   }
 
   return (
@@ -137,9 +154,31 @@ export function Party({
             </label>
           </>
         )}
+        {waiting.length > 0 && (
+          <div className="blocks masonry">
+            {waiting.map(p => (
+              <article key={p.person} className="blk">
+                <header className="blk-head">
+                  <h3>{p.name}</h3>
+                  <Button native size="sm">
+                    <button
+                      type="button"
+                      className="x"
+                      aria-label={`Remove ${p.name} from the campaign`}
+                      onClick={() => void removeWaiting(p)}
+                    >
+                      ×
+                    </button>
+                  </Button>
+                </header>
+                <p className="says">{NOT_IN_YET}</p>
+              </article>
+            ))}
+          </div>
+        )}
         {failed && (
           <p className="live-error" role="alert">
-            {failed} was not removed. Try again.
+            {failed}
           </p>
         )}
       </Part>

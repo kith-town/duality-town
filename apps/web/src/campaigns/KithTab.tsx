@@ -54,8 +54,6 @@ type Side = {
   off?: true
   hidden?: true
   why?: CampaignCardWaiting
-  /** Kith.town's own words for refusing this player a seat there. */
-  says?: string
 }
 
 async function kithSide(id: string, path: string, init: RequestInit = {}): Promise<Side> {
@@ -70,7 +68,6 @@ async function kithSide(id: string, path: string, init: RequestInit = {}): Promi
     off?: boolean
     hidden?: boolean
     why?: CampaignCardWaiting
-    says?: string
     errorMessage?: string
   }
   if (!res.ok)
@@ -79,8 +76,7 @@ async function kithSide(id: string, path: string, init: RequestInit = {}): Promi
     table: said.table ?? null,
     ...(said.off === true ? { off: true as const } : {}),
     ...(said.hidden === true ? { hidden: true as const } : {}),
-    ...(said.why === undefined ? {} : { why: said.why }),
-    ...(said.says === undefined ? {} : { says: said.says })
+    ...(said.why === undefined ? {} : { why: said.why })
   }
 }
 
@@ -223,7 +219,7 @@ export function PlayerKith({ id, kith: { side, setSide, again } }: { id: string;
   if (side === undefined) return <Asking />
   if (!('table' in side)) return <Unread why={side.failed} again={again} />
   if (side.table) return <KithCard id={id} table={side.table} onSide={setSide} />
-  if (side.why) return <KithWhyNot why={side.why} says={side.says} />
+  if (side.why) return <KithWhyNot why={side.why} />
   return <p className="says">Your GM keeps this campaign’s schedule somewhere else.</p>
 }
 
@@ -240,12 +236,10 @@ function Unread({ why, again }: { why: string; again: () => void }) {
 /** The section with no campaign to show, and why. */
 function KithWhyNot({
   why,
-  says,
   gm = false,
   children
 }: {
   why: CampaignCardWaiting
-  says?: string | undefined
   gm?: boolean
   children?: ReactNode
 }) {
@@ -258,7 +252,7 @@ function KithWhyNot({
         variant="member"
         waiting={why}
         pendingLabel={NOT_THERE_YET}
-        unseatedLabel={says ? `${says} ${STILL_WORKS}` : gm ? NOT_SHOWN.gm : NOT_SHOWN.player}
+        unseatedLabel={gm ? NOT_SHOWN.gm : NOT_SHOWN.player}
       />
       <div className="kith-foot">
         <ManagedBy target="_blank">Powered by Kith.town</ManagedBy>

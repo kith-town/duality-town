@@ -54,6 +54,11 @@ export type AuthDeps = {
   now?: () => number
   /** Run before an account is deleted, for what lives outside the database (its tables' rooms). */
   beforeForget?: (accountId: string) => Promise<void>
+  /**
+   * Takes the campaigns the account runs off Kith.town, or says why it can't now
+   * (`../kithChange.ts`): then nothing here is deleted.
+   */
+  letCampaignsGo?: (who: Identity) => Promise<{ status: number; message: string } | null>
   /** Character artwork, deleted with the account (`../portraits.ts`). */
   portraits?: PortraitStore
   /** The account's feedback notes not yet filed, gone with it (`../feedback.ts`). */
@@ -115,6 +120,8 @@ function authOf(deps: AuthDeps): Auth {
     },
     now: deps.now,
     removeAccount: async who => {
+      const kept = await deps.letCampaignsGo?.(who)
+      if (kept) return json({ errorMessage: `Your account was not deleted. ${kept.message}` }, 503)
       // The pictures its characters name, and what they are called, read before the rows go.
       const bodies = await deps.sql.all<{ body: string }>(
         'select body from characters where account_id = ?',

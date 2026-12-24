@@ -246,6 +246,17 @@ describe('deleting an account', () => {
     expect(await d.sql.all('select id from characters')).toHaveLength(2)
     expect((await answer(get(AUTH_PATHS.session, session), d)).status).toBe(200)
   })
+
+  it('deletes nothing while a campaign it runs can’t come off Kith.town', async () => {
+    const { d, session } = await withCharacter()
+    const letCampaignsGo = async () => ({ status: 503, message: 'Try again soon.' })
+    const res = await answer(post(AUTH_PATHS.deleteAccount, session), { ...d, letCampaignsGo })
+    expect(res.status).toBe(503)
+    expect(await res.json()).toEqual({
+      errorMessage: 'Your account was not deleted. Try again soon.'
+    })
+    expect(await d.sql.all('select id from characters')).toHaveLength(2)
+  })
 })
 
 describe('exporting an account', () => {

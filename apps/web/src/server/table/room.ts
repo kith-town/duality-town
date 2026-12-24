@@ -39,6 +39,7 @@ import {
   type TableSnapshot
 } from '../../table/protocol'
 import { type Played, playedOf } from '../kithCharacter'
+import type { Kept, Person } from './api'
 import type { StopHeard, StopRaised, StopTurn } from './pause'
 import { MIGRATIONS } from './schema'
 
@@ -47,30 +48,6 @@ export type { RoomSql }
 
 /** The most suggestions one player may have waiting. */
 export const MAX_SUGGESTIONS = 20
-
-export type Person = { accountId: string; name: string }
-
-/** What a table room offers the Worker over RPC (`./durable.ts`). */
-export type TableRoomApi = {
-  open(init: Parameters<TableLogic['open']>[0]): void
-  seat(player: Person): void
-  unseat(accountId: string): void
-  assign(accountId: string, character: unknown): void
-  addFear(change: number): void
-  characterOf(accountId: string): string | null
-  tellKith(accountId: string): Promise<boolean>
-  ensure(init: Parameters<TableLogic['open']>[0], players: Person[]): void
-  stop(player: Person): StopRaised
-  stopTaken(id: string, kithId: string): void
-  stopTurn(at: number): StopTurn
-  stopPosted(at: number, how: 'sent' | 'unsure' | 'no'): void
-  stopTold(at: number, how: 'sent' | 'unsure'): void
-  liftStop(accountId: string, at: number): readonly string[] | null
-  hearStop(told: StopHeard): string[]
-  close(): Promise<void>
-  sendAway(): void
-  rename(name: string): void
-}
 
 /** The least time between two stop sign posts by the site's own bot to one table's channel. */
 const STOP_POST_EVERY_MS = 60_000
@@ -82,6 +59,8 @@ type Meta = {
   countdowns: Countdown[]
   rules: Rules
   gm: Person
+  /** The number of the copy Kith.town keeps it by (`keep`); none for a campaign of its GM's own. */
+  kept: number
   /** Sessions the GM has started at this table. */
   session: number
   /** When the last of them started. */
@@ -168,6 +147,40 @@ export class TableLogic {
     if (!this.isOpen() || this.get('name')?.trim() === name) return false
     this.set('name', name)
     return true
+  }
+
+  /**
+   * The campaign as Kith.town keeps it: its name, its GM and everybody who sits here, whole.
+   * A lower number than the last is an older copy, and changes nothing. Null then, or who
+   * `arrived` and who `left`, and whether that was the first copy.
+   */
+  keep(
+    { number, name, gm, players }: Kept,
+    now: number
+  ): { first: boolean; arrived: Person[]; left: string[] } | null {
+    const last = this.get('kept')
+    const was = this.get('gm')
+    if (was === undefined || (last !== undefined && last > number)) return null
+    this.set('kept', number)
+    this.set('name', name)
+    this.set('gm', gm)
+    const seated = this.sql
+      .exec<{ account_id: string }>('select account_id from seats')
+      .map(s => s.account_id)
+    const left = seated.filter(id => !players.some(p => p.accountId === id))
+    for (const id of left) this.unseat(id)
+    const arrived = players.filter(p => !seated.includes(p.accountId))
+    players.forEach((p, i) => {
+      this.seat(p, now + i)
+    })
+    // Whoever ran it until now, or runs it from now, sees another page of it.
+    if (was.accountId !== gm.accountId) left.push(was.accountId, gm.accountId)
+    return { first: last === undefined, arrived, left: [...new Set(left)] }
+  }
+
+  /** Kith.town keeps it no more: its GM's again, as it stands. */
+  letGo(): void {
+    this.sql.exec("delete from meta where key = 'kept'")
   }
 
   /** A player joins (or joins again, with their name as Discord has it now). */
@@ -344,8 +357,11 @@ export class TableLogic {
       this.set('sessionAt', now)
       return 'changed'
     }
-    if (m.type === 'name') this.set('name', m.name)
-    else if (m.type === 'fear') this.set('fear', m.fear)
+    if (m.type === 'name') {
+      // Renamed on Kith.town first, whose copy says so (`keep`).
+      if (this.get('kept') !== undefined) return 'ignored'
+      this.set('name', m.name)
+    } else if (m.type === 'fear') this.set('fear', m.fear)
     else if (m.type === 'rules') this.set('rules', m.rules)
     else this.set('countdowns', m.countdowns)
     return 'changed'
@@ -565,6 +581,7 @@ export class TableLogic {
       type: 'table',
       id: this.get('id') ?? '',
       name: this.get('name') ?? '',
+      ...(this.get('kept') === undefined ? {} : { linked: true }),
       fear: this.get('fear') ?? 0,
       countdowns: this.get('countdowns') ?? [],
       rules: this.get('rules') ?? emptyRules(),

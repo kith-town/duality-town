@@ -1,5 +1,5 @@
 import { Button } from 'kithtown/ui/react/button'
-import { useEffect, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { type Character, derive, upgrade } from '../builder/character'
 import { PageName, Waiting } from '../builder/Halves'
 import { Part } from '../builder/Part'
@@ -7,6 +7,7 @@ import { seatCharacters } from '../builder/party'
 import { allCharacters, href as builder } from '../builder/store'
 import { useSyncStatus as useCharacterSync } from '../builder/sync'
 import { catchUp } from '../builder/useParty'
+import { Afloat } from '../lib/Afloat'
 import { ask } from '../lib/ask'
 import { SESSION_UNKNOWN, sessionState, signIn, subscribeSession } from '../lib/auth/session'
 import { usePageTitle } from '../lib/pageTitle'
@@ -20,7 +21,7 @@ import { TableCountdowns } from './Countdowns'
 import { Fear } from './Fear'
 import { answerWanted, hasKithTab, PlayerKith, useKith } from './KithTab'
 import { PartyCard } from './PartyCard'
-import { Told } from './parts'
+import { NOT_IN_YET, Told } from './parts'
 import { RollFeed } from './RollFeed'
 import { PlayerRules } from './RulesView'
 import { adopted } from './rulesets'
@@ -60,7 +61,7 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
   )
   // The Kith table the GM linked this one to (docs/adr/006-kith-managed-tables.md).
   const { loaded, tables } = useTables()
-  const kithCampaignId = tables.find(t => t.id === id)?.kithCampaignId
+  const { kithCampaignId, waiting: toCome = [] } = tables.find(t => t.id === id) ?? {}
   // One that is not on Kith.town is asked for too: the answer says why.
   const kith = useKith(loaded || kithCampaignId !== undefined ? id : null, { kithCampaignId })
 
@@ -225,7 +226,9 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
 
           {tab === 'party' && (
             <Part name="The party">
-              {others.length === 0 && <p className="says">Nobody else has joined yet.</p>}
+              {others.length + toCome.length === 0 && (
+                <p className="says">Nobody else has joined yet.</p>
+              )}
               <div className="blocks masonry">
                 {others.map(s => {
                   const ch = chars.get(s.accountId)
@@ -243,6 +246,12 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
                     </article>
                   )
                 })}
+                {toCome.map(p => (
+                  <article key={p.person} className="blk">
+                    <h3>{p.name}</h3>
+                    <p className="says">{NOT_IN_YET}</p>
+                  </article>
+                ))}
               </div>
             </Part>
           )}
@@ -301,21 +310,34 @@ function TableGone({ state }: { state: TableState }) {
 }
 
 function LeaveButton({ id }: { id: string }) {
+  const [failed, setFailed] = useState<string | null>(null)
   const leave = async () => {
+    setFailed(null)
     const sure = await ask({
       heading: 'Leave this campaign?',
       message: 'Your character stays yours. To come back you need an invite from the GM.',
       confirmLabel: 'Leave'
     })
     if (!sure) return
-    await closeTable(id)
+    try {
+      await closeTable(id)
+    } catch (e) {
+      return setFailed((e as Error).message)
+    }
     // The character no longer plays by this campaign's rules.
     for (const c of allCharacters()) if (c.campaign?.table === id) stamp(c.id, null)
     navigate(href.list)
   }
   return (
-    <button type="button" className="act" onClick={() => void leave()}>
-      Leave campaign
-    </button>
+    <>
+      <button type="button" className="act" onClick={() => void leave()}>
+        Leave campaign
+      </button>
+      <Afloat>
+        <p className="start-said" role="alert">
+          {failed}
+        </p>
+      </Afloat>
+    </>
   )
 }

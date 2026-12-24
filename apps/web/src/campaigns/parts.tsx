@@ -13,6 +13,9 @@ export const DMG: Record<Adversary['attack']['damageType'], string> = {
   'physical or magic': 'phy or mag'
 }
 
+/** A player Kith.town has in the campaign, with no account here for their seat. */
+export const NOT_IN_YET = 'Hasn’t signed in here yet'
+
 /** "3 adversaries", "1 adversary". */
 export const counted = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
@@ -27,7 +30,8 @@ export function InPlace({
   max,
   wide = 26,
   className = '',
-  onChange
+  onChange,
+  onDone
 }: {
   label: string
   value: string
@@ -37,6 +41,8 @@ export function InPlace({
   wide?: number
   className?: string
   onChange: (value: string) => void
+  /** They have left it. */
+  onDone?: () => void
 }) {
   return (
     <textarea
@@ -47,6 +53,7 @@ export function InPlace({
       placeholder={placeholder}
       aria-label={label}
       onChange={e => onChange(e.target.value.replace(/\s*\n\s*/g, ' '))}
+      onBlur={onDone}
       onKeyDown={e => {
         // The Enter that takes a word an input method offers is not the end of the name (Safari
         // says so only by its code).

@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'bun:test'
+import type { CampaignCopy } from 'kithtown/client'
 import { fakeKith } from 'kithtown/client/testing'
 import type { Identity } from '../auth/index'
 import { KITH_REFUSALS } from '../kith'
 import { handleTables, type TableInfo, type TableRooms } from '../tables'
 import { testSql } from './db'
+import * as kithed from './kithed'
+import { CHANNEL } from './kithed'
 
 /** A live table run on Kith (docs/adr/006-kith-managed-tables.md): the link, the panel, the answer. */
 
@@ -70,7 +73,9 @@ function world(kith = fakeKith()) {
     await call(RAE, 'POST', 'join/', { invite: t.invite })
     return t
   }
-  return { call, table, kith, sql, told }
+  const link = (id: string) => kithed.link(sql, rooms, kith, id)
+  const send = (more: Partial<CampaignCopy>) => kithed.send(sql, rooms, kith, more)
+  return { call, table, kith, sql, told, link, send }
 }
 
 describe('a Kith table’s Discord channel and recaps', () => {
@@ -79,14 +84,11 @@ describe('a Kith table’s Discord channel and recaps', () => {
       .query('select channel_id, guild_id, account_id, campaign_id from discord_channels')
       .all()
 
-  it('binds the Kith channel to the campaign when the GM links, and only then', async () => {
-    const { call, table, sql } = world()
+  it('binds the channel Kith.town has for it once it is linked', async () => {
+    const { call, table, sql, link } = world()
     const t = await table()
-    await call(RAE, 'GET', `${t.id}/kith/`)
     expect(bound(sql)).toEqual([])
-    const linked = (await (
-      await call(GM, 'PUT', `${t.id}/kith/`, { link: 'https://kith.town/table/campaign/c1' })
-    ).json()) as { table: { recent: { recaps: { body: string }[] }[] } }
+    await link(t.id)
     expect(bound(sql)).toEqual([
       {
         channel_id: '200000000000000002',
@@ -95,27 +97,28 @@ describe('a Kith table’s Discord channel and recaps', () => {
         campaign_id: 'camp1'
       }
     ])
-    expect(linked.table.recent[0]?.recaps[0]?.body).toBe('It held.')
+    const seen = (await (await call(GM, 'GET', `${t.id}/kith/`)).json()) as {
+      table: { recent: { recaps: { body: string }[] }[] }
+    }
+    expect(seen.table.recent[0]?.recaps[0]?.body).toBe('It held.')
   })
 
-  it('a seated player reading the table never binds; a Kith table with no channel binds nothing', async () => {
+  it('a campaign opened last has the channel two share, and never takes back one let go', async () => {
     const kith = fakeKith()
     kith.state.channel = false
-    const { call, table, sql } = world(kith)
+    const { call, table, sql, link, send } = world(kith)
     const t = await table()
-    await call(GM, 'PUT', `${t.id}/kith/`, { link: 'https://kith.town/table/campaign/c1' })
+    await link(t.id)
     await call(GM, 'GET', `${t.id}/kith/`)
     expect(bound(sql)).toEqual([])
-    kith.state.channel = true
-    await call(RAE, 'GET', `${t.id}/kith/`)
-    expect(bound(sql)).toEqual([])
-    // A page left open binds one picked since.
-    await call(GM, 'GET', `${t.id}/kith/?again`)
+    await send({ channel: CHANNEL })
     expect(bound(sql)).toHaveLength(1)
-    // But one another campaign has by now stays there until this one is opened.
+    // Another campaign has it by now: it stays there until this one is opened by its GM.
     const at = () => (bound(sql)[0] as { campaign_id: string }).campaign_id
     sql.sqlite.query("update discord_channels set campaign_id = 'camp2', kith_table = 't2'").run()
     await call(GM, 'GET', `${t.id}/kith/?again`)
+    await call(RAE, 'GET', `${t.id}/kith/`)
+    await send({ name: 'Iron Coast' })
     expect(at()).toBe('camp2')
     // Nor does one its GM let go there come here by itself.
     sql.sqlite.query('delete from discord_channels').run()
@@ -128,7 +131,6 @@ describe('a Kith table’s Discord channel and recaps', () => {
     expect(at()).toBe('camp1')
   })
 
-  const link = { link: 'https://kith.town/table/campaign/c1' }
   const bind = (
     sql: ReturnType<typeof testSql>,
     channel: string,
@@ -142,27 +144,27 @@ describe('a Kith table’s Discord channel and recaps', () => {
       .run(channel, account, camp, kithTable)
 
   it('stays let go once unbound', async () => {
-    const { call, table, kith, sql } = world()
+    const { call, table, sql, link, send } = world()
     const t = await table()
-    await call(GM, 'PUT', `${t.id}/kith/`, link)
+    await link(t.id)
     // As `/duality unbind` leaves it (`botStore.ts`).
     sql.sqlite
       .query("insert into channels_let_go values (?, 'camp1', '200000000000000002')")
       .run(GM.accountId)
     sql.sqlite.query('delete from discord_channels').run()
-    for (const has of [true, false, true]) {
-      kith.state.channel = has
+    for (const channel of [CHANNEL, null, CHANNEL]) {
+      await send({ channel })
       await call(GM, 'GET', `${t.id}/kith/`)
       expect(bound(sql)).toEqual([])
     }
   })
 
   it('takes the place of the one Kith named before, and of none bound by hand', async () => {
-    const { call, table, sql } = world()
+    const { table, sql, link } = world()
     const t = await table()
     bind(sql, '300000000000000003', GM.accountId, 'camp1', t.id)
     bind(sql, '400000000000000004', GM.accountId, 'camp1')
-    await call(GM, 'PUT', `${t.id}/kith/`, link)
+    await link(t.id)
     expect(
       bound(sql)
         .map(b => (b as { channel_id: string }).channel_id)
@@ -171,38 +173,37 @@ describe('a Kith table’s Discord channel and recaps', () => {
   })
 
   it('moves from another campaign Kith named it for', async () => {
-    const { call, table, sql } = world()
+    const { table, sql, link } = world()
     const t = await table()
     bind(sql, '200000000000000002', KIT.accountId, 'old', 'oldtable1')
-    await call(GM, 'PUT', `${t.id}/kith/`, link)
+    await link(t.id)
     expect(bound(sql)).toMatchObject([{ account_id: GM.accountId, campaign_id: 'camp1' }])
   })
 
   it('keeps its date when bound here already, so posts stay where they went', async () => {
-    const { call, table, sql } = world()
+    const { table, sql, link } = world()
     const t = await table()
     bind(sql, '200000000000000002', GM.accountId, 'camp1')
-    await call(GM, 'PUT', `${t.id}/kith/`, link)
+    await link(t.id)
     expect(sql.sqlite.query('select created_at from discord_channels').all()).toEqual([
       { created_at: 0 }
     ])
   })
 
   it('is let go when Kith has none for it any more', async () => {
-    const { call, table, kith, sql } = world()
+    const { table, sql, link, send } = world()
     const t = await table()
-    await call(GM, 'PUT', `${t.id}/kith/`, link)
+    await link(t.id)
     expect(bound(sql)).toHaveLength(1)
-    kith.state.channel = false
-    await call(GM, 'GET', `${t.id}/kith/`)
+    await send({ channel: null })
     expect(bound(sql)).toEqual([])
   })
 
   it('is never taken from another campaign, but from one deleted', async () => {
-    const { call, table, sql } = world()
+    const { call, table, sql, link } = world()
     const t = await table()
     bind(sql, '200000000000000002', KIT.accountId, 'other')
-    await call(GM, 'PUT', `${t.id}/kith/`, link)
+    await link(t.id)
     expect(bound(sql)).toMatchObject([{ account_id: KIT.accountId, campaign_id: 'other' }])
     sql.sqlite
       .query(
@@ -216,11 +217,11 @@ describe('a Kith table’s Discord channel and recaps', () => {
 
 describe('a seated player’s character on their Kith seat', () => {
   it('is said again by the room when their page asks, and by nobody else’s', async () => {
-    const { call, table, told } = world()
+    const { call, table, told, link } = world()
     const t = await table()
     const ask = (as: Identity) => call(as, 'PUT', `${t.id}/kith/character/`)
     expect((await ask(RAE)).status).toBe(404)
-    await call(GM, 'PUT', `${t.id}/kith/`, { link: 'https://kith.town/table/campaign/c1' })
+    await link(t.id)
     expect((await (await ask(RAE)).json()) as unknown).toEqual({ synced: true })
     expect((await ask(GM)).status).toBe(403)
     expect(told).toEqual([RAE.accountId])
@@ -228,13 +229,10 @@ describe('a seated player’s character on their Kith seat', () => {
 })
 
 describe('a live table run on Kith', () => {
-  it('the GM links a Kith table they run; the party sees it, asked as each of them', async () => {
-    const { call, table, kith } = world()
+  it('everyone in it sees its Kith.town side, asked as each of them', async () => {
+    const { call, table, kith, link } = world()
     const t = await table()
-    const linked = await call(GM, 'PUT', `${t.id}/kith/`, {
-      link: 'https://kith.town/table/campaign/c1'
-    })
-    expect(linked.status).toBe(200)
+    await link(t.id)
     const seen = (await (await call(RAE, 'GET', `${t.id}/kith/`)).json()) as {
       table: { name: string; url: string }
     }
@@ -245,69 +243,6 @@ describe('a live table run on Kith', () => {
     expect(kith.state.viewers.at(-1)).toBe('2')
     const tables = (await (await call(RAE, 'GET', '')).json()) as { tables: TableInfo[] }
     expect(tables.tables[0]?.kithCampaignId).toBe('c1')
-  })
-
-  it('seats a player Kith.town has not seated yet as they open the table, so they see it too', async () => {
-    const { call, kith, sql } = world()
-    // Joined before a seat here was a seat on Kith.town: the table is hidden from them there.
-    const RILEY = who('riley', '444444444444444444')
-    sql.sqlite
-      .query(
-        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)'
-      )
-      .run(RILEY.accountId, RILEY.discordId)
-    kith.state.membersOnly = true
-    const t = (await (
-      await call(GM, 'POST', '', { campaignId: 'camp1', name: 'Marlowe', fear: 0, countdowns: [] })
-    ).json()) as TableInfo
-    await call(RILEY, 'POST', 'join/', { invite: t.invite })
-    expect((await call(GM, 'PUT', `${t.id}/kith/`, { link: 'c1' })).status).toBe(200)
-    expect(kith.state.seats).toEqual([])
-    const read = async (as: Identity) =>
-      (
-        (await (await call(as, 'GET', `${t.id}/kith/`)).json()) as {
-          table: { runs: boolean } | null
-        }
-      ).table
-    expect(await read(GM)).toMatchObject({ runs: true })
-    expect(await read(RILEY)).toMatchObject({ name: 'The Hollow Crown', runs: false })
-    expect(kith.state.seats).toEqual([RILEY.discordId])
-    // Seated once: the next read asks nothing more.
-    await read(RILEY)
-    expect(kith.state.seats).toEqual([RILEY.discordId])
-    // They leave the table on Kith.town (their record there stays): opening the table here
-    // never seats them there again; only leaving it here and joining again would.
-    kith.state.seated.delete(RILEY.discordId)
-    expect(await read(RILEY)).toBeNull()
-    expect(kith.state.seats).toEqual([RILEY.discordId])
-  })
-
-  it('Kith.town away seats nobody: a player’s read waits on one call, not two', async () => {
-    const { call, kith, sql } = world()
-    const RILEY = who('riley', '444444444444444444')
-    sql.sqlite
-      .query(
-        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)'
-      )
-      .run(RILEY.accountId, RILEY.discordId)
-    const t = (await (
-      await call(GM, 'POST', '', { campaignId: 'camp1', name: 'Marlowe', fear: 0, countdowns: [] })
-    ).json()) as TableInfo
-    await call(RILEY, 'POST', 'join/', { invite: t.invite })
-    expect((await call(GM, 'PUT', `${t.id}/kith/`, { link: 'c1' })).status).toBe(200)
-    kith.state.membersOnly = true
-    kith.state.up = false
-    kith.state.asks.length = 0
-    expect((await (await call(RILEY, 'GET', `${t.id}/kith/`)).json()) as object).toEqual({
-      table: null,
-      why: 'away'
-    })
-    expect(kith.state.asks.filter(a => a.startsWith('PUT'))).toEqual([])
-    // Back: the seat Kith never answered is asked again.
-    kith.state.up = true
-    expect(
-      ((await (await call(RILEY, 'GET', `${t.id}/kith/`)).json()) as { table: unknown }).table
-    ).toMatchObject({ name: 'The Hollow Crown' })
   })
 
   it('says why there is no Kith.town side: being set up, or no seat there', async () => {
@@ -321,9 +256,9 @@ describe('a live table run on Kith', () => {
   })
 
   it('the GM hides the Kith.town section for everyone and shows it again; a player may not', async () => {
-    const { call, table } = world()
+    const { call, table, link } = world()
     const t = await table()
-    expect((await call(GM, 'PUT', `${t.id}/kith/`, { link: 'c1' })).status).toBe(200)
+    await link(t.id)
     expect((await call(RAE, 'PUT', `${t.id}/kith/hide/`, { hidden: true })).status).toBe(403)
     expect((await call(GM, 'PUT', `${t.id}/kith/hide/`, { hidden: 'yes' })).status).toBe(400)
     expect(
@@ -346,25 +281,17 @@ describe('a live table run on Kith', () => {
     expect(seen.table?.name).toBe('The Hollow Crown')
   })
 
-  it('refuses a link that is not Kith, a table the GM does not run, a player, and a stranger', async () => {
-    const { call, table } = world()
+  it('shows nothing of it to a stranger', async () => {
+    const { call, table, link } = world()
     const t = await table()
-    const refusal = async (r: Response) =>
-      ((await r.json()) as { errorMessage: string }).errorMessage
-    expect(
-      await refusal(await call(GM, 'PUT', `${t.id}/kith/`, { link: 'https://example.com' }))
-    ).toBe(KITH_REFUSALS.notALink)
-    expect(await refusal(await call(GM, 'PUT', `${t.id}/kith/`, { link: 'nope1' }))).toBe(
-      KITH_REFUSALS.notFound
-    )
-    expect((await call(RAE, 'PUT', `${t.id}/kith/`, { link: 'c1' })).status).toBe(403)
+    await link(t.id)
     expect((await call(KIT, 'GET', `${t.id}/kith/`)).status).toBe(404)
   })
 
-  it('a player answers the next session on Kith; a blank link unlinks', async () => {
-    const { call, table } = world()
+  it('a player answers the next session on Kith', async () => {
+    const { call, table, link } = world()
     const t = await table()
-    await call(GM, 'PUT', `${t.id}/kith/`, { link: 'c1' })
+    await link(t.id)
     const answered = (await (
       await call(RAE, 'PUT', `${t.id}/kith/answer/`, { sessionId: 's1', intent: 'in' })
     ).json()) as { table: { next: { myIntent: string } } }
@@ -375,17 +302,12 @@ describe('a live table run on Kith', () => {
     expect(
       (await call(RAE, 'PUT', `${t.id}/kith/answer/`, { sessionId: 's1', intent: 'late' })).status
     ).toBe(400)
-    await call(GM, 'PUT', `${t.id}/kith/`, { link: ' ' })
-    expect((await (await call(RAE, 'GET', `${t.id}/kith/`)).json()) as object).toEqual({
-      table: null,
-      why: 'setup'
-    })
   })
 
   it('with Kith unreachable or unbound, the table says so and plays on', async () => {
-    const { call, table, kith } = world()
+    const { call, table, kith, link } = world()
     const t = await table()
-    await call(GM, 'PUT', `${t.id}/kith/`, { link: 'c1' })
+    await link(t.id)
     kith.state.up = false
     expect((await (await call(RAE, 'GET', `${t.id}/kith/`)).json()) as object).toEqual({
       table: null,
@@ -404,88 +326,33 @@ describe('a live table run on Kith', () => {
 })
 
 describe('a table made here runs on Kith.town on its own', () => {
-  it('asks Kith.town for its side, as its GM, while the table is not on Kith.town', async () => {
-    const { call, kith, sql } = world()
+  it('is linked as its GM opens it, and never asked for again once taken off', async () => {
     const boss = who('boss', '123456789012345678')
+    const { call, kith, sql } = world(fakeKith({ gm: boss.discordId }))
     sql.sqlite
       .query(
         'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)'
       )
       .run(boss.accountId, boss.discordId)
-    const open = () =>
-      call(boss, 'POST', '', { campaignId: 'camp1', name: 'Marlowe', fear: 0, countdowns: [] })
-    await open()
+    const table = { campaignId: 'camp1', name: 'Marlowe', fear: 0, countdowns: [] }
+    const open = async () => (await (await call(boss, 'POST', '', table)).json()) as TableInfo
+    const { id } = await open()
+    const site = { url: 'https://duality.town/campaigns/g/camp1/', takes: 12, players: [] }
     expect(kith.state.asked).toEqual([
-      { viewer: boss.discordId, body: { siteCampaignId: 'camp1', name: 'Marlowe' } }
+      { viewer: boss.discordId, body: { siteCampaignId: 'camp1', name: 'Marlowe', site } }
     ])
-    // Kith answered: opening it again asks nothing more while Kith links it.
-    await open()
+    expect(await open()).toMatchObject({ kithCampaignId: 'c1', invite: kith.state.copy?.invite })
     expect(kith.state.asked).toHaveLength(1)
-    // Linked, or taken off for good (kept by campaign, so a table made again stays off): nothing more.
-    const t = sql.sqlite.query('select id, kith_asked_id from live_tables').get() as {
-      id: string
-      kith_asked_id: string
-    }
-    expect(t.kith_asked_id).toBe('c1')
-    sql.sqlite.query("update live_tables set kith_campaign_id = 'c1'").run()
-    await open()
-    expect(kith.state.asked).toHaveLength(1)
-    sql.sqlite.query('update live_tables set kith_campaign_id = null').run()
-    // Taken off before Kith linked it: the Kith table it asked for is named, so provisioning it is refused.
-    takenOffBefore(sql, t.id)
-    expect(sql.sqlite.query('select kith_campaign_id from kith_off').get()).toEqual({
-      kith_campaign_id: 'c1'
-    })
-    await call(boss, 'DELETE', `${t.id}/`)
-    await open()
-    expect(kith.state.asked).toHaveLength(1)
-  })
 
-  it('its GM can no longer take it off Kith.town, only hide its section', async () => {
-    const { call, table } = world()
-    const t = await table()
-    await call(GM, 'PUT', `${t.id}/kith/`, { link: 'c1' })
-    const off = await call(GM, 'PUT', `${t.id}/kith/`, { link: null, off: true })
-    expect(off.status).toBe(409)
-    expect(((await off.json()) as { errorMessage: string }).errorMessage).toBe(
-      KITH_REFUSALS.cantTakeOff
-    )
-    const seen = (await (await call(GM, 'GET', `${t.id}/kith/`)).json()) as {
-      table: { name: string } | null
-    }
-    expect(seen.table?.name).toBe('The Hollow Crown')
-  })
-
-  it('a table its GM took off Kith.town before stays off: nothing links it again', async () => {
-    const { call, table, sql } = world()
-    const t = await table()
-    await call(GM, 'PUT', `${t.id}/kith/`, { link: 'c1' })
-    takenOffBefore(sql, t.id)
-    expect((await (await call(GM, 'GET', `${t.id}/kith/`)).json()) as unknown).toEqual({
+    // Taken off for good before that was retired.
+    takenOffBefore(sql, id)
+    sql.sqlite.query('delete from kith_copies').run()
+    await open()
+    expect((await (await call(boss, 'GET', `${id}/kith/`)).json()) as unknown).toEqual({
       table: null,
       off: true
     })
-    const again = await call(GM, 'PUT', `${t.id}/kith/`, { link: 'c1' })
-    expect(again.status).toBe(409)
-    expect(((await again.json()) as { errorMessage: string }).errorMessage).toBe(KITH_REFUSALS.off)
-  })
-
-  it('a blank link alone, from a page open from before, only unlinks', async () => {
-    const { call, table } = world()
-    const t = await table()
-    await call(GM, 'PUT', `${t.id}/kith/`, { link: 'c1' })
-    expect(
-      (await (await call(GM, 'PUT', `${t.id}/kith/`, { link: null })).json()) as unknown
-    ).toEqual({
-      table: null
-    })
-    expect((await call(GM, 'PUT', `${t.id}/kith/`, { link: 'c1' })).status).toBe(200)
-  })
-
-  it('only its GM takes it off', async () => {
-    const { call, table } = world()
-    const t = await table()
-    expect((await call(RAE, 'PUT', `${t.id}/kith/`, { link: null, off: true })).status).toBe(403)
+    expect(kith.state.asked).toHaveLength(1)
   })
 })
 
@@ -494,7 +361,7 @@ describe('the Safety tab, which Kith.town keeps', () => {
   const linked = async (kith = fakeKith()) => {
     const w = world(kith)
     const t = await w.table()
-    await w.call(GM, 'PUT', `${t.id}/kith/`, { link: 'c1' })
+    await w.link(t.id)
     return { ...w, path: `${t.id}/kith/safety/` }
   }
 
