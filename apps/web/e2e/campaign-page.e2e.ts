@@ -122,6 +122,8 @@ test('a name in the fight goes to its stat block', async ({ page }) => {
   await page.getByRole('link', { name: 'Giant Rat', exact: true }).first().click()
   const block = page.getByRole('heading', { name: /^Giant Rat/ })
   await expect(block).toBeInViewport()
+  // The page scrolls there smoothly: its first pixel is in view well before it arrives.
+  await (await block.elementHandle())?.waitForElementState('stable')
   // Clear of what stays at the top of the window.
   const clear = await block.evaluate(el => {
     const { left, top, height } = el.getBoundingClientRect()
