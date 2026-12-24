@@ -15,14 +15,52 @@ permissions:
   checks: read
   pull-requests: read
 
+# A new push supersedes the in-flight run of the same PR; every commit on main
+# keeps its own verdict.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  test:
+  # Every gate (gates.config.ts, the registry pre-push reads), split over
+  # runners because the browser specs take most of the time. `site` runs whatever
+  # the others don't name, so a new gate needs no change here. Each part builds
+  # the site first.
+  gates:
     if: github.event_name != 'schedule'
+    strategy:
+      # Every part reports, so one push shows every failure.
+      fail-fast: false
+      matrix:
+        include:
+          - part: site
+            run: bun run check --skip=e2e
+          - part: e2e 1/3
+            run: bunx playwright install chromium --only-shell && E2E_SHARD=1/3 bun run check build e2e
+          - part: e2e 2/3
+            run: bunx playwright install chromium --only-shell && E2E_SHARD=2/3 bun run check build e2e
+          - part: e2e 3/3
+            run: bunx playwright install chromium --only-shell && E2E_SHARD=3/3 bun run check build e2e
+    name: gates (${{ matrix.part }})
     uses: alxjrvs/ci/.github/workflows/test.yml@v1
     with:
-      # The browser the e2e gate launches (headless only), then the same gate
-      # registry as pre-push (gates.config.ts).
-      run: bunx playwright install chromium --only-shell && bun run check
+      # The specs launch Chromium headless, so only its headless shell is installed.
+      run: ${{ matrix.run }}
+  # The one required check, whatever the parts above are called: `main` waits on
+  # `test / Test`, so the name is written out.
+  test:
+    name: test / Test
+    needs: [gates]
+    if: always() && github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every part passed
+        env:
+          RESULT: ${{ needs.gates.result }}
+        run: |
+          echo "gates: $RESULT"
+          [ "$RESULT" = success ]
   audit:
     uses: alxjrvs/ci/.github/workflows/audit.yml@v1
   review:
