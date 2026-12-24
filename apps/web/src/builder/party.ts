@@ -17,7 +17,6 @@ export type Ally = {
   account: string
   /** The player's Discord display name. */
   player: string
-  online: boolean
   c: Character
   /** The ally's full sheet, read only, in the campaign. */
   sheet: string
@@ -65,7 +64,6 @@ export function partyOf(
     allies.push({
       account: s.accountId,
       player: s.name,
-      online: s.online,
       c,
       sheet: links.sheet(s.accountId)
     })

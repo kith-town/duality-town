@@ -190,7 +190,6 @@ function member(p: Pc, c: Campaign, players: ReturnType<typeof usePlayers>) {
     key: p.member.id,
     name: p.name,
     sheet: sheetOf(p, c),
-    online: seat ? player?.online === true : undefined,
     // What a player brought is only known once the room is read: until then, as it was last.
     says: !p.character
       ? player
@@ -201,8 +200,6 @@ function member(p: Pc, c: Campaign, players: ReturnType<typeof usePlayers>) {
         : undefined
   }
 }
-
-const STEP = { planned: 'Run', running: 'Resume', done: 'Look back' }
 
 function Encounters({ c, add }: { c: Campaign; add: () => void }) {
   return (
@@ -218,9 +215,7 @@ function Encounters({ c, add }: { c: Campaign; add: () => void }) {
     >
       {c.encounters.length === 0 ? (
         <>
-          <p className="says">
-            Spend Battle Points on adversaries, then run the fight with live Hit Points and Stress.
-          </p>
+          <p className="says">Spend Battle Points on adversaries, and set the scene around them.</p>
           <Button native>
             <button type="button" className="btn" onClick={add}>
               Build the first encounter
@@ -233,9 +228,8 @@ function Encounters({ c, add }: { c: Campaign; add: () => void }) {
             const b = encounterBudget(c, e)
             const count = e.roster.reduce((n, l) => n + l.count, 0)
             const name = e.name || 'Untitled encounter'
-            const now = e.status === 'running'
             return (
-              <li key={e.id} className={now ? 'on' : e.status === 'done' ? 'off' : undefined}>
+              <li key={e.id}>
                 <span>
                   <a className="name" href={href.encounter(c.id, e.id)}>
                     {name}
@@ -245,13 +239,6 @@ function Encounters({ c, add }: { c: Campaign; add: () => void }) {
                     {b.total} Battle Points
                   </small>
                 </span>
-                <a
-                  className={now ? 'go' : 'mini'}
-                  href={href.run(c.id, e.id)}
-                  aria-label={`${STEP[e.status]}: ${name}`}
-                >
-                  {STEP[e.status]}
-                </a>
               </li>
             )
           })}

@@ -106,7 +106,7 @@ function Who({
 }: {
   desk: Desk
   table: AtTable | null
-  campaign: { href: string; name: string; fear: number } | undefined
+  campaign: { href: string; name: string; fear?: number } | undefined
 }) {
   const back = table?.back ?? (readOnly ? null : { href: href.roster, label: 'All characters' })
   return (
@@ -138,9 +138,10 @@ function Who({
           <a
             className="who-camp"
             href={campaign.href}
-            title={`Fear ${campaign.fear} of ${MAX_FEAR}`}
+            title={campaign.fear === undefined ? undefined : `Fear ${campaign.fear} of ${MAX_FEAR}`}
           >
-            {campaign.name}, Fear {campaign.fear}
+            {campaign.name}
+            {campaign.fear !== undefined && `, Fear ${campaign.fear}`}
           </a>
         )}
       </div>
@@ -385,7 +386,7 @@ export function DarkHalf({
   /** Puts a death move's roll in the sheet's log. */
   keep: Parameters<typeof LastMarks>[0]['keep']
   table: AtTable | null
-  campaign: { href: string; name: string; fear: number } | undefined
+  campaign: { href: string; name: string; fear?: number } | undefined
   /** What stays in view, measured so a tall one sticks by its foot. */
   stay: RefObject<HTMLDivElement | null>
 }) {

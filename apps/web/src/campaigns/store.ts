@@ -179,7 +179,6 @@ export type Route =
   | { view: 'list' }
   | { view: 'campaign'; id: string; tab: CampaignTab }
   | { view: 'encounter'; id: string; eid: string; tab: EncounterTab }
-  | { view: 'run'; id: string; eid: string }
   | { view: 'homebrew'; id: string; slug: string; back: string | null }
   /** A seat's sheet, with the Builder's own pages: `…/pc/<account>/features/`, `…/story/`, `…/log/` and the rest. */
   | { view: 'pc'; id: string; account: string; page: SheetPage }
@@ -221,9 +220,7 @@ export function parse(parts: string[]): Route {
   if (e === 'h' && eid)
     return { view: 'homebrew', id, slug: eid, back: run === 'e' && back ? back : null }
   if (e === 'e' && eid)
-    return run === 'run'
-      ? { view: 'run', id, eid }
-      : { view: 'encounter', id, eid, tab: run === 'scene' ? 'scene' : 'adversaries' }
+    return { view: 'encounter', id, eid, tab: run === 'scene' ? 'scene' : 'adversaries' }
   return { view: 'campaign', id, tab: CAMPAIGN_TABS.find(t => t === e) ?? 'overview' }
 }
 
@@ -252,7 +249,6 @@ export const href = {
   /** Its scene has a page of its own; its adversaries are at the encounter's own address. */
   encounter: (id: string, eid: string, tab: EncounterTab = 'adversaries') =>
     `${g(id)}e/${eid}/${tab === 'adversaries' ? '' : `${tab}/`}`,
-  run: (id: string, eid: string) => `${g(id)}e/${eid}/run/`,
   homebrew: (id: string, slug: string, back?: string) =>
     `${g(id)}h/${slug}/${back ? `e/${back}/` : ''}`,
   /** A player's sheet: from the GM's campaign, or from a table the viewer plays at. */

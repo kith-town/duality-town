@@ -1,7 +1,7 @@
 /**
- * A fight as it runs: who is on the table, how a changed roster reaches it
- * without losing a mark, and what an adversary's attack deals right now.
- * Pure functions, so the run screen and the tests agree.
+ * A fight: who is on the table, how a changed roster reaches it without losing
+ * a mark, and what an adversary's attack deals right now. The screen that ran
+ * one is away for now (Jrvs, December 2026); the marks a campaign holds are kept.
  */
 import { parseDamage, rollDamage } from '../builder/rolls'
 import type { Campaign, Combatant, Encounter } from './campaign'

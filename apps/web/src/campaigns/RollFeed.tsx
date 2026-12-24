@@ -91,8 +91,7 @@ export function RollFeed({
 }
 
 /**
- * The GM's own look at them, on the campaign page and the run screen: nothing before players
- * join. `joined`: somebody has, so while their table is out of reach it says so.
+ * The GM's own look at them, on the campaign page: nothing before players join. `joined`: somebody has, so while their table is out of reach it says so.
  */
 export function GmRolls({ c, joined = false }: { c: Campaign; joined?: boolean }) {
   const info = useCampaignTable(c)

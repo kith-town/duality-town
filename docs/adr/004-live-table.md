@@ -24,8 +24,8 @@ PLAN.md's Phase 4, built the way salvageunion.io builds its Game rooms (SU-SRD A
   party as members with a `seat`, so encounter maths uses the real levels. A player assigns one of
   their own characters to the campaign, on joining or later; the room keeps the assignment, so it
   holds on every device (the view runs the Builder's account sync to find the character there). The
-  character stays theirs in the Builder; the table view marks HP, Stress, Hope and Armor through the Builder's
-  store and sends the body after every change, with the player's notes left out.
+  character stays theirs in the Builder, the one place it is marked (Jrvs, December 2026: the campaign
+  only links to it); every change is sent to the room, with the player's notes left out.
 - **The whole table is one snapshot.** Every change answers every socket with the table as that
   account sees it. A table is a GM and up to twelve players, a few kilobytes; a diff protocol would
   buy nothing.

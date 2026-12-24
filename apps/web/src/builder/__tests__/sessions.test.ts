@@ -7,7 +7,7 @@ const pc = (id: string, patch: Partial<Character> = {}, play: Partial<Character[
   const c = newCharacter(id)
   return { ...c, name: id, ...patch, play: { ...c.play, ...play } }
 }
-const ally = (c: Character): Ally => ({ account: c.id, player: c.id, online: true, c, sheet: '' })
+const ally = (c: Character): Ally => ({ account: c.id, player: c.id, c, sheet: '' })
 
 describe('a new session', () => {
   const halfling = pc('Bram', { ancestry: 'halfling' })

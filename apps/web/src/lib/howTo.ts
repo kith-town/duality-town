@@ -139,10 +139,10 @@ export const HOW_TO: HowTo = {
     },
     {
       slug: 'run-a-fight',
-      title: 'Build and run a fight',
-      summary: 'Spend Battle Points, then track it live.',
+      title: 'Build a fight',
+      summary: 'Spend Battle Points on adversaries.',
       group: 'running',
-      lede: 'Build an encounter ahead of time, then run it from one screen.',
+      lede: 'Build an encounter ahead of time, with its adversaries’ stat blocks to hand.',
       steps: [
         {
           title: 'Press “New encounter” on your campaign, or “Build the first encounter”.',
@@ -153,8 +153,8 @@ export const HOW_TO: HowTo = {
           text: 'The bar shows how many points are left. You can add an environment, or write your own adversary.'
         },
         {
-          title: 'Run it.',
-          text: 'Mark Hit Points and Stress, spend Fear and move countdowns next to the stat blocks.'
+          title: 'Set the scene.',
+          text: 'Pick how much Fear it’s worth, and write down what the adversaries want. In play, a name opens its stat block, and Fear and countdowns are on the campaign’s page.'
         }
       ],
       notes: [

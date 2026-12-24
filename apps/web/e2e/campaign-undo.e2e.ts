@@ -71,37 +71,8 @@ test('an encounter takes the size and tier of the party as it is now', async ({ 
   await expect(page.locator('.adj-row.gone')).toContainText('No longer applies')
 })
 
-test('a fight says what a hit marks, keeps the attack beside its damage, and undoes a mark', async ({
-  page
-}) => {
+test('the address of a fight, from before, opens its encounter', async ({ page }) => {
   await open(page, '/campaigns/g/c1/e/e1/run/')
-  const card = page.locator('.run-card').filter({ hasText: 'Cave Ogre' })
-  await expect(
-    card.getByRole('img', {
-      name: 'Damage: any marks 1 HP, 8 or more 2 HP, 15 or more 3 HP'
-    })
-  ).toBeVisible()
-  await card.getByRole('button', { name: "Roll Cave Ogre's attack" }).click()
-  await expect(card.locator('.run-rolled')).toContainText(/Attack \d/)
-  await card.getByRole('button', { name: "Roll Cave Ogre's damage" }).click()
-  await expect(card.locator('.run-rolled')).toContainText(/Attack .*damage/)
-  const hp = page.getByRole('group', { name: /^Cave Ogre's Hit Points/ })
-  await hp.getByRole('button').nth(2).click()
-  await expect(hp).toHaveAccessibleName(/: 3 of 8/)
-  // The offer never covers the fight's own tabs on a phone.
-  const tab = page.getByRole('tab', { name: 'Scene' })
-  if (await tab.isVisible()) {
-    const foot = await page.locator('.undo-toast').boundingBox()
-    const row = await tab.boundingBox()
-    expect((foot?.y ?? 0) + (foot?.height ?? 0)).toBeLessThanOrEqual(row?.y ?? 0)
-  }
-  await undo(page)
-  await expect(hp).toHaveAccessibleName(/: 0 of 8/)
-})
-
-test('an adversary who joins the fight comes into view', async ({ page }) => {
-  await open(page, '/campaigns/g/c1/e/e1/run/')
-  await page.getByLabel('An adversary to add to the fight').selectOption('bear')
-  await page.getByRole('button', { name: 'Add', exact: true }).first().click()
-  await expect(page.locator('.run-card').filter({ hasText: 'Bear' })).toBeInViewport({ ratio: 0.9 })
+  await expect(page.locator('.enc .tally')).toHaveCount(2)
+  await expect(page.getByRole('button', { name: /^(Run|Resume)/ })).toHaveCount(0)
 })

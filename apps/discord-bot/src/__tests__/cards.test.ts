@@ -46,7 +46,7 @@ describe('cards', () => {
     expect(textOf(message(characterCard(c)))).toContain('Odd')
   })
 
-  test('the campaign card shows countdowns and encounters by status', () => {
+  test('the campaign card shows countdowns and how many encounters', () => {
     const g = summarizeCampaign({
       id: 'g',
       name: 'Sablewood',
@@ -59,7 +59,7 @@ describe('cards', () => {
     const text = textOf(message(campaignCard(g)))
     expect(text).toContain('Ivo (3)')
     expect(text).toContain('Ritual · 2 of 6 · Progress')
-    expect(text).toContain('1 running · 1 done')
+    expect(text).toContain('**Encounters** 2')
   })
 
   test('dropped dice are struck through and the flat bonus shown', () => {

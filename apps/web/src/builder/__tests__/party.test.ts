@@ -24,7 +24,6 @@ const pc = (id: string, patch: Partial<Character> = {}, play: Partial<Character[
 const ally = (c: Character, account = `acct-${c.id}`): Ally => ({
   account,
   player: `Player ${c.id}`,
-  online: true,
   c,
   sheet: `#/t/table/pc/${account}`
 })

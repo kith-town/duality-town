@@ -24,7 +24,7 @@ import {
   LIGHT,
   lineCost
 } from './encounter'
-import { picksOf, setTable, withCount, withOneMore } from './fight'
+import { picksOf, withCount, withOneMore } from './fight'
 import { useSeats } from './LiveTable'
 import { Check, counted, EntryOptions, InPlace } from './parts'
 import { partyTier, resolve } from './party'
@@ -33,12 +33,6 @@ import { ENCOUNTER_TABS, type EncounterTab, href, updateCampaign } from './store
 
 const TAB_NAMES: Record<EncounterTab, string> = { adversaries: 'Adversaries', scene: 'Scene' }
 
-/** What the button that opens the run screen says. */
-const RUN_LABEL: Record<Encounter['status'], string> = {
-  planned: 'Run encounter',
-  running: 'Resume',
-  done: 'Reopen'
-}
 const LEVELS = ['', 'Level 1', 'Levels 2–4', 'Levels 5–7', 'Levels 8–10']
 
 type Patch = (p: Partial<Encounter>) => void
@@ -62,19 +56,14 @@ export default function EncounterView({
   const picks = picksOf(c, e)
   const b = budget(e.partySize, e.tier, picks, e.choices)
 
-  // Resume and Reopen keep every mark; the run screen has Start over.
-  const run = () => {
-    patch({ status: 'running', table: setTable(c, e, e.table) })
-    navigate(href.run(c.id, e.id))
-  }
-
   const characters = useCharacters()
   const seats = useSeats(c)
   const pcs = c.party.map(m => resolve(m, characters, seats))
   const party = { partySize: pcs.length, tier: partyTier(c, pcs) }
+  // One marked done, from when fights were run here, keeps the party it was fought with.
   const stale =
     pcs.length > 0 &&
-    e.status === 'planned' &&
+    e.status !== 'done' &&
     (party.partySize !== e.partySize || party.tier !== e.tier)
 
   return (
@@ -141,13 +130,6 @@ export default function EncounterView({
             </a>
           ))}
         </nav>
-        <div className="acts">
-          <Button native variant="primary">
-            <button type="button" className="btn" onClick={run}>
-              {RUN_LABEL[e.status]}
-            </button>
-          </Button>
-        </div>
       </div>
       {tab === 'scene' ? (
         <Scene c={c} e={e} patch={patch} />

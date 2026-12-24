@@ -123,7 +123,12 @@ describe('routes', () => {
         tab
       })
     expect(at('/campaigns/g/abc/e/x1/')).toMatchObject({ view: 'encounter', tab: 'adversaries' })
-    expect(at('/campaigns/g/abc/e/x1/run/')).toEqual({ view: 'run', id: 'abc', eid: 'x1' })
+    expect(at('/campaigns/g/abc/e/x1/run/')).toEqual({
+      view: 'encounter',
+      id: 'abc',
+      eid: 'x1',
+      tab: 'adversaries'
+    })
     expect(at('/campaigns/g/abc/pc/acct/')).toEqual({
       view: 'pc',
       id: 'abc',
@@ -144,7 +149,12 @@ describe('routes', () => {
       page: 'sheet'
     })
     expect(at('/campaigns/join/inv/')).toEqual({ view: 'join', invite: 'inv' })
-    for (const path of [href.campaign('a'), href.run('a', 'e'), href.rules('a'), href.table('t')])
+    for (const path of [
+      href.campaign('a'),
+      href.encounter('a', 'e'),
+      href.rules('a'),
+      href.table('t')
+    ])
       expect(at(path).view).not.toBe('list')
   })
 

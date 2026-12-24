@@ -9,7 +9,7 @@ import { Halves, PageName, Waiting } from '../builder/Halves'
 import { cap } from '../builder/marks'
 import { Part } from '../builder/Part'
 import { seatCharacters } from '../builder/party'
-import { useCharacters } from '../builder/store'
+import { allCharacters, useCharacters } from '../builder/store'
 import BackupTools from '../components/BackupTools'
 import { SAVED_WHERE } from '../components/SaveNotice'
 import { ask } from '../lib/ask'
@@ -17,6 +17,7 @@ import { signIn } from '../lib/auth/session'
 import { download, fileName, parseJson } from '../lib/backup'
 import { useSignedOutHere } from '../lib/settling'
 import type { SyncStatus } from '../lib/syncStatus'
+import { stamp } from '../table/seat'
 import { useTable } from '../table/socket'
 import { type TableInfo, useTables } from '../table/tables'
 import { exportCampaigns, importCampaigns } from './backup'
@@ -37,7 +38,10 @@ const remove = async (c: Campaign) => {
     }. It cannot be undone.`,
     confirmLabel: 'Delete'
   })
-  if (sure) deleteCampaign(c.id)
+  if (!sure) return
+  deleteCampaign(c.id)
+  // The GM's own characters in it stay in the Builder, in no campaign.
+  for (const x of allCharacters()) if (x.campaign?.id === c.id) stamp(x.id, null)
 }
 
 export function List({
@@ -192,8 +196,7 @@ function Start({
             <b>Add the party.</b> Add characters you made in Build, or add them by name and level.
           </li>
           <li>
-            <b>Build an encounter.</b> Spend Battle Points on adversaries, then run it with live HP
-            and Stress.
+            <b>Build an encounter.</b> Spend Battle Points on adversaries, and set the scene.
           </li>
         </ol>
       )}
@@ -205,10 +208,9 @@ function Start({
   )
 }
 
-/** One they run: its name opens it, and a fight left running is a press away. */
+/** One they run: its name opens it. */
 function Mine({ c, characters }: { c: Campaign; characters: ReturnType<typeof useCharacters> }) {
   const pcs = c.party.map(m => resolve(m, characters))
-  const running = c.encounters.find(e => e.status === 'running')
   const last = [...c.sessions].sort((a, b) => b.number - a.number)[0]
   const name = c.name || 'Untitled campaign'
   return (
@@ -228,11 +230,6 @@ function Mine({ c, characters }: { c: Campaign; characters: ReturnType<typeof us
         </p>
       )}
       <div className="roster-acts">
-        {running && (
-          <a className="go" href={href.run(c.id, running.id)}>
-            Resume {running.name || 'the encounter'}
-          </a>
-        )}
         <span className="camp-more">
           <button
             type="button"

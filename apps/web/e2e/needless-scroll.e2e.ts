@@ -55,18 +55,12 @@ const visit = (page: Page, path: string) =>
   }, path)
 
 const HALVES = ['.half-dark', '.half-light']
-/** The run screen's: its dark half starts in the bar, and its light one is the fight. */
-const RUN_HALVES = ['header.half-dark', '[data-live-tab="Adversaries"]']
 
-/**
- * The page as it stands holds both rules; `what` names it in a failure. A view that
- * `fills` the window by design (the kit's `st-live`, whose regions scroll inside
- * it) may have room in it: only its footer is checked.
- */
-async function holds(page: Page, what: string, { fills = false } = {}) {
+/** The page as it stands holds both rules; `what` names it in a failure. */
+async function holds(page: Page, what: string) {
   await kitSettled(page)
-  expect.soft(await needlessScroll(page, fills ? { room: false } : {}), what).toEqual([])
-  for (const half of fills ? RUN_HALVES : HALVES)
+  expect.soft(await needlessScroll(page), what).toEqual([])
+  for (const half of HALVES)
     await expect.soft(page.locator(half).first(), `${what}: ${half}`).toBeVisible()
 }
 
@@ -163,9 +157,6 @@ test('a campaign scrolls only when its content demands it', async ({ page }) => 
   await page.getByRole('link', { name: 'Scene' }).click()
   await expect(page).toHaveURL(/\/scene\/$/)
   await holds(page, 'its scene')
-  await page.getByRole('button', { name: 'Run encounter' }).click()
-  await expect(page).toHaveURL(/\/run\/$/)
-  await holds(page, 'a running encounter', { fills: true })
 
   await visit(page, '/campaigns/')
   await expect(page.getByRole('button', { name: 'New campaign' })).toBeVisible()

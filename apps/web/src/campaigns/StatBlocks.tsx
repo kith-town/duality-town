@@ -1,8 +1,7 @@
 /**
  * An adversary or an environment in a campaign, as the reference draws one (styles/cards.css): its
  * name and what it is, its numbers each over its name, then its words. The encounter builder opens
- * one under its line, the homebrew editor draws the one being written, and the run screen puts a
- * fighter's marks in it.
+ * one under its line, and the homebrew editor draws the one being written.
  */
 import type { ReactNode } from 'react'
 import { Md } from '../builder/marks'
@@ -124,34 +123,22 @@ export function EnvironmentWords({ e }: { e: Environment }) {
 }
 
 /** One of them whole: its name leads to its page in the reference, where it has one. */
-export function StatCard({
+function StatCard({
   name,
   kind,
   href,
-  page,
-  act,
-  className = '',
   children
 }: {
   name: string
   kind: ReactNode
   href?: string | undefined
-  /** Its SRD page, for paper, which has no links. */
-  page?: number | undefined
-  /** At the end of the name's line. */
-  act?: ReactNode
-  className?: string
   children: ReactNode
 }) {
   return (
-    <article className={`rcard blk ${className}`.trim()}>
+    <article className="rcard blk">
       <header className="rcard-head">
         <h3 className="rcard-name">{href ? <a href={href}>{name}</a> : name}</h3>
-        <span className="rcard-kicker">
-          {kind}
-          {page && <span className="print-only">, SRD p.{page}</span>}
-        </span>
-        {act}
+        <span className="rcard-kicker">{kind}</span>
       </header>
       {children}
     </article>

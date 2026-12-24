@@ -121,12 +121,7 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
           <>
             <PageName back={LIST} title={name}>
               <p role="status">
-                <span
-                  className={`live-dot ${live && table.gm.online ? 'on' : ''}`}
-                  aria-hidden="true"
-                />
                 GM {table.gm.name}
-                {table.gm.online ? '' : ', away'}
                 {live ? '' : '. Reconnecting…'}
               </p>
             </PageName>
@@ -146,8 +141,7 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
                       : mine
                         ? builder.sheet(mine.id)
                         : undefined,
-                  says: you ? 'you' : ch ? s.name : 'choosing a character',
-                  online: s.online
+                  says: you ? 'you' : ch ? s.name : 'choosing a character'
                 }
               })}
             />
@@ -189,7 +183,7 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
               </select>
               {mine ? (
                 <>
-                  <PartyCard c={mine} editable />
+                  <PartyCard c={mine} own sheet={builder.sheet(mine.id)} />
                   <div role="status">
                     {atLastHitPoint(mine) && (
                       <p className="notice">
@@ -204,14 +198,14 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
                   <PartyCard c={upgrade(assigned)} />
                   <p className="says">
                     This character was made on another device. Open <a href="/build/">Build</a> on
-                    this device once while signed in, then you can mark it here.
+                    this device once while signed in, then you can play from its sheet.
                   </p>
                 </>
               ) : (
                 <>
                   <p className="says">
-                    Pick who you’re playing: the GM and the party see them, and what you mark here
-                    is saved to their sheet.
+                    Pick who you’re playing: the GM and the party see them, as you mark them on
+                    their sheet.
                   </p>
                   {/* Its finished sheet offers to play it here (`builder/SeatWaiting.tsx`). */}
                   <a className={characters.length ? 'btn ghost' : 'btn'} href={builder.start(null)}>
@@ -238,13 +232,7 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
                   ) : (
                     <article key={s.accountId} className="blk">
                       <h3>{s.name}</h3>
-                      <p className="says">
-                        <span
-                          className={`live-dot ${s.online ? 'on' : ''}`}
-                          title={s.online ? 'On Duality.town now' : 'Away'}
-                        />
-                        Choosing a character
-                      </p>
+                      <p className="says">Choosing a character</p>
                     </article>
                   )
                 })}

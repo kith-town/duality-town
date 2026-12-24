@@ -73,26 +73,19 @@ export type Member = {
   sheet?: string | undefined
   /** After the name: who plays them, or what is known of them. */
   says?: string | undefined
-  /** Whether their player has the campaign open; not said of a character with no player here. */
-  online?: boolean | undefined
 }
 
 /** Who is in it, a line each. The Party tab has them in full. */
 export function WhoIsIn({ members, children }: { members: Member[]; children?: ReactNode }) {
-  const here = members.filter(m => m.online).length
   return (
     <section className={`camp-who${members.length ? ' some' : ''}`} aria-label="Who is in it">
-      <div className="part-head">
-        <h2>Party</h2>
-        {here > 0 && <span className="of">{here} here now</span>}
-      </div>
+      <h2>Party</h2>
       {members.length > 0 && (
         <ul>
           {members.map(m => (
             <li key={m.key}>
               {m.sheet ? <a href={m.sheet}>{m.name}</a> : <b>{m.name}</b>}
               {m.says && <span className="of">{m.says}</span>}
-              {m.online && <span className="live-dot on" title="On Duality.town now" />}
             </li>
           ))}
         </ul>

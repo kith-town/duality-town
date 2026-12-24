@@ -91,13 +91,7 @@ export function Party({
                     {x}
                   </header>
                   {player ? (
-                    <p className="says">
-                      <span
-                        className={`live-dot ${player.online ? 'on' : ''}`}
-                        title={player.online ? 'On Duality.town now' : 'Away'}
-                      />
-                      Choosing a character
-                    </p>
+                    <p className="says">Choosing a character</p>
                   ) : p.member.seat ? (
                     <p className="says">Level {p.level}</p>
                   ) : (
