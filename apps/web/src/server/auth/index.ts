@@ -61,7 +61,7 @@ export type AuthDeps = {
   letCampaignsGo?: (who: Identity) => Promise<{ status: number; message: string } | null>
   /** Character artwork, deleted with the account (`../portraits.ts`). */
   portraits?: PortraitStore
-  /** The account's feedback notes not yet filed, gone with it (`../feedback.ts`). */
+  /** The account's feedback notes not yet emailed, gone with it (`../feedback.ts`). */
   forgetFeedback?: (who: Identity) => Promise<void>
   /**
    * The `KITH` binding: with it, this site's own sign-in page relays email sign-in to Kith.town

@@ -31,9 +31,9 @@ describe('/duality feedback', () => {
       'can’t be sent'
     )
   })
-  test('the issue names the bot as its source, never the sender', () => {
-    const issue = feedback.issueFor({ kind: 'suggestion', source: 'bot', text: 'Idea', page: null })
-    expect(issue.body).toContain('/duality feedback')
-    expect(issue.body).not.toContain(USER.id)
+  test('the email names the bot as its source, never the sender', () => {
+    const mail = feedback.mailFor({ kind: 'suggestion', source: 'bot', text: 'Idea', page: null })
+    expect(mail.text).toContain('/duality feedback')
+    expect(JSON.stringify(mail)).not.toContain(USER.id)
   })
 })

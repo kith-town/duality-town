@@ -4,4 +4,4 @@
 export const CONTACT = 'admin@duality.town'
 
 /** Bump when either page's substance changes. */
-export const LAST_UPDATED = '22 December 2026'
+export const LAST_UPDATED = '24 December 2026'

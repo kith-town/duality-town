@@ -1,8 +1,8 @@
 /**
  * Duality.town's feedback desk: the site's "Suggest or report" and
  * `/duality feedback` hold a note in the shared database, then the hourly
- * cron (the web Worker's `scheduled`) files it as a labelled issue on the
- * public duality-town repository, with no name on it. The desk is the kit's
+ * cron (the web Worker's `scheduled`) emails it to feedback@duality.town, with
+ * no name on it. The desk is the kit's
  * (`kithtown/worker/feedback`); these are Duality.town's settings and words.
  */
 import type { FeedbackKind, FeedbackRefusal } from 'kithtown/worker/feedback'
@@ -13,8 +13,8 @@ export type { FeedbackKind, FeedbackRefusal }
 /** Where a note came from: the site's form, or `/duality feedback`. */
 export type FeedbackSource = 'site' | 'bot'
 
-/** Where the issues go. Public: the form and the command say so. */
-export const FEEDBACK_REPO = 'kith-town/duality-town'
+/** Where the notes go. */
+export const FEEDBACK_TO = 'feedback@duality.town'
 
 /** The note's length bounds, in characters, and how many one sender may send in a day. */
 export const FEEDBACK_MIN = 10
@@ -31,16 +31,16 @@ export const FEEDBACK_REFUSAL: Readonly<Record<FeedbackRefusal, string>> = {
   limit: `That is ${FEEDBACK_DAILY_LIMIT} notes today. Thank you! Send more tomorrow.`
 }
 
-/** Each source's "Sent from …" words on the issue. */
+/** Each source's "Sent from …" words in the email. */
 export const FEEDBACK_SOURCES: Readonly<Record<FeedbackSource, string>> = {
   site: 'the site’s Suggest or report',
   bot: 'the Discord bot (/duality feedback)'
 }
 
-/** The desk: accept a note, sweep waiting notes into issues, drop a leaving account's notes. */
+/** The desk: accept a note, email waiting notes, drop a leaving account's notes. */
 export const feedback = feedbackDesk({
-  repo: FEEDBACK_REPO,
-  userAgent: 'duality.town feedback',
+  to: FEEDBACK_TO,
+  name: 'Duality.town feedback',
   sources: FEEDBACK_SOURCES,
   min: FEEDBACK_MIN,
   max: FEEDBACK_MAX,

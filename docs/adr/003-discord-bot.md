@@ -27,8 +27,7 @@ Three choices differ from SU's, each smaller:
 
 ## Not done
 
-- **Game features SU has and we don't:** `feedback` (a GitHub issue) waits for a public issue tracker.
-  Our `bind` also feeds a campaign's Fear.
+- **Ours alone:** `bind` also feeds a campaign's Fear, which SU has no like of.
 - **The full sheet comes from the Builder's own code.** `sheet` runs `upgrade` and `derive` from
   `apps/web/src/builder/character.ts`, so Evasion, thresholds, maxima, weapon damage and the loadout
   match the site exactly. That file and its `data.ts` are plain TypeScript over the reference JSON, so

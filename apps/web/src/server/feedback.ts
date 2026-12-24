@@ -2,13 +2,13 @@
  * The site's "Suggest or report" (`/feedback/`): `POST /api/feedback/` takes a
  * signed-in player's note into the feedback desk (`discord-bot/feedback`, the
  * kit's), where it waits for the hourly sweep (`sweepFeedback`, the Worker's
- * `scheduled`) to file it as a public GitHub issue with no name on it.
+ * `scheduled`) to email it to feedback@duality.town with no name on it.
  */
 
 import { FEEDBACK_REFUSAL, FEEDBACK_THANKS, feedback, feedbackKind } from 'discord-bot/feedback'
 import type { Identity } from 'kithtown/worker/auth'
 import type { D1Like } from 'kithtown/worker/d1'
-import { feedbackPage } from 'kithtown/worker/feedback'
+import { type FeedbackMailBinding, feedbackPage } from 'kithtown/worker/feedback'
 import { sameOrigin } from './auth/index'
 
 export const FEEDBACK_PATH = '/api/feedback/'
@@ -17,7 +17,7 @@ export const FEEDBACK_PATH = '/api/feedback/'
 export const FEEDBACK_CRON = '23 * * * *'
 
 /**
- * The page a note names, kept to what is safe in a public issue: an address
+ * The page a note names, kept to what an unnamed note may say: an address
  * inside the Builder or Campaigns can hold a private id or an invite, so only
  * the app's own door is named (`/build/`, `/campaigns/`).
  */
@@ -71,9 +71,12 @@ export async function handleFeedback(
   return Response.json({ message: FEEDBACK_THANKS })
 }
 
-/** The hourly sweep: waiting notes filed with `token`; without one they wait (a week at most). */
-export function sweepFeedback(db: D1Like, token: string | undefined, now = Date.now()) {
-  return feedback.sweep(db, token, fetch, now)
+/** The hourly sweep: waiting notes emailed through `EMAIL`; without it they wait (a week at most). */
+export function sweepFeedback(
+  env: { SHARED: D1Like; EMAIL?: FeedbackMailBinding; SITE_ENV?: string },
+  now = Date.now()
+) {
+  return feedback.sweep(env.SHARED, env.EMAIL, { now, staging: env.SITE_ENV === 'staging' })
 }
 
 /** A leaving account's notes, by either name the desk may know it by. */

@@ -62,7 +62,7 @@ describe('POST /api/feedback/', () => {
     })
     expect((await handleFeedback(forged, db, async () => ANA))?.status).toBe(403)
   })
-  test('a private address is never named in the public issue', () => {
+  test('a private address is never named in the email', () => {
     expect(publicPage('/campaigns/join/AbCdEf0123/')).toBe('/campaigns/')
     expect(publicPage('/build/c/abc123/')).toBe('/build/')
     expect(publicPage('/join/AbCdEf0123/')).toBeNull()
@@ -72,10 +72,21 @@ describe('POST /api/feedback/', () => {
     const db = testDatabase({ migrations: MIGRATIONS })
     expect(await handleFeedback(post({}, '/api/other/'), db, async () => ANA)).toBeNull()
   })
-  test('without a token the sweep files nothing, and a leaving account takes its notes', async () => {
+  test('the sweep emails a note to feedback@duality.town with no name on it, staging marked', async () => {
     const db = testDatabase({ migrations: MIGRATIONS })
     await handleFeedback(post({ text: 'A long enough idea' }), db, async () => ANA)
-    expect((await sweepFeedback(db, undefined)).filed).toBe(0)
+    const sent: unknown[] = []
+    const EMAIL = { send: async (mail: unknown) => void sent.push(mail) }
+    expect((await sweepFeedback({ SHARED: db, EMAIL, SITE_ENV: 'staging' })).sent).toBe(1)
+    expect(sent).toMatchObject([
+      { to: 'feedback@duality.town', subject: '[staging] Suggestion: A long enough idea' }
+    ])
+    expect(JSON.stringify(sent)).not.toContain(ANA.discordId)
+  })
+  test('without the email binding the sweep sends nothing, and a leaving account takes its notes', async () => {
+    const db = testDatabase({ migrations: MIGRATIONS })
+    await handleFeedback(post({ text: 'A long enough idea' }), db, async () => ANA)
+    expect((await sweepFeedback({ SHARED: db })).sent).toBe(0)
     await dropFeedbackOf(db, ANA)
     expect(db.sqlite.query('select count(*) as n from feedback').get()).toEqual({ n: 0 })
   })

@@ -31,16 +31,8 @@ op read "op://Kith/duality-discord/username" | tr -d '[:space:]' | bunx cf worke
 op read "op://Kith/duality-discord/credential" | tr -d '[:space:]' | bunx cf workers secrets update DISCORD_CLIENT_SECRET --worker duality-town --type secret_text
 ```
 
-The feedback desk's GitHub token (`GITHUB_FEEDBACK_TOKEN`) lives there too. It is the one
-salvageunion.io uses: the fine-grained token "GITHUB_FEEDBACK_TOKEN SalvageUnion-io" (owner
-kith-town, `SalvageUnion-io` and `duality-town`, Issues read and write), kept in the `Kith`
-item `susrd-github-feedback-token`. It expires on 2027-01-12: regenerate it there and set it on
-both Workers. Without it, notes from `/feedback/` and `/duality feedback` wait unfiled (a week at
-most; `src/server/feedback.ts`).
-
-```bash
-op read "op://Kith/susrd-github-feedback-token/credential" | tr -d '[:space:]' | bunx cf workers secrets update GITHUB_FEEDBACK_TOKEN --worker duality-town --type secret_text
-```
+Feedback needs no secret: the hourly sweep emails it to feedback@duality.town through the `EMAIL`
+binding (`src/server/feedback.ts`).
 
 The build token also needs **D1 edit**: the deploy applies `apps/web/migrations` to `dh-shared`
 before it ships the Worker.
