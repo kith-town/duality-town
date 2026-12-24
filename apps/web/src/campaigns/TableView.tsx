@@ -96,10 +96,12 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
       <>
         {/* Where the open campaign has it, so a question asked meanwhile stays up. */}
         <TableStop ids={[id]} />
-        <Waiting key="waiting">
-          {session.status === 'loading' && session.failed
-            ? SESSION_UNKNOWN
-            : 'Opening the campaign…'}
+        <Waiting
+          key="waiting"
+          of="tabs"
+          why={session.status === 'loading' && session.failed ? SESSION_UNKNOWN : undefined}
+        >
+          Opening the campaign…
         </Waiting>
       </>
     )

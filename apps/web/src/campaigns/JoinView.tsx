@@ -1,5 +1,6 @@
 import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { WaitingLines } from '../builder/Ghosts'
 import { SESSION_UNKNOWN, sessionState, signIn, subscribeSession } from '../lib/auth/session'
 import { usePageTitle } from '../lib/pageTitle'
 import { type Invited, joinTable, Refused, readInvite } from '../table/tables'
@@ -83,8 +84,10 @@ export function JoinView({ invite }: { invite: string }) {
         <p>
           {error.message}.{error.status === 404 && ' Ask your GM for a new link.'}
         </p>
-      ) : !asked || joining || back ? (
-        <p className="says">{asked ? 'Joining…' : 'Reading the invite…'}</p>
+      ) : !asked ? (
+        <WaitingLines lines={2} label="Reading the invite…" />
+      ) : joining || back ? (
+        <p className="says">Joining…</p>
       ) : (
         <>
           <p>

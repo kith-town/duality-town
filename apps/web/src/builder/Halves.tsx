@@ -3,7 +3,8 @@
  * set on it, on the dark one; what you read or do on the light one. A page with no script of its
  * own has them from Base.astro and Side.astro.
  */
-import { type ReactNode, useState } from 'react'
+import { type CSSProperties, type ReactNode, useState } from 'react'
+import { type Coming, delayLeft, LightGhosts, SideGhost } from './Ghosts'
 import { working } from './marks'
 import { Note } from './Note'
 import { type Stat, signed } from './stats'
@@ -32,31 +33,42 @@ export function Halves({
   )
 }
 
-/** How long a waiting line stays unseen, so a fast load never flashes it (styles/global.css). */
-const LATE = 400
-
-/** How much of that the line this one takes over from has done already. */
-function waited(): number {
-  const line = document.querySelector('main [data-waiting-page]')
-  if (!line) return 0
-  // A line that already shows has no animation left.
-  return Number(line.getAnimations?.()[0]?.currentTime ?? LATE)
-}
-
-/** What a page that is not here yet says. It goes on from the line before it, so it never blinks. */
-function WaitingLine({ children }: { children: ReactNode }) {
-  const [animationDelay] = useState(() => `${Math.max(0, LATE - waited())}ms`)
-  return (
-    <p className="says" role="status" data-waiting-page="" style={{ animationDelay }}>
-      {children}
+/**
+ * Before there is anything to show: the halves are there already, with ghost boxes where the words
+ * will be, so nothing jumps when they come. What it waits for is said to a screen reader.
+ */
+export function Waiting({
+  title,
+  of,
+  why,
+  children
+}: {
+  /** The page's name, when it is known. */
+  title?: string
+  of: Coming
+  /** Why it takes so long, once that is known: said in words, in place of the ghosts. */
+  why?: string | undefined
+  children: string
+}) {
+  const [delay] = useState(delayLeft)
+  const style = { '--st-ghost-delay': delay } as CSSProperties
+  const says = why ? (
+    <p className="says" role="status" data-waiting-page="">
+      {why}
     </p>
+  ) : (
+    <div data-waiting-page="" style={style}>
+      <SideGhost named={!!title} label={children} />
+    </div>
   )
-}
-
-/** Before there is anything to show: the halves are there already, so nothing jumps when it comes. */
-export function Waiting({ title, children }: { title?: string; children: string }) {
-  const says = <WaitingLine>{children}</WaitingLine>
-  return <Halves side={title ? <PageName title={title}>{says}</PageName> : says}>{null}</Halves>
+  return (
+    <Halves
+      className={of === 'characters' ? 'roster' : ''}
+      side={title ? <PageName title={title}>{says}</PageName> : says}
+    >
+      {!why && <LightGhosts of={of} style={style} />}
+    </Halves>
+  )
 }
 
 /** How a dark half opens: the way back, the page's name, and a line or two on what it is. */

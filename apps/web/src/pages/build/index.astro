@@ -12,6 +12,7 @@ import '../../builder/print.css'
 import '../../styles/afloat.css'
 import '../../styles/touch.css'
 import BuilderApp from '../../builder/BuilderApp'
+import PageGhosts from '../../components/PageGhosts.astro'
 import Base from '../../layouts/Base.astro'
 
 /* The SRD's example Experiences (Character Creation, Step 7): "**Group:** *a, b, c*" lines. */
@@ -47,14 +48,8 @@ const traits = Object.fromEntries(
   description="Build and play a Daggerheart™ Compatible character from the System Reference Document 2.0, saved in your browser."
 >
   <BuilderApp client:only="react" examples={examples} notes={{ steps, traits }}>
-    <div slot="fallback" class="halves island-wait">
-      <div class="half-dark">
-        <div class="stay">
-          <p class="says js-only" data-waiting-page>Loading the builder…</p>
-          <noscript><p>The builder runs in your browser and needs JavaScript. The <a href="/">reference</a> works without it.</p></noscript>
-        </div>
-      </div>
-      <div class="half-light"></div>
-    </div>
+    <PageGhosts slot="fallback" label="Loading the builder…">
+      <p>The builder runs in your browser and needs JavaScript. The <a href="/">reference</a> works without it.</p>
+    </PageGhosts>
   </BuilderApp>
 </Base>

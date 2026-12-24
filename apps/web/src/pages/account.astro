@@ -7,6 +7,7 @@ import { kithAccountSettings } from 'kithtown/kith/core'
  * "Delete account" posts `/auth/delete-account/` once the player has typed
  * DELETE, then signs out here and removes this browser's copy. Kith.town's Account page links here.
  */
+import 'kithtown/ui/ghost.css'
 import Side from '../components/Side.astro'
 import Base from '../layouts/Base.astro'
 import { AUTH_PATHS } from '../lib/auth/paths'
@@ -16,7 +17,7 @@ const kith = kithAccountSettings('Duality.town')
 ---
 <Base title="Your account" description="Your Duality.town account: where sign-in, email and notifications are set, and downloading or deleting your data.">
   <Side slot="side" title="Your account">
-    <p slot="about" class="js-only" data-who data-waiting-page>Loading your account…</p>
+    <p slot="about" class="js-only" data-who data-waiting-page><st-ghost label="Loading your account…"></st-ghost></p>
   </Side>
 
   <p data-signed-out hidden>
@@ -24,6 +25,11 @@ const kith = kithAccountSettings('Duality.town')
     to download or delete your account’s data.
   </p>
   <p data-unknown role="status" hidden>Duality.town can’t tell who is signed in right now. Trying again…</p>
+  <div class="blocks js-only" data-ghosts aria-hidden="true">
+    {[1, 2, 3].map(() => (
+      <div class="blk"><st-ghost heading lines="3" label=""></st-ghost></div>
+    ))}
+  </div>
   <div class="blocks masonry" data-signed-in hidden>
     <section class="blk">
       <h2>{kith.heading}</h2>
@@ -71,6 +77,7 @@ const kith = kithAccountSettings('Duality.town')
   import { deleteAccount, refreshSession, sessionState, subscribeSession } from '../lib/auth/session'
   import { dropFeedbackDraft } from '../lib/feedbackDraft'
   import { layOut } from '../lib/masonry'
+  import 'kithtown/ui/ghost'
 
   const signInLink = document.querySelector<HTMLAnchorElement>('[data-sign-in]')
   if (signInLink) signInLink.href = signInFor('/account/', window.location.hostname)
@@ -80,6 +87,7 @@ const kith = kithAccountSettings('Duality.town')
   const unknown = document.querySelector<HTMLElement>('[data-unknown]')
   const who = document.querySelector<HTMLElement>('[data-who]')
   const blocks = document.querySelector<HTMLElement>('.masonry[data-signed-in]')
+  const ghosts = document.querySelector<HTMLElement>('[data-ghosts]')
   const form = document.querySelector<HTMLFormElement>('[data-delete]')
   const answer = document.querySelector<HTMLElement>('[data-answer]')
 
@@ -98,6 +106,7 @@ const kith = kithAccountSettings('Duality.town')
           : [s.status === 'signedOut' ? 'You are not signed in.' : 'Not known yet.'])
       )
       who.removeAttribute('data-waiting-page')
+      ghosts?.remove()
     }
     // Set in its columns as it shows, not a frame later.
     if (blocks && !blocks.hidden) layOut({ el: blocks, gap: 0, width: blocks.clientWidth })

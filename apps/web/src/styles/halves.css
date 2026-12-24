@@ -425,6 +425,19 @@ main :has(.halves) {
   text-decoration: none;
   text-transform: none;
 }
+/* While the page is on its way (builder/Ghosts.tsx): its blocks come with the bars in them, and
+   its tabs have their room. */
+:where([data-ghosts]) .blk {
+  animation: late 0s var(--st-ghost-delay, 500ms) backwards;
+}
+.waiting-lines {
+  width: 100%;
+}
+.ghost-tabs {
+  align-items: center;
+  min-height: 44px;
+  font-size: 1.18rem;
+}
 .sheet-tabs a:hover {
   color: var(--ink);
 }
