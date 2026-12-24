@@ -65,6 +65,8 @@ export type Session = {
   date: string
   title: string
   notes: string
+  /** The day "Start session" started it: one only written in the log has none. */
+  started?: string
 }
 
 export type Campaign = {

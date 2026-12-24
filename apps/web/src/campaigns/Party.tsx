@@ -8,6 +8,7 @@ import { useState } from 'react'
 import { Part } from '../builder/Part'
 import type { useCharacters } from '../builder/store'
 import { ask } from '../lib/ask'
+import { keepPlace } from '../lib/focus'
 import { offerUndo, putBack } from '../lib/undo'
 import { type Campaign, type PartyMember, uid } from './campaign'
 import { removeFromTable, useCampaignTable, usePlayers } from './LiveTable'
@@ -38,10 +39,11 @@ export function Party({
     updateCampaign(c.id, x => ({ ...x, party: change(x.party) }))
 
   /** A player leaves their campaign, so that is asked first; a name is only written down here. */
-  const remove = async (p: Pc) => {
+  const remove = async (p: Pc, from: Element) => {
     const { seat } = p.member
     if (!seat) {
       const at = c.party.findIndex(m => m.id === p.member.id)
+      keepPlace(from, '.x')
       set(party => party.filter(m => m.id !== p.member.id))
       offerUndo(`Removed ${p.name}`, () => set(party => putBack(party, p.member, at)))
       return
@@ -54,6 +56,7 @@ export function Party({
     })
     if (!sure) return
     setFailed(null)
+    keepPlace(from, '.x')
     removeFromTable(c, table, seat).catch(() => setFailed(p.name))
   }
 
@@ -70,7 +73,7 @@ export function Party({
                     type="button"
                     className="x"
                     aria-label={`Remove ${p.name}${p.member.seat ? ' from the campaign' : ''}`}
-                    onClick={() => void remove(p)}
+                    onClick={e => void remove(p, e.currentTarget)}
                   >
                     ×
                   </button>

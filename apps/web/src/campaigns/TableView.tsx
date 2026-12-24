@@ -15,7 +15,7 @@ import { forTable, stamp, useKithSeat, usePlayerSeat } from '../table/seat'
 import { sendTo, type TableState } from '../table/socket'
 import { TableStop } from '../table/stop'
 import { closeTable, useTables } from '../table/tables'
-import { CampaignFrame, WhoIsIn } from './CampaignFrame'
+import { CampaignFrame, TAB_NAMES, WhoIsIn } from './CampaignFrame'
 import { TableCountdowns } from './Countdowns'
 import { Fear } from './Fear'
 import { answerWanted, hasKithTab, PlayerKith, useKith } from './KithTab'
@@ -53,7 +53,11 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
   )
   const live = state.status === 'live'
   const table = state.table
-  usePageTitle(table ? table.name.trim() || 'Untitled campaign' : undefined)
+  usePageTitle(
+    ...(table
+      ? [tab !== 'overview' && TAB_NAMES[tab], table.name.trim() || 'Untitled campaign']
+      : [])
+  )
   // The Kith table the GM linked this one to (docs/adr/006-kith-managed-tables.md).
   const { loaded, tables } = useTables()
   const kithCampaignId = tables.find(t => t.id === id)?.kithCampaignId

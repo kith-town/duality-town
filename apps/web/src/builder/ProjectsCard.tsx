@@ -6,6 +6,7 @@
 
 import { Button } from 'kithtown/ui/react/button'
 import { useState } from 'react'
+import { pressable } from '../lib/focus'
 import type { Play } from './character'
 import { Note } from './Note'
 import {
@@ -215,8 +216,7 @@ function ProjectForm({
                 <button
                   type="button"
                   aria-label="Shorter countdown"
-                  disabled={size <= 1}
-                  onClick={() => setSize(n => Math.max(1, n - 1))}
+                  {...pressable(size <= 1, () => setSize(n => Math.max(1, n - 1)))}
                 >
                   −
                 </button>
@@ -236,8 +236,7 @@ function ProjectForm({
                 <button
                   type="button"
                   aria-label="Longer countdown"
-                  disabled={size >= MAX_START}
-                  onClick={() => setSize(n => Math.min(MAX_START, n + 1))}
+                  {...pressable(size >= MAX_START, () => setSize(n => Math.min(MAX_START, n + 1)))}
                 >
                   +
                 </button>

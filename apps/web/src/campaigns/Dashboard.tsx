@@ -16,8 +16,10 @@ import { rollDamage } from '../builder/rolls'
 import { Seal } from '../builder/Seal'
 import { useCharacters } from '../builder/store'
 import { useRoll } from '../builder/useRoll'
+import { download, fileName } from '../lib/backup'
 import { navigate } from '../lib/router'
 import { MAX_NAME } from '../table/protocol'
+import { exportCampaigns } from './backup'
 import { CampaignFrame, WhoIsIn } from './CampaignFrame'
 import { Notes, Npcs, Sessions } from './CampaignNotes'
 import { Countdowns } from './Countdowns'
@@ -43,6 +45,7 @@ import { counted, InPlace } from './parts'
 import { type Pc, partyLevel, resolve } from './party'
 import { GmRolls } from './RollFeed'
 import { RulesList } from './RulesView'
+import { removeCampaign } from './remove'
 import { adopted } from './rulesets'
 import { CampaignSafety } from './Safety'
 import { CAMPAIGN_TABS, type CampaignTab, href, updateCampaign } from './store'
@@ -140,6 +143,25 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
         <div className={`pane-body${joined ? ' two' : ''}`}>
           <Encounters c={c} add={addEncounter} />
           {joined && <GmRolls c={c} joined />}
+          <div className="camp-more camp-foot">
+            <button
+              type="button"
+              className="lnk"
+              title="Save this campaign to a JSON file"
+              onClick={() => download(fileName(c.name || 'campaign'), exportCampaigns([c]))}
+            >
+              Export
+            </button>
+            <button
+              type="button"
+              className="lnk del"
+              onClick={async () => {
+                if (await removeCampaign(c)) navigate(href.list)
+              }}
+            >
+              Delete campaign
+            </button>
+          </div>
         </div>
       )}
 

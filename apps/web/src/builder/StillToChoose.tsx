@@ -14,17 +14,8 @@ import { useSyncStatus } from './sync'
 import { focusSoon, type Peek } from './usePeek'
 import { type Gap, gaps, type Page } from './wizardPages'
 
-/** The choices this page still needs. One further down, or behind an open entry, can be pressed. */
-export function StillHere({
-  c,
-  page,
-  peek
-}: {
-  c: Character
-  page: Page
-  peek?: Peek | undefined
-}) {
-  const left = gaps(c, page)
+/** Goes to where a choice of this page is made, further down it or behind an open entry. */
+export function useGoToGap(c: Character, page: Page | undefined, peek: Peek | undefined) {
   const [want, setWant] = useState<string | null>(null)
   // Closing or opening an entry takes a render or two: go there once it is drawn.
   useEffect(() => {
@@ -39,15 +30,27 @@ export function StillHere({
     if (!first) el.tabIndex = -1
     focusSoon(first ?? el)
   })
-  if (!left.length) return <span />
-  const reading = !!peek?.peek
-  const go = (g: Gap) => {
+  return (g: Gap) => {
     if (page === 'class') {
       if (g.at && c.class && peek?.peek !== c.class) peek?.now(c.class)
       else if (!g.at) peek?.now(null)
-    } else if (reading) peek?.now(null)
+    } else if (peek?.peek) peek.now(null)
     setWant(g.at ?? null)
   }
+}
+
+/** The choices this page still needs. One further down, or behind an open entry, can be pressed. */
+export function StillHere({
+  left,
+  reading,
+  go
+}: {
+  left: Gap[]
+  /** An entry of the page's list is open. */
+  reading: boolean
+  go: (gap: Gap) => void
+}) {
+  if (!left.length) return <span />
   return (
     <p className="wz-left">
       <span>Still to choose here:</span>{' '}

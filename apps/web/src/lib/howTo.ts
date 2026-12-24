@@ -123,7 +123,7 @@ export const HOW_TO: HowTo = {
       steps: [
         {
           title: 'Press “New campaign”.',
-          text: 'You need a free account, linked to Kith.town, where campaigns are kept: the page asks you once. Then give it a name. The party’s level comes from its characters, or you can set it on the Party tab until there are some.'
+          text: 'Signed out, the button asks you to sign in first. You need a free account, linked to Kith.town, where campaigns are kept: the page asks you once. Then give it a name. The party’s level comes from its characters, or you can set it on the Party tab until there are some.'
         },
         {
           title: 'Copy the invite link.',
@@ -135,7 +135,7 @@ export const HOW_TO: HowTo = {
         }
       ],
       notes: [
-        '**Each time you play,** press “Start session”, which is there once a player has joined. Every player gets their once-a-session uses back, and today goes in your session log.',
+        '**Each time you play,** press “Start session”, which is there once a player has joined. It asks first, since it can’t be undone: every player gets their once-a-session uses back, the roll list is cleared, and today goes in your session log.',
         '**Playing in person?** You can also add characters by name and level, so your players need no accounts.'
       ],
       action: { label: 'Go to Campaigns', href: '/campaigns/' }
@@ -201,7 +201,7 @@ export const HOW_TO: HowTo = {
       title: 'Where your work is kept',
       summary: 'In this browser, or on every device you sign in on.',
       group: 'everyone',
-      lede: 'Signed out, your characters are saved in this browser only. Signed in, they’re saved to your account too. Campaigns need an account.',
+      lede: 'A new character is saved as soon as you choose something for them. Signed out, your characters are saved in this browser only. Signed in, they’re saved to your account too. Campaigns need an account.',
       steps: [
         {
           title: 'To move to another device, sign in on both.',
@@ -214,6 +214,7 @@ export const HOW_TO: HowTo = {
       ],
       notes: [
         '**What a file leaves out:** pictures you added while signed out, and which character belongs to which campaign. Add those again.',
+        '**Deleted a character by mistake?** Press Undo within ten seconds. After that they’re gone, on every device.',
         '**Signing out** clears your saved copies from that browser. They stay in your account.',
         '**Sharing a sheet:** once it’s in your account, anyone with its link can read it but not change it. Under “Share” you can make it private, so only your GM and party can.'
       ],

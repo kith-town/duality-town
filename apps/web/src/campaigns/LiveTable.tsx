@@ -17,7 +17,9 @@ import type { Character } from '../builder/character'
 import { seatCharacters } from '../builder/party'
 import { useCharacters } from '../builder/store'
 import { Afloat } from '../lib/Afloat'
+import { ask } from '../lib/ask'
 import { SESSION_UNKNOWN, sessionState, subscribeSession } from '../lib/auth/session'
+import { localDay } from '../lib/localDay'
 import { useSignedOutHere, useWaited } from '../lib/settling'
 import { hadSection } from '../table/kithSection'
 import type { ClientMessage } from '../table/protocol'
@@ -25,8 +27,9 @@ import { stamp } from '../table/seat'
 import { sendTo, useTable } from '../table/socket'
 import { TableStop } from '../table/stop'
 import { refreshTables, removeSeat, type TableInfo, useTables } from '../table/tables'
-import { type Campaign, uid } from './campaign'
+import type { Campaign } from './campaign'
 import { follow, readAgreed, type Sent, seatedParty, step, writeAgreed } from './roomSync'
+import { sessionToday, startToday } from './sessionLog'
 import { updateCampaign } from './store'
 import { campaignSync, useSyncStatus } from './sync'
 
@@ -203,8 +206,8 @@ export function OnceOpen({
 /**
  * The GM starts a new session for the whole table: every player's sheet gets
  * its once-per-session uses back (and a Hope per Luckbringer), applied by the
- * player's own browser (`builder/sessions.ts`). Today's session goes in the
- * log unless one is logged already.
+ * player's own browser (`builder/sessions.ts`), so it can't be taken back and is
+ * asked first. Today's session goes in the log unless one is logged already.
  */
 export function StartSession({ c }: { c: Campaign }) {
   const info = useCampaignTable(c)
@@ -223,22 +226,26 @@ export function StartSession({ c }: { c: Campaign }) {
     : (awaited || info !== null) && c.party.some(m => m.seat)
   // An ended table is never read, so its button would never come.
   if (!seated || (!table && (status === 'ended' || status === 'refused'))) return null
-  const start = () => {
+  const { number, started, logged } = sessionToday(c.sessions, localDay())
+  const start = async () => {
+    const sure = await ask({
+      heading: started ? `Start session ${number} again?` : `Start session ${number}?`,
+      message: started
+        ? 'Every player’s once-per-session uses come back again, and the roll list is cleared.'
+        : logged
+          ? 'Every player’s once-per-session uses come back, and the roll list is cleared.'
+          : 'Every player’s once-per-session uses come back, the roll list is cleared, and today goes in your session log.',
+      confirmLabel: started ? 'Start again' : `Start session ${number}`,
+      danger: false
+    })
+    if (!sure) return
     if (!info || !sendTo(info.id, { type: 'session' })) {
       setSaid('Not connected: try again in a moment.')
       return
     }
-    const today = new Date().toISOString().slice(0, 10)
-    const last = [...c.sessions].sort((a, b) => b.number - a.number)[0]
-    const again = last?.date === today
-    const number = again ? last.number : (last?.number ?? 0) + 1
-    if (!again)
-      updateCampaign(c.id, x => ({
-        ...x,
-        sessions: [...x.sessions, { id: uid(), number, date: today, title: '', notes: '' }]
-      }))
+    updateCampaign(c.id, x => ({ ...x, sessions: startToday(x.sessions, localDay()) }))
     setSaid(
-      again
+      started
         ? `Every player has their uses back again. Today is still session ${number}.`
         : `Session ${number} started: every player has their uses back.`
     )
@@ -248,12 +255,17 @@ export function StartSession({ c }: { c: Campaign }) {
       <Button native>
         <button
           type="button"
-          className={`go${table ? '' : ' held-place'}`}
-          title="Gives every player their uses back, and logs today"
+          className={`${started ? 'mini' : 'go'}${table ? '' : ' held-place'}`}
           disabled={status !== 'live'}
-          onClick={start}
+          onClick={() => void start()}
         >
-          Start session
+          {started ? (
+            <>
+              Session {number} started <small>Start again</small>
+            </>
+          ) : (
+            'Start session'
+          )}
         </button>
       </Button>
       <Afloat>

@@ -17,7 +17,8 @@ const put = (next: Offer | null) => {
 }
 
 /** Say what a change did, and how to take it back. A newer one replaces it. */
-export const offerUndo = (text: string, undo: () => void) => put({ text, undo, n: ++n })
+export const offerUndo = (text: string, undo: () => void, ms?: number) =>
+  put({ text, undo, n: ++n, ...(ms ? { ms } : {}) })
 /** The way back no longer fits: what it would put back has changed since. */
 export const dropUndo = () => now && put(null)
 

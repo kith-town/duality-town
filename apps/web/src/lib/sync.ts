@@ -19,6 +19,7 @@ import type { KeptHere } from 'kithtown/ui/sign-out'
 import { useSyncExternalStore } from 'react'
 import { FOR_ACCOUNT } from './auth/paths'
 import { refreshSession, sessionState, subscribeSession } from './auth/session'
+import { createDeletes } from './deletes'
 import { merge3 } from './merge3'
 import { mergeLists, type Synced, same } from './mergeLists'
 import { SAVED_ON } from './savedOn'
@@ -36,7 +37,9 @@ const MAX_MERGES = 4
 /** What a store tells its sync: an item saved or deleted on this device. */
 export type LocalChange<T> =
   /** `was`: the item before this change, unless it is new. */
-  { kind: 'save'; item: T; was?: T } | { kind: 'delete'; id: string }
+  | { kind: 'save'; item: T; was?: T }
+  /** `holdMs`: how long the account waits to be told, while it can be taken back (`takeBack`). */
+  | { kind: 'delete'; id: string; holdMs?: number }
 
 export type AccountSyncOptions<T extends Synced, Name extends string> = {
   /** The account's list, with its trailing slash; an item is at `<api><id>/`. */
@@ -83,6 +86,8 @@ export type AccountSync = {
   isSaved: (id: string) => boolean
   /** Whether deleting an item here deletes it from an account too, now or at its next sign-in. */
   goesFromAccount: (id: string) => boolean
+  /** Before a deleted item is put back: whether the account, which never takes a deleted id again, was not told. */
+  takeBack: (id: string) => boolean
   /** This list, for sign-out: what the account lacks, sending it, removing it all. */
   kept: KeptHere
   /** Drops a copy another account left here, now that this one is signed in. */
@@ -129,22 +134,7 @@ export function createAccountSync<T extends Synced, Name extends string>({
     for (const l of listeners) l()
   }
 
-  function pendingDeletes(): string[] {
-    try {
-      const raw = JSON.parse(localStorage.getItem(deletedKey) ?? '[]')
-      return Array.isArray(raw) ? raw.filter((x): x is string => typeof x === 'string') : []
-    } catch {
-      return []
-    }
-  }
-  function setPendingDeletes(ids: string[]) {
-    try {
-      if (ids.length) localStorage.setItem(deletedKey, JSON.stringify(ids))
-      else localStorage.removeItem(deletedKey)
-    } catch {
-      // Storage is blocked: the delete is sent now or not at all.
-    }
-  }
+  const deletes = createDeletes(deletedKey)
 
   /** The holding while storage would not take it. */
   let unwritten: Holding | null = null
@@ -272,11 +262,12 @@ export function createAccountSync<T extends Synced, Name extends string>({
   function removeCopy(ids: string[]) {
     removals++
     stopWaiting()
+    deletes.stopHolding()
     setBases({})
     const gone = new Set(ids)
     replace(all().filter(item => !gone.has(item.id)))
     for (const id of ids) forget?.(id)
-    setPendingDeletes([])
+    deletes.set([])
     setHolding(null)
   }
 
@@ -375,14 +366,14 @@ export function createAccountSync<T extends Synced, Name extends string>({
     if (!failed) {
       if (waiting.size > 0 || sending.size > 0) return
       const unsent = all().filter(isUnsent)
-      if (unsent.every(item => tooLarge.has(item.id)) && pendingDeletes().length === 0) {
+      if (unsent.every(item => tooLarge.has(item.id)) && deletes.late().length === 0) {
         retryIn = RETRY_MS
         return setStatus(unsent.length ? 'tooLarge' : 'saved')
       }
     }
     const linkOnly =
       notLinked.size > 0 &&
-      pendingDeletes().length === 0 &&
+      deletes.late().length === 0 &&
       all().every(item => !isUnsent(item) || notLinked.has(item.id) || tooLarge.has(item.id))
     setStatus(linkOnly ? 'notLinked' : 'failed')
     if (retry || accountId() === null) return
@@ -401,7 +392,7 @@ export function createAccountSync<T extends Synced, Name extends string>({
   async function remove(id: string): Promise<void> {
     const res = await ask(`${api}${id}/`, { method: 'DELETE' })
     if (!res.ok) throw new Error(`delete answered ${res.status}`)
-    setPendingDeletes(pendingDeletes().filter(x => x !== id))
+    deletes.set(deletes.pending().filter(x => x !== id))
   }
 
   let pulling: Promise<void> | null = null
@@ -437,7 +428,8 @@ export function createAccountSync<T extends Synced, Name extends string>({
           const base = mine && baseOf(mine)
           return base && base.updatedAt > item.updatedAt ? base : item
         })
-      const toDelete = pendingDeletes()
+      const toDelete = deletes.pending()
+      const told = new Set(deletes.late())
       const plan = mergeLists(all(), theirs, answer.deleted, toDelete, both)
       replace(plan.list)
       const known = bases()
@@ -456,14 +448,14 @@ export function createAccountSync<T extends Synced, Name extends string>({
       })
       const sends = await Promise.allSettled([
         ...plan.send.map(item => send(item.id)),
-        ...plan.remove.map(remove)
+        ...plan.remove.filter(id => told.has(id)).map(remove)
       ])
       if (asked !== removals) return
       if (sends.some(result => result.status === 'rejected')) return unsentNow()
       // Those the account never had, or had deleted already, need no telling. One deleted since stays
       // until its own request has landed.
-      const settled = new Set(toDelete.filter(id => !deletedMeanwhile.has(id)))
-      setPendingDeletes(pendingDeletes().filter(id => !settled.has(id)))
+      const settled = new Set(toDelete.filter(id => told.has(id) && !deletedMeanwhile.has(id)))
+      deletes.set(deletes.pending().filter(id => !settled.has(id)))
       settleStatus()
       await afterPull?.()
     } catch {
@@ -475,11 +467,12 @@ export function createAccountSync<T extends Synced, Name extends string>({
     if (change.kind === 'delete') {
       clearTimeout(waiting.get(change.id))
       waiting.delete(change.id)
-      // Remembered either way: signed out, it is sent at the next sign-in.
-      setPendingDeletes([...new Set([...pendingDeletes(), change.id])])
       deletedMeanwhile.add(change.id)
-      if (signedIn()) remove(change.id).then(sent, unsentNow)
-      return
+      // Remembered either way: signed out, it is sent at the next sign-in.
+      const tellAccount = () => {
+        if (signedIn()) remove(change.id).then(sent, unsentNow)
+      }
+      return deletes.add(change.id, tellAccount, change.holdMs)
     }
     const { id } = change.item
     const { was } = change
@@ -520,6 +513,7 @@ export function createAccountSync<T extends Synced, Name extends string>({
       if (event.key !== holdingKey || event.newValue !== null) return
       removals++
       stopWaiting()
+      deletes.stopHolding()
       setBases({})
       // This tab's own notes on what is gone go with it.
       try {
@@ -557,7 +551,7 @@ export function createAccountSync<T extends Synced, Name extends string>({
 
   const kept: KeptHere = {
     unsaved: () => {
-      const deleted = pendingDeletes().length
+      const deleted = deletes.pending().length
       return [
         ...unsavedItems().map(nameOf),
         ...(deleted
@@ -568,6 +562,7 @@ export function createAccountSync<T extends Synced, Name extends string>({
     send: async () => {
       if (settle) await settle()
       stopWaiting()
+      deletes.stopHolding()
       await pull()
       // What the pull could not send, or what followed it (artwork just uploaded).
       stopWaiting()
@@ -582,6 +577,11 @@ export function createAccountSync<T extends Synced, Name extends string>({
     isSaved: id => all().some(item => item.id === id && !isUnsent(item)),
     // A sign-in that ended leaves the account's copy here, and its deletes are sent at the next one.
     goesFromAccount: id => status !== 'local' || Boolean(holding()?.at[id]),
+    takeBack: id => {
+      if (!deletes.takeBack(id)) return false
+      deletedMeanwhile.delete(id)
+      return true
+    },
     dropAnothers: async () => {
       const held = holding()
       if (held && signedIn() && held.account !== accountId()) await dropAnothers()

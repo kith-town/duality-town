@@ -6,15 +6,17 @@ import { SAVED_WHERE } from '../components/SaveNotice'
 import { ask } from '../lib/ask'
 import { signIn } from '../lib/auth/session'
 import { download, fileName, parseJson } from '../lib/backup'
+import { keepPlace } from '../lib/focus'
 import { navigate } from '../lib/router'
 import { useSignedOutHere, useUnreached } from '../lib/settling'
 import type { SyncStatus } from '../lib/syncStatus'
+import { offerUndo } from '../lib/undo'
 import { exportCharacters, importCharacters } from './backup'
+import { callName } from './callName'
 import { type Character, derive, REQUIRED_STEPS, stepsDone } from './character'
 import { DemiplaneButton, DemiplaneSaid, type DemiplaneSaidState } from './DemiplaneImport'
 import { Face } from './Face'
 import { Halves, PageName, Waiting } from './Halves'
-import { cap } from './marks'
 import { useCampaignOf } from './SeatWaiting'
 import { addCharacters, createCharacter, deleteCharacter, href, newId } from './store'
 import { characterSync } from './sync'
@@ -22,15 +24,26 @@ import { tint } from './tint'
 
 const create = () => navigate(href.build(createCharacter().id))
 
-const remove = async (c: Character) => {
+/** How long a deleted character can be put back. */
+const UNDO_MS = 10_000
+
+const exportOne = (c: Character) => download(fileName(c.name || 'character'), exportCharacters([c]))
+
+const remove = async (c: Character, from: Element) => {
+  const { level, cls } = derive(c)
+  const name = callName(c)
   const sure = await ask({
-    heading: `Delete ${c.name || 'this unnamed character'}?`,
+    heading: `Delete ${name}, level ${level}${cls ? ` ${cls.name}` : ''}?`,
     message: characterSync.goesFromAccount(c.id)
-      ? 'It goes from your account on every device, and it cannot be undone.'
-      : 'It goes from this browser, and it cannot be undone.',
-    confirmLabel: 'Delete'
+      ? 'This removes the character from your account on every device.'
+      : 'This removes the character from this browser.',
+    first: { label: 'Export a copy first', does: () => exportOne(c) },
+    confirmLabel: 'Delete character'
   })
-  if (sure) deleteCharacter(c.id)
+  if (!sure) return
+  keepPlace(from, 'h2 a')
+  const putBack = deleteCharacter(c.id, UNDO_MS)
+  offerUndo(`Deleted ${name}`, () => putBack(characterSync.takeBack(c.id)), UNDO_MS)
 }
 
 const importFile = (text: string) => {
@@ -42,6 +55,14 @@ const importFile = (text: string) => {
       : `Added ${items.length} characters`
   return rejected ? `${added}; ${rejected} could not be read.` : `${added}.`
 }
+
+const SignIn = ({ children }: { children: string }) => (
+  <Button native>
+    <button type="button" className="linkish" onClick={signIn}>
+      {children}
+    </button>
+  </Button>
+)
 
 const NewCharacter = () => (
   <Button native>
@@ -85,16 +106,14 @@ export default function Roster({
             <p role="status">
               {some
                 ? `${characters.length} ${SAVED_WHERE[sync]}`
-                : !unreached && cap(SAVED_WHERE[sync])}
-              {offerSignIn && (
+                : !unreached &&
+                  offerSignIn &&
+                  'No account needed. Characters stay in this browser until you '}
+              {!some && !unreached && offerSignIn && <SignIn>sign in</SignIn>}
+              {some && offerSignIn && (
                 <>
-                  .{' '}
-                  <Button native>
-                    <button type="button" className="linkish" onClick={signIn}>
-                      Sign in
-                    </button>
-                  </Button>{' '}
-                  to keep them on every device (<a href="/privacy/">privacy</a>).
+                  . <SignIn>Sign in</SignIn> to keep them on every device (
+                  <a href="/privacy/">privacy</a>).
                 </>
               )}
             </p>
@@ -150,7 +169,7 @@ function Entry({ c }: { c: Character }) {
   const d = derive(c)
   const done = stepsDone(c)
   const ready = done === REQUIRED_STEPS.length
-  const name = c.name || 'Unnamed'
+  const name = callName(c)
   const campaign = useCampaignOf(c)
   const edit = ready ? 'Edit' : 'Keep building'
   const heritage = [d.community?.name, d.ancestryName].filter(Boolean).join(' ')
@@ -188,7 +207,7 @@ function Entry({ c }: { c: Character }) {
             className="lnk"
             aria-label={`Export ${name}`}
             title="Save this character to a JSON file"
-            onClick={() => download(fileName(c.name || 'character'), exportCharacters([c]))}
+            onClick={() => exportOne(c)}
           >
             Export
           </button>
@@ -196,9 +215,9 @@ function Entry({ c }: { c: Character }) {
         <Button native size="sm">
           <button
             type="button"
-            className="lnk"
+            className="lnk del"
             aria-label={`Delete ${name}`}
-            onClick={() => void remove(c)}
+            onClick={e => void remove(c, e.currentTarget)}
           >
             Delete
           </button>

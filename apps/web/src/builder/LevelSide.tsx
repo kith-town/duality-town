@@ -3,6 +3,7 @@
  * one it changes in gold with what it was. The steps come after them (`LevelUp.tsx`).
  */
 import type { ReactNode } from 'react'
+import { callName } from './callName'
 import { type Character, type Derived, TRAITS } from './character'
 import { Face } from './Face'
 import { Figure, PageName } from './Halves'
@@ -44,7 +45,7 @@ export function LevelSide({
       <div className="wz-who">
         <Face c={c} />
         <div className="lvl-who">
-          <p className="lvl-name">{c.name || 'Unnamed'}</p>
+          <p className="lvl-name">{callName(c)}</p>
           <p>
             {[after.subclass?.name, after.cls?.name].filter(Boolean).join(' ') || 'No class yet'}
           </p>

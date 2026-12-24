@@ -114,13 +114,14 @@ export function WizardSide({
           aria-label="Character name"
           onChange={e => set(x => ({ ...x, name: e.target.value }))}
         />
-        <input
-          className="wz-pronouns"
-          value={c.pronouns}
-          placeholder="Pronouns"
-          aria-label="Pronouns"
-          onChange={e => set(x => ({ ...x, pronouns: e.target.value }))}
-        />
+        <label className="wz-field">
+          Pronouns
+          <input
+            className="wz-pronouns"
+            value={c.pronouns}
+            onChange={e => set(x => ({ ...x, pronouns: e.target.value }))}
+          />
+        </label>
       </div>
       <LevelsNote c={c} />
       <ul className="wz-nums" aria-label="Your numbers so far">

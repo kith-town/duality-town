@@ -10,7 +10,13 @@ const DOUBLE_PRESS_MS = 500
  * second half of a double press is dropped and the question stays up. The keyboard's
  * presses (`detail` 0) always count.
  */
-export function ask(options: ConfirmOptions): Promise<boolean> {
+export function ask({
+  first,
+  ...options
+}: ConfirmOptions & {
+  /** Something to do before answering, under the question: its name and what it does. */
+  first?: { label: string; does: () => void }
+}): Promise<boolean> {
   const drop = (event: MouseEvent) => {
     if (event.detail === 0) return
     event.stopPropagation()
@@ -21,6 +27,14 @@ export function ask(options: ConfirmOptions): Promise<boolean> {
   const answer = confirmDialog({ danger: true, ...options })
   // Leaving the page it was asked on (Back, on a phone) is a no.
   const question = document.body.lastElementChild
+  if (first && question) {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'lnk ask-first'
+    button.textContent = first.label
+    button.addEventListener('click', first.does)
+    question.appendChild(button)
+  }
   const leave = () => question?.remove()
   const moves = ['popstate', NAVIGATE]
   for (const type of moves) window.addEventListener(type, leave)

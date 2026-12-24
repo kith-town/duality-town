@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test'
 import { newCharacter } from '../../builder/character'
-import { addCharacter, deleteCharacter } from '../../builder/store'
+import { addCharacter, allCharacters, deleteCharacter } from '../../builder/store'
 import { characterSync } from '../../builder/sync'
 import { newCampaign } from '../../campaigns/campaign'
 import { addCampaigns, deleteCampaign } from '../../campaigns/store'
@@ -61,9 +61,32 @@ describe('a delete made signed out', () => {
     campaignSync.subscribe(() => {})
     addCharacter(newCharacter('pc'))
     addCampaigns([newCampaign('table')])
-    deleteCharacter('pc')
+    deleteCharacter('pc', 10)
     deleteCampaign('table')
     expect(storage.get('duality.characters.deleted')).toBe('["pc"]')
     expect(storage.get('duality.campaigns.deleted')).toBe('["table"]')
+  })
+
+  it('is forgotten when the character is put back in time', () => {
+    storage.delete('duality.characters.deleted')
+    addCharacter(newCharacter('back'))
+    const putBack = deleteCharacter('back', 60_000)
+    expect(allCharacters().some(x => x.id === 'back')).toBe(false)
+    putBack(characterSync.takeBack('back'))
+    expect(storage.get('duality.characters.deleted')).toBeUndefined()
+    expect(allCharacters().some(x => x.id === 'back')).toBe(true)
+  })
+
+  it('comes back under a new id once the account may know', async () => {
+    addCharacter({ ...newCharacter('late'), name: 'Late' })
+    const putBack = deleteCharacter('late', 1)
+    await new Promise(done => setTimeout(done, 10))
+    putBack(characterSync.takeBack('late'))
+    expect(storage.get('duality.characters.deleted')).toContain('late')
+    expect(
+      allCharacters()
+        .filter(x => x.name === 'Late')
+        .map(x => x.id === 'late')
+    ).toEqual([false])
   })
 })

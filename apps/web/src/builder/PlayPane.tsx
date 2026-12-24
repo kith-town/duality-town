@@ -209,18 +209,6 @@ function CardBlock({
       page={k.source.page}
       href={`/domain-cards/${k.slug}/`}
       long={isLong(k.text)}
-      acts={
-        out &&
-        !readOnly && (
-          <button
-            type="button"
-            className="lnk"
-            onClick={() => play({ vault: [...c.play.vault, k.slug] })}
-          >
-            To vault
-          </button>
-        )
-      }
       foot={
         out ? (
           <>
@@ -233,6 +221,16 @@ function CardBlock({
             )}
             <Uses owner={key} text={k.text} {...deal.uses} />
             <CardRoll card={k} desk={desk} />
+            {!readOnly && (
+              <button
+                type="button"
+                className="lnk to-vault"
+                aria-label={`Move ${k.name} to your vault`}
+                onClick={() => play({ vault: [...c.play.vault, k.slug] })}
+              >
+                To vault
+              </button>
+            )}
           </>
         ) : VAULT_FOR_GOOD.includes(k.slug) ? (
           <ForGood c={c} d={d} slug={k.slug} />

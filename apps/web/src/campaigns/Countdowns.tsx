@@ -5,8 +5,9 @@
  * with nothing to press.
  */
 import { Button } from 'kithtown/ui/react/button'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Note } from '../builder/Note'
+import { keepPlace, pressable } from '../lib/focus'
 import { MAX_NAME } from '../table/protocol'
 import { takeOff } from './CampaignNotes'
 import { type Campaign, newCountdown } from './campaign'
@@ -92,8 +93,7 @@ function Line({
                         key={r.key}
                         type="button"
                         className="lnk"
-                        disabled={c.value === 0}
-                        onClick={() => onChange(x => tick(x, r.n))}
+                        {...pressable(c.value === 0, () => onChange(x => tick(x, r.n)))}
                       >
                         {r.label} −{r.n}
                       </button>
@@ -101,19 +101,23 @@ function Line({
                 <button
                   type="button"
                   className="lnk"
-                  disabled={c.value === c.start}
                   aria-label={`Reset ${c.name}`}
-                  onClick={() => onChange(x => ({ ...x, value: x.start }))}
+                  {...pressable(c.value === c.start, () =>
+                    onChange(x => ({ ...x, value: x.start }))
+                  )}
                 >
                   Back to {c.start}
                 </button>
                 <button
                   type="button"
                   className="lnk"
-                  aria-label={`Remove ${c.name}`}
-                  onClick={onRemove}
+                  aria-label={`Delete ${c.name}`}
+                  onClick={e => {
+                    keepPlace(e.currentTarget, '.tell')
+                    onRemove?.()
+                  }}
                 >
-                  Remove
+                  Delete
                 </button>
               </>
             )
@@ -130,9 +134,8 @@ function Line({
         {onChange && (
           <button
             type="button"
-            disabled={c.value === 0}
             aria-label={`Take one off ${c.name}`}
-            onClick={() => onChange(tick)}
+            {...pressable(c.value === 0, () => onChange(tick))}
           >
             −
           </button>
@@ -143,9 +146,8 @@ function Line({
         {onChange && (
           <button
             type="button"
-            disabled={!canUntick(c)}
             aria-label={`Put one back on ${c.name}`}
-            onClick={() => onChange(untick)}
+            {...pressable(!canUntick(c), () => onChange(untick))}
           >
             +
           </button>
@@ -217,6 +219,9 @@ function NewCountdown({ onAdd, onClose }: { onAdd: (c: Countdown) => void; onClo
   const [start, setStart] = useState(4)
   const [kind, setKind] = useState<CountdownKind>('standard')
   const [loop, setLoop] = useState(false)
+  /** Add was pressed with no name. */
+  const [nameless, setNameless] = useState(false)
+  const wrong = useId()
   const first = useRef<HTMLInputElement>(null)
   useEffect(() => first.current?.focus(), [])
   return (
@@ -225,7 +230,10 @@ function NewCountdown({ onAdd, onClose }: { onAdd: (c: Countdown) => void; onClo
       onSubmit={e => {
         e.preventDefault()
         if (name.trim()) onAdd({ ...newCountdown(name.trim(), start, kind), loop })
-        else first.current?.focus()
+        else {
+          setNameless(true)
+          first.current?.focus()
+        }
       }}
       onKeyDown={e => {
         if (e.key === 'Escape') onClose()
@@ -238,9 +246,19 @@ function NewCountdown({ onAdd, onClose }: { onAdd: (c: Countdown) => void; onClo
           value={name}
           maxLength={MAX_NAME}
           placeholder="The bridge burns"
-          onChange={e => setName(e.target.value)}
+          aria-invalid={nameless || undefined}
+          aria-describedby={nameless ? wrong : undefined}
+          onChange={e => {
+            setName(e.target.value)
+            setNameless(false)
+          }}
         />
       </label>
+      {nameless && (
+        <p id={wrong} className="wide wrong" role="alert">
+          Give the countdown a name.
+        </p>
+      )}
       <label>
         Starts at
         <input

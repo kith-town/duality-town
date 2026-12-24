@@ -158,6 +158,8 @@ span.track[role='img'] {
 }
 
 .x {
+  min-width: 32px;
+  min-height: 32px;
   border: 0;
   background: none;
   padding: 0 0.3rem;
@@ -167,7 +169,7 @@ span.track[role='img'] {
   cursor: pointer;
 }
 .x:hover {
-  color: #a3261f;
+  color: var(--del);
 }
 /* A custom item is its own edit button: tap the name to change it. */
 .inv-item {

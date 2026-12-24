@@ -1,6 +1,6 @@
 /**
  * A word or a number that explains itself. It carries a dotted underline, and a note opens beside it
- * on hover, on a press, or when the keyboard reaches it. The note holds what a player needs only now
+ * on hover or on a press, which reads it out too. The note holds what a player needs only now
  * and then: the sum behind a number, the rule in a sentence, the SRD page.
  */
 import {
@@ -12,6 +12,7 @@ import {
   useRef,
   useState
 } from 'react'
+import { say } from '../lib/say'
 
 /** Shuts the note that is open: there is only ever one. */
 let shutOther: (() => void) | null = null
@@ -85,9 +86,9 @@ export function Note({
   const [open, setOpen] = useState(false)
   /** Pressed open: moving the mouse away leaves it. */
   const kept = useRef(false)
+  /** How often it was pressed open: each time it is read out. */
+  const [pressed, setPressed] = useState(0)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
-  /** Focus sent back here by Escape does not open it again. */
-  const quiet = useRef(false)
 
   const shut = useCallback(() => {
     clearTimeout(timer.current)
@@ -104,6 +105,7 @@ export function Note({
     if (open && kept.current) return shut()
     show()
     kept.current = true
+    setPressed(n => n + 1)
   }
   const soon = (then: () => void, ms: number) => {
     clearTimeout(timer.current)
@@ -120,6 +122,11 @@ export function Note({
     el.showPopover()
     place(el, from.current)
   }, [open])
+  useEffect(() => {
+    if (!pressed || !note.current) return
+    const parts = note.current.querySelectorAll<HTMLElement>('.tell-text, .tell-sum li')
+    say([...parts].map(x => x.innerText.replace(/\s+/g, ' ').trim()).join('. '))
+  }, [pressed])
 
   useEffect(() => {
     if (!open) return
@@ -134,9 +141,7 @@ export function Note({
       // The press closes the note alone, not the window or the entry it was opened from.
       e.preventDefault()
       if (note.current?.contains(document.activeElement)) {
-        quiet.current = true
         from.current?.focus()
-        quiet.current = false
       }
       shut()
     }
@@ -164,9 +169,6 @@ export function Note({
     'aria-expanded': open,
     'aria-controls': open ? id : undefined,
     'aria-label': label,
-    onFocus: (e: React.FocusEvent) => {
-      if (!quiet.current && e.currentTarget.matches(':focus-visible')) show()
-    },
     onClick: toggle,
     onKeyDown: (e: React.KeyboardEvent) => {
       if (e.key !== 'Enter' && e.key !== ' ') return

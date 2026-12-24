@@ -4,6 +4,7 @@
  * has the rules and what it is spent on, and the name here opens them in a note.
  */
 import { Button } from 'kithtown/ui/react/button'
+import { pressable } from '../lib/focus'
 import { counterFor } from './abilities'
 import { prayerCount } from './classPools'
 import { Vital } from './DarkHalf'
@@ -86,9 +87,8 @@ function Chosen({
     <Button native>
       <button
         type="button"
-        disabled={value + n < 1 || value + n > max}
         aria-label={`${name}: one ${does}`}
-        onClick={() => set(value + n)}
+        {...pressable(value + n < 1 || value + n > max, () => set(value + n))}
       >
         {n < 0 ? '−' : '+'}
       </button>

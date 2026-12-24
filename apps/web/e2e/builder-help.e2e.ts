@@ -21,10 +21,14 @@ test('a page says what it still needs, and goes there', async ({ page }) => {
     .first()
     .click()
   await wizard(page).getByRole('button', { name: 'Select Seraph' }).click()
-  await expect(left(page)).toContainText('Still to choose here: subclass')
-  await left(page).getByRole('button', { name: 'subclass' }).click()
+  // The one thing left on the page is what the bar offers next, and has the focus.
+  const on = page.locator('.wz-nav').getByRole('button', { name: 'Choose a subclass' })
+  await expect(page.locator('.wz-chosen')).toHaveText('Seraph chosen')
+  await expect(on).toBeFocused()
+  await on.click()
   await expect(wizard(page).locator('.wz-subs-head')).toBeInViewport()
   await wizard(page).getByRole('button', { name: 'Select Divine Wielder' }).click()
+  await expect(page.locator('.wz-chosen')).toHaveText('Seraph, Divine Wielder ✓')
   await expect(left(page)).toHaveCount(0)
 
   // Potion is below the armors, and behind the armor being read.
@@ -120,18 +124,25 @@ test('the keyboard keeps its place when the button it pressed goes', async ({ pa
   await expect(wizard(page).getByRole('button', { name: 'Suggested ✓' })).toBeVisible()
 })
 
-test('a new character uses the empty one left before', async ({ page }) => {
+test('a new character is saved once something is chosen', async ({ page }) => {
   await start(page)
+  await expect(wizard(page)).toBeVisible()
+  // Its address holds over a reload, and nothing is in the list.
+  const url = page.url()
+  await page.reload()
+  await expect(page).toHaveURL(url)
+  await expect(wizard(page)).toBeVisible()
+  expect(await saved(page)).toHaveLength(0)
   await page.goto('/build/')
   await page.getByRole('button', { name: 'New character' }).click()
   await expect(wizard(page)).toBeVisible()
-  expect(await saved(page)).toHaveLength(1)
+  expect(await saved(page)).toHaveLength(0)
   await wizard(page).getByRole('button', { name: /^Bard/ }).first().click()
   await wizard(page).getByRole('button', { name: 'Select Troubadour' }).click()
   await page.goto('/build/')
   await page.getByRole('button', { name: 'New character' }).click()
   await expect(wizard(page)).toBeVisible()
-  expect(await saved(page)).toHaveLength(2)
+  expect(await saved(page)).toHaveLength(1)
 })
 
 test('a class page starts a character of that class', async ({ page }) => {
@@ -139,6 +150,9 @@ test('a class page starts a character of that class', async ({ page }) => {
   await page.getByRole('link', { name: 'Build an Assassin' }).click()
   await expect(page).toHaveURL(/\/build\/c\/[^/]+\/build\/$/)
   await expect(left(page)).toContainText('subclass')
+  expect(await saved(page)).toHaveLength(0)
+  await left(page).getByRole('button', { name: 'subclass' }).click()
+  await wizard(page).getByRole('button', { name: 'Select Poisoners Guild' }).click()
   const all = await saved(page)
   expect(all).toHaveLength(1)
   expect(all[0].class).toBe('assassin')

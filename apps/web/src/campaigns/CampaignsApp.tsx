@@ -7,11 +7,14 @@ import { Button } from 'kithtown/ui/react/button'
 import { useEffect } from 'react'
 import { Waiting } from '../builder/Halves'
 import { SaveNotice } from '../components/SaveNotice'
+import { useFocusOnMove } from '../lib/focus'
 import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
 import { useSettling, useWaited } from '../lib/settling'
 import { UndoHost } from '../lib/undo'
 import { refreshTables, useTables } from '../table/tables'
+import { TAB_NAMES } from './CampaignFrame'
+import type { Campaign } from './campaign'
 import { Dashboard } from './Dashboard'
 import EncounterView from './EncounterView'
 import HomebrewView from './HomebrewView'
@@ -21,7 +24,7 @@ import { GmSync } from './LiveTable'
 import { Told } from './parts'
 import RulesView from './RulesView'
 import { GmSeatSheet, TableSeatSheet } from './SeatSheet'
-import { href, playerHref, useCampaigns, useRoute } from './store'
+import { href, playerHref, type Route, useCampaigns, useRoute } from './store'
 import { useSyncStatus } from './sync'
 import { TableView } from './TableView'
 
@@ -34,6 +37,21 @@ export default function CampaignsApp() {
       <UndoHost />
     </>
   )
+}
+
+/** What a page of a campaign shows, for the browser's tab: its Overview goes by the campaign's name. */
+function viewName(route: Route, c: Campaign): string | undefined {
+  if (route.view === 'campaign') return route.tab === 'overview' ? undefined : TAB_NAMES[route.tab]
+  if (route.view === 'encounter')
+    return c.encounters.find(e => e.id === route.eid)?.name.trim() || 'Untitled encounter'
+  if (route.view === 'homebrew')
+    return (
+      [...c.homebrew.adversaries, ...c.homebrew.environments]
+        .find(x => x.slug === route.slug)
+        ?.name.trim() || 'Homebrew'
+    )
+  if (route.view === 'rules') return 'Rules'
+  return undefined
 }
 
 function Views() {
@@ -53,8 +71,10 @@ function Views() {
   useEffect(() => {
     if (mine) navigate(mine, true)
   }, [mine])
-  // A table's pages and an invite name the tab themselves, once they are read.
-  usePageTitle(route.view === 'list' ? 'Campaigns' : c && (c.name.trim() || 'Untitled campaign'))
+  // A table's pages, a player's sheet and an invite name the tab themselves, once they are read.
+  const name = c && (c.name.trim() || 'Untitled campaign')
+  usePageTitle(...(route.view === 'list' ? ['Campaigns'] : c ? [viewName(route, c), name] : []))
+  useFocusOnMove()
   if (route.view === 'list')
     return (
       <List

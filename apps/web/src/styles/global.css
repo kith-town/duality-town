@@ -87,6 +87,8 @@
   --on-band: #fffdf8;
   --shade: #241a33;
   --link: #0f6b70;
+  /* What deletes, in words: not a filled button. */
+  --del: #a3261f;
   /* A domain's or a type's colour as small text: mixed this far towards --tone-to it
      reads at 4.5:1 or better on every paper, whichever colour it is. As a fill under
      --on-band it is mixed --fill-tone towards --shade, for the same reason. */
@@ -168,6 +170,7 @@
     --on-band: #fffdf8;
     --shade: #241a33;
     --link: #62c6cb;
+    --del: #ff9d94;
     --tone: 55%;
     --tone-to: #fff;
     --domain-dread: #7a68ad;

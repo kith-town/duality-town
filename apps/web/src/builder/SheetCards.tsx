@@ -1,5 +1,6 @@
 /** What the sheet's blocks hold: a feature's counter, a card's lasting choices, the answers to its questions. */
 import { Button } from 'kithtown/ui/react/button'
+import { pressable } from '../lib/focus'
 import type { Counter } from './abilities'
 import { type Character, type Derived, VITALITY, type VitalityGain } from './character'
 import { Track } from './marks'
@@ -31,9 +32,8 @@ export function CounterMarks({
         <Button native>
           <button
             type="button"
-            disabled={value <= min}
             aria-label={`${label}: one fewer`}
-            onClick={() => onChange(value - 1)}
+            {...pressable(value <= min, () => onChange(value - 1))}
           >
             −
           </button>
@@ -45,9 +45,8 @@ export function CounterMarks({
         <Button native>
           <button
             type="button"
-            disabled={max !== null && value >= max}
             aria-label={`${label}: one more`}
-            onClick={() => onChange(value + 1)}
+            {...pressable(max !== null && value >= max, () => onChange(value + 1))}
           >
             +
           </button>

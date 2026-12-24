@@ -7,8 +7,9 @@
 import { useSyncExternalStore } from 'react'
 import { routeParts, subscribeRoute } from '../lib/router'
 import type { LocalChange } from '../lib/sync'
+import { putBack } from '../lib/undo'
 import { type Character, clampPlay, newCharacter, setClass, upgrade } from './character'
-import { forgetLocal } from './portrait'
+import { forgetLocal, readLocal, writeLocal } from './portrait'
 
 const KEY = 'duality.characters.v1'
 
@@ -109,10 +110,49 @@ const sorted = (x: unknown): unknown =>
         )
       : x
 
+/**
+ * ---- A new character is only this tab's until something is chosen or written on it, so looking at
+ * the builder leaves nothing in the list. It is kept over a reload. ----
+ */
+const DRAFT = 'duality.characters.draft'
+type Draft = { c: Character; slug: string | null }
+let draft: Draft | null | undefined
+
+function readDraft(): Draft | null {
+  if (draft !== undefined) return draft
+  draft = null
+  try {
+    const raw = JSON.parse(sessionStorage.getItem(DRAFT) ?? 'null')
+    if (raw?.c?.version === 1 && typeof raw.c.id === 'string')
+      draft = { c: upgrade(raw.c), slug: raw.slug ?? null }
+  } catch {
+    // Unreadable, or storage is blocked: there is none.
+  }
+  return draft
+}
+function setDraft(next: Draft | null) {
+  draft = next
+  try {
+    if (next) sessionStorage.setItem(DRAFT, JSON.stringify(next))
+    else sessionStorage.removeItem(DRAFT)
+  } catch {
+    // Storage is blocked: it lasts until a reload.
+  }
+}
+/** The new character with this id that is in no list yet. */
+export const draftWith = (id: string): Character | undefined => {
+  const c = readDraft()?.c
+  return c?.id === id ? c : undefined
+}
+
 /** A new character, of a class if one is named: an empty one started before is used first. */
 export function createCharacter(slug: string | null = null): Character {
   const empty = snapshot().find(c => untouched(c, slug) || untouched(c, null))
-  if (!empty) return addCharacter(started(newId(), slug))
+  if (!empty) {
+    const c = started(readDraft()?.c.id ?? newId(), slug)
+    setDraft({ c, slug })
+    return c
+  }
   if (slug) updateCharacter(empty.id, c => setClass(c, slug))
   return empty
 }
@@ -131,7 +171,17 @@ export function addCharacters(list: Character[]) {
   for (const character of added) tell({ kind: 'save', item: character })
 }
 
+/** The first change that makes the draft somebody puts it in the list. */
+function updateDraft({ c, slug }: Draft, change: (c: Character) => Character) {
+  const next = change(c)
+  if (next === c || untouched(next, slug)) return
+  setDraft(null)
+  addCharacter({ ...clampPlay(next), updatedAt: Date.now() })
+}
+
 export function updateCharacter(id: string, change: (c: Character) => Character) {
+  const fresh = readDraft()
+  if (fresh?.c.id === id && !snapshot().some(c => c.id === id)) return updateDraft(fresh, change)
   let saved: Character | undefined
   let was: Character | undefined
   write(
@@ -148,10 +198,25 @@ export function updateCharacter(id: string, change: (c: Character) => Character)
   if (saved && was) tell({ kind: 'save', item: saved, was })
 }
 
-export function deleteCharacter(id: string) {
+/** Deletes a character, and answers how to put it back within `holdMs`, as it was and where it was. */
+export function deleteCharacter(id: string, holdMs: number): (sameId: boolean) => void {
+  const at = snapshot().findIndex(c => c.id === id)
+  const was = snapshot()[at]
+  const picture = readLocal(id)
   write(snapshot().filter(c => c.id !== id))
   forgetLocal(id)
-  tell({ kind: 'delete', id })
+  tell({ kind: 'delete', id, holdMs })
+  return sameId => {
+    if (!was || (sameId && snapshot().some(c => c.id === id))) return
+    const back = sameId ? was : { ...was, id: newId() }
+    try {
+      if (picture) writeLocal(back.id, picture)
+    } catch {
+      // No room for the picture any more: the character comes back without it.
+    }
+    write(putBack(snapshot(), back, at))
+    tell({ kind: 'save', item: back })
+  }
 }
 
 /**
