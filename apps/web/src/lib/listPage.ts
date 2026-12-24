@@ -13,6 +13,7 @@ import {
   plain,
   readFilter,
   readQuery,
+  singular,
   writeFilter
 } from './listFilter'
 
@@ -46,7 +47,10 @@ export function startList(): void {
     }))
   }))
   const chipValues = new Map(facets.map(f => [f.key, new Set(f.values.map(v => v.value))]))
-  const phrases = phrasesOf(facets, [listName, listName.replace(/s$/, '')])
+  const features = new Set(
+    allOf('[data-f*="feature:"]').map(el => /feature:(\S+)/.exec(el.dataset.f ?? '')?.[1] ?? '')
+  )
+  const phrases = phrasesOf(facets, [listName, singular(listName)], features)
   // The filter is in the address, so a reload, a bookmark or a shared link keeps it.
   const start = readFilter(location.search, chipValues)
   const active: Active = start.active
@@ -164,9 +168,11 @@ export function startList(): void {
     tier.querySelector('[data-tier-toggle]')?.setAttribute('aria-expanded', String(open))
   }
   for (const tier of tiers)
-    tier
-      .querySelector('[data-tier-toggle]')
-      ?.addEventListener('click', () => fold(tier, !tier.hasAttribute('data-open')))
+    tier.querySelector('[data-tier-toggle]')?.addEventListener('click', () => {
+      fold(tier, !tier.hasAttribute('data-open'))
+      // Its heading stays in view down a long tier: closed from there, it is where you are.
+      if (tier.getBoundingClientRect().top < 0) tier.scrollIntoView({ behavior: 'instant' })
+    })
   window.addEventListener('hashchange', () => {
     const tier = tiers.find(t => `#${t.id}` === location.hash)
     if (!tier || tier.hasAttribute('data-open')) return

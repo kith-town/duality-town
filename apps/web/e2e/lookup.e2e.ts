@@ -92,8 +92,11 @@ test('weapons open on a phone as cards, one tier at a time', async ({ page, isMo
   const second = page.getByRole('button', { name: 'Primary, tier 2 70 weapons' })
   await second.click()
   await expect(page.locator('#primary-2 .ref-grid')).toBeVisible()
+  // Closed from deep inside it, by the heading that stays in view, the page stays with it.
+  await page.evaluate(() => window.scrollBy({ top: 4000, behavior: 'instant' }))
   await second.click()
   await expect(page.locator('#primary-2 .ref-grid')).toBeHidden()
+  await expect(second).toBeInViewport()
   // Typing looks in every tier, and opens the one it finds something in.
   await filter(page).fill('legendary longbow')
   await expect(count(page)).toHaveText(/^1 of/)

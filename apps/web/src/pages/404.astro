@@ -64,8 +64,10 @@ import { ref } from '../lib/srd'
         // Two letters of "bard" are half of it: a short address allows one.
         const limit = wanted.length <= 4 ? 1 : Math.max(2, Math.floor(wanted.length / 3))
         const near = rows
+          // A list already narrowed ("/weapons/?q=…") is nobody's mistyped address.
+          .filter((row) => !row[2].includes('?'))
           .map((row) => {
-            const segs = row[2].replace(/\?.*$/, '').split('/').filter(Boolean)
+            const segs = row[2].split('/').filter(Boolean)
             const slug = segs.at(-1)?.replace(/^#/, '') ?? ''
             // Same collection as the address asked for: a small head start.
             const same = parts.slice(0, -1).some((p) => segs.includes(p)) ? -0.5 : 0

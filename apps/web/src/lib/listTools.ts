@@ -137,6 +137,10 @@ export function tokensFor<C extends CollectionName>(collection: C, entity: Entit
       `damage:${tokenOf(w.damage.type)}`
     )
   }
+  if (collection === 'weapons' || collection === 'armor') {
+    const { feature } = entity as Entity<'weapons'> | Entity<'armor'>
+    if (feature) t.push(`feature:${tokenOf(feature.name)}`)
+  }
   if (collection === 'domain-cards') {
     const c = entity as Entity<'domain-cards'>
     t.push(

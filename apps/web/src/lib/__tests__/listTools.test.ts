@@ -7,6 +7,7 @@ import {
   plain,
   readFilter,
   readQuery,
+  singular,
   writeFilter
 } from '../listFilter'
 import { excerptOf, facetsFor, tokensFor } from '../listTools'
@@ -111,6 +112,40 @@ describe('holds', () => {
     expect([...(readQuery('very close bows', phrases).active.get('range') ?? [])]).toEqual([
       'very-close'
     ])
+  })
+  test('a list’s own name, one or many, asks for nothing', () => {
+    expect(['adversaries', 'classes', 'weapons', 'armor'].map(singular)).toEqual([
+      'adversary',
+      'class',
+      'weapon',
+      'armor'
+    ])
+  })
+  test('a feature is found by its name, and only on what has it', () => {
+    for (const collection of ['weapons', 'armor'] as const) {
+      const names = new Set(all(collection).flatMap(e => (e.feature ? [e.feature.name] : [])))
+      const tokens = new Map(
+        all(collection).map(e => [e.slug, tokensFor(collection, e).split(' ')])
+      )
+      const slugs = [...tokens.values()].flat().filter(t => t.startsWith('feature:'))
+      const known = phrasesOf(facetsFor(collection), [], new Set(slugs.map(t => t.slice(8))))
+      for (const name of names) {
+        const query = readQuery(`${name} feature`, known)
+        const found = all(collection).filter(e =>
+          holds(
+            plain(`${e.name} ${e.feature?.name} ${e.feature?.text}`),
+            e.name,
+            tokens.get(e.slug) ?? [],
+            query
+          )
+        )
+        expect(found.map(e => e.slug)).toEqual(
+          all(collection)
+            .filter(e => e.feature?.name === name)
+            .map(e => e.slug)
+        )
+      }
+    }
   })
   test('a number is a whole word', () => {
     expect(said('Deal 10 damage', 'Bomb', 'bomb 10')).toBe(false)

@@ -6,7 +6,7 @@ import { all, ref } from './srd'
 /**
  * Features by their own names: "Rally" opens it on the Bard's page, where its block has the id
  * (components/Features.astro); a weapon's or an armor's, which many share, opens the list of those
- * that have it.
+ * that have it ("quick feature", `phrasesOf`).
  */
 export function featureRows(): SearchRow[] {
   const rows: SearchRow[] = []
@@ -33,7 +33,11 @@ export function featureRows(): SearchRow[] {
   ] as const) {
     const names = new Set(all(collection).flatMap(e => (e.feature ? [e.feature.name] : [])))
     for (const name of names)
-      rows.push([name, `${cap(what)} feature`, `${ref(collection)}?q=${encodeURIComponent(name)}`])
+      rows.push([
+        name,
+        `${cap(what)} feature`,
+        `${ref(collection)}?q=${encodeURIComponent(`${name} feature`)}`
+      ])
   }
   return rows
 }

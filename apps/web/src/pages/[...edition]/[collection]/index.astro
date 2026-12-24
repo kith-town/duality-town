@@ -14,6 +14,7 @@ import WeaponTable from '../../../components/WeaponTable.astro'
 import Base from '../../../layouts/Base.astro'
 import { cap, DOMAIN_SLUGS, SECTIONS, sectionOf, TIER_LEVELS } from '../../../lib/collections'
 import { shortDamage as dmg, figuresOf } from '../../../lib/entry'
+import { singular } from '../../../lib/listFilter'
 import { excerptOf, facetsFor, tokensFor } from '../../../lib/listTools'
 import { OFFICIAL } from '../../../lib/official'
 import { listDescription } from '../../../lib/seo'
@@ -71,8 +72,6 @@ const playIt = (s: string) =>
     .replace(/^./, m => m.toUpperCase())
 const classesOf = (domain: string) => all('classes').filter(c => c.domains.includes(domain))
 const cardsIn = (domain: string) => all('domain-cards').filter(c => c.domain === domain).length
-/** "Ancestries" to "Ancestry", "Communities" to "Community". */
-const singular = (s: string) => s.replace(/ies$/, 'y').replace(/s$/, '')
 const names = (xs: { name: string }[]) => xs.map(x => x.name).join(', ')
 /** An environment's Difficulty can be a sentence: its page has it. */
 const difficulty = (d: number | string) => (typeof d === 'number' ? d : 'Special')

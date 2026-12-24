@@ -59,9 +59,24 @@ export const plain = (text: string) =>
 /** Words that say which chip is meant, and the chip: none for the list's own name. */
 export type Phrases = ReadonlyMap<string, readonly string[]>
 
-/** What the chips are called, as someone would type it: "magic", "magic damage", "tier 2". */
-export function phrasesOf(facets: readonly Facet[], own: readonly string[] = []): Phrases {
+/** "Weapons" to "Weapon", "Ancestries" to "Ancestry", "Classes" to "Class". */
+export const singular = (name: string) =>
+  name
+    .replace(/ies$/, 'y')
+    .replace(/sses$/, 'ss')
+    .replace(/(?<!s)s$/, '')
+
+/**
+ * What the chips are called, as someone would type it: "magic", "magic damage", "tier 2". And a
+ * feature that entries share (`feature:quick`), which has no chip: "quick feature".
+ */
+export function phrasesOf(
+  facets: readonly Facet[],
+  own: readonly string[] = [],
+  features: Iterable<string> = []
+): Phrases {
   const out = new Map<string, string[]>()
+  for (const slug of features) out.set(`${slug.replaceAll('-', ' ')} feature`, [`feature:${slug}`])
   for (const name of own) out.set(plain(name), [])
   for (const { key, label, values } of facets) {
     const field = plain(label)

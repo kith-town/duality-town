@@ -40,7 +40,7 @@ describe('the ⌘K index', () => {
     ['rules', 'rules/'],
     // A feature by its own name, where it stands or in the list of what has it.
     ['make a scene', 'classes/bard/#make-a-scene'],
-    ['reloading', 'weapons/?q=Reloading'],
+    ['reloading', 'weapons/?q=Reloading%20feature'],
     // The site's own pages, by everyday words.
     ['pdf', 'downloads/'],
     ['errata', 'changelog/'],
