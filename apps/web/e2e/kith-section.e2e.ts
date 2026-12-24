@@ -39,12 +39,12 @@ test('a session added on Kith.town shows on a page already open', async ({ page 
   const now = Math.floor(Date.now() / 1000)
   const table = onKith()
   let away = false
-  let hidden = false
+  let off = false
   let reads = 0
   await page.route(KITH_READ, route => {
     reads++
     return route.fulfill({
-      json: hidden ? { table: null, hidden } : away ? { table: null, why: 'away' } : { table }
+      json: off ? { table: null, off } : away ? { table: null, why: 'away' } : { table }
     })
   })
   /** The reader leaves the tab and comes back. */
@@ -91,16 +91,12 @@ test('a session added on Kith.town shows on a page already open', async ({ page 
   await expect.poll(() => reads).toBeGreaterThan(before)
   await expect(card).toContainText('On now')
 
-  // Hidden by its GM, the tab goes with it; then shown again.
+  // Taken off Kith.town, the tab goes with it.
   away = false
-  hidden = true
+  off = true
   await comeBack()
   await expect(card).toHaveCount(0)
   await expect(tab).toHaveCount(0)
-  hidden = false
-  await comeBack()
-  await expect(tab).toBeVisible()
-  await expect(card).toContainText('On now')
 })
 
 test('a Kith.town tab that could not be read is read again on coming back to it', async ({

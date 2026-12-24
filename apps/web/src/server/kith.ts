@@ -14,10 +14,6 @@
  *     conduct Kith.town keeps for it, or null while it isn't there. `POST` with a
  *     `SafetyChange` (a line or veil added or taken off, a suggestion) makes it first.
  *     Never logged: nobody is told who added a line.
- *   - `PUT /api/tables/<id>/kith/hide/` `{ hidden }` → the GM hides the table's
- *     Kith.town section from every page here (`kith_hidden`), or shows it again;
- *     the table stays run on Kith.town. Hidden, `GET` answers `{ table: null, hidden: true, stop }`,
- *     `stop` for a page open from before the stop sign had its own place (`./stop.ts`).
  *   - `PUT /api/tables/<id>/kith/answer/` `{ sessionId, intent }` → in, maybe or
  *     out for the Kith table's next session; answers the table again.
  *
@@ -70,20 +66,6 @@ export type KithRow = {
   kith_asked_id?: string | null
 }
 
-/** Whether the table's GM hid its Kith.town section (`kith_hidden`); it stays run there. */
-async function kithHidden(
-  sql: Sql,
-  row: { owner_id: string; campaign_id: string }
-): Promise<boolean> {
-  return (
-    (await sql.first(
-      'select 1 as hidden from kith_hidden where account_id = ? and campaign_id = ?',
-      row.owner_id,
-      row.campaign_id
-    )) !== null
-  )
-}
-
 /** Whether its GM took live table `row`'s campaign off Kith.town for good (`kith_off`). */
 async function offKith(sql: Sql, row: { owner_id: string; campaign_id: string }): Promise<boolean> {
   return (
@@ -127,10 +109,6 @@ async function read(
   return readKithTable(siteGateway(kith, me.discordId), row.kith_campaign_id)
 }
 
-/** The table to show, null whatever the reason there is none. */
-const shown = (got: ManagedTable | ManagedTableMissing): ManagedTable | null =>
-  typeof got === 'string' ? null : got
-
 /**
  * What the page is told: the table, or why there is none (`KithWhy`), for the kit's card
  * to say. A table that Kith.town was never to be asked for has nothing to say.
@@ -168,7 +146,6 @@ export async function handleKith(
 
   if (sub === undefined && method === 'GET') {
     const got = await read(row, me, kith)
-    const table = shown(got)
     // The campaign opened last has a channel two share, so a page left open takes none back.
     const again = new URL(request.url).searchParams.has('again')
     const held = rights.isGm ? await heldCopy(sql, row.id) : null
@@ -176,43 +153,6 @@ export async function handleKith(
       await bindKithChannel(sql, row, held.copy.channel, { again, number: held.number }).catch(
         error => console.warn('[kith] a channel was not bound', row.id, error)
       )
-    // Hidden by its GM: nobody's page shows it.
-    if (await kithHidden(sql, row))
-      return json({
-        table: null,
-        hidden: true,
-        stop: table !== null && (table.member || table.runs)
-      })
-    return json(await answer(sql, row, got))
-  }
-
-  if (sub === 'hide' && method === 'PUT') {
-    if (!rights.isGm) return json({ errorMessage: 'Only the GM can do that' }, 403)
-    const b = await body(request)
-    if (b === null || typeof b.hidden !== 'boolean')
-      return json({ errorMessage: 'Say whether to hide it' }, 400)
-    if (b.hidden)
-      await sql.run(
-        `insert into kith_hidden (account_id, campaign_id, hidden_at) values (?, ?, ?)
-         on conflict (account_id, campaign_id) do update set hidden_at = excluded.hidden_at`,
-        row.owner_id,
-        row.campaign_id,
-        Date.now()
-      )
-    else
-      await sql.run(
-        'delete from kith_hidden where account_id = ? and campaign_id = ?',
-        row.owner_id,
-        row.campaign_id
-      )
-    const got = await read(row, me, kith)
-    const table = shown(got)
-    if (b.hidden)
-      return json({
-        table: null,
-        hidden: true,
-        stop: table !== null && (table.member || table.runs)
-      })
     return json(await answer(sql, row, got))
   }
 

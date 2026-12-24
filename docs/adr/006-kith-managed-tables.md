@@ -12,8 +12,8 @@ its own seats.
   page, how many it seats and its players, and Kith seats whoever it lacks and answers the first copy
   (below). A GM who has never signed in to Kith is asked for once (`kith_asked_id`); Kith asks
   this site to link the campaign (`KithSite.link`) when they do. The GM can't take a campaign off
-  Kith.town (Jrvs, Dec 16: every campaign is kept there); they can only hide its tab from the players
-  here and show it again (`PUT /api/tables/<id>/kith/hide/`, `kith_hidden`). One taken off before that
+  Kith.town (Jrvs, Dec 16: every campaign is kept there); nor can they hide its tab from the
+  players (Jrvs, Dec 24; the `kith_hidden` table is unused). One taken off before that
   was so stays off (`kith_off`), and is this site's own.
 - **One way (Jrvs, 2026-12-24).** Kith.town keeps who runs a linked campaign, who plays in it, its
   name, its invite and its Discord channel, and this site a whole copy with a number (`kith_copies`,
