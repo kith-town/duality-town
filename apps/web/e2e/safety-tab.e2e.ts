@@ -33,9 +33,8 @@ test('a player reads the lines and veils and adds one', async ({ page }) => {
   const safety = page.getByRole('region', { name: 'Safety' })
   await expect(safety.getByRole('heading', { name: 'X-Card' })).toBeVisible()
   await expect(safety.getByText('Surgery')).toBeVisible()
-  await safety.getByRole('button', { name: 'Add a line or a veil' }).click()
   await safety.getByRole('textbox').first().fill('Spiders')
-  await safety.getByRole('button', { name: 'Add it' }).click()
+  await safety.getByRole('button', { name: 'Add as a line' }).click()
   await expect(safety.getByText('Spiders')).toBeVisible()
   expect(sent).toEqual([{ act: 'add', kind: 'line', body: 'Spiders' }])
   expect(
