@@ -29,7 +29,7 @@ import {
   lockedTraits,
   undoLevel
 } from '../leveling'
-import { addFlat, damageRoll, explain, gearMods } from '../stats'
+import { addFlat, damageFormula, damageRoll, explain, gearMods } from '../stats'
 import { suggestTraits, traitsLeft } from '../traitSpread'
 import { setTransformation } from '../transform'
 
@@ -119,6 +119,12 @@ describe('derive', () => {
   test('Proficiency multiplies the dice, not the flat bonus', () => {
     expect(damageRoll('d8+1', 1)).toBe('1d8+1')
     expect(damageRoll('d8+d6', 2)).toBe('2d8+2d6')
+  })
+
+  test('a damage says how it is worked out', () => {
+    expect(damageFormula('2d8')).toBe('Proficiency × d8')
+    expect(damageFormula('10d8−1')).toBe('Proficiency × d8 − 1')
+    expect(damageFormula('2d8+2d6+3')).toBe('Proficiency × (d8 + d6) + 3')
   })
 
   test('a rogue in gambeson with the Simiah second feature', () => {

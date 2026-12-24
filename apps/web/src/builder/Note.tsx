@@ -35,9 +35,9 @@ function place(note: HTMLElement, from: HTMLElement): boolean {
   return at.bottom >= 0 && at.top <= clientHeight
 }
 
-/** One line of a sum, "+2 Heritage", with its number set apart. */
+/** One line of a sum, "+2 Heritage" or "d8+1 Broadsword", with its number set apart. */
 function SumLine({ line }: { line: string }) {
-  const [, n, what] = line.match(/^([+−-]?\d+) (.*)$/) ?? []
+  const [, n, what] = line.match(/^([+−-]?(?:\d+|\d*d\d+(?:[+−-]\d*d?\d+)*)) (.*)$/) ?? []
   return n ? (
     <li>
       <b>{n}</b> {what}

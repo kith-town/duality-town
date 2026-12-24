@@ -1,10 +1,10 @@
 ---
 /**
- * A tier or a level on the seam between a page's halves (`slot="seal"` of Base.astro), in the site's
+ * A tier on the seam between a page's halves (`slot="seal"` of Base.astro), in the site's
  * own mark: half dark, half gold. The line under the page's name says the same in words.
  */
 interface Props {
-  word: 'Tier' | 'Lv'
+  word: 'Tier'
   n: number
 }
 const { word, n } = Astro.props
@@ -14,7 +14,7 @@ const long = n > 9
   <svg viewBox="0 0 64 64" aria-hidden="true">
     <polygon class="seal-all" points="32,4 48.5,9.3 58.6,23.3 58.6,40.7 48.5,54.7 32,60 15.5,54.7 5.4,40.7 5.4,23.3 15.5,9.3"></polygon>
     <path class="seal-half" d="M32 4 48.5 9.3 58.6 23.3V40.7L48.5 54.7 32 60Z"></path>
-    <text class:list={['seal-word', { long: word === 'Tier' }]} x="30" y={word === 'Tier' ? 36.5 : 37.5} text-anchor="end">{word}</text>
+    <text class="seal-word" x="30" y="36.5" text-anchor="end">{word}</text>
     <text class:list={['seal-n', { long }]} x="34" y={long ? 38.5 : 41}>{n}</text>
   </svg>
 </div>

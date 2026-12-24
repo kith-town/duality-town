@@ -44,6 +44,14 @@ export function damageRoll(dice: string, proficiency: number): string {
   return dice.replace(/(?<!\d)d(\d+)/g, `${proficiency}d$1`)
 }
 
+/** How a damage is worked out: "2d8+3" is "Proficiency × d8 + 3". */
+export function damageFormula(damage: string): string {
+  const [, dice = damage, sign, flat] =
+    damage.replace(/\d+(?=d\d)/g, '').match(/^(.*?)(?:([+−-])(\d+))?$/) ?? []
+  const counted = dice.includes('+') ? `(${dice.replaceAll('+', ' + ')})` : dice
+  return `Proficiency × ${counted}${flat ? ` ${sign} ${flat}` : ''}`
+}
+
 export type Target = 'evasion' | 'armor' | 'thresholds' | 'severe' | 'attack' | Trait
 const TARGETS: Record<string, Target> = {
   Evasion: 'evasion',

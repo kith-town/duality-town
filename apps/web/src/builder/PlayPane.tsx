@@ -41,9 +41,7 @@ function Traits({ desk: { c, d, roll, readOnly } }: { desk: Desk }) {
         const spell = d.spellcastTraits.includes(t)
         const note = {
           title: cap(t),
-          text: spell
-            ? `${TRAIT_VERBS[t]}. You use this trait for Spellcast Rolls.`
-            : `${TRAIT_VERBS[t]}.`,
+          text: stat ? undefined : 'Not set yet.',
           lines: working(stat),
           total: stat ? shown : undefined
         }
@@ -140,7 +138,7 @@ function proficiencySum(d: Derived): string[] {
   const tiers = [2, 5, 8].filter(l => l <= d.level).length
   const taken = d.proficiency - 1 - tiers
   return [
-    '1 at level 1',
+    '1 level 1',
     ...(tiers ? [`+${tiers} tier achievements`] : []),
     ...(taken ? [`+${taken} advancements`] : [])
   ]
@@ -154,13 +152,13 @@ function Weapons({ desk }: { desk: Desk }) {
       <div className="part-head">
         <h2>Weapons</h2>
         <Note
-          className="of"
+          className="prof-line"
           title="Proficiency"
-          text="How many damage dice your weapons roll."
           lines={proficiencySum(d)}
           total={d.proficiency}
         >
-          Proficiency {d.proficiency}
+          <span className="num prof">{d.proficiency}</span>
+          <span className="figure-name">Proficiency</span>
         </Note>
       </div>
       {d.canBeast && <BeastBlock desk={desk} />}

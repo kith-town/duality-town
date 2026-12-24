@@ -10,7 +10,7 @@ import { Uses } from './Rest'
 import { askTitle, beastAsk } from './rollAsks'
 import { signed } from './stats'
 import { Facet, Opts } from './trayParts'
-import { AttackBlock } from './Weapons'
+import { AttackBlock, damageSum } from './Weapons'
 import { Window } from './Window'
 import { basesFor, formsFor, isEvolved, isHybrid, shapeOf, transformCost } from './wilds'
 
@@ -66,6 +66,8 @@ export function BeastBlock({ desk: { c, d, play, roll, deal } }: { desk: Desk })
           </Note>
         }
         damage={w.damage}
+        prof={d.proficiency}
+        sum={damageSum(w, d)}
         how={`${w.range}, ${cap(b.trait)} ${signed(d.traits[b.trait]?.value ?? 0)}, ${w.type}`}
         attack={
           ask ? { title: `Attack roll: ${askTitle(ask, d)}`, press: () => roll(ask) } : undefined

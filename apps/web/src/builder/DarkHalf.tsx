@@ -63,7 +63,7 @@ export function Vital({
   most?: number
   touch?: number
   /** What it is, in the note on its name. */
-  text: ReactNode
+  text?: ReactNode
   /** The sum behind how many there are. */
   lines?: string[]
   page?: number | undefined
@@ -169,11 +169,7 @@ function Guard({ desk: { c, d, play } }: { desk: Desk }) {
           className="num"
           label={`Evasion ${evasion ?? 'not set'}`}
           title="Evasion"
-          text={
-            evasion === undefined
-              ? 'Your class sets it.'
-              : `An attack that rolls ${evasion} or more hits you.`
-          }
+          text={evasion === undefined && 'Your class sets it.'}
           lines={working(d.evasion)}
           total={evasion}
         >
@@ -194,8 +190,7 @@ function Guard({ desk: { c, d, play } }: { desk: Desk }) {
         touch={5}
         text={
           <>
-            When you take damage, mark one to lower it by one threshold.
-            {armor && ` You wear ${armor.name}, tier ${armor.tier}.`}
+            {armor && `${armor.name}, tier ${armor.tier}.`}
             {counted && ` ${feature.name}: ${feature.text.replace(/\.$/, '')}.`}
           </>
         }
@@ -447,7 +442,6 @@ export function DarkHalf({
                 name="Hit Points"
                 value={c.play.hp}
                 max={d.hp?.value ?? 0}
-                text="Damage marks these. With the last one marked, you make a death move."
                 lines={working(d.hp)}
                 none="Your class sets these."
                 onChange={hp => play({ hp })}
@@ -461,7 +455,6 @@ export function DarkHalf({
               name="Stress"
               value={c.play.stress}
               max={d.stress.value}
-              text="Mark these to pay for features. With the last one marked you are Vulnerable, and past that you mark a Hit Point instead."
               lines={working(d.stress)}
               onChange={stress => play({ stress })}
             />
