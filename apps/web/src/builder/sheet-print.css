@@ -143,6 +143,10 @@
   :where(.sheet) .half-light .blocks {
     margin: 0;
   }
+  /* The rules under it say what a card costs. */
+  .sheet .costs {
+    display: none;
+  }
   /* What a card is, on a line of its own under its name. */
   .sheet .blk-head {
     flex-wrap: wrap;

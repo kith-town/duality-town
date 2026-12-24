@@ -41,6 +41,9 @@ test('every domain card is there in full, in the vault as in the loadout', async
   const vault = page.locator('[data-deck="vault"] .blk')
   await expect(vault).toHaveCount(1)
   await expect(vault).toContainText('a bolt of shimmering light')
+  // What a card costs to use shows where it can be used.
+  await expect(loadout.getByRole('list', { name: 'Costs' })).toHaveText('Tava’s Armor: 1 Hope')
+  await expect(vault.getByRole('list', { name: 'Costs' })).toHaveCount(0)
   await expect(vault.getByRole('button', { name: 'Swap in at a rest' })).toBeVisible()
 })
 

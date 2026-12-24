@@ -7,6 +7,7 @@
  * Where the order of two effects matters it is the player's to choose (the SRD's
  * Simultaneous Effects), so a card for Severe damage works beside an Armor Slot.
  */
+import { touched } from './cardCosts'
 import type { Character, Derived, Play } from './character'
 import { favorOf, spendFavor } from './classPools'
 import { MAX_BONUSES } from './handBonus'
@@ -92,11 +93,6 @@ function reader(c: Character, d: Derived) {
     }
   }
 }
-
-/** Four cards of one domain in the loadout, which its "-touched" card asks for. */
-const touched = (d: Derived, domain: string) =>
-  d.loadout.some(k => k.slug === `${domain}touched`) &&
-  d.loadout.filter(k => k.domain === domain).length >= 4
 
 /** Homebrew that borrows an SRD name keeps its own rules. */
 const armorFeature = (d: Derived) => (isOwn(d.armor?.slug) ? undefined : d.armor?.feature?.name)

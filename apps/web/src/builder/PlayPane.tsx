@@ -6,6 +6,7 @@ import { counterFor } from './abilities'
 import { BeastBlock, BeastTag } from './Beast'
 import { Block, isLong } from './Block'
 import { CompanionBlock } from './Companion'
+import { costsOf, shortOf, waitsFor } from './cardCosts'
 import { type Derived, TRAITS, VAULT_FOR_GOOD } from './character'
 import { CardRoll, FromVault } from './DeckMoves'
 import type { DomainCard } from './data'
@@ -162,6 +163,25 @@ function Weapons({ desk }: { desk: Desk }) {
 /** Level 1 Valor ability. */
 const sortOf = (k: DomainCard) => `Level ${k.level} ${cap(k.domain)} ${k.type}`
 
+/** What a loadout card costs to use, and what the player is short of. Paper has it in the text. */
+function Costs({ card: k, desk: { c, d } }: { card: DomainCard; desk: Desk }) {
+  const costs = costsOf(k.slug)
+  if (!costs.length) return null
+  return (
+    <ul className="costs" aria-label="Costs">
+      {costs.map(cost => {
+        const short = waitsFor(k, d) ?? shortOf(cost, c.play, d)
+        return (
+          <li key={cost.says} data-short={short ? '' : undefined}>
+            {cap(cost.says)}
+            {short && ` (${short})`}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
 function CardBlock({
   card: k,
   desk,
@@ -221,6 +241,7 @@ function CardBlock({
         )
       }
     >
+      {out && <Costs card={k} desk={desk} />}
       <Md text={k.text} />
     </Block>
   )
