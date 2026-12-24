@@ -682,16 +682,6 @@
   /* Brought into view clear of what sticks to the window's top. */
   scroll-margin-block: 6rem;
 }
-/* What the GM shows of it, under it. */
-.kith-shown {
-  display: grid;
-  justify-items: start;
-  gap: 0.15rem;
-  --st-text-md: var(--fs-text);
-  --st-line-strong: var(--field);
-  --st-brand: var(--gold);
-  --st-on-brand: var(--on-gold);
-}
 
 /* ---- Rules and homebrew ----------------------------------------------------------------------- */
 

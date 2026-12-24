@@ -307,7 +307,6 @@ describe('exporting an account', () => {
       "insert into kith_off (account_id, campaign_id, kith_campaign_id, off_at) values (?, 'c1', 'k1', 12)",
       id
     )
-    run("insert into kith_hidden (account_id, campaign_id, hidden_at) values (?, 'c1', 13)", id)
     run(
       "insert into kith_seat_asks (table_id, account_id, kith_campaign_id, answered_at) values ('t1', ?, 'k1', 14)",
       id
@@ -350,7 +349,6 @@ describe('exporting an account', () => {
       discordChannels: [{ channelId: '111', guildId: '222', campaignId: 'c1', boundAt: 10 }],
       discordChannelsLetGo: [{ channelId: '333', campaignId: 'c1' }],
       campaignsOffKithTown: [{ campaignId: 'c1', kithCampaignId: 'k1', offAt: 12 }],
-      campaignsKithSectionHidden: [{ campaignId: 'c1', hiddenAt: 13 }],
       kithSeatAnswers: [{ tableId: 't1', kithCampaignId: 'k1', answeredAt: 14 }],
       kithLinkedAt: 16,
       kithPicks: [{ campaignId: 'c2', kithCampaignId: 'k2', name: 'Salt', pickedAt: 17 }],

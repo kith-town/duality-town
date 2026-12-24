@@ -346,4 +346,4 @@ Content (DPCGL §1.5).
 - [ADR-003](adr/003-discord-bot.md): the Discord bot, on HTTP interactions and its own Worker.
 - [ADR-004](adr/004-live-table.md): the live table, a Durable Object room per campaign.
 - [ADR-005](adr/005-app-addresses.md): real addresses for the apps, and a preview on every page.
-- [ADR-006](adr/006-kith-managed-tables.md): a live table runs on Kith.town on its own (its GM can only hide its tab), and shows the kit's Kith section.
+- [ADR-006](adr/006-kith-managed-tables.md): a live table runs on Kith.town on its own (its GM can't take it off or hide its tab), and shows the kit's Kith section.
