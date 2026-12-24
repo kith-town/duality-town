@@ -21,7 +21,7 @@ function taken(a: Advancement, c: Character): string {
   return raised.length ? `+1 ${raised.join(' and ')}` : label
 }
 
-/** The Log page: each level gained, and the rolls made this session. */
+/** The Log page: the rolls made this session, the newest first, and each level gained. */
 export function SheetLog({
   c,
   log,
@@ -33,6 +33,23 @@ export function SheetLog({
 }) {
   return (
     <section className="pane-body two sheet-log" aria-label="Log">
+      <div>
+        <h2>This session</h2>
+        {log.length ? (
+          <ol className="log-list">
+            {log.map(e => (
+              <li key={e.id} className={e.tone}>
+                <b>{e.label}</b>
+                <span>
+                  {e.result}, {e.detail}
+                </span>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="says">No rolls yet.</p>
+        )}
+      </div>
       <div>
         <h2>Level-ups</h2>
         {c.levels.length ? (
@@ -51,11 +68,6 @@ export function SheetLog({
                       ...(cards.length ? [`Cards: ${cards.join(', ')}`] : [])
                     ].join('. ')}
                   </span>
-                  {!readOnly && i === c.levels.length - 1 && (
-                    <span className="log-undo">
-                      <UndoLevel c={c} />
-                    </span>
-                  )}
                 </li>
               )
             })}
@@ -63,22 +75,10 @@ export function SheetLog({
         ) : (
           <p className="says">No level-ups yet.</p>
         )}
-      </div>
-      <div>
-        <h2>Rolls this session</h2>
-        {log.length ? (
-          <ol className="log-list">
-            {log.map(e => (
-              <li key={e.id} className={e.tone}>
-                <b>{e.label}</b>
-                <span>
-                  {e.result}, {e.detail}
-                </span>
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <p className="says">No rolls yet this session.</p>
+        {!readOnly && c.levels.length > 0 && (
+          <p className="log-undo">
+            <UndoLevel c={c} />
+          </p>
         )}
       </div>
     </section>

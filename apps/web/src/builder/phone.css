@@ -1,0 +1,218 @@
+/* A sheet where its halves stack (PhoneHead.tsx): whose it is, the tabs, then the numbers in one
+   row. The tabs and the row keep to the top of the window, under a pause while there is one
+   (`--pause`, table/stop.tsx). Paper has the sheet itself. */
+
+.ph {
+  display: none;
+}
+@media screen and (max-width: 60rem) {
+  .ph {
+    background: var(--dark);
+    color: var(--ink);
+    padding-inline: max(var(--st-gutter), env(safe-area-inset-left))
+      max(var(--st-gutter), env(safe-area-inset-right));
+  }
+  .ph-who {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding-block: 0.6rem 0.35rem;
+  }
+  .ph-back {
+    display: grid;
+    flex: none;
+    place-content: center;
+    width: 44px;
+    height: 44px;
+    margin-left: -14px;
+    color: var(--ink);
+    font-size: var(--fs-page);
+    line-height: 1;
+    text-decoration: none;
+  }
+  .ph-back + .ph-name {
+    margin-left: -0.6rem;
+  }
+  .ph-name {
+    flex: 1;
+    min-width: 0;
+  }
+  .ph-name :is(h1, p) {
+    margin: 0;
+  }
+  .ph-name h1 {
+    font-size: var(--fs-section);
+    line-height: 1.1;
+    overflow-wrap: break-word;
+  }
+  .ph-name p {
+    color: var(--ink-muted);
+    font-size: var(--fs-small);
+    line-height: 1.35;
+  }
+  .ph .seal svg {
+    width: 52px;
+    height: 52px;
+  }
+  .ph .art-frame img {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    object-fit: contain;
+  }
+  .ph .art-empty {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 8px;
+    font-size: var(--fs-block);
+  }
+  .ph .art-note {
+    position: absolute;
+    right: var(--st-gutter);
+    z-index: 1;
+    margin: 0;
+    padding: 0.4rem 0.6rem;
+    border-radius: 8px;
+    background: var(--paper-raised);
+  }
+
+  .ph.ph-tabs {
+    position: sticky;
+    background: var(--dark);
+    padding-inline: max(var(--st-gutter), env(safe-area-inset-left))
+      max(var(--st-gutter), env(safe-area-inset-right));
+    top: var(--pause, 0px);
+    z-index: 19;
+    display: flex;
+    justify-content: space-between;
+    gap: 0;
+    max-width: none;
+  }
+  .ph.ph-tabs a {
+    justify-content: center;
+    min-width: 44px;
+  }
+  .ph.ph-tabs a:first-child {
+    justify-content: flex-start;
+  }
+  .ph.ph-tabs a:last-child {
+    justify-content: flex-end;
+  }
+  .ph-bar {
+    position: sticky;
+    top: calc(var(--pause, 0px) + 44px);
+    z-index: 18;
+    display: block;
+    padding-inline: 0;
+    box-shadow: 0 6px 16px rgb(20 10 40 / 0.25);
+  }
+  /* On Play it comes over the page once the marks are gone, so nothing moves for it. */
+  .ph-bar.over {
+    height: 0;
+    box-shadow: none;
+  }
+  .ph-bar.over > div {
+    position: absolute;
+    inset: 0 0 auto;
+    background: var(--dark);
+    box-shadow: 0 6px 16px rgb(20 10 40 / 0.25);
+  }
+  .ph-nums {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1.2fr)) repeat(4, minmax(0, 1fr));
+    padding-inline: calc(var(--st-gutter) / 2);
+    border-top: 1px solid var(--rule);
+  }
+  .ph-nums > * {
+    position: relative;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    min-height: 56px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--ink-muted);
+    font: 500 var(--fs-note) / 1.25 var(--font-body);
+  }
+  .ph-nums b {
+    color: var(--ink);
+    font: 800 var(--fs-block) / 1.15 var(--font-heading);
+    font-variant-numeric: tabular-nums;
+  }
+  .ph-nums .ph-hope b {
+    color: var(--gold);
+  }
+  .ph-nums button {
+    cursor: pointer;
+  }
+  .ph-nums button:hover,
+  .ph-nums button[aria-expanded='true'] {
+    background: var(--paper-raised);
+    color: var(--ink);
+  }
+  .ph-step {
+    display: flex;
+    justify-content: center;
+    padding: 0.35rem var(--st-gutter) 0.6rem;
+  }
+  .ph-step .stepper {
+    display: grid;
+    grid-template-columns: auto minmax(7rem, auto) auto;
+    align-items: center;
+  }
+  .ph-step .stepper button {
+    border: 0;
+    border-radius: 8px;
+    background: var(--paper-raised);
+    color: var(--ink);
+    font: 700 var(--fs-block) / 1 var(--font-body);
+    cursor: pointer;
+    width: 44px;
+    height: 44px;
+  }
+  .ph-step .stepper button:is(:disabled, [aria-disabled='true']) {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+  .ph-dying {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 6px var(--st-gutter);
+    background: #a3261f;
+    color: #fff;
+    font-size: var(--fs-small);
+  }
+  .ph-dying .btn {
+    min-height: 44px;
+    background: #fff;
+    color: #7d1a14;
+  }
+
+  /* The sheet under it leaves out what this has said. */
+  .sheet[data-page]:not([data-page='sheet']) > .half-dark,
+  .sheet[data-page]:not([data-page='sheet']) .sheet-bar,
+  .sheet .sheet-bar .sheet-tabs,
+  .sheet .half-light > .seal,
+  .sheet.halves .who :is(.back, .art, h1, .who-class) {
+    display: none;
+  }
+  .sheet .half-light:has(> .seal) > .sheet-bar {
+    padding-top: 1rem;
+  }
+  .sheet .who-is {
+    grid-column: 1 / -1;
+  }
+  .sheet .stay {
+    padding-top: 0.6rem;
+  }
+}
+@media screen and (max-width: 24rem) {
+  .ph-tabs.ph a {
+    font-size: var(--fs-small);
+  }
+}

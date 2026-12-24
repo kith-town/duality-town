@@ -34,8 +34,8 @@ export type Choice = {
 } & (
   | { ask: RollAsk }
   | { toss: () => Thrown }
-  /** Rolled on the sheet itself, beside its marks. */
-  | { at: string }
+  /** Made in a window of its own. */
+  | { death: true }
 )
 
 export type ChoiceGroup = { name: string; picks: Choice[] }
@@ -58,7 +58,7 @@ function calledFor(c: Character, d: Derived): Choice[] {
   const prayers = play.prayer ? 0 : (prayerCount(d) ?? 0)
   return [
     ...(last && !play.death
-      ? [{ name: 'A death move', note: 'Your last Hit Point is marked', at: '.death-moves' }]
+      ? [{ name: 'A death move', note: 'Your last Hit Point is marked', death: true as const }]
       : []),
     ...(prayers
       ? [

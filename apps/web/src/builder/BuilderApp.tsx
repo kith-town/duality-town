@@ -6,7 +6,7 @@
  */
 
 import { useEffect } from 'react'
-import { SuggestedNote, Suggestions } from '../campaigns/SeatSuggestions'
+import { Suggestions } from '../campaigns/SeatSuggestions'
 import { SaveNotice } from '../components/SaveNotice'
 import { useFocusOnMove } from '../lib/focus'
 import { keepLast, lastOpened } from '../lib/lastOpened'
@@ -211,7 +211,6 @@ function OwnSheet({ c, page }: { c: Character; page: SheetPage }) {
         }
       />
       {at && !carried && <SeatSync table={at.id} />}
-      {at && <SuggestedNote waiting={at.table.suggestions.length} at="suggested" />}
     </>
   )
 }

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { buildBard, next, wizard } from './_wizard'
+import { buildBard, nameBox, next, wizard } from './_wizard'
 
 /**
  * The character creation wizard (`src/builder/Builder.tsx`), walked the way a
@@ -10,7 +10,7 @@ import { buildBard, next, wizard } from './_wizard'
 
 test('a new character goes from the roster to a sheet ready to play', async ({ page }) => {
   await buildBard(page)
-  await page.getByRole('textbox', { name: 'Character name' }).fill('Wren')
+  await (await nameBox(page)).fill('Wren')
 
   // Story is optional: the last page says nothing is left to choose.
   await next(page, 'Story')
@@ -27,7 +27,7 @@ test('the roster, the wizard and the sheet count the same six steps', async ({ p
   await page.getByRole('button', { name: 'New character' }).click()
   await wizard(page).getByRole('button', { name: /^Bard/ }).first().click()
   await wizard(page).getByRole('button', { name: 'Select Troubadour' }).click()
-  await expect(page.locator('.wz-progress')).toContainText('1/6')
+  await expect(page.locator('.wz-progress')).toContainText('1 of 6')
 
   await page.locator('.half-dark').getByRole('link', { name: 'Done' }).click()
   await expect(page.getByText('This character is not finished: 1 of 6 steps done.')).toBeVisible()

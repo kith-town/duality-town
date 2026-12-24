@@ -115,7 +115,7 @@ main :has(.halves) {
 @media screen {
   .half-dark,
   .sheet-lead,
-  .quickbar,
+  .ph,
   .scard-top,
   .light-in > .damage,
   .dice {

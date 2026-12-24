@@ -20,7 +20,7 @@
   .sheet-lead,
   .sheet
     :is(
-      .quickbar,
+      .screen-only,
       .tell-note,
       .back,
       .who-camp,
@@ -164,22 +164,36 @@
   :where(.sheet) .half-light :is(section:not(.exps), .gold-box, .answers p, .says) {
     margin: 0 0 0.7rem;
   }
+  /* A heading stands clear of what it does not head. */
+  :where(.sheet) .flow :is(section, fieldset) > :is(h2, .part-head) {
+    padding-top: 12px;
+  }
   :where(.sheet) .half-light .deck > .says {
     break-after: avoid;
   }
-  :where(.sheet) .half-light :is(.answers p, .inv li, .wear li, .proj, .gold-box) {
+  :where(.sheet) .half-light :is(.answers p, .inv li, .wear, .proj, .gold-box, .tale) {
     break-inside: avoid;
   }
   :where(.sheet) .half-light :is(.wear, .inv) li {
     margin-bottom: 0.35rem;
     padding: 0;
   }
-  .sheet .gold-row {
-    grid-template-columns: 1rem 4.3rem auto;
+  .halves.sheet .gold-row {
+    grid-template-columns: 1rem 4.7rem auto;
     padding: 0;
   }
-  .sheet .gold-row .track {
+  .halves.sheet .gold-row .track {
+    display: flex;
+    flex-wrap: nowrap;
     grid-column: auto;
+    gap: 1px;
+  }
+  .sheet .gold-row .track :is(.slot, svg) {
+    width: 14px;
+    min-width: 0;
+    height: 14px;
+    min-height: 0;
+    padding: 0;
   }
   .sheet .tell {
     text-decoration: none;

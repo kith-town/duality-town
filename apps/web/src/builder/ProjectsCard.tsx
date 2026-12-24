@@ -185,7 +185,9 @@ function ProjectForm({
         go()
       }}
       onKeyDown={e => {
-        if (e.key === 'Escape' && onCancel) onCancel()
+        if (e.key !== 'Escape' || !onCancel) return
+        e.preventDefault()
+        onCancel()
       }}
     >
       <div className="inv-row">

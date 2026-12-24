@@ -104,7 +104,9 @@ test('Roll walks through three steps: what, the choices, the result with its Und
   await expect(tray).toHaveCount(0)
 })
 
-test('only weapons and cards have a roll of their own, Attack, Cast or Use', async ({ page }) => {
+test('weapons and cards are rolled by a button of their own, traits and Experiences by a press', async ({
+  page
+}) => {
   await openSheet(page, {
     class: 'wizard',
     subclass: 'school-of-war',
@@ -115,7 +117,20 @@ test('only weapons and cards have a roll of their own, Attack, Cast or Use', asy
   })
   await expect(page.getByRole('button', { name: 'Attack with Greatstaff' })).toHaveText('Attack')
   await expect(page.getByRole('button', { name: 'Cast Book of Ava' })).toHaveText('Cast')
-  await expect(page.locator('.halves').getByRole('button', { name: /^Roll/ })).toHaveCount(0)
+  // Six traits and two Experiences.
+  const press = page.locator('.halves').getByRole('button', { name: /^Roll/ })
+  await expect(press).toHaveCount(8)
+  const tray = page.getByRole('region', { name: 'Dice' })
+  await page.getByRole('button', { name: 'Roll Agility +2' }).click()
+  await expect(tray.getByText('2d12 +2')).toBeVisible()
+  await tray.getByRole('button', { name: 'Close the dice' }).click()
+  // An Experience is in the roll already, for its Hope; the trait is still to choose.
+  await page.getByRole('button', { name: 'Roll with Old Soldier +2' }).click()
+  await expect(tray.getByRole('button', { name: /^Old Soldier/ })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  )
+  await expect(tray.getByText('2d12 +4')).toBeVisible()
 })
 
 test('the tray keeps the focus through Other dice and Help an Ally, so Escape closes it', async ({

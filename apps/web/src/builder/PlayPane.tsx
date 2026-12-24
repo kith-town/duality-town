@@ -14,6 +14,7 @@ import type { Desk } from './desk'
 import { cap, DomainIcon, Md, working } from './marks'
 import { Note } from './Note'
 import { Uses } from './Rest'
+import { experienceAsk, traitAsk } from './rollAsks'
 import { CounterMarks, ForGood } from './SheetCards'
 import { signed } from './stats'
 import { href } from './store'
@@ -30,34 +31,50 @@ export function PlayPane({ desk }: { desk: Desk }) {
   )
 }
 
-/** The six traits: the number over its name, and under it what it is rolled for. */
-function Traits({ desk: { c, d } }: { desk: Desk }) {
+/** The six traits: the number over its name, and under it what it is rolled for. Pressed, one is rolled. */
+function Traits({ desk: { c, d, roll, readOnly } }: { desk: Desk }) {
   return (
     <ul className="trait-row" aria-label="Traits">
       {TRAITS.map(t => {
         const stat = d.traits[t]
         const shown = stat ? signed(stat.value) : '–'
         const spell = d.spellcastTraits.includes(t)
-        return (
-          <li key={t} className="figure">
-            <Note
-              className="num"
-              label={`${cap(t)} ${stat ? shown : 'not set'}`}
-              title={cap(t)}
-              text={
-                spell
-                  ? `${TRAIT_VERBS[t]}. You use this trait for Spellcast Rolls.`
-                  : `${TRAIT_VERBS[t]}.`
-              }
-              lines={working(stat)}
-              total={stat ? shown : undefined}
-            >
-              {shown}
-            </Note>
+        const note = {
+          title: cap(t),
+          text: spell
+            ? `${TRAIT_VERBS[t]}. You use this trait for Spellcast Rolls.`
+            : `${TRAIT_VERBS[t]}.`,
+          lines: working(stat),
+          total: stat ? shown : undefined
+        }
+        const under = (
+          <>
             <span className="figure-name">{cap(t)}</span>
             <small>{TRAIT_VERBS[t]}</small>
             {spell && <span className="figure-tag">Spellcast</span>}
             {(d.beast?.trait === t || (d.beast && c.play.beastTrait === t)) && <BeastTag />}
+          </>
+        )
+        return readOnly ? (
+          <li key={t} className="figure">
+            <Note className="num" label={`${cap(t)} ${stat ? shown : 'not set'}`} {...note}>
+              {shown}
+            </Note>
+            {under}
+          </li>
+        ) : (
+          <li key={t}>
+            <Note glance {...note}>
+              <button
+                type="button"
+                className="figure trait"
+                aria-label={`Roll ${cap(t)} ${stat ? shown : ''}`.trim()}
+                onClick={() => roll(traitAsk(t, d))}
+              >
+                <span className="num">{shown}</span>
+                {under}
+              </button>
+            </Note>
           </li>
         )
       })}
@@ -65,8 +82,8 @@ function Traits({ desk: { c, d } }: { desk: Desk }) {
   )
 }
 
-/** Each Experience with its bonus. A roll adds one in the dice tray. */
-function Experiences({ desk: { c, d } }: { desk: Desk }) {
+/** Each Experience with its bonus. Pressed, one is added to a roll whose trait is still to choose. */
+function Experiences({ desk: { c, d, roll, readOnly } }: { desk: Desk }) {
   return (
     <section className="exps" aria-label="Experiences">
       <Note as="h2" title="Experiences" text="Spend a Hope to add one to a roll it fits.">
@@ -77,22 +94,36 @@ function Experiences({ desk: { c, d } }: { desk: Desk }) {
           {d.experiences.map(e => {
             const boost = c.boostedExperience === e.index ? 1 : 0
             const rest = e.value - 2 - boost
+            const note = {
+              title: e.name,
+              lines: [
+                '+2 Experience',
+                ...(boost ? ['+1 Purposeful Design'] : []),
+                ...(rest ? [`+${rest} advancements`] : [])
+              ],
+              total: signed(e.value)
+            }
             return (
               <li key={e.index}>
-                <Note
-                  className="num"
-                  label={`${e.name} ${signed(e.value)}`}
-                  title={e.name}
-                  lines={[
-                    '+2 Experience',
-                    ...(boost ? ['+1 Purposeful Design'] : []),
-                    ...(rest ? [`+${rest} advancements`] : [])
-                  ]}
-                  total={signed(e.value)}
-                >
-                  {signed(e.value)}
-                </Note>{' '}
-                <span>{e.name}</span>
+                {readOnly ? (
+                  <>
+                    <Note className="num" label={`${e.name} ${signed(e.value)}`} {...note}>
+                      {signed(e.value)}
+                    </Note>{' '}
+                    <span>{e.name}</span>
+                  </>
+                ) : (
+                  <Note glance {...note}>
+                    <button
+                      type="button"
+                      className="exp"
+                      aria-label={`Roll with ${e.name} ${signed(e.value)}`}
+                      onClick={() => roll(experienceAsk(e, c.play.hope))}
+                    >
+                      <span className="num">{signed(e.value)}</span> <span>{e.name}</span>
+                    </button>
+                  </Note>
+                )}
               </li>
             )
           })}

@@ -91,8 +91,8 @@ export function RollMarks({
   )
 }
 
-/** The session's rolls, and who rolled the dice. */
-export function RollFoot({ log }: { log: RollLog['log'] }) {
+/** At the tray's foot: the session's rolls, or under a result who rolled the dice. */
+export function RollFoot({ log, credit }: { log: RollLog['log']; credit: boolean }) {
   return (
     <>
       {log.length > 0 && (
@@ -109,12 +109,14 @@ export function RollFoot({ log }: { log: RollLog['log'] }) {
           </ol>
         </details>
       )}
-      <p className="dice-credit">
-        Rolled with 👹 with{' '}
-        <a href="https://randsum.dev" rel="noopener">
-          RANDSUM
-        </a>
-      </p>
+      {credit && (
+        <p className="dice-credit">
+          Dice by{' '}
+          <a href="https://randsum.dev" rel="noopener">
+            RANDSUM
+          </a>
+        </p>
+      )}
     </>
   )
 }

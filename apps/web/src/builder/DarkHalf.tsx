@@ -48,6 +48,7 @@ export function Vital({
   lines,
   page,
   to,
+  acts,
   of,
   none,
   onChange,
@@ -67,6 +68,8 @@ export function Vital({
   lines?: string[]
   page?: number | undefined
   to?: string | undefined
+  /** What is seldom done with it, in the same note. */
+  acts?: ReactNode
   /** Small, at the end of its name's line. */
   of?: ReactNode
   /** In place of the marks where there are none. */
@@ -84,6 +87,7 @@ export function Vital({
           {...(lines ? { lines, total: max } : {})}
           page={page}
           href={to}
+          acts={acts}
         >
           {name}
         </Note>
@@ -125,7 +129,9 @@ function Who({
       )}
       <Artwork c={c} readOnly={readOnly} />
       <div className="who-is">
-        <h1>{callName(c)}</h1>
+        <h1>
+          {callName(c)} {c.private && !readOnly && <small className="private">Private</small>}
+        </h1>
         <p className="who-class">
           {classLine(d) || 'No class yet'}
           {d.multi && `, multiclass ${d.multi.cls.name}`}
@@ -285,7 +291,7 @@ const paidFor = (text: string) =>
     .match(/^.*?[.!?](?=\s|$)/s)?.[0] ?? ''
 
 /** Hope, and under it the class's feature that three of them pay for. */
-function Hope({ desk: { c, d, play, deal } }: { desk: Desk }) {
+function Hope({ desk: { c, d, play, deal, readOnly } }: { desk: Desk }) {
   const feature = d.cls?.hopeFeature
   const cost = Number(feature?.text.match(/spend (\d+) Hope/i)?.[1] ?? 0)
   return (
@@ -295,7 +301,28 @@ function Hope({ desk: { c, d, play, deal } }: { desk: Desk }) {
         name="Hope"
         value={c.play.hope}
         max={d.hopeMax}
-        text="Gain one when you roll with Hope. Spend one to add an Experience to a roll, or to help an ally."
+        text={
+          <>
+            <p>
+              Gain one when you roll with Hope. Spend one to add an Experience to a roll, or to help
+              an ally.
+            </p>
+            <p>A scar crosses out a slot for good, when your GM or a feature says so.</p>
+          </>
+        }
+        acts={
+          !readOnly && (
+            <button
+              type="button"
+              className="lnk"
+              {...pressable(d.hopeMax <= 0, () =>
+                play({ scars: [...c.play.scars, ''] }, 'Gained a scar')
+              )}
+            >
+              Gain a scar
+            </button>
+          )
+        }
         of={d.scarred > 0 && `${d.scarred} ${d.scarred === 1 ? 'slot' : 'slots'} scarred`}
         onChange={hope => play({ hope })}
       />
@@ -375,20 +402,23 @@ function Pal({ desk: { c, d, play } }: { desk: Desk }) {
 
 export function DarkHalf({
   desk,
-  keep,
   table,
   campaign,
-  stay
+  stay,
+  dying,
+  die
 }: {
   desk: Desk
-  /** Puts a death move's roll in the sheet's log. */
-  keep: Parameters<typeof LastMarks>[0]['keep']
   table: AtTable | null
   campaign: { href: string; name: string; fear?: number } | undefined
   /** What stays in view, measured so a tall one sticks by its foot. */
   stay: RefObject<HTMLDivElement | null>
+  /** The death moves are open, in their window. */
+  dying: boolean
+  /** Opens them. */
+  die: () => void
 }) {
-  const { c, d, play, readOnly, party } = desk
+  const { c, d, play, readOnly } = desk
   /** The band of the damage just taken, until its question is answered. */
   const [taken, setTaken] = useState<number | null>(null)
   const rail = useRef<HTMLDivElement>(null)
@@ -435,8 +465,8 @@ export function DarkHalf({
               lines={working(d.stress)}
               onChange={stress => play({ stress })}
             />
-            {/* The last Hit Point's moves and a full Stress line, with the marks they follow. */}
-            <LastMarks c={c} d={d} readOnly={readOnly} play={play} keep={keep} party={party} />
+            {/* The last Hit Point and a full Stress line, with the marks they follow. */}
+            <LastMarks {...{ c, d, readOnly, play, dying, die }} />
             <Conditions desk={desk} />
           </div>
           <div>

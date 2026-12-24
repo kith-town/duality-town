@@ -53,7 +53,9 @@ export function StillHere({
   if (!left.length) return <span />
   return (
     <p className="wz-left">
-      <span>Still to choose here:</span>{' '}
+      <span>
+        Still to choose<span className="long"> here</span>:
+      </span>{' '}
       {left.map((g, i) => (
         <span key={g.what}>
           {i > 0 && ', '}
@@ -102,7 +104,9 @@ export function Finished({ c }: { c: Character }) {
             <button
               type="button"
               className="linkish"
-              onClick={() => document.querySelector<HTMLElement>('.wz-name')?.focus()}
+              onClick={() =>
+                [...document.querySelectorAll<HTMLElement>('.wz-name')].at(-1)?.focus()
+              }
             >
               Name them
             </button>

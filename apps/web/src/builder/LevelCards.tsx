@@ -2,7 +2,9 @@
  * The domain card a level brings, and the ones its advancements add: every card open to the
  * character at one level, in full, by domain. Under them, one they hold can be exchanged.
  */
+
 import type { ReactNode } from 'react'
+import { Facets } from '../lib/Facets'
 import { Block, isLong } from './Block'
 import { levelOf, MAX_LEVEL } from './character'
 import { DOMAIN_CARDS, type DomainCard, find } from './data'
@@ -62,8 +64,7 @@ export function DomainCardStep({
   }
   return (
     <>
-      {/* biome-ignore lint/a11y/useSemanticElements: chips in a line, not a form's group */}
-      <div className="facets lvl-of" role="group" aria-label="Card level">
+      <Facets className="lvl-of" label="Card level">
         <span>Level</span>
         {levels.map(l => (
           <button
@@ -77,7 +78,7 @@ export function DomainCardStep({
             {l}
           </button>
         ))}
-      </div>
+      </Facets>
       {extras
         .filter(a => !a.card)
         .map(a => (

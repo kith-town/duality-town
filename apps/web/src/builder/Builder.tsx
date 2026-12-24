@@ -95,7 +95,7 @@ export default function Builder({
   const [full, setFull] = useFull()
   const [toast, setToast] = useState<Notice | null>(null)
   const steps = useRef<HTMLElement>(null)
-  const moved = useStep(steps, page)
+  const moved = useStep(steps, page, true)
   useEffect(() => {
     if (!toast) return
     const t = window.setTimeout(() => setToast(null), 30000)

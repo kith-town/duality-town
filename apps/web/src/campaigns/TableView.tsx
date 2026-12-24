@@ -28,7 +28,7 @@ import { RollFeed } from './RollFeed'
 import { PlayerRules } from './RulesView'
 import { adopted } from './rulesets'
 import { TableSafety } from './Safety'
-import { SuggestedNote, Suggestions } from './SeatSuggestions'
+import { SuggestedLine, Suggestions } from './SeatSuggestions'
 import { href, PLAYER_TABS, type PlayerTab } from './store'
 
 /** Out of Hit Points, with no death move made yet: the moves are on the sheet (`builder/LastMarks.tsx`). */
@@ -181,6 +181,9 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
         }
       >
         <div className={tab === 'overview' ? 'pane-body two' : 'pane-body'}>
+          {assigned && tab !== 'overview' && (
+            <SuggestedLine waiting={table.suggestions.length} to={href.table(id)} />
+          )}
           {tab === 'overview' && (
             <Part name="Your character">
               <select
@@ -293,14 +296,6 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
             {tab === 'overview' && <RollFeed table={table} />}
           </div>
         </div>
-        {assigned && (
-          <SuggestedNote
-            key={tab}
-            waiting={table.suggestions.length}
-            at="suggested"
-            away={tab === 'overview' ? undefined : href.table(id)}
-          />
-        )}
       </CampaignFrame>
     </>
   )

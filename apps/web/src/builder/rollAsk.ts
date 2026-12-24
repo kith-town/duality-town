@@ -9,7 +9,7 @@ export type RollAsk = {
   name?: string
   /** How far it reaches: "Very Far". */
   range?: string
-  /** What it is for, under the label: a trait's verbs. */
+  /** Under the label: what it is for, or the sum behind a trait. */
   about?: string
   /** What the sheet adds, part by part. Empty for a bare roll. */
   parts: { label: string; value: number }[]
@@ -28,6 +28,8 @@ export type RollAsk = {
   }
   /** Experiences to offer in place of the character's own: a companion's. */
   experiences?: { index: number; name: string; value: number }[]
+  /** The Experience it was asked from, added from the start. */
+  experience?: number
   /** Opens as a reaction roll: no Hope, no Fear. */
   reaction?: boolean
   /** The dice a domain card's text asks for, rolled one by one. */

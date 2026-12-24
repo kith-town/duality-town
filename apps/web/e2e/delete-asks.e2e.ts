@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
+import { nameBox } from './_wizard'
 import { openCampaign, savedCampaign } from './campaign'
 
 /** Deleting asks in a dialog: the row holds still, and a double press never deletes. */
@@ -6,7 +7,7 @@ async function newCharacter(page: Page): Promise<void> {
   await page.goto('/build/')
   await page.getByRole('button', { name: 'New character' }).first().click()
   await expect(page).toHaveURL(/\/c\/\w+\//)
-  await page.getByRole('textbox', { name: 'Character name' }).fill('Wren')
+  await (await nameBox(page)).fill('Wren')
   await page.goto('/build/')
 }
 for (const { what, start, card } of [

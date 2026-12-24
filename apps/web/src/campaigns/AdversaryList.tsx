@@ -4,6 +4,7 @@
  */
 import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Facets } from '../lib/Facets'
 import { navigate } from '../lib/router'
 import type { Campaign, Encounter } from './campaign'
 import { ADVERSARIES, type Adversary, pageOf, TYPE_NOTES, TYPES } from './data'
@@ -129,7 +130,7 @@ export function AdversaryList({
             aria-label="Search adversaries"
             onChange={ev => narrow({ q: ev.target.value })}
           />
-          <fieldset className="facets" aria-label="Tier">
+          <Facets label="Tier">
             {TIERS.map(t => (
               <Button native size="sm" key={t}>
                 <button
@@ -143,9 +144,9 @@ export function AdversaryList({
                 </button>
               </Button>
             ))}
-          </fieldset>
+          </Facets>
           {mine.length > 0 && (
-            <fieldset className="facets" aria-label="Where from">
+            <Facets label="Where from">
               {SOURCES.map(([key, label]) => (
                 <Button native size="sm" key={key}>
                   <button
@@ -158,9 +159,9 @@ export function AdversaryList({
                   </button>
                 </Button>
               ))}
-            </fieldset>
+            </Facets>
           )}
-          <fieldset className="facets" aria-label="Type">
+          <Facets label="Type">
             {TYPES.map(t => (
               <Button native size="sm" key={t}>
                 <button
@@ -174,7 +175,7 @@ export function AdversaryList({
                 </button>
               </Button>
             ))}
-          </fieldset>
+          </Facets>
         </div>
         {types.length > 0 && (
           <p className="says">

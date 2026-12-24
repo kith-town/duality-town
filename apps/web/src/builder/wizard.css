@@ -57,7 +57,7 @@
 /* The steps: a number to each, gold once it is done, and beside each page what was chosen on it. */
 .wz-rail ol {
   display: grid;
-  gap: 0.3rem;
+  gap: 0.15rem;
 }
 .wz-rail li {
   display: grid;
@@ -80,6 +80,21 @@
 }
 .wz-rail-n:empty {
   background: none;
+}
+/* Several pages of one step stand under its name. */
+.wz-rail-group {
+  grid-column: 2;
+  align-self: center;
+  padding: 0.22rem 0.5rem;
+  color: var(--ink);
+  font: 700 var(--fs-small) / 1.35 var(--font-body);
+}
+[data-group] > :is(a, button) {
+  margin-left: 0.9rem;
+  grid-template-columns: 7rem minmax(0, 1fr);
+}
+.wz-nav .short {
+  display: none;
 }
 [data-done] > .wz-rail-n {
   background: var(--gold);
@@ -671,7 +686,73 @@
 /* Halves one over the other: the steps are a row that slides, last on the dark one. */
 @media (max-width: 60rem) {
   .wz .stay {
-    padding-bottom: 0;
+    gap: 0.35rem;
+    padding-block: 0.4rem 0;
+  }
+  /* Who is being made, on one line: the rest opens under it. */
+  .wz-top {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 56px;
+    padding-block: 0.25rem;
+  }
+  .wz-top > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .wz-top h1 {
+    font-size: var(--fs-section);
+    line-height: 1.1;
+  }
+  .wz-top h1 button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 100%;
+    min-height: 30px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .wz-top h1 button > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .wz-top h1 button::after {
+    flex: none;
+    width: 0.45rem;
+    height: 0.45rem;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+    translate: 0 -2px;
+    content: '';
+  }
+  .wz-top h1 button[aria-expanded='true']::after {
+    rotate: 225deg;
+    translate: 0 2px;
+  }
+  .wz-top p {
+    color: var(--ink-muted);
+    font-size: var(--fs-small);
+  }
+  .wz-more {
+    display: grid;
+    gap: 1rem;
+    padding-block: 0.4rem 0.8rem;
+  }
+  .wz-named {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .wz-named .wz-name {
+    width: 100%;
+    font: 800 var(--fs-block) / 1.45 var(--font-heading);
   }
   .wz-rail {
     position: relative;
@@ -694,8 +775,15 @@
     margin: 0;
   }
   .wz-rail-n:empty,
-  .wz-rail-sum {
+  .wz-rail-sum:not(.opt) {
     display: none;
+  }
+  .wz-rail-group {
+    padding-inline: 0.4rem 0.2rem;
+    color: var(--ink-muted);
+  }
+  [data-group] > :is(a, button) {
+    margin-left: 0;
   }
   .wz-rail :is(a, button) {
     display: flex;
@@ -710,8 +798,36 @@
   }
 }
 @media (max-width: 40rem) {
+  /* One row: the way back, what is still to choose, the way on. */
   .wz-nav {
-    flex-wrap: wrap;
+    gap: 0.6rem;
+    min-height: 64px;
+    padding-block: 0.4rem;
+  }
+  .wz-nav .short {
+    display: inline;
+  }
+  .wz-nav .btn {
+    padding-inline: 0.85rem;
+    white-space: nowrap;
+  }
+  .wz-on {
+    gap: 0.6rem;
+    min-width: 0;
+  }
+  .wz-chosen {
+    min-width: 0;
+    font-size: var(--fs-small);
+    line-height: 1.25;
+    text-align: right;
+  }
+  /* What is left to choose goes before what has been. */
+  .wz-left + .wz-on > .wz-chosen {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
   }
   .wz-nav .long {
     position: absolute;
@@ -721,8 +837,9 @@
     clip-path: inset(50%);
   }
   .wz-nav > .wz-left {
-    order: -1;
-    flex-basis: 100%;
+    flex: 1;
+    min-width: 0;
+    line-height: 1.25;
     text-align: right;
   }
   .exp-inputs,
@@ -765,5 +882,12 @@
   .mx-subs {
     display: flex;
     gap: 0.8rem;
+  }
+}
+/* No room for it: the list over the bar, and Story, say the same. */
+@media (max-width: 24rem) {
+  .wz-nav > .wz-left,
+  :root:has(st-stop-sign) .wz-nav .short {
+    display: none;
   }
 }

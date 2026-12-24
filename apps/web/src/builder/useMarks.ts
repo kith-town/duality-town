@@ -1,5 +1,6 @@
 /** Marking the sheet in play: each mark is a step Undo can take back, said in a toast. */
 import { useEffect, useRef, useState } from 'react'
+import { sayAfter } from '../lib/sayAfter'
 import { describeMarks, summarize } from './changes'
 import type { Character, Derived, Play } from './character'
 import { type Hands, handsOf } from './hands'
@@ -40,6 +41,8 @@ const MARKED = [
 type Marks = Pick<Play, (typeof MARKED)[number]>
 /** What one step can take back: the marks, and the weapons held. */
 type Step = { marks: Marks; hands: Hands; said: string }
+/** Changes whose way back stays in sight until the next one: a death move, and what is carried. */
+const WEIGHTY = ['death', 'scars', 'inventory'] as const
 /** How many steps back Undo goes: a wrong mark is often seen a roll or two later. */
 const KEPT = 10
 const marksOf = (p: Play): Marks =>
@@ -56,15 +59,25 @@ export function useMarks(c: Character, d: Derived) {
   const [depth, setDepth] = useState(0)
   /** The marks as this sheet last left them. */
   const own = useRef('')
-  const play: PlayFn = (marks, say, hands) => {
-    const patch = asMarked(c.play, marks, d.hp?.value ?? 0)
+  const play: PlayFn = (marks, say, hands, stays = false) => {
+    const hpMax = d.hp?.value ?? 0
+    const patch = asMarked(c.play, marks, hpMax)
     if (!hands && MARKED.every(k => !(k in patch) || patch[k] === c.play[k])) return
-    const said = summarize([...(say ? [say] : []), ...describeMarks(c.play, patch, namer)])
+    const last = hpMax > 0 && c.play.hp < hpMax && (patch.hp ?? 0) >= hpMax
+    const changes = describeMarks(c.play, patch, namer).map(line =>
+      last && /^Marked .*Hit Points?$/.test(line) ? 'Last Hit Point marked' : line
+    )
+    const said = summarize([...(say ? [say] : []), ...changes])
     setSteps(was => [...was, { ...stateOf(c), said }].slice(-KEPT))
     setDepth(n => n + 1)
     updateCharacter(c.id, x => ({ ...x, ...hands, play: { ...x.play, ...patch } }))
     settle()
-    setToast(t => ({ text: said, n: (t?.n ?? 0) + 1 }))
+    const keeps = stays || WEIGHTY.some(k => k in patch && patch[k] !== c.play[k])
+    setToast(t => ({
+      text: said,
+      n: (t?.n ?? 0) + 1,
+      ...(keeps ? { ms: Number.POSITIVE_INFINITY } : {})
+    }))
   }
   /** The marks are as this sheet left them. As saved: a new scar takes the Hope above its new maximum with it. */
   const settle = () => {
@@ -101,6 +114,7 @@ export function useMarks(c: Character, d: Derived) {
     setSteps(was => was.slice(0, -1))
     setToast(null)
     setDepth(n => n - 1)
+    sayAfter('Undone')
   }
   /** What Undo would take back next, in words; null with nothing to take back. */
   const undo = steps.at(-1)?.said ?? null

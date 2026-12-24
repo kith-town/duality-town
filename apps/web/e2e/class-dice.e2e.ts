@@ -36,7 +36,8 @@ test('a Warlock names a patron, and spends a Favor on a Patron Die', async ({ pa
   await page.getByLabel('Patron', { exact: true }).fill('The Tide')
   await page.reload()
   await expect(page.getByLabel('Patron', { exact: true })).toHaveValue('The Tide')
-  await expect(page.getByRole('group', { name: 'Favor: 3 of 6' })).toBeVisible()
+  await toTab(page, 'Play')
+  await expect(page.getByRole('toolbar', { name: 'Favor: 3 of 6' })).toBeVisible()
   await page.locator('.dice-btn').click()
   await tray(page).getByRole('button', { name: '+1 Agility' }).click()
   await tray(page).getByRole('button', { name: 'Patron Die d6' }).click()
@@ -44,7 +45,7 @@ test('a Warlock names a patron, and spends a Favor on a Patron Die', async ({ pa
   await expect(tray(page).getByText('Spends a Patron Die')).toBeVisible()
   await tray(page).getByRole('button', { name: 'Roll', exact: true }).click()
   await expect(tray(page).getByText(/Patron Die d6: \+/)).toBeVisible()
-  await expect(page.getByRole('group', { name: 'Favor: 2 of 6' })).toBeVisible()
+  await expect(page.getByRole('toolbar', { name: 'Favor: 2 of 6' })).toBeVisible()
 })
 
 test('a Warlock takes a Favor instead of the Hope', async ({ page }) => {
@@ -57,7 +58,7 @@ test('a Warlock takes a Favor instead of the Hope', async ({ page }) => {
   await take.click()
   await expect(take).toHaveCount(0)
   await expect(marks(page, 'Hope')).toHaveAccessibleName('Hope: 2 of 6')
-  await expect(page.getByRole('group', { name: 'Favor: 4 of 6' })).toBeVisible()
+  await expect(page.getByRole('toolbar', { name: 'Favor: 4 of 6' })).toBeVisible()
   // The swap undone, the choice is there again; the roll undone, it is not.
   await page.locator('.undo-toast').getByRole('button', { name: 'Undo', exact: true }).click()
   await expect(take).toBeVisible()
@@ -73,7 +74,7 @@ test('Deathless Embrace spends a Favor for each die', async ({ page }) => {
   await tray(page).getByLabel('Favor spent').fill('2')
   await tray(page).getByRole('button', { name: 'Roll 2d6' }).click()
   await expect(tray(page).locator('.dice-damage')).toContainText('at 4 or higher')
-  await expect(page.getByRole('group', { name: 'Favor: 1 of 6' })).toBeVisible()
+  await expect(page.getByRole('toolbar', { name: 'Favor: 1 of 6' })).toBeVisible()
   // Once per rest.
   await expect(tray(page).getByRole('button', { name: 'Roll 2d6' })).toBeDisabled()
   await tray(page).getByRole('button', { name: '‹ Back' }).click()
@@ -93,7 +94,7 @@ test('a Slayer spends a die on damage', async ({ page }) => {
   await expect(tray(page).getByRole('button', { name: /^It hits/ })).toBeVisible()
   await tray(page).getByRole('button', { name: 'Slayer Die d6' }).click()
   await tray(page).getByRole('button', { name: 'It hits: roll damage + d6' }).click()
-  await expect(page.getByRole('group', { name: 'Slayer Dice: 0 of 1' })).toBeVisible()
+  await expect(page.getByRole('toolbar', { name: 'Slayer Dice: 0 of 1' })).toBeVisible()
 })
 
 test('a Seraph rolls Prayer Dice with the session and turns one into Hope', async ({ page }) => {
@@ -127,7 +128,7 @@ test('a Brawler starts a combo strike for a Stress', async ({ page }) => {
     .click()
   await tray(page).getByRole('button', { name: 'Combo strike: a Stress, d4' }).click()
   await expect(tray(page).locator('.dice-damage')).toContainText('combo strike')
-  await expect(page.getByRole('group', { name: /^Stress: 1 of/ })).toBeVisible()
+  await expect(page.getByRole('toolbar', { name: /^Stress: 1 of/ })).toBeVisible()
 })
 
 test('a Vampire with no tokens rolls with disadvantage; one with a token rolls a d20 Fear Die', async ({

@@ -1,16 +1,18 @@
 import { backTo, markPlace, type Place } from 'kithtown/ui/focus'
 import { Button } from 'kithtown/ui/react/button'
+import { say } from 'kithtown/ui/say'
 import { type MouseEvent, useEffect, useRef, useState } from 'react'
 import { Afloat } from '../lib/Afloat'
+import { sayAfter } from '../lib/sayAfter'
 
 /** How long a toast stays when nobody is pointing at it or tabbed into it. */
-export const TOAST_MS = 6000
+export const TOAST_MS = 10_000
 
 export type Toast = {
   text: string
   /** A new number for each change, so the same words twice still restart the clock. */
   n: number
-  /** How long it stays, where not as long as any other. */
+  /** How long it stays, where not as long as any other: `Infinity`, until the next change. */
   ms?: number
 }
 
@@ -31,10 +33,14 @@ export function UndoToast({
   const close = useRef(onClose)
   close.current = onClose
   useEffect(() => {
-    if (!toast || held) return
+    if (!toast || held || toast.ms === Number.POSITIVE_INFINITY) return
     const t = window.setTimeout(() => close.current(), toast.ms ?? TOAST_MS)
     return () => window.clearTimeout(t)
   }, [toast, held])
+  // Said on the page's one line for a screen reader.
+  useEffect(() => {
+    if (toast) say(toast.text)
+  }, [toast?.n])
   // A fresh toast starts its own clock, even if the last one was being held.
   useEffect(() => setHeld(false), [toast?.n])
   /** What was pressed to raise it, for the keyboard to go back to. */
@@ -50,11 +56,16 @@ export function UndoToast({
     backTo(raised.current, e)
   }
 
+  const undone = () => {
+    onUndo()
+    sayAfter('Undone')
+  }
+
   return (
     <Afloat>
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: it only waits while it is pointed at */}
       <div
         className={toast ? 'undo-toast' : 'undo-toast empty'}
-        role="status"
         onPointerEnter={() => setHeld(true)}
         onPointerLeave={() => setHeld(false)}
         onFocus={() => setHeld(true)}
@@ -66,7 +77,7 @@ export function UndoToast({
               {toast.text}
             </span>
             <Button native size="sm">
-              <button type="button" className="mini" onClick={press(onUndo)}>
+              <button type="button" className="mini" onClick={press(undone)}>
                 Undo
               </button>
             </Button>

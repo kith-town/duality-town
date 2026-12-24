@@ -24,22 +24,25 @@
 
 /* ---- Undo and Roll, on every page of a sheet you play ------------------------------------------ */
 
-/* The last of the page scrolls clear of them. */
+/* The last of the page, and what the keyboard reaches, scroll clear of both. The room is there
+   before there is something to undo, so nothing moves for it. */
 :root:has(.fabs) {
-  --pane-foot: calc(var(--foot) + 4rem);
+  --pane-foot: calc(var(--foot) + 7rem);
+
+  scroll-padding-bottom: calc(var(--foot) + 7rem);
 }
 .fabs {
   right: max(1rem, env(safe-area-inset-right));
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-end;
   gap: 0.5rem;
 }
 .fabs .btn {
-  min-height: 3.25rem;
-  padding: 0 1.2rem;
-  border-radius: 14px;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border-radius: 8px;
   box-shadow: 0 4px 14px rgb(0 0 0 / 0.28);
-  font-size: var(--fs-block);
 }
 /* It floats over the sheet in the sheet's own colour, so a hairline says where it ends. */
 .fabs .fab-undo {
@@ -49,13 +52,7 @@
     0 4px 14px rgb(0 0 0 / 0.28);
   color: var(--plum);
 }
-.fabs .fab-undo:disabled {
-  color: var(--ink-muted);
-  opacity: 1;
-}
-/* While the damage question is open, nothing floats over its answers; while the dice tray
-   is, its own Roll is the one to press. The Undo message still carries an Undo. */
-:root:has(.damage-ask) .fabs,
+/* While the dice tray is open its own Roll is the one to press. */
 :root:has(.dice) .fabs {
   display: none;
 }
@@ -63,41 +60,26 @@
 /* ---- What is said for a moment, with a way back or on ------------------------------------------- */
 
 .undo-toast,
-.start-said,
-.suggest-note a {
+.start-said {
   border-radius: 10px;
   background: var(--shade);
   box-shadow: 0 12px 32px -8px rgb(20 10 40 / 0.6);
   color: var(--on-band);
   font-size: var(--fs-small);
 }
-:root[data-theme='dark'] :is(.undo-toast, .start-said, .suggest-note a) {
+:root[data-theme='dark'] :is(.undo-toast, .start-said) {
   box-shadow:
     0 0 0 1px rgb(255 255 255 / 0.12),
     0 12px 32px -8px rgb(0 0 0 / 0.8);
 }
-.start-said,
-.suggest-note {
-  right: 1rem;
-}
 .start-said {
+  right: 1rem;
   max-width: min(24rem, calc(100vw - 2rem));
   margin: 0;
   padding: 0.6rem 0.9rem;
   pointer-events: none;
 }
 .start-said:empty {
-  display: none;
-}
-.suggest-note a {
-  display: block;
-  padding: 0.6rem 0.9rem;
-}
-/* Over Undo and Roll, but for while the tray or a question has that corner. */
-.afloat:has(.fabs) > .suggest-note {
-  bottom: calc(var(--foot) + 4rem);
-}
-:root:is(:has(.dice), :has(.damage-ask)) .suggest-note {
   display: none;
 }
 .undo-toast {
@@ -120,8 +102,12 @@
   display: none;
 }
 .undo-toast-text {
+  display: -webkit-box;
   flex: 1;
+  overflow: hidden;
   min-width: 0;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 /* A message stands outside the halves, whose buttons these are not. */
 :is(.undo-toast, .stop-said) .mini {
@@ -152,10 +138,18 @@
 
 /* ---- The stop sign, and what makes way for it ---------------------------------------------------- */
 
+/* Wide: in the window's own corner, whatever is scrolled under it. */
+.afloat > st-stop-sign {
+  position: fixed;
+  bottom: var(--foot);
+  left: max(1rem, env(safe-area-inset-left));
+}
 :root:has(st-stop-sign) {
   --stop-room: calc(var(--foot) + 4.25rem);
   --stop-side: calc(max(1rem, env(safe-area-inset-left)) + 4.25rem);
-  /* What the keyboard reaches scrolls clear of the button. */
+}
+/* What the keyboard reaches scrolls clear of the button. */
+:root:has(st-stop-sign):not(:has(.fabs)) {
   scroll-padding-bottom: var(--stop-room);
 }
 :root:has(st-stop-sign) .undo-toast {
@@ -163,87 +157,151 @@
   min-width: min(16rem, calc(100vw - 1rem));
   max-width: max(16rem, min(34rem, calc(100vw - 29.25rem)));
 }
-:root:has(st-stop-sign) .start-said {
-  max-width: min(24rem, calc(100vw - var(--stop-side) - 1.5rem));
-}
-/* It stands over the last of the dark half, but for windows wide enough to have it in the margin. */
+/* It stands over the last of the dark half and the start of the footer, but for windows wide enough
+   to have it in the margin. */
 @media screen and (min-width: 60.01rem) and (max-width: 84rem) {
   :root:has(st-stop-sign) .half-dark > .stay {
     padding-bottom: var(--stop-room);
   }
+  :root:has(st-stop-sign) .site-footer {
+    padding-left: var(--stop-side);
+  }
+  /* In the room that leaves, not on the window's own middle: it would run off the right. */
+  :root:has(st-stop-sign) .site-footer::part(footer) {
+    margin-inline: auto;
+  }
 }
-/* One half over the other, with buttons along the foot: the sign stands over them, what the page
-   still needs is said beside it, and a message lies over both. */
+
+/* The wizard's bar at the foot: what the keyboard reaches scrolls clear of it. */
+:root:has(.wz-foot) {
+  scroll-padding-bottom: 5.5rem;
+}
+
+/* ---- Narrow windows: one bar at the foot ---------------------------------------------------------- */
+
 @media screen and (max-width: 60rem) {
-  :root:has(st-stop-sign) {
-    --pane-foot: var(--stop-room);
+  :root:has(.afloat :is(.fabs, st-stop-sign)):not(:has(.wz-foot)) {
+    --bar: calc(56px + env(safe-area-inset-bottom));
+    --pane-foot: 1.5rem;
 
-    & .wz-nav > .wz-left {
-      max-width: calc(100% - var(--stop-side));
-    }
-    & .half-light > .wz-toast {
-      bottom: var(--stop-room);
-    }
-    & .half-light > .light-in {
-      padding-bottom: var(--stop-room);
-    }
+    scroll-padding-bottom: calc(var(--bar) + 1rem);
   }
-}
-
-/* ---- Narrow windows ------------------------------------------------------------------------------- */
-
-@media (max-width: 46rem) {
-  /* They take less of the sheet, and Undo shows only when there is something to take back. */
-  .fabs .btn {
-    min-height: 2.9rem;
-    padding: 0 0.95rem;
+  /* The stop sign at its left, Undo and Roll at its right. It holds its own place in the page, so it
+     hides nothing at the end of it. */
+  :root:not(:has(.wz-foot)) .afloat:has(> :is(.fabs, st-stop-sign)) {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    height: var(--bar);
+    padding: 0 max(var(--st-gutter), env(safe-area-inset-right)) env(safe-area-inset-bottom)
+      max(var(--st-gutter), env(safe-area-inset-left));
+    border-top: 1px solid rgb(255 255 255 / 0.18);
+    background: var(--dark);
   }
-  .fabs .fab-undo:disabled,
-  /* The Undo message, which carries its own Undo, stands in for the button beside Roll. */
-  :root:has(.undo-toast:not(.empty)) .fab-undo {
+  .afloat > :is(.fabs, st-stop-sign) {
+    position: static;
+  }
+  .afloat > st-stop-sign::part(button) {
+    width: 44px;
+    height: 44px;
+    box-shadow: none;
+  }
+  .afloat > st-stop-sign {
+    order: -1;
+  }
+  .fabs {
+    flex-direction: row;
+    margin-left: auto;
+  }
+  .fabs .btn,
+  .fabs .fab-undo {
+    box-shadow: none;
+  }
+  .fabs .fab-undo {
+    background: rgb(255 255 255 / 0.14);
+    color: #fff;
+  }
+  /* What is said lies over the bar, the width of the window. The bar has the Undo. */
+  :root .afloat:has(> :is(.fabs, st-stop-sign)) > :is(.undo-toast, .start-said) {
+    right: 0.5rem;
+    bottom: calc(100% + 0.5rem);
+    left: 0.5rem;
+    max-width: none;
+  }
+  :root:not(:has(.dice)) .afloat:has(.fab-undo) > .undo-toast .mini {
     display: none;
   }
+
+  /* The wizard has a bar of its own, and the sign stands in it. */
+  :root:has(.wz-foot) .afloat > st-stop-sign {
+    position: absolute;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    left: max(var(--st-gutter), env(safe-area-inset-left));
+  }
+  :root:has(.wz-foot):has(st-stop-sign) {
+    & .wz-nav {
+      padding-left: calc(44px + 0.6rem);
+    }
+    & .afloat > :is(.undo-toast, .start-said) {
+      bottom: 4.75rem;
+    }
+  }
+
+  /* The open tray stands on the bar. */
+  .dice {
+    bottom: calc(var(--bar, 0px) + 0.75rem);
+    z-index: 22;
+  }
+}
+/* Beside the tray. */
+@media screen and (min-width: 46.01rem) and (max-width: 60rem) {
+  :root:has(.dice) .afloat:has(> :is(.fabs, st-stop-sign)) > .undo-toast.undo-toast {
+    right: calc(23rem + 1.75rem);
+    min-width: 0;
+  }
+}
+@media screen and (max-width: 46rem) {
   .undo-toast {
     right: 0.5rem;
     left: 0.5rem;
     max-width: none;
-    /* Its button is tall enough for a finger, and it still fits under the dice tray. */
     padding-block: 0.25rem;
   }
-  .afloat:has(.fabs) > .undo-toast {
-    right: calc(var(--fab-roll, 7.5rem) + 1.5rem);
-    min-width: 0;
-    min-height: 3.25rem;
+  /* The tray takes the window's width, and all but the stop sign waits under it. The bar goes with
+     the window's foot, over the footer too, and the page keeps its place. */
+  .dice {
+    bottom: var(--bar, 0px);
+    padding-bottom: 0;
+    box-shadow: 0 0 0 100vmax rgb(12 6 24 / 0.5);
   }
-  /* Over Roll and the stop sign, which leave no room between them. What the GM suggested is said
-     there too, and waits. */
-  :root:has(st-stop-sign) .afloat > .undo-toast {
-    right: 0.5rem;
-    bottom: var(--stop-room);
-    left: 0.5rem;
-    max-width: none;
+  :root[data-theme='dark'] .dice {
+    box-shadow:
+      0 -1px 0 rgb(255 255 255 / 0.16),
+      0 0 0 100vmax rgb(0 0 0 / 0.6);
   }
-  .afloat:has(.fabs):has(.undo-toast:not(.empty)) > .suggest-note {
-    display: none;
-  }
-  /* The open tray reaches the window's foot, over the footer too, and so does the strip: the stop
-     sign, and a message beside it, lie under what the tray holds. */
-  :root:has(.dice) .afloat {
+  :root:has(.dice) .afloat:has(> :is(.fabs, st-stop-sign)) {
     position: fixed;
     right: 0;
+    bottom: 0;
     left: 0;
+    z-index: 23;
   }
-  :root:has(.dice) .afloat > .undo-toast {
-    right: 0.5rem;
-    bottom: var(--foot);
+  :root:has(.dice) .site-footer {
+    margin-top: var(--bar);
   }
-  :root:has(.dice):has(st-stop-sign) .afloat > .undo-toast {
-    left: var(--stop-side);
+  :root:has(.dice):not(:has(st-stop-sign)) {
+    --bar: env(safe-area-inset-bottom);
+
+    & .site-footer {
+      margin-top: 56px;
+    }
+    & .afloat {
+      border: 0;
+    }
   }
-  :root:has(st-stop-sign) .dice,
+  /* What is said of a mark lies under what the tray holds. */
   :root:has(.undo-toast:not(.empty)):not(:has(.dice-undo)) .dice {
-    max-height: 80dvh;
-    padding-bottom: var(--stop-room, 4.25rem);
+    padding-bottom: 4.25rem;
   }
 }
 

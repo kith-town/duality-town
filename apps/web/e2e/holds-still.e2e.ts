@@ -62,11 +62,12 @@ test('a roll leaves the sheet’s buttons where they were', async ({ page }) => 
   })
   const parts = [
     page.getByRole('button', { name: /^Roll(, last roll|$)/ }).first(),
-    // Undo floats beside Roll and, on a phone, shows only once there is something to undo.
+    // Undo stands over Roll, or beside it on a phone, only once there is something to undo.
     page.locator('.weapons')
   ]
   const before = await places(...parts)
-  await parts[0]?.click()
+  // Without the pointer: Playwright scrolls the page for what keeps to the window's foot.
+  await parts[0]?.dispatchEvent('click')
   const tray = page.getByRole('region', { name: 'Dice' })
   await tray.getByRole('button', { name: '+2 Agility' }).click()
   await tray.getByRole('button', { name: 'Roll', exact: true }).click()

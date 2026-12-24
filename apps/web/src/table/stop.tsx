@@ -140,6 +140,29 @@ export function TableStop({ ids }: { ids: string[] }) {
 }
 
 /**
+ * Keeps the pause's height on the page as `--pause`, for what sticks to the window's top under it.
+ * `up`: which of the two notices is drawn, since one takes the other's place.
+ */
+function usePauseRoom(up: 'stop' | 'said' | null) {
+  useEffect(() => {
+    if (!up) return
+    const { style } = document.documentElement
+    const all = () => [...document.querySelectorAll<HTMLElement>('.stop-notice')]
+    const measure = () => {
+      const tall = Math.max(0, ...all().map(x => x.offsetHeight))
+      if (tall) style.setProperty('--pause', `${tall}px`)
+      else style.removeProperty('--pause')
+    }
+    const watch = new ResizeObserver(measure)
+    for (const x of all()) watch.observe(x)
+    return () => {
+      watch.disconnect()
+      measure()
+    }
+  }, [up])
+}
+
+/**
  * The pause, over any page of table `id` while the stop sign is up. It says
  * nothing of who pressed it. The GM can ask, away from the players' eyes: a
  * GM's screen is often one the table can see.
@@ -156,10 +179,12 @@ function TablePaused({ id, named }: { id: string; named: boolean }) {
   useEffect(() => {
     if (status === 'live' && stop && press?.at === null && press.before !== stop.at) say(id, null)
   }, [status, stop, press, id])
+  const heard = press && (press.at === null || press.at > (table?.stopOver ?? 0))
+  usePauseRoom(stop ? 'stop' : heard ? 'said' : null)
   // Until this screen hears of the pause (it may be reconnecting, or nothing
   // took it), whoever pressed it still reads what came of it.
   if (!stop)
-    return press && (press.at === null || press.at > (table?.stopOver ?? 0)) ? (
+    return heard ? (
       <section className="stop-notice stop-said" role="alert" aria-label="X-Card">
         <p>{press.text}</p>
         <Button native size="sm">

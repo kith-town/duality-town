@@ -2,7 +2,8 @@
  * The dark half of the wizard: who is being made, the numbers their choices add up to so far, and
  * the steps, each with what was chosen on it. Nothing is gated: any step opens at any time.
  */
-import type { RefObject } from 'react'
+import { type RefObject, useState } from 'react'
+import { useMedia } from '../lib/useMedia'
 import { classLine } from './callName'
 import {
   type Character,
@@ -21,19 +22,20 @@ import { LevelsNote } from './StillToChoose'
 import { signed } from './stats'
 import { href } from './store'
 import { traitsLeft } from './traitSpread'
+import { NARROW } from './useStep'
 import { DamageRail } from './Vitals'
 import type { Change } from './wizardFrame'
 import { noOffhand, OPTIONAL, PAGE_LABEL, type Page, pageDone } from './wizardPages'
 
-/** The SRD's six steps, some split into pages, and Story, which is not one of them. */
-const STEPS: Page[][] = [
-  ['class'],
-  ['ancestry', 'community', 'transformation'],
-  ['traits'],
-  ['primary', 'secondary', 'armor'],
-  ['experiences'],
-  ['cards'],
-  ['story']
+/** The SRD's six steps, some of several pages under one name, and Story, which is not one of them. */
+const STEPS: { group?: string; pages: Page[] }[] = [
+  { pages: ['class'] },
+  { group: 'Heritage', pages: ['ancestry', 'community', 'transformation'] },
+  { pages: ['traits'] },
+  { group: 'Gear', pages: ['primary', 'secondary', 'armor'] },
+  { pages: ['experiences'] },
+  { pages: ['cards'] },
+  { pages: ['story'] }
 ]
 
 /** What was chosen on a page, in as few words as say it. */
@@ -75,6 +77,29 @@ export function summary(page: Page, c: Character, d: Derived): string {
   }
 }
 
+/** The character's name and pronouns: beside their picture, and on a phone on Story too. */
+export function NameBoxes({ c, set }: { c: Character; set: Change }) {
+  return (
+    <>
+      <input
+        className="wz-name"
+        value={c.name}
+        placeholder="Name"
+        aria-label="Character name"
+        onChange={e => set(x => ({ ...x, name: e.target.value }))}
+      />
+      <label className="wz-field">
+        Pronouns
+        <input
+          className="wz-pronouns"
+          value={c.pronouns}
+          onChange={e => set(x => ({ ...x, pronouns: e.target.value }))}
+        />
+      </label>
+    </>
+  )
+}
+
 export function WizardSide({
   c,
   d,
@@ -93,38 +118,24 @@ export function WizardSide({
   const done = stepsDone(c)
   const all = REQUIRED_STEPS.length
   const armored = !!d.armor || c.armor === UNARMORED
-  return (
+  const phone = useMedia(NARROW)
+  /** On a phone, the name and the numbers wait under the page's name. */
+  const [open, setOpen] = useState(false)
+  const title = done === all ? 'Edit character' : 'New character'
+  const count = `${done} of ${all} steps done`
+  const finish = (
+    <a className={done === all ? 'btn' : 'btn ghost'} href={href.sheet(c.id)}>
+      Done
+    </a>
+  )
+  const who = (
+    <div className="wz-who">
+      <Face c={c} />
+      <NameBoxes c={c} set={set} />
+    </div>
+  )
+  const numbers = (
     <>
-      <PageName
-        back={{ href: href.roster, label: 'All characters' }}
-        title={done === all ? 'Edit character' : 'New character'}
-      >
-        <p className="wz-progress">
-          {done}/{all} steps done
-        </p>
-        <a className={done === all ? 'btn' : 'btn ghost'} href={href.sheet(c.id)}>
-          Done
-        </a>
-      </PageName>
-      <div className="wz-who">
-        <Face c={c} />
-        <input
-          className="wz-name"
-          value={c.name}
-          placeholder="Name"
-          aria-label="Character name"
-          onChange={e => set(x => ({ ...x, name: e.target.value }))}
-        />
-        <label className="wz-field">
-          Pronouns
-          <input
-            className="wz-pronouns"
-            value={c.pronouns}
-            onChange={e => set(x => ({ ...x, pronouns: e.target.value }))}
-          />
-        </label>
-      </div>
-      <LevelsNote c={c} />
       <ul className="wz-nums" aria-label="Your numbers so far">
         <Figure name="Evasion" stat={d.evasion} text="What an attack must roll to hit you." />
         <Figure
@@ -136,16 +147,61 @@ export function WizardSide({
         <Figure name="Stress" stat={d.stress} text="What effort and strain mark." />
       </ul>
       <DamageRail c={c} d={d} unset={!armored} />
+    </>
+  )
+  return (
+    <>
+      {phone ? (
+        <>
+          <header className="wz-top">
+            <a className="ph-back" href={href.roster}>
+              <span aria-hidden="true">‹</span>
+              <span className="sr-only">Back to All characters</span>
+            </a>
+            <div>
+              <h1>
+                <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+                  <span>{c.name.trim() || title}</span>
+                </button>
+              </h1>
+              <p className="wz-progress">{count}</p>
+            </div>
+            {finish}
+          </header>
+          {open && (
+            <div className="wz-more">
+              {who}
+              {d.cls && numbers}
+            </div>
+          )}
+          <LevelsNote c={c} />
+        </>
+      ) : (
+        <>
+          <PageName back={{ href: href.roster, label: 'All characters' }} title={title}>
+            <p className="wz-progress">{count}</p>
+            {finish}
+          </PageName>
+          {who}
+          <LevelsNote c={c} />
+          {numbers}
+        </>
+      )}
       <nav className="wz-rail" aria-label="Creation steps" ref={steps}>
         <ol>
-          {STEPS.map((pages, i) => {
+          {STEPS.map(({ group, pages }, i) => {
             const whole = pages.every(p => OPTIONAL.includes(p) || pageDone(p, c))
             return (
-              <li key={pages[0]} data-done={(i < all && whole) || undefined}>
+              <li
+                key={pages[0]}
+                data-done={(i < all && whole) || undefined}
+                data-group={group ? '' : undefined}
+              >
                 <span className="wz-rail-n">
                   {i < all && i + 1}
                   {i < all && whole && <span className="sr-only"> done</span>}
                 </span>
+                {group && <span className="wz-rail-group">{group}</span>}
                 {pages.map(p => {
                   const said = summary(p, c, d)
                   return (
@@ -155,9 +211,11 @@ export function WizardSide({
                       aria-current={p === page ? 'step' : undefined}
                     >
                       <span>{PAGE_LABEL[p]}</span>{' '}
-                      <span className="wz-rail-sum">
-                        {said || (OPTIONAL.includes(p) ? 'Optional' : '')}
-                      </span>
+                      {said ? (
+                        <span className="wz-rail-sum">{said}</span>
+                      ) : (
+                        OPTIONAL.includes(p) && <span className="wz-rail-sum opt">Optional</span>
+                      )}
                     </a>
                   )
                 })}

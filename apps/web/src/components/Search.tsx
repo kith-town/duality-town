@@ -53,7 +53,9 @@ export default function Search() {
   useEffect(() => {
     const el = box.current
     const onEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') dialog.current?.close('escape')
+      if (e.key !== 'Escape') return
+      e.preventDefault()
+      dialog.current?.close('escape')
     }
     el?.addEventListener('keydown', onEscape)
     return () => el?.removeEventListener('keydown', onEscape)

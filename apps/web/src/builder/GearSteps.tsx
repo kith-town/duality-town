@@ -1,5 +1,7 @@
 /** The wizard's fourth step, in three pages: a primary weapon, a secondary, then armor and what is in the pack. */
+
 import { useContext, useState } from 'react'
+import { Facets as Chips } from '../lib/Facets'
 import {
   derive,
   hasCombatTraining,
@@ -39,8 +41,7 @@ function Facets<T extends string>({
   onChange: (v: T | null) => void
 }) {
   return (
-    // biome-ignore lint/a11y/useSemanticElements: a fieldset cannot sit in a line of chips
-    <span className="facets" role="group" aria-label={label}>
+    <Chips label={label}>
       {options.map(([v, text]) => (
         <button
           key={v}
@@ -52,7 +53,7 @@ function Facets<T extends string>({
           {text}
         </button>
       ))}
-    </span>
+    </Chips>
   )
 }
 

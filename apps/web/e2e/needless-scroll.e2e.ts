@@ -60,7 +60,10 @@ const HALVES = ['.half-dark', '.half-light']
 async function holds(page: Page, what: string) {
   await kitSettled(page)
   expect.soft(await needlessScroll(page), what).toEqual([])
-  for (const half of HALVES)
+  // A phone's sheet has its marks in full on Play alone, and their numbers over every page.
+  const [dark, light] = HALVES
+  const top = (await page.locator('.ph-tabs').count()) ? '.ph-who' : dark
+  for (const half of [top, light] as string[])
     await expect.soft(page.locator(half).first(), `${what}: ${half}`).toBeVisible()
 }
 

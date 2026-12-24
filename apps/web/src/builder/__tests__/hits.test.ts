@@ -40,8 +40,8 @@ describe('a plain hit', () => {
   test('marks its Hit Points, or an Armor Slot and one step fewer', () => {
     const c = make({ class: 'rogue' })
     expect(optionsFor(c, derive(c), 3)).toEqual([])
-    expect(answers(c, 3)).toEqual(['Mark 3 HP', 'Mark an Armor Slot: Major, 2 HP'])
-    expect(answers(c, 1)).toEqual(['Mark 1 HP', 'Mark an Armor Slot: no HP'])
+    expect(answers(c, 3)).toEqual(['Mark 3 Hit Points', 'Use 1 Armor Slot, mark 2 Hit Points'])
+    expect(answers(c, 1)).toEqual(['Mark 1 Hit Point', 'Use 1 Armor Slot: no Hit Points'])
     expect(marks(c, 2, true).patch).toEqual({ hp: 1, armor: 1 })
   })
 })
@@ -49,11 +49,11 @@ describe('a plain hit', () => {
 describe('what softens it', () => {
   test('Iron Will marks a second Armor Slot, only beside the first', () => {
     expect(answers(guardian(), 3, 'iron-will')).toEqual([
-      'Mark 3 HP',
-      'Mark 2 Armor Slots: Minor, 1 HP'
+      'Mark 3 Hit Points',
+      'Use 2 Armor Slots, mark 1 Hit Point'
     ])
     // A Minor hit needs one slot, so the second is kept.
-    expect(answers(guardian(), 1, 'iron-will')[1]).toBe('Mark an Armor Slot: no HP')
+    expect(answers(guardian(), 1, 'iron-will')[1]).toBe('Use 1 Armor Slot: no Hit Points')
   })
 
   test('Iron Will is not offered with one slot left', () => {
@@ -66,14 +66,17 @@ describe('what softens it', () => {
   test('Unstoppable takes a step off while its die is up', () => {
     expect(optionsFor(guardian(), derive(guardian()), 2).map(o => o.key)).toEqual(['iron-will'])
     const c = guardian({}, { counters: { 'class:Unstoppable': 2 } })
-    expect(answers(c, 2, 'unstoppable')).toEqual(['Mark 1 HP', 'Mark an Armor Slot: no HP'])
+    expect(answers(c, 2, 'unstoppable')).toEqual([
+      'Mark 1 Hit Point',
+      'Use 1 Armor Slot: no Hit Points'
+    ])
   })
 
   test('Get Back Up costs a Stress, for Severe damage alone, and stacks with a slot', () => {
     const c = guardian({ cards: ['get-back-up'] })
     expect(answers(c, 3, 'get-back-up')).toEqual([
-      'Mark 2 HP and a Stress',
-      'Mark an Armor Slot and a Stress: Minor, 1 HP'
+      'Mark 2 Hit Points and 1 Stress',
+      'Use 1 Armor Slot, mark 1 Hit Point and 1 Stress'
     ])
     expect(optionsFor(c, derive(c), 2).map(o => o.key)).not.toContain('get-back-up')
   })
@@ -87,14 +90,14 @@ describe('what softens it', () => {
 
   test('Fortified armor drops two steps a slot', () => {
     const c = make({ class: 'rogue', armor: 'full-fortified-armor' })
-    expect(answers(c, 3)[1]).toBe('Mark an Armor Slot: Minor, 1 HP')
+    expect(answers(c, 3)[1]).toBe('Use 1 Armor Slot, mark 1 Hit Point')
   })
 
   test('Thick Skin works once the hit is Minor, and costs nothing until it does', () => {
     const c = make({ class: 'rogue', ancestry: 'dwarf' })
     expect(answers(c, 2, 'thick-skin')).toEqual([
-      'Mark 2 HP',
-      'Mark an Armor Slot and 2 Stress: no HP'
+      'Mark 2 Hit Points',
+      'Use 1 Armor Slot, mark 2 Stress: no Hit Points'
     ])
   })
 
@@ -206,9 +209,9 @@ describe('what an option costs', () => {
   test('Brace costs nothing when it marks no second slot', () => {
     const c = make({ class: 'guardian', cards: ['brace'] })
     expect(optionsFor(c, derive(c), 2).map(o => o.key)).toContain('brace')
-    expect(answers(c, 2, 'brace')[0]).toBe('Mark 2 HP')
-    expect(answers(c, 1, 'brace')[1]).toBe('Mark an Armor Slot: no HP')
-    expect(answers(c, 3, 'brace')[1]).toBe('Mark 2 Armor Slots and a Stress: Minor, 1 HP')
+    expect(answers(c, 2, 'brace')[0]).toBe('Mark 2 Hit Points')
+    expect(answers(c, 1, 'brace')[1]).toBe('Use 1 Armor Slot: no Hit Points')
+    expect(answers(c, 3, 'brace')[1]).toBe('Use 2 Armor Slots, mark 1 Hit Point and 1 Stress')
   })
 
   test('Splendor-touched counts the Stress the others cost', () => {
@@ -225,8 +228,8 @@ describe('what an option costs', () => {
     })
     const on = ['get-back-up', 'splendor-stress']
     // Severe: Get Back Up's Stress and two in place of the HP.
-    expect(answers(room(3), 3, ...on)[0]).toBe('Mark 3 Stress')
-    expect(answers(room(2), 3, ...on)[0]).toBe('Mark 2 HP and a Stress')
+    expect(answers(room(3), 3, ...on)[0]).toBe('Mark 3 Stress: no Hit Points')
+    expect(answers(room(2), 3, ...on)[0]).toBe('Mark 2 Hit Points and 1 Stress')
   })
 
   test('Gracetouched pays the Stress there is no room for with Armor Slots', () => {
@@ -247,12 +250,12 @@ describe('what an option costs', () => {
       return o && blockedBy(x, cards, o, [])
     }
     // Stress goes first.
-    expect(answers(at(1, 2), 3, 'get-back-up')[0]).toBe('Mark 2 HP and a Stress')
+    expect(answers(at(1, 2), 3, 'get-back-up')[0]).toBe('Mark 2 Hit Points and 1 Stress')
     // None left: a slot pays, beside the one that softens the hit.
     expect(block(at(0, 2))).toBeNull()
     expect(answers(at(0, 2), 3, 'get-back-up')).toEqual([
-      'Mark an Armor Slot: Major, 2 HP',
-      'Mark 2 Armor Slots: Minor, 1 HP'
+      'Use 1 Armor Slot, mark 2 Hit Points',
+      'Use 2 Armor Slots, mark 1 Hit Point'
     ])
     expect(marks(at(0, 2), 3, false, ['get-back-up']).patch).toEqual({
       hp: 2,
@@ -265,9 +268,12 @@ describe('what an option costs', () => {
     const lined = { ...at(0, 1), armor: 'advanced-brigandine-armor' }
     const worn = derive(lined)
     lined.play = { ...lined.play, armor: worn.armorScore.value - 1 }
-    expect(answers(lined, 2, 'lined')).toEqual(['Mark 2 HP', 'Mark an Armor Slot: Minor, 1 HP'])
+    expect(answers(lined, 2, 'lined')).toEqual([
+      'Mark 2 Hit Points',
+      'Use 1 Armor Slot, mark 1 Hit Point'
+    ])
     lined.play = { ...lined.play, armor: worn.armorScore.value - 2 }
-    expect(answers(lined, 2, 'lined')[1]).toBe('Mark 2 Armor Slots: no HP')
+    expect(answers(lined, 2, 'lined')[1]).toBe('Use 2 Armor Slots: no Hit Points')
     // Below 4 Grace cards it does nothing.
     const three = { ...d, loadout: d.loadout.filter(k => k.slug !== 'notorious') }
     expect(block(at(0, 2), three)).toBe('Not enough Stress left to mark')
@@ -276,7 +282,7 @@ describe('what an option costs', () => {
   test('a slot Unyielding Armor spares never brings in one the button did not name', () => {
     const c = guardian({ cards: ['unyielding-armor', 'brace'], armor: 'full-fortified-armor' })
     expect(derive(c).armor?.feature?.name).toBe('Fortified')
-    expect(answers(c, 2, 'brace')[1]).toBe('Mark an Armor Slot: no HP')
+    expect(answers(c, 2, 'brace')[1]).toBe('Use 1 Armor Slot: no Hit Points')
     expect(marks(c, 2, true, ['brace'], () => 6).patch).toEqual({ hp: 1 })
   })
 
@@ -290,7 +296,7 @@ describe('what an option costs', () => {
 
   test('a hit already brought to nothing marks no slot', () => {
     const c = guardian({}, { counters: { 'class:Unstoppable': 2 } })
-    expect(answers(c, 1, 'unstoppable')).toEqual(['No HP to mark', 'No HP to mark'])
+    expect(answers(c, 1, 'unstoppable')).toEqual(['No Hit Points to mark', 'No Hit Points to mark'])
   })
 })
 

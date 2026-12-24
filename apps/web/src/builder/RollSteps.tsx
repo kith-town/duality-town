@@ -98,7 +98,9 @@ export function RollSteps({
   const { say, told } = useTableRolls(keep, c, party)
   /** What a card's dice are counted by: "Hope spent". */
   const [counts, setCounts] = useState<Record<string, number>>({})
-  const [exps, setExps] = useState<number[]>([])
+  const [exps, setExps] = useState<number[]>(
+    ask.experience !== undefined && c.play.hope > 0 ? [ask.experience] : []
+  )
   /** An ally's Experience, through Found Family, a Communion Relic or their Tactician. */
   const [borrow, setBorrow] = useState<string | null>(null)
   /** Dice spent on the next roll they fit, by boost: Rally, Slayer, Patron (`classPools.ts`). */
@@ -243,7 +245,8 @@ export function RollSteps({
         detail: dualityDetail(r, edge),
         tone: r.outcome
       },
-      settled.fear
+      settled.fear,
+      settled.changes
     )
   }
   /** The allies whose features can still change this result. */
@@ -307,7 +310,7 @@ export function RollSteps({
     </Opts>
   )
   const shownDamage = damage && ask.damage && (
-    <p className="dice-damage" aria-live="polite">
+    <p className="dice-damage">
       <b>{inFull(`${damage.total}`, damage.type ?? '')} damage</b>{' '}
       <span>{damageDetail(damage)}</span>
     </p>
@@ -444,7 +447,7 @@ export function RollSteps({
     )
   if (rolled || damage)
     return (
-      <div className="win-body" aria-live="polite">
+      <div className="win-body">
         {rolled && <RolledFaces roll={rolled.roll} advantage={rolled.advantage} />}
         {rolled && rolled.roll.outcome !== 'critical' && (
           <p className="dice-tell">

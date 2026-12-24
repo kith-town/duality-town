@@ -630,6 +630,63 @@ button.th-band:hover:not(:disabled) {
 .trait-row .num {
   font-size: var(--fs-figure);
 }
+/* Pressed, a trait is rolled; its note opens under the mouse. */
+:root .trait-row li > .tell.tell {
+  display: block;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  text-decoration: none;
+}
+.trait {
+  appearance: none;
+  width: 100%;
+  min-height: 72px;
+  height: 100%;
+  padding: 0.55rem 0.3rem;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  color: var(--ink);
+  font-family: var(--font-body);
+  cursor: pointer;
+}
+.trait:hover {
+  background: color-mix(in srgb, var(--ink) 13%, transparent);
+}
+.exp {
+  appearance: none;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-height: 40px;
+  margin-left: -0.5rem;
+  padding: 0.45rem 0.7rem 0.45rem 0.5rem;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.exp:hover {
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+:root .exps li > .tell:has(.exp) {
+  margin: 0;
+  padding: 0;
+  text-decoration: none;
+}
+.private {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+  color: var(--ink);
+  font: 600 var(--fs-note) / 1.4 var(--font-body);
+  vertical-align: middle;
+}
 .exps {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -981,6 +1038,12 @@ button.th-band:hover:not(:disabled) {
 .sheet-lead .says:empty {
   position: absolute;
 }
+/* The GM's word, with nothing to say. */
+.sheet-lead.of-gm:not(:has(p, section)) {
+  position: absolute;
+  padding: 0;
+  background: none;
+}
 /* What waits on the player, over every page. */
 .seat-notice {
   display: grid;
@@ -1101,9 +1164,61 @@ button.th-band:hover:not(:disabled) {
 .damage-ask {
   box-shadow: 0 16px 36px rgb(0 0 0 / 0.45);
 }
-.damage-ask > b {
+.half-dark .damage-ask h3 {
   flex-basis: 100%;
   font: 800 var(--fs-block) / 1.2 var(--font-heading);
+}
+/* An answer to a hit, a row each: what it marks, and under it how much of that is marked already. */
+.ask-row {
+  appearance: none;
+  display: grid;
+  gap: 0.1rem;
+  width: 100%;
+  min-height: 48px;
+  align-content: center;
+  padding: 0.45rem 0.8rem;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, #fff 11%, transparent);
+  color: var(--ink);
+  font: 500 var(--fs-small) / 1.35 var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+.ask-row b {
+  font-weight: 700;
+}
+.ask-row small {
+  color: var(--ink-muted);
+  font-size: var(--fs-small);
+}
+.ask-row small:empty {
+  display: none;
+}
+.ask-row:hover:not(:disabled) {
+  background: color-mix(in srgb, #fff 18%, transparent);
+}
+.ask-row.first {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+.ask-row.first small {
+  color: inherit;
+}
+.ask-row.first:hover {
+  filter: brightness(0.94);
+}
+.ask-row[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--pick);
+}
+.ask-row:disabled {
+  color: var(--ink-muted);
+  cursor: not-allowed;
+}
+/* While it is open the marks under it wait. */
+.harm:has(.damage-ask) ~ *,
+.marks:has(.damage-ask) > div:not(:has(.damage-ask)) {
+  opacity: 0.45;
 }
 .dice-opts,
 .ask-also {
@@ -1137,27 +1252,8 @@ button.th-band:hover:not(:disabled) {
 .half-dark .last-hp {
   background: color-mix(in oklab, var(--domain-blade) 42%, var(--dark));
 }
-.half-dark .last-mark > span,
-.death-moves {
+.half-dark .last-mark > span {
   flex-basis: 100%;
-}
-.death-moves {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem 0.6rem;
-}
-.death-moves.is-list {
-  display: grid;
-  justify-items: start;
-}
-.death-moves.is-list > span {
-  margin-bottom: 0.4rem;
-  color: var(--ink-soft);
-  font-size: var(--fs-small);
-}
-.death-moves input {
-  width: 3.4rem;
 }
 
 /* Somebody else's sheet: everything to read, nothing to press. */
@@ -1171,58 +1267,10 @@ button.th-band:hover:not(:disabled) {
 
 /* ---- Narrower ------------------------------------------------------------------------------- */
 
-/* Once the dark half has scrolled away, its marks and the tabs follow in a bar. */
-.quickbar {
-  display: none;
-}
 @media (max-width: 60rem) {
   .flow > * {
     grid-column: 2;
     padding-left: 0;
-  }
-  .quickbar {
-    position: fixed;
-    inset: 0 0 auto;
-    z-index: 19;
-    display: grid;
-    gap: 0.2rem;
-    padding: 0.4rem max(var(--st-gutter), env(safe-area-inset-right)) 0
-      max(var(--st-gutter), env(safe-area-inset-left));
-    background: var(--dark);
-    box-shadow: 0 6px 20px rgb(20 10 40 / 0.35);
-    color: var(--ink);
-    font-size: var(--fs-small);
-  }
-  .quickbar .ro-lock {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.35rem 0.75rem;
-  }
-  .qb-fixed {
-    display: flex;
-    grid-column: 1 / -1;
-    justify-content: space-between;
-    gap: 1rem;
-    color: var(--ink-muted);
-  }
-  .qb-fixed b,
-  .quickbar .stepper-val b {
-    color: var(--ink);
-    font: 800 var(--fs-block) / 1.1 var(--font-heading);
-  }
-  .halves .quickbar .stepper.is-hope b {
-    color: var(--gold);
-  }
-  .quickbar .stepper {
-    display: grid;
-    grid-template-columns: auto minmax(3.2rem, 1fr) auto;
-  }
-  .halves .quickbar .stepper button {
-    width: 44px;
-    height: 44px;
-  }
-  .quickbar .sheet-tabs {
-    max-width: 30rem;
   }
 }
 @media (min-width: 40.01rem) and (max-width: 60rem) {
@@ -1234,7 +1282,7 @@ button.th-band:hover:not(:disabled) {
 @media (max-width: 40rem) {
   .trait-row {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem 0.5rem;
+    gap: 0.5rem;
   }
   .two,
   .exps,
@@ -1243,8 +1291,5 @@ button.th-band:hover:not(:disabled) {
   }
   .lead-more {
     display: none;
-  }
-  .quickbar .ro-lock {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

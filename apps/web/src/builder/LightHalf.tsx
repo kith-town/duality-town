@@ -24,12 +24,14 @@ function Acts({
   ready,
   table,
   rest,
+  print,
   share
 }: {
   desk: Desk
   ready: boolean
   table: AtTable | null
   rest: () => void
+  print: () => void
   share: () => void
 }) {
   if (readOnly)
@@ -54,7 +56,10 @@ function Acts({
       <button type="button" className="act" onClick={rest}>
         Rest
       </button>
-      <button type="button" className="act" aria-label="Print and share" onClick={share}>
+      <button type="button" className="act" onClick={print}>
+        Print
+      </button>
+      <button type="button" className="act" onClick={share}>
         Share
       </button>
     </div>
@@ -72,6 +77,7 @@ export function LightHalf({
   log,
   printing,
   rest,
+  print,
   share
 }: {
   desk: Desk
@@ -87,6 +93,7 @@ export function LightHalf({
   log: RollLog['log']
   printing: Printing
   rest: () => void
+  print: () => void
   share: () => void
 }) {
   const { c, d, play, quiet, readOnly, party } = desk
@@ -103,7 +110,7 @@ export function LightHalf({
             </a>
           ))}
         </nav>
-        <Acts desk={desk} ready={ready} table={table} rest={rest} share={share} />
+        <Acts desk={desk} ready={ready} {...{ table, rest, print, share }} />
       </div>
       {(notice || (!ready && !readOnly)) && (
         <div className="seat-notice">

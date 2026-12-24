@@ -21,7 +21,7 @@ test('a hit asks under the marks, and what is picked changes what the answers ma
   const before = await place()
   await page.getByRole('button', { name: /^Severe.*3 HP/ }).click()
   const ask = page.locator('.damage-ask')
-  await expect(ask.getByRole('button', { name: 'Mark 3 HP' })).toBeFocused()
+  await expect(ask.getByRole('button', { name: /^Mark 3 Hit Points/ })).toBeFocused()
   // It moves no mark, and the thresholds stay in view, over the question.
   expect(await place()).toBe(before)
   const under = await ask.evaluate(
@@ -33,7 +33,9 @@ test('a hit asks under the marks, and what is picked changes what the answers ma
 
   await ask.getByRole('button', { name: /^Iron Will/ }).click()
   await ask.getByRole('button', { name: /^Get Back Up/ }).click()
-  await ask.getByRole('button', { name: 'Mark 2 Armor Slots and a Stress: no HP' }).click()
+  await ask
+    .getByRole('button', { name: /^Use 2 Armor Slots, mark 1 Stress: no Hit Points/ })
+    .click()
   await expect(ask).toHaveCount(0)
   await expect(marks(page, 'Armor Slots')).toHaveAccessibleName('Armor Slots: 2 of 4')
   await expect(marks(page, 'Stress')).toHaveAccessibleName(/^Stress: 1 of/)
@@ -45,8 +47,8 @@ test('someone with nothing to use gets the two answers alone', async ({ page }) 
   await page.getByRole('button', { name: /^Major.*2 HP/ }).click()
   const ask = page.locator('.damage-ask')
   await expect(ask.getByRole('button')).toHaveText([
-    'Mark 2 HP',
-    'Mark an Armor Slot: Minor, 1 HP',
+    /^Mark 2 Hit Points\s*0 of \d+ marked$/,
+    /^Use 1 Armor Slot, mark 1 Hit Point\s*0 of \d+ Armor Slots used$/,
     'Cancel'
   ])
   await page.keyboard.press('Escape')
@@ -55,7 +57,7 @@ test('someone with nothing to use gets the two answers alone', async ({ page }) 
   // Escape closes it from the threshold too, where the focus is until the question takes it.
   const major = page.getByRole('button', { name: /^Major.*2 HP/ })
   await major.click()
-  await expect(ask.getByRole('button', { name: 'Mark 2 HP' })).toBeFocused()
+  await expect(ask.getByRole('button', { name: /^Mark 2 Hit Points/ })).toBeFocused()
   await major.press('Escape')
   await expect(ask).toHaveCount(0)
 })

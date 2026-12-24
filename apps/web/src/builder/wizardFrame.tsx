@@ -186,7 +186,11 @@ export function PageFrame({
             </button>
           ) : f.prev ? (
             <a className="btn ghost" href={href.build(f.c.id, f.prev)}>
-              ‹<span className="long">&nbsp;{PAGE_LABEL[f.prev]}</span>
+              ‹
+              <span className="short" aria-hidden="true">
+                &nbsp;Back
+              </span>
+              <span className="long">&nbsp;{PAGE_LABEL[f.prev]}</span>
             </a>
           ) : (
             <span />

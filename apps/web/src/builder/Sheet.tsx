@@ -3,31 +3,34 @@
  * The dark half holds what you mark (`DarkHalf.tsx`) and stays in view; the light half holds what
  * you do (`LightHalf.tsx`), a page at a time. There are no boxes and no lines between things: a
  * thing's side says what sort of thing it is, and small print waits in a note on its name
- * (`Note.tsx`). Undo and Roll float at the corner of the screen. A campaign adds only a page, the
+ * (`Note.tsx`). On a phone the halves stack, under the name, the tabs and the numbers
+ * (`PhoneHead.tsx`). Undo and Roll float at the corner of the screen, or on a phone's bar. A campaign adds only a page, the
  * Party, so the sheet is the same wherever it is opened.
  */
 
 import { Button } from 'kithtown/ui/react/button'
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Afloat } from '../lib/Afloat'
+import { useMedia } from '../lib/useMedia'
 import { contextOf, countedIn } from './abilities'
 import { type Character, derive, type Play, REQUIRED_STEPS, stepsDone } from './character'
 import { DarkHalf } from './DarkHalf'
 import { DiceTray } from './Dice'
 import type { Desk } from './desk'
 import type { Hands } from './hands'
+import { DeathMove } from './LastMarks'
 import { LightHalf } from './LightHalf'
+import { PhoneHead } from './PhoneHead'
 import type { Party } from './party'
-import { QuickBar } from './QuickBar'
 import { RestDialog } from './Rest'
 import type { RollAsk } from './rollAsk'
 import { DiceButton, useRollLog } from './rollLog'
-import { ShareDialog } from './Share'
+import { PrintDialog, ShareDialog } from './Share'
 import { href, type SheetPage } from './store'
 import { UndoToast } from './UndoToast'
 import { useMarks } from './useMarks'
 import { usePrinting } from './usePrinting'
-import { usePassed, useTall } from './useTall'
+import { useTall } from './useTall'
 
 const SHEET_PAGES: readonly (readonly [SheetPage, string])[] = [
   ['sheet', 'Play'],
@@ -45,9 +48,12 @@ export const PAGE_NAMES = Object.fromEntries(PARTY_PAGES) as Record<SheetPage, s
 
 /**
  * A mark. `say` names it ahead of what changed, in the Undo toast's line; `hands` are the
- * weapons held after it, when it swaps them.
+ * weapons held after it, when it swaps them. `stays` keeps that line until the next change.
  */
-export type PlayFn = (patch: Partial<Play>, say?: string, hands?: Hands) => void
+export type PlayFn = (patch: Partial<Play>, say?: string, hands?: Hands, stays?: boolean) => void
+
+/** Where the halves stack. Paper is as narrow, and has both. */
+const PHONE = 'screen and (max-width: 60rem)'
 
 /** A seat's sheet inside a campaign (`SeatSheet.tsx`): the campaign's own pieces, in their places on it. */
 export type AtTable = {
@@ -101,11 +107,13 @@ export default function Sheet({
   const rolls = useRollLog(c.id, c.play.sessions)
   const [resting, setResting] = useState(false)
   const [sharing, setSharing] = useState(false)
+  const [toPrint, setToPrint] = useState(false)
+  /** The death moves are open. */
+  const [dying, setDying] = useState(false)
   const { play, quiet, undo, depth, takeBack, toast, closeToast } = useMarks(c, d)
   const printing = usePrinting()
   const stay = useTall<HTMLDivElement>()
-  // The tabs under it go too: the bar has its own.
-  const passed = usePassed(stay, 72)
+  const phone = useMedia(PHONE)
 
   const used = c.play.used ?? []
   const counters = c.play.counters ?? {}
@@ -130,11 +138,47 @@ export default function Sheet({
       counted: countedIn(d)
     }
   }
+  const hpMax = d.hp?.value ?? 0
+  const last = hpMax > 0 && c.play.hp >= hpMax
+  // Marks cleared some other way: the next last Hit Point asks afresh.
+  if (dying && !last) setDying(false)
+  // What opened the death moves may be gone when they close: the keyboard goes on from beside it.
+  const wasDying = useRef(false)
+  useEffect(() => {
+    const closed = wasDying.current && !dying
+    wasDying.current = dying
+    if (!closed || (document.activeElement && document.activeElement !== document.body)) return
+    const next = document.querySelectorAll<HTMLElement>(
+      '.last-mark button, .ph-dying button, .sheet-tabs [aria-current]'
+    )
+    ;[...next].find(x => x.offsetParent)?.focus()
+  }, [dying])
+  /** Over the sheet, on a phone: over its marks too, which come before the light half there. */
+  const over = phone && notice
   return (
     <>
+      {phone && (
+        <PhoneHead
+          desk={desk}
+          table={table}
+          pages={pages}
+          page={page}
+          at={at}
+          marks={stay}
+          dying={last && !readOnly && !c.play.death?.line ? () => setDying(true) : null}
+        />
+      )}
       <div className={`sheet halves${readOnly ? ' readonly' : ''}`} data-page={page}>
+        {over && <div className="sheet-lead of-gm">{notice}</div>}
         {lead && <div className="sheet-lead">{lead}</div>}
-        <DarkHalf desk={desk} keep={rolls.keep} table={table} campaign={campaign} stay={stay} />
+        <DarkHalf
+          desk={desk}
+          table={table}
+          campaign={campaign}
+          stay={stay}
+          dying={dying}
+          die={() => setDying(true)}
+        />
         <LightHalf
           desk={desk}
           page={page}
@@ -142,29 +186,29 @@ export default function Sheet({
           at={at}
           ready={stepsDone(c) === REQUIRED_STEPS.length}
           table={table}
-          notice={notice}
+          notice={over ? null : notice}
           log={readOnly ? [] : rolls.log}
           printing={printing}
           rest={() => setResting(true)}
+          print={() => setToPrint(true)}
           share={() => setSharing(true)}
         />
-        {/* Where the dark half comes first, on a phone: its marks again once it has scrolled away. */}
-        {passed && <QuickBar desk={desk} pages={pages} page={page} at={at} />}
       </div>
       {!readOnly && (
         <Afloat>
           <span className="fabs">
-            <Button native>
-              <button
-                type="button"
-                className="btn fab-undo"
-                disabled={undo === null}
-                title={undo === null ? undefined : `Undo: ${undo}`}
-                onClick={takeBack}
-              >
-                Undo
-              </button>
-            </Button>
+            {undo !== null && (
+              <Button native>
+                <button
+                  type="button"
+                  className="btn fab-undo"
+                  title={`Undo: ${undo}`}
+                  onClick={takeBack}
+                >
+                  Undo
+                </button>
+              </Button>
+            )}
             <DiceButton log={rolls.log} onOpen={() => setDiceOpen(true)} />
           </span>
         </Afloat>
@@ -182,11 +226,22 @@ export default function Sheet({
           setOpen={setDiceOpen}
           rolls={rolls}
           party={party}
+          die={() => setDying(true)}
         />
       )}
-      {resting && (
-        <RestDialog c={c} d={d} mark={play} close={() => setResting(false)} party={party} />
+      {dying && last && (
+        <DeathMove {...{ c, d, play, party }} keep={rolls.keep} close={() => setDying(false)} />
       )}
+      {resting && (
+        <RestDialog
+          c={c}
+          d={d}
+          mark={(patch, say) => play(patch, say, undefined, true)}
+          close={() => setResting(false)}
+          party={party}
+        />
+      )}
+      {toPrint && <PrintDialog c={c} close={() => setToPrint(false)} />}
       {sharing && <ShareDialog c={c} close={() => setSharing(false)} />}
       {!readOnly && <UndoToast toast={toast} onUndo={takeBack} onClose={closeToast} />}
     </>

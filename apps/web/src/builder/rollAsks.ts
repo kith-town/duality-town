@@ -3,7 +3,7 @@ import { cardDice, diceContext, notationOf } from './cardDice'
 import { type Character, type Derived, TRAITS, type Trait } from './character'
 import { favorOf, focusOf, formOf, patronDie } from './classPools'
 import type { DomainCard } from './data'
-import { cap, typeShort } from './marks'
+import { cap, typeShort, working } from './marks'
 import { heldFeatures } from './party'
 import { useKey } from './rests'
 import type { RollAsk } from './rollAsk'
@@ -89,8 +89,26 @@ export function companionAsk(c: Character, d: Derived): RollAsk | null {
 export function traitAsk(t: Trait, d: Derived): RollAsk {
   return {
     label: d.spellcastTraits.includes(t) ? `${cap(t)} or Spellcast` : cap(t),
+    about: working(d.traits[t]).join(', '),
     parts: [{ label: cap(t), value: d.traits[t]?.value ?? 0 }],
     open: true
+  }
+}
+
+/** A roll an Experience fits: which trait it is made with is still to say. */
+export function experienceAsk(
+  e: { index: number; name: string; value: number },
+  hope: number
+): RollAsk {
+  return {
+    label: e.name,
+    about: hope
+      ? `Choose the trait. The Experience adds ${signed(e.value)} for a Hope.`
+      : 'Choose the trait. You have no Hope to add the Experience with.',
+    parts: [],
+    traits: [...TRAITS],
+    open: true,
+    experience: e.index
   }
 }
 

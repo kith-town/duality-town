@@ -199,8 +199,9 @@ export function FeaturesPane({ desk }: { desk: Desk }) {
   const { transformation, skinDeepAside } = d
   return (
     <fieldset className="ro-lock pane-body" disabled={readOnly}>
-      {/* On screen the page's tab says it. */}
+      {/* On screen the page's tab says it: there it is only for a screen reader. */}
       <h2 className="print-only">Features</h2>
+      <h2 className="sr-only screen-only">Features</h2>
       {skinDeepAside && (
         <p className="says">
           <b>Only Skin Deep:</b> {skinDeepAside.feature.name} is set aside.{' '}

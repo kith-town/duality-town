@@ -1,7 +1,6 @@
 /**
- * Print and share, from the sheet: print the sheet (marks as they stand, or
- * blank for pencil), open the print-and-play cards, and who can read the sheet
- * by its link (the kit's `st-share`, drawn in Duality Town's look by `.dt-share`).
+ * Two windows from the sheet. Print: the sheet (marks as they stand, or blank for
+ * pencil), or the print-and-play cards. Share: who can read the sheet by its link (the kit's `st-share`, drawn in Duality Town's look by `.dt-share`).
  *
  * The link is the sheet's own address, `/build/c/<id>/`: anyone else who opens
  * it reads the copy saved in the player's account, read-only and without
@@ -47,27 +46,17 @@ export function printSheet(blank: boolean) {
   window.print()
 }
 
-export function ShareDialog({ c, close }: { c: Character; close: () => void }) {
-  const session = useSyncExternalStore(subscribeSession, sessionState, sessionState)
-  const signedIn = session.status === 'signedIn'
+export function PrintDialog({ c, close }: { c: Character; close: () => void }) {
   const [blank, setBlank] = useState(true)
-
-  const setPrivate = (hide: boolean) =>
-    updateCharacter(c.id, x => {
-      const { private: _, ...rest } = x
-      return hide ? { ...rest, private: true } : rest
-    })
-  const url = sheetUrl(c.id)
-
   return (
-    <Window title="Print and share" close={close}>
-      <section className="blk" aria-label="Print">
-        <h3>Print</h3>
-        <label className="win-check">
-          <input type="checkbox" checked={blank} onChange={e => setBlank(e.target.checked)} />
-          Leave Hit Points, Stress, Armor Slots, Hope, gold and tokens empty, with lines to write on
-        </label>
-        <div className="win-acts">
+    <Window
+      title="Print"
+      close={close}
+      foot={
+        <>
+          <a className="btn ghost" href={href.cards(c.id)}>
+            Print-and-play cards
+          </a>
           <button
             type="button"
             className="btn"
@@ -79,12 +68,30 @@ export function ShareDialog({ c, close }: { c: Character; close: () => void }) {
           >
             Print the sheet
           </button>
-          <a className="btn ghost" href={href.cards(c.id)}>
-            Print-and-play cards
-          </a>
-        </div>
-      </section>
+        </>
+      }
+    >
+      <label className="win-check">
+        <input type="checkbox" checked={blank} onChange={e => setBlank(e.target.checked)} />
+        Leave Hit Points, Stress, Armor Slots, Hope, gold and tokens empty, with lines to write on
+      </label>
+    </Window>
+  )
+}
 
+export function ShareDialog({ c, close }: { c: Character; close: () => void }) {
+  const session = useSyncExternalStore(subscribeSession, sessionState, sessionState)
+  const signedIn = session.status === 'signedIn'
+
+  const setPrivate = (hide: boolean) =>
+    updateCharacter(c.id, x => {
+      const { private: _, ...rest } = x
+      return hide ? { ...rest, private: true } : rest
+    })
+  const url = sheetUrl(c.id)
+
+  return (
+    <Window title="Share" close={close}>
       <Share
         className="dt-share"
         name={`share-${c.id}`}
