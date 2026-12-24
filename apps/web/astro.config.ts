@@ -55,7 +55,10 @@ export default defineConfig({
       info: { name: 'Duality.town', api: { version: VERSION, path: datasetPath(VERSION) } },
       llms,
       previews: { list: previews, render: renderPreview },
-      sitemap: { exclude: [...ALIASES, '/embed/*'] },
+      // Aliases name another page as theirs, and the account pages say noindex.
+      sitemap: {
+        exclude: [...ALIASES, '/embed/*', '/account', '/sign-in', '/sign-up', '/reset-password']
+      },
       // The Kith Framework's baseline response headers, in front of public/_headers.
       headers: true,
       // Every inline script the pages run, named by hash in _headers' script-src: the policy

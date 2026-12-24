@@ -165,7 +165,10 @@ export function withMeta(html: string, meta: Meta, url: URL): string {
       new RegExp(`<meta ${attribute}="${key.replace(/[.:]/g, '\\$&')}" content="[^"]*">`),
       value === null ? '' : tag(attribute, key, value)
     )
-  let out = html.replace(/<title>[^<]*<\/title>/, `<title>${t}</title>`)
+  let out = html
+    .replace(/<title>[^<]*<\/title>/, `<title>${t}</title>`)
+    // The app's own address: this page is another one, and is kept out of search engines.
+    .replace(/<link rel="canonical"[^>]*>/, '')
   out = set(out, 'name', 'description', d)
   out = set(out, 'property', 'og:title', t)
   out = set(out, 'property', 'og:description', d)

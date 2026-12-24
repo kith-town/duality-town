@@ -7,8 +7,9 @@ import Near from '../../../components/Near.astro'
 import Side from '../../../components/Side.astro'
 import Base from '../../../layouts/Base.astro'
 import { anchor, sections } from '../../../lib/md'
+import { ruleDescription } from '../../../lib/seo'
 import { all, bySlug, EDITION_SEGMENTS, ref } from '../../../lib/srd'
-import { clip, ogPath, previewOf } from '../../../og/preview'
+import { ogPath } from '../../../og/preview'
 import '../../../styles/reference.css'
 
 export function getStaticPaths() {
@@ -23,7 +24,7 @@ export function getStaticPaths() {
 
 type R = ReturnType<typeof all<'rules'>>[number]
 const { rule, prev, next } = Astro.props as { rule: R; prev?: R; next?: R }
-const description = clip(previewOf('rules', rule).body, 155) || undefined
+const description = ruleDescription(rule)
 /* The SRD splits taking a hit over five pages and names them without links. */
 const SEE_ALSO: Record<string, [slug: string, about: string][]> = {
   combat: [

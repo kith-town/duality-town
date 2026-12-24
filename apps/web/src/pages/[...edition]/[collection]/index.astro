@@ -12,6 +12,7 @@ import { cap, DOMAIN_SLUGS, SECTIONS, sectionOf, TIER_LEVELS } from '../../../li
 import { figuresOf } from '../../../lib/entry'
 import { facetsFor, tokensFor } from '../../../lib/listTools'
 import { OFFICIAL } from '../../../lib/official'
+import { listDescription } from '../../../lib/seo'
 import { all, bySlug, EDITION_SEGMENTS, ref } from '../../../lib/srd'
 import '../../../styles/reference.css'
 
@@ -100,7 +101,7 @@ const official =
       ? OFFICIAL.sheets
       : undefined
 ---
-<Base title={section.title}>
+<Base title={section.title} description={listDescription(section, entities.length)}>
   <Fragment slot="side">
     <Side back={{ href: '/', label: 'Reference' }} title={section.title}>
       <p slot="about" class="count" role="status" data-count={entities.length} data-tier-first={weapons || armor ? '' : undefined}>{entities.length} in the SRD</p>
