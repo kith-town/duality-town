@@ -16,12 +16,16 @@ import { sitePreset } from 'jrvs-works-ci/playwright'
  */
 const port = 4399
 
+/** `E2E_SHARD=1/3` runs that part of the specs: CI splits them over runners. */
+const [part, parts] = (process.env.E2E_SHARD ?? '').split('/').map(Number)
+const shard = part && parts ? { current: part, total: parts } : null
+
 export default defineConfig(
   sitePreset({
     port,
     dev: `bunx astro dev --port ${port} --ignore-lock`,
     ci: `[ -d .cloudflare/output ] || bun run build; bunx astro preview --port ${port} --ignore-lock`,
     ready: '/build/',
-    overrides: { use: { trace: 'off' } }
+    overrides: { shard, use: { trace: 'off' } }
   })
 )
