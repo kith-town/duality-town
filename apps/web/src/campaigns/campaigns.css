@@ -672,6 +672,9 @@
   font: 800 var(--fs-block) / 1.2 var(--font-heading);
 }
 .camp-wiki {
+  /* Solid: its menu and its questions open over words. */
+  --st-raised: color-mix(in srgb, var(--ink) 9%, var(--light));
+  --st-line: var(--rule);
   --st-field-ground: color-mix(in srgb, var(--ink) 6%, transparent);
 }
 .camp-safety st-safety::part(input) {

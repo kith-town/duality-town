@@ -241,7 +241,7 @@ export function Npcs({ c }: { c: Campaign }) {
           n={n}
           start={n.id === added}
           edit={p => edit(n.id, p)}
-          toWiki={toWiki && (() => toWiki(n))}
+          toWiki={n.name.trim() && toWiki ? () => toWiki(n) : undefined}
           onDelete={() => takeOff(c, 'npcs', n.id, `Deleted ${n.name || 'the NPC'}`)}
         />
       ))}
