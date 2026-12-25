@@ -182,20 +182,30 @@ export function PageFrame({
         <nav className="wz-nav" aria-label="Pages">
           {viewing ? (
             <button type="button" className="btn ghost" onClick={() => shut?.(null)}>
-              ‹ Back<span className="long">&nbsp;to the list</span>
+              <span>
+                ‹ Back<span className="long"> to the list</span>
+              </span>
             </button>
           ) : f.prev ? (
             <a className="btn ghost" href={href.build(f.c.id, f.prev)}>
-              ‹
-              <span className="short" aria-hidden="true">
-                &nbsp;Back
+              <span>
+                ‹
+                <span className="short" aria-hidden="true">
+                  {' '}
+                  Back
+                </span>
+                <span className="long"> {PAGE_LABEL[f.prev]}</span>
               </span>
-              <span className="long">&nbsp;{PAGE_LABEL[f.prev]}</span>
             </a>
           ) : (
             <span />
           )}
-          {then ? <span /> : <StillHere left={left} reading={viewing} go={toGap} />}
+          {/* Reading an entry not taken yet, its own button says what to do. */}
+          {then || (viewing && !entry.chosen) ? (
+            <span />
+          ) : (
+            <StillHere left={left} reading={viewing} go={toGap} />
+          )}
           <span className="wz-on">
             {viewing && entry.choose && (
               <button type="button" className="btn" onClick={entry.choose.run}>

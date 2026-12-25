@@ -43,8 +43,6 @@ export function lastMarks(
   ]
 }
 
-/** The kind of damage a weapon deals, as short as its roll has room for. */
+/** The kind of damage a weapon deals. */
 export const kindOf = (w: SheetWeapon, training: number) =>
-  w.magic
-    ? `phy (${training} less if you deal magic)`
-    : w.type.replace('physical', 'phy').replace('magic', 'mag')
+  w.magic ? `physical (${training} less if you deal magic)` : w.type

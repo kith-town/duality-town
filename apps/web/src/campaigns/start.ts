@@ -19,10 +19,14 @@ export type Start = {
   tables: readonly LinkTable[]
 }
 
+/** It didn't start, in words for the GM. */
+export class Refused extends Error {}
+
 /** Nobody is signed in: signing in comes first. */
 export class SignedOut extends Error {}
 
-const UNREACHED = 'Duality.town can’t be reached just now. Check your connection, then try again.'
+export const UNREACHED =
+  'Duality.town can’t be reached just now. Check your connection, then try again.'
 
 /** Longer than the server waits on Kith.town, so a press that hangs can be made again. */
 const ANSWER_MS = 45_000
@@ -41,14 +45,14 @@ async function call<Answer>(body?: object): Promise<Answer> {
     },
     ...(body ? { body: JSON.stringify(body) } : {})
   }).catch(() => {
-    throw new Error(UNREACHED)
+    throw new Refused(UNREACHED)
   })
   if (res.status === 401) throw new SignedOut()
   const answer = (await res.json().catch(() => null)) as
     | (Answer & { errorMessage?: undefined })
     | { errorMessage?: string }
     | null
-  if (!res.ok || answer === null) throw new Error(answer?.errorMessage ?? UNREACHED)
+  if (!res.ok || answer === null) throw new Refused(answer?.errorMessage ?? UNREACHED)
   return answer as Answer
 }
 

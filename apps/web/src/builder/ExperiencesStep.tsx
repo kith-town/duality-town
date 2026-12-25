@@ -68,7 +68,7 @@ export function ExperiencesStep({ c, d, set, examples }: StepProps & { examples:
       </div>
       {clank && (
         <p className="says">
-          <b>Purposeful Design.</b> As a Clank, mark the Experience that fits your purpose: it is +3
+          <b>Purposeful Design:</b> As a Clank, mark the Experience that fits your purpose: it is +3
           for good.
         </p>
       )}

@@ -3,6 +3,7 @@
  * one it changes in gold with what it was. The steps come after them (`LevelUp.tsx`).
  */
 import type { ReactNode } from 'react'
+import { useMedia } from '../lib/useMedia'
 import { callName, classLine } from './callName'
 import { type Character, type Derived, TRAITS } from './character'
 import { Face } from './Face'
@@ -12,7 +13,9 @@ import { Note } from './Note'
 import { href } from './store'
 import { TRAIT_VERBS } from './traitSpread'
 import { UndoLevel } from './UndoLevel'
+import { NARROW } from './useStep'
 import { DamageRail } from './Vitals'
+import { PhoneWho } from './WizardSide'
 
 export function LevelSide({
   c,
@@ -28,20 +31,23 @@ export function LevelSide({
   to?: number
   children?: ReactNode
 }) {
-  return (
+  const phone = useMedia(NARROW)
+  const back = { href: href.sheet(c.id), label: phone ? 'the sheet' : 'Back to the sheet' }
+  const levels = to ? `evel ${now.level} to ${to}` : `evel ${now.level}`
+  const about = (
+    <p>
+      <Note
+        title="Level up"
+        text="The party levels up together, when your GM says you have reached a milestone."
+        page={53}
+        href="/rules/leveling-up/"
+      >
+        L{levels}, tier {after.tier}
+      </Note>
+    </p>
+  )
+  const numbers = (
     <>
-      <PageName back={{ href: href.sheet(c.id), label: 'Back to the sheet' }} title="Level up">
-        <p>
-          <Note
-            title="Level up"
-            text="The party levels up together, when your GM says you have reached a milestone."
-            page={53}
-            href="/rules/leveling-up/"
-          >
-            {to ? `Level ${now.level} to ${to}` : `Level ${now.level}`}, tier {after.tier}
-          </Note>
-        </p>
-      </PageName>
       <div className="wz-who">
         <Face c={c} />
         <div className="lvl-who">
@@ -91,6 +97,31 @@ export function LevelSide({
           />
         ))}
       </ul>
+    </>
+  )
+  return (
+    <>
+      {phone ? (
+        <PhoneWho
+          back={back}
+          title="Level up"
+          line={
+            <p>
+              {callName(c)}, l{levels}
+            </p>
+          }
+        >
+          {about}
+          {numbers}
+        </PhoneWho>
+      ) : (
+        <>
+          <PageName back={back} title="Level up">
+            {about}
+          </PageName>
+          {numbers}
+        </>
+      )}
       {children}
     </>
   )

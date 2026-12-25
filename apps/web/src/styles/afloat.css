@@ -136,17 +136,43 @@
   }
 }
 
+/* Wide, the message at the left has the Undo while it is up; on a narrow window's bar it stays. */
+@media screen and (min-width: 60.01rem) {
+  :root:has(.undo-toast:not(.empty)) .fab-undo {
+    display: none;
+  }
+}
+
 /* ---- The stop sign, and what makes way for it ---------------------------------------------------- */
 
 /* Wide: in the window's own corner, whatever is scrolled under it. */
 .afloat > st-stop-sign {
   position: fixed;
   bottom: var(--foot);
-  left: max(1rem, env(safe-area-inset-left));
+  left: var(--stop-left);
+}
+.afloat > st-stop-sign::part(button) {
+  /* The whole button, its drawing too, from the kit's 56px down to `--stop-size`. */
+  zoom: var(--stop-zoom);
 }
 :root:has(st-stop-sign) {
-  --stop-room: calc(var(--foot) + 4.25rem);
-  --stop-side: calc(max(1rem, env(safe-area-inset-left)) + 4.25rem);
+  --stop-size: 40px;
+  --stop-zoom: 0.7143;
+  --stop-left: max(1rem, env(safe-area-inset-left));
+  --stop-room: calc(var(--foot) + var(--stop-size) + 0.75rem);
+  --stop-side: calc(var(--stop-left) + var(--stop-size) + 0.75rem);
+
+  @media (pointer: coarse) {
+    --stop-size: 44px;
+    --stop-zoom: 0.7858;
+  }
+  /* In the page's own margin, clear of everything on it: as far in as that is wide. */
+  @media (min-width: 80rem) {
+    --stop-left: max(
+      clamp(4px, calc((100vw - var(--st-frame)) / 2 - var(--stop-size) - 8px), 1rem),
+      env(safe-area-inset-left)
+    );
+  }
 }
 /* What the keyboard reaches scrolls clear of the button. */
 :root:has(st-stop-sign):not(:has(.fabs)) {
@@ -157,9 +183,9 @@
   min-width: min(16rem, calc(100vw - 1rem));
   max-width: max(16rem, min(34rem, calc(100vw - 29.25rem)));
 }
-/* It stands over the last of the dark half and the start of the footer, but for windows wide enough
-   to have it in the margin. */
-@media screen and (min-width: 60.01rem) and (max-width: 84rem) {
+/* With no margin to have it, it stands over the last of the dark half and the start of the footer,
+   which keep clear of it. */
+@media screen and (min-width: 60.01rem) and (max-width: 79.99rem) {
   :root:has(st-stop-sign) .half-dark > .stay {
     padding-bottom: var(--stop-room);
   }
@@ -202,6 +228,7 @@
     position: static;
   }
   .afloat > st-stop-sign::part(button) {
+    zoom: 1;
     width: 44px;
     height: 44px;
     box-shadow: none;

@@ -219,10 +219,6 @@
   color: var(--ink-muted);
   font-size: var(--fs-small);
 }
-.wz-left .linkish {
-  color: var(--link);
-  font-weight: 700;
-}
 
 /* ---- A list to choose from ------------------------------------------------------------------ */
 
@@ -798,11 +794,19 @@
   }
 }
 @media (max-width: 40rem) {
-  /* One row: the way back, what is still to choose, the way on. */
+  /* What is still to choose has a line of its own, over the way back and the way on. */
   .wz-nav {
-    gap: 0.6rem;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0 0.6rem;
     min-height: 64px;
     padding-block: 0.4rem;
+  }
+  .wz-nav > :not(.wz-left) {
+    grid-row: 2;
+  }
+  .wz-nav > :last-child {
+    grid-column: 3;
   }
   .wz-nav .short {
     display: inline;
@@ -837,10 +841,23 @@
     clip-path: inset(50%);
   }
   .wz-nav > .wz-left {
-    flex: 1;
-    min-width: 0;
+    grid-row: 1;
+    grid-column: 1 / -1;
+    margin: 0 0 0.4rem;
     line-height: 1.25;
-    text-align: right;
+    text-align: center;
+  }
+  .wz-nav > .wz-left:empty {
+    display: none;
+  }
+  /* The bar is a line taller for it: what lies over it, and what scrolls clear of it, know. */
+  :root:has(.wz-left:not(:empty)) {
+    scroll-padding-bottom: 7rem;
+
+    & .half-light > .wz-toast,
+    & .afloat > :is(.undo-toast, .start-said) {
+      bottom: 6.3rem;
+    }
   }
   .exp-inputs,
   .wz-questions,
@@ -884,9 +901,7 @@
     gap: 0.8rem;
   }
 }
-/* No room for it: the list over the bar, and Story, say the same. */
 @media (max-width: 24rem) {
-  .wz-nav > .wz-left,
   :root:has(st-stop-sign) .wz-nav .short {
     display: none;
   }

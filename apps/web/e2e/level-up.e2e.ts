@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { buildBard } from './_wizard'
 
 /** Levelling up in the sheet's frame, one step at a time (`src/builder/LevelUp.tsx`). */
-test('levels a Bard from 1 to 2 through the steps', async ({ page }) => {
+test('levels a Bard from 1 to 2 through the steps', async ({ page, isMobile }) => {
   await buildBard(page)
   await page.getByRole('link', { name: 'Done' }).first().click()
   await page.getByRole('link', { name: 'Level up' }).click()
@@ -10,7 +10,15 @@ test('levels a Bard from 1 to 2 through the steps', async ({ page }) => {
   const steps = page.getByRole('navigation', { name: 'Level up steps' })
   const foot = page.locator('.lvl-foot')
   // The level going up, in words and on the seal between the halves.
-  await expect(page.locator('.half-dark')).toContainText('Level 1 to 2, tier 2')
+  const dark = page.locator('.half-dark')
+  if (isMobile) {
+    // A phone opens on the choices: what is known waits under the title.
+    const numbers = dark.getByRole('list', { name: 'Your numbers after this level' })
+    await expect(numbers).toHaveCount(0)
+    await dark.getByRole('button', { name: 'Level up' }).click()
+    await expect(numbers).toBeVisible()
+  }
+  await expect(dark).toContainText('Level 1 to 2, tier 2')
   await expect(steps.getByRole('button', { name: /Achievement/ })).toHaveAttribute(
     'aria-current',
     'step'

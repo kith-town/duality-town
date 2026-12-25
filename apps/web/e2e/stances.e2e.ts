@@ -47,7 +47,7 @@ test('a Martial Artist learns two stances, shifts into one and drops out of it',
     .getByRole('button', { name: 'Attack with Brawler’s Strike' })
     .evaluate(b => (b as HTMLElement).click())
   await expect(tray(page).getByText('2d12 +3')).toBeVisible()
-  await tray(page).getByRole('button', { name: '‹ Back' }).click()
+  await tray(page).getByRole('button', { name: 'Back' }).click()
   await expect(refocus).toBeDisabled()
   await tray(page).getByRole('button', { name: 'Close the dice' }).click()
   await toTab(page, 'Features')

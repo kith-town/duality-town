@@ -1,5 +1,6 @@
 ---
 import Mark from '../components/Mark.astro'
+import Places from '../components/Places.astro'
 import Side from '../components/Side.astro'
 import Base from '../layouts/Base.astro'
 ---
@@ -16,12 +17,7 @@ import Base from '../layouts/Base.astro'
     Pages you have opened before still work, and so do your characters and campaigns: they are
     saved in this browser.
   </p>
-  <ul class="places">
-    <li><a href="/">Reference</a></li>
-    <li><a href="/build/">Builder</a></li>
-    <li><a href="/campaigns/">Campaigns</a></li>
-    <li><a href="/rules/">Rules</a></li>
-  </ul>
+  <Places />
 </Base>
 
 <script>

@@ -114,7 +114,3 @@ export function thresholdsOf(collection: CollectionName, entity: Entity<Collecti
     ? (entity as Entity<'armor'> | Entity<'adversaries'>).thresholds
     : undefined
 }
-
-/** A damage type as a table of weapons has it: "phy", "mag". */
-export const shortDamage = (type: string): string =>
-  type === 'physical' ? 'phy' : type === 'magic' ? 'mag' : 'phy/mag'

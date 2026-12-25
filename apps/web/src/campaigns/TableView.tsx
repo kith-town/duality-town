@@ -105,7 +105,7 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
       </Told>
     )
   if (state.status === 'ended' || state.status === 'refused' || (table && table.you.role === 'gm'))
-    return <TableGone state={state} />
+    return <TableGone state={state} mine={tables.find(t => t.id === id)?.campaignId} />
   if (!table)
     return (
       <>
@@ -318,19 +318,21 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
   )
 }
 
-function TableGone({ state }: { state: TableState }) {
+/** `mine`: the reader's own campaign this is the players' address of. */
+function TableGone({ state, mine }: { state: TableState; mine: string | undefined }) {
   const gm = state.table?.you.role === 'gm'
+  const own = gm ? mine : undefined
   return (
     <Told title={gm ? 'This is your campaign' : 'You are not in this campaign'} back={LIST}>
       <p>
         {gm
-          ? 'You run it from your campaigns.'
+          ? 'Players see this address. You run it from your own page.'
           : state.status === 'refused'
             ? 'Ask your GM for an invite link.'
             : 'You left on Kith.town, the GM removed you, or the campaign was deleted or hidden.'}
       </p>
-      <a className="btn" href={href.list}>
-        All campaigns
+      <a className="btn" href={own ? href.campaign(own) : href.list}>
+        {own ? `Open ${state.table?.name.trim() || 'your campaign'}` : 'All campaigns'}
       </a>
     </Told>
   )

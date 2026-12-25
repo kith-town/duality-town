@@ -1,8 +1,8 @@
 ---
 import Mark from '../components/Mark.astro'
+import Places from '../components/Places.astro'
 import Side from '../components/Side.astro'
 import Base from '../layouts/Base.astro'
-import { ref } from '../lib/srd'
 ---
 <Base title="Page not found" description="There is no page at this address." noindex>
   <Side slot="side" title="Page not found">
@@ -21,12 +21,7 @@ import { ref } from '../lib/srd'
     To find a rule, class, card or adversary by name, use Search in the header. Or
     start from one of these:
   </p>
-  <ul class="places">
-    <li><a href="/">Reference</a> <small>Every collection in the SRD</small></li>
-    <li><a href={ref('rules')}>Rules</a></li>
-    <li><a href="/build/">Builder</a></li>
-    <li><a href="/campaigns/">Campaigns</a></li>
-  </ul>
+  <Places />
 </Base>
 
 <script>

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { sitAtTable } from './_seat'
-import { marks, toTab } from './_sheet'
+import { marks, toTab, undoLast } from './_sheet'
 import { buildBard } from './_wizard'
 
 /** A player's way between their campaign and their own sheet. */
@@ -118,7 +118,7 @@ test('what the GM suggests stands at the top of the sheet, on every tab, and flo
   await marks(page, 'Hit Points').getByRole('button', { name: 'Hit Points 2' }).click()
   await expect(page.locator('.undo-toast:not(.empty)')).toContainText('Marked 2 Hit Points')
   await list.getByRole('button', { name: 'Turn down' }).click()
-  await page.locator('.fab-undo').click()
+  await undoLast(page)
   await expect(marks(page, 'Hit Points')).toHaveAccessibleName(/^Hit Points: 0 of/)
 })
 
@@ -144,4 +144,23 @@ test('on someone else’s sheet, who may change it and the GM’s button are one
   expect((strip?.y ?? 0) + (strip?.height ?? 0)).toBeLessThanOrEqual(name?.y ?? 0)
   await button.click()
   await expect(page.locator('.sheet-lead .suggest-form')).toBeVisible()
+})
+
+test('a GM at the players’ address is one press from the campaign', async ({ page }) => {
+  const table = await sitAtTable(page, null)
+  table.you = { accountId: 'gm', role: 'gm' }
+  await page.route('**/api/tables/', route =>
+    route.fulfill({
+      json: {
+        tables: [
+          { id: 'e2e', name: table.name, role: 'gm', gmName: 'Marlowe', campaignId: 'gms-own' }
+        ]
+      }
+    })
+  )
+  await page.goto('/campaigns/t/e2e/')
+  await expect(page.getByRole('link', { name: 'Open The Witherwild' })).toHaveAttribute(
+    'href',
+    /\/campaigns\/g\/gms-own\/$/
+  )
 })

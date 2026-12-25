@@ -50,9 +50,14 @@
     font-size: var(--fs-small);
     line-height: 1.35;
   }
+  /* As large as makes their words 12px. */
   .ph .seal svg {
-    width: 48px;
-    height: 48px;
+    width: 54px;
+    height: 54px;
+  }
+  .ph .seal-word {
+    font-size: 14.3px;
+    letter-spacing: -0.03em;
   }
   .ph .seal svg + svg {
     margin-left: -5px;
@@ -196,6 +201,11 @@
     color: var(--ink);
     font-size: var(--fs-page);
   }
+  .ph-fear .num .of {
+    margin-left: 0.3rem;
+    color: var(--ink-muted);
+    font: 400 var(--fs-small) / 1 var(--font-body);
+  }
   .ph-acts {
     display: flex;
     gap: 0.4rem;
@@ -297,6 +307,9 @@
   }
   .sheet .stay {
     padding-top: 0.6rem;
+  }
+  .sheet-lead.of-gm:has(p, section) {
+    padding-top: 1.25rem;
   }
 }
 @media screen and (max-width: 24rem) {

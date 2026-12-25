@@ -213,7 +213,7 @@ export function Rule({
     <span className="mx-text">
       <b>
         {f.name}
-        {!mark && '.'}
+        {!mark && ':'}
       </b>
       {mark} {plain ? flat(f.text) : <Md inline text={flat(f.text)} />}
     </span>

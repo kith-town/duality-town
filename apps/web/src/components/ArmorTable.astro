@@ -19,7 +19,7 @@ const { armor } = Astro.props
         <td class="name"><a href={ref('armor', a.slug)}>{a.name}</a></td>
         <td class="num" data-th="Thresholds">{a.thresholds.major} / {a.thresholds.severe}</td>
         <td class="num" data-th="Armor Score">{a.baseScore}</td>
-        <td class="words">{a.feature ? <><strong><em>{a.feature.name}:</em></strong> <Md text={a.feature.text} inline /></> : <span class="muted">—</span>}</td>
+        <td class="words">{a.feature ? <><strong>{a.feature.name}:</strong> <Md text={a.feature.text} inline /></> : <span class="muted">—</span>}</td>
       </tr>
     ))}
   </tbody>

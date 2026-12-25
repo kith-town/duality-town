@@ -361,7 +361,7 @@ export function previewOf(kind: PreviewKind, entity: unknown): Preview {
         { label: 'Range', value: weapon.range },
         {
           label: 'Damage',
-          value: `${weapon.damage.dice} ${weapon.damage.type === 'magic' ? 'mag' : 'phy'}`
+          value: `${weapon.damage.dice} ${weapon.damage.type}`
         },
         { label: 'Burden', value: weapon.burden }
       ]

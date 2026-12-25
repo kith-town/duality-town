@@ -25,6 +25,11 @@
 .party-card-who h3 a:hover {
   text-decoration: underline;
 }
+/* Its mark in line with the name, at the card's own edge. */
+:is(.party-card-who, .blk-head) > st-button > .x {
+  align-self: start;
+  margin: -0.5rem -0.6rem 0 0;
+}
 .party-card-who p {
   font-size: var(--fs-small);
   line-height: 1.4;
@@ -80,8 +85,8 @@
 .cond-tags span {
   padding: 0.1rem 0.6rem;
   border-radius: 6px;
-  background: var(--domain-blade);
-  color: #fff;
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  color: var(--ink);
   font-size: var(--fs-small);
   font-weight: 700;
 }

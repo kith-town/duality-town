@@ -132,6 +132,3 @@ export const spellsOf = (text: string): string[] =>
   [...text.matchAll(/^\*\*\*([^*]+?):?\*\*\*/gm)].flatMap(m => (m[1] ? [m[1]] : []))
 
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
-/** A damage type as a weapon badge writes it: phy, mag. */
-export const typeShort = (t: string): string =>
-  t === 'physical' ? 'phy' : t === 'magic' ? 'mag' : t

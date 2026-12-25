@@ -21,12 +21,12 @@ export function WindowHead({
 }) {
   return (
     <header className="win-head">
+      {back && (
+        <button type="button" className="win-back" aria-label={back.label} onClick={back.press}>
+          ‹
+        </button>
+      )}
       <div>
-        {back && (
-          <button type="button" className="win-back" onClick={back.press}>
-            ‹ {back.label}
-          </button>
-        )}
         <h2>{title}</h2>
         {about && <p className="says">{about}</p>}
       </div>

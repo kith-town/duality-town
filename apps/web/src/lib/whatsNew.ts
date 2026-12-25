@@ -1,4 +1,5 @@
 import type { ChangelogEntry } from 'kithtown/astro/changelog'
+import { curly } from './curly'
 
 /**
  * /whats-new/ is read from pull request titles, and players read it. Titles written before
@@ -88,7 +89,7 @@ const inWords = (items: readonly string[]): string[] =>
     const link = / \(\[#(\d+)\]\([^)]+\)\)$/.exec(item)
     const title = link ? item.slice(0, link.index) : item
     const says = link ? SAYS[Number(link[1])] : undefined
-    return says === null ? [] : [says ?? title.charAt(0).toUpperCase() + title.slice(1)]
+    return says === null ? [] : [says ?? curly(title.charAt(0).toUpperCase() + title.slice(1))]
   })
 
 /** The changelog by the day, newest first, from its new things and its fixes read apart. */

@@ -41,8 +41,8 @@ test('a card rolls the dice its text asks for', async ({ page }) => {
   await openSheet(page, wizard)
   await page.getByRole('button', { name: 'Cast Book of Tyfar' }).click()
   const tray = page.getByRole('region', { name: 'Dice' })
-  await tray.getByRole('button', { name: 'Roll damage 2d6 mag' }).click()
-  await expect(tray.locator('.dice-damage')).toContainText('mag')
+  await tray.getByRole('button', { name: 'Roll damage 2d6 magic' }).click()
+  await expect(tray.locator('.dice-damage')).toContainText('magic')
 })
 
 test('helping an ally spends a Hope and rolls a d6', async ({ page }) => {

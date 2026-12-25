@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from 'react'
 import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
 import { NOTICE_MS } from '../lib/auth/signInFailed'
 import { ImportError } from '../lib/backup'
+import { captureException } from '../lib/observability'
 import { navigate } from '../lib/router'
 import { refreshTables } from '../table/tables'
 import { uid } from './campaign'
@@ -19,11 +20,13 @@ import {
   keepPress,
   linkToKith,
   type Press,
+  Refused,
   readStart,
   SignedOut,
   type Start,
   startCampaign,
-  takePress
+  takePress,
+  UNREACHED
 } from './start'
 import { addCampaigns, href } from './store'
 import { campaignSync } from './sync'
@@ -71,7 +74,12 @@ async function openNew(id: string, picked: string | null, still: () => boolean):
   if (still()) navigate(href.campaign(campaign.id))
 }
 
-const said = (error: unknown) => (error instanceof Error ? error.message : String(error))
+/** What to say of a failure: anything but an answer in words is the site's own, and is reported. */
+function said(error: unknown): string {
+  if (error instanceof Refused) return error.message
+  captureException(error, undefined, { tags: { step: 'campaign-start' } })
+  return UNREACHED
+}
 
 export function useStartCampaign(): Starting {
   const [shown, setShown] = useState<Shown | null>(null)

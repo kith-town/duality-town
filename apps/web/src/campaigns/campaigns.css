@@ -233,6 +233,7 @@
   font-size: var(--fs-small);
 }
 .camp-card h3 {
+  font-size: var(--fs-section);
   overflow-wrap: break-word;
 }
 .camp-card h3 a {
@@ -623,6 +624,10 @@
   grid-column: span 2;
   align-items: flex-end;
 }
+/* As tall as the boxes beside it. */
+.pc-add .mini {
+  min-height: 40px;
+}
 .pc-add label:first-child {
   flex: 1;
   min-width: 0;
@@ -888,4 +893,27 @@
 /* On a tab that lists none of them: that the GM suggested something. */
 .halves .suggestion-line {
   padding: 0.6rem 1.1rem;
+}
+
+/* ---- The Kith.town tab: the kit's section (st-campaign-card) in tinted blocks, with no lines --- */
+
+st-campaign-card::part(card) {
+  border: 0;
+}
+st-campaign-card::part(head) {
+  border: 0;
+  padding-inline: 0;
+}
+st-campaign-card::part(body) {
+  border: 0;
+  padding: 0;
+}
+st-campaign-card::part(next),
+st-campaign-card::part(channel) {
+  border: 0;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+}
+st-campaign-card::part(go) {
+  border: 0;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
 }

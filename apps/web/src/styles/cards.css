@@ -42,7 +42,12 @@ a.rcard-name:hover,
   font-size: var(--fs-small);
 }
 .dcard-type {
-  color: color-mix(in srgb, var(--domain) var(--tone), var(--tone-to));
+  /* A step toward the ink: Splendor's own tone is a hair under 4.5 to 1. */
+  color: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--domain) var(--tone), var(--tone-to)) 92%,
+    var(--ink)
+  );
   font-weight: 600;
 }
 /* An entry's numbers, smaller: over their names, as on its own page. */

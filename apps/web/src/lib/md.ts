@@ -72,6 +72,11 @@ const marked = new Marked({
       const html = this.parser.parseInline(tokens)
       return opens(href) ? `<a href="${escaped(href.replace(/&amp;/g, '&'))}">${html}</a>` : html
     },
+    // A feature's name in a run of rules (***Name:***) is bold alone, as everywhere.
+    em({ tokens }) {
+      const only = tokens.length === 1 && tokens[0]?.type === 'strong'
+      return only ? this.parser.parseInline(tokens) : false
+    },
     // The SRD has no pictures, and one in a GM's rule would have every player's browser fetch it.
     image({ text }) {
       return escaped(text)

@@ -15,7 +15,7 @@ const ROWS = { '--n': MAX_FEAR / 2, '--n-touch': MAX_FEAR / 2 } as CSSProperties
 const says = (value: number) => `Fear ${value} of ${MAX_FEAR}`
 
 /** The number, which says what Fear is. */
-const Figure = ({ value }: { value: number }) => (
+const Figure = ({ value, children }: { value: number; children?: ReactNode }) => (
   <Note
     as="h2"
     className="num"
@@ -26,6 +26,7 @@ const Figure = ({ value }: { value: number }) => (
     href="/rules/making-moves-taking-action/#fear"
   >
     {value}
+    {children}
   </Note>
 )
 
@@ -88,8 +89,11 @@ export function FearRow({
   return (
     <PhoneRow>
       <section className="ph-fear" aria-label="Fear">
-        <Figure value={value} />
-        <span aria-hidden="true">of {MAX_FEAR} Fear</span>
+        <Figure value={value}>
+          <span className="of" aria-hidden="true">
+            of {MAX_FEAR} <span className="figure-name">Fear</span>
+          </span>
+        </Figure>
         {to && (
           <span className="ph-acts">
             <button

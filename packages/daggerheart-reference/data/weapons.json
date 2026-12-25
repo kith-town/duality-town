@@ -2041,7 +2041,7 @@
   },
   {
     "slug": "keepers-staff",
-    "name": "Keeper's Staff",
+    "name": "Keeper’s Staff",
     "source": {
       "book": "SRD 2.0",
       "page": 60
@@ -5186,7 +5186,7 @@
     "burden": "One-Handed",
     "feature": {
       "name": "Parry",
-      "text": "When you are attacked, roll this weapon's damage dice. If any of the attacker's damage dice rolled the same value as your dice, the matching results are discarded from the attacker's damage dice before the damage you take is totaled."
+      "text": "When you are attacked, roll this weapon’s damage dice. If any of the attacker’s damage dice rolled the same value as your dice, the matching results are discarded from the attacker’s damage dice before the damage you take is totaled."
     }
   },
   {

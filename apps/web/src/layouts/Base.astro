@@ -575,12 +575,13 @@ const builtOn = new Date().toISOString().slice(0, 10)
       display: none;
     }
     .site-header nav {
-      gap: 0;
+      flex-wrap: nowrap;
+      gap: 0.5rem;
       justify-content: space-between;
     }
     .site-header nav a {
       margin: 0;
-      font-size: var(--fs-small);
+      font-size: var(--fs-note);
     }
     .site-header nav a:last-child {
       margin: 0;
