@@ -20,8 +20,8 @@
     "worker:bundle": "cf deploy --mode production --dry-run"
   },
   "dependencies": {
-    "@randsum/games": "10.0.0",
-    "@randsum/roller": "10.0.0",
+    "@randsum/games": "10.1.0",
+    "@randsum/roller": "10.1.0",
     "daggerheart-reference": "workspace:*",
     "discord-api-types": "0.38.62",
     "kithtown": "catalog:"

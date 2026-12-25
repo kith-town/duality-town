@@ -68,7 +68,7 @@ describe('cards', () => {
     const text = textOf(message(diceCard(r, null)))
     expect(text).toMatch(/~~`\d`~~/)
     expect(text).toContain('+2 → **')
-    expect(text).toContain('Drop lowest')
+    expect(text).toContain('Drop the lowest die')
   })
 
   test('an entry leads with its name, then what it is, then its numbers', () => {
