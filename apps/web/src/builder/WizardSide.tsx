@@ -2,12 +2,13 @@
  * The dark half of the wizard: who is being made, the numbers their choices add up to so far, and
  * the steps, each with what was chosen on it. Nothing is gated: any step opens at any time.
  */
-import { type RefObject, useState } from 'react'
+import { type ReactNode, type RefObject, useState } from 'react'
 import { useMedia } from '../lib/useMedia'
 import { classLine } from './callName'
 import {
   type Character,
   type Derived,
+  POTIONS,
   REQUIRED_STEPS,
   stepsDone,
   TRAIT_POOL,
@@ -64,7 +65,7 @@ export function summary(page: Page, c: Character, d: Derived): string {
     case 'armor':
       return list(
         d.armor?.name ?? (c.armor === UNARMORED && 'Unarmored'),
-        c.potion && `${c.potion} potion`
+        c.potion && POTIONS[c.potion]
       )
     case 'experiences':
       return list(...c.experiences.map(e => e.trim()))
@@ -100,6 +101,46 @@ export function NameBoxes({ c, set }: { c: Character; set: Change }) {
   )
 }
 
+/** The top of the dark half on a phone, in one line: the name and the numbers wait under it. */
+export function PhoneWho({
+  back,
+  title,
+  line,
+  after,
+  children
+}: {
+  back: { href: string; label: string }
+  title: string
+  /** Under the title. */
+  line: ReactNode
+  /** At the end of its line. */
+  after?: ReactNode
+  /** What pressing the title opens. */
+  children: ReactNode
+}) {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <header className="wz-top">
+        <a className="ph-back" href={back.href}>
+          <span aria-hidden="true">‹</span>
+          <span className="sr-only">Back to {back.label}</span>
+        </a>
+        <div>
+          <h1>
+            <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+              <span>{title}</span>
+            </button>
+          </h1>
+          {line}
+        </div>
+        {after}
+      </header>
+      {open && <div className="wz-more">{children}</div>}
+    </>
+  )
+}
+
 export function WizardSide({
   c,
   d,
@@ -119,8 +160,6 @@ export function WizardSide({
   const all = REQUIRED_STEPS.length
   const armored = !!d.armor || c.armor === UNARMORED
   const phone = useMedia(NARROW)
-  /** On a phone, the name and the numbers wait under the page's name. */
-  const [open, setOpen] = useState(false)
   const title = done === all ? 'Edit character' : 'New character'
   const count = `${done} of ${all} steps done`
   const finish = (
@@ -153,27 +192,15 @@ export function WizardSide({
     <>
       {phone ? (
         <>
-          <header className="wz-top">
-            <a className="ph-back" href={href.roster}>
-              <span aria-hidden="true">‹</span>
-              <span className="sr-only">Back to All characters</span>
-            </a>
-            <div>
-              <h1>
-                <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
-                  <span>{c.name.trim() || title}</span>
-                </button>
-              </h1>
-              <p className="wz-progress">{count}</p>
-            </div>
-            {finish}
-          </header>
-          {open && (
-            <div className="wz-more">
-              {who}
-              {d.cls && numbers}
-            </div>
-          )}
+          <PhoneWho
+            back={{ href: href.roster, label: 'All characters' }}
+            title={c.name.trim() || title}
+            line={<p className="wz-progress">{count}</p>}
+            after={finish}
+          >
+            {who}
+            {d.cls && numbers}
+          </PhoneWho>
           <LevelsNote c={c} />
         </>
       ) : (

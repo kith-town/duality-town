@@ -42,9 +42,9 @@ export type ChoiceGroup = { name: string; picks: Choice[] }
 
 const REFOCUSED = useKey('rest', 'focus', 0)
 
-const LONG: Record<string, string> = { phy: 'physical', mag: 'magic', 'phy or mag': 'either type' }
-/** "1d6 magic", from a damage type as the badges shorten it. */
-export const inFull = (notation: string, type: string) => `${notation} ${LONG[type] ?? type}`.trim()
+/** "1d6 magic": some dice, and the type of damage they deal. */
+export const inFull = (notation: string, type: string) =>
+  `${notation} ${type === 'physical or magic' ? 'either type' : type}`.trim()
 
 const bonus = (ask: RollAsk, d: Derived, more = 0) => {
   const n = askBonus(ask, d)

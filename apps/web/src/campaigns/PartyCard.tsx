@@ -28,7 +28,7 @@ export function PartyCard({
   c: Character
   /** Who plays them. */
   player?: { name: string }
-  /** The reader's own: its sheet in the Builder is where it is played, so the way there says so. */
+  /** The reader's own: what it stands on has the way to its sheet, so the name alone leads there too. */
   own?: boolean
   /** A link to the full sheet: the Builder's, or the campaign's read-only copy. */
   sheet?: string
@@ -92,12 +92,12 @@ export function PartyCard({
           ))}
         </p>
       )}
-      {(player || sheet) && (
+      {(player || (sheet && !own)) && (
         <footer className="party-card-foot">
           {player && <span className="party-card-player">{player.name}</span>}
-          {sheet && (
+          {sheet && !own && (
             <a className="lnk" href={sheet}>
-              {own ? 'Play from the sheet: roll, rest, take damage' : 'View the full sheet'}
+              View the full sheet
             </a>
           )}
         </footer>

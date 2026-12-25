@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { openSheet, toTab } from './_sheet'
+import { openSheet, toTab, undoLast } from './_sheet'
 
 const wizard = {
   class: 'wizard',
@@ -47,6 +47,6 @@ test('a new session starts with no rolls in the log', async ({ page }) => {
   await toTab(page, 'Log')
   await expect(page.getByRole('region', { name: 'Log' })).toContainText('No rolls yet.')
   // Pressed by mistake, Undo brings them back.
-  await page.locator('.fab-undo').click()
+  await undoLast(page)
   await expect(page.getByRole('region', { name: 'Log' })).toContainText('Agility')
 })

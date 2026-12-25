@@ -2,16 +2,9 @@
 
 import type { ReactNode } from 'react'
 import { Halves, PageName } from '../builder/Halves'
-import type { Adversary } from './data'
 
 /** "+ 2", "− 1": a modifier as it follows a die. */
 export const signedText = (n: number) => `${n < 0 ? '−' : '+'} ${Math.abs(n)}`
-
-export const DMG: Record<Adversary['attack']['damageType'], string> = {
-  physical: 'phy',
-  magic: 'mag',
-  'physical or magic': 'phy or mag'
-}
 
 /** A player Kith.town has in the campaign, with no account here for their seat. */
 export const NOT_IN_YET = 'Hasn’t signed in here yet'

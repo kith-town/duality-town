@@ -65,6 +65,17 @@ test('linked, it opens at once', async ({ page }) => {
   expect(sent).toEqual([{ id: expect.any(String) }])
 })
 
+test('an answer it can’t read is said in plain words', async ({ page }) => {
+  await signedIn(page, { linked: true, away: false, tables: [] })
+  await page.route('**/api/campaigns/start/', route =>
+    route.request().method() === 'GET' ? route.fallback() : route.fulfill({ json: {} })
+  )
+  await page.goto('/campaigns/')
+  await newCampaign(page).click()
+  await expect(page.getByText(/can’t be reached just now/)).toBeVisible()
+  await expect(page.getByText(/undefined/)).toHaveCount(0)
+})
+
 test('linked, a campaign they run on Kith.town can be picked', async ({ page }) => {
   const tables = [{ campaignId: 'salt', name: 'The Salt Road' }]
   const sent = await signedIn(page, { linked: true, away: false, tables })

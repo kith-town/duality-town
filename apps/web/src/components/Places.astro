@@ -1,0 +1,14 @@
+---
+import { ref } from '../lib/srd'
+
+/** Where to start from, on a page that has nothing of its own to show. */
+const places = [
+  { href: '/', name: 'Reference', about: 'Every collection in the SRD' },
+  { href: ref('rules'), name: 'Rules', about: 'How to play, a page for each subject' },
+  { href: '/build/', name: 'Builder', about: 'Your characters and their sheets' },
+  { href: '/campaigns/', name: 'Campaigns', about: 'The campaigns you run and play in' }
+]
+---
+<ul class="places">
+  {places.map(({ href, name, about }) => <li><a href={href}>{name}</a> <small>{about}</small></li>)}
+</ul>

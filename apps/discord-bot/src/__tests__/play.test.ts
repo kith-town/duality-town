@@ -170,7 +170,7 @@ describe('rolls from the sheet', () => {
     const text = textOf(await handle(slash('attack', [opt('weapon', 'primary')]), s.ctx))
     expect(text).toContain('Battleaxe attack roll')
     expect(text).toContain('Strength +2')
-    expect(text).toMatch(/\*\*Damage on a hit\*\* \*\*\d+\*\* phy · d10 `\d+`/)
+    expect(text).toMatch(/\*\*Damage on a hit\*\* \*\*\d+\*\* physical · d10 `\d+`/)
   })
 
   test('no secondary weapon, a plain refusal', async () => {

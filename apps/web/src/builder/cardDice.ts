@@ -9,7 +9,7 @@ export type CardDice = {
   count: number
   sides: number
   flat: number
-  /** Shown after the total: "mag", "phy", "Stress"; empty when the text leaves it open. */
+  /** Shown after the total: "magic", "physical", "Stress"; empty when the text leaves it open. */
   type: string
   damage: boolean
   /** The card reads each die, not their sum: the highest is the result. */
@@ -96,13 +96,13 @@ export function cardDice(text: string, x: DiceContext): CardDice[] {
       !summoned &&
       !/\b(add|extra)\b|their attacks/i.test(before + m[0]) &&
       !/^ bonus/i.test(after)
-    const phy = kind?.toLowerCase() === 'physical'
-    const bonus = own ? (x.damage ?? 0) + (phy ? (x.physical ?? 0) : 0) : 0
+    const physical = kind?.toLowerCase() === 'physical'
+    const bonus = own ? (x.damage ?? 0) + (physical ? (x.physical ?? 0) : 0) : 0
     const one: CardDice = {
       count: Number(m[1] || 1) * (times ?? 1),
       sides: Number(m[2]),
       flat,
-      type: gives ?? (damage && kind ? (kind.toLowerCase() === 'magic' ? 'mag' : 'phy') : ''),
+      type: gives ?? (damage && kind ? kind.toLowerCase() : ''),
       damage,
       ...(times !== undefined && known === 'proficiency' ? { proficient: true } : {}),
       ...(high ? { high } : {}),

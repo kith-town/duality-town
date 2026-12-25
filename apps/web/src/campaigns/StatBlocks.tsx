@@ -5,8 +5,8 @@
  */
 import type { ReactNode } from 'react'
 import { Md } from '../builder/marks'
-import { type Adversary, type Environment, pageOf } from './data'
-import { DMG } from './parts'
+import { foesIn } from '../lib/foes'
+import { ADVERSARIES, type Adversary, type Environment, pageOf } from './data'
 
 const FEATURE_KIND = {
   action: 'Action',
@@ -62,7 +62,10 @@ export function AdversaryNumbers({ a }: { a: Adversary }) {
     <Figures
       figures={[
         ['Difficulty', a.difficulty],
-        ['Thresholds', `${major ?? '–'}/${severe ?? '–'}`],
+        [
+          'Thresholds',
+          major === null && severe === null ? 'None' : `${major ?? '–'} / ${severe ?? '–'}`
+        ],
         ['HP', a.hp],
         ['Stress', a.stress]
       ]}
@@ -91,7 +94,7 @@ export function AdversaryWords({ a }: { a: Adversary }) {
       <p className="rcard-attack">
         <b>{a.attack.name || 'Attack'}:</b> {a.attack.modifier} to hit, {a.attack.range},{' '}
         {a.attack.damage} {a.attack.direct ? 'direct ' : ''}
-        {DMG[a.attack.damageType]}
+        {a.attack.damageType}
       </p>
       {a.experiences?.length ? (
         <p>
@@ -114,7 +117,16 @@ export function EnvironmentWords({ e }: { e: Environment }) {
       )}
       {e.potentialAdversaries && (
         <p>
-          <b>Potential Adversaries:</b> {e.potentialAdversaries}
+          <b>Potential Adversaries:</b>{' '}
+          {foesIn(e.potentialAdversaries, ADVERSARIES).map(({ text, slug }, i) =>
+            slug ? (
+              <a key={i} href={`/adversaries/${slug}/`}>
+                {text}
+              </a>
+            ) : (
+              text
+            )
+          )}
         </p>
       )}
       <Features list={e.features} />
@@ -156,7 +168,7 @@ export function AdversaryCard({ a, count, edit }: { a: Adversary; count: number;
   return (
     <StatCard
       id={blockOf(a.slug)}
-      name={`${a.name || 'Unnamed adversary'}${count > 1 ? `, ${count}` : ''}`}
+      name={`${a.name || 'Unnamed adversary'}${count > 1 ? ` ×${count}` : ''}`}
       kind={adversaryKind(a)}
     >
       <AdversaryNumbers a={a} />

@@ -222,7 +222,7 @@ export function TrainingList({
           // biome-ignore lint/suspicious/noArrayIndexKey: the same training can be taken twice
           <li key={`has-${i}`} className="on">
             <span>
-              <b>{TRAINING[t.option].name}.</b> {TRAINING[t.option].gain}
+              <b>{TRAINING[t.option].name}:</b> {TRAINING[t.option].gain}
               {i >= earned && <i> More than your levels give: it does not count.</i>}
             </span>
             {t.option === 'intelligent' && (
@@ -261,7 +261,7 @@ export function TrainingList({
         openTraining(k).map(id => (
           <li key={id}>
             <span>
-              <b>{TRAINING[id].name}.</b> {TRAINING[id].gain}
+              <b>{TRAINING[id].name}:</b> {TRAINING[id].gain}
             </span>
             <Mini label={`Train ${TRAINING[id].name}`} onClick={() => add(id)}>
               Train

@@ -234,21 +234,25 @@
   text-decoration-color: currentColor;
 }
 .tell.num,
+.num > .tell,
 .seal .tell {
   text-decoration: none;
 }
 /* A number's own name has the line instead, and both open its note. */
-.figure:has(> .tell) .figure-name {
+.figure:has(> .tell, > .num > .tell) .figure-name,
+.num > .tell .figure-name {
   text-decoration: underline dotted 1.5px color-mix(in srgb, currentColor 60%, transparent);
   text-underline-offset: 0.26em;
 }
-.figure:hover:has(> .tell) .figure-name {
+.figure:hover:has(> .tell, > .num > .tell) .figure-name,
+.num > .tell:hover .figure-name {
   text-decoration-color: currentColor;
 }
-.figure:has(> .tell) {
+.figure:has(> .tell, > .num > .tell) {
   position: relative;
 }
-.figure > .tell.num::after {
+.figure > .tell.num::after,
+.figure > .num > .tell::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -734,9 +738,9 @@ button.th-band:hover:not(:disabled) {
   display: flex;
   align-items: baseline;
   gap: 0.5rem;
-  min-height: 40px;
+  min-height: 32px;
   margin-left: -0.5rem;
-  padding: 0.45rem 0.7rem 0.45rem 0.5rem;
+  padding: 0.25rem 0.7rem 0.25rem 0.5rem;
   border: 0;
   border-radius: 8px;
   background: none;
@@ -764,16 +768,12 @@ button.th-band:hover:not(:disabled) {
 }
 .exps {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 0.2rem 1.6rem;
-}
-.halves .exps h2 {
-  font: 600 var(--fs-small) / 1.6 var(--font-body);
+  gap: 0.35rem;
 }
 .exps ul {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-  gap: 0.15rem 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1.5rem;
 }
 .exps li {
   display: flex;
@@ -783,7 +783,6 @@ button.th-band:hover:not(:disabled) {
 .exps .num {
   min-width: 1.6em;
   font-size: var(--fs-block);
-  text-align: right;
 }
 
 .blk-foot {
@@ -801,6 +800,24 @@ button.th-band:hover:not(:disabled) {
 /* Last and quiet: what the card does comes first. */
 .blk-foot > .to-vault {
   order: 1;
+}
+/* On a card of the loadout or the vault it is at the card's own foot, however short its words: what
+   is counted at the left, what is pressed at the right. */
+@media screen {
+  .deck .blk {
+    display: flex;
+    flex-direction: column;
+  }
+  .deck .blk-foot {
+    justify-content: flex-end;
+    margin-top: auto;
+  }
+  .deck .blk-foot > .go {
+    margin-left: 0;
+  }
+  .deck .blk-foot > :is(.counter, .uses):first-child {
+    margin-right: auto;
+  }
 }
 .blk.off {
   opacity: 0.6;
@@ -1164,7 +1181,6 @@ button.th-band:hover:not(:disabled) {
 }
 .halves .notice a {
   color: var(--link);
-  font-weight: 700;
 }
 .suggestion {
   display: flex;
@@ -1172,6 +1188,10 @@ button.th-band:hover:not(:disabled) {
   justify-content: space-between;
   align-items: center;
   gap: 0.5rem 1rem;
+}
+/* A step toward the ink: on the gold tint of the dark look the link's own teal is too faint. */
+.halves .suggestion-line a {
+  color: color-mix(in srgb, var(--link) 60%, var(--ink));
 }
 .sheet-lead .suggestion {
   background: color-mix(in srgb, #fff 17%, var(--dark));
@@ -1360,7 +1380,6 @@ button.th-band:hover:not(:disabled) {
     gap: 0.5rem;
   }
   .two,
-  .exps,
   .exps ul {
     grid-template-columns: minmax(0, 1fr);
   }

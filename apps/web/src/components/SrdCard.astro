@@ -7,6 +7,7 @@ import DomainCard from './DomainCard.astro'
 import DomainChip from './DomainChip.astro'
 import Features from './Features.astro'
 import Figures from './Figures.astro'
+import Foes from './Foes.astro'
 import Md from './Md.astro'
 import Thresholds from './Thresholds.astro'
 
@@ -123,7 +124,7 @@ const classesOf = (d: string) => all('classes').filter(c => c.domains.includes(d
         <>
           <p class="says">{env.description}</p>
           <p><strong>Impulses:</strong> {env.impulses}</p>
-          <p><strong>Potential Adversaries:</strong> {env.potentialAdversaries}</p>
+          <p><strong>Potential Adversaries:</strong> <Foes text={env.potentialAdversaries} /></p>
           <h2 class="scard-sub">Features</h2>
           <Features features={env.features} />
         </>

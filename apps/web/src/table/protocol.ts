@@ -90,7 +90,7 @@ export type RollSaid = {
   who: string
   /** "Agility", "Longsword damage". */
   label: string
-  /** "14 with Fear", "9 phy". */
+  /** "14 with Fear", "9 physical". */
   result: string
   detail: string
   tone: RollTone

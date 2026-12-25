@@ -132,7 +132,7 @@ export function WeaponBlock({
   const { total, words, lines } = attackOf(w, d)
   const { feature } = w
   const counted = feature && allCounted(feature.text)
-  const burden = w.burden ? `, ${w.burden.toLowerCase()}` : ''
+  const burden = w.burden ? `, ${w.burden}` : ''
   return (
     <AttackBlock
       name={w.name}

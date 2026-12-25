@@ -15,19 +15,19 @@ const of = (slug: string, y = x) =>
 
 describe('the dice a domain card asks for', () => {
   test('multiply by the number the card ties them to', () => {
-    expect(of('book-of-ava')).toEqual(['3d10+2 mag', '3d6 phy'])
-    expect(of('summon-horror')).toEqual(['2d8+1 mag'])
+    expect(of('book-of-ava')).toEqual(['3d10+2 magic', '3d6 physical'])
+    expect(of('summon-horror')).toEqual(['2d8+1 magic'])
     expect(of('banish')).toEqual(['2d20'])
   })
 
   test('stand as printed when the card fixes them', () => {
-    expect(of('book-of-korvax')).toEqual(['2d12+4 mag'])
-    expect(of('vicious-entangle')).toEqual(['1d8+1 phy'])
+    expect(of('book-of-korvax')).toEqual(['2d12+4 magic'])
+    expect(of('vicious-entangle')).toEqual(['1d8+1 physical'])
   })
 
   test('are left to the player when they are paid for', () => {
-    expect(of('book-of-illiat')).toEqual(['1d6 mag by Hope spent'])
-    expect(of('damnation')).toEqual(['1d20 mag by Stress marked'])
+    expect(of('book-of-illiat')).toEqual(['1d6 magic by Hope spent'])
+    expect(of('damnation')).toEqual(['1d20 magic by Stress marked'])
     const [paid] = cardDice('roll a number of **d6s** equal to the Hope spent', x)
     expect(paid && notationOf(paid, 4)).toBe('4d6')
   })
@@ -43,11 +43,11 @@ describe('the dice a domain card asks for', () => {
   })
 
   test('take a bonus to damage rolls once, and leave it out of dice added to another roll', () => {
-    expect(of('book-of-tyfar', { ...x, damage: 2 })).toEqual(['2d6+2 mag'])
-    expect(of('book-of-ava', { ...x, physical: 5 })).toEqual(['3d10+2 mag', '3d6+5 phy'])
+    expect(of('book-of-tyfar', { ...x, damage: 2 })).toEqual(['2d6+2 magic'])
+    expect(of('book-of-ava', { ...x, physical: 5 })).toEqual(['3d10+2 magic', '3d6+5 physical'])
     for (const slug of ['summon-horror', 'midnight-spirit', 'book-of-exota'])
       expect(of(slug, { ...x, damage: 9, physical: 9 })).toEqual(of(slug))
-    expect(of('rain-of-blades', { ...x, damage: 2 })).toEqual(['3d8+4 mag', '1d8'])
+    expect(of('rain-of-blades', { ...x, damage: 2 })).toEqual(['3d8+4 magic', '1d8'])
   })
 })
 

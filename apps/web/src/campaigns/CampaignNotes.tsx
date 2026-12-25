@@ -2,7 +2,6 @@
 
 import { localDay } from 'kithtown'
 import { keepPlace } from 'kithtown/ui/focus'
-import { Button } from 'kithtown/ui/react/button'
 import { useState } from 'react'
 import { Part } from '../builder/Part'
 import { offerUndo, putBack } from '../lib/undo'
@@ -204,8 +203,21 @@ export function Npcs({ c }: { c: Campaign }) {
   const set = (npcs: Npc[]) => updateCampaign(c.id, x => ({ ...x, npcs }))
   const edit = (id: string, p: Partial<Npc>) =>
     set(c.npcs.map(n => (n.id === id ? { ...n, ...p } : n)))
+  const add = () => {
+    const id = uid()
+    setAdded(id)
+    set([...c.npcs, { id, name: '', description: '', motive: '', difficulty: null }])
+  }
   return (
-    <Part name="NPCs" of={PRIVATE}>
+    <Part
+      name="NPCs"
+      of={PRIVATE}
+      act={
+        <button type="button" className="lnk" onClick={add}>
+          New NPC
+        </button>
+      }
+    >
       {c.npcs.length === 0 && (
         <p className="says">
           An NPC needs a name, a description and a motive, and a Difficulty if the PCs might roll
@@ -221,19 +233,6 @@ export function Npcs({ c }: { c: Campaign }) {
           onDelete={() => takeOff(c, 'npcs', n.id, `Deleted ${n.name || 'the NPC'}`)}
         />
       ))}
-      <Button native>
-        <button
-          type="button"
-          className="btn ghost"
-          onClick={() => {
-            const id = uid()
-            setAdded(id)
-            set([...c.npcs, { id, name: '', description: '', motive: '', difficulty: null }])
-          }}
-        >
-          New NPC
-        </button>
-      </Button>
     </Part>
   )
 }

@@ -100,7 +100,7 @@ const domainColor = (domain: string | undefined) =>
 function Rules({ list }: { list: { name: string; text: string }[] }) {
   return list
     .filter(f => f.name !== 'Tip')
-    .map(f => <Md key={f.name} text={`**${f.name}.** ${f.text}`} />)
+    .map(f => <Md key={f.name} text={`**${f.name}:** ${f.text}`} />)
 }
 
 /** Everything the character holds, by what it is printed with. */
@@ -307,7 +307,7 @@ function weaponCard(key: string, slot: string, w: SheetWeapon, d: Derived) {
         </p>
         {w.feature && <Rules list={[w.feature]} />}
         {w.notes.map(n => (
-          <Md key={n.name} text={`**${n.name}** (from your secondary)**.** ${n.text}`} />
+          <Md key={n.name} text={`**${n.name}** (from your secondary)**:** ${n.text}`} />
         ))}
       </PrintCard>
     )

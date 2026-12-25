@@ -48,7 +48,7 @@ const on = (rules: Rules, s: Ruleset) => s.rules.filter(r => has(rules, r.id))
 const Said = ({ rules }: { rules: Rule[] }) =>
   rules.map(r => (
     <p key={r.id}>
-      <b>{r.name}.</b> {r.summary}
+      <b>{r.name}:</b> {r.summary}
     </p>
   ))
 

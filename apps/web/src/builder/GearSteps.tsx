@@ -24,7 +24,6 @@ import { href } from './store'
 import { useSuggested } from './TraitsStep'
 import { usePeek } from './usePeek'
 import { DamageRail } from './Vitals'
-import { attackOf } from './Weapons'
 import { Density, type Entry, Frame, PageFrame, type StepProps } from './wizardFrame'
 import { noOffhand } from './wizardPages'
 
@@ -63,8 +62,8 @@ const TYPE_FACETS = [
   ['magic', 'Magic']
 ] as const
 const HAND_FACETS = [
-  ['One-Handed', 'One-handed'],
-  ['Two-Handed', 'Two-handed']
+  ['One-Handed', 'One-Handed'],
+  ['Two-Handed', 'Two-Handed']
 ] as const
 /** An off hand left empty on purpose, as a row of the list. */
 const NONE = 'none'
@@ -90,7 +89,7 @@ export function WeaponStep({ c, d, slot }: StepProps & { slot: 'primary' | 'seco
               : null
         )
       : f?.act(x => (x.secondary === slug ? x : { ...x, secondary: slug }))
-  const modOf = (w: Weapon) => {
+  const modOf = (w: { trait: string }) => {
     const t = TRAITS.find(x => x === w.trait) ?? (w.trait === 'spellcast' ? d.spellcastTrait : null)
     return t ? d.traits[t] : null
   }
@@ -118,7 +117,7 @@ export function WeaponStep({ c, d, slot }: StepProps & { slot: 'primary' | 'seco
         <>
           {w.name}
           {needsCast(w) && <small>Needs a Spellcast trait</small>}
-          {w.burden === 'Two-Handed' && <small>Two-handed</small>}
+          {w.burden === 'Two-Handed' && <small>Two-Handed</small>}
         </>,
         <>
           {cap(w.trait)} {mod && <b>{signed(mod.value)}</b>}
@@ -168,14 +167,11 @@ export function WeaponStep({ c, d, slot }: StepProps & { slot: 'primary' | 'seco
       ]
     })
   const read = weaponOf(c, pk.peek)
-  // Read as it would be equipped, so its numbers are the sheet's.
+  // Read as it would be equipped. Its figures stay the printed ones, as on its reference page;
+  // the sheet adds Proficiency and what the character's features bring.
   const w = derive({ ...c, [slot]: pk.peek })[slot] ?? sheetWeapon(read, d.proficiency)
   const chosen = !!w && held === (pk.peek === UNARMED ? UNARMED : read?.slug)
-  const attack = w && attackOf(w, d)
-  const hit: Figure =
-    attack && attack.total !== null
-      ? ['Attack', signed(attack.total), attack.words.split(' ')[0]]
-      : ['Attack', cap(attack?.words ?? '')]
+  const mod = w && modOf(w)
   // The trait the weapon being read attacks with, when the suggested spread would raise it.
   const heldTrait = TRAITS.find(
     t => t === (read?.trait === 'spellcast' ? d.spellcastTrait : read?.trait)
@@ -184,7 +180,7 @@ export function WeaponStep({ c, d, slot }: StepProps & { slot: 'primary' | 'seco
     primary && heldTrait && (c.traits[heldTrait] ?? 0) < sug.traits[heldTrait] ? heldTrait : null
   const entry: Entry | undefined = w && {
     name: w.name,
-    kind: `Tier ${w.tier} ${slot} weapon${w.burden ? `, ${w.burden.toLowerCase()}` : ''}`,
+    kind: `Tier ${w.tier} ${slot} weapon${w.burden ? `, ${w.burden}` : ''}`,
     page: w.page,
     href: gearPath('weapons', w.slug),
     chosen,
@@ -194,7 +190,22 @@ export function WeaponStep({ c, d, slot }: StepProps & { slot: 'primary' | 'seco
         : { label: `Select ${w.name}`, run: () => pick(pk.peek === UNARMED ? UNARMED : w.slug) },
     body: (
       <>
-        <Figures list={[['Damage', w.damage, w.type], hit, ['Range', w.range]]} />
+        {/* The words and the order of its page in the reference (lib/entry.ts). */}
+        <Figures
+          list={[
+            [`${cap(w.type)} damage`, w.dice],
+            // As an element it is set as words, for all the number in it.
+            [
+              'Trait',
+              <>
+                {cap(w.trait)}
+                {mod && ` ${signed(mod.value)}`}
+              </>
+            ],
+            ['Range', w.range],
+            ...(w.burden ? [['Burden', w.burden] satisfies Figure] : [])
+          ]}
+        />
         {w.feature && (
           <article className="blk">
             <h3>{w.feature.name}</h3>
@@ -227,8 +238,8 @@ export function WeaponStep({ c, d, slot }: StepProps & { slot: 'primary' | 'seco
       title={primary ? 'Primary weapon' : 'Secondary weapon'}
       rule={
         primary
-          ? `${hasCombatTraining(c) ? 'Any weapon: Combat Training ignores burden, so a secondary fits beside a two-handed one.' : 'One two-handed weapon, or a one-handed one with a secondary on the next page.'} The number beside a trait is your own modifier with it.`
-          : 'Optional: a one-handed weapon or shield for your off hand.'
+          ? `${hasCombatTraining(c) ? 'Any weapon: Combat Training ignores burden, so a secondary fits beside a Two-Handed one.' : 'One Two-Handed weapon, or a One-Handed one with a secondary on the next page.'} The number beside a trait is your own modifier with it.`
+          : 'Optional: a One-Handed weapon or shield for your off hand.'
       }
       tools={<Density />}
       peek={pk}
@@ -251,7 +262,7 @@ export function WeaponStep({ c, d, slot }: StepProps & { slot: 'primary' | 'seco
         full={!!f?.full}
         note={
           closed ? (
-            `${d.primary?.name ?? 'Your primary'} takes both hands. Choose a one-handed primary to open these.`
+            `${d.primary?.name ?? 'Your primary'} takes both hands. Choose a One-Handed primary to open these.`
           ) : (
             <>
               <Facets

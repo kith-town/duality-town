@@ -58,6 +58,20 @@ const small = failed
       })
     )
 for (const name of small) console.error(`✗ a name ends in a small word: ${name}`)
+// Words are set with the marks of print: “ ” and ’, and a true minus before a number (−2).
+const plain = readdirSync(DATA)
+  .filter(file => file.endsWith('.json'))
+  .flatMap(file => {
+    const found: string[] = []
+    JSON.parse(readFileSync(join(DATA, file), 'utf8'), (_, value) => {
+      if (typeof value === 'string')
+        for (const m of value.matchAll(/.{0,20}(?:['"]|(?<![\w–-])-\d).{0,20}/g))
+          found.push(`data/${file}: ${m[0]}`)
+      return value
+    })
+    return found
+  })
+for (const at of plain) console.error(`✗ a straight quote, or a hyphen for a minus: ${at}`)
 const broken = failed ? [] : brokenLinks()
 for (const b of broken) console.error(`✗ broken link ${b}`)
 let badErrata: string[] = []
@@ -68,4 +82,10 @@ try {
   badErrata = [err instanceof Error ? err.message : String(err)]
 }
 for (const b of badErrata) console.error(`✗ errata ${b}`)
-process.exit(failed || problems.length || broken.length || small.length || badErrata.length ? 1 : 0)
+process.exit(
+  [failed, problems.length, broken.length, small.length, plain.length, badErrata.length].some(
+    Boolean
+  )
+    ? 1
+    : 0
+)

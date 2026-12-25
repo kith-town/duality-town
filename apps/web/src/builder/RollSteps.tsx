@@ -206,7 +206,7 @@ export function RollSteps({
   const shifted = (d.stance?.damage ?? 0) - came + unstoppable
   const baseDice = addFlat(magic || (ask.damage?.notation ?? ''), more + shifted)
   const damageDice = honed ? oneMoreProficiency(baseDice, d.proficiency) : baseDice
-  const damageType = ask.damage?.magic ? (magic ? 'mag' : 'phy') : ask.damage?.type
+  const damageType = ask.damage?.magic ? (magic ? 'magic' : 'physical') : ask.damage?.type
 
   /** A stance changes an attack's damage, not a reaction's. */
   const style = (rolled ? rolled.reaction : reaction) ? undefined : stanceStyle(d)

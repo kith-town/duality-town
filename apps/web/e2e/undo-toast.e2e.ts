@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { marks } from './_sheet'
+import { marks, undoLast } from './_sheet'
 import { buildBard } from './_wizard'
 
 /** A mark on the sheet shows what it changed, with Undo that puts it back. */
@@ -16,9 +16,14 @@ test('marking Hit Points shows a toast whose Undo takes the mark back', async ({
 
   const toast = page.locator('.undo-toast')
   await expect(toast).toContainText('Marked 2 Hit Points')
-  // On a phone the bar under it has the Undo.
-  const undo = page.locator('.undo-toast, .fabs').getByRole('button', { name: 'Undo' })
-  await undo.filter({ visible: true }).first().click()
+  // One Undo at a time: on a phone the bar under it has it.
+  await expect(
+    page
+      .locator('.undo-toast, .fabs')
+      .getByRole('button', { name: 'Undo' })
+      .filter({ visible: true })
+  ).toHaveCount(1)
+  await undoLast(page)
   await expect(hp).toHaveAccessibleName(/^Hit Points: 0 of/)
   await expect(toast).toBeHidden()
 })
@@ -35,7 +40,7 @@ test('Undo goes back more than one mark, and names the next', async ({ page }) =
   const undo = page.locator('.fab-undo')
   await expect(undo).toHaveAttribute('title', /^Undo: Marked/)
   for (const n of [2, 1, 0]) {
-    await undo.click()
+    await undoLast(page)
     await expect(hp).toHaveAccessibleName(new RegExp(`^Hit Points: ${n} of`))
   }
   await expect(undo).toHaveCount(0)

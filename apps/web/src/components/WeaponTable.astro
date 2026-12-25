@@ -1,7 +1,6 @@
 ---
 import type { Entity } from 'daggerheart-reference'
 import { cap } from '../lib/collections'
-import { shortDamage } from '../lib/entry'
 import { tokensFor } from '../lib/listTools'
 import { ref } from '../lib/srd'
 import Md from './Md.astro'
@@ -26,11 +25,11 @@ const { weapons, brief = false } = Astro.props
         <td class="name"><a href={ref('weapons', w.slug)}>{w.name}</a></td>
         <td class="nowrap">{cap(w.trait)}</td>
         <td class="nowrap">{w.range}</td>
-        <td class="nowrap">{w.damage.dice} {shortDamage(w.damage.type)}</td>
+        <td class:list={{ nowrap: !w.damage.type.includes(' or ') }}>{w.damage.dice} {w.damage.type}</td>
         <td class="nowrap">{w.burden}</td>
       </tr>
       {w.feature && !brief && (
-        <tr class="entry-feature"><td colspan="5"><strong><em>{w.feature.name}:</em></strong> <Md text={w.feature.text} inline /></td></tr>
+        <tr class="entry-feature"><td colspan="5"><strong>{w.feature.name}:</strong> <Md text={w.feature.text} inline /></td></tr>
       )}
     </tbody>
   ))}

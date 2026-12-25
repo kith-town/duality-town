@@ -39,6 +39,7 @@
 .facts {
   display: grid;
   gap: 0.7rem;
+  font-size: var(--fs-small);
 }
 .facts dt {
   font-weight: 600;
@@ -145,7 +146,7 @@
 /* The way to the whole list, after a few of it. */
 .near .near-all {
   color: var(--link);
-  font-weight: 600;
+  font-weight: 700;
 }
 @media (pointer: coarse) {
   .near li a {
@@ -178,7 +179,13 @@
   }
   > p {
     margin: 0.8rem 0 0;
-    font-weight: 600;
+  }
+  > p a {
+    font-weight: 700;
+    text-decoration: none;
+  }
+  > p a:hover {
+    text-decoration: underline;
   }
 }
 .light-in > .more-like:first-child {
@@ -212,6 +219,9 @@
   color: var(--ink-muted);
   font-size: var(--fs-small);
 }
+.hope-of .md {
+  font-size: var(--fs-small);
+}
 
 /* ---- Lists ---------------------------------------------------------------------------------- */
 
@@ -224,8 +234,10 @@
   z-index: 2;
   box-sizing: border-box;
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: baseline;
+  gap: 0 0.5rem;
   min-height: 44px;
   margin: 0;
   padding: 0.35rem 0;
@@ -236,7 +248,10 @@
   scroll-margin-top: 5.5rem;
 }
 .group-head small {
-  margin: 0.2rem 0 0;
+  margin: 0;
+}
+.group-head > .domain-icon {
+  align-self: center;
 }
 .group-head a {
   color: inherit;
@@ -257,7 +272,11 @@ table.list :is(td, th).name {
 table.list td.name {
   white-space: nowrap;
 }
-table.list td.name .chip {
+table.list td .chip {
+  vertical-align: middle;
+}
+/* A chip is taller than a line of words: the row's cells share one middle. */
+.table-wrap table.list tr:has(.chip) > td {
   vertical-align: middle;
 }
 .table-wrap table.list tbody:not(.entry) tr:hover > td,
@@ -631,6 +650,9 @@ a.chip:hover {
   margin-top: 1rem;
 }
 /* The one card on its own page: its words, at the size they are read at. */
+.light-in > :is(.card-alone, .card-alone + .more-like) {
+  max-width: none;
+}
 .card-alone {
   padding: 1.2rem 1.35rem 1.1rem;
   .md {
@@ -698,7 +720,10 @@ a.chip:hover {
   font: 800 var(--fs-text) / 1.2 var(--font-heading);
 }
 .scard > .compat-mark {
-  padding: 0 1.1rem 0.7rem;
+  padding: 10px 1.1rem;
+}
+.rcard.scard .figures {
+  column-gap: 1.25rem;
 }
 .scard-dcard {
   display: flex;

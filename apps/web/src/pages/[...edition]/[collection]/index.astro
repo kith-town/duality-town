@@ -13,7 +13,7 @@ import TierHead from '../../../components/TierHead.astro'
 import WeaponTable from '../../../components/WeaponTable.astro'
 import Base from '../../../layouts/Base.astro'
 import { cap, DOMAIN_SLUGS, SECTIONS, sectionOf, TIER_LEVELS } from '../../../lib/collections'
-import { shortDamage as dmg, figuresOf } from '../../../lib/entry'
+import { figuresOf } from '../../../lib/entry'
 import { singular } from '../../../lib/listFilter'
 import { excerptOf, facetsFor, tokensFor } from '../../../lib/listTools'
 import { OFFICIAL } from '../../../lib/official'
@@ -193,7 +193,7 @@ const official =
                     {i === 0 && <th scope="rowgroup" rowspan={subs.length} class="name"><a href={ref('classes', c.slug)}>{c.name}</a></th>}
                     <td class="name"><a href={ref('subclasses', s.slug)}>{s.name}</a></td>
                     <td class="nowrap">{s.spellcastTrait ? cap(s.spellcastTrait) : '—'}</td>
-                    <td class="muted hide-sm">{playIt(s.description)}</td>
+                    <td class="hide-sm">{playIt(s.description)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -225,7 +225,7 @@ const official =
               return (
                 <tr data-slug={h.slug} data-name={`${h.name} ${h.features.map((f) => f.name).join(' ')}`}>
                   <td class="name"><a href={ref(collection, h.slug)}>{h.name}</a>{variant && <span class="entry-tag"> {variant.name}</span>}</td>
-                  <td class="muted hide-sm">{first(h.description)}</td>
+                  <td class="hide-sm">{first(h.description)}</td>
                   <td>{names(h.features)}</td>
                 </tr>
               )
@@ -259,7 +259,7 @@ const official =
             {domains.map((d) => (
               <tr data-slug={d.slug} data-name={d.name}>
                 <td class="name"><DomainChip domain={d.slug} /></td>
-                <td class="muted hide-sm">{first(d.description)}</td>
+                <td class="hide-sm">{first(d.description)}</td>
                 <td>{classesOf(d.slug).map((c, i) => <>{i > 0 && ', '}<a href={ref('classes', c.slug)}>{c.name}</a></>)}</td>
                 <td class="num">{cardsIn(d.slug)}</td>
               </tr>
@@ -296,7 +296,7 @@ const official =
                 <td class="name"><a href={ref('domain-cards', c.slug)}>{c.name}</a></td>
                 <td class="nowrap">{cap(c.type)}</td>
                 <td class="num">{c.recallCost}</td>
-                <td class="muted hide-sm">{excerptOf(c.text)}</td>
+                <td class="hide-sm">{excerptOf(c.text)}</td>
               </tr>
             ))}
           </tbody>
@@ -317,10 +317,10 @@ const official =
             {beasts.filter((b) => b.tier === t).map((b) => (
               <tr data-slug={b.slug} data-name={`${b.name} ${b.examples}`} data-f={tokens(b)}>
                 <td class="name"><a href={ref('beastforms', b.slug)}>{b.name}</a></td>
-                <td class="muted hide-sm">{b.examples}</td>
+                <td class="hide-sm">{b.examples}</td>
                 <td class="nowrap">{b.traitBonus ? `${cap(b.traitBonus.trait)} +${b.traitBonus.bonus}` : '—'}</td>
                 <td class="num">{b.evasionBonus ? `+${b.evasionBonus}` : '—'}</td>
-                <td class="nowrap">{b.attack ? `${b.attack.range}, ${b.attack.damage} ${dmg(b.attack.damageType)}` : '—'}</td>
+                <td class="nowrap">{b.attack ? `${b.attack.range}, ${b.attack.damage} ${b.attack.damageType}` : '—'}</td>
               </tr>
             ))}
           </tbody>
@@ -331,7 +331,7 @@ const official =
           <RefCard href={ref('beastforms', b.slug)} name={b.name} slug={b.slug} kicker={b.examples}
             stats={figuresOf('beastforms', b)}
             data-name={`${b.name} ${b.examples}`} data-f={tokens(b)}>
-            {b.attack && <p><strong data-label>Attack:</strong> {b.attack.range}, {cap(b.attack.trait)}, {b.attack.damage} {dmg(b.attack.damageType)}</p>}
+            {b.attack && <p><strong data-label>Attack:</strong> {b.attack.range}, {cap(b.attack.trait)}, {b.attack.damage} {b.attack.damageType}</p>}
             {b.advantages && b.advantages.length > 0 && <p class="rcard-meta"><strong data-label>Advantage on:</strong> {b.advantages.join(', ')}</p>}
             {b.features.length > 0 && <p class="rcard-meta"><strong data-label>Features:</strong> {names(b.features)}</p>}
           </RefCard>
@@ -351,7 +351,7 @@ const official =
           <RefCard href={ref('weapons', w.slug)} name={w.name} slug={w.slug} kicker={`${w.burden}, ${cap(w.trait)}`}
             stats={[{ name: `${cap(w.damage.type)} damage`, value: w.damage.dice }, { name: 'Range', value: w.range }]}
             data-name={`${w.name} ${w.trait} ${w.range} ${w.feature?.name ?? ''}`} data-f={tokens(w)}>
-            {w.feature && <p><strong><em>{w.feature.name}:</em></strong> <Md text={w.feature.text} inline /></p>}
+            {w.feature && <p><strong>{w.feature.name}:</strong> <Md text={w.feature.text} inline /></p>}
           </RefCard>
         ))}
       </div>
@@ -369,7 +369,7 @@ const official =
           <RefCard href={ref('armor', a.slug)} name={a.name} slug={a.slug}
             stats={[{ name: 'Thresholds', value: `${a.thresholds.major}/${a.thresholds.severe}` }, { name: 'Armor Score', value: a.baseScore }]}
             data-name={`${a.name} ${a.feature?.name ?? ''}`} data-f={tokens(a)}>
-            {a.feature && <p><strong><em>{a.feature.name}:</em></strong> <Md text={a.feature.text} inline /></p>}
+            {a.feature && <p><strong>{a.feature.name}:</strong> <Md text={a.feature.text} inline /></p>}
           </RefCard>
         ))}
       </div>
@@ -406,7 +406,7 @@ const official =
                 <td class="num">{s.difficulty}</td>
                 <td class="num">{s.hp ?? '—'}</td>
                 <td class="num">{s.stress ?? '—'}</td>
-                <td class="muted hide-sm">{s.description}</td>
+                <td class="hide-sm">{s.description}</td>
               </tr>
             ))}
           </tbody>
@@ -423,7 +423,7 @@ const official =
             ]}
             data-name={`${s.name} ${s.type}`} data-f={tokens(s)}>
             <p class="says">{s.description}</p>
-            <p><strong>{s.attack.name}:</strong> {s.attack.modifier} <span data-label>to hit</span>, {s.attack.range}, {s.attack.damage} {s.attack.direct ? 'direct ' : ''}{dmg(s.attack.damageType)}</p>
+            <p><strong>{s.attack.name}:</strong> {s.attack.modifier} <span data-label>to hit</span>, {s.attack.range}, {s.attack.damage} {s.attack.direct ? 'direct ' : ''}{s.attack.damageType}</p>
             {s.features.length > 0 && <p class="rcard-meta"><strong data-label>Features:</strong> {names(s.features)}</p>}
           </RefCard>
         ))}
@@ -443,7 +443,7 @@ const official =
                 <td class="name"><a href={ref('environments', s.slug)}>{s.name}</a></td>
                 <td class="nowrap">{s.type}</td>
                 <td class="num">{difficulty(s.difficulty)}</td>
-                <td class="muted hide-sm">{s.description}</td>
+                <td class="hide-sm">{s.description}</td>
               </tr>
             ))}
           </tbody>

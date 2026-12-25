@@ -1,0 +1,11 @@
+---
+import { foesIn } from '../lib/foes'
+import { all, ref } from '../lib/srd'
+
+/** An environment's potential adversaries: each name that has a page leads to it. */
+interface Props {
+  text: string
+}
+const runs = foesIn(Astro.props.text, all('adversaries'))
+---
+{runs.map(({ text, slug }) => slug ? <a href={ref('adversaries', slug)}>{text}</a> : text)}

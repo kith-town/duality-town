@@ -500,6 +500,30 @@ kbd {
   gap: 0.4rem;
   font-weight: 600;
 }
+/* One of a few: the site's own dot, as in the Share window. */
+.site-form input[type='radio'] {
+  appearance: none;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0 0.5rem 0 0;
+  border: 2px solid var(--ink-muted);
+  border-radius: 50%;
+  background: none;
+}
+.site-form input[type='radio']:checked {
+  border: 6px solid var(--pick);
+}
+.site-form label:has([type='radio']) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+}
+@media (forced-colors: active) {
+  .site-form input[type='radio']:checked {
+    border-color: Highlight;
+  }
+}
 
 /* ---- A block with a name: what it is called, over what is in it ---- */
 
@@ -694,6 +718,12 @@ st-prose.md {
   padding: 0.35rem 0.5rem 0.35rem 1.25rem;
   border-block-end: 1px solid var(--line);
 }
+/* The questions (st-confirm, lib/ask.ts, and the X Card's) are windows like the rest. */
+:is(st-confirm, st-stop-sign) {
+  --st-brand: var(--gold);
+  --st-on-brand: var(--on-gold);
+  --st-text-lg: var(--fs-section);
+}
 /* "Link to Kith.town" (st-link-dialog): its two sides are blocks. */
 .link-dialog {
   --st-brand: var(--gold);
@@ -780,8 +810,10 @@ st-prose.md {
 .search-field {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: start;
+  gap: 0.75rem;
   min-height: 0;
+  padding: 0.75rem 0.75rem 0.5rem;
 }
 .search-field st-search {
   display: contents;
@@ -792,7 +824,7 @@ st-prose.md {
   min-width: 0;
   min-height: 0;
   border: 0;
-  border-radius: 14px 0 0 0;
+  border-radius: 8px;
   padding: 1rem 1.1rem;
   font: inherit;
   font-size: var(--fs-block);
@@ -819,7 +851,6 @@ st-prose.md {
   flex: none;
   order: 1;
   min-height: 44px;
-  margin-right: 0.5rem;
   padding: 0 0.6rem;
   border: 0;
   border-radius: 8px;
@@ -838,7 +869,8 @@ st-prose.md {
   position: static;
   order: 2;
   flex-basis: 100%;
-  max-height: calc(80dvh - 4rem);
+  /* The dialog's own height, less the field's row and the room around it. */
+  max-height: calc(80dvh - 6rem);
   margin: 0;
   padding: 0.25rem 0.5rem 0.5rem;
   overflow-y: auto;

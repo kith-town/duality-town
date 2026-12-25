@@ -52,7 +52,7 @@
     "classItems": "A romance novel or a letter never opened",
     "hopeFeature": {
       "name": "Make a Scene",
-      "text": "**Spend 3 Hope** to temporarily *Distract* a target within Close range, giving them a -2 penalty to their Difficulty."
+      "text": "**Spend 3 Hope** to temporarily *Distract* a target within Close range, giving them a −2 penalty to their Difficulty."
     },
     "classFeatures": [
       {

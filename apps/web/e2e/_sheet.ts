@@ -42,3 +42,12 @@ export const toTab = (page: Page, name: 'Play' | 'Features' | 'Gear' | 'Story' |
     own, not its dialog's, so look for it from here. */
 export const sheetWindow = (page: Page, name: string): Locator =>
   page.locator('st-dialog.win').filter({ has: page.getByRole('heading', { name, exact: true }) })
+
+/** Takes back the last change: from its message, or while there is none from the button over Roll. */
+export const undoLast = (page: Page): Promise<void> =>
+  page
+    .locator('.undo-toast:not(.empty), .fabs')
+    .getByRole('button', { name: 'Undo' })
+    .filter({ visible: true })
+    .first()
+    .click()

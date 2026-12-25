@@ -9,6 +9,7 @@ import DomainChip from '../../../components/DomainChip.astro'
 import ErrataNote from '../../../components/ErrataNote.astro'
 import Features from '../../../components/Features.astro'
 import Figures from '../../../components/Figures.astro'
+import Foes from '../../../components/Foes.astro'
 import LootTable from '../../../components/LootTable.astro'
 import Md from '../../../components/Md.astro'
 import Near from '../../../components/Near.astro'
@@ -73,8 +74,7 @@ const facts = [
   { name: 'Gain advantage on', said: beast?.advantages?.join(', ') },
   { name: 'Motives & Tactics', said: adv?.motives },
   { name: 'Experience', said: adv?.experiences?.join(', ') },
-  { name: 'Impulses', said: env?.impulses },
-  { name: 'Potential Adversaries', said: env?.potentialAdversaries }
+  { name: 'Impulses', said: env?.impulses }
 ].filter(fact => fact.said)
 /** What a player answers about a character of a class: two lists, on the light half. */
 const asked = cls
@@ -99,6 +99,11 @@ const around = <T extends Like>(items: T[], size = 6): T[] => {
     .slice(0, size)
 }
 const lower = section.title.toLowerCase()
+const higherCards = card
+  ? byName(all('domain-cards').filter(c => c.domain === card.domain && c.level > card.level))
+      .sort((a, b) => a.level - b.level)
+      .slice(0, 6)
+  : []
 const related: Links | undefined = sub
   ? {
       title: `More ${parentClass?.name ?? ''} subclasses`,
@@ -107,8 +112,9 @@ const related: Links | undefined = sub
     }
   : card
     ? {
-        title: `More ${cap(card.domain)} cards`,
-        items: around(all('domain-cards').filter(c => c.domain === card.domain)),
+        // Its own level stands whole on the light half. The top level has none over it.
+        title: higherCards.length > 0 ? `Higher ${cap(card.domain)} cards` : 'More cards',
+        items: higherCards,
         whole: { href: ref('domains', card.domain), name: `Every ${cap(card.domain)} card` }
       }
     : stat
@@ -139,7 +145,7 @@ if (related && !related.whole) related.whole = { href: ref(collection), name: `A
 const near: Links[] = [
   { title: `Kinds of ${entity.name}`, items: variants },
   ...(related ? [related] : [])
-].filter(links => links.items.length > 0)
+].filter(links => links.items.length > 0 || (card && links.whole))
 /* Gear and cards are chosen by comparing: their neighbors stand on the light half, whole. */
 const likeWeapon = weapon
   ? around(byName(all('weapons').filter(w => w.tier === weapon.tier && w.slot === weapon.slot)), 8)
@@ -190,6 +196,7 @@ const thresholds = thresholdsOf(collection, entity)
     {facts.length > 0 && (
       <dl class="facts">
         {facts.map(({ name, said }) => <div><dt>{name}</dt><dd>{said}</dd></div>)}
+        {env?.potentialAdversaries && <div><dt>Potential Adversaries</dt><dd><Foes text={env.potentialAdversaries} /></dd></div>}
       </dl>
     )}
     {cls && <a class="btn" href={`/build/?class=${cls.slug}`}>Build {/^[AEIOU]/.test(cls.name) ? 'an' : 'a'} {cls.name}</a>}
@@ -261,7 +268,7 @@ const thresholds = thresholdsOf(collection, entity)
       <DomainCard card={card} plain />
       {likeCards.length > 0 && (
         <section class="more-like wide">
-          <h2>More level {card.level} {cap(card.domain)} cards</h2>
+          <h2>The other level {card.level} {cap(card.domain)} cards</h2>
           <div class="card-pair">{likeCards.map((c) => <DomainCard card={c} />)}</div>
         </section>
       )}

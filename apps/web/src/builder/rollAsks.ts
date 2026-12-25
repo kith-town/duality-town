@@ -3,7 +3,7 @@ import { cardDice, diceContext, notationOf } from './cardDice'
 import { type Character, type Derived, TRAITS, type Trait } from './character'
 import { favorOf, focusOf, formOf, patronDie } from './classPools'
 import type { DomainCard } from './data'
-import { cap, typeShort, working } from './marks'
+import { cap, working } from './marks'
 import { heldFeatures } from './party'
 import { useKey } from './rests'
 import type { RollAsk } from './rollAsk'
@@ -18,10 +18,6 @@ export function weaponTraits(w: SheetWeapon, d: Derived): Trait[] {
   const own = TRAITS.find(t => t === w.trait)
   return own ? [own] : w.trait === 'spellcast' ? d.spellcastTraits : [...TRAITS]
 }
-
-/** A weapon's damage type, as its badge says it. */
-export const weaponType = (w: SheetWeapon) =>
-  w.type === 'physical or magic' ? 'phy or mag' : typeShort(w.type)
 
 export function weaponAsk(w: SheetWeapon, d: Derived): RollAsk {
   const choices = weaponTraits(w, d)
@@ -38,7 +34,7 @@ export function weaponAsk(w: SheetWeapon, d: Derived): RollAsk {
     ...(choices.length > 1 ? { traits: choices } : {}),
     damage: {
       notation: w.damage,
-      type: weaponType(w),
+      type: w.type,
       ...(w.range === 'Melee' ? { melee: true } : {}),
       ...(w.magic ? { magic: w.magic } : {}),
       ...(rollsExtra(w) && w.feature ? { extra: w.feature.name } : {})
@@ -56,7 +52,7 @@ export function beastAsk(d: Derived): RollAsk | null {
     name: b.name,
     range: w.range,
     parts: mod ? [{ label: cap(b.trait), value: mod.value }] : [],
-    damage: { notation: w.damage, type: typeShort(w.type) }
+    damage: { notation: w.damage, type: w.type }
   }
 }
 
@@ -80,7 +76,7 @@ export function companionAsk(c: Character, d: Derived): RollAsk | null {
         `${d.proficiency}${s.die}`,
         (bonus.damage ?? 0) + (k.damageType === 'physical' ? (bonus.physical ?? 0) : 0)
       ),
-      type: typeShort(k.damageType)
+      type: k.damageType
     },
     experiences: s.experiences
   }
@@ -168,7 +164,7 @@ export function featureAttack(name: string, d: Derived): RollAsk | null {
       range: 'Far',
       parts: [],
       traits: ['instinct'],
-      damage: { notation: `${d.proficiency}d20${signed(3 + (x.damage ?? 0))}`, type: 'mag' },
+      damage: { notation: `${d.proficiency}d20${signed(3 + (x.damage ?? 0))}`, type: 'magic' },
       focus: true
     }
   if (name !== 'Fangs') return null
@@ -179,7 +175,7 @@ export function featureAttack(name: string, d: Derived): RollAsk | null {
     range: 'Melee',
     parts: [],
     traits: [...TRAITS],
-    damage: { notation: `${d.proficiency}d6${bonus ? signed(bonus) : ''}`, type: 'phy' }
+    damage: { notation: `${d.proficiency}d6${bonus ? signed(bonus) : ''}`, type: 'physical' }
   }
 }
 
@@ -207,7 +203,7 @@ export function featureRolls(c: Character, d: Derived): FeatureRoll[] {
           label: name,
           parts: [],
           only: true,
-          dice: [{ count: d.tier, sides: 20, flat: 0, type: 'phy', damage: true }],
+          dice: [{ count: d.tier, sides: 20, flat: 0, type: 'physical', damage: true }],
           ends: wolf.key,
           apart: true
         }

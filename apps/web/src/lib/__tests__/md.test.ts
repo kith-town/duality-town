@@ -116,6 +116,13 @@ describe('text a GM wrote', () => {
     expect(md('![A map](/auth/sign-in/)')).toBe('<p>A map</p>\n')
   })
 
+  test('a feature’s name is bold alone, and a sentence with a bold part keeps its italics', () => {
+    expect(md('***Name:*** Text.')).toBe('<p><strong>Name:</strong> Text.</p>\n')
+    expect(md('*You can **spend a Hope***')).toBe(
+      '<p><em>You can <strong>spend a Hope</strong></em></p>\n'
+    )
+  })
+
   test('each tier of a value in a table stays on one line', () => {
     const cell = '| Tier 1: d8+1 phy Tier 2: d8+4 phy | Tier 1: 5/11 Tier 2: 7/16 |'
     const html = md(`| Damage | Thresholds |\n| --- | --- |\n${cell}`)
