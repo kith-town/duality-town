@@ -109,8 +109,16 @@ test('deleting the account removes the browser’s copy with it', async ({ page 
     return route.fulfill({ status: 204 })
   })
   await page.goto('/account/')
+  // A wiki page not saved yet, as the kit's editor keeps it.
+  await page.evaluate(() =>
+    sessionStorage.setItem(
+      'st-draft:wiki',
+      JSON.stringify({ name: 'Mossgate', at: Date.now(), value: {} })
+    )
+  )
   await page.getByLabel('Type DELETE to confirm').fill('DELETE')
   await page.getByRole('button', { name: 'Delete account' }).click()
   await expect(page.getByRole('status')).toContainText('are deleted.')
   await expect.poll(() => kept(page)).toEqual([0, null])
+  expect(await page.evaluate(() => sessionStorage.getItem('st-draft:wiki'))).toBeNull()
 })
