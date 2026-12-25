@@ -887,8 +887,11 @@
   }
 }
 @media (max-width: 22rem) {
-  .ph.camp-tabs:has(> :nth-child(7)) {
-    letter-spacing: -0.02em;
+  :root .ph.camp-tabs:has(> :nth-child(7)) {
+    padding-inline: 1rem;
+  }
+  :root .ph.camp-tabs:has(> :nth-child(7)) a {
+    letter-spacing: -0.03em;
   }
   .camp .guard {
     grid-template-columns: minmax(0, 1fr);
