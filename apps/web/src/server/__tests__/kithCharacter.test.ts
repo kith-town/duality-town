@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test'
 import { fakeKith } from 'kithtown/client/testing'
 import { type Played, tellCharacter, tellSaved } from '../kithCharacter'
 import { tableFor } from '../kithTable'
+import { tellUntold } from '../kithUntold'
 import { TableLogic } from '../table/room'
 import type { TableRoomStub } from '../tables'
 import { roomSql, testSql } from './db'
@@ -171,5 +172,80 @@ describe('the character a player plays, on Kith.town', () => {
     save('marlowe', null, 1)
     await tellSaved(sql, rooms, RAE, 'marlowe')
     expect(sent()).toMatchObject([{ name: 'Marlowe' }, OFF])
+  })
+})
+
+describe('a character Kith.town never heard of', () => {
+  /** Rooms where Rae plays Marlowe since before anything was said. */
+  function seated() {
+    const w = world()
+    w.save('marlowe', MARLOWE)
+    const asked: string[] = []
+    const rooms = (id: string) =>
+      ({
+        ensure: async () => undefined,
+        tellKith: (account: string) => {
+          asked.push(account)
+          return w.tell(id, MARLOWE)
+        }
+      }) as unknown as TableRoomStub
+    const run = () => tellUntold({ sql: w.sql, rooms, kith: w.kith.binding })
+    return { ...w, asked, run }
+  }
+
+  it('is said within the hour, without its player opening anything, and once', async () => {
+    const { seat, sent, asked, run } = seated()
+    seat('t1', 'c1')
+    seat('t2', null)
+    expect(await run()).toEqual({ told: 1, left: 0 })
+    expect(sent()).toMatchObject([{ name: 'Marlowe' }])
+    expect(await run()).toEqual({ told: 0, left: 0 })
+    expect(asked).toEqual([RAE])
+  })
+
+  it('is said again until Kith.town takes it, and to a campaign it is linked to later', async () => {
+    const { sql, kith, seat, save, tell, sent, asked, run } = seated()
+    seat('t1', 'c1')
+    await run()
+    kith.state.up = false
+    save('marlowe', { ...MARLOWE, name: 'Marlowe Vane' })
+    await tell('t1', MARLOWE)
+    expect(await run()).toEqual({ told: 0, left: 1 })
+    kith.state.up = true
+    expect(await run()).toEqual({ told: 1, left: 0 })
+    expect(sent().at(-1)).toMatchObject({ name: 'Marlowe Vane' })
+    // Linked to another: that one hasn't heard.
+    await sql.run("update live_tables set kith_campaign_id = 'c2'")
+    asked.length = 0
+    await run()
+    expect(asked).toEqual([RAE])
+    // Let go and linked again: it may have changed meanwhile, unsaid.
+    await sql.run('update table_seats set kith_told = ?', 'c2')
+    await sql.run('update live_tables set kith_campaign_id = null')
+    await sql.run("update live_tables set kith_campaign_id = 'c2'")
+    await run()
+    expect(asked).toEqual([RAE, RAE])
+  })
+
+  it('goes behind the others when its room can’t be reached', async () => {
+    const { sql, kith, seat } = seated()
+    seat('t1', 'c1')
+    const down = () => {
+      throw new Error('room down')
+    }
+    const rooms = () => ({ ensure: down }) as unknown as TableRoomStub
+    expect(await tellUntold({ sql, rooms, kith: kith.binding })).toEqual({ told: 0, left: 1 })
+    const row = await sql.first<{ at: number }>('select kith_tried_at as at from table_seats')
+    expect(row?.at).toBeGreaterThan(0)
+  })
+
+  it('waits while its campaign is hidden on Kith.town', async () => {
+    const { sql, seat, asked, run } = seated()
+    seat('t1', 'c1')
+    await sql.run("insert into kith_away (kith_campaign_id, away_at) values ('c1', 0)")
+    await run()
+    expect(asked).toEqual([])
+    await sql.run('delete from kith_away')
+    expect(await run()).toEqual({ told: 1, left: 0 })
   })
 })

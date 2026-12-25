@@ -105,7 +105,8 @@ export default defineConfig((ctx: ConfigContext) => {
       // requires all three.
       observability: { enabled: true, issues: { enabled: true }, traces: { enabled: true } },
 
-      // The nightly room backup, at 07:00 UTC, and the hourly feedback sweep, at :23
+      // The nightly room backup, at 07:00 UTC, and the hourly sweep of feedback and
+      // of characters Kith.town hasn't heard of, at :23
       // (src/worker.ts `scheduled`; FEEDBACK_CRON in src/server/feedback.ts).
       triggers: [
         triggers.scheduled({ schedule: '0 7 * * *' }),
