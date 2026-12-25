@@ -39,7 +39,7 @@ test('signed out, a new campaign asks to sign in, and Cancel gives the button ba
   const start = page.getByRole('button', { name: 'Sign in to start a campaign' })
   await start.click()
   const dialog = page.locator('st-link-dialog')
-  await expect(dialog.getByText(/Campaigns are kept/)).toBeVisible()
+  await expect(dialog.getByText(/You need a Kith\.town account/)).toBeVisible()
   await page.getByRole('button', { name: 'Cancel' }).click()
   await expect(dialog.getByRole('dialog')).toBeHidden()
   await expect(start).toBeFocused()

@@ -1,5 +1,6 @@
 /** What a table's room is told and answers, for the Worker's side of it. */
 
+import type { Played } from '../kithCharacter'
 import type { StopHeard, StopRaised, StopTurn } from './pause'
 import type { TableLogic } from './room'
 
@@ -16,6 +17,7 @@ export type TableRoomApi = {
   assign(accountId: string, character: unknown): void
   addFear(change: number): void
   characterOf(accountId: string): string | null
+  played(accountIds: string[]): (Played | null)[] | null
   tellKith(accountId: string): Promise<boolean>
   ensure(init: Parameters<TableLogic['open']>[0], players: Person[]): void
   stop(player: Person): StopRaised
