@@ -15,7 +15,7 @@ import { refreshTables, removeSeat } from '../table/tables'
 import { type Campaign, type PartyMember, uid } from './campaign'
 import { removeFromTable, useCampaignTable, usePlayers } from './LiveTable'
 import { PartyCard } from './PartyCard'
-import { counted, NOT_IN_YET } from './parts'
+import { counted, NO_CHARACTER, NOT_IN_YET } from './parts'
 import type { Pc } from './party'
 import { href, updateCampaign } from './store'
 
@@ -107,11 +107,11 @@ export function Party({
               ) : (
                 <article key={p.member.id} className="blk">
                   <header className="blk-head">
-                    <h3>{p.name}</h3>
+                    <h3>{player ? NO_CHARACTER : p.name}</h3>
                     {x}
                   </header>
                   {player ? (
-                    <p className="says">Choosing a character</p>
+                    <p className="says">{player.name}</p>
                   ) : p.member.seat ? (
                     <p className="says">Level {p.level}</p>
                   ) : (
@@ -159,7 +159,7 @@ export function Party({
             {waiting.map(p => (
               <article key={p.person} className="blk">
                 <header className="blk-head">
-                  <h3>{p.name}</h3>
+                  <h3>{NO_CHARACTER}</h3>
                   <Button native size="sm">
                     <button
                       type="button"
@@ -171,6 +171,7 @@ export function Party({
                     </button>
                   </Button>
                 </header>
+                <p className="says">{p.name}</p>
                 <p className="says">{NOT_IN_YET}</p>
               </article>
             ))}

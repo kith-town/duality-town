@@ -34,8 +34,7 @@
   font-size: var(--fs-small);
   line-height: 1.4;
 }
-.party-card .party-card-quiet,
-.party-card-player {
+.party-card .party-card-quiet {
   color: var(--ink-muted);
 }
 .party-card-art {
@@ -93,12 +92,7 @@
 .party-card-foot {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
+  justify-content: end;
   align-items: center;
   gap: 0.2rem 1rem;
-}
-.party-card-player {
-  display: inline-flex;
-  align-items: center;
-  font-size: var(--fs-small);
 }

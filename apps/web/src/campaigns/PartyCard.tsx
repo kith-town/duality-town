@@ -1,8 +1,8 @@
 /**
  * A player character as a campaign shows it: the GM's party, a player's
  * campaign view and the Party page of a sheet draw the same card. It is one of
- * the sheet's blocks, tinted by their class: who they are, with the player's
- * artwork, then Evasion and thresholds as numbers over their names, and their
+ * the sheet's blocks, tinted by their class: who they are, over who plays them,
+ * with the player's artwork, then Evasion and thresholds as numbers over their names, and their
  * Hit Points, Stress, Hope and Armor Slots, to read: they are marked on the sheet alone.
  */
 import { callName, heritageLine, levelLine } from '../builder/callName'
@@ -59,6 +59,7 @@ export function PartyCard({
         {art && <img className="party-card-art" src={art} alt={`Artwork of ${name}`} />}
         <div>
           <h3>{sheet ? <a href={sheet}>{name}</a> : name}</h3>
+          {player && <p className="party-card-quiet">{player.name}</p>}
           <p>{levelLine(d)}</p>
           {heritage && <p className="party-card-quiet">{heritage}</p>}
         </div>
@@ -92,14 +93,11 @@ export function PartyCard({
           ))}
         </p>
       )}
-      {(player || (sheet && !own)) && (
+      {sheet && !own && (
         <footer className="party-card-foot">
-          {player && <span className="party-card-player">{player.name}</span>}
-          {sheet && !own && (
-            <a className="lnk" href={sheet}>
-              View the full sheet
-            </a>
-          )}
+          <a className="lnk" href={sheet}>
+            View the full sheet
+          </a>
         </footer>
       )}
     </article>

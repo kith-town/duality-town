@@ -273,16 +273,10 @@ function member(p: Pc, c: Campaign, players: ReturnType<typeof usePlayers>) {
   const player = seat ? players.get(seat) : undefined
   return {
     key: p.member.id,
-    name: p.name,
+    name: p.character || !player ? p.name : null,
     sheet: sheetOf(p, c),
     // What a player brought is only known once the room is read: until then, as it was last.
-    says: !p.character
-      ? player
-        ? 'choosing a character'
-        : `level ${p.level}`
-      : player && player.name !== p.name
-        ? player.name
-        : undefined
+    says: player ? player.name : p.character ? undefined : `level ${p.level}`
   }
 }
 

@@ -23,7 +23,7 @@ import { CampaignFrame, TAB_NAMES, WhoIsIn } from './CampaignFrame'
 import { TableCountdowns } from './Countdowns'
 import { answerWanted, hasKithTab, PlayerKith, useKith } from './KithTab'
 import { PartyCard } from './PartyCard'
-import { NOT_IN_YET, Told } from './parts'
+import { NO_CHARACTER, NOT_IN_YET, Told } from './parts'
 import { RollFeed } from './RollFeed'
 import { PlayerRules } from './RulesView'
 import { adopted } from './rulesets'
@@ -166,7 +166,7 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
               const you = s.accountId === me
               return {
                 key: s.accountId,
-                name: ch ? callName(ch) : s.name,
+                name: ch ? callName(ch) : null,
                 sheet: !ch
                   ? undefined
                   : !you
@@ -174,7 +174,7 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
                     : mine
                       ? builder.sheet(mine.id)
                       : undefined,
-                says: you ? 'you' : ch ? s.name : 'choosing a character'
+                says: you ? `${s.name} (you)` : s.name
               }
             })}
           />
@@ -284,14 +284,15 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
                     />
                   ) : (
                     <article key={s.accountId} className="blk">
-                      <h3>{s.name}</h3>
-                      <p className="says">Choosing a character</p>
+                      <h3>{NO_CHARACTER}</h3>
+                      <p className="says">{s.name}</p>
                     </article>
                   )
                 })}
                 {toCome.map(p => (
                   <article key={p.person} className="blk">
-                    <h3>{p.name}</h3>
+                    <h3>{NO_CHARACTER}</h3>
+                    <p className="says">{p.name}</p>
                     <p className="says">{NOT_IN_YET}</p>
                   </article>
                 ))}
