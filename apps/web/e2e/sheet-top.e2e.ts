@@ -106,6 +106,25 @@ test('a number stands centred over its name, and a trait says what it is rolled 
   expect((await words('Knowledge'))?.y).toBe((await words('Presence'))?.y)
 })
 
+test('the armor worn shows its own numbers on hover, or on a press', async ({ page, isMobile }) => {
+  await openSheet(page, { ...guardian, level: 3 })
+  const note = page.locator('.tell-note')
+  const own = async (name: Locator) => {
+    await (isMobile ? name.click() : name.hover())
+    await expect(note).toContainText('Chainmail Armor')
+    await expect(note.locator('li')).toHaveText([
+      '4 Base Armor Score',
+      '7 Base Major threshold',
+      '15 Base Severe threshold'
+    ])
+    await expect(note).toContainText('Heavy: −1 to Evasion')
+  }
+  await own(page.locator('.vital-armor').getByRole('button', { name: 'Chainmail', exact: true }))
+  await toTab(page, 'Gear')
+  await expect(note).toHaveCount(0)
+  await own(page.locator('.wear').getByRole('button', { name: 'Chainmail Armor' }))
+})
+
 test('a character without armor says so', async ({ page }) => {
   await openSheet(page, { ...guardian, armor: 'unarmored' })
   const armor = page.locator('.vital-armor')

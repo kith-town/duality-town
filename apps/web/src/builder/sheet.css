@@ -851,7 +851,7 @@ button.th-band:hover:not(:disabled) {
   gap: 0.5rem;
 }
 /* A thing a line: what is worn, what is carried. */
-.wear li,
+.wear > li,
 .inv li {
   display: flex;
   flex-wrap: wrap;

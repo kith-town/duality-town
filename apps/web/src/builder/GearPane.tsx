@@ -1,5 +1,6 @@
 /** The Gear page: what is worn and in hand, the weapons carried, the gold, and the bag. */
 import { has } from '../campaigns/rulesets'
+import { ArmorName } from './ArmorName'
 import { CarriedWeapons, PutAway } from './Carried'
 import type { Desk } from './desk'
 import { handsFull } from './hands'
@@ -45,7 +46,7 @@ function Worn({ desk }: { desk: Desk }) {
         <li key={slot}>
           <span className="wear-what">
             <small>{slot}</small>
-            {name}
+            {step === 'armor' && d.armor ? <ArmorName armor={d.armor}>{name}</ArmorName> : name}
           </span>
           {step === 'primary' && d.cls?.slug === 'brawler' && d.primary?.slug && (
             <PutAway desk={desk} />

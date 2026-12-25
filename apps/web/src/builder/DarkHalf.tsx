@@ -10,6 +10,7 @@ import { Button } from 'kithtown/ui/react/button'
 import { type CSSProperties, type ReactNode, type RefObject, useRef, useState } from 'react'
 import { ruleConditions } from '../campaigns/rulesets'
 import { MAX_FEAR } from '../table/protocol'
+import { ArmorName } from './ArmorName'
 import { Artwork } from './Artwork'
 import { allCounted } from './abilities'
 import { BeastTag } from './Beast'
@@ -18,7 +19,6 @@ import { callName, classLine, heritageLine } from './callName'
 import { CONDITIONS } from './character'
 import { barredFrom, conditionsOf } from './classPools'
 import type { Desk } from './desk'
-import { gearPath } from './homebrew'
 import { LastMarks } from './LastMarks'
 import { Mark, type MarkKind, Md, Track, working } from './marks'
 import { Note } from './Note'
@@ -46,8 +46,6 @@ export function Vital({
   touch = 7,
   text,
   lines,
-  page,
-  to,
   acts,
   of,
   none,
@@ -66,8 +64,6 @@ export function Vital({
   text?: ReactNode
   /** The sum behind how many there are. */
   lines?: string[]
-  page?: number | undefined
-  to?: string | undefined
   /** What is seldom done with it, in the same note. */
   acts?: ReactNode
   /** Small, at the end of its name's line. */
@@ -85,8 +81,6 @@ export function Vital({
           title={name}
           text={text}
           {...(lines ? { lines, total: max } : {})}
-          page={page}
-          href={to}
           acts={acts}
         >
           {name}
@@ -188,16 +182,16 @@ function Guard({ desk: { c, d, play } }: { desk: Desk }) {
         max={d.armorScore.value}
         most={7}
         touch={4}
-        text={
-          <>
-            {armor && `${armor.name}, tier ${armor.tier}.`}
-            {counted && ` ${feature.name}: ${feature.text.replace(/\.$/, '')}.`}
-          </>
-        }
         lines={working(d.armorScore)}
-        page={armor?.source.page || undefined}
-        to={armor ? gearPath('armor', armor.slug) : undefined}
-        of={armor ? armor.name.replace(/ Armor$/, '') : bare ? 'Bare Bones' : 'Unarmored'}
+        of={
+          armor ? (
+            <ArmorName armor={armor}>{armor.name.replace(/ Armor$/, '')}</ArmorName>
+          ) : bare ? (
+            'Bare Bones'
+          ) : (
+            'Unarmored'
+          )
+        }
         none="No Armor Slots"
         onChange={n => play({ armor: n })}
       >
