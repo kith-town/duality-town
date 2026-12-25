@@ -17,7 +17,7 @@ export const llms: LlmsTxt = {
   sections: [
     {
       heading: 'Dataset API',
-      text: 'Every SRD collection as static JSON, the same data the site renders, with a JSON Schema for each. CORS is open. Within v1 and one SRD version a change only adds.',
+      text: 'The SRD as JSON, with a JSON Schema for each collection. CORS is open. Fields and slugs are not removed or renamed within v1 of an SRD version.',
       links: [
         { title: 'API documentation', url: `${site}/api/` },
         { title: 'SRD versions served', url: `${site}/api/v1/index.json` },

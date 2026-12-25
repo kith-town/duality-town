@@ -137,8 +137,7 @@ export function Party({
         ) : (
           <>
             <p className="says">
-              No one yet. Your players bring their own characters once you invite them, or add them
-              here yourself.
+              No characters yet. Invite your players, or add characters yourself.
             </p>
             <label className="pc-level">
               Party level

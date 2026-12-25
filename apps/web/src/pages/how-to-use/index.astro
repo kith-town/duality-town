@@ -11,8 +11,6 @@ const description =
   'Short pages on using Duality.town: looking up a rule, making a character, joining a campaign and running one.'
 ---
 <Base title="How to use" description={description}>
-  <Side slot="side" title="How to use">
-    <p>{description}</p>
-  </Side>
+  <Side slot="side" title="How to use" />
   <Fragment set:html={howToIndexHtml(HOW_TO)} />
 </Base>

@@ -7,15 +7,13 @@ import Base from '../layouts/Base.astro'
 <Base title="Offline" description="You’re offline." noindex>
   <Side slot="side" title="You’re offline">
     <p>
-      This page hasn’t been opened on this device before, so there is no saved copy of it to show.
-      It will load when you’re connected again.
+      You’re offline, and this page isn’t saved on this device.
     </p>
     <p><st-button native><button type="button" class="btn" data-retry>Try this page again</button></st-button></p>
   </Side>
 
   <p>
-    Pages you have opened before still work, and so do your characters and campaigns: they are
-    saved in this browser.
+    Pages you have opened before still work. So do your characters and campaigns.
   </p>
   <Places />
 </Base>

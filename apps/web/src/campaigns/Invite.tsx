@@ -68,12 +68,7 @@ const NO_INVITE =
 
 /** What inviting players does, said until one joins. */
 function InviteHint() {
-  return (
-    <p className="says">
-      Send your players the link. They join with their own account, bring a character, and see the
-      party, Fear and countdowns as you change them.
-    </p>
-  )
+  return <p className="says">Send your players this link. They need an account to join.</p>
 }
 
 /**

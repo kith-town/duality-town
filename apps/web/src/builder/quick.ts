@@ -206,7 +206,7 @@ export type ReadyMade = {
 export const READY_MADE: ReadyMade[] = [
   {
     key: 'brannoc',
-    pitch: 'A patient shield-bearer who stands in front and keeps everyone else standing.',
+    pitch: 'Takes hits for the party.',
     ease: 'Simple',
     build: {
       name: 'Brannoc Tull',
@@ -227,7 +227,7 @@ export const READY_MADE: ReadyMade[] = [
   },
   {
     key: 'tamsin',
-    pitch: 'A blunt, cheerful sword-for-hire: swing hard, take hits, ask questions later.',
+    pitch: 'Hits hard up close.',
     ease: 'Simple',
     build: {
       name: 'Tamsin Holt',
@@ -248,8 +248,7 @@ export const READY_MADE: ReadyMade[] = [
   },
   {
     key: 'pell',
-    pitch:
-      'A quick-fingered faerie who prefers the shadows, the rooftops and other people’s pockets.',
+    pitch: 'Sneaks and steals.',
     ease: 'Moderate',
     build: {
       name: 'Pell Lanterly',
@@ -270,7 +269,7 @@ export const READY_MADE: ReadyMade[] = [
   },
   {
     key: 'oriel',
-    pitch: 'A gentle firbolg healer who talks to the forest and sometimes hears it answer.',
+    pitch: 'Heals the party.',
     ease: 'Moderate',
     build: {
       name: 'Oriel Fennick',
@@ -291,7 +290,7 @@ export const READY_MADE: ReadyMade[] = [
   },
   {
     key: 'isolde',
-    pitch: 'A gnome scholar with a wand, a stack of notes and an answer for almost everything.',
+    pitch: 'Casts spells from range.',
     ease: 'Moderate',
     build: {
       name: 'Isolde Marrow',

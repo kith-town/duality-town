@@ -12,8 +12,7 @@ export const NOTICE_MS = 8000
 
 const SAID = {
   [SIGN_IN_FAILED]: 'Sign-in did not finish. Try again.',
-  [SIGN_IN_AWAY]:
-    'Kith.town isn’t answering just now, so you can’t sign in. Everything else here still works. Try again soon.'
+  [SIGN_IN_AWAY]: 'Kith.town is down, so you can’t sign in. Try again soon.'
 }
 
 export function saySignInFailed(): void {

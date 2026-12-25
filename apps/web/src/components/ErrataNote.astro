@@ -3,7 +3,7 @@ import { type CollectionName, errataFor } from 'daggerheart-reference'
 import { longDay } from 'kithtown'
 /**
  * The errata mark on a reference page: which official errata corrected this entry and whether
- * the SRD carries the correction. The note is ours; the errata's own text is never quoted.
+ * the SRD carries the correction.
  */
 import Note from 'kithtown/ui/astro/note'
 import { errataUrl } from '../lib/changelog'
@@ -25,7 +25,7 @@ const notes = errataFor(collection, slug)
         href={errataUrl(source.id)}
         class="errata-line"
       >
-        {entry.note}{' '}<small>{source.title}, {longDay(source.date)}.</small>
+        <small>{source.title}, {longDay(source.date)}</small>
       </Note>
     ))}
   </aside>

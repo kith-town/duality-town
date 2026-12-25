@@ -3,9 +3,8 @@
  *
  * Darrington Press publishes errata against the rulebooks, and a new SRD edition folds them in.
  * The errata PDFs are not Public Game Content (DPCGL §1.6), so this ledger never quotes them:
- * each entry names the entity, says in our own words what the correction is about, and records
- * whether the SRD the data comes from already carries it. Where it does not, the data follows the
- * SRD and the page says so.
+ * each entry names the entity and records whether the SRD the data comes from already carries the
+ * correction. Where it does not, the data follows the SRD and the page says so.
  */
 import { brokenErrata as kitBrokenErrata, errataFor as kitErrataFor } from 'kithtown'
 import { z } from 'zod'
@@ -32,9 +31,7 @@ export const ErrataEntry = z.object({
   collection: z.enum(Object.keys(COLLECTIONS) as [CollectionName, ...CollectionName[]]),
   slug: Slug,
   /** `in-srd`: the SRD carries the correction. `not-in-srd`: it does not, and the data follows the SRD. */
-  status: z.enum(['in-srd', 'not-in-srd']),
-  /** What changed, in our words. Never the errata's text. */
-  note: z.string().min(1)
+  status: z.enum(['in-srd', 'not-in-srd'])
 })
 export type ErrataEntry = z.infer<typeof ErrataEntry>
 
@@ -44,6 +41,10 @@ export const ErrataLedger = z.object({
   entries: z.array(ErrataEntry)
 })
 export type ErrataLedger = z.infer<typeof ErrataLedger>
+
+/** The kit's ledger has a note on every entry; ours has none, and its lookups never read it. */
+type KitLedger = Parameters<typeof kitErrataFor>[0]
+const forKit = () => errata() as unknown as KitLedger
 
 let parsed: ErrataLedger | undefined
 
@@ -55,12 +56,15 @@ export function errata(): ErrataLedger {
 
 /** The errata entries for one entity, newest errata first, each with its source. */
 export function errataFor(collection: CollectionName, slug: string) {
-  return kitErrataFor(errata(), collection, slug) as { entry: ErrataEntry; source: ErrataSource }[]
+  return kitErrataFor(forKit(), collection, slug) as unknown as {
+    entry: ErrataEntry
+    source: ErrataSource
+  }[]
 }
 
 /** Entries whose errata source or entity does not exist, as `errata -> collection/slug`. */
 export function brokenErrata(): string[] {
-  return kitBrokenErrata(errata(), (collection, slug) =>
+  return kitBrokenErrata(forKit(), (collection, slug) =>
     all(collection as CollectionName).some(x => x.slug === slug)
   )
 }

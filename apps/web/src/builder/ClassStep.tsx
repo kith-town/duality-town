@@ -1,5 +1,6 @@
 /** The wizard's first step: a class, and one of its subclasses. */
 import { type CSSProperties, useContext, useState } from 'react'
+import { an } from '../lib/collections'
 import { type Character, setClass, setSubclass, TRAITS } from './character'
 import { CLASS_LINE } from './classLines'
 import { CLASSES, DOMAIN_GLOSS, find, SUBCLASSES } from './data'
@@ -105,7 +106,7 @@ export function ClassStep({ c, d }: StepProps) {
                 ? 'Select again to confirm: every level above 1 and its cards will be lost. '
                 : `This character is level ${d.level}. A different class takes them back to level 1. `)}
             {atStake &&
-              `Changing class leaves behind your class item, your story answers and any domain card the ${cls.name} cannot use. You can undo it.`}
+              `Changing class removes your class item, your story answers and any domain card ${an(cls.name)} can’t use. You can undo it.`}
           </p>
         )}
         <p className="wz-about">{cls.description}</p>
@@ -115,7 +116,7 @@ export function ClassStep({ c, d }: StepProps) {
             ['Hit Points', cls.startingHitPoints]
           ]}
         />
-        <ul className="wz-domains" aria-label="Domains, where your cards come from">
+        <ul className="wz-domains" aria-label="Domains">
           {cls.domains.map(x => (
             <li key={x}>
               <DomainIcon domain={x} />
@@ -176,7 +177,7 @@ export function ClassStep({ c, d }: StepProps) {
   return (
     <PageFrame
       title="Class and subclass"
-      rule="A class sets your domains, Evasion and Hit Points. Open one to read it and to select it."
+      rule="Your class sets your domains, Evasion and Hit Points."
       peek={pk}
       entry={entry}
     >

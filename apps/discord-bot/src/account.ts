@@ -194,7 +194,7 @@ export function noAccountCard(): Card {
     blocks: [
       {
         kind: 'text',
-        content: `${title('No Duality.town account yet', [])}\nSign in on Duality.town with this Discord account, and your saved characters and campaigns show up here.`
+        content: `${title('No Duality.town account yet', [])}\nSign in on Duality.town with this Discord account to use your characters and campaigns.`
       },
       {
         kind: 'buttons',

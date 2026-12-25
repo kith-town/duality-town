@@ -199,7 +199,7 @@ const Asking = () => (
  * its GM has signed in there: often a minute, but nobody can promise when.
  */
 const NOT_THERE_YET =
-  'This campaign isn’t on Kith.town, so its schedule and recaps don’t show here. A new campaign is added once it has a name and its GM has signed in at kith.town.'
+  'This campaign isn’t on Kith.town yet. It is added once it has a name and its GM has signed in at kith.town.'
 
 /** Kith.town won't show it: usually no seat there, but it may be gone from there too. */
 const STILL_WORKS = 'The campaign here still works.'
@@ -214,7 +214,7 @@ export function PlayerKith({ id, kith: { side, setSide, again } }: { id: string;
   if (!('table' in side)) return <Unread why={side.failed} again={again} />
   if (side.table) return <KithCard id={id} table={side.table} onSide={setSide} />
   if (side.why) return <KithWhyNot why={side.why} />
-  return <p className="says">Your GM keeps this campaign’s schedule somewhere else.</p>
+  return <p className="says">This campaign isn’t on Kith.town.</p>
 }
 
 /** It could not be read. Coming back to the tab asks once more. */
@@ -375,7 +375,7 @@ function GmKith({
     <section className="kith" aria-label="Kith.town">
       <p className="says">
         {side.off
-          ? 'You took this campaign off Kith.town. It plays on here alone.'
+          ? 'You took this campaign off Kith.town. It still works here.'
           : 'This campaign’s schedule is kept somewhere else.'}
       </p>
     </section>

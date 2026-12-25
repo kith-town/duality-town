@@ -19,8 +19,8 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   by rule, plus rules the GM writes. They travel through the live table to each assigned
   character (`Character.campaign`, `table/seat.ts`), whose sheet shows them (`builder/RulesPanel.tsx`).
 - **SRD upkeep** (`packages/daggerheart-reference`): `data/errata.json` maps each official errata to
-  the SRD entries it corrects, with a note in our own words (the errata PDFs are not Public Game
-  Content, so they are never quoted) and whether the SRD carries it (`lib/errata.ts`). Superseded
+  the SRD entries it corrects and whether the SRD carries it (`lib/errata.ts`). The errata PDFs are
+  not Public Game Content, so they are never quoted. Superseded
   editions are frozen in `data/editions/` by `edition:snapshot`; `lib/editions.ts` reads every
   edition alike and `lib/diff.ts` compares two, entity by entity and field by field. Both stay out
   of the package barrel (`daggerheart-reference/editions`, `/diff`) so snapshots never reach a

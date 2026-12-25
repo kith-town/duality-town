@@ -34,10 +34,7 @@ export function StoryStep({ c, d: { cls }, set }: StepProps) {
   const open = gaps(c)
   const phone = useMedia(NARROW)
   return (
-    <PageFrame
-      title="Story"
-      rule="Background questions and connections change no numbers. Answer them now, at the table, or not at all."
-    >
+    <PageFrame title="Story" rule="Optional. These don’t change any numbers.">
       {open.length === 0 ? (
         <Finished c={c} />
       ) : (

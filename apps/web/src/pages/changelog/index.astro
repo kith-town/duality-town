@@ -11,6 +11,7 @@ import { all, ref } from '../../lib/srd'
 const list = editions().slice().reverse()
 const pairs = new Map(editionPairs().map(p => [p.after.edition.version, p.before.edition.version]))
 const { sources, entries } = errata()
+const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 const nameOf = (c: CollectionName, slug: string) => all(c).find(e => e.slug === slug)?.name ?? slug
 
 const ledger = sources
@@ -25,7 +26,7 @@ const ledger = sources
     return {
       source,
       count: mine.length,
-      pending: mine.filter(e => e.status === 'not-in-srd').length,
+
       groups
     }
   })
@@ -43,16 +44,11 @@ const contents = [
   }))
 ]
 ---
-<Base title="Rules changes" description="Each SRD edition this site is built from, the official errata it folds in, and every entry the errata corrected.">
+<Base title="Rules changes" description="The SRD editions and official errata used on Duality.town.">
   <Fragment slot="side">
     <Side title="Rules changes">
       <p>
-        What changed in the rules this site is built from: each SRD edition, the official errata it folds in,
-        and every entry those errata touched. Errata pages carry a mark that links back here.
-      </p>
-      <p class="says">
-        Notes are ours: the errata documents correct the rulebooks and are not part of the SRD, so this site applies a
-        correction only once the SRD carries it, and says so where it does not.
+        The SRD editions and official errata used on this site.
       </p>
     </Side>
     <Contents entries={contents} />
@@ -69,13 +65,14 @@ const contents = [
               <h3>{edition.book}</h3>
               <span class="from">{longDay(edition.date)}</span>
             </div>
-            <p>
-              {from
-                ? <>{current && 'The current edition. '}<a href={diffUrl(from, edition.version)}>What changed from SRD {from}</a></>
-                : current ? 'The current edition, and the first this site serves.' : 'The first edition this site serves.'}
-            </p>
+            {(current || from) && (
+              <p>
+                {current && 'Current edition. '}
+                {from && <a href={diffUrl(from, edition.version)}>Changes from SRD {from}</a>}
+              </p>
+            )}
             {edition.errata.length > 0 && (
-              <p>Folds in: {edition.errata.map((e, i) => <>{i > 0 && '; '}{e.title}</>)}.</p>
+              <p>Includes {edition.errata.map((e, i) => <>{i > 0 && '; '}{e.title}</>)}.</p>
             )}
             <p class="says">
               <a href={edition.pdf.url} target="_blank" rel="noopener">Official PDF<span aria-hidden="true"> ↗</span></a>
@@ -87,12 +84,11 @@ const contents = [
     </ul>
   </section>
 
-  {ledger.map(({ source, count, pending, groups }) => (
+  {ledger.map(({ source, count, groups }) => (
     <section class="wide" id={source.id}>
       <h2>{source.title}</h2>
       <p class="says">
-        Corrects the {source.corrects}, {longDay(source.date)}.{' '}
-        {count} {count === 1 ? 'entry' : 'entries'} on this site{pending > 0 && <>, {pending} not yet in the SRD</>}.{' '}
+        {upperFirst(source.corrects)}, {longDay(source.date)}. {count} {count === 1 ? 'entry' : 'entries'}.{' '}
         <a href={source.url} target="_blank" rel="noopener">Official errata<span aria-hidden="true"> ↗</span></a>
       </p>
       {groups.map(({ collection, rows }) => (
@@ -102,7 +98,7 @@ const contents = [
             {rows.map((e) => (
               <li>
                 <a href={ref(collection, e.slug)}>{nameOf(collection, e.slug)}</a>
-                <span>{e.note}{e.status === 'not-in-srd' && <strong> Not in the SRD.</strong>}</span>
+                {e.status === 'not-in-srd' && <strong>Not in the SRD</strong>}
               </li>
             ))}
           </ul>
@@ -139,18 +135,17 @@ const contents = [
     gap: 0.75rem;
   }
   .ledger {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
+    column-gap: 1rem;
     font-size: var(--fs-small);
     line-height: 1.45;
   }
   .ledger li {
-    display: grid;
-    grid-template-columns: 12rem minmax(0, 1fr);
-    gap: 0.1rem 1rem;
-    padding: 0.42rem 0.6rem;
-    border-radius: 8px;
-  }
-  .ledger li:nth-child(odd) {
-    background: var(--row);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.6rem;
+    padding: 0.3rem 0;
   }
   .ledger a {
     font-weight: 700;
@@ -159,9 +154,4 @@ const contents = [
   .ledger a:hover {
     text-decoration: underline;
   }
-  @media (max-width: 40rem) {
-    .ledger li {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-</style>
+  </style>

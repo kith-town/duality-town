@@ -20,12 +20,11 @@ const read = (types: ChangelogOptions['types']) =>
   })
 const days = newAndFixed(read(['feat']), read(['fix', 'perf'])).slice(0, 60)
 ---
-<Base title="What’s new" description="What changed on Duality.town, a day at a time: new features and fixes on the site and the Discord bot.">
+<Base title="What’s new" description="Changes to Duality.town and its Discord bot.">
   <Fragment slot="side">
     <Side title="What’s new">
       <p>
-        New features and fixes on the site and the Discord bot, newest first. For changes to the rules
-        themselves, see <a href="/changelog/">Rules changes</a>.
+        Changes to the site and the Discord bot. For the rules, see <a href="/changelog/">Rules changes</a>.
       </p>
     </Side>
     {days.length > 1 && (

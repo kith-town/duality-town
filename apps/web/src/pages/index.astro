@@ -41,17 +41,16 @@ const columns = [
   <Fragment slot="side">
     <h1>Rules reference and character builder</h1>
     <p>
-      A searchable, linkable reference for the Daggerheart™ Compatible System Reference Document 2.0:
-      every rule, card and stat block, with a character <a href="/build/">Builder</a>{' and '}
-      <a href="/campaigns/">Campaigns</a> built on it.
+      Search the Daggerheart™ Compatible System Reference Document 2.0, make characters in the{' '}
+      <a href="/build/">Builder</a>, and run <a href="/campaigns/">Campaigns</a>.
     </p>
     <p class="newcomer">
-      New to Daggerheart? It’s a fantasy tabletop roleplaying game.{' '}
+      Daggerheart is a fantasy tabletop RPG.{' '}
       <a href={ref('rules', 'the-basics')}>Read the basics</a>, then make a character.
     </p>
     <a class="btn newcomer" href="/build/">New character</a>
     <section class="back-to" data-back-to>
-      <h2>Pick up where you left off</h2>
+      <h2>Your last character and campaign</h2>
       {Object.values(LAST).map((key) => (
         <a class="last" data-last={key} hidden>
           <span class="last-who"><strong></strong> <small></small></span>

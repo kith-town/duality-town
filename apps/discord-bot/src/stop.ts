@@ -109,7 +109,7 @@ function reached({ at, posted, unconfirmed, trying, sending }: StopUp): string {
 function upCard(up: StopUp): Card {
   const who = up.runs
     ? 'It doesn’t say who pressed it. If your campaign has another GM on Kith.town, only they are told.'
-    : 'Only your GM is told it was you, and nobody will ask you why.'
+    : 'Only your GM is told it was you.'
   // On no screen and not known to be in Discord, nobody may have seen it.
   const heading =
     up.at === null && !up.posted

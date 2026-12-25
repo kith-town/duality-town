@@ -232,10 +232,7 @@ function InThisFight({
         )}
       </div>
       {picks.length === 0 ? (
-        <p className="says">
-          Nobody yet. A Solo or Leader anchors a fight; Minions come in groups the size of the
-          party.
-        </p>
+        <p className="says">No adversaries yet.</p>
       ) : (
         <ul>
           {picks.map(p => {
@@ -323,9 +320,7 @@ function Fight({ c, e, patch }: { c: Campaign; e: Encounter; patch: Patch }) {
       <section className="foes" aria-label="Stat blocks">
         {picks.length === 0 ? (
           <>
-            <p className="says">
-              Nobody is in this fight yet. The stat block of everyone you add is here.
-            </p>
+            <p className="says">No adversaries yet.</p>
             <a className="btn" href={`${href.encounter(c.id, e.id, 'add')}${findOf(e.id)}`}>
               Add adversaries
             </a>
@@ -348,7 +343,7 @@ function Fight({ c, e, patch }: { c: Campaign; e: Encounter; patch: Patch }) {
             <Note
               as="h2"
               title="Fear to spend"
-              text="How much of your Fear a scene is worth, by how much it matters to the story."
+              text="How much Fear to spend, by how important the scene is."
               page={88}
               href="/rules/core-gm-mechanics/#using-fear"
             >
@@ -388,7 +383,6 @@ function Fight({ c, e, patch }: { c: Campaign; e: Encounter; patch: Patch }) {
           <textarea
             className="notes"
             value={e.notes}
-            placeholder="Objective, terrain, what the adversaries want"
             aria-label="Encounter notes"
             onChange={ev => patch({ notes: ev.target.value })}
           />

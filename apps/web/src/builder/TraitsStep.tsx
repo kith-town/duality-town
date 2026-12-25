@@ -85,17 +85,14 @@ export function TraitsStep({
       tools={<Density />}
       aside={
         <p className="says">
-          The suggested spread is Duality.town’s own, not an official one:{' '}
+          Suggested spread:{' '}
           {[...TRAITS]
             .sort((a, b) => sug.traits[b] - sug.traits[a])
             .map(t => `${signed(sug.traits[t])} ${cap(t)}`)
             .join(', ')}
-          .{' '}
-          {sug.fromBuild
-            ? 'The highest values go to the trait your primary weapon attacks with and to your Spellcast trait, then to traits your features name.'
-            : 'Nothing chosen yet points at a trait, so it is a general one.'}
-          {!d.primary &&
-            ' You have no primary weapon yet: it will follow the one you choose, and the Primary page offers it again.'}
+          . It is not official.
+          {sug.fromBuild && ' It puts the highest values in your weapon and Spellcast traits.'}
+          {!d.primary && ' It changes when you choose a primary weapon.'}
         </p>
       }
     >

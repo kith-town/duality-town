@@ -113,8 +113,8 @@ export default function Shared(
       <Halves
         side={
           <>
-            <PageName title="This sheet is not here">
-              <p>Its player keeps it private, keeps it only in their own browser, or deleted it.</p>
+            <PageName title="You can’t open this sheet">
+              <p>It is private, not saved to an account, or deleted.</p>
             </PageName>
             <a className="btn" href={href.roster}>
               Build a character of your own
@@ -151,10 +151,7 @@ export default function Shared(
       page={page}
       lead={
         <div className="lead-row">
-          <p>
-            Someone’s sheet, read-only.
-            <span className="lead-more"> It follows their changes.</span>
-          </p>
+          <p>Read-only.</p>
           <a href={href.roster}>Build your own</a>
         </div>
       }

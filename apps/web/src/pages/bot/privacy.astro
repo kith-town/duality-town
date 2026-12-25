@@ -10,7 +10,7 @@ import LegalDoc from '../../components/LegalDoc.astro'
 import { CONTACT } from '../../lib/botLegal'
 
 const contents = [
-  { id: 'what-we-collect', heading: 'What we collect' },
+  { id: 'what-we-collect', heading: 'What I collect' },
   { id: 'error-diagnostics', heading: 'Error diagnostics' },
   { id: 'what-the-bot-does-not-do', heading: 'What the Bot does not do' },
   { id: 'third-parties', heading: 'Third parties' },
@@ -21,27 +21,27 @@ const contents = [
   <p>
     <strong>Short version:</strong> rolling dice and looking things up store nothing about you. If you
     sign in to Duality.town with Discord, the Bot can show and play your characters and campaigns, and
-    a GM can bind a channel to a campaign. We store only what those features need.
+    a GM can bind a channel to a campaign. I store only what those features need.
   </p>
 
-  <h2 id="what-we-collect">What we collect</h2>
+  <h2 id="what-we-collect">What I collect</h2>
   <ul>
     <li>
-      <strong>Rolls and lookups</strong> (<code>/duality roll</code>, <code>dice</code>, <code>loot</code>, <code>lookup</code> and “Look up in the SRD”): we keep no record; they answer
+      <strong>Rolls and lookups</strong> (<code>/duality roll</code>, <code>dice</code>, <code>loot</code>, <code>lookup</code> and “Look up in the SRD”): I keep no record; they answer
       in real time. A roll’s card names who rolled, and its “Roll again” button carries the roller’s
       Discord ID so only they can press it. The message you pick for “Look up in the SRD” is read to
       answer you and never stored.
     </li>
     <li>
       <strong>Usage counts:</strong> each interaction writes one log line with the command’s name and
-      kind, never who ran it or where. We use these to see which commands are used.
+      kind, never who ran it or where. I use these to see which commands are used.
     </li>
     <li>
       <strong>Your account:</strong> when you sign in to Duality.town with Discord, your account keeps
-      your Discord user ID, name, avatar and the email address Discord gives us, and a session for each
+      your Discord user ID, name, avatar and the email address Discord gives me, and a session for each
       browser you sign in on, plus what you save with it: characters, campaigns, the artwork you upload
       and any share links you make. The Bot uses that ID to recognise you in <code>me</code>, <code>sheet</code> and <code>campaign</code>, and shows only what your account holds.
-      Where no account here has that ID, using a command that needs one asks Kith.town, our own
+      Where no account here has that ID, using a command that needs one asks Kith.town, my own
       campaign site, whether the ID is attached to an account there. Nothing is stored by asking.
     </li>
     <li>
@@ -52,7 +52,7 @@ const contents = [
       <strong>Bound channels</strong> (<code>bind</code>, <code>unbind</code>): the channel’s ID, its
       server’s ID, the campaign it plays, who bound it and when. A roll with Fear or a rest there adds
       Fear to that campaign. <code>/duality unbind</code> deletes the binding; the campaign’s GM or
-      anyone who can manage the channel can run it. We then keep the channel’s ID and its campaign, so
+      anyone who can manage the channel can run it. I then keep the channel’s ID and its campaign, so
       Kith.town never binds them again, until you bind that campaign there yourself or delete your
       account.
     </li>
@@ -63,17 +63,17 @@ const contents = [
       records the press and tells the GM.
     </li>
     <li>
-      <strong>Feedback</strong> (<code>feedback</code>): your note waits in our database with your
+      <strong>Feedback</strong> (<code>feedback</code>): your note waits in my database with your
       Discord user ID (only to hold you to five notes a day), then is emailed to
       feedback@duality.town within the hour, with no name on it, and kept in that inbox. The note’s
-      text is deleted from our database once it is sent, and the rest a day later.
+      text is deleted from my database once it is sent, and the rest a day later.
     </li>
   </ul>
 
   <h2 id="error-diagnostics">Error diagnostics</h2>
   <p>
-    To keep the Bot and Duality.town working, unexpected errors are logged by our host, Cloudflare,
-    with the command that hit them. We use these logs only to find and fix bugs, and Cloudflare keeps
+    To keep the Bot and Duality.town working, unexpected errors are logged by my host, Cloudflare,
+    with the command that hit them. I use these logs only to find and fix bugs, and Cloudflare keeps
     them for its standard retention.
   </p>
 
@@ -99,14 +99,14 @@ const contents = [
     <li>
       <strong>Cloudflare</strong> hosts the Bot and Duality.town, logs their errors, and stores
       accounts, characters, campaigns and bound channels (in D1) and the artwork you upload (in R2). It
-      also sends us your feedback.
+      also sends me your feedback.
     </li>
     <li>
-      <strong>Kith.town</strong>, which we also run, is asked whose a Discord user ID is when no
-      account here has it, and is told of an X-Card pressed in a campaign it has.
+      <strong>Kith.town</strong>, which I also run, is asked about a Discord user ID when no
+      account here has it. It is also told when an X-Card is pressed in one of its campaigns.
     </li>
     <li>
-      <strong>Google</strong> (Gmail) holds our inbox, where your feedback and anything else you write to us is kept.
+      <strong>Google</strong> (Gmail) holds my inbox, where your feedback and anything else you write to me is kept.
     </li>
     <li>
       <strong>GitHub</strong> hosts the public issues that older feedback became. New notes are emailed instead.

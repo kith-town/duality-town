@@ -85,7 +85,7 @@ export function AncestryStep({ c, set }: StepProps) {
   return (
     <PageFrame
       title="Ancestry"
-      rule="What your character is born as. It gives two features. For a Mixed Ancestry, take one from each of two."
+      rule="Gives two features. For a Mixed Ancestry, take one from each of two."
       tools={<Density />}
       peek={pk}
       entry={entry}
@@ -141,12 +141,7 @@ export function CommunityStep({ c, set }: StepProps) {
     )
   }
   return (
-    <PageFrame
-      title="Community"
-      rule="The culture or place your character comes from. It gives one feature."
-      peek={pk}
-      entry={entry}
-    >
+    <PageFrame title="Community" rule="Gives one feature." peek={pk} entry={entry}>
       <Matrix
         label="Communities"
         name="Community"
@@ -228,7 +223,7 @@ export function TransformationStep({ c, set }: StepProps) {
   return (
     <PageFrame
       title="Transformation"
-      rule="Optional, and only with your GM: a benefit with a drawback, held beside your heritage and outside your loadout. A character can have one."
+      rule="Optional. Ask your GM. A character can have one."
       tools={<Density />}
       peek={pk}
       entry={entry}

@@ -21,7 +21,7 @@ const Figure = ({ value, children }: { value: number; children?: ReactNode }) =>
     className="num"
     label={`Fear ${value}/${MAX_FEAR}`}
     title="Fear"
-    text={`The GM gains one whenever a player rolls with Fear, and spends them on GM moves and Fear Features. They carry over between sessions, ${MAX_FEAR} at most.`}
+    text={`The GM gains 1 when a player rolls with Fear, and spends it on GM moves and Fear Features. Maximum ${MAX_FEAR}. Carries over between sessions.`}
     page={47}
     href="/rules/making-moves-taking-action/#fear"
   >

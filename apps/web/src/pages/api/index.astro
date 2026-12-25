@@ -10,8 +10,8 @@ const v = `/api/v1/${EDITION.version}`
 <Base title="API" description="Every collection of the Daggerheart™ Compatible System Reference Document 2.0 as static, versioned JSON, with a JSON Schema for each.">
   <Side slot="side" title="API">
     <p>
-      Every SRD collection as static JSON, the same data the site renders, with a JSON Schema for
-      each. CORS is open; files are cached for an hour.
+      The SRD as JSON, with a JSON Schema for each collection. CORS is open. Files are cached for
+      an hour.
     </p>
     <p>
       The path names the API version and then the SRD version the data comes from:{' '}
@@ -41,9 +41,8 @@ const v = `/api/v1/${EDITION.version}`
   </ul>
   <p>
     Text fields are Markdown. Every entity has a <code>slug</code> and a <code>source</code>{' '}
-    (<code>book</code>, <code>page</code>). Within v1 and one SRD version a change only adds:
-    fields are never removed, renamed or retyped, and published slugs stay. A new SRD version gets
-    its own path beside this one.
+    (<code>book</code>, <code>page</code>). Fields and slugs are not removed or renamed
+    within v1 of an SRD version. Each SRD version has its own path.
   </p>
   <h2>Collections</h2>
   <div class="table-wrap">
@@ -62,8 +61,7 @@ const v = `/api/v1/${EDITION.version}`
     </table>
   </div>
   <p>
-    The older unversioned files at <code>/api/&lt;collection&gt;.json</code> (a bare array) still
-    work but carry no version; use v1.
+    The old files at <code>/api/&lt;collection&gt;.json</code> still work. Use v1.
   </p>
 </Base>
 

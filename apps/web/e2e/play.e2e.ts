@@ -75,7 +75,7 @@ test('the last mark of a line says what happens next, and not before', async ({ 
   const says = [
     /Every Armor Slot is marked\. Armor can’t lower damage/,
     /Every Stress is marked, so you are Vulnerable until you clear one\. If you must mark another/,
-    /Last Hit Point marked\. Your death move decides/
+    /Last Hit Point marked/
   ]
   for (const line of says) await expect(side).not.toContainText(line)
   for (const [i, name] of ['Armor Slots', 'Stress', 'Hit Points'].entries()) {

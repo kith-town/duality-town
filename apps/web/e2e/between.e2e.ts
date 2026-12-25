@@ -47,8 +47,8 @@ test('the home page leads back to the character open last, until they are gone',
 }) => {
   await signedOut(page)
   await page.goto('/')
-  await expect(page.getByText('New to Daggerheart?')).toBeVisible()
-  await expect(page.getByText('Pick up where you left off')).toBeHidden()
+  await expect(page.getByText('Daggerheart is a fantasy tabletop RPG.')).toBeVisible()
+  await expect(page.getByText('Your last character and campaign')).toBeHidden()
   await page.goto('/build/quick/')
   await page
     .getByRole('button', { name: /^Play / })
@@ -56,7 +56,7 @@ test('the home page leads back to the character open last, until they are gone',
     .click()
   const name = await page.getByRole('heading', { level: 1 }).innerText()
   await page.goto('/')
-  await expect(page.getByText('New to Daggerheart?')).toBeHidden()
+  await expect(page.getByText('Daggerheart is a fantasy tabletop RPG.')).toBeHidden()
   await page.getByRole('link', { name: new RegExp(`^${name} Level 1 .*Open$`) }).click()
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible()
   await page.evaluate(() => localStorage.removeItem('duality.last.character'))
@@ -66,7 +66,7 @@ test('the home page leads back to the character open last, until they are gone',
   await page.getByRole('button', { name: 'Delete character' }).click()
   await expect(page.getByRole('button', { name: `Delete ${name}` })).toHaveCount(0)
   await page.goto('/')
-  await expect(page.getByText('New to Daggerheart?')).toBeVisible()
+  await expect(page.getByText('Daggerheart is a fantasy tabletop RPG.')).toBeVisible()
 })
 
 test('an account that does not answer is not told as an empty one', async ({ page }) => {
@@ -80,7 +80,7 @@ test('an account that does not answer is not told as an empty one', async ({ pag
   await expect(said).toBeVisible()
   await page.goto('/build/c/nobody12/')
   await expect(said).toBeVisible()
-  await expect(page.getByText('This sheet is not here')).toHaveCount(0)
+  await expect(page.getByText('You can’t open this sheet')).toHaveCount(0)
 })
 
 test('an invite that cannot be reached offers another try, not a new link', async ({ page }) => {
@@ -120,7 +120,7 @@ test('a sheet that cannot load says so, and tries again when asked', async ({ pa
   await expect(page.getByText('This sheet could not be loaded. Trying again…')).toBeVisible()
   up = true
   await page.getByRole('button', { name: 'Try now' }).click()
-  await expect(page.getByRole('heading', { name: 'This sheet is not here' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'You can’t open this sheet' })).toBeVisible()
 })
 
 test('the GM’s address for a campaign takes a player in it to their own page', async ({ page }) => {

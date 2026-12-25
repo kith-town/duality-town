@@ -22,7 +22,7 @@ const kith = kithAccountSettings('Duality.town')
 
   <section class="signed-out" data-signed-out hidden>
     <h2>Sign in to see your account</h2>
-    <p>Your characters and campaigns are kept in it, on every device.</p>
+    <p>Your characters and campaigns are saved to your account.</p>
     <p class="ways-in">
       <a class="btn" href={`${AUTH_PATHS.signIn}?to=${encodeURIComponent('/account/')}`} data-sign-in>Sign in</a>
       <a class="btn ghost" href={`${SIGN_IN_PAGES.signUp}?to=${encodeURIComponent('/account/')}`}>Create account</a>
@@ -40,8 +40,7 @@ const kith = kithAccountSettings('Duality.town')
       <p>{kith.body}</p>
       <p><st-button native><a class="btn ghost" href={kith.href}>{kith.label}</a></st-button></p>
       <p class="says">
-        On this site: light or dark and Table or Cards are kept in this browser, and each character
-        is shared or made Private from its own sheet. <a href="/privacy/">Privacy Policy</a>
+         <a href="/privacy/">Privacy Policy</a>
       </p>
     </section>
 
@@ -49,7 +48,7 @@ const kith = kithAccountSettings('Duality.town')
       <h2>Download my data</h2>
       <p>
         One file with everything your account holds here: characters, the campaigns you run
-        and play in, bound Discord channels and feedback you sent that hasn’t been emailed to us yet.
+        and play in, bound Discord channels and feedback you sent that hasn’t been emailed to me yet.
       </p>
       <p><st-button native><a class="btn ghost" href={AUTH_PATHS.exportAccount} download>Download my data</a></st-button></p>
     </section>
@@ -59,7 +58,8 @@ const kith = kithAccountSettings('Duality.town')
       <p>
         Deletes your Duality.town account and every character and campaign in it, uploaded artwork
         included. They go from this browser too, and your Duality.town characters come off your seats
-        on Kith.town. Campaigns you run end for their players too; your seats in others’ campaigns go. It cannot be undone.
+        on Kith.town. Campaigns you run are deleted for your players. You leave the
+        campaigns you play in. This cannot be undone.
       </p>
       <p>
         Your Kith.town and SalvageUnion.io accounts are separate and stay, with everything in them.

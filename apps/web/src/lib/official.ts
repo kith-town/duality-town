@@ -99,7 +99,7 @@ export const OFFICIAL_GROUPS: OfficialGroup[] = [
       {
         title: 'Hope & Fear print-and-play cards',
         url: `${WP}/2026/08/Daggerheart-HF-Print-and-Play-Cards-08-14-2026.pdf`,
-        note: 'Its cards to cut out, 14 August 2026.'
+        note: 'Cards to cut out, 14 August 2026.'
       }
     ]
   },
@@ -110,12 +110,12 @@ export const OFFICIAL_GROUPS: OfficialGroup[] = [
       {
         title: 'Quickstart adventure',
         url: `${WP}/2025/05/Quickstart-Adventure-5-20-2025.pdf`,
-        note: 'A ready-to-run first session, 20 May 2025.'
+        note: 'A starter adventure, 20 May 2025.'
       },
       {
         title: 'Homebrew kit',
         url: `${WP}/2025/07/Daggerheart-Homebrew-Kit-v1.0-July-31-2025.pdf`,
-        note: 'Guidance for your own content, 31 July 2025.'
+        note: 'How to make homebrew, 31 July 2025.'
       }
     ]
   }

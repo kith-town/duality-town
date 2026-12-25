@@ -250,7 +250,7 @@ function CampaignName({
             <textarea
               rows={2}
               value={c.pitch}
-              placeholder="The campaign in a line"
+              placeholder="Description"
               onChange={e => updateCampaign(c.id, x => ({ ...x, pitch: e.target.value }))}
             />
           </label>
@@ -336,8 +336,7 @@ function Rests({ c, pcs }: { c: Campaign; pcs: number }) {
     updateCampaign(c.id, x => ({ ...x, fear: clampFear(x.fear + r.total) }))
     const label = DOWNTIME.find(d => d.key === kind)?.label ?? ''
     const capped = c.fear + r.total > MAX_FEAR ? ` (capped at ${MAX_FEAR})` : ''
-    const later =
-      kind === 'short' ? '' : ' Advance any long-term countdowns as the story calls for.'
+    const later = kind === 'short' ? '' : ' You can advance a long-term countdown.'
     const said = `${label}: ${notation} rolled ${r.total}. Fear is ${fear}${capped}.${later}`
     setLast({ said, fear })
   })
@@ -348,7 +347,7 @@ function Rests({ c, pcs }: { c: Campaign; pcs: number }) {
         <Note
           as="h2"
           title="Rests"
-          text="On a short or long rest, or across extended downtime, you gain Fear. Each button rolls it and adds it."
+          text="Rolls the Fear you gain from a rest or downtime, and adds it."
           page={52}
           href="/rules/downtime/"
         >

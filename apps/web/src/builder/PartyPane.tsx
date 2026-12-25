@@ -79,9 +79,7 @@ export function PartyPane({ party }: { party: Party | null }) {
 export function AllyExperiences({ party, readOnly }: { party: Party | null; readOnly: boolean }) {
   if (!party)
     return readOnly ? null : (
-      <p className="says">
-        Assign this character to a campaign and the party’s Experiences are listed here.
-      </p>
+      <p className="says">Add this character to a campaign to see the party’s Experiences.</p>
     )
   const withExps = party.allies
     .map(a => ({ a, exps: derive(a.c).experiences.filter(e => e.name) }))

@@ -81,8 +81,7 @@ export function Finished({ c }: { c: Character }) {
   return (
     <div className="wz-finished">
       <p>
-        <b>Everything the SRD asks for is chosen.</b> The sheet is ready to play from, and{' '}
-        {SAVED_WHERE[sync]}
+        <b>This character is finished</b>, and {SAVED_WHERE[sync]}
         {signedOut ? (
           <>
             .{' '}

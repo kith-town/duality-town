@@ -6,7 +6,7 @@
  * style, never the printed cards' (DPCGL §1.5), and carries the compatibility line.
  */
 import type { CollectionName, Entity } from 'daggerheart-reference'
-import { cap, SECTIONS, sectionOf, TIER_LEVELS } from '../lib/collections'
+import { an, cap, SECTIONS, sectionOf, TIER_LEVELS } from '../lib/collections'
 
 export type PreviewKind = CollectionName | 'rules'
 
@@ -38,7 +38,7 @@ export const SITE_PREVIEW: Preview = {
 export const INVITE_PREVIEW: Preview = {
   kicker: 'Campaign invite',
   title: 'Join the campaign',
-  body: 'Your GM invited you to play. Sign in, bring a character from the Builder, and follow the party, Fear and countdowns as they change.',
+  body: 'Your GM invited you to play. Sign in and bring a character.',
   stats: []
 }
 
@@ -48,13 +48,13 @@ export function characterPreview(cls?: Entity<'classes'>): Preview {
     return {
       kicker: 'Character sheet',
       title: 'A character',
-      body: 'A read-only Daggerheart™ Compatible character sheet: traits, cards, Hope, Hit Points and Stress as its player marks them.',
+      body: 'A Daggerheart™ Compatible character sheet. Read-only.',
       stats: []
     }
   return {
     kicker: `Character sheet · ${cls.domains.map(cap).join(' & ')}`,
-    title: `A ${cls.name}`,
-    body: `A read-only sheet for a ${cls.name}, as its player plays it: traits, ${cls.domains.map(cap).join(' and ')} cards, Hope, Hit Points and Stress.`,
+    title: cap(an(cls.name)),
+    body: `${cap(an(cls.name))}’s character sheet. Read-only.`,
     stats: [],
     domain: cls.domains[0]
   }
@@ -64,7 +64,7 @@ export function characterPreview(cls?: Entity<'classes'>): Preview {
 export const CAMPAIGN_PREVIEW: Preview = {
   kicker: 'Campaign',
   title: 'At the table',
-  body: 'A Daggerheart™ Compatible campaign on Duality.town: the party, Fear and countdowns, live as the GM changes them.',
+  body: 'A Daggerheart™ Compatible campaign on Duality.town.',
   stats: []
 }
 
@@ -77,7 +77,7 @@ export function listPreview(
   return {
     kicker: 'SRD 2.0 · Reference',
     title: section.title,
-    body: `${section.blurb}. Every entry in the Daggerheart System Reference Document 2.0, searchable and linkable.`,
+    body: `${section.blurb}. From the Daggerheart System Reference Document 2.0.`,
     stats: [{ label: 'Entries', value: String(count) }],
     ...(domain ? { domain } : {})
   }
@@ -88,7 +88,7 @@ export function changelogPreview(from: string, to: string, changed: number): Pre
   return {
     kicker: 'Rules changes',
     title: `SRD ${from} to ${to}`,
-    body: `Every entry that changed between SRD ${from} and SRD ${to}, field by field.`,
+    body: `Changes from SRD ${from} to SRD ${to}.`,
     stats: [{ label: 'Entries changed', value: String(changed) }]
   }
 }
@@ -98,37 +98,37 @@ export const PAGE_PREVIEWS = {
   home: {
     kicker: 'Daggerheart™ Compatible',
     title: 'Rules reference and character builder',
-    body: 'The whole Daggerheart System Reference Document 2.0, searchable, with a character builder, live campaigns and a Discord bot.',
+    body: 'Daggerheart System Reference Document 2.0 search, character builder, campaigns and Discord bot.',
     stats: []
   },
   rules: {
     kicker: 'SRD 2.0 · Rules',
     title: 'The rules',
-    body: 'Every chapter of the System Reference Document 2.0, from making a character to running the game, with section links.',
+    body: 'The rules chapters of the System Reference Document 2.0.',
     stats: []
   },
   build: {
     kicker: 'Character builder',
     title: 'Build and play a character',
-    body: 'Make a Daggerheart™ Compatible character step by step, then play from its sheet: roll the Duality Dice, mark Hope, Stress and Hit Points, rest and level up.',
+    body: 'Make a Daggerheart™ Compatible character and play from its sheet.',
     stats: []
   },
   campaigns: {
     kicker: 'Campaigns',
     title: 'Run a campaign',
-    body: 'Party, Fear, countdowns, NPCs, sessions and an encounter builder on the SRD’s Battle Points. Your players join with a link and bring their characters.',
+    body: 'Party, Fear, countdowns, NPCs, session notes and encounters. Players join with a link.',
     stats: []
   },
   changelog: {
     kicker: 'Rules changes',
     title: 'SRD editions and errata',
-    body: 'Each SRD edition this site is built from, the official errata it folds in, and every entry the errata corrected.',
+    body: 'The SRD editions and official errata used on Duality.town.',
     stats: []
   },
   bot: {
     kicker: 'Discord bot',
     title: '/duality on Discord',
-    body: 'Roll the Duality Dice, roll loot, look up anything in the SRD and play from your sheet, without leaving Discord.',
+    body: 'Roll the Duality Dice, roll loot, look up anything in the SRD and play from your sheet.',
     stats: []
   },
   'bot-privacy': {
@@ -146,7 +146,7 @@ export const PAGE_PREVIEWS = {
   api: {
     kicker: 'Dataset API',
     title: 'The SRD as JSON',
-    body: 'Every SRD collection as static, versioned JSON with a JSON Schema for each: the same data the site renders.',
+    body: 'The SRD as JSON, with a JSON Schema for each collection.',
     stats: []
   },
   downloads: {

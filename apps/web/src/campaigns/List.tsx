@@ -122,9 +122,9 @@ export function List({
           )}
           {hidden > 0 && (
             <p className="says" role="status">
-              {hidden === 1 ? '1 campaign is' : `${hidden} campaigns are`} hidden because the
-              Kith.town account that runs {hidden === 1 ? 'it' : 'them'} is deleted. Nothing is
-              lost: sign in to <a href={`${KITH_SITE}/sign-in/`}>Kith.town</a> with it to bring{' '}
+              {hidden === 1 ? '1 campaign is' : `${hidden} campaigns are`} hidden because{' '}
+              {hidden === 1 ? 'its' : 'their'} Kith.town account is deleted. Sign in to{' '}
+              <a href={`${KITH_SITE}/sign-in/`}>Kith.town</a> with that account to bring{' '}
               {hidden === 1 ? 'it' : 'them'} back.
             </p>
           )}
@@ -142,12 +142,7 @@ export function List({
               ))}
             </div>
           ) : (
-            <Start
-              short={playsOnly}
-              signedOut={offerSignIn}
-              starting={starting}
-              onImport={importFile}
-            />
+            <Start signedOut={offerSignIn} starting={starting} onImport={importFile} />
           )}
         </Part>
         {!playsOnly && playing}
@@ -164,36 +159,19 @@ const NewCampaign = ({ starting, signedOut }: { starting: Starting; signedOut?: 
   </Button>
 )
 
-/** None yet: what running one here is like, and the ways to begin. */
+/** None yet: what is kept here, and the ways to begin. */
 function Start({
-  short,
   signedOut,
   starting,
   onImport
 }: {
-  /** For somebody who plays here already: without the steps. */
-  short: boolean
   signedOut: boolean
   starting: Starting
   onImport: (text: string) => Promise<string>
 }) {
   return (
     <article className="blk camp-start">
-      <p>Keep the party, Fear, countdowns, encounters and notes of your game together.</p>
-      {!short && (
-        <ol className="camp-steps">
-          <li>
-            <b>New campaign.</b> Give it a name.
-          </li>
-          <li>
-            <b>Add the party.</b> Add characters you made in the Builder, or add them by name and
-            level.
-          </li>
-          <li>
-            <b>Build an encounter.</b> Spend Battle Points on adversaries, and set the scene.
-          </li>
-        </ol>
-      )}
+      <p>Track your party, Fear, countdowns, encounters and notes.</p>
       <div className="roster-new">
         <NewCampaign starting={starting} signedOut={signedOut} />
         <BackupTools noun="campaigns" count={0} onExport={() => {}} onImport={onImport} button />

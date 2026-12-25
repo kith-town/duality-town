@@ -227,8 +227,7 @@ function Head({
     achievement: `At level ${next} you gain a new Experience at +2 and +1 Proficiency: your weapon rolls one more damage die.${
       next > 2 ? ' The marks on your traits clear, so you can raise them again.' : ''
     }`,
-    advancements:
-      'Choose two, from your tier or a lower one. Each dot is a time you can take it, and a filled one is spent.',
+    advancements: 'Choose two, from your tier or a lower one.',
     card: `Choose one of level ${next} or lower, from your class’s domains.`,
     review: 'Nothing changes on the sheet until you confirm.'
   }

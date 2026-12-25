@@ -32,7 +32,7 @@ const v = { from: before.edition.version, to: after.edition.version }
 /** How many entries of a collection differ. */
 const size = (d: (typeof diff)[number]) => d.changed.length + d.added.length + d.removed.length
 ---
-<Base title={`SRD ${v.from} to ${v.to}`} description={`Every entry that changed between SRD ${v.from} and SRD ${v.to}, field by field.`}>
+<Base title={`SRD ${v.from} to ${v.to}`} description={`Changes from SRD ${v.from} to SRD ${v.to}.`}>
   <Side
     slot="side"
     back={{ href: CHANGELOG, label: 'Rules changes' }}
@@ -40,8 +40,7 @@ const size = (d: (typeof diff)[number]) => d.changed.length + d.added.length + d
     kind={`${longDay(before.edition.date)} to ${longDay(after.edition.date)}`}
   >
     <p>
-      {total('changed')} changed, {total('added')} new and {total('removed')} removed, compared entry by entry. Page
-      numbers are left out: they move whenever anything before them does.
+      {total('changed')} changed, {total('added')} new, {total('removed')} removed.
     </p>
     {diff.length > 1 && (
       <ul class="jump">
@@ -52,7 +51,7 @@ const size = (d: (typeof diff)[number]) => d.changed.length + d.added.length + d
     )}
   </Side>
 
-  {diff.length === 0 && <p>No entry differs between these editions.</p>}
+  {diff.length === 0 && <p>No changes.</p>}
 
   {diff.map((d) => (
     <section class="wide" id={d.collection}>

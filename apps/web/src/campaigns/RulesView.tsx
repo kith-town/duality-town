@@ -71,10 +71,7 @@ export function RulesList({ c }: { c: Campaign }) {
     >
       {sets.length + own.length === 0 ? (
         <>
-          <p className="says">
-            The SRD’s optional rules, or some of your own. Rules for characters show on your
-            players’ sheets.
-          </p>
+          <p className="says">The SRD’s optional rules, or some of your own.</p>
           <a className="mini" href={page}>
             Choose optional rules
           </a>
@@ -126,7 +123,7 @@ export function PlayerRules({ rules }: { rules: Rules }) {
       ) : (
         <div className="blocks">
           {sets.map(s => (
-            <Block key={s.id} name={s.name} note={s.pitch} {...source(s)}>
+            <Block key={s.id} name={s.name} {...source(s)}>
               <Said rules={on(rules, s)} />
             </Block>
           ))}
@@ -156,8 +153,8 @@ export default function RulesView({ c }: { c: Campaign }) {
             title="Rules"
           >
             <p>
-              What the campaign plays by, over the core rules. A rule that says “On sheets” adds to
-              the sheet of every character in the campaign.
+              Optional rules for this campaign. “On sheets” means it adds to every character’s
+              sheet.
             </p>
           </PageName>
           <section className="side-part" aria-label="On now">
@@ -206,7 +203,7 @@ function RulesetBlock({ c, s }: { c: Campaign; s: Ruleset }) {
   return (
     <article className="blk" id={s.id}>
       <header className="blk-head">
-        <Note as="h3" title={s.name} text={s.pitch} {...source(s)}>
+        <Note as="h3" title={s.name} {...source(s)}>
           {s.name}
         </Note>
         {ids.length > 1 && (
@@ -220,7 +217,6 @@ function RulesetBlock({ c, s }: { c: Campaign; s: Ruleset }) {
           </button>
         )}
       </header>
-      {ids.length > 1 && <p className="says">{s.pitch}</p>}
       {s.rules.map(r => (
         <Check
           key={r.id}

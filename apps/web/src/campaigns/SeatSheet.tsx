@@ -205,14 +205,11 @@ function SeatSheet({
               <div className="lead-row">
                 {own ? (
                   <p>
-                    Your character as the party sees it.
-                    <span className="lead-more"> Your notes stay private.</span>
+                    This is what the party sees.
+                    <span className="lead-more"> Your notes are private.</span>
                   </p>
                 ) : (
-                  <p>
-                    Only {seat.name} can change this sheet.
-                    <span className="lead-more"> It follows their changes.</span>
-                  </p>
+                  <p>Only {seat.name} can change this sheet.</p>
                 )}
               </div>
               {own && <Suggestions tableId={tableId} waiting={waiting} assigned={c} />}
@@ -317,10 +314,7 @@ function Suggest({
       )}
       {draft ? (
         <div className="suggest-form">
-          <p className="says">
-            Set the marks and project countdowns as they should be after the change, or write what
-            you suggest.
-          </p>
+          <p className="says">Set the marks and countdowns you suggest, or write a note.</p>
           <div>
             <dl className="mark-rows">
               {SUGGESTED_MARKS.filter(k => max[k] > 0).map(k => (
@@ -405,7 +399,7 @@ function Suggest({
       ) : (
         <p className="says" role="status">
           {waiting.length > 0
-            ? 'It waits on their sheet until they apply it or turn it down.'
+            ? 'Sent. They can apply it or turn it down.'
             : last &&
               `They ${last.applied ? 'took' : 'turned down'} your suggestion at ${new Date(last.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}.`}
         </p>

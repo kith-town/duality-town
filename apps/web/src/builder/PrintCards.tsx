@@ -44,7 +44,7 @@ export default function PrintCards({ c }: { c: Character }) {
             back={{ href: href.sheet(c.id), label: 'Back to the sheet' }}
             title="Print-and-play cards"
           >
-            <p>What {c.name || 'your character'} holds, to cut out and keep at the table.</p>
+            <p>{c.name || 'Your character'}’s cards, to cut out.</p>
           </PageName>
           <section className="pp-groups" aria-label="Cards to print">
             <h2>Cards to print</h2>

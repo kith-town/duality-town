@@ -14,7 +14,7 @@ test('a new character goes from the roster to a sheet ready to play', async ({ p
 
   // Story is optional: the last page says nothing is left to choose.
   await next(page, 'Story')
-  await expect(wizard(page)).toContainText('Everything the SRD asks for is chosen')
+  await expect(wizard(page)).toContainText('This character is finished')
 
   await page.locator('.half-dark').getByRole('link', { name: 'Done' }).click()
   await expect(page.getByRole('heading', { name: /Wren/i })).toBeVisible()

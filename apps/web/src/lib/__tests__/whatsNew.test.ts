@@ -19,7 +19,7 @@ test('titles read as sentences to a player, and what no player can notice is lef
     {
       date: '2026-12-22',
       added: ['A new thing'],
-      fixed: ['The site tells you when a sign-in did not finish']
+      fixed: ['The site shows a message when a sign-in does not finish']
     }
   ])
 })

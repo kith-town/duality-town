@@ -65,7 +65,7 @@ test('the home page stops leading back to a character once they are signed out',
   await expect(page.getByRole('link', { name: 'Mira Level 1 Open' })).toBeVisible()
   await pressSignOut(page)
   await expect(page.getByRole('link', { name: 'Mira Level 1 Open' })).toBeHidden()
-  await expect(page.getByText('New to Daggerheart?')).toBeVisible()
+  await expect(page.getByText('Daggerheart is a fantasy tabletop RPG.')).toBeVisible()
 })
 
 test('work that cannot be sent is named, and staying keeps it', async ({ page }) => {
