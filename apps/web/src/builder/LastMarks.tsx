@@ -40,7 +40,6 @@ export function LastMarks({
         <span>
           Last Hit Point marked.{' '}
           {d.hopeMax <= 0 && 'Every Hope slot is scarred. This character’s journey ends. '}
-          {d.hopeMax > 0 && !death && !dying && 'Make a death move. '}
           {!dying && death?.line && <span className="death-came">{death.line}</span>}
         </span>
         {!readOnly &&

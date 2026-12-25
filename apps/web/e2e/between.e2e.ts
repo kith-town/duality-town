@@ -80,7 +80,7 @@ test('an account that does not answer is not told as an empty one', async ({ pag
   await expect(said).toBeVisible()
   await page.goto('/build/c/nobody12/')
   await expect(said).toBeVisible()
-  await expect(page.getByText('This sheet is not here')).toHaveCount(0)
+  await expect(page.getByText('You can’t open this sheet')).toHaveCount(0)
 })
 
 test('an invite that cannot be reached offers another try, not a new link', async ({ page }) => {
@@ -120,7 +120,7 @@ test('a sheet that cannot load says so, and tries again when asked', async ({ pa
   await expect(page.getByText('This sheet could not be loaded. Trying again…')).toBeVisible()
   up = true
   await page.getByRole('button', { name: 'Try now' }).click()
-  await expect(page.getByRole('heading', { name: 'This sheet is not here' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'You can’t open this sheet' })).toBeVisible()
 })
 
 test('the GM’s address for a campaign takes a player in it to their own page', async ({ page }) => {

@@ -64,7 +64,7 @@ export async function bind(
     blocks: [
       {
         kind: 'text',
-        content: `${title(`This channel plays ${asWritten(name)}`, ['Bound campaign'])}\nRolls with Fear and rests here add to your Fear. ${POSTING_SAID[posts]} Use \`/duality unbind\` to stop.`
+        content: `${title(`This channel plays ${asWritten(name)}`, ['Bound campaign'])}\nRolls with Fear from a character’s sheet, and rests, add to your Fear. ${POSTING_SAID[posts]} Use \`/duality unbind\` to stop.`
       }
     ]
   }

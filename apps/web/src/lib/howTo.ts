@@ -168,7 +168,7 @@ export const HOW_TO: HowTo = {
       title: 'What your players see',
       summary: 'What players see, and what only you see.',
       group: 'running',
-      lede: 'Players in the campaign see your changes as you make them.',
+      lede: 'Players in the campaign see some of your changes as you make them.',
       lists: [
         {
           heading: 'They see',

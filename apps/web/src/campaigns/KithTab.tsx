@@ -199,7 +199,7 @@ const Asking = () => (
  * its GM has signed in there: often a minute, but nobody can promise when.
  */
 const NOT_THERE_YET =
-  'This campaign isn’t on Kith.town yet. It needs a name, and its GM needs to sign in at kith.town.'
+  'This campaign isn’t on Kith.town yet. It is added once it has a name and its GM has signed in at kith.town.'
 
 /** Kith.town won't show it: usually no seat there, but it may be gone from there too. */
 const STILL_WORKS = 'The campaign here still works.'
