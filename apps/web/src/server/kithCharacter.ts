@@ -3,10 +3,10 @@
  * (docs/adr/006-kith-managed-tables.md): its name, and its sheet's address
  * unless they made it private. The table's room says it as it changes there
  * (`table/durable.ts`), one at a time per player; opening the campaign's page
- * and deleting the character ask the room to say it again. Best effort, with
- * nothing waiting to try again: the table plays on without Kith, and the next of
- * those puts right what Kith missed, or took late after its answer was given up
- * on. So `kith_characters` errs toward saying it once too often, never toward
+ * and deleting the character ask the room to say it again. Best effort: the table
+ * plays on without Kith, `table_seats.kith_told` keeps whether Kith took it, and
+ * the hourly run (`kithUntold.ts`) says again what it didn't. One Kith took late,
+ * after its answer was given up on, is put right by the next. So `kith_characters` errs toward saying it once too often, never toward
  * believing a character is off that isn't.
  */
 
@@ -55,6 +55,29 @@ export async function tellCharacter(
   )
   if (row === null || row.person === null) return false
   const { campaign, person } = row
+  // Untold until Kith answers, so one cut off part way is said again.
+  const told = (campaignTold: string | null) =>
+    sql.run(
+      'update table_seats set kith_told = ?, kith_tried_at = ? where table_id = ? and account_id = ?',
+      campaignTold,
+      Date.now(),
+      tableId,
+      accountId
+    )
+  await told(null)
+  const taken = await say(kith, sql, { tableId, accountId }, { campaign, person }, played)
+  if (taken) await told(campaign)
+  return taken
+}
+
+/** `tellCharacter`'s word to Kith.town itself; whether it took it. */
+async function say(
+  kith: KithBinding | undefined,
+  sql: Sql,
+  { tableId, accountId }: Seat,
+  { campaign, person }: { campaign: string; person: string },
+  played: Played | null
+): Promise<boolean> {
   const kept = (await tableFor(sql, campaign))?.id ?? tableId
   if (kept !== tableId) {
     const seat = await sql.first(

@@ -65,7 +65,9 @@ its own seats.
   the Kith roster: its name, and its sheet's address (`/build/c/<id>/`) unless they made the sheet
   private. The table's room says it as it changes there (`src/server/kithCharacter.ts`): brought,
   renamed, shared or not, and off again once they play none or delete it. Opening the campaign's
-  page has the room say it again (`PUT /api/tables/<id>/kith/character/`), for one that missed.
+  page has the room say it again (`PUT /api/tables/<id>/kith/character/`), for one that missed,
+  and so does an hourly run for every seat Kith hasn't taken it from (`table_seats.kith_told`,
+  `src/server/kithUntold.ts`), whoever opens what.
   Kith keeps it as the player's own character; Kith refusing or away changes nothing here.
 - **Made on Kith.** A GM who makes a table on Kith and picks Daggerheart may have it made here
   too: Kith calls the `KithSite` entrypoint (`src/worker.ts`, by a service binding, which only a

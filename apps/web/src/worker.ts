@@ -8,7 +8,8 @@
  * (`kithtown/worker/usage`: no cookie, no address, no account), and every address inside
  * the two apps gets its app's page with its own preview (`server/appPage.ts`). Its Cron
  * Trigger backs up every table's room to R2 each night (`server/table/backup.ts`)
- * and emails waiting feedback each hour (`server/feedback.ts`).
+ * and each hour emails waiting feedback (`server/feedback.ts`) and tells Kith.town of
+ * characters it missed (`server/kithUntold.ts`).
  * `KithSite` is Kith's door in: a table made on Kith, made here too (`server/kithSite.ts`).
  * `BotGateway` is the Discord bot's: its accounts, sheets and bindings (`server/botStore.ts`).
  */
@@ -67,6 +68,7 @@ import {
   siteAccount
 } from './server/kithSite'
 import { unseat } from './server/kithUnseat'
+import { tellUntold } from './server/kithUntold'
 import { linked, stopped } from './server/stop'
 import { backUpTables } from './server/table/backup'
 import { dumpTable, tableRooms } from './server/table/rooms'
@@ -276,16 +278,23 @@ export default {
 
   /**
    * The Cron Triggers (`cloudflare.config.ts`'s `triggers`): hourly, waiting feedback
-   * emailed (`server/feedback.ts`); nightly, every table's room into R2, and
+   * emailed (`server/feedback.ts`) and characters Kith.town hasn't heard of said
+   * (`server/kithUntold.ts`); nightly, every table's room into R2, and
    * the copies of Kith.town's campaigns checked (`server/kithNight.ts`).
    */
   async scheduled(controller: ScheduledController, env: Env): Promise<void> {
+    const sql = d1Sql(env.SHARED)
     if (controller.cron === FEEDBACK_CRON) {
-      const result = await sweepFeedback(env, controller.scheduledTime)
-      console.log(JSON.stringify({ evt: 'feedback-sweep', ...result }))
+      try {
+        const result = await sweepFeedback(env, controller.scheduledTime)
+        console.log(JSON.stringify({ evt: 'feedback-sweep', ...result }))
+      } finally {
+        const said = await tellUntold({ sql, rooms: tableRooms, kith: env.KITH })
+        if (said.told + said.left > 0)
+          console.log(JSON.stringify({ evt: 'kith-characters', ...said }))
+      }
       return
     }
-    const sql = d1Sql(env.SHARED)
     // The backup first: the two share what one run may ask of the database.
     try {
       if (env.ARCHIVE) await backUpTables(sql, env.ARCHIVE, dumpTable, controller.scheduledTime)
