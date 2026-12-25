@@ -752,6 +752,12 @@ button.th-band:hover:not(:disabled) {
 .exp:hover {
   background: color-mix(in srgb, var(--ink) 10%, transparent);
 }
+@media (pointer: coarse) {
+  .exp {
+    min-height: 40px;
+    padding-block: 0.45rem;
+  }
+}
 :root .exps li > .tell:has(.exp) {
   margin: 0;
   padding: 0;
