@@ -3,9 +3,11 @@ import type { Entity } from 'daggerheart-reference'
 import '../../../../styles/global.css'
 import '../../../../styles/halves.css'
 import '../../../../styles/reference.css'
+import { firstLoadHeadScript } from 'kithtown/worker/errors/browser'
 import SrdCard from '../../../../components/SrdCard.astro'
 import { all, ref } from '../../../../lib/srd'
 import { EMBEDDABLE, type Embeddable, oembedPath } from '../../../../og/embed'
+import firstPaint from './_firstPaint.js?raw'
 
 export function getStaticPaths() {
   return EMBEDDABLE.flatMap(collection =>
@@ -32,17 +34,8 @@ const card = collection === 'domain-cards'
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <meta name="color-scheme" content="light dark" />
-    <script is:inline>
-      // Light or dark as the reader's system is: the page around it can't say.
-      ;(() => {
-        const dark = matchMedia('(prefers-color-scheme: dark)')
-        const wear = () => {
-          document.documentElement.dataset.theme = dark.matches ? 'dark' : 'light'
-        }
-        wear()
-        dark.addEventListener('change', wear)
-      })()
-    </script>
+    {/* First, a reload if one of the page's own files fails (layouts/Base.astro). */}
+    <script is:inline set:html={`${firstLoadHeadScript()};\n${firstPaint}`}></script>
     <title>{entity.name} · Duality.town</title>
     <link rel="canonical" href={page} />
     <link rel="alternate" type="application/json+oembed" href={new URL(oembedPath(collection, entity.slug), Astro.site).href} title={entity.name} />

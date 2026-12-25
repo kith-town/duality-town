@@ -59,6 +59,7 @@ describe('workers-builds', () => {
     expect(cli(['deploy'], { WORKERS_CI_BRANCH: 'main' }, sh)).toBe(0)
     expect(ran).toEqual([
       'bunx cf d1 migrations apply b6bfe2cb-33d9-41d1-af14-d43c92292a4c --dir migrations',
+      'bunx kithtown gates carry-assets .cloudflare/output/v1/workers/default/assets --site=https://duality.town --prefix=/_astro/',
       'bunx cf deploy --prebuilt --force'
     ])
   })
@@ -121,6 +122,7 @@ describe('workers-builds', () => {
       `bunx cf d1 query ${DATABASE.staging} --sql=DROP TRIGGER IF EXISTS staging_table;`,
       `bunx cf d1 migrations apply ${DATABASE.staging} --dir migrations`,
       `bunx cf d1 query ${DATABASE.staging} --sql=${SQL}`,
+      'bunx kithtown gates carry-assets .cloudflare/output/v1/workers/default/assets --site=https://staging.duality.town --prefix=/_astro/',
       'bunx cf deploy --prebuilt --force'
     ])
     const wrong = fake()
