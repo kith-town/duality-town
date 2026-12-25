@@ -17,7 +17,7 @@
  * - `build`: the site's one build (`bun --filter web build`), with the commit
  *   as `PUBLIC_COMMIT_REF`, the release every browser error report carries.
  * - `deploy` (`main` only): the shared database's migrations first,
- *   so the Worker never runs ahead of its tables, then `cf deploy` of that build.
+ *   so the Worker never runs ahead of its tables, then the live site's hashed files, then `cf deploy` of that build.
  * - `deploy-bot` (`main` only): the Discord bot's Worker (apps/discord-bot)
  *   and, when the deploy holds the Discord client (`DISCORD_CLIENT_ID`,
  *   `DISCORD_CLIENT_SECRET`), its slash commands.
@@ -70,6 +70,8 @@ export const PRESET: DeployPresetOptions = {
     commitVar: 'PUBLIC_COMMIT_REF',
     commitLength: 12,
     database: DATABASE,
+    // The last release's styles and scripts stay a day, for a page from just before a deploy.
+    carry: { production: 'https://duality.town', staging: 'https://staging.duality.town' },
     // What a green main deploys: `--mode staging` of each cloudflare.config.ts. It talks to
     // staging.kith.town alone, and `staging.sql` gives every campaign a channel.
     staging: {
