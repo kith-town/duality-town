@@ -382,7 +382,8 @@ button.lnk.del {
   }
 }
 
-/* A level and a tier on the seam between the halves, each in the site's mark: half dark, half gold.
+/* A level and a tier on the seam between the halves: the level in the site's mark, half dark and half
+   gold, the tier with its word on the dark half and its number on the light one, and no frame.
    One over the other there, and side by side where the halves are stacked. */
 .half-light > .seal {
   position: absolute;
@@ -426,6 +427,9 @@ button.lnk.del {
 }
 .seal-n.long {
   font-size: 20px;
+}
+.seal-bare .seal-n {
+  fill: var(--ink);
 }
 
 /* ---- What you press ------------------------------------------------------------------------- */
@@ -821,6 +825,13 @@ button.lnk.del {
     right: var(--st-gutter);
     left: auto;
     translate: none;
+  }
+  /* The seam runs through the middle here: with no frame, the tier stands over it, on the dark. */
+  .half-light > .seal .seal-bare {
+    translate: 0 -14px;
+  }
+  .half-light > .seal .seal-bare .seal-n {
+    fill: var(--on-dark);
   }
   .half-light:has(> .seal) > .light-in {
     padding-top: 2.2rem;

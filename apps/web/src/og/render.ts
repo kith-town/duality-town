@@ -36,8 +36,7 @@ const C = {
   inkMuted: '#5e5470',
   /** `--block`: 5% of the ink on the light half. */
   block: '#f4f2ee',
-  gold: '#e8c36a',
-  onGold: '#241a33'
+  gold: '#e8c36a'
 }
 /** As `--domain-*` and `--tint-*` in global.css. */
 const DOMAIN: Record<string, { color: string; tint: string }> = {
@@ -118,7 +117,7 @@ function titleSize(title: string): number {
 /** The text's size: a short line fills the light half as a long one does. */
 const bodySize = (body: string) => (body.length > 200 ? 27 : body.length > 110 ? 32 : 38)
 
-/** The d12 on the seam: the mark, or an entry's tier. */
+/** On the seam: the mark, or an entry's tier, its word on the dark half and its number on the light. */
 function seal(tier?: number): PreviewNode {
   return h(
     'div',
@@ -130,7 +129,7 @@ function seal(tier?: number): PreviewNode {
       height: SEAL,
       display: 'flex'
     },
-    img(MARK, SEAL),
+    tier === undefined && img(MARK, SEAL),
     tier !== undefined &&
       h(
         'div',
@@ -162,7 +161,7 @@ function seal(tier?: number): PreviewNode {
             display: 'flex',
             justifyContent: 'center',
             paddingRight: 8,
-            color: C.onGold,
+            color: C.ink,
             ...heading(48)
           },
           String(tier)
