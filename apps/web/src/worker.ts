@@ -29,9 +29,11 @@ import type {
 import type { CampaignCopy, CopyAnswer, SiteLinkAnswer, SiteLinkAsk } from 'kithtown/client'
 import {
   type KithSiteAnswer as Answer,
+  type CharactersInput,
   type KithPersonInput,
   type KithSite as KithSiteContract,
   kithSiteAnswer,
+  type PlayedCharacter,
   type ProvisionCall,
   type RenamedInput,
   type Seated,
@@ -56,6 +58,7 @@ import { takeCopy } from './server/kithCopy'
 import { link } from './server/kithLink'
 import { renamed } from './server/kithName'
 import { checkCopies } from './server/kithNight'
+import { characters } from './server/kithPlayed'
 import {
   type AdoptInput,
   adopt,
@@ -166,6 +169,13 @@ export class KithSite
   link(ask: SiteLinkAsk): Promise<SiteLinkAnswer> {
     return kithSiteAnswer(this.ctx.props, 'link', () =>
       link(d1Sql(this.env.SHARED), tableRooms, ask)
+    )
+  }
+
+  /** Who plays which character on a linked campaign now, asked each time Kith.town shows it (`server/kithPlayed.ts`). */
+  characters(input: CharactersInput): Promise<Answer<{ characters: PlayedCharacter[] }>> {
+    return kithSiteAnswer(this.ctx.props, 'characters', () =>
+      characters(d1Sql(this.env.SHARED), tableRooms, input)
     )
   }
 

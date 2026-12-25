@@ -126,7 +126,7 @@ async function say(
  * table they haven't opened since doesn't know. One not saved to their account
  * has no page yet; one deleted, or with no name, isn't shown.
  */
-async function shownOf(
+export async function shownOf(
   sql: Sql,
   accountId: string,
   played: Played

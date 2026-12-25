@@ -63,7 +63,9 @@ its own seats.
   picks here for dice rolls is this site's own (Jrvs, Dec 24), and no copy sets or clears it.
 - **The character.** A seated player's character at a linked table goes on their own seat on
   the Kith roster: its name, and its sheet's address (`/build/c/<id>/`) unless they made the sheet
-  private. The table's room says it as it changes there (`src/server/kithCharacter.ts`): brought,
+  private. Kith asks for it each time it shows it (`KithSite.characters`, `src/server/kithPlayed.ts`), and is
+  never given an empty list for "can't say". Until that is live in production, the
+  table's room also says it as it changes there (`src/server/kithCharacter.ts`): brought,
   renamed, shared or not, and off again once they play none or delete it. Opening the campaign's
   page has the room say it again (`PUT /api/tables/<id>/kith/character/`), for one that missed,
   and so does an hourly run for every seat Kith hasn't taken it from (`table_seats.kith_told`,

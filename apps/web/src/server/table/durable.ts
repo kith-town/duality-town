@@ -136,6 +136,11 @@ export class TableRoom extends DurableObject implements TableRoomApi {
     return this.logic.characterOf(accountId)
   }
 
+  /** What each of these players plays, or null while the table isn't open (`../kithPlayed.ts`). */
+  played(accountIds: string[]): (Played | null)[] | null {
+    return this.logic.isOpen() ? accountIds.map(one => this.logic.playedBy(one)) : null
+  }
+
   unseat(accountId: string): void {
     this.logic.unseat(accountId)
     this.hub.close(CLOSED.removed, 'Removed', accountId)
