@@ -8,6 +8,7 @@ import { offerUndo, putBack } from '../lib/undo'
 import { type Campaign, type Npc, type Session, uid } from './campaign'
 import { updateCampaign } from './store'
 import { useEdit } from './useEdit'
+import { useNpcToWiki } from './Wiki'
 
 const PRIVATE = 'only you see these'
 
@@ -32,12 +33,14 @@ function Foot({
   name,
   edit,
   opener,
+  toWiki,
   onDelete
 }: {
   name: string
   /** Not while its fields are open. */
   edit?: (() => void) | false
   opener?: ReturnType<typeof useEdit>['opener']
+  toWiki?: (() => void) | false | undefined
   onDelete: () => void
 }) {
   return (
@@ -45,6 +48,11 @@ function Foot({
       {edit && (
         <button ref={opener} type="button" className="lnk whole" onClick={edit}>
           Edit<span className="sr-only"> {name}</span>
+        </button>
+      )}
+      {toWiki && (
+        <button type="button" className="lnk whole" onClick={toWiki}>
+          Add<span className="sr-only"> {name}</span> to wiki
         </button>
       )}
       <button
@@ -202,6 +210,7 @@ export function Notes({ c }: { c: Campaign }) {
 export function Npcs({ c }: { c: Campaign }) {
   /** The one just added, which opens to be written. */
   const [added, setAdded] = useState<string | null>(null)
+  const toWiki = useNpcToWiki(c)
   const set = (npcs: Npc[]) => updateCampaign(c.id, x => ({ ...x, npcs }))
   const edit = (id: string, p: Partial<Npc>) =>
     set(c.npcs.map(n => (n.id === id ? { ...n, ...p } : n)))
@@ -232,6 +241,7 @@ export function Npcs({ c }: { c: Campaign }) {
           n={n}
           start={n.id === added}
           edit={p => edit(n.id, p)}
+          toWiki={n.name.trim() && toWiki ? () => toWiki(n) : undefined}
           onDelete={() => takeOff(c, 'npcs', n.id, `Deleted ${n.name || 'the NPC'}`)}
         />
       ))}
@@ -244,11 +254,13 @@ function NpcEntry({
   n,
   start,
   edit,
+  toWiki,
   onDelete
 }: {
   n: Npc
   start: boolean
   edit: (p: Partial<Npc>) => void
+  toWiki: (() => void) | undefined
   onDelete: () => void
 }) {
   const { editing, open, box, opener } = useEdit<HTMLElement>({ start })
@@ -305,7 +317,13 @@ function NpcEntry({
           {n.motive.trim() && <p className="written says">Wants: {n.motive}</p>}
         </>
       )}
-      <Foot name={name} edit={!editing && open} opener={opener} onDelete={onDelete} />
+      <Foot
+        name={name}
+        edit={!editing && open}
+        opener={opener}
+        toWiki={!editing && toWiki}
+        onDelete={onDelete}
+      />
     </article>
   )
 }

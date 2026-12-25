@@ -127,13 +127,22 @@ const kith = kithAccountSettings('Duality.town')
     let sent = false
     try {
       // Loaded first, so nothing can fail between the deletion and what follows it.
-      const [{ characterSync }, { campaignSync }] = await Promise.all([
+      const [{ characterSync }, { campaignSync }, { signOutHere }] = await Promise.all([
         import('../builder/sync'),
-        import('../campaigns/sync')
+        import('../campaigns/sync'),
+        import('kithtown/ui/sign-out')
       ])
       clear = async () => {
         try {
-          await Promise.all([characterSync.kept.clear(), campaignSync.kept.clear()])
+          // An unsaved wiki page goes too, and nothing is asked: no account is left to save to.
+          await signOutHere({
+            kept: [characterSync.kept, campaignSync.kept].map((each) => ({
+              unsaved: () => [],
+              clear: () => each.clear()
+            })),
+            end: async () => {},
+            ask: async () => true
+          })
           return true
         } catch {
           return false

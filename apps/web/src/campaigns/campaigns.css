@@ -650,8 +650,9 @@
   font-size: var(--fs-section);
 }
 
-/* The safety tools (`<st-safety>`), as blocks. */
-.camp-safety {
+/* The safety tools (`<st-safety>`), as blocks, and the wiki (`<st-wiki>`). */
+.camp-safety,
+.camp-wiki {
   accent-color: var(--pick);
   --st-line: transparent;
   --st-raised: color-mix(in srgb, var(--ink) 9%, transparent);
@@ -669,6 +670,12 @@
 }
 .camp-safety st-safety::part(heading) {
   font: 800 var(--fs-block) / 1.2 var(--font-heading);
+}
+.camp-wiki {
+  /* Solid: its menu and its questions open over words. */
+  --st-raised: color-mix(in srgb, var(--ink) 9%, var(--light));
+  --st-line: var(--rule);
+  --st-field-ground: color-mix(in srgb, var(--ink) 6%, transparent);
 }
 .camp-safety st-safety::part(input) {
   background: color-mix(in srgb, var(--ink) 6%, transparent);
@@ -873,8 +880,19 @@
   .camp-tabs small {
     display: none;
   }
+  /* The GM has a seventh. */
+  :root .ph.camp-tabs:has(> :nth-child(7)) a {
+    min-width: 0;
+    font-size: var(--fs-note);
+  }
 }
 @media (max-width: 22rem) {
+  :root .ph.camp-tabs:has(> :nth-child(7)) {
+    padding-inline: 1rem;
+  }
+  :root .ph.camp-tabs:has(> :nth-child(7)) a {
+    letter-spacing: -0.03em;
+  }
   .camp .guard {
     grid-template-columns: minmax(0, 1fr);
     justify-items: start;

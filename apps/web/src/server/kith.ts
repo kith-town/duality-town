@@ -14,6 +14,8 @@
  *     conduct Kith.town keeps for it, or null while it isn't there. `POST` with a
  *     `SafetyChange` (a line or veil added or taken off, a suggestion) makes it first.
  *     Never logged: nobody is told who added a line.
+ *   - `POST /api/tables/<id>/kith/wiki/` → the wiki Kith.town keeps for it, read and written
+ *     as the kit's `<st-wiki>` asks (`answerKithWiki`). Kith.town says who may do what.
  *   - `PUT /api/tables/<id>/kith/answer/` `{ sessionId, intent }` → in, maybe or
  *     out for the Kith table's next session; answers the table again.
  *
@@ -27,6 +29,7 @@ import type { KithBinding, ManagedTable, ManagedTableMissing } from 'kithtown/cl
 import type { CampaignCardWaiting } from 'kithtown/kith/ui/campaign-card'
 import {
   answerKithSession,
+  answerKithWiki,
   KITH_INTENTS,
   type KithIntent,
   KithRefusal,
@@ -170,6 +173,13 @@ export async function handleKith(
       return refused(error)
     }
   }
+
+  if (sub === 'wiki' && method === 'POST')
+    return answerKithWiki(request, {
+      kith,
+      viewer: me.discordId,
+      campaignId: row.kith_campaign_id
+    })
 
   if (sub === 'answer' && method === 'PUT') {
     const b = await body(request)

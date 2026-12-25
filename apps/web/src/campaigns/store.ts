@@ -173,6 +173,7 @@ export function deleteHomebrew(id: string, slug: string) {
  * /campaigns/g/<id>/h/<slug>/[e/<eid>/] a homebrew entry (opened from an encounter),
  * /campaigns/g/<id>/pc/<account>/ a player's sheet as the GM sees it,
  * /campaigns/g/<id>/party/, …/prep/, …/kith/ its tabs (the campaign's own address is Overview),
+ * …/wiki/?page=<page> what is open in its wiki (`Wiki.tsx`),
  * /campaigns/g/<id>/rules/ the campaign's rules,
  * /campaigns/t/<table id>/ a live table as a player sees it, …/party/ and …/rules/ its tabs,
  * /campaigns/t/<table id>/pc/<account>/ a fellow player's sheet, /campaigns/join/<invite>/ ----
@@ -193,16 +194,24 @@ export const BASE = '/campaigns/'
 
 /**
  * A campaign page's tabs: the tab row every campaign page in the Kith.town
- * family shares (Overview, the party, the GM's Prep, Safety, Notes, and Kith.town last, with
+ * family shares (Overview, the party, the GM's Prep, Wiki, Safety, Notes, and Kith.town last, with
  * all that is done through it), in Duality Town's own look. Each is its own page address
  * (`/campaigns/g/<id>/party/`); the campaign's own address is Overview, so every old link lands
  * where it did.
  */
-export const CAMPAIGN_TABS = ['overview', 'party', 'prep', 'safety', 'notes', 'kith'] as const
+export const CAMPAIGN_TABS = [
+  'overview',
+  'party',
+  'prep',
+  'wiki',
+  'safety',
+  'notes',
+  'kith'
+] as const
 export type CampaignTab = (typeof CAMPAIGN_TABS)[number]
 
 /** The same tabs as a player has them. Prep and Notes are the GM's: of those, players see the rules. */
-export const PLAYER_TABS = ['overview', 'party', 'rules', 'safety', 'kith'] as const
+export const PLAYER_TABS = ['overview', 'party', 'rules', 'wiki', 'safety', 'kith'] as const
 export type PlayerTab = (typeof PLAYER_TABS)[number]
 
 /** An encounter's pages: all it takes to run it, and whom to put in it. */

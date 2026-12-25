@@ -54,6 +54,10 @@ its own seats.
   player, a suggestion box. Kith keeps all of it and this site keeps nothing
   (`/api/tables/<id>/kith/safety/`). Never log a change: nobody, the GM included, is told who
   added a line. Codes of conduct are written on Kith.
+- **The Wiki tab.** The kit's `<st-wiki>` (`campaigns/Wiki.tsx`), for the GM and every player.
+  Kith keeps the pages and says who may write, hide and delete; this site only finds who asks
+  and that they are at the table (`/api/tables/<id>/kith/wiki/`). "Add to wiki" on one of the
+  GM's NPCs begins a hidden page from it; the NPC itself stays this site's.
 - **The channel.** The Discord channel a copy names is bound to the campaign for Kith.town's news
   (`bindKithChannel`, `src/server/kithChannel.ts`; `discord_channels.kith_table`). The channel its GM
   picks here for dice rolls is this site's own (Jrvs, Dec 24), and no copy sets or clears it.

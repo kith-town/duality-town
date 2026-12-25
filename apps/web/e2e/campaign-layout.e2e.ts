@@ -52,7 +52,7 @@ test('Fear, the countdowns and the tabs hold still on every tab', async ({ page,
   const tabs = page.getByRole('navigation', { name: 'Campaign' })
   const place = () => tabs.evaluate(el => el.getBoundingClientRect().top + window.scrollY)
   const before = await place()
-  for (const name of ['Party', 'Prep', 'Safety', 'Notes', 'Kith.town']) {
+  for (const name of ['Party', 'Prep', 'Wiki', 'Safety', 'Notes', 'Kith.town']) {
     await tabs.getByRole('link', { name }).click()
     await expect(tabs.getByRole('link', { name })).toHaveAttribute('aria-current', 'page')
     await fearIs(page, 1)
