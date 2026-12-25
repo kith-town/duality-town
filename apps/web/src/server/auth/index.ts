@@ -146,7 +146,7 @@ function authOf(deps: AuthDeps): Auth {
         who.accountId,
         bodies.flatMap(row => portraitKeys(row.body))
       )
-      // Asked again: a sheet still open may have put its character back before the rows went.
+      // Asked again: a campaign that ended on Kith.town meanwhile has kept who played whom in it.
       // After the answer, so Kith.town being slow never holds up the sign-in's own end.
       const again = forgetKithCharacters(deps.kith, who.discordId, names).catch(error =>
         console.warn('[auth] Kith.town was not asked again about a deleted account', error)

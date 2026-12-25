@@ -235,7 +235,7 @@ export async function handleTables(
       return handleStop(request, sql, me, row, rooms(id), here, kith, bot, waitUntil, () =>
         wake(sql, id, rooms)
       )
-    const answer = await handleKith(request, sql, me, row, accountId, here, kith, rooms(id))
+    const answer = await handleKith(request, sql, me, row, accountId, here, kith)
     // Never on Kith.town, which may only have been away when it was asked: asked again as its GM
     // looks, unless its first name may still be being typed.
     const naming = now - (row.name_taken_at ?? 0) < NAMING_MS

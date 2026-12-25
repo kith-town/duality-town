@@ -18,11 +18,6 @@
  *     as the kit's `<st-wiki>` asks (`answerKithWiki`). Kith.town says who may do what.
  *   - `PUT /api/tables/<id>/kith/answer/` `{ sessionId, intent }` → in, maybe or
  *     out for the Kith table's next session; answers the table again.
- *
- *   - `PUT /api/tables/<id>/kith/character/` → a seated player's character at this
- *     table goes on their Kith roster seat, or comes off it (`./kithCharacter.ts`),
- *     should the room's own word of it have missed. Kith refusing (not a player
- *     there) or away answers `{ synced: false }`; the table plays on.
  */
 
 import type { KithBinding, ManagedTable, ManagedTableMissing } from 'kithtown/client'
@@ -42,7 +37,6 @@ import { type Identity, json } from './auth/index'
 import type { Sql } from './db'
 import { bindKithChannel } from './kithChannel'
 import { heldCopy } from './kithCopy'
-import type { TableRoomStub } from './tables'
 
 /** What answering refuses with. */
 export const KITH_REFUSALS = {
@@ -141,8 +135,7 @@ export async function handleKith(
   row: KithRow,
   sub: string | undefined,
   rights: { isGm: boolean; seated: boolean },
-  kith: KithBinding | undefined,
-  room: Pick<TableRoomStub, 'tellKith'>
+  kith: KithBinding | undefined
 ): Promise<Response | null> {
   const method = request.method
   if (!rights.isGm && !rights.seated) return json({ errorMessage: 'No such campaign' }, 404)
@@ -201,12 +194,6 @@ export async function handleKith(
     } catch (error) {
       return refused(error)
     }
-  }
-
-  if (sub === 'character' && method === 'PUT') {
-    if (!rights.seated) return json({ errorMessage: 'Only a seated player can do that' }, 403)
-    if (row.kith_campaign_id === null) return json({ errorMessage: KITH_REFUSALS.notLinked }, 404)
-    return json({ synced: (await room.tellKith(me.accountId)) === true })
   }
 
   return null

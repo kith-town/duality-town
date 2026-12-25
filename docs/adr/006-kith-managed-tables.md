@@ -64,13 +64,7 @@ its own seats.
 - **The character.** A seated player's character at a linked table goes on their own seat on
   the Kith roster: its name, and its sheet's address (`/build/c/<id>/`) unless they made the sheet
   private. Kith asks for it each time it shows it (`KithSite.characters`, `src/server/kithPlayed.ts`), and is
-  never given an empty list for "can't say". Until that is live in production, the
-  table's room also says it as it changes there (`src/server/kithCharacter.ts`): brought,
-  renamed, shared or not, and off again once they play none or delete it. Opening the campaign's
-  page has the room say it again (`PUT /api/tables/<id>/kith/character/`), for one that missed,
-  and so does an hourly run for every seat Kith hasn't taken it from (`table_seats.kith_told`,
-  `src/server/kithUntold.ts`), whoever opens what.
-  Kith keeps it as the player's own character; Kith refusing or away changes nothing here.
+  never given an empty list for "can't say". Nothing here tells Kith of a change.
 - **Made on Kith.** A GM who makes a table on Kith and picks Daggerheart may have it made here
   too: Kith calls the `KithSite` entrypoint (`src/worker.ts`, by a service binding, which only a
   Worker on this Cloudflare account can make; its props name it `{ caller: "kith" }`), which finds or

@@ -15,7 +15,7 @@ import { keepLast } from '../lib/lastOpened'
 import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
 import { useMedia } from '../lib/useMedia'
-import { forTable, stamp, useKithSeat, usePlayerSeat } from '../table/seat'
+import { forTable, stamp, usePlayerSeat } from '../table/seat'
 import { sendTo, type TableState } from '../table/socket'
 import { TableStop } from '../table/stop'
 import { closeTable, useTables } from '../table/tables'
@@ -68,8 +68,6 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
   const { kithCampaignId, waiting: toCome = [] } = tables.find(t => t.id === id) ?? {}
   // One that is not on Kith.town is asked for too: the answer says why.
   const kith = useKith(loaded || kithCampaignId !== undefined ? id : null, { kithCampaignId })
-
-  useKithSeat(id, live)
 
   // What the home page leads back to.
   const playing = table?.you.role === 'player' ? table : null
