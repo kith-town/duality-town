@@ -30,6 +30,7 @@ import { adopted } from './rulesets'
 import { TableSafety } from './Safety'
 import { SuggestedLine, Suggestions, suggestedDot } from './SeatSuggestions'
 import { href, PLAYER_TABS, type PlayerTab } from './store'
+import { TableWiki } from './Wiki'
 
 /** Out of Hit Points, with no death move made yet: the moves are on the sheet (`builder/LastMarks.tsx`). */
 const atLastHitPoint = (c: Character) => {
@@ -303,6 +304,10 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
           )}
 
           {tab === 'rules' && <PlayerRules rules={table.rules} />}
+
+          {tab === 'wiki' && (
+            <TableWiki key={kithCampaignId ?? ''} id={id} tab={href.tableTab(id, 'wiki')} />
+          )}
 
           {tab === 'safety' && <TableSafety key={kithCampaignId ?? ''} id={id} />}
 

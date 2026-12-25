@@ -142,7 +142,7 @@ test('a campaign scrolls only when its content demands it', async ({ page }) => 
   await expect(page).toHaveURL(/\/campaigns\/g\/[^/]+\/$/)
   const base = new URL(page.url()).pathname
   await holds(page, 'Overview')
-  for (const view of ['party', 'prep', 'safety', 'notes', 'kith', 'rules']) {
+  for (const view of ['party', 'prep', 'wiki', 'safety', 'notes', 'kith', 'rules']) {
     await visit(page, `${base}${view}/`)
     await expect(page.locator('.camp')).toBeVisible()
     await holds(page, view)
@@ -177,7 +177,7 @@ test('a live table scrolls only when its content demands it', async ({ page }) =
   await visit(page, '/campaigns/t/e2e/')
   await expect(page.getByRole('heading', { name: 'The Witherwild' })).toBeVisible()
   await holds(page, 'the table')
-  for (const view of ['party', 'rules', 'safety', 'kith']) {
+  for (const view of ['party', 'rules', 'wiki', 'safety', 'kith']) {
     await visit(page, `/campaigns/t/e2e/${view}/`)
     await expect(page.locator('.camp')).toBeVisible()
     await holds(page, `the table: ${view}`)

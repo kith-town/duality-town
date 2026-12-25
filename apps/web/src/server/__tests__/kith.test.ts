@@ -54,7 +54,7 @@ function world(kith = fakeKith()) {
     const res = await handleTables(
       new Request(`${ORIGIN}/api/tables/${path}`, {
         method,
-        headers: { origin: ORIGIN },
+        headers: { origin: ORIGIN, 'content-type': 'application/json' },
         body: body === undefined ? undefined : JSON.stringify(body)
       }),
       sql,
@@ -400,5 +400,37 @@ describe('the Safety tab, which Kith.town keeps', () => {
     expect(
       (await (await alone.call(RAE, 'GET', `${t.id}/kith/safety/`)).json()) as unknown
     ).toEqual({ safety: null })
+  })
+})
+
+describe('the Wiki tab, which Kith.town keeps', () => {
+  const page = { title: 'Mossgate', kind: 'place', summary: '', body: 'A gate.', pictureUrl: null }
+  const linked = async () => {
+    const w = world()
+    const t = await w.table()
+    await w.link(t.id)
+    /** An ask as the page's door sends it. */
+    const ask = async (as: Identity, body: unknown) => {
+      const res = await w.call(as, 'POST', `${t.id}/kith/wiki/`, body)
+      return { status: res.status, said: (await res.json()) as Record<string, unknown> }
+    }
+    return { ...w, ask }
+  }
+
+  it('a player writes a page their GM reads', async () => {
+    const { ask } = await linked()
+    expect((await ask(RAE, { act: 'add', words: page })).status).toBe(200)
+    expect((await ask(GM, { act: 'list' })).said).toMatchObject({
+      wiki: { mayRun: true, pages: [{ title: 'Mossgate' }] }
+    })
+  })
+
+  it('nobody outside the campaign has it, and one not on Kith.town has none', async () => {
+    const { ask } = await linked()
+    expect((await ask(KIT, { act: 'list' })).status).toBe(404)
+    const alone = world()
+    const t = await alone.table()
+    const res = await alone.call(GM, 'POST', `${t.id}/kith/wiki/`, { act: 'list' })
+    expect((await res.json()) as unknown).toEqual({ wiki: null })
   })
 })

@@ -3,7 +3,7 @@
  * too (`CampaignFrame.tsx`). On the dark half Fear, the rests that give it and the countdowns are the
  * GM's to press. Overview is what a session needs: the encounters and the players' rolls, and before
  * that how to set the campaign up. Party has the PCs and the invite; Prep this game's own rules, NPCs
- * and homebrew; Safety the lines and veils, codes of conduct and the X-Card; Notes
+ * and homebrew; Wiki the pages everybody in it writes; Safety the lines and veils, codes of conduct and the X-Card; Notes
  * the session log and notes; Kith.town the schedule, which it keeps, so no other tab repeats it.
  */
 
@@ -51,6 +51,7 @@ import { removeCampaign } from './remove'
 import { CampaignSafety } from './Safety'
 import { Setup, settingUp, useInvited } from './Setup'
 import { CAMPAIGN_TABS, type CampaignTab, href, updateCampaign } from './store'
+import { CampaignWiki } from './Wiki'
 
 /** Points spent and available, for an encounter in a list. */
 export function encounterBudget(c: Campaign, e: Encounter) {
@@ -191,6 +192,12 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
             <HomebrewList c={c} tier={tier} />
           </div>
           <Npcs c={c} />
+        </div>
+      )}
+
+      {tab === 'wiki' && (
+        <div className="pane-body">
+          <CampaignWiki c={c} />
         </div>
       )}
 

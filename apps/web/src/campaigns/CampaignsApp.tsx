@@ -69,9 +69,11 @@ function Views() {
   // The GM's address for a campaign they play in, as Kith.town and a shared link have it.
   const at = 'id' in route && !c ? tables.find(t => t.playing === route.id)?.id : undefined
   const mine = at && playerHref(route, at)
+  // With what is open in the wiki, which goes by the same name there.
+  const wiki = route.view === 'campaign' && route.tab === 'wiki'
   useEffect(() => {
-    if (mine) navigate(mine, true)
-  }, [mine])
+    if (mine) navigate(`${mine}${wiki ? window.location.search : ''}`, true)
+  }, [mine, wiki])
   // A table's pages, a player's sheet and an invite name the tab themselves, once they are read.
   const name = c && (c.name.trim() || 'Untitled campaign')
   usePageTitle(

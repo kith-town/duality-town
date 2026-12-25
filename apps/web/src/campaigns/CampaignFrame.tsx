@@ -20,6 +20,7 @@ export const TAB_NAMES = {
   party: 'Party',
   prep: 'Prep',
   rules: 'Rules',
+  wiki: 'Wiki',
   safety: 'Safety',
   notes: 'Notes',
   kith: 'Kith.town'
