@@ -27,12 +27,11 @@ const contents = [
   ...basics
 ]
 ---
-<LegalDoc site updated="24 December 2026" title="Privacy" heading="Privacy at Duality.town" contents={contents} description="What Duality.town stores, where, and how to take it back: the reference, the Builder, Campaigns and signing in.">
+<LegalDoc site updated="25 December 2026" title="Privacy" heading="Privacy at Duality.town" contents={contents} description="What Duality.town stores, where, and how to delete it.">
   <p>
-    <strong>Short version:</strong> reading the reference stores nothing about you. Characters and
-    campaigns stay in your browser until you sign in to keep them on every device. We
-    count page views anonymously, with no cookie and nothing that names you. There are no ads, no
-    third-party trackers and no third-party cookies, and nothing is sold or shared.
+    Reading the reference stores nothing about you. Characters stay in your browser until you sign
+    in. Page views are counted anonymously, without cookies. There are no ads or third-party
+    trackers, and I don’t sell your data.
   </p>
 
   <h2 id="without-an-account">Without an account</h2>
@@ -43,7 +42,7 @@ const contents = [
     </li>
     <li>
       <strong>The Builder and Campaigns</strong> save your characters, campaigns and the artwork you pick
-      in your browser’s own storage, on your device. We never see them unless you sign in, which
+      in your browser’s own storage, on your device. I never see them unless you sign in, which
       starting a campaign, or importing one, needs.
     </li>
     <li>
@@ -56,14 +55,14 @@ const contents = [
     <li>
       <strong>Signing in</strong> uses your Kith.town account, by email and password, Google or
       Discord. This site’s sign-in page passes your email and password straight to Kith.town, which
-      checks them; we never store a password. Kith.town only tells us who you are; your characters
+      checks them; I never store a password. Kith.town only tells me who you are; your characters
       and campaigns are kept here, and <a href="#who-handles-it">Who handles it</a> says what
       Kith.town hears of them.
     </li>
     <li>
       <strong>Your account</strong> keeps your Discord user ID, name, avatar and the email address
-      Discord gives us, when you have them, and your Kith.town account ID, so the two stay tied. The
-      name and avatar come from Kith.town each time you sign in. We never post as you.
+      Discord gives me, when you have them, and your Kith.town account ID, so the two stay tied. The
+      name and avatar come from Kith.town each time you sign in. I never post as you.
     </li>
     <li>
       <strong>A session cookie</strong> (<code>dt_session</code>) keeps you signed in on that browser
@@ -98,35 +97,35 @@ const contents = [
 
   <h2 id="error-reports">Error reports</h2>
   <p>
-    When something breaks in your browser, the page sends us the error and the address of the page,
+    When something breaks in your browser, the page sends me the error and the address of the page,
     without the part after <code>#</code> or <code>?</code>, which can name a character. It never sends
-    what you typed or any file. Our host logs server errors the same way. We use these reports only to
+    what you typed or any file. My host logs server errors the same way. I use these reports only to
     find and fix bugs.
   </p>
 
   <h2 id="page-counts">Page counts</h2>
   <p>
-    Each page you open adds one to a count of views for that page, so we can see what gets used. The
+    Each page you open adds one to a count of views for that page, so I can see what gets used. The
     count holds the page’s address, with the Builder and Campaigns counted only as “Builder” and
     “Campaigns” so no character or campaign ID is kept, and nothing else: no cookie, no IP address, no account and no browser details. Nothing is counted if your
     browser sends Global Privacy Control or Do Not Track.
   </p>
   <h2 id="feedback">Feedback</h2>
   <p>
-    A note you send with <a href="/feedback/">Suggest or report</a> waits in our database with your
+    A note you send with <a href="/feedback/">Suggest or report</a> waits in my database with your
     Discord user ID (only to hold you to five notes a day), then is emailed to
     feedback@duality.town within the hour, with no name on it, and the page you sent it from, and kept
-    in that inbox. The note’s text is deleted from our database once it is sent, and the rest a day later.
+    in that inbox. The note’s text is deleted from my database once it is sent, and the rest a day later.
   </p>
 
   <h2 id="who-handles-it">Who handles it</h2>
   <ul>
     <li>
       <strong>Cloudflare</strong> hosts the site and stores accounts, characters and campaigns (in D1),
-      uploaded artwork (in R2) and the page counts (in Analytics Engine). It also sends us your feedback.
+      uploaded artwork (in R2) and the page counts (in Analytics Engine). It also sends me your feedback.
     </li>
     <li>
-      <strong>Kith.town</strong> (our own) and <strong>Discord</strong> sign you in, Discord under its
+      <strong>Kith.town</strong> (my own) and <strong>Discord</strong> sign you in, Discord under its
       own Privacy Policy.
     </li>
     <li>
@@ -144,13 +143,13 @@ const contents = [
       Kith.town is told, by the same ID. Deleting your account here leaves your place in a campaign
       on Kith.town as it is.
       Your ID goes there as soon as you go to start a campaign, to ask which of your
-      campaigns there it could be. You link your account once, before your first campaign; we keep
+      campaigns there it could be. You link your account once, before your first campaign; I keep
       when you did, and the campaign there you picked, until you next pick one. Deleting the campaign here takes it off Kith.town too if
       nothing was scheduled, written or asked there; if something was, Kith.town asks its GM what to
       do with it. What else Kith.town holds goes only with Kith.town’s own Delete my data.
     </li>
     <li>
-      <strong>Google</strong> (Gmail) holds our inbox, where your feedback and anything else you write to us is kept.
+      <strong>Google</strong> (Gmail) holds my inbox, where your feedback and anything else you write to me is kept.
     </li>
     <li>
       <strong>GitHub</strong> hosts the public issues that older feedback became. New notes are emailed instead.
@@ -184,9 +183,9 @@ const contents = [
         ) : null}
         {section.id === 'changes' ? (
           <p>
-            Corrected on 23 December 2026: this page said that nobody but you can open a private
-            character, and that characters never leave this site. The GM and players of a campaign you
-            play one in could always open it, and Kith.town shows its name on your seat, as above.
+            Corrected on 23 December 2026: this page said that only you can open a private character, and that
+            characters never leave this site. The GM and players in your campaign can open it, and
+            Kith.town shows its name.
           </p>
         ) : null}
         {section.items ? <ul>{section.items.map(item => <li>{item}</li>)}</ul> : null}

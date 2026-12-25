@@ -153,14 +153,9 @@ export function Points({
           title="Battle Points"
           text={
             <>
-              <p>
-                A fair fight spends about all of these. Each type of adversary has its own cost.
-              </p>
+              <p>Spend these on adversaries. Each type has its own cost.</p>
               {heavy && (
-                <p>
-                  A fight with no Bruisers, Hordes, Leaders or Solos gets one more. This one has one
-                  of those, so that point is gone.
-                </p>
+                <p>+1 point with no Bruisers, Hordes, Leaders or Solos. This fight has one.</p>
               )}
             </>
           }

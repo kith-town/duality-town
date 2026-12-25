@@ -146,11 +146,7 @@ export function RulesPanel({
               </ol>
             )}
             {d.hopeMax <= 0 && (
-              <p className="notice">
-                {shadow
-                  ? 'Every Hope slot is scarred: the corruption takes them, and they charge into the darkness.'
-                  : 'Every Hope slot is scarred: this character’s journey ends.'}
-              </p>
+              <p className="notice">Every Hope slot is scarred. This character’s journey ends.</p>
             )}
           </Block>
         )}

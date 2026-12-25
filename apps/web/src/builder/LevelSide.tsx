@@ -61,15 +61,10 @@ export function LevelSide({
           name="Evasion"
           stat={after.evasion}
           was={now.evasion?.value}
-          text="What an attack must roll to hit you."
+          text="An attack must roll this or higher to hit you."
         />
-        <Figure name="Hit Points" stat={after.hp} was={now.hp?.value} text="Damage marks these." />
-        <Figure
-          name="Stress"
-          stat={after.stress}
-          was={now.stress.value}
-          text="What effort and strain mark."
-        />
+        <Figure name="Hit Points" stat={after.hp} was={now.hp?.value} />
+        <Figure name="Stress" stat={after.stress} was={now.stress.value} />
         <Figure
           name="Proficiency"
           stat={{ value: after.proficiency, parts: [] }}

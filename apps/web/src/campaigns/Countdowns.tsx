@@ -331,7 +331,7 @@ function CountdownForm({
           ref={first}
           value={name}
           maxLength={MAX_NAME}
-          placeholder="The bridge burns"
+          placeholder="Countdown name"
           aria-invalid={nameless || undefined}
           aria-describedby={nameless ? wrong : undefined}
           onChange={e => {

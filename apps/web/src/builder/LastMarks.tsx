@@ -39,11 +39,8 @@ export function LastMarks({
       <div className="notice last-hp last-mark">
         <span>
           Last Hit Point marked.{' '}
-          {d.hopeMax <= 0 && 'Every Hope slot is scarred: this character’s journey ends. '}
-          {d.hopeMax > 0 &&
-            !death &&
-            !dying &&
-            'Your death move decides what happens now: take one final action, fall unconscious, or risk it all on the dice. '}
+          {d.hopeMax <= 0 && 'Every Hope slot is scarred. This character’s journey ends. '}
+          {d.hopeMax > 0 && !death && !dying && 'Make a death move. '}
           {!dying && death?.line && <span className="death-came">{death.line}</span>}
         </span>
         {!readOnly &&
@@ -156,7 +153,7 @@ export function DeathMove({
     ['Avoid Death', `Fall unconscious, and roll your Hope Die (d${hopeDie}): ${level}.`, avoid],
     [
       'Risk It All',
-      `Roll your Duality Dice (Hope d${hopeDie}, Fear d12). Hope clears marks; Fear is death.`,
+      `Roll your Duality Dice (Hope d${hopeDie}, Fear d12). On Hope, clear marks. On Fear, die.`,
       risk
     ]
   ]

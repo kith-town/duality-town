@@ -281,16 +281,6 @@
   max-width: var(--measure);
   padding: 1.2rem 1.3rem 1.3rem;
 }
-.camp-start .camp-steps {
-  display: grid;
-  gap: 0.45rem;
-  padding-left: 1.25rem;
-  list-style: decimal;
-}
-.camp-steps li::marker {
-  color: var(--ink-muted);
-  font-weight: 700;
-}
 
 /* ---- A campaign: the dark half ---------------------------------------------------------------- */
 

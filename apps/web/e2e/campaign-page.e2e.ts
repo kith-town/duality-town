@@ -166,7 +166,7 @@ test('a player reads Fear, has a Rules tab once there is a rule, and leaves from
   await expect(tab(page, 'Rules')).toHaveAttribute('aria-current', 'page')
   await tab(page, 'Party').click()
   await page.getByRole('button', { name: 'Leave campaign' }).click()
-  await expect(page.locator('st-confirm[open]')).toContainText('Your character stays yours.')
+  await expect(page.locator('st-confirm[open]')).toContainText('You keep your character.')
 })
 
 test('what the GM suggests comes before the character on a phone, and Overview says so from other tabs', async ({

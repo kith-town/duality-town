@@ -37,7 +37,7 @@ export function ExperiencesStep({ c, d, set, examples }: StepProps & { examples:
   return (
     <PageFrame
       title="Experiences"
-      rule="Two words or phrases for what your character has lived through. When one fits what you are doing, spend a Hope to add its +2 to the roll. Keep each narrow: “Lucky” fits every roll, so it is too broad. One that grants a spell or a power is not an Experience."
+      rule="Two words or phrases from your character’s past. Spend a Hope to add one’s +2 to a roll it fits. They can’t be too broad, or grant a spell or power."
     >
       <div className="exp-inputs">
         {NAMES.map((name, i) => (

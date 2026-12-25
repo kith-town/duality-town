@@ -46,8 +46,7 @@ const featureOf = ({ feature }: Entity<'weapons'> | Entity<'armor'>): string =>
 
 /** Where the page opens on a list, what the list is of. */
 const OPENS: Record<string, string> = {
-  classes:
-    'What a class decides about a character: domains, Hit Points, Evasion, class items, features and a subclass.',
+  classes: 'A class sets your domains, Hit Points, Evasion, class items, features and subclass.',
   death: 'What to do when a character marks their last Hit Point, and the three death moves.',
   'leveling-up-your-companion':
     'The options a companion can gain when its character levels up: choose one and mark it on the sheet.'

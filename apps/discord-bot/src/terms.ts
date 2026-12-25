@@ -41,7 +41,7 @@ export function termsCard(text: string, author: string | null): Card {
       blocks: [
         {
           kind: 'text',
-          content: `${title('Nothing to look up', [`In ${whose}`])}\nNo SRD name in it, as the book capitalises one. Try \`/duality lookup\`.`
+          content: `${title('Nothing to look up', [`In ${whose}`])}\nNo SRD names found in that message. Try \`/duality lookup\`.`
         }
       ]
     }

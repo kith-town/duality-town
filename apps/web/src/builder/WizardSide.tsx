@@ -176,14 +176,18 @@ export function WizardSide({
   const numbers = (
     <>
       <ul className="wz-nums" aria-label="Your numbers so far">
-        <Figure name="Evasion" stat={d.evasion} text="What an attack must roll to hit you." />
+        <Figure
+          name="Evasion"
+          stat={d.evasion}
+          text="An attack must roll this or higher to hit you."
+        />
         <Figure
           name="Armor"
           stat={armored ? d.armorScore : null}
           text="How many Armor Slots you have. Mark one when you take damage to mark one Hit Point fewer."
         />
-        <Figure name="Hit Points" stat={d.hp} text="Damage marks these." />
-        <Figure name="Stress" stat={d.stress} text="What effort and strain mark." />
+        <Figure name="Hit Points" stat={d.hp} />
+        <Figure name="Stress" stat={d.stress} />
       </ul>
       <DamageRail c={c} d={d} unset={!armored} />
     </>

@@ -49,7 +49,7 @@ async function send(id: string, lift?: number): Promise<StopPressed | null> {
 /** What the press came to, for whoever pressed it: only what is known to have happened. */
 export function stopSaid(stop: StopPressed): string {
   if (stop.at !== null && stop.posted)
-    return 'Sent. Every open screen and the table’s Discord show the pause, without your name. Take whatever time you need.'
+    return 'Sent. Every open screen and the campaign’s Discord show the pause, without your name.'
   if (stop.at !== null && stop.unconfirmed)
     return 'Sent. Every open screen shows the pause, without your name. Discord hasn’t confirmed its alert, so anyone away from this site may not know yet.'
   if (stop.at !== null && stop.trying)

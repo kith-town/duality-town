@@ -35,7 +35,7 @@ import type { TableRooms } from './tables'
 
 /** What starting a campaign refuses with: the GM's words. */
 export const START_REFUSALS = {
-  away: 'Kith.town isn’t answering just now. Campaigns are kept there, so you can’t start one until it’s back. Try again soon.',
+  away: 'Kith.town is down, so you can’t start a campaign. Try again soon.',
   notLinked:
     'Campaigns are kept on Kith.town: reload this page, then link your account to start one.',
   unknown:

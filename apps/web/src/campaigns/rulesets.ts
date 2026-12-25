@@ -30,7 +30,6 @@ export type Ruleset = {
   page: number
   /** The reference page at /rules/<slug>/, where there is one. */
   rule: string | null
-  pitch: string
   rules: Rule[]
 }
 
@@ -39,7 +38,6 @@ const set = (
   name: string,
   page: number,
   rule: string | null,
-  pitch: string,
   rules: Omit<Rule, 'id'>[],
   ids: string[]
 ): Ruleset => ({
@@ -47,7 +45,6 @@ const set = (
   name,
   page,
   rule,
-  pitch,
   rules: rules.map((r, i) => ({ ...r, id: `${id}.${ids[i]}` }))
 })
 
@@ -57,7 +54,6 @@ export const RULESETS: Ruleset[] = [
     'Optional core rules',
     50,
     'combat',
-    'Optional rules from the core mechanics.',
     [
       {
         name: 'Massive damage',
@@ -72,7 +68,6 @@ export const RULESETS: Ruleset[] = [
     'Grimdark',
     195,
     'grimdark-campaigns',
-    'A grim world of corrupting Shadow, with a few sanctuaries around Sacred Bonfires.',
     [
       {
         name: 'Scars',
@@ -105,7 +100,6 @@ export const RULESETS: Ruleset[] = [
     'Witherwild',
     184,
     'the-witherwild',
-    'A blight of overgrowth that corrupts what it touches (the Witherwild frame).',
     [
       {
         name: 'Withered adversaries',
@@ -126,7 +120,6 @@ export const RULESETS: Ruleset[] = [
     'Tech-Based',
     195,
     'tech-based-campaigns',
-    'Technology in place of magic: tech damage, iconic weapons, Scrap and Credits.',
     [
       {
         name: 'Tech damage',
@@ -155,7 +148,6 @@ export const RULESETS: Ruleset[] = [
     'Floating Magic School',
     199,
     'floating-magic-school-campaigns',
-    'Students at a magic school in the sky.',
     [
       {
         name: 'Flight',
@@ -177,7 +169,6 @@ export const RULESETS: Ruleset[] = [
     'Fairy Tale',
     200,
     'fairy-tale-campaigns',
-    'Curses, queens and oracles.',
     [
       {
         name: 'Curses',
@@ -201,7 +192,6 @@ export const RULESETS: Ruleset[] = [
     'Monster Hunting',
     201,
     'monster-hunting-campaigns',
-    'Hunters, their equipment, and transformations.',
     [
       {
         name: 'Hunting equipment and the hunt',
@@ -216,7 +206,6 @@ export const RULESETS: Ruleset[] = [
     'Western',
     197,
     'western-campaigns',
-    'Weapons and loot for a western.',
     [{ name: 'Weapons and loot', summary: 'Western weapons and loot.' }],
     ['loot']
   ),
@@ -225,7 +214,6 @@ export const RULESETS: Ruleset[] = [
     'Colossal Adversaries',
     198,
     'colossal-adversaries',
-    'Fights on and against colossi.',
     [
       {
         name: 'Colossus fights',
@@ -239,7 +227,6 @@ export const RULESETS: Ruleset[] = [
     'Hex Crawl',
     203,
     'hex-crawl-campaigns',
-    'Exploring a wilderness hex by hex.',
     [
       {
         name: 'The hex crawl',
@@ -254,7 +241,6 @@ export const RULESETS: Ruleset[] = [
     'Feasts',
     192,
     'feasts',
-    'Harvest ingredients and cook feasts.',
     [{ name: 'Feasts', summary: 'Ingredients, flavors, making a feast and recording recipes.' }],
     ['feasts']
   ),
@@ -263,7 +249,6 @@ export const RULESETS: Ruleset[] = [
     'Factions',
     190,
     'faction-tracking',
-    'Factions with goals, relationships and countdowns.',
     [
       {
         name: 'Faction tracking',
@@ -278,7 +263,6 @@ export const RULESETS: Ruleset[] = [
     'Everyday Heroes',
     191,
     'everyday-hero-starting-equipment',
-    'Ordinary people for starting gear.',
     [
       {
         name: 'Everyday hero starting equipment',

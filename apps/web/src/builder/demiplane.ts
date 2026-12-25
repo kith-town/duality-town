@@ -10,6 +10,7 @@
  * checked level by level against the same rules the Level up page uses. What
  * does not fit, or is not in the SRD, is left out and listed, never guessed.
  */
+import { an } from '../lib/collections'
 import { ADVANCEMENTS, type AdvancementKind } from './advancements'
 import {
   type Advancement,
@@ -467,7 +468,7 @@ export function fromDemiplane(f: PdfFields, id: string): DemiplaneImport {
   else {
     if (level > 1 && cls)
       notes.push(
-        `The sheet’s numbers don’t add up to a level ${level} ${cls.name} by the SRD’s rules, so this is the level 1 build. Take levels 2 to ${level} with Level up.`
+        `These numbers don’t match a level ${level} ${cls.name}, so this is level 1. Use Level up for levels 2 to ${level}.`
       )
     c.traits = levelOneTraits(traitsNow, markedNow, level)
     if (c.traits.agility === null && Object.values(traitsNow).some(v => v !== null))
@@ -793,7 +794,7 @@ function rebuild(
     if (!built) continue
     if (!exact)
       notes.push(
-        `Demiplane’s sheet doesn’t follow the SRD’s level-up rules to the point, so this is the closest level ${level} build they allow. Check the numbers listed here.`
+        `Demiplane’s sheet doesn’t match the SRD’s level-up rules. This is the closest level ${level} build. Check these numbers.`
       )
     if (t.combo && !exact)
       notes.push(
@@ -908,9 +909,7 @@ function assemble(
     )
   }
   if (plan.length)
-    notes.push(
-      `Levels 2 to ${plan.length + 1} were worked back from the sheet. What each level took fits the rules; the order is a best reading.`
-    )
+    notes.push(`Levels 2 to ${plan.length + 1} are a guess from the sheet. Check the order.`)
   return c
 }
 
@@ -936,8 +935,6 @@ export function likeness(a: string, b: string): number {
 }
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
-
-const an = (s: string) => `${/^[aeiou]/i.test(s) ? 'an' : 'a'} ${s}`
 
 const LEVEL_UP = 'each level from 2 takes two advancements (SRD p.54)'
 
@@ -988,7 +985,7 @@ function check(c: Character, f: PdfFields, notes: string[]) {
       theirs,
       stat.value,
       part && gap > 0
-        ? `${part.label} adds +${gap}, and Demiplane’s sheet leaves it out: Demiplane may be running an older playtest version of it. The SRD’s version counts here.`
+        ? `${part.label} adds +${gap}. Demiplane’s sheet doesn’t include it.`
         : 'Thresholds are the armor’s base plus your level plus features (SRD p.72); nothing else changes them for good.'
     )
   }

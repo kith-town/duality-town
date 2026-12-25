@@ -233,28 +233,21 @@ function Ways({ onSaid }: { onSaid: (said: DemiplaneSaidState | null) => void })
     <div className="roster-ways">
       <section className="blk">
         <h2>Step by step</h2>
-        <p>
-          Build a level 1 character from the SRD: class, heritage, traits, gear, Experiences and
-          domain cards. The sheet then keeps their Hit Points, Stress, Armor Slots and Hope at the
-          table.
-        </p>
+
         <div className="roster-new">
           <NewCharacter />
         </div>
       </section>
       <section className="blk">
         <h2>In a minute</h2>
-        <p>
-          New to the game, or need someone for a one-shot? Roll a finished character, or take one of
-          ours.
-        </p>
+        <p>Roll a character, or use a ready-made one.</p>
         <div className="roster-new">
           <Quick />
         </div>
       </section>
       <section className="blk">
-        <h2>One you have already</h2>
-        <p>Bring them from the PDF that Demiplane exports, or from a file saved on this site.</p>
+        <h2>Import a character</h2>
+        <p>Use a Demiplane PDF, or a file from this site.</p>
         <div className="roster-new">
           <DemiplaneButton onSaid={onSaid} />
           <BackupTools

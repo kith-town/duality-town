@@ -60,7 +60,6 @@ test('someone who only plays sees their campaigns first', async ({ page }) => {
   await sitAtTable(page, null)
   await page.goto('/campaigns/')
   await expect(page.getByRole('heading', { level: 2 }).first()).toContainText('play in')
-  await expect(page.locator('.camp-steps')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'New campaign' }).first()).toBeVisible()
 })
 

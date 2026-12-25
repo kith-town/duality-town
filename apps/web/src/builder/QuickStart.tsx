@@ -47,8 +47,8 @@ export default function QuickStart({ examples }: { examples: ExampleGroup[] }) {
         <>
           <PageName title="Quick start" back={{ href: href.roster, label: 'All characters' }}>
             <p>
-              A finished level 1 character in a minute, from the SRD’s options. Choose as much as
-              you like and roll the rest. You can change anything later.
+              Makes a level 1 character. Choose what you want and roll the rest. You can change
+              anything later.
             </p>
           </PageName>
           <div className="quick-pins">
@@ -93,10 +93,8 @@ export default function QuickStart({ examples }: { examples: ExampleGroup[] }) {
           </Button>
         </Rolled>
 
-        <h2>Or take one of ours</h2>
-        <p className="says">
-          Written for this site. Each one is a copy of your own once you take it.
-        </p>
+        <h2>Or use a ready-made character</h2>
+
         <ul className="blocks quick-ready">
           {READY_MADE.map(r => {
             const x = readyMade('preview', r)

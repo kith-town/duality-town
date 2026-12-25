@@ -26,9 +26,9 @@ export const FEEDBACK_THANKS = 'Thank you! Your note is on its way.'
 
 /** Why a note was refused, worded for the sender. */
 export const FEEDBACK_REFUSAL: Readonly<Record<FeedbackRefusal, string>> = {
-  short: `Say a little more: at least ${FEEDBACK_MIN} characters.`,
-  long: `That is over ${FEEDBACK_MAX} characters. Trim it a little.`,
-  limit: `That is ${FEEDBACK_DAILY_LIMIT} notes today. Thank you! Send more tomorrow.`
+  short: `Use at least ${FEEDBACK_MIN} characters.`,
+  long: `Use at most ${FEEDBACK_MAX} characters.`,
+  limit: `The limit is ${FEEDBACK_DAILY_LIMIT} notes a day. Try again tomorrow.`
 }
 
 /** Each source's "Sent from …" words in the email. */

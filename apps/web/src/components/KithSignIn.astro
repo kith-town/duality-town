@@ -35,14 +35,7 @@ const paths = JSON.stringify({
 <Base title={title} description={about} noindex>
   <div slot="side" class="whose">
     <p class="name">Duality.town</p>
-    {making ? (
-      <>
-        <p>{about}</p>
-        <p>Reading needs no account. <a href="/privacy/">What we keep</a></p>
-      </>
-    ) : (
-      <p>Reading needs no account. Sign in, and everything you make saves to your account.</p>
-    )}
+    {making && <p>{about}</p>}
   </div>
 
   <st-sign-in

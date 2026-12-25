@@ -476,6 +476,6 @@ describe('what the importer fills in on its own', () => {
     )
     const severe = notes.find(n => n.startsWith('Severe threshold is'))
     expect(severe).toContain('Rugged adds +3')
-    expect(severe).toContain('older playtest version')
+    expect(severe).toContain('Demiplane’s sheet doesn’t include it')
   })
 })

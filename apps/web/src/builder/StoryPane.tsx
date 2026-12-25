@@ -63,7 +63,6 @@ export function StoryPane({
               rows={3}
               value={c.play.notes}
               aria-label="Notes"
-              placeholder="Temporary effects, session notes, names to remember"
               onChange={e => quiet({ notes: e.target.value })}
             />
             {/* A text box prints only what shows in it: the paper gets the words. */}

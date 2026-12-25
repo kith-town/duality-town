@@ -145,16 +145,12 @@ export function AdversaryForm({
             {TYPE_NOTES[a.type]} {BP_COST[a.type]} Battle Points{a.type === 'Minion' && ' a group'}.
           </small>
           <F label="Description" wide>
-            <input
-              value={a.description}
-              placeholder="One line: what the PCs see"
-              onChange={ev => set({ description: ev.target.value })}
-            />
+            <input value={a.description} onChange={ev => set({ description: ev.target.value })} />
           </F>
           <F label="Motives & Tactics" wide>
             <input
               value={a.motives}
-              placeholder="Ambush, hoard, protect the nest"
+              placeholder="Motives and tactics"
               onChange={ev => set({ motives: ev.target.value })}
             />
           </F>
@@ -295,23 +291,18 @@ export function EnvironmentForm({
           />
         </F>
         <F label="Description" wide>
-          <input
-            value={e.description}
-            placeholder="One line: what the place is"
-            onChange={ev => set({ description: ev.target.value })}
-          />
+          <input value={e.description} onChange={ev => set({ description: ev.target.value })} />
         </F>
         <F label="Impulses" wide>
           <input
             value={e.impulses}
-            placeholder="Swallow the unwary, echo old grief"
+            placeholder="Impulses"
             onChange={ev => set({ impulses: ev.target.value })}
           />
         </F>
         <F label="Potential Adversaries" wide>
           <input
             value={e.potentialAdversaries}
-            placeholder="Who might show up here"
             onChange={ev => set({ potentialAdversaries: ev.target.value })}
           />
         </F>

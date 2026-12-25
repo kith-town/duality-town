@@ -111,8 +111,7 @@ export function ShareDialog({ c, close }: { c: Character; close: () => void }) {
           <p className="says">Anyone else who opens the link sees nothing.</p>
         ) : signedIn ? (
           <p className="says">
-            Anyone with the link can read the sheet as you play it. They can’t see your notes or
-            change anything. Pasted in Discord, it shows the character’s name, class and artwork.
+            Anyone with the link can read the sheet. They can’t see your notes or change anything.
           </p>
         ) : (
           <p className="says">
@@ -133,9 +132,8 @@ export function ShareDialog({ c, close }: { c: Character; close: () => void }) {
             </a>
           </div>
           <p className="says">
-            Opens this character in Vellum, a HUD for OBS that sits over your webcam. The character
-            travels in the link, and Vellum keeps it in your browser, not in an account. Marks you
-            change here later do not follow it: open the link again to bring them over.
+            Opens this character in Vellum, a HUD for OBS. Changes here don’t update it. Open the
+            link again to update.
           </p>
         </section>
       )}

@@ -396,7 +396,7 @@ export function ArmorStep({ c, d, set }: StepProps) {
       <Matrix
         label="Class item"
         className="mx-pack"
-        name="One class item, a keepsake with no rule of its own"
+        name="One class item"
         tpl="minmax(0, 1fr)"
         cols={[]}
         rows={packed}

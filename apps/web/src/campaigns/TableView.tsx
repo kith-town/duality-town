@@ -257,10 +257,7 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
                 </>
               ) : (
                 <>
-                  <p className="says">
-                    Pick who you’re playing: the GM and the party see them, as you mark them on
-                    their sheet.
-                  </p>
+                  <p className="says">Pick your character. The GM and the party can see them.</p>
                   {/* Its finished sheet offers to play it here (`builder/SeatWaiting.tsx`). */}
                   <a className={characters.length ? 'btn ghost' : 'btn'} href={builder.start(null)}>
                     New character for {table.name.trim() || 'this campaign'}
@@ -349,7 +346,7 @@ function LeaveButton({ id, name }: { id: string; name: string }) {
     setFailed(null)
     const sure = await ask({
       heading: `Leave ${name}?`,
-      message: 'Your character stays yours. To come back you need an invite from the GM.',
+      message: 'You keep your character. You need a new invite to come back.',
       confirmLabel: 'Leave campaign'
     })
     if (!sure) return

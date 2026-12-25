@@ -8,11 +8,19 @@ export const GROUPS: { title: string; sections: Section[] }[] = [
   {
     title: 'Characters',
     sections: [
-      { collection: 'classes', title: 'Classes', blurb: 'Role, domains, Hope feature' },
-      { collection: 'subclasses', title: 'Subclasses', blurb: 'Foundation to mastery' },
-      { collection: 'ancestries', title: 'Ancestries', blurb: 'Lineage and two features' },
-      { collection: 'communities', title: 'Communities', blurb: 'Where you grew up' },
-      { collection: 'transformations', title: 'Transformations', blurb: 'A gift with a cost' },
+      {
+        collection: 'classes',
+        title: 'Classes',
+        blurb: 'Domains, Hit Points, Evasion and features'
+      },
+      {
+        collection: 'subclasses',
+        title: 'Subclasses',
+        blurb: 'Foundation, specialization and mastery'
+      },
+      { collection: 'ancestries', title: 'Ancestries', blurb: 'Two features each' },
+      { collection: 'communities', title: 'Communities', blurb: 'One feature each' },
+      { collection: 'transformations', title: 'Transformations', blurb: 'Optional, with your GM' },
       { collection: 'beastforms', title: 'Beastforms', blurb: 'Druid shapes by tier' }
     ]
   },
@@ -28,15 +36,15 @@ export const GROUPS: { title: string; sections: Section[] }[] = [
     sections: [
       { collection: 'weapons', title: 'Weapons', blurb: 'Primary and secondary, by tier' },
       { collection: 'armor', title: 'Armor', blurb: 'Thresholds and Armor Score' },
-      { collection: 'items', title: 'Items', blurb: 'Reusable loot' },
-      { collection: 'consumables', title: 'Consumables', blurb: 'Potions, salves, one-offs' }
+      { collection: 'items', title: 'Items', blurb: 'Loot you keep' },
+      { collection: 'consumables', title: 'Consumables', blurb: 'Loot you use once' }
     ]
   },
   {
     title: 'Running the game',
     sections: [
       { collection: 'adversaries', title: 'Adversaries', blurb: 'Stat blocks by tier' },
-      { collection: 'environments', title: 'Environments', blurb: 'Scenes with features' }
+      { collection: 'environments', title: 'Environments', blurb: 'Stat blocks for places' }
     ]
   }
 ]
@@ -68,6 +76,9 @@ export const TIER_LEVELS: Record<number, string> = {
   3: 'Levels 5–7',
   4: 'Levels 8–10'
 }
+
+/** A name with its article: "an Assassin", "a Bard". */
+export const an = (s: string): string => `${/^[aeiou]/i.test(s) ? 'an' : 'a'} ${s}`
 
 export function cap(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1)

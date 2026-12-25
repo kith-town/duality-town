@@ -167,7 +167,6 @@ function SessionEntry({
               <textarea
                 value={s.notes}
                 rows={2}
-                placeholder="Recap, loot, Fear at the end"
                 aria-label={`${what} notes`}
                 onChange={e => edit({ notes: e.target.value })}
               />
@@ -199,7 +198,7 @@ export function Notes({ c }: { c: Campaign }) {
       <textarea
         className="notes"
         value={c.notes}
-        placeholder="Threads, secrets, names to remember"
+        placeholder="Notes"
         aria-label="Campaign notes"
         onChange={e => updateCampaign(c.id, x => ({ ...x, notes: e.target.value }))}
       />
@@ -282,7 +281,7 @@ function NpcEntry({
             <textarea
               rows={1}
               value={n.description}
-              placeholder="Who they are, at a glance"
+              placeholder="Description"
               onChange={e => edit({ description: e.target.value })}
             />
           </label>
@@ -291,7 +290,7 @@ function NpcEntry({
             <textarea
               rows={1}
               value={n.motive}
-              placeholder="What they are after"
+              placeholder="Motive"
               onChange={e => edit({ motive: e.target.value })}
             />
           </label>

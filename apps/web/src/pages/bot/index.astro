@@ -71,20 +71,19 @@ const GROUPS: { title: string; intro: string; names: string[] }[] = [
   },
   {
     title: 'Your characters and campaigns',
-    intro:
-      'These read your Duality.town account. Sign in here with the same Discord account and the bot knows you; until then each one says how. Their replies are only for you.',
+    intro: 'These need a Duality.town account with the same Discord. Only you see the replies.',
     names: ['me', 'sheet', 'campaign']
   },
   {
     title: 'Play from your sheet',
     intro:
-      'These roll from and write to a character you saved here, so the sheet on this site keeps up. Leave character out for the one you saved last.',
+      'These use and update a character saved here. Without a character, they use the one you saved last.',
     names: ['trait', 'attack', 'mark', 'damage', 'rest']
   },
   {
     title: 'Campaign channels',
     intro:
-      'A GM binds a channel to a campaign. Then a roll with Fear made there gives the GM a Fear, and a rest gives the Fear it calls for, on the campaign in Duality.town. Dice your players roll on their sheets post there too. So do the start of a session, a countdown that triggers and a player who joins, unless Kith.town gave the campaign its own channel: then those go there.',
+      'A GM can bind a channel to a campaign. Rolls with Fear and rests there add Fear to the campaign. Rolls from players’ sheets post there. Session starts, triggered countdowns and new players post there too, or to the campaign’s Kith.town channel if it has one.',
     names: ['bind', 'unbind']
   }
 ]
@@ -116,15 +115,11 @@ const groups = GROUPS.map((g, i) => ({
   </Fragment>
 
   <p>
-    The Duality.town bot brings this reference to your table’s Discord: roll the Duality Dice,
-    any other dice and the SRD’s loot tables, and look up any rule, class, card, adversary or
-    piece of gear without leaving the conversation. Every lookup links back to its page here.
-    Sign in with the same Discord and it plays your characters from their sheets too.
+    The bot rolls the Duality Dice, other dice and the loot tables, and looks up anything in the
+    SRD. If you sign in here with the same Discord account, it can also roll from your sheets.
   </p>
   <p>
-    It’s free. On a server it asks to view channels and send messages, so a campaign’s
-    rolls can post to the channel its GM picks. Beyond that it only answers{' '}
-    <code>/{COMMAND}</code> and its “{MESSAGE_MENU}” menu.
+    It’s free. It needs to view channels and send messages to post a campaign’s rolls.
   </p>
 
   <h2>How to install it</h2>
@@ -137,8 +132,7 @@ const groups = GROUPS.map((g, i) => ({
         <li>Press <strong>Authorize</strong>. Everyone on that server can now type <code>/{COMMAND}</code>.</li>
       </ol>
       <p class="says">
-        Added it before December 2026 and want rolls to post to a channel? Add it again the
-        same way. Nothing is lost.
+        If you added it before December 2026, add it again to post rolls to a channel.
       </p>
     </section>
     <section class="blk">
@@ -146,20 +140,17 @@ const groups = GROUPS.map((g, i) => ({
       <ol>
         <li>Press <strong>Add to your apps</strong>, then <strong>Authorize</strong>.</li>
         <li>
-          <code>/{COMMAND}</code> now works for you on any server, in DMs and in group DMs, whether or
-          not the server added it.
+          <code>/{COMMAND}</code> now works for you on any server, in DMs and in group DMs.
         </li>
       </ol>
       <p class="says">
-        A server that limits outside apps may show your replies only to you. Add the bot to the
-        server to share them with the table.
+        On some servers only you see the replies. Add the bot to the server so everyone does.
       </p>
     </section>
   </div>
   <p>
-    Then type <code>/{COMMAND}</code> in any channel and pick a command; Discord shows what each one
-    needs as you go. To remove it, open the server’s Integrations settings, or your own
-    Authorized Apps.
+    Then type <code>/{COMMAND}</code> in any channel and pick a command. To remove it, open the
+    server’s Integrations settings, or your own Authorized Apps.
   </p>
 
   <h2>Commands</h2>
@@ -201,26 +192,6 @@ const groups = GROUPS.map((g, i) => ({
       </dl>
     </section>
   </div>
-
-  <h2>Good to know</h2>
-  <ul>
-    <li>
-      Typing <code>/{COMMAND}</code> filters Discord’s command list to just this bot, so your roll
-      never hides among other bots’ commands of the same name.
-    </li>
-    <li>
-      Duality, dice and loot rolls carry a <strong>Roll again</strong> button that only the person
-      who rolled can press.
-    </li>
-    <li>
-      The bot answers from the same SRD 2.0 data as this site, and is built from the same code, so
-      the two never disagree.
-    </li>
-    <li>
-      Running a campaign? Make characters in the <a href="/build/">Builder</a>, run the table
-      in <a href="/campaigns/">Campaigns</a>, then bind a channel so the bot keeps the GM’s Fear.
-    </li>
-  </ul>
 </Base>
 <style is:global>
   /* The kit's picture of a reply, with the site's mark on its paper disc. */

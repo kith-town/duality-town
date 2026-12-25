@@ -78,7 +78,7 @@ export function Projects({
         <Note
           as="h2"
           title="Projects"
-          text="With the GM’s approval, a downtime move in a long rest can go towards something long: deciphering an ancient text, or crafting a new weapon. The GM sets its countdown."
+          text="With your GM’s approval, use a downtime move in a long rest to work on a project. The GM sets its countdown."
           page={52}
           href="/rules/downtime/"
         >
