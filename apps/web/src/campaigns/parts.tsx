@@ -9,6 +9,9 @@ export const signedText = (n: number) => `${n < 0 ? '−' : '+'} ${Math.abs(n)}`
 /** A player Kith.town has in the campaign, with no account here for their seat. */
 export const NOT_IN_YET = 'Hasn’t signed in here yet'
 
+/** In place of a character, over a player who has none here. */
+export const NO_CHARACTER = 'No character yet'
+
 /** "3 adversaries", "1 adversary". */
 export const counted = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 

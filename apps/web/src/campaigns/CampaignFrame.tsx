@@ -14,6 +14,7 @@ import { Halves, PageName } from '../builder/Halves'
 import { PHONE, PhoneTop } from '../builder/PhoneTop'
 import { useMedia } from '../lib/useMedia'
 import { Fear, FearRow } from './Fear'
+import { NO_CHARACTER } from './parts'
 
 export const TAB_NAMES = {
   overview: 'Overview',
@@ -142,14 +143,15 @@ export function CampaignFrame<T extends keyof typeof TAB_NAMES>({
 
 export type Member = {
   key: string
-  name: string
+  /** Their character, or null for a player with none yet. */
+  name: string | null
   /** Their sheet, as the reader may see it. */
   sheet?: string | undefined
-  /** After the name: who plays them, or what is known of them. */
+  /** Under the name: who plays them, or what is known of them. */
   says?: string | undefined
 }
 
-/** Who is in it, a line each. The Party tab has them in full. */
+/** Who is in it, each character over who plays them. The Party tab has them in full. */
 export function WhoIsIn({ members, children }: { members: Member[]; children?: ReactNode }) {
   if (!members.length && !children) return null
   return (
@@ -159,7 +161,7 @@ export function WhoIsIn({ members, children }: { members: Member[]; children?: R
         <ul>
           {members.map(m => (
             <li key={m.key}>
-              {m.sheet ? <a href={m.sheet}>{m.name}</a> : <b>{m.name}</b>}
+              {m.sheet ? <a href={m.sheet}>{m.name}</a> : <b>{m.name ?? NO_CHARACTER}</b>}
               {m.says && <span className="of"> {m.says}</span>}
             </li>
           ))}
