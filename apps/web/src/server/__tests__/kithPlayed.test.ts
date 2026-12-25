@@ -82,6 +82,10 @@ it('says each player’s character as it was last saved, by the name Kith.town h
   expect(await ask()).toEqual([
     { person: '900000000000000002', name: 'Wren the Bold', sheetUrl: null }
   ])
+  // Not saved to their account, it has no page yet; with no name, it isn't shown.
+  room.assign('rae', { id: 'unsaved', name: ' Tansy ' })
+  room.assign('kit', { id: 'nameless', name: '' })
+  expect(await ask()).toEqual([{ person: '900000000000000002', name: 'Tansy', sheetUrl: null }])
 })
 
 it('has a character that waited for its seat', async () => {

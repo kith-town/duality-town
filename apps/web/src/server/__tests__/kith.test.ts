@@ -35,14 +35,8 @@ function takenOffBefore(sql: ReturnType<typeof testSql>, id: string) {
 }
 
 function world(kith = fakeKith()) {
-  /** Whose character the room was asked to say again. */
-  const told: string[] = []
-  const tellKith = async (accountId: string) => told.push(accountId) > 0
   const rooms: TableRooms = () =>
-    new Proxy(
-      {},
-      { get: (_, name) => (name === 'tellKith' ? tellKith : async () => undefined) }
-    ) as ReturnType<TableRooms>
+    new Proxy({}, { get: () => async () => undefined }) as ReturnType<TableRooms>
   const sql = testSql()
   for (const w of [GM, RAE, KIT])
     sql.sqlite
@@ -75,7 +69,7 @@ function world(kith = fakeKith()) {
   }
   const link = (id: string) => kithed.link(sql, rooms, kith, id)
   const send = (more: Partial<CampaignCopy>) => kithed.send(sql, rooms, kith, more)
-  return { call, table, kith, sql, told, link, send }
+  return { call, table, kith, sql, link, send }
 }
 
 describe('a Kith table’s Discord channel and recaps', () => {
@@ -212,19 +206,6 @@ describe('a Kith table’s Discord channel and recaps', () => {
       .run(KIT.accountId, 'other', '')
     await call(GM, 'GET', `${t.id}/kith/`)
     expect(bound(sql)).toMatchObject([{ account_id: GM.accountId, campaign_id: 'camp1' }])
-  })
-})
-
-describe('a seated player’s character on their Kith seat', () => {
-  it('is said again by the room when their page asks, and by nobody else’s', async () => {
-    const { call, table, told, link } = world()
-    const t = await table()
-    const ask = (as: Identity) => call(as, 'PUT', `${t.id}/kith/character/`)
-    expect((await ask(RAE)).status).toBe(404)
-    await link(t.id)
-    expect((await (await ask(RAE)).json()) as unknown).toEqual({ synced: true })
-    expect((await ask(GM)).status).toBe(403)
-    expect(told).toEqual([RAE.accountId])
   })
 })
 

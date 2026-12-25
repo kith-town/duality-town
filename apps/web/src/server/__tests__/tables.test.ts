@@ -77,7 +77,6 @@ function world(kith?: KithBinding) {
     addFear: async f => logic(id).addFear(f),
     characterOf: async a => logic(id).characterOf(a),
     played: async who => who.map(a => logic(id).playedBy(a)),
-    tellKith: async () => true,
     stop: async p => logic(id).stop(p, 'press', 1),
     stopTaken: async (press, kithId) => logic(id).stopTaken(press, kithId),
     stopTurn: async at => logic(id).stopTurn(at, 1),
