@@ -17,7 +17,7 @@ import {
 
 /** Each d12 as it fell, rolled on the table by `@randsum/games/tables`; `lootCard` reads the total. */
 export function rollLoot(table: LootTable, dice: number): number[] {
-  return [...rollTable(lootRows(table), { dice: { sides: 12, quantity: dice } }).dice]
+  return [...rollTable(lootRows(table), { dice: `${dice}d12` }).dice]
 }
 
 export function lootCard(

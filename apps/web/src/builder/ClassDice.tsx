@@ -261,9 +261,7 @@ export function ComboStrike({
   const start = useRoll((withFocus: boolean) => {
     // What pays for it may have gone while the dice were in the air.
     if (withFocus ? !focus?.held : play.stress >= d.stress.value) return
-    const rolled = comboChain(
-      () => roll({ sides: Number(d.comboDie?.slice(1)), quantity: 1 }).total
-    )
+    const rolled = comboChain(() => roll(Number(d.comboDie?.slice(1))).total)
     const total = rolled.reduce((n, x) => n + x, 0)
     setChain(rolled)
     mark(

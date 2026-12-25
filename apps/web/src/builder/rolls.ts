@@ -9,7 +9,6 @@
  */
 import { announce, roll as rollDualityDice } from '@randsum/games/daggerheart'
 import { roll } from '@randsum/roller'
-import { diceMaximum } from '@randsum/roller/results'
 
 export type Advantage = 'advantage' | 'disadvantage' | null
 export type Outcome = 'critical' | 'hope' | 'fear'
@@ -136,9 +135,7 @@ export function rollDamage(
     return rolled.splice(lowest, 1)
   }).flat()
   // The critical adds the most the weapon's own dice could show, not a stance's extra die (p.50).
-  const extra = critical
-    ? diceMaximum(thrown.slice(0, parsed.dice.length).flatMap(r => r.rolls))
-    : 0
+  const extra = critical ? parsed.dice.reduce((n, { count, sides }) => n + count * sides, 0) : 0
   return {
     rolled,
     flat: parsed.flat,

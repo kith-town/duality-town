@@ -1,6 +1,6 @@
 /** What a GM writes about a campaign: its session log, its NPCs and their notes. Only they see it. */
 
-import { localDay } from 'kithtown'
+import { localDay, readerDay } from 'kithtown'
 import { keepPlace } from 'kithtown/ui/focus'
 import { useState } from 'react'
 import { Part } from '../builder/Part'
@@ -61,11 +61,13 @@ function Foot({
   )
 }
 
-const DAY = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' })
-/** "2026-12-17" as "17 December 2026". */
+/** The session's day in the reader's order; nothing while a date is half typed (a year of five digits). */
 const dayOf = (date: string) => {
-  const at = new Date(`${date}T00:00:00Z`)
-  return Number.isNaN(at.getTime()) ? '' : DAY.format(at)
+  try {
+    return readerDay(date)
+  } catch {
+    return ''
+  }
 }
 
 export function Sessions({ c }: { c: Campaign }) {
