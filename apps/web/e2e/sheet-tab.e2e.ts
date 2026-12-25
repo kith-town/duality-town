@@ -65,6 +65,8 @@ test('a name opens a note with its small print, by mouse, finger or keyboard', a
   await expect(note(page)).toHaveCount(1)
   await expect(note(page)).toContainText('11 Wizard')
   await expect(note(page)).toContainText('+1 Nimble')
+  // The Proficiency's gold is around the whole damage, never a part of it.
+  await expect(page.locator('.wp-damage .prof')).toHaveText('1d6')
   await page.getByRole('button', { name: 'Greatstaff: 1d6 damage' }).click()
   await expect(note(page)).toHaveCount(1)
   await expect(note(page)).toContainText('Proficiency × d6')

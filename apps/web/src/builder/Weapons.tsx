@@ -69,18 +69,11 @@ export function AttackBlock({
   )
 }
 
-/** Damage with the Proficiency in it in gold, as the number over the weapons is. */
+/** Damage, in a gold ring where the Proficiency counts its dice, as gold is the number over the
+    weapons. The ring holds all of it: around a part, it reads as a badge beside a broken number. */
 function Dice({ notation, prof }: { notation: string; prof: number }) {
-  return notation.split(/(\d+(?=d\d))/).map((part, i) =>
-    i % 2 && Number(part) === prof ? (
-      // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one number, in their order
-      <span key={i} className="prof">
-        {part}
-      </span>
-    ) : (
-      part
-    )
-  )
+  const counted = notation.match(/\d+(?=d\d)/g)?.some(n => Number(n) === prof)
+  return counted ? <span className="prof">{notation}</span> : notation
 }
 
 /** The damage a die, a weapon or a beast deals, before anything is added to it. */
