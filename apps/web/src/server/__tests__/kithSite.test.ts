@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'bun:test'
-import type { ProvisionCall } from 'kithtown/kith/worker'
 import { waitingFor } from 'kithtown/worker/auth'
 import { adopt, ProvisionRefusal, provision, siteAccount } from '../kithSite'
 import type { TableRoomStub, TableRooms } from '../tables'
@@ -13,7 +12,7 @@ const INPUT = {
   avatarUrl: null,
   kithCampaignId: 'hollow-crown',
   campaignName: 'The Hollow Crown'
-} satisfies ProvisionCall
+}
 
 function world() {
   const sql = testSql()
