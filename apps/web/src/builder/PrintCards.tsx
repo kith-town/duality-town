@@ -5,11 +5,12 @@
  * card, nine to a page.
  */
 import { Fragment, type ReactNode, useState } from 'react'
+import { cap } from '../lib/words'
 import { inHand } from './Carried'
 import { type Character, type Derived, derive } from './character'
 import type { DomainCard } from './data'
 import { Halves, PageName } from './Halves'
-import { cap, Md } from './marks'
+import { Md } from './marks'
 import { PrintCard } from './PrintCard'
 import type { SheetWeapon } from './stats'
 import { href } from './store'

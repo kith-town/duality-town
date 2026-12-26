@@ -1,0 +1,19 @@
+---
+import type { CollectionName, Entity } from 'daggerheart-reference'
+import { figuresOf, thresholdsOf } from '../lib/entry'
+import DomainChip from './DomainChip.astro'
+import Figures from './Figures.astro'
+import Thresholds from './Thresholds.astro'
+
+/** What heads an entry, on its page and its card: a class's domains, then its numbers. */
+interface Props {
+  collection: CollectionName
+  entity: Entity<CollectionName>
+}
+const { collection, entity } = Astro.props
+const domains = collection === 'classes' ? (entity as Entity<'classes'>).domains : undefined
+const thresholds = thresholdsOf(collection, entity)
+---
+{domains && <p class="chips">{domains.map((d) => <DomainChip domain={d} />)}</p>}
+<Figures figures={figuresOf(collection, entity)} />
+{thresholds && <Thresholds major={thresholds.major} severe={thresholds.severe} />}

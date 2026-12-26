@@ -45,7 +45,6 @@
         "@randsum/games": "10.1.0",
         "@randsum/roller": "10.1.0",
         "@randsum/ui": "10.1.0",
-        "arctic": "3.7.0",
         "daggerheart-reference": "workspace:*",
         "discord-bot": "workspace:*",
         "kithtown": "catalog:",
@@ -75,7 +74,6 @@
       "name": "tools",
       "version": "0.0.0",
       "dependencies": {
-        "daggerheart-reference": "workspace:*",
         "kithtown": "catalog:",
       },
       "devDependencies": {

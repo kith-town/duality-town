@@ -7,11 +7,11 @@ import Side from '../../components/Side.astro'
 import Base from '../../layouts/Base.astro'
 import { COLLECTION_ORDER, collectionTitle, diffUrl } from '../../lib/changelog'
 import { all, ref } from '../../lib/srd'
+import { cap } from '../../lib/words'
 
 const list = editions().slice().reverse()
 const pairs = new Map(editionPairs().map(p => [p.after.edition.version, p.before.edition.version]))
 const { sources, entries } = errata()
-const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 const nameOf = (c: CollectionName, slug: string) => all(c).find(e => e.slug === slug)?.name ?? slug
 
 const ledger = sources
@@ -88,7 +88,7 @@ const contents = [
     <section class="wide" id={source.id}>
       <h2>{source.title}</h2>
       <p class="says">
-        {upperFirst(source.corrects)}, {longDay(source.date)}. {count} {count === 1 ? 'entry' : 'entries'}.{' '}
+        {cap(source.corrects)}, {longDay(source.date)}. {count} {count === 1 ? 'entry' : 'entries'}.{' '}
         <a href={source.url} target="_blank" rel="noopener">Official errata<span aria-hidden="true"> ↗</span></a>
       </p>
       {groups.map(({ collection, rows }) => (

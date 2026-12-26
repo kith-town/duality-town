@@ -78,7 +78,6 @@ type Linking = {
   kith_asked_id: string | null
   person: string | null
   pick: string | null
-  off: number
 }
 
 /**
@@ -104,7 +103,7 @@ export async function linkUp(
       let row = await linking(sql, id)
       while (row !== null) {
         const name = row.name.trim()
-        if (row.off || name === '') return 'alone'
+        if (name === '') return 'alone'
         if ((await heldCopy(sql, id)) !== null) return 'linked'
         if (row.kith_campaign_id === null && row.kith_asked_id !== null && pick === undefined)
           return 'alone'
@@ -180,9 +179,7 @@ const linking = (sql: Sql, id: string) =>
     `select t.owner_id, t.campaign_id, t.name, t.kith_campaign_id, t.kith_asked_id,
        ${PERSON} as person,
        (select p.kith_campaign_id from kith_picks p
-         where p.account_id = t.owner_id and p.campaign_id = t.campaign_id) as pick,
-       exists (select 1 from kith_off o
-         where o.account_id = t.owner_id and o.campaign_id = t.campaign_id) as off
+         where p.account_id = t.owner_id and p.campaign_id = t.campaign_id) as pick
      from live_tables t join accounts a on a.account_id = t.owner_id where t.id = ?`,
     id
   )

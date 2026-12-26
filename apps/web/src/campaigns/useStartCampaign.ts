@@ -11,10 +11,10 @@ import { useEffect, useRef, useState } from 'react'
 import { sessionState, signIn, subscribeSession } from '../lib/auth/session'
 import { NOTICE_MS } from '../lib/auth/signInFailed'
 import { ImportError } from '../lib/backup'
+import { newId } from '../lib/newId'
 import { captureException } from '../lib/observability'
 import { navigate } from '../lib/router'
 import { refreshTables } from '../table/tables'
-import { uid } from './campaign'
 import {
   cameBack,
   keepPress,
@@ -142,7 +142,7 @@ export function useStartCampaign(): Starting {
 
   const create = (ask = readStart) => {
     if (going.current !== null) return
-    nextId.current ??= uid()
+    nextId.current ??= newId()
     const id = nextId.current
     const go: Going['go'] = async (picked, still) => {
       await openNew(id, picked, still)

@@ -1,9 +1,10 @@
 /** What a character attacks with, on the sheet's Play page: a block to each, and its Attack. */
 import type { ReactNode } from 'react'
+import { cap } from '../lib/words'
 import { allCounted } from './abilities'
 import { type Derived, TRAITS } from './character'
 import { gearPath } from './homebrew'
-import { cap, Md } from './marks'
+import { Md } from './marks'
 import { Note } from './Note'
 import type { RollAsk } from './rollAsk'
 import { weaponAsk, weaponTraits } from './rollAsks'

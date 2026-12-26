@@ -6,7 +6,8 @@
  * style, never the printed cards' (DPCGL §1.5), and carries the compatibility line.
  */
 import type { CollectionName, Entity } from 'daggerheart-reference'
-import { an, cap, SECTIONS, sectionOf, TIER_LEVELS } from '../lib/collections'
+import { an, SECTIONS, sectionOf, TIER_LEVELS } from '../lib/collections'
+import { cap } from '../lib/words'
 
 export type PreviewKind = CollectionName | 'rules'
 

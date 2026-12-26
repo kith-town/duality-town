@@ -2,9 +2,9 @@
 
 import { type ReactNode, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { cap } from '../lib/words'
 import { type Character, type Derived, type Play, TRAITS, type Trait } from './character'
 import type { Desk } from './desk'
-import { cap } from './marks'
 import { Note } from './Note'
 import { Uses } from './Rest'
 import { askTitle, beastAsk } from './rollAsks'

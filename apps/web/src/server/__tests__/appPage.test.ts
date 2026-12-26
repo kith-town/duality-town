@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test'
 import { appMeta, appPage, type Seats } from '../appPage'
 import type { Identity } from '../auth/index'
 import { CHARACTERS_PATH, handleCharacters } from '../characters'
-import { handleShared } from '../shares'
+import { handleSheets } from '../sheets'
 import type { TableRoomStub } from '../tables'
 import { testSql } from './db'
 
@@ -84,7 +84,7 @@ function world() {
       },
       seats
     )
-  const read = (path: string) => handleShared(new Request(`${ORIGIN}${path}`), sql)
+  const read = (path: string) => handleSheets(new Request(`${ORIGIN}${path}`), sql)
   return { sql, save, open, read, shells, as }
 }
 

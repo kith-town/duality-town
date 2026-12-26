@@ -20,8 +20,8 @@ import {
 } from 'kithtown/kith/ui/react/campaign-card'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { sessionState } from '../lib/auth/session'
-import { hadSection, sawSection } from '../table/kithSection'
-import type { TableInfo } from '../table/tables'
+import { sawSection } from '../table/kithSection'
+import type { TableInfo } from '../table/protocol'
 import type { Campaign } from './campaign'
 import { InvitePress } from './Invite'
 import { OnceOpen, useCampaignTable } from './LiveTable'
@@ -44,12 +44,10 @@ const ASKED_AGAIN_MS = 60_000
 const ASKED_AGAIN = '?again'
 
 /**
- * The table's Kith.town side: the Kith table; `off`, its GM took it off Kith.town
- * (as the page allowed before); `why`, the card's reason for no table.
+ * The table's Kith.town side: the Kith table; `why`, the card's reason for no table.
  */
 type Side = {
   table: ManagedTable | null
-  off?: true
   why?: CampaignCardWaiting
 }
 
@@ -62,7 +60,6 @@ async function kithSide(id: string, path: string, init: RequestInit = {}): Promi
   })
   const said = (await res.json().catch(() => ({}))) as {
     table?: ManagedTable | null
-    off?: boolean
     why?: CampaignCardWaiting
     errorMessage?: string
   }
@@ -70,7 +67,6 @@ async function kithSide(id: string, path: string, init: RequestInit = {}): Promi
     throw new Error(said.errorMessage ?? `Kith.town could not be reached (${res.status})`)
   return {
     table: said.table ?? null,
-    ...(said.off === true ? { off: true as const } : {}),
     ...(said.why === undefined ? {} : { why: said.why })
   }
 }
@@ -112,9 +108,8 @@ export function useKith(
       if (id === null) return
       saves.current++
       lastRead.set(readerOf(id), side)
-      // Neither: Kith.town could not be reached, or is still being set up, which says nothing.
-      if (side.off) sawSection({ id, campaignId }, false)
-      else if (side.table) sawSection({ id, campaignId }, true)
+      // None: Kith.town could not be reached, or is still being set up, which says nothing.
+      if (side.table) sawSection({ id, campaignId })
       setRead({ id, side })
     },
     [id, campaignId]
@@ -179,13 +174,6 @@ export function answerWanted({ side }: Kith): string | undefined {
   const next = side && 'table' in side ? side.table?.next : undefined
   return next?.canAnswer && !next.myIntent ? 'The next session wants your answer' : undefined
 }
-
-/**
- * Whether players have the tab: not where the GM took the campaign off Kith.town. Until that
- * is read, as it was when this browser last read it.
- */
-export const hasKithTab = (id: string, { side }: Kith): boolean =>
-  side && 'table' in side ? !side.off : hadSection(id) !== false
 
 /** While Kith.town is first asked. */
 const Asking = () => (
@@ -344,7 +332,7 @@ function GmKith({
   kith: Kith
 }) {
   // Not on Kith.town yet: its side is being set up after the table opened, so read again.
-  const waiting = side !== undefined && 'table' in side && side.table === null && !side.off
+  const waiting = side !== undefined && 'table' in side && side.table === null
   useEffect(() => {
     if (!waiting) return
     let live = true
@@ -373,11 +361,7 @@ function GmKith({
   if (side.why) return <KithWhyNot why={side.why} gm />
   return (
     <section className="kith" aria-label="Kith.town">
-      <p className="says">
-        {side.off
-          ? 'You took this campaign off Kith.town. It still works here.'
-          : 'This campaign’s schedule is kept somewhere else.'}
-      </p>
+      <p className="says">This campaign’s schedule is kept somewhere else.</p>
     </section>
   )
 }

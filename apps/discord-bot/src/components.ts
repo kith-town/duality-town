@@ -194,8 +194,6 @@ export function track(marked: number, total: number, on = '■', off = '□'): s
 export const asWritten = (text: string) =>
   text.replace(/[\\*_~`|[\]()<>#@]/g, '\\$&').replaceAll('://', ':\u200b//')
 
-export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
-
 export const signed = (n: number) => (n < 0 ? `−${-n}` : `+${n}`)
 
 /** SRD text's source as its own field, its page, then the licence line under it. */

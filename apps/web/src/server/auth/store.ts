@@ -5,48 +5,14 @@
  */
 import { forgetAccount as forgetSignIn } from 'kithtown/worker/auth'
 import type { Sql } from '../db'
+import { OWNED } from './owned'
 
 export { SESSION_MS, waitingFor } from 'kithtown/worker/auth'
 
-/**
- * Everything the account saved: its characters and their share links, its
- * campaigns, their kept versions, tables, seats and Discord channels.
- * Each table that holds an account's rows is named here, so nothing relies on
- * the database enforcing its foreign keys.
- */
+/** Everything the account saved, named table by table (`owned.ts`), so nothing relies on the database enforcing its foreign keys. */
 export async function forgetSavedRows(sql: Sql, accountId: string): Promise<void> {
-  await sql.run('delete from character_shares where account_id = ?', accountId)
-  await sql.run('delete from characters where account_id = ?', accountId)
-  await sql.run('delete from saved_versions where account_id = ?', accountId)
-  await sql.run('delete from discord_channels where account_id = ?', accountId)
-  await sql.run('delete from channels_let_go where account_id = ?', accountId)
-  await sql.run('delete from campaigns where account_id = ?', accountId)
-  await sql.run(
-    'delete from table_seats where account_id = ? or table_id in (select id from live_tables where owner_id = ?)',
-    accountId,
-    accountId
-  )
-  await sql.run(
-    'delete from seat_removals where account_id = ? or table_id in (select id from live_tables where owner_id = ?)',
-    accountId,
-    accountId
-  )
-  await sql.run(
-    'delete from kith_seat_asks where account_id = ? or table_id in (select id from live_tables where owner_id = ?)',
-    accountId,
-    accountId
-  )
-  await sql.run(
-    'delete from kith_copies where table_id in (select id from live_tables where owner_id = ?)',
-    accountId
-  )
-  await sql.run('delete from seat_leaves where account_id = ?', accountId)
-  await sql.run('delete from kith_off where account_id = ?', accountId)
-  await sql.run('delete from kith_linked where account_id = ?', accountId)
-  await sql.run('delete from kith_picks where account_id = ?', accountId)
-  // No longer written: a GM can't hide the Kith.town tab. What was kept goes with the account.
-  await sql.run('delete from kith_hidden where account_id = ?', accountId)
-  await sql.run('delete from live_tables where owner_id = ?', accountId)
+  for (const { table, gone } of OWNED)
+    await sql.run(`delete from ${table} where ${gone}`, accountId)
 }
 
 /** The account, every session it has and everything it saved, gone. */

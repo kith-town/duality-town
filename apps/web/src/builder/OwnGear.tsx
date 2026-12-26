@@ -1,4 +1,7 @@
 /** The table's own weapons and armor on the Builder's gear pages: write one in, change it, delete it. */
+
+import { newId } from '../lib/newId'
+import { cap, RANGES } from '../lib/words'
 import type { Character } from './character'
 import {
   DAMAGE_DICE,
@@ -14,13 +17,10 @@ import {
   type OwnWeapon,
   ownSlug,
   putAway,
-  RANGES,
   saveOwn,
   WEAPON_TRAITS,
   writtenDice
 } from './homebrew'
-import { cap } from './marks'
-import { newId } from './store'
 
 type Any = OwnWeapon | OwnArmor
 /** Gear as the form has it, before it is saved. */

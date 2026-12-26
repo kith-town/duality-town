@@ -8,6 +8,7 @@
  * `Character` goes here too, optional, so older files still import.
  */
 import { z } from 'zod'
+import { RANGES } from '../lib/words'
 import { ADVANCEMENT_KINDS, type AdvancementKind } from './advancements'
 import { type Character, TRAITS } from './character'
 import { HAND_STATS, type HandStat, MAX_BONUS, MAX_WHY } from './handBonus'
@@ -18,7 +19,6 @@ import {
   MAX_FEATURE,
   MAX_NAME,
   OWN_HELD,
-  RANGES,
   WEAPON_TRAITS
 } from './homebrew'
 import { MAX_PROJECT_NAME, MAX_PROJECT_NOTE, MAX_PROJECTS, MAX_START } from './projects'
@@ -127,7 +127,6 @@ const play = z.object({
   vault: z.array(slug),
   notes: z.string(),
   conditions: z.array(z.string()),
-  collapsed: z.array(z.string()),
   feed: count,
   loadoutMax: count,
   used: z.array(z.string()),

@@ -9,7 +9,7 @@ import type { Sql } from './db'
 import { type Played, shownOf } from './kithCharacter'
 import { PERSON } from './kithSeats'
 import { nameable } from './kithTable'
-import { bringPending, type TableRooms, wake } from './tables'
+import { type TableRooms, wake } from './tables'
 
 /** Throws when it can't say: an empty answer would tell Kith.town that nobody has a character. */
 export async function characters(
@@ -27,7 +27,6 @@ export async function characters(
   )
   if (table === null) throw new Error('no such campaign here')
   await wake(sql, table.id, rooms)
-  await bringPending(sql, table.id, rooms)
   const seats = await sql.all<{ account_id: string; person: string | null }>(
     `select s.account_id, ${PERSON} as person from table_seats s
        join accounts a on a.account_id = s.account_id where s.table_id = ?

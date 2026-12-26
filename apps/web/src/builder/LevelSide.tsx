@@ -4,11 +4,11 @@
  */
 import type { ReactNode } from 'react'
 import { useMedia } from '../lib/useMedia'
+import { cap } from '../lib/words'
 import { callName, classLine } from './callName'
 import { type Character, type Derived, TRAITS } from './character'
 import { Face } from './Face'
 import { Figure, PageName } from './Halves'
-import { cap } from './marks'
 import { Note } from './Note'
 import { href } from './store'
 import { TRAIT_VERBS } from './traitSpread'

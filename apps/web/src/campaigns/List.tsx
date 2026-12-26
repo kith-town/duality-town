@@ -15,12 +15,14 @@ import BackupTools from '../components/BackupTools'
 import { SAVED_WHERE } from '../components/SaveNotice'
 import { signIn } from '../lib/auth/session'
 import { download, fileName, parseJson } from '../lib/backup'
+import { newId } from '../lib/newId'
 import { useSignedOutHere } from '../lib/settling'
 import type { SyncStatus } from '../lib/syncStatus'
+import type { TableInfo } from '../table/protocol'
 import { useTable } from '../table/socket'
-import { type TableInfo, useTables } from '../table/tables'
+import { useTables } from '../table/tables'
 import { exportCampaigns, importCampaigns } from './backup'
-import { type Campaign, uid } from './campaign'
+import type { Campaign } from './campaign'
 import { tierOf } from './encounter'
 import { counted } from './parts'
 import { partyTier, resolve } from './party'
@@ -52,7 +54,7 @@ export function List({
   const starting = useStartCampaign()
   const importFile = async (text: string) => {
     const ids = new Set(characters.map(x => x.id))
-    const { items, rejected } = importCampaigns(parseJson(text), uid, ids)
+    const { items, rejected } = importCampaigns(parseJson(text), newId, ids)
     if (items.length > 0) await starting.mayImport()
     addCampaigns(items)
     const added =

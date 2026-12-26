@@ -1,14 +1,12 @@
 /**
  * Campaigns live in this browser's localStorage, like the Builder's characters,
  * and, for someone signed in, in their account too (`sync.ts` listens here).
- * One external store for every component and tab; hash routes so a campaign
- * and an encounter have a link.
+ * The store is `lib/listStore.ts`'s.
  */
-import { useSyncExternalStore } from 'react'
 import { type SheetPage, sheetPage } from '../builder/store'
-import { isPlayed, pruneLast } from '../lib/lastOpened'
-import { routeParts, subscribeRoute } from '../lib/router'
-import type { LocalChange } from '../lib/sync'
+import { isPlayed } from '../lib/lastOpened'
+import { createListStore } from '../lib/listStore'
+import { routeHook } from '../lib/useRoute'
 import { type Campaign, upgrade } from './campaign'
 import type { SrdAdversary, SrdEnvironment } from './data'
 import {
@@ -21,115 +19,32 @@ import {
 } from './homebrew'
 import { forgetAgreed } from './roomSync'
 
-const KEY = 'duality.campaigns.v1'
+const store = createListStore<Campaign>({
+  key: 'duality.campaigns.v1',
+  kind: 'campaign',
+  upgrade,
+  opensElsewhere: isPlayed
+})
 
-let cache: Campaign[] | null = null
-const listeners = new Set<() => void>()
-
-function read(): Campaign[] {
-  try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? '[]')
-    if (!Array.isArray(raw)) return []
-    return raw
-      .filter((c): c is Campaign => c?.version === 1 && typeof c.id === 'string')
-      .map(upgrade)
-  } catch {
-    return []
-  }
-}
-
-// Another tab wrote the list: read it again, even while no component here is listening.
-if (typeof window !== 'undefined')
-  window.addEventListener('storage', e => {
-    if (e.key === KEY) cache = null
-  })
-
-function snapshot(): Campaign[] {
-  if (!cache) cache = read()
-  return cache
-}
-
-function write(list: Campaign[]) {
-  cache = list
-  try {
-    localStorage.setItem(KEY, JSON.stringify(list))
-  } catch {
-    // Storage is full or blocked: keep working from memory.
-  }
-  pruneLast('campaign', last => isPlayed(last) || list.some(c => c.id === last.id))
-  for (const l of listeners) l()
-}
-
-function subscribe(listener: () => void) {
-  const onStorage = (e: StorageEvent) => {
-    if (e.key !== KEY) return
-    cache = null
-    listener()
-  }
-  listeners.add(listener)
-  window.addEventListener('storage', onStorage)
-  return () => {
-    listeners.delete(listener)
-    window.removeEventListener('storage', onStorage)
-  }
-}
-
-const changeListeners = new Set<(change: LocalChange<Campaign>) => void>()
-/** Tells `sync.ts` of each campaign saved or deleted on this device. */
-export function onLocalChange(listener: (change: LocalChange<Campaign>) => void): () => void {
-  changeListeners.add(listener)
-  return () => changeListeners.delete(listener)
-}
-const tell = (change: LocalChange<Campaign>) => {
-  for (const l of changeListeners) l(change)
-}
-
-export const allCampaigns = (): Campaign[] => snapshot()
-
-/** The list as a sync settled it: written here without being reported back as a local change. */
-export function replaceCampaigns(list: unknown[]): void {
-  write(
-    list
-      .filter((c): c is Campaign => (c as Campaign)?.version === 1)
-      .map(upgrade)
-      .sort((a, b) => b.updatedAt - a.updatedAt)
-  )
-}
-
-export function useCampaigns(): Campaign[] {
-  return useSyncExternalStore(subscribe, snapshot)
-}
+export const {
+  all: allCampaigns,
+  replace: replaceCampaigns,
+  useList: useCampaigns,
+  update: updateCampaign,
+  onLocalChange
+} = store
 
 /** Campaigns new here, already given ids of their own (from a file, or `start.ts`), put first in the list. */
 export function addCampaigns(list: Campaign[]) {
-  const here = new Set(snapshot().map(c => c.id))
+  const here = new Set(allCampaigns().map(c => c.id))
   // One the account has may have come with a sync already.
-  const added = list.filter(c => !here.has(c.id))
-  write([...added, ...snapshot()])
-  for (const campaign of added) tell({ kind: 'save', item: campaign })
-}
-
-export function updateCampaign(id: string, change: (c: Campaign) => Campaign) {
-  let saved: Campaign | undefined
-  let was: Campaign | undefined
-  write(
-    snapshot().map(c => {
-      if (c.id !== id) return c
-      const next = change(c)
-      if (next === c) return c
-      // Later than the copy it changes, even when another device's clock runs ahead.
-      saved = { ...next, updatedAt: Math.max(Date.now(), c.updatedAt + 1) }
-      was = c
-      return saved
-    })
-  )
-  if (saved && was) tell({ kind: 'save', item: saved, was })
+  store.add(list.filter(c => !here.has(c.id)))
 }
 
 export function deleteCampaign(id: string) {
-  write(snapshot().filter(c => c.id !== id))
+  store.write(allCampaigns().filter(c => c.id !== id))
   forgetAgreed(id)
-  tell({ kind: 'delete', id })
+  store.tell({ kind: 'delete', id })
 }
 
 /* ---- Homebrew, kept inside its campaign ---- */
@@ -251,21 +166,7 @@ export function parse(parts: string[]): Route {
   }
 }
 
-let lastPath = ''
-let lastRoute: Route = { view: 'list' }
-export function useRoute(): Route {
-  return useSyncExternalStore(
-    listener => subscribeRoute(BASE, listener),
-    () => {
-      if (window.location.pathname !== lastPath) {
-        lastPath = window.location.pathname
-        lastRoute = parse(routeParts(BASE, window.location))
-      }
-      return lastRoute
-    },
-    () => lastRoute
-  )
-}
+export const useRoute = routeHook<Route>(BASE, parse, { view: 'list' })
 
 const g = (id: string) => `${BASE}g/${id}/`
 export const href = {

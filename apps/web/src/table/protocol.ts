@@ -9,7 +9,7 @@
  */
 import { CONDITIONS } from '../builder/character'
 import { MAX_PROJECT_NAME, MAX_PROJECTS, MAX_START } from '../builder/projects'
-import type { Countdown } from '../campaigns/encounter'
+import { type Countdown, MAX_FEAR } from '../campaigns/encounter'
 import { type Rules, readRules } from '../campaigns/rulesets'
 
 /** The subprotocol a table socket speaks; the room refuses a socket without it. */
@@ -27,7 +27,6 @@ export const CLOSED = {
   removed: 4002
 } as const
 
-export const MAX_FEAR = 12
 export const MAX_COUNTDOWNS = 40
 /** A character body, the Builder's JSON: a full level 10 sheet is well under this. */
 export const MAX_CHARACTER_BYTES = 64 * 1024
@@ -43,8 +42,6 @@ export type Seat = {
   name: string
   /** The character the player brought, as the Builder saves it, notes left out; null until they pick one. */
   character: unknown | null
-  /** Whether a socket of theirs is open now. */
-  online: boolean
 }
 
 /** The marks a suggestion may set, as the sheet keeps them. */
@@ -145,7 +142,7 @@ export type TableSnapshot = {
   countdowns: Countdown[]
   /** The optional rules the campaign plays by (`campaigns/rulesets.ts`). */
   rules: Rules
-  gm: { accountId: string; name: string; online: boolean }
+  gm: { accountId: string; name: string }
   seats: Seat[]
   /** Suggestions waiting: all of them for the GM, a player's own for a player. */
   suggestions: Suggestion[]
@@ -339,3 +336,23 @@ export function readClientMessage(raw: string | ArrayBuffer): ClientMessage | nu
       return null
   }
 }
+
+/** A live table as an account that runs it or sits at it lists it. */
+export type TableInfo = {
+  id: string
+  name: string
+  role: 'gm' | 'player'
+  gmName: string
+  /** The GM's own: which campaign the table is for, and its invite, unless Kith.town has none for it now. */
+  campaignId?: string
+  invite?: string
+  /** Players Kith.town has on it who have not signed in here yet, so they have no seat. */
+  waiting?: { person: string; name: string }[]
+  /** A player's: its GM's campaign, so that page's address, shared by the GM or Kith.town, finds theirs. */
+  playing?: string
+  /** The Kith table it is linked to (docs/adr/006-kith-managed-tables.md), when it is. */
+  kithCampaignId?: string
+}
+
+/** An invite as its page shows it, before a seat is taken. */
+export type Invited = { name: string; gmName: string; joined: boolean }

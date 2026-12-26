@@ -79,7 +79,3 @@ export const TIER_LEVELS: Record<number, string> = {
 
 /** A name with its article: "an Assassin", "a Bard". */
 export const an = (s: string): string => `${/^[aeiou]/i.test(s) ? 'an' : 'a'} ${s}`
-
-export function cap(s: string): string {
-  return s.charAt(0).toUpperCase() + s.slice(1)
-}

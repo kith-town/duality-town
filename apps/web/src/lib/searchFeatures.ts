@@ -1,7 +1,7 @@
-import { cap } from './collections'
 import { anchor } from './md'
 import type { SearchRow } from './search'
 import { all, ref } from './srd'
+import { cap } from './words'
 
 /**
  * Features by their own names: "Rally" opens it on the Bard's page, where its block has the id

@@ -1,4 +1,5 @@
 /** What Demiplane's PDF says of gear: names matched to the SRD's, and the weapons in the inventory. */
+import { cap } from '../lib/words'
 import { type Character, type Item, item } from './character'
 import { ARMOR, CONSUMABLES, ITEMS, WEAPONS } from './data'
 import { MAX_CARRIED } from './hands'
@@ -23,8 +24,6 @@ export const text = (f: PdfFields, key: string) => {
   const v = f[key]
   return typeof v === 'string' ? v.trim() : ''
 }
-
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 /**
  * What an SRD weapon, armor, item or consumable does, for its note in Inventory:

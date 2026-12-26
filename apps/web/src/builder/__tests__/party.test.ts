@@ -33,8 +33,7 @@ describe('the party at a table', () => {
     const seat = (accountId: string, character: unknown): Seat => ({
       accountId,
       name: accountId,
-      character,
-      online: false
+      character
     })
     const party = partyOf(
       {

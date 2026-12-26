@@ -2,6 +2,7 @@
  * The Druid's Beastform (SRD 2.0 p.14-18) and the Beastbound Ranger's
  * companion (p.21-22): what each adds to a character, as plain functions.
  */
+import { RANGES } from '../lib/words'
 import type { Trait } from './character'
 import { BEASTFORMS, find } from './data'
 
@@ -154,7 +155,6 @@ export const newCompanion = (): Companion => ({
   training: []
 })
 
-const RANGES = ['Melee', 'Very Close', 'Close', 'Far', 'Very Far']
 const COMPANION_DICE = [6, 8, 10, 12]
 export const COMPANION_EVASION = 10
 

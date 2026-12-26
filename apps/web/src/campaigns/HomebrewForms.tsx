@@ -1,14 +1,15 @@
 /** The homebrew editor's fields: an adversary's stat block, an environment's, and the features of either. */
+
 import { Button } from 'kithtown/ui/react/button'
 import { cloneElement, type ReactElement, useId, useState } from 'react'
 import { Part } from '../builder/Part'
+import { RANGES } from '../lib/words'
 import { TYPE_NOTES, TYPES } from './data'
 import { type AdversaryType, BP_COST } from './encounter'
-import { playable } from './fight'
 import { type HomebrewAdversary, type HomebrewEnvironment, toTier } from './homebrew'
 import { Check } from './parts'
+import { playable } from './roster'
 
-const RANGES = ['Melee', 'Very Close', 'Close', 'Far', 'Very Far'] as const
 const DAMAGE = ['physical', 'magic', 'physical or magic'] as const
 const ENV_TYPES = ['Event', 'Exploration', 'Social', 'Traversal'] as const
 

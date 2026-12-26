@@ -185,13 +185,10 @@ describe('a campaign that is not on Kith.town', () => {
   it('changes here alone, and asks nothing of it', async () => {
     const w = world()
     const { sql, kith, tables, campaigns, here } = w
-    await sql.run(
-      "insert into kith_off (account_id, campaign_id, off_at) values (?, 'camp1', 0)",
-      GM.accountId
-    )
+    kith.state.up = false
     await w.save('Marlowe')
     const { id, invite } = await w.open()
-    kith.state.up = false
+    await sql.run("update live_tables set kith_asked_id = '' where id = ?", id)
     kith.state.asks.length = 0
     for (const one of [RAE, KIT])
       expect((await tables(one, 'POST', 'join/', { invite })).status).toBe(200)

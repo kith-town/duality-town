@@ -88,13 +88,6 @@ it('says each player’s character as it was last saved, by the name Kith.town h
   expect(await ask()).toEqual([{ person: '900000000000000002', name: 'Tansy', sheetUrl: null }])
 })
 
-it('has a character that waited for its seat', async () => {
-  const { run, save, ask } = world()
-  save('rae', 'wren', { name: 'Wren' })
-  run("update table_seats set pending_character = 'wren' where account_id = 'rae'")
-  expect(await ask()).toMatchObject([{ name: 'Wren' }])
-})
-
 it('never answers that nobody has one when it can’t say', async () => {
   const { state, run, ask } = world()
   await expect(ask({ ...ASKED, siteCampaignId: 'other' })).rejects.toThrow()

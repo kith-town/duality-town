@@ -58,7 +58,7 @@ function table() {
   }
   const listed = async (who: Identity) =>
     (await (await call(who, 'GET')).json()) as CharactersAnswer
-  return { call, listed }
+  return { call, listed, sql }
 }
 
 const sheet = (id: string, updatedAt: number, name = 'Marlowe') => ({
@@ -104,6 +104,24 @@ describe('saved characters', () => {
     const stale = await call(RAE, 'PUT', '/abc12345', sheet('abc12345', 10, 'Older'))
     expect((await stale.json()) as unknown).toEqual(sheet('abc12345', 20, 'Newer'))
     expect((await listed(RAE)).characters).toEqual([sheet('abc12345', 20, 'Newer')])
+  })
+
+  it('keep a newer edit that lands while an older one is being saved', async () => {
+    const { call, listed, sql } = table()
+    await call(RAE, 'PUT', '/abc12345', sheet('abc12345', 10))
+    const { first } = sql
+    let landed = false
+    sql.first = async (query, ...bindings) => {
+      const row = await first(query, ...bindings)
+      if (!landed && query.startsWith('select id, body')) {
+        landed = true
+        await call(RAE, 'PUT', '/abc12345', sheet('abc12345', 30, 'Newer'))
+      }
+      return row as never
+    }
+    const late = await call(RAE, 'PUT', '/abc12345', sheet('abc12345', 20, 'Older'))
+    expect((await late.json()) as unknown).toEqual(sheet('abc12345', 30, 'Newer'))
+    expect((await listed(RAE)).characters).toEqual([sheet('abc12345', 30, 'Newer')])
   })
 
   it('stay deleted on every device once deleted on one', async () => {

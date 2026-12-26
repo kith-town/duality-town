@@ -21,7 +21,7 @@ import { TableStop } from '../table/stop'
 import { closeTable, useTables } from '../table/tables'
 import { CampaignFrame, TAB_NAMES, WhoIsIn } from './CampaignFrame'
 import { TableCountdowns } from './Countdowns'
-import { answerWanted, hasKithTab, PlayerKith, useKith } from './KithTab'
+import { answerWanted, PlayerKith, useKith } from './KithTab'
 import { PartyCard } from './PartyCard'
 import { NO_CHARACTER, NOT_IN_YET, Told } from './parts'
 import { RollFeed } from './RollFeed'
@@ -178,9 +178,7 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
           />
         }
         // Turned off while it is open, the rules' tab says so before it goes.
-        tabs={PLAYER_TABS.filter(t =>
-          t === 'kith' ? hasKithTab(id, kith) : t !== 'rules' || rules > 0 || tab === 'rules'
-        )}
+        tabs={PLAYER_TABS.filter(t => t !== 'rules' || rules > 0 || tab === 'rules')}
         tab={tab}
         to={t => href.tableTab(id, t)}
         counts={{ rules }}

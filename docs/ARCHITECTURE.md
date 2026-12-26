@@ -114,10 +114,9 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   without its controls (or empty, with lines to write on, for pencil); `/build/c/<id>/cards/` (`PrintCards.tsx`) lays everything
   the character holds out as poker-size cards in the site's own frame, nine to a page. The sheet's
   own address is its link: a browser that does not hold the character opens it read-only
-  (`Shared.tsx`) from the account's saved copy at `/api/sheets/<id>` (`server/shares.ts`), without
+  (`Shared.tsx`) from the account's saved copy at `/api/sheets/<id>` (`server/sheets.ts`), without
   the player's notes, following their edits, unless the player ticked Private
-  (`Character.private`). Older share links, `/build/s/<token>/` (`/api/shared/<token>`, table
-  `character_shares`), still work the same way. The party at a live table still sees a private
+  (`Character.private`). The party at a live table still sees a private
   character's sheet there.
   The party (`party.ts`, `useParty.ts`, `PartyPane.tsx`): signed in, the sheet watches every
   campaign its player sits at and finds the one its character is assigned to; the other seats'
@@ -154,8 +153,7 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   (`encounter.ts`) is the SRD's Battle Points (p.94), adjustments that follow from the roster are
   applied automatically, and countdowns follow p.91. It is drawn with the sheet's halves,
   blocks, marks and notes; its own styles are `campaigns/campaigns.css`, and a stat block is
-  `campaigns/StatBlocks.tsx`. The screen that ran a fight, and who is online, are away for now
-  (Jrvs, December 2026): a campaign keeps the marks its fights had (`campaigns/fight.ts`), and the room still says who has a socket open.
+  `campaigns/StatBlocks.tsx`. The screen that ran a fight, and who is online, went in December 2026 (Jrvs).
   A campaign page is the same for its GM and its players (`campaigns/CampaignFrame.tsx`): on the dark
   half its name, Fear (with the rests that give it, for the GM), the countdowns and who is in it, on every tab; on the light half one tab. Up to 60rem
   (`builder/PhoneTop.tsx`, shared with the sheet) the dark half is a name line, the tabs and one row of
@@ -286,8 +284,8 @@ Content (DPCGL §1.5).
   sockets served ahead of Astro.
 - **`KITH` is Kith's gateway** (a service binding to the `kith` Worker's `KithGateway`): the Kith
   table a live table is linked to ([ADR-006](adr/006-kith-managed-tables.md)). Unbound, none shows.
-- **`SHARED` is the D1 database `dh-shared`**: `accounts`, `sessions`, `characters`,
-  `character_shares` (`apps/web/migrations/*.sql`, applied by the deploy before the Worker ships).
+- **`SHARED` is the D1 database `dh-shared`**: `accounts`, `sessions`, `characters` and
+  more (`apps/web/migrations/*.sql`, applied by the deploy before the Worker ships).
   Triggers keep each character's and campaign's last ten overwritten versions in `saved_versions`,
   at most one every ten minutes (one a minute when a save made it much shorter), for putting lost
   work back by hand ([ops/undo.md](ops/undo.md)).

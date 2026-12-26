@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'bun:test'
 import type { RelayBinding } from 'kithtown/bot/relay'
 import { fakeKith } from 'kithtown/client/testing'
-import type { StopPressed } from '../../table/protocol'
+import type { StopPressed, TableInfo } from '../../table/protocol'
 import { stopSaid } from '../../table/stop'
 import type { Identity } from '../auth/index'
 import { linked, STOP_FAILED, stopped } from '../stop'
 import { stopByBot } from '../stopByBot'
 import { TableLogic } from '../table/room'
-import { handleTables, type TableInfo, type TableRooms } from '../tables'
+import { handleTables, type TableRooms } from '../tables'
 import { roomSql, testSql } from './db'
 import * as kithed from './kithed'
 
@@ -135,7 +135,7 @@ async function world() {
     await kithed.link(sql, rooms, kith, t.id, { name: 'Marlowe' })
     posts.length = 0
   }
-  const seen = (as: Identity) => room.snapshot(as.accountId, new Set())?.stop
+  const seen = (as: Identity) => room.snapshot(as.accountId)?.stop
   /** Kith.town's word of what is up there: each press by whom, and the GM its name is for. */
   const hear = (rev: number, up: { id: string; by: Identity; gm: Identity | null }[]) => {
     const person = (p: Identity) => ({ discordId: p.discordId })
@@ -387,34 +387,6 @@ describe('the stop sign at a table', () => {
     table.liftStop('gm', third)
     const fourth = table.stop(gm, 'p4', 9 * MINUTE + 1)?.at ?? 0
     expect(table.stopTurn(fourth, 9 * MINUTE + 1)).toBe('go')
-  })
-
-  it.each([false, true])('stays up for a room that kept it the older way (shared: %p)', shared => {
-    const sql = roomSql()
-    const table = new TableLogic(sql)
-    table.open({
-      id: 't',
-      gm: { accountId: 'gm', name: 'Morgan' },
-      name: 'V',
-      fear: 0,
-      countdowns: []
-    })
-    table.seat({ accountId: 'rae', name: 'Rae' }, 0)
-    sql.exec(
-      'insert into meta (key, value) values (?, ?)',
-      'stop',
-      JSON.stringify({ at: 5, by: [{ accountId: 'rae', name: 'Rae' }], shared })
-    )
-    expect(table.snapshot('gm', new Set())?.stop).toEqual({
-      at: 5,
-      mine: false,
-      mayLift: true,
-      by: 'Rae'
-    })
-    if (shared) expect(table.liftStop('rae', 5)).toBeNull()
-    // Shared with somebody who has left since, it is the GM's to take down.
-    expect(table.liftStop(shared ? 'gm' : 'rae', 5)?.length).toBe(shared ? 2 : 1)
-    expect(table.snapshot('gm', new Set())?.stop).toBeNull()
   })
 
   it('is left out of the nightly backup, name and all', async () => {

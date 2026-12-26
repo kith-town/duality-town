@@ -1,9 +1,10 @@
 /** The wizard's sixth step: two cards from the class's two domains, all of them in full, side by side. */
 import { useContext } from 'react'
+import { cap } from '../lib/words'
 import { Block, isLong } from './Block'
 import { START_CARDS, startCards, toggleCard } from './character'
 import { DOMAIN_CARDS, DOMAIN_GLOSS, find } from './data'
-import { cap, DomainIcon, Md } from './marks'
+import { DomainIcon, Md } from './marks'
 import { href } from './store'
 import { Frame, PageFrame, type StepProps } from './wizardFrame'
 

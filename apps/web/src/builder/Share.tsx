@@ -4,7 +4,7 @@
  *
  * The link is the sheet's own address, `/build/c/<id>/`: anyone else who opens
  * it reads the copy saved in the player's account, read-only and without
- * notes, and a chat app previews it with the character (`server/shares.ts`,
+ * notes, and a chat app previews it with the character (`server/sheets.ts`,
  * `server/appPage.ts`). A private character (`Character.private`) is read by
  * nobody else.
  *

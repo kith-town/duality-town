@@ -36,8 +36,7 @@ async function open(page: Page, path: string) {
             environment: null,
             intensity: 'standard',
             notes: '',
-            status: 'planned',
-            table: []
+            status: 'planned'
           }
         ]
       }

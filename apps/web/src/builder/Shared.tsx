@@ -1,8 +1,7 @@
 /**
  * Someone else's sheet, read-only: opened from its address (`/build/c/<id>/`,
  * read from `/api/sheets/<id>`) in a browser that does not hold the
- * character, or from an older share link (`/build/s/<token>/`,
- * `/api/shared/<token>`; `server/shares.ts`). It is fetched, not stored:
+ * character (`server/sheets.ts`). It is fetched, not stored:
  * nothing of it goes into this browser's characters. It follows the owner's
  * edits: it is fetched again every half minute while the page is in view.
  */
@@ -10,42 +9,34 @@ import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useState } from 'react'
 import { signIn } from '../lib/auth/session'
 import { usePageTitle } from '../lib/pageTitle'
-import { navigate } from '../lib/router'
 import { useSignedOutHere } from '../lib/settling'
 import { callName } from './callName'
 import { type Character, upgrade } from './character'
 import { Halves, PageName, Waiting } from './Halves'
 import Sheet, { PAGE_NAMES } from './Sheet'
-import { href, type SheetPage, useCharacters } from './store'
+import { href, type SheetPage } from './store'
 
 const REFRESH_MS = 30_000
 
 type Got =
   { state: 'loading'; failed?: boolean } | { state: 'gone' } | { state: 'ok'; c: Character }
 
-export default function Shared(
-  props: ({ token: string } | { id: string }) & {
-    page?: SheetPage
-    /** Why a sheet that is not here may still be the player's own, when that is so. */
-    unsure?: string | null
-  }
-) {
+export default function Shared({
+  id,
+  page = 'sheet',
+  unsure
+}: {
+  id: string
+  page?: SheetPage
+  /** Why a sheet that is not here may still be the player's own, when that is so. */
+  unsure?: string | null
+}) {
   const [got, setGot] = useState<Got>({ state: 'loading' })
-  const { page = 'sheet' } = props
   usePageTitle(
     ...(got.state === 'ok' ? [page !== 'sheet' && PAGE_NAMES[page], callName(got.c)] : [])
   )
-  const source =
-    'id' in props
-      ? `/api/sheets/${encodeURIComponent(props.id)}/`
-      : `/api/shared/${encodeURIComponent(props.token)}/`
+  const source = `/api/sheets/${encodeURIComponent(id)}/`
   const signedOut = useSignedOutHere()
-  // An old link to a character this browser holds: its own sheet, at its own address.
-  const local = useCharacters()
-  const own = got.state === 'ok' && local.some(x => x.id === got.c.id) ? got.c.id : null
-  useEffect(() => {
-    if (own) navigate(href.sheet(own), true)
-  }, [own])
   const [tries, setTries] = useState(0)
   // `tries` asks again, from Try now.
   useEffect(() => {
@@ -96,12 +87,12 @@ export default function Shared(
         {null}
       </Halves>
     )
-  if (got.state === 'gone' && props.unsure)
+  if (got.state === 'gone' && unsure)
     return (
       <Halves
         side={
           <PageName back={all} title="Character sheet">
-            <p role="status">{props.unsure}</p>
+            <p role="status">{unsure}</p>
           </PageName>
         }
       >
@@ -155,8 +146,6 @@ export default function Shared(
           <a href={href.roster}>Build your own</a>
         </div>
       }
-      // An old share link keeps its pages on the token, never the id address.
-      {...('token' in props ? { at: (p: SheetPage) => href.shared(props.token, p) } : {})}
     />
   )
 }

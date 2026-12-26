@@ -260,7 +260,7 @@ describe('deleting an account', () => {
 })
 
 describe('exporting an account', () => {
-  it('downloads what deleting takes, with no share token or invite in it', async () => {
+  it('downloads what deleting takes, with no invite in it', async () => {
     const d = deps()
     const session = await signedIn(d)
     const me = await identityOf(get(AUTH_PATHS.session, session), d.sql)
@@ -278,12 +278,6 @@ describe('exporting an account', () => {
       id,
       'c1',
       '{}'
-    )
-    run(
-      'insert into character_shares (token, account_id, character_id, created_at) values (?, ?, ?, 7)',
-      'secret-share-token',
-      id,
-      'abc12345'
     )
     run(
       `insert into live_tables (id, owner_id, campaign_id, invite, name, gm_name, created_at)
@@ -304,10 +298,6 @@ describe('exporting an account', () => {
       me?.discordId ?? ''
     )
     run(
-      "insert into kith_off (account_id, campaign_id, kith_campaign_id, off_at) values (?, 'c1', 'k1', 12)",
-      id
-    )
-    run(
       "insert into kith_seat_asks (table_id, account_id, kith_campaign_id, answered_at) values ('t1', ?, 'k1', 14)",
       id
     )
@@ -324,7 +314,6 @@ describe('exporting an account', () => {
     expect(res.status).toBe(200)
     expect(res.headers.get('content-disposition')).toStartWith('attachment; filename="dt-account-')
     const text = await res.text()
-    expect(text).not.toContain('secret-share-token')
     expect(text).not.toContain('secret-invite')
     const file = JSON.parse(text) as {
       account: { discordId: string }
@@ -334,7 +323,6 @@ describe('exporting an account', () => {
     expect(file.data).toEqual({
       characters: [{ id: 'abc12345', body: { id: 'abc12345', name: 'Ash' }, updatedAt: 5 }],
       campaigns: [{ id: 'c1', body: {}, updatedAt: 6 }],
-      sharedCharacters: [{ characterId: 'abc12345', sharedAt: 7 }],
       tablesYouRun: [
         {
           id: 't1',
@@ -345,10 +333,9 @@ describe('exporting an account', () => {
           kithCampaignId: null
         }
       ],
-      seats: [{ tableId: 't1', joinedAt: 9, pendingCharacter: null }],
+      seats: [{ tableId: 't1', joinedAt: 9 }],
       discordChannels: [{ channelId: '111', guildId: '222', campaignId: 'c1', boundAt: 10 }],
       discordChannelsLetGo: [{ channelId: '333', campaignId: 'c1' }],
-      campaignsOffKithTown: [{ campaignId: 'c1', kithCampaignId: 'k1', offAt: 12 }],
       kithSeatAnswers: [{ tableId: 't1', kithCampaignId: 'k1', answeredAt: 14 }],
       kithLinkedAt: 16,
       kithPicks: [{ campaignId: 'c2', kithCampaignId: 'k2', name: 'Salt', pickedAt: 17 }],

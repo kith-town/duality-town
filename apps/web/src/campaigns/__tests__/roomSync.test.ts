@@ -137,8 +137,7 @@ describe('seats in the party', () => {
   const seat = (accountId: string, name = accountId): Seat => ({
     accountId,
     name,
-    character: null,
-    online: true
+    character: null
   })
   const nobody = () => false
   const members = (p: PartyMember[] | null) => p?.map(m => [m.id, m.seat ?? null])

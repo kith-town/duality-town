@@ -1,5 +1,7 @@
 /** The session log as "Start session" reads and writes it (`LiveTable.tsx`). */
-import { type Session, uid } from './campaign'
+
+import { newId } from '../lib/newId'
+import type { Session } from './campaign'
 
 const newest = (log: Session[]) => [...log].sort((a, b) => b.number - a.number)[0]
 
@@ -23,5 +25,5 @@ export function startToday(log: Session[], today: string): Session[] {
   const { number, started, logged } = sessionToday(log, today)
   if (started) return log
   if (logged) return log.map(s => (s.number === number ? { ...s, started: today } : s))
-  return [...log, { id: uid(), number, date: today, title: '', notes: '', started: today }]
+  return [...log, { id: newId(), number, date: today, title: '', notes: '', started: today }]
 }

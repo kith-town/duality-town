@@ -2,6 +2,8 @@
  * The Play page: what you reach for on your turn. The six traits, the Experiences, what you attack
  * with, then the domain cards, each in full: the loadout, and under it the vault.
  */
+
+import { cap } from '../lib/words'
 import { counterFor } from './abilities'
 import { BeastBlock, BeastTag } from './Beast'
 import { Block, isLong } from './Block'
@@ -11,7 +13,7 @@ import { type Derived, TRAITS, VAULT_FOR_GOOD } from './character'
 import { CardRoll, FromVault } from './DeckMoves'
 import type { DomainCard } from './data'
 import type { Desk } from './desk'
-import { cap, DomainIcon, Md, working } from './marks'
+import { DomainIcon, Md, working } from './marks'
 import { Note } from './Note'
 import { Uses } from './Rest'
 import { experienceAsk, traitAsk } from './rollAsks'

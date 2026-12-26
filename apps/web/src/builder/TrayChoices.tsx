@@ -1,7 +1,7 @@
 /** What a player picks before a duality roll: the trait, the Experiences, and how it is rolled. */
 import type { ReactNode } from 'react'
+import { cap } from '../lib/words'
 import type { Trait } from './character'
-import { cap } from './marks'
 import type { Advantage } from './rolls'
 import { signed } from './stats'
 import { Facet, Opts } from './trayParts'

@@ -1,0 +1,17 @@
+---
+/**
+ * One part of a reference list, a tier or a loot table: its heading, then its entries as table
+ * rows (the `rows` slot) and as cards. `lib/listPage.ts` shows one of the two.
+ */
+interface Props {
+  id: string
+  title: string
+  note?: string | undefined
+}
+const { id, title, note } = Astro.props
+---
+<section data-group id={id}>
+  <h2 class="group-head">{title} <small>{note}</small></h2>
+  <div class="table-wrap view-rows"><slot name="rows" /></div>
+  <div class="ref-grid view-cards"><slot /></div>
+</section>

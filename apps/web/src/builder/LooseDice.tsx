@@ -4,6 +4,7 @@ import { type ReactNode, type Ref, type RefObject, useEffect, useState } from 'r
 import { type CardDice, notationOf } from './cardDice'
 import type { Character, Derived } from './character'
 import { heldFeatures } from './party'
+import { damageDetail } from './RolledFaces'
 import type { RollLog } from './rollLog'
 import { type Damage, type DamageStyle, parseDamage, rollDamage } from './rolls'
 import type { PlayFn } from './Sheet'
@@ -38,12 +39,7 @@ function throwDice(
     : high
       ? `Highest ${Math.max(...r.rolled.map(x => x.value))}`
       : `${r.total}${type ? ` ${type}` : ''}`
-  const detail = [
-    r.rolled.map(x => `d${x.sides}: ${x.value}`).join(', '),
-    ...(r.dropped ?? []).map(x => `dropped d${x.sides}: ${x.value}`),
-    ...(r.flat ? [`+${r.flat}`] : []),
-    ...(r.critical ? [`+${r.critical} critical`] : [])
-  ].join(', ')
+  const detail = damageDetail(r)
   keep({ label, result: total, detail, tone: 'damage' })
   return { label, total, detail }
 }

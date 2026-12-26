@@ -5,12 +5,13 @@
 
 import type { ReactNode } from 'react'
 import { Facets } from '../lib/Facets'
+import { cap } from '../lib/words'
 import { Block, isLong } from './Block'
 import { levelOf, MAX_LEVEL } from './character'
 import { DOMAIN_CARDS, type DomainCard, find } from './data'
 import { cardAllowed, cardPool, exchangeable, exchangePool, TIER_TOP } from './leveling'
 import { type LevelProps, withAdvancement } from './levelUpSteps'
-import { cap, DomainIcon, Md } from './marks'
+import { DomainIcon, Md } from './marks'
 
 export function DomainCardStep({
   c,

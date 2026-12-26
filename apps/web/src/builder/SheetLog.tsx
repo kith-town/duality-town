@@ -1,7 +1,7 @@
+import { cap } from '../lib/words'
 import { ADVANCEMENTS } from './advancements'
 import { type Advancement, type Character, isAchievementLevel } from './character'
 import { find } from './data'
-import { cap } from './marks'
 import type { RollLog } from './rollLog'
 import { UndoLevel } from './UndoLevel'
 

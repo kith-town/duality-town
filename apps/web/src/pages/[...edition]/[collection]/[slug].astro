@@ -5,10 +5,10 @@ import Citation from 'kithtown/ui/astro/citation'
 import ArmorTable from '../../../components/ArmorTable.astro'
 import Attack from '../../../components/Attack.astro'
 import DomainCard from '../../../components/DomainCard.astro'
-import DomainChip from '../../../components/DomainChip.astro'
+import EntryHead from '../../../components/EntryHead.astro'
+import EntryLinks from '../../../components/EntryLinks.astro'
 import ErrataNote from '../../../components/ErrataNote.astro'
 import Features from '../../../components/Features.astro'
-import Figures from '../../../components/Figures.astro'
 import Foes from '../../../components/Foes.astro'
 import LootTable from '../../../components/LootTable.astro'
 import Md from '../../../components/Md.astro'
@@ -16,15 +16,15 @@ import Near from '../../../components/Near.astro'
 import OfficialLink from '../../../components/OfficialLink.astro'
 import Seal from '../../../components/Seal.astro'
 import Side from '../../../components/Side.astro'
-import Thresholds from '../../../components/Thresholds.astro'
 import WeaponTable from '../../../components/WeaponTable.astro'
 import Base from '../../../layouts/Base.astro'
-import { cap, SECTIONS, sectionOf } from '../../../lib/collections'
-import { figuresOf, kindOf, thresholdsOf } from '../../../lib/entry'
+import { SECTIONS, sectionOf } from '../../../lib/collections'
+import { kindOf } from '../../../lib/entry'
 import { anchor } from '../../../lib/md'
 import { OFFICIAL } from '../../../lib/official'
 import { entryDescription } from '../../../lib/seo'
 import { all, bySlug, EDITION_SEGMENTS, ref } from '../../../lib/srd'
+import { cap } from '../../../lib/words'
 import { isEmbeddable, oembedPath } from '../../../og/embed'
 import { ogPath } from '../../../og/preview'
 import '../../../styles/reference.css'
@@ -64,7 +64,11 @@ const stat = adv ?? env
 const parentClass = sub ? bySlug('classes', sub.class) : undefined
 const subclasses = cls ? cls.subclasses.map(s => bySlug('subclasses', s)).filter(s => !!s) : []
 const domainCards = domain ? all('domain-cards').filter(c => c.domain === domain.slug) : []
-const domainClasses = domain ? all('classes').filter(c => c.domains.includes(domain.slug)) : []
+const domainClasses = domain
+  ? all('classes')
+      .filter(c => c.domains.includes(domain.slug))
+      .map(c => c.slug)
+  : []
 const variants =
   collection === 'ancestries' ? all('ancestries').filter(a => a.variantOf === slug) : []
 const description = entryDescription(collection, entity)
@@ -160,7 +164,6 @@ const likeCards = card
     )
   : []
 const tier = stat?.tier ?? weapon?.tier ?? armor?.tier ?? beast?.tier
-const thresholds = thresholdsOf(collection, entity)
 ---
 <Base
   title={entity.name}
@@ -177,15 +180,13 @@ const thresholds = thresholdsOf(collection, entity)
         {sub && <p class="kind"><a href={ref('classes', sub.class)}>{parentClass?.name}</a> subclass</p>}
         {weapon?.wheelchair && <p>Combat wheelchair, {weapon.wheelchair} frame</p>}
         {beast && <p>{beast.examples}</p>}
-        {domain && <p>{domainClasses.map((c, i) => <>{i > 0 && ', '}<a href={ref('classes', c.slug)}>{c.name}</a></>)}</p>}
+        {domain && <p><EntryLinks collection="classes" slugs={domainClasses} /></p>}
         {(sub ?? domain) && <Md text={(sub ?? domain)?.description ?? ''} />}
         {stat && <p>{stat.description}</p>}
         {heritage && 'adjectives' in heritage && <p>Often {heritage.adjectives.join(', ')}.</p>}
       </Fragment>
     </Side>
-    {cls && <p class="chips">{cls.domains.map((d) => <DomainChip domain={d} />)}</p>}
-    {!(weapon || armor) && <Figures figures={figuresOf(collection, entity)} />}
-    {thresholds && !armor && <Thresholds major={thresholds.major} severe={thresholds.severe} />}
+    {!(weapon || armor) && <EntryHead collection={collection} entity={entity} />}
     {cls && (
       <section class="hope-of" id={anchor(cls.hopeFeature.name)}>
         <p class="hope-kind">Hope feature</p>
@@ -303,8 +304,7 @@ const thresholds = thresholdsOf(collection, entity)
 
   {(weapon || armor) && (
     <>
-      <Figures figures={figuresOf(collection, entity)} />
-      {armor && thresholds && <Thresholds major={thresholds.major} severe={thresholds.severe} />}
+      <EntryHead collection={collection} entity={entity} />
       <Features features={[weapon?.feature ?? armor?.feature].filter((f) => !!f)} blocks as="h2" />
       <section class="more-like wide">
         <h2>More tier {tier} {weapon ? `${weapon.slot} weapons` : 'armor'}</h2>

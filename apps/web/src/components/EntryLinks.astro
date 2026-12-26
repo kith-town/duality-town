@@ -1,0 +1,12 @@
+---
+import type { CollectionName } from 'daggerheart-reference'
+import { bySlug, ref } from '../lib/srd'
+
+/** Entries by name in a line, each a link to its page: a class's subclasses, a domain's classes. */
+interface Props {
+  collection: CollectionName
+  slugs: string[]
+}
+const { collection, slugs } = Astro.props
+---
+{slugs.map((slug, i) => <>{i > 0 && ', '}<a href={ref(collection, slug)}>{bySlug(collection, slug)?.name ?? slug}</a></>)}

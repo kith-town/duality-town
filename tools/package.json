@@ -7,7 +7,6 @@
     "test": "bun test"
   },
   "dependencies": {
-    "daggerheart-reference": "workspace:*",
     "kithtown": "catalog:"
   },
   "devDependencies": {

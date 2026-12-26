@@ -31,12 +31,11 @@ import {
   type Downtime,
   downtimeFear,
   type Encounter,
-  MAX_FEAR,
   newEncounter
 } from './campaign'
 import { useCampaignName } from './campaignName'
 import { findAdversary } from './data'
-import { budget, type Pick, tierOf } from './encounter'
+import { budget, MAX_FEAR, type Pick, tierOf } from './encounter'
 import { HomebrewList } from './HomebrewView'
 import { Invite, InviteLink } from './Invite'
 import { answerWanted, CampaignKith, useCampaignKith } from './KithTab'

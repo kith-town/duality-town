@@ -1,8 +1,8 @@
 /** The wizard's third step: a value for each trait, or the spread the site suggests for this build. */
 import { useContext, useRef } from 'react'
+import { cap } from '../lib/words'
 import { type Character, setTrait, TRAIT_POOL, TRAITS, type Trait } from './character'
 import { Matrix, type Row } from './Matrix'
-import { cap } from './marks'
 import { signed } from './stats'
 import { suggestTraits, TRAIT_VERBS, traitsLeft } from './traitSpread'
 import { Density, Frame, PageFrame, type StepProps } from './wizardFrame'

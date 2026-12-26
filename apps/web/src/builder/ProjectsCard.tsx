@@ -4,11 +4,12 @@
  * hand, or works on it in a long rest (`Rest.tsx`).
  */
 
-import { pressable } from 'kithtown/ui/focus'
 import { Button } from 'kithtown/ui/react/button'
 import { useState } from 'react'
+import { newId } from '../lib/newId'
 import type { Play } from './character'
 import { Note } from './Note'
+import { Count, NoteIn, OwnForm } from './OwnForm'
 import {
   isDone,
   leftText,
@@ -22,7 +23,6 @@ import {
   ticked,
   withTicked
 } from './projects'
-import { newId } from './store'
 
 /** A project's countdown as boxes: filled ones are progress made. Press one to tick to it. */
 type Boxed = Pick<Project, 'name' | 'start' | 'value'>
@@ -155,9 +155,7 @@ function ProjectForm({
   const [note, setNote] = useState(start?.note ?? '')
   const [size, setSize] = useState(start?.start ?? 4)
   const [roll, setRoll] = useState(start?.roll ?? false)
-  const ok = name.trim() !== ''
   const go = () => {
-    if (!ok) return
     const done = start ? ticked(start) : 0
     onSubmit(
       project({
@@ -169,128 +167,54 @@ function ProjectForm({
         roll
       })
     )
-    if (!start) {
-      setName('')
-      setNote('')
-      setSize(4)
-      setRoll(false)
-    }
+    if (start) return
+    setName('')
+    setNote('')
+    setSize(4)
+    setRoll(false)
   }
   return (
-    <form
+    <OwnForm
       className="inv-add proj-form"
-      aria-label={start ? `Edit ${start.name}` : 'Start a project'}
-      onSubmit={e => {
-        e.preventDefault()
-        go()
-      }}
-      onKeyDown={e => {
-        if (e.key !== 'Escape' || !onCancel) return
-        e.preventDefault()
-        onCancel()
-      }}
+      label={start ? `Edit ${start.name}` : 'Start a project'}
+      name={name}
+      setName={setName}
+      nameLabel={start ? 'Project name' : 'New project'}
+      newLabel="Start a project"
+      maxName={MAX_PROJECT_NAME}
+      submit={submit}
+      editing={!!start}
+      onSubmit={go}
+      onCancel={onCancel}
+      onRemove={onRemove}
     >
       <div className="inv-row">
-        <input
-          className="inv-in"
-          value={name}
-          placeholder={start ? 'Name' : 'Start a project'}
-          aria-label={start ? 'Project name' : 'New project'}
-          maxLength={MAX_PROJECT_NAME}
-          // biome-ignore lint/a11y/noAutofocus: the player just asked to edit this project
-          autoFocus={!!start}
-          onChange={e => setName(e.target.value)}
-        />
-        {!start && (
-          <Button native size="sm">
-            <button type="submit" className="mini" disabled={!ok}>
-              {submit}
-            </button>
-          </Button>
-        )}
+        <Count
+          value={size}
+          set={setSize}
+          max={MAX_START}
+          label="Countdown"
+          fewer="Shorter countdown"
+          more="Longer countdown"
+          title="The countdown the GM sets"
+        >
+          <span className="says">Countdown</span>
+        </Count>
+        <Button native>
+          <button
+            type="button"
+            className="facet"
+            aria-pressed={roll}
+            title="The GM chooses: each time you work on it, it advances by 1, or you make an action roll"
+            onClick={() => setRoll(!roll)}
+          >
+            Action roll to advance
+          </button>
+        </Button>
       </div>
-      {(start || ok) && (
-        <>
-          <div className="inv-row">
-            <span className="inv-count" title="The countdown the GM sets">
-              <span className="says">Countdown</span>
-              <Button native>
-                <button
-                  type="button"
-                  aria-label="Shorter countdown"
-                  {...pressable(size <= 1, () => setSize(n => Math.max(1, n - 1)))}
-                >
-                  −
-                </button>
-              </Button>
-              <input
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={MAX_START}
-                value={size}
-                aria-label="Countdown"
-                onChange={e =>
-                  setSize(Math.min(MAX_START, Math.max(1, Number(e.target.value) || 1)))
-                }
-              />
-              <Button native>
-                <button
-                  type="button"
-                  aria-label="Longer countdown"
-                  {...pressable(size >= MAX_START, () => setSize(n => Math.min(MAX_START, n + 1)))}
-                >
-                  +
-                </button>
-              </Button>
-            </span>
-            <Button native>
-              <button
-                type="button"
-                className="facet"
-                aria-pressed={roll}
-                title="The GM chooses: each time you work on it, it advances by 1, or you make an action roll"
-                onClick={() => setRoll(!roll)}
-              >
-                Action roll to advance
-              </button>
-            </Button>
-          </div>
-          <div className="inv-row">
-            <input
-              className="inv-in"
-              value={note}
-              placeholder="Note (optional)"
-              aria-label="Note"
-              maxLength={MAX_PROJECT_NOTE}
-              onChange={e => setNote(e.target.value)}
-            />
-          </div>
-        </>
-      )}
-      {start && (
-        <div className="inv-row inv-actions">
-          {onRemove && (
-            <Button native size="sm">
-              <button type="button" className="mini inv-remove" onClick={onRemove}>
-                Remove
-              </button>
-            </Button>
-          )}
-          {onCancel && (
-            <Button native size="sm">
-              <button type="button" className="mini" onClick={onCancel}>
-                Cancel
-              </button>
-            </Button>
-          )}
-          <Button native size="sm">
-            <button type="submit" className="mini" disabled={!ok}>
-              {submit}
-            </button>
-          </Button>
-        </div>
-      )}
-    </form>
+      <div className="inv-row">
+        <NoteIn value={note} set={setNote} max={MAX_PROJECT_NOTE} />
+      </div>
+    </OwnForm>
   )
 }

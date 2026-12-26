@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'bun:test'
 import type { CampaignCopy } from 'kithtown/client'
 import { fakeKith } from 'kithtown/client/testing'
+import type { TableInfo } from '../../table/protocol'
 import type { Identity } from '../auth/index'
 import { KITH_REFUSALS } from '../kith'
-import { handleTables, type TableInfo, type TableRooms } from '../tables'
+import { handleTables, type TableRooms } from '../tables'
 import { testSql } from './db'
 import * as kithed from './kithed'
 import { CHANNEL } from './kithed'
@@ -21,18 +22,6 @@ const who = (n: string, discordId: string): Identity => ({
 const GM = who('gm', '1')
 const RAE = who('rae', '2')
 const KIT = who('kit', '3')
-
-/** A table its GM took off Kith.town before that was retired: its row kept, its link gone. */
-function takenOffBefore(sql: ReturnType<typeof testSql>, id: string) {
-  sql.sqlite
-    .query(
-      `insert into kith_off (account_id, campaign_id, kith_campaign_id, off_at)
-       select owner_id, campaign_id, nullif(coalesce(kith_campaign_id, kith_asked_id), ''), 1
-       from live_tables where id = ?`
-    )
-    .run(id)
-  sql.sqlite.query('update live_tables set kith_campaign_id = null where id = ?').run(id)
-}
 
 function world(kith = fakeKith()) {
   const rooms: TableRooms = () =>
@@ -291,22 +280,12 @@ describe('a table made here runs on Kith.town on its own', () => {
       .run(boss.accountId, boss.discordId)
     const table = { campaignId: 'camp1', name: 'Marlowe', fear: 0, countdowns: [] }
     const open = async () => (await (await call(boss, 'POST', '', table)).json()) as TableInfo
-    const { id } = await open()
+    await open()
     const site = { url: 'https://duality.town/campaigns/g/camp1/', takes: 12, players: [] }
     expect(kith.state.asked).toEqual([
       { viewer: boss.discordId, body: { siteCampaignId: 'camp1', name: 'Marlowe', site } }
     ])
     expect(await open()).toMatchObject({ kithCampaignId: 'c1', invite: kith.state.copy?.invite })
-    expect(kith.state.asked).toHaveLength(1)
-
-    // Taken off for good before that was retired.
-    takenOffBefore(sql, id)
-    sql.sqlite.query('delete from kith_copies').run()
-    await open()
-    expect((await (await call(boss, 'GET', `${id}/kith/`)).json()) as unknown).toEqual({
-      table: null,
-      off: true
-    })
     expect(kith.state.asked).toHaveLength(1)
   })
 })

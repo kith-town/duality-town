@@ -10,9 +10,10 @@ import { callName } from '../builder/callName'
 import { Part } from '../builder/Part'
 import type { useCharacters } from '../builder/store'
 import { ask } from '../lib/ask'
+import { newId } from '../lib/newId'
 import { offerUndo, putBack } from '../lib/undo'
 import { refreshTables, removeSeat } from '../table/tables'
-import { type Campaign, type PartyMember, uid } from './campaign'
+import type { Campaign, PartyMember } from './campaign'
 import { removeFromTable, useCampaignTable, usePlayers } from './LiveTable'
 import { PartyCard } from './PartyCard'
 import { counted, NO_CHARACTER, NOT_IN_YET } from './parts'
@@ -216,7 +217,7 @@ function Add({
                 if (ch)
                   set(party => [
                     ...party,
-                    { id: uid(), name: ch.name, level: 1, characterId: ch.id }
+                    { id: newId(), name: ch.name, level: 1, characterId: ch.id }
                   ])
               }}
             >
@@ -234,7 +235,7 @@ function Add({
           onSubmit={e => {
             e.preventDefault()
             if (!name.trim()) return
-            set(party => [...party, { id: uid(), name: name.trim(), level, characterId: null }])
+            set(party => [...party, { id: newId(), name: name.trim(), level, characterId: null }])
             setName('')
           }}
         >

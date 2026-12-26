@@ -10,7 +10,9 @@
  * checked level by level against the same rules the Level up page uses. What
  * does not fit, or is not in the SRD, is left out and listed, never guessed.
  */
+
 import { an } from '../lib/collections'
+import { cap } from '../lib/words'
 import { ADVANCEMENTS, type AdvancementKind } from './advancements'
 import {
   type Advancement,
@@ -933,8 +935,6 @@ export function likeness(a: string, b: string): number {
   for (const w of x) if (y.has(w)) both++
   return both / Math.min(x.size, y.size)
 }
-
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 const LEVEL_UP = 'each level from 2 takes two advancements (SRD p.54)'
 

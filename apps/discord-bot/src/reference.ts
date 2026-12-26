@@ -2,6 +2,7 @@
  * The SRD as the bot shows it: one index of every entry for search and
  * autocomplete, and one card per entry, linking its page on duality.town.
  */
+
 import { findRow, type TableRows } from '@randsum/games/tables'
 import {
   all,
@@ -10,6 +11,7 @@ import {
   type Entity,
   type Feature
 } from 'daggerheart-reference'
+import { cap } from '../../web/src/lib/words'
 import {
   ACCENT,
   type Button,
@@ -112,8 +114,6 @@ export function discordMarkdown(md: string): string {
     .join('\n')
     .replace(/\n{3,}/g, '\n\n')
 }
-
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 function feature(f: Feature): string {
   const kind = f.kind ? ` - ${cap(f.kind)}` : ''

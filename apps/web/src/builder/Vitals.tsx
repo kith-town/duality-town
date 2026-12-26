@@ -4,6 +4,7 @@ import { pressable } from 'kithtown/ui/focus'
 import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useRef, useState } from 'react'
 import { has } from '../campaigns/rulesets'
+import { cap } from '../lib/words'
 import type { Character, Derived } from './character'
 import {
   blockedBy,
@@ -16,7 +17,7 @@ import {
   slotKind,
   stressFact
 } from './hits'
-import { cap, working } from './marks'
+import { working } from './marks'
 import { Note } from './Note'
 import type { PlayFn } from './Sheet'
 import type { Stat } from './stats'

@@ -12,12 +12,6 @@ describe('sheet pages', () => {
     }
     expect(at('/build/c/abc/other/')).toEqual({ view: 'sheet', id: 'abc', page: 'sheet' })
   })
-  test('an old share link keeps its pages on the token', () => {
-    expect(at('/build/s/tok/')).toEqual({ view: 'shared', token: 'tok', page: 'sheet' })
-    expect(at('/build/s/tok/log/')).toEqual({ view: 'shared', token: 'tok', page: 'log' })
-    expect(href.shared('tok')).toBe('/build/s/tok/')
-    expect(href.shared('tok', 'story')).toBe('/build/s/tok/story/')
-  })
   test('a class page starts a character of its class', () => {
     expect(href.start('bard')).toBe('/build/?class=bard')
     expect(parse([], '?class=bard')).toEqual({ view: 'new', class: 'bard' })

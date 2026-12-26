@@ -1,15 +1,14 @@
 ---
 import type { CollectionName, Entity } from 'daggerheart-reference'
-import { cap } from '../lib/collections'
-import { figuresOf, kindOf, thresholdsOf } from '../lib/entry'
-import { all, bySlug, ref } from '../lib/srd'
+import { kindOf } from '../lib/entry'
+import { all, ref } from '../lib/srd'
+import { cap } from '../lib/words'
 import DomainCard from './DomainCard.astro'
-import DomainChip from './DomainChip.astro'
+import EntryHead from './EntryHead.astro'
+import EntryLinks from './EntryLinks.astro'
 import Features from './Features.astro'
-import Figures from './Figures.astro'
 import Foes from './Foes.astro'
 import Md from './Md.astro'
-import Thresholds from './Thresholds.astro'
 
 /*
  * Any SRD entry as one self-contained card: everything you need to use it at the table. It is its
@@ -38,9 +37,11 @@ const loot = is('items') ?? is('consumables')
 const adv = is('adversaries')
 const env = is('environments')
 
-const thresholds = thresholdsOf(collection, entity)
 const tint = domain?.slug
-const classesOf = (d: string) => all('classes').filter(c => c.domains.includes(d))
+const classesOf = (d: string) =>
+  all('classes')
+    .filter(c => c.domains.includes(d))
+    .map(c => c.slug)
 ---
 {card ? (
   <div class="scard-dcard"><DomainCard card={card} link={link} as="h1" /></div>
@@ -54,9 +55,7 @@ const classesOf = (d: string) => all('classes').filter(c => c.domains.includes(d
         </h1>
         <span class="rcard-kicker">{kindOf(collection, entity)}</span>
       </div>
-      {cls && <p class="chips">{cls.domains.map((d) => <DomainChip domain={d} />)}</p>}
-      <Figures figures={figuresOf(collection, entity)} />
-      {thresholds && <Thresholds major={thresholds.major} severe={thresholds.severe} />}
+      <EntryHead collection={collection} entity={entity} />
     </header>
     <div class="rcard-body scard-body">
       {cls && (
@@ -67,7 +66,7 @@ const classesOf = (d: string) => all('classes').filter(c => c.domains.includes(d
           <Features features={[cls.hopeFeature]} />
           <h2 class="scard-sub">Class features</h2>
           <Features features={cls.classFeatures} />
-          <p class="rcard-meta"><strong>Subclasses:</strong> {cls.subclasses.map((s, i) => <>{i > 0 && ', '}<a href={ref('subclasses', s)}>{bySlug('subclasses', s)?.name ?? s}</a></>)}</p>
+          <p class="rcard-meta"><strong>Subclasses:</strong> <EntryLinks collection="subclasses" slugs={cls.subclasses} /></p>
         </>
       )}
       {sub && (
@@ -84,7 +83,7 @@ const classesOf = (d: string) => all('classes').filter(c => c.domains.includes(d
       {domain && (
         <>
           <Md text={domain.description} />
-          <p class="rcard-meta"><strong>Classes:</strong> {classesOf(domain.slug).map((c, i) => <>{i > 0 && ', '}<a href={ref('classes', c.slug)}>{c.name}</a></>)}</p>
+          <p class="rcard-meta"><strong>Classes:</strong> <EntryLinks collection="classes" slugs={classesOf(domain.slug)} /></p>
         </>
       )}
       {beast && (
