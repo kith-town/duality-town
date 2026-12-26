@@ -112,7 +112,7 @@ GM's campaign and the players' characters are in D1 and are not touched.
 
 **What there is:** each night at 07:00 UTC every table in `live_tables` is dumped to the private
 bucket `dh-archive`, as `rooms/<YYYY-MM-DD>/table/<table id>.json`, with a `manifest.json` that
-names any that failed (`src/server/table/backup.ts`).
+names any that failed (`src/server/table/backup.ts`). Each day's files are deleted after 30 days.
 
 The token behind `prod` may not read R2 ([secrets.md](secrets.md) lists what it can do). If these
 are refused, download the same files from the Cloudflare dashboard (R2, `dh-archive`).
