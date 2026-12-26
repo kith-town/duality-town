@@ -532,3 +532,17 @@ export async function forgetTables(sql: Sql, accountId: string, rooms: TableRoom
   for (const t of owned) await rooms(t.id).close()
   for (const s of seats) await rooms(s.table_id).unseat(accountId)
 }
+
+/** A deleted character comes off every table its player brought it to; they keep their seats. */
+export async function dropFromTables(
+  sql: Sql,
+  accountId: string,
+  characterId: string,
+  rooms: TableRooms
+): Promise<void> {
+  const seats = await sql.all<{ table_id: string }>(
+    'select table_id from table_seats where account_id = ?',
+    accountId
+  )
+  await Promise.all(seats.map(s => rooms(s.table_id).dropCharacter(accountId, characterId)))
+}

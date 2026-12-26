@@ -6,6 +6,7 @@ import type { TableInfo } from '../../table/protocol'
 import { readClientMessage } from '../../table/protocol'
 import type { Identity } from '../auth/index'
 import { forgetAccount } from '../auth/store'
+import { handleCharacters } from '../characters'
 import { MAX_SUGGESTIONS, SESSION_AGAIN_MS, TableLogic } from '../table/room'
 import { forgetTables, handleTables, MAX_SEATS, type TableRooms, tableSocket } from '../tables'
 import { roomSql, testSql } from './db'
@@ -68,6 +69,7 @@ function world(kith?: KithBinding) {
     seat: async p => logic(id).seat(p, 1),
     unseat: async a => logic(id).unseat(a),
     assign: async (a, c) => logic(id).assign(a, c),
+    dropCharacter: async (a, c) => logic(id).dropCharacter(a, c),
     addFear: async f => logic(id).addFear(f),
     characterOf: async a => logic(id).characterOf(a),
     played: async who => who.map(a => logic(id).playedBy(a)),
@@ -284,6 +286,91 @@ describe('live tables', () => {
     await forgetAccount(sql, GM.accountId)
     expect(closed.sort()).toEqual([t.id, other.id].sort())
     expect(await list(KIT)).toEqual([])
+  })
+})
+
+describe('a deleted character', () => {
+  const sheet = (id: string) => ({ id, version: 1, updatedAt: 1, name: id })
+  const setUp = async () => {
+    const w = world()
+    const characters = (who: Identity, method: string, id: string) =>
+      handleCharacters(
+        new Request(`${ORIGIN}/api/characters/${id}/`, {
+          method,
+          headers: { origin: ORIGIN },
+          body: method === 'PUT' ? JSON.stringify(sheet(id)) : undefined
+        }),
+        w.sql,
+        async () => who,
+        1000,
+        undefined,
+        w.rooms
+      )
+    const joined = async (campaignId: string, who: Identity, character: string) => {
+      const { id, invite } = await w.open(campaignId)
+      await w.call(who, 'POST', 'join/', { invite })
+      await characters(who, 'PUT', character)
+      w.logic(id).assign(who.accountId, sheet(character))
+      return w.logic(id)
+    }
+    return { ...w, characters, joined }
+  }
+
+  it('comes off every campaign it is in, and its player keeps their seat', async () => {
+    const { characters, joined } = await setUp()
+    const one = await joined('camp1', RAE, 'ash-1')
+    const two = await joined('camp2', RAE, 'ash-1')
+    const suggest = { type: 'suggest', to: RAE.accountId, note: 'Mark a Stress' } as const
+    expect(one.apply(GM.accountId, suggest)).toBe('changed')
+
+    expect((await characters(RAE, 'DELETE', 'ash-1'))?.status).toBe(204)
+    for (const room of [one, two]) {
+      expect(room.roleOf(RAE.accountId)).toBe('player')
+      expect(room.snapshot(GM.accountId)?.seats).toMatchObject([
+        { accountId: RAE.accountId, name: 'Rae', character: null }
+      ])
+      expect(room.snapshot(GM.accountId)?.suggestions).toEqual([])
+      expect(JSON.stringify(room.dump())).not.toContain('ash-1')
+    }
+  })
+
+  it('leaves the character its player brought instead, and other players’ own', async () => {
+    const { characters, joined } = await setUp()
+    const mine = await joined('camp1', RAE, 'birch-2')
+    const theirs = await joined('camp2', KIT, 'ash-1')
+    await characters(RAE, 'PUT', 'ash-1')
+    await characters(RAE, 'DELETE', 'ash-1')
+    expect(mine.characterOf(RAE.accountId)).toBe('birch-2')
+    expect(theirs.characterOf(KIT.accountId)).toBe('ash-1')
+  })
+
+  it('is not marked deleted while a room can’t be reached, so the delete is sent again', async () => {
+    const { characters, joined, rooms, sql } = await setUp()
+    const room = await joined('camp1', RAE, 'ash-1')
+    const down: TableRooms = id => ({
+      ...rooms(id),
+      dropCharacter: async () => {
+        throw new Error('away')
+      }
+    })
+    const failing = handleCharacters(
+      new Request(`${ORIGIN}/api/characters/ash-1/`, {
+        method: 'DELETE',
+        headers: { origin: ORIGIN }
+      }),
+      sql,
+      async () => RAE,
+      1000,
+      undefined,
+      down
+    )
+    await expect(failing).rejects.toThrow('away')
+    expect(room.characterOf(RAE.accountId)).toBe('ash-1')
+    const kept = 'select id from characters where deleted_at is null'
+    expect(await sql.all(kept)).toEqual([{ id: 'ash-1' }])
+    await characters(RAE, 'DELETE', 'ash-1')
+    expect(await sql.all(kept)).toEqual([])
+    expect(room.characterOf(RAE.accountId)).toBeNull()
   })
 })
 

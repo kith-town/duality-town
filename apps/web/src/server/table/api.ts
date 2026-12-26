@@ -15,6 +15,7 @@ export type TableRoomApi = {
   seat(player: Person): void
   unseat(accountId: string): void
   assign(accountId: string, character: unknown): void
+  dropCharacter(accountId: string, characterId: string): void
   addFear(change: number): void
   characterOf(accountId: string): string | null
   played(accountIds: string[]): (Played | null)[] | null
