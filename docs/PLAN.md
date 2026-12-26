@@ -14,5 +14,5 @@ The living plan is the "Duality.town app plan" doc
 5. **Phase 4, Campaign (`/campaign`):** games, live party view, Fear tracker, countdowns; SQLite
    Durable Object rooms, D1, R2, preview deploys with their own data.
 
-Licensing gate before launch: the DPCGL restricts "Daggerheart" in a title or branding. Ask
-Darrington Press about the site name first.
+Licensing: the DPCGL restricts "Daggerheart" in a title or branding, so neither uses it
+([`LICENSE.md`](../LICENSE.md)).
