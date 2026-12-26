@@ -27,7 +27,7 @@ const contents = [
   ...basics
 ]
 ---
-<LegalDoc site updated="25 December 2026" title="Privacy" heading="Privacy at Duality.town" contents={contents} description="What Duality.town stores, where, and how to delete it.">
+<LegalDoc site updated="26 December 2026" title="Privacy" heading="Privacy at Duality.town" contents={contents} description="What Duality.town stores, where, and how to delete it.">
   <p>
     Reading the reference stores nothing about you. Characters stay in your browser until you sign
     in. Page views are counted anonymously, without cookies. There are no ads or third-party
@@ -125,6 +125,9 @@ const contents = [
       uploaded artwork (in R2) and the page counts (in Analytics Engine). It also sends me your feedback.
     </li>
     <li>
+      <strong>Backblaze</strong> keeps an encrypted second copy of each night’s backup, for 30 days.
+    </li>
+    <li>
       <strong>Kith.town</strong> (my own) and <strong>Discord</strong> sign you in, Discord under its
       own Privacy Policy.
     </li>
@@ -168,6 +171,11 @@ const contents = [
     browser and your Duality.town characters on your Kith.town seats. Your accounts on Kith.town and
     SalvageUnion.io stay. Clearing your browser’s site data removes what is kept there. For anything else, write to{' '}
     <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
+  </p>
+
+  <p>
+    The database is copied every night, and each copy is deleted after 30 days. So your account,
+    characters and campaigns are gone from those copies 30 days after you delete them.
   </p>
 
   {
