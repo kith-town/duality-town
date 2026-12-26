@@ -268,9 +268,13 @@ Content (DPCGL §1.5).
 
 ## Accounts and the server routes
 
-- **Sign-in is Discord OAuth and nothing else**, as on salvageunion.io (`apps/web/src/server/auth`):
-  `/auth/sign-in/`, `/auth/callback/`, `/auth/session/`, `/auth/sign-out/`,
-  `/auth/delete-account/`. PKCE, a random session token in an HttpOnly `SameSite=Lax` cookie
+- **Sign-in is with Discord, Google or an email and password** (`apps/web/src/server/auth`, on the kit's
+  `createAuth`). The accounts are Kith.town's: the site's own `/sign-in/`, `/sign-up/` and
+  `/reset-password/` pages reach them through `/auth/hand-off/` (Discord and Google) and
+  `/auth/relay/` (email). Discord's own round trip, `/auth/sign-in/` to `/auth/callback/`, is for a
+  local build and for a Discord id's first sign-in here, which claims what was saved ahead for that
+  player. The rest is `/auth/session/`, `/auth/sign-out/`, `/auth/delete-account/` and
+  `/auth/export-account/`. PKCE, a random session token in an HttpOnly `SameSite=Lax` cookie
   (`dt_session`), only its SHA-256 in the database, thirty days and renewed in use. A write from
   another origin is refused.
 - **Every signed-in route asks `identityOf(request, sql)`** (`server/auth/index.ts`) who is calling.
