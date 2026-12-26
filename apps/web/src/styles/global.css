@@ -50,7 +50,6 @@
      The kit's sheet and campaign layouts read the same two. */
   --st-frame: 73.5rem;
   --st-gutter: 1.25rem;
-  --paper: #f5f0e4;
   --paper-raised: #fffdf8;
   --paper-sunk: #eae2d0;
   --rule: #ddd3bd;
@@ -80,7 +79,6 @@
   --field: #8a809a;
   /* A row or card that was chosen: gold, thin enough for words to read on. Small words there take --ink-soft. */
   --chosen: color-mix(in srgb, var(--gold) 32%, transparent);
-  --teal: #0f6b70;
   /* Roles that differ between light and dark (the dark values are below). In
      light they are the palette above. --band fills the strips and bars that
      carry light text (--on-band); --frame is the line round a box; --shade
@@ -100,11 +98,9 @@
   /* What deletes, in words: not a filled button. */
   --del: #9c1f1f;
   /* A domain's or a type's colour as small text: mixed this far towards --tone-to it
-     reads at 4.5:1 or better on every paper, whichever colour it is. As a fill under
-     --on-band it is mixed --fill-tone towards --shade, for the same reason. */
+     reads at 4.5:1 or better on every paper, whichever colour it is. */
   --tone: 54%;
   --tone-to: var(--shade);
-  --fill-tone: 60%;
   /* Text on gold: dark in both themes. */
   --on-gold: #241a33;
   /* Text on --plum-tint: plum in both themes. */
@@ -186,7 +182,6 @@
    system's; print stays light. */
 @media screen {
   :root[data-theme='dark'] {
-    --paper: #221b2d;
     --paper-raised: #403552;
     --paper-sunk: #1a1522;
     --rule: #3b3249;
@@ -335,9 +330,6 @@ kbd {
 .count {
   margin: 0;
   font-size: var(--fs-small);
-}
-.empty-note {
-  color: var(--ink-muted);
 }
 
 /* ---- States: one focus ring, one hover, one press, everywhere ---- */
@@ -1002,7 +994,6 @@ st-backup-tools.backup-tools {
     margin: 14mm;
   }
   :root {
-    --paper: #fff;
     --paper-raised: #fff;
     --light: #fff;
     --ink: #000;

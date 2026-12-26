@@ -1,4 +1,5 @@
 /** What every new campaign and live table is made with, wherever it starts. */
+import { newCampaign } from '../campaigns/campaign'
 import type { Identity } from './auth/index'
 
 /** The most campaigns an account holds, and the most it runs with players. */
@@ -19,3 +20,7 @@ export function randomToken(bytes: number): string {
 export const tableId = (): string => crypto.randomUUID().replace(/-/g, '')
 
 export const nameOf = (who: Identity) => (who.name ?? '').trim() || 'Someone'
+
+/** A new campaign's body, as the Campaigns app makes one. */
+export const campaignBody = (id: string, name: string, now: number) =>
+  JSON.stringify({ ...newCampaign(id), name, createdAt: now, updatedAt: now })

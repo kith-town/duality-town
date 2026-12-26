@@ -22,11 +22,11 @@ import { ask } from '../lib/ask'
 import { SESSION_UNKNOWN, sessionState, subscribeSession } from '../lib/auth/session'
 import { useSignedOutHere, useWaited } from '../lib/settling'
 import { hadSection } from '../table/kithSection'
-import type { ClientMessage } from '../table/protocol'
+import type { ClientMessage, TableInfo } from '../table/protocol'
 import { stamp } from '../table/seat'
 import { sendTo, useTable } from '../table/socket'
 import { TableStop } from '../table/stop'
-import { refreshTables, removeSeat, type TableInfo, useTables } from '../table/tables'
+import { refreshTables, removeSeat, useTables } from '../table/tables'
 import type { Campaign } from './campaign'
 import { follow, readAgreed, type Sent, seatedParty, step, writeAgreed } from './roomSync'
 import { sessionToday, startToday } from './sessionLog'
@@ -161,7 +161,7 @@ export function useJoined(c: Campaign): boolean {
 export function useTableAwaited(c: Campaign): boolean {
   const { loaded } = useTables()
   const signedOut = useSignedOutHere()
-  return !loaded && !signedOut && (hadSection(c.id) !== undefined || c.party.some(m => m.seat))
+  return !loaded && !signedOut && (hadSection(c.id) || c.party.some(m => m.seat))
 }
 
 /**

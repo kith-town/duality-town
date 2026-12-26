@@ -3,6 +3,7 @@
 import { pressable } from 'kithtown/ui/focus'
 import { Button } from 'kithtown/ui/react/button'
 import { useState } from 'react'
+import { newId } from '../lib/newId'
 import type { Desk } from './desk'
 import {
   bonusMarks,
@@ -14,7 +15,6 @@ import {
   MAX_WHY
 } from './handBonus'
 import { signed } from './stats'
-import { newId } from './store'
 
 const STATS = Object.entries(HAND_STATS) as [HandStat, string][]
 

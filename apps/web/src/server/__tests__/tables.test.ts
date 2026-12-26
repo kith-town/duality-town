@@ -2,18 +2,12 @@ import { describe, expect, it } from 'bun:test'
 import type { KithBinding } from 'kithtown/client'
 import { MEMBER_HEADER } from 'kithtown/kith/worker/rooms'
 import type { Countdown } from '../../campaigns/encounter'
+import type { TableInfo } from '../../table/protocol'
 import { readClientMessage } from '../../table/protocol'
 import type { Identity } from '../auth/index'
 import { forgetAccount } from '../auth/store'
 import { MAX_SUGGESTIONS, SESSION_AGAIN_MS, TableLogic } from '../table/room'
-import {
-  forgetTables,
-  handleTables,
-  MAX_SEATS,
-  type TableInfo,
-  type TableRooms,
-  tableSocket
-} from '../tables'
+import { forgetTables, handleTables, MAX_SEATS, type TableRooms, tableSocket } from '../tables'
 import { roomSql, testSql } from './db'
 
 /** Live tables: the doors (`src/server/tables.ts`) and the room's rules (`src/server/table/room.ts`). */
@@ -163,7 +157,7 @@ describe('live tables', () => {
     expect(t.invite?.length).toBeGreaterThan(16)
     expect((await open()).id).toBe(t.id)
     expect(await list(GM)).toHaveLength(1)
-    const snap = logic(t.id).snapshot(GM.accountId, new Set())
+    const snap = logic(t.id).snapshot(GM.accountId)
     expect(snap?.fear).toBe(2)
     expect(snap?.countdowns).toEqual([clock])
     expect(snap?.gm.name).toBe('Morgan')
@@ -310,11 +304,11 @@ describe('a table room', () => {
 
   it('counts the sessions the GM starts; a player cannot start one', () => {
     const room = opened()
-    expect(room.snapshot('rae', new Set())?.session).toBe(0)
+    expect(room.snapshot('rae')?.session).toBe(0)
     expect(room.apply('gm', { type: 'session' }, 0)).toBe('changed')
     expect(room.apply('rae', { type: 'session' }, 0)).toBe('refused')
     expect(room.apply('gm', { type: 'session' }, SESSION_AGAIN_MS)).toBe('changed')
-    expect(room.snapshot('rae', new Set())?.session).toBe(2)
+    expect(room.snapshot('rae')?.session).toBe(2)
   })
 
   it('takes a double press as one session, posted once', () => {
@@ -324,12 +318,12 @@ describe('a table room', () => {
     expect(room.apply('gm', { type: 'session' }, now)).toBe('changed')
     expect(room.takeMoments('gm', { type: 'session' }, now + 300)).toEqual([])
     expect(room.apply('gm', { type: 'session' }, now + 300)).toBe('ignored')
-    expect(room.snapshot('rae', new Set())?.session).toBe(1)
+    expect(room.snapshot('rae')?.session).toBe(1)
   })
 
   it('keeps the newer copy of a character when an old device sends its own', () => {
     const room = opened()
-    const held = () => room.snapshot('gm', new Set())?.seats[0]?.character
+    const held = () => room.snapshot('gm')?.seats[0]?.character
     const at = (updatedAt: number, hp: number, id = 'c1') => ({
       ...character,
       id,
@@ -348,7 +342,7 @@ describe('a table room', () => {
   it('takes the Fear the bot gave, once the GM has opened it', () => {
     expect(new TableLogic(roomSql()).addFear(3)).toBe(false)
     const room = opened()
-    const fear = () => room.snapshot('rae', new Set())?.fear
+    const fear = () => room.snapshot('rae')?.fear
     const start = fear() ?? 0
     expect(room.addFear(1)).toBe(true)
     expect(fear()).toBe(start + 1)
@@ -360,7 +354,7 @@ describe('a table room', () => {
     const room = opened()
     expect(room.rename('Iron Coast')).toBe(true)
     expect(room.rename('Iron Coast')).toBe(false)
-    expect(room.snapshot('gm', new Set())?.name).toBe('Iron Coast')
+    expect(room.snapshot('gm')?.name).toBe('Iron Coast')
     room.apply('gm', { type: 'name', name: 'Iron Coast ' })
     expect(room.rename('Iron Coast')).toBe(false)
     // Opened again from a page or a row that still has the old one.
@@ -371,7 +365,7 @@ describe('a table room', () => {
       fear: 0,
       countdowns: []
     })
-    expect(room.snapshot('gm', new Set())?.name.trim()).toBe('Iron Coast')
+    expect(room.snapshot('gm')?.name.trim()).toBe('Iron Coast')
     expect(new TableLogic(roomSql()).rename('Nobody’s')).toBe(false)
   })
 
@@ -381,10 +375,9 @@ describe('a table room', () => {
     expect(room.apply('rae', { type: 'fear', fear: 0 })).toBe('refused')
     expect(room.apply('gm', { type: 'countdowns', countdowns: [clock] })).toBe('changed')
     expect(room.apply('stranger', { type: 'name', name: 'x' })).toBe('refused')
-    const snap = room.snapshot('rae', new Set(['gm']))
+    const snap = room.snapshot('rae')
     expect(snap?.fear).toBe(5)
     expect(snap?.countdowns).toEqual([clock])
-    expect(snap?.gm.online).toBe(true)
     expect(snap?.you).toEqual({ accountId: 'rae', role: 'player' })
   })
 
@@ -392,12 +385,10 @@ describe('a table room', () => {
     const room = opened()
     expect(room.apply('gm', { type: 'character', character })).toBe('refused')
     expect(room.apply('rae', { type: 'character', character })).toBe('changed')
-    expect(room.snapshot('gm', new Set(['rae']))?.seats).toEqual([
-      { accountId: 'rae', name: 'Rae', character, online: true }
-    ])
+    expect(room.snapshot('gm')?.seats).toEqual([{ accountId: 'rae', name: 'Rae', character }])
     room.unseat('rae')
-    expect(room.snapshot('rae', new Set())).toBeNull()
-    expect(room.snapshot('gm', new Set())?.seats).toEqual([])
+    expect(room.snapshot('rae')).toBeNull()
+    expect(room.snapshot('gm')?.seats).toEqual([])
   })
 
   it('lets the GM suggest changes that only the owner sees and settles', () => {
@@ -415,16 +406,16 @@ describe('a table room', () => {
     expect(room.apply('gm', { ...suggestion, to: 'stranger' }, 5, next)).toBe('refused')
     expect(room.apply('gm', suggestion, 5, next)).toBe('changed')
     expect(room.apply('gm', { type: 'suggest', to: 'bo', conditions: [] }, 6, next)).toBe('changed')
-    expect(room.snapshot('rae', new Set())?.suggestions).toEqual([
+    expect(room.snapshot('rae')?.suggestions).toEqual([
       { id: 's1', to: 'rae', at: 5, marks: { hp: 2 }, note: 'The ogre hits' }
     ])
-    expect(room.snapshot('gm', new Set())?.suggestions.map(x => x.id)).toEqual(['s1', 's2'])
+    expect(room.snapshot('gm')?.suggestions.map(x => x.id)).toEqual(['s1', 's2'])
     // Bo cannot settle Rae's; Rae can; the GM can withdraw Bo's.
     expect(room.apply('bo', { type: 'resolve', id: 's1' })).toBe('refused')
     expect(room.apply('rae', { type: 'resolve', id: 's1' })).toBe('changed')
     expect(room.apply('gm', { type: 'resolve', id: 's2' })).toBe('changed')
     expect(room.apply('gm', { type: 'resolve', id: 's2' })).toBe('refused')
-    expect(room.snapshot('gm', new Set())?.suggestions).toEqual([])
+    expect(room.snapshot('gm')?.suggestions).toEqual([])
   })
 
   it('drops a player’s suggestions when they leave', () => {
@@ -432,7 +423,7 @@ describe('a table room', () => {
     room.apply('gm', { type: 'suggest', to: 'rae', note: 'Mark a Stress' }, 1, () => 's1')
     room.unseat('rae')
     room.seat({ accountId: 'rae', name: 'Rae' }, 2)
-    expect(room.snapshot('rae', new Set())?.suggestions).toEqual([])
+    expect(room.snapshot('rae')?.suggestions).toEqual([])
   })
 
   it('caps the suggestions waiting for one player', () => {
@@ -446,11 +437,11 @@ describe('a table room', () => {
 
   it('takes the campaign rules from the GM only, and shows them to everyone', () => {
     const room = opened()
-    expect(room.snapshot('rae', new Set())?.rules).toEqual({ on: [], homebrew: [] })
+    expect(room.snapshot('rae')?.rules).toEqual({ on: [], homebrew: [] })
     const rules = { on: ['grimdark.scars'], homebrew: [] }
     expect(room.apply('rae', { type: 'rules', rules })).toBe('refused')
     expect(room.apply('gm', { type: 'rules', rules })).toBe('changed')
-    expect(room.snapshot('rae', new Set())?.rules).toEqual(rules)
+    expect(room.snapshot('rae')?.rules).toEqual(rules)
   })
 
   it('keeps nothing once wiped, and migrates a room once', () => {
@@ -461,7 +452,7 @@ describe('a table room', () => {
     expect(room.isOpen()).toBe(true)
     room.wipe()
     expect(room.isOpen()).toBe(false)
-    expect(room.snapshot('gm', new Set())).toBeNull()
+    expect(room.snapshot('gm')).toBeNull()
   })
 })
 
@@ -538,39 +529,7 @@ describe('what a socket may say', () => {
   })
 })
 
-describe('a character waiting for a seat', () => {
-  it('goes to the room from its owner’s saved copy at the next socket, notes left out', async () => {
-    const { sql, call, open, socket, logic } = world()
-    const t = await open()
-    await call(RAE, 'POST', 'join/', { invite: t.invite })
-    const body = { id: 'raechar1', name: 'Altesse', play: { notes: 'private', hope: 3 } }
-    const save = (account: string, id: string, b: object) =>
-      sql.sqlite
-        .query(
-          'insert into characters (account_id, id, body, updated_at, deleted_at) values (?, ?, ?, 1, null)'
-        )
-        .run(account, id, JSON.stringify(b))
-    save(RAE.accountId, 'raechar1', body)
-    // Another account's character is never brought, even if named.
-    save(KIT.accountId, 'kitchar1', { id: 'kitchar1', name: 'Not Rae’s', play: {} })
-    sql.sqlite
-      .query('update table_seats set pending_character = ? where table_id = ? and account_id = ?')
-      .run('kitchar1', t.id, RAE.accountId)
-    await socket(GM, t.id)
-    expect(logic(t.id).snapshot(GM.accountId, new Set())?.seats[0]?.character).toBeNull()
-
-    sql.sqlite
-      .query('update table_seats set pending_character = ? where table_id = ? and account_id = ?')
-      .run('raechar1', t.id, RAE.accountId)
-    await socket(GM, t.id)
-    const seat = logic(t.id).snapshot(GM.accountId, new Set())?.seats[0]
-    expect(seat?.character).toEqual({ ...body, play: { notes: '', hope: 3 } })
-    const left = sql.sqlite
-      .query('select pending_character from table_seats where table_id = ?')
-      .all(t.id) as { pending_character: string | null }[]
-    expect(left).toEqual([{ pending_character: null }])
-  })
-
+describe('a character brought to a seat', () => {
   it('is refused by the room for anyone not seated', () => {
     const l = new TableLogic(roomSql())
     l.open({
@@ -599,11 +558,11 @@ describe('a table set up in the database alone', () => {
       .run(RAE.accountId)
     expect(logic('tablenad1').isOpen()).toBe(false)
     await socket(RAE, 'tablenad1')
-    const snap = logic('tablenad1').snapshot(GM.accountId, new Set())
+    const snap = logic('tablenad1').snapshot(GM.accountId)
     expect(snap?.name).toBe('Nor Any Drop')
     expect(snap?.seats.map(s => s.accountId)).toEqual([RAE.accountId])
     logic('tablenad1').apply(GM.accountId, { type: 'fear', fear: 5 })
     await socket(GM, 'tablenad1')
-    expect(logic('tablenad1').snapshot(GM.accountId, new Set())?.fear).toBe(5)
+    expect(logic('tablenad1').snapshot(GM.accountId)?.fear).toBe(5)
   })
 })

@@ -4,7 +4,7 @@
  * title, description and preview image are rewritten for what the address names, because chat
  * apps read them without running scripts:
  *
- *   - a character's sheet (`/build/c/<id>/…`, or an old `/build/s/<token>/` link): their name and
+ *   - a character's sheet (`/build/c/<id>/…`): their name and
  *     class, their level and heritage, and their artwork, else their class's image drawn at build
  *     (`/og/character/<class>.png`). A private character, or one never saved to an account, keeps
  *     the Builder's own preview.
@@ -28,7 +28,7 @@ import { ogPath } from '../og/preview'
 import type { Sql } from './db'
 import { notAway } from './kithAway'
 import { PORTRAITS_PATH } from './portraits'
-import { type PublicCharacter, publicCharacter, sharedCharacter } from './shares'
+import { type PublicCharacter, publicCharacter } from './sheets'
 import type { TableRooms } from './tables'
 
 const attr = (s: string) =>
@@ -124,12 +124,7 @@ export async function appMeta(sql: Sql, pathname: string): Promise<Meta | null> 
   if (!id) return null
   type T = { name: string; gm_name: string; players: number }
   if (at.app === 'build') {
-    const c =
-      kind === 'c'
-        ? await publicCharacter(sql, id)
-        : kind === 's'
-          ? await sharedCharacter(sql, id)
-          : null
+    const c = kind === 'c' ? await publicCharacter(sql, id) : null
     return c && characterMeta(c)
   }
   // A campaign by its own id is named only once a player sits in it: until then it is the GM's

@@ -270,19 +270,6 @@ export function slugify(s: string): string {
     .replace(/^-+|-+$/g, '')
 }
 
-/** Split lines at heading lines: [heading line or undefined, body lines][]. */
-export function segments(
-  lines: readonly Line[],
-  isHead: (l: Line) => boolean
-): [Line | undefined, Line[]][] {
-  const segs: [Line | undefined, Line[]][] = [[undefined, []]]
-  for (const l of lines) {
-    if (isHead(l)) segs.push([l, []])
-    else (segs.at(-1) as [Line | undefined, Line[]])[1].push(l)
-  }
-  return (segs[0] as [Line | undefined, Line[]])[1].length ? segs : segs.slice(1)
-}
-
 /** Leading bold-italic runs as a label ("Name - Kind:"), the rest as text runs. */
 export function splitLabel(runs: readonly Run[]): [string, Run[]] {
   let label = ''

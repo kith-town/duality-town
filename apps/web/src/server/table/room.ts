@@ -25,11 +25,11 @@ import {
 } from 'kithtown/kith/worker'
 import { dumpRoom, type RoomDump, type RoomSql } from 'kithtown/kith/worker/rooms'
 import type { Countdown } from '../../campaigns/encounter'
+import { MAX_FEAR } from '../../campaigns/encounter'
 import { emptyRules, type Rules } from '../../campaigns/rulesets'
 import {
   type Answer,
   type ClientMessage,
-  MAX_FEAR,
   MAX_ROLLS,
   type Role,
   type RollSaid,
@@ -72,13 +72,10 @@ type Meta = {
   /** The site's own bot's last stop sign post: when, and whether it went up, and for which pause (its `at`); then Kith.town's. */
   stopPost: { at: number; up: boolean; pause: number } | null
   stopKith: { up: boolean; pause: number }
-  /** The stop sign as rooms kept it before `stopSign`: read once more, then gone. */
-  stop: { at: number; by: Person[]; shared?: boolean } | null
-  stopOver: number
 }
 
-/** What says who pressed a stop sign: never in a backup. `stopKithIds` and `stopHeard` are from before `stopSign`. */
-const STOP_KEYS = ['stopSign', 'stop', 'stopKithIds', 'stopHeard']
+/** What says who pressed a stop sign: never in a backup. */
+const STOP_KEY: keyof Meta = 'stopSign'
 
 /** What `apply` did with a message: changed the table, had nothing to change, or refused it. */
 export type Applied = 'changed' | 'ignored' | 'refused'
@@ -239,7 +236,7 @@ export class TableLogic {
   dump(): RoomDump {
     const all = dumpRoom(this.sql)
     const { meta = [] } = all.tables
-    const kept = meta.filter(row => !STOP_KEYS.includes(String(row.key)))
+    const kept = meta.filter(row => row.key !== STOP_KEY)
     return { ...all, tables: { ...all.tables, meta: kept } }
   }
 
@@ -407,27 +404,13 @@ export class TableLogic {
     )
   }
 
-  /** The stop sign as it stands; one kept the way older rooms did is read as well. */
+  /** The stop sign as it stands. */
   private stopState(): StopState {
-    const state = this.get('stopSign')
-    if (state) return state
-    const { at = null, by = [], shared = false } = this.get('stop') ?? {}
-    const gm = this.get('gm')?.accountId ?? null
-    // Once more than one person's, it stays the GM's to take down.
-    const all = shared ? [...by, { accountId: null, name: '' }] : by
-    return {
-      ...NO_STOP,
-      at,
-      over: this.get('stopOver') ?? 0,
-      presses: all.map(({ accountId: account, name }, i) => {
-        return { id: `before-${at}-${i}`, account, name, gm, onKith: false }
-      })
-    }
+    return this.get('stopSign') ?? NO_STOP
   }
 
   private setStop(state: StopState): void {
     this.set('stopSign', state)
-    this.sql.exec("delete from meta where key in ('stop', 'stopOver', 'stopKithIds', 'stopHeard')")
   }
 
   private stopViewer(accountId: string): StopViewer {
@@ -539,8 +522,8 @@ export class TableLogic {
       .map(r => ({ id: r.id, to: r.account_id, applied: r.applied === 1, at: r.at }))
   }
 
-  /** The table as `you` sees it, with `online` the accounts that have a socket open. */
-  snapshot(you: string, online: ReadonlySet<string>): TableSnapshot | null {
+  /** The table as `you` sees it. */
+  snapshot(you: string): TableSnapshot | null {
     const gm = this.get('gm')
     const role = this.roleOf(you)
     if (gm === undefined || role === null) return null
@@ -552,8 +535,7 @@ export class TableLogic {
         (s): Seat => ({
           accountId: s.account_id,
           name: s.name,
-          character: s.character === null ? null : JSON.parse(s.character),
-          online: online.has(s.account_id)
+          character: s.character === null ? null : JSON.parse(s.character)
         })
       )
     // The GM sees every suggestion; a player sees only those for their own character.
@@ -585,7 +567,7 @@ export class TableLogic {
       fear: this.get('fear') ?? 0,
       countdowns: this.get('countdowns') ?? [],
       rules: this.get('rules') ?? emptyRules(),
-      gm: { ...gm, online: online.has(gm.accountId) },
+      gm,
       seats,
       suggestions,
       rolls,

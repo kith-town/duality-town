@@ -13,7 +13,7 @@ in the bar is the link to paste. There are no separate share links.
   the preview without running scripts, and never sees what follows `#`, which is why the routes
   had to move.
 - **A sheet's address is readable by anyone** once the character is saved to an account
-  (`/api/sheets/<id>`, `src/server/shares.ts`), without the player's notes, read-only
+  (`/api/sheets/<id>`, `src/server/sheets.ts`), without the player's notes, read-only
   (`builder/Shared.tsx`), unless the player ticks Private (`Character.private`, in the body, so it
   syncs like any edit and works signed out). The owner's browser holds the character and opens
   it to edit. Character ids are per account, so when two accounts hold the same id the newest
@@ -22,8 +22,8 @@ in the bar is the link to paste. There are no separate share links.
   GM and how many play, the same facts the invite already gave. A campaign that never had a table
   stays its GM's alone and previews as Campaigns.
 - **In-app navigation stays in the page** (`src/lib/router.ts`): links into the same app push the
-  address. An old `#/…` address is rewritten to its path on load, `/join/<invite>/` redirects to
-  `/campaigns/join/<invite>/`, and `/build/s/<token>/` share links keep working.
+  address. An old `#/…` address is rewritten to its path on load, and `/join/<invite>/` redirects to
+  `/campaigns/join/<invite>/`. The older `/build/s/<token>/` share links are gone: none was left.
 - **Every page has its own preview image, drawn at build** (`src/og/`): site pages by path
   (`pageOgPath`), lists, edition diffs, one per class for characters without artwork, one for
   campaigns, one for invites. A character with uploaded artwork previews with it. Images are

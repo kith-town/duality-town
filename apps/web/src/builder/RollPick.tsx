@@ -1,7 +1,7 @@
 /** Step one of the dice tray: "What are you rolling?", everything the character can roll in one list. */
 import { useId } from 'react'
+import { cap } from '../lib/words'
 import { type Character, type Derived, TRAITS } from './character'
-import { cap } from './marks'
 import type { RollAsk } from './rollAsk'
 import { traitAsk } from './rollAsks'
 import { type Choice, type ChoiceGroup, rollPicks } from './rollPicks'

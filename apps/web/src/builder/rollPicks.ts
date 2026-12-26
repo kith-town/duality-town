@@ -1,9 +1,10 @@
 /** Step one of a roll: everything this character can roll now, in the groups Roll lists them in. */
 import { roll as rollDice } from '@randsum/roller'
+import { cap } from '../lib/words'
 import { contextOf } from './abilities'
 import type { Character, Derived, Play } from './character'
 import { focusOf, holdPool, prayerCount, rollPrayer } from './classPools'
-import { cap, spellsOf } from './marks'
+import { spellsOf } from './marks'
 import { heldFeatures } from './party'
 import { useKey } from './rests'
 import type { RollAsk } from './rollAsk'

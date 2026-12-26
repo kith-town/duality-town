@@ -19,10 +19,10 @@ import type { Sql } from './db'
 import { bindKithChannel } from './kithChannel'
 import { kept } from './kithName'
 import { PERSON } from './kithSeats'
-import { accountOf, accountsHere, campaignBody, marks } from './kithSite'
+import { accountOf, accountsHere, marks } from './kithSite'
 import { beingMade } from './kithStart'
 import { nameable } from './kithTable'
-import { randomToken } from './newTable'
+import { campaignBody, randomToken } from './newTable'
 import { type TableRooms, wake } from './tables'
 
 type Row = {
@@ -70,8 +70,6 @@ async function tableOf(sql: Sql, copy: CampaignCopy, now: number): Promise<strin
          and t.owner_id in (${marks(gms.length + 1)})))
        and not exists (select 1 from campaigns c where c.account_id = t.owner_id
          and c.id = t.campaign_id and c.deleted_at is not null)
-       and not exists (select 1 from kith_off o where o.account_id = t.owner_id
-         and o.campaign_id = t.campaign_id)
      order by k.table_id is null, t.kith_campaign_id is null, t.created_at, t.id limit 1`,
     copy.siteCampaignId,
     copy.campaignId,

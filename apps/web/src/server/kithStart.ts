@@ -24,13 +24,22 @@
 import type { KithBinding, TablesToLink } from 'kithtown/client'
 import { KithError } from 'kithtown/client'
 import { siteGateway } from 'kithtown/kith/worker'
-import { type Campaign, newCampaign, uid } from '../campaigns/campaign'
+import type { Campaign } from '../campaigns/campaign'
+import { newId } from '../lib/newId'
 import { type Identity, json } from './auth/index'
 import type { Sql } from './db'
 import { linkUp } from './kithLink'
 import { kept } from './kithName'
 import { kithKnows } from './kithTable'
-import { CAMPAIGN_ID, MAX_CAMPAIGNS, MAX_TABLES, nameOf, randomToken, tableId } from './newTable'
+import {
+  CAMPAIGN_ID,
+  campaignBody,
+  MAX_CAMPAIGNS,
+  MAX_TABLES,
+  nameOf,
+  randomToken,
+  tableId
+} from './newTable'
 import type { TableRooms } from './tables'
 
 /** What starting a campaign refuses with: the GM's words. */
@@ -219,13 +228,12 @@ async function notePick(
 
 /** A new campaign of theirs, saved, with its live table: either is left as it is where it stands already. */
 async function make({ sql, me, now }: StartDeps, id: string, name: string): Promise<Campaign> {
-  const fresh: Campaign = { ...newCampaign(id), name, createdAt: now, updatedAt: now }
   await sql.run(
     `insert into campaigns (account_id, id, body, updated_at, deleted_at) values (?, ?, ?, ?, null)
      on conflict do nothing`,
     me.accountId,
     id,
-    JSON.stringify(fresh),
+    campaignBody(id, name, now),
     now
   )
   const saved = await sql.first<{ body: string }>(
@@ -301,7 +309,7 @@ async function start(deps: StartDeps, fresh: string, picked?: string): Promise<C
   const { id, name } =
     before && !before.deleted
       ? { id: before.id, name: '' }
-      : await cleared(deps, before ? uid() : fresh, picked)
+      : await cleared(deps, before ? newId() : fresh, picked)
   const campaign = await make(deps, id, name)
   if (picked === undefined) return campaign
   // Linked before it is shown, with whoever plays in it. A miss waits for Kith's hourly run.
@@ -333,7 +341,7 @@ export async function handleStart(request: Request, deps: StartDeps): Promise<Re
       return json({ errorMessage: 'Not a campaign' }, 400)
     if (body.link === true) return json(await look(deps, true))
     const picked = body.kithCampaignId
-    const id = picked === undefined && body.id !== undefined ? body.id : uid()
+    const id = picked === undefined && body.id !== undefined ? body.id : newId()
     if (
       (picked !== undefined && typeof picked !== 'string') ||
       typeof id !== 'string' ||

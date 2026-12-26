@@ -2,6 +2,8 @@
  * The two advancements of a level: the ones taken, each with what it still asks, over the lists of
  * the tiers that are open. An advancement can be taken as often as it has dots to fill.
  */
+
+import { cap } from '../lib/words'
 import { ADVANCEMENTS } from './advancements'
 import { type Advancement, isAchievementLevel, TRAITS } from './character'
 import { find } from './data'
@@ -10,7 +12,7 @@ import { LevelGains } from './LevelGains'
 import { advancementOptions, lockedTraits, picksUsed } from './leveling'
 import { type LevelProps, withAdvancement } from './levelUpSteps'
 import { MulticlassPick } from './MulticlassPick'
-import { cap, Track } from './marks'
+import { Track } from './marks'
 import { signed } from './stats'
 
 const LEVELS: Record<number, string> = { 2: '2 to 4', 3: '5 to 7', 4: '8 to 10' }

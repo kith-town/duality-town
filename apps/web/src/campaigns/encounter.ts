@@ -124,6 +124,9 @@ export function budget(
   }
 }
 
+/** The most Fear the GM holds. */
+export const MAX_FEAR = 12
+
 /** The SRD's guidance on Fear to spend by how much a scene matters (SRD 2.0 p.88). */
 export const INTENSITY = [
   { key: 'incidental', label: 'Incidental', fear: '0–1' },

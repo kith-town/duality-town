@@ -34,7 +34,7 @@ import {
   seatedOf
 } from 'kithtown/kith/worker'
 import { accountForPerson, accountIdOfPerson, refreshProfile } from 'kithtown/worker/auth'
-import { newCampaign, uid } from '../campaigns/campaign'
+import { newId } from '../lib/newId'
 import { SITE_ORIGIN } from '../lib/site'
 import { HAND_OFF } from './auth'
 import type { Sql } from './db'
@@ -42,7 +42,7 @@ import { kept } from './kithName'
 import { leaveRoom } from './kithSeats'
 import { beingMade } from './kithStart'
 import { keepSeatAnswer, tableFor } from './kithTable'
-import { MAX_CAMPAIGNS, MAX_TABLES, randomToken, tableId } from './newTable'
+import { campaignBody, MAX_CAMPAIGNS, MAX_TABLES, randomToken, tableId } from './newTable'
 import { MAX_SEATS, type TableRooms, wake } from './tables'
 
 export type { ProvisionInput, SeatInput, SiteAccount }
@@ -57,9 +57,6 @@ export type Provisioned = {
 }
 
 type Linked = { id: string; campaign_id: string }
-
-/** A table its GM took off Kith.town (`kith_off`): Kith hears this. */
-const TAKEN_OFF = 'Its GM took that campaign off Kith.town'
 
 /** Left here, which Kith has not heard yet (`seat_leaves`): Kith hears this. */
 const LEFT = 'They left that table here'
@@ -145,10 +142,6 @@ function linkedTable(
   )
 }
 
-/** A new campaign's body, as the Campaigns app makes one. */
-export const campaignBody = (id: string, name: string, now: number) =>
-  JSON.stringify({ ...newCampaign(id), name, createdAt: now, updatedAt: now })
-
 /**
  * Make the GM's account, campaign and linked live table here for a Kith table,
  * or find them. A call that fails making its table leaves no campaign, two
@@ -177,17 +170,6 @@ export async function provision(
     input.kithCampaignId
   )
   let linked = await linkedTable(sql, owners, input.kithCampaignId)
-  // Their table for it was taken off Kith.town since: Kith hears so, and nothing new is made.
-  if (
-    linked === null &&
-    (await sql.first(
-      `select 1 as off from kith_off where account_id in (${marks(owners.length)})
-         and kith_campaign_id = ?`,
-      ...owners,
-      input.kithCampaignId
-    )) !== null
-  )
-    throw new ProvisionRefusal(TAKEN_OFF)
   if (linked === null) {
     const campaigns = await sql.first<{ n: number }>(
       'select count(*) as n from campaigns where account_id = ? and deleted_at is null',
@@ -201,7 +183,7 @@ export async function provision(
     )
     if ((tables?.n ?? 0) >= MAX_TABLES)
       throw new ProvisionRefusal(`An account runs ${MAX_TABLES} campaigns with players at most`)
-    const campaignId = uid()
+    const campaignId = newId()
     const table = tableId()
     const name = kept(input.campaignName)
     // The campaign first, so a table made here always has one; a found table's is never written.
@@ -300,14 +282,6 @@ export async function adopt(sql: Sql, raw: unknown): Promise<Provisioned> {
       throw new Error('that campaign is being made just now: ask again')
     throw new ProvisionRefusal('They no longer run that campaign, or it has no table')
   }
-  if (
-    (await sql.first(
-      'select 1 as off from kith_off where account_id = ? and campaign_id = ?',
-      table.owner_id,
-      campaignId
-    )) !== null
-  )
-    throw new ProvisionRefusal(TAKEN_OFF)
   // A table of theirs whose campaign was deleted here lets go of the Kith table, as
   // `provision` lets go.
   await sql.run(
@@ -323,15 +297,12 @@ export async function adopt(sql: Sql, raw: unknown): Promise<Provisioned> {
   await sql.run(
     `update live_tables set kith_campaign_id = ? where id = ? and kith_campaign_id is null
        and not exists (select 1 from live_tables o
-         where o.owner_id in (${marks(owners.length)}) and o.id != ? and o.kith_campaign_id = ?)
-       and not exists (select 1 from kith_off where account_id = ? and campaign_id = ?)`,
+         where o.owner_id in (${marks(owners.length)}) and o.id != ? and o.kith_campaign_id = ?)`,
     kithCampaignId,
     table.id,
     ...owners,
     table.id,
-    kithCampaignId,
-    table.owner_id,
-    campaignId
+    kithCampaignId
   )
   const linked = await sql.first<{ kith_campaign_id: string | null }>(
     'select kith_campaign_id from live_tables where id = ?',

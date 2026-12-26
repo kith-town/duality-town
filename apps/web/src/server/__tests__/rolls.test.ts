@@ -19,7 +19,7 @@ function table() {
   room.seat({ accountId: 'rae', name: 'Rae' }, 1)
   let at = 100_000
   const say = (who: string, m: ClientMessage) => room.apply(who, m, ++at, () => `n${at}`)
-  const see = (who: string) => room.snapshot(who, new Set())
+  const see = (who: string) => room.snapshot(who)
   return { say, see }
 }
 let n = 0

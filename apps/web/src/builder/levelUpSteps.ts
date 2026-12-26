@@ -1,9 +1,9 @@
 /** The level up's steps, and the half-made level kept in the tab between visits. */
 
 import type { Dispatch, SetStateAction } from 'react'
+import { cap } from '../lib/words'
 import { type Advancement, type Character, type Derived, TRAITS } from './character'
 import { type Draft, emptyLevelUp } from './leveling'
-import { cap } from './marks'
 import { stanceOf } from './stances'
 import { signed } from './stats'
 import { TRAINING, type Training } from './wilds'

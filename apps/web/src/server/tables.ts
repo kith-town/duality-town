@@ -29,6 +29,7 @@
 import type { RelayBinding } from 'kithtown/bot/relay'
 import type { KithBinding } from 'kithtown/client'
 import { toRoom } from 'kithtown/kith/worker/rooms'
+import type { Invited, TableInfo } from '../table/protocol'
 import { readClientMessage } from '../table/protocol'
 import { type Identity, json, sameOrigin } from './auth/index'
 import type { Sql } from './db'
@@ -41,6 +42,7 @@ import { kept } from './kithName'
 import { leaveSeat, noteOff } from './kithSeats'
 import { mayKeepNew } from './kithStart'
 import { CAMPAIGN_ID, MAX_TABLES, nameOf, randomToken, tableId } from './newTable'
+import { readObject } from './readObject'
 import { handleStop } from './stop'
 import type { TableRoomApi } from './table/api'
 import { closeTable } from './tableClose'
@@ -55,25 +57,6 @@ export type TableRoomStub = {
   fetch(request: Request): Promise<Response>
 }
 export type TableRooms = (id: string) => TableRoomStub
-
-export type TableInfo = {
-  id: string
-  name: string
-  role: 'gm' | 'player'
-  gmName: string
-  /** The GM's own: which campaign the table is for, and its invite, unless Kith.town has none for it now. */
-  campaignId?: string
-  invite?: string
-  /** Players Kith.town has on it who have not signed in here yet, so they have no seat. */
-  waiting?: { person: string; name: string }[]
-  /** A player's: its GM's campaign, so that page's address, shared by the GM or Kith.town, finds theirs. */
-  playing?: string
-  /** The Kith table it is linked to (docs/adr/006-kith-managed-tables.md), when it is. */
-  kithCampaignId?: string
-}
-
-/** An invite as its page shows it, before a seat is taken. */
-export type Invited = { name: string; gmName: string; joined: boolean }
 
 type Row = {
   id: string
@@ -208,7 +191,7 @@ export async function handleTables(
   }
   if (sub === 'name' && accountId === undefined && method === 'PUT') {
     if (!isGm) return json({ errorMessage: 'Only the GM can do that' }, 403)
-    const said = (await body(request))?.name
+    const said = (await readObject(request, 32 * 1024))?.name
     const name = typeof said === 'string' ? kept(said) : ''
     if (name === '') return json({ errorMessage: 'A campaign needs a name' }, 400)
     const asked = await askKith(deps, me, id, () => ({ change: 'rename', name }))
@@ -296,17 +279,6 @@ async function after(
   else await work
 }
 
-async function body(request: Request): Promise<Record<string, unknown> | null> {
-  const text = await request.text()
-  if (text.length > 32 * 1024) return null
-  try {
-    const x = JSON.parse(text)
-    return x !== null && typeof x === 'object' && !Array.isArray(x) ? x : null
-  } catch {
-    return null
-  }
-}
-
 async function open(
   request: Request,
   deps: KithDeps,
@@ -315,7 +287,7 @@ async function open(
   waitUntil?: (work: Promise<unknown>) => void
 ): Promise<Response> {
   const { sql, rooms } = deps
-  const b = await body(request)
+  const b = await readObject(request, 32 * 1024)
   const campaignId = b?.campaignId
   if (typeof campaignId !== 'string' || !CAMPAIGN_ID.test(campaignId))
     return json({ errorMessage: 'Not a campaign' }, 400)
@@ -434,7 +406,7 @@ async function join(
   now: number
 ): Promise<Response> {
   const { sql, rooms } = deps
-  const invite = (await body(request))?.invite
+  const invite = (await readObject(request, 32 * 1024))?.invite
   if (typeof invite !== 'string' || !INVITE.test(invite))
     return json({ errorMessage: 'That invite is not valid' }, 404)
   const row = await invitedTo(sql, invite)
@@ -477,9 +449,9 @@ async function join(
     me.accountId,
     now
   )
-  // Back by the GM's own link: neither a removal here nor their own leaving stands any more,
+  // Back by the GM's own link: a removal here no longer stands,
   // nor what Kith.town answered about an earlier seat.
-  for (const gone of ['seat_removals', 'seat_leaves', 'kith_seat_asks'])
+  for (const gone of ['seat_removals', 'kith_seat_asks'])
     await sql.run(`delete from ${gone} where table_id = ? and account_id = ?`, row.id, me.accountId)
   await rooms(row.id).seat({ accountId: me.accountId, name: nameOf(me) })
   return json(info(row, me.accountId))
@@ -517,7 +489,6 @@ export async function tableSocket(
   )
   if (!allowed) return new Response(null, { status: 403 })
   await wake(sql, id, rooms)
-  await bringPending(sql, id, rooms)
   // The room trusts the member `toRoom` names; it overwrites whatever the browser sent.
   const res = await rooms(id).fetch(toRoom(request, me.accountId))
   // Hidden while they were connecting: sent away like whoever was there already.
@@ -546,33 +517,6 @@ export async function wake(sql: Sql, id: string, rooms: TableRooms): Promise<voi
     { id, gm: { accountId: t.owner_id, name: t.gm_name }, name: t.name, fear: 0, countdowns: [] },
     seats.map(s => ({ accountId: s.account_id, name: s.name ?? 'Player' }))
   )
-}
-
-/**
- * Characters waiting for a seat (`table_seats.pending_character`, migration 0007):
- * each goes to the room from its owner's saved copy, notes left out as the
- * player's own browser sends it, and the wait is cleared. Only the seated
- * player's own character can be brought.
- */
-export async function bringPending(sql: Sql, id: string, rooms: TableRooms): Promise<void> {
-  const waiting = await sql.all<{ account_id: string; body: string | null }>(
-    `select s.account_id, c.body from table_seats s
-     left join characters c on c.account_id = s.account_id and c.id = s.pending_character
-       and c.deleted_at is null
-     where s.table_id = ? and s.pending_character is not null`,
-    id
-  )
-  for (const w of waiting) {
-    if (w.body) {
-      const c = JSON.parse(w.body) as { play?: Record<string, unknown> }
-      await rooms(id).assign(w.account_id, { ...c, play: { ...c.play, notes: '' } })
-    }
-    await sql.run(
-      'update table_seats set pending_character = null where table_id = ? and account_id = ?',
-      id,
-      w.account_id
-    )
-  }
 }
 
 /** What an account's deletion takes from tables: the ones it runs close, its seats go. */

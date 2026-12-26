@@ -2,6 +2,7 @@
 
 import { useContext, useState } from 'react'
 import { Facets as Chips } from '../lib/Facets'
+import { cap } from '../lib/words'
 import {
   derive,
   hasCombatTraining,
@@ -17,7 +18,7 @@ import { type Figure, Figures } from './EntryParts'
 import { setPrimary } from './hands'
 import { armorOf, gearPath, isOwn, ownArmor, ownWeapons, weaponOf } from './homebrew'
 import { Matrix, type Row, Rule } from './Matrix'
-import { cap, Md } from './marks'
+import { Md } from './marks'
 import { type Draft, OwnGear } from './OwnGear'
 import { sheetWeapon, signed } from './stats'
 import { href } from './store'

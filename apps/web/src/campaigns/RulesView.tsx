@@ -12,9 +12,9 @@ import { Halves, PageName } from '../builder/Halves'
 import { Md } from '../builder/marks'
 import { Note } from '../builder/Note'
 import { Part } from '../builder/Part'
+import { newId } from '../lib/newId'
 import { offerUndo, putBack } from '../lib/undo'
 import type { Campaign } from './campaign'
-import { uid } from './campaign'
 import { Check, counted } from './parts'
 import {
   adopted,
@@ -243,7 +243,7 @@ function OwnRules({ c }: { c: Campaign }) {
   const add = () =>
     setRules(c, r => ({
       ...r,
-      homebrew: [...r.homebrew, { id: uid(), name: '', text: '', scars: false, trackers: [] }]
+      homebrew: [...r.homebrew, { id: newId(), name: '', text: '', scars: false, trackers: [] }]
     }))
   return (
     <>
@@ -360,7 +360,7 @@ function OwnRule({ c, h, at }: { c: Campaign; h: HomebrewRule; at: number }) {
               onClick={() =>
                 put(x => ({
                   ...x,
-                  trackers: [...x.trackers, { id: uid(), name: '', kind: 'counter', max: 0 }]
+                  trackers: [...x.trackers, { id: newId(), name: '', kind: 'counter', max: 0 }]
                 }))
               }
             >

@@ -1,9 +1,11 @@
 /** What each thing on the sheet asks the dice tray to roll: one place, for its own button and for Roll's list. */
+
+import { cap } from '../lib/words'
 import { cardDice, diceContext, notationOf } from './cardDice'
 import { type Character, type Derived, TRAITS, type Trait } from './character'
 import { favorOf, focusOf, formOf, patronDie } from './classPools'
 import type { DomainCard } from './data'
-import { cap, working } from './marks'
+import { working } from './marks'
 import { heldFeatures } from './party'
 import { useKey } from './rests'
 import type { RollAsk } from './rollAsk'

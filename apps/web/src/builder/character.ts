@@ -112,8 +112,6 @@ export type Play = {
   notes: string
   /** Conditions the character has now: Hidden, Restrained, Vulnerable. */
   conditions: string[]
-  /** Cards on the sheet the player folded shut, by key. */
-  collapsed: string[]
   /** Vampire's Feed: tokens on the card, 0 to 6. */
   feed: number
   /**
@@ -288,7 +286,7 @@ export type Character = {
   /** What an import (`demiplane.ts`) says to check, until the player deletes each one. */
   importNotes?: string[]
   /**
-   * Private: nobody else reads this sheet from its address (`/build/c/<id>/`, `server/shares.ts`).
+   * Private: nobody else reads this sheet from its address (`/build/c/<id>/`, `server/sheets.ts`).
    * Unset, anyone who opens the address of a character saved to an account reads it.
    */
   private?: boolean
@@ -353,7 +351,6 @@ export function newCharacter(id: string): Character {
       vault: [],
       notes: '',
       conditions: [],
-      collapsed: [],
       feed: 0,
       loadoutMax: MAX_LOADOUT,
       used: [],

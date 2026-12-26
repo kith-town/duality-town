@@ -9,6 +9,7 @@
 import { roll } from '@randsum/roller'
 import { Button } from 'kithtown/ui/react/button'
 import { useState } from 'react'
+import { newId } from '../lib/newId'
 import type { Character, Derived, Play } from './character'
 import { endSession } from './classPools'
 import { RestCards } from './DeckMoves'
@@ -40,7 +41,6 @@ import {
   usesOf
 } from './rests'
 import { luckbringers, newSession, OWN_SESSIONS } from './sessions'
-import { newId } from './store'
 import { throwsDice, useRoll } from './useRoll'
 import { Window } from './Window'
 

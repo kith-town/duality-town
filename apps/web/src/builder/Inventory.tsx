@@ -5,6 +5,7 @@ import { Button } from 'kithtown/ui/react/button'
 import { useRef, useState } from 'react'
 import { type Item, item, MAX_QTY, type Play } from './character'
 import type { Desk } from './desk'
+import { Count, NoteIn, OwnForm } from './OwnForm'
 import { NOUN } from './rests'
 import { rollDamage } from './rolls'
 import { potionOf, withoutOne } from './selfCare'
@@ -207,110 +208,37 @@ function ItemForm({
   const [name, setName] = useState(start?.name ?? '')
   const [note, setNote] = useState(start?.note ?? '')
   const [qty, setQty] = useState(start?.qty ?? 1)
-  const ok = name.trim() !== ''
   return (
-    <form
-      className="inv-add"
-      aria-label={label}
-      onSubmit={e => {
-        e.preventDefault()
-        if (!ok) return
+    <OwnForm
+      label={label}
+      name={name}
+      setName={setName}
+      nameLabel={start ? 'Item name' : 'Add an item'}
+      newLabel="Add an item"
+      maxName={80}
+      submit={submit}
+      editing={!!start}
+      onSubmit={() => {
         onSubmit(item(name, note, qty))
-        if (!start) {
-          setName('')
-          setNote('')
-          setQty(1)
-        }
+        if (start) return
+        setName('')
+        setNote('')
+        setQty(1)
       }}
-      onKeyDown={e => {
-        if (e.key !== 'Escape' || !onCancel) return
-        e.preventDefault()
-        onCancel()
-      }}
+      onCancel={onCancel}
+      onRemove={onRemove}
     >
       <div className="inv-row">
-        <input
-          className="inv-in"
-          value={name}
-          placeholder={start ? 'Name' : 'Add an item'}
-          aria-label={start ? 'Item name' : 'Add an item'}
-          maxLength={80}
-          // biome-ignore lint/a11y/noAutofocus: the player just asked to edit this item
-          autoFocus={!!start}
-          onChange={e => setName(e.target.value)}
+        <Count
+          value={qty}
+          set={setQty}
+          max={MAX_QTY}
+          label="How many"
+          fewer="One fewer"
+          more="One more"
         />
-        {!start && (
-          <Button native size="sm">
-            <button type="submit" className="mini" disabled={!ok}>
-              {submit}
-            </button>
-          </Button>
-        )}
+        <NoteIn value={note} set={setNote} max={200} />
       </div>
-      {(start || ok) && (
-        <div className="inv-row">
-          <span className="inv-count">
-            <Button native>
-              <button
-                type="button"
-                aria-label="One fewer"
-                {...pressable(qty <= 1, () => setQty(n => Math.max(1, n - 1)))}
-              >
-                −
-              </button>
-            </Button>
-            <input
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={MAX_QTY}
-              value={qty}
-              aria-label="How many"
-              onChange={e => setQty(Number(e.target.value) || 1)}
-            />
-            <Button native>
-              <button
-                type="button"
-                aria-label="One more"
-                {...pressable(qty >= MAX_QTY, () => setQty(n => Math.min(MAX_QTY, n + 1)))}
-              >
-                +
-              </button>
-            </Button>
-          </span>
-          <input
-            className="inv-in"
-            value={note}
-            placeholder="Note (optional)"
-            aria-label="Note"
-            maxLength={200}
-            onChange={e => setNote(e.target.value)}
-          />
-        </div>
-      )}
-      {start && (
-        <div className="inv-row inv-actions">
-          {onRemove && (
-            <Button native size="sm">
-              <button type="button" className="mini inv-remove" onClick={onRemove}>
-                Remove
-              </button>
-            </Button>
-          )}
-          {onCancel && (
-            <Button native size="sm">
-              <button type="button" className="mini" onClick={onCancel}>
-                Cancel
-              </button>
-            </Button>
-          )}
-          <Button native size="sm">
-            <button type="submit" className="mini" disabled={!ok}>
-              {submit}
-            </button>
-          </Button>
-        </div>
-      )}
-    </form>
+    </OwnForm>
   )
 }

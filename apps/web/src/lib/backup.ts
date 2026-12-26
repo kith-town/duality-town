@@ -36,6 +36,30 @@ export function entriesOf(raw: unknown, kind: BackupKind): unknown[] {
   return format.entriesOf(raw, kind)
 }
 
+/** What an import took from a file, and how many of its entries could not be read. */
+export type Imported<T> = { items: T[]; rejected: number }
+
+/** Reads each entry a parsed file holds for `kind`; one that `read` answers null for is counted out. */
+export function importEntries<T>(
+  raw: unknown,
+  kind: BackupKind,
+  read: (entry: object) => T | null
+): Imported<T> {
+  const entries = entriesOf(raw, kind)
+  const items = entries.flatMap(e => {
+    const item = e && typeof e === 'object' ? read(e) : null
+    return item ? [item] : []
+  })
+  if (items.length) return { items, rejected: entries.length - items.length }
+  throw new ImportError(
+    entries.length === 0
+      ? `This file has no ${kind} in it.`
+      : entries.length === 1
+        ? `The ${kind.slice(0, -1)} in this file could not be read.`
+        : `None of the ${entries.length} ${kind} in this file could be read.`
+  )
+}
+
 export function parseJson(text: string): unknown {
   if (text.replace(/^\uFEFF/, '').startsWith('%PDF'))
     throw new ImportError(

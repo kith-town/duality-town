@@ -1,13 +1,14 @@
 import type { CampaignCopy, CampaignPerson } from 'kithtown/client'
 import { type FakeKith, fakeKith } from 'kithtown/client/testing'
 import { siteGateway } from 'kithtown/kith/worker'
+import type { TableInfo } from '../../table/protocol'
 import type { Identity } from '../auth/index'
 import { handleCampaigns } from '../campaigns'
 import type { Sql } from '../db'
 import { takeCopy } from '../kithCopy'
 import { sideOf } from '../kithLink'
 import { TableLogic } from '../table/room'
-import { handleTables, type TableInfo, type TableRooms } from '../tables'
+import { handleTables, type TableRooms } from '../tables'
 import { roomSql, testSql } from './db'
 
 /** A campaign linked to the fake Kith.town, for a test: what Kith sends is taken as it would be. */
@@ -164,7 +165,7 @@ export function world() {
     const seats = await sql.all<{ id: string }>(
       'select account_id as id from table_seats order by account_id'
     )
-    const shown = room(table.id).snapshot(table.owner_id, new Set())
+    const shown = room(table.id).snapshot(table.owner_id)
     return {
       gm: table.owner_id,
       name: table.name,

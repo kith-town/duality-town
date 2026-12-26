@@ -3,6 +3,7 @@
  * `src/server/tables.ts`), as one store for the campaign screens, and the
  * calls that open, join, leave and close them.
  */
+
 import { useSyncExternalStore } from 'react'
 import type { Campaign } from '../campaigns/campaign'
 import { onLocalChange } from '../campaigns/store'
@@ -10,22 +11,8 @@ import { sessionState, subscribeSession } from '../lib/auth/session'
 import { isPlayed, pruneLast } from '../lib/lastOpened'
 import { keepAway, keptAway } from './awayCampaigns'
 import { forgetSections, keepSections } from './kithSection'
+import type { Invited, TableInfo } from './protocol'
 import { dropTable } from './socket'
-
-export type TableInfo = {
-  id: string
-  name: string
-  role: 'gm' | 'player'
-  gmName: string
-  campaignId?: string
-  invite?: string
-  /** A player's: its GM's campaign, whose address sends them on to their own page. */
-  playing?: string
-  /** Players Kith.town has on it who have not signed in here yet: no seat, only a name. */
-  waiting?: { person: string; name: string }[]
-  /** The Kith table it is linked to (docs/adr/006-kith-managed-tables.md), when it is. */
-  kithCampaignId?: string
-}
 
 export type TablesState = {
   loaded: boolean
@@ -189,9 +176,6 @@ export async function openTable(c: Campaign): Promise<TableInfo> {
   upsert(t)
   return t
 }
-
-/** An invite as its page shows it, before a seat is taken (`server/tables.ts`). */
-export type Invited = { name: string; gmName: string; joined: boolean }
 
 export async function readInvite(invite: string): Promise<Invited> {
   return (await (await call(`join/${encodeURIComponent(invite)}/`)).json()) as Invited

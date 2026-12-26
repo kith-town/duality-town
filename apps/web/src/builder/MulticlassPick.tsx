@@ -1,8 +1,8 @@
 /** A multiclass advancement's three choices: the class, one of its domains, one of its subclasses. */
 import type { ReactNode } from 'react'
+import { cap } from '../lib/words'
 import type { Advancement } from './character'
 import { CLASSES, find, SUBCLASSES } from './data'
-import { cap } from './marks'
 
 type Second = NonNullable<Advancement['multiclass']>
 

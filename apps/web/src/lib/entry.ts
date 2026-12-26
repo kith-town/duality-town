@@ -3,8 +3,9 @@
  * card both read them here, so the two say the same.
  */
 import type { CollectionName, Entity } from 'daggerheart-reference'
-import { cap, TIER_LEVELS } from './collections'
+import { TIER_LEVELS } from './collections'
 import { all, bySlug } from './srd'
+import { cap } from './words'
 
 /** A number, or the word the SRD has in its place, and what it is. */
 export type Figure = { name: string; value: string | number }

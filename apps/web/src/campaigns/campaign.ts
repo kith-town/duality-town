@@ -3,7 +3,9 @@
  * NPCs, a session log and notes. Saved in this browser for now; Discord
  * sign-in and D1 will carry the same shape to an account.
  */
-import type { Choices, Countdown, Intensity, Line } from './encounter'
+
+import { newId } from '../lib/newId'
+import { type Choices, type Countdown, type Intensity, type Line, MAX_FEAR } from './encounter'
 import { cleanHomebrew, emptyHomebrew, type Homebrew } from './homebrew'
 import { emptyRules, type Rules, readRules } from './rulesets'
 
@@ -20,21 +22,6 @@ export type PartyMember = {
   seat?: string
 }
 
-/** One adversary on the table while an encounter runs. */
-export type Combatant = {
-  key: string
-  slug: string
-  /** Hit Points marked; for a Minion group, Minions defeated. */
-  hp: number
-  stress: number
-  /** Minions in the group, or 1. */
-  size: number
-  /** What the GM keeps on it: conditions, tokens its features place, a note. */
-  conditions?: string[]
-  tokens?: number
-  note?: string
-}
-
 export type Encounter = {
   id: string
   name: string
@@ -47,8 +34,8 @@ export type Encounter = {
   intensity: Intensity
   notes: string
   status: 'planned' | 'running' | 'done'
-  /** Set when the encounter starts. */
-  table: Combatant[]
+  /** Always empty in a new one, for a tab still open on the version before December 26, 2026, which counts it. */
+  table?: unknown[]
 }
 
 export type Npc = {
@@ -91,10 +78,6 @@ export type Campaign = {
   updatedAt: number
 }
 
-export const MAX_FEAR = 12
-
-export const uid = () => crypto.randomUUID().slice(0, 8)
-
 export function newCampaign(id: string): Campaign {
   const now = Date.now()
   return {
@@ -119,7 +102,7 @@ export function newCampaign(id: string): Campaign {
 
 export function newEncounter(partySize: number, tier: number, n: number): Encounter {
   return {
-    id: uid(),
+    id: newId(),
     name: `Encounter ${n}`,
     partySize: Math.max(1, partySize),
     tier,
@@ -134,7 +117,7 @@ export function newEncounter(partySize: number, tier: number, n: number): Encoun
 }
 
 export function newCountdown(name: string, start: number, kind: Countdown['kind']): Countdown {
-  return { id: uid(), name, kind, start, value: start, loop: false, triggered: 0 }
+  return { id: newId(), name, kind, start, value: start, loop: false, triggered: 0 }
 }
 
 const blankNpc = { name: '', description: '', motive: '', difficulty: null }

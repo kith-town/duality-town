@@ -126,7 +126,6 @@ main :has(.halves) {
     --plum: #cdbcf2;
     --frame: #9a8bbd;
     --band: #4a3f66;
-    --paper: var(--dark);
     --paper-raised: color-mix(in srgb, #fff 9%, var(--dark));
     --paper-sunk: color-mix(in srgb, #000 20%, var(--dark));
     --rule: color-mix(in srgb, #fff 18%, var(--dark));

@@ -26,8 +26,7 @@ const ENCOUNTER = {
   environment: null,
   intensity: 'standard',
   notes: '',
-  status: 'planned',
-  table: []
+  status: 'planned'
 }
 const tab = (page: Page, name: string) =>
   page.getByRole('navigation', { name: 'Campaign' }).getByRole('link', { name })

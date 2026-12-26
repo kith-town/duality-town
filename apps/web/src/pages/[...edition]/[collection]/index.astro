@@ -3,7 +3,9 @@ import type { CollectionName, Entity } from 'daggerheart-reference'
 import ArmorTable from '../../../components/ArmorTable.astro'
 import DomainCard from '../../../components/DomainCard.astro'
 import DomainChip from '../../../components/DomainChip.astro'
+import EntryLinks from '../../../components/EntryLinks.astro'
 import Features from '../../../components/Features.astro'
+import ListPart from '../../../components/ListPart.astro'
 import LootTable from '../../../components/LootTable.astro'
 import Md from '../../../components/Md.astro'
 import OfficialLink from '../../../components/OfficialLink.astro'
@@ -12,13 +14,14 @@ import Side from '../../../components/Side.astro'
 import TierHead from '../../../components/TierHead.astro'
 import WeaponTable from '../../../components/WeaponTable.astro'
 import Base from '../../../layouts/Base.astro'
-import { cap, DOMAIN_SLUGS, SECTIONS, sectionOf, TIER_LEVELS } from '../../../lib/collections'
+import { DOMAIN_SLUGS, SECTIONS, sectionOf, TIER_LEVELS } from '../../../lib/collections'
 import { figuresOf } from '../../../lib/entry'
 import { singular } from '../../../lib/listFilter'
 import { excerptOf, facetsFor, tokensFor } from '../../../lib/listTools'
 import { OFFICIAL } from '../../../lib/official'
 import { listDescription } from '../../../lib/seo'
 import { all, bySlug, EDITION_SEGMENTS, ref } from '../../../lib/srd'
+import { cap } from '../../../lib/words'
 import '../../../styles/reference.css'
 
 export function getStaticPaths() {
@@ -70,7 +73,10 @@ const playIt = (s: string) =>
   first(s)
     .replace(/^Play the .+? if you want to /, '')
     .replace(/^./, m => m.toUpperCase())
-const classesOf = (domain: string) => all('classes').filter(c => c.domains.includes(domain))
+const classesOf = (domain: string) =>
+  all('classes')
+    .filter(c => c.domains.includes(domain))
+    .map(c => c.slug)
 const cardsIn = (domain: string) => all('domain-cards').filter(c => c.domain === domain).length
 const names = (xs: { name: string }[]) => xs.map(x => x.name).join(', ')
 /** An environment's Difficulty can be a sentence: its page has it. */
@@ -158,7 +164,7 @@ const official =
                 <td class="nowrap">{c.domains.map((d) => <DomainChip domain={d} />)}</td>
                 <td class="num" data-th="Evasion">{c.startingEvasion}</td>
                 <td class="num" data-th="Hit Points">{c.startingHitPoints}</td>
-                <td class="words">{c.subclasses.map((s, i) => <>{i > 0 && ', '}<a href={ref('subclasses', s)}>{bySlug('subclasses', s)?.name ?? s}</a></>)}</td>
+                <td class="words"><EntryLinks collection="subclasses" slugs={c.subclasses} /></td>
               </tr>
             ))}
           </tbody>
@@ -172,7 +178,7 @@ const official =
             <p class="chips">{c.domains.map((d) => <DomainChip domain={d} />)}</p>
             <p>{first(c.description)}</p>
             <p class="rcard-meta"><strong data-label>Hope:</strong> {c.hopeFeature.name}</p>
-            <p class="rcard-meta"><strong data-label>Subclasses:</strong> {c.subclasses.map((s, i) => <>{i > 0 && ', '}<a href={ref('subclasses', s)}>{bySlug('subclasses', s)?.name ?? s}</a></>)}</p>
+            <p class="rcard-meta"><strong data-label>Subclasses:</strong> <EntryLinks collection="subclasses" slugs={c.subclasses} /></p>
           </RefCard>
         ))}
       </div>
@@ -260,7 +266,7 @@ const official =
               <tr data-slug={d.slug} data-name={d.name}>
                 <td class="name"><DomainChip domain={d.slug} /></td>
                 <td class="hide-sm">{first(d.description)}</td>
-                <td>{classesOf(d.slug).map((c, i) => <>{i > 0 && ', '}<a href={ref('classes', c.slug)}>{c.name}</a></>)}</td>
+                <td><EntryLinks collection="classes" slugs={classesOf(d.slug)} /></td>
                 <td class="num">{cardsIn(d.slug)}</td>
               </tr>
             ))}
@@ -271,7 +277,7 @@ const official =
         {domains.map((d) => (
           <RefCard href={ref('domains', d.slug)} name={d.name} slug={d.slug} domain={d.slug} data-name={d.name}>
             <p>{first(d.description)}</p>
-            <p class="rcard-meta"><strong data-label>Classes:</strong> {classesOf(d.slug).map((c, i) => <>{i > 0 && ', '}<a href={ref('classes', c.slug)}>{c.name}</a></>)}</p>
+            <p class="rcard-meta"><strong data-label>Classes:</strong> <EntryLinks collection="classes" slugs={classesOf(d.slug)} /></p>
           </RefCard>
         ))}
       </div>
@@ -308,9 +314,8 @@ const official =
   {cards && <div class="view-deck" data-deck></div>}
 
   {beasts && tiers.map((t) => (
-    <section data-group id={`tier-${t}`}>
-      <h2 class="group-head">Tier {t} <small>{TIER_LEVELS[t]}</small></h2>
-      <div class="table-wrap view-rows">
+    <ListPart id={`tier-${t}`} title={`Tier ${t}`} note={TIER_LEVELS[t]}>
+      <Fragment slot="rows">
         <table class="list fixed">
           <colgroup><col style="width:22%" /><col class="hide-sm" style="width:28%" /><col style="width:14%" /><col style="width:10%" /><col style="width:26%" /></colgroup><thead><tr><th>Beastform</th><th class="hide-sm">Examples</th><th>Trait</th><th class="num">Evasion</th><th>Attack</th></tr></thead>
           <tbody>
@@ -325,19 +330,17 @@ const official =
             ))}
           </tbody>
         </table>
-      </div>
-      <div class="ref-grid view-cards">
-        {beasts.filter((b) => b.tier === t).map((b) => (
-          <RefCard href={ref('beastforms', b.slug)} name={b.name} slug={b.slug} kicker={b.examples}
-            stats={figuresOf('beastforms', b)}
-            data-name={`${b.name} ${b.examples}`} data-f={tokens(b)}>
-            {b.attack && <p><strong data-label>Attack:</strong> {b.attack.range}, {cap(b.attack.trait)}, {b.attack.damage} {b.attack.damageType}</p>}
-            {b.advantages && b.advantages.length > 0 && <p class="rcard-meta"><strong data-label>Advantage on:</strong> {b.advantages.join(', ')}</p>}
-            {b.features.length > 0 && <p class="rcard-meta"><strong data-label>Features:</strong> {names(b.features)}</p>}
-          </RefCard>
-        ))}
-      </div>
-    </section>
+      </Fragment>
+      {beasts.filter((b) => b.tier === t).map((b) => (
+        <RefCard href={ref('beastforms', b.slug)} name={b.name} slug={b.slug} kicker={b.examples}
+          stats={figuresOf('beastforms', b)}
+          data-name={`${b.name} ${b.examples}`} data-f={tokens(b)}>
+          {b.attack && <p><strong data-label>Attack:</strong> {b.attack.range}, {cap(b.attack.trait)}, {b.attack.damage} {b.attack.damageType}</p>}
+          {b.advantages && b.advantages.length > 0 && <p class="rcard-meta"><strong data-label>Advantage on:</strong> {b.advantages.join(', ')}</p>}
+          {b.features.length > 0 && <p class="rcard-meta"><strong data-label>Features:</strong> {names(b.features)}</p>}
+        </RefCard>
+      ))}
+    </ListPart>
   ))}
 
   {weapons && ['primary', 'secondary'].map((slot) => tiers.map((t) => (
@@ -377,25 +380,21 @@ const official =
   ))}
 
   {loot && [true, false].map((core) => (
-    <section data-group id={core ? 'core' : 'additional'}>
-      <h2 class="group-head">{core ? 'Core Set' : 'Additional'} <small>roll d60</small></h2>
-      <div class="table-wrap view-rows">
+    <ListPart id={core ? 'core' : 'additional'} title={core ? 'Core Set' : 'Additional'} note="roll d60">
+      <Fragment slot="rows">
         <LootTable collection={collection as 'items' | 'consumables'} loot={loot.filter((x) => x.coreSet === core)} />
-      </div>
-      <div class="ref-grid view-cards">
-        {loot.filter((x) => x.coreSet === core).map((x) => (
-          <RefCard href={ref(collection, x.slug)} name={x.name} slug={x.slug} kicker={`${x.roll} on the d60 table`} data-name={x.name}>
-            <p><Md text={x.text} inline /></p>
-          </RefCard>
-        ))}
-      </div>
-    </section>
+      </Fragment>
+      {loot.filter((x) => x.coreSet === core).map((x) => (
+        <RefCard href={ref(collection, x.slug)} name={x.name} slug={x.slug} kicker={`${x.roll} on the d60 table`} data-name={x.name}>
+          <p><Md text={x.text} inline /></p>
+        </RefCard>
+      ))}
+    </ListPart>
   ))}
 
   {adversaries && tiers.map((t) => (
-    <section data-group id={`tier-${t}`}>
-      <h2 class="group-head">Tier {t} <small>{TIER_LEVELS[t]}</small></h2>
-      <div class="table-wrap view-rows">
+    <ListPart id={`tier-${t}`} title={`Tier ${t}`} note={TIER_LEVELS[t]}>
+      <Fragment slot="rows">
         <table class="list fixed">
           <colgroup><col style="width:26%" /><col style="width:12%" /><col style="width:11%" /><col style="width:6%" /><col style="width:8%" /><col class="hide-sm" style="width:37%" /></colgroup><thead><tr><th>Adversary</th><th>Type</th><th class="num">Difficulty</th><th class="num">HP</th><th class="num">Stress</th><th class="hide-sm">Description</th></tr></thead>
           <tbody>
@@ -411,30 +410,27 @@ const official =
             ))}
           </tbody>
         </table>
-      </div>
-      <div class="ref-grid view-cards">
-        {byName(adversaries.filter((s) => s.tier === t)).map((s) => (
-          <RefCard href={ref('adversaries', s.slug)} name={s.name} slug={s.slug} kicker={`${s.type}${s.hordeHp ? ` (${s.hordeHp}/HP)` : ''}`}
-            stats={[
-              { name: 'Difficulty', value: s.difficulty },
-              { name: 'Thresholds', value: `${s.thresholds.major ?? '—'}/${s.thresholds.severe ?? '—'}` },
-              { name: 'HP', value: s.hp ?? '—' },
-              { name: 'Stress', value: s.stress ?? '—' },
-            ]}
-            data-name={`${s.name} ${s.type}`} data-f={tokens(s)}>
-            <p class="says">{s.description}</p>
-            <p><strong>{s.attack.name}:</strong> {s.attack.modifier} <span data-label>to hit</span>, {s.attack.range}, {s.attack.damage} {s.attack.direct ? 'direct ' : ''}{s.attack.damageType}</p>
-            {s.features.length > 0 && <p class="rcard-meta"><strong data-label>Features:</strong> {names(s.features)}</p>}
-          </RefCard>
-        ))}
-      </div>
-    </section>
+      </Fragment>
+      {byName(adversaries.filter((s) => s.tier === t)).map((s) => (
+        <RefCard href={ref('adversaries', s.slug)} name={s.name} slug={s.slug} kicker={`${s.type}${s.hordeHp ? ` (${s.hordeHp}/HP)` : ''}`}
+          stats={[
+            { name: 'Difficulty', value: s.difficulty },
+            { name: 'Thresholds', value: `${s.thresholds.major ?? '—'}/${s.thresholds.severe ?? '—'}` },
+            { name: 'HP', value: s.hp ?? '—' },
+            { name: 'Stress', value: s.stress ?? '—' },
+          ]}
+          data-name={`${s.name} ${s.type}`} data-f={tokens(s)}>
+          <p class="says">{s.description}</p>
+          <p><strong>{s.attack.name}:</strong> {s.attack.modifier} <span data-label>to hit</span>, {s.attack.range}, {s.attack.damage} {s.attack.direct ? 'direct ' : ''}{s.attack.damageType}</p>
+          {s.features.length > 0 && <p class="rcard-meta"><strong data-label>Features:</strong> {names(s.features)}</p>}
+        </RefCard>
+      ))}
+    </ListPart>
   ))}
 
   {environments && tiers.map((t) => (
-    <section data-group id={`tier-${t}`}>
-      <h2 class="group-head">Tier {t} <small>{TIER_LEVELS[t]}</small></h2>
-      <div class="table-wrap view-rows">
+    <ListPart id={`tier-${t}`} title={`Tier ${t}`} note={TIER_LEVELS[t]}>
+      <Fragment slot="rows">
         <table class="list fixed">
           <colgroup><col style="width:28%" /><col style="width:14%" /><col style="width:11%" /><col class="hide-sm" style="width:47%" /></colgroup><thead><tr><th>Environment</th><th>Type</th><th class="num">Difficulty</th><th class="hide-sm">Description</th></tr></thead>
           <tbody>
@@ -448,19 +444,17 @@ const official =
             ))}
           </tbody>
         </table>
-      </div>
-      <div class="ref-grid view-cards">
-        {byName(environments.filter((s) => s.tier === t)).map((s) => (
-          <RefCard href={ref('environments', s.slug)} name={s.name} slug={s.slug} kicker={s.type}
-            stats={figuresOf('environments', s)}
-            data-name={`${s.name} ${s.type}`} data-f={tokens(s)}>
-            <p class="says">{s.description}</p>
-            <p><strong data-label>Impulses:</strong> {s.impulses}</p>
-            {s.features.length > 0 && <p class="rcard-meta"><strong data-label>Features:</strong> {names(s.features)}</p>}
-          </RefCard>
-        ))}
-      </div>
-    </section>
+      </Fragment>
+      {byName(environments.filter((s) => s.tier === t)).map((s) => (
+        <RefCard href={ref('environments', s.slug)} name={s.name} slug={s.slug} kicker={s.type}
+          stats={figuresOf('environments', s)}
+          data-name={`${s.name} ${s.type}`} data-f={tokens(s)}>
+          <p class="says">{s.description}</p>
+          <p><strong data-label>Impulses:</strong> {s.impulses}</p>
+          {s.features.length > 0 && <p class="rcard-meta"><strong data-label>Features:</strong> {names(s.features)}</p>}
+        </RefCard>
+      ))}
+    </ListPart>
   ))}
   <div class="no-match" data-empty hidden>
     <h2>No {lower} match{lower === 'armor' ? 'es' : ''}</h2>

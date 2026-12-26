@@ -44,7 +44,7 @@ export async function tableFor(
 
 /**
  * Kith's answer to a seat at `kithCampaignId`, kept (`kith_seat_asks`): seated, or
- * its words for refusing. Seated, an invite followed here is seen to.
+ * its words for refusing.
  */
 export async function keepSeatAnswer(
   sql: Sql,
@@ -63,18 +63,6 @@ export async function keepSeatAnswer(
     kithCampaignId,
     asked,
     refusal
-  )
-  if (refusal === null) await inviteSeenTo(sql, tableId, accountId, asked)
-}
-
-/** They are on the Kith table, as asked at `asked`: an invite followed here by then has done its work. */
-function inviteSeenTo(sql: Sql, tableId: string, accountId: string, asked: number): Promise<void> {
-  return sql.run(
-    `update table_seats set invited_at = null
-     where table_id = ? and account_id = ? and invited_at <= ?`,
-    tableId,
-    accountId,
-    asked
   )
 }
 

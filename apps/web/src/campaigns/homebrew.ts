@@ -12,7 +12,9 @@
  * the cards, the Battle Point maths and the run view treat it as any other.
  * Its slug starts `hb-`, which no SRD slug does.
  */
+
 import type { Entity } from 'daggerheart-reference'
+import { newId } from '../lib/newId'
 import type { AdversaryType } from './encounter'
 
 export type HomebrewAdversary = Omit<Entity<'adversaries'>, 'source'> & {
@@ -30,7 +32,7 @@ export type HomebrewKind = 'adversary' | 'environment'
 
 export const HB_PREFIX = 'hb-'
 export const isHomebrew = (slug: string | null | undefined) => !!slug?.startsWith(HB_PREFIX)
-export const hbSlug = () => `${HB_PREFIX}${crypto.randomUUID().slice(0, 8)}`
+export const hbSlug = () => `${HB_PREFIX}${newId()}`
 
 export const emptyHomebrew = (): Homebrew => ({ adversaries: [], environments: [] })
 
@@ -167,13 +169,11 @@ export function withoutEntry<
   E extends {
     roster: { slug: string }[]
     environment: string | null
-    table: { slug: string }[]
   }
 >(encounters: E[], slug: string): E[] {
   return encounters.map(e => ({
     ...e,
     roster: e.roster.filter(l => l.slug !== slug),
-    table: e.table.filter(t => t.slug !== slug),
     environment: e.environment === slug ? null : e.environment
   }))
 }

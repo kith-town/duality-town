@@ -92,8 +92,7 @@ const CAMPAIGN = {
       environment: 'abandoned-grove',
       intensity: 'standard',
       notes: 'They wait above the ford.',
-      status: 'planned',
-      table: []
+      status: 'planned'
     }
   ],
   homebrew: { adversaries: [], environments: [] },

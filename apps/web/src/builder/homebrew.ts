@@ -11,7 +11,6 @@ export type OwnWeapon = Omit<Weapon, 'source'>
 export type OwnArmor = Omit<Armor, 'source'>
 export type Homebrew = { weapons: OwnWeapon[]; armor: OwnArmor[] }
 
-export const RANGES = ['Melee', 'Very Close', 'Close', 'Far', 'Very Far'] as const
 export const WEAPON_TRAITS = [
   'agility',
   'strength',

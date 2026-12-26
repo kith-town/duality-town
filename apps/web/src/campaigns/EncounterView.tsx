@@ -23,11 +23,11 @@ import type { Campaign, Encounter } from './campaign'
 import { ENVIRONMENTS, findEnvironment } from './data'
 import { Adjust, Dial, EncounterRow, Points } from './EncounterPoints'
 import { BP_COST, budget, HEAVY, INTENSITY, lineCost } from './encounter'
-import { picksOf, withCount, withOneMore } from './fight'
 import { useSeats } from './LiveTable'
 import { Named } from './Named'
 import { counted, EntryOptions } from './parts'
 import { partyTier, resolve } from './party'
+import { picksOf, withCount, withOneMore } from './roster'
 import { AdversaryCard, blockOf, EnvironmentCard } from './StatBlocks'
 import { ENCOUNTER_TABS, type EncounterTab, href, updateCampaign } from './store'
 
@@ -193,7 +193,7 @@ export default function EncounterView({
             c={c}
             e={e}
             onAdd={a => {
-              set(x => withOneMore(c, x, a))
+              set(x => withOneMore(x, a))
               say(`${a.name} added`)
             }}
           />
@@ -270,7 +270,7 @@ function InThisFight({
                     onClick={ev => {
                       keepPlace(ev.currentTarget)
                       set(x =>
-                        withCount(c, x, p.slug, p.count - (p.type === 'Minion' ? e.partySize : 1))
+                        withCount(x, p.slug, p.count - (p.type === 'Minion' ? e.partySize : 1))
                       )
                     }}
                   >
@@ -280,7 +280,7 @@ function InThisFight({
                   <button
                     type="button"
                     aria-label={`One more ${name}`}
-                    onClick={() => set(x => withOneMore(c, x, p.a))}
+                    onClick={() => set(x => withOneMore(x, p.a))}
                   >
                     +
                   </button>

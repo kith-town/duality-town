@@ -99,7 +99,6 @@ export default function BuilderApp({
         <UndoHost />
       </>
     )
-  if (route.view === 'shared') return <Shared token={route.token} page={route.page} />
   if (route.view === 'new') return <Start slug={route.class} />
   if (route.view === 'quick') return <QuickStart examples={examples} />
   const c = own

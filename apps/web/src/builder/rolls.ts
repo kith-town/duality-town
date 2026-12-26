@@ -58,10 +58,15 @@ export function rollDuality(modifier: number, advantage: Advantage, fed = false)
   }
 }
 
+/** RANDSUM's announcement of a roll already made; with a Difficulty, also whether it was met. */
+export const announced = (
+  r: Pick<Duality, 'total' | 'outcome'>,
+  difficulty: number | null = null
+): ReturnType<typeof announce> =>
+  announce({ total: r.total, result: RESULT[r.outcome] }, difficulty === null ? {} : { difficulty })
+
 /** As the SRD has a player say it (p.48): "13 with Fear", "Critical Success!". */
-export function headline(r: Pick<Duality, 'total' | 'outcome'>): string {
-  return announce({ total: r.total, result: RESULT[r.outcome] }).headline
-}
+export const headline = (r: Pick<Duality, 'total' | 'outcome'>): string => announced(r).headline
 
 /** What the roll gives the character: Hope gained and Stress cleared. */
 export function gains(outcome: Outcome, reaction: boolean): { hope: number; stress: number } {

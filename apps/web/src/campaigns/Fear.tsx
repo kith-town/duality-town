@@ -7,7 +7,8 @@ import { Track } from '../builder/marks'
 import { Note } from '../builder/Note'
 import { PhoneRow } from '../builder/PhoneTop'
 import { useSaid } from '../lib/useSaid'
-import { clampFear, MAX_FEAR } from './campaign'
+import { clampFear } from './campaign'
+import { MAX_FEAR } from './encounter'
 
 /** Two rows of six, whatever presses them. */
 const ROWS = { '--n': MAX_FEAR / 2, '--n-touch': MAX_FEAR / 2 } as CSSProperties

@@ -9,9 +9,12 @@
  * apps/web/src/campaigns/campaign.ts). The bot reads the few fields it shows and
  * tolerates any it doesn't find, so a change there never breaks a reply here.
  */
+
 import { all } from 'daggerheart-reference'
 import { type Character, type Derived, derive, upgrade } from '../../web/src/builder/character'
 import { gearPath } from '../../web/src/builder/homebrew'
+import { MAX_FEAR } from '../../web/src/campaigns/encounter'
+import { cap } from '../../web/src/lib/words'
 import { ACCENT, asWritten, type Block, type Card, signed, stats, title, track } from './components'
 import { SITE, urlOf } from './reference'
 import type { Account, BotStore, Saved } from './store'
@@ -184,7 +187,6 @@ export async function campaignsOf(store: BotStore, accountId: string): Promise<C
 export const sheetUrl = (id: string) => `${SITE}/build/c/${id}/`
 export const campaignUrl = (id: string) => `${SITE}/campaigns/g/${id}/`
 
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
 /** Who isn't signed up yet: how to link their Discord to duality.town. */
@@ -356,8 +358,6 @@ export function characterCard(c: CharacterSummary): Card {
     ]
   }
 }
-
-const MAX_FEAR = 12
 
 export function campaignCard(g: CampaignSummary): Card {
   const head = [

@@ -193,7 +193,7 @@ export class TableRoom extends DurableObject implements TableRoomApi {
     }
     // The table stands as it was: only this socket needs to hear it.
     if (applied === 'ignored') {
-      const table = this.logic.snapshot(account, this.hub.online())
+      const table = this.logic.snapshot(account)
       if (table) sendQuietly(ws, JSON.stringify(table))
       return
     }
@@ -232,7 +232,6 @@ export class TableRoom extends DurableObject implements TableRoomApi {
 
   /** Every open socket hears the table as its own account sees it. */
   private broadcast(gone?: Socket): void {
-    const online = this.hub.online(gone)
-    this.hub.snapshotEach(account => this.logic.snapshot(account, online), gone)
+    this.hub.snapshotEach(account => this.logic.snapshot(account), gone)
   }
 }

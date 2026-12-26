@@ -5,11 +5,12 @@
  */
 
 import { Button } from 'kithtown/ui/react/button'
+import { newId } from '../lib/newId'
 import { captureException } from '../lib/observability'
 import { callName, levelLine } from './callName'
 import { type Character, derive } from './character'
 import { DemiplaneError, type DemiplaneImport, fromDemiplane } from './demiplane'
-import { addCharacter, href, newId } from './store'
+import { addCharacter, href } from './store'
 
 function pickPdf(): Promise<File | null> {
   return new Promise(resolve => {

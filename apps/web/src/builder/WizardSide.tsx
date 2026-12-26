@@ -4,6 +4,7 @@
  */
 import { type ReactNode, type RefObject, useState } from 'react'
 import { useMedia } from '../lib/useMedia'
+import { cap } from '../lib/words'
 import { classLine } from './callName'
 import {
   type Character,
@@ -18,7 +19,6 @@ import {
 import { find } from './data'
 import { Face } from './Face'
 import { Figure, PageName } from './Halves'
-import { cap } from './marks'
 import { LevelsNote } from './StillToChoose'
 import { signed } from './stats'
 import { href } from './store'

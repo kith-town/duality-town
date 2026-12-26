@@ -4,6 +4,7 @@
  * number the sheet has counted already needs no block: they share a line, and a note has the rule.
  */
 import { Fragment, type ReactNode } from 'react'
+import { cap } from '../lib/words'
 import { abilities, addsOnly, counterFor } from './abilities'
 import { Block, isLong } from './Block'
 import { BonusBox } from './BonusBox'
@@ -11,7 +12,7 @@ import { classExtra } from './ClassFeatures'
 import { countedHere } from './ClassResource'
 import { MAX_LOADOUT } from './character'
 import type { Desk } from './desk'
-import { cap, Md } from './marks'
+import { Md } from './marks'
 import { Note } from './Note'
 import { AllyExperiences } from './PartyPane'
 import { Uses } from './Rest'

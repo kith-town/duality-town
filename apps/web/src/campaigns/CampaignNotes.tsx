@@ -4,8 +4,9 @@ import { localDay, readerDay } from 'kithtown'
 import { keepPlace } from 'kithtown/ui/focus'
 import { useState } from 'react'
 import { Part } from '../builder/Part'
+import { newId } from '../lib/newId'
 import { offerUndo, putBack } from '../lib/undo'
-import { type Campaign, type Npc, type Session, uid } from './campaign'
+import type { Campaign, Npc, Session } from './campaign'
 import { updateCampaign } from './store'
 import { useEdit } from './useEdit'
 import { useNpcToWiki } from './Wiki'
@@ -88,7 +89,7 @@ export function Sessions({ c }: { c: Campaign }) {
     set([
       ...c.sessions,
       {
-        id: uid(),
+        id: newId(),
         number: next,
         date: localDay(),
         title: '',
@@ -214,7 +215,7 @@ export function Npcs({ c }: { c: Campaign }) {
   const edit = (id: string, p: Partial<Npc>) =>
     set(c.npcs.map(n => (n.id === id ? { ...n, ...p } : n)))
   const add = () => {
-    const id = uid()
+    const id = newId()
     setAdded(id)
     set([...c.npcs, { id, name: '', description: '', motive: '', difficulty: null }])
   }

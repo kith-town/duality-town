@@ -274,7 +274,6 @@ export const RULESETS: Ruleset[] = [
 ]
 
 export const RULES: Rule[] = RULESETS.flatMap(s => s.rules)
-const RULE_IDS = new Set(RULES.map(r => r.id))
 
 export const ruleset = (id: string) => RULESETS.find(s => s.id === id)
 
@@ -347,8 +346,6 @@ export function readRules(x: unknown): Rules {
   }
   return { on, homebrew }
 }
-
-export const isRule = (id: string) => RULE_IDS.has(id)
 
 /** Whether `rules` turns on rule `id` (`grimdark.scars`). */
 export const has = (rules: Rules | null | undefined, id: string) => !!rules?.on.includes(id)

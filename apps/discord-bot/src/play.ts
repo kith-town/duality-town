@@ -39,14 +39,14 @@ import {
 } from '../../web/src/builder/rolls'
 import { asMarked } from '../../web/src/builder/selfCare'
 import { stanceAttack, stanceStyle } from '../../web/src/builder/stances'
-import { MAX_FEAR } from '../../web/src/campaigns/campaign'
+import { MAX_FEAR } from '../../web/src/campaigns/encounter'
+import { cap } from '../../web/src/lib/words'
 import { type Account, sheetUrl } from './account'
 import {
   ACCENT,
   asWritten,
   type Block,
   type Card,
-  cap,
   die,
   FOOTER,
   signed,

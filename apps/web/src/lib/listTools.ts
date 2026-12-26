@@ -3,9 +3,11 @@
  * The pages render the chips and tag each row with `data-f`; the page script narrows rows
  * with `matches`.
  */
+
 import type { CollectionName, Entity } from 'daggerheart-reference'
 import type { Facet } from './listFilter'
 import { all } from './srd'
+import { cap, RANGES } from './words'
 
 /** `Very Close` → `very-close`: a token value never holds a space. */
 export const tokenOf = (s: string | number) =>
@@ -13,7 +15,6 @@ export const tokenOf = (s: string | number) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
 
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 const TIERS = [1, 2, 3, 4]
 const tierFacet: Facet = {
   key: 'tier',
@@ -21,12 +22,16 @@ const tierFacet: Facet = {
   values: TIERS.map(t => ({ value: String(t), label: String(t) }))
 }
 /** Distinct values in a fixed order, or sorted. */
-const facetOf = (key: string, label: string, values: string[], order?: string[]): Facet => {
+const facetOf = (
+  key: string,
+  label: string,
+  values: string[],
+  order?: readonly string[]
+): Facet => {
   const set = [...new Set(values)]
   const sorted = order ? order.filter(v => set.includes(v)) : set.sort()
   return { key, label, values: sorted.map(v => ({ value: tokenOf(v), label: cap(v) })) }
 }
-const RANGES = ['Melee', 'Very Close', 'Close', 'Far', 'Very Far']
 
 /** The chip groups for a collection's list page, in the order they show. */
 export function facetsFor(collection: CollectionName): Facet[] {

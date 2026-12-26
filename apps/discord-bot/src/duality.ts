@@ -2,12 +2,17 @@
  * The Duality Dice (SRD 2.0 p.47-48): a Hope d12 and a Fear d12, summed with
  * modifiers. Matching dice are a Critical Success; otherwise the higher die names
  * the roll "with Hope" or "with Fear". Advantage adds a d6, disadvantage
- * subtracts one, and they cancel (p.49). Rolled by @randsum/games/daggerheart.
+ * subtracts one, and they cancel (p.49). Rolled as the sheet's are (apps/web/src/builder/rolls.ts).
  */
-import { announce, roll } from '@randsum/games/daggerheart'
+import {
+  type Advantage,
+  announced,
+  type Outcome,
+  rollDuality as roll
+} from '../../web/src/builder/rolls'
 import { ACCENT, type Block, type Card, die, FOOTER, signed, title } from './components'
 
-export type Advantage = 'advantage' | 'disadvantage' | null
+export type { Advantage }
 
 /** What was asked for: enough to roll again. */
 export type DualityRequest = {
@@ -25,18 +30,9 @@ export type DualityResult = DualityRequest & {
 }
 
 export function rollDuality(req: DualityRequest): DualityResult {
-  const r = roll({
-    modifier: req.modifier,
-    ...(req.advantage
-      ? { rollingWith: req.advantage === 'advantage' ? 'Advantage' : 'Disadvantage' }
-      : {})
-  })
-  const { hope, fear, extraDie } = r.details
-  const die = extraDie ? extraDie.advantageRoll - extraDie.disadvantageRoll : 0
-  return { ...req, hope: hope.roll, fear: fear.roll, die }
+  const { hope, fear, die } = roll(req.modifier, req.advantage)
+  return { ...req, hope, fear, die }
 }
-
-export type Outcome = 'critical' | 'hope' | 'fear'
 
 export function outcomeOf(r: Pick<DualityResult, 'hope' | 'fear'>): Outcome {
   if (r.hope === r.fear) return 'critical'
@@ -47,32 +43,19 @@ export function totalOf(r: DualityResult): number {
   return r.hope + r.fear + r.die + r.modifier
 }
 
-/** RANDSUM's name for each outcome, to have it announce a roll made earlier. */
-const RESULT: Record<Outcome, 'critical_hope' | 'hope' | 'fear'> = {
-  critical: 'critical_hope',
-  hope: 'hope',
-  fear: 'fear'
-}
-
-/** RANDSUM's announcement of a stored roll: its headline and whether it met the Difficulty. */
-function announced(r: DualityResult) {
-  return announce(
-    { total: totalOf(r), result: RESULT[outcomeOf(r)] },
-    r.difficulty === null ? {} : { difficulty: r.difficulty }
-  )
-}
+/** A stored roll announced again: its headline and whether it met the Difficulty. */
+const announce = (r: DualityResult) =>
+  announced({ total: totalOf(r), outcome: outcomeOf(r) }, r.difficulty)
 
 /** The headline, as the SRD has a player announce it (p.48): "13 with Fear", "Critical Success!". */
-export function headline(r: DualityResult): string {
-  return announced(r).headline
-}
+export const headline = (r: DualityResult): string => announce(r).headline
 
 /** What happens next (p.47), in a line. */
 export function consequence(r: DualityResult): string {
   const outcome = outcomeOf(r)
   if (outcome === 'critical')
     return 'Automatic success with a bonus: gain a Hope and clear a Stress.'
-  const success = announced(r).success ?? null
+  const success = announce(r).success ?? null
   if (outcome === 'hope')
     return success === false
       ? 'Fail with a minor consequence and gain a Hope. The spotlight swings to the GM.'

@@ -9,7 +9,6 @@
  *
  *   - `GET /api/tables/<id>/kith/` → `{ table }`: the Kith table, or null.
  *     With `?again`, a page already open reads it again: a channel another campaign has stays there.
- *   - `GET` also answers `off`: its GM took the table off Kith.town for good.
  *   - `GET /api/tables/<id>/kith/safety/` → `{ safety }`: the lines and veils and codes of
  *     conduct Kith.town keeps for it, or null while it isn't there. `POST` with a
  *     `SafetyChange` (a line or veil added or taken off, a suggestion) makes it first.
@@ -37,6 +36,7 @@ import { type Identity, json } from './auth/index'
 import type { Sql } from './db'
 import { bindKithChannel } from './kithChannel'
 import { heldCopy } from './kithCopy'
+import { readObject } from './readObject'
 
 /** What answering refuses with. */
 export const KITH_REFUSALS = {
@@ -63,31 +63,6 @@ export type KithRow = {
   kith_asked_id?: string | null
 }
 
-/** Whether its GM took live table `row`'s campaign off Kith.town for good (`kith_off`). */
-async function offKith(sql: Sql, row: { owner_id: string; campaign_id: string }): Promise<boolean> {
-  return (
-    (await sql.first(
-      'select 1 as off from kith_off where account_id = ? and campaign_id = ?',
-      row.owner_id,
-      row.campaign_id
-    )) !== null
-  )
-}
-
-async function body(
-  request: Request,
-  most: number = 4 * 1024
-): Promise<Record<string, unknown> | null> {
-  const text = await request.text()
-  if (text.length > most) return null
-  try {
-    const x = JSON.parse(text)
-    return x !== null && typeof x === 'object' && !Array.isArray(x) ? x : null
-  } catch {
-    return null
-  }
-}
-
 /** A kit refusal as this site answers it: its own words, the kit's status. */
 function refused(error: unknown): Response {
   if (!(error instanceof KithRefusal)) throw error
@@ -110,9 +85,8 @@ async function read(
  * What the page is told: the table, or why there is none (`KithWhy`), for the kit's card
  * to say. A table that Kith.town was never to be asked for has nothing to say.
  */
-async function answer(sql: Sql, row: KithRow, got: ManagedTable | ManagedTableMissing) {
+function answer(row: KithRow, got: ManagedTable | ManagedTableMissing) {
   if (typeof got !== 'string') return { table: got }
-  if (await offKith(sql, row)) return { table: null, off: true }
   const why: KithWhy | undefined =
     row.kith_campaign_id !== null
       ? got === 'away'
@@ -149,11 +123,11 @@ export async function handleKith(
       await bindKithChannel(sql, row, held.copy.channel, { again, number: held.number }).catch(
         error => console.warn('[kith] a channel was not bound', row.id, error)
       )
-    return json(await answer(sql, row, got))
+    return json(answer(row, got))
   }
 
   if (sub === 'safety' && (method === 'GET' || method === 'POST')) {
-    const change = method === 'POST' ? safetyChangeOf(await body(request, SAFETY_BODY)) : null
+    const change = method === 'POST' ? safetyChangeOf(await readObject(request, SAFETY_BODY)) : null
     if (method === 'POST' && change === null)
       return json({ errorMessage: 'Write something first, and keep it short' }, 400)
     if (row.kith_campaign_id === null && change === null) return json({ safety: null })
@@ -175,7 +149,7 @@ export async function handleKith(
     })
 
   if (sub === 'answer' && method === 'PUT') {
-    const b = await body(request)
+    const b = await readObject(request)
     const sessionId = b?.sessionId
     const intent = b?.intent
     if (typeof sessionId !== 'string' || !SESSION_ID.test(sessionId))

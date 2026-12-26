@@ -130,5 +130,3 @@ export function Md({ text, inline }: { text: string; inline?: boolean }) {
 /** The names of the spells a grimoire holds; none for any other card. */
 export const spellsOf = (text: string): string[] =>
   [...text.matchAll(/^\*\*\*([^*]+?):?\*\*\*/gm)].flatMap(m => (m[1] ? [m[1]] : []))
-
-export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)

@@ -12,10 +12,10 @@ export async function sitAtTable(page: Page, character: unknown): Promise<TableS
     fear: 3,
     countdowns: [],
     rules: { on: [], homebrew: [] },
-    gm: { accountId: 'gm', name: 'Marlowe', online: true },
+    gm: { accountId: 'gm', name: 'Marlowe' },
     seats: [
-      { accountId: 'me', name: 'Ash', character: null, online: true },
-      { accountId: 'friend', name: 'Rowan', character, online: true }
+      { accountId: 'me', name: 'Ash', character: null },
+      { accountId: 'friend', name: 'Rowan', character }
     ],
     suggestions: [],
     session: 0,

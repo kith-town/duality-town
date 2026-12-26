@@ -10,7 +10,6 @@ import {
   type SrdAdversary,
   type SrdEnvironment
 } from '../data'
-import { setTable } from '../fight'
 import {
   adaptAdversary,
   adaptEnvironment,
@@ -70,29 +69,6 @@ describe('homebrew', () => {
     expect(pageOf('adversaries', A0)).toBe(`/adversaries/${A0.slug}/`)
   })
 
-  test('a homebrew Minion is set on the table as a group, like an SRD one', () => {
-    const c = newCampaign('abcd')
-    const m = { ...newAdversary(), type: 'Minion' as const }
-    c.homebrew.adversaries = [m]
-    const enc = {
-      ...c.encounters[0],
-      id: 'e1',
-      name: 'Ambush',
-      partySize: 4,
-      tier: 1,
-      choices: { pace: 'standard' as const, damageBoost: false },
-      roster: [{ slug: m.slug, count: 4 }],
-      environment: null,
-      intensity: 'standard' as const,
-      notes: '',
-      status: 'planned' as const,
-      table: []
-    }
-    expect(setTable(c, enc)).toEqual([
-      { key: `${m.slug}-g`, slug: m.slug, hp: 0, stress: 0, size: 4 }
-    ])
-  })
-
   test('deleting an entry takes it out of every encounter that used it', () => {
     const encounters = [
       {
@@ -101,17 +77,15 @@ describe('homebrew', () => {
           { slug: 'hb-x', count: 1 },
           { slug: 'bear', count: 1 }
         ],
-        environment: 'hb-y',
-        table: [{ slug: 'hb-x' }, { slug: 'bear' }]
+        environment: 'hb-y'
       },
-      { name: '', roster: [], environment: null, table: [] }
+      { name: '', roster: [], environment: null }
     ]
     expect(usedIn('hb-x', encounters)).toEqual(['One'])
     expect(usedIn('hb-y', encounters)).toEqual(['One'])
     const one = withoutEntry(withoutEntry(encounters, 'hb-x'), 'hb-y')[0]
     if (!one) throw new Error('no encounter')
     expect(one.roster).toEqual([{ slug: 'bear', count: 1 }])
-    expect(one.table).toEqual([{ slug: 'bear' }])
     expect(one.environment).toBeNull()
   })
 
