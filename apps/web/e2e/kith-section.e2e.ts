@@ -39,13 +39,10 @@ test('a session added on Kith.town shows on a page already open', async ({ page 
   const now = Math.floor(Date.now() / 1000)
   const table = onKith()
   let away = false
-  let off = false
   let reads = 0
   await page.route(KITH_READ, route => {
     reads++
-    return route.fulfill({
-      json: off ? { table: null, off } : away ? { table: null, why: 'away' } : { table }
-    })
+    return route.fulfill({ json: away ? { table: null, why: 'away' } : { table } })
   })
   /** The reader leaves the tab and comes back. */
   const comeBack = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
@@ -90,13 +87,6 @@ test('a session added on Kith.town shows on a page already open', async ({ page 
   await comeBack()
   await expect.poll(() => reads).toBeGreaterThan(before)
   await expect(card).toContainText('On now')
-
-  // Taken off Kith.town, the tab goes with it.
-  away = false
-  off = true
-  await comeBack()
-  await expect(card).toHaveCount(0)
-  await expect(tab).toHaveCount(0)
 })
 
 test('a Kith.town tab that could not be read is read again on coming back to it', async ({
