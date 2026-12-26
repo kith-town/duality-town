@@ -116,7 +116,8 @@ function Card({ k, on, children }: { k: DomainCard; on: boolean; children?: Reac
       name={k.name}
       color={`var(--domain-${k.domain})`}
       className={on ? 'on' : ''}
-      from={cap(k.type)}
+      kind={cap(k.type)}
+      figure={{ name: 'Recall', value: k.recallCost }}
       note={`Level ${k.level} ${cap(k.domain)} ${k.type}. Its Recall Cost is ${k.recallCost}: the Stress you mark to bring it back from your vault outside a rest.`}
       page={k.source.page}
       href={`/domain-cards/${k.slug}/`}

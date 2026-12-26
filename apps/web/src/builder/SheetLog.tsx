@@ -3,22 +3,35 @@ import { ADVANCEMENTS } from './advancements'
 import { type Advancement, type Character, isAchievementLevel } from './character'
 import { find } from './data'
 import type { RollLog } from './rollLog'
+import { tint } from './tint'
 import { UndoLevel } from './UndoLevel'
 
-/** An advancement as the Log says it: by the traits or Experiences it raised, where it names them. */
-function taken(a: Advancement, c: Character): string {
-  const { label } = ADVANCEMENTS[a.kind]
-  const exps = [
-    ...c.experiences,
-    ...c.levels.flatMap((l, i) => (isAchievementLevel(i + 2) ? [l.experience ?? ''] : []))
-  ]
-  const raised =
-    a.kind === 'traits'
-      ? (a.traits ?? []).map(cap)
-      : a.kind === 'experiences'
-        ? (a.experiences ?? []).map(i => exps[i]?.trim()).filter(Boolean)
-        : []
-  return raised.length ? `+1 ${raised.join(' and ')}` : label
+/** An advancement as what it gave, a line to each thing; a domain card is listed by its name. */
+function gains(a: Advancement, c: Character): string[] {
+  switch (a.kind) {
+    case 'traits':
+      return a.traits?.length ? a.traits.map(t => `+1 ${cap(t)}`) : ['+1 to two traits']
+    case 'hp':
+      return ['+1 Hit Point']
+    case 'stress':
+      return ['+1 Stress']
+    case 'experiences': {
+      const names = [
+        ...c.experiences,
+        ...c.levels.flatMap((l, i) => (isAchievementLevel(i + 2) ? [l.experience ?? ''] : []))
+      ]
+      const raised = (a.experiences ?? []).map(i => names[i]?.trim()).filter(Boolean)
+      return raised.length ? raised.map(name => `+1 ${name}`) : ['+1 to two Experiences']
+    }
+    case 'evasion':
+      return ['+1 Evasion']
+    case 'proficiency':
+      return ['+1 Proficiency']
+    case 'card':
+      return a.card ? [] : [ADVANCEMENTS.card.label]
+    default:
+      return [ADVANCEMENTS[a.kind].label]
+  }
 }
 
 /** The Log page: the rolls made this session, the newest first, and each level gained. */
@@ -53,21 +66,29 @@ export function SheetLog({
       <div>
         <h2>Level-ups</h2>
         {c.levels.length ? (
-          <ol className="log-list">
+          <ol className="log-list level-ups">
             {c.levels.map((l, i) => {
               const cards = [l.card, ...l.advancements.map(a => a.card ?? null)]
-                .map(slug => find.card(slug)?.name)
-                .filter(Boolean)
+                .map(slug => find.card(slug))
+                .filter(card => !!card)
+              const got = [
+                ...l.advancements.flatMap(a => gains(a, c)),
+                ...(l.experience ? [`New Experience: ${l.experience}`] : [])
+              ]
               return (
                 <li key={`level-${i + 2}`}>
                   <b>Level {i + 2}</b>
-                  <span>
-                    {[
-                      ...l.advancements.map(a => taken(a, c)),
-                      ...(l.experience ? [`Experience: ${l.experience}`] : []),
-                      ...(cards.length ? [`Cards: ${cards.join(', ')}`] : [])
-                    ].join('. ')}
-                  </span>
+                  <ul>
+                    {got.map((gain, n) => (
+                      // biome-ignore lint/suspicious/noArrayIndexKey: two may be alike, and their order is the level's
+                      <li key={n}>{gain}</li>
+                    ))}
+                    {cards.map(card => (
+                      <li key={card.slug} {...tint(card.domain)}>
+                        Card: {card.name}
+                      </li>
+                    ))}
+                  </ul>
                 </li>
               )
             })}

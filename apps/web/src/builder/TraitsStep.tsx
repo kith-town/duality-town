@@ -27,7 +27,6 @@ export function useSuggested(c: Character) {
 
 export function TraitsStep({
   c,
-  d,
   set,
   traitNotes
 }: StepProps & {
@@ -65,11 +64,14 @@ export function TraitsStep({
             <button
               key={value}
               type="button"
-              className={`mini mx-cell${left.includes(value) || v === value ? '' : ' held'}`}
+              className={`mini mx-cell${left.includes(value) || v === value ? '' : ' held'}${sug.traits[t] === value ? ' outlined' : ''}`}
               aria-pressed={v === value}
               onClick={() => set(x => (x.traits[t] === value ? x : setTrait(x, t, value)))}
             >
-              <span className="sr-only">{cap(t)}: </span>
+              <span className="sr-only">
+                {cap(t)}
+                {sug.traits[t] === value && ', suggested'}:{' '}
+              </span>
               {signed(value)}
             </button>
           ))}
@@ -83,18 +85,6 @@ export function TraitsStep({
       title="Traits"
       rule="Give each trait one value. Picking a value another trait holds swaps the two."
       tools={<Density />}
-      aside={
-        <p className="says">
-          Suggested spread:{' '}
-          {[...TRAITS]
-            .sort((a, b) => sug.traits[b] - sug.traits[a])
-            .map(t => `${signed(sug.traits[t])} ${cap(t)}`)
-            .join(', ')}
-          . It is not official.
-          {sug.fromBuild && ' It puts the highest values in your weapon and Spellcast traits.'}
-          {!d.primary && ' It changes when you choose a primary weapon.'}
-        </p>
-      }
     >
       <div className="wz-pool">
         <span
@@ -102,7 +92,7 @@ export function TraitsStep({
           tabIndex={-1}
           className="wz-tokens"
           role="img"
-          aria-label={`Left to assign: ${left.map(signed).join(', ') || 'none'}`}
+          aria-label={`Left to give: ${left.map(signed).join(', ') || 'none'}`}
         >
           {pool.map((token, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: the pool never changes
@@ -111,14 +101,14 @@ export function TraitsStep({
             </span>
           ))}
         </span>
-        <span className="says">{left.length ? 'left to assign' : 'all assigned'}</span>
+        <span className="says">{left.length ? 'left to give' : 'all given'}</span>
         <button
           type="button"
           className="mini"
           aria-pressed={matches}
           onClick={() => matches || apply()}
         >
-          {matches ? 'Suggested ✓' : 'Use suggested'}
+          {matches ? 'Suggested ✓' : 'Use the outlined ones'}
         </button>
         {!blank && (
           <button

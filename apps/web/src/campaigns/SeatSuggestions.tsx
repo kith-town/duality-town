@@ -16,10 +16,20 @@ import { applySuggestion, changesSheet, linesOf } from './suggestions'
 /** Those marks of a character, to see whether they changed since. */
 const marksIn = (play: Play, keys: (keyof Play)[]) => JSON.stringify(keys.map(k => play[k]))
 
-export function SuggestionText({ s, c }: { s: Suggestion; c: Character | null }) {
+export function SuggestionText({
+  s,
+  c,
+  by
+}: {
+  s: Suggestion
+  c: Character | null
+  /** Whose it is, where no heading says so. */
+  by?: string
+}) {
   const lines = linesOf(s, c)
   return (
     <span className="suggestion-text">
+      {by && <span className="suggest-by">{by}</span>}
       {lines.map(l => (
         <b key={l}>{l}</b>
       ))}
@@ -37,7 +47,8 @@ export function Suggestions({
   tableId,
   waiting,
   assigned,
-  away = false
+  away = false,
+  brief = false
 }: {
   tableId: string
   waiting: Suggestion[]
@@ -45,6 +56,8 @@ export function Suggestions({
   assigned: Character
   /** On a tab that doesn't list them: only the last one's Undo shows. */
   away?: boolean
+  /** On a page they are not the first thing of: a line each on a phone. */
+  brief?: boolean
 }) {
   useCharacterSync()
   const characters = useCharacters()
@@ -105,12 +118,15 @@ export function Suggestions({
   return (
     <>
       {waiting.length > 0 && !away && (
-        <section className="suggest mine" aria-label="Suggestions from your GM">
+        <section
+          className={brief ? 'suggest mine brief' : 'suggest mine'}
+          aria-label="Suggestions from your GM"
+        >
           <h2>Suggested by your GM</h2>
           <ul className="suggestions">
             {waiting.map(s => (
               <li key={s.id} className="suggestion">
-                <SuggestionText s={s} c={mine ?? assigned} />
+                <SuggestionText s={s} c={mine ?? assigned} by="From your GM" />
                 <span className="suggestion-acts">
                   <Button native size="sm" variant="primary">
                     <button

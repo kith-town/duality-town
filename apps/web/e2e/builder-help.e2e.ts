@@ -115,9 +115,9 @@ test('the keyboard keeps its place when the button it pressed goes', async ({ pa
   await next(page, 'Community')
   await next(page, 'Transformation')
   await next(page, 'Traits')
-  await wizard(page).getByRole('button', { name: 'Use suggested' }).first().click()
+  await wizard(page).getByRole('button', { name: 'Use the outlined ones' }).first().click()
   await wizard(page).getByRole('button', { name: 'Clear' }).press('Enter')
-  await expect(wizard(page).getByRole('img', { name: /^Left to assign: \+2/ })).toBeFocused()
+  await expect(wizard(page).getByRole('img', { name: /^Left to give: \+2/ })).toBeFocused()
   // Pressed again, it takes nothing: the way back is still there.
   await page.keyboard.press('Enter')
   await toast(page).getByRole('button', { name: 'Undo' }).click()

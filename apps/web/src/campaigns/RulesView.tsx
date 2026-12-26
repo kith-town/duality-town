@@ -183,7 +183,7 @@ export default function RulesView({ c }: { c: Campaign }) {
     >
       <div className="pane-body">
         <Part name="From the SRD">
-          <div className="blocks">
+          <div className="rulesets">
             {RULESETS.map(s => (
               <RulesetBlock key={s.id} c={c} s={s} />
             ))}

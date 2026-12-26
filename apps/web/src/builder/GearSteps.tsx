@@ -301,9 +301,9 @@ export function ArmorStep({ c, d, set }: StepProps) {
       onPick: () => pk.now(slug),
       cells: [
         a?.name ?? 'Unarmored',
-        w.armorScore.value,
         w.major.value,
         w.severe.value,
+        w.armorScore.value,
         a ? <Rule f={a.feature} plain={isOwn(a.slug)} /> : ''
       ]
     }
@@ -376,11 +376,11 @@ export function ArmorStep({ c, d, set }: StepProps) {
         label="Armor"
         name="Armor"
         className="mx-armor"
-        tpl="minmax(0, 1fr) 3.4rem 3.4rem 3.8rem minmax(0, 1.5fr)"
+        tpl="minmax(0, 1fr) 5.2rem 5.4rem 3.4rem minmax(0, 1.5fr)"
         cols={[
+          { head: `Major at level ${d.level}`, kind: 'num', label: 'Major' },
+          { head: `Severe at level ${d.level}`, kind: 'num', label: 'Severe' },
           { head: 'Score', kind: 'num', label: 'Score' },
-          { head: 'Major', kind: 'num', label: 'Major' },
-          { head: 'Severe', kind: 'num', label: 'Severe' },
           { head: 'Feature', kind: 'text' }
         ]}
         rows={rows}

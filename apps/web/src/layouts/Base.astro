@@ -429,19 +429,21 @@ const builtOn = new Date().toISOString().slice(0, 10)
   .legal .compat {
     font-weight: 700;
   }
-  /* On a phone the full DPCGL notice was half a screen tall, so every short page
-     scrolled (Jrvs chose this): the footer keeps the Compatible line and links
-     to the License page, which carries the notice in full. */
+  /* The full DPCGL notice is on the License page and on About, and on paper, which has no link to
+     either: on screen the footer keeps the Compatible line and links to it (Jrvs chose this, first
+     for phones, where the notice was half a screen tall). */
   .legal .dpcgl-link {
     display: none;
   }
-  @media (max-width: 40rem) {
+  @media screen {
     .legal .dpcgl {
       display: none;
     }
     .legal .dpcgl-link {
       display: inline;
     }
+  }
+  @media (max-width: 40rem) {
     main {
       padding-block-end: 1rem;
     }

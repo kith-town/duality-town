@@ -17,7 +17,7 @@ import Base from '../../../layouts/Base.astro'
 import { DOMAIN_SLUGS, SECTIONS, sectionOf, TIER_LEVELS } from '../../../lib/collections'
 import { figuresOf } from '../../../lib/entry'
 import { singular } from '../../../lib/listFilter'
-import { excerptOf, facetsFor, tokensFor } from '../../../lib/listTools'
+import { facetsFor, inLine, tokensFor } from '../../../lib/listTools'
 import { OFFICIAL } from '../../../lib/official'
 import { listDescription } from '../../../lib/seo'
 import { all, bySlug, EDITION_SEGMENTS, ref } from '../../../lib/srd'
@@ -66,6 +66,9 @@ const environments = list('environments')
 const beasts = list('beastforms')
 const heritage = list('ancestries') ?? list('communities') ?? list('transformations')
 
+/** "Agility +1": what a beastform adds to its trait. */
+const traitOf = (b: Entity<'beastforms'>) =>
+  b.traitBonus ? `${cap(b.traitBonus.trait)} +${b.traitBonus.bonus}` : ''
 /** First sentence of a Markdown string, without emphasis marks. */
 const first = (s: string) => (s.replace(/[*#_]/g, '').split(/(?<=[.!?])\s/)[0] ?? '').trim()
 /** A subclass's "Play the X if you want to …", from "…" on, capitalised. */
@@ -79,6 +82,8 @@ const classesOf = (domain: string) =>
     .map(c => c.slug)
 const cardsIn = (domain: string) => all('domain-cards').filter(c => c.domain === domain).length
 const names = (xs: { name: string }[]) => xs.map(x => x.name).join(', ')
+/** An ancestry that is only a name for its kinds, the Elemental Kin, has them in place of features. */
+const kindsOf = (slug: string) => byName(all('ancestries').filter(a => a.variantOf === slug))
 /** An environment's Difficulty can be a sentence: its page has it. */
 const difficulty = (d: number | string) => (typeof d === 'number' ? d : 'Special')
 
@@ -198,7 +203,7 @@ const official =
                   <tr data-slug={s.slug} data-name={`${s.name} ${c.name}`}>
                     {i === 0 && <th scope="rowgroup" rowspan={subs.length} class="name"><a href={ref('classes', c.slug)}>{c.name}</a></th>}
                     <td class="name"><a href={ref('subclasses', s.slug)}>{s.name}</a></td>
-                    <td class="nowrap">{s.spellcastTrait ? cap(s.spellcastTrait) : '—'}</td>
+                    <td class="nowrap">{s.spellcastTrait ? cap(s.spellcastTrait) : 'None'}</td>
                     <td class="hide-sm">{playIt(s.description)}</td>
                   </tr>
                 ))}
@@ -210,7 +215,7 @@ const official =
       <div class="ref-grid view-cards">
         {all('classes').flatMap((c) => subclasses.filter((s) => s.class === c.slug).map((s) => (
           <RefCard href={ref('subclasses', s.slug)} name={s.name} slug={s.slug} kicker={`${c.name} subclass`}
-            stats={[{ name: 'Spellcast', value: s.spellcastTrait ? cap(s.spellcastTrait) : '—' }]}
+            stats={[{ name: 'Spellcast', value: s.spellcastTrait ? cap(s.spellcastTrait) : 'None' }]}
             data-name={`${s.name} ${c.name}`}>
             <p><span data-label>Play it if you want to</span> {playIt(s.description).replace(/^./, (m) => m.toLowerCase())}</p>
             <p class="rcard-meta"><strong data-label>Foundation:</strong> {names(s.foundation)}</p>
@@ -232,7 +237,7 @@ const official =
                 <tr data-slug={h.slug} data-name={`${h.name} ${h.features.map((f) => f.name).join(' ')}`}>
                   <td class="name"><a href={ref(collection, h.slug)}>{h.name}</a>{variant && <span class="entry-tag"> {variant.name}</span>}</td>
                   <td class="hide-sm">{first(h.description)}</td>
-                  <td>{names(h.features)}</td>
+                  <td>{h.features.length > 0 ? names(h.features) : names(kindsOf(h.slug))}</td>
                 </tr>
               )
             })}
@@ -302,7 +307,7 @@ const official =
                 <td class="name"><a href={ref('domain-cards', c.slug)}>{c.name}</a></td>
                 <td class="nowrap">{cap(c.type)}</td>
                 <td class="num">{c.recallCost}</td>
-                <td class="hide-sm">{excerptOf(c.text)}</td>
+                <td class="hide-sm"><Md text={inLine(c.text)} inline /></td>
               </tr>
             ))}
           </tbody>
@@ -317,15 +322,15 @@ const official =
     <ListPart id={`tier-${t}`} title={`Tier ${t}`} note={TIER_LEVELS[t]}>
       <Fragment slot="rows">
         <table class="list fixed">
-          <colgroup><col style="width:22%" /><col class="hide-sm" style="width:28%" /><col style="width:14%" /><col style="width:10%" /><col style="width:26%" /></colgroup><thead><tr><th>Beastform</th><th class="hide-sm">Examples</th><th>Trait</th><th class="num">Evasion</th><th>Attack</th></tr></thead>
+          <colgroup><col style="width:22%" /><col class="hide-sm" style="width:28%" /><col class="hide-phone" style="width:14%" /><col style="width:10%" /><col style="width:26%" /></colgroup><thead><tr><th>Beastform</th><th class="hide-sm">Examples</th><th class="hide-phone">Trait</th><th class="num">Evasion</th><th>Attack</th></tr></thead>
           <tbody>
             {beasts.filter((b) => b.tier === t).map((b) => (
               <tr data-slug={b.slug} data-name={`${b.name} ${b.examples}`} data-f={tokens(b)}>
-                <td class="name"><a href={ref('beastforms', b.slug)}>{b.name}</a></td>
+                <td class="name"><a href={ref('beastforms', b.slug)}>{b.name}</a>{b.traitBonus && <small class="on-phone">{traitOf(b)}</small>}</td>
                 <td class="hide-sm">{b.examples}</td>
-                <td class="nowrap">{b.traitBonus ? `${cap(b.traitBonus.trait)} +${b.traitBonus.bonus}` : '—'}</td>
+                <td class="nowrap hide-phone">{b.traitBonus ? traitOf(b) : '—'}</td>
                 <td class="num">{b.evasionBonus ? `+${b.evasionBonus}` : '—'}</td>
-                <td class="nowrap">{b.attack ? `${b.attack.range}, ${b.attack.damage} ${b.attack.damageType}` : '—'}</td>
+                <td class="nowrap">{b.attack ? <span class="beast-attack"><span>{b.attack.range}<span class="hide-phone">, </span></span><span><b>{b.attack.damage}</b> {b.attack.damageType}</span></span> : '—'}</td>
               </tr>
             ))}
           </tbody>
@@ -396,12 +401,12 @@ const official =
     <ListPart id={`tier-${t}`} title={`Tier ${t}`} note={TIER_LEVELS[t]}>
       <Fragment slot="rows">
         <table class="list fixed">
-          <colgroup><col style="width:26%" /><col style="width:12%" /><col style="width:11%" /><col style="width:6%" /><col style="width:8%" /><col class="hide-sm" style="width:37%" /></colgroup><thead><tr><th>Adversary</th><th>Type</th><th class="num">Difficulty</th><th class="num">HP</th><th class="num">Stress</th><th class="hide-sm">Description</th></tr></thead>
+          <colgroup><col style="width:25%" /><col class="hide-phone" style="width:12%" /><col style="width:11%" /><col style="width:11%" /><col style="width:8%" /><col class="hide-sm" style="width:33%" /></colgroup><thead><tr><th>Adversary</th><th class="hide-phone">Type</th><th class="num">Difficulty</th><th class="num"><span class="hide-phone">Hit Points</span><span class="on-phone">HP</span></th><th class="num">Stress</th><th class="hide-sm">Description</th></tr></thead>
           <tbody>
             {byName(adversaries.filter((s) => s.tier === t)).map((s) => (
               <tr data-slug={s.slug} data-name={`${s.name} ${s.type}`} data-f={tokens(s)}>
-                <td class="name"><a href={ref('adversaries', s.slug)}>{s.name}</a></td>
-                <td class="nowrap">{s.type}</td>
+                <td class="name"><a href={ref('adversaries', s.slug)}>{s.name}</a><small class="on-phone">{s.type}</small></td>
+                <td class="nowrap hide-phone">{s.type}</td>
                 <td class="num">{s.difficulty}</td>
                 <td class="num">{s.hp ?? '—'}</td>
                 <td class="num">{s.stress ?? '—'}</td>
@@ -416,7 +421,7 @@ const official =
           stats={[
             { name: 'Difficulty', value: s.difficulty },
             { name: 'Thresholds', value: `${s.thresholds.major ?? '—'}/${s.thresholds.severe ?? '—'}` },
-            { name: 'HP', value: s.hp ?? '—' },
+            { name: 'Hit Points', value: s.hp ?? '—' },
             { name: 'Stress', value: s.stress ?? '—' },
           ]}
           data-name={`${s.name} ${s.type}`} data-f={tokens(s)}>

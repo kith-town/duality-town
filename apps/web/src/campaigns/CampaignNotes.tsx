@@ -53,7 +53,9 @@ function Foot({
       )}
       {toWiki && (
         <button type="button" className="lnk whole" onClick={toWiki}>
-          Add<span className="sr-only"> {name}</span> to wiki
+          <span>
+            Add<span className="sr-only"> {name}</span> to wiki
+          </span>
         </button>
       )}
       <button

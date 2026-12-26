@@ -57,8 +57,9 @@ export const RULESETS: Ruleset[] = [
     [
       {
         name: 'Massive damage',
-        summary: 'Damage equal to twice a character’s Severe threshold marks 4 HP instead of 3.',
-        sheet: 'A Massive band on the damage rail: mark 4 HP'
+        summary:
+          'Damage equal to twice a character’s Severe threshold marks 4 Hit Points instead of 3.',
+        sheet: 'a Massive threshold that marks 4 Hit Points'
       }
     ],
     ['massive']
@@ -73,7 +74,7 @@ export const RULESETS: Ruleset[] = [
         name: 'Scars',
         summary:
           'Scars from Avoid Death (SRD p.53) each cross out a Hope slot. Each scar keeps a note of its lasting mark and how it might heal.',
-        sheet: 'A Scars card: gain, describe and heal scars'
+        sheet: 'a place to add and heal scars'
       },
       {
         name: 'Shadow-Touched adversaries',
@@ -84,13 +85,13 @@ export const RULESETS: Ruleset[] = [
         name: 'Shadow-Touched PCs',
         summary:
           'A PC corrupted by dark magic adds their scars to their damage. When their last Hope slot is scarred, they give in to the dark instead of making a death move.',
-        sheet: 'A Shadow-Touched switch; scars add to weapon damage'
+        sheet: 'a Shadow-Touched switch'
       },
       {
         name: 'Sacred Bonfires',
         summary:
           'Magic pyres that keep most monsters away. They need kindling, and only a Sacred Torch relights one; when it is relit, each PC there gains 3 Hope.',
-        sheet: 'A Bonfire relit button: +3 Hope'
+        sheet: 'a button for the 3 Hope'
       }
     ],
     ['scars', 'shadow-adversaries', 'shadow-pcs', 'bonfires']
@@ -110,7 +111,7 @@ export const RULESETS: Ruleset[] = [
         name: 'Wither tokens',
         summary:
           'Severe damage from something Withered puts a Wither token on the PC, who then rolls their Fear Die: at or under their tokens, they gain a scar and clear the tokens. Tokens clear at the end of a session, for as much Fear.',
-        sheet: 'Wither tokens, the Fear Die roll and scars'
+        sheet: 'Wither tokens and the Fear Die roll'
       }
     ],
     ['withered', 'tokens']
@@ -133,12 +134,12 @@ export const RULESETS: Ruleset[] = [
         name: 'Credits and Scrap',
         summary:
           'No gold: PCs gather Scrap and trade it for Credits, starting with 5 Credits. 10 Credits are a handful, 100 a bag, 1000 a chest.',
-        sheet: 'Credits and Scrap in place of gold'
+        sheet: 'Credits and Scrap instead of gold'
       },
       {
         name: 'Tech Link',
         summary: 'Each PC starts with a Tech Link, which they need to make downtime moves.',
-        sheet: 'A Tech Link line with the Credits'
+        sheet: 'a line for the Tech Link'
       }
     ],
     ['damage', 'iconic', 'credits', 'link']
@@ -153,13 +154,13 @@ export const RULESETS: Ruleset[] = [
         name: 'Flight',
         summary:
           'Each PC makes a magic artifact to fly with. Flying, they move as usual within Close range, and roll a fitting trait to go farther or when moving is the action. Some threats can ground them for a while.',
-        sheet: 'A Flight card: the artifact and whether they are flying'
+        sheet: 'the artifact, and whether they are flying'
       },
       {
         name: 'Less lethal',
         summary:
           'A death move that would end the character sends them to the infirmary, or home, for a while instead.',
-        sheet: 'The death move notice says so'
+        sheet: 'a reminder with the death moves'
       }
     ],
     ['flight', 'less-lethal']
@@ -174,7 +175,7 @@ export const RULESETS: Ruleset[] = [
         name: 'Curses',
         summary:
           'A cursed creature gains the Cursed condition, which only magic of some kind can clear.',
-        sheet: 'The Cursed condition'
+        sheet: 'the Cursed condition'
       },
       {
         name: 'Transforming adversaries',

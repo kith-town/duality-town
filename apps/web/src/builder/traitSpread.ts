@@ -1,4 +1,4 @@
-/** The six traits: what each is rolled for, the spread the site suggests, and what is left to assign. */
+/** The six traits: what each is rolled for, the spread the site suggests, and what is left to give. */
 import { type Character, TRAIT_POOL, TRAITS, type Trait } from './character'
 import { find, type Subclass, type Weapon } from './data'
 import { weaponOf } from './homebrew'
@@ -18,8 +18,6 @@ export type TraitSuggestion = {
   traits: Record<Trait, number>
   /** What in the build uses each trait: a weapon, the Spellcast trait, a feature that names it. */
   reasons: Record<Trait, string[]>
-  /** False when nothing chosen so far points at a trait, and the spread is only a general one. */
-  fromBuild: boolean
 }
 
 /** The order ties fall in: the site's own choice, with no rule behind it. */
@@ -87,7 +85,6 @@ export function suggestTraits(c: Character): TraitSuggestion {
     for (const t of new Set([...f.text.matchAll(TRAIT_NAMED)].map(m => m[1]?.toLowerCase())))
       add(t, 1, f.name)
   }
-  const fromBuild = TRAITS.some(t => score[t] > 0)
   const order = [...TRAITS].sort(
     (a, b) => score[b] - score[a] || TRAIT_TIEBREAK.indexOf(a) - TRAIT_TIEBREAK.indexOf(b)
   )
@@ -95,7 +92,7 @@ export function suggestTraits(c: Character): TraitSuggestion {
     Trait,
     number
   >
-  return { traits, reasons, fromBuild }
+  return { traits, reasons }
 }
 
 /** The pool values not yet assigned, in pool order. */

@@ -66,7 +66,7 @@ export function Vital({
   lines?: string[]
   /** What is seldom done with it, in the same note. */
   acts?: ReactNode
-  /** Small, at the end of its name's line. */
+  /** Small, after its name. */
   of?: ReactNode
   /** In place of the marks where there are none. */
   none?: string
@@ -86,6 +86,12 @@ export function Vital({
           {name}
         </Note>
         {of && <span className="of">{of}</span>}
+        {/* Its marks say the same to a screen reader, and paper is marked by hand. */}
+        {max > 0 && (
+          <span className="vital-count num screen-only" aria-hidden="true">
+            {value}/{max}
+          </span>
+        )}
       </div>
       {max > 0 ? (
         <div className="vital-marks" style={rows(max, most, touch)}>

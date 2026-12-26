@@ -1,17 +1,21 @@
 ---
-/** What something strikes with, as the character sheet draws a weapon: its name, how it is made, and its damage. */
+import type { Figure } from '../lib/entry'
+
+/** What something strikes with: its name, then each fact of it in a column (styles/cards.css). */
 interface Props {
   name: string
-  /** Its range, its roll and its kind of damage, in one line. */
-  how: string[]
-  damage: string
+  /** What sort of attack it is, by its name. */
+  note?: string
+  figures: Figure[]
 }
-const { name, how, damage } = Astro.props
+const { name, note, figures } = Astro.props
 ---
-<div class="wp">
-  <div class="blk-head">
-    <h2>{name}</h2>{' '}
-    <span class="num wp-damage">{damage}</span>
-  </div>
-  <p class="wp-how">{how.join(', ')}</p>
-</div>
+<section class="strike">
+  <header class="strike-name">
+    <h2>{name}</h2>
+    {note && <span>{note}</span>}
+  </header>
+  <dl>
+    {figures.map(({ name, value }) => <div><dt>{name}</dt><dd>{value}</dd></div>)}
+  </dl>
+</section>

@@ -388,10 +388,42 @@ table.list td .chip {
   }
 }
 
+/* An adversary's type and a beastform's trait: a column, and on a phone a line under the name, so
+   every number is in view. */
+.on-phone {
+  display: none;
+}
+/* A heading of two words takes two lines before it runs into the next. */
+th.num > .hide-phone {
+  white-space: normal;
+}
+@media screen and (max-width: 40rem) {
+  .hide-phone {
+    display: none;
+  }
+  .on-phone {
+    display: revert;
+  }
+  td.name > .on-phone,
+  .beast-attack > :first-child {
+    display: block;
+    color: var(--ink-muted);
+    font-size: var(--fs-note);
+    font-weight: 500;
+  }
+  .beast-attack {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .table-wrap table:has(.on-phone) :is(th, td) {
+    padding-inline: 0.35rem;
+  }
+}
+
 /* On a phone a class, a weapon or an armor is a block of two lines or three, none past the screen's
    edge: its name, its numbers with their names, then its words. */
 @media screen and (max-width: 40rem) {
-  :is(.class-rows, .weapon-rows, .armor-rows) {
+  :is(.class-rows, .weapon-rows, .armor-rows, .loot-rows) {
     &,
     & tbody {
       display: block;
@@ -430,7 +462,7 @@ table.list td .chip {
       grid-column: 1 / -1;
     }
   }
-  .table-wrap :is(.class-rows, .armor-rows) tbody tr:not([hidden]) {
+  .table-wrap :is(.class-rows, .armor-rows, .loot-rows) tbody tr:not([hidden]) {
     &:nth-child(odd of :not([hidden])) {
       background: var(--row);
     }
@@ -449,6 +481,15 @@ table.list td .chip {
     }
     & .words:has(> .muted) {
       display: none;
+    }
+  }
+  .loot-rows tr:not([hidden]) {
+    grid-template-columns: 2rem minmax(0, 1fr);
+    & > :first-child {
+      text-align: right;
+    }
+    & .words {
+      grid-column: 2;
     }
   }
   .table-wrap .weapon-rows tbody.entry {

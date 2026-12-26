@@ -109,17 +109,15 @@ export function ShareDialog({ c, close }: { c: Character; close: () => void }) {
       >
         {c.private ? (
           <p className="says">Anyone else who opens the link sees nothing.</p>
-        ) : signedIn ? (
-          <p className="says">
-            Anyone with the link can read the sheet. They can’t see your notes or change anything.
-          </p>
         ) : (
-          <p className="says">
-            Others can open it once the sheet is saved to your account.{' '}
-            <button type="button" className="lnk" onClick={signIn}>
-              Sign in
-            </button>
-          </p>
+          !signedIn && (
+            <p className="says">
+              Others can open it once the sheet is saved to your account.{' '}
+              <button type="button" className="lnk" onClick={signIn}>
+                Sign in
+              </button>
+            </p>
+          )
         )}
       </Share>
 

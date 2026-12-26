@@ -1,8 +1,8 @@
 /**
- * A campaign's countdowns, a line each: its name, and what is left of it between the presses that take
- * one off and put it back. The name says on hover how that countdown goes down, and holds what a roll
- * takes off it and what is seldom wanted: editing it, back to the start, and taking it away. Players
- * see the same lines with nothing to press.
+ * A campaign's countdowns, a line each: its name, a dot for each step of it, and what is left of it
+ * between the presses that take one off and put it back. The name says on hover how that countdown
+ * goes down, and holds what a roll takes off it and what is seldom wanted: editing it, back to the
+ * start, and taking it away. Players see the same lines with nothing to press.
  */
 
 import { keepPlace, pressable } from 'kithtown/ui/focus'
@@ -10,6 +10,7 @@ import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Note } from '../builder/Note'
 import { useSaid } from '../lib/useSaid'
+import { cap } from '../lib/words'
 import { MAX_NAME } from '../table/protocol'
 import { takeOff } from './CampaignNotes'
 import { type Campaign, newCountdown } from './campaign'
@@ -68,13 +69,15 @@ function Line({
   useEffect(() => {
     if (c.value !== c.start) before.current = triggered
   }, [c.value, c.start, triggered])
-  const said = [
-    c.value === 0 ? 'Run out' : `of ${c.start}`,
-    c.kind !== 'standard' && kind.name.toLowerCase(),
-    c.loop && 'loops'
-  ]
-    .filter(Boolean)
-    .join(', ')
+  const said = cap(
+    [
+      c.value === 0 && 'run out',
+      c.kind !== 'standard' && kind.name.toLowerCase(),
+      c.loop && 'starts again'
+    ]
+      .filter(Boolean)
+      .join(', ')
+  )
   const left = c.value === 0 ? 'run out' : `${c.value} left`
   useSaid(`${c.value}/${triggered}`, `${c.name}, ${rang && c.value ? `triggered, ${left}` : left}`)
   const dynamic = c.kind === 'progress' || c.kind === 'consequence' ? c.kind : null
@@ -89,7 +92,12 @@ function Line({
                 {kind.is} {!onChange && kind.takes}{' '}
                 <a href="/rules/core-gm-mechanics/#countdowns">SRD page 91</a>
               </p>
-              {c.loop && <p>Once it runs out it starts again.</p>}
+              {c.loop && (
+                <p>
+                  Once it runs out it starts again.
+                  {triggered > 0 && ` It has run out ${times(triggered)}.`}
+                </p>
+              )}
             </>
           }
           more={
@@ -149,10 +157,13 @@ function Line({
         >
           {c.name}
         </Note>
-        <small>
-          {said}
-          {c.loop && triggered > 0 && `, triggered ${times(triggered)}`}
-        </small>
+        {said && <small>{said}</small>}
+        <span className="pips" aria-hidden="true">
+          {Array.from({ length: c.start }, (_, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: dots alike, in their places
+            <i key={i} className={i < c.value ? 'on' : undefined} />
+          ))}
+        </span>
       </span>
       <span className="stepper">
         {onChange && (

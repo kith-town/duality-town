@@ -118,6 +118,9 @@ main :has(.halves) {
   .ph,
   .scard-top,
   .light-in > .damage,
+  .rcard > .damage,
+  .adv-open > .damage,
+  .strike,
   .dice {
     color-scheme: dark;
     --ink: var(--on-dark);
@@ -533,6 +536,17 @@ button.lnk.del {
   align-items: baseline;
   gap: 0.75rem;
 }
+.blk-name + .figure {
+  flex: none;
+}
+.blk-name + .figure .num {
+  font-size: var(--fs-section);
+}
+.blk-name + .figure .figure-name,
+.blk-name .says {
+  font-size: var(--fs-note);
+  font-weight: 500;
+}
 .blk > :is(h2, h3),
 .blk-head :is(h2, h3) {
   margin: 0;
@@ -577,9 +591,6 @@ button.lnk.del {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
 }
-.wp + .blocks {
-  margin-top: 1rem;
-}
 .wp-damage {
   font-size: var(--fs-section);
   white-space: nowrap;
@@ -596,7 +607,7 @@ button.lnk.del {
 /* ---- Reading -------------------------------------------------------------------------------- */
 
 /* Prose on the light half keeps the measure it is read at, and so does a block on its own. */
-.light-in > :is(.md, p, ul, ol, form, article, section:not(.wide, [data-group])) {
+.light-in > :is(.md, p, ul, ol, form, article, section:not(.wide, .strike, [data-group])) {
   max-width: var(--measure);
 }
 .light-in > .blocks:not(:has(> :nth-child(2))) {

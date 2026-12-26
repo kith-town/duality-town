@@ -88,11 +88,12 @@ test('a countdown that loops is marked as it comes round, until it moves on', as
     .getByRole('listitem')
     .filter({ hasText: 'The tide' })
   const off = tide.getByRole('button', { name: 'Take one off The tide' })
-  for (const times of ['once', 'twice']) {
+  for (let round = 0; round < 2; round++) {
     await expect(tide.getByTitle('1 left of 2')).toBeVisible()
+    await expect(tide.locator('.pips .on')).toHaveCount(1)
     await expect(tide).not.toHaveClass(/rang/)
     await off.click()
-    await expect(tide).toContainText(`triggered ${times}`)
+    await expect(tide.locator('.pips .on')).toHaveCount(2)
     await expect(tide).toHaveClass(/rang/)
     await off.click()
   }

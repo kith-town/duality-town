@@ -202,7 +202,12 @@ function OwnSheet({ c, page }: { c: Character; page: SheetPage }) {
         notice={
           at ? (
             <div id="suggested">
-              <Suggestions tableId={at.id} waiting={at.table.suggestions} assigned={c} />
+              <Suggestions
+                tableId={at.id}
+                waiting={at.table.suggestions}
+                assigned={c}
+                brief={page !== 'sheet'}
+              />
             </div>
           ) : (
             stepsDone(c) === REQUIRED_STEPS.length && <SeatWaiting c={c} />

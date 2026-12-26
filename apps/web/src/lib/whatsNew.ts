@@ -8,11 +8,12 @@ import { curly } from './curly'
  * title for the player.
  */
 const SAYS: Record<number, string | null> = {
+  335: 'Kith.town shows your character as it is now, without a delay',
   330: 'Characters added before a campaign was linked now show on Kith.town',
   329: 'Campaigns have a Wiki tab',
-  328: 'Session note dates follow your date format. Dice use RANDSUM 10.1',
+  328: 'Session note dates follow your date format',
   327: 'Removed the frame around the tier',
-  326: 'Fixes to level-up on phones, damage text and other small things',
+  326: 'Level-up fits on phones. Damage says “physical” or “magic” everywhere',
   325: 'Weapon damage shows as one number',
   324: 'Hover the armor on a character sheet to see its stats',
   323: 'GMs can edit lines and veils, and undo a removal',
