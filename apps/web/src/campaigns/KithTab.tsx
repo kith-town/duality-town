@@ -247,36 +247,37 @@ function KithCard({
   useEffect(() => {
     void define()
   }, [])
-  const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  // A pick dropped while one saves: drawn again, so the card shows the saved answer.
-  const [, redraw] = useState(0)
+  // Shown as picked while it saves. One picked meanwhile is sent after it, the last pick alone.
+  const [picked, setPicked] = useState<CampaignCardAnswerDetail['answer'] | null>(null)
+  const saving = useRef(false)
+  const waiting = useRef<{ sessionId: string; intent: string } | null>(null)
   const next = table.next
   const onStAnswer = useCallback(
-    (event: CustomEvent<CampaignCardAnswerDetail>) => {
-      if (next === null || busy) {
-        redraw(n => n + 1)
-        return
+    async (event: CustomEvent<CampaignCardAnswerDetail>) => {
+      if (next === null) return
+      const { answer } = event.detail
+      waiting.current = { sessionId: next.sessionId, intent: answer }
+      setPicked(answer)
+      if (saving.current) return
+      saving.current = true
+      while (waiting.current) {
+        const body = JSON.stringify(waiting.current)
+        waiting.current = null
+        setError(null)
+        try {
+          const after = await kithSide(id, 'answer/', { method: 'PUT', body })
+          if (after.table !== null) onSide(after)
+        } catch (e) {
+          setError((e as Error).message)
+        }
       }
-      setBusy(true)
-      setError(null)
-      kithSide(id, 'answer/', {
-        method: 'PUT',
-        body: JSON.stringify({ sessionId: next.sessionId, intent: event.detail.answer })
-      })
-        .then(
-          after => {
-            if (after.table !== null) onSide(after)
-          },
-          (e: unknown) => {
-            setError((e as Error).message)
-            redraw(n => n + 1)
-          }
-        )
-        .finally(() => setBusy(false))
+      saving.current = false
+      setPicked(null)
     },
-    [id, next, busy, onSide]
+    [id, next, onSide]
   )
+  const campaign = memberCampaign(table)
   return (
     <section className="kith" aria-label="Kith.town">
       {/* Over the card: under it, a long recap would put this off the screen from the buttons. */}
@@ -285,7 +286,11 @@ function KithCard({
           {error}
         </p>
       )}
-      <CampaignCard variant="member" campaign={memberCampaign(table)} onStAnswer={onStAnswer} />
+      <CampaignCard
+        variant="member"
+        campaign={picked ? { ...campaign, answer: picked } : campaign}
+        onStAnswer={onStAnswer}
+      />
     </section>
   )
 }

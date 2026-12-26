@@ -165,3 +165,37 @@ test('an answer that did not save says why over the card, however long the recap
   await expect(page.getByRole('alert')).toContainText('did not take that')
   await expect(page.getByRole('alert')).toBeInViewport()
 })
+
+test('an answer changed while the first is still being saved is the one that stands', async ({
+  page
+}) => {
+  await sitAtLinkedTable(page)
+  const table = onKith()
+  const next = {
+    sessionId: 's0',
+    startsAt: Math.floor(Date.now() / 1000) + 7200,
+    canAnswer: true,
+    myIntent: null as string | null,
+    tally: { in: 0, maybe: 0, out: 0, noReply: 1 }
+  }
+  table.next = next
+  const sent: string[] = []
+  await page.route(KITH_READ, route => route.fulfill({ json: { table } }))
+  await page.route('**/api/tables/e2e/kith/answer/', async route => {
+    const { intent } = route.request().postDataJSON()
+    sent.push(intent)
+    await new Promise(done => setTimeout(done, 1000))
+    next.myIntent = intent
+    return route.fulfill({ json: { table } })
+  })
+  await page.goto('/campaigns/t/e2e/kith/')
+  const card = page.locator('st-campaign-card')
+  const pick = (name: string) => card.getByRole('button', { name, pressed: true })
+  await card.getByRole('button', { name: 'In', exact: true }).click()
+  await expect(pick('In')).toBeVisible({ timeout: 500 })
+  await card.getByRole('button', { name: 'Maybe' }).click()
+  await expect(pick('Maybe')).toBeVisible({ timeout: 500 })
+  await expect.poll(() => next.myIntent).toBe('maybe')
+  await expect(pick('Maybe')).toBeVisible()
+  expect(sent).toEqual(['in', 'maybe'])
+})
