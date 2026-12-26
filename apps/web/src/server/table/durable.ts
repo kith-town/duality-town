@@ -93,6 +93,11 @@ export class TableRoom extends DurableObject implements TableRoomApi {
     if (this.logic.assign(accountId, character)) this.broadcast()
   }
 
+  /** A character deleted from its player's account (`../tables.ts`): every open screen loses it, and the seat stays. */
+  dropCharacter(accountId: string, characterId: string): void {
+    if (this.logic.dropCharacter(accountId, characterId)) this.broadcast()
+  }
+
   addFear(change: number): void {
     if (this.logic.addFear(change)) this.broadcast()
   }

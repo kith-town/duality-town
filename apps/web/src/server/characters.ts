@@ -3,13 +3,15 @@
  * (`migrations/0002_characters.sql`), saved and listed as `savedItems.ts` says.
  *
  * A save that lets go of an uploaded picture, and a delete, also delete the
- * picture's file when nothing else holds it (`portraits.ts`).
+ * picture's file when nothing else holds it (`portraits.ts`). A deleted one also comes off
+ * every campaign it plays in; its player keeps their seat (`tables.ts`).
  */
 
 import type { Identity } from './auth/index'
 import type { Sql } from './db'
 import { dropPortraits, type PortraitStore, portraitKeys } from './portraits'
 import { handleSaved } from './savedItems'
+import { dropFromTables, type TableRooms } from './tables'
 
 export const CHARACTERS_PATH = '/api/characters'
 /** A sheet is a few kilobytes; this is room for long notes, not for a file. */
@@ -24,7 +26,8 @@ export function handleCharacters(
   sql: Sql,
   who: (request: Request) => Promise<Identity | null>,
   now = Date.now(),
-  portraits?: PortraitStore
+  portraits?: PortraitStore,
+  rooms?: TableRooms
 ): Promise<Response | null> {
   /** The artwork `before` named and `after` does not goes. */
   const dropGone = (me: Identity, before: string | undefined, after?: string) => {
@@ -38,6 +41,11 @@ export function handleCharacters(
     maxBytes: MAX_BODY_BYTES,
     most: MAX_CHARACTERS,
     saved: dropGone,
+    // First: a room that can't be reached fails the delete, and the device sends it again.
+    deleting: async (me, id) => {
+      if (rooms) await dropFromTables(sql, me.accountId, id, rooms)
+      return null
+    },
     deleted: dropGone
   })
 }

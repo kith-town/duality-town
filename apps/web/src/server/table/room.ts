@@ -220,6 +220,17 @@ export class TableLogic {
     return true
   }
 
+  /**
+   * A player deleted a character: it comes off their seat, with what the GM suggested for it.
+   * They keep the seat. False if they brought another one, or none.
+   */
+  dropCharacter(accountId: string, characterId: string): boolean {
+    if (this.characterOf(accountId) !== characterId) return false
+    this.sql.exec('update seats set character = null where account_id = ?', accountId)
+    this.sql.exec('delete from suggestions where account_id = ?', accountId)
+    return true
+  }
+
   /** A player leaves, or the GM removes them: their character and its suggestions go with them. */
   unseat(accountId: string): void {
     this.sql.exec('delete from seats where account_id = ?', accountId)

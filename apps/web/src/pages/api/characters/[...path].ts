@@ -4,6 +4,7 @@ import { identityOf } from '../../../server/auth/index'
 import { handleCharacters } from '../../../server/characters'
 import { d1Sql } from '../../../server/db'
 import type { Env } from '../../../server/env'
+import { tableRooms } from '../../../server/table/rooms'
 
 /** `/api/characters*`, answered by the Worker at request time (`src/server/characters.ts`). */
 export const prerender = false
@@ -16,7 +17,8 @@ export const ALL: APIRoute = async ({ request }) => {
     sql,
     r => identityOf(r, sql),
     Date.now(),
-    bindings.PORTRAITS
+    bindings.PORTRAITS,
+    tableRooms
   )
   return res ?? new Response('Not found', { status: 404 })
 }
