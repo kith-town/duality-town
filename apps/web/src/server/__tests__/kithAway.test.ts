@@ -7,7 +7,6 @@ import { appMeta, seatRedirect } from '../appPage'
 import type { Identity } from '../auth/index'
 import { botStore } from '../botStore'
 import { handleCampaigns } from '../campaigns'
-import { shown } from '../kithAway'
 import { handleTables, type TableRoomStub, type TableRooms, tableSocket } from '../tables'
 
 /** Campaigns that come and go with Kith.town (`src/server/kithAway.ts`). */
@@ -123,15 +122,15 @@ function world() {
       1,
       kith
     )) as Response
-  return { db, sql, rooms, away, tables, list, socket, forget }
+  /** As a copy that says so does (`kithCopy.test.ts`). */
+  const hide = () => sql.run("insert into kith_away (kith_campaign_id, away_at) values ('k1', 1)")
+  return { db, sql, rooms, away, hide, tables, list, socket, forget }
 }
 
 describe('a campaign hidden on Kith.town', () => {
   it('is hidden here from its GM and players until it shows again, with nothing lost', async () => {
-    const { sql, rooms, away, tables, list, socket } = world()
-    expect(await shown(sql, rooms, { kithCampaignId: 'k1', shown: false })).toEqual({ ok: true })
-    await shown(sql, rooms, { kithCampaignId: 'k1', shown: false })
-    expect(away).toEqual(['tablehidden', 'tablehidden'])
+    const { sql, hide, tables, list, socket } = world()
+    await hide()
 
     expect(await list(GM)).toEqual({
       tables: ['tableother', 'tableplain'],
@@ -167,19 +166,18 @@ describe('a campaign hidden on Kith.town', () => {
     expect(await appMeta(sql, '/campaigns/t/tablehidden/')).toBeNull()
     expect(await appMeta(sql, '/campaigns/t/tableplain/')).not.toBeNull()
 
-    await shown(sql, rooms, { kithCampaignId: 'k1', shown: true })
+    await sql.run('delete from kith_away')
     expect((await list(RAE)).tables).toEqual(['tablehidden', 'tableother', 'tableplain'])
     expect(await list(GM)).toMatchObject({ away: [] })
     expect(await socket(RAE, 'tablehidden')).toBe(200)
   })
 
   it('turns away somebody connecting as it is hidden', async () => {
-    const { sql, rooms, away, socket } = world()
+    const { rooms, hide, away, socket } = world()
     const hidesMeanwhile: TableRooms = id =>
       new Proxy(rooms(id), {
         get: (stub, method) => async () => {
-          if (method === 'fetch')
-            await sql.run("insert into kith_away (kith_campaign_id, away_at) values ('k1', 1)")
+          if (method === 'fetch') await hide()
           return (stub as unknown as Record<string, () => Promise<unknown>>)[method as string]?.()
         }
       })
@@ -188,28 +186,22 @@ describe('a campaign hidden on Kith.town', () => {
   })
 
   it('may still be deleted by its GM, its table with it, though a player can’t leave', async () => {
-    const { sql, rooms, tables } = world()
-    await shown(sql, rooms, { kithCampaignId: 'k1', shown: false })
+    const { sql, hide, tables } = world()
+    await hide()
     expect((await tables(RAE, 'DELETE', 'tablehidden/')).status).toBe(404)
     expect((await tables(GM, 'DELETE', 'tablehidden/')).status).toBe(204)
     expect(await sql.first("select 1 from live_tables where id = 'tablehidden'")).toBeNull()
   })
 
   it('is left alone by the Discord bot', async () => {
-    const { db, sql, rooms } = world()
+    const { db, hide } = world()
     const bot = botStore(db)
-    await shown(sql, rooms, { kithCampaignId: 'k1', shown: false })
+    await hide()
     expect(await bot.binding('chan-tablehidden')).toBeNull()
     expect(await bot.binding('chan-tableplain')).not.toBeNull()
     expect((await bot.campaigns(GM.accountId)).map(c => c.id).sort()).toEqual([
       'camp-tableother',
       'camp-tableplain'
     ])
-  })
-
-  it('takes only a Kith campaign and a yes or no', async () => {
-    const { sql, rooms } = world()
-    await expect(shown(sql, rooms, { kithCampaignId: 'k1' })).rejects.toThrow()
-    await expect(shown(sql, rooms, { kithCampaignId: 'a b', shown: false })).rejects.toThrow()
   })
 })

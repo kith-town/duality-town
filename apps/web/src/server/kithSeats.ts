@@ -10,7 +10,7 @@ export const PERSON = `coalesce(a.discord_id, case when a.central_id like 'kith:
 type Seat = { tableId: string; accountId: string }
 
 /** Whoever has a seat here is in the table's room; whether they have one. */
-export async function seatInRoom(
+async function seatInRoom(
   sql: Sql,
   rooms: TableRooms,
   { tableId, accountId }: Seat

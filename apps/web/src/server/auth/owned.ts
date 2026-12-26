@@ -89,6 +89,7 @@ export const OWNED: readonly Owned[] = [
     gone: `${MINE} or ${MY_TABLES}`,
     notInFile: 'a GM’s note of whom they took off a table'
   },
+  // Kith.town's answers from before it sent copies: nothing writes it now.
   {
     table: 'kith_seat_asks',
     gone: `${MINE} or ${MY_TABLES}`,

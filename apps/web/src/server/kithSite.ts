@@ -1,9 +1,6 @@
 /**
- * Kith's door into Duality Town (docs/adr/006-kith-managed-tables.md): a GM who
- * makes a table on Kith and picks Daggerheart may have it made here too. Kith
- * calls `KithSite.provision` (`src/worker.ts`, a service binding only Kith's
- * Worker holds) with who the GM is on Discord and the Kith table, and gets back
- * the campaign's address here.
+ * Kith's campaigns, made or linked here (docs/adr/006-kith-managed-tables.md), for
+ * `KithSite.link` (`./kithLink.ts`): `provision` makes one, `adopt` links one the GM has.
  *
  * Provisioning makes, for that GM:
  *
@@ -19,7 +16,6 @@
 
 import {
   adoptInput,
-  isKithPerson,
   type AdoptInput as KithAdoptInput,
   type KithPersonInput,
   kithNames,
@@ -27,11 +23,7 @@ import {
   type ProvisionInput,
   ProvisionRefusal,
   provisionInput,
-  type Seated,
-  type SeatedInput,
-  type SeatInput,
-  type SiteAccount,
-  seatedOf
+  type SiteAccount
 } from 'kithtown/kith/worker'
 import { accountForPerson, accountIdOfPerson, refreshProfile } from 'kithtown/worker/auth'
 import { newId } from '../lib/newId'
@@ -39,13 +31,11 @@ import { SITE_ORIGIN } from '../lib/site'
 import { HAND_OFF } from './auth'
 import type { Sql } from './db'
 import { kept } from './kithName'
-import { leaveRoom } from './kithSeats'
 import { beingMade } from './kithStart'
-import { keepSeatAnswer, tableFor } from './kithTable'
 import { campaignBody, MAX_CAMPAIGNS, MAX_TABLES, randomToken, tableId } from './newTable'
-import { MAX_SEATS, type TableRooms, wake } from './tables'
+import { type TableRooms, wake } from './tables'
 
-export type { ProvisionInput, SeatInput, SiteAccount }
+export type { ProvisionInput, SiteAccount }
 export { ProvisionRefusal }
 
 /** The campaign made (or found) here for a Kith table. */
@@ -57,9 +47,6 @@ export type Provisioned = {
 }
 
 type Linked = { id: string; campaign_id: string }
-
-/** Left here, which Kith has not heard yet (`seat_leaves`): Kith hears this. */
-const LEFT = 'They left that table here'
 
 export const campaignUrl = (campaignId: string) => `${SITE_ORIGIN}/campaigns/g/${campaignId}/`
 
@@ -324,201 +311,4 @@ export async function siteAccount(sql: Sql, input: unknown): Promise<SiteAccount
   const names = kithNames(input)
   const found = await accountsHere(sql, names)
   return { held: found.length > 0, url: ACCOUNT_PAGE }
-}
-
-/**
- * Seat a player who joined the Kith table on the live table linked to it here,
- * as its own invite would seat them: their account found by Discord id, or made
- * as their first sign-in would make it. Seating somebody seated already, or the
- * table's GM, changes nothing. Refused when nothing here is linked to that Kith
- * table, when more than one GM here links it, when its GM is not the `gm`
- * Kith checked (Kith asks `seated` first), or the table is full; the
- * table's own roster is the one written. Kith's roster is the one that counts:
- * only a player the GM took off here stays off, until the table's own invite
- * brings them back, and one who left here whom Kith has not heard leave
- * (`seat_leaves`), unless they followed an invite since (`invitedAt`).
- */
-export async function seat(
-  sql: Sql,
-  rooms: TableRooms,
-  raw: SeatInput,
-  now: number = Date.now()
-): Promise<Provisioned> {
-  const names = kithNames(raw)
-  if (names.length === 0) throw new ProvisionRefusal('Not a Kith.town account')
-  const kithCampaignId = seatedOf(raw)?.kithCampaignId
-  if (kithCampaignId === undefined) throw new ProvisionRefusal('Not a Kith table')
-  // Only a table of the GM Kith checked: one handed on since, or a link gone stale, takes nobody.
-  if (!isKithPerson(raw.gm))
-    throw new ProvisionRefusal('That campaign’s GM here is not the one Kith checked')
-  const table = await tableFor(sql, kithCampaignId, raw.gm)
-  if (table === null)
-    throw new ProvisionRefusal('No campaign of that GM here is linked to that Kith table')
-  // Their account as sign-in would find it (by Discord id, or made ahead for their
-  // username), read only: a refusal below leaves no account behind.
-  const input = provisionInput(
-    { ...raw, kithCampaignId, campaignName: '-' },
-    { withoutDiscord: true }
-  )
-  const known = await accountsHere(sql, names, now, input.username)
-  const invitedAt = (Number.isFinite(raw.invitedAt) ? Number(raw.invitedAt) : 0) * 1000
-  const answer = {
-    campaignId: table.campaign_id,
-    tableId: table.id,
-    url: `${SITE_ORIGIN}/campaigns/t/${table.id}/`
-  }
-  // The GM (checked above to own it) never takes a seat, full or not.
-  if (known.includes(table.owner_id)) return { ...answer, url: campaignUrl(table.campaign_id) }
-  if (known.length > 0) {
-    // A removal made here holds: only the table's own invite brings them back.
-    const removed = await sql.first(
-      `select 1 from seat_removals where table_id = ? and account_id in (${marks(known.length)})`,
-      table.id,
-      ...known
-    )
-    if (removed !== null) throw new ProvisionRefusal('The GM took them off that table here')
-    const left = await sql.first(
-      `select 1 from seat_leaves where table_id = ? and left_at >= ?
-         and account_id in (${marks(known.length)})
-         and not exists (select 1 from table_seats
-           where table_id = ? and account_id in (${marks(known.length)}))`,
-      table.id,
-      invitedAt,
-      ...known,
-      table.id,
-      ...known
-    )
-    if (left !== null) throw new ProvisionRefusal(LEFT)
-    // By an invite followed since they left, seated below or not: Kith need not hear of that.
-    await sql.run(
-      `delete from seat_leaves where table_id = ? and left_at < ?
-         and account_id in (${marks(known.length)})`,
-      table.id,
-      invitedAt,
-      ...known
-    )
-  }
-  const room = await sql.first<{ n: number; mine: number }>(
-    `select count(*) as n, coalesce(sum(account_id in (${marks(known.length + 1)})), 0) as mine
-     from table_seats where table_id = ?`,
-    '',
-    ...known,
-    table.id
-  )
-  if ((room?.n ?? 0) >= MAX_SEATS && !room?.mine)
-    throw new ProvisionRefusal(`A campaign seats ${MAX_SEATS} players at most`)
-  const accountId = await accountOf(sql, input, now)
-  // Their account came to be another since the checks above: seated unchecked, not now.
-  if (known.length > 0 && !known.includes(accountId))
-    throw new ProvisionRefusal('They signed in here just now: ask again')
-  if (accountId === table.owner_id) return { ...answer, url: campaignUrl(table.campaign_id) }
-  // Seated already under another account of theirs: nothing changes, as for anybody seated.
-  if (room?.mine) {
-    const here = await sql.first(
-      'select 1 from table_seats where table_id = ? and account_id = ?',
-      table.id,
-      accountId
-    )
-    if (here === null) return answer
-  }
-  // One statement, so two seatings at once never seat a thirteenth player, and a
-  // removal made a moment ago still holds.
-  // `returning` says whether this call wrote the seat, so only its own is taken back below.
-  const taken = await sql.first<{ account_id: string }>(
-    `insert into table_seats (table_id, account_id, joined_at)
-     select ?, ?, ? where (select count(*) from table_seats where table_id = ?) < ?
-       and not exists (select 1 from seat_removals where table_id = ? and account_id = ?)
-       and not exists (select 1 from seat_leaves
-         where table_id = ? and account_id = ? and left_at >= ?)
-     on conflict do nothing returning account_id`,
-    table.id,
-    accountId,
-    now,
-    table.id,
-    MAX_SEATS,
-    table.id,
-    accountId,
-    table.id,
-    accountId,
-    invitedAt
-  )
-  const seated = await sql.first<{ name: string | null }>(
-    `select a.name from table_seats s join accounts a on a.account_id = s.account_id
-     where s.table_id = ? and s.account_id = ?`,
-    table.id,
-    accountId
-  )
-  if (seated === null) {
-    const removed = await sql.first(
-      'select 1 from seat_removals where table_id = ? and account_id = ?',
-      table.id,
-      accountId
-    )
-    if (removed !== null) throw new ProvisionRefusal('The GM took them off that table here')
-    const left = await sql.first(
-      'select 1 from seat_leaves where table_id = ? and account_id = ? and left_at >= ?',
-      table.id,
-      accountId,
-      invitedAt
-    )
-    if (left !== null) throw new ProvisionRefusal(LEFT)
-    throw new ProvisionRefusal(`A campaign seats ${MAX_SEATS} players at most`)
-  }
-  try {
-    await rooms(table.id).seat({ accountId, name: (seated.name ?? '').trim() || 'Someone' })
-  } catch (error) {
-    // The room didn't take them: the seat this call wrote (its `joined_at`) goes too, so
-    // Kith may ask again, and the room is told, so the two agree.
-    if (taken !== null) {
-      await sql.run(
-        'delete from table_seats where table_id = ? and account_id = ? and joined_at = ?',
-        table.id,
-        accountId,
-        now
-      )
-      await leaveRoom(sql, rooms, { tableId: table.id, accountId }).catch(() => undefined)
-    }
-    throw error
-  }
-  // Taken off here while the room was seating them: the room follows.
-  const still = await sql.first(
-    'select 1 from table_seats where table_id = ? and account_id = ?',
-    table.id,
-    accountId
-  )
-  if (still === null) {
-    await leaveRoom(sql, rooms, { tableId: table.id, accountId })
-    throw new ProvisionRefusal('They came off that table here just now')
-  }
-  // Kith seated them there: opening the table never asks it again for this Kith table.
-  // Best effort: the seat here stands whether or not its answer is kept.
-  await keepSeatAnswer(sql, table.id, accountId, kithCampaignId, { asked: now }).catch(error =>
-    console.warn('[kith] seat answer not kept', table.id, error)
-  )
-  return answer
-}
-
-/**
- * Whether `discordId` is seated as a player on the live table here of the GM
- * whose linked table was made last, and that GM on Discord (so a GM who lost
- * the Kith table since seats nobody): how Kith checks this site's
- * word before it seats somebody there because they joined here.
- */
-export async function seated(sql: Sql, raw: SeatedInput): Promise<Seated> {
-  const asked = seatedOf(raw)
-  if (asked === null) return { seated: false, gm: null }
-  const { names, kithCampaignId } = asked
-  // The table of the GM who linked it last, as `seat` would be asked to seat them on.
-  const table = await tableFor(sql, kithCampaignId)
-  if (table === null) return { seated: false, gm: null }
-  // By any name Kith gives them; nobody here signs in as them, and they sit nowhere.
-  const accounts = await accountsHere(sql, names)
-  if (accounts.length === 0) return { seated: false, gm: table.gm }
-  const row = await sql.first<{ seated: number }>(
-    `select exists (select 1 from table_seats where table_id = ?
-       and account_id in (${marks(accounts.length)})) as seated`,
-    table.id,
-    ...accounts
-  )
-  return { seated: row?.seated === 1, gm: table.gm }
 }

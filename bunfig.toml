@@ -31,7 +31,7 @@ minimumReleaseAge = 259200 # 3 days, in seconds
 # install scripts and no runtime code (type declarations only), so the cooldown
 # buys nothing here that it does not already cost.
 #
-# The owner's own libraries, `kithtown` and `@kithtown/*` (kith-town/kith-town) and `@randsum/*`
+# The owner's own libraries, `kithtown` (kith-town/kith-town) and `@randsum/*`
 # (RANDSUM), are exempt (owner, 2026-12-10): each is published only by its
 # Release workflow with npm provenance, and this site takes a release the day
 # it ships. That is a trade-off, not a free pass: a hijacked release of one
@@ -40,15 +40,6 @@ minimumReleaseAge = 259200 # 3 days, in seconds
 minimumReleaseAgeExcludes = [
   "bun-types",
   "kithtown",
-  "@kithtown/core",
-  "@kithtown/gates",
-  "@kithtown/rules",
-  "@kithtown/worker",
-  "@kithtown/ui",
-  "@kithtown/astro",
-  "@kithtown/api",
-  "@kithtown/bot",
-  "@kithtown/client",
   "@randsum/discord",
   "@randsum/games",
   "@randsum/roller",

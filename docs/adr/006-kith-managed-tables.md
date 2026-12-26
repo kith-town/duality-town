@@ -44,7 +44,7 @@ its own seats.
   `kithtown/ui/stop-sign`): the red button at the lower left of every page of the campaign and of
   each character in it (`src/table/stop.tsx`). A press here is sent to Kith (`src/server/stop.ts`),
   which posts it in Discord, tells the GM, and tells each site the campaign is on
-  (`KithSite.linked`, then `KithSite.stopped`); a press on Kith, or on another site, comes up here
+  (`KithSite.stopped`); a press on Kith, or on another site, comes up here
   the same way. The room keeps a copy, so every open screen shows the pause at once, and it still
   works for an unlinked table or with Kith away, when this site's bot posts it. Whoever pressed it,
   or the GM, resumes play, on any of them. Only the GM learns who pressed it.
@@ -65,8 +65,8 @@ its own seats.
   private. Kith asks for it each time it shows it (`KithSite.characters`, `src/server/kithPlayed.ts`), and is
   never given an empty list for "can't say". Nothing here tells Kith of a change.
 - **Made on Kith.** A GM who makes a table on Kith and picks Daggerheart may have it made here
-  too: Kith calls the `KithSite` entrypoint (`src/worker.ts`, by a service binding, which only a
-  Worker on this Cloudflare account can make; its props name it `{ caller: "kith" }`), which finds or
+  too: Kith calls `KithSite.link` (`src/worker.ts`, by a service binding, which only a
+  Worker on this Cloudflare account can make; its props name it `{ caller: "kith" }`), and it finds or
   makes the GM's account by Discord id (or claims one made ahead for their username), a campaign named for the Kith table and its live table,
   already linked (`src/server/kithSite.ts`), and answers the campaign's address. Asking again for
   the same Kith table answers the same campaign.
@@ -101,6 +101,3 @@ its own seats.
   saving the campaign never does. One that isn't linked is named in its GM's saved copy, as before.
 - **An unlinked campaign is this site's own.** Its seats, invite and name change here, and Kith is never
   asked. Fear, countdowns and characters are this site's always.
-- **The older calls.** `KithSite`'s `provision`, `adopt`, `seat`, `unseat`, `seated`, `shown` and
-  `renamed` stay until SalvageUnion.io keeps copies too, as Kith's hourly run asks some of them. For a
-  linked campaign with a copy, Kith sends the copy instead.
