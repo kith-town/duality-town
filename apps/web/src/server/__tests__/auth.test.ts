@@ -298,10 +298,6 @@ describe('exporting an account', () => {
       me?.discordId ?? ''
     )
     run(
-      "insert into kith_seat_asks (table_id, account_id, kith_campaign_id, answered_at) values ('t1', ?, 'k1', 14)",
-      id
-    )
-    run(
       "insert into saved_versions (account_id, kind, item_id, body, updated_at, kept_at) values (?, 'campaign', 'c1', '{}', 4, 15)",
       id
     )
@@ -336,7 +332,6 @@ describe('exporting an account', () => {
       seats: [{ tableId: 't1', joinedAt: 9 }],
       discordChannels: [{ channelId: '111', guildId: '222', campaignId: 'c1', boundAt: 10 }],
       discordChannelsLetGo: [{ channelId: '333', campaignId: 'c1' }],
-      kithSeatAnswers: [{ tableId: 't1', kithCampaignId: 'k1', answeredAt: 14 }],
       kithLinkedAt: 16,
       kithPicks: [{ campaignId: 'c2', kithCampaignId: 'k2', name: 'Salt', pickedAt: 17 }],
       overwrittenVersions: [
