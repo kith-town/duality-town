@@ -9,7 +9,6 @@ import type { TableRooms } from './tables'
 export async function closeTable(sql: Sql, rooms: TableRooms, id: string): Promise<void> {
   await sql.run('delete from table_seats where table_id = ?', id)
   await sql.run('delete from seat_removals where table_id = ?', id)
-  await sql.run('delete from kith_seat_asks where table_id = ?', id)
   await sql.run('delete from kith_copies where table_id = ?', id)
   // Its row goes last: a room that did not close is found again by the next try.
   await rooms(id).close()

@@ -2,8 +2,8 @@ import { expect, it } from 'bun:test'
 import { OWNED } from '../auth/owned'
 import { testSql } from './db'
 
-/** Empty in production, and nothing reads or writes them: they wait to be dropped. */
-const UNUSED = ['character_shares', 'kith_hidden', 'kith_off', 'seat_leaves']
+/** Empty, and nothing reads or writes them: they wait to be dropped (0026). */
+const UNUSED = ['character_shares', 'kith_hidden', 'kith_off', 'seat_leaves', 'kith_seat_asks']
 /** The sign-in's own, which the kit deletes. */
 const SIGN_IN = ['accounts', 'sessions']
 

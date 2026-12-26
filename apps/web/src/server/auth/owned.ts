@@ -89,15 +89,6 @@ export const OWNED: readonly Owned[] = [
     gone: `${MINE} or ${MY_TABLES}`,
     notInFile: 'a GM’s note of whom they took off a table'
   },
-  // Kith.town's answers from before it sent copies: nothing writes it now.
-  {
-    table: 'kith_seat_asks',
-    gone: `${MINE} or ${MY_TABLES}`,
-    as: 'kithSeatAnswers',
-    read: `select table_id as "tableId", kith_campaign_id as "kithCampaignId",
-      answered_at as "answeredAt" from kith_seat_asks where ${MINE}
-      order by table_id, kith_campaign_id`
-  },
   { table: 'kith_copies', gone: MY_TABLES, notInFile: 'a copy of what Kith.town keeps' },
   {
     table: 'kith_linked',
