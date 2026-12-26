@@ -154,8 +154,8 @@ async function write(sql: Sql, rooms: TableRooms, held: Held, now: number) {
   }
 
   await sql.run(
-    `update live_tables set kith_campaign_id = ?, name_pending = null
-     where id = ? and (kith_campaign_id is not ? or name_pending is not null) and ${LATEST}`,
+    `update live_tables set kith_campaign_id = ?
+     where id = ? and kith_campaign_id is not ? and ${LATEST}`,
     copy.campaignId,
     id,
     copy.campaignId,

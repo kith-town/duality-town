@@ -22,7 +22,6 @@ import type { RelayBinding } from 'kithtown/bot/relay'
 import { relayClient } from 'kithtown/bot/relay'
 import type { KithBinding } from 'kithtown/client'
 import {
-  KITH_CAMPAIGN_ID,
   pressKithStop,
   resumeKithStop,
   type StoppedAnswer,
@@ -192,13 +191,6 @@ const linkedTables = (sql: Sql, kithCampaignId: string): Promise<{ id: string }[
          and c.deleted_at is not null)`,
     kithCampaignId
   )
-
-/** Whether a Kith.town campaign is played here (`KithSite.linked`). */
-export async function linked(sql: Sql, raw: unknown): Promise<boolean> {
-  const { kithCampaignId } = (raw ?? {}) as { kithCampaignId?: unknown }
-  if (typeof kithCampaignId !== 'string' || !KITH_CAMPAIGN_ID.test(kithCampaignId)) return false
-  return (await linkedTables(sql, kithCampaignId)).length > 0
-}
 
 /**
  * Kith.town's word on a campaign's stop sign (`KithSite.stopped`): up or down on

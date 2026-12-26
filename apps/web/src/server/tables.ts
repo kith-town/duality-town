@@ -237,8 +237,8 @@ export async function handleTables(
     if (typeof asked !== 'string') return notChanged(asked)
     // Nobody the copy has: this site's own seat, or one it no longer lists.
     if (asked === 'alone') {
-      // Kept first, so a Kith seating at this moment (`KithSite.seat`) can't slip in between;
-      // the table's invite still may bring them back.
+      // Noted first, so a copy landing at this moment can't seat them again; the table's
+      // invite still may bring them back.
       await noteOff(sql, { tableId: id, accountId }, now)
       await leaveSeat(sql, rooms, { tableId: id, accountId }, now)
     }
@@ -449,10 +449,12 @@ async function join(
     me.accountId,
     now
   )
-  // Back by the GM's own link: a removal here no longer stands,
-  // nor what Kith.town answered about an earlier seat.
-  for (const gone of ['seat_removals', 'kith_seat_asks'])
-    await sql.run(`delete from ${gone} where table_id = ? and account_id = ?`, row.id, me.accountId)
+  // Back by the GM's own link: a removal here no longer stands.
+  await sql.run(
+    'delete from seat_removals where table_id = ? and account_id = ?',
+    row.id,
+    me.accountId
+  )
   await rooms(row.id).seat({ accountId: me.accountId, name: nameOf(me) })
   return json(info(row, me.accountId))
 }

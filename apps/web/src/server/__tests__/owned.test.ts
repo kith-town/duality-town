@@ -2,10 +2,7 @@ import { expect, it } from 'bun:test'
 import { OWNED } from '../auth/owned'
 import { testSql } from './db'
 
-/**
- * Empty in production, and nothing writes them: they wait to be dropped. Only Kith.town's older seat
- * calls (`kithSite.ts`) still look in `seat_leaves`.
- */
+/** Empty in production, and nothing reads or writes them: they wait to be dropped. */
 const UNUSED = ['character_shares', 'kith_hidden', 'kith_off', 'seat_leaves']
 /** The sign-in's own, which the kit deletes. */
 const SIGN_IN = ['accounts', 'sessions']

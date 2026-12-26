@@ -4,7 +4,7 @@ import { fakeKith } from 'kithtown/client/testing'
 import type { StopPressed, TableInfo } from '../../table/protocol'
 import { stopSaid } from '../../table/stop'
 import type { Identity } from '../auth/index'
-import { linked, STOP_FAILED, stopped } from '../stop'
+import { STOP_FAILED, stopped } from '../stop'
 import { stopByBot } from '../stopByBot'
 import { TableLogic } from '../table/room'
 import { handleTables, type TableRooms } from '../tables'
@@ -580,14 +580,9 @@ describe('the stop sign on Kith.town', () => {
     expect(seen(GM)).toBeNull()
   })
 
-  it('says which campaigns are played here, and refuses what is no stop sign', async () => {
-    const { link, sql, hear } = await world()
-    expect(await linked(sql, { kithCampaignId: 'c1' })).toBe(false)
-    await link()
-    expect(await linked(sql, { kithCampaignId: 'c1' })).toBe(true)
-    expect(await linked(sql, { kithCampaignId: 'c2' })).toBe(false)
-    expect(await linked(sql, null)).toBe(false)
-    expect(hear(Number.NaN, [])).rejects.toThrow('not a stop sign')
+  it('refuses what is no stop sign', async () => {
+    const { hear } = await world()
+    await expect(hear(Number.NaN, [])).rejects.toThrow('not a stop sign')
   })
 })
 

@@ -9,7 +9,7 @@
  * the two apps gets its app's page with its own preview (`server/appPage.ts`). Its Cron
  * Trigger backs up every table's room to R2 each night (`server/table/backup.ts`)
  * and each hour emails waiting feedback (`server/feedback.ts`).
- * `KithSite` is Kith's door in: a table made on Kith, made here too (`server/kithSite.ts`).
+ * `KithSite` is Kith's door in: it links campaigns, sends its copies of them, and asks who plays whom.
  * `BotGateway` is the Discord bot's: its accounts, sheets and bindings (`server/botStore.ts`).
  */
 
@@ -33,14 +33,8 @@ import {
   type KithSite as KithSiteContract,
   kithSiteAnswer,
   type PlayedCharacter,
-  type ProvisionCall,
-  type RenamedInput,
-  type Seated,
-  type SeatedInput,
-  type ShownInput,
   type StoppedAnswer,
-  type StoppedInput,
-  type UnseatInput
+  type StoppedInput
 } from 'kithtown/kith/worker'
 import { ERROR_REPORT_PATH, handleErrorReport } from 'kithtown/worker/errors'
 import type { FeedbackRefusal } from 'kithtown/worker/feedback'
@@ -52,25 +46,12 @@ import { botStore } from './server/botStore'
 import { d1Sql } from './server/db'
 import type { Env } from './server/env'
 import { FEEDBACK_CRON, sweepFeedback } from './server/feedback'
-import { shown } from './server/kithAway'
 import { takeCopy } from './server/kithCopy'
 import { link } from './server/kithLink'
-import { renamed } from './server/kithName'
 import { checkCopies } from './server/kithNight'
 import { characters } from './server/kithPlayed'
-import {
-  type AdoptInput,
-  adopt,
-  type Provisioned,
-  provision,
-  type SeatInput,
-  type SiteAccount,
-  seat,
-  seated,
-  siteAccount
-} from './server/kithSite'
-import { unseat } from './server/kithUnseat'
-import { linked, stopped } from './server/stop'
+import { type SiteAccount, siteAccount } from './server/kithSite'
+import { stopped } from './server/stop'
 import { backUpTables } from './server/table/backup'
 import { dumpTable, tableRooms } from './server/table/rooms'
 import { socketTableId, tableSocket } from './server/tables'
@@ -86,27 +67,8 @@ export { TableRoom } from './server/table/durable'
  */
 export class KithSite
   extends WorkerEntrypoint<Env, { caller?: string }>
-  implements KithSiteContract<Provisioned>
+  implements KithSiteContract
 {
-  /**
-   * Make the GM's account, campaign and linked table here for a Kith table, or
-   * find them. A refusal comes back as words for the GM; anything else is logged
-   * here and reaches Kith as a bare failure, its text kept back.
-   */
-  provision(input: ProvisionCall): Promise<KithSiteAnswer> {
-    return kithSiteAnswer(this.ctx.props, 'provision', () =>
-      provision(d1Sql(this.env.SHARED), tableRooms, input)
-    )
-  }
-
-  /**
-   * Link a campaign made here alone to the Kith table Kith made for it (Kith's
-   * back-port), once its GM has signed in to Kith. Answered as `provision` is.
-   */
-  adopt(input: AdoptInput): Promise<KithSiteAnswer> {
-    return kithSiteAnswer(this.ctx.props, 'adopt', () => adopt(d1Sql(this.env.SHARED), input))
-  }
-
   /**
    * Whether `discordId` has an account here, for Kith's Account page, which
    * lists a person's site accounts and links each to its own page. Reads only.
@@ -114,47 +76,6 @@ export class KithSite
   account(input: KithPersonInput): Promise<SiteAccount> {
     if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
     return siteAccount(d1Sql(this.env.SHARED), input)
-  }
-
-  /**
-   * Seat a player who joined the Kith table on the table here linked to it,
-   * found or made as `provision` makes the GM's account. Answered as `provision` is.
-   */
-  seat(input: SeatInput): Promise<KithSiteAnswer> {
-    return kithSiteAnswer(this.ctx.props, 'seat', () =>
-      seat(d1Sql(this.env.SHARED), tableRooms, input)
-    )
-  }
-
-  /**
-   * Take a player who left the Kith table, or was taken off it, off the table
-   * here linked to it. Answered as `provision` is, with nothing more to say.
-   */
-  unseat(input: UnseatInput): Promise<Answer<object>> {
-    return kithSiteAnswer(this.ctx.props, 'unseat', () =>
-      unseat(d1Sql(this.env.SHARED), tableRooms, input)
-    )
-  }
-
-  /**
-   * Whether somebody is seated here on the table linked to a Kith table, and its
-   * GM's Discord id: Kith's check before it seats them there for joining here.
-   */
-  seated(input: SeatedInput): Promise<Seated> {
-    if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
-    return seated(d1Sql(this.env.SHARED), input)
-  }
-
-  /** Hide what is linked to a Kith campaign, or show it again, as Kith does (`server/kithAway.ts`). */
-  shown(input: ShownInput): Promise<{ ok: true }> {
-    if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
-    return shown(d1Sql(this.env.SHARED), tableRooms, input)
-  }
-
-  /** A Kith campaign's new name, on what is linked to it here (`server/kithName.ts`). */
-  async renamed(input: RenamedInput): Promise<{ ok: true }> {
-    if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
-    return renamed(d1Sql(this.env.SHARED), tableRooms, input)
   }
 
   /** A linked campaign as it is on Kith now, whole (`server/kithCopy.ts`). */
@@ -175,12 +96,6 @@ export class KithSite
     return kithSiteAnswer(this.ctx.props, 'characters', () =>
       characters(d1Sql(this.env.SHARED), tableRooms, input)
     )
-  }
-
-  /** Whether a Kith campaign is played here: asked before Kith says who pressed a stop sign. */
-  async linked(input: { kithCampaignId: string }): Promise<boolean> {
-    if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
-    return linked(d1Sql(this.env.SHARED), input)
   }
 
   /** A Kith campaign's stop sign, up or down, on what is linked to it here (`server/stop.ts`). */
@@ -247,13 +162,6 @@ export class BotGateway extends WorkerEntrypoint<Env, { caller?: string }> imple
     )
   }
 }
-
-/**
- * What Kith gets back: the campaign, or why not in words for the GM. Kith's
- * caller (kith-town `apps/kith`, not yet written when this shipped, so no caller
- * reads any older shape) branches on `ok`.
- */
-export type KithSiteAnswer = Answer<Provisioned>
 
 export default {
   fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
