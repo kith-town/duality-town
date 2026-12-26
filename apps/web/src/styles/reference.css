@@ -393,6 +393,10 @@ table.list td .chip {
 .on-phone {
   display: none;
 }
+/* A heading of two words takes two lines before it runs into the next. */
+th.num > .hide-phone {
+  white-space: normal;
+}
 @media screen and (max-width: 40rem) {
   .hide-phone {
     display: none;
