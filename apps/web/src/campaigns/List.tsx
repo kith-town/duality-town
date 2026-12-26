@@ -24,7 +24,7 @@ import { useTables } from '../table/tables'
 import { exportCampaigns, importCampaigns } from './backup'
 import type { Campaign } from './campaign'
 import { tierOf } from './encounter'
-import { counted } from './parts'
+import { Figures } from './parts'
 import { partyTier, resolve } from './party'
 import { removeCampaign } from './remove'
 import { StartDialog } from './StartDialog'
@@ -194,10 +194,13 @@ function Mine({ c, characters }: { c: Campaign; characters: ReturnType<typeof us
         <a href={href.campaign(c.id)}>{name}</a>
       </h3>
       <p>{pcs.length ? pcs.map(p => p.name).join(', ') : 'No party yet'}</p>
-      <p className="says">
-        Tier {partyTier(c, pcs)}, Fear {c.fear}
-        {c.encounters.length > 0 && `, ${counted(c.encounters.length, 'encounter')}`}
-      </p>
+      <Figures
+        figures={[
+          ['Tier', partyTier(c, pcs)],
+          ['Fear', c.fear],
+          [c.encounters.length === 1 ? 'Encounter' : 'Encounters', c.encounters.length]
+        ]}
+      />
       {last && (
         <p className="says">
           Session {last.number}
@@ -259,10 +262,15 @@ function Joined({ t }: { t: TableInfo }) {
       ) : (
         <>
           <p>{mine ? `Playing ${mine.name || 'an unnamed character'}` : 'No character assigned'}</p>
-          <p className="says">
-            GM {table?.gm.name || t.gmName}
-            {table && `, tier ${tierOf(level)}, Fear ${table.fear}`}
-          </p>
+          {table && (
+            <Figures
+              figures={[
+                ['Tier', tierOf(level)],
+                ['Fear', table.fear]
+              ]}
+            />
+          )}
+          <p className="says">GM {table?.gm.name || t.gmName}</p>
           {party.length > 0 && <p className="says">{party.join(', ')}</p>}
         </>
       )}

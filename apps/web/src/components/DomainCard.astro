@@ -1,6 +1,7 @@
 ---
 import type { Entity } from 'daggerheart-reference'
 import { ref } from '../lib/srd'
+import Figures from './Figures.astro'
 import Md from './Md.astro'
 
 interface Props {
@@ -15,7 +16,7 @@ const { card, link = true, as: Name = 'h3', plain = false } = Astro.props
 const domain = card.domain.charAt(0).toUpperCase() + card.domain.slice(1)
 /*
  * As a character sheet draws it: a block in its domain's tint, with our own domain icon, its name,
- * and its level, type and recall cost in words. The DPCGL (§1.5) bars the official card's art and
+ * its type, and its level and recall cost as figures. The DPCGL (§1.5) bars the official card's art and
  * trade dress, so it takes nothing from the printed one.
  */
 ---
@@ -25,7 +26,8 @@ const domain = card.domain.charAt(0).toUpperCase() + card.domain.slice(1)
       <span class="domain-icon" style={`--icon:url(/domains/${card.domain}.png)`} aria-hidden="true"></span>
       {link ? <a href={ref('domain-cards', card.slug)}>{card.name}</a> : card.name}
     </Name>
-    <p class="dcard-type">Level {card.level} {domain} {card.type}, recall {card.recallCost}</p>
+    <p class="dcard-type">{domain} {card.type}</p>
+    <Figures figures={[{ name: 'Level', value: card.level }, { name: 'Recall', value: card.recallCost }]} />
   </header>}
   <div class="dcard-text"><Md text={card.text} /></div>
   <p class="compat-mark">Daggerheart™ Compatible. Terms at Daggerheart.com.</p>

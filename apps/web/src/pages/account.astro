@@ -39,9 +39,6 @@ const kith = kithAccountSettings('Duality.town')
       <h2>{kith.heading}</h2>
       <p>{kith.body}</p>
       <p><st-button native><a class="btn ghost" href={kith.href}>{kith.label}</a></st-button></p>
-      <p class="says">
-         <a href="/privacy/">Privacy Policy</a>
-      </p>
     </section>
 
     <section class="blk">
@@ -186,11 +183,9 @@ const kith = kithAccountSettings('Duality.town')
     flex-wrap: wrap;
     gap: 0.6rem;
   }
-  /* The long block beside the two others. */
-  @media (min-width: 40.01rem) {
-    .blocks > :first-child {
-      grid-row: span 2;
-    }
+  /* Each as tall as what it says. */
+  .blocks {
+    align-items: start;
   }
   form {
     display: flex;

@@ -12,6 +12,22 @@ export const NO_CHARACTER = 'No character yet'
 /** "3 adversaries", "1 adversary". */
 export const counted = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
+/** Numbers in a row, each over its name; a dash for one not there. */
+export function Figures({ figures }: { figures: [name: string, value: number | string | null][] }) {
+  return (
+    <dl className="figures">
+      {figures.map(([name, value]) => (
+        <div key={name} className="figure">
+          <dt className="figure-name">{name}</dt>
+          <dd className={/\d|^–$/.test(String(value ?? '–')) ? 'num' : 'num word'}>
+            {value ?? '–'}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
 /** A line to tick, with what it does under its name. */
 export function Check({
   checked,

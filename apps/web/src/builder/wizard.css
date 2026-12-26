@@ -548,6 +548,10 @@
   font: 800 var(--fs-block) / 1 var(--font-heading);
   text-align: center;
 }
+/* The site's own suggestion for this build. */
+.wz .wz-values .outlined {
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
 /* A value another trait holds: taking it swaps the two. */
 .wz .wz-values .held:not(:hover) {
   background: none;

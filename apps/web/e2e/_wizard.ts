@@ -57,7 +57,7 @@ export async function buildBard(page: Page) {
   await next(page, 'Transformation')
   await next(page, 'Traits')
 
-  await wizard(page).getByRole('button', { name: 'Use suggested' }).first().click()
+  await wizard(page).getByRole('button', { name: 'Use the outlined ones' }).first().click()
   await expect(page.locator('.wz-progress')).toContainText('3 of 6')
   await next(page, 'Primary')
 

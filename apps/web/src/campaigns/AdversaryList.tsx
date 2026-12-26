@@ -56,9 +56,12 @@ const byName = (a: Adversary, b: Adversary) =>
 
 /** A number and what it counts, on one line. */
 const kept = (text: string) => text.replaceAll(' ', '\u00a0')
-/** "4 points", or what a group of Minions as large as the party costs. */
-const cost = (type: AdversaryType, partySize: number) =>
-  type === 'Minion' ? `1 point for ${partySize}` : counted(BP_COST[type], 'point')
+/** 4 "points", or what a group of Minions as large as the party costs. */
+const priceOf = (type: AdversaryType, partySize: number): [points: number, of: string] =>
+  type === 'Minion'
+    ? [1, `point for ${partySize}`]
+    : [BP_COST[type], BP_COST[type] === 1 ? 'point' : 'points']
+const cost = (type: AdversaryType, partySize: number) => priceOf(type, partySize).join(' ')
 
 export function AdversaryList({
   c,
@@ -217,6 +220,7 @@ export function AdversaryList({
             const n = inFight.get(a.slug)
             const name = a.name || 'Unnamed adversary'
             const shown = open === a.slug
+            const [points, of] = priceOf(a.type, e.partySize)
             return (
               <li key={a.slug} className={n ? 'on' : undefined}>
                 <span>
@@ -236,14 +240,9 @@ export function AdversaryList({
                     {n && <b>, {n} in this fight</b>}
                   </small>
                 </span>
-                {a.type === 'Minion' ? (
-                  <span className="of">
-                    <span aria-hidden="true">1 per {e.partySize}</span>
-                    <span className="sr-only">{cost(a.type, e.partySize)}</span>
-                  </span>
-                ) : (
-                  <span className="of">{cost(a.type, e.partySize)}</span>
-                )}
+                <span className="battle-points">
+                  <b className="num">{points}</b> <small>{of}</small>
+                </span>
                 <Button native size="sm">
                   <button
                     type="button"
@@ -262,7 +261,7 @@ export function AdversaryList({
                       className="lnk"
                       href={pageOf('adversaries', a) ?? href.homebrew(c.id, a.slug, e.id)}
                     >
-                      {a.homebrew ? 'Edit' : 'Its page in the reference'}
+                      {a.homebrew ? 'Edit' : `Open ${a.name}`}
                     </a>
                   </div>
                 )}

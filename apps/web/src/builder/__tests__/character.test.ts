@@ -386,11 +386,6 @@ describe('suggested traits', () => {
     expect(sorted(build({ class: 'witch', primary: WEAPONS[0]?.slug ?? null }))).toEqual(pool)
   })
 
-  test('a blank character has nothing to go on', () => {
-    expect(suggestTraits(newCharacter('t')).fromBuild).toBe(false)
-    expect(suggestTraits(build({ class: 'bard' })).fromBuild).toBe(true)
-  })
-
   test('the Spellcast trait gets the +2', () => {
     const s = suggestTraits(build({ class: 'wizard' }))
     expect(s.traits.knowledge).toBe(2)

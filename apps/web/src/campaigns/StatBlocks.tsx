@@ -6,7 +6,9 @@
 import type { ReactNode } from 'react'
 import { Md } from '../builder/marks'
 import { foesIn } from '../lib/foes'
+import { attackFigures, bandsOf, bandsSaid } from '../lib/statBlock'
 import { ADVERSARIES, type Adversary, type Environment, pageOf } from './data'
+import { Figures } from './parts'
 
 const FEATURE_KIND = {
   action: 'Action',
@@ -25,21 +27,6 @@ export const adversaryKind = (a: Adversary) =>
 export const environmentKind = (e: Environment) =>
   `Tier ${e.tier} ${e.homebrew ? 'homebrew ' : ''}${e.type} environment`
 
-function Figures({ figures }: { figures: [name: string, value: number | string | null][] }) {
-  return (
-    <dl className="figures">
-      {figures.map(([name, value]) => (
-        <div key={name} className="figure">
-          <dt className="figure-name">{name}</dt>
-          <dd className={/\d|^–$/.test(String(value ?? '–')) ? 'num' : 'num word'}>
-            {value ?? '–'}
-          </dd>
-        </div>
-      ))}
-    </dl>
-  )
-}
-
 function Features({ list }: { list: Adversary['features'] }) {
   return (
     <div className="features">
@@ -57,19 +44,31 @@ function Features({ list }: { list: Adversary['features'] }) {
 }
 
 export function AdversaryNumbers({ a }: { a: Adversary }) {
-  const { major, severe } = a.thresholds
+  const bands = bandsOf(a.thresholds)
   return (
-    <Figures
-      figures={[
-        ['Difficulty', a.difficulty],
-        [
-          'Thresholds',
-          major === null && severe === null ? 'None' : `${major ?? '–'} / ${severe ?? '–'}`
-        ],
-        ['HP', a.hp],
-        ['Stress', a.stress]
-      ]}
-    />
+    <>
+      <Figures
+        figures={[
+          ['Difficulty', a.difficulty],
+          ['Hit Points', a.hp],
+          ['Stress', a.stress]
+        ]}
+      />
+      {bands.length > 0 && (
+        <div className="damage" role="img" aria-label={bandsSaid(a.thresholds)}>
+          <div className="thresholds">
+            {bands.map(({ name, marks, to }) => (
+              <div key={name} className="th-part">
+                <span className="th-band">
+                  <b>{name}</b> {marks}
+                </span>
+                {to !== null && <span className="th-num">{to}</span>}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </>
   )
 }
 
@@ -85,17 +84,26 @@ export function EnvironmentNumbers({ e }: { e: Environment }) {
 export function AdversaryWords({ a }: { a: Adversary }) {
   return (
     <div className="rcard-body">
+      <section className="strike">
+        <header className="strike-name">
+          <b>{a.attack.name || 'Attack'}</b>
+          <span>Standard attack</span>
+        </header>
+        <dl>
+          {attackFigures(a.attack).map(({ name, value }) => (
+            <div key={name}>
+              <dt>{name}</dt>
+              <dd>{value || '–'}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
       {a.description && <p className="says">{a.description}</p>}
       {a.motives && (
         <p>
           <b>Motives &amp; Tactics:</b> {a.motives}
         </p>
       )}
-      <p className="rcard-attack">
-        <b>{a.attack.name || 'Attack'}:</b> {a.attack.modifier} to hit, {a.attack.range},{' '}
-        {a.attack.damage} {a.attack.direct ? 'direct ' : ''}
-        {a.attack.damageType}
-      </p>
       {a.experiences?.length ? (
         <p>
           <b>Experience:</b> {a.experiences.join(', ')}
@@ -174,7 +182,7 @@ export function AdversaryCard({ a, count, edit }: { a: Adversary; count: number;
       <AdversaryNumbers a={a} />
       <AdversaryWords a={a} />
       <a className="lnk" href={page ?? edit}>
-        {page ? 'Its page in the reference' : 'Edit'}
+        {page ? `Open ${a.name}` : 'Edit'}
       </a>
     </StatCard>
   )

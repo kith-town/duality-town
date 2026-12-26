@@ -10,7 +10,7 @@ interface Props {
 }
 const { collection, loot } = Astro.props
 ---
-<table class="list fixed">
+<table class="list fixed loot-rows">
   <colgroup><col style="width:7%" /><col style="width:30%" /><col style="width:63%" /></colgroup>
   <thead><tr><th class="num">d60</th><th>Name</th><th>Effect</th></tr></thead>
   <tbody>
@@ -18,7 +18,7 @@ const { collection, loot } = Astro.props
       <tr data-slug={x.slug} data-name={x.name}>
         <td class="num">{x.roll}</td>
         <td class="name"><a href={ref(collection, x.slug)}>{x.name}</a></td>
-        <td><Md text={x.text} inline /></td>
+        <td class="words"><Md text={x.text} inline /></td>
       </tr>
     ))}
   </tbody>

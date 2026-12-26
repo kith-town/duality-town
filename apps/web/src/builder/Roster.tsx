@@ -14,7 +14,7 @@ import { useSignedOutHere, useUnreached } from '../lib/settling'
 import type { SyncStatus } from '../lib/syncStatus'
 import { offerUndo } from '../lib/undo'
 import { exportCharacters, importCharacters } from './backup'
-import { callName, heritageLine, levelLine } from './callName'
+import { callName, classLine, heritageLine } from './callName'
 import { type Character, derive, REQUIRED_STEPS, stepsDone } from './character'
 import { DemiplaneButton, DemiplaneSaid, type DemiplaneSaidState } from './DemiplaneImport'
 import { Face } from './Face'
@@ -177,6 +177,7 @@ function Entry({ c }: { c: Character }) {
   const name = callName(c)
   const campaign = useCampaignOf(c)
   const edit = ready ? 'Edit' : 'Keep building'
+  const line = classLine(d)
   const heritage = heritageLine(d)
   return (
     <li className="blk" {...tint(d.cls?.domains[0])}>
@@ -185,7 +186,7 @@ function Entry({ c }: { c: Character }) {
         <h2>
           <a href={ready ? href.sheet(c.id) : href.build(c.id)}>{name}</a>
         </h2>
-        <p>{levelLine(d)}</p>
+        {line && <p>{line}</p>}
         {heritage && <p className="says">{heritage}</p>}
         {campaign && (
           <p className="roster-camp">
@@ -198,6 +199,9 @@ function Entry({ c }: { c: Character }) {
           </p>
         )}
       </div>
+      <p className="figure roster-level">
+        <b className="num">{d.level}</b> <span className="figure-name">Level</span>
+      </p>
       <div className="roster-acts">
         <a className="lnk" href={href.build(c.id)} aria-label={`${edit} ${name}`}>
           {edit}
@@ -228,38 +232,39 @@ function Entry({ c }: { c: Character }) {
   )
 }
 
-/** An empty list: the ways to have a character, each with what it is for. */
+/** A way to begin: its name, and what it does in a line. */
+const Way = ({ name, does }: { name: string; does: string }) => (
+  <>
+    <span>
+      <b>{name}</b> <span>{does}</span>
+    </span>
+    <span aria-hidden="true">›</span>
+  </>
+)
+
+/** An empty list: the ways to have a character, each a row to press. */
 function Ways({ onSaid }: { onSaid: (said: DemiplaneSaidState | null) => void }) {
   return (
     <div className="roster-ways">
-      <section className="blk">
-        <h2>Step by step</h2>
-
-        <div className="roster-new">
-          <NewCharacter />
-        </div>
-      </section>
-      <section className="blk">
-        <h2>In a minute</h2>
-        <p>Roll a character, or use a ready-made one.</p>
-        <div className="roster-new">
-          <Quick />
-        </div>
-      </section>
-      <section className="blk">
-        <h2>Import a character</h2>
-        <p>Use a Demiplane PDF, or a file from this site.</p>
-        <div className="roster-new">
-          <DemiplaneButton onSaid={onSaid} />
-          <BackupTools
-            noun="characters"
-            count={0}
-            onExport={() => {}}
-            onImport={importFile}
-            button
-          />
-        </div>
-      </section>
+      <Button native>
+        <button type="button" className="way first" onClick={create}>
+          <Way name="New character" does="Choose everything, one step at a time." />
+        </button>
+      </Button>
+      <a className="way" href={href.quick}>
+        <Way name="Quick start" does="Roll one, or pick a ready-made one." />
+      </a>
+      <DemiplaneButton
+        onSaid={onSaid}
+        way={<Way name="From Demiplane" does="Use the PDF you export there." />}
+      />
+      <BackupTools
+        noun="characters"
+        count={0}
+        onExport={() => {}}
+        onImport={importFile}
+        way={<Way name="Import a file" does="A character saved from this site." />}
+      />
     </div>
   )
 }

@@ -5,6 +5,7 @@
  */
 
 import { Button } from 'kithtown/ui/react/button'
+import type { ReactNode } from 'react'
 import { newId } from '../lib/newId'
 import { captureException } from '../lib/observability'
 import { callName, levelLine } from './callName'
@@ -26,7 +27,14 @@ function pickPdf(): Promise<File | null> {
 export type DemiplaneSaidState = { done: DemiplaneImport } | { error: string } | { busy: true }
 type Said = DemiplaneSaidState
 
-export function DemiplaneButton({ onSaid }: { onSaid: (said: Said | null) => void }) {
+export function DemiplaneButton({
+  onSaid,
+  way
+}: {
+  onSaid: (said: Said | null) => void
+  /** What a whole row to press says, in place of a button among others. */
+  way?: ReactNode
+}) {
   const pick = async () => {
     const file = await pickPdf()
     if (!file) return
@@ -54,11 +62,11 @@ export function DemiplaneButton({ onSaid }: { onSaid: (said: Said | null) => voi
     <Button native variant="quiet">
       <button
         type="button"
-        className="btn ghost"
+        className={way ? 'way' : 'btn ghost'}
         onClick={pick}
         title="Add a character from the PDF Demiplane exports"
       >
-        From Demiplane
+        {way ?? 'From Demiplane'}
       </button>
     </Button>
   )

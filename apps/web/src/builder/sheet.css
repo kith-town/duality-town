@@ -443,10 +443,13 @@
 .vital-name {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
   align-items: baseline;
   gap: 0 0.75rem;
   width: 100%;
+}
+.vital-count {
+  margin-left: auto;
+  font-size: var(--fs-text);
 }
 .halves .vital-name h2,
 .halves .hope-line h3 {
@@ -716,6 +719,14 @@ button.th-band:hover:not(:disabled) {
   margin: 0;
   padding: 0;
   text-decoration: none;
+}
+/* Somebody else's are the same tiles, only to read. */
+@media screen {
+  .trait-row > .figure {
+    padding: 0.55rem 0.3rem;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+  }
 }
 .trait {
   appearance: none;
@@ -1065,6 +1076,21 @@ button.th-band:hover:not(:disabled) {
   gap: 0.05rem;
   font-size: var(--fs-small);
 }
+/* A level, and a tag for each thing it brought. */
+.level-ups > li {
+  grid-template-columns: 5rem minmax(0, 1fr);
+  align-items: baseline;
+}
+.level-ups ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.level-ups ul > li {
+  padding: 0.2rem 0.65rem;
+  border-radius: 6px;
+  background: var(--wash, color-mix(in srgb, var(--ink) 7%, transparent));
+}
 .log-undo {
   justify-self: start;
 }
@@ -1201,6 +1227,34 @@ button.th-band:hover:not(:disabled) {
 }
 .sheet-lead .suggestion {
   background: color-mix(in srgb, #fff 17%, var(--dark));
+}
+/* On a phone's other tabs a suggestion is a line over the page, with its two buttons and the GM's
+   reason, which goes with either of them. */
+.suggest-by {
+  display: none;
+}
+@media (max-width: 40rem) {
+  .suggest.brief {
+    > h2 {
+      display: none;
+    }
+    .suggest-by {
+      display: block;
+      font-weight: 700;
+    }
+    .suggestion {
+      flex-wrap: nowrap;
+      padding: 0.25rem 0;
+      background: none;
+    }
+    .suggestion-text > :not(.suggest-by) {
+      font-weight: 500;
+    }
+    .suggestion-acts {
+      flex: none;
+      flex-wrap: nowrap;
+    }
+  }
 }
 /* What the GM would change: the marks as they should be, and beside them what else and why. */
 .suggest-form {

@@ -14,7 +14,10 @@ const PAGES = [
   '/rules/everyday-hero-starting-equipment/',
   '/classes/bard/',
   '/domains/sage/',
-  '/weapons/'
+  '/weapons/',
+  '/beastforms/great-predator/',
+  '/beastforms/striking-serpent/',
+  '/adversaries/sawtoothed-gillbeast/'
 ]
 
 /** The words on the page that stand on more than one line. An address or code may break. */

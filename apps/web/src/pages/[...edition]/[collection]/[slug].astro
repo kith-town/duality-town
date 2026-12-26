@@ -24,6 +24,7 @@ import { anchor } from '../../../lib/md'
 import { OFFICIAL } from '../../../lib/official'
 import { entryDescription } from '../../../lib/seo'
 import { all, bySlug, EDITION_SEGMENTS, ref } from '../../../lib/srd'
+import { attackFigures, beastAttackFigures } from '../../../lib/statBlock'
 import { cap } from '../../../lib/words'
 import { isEmbeddable, oembedPath } from '../../../og/embed'
 import { ogPath } from '../../../og/preview'
@@ -285,7 +286,7 @@ const tier = stat?.tier ?? weapon?.tier ?? armor?.tier ?? beast?.tier
 
   {beast && (
     <>
-      {beast.attack && <Attack name="Attack" how={[beast.attack.range, cap(beast.attack.trait), beast.attack.damageType]} damage={beast.attack.damage} />}
+      {beast.attack && <Attack name="Attack" figures={beastAttackFigures(beast.attack)} />}
       <Features features={beast.features} blocks as="h2" />
     </>
   )}
@@ -295,7 +296,7 @@ const tier = stat?.tier ?? weapon?.tier ?? armor?.tier ?? beast?.tier
       <Md text={heritage.description} />
       {heritage.features.length > 0 && (
         <>
-          <h2>Features</h2>
+          <h2>{heritage.features.length === 1 ? 'Feature' : 'Features'}</h2>
           <Features features={heritage.features} blocks />
         </>
       )}
@@ -331,8 +332,8 @@ const tier = stat?.tier ?? weapon?.tier ?? armor?.tier ?? beast?.tier
 
   {stat && (
     <>
-      {adv && <Attack name={adv.attack.name} how={[adv.attack.range, `${adv.attack.modifier} to hit`, `${adv.attack.direct ? 'direct ' : ''}${adv.attack.damageType}`]} damage={adv.attack.damage} />}
-      <h2>Features</h2>
+      {adv && <Attack name={adv.attack.name} note="Standard attack" figures={attackFigures(adv.attack)} />}
+      {stat.features.length > 0 && <h2>{stat.features.length === 1 ? 'Feature' : 'Features'}</h2>}
       <Features features={stat.features} blocks />
       <p class="compat-mark">Daggerheart™ Compatible. Terms at Daggerheart.com.</p>
     </>

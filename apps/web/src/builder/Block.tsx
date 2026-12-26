@@ -4,6 +4,7 @@
  * with the rest (what sort of thing it is, its SRD page), which paper has in full beside the name.
  */
 import type { ReactNode } from 'react'
+import type { Figure } from '../lib/entry'
 import { Note } from './Note'
 import { tintOf } from './tint'
 
@@ -13,6 +14,8 @@ export const isLong = (text: string) => text.length > 600
 export function Block({
   name,
   color,
+  kind,
+  figure,
   from,
   note,
   paper,
@@ -27,6 +30,10 @@ export function Block({
   name: string
   /** The colour of what it belongs to: a domain's. Without one it is a plain tint. */
   color?: string | undefined
+  /** Under the name: what sort of thing it is. */
+  kind?: string
+  /** At the end of the name's line: the number it is chosen by. */
+  figure?: Figure
   /** At the end of the name's line: what it comes from. */
   from?: ReactNode
   /** What the note on its name says. */
@@ -50,9 +57,17 @@ export function Block({
       data-long={long ? '' : undefined}
     >
       <header className="blk-head">
-        <Note as="h3" title={name} text={note} page={page} href={href} acts={acts}>
-          {name}
-        </Note>
+        <div className="blk-name">
+          <Note as="h3" title={name} text={note} page={page} href={href} acts={acts}>
+            {name}
+          </Note>
+          {kind && <p className="says">{kind}</p>}
+        </div>
+        {figure && (
+          <span className="figure">
+            <b className="num">{figure.value}</b> <span className="figure-name">{figure.name}</span>
+          </span>
+        )}
         {from && <span className="from">{from}</span>}
         {(paper || page) && (
           <span className="from print-only">

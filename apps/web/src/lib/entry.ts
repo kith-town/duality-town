@@ -4,7 +4,7 @@
  */
 import type { CollectionName, Entity } from 'daggerheart-reference'
 import { TIER_LEVELS } from './collections'
-import { all, bySlug } from './srd'
+import { bySlug } from './srd'
 import { cap } from './words'
 
 /** A number, or the word the SRD has in its place, and what it is. */
@@ -47,12 +47,7 @@ const READERS: { [C in CollectionName]?: Reader<C> } = {
   },
   communities: { kind: () => 'Community' },
   transformations: { kind: () => 'Transformation' },
-  domains: {
-    kind: () => 'Domain',
-    figures: d => [
-      { name: 'Cards', value: all('domain-cards').filter(c => c.domain === d.slug).length }
-    ]
-  },
+  domains: { kind: () => 'Domain' },
   'domain-cards': {
     kind: c => `${cap(c.domain)} ${c.type}`,
     figures: c => [

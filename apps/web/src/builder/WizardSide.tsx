@@ -54,7 +54,7 @@ export function summary(page: Page, c: Character, d: Derived): string {
     case 'traits': {
       const left = traitsLeft(c).length
       if (left === TRAIT_POOL.length) return ''
-      if (left) return `${left} left to assign`
+      if (left) return `${left} left to give`
       const best = TRAITS.find(t => c.traits[t] === Math.max(...TRAIT_POOL))
       return best ? `${signed(c.traits[best] ?? 0)} ${cap(best)}` : 'Assigned'
     }
@@ -82,13 +82,15 @@ export function summary(page: Page, c: Character, d: Derived): string {
 export function NameBoxes({ c, set }: { c: Character; set: Change }) {
   return (
     <>
-      <input
-        className="wz-name"
-        value={c.name}
-        placeholder="Name"
-        aria-label="Character name"
-        onChange={e => set(x => ({ ...x, name: e.target.value }))}
-      />
+      <label className="wz-field">
+        Name
+        <input
+          className="wz-name"
+          value={c.name}
+          aria-label="Character name"
+          onChange={e => set(x => ({ ...x, name: e.target.value }))}
+        />
+      </label>
       <label className="wz-field">
         Pronouns
         <input

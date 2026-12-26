@@ -88,7 +88,7 @@ export const HOW_TO: HowTo = {
       title: 'Play from your sheet',
       summary: 'Roll, mark, rest and level up.',
       group: 'playing',
-      lede: 'Marks are on the dark half. The other half has tabs: Play, Features, Gear, Story and Log.',
+      lede: 'What changes in play is on the left. On a phone, it’s at the top.',
       steps: [
         {
           title: 'Press Roll.',
@@ -107,7 +107,7 @@ export const HOW_TO: HowTo = {
         '**Card costs:** each card in your loadout shows the Hope or Stress it costs.',
 
         '**Dotted underline:** hover or press it to see the rule and its SRD page.',
-        '**To print:** press “Share”.'
+        '**To print:** press “Print”.'
       ],
       action: { label: 'Open your characters', href: '/build/' }
     },

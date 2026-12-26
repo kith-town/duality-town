@@ -212,7 +212,14 @@ function SeatSheet({
                   <p>Only {seat.name} can change this sheet.</p>
                 )}
               </div>
-              {own && <Suggestions tableId={tableId} waiting={waiting} assigned={c} />}
+              {own && (
+                <Suggestions
+                  tableId={tableId}
+                  waiting={waiting}
+                  assigned={c}
+                  brief={page !== 'sheet'}
+                />
+              )}
             </>
           )
         }

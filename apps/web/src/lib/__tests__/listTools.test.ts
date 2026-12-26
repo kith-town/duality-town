@@ -10,7 +10,7 @@ import {
   singular,
   writeFilter
 } from '../listFilter'
-import { excerptOf, facetsFor, tokensFor } from '../listTools'
+import { facetsFor, inLine, tokensFor } from '../listTools'
 import { all } from '../srd'
 
 const active = (o: Record<string, string[]>) =>
@@ -154,23 +154,19 @@ describe('holds', () => {
   })
 })
 
-describe('excerptOf', () => {
-  test('a list reads as one line', () => {
-    expect(excerptOf('Choose one:\n- Gain a Hope.\n- Clear a **Stress**.')).toBe(
-      'Choose one: Gain a Hope; Clear a Stress.'
+describe('inLine', () => {
+  test('a list reads as one line, its marks kept', () => {
+    expect(inLine('Choose one:\n- Gain a Hope.\n- Clear a **Stress**.')).toBe(
+      'Choose one: Gain a Hope; Clear a **Stress**.'
     )
-    expect(excerptOf('Gain two:\n- One slot\n- +2 Evasion\n\nThen rest.')).toBe(
+    expect(inLine('Gain two:\n- One slot\n- +2 Evasion\n\nThen rest.')).toBe(
       'Gain two: One slot; +2 Evasion. Then rest.'
     )
   })
-  test('it ends at a sentence, else at a word', () => {
-    expect(excerptOf('One is short. Two is longer than that.', 20)).toBe('One is short.')
-    expect(excerptOf('One sentence, with no end in sight', 20)).toBe('One sentence, with…')
-  })
-  test('no card’s is longer than its measure', () => {
+  test('every card keeps its last words', () => {
     for (const card of all('domain-cards')) {
-      const text = excerptOf(card.text)
-      expect(text.length).toBeLessThanOrEqual(221)
+      expect(inLine(card.text)).not.toContain('\n')
+      expect(inLine(card.text).endsWith(card.text.trim().slice(-12))).toBe(true)
     }
   })
 })

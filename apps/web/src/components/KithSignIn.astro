@@ -8,7 +8,8 @@
  * straight back. "Sign in" signs in at once when the visitor is already
  * signed in on Kith.town, and lands here otherwise (`ownSignIn`). The form draws
  * the page's heading and says whose account it is, so the dark half says what it is for;
- * on the page that makes one the dark half says both, so no two accounts are named.
+ * on the page that makes one the dark half says both, so no two accounts are named. The site's own name is in the
+ * header over it.
  */
 import 'kithtown/kith/ui/sign-in.css'
 import Base from '../layouts/Base.astro'
@@ -34,7 +35,7 @@ const paths = JSON.stringify({
 
 <Base title={title} description={about} noindex>
   <div slot="side" class="whose">
-    <p class="name">Duality.town</p>
+    <p class="name">Your account</p>
     {making && <p>{about}</p>}
   </div>
 
