@@ -22,7 +22,7 @@ its own seats.
   `askKith` (`src/server/kithChange.ts`) is the one way out: joining, leaving, removing, renaming, a
   new invite and deleting are asked of Kith first, and change here only by the copy it answers. **While
   Kith can't be reached they wait, and whoever asked is told so** (Jrvs, Dec 24, two cards); playing,
-  sheets, notes and the X-Card carry on. Each night `checkCopies` (`src/server/kithNight.ts`) compares
+  sheets, notes and the X-Card carry on. Each night the kit's `checkKithCopies` compares
   every copy with Kith's, puts right what differs and reports it as an error.
 - **Not on a copy.** A player with no account here is shown to the GM as waiting, and gets their seat
   when they first sign in. A seat of an account Kith can have no name for (one made ahead for
@@ -95,7 +95,8 @@ its own seats.
   campaign meanwhile stays with that one), and the GM's list says
   how to bring it back. Nothing is written over or erased: characters stay their players', in the Builder.
 - **Deleted here.** A linked campaign comes off Kith first, which drops its own if it never met, or asks
-  its GM there whether to conclude it. Deleting an account does the same for each campaign it runs.
+  its GM there whether to conclude it. Deleting an account hands each campaign it runs to its
+  longest-seated player on Kith first, and does the same only for one nobody can take (`letCampaignsGo`).
 - **The name is Kith's.** Kith.town holds what is the campaign's, this site what is the game's (Jrvs,
   Dec 22). The GM renames a linked campaign with its own field and button (`PUT /api/tables/<id>/name/`);
   saving the campaign never does. One that isn't linked is named in its GM's saved copy, as before.

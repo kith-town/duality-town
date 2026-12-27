@@ -22,6 +22,7 @@ import type { RelayBinding } from 'kithtown/bot/relay'
 import { relayClient } from 'kithtown/bot/relay'
 import type { KithBinding } from 'kithtown/client'
 import {
+  accountsOfKith,
   pressKithStop,
   resumeKithStop,
   type StoppedAnswer,
@@ -29,9 +30,8 @@ import {
   tellStop
 } from 'kithtown/kith/worker'
 import type { StopPressed } from '../table/protocol'
-import { type Identity, json } from './auth/index'
+import { type Identity, json, KITH_PEOPLE } from './auth/index'
 import type { Sql } from './db'
-import { accountsHere } from './kithSite'
 import { newsChannels, postToFirst } from './table/moments'
 import type { StopRaised, StopTurn } from './table/pause'
 import { type TableRoomStub, type TableRooms, wake } from './tables'
@@ -205,8 +205,8 @@ export async function stopped(sql: Sql, rooms: TableRooms, raw: unknown): Promis
     told.up.map(async ({ id, name, names, gm }) => ({
       id,
       name,
-      accounts: await accountsHere(sql, names),
-      gms: await accountsHere(sql, gm)
+      accounts: await accountsOfKith(sql, names, KITH_PEOPLE),
+      gms: await accountsOfKith(sql, gm, KITH_PEOPLE)
     }))
   )
   const lifted = await Promise.all(

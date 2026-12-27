@@ -29,6 +29,8 @@ import type { CampaignCopy, CopyAnswer, SiteLinkAnswer, SiteLinkAsk } from 'kith
 import {
   type KithSiteAnswer as Answer,
   type CharactersInput,
+  checkKithCopies,
+  fromKith,
   type KithPersonInput,
   type KithSite as KithSiteContract,
   kithSiteAnswer,
@@ -47,8 +49,7 @@ import { d1Sql } from './server/db'
 import type { Env } from './server/env'
 import { FEEDBACK_CRON, sweepFeedback } from './server/feedback'
 import { takeCopy } from './server/kithCopy'
-import { link } from './server/kithLink'
-import { checkCopies } from './server/kithNight'
+import { keptTables, link } from './server/kithLink'
 import { characters } from './server/kithPlayed'
 import { type SiteAccount, siteAccount } from './server/kithSite'
 import { stopped } from './server/stop'
@@ -74,13 +75,13 @@ export class KithSite
    * lists a person's site accounts and links each to its own page. Reads only.
    */
   account(input: KithPersonInput): Promise<SiteAccount> {
-    if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
+    fromKith(this.ctx.props)
     return siteAccount(d1Sql(this.env.SHARED), input)
   }
 
   /** A linked campaign as it is on Kith now, whole (`server/kithCopy.ts`). */
   async campaign(copy: CampaignCopy): Promise<CopyAnswer> {
-    if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
+    fromKith(this.ctx.props)
     return takeCopy(d1Sql(this.env.SHARED), tableRooms, copy)
   }
 
@@ -100,7 +101,7 @@ export class KithSite
 
   /** A Kith campaign's stop sign, up or down, on what is linked to it here (`server/stop.ts`). */
   async stopped(input: StoppedInput): Promise<StoppedAnswer> {
-    if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
+    fromKith(this.ctx.props)
     return stopped(d1Sql(this.env.SHARED), tableRooms, input)
   }
 }
@@ -195,7 +196,7 @@ export default {
   /**
    * The Cron Triggers (`cloudflare.config.ts`'s `triggers`): hourly, waiting feedback
    * emailed (`server/feedback.ts`); nightly, every table's room into R2, and
-   * the copies of Kith.town's campaigns checked (`server/kithNight.ts`).
+   * the copies of Kith.town's campaigns checked (`checkKithCopies`).
    */
   async scheduled(controller: ScheduledController, env: Env): Promise<void> {
     const sql = d1Sql(env.SHARED)
@@ -208,7 +209,7 @@ export default {
     try {
       if (env.ARCHIVE) await backUpTables(sql, env.ARCHIVE, dumpTable, controller.scheduledTime)
     } finally {
-      await checkCopies({ sql, rooms: tableRooms, kith: env.KITH })
+      await checkKithCopies(env.KITH, keptTables({ sql, rooms: tableRooms }))
     }
   }
 }

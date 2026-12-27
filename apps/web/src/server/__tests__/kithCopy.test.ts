@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'bun:test'
 import type { CampaignCopy } from 'kithtown/client'
+import { checkKithCopies } from 'kithtown/kith/worker'
 import { comeIn, heldCopy, settle, takeCopy, unlink } from '../kithCopy'
-import { link } from '../kithLink'
-import { checkCopies } from '../kithNight'
+import { keptTables, link } from '../kithLink'
 import { CHANNEL, GM, KIT, person, RAE, who, world } from './kithed'
 
 /** This site's copy of a campaign Kith.town keeps (`src/server/kithCopy.ts`). */
@@ -242,9 +242,9 @@ describe('the nightly check', () => {
     const { sql, rooms, kith, send } = await linked()
     await send({ name: 'Iron Coast', players: [rae] })
     const deps = { sql, rooms, kith: kith.binding }
-    expect(await checkCopies(deps)).toBe(0)
+    expect(await checkKithCopies(deps.kith, keptTables(deps))).toBe(0)
     kith.state.up = false
-    expect(await checkCopies(deps)).toBe(0)
+    expect(await checkKithCopies(deps.kith, keptTables(deps))).toBe(0)
   })
 
   it('puts right what differs, and counts it', async () => {
@@ -252,18 +252,18 @@ describe('the nightly check', () => {
     await send({ name: 'Iron Coast', players: [rae] })
     const deps = { sql, rooms, kith: kith.binding }
     await sql.run('delete from table_seats')
-    expect(await checkCopies(deps)).toBe(1)
+    expect(await checkKithCopies(deps.kith, keptTables(deps))).toBe(1)
     expect((await here())?.seats).toEqual([RAE.accountId])
     // One that never got here.
     kith.state.copy = { ...copy, number: 8, name: 'Dusk' }
-    expect(await checkCopies(deps)).toBe(1)
+    expect(await checkKithCopies(deps.kith, keptTables(deps))).toBe(1)
     expect((await here())?.name).toBe('Dusk')
     // Linked no more, it is this site's own.
     kith.state.copy = null
-    expect(await checkCopies(deps)).toBe(1)
+    expect(await checkKithCopies(deps.kith, keptTables(deps))).toBe(1)
     expect(await sql.first('select kith_campaign_id as on_kith from live_tables')).toEqual({
       on_kith: null
     })
-    expect(await checkCopies(deps)).toBe(0)
+    expect(await checkKithCopies(deps.kith, keptTables(deps))).toBe(0)
   })
 })

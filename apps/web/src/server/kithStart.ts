@@ -22,15 +22,19 @@
  */
 
 import type { KithBinding, TablesToLink } from 'kithtown/client'
-import { KithError } from 'kithtown/client'
-import { siteGateway } from 'kithtown/kith/worker'
+import {
+  KithStartRefusal,
+  type KithStartRefusalCode,
+  kithKnows,
+  kithPicks,
+  pickOnKith
+} from 'kithtown/kith/worker'
 import type { Campaign } from '../campaigns/campaign'
 import { newId } from '../lib/newId'
 import { type Identity, json } from './auth/index'
 import type { Sql } from './db'
 import { linkUp } from './kithLink'
 import { kept } from './kithName'
-import { kithKnows } from './kithTable'
 import {
   CAMPAIGN_ID,
   campaignBody,
@@ -54,7 +58,7 @@ export const START_REFUSALS = {
   unsure:
     'Kith.town couldn’t link that campaign just now, so nothing was started. Try again later.',
   full: `An account holds ${MAX_CAMPAIGNS} campaigns at most`
-} as const
+} as const satisfies Record<KithStartRefusalCode, string> & Record<string, string>
 
 /** What the page draws the dialog from. */
 export type KithStart = {
@@ -86,10 +90,9 @@ class Refusal extends Error {
   }
 }
 
-/** Kith's answers under 500 that are not a no: too slow, too many. */
-const BUSY = new Set([408, 429])
-const isRefused = (error: unknown): error is KithError =>
-  error instanceof KithError && error.status < 500 && !BUSY.has(error.status)
+/** Kith's refusal of a start, in this site's words. */
+const inOurWords = (error: unknown): unknown =>
+  error instanceof KithStartRefusal ? new Refusal(START_REFUSALS[error.code], error.status) : error
 
 /** How long a pick that made nothing is offered from here, and one that made a campaign answers it. */
 const OFFERED_MS = 2 * 60 * 60_000
@@ -106,24 +109,20 @@ async function tablesOf(
   kith: KithBinding
 ): Promise<KithStart['tables'] | null> {
   if (!(await kithKnows(sql, me.discordId))) throw new Refusal(START_REFUSALS.unknown, 403)
-  try {
-    const { campaigns } = await siteGateway(kith, me.discordId).tablesToLink()
-    // Kith leaves out one it noted for a campaign that then wasn't made, until it asks for that
-    // campaign (its hourly sweep): still theirs to start, for the time that takes.
-    const picks = await sql.all<KithStart['tables'][number]>(
+  // Kith leaves out one it noted for a campaign that then wasn't made, until it asks for that
+  // campaign (its hourly sweep): still theirs to start, for the time that takes.
+  const held = () =>
+    sql.all<KithStart['tables'][number]>(
       `select kith_campaign_id as "campaignId", name from kith_picks
        where account_id = ? and picked_at > ? and not ${MADE} order by picked_at desc`,
       me.accountId,
       now - OFFERED_MS
     )
-    const listed = new Set(campaigns.map(one => one.campaignId))
-    return [...campaigns, ...picks.filter(one => !listed.has(one.campaignId))]
+  try {
+    return await kithPicks(kith, me.discordId, held)
   } catch (error) {
-    // Kith has no account for them, or they deleted it: nothing would be kept there.
-    if (error instanceof KithError && error.status === 403)
-      throw new Refusal(START_REFUSALS.unknown, 403)
-    console.warn('[kith] could not be asked before a campaign', error)
-    return null
+    if (error instanceof KithStartRefusal && error.code === 'away') return null
+    throw inOurWords(error)
   }
 }
 
@@ -202,27 +201,16 @@ async function notePick(
   id: string,
   { campaignId, name }: KithStart['tables'][number]
 ): Promise<void> {
-  const note = () =>
-    siteGateway(kith, me.discordId).siteCampaign({
-      siteCampaignId: id,
-      name: kept(name),
-      campaignId
-    })
   try {
-    // Asked again after a stumble: Kith answers the same pick the same way.
-    await note().catch(error => {
-      if (isRefused(error)) throw error
-      return note()
-    })
+    await pickOnKith(kith, me.discordId, { siteCampaignId: id, name, campaignId })
   } catch (error) {
-    console.warn('[kith] a picked campaign was not noted', id, error)
-    if (!isRefused(error)) throw new Refusal(START_REFUSALS.unsure, 503)
-    await sql.run(
-      'delete from kith_picks where account_id = ? and campaign_id = ?',
-      me.accountId,
-      id
-    )
-    throw new Refusal(START_REFUSALS.notFree, 409)
+    if (error instanceof KithStartRefusal && error.code === 'notFree')
+      await sql.run(
+        'delete from kith_picks where account_id = ? and campaign_id = ?',
+        me.accountId,
+        id
+      )
+    throw inOurWords(error)
   }
 }
 
@@ -318,7 +306,7 @@ async function start(deps: StartDeps, fresh: string, picked?: string): Promise<C
     me.accountId,
     id
   )
-  if (table) await linkUp(deps, table.id, { pick: picked, retry: null })
+  if (table) await linkUp(deps, table.id, { retry: null })
   return campaign
 }
 

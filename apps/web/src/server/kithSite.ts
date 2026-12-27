@@ -15,27 +15,23 @@
  */
 
 import {
-  adoptInput,
-  type AdoptInput as KithAdoptInput,
+  accountForKith,
+  accountsOfKith,
+  type KithLinkAsk,
   type KithPersonInput,
-  kithNames,
-  kithNamesHere,
-  type ProvisionInput,
   ProvisionRefusal,
-  provisionInput,
   type SiteAccount
 } from 'kithtown/kith/worker'
-import { accountForPerson, accountIdOfPerson, refreshProfile } from 'kithtown/worker/auth'
 import { newId } from '../lib/newId'
 import { SITE_ORIGIN } from '../lib/site'
-import { HAND_OFF } from './auth'
+import { KITH_PEOPLE } from './auth'
 import type { Sql } from './db'
 import { kept } from './kithName'
 import { beingMade } from './kithStart'
 import { campaignBody, MAX_CAMPAIGNS, MAX_TABLES, randomToken, tableId } from './newTable'
 import { type TableRooms, wake } from './tables'
 
-export type { ProvisionInput, SiteAccount }
+export type { SiteAccount }
 export { ProvisionRefusal }
 
 /** The campaign made (or found) here for a Kith table. */
@@ -49,67 +45,6 @@ export type Provisioned = {
 type Linked = { id: string; campaign_id: string }
 
 export const campaignUrl = (campaignId: string) => `${SITE_ORIGIN}/campaigns/g/${campaignId}/`
-
-/**
- * Their account: the one any of Kith's names for them signs in to (their
- * Discord id, one made ahead for their username, or tied to their Kith account
- * without Discord), made now as their first sign-in would make it if need be.
- */
-export async function accountOf(
-  sql: Sql,
-  input: Omit<ProvisionInput, 'campaignName' | 'kithCampaignId'>,
-  now: number
-): Promise<string> {
-  const names = await kithNamesHere(sql, [input.discordId, ...input.aliases])
-  if (names.length === 0) throw new ProvisionRefusal('Not a Kith.town account')
-  const made = await accountForPerson(
-    sql,
-    names,
-    {
-      name: input.name.trim() || null,
-      avatarUrl: input.avatarUrl,
-      ...(input.username ? { username: input.username } : {})
-    },
-    now,
-    HAND_OFF
-  )
-  // Made ahead for their username and claimed now: the name Kith knows them by, as sign-in saves it.
-  const named = await sql.first<{ name: string | null }>(
-    'select name from accounts where account_id = ?',
-    made.accountId
-  )
-  if (named !== null && named.name === null)
-    await refreshProfile(
-      sql,
-      made.accountId,
-      { name: input.name.trim() || null, avatarUrl: input.avatarUrl },
-      now
-    )
-  return made.accountId
-}
-
-/**
- * Every account here that one of Kith's names for somebody signs in to, first
- * as sign-in would land (`kithNamesHere`). One person may hold two: one tied to Kith
- * from before they had Discord, and one Discord signed in to here.
- */
-export async function accountsHere(
-  sql: Sql,
-  names: readonly string[],
-  now: number = Date.now(),
-  username?: string
-): Promise<string[]> {
-  const kith = await kithNamesHere(sql, names)
-  if (kith.length === 0) return []
-  const found = new Set<string>()
-  const first = await accountIdOfPerson(sql, kith, HAND_OFF, undefined, now, username)
-  if (first !== null) found.add(first)
-  for (const name of kith) {
-    const id = await accountIdOfPerson(sql, name, HAND_OFF, undefined, now, username)
-    if (id !== null) found.add(id)
-  }
-  return [...found]
-}
 
 /** `?, ?, …` for `n` values. */
 export const marks = (n: number) => Array.from({ length: n }, () => '?').join(', ')
@@ -138,13 +73,12 @@ function linkedTable(
 export async function provision(
   sql: Sql,
   rooms: TableRooms,
-  raw: unknown,
+  input: Pick<KithLinkAsk, 'gm' | 'kithCampaignId' | 'name'>,
   now: number = Date.now()
 ): Promise<Provisioned> {
-  const input = provisionInput(raw, { withoutDiscord: true })
-  const accountId = await accountOf(sql, input, now)
+  const { accountId } = await accountForKith(sql, input.gm, KITH_PEOPLE, now)
   // Every account of theirs here: a table one of them linked already is theirs.
-  const others = await accountsHere(sql, [input.discordId, ...input.aliases], now)
+  const others = await accountsOfKith(sql, input.gm, KITH_PEOPLE)
   const owners = [accountId, ...others.filter(id => id !== accountId)]
 
   // A table whose campaign the GM deleted here lets go of Kith, so a new one is made.
@@ -172,7 +106,7 @@ export async function provision(
       throw new ProvisionRefusal(`An account runs ${MAX_TABLES} campaigns with players at most`)
     const campaignId = newId()
     const table = tableId()
-    const name = kept(input.campaignName)
+    const name = kept(input.name)
     // The campaign first, so a table made here always has one; a found table's is never written.
     await sql.run(
       `insert into campaigns (account_id, id, body, updated_at, deleted_at) values (?, ?, ?, ?, null)`,
@@ -202,7 +136,7 @@ export async function provision(
         campaignId,
         randomToken(18),
         name,
-        input.name.trim() || 'Someone',
+        input.gm.name.trim() || 'Someone',
         now,
         input.kithCampaignId,
         ...owners,
@@ -226,13 +160,6 @@ export async function provision(
   }
 }
 
-/** Whoever Kith made the table for (its GM), a campaign made here alone, and that table. */
-export type AdoptInput = KithPersonInput & {
-  /** The campaign's id here (its page is `/campaigns/g/<id>/`). */
-  campaignId: string
-  kithCampaignId: string
-}
-
 /**
  * Link a campaign made here alone (its live table) to the Kith table Kith made
  * for it from this site's own record (Kith's back-port, ADR-006). Kith asks
@@ -244,12 +171,19 @@ export type AdoptInput = KithPersonInput & {
  * is told why. A table already linked to
  * this Kith table answers as linked, so a call cut off and asked again finishes.
  */
-export async function adopt(sql: Sql, raw: unknown): Promise<Provisioned> {
-  const checked: KithAdoptInput = adoptInput(raw, { idKey: 'campaignId', withoutDiscord: true })
-  const { kithCampaignId } = checked
-  const campaignId = checked.gameId
+export async function adopt(
+  sql: Sql,
+  {
+    campaignId,
+    kithCampaignId,
+    names
+  }: Pick<KithLinkAsk, 'kithCampaignId' | 'names'> & {
+    /** The campaign's id here (its page is `/campaigns/g/<id>/`). */
+    campaignId: string
+  }
+): Promise<Provisioned> {
   // Their account, by any name Kith gives them.
-  const owners = await accountsHere(sql, [checked.discordId, ...checked.aliases])
+  const owners = await accountsOfKith(sql, names, KITH_PEOPLE)
   // Not deleted here: a campaign kept only on the GM's device has no row, and is theirs too.
   const table =
     owners.length === 0
@@ -307,8 +241,7 @@ export const ACCOUNT_PAGE: string = `${SITE_ORIGIN}/account/`
  * Whether the person Kith names (`kithNames`) signs in to
  * an account here. Nothing of the account crosses but `held`.
  */
-export async function siteAccount(sql: Sql, input: unknown): Promise<SiteAccount> {
-  const names = kithNames(input)
-  const found = await accountsHere(sql, names)
+export async function siteAccount(sql: Sql, input: KithPersonInput): Promise<SiteAccount> {
+  const found = await accountsOfKith(sql, input, KITH_PEOPLE)
   return { held: found.length > 0, url: ACCOUNT_PAGE }
 }

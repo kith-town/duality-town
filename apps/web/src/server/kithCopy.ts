@@ -12,14 +12,14 @@
  */
 
 import type { CampaignCopy, CampaignPerson, CopyAnswer } from 'kithtown/client'
-import { campaignCopyOf, kithNames, provisionInput } from 'kithtown/kith/worker'
+import { accountForKith, accountsOfKith, campaignCopyOf } from 'kithtown/kith/worker'
 import { reportError } from 'kithtown/worker/errors'
-import type { Identity } from './auth/index'
+import { type Identity, KITH_PEOPLE } from './auth/index'
 import type { Sql } from './db'
 import { bindKithChannel } from './kithChannel'
 import { kept } from './kithName'
 import { PERSON } from './kithSeats'
-import { accountOf, accountsHere, marks } from './kithSite'
+import { marks } from './kithSite'
 import { beingMade } from './kithStart'
 import { nameable } from './kithTable'
 import { campaignBody, randomToken } from './newTable'
@@ -61,8 +61,8 @@ export async function heldCopy(sql: Sql, tableId: string): Promise<Held | null> 
 }
 
 /** The live table a copy is of, its campaign not deleted: linked to that Kith campaign, or its GM's and to none. */
-async function tableOf(sql: Sql, copy: CampaignCopy, now: number): Promise<string | null> {
-  const gms = await accountsHere(sql, kithNames(copy.gm), now, copy.gm.username)
+async function tableOf(sql: Sql, copy: CampaignCopy): Promise<string | null> {
+  const gms = await accountsOfKith(sql, copy.gm, KITH_PEOPLE)
   const row = await sql.first<{ id: string }>(
     `select t.id from live_tables t left join kith_copies k on k.table_id = t.id
      where t.campaign_id = ?
@@ -94,7 +94,7 @@ export async function takeCopy(
 ): Promise<CopyAnswer> {
   const copy = campaignCopyOf(raw)
   if (copy === null) throw new Error('not a copy of a campaign')
-  const id = await tableOf(sql, copy, now)
+  const id = await tableOf(sql, copy)
   if (id === null) return { gone: true }
   const taken = await sql.first(
     `insert into kith_copies (table_id, link, number, kith_campaign_id, copy, taken_at)
@@ -255,6 +255,55 @@ async function write(sql: Sql, rooms: TableRooms, held: Held, now: number) {
   return { changed, waiting }
 }
 
+/**
+ * Table `id` is `to`'s to run, with all that is kept of its campaign under `from`
+ * (`live_tables_handed_on`). `number`: only while the newest copy held is that one.
+ */
+export async function handTable(
+  sql: Sql,
+  a: {
+    id: string
+    from: string
+    to: string
+    gmName: string
+    name: string
+    now: number
+    number?: number
+  }
+): Promise<void> {
+  const table = await sql.first<{ campaign_id: string }>(
+    'select campaign_id from live_tables where id = ? and owner_id = ?',
+    a.id,
+    a.from
+  )
+  if (table === null) return
+  const campaignId = table.campaign_id
+  const [when, ...latest] = a.number === undefined ? ['true'] : [LATEST, a.id, a.number]
+  // Kept only on the old GM's device, there is nothing to hand on: theirs starts empty.
+  await sql.run(
+    `insert into campaigns (account_id, id, body, updated_at, deleted_at)
+     select ?, ?, ?, ?, null where ${when} and not exists (select 1 from campaigns
+       where account_id = ? and id = ? and deleted_at is null)
+     on conflict (account_id, id) do update set body = excluded.body,
+       updated_at = excluded.updated_at, deleted_at = null where campaigns.deleted_at is not null`,
+    a.to,
+    campaignId,
+    campaignBody(campaignId, a.name, a.now),
+    a.now,
+    ...latest,
+    a.from,
+    campaignId
+  )
+  await sql.run(
+    `update live_tables set owner_id = ?, gm_name = ? where id = ? and owner_id = ? and ${when}`,
+    a.to,
+    a.gmName,
+    a.id,
+    a.from,
+    ...latest
+  )
+}
+
 /** The account that runs it here: the GM's, handed the campaign when it is another's (`live_tables_handed_on`). */
 async function handOn(
   sql: Sql,
@@ -266,8 +315,7 @@ async function handOn(
     id
   )
   const from = table?.owner_id ?? ''
-  const names = kithNames(copy.gm)
-  const theirs = await accountsHere(sql, names, now, copy.gm.username)
+  const theirs = await accountsOfKith(sql, copy.gm, KITH_PEOPLE)
   if (theirs.includes(from)) return { id: from, moved: false }
   // The one they played with here, if they did.
   const played = await sql.first<{ id: string }>(
@@ -277,43 +325,10 @@ async function handOn(
     '',
     ...theirs
   )
-  const [discordId, ...aliases] = names
   const to =
-    played?.id ??
-    theirs[0] ??
-    (await accountOf(
-      sql,
-      provisionInput(
-        { ...copy.gm, discordId, aliases, kithCampaignId: copy.campaignId, campaignName: '-' },
-        { withoutDiscord: true }
-      ),
-      now
-    ))
-  // Kept only on the old GM's device, there is nothing to hand on: theirs starts empty.
-  await sql.run(
-    `insert into campaigns (account_id, id, body, updated_at, deleted_at)
-     select ?, ?, ?, ?, null where ${LATEST} and not exists (select 1 from campaigns
-       where account_id = ? and id = ? and deleted_at is null)
-     on conflict (account_id, id) do update set body = excluded.body,
-       updated_at = excluded.updated_at, deleted_at = null where campaigns.deleted_at is not null`,
-    to,
-    copy.siteCampaignId,
-    campaignBody(copy.siteCampaignId, kept(copy.name), now),
-    now,
-    id,
-    number,
-    from,
-    copy.siteCampaignId
-  )
-  await sql.run(
-    `update live_tables set owner_id = ?, gm_name = ? where id = ? and owner_id = ? and ${LATEST}`,
-    to,
-    copy.gm.name.trim() || 'Someone',
-    id,
-    from,
-    id,
-    number
-  )
+    played?.id ?? theirs[0] ?? (await accountForKith(sql, copy.gm, KITH_PEOPLE, now)).accountId
+  const gmName = copy.gm.name.trim() || 'Someone'
+  await handTable(sql, { id, from, to, gmName, name: kept(copy.name), now, number })
   return { id: to, moved: true }
 }
 
@@ -347,7 +362,7 @@ async function seats(
   const wanted = new Set<string>()
   const waiting: CampaignPerson[] = []
   for (const player of copy.players) {
-    const theirs = await accountsHere(sql, kithNames(player), now, player.username)
+    const theirs = await accountsOfKith(sql, player, KITH_PEOPLE)
     if (theirs.includes(owner)) continue
     const sits = theirs.find(a => here.some(s => s.account_id === a))
     // One that has ended keeps its roster on Kith.town, so whoever came off here since stays off.

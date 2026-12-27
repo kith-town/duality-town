@@ -274,18 +274,64 @@ describe('live tables', () => {
   })
 
   it('go with an account that is deleted', async () => {
-    const { sql, call, open, list, closed, rooms, logic } = world()
+    const { sql, call, open, closed, rooms, logic } = world()
     const t = await open()
     const other = await open('camp2')
     await call(RAE, 'POST', 'join/', { invite: t.invite })
     await forgetTables(sql, RAE.accountId, rooms)
     await forgetAccount(sql, RAE.accountId)
     expect(logic(t.id).roleOf(RAE.accountId)).toBeNull()
-    await call(KIT, 'POST', 'join/', { invite: other.invite })
     await forgetTables(sql, GM.accountId, rooms)
     await forgetAccount(sql, GM.accountId)
     expect(closed.sort()).toEqual([t.id, other.id].sort())
-    expect(await list(KIT)).toEqual([])
+  })
+
+  it('are found again when their room did not hear they were handed on', async () => {
+    const { sql, call, open, rooms, logic } = world()
+    const t = await open()
+    await call(RAE, 'POST', 'join/', { invite: t.invite })
+    const down: TableRooms = id => ({
+      ...rooms(id),
+      keep: async () => Promise.reject(new Error('room down'))
+    })
+    await expect(forgetTables(sql, GM.accountId, down)).rejects.toThrow('room down')
+    await forgetTables(sql, GM.accountId, rooms)
+    expect(logic(t.id).roleOf(RAE.accountId)).toBe('gm')
+    expect(await sql.all('select owner_id from live_tables')).toEqual([{ owner_id: RAE.accountId }])
+  })
+
+  it('close, and go to nobody, once their campaign was deleted', async () => {
+    const { sql, call, open, closed, rooms } = world()
+    const t = await open()
+    await call(RAE, 'POST', 'join/', { invite: t.invite })
+    await sql.run(
+      `insert into campaigns (account_id, id, body, updated_at, deleted_at)
+       values ('acct-gm', 'camp1', '', 5, 6)`
+    )
+    await forgetTables(sql, GM.accountId, rooms)
+    expect(closed).toEqual([t.id])
+  })
+
+  it('go to whoever has sat there longest when their GM’s account is deleted', async () => {
+    const { sql, call, open, list, closed, rooms, logic } = world()
+    const t = await open()
+    await call(KIT, 'POST', 'join/', { invite: t.invite })
+    await call(RAE, 'POST', 'join/', { invite: t.invite })
+    await sql.run("update table_seats set joined_at = 9000 where account_id = 'acct-kit'")
+    await sql.run(
+      `insert into campaigns (account_id, id, body, updated_at)
+       values ('acct-gm', 'camp1', '{"id":"camp1","notes":"The bridge is out"}', 5)`
+    )
+    await forgetTables(sql, GM.accountId, rooms)
+    await forgetAccount(sql, GM.accountId)
+    expect(closed).toEqual([])
+    expect(logic(t.id).roleOf(RAE.accountId)).toBe('gm')
+    expect(logic(t.id).roleOf(KIT.accountId)).toBe('player')
+    expect(logic(t.id).roleOf(GM.accountId)).toBeNull()
+    expect(await list(KIT)).toMatchObject([{ id: t.id }])
+    expect(await sql.all('select account_id, body from campaigns')).toEqual([
+      { account_id: RAE.accountId, body: '{"id":"camp1","notes":"The bridge is out"}' }
+    ])
   })
 })
 

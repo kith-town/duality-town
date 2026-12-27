@@ -173,7 +173,7 @@ describe('starting a campaign', () => {
     expect((await madeBy(await start('salt'))).id).toBe(id)
     expect(await sql.all('select name from live_tables')).toEqual([{ name: 'The Salt Road' }])
     expect(await ask()).toMatchObject({ tables: [] })
-    const input = { discordId: GM_DISCORD, campaignId: id, kithCampaignId: 'salt' }
+    const input = { names: [GM_DISCORD], campaignId: id, kithCampaignId: 'salt' }
     expect(await adopt(sql, input)).toMatchObject({ campaignId: id })
   })
 
@@ -215,7 +215,7 @@ describe('starting a campaign', () => {
     // Noted all the same, so Kith offers it no more, and may come for it at once.
     kith.state.free = false
     expect(await ask()).toMatchObject({ tables: [{ campaignId: 'salt' }] })
-    const input = { discordId: GM_DISCORD, campaignId, kithCampaignId: 'salt' }
+    const input = { names: [GM_DISCORD], campaignId, kithCampaignId: 'salt' }
     await expect(adopt(sql, input)).rejects.toThrow('ask again')
     const taken: Kith = {
       fetch: async sent =>

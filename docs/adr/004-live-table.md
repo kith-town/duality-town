@@ -34,7 +34,8 @@ PLAN.md's Phase 4, built the way salvageunion.io builds its Game rooms (SU-SRD A
   Party makes the table and its link. A player stays a member, listed under "Campaigns you play in",
   until they leave or the GM removes them; a new link stops the old one without removing anyone.
   The GM has no "close" button: the room is wiped (`deleteAll`) only when the campaign is deleted,
-  and deleting an account closes the tables it runs and takes its seats (`forgetTables`, before
+  or its GM's account is with no player to take it. Deleting an account hands each table it runs to
+  whoever has sat there longest (Jrvs, Dec 27) and takes its seats (`forgetTables`, before
   `forgetAccount`).
 
 - **The invite link is a path, `/join/<invite>/`** (`src/server/invitePage.ts`), not the app's

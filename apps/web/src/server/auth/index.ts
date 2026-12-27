@@ -37,6 +37,12 @@ export const HAND_OFF = {
   centralNames: true
 } as const
 
+/**
+ * How Kith.town's people are found here: an account made ahead under somebody's
+ * Discord username is theirs, as at a first sign-in (`claimWaiting` below).
+ */
+export const KITH_PEOPLE = { ...HAND_OFF, claimWaiting: true } as const
+
 export { json }
 
 /**
@@ -120,8 +126,6 @@ function authOf(deps: AuthDeps): Auth {
     },
     now: deps.now,
     removeAccount: async who => {
-      const kept = await deps.letCampaignsGo?.(who)
-      if (kept) return json({ errorMessage: `Your account was not deleted. ${kept.message}` }, 503)
       // The pictures its characters name, and what they are called, read before the rows go.
       const bodies = await deps.sql.all<{ body: string }>(
         'select body from characters where account_id = ?',
@@ -137,6 +141,9 @@ function authOf(deps: AuthDeps): Auth {
         console.warn('[auth] Kith.town kept a deleted account’s characters', error)
         return json({ errorMessage: KITH_AWAY }, 503)
       }
+      // After it, as a campaign handed to a player is theirs for good.
+      const kept = await deps.letCampaignsGo?.(who)
+      if (kept) return json({ errorMessage: `Your account was not deleted. ${kept.message}` }, 503)
       await deps.beforeForget?.(who.accountId)
       await deps.forgetFeedback?.(who)
       await forgetSavedRows(deps.sql, who.accountId)
