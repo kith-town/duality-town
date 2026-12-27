@@ -13,7 +13,7 @@ its own seats.
   (below). A GM who has never signed in to Kith is asked for once (`kith_asked_id`); Kith asks
   this site to link the campaign (`KithSite.link`) when they do. The GM can't take a campaign off
   Kith.town (Jrvs, Dec 16: every campaign is kept there); nor can they hide its tab from the
-  players (Jrvs, Dec 24; the `kith_hidden` and `kith_off` tables are unused).
+  players (Jrvs, Dec 24).
 - **One way (Jrvs, 2026-12-24).** Kith.town keeps who runs a linked campaign, who plays in it, its
   name, its invite and its Discord channel, and this site a whole copy with a number (`kith_copies`,
   `migrations/0022_kith_copies.sql`). `takeCopy` (`src/server/kithCopy.ts`) is the one way in: a

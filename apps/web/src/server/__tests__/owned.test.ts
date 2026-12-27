@@ -2,8 +2,6 @@ import { expect, it } from 'bun:test'
 import { OWNED } from '../auth/owned'
 import { testSql } from './db'
 
-/** Empty, and nothing reads or writes them: they wait to be dropped (0026). */
-const UNUSED = ['character_shares', 'kith_hidden', 'kith_off', 'seat_leaves', 'kith_seat_asks']
 /** The sign-in's own, which the kit deletes. */
 const SIGN_IN = ['accounts', 'sessions']
 
@@ -16,6 +14,6 @@ it('every table that holds an account’s rows is on the list that exports and d
     )
     .all()
     .map(row => row.name)
-    .filter(name => ![...UNUSED, ...SIGN_IN].includes(name))
+    .filter(name => !SIGN_IN.includes(name))
   expect(OWNED.map(one => one.table).sort()).toEqual(held.sort())
 })
