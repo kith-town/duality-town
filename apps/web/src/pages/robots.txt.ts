@@ -1,24 +1,5 @@
 import type { APIRoute } from 'astro'
-
-/** Crawlers that gather text to train AI models, by the name each reads here. */
-const TRAINING_CRAWLERS = [
-  'Amazonbot',
-  'anthropic-ai',
-  'Applebot-Extended',
-  'Bytespider',
-  'CCBot',
-  'Claude-Web',
-  'ClaudeBot',
-  'cohere-ai',
-  'Diffbot',
-  'Google-CloudVertexBot',
-  'Google-Extended',
-  'GoogleOther',
-  'GPTBot',
-  'meta-externalagent',
-  'MistralAI-Training',
-  'omgili'
-]
+import { robotsTxt } from 'kithtown/api'
 
 /**
  * Open to search engines, closed to AI training (Jrvs, Dec 27), and where the sitemap is.
@@ -27,17 +8,6 @@ const TRAINING_CRAWLERS = [
  */
 export const GET: APIRoute = ({ site }) =>
   new Response(
-    [
-      'User-agent: *',
-      'Content-Signal: search=yes,ai-train=no',
-      'Disallow: /auth/',
-      'Allow: /',
-      '',
-      ...TRAINING_CRAWLERS.map(name => `User-agent: ${name}`),
-      'Disallow: /',
-      '',
-      `Sitemap: ${new URL('/sitemap-index.xml', site).href}`,
-      ''
-    ].join('\n'),
+    robotsTxt({ sitemap: new URL('/sitemap-index.xml', site).href, closed: ['/auth/'] }),
     { headers: { 'Content-Type': 'text/plain; charset=utf-8' } }
   )

@@ -3,14 +3,14 @@
  * The About page, after salvageunion.io's `/about` (SU-SRD `about.page.tsx`): what the site is,
  * who made it, the LLM statement, and the licence. The bio is Jrvs's one shared "About the dev"
  * text, read at build from alxjrvs/about by the kit's `loadAbout` (its own copy when
- * offline); edit it there, never here. The LLM statement keeps SU's wording where it is true of
- * this site.
+ * offline); edit it there, never here. The LLM statement is the kit's too, the same
+ * on every site.
  *
  * DPCGL: "Daggerheart" stays out of the title (§2.5), the descriptive text says
  * "Daggerheart™ Compatible", the attribution is the combined §4.1 block, and nothing implies
  * endorsement (§2.3, §6.4).
  */
-import { loadAbout } from 'kithtown'
+import { LLM_STATEMENT, loadAbout } from 'kithtown'
 import Side from '../components/Side.astro'
 import Base from '../layouts/Base.astro'
 import { curly } from '../lib/curly'
@@ -88,23 +88,8 @@ const about = await loadAbout()
     </section>
 
     <section>
-      <h2>LLM statement</h2>
-      <p>
-        In the development of this project, I have made use of LLM coding tools, chiefly Claude, to aid
-        in the production of code, features, design, documentation, deployments, and bug fixes. All LLM
-        changes were designed and reviewed by me. Bugs and errors are my responsibility, and the blame for them falls on me.
-      </p>
-      <p>
-        All rules text is sourced from the Daggerheart System Reference Document 2.0 by Darrington
-        Press. No
-        LLMs are in use or being called while using this site. No LLMs are used in my playing of this
-        game, nor should they be.
-      </p>
-      <p>
-        I support open-weight models. I am against consolidated ownership of LLM infrastructure, and
-        against the obtrusive, environmentally unsound data centers built to serve it.
-      </p>
-      <p>Software, like games, will eternally be a human endeavor.</p>
+      <h2>{LLM_STATEMENT.heading}</h2>
+      {LLM_STATEMENT.paragraphs.map(paragraph => <p>{curly(paragraph)}</p>)}
     </section>
   </div>
 </Base>
