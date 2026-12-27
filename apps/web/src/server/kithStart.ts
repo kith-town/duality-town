@@ -111,14 +111,15 @@ async function tablesOf(
   if (!(await kithKnows(sql, me.discordId))) throw new Refusal(START_REFUSALS.unknown, 403)
   // Kith leaves out one it noted for a campaign that then wasn't made, until it asks for that
   // campaign (its hourly sweep): still theirs to start, for the time that takes.
-  const picks = await sql.all<KithStart['tables'][number]>(
-    `select kith_campaign_id as "campaignId", name from kith_picks
-     where account_id = ? and picked_at > ? and not ${MADE} order by picked_at desc`,
-    me.accountId,
-    now - OFFERED_MS
-  )
+  const held = () =>
+    sql.all<KithStart['tables'][number]>(
+      `select kith_campaign_id as "campaignId", name from kith_picks
+       where account_id = ? and picked_at > ? and not ${MADE} order by picked_at desc`,
+      me.accountId,
+      now - OFFERED_MS
+    )
   try {
-    return await kithPicks(kith, me.discordId, picks)
+    return await kithPicks(kith, me.discordId, held)
   } catch (error) {
     if (error instanceof KithStartRefusal && error.code === 'away') return null
     throw inOurWords(error)
