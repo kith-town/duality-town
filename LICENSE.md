@@ -32,5 +32,4 @@ What this means for contributors:
   with their alpha strengthened so they can be recoloured.
 - "Daggerheart" (a Name Mark) never in a title, chapter title, logo or front page; in
   descriptive text always as "Daggerheart™ Compatible" (§2.5).
-- Websites and apps are not a listed Permitted Format (§1.9): written permission from Darrington
-  Press is being sought.
+- Websites and apps are not a listed Permitted Format (§1.9).
