@@ -209,10 +209,13 @@ const builtOn = new Date().toISOString().slice(0, 10)
       import { startHeaderReturn } from '../lib/headerReturn'
       import { initBrowserObservability } from '../lib/observability'
       import { keepTall } from '../lib/tall'
+      import { survivesTranslation } from 'kithtown/ui/translated'
       import { countViews } from 'kithtown/worker/usage/browser'
       // The kit's button element, for the pages' st-button wrappers (they work before it).
       import 'kithtown/ui/button'
       initBrowserObservability()
+      // A browser's translator swaps every text for its own, and React would crash on the next change.
+      survivesTranslation()
       // Anonymous page counts; skipped when the browser asks not to be tracked.
       countViews()
       for (const el of document.querySelectorAll<HTMLElement>('main > .halves .stay')) keepTall(el)
