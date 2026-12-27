@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'bun:test'
 import { waitingFor } from 'kithtown/worker/auth'
-import { adopt, ProvisionRefusal, provision, siteAccount } from '../kithSite'
+import { link } from '../kithLink'
+import * as kithSite from '../kithSite'
+import { ProvisionRefusal, siteAccount } from '../kithSite'
 import type { TableRoomStub, TableRooms } from '../tables'
 import { testSql } from './db'
 
@@ -13,6 +15,30 @@ const INPUT = {
   kithCampaignId: 'hollow-crown',
   campaignName: 'The Hollow Crown'
 }
+
+type Sql = ReturnType<typeof testSql>
+type Person = { discordId?: string; accountId?: string; username?: string }
+type Asked = Omit<typeof INPUT, 'avatarUrl'> & { avatarUrl: string | null } & Person
+
+/** Kith asking for a campaign here, for `INPUT`'s GM. */
+const provision = (
+  sql: Sql,
+  rooms: TableRooms,
+  { kithCampaignId, campaignName, ...gm }: Asked,
+  now?: number
+) =>
+  kithSite.provision(
+    sql,
+    rooms,
+    { gm: { person: 'k1', ...gm }, name: campaignName, kithCampaignId },
+    now
+  )
+
+/** Kith linking a campaign here, as its GM. */
+const adopt = (
+  sql: Sql,
+  { discordId, ...ids }: { discordId: string; campaignId: string; kithCampaignId: string }
+) => kithSite.adopt(sql, { names: [discordId], ...ids })
 
 function world() {
   const sql = testSql()
@@ -118,9 +144,9 @@ describe('provision', () => {
     await expect(provision(sql, rooms, { ...INPUT, discordId: 'nope' })).rejects.toBeInstanceOf(
       ProvisionRefusal
     )
-    await expect(
-      provision(sql, rooms, { ...INPUT, kithCampaignId: 'not a/table' })
-    ).rejects.toBeInstanceOf(ProvisionRefusal)
+    const ask = { gm: { person: 'k1', ...INPUT }, name: 'Crown', kithCampaignId: 'crown' }
+    for (const ill of [{ kithCampaignId: 'not a/table' }, { name: '  ' }, { siteCampaignId: '' }])
+      await expect(link(sql, rooms, { ...ask, ...ill })).rejects.toThrow('Not a Kith.town campaign')
     const accounts = await sql.first<{ n: number }>('select count(*) as n from accounts')
     expect(accounts?.n).toBe(0)
   })
@@ -249,11 +275,8 @@ describe('provision', () => {
     expect(live?.n).toBe(0)
   })
 
-  it('refuses a nameless campaign, and keeps no avatar that is not https', async () => {
+  it('keeps no avatar that is not theirs on Discord', async () => {
     const { sql, rooms } = world()
-    await expect(provision(sql, rooms, { ...INPUT, campaignName: '  ' })).rejects.toThrow(
-      'A campaign needs a name'
-    )
     await provision(sql, rooms, { ...INPUT, avatarUrl: 'javascript:alert(1)' })
     const account = await sql.first<{ avatar_url: string | null }>(
       'select avatar_url from accounts'
@@ -336,19 +359,12 @@ describe('adopt', () => {
     expect((await adopt(sql, input(made.campaignId))).tableId).toBe(made.tableId)
   })
 
-  it('refuses someone else, a deleted campaign or one with no table, and what is not an id', async () => {
+  it('refuses someone else, a deleted campaign or one with no table', async () => {
     const { sql } = world()
     const made = await alone(sql)
     const ok = input(made.campaignId)
     const gone = 'They no longer run that campaign, or it has no table'
     await expect(adopt(sql, { ...ok, discordId: '222222222222222222' })).rejects.toThrow(gone)
-    await expect(adopt(sql, { ...ok, discordId: 'nope' })).rejects.toThrow(
-      'Not a Kith.town account'
-    )
-    await expect(adopt(sql, { ...ok, kithCampaignId: 'a b' })).rejects.toThrow(
-      /Not a Kith(\.town)? (table|campaign)/
-    )
-    await expect(adopt(sql, { ...ok, campaignId: '' })).rejects.toThrow('Not a campaign')
     await sql.run('update campaigns set deleted_at = 1')
     await expect(adopt(sql, ok)).rejects.toThrow(gone)
     await sql.run('update campaigns set deleted_at = null')
@@ -370,7 +386,7 @@ describe('siteAccount', () => {
       held: false,
       url: page
     })
-    expect(await siteAccount(sql, undefined)).toEqual({ held: false, url: page })
+    expect(await siteAccount(sql, {})).toEqual({ held: false, url: page })
   })
 
   it('finds somebody without Discord by their Kith account, with a Discord or not', async () => {

@@ -35,8 +35,16 @@ import { type Identity, json, sameOrigin } from './auth/index'
 import type { Sql } from './db'
 import { handleKith } from './kith'
 import { isAway, notAway } from './kithAway'
-import { askKith, CHANGE_REFUSALS, DELETE, LEAVE, notChanged, personOn } from './kithChange'
-import { comeIn, heldCopy, settle } from './kithCopy'
+import {
+  askKith,
+  CHANGE_REFUSALS,
+  DELETE,
+  heirsOf,
+  LEAVE,
+  notChanged,
+  personOn
+} from './kithChange'
+import { comeIn, handTable, heldCopy, settle } from './kithCopy'
 import { type KithDeps, linkUp, NAMING_MS } from './kithLink'
 import { kept } from './kithName'
 import { leaveSeat, noteOff } from './kithSeats'
@@ -194,7 +202,7 @@ export async function handleTables(
     const said = (await readObject(request, 32 * 1024))?.name
     const name = typeof said === 'string' ? kept(said) : ''
     if (name === '') return json({ errorMessage: 'A campaign needs a name' }, 400)
-    const asked = await askKith(deps, me, id, () => ({ change: 'rename', name }))
+    const asked = await askKith(deps, me, id, () => ({ change: 'rename', name }), true)
     // Its GM's own: their saved campaign, which names it, is renamed by the page.
     if (asked === 'alone') {
       await sql.run('update live_tables set name = ? where id = ?', name, id)
@@ -521,17 +529,43 @@ export async function wake(sql: Sql, id: string, rooms: TableRooms): Promise<voi
   )
 }
 
-/** What an account's deletion takes from tables: the ones it runs close, its seats go. */
-export async function forgetTables(sql: Sql, accountId: string, rooms: TableRooms): Promise<void> {
-  const owned = await sql.all<{ id: string }>(
-    'select id from live_tables where owner_id = ?',
+/**
+ * What an account's deletion takes from tables: its seats go, and each it still runs goes to
+ * whoever has sat there longest (Jrvs, Dec 27), or closes with nobody at it. Those Kith.town
+ * keeps were handed on there first (`letCampaignsGo`).
+ */
+export async function forgetTables(
+  sql: Sql,
+  accountId: string,
+  rooms: TableRooms,
+  now = Date.now()
+): Promise<void> {
+  const owned = await sql.all<{ id: string; name: string }>(
+    'select id, name from live_tables where owner_id = ?',
     accountId
   )
+  for (const { id, name } of owned) {
+    const [heir, ...players] = await heirsOf(sql, id)
+    if (heir === undefined) {
+      await rooms(id).close()
+      continue
+    }
+    const to = heir.accountId
+    await handTable(sql, { id, from: accountId, to, gmName: heir.name, name, now })
+    // One Kith never linked, or asked for as the old GM: the new one opening it asks anew.
+    await sql.run(
+      `update live_tables set kith_asked_id = null
+       where id = ? and kith_campaign_id is null and kith_asked_id <> ''`,
+      id
+    )
+    const held = await heldCopy(sql, id)
+    await rooms(id).keep({ number: held?.number ?? 0, name, gm: heir, players })
+    if (held === null) await rooms(id).letGo()
+  }
   const seats = await sql.all<{ table_id: string }>(
     'select table_id from table_seats where account_id = ?',
     accountId
   )
-  for (const t of owned) await rooms(t.id).close()
   for (const s of seats) await rooms(s.table_id).unseat(accountId)
 }
 

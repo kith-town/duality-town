@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'bun:test'
 import type { CampaignCopy } from 'kithtown/client'
-import { CHANGE_REFUSALS, letCampaignsGo } from '../kithChange'
+import { forgetAccount } from '../auth/store'
+import { letCampaignsGo } from '../kithChange'
+import { forgetTables } from '../tables'
 import { GM, KIT, person, RAE, who, world } from './kithed'
 
 /** Changes to a campaign, made on Kith.town first (`src/server/kithChange.ts`). */
@@ -91,7 +93,11 @@ describe('a change to a campaign on Kith.town', () => {
     kith.state.up = false
     for (const [name, make] of Object.entries(change)) {
       const res = await make()
-      expect([name, res.status, await message(res)]).toEqual([name, 503, CHANGE_REFUSALS.away])
+      expect([name, res.status, await message(res)]).toEqual([
+        name,
+        503,
+        'Kith.town can’t be reached, so nothing was changed. Try again in a few minutes.'
+      ])
     }
     expect(await here()).toEqual(before)
     expect(await sql.all('select id from campaigns where deleted_at is not null')).toEqual([])
@@ -152,7 +158,10 @@ describe('a change to a campaign on Kith.town', () => {
     kith.binding.fetch = async () =>
       Response.json({ outcome: 'waitlisted', copy: { ...copy, number: copy.number + 1 } })
     const res = await change.join()
-    expect([res.status, await message(res)]).toEqual([409, CHANGE_REFUSALS.waitlisted])
+    expect([res.status, await message(res)]).toEqual([
+      409,
+      'The campaign is full, so you’re on its waiting list on Kith.town. It shows here once you have a seat.'
+    ])
     expect((await here())?.seats).toEqual([RAE.accountId])
   })
 
@@ -294,6 +303,8 @@ describe('deleting an account', () => {
     expect(await letCampaignsGo(deps, GM)).toMatchObject({ status: 503 })
     expect(await letCampaignsGo(deps, RAE)).toBeNull()
     kith.state.up = true
+    // With nobody at it to take it.
+    await sql.run('delete from table_seats')
     expect(await letCampaignsGo(deps, GM)).toBeNull()
     expect(kith.state.copy).toBeNull()
     // Kept after all, it is linked again as its GM opens it.
@@ -304,5 +315,42 @@ describe('deleting an account', () => {
     const refusing = { fetch: async () => Response.json(no, { status: 403 }) }
     expect(await letCampaignsGo({ ...deps, kith: refusing }, GM)).toBeNull()
     expect(await letCampaignsGo(deps, who('nobody', '777777777777777777'))).toBeNull()
+  })
+
+  it('goes to its longest player on Kith.town as its GM’s account does', async () => {
+    const { sql, rooms, kith, here, last, send, copy } = await linked()
+    const deps = { sql, rooms, kith: kith.binding }
+    await send({ players: [person(RAE.discordId), person(KIT.discordId)] })
+    await sql.run('update table_seats set joined_at = 1 where account_id = ?', KIT.accountId)
+    expect(await letCampaignsGo(deps, GM)).toBeNull()
+    expect(last()).toEqual({
+      viewer: GM.discordId,
+      body: { change: 'hand-over', person: person(KIT.discordId).person }
+    })
+    expect(kith.state.copy?.link).toBe(copy.link)
+    await forgetTables(sql, GM.accountId, rooms)
+    await forgetAccount(sql, GM.accountId)
+    expect(await here()).toMatchObject({ gm: KIT.accountId, seats: [RAE.accountId] })
+  })
+
+  it('goes to a player here alone where Kith.town lets none of them take it', async () => {
+    const { sql, rooms, kith, here, last } = await linked()
+    const real = kith.binding.fetch
+    const no = { error: { code: 'forbidden', message: 'No.' } }
+    const binding = {
+      fetch: async (request: Request) =>
+        (await request.clone().text()).includes('hand-over')
+          ? Response.json(no, { status: 403 })
+          : real(request)
+    }
+    expect(await letCampaignsGo({ sql, rooms, kith: binding }, GM)).toBeNull()
+    expect(last()?.body).toEqual({ change: 'delete' })
+    await forgetTables(sql, GM.accountId, rooms)
+    await forgetAccount(sql, GM.accountId)
+    expect(await here()).toMatchObject({ gm: RAE.accountId, seats: [], name: 'Marlowe' })
+    // Its own from here, it is linked again as its new GM opens it.
+    expect(await sql.all('select kith_asked_id as asked from live_tables')).toEqual([
+      { asked: null }
+    ])
   })
 })

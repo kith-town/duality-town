@@ -37,6 +37,12 @@ export const HAND_OFF = {
   centralNames: true
 } as const
 
+/**
+ * How Kith.town's people are found here: an account made ahead under somebody's
+ * Discord username is theirs, as at a first sign-in (`claimWaiting` below).
+ */
+export const KITH_PEOPLE = { ...HAND_OFF, claimWaiting: true } as const
+
 export { json }
 
 /**
