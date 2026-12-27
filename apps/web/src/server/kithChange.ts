@@ -65,12 +65,17 @@ export async function askKith(
 export const personOn = (sql: Sql, copy: CampaignCopy, accountId: string) =>
   personOnCopy(sql, copy, accountId, KITH_PEOPLE)
 
-/** Who sits at a table, the first to take it over first: longest there, whoever has signed in ahead of the rest. */
+/**
+ * Who sits at a table, the first to take it over first: longest there, whoever has signed in
+ * ahead of the rest. Nobody for one whose campaign its GM deleted.
+ */
 export async function heirsOf(sql: Sql, tableId: string): Promise<Person[]> {
   const rows = await sql.all<{ accountId: string; name: string | null }>(
     `select s.account_id as "accountId", a.name from table_seats s
        join live_tables t on t.id = s.table_id join accounts a on a.account_id = s.account_id
      where s.table_id = ? and s.account_id <> t.owner_id
+       and not exists (select 1 from campaigns c where c.account_id = t.owner_id
+         and c.id = t.campaign_id and c.deleted_at is not null)
      order by coalesce(a.discord_id, '') like 'pending:%', s.joined_at, s.account_id`,
     tableId
   )
@@ -120,6 +125,8 @@ async function handedOn(
       return person === null ? null : { change: 'hand-over', person }
     })
     if (answer === 'done') return 'handed'
+    // Linked there no more, it is this site's own now, to hand on here (`forgetTables`).
+    if (answer !== 'alone' && answer.why === 'gone') return null
     if (answer !== 'alone' && answer.why !== 'refused') return answer
   }
   return null

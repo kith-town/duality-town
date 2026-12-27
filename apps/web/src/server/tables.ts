@@ -550,8 +550,6 @@ export async function forgetTables(
       await rooms(id).close()
       continue
     }
-    const to = heir.accountId
-    await handTable(sql, { id, from: accountId, to, gmName: heir.name, name, now })
     // One Kith never linked, or asked for as the old GM: the new one opening it asks anew.
     await sql.run(
       `update live_tables set kith_asked_id = null
@@ -561,6 +559,9 @@ export async function forgetTables(
     const held = await heldCopy(sql, id)
     await rooms(id).keep({ number: held?.number ?? 0, name, gm: heir, players })
     if (held === null) await rooms(id).letGo()
+    // Its row goes last: one cut short before is found again by the next try.
+    const to = heir.accountId
+    await handTable(sql, { id, from: accountId, to, gmName: heir.name, name, now })
   }
   const seats = await sql.all<{ table_id: string }>(
     'select table_id from table_seats where account_id = ?',

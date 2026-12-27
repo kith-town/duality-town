@@ -353,4 +353,12 @@ describe('deleting an account', () => {
       { asked: null }
     ])
   })
+
+  it('goes to a player here where Kith.town had let it go already', async () => {
+    const { sql, rooms, kith, here } = await linked()
+    kith.state.copy = null
+    expect(await letCampaignsGo({ sql, rooms, kith: kith.binding }, GM)).toBeNull()
+    await forgetTables(sql, GM.accountId, rooms)
+    expect(await here()).toMatchObject({ gm: RAE.accountId, seats: [] })
+  })
 })
