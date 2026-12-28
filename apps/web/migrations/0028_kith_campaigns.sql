@@ -73,6 +73,14 @@ create table if not exists kith_players_off (
   primary key (id, person)
 );
 
+-- They go with the campaign, also where its GM's account is deleted by hand (docs/ops/undo.md).
+CREATE TRIGGER IF NOT EXISTS live_tables_off_kith
+AFTER DELETE ON live_tables
+BEGIN
+  DELETE FROM kith_campaigns WHERE id = old.id;
+  DELETE FROM kith_players_off WHERE id = old.id;
+END;
+
 -- '' in `kith_asked_id` said never to ask for it; while linked, it said nothing any more.
 -- A channel its GM let go of is noted as had already, so it is not bound again.
 insert into kith_campaigns (id, kith_campaign_id, linked_at, asked_id, let_alone, link, number, copy,

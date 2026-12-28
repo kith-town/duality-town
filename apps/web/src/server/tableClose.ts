@@ -8,9 +8,9 @@ import { type KithDeps, kithOf } from './kithTables'
 export async function closeTable(deps: KithDeps, id: string, viewer: string): Promise<void> {
   const { sql, rooms } = deps
   await sql.run('delete from table_seats where table_id = ?', id)
-  await kithOf(deps).forget(id, viewer)
-  // Its row goes last: a room that did not close is found again by the next try.
+  // Its rows go last: a room that did not close is found again by the next try, as it was on Kith.town.
   await rooms(id).close()
+  await kithOf(deps).forget(id, viewer)
   await sql.run('delete from live_tables where id = ?', id)
 }
 

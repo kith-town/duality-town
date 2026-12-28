@@ -181,7 +181,6 @@ export function tablesOnKith({ sql, rooms, kith }: KithDeps): CampaignSite {
       const now = Date.now()
       const from = table.owner_id
       await wake(sql, id, rooms)
-      await handTable(sql, { id, from, to: to.accountId, gmName: to.name, name: table.name, now })
       await sql.run(
         `insert into table_seats (table_id, account_id, joined_at) values (?, ?, ?)
          on conflict do nothing`,
@@ -192,11 +191,14 @@ export function tablesOnKith({ sql, rooms, kith }: KithDeps): CampaignSite {
       const players = await sql.all<{ accountId: string; name: string }>(
         `select s.account_id as "accountId", coalesce(nullif(trim(a.name), ''), 'Someone') as name
          from table_seats s join accounts a on a.account_id = s.account_id
-         where s.table_id = ? order by s.joined_at, s.account_id`,
-        id
+         where s.table_id = ? and s.account_id <> ? order by s.joined_at, s.account_id`,
+        id,
+        to.accountId
       )
       await rooms(id).keep({ number: 0, name: table.name, gm: to, players })
       await rooms(id).letGo()
+      // Its row goes last: one cut short before is still its old GM's to try again.
+      await handTable(sql, { id, from, to: to.accountId, gmName: to.name, name: table.name, now })
     },
     newInvite: id => sql.run('update live_tables set invite = ? where id = ?', randomToken(18), id),
     hide: async id => void (await rooms(id).sendAway()),

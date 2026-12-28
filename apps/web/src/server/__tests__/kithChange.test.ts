@@ -386,6 +386,27 @@ describe('handing a campaign to another GM', () => {
     })
   })
 
+  it('can be tried again where the room did not hear of it', async () => {
+    const w = await linked()
+    const alone = { ...w, kith: undefined }
+    await kithOf(alone).letGo(w.id)
+    const down: typeof w.rooms = id => ({
+      ...w.rooms(id),
+      keep: async () => Promise.reject(new Error('room down'))
+    })
+    const who = { accountId: GM.accountId, viewer: GM.discordId }
+    await expect(
+      kithOf({ ...alone, rooms: down }).handOver(w.id, who, RAE.accountId)
+    ).rejects.toThrow('room down')
+    expect((await w.here())?.gm).toBe(GM.accountId)
+    expect(await kithOf(alone).handOver(w.id, who, RAE.accountId)).toBeNull()
+    expect(await w.here()).toMatchObject({
+      gm: RAE.accountId,
+      seats: [GM.accountId],
+      room: { gm: RAE.accountId, seats: [GM.accountId] }
+    })
+  })
+
   it('changes one that is this site’s own here', async () => {
     const w = await linked()
     await kithOf({ ...w, kith: undefined }).letGo(w.id)
