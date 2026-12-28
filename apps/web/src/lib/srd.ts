@@ -15,6 +15,12 @@ import { collectionFile } from 'daggerheart-reference/api'
 export const EDITIONS = [EDITION.version] as const
 export const LATEST = EDITION.version
 
+/**
+ * The latest edition's own addresses (`/2.0/classes/bard/`), which name the short ones as
+ * canonical: out of the sitemap (astro.config.ts), so search engines are told of each page once.
+ */
+export const LATEST_ALIASES = `/${LATEST}/*`
+
 /** The `[...edition]` route segment of every reference page: each SRD version, and none (the latest). */
 export const EDITION_SEGMENTS = [undefined, ...EDITIONS] as const
 
