@@ -81,10 +81,7 @@ function world(kith?: KithBinding) {
     liftStop: async (a, at) => logic(id).liftStop(a, at),
     hearStop: async told => logic(id).hearStop(told, 1),
     ensure: async (init, players) => {
-      const l = logic(id)
-      if (l.isOpen()) return
-      l.open(init)
-      for (const p of players) l.seat(p, 1)
+      logic(id).ensure(init, players, 1)
     },
     close: async () => {
       closed.push(id)
@@ -253,8 +250,8 @@ describe('live tables', () => {
     const t = await open()
     await call(KIT, 'POST', 'join/', { invite: t.invite })
     await call(GM, 'DELETE', `${t.id}/seats/${KIT.accountId}/`)
-    const removals = () => sql.all('select table_id, account_id from seat_removals')
-    expect(await removals()).toEqual([{ table_id: t.id, account_id: KIT.accountId }])
+    const removals = () => sql.all('select id, person from kith_players_off')
+    expect(await removals()).toEqual([{ id: t.id, person: KIT.discordId }])
     await call(KIT, 'POST', 'join/', { invite: t.invite })
     expect(await removals()).toEqual([])
     // Somebody who has no account here records nothing.

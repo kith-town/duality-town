@@ -6,20 +6,20 @@ Jrvs, 2026-12-15 ("Link and panel first", for Kith's managed tables): a campaign
 links to a table run on [Kith](https://kith.town), the campaign hub, and shows it. Each site keeps
 its own seats.
 
-- **The link.** A live table names at most one Kith campaign (`live_tables.kith_campaign_id`). It is
+- **The link.** A live table names at most one Kith campaign (`kith_campaigns.kith_campaign_id`). It is
   made on its own (Jrvs, Dec 16: no paste or transfer step) when a GM starts, names or opens a
-  campaign (`linkUp`, `src/server/kithLink.ts`): the Worker tells Kith what this site has of it, its
+  campaign (`kithCampaigns` in the kit's `kithtown/kith/worker`, given this site's half by `src/server/kithTables.ts`): the Worker tells Kith what this site has of it, its
   page, how many it seats and its players, and Kith seats whoever it lacks and answers the first copy
-  (below). A GM who has never signed in to Kith is asked for once (`kith_asked_id`); Kith asks
+  (below). A GM who has never signed in to Kith is asked for once (`asked_id`); Kith asks
   this site to link the campaign (`KithSite.link`) when they do. The GM can't take a campaign off
   Kith.town (Jrvs, Dec 16: every campaign is kept there); nor can they hide its tab from the
   players (Jrvs, Dec 24).
 - **One way (Jrvs, 2026-12-24).** Kith.town keeps who runs a linked campaign, who plays in it, its
-  name, its invite and its Discord channel, and this site a whole copy with a number (`kith_copies`,
-  `migrations/0022_kith_copies.sql`). `takeCopy` (`src/server/kithCopy.ts`) is the one way in: a
+  name, its invite and its Discord channel, and this site a whole copy with a number (`kith_campaigns`,
+  `migrations/0028_kith_campaigns.sql`; the tables it replaced are still there, unread). The kit takes copies in one way: a
   higher number replaces a lower one, any other is let go. The copy is stored, then settled on the
   rows and the room, and again if that was cut off; Kith sends it until it is answered.
-  `askKith` (`src/server/kithChange.ts`) is the one way out: joining, leaving, removing, renaming, a
+  `kithCampaigns` is the one way out too: joining, leaving, removing, renaming, a
   new invite and deleting are asked of Kith first, and change here only by the copy it answers. **While
   Kith can't be reached they wait, and whoever asked is told so** (Jrvs, Dec 24, two cards); playing,
   sheets, notes and the X-Card carry on. Each night the kit's `checkKithCopies` compares
@@ -28,10 +28,11 @@ its own seats.
   when they first sign in. A seat of an account Kith can have no name for (one made ahead for
   somebody) stays as it is.
 - **Ended there**, a campaign's roster on Kith is its record: a player leaves, or is taken off, here
-  alone (`seat_removals`), and no later copy seats them again.
+  alone (`kith_players_off`), and no later copy seats them again.
 - **A new GM.** A copy that names another GM hands the campaign to them here: its saved body, versions,
   roll channels and settings move in the same write (trigger `live_tables_handed_on`), and the old GM
-  is a player if the copy says so. There is no button for it here: it is done on Kith.town.
+  is a player if the copy says so. The GM does it on Kith.town, or here with "Hand over campaign" on
+  Overview (`campaigns/HandOver.tsx`, the kit's `<st-hand-over>`; Jrvs, 2026-12-28).
 - **What it shows.** The last tab of a campaign's page, Kith.town, holds all that is done through
   Kith (Jrvs, 2026-12-23), for the GM and every seated player: the kit's campaign card
   (`<st-campaign-card variant="member">`, the same on every site, `campaigns/KithTab.tsx`) with the
@@ -58,17 +59,17 @@ its own seats.
   and that they are at the table (`/api/tables/<id>/kith/wiki/`). "Add to wiki" on one of the
   GM's NPCs begins a hidden page from it; the NPC itself stays this site's.
 - **The channel.** The Discord channel a copy names is bound to the campaign for Kith.town's news
-  (`bindKithChannel`, `src/server/kithChannel.ts`; `discord_channels.kith_table`). The channel its GM
+  (`discord_channels.kith_table`), and a channel two campaigns name stays with the first. The channel its GM
   picks here for dice rolls is this site's own (Jrvs, Dec 24), and no copy sets or clears it.
 - **The character.** A seated player's character at a linked table goes on their own seat on
   the Kith roster: its name, and its sheet's address (`/build/c/<id>/`) unless they made the sheet
-  private. Kith asks for it each time it shows it (`KithSite.characters`, `src/server/kithPlayed.ts`), and is
+  private. Kith asks for it each time it shows it (`KithSite.characters`), and is
   never given an empty list for "can't say". Nothing here tells Kith of a change.
 - **Made on Kith.** A GM who makes a table on Kith and picks Daggerheart may have it made here
   too: Kith calls `KithSite.link` (`src/worker.ts`, by a service binding, which only a
   Worker on this Cloudflare account can make; its props name it `{ caller: "kith" }`), and it finds or
   makes the GM's account by Discord id (or claims one made ahead for their username), a campaign named for the Kith table and its live table,
-  already linked (`src/server/kithSite.ts`), and answers the campaign's address. Asking again for
+  already linked (`src/server/kithTables.ts`), and answers the campaign's address. Asking again for
   the same Kith table answers the same campaign.
 - **Started here.** Campaigns are kept on Kith.town, so a GM links their account to it, once, before
   they start one here, and none starts while Kith isn't answering (Jrvs, Dec 22: "require for new
@@ -80,7 +81,7 @@ its own seats.
   opened to players. A GM may pick a campaign they run on Kith that no game site has: Kith notes the
   pick under the new campaign's id before it is made, so one Kith won't take leaves nothing to undo,
   `adopt` has Kith ask again while it is being made, and a start that failed is offered and tried
-  again under the same id (`kith_picks`). A start whose answer got lost is answered with what it made.
+  again under the same id (`kith_starts`). A start whose answer got lost is answered with what it made.
 - **Linked by Kith.** For a campaign started on Kith.town, one its GM ran here before they first signed
   in there, or one linked before copies, Kith calls `KithSite.link`: the campaign it names is linked if
   it is still that GM's, not deleted and has a live table; with none named, the one linked already

@@ -5,13 +5,14 @@ import type { TableInfo } from '../../table/protocol'
 import type { Identity } from '../auth/index'
 import { handleCampaigns } from '../campaigns'
 import type { Sql } from '../db'
-import { takeCopy } from '../kithCopy'
-import { sideOf } from '../kithLink'
+import { ACCOUNT_PAGE, kithOf } from '../kithTables'
 import { TableLogic } from '../table/room'
 import { handleTables, type TableRooms } from '../tables'
 import { roomSql, testSql } from './db'
 
 /** A campaign linked to the fake Kith.town, for a test: what Kith sends is taken as it would be. */
+
+const ORIGIN = 'https://duality.town'
 
 /** The channel the fake Kith's own campaign page names. */
 export const CHANNEL = { guildId: '100000000000000001', channelId: '200000000000000002' }
@@ -25,6 +26,10 @@ export const person = (id: string, more: Partial<CampaignPerson> = {}): Campaign
   ...more
 })
 
+/** Kith's calls to this site. */
+export const kithCalls = (sql: Sql, rooms: TableRooms, kith?: FakeKith) =>
+  kithOf({ sql, rooms, kith: kith?.binding }).calls({ caller: 'kith' }, ACCOUNT_PAGE)
+
 /** Kith sends the campaign as it is now, `more` changed on it since. */
 export async function send(
   sql: Sql,
@@ -34,7 +39,7 @@ export async function send(
 ) {
   if (kith.state.copy === null) throw new Error('not linked')
   kith.state.copy = { ...kith.state.copy, number: kith.state.copy.number + 1, ...more }
-  return takeCopy(sql, rooms, kith.state.copy)
+  return kithCalls(sql, rooms, kith).campaign(kith.state.copy)
 }
 
 /** Link table `id` to the fake Kith's own campaign, as its GM picking it there does. */
@@ -51,16 +56,20 @@ export async function link(
     id
   )
   if (table === null) throw new Error('no such table')
+  const seats = await sql.all<{ person: string }>(
+    `select a.discord_id as person from table_seats s join accounts a on a.account_id = s.account_id
+     where s.table_id = ? order by s.joined_at`,
+    id
+  )
   await siteGateway(kith.binding, table.gm).siteCampaign({
     siteCampaignId: table.campaign_id,
     name: table.name,
     campaignId: 'c1',
-    site: await sideOf(sql, id, table.campaign_id)
+    site: { url: `${ORIGIN}/`, takes: 12, players: seats }
   })
   await send(sql, rooms, kith, { channel: kith.state.channel ? CHANNEL : null, ...more })
 }
 
-const ORIGIN = 'https://duality.town'
 export const who = (n: string, discordId: string): Identity => ({
   accountId: `acct-${n}`,
   discordId,
@@ -102,7 +111,7 @@ export function world() {
           if (name === 'sendAway') at.sentAway++
           else if (name === 'close') room(id).wipe()
           else if (name === 'ensure') {
-            if (!room(id).isOpen()) room(id).open(said[0] as never)
+            room(id).ensure(said[0] as never, said[1] as never, at.now)
           } else if (name === 'keep') room(id).keep(said[0] as never, at.now)
           else if (name === 'seat') room(id).seat(said[0] as never, at.now)
           else (room(id)[name as 'rename'] as (...a: never[]) => unknown)(...said)

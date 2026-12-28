@@ -26,7 +26,7 @@ import {
 import { dumpRoom, type RoomDump, type RoomSql } from 'kithtown/kith/worker/rooms'
 import type { Countdown } from '../../campaigns/encounter'
 import { MAX_FEAR } from '../../campaigns/encounter'
-import { emptyRules, type Rules } from '../../campaigns/rulesets'
+import { emptyRules } from '../../campaigns/rulesets'
 import {
   type Answer,
   type ClientMessage,
@@ -41,7 +41,7 @@ import {
 import { type Played, playedOf } from '../kithCharacter'
 import type { Kept, Person } from './api'
 import type { StopHeard, StopRaised, StopTurn } from './pause'
-import { MIGRATIONS } from './schema'
+import { type Meta, MIGRATIONS } from './schema'
 
 /** The Durable Object's SQLite (the kit's `storageSql`), or `bun:sqlite` in a test. */
 export type { RoomSql }
@@ -51,28 +51,6 @@ export const MAX_SUGGESTIONS = 20
 
 /** The least time between two stop sign posts by the site's own bot to one table's channel. */
 const STOP_POST_EVERY_MS = 60_000
-
-type Meta = {
-  id: string
-  name: string
-  fear: number
-  countdowns: Countdown[]
-  rules: Rules
-  gm: Person
-  /** The number of the copy Kith.town keeps it by (`keep`); none for a campaign of its GM's own. */
-  kept: number
-  /** Sessions the GM has started at this table. */
-  session: number
-  /** When the last of them started. */
-  sessionAt: number
-  /** The highest `triggered` posted to Discord per countdown id (`takeMoments`), so none posts twice. */
-  posted: Record<string, number>
-  /** The stop sign: a copy of Kith.town's, for a campaign linked there (`../stop.ts`). */
-  stopSign: StopState
-  /** The site's own bot's last stop sign post: when, and whether it went up, and for which pause (its `at`); then Kith.town's. */
-  stopPost: { at: number; up: boolean; pause: number } | null
-  stopKith: { up: boolean; pause: number }
-}
 
 /** What says who pressed a stop sign: never in a backup. */
 const STOP_KEY: keyof Meta = 'stopSign'
@@ -173,6 +151,23 @@ export class TableLogic {
     // Whoever ran it until now, or runs it from now, sees another page of it.
     if (was.accountId !== gm.accountId) left.push(was.accountId, gm.accountId)
     return { first: last === undefined, arrived, left: [...new Set(left)] }
+  }
+
+  /**
+   * Opened as the shared database has it. One open already is left as it is, unless it missed that
+   * somebody else runs the campaign now. Whether anything changed, and who sees another page of it.
+   */
+  ensure(init: Parameters<TableLogic['open']>[0], players: Person[], now: number): string[] | null {
+    if (!this.isOpen()) {
+      this.open(init)
+      for (const p of players) this.seat(p, now)
+      return []
+    }
+    if (this.get('gm')?.accountId === init.gm.accountId) return null
+    const last = this.get('kept')
+    const done = this.keep({ number: last ?? 0, name: init.name, gm: init.gm, players }, now)
+    if (last === undefined) this.letGo()
+    return done?.left ?? null
   }
 
   /** Kith.town keeps it no more: its GM's again, as it stands. */

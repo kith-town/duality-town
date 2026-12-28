@@ -61,12 +61,13 @@ export class TableRoom extends DurableObject implements TableRoomApi {
 
   /**
    * A table set up in the shared database alone (a one-time fix): the room
-   * opens from it, its players seated, unless it is open already.
+   * opens from it, its players seated. One open already is left as it is, unless
+   * it missed that somebody else runs the campaign now.
    */
   ensure(init: Parameters<TableLogic['open']>[0], players: Person[]): void {
-    if (this.logic.isOpen()) return
-    this.logic.open(init)
-    for (const p of players) this.logic.seat(p, Date.now())
+    const left = this.logic.ensure(init, players, Date.now())
+    if (left === null) return
+    for (const accountId of left) this.hub.close(CLOSED.removed, 'Removed', accountId)
     this.broadcast()
   }
 
@@ -75,7 +76,7 @@ export class TableRoom extends DurableObject implements TableRoomApi {
     if (this.logic.rename(name)) this.broadcast()
   }
 
-  /** The campaign as Kith.town keeps it (`../kithCopy.ts`); whoever is no longer who they were is sent off. */
+  /** The campaign as Kith.town keeps it (`../kithTables.ts`); whoever is no longer who they were is sent off. */
   keep(campaign: Kept): void {
     const done = this.logic.keep(campaign, Date.now())
     if (done === null) return
@@ -110,7 +111,7 @@ export class TableRoom extends DurableObject implements TableRoomApi {
     return this.logic.characterOf(accountId)
   }
 
-  /** What each of these players plays, or null while the table isn't open (`../kithPlayed.ts`). */
+  /** What each of these players plays, or null while the table isn't open (`../kithTables.ts`). */
   played(accountIds: string[]): (Played | null)[] | null {
     return this.logic.isOpen() ? accountIds.map(one => this.logic.playedBy(one)) : null
   }

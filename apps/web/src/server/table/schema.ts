@@ -1,5 +1,33 @@
 /** A table room's own storage (`./room.ts`). */
 
+import type { StopState } from 'kithtown/kith/worker'
+import type { Countdown } from '../../campaigns/encounter'
+import type { Rules } from '../../campaigns/rulesets'
+import type { Person } from './api'
+
+/** What the room keeps in its `meta` table, by key. */
+export type Meta = {
+  id: string
+  name: string
+  fear: number
+  countdowns: Countdown[]
+  rules: Rules
+  gm: Person
+  /** The number of the copy Kith.town keeps it by (`keep`); none for a campaign of its GM's own. */
+  kept: number
+  /** Sessions the GM has started at this table. */
+  session: number
+  /** When the last of them started. */
+  sessionAt: number
+  /** The highest `triggered` posted to Discord per countdown id (`takeMoments`), so none posts twice. */
+  posted: Record<string, number>
+  /** The stop sign: a copy of Kith.town's, for a campaign linked there (`../stop.ts`). */
+  stopSign: StopState
+  /** The site's own bot's last stop sign post: when, and whether it went up, and for which pause (its `at`); then Kith.town's. */
+  stopPost: { at: number; up: boolean; pause: number } | null
+  stopKith: { up: boolean; pause: number }
+}
+
 /** Each entry runs once, in order; the room's schema version is how many have run. */
 export const MIGRATIONS = [
   `create table if not exists meta (key text primary key, value text not null);

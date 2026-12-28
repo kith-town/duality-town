@@ -36,6 +36,7 @@ import {
 import { useCampaignName } from './campaignName'
 import { findAdversary } from './data'
 import { budget, MAX_FEAR, type Pick, tierOf } from './encounter'
+import { HandOver } from './HandOver'
 import { HomebrewList } from './HomebrewView'
 import { Invite, InviteLink } from './Invite'
 import { answerWanted, CampaignKith, useCampaignKith } from './KithTab'
@@ -155,6 +156,7 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
             >
               Export
             </button>
+            <HandOver c={c} />
             <button
               type="button"
               className="lnk del"

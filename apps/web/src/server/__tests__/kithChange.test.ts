@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'bun:test'
 import type { CampaignCopy } from 'kithtown/client'
+import type { Identity } from '../auth/index'
 import { forgetAccount } from '../auth/store'
 import { letCampaignsGo } from '../kithChange'
-import { forgetTables } from '../tables'
+import { kithOf } from '../kithTables'
+import { forgetTables, wake } from '../tables'
 import { GM, KIT, person, RAE, who, world } from './kithed'
 
 /** Changes to a campaign, made on Kith.town first (`src/server/kithChange.ts`). */
@@ -178,7 +180,7 @@ describe('a change to a campaign on Kith.town', () => {
 
   it('links one from before copies first', async () => {
     const { sql, change, kith, here } = await linked()
-    await sql.run('delete from kith_copies')
+    await sql.run('update kith_campaigns set link = null, copy = null, number = 0, settled = 0')
     kith.state.up = false
     expect((await change.leave()).status).toBe(503)
     expect((await here())?.seats).toEqual([RAE.accountId])
@@ -197,7 +199,7 @@ describe('a campaign that is not on Kith.town', () => {
     kith.state.up = false
     await w.save('Marlowe')
     const { id, invite } = await w.open()
-    await sql.run("update live_tables set kith_asked_id = '' where id = ?", id)
+    await sql.run('insert or replace into kith_campaigns (id, let_alone) values (?, 1)', id)
     kith.state.asks.length = 0
     for (const one of [RAE, KIT])
       expect((await tables(one, 'POST', 'join/', { invite })).status).toBe(200)
@@ -224,7 +226,7 @@ describe('a campaign deleted before it is linked', () => {
       request.url.endsWith('/site-campaigns') ? Response.json({ campaignId: 'c1' }) : fetch(request)
     await save('Marlowe')
     await open()
-    expect(await sql.first('select kith_asked_id as asked from live_tables')).toEqual({
+    expect(await sql.first('select asked_id as asked from kith_campaigns')).toEqual({
       asked: 'c1'
     })
     expect((await campaigns(GM, 'DELETE', 'camp1/')).status).toBe(204)
@@ -349,9 +351,7 @@ describe('deleting an account', () => {
     await forgetAccount(sql, GM.accountId)
     expect(await here()).toMatchObject({ gm: RAE.accountId, seats: [], name: 'Marlowe' })
     // Its own from here, it is linked again as its new GM opens it.
-    expect(await sql.all('select kith_asked_id as asked from live_tables')).toEqual([
-      { asked: null }
-    ])
+    expect(await sql.all('select asked_id as asked from kith_campaigns')).toEqual([{ asked: null }])
   })
 
   it('goes to a player here where Kith.town had let it go already', async () => {
@@ -360,5 +360,79 @@ describe('deleting an account', () => {
     expect(await letCampaignsGo({ sql, rooms, kith: kith.binding }, GM)).toBeNull()
     await forgetTables(sql, GM.accountId, rooms)
     expect(await here()).toMatchObject({ gm: RAE.accountId, seats: [] })
+  })
+})
+
+describe('handing a campaign to another GM', () => {
+  const hand = (w: Awaited<ReturnType<typeof linked>>, as: Identity, to: string) =>
+    w.tables(as, 'PUT', `${w.id}/gm/`, { accountId: to })
+
+  it('changes it on Kith.town first, and leaves the old GM in it as a player', async () => {
+    const w = await linked()
+    w.kith.state.up = false
+    expect((await hand(w, GM, RAE.accountId)).status).toBe(503)
+    expect((await w.here())?.gm).toBe(GM.accountId)
+    w.kith.state.up = true
+    expect((await hand(w, RAE, RAE.accountId)).status).toBe(403)
+    expect((await hand(w, GM, 'nobody')).status).toBe(409)
+    const res = await hand(w, GM, RAE.accountId)
+    expect(res.status).toBe(200)
+    expect(await res.json()).toMatchObject({ role: 'player', gmName: 'rae' })
+    expect(await w.here()).toMatchObject({
+      gm: RAE.accountId,
+      seats: [GM.accountId],
+      saved: 'Marlowe',
+      room: { gm: RAE.accountId, seats: [GM.accountId] }
+    })
+  })
+
+  it('is done though its room did not hear, which follows as it is next opened', async () => {
+    const w = await linked()
+    const alone = { ...w, kith: undefined }
+    await kithOf(alone).letGo(w.id)
+    const down: typeof w.rooms = id =>
+      new Proxy(w.rooms(id), {
+        get: (room, is) =>
+          is === 'ensure'
+            ? () => Promise.reject(new Error('room down'))
+            : room[is as keyof typeof room]
+      })
+    const who = { accountId: GM.accountId, viewer: GM.discordId }
+    expect(await kithOf({ ...alone, rooms: down }).handOver(w.id, who, RAE.accountId)).toBeNull()
+    const now = { gm: RAE.accountId, seats: [GM.accountId] }
+    expect(await w.here()).toMatchObject({ ...now, room: { gm: GM.accountId } })
+    await wake(w.sql, w.id, w.rooms)
+    expect(await w.here()).toMatchObject({ ...now, room: now })
+  })
+
+  it('changes nothing where it could not be written', async () => {
+    const w = await linked()
+    const alone = { ...w, kith: undefined }
+    await kithOf(alone).letGo(w.id)
+    const full: typeof w.sql = {
+      ...w.sql,
+      run: (text, ...values) =>
+        text.includes('update live_tables set owner_id')
+          ? Promise.reject(new Error('database down'))
+          : w.sql.run(text, ...values)
+    }
+    const who = { accountId: GM.accountId, viewer: GM.discordId }
+    await expect(
+      kithOf({ ...alone, sql: full }).handOver(w.id, who, RAE.accountId)
+    ).rejects.toThrow('database down')
+    const was = { gm: GM.accountId, seats: [RAE.accountId] }
+    expect(await w.here()).toMatchObject({ ...was, room: was })
+  })
+
+  it('changes one that is this site’s own here', async () => {
+    const w = await linked()
+    await kithOf({ ...w, kith: undefined }).letGo(w.id)
+    expect((await hand(w, GM, RAE.accountId)).status).toBe(200)
+    expect(await w.here()).toMatchObject({
+      gm: RAE.accountId,
+      seats: [GM.accountId],
+      saved: 'Marlowe',
+      room: { gm: RAE.accountId, seats: [GM.accountId] }
+    })
   })
 })

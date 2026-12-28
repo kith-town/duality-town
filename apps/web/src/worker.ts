@@ -29,12 +29,11 @@ import type { CampaignCopy, CopyAnswer, SiteLinkAnswer, SiteLinkAsk } from 'kith
 import {
   type KithSiteAnswer as Answer,
   type CharactersInput,
-  checkKithCopies,
   fromKith,
   type KithPersonInput,
   type KithSite as KithSiteContract,
-  kithSiteAnswer,
   type PlayedCharacter,
+  type SiteAccount,
   type StoppedAnswer,
   type StoppedInput
 } from 'kithtown/kith/worker'
@@ -48,10 +47,7 @@ import { botStore } from './server/botStore'
 import { d1Sql } from './server/db'
 import type { Env } from './server/env'
 import { FEEDBACK_CRON, sweepFeedback } from './server/feedback'
-import { takeCopy } from './server/kithCopy'
-import { keptTables, link } from './server/kithLink'
-import { characters } from './server/kithPlayed'
-import { type SiteAccount, siteAccount } from './server/kithSite'
+import { ACCOUNT_PAGE, kithOf } from './server/kithTables'
 import { stopped } from './server/stop'
 import { backUpTables } from './server/table/backup'
 import { dumpTable, tableRooms } from './server/table/rooms'
@@ -70,33 +66,24 @@ export class KithSite
   extends WorkerEntrypoint<Env, { caller?: string }>
   implements KithSiteContract
 {
-  /**
-   * Whether `discordId` has an account here, for Kith's Account page, which
-   * lists a person's site accounts and links each to its own page. Reads only.
-   */
+  /** Whether somebody has an account here, for Kith's Account page. Reads only. */
   account(input: KithPersonInput): Promise<SiteAccount> {
-    fromKith(this.ctx.props)
-    return siteAccount(d1Sql(this.env.SHARED), input)
+    return this.#calls().account(input)
   }
 
-  /** A linked campaign as it is on Kith now, whole (`server/kithCopy.ts`). */
-  async campaign(copy: CampaignCopy): Promise<CopyAnswer> {
-    fromKith(this.ctx.props)
-    return takeCopy(d1Sql(this.env.SHARED), tableRooms, copy)
+  /** A linked campaign as it is on Kith now, whole. */
+  campaign(copy: CampaignCopy): Promise<CopyAnswer> {
+    return this.#calls().campaign(copy)
   }
 
-  /** Link a campaign here to Kith's, or make one, and say what is here (`server/kithLink.ts`). */
+  /** Link a campaign here to Kith's, or make one, and say what is here. */
   link(ask: SiteLinkAsk): Promise<SiteLinkAnswer> {
-    return kithSiteAnswer(this.ctx.props, 'link', () =>
-      link(d1Sql(this.env.SHARED), tableRooms, ask)
-    )
+    return this.#calls().link(ask)
   }
 
-  /** Who plays which character on a linked campaign now, asked each time Kith.town shows it (`server/kithPlayed.ts`). */
+  /** Who plays which character on a linked campaign now, asked each time Kith.town shows it. */
   characters(input: CharactersInput): Promise<Answer<{ characters: PlayedCharacter[] }>> {
-    return kithSiteAnswer(this.ctx.props, 'characters', () =>
-      characters(d1Sql(this.env.SHARED), tableRooms, input)
-    )
+    return this.#calls().characters(input)
   }
 
   /** A Kith campaign's stop sign, up or down, on what is linked to it here (`server/stop.ts`). */
@@ -104,7 +91,15 @@ export class KithSite
     fromKith(this.ctx.props)
     return stopped(d1Sql(this.env.SHARED), tableRooms, input)
   }
+
+  /** The kit's answers over this site's campaigns, which check who asks. Private (`#`), so RPC never offers it. */
+  #calls() {
+    return campaignsOf(this.env).calls(this.ctx.props, ACCOUNT_PAGE)
+  }
 }
+
+const campaignsOf = (env: Env) =>
+  kithOf({ sql: d1Sql(env.SHARED), rooms: tableRooms, kith: env.KITH })
 
 /**
  * The Discord bot's door in, by service binding (the bot's `cloudflare.config.ts`
@@ -196,7 +191,7 @@ export default {
   /**
    * The Cron Triggers (`cloudflare.config.ts`'s `triggers`): hourly, waiting feedback
    * emailed (`server/feedback.ts`); nightly, every table's room into R2, and
-   * the copies of Kith.town's campaigns checked (`checkKithCopies`).
+   * the copies of Kith.town's campaigns checked.
    */
   async scheduled(controller: ScheduledController, env: Env): Promise<void> {
     const sql = d1Sql(env.SHARED)
@@ -209,7 +204,7 @@ export default {
     try {
       if (env.ARCHIVE) await backUpTables(sql, env.ARCHIVE, dumpTable, controller.scheduledTime)
     } finally {
-      await checkKithCopies(env.KITH, keptTables({ sql, rooms: tableRooms }))
+      await campaignsOf(env).check()
     }
   }
 }

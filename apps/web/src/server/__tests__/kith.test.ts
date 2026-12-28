@@ -86,30 +86,19 @@ describe('a Kith table’s Discord channel and recaps', () => {
     expect(seen.table.recent[0]?.recaps[0]?.body).toBe('It held.')
   })
 
-  it('a campaign opened last has the channel two share, and never takes back one let go', async () => {
-    const kith = fakeKith()
-    kith.state.channel = false
-    const { call, table, sql, link, send } = world(kith)
+  it('leaves a channel two campaigns share with the first, until it is let go', async () => {
+    const { call, table, sql, link, send } = world()
     const t = await table()
+    // The first of the two is its GM's other campaign.
+    bind(sql, CHANNEL.channelId, GM.accountId, 'camp2', 't2')
     await link(t.id)
     await call(GM, 'GET', `${t.id}/kith/`)
-    expect(bound(sql)).toEqual([])
-    await send({ channel: CHANNEL })
-    expect(bound(sql)).toHaveLength(1)
-    // Another campaign has it by now: it stays there until this one is opened by its GM.
-    const at = () => (bound(sql)[0] as { campaign_id: string }).campaign_id
-    sql.sqlite.query("update discord_channels set campaign_id = 'camp2', kith_table = 't2'").run()
-    await call(GM, 'GET', `${t.id}/kith/?again`)
-    await call(RAE, 'GET', `${t.id}/kith/`)
     await send({ name: 'Iron Coast' })
+    const at = () => (bound(sql)[0] as { campaign_id: string } | undefined)?.campaign_id
     expect(at()).toBe('camp2')
-    // Nor does one its GM let go there come here by itself.
     sql.sqlite.query('delete from discord_channels').run()
-    sql.sqlite
-      .query("insert into channels_let_go values (?, 'camp2', '200000000000000002')")
-      .run(GM.accountId)
-    await call(GM, 'GET', `${t.id}/kith/?again`)
-    expect(bound(sql)).toEqual([])
+    // Tried again an hour later, as its GM looks.
+    sql.sqlite.query('update kith_campaigns set channel_tried_at = 0').run()
     await call(GM, 'GET', `${t.id}/kith/`)
     expect(at()).toBe('camp1')
   })
@@ -126,7 +115,7 @@ describe('a Kith table’s Discord channel and recaps', () => {
          values (?, '100000000000000001', ?, ?, 0, ?)`)
       .run(channel, account, camp, kithTable)
 
-  it('stays let go once unbound', async () => {
+  it('stays let go once unbound, until Kith.town’s changes', async () => {
     const { call, table, sql, link, send } = world()
     const t = await table()
     await link(t.id)
@@ -135,11 +124,11 @@ describe('a Kith table’s Discord channel and recaps', () => {
       .query("insert into channels_let_go values (?, 'camp1', '200000000000000002')")
       .run(GM.accountId)
     sql.sqlite.query('delete from discord_channels').run()
-    for (const channel of [CHANNEL, null, CHANNEL]) {
-      await send({ channel })
-      await call(GM, 'GET', `${t.id}/kith/`)
-      expect(bound(sql)).toEqual([])
-    }
+    await send({ name: 'Iron Coast' })
+    await call(GM, 'GET', `${t.id}/kith/`)
+    expect(bound(sql)).toEqual([])
+    await send({ channel: { ...CHANNEL, channelId: '500000000000000005' } })
+    expect(bound(sql)).toMatchObject([{ channel_id: '500000000000000005' }])
   })
 
   it('takes the place of the one Kith named before, and of none bound by hand', async () => {
@@ -153,14 +142,6 @@ describe('a Kith table’s Discord channel and recaps', () => {
         .map(b => (b as { channel_id: string }).channel_id)
         .sort()
     ).toEqual(['200000000000000002', '400000000000000004'])
-  })
-
-  it('moves from another campaign Kith named it for', async () => {
-    const { table, sql, link } = world()
-    const t = await table()
-    bind(sql, '200000000000000002', KIT.accountId, 'old', 'oldtable1')
-    await link(t.id)
-    expect(bound(sql)).toMatchObject([{ account_id: GM.accountId, campaign_id: 'camp1' }])
   })
 
   it('keeps its date when bound here already, so posts stay where they went', async () => {
@@ -193,6 +174,8 @@ describe('a Kith table’s Discord channel and recaps', () => {
         'insert into campaigns (account_id, id, body, updated_at, deleted_at) values (?, ?, ?, 1, 1)'
       )
       .run(KIT.accountId, 'other', '')
+    // Tried again an hour later, as its GM looks.
+    sql.sqlite.query('update kith_campaigns set channel_tried_at = 0').run()
     await call(GM, 'GET', `${t.id}/kith/`)
     expect(bound(sql)).toMatchObject([{ account_id: GM.accountId, campaign_id: 'camp1' }])
   })
@@ -221,7 +204,9 @@ describe('a live table run on Kith', () => {
     const read = async () => (await (await call(RAE, 'GET', `${t.id}/kith/`)).json()) as object
     expect(await read()).toEqual({ table: null, why: 'setup' })
     // A campaign there that does not open to this player, seat asked for or not.
-    sql.sqlite.query("update live_tables set kith_campaign_id = 'other' where id = ?").run(t.id)
+    sql.sqlite
+      .query("insert or replace into kith_campaigns (id, kith_campaign_id) values (?, 'other')")
+      .run(t.id)
     expect(await read()).toEqual({ table: null, why: 'unseated' })
   })
 

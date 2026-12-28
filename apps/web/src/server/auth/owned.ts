@@ -8,6 +8,9 @@
 /** Rows of the account itself, and rows of the tables it runs; `?1` is the account. */
 const MINE = 'account_id = ?1'
 const MY_TABLES = 'table_id in (select id from live_tables where owner_id = ?1)'
+const MY_CAMPAIGNS = 'id in (select id from live_tables where owner_id = ?1)'
+/** Of a table nothing reads any more. */
+const COPIED = 'kept in kith_campaigns, kith_members, kith_starts and kith_players_off since 0028'
 
 type Row = Record<string, unknown>
 
@@ -85,31 +88,42 @@ export const OWNED: readonly Owned[] = [
       where ${MINE} order by table_id`
   },
   {
-    table: 'seat_removals',
-    gone: `${MINE} or ${MY_TABLES}`,
-    notInFile: 'a GM’s note of whom they took off a table'
+    table: 'kith_campaigns',
+    gone: MY_CAMPAIGNS,
+    as: 'kithCampaigns',
+    read: `select t.campaign_id as "campaignId", k.kith_campaign_id as "kithCampaignId",
+      k.linked_at as "linkedAt" from kith_campaigns k join live_tables t on t.id = k.id
+      where t.owner_id = ?1 and k.kith_campaign_id is not null order by t.id`
   },
-  { table: 'kith_copies', gone: MY_TABLES, notInFile: 'a copy of what Kith.town keeps' },
   {
-    table: 'kith_linked',
+    table: 'kith_players_off',
+    gone: MY_CAMPAIGNS,
+    notInFile: 'who came off a campaign, by their name on Kith.town'
+  },
+  {
+    table: 'kith_members',
     gone: MINE,
     as: 'kithLinkedAt',
-    read: `select linked_at as at from kith_linked where ${MINE}`,
+    read: `select linked_at as at from kith_members where ${MINE}`,
     shape: ([row]) => row?.at ?? null
   },
   {
-    table: 'kith_picks',
+    table: 'kith_starts',
     gone: MINE,
     as: 'kithPicks',
-    read: `select campaign_id as "campaignId", kith_campaign_id as "kithCampaignId", name,
-      picked_at as "pickedAt" from kith_picks where ${MINE} order by picked_at`
+    read: `select site_campaign_id as "campaignId", kith_campaign_id as "kithCampaignId", name,
+      picked_at as "pickedAt" from kith_starts where ${MINE} order by picked_at`
   },
+  { table: 'seat_removals', gone: `${MINE} or ${MY_TABLES}`, notInFile: COPIED },
+  { table: 'kith_copies', gone: MY_TABLES, notInFile: COPIED },
+  { table: 'kith_linked', gone: MINE, notInFile: COPIED },
+  { table: 'kith_picks', gone: MINE, notInFile: COPIED },
   {
     table: 'live_tables',
     gone: 'owner_id = ?1',
     as: 'tablesYouRun',
     read: `select id, campaign_id as "campaignId", name, gm_name as "gmName",
-      created_at as "createdAt", kith_campaign_id as "kithCampaignId"
+      created_at as "createdAt"
       from live_tables where owner_id = ?1 order by id`
   }
 ]
