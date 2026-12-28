@@ -105,6 +105,8 @@ function start(): void {
   if (started || typeof window === 'undefined') return
   started = true
   askUntilAnswered()
+  // Drawn ahead of a click (the speculation rules, Base.astro): who was signed in then may not be now.
+  document.addEventListener('prerenderingchange', () => void refreshSession(), { once: true })
   window.addEventListener('online', () => askUntilAnswered())
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') askUntilAnswered()

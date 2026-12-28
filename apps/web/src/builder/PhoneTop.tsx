@@ -4,6 +4,7 @@
  */
 import { makeRoom } from 'kithtown/ui/stuck'
 import { type MouseEvent, type ReactNode, useEffect, useRef } from 'react'
+import { viewDrawn } from '../lib/router'
 
 /** Where the halves stack. Paper is as narrow, and has both. */
 export const PHONE = 'screen and (max-width: 60rem)'
@@ -47,7 +48,8 @@ export function PhoneTop({
   const toStart = (e: MouseEvent) => {
     // To a new tab or window: this page stays where it is.
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-    requestAnimationFrame(() => {
+    requestAnimationFrame(async () => {
+      await viewDrawn()
       const start = (who.current?.getBoundingClientRect().bottom ?? 0) + window.scrollY
       if (window.scrollY > start) window.scrollTo({ top: start, behavior: 'instant' })
     })
