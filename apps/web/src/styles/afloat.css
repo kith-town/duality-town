@@ -52,6 +52,10 @@
     0 4px 14px rgb(0 0 0 / 0.28);
   color: var(--plum);
 }
+/* The open tray lies over the header too, whose own menus are closed by then. */
+:root:has(.dice) .site-header {
+  z-index: 20;
+}
 /* While the dice tray is open its own Roll is the one to press. */
 :root:has(.dice) .fabs {
   display: none;

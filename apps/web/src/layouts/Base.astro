@@ -3,14 +3,16 @@ import headingFont from '@fontsource/league-spartan/files/league-spartan-latin-8
 import bodyFont from '@fontsource/montserrat/files/montserrat-latin-400-normal.woff2?url'
 import boldFont from '@fontsource/montserrat/files/montserrat-latin-600-normal.woff2?url'
 import 'kithtown/ui/page.css'
+import 'kithtown/ui/page-change.css'
 import '../styles/global.css'
 import '../styles/halves.css'
 import RollsBy from '@randsum/ui/astro/rolls-by'
 import { EDITION } from 'daggerheart-reference'
 import { longDay } from 'kithtown'
-import { componentEmbedScript } from 'kithtown/astro/head-tags'
+import { componentEmbedScript, speculationRulesScript } from 'kithtown/astro/head-tags'
 import Footer from 'kithtown/ui/astro/footer'
 import InstallPrompt from 'kithtown/ui/astro/install-prompt'
+import { ARRIVAL_SCRIPT, PAGE_CHANGE_STYLE } from 'kithtown/ui/page-change'
 import { firstLoadHeadScript } from 'kithtown/worker/errors/browser'
 import Mark from '../components/Mark.astro'
 import Pwa from '../components/Pwa.astro'
@@ -83,6 +85,21 @@ if (!app && !Astro.slots.has('side')) {
 /* What goes with it (slot `more`) ends the dark half; in a narrow window it comes after the light one.
    So it is drawn in both places, and halves.css shows one. */
 const more = Astro.slots.has('more')
+/* First thing in every page. Come to from another page of the site, that page also stays up until
+   an app has drawn (`pageDrawn`, lib/router.ts). One script, as the build allows only so many. */
+const headScript = [
+  firstLoadHeadScript(),
+  firstPaint,
+  // That page stays up until this one's foot is here. Only then: a first visit draws as it arrives.
+  `if(document.referrer.startsWith(location.origin+"/")){const e=document.createElement("link");e.rel="expect";e.href="#page-end";e.setAttribute("blocking","render");document.head.append(e)}`,
+  `if(/^\\/(build|campaigns)\\//.test(location.pathname)){${ARRIVAL_SCRIPT}}`
+].join(';\n')
+/* A link reached for is drawn before the click. The Builder, Campaigns and Account sign in and read
+   as they open, so those are only fetched. */
+const speculation = speculationRulesScript({
+  exclude: ['/api/*', '/auth/*', '/join/*', '/embed/*'],
+  prefetchOnly: ['/build/*', '/campaigns/*', '/account/*']
+})
 /* The footer's dates: the SRD file the data comes from, and this build, so a
    reader can see the site is kept up. */
 const srdDate = longDay(EDITION.date)
@@ -94,11 +111,15 @@ const builtOn = new Date().toISOString().slice(0, 10)
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
+    {/* The browser's bar is the header band: the dark band when the page is dark (firstPaint.js). */}
+    <meta name="theme-color" content="#2e2147" />
     <!-- Before the first paint, so a dark page never flashes light (components/Theme.astro).
          The device's setting, unless the reader picked Light or Dark in the header. -->
     {/* First in the same script (the policy names each by its hash): a reload if one of the
          page's own files fails, as one can while a deploy is still arriving. */}
-    <script is:inline set:html={`${firstLoadHeadScript()};\n${firstPaint}`}></script>
+    <script is:inline set:html={headScript}></script>
+    <style is:inline set:html={PAGE_CHANGE_STYLE}></style>
+    <Fragment set:html={speculation} />
     <title>{tabTitle}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
@@ -129,7 +150,7 @@ const builtOn = new Date().toISOString().slice(0, 10)
         fills the screen with the footer at its foot, in the flow. Its layout is
         kithtown/ui/page.css, so it needs no script. */}
     <st-page native>
-      <header class:list={['site-header', { returns: sections[0]?.here }]}>
+      <header class:list={['site-header', { returns: sections[0]?.here }]} data-st-bar>
         <div class="inner">
           <a class="lockup" href="/">
             <Mark size={30} />
@@ -202,7 +223,7 @@ const builtOn = new Date().toISOString().slice(0, 10)
         <RollsBy slot="stamps" />
       </Footer>
       {/* The whole page is here: until then the footer is not shown (the styles below). */}
-      <template data-page-end></template>
+      <template id="page-end" data-page-end></template>
     </st-page>
     <script>
       import { SIGN_IN_AWAY, SIGN_IN_FAILED } from '../lib/auth/paths'
@@ -260,7 +281,7 @@ const builtOn = new Date().toISOString().slice(0, 10)
     position: absolute;
     top: 0.5rem;
     left: 0.5rem;
-    z-index: 10;
+    z-index: 41; /* over the header */
     padding: 0.5rem 0.9rem;
     border-radius: 6px;
     background: var(--gold);
@@ -276,6 +297,9 @@ const builtOn = new Date().toISOString().slice(0, 10)
   }
 
   .site-header {
+    /* Its menu and search open over all the page has (`data-st-bar`, kithtown/ui/page-change.css). */
+    position: relative;
+    z-index: 40;
     background: var(--chrome);
     border-bottom: 3px solid var(--gold);
   }

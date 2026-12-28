@@ -355,13 +355,6 @@ kbd {
   html {
     scroll-behavior: smooth;
   }
-  /* A page change is a quick cross-fade where the browser can do one. */
-  @view-transition {
-    navigation: auto;
-  }
-  ::view-transition-group(root) {
-    animation-duration: 140ms;
-  }
 }
 
 /* ---- Buttons ---- */

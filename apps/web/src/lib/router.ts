@@ -11,7 +11,12 @@
  * pushes the address without a load. An old `#/…` address is rewritten once to its path.
  */
 
+import { changePage, pageDrawn } from 'kithtown/ui/page-change'
+
 export const NAVIGATE = 'dt:navigate'
+
+/** What a page wears until it is here (`Waiting`, builder/Halves.tsx, and the page's own ghosts). */
+export const PAGE_WAITS = 'main [data-waiting-page]'
 
 /** The app a path belongs to: its base, `/build/` or `/campaigns/`. */
 export function appBase(pathname: string): string | null {
@@ -52,15 +57,27 @@ export function legacyPath(base: string, hash: string): string | null {
   return rest ? `${base}${rest.replace(/\/+$/, '')}/` : base
 }
 
+/** Settled once the last {@link navigate} is drawn. */
+let drawing: Promise<void> = Promise.resolve()
+
+/** Once the view last gone to is on the page: what looks for a part of it waits for this. */
+export const viewDrawn = (): Promise<void> => drawing
+
 /**
  * Go to `path` in this app without loading a page. The scroll stays where it is, as it did with `#`
  * routes: each view that wants the top (the builder's steps) scrolls there itself.
  */
 export function navigate(path: string, replace = false): void {
   if (`${window.location.pathname}${window.location.search}` === path) return
+  const from = window.location.pathname
   if (replace) window.history.replaceState(null, '', path)
   else window.history.pushState(null, '', path)
-  window.dispatchEvent(new Event(NAVIGATE))
+  const draw = async () => {
+    window.dispatchEvent(new Event(NAVIGATE))
+  }
+  // The view left stays up until the next one is whole. A tab of the same view is just drawn, and
+  // so is an address put in another's place: there is nothing of that one to keep up.
+  drawing = replace || window.location.pathname === from ? draw() : changePage(draw, PAGE_WAITS)
 }
 
 let installed = false
@@ -69,6 +86,8 @@ let installed = false
 function install(base: string) {
   if (installed) return
   installed = true
+  // Come to from another page of the site: that page was held over this one's ghosts.
+  pageDrawn(PAGE_WAITS)
   const legacy = legacyPath(base, window.location.hash)
   if (legacy) window.history.replaceState(null, '', legacy)
   document.addEventListener('click', event => {

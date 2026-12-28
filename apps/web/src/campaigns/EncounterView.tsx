@@ -15,7 +15,7 @@ import { Part } from '../builder/Part'
 import { PHONE, PhoneTop } from '../builder/PhoneTop'
 import { useCharacters } from '../builder/store'
 import { Facets } from '../lib/Facets'
-import { navigate } from '../lib/router'
+import { navigate, viewDrawn } from '../lib/router'
 import { offerUndo, putBack } from '../lib/undo'
 import { useMedia } from '../lib/useMedia'
 import { AdversaryList, findOf } from './AdversaryList'
@@ -134,12 +134,14 @@ export default function EncounterView({
     if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return
     ev.preventDefault()
     if (tab !== 'fight') navigate(href.encounter(c.id, e.id, 'fight'))
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        const block = document.getElementById(blockOf(slug))
-        block?.scrollIntoView({ block: 'start' })
-        focusWords(block?.querySelector('h3'))
-      })
+    void viewDrawn().then(() =>
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          const block = document.getElementById(blockOf(slug))
+          block?.scrollIntoView({ block: 'start' })
+          focusWords(block?.querySelector('h3'))
+        })
+      )
     )
   }
   const fight = <InThisFight c={c} e={e} set={set} toBlock={toBlock} />

@@ -9,6 +9,7 @@ try {
       : 'light'
   document.documentElement.dataset.theme = theme
   document.querySelector('meta[name="color-scheme"]').content = theme
+  if (theme === 'dark') document.querySelector('meta[name="theme-color"]').content = '#150d22'
   // The room the header holds for the account, once signed in (components/SignIn.astro).
   const account = Number(localStorage.getItem('duality.accountWidth'))
   if (account > 0) document.documentElement.style.setProperty('--account-width', `${account}px`)
