@@ -27,7 +27,8 @@ export function stopByBot(
 ): Pick<BotStore, 'stopTables' | 'pressStop' | 'liftStop'> {
   const theirs = (accountId: string): Promise<Row[]> =>
     sql.all<Row>(
-      `select t.id, t.name, t.owner_id, t.campaign_id, t.kith_campaign_id from live_tables t
+      `select t.id, t.name, t.owner_id, t.campaign_id, k.kith_campaign_id
+       from live_tables t left join kith_campaigns k on k.id = t.id
        where ${notAway('t')} and (t.owner_id = ? or exists (
          select 1 from table_seats s where s.table_id = t.id and s.account_id = ?))
        order by t.name, t.id`,

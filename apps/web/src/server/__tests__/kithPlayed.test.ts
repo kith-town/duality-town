@@ -1,8 +1,8 @@
 import { expect, it } from 'bun:test'
-import { characters } from '../kithPlayed'
 import { TableLogic } from '../table/room'
 import type { TableRoomStub } from '../tables'
 import { roomSql, testSql } from './db'
+import { kithCalls } from './kithed'
 
 /** Who plays whom, as Kith.town reads it each time it shows a campaign's characters. */
 
@@ -25,9 +25,10 @@ function world() {
       central
     )
   run(
-    `insert into live_tables (id, owner_id, campaign_id, invite, name, gm_name, created_at, kith_campaign_id)
-     values ('t1', 'gm', 'camp1', 'i', 'T', 'Ash', 0, 'c1')`
+    `insert into live_tables (id, owner_id, campaign_id, invite, name, gm_name, created_at)
+     values ('t1', 'gm', 'camp1', 'i', 'T', 'Ash', 0)`
   )
+  run("insert into kith_campaigns (id, kith_campaign_id) values ('t1', 'c1')")
   for (const [at, who] of ['rae', 'kit', 'nob'].entries())
     run("insert into table_seats (table_id, account_id, joined_at) values ('t1', ?, ?)", who, at)
   const save = (who: string, id: string, body: object, deleted: number | null = null) =>
@@ -51,7 +52,11 @@ function world() {
       assign: async (who: string, character: unknown) => room.assign(who, character),
       played: async (who: string[]) => (state.open ? who.map(a => room.playedBy(a)) : null)
     }) as unknown as TableRoomStub
-  const ask = async (input: unknown = ASKED) => (await characters(sql, rooms, input)).characters
+  const ask = async (input: unknown = ASKED) => {
+    const answer = await kithCalls(sql, rooms).characters(input as never)
+    if (!('characters' in answer)) throw new Error('refused')
+    return answer.characters
+  }
   return { run, save, room, ask, state }
 }
 

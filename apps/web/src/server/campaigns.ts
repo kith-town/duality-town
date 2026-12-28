@@ -13,8 +13,8 @@
 import type { KithBinding } from 'kithtown/client'
 import type { Identity } from './auth/index'
 import type { Sql } from './db'
-import { type KithDeps, linkNamed, NAMING_MS } from './kithLink'
 import { handleStart, mayKeepNew } from './kithStart'
+import { type KithDeps, linkNamed, NAMING_MS } from './kithTables'
 import { MAX_CAMPAIGNS } from './newTable'
 import { handleSaved } from './savedItems'
 import { closeCampaignTable } from './tableClose'
@@ -72,8 +72,9 @@ export function handleCampaigns(
 
 const tableOf = (sql: Sql, owner: string, campaignId: string) =>
   sql.first<{ id: string; name: string; linked: string | null }>(
-    `select id, name, kith_campaign_id as linked from live_tables
-     where owner_id = ? and campaign_id = ?`,
+    `select t.id, t.name, k.kith_campaign_id as linked
+     from live_tables t left join kith_campaigns k on k.id = t.id
+     where t.owner_id = ? and t.campaign_id = ?`,
     owner,
     campaignId
   )

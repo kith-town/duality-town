@@ -186,7 +186,8 @@ export async function handleStop(
 /** The live tables here linked to a Kith.town campaign, but for those whose campaign was deleted. */
 const linkedTables = (sql: Sql, kithCampaignId: string): Promise<{ id: string }[]> =>
   sql.all<{ id: string }>(
-    `select t.id from live_tables t where t.kith_campaign_id = ? and not exists (
+    `select t.id from live_tables t join kith_campaigns k on k.id = t.id
+     where k.kith_campaign_id = ? and not exists (
        select 1 from campaigns c where c.account_id = t.owner_id and c.id = t.campaign_id
          and c.deleted_at is not null)`,
     kithCampaignId

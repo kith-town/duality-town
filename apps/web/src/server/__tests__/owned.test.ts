@@ -10,7 +10,8 @@ it('every table that holds an account’s rows is on the list that exports and d
   const held = sqlite
     .query<{ name: string }, []>(
       `select distinct m.name from sqlite_master m, pragma_table_info(m.name) c
-       where m.type = 'table' and c.name in ('account_id', 'owner_id', 'table_id')`
+       where m.type = 'table' and (c.name in ('account_id', 'owner_id', 'table_id')
+         or m.name in ('kith_campaigns', 'kith_players_off'))`
     )
     .all()
     .map(row => row.name)

@@ -39,15 +39,15 @@ function world() {
     ['tableother', 'k2']
   ] as const) {
     run(
-      `insert into live_tables (id, owner_id, campaign_id, invite, name, gm_name, created_at, kith_campaign_id)
-       values (?, ?, ?, ?, ?, 'Morgan', 0, ?)`,
+      `insert into live_tables (id, owner_id, campaign_id, invite, name, gm_name, created_at)
+       values (?, ?, ?, ?, ?, 'Morgan', 0)`,
       id,
       GM.accountId,
       `camp-${id}`,
       `${INVITE}-${id}`,
-      id,
-      kith
+      id
     )
+    run('insert into kith_campaigns (id, kith_campaign_id) values (?, ?)', id, kith)
     run(
       'insert into table_seats (table_id, account_id, joined_at) values (?, ?, 0)',
       id,
