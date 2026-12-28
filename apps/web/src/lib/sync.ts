@@ -23,6 +23,7 @@ import { createDeletes } from './deletes'
 import { merge3 } from './merge3'
 import { mergeLists, type Synced, same } from './mergeLists'
 import { SAVED_ON } from './savedOn'
+import type { AccountSyncOptions } from './syncOptions'
 import type { SyncStatus } from './syncStatus'
 
 const SEND_AFTER_MS = 800
@@ -41,39 +42,6 @@ export type LocalChange<T> =
   /** `hold`: the account is told at `letGo`, and until then it can be taken back (`takeBack`). */
   | { kind: 'delete'; id: string; hold?: boolean }
 
-export type AccountSyncOptions<T extends Synced, Name extends string> = {
-  /** The account's list, with its trailing slash; an item is at `<api><id>/`. */
-  api: string
-  /** The list's name in the account's answer. */
-  listName: Name
-  /**
-   * The localStorage key for ids deleted on this device that the account has not
-   * been told about yet. Never rename one: players' unsent deletes live under it.
-   */
-  deletedKey: string
-  /** The localStorage key for whose copy this is, and what of it the account has (`Holding`). */
-  holdingKey: string
-  /** Two edits of one item, both from `base`, as one; `later` wins what both changed. */
-  mergeItem?: (base: T, later: T, earlier: T) => T
-  /** What the player calls one, for the sign-out warning. */
-  nameOf: (item: T) => string
-  /** Work still being prepared on this page; signing out waits for it before it sends. */
-  settle?: () => Promise<unknown>
-  /** Work on an item kept outside its record that the account does not have. */
-  unsavedBeside?: (item: T) => boolean
-  /** Removes what is kept beside an item's record (artwork, rolls). */
-  forget?: (id: string) => void
-  /** The store's list as it is now. */
-  all: () => T[]
-  /** An item as the account sent it, with the fields an older save lacks filled in. */
-  upgrade: (item: T) => T
-  /** Writes a settled list to the store, without it coming back as a local change. */
-  replace: (list: T[]) => void
-  onLocalChange: (listener: (change: LocalChange<T>) => void) => () => void
-  /** Runs once a pull has settled and its sends have arrived. */
-  afterPull?: () => Promise<void>
-}
-
 export type AccountSync = {
   /** Hears each change of status. The first call starts the sync. */
   subscribe: (listener: () => void) => () => void
@@ -89,6 +57,8 @@ export type AccountSync = {
   /** Before a deleted item is put back: whether the account, which never takes a deleted id again, was not told. */
   takeBack: (id: string) => boolean
   letGo: (id: string) => void
+  /** The account has given an item away: this device's copy goes too, with nothing to tell the account. */
+  gaveAway: (id: string) => void
   /** This list, for sign-out: what the account lacks, sending it, removing it all. */
   kept: KeptHere
   /** Drops a copy another account left here, now that this one is signed in. */
@@ -579,6 +549,15 @@ export function createAccountSync<T extends Synced, Name extends string>({
     // A sign-in that ended leaves the account's copy here, and its deletes are sent at the next one.
     goesFromAccount: id => status !== 'local' || Boolean(holding()?.at[id]),
     letGo: deletes.letGo,
+    gaveAway: id => {
+      clearTimeout(waiting.get(id))
+      waiting.delete(id)
+      // A list still on its way may name it.
+      deletedMeanwhile.add(id)
+      replace(all().filter(item => item.id !== id))
+      forget?.(id)
+      refresh()
+    },
     takeBack: id => {
       if (!deletes.takeBack(id)) return false
       deletedMeanwhile.delete(id)
