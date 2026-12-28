@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'bun:test'
 import type { CampaignCopy } from 'kithtown/client'
-import { checkKithCopies } from 'kithtown/kith/worker'
-import { comeIn, heldCopy, settle, takeCopy, unlink } from '../kithCopy'
-import { keptTables, link } from '../kithLink'
-import { CHANNEL, GM, KIT, person, RAE, who, world } from './kithed'
+import { type KithDeps, kithOf } from '../kithTables'
+import { CHANNEL, GM, KIT, kithCalls, person, RAE, who, world } from './kithed'
 
-/** This site's copy of a campaign Kith.town keeps (`src/server/kithCopy.ts`). */
+/** This site's copy of a campaign Kith.town keeps (`src/server/kithTables.ts`). */
 
 const rae = person(RAE.discordId)
 const kit = person(KIT.discordId)
@@ -39,8 +37,8 @@ describe('a copy from Kith.town', () => {
     const { sql, rooms, send, here, kith, copy } = await linked()
     const newer = await send({ name: 'Iron Coast', players: [rae] })
     const now = await here()
-    expect(await takeCopy(sql, rooms, { ...copy, name: 'Old' })).toEqual(newer)
-    expect(await takeCopy(sql, rooms, kith.state.copy)).toEqual(newer)
+    expect(await kithCalls(sql, rooms).campaign({ ...copy, name: 'Old' })).toEqual(newer)
+    expect(await kithCalls(sql, rooms).campaign(kith.state.copy as CampaignCopy)).toEqual(newer)
     expect(await here()).toEqual(now)
   })
 
@@ -48,12 +46,14 @@ describe('a copy from Kith.town', () => {
     const { sql, rooms, at, send, here, kith, id } = await linked()
     at.rooms = false
     await expect(send({ name: 'Iron Coast', players: [rae] })).rejects.toThrow('room down')
-    const cut = await heldCopy(sql, id)
+    const cut = await kithOf({ sql, rooms, kith: undefined }).held(id)
     expect(cut?.settled).toBeLessThan(cut?.number ?? 0)
     at.rooms = true
-    expect(await takeCopy(sql, rooms, kith.state.copy)).toEqual({ number: 2 })
+    expect(await kithCalls(sql, rooms).campaign(kith.state.copy as CampaignCopy)).toEqual({
+      number: 2
+    })
     expect(await here()).toMatchObject({ room: { name: 'Iron Coast', seats: [RAE.accountId] } })
-    expect((await settle(sql, rooms, id))?.changed).toEqual([])
+    expect(await kithOf({ sql, rooms, kith: kith.binding }).check()).toBe(0)
   })
 
   it('gives one seat to somebody with two accounts here', async () => {
@@ -82,7 +82,7 @@ describe('a copy from Kith.town', () => {
     expect(await list(LEE)).toMatchObject([{ role: 'player', name: 'Marlowe' }])
     expect((await here())?.seats).toEqual([LEE.accountId])
     expect((await list())[0]).not.toHaveProperty('waiting')
-    await comeIn(sql, rooms, LEE)
+    await kithOf({ sql: sql, rooms: rooms, kith: undefined }).comeIn(LEE.accountId)
     expect((await here())?.seats).toEqual([LEE.accountId])
   })
 
@@ -100,17 +100,19 @@ describe('a copy from Kith.town', () => {
   it('says a campaign is gone when there is none here, and waits for one being made', async () => {
     const { sql, rooms, copy, campaigns } = await linked()
     const other = { ...copy, siteCampaignId: 'camp2', campaignId: 'c2' }
-    expect(await takeCopy(sql, rooms, other)).toEqual({ gone: true })
+    expect(await kithCalls(sql, rooms).campaign(other)).toEqual({ gone: true })
     await sql.run(
-      `insert into kith_picks (account_id, kith_campaign_id, campaign_id, name, picked_at)
+      `insert into kith_starts (account_id, kith_campaign_id, site_campaign_id, name, picked_at)
        values (?, 'c2', 'camp2', 'Two', ?)`,
       GM.accountId,
       Date.now()
     )
-    await expect(takeCopy(sql, rooms, other)).rejects.toThrow('send it again')
+    await expect(kithCalls(sql, rooms).campaign(other)).rejects.toThrow('send it again')
     expect((await campaigns(GM, 'DELETE', 'camp1/')).status).toBe(204)
-    expect(await takeCopy(sql, rooms, { ...copy, number: 9 })).toEqual({ gone: true })
-    await expect(takeCopy(sql, rooms, { ...copy, name: 4 })).rejects.toThrow('not a copy')
+    expect(await kithCalls(sql, rooms).campaign({ ...copy, number: 9 })).toEqual({ gone: true })
+    await expect(kithCalls(sql, rooms).campaign({ ...copy, name: 4 } as never)).rejects.toThrow(
+      'not a copy'
+    )
   })
 
   it('ends this site’s own invite with the Kith.town one it changes', async () => {
@@ -144,13 +146,13 @@ describe('a copy from Kith.town', () => {
 
   it('is not taken once Kith.town has let the campaign go, however late it comes', async () => {
     const { sql, rooms, copy, id } = await linked()
-    await unlink(sql, rooms, id)
-    expect(await takeCopy(sql, rooms, { ...copy, number: 9 })).toEqual({ gone: true })
-    expect(await sql.all('select 1 from kith_copies')).toEqual([])
+    await kithOf({ sql, rooms, kith: undefined }).letGo(id)
+    expect(await kithCalls(sql, rooms).campaign({ ...copy, number: 9 })).toEqual({ gone: true })
+    expect(await sql.all('select 1 from kith_campaigns where link is not null')).toEqual([])
     // Linked again by Kith.town, it is.
     const ask = { kithCampaignId: 'c1', siteCampaignId: 'camp1', name: 'M', gm: copy.gm }
-    await link(sql, rooms, ask)
-    expect(await takeCopy(sql, rooms, { ...copy, number: 10 })).toEqual({ number: 10 })
+    await kithCalls(sql, rooms).link(ask)
+    expect(await kithCalls(sql, rooms).campaign({ ...copy, number: 10 })).toEqual({ number: 10 })
   })
 
   it('hides the campaign while it is hidden there', async () => {
@@ -217,7 +219,8 @@ describe('Kith.town asking to link', () => {
     await w.save('Marlowe')
     const { invite } = await w.open()
     await w.tables(RAE, 'POST', 'join/', { invite })
-    expect(await link(w.sql, w.rooms, { ...ask, siteCampaignId: 'camp1' })).toEqual({
+    expect(await kithCalls(w.sql, w.rooms).link({ ...ask, siteCampaignId: 'camp1' })).toEqual({
+      ok: true,
       siteCampaignId: 'camp1',
       name: 'Marlowe',
       url: 'https://duality.town/campaigns/g/camp1/',
@@ -225,15 +228,17 @@ describe('Kith.town asking to link', () => {
       players: [{ person: RAE.discordId, name: 'rae' }]
     })
     // Named or not, it is the same one from then on.
-    expect(await link(w.sql, w.rooms, ask)).toMatchObject({ siteCampaignId: 'camp1' })
+    expect(await kithCalls(w.sql, w.rooms).link(ask)).toMatchObject({ siteCampaignId: 'camp1' })
   })
 
   it('makes one for a campaign that is new here', async () => {
     const { sql, rooms, here } = world()
-    const made = await link(sql, rooms, ask)
+    const made = await kithCalls(sql, rooms).link(ask)
     expect(made).toMatchObject({ name: 'Dusk', takes: 12, players: [] })
     expect(await here()).toMatchObject({ gm: GM.accountId, name: 'Dusk', saved: 'Dusk' })
-    await expect(link(sql, rooms, { ...ask, name: '' })).rejects.toThrow()
+    await expect(kithCalls(sql, rooms).link({ ...ask, name: '' })).resolves.toMatchObject({
+      ok: false
+    })
   })
 })
 
@@ -241,29 +246,29 @@ describe('the nightly check', () => {
   it('finds nothing when all is as Kith.town has it, or it is away', async () => {
     const { sql, rooms, kith, send } = await linked()
     await send({ name: 'Iron Coast', players: [rae] })
-    const deps = { sql, rooms, kith: kith.binding }
-    expect(await checkKithCopies(deps.kith, keptTables(deps))).toBe(0)
+    const deps: KithDeps = { sql, rooms, kith: kith.binding }
+    expect(await kithOf(deps).check()).toBe(0)
     kith.state.up = false
-    expect(await checkKithCopies(deps.kith, keptTables(deps))).toBe(0)
+    expect(await kithOf(deps).check()).toBe(0)
   })
 
   it('puts right what differs, and counts it', async () => {
     const { sql, rooms, kith, send, here, copy } = await linked()
     await send({ name: 'Iron Coast', players: [rae] })
-    const deps = { sql, rooms, kith: kith.binding }
+    const deps: KithDeps = { sql, rooms, kith: kith.binding }
     await sql.run('delete from table_seats')
-    expect(await checkKithCopies(deps.kith, keptTables(deps))).toBe(1)
+    expect(await kithOf(deps).check()).toBe(1)
     expect((await here())?.seats).toEqual([RAE.accountId])
     // One that never got here.
     kith.state.copy = { ...copy, number: 8, name: 'Dusk' }
-    expect(await checkKithCopies(deps.kith, keptTables(deps))).toBe(1)
+    expect(await kithOf(deps).check()).toBe(1)
     expect((await here())?.name).toBe('Dusk')
     // Linked no more, it is this site's own.
     kith.state.copy = null
-    expect(await checkKithCopies(deps.kith, keptTables(deps))).toBe(1)
-    expect(await sql.first('select kith_campaign_id as on_kith from live_tables')).toEqual({
+    expect(await kithOf(deps).check()).toBe(1)
+    expect(await sql.first('select kith_campaign_id as on_kith from kith_campaigns')).toEqual({
       on_kith: null
     })
-    expect(await checkKithCopies(deps.kith, keptTables(deps))).toBe(0)
+    expect(await kithOf(deps).check()).toBe(0)
   })
 })

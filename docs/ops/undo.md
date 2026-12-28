@@ -86,8 +86,8 @@ After a rewind that stays, do these at once:
 - **Players who left a campaign since, or whom its GM removed, are back in it**, and the page hangs
   for one whose seat its room no longer has. For each table in the export's `live_tables`, list the
   `table_seats` rows here that the export lacks, and delete those of players who did leave or were
-  removed (`seat_removals` in the export names those; ask the GM about the rest). Not when lost
-  seats are what the rewind was for. Put back the export's `seat_removals` rows the database lacks.
+  removed (`kith_players_off` in the export names those, by table and by Kith.town's name for them; ask the GM about the rest). Not when lost
+  seats are what the rewind was for. Put back the export's `kith_players_off` rows the database lacks.
 
 Then:
 

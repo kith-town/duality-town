@@ -1,17 +1,16 @@
 /** Closing a live table: its seats, its room and what this site keeps of it. */
 
 import type { Identity } from './auth/index'
-import type { Sql } from './db'
-import { askKith, DELETE, notChanged } from './kithChange'
-import type { KithDeps } from './kithLink'
-import type { TableRooms } from './tables'
+import { DELETE, notChanged } from './kithChange'
+import { type KithDeps, kithOf } from './kithTables'
 
-export async function closeTable(sql: Sql, rooms: TableRooms, id: string): Promise<void> {
+/** `viewer`: its GM, as Kith.town names them. */
+export async function closeTable(deps: KithDeps, id: string, viewer: string): Promise<void> {
+  const { sql, rooms } = deps
   await sql.run('delete from table_seats where table_id = ?', id)
-  await sql.run('delete from seat_removals where table_id = ?', id)
-  await sql.run('delete from kith_copies where table_id = ?', id)
-  // Its row goes last: a room that did not close is found again by the next try.
+  // Its rows go last: a room that did not close is found again by the next try, as it was on Kith.town.
   await rooms(id).close()
+  await kithOf(deps).forget(id, viewer)
   await sql.run('delete from live_tables where id = ?', id)
 }
 
@@ -30,8 +29,8 @@ export async function closeCampaignTable(
     campaignId
   )
   if (row === null) return null
-  const asked = await askKith(deps, me, row.id, DELETE)
+  const asked = await kithOf(deps).change(row.id, { viewer: me.discordId }, DELETE)
   if (typeof asked !== 'string') return notChanged(asked)
-  await closeTable(deps.sql, deps.rooms, row.id)
+  await closeTable(deps, row.id, me.discordId)
   return null
 }

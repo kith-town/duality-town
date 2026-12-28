@@ -6,8 +6,8 @@ import type { TableLogic } from './room'
 
 export type Person = { accountId: string; name: string }
 
-/** The campaign as the newest copy has it here (`../kithCopy.ts`): the room is told it whole. */
-export type Kept = { number: number; name: string; gm: Person; players: Person[] }
+/** The campaign as the newest copy has it here (`../kithTables.ts`): the room is told it whole. */
+export type Kept = { number: number; name: string; gm: Person; players: readonly Person[] }
 
 /** What a table room offers the Worker over RPC (`./durable.ts`). */
 export type TableRoomApi = {

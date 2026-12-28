@@ -3,11 +3,11 @@ import { type FakeKith, fakeKith } from 'kithtown/client/testing'
 import type { Campaign } from '../../campaigns/campaign'
 import type { Identity } from '../auth/index'
 import { CAMPAIGNS_PATH, handleCampaigns } from '../campaigns'
-import { linkUp } from '../kithLink'
-import { adopt } from '../kithSite'
 import { type KithStart, START_REFUSALS } from '../kithStart'
+import { kithOf } from '../kithTables'
 import { handleTables, TABLES_PATH, type TableRoomStub } from '../tables'
 import { testSql } from './db'
+import { kithCalls, person } from './kithed'
 
 /** Nobody starts a campaign here without Kith.town (`src/server/kithStart.ts`). */
 
@@ -40,6 +40,9 @@ beforeEach(() => {
 })
 
 type Kith = FakeKith['binding']
+/** Kith asking to link a campaign here, as Rae's. */
+const adopt = (input: { siteCampaignId: string; kithCampaignId: string }) =>
+  kithCalls(sql, rooms).link({ ...input, name: 'The Salt Road', gm: person(GM_DISCORD) })
 const rooms = () => new Proxy({}, { get: () => async () => undefined }) as unknown as TableRoomStub
 const request = (method: string, path: string, body?: unknown) =>
   new Request(`${ORIGIN}${path}`, {
@@ -169,30 +172,28 @@ describe('starting a campaign', () => {
     expect(kith.state.asked.at(-1)?.body).toMatchObject({ siteCampaignId: id, campaignId: 'salt' })
     // Picked again as its answer got lost, it is the same one, and it is offered no more.
     kith.state.free = false
-    await sql.run('delete from live_tables')
     expect((await madeBy(await start('salt'))).id).toBe(id)
     expect(await sql.all('select name from live_tables')).toEqual([{ name: 'The Salt Road' }])
     expect(await ask()).toMatchObject({ tables: [] })
-    const input = { names: [GM_DISCORD], campaignId: id, kithCampaignId: 'salt' }
-    expect(await adopt(sql, input)).toMatchObject({ campaignId: id })
+    const input = { siteCampaignId: id, kithCampaignId: 'salt' }
+    expect(await adopt(input)).toMatchObject({ siteCampaignId: id })
   })
 
   it('gets a new one there when its pick can’t be linked any more', async () => {
     await link()
     const { id } = await madeBy(await start('salt', { binding: picksAnswer(503, 0) }))
     // As if no ask after the campaign was made had been answered, and the pick ended since.
-    await sql.run('delete from kith_copies')
-    await sql.run('update live_tables set kith_campaign_id = null, kith_asked_id = null')
+    await sql.run('delete from kith_campaigns')
     kith.state.copy = null
     const [table] = await sql.all<{ id: string }>('select id from live_tables')
     const before = kith.state.asked.length
     const ended = picksAnswer(409, 1)
-    await linkUp({ sql, rooms, kith: ended }, table?.id ?? '', { retry: 0 })
+    await kithOf({ sql, rooms, kith: ended }).link(table?.id ?? '', { retry: 0 })
     expect(kith.state.asked.slice(before)).toMatchObject([
       { body: { siteCampaignId: id, name: 'The Salt Road' } }
     ])
     expect(kith.state.asked.at(-1)?.body).not.toHaveProperty('campaignId')
-    expect(await sql.all('select * from kith_picks')).toEqual([])
+    expect(await sql.all('select * from kith_starts')).toEqual([])
   })
 
   it('makes nothing on one that isn’t theirs, or that Kith.town won’t take after all', async () => {
@@ -202,7 +203,7 @@ describe('starting a campaign', () => {
     await link()
     expect(await refusal(await start('salt', { binding: picksAnswer(409, 9) }))).toEqual(notFree)
     expect(await campaigns()).toEqual([])
-    expect(await sql.all('select * from kith_picks')).toEqual([])
+    expect(await sql.all('select * from kith_starts')).toEqual([])
   })
 
   it('makes nothing when Kith.town stumbles twice, and can be tried again', async () => {
@@ -210,13 +211,15 @@ describe('starting a campaign', () => {
     const stumble = await start('salt', { binding: picksAnswer(503, 2) })
     expect(await refusal(stumble)).toEqual([503, START_REFUSALS.unsure])
     expect(await campaigns()).toEqual([])
-    const kept = await sql.first<{ campaign_id: string }>('select campaign_id from kith_picks')
+    const kept = await sql.first<{ campaign_id: string }>(
+      'select site_campaign_id as campaign_id from kith_starts'
+    )
     const campaignId = kept?.campaign_id ?? ''
     // Noted all the same, so Kith offers it no more, and may come for it at once.
     kith.state.free = false
     expect(await ask()).toMatchObject({ tables: [{ campaignId: 'salt' }] })
-    const input = { names: [GM_DISCORD], campaignId, kithCampaignId: 'salt' }
-    await expect(adopt(sql, input)).rejects.toThrow('ask again')
+    const input = { siteCampaignId: campaignId, kithCampaignId: 'salt' }
+    await expect(adopt(input)).rejects.toThrow('link_failed')
     const taken: Kith = {
       fetch: async sent =>
         sent.method === 'POST' ? Response.json({ campaignId: 'salt' }) : kith.binding.fetch(sent)

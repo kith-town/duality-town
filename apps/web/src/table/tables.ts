@@ -1,7 +1,7 @@
 /**
  * The live tables this account runs or sits at (`/api/tables/`,
  * `src/server/tables.ts`), as one store for the campaign screens, and the
- * calls that open, join, leave and close them.
+ * calls that open, join, leave, hand over and close them.
  */
 
 import { useSyncExternalStore } from 'react'
@@ -201,6 +201,16 @@ export async function renameTable(id: string, name: string): Promise<string> {
   ).json()) as TableInfo
   upsert(t)
   return t.name
+}
+
+/** The GM hands the campaign to the player `accountId`, and plays in it from then on. */
+export async function handOverTable(id: string, accountId: string): Promise<void> {
+  const t = (await (
+    await call(`${id}/gm/`, { method: 'PUT', body: JSON.stringify({ accountId }) })
+  ).json()) as TableInfo
+  // Its socket was the GM's.
+  dropTable(id)
+  upsert(t)
 }
 
 /** The GM closes the table, or a player leaves it. */

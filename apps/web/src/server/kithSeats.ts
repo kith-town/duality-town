@@ -3,10 +3,6 @@
 import type { Sql } from './db'
 import type { TableRooms } from './tables'
 
-/** Account `a` as Kith names them, in SQL: their Discord id, or without one their Kith account. */
-export const PERSON = `coalesce(a.discord_id, case when a.central_id like 'kith:%'
-  then 'account:' || substr(a.central_id, 6) end)`
-
 type Seat = { tableId: string; accountId: string }
 
 /** Whoever has a seat here is in the table's room; whether they have one. */
@@ -27,21 +23,9 @@ async function seatInRoom(
 }
 
 /** Take somebody whose seat is gone out of the table's room, unless they took it again meanwhile. */
-export async function leaveRoom(sql: Sql, rooms: TableRooms, seat: Seat): Promise<void> {
+async function leaveRoom(sql: Sql, rooms: TableRooms, seat: Seat): Promise<void> {
   await rooms(seat.tableId).unseat(seat.accountId)
   await seatInRoom(sql, rooms, seat)
-}
-
-/** Note that somebody came off the table here alone, first, so nothing of Kith's seats them again. */
-export async function noteOff(sql: Sql, { tableId, accountId }: Seat, now: number): Promise<void> {
-  await sql.run(
-    `insert into seat_removals (table_id, account_id, removed_at)
-     select ?, account_id, ? from accounts where account_id = ?
-     on conflict (table_id, account_id) do update set removed_at = excluded.removed_at`,
-    tableId,
-    now,
-    accountId
-  )
 }
 
 /** Take a player's seat away here: never one taken since `now`, following the invite again. */

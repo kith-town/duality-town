@@ -45,7 +45,8 @@ export function botStore(
 
   /** SQL: no table of this GM's campaign is hidden with its Kith.town campaign (`./kithAway.ts`). */
   const shows = (gm: string, campaign: string) =>
-    `not exists (select 1 from live_tables t join kith_away h on h.kith_campaign_id = t.kith_campaign_id
+    `not exists (select 1 from live_tables t join kith_campaigns k on k.id = t.id
+       join kith_away h on h.kith_campaign_id = k.kith_campaign_id
        where t.owner_id = ${gm} and t.campaign_id = ${campaign})`
 
   const live = async (table: 'characters' | 'campaigns', accountId: string) =>

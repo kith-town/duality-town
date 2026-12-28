@@ -1,7 +1,7 @@
 /**
  * The character a player plays at a table, as Kith.town shows it
  * (docs/adr/006-kith-managed-tables.md): its name, and its sheet's address
- * unless they made it private. Kith.town asks (`./kithPlayed.ts`).
+ * unless they made it private. Kith.town asks (`./kithTables.ts`).
  */
 
 import { SITE_ORIGIN } from '../lib/site'

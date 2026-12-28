@@ -2,13 +2,12 @@
  * A live table run on Kith (docs/adr/006-kith-managed-tables.md): the Kith
  * campaign it is linked to, read through Kith's gateway (`KITH`, a service
  * binding) as whoever is looking, and a seated player's answer to its next
- * session. Who runs it and sits there comes with the copy instead (`./kithCopy.ts`).
+ * session. Who runs it and sits there comes with the copy instead (`./kithTables.ts`).
  * Unbound or unreachable, Kith shows nothing and the table plays on. When its GM opens it,
- * the Discord channel its copy names is bound to it again (`./kithChannel.ts`): of two
- * campaigns that share one, the last opened has it.
+ * the Discord channel its copy names is bound to it, unless another campaign has it:
+ * the first of two to have one keeps it.
  *
  *   - `GET /api/tables/<id>/kith/` → `{ table }`: the Kith table, or null.
- *     With `?again`, a page already open reads it again: a channel another campaign has stays there.
  *   - `GET /api/tables/<id>/kith/safety/` → `{ safety }`: the lines and veils and codes of
  *     conduct Kith.town keeps for it, or null while it isn't there. `POST` with a
  *     `SafetyChange` (a line or veil added or taken off, a suggestion) makes it first.
@@ -21,6 +20,7 @@
 
 import type { KithBinding, ManagedTable, ManagedTableMissing } from 'kithtown/client'
 import type { CampaignCardWaiting } from 'kithtown/kith/ui/campaign-card'
+import type { KithCampaigns } from 'kithtown/kith/worker'
 import {
   answerKithSession,
   answerKithWiki,
@@ -33,9 +33,6 @@ import {
   siteGateway
 } from 'kithtown/kith/worker'
 import { type Identity, json } from './auth/index'
-import type { Sql } from './db'
-import { bindKithChannel } from './kithChannel'
-import { heldCopy } from './kithCopy'
 import { readObject } from './readObject'
 
 /** What answering refuses with. */
@@ -59,8 +56,8 @@ export type KithRow = {
   owner_id: string
   campaign_id: string
   kith_campaign_id: string | null
-  /** The Kith table Kith made when this site asked (`./kithLink.ts`); '' for a table never to ask. */
-  kith_asked_id?: string | null
+  /** Kith.town let it go, so it is not asked for from here again. */
+  let_alone?: number | null
 }
 
 /** A kit refusal as this site answers it: its own words, the kit's status. */
@@ -92,7 +89,7 @@ function answer(row: KithRow, got: ManagedTable | ManagedTableMissing) {
       ? got === 'away'
         ? 'away'
         : 'unseated'
-      : row.kith_asked_id === ''
+      : row.let_alone
         ? undefined
         : 'setup'
   return { table: null, ...(why && { why }) }
@@ -104,7 +101,7 @@ function answer(row: KithRow, got: ManagedTable | ManagedTableMissing) {
  */
 export async function handleKith(
   request: Request,
-  sql: Sql,
+  campaigns: KithCampaigns,
   me: Identity,
   row: KithRow,
   sub: string | undefined,
@@ -116,13 +113,9 @@ export async function handleKith(
 
   if (sub === undefined && method === 'GET') {
     const got = await read(row, me, kith)
-    // The campaign opened last has a channel two share, so a page left open takes none back.
-    const again = new URL(request.url).searchParams.has('again')
-    const held = rights.isGm ? await heldCopy(sql, row.id) : null
-    if (held)
-      await bindKithChannel(sql, row, held.copy.channel, { again, number: held.number }).catch(
-        error => console.warn('[kith] a channel was not bound', row.id, error)
-      )
+    const held = rights.isGm ? await campaigns.held(row.id) : null
+    // Another campaign may have let go of the channel since.
+    if (held) await campaigns.channel(row.id, held.copy.channel)
     return json(answer(row, got))
   }
 

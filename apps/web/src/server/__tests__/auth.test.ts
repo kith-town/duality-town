@@ -301,9 +301,9 @@ describe('exporting an account', () => {
       "insert into saved_versions (account_id, kind, item_id, body, updated_at, kept_at) values (?, 'campaign', 'c1', '{}', 4, 15)",
       id
     )
-    run('insert into kith_linked (account_id, linked_at) values (?, 16)', id)
+    run('insert into kith_members (account_id, linked_at) values (?, 16)', id)
     run(
-      "insert into kith_picks (account_id, kith_campaign_id, campaign_id, name, picked_at) values (?, 'k2', 'c2', 'Salt', 17)",
+      "insert into kith_starts (account_id, kith_campaign_id, site_campaign_id, name, picked_at) values (?, 'k2', 'c2', 'Salt', 17)",
       id
     )
     const res = await answer(get(AUTH_PATHS.exportAccount, session), d)
@@ -325,13 +325,13 @@ describe('exporting an account', () => {
           campaignId: 'c1',
           name: 'Night',
           gmName: 'Rae',
-          createdAt: 8,
-          kithCampaignId: null
+          createdAt: 8
         }
       ],
       seats: [{ tableId: 't1', joinedAt: 9 }],
       discordChannels: [{ channelId: '111', guildId: '222', campaignId: 'c1', boundAt: 10 }],
       discordChannelsLetGo: [{ channelId: '333', campaignId: 'c1' }],
+      kithCampaigns: [],
       kithLinkedAt: 16,
       kithPicks: [{ campaignId: 'c2', kithCampaignId: 'k2', name: 'Salt', pickedAt: 17 }],
       overwrittenVersions: [
