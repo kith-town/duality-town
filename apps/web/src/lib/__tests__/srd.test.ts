@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { COLLECTIONS, type CollectionName } from 'daggerheart-reference'
 import { collectionFile } from 'daggerheart-reference/api'
-import { all, canonicalOf, EDITION_SEGMENTS, LATEST, ref } from '../srd'
+import { all, canonicalOf, EDITION_SEGMENTS, LATEST, LATEST_ALIASES, ref } from '../srd'
 
 describe('reference pages follow the API', () => {
   test('pages read the API collection files', () => {
@@ -22,5 +22,9 @@ describe('reference pages follow the API', () => {
     expect(canonicalOf('/rules/death/')).toBe('/rules/death/')
     expect(canonicalOf('/build/')).toBeUndefined()
     expect(canonicalOf('/')).toBeUndefined()
+  })
+
+  test('the sitemap leaves out the latest edition’s addresses', () => {
+    expect(LATEST_ALIASES).toBe('/2.0/*')
   })
 })

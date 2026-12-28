@@ -14,13 +14,11 @@ import { VERSION } from 'daggerheart-reference/api'
 import { GAME } from 'daggerheart-reference/game'
 import { datasetPath } from 'kithtown/api'
 import kithtown from 'kithtown/astro'
+import { LATEST_ALIASES } from './src/lib/srd'
 import { llms } from './src/llms'
 import { previews } from './src/og/previews'
 import { renderPreview } from './src/og/render'
 import { devAppPages } from './src/server/devAppPages'
-
-/** The latest edition's numbered addresses (`/2.0/classes/bard/`) alias the short ones; only those go in the sitemap. */
-const ALIASES = [`/${VERSION}/*`]
 
 /** A staging build's own address and the Kith.town it talks to (tools/workers-builds.ts). */
 const { PUBLIC_SITE_ORIGIN, KITH_ORIGIN } = process.env
@@ -56,7 +54,7 @@ export default defineConfig({
       previews: { list: previews, render: renderPreview },
       // Aliases name another page as theirs, and the account pages say noindex.
       sitemap: {
-        exclude: [...ALIASES, '/embed/*', '/account', '/sign-in', '/sign-up', '/reset-password']
+        exclude: [LATEST_ALIASES, '/embed/*', '/account', '/sign-in', '/sign-up', '/reset-password']
       },
       // The Kith Framework's baseline response headers, in front of public/_headers.
       headers: true,
