@@ -390,10 +390,13 @@ describe('handing a campaign to another GM', () => {
     const w = await linked()
     const alone = { ...w, kith: undefined }
     await kithOf(alone).letGo(w.id)
-    const down: typeof w.rooms = id => ({
-      ...w.rooms(id),
-      keep: async () => Promise.reject(new Error('room down'))
-    })
+    const down: typeof w.rooms = id =>
+      new Proxy(w.rooms(id), {
+        get: (room, is) =>
+          is === 'keep'
+            ? () => Promise.reject(new Error('room down'))
+            : room[is as keyof typeof room]
+      })
     const who = { accountId: GM.accountId, viewer: GM.discordId }
     await expect(
       kithOf({ ...alone, rooms: down }).handOver(w.id, who, RAE.accountId)
