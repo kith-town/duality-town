@@ -16,7 +16,7 @@
       "react-dom": "19.2.8",
       "zod": "4.6.6",
       "kithtown": "8.2.0",
-      "wrangler": "4.176.0"
+      "wrangler": "4.176.1"
     }
   },
   "devDependencies": {
