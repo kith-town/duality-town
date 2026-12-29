@@ -16,7 +16,7 @@
       "react-dom": "19.2.8",
       "zod": "4.6.6",
       "kithtown": "8.2.0",
-      "wrangler": "4.176.0"
+      "wrangler": "4.176.2"
     }
   },
   "devDependencies": {
@@ -28,7 +28,7 @@
     "@types/react-dom": "19.2.4",
     "axe-core": "4.13.0",
     "bun-types": "1.5.0",
-    "cf": "1.2.0",
+    "cf": "1.3.0",
     "jrvs-works-ci": "github:alxjrvs/ci#v1",
     "lefthook": "2.3.3",
     "kithtown": "catalog:",
