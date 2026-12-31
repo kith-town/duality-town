@@ -193,6 +193,33 @@ describe('posting moments', () => {
     ])
   })
 
+  it('says whose a post is in a channel two campaigns share', async () => {
+    const sql = bound()
+    bind(sql, '111', 1)
+    sql.sqlite.exec(`
+      update live_tables set name = 'Marlowe';
+      insert into discord_channels (channel_id, account_id, campaign_id, created_at)
+        values ('111', 'gm', 'second', 0);`)
+    const sent: { game?: string }[] = []
+    const bot: RelayBinding = {
+      fetch: async (_, init) => {
+        sent.push(JSON.parse(String(init?.body)))
+        return Response.json({ ok: true, messageId: 'm1' })
+      }
+    }
+    const roll = { who: 'M', label: 'A', result: '9', detail: '', tone: 'hope', fear: 0 } as const
+    const post = async () => {
+      sent.length = 0
+      await postRoll(sql, bot, 't1', roll)
+      await postMoments(sql, bot, 't1', ['A session started'])
+      return sent.map(({ game }) => game)
+    }
+    expect(await post()).toEqual(['Marlowe', 'Marlowe'])
+    sql.sqlite.exec(`insert into campaigns (account_id, id, body, updated_at, deleted_at)
+      values ('gm', 'second', '', 1, 1)`)
+    expect(await post(), 'the other one deleted').toEqual([undefined, undefined])
+  })
+
   it('on staging every new table counts as bound (staging.sql), each to an id of its own', async () => {
     const sql = testSql()
     const staging = readFileSync(join(import.meta.dir, '../../../staging.sql'), 'utf8')

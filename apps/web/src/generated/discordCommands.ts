@@ -135,6 +135,10 @@ export const DISCORD_COMMANDS: readonly DiscordCommand[] = [
       {
         name: 'reaction',
         required: false
+      },
+      {
+        name: 'campaign',
+        required: false
       }
     ],
     needsAccount: true
@@ -165,6 +169,10 @@ export const DISCORD_COMMANDS: readonly DiscordCommand[] = [
       },
       {
         name: 'trait',
+        required: false
+      },
+      {
+        name: 'campaign',
         required: false
       }
     ],
@@ -227,6 +235,10 @@ export const DISCORD_COMMANDS: readonly DiscordCommand[] = [
       {
         name: 'character',
         required: false
+      },
+      {
+        name: 'campaign',
+        required: false
       }
     ],
     needsAccount: true
@@ -245,7 +257,12 @@ export const DISCORD_COMMANDS: readonly DiscordCommand[] = [
   {
     name: 'unbind',
     description: 'Stop this channel feeding a campaign',
-    options: [],
+    options: [
+      {
+        name: 'campaign',
+        required: false
+      }
+    ],
     needsAccount: true
   },
   {

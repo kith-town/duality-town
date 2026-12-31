@@ -36,16 +36,16 @@ export function stopByBot(
       accountId
     )
 
-  /** The campaign the first bound one of these channels plays, whoever is in it. */
+  /** The campaigns the first bound one of these channels plays, whoever is in them. */
   const boundTo = async (channelIds: string[]) => {
     for (const channelId of channelIds) {
-      const bound = await sql.first<Pick<Row, 'owner_id' | 'campaign_id'>>(
+      const bound = await sql.all<Pick<Row, 'owner_id' | 'campaign_id'>>(
         `select account_id as owner_id, campaign_id from discord_channels where channel_id = ?`,
         channelId
       )
-      if (bound) return bound
+      if (bound.length > 0) return bound
     }
-    return null
+    return []
   }
 
   const reach = (all: TableRooms, id: string): StopReach => ({
@@ -91,14 +91,16 @@ export function stopByBot(
         return only ? press(who, only, by) : { no: 'not-yours' }
       }
       const bound = await boundTo(channelIds)
-      const here =
-        bound &&
-        mine.find(row => row.owner_id === bound.owner_id && row.campaign_id === bound.campaign_id)
-      if (here) return press(who, here, by)
+      const here = mine.filter(row =>
+        bound.some(b => row.owner_id === b.owner_id && row.campaign_id === b.campaign_id)
+      )
+      const [one, more] = here
+      if (more) return { pick: here.map(shown) }
+      if (one) return press(who, one, by)
       const [first, second] = mine
       if (!first) return { no: 'none' }
       // In another campaign's channel, theirs is never paused unasked.
-      if (second || bound) return { pick: mine.map(shown) }
+      if (second || bound.length > 0) return { pick: mine.map(shown) }
       return press(who, first, by)
     },
 

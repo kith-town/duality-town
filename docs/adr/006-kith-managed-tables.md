@@ -59,7 +59,7 @@ its own seats.
   and that they are at the table (`/api/tables/<id>/kith/wiki/`). "Add to wiki" on one of the
   GM's NPCs begins a hidden page from it; the NPC itself stays this site's.
 - **The channel.** The Discord channel a copy names is bound to the campaign for Kith.town's news
-  (`discord_channels.kith_table`), and a channel two campaigns name stays with the first. The channel its GM
+  (`discord_channels.kith_table`), beside any other campaign that has it (Jrvs, Dec 31). The channel its GM
   picks here for dice rolls is this site's own (Jrvs, Dec 24), and no copy sets or clears it.
 - **The character.** A seated player's character at a linked table goes on their own seat on
   the Kith roster: its name, and its sheet's address (`/build/c/<id>/`) unless they made the sheet

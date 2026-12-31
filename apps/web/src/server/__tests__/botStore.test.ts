@@ -124,7 +124,7 @@ describe('the bot’s store (BotGateway)', () => {
     const letGo = () => db.sqlite.query('select * from channels_let_go').all()
     const b = { channelId: 'ch', guildId: 'gu', accountId: 'acc', campaignId: 'g1' }
     await store.bind(b)
-    await store.unbind('ch')
+    await store.unbind(b)
     expect(letGo()).toEqual([{ account_id: 'acc', campaign_id: 'g1', channel_id: 'ch' }])
     await store.bind({ ...b, campaignId: 'g2' })
     expect(letGo()).toHaveLength(1)
@@ -132,19 +132,48 @@ describe('the bot’s store (BotGateway)', () => {
     expect(letGo()).toEqual([])
   })
 
-  test('binds, rebinds and unbinds a channel', async () => {
-    const { store } = seeded()
-    expect(await store.binding('ch')).toBeNull()
+  test('binds campaigns beside one another, and lets go of one alone', async () => {
+    const { db, store } = seeded()
+    const at = async () => (await store.bindings('ch', 'acc')).map(b => b.campaignId)
+    expect(await at()).toEqual([])
     const b = { channelId: 'ch', guildId: 'gu', accountId: 'acc', campaignId: 'g1' }
+    db.sqlite.run('insert into campaigns values (?, ?, ?, ?, ?)', ['acc', 'g2', '{}', 3, null])
     expect(await store.bind(b)).toBe(true)
     expect(await store.bind({ ...b, campaignId: 'g2' })).toBe(true)
-    expect(await store.binding('ch')).toEqual({
-      channelId: 'ch',
-      accountId: 'acc',
-      campaignId: 'g2'
-    })
-    await store.unbind('ch')
-    expect(await store.binding('ch')).toBeNull()
+    // Again changes nothing.
+    expect(await store.bind(b)).toBe(true)
+    expect(await at()).toEqual(['g1', 'g2'])
+    // One deleted isn't asked about beside another, only told of alone.
+    db.sqlite.run("update campaigns set deleted_at = 9 where id = 'g2'")
+    expect(await at()).toEqual(['g1'])
+    await store.unbind(b)
+    expect(await at()).toEqual(['g2'])
+  })
+
+  test('a shared channel says which campaigns are somebody’s, and whom they play in each', async () => {
+    const { db } = seeded()
+    db.sqlite.exec(`
+      insert into accounts (account_id, discord_id, created_at, updated_at) values ('gm', '2', 0, 0);
+      insert into live_tables (id, owner_id, campaign_id, invite, name, created_at)
+        values ('t1', 'gm', 'one', 'a', 'Ashes', 0), ('t2', 'gm', 'two', 'b', 'Brine', 0),
+          ('t3', 'gm', 'three', 'c', 'Cinder', 0);
+      insert into table_seats (table_id, account_id, joined_at) values ('t1', 'acc', 0), ('t2', 'acc', 0);
+      insert into discord_channels (channel_id, account_id, campaign_id, created_at)
+        values ('ch', 'gm', 'one', 0), ('ch', 'gm', 'two', 0), ('ch', 'gm', 'three', 0);`)
+    const rooms = ((id: string) => ({
+      ensure: async () => undefined,
+      played: async () => {
+        // A room too slow for Discord's three seconds counts as one that can't say.
+        if (id === 't2') return new Promise(() => {})
+        return [{ id: 'old' }]
+      }
+    })) as unknown as TableRooms
+    const found = await botStore(db, rooms).bindings('ch', 'acc')
+    expect(found.map(b => [b.name, b.theirs, b.character])).toEqual([
+      ['Ashes', true, 'old'],
+      ['Brine', true, null],
+      ['Cinder', false, null]
+    ])
   })
 
   test('a note from the bot waits in the feedback desk', async () => {

@@ -226,6 +226,25 @@ describe('the X-Card from Discord', () => {
     })
   })
 
+  it('asks which in a channel two of their campaigns share', async () => {
+    const { fromBot, t, bind, another, seen, sql } = await world()
+    bind()
+    another(RAE, 'Other')
+    another(LEE, 'Lee’s')
+    sql.sqlite.exec(`insert into discord_channels (channel_id, account_id, campaign_id, created_at)
+      values ('77', '${RAE.accountId}', 'other', 0), ('77', '${LEE.accountId}', 'other', 0)`)
+    const here = { table: null, channelIds: ['77'], within: 1000 }
+    expect(await fromBot().pressStop(RAE, here)).toEqual({
+      pick: [
+        { id: t.id, name: 'Marlowe' },
+        { id: 'table-Other', name: 'Other' }
+      ]
+    })
+    expect(seen(GM)).toBeNull()
+    // In one of them alone, that one.
+    expect(await fromBot().pressStop(KIT, here)).toMatchObject({ up: { id: t.id } })
+  })
+
   it('asks where two campaigns have the name typed', async () => {
     const { fromBot, another, seen } = await world()
     another(RAE, 'Marlowe')
