@@ -15,19 +15,22 @@ import { accountById, accountIdOfAttached, type HandOffConfig } from 'kithtown/w
 import { type D1Like, d1Sql } from 'kithtown/worker/d1'
 import { reportError } from 'kithtown/worker/errors'
 import { HAND_OFF } from './auth'
+import type { Played } from './kithCharacter'
 import { stopByBot } from './stopByBot'
-import type { TableRooms } from './tables'
+import { type TableRooms, wake } from './tables'
 
 type Row = { id: string; body: string; updated_at: number }
 const saved = (r: Row): Saved => ({ id: r.id, body: r.body, updatedAt: r.updated_at })
 
 /** How long Kith.town has to say whose a Discord is: Discord waits three seconds for the whole reply. */
 const ASK_MS = 1500
+/** How long a campaign's room has to say whom somebody plays, within the same three seconds. */
+const ROOM_MS = 700
 
-function inTime<T>(asked: Promise<T>): Promise<T> {
+function inTime<T>(asked: Promise<T>, whose = 'Kith.town', ms = ASK_MS): Promise<T> {
   let timer: ReturnType<typeof setTimeout>
   const late = new Promise<never>((_, refuse) => {
-    timer = setTimeout(() => refuse(new Error('Kith.town did not answer in time')), ASK_MS)
+    timer = setTimeout(() => refuse(new Error(`${whose} did not answer in time`)), ms)
   })
   return Promise.race([asked, late]).finally(() => clearTimeout(timer))
 }
@@ -87,6 +90,20 @@ export function botStore(
     if (table) await rooms(table.id).addFear(change)
   }
 
+  /** The character somebody plays at a table, by its id; null with none, or where its room can't say. */
+  const playedAt = async (tableId: string, accountId: string): Promise<string | null> => {
+    if (!rooms) return null
+    const asking = async () => {
+      await wake(sql, tableId, rooms)
+      const played = (await rooms(tableId).played([accountId])) as (Played | null)[] | null
+      return played?.[0]?.id ?? null
+    }
+    return inTime(asking(), 'a table’s room', ROOM_MS).catch(error => {
+      reportError('bot: asking a table who plays whom failed', error)
+      return null
+    })
+  }
+
   return {
     async account(discordId): Promise<Account | null> {
       const row = await sql.first<{ account_id: string; name: string | null }>(
@@ -127,27 +144,53 @@ export function botStore(
       )
       return true
     },
-    async binding(channelId): Promise<Binding | null> {
-      // A database without the table yet reads as unbound.
-      try {
-        const row = await sql.first<{ account_id: string; campaign_id: string }>(
-          `select account_id, campaign_id from discord_channels d
-           where channel_id = ? and ${shows('d.account_id', 'd.campaign_id')}`,
-          channelId
-        )
-        return row ? { channelId, accountId: row.account_id, campaignId: row.campaign_id } : null
-      } catch {
-        return null
-      }
+    async bindings(channelId, accountId): Promise<Binding[]> {
+      const rows = await sql.all<{
+        account_id: string
+        campaign_id: string
+        table_id: string | null
+        name: string | null
+        gone: number
+        seated: number
+      }>(
+        `select d.account_id, d.campaign_id, t.id as table_id,
+           coalesce(nullif(trim(t.name), ''),
+             iif(json_valid(c.body), json_extract(c.body, '$.name'), null)) as name,
+           c.deleted_at is not null as gone,
+           exists (select 1 from table_seats s where s.table_id = t.id and s.account_id = ?) as seated
+         from discord_channels d
+           left join live_tables t on t.owner_id = d.account_id and t.campaign_id = d.campaign_id
+           left join campaigns c on c.account_id = d.account_id and c.id = d.campaign_id
+         where d.channel_id = ? and ${shows('d.account_id', 'd.campaign_id')}
+         order by gone, name, d.campaign_id`,
+        accountId,
+        channelId
+      )
+      // One deleted is told of only where the channel has nothing else.
+      const there = rows.some(row => !row.gone) ? rows.filter(row => !row.gone) : rows
+      const mine = there.filter(row => row.seated || row.account_id === accountId)
+      return Promise.all(
+        there.map(async row => ({
+          channelId,
+          accountId: row.account_id,
+          campaignId: row.campaign_id,
+          name: row.name?.trim() || 'Untitled campaign',
+          theirs: mine.includes(row),
+          // Asked of its room only where it has to tell two of theirs apart.
+          character:
+            mine.length > 1 && row.seated && row.table_id !== null
+              ? await playedAt(row.table_id, accountId)
+              : null
+        }))
+      )
     },
     async bind(b) {
       try {
         await sql.run(
           `insert into discord_channels (channel_id, guild_id, account_id, campaign_id, created_at)
            values (?, ?, ?, ?, ?)
-           on conflict (channel_id) do update set guild_id = excluded.guild_id,
-             account_id = excluded.account_id, campaign_id = excluded.campaign_id,
-             created_at = excluded.created_at, kith_table = null`,
+           on conflict (channel_id, account_id, campaign_id) do update set
+             guild_id = excluded.guild_id, created_at = excluded.created_at, kith_table = null`,
           b.channelId,
           b.guildId,
           b.accountId,
@@ -165,14 +208,22 @@ export function botStore(
         return false
       }
     },
-    async unbind(channelId) {
-      // Kept first: Kith.town may still name it for this campaign (`bindKithChannel`).
+    async unbind({ channelId, accountId, campaignId }) {
+      // Kept first: Kith.town may still name it for this campaign.
       await sql.run(
         `insert or ignore into channels_let_go (account_id, campaign_id, channel_id)
-         select account_id, campaign_id, channel_id from discord_channels where channel_id = ?`,
-        channelId
+         select account_id, campaign_id, channel_id from discord_channels
+         where channel_id = ? and account_id = ? and campaign_id = ?`,
+        channelId,
+        accountId,
+        campaignId
       )
-      await sql.run('delete from discord_channels where channel_id = ?', channelId)
+      await sql.run(
+        'delete from discord_channels where channel_id = ? and account_id = ? and campaign_id = ?',
+        channelId,
+        accountId,
+        campaignId
+      )
     },
     ...stopByBot(sql, rooms, kith, bot, waitUntil),
     feedback: (note: BotFeedback) =>

@@ -20,6 +20,7 @@ import type {
   Binding,
   BotFeedback,
   BotStore,
+  Bound,
   Save,
   Saved,
   StopAnswer,
@@ -128,14 +129,14 @@ export class BotGateway extends WorkerEntrypoint<Env, { caller?: string }> imple
   saveCampaign(save: Save): Promise<boolean> {
     return this.#store().saveCampaign(save)
   }
-  binding(channelId: string): Promise<Binding | null> {
-    return this.#store().binding(channelId)
+  bindings(channelId: string, accountId: string): Promise<Binding[]> {
+    return this.#store().bindings(channelId, accountId)
   }
-  bind(binding: Binding & { guildId: string }): Promise<boolean> {
+  bind(binding: Bound & { guildId: string }): Promise<boolean> {
     return this.#store().bind(binding)
   }
-  unbind(channelId: string): Promise<void> {
-    return this.#store().unbind(channelId)
+  unbind(bound: Bound): Promise<void> {
+    return this.#store().unbind(bound)
   }
   stopTables(accountId: string): Promise<StopTable[]> {
     return this.#store().stopTables(accountId)

@@ -331,7 +331,7 @@ describe('a channel bound to a campaign', () => {
 
   test('a site that can’t say what the channel plays reads as unbound, after the sheet is marked', async () => {
     const s = seeded()
-    s.sql.binding = async () => {
+    s.sql.bindings = async () => {
       throw new Error('site unreachable')
     }
     const text = textOf(await handle(inChannel('rest', [opt('kind', 'short')]), s.ctx))
@@ -358,5 +358,81 @@ describe('a channel bound to a campaign', () => {
       const text = textOf(await handle(inChannel('trait', [opt('trait', 'agility')]), s.ctx))
       expect(text.includes('the campaign couldn’t be reached')).toBe(text.includes('with Fear'))
     }
+  })
+})
+
+describe('a channel two campaigns share', () => {
+  const shared = async () => {
+    const s = seeded()
+    s.sql.sqlite.run("insert into campaigns values ('acc', 'g2', ?, 1, null)", [
+      JSON.stringify({ id: 'g2', name: 'Brine', fear: 0 })
+    ])
+    for (const id of ['g1', 'g2'])
+      await handle(inChannel('bind', [opt('campaign', id)], MANAGE), s.ctx)
+    return s
+  }
+  const rest = (...more: ReturnType<typeof opt>[]) =>
+    inChannel('rest', [opt('kind', 'short'), ...more])
+
+  test('asks which before anything is marked, and takes the one named', async () => {
+    const s = await shared()
+    const asked = textOf(await handle(rest(), s.ctx))
+    expect(asked).toContain('This channel plays Brine and Sablewood')
+    expect((await s.sheet()).updatedAt).toBe(1)
+    for (const sub of ['trait', 'attack']) {
+      const rolled = await handle(
+        inChannel(sub, [sub === 'trait' ? opt('trait', 'agility') : opt('weapon', 'primary')]),
+        s.ctx
+      )
+      expect(textOf(rolled)).toContain('Which campaign?')
+    }
+    expect((await s.sheet()).updatedAt).toBe(1)
+    expect(textOf(await handle(rest(opt('campaign', 'nowhere')), s.ctx))).toContain(
+      'No such campaign here'
+    )
+    expect(textOf(await handle(rest(opt('campaign', 'sablewood')), s.ctx))).toContain(
+      '**Sablewood** The GM gains'
+    )
+    expect(s.fear()).toBeGreaterThan(4)
+  })
+
+  test('a reaction roll gives no Fear, so it asks nothing', async () => {
+    const s = await shared()
+    const text = textOf(
+      await handle(inChannel('trait', [opt('trait', 'agility'), opt('reaction', true, 5)]), s.ctx)
+    )
+    expect(text).toContain('gives the GM no Fear')
+  })
+
+  test('takes the campaign the character plays in, or the only one the player is in', async () => {
+    const s = await shared()
+    const real = s.sql.bindings
+    s.sql.bindings = async (...asked) =>
+      (await real(...asked)).map(b => ({ ...b, character: b.campaignId === 'g2' ? 'c1' : 'c9' }))
+    expect(textOf(await handle(rest(), s.ctx))).toContain('**Brine** The GM gains')
+    s.sql.bindings = async (...asked) =>
+      (await real(...asked)).map(b => ({ ...b, theirs: b.campaignId === 'g1' }))
+    expect(textOf(await handle(rest(), s.ctx))).toContain('**Sablewood** The GM gains')
+    // In neither: the GM's Fear is theirs to mark.
+    s.sql.bindings = async (...asked) => (await real(...asked)).map(b => ({ ...b, theirs: false }))
+    expect(textOf(await handle(rest(), s.ctx))).toContain('The GM gains 1d4 Fear')
+    // Unless they say whose: a campaign with no live table knows none of its players.
+    expect(textOf(await handle(rest(opt('campaign', 'g2')), s.ctx))).toContain(
+      '**Brine** The GM gains'
+    )
+  })
+
+  test('lists the channel’s campaigns as they type, and unbinds one', async () => {
+    const s = await shared()
+    const typing = { name: 'campaign', type: 3, value: 'br', focused: true }
+    const listed = (await handle(inChannel('unbind', [typing], '0', 4), s.ctx)) as {
+      data: { choices: unknown[] }
+    }
+    expect(listed.data.choices).toEqual([{ name: 'Brine', value: 'g2' }])
+    expect(textOf(await handle(inChannel('unbind'), s.ctx))).toContain('Which campaign?')
+    expect(textOf(await handle(inChannel('unbind', [opt('campaign', 'g2')]), s.ctx))).toContain(
+      'Brine'
+    )
+    expect((await s.sql.bindings(CHANNEL, 'acc')).map(b => b.campaignId)).toEqual(['g1'])
   })
 })

@@ -19,7 +19,17 @@ export type Account = { accountId: string; name: string | null }
 export type Saved = { id: string; body: string; updatedAt: number }
 
 /** A channel bound to a campaign, so the table's rolls give its GM Fear. */
-export type Binding = { channelId: string; accountId: string; campaignId: string }
+export type Bound = { channelId: string; accountId: string; campaignId: string }
+
+/** The same, as somebody who asks in the channel finds it. */
+export type Binding = Bound & {
+  /** The campaign's name. */
+  name: string
+  /** Whether they run it or have a seat in it. */
+  theirs: boolean
+  /** The character they play in it, by its id: known only where the channel has more than one of theirs. */
+  character: string | null
+}
 
 /** A note from `/duality feedback`, for the site's feedback desk. */
 export type BotFeedback = { sender: string; kind: FeedbackKind; text: string }
@@ -68,16 +78,17 @@ export interface BotStore {
   campaign(accountId: string, id: string): Promise<Saved | null>
   saveCharacter(save: Save): Promise<boolean>
   saveCampaign(save: Save): Promise<boolean>
-  /** The campaign a channel is bound to, or null. */
-  binding(channelId: string): Promise<Binding | null>
-  /** Bind a channel (rebinding it if bound); false when binding isn't set up on the site. */
-  bind(binding: Binding & { guildId: string }): Promise<boolean>
-  unbind(channelId: string): Promise<void>
+  /** The campaigns a channel is bound to, as `accountId` finds them. */
+  bindings(channelId: string, accountId: string): Promise<Binding[]>
+  /** Bind a channel, beside any other campaign it has; false when binding isn't set up on the site. */
+  bind(bound: Bound & { guildId: string }): Promise<boolean>
+  /** Let one campaign's channel go. */
+  unbind(bound: Bound): Promise<void>
   /** The campaigns whose X-Card the account may press: those it runs or has a seat in. */
   stopTables(accountId: string): Promise<StopTable[]>
   /**
    * Press the X-Card of the campaign at `table`, or with none the one these
-   * channels (a thread's, then its channel's) are bound to, or their only one. The answer comes within `within` milliseconds
+   * channels (a thread's, then its channel's) are bound to, or their only one; `pick` where it could be two. The answer comes within `within` milliseconds
    * once the screens show it, with the alert still on its way if it must.
    */
   pressStop(

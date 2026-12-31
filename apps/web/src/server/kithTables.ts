@@ -240,15 +240,15 @@ export function tablesOnKith({ sql, rooms, kith }: KithDeps): CampaignSite {
     },
 
     channels: {
-      async holder(channelId) {
-        // A campaign that is deleted or hidden gives its channel up.
-        const row = await sql.first<{ id: string }>(
-          `select coalesce(t.id, 'other') as id from discord_channels d
-             left join live_tables t on t.owner_id = d.account_id and t.campaign_id = d.campaign_id
-           where d.channel_id = ? and not (${GIVES_UP})`,
+      async has(id, channelId) {
+        const row = await sql.first(
+          `select 1 as yes from discord_channels d
+             join live_tables t on t.owner_id = d.account_id and t.campaign_id = d.campaign_id
+           where t.id = ? and d.channel_id = ?`,
+          id,
           channelId
         )
-        return row?.id ?? null
+        return row !== null
       },
       async ofKith(id) {
         const row = await sql.first<{ id: string }>(
@@ -262,12 +262,7 @@ export function tablesOnKith({ sql, rooms, kith }: KithDeps): CampaignSite {
           `insert into discord_channels
              (channel_id, guild_id, account_id, campaign_id, created_at, kith_table)
            select ?1, ?2, t.owner_id, t.campaign_id, ?3, t.id from live_tables t where t.id = ?4
-           on conflict (channel_id) do update set guild_id = excluded.guild_id,
-             account_id = excluded.account_id, campaign_id = excluded.campaign_id,
-             created_at = excluded.created_at, kith_table = excluded.kith_table
-           where exists (select 1 from discord_channels d left join live_tables t
-             on t.owner_id = d.account_id and t.campaign_id = d.campaign_id
-             where d.channel_id = ?1 and (${GIVES_UP}))
+           on conflict do nothing
            returning channel_id`,
           channelId,
           guildId,
@@ -285,12 +280,6 @@ export function tablesOnKith({ sql, rooms, kith }: KithDeps): CampaignSite {
     }
   }
 }
-
-/** SQL: whoever has channel `d` (its table `t`, if it has one) is deleted, or hidden with Kith.town's. */
-const GIVES_UP = `exists (select 1 from campaigns c where c.account_id = d.account_id
-    and c.id = d.campaign_id and c.deleted_at is not null)
-  or (t.id is not null and exists (select 1 from kith_campaigns kc join kith_away ka
-    on ka.kith_campaign_id = kc.kith_campaign_id where kc.id = t.id))`
 
 /**
  * Table `id` is `to`'s to run, with all that is kept of its campaign under `from`

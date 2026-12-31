@@ -99,7 +99,8 @@ export const MAX_ROLLS = 30
 
 /** Where the site asks its Discord bot to post a roll (`discord-bot`'s relay), and what it sends. */
 export const POST_ROLL_PATH = '/relay/post-roll'
-export type PostRollRequest = { channelId: string; roll: RollSaid }
+/** `game`: the campaign's name, where its channel is another's too. */
+export type PostRollRequest = { channelId: string; roll: RollSaid; game?: string }
 
 /** What a player did with a suggestion, for the GM to read. */
 export type Answer = { id: string; to: string; at: number; applied: boolean }

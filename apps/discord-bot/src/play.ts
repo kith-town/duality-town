@@ -55,7 +55,7 @@ import {
 } from './components'
 import { accentOf, breakdown, consequence, type DualityResult, headline } from './duality'
 import { damageMarks, experienceOf, kindOf, lastMarks } from './sheetFacts'
-import { type Binding, type BotStore, noFear, type Saved } from './store'
+import { type Binding, type BotStore, type Bound, noFear, type Saved } from './store'
 
 /** A reply that changes nothing: a title and a line, shown only to whoever asked. */
 export type Refusal = { refused: string; why: string }
@@ -134,21 +134,63 @@ export const noCharacter = (pick: string | null) =>
 
 export type { Binding }
 
+/** Where a roll or a rest was asked for: its channel, and the campaign named, if any. */
+export type Where = { channelId: string | null; campaign: string | null }
+
 /**
- * The campaign a channel is bound to. A site that can't answer reads as unbound,
- * never an error: a roll asks this after it has marked the sheet, and an error
- * then would have the player roll, and mark it, twice.
+ * The campaigns a channel is bound to. A site that can't answer reads as unbound,
+ * never an error, so a roll never waits on it.
  */
-export async function bindingOf(
+export async function bindingsOf(
   store: BotStore,
-  channelId: string | null
-): Promise<Binding | null> {
-  if (!channelId) return null
+  channelId: string | null,
+  accountId: string
+): Promise<Binding[]> {
+  if (!channelId) return []
   try {
-    return await store.binding(channelId)
+    return await store.bindings(channelId, accountId)
   } catch {
-    return null
+    return []
   }
+}
+
+/** The one of these a player named, by its id or its name. */
+export const namedIn = (list: Binding[], named: string): Binding[] => {
+  const want = named.trim().toLowerCase()
+  const byId = list.filter(b => b.campaignId === named)
+  return byId.length ? byId : list.filter(b => b.name.trim().toLowerCase() === want)
+}
+
+/** Ask which of these campaigns it is for: nothing is rolled or changed yet. */
+export const whichCampaign = (list: Binding[]) =>
+  refuse(
+    'Which campaign?',
+    `This channel plays ${list.map(b => asWritten(b.name)).join(' and ')}. Add the \`campaign\` option.`
+  )
+
+/**
+ * The campaign a roll or a rest here is for: the channel's only one, or where campaigns share it the
+ * one the player is in, then the one this character plays in. Asked before anything is rolled, so
+ * whoever is told to say which has nothing marked twice.
+ */
+export async function campaignHere(
+  store: BotStore,
+  accountId: string,
+  characterId: string,
+  { channelId, campaign }: Where
+): Promise<Binding | Refusal | null> {
+  const all = await bindingsOf(store, channelId, accountId)
+  // Named, any will do: a campaign with no live table has no seats to tell its players by.
+  if (campaign !== null && all.length > 0) {
+    const named = namedIn(all, campaign)
+    const [one, another] = named
+    if (one && another) return whichCampaign(named)
+    return one ?? refuse('No such campaign here', 'Pick one from the list as you type.')
+  }
+  const theirs = all.length > 1 ? all.filter(b => b.theirs) : all
+  if (theirs.length < 2) return theirs[0] ?? null
+  const played = theirs.filter(b => b.character === characterId)
+  return played.length === 1 && played[0] ? played[0] : whichCampaign(theirs)
 }
 
 export const campaignName = (body: Record<string, unknown>) =>
@@ -157,7 +199,7 @@ export const campaignName = (body: Record<string, unknown>) =>
 export type FearGain = { campaign: string; gained: number; fear: number }
 
 /** Give the bound campaign's GM Fear, up to its 12. Null when the campaign is gone. */
-export async function gainFear(store: BotStore, b: Binding, n: number): Promise<FearGain | null> {
+export async function gainFear(store: BotStore, b: Bound, n: number): Promise<FearGain | null> {
   for (let attempt = 0; attempt < 2; attempt++) {
     const row: Saved | null = await store.campaign(b.accountId, b.campaignId)
     if (!row) return null
@@ -267,7 +309,7 @@ export async function sheetRoll(
   account: Account,
   pick: string | null,
   req: SheetRoll,
-  channelId: string | null,
+  where: Where,
   who: string | null
 ): Promise<Card | Refusal> {
   const loaded = await characterOf(store, account.accountId, pick)
@@ -286,6 +328,8 @@ export async function sheetRoll(
       'No Hope to spend',
       `An Experience costs a Hope, and ${asWritten(c.name)} has none.`
     )
+  const binding = req.reaction ? null : await campaignHere(store, account.accountId, c.id, where)
+  if (isRefusal(binding)) return binding
   const surge = req.reaction ? 0 : surgeOf(c, d)
   const extra = throwExtras(ask.damage && !req.reaction ? standingDice(c, d, 'attack') : [])
   const parts = [
@@ -337,8 +381,10 @@ export async function sheetRoll(
     rolled: [...own.rolled, ...more.rolled],
     total: own.total + more.total
   }
-  const binding = r.outcome === 'fear' && !req.reaction ? await bindingOf(store, channelId) : null
-  const campaign = binding ? await gainFear(store, binding, 1).then(fearLine, noFear) : null
+  const campaign =
+    binding && r.outcome === 'fear'
+      ? await gainFear(store, binding, 1).then(fearLine, noFear)
+      : null
 
   const sheet = saved.c.play
   const lines = [

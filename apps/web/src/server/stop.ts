@@ -32,7 +32,7 @@ import {
 import type { StopPressed } from '../table/protocol'
 import { type Identity, json, KITH_PEOPLE } from './auth/index'
 import type { Sql } from './db'
-import { newsChannels, postToFirst } from './table/moments'
+import { nameWhereShared, newsChannels, postToFirst } from './table/moments'
 import type { StopRaised, StopTurn } from './table/pause'
 import { type TableRoomStub, type TableRooms, wake } from './tables'
 
@@ -74,9 +74,10 @@ async function postByBot(
   tableId: string
 ): Promise<'sent' | 'unsure' | 'no'> {
   if (bot === undefined) return 'no'
-  const said = await postToFirst(await newsChannels(sql, tableId), channelId =>
-    relayClient(bot).stop({ channelId })
-  )
+  const said = await postToFirst(await newsChannels(sql, tableId), async channelId => {
+    const game = await nameWhereShared(sql, tableId, channelId)
+    return relayClient(bot).stop({ channelId, ...(game ? { game } : {}) })
+  })
   if (said === null) return 'no'
   const { channelId, answer } = said
   if (answer.ok) return 'sent'

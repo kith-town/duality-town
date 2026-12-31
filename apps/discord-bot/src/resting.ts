@@ -11,16 +11,18 @@ import {
 import type { Account } from './account'
 import { type Card, die, FOOTER } from './components'
 import {
-  bindingOf,
+  campaignHere,
   characterOf,
   fearLine,
   gainFear,
+  isRefusal,
   noCharacter,
   playCard,
   type Refusal,
   refuse,
   STALE,
-  savePlay
+  savePlay,
+  type Where
 } from './play'
 import { type BotStore, noFear } from './store'
 
@@ -47,7 +49,7 @@ export async function rest(
   pick: string | null,
   asked: Rest,
   moves: MoveId[],
-  channelId: string | null
+  where: Where
 ): Promise<Card | Refusal> {
   const loaded = await characterOf(store, account.accountId, pick)
   if (!loaded) return noCharacter(pick)
@@ -59,11 +61,12 @@ export async function rest(
     .map(move => ({ move }))
   if (choices.length < moves.length)
     return refuse('Not on a short rest', 'Work on a Project is a long-rest move.')
+  const binding = await campaignHere(store, account.accountId, c.id, where)
+  if (isRefusal(binding)) return binding
   const rolled = takeRest(c.play, restSheet(c, d, kind), kind, choices, () => roll('1d4').total)
   const saved = await savePlay(store, account.accountId, loaded, rolled.patch)
   if (!saved) return STALE
 
-  const binding = await bindingOf(store, channelId)
   let gm =
     kind === 'short'
       ? '-# The GM gains 1d4 Fear.'

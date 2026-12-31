@@ -9,7 +9,6 @@
  */
 
 import {
-  type APIApplicationCommandBasicOption,
   type APIApplicationCommandInteractionDataBasicOption,
   type APIApplicationCommandInteractionDataOption,
   type APIApplicationCommandOptionChoice,
@@ -32,7 +31,7 @@ import {
   meCard,
   noAccountCard
 } from './account'
-import { bind, placeOf, unbind } from './binding'
+import { bind, canManage, placeOf, unbind } from './binding'
 import { ACCENT, type Button, type Card, message, notice, signed } from './components'
 import { decode, encode } from './customId'
 import { type DiceResult, diceCard, rollDice } from './dice'
@@ -52,6 +51,18 @@ import {
 } from './feedback'
 import { lootCard, rollLoot } from './loot'
 import {
+  campaignOption,
+  characterOption,
+  difficultyOption,
+  experienceOption,
+  IN_CHANNEL,
+  MOVE_CHOICES,
+  privateOption,
+  TRAIT_CHOICES,
+  withOption
+} from './options'
+import {
+  bindingsOf,
   characterOf,
   isRefusal,
   mark,
@@ -93,64 +104,6 @@ const REACH = {
     InteractionContextType.PrivateChannel
   ]
 }
-
-/** The character a sheet command plays; without it, the one saved most recently. */
-const characterOption = {
-  type: S.String,
-  name: 'character',
-  description: 'Which of your characters (default: the one you saved last)',
-  autocomplete: true
-} as const
-
-const TRAIT_CHOICES = [
-  ...['agility', 'strength', 'finesse', 'instinct', 'presence', 'knowledge'].map(t => ({
-    name: t.charAt(0).toUpperCase() + t.slice(1),
-    value: t
-  })),
-  { name: 'Spellcast', value: 'spellcast' }
-]
-
-const withOption: APIApplicationCommandBasicOption = {
-  type: S.String,
-  name: 'with',
-  description: 'Advantage adds a d6, disadvantage subtracts one',
-  choices: [
-    { name: 'Advantage', value: 'advantage' },
-    { name: 'Disadvantage', value: 'disadvantage' }
-  ]
-}
-
-const difficultyOption = {
-  type: S.Integer,
-  name: 'difficulty',
-  description: 'Say whether it succeeds',
-  min_value: 1,
-  max_value: 40
-} as const
-
-const experienceOption = {
-  type: S.String,
-  name: 'experience',
-  description: 'Spend a Hope to add an Experience',
-  autocomplete: true
-} as const
-
-const MOVE_CHOICES = MOVE_IDS.map(id => ({
-  name: {
-    wounds: 'Tend to Wounds',
-    stress: 'Clear Stress',
-    armor: 'Repair Armor',
-    prepare: 'Prepare',
-    project: 'Work on a Project (long rest)'
-  }[id],
-  value: id
-}))
-
-const privateOption = {
-  type: S.Boolean,
-  name: 'private',
-  description: 'Only you see it, with a button to post it to the channel'
-} as const
 
 export const COMMANDS: RESTPutAPIApplicationCommandsJSONBody = [
   {
@@ -293,7 +246,8 @@ export const COMMANDS: RESTPutAPIApplicationCommandsJSONBody = [
             type: S.Boolean,
             name: 'reaction',
             description: 'A reaction roll: no Hope gained, no Fear for the GM'
-          }
+          },
+          campaignOption
         ]
       },
       {
@@ -321,7 +275,8 @@ export const COMMANDS: RESTPutAPIApplicationCommandsJSONBody = [
             name: 'trait',
             description: 'For a weapon that attacks with any trait',
             choices: TRAIT_CHOICES.slice(0, 6)
-          }
+          },
+          campaignOption
         ]
       },
       {
@@ -395,7 +350,8 @@ export const COMMANDS: RESTPutAPIApplicationCommandsJSONBody = [
             description: 'Another downtime move',
             choices: MOVE_CHOICES
           },
-          characterOption
+          characterOption,
+          campaignOption
         ]
       },
       {
@@ -415,7 +371,8 @@ export const COMMANDS: RESTPutAPIApplicationCommandsJSONBody = [
       {
         type: S.Subcommand,
         name: 'unbind',
-        description: 'Stop this channel feeding a campaign'
+        description: 'Stop this channel feeding a campaign',
+        options: [campaignOption]
       },
       X_CARD,
       {
@@ -747,6 +704,7 @@ async function playReply(
   if (!account) return reply(noAccountCard(), true)
   const place = placeOf(i)
   const pick = optString(o, 'character')
+  const where = { channelId: place.channelId, campaign: optString(o, 'campaign') }
   const answer = (card: Card | Refusal, ephemeral = false) =>
     isRefusal(card) ? denial(card.refused, card.why) : reply(card, ephemeral)
   switch (name) {
@@ -768,7 +726,7 @@ async function playReply(
       }
       if (name === 'attack' && !req.weapon)
         return denial('Which weapon?', 'Pick Primary, Secondary or Beastform.')
-      return answer(await sheetRoll(ctx.store, account, pick, req, place.channelId, who))
+      return answer(await sheetRoll(ctx.store, account, pick, req, where, who))
     }
     case 'mark': {
       const what = optString(o, 'what') as TrackName | null
@@ -790,7 +748,7 @@ async function playReply(
           pick,
           optString(o, 'kind') === 'long' ? 'long' : 'short',
           moves,
-          place.channelId
+          where
         )
       )
     }
@@ -799,7 +757,7 @@ async function playReply(
         await bind(ctx.store, account, place, optString(o, 'campaign') ?? '', ctx.token)
       )
     default:
-      return answer(await unbind(ctx.store, account, place))
+      return answer(await unbind(ctx.store, account, place, where.campaign))
   }
 }
 
@@ -829,6 +787,17 @@ async function autocomplete(
       .filter(e => e.name.toLowerCase().includes(q))
       .slice(0, 25)
       .map(e => ({ name: `${e.name} ${signed(e.value)}`.slice(0, 100), value: String(e.index) }))
+  }
+  if (focused?.name === 'campaign' && IN_CHANNEL.has(sub.name)) {
+    const { channelId, permissions } = placeOf(i)
+    const here = await bindingsOf(ctx.store, channelId, account.accountId)
+    return here
+      .filter(
+        b => sub.name !== 'unbind' || b.accountId === account.accountId || canManage(permissions)
+      )
+      .filter(b => b.name.toLowerCase().includes(q))
+      .slice(0, 25)
+      .map(b => ({ name: b.name.slice(0, 100), value: b.campaignId.slice(0, 100) }))
   }
   const list =
     focused?.name === 'character'

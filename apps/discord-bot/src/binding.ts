@@ -2,7 +2,7 @@
 import type { APIInteraction } from 'discord-api-types/v10'
 import type { Account } from './account'
 import { ACCENT, asWritten, type Card, title } from './components'
-import { bindingOf, campaignName, type Refusal, refuse } from './play'
+import { bindingsOf, campaignName, namedIn, type Refusal, refuse, whichCampaign } from './play'
 import { canPost, POSTING_SAID } from './posting'
 import type { BotStore } from './store'
 
@@ -70,25 +70,33 @@ export async function bind(
   }
 }
 
+/** Let the channel go for one campaign: the one named, else the asker's own there, else its only one. */
 export async function unbind(
   store: BotStore,
   account: Account,
-  place: Place
+  place: Place,
+  campaign: string | null
 ): Promise<Card | Refusal> {
-  const b = await bindingOf(store, place.channelId)
-  if (!b || !place.channelId) return refuse('Nothing to unbind', 'This channel isn’t bound.')
-  if (b.accountId !== account.accountId && !canManage(place.permissions))
+  const all = await bindingsOf(store, place.channelId, account.accountId)
+  if (all.length === 0) return refuse('Nothing to unbind', 'This channel isn’t bound.')
+  const own = all.filter(b => b.accountId === account.accountId)
+  const may = canManage(place.permissions) ? all : own
+  if (may.length === 0)
     return refuse(
       'Not allowed here',
       'Only the campaign’s GM, or someone who can manage the channel, can unbind it.'
     )
-  await store.unbind(place.channelId)
+  const picked = campaign !== null ? namedIn(may, campaign) : own.length > 0 ? own : may
+  const [b, another] = picked
+  if (!b) return refuse('No such campaign here', 'Pick one from the list as you type.')
+  if (another) return whichCampaign(picked)
+  await store.unbind(b)
   return {
     accent: ACCENT.error,
     blocks: [
       {
         kind: 'text',
-        content: `${title('Unbound', ['This channel'])}\nRolls here no longer give a campaign Fear, and dice rolled on its players’ sheets no longer post here.`
+        content: `${title('Unbound', [asWritten(b.name)])}\nRolls here no longer give it Fear, and dice rolled on its players’ sheets no longer post here.`
       }
     ]
   }

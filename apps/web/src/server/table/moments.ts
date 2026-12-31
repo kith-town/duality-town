@@ -22,6 +22,27 @@ import type { Sql } from '../db'
 /** What posting needs from the Worker's environment. */
 export type MomentsEnv = { SHARED?: D1Database; BOT?: RelayBinding }
 
+/**
+ * A campaign's name where its channel is another's too, for a post there to say whose it is;
+ * undefined where it has the channel to itself.
+ */
+export async function nameWhereShared(
+  sql: Sql,
+  tableId: string,
+  channelId: string
+): Promise<string | undefined> {
+  const row = await sql.first<{ name: string }>(
+    `select t.name from live_tables t where t.id = ? and exists (
+       select 1 from discord_channels d where d.channel_id = ?
+         and (d.account_id <> t.owner_id or d.campaign_id <> t.campaign_id)
+         and not exists (select 1 from campaigns c where c.account_id = d.account_id
+           and c.id = d.campaign_id and c.deleted_at is not null))`,
+    tableId,
+    channelId
+  )
+  return row ? row.name || 'Untitled campaign' : undefined
+}
+
 /** Where the table's news goes: Kith.town's channel, then those its GM bound, the latest first. */
 export async function newsChannels(sql: Sql, tableId: string): Promise<string[]> {
   const rows = await sql.all<{ channel_id: string }>(
@@ -75,7 +96,8 @@ export async function postRoll(
   try {
     const channelId = await rollsChannel(sql, tableId)
     if (channelId === null) return
-    const request: PostRollRequest = { channelId, roll }
+    const game = await nameWhereShared(sql, tableId, channelId)
+    const request: PostRollRequest = { channelId, roll, ...(game ? { game } : {}) }
     const post = () => relayClient(bot).post(POST_ROLL_PATH, request)
     let answer = await post()
     if (!answer.ok && answer.status === 429) {
@@ -95,9 +117,10 @@ export async function postMoments(
   lines: readonly string[]
 ): Promise<void> {
   try {
-    const said = await postToFirst(await newsChannels(sql, tableId), channelId =>
-      relayClient(bot).events({ channelId, lines })
-    )
+    const said = await postToFirst(await newsChannels(sql, tableId), async channelId => {
+      const game = await nameWhereShared(sql, tableId, channelId)
+      return relayClient(bot).events({ channelId, lines, ...(game ? { game } : {}) })
+    })
     if (said && !said.answer.ok)
       console.warn(`[moments] post to ${said.channelId} failed: ${said.answer.message}`)
   } catch (error) {

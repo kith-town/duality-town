@@ -8,6 +8,8 @@ import { postRoll } from '../rollPost'
 
 describe('the moments post', () => {
   test('one quiet line each, in a Components V2 card, with no mention keys of its own', () => {
+    const named = design.events?.({ channelId: '1', game: 'Brine', lines: ['Rae sat down'] })
+    expect(JSON.stringify(named)).toContain('-# **Brine**\\n-# Rae sat down')
     const post = design.events?.({ channelId: '1', lines: ['Session 2 started', 'Rae sat down'] })
     expect(post?.flags).toBe(MessageFlags.IsComponentsV2)
     expect(JSON.stringify(post?.components)).toContain('-# Session 2 started\\n-# Rae sat down')

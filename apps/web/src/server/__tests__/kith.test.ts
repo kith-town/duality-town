@@ -86,21 +86,19 @@ describe('a Kith table’s Discord channel and recaps', () => {
     expect(seen.table.recent[0]?.recaps[0]?.body).toBe('It held.')
   })
 
-  it('leaves a channel two campaigns share with the first, until it is let go', async () => {
+  it('binds a channel another campaign has, beside it', async () => {
     const { call, table, sql, link, send } = world()
     const t = await table()
-    // The first of the two is its GM's other campaign.
+    // One of its GM's other campaigns, and somebody else's.
     bind(sql, CHANNEL.channelId, GM.accountId, 'camp2', 't2')
+    bind(sql, CHANNEL.channelId, KIT.accountId, 'other')
     await link(t.id)
     await call(GM, 'GET', `${t.id}/kith/`)
-    await send({ name: 'Iron Coast' })
-    const at = () => (bound(sql)[0] as { campaign_id: string } | undefined)?.campaign_id
-    expect(at()).toBe('camp2')
-    sql.sqlite.query('delete from discord_channels').run()
-    // Tried again an hour later, as its GM looks.
-    sql.sqlite.query('update kith_campaigns set channel_tried_at = 0').run()
-    await call(GM, 'GET', `${t.id}/kith/`)
-    expect(at()).toBe('camp1')
+    const at = () => bound(sql).map(b => (b as { campaign_id: string }).campaign_id)
+    expect(at().sort()).toEqual(['camp1', 'camp2', 'other'])
+    // Let go for the one, it stays the others'.
+    await send({ channel: null })
+    expect(at().sort()).toEqual(['camp2', 'other'])
   })
 
   const bind = (
@@ -161,23 +159,6 @@ describe('a Kith table’s Discord channel and recaps', () => {
     expect(bound(sql)).toHaveLength(1)
     await send({ channel: null })
     expect(bound(sql)).toEqual([])
-  })
-
-  it('is never taken from another campaign, but from one deleted', async () => {
-    const { call, table, sql, link } = world()
-    const t = await table()
-    bind(sql, '200000000000000002', KIT.accountId, 'other')
-    await link(t.id)
-    expect(bound(sql)).toMatchObject([{ account_id: KIT.accountId, campaign_id: 'other' }])
-    sql.sqlite
-      .query(
-        'insert into campaigns (account_id, id, body, updated_at, deleted_at) values (?, ?, ?, 1, 1)'
-      )
-      .run(KIT.accountId, 'other', '')
-    // Tried again an hour later, as its GM looks.
-    sql.sqlite.query('update kith_campaigns set channel_tried_at = 0').run()
-    await call(GM, 'GET', `${t.id}/kith/`)
-    expect(bound(sql)).toMatchObject([{ account_id: GM.accountId, campaign_id: 'camp1' }])
   })
 })
 

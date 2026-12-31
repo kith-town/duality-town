@@ -97,6 +97,11 @@ export function world() {
   const logics = new Map<string, TableLogic>()
   /** Every room answers, or none does. */
   const at = { rooms: true, sentAway: 0, now: Date.now() }
+  // Never behind the real clock, which the kit seats people by: a seat newer than a leaving stays.
+  const tick = () => {
+    at.now = Math.max(at.now + 1, Date.now())
+    return at.now
+  }
   const room = (id: string) => {
     const logic = logics.get(id) ?? new TableLogic(roomSql())
     logics.set(id, logic)
@@ -129,7 +134,7 @@ export function world() {
       sql,
       async () => as,
       rooms,
-      ++at.now,
+      tick(),
       kith.binding
     )) as Response
   const campaigns = async (as: Identity, method: string, path: string, body?: unknown) =>
@@ -138,7 +143,7 @@ export function world() {
       sql,
       async () => as,
       rooms,
-      ++at.now,
+      tick(),
       kith.binding
     )) as Response
   /** Its GM saves the campaign, made before linking was asked for. */
@@ -147,7 +152,7 @@ export function world() {
       id: 'camp1',
       version: 1,
       createdAt: 5,
-      updatedAt: ++at.now,
+      updatedAt: tick(),
       name,
       ...more
     })

@@ -57,13 +57,18 @@ Three choices differ from SU's, each smaller:
   with Fear (not a reaction) gives the GM a Fear, and a rest gives the 1d4 (short) or 1d4 + PCs
   (long) the SRD names (p.52), up to 12. Plain `/duality roll` feeds nothing, since its buttons
   re-roll and re-post.
+- **A shared channel.** Campaigns may share a channel (Jrvs, Dec 31), so `bind` adds one beside
+  whatever is there and `unbind` lets go of one. A sheet's roll or rest there is for the campaign
+  the player is in, or of several the one that character plays in; where that doesn't settle it, the
+  bot asks for the `campaign` option before anything is rolled or marked. A post in a shared channel
+  names its campaign (`nameWhereShared`).
 - **Rolls from the site.** A roll a player makes on their sheet, once their campaign's table has it,
   posts as a card in the channel the GM bound with `bind` (`apps/web/src/server/table/moments.ts`,
   `src/rollPost.ts`), never in the one Kith.town gave the campaign (`discord_channels.kith_table`),
   which is for schedules and news. With no channel bound by hand, rolls post nowhere. The table's
   moments go to Kith.town's channel, or with none to the GM's.
 - **The X-Card.** `/duality x-card` pauses a campaign the asker runs or sits in (`src/stop.ts`): the
-  one named, else the channel's, else their only one; otherwise it asks, and nothing is up until they
+  one named, else theirs in the channel, else their only one; otherwise it asks, and nothing is up until they
   pick. It is the site's own press (`apps/web/src/server/stopByBot.ts`), so Kith.town runs it and only
   the GM learns who. Its answers are always ephemeral.
 - **Left out.** A live table's Fear (ADR-004, when it lands) is held in its room while it runs; the

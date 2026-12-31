@@ -197,8 +197,8 @@ describe('a campaign hidden on Kith.town', () => {
     const { db, hide } = world()
     const bot = botStore(db)
     await hide()
-    expect(await bot.binding('chan-tablehidden')).toBeNull()
-    expect(await bot.binding('chan-tableplain')).not.toBeNull()
+    expect(await bot.bindings('chan-tablehidden', RAE.accountId)).toEqual([])
+    expect(await bot.bindings('chan-tableplain', RAE.accountId)).toHaveLength(1)
     expect((await bot.campaigns(GM.accountId)).map(c => c.id).sort()).toEqual([
       'camp-tableother',
       'camp-tableplain'
