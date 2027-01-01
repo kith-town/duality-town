@@ -70,7 +70,9 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
   const { loaded, tables } = useTables()
   const { kithCampaignId, waiting: toCome = [] } = tables.find(t => t.id === id) ?? {}
   // One that is not on Kith.town is asked for too: the answer says why.
-  const kith = useKith(loaded || kithCampaignId !== undefined ? id : null, { kithCampaignId })
+  const kith = useKith(loaded || kithCampaignId !== undefined ? id : null, table?.name, {
+    kithCampaignId
+  })
 
   // What the home page leads back to.
   const playing = table?.you.role === 'player' ? table : null
