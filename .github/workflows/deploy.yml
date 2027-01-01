@@ -1,7 +1,7 @@
 # Deploys the site and its Discord bot to staging (https://staging.duality.town)
 # once CI is green on main. Production ships by hand: Run workflow, on main,
-# sends the commit staging runs to https://duality.town and its bot. It runs the
-# shared Deploy from alxjrvs/ci: only main's green head, one deploy at a time
+# sends the commit staging runs to https://duality.town and its bot, then tags it
+# as a release. It runs the shared Deploy from alxjrvs/ci: only main's green head, one deploy at a time
 # per Worker. What each step does is still `tools/workers-builds.ts`
 # (docs/ops/deploys.md).
 #
@@ -44,6 +44,8 @@ jobs:
       health-url: https://duality.town/
       staging-url: https://staging.duality.town
       staging-health-url: https://staging.duality.town/
+      # A release is what went live: v<date> on the commit, with its PRs.
+      release: v
     secrets:
       OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
 

@@ -12,6 +12,10 @@ included, to duality.town and its bot. One run can carry several merges, so a mi
 drops something merges only once the code that stopped using it is live on duality.town, not
 just on staging.
 
+A GitHub release is what went live, as on Kith.town and SalvageUnion.io: once duality.town
+answers, the run tags the commit `vYYYY.MM.DD` (UTC; a second that day is `.2`) and lists its
+pull requests. A merge releases nothing.
+
 Each job calls [`tools/workers-builds.ts`](../../tools/workers-builds.ts), so
 what a deploy does is reviewed in git (the file keeps its name from when
 Cloudflare Workers Builds ran it, and reads the branch from `WORKERS_CI_BRANCH`). For production:
