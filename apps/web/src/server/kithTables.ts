@@ -19,7 +19,16 @@ import { kept } from './kithName'
 import { campaignBody, MAX_CAMPAIGNS, MAX_TABLES, randomToken, tableId } from './newTable'
 import { MAX_SEATS, type TableRooms, wake } from './tables'
 
-export type KithDeps = { sql: Sql; rooms: TableRooms; kith: KithBinding | undefined }
+export type KithDeps = {
+  sql: Sql
+  rooms: TableRooms
+  kith: KithBinding | undefined
+  /**
+   * The request's `waitUntil`, for a join alone: it answers once they are in, and the campaign's
+   * channel and who waits are written after. Any other change shows who waits at once, so it waits.
+   */
+  joining?: ((work: Promise<unknown>) => void) | undefined
+}
 
 /** Where a player downloads or deletes their account here (`pages/account.astro`). */
 export const ACCOUNT_PAGE: string = `${SITE_ORIGIN}/account/`
@@ -31,7 +40,7 @@ const THERE = `not exists (select 1 from campaigns c where c.account_id = t.owne
 /** The campaigns here, as Kith.town keeps them. */
 export const kithOf = (deps: KithDeps): KithCampaigns => kithCampaigns(tablesOnKith(deps))
 
-export function tablesOnKith({ sql, rooms, kith }: KithDeps): CampaignSite {
+export function tablesOnKith({ sql, rooms, kith, joining }: KithDeps): CampaignSite {
   return {
     sql,
     naming: KITH_PEOPLE,
@@ -39,18 +48,21 @@ export function tablesOnKith({ sql, rooms, kith }: KithDeps): CampaignSite {
     takes: MAX_SEATS,
     nameMax: MAX_NAME,
     newId,
+    ...(joining ? { waitUntil: joining } : {}),
     url: campaignId => `${SITE_ORIGIN}/campaigns/g/${campaignId}/`,
 
     async read(id) {
-      const table = await sql.first<{ campaign_id: string; name: string; owner_id: string }>(
-        `select t.campaign_id, t.name, t.owner_id from live_tables t where t.id = ? and ${THERE}`,
-        id
-      )
+      const [table, seats] = await Promise.all([
+        sql.first<{ campaign_id: string; name: string; owner_id: string }>(
+          `select t.campaign_id, t.name, t.owner_id from live_tables t where t.id = ? and ${THERE}`,
+          id
+        ),
+        sql.all<{ id: string }>(
+          'select account_id as id from table_seats where table_id = ? order by joined_at, account_id',
+          id
+        )
+      ])
       if (table === null) return null
-      const seats = await sql.all<{ id: string }>(
-        'select account_id as id from table_seats where table_id = ? order by joined_at, account_id',
-        id
-      )
       return {
         siteCampaignId: table.campaign_id,
         name: table.name,
@@ -128,7 +140,7 @@ export function tablesOnKith({ sql, rooms, kith }: KithDeps): CampaignSite {
           now,
           newest
         })
-      await sql.run(
+      const named = sql.run(
         `update live_tables set name = ? where id = ? and name <> ? and ${newest.sql}`,
         name,
         id,
@@ -136,7 +148,7 @@ export function tablesOnKith({ sql, rooms, kith }: KithDeps): CampaignSite {
         ...latest
       )
       // Newer than the copy it changes, as a device's own save is, so every device takes it.
-      const renamed = await sql.first(
+      const saved = sql.first(
         `update campaigns set updated_at = max(updated_at + 1, ?),
            body = json_set(body, '$.name', ?, '$.updatedAt', max(updated_at + 1, ?))
          where account_id = ? and id = ? and deleted_at is null and json_valid(body)
@@ -149,22 +161,26 @@ export function tablesOnKith({ sql, rooms, kith }: KithDeps): CampaignSite {
         name,
         ...latest
       )
-      for (const { accountId } of players)
-        await sql.run(
-          `insert into table_seats (table_id, account_id, joined_at) select ?, ?, ?
-           where ${newest.sql} on conflict do nothing`,
+      const accounts = (people: readonly { accountId: string }[]) =>
+        JSON.stringify(people.map(one => one.accountId))
+      const sits = sql.run(
+        `insert into table_seats (table_id, account_id, joined_at) select ?, value, ?
+         from json_each(?) where ${newest.sql} on conflict do nothing`,
+        id,
+        now,
+        accounts(players),
+        ...latest
+      )
+      const stands =
+        goes.length > 0 &&
+        sql.run(
+          `delete from table_seats where table_id = ?
+             and account_id in (select value from json_each(?)) and ${newest.sql}`,
           id,
-          accountId,
-          now,
+          accounts(goes),
           ...latest
         )
-      for (const { accountId } of goes)
-        await sql.run(
-          `delete from table_seats where table_id = ? and account_id = ? and ${newest.sql}`,
-          id,
-          accountId,
-          ...latest
-        )
+      const [renamed] = await Promise.all([saved, named, sits, stands])
       await wake(sql, id, rooms)
       const shown = await sql.first<{ name: string }>(
         'select gm_name as name from live_tables where id = ?',
