@@ -217,6 +217,29 @@ describe('a campaign that is not on Kith.town', () => {
   })
 })
 
+describe('a campaign deleted before, though its table stayed', () => {
+  const deleted = async () => {
+    const w = await linked()
+    await w.sql.run('update campaigns set deleted_at = 1')
+    return w
+  }
+
+  it('is still its players’ to leave, and goes from Kith.town when it is closed', async () => {
+    const { change, last, here } = await deleted()
+    expect((await change.leave()).status).toBe(204)
+    expect((await change.delete()).status).toBe(204)
+    expect(last()?.body).toEqual({ change: 'delete' })
+    expect(await here()).toBeNull()
+  })
+
+  it('goes from Kith.town with its GM’s account', async () => {
+    const w = await deleted()
+    expect(await giveUpTables({ ...w, kith: w.kith.binding }, GM)).toBeNull()
+    expect(w.last()?.body).toEqual({ change: 'delete' })
+    expect(await w.here()).toBeNull()
+  })
+})
+
 describe('a campaign deleted before it is linked', () => {
   it('goes from Kith.town too, which made one for it', async () => {
     const { sql, kith, save, open, campaigns, here } = world()

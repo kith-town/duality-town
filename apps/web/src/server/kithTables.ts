@@ -52,9 +52,17 @@ const THERE = `not exists (select 1 from campaigns c where c.account_id = t.owne
   and c.id = t.campaign_id and c.deleted_at is not null)`
 
 /** The campaigns here, as Kith.town keeps them. */
-export const kithOf = (deps: KithDeps): KithCampaigns => kithCampaigns(tablesOnKith(deps))
+export const kithOf = (deps: KithDeps, which: Which = {}): KithCampaigns =>
+  kithCampaigns(tablesOnKith(deps, which))
 
-export function tablesOnKith({ sql, rooms, kith, waitUntil }: KithDeps): CampaignSite {
+/**
+ * `deleted`: one whose campaign was deleted while its table stayed still has its people, who may
+ * leave it, stop play and close it. Kith.town is told there is none.
+ */
+type Which = { deleted?: true }
+
+function tablesOnKith({ sql, rooms, kith, waitUntil }: KithDeps, which: Which): CampaignSite {
+  const there = which.deleted ? 'true' : THERE
   return {
     sql,
     naming: KITH_PEOPLE,
@@ -69,7 +77,7 @@ export function tablesOnKith({ sql, rooms, kith, waitUntil }: KithDeps): Campaig
     async read(id) {
       const [table, seats] = await Promise.all([
         sql.first<{ campaign_id: string; name: string; owner_id: string }>(
-          `select t.campaign_id, t.name, t.owner_id from live_tables t where t.id = ? and ${THERE}`,
+          `select t.campaign_id, t.name, t.owner_id from live_tables t where t.id = ? and ${there}`,
           id
         ),
         sql.all<{ id: string }>(
@@ -303,10 +311,11 @@ export function tablesOnKith({ sql, rooms, kith, waitUntil }: KithDeps): Campaig
     },
     async stillNaming(id) {
       const table = await sql.first<{ at: number | null }>(
-        'select name_taken_at as at from live_tables where id = ?',
+        `select t.name_taken_at as at from live_tables t where t.id = ? and ${THERE}`,
         id
       )
-      return Date.now() - (table?.at ?? 0) < NAMING_MS
+      // None for a deleted one, which is never linked.
+      return table === null || Date.now() - (table.at ?? 0) < NAMING_MS
     },
     stops: {
       async hear(id, told) {

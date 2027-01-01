@@ -112,7 +112,7 @@ export async function handleTables(
     return new Response('Forbidden', { status: 403 })
   const me = await who(request)
   const deps: KithDeps = { sql, rooms, kith, waitUntil }
-  const campaigns = kithOf(deps)
+  const campaigns = kithOf(deps, { deleted: true })
 
   if (me !== null && path === TABLES_PATH && method === 'POST') return open(request, deps, me, now)
   // `/kith/stop/` is where a page from before this answer still open presses it.

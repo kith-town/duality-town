@@ -40,12 +40,15 @@ export async function leaveSeat(
   )
   if (newer !== null) return
   await rooms(tableId).unseat(accountId)
-  await sql.run(
-    'delete from table_seats where table_id = ? and account_id = ? and joined_at <= ?',
-    tableId,
-    accountId,
-    now
-  )
-  // Taken again meanwhile.
-  await seatInRoom(sql, rooms, seat)
+  try {
+    await sql.run(
+      'delete from table_seats where table_id = ? and account_id = ? and joined_at <= ?',
+      tableId,
+      accountId,
+      now
+    )
+  } finally {
+    // Taken again meanwhile; or still theirs, where that failed.
+    await seatInRoom(sql, rooms, seat)
+  }
 }

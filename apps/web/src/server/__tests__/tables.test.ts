@@ -7,6 +7,7 @@ import { readClientMessage } from '../../table/protocol'
 import type { Identity } from '../auth/index'
 import { forgetAccount } from '../auth/store'
 import { handleCharacters } from '../characters'
+import { leaveSeat } from '../kithSeats'
 import { MAX_SUGGESTIONS, SESSION_AGAIN_MS, TableLogic } from '../table/room'
 import { giveUpTables } from '../tableClose'
 import { handleTables, MAX_SEATS, type TableRooms, tableSocket } from '../tables'
@@ -299,6 +300,25 @@ describe('live tables', () => {
     expect(logic(t.id).roleOf(RAE.accountId)).toBe('gm')
     expect(logic(t.id).roleOf(GM.accountId)).toBeNull()
     expect(await sql.all('select owner_id from live_tables')).toEqual([{ owner_id: RAE.accountId }])
+  })
+
+  it('keep a player in the room while their seat could not go', async () => {
+    const { sql, call, open, rooms, logic } = world()
+    const t = await open()
+    await call(RAE, 'POST', 'join/', { invite: t.invite })
+    const full: typeof sql = {
+      ...sql,
+      run: async (text, ...values) => {
+        if (text.startsWith('delete from table_seats')) throw new Error('database down')
+        return sql.run(text, ...values)
+      }
+    }
+    const seat = { tableId: t.id, accountId: RAE.accountId }
+    const later = Date.now() + 1
+    await expect(leaveSeat(full, rooms, seat, later)).rejects.toThrow('database down')
+    expect(logic(t.id).roleOf(RAE.accountId)).toBe('player')
+    await leaveSeat(sql, rooms, seat, later)
+    expect(logic(t.id).roleOf(RAE.accountId)).toBeNull()
   })
 
   it('close, and go to nobody, once their campaign was deleted', async () => {

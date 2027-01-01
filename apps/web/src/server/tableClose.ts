@@ -1,7 +1,7 @@
 /** Campaigns that end here: deleted by their GM, or given up with their account. */
 
 import type { Identity } from './auth/index'
-import { type KithDeps, kithOf, tablesOnKith } from './kithTables'
+import { type KithDeps, kithOf } from './kithTables'
 import { refusedWith } from './refused'
 
 /**
@@ -13,20 +13,13 @@ export async function closeCampaignTable(
   me: Identity,
   campaignId: string
 ): Promise<Response | null> {
-  const row = await deps.sql.first<{ id: string; gone: number }>(
-    `select t.id, exists (select 1 from campaigns c where c.account_id = t.owner_id
-       and c.id = t.campaign_id and c.deleted_at is not null) as gone
-     from live_tables t where t.owner_id = ? and t.campaign_id = ?`,
+  const row = await deps.sql.first<{ id: string }>(
+    'select id from live_tables where owner_id = ? and campaign_id = ?',
     me.accountId,
     campaignId
   )
   if (row === null) return null
-  // Deleted before, though its table stayed.
-  if (row.gone) {
-    await tablesOnKith(deps).end(row.id, me)
-    return null
-  }
-  return refusedWith(() => kithOf(deps).end(me, row.id))
+  return refusedWith(() => kithOf(deps, { deleted: true }).end(me, row.id))
 }
 
 /**
@@ -44,12 +37,12 @@ export async function giveUpTables(deps: KithDeps, me: Identity): Promise<Respon
   )
   return refusedWith(
     async () => {
+      // Its campaign was deleted before, though its table stayed: nobody's to take over.
+      for (const { id, gone } of theirs) if (gone) await kithOf(deps, { deleted: true }).end(me, id)
       await kithOf(deps).closeAccount(
         me,
         theirs.filter(({ gone }) => !gone).map(({ id }) => id)
       )
-      // Its campaign was deleted before, though its table stayed: nobody's to take over.
-      for (const { id, gone } of theirs) if (gone) await tablesOnKith(deps).end(id, me)
     },
     ({ code, message }) =>
       code === 'partWay' ? message : `Your account was not deleted. ${message}`
