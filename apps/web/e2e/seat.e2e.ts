@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { sitAtTable } from './_seat'
-import { marks, toTab, undoLast } from './_sheet'
+import { marks, toTab } from './_sheet'
 import { buildBard } from './_wizard'
 
 /** A player's way between their campaign and their own sheet. */
@@ -18,19 +18,11 @@ test('a finished sheet offers its campaign, then names it and its Fear', async (
     const campaign = { id: 'old', table: 'old', name: 'Old', rules: { on: [], homebrew: [] } }
     localStorage.setItem(key, JSON.stringify(all.map((c: object) => ({ ...c, campaign }))))
   })
-  const table = await sitAtTable(page, null)
-  table.suggestions = [{ id: 's1', to: 'me', at: 1, marks: { hp: 2 } }]
+  await sitAtTable(page, null)
   await page.goto(sheet)
   await expect(page.getByText('The Witherwild is waiting for your character.')).toBeVisible()
   await page.getByRole('button', { name: /^Play .* there$/ }).click()
   await expect(page.getByText('is waiting for your character')).toHaveCount(0)
-
-  // The last suggestion applied leaves its Undo, and the room hears the mark from here on.
-  const marked = () => (table.seats[0]?.character as { play: { hp: number } } | undefined)?.play.hp
-  await page.getByRole('button', { name: 'Apply' }).click()
-  await expect.poll(marked).toBe(2)
-  await page.locator('.undo-toast').getByRole('button', { name: 'Undo' }).click()
-  await expect.poll(marked).toBe(0)
 
   // Every Hit Point marked: the campaign's page only reads them, and leads back to the death moves.
   await marks(page, 'Hit Points').getByRole('button').last().click()
@@ -91,37 +83,7 @@ test('in a campaign the sheet gains a Party tab and nothing else, wherever it is
   }
 })
 
-test('what the GM suggests stands at the top of the sheet, on every tab, and floats over nothing', async ({
-  page,
-  isMobile
-}) => {
-  await buildBard(page)
-  const sheet = new URL(page.url()).pathname.replace(/(\/c\/[^/]+\/).*/, '$1')
-  const character = await page.evaluate(
-    () => JSON.parse(localStorage.getItem('duality.characters.v1') ?? '[]')[0]
-  )
-  const table = await sitAtTable(page, null)
-  if (table.seats[0]) table.seats[0].character = character
-  table.suggestions = [{ id: 's1', to: 'me', at: 1, note: 'The lamp goes out.' }]
-  await page.goto(sheet)
-  await expect(page.getByText('The lamp goes out.')).toBeVisible()
-  // Over the marks and the page alike.
-  const top = async (at: string) => (await page.locator(at).first().boundingBox())?.y ?? 0
-  const list = page.getByRole('region', { name: 'Suggestions from your GM' })
-  if (isMobile) expect(await top('.suggest.mine')).toBeLessThan(await top('.half-dark .stay'))
-  await toTab(page, 'Gear')
-  await expect(list).toHaveCount(1)
-  await expect(list).toBeInViewport()
-  await toTab(page, 'Play')
-  // Applied, its Undo is the one on offer.
-  await marks(page, 'Hit Points').getByRole('button', { name: 'Hit Points 2' }).click()
-  await expect(page.locator('.undo-toast:not(.empty)')).toContainText('Marked 2 Hit Points')
-  await list.getByRole('button', { name: 'Turn down' }).click()
-  await undoLast(page)
-  await expect(marks(page, 'Hit Points')).toHaveAccessibleName(/^Hit Points: 0 of/)
-})
-
-test('on someone else’s sheet, who may change it and the GM’s button are one row over the marks', async ({
+test('the GM edits a player’s sheet on a press, and the Log says what they changed', async ({
   page,
   isMobile
 }) => {
@@ -129,20 +91,52 @@ test('on someone else’s sheet, who may change it and the GM’s button are one
   const character = await page.evaluate(
     () => JSON.parse(localStorage.getItem('duality.characters.v1') ?? '[]')[0]
   )
-  const table = await sitAtTable(page, { ...character, id: 'ally', name: 'Petra' })
+  let item = { ...character, id: 'ally', name: 'Petra', updatedAt: 10 }
+  const edits: object[] = []
+  const table = await sitAtTable(page, item)
   table.you.role = 'gm'
+  await page.route('**/api/tables/e2e/sheets/friend/', async route => {
+    const ops = route.request().postDataJSON()?.ops as { id: string; patch: object }[] | undefined
+    for (const op of ops ?? []) {
+      const before = item.play
+      item = { ...item, ...op.patch, updatedAt: item.updatedAt + 1 }
+      edits.unshift({
+        ...{ _id: `${op.id}:play`, field: 'play', before, after: item.play },
+        ...{ ts: Date.now(), kind: 'manual', source: 'gm-edit', state: 'applied' }
+      })
+    }
+    await route.fulfill({ json: ops ? { items: [item], edits } : { item, edits } })
+  })
   await page.goto('/campaigns/t/e2e/pc/friend/')
+
+  // One row over the marks; on a phone the name and the tabs come first.
   const row = page.locator('.lead-row')
-  await expect(row).toContainText('Only Rowan can change this sheet.')
-  const button = row.getByRole('button', { name: 'Suggest a change' })
+  await expect(row).toContainText('as a GM edit')
   const [strip, name] = await Promise.all([
     page.locator('.sheet-lead').boundingBox(),
-    // On a phone the name and the tabs come first.
     page.locator(isMobile ? '.half-dark .stay' : '.half-dark h1').boundingBox()
   ])
   expect((strip?.y ?? 0) + (strip?.height ?? 0)).toBeLessThanOrEqual(name?.y ?? 0)
-  await button.click()
-  await expect(page.locator('.sheet-lead .suggest-form')).toBeVisible()
+  const hitPoints = marks(page, 'Hit Points')
+  await expect(hitPoints.getByRole('button').first()).toBeDisabled()
+
+  await row.getByRole('button', { name: 'GM edit' }).click()
+  await hitPoints.getByRole('button', { name: 'Hit Points 2' }).click()
+  await expect(row).toContainText('Saved')
+  expect(item.play.hp).toBe(2)
+  // The dice, the rest and the Builder stay the player's.
+  await expect(page.getByRole('button', { name: /^(Roll|Rest|Share|Attack)\b/ })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Level up' })).toHaveCount(0)
+  await toTab(page, 'Story')
+  await expect(page.getByRole('textbox', { name: 'Notes' })).toHaveCount(0)
+  await toTab(page, 'Log')
+  await expect(page.locator('.sheet-log')).toContainText('GM edits')
+  await expect(page.locator('.sheet-log')).toContainText('Marked 2 Hit Points')
+  await row.getByRole('button', { name: 'Done' }).click()
+  await expect(row.getByRole('button', { name: 'GM edit' })).toBeVisible()
+  // Nothing of it is in the GM's own list.
+  const own = await page.evaluate(() => localStorage.getItem('duality.characters.v1'))
+  expect(own).not.toContain('Petra')
 })
 
 test('a GM at the players’ address is one press from the campaign', async ({ page }) => {

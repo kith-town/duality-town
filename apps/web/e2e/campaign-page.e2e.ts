@@ -167,33 +167,3 @@ test('a player reads Fear, has a Rules tab once there is a rule, and leaves from
   await page.getByRole('button', { name: 'Leave campaign' }).click()
   await expect(page.locator('st-confirm[open]')).toContainText('You keep your character.')
 })
-
-test('what the GM suggests comes before the character on a phone, and Overview says so from other tabs', async ({
-  page,
-  isMobile
-}) => {
-  const table = await sitAtTable(page, null)
-  if (table.seats[0])
-    table.seats[0].character = {
-      id: 'mine',
-      version: 1,
-      updatedAt: 1,
-      name: 'Pell',
-      class: 'bard',
-      ancestry: 'elf',
-      community: 'loreborne'
-    }
-  table.suggestions = [{ id: 's1', to: 'me', at: 1, note: 'The lamp goes out.' }]
-  await page.goto('/campaigns/t/e2e/')
-  const said = page.getByText('The lamp goes out.')
-  await expect(said).toBeVisible()
-  const top = async (at: ReturnType<Page['locator']>) => (await at.boundingBox())?.y ?? 0
-  // On the wide page it is beside the character.
-  if (isMobile)
-    expect(await top(said)).toBeLessThan(
-      await top(page.getByRole('heading', { name: 'Your character' }))
-    )
-  await tab(page, 'Party').click()
-  if (isMobile) await expect(tab(page, 'Overview')).toHaveAccessibleName(/suggest/i)
-  else await expect(page.getByText('Your GM suggested something')).toBeVisible()
-})

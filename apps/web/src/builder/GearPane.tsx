@@ -33,7 +33,7 @@ export function GearPane({ desk }: { desk: Desk }) {
 
 /** The armor and the two hands, each with its way into the Builder's choice. */
 function Worn({ desk }: { desk: Desk }) {
-  const { c, d, readOnly } = desk
+  const { c, d, own } = desk
   const hands = handsFull(c) && d.primary ? `${d.primary.name} takes both hands` : 'Nothing'
   const rows = [
     ['Armor', 'armor', d.armor?.name ?? 'None'],
@@ -51,7 +51,7 @@ function Worn({ desk }: { desk: Desk }) {
           {step === 'primary' && d.cls?.slug === 'brawler' && d.primary?.slug && (
             <PutAway desk={desk} />
           )}
-          {!readOnly && (
+          {own && (
             <a
               className="lnk"
               href={href.build(c.id, step)}

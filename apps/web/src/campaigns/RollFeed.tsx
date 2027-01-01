@@ -1,13 +1,12 @@
 /**
  * This session's rolls at a live table: what each player rolled on their sheet,
- * newest first. The GM adds the Fear a roll gives with one press, and reads
- * here what players did with their suggestions.
+ * newest first. The GM adds the Fear a roll gives with one press.
  */
 import { Button } from 'kithtown/ui/react/button'
 import { useState } from 'react'
 import { Part } from '../builder/Part'
 import { useSignedOutHere } from '../lib/settling'
-import type { Answer, TableRoll, TableSnapshot } from '../table/protocol'
+import type { TableRoll, TableSnapshot } from '../table/protocol'
 import { sendTo, useTable } from '../table/socket'
 import { useTables } from '../table/tables'
 import type { Campaign } from './campaign'
@@ -41,14 +40,7 @@ export function RollFeed({
   take?: (roll: TableRoll) => boolean
 }) {
   const [lost, setLost] = useState(false)
-  const said: ({ roll: TableRoll } | { answer: Answer })[] = [
-    ...(table.rolls ?? []).map(roll => ({ roll })),
-    ...(table.answers ?? []).map(answer => ({ answer }))
-  ]
-  const at = (x: (typeof said)[number]) => ('roll' in x ? x.roll.at : x.answer.at)
-  said.sort((a, b) => at(b) - at(a))
-  const nameOf = (account: string) =>
-    table.seats.find(s => s.accountId === account)?.name ?? 'A player'
+  const said = [...(table.rolls ?? [])].sort((a, b) => b.at - a.at)
   return (
     <Part name="Rolls" of={said.length > 0 && 'newest first'}>
       {said.length === 0 && (
@@ -61,50 +53,38 @@ export function RollFeed({
       )}
       <div role="log">
         <ol className="offers roll-feed">
-          {said.map(x =>
-            'answer' in x ? (
-              <li key={x.answer.id}>
-                <span>
-                  {nameOf(x.answer.to)}{' '}
-                  {x.answer.applied ? 'took your suggestion' : 'turned your suggestion down'}
-                  <small>
-                    <Time at={x.answer.at} />
-                  </small>
-                </span>
-              </li>
-            ) : (
-              <li key={x.roll.id} className={`tone-${x.roll.tone}`}>
-                <span>
-                  <b>{x.roll.who}</b> {x.roll.label}
-                  <small>
-                    <Time at={x.roll.at} />
-                    {x.roll.detail && `, ${x.roll.detail}`}
-                  </small>
-                </span>
-                <span className="roll-end">
-                  <b className="roll-result">{x.roll.result}</b>
-                  {take && x.roll.fear > 0 && (
-                    <Button native size="sm">
-                      <button
-                        type="button"
-                        className="mini"
-                        aria-label={`Add ${x.roll.fear} Fear from ${x.roll.who}’s roll`}
-                        onClick={e => {
-                          const button = e.currentTarget
-                          if (take(x.roll)) {
-                            setLost(false)
-                            toNextFear(button)
-                          } else setLost(true)
-                        }}
-                      >
-                        +{x.roll.fear} Fear
-                      </button>
-                    </Button>
-                  )}
-                </span>
-              </li>
-            )
-          )}
+          {said.map(roll => (
+            <li key={roll.id} className={`tone-${roll.tone}`}>
+              <span>
+                <b>{roll.who}</b> {roll.label}
+                <small>
+                  <Time at={roll.at} />
+                  {roll.detail && `, ${roll.detail}`}
+                </small>
+              </span>
+              <span className="roll-end">
+                <b className="roll-result">{roll.result}</b>
+                {take && roll.fear > 0 && (
+                  <Button native size="sm">
+                    <button
+                      type="button"
+                      className="mini"
+                      aria-label={`Add ${roll.fear} Fear from ${roll.who}’s roll`}
+                      onClick={e => {
+                        const button = e.currentTarget
+                        if (take(roll)) {
+                          setLost(false)
+                          toNextFear(button)
+                        } else setLost(true)
+                      }}
+                    >
+                      +{roll.fear} Fear
+                    </button>
+                  </Button>
+                )}
+              </span>
+            </li>
+          ))}
         </ol>
       </div>
     </Part>

@@ -30,7 +30,6 @@ import { RollFeed } from './RollFeed'
 import { PlayerRules } from './RulesView'
 import { adopted } from './rulesets'
 import { TableSafety } from './Safety'
-import { SuggestedLine, Suggestions, suggestedDot } from './SeatSuggestions'
 import { href, PLAYER_TABS, type PlayerTab } from './store'
 import { TableWiki } from './Wiki'
 
@@ -129,21 +128,7 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
   const others = table.seats.filter(s => s.accountId !== me)
   const chars = seatCharacters(table.seats)
   const name = table.name.trim() || 'Untitled campaign'
-  const waiting = assigned && tab === 'overview' ? table.suggestions : []
   const rules = adopted(table.rules).length + table.rules.homebrew.length
-  // Beside the character, so one arriving never moves the marks being pressed; on a phone over them,
-  // since under them it would not be seen. There on every tab, so the Undo of one just applied
-  // outlasts a change of tab.
-  const suggestions = assigned && (
-    <div id="suggested" className={waiting.length ? undefined : 'no-box'}>
-      <Suggestions
-        tableId={id}
-        waiting={table.suggestions}
-        assigned={upgrade(assigned)}
-        away={tab !== 'overview'}
-      />
-    </div>
-  )
   // The GM's page as a player has it: the same dark half, to read, and the same tabs, of which
   // Overview is their own character beside the table's rolls.
   return (
@@ -187,13 +172,7 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
         tab={tab}
         to={t => href.tableTab(id, t)}
         counts={{ rules }}
-        wants={{
-          kith: answerWanted(kith),
-          overview:
-            phone && assigned && tab !== 'overview'
-              ? suggestedDot(table.suggestions.length)
-              : undefined
-        }}
+        wants={{ kith: answerWanted(kith) }}
         acts={
           mine &&
           !phone && (
@@ -204,10 +183,6 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
         }
       >
         <div className={tab === 'overview' ? 'pane-body two' : 'pane-body'}>
-          {phone && suggestions}
-          {!phone && assigned && tab !== 'overview' && (
-            <SuggestedLine waiting={table.suggestions.length} to={href.table(id)} />
-          )}
           {tab === 'overview' && (
             <Part name="Your character">
               <select
@@ -313,7 +288,6 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
           {tab === 'kith' && <PlayerKith id={id} kith={kith} />}
 
           <div className={tab === 'overview' ? 'parts' : 'no-box'}>
-            {!phone && suggestions}
             {tab === 'overview' && <RollFeed table={table} />}
           </div>
         </div>

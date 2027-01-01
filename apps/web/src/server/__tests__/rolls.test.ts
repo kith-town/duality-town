@@ -18,7 +18,7 @@ function table() {
   room.open({ id: 't', gm: { accountId: 'gm', name: 'Gee' }, name: 'M', fear: 2, countdowns: [] })
   room.seat({ accountId: 'rae', name: 'Rae' }, 1)
   let at = 100_000
-  const say = (who: string, m: ClientMessage) => room.apply(who, m, ++at, () => `n${at}`)
+  const say = (who: string, m: ClientMessage) => room.apply(who, m, ++at)
   const see = (who: string) => room.snapshot(who)
   return { say, see }
 }
@@ -56,26 +56,6 @@ it('keeps the last rolls of the session, newest first', () => {
   expect([kept.length, kept[0]?.label]).toEqual([MAX_ROLLS, `r${MAX_ROLLS + 4}`])
   t.say('gm', { type: 'session' })
   expect(t.see('gm')?.rolls).toEqual([])
-})
-
-it('tells the GM alone what the player did with a suggestion', () => {
-  const t = table()
-  const suggest = () => {
-    t.say('gm', { type: 'suggest', to: 'rae', note: 'Mark a Stress' })
-    return t.see('rae')?.suggestions[0]?.id ?? ''
-  }
-  t.say('rae', { type: 'resolve', id: suggest(), applied: true })
-  t.say('rae', { type: 'resolve', id: suggest(), applied: false })
-  const answers = () => t.see('gm')?.answers?.map(a => [a.to, a.applied])
-  expect(answers(), 'newest first').toEqual([
-    ['rae', false],
-    ['rae', true]
-  ])
-  expect(t.see('rae')?.answers).toBeUndefined()
-  t.say('gm', { type: 'resolve', id: suggest() })
-  expect(answers()?.length, 'a withdrawn one leaves the others').toBe(2)
-  t.say('gm', { type: 'session' })
-  expect(answers()).toEqual([])
 })
 
 it('reads only a whole roll', () => {

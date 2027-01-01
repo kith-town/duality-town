@@ -29,6 +29,8 @@ export type Meta = {
 }
 
 /** Each entry runs once, in order; the room's schema version is how many have run. */
+// `suggestions` and `answers` are from when a GM could only suggest a change to a player's sheet:
+// nothing writes them since January 2027.
 export const MIGRATIONS = [
   `create table if not exists meta (key text primary key, value text not null);
    create table if not exists seats (

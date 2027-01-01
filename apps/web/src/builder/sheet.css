@@ -1146,10 +1146,6 @@ button.th-band:hover:not(:disabled) {
   color: var(--ink);
   font-size: var(--fs-small);
 }
-.sheet-lead .suggest,
-.sheet-lead .suggestions {
-  gap: 0.6rem;
-}
 .lead-row {
   display: flex;
   justify-content: space-between;
@@ -1162,7 +1158,7 @@ button.th-band:hover:not(:disabled) {
 .sheet-lead .says:empty {
   position: absolute;
 }
-/* The GM's word, with nothing to say. */
+/* A campaign's word to the player, with nothing to say. */
 .sheet-lead.of-gm:not(:has(p, section)) {
   position: absolute;
   padding: 0;
@@ -1221,68 +1217,8 @@ button.th-band:hover:not(:disabled) {
   align-items: center;
   gap: 0.5rem 1rem;
 }
-/* A step toward the ink: on the gold tint of the dark look the link's own teal is too faint. */
-.halves .suggestion-line a {
-  color: color-mix(in srgb, var(--link) 60%, var(--ink));
-}
 .sheet-lead .suggestion {
   background: color-mix(in srgb, #fff 17%, var(--dark));
-}
-/* On a phone's other tabs a suggestion is a line over the page, with its two buttons and the GM's
-   reason, which goes with either of them. */
-.suggest-by {
-  display: none;
-}
-@media (max-width: 40rem) {
-  .suggest.brief {
-    > h2 {
-      display: none;
-    }
-    .suggest-by {
-      display: block;
-      font-weight: 700;
-    }
-    .suggestion {
-      flex-wrap: nowrap;
-      padding: 0.25rem 0;
-      background: none;
-    }
-    .suggestion-text > :not(.suggest-by) {
-      font-weight: 500;
-    }
-    .suggestion-acts {
-      flex: none;
-      flex-wrap: nowrap;
-    }
-  }
-}
-/* What the GM would change: the marks as they should be, and beside them what else and why. */
-.suggest-form {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-  align-items: start;
-  gap: 1rem 2.6rem;
-  padding-bottom: 0.7rem;
-}
-.suggest-form > p {
-  grid-column: 1 / -1;
-}
-.suggest-form > div {
-  display: grid;
-  justify-items: start;
-  gap: 1rem;
-}
-.suggest-form .mark-rows > div {
-  grid-template-columns: 5.6rem 1fr;
-}
-.suggest-form .mark-rows dt {
-  font-size: var(--fs-small);
-}
-.suggest-form textarea {
-  width: 100%;
-}
-.suggest-form .proj-boxes {
-  flex: 1 1 11rem;
 }
 /* What has not reached the account yet: a strip the width of the window, over the halves. */
 .save-notice > p {

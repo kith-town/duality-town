@@ -1,7 +1,9 @@
+import type { LogRow } from 'kithtown/saving'
 import { cap } from '../lib/words'
 import { ADVANCEMENTS } from './advancements'
 import { type Advancement, type Character, isAchievementLevel } from './character'
 import { find } from './data'
+import { GmEdits, OwnGmEdits } from './GmEdits'
 import type { RollLog } from './rollLog'
 import { tint } from './tint'
 import { UndoLevel } from './UndoLevel'
@@ -34,15 +36,18 @@ function gains(a: Advancement, c: Character): string[] {
   }
 }
 
-/** The Log page: the rolls made this session, the newest first, and each level gained. */
+/** The Log page: the rolls made this session, the newest first, each level gained, and the GM's edits. */
 export function SheetLog({
   c,
   log,
-  readOnly
+  own,
+  gmEdits
 }: {
   c: Character
   log: RollLog['log']
-  readOnly?: boolean | undefined
+  /** The player's own sheet, in their hands. */
+  own: boolean
+  gmEdits: readonly LogRow[] | null
 }) {
   return (
     <section className="pane-body two sheet-log" aria-label="Log">
@@ -96,12 +101,13 @@ export function SheetLog({
         ) : (
           <p className="says">No level-ups yet.</p>
         )}
-        {!readOnly && c.levels.length > 0 && (
+        {own && c.levels.length > 0 && (
           <p className="log-undo">
             <UndoLevel c={c} />
           </p>
         )}
       </div>
+      {own ? <OwnGmEdits c={c} /> : gmEdits && <GmEdits rows={gmEdits} />}
     </section>
   )
 }

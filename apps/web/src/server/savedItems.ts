@@ -48,7 +48,7 @@ export async function handleSaved(
   const base = `/api/${kind.table}`
   const path = url.pathname.replace(/(.)\/$/, '$1')
   if (path !== base && !path.startsWith(`${base}/`)) return null
-  const id = path.slice(base.length + 1)
+  const [id = '', log] = path.slice(base.length + 1).split('/')
   if (request.method !== 'GET' && !sameOrigin(request, url))
     return new Response('Forbidden', { status: 403 })
   const me = await who(request)
@@ -59,8 +59,12 @@ export async function handleSaved(
   const other = id === '' ? undefined : kind.other?.(id, me)
   if (other) return other
   if (id !== '' && !ID.test(id)) return json({ errorMessage: `No such ${kind.one}` }, 404)
-  if (id !== '' && request.method === 'PUT') return saveWhole(request, sql, kind, me, id)
-  return handleSavedList(request, sql.d1, me, kind, now)
+  if (id !== '' && log === undefined && request.method === 'PUT')
+    return saveWhole(request, sql, kind, me, id)
+  return (
+    (await handleSavedList(request, sql.d1, me, kind, now)) ??
+    json({ errorMessage: `No such ${kind.one}` }, 404)
+  )
 }
 
 /*

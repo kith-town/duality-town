@@ -4,6 +4,7 @@
  * listens here), in a store of `lib/listStore.ts`.
  */
 
+import type { GmCopy } from 'kithtown/saving/browser'
 import { createListStore } from '../lib/listStore'
 import { newId } from '../lib/newId'
 import { putBack } from '../lib/undo'
@@ -113,7 +114,27 @@ function updateDraft({ c, slug }: Draft, change: (c: Character) => Character) {
   addCharacter({ ...clampPlay(next), updatedAt: Date.now() })
 }
 
+/**
+ * ---- A player's sheet its GM has open (`campaigns/gmCopy.ts`): in no list here, and what the sheet
+ * writes of it goes to the player's account. ----
+ */
+let gmCopy: { id: string; copy: GmCopy<Character> } | null = null
+/** Answers how to let go of it. */
+export function holdGmCopy(id: string, copy: GmCopy<Character>): () => void {
+  const held = { id, copy }
+  gmCopy = held
+  return () => {
+    if (gmCopy === held) gmCopy = null
+  }
+}
+/** A character as it is now, wherever it is kept. */
+export const characterNow = (id: string): Character | undefined =>
+  gmCopy?.id === id
+    ? (gmCopy.copy.state().item ?? undefined)
+    : allCharacters().find(c => c.id === id)
+
 export function updateCharacter(id: string, change: (c: Character) => Character, source?: string) {
+  if (gmCopy?.id === id) return gmCopy.copy.update(change)
   const fresh = readDraft()
   if (fresh?.c.id === id && !allCharacters().some(c => c.id === id))
     return updateDraft(fresh, change)

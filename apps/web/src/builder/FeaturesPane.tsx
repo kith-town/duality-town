@@ -38,7 +38,7 @@ type Source = {
 }
 
 function sourcesOf(desk: Desk): Source[] {
-  const { d, party, readOnly } = desk
+  const { d, party, own } = desk
   const { cls, subclass, multi, community, transformation } = d
   const extra = (name: string) => classExtra(name, desk)
   const domain = (name: string | undefined) => (name ? { color: `var(--domain-${name})` } : {})
@@ -123,7 +123,7 @@ function sourcesOf(desk: Desk): Source[] {
             href: `/communities/${community.slug}/`,
             extra: (name: string) =>
               name === 'Found Family' ? (
-                <AllyExperiences party={party} readOnly={readOnly} />
+                <AllyExperiences party={party} readOnly={!own} />
               ) : undefined
           }
         ]
@@ -145,7 +145,7 @@ function sourcesOf(desk: Desk): Source[] {
 }
 
 export function FeaturesPane({ desk }: { desk: Desk }) {
-  const { c, d, play, quiet, deal, readOnly } = desk
+  const { c, d, play, quiet, deal, readOnly, own } = desk
   const held = sourcesOf(desk).flatMap(source =>
     abilities(source.list).map(a => {
       const key = `${source.owner}:${a.name}`
@@ -213,7 +213,7 @@ export function FeaturesPane({ desk }: { desk: Desk }) {
           >
             Use it instead (downtime move)
           </button>{' '}
-          {!readOnly && (
+          {own && (
             <a className="lnk" href={href.build(c.id, 'ancestry')}>
               Change shape
             </a>
@@ -247,7 +247,7 @@ export function FeaturesPane({ desk }: { desk: Desk }) {
             from={transformation.name}
             long
             foot={
-              !readOnly && (
+              own && (
                 <a className="lnk" href={href.build(c.id, 'transformation')}>
                   Answer them
                 </a>
@@ -287,7 +287,7 @@ export function FeaturesPane({ desk }: { desk: Desk }) {
       {held.length === 0 && (
         <p className="says">Class and heritage features appear here as you choose them.</p>
       )}
-      {hasRulesPanel(c) && <RulesPanel c={c} d={d} play={play} quiet={quiet} />}
+      {hasRulesPanel(c) && <RulesPanel c={c} d={d} play={play} quiet={quiet} own={desk.own} />}
       <BonusBox desk={desk} />
     </fieldset>
   )

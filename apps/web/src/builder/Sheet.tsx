@@ -8,6 +8,7 @@
  * Party, so the sheet is the same wherever it is opened.
  */
 
+import type { LogRow } from 'kithtown/saving'
 import { Button } from 'kithtown/ui/react/button'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Afloat } from '../lib/Afloat'
@@ -64,6 +65,8 @@ export type AtTable = {
 }
 
 /**
+ * `gm`: a player's sheet in their GM's hands (`campaigns/SeatSheet.tsx`). Every mark can be made,
+ * and what is the player's own to do (roll, rest, level up, build, share) is not there.
  * `readOnly`: someone else's sheet, opened from its shared link. Everything
  * reads as it does for the owner, but nothing can be marked or changed, and
  * the owner's own controls (rest, level up, edit, dice) are not there.
@@ -71,6 +74,7 @@ export type AtTable = {
 export default function Sheet({
   c,
   readOnly = false,
+  gm = null,
   party = null,
   page = 'sheet',
   at = p => (p === 'sheet' ? href.sheet(c.id) : href.sheetPage(c.id, p)),
@@ -81,6 +85,8 @@ export default function Sheet({
 }: {
   c: Character
   readOnly?: boolean
+  /** The campaign's GM: the edits they made of it. */
+  gm?: { edits: readonly LogRow[] } | null
   /** The other characters in the campaign this one is assigned to (`party.ts`). */
   party?: Party | null
   /** Which of the sheet's pages this address shows. */
@@ -93,10 +99,11 @@ export default function Sheet({
   campaign?: { href: string; name: string; fear?: number } | undefined
   /** On someone else's sheet: who may change it, one row over the name. */
   lead?: ReactNode
-  /** Over every page: the GM's suggestions, on the player's own sheet. */
+  /** Over every page: the campaign that waits for the player's own character. */
   notice?: ReactNode
 }) {
   const d = derive(c)
+  const own = !readOnly && !gm
   /** The Party's own address keeps its tab while the campaign is still answering. */
   const pages = party || page === 'party' ? PARTY_PAGES : SHEET_PAGES
   /** What the dice tray has been asked to roll. */
@@ -119,6 +126,7 @@ export default function Sheet({
     c,
     d,
     readOnly,
+    own,
     party,
     play,
     quiet,
@@ -163,7 +171,7 @@ export default function Sheet({
           page={page}
           at={at}
           marks={stay}
-          dying={last && !readOnly && !c.play.death?.line ? () => setDying(true) : null}
+          dying={last && own && !c.play.death?.line ? () => setDying(true) : null}
         />
       )}
       <div className={`sheet halves${readOnly ? ' readonly' : ''}`} data-page={page}>
@@ -185,7 +193,8 @@ export default function Sheet({
           ready={stepsDone(c) === REQUIRED_STEPS.length}
           table={table}
           notice={over ? null : notice}
-          log={readOnly ? [] : rolls.log}
+          log={own ? rolls.log : []}
+          gmEdits={gm?.edits ?? null}
           printing={printing}
           rest={() => setResting(true)}
           print={() => setToPrint(true)}
@@ -207,11 +216,11 @@ export default function Sheet({
                 </button>
               </Button>
             )}
-            <DiceButton log={rolls.log} onOpen={() => setDiceOpen(true)} />
+            {own && <DiceButton log={rolls.log} onOpen={() => setDiceOpen(true)} />}
           </span>
         </Afloat>
       )}
-      {!readOnly && (
+      {own && (
         <DiceTray
           c={c}
           d={d}

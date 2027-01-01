@@ -3,6 +3,7 @@
  * Gear, Story and Log are the rest of the character, and in a campaign the Party comes last. Each
  * page is a real address. Paper has them all, one after another, but for the Log and the Party.
  */
+import type { LogRow } from 'kithtown/saving'
 import { MAX_LEVEL } from './character'
 import type { Desk } from './desk'
 import { FeaturesPane } from './FeaturesPane'
@@ -20,7 +21,7 @@ import type { Printing } from './usePrinting'
 
 /** What the owner does with the whole sheet, or a reader. */
 function Acts({
-  desk: { c, d, readOnly },
+  desk: { c, d, own },
   ready,
   table,
   rest,
@@ -34,7 +35,7 @@ function Acts({
   print: () => void
   share: () => void
 }) {
-  if (readOnly)
+  if (!own)
     return (
       <div className="acts">
         {table?.actions}
@@ -75,6 +76,7 @@ export function LightHalf({
   table,
   notice,
   log,
+  gmEdits,
   printing,
   rest,
   print,
@@ -88,15 +90,17 @@ export function LightHalf({
   /** Whether every step of building them is done. */
   ready: boolean
   table: AtTable | null
-  /** The GM's suggestions, on the player's own sheet. */
+  /** The campaign that waits for the player's own character. */
   notice: React.ReactNode
   log: RollLog['log']
+  /** The GM's edits, where the GM is reading; the player's own sheet asks for them itself. */
+  gmEdits: readonly LogRow[] | null
   printing: Printing
   rest: () => void
   print: () => void
   share: () => void
 }) {
-  const { c, d, play, quiet, readOnly, party } = desk
+  const { c, d, play, quiet, readOnly, own, party } = desk
   /** Off its own page a pane is there for paper only. */
   const pane = (p: SheetPage) => (page === p ? 'pane-on' : 'print-only')
   return (
@@ -112,10 +116,10 @@ export function LightHalf({
         </nav>
         <Acts desk={desk} ready={ready} {...{ table, rest, print, share }} />
       </div>
-      {(notice || (!ready && !readOnly)) && (
+      {(notice || (!ready && own)) && (
         <div className="seat-notice">
           {notice}
-          {!ready && !readOnly && <Unfinished c={c} />}
+          {!ready && own && <Unfinished c={c} />}
         </div>
       )}
       <div className={`play-top ${pane('sheet')}`}>
@@ -139,11 +143,12 @@ export function LightHalf({
             play={play}
             quiet={quiet}
             readOnly={readOnly}
+            own={own}
             printing={printing}
           />
         </div>
       </div>
-      {page === 'log' && <SheetLog c={c} log={log} readOnly={readOnly} />}
+      {page === 'log' && <SheetLog c={c} log={log} own={own} gmEdits={gmEdits} />}
       {page === 'party' && <PartyPane party={party} />}
     </div>
   )

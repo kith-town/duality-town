@@ -79,7 +79,7 @@ export const HOW_TO: HowTo = {
         }
       ],
       notes: [
-        '**What others see:** your GM and the party can open your sheet, but not your notes, and can’t change it. Your GM can suggest a change, and you decide.'
+        '**What others see:** your GM and the party can open your sheet, but not your notes. Your GM can edit it too, and your Log lists each GM edit.'
       ],
       action: { label: 'Open your campaigns', href: '/campaigns/' }
     },

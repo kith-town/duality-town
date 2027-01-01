@@ -944,11 +944,6 @@
 .halves .mini .again {
   margin-left: 0.45rem;
 }
-/* On a tab that lists none of them: that the GM suggested something. */
-.halves .suggestion-line {
-  padding: 0.6rem 1.1rem;
-}
-
 /* ---- The Kith.town tab: the kit's section (st-campaign-card) in tinted blocks, with no lines --- */
 
 st-campaign-card::part(card) {
