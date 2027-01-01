@@ -29,16 +29,15 @@ import type { Countdown } from '../../campaigns/encounter'
 import { MAX_FEAR } from '../../campaigns/encounter'
 import { emptyRules } from '../../campaigns/rulesets'
 import {
-  type Answer,
   type ClientMessage,
   MAX_ROLLS,
   type Role,
   type RollSaid,
   type Seat,
-  type Suggestion,
   type TableRoll,
   type TableSnapshot
 } from '../../table/protocol'
+import type { GmEdited } from '../gmSheets'
 import { type Played, playedOf } from '../kithCharacter'
 import type { Kept, Person } from './api'
 import type { StopRaised, StopTurn } from './pause'
@@ -46,9 +45,6 @@ import { type Meta, MIGRATIONS } from './schema'
 
 /** The Durable Object's SQLite (the kit's `storageSql`), or `bun:sqlite` in a test. */
 export type { RoomSql }
-
-/** The most suggestions one player may have waiting. */
-export const MAX_SUGGESTIONS = 20
 
 /** The least time between two stop sign posts by the site's own bot to one table's channel. */
 const STOP_POST_EVERY_MS = 60_000
@@ -228,17 +224,26 @@ export class TableLogic {
   }
 
   /**
-   * A player deleted a character: it comes off their seat, with what the GM suggested for it.
-   * They keep the seat. False if they brought another one, or none.
+   * A player deleted a character: it comes off their seat. They keep the seat. False if they brought another one, or none.
    */
   dropCharacter(accountId: string, characterId: string): boolean {
     if (this.characterOf(accountId) !== characterId) return false
     this.sql.exec('update seats set character = null where account_id = ?', accountId)
-    this.sql.exec('delete from suggestions where account_id = ?', accountId)
     return true
   }
 
-  /** A player leaves, or the GM removes them: their character and its suggestions go with them. */
+  /**
+   * The GM edited a player's sheet, which their account has saved (`../gmSheets.ts`). False for a
+   * character they no longer play here, or one the room has a newer copy of.
+   */
+  gmEdited(accountId: string, character: GmEdited): boolean {
+    if (this.characterOf(accountId) !== character.id || this.holdsNewer(accountId, character))
+      return false
+    // As the player's own page sends it (`table/seat.ts`).
+    return this.assign(accountId, { ...character, play: { ...character.play, notes: '' } })
+  }
+
+  /** A player leaves, or the GM removes them: their character goes with them. */
   unseat(accountId: string): void {
     this.sql.exec('delete from seats where account_id = ?', accountId)
     this.sql.exec('delete from suggestions where account_id = ?', accountId)
@@ -274,58 +279,11 @@ export class TableLogic {
   }
 
   /**
-   * One message from `accountId`'s socket. `now` and `newId` stamp a GM's
-   * suggestion.
+   * One message from `accountId`'s socket.
    */
-  apply(
-    accountId: string,
-    m: ClientMessage,
-    now: number = Date.now(),
-    newId: () => string = () => crypto.randomUUID()
-  ): Applied {
+  apply(accountId: string, m: ClientMessage, now: number = Date.now()): Applied {
     const role = this.roleOf(accountId)
     if (role === null) return 'refused'
-    if (m.type === 'suggest') {
-      // The GM suggests a change to a seated player's character; only its owner applies it.
-      if (role !== 'gm' || this.roleOf(m.to) !== 'player') return 'refused'
-      const waiting = this.sql.exec<{ n: number }>(
-        'select count(*) as n from suggestions where account_id = ?',
-        m.to
-      )[0]
-      if ((waiting?.n ?? 0) >= MAX_SUGGESTIONS) return 'refused'
-      const { type: _, to, ...body } = m
-      this.sql.exec(
-        'insert into suggestions (id, account_id, body, at) values (?, ?, ?, ?)',
-        newId(),
-        to,
-        JSON.stringify(body),
-        now
-      )
-      return 'changed'
-    }
-    if (m.type === 'resolve') {
-      // The owner took it or turned it down, or the GM withdrew it.
-      const row = this.sql.exec<{ account_id: string }>(
-        'select account_id from suggestions where id = ?',
-        m.id
-      )[0]
-      if (!row || (role !== 'gm' && row.account_id !== accountId)) return 'refused'
-      this.sql.exec('delete from suggestions where id = ?', m.id)
-      if (role !== 'gm' && m.applied !== undefined) {
-        this.sql.exec(
-          'insert or replace into answers (id, account_id, applied, at) values (?, ?, ?, ?)',
-          m.id,
-          accountId,
-          m.applied ? 1 : 0,
-          now
-        )
-        this.sql.exec(
-          'delete from answers where id not in (select id from answers order by at desc, id limit ?)',
-          MAX_SUGGESTIONS
-        )
-      }
-      return 'changed'
-    }
     if (m.type === 'roll') {
       if (role !== 'player') return 'refused'
       // Heard already: it is shown, and posted, once.
@@ -367,7 +325,6 @@ export class TableLogic {
     if (m.type === 'session') {
       if (this.sessionJustStarted(now)) return 'ignored'
       this.sql.exec('delete from rolls')
-      this.sql.exec('delete from answers')
       this.set('session', (this.get('session') ?? 0) + 1)
       this.set('sessionAt', now)
       return 'changed'
@@ -532,14 +489,6 @@ export class TableLogic {
     return fired.map(c => `Countdown triggered: ${c.name}`)
   }
 
-  private answers(): Answer[] {
-    return this.sql
-      .exec<{ id: string; account_id: string; applied: number; at: number }>(
-        'select id, account_id, applied, at from answers order by at desc, id'
-      )
-      .map(r => ({ id: r.id, to: r.account_id, applied: r.applied === 1, at: r.at }))
-  }
-
   /** The table as `you` sees it. */
   snapshot(you: string): TableSnapshot | null {
     const gm = this.get('gm')
@@ -554,22 +503,6 @@ export class TableLogic {
           accountId: s.account_id,
           name: s.name,
           character: s.character === null ? null : JSON.parse(s.character)
-        })
-      )
-    // The GM sees every suggestion; a player sees only those for their own character.
-    const suggestions = this.sql
-      .exec<{ id: string; account_id: string; body: string; at: number }>(
-        role === 'gm'
-          ? 'select id, account_id, body, at from suggestions order by at, id'
-          : 'select id, account_id, body, at from suggestions where account_id = ? order by at, id',
-        ...(role === 'gm' ? [] : [you])
-      )
-      .map(
-        (r): Suggestion => ({
-          ...(JSON.parse(r.body) as Omit<Suggestion, 'id' | 'to' | 'at'>),
-          id: r.id,
-          to: r.account_id,
-          at: r.at
         })
       )
     const rolls = this.sql
@@ -587,9 +520,8 @@ export class TableLogic {
       rules: this.get('rules') ?? emptyRules(),
       gm,
       seats,
-      suggestions,
+      suggestions: [],
       rolls,
-      ...(role === 'gm' ? { answers: this.answers() } : {}),
       session: this.get('session') ?? 0,
       stop: stopSeen(this.stopState(), { account: you, runs: role === 'gm' }),
       stopOver: this.stopState().over,

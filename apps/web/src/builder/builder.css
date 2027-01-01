@@ -374,33 +374,6 @@ span.track[role='img'] {
     display: none;
   }
 }
-/* ---- The GM's suggestions on a player's sheet (campaigns/SeatSuggestions.tsx), under the band ---- */
-.suggest {
-  display: grid;
-  gap: 0.5rem;
-}
-.suggest > h2 {
-  margin: 0;
-  font-size: var(--fs-block);
-}
-.suggestions {
-  display: grid;
-  gap: 0.4rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.suggestion-text {
-  display: grid;
-  gap: 0.1rem;
-  min-width: 0;
-}
-.suggestion-acts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.3rem;
-}
 /* ---- A finger on the sheet: what is pressed in play is 44px, marks and card buttons 40 ---- */
 @media (pointer: coarse) {
   .sheet .slot {

@@ -128,7 +128,8 @@ export function WeaponBlock({
   slot: 'Primary' | 'Secondary'
   w: SheetWeapon
   d: Derived
-  roll: (ask: RollAsk) => void
+  /** Absent where nobody may roll it: a GM's hands. */
+  roll: ((ask: RollAsk) => void) | undefined
 }) {
   const { total, words, lines } = attackOf(w, d)
   const { feature } = w
@@ -166,10 +167,12 @@ export function WeaponBlock({
           , {w.type}
         </>
       }
-      attack={{
-        title: `Attack roll: 2d12${total === null ? '' : ` ${signed(total)}`}, damage ${w.damage}`,
-        press: () => roll(weaponAsk(w, d))
-      }}
+      attack={
+        roll && {
+          title: `Attack roll: 2d12${total === null ? '' : ` ${signed(total)}`}, damage ${w.damage}`,
+          press: () => roll(weaponAsk(w, d))
+        }
+      }
     >
       <p className="from print-only">
         {slot} weapon{burden}, tier {w.tier}

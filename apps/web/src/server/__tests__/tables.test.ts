@@ -8,7 +8,7 @@ import type { Identity } from '../auth/index'
 import { forgetAccount } from '../auth/store'
 import { handleCharacters } from '../characters'
 import { leaveSeat } from '../kithSeats'
-import { MAX_SUGGESTIONS, SESSION_AGAIN_MS, TableLogic } from '../table/room'
+import { SESSION_AGAIN_MS, TableLogic } from '../table/room'
 import { giveUpTables } from '../tableClose'
 import { handleTables, MAX_SEATS, type TableRooms, tableSocket } from '../tables'
 import { roomSql, testSql } from './db'
@@ -72,6 +72,7 @@ function world(kith?: KithBinding) {
     unseat: async a => logic(id).unseat(a),
     assign: async (a, c) => logic(id).assign(a, c),
     dropCharacter: async (a, c) => logic(id).dropCharacter(a, c),
+    gmEdited: async (a, c) => logic(id).gmEdited(a, c),
     addFear: async f => logic(id).addFear(f),
     characterOf: async a => logic(id).characterOf(a),
     played: async who => who.map(a => logic(id).playedBy(a)),
@@ -387,8 +388,6 @@ describe('a deleted character', () => {
     const { characters, joined } = await setUp()
     const one = await joined('camp1', RAE, 'ash-1')
     const two = await joined('camp2', RAE, 'ash-1')
-    const suggest = { type: 'suggest', to: RAE.accountId, note: 'Mark a Stress' } as const
-    expect(one.apply(GM.accountId, suggest)).toBe('changed')
 
     expect((await characters(RAE, 'DELETE', 'ash-1'))?.status).toBe(204)
     for (const room of [one, two]) {
@@ -396,7 +395,6 @@ describe('a deleted character', () => {
       expect(room.snapshot(GM.accountId)?.seats).toMatchObject([
         { accountId: RAE.accountId, name: 'Rae', character: null }
       ])
-      expect(room.snapshot(GM.accountId)?.suggestions).toEqual([])
       expect(JSON.stringify(room.dump())).not.toContain('ash-1')
     }
   })
@@ -545,50 +543,6 @@ describe('a table room', () => {
     expect(room.snapshot('gm')?.seats).toEqual([])
   })
 
-  it('lets the GM suggest changes that only the owner sees and settles', () => {
-    const room = opened()
-    room.seat({ accountId: 'bo', name: 'Bo' }, 2)
-    const ids = ['s1', 's2', 's3']
-    const next = () => ids.shift() ?? 'sx'
-    const suggestion = {
-      type: 'suggest',
-      to: 'rae',
-      marks: { hp: 2 },
-      note: 'The ogre hits'
-    } as const
-    expect(room.apply('rae', suggestion, 5, next)).toBe('refused')
-    expect(room.apply('gm', { ...suggestion, to: 'stranger' }, 5, next)).toBe('refused')
-    expect(room.apply('gm', suggestion, 5, next)).toBe('changed')
-    expect(room.apply('gm', { type: 'suggest', to: 'bo', conditions: [] }, 6, next)).toBe('changed')
-    expect(room.snapshot('rae')?.suggestions).toEqual([
-      { id: 's1', to: 'rae', at: 5, marks: { hp: 2 }, note: 'The ogre hits' }
-    ])
-    expect(room.snapshot('gm')?.suggestions.map(x => x.id)).toEqual(['s1', 's2'])
-    // Bo cannot settle Rae's; Rae can; the GM can withdraw Bo's.
-    expect(room.apply('bo', { type: 'resolve', id: 's1' })).toBe('refused')
-    expect(room.apply('rae', { type: 'resolve', id: 's1' })).toBe('changed')
-    expect(room.apply('gm', { type: 'resolve', id: 's2' })).toBe('changed')
-    expect(room.apply('gm', { type: 'resolve', id: 's2' })).toBe('refused')
-    expect(room.snapshot('gm')?.suggestions).toEqual([])
-  })
-
-  it('drops a player’s suggestions when they leave', () => {
-    const room = opened()
-    room.apply('gm', { type: 'suggest', to: 'rae', note: 'Mark a Stress' }, 1, () => 's1')
-    room.unseat('rae')
-    room.seat({ accountId: 'rae', name: 'Rae' }, 2)
-    expect(room.snapshot('rae')?.suggestions).toEqual([])
-  })
-
-  it('caps the suggestions waiting for one player', () => {
-    const room = opened()
-    let n = 0
-    const next = () => `s${n++}`
-    for (let i = 0; i < MAX_SUGGESTIONS; i++)
-      expect(room.apply('gm', { type: 'suggest', to: 'rae', note: 'x' }, i, next)).toBe('changed')
-    expect(room.apply('gm', { type: 'suggest', to: 'rae', note: 'x' }, 99, next)).toBe('refused')
-  })
-
   it('takes the campaign rules from the GM only, and shows them to everyone', () => {
     const room = opened()
     expect(room.snapshot('rae')?.rules).toEqual({ on: [], homebrew: [] })
@@ -640,46 +594,8 @@ describe('what a socket may say', () => {
     const big = { id: 'x', version: 1, play: {}, notes: 'x'.repeat(70_000) }
     expect(read({ type: 'character', character: big })).toBeNull()
   })
-  it('takes a suggestion with known marks and conditions and a note', () => {
-    expect(
-      read({
-        type: 'suggest',
-        to: 'rae',
-        marks: { hp: 3, stress: 1 },
-        conditions: ['Vulnerable', 'Hidden'],
-        note: '  Mark it  '
-      })
-    ).toEqual({
-      type: 'suggest',
-      to: 'rae',
-      marks: { hp: 3, stress: 1 },
-      conditions: ['Hidden', 'Vulnerable'],
-      note: 'Mark it'
-    })
-    expect(read({ type: 'suggest', to: 'rae', conditions: [] })).toEqual({
-      type: 'suggest',
-      to: 'rae',
-      conditions: []
-    })
-    expect(read({ type: 'suggest', to: 'rae' })).toBeNull()
-    expect(read({ type: 'suggest', to: 'rae', note: '   ' })).toBeNull()
-    expect(read({ type: 'suggest', to: 'rae', marks: { gold: 3 } })).toBeNull()
-    expect(read({ type: 'suggest', to: 'rae', marks: { hp: -1 } })).toBeNull()
-    expect(read({ type: 'suggest', to: 'rae', conditions: ['Asleep'] })).toBeNull()
-    expect(read({ type: 'resolve', id: 's1' })).toEqual({ type: 'resolve', id: 's1' })
-  })
-  it('takes a suggested project countdown, and refuses one out of bounds', () => {
-    const p = { id: 'p1', name: 'Mend the bridge', start: 6, value: 4, roll: true }
-    expect(read({ type: 'suggest', to: 'rae', projects: [p] })).toEqual({
-      type: 'suggest',
-      to: 'rae',
-      projects: [p]
-    })
-    expect(read({ type: 'suggest', to: 'rae', projects: [] })).toBeNull()
-    expect(read({ type: 'suggest', to: 'rae', projects: [{ ...p, value: 7 }] })).toBeNull()
-    expect(read({ type: 'suggest', to: 'rae', projects: [{ ...p, start: 0 }] })).toBeNull()
-    expect(read({ type: 'suggest', to: 'rae', projects: [{ ...p, roll: 'yes' }] })).toBeNull()
-    expect(read({ type: 'resolve' })).toBeNull()
+  it('takes no suggestion from a page that still sends one', () => {
+    expect(read({ type: 'suggest', to: 'rae', note: 'Mark a Stress' })).toBeNull()
   })
 })
 

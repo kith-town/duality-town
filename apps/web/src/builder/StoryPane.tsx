@@ -20,6 +20,7 @@ export function StoryPane({
   play,
   quiet,
   readOnly,
+  own,
   printing
 }: {
   c: Character
@@ -27,6 +28,8 @@ export function StoryPane({
   play: PlayFn
   quiet: PlayFn
   readOnly: boolean
+  /** The player's own sheet, in their hands: their notes are theirs alone. */
+  own: boolean
   printing: Printing
 }) {
   const cards: { key: Told; type: string; questions: string[] | undefined; answers: string[] }[] = [
@@ -49,14 +52,14 @@ export function StoryPane({
     <fieldset className="ro-lock pane-body two" disabled={readOnly}>
       <div className="story-told">
         {(readOnly && !printing ? told : cards).map(({ key, ...card }) => (
-          <Writing key={key} {...card} c={c} at={key} readOnly={readOnly} printing={printing} />
+          <Writing key={key} {...card} c={c} at={key} {...{ readOnly, own, printing }} />
         ))}
         {readOnly && !printing && !told.length && (
           <p className="says">Their player has not written a story yet.</p>
         )}
       </div>
       <div className="story-side">
-        {!readOnly && (
+        {own && (
           <Part name="Notes">
             <textarea
               className="notes"
@@ -83,6 +86,7 @@ function Writing({
   questions,
   answers,
   readOnly,
+  own,
   printing
 }: {
   c: Character
@@ -91,6 +95,7 @@ function Writing({
   questions: string[] | undefined
   answers: string[]
   readOnly: boolean
+  own: boolean
   printing: Printing
 }) {
   const [writing, setWriting] = useState(false)
@@ -113,7 +118,7 @@ function Writing({
         )
       }
     >
-      {at === 'description' && change && c.portrait && <Artwork c={c} edit />}
+      {at === 'description' && change && own && c.portrait && <Artwork c={c} edit />}
       {writing && change ? (
         questions?.map((q, i) => (
           <label key={q} className="question">

@@ -1,40 +1,30 @@
 /**
  * A player's full sheet inside a campaign (docs/adr/004-live-table.md):
  * everyone in the campaign can read every character the players brought, as
- * the room has it (notes are never sent), but only its owner changes it, in
- * the Builder. The GM can suggest a change; the owner applies it to their own
- * sheet or turns it down (`Suggestions`).
+ * the room has it (notes are never sent). Its owner changes it in the Builder,
+ * and the GM here: each GM edit is saved to the player's account and marked as
+ * one on the sheet's Log (`gmCopy.ts`).
  */
 
+import type { GmCopyState } from 'kithtown/saving/browser'
 import { Button } from 'kithtown/ui/react/button'
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { callName } from '../builder/callName'
-import { type Character, CONDITIONS, derive } from '../builder/character'
+import type { Character } from '../builder/character'
 import { Waiting } from '../builder/Halves'
-import { Track } from '../builder/marks'
-import { ProjectBoxes } from '../builder/ProjectsCard'
 import { partyOf } from '../builder/party'
-import { leftText, MAX_START } from '../builder/projects'
 import Sheet, { PAGE_NAMES } from '../builder/Sheet'
 import type { SheetPage } from '../builder/store'
-import { focusSoon } from '../builder/usePeek'
 import { SESSION_UNKNOWN, sessionState, signIn, subscribeSession } from '../lib/auth/session'
 import { usePageTitle } from '../lib/pageTitle'
-import {
-  type Answer,
-  type ProjectChange,
-  SUGGESTED_MARKS,
-  type Suggestion,
-  type TableSnapshot
-} from '../table/protocol'
-import { sendTo, useTable } from '../table/socket'
+import type { TableSnapshot } from '../table/protocol'
+import { useTable } from '../table/socket'
 import { TableStop } from '../table/stop'
 import type { Campaign } from './campaign'
+import { useGmCopy } from './gmCopy'
 import { GmSync, seatCharacters, useCampaignTable } from './LiveTable'
 import { Told } from './parts'
-import { Suggestions, SuggestionText } from './SeatSuggestions'
 import { href } from './store'
-import { type Draft, draftOf, MARK_LABEL, partsOf, resize } from './suggestions'
 
 const useSession = () => useSyncExternalStore(subscribeSession, sessionState)
 
@@ -153,12 +143,17 @@ function SeatSheet({
   const gm = table.you.role === 'gm'
   const own = table.you.accountId === account
   const campaign = table.name || 'Untitled campaign'
+  const copy = useGmCopy(tableId, account, c, gm && !own)
+  const shown = `${account}:${c?.id}`
+  /** The sheet the GM pressed "GM edit" on; the next one they open is only read. */
+  const [editing, setEditing] = useState<string | null>(null)
+  /** The GM's copy, while they edit it. */
+  const edited = editing === shown ? copy.item : null
   usePageTitle(
     page !== 'sheet' && PAGE_NAMES[page],
     c ? callName(c) : seat?.name,
     table.name.trim() || 'Untitled campaign'
   )
-  const waiting = table.suggestions.filter(s => s.to === account)
   const way = { href: back, label: campaign }
   if (!seat)
     return (
@@ -176,8 +171,9 @@ function SeatSheet({
     <div className="camp seat-sheet">
       <Sheet
         key={c.id}
-        c={c}
-        readOnly
+        c={edited ?? c}
+        readOnly={!edited}
+        gm={gm && !own ? { edits: copy.edits } : null}
         party={partyOf(table, account, { campaign: back, sheet: pc })}
         page={page}
         at={p => `${pc(account)}${p === 'sheet' ? '' : `${p}/`}`}
@@ -192,35 +188,23 @@ function SeatSheet({
         }}
         lead={
           gm && !own ? (
-            <Suggest
-              tableId={tableId}
-              to={account}
+            <GmLead
               player={seat.name}
-              c={c}
-              waiting={waiting}
-              last={table.answers?.find(a => a.to === account)}
+              copy={copy}
+              editing={edited !== null}
+              setEditing={on => setEditing(on ? shown : null)}
             />
           ) : (
-            <>
-              <div className="lead-row">
-                {own ? (
-                  <p>
-                    This is what the party sees.
-                    <span className="lead-more"> Your notes are private.</span>
-                  </p>
-                ) : (
-                  <p>Only {seat.name} can change this sheet.</p>
-                )}
-              </div>
-              {own && (
-                <Suggestions
-                  tableId={tableId}
-                  waiting={waiting}
-                  assigned={c}
-                  brief={page !== 'sheet'}
-                />
+            <div className="lead-row">
+              {own ? (
+                <p>
+                  This is what the party sees.
+                  <span className="lead-more"> Your notes are private.</span>
+                </p>
+              ) : (
+                <p>Only {seat.name} and the GM can change this sheet.</p>
               )}
-            </>
+            </div>
           )
         }
       />
@@ -230,241 +214,45 @@ function SeatSheet({
 
 /* ---------------------------------------------------------------- GM ---- */
 
-/** The GM's draft of a change to a player's character, and what is waiting for the player. */
-function Suggest({
-  tableId,
-  to,
+/** Over a player's sheet, for the GM: the way into editing it, and whether it is saved. */
+function GmLead({
   player,
-  c,
-  waiting,
-  last
+  copy,
+  editing,
+  setEditing
 }: {
-  tableId: string
-  to: string
-  /** Who plays it, and alone may change it. */
   player: string
-  c: Character
-  waiting: Suggestion[]
-  /** What the player did with the last one they settled, which a newer one may have followed. */
-  last?: Answer | undefined
+  copy: GmCopyState<Character>
+  editing: boolean
+  setEditing: (editing: boolean) => void
 }) {
-  const [draft, setDraft] = useState<Draft | null>(null)
-  const [lost, setLost] = useState(false)
-  const box = useRef<HTMLElement>(null)
-  const open = draft !== null
-  const was = useRef(open)
-  // What was pressed goes as the form opens or shuts: on to its first box, or back to the button.
-  useEffect(() => {
-    if (was.current === open) return
-    was.current = open
-    focusSoon(box.current?.querySelector<HTMLElement>(open ? '.suggest-form button' : '.btn'))
-  }, [open])
-  const d = derive(c)
-  const max = {
-    hp: d.hp?.value ?? 0,
-    stress: d.stress.value,
-    hope: d.hopeMax,
-    armor: d.armorScore.value
-  }
-  const parts = draft ? partsOf(c, draft) : null
-  const send = () => {
-    if (!parts) return
-    const heard = sendTo(tableId, { type: 'suggest', to, ...parts })
-    setLost(!heard)
-    if (heard) setDraft(null)
-  }
-  const name = c.name || 'this character'
+  const said =
+    copy.status === 'refused'
+      ? `Not saved: ${copy.why}.`
+      : copy.status === 'failed'
+        ? copy.item
+          ? 'Not saved yet. Trying again.'
+          : 'This sheet can’t be edited right now.'
+        : copy.status === 'gone'
+          ? `This character isn’t saved in ${player}’s account, so it can’t be edited.`
+          : editing
+            ? copy.status === 'saving'
+              ? 'Saving…'
+              : 'Saved'
+            : `What you change is on ${player}’s Log as a GM edit.`
   return (
-    <section className="suggest" aria-label="Suggest a change" ref={box}>
-      <div className="lead-row">
-        <p>
-          Only {player} can change this sheet.
-          <span className="lead-more">
-            {' '}
-            You can suggest a change, and they choose whether to apply it.
-          </span>
-        </p>
-        {!draft && (
-          <Button native>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => {
-                setDraft(draftOf(c))
-              }}
-            >
-              Suggest a change
-            </button>
-          </Button>
-        )}
-      </div>
-      {waiting.length > 0 && (
-        <ul className="suggestions">
-          {waiting.map(s => (
-            <li key={s.id} className="suggestion">
-              <SuggestionText s={s} c={c} />
-              <span className="suggestion-acts">
-                <small className="of">Waiting for the player</small>
-                <Button native size="sm">
-                  <button
-                    type="button"
-                    className="mini"
-                    onClick={() => setLost(!sendTo(tableId, { type: 'resolve', id: s.id }))}
-                  >
-                    Withdraw
-                  </button>
-                </Button>
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-      {draft ? (
-        <div className="suggest-form">
-          <p className="says">Set the marks and countdowns you suggest, or write a note.</p>
-          <div>
-            <dl className="mark-rows">
-              {SUGGESTED_MARKS.filter(k => max[k] > 0).map(k => (
-                <div key={k}>
-                  <dt>{MARK_LABEL[k].replace(' marked', '')}</dt>
-                  <dd>
-                    <Track
-                      kind={k}
-                      label={`Suggested ${MARK_LABEL[k]} for ${name}`}
-                      value={draft.marks[k]}
-                      max={max[k]}
-                      onChange={n => setDraft({ ...draft, marks: { ...draft.marks, [k]: n } })}
-                    />
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <div className="facets">
-              {CONDITIONS.map(x => {
-                const on = draft.conditions.includes(x)
-                return (
-                  <Button native key={x}>
-                    <button
-                      type="button"
-                      className="facet"
-                      aria-pressed={on}
-                      onClick={() =>
-                        setDraft({
-                          ...draft,
-                          conditions: on
-                            ? draft.conditions.filter(y => y !== x)
-                            : [...draft.conditions, x]
-                        })
-                      }
-                    >
-                      {x}
-                    </button>
-                  </Button>
-                )
-              })}
-            </div>
-          </div>
-          <div>
-            {draft.projects.length > 0 && (
-              <ul className="offers" aria-label="Projects">
-                {draft.projects.map(p => (
-                  <DraftProject
-                    key={p.id}
-                    p={p}
-                    put={next =>
-                      setDraft({
-                        ...draft,
-                        projects: draft.projects.map(x => (x.id === p.id ? next : x))
-                      })
-                    }
-                  />
-                ))}
-              </ul>
-            )}
-            <textarea
-              aria-label="A note for the player"
-              placeholder="A note for the player (optional): what happened, or a change to make by hand"
-              rows={3}
-              maxLength={500}
-              value={draft.note}
-              onChange={e => setDraft({ ...draft, note: e.target.value })}
-            />
-            <div className="side-acts">
-              <Button native>
-                <button type="button" className="btn" disabled={!parts} onClick={send}>
-                  Send suggestion
-                </button>
-              </Button>
-              <Button native>
-                <button type="button" className="btn ghost" onClick={() => setDraft(null)}>
-                  Cancel
-                </button>
-              </Button>
-            </div>
-          </div>
-        </div>
-      ) : (
-        <p className="says" role="status">
-          {waiting.length > 0
-            ? 'Sent. They can apply it or turn it down.'
-            : last &&
-              `They ${last.applied ? 'took' : 'turned down'} your suggestion at ${new Date(last.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}.`}
-        </p>
-      )}
-      {lost && (
-        <p className="live-error" role="alert">
-          Not connected to the campaign. Try again in a moment.
-        </p>
-      )}
-    </section>
-  )
-}
-
-/** One of the character's projects in the draft: what is ticked, how long it runs, and whether it takes a roll. */
-function DraftProject({ p, put }: { p: ProjectChange; put: (p: ProjectChange) => void }) {
-  return (
-    <li>
-      <span>
-        <b>{p.name}</b>
-        <small>{leftText(p)}</small>
-      </span>
-      <span className="stepper" title="The countdown you set for it">
-        <Button native>
-          <button
-            type="button"
-            aria-label={`Shorter countdown for ${p.name}`}
-            disabled={p.start <= 1}
-            onClick={() => put(resize(p, p.start - 1))}
-          >
-            −
-          </button>
-        </Button>
-        <span className="stepper-val">
-          <b>{p.start}</b>
-          Countdown
-        </span>
-        <Button native>
-          <button
-            type="button"
-            aria-label={`Longer countdown for ${p.name}`}
-            disabled={p.start >= MAX_START}
-            onClick={() => put(resize(p, p.start + 1))}
-          >
-            +
-          </button>
-        </Button>
-      </span>
-      <ProjectBoxes p={p} set={put} />
+    <div className="lead-row">
+      <p role="status">{said}</p>
       <Button native>
         <button
           type="button"
-          className="facet"
-          aria-pressed={p.roll}
-          onClick={() => put({ ...p, roll: !p.roll })}
+          className="btn"
+          disabled={!editing && !copy.item}
+          onClick={() => setEditing(!editing)}
         >
-          Action roll to advance
+          {editing ? 'Done' : 'GM edit'}
         </button>
       </Button>
-    </li>
+    </div>
   )
 }

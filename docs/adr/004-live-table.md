@@ -48,18 +48,18 @@ PLAN.md's Phase 4, built the way salvageunion.io builds its Game rooms (SU-SRD A
   Superseded by [ADR-005](005-app-addresses.md): the app now has real addresses, the invite is
   `/campaigns/join/<invite>/` and `/join/<invite>/` redirects there.
 
-- **Everyone in the campaign reads every sheet; only its owner changes it**
+- **Everyone in the campaign reads every sheet; its owner and the GM change it**
   (`src/campaigns/SeatSheet.tsx`). A party card opens the character's full sheet from the room's
   copy (`#/g/<id>/pc/<account>` for the GM, `#/t/<table>/pc/<account>` for a player), drawn by the
   Builder's `Sheet` in its read-only mode, the same one a shared link uses. Notes never reach the
   room, so nobody else sees them.
-- **The GM suggests; the owner decides.** On a player's sheet the GM drafts new values for Hit
-  Points, Stress, Hope and Armor Slots, the conditions, and a note (`suggestions.ts`). The room keeps
-  it (`suggestions`, the room's second migration, at most twenty waiting per player) and shows it
-  only to the GM and that player. The player applies it, which changes their own sheet through the
-  Builder's store and so reaches the room like any mark, or turns it down; the GM can withdraw it.
-  The room never writes a character: a suggestion is a message, not an edit. It keeps what the
-  player did with it (`answers`), for the GM alone.
+- **The GM edits a player's sheet directly** (Jrvs, January 2027; before that they could only
+  suggest). "GM edit" on a seated character's sheet opens its marks, gold, items, cards and story to
+  the GM. An edit is saved to the player's own character in D1, not to the room
+  (`src/server/gmSheets.ts`, `handleGmEdit` of `kithtown/saving/d1`), which then shows the newer
+  copy; the player's pages take it from the account. Each edit stays in the sheet's Log as a GM
+  edit. Rolls, rests, levels, the build, artwork and sharing stay the player's, and their private
+  notes are never sent to the GM. The room's `suggestions` and `answers` tables stay, unwritten.
 - **Rolls on a seated character's sheet show to the whole table** (`campaigns/RollFeed.tsx`), kept
   in the room until the next session starts, thirty at most. A roll with Fear does not raise the
   Fear by itself: the GM adds it with one press (Jrvs, December 2026), once, whichever device.
@@ -78,5 +78,3 @@ group. A sheet read by its public address shows that gear's numbers, not its nam
   wired to a route yet.
 - **Cross-device edits for a player** go through the Builder's account sync, which merges on
   sign-in only; the table follows whichever browser has the table open.
-- **The GM cannot edit a player's character.** They suggest; the player applies. Suggestions
-  cover marks, conditions and a note only; anything else (gold, items, cards) goes in the note.

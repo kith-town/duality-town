@@ -25,6 +25,7 @@ import {
 import { CLOSED, type RollSaid, readClientMessage, TABLE_PROTOCOL } from '../../table/protocol'
 import { d1Sql } from '../db'
 import type { Env } from '../env'
+import type { GmEdited } from '../gmSheets'
 import type { Played } from '../kithCharacter'
 import type { Kept, Person, TableRoomApi } from './api'
 import { type MomentsEnv, postMoments, postRoll } from './moments'
@@ -98,6 +99,11 @@ export class TableRoom extends DurableObject implements TableRoomApi {
   /** A character deleted from its player's account (`../tables.ts`): every open screen loses it, and the seat stays. */
   dropCharacter(accountId: string, characterId: string): void {
     if (this.logic.dropCharacter(accountId, characterId)) this.broadcast()
+  }
+
+  /** The GM edited a player's sheet (`../gmSheets.ts`): every open screen has it, the player's too. */
+  gmEdited(accountId: string, character: GmEdited): void {
+    if (this.logic.gmEdited(accountId, character)) this.broadcast()
   }
 
   addFear(change: number): void {

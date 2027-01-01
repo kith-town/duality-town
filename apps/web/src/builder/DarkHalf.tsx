@@ -107,7 +107,7 @@ export function Vital({
 
 /** Whose sheet it is: their picture, name, class and heritage, and the campaign they are in. */
 function Who({
-  desk: { c, d, readOnly },
+  desk: { c, d, own },
   table,
   campaign
 }: {
@@ -115,7 +115,7 @@ function Who({
   table: AtTable | null
   campaign: { href: string; name: string; fear?: number } | undefined
 }) {
-  const back = table?.back ?? (readOnly ? null : { href: href.roster, label: 'All characters' })
+  const back = table?.back ?? (!own ? null : { href: href.roster, label: 'All characters' })
   return (
     <header className="who">
       {back && (
@@ -127,10 +127,10 @@ function Who({
           <span aria-hidden="true">‹</span> {back.label}
         </a>
       )}
-      <Artwork c={c} readOnly={readOnly} />
+      <Artwork c={c} readOnly={!own} />
       <div className="who-is">
         <h1>
-          {callName(c)} {c.private && !readOnly && <small className="private">Private</small>}
+          {callName(c)} {c.private && own && <small className="private">Private</small>}
         </h1>
         <p className="who-class">
           {classLine(d) || 'No class yet'}
@@ -418,7 +418,7 @@ export function DarkHalf({
   /** Opens them. */
   die: () => void
 }) {
-  const { c, d, play, readOnly } = desk
+  const { c, d, play, readOnly, own } = desk
   /** The band of the damage just taken, until its question is answered. */
   const [taken, setTaken] = useState<number | null>(null)
   const rail = useRef<HTMLDivElement>(null)
@@ -464,7 +464,7 @@ export function DarkHalf({
               onChange={stress => play({ stress })}
             />
             {/* The last Hit Point and a full Stress line, with the marks they follow. */}
-            <LastMarks {...{ c, d, readOnly, play, dying, die }} />
+            <LastMarks {...{ c, d, play, dying, die }} readOnly={!own} />
             <Conditions desk={desk} />
           </div>
           <div>

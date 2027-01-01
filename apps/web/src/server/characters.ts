@@ -18,6 +18,15 @@ export const CHARACTERS_PATH = '/api/characters'
 export const MAX_BODY_BYTES = 64 * 1024
 export const MAX_CHARACTERS = 200
 
+/** The list as the kit keeps it, whoever saves to it. */
+export const CHARACTER_LIST = {
+  table: 'characters',
+  one: 'character',
+  maxBytes: MAX_BODY_BYTES,
+  most: MAX_CHARACTERS,
+  isOne: isSaved
+} as const
+
 export type CharactersAnswer = { characters: unknown[]; deleted: string[] }
 
 /** The answer for an `/api/characters*` request, or `null` for a path that is not one. */
@@ -36,11 +45,7 @@ export function handleCharacters(
     return dropPortraits(sql, portraits, me.accountId, gone)
   }
   return handleSaved(request, sql, who, now, {
-    table: 'characters',
-    one: 'character',
-    maxBytes: MAX_BODY_BYTES,
-    most: MAX_CHARACTERS,
-    isOne: isSaved,
+    ...CHARACTER_LIST,
     saved: dropGone,
     // First: a room that can't be reached fails the delete, and the device sends it again.
     deleting: async (me, id) => {

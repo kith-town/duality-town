@@ -38,17 +38,17 @@ export function PhoneHead({
   /** Opens the death moves, while one is called for. */
   dying: (() => void) | null
 }) {
-  const { c, d, readOnly } = desk
+  const { c, d, own } = desk
   const passed = usePassed(marks, -HEAD)
   const over = page === 'sheet'
-  const back = table?.back ?? (readOnly ? null : { href: href.roster, label: 'All characters' })
+  const back = table?.back ?? (!own ? null : { href: href.roster, label: 'All characters' })
   return (
     <PhoneTop
       back={back}
       name={
         <>
           <h1>
-            {callName(c)} {c.private && !readOnly && <small className="private">Private</small>}
+            {callName(c)} {c.private && own && <small className="private">Private</small>}
           </h1>
           <p>{classLine(d) || 'No class yet'}</p>
         </>
@@ -56,7 +56,7 @@ export function PhoneHead({
       after={
         <>
           <Seal level={d.level} tier={d.tier} />
-          <Artwork c={c} readOnly={readOnly} small={at('story')} />
+          <Artwork c={c} readOnly={!own} small={at('story')} />
         </>
       }
       label="Sheet pages"

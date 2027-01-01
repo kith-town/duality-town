@@ -34,15 +34,13 @@ export async function sitAtTable(page: Page, character: unknown): Promise<TableS
   )
   await page.routeWebSocket('**/api/tables/e2e/socket/', ws => {
     ws.send(JSON.stringify(table))
-    // The room answers an assigned character or a settled suggestion by sending the table back.
+    // The room answers an assigned character by sending the table back.
     ws.onMessage(said => {
       if (said === 'ping') return
       const m = JSON.parse(String(said)) as ClientMessage
       const [mine, ...rest] = table.seats
       if (m.type === 'character' && mine)
         table.seats = [{ ...mine, character: m.character }, ...rest]
-      else if (m.type === 'resolve')
-        table.suggestions = table.suggestions.filter(s => s.id !== m.id)
       else return
       ws.send(JSON.stringify(table))
     })

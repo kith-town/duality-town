@@ -6,7 +6,6 @@
  */
 
 import { useEffect } from 'react'
-import { Suggestions } from '../campaigns/SeatSuggestions'
 import { SaveNotice } from '../components/SaveNotice'
 import { useWhichToKeep } from '../components/useWhichToKeep'
 import { useFocusOnMove } from '../lib/focus'
@@ -202,20 +201,7 @@ function OwnSheet({ c, page }: { c: Character; page: SheetPage }) {
               }
             : (kept ?? undefined)
         }
-        notice={
-          at ? (
-            <div id="suggested">
-              <Suggestions
-                tableId={at.id}
-                waiting={at.table.suggestions}
-                assigned={c}
-                brief={page !== 'sheet'}
-              />
-            </div>
-          ) : (
-            stepsDone(c) === REQUIRED_STEPS.length && <SeatWaiting c={c} />
-          )
-        }
+        notice={!at && stepsDone(c) === REQUIRED_STEPS.length && <SeatWaiting c={c} />}
       />
       {at && !carried && <SeatSync table={at.id} />}
     </>

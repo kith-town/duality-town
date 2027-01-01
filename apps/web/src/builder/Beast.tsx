@@ -20,7 +20,7 @@ type PlayFn = (patch: Partial<Play>) => void
 export const BeastTag = () => <i className="beast-tag">Beastform</i>
 
 /** The form the Druid is in, as what they attack with, or the way into one. */
-export function BeastBlock({ desk: { c, d, play, roll, deal } }: { desk: Desk }) {
+export function BeastBlock({ desk: { c, d, play, roll, deal, own } }: { desk: Desk }) {
   const [picking, setPicking] = useState(false)
   const b = d.beast
   const w = d.beastAttack
@@ -70,7 +70,9 @@ export function BeastBlock({ desk: { c, d, play, roll, deal } }: { desk: Desk })
         sum={damageSum(w, d)}
         how={`${w.range}, ${cap(b.trait)} ${signed(d.traits[b.trait]?.value ?? 0)}, ${w.type}`}
         attack={
-          ask ? { title: `Attack roll: ${askTitle(ask, d)}`, press: () => roll(ask) } : undefined
+          own && ask
+            ? { title: `Attack roll: ${askTitle(ask, d)}`, press: () => roll(ask) }
+            : undefined
         }
       >
         {b.advantages.length > 0 && (

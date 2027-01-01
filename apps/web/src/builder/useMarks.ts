@@ -6,7 +6,7 @@ import type { Character, Derived, Play } from './character'
 import { type Hands, handsOf } from './hands'
 import type { PlayFn } from './Sheet'
 import { asMarked } from './selfCare'
-import { allCharacters, updateCharacter } from './store'
+import { characterNow, updateCharacter } from './store'
 import type { Toast } from './UndoToast'
 import { shapeOf } from './wilds'
 
@@ -81,10 +81,10 @@ export function useMarks(c: Character, d: Derived) {
   }
   /** The marks are as this sheet left them. As saved: a new scar takes the Hope above its new maximum with it. */
   const settle = () => {
-    const saved = allCharacters().find(x => x.id === c.id)
+    const saved = characterNow(c.id)
     if (saved) own.current = JSON.stringify(stateOf(saved))
   }
-  // Marks changed by something else (a GM's suggestion, another device): Undo would wipe that too.
+  // Marks changed by something else (a GM's edit, another device): Undo would wipe that too.
   const marks = JSON.stringify(stateOf(c))
   const lastSeen = useRef(marks)
   useEffect(() => {

@@ -7,8 +7,6 @@
  * table holds a GM and a handful of players, so the whole state is a few
  * kilobytes and a diff protocol would buy nothing.
  */
-import { CONDITIONS } from '../builder/character'
-import { MAX_PROJECT_NAME, MAX_PROJECTS, MAX_START } from '../builder/projects'
 import { type Countdown, MAX_FEAR } from '../campaigns/encounter'
 import { type Rules, readRules } from '../campaigns/rulesets'
 
@@ -44,39 +42,8 @@ export type Seat = {
   character: unknown | null
 }
 
-/** The marks a suggestion may set, as the sheet keeps them. */
-export const SUGGESTED_MARKS = ['hp', 'stress', 'hope', 'armor'] as const
-export type SuggestedMark = (typeof SUGGESTED_MARKS)[number]
-export const MAX_NOTE = 500
-
-/**
- * A project's countdown as the GM would set it: its size, what is left, and
- * whether working on it takes an action roll. The name is for reading only.
- */
-export type ProjectChange = {
-  id: string
-  name: string
-  start: number
-  value: number
-  roll: boolean
-}
-
-/**
- * A change the GM suggests to a player's character. Only the owner applies
- * it, to their own sheet, or turns it down. Each part is optional: new values
- * for some marks, the whole list of conditions, a note in the GM's words.
- */
-export type Suggestion = {
-  id: string
-  /** The player whose character it is. */
-  to: string
-  at: number
-  marks?: Partial<Record<SuggestedMark, number>>
-  conditions?: string[]
-  /** Changes to the countdowns of projects the character has. */
-  projects?: ProjectChange[]
-  note?: string
-}
+/** Characters of a roll's detail the room keeps. */
+const MAX_DETAIL = 500
 
 export const ROLL_TONES = ['hope', 'fear', 'critical', 'damage'] as const
 export type RollTone = (typeof ROLL_TONES)[number]
@@ -101,9 +68,6 @@ export const MAX_ROLLS = 30
 export const POST_ROLL_PATH = '/relay/post-roll'
 /** `game`: the campaign's name, where its channel is another's too. */
 export type PostRollRequest = { channelId: string; roll: RollSaid; game?: string }
-
-/** What a player did with a suggestion, for the GM to read. */
-export type Answer = { id: string; to: string; at: number; applied: boolean }
 
 /**
  * The stop sign while it is up, as one socket sees it. The table never learns
@@ -145,12 +109,10 @@ export type TableSnapshot = {
   rules: Rules
   gm: { accountId: string; name: string }
   seats: Seat[]
-  /** Suggestions waiting: all of them for the GM, a player's own for a player. */
-  suggestions: Suggestion[]
+  /** Always empty: a page opened before January 2027 reads it, and breaks without it. */
+  suggestions: never[]
   /** This session's rolls, newest first. Missing from a room not yet on this version. */
   rolls?: TableRoll[]
-  /** For the GM: what players did with their last suggestions, newest first. */
-  answers?: Answer[]
   /**
    * How many sessions the GM has started here. A player's sheet that sees it
    * rise starts a new session itself (`builder/sessions.ts`).
@@ -165,8 +127,8 @@ export type TableSnapshot = {
 }
 
 /**
- * What a socket may send. The GM sets the table and suggests changes; a player
- * sets only their own character, settles suggestions made to it and shares rolls.
+ * What a socket may send. The GM sets the table; a player sets only their own character and
+ * shares rolls. A GM's edit of a player's sheet goes to the player's account (`server/gmSheets.ts`).
  */
 export type ClientMessage =
   | { type: 'name'; name: string }
@@ -174,9 +136,6 @@ export type ClientMessage =
   | { type: 'countdowns'; countdowns: Countdown[] }
   | { type: 'rules'; rules: Rules }
   | { type: 'character'; character: unknown | null }
-  | ({ type: 'suggest' } & Omit<Suggestion, 'id' | 'at'>)
-  /** `applied`: whether the player took it; a GM who withdraws it says nothing. */
-  | { type: 'resolve'; id: string; applied?: boolean }
   /** `id` is the browser's own, which it looks for in the next snapshot. */
   | { type: 'roll'; id: string; roll: RollSaid }
   /** The GM adds the Fear a player's roll gave them. */
@@ -231,56 +190,10 @@ export function rollSaid(x: unknown): RollSaid | null {
     who: who.slice(0, MAX_NAME),
     label: label.slice(0, MAX_NAME),
     result: result.slice(0, MAX_NAME),
-    detail: detail.slice(0, MAX_NOTE),
+    detail: detail.slice(0, MAX_DETAIL),
     tone,
     fear
   }
-}
-
-/** A suggestion's parts, checked: null when it has none or a part is wrong. */
-function suggest(m: Record<string, unknown>): ClientMessage | null {
-  if (typeof m.to !== 'string' || !m.to || m.to.length > 80) return null
-  const out: { type: 'suggest' } & Omit<Suggestion, 'id' | 'at'> = { type: 'suggest', to: m.to }
-  if (m.marks !== undefined) {
-    if (m.marks === null || typeof m.marks !== 'object' || Array.isArray(m.marks)) return null
-    const marks: Partial<Record<SuggestedMark, number>> = {}
-    for (const [k, v] of Object.entries(m.marks)) {
-      if (!(SUGGESTED_MARKS as readonly string[]).includes(k) || !int(v, 0, 99)) return null
-      marks[k as SuggestedMark] = v
-    }
-    if (Object.keys(marks).length) out.marks = marks
-  }
-  if (m.conditions !== undefined) {
-    if (!Array.isArray(m.conditions)) return null
-    const known = CONDITIONS as readonly string[]
-    if (!m.conditions.every(x => typeof x === 'string' && known.includes(x))) return null
-    out.conditions = known.filter(x => (m.conditions as string[]).includes(x))
-  }
-  if (m.projects !== undefined) {
-    if (!Array.isArray(m.projects) || m.projects.length > MAX_PROJECTS) return null
-    const list: ProjectChange[] = []
-    for (const x of m.projects) {
-      if (x === null || typeof x !== 'object') return null
-      const p = x as Record<string, unknown>
-      if (typeof p.id !== 'string' || !p.id || p.id.length > 40) return null
-      if (typeof p.name !== 'string' || typeof p.roll !== 'boolean') return null
-      if (!int(p.start, 1, MAX_START) || !int(p.value, 0, p.start)) return null
-      list.push({
-        id: p.id,
-        name: p.name.slice(0, MAX_PROJECT_NAME),
-        start: p.start,
-        value: p.value,
-        roll: p.roll
-      })
-    }
-    if (list.length) out.projects = list
-  }
-  if (m.note !== undefined) {
-    if (typeof m.note !== 'string') return null
-    const note = m.note.trim().slice(0, MAX_NOTE)
-    if (note) out.note = note
-  }
-  return out.marks || out.conditions || out.projects || out.note ? out : null
 }
 
 /** A socket's message, checked, or null for one the room does not take. */
@@ -314,16 +227,6 @@ export function readClientMessage(raw: string | ArrayBuffer): ClientMessage | nu
       const c = character(m.character)
       return c === undefined ? null : { type: 'character', character: c }
     }
-    case 'suggest':
-      return suggest(m)
-    case 'resolve':
-      return typeof m.id === 'string' && m.id.length <= 80
-        ? {
-            type: 'resolve',
-            id: m.id,
-            ...(typeof m.applied === 'boolean' ? { applied: m.applied } : {})
-          }
-        : null
     case 'roll': {
       const said = rollSaid(m.roll)
       if (!said || typeof m.id !== 'string' || !m.id || m.id.length > 80) return null

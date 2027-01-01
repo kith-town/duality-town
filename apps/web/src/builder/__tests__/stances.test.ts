@@ -1,6 +1,4 @@
 import { describe, expect, test } from 'bun:test'
-import { applySuggestion } from '../../campaigns/suggestions'
-import type { Suggestion } from '../../table/protocol'
 import { cardDice, oneMoreDie } from '../cardDice'
 import { type Character, clampPlay, derive, newCharacter, type Play, setClass } from '../character'
 import { boostsFor, focusOf } from '../classPools'
@@ -104,11 +102,6 @@ describe('stances', () => {
   test('Exacting turns up the 1s of added dice too', () => {
     const dice = [{ name: 'Slayer Dice', count: 60, sides: 4 }]
     expect(throwExtras(dice, { ones: true }).rolled.some(x => x.value === 1)).toBe(false)
-  })
-
-  test('hold when a GM suggests marks, which may be several hits', () => {
-    const c = martial('quick')
-    expect(applySuggestion(c, { marks: { hp: 3 } } as Suggestion).play.stance).toBe('quick')
   })
 
   test('Honed adds a die to a card that uses the Proficiency', () => {

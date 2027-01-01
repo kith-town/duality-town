@@ -64,20 +64,21 @@ function Drink({
 }
 
 /** Potions first, with what each does and its Use, then the rest. */
-export function Inventory({ desk: { c, d, play, readOnly } }: { desk: Desk }) {
+export function Inventory({ desk: { c, d, play, readOnly, own } }: { desk: Desk }) {
   /** Which item is open for changes, by its place in the bag. */
   const [editing, setEditing] = useState<number | null>(null)
   const items = c.play.inventory
   const put = (next: Item[]) => play({ inventory: next })
-  const drink = (name: string, taken: () => Partial<Play>, used?: () => void) => (
-    <Drink
-      name={name}
-      taken={taken}
-      desk={{ c, play }}
-      start={() => setEditing(null)}
-      {...(used ? { used } : {})}
-    />
-  )
+  const drink = (name: string, taken: () => Partial<Play>, used?: () => void) =>
+    own && (
+      <Drink
+        name={name}
+        taken={taken}
+        desk={{ c, play }}
+        start={() => setEditing(null)}
+        {...(used ? { used } : {})}
+      />
+    )
   /** The last of an item is used up: one open for changes below it moves up a place. */
   const closeUp = (it: Item, i: number) => () =>
     it.qty <= 1 && setEditing(at => (at === null || at < i ? at : at === i ? null : at - 1))
