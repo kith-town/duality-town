@@ -1,14 +1,15 @@
 /**
  * A signed-in GM's campaigns, kept in their account (`/api/campaigns`,
- * `src/server/campaigns.ts`) as well as in this browser: see `lib/sync.ts`.
+ * `src/server/campaigns.ts`) as well as in this browser: see `lib/savedList.ts`.
  */
-import { createAccountSync } from '../lib/sync'
+import { createAccountList } from '../lib/savedList'
 import { forgetAway } from '../table/awayCampaigns'
 import { upgrade } from './campaign'
 import { forgetAgreed, mergeCampaign } from './roomSync'
-import { allCampaigns, onLocalChange, replaceCampaigns } from './store'
+import { allCampaigns, onLocalChange, replaceCampaigns, updateCampaign } from './store'
+import { isAsked } from './whichToKeep'
 
-export const campaignSync = createAccountSync({
+export const campaignSync = createAccountList({
   api: '/api/campaigns/',
   listName: 'campaigns',
   deletedKey: 'duality.campaigns.deleted',
@@ -19,8 +20,10 @@ export const campaignSync = createAccountSync({
     forgetAway(id)
   },
   mergeItem: mergeCampaign,
+  asks: isAsked,
   upgrade,
   all: allCampaigns,
+  update: updateCampaign,
   replace: replaceCampaigns,
   onLocalChange
 })

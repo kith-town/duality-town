@@ -13,6 +13,7 @@ import type { AuthDeps } from '../auth/index'
 import { discordAvatar, handleAuth, identityOf } from '../auth/index'
 import { SESSION_MS, waitingFor } from '../auth/store'
 import { handleCharacters } from '../characters'
+import type { SavedSql } from '../db'
 import type { KithDeps } from '../kithTables'
 import { forgetPlayed } from '../tableClose'
 import { memoryStore } from './bucket'
@@ -49,7 +50,7 @@ afterEach(() => {
   ;(globalThis.fetch as unknown as { mockRestore: () => void }).mockRestore()
 })
 
-function deps(overrides: Partial<AuthDeps> = {}): AuthDeps {
+function deps(overrides: Partial<Omit<AuthDeps, 'sql'>> = {}): AuthDeps & { sql: SavedSql } {
   return { sql: testSql(), discord: { clientId: 'client', clientSecret: 'secret' }, ...overrides }
 }
 
@@ -337,6 +338,7 @@ describe('exporting an account', () => {
           createdAt: 8
         }
       ],
+      savedEdits: [],
       seats: [{ tableId: 't1', joinedAt: 9 }],
       discordChannels: [{ channelId: '111', guildId: '222', campaignId: 'c1', boundAt: 10 }],
       discordChannelsLetGo: [{ channelId: '333', campaignId: 'c1' }],

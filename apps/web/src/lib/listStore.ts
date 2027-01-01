@@ -1,14 +1,13 @@
 /**
  * A list kept in this browser's localStorage (characters, campaigns): one external store, so every
- * component and every tab sees the same list, with a word to `lib/sync.ts` of each change made on
+ * component and every tab sees the same list, with a word to `lib/savedList.ts` of each change made on
  * this device. `server/savedItems.ts` is the account's side of the same lists.
  */
+import type { LocalChange, SavedItem } from 'kithtown/saving/browser'
 import { useSyncExternalStore } from 'react'
 import { type Last, type LastKind, pruneLast } from './lastOpened'
-import type { Synced } from './mergeLists'
-import type { LocalChange } from './sync'
 
-type Item = Synced & { version: number }
+type Item = SavedItem & { version: number }
 
 export function createListStore<T extends Item>({
   key,
@@ -109,7 +108,8 @@ export function createListStore<T extends Item>({
       write([...items, ...all()])
       for (const item of items) tell({ kind: 'save', item })
     },
-    update(id: string, change: (item: T) => T) {
+    /** `source`: what made the change, where it was not the player (`BY_SITE`). */
+    update(id: string, change: (item: T) => T, source?: string) {
       let saved: T | undefined
       let was: T | undefined
       write(
@@ -123,7 +123,7 @@ export function createListStore<T extends Item>({
           return saved
         })
       )
-      if (saved && was) tell({ kind: 'save', item: saved, was })
+      if (saved && was) tell({ kind: 'save', item: saved, was, source })
     }
   }
 }

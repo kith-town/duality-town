@@ -81,6 +81,23 @@ export const OWNED: readonly Owned[] = [
   },
   saved('campaigns'),
   {
+    table: 'saved_ops',
+    gone: MINE,
+    as: 'savedEdits',
+    // The newest, up to five million characters, as the file has to fit in a Worker's memory.
+    read: `select list, unit_id as id, at, kind, source, patch, unset, before from (
+        select *, sum(length(patch) + length(before)) over (order by at desc, id) as held
+        from saved_ops where ${MINE})
+      where held <= 5000000 order by list, unit_id, seq`,
+    shape: rows =>
+      rows.map(({ patch, before, unset, ...row }) => ({
+        ...row,
+        changed: parsed(patch),
+        before: parsed(before),
+        ...(unset == null ? {} : { removed: parsed(unset) })
+      }))
+  },
+  {
     table: 'table_seats',
     gone: `${MINE} or ${MY_TABLES}`,
     as: 'seats',

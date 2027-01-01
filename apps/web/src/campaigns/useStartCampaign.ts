@@ -60,7 +60,7 @@ type Going = {
   stop: () => void
 }
 
-/** Links them, and sends what was waiting here for it (`notLinked` in `lib/sync.ts`). */
+/** Links them, and sends what was waiting here for it (the status `notYet`). */
 async function link(): Promise<Start> {
   const start = await linkToKith()
   if (start.linked) campaignSync.refresh()

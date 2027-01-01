@@ -59,6 +59,17 @@ const STOP_KEY: keyof Meta = 'stopSign'
 /** What `apply` did with a message: changed the table, had nothing to change, or refused it. */
 export type Applied = 'changed' | 'ignored' | 'refused'
 
+/**
+ * A character stamped no later than now: the account stamps its copy by this clock, so one from a
+ * device whose clock runs ahead must not stay the newer of the two.
+ */
+function byThisClock<T>(character: T, now: number): T {
+  const { updatedAt } = character as { updatedAt?: unknown }
+  return typeof updatedAt === 'number' && updatedAt > now
+    ? { ...character, updatedAt: now }
+    : character
+}
+
 /** How soon after one session starts another press is the same press. */
 export const SESSION_AGAIN_MS = 10_000
 
@@ -337,7 +348,7 @@ export class TableLogic {
       if (m.character !== null && this.holdsNewer(accountId, m.character)) return 'ignored'
       this.sql.exec(
         'update seats set character = ? where account_id = ?',
-        m.character === null ? null : JSON.stringify(m.character),
+        m.character === null ? null : JSON.stringify(byThisClock(m.character, now)),
         accountId
       )
       return 'changed'

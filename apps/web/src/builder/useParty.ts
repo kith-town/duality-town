@@ -6,6 +6,7 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { href } from '../campaigns/store'
 import { sessionState, subscribeSession } from '../lib/auth/session'
+import { BY_SITE } from '../lib/savedList'
 import type { RollSaid, TableSnapshot } from '../table/protocol'
 import { sendTo, useTablesLive } from '../table/socket'
 import { useTables } from '../table/tables'
@@ -24,7 +25,7 @@ export function catchUp(tableId: string, table: TableSnapshot, characterId: stri
   if (!c) return
   const allies = partyOf(table, table.you.accountId, { campaign: '', sheet: () => '' }).allies
   const caught = catchSession(c, derive(c), tableId, table.session ?? 0, allies)
-  if (caught) updateCharacter(characterId, () => caught)
+  if (caught) updateCharacter(characterId, () => caught, BY_SITE)
 }
 
 /** The tables the character is brought to, once they answer: the one whose rules the sheet carries leads. */

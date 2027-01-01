@@ -2,7 +2,7 @@
  * Weapons and armor the table made up, kept on the character that has them. They are the SRD's
  * shape, so the sheet reads them as it reads its own: a feature's "+1 to Evasion" counts.
  */
-import { merge3 } from '../lib/merge3'
+import { merge3 } from 'kithtown/saving'
 import { type Character, levelOf, tierOf, UNARMED } from './character'
 import { type Armor, find, type Weapon } from './data'
 import { handsFull, setPrimary } from './hands'

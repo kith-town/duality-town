@@ -8,9 +8,9 @@
  */
 
 import type { Identity } from './auth/index'
-import type { Sql } from './db'
+import type { SavedSql } from './db'
 import { dropPortraits, type PortraitStore, portraitKeys } from './portraits'
-import { handleSaved } from './savedItems'
+import { handleSaved, isSaved } from './savedItems'
 import { dropFromTables, type TableRooms } from './tables'
 
 export const CHARACTERS_PATH = '/api/characters'
@@ -23,7 +23,7 @@ export type CharactersAnswer = { characters: unknown[]; deleted: string[] }
 /** The answer for an `/api/characters*` request, or `null` for a path that is not one. */
 export function handleCharacters(
   request: Request,
-  sql: Sql,
+  sql: SavedSql,
   who: (request: Request) => Promise<Identity | null>,
   now = Date.now(),
   portraits?: PortraitStore,
@@ -40,6 +40,7 @@ export function handleCharacters(
     one: 'character',
     maxBytes: MAX_BODY_BYTES,
     most: MAX_CHARACTERS,
+    isOne: isSaved,
     saved: dropGone,
     // First: a room that can't be reached fails the delete, and the device sends it again.
     deleting: async (me, id) => {

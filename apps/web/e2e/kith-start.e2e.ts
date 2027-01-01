@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
+import { savedList } from './_saved'
 
 /** Starting a campaign asks Kith.town first (`src/campaigns/useStartCampaign.ts`), its answers played here. */
 
@@ -13,12 +14,8 @@ async function signedIn(page: Page, start: Start) {
     route.fulfill({ json: { account: 'acct', name: 'Rae', avatarUrl: null } })
   )
   await page.route('**/api/tables/', route => route.fulfill({ json: { tables: [], away: [] } }))
-  await page.route(/\/api\/(campaigns|characters)\/$/, route =>
-    route.fulfill({ json: { campaigns: [], characters: [], deleted: [] } })
-  )
-  await page.route(/\/api\/campaigns\/abc12345\/$/, route =>
-    route.fulfill({ json: route.request().postDataJSON() })
-  )
+  for (const list of ['campaigns', 'characters'] as const)
+    await page.route(`**/api/${list}/`, savedList(list).answer)
   await page.route('**/api/campaigns/start/', route => {
     if (route.request().method() === 'GET') return route.fulfill({ json: start })
     const body = route.request().postDataJSON()

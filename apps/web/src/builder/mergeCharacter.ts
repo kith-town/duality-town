@@ -1,5 +1,4 @@
-import { merge3 } from '../lib/merge3'
-import { mergeText } from '../lib/mergeText'
+import { merge3, mergeText } from 'kithtown/saving'
 import { type Character, clampPlay } from './character'
 import { mergeOwn } from './homebrew'
 import { mergeHands } from './mergeHands'

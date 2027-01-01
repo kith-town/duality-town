@@ -1,7 +1,8 @@
 /** What a page may say before it is known who is here and what their account holds. */
+import type { SavedStatus } from 'kithtown/saving/browser'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { SESSION_UNKNOWN, sessionState, subscribeSession } from './auth/session'
-import type { SyncStatus } from './syncStatus'
+import { hasAnswered } from './savedList'
 
 const useSession = () => useSyncExternalStore(subscribeSession, sessionState)
 
@@ -19,7 +20,7 @@ export function useWaited(): boolean {
 }
 
 /** True until the session is known and, signed in, the account's first copy is in. */
-export function useSettling(sync: SyncStatus): boolean {
+export function useSettling(sync: SavedStatus): boolean {
   const { status } = useSession()
   const waited = useWaited()
   if (waited) return false
@@ -30,15 +31,14 @@ export function useSettling(sync: SyncStatus): boolean {
  * Why a list that looks empty may not be: who is signed in is not known, or their
  * account has not answered. Null once either has, and stays so through each retry.
  */
-export function useUnreached(sync: SyncStatus, what: string): string | null {
+export function useUnreached(sync: SavedStatus, what: string): string | null {
   const session = useSession()
   const { status } = session
   const who = session.status === 'signedIn' ? session.account.account : null
   const settling = useSettling(sync)
   /** The account that has answered: another's answer says nothing of this one. */
   const [answered, setAnswered] = useState<string | null>(null)
-  const answers =
-    status === 'signedIn' && (sync === 'saved' || sync === 'tooLarge' || sync === 'notLinked')
+  const answers = status === 'signedIn' && hasAnswered(sync)
   useEffect(() => {
     if (answers) setAnswered(who)
     else if (status === 'signedOut') setAnswered(null)
