@@ -129,6 +129,9 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   count; each player's browser that holds the assigned character starts the session on it once
   (`sessions.ts`: once-per-session uses back, a Hope per Luckbringer) and keeps the count in
   `play.sessions`, so a character seeing a table for the first time starts nothing.
+  The GM's "Level up the party" (`LevelParty.tsx`) gives each seated character below level 10 one
+  level to take (`table/levelUp.ts`, kept by the room by character): the player's own sheet offers
+  it until they have, and the GM sees who hasn't. Only the player's Level up changes the character.
   A domain card's own dice are read from its text (`cardDice.ts`) and rolled in the same tray, beside
   any other dice and Help an Ally (`LooseDice.tsx`). A full Stress track and the last Hit Point ask for
   what the SRD does next (`LastMarks.tsx`); vault swaps are in `DeckMoves.tsx`.

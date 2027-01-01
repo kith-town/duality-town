@@ -473,6 +473,49 @@ describe('a table room', () => {
     expect(room.snapshot('rae')?.session).toBe(1)
   })
 
+  it('levels up the party: one level each, until everyone has taken it', () => {
+    const room = opened()
+    room.seat({ accountId: 'sol', name: 'Sol' }, 2)
+    const bring = (who: string, id: string, level: number) =>
+      room.apply(who, {
+        type: 'character',
+        character: { ...character, id, levels: Array(level - 1).fill({}) }
+      })
+    const given = () => room.snapshot('rae')?.levelUp
+    const press = () => room.apply('gm', { type: 'level-up' })
+    expect(press()).toBe('ignored')
+    bring('rae', 'c1', 3)
+    bring('sol', 'c2', 1)
+    expect(room.apply('rae', { type: 'level-up' })).toBe('refused')
+    expect(press()).toBe('changed')
+    expect(given()).toEqual({ c1: 4, c2: 2 })
+    bring('rae', 'c1', 4)
+    // Pressed again before Sol has: nobody is given two.
+    expect(press()).toBe('ignored')
+    bring('sol', 'c2', 2)
+    expect(given()).toBeUndefined()
+    expect(press()).toBe('changed')
+    expect(given()).toEqual({ c1: 5, c2: 3 })
+    // Another character in Sol's seat: the first keeps its level for when it is back.
+    bring('rae', 'c1', 5)
+    bring('sol', 'c9', 1)
+    expect(given()).toEqual({ c2: 3 })
+    bring('sol', 'c2', 2)
+    expect(press()).toBe('ignored')
+    expect(room.apply('gm', { type: 'level-up', off: true })).toBe('changed')
+    expect(given()).toBeUndefined()
+    // The last to owe one leaves, or deletes the character: that ends it.
+    press()
+    bring('rae', 'c1', 6)
+    room.dropCharacter('sol', 'c2')
+    expect(given()).toBeUndefined()
+    bring('sol', 'c2', 2)
+    press()
+    bring('rae', 'c1', 7)
+    room.unseat('sol')
+    expect(given()).toBeUndefined()
+  })
+
   it('keeps the newer copy of a character when an old device sends its own', () => {
     const room = opened()
     const held = () => room.snapshot('gm')?.seats[0]?.character

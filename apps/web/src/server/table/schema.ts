@@ -3,6 +3,7 @@
 import type { StopState } from 'kithtown/kith/worker'
 import type { Countdown } from '../../campaigns/encounter'
 import type { Rules } from '../../campaigns/rulesets'
+import type { LevelUp } from '../../table/levelUp'
 import type { Person } from './api'
 
 /** What the room keeps in its `meta` table, by key. */
@@ -19,6 +20,8 @@ export type Meta = {
   session: number
   /** When the last of them started. */
   sessionAt: number
+  /** The level each character is to reach, since the GM leveled up the party; null for none. */
+  levelUp: LevelUp | null
   /** The highest `triggered` posted to Discord per countdown id (`takeMoments`), so none posts twice. */
   posted: Record<string, number>
   /** The stop sign: a copy of Kith.town's, for a campaign linked there (`../stop.ts`). */

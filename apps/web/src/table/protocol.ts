@@ -9,6 +9,7 @@
  */
 import { type Countdown, MAX_FEAR } from '../campaigns/encounter'
 import { type Rules, readRules } from '../campaigns/rulesets'
+import type { LevelUp } from './levelUp'
 
 /** The subprotocol a table socket speaks; the room refuses a socket without it. */
 export const TABLE_PROTOCOL = 'duality-table.v1'
@@ -118,6 +119,8 @@ export type TableSnapshot = {
    * rise starts a new session itself (`builder/sessions.ts`).
    */
   session: number
+  /** The level each character is to reach, since the GM leveled up the party. */
+  levelUp?: LevelUp
   /** The stop sign, while it is up. A room not yet restarted sends none. */
   stop?: StopNow | null
   /** The last pause to be over, by when it went up (`StopNow.at`); 0 for none. */
@@ -142,6 +145,8 @@ export type ClientMessage =
   | { type: 'took'; id: string }
   /** The GM starts a new session for the whole table. */
   | { type: 'session' }
+  /** The GM levels up the party, or takes that back. */
+  | { type: 'level-up'; off?: true }
 
 export type ServerMessage = TableSnapshot | { type: 'refused'; reason: string }
 
@@ -236,6 +241,8 @@ export function readClientMessage(raw: string | ArrayBuffer): ClientMessage | nu
       return typeof m.id === 'string' && m.id.length <= 80 ? { type: 'took', id: m.id } : null
     case 'session':
       return { type: 'session' }
+    case 'level-up':
+      return { type: 'level-up', ...(m.off === true ? { off: true } : {}) }
     default:
       return null
   }

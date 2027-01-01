@@ -636,6 +636,9 @@ button.th-band:hover:not(:disabled) {
 .part-head .lnk {
   margin: -0.15rem 0 -0.15rem auto;
 }
+.part-head > st-button > .mini {
+  margin-left: auto;
+}
 
 /* The trait a class casts with: its own box in gold, a spark in the corner, and no taller for it. */
 @media screen {
@@ -1176,7 +1179,7 @@ button.th-band:hover:not(:disabled) {
   padding-top: 1rem;
 }
 .halves .notice,
-.suggestion {
+.halves .suggestion {
   --ink-muted: var(--ink-soft);
   margin: 0;
   padding: 0.75rem 1.1rem;
