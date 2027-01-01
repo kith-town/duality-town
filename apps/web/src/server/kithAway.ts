@@ -5,18 +5,6 @@
  */
 
 import { notAwaySql } from 'kithtown/kith/worker'
-import type { Sql } from './db'
 
 /** SQL: the live table `t` (its alias) is not hidden with its Kith.town campaign. */
 export const notAway = (t: string): string => notAwaySql(`${t}.id`)
-
-/** Whether a Kith.town campaign is hidden just now. */
-export async function isAway(sql: Sql, kithCampaignId: string | null): Promise<boolean> {
-  if (kithCampaignId === null) return false
-  return (
-    (await sql.first(
-      'select 1 as away from kith_away where kith_campaign_id = ?',
-      kithCampaignId
-    )) !== null
-  )
-}

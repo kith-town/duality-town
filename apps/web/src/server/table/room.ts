@@ -12,6 +12,7 @@
  * and enforces roles itself.
  */
 
+import type { StopHeard } from 'kithtown/kith/worker'
 import {
   forgetStopPresser,
   hearKithStop,
@@ -40,7 +41,7 @@ import {
 } from '../../table/protocol'
 import { type Played, playedOf } from '../kithCharacter'
 import type { Kept, Person } from './api'
-import type { StopHeard, StopRaised, StopTurn } from './pause'
+import type { StopRaised, StopTurn } from './pause'
 import { type Meta, MIGRATIONS } from './schema'
 
 /** The Durable Object's SQLite (the kit's `storageSql`), or `bun:sqlite` in a test. */

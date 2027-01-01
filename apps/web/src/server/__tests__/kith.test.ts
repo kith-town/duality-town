@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'bun:test'
 import type { CampaignCopy } from 'kithtown/client'
 import { fakeKith } from 'kithtown/client/testing'
+import { CampaignRefusal } from 'kithtown/kith/worker'
 import type { TableInfo } from '../../table/protocol'
 import type { Identity } from '../auth/index'
-import { KITH_REFUSALS } from '../kith'
 import { handleTables, type TableRooms } from '../tables'
 import { testSql } from './db'
 import * as kithed from './kithed'
@@ -172,7 +172,7 @@ describe('a live table run on Kith', () => {
     }
     expect(seen.table).toMatchObject({
       name: 'The Hollow Crown',
-      url: 'https://kith.town/table/campaign/c1'
+      url: 'https://kith.town/campaigns/c1'
     })
     expect(kith.state.viewers.at(-1)).toBe('2')
     const tables = (await (await call(RAE, 'GET', '')).json()) as { tables: TableInfo[] }
@@ -183,12 +183,12 @@ describe('a live table run on Kith', () => {
     const { call, table, sql } = world()
     const t = await table()
     const read = async () => (await (await call(RAE, 'GET', `${t.id}/kith/`)).json()) as object
-    expect(await read()).toEqual({ table: null, why: 'setup' })
+    expect(await read()).toEqual({ campaignId: null, table: null, why: 'setup' })
     // A campaign there that does not open to this player, seat asked for or not.
     sql.sqlite
       .query("insert or replace into kith_campaigns (id, kith_campaign_id) values (?, 'other')")
       .run(t.id)
-    expect(await read()).toEqual({ table: null, why: 'unseated' })
+    expect(await read()).toEqual({ campaignId: 'other', table: null, why: 'unseated' })
   })
 
   it('shows nothing of it to a stranger', async () => {
@@ -220,6 +220,7 @@ describe('a live table run on Kith', () => {
     await link(t.id)
     kith.state.up = false
     expect((await (await call(RAE, 'GET', `${t.id}/kith/`)).json()) as object).toEqual({
+      campaignId: 'c1',
       table: null,
       why: 'away'
     })
@@ -227,11 +228,11 @@ describe('a live table run on Kith', () => {
     kith.state.odd = true
     const odd = await call(RAE, 'GET', `${t.id}/kith/`)
     expect(odd.status).toBe(200)
-    expect((await odd.json()) as object).toEqual({ table: null, why: 'away' })
+    expect((await odd.json()) as object).toEqual({ campaignId: 'c1', table: null, why: 'away' })
     kith.state.odd = false
     expect(
       (await (await call(RAE, 'GET', `${t.id}/kith/`, undefined, false)).json()) as object
-    ).toEqual({ table: null, why: 'away' })
+    ).toEqual({ campaignId: 'c1', table: null, why: 'away' })
   })
 })
 
@@ -312,7 +313,9 @@ describe('the Safety tab, which Kith.town keeps', () => {
     }
     const got = await call(RAE, 'GET', path)
     expect(got.status).toBe(404)
-    expect((await got.json()) as unknown).toEqual({ errorMessage: KITH_REFUSALS.unmet })
+    expect((await got.json()) as unknown).toEqual({
+      errorMessage: new CampaignRefusal('unmet').message
+    })
   })
 
   it('says so when Kith.town is away, and has none for a campaign not there', async () => {
@@ -320,7 +323,9 @@ describe('the Safety tab, which Kith.town keeps', () => {
     kith.state.up = false
     const away = await call(RAE, 'GET', path)
     expect(away.status).toBe(503)
-    expect((await away.json()) as unknown).toEqual({ errorMessage: KITH_REFUSALS.unreachable })
+    expect((await away.json()) as unknown).toEqual({
+      errorMessage: new CampaignRefusal('unreachable').message
+    })
     const alone = world()
     const t = await alone.table()
     expect(

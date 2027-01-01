@@ -2,12 +2,12 @@ import { describe, expect, it } from 'bun:test'
 import type { CampaignCopy } from 'kithtown/client'
 import type { Identity } from '../auth/index'
 import { forgetAccount } from '../auth/store'
-import { letCampaignsGo } from '../kithChange'
 import { kithOf } from '../kithTables'
-import { forgetTables, wake } from '../tables'
+import { giveUpTables } from '../tableClose'
+import { wake } from '../tables'
 import { GM, KIT, person, RAE, who, world } from './kithed'
 
-/** Changes to a campaign, made on Kith.town first (`src/server/kithChange.ts`). */
+/** Changes to a campaign, made on Kith.town first (`src/server/kithTables.ts`). */
 
 async function linked() {
   const w = world()
@@ -217,6 +217,29 @@ describe('a campaign that is not on Kith.town', () => {
   })
 })
 
+describe('a campaign deleted before, though its table stayed', () => {
+  const deleted = async () => {
+    const w = await linked()
+    await w.sql.run('update campaigns set deleted_at = 1')
+    return w
+  }
+
+  it('is still its players’ to leave, and goes from Kith.town when it is closed', async () => {
+    const { change, last, here } = await deleted()
+    expect((await change.leave()).status).toBe(204)
+    expect((await change.delete()).status).toBe(204)
+    expect(last()?.body).toEqual({ change: 'delete' })
+    expect(await here()).toBeNull()
+  })
+
+  it('goes from Kith.town with its GM’s account', async () => {
+    const w = await deleted()
+    expect(await giveUpTables({ ...w, kith: w.kith.binding }, GM)).toBeNull()
+    expect(w.last()?.body).toEqual({ change: 'delete' })
+    expect(await w.here()).toBeNull()
+  })
+})
+
 describe('a campaign deleted before it is linked', () => {
   it('goes from Kith.town too, which made one for it', async () => {
     const { sql, kith, save, open, campaigns, here } = world()
@@ -293,7 +316,7 @@ describe('a campaign’s name', () => {
     const { tables, id } = await linked()
     expect((await tables(RAE, 'PUT', `${id}/name/`, { name: 'Dusk' })).status).toBe(403)
     expect((await tables(GM, 'PUT', `${id}/name/`, { name: ' ' })).status).toBe(400)
-    expect((await tables(KIT, 'PUT', `${id}/name/`, { name: 'Dusk' })).status).toBe(403)
+    expect((await tables(KIT, 'PUT', `${id}/name/`, { name: 'Dusk' })).status).toBe(404)
   })
 })
 
@@ -302,12 +325,12 @@ describe('deleting an account', () => {
     const { sql, rooms, kith, open } = await linked()
     const deps = { sql, rooms, kith: kith.binding }
     kith.state.up = false
-    expect(await letCampaignsGo(deps, GM)).toMatchObject({ status: 503 })
-    expect(await letCampaignsGo(deps, RAE)).toBeNull()
+    expect(await giveUpTables(deps, GM)).toMatchObject({ status: 503 })
+    expect(await giveUpTables(deps, RAE)).toBeNull()
     kith.state.up = true
     // With nobody at it to take it.
     await sql.run('delete from table_seats')
-    expect(await letCampaignsGo(deps, GM)).toBeNull()
+    expect(await giveUpTables(deps, GM)).toBeNull()
     expect(kith.state.copy).toBeNull()
     // Kept after all, it is linked again as its GM opens it.
     await open()
@@ -315,8 +338,8 @@ describe('deleting an account', () => {
     // Kith.town says they don’t run it there: nothing holds the account back.
     const no = { error: { code: 'forbidden', message: 'No.' } }
     const refusing = { fetch: async () => Response.json(no, { status: 403 }) }
-    expect(await letCampaignsGo({ ...deps, kith: refusing }, GM)).toBeNull()
-    expect(await letCampaignsGo(deps, who('nobody', '777777777777777777'))).toBeNull()
+    expect(await giveUpTables({ ...deps, kith: refusing }, GM)).toBeNull()
+    expect(await giveUpTables(deps, who('nobody', '777777777777777777'))).toBeNull()
   })
 
   it('goes to its longest player on Kith.town as its GM’s account does', async () => {
@@ -324,13 +347,12 @@ describe('deleting an account', () => {
     const deps = { sql, rooms, kith: kith.binding }
     await send({ players: [person(RAE.discordId), person(KIT.discordId)] })
     await sql.run('update table_seats set joined_at = 1 where account_id = ?', KIT.accountId)
-    expect(await letCampaignsGo(deps, GM)).toBeNull()
+    expect(await giveUpTables(deps, GM)).toBeNull()
     expect(last()).toEqual({
       viewer: GM.discordId,
       body: { change: 'hand-over', person: person(KIT.discordId).person }
     })
     expect(kith.state.copy?.link).toBe(copy.link)
-    await forgetTables(sql, GM.accountId, rooms)
     await forgetAccount(sql, GM.accountId)
     expect(await here()).toMatchObject({ gm: KIT.accountId, seats: [RAE.accountId] })
   })
@@ -345,9 +367,8 @@ describe('deleting an account', () => {
           ? Response.json(no, { status: 403 })
           : real(request)
     }
-    expect(await letCampaignsGo({ sql, rooms, kith: binding }, GM)).toBeNull()
+    expect(await giveUpTables({ sql, rooms, kith: binding }, GM)).toBeNull()
     expect(last()?.body).toEqual({ change: 'delete' })
-    await forgetTables(sql, GM.accountId, rooms)
     await forgetAccount(sql, GM.accountId)
     expect(await here()).toMatchObject({ gm: RAE.accountId, seats: [], name: 'Marlowe' })
     // Its own from here, it is linked again as its new GM opens it.
@@ -357,8 +378,7 @@ describe('deleting an account', () => {
   it('goes to a player here where Kith.town had let it go already', async () => {
     const { sql, rooms, kith, here } = await linked()
     kith.state.copy = null
-    expect(await letCampaignsGo({ sql, rooms, kith: kith.binding }, GM)).toBeNull()
-    await forgetTables(sql, GM.accountId, rooms)
+    expect(await giveUpTables({ sql, rooms, kith: kith.binding }, GM)).toBeNull()
     expect(await here()).toMatchObject({ gm: RAE.accountId, seats: [] })
   })
 })
@@ -397,8 +417,9 @@ describe('handing a campaign to another GM', () => {
             ? () => Promise.reject(new Error('room down'))
             : room[is as keyof typeof room]
       })
-    const who = { accountId: GM.accountId, viewer: GM.discordId }
-    expect(await kithOf({ ...alone, rooms: down }).handOver(w.id, who, RAE.accountId)).toBeNull()
+    expect(
+      await kithOf({ ...alone, rooms: down }).handOver(GM, w.id, RAE.accountId)
+    ).toBeUndefined()
     const now = { gm: RAE.accountId, seats: [GM.accountId] }
     expect(await w.here()).toMatchObject({ ...now, room: { gm: GM.accountId } })
     await wake(w.sql, w.id, w.rooms)
@@ -416,10 +437,9 @@ describe('handing a campaign to another GM', () => {
           ? Promise.reject(new Error('database down'))
           : w.sql.run(text, ...values)
     }
-    const who = { accountId: GM.accountId, viewer: GM.discordId }
-    await expect(
-      kithOf({ ...alone, sql: full }).handOver(w.id, who, RAE.accountId)
-    ).rejects.toThrow('database down')
+    await expect(kithOf({ ...alone, sql: full }).handOver(GM, w.id, RAE.accountId)).rejects.toThrow(
+      'database down'
+    )
     const was = { gm: GM.accountId, seats: [RAE.accountId] }
     expect(await w.here()).toMatchObject({ ...was, room: was })
   })

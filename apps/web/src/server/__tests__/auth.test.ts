@@ -10,9 +10,11 @@ import {
   signInFor
 } from '../../lib/auth/paths'
 import type { AuthDeps } from '../auth/index'
-import { discordAvatar, handleAuth, identityOf, KITH_AWAY } from '../auth/index'
+import { discordAvatar, handleAuth, identityOf } from '../auth/index'
 import { SESSION_MS, waitingFor } from '../auth/store'
 import { handleCharacters } from '../characters'
+import type { KithDeps } from '../kithTables'
+import { forgetPlayed } from '../tableClose'
 import { memoryStore } from './bucket'
 import { testSql } from './db'
 
@@ -213,7 +215,9 @@ describe('deleting an account', () => {
 
   /** An account with one character here, and Kith.town beside it. */
   async function withCharacter(kith = fakeKith()) {
-    const d = deps({ kith: kith.binding })
+    const made = deps({ kith: kith.binding })
+    const taken: KithDeps = { sql: made.sql, rooms: () => ({}) as never, kith: kith.binding }
+    const d = { ...made, forgetCharacters: forgetPlayed.bind(null, taken) }
     // The stand-in Kith.town can't say whose a Discord is, so it is not there for the sign-in.
     const session = await signedIn({ ...d, kith: undefined })
     const me = await identityOf(get(AUTH_PATHS.session, session), d.sql)
@@ -242,19 +246,24 @@ describe('deleting an account', () => {
     kith.state.up = false
     const res = await answer(post(AUTH_PATHS.deleteAccount, session), d)
     expect(res.status).toBe(503)
-    expect(await res.json()).toEqual({ errorMessage: KITH_AWAY })
+    expect(await res.json()).toEqual({
+      errorMessage:
+        'Your account was not deleted. Kith.town can’t be reached just now. Try again in a moment.'
+    })
     expect(await d.sql.all('select id from characters')).toHaveLength(2)
     expect((await answer(get(AUTH_PATHS.session, session), d)).status).toBe(200)
   })
 
   it('deletes nothing while a campaign it runs can’t come off Kith.town', async () => {
     const { d, session } = await withCharacter()
-    const letCampaignsGo = async () => ({ status: 503, message: 'Try again soon.' })
-    const res = await answer(post(AUTH_PATHS.deleteAccount, session), { ...d, letCampaignsGo })
-    expect(res.status).toBe(503)
-    expect(await res.json()).toEqual({
-      errorMessage: 'Your account was not deleted. Try again soon.'
+    const giveUpCampaigns = async () =>
+      Response.json({ errorMessage: 'Try again soon.' }, { status: 503 })
+    const res = await answer(post(AUTH_PATHS.deleteAccount, session), {
+      ...d,
+      giveUpCampaigns
     })
+    expect(res.status).toBe(503)
+    expect(await res.json()).toEqual({ errorMessage: 'Try again soon.' })
     expect(await d.sql.all('select id from characters')).toHaveLength(2)
   })
 })

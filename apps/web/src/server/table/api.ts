@@ -1,7 +1,8 @@
 /** What a table's room is told and answers, for the Worker's side of it. */
 
+import type { StopHeard } from 'kithtown/kith/worker'
 import type { Played } from '../kithCharacter'
-import type { StopHeard, StopRaised, StopTurn } from './pause'
+import type { StopRaised, StopTurn } from './pause'
 import type { TableLogic } from './room'
 
 export type Person = { accountId: string; name: string }

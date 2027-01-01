@@ -13,7 +13,7 @@
  * other site. It posts in the campaign's Discord, never saying who, and tells the
  * GM who it was. The room keeps a copy, so the pause is on every screen here at
  * once, and still works while Kith.town is away; what is done on Kith.town, or on
- * another site, comes back through `KithSite.stopped` ({@link stopped}). This
+ * another site, comes back through `KithSite.stopped` (`stops` in `./kithTables.ts`). This
  * site's own bot posts only where Kith.town doesn't answer, or has no channel for
  * the campaign.
  */
@@ -21,20 +21,13 @@
 import type { RelayBinding } from 'kithtown/bot/relay'
 import { relayClient } from 'kithtown/bot/relay'
 import type { KithBinding } from 'kithtown/client'
-import {
-  accountsOfKith,
-  pressKithStop,
-  resumeKithStop,
-  type StoppedAnswer,
-  stoppedOf,
-  tellStop
-} from 'kithtown/kith/worker'
+import { pressKithStop, resumeKithStop, tellStop } from 'kithtown/kith/worker'
 import type { StopPressed } from '../table/protocol'
-import { type Identity, json, KITH_PEOPLE } from './auth/index'
+import { type Identity, json } from './auth/index'
 import type { Sql } from './db'
 import { nameWhereShared, newsChannels, postToFirst } from './table/moments'
 import type { StopRaised, StopTurn } from './table/pause'
-import { type TableRoomStub, type TableRooms, wake } from './tables'
+import type { TableRoomStub } from './tables'
 
 /** Nothing worked: not one screen, nor Discord. */
 export const STOP_FAILED = 'The X-Card didn’t go through. Please tell the table yourself, out loud'
@@ -152,20 +145,19 @@ export async function pressAt(
   return stop.at === null && !stop.posted && !stop.unconfirmed && !stop.trying ? null : stop
 }
 
+/** For somebody at the table: the caller has looked. */
 export async function handleStop(
   request: Request,
   sql: Sql,
   me: Identity,
   row: StopRow,
   room: TableRoomStub,
-  rights: { isGm: boolean; seated: boolean },
   kith?: KithBinding,
   bot?: RelayBinding,
   waitUntil?: (work: Promise<unknown>) => void,
   /** Opens a room whose data was put away. */
   open: () => Promise<unknown> = async () => {}
 ): Promise<Response | null> {
-  if (!rights.isGm && !rights.seated) return json({ errorMessage: 'No such table' }, 404)
   const reach: StopReach = { sql, room, kith, bot, open }
   if (request.method === 'DELETE') {
     const at = Number(new URL(request.url).searchParams.get('at'))
@@ -182,40 +174,4 @@ export async function handleStop(
   waitUntil?.(pressing)
   const stop = await pressing
   return stop === null ? json({ errorMessage: STOP_FAILED }, 503) : json({ stop })
-}
-
-/** The live tables here linked to a Kith.town campaign, but for those whose campaign was deleted. */
-const linkedTables = (sql: Sql, kithCampaignId: string): Promise<{ id: string }[]> =>
-  sql.all<{ id: string }>(
-    `select t.id from live_tables t join kith_campaigns k on k.id = t.id
-     where k.kith_campaign_id = ? and not exists (
-       select 1 from campaigns c where c.account_id = t.owner_id and c.id = t.campaign_id
-         and c.deleted_at is not null)`,
-    kithCampaignId
-  )
-
-/**
- * Kith.town's word on a campaign's stop sign (`KithSite.stopped`): up or down on
- * every screen here as it is there. Answers with what came down here that
- * Kith.town still has up.
- */
-export async function stopped(sql: Sql, rooms: TableRooms, raw: unknown): Promise<StoppedAnswer> {
-  const told = stoppedOf(raw)
-  if (told === null) throw new Error('not a stop sign')
-  const tables = await linkedTables(sql, told.kithCampaignId)
-  const up = await Promise.all(
-    told.up.map(async ({ id, name, names, gm }) => ({
-      id,
-      name,
-      accounts: await accountsOfKith(sql, names, KITH_PEOPLE),
-      gms: await accountsOfKith(sql, gm, KITH_PEOPLE)
-    }))
-  )
-  const lifted = await Promise.all(
-    tables.map(async ({ id }) => {
-      if (up.length > 0) await wake(sql, id, rooms)
-      return (await rooms(id).hearStop({ rev: told.rev, up })) as string[]
-    })
-  )
-  return { ok: true, lifted: [...new Set(lifted.flat())] }
 }

@@ -4,7 +4,7 @@ import { fakeKith } from 'kithtown/client/testing'
 import type { StopPressed, TableInfo } from '../../table/protocol'
 import { stopSaid } from '../../table/stop'
 import type { Identity } from '../auth/index'
-import { STOP_FAILED, stopped } from '../stop'
+import { STOP_FAILED } from '../stop'
 import { stopByBot } from '../stopByBot'
 import { TableLogic } from '../table/room'
 import { handleTables, type TableRooms } from '../tables'
@@ -139,13 +139,13 @@ async function world() {
   /** Kith.town's word of what is up there: each press by whom, and the GM its name is for. */
   const hear = (rev: number, up: { id: string; by: Identity; gm: Identity | null }[]) => {
     const person = (p: Identity) => ({ discordId: p.discordId })
-    return stopped(sql, rooms, {
+    return kithed.kithCalls(sql, rooms).stopped({
       kithCampaignId: 'c1',
       rev,
       up: up.map(({ id, by, gm }) => ({
         id,
         person: person(by),
-        name: by.name,
+        name: by.name ?? '',
         gm: gm && person(gm)
       }))
     })

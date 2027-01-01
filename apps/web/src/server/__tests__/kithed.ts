@@ -1,6 +1,5 @@
-import type { CampaignCopy, CampaignPerson } from 'kithtown/client'
+import { type CampaignCopy, type CampaignPerson, kithGateway } from 'kithtown/client'
 import { type FakeKith, fakeKith } from 'kithtown/client/testing'
-import { siteGateway } from 'kithtown/kith/worker'
 import type { TableInfo } from '../../table/protocol'
 import type { Identity } from '../auth/index'
 import { handleCampaigns } from '../campaigns'
@@ -61,7 +60,7 @@ export async function link(
      where s.table_id = ? order by s.joined_at`,
     id
   )
-  await siteGateway(kith.binding, table.gm).siteCampaign({
+  await kithGateway(kith.binding, table.gm).siteCampaign({
     siteCampaignId: table.campaign_id,
     name: table.name,
     campaignId: 'c1',

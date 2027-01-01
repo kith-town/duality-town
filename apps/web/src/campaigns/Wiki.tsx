@@ -1,7 +1,7 @@
 /**
  * A campaign's Wiki tab, for its GM and its players alike: the kit's `<st-wiki>`, the same on every
  * site. Kith.town keeps the pages and says who may change them (`/api/tables/<id>/kith/wiki/`,
- * `src/server/kith.ts`). What is open in it is in the address, after the tab's own.
+ * `src/server/kithTables.ts`). What is open in it is in the address, after the tab's own.
  */
 import { type WikiView, wikiQuery, wikiViewOf } from 'kithtown/kith/core'
 import { Wiki } from 'kithtown/kith/ui/react/wiki'

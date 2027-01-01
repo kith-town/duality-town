@@ -26,18 +26,7 @@ import type {
   StopAnswer,
   StopTable
 } from 'discord-bot/store'
-import type { CampaignCopy, CopyAnswer, SiteLinkAnswer, SiteLinkAsk } from 'kithtown/client'
-import {
-  type KithSiteAnswer as Answer,
-  type CharactersInput,
-  fromKith,
-  type KithPersonInput,
-  type KithSite as KithSiteContract,
-  type PlayedCharacter,
-  type SiteAccount,
-  type StoppedAnswer,
-  type StoppedInput
-} from 'kithtown/kith/worker'
+import { type KithSiteProps, kithEntrypoint } from 'kithtown/kith/worker'
 import { ERROR_REPORT_PATH, handleErrorReport } from 'kithtown/worker/errors'
 import type { FeedbackRefusal } from 'kithtown/worker/feedback'
 import { handleUsage, USAGE_PATH } from 'kithtown/worker/usage'
@@ -49,7 +38,6 @@ import { d1Sql } from './server/db'
 import type { Env } from './server/env'
 import { FEEDBACK_CRON, sweepFeedback } from './server/feedback'
 import { ACCOUNT_PAGE, kithOf } from './server/kithTables'
-import { stopped } from './server/stop'
 import { backUpTables } from './server/table/backup'
 import { dumpTable, tableRooms } from './server/table/rooms'
 import { socketTableId, tableSocket } from './server/tables'
@@ -58,46 +46,15 @@ import { usageRoute } from './server/usageRoute'
 export { TableRoom } from './server/table/durable'
 
 /**
- * Kith's door in, by service binding (Kith's `cloudflare.config.ts` names this
- * entrypoint). Only a Worker on this Cloudflare account can bind it; that is
- * the access control. The `caller` prop is a label, so a binding made for
- * something else (a preview, a test) is refused rather than trusted.
+ * Kith's door in, by service binding (Kith's `cloudflare.config.ts` names this entrypoint), the
+ * kit's whole: it answers over this site's campaigns (`server/kithTables.ts`). Only a Worker on
+ * this Cloudflare account can bind it; that is the access control. The `caller` prop is a label,
+ * so a binding made for something else (a preview, a test) is refused rather than trusted.
  */
-export class KithSite
-  extends WorkerEntrypoint<Env, { caller?: string }>
-  implements KithSiteContract
-{
-  /** Whether somebody has an account here, for Kith's Account page. Reads only. */
-  account(input: KithPersonInput): Promise<SiteAccount> {
-    return this.#calls().account(input)
-  }
-
-  /** A linked campaign as it is on Kith now, whole. */
-  campaign(copy: CampaignCopy): Promise<CopyAnswer> {
-    return this.#calls().campaign(copy)
-  }
-
-  /** Link a campaign here to Kith's, or make one, and say what is here. */
-  link(ask: SiteLinkAsk): Promise<SiteLinkAnswer> {
-    return this.#calls().link(ask)
-  }
-
-  /** Who plays which character on a linked campaign now, asked each time Kith.town shows it. */
-  characters(input: CharactersInput): Promise<Answer<{ characters: PlayedCharacter[] }>> {
-    return this.#calls().characters(input)
-  }
-
-  /** A Kith campaign's stop sign, up or down, on what is linked to it here (`server/stop.ts`). */
-  async stopped(input: StoppedInput): Promise<StoppedAnswer> {
-    fromKith(this.ctx.props)
-    return stopped(d1Sql(this.env.SHARED), tableRooms, input)
-  }
-
-  /** The kit's answers over this site's campaigns, which check who asks. Private (`#`), so RPC never offers it. */
-  #calls() {
-    return campaignsOf(this.env).calls(this.ctx.props, ACCOUNT_PAGE)
-  }
-}
+export class KithSite extends kithEntrypoint(WorkerEntrypoint<Env, KithSiteProps>, (env: Env) => ({
+  campaigns: campaignsOf(env),
+  accountPage: ACCOUNT_PAGE
+})) {}
 
 const campaignsOf = (env: Env) =>
   kithOf({ sql: d1Sql(env.SHARED), rooms: tableRooms, kith: env.KITH })

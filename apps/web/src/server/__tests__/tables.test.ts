@@ -7,8 +7,10 @@ import { readClientMessage } from '../../table/protocol'
 import type { Identity } from '../auth/index'
 import { forgetAccount } from '../auth/store'
 import { handleCharacters } from '../characters'
+import { leaveSeat } from '../kithSeats'
 import { MAX_SUGGESTIONS, SESSION_AGAIN_MS, TableLogic } from '../table/room'
-import { forgetTables, handleTables, MAX_SEATS, type TableRooms, tableSocket } from '../tables'
+import { giveUpTables } from '../tableClose'
+import { handleTables, MAX_SEATS, type TableRooms, tableSocket } from '../tables'
 import { roomSql, testSql } from './db'
 
 /** Live tables: the doors (`src/server/tables.ts`) and the room's rules (`src/server/table/room.ts`). */
@@ -51,9 +53,9 @@ function world(kith?: KithBinding) {
   for (const who of [GM, RAE, KIT])
     sql.sqlite
       .query(
-        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)'
+        'insert into accounts (account_id, discord_id, name, created_at, updated_at) values (?, ?, ?, 0, 0)'
       )
-      .run(who.accountId, who.discordId)
+      .run(who.accountId, who.discordId, who.name)
   const logics = new Map<string, TableLogic>()
   const closed: string[] = []
   const logic = (id: string) => {
@@ -275,10 +277,10 @@ describe('live tables', () => {
     const t = await open()
     const other = await open('camp2')
     await call(RAE, 'POST', 'join/', { invite: t.invite })
-    await forgetTables(sql, RAE.accountId, rooms)
+    await giveUpTables({ sql, rooms: rooms, kith: undefined }, RAE)
     await forgetAccount(sql, RAE.accountId)
     expect(logic(t.id).roleOf(RAE.accountId)).toBeNull()
-    await forgetTables(sql, GM.accountId, rooms)
+    await giveUpTables({ sql, rooms: rooms, kith: undefined }, GM)
     await forgetAccount(sql, GM.accountId)
     expect(closed.sort()).toEqual([t.id, other.id].sort())
   })
@@ -289,12 +291,34 @@ describe('live tables', () => {
     await call(RAE, 'POST', 'join/', { invite: t.invite })
     const down: TableRooms = id => ({
       ...rooms(id),
-      keep: async () => Promise.reject(new Error('room down'))
+      unseat: async () => Promise.reject(new Error('room down'))
     })
-    await expect(forgetTables(sql, GM.accountId, down)).rejects.toThrow('room down')
-    await forgetTables(sql, GM.accountId, rooms)
+    await expect(giveUpTables({ sql, rooms: down, kith: undefined }, GM)).rejects.toThrow(
+      'room down'
+    )
+    await giveUpTables({ sql, rooms: rooms, kith: undefined }, GM)
     expect(logic(t.id).roleOf(RAE.accountId)).toBe('gm')
+    expect(logic(t.id).roleOf(GM.accountId)).toBeNull()
     expect(await sql.all('select owner_id from live_tables')).toEqual([{ owner_id: RAE.accountId }])
+  })
+
+  it('keep a player in the room while their seat could not go', async () => {
+    const { sql, call, open, rooms, logic } = world()
+    const t = await open()
+    await call(RAE, 'POST', 'join/', { invite: t.invite })
+    const full: typeof sql = {
+      ...sql,
+      run: async (text, ...values) => {
+        if (text.startsWith('delete from table_seats')) throw new Error('database down')
+        return sql.run(text, ...values)
+      }
+    }
+    const seat = { tableId: t.id, accountId: RAE.accountId }
+    const later = Date.now() + 1
+    await expect(leaveSeat(full, rooms, seat, later)).rejects.toThrow('database down')
+    expect(logic(t.id).roleOf(RAE.accountId)).toBe('player')
+    await leaveSeat(sql, rooms, seat, later)
+    expect(logic(t.id).roleOf(RAE.accountId)).toBeNull()
   })
 
   it('close, and go to nobody, once their campaign was deleted', async () => {
@@ -305,7 +329,7 @@ describe('live tables', () => {
       `insert into campaigns (account_id, id, body, updated_at, deleted_at)
        values ('acct-gm', 'camp1', '', 5, 6)`
     )
-    await forgetTables(sql, GM.accountId, rooms)
+    await giveUpTables({ sql, rooms: rooms, kith: undefined }, GM)
     expect(closed).toEqual([t.id])
   })
 
@@ -314,12 +338,12 @@ describe('live tables', () => {
     const t = await open()
     await call(KIT, 'POST', 'join/', { invite: t.invite })
     await call(RAE, 'POST', 'join/', { invite: t.invite })
-    await sql.run("update table_seats set joined_at = 9000 where account_id = 'acct-kit'")
+    await sql.run("update table_seats set joined_at = 9 where account_id = 'acct-rae'")
     await sql.run(
       `insert into campaigns (account_id, id, body, updated_at)
        values ('acct-gm', 'camp1', '{"id":"camp1","notes":"The bridge is out"}', 5)`
     )
-    await forgetTables(sql, GM.accountId, rooms)
+    await giveUpTables({ sql, rooms: rooms, kith: undefined }, GM)
     await forgetAccount(sql, GM.accountId)
     expect(closed).toEqual([])
     expect(logic(t.id).roleOf(RAE.accountId)).toBe('gm')
