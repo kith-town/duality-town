@@ -14,6 +14,7 @@ import { usePageTitle } from '../lib/pageTitle'
 import { navigate } from '../lib/router'
 import { useSettling, useUnreached } from '../lib/settling'
 import { UndoHost } from '../lib/undo'
+import { levelOwed } from '../table/levelUp'
 import { SeatSync } from '../table/seat'
 import { useTable } from '../table/socket'
 import { TableStop, useMyTable } from '../table/stop'
@@ -23,6 +24,7 @@ import { type Character, derive, REQUIRED_STEPS, stepsDone } from './character'
 import { find } from './data'
 import type { ExampleGroup } from './ExperiencesStep'
 import { Waiting } from './Halves'
+import { LevelReady } from './LevelReady'
 import LevelUp from './LevelUp'
 import PrintCards from './PrintCards'
 import QuickStart from './QuickStart'
@@ -201,7 +203,11 @@ function OwnSheet({ c, page }: { c: Character; page: SheetPage }) {
               }
             : (kept ?? undefined)
         }
-        notice={!at && stepsDone(c) === REQUIRED_STEPS.length && <SeatWaiting c={c} />}
+        notice={
+          at
+            ? levelOwed(at.table.levelUp, c) !== null && <LevelReady c={c} table={at.table} />
+            : stepsDone(c) === REQUIRED_STEPS.length && <SeatWaiting c={c} />
+        }
       />
       {at && !carried && <SeatSync table={at.id} />}
     </>

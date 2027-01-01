@@ -28,6 +28,7 @@ import { dumpRoom, type RoomDump, type RoomSql } from 'kithtown/kith/worker/room
 import type { Countdown } from '../../campaigns/encounter'
 import { MAX_FEAR } from '../../campaigns/encounter'
 import { emptyRules } from '../../campaigns/rulesets'
+import { type LevelUp, levelIn, levelOwed, raised } from '../../table/levelUp'
 import {
   type ClientMessage,
   MAX_ROLLS,
@@ -220,6 +221,7 @@ export class TableLogic {
       JSON.stringify(character),
       accountId
     )
+    this.settleLevelUp()
     return true
   }
 
@@ -229,6 +231,7 @@ export class TableLogic {
   dropCharacter(accountId: string, characterId: string): boolean {
     if (this.characterOf(accountId) !== characterId) return false
     this.sql.exec('update seats set character = null where account_id = ?', accountId)
+    this.settleLevelUp(characterId)
     return true
   }
 
@@ -245,7 +248,9 @@ export class TableLogic {
 
   /** A player leaves, or the GM removes them: their character goes with them. */
   unseat(accountId: string): void {
+    const character = this.characterOf(accountId)
     this.sql.exec('delete from seats where account_id = ?', accountId)
+    if (character) this.settleLevelUp(character)
     this.sql.exec('delete from suggestions where account_id = ?', accountId)
     this.sql.exec('delete from answers where account_id = ?', accountId)
     // The pause they called for stays up; who called for it goes with them.
@@ -309,9 +314,16 @@ export class TableLogic {
         m.character === null ? null : JSON.stringify(byThisClock(m.character, now)),
         accountId
       )
+      this.settleLevelUp()
       return 'changed'
     }
     if (role !== 'gm') return 'refused'
+    if (m.type === 'level-up') {
+      const next = m.off ? null : this.nextLevelUp()
+      if (m.off ? !this.get('levelUp') : next === null) return 'ignored'
+      this.set('levelUp', next)
+      return 'changed'
+    }
     if (m.type === 'took') {
       const row = this.sql.exec<{ body: string }>('select body from rolls where id = ?', m.id)[0]
       const said = row ? (JSON.parse(row.body) as RollSaid) : null
@@ -348,6 +360,36 @@ export class TableLogic {
     if (!this.isOpen()) return false
     this.set('fear', Math.max(0, Math.min(MAX_FEAR, (this.get('fear') ?? 0) + change)))
     return true
+  }
+
+  private characters(): unknown[] {
+    return this.sql
+      .exec<{ character: string }>('select character from seats where character is not null')
+      .map(s => JSON.parse(s.character))
+  }
+
+  /** Whether somebody here has yet to take the level the GM gave them. */
+  private levelingUp(): boolean {
+    const up = this.get('levelUp') ?? undefined
+    return this.characters().some(c => levelOwed(up, c) !== null)
+  }
+
+  /** What "Level up the party" would give now: nothing while somebody hasn't taken the last. */
+  private nextLevelUp(): LevelUp | null {
+    const next = this.levelingUp() ? null : raised(this.characters())
+    return next && { ...this.get('levelUp'), ...next }
+  }
+
+  /**
+   * The last of them to level up ends it, so a level taken back later owes nothing. A character
+   * its player swapped out keeps the level it was given; one that has `gone` for good does not.
+   */
+  private settleLevelUp(gone?: string): void {
+    const up = { ...this.get('levelUp') }
+    if (Object.keys(up).length === 0) return
+    if (gone) delete up[gone]
+    if (!this.levelingUp()) for (const c of this.characters()) delete up[levelIn(c)?.id ?? '']
+    this.set('levelUp', Object.keys(up).length > 0 ? up : null)
   }
 
   private sessionJustStarted(now: number): boolean {
@@ -505,6 +547,7 @@ export class TableLogic {
           character: s.character === null ? null : JSON.parse(s.character)
         })
       )
+    const levelUp = this.get('levelUp')
     const rolls = this.sql
       .exec<{ id: string; body: string; at: number }>(
         'select id, body, at from rolls order by at desc, id'
@@ -523,6 +566,7 @@ export class TableLogic {
       suggestions: [],
       rolls,
       session: this.get('session') ?? 0,
+      ...(levelUp ? { levelUp } : {}),
       stop: stopSeen(this.stopState(), { account: you, runs: role === 'gm' }),
       stopOver: this.stopState().over,
       you: { accountId: you, role }

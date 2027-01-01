@@ -14,6 +14,7 @@ import { newId } from '../lib/newId'
 import { offerUndo, putBack } from '../lib/undo'
 import { refreshTables, removeSeat } from '../table/tables'
 import type { Campaign, PartyMember } from './campaign'
+import { LevelParty, LevelPartyButton } from './LevelParty'
 import { removeFromTable, useCampaignTable, usePlayers } from './LiveTable'
 import { PartyCard } from './PartyCard'
 import { counted, NO_CHARACTER, NOT_IN_YET } from './parts'
@@ -80,7 +81,12 @@ export function Party({
 
   return (
     <>
-      <Part name="Party" of={pcs.length > 0 && counted(pcs.length, 'PC')}>
+      <LevelParty c={c} />
+      <Part
+        name="Party"
+        of={pcs.length > 0 && counted(pcs.length, 'PC')}
+        act={<LevelPartyButton c={c} />}
+      >
         {pcs.length > 0 ? (
           <div className="blocks">
             {pcs.map(p => {
