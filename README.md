@@ -1,7 +1,7 @@
 # duality-town
 
 The code behind [duality.town](https://duality.town): a searchable, linkable reference for
-the Daggerheart SRD, and later a character builder (`/build`) and campaign manager (`/campaign`).
+the Daggerheart SRD, with a character builder (`/build`) and campaigns (`/campaigns`).
 Modelled on [salvageunion.io](https://salvageunion.io) (`kith-town/SalvageUnion-io`).
 
 | Workspace                                                          | What it is                                                                                                                                                                                                                                                                        |

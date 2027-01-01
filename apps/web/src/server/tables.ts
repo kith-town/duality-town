@@ -154,14 +154,18 @@ export async function handleTables(
   const viewer = me.discordId
   if (parts.length === 0) {
     if (method === 'GET') {
-      await campaigns.comeIn(me.accountId)
-      return list(sql, me.accountId)
+      const [cameIn, listed] = await Promise.all([
+        campaigns.comeIn(me.accountId),
+        list(sql, me.accountId)
+      ])
+      // In a campaign from before they had an account here: theirs from now.
+      return cameIn ? list(sql, me.accountId) : listed
     }
     if (method === 'POST') return open(request, deps, me, now, waitUntil)
     return null
   }
   if (parts.length === 1 && parts[0] === 'join' && method === 'POST')
-    return join(request, deps, me, now)
+    return join(request, { ...deps, joining: waitUntil }, me, now)
 
   const [id = '', sub, accountId, ...rest] = parts
   if (!ID.test(id)) return json({ errorMessage: 'No such campaign' }, 404)
@@ -268,21 +272,23 @@ export async function handleTables(
 }
 
 async function list(sql: Sql, me: string): Promise<Response> {
-  const rows = await sql.all<Row>(
-    `${TABLE} where ${notAway('t')} and (t.owner_id = ? or exists (select 1 from table_seats s
-       where s.table_id = t.id and s.account_id = ?)) order by t.name`,
-    me,
-    me
-  )
-  const away = await sql.all<{ campaign_id: string }>(
-    `select t.campaign_id from live_tables t where t.owner_id = ? and not ${notAway('t')}`,
-    me
-  )
-  const awaySeats = await sql.all<{ id: string }>(
-    `select t.id from live_tables t join table_seats s on s.table_id = t.id
-     where s.account_id = ? and not ${notAway('t')}`,
-    me
-  )
+  const [rows, away, awaySeats] = await Promise.all([
+    sql.all<Row>(
+      `${TABLE} where ${notAway('t')} and (t.owner_id = ? or exists (select 1 from table_seats s
+         where s.table_id = t.id and s.account_id = ?)) order by t.name`,
+      me,
+      me
+    ),
+    sql.all<{ campaign_id: string }>(
+      `select t.campaign_id from live_tables t where t.owner_id = ? and not ${notAway('t')}`,
+      me
+    ),
+    sql.all<{ id: string }>(
+      `select t.id from live_tables t join table_seats s on s.table_id = t.id
+       where s.account_id = ? and not ${notAway('t')}`,
+      me
+    )
+  ])
   return json({
     tables: rows.map(r => info(r, me)),
     away: away.map(r => r.campaign_id),
@@ -427,20 +433,21 @@ async function join(
   now: number
 ): Promise<Response> {
   const { sql, rooms } = deps
+  const seated = async ({ id }: Row) =>
+    (await sql.first(
+      'select 1 from table_seats where table_id = ? and account_id = ?',
+      id,
+      me.accountId
+    )) !== null
   const invite = (await readObject(request, 32 * 1024))?.invite
   if (typeof invite !== 'string' || !INVITE.test(invite))
     return json({ errorMessage: 'That invite is not valid' }, 404)
   const row = await invitedTo(sql, invite)
-  if (!row || (await isAway(sql, row.kith_campaign_id)))
-    return json({ errorMessage: 'That invite is not valid any more' }, 404)
+  if (!row) return json({ errorMessage: 'That invite is not valid any more' }, 404)
+  const [away, already] = await Promise.all([isAway(sql, row.kith_campaign_id), seated(row)])
+  if (away) return json({ errorMessage: 'That invite is not valid any more' }, 404)
   if (row.owner_id === me.accountId) return json(info(row, me.accountId))
-  const seated = async () =>
-    (await sql.first(
-      'select 1 from table_seats where table_id = ? and account_id = ?',
-      row.id,
-      me.accountId
-    )) !== null
-  if (row.copied && (await seated())) return json(info(row, me.accountId))
+  if (row.copied && already) return json(info(row, me.accountId))
   // This site's own old code is not one Kith knows: it takes our word for it.
   const asked = await kithOf(deps).change(row.id, { viewer: me.discordId }, () => ({
     change: 'join',
@@ -449,12 +456,13 @@ async function join(
   if (typeof asked !== 'string') return notChanged(asked)
   if (asked === 'done') {
     // In it there all along, but not here (a new account, say): the copy is the one held already.
-    if (!(await seated())) await kithOf(deps).settle(row.id)
-    return (await seated())
-      ? infoNow(sql, row.id, me.accountId)
-      : notChanged({ status: 503, message: CHANGE_REFUSALS.behind })
+    if (!(await seated(row))) {
+      await kithOf(deps).settle(row.id)
+      if (!(await seated(row))) return notChanged({ status: 503, message: CHANGE_REFUSALS.behind })
+    }
+    return infoNow(sql, row.id, me.accountId)
   }
-  if (!(await seated())) {
+  if (!(await seated(row))) {
     const count = await sql.first<{ n: number }>(
       'select count(*) as n from table_seats where table_id = ?',
       row.id
@@ -522,16 +530,18 @@ export async function tableSocket(
  * A room that is open already is left as it is.
  */
 export async function wake(sql: Sql, id: string, rooms: TableRooms): Promise<void> {
-  const t = await sql.first<{ owner_id: string; name: string; gm_name: string }>(
-    'select owner_id, name, gm_name from live_tables where id = ?',
-    id
-  )
+  const [t, seats] = await Promise.all([
+    sql.first<{ owner_id: string; name: string; gm_name: string }>(
+      'select owner_id, name, gm_name from live_tables where id = ?',
+      id
+    ),
+    sql.all<{ account_id: string; name: string | null }>(
+      `select s.account_id, a.name from table_seats s join accounts a on a.account_id = s.account_id
+       where s.table_id = ? order by s.joined_at`,
+      id
+    )
+  ])
   if (!t) return
-  const seats = await sql.all<{ account_id: string; name: string | null }>(
-    `select s.account_id, a.name from table_seats s join accounts a on a.account_id = s.account_id
-     where s.table_id = ? order by s.joined_at`,
-    id
-  )
   await rooms(id).ensure(
     { id, gm: { accountId: t.owner_id, name: t.gm_name }, name: t.name, fear: 0, countdowns: [] },
     seats.map(s => ({ accountId: s.account_id, name: s.name ?? 'Player' }))

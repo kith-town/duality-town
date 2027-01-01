@@ -31,7 +31,7 @@ the tables' rooms and R2 stay as they are
 
 `dh-shared` holds accounts, sessions, saved characters and campaigns, share links and who sits at
 which live table. D1's Time Travel returns the **whole** database to any minute of the last 30
-days (7 on the free plan)
+days
 ([Cloudflare: Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/)).
 It cannot return one person's rows, and everything anyone saved since that minute is lost from it.
 

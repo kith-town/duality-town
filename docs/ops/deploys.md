@@ -27,9 +27,8 @@ Cloudflare Workers Builds ran it, and reads the branch from `WORKERS_CI_BRANCH`)
 
 Credentials come from the `kith-town-ci` 1Password Environment: `CLOUDFLARE_API_TOKEN`
 (D1 Edit included), `CLOUDFLARE_ACCOUNT_ID`, and for the bot
-`DUALITY_DISCORD_CLIENT_ID` and `DUALITY_DISCORD_CLIENT_SECRET`. The repo is
-private, so it holds its own `OP_SERVICE_ACCOUNT_TOKEN` secret and
-`OP_ENVIRONMENT_ID` variable. A missing one is a red deploy.
+`DUALITY_DISCORD_CLIENT_ID` and `DUALITY_DISCORD_CLIENT_SECRET`. The repo holds only the
+`OP_SERVICE_ACCOUNT_TOKEN` secret and the `OP_ENVIRONMENT_ID` variable. A missing one is a red deploy.
 
 Workers Builds must stay disconnected (Worker > Settings > Builds > Disconnect, on both
 Workers), or a push would deploy twice, once without waiting for CI.
