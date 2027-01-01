@@ -33,7 +33,7 @@ const untouched = (c: Character, slug: string | null): boolean => {
 const started = (id: string, slug: string | null) =>
   slug ? setClass(newCharacter(id), slug) : newCharacter(id)
 /** The same fields in one order, however the copy was made. */
-const sorted = (x: unknown): unknown =>
+export const sorted = (x: unknown): unknown =>
   Array.isArray(x)
     ? x.map(sorted)
     : x && typeof x === 'object'
@@ -113,11 +113,11 @@ function updateDraft({ c, slug }: Draft, change: (c: Character) => Character) {
   addCharacter({ ...clampPlay(next), updatedAt: Date.now() })
 }
 
-export function updateCharacter(id: string, change: (c: Character) => Character) {
+export function updateCharacter(id: string, change: (c: Character) => Character, source?: string) {
   const fresh = readDraft()
   if (fresh?.c.id === id && !allCharacters().some(c => c.id === id))
     return updateDraft(fresh, change)
-  store.update(id, change)
+  store.update(id, change, source)
 }
 
 /** Deletes a character, and answers how to put it back, as it was and where it was. */

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { TableInfo, TableSnapshot } from '../src/table/protocol'
+import { savedList } from './_saved'
 import { savedCampaign } from './campaign'
 
 /** A GM hands their campaign to one of its players with the kit's `<st-hand-over>`. */
@@ -27,7 +28,7 @@ test('a GM hands the campaign to a player and plays in it', async ({ page }) => 
     session: 0,
     you: { accountId: 'me', role: 'gm' }
   }
-  let body: object | undefined
+  const campaigns = savedList('campaigns')
   let up = false
   const asked: unknown[] = []
   await page.route('**/auth/session/', route =>
@@ -36,16 +37,11 @@ test('a GM hands the campaign to a player and plays in it', async ({ page }) => 
   await page.route('**/api/characters/', route =>
     route.fulfill({ json: { characters: [], deleted: [] } })
   )
-  await page.route('**/api/campaigns/**', async route => {
-    const gone = info.role !== 'gm'
-    if (route.request().method() === 'PUT') {
-      if (gone) return route.fulfill({ status: 410 })
-      body = route.request().postDataJSON() as object
-      return route.fulfill({ json: body })
-    }
-    return route.fulfill({
-      json: { campaigns: gone || !body ? [] : [body], deleted: gone ? ['abc12345'] : [] }
-    })
+  await page.route('**/api/campaigns/**', route => {
+    if (info.role === 'gm') return campaigns.answer(route)
+    return route.request().method() === 'GET'
+      ? route.fulfill({ json: { campaigns: [], deleted: ['abc12345'] } })
+      : route.fulfill({ status: 410 })
   })
   await page.route('**/api/tables/', route =>
     route.fulfill({ json: { tables: [info], away: [], awaySeats: [] } })

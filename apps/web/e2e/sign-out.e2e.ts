@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
+import { savedList } from './_saved'
 
 /**
  * Sign out, from the header: work the account does not have is named first,
@@ -21,13 +22,12 @@ async function signedIn(page: Page, saves: boolean) {
   await page.route('**/api/campaigns/', route =>
     route.fulfill({ json: { campaigns: [], deleted: [] } })
   )
-  await page.route('**/api/characters/**', route => {
-    if (route.request().method() === 'GET')
-      return route.fulfill({ json: { characters: [], deleted: [] } })
-    return saves
-      ? route.fulfill({ json: route.request().postDataJSON() })
+  const characters = savedList('characters')
+  await page.route('**/api/characters/**', route =>
+    saves || route.request().method() === 'GET'
+      ? characters.answer(route)
       : route.fulfill({ status: 500, json: {} })
-  })
+  )
   await page.goto('/')
   await page.evaluate(c => localStorage.setItem('duality.characters.v1', JSON.stringify([c])), MIRA)
 }

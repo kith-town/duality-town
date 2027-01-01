@@ -65,6 +65,9 @@ character's is refused. For a campaign, use `campaigns` and `kind = 'campaign'`.
 prod d1 execute dh-shared --remote --command "update characters as c set updated_at = max(unixepoch() * 1000, c.updated_at + 1), body = (select json_patch(json_remove(v.body, '$.portrait', '$.campaign'), json_object('updatedAt', max(unixepoch() * 1000, c.updated_at + 1), 'private', json(c.body -> '$.private'), 'portrait', json(c.body -> '$.portrait'), 'campaign', json(c.body -> '$.campaign'))) from saved_versions v where v.seq = <seq> and v.account_id = c.account_id and v.kind = 'character' and v.item_id = c.id) where c.account_id = '<account>' and c.id = '<id>' and c.deleted_at is null"
 ```
 
+`saved_ops` holds their latest edits (since January 2027), with what each one replaced in `before`:
+read it to see what changed and when. It too goes when the character or campaign is deleted.
+
 When it has none that helps, rewind, copy their row out
 (`prod d1 execute dh-shared --remote --command "select …"`), go forward again with the bookmark,
 then write the row back with `deleted_at` null and an `updated_at` of now, in the row and in its

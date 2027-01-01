@@ -5,9 +5,9 @@
  * Which of the two it was is told by the value both last had (`agreed`), kept
  * in this browser so it holds across a reload.
  */
+import { merge3 } from 'kithtown/saving'
 import { derive } from '../builder/character'
 import { seatCharacters } from '../builder/party'
-import { merge3 } from '../lib/merge3'
 import { readClientMessage, type Seat } from '../table/protocol'
 import type { Campaign, PartyMember } from './campaign'
 
@@ -169,21 +169,23 @@ export function writeAgreed(campaignId: string, table: string, agreed: Agreed): 
   }
 }
 
-/** The campaigns whose live table this page is connected to and in step with. */
-const following = new Set<string>()
-export function follow(campaignId: string, on: boolean): void {
-  if (on) following.add(campaignId)
-  else following.delete(campaignId)
+/** The campaigns whose live table this page is connected to, and whether its Fear is in step there. */
+const following = new Map<string, boolean>()
+/** `inStep` is null once the page is no longer connected. */
+export function follow(campaignId: string, inStep: boolean | null): void {
+  if (inStep === null) following.delete(campaignId)
+  else following.set(campaignId, inStep)
 }
+export const isLive = (campaignId: string): boolean => following.has(campaignId)
 
 /**
- * Two edits of one campaign. While this page follows the live table, its Fear
+ * Two edits of one campaign. While this page is in step with the live table, its Fear
  * is the table's: the GM's spending and the bot's giving are already added up
  * there, and the account's number may lack the first.
  */
 export function mergeCampaign(base: Campaign, later: Campaign, earlier: Campaign): Campaign {
   const merged = merge3(base, later, earlier)
-  const fear = following.has(base.id) ? held.get(base.id)?.agreed.fear : undefined
+  const fear = following.get(base.id) ? held.get(base.id)?.agreed.fear : undefined
   return fear === undefined ? merged : { ...merged, fear: JSON.parse(fear) as number }
 }
 

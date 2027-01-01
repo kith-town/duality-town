@@ -25,7 +25,7 @@ const INVITE = 'an-invite-long-enough'
 
 function world() {
   const db = testDatabase({ migrations: join(import.meta.dir, '../../../migrations') })
-  const sql = { ...d1Sql(db), sqlite: db.sqlite }
+  const sql = { ...d1Sql(db), d1: db, sqlite: db.sqlite }
   const run = (q: string, ...b: (string | number | null)[]) => sql.sqlite.query(q).run(...b)
   for (const who of [GM, RAE])
     run(

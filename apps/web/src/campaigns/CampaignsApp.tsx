@@ -7,6 +7,7 @@ import { Button } from 'kithtown/ui/react/button'
 import { useEffect } from 'react'
 import { Waiting } from '../builder/Halves'
 import { SaveNotice } from '../components/SaveNotice'
+import { useWhichToKeep } from '../components/useWhichToKeep'
 import { useFocusOnMove } from '../lib/focus'
 import { keepLast, lastOpened } from '../lib/lastOpened'
 import { usePageTitle } from '../lib/pageTitle'
@@ -26,8 +27,9 @@ import { counted, Told } from './parts'
 import RulesView from './RulesView'
 import { GmSeatSheet, TableSeatSheet } from './SeatSheet'
 import { href, playerHref, type Route, useCampaigns, useRoute } from './store'
-import { useSyncStatus } from './sync'
+import { campaignSync, useSyncStatus } from './sync'
 import { TableView } from './TableView'
+import { askWords } from './whichToKeep'
 
 const LIST = { href: href.list, label: 'All campaigns' }
 
@@ -63,6 +65,7 @@ function Views() {
   const route = useRoute()
   // Read here, not in the list, so a campaign opened by its link syncs too.
   const sync = useSyncStatus()
+  useWhichToKeep(campaignSync, askWords)
   const settling = useSettling(sync)
   const waited = useWaited()
   const c = 'id' in route ? campaigns.find(x => x.id === route.id) : undefined
@@ -130,7 +133,7 @@ function Views() {
         </p>
       </Told>
     )
-  const notice = <SaveNotice sync={sync} what="campaign" />
+  const notice = <SaveNotice sync={sync} what="campaign" why={campaignSync.why()} />
   if (route.view === 'campaign')
     return (
       <>

@@ -113,7 +113,7 @@ describe('saved characters', () => {
     let landed = false
     sql.first = async (query, ...bindings) => {
       const row = await first(query, ...bindings)
-      if (!landed && query.startsWith('select id, body')) {
+      if (!landed && query.startsWith('select body')) {
         landed = true
         await call(RAE, 'PUT', '/abc12345', sheet('abc12345', 30, 'Newer'))
       }

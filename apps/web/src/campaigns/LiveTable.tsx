@@ -20,6 +20,7 @@ import { useCharacters } from '../builder/store'
 import { Afloat } from '../lib/Afloat'
 import { ask } from '../lib/ask'
 import { SESSION_UNKNOWN, sessionState, subscribeSession } from '../lib/auth/session'
+import { BY_SITE, hasAnswered } from '../lib/savedList'
 import { useSignedOutHere, useWaited } from '../lib/settling'
 import { hadSection } from '../table/kithSection'
 import type { ClientMessage, TableInfo } from '../table/protocol'
@@ -68,18 +69,18 @@ export function GmSync({ c }: { c: Campaign }) {
   const sync = useSyncStatus()
   const [current, setCurrent] = useState(false)
   useEffect(() => {
-    if (sync === 'saved' || sync === 'tooLarge' || sync === 'notLinked') setCurrent(true)
+    if (hasAnswered(sync)) setCurrent(true)
   }, [sync])
 
   // What this device sent and the room has not answered yet; a dropped connection may have lost it.
   const sent = useRef<Sent>({})
-  useEffect(() => () => follow(c.id, false), [c.id])
+  useEffect(() => () => follow(c.id, null), [c.id])
   // Fear read from the account that the room did not have, after its moment to hear of it.
   const [waited, setWaited] = useState<number | null>(null)
   useEffect(() => {
     if (status !== 'live') {
       sent.current = {}
-      follow(c.id, false)
+      follow(c.id, null)
     }
     if (!info || status !== 'live' || !table || table.you.role !== 'gm') return
     const mine = { name: c.name, fear: c.fear, countdowns: c.countdowns, rules: c.rules }
@@ -105,7 +106,8 @@ export function GmSync({ c }: { c: Campaign }) {
     // What did not leave (the socket is being opened again) goes at the room's next word.
     const left = messages.map(m => sendTo(info.id, m))
     sent.current = left.every(Boolean) ? next.sent : {}
-    if (Object.keys(next.adopt).length) updateCampaign(c.id, x => ({ ...x, ...next.adopt }))
+    if (Object.keys(next.adopt).length)
+      updateCampaign(c.id, x => ({ ...x, ...next.adopt }), BY_SITE)
     return () => clearTimeout(moment)
   }, [info, status, table, current, waited, c.id, c.name, c.fear, c.countdowns, c.rules])
 
@@ -139,7 +141,7 @@ export function GmSync({ c }: { c: Campaign }) {
         !table.seats.some(s => seatKey(table.id, s.accountId) === key)
       )
         removing.delete(key)
-    if (party) updateCampaign(c.id, x => ({ ...x, party }))
+    if (party) updateCampaign(c.id, x => ({ ...x, party }), BY_SITE)
   }, [table, status, c.id, c.party])
 
   // The one part of it seen: the stop sign, over whichever campaign screen is open.

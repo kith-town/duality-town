@@ -23,7 +23,7 @@
   const menu = document.querySelector<StAccountMenu>('[data-account]')
   if (menu) {
     const load = () => import('../lib/signOut')
-    /** Whether a list here is kept for another account than `account` (`holdingKey`, lib/sync.ts). */
+    /** Whether a list here is kept for another account than `account` (`holdingKey`, lib/savedList.ts). */
     const holdsAnothers = (account: string) =>
       ['duality.characters.holding', 'duality.campaigns.holding'].some((key) => {
         try {

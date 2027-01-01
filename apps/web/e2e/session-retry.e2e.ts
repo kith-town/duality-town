@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
+import { savedList } from './_saved'
 
 /**
  * Who is signed in, when the first ask gets no answer: the page keeps asking,
@@ -16,11 +17,7 @@ async function open(page: Page, trouble: 'drop' | 'error') {
     if (healthy) return route.fulfill({ json: { account: 'acct-1', name: 'Sam', avatarUrl: null } })
     return trouble === 'drop' ? route.abort() : route.fulfill({ status: 500, body: 'oops' })
   })
-  await page.route('**/api/characters/**', route =>
-    route.request().method() === 'GET'
-      ? route.fulfill({ json: { characters: [], deleted: [] } })
-      : route.fulfill({ json: route.request().postDataJSON() })
-  )
+  await page.route('**/api/characters/**', savedList('characters').answer)
   await page.addInitScript(
     c => localStorage.setItem('duality.characters.v1', JSON.stringify([c])),
     MIRA

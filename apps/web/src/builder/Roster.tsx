@@ -1,17 +1,17 @@
 /** The Builder's first page: the characters in this browser, and in the account of someone signed in. */
 
+import type { SavedStatus } from 'kithtown/saving/browser'
 import { keepPlace } from 'kithtown/ui/focus'
 import { Button } from 'kithtown/ui/react/button'
 import { useState } from 'react'
 import BackupTools from '../components/BackupTools'
-import { SAVED_WHERE } from '../components/SaveNotice'
+import { savedWhere } from '../components/SaveNotice'
 import { ask } from '../lib/ask'
 import { signIn } from '../lib/auth/session'
 import { download, fileName, parseJson } from '../lib/backup'
 import { newId } from '../lib/newId'
 import { navigate } from '../lib/router'
 import { useSignedOutHere, useUnreached } from '../lib/settling'
-import type { SyncStatus } from '../lib/syncStatus'
 import { offerUndo } from '../lib/undo'
 import { exportCharacters, importCharacters } from './backup'
 import { callName, classLine, heritageLine } from './callName'
@@ -88,7 +88,7 @@ export default function Roster({
   settling
 }: {
   characters: Character[]
-  sync: SyncStatus
+  sync: SavedStatus
   /** The account has not answered yet: an empty list is not known to be empty. */
   settling: boolean
 }) {
@@ -110,7 +110,7 @@ export default function Roster({
           <PageName title="Builder">
             <p role="status">
               {some
-                ? `${characters.length} ${SAVED_WHERE[sync]}`
+                ? savedWhere(characters.length, sync, characterSync.why())
                 : !unreached &&
                   offerSignIn &&
                   'No account needed. Characters stay in this browser until you '}

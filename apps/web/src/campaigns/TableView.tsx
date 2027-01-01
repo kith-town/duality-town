@@ -7,8 +7,10 @@ import { Part } from '../builder/Part'
 import { PHONE } from '../builder/PhoneTop'
 import { seatCharacters } from '../builder/party'
 import { allCharacters, href as builder } from '../builder/store'
-import { useSyncStatus as useCharacterSync } from '../builder/sync'
+import { characterSync } from '../builder/sync'
 import { catchUp } from '../builder/useParty'
+import { askWords } from '../builder/whichToKeep'
+import { useWhichToKeep } from '../components/useWhichToKeep'
 import { ask } from '../lib/ask'
 import { SESSION_UNKNOWN, sessionState, signIn, subscribeSession } from '../lib/auth/session'
 import { keepLast } from '../lib/lastOpened'
@@ -51,7 +53,8 @@ const LIST = { href: href.list, label: 'All campaigns' }
 export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
   const session = useSession()
   // The account's characters, so one made on another device can be assigned here.
-  useCharacterSync()
+  characterSync.useSyncStatus()
+  useWhichToKeep(characterSync, askWords)
   const { state, characters, assigned, mine } = usePlayerSeat(
     session.status === 'signedIn' ? id : null
   )

@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, expect, it } from 'bun:test'
+import { merge3 } from 'kithtown/saving'
 import { testSql } from '../../server/__tests__/db'
 import { handleCampaigns } from '../../server/campaigns'
-import { merge3 } from '../merge3'
-import { SAVED_ON, savedOn } from '../savedOn'
+import { SAVED_ON } from '../../server/savedItems'
 
-/** Two devices saving one campaign to the real save route, each from the copy it last read. */
+/** Two pages from before the kit's saving, saving one campaign to the real save route, each from the copy it last read. */
 const ORIGIN = 'https://duality.town'
 type Item = { id: string; version: 1; updatedAt: number; notes: string; fear: number }
 const first: Item = { id: 'camp-1', version: 1, updatedAt: 10, notes: '', fear: 0 }
@@ -66,9 +66,7 @@ it('answers 410 for one deleted meanwhile', async () => {
   expect((await put({ ...first, updatedAt: 40 }, 10)).status).toBe(410)
 })
 
-it('reads no copy from a missing or broken header', () => {
-  const ask = (h: Record<string, string>) => savedOn(new Request(ORIGIN, { headers: h }))
-  expect(ask({})).toBeNull()
-  expect(ask({ [SAVED_ON]: 'x' })).toBeNull()
-  expect(ask({ [SAVED_ON]: '12' })).toBe(12)
+it('reads a broken header as naming no copy', async () => {
+  const broken = await put({ ...first, fear: 5, updatedAt: 30 }, Number.NaN)
+  expect(broken).toMatchObject({ status: 200, item: { fear: 5 } })
 })

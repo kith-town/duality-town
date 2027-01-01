@@ -8,6 +8,7 @@
 import { useEffect } from 'react'
 import { Suggestions } from '../campaigns/SeatSuggestions'
 import { SaveNotice } from '../components/SaveNotice'
+import { useWhichToKeep } from '../components/useWhichToKeep'
 import { useFocusOnMove } from '../lib/focus'
 import { keepLast, lastOpened } from '../lib/lastOpened'
 import { usePageTitle } from '../lib/pageTitle'
@@ -39,8 +40,9 @@ import {
   useCharacters,
   useRoute
 } from './store'
-import { useSyncStatus } from './sync'
+import { characterSync, useSyncStatus } from './sync'
 import { useParty, useSeatedAt } from './useParty'
+import { askWords } from './whichToKeep'
 import { PAGE_LABEL } from './wizardPages'
 
 /** What a page of a character shows, for the browser's tab: the page they are played from goes by their name. */
@@ -63,6 +65,7 @@ export default function BuilderApp({
   const route = useRoute()
   // Read here, not in the roster, so a sheet opened by its link syncs too.
   const sync = useSyncStatus()
+  useWhichToKeep(characterSync, askWords)
   const settling = useSettling(sync)
   const unreached = useUnreached(sync, 'a sheet of your own can’t be shown')
   const own =
@@ -122,7 +125,7 @@ export default function BuilderApp({
         <Builder c={c} step={undefined} examples={examples} notes={notes} />
       </>
     )
-  const notice = <SaveNotice sync={sync} what="character" />
+  const notice = <SaveNotice sync={sync} what="character" why={characterSync.why()} />
   if (route.view === 'level')
     return (
       <>

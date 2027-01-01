@@ -149,7 +149,7 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   an encounter (`/campaigns/g/<id>/e/<eid>/fight/`, a page to read with every stat block, and `.../add/`). A campaign holds the party (members can link a Builder character in the
   same browser, read live), Fear, countdowns, encounters, NPCs, a session log and notes, saved in
   localStorage (`duality.campaigns.v1`) and, signed in, to the account (`/api/campaigns`,
-  `migrations/0003_campaigns.sql`, synced by `lib/sync.ts` the way characters are). The encounter maths
+  `migrations/0003_campaigns.sql`, synced by `lib/savedList.ts` the way characters are). The encounter maths
   (`encounter.ts`) is the SRD's Battle Points (p.94), adjustments that follow from the roster are
   applied automatically, and countdowns follow p.91. It is drawn with the sheet's halves,
   blocks, marks and notes; its own styles are `campaigns/campaigns.css`, and a stat block is
@@ -300,15 +300,20 @@ Content (DPCGL §1.5).
   (`server/portraits.ts`, `dropPortraits`). Files uploaded before this rule are not swept. The
   bucket must exist before a deploy that carries the binding.
 - **Characters stay local-first.** The builder reads and writes the browser's copy; for someone
-  signed in, `lib/sync.ts` merges it with the account's on sign-in and sends every later save.
+  signed in, `lib/savedList.ts` (the kit's `kithtown/saving`, the same on every game site) merges it
+  with the account's on sign-in and sends every later edit.
   Signed out, nothing leaves the browser. A deleted character can be put back for ten seconds: the
   account hears of it after them (`takeBack`), as it never takes a deleted id again.
-- **No device overwrites another's work.** Each save names the account's copy it was made from
-  (`lib/savedOn.ts`); when the account has moved on, the Worker answers 412 with its copy
-  (`server/saveOn.ts`), the browser merges the two field by field against what both started from
-  (`lib/merge3.ts`, kept in `duality.<list>.holding.bases`) and saves again. The later edit wins a
-  single field, long notes keep both. A page loaded before this names no copy and gets the old
-  rule, the newest stamp. The live table's GM page does the same for the room (`campaigns/roomSync.ts`).
+- **No device overwrites another's work.** A page sends edits, not whole characters or campaigns
+  (`POST /api/<list>/`), each naming the account's copy it was made on. The Worker writes the edit
+  and the row in one go (`server/savedItems.ts`, `handleSavedList` in the kit) and keeps the edit in
+  `saved_ops`. When the account has moved on it answers 412 with its copy, and the browser merges
+  the two against what both started from and sends again. The later edit wins a single field, long
+  notes keep both, and a name, a mark, gold, Fear or a countdown changed in two places is asked
+  about (`builder/whichToKeep.ts`, `campaigns/whichToKeep.ts`); nothing is asked while the live
+  table is open. Unsent edits wait in `duality.<list>.holding.bases`. A page loaded before this
+  saves the whole item with `PUT`, which stays. The live table's GM page merges the same way for
+  the room (`campaigns/roomSync.ts`).
 - **Signing out removes the browser's copy** (`lib/signOut.ts`, on the kit's `signOutHere`), after
   sending what is unsaved and asking about what could not be sent. Each list keeps whose copy it is
   and what the account has of it (`duality.<list>.holding`): a lapsed session leaves the copy for the

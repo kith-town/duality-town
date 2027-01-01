@@ -2,7 +2,9 @@
  * `/campaigns/`: the campaigns somebody runs, kept in this browser and in the account of someone
  * signed in, and the ones they play in. The dark half says where they are kept, and starts one.
  */
+
 import { KITH_SITE } from 'kithtown/kith/core'
+import type { SavedStatus } from 'kithtown/saving/browser'
 import { keepPlace } from 'kithtown/ui/focus'
 import { Button } from 'kithtown/ui/react/button'
 import { useState } from 'react'
@@ -12,12 +14,11 @@ import { Part } from '../builder/Part'
 import { seatCharacters } from '../builder/party'
 import { useCharacters } from '../builder/store'
 import BackupTools from '../components/BackupTools'
-import { SAVED_WHERE } from '../components/SaveNotice'
+import { savedWhere } from '../components/SaveNotice'
 import { signIn } from '../lib/auth/session'
 import { download, fileName, parseJson } from '../lib/backup'
 import { newId } from '../lib/newId'
 import { useSignedOutHere } from '../lib/settling'
-import type { SyncStatus } from '../lib/syncStatus'
 import type { TableInfo } from '../table/protocol'
 import { useTable } from '../table/socket'
 import { useTables } from '../table/tables'
@@ -29,6 +30,7 @@ import { partyTier, resolve } from './party'
 import { removeCampaign } from './remove'
 import { StartDialog } from './StartDialog'
 import { addCampaigns, href } from './store'
+import { campaignSync } from './sync'
 import { type Starting, useStartCampaign } from './useStartCampaign'
 
 export function List({
@@ -40,7 +42,7 @@ export function List({
   campaigns: Campaign[]
   /** How many are hidden with their Kith.town campaign. */
   hidden: number
-  sync: SyncStatus
+  sync: SavedStatus
   /** The account has not answered yet, or which campaigns they play in is not read. */
   settling: boolean
 }) {
@@ -87,7 +89,7 @@ export function List({
           <PageName title="Campaigns">
             <p role="status">
               {some
-                ? `${campaigns.length} ${SAVED_WHERE[sync]}`
+                ? savedWhere(campaigns.length, sync, campaignSync.why())
                 : offerSignIn
                   ? 'Running a campaign needs a free account.'
                   : sync === 'failed' && 'Your account could not be reached.'}

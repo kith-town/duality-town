@@ -1,51 +1,78 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'bun:test'
-import { AUTH_PATHS, isForAnother } from '../auth/paths'
+import type { LocalChange } from 'kithtown/saving/browser'
+import { testSql } from '../../server/__tests__/db'
+import type { Identity } from '../../server/auth/index'
+import { handleCharacters } from '../../server/characters'
+import { AUTH_PATHS } from '../auth/paths'
 import { refreshSession } from '../auth/session'
-import { createAccountSync, type LocalChange } from '../sync'
+import { createAccountList } from '../savedList'
 
-type Item = { id: string; updatedAt: number; text?: string }
+type Item = { id: string; version: 1; updatedAt: number; text?: string }
 
 const globals = ['window', 'localStorage', 'document', 'fetch'] as const
 const real = globals.map(g => [g, Object.getOwnPropertyDescriptor(globalThis, g)] as const)
 const storage = new Map<string, string>()
 
-/** Who the Worker says is signed in, what each account holds, and whether it takes saves. */
+/** Who the Worker says is signed in, and whether it takes saves; the routes are the real ones. */
 let who: string | null = null
-let accounts: Record<string, Map<string, Item>> = {}
 let saves = true
+let sql = testSql()
 
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
+const ORIGIN = 'https://duality.town'
+/** An address of its own: the site's own list, if another test started it, is not this one. */
+const API = '/api/things/'
+const me = (): Identity | null =>
+  who === null ? null : { accountId: who, discordId: who, name: who, avatarUrl: null, admin: false }
 
-async function worker(url: string, init?: RequestInit): Promise<Response> {
-  if (url === AUTH_PATHS.session) return who ? json({ account: who }) : json({}, 401)
-  if (who === null) return json({}, 401)
-  if (isForAnother(new Request('https://duality.town/', init), who)) return json({}, 409)
-  accounts[who] ??= new Map()
-  const mine = accounts[who] as Map<string, Item>
-  if (url === '/api/things/') return json({ things: [...mine.values()], deleted: [] })
-  if (!saves) return json({}, 500)
-  const id = url.split('/').at(-2) ?? ''
-  if (init?.method === 'DELETE') {
-    mine.delete(id)
-    return json({})
-  }
-  const item = JSON.parse(String(init?.body)) as Item
-  mine.set(id, item)
-  return json(item)
+async function worker(url: string, init: RequestInit = {}): Promise<Response> {
+  if (url === AUTH_PATHS.session)
+    return new Response(JSON.stringify({ account: who }), { status: who ? 200 : 401 })
+  if (!url.startsWith(API)) return new Response('{}', { status: 404 })
+  if (!saves && init.method) return new Response('{}', { status: 500 })
+  const headers = new Headers(init.headers)
+  headers.set('origin', ORIGIN)
+  const request = new Request(`${ORIGIN}${url.replace(API, '/api/characters/')}`, {
+    ...init,
+    headers
+  })
+  return (
+    (await handleCharacters(request, sql, async () => me())) ?? new Response('', { status: 404 })
+  )
 }
+/** What an account holds, by id. */
+const held = (account: string) =>
+  new Map(
+    sql.sqlite
+      .query('select id, body from characters where account_id = ? and deleted_at is null')
+      .all(account)
+      .map(row => {
+        const { id, body } = row as { id: string; body: string }
+        return [id, JSON.parse(body) as Item]
+      })
+  )
+const put = (account: string, item: Item) =>
+  sql.sqlite.run('insert into characters (account_id, id, body, updated_at) values (?, ?, ?, ?)', [
+    account,
+    item.id,
+    JSON.stringify(item),
+    item.updatedAt
+  ])
 
 /** One list in one browser, as `builder/store.ts` keeps it. */
 let list: Item[] = []
 let tell: (change: LocalChange<Item>) => void = () => {}
 const forgotten: string[] = []
-const sync = createAccountSync({
-  api: '/api/things/',
-  listName: 'things',
+const sync = createAccountList({
+  api: API,
+  listName: 'characters',
   deletedKey: 'things.deleted',
   holdingKey: 'things.holding',
   nameOf: (item: Item) => item.id,
   all: () => list,
   upgrade: item => item,
+  mergeItem: (_, mine) => mine,
+  asks: () => false,
+  update: () => {},
   replace: next => {
     list = next
   },
@@ -56,9 +83,10 @@ const sync = createAccountSync({
   forget: id => void forgotten.push(id)
 })
 const save = (id: string, updatedAt: number) => {
-  const item = { id, updatedAt, text: `as of ${updatedAt}` }
+  const was = list.find(x => x.id === id)
+  const item: Item = { id, version: 1, updatedAt, text: `as of ${updatedAt}` }
   list = [item, ...list.filter(x => x.id !== id)]
-  tell({ kind: 'save', item })
+  tell({ kind: 'save', item, was })
 }
 const signInAs = async (account: string | null) => {
   who = account
@@ -93,7 +121,12 @@ describe('whose copy this browser keeps', () => {
     storage.clear()
     list = []
     forgotten.length = 0
-    accounts = {}
+    sql = testSql()
+    for (const id of ['ana', 'ben'])
+      sql.sqlite.run(
+        'insert into accounts (account_id, discord_id, created_at, updated_at) values (?, ?, 0, 0)',
+        [id, id]
+      )
     saves = true
   })
 
@@ -101,7 +134,7 @@ describe('whose copy this browser keeps', () => {
     save('mira', 1)
     expect(ids()).toEqual(['mira'])
     await signInAs('ana')
-    expect([...(accounts.ana?.keys() ?? [])]).toEqual(['mira'])
+    expect([...held('ana').keys()]).toEqual(['mira'])
     expect(await sync.kept.unsaved()).toEqual([])
   })
 
@@ -111,7 +144,7 @@ describe('whose copy this browser keeps', () => {
     expect(await sync.kept.unsaved()).toEqual(['mira'])
     await sync.kept.send?.()
     expect(await sync.kept.unsaved()).toEqual([])
-    expect(accounts.ana?.get('mira')?.updatedAt).toBe(1)
+    expect(held('ana').get('mira')?.text).toBe('as of 1')
   })
 
   it('still names an edit the account refused, and a delete it was not told of', async () => {
@@ -120,10 +153,10 @@ describe('whose copy this browser keeps', () => {
     await sync.kept.send?.()
     saves = false
     save('mira', 2)
-    storage.set('things.deleted', '["old"]')
-    accounts.ana?.set('old', { id: 'old', updatedAt: 1 })
+    storage.set('things.deleted', '["older"]')
+    put('ana', { id: 'older', version: 1, updatedAt: 1 })
     await sync.kept.send?.()
-    expect(await sync.kept.unsaved()).toEqual(['mira', '1 deleted thing'])
+    expect(await sync.kept.unsaved()).toEqual(['mira', '1 deleted character'])
   })
 
   it('clears the list, what is beside it, and every note of it', async () => {
@@ -134,14 +167,14 @@ describe('whose copy this browser keeps', () => {
     expect(list).toEqual([])
     expect(forgotten).toEqual(['mira'])
     expect(storage.size).toBe(0)
-    expect(accounts.ana?.has('mira')).toBe(true)
+    expect(held('ana').has('mira')).toBe(true)
     await signInAs(null)
     await signInAs('ben')
     expect(list).toEqual([])
   })
 
   it('an answer that lands after the clear puts nothing back', async () => {
-    accounts.ana = new Map([['mira', { id: 'mira', updatedAt: 1 }]])
+    put('ana', { id: 'mira', version: 1, updatedAt: 1 })
     await signInAs('ana')
     const late = sync.kept.send?.()
     await sync.kept.clear()
@@ -159,7 +192,7 @@ describe('whose copy this browser keeps', () => {
     expect(ids()).toEqual(['mira'])
     saves = true
     await signInAs('ana')
-    expect(accounts.ana?.has('mira')).toBe(true)
+    expect(held('ana').has('mira')).toBe(true)
   })
 
   it('another account after a lapse drops that copy, and keeps what was made signed out', async () => {
@@ -169,7 +202,7 @@ describe('whose copy this browser keeps', () => {
     save('wren', 2)
     await signInAs('ben')
     expect(ids()).toEqual(['wren'])
-    expect([...(accounts.ben?.keys() ?? [])]).toEqual(['wren'])
+    expect([...held('ben').keys()]).toEqual(['wren'])
   })
 
   it('a tab left open sends nothing to the account signed in since', async () => {
@@ -179,7 +212,7 @@ describe('whose copy this browser keeps', () => {
     who = 'ben'
     await sync.kept.send?.()
     await Bun.sleep(20)
-    expect(accounts.ben?.has('mira') ?? false).toBe(false)
+    expect(held('ben').has('mira')).toBe(false)
     expect(list).toEqual([])
   })
 })

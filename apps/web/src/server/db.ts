@@ -4,6 +4,8 @@
  * (`cloudflare.config.ts`); its tables are `apps/web/migrations/*.sql`.
  */
 
+import type { D1Like } from 'kithtown/saving/d1'
+
 export type SqlValue = string | number | null
 
 export type Sql = {
@@ -12,8 +14,12 @@ export type Sql = {
   all<Row>(query: string, ...bindings: SqlValue[]): Promise<Row[]>
 }
 
-export function d1Sql(db: D1Database): Sql {
+/** With the database itself, which the kit's saving (`savedItems.ts`) writes in one transaction. */
+export type SavedSql = Sql & { d1: D1Like }
+
+export function d1Sql(db: D1Database): SavedSql {
   return {
+    d1: db,
     async run(query, ...bindings) {
       await db
         .prepare(query)

@@ -12,11 +12,11 @@
 
 import type { KithBinding } from 'kithtown/client'
 import type { Identity } from './auth/index'
-import type { Sql } from './db'
+import type { SavedSql, Sql } from './db'
 import { handleStart, mayKeepNew } from './kithStart'
 import { type KithDeps, linkNamed, NAMING_MS } from './kithTables'
 import { MAX_CAMPAIGNS } from './newTable'
-import { handleSaved } from './savedItems'
+import { forGood, handleSaved, isSaved } from './savedItems'
 import { closeCampaignTable } from './tableClose'
 import type { TableRooms } from './tables'
 
@@ -29,7 +29,7 @@ export type CampaignsAnswer = { campaigns: unknown[]; deleted: string[] }
 /** The answer for an `/api/campaigns*` request, or `null` for a path that is not one. */
 export function handleCampaigns(
   request: Request,
-  sql: Sql,
+  sql: SavedSql,
   who: (request: Request) => Promise<Identity | null>,
   rooms: TableRooms,
   now = Date.now(),
@@ -43,31 +43,35 @@ export function handleCampaigns(
     one: 'campaign',
     maxBytes: MAX_BODY_BYTES,
     most: MAX_CAMPAIGNS,
+    isOne: isSaved,
     other: (id, me) =>
       id === 'start' ? handleStart(request, CAMPAIGNS_PATH, deps, me) : undefined,
-    refuseNew: (me, body) => mayKeepNew(deps, me, body.createdAt),
-    saving: async (me, id, save) => {
-      const table = await tableOf(sql, me.accountId, id)
-      // Kith.town's name for it, which the body keeps whatever it says.
-      const answer = await save(body =>
-        table?.linked && body.name !== table.name ? { ...body, name: table.name } : body
-      )
-      // Its first name, so Kith.town can have it now, once the rest of it is typed.
-      if (answer.ok && table && !table.linked && table.name.trim() === '') {
-        const linking = linkNamed(deps, table.id, waitUntil ? NAMING_MS : 0)
-        if (waitUntil) waitUntil(linking)
-        else await linking
-      }
-      return answer
+    async refuseNew(me, body) {
+      const refusal = await mayKeepNew(deps, me, body.createdAt)
+      // A 403 waits here until the GM is linked (`notYet`).
+      return refusal?.status === 403 ? refusal : forGood(refusal)
     },
-    deleting: async (me, id) => {
-      const refusal = await closeCampaignTable(deps, me, id)
-      // A 409 here says another account is signed in (`src/lib/sync.ts`).
-      return refusal?.status === 409
-        ? new Response(refusal.body, { ...refusal, status: 422 })
-        : refusal
-    }
+    // Kith.town's name for it, which the body keeps whatever it says.
+    async keep(me, body) {
+      const table = await tableOf(sql, me.accountId, body.id)
+      return table?.linked ? { ...body, name: table.name } : body
+    },
+    // Its first name, so Kith.town can have it now, once the rest of it is typed.
+    async saved(me, before, after) {
+      if (before !== undefined && nameIn(before) !== '') return
+      const table = await tableOf(sql, me.accountId, (JSON.parse(after) as { id: string }).id)
+      if (!table || table.linked) return
+      const linking = linkNamed(deps, table.id, waitUntil ? NAMING_MS : 0)
+      if (waitUntil) waitUntil(linking)
+      else await linking
+    },
+    deleting: async (me, id) => forGood(await closeCampaignTable(deps, me, id))
   })
+}
+
+const nameIn = (body: string): string => {
+  const { name } = JSON.parse(body) as { name?: unknown }
+  return typeof name === 'string' ? name.trim() : ''
 }
 
 const tableOf = (sql: Sql, owner: string, campaignId: string) =>
