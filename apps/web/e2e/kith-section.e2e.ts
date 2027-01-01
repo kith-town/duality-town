@@ -1,5 +1,8 @@
 import { expect, type Page, test } from '@playwright/test'
+import type { TableInfo } from '../src/table/protocol'
+import { savedList } from './_saved'
 import { sitAtTable } from './_seat'
+import { savedCampaign } from './campaign'
 
 /** A campaign's Kith.town tab: what is on it, and how it keeps up. */
 
@@ -87,6 +90,46 @@ test('a session added on Kith.town shows on a page already open', async ({ page 
   await comeBack()
   await expect.poll(() => reads).toBeGreaterThan(before)
   await expect(card).toContainText('On now')
+})
+
+test('a campaign its GM renames shows its new name on the Kith.town tab', async ({ page }) => {
+  const info: TableInfo = {
+    id: 'e2e',
+    name: 'The Witherwild',
+    role: 'gm',
+    gmName: 'Marlowe',
+    campaignId: 'abc12345',
+    kithCampaignId: 'the-wild'
+  }
+  const table = { ...onKith(), runs: true, gm: true }
+  const campaigns = savedList('campaigns')
+  await page.route('**/auth/session/', route =>
+    route.fulfill({ json: { account: 'me', name: 'Marlowe', avatarUrl: null } })
+  )
+  await page.route('**/api/characters/', route =>
+    route.fulfill({ json: { characters: [], deleted: [] } })
+  )
+  await page.route('**/api/campaigns/**', route => campaigns.answer(route))
+  await page.route('**/api/tables/', route =>
+    route.fulfill({ json: { tables: [info], away: [], awaySeats: [] } })
+  )
+  await page.routeWebSocket('**/api/tables/e2e/socket/', () => undefined)
+  await page.route(KITH_READ, route => route.fulfill({ json: { table } }))
+  await page.route('**/api/tables/e2e/name/', route => {
+    const { name } = route.request().postDataJSON()
+    info.name = name
+    table.name = name
+    return route.fulfill({ json: info })
+  })
+  await savedCampaign(page, { name: info.name })
+  await page.goto('/campaigns/g/abc12345/kith/')
+  const card = page.locator('st-campaign-card')
+  await expect(card).toContainText('The Witherwild')
+  await page.getByRole('button', { name: /^Edit name/ }).click()
+  const field = page.getByRole('textbox', { name: /name/i }).first()
+  await field.fill('The Sablewood')
+  await field.press('Enter')
+  await expect(card).toContainText('The Sablewood')
 })
 
 test('a Kith.town tab that could not be read is read again on coming back to it', async ({

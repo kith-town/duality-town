@@ -89,11 +89,13 @@ export type Kith = {
 }
 
 /**
- * The Kith.town side of live table `id`: what was last read of it, read again behind that. The page
- * reads it, not the tab, which is told what it has to say on its name before it is opened.
+ * The Kith.town side of live table `id`, named `name`: what was last read of it, read again behind
+ * that, and once more when it is renamed. The page reads it, not the tab, which is told what it has
+ * to say on its name before it is opened.
  */
 export function useKith(
   id: string | null,
+  name: string | undefined,
   { campaignId, kithCampaignId }: Pick<Partial<TableInfo>, 'campaignId' | 'kithCampaignId'> = {}
 ): Kith {
   const [read, setRead] = useState<{ id: string; side: Side | { failed: string } }>()
@@ -140,8 +142,12 @@ export function useKith(
   const shown = side !== undefined && 'table' in side && side.table !== null
   // Unread too: the connection may be back.
   const kept = shown || (side !== undefined && ('why' in side || 'failed' in side))
+  /** The name the side was last read under. */
+  const readAs = useRef<{ id: string; name: string } | null>(null)
   useEffect(() => {
-    if (!kept || id === null) return
+    if (id === null) return
+    if (name !== undefined && readAs.current?.id !== id) readAs.current = { id, name }
+    if (!kept) return
     let live = true
     const look = () => {
       if (document.visibilityState !== 'visible') return
@@ -158,6 +164,11 @@ export function useKith(
         () => undefined
       )
     }
+    // Renamed, its name on Kith.town is another one too.
+    if (name !== undefined && readAs.current?.name !== name) {
+      readAs.current = { id, name }
+      look()
+    }
     const timer = setInterval(look, ASKED_AGAIN_MS)
     document.addEventListener('visibilitychange', look)
     return () => {
@@ -165,7 +176,7 @@ export function useKith(
       clearInterval(timer)
       document.removeEventListener('visibilitychange', look)
     }
-  }, [kept, shown, id, setSide])
+  }, [kept, shown, id, name, setSide])
   return { side, setSide, again }
 }
 
@@ -320,7 +331,11 @@ export function CampaignKith({ c, kith }: { c: Campaign; kith: Kith }) {
 /** The live table of campaign `c` as `useKith` reads it: one with no name yet is not on Kith.town. */
 export function useCampaignKith(c: Campaign): Kith {
   const info = useCampaignTable(c)
-  return useKith(info && (info.kithCampaignId || c.name.trim()) ? info.id : null, info ?? {})
+  return useKith(
+    info && (info.kithCampaignId || c.name.trim()) ? info.id : null,
+    c.name,
+    info ?? {}
+  )
 }
 
 /**
