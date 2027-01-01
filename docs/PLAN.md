@@ -11,8 +11,8 @@ The living plan is the "Duality.town app plan" doc
    (`@randsum/daggerheart`).
 4. **Phase 3, the Builder (`/build`):** the character builder, local-first, React + TanStack Router in
    the same build; Discord sign-in and D1 for saved and shared sheets.
-5. **Phase 4, Campaign (`/campaign`):** games, live party view, Fear tracker, countdowns; SQLite
-   Durable Object rooms, D1, R2, preview deploys with their own data.
+5. **Phase 4, Campaigns (`/campaigns`):** games, live party view, Fear tracker, countdowns; SQLite
+   Durable Object rooms, D1, R2.
 
 Licensing: the DPCGL restricts "Daggerheart" in a title or branding, so neither uses it
 ([`LICENSE.md`](../LICENSE.md)).
