@@ -12,9 +12,3 @@ export type StopRaised = { at: number; id: string } | null
  * pause just before it (`wait`).
  */
 export type StopTurn = 'go' | 'sent' | 'unsure' | 'wait'
-
-/** The sign as Kith.town has it, its people by their accounts here (none, for somebody without one). */
-export type StopHeard = {
-  rev: number
-  up: { id: string; name: string; accounts: string[]; gms: string[] }[]
-}

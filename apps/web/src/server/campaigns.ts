@@ -7,7 +7,7 @@
  *     A campaign linked to Kith.town keeps its name there (`PUT /api/tables/<id>/name/`
  *     changes it), so a save of one never renames it.
  *   - A deleted one takes its table with it; one linked to Kith.town goes only once it is
- *     off there (`./kithChange.ts`).
+ *     off there (`./tableClose.ts`).
  */
 
 import type { KithBinding } from 'kithtown/client'
@@ -37,15 +37,15 @@ export function handleCampaigns(
   /** The request's `waitUntil`: work that outlives the answer (linking to Kith.town). */
   waitUntil?: (work: Promise<unknown>) => void
 ): Promise<Response | null> {
-  const deps: KithDeps = { sql, rooms, kith }
-  const starting = (me: Identity) => ({ ...deps, me, now, waitUntil })
+  const deps: KithDeps = { sql, rooms, kith, waitUntil }
   return handleSaved(request, sql, who, now, {
     table: 'campaigns',
     one: 'campaign',
     maxBytes: MAX_BODY_BYTES,
     most: MAX_CAMPAIGNS,
-    other: (id, me) => (id === 'start' ? handleStart(request, starting(me)) : undefined),
-    refuseNew: (me, body) => mayKeepNew(starting(me), body.createdAt),
+    other: (id, me) =>
+      id === 'start' ? handleStart(request, CAMPAIGNS_PATH, deps, me) : undefined,
+    refuseNew: (me, body) => mayKeepNew(deps, me, body.createdAt),
     saving: async (me, id, save) => {
       const table = await tableOf(sql, me.accountId, id)
       // Kith.town's name for it, which the body keeps whatever it says.

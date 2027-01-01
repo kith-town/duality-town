@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from 'bun:test'
 import { type FakeKith, fakeKith } from 'kithtown/client/testing'
+import { CampaignRefusal, type KithStart } from 'kithtown/kith/worker'
 import type { Campaign } from '../../campaigns/campaign'
 import type { Identity } from '../auth/index'
 import { CAMPAIGNS_PATH, handleCampaigns } from '../campaigns'
-import { type KithStart, START_REFUSALS } from '../kithStart'
 import { kithOf } from '../kithTables'
 import { handleTables, TABLES_PATH, type TableRoomStub } from '../tables'
 import { testSql } from './db'
@@ -22,6 +22,9 @@ const who = (accountId: string, discordId: string): Identity => ({
 })
 const RAE = who('acct-rae', GM_DISCORD)
 const KIT = who('acct-kit', '80351110224678913')
+
+/** The kit's words for why not. */
+const says = (code: CampaignRefusal['code']) => new CampaignRefusal(code).message
 
 let sql: ReturnType<typeof testSql>
 let kith: FakeKith
@@ -115,7 +118,7 @@ describe('asking before a campaign', () => {
   })
 
   it('links and starts nothing for an account Kith.town doesn’t have, or has deleted', async () => {
-    const unknown = [403, START_REFUSALS.unknown]
+    const unknown = [403, says('noAccount')]
     expect(await refusal(await link({ binding: forbidden }))).toEqual(unknown)
     await link()
     expect(await refusal(await start(undefined, { binding: forbidden }))).toEqual(unknown)
@@ -125,10 +128,10 @@ describe('asking before a campaign', () => {
 
 describe('starting a campaign', () => {
   it('is refused before they link, and while Kith.town is away', async () => {
-    expect(await refusal(await start())).toEqual([403, START_REFUSALS.notLinked])
+    expect(await refusal(await start())).toEqual([403, says('linkFirst')])
     await link()
     kith.state.up = false
-    expect(await refusal(await start())).toEqual([503, START_REFUSALS.away])
+    expect(await refusal(await start())).toEqual([503, says('startAway')])
     expect(await campaigns()).toEqual([])
     kith.state.up = true
     const { id, name } = await madeBy(await start())
@@ -198,7 +201,7 @@ describe('starting a campaign', () => {
 
   it('makes nothing on one that isn’t theirs, or that Kith.town won’t take after all', async () => {
     await link({ me: KIT })
-    const notFree = [409, START_REFUSALS.notFree]
+    const notFree = [409, says('notFree')]
     expect(await refusal(await start('salt', { me: KIT }))).toEqual(notFree)
     await link()
     expect(await refusal(await start('salt', { binding: picksAnswer(409, 9) }))).toEqual(notFree)
@@ -209,7 +212,7 @@ describe('starting a campaign', () => {
   it('makes nothing when Kith.town stumbles twice, and can be tried again', async () => {
     await link()
     const stumble = await start('salt', { binding: picksAnswer(503, 2) })
-    expect(await refusal(stumble)).toEqual([503, START_REFUSALS.unsure])
+    expect(await refusal(stumble)).toEqual([503, says('startUnsure')])
     expect(await campaigns()).toEqual([])
     const kept = await sql.first<{ campaign_id: string }>(
       'select site_campaign_id as campaign_id from kith_starts'
@@ -248,10 +251,10 @@ describe('a campaign a device saves', () => {
 
   it('made since, waits for the link and for Kith.town', async () => {
     const put = () => call('PUT', 'abc12345/', saved(now))
-    expect(await refusal(await put())).toEqual([403, START_REFUSALS.notLinked])
+    expect(await refusal(await put())).toEqual([403, says('linkFirst')])
     await link()
     kith.state.up = false
-    expect(await refusal(await put())).toEqual([503, START_REFUSALS.away])
+    expect(await refusal(await put())).toEqual([503, says('startAway')])
     kith.state.up = true
     expect((await put()).status).toBe(200)
     // Saved, its later edits need nothing.
@@ -266,7 +269,7 @@ describe('a campaign a device saves', () => {
       const asked = request('POST', TABLES_PATH, table)
       return (await handleTables(asked, sql, async () => RAE, rooms, now, kith.binding)) as Response
     }
-    expect(await refusal(await open(now))).toEqual([403, START_REFUSALS.notLinked])
+    expect(await refusal(await open(now))).toEqual([403, says('linkFirst')])
     // Made before linking was asked for, and too large to be saved, say.
     expect((await open(5)).status).toBe(200)
   })

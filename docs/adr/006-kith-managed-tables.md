@@ -97,7 +97,7 @@ its own seats.
   how to bring it back. Nothing is written over or erased: characters stay their players', in the Builder.
 - **Deleted here.** A linked campaign comes off Kith first, which drops its own if it never met, or asks
   its GM there whether to conclude it. Deleting an account hands each campaign it runs to its
-  longest-seated player on Kith first, and does the same only for one nobody can take (`letCampaignsGo`).
+  longest-seated player on Kith first, and does the same only for one nobody can take (`giveUpTables`).
 - **The name is Kith's.** Kith.town holds what is the campaign's, this site what is the game's (Jrvs,
   Dec 22). The GM renames a linked campaign with its own field and button (`PUT /api/tables/<id>/name/`);
   saving the campaign never does. One that isn't linked is named in its GM's saved copy, as before.

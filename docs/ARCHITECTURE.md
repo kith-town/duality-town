@@ -173,7 +173,7 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   other's full sheets read-only (`campaigns/SeatSheet.tsx`); the GM suggests changes that only the
   owner applies (`campaigns/suggestions.ts`). The table runs on Kith.town on its own (its GM can only hide its tab), whose
   next session then shows to everyone at it ([ADR-006](adr/006-kith-managed-tables.md),
-  `server/kith.ts`).
+  `server/kithTables.ts`; the kit answers its addresses, the same on every game site).
 - **Offline and install** (`apps/web/src/pwa`, `public/manifest.webmanifest`): the kit's
   service worker (`kithtown/astro/sw`, which began as this site's own) with this site's routing and
   settings, written into `/sw.js` by `src/pages/sw.js.ts` with the build time as its version.

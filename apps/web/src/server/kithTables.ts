@@ -2,12 +2,20 @@
  * This site's own half of keeping campaigns on Kith.town (docs/adr/006-kith-managed-tables.md):
  * its live tables, their rooms and their Discord channels. Everything else is the kit's, the same
  * on every game site (`kithCampaigns` of `kithtown/kith/worker`): starting one, linking it, taking
- * Kith.town's copies, changing it, hiding it, letting it go. A campaign's key is its live table's
+ * Kith.town's copies, changing it, hiding it, letting it go, and what each refuses with. One linked
+ * to Kith.town changes there first, and here only by the copy it answers with, so while it can't be
+ * reached nothing changes and whoever asked is told so (Jrvs, Dec 24). A campaign's key is its live table's
  * id; Kith.town knows it by its campaign's (`campaign_id`), as its address does.
  */
 
 import type { KithBinding } from 'kithtown/client'
-import { type CampaignSite, type KithCampaigns, kithCampaigns } from 'kithtown/kith/worker'
+import {
+  CampaignRefusal,
+  type CampaignSite,
+  type KithCampaigns,
+  kithCampaigns,
+  type WaitUntil
+} from 'kithtown/kith/worker'
 import { reportError } from 'kithtown/worker/errors'
 import { newId } from '../lib/newId'
 import { SITE_ORIGIN } from '../lib/site'
@@ -16,18 +24,24 @@ import { KITH_PEOPLE } from './auth/index'
 import type { Sql } from './db'
 import { type Played, shownOf } from './kithCharacter'
 import { kept } from './kithName'
-import { campaignBody, MAX_CAMPAIGNS, MAX_TABLES, randomToken, tableId } from './newTable'
+import { leaveSeat } from './kithSeats'
+import {
+  CAMPAIGN_ID,
+  campaignBody,
+  MAX_CAMPAIGNS,
+  MAX_TABLES,
+  nameOf,
+  randomToken,
+  tableId
+} from './newTable'
 import { MAX_SEATS, type TableRooms, wake } from './tables'
 
 export type KithDeps = {
   sql: Sql
   rooms: TableRooms
   kith: KithBinding | undefined
-  /**
-   * The request's `waitUntil`, for a join alone: it answers once they are in, and the campaign's
-   * channel and who waits are written after. Any other change shows who waits at once, so it waits.
-   */
-  joining?: ((work: Promise<unknown>) => void) | undefined
+  /** The request's `waitUntil`: work that is finished though the page closes. */
+  waitUntil?: WaitUntil | undefined
 }
 
 /** Where a player downloads or deletes their account here (`pages/account.astro`). */
@@ -40,7 +54,7 @@ const THERE = `not exists (select 1 from campaigns c where c.account_id = t.owne
 /** The campaigns here, as Kith.town keeps them. */
 export const kithOf = (deps: KithDeps): KithCampaigns => kithCampaigns(tablesOnKith(deps))
 
-export function tablesOnKith({ sql, rooms, kith, joining }: KithDeps): CampaignSite {
+export function tablesOnKith({ sql, rooms, kith, waitUntil }: KithDeps): CampaignSite {
   return {
     sql,
     naming: KITH_PEOPLE,
@@ -48,7 +62,8 @@ export function tablesOnKith({ sql, rooms, kith, joining }: KithDeps): CampaignS
     takes: MAX_SEATS,
     nameMax: MAX_NAME,
     newId,
-    ...(joining ? { waitUntil: joining } : {}),
+    ...(waitUntil ? { waitUntil } : {}),
+    unnamed: true,
     url: campaignId => `${SITE_ORIGIN}/campaigns/g/${campaignId}/`,
 
     async read(id) {
@@ -58,7 +73,10 @@ export function tablesOnKith({ sql, rooms, kith, joining }: KithDeps): CampaignS
           id
         ),
         sql.all<{ id: string }>(
-          'select account_id as id from table_seats where table_id = ? order by joined_at, account_id',
+          // Whoever has never signed in comes last: the first takes it over from its GM.
+          `select s.account_id as id from table_seats s join accounts a on a.account_id = s.account_id
+           where s.table_id = ?
+           order by coalesce(a.discord_id, '') like 'pending:%', s.joined_at, s.account_id`,
           id
         )
       ])
@@ -90,6 +108,8 @@ export function tablesOnKith({ sql, rooms, kith, joining }: KithDeps): CampaignS
         : null
     },
     async make({ siteCampaignId, name, gm }) {
+      if (!CAMPAIGN_ID.test(siteCampaignId))
+        throw new CampaignRefusal('refused', 'Not a campaign', 400)
       const now = Date.now()
       await sql.run(
         `insert into campaigns (account_id, id, body, updated_at, deleted_at)
@@ -126,11 +146,12 @@ export function tablesOnKith({ sql, rooms, kith, joining }: KithDeps): CampaignS
     async keep(id, { siteCampaignId, number, name, gm, players, goes, newest }) {
       const now = Date.now()
       const latest = newest.values
-      const table = await sql.first<{ owner_id: string }>(
-        'select owner_id from live_tables where id = ?',
+      const table = await sql.first<{ owner_id: string; gm_name: string }>(
+        'select owner_id, gm_name from live_tables where id = ?',
         id
       )
-      if (table !== null && table.owner_id !== gm.accountId)
+      const handed = table !== null && table.owner_id !== gm.accountId
+      if (handed)
         await handTable(sql, {
           id,
           from: table.owner_id,
@@ -182,11 +203,8 @@ export function tablesOnKith({ sql, rooms, kith, joining }: KithDeps): CampaignS
         )
       const [renamed] = await Promise.all([saved, named, sits, stands])
       await wake(sql, id, rooms)
-      const shown = await sql.first<{ name: string }>(
-        'select gm_name as name from live_tables where id = ?',
-        id
-      )
-      await rooms(id).keep({ number, name, gm: { ...gm, name: shown?.name ?? gm.name }, players })
+      const gmName = table === null || handed ? gm.name : table.gm_name
+      await rooms(id).keep({ number, name, gm: { ...gm, name: gmName }, players })
       return renamed !== null
     },
     async handOver(id, to) {
@@ -230,6 +248,71 @@ export function tablesOnKith({ sql, rooms, kith, joining }: KithDeps): CampaignS
       await wake(sql, id, rooms).catch(error =>
         reportError('tables: telling a room its new GM failed', error)
       )
+    },
+    async rename(id, name) {
+      // The GM's own saved campaign, which names it too, is renamed by the page.
+      await sql.run('update live_tables set name = ? where id = ?', name, id)
+      await rooms(id).rename(name)
+    },
+    unseat: (id, accountId) => leaveSeat(sql, rooms, { tableId: id, accountId }, Date.now()),
+    async end(id) {
+      await sql.run('delete from table_seats where table_id = ?', id)
+      // Its row goes last: a room that did not close is found again by the next try.
+      await rooms(id).close()
+      await sql.run('delete from live_tables where id = ?', id)
+    },
+    invites: {
+      async of(code) {
+        const table = await sql.first<{ id: string }>(
+          'select id from live_tables where invite = ?',
+          code
+        )
+        return table?.id ?? null
+      },
+      async code(id) {
+        const table = await sql.first<{ invite: string }>(
+          'select invite from live_tables where id = ?',
+          id
+        )
+        if (table === null) throw new CampaignRefusal('missing')
+        return table.invite
+      },
+      async renew(id) {
+        const invite = randomToken(18)
+        await sql.run('update live_tables set invite = ? where id = ?', invite, id)
+        return invite
+      },
+      async seat(id, who) {
+        const taken = await sql.first<{ n: number }>(
+          'select count(*) as n from table_seats where table_id = ? and account_id <> ?',
+          id,
+          who.accountId
+        )
+        if ((taken?.n ?? 0) >= MAX_SEATS)
+          throw new CampaignRefusal('full', `A campaign seats ${MAX_SEATS} players at most`)
+        // Seated already too: a leaving on its way here from before this is not of this seat.
+        await sql.run(
+          `insert into table_seats (table_id, account_id, joined_at) values (?, ?, ?)
+           on conflict (table_id, account_id) do update set joined_at = excluded.joined_at`,
+          id,
+          who.accountId,
+          Date.now()
+        )
+        await rooms(id).seat({ accountId: who.accountId, name: nameOf(who) })
+      }
+    },
+    async stillNaming(id) {
+      const table = await sql.first<{ at: number | null }>(
+        'select name_taken_at as at from live_tables where id = ?',
+        id
+      )
+      return Date.now() - (table?.at ?? 0) < NAMING_MS
+    },
+    stops: {
+      async hear(id, told) {
+        if (told.up.length > 0) await wake(sql, id, rooms)
+        return (await rooms(id).hearStop(told)) as string[]
+      }
     },
     newInvite: id => sql.run('update live_tables set invite = ? where id = ?', randomToken(18), id),
     hide: async id => void (await rooms(id).sendAway()),

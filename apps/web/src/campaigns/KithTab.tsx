@@ -3,7 +3,7 @@
  * alike: all that is done through Kith.town is here, and nowhere else on the page. It holds the
  * kit's Kith section (`<st-campaign-card variant="member">`, the same on every site): the next
  * session and who is coming, the reader's answer, the Discord channel, what is coming up and the
- * last recaps (`/api/tables/<id>/kith/`, `src/server/kith.ts`). Kith.town keeps that schedule; the
+ * last recaps (`/api/tables/<id>/kith/`, `src/server/kithTables.ts`). Kith.town keeps that schedule; the
  * campaign keeps its own seats and plays on without it, and the tab says why whenever Kith.town has
  * no campaign to show here. A campaign made here gets its Kith.town side on its own, so nobody
  * pastes or links anything.
@@ -40,7 +40,7 @@ const SETUP_SETTLES_MS = [5_000, 15_000]
 /** How often a section is read again on a page being looked at: a session added since shows. */
 const ASKED_AGAIN_MS = 60_000
 
-/** Such a read, for which the site takes no Discord channel from another campaign (`src/server/kith.ts`). */
+/** Such a read, for which the site takes no Discord channel from another campaign (`src/server/kithTables.ts`). */
 const ASKED_AGAIN = '?again'
 
 /**

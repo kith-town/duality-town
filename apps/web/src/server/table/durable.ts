@@ -11,6 +11,7 @@
  */
 
 import { DurableObject } from 'cloudflare:workers'
+import type { StopHeard } from 'kithtown/kith/worker'
 import {
   acceptSocket,
   closeQuietly,
@@ -27,7 +28,7 @@ import type { Env } from '../env'
 import type { Played } from '../kithCharacter'
 import type { Kept, Person, TableRoomApi } from './api'
 import { type MomentsEnv, postMoments, postRoll } from './moments'
-import type { StopHeard, StopRaised, StopTurn } from './pause'
+import type { StopRaised, StopTurn } from './pause'
 import { TableLogic } from './room'
 
 type Socket = WebSocket

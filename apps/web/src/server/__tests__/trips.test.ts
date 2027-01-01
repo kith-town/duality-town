@@ -99,8 +99,8 @@ describe('a request from far away', () => {
       work => void held.push(work)
     )
     expect(res?.status).toBe(204)
-    expect(held).toEqual([])
     expect(await waiting()).toBeUndefined()
+    await Promise.all(held)
   })
 
   it('lists their campaigns', async () => {

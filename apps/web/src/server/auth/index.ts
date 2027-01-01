@@ -16,7 +16,6 @@
  */
 
 import type { KithBinding } from 'kithtown/client'
-import { forgetKithCharacters, KithRefusal } from 'kithtown/kith/worker'
 import { json } from 'kithtown/worker'
 import { type Auth, createAuth, type Identity } from 'kithtown/worker/auth'
 import { AUTH_PATHS, KITH, SIGN_IN_AWAY, SIGN_IN_FAILED, SIGN_IN_PAGES } from '../../lib/auth/paths'
@@ -58,29 +57,22 @@ export type AuthDeps = {
   /** Unset, nobody can sign in with Discord. */
   discord?: { clientId: string; clientSecret: string }
   now?: () => number
-  /** Run before an account is deleted, for what lives outside the database (its tables' rooms). */
-  beforeForget?: (accountId: string) => Promise<void>
-  /**
-   * Takes the campaigns the account runs off Kith.town, or says why it can't now
-   * (`../kithChange.ts`): then nothing here is deleted.
-   */
-  letCampaignsGo?: (who: Identity) => Promise<{ status: number; message: string } | null>
+  /** The account's characters, by these names, come off its Kith.town seats; or why they can't now. */
+  forgetCharacters?: (who: Identity, names: readonly string[]) => Promise<Response | null>
+  /** Gives up the campaigns it runs and plays in (`../tableClose.ts`), or says why it can't now. */
+  giveUpCampaigns?: (who: Identity) => Promise<Response | null>
   /** Character artwork, deleted with the account (`../portraits.ts`). */
   portraits?: PortraitStore
   /** The account's feedback notes not yet emailed, gone with it (`../feedback.ts`). */
   forgetFeedback?: (who: Identity) => Promise<void>
   /**
    * The `KITH` binding: with it, this site's own sign-in page relays email sign-in to Kith.town
-   * (`handOff.relay`), and a deleted account's characters come off its Kith.town seats.
+   * (`handOff.relay`).
    */
   kith?: KithBinding | undefined
   /** The request's, for work that outlives the answer. */
   waitUntil?: (work: Promise<unknown>) => void
 }
-
-/** What a deletion refuses with while Kith.town can't be asked: nothing here has gone yet. */
-export const KITH_AWAY =
-  'Kith.town can’t be reached just now, so your characters could not come off your seats there. Nothing was deleted'
 
 /** The names in the characters' saved bodies, as their Kith.town seats show them. */
 const namesIn = (bodies: readonly { body: string }[]): string[] =>
@@ -134,17 +126,11 @@ function authOf(deps: AuthDeps): Auth {
       // This site's characters come off their Kith.town seats first: only while the
       // account stands can the deletion be tried again.
       const names = namesIn(bodies)
-      try {
-        await forgetKithCharacters(deps.kith, who.discordId, names)
-      } catch (error) {
-        if (!(error instanceof KithRefusal)) throw error
-        console.warn('[auth] Kith.town kept a deleted account’s characters', error)
-        return json({ errorMessage: KITH_AWAY }, 503)
-      }
-      // After it, as a campaign handed to a player is theirs for good.
-      const kept = await deps.letCampaignsGo?.(who)
-      if (kept) return json({ errorMessage: `Your account was not deleted. ${kept.message}` }, 503)
-      await deps.beforeForget?.(who.accountId)
+      const refusal =
+        (await deps.forgetCharacters?.(who, names)) ??
+        // After it, as a campaign handed to a player is theirs for good.
+        (await deps.giveUpCampaigns?.(who))
+      if (refusal) return refusal
       await deps.forgetFeedback?.(who)
       await forgetSavedRows(deps.sql, who.accountId)
       await dropPortraits(
@@ -155,8 +141,8 @@ function authOf(deps: AuthDeps): Auth {
       )
       // Asked again: a campaign that ended on Kith.town meanwhile has kept who played whom in it.
       // After the answer, so Kith.town being slow never holds up the sign-in's own end.
-      const again = forgetKithCharacters(deps.kith, who.discordId, names).catch(error =>
-        console.warn('[auth] Kith.town was not asked again about a deleted account', error)
+      const again = Promise.resolve(deps.forgetCharacters?.(who, names)).then(
+        no => no && console.warn('[auth] Kith.town was not asked again about a deleted account')
       )
       if (deps.waitUntil) deps.waitUntil(again)
       else await again
