@@ -173,7 +173,7 @@ export function boostsFor(c: Character, d: Derived, allies: Ally[]): Boost[] {
       on: { damage: true },
       attack: true,
       title: greater
-        ? 'While you have any Archangels summoned, the extra damage of your Hopeful Strike is 1d12 instead of 1d10.'
+        ? 'When you succeed with Hope on an attack roll, you can command one Angel to deal an extra 1d10 magic damage to the target. The Angel then disappears. While you have any Archangels summoned, the extra damage of your Hopeful Strike is 1d12 instead of 1d10.'
         : 'When you succeed with Hope on an attack roll, you can command one Angel to deal an extra 1d10 magic damage to the target. The Angel then disappears.',
       pay: drain(angel, angels)
     })
