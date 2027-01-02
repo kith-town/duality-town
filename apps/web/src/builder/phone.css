@@ -308,7 +308,7 @@
   .sheet .stay {
     padding-top: 0.6rem;
   }
-  .sheet-lead.of-gm:has(p, section) {
+  .sheet-lead.of-gm:has(p, section, .next-step) {
     padding-top: 1.25rem;
   }
 }

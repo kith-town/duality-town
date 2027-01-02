@@ -65,6 +65,16 @@ its own seats.
   the Kith roster: its name, and its sheet's address (`/build/c/<id>/`) unless they made the sheet
   private. Kith asks for it each time it shows it (`KithSite.characters`), and is
   never given an empty list for "can't say". Nothing here tells Kith of a change.
+- **After a session.** The GM's "Start session" begins a sitting, which the room follows by its rolls,
+  Fear, countdowns and the marks on its sheets (`src/server/table/sitting.ts`). Two quiet hours end
+  it. If a player played and it ran half an hour, the room's alarm tells Kith.town when it was and
+  who was there, never what was rolled, and again each hour while Kith.town is away. A campaign
+  linked later has those of the last two weeks told. Kith.town writes the session down, and
+  Overview shows `table.after` from it (the kit's `<st-after-session>`, `campaigns/AfterSession.tsx`):
+  the GM's recap to write and next date to pick, or a line for its players.
+- **On their own.** The kit's `<st-next-step>` leads the Overview of a campaign with nobody in it but
+  its GM with the invite link (`InviteFirst` in `campaigns/Invite.tsx`), and a player's finished
+  character, while they are in no campaign, with the ways into one (`builder/NextStep.tsx`).
 - **Made on Kith.** A GM who makes a table on Kith and picks Daggerheart may have it made here
   too: Kith calls `KithSite.link` (`src/worker.ts`, by a service binding, which only a
   Worker on this Cloudflare account can make; its props name it `{ caller: "kith" }`), and it finds or

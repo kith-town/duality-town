@@ -5,6 +5,7 @@ import type { Countdown } from '../../campaigns/encounter'
 import type { Rules } from '../../campaigns/rulesets'
 import type { LevelUp } from '../../table/levelUp'
 import type { Person } from './api'
+import type { Sitting } from './sitting'
 
 /** What the room keeps in its `meta` table, by key. */
 export type Meta = {
@@ -20,6 +21,8 @@ export type Meta = {
   session: number
   /** When the last of them started. */
   sessionAt: number
+  /** The play after each, until Kith.town has heard of it (`./sitting.ts`). */
+  sittings: Sitting[]
   /** The level each character is to reach, since the GM leveled up the party; null for none. */
   levelUp: LevelUp | null
   /** The highest `triggered` posted to Discord per countdown id (`takeMoments`), so none posts twice. */

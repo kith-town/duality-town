@@ -32,5 +32,5 @@ export function Hearing({ id }: { id: string }) {
     },
     [id]
   )
-  return <HearHow className="hear-how" send={send} />
+  return <HearHow className="kith-block" send={send} />
 }

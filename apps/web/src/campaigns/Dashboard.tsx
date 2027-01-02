@@ -20,6 +20,7 @@ import { Afloat } from '../lib/Afloat'
 import { download, fileName } from '../lib/backup'
 import { navigate } from '../lib/router'
 import { useMedia } from '../lib/useMedia'
+import { AfterSession } from './AfterSession'
 import { exportCampaigns } from './backup'
 import { CampaignFrame, WhoIsIn } from './CampaignFrame'
 import { Notes, Npcs, Sessions } from './CampaignNotes'
@@ -38,7 +39,7 @@ import { findAdversary } from './data'
 import { budget, MAX_FEAR, type Pick, tierOf } from './encounter'
 import { HandOver } from './HandOver'
 import { HomebrewList } from './HomebrewView'
-import { Invite, InviteLink } from './Invite'
+import { Invite, InviteFirst, InviteLink, useInviteFirst } from './Invite'
 import { answerWanted, CampaignKith, useCampaignKith } from './KithTab'
 import { StartSession, useJoined, usePlayers, useSeats } from './LiveTable'
 import { Named } from './Named'
@@ -76,6 +77,7 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
   const invited = useInvited(c)
   const [naming, setNaming] = useState(false)
   const setup = tab === 'overview' && (naming || settingUp(c, invited))
+  const inviteFirst = useInviteFirst(c) && !setup
   const phone = useMedia(PHONE)
 
   const addEncounter = () => {
@@ -107,7 +109,9 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
       who={
         <WhoIsIn members={pcs.map(p => member(p, c, players))}>
           {/* Until there is a link, and while Overview says how to make one, it is not said twice. */}
-          {invited && !setup && <InviteLink c={c} joined={joined} />}
+          {invited && !setup && !(inviteFirst && tab === 'overview') && (
+            <InviteLink c={c} joined={joined} />
+          )}
         </WhoIsIn>
       }
       seal={
@@ -133,6 +137,8 @@ export function Dashboard({ c, tab }: { c: Campaign; tab: CampaignTab }) {
         <div className={`pane-body${joined ? ' two' : ''}`}>
           {(setup || c.encounters.length > 0) && (
             <div className="parts">
+              <AfterSession kith={kith} />
+              {inviteFirst && <InviteFirst c={c} />}
               {setup && (
                 <Setup
                   c={c}

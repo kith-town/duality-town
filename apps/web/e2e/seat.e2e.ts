@@ -219,3 +219,26 @@ test('a GM at the players’ address is one press from the campaign', async ({ p
     /\/campaigns\/g\/gms-own\/$/
   )
 })
+
+test('a finished character in no campaign is offered the ways into one', async ({ page }) => {
+  await buildBard(page)
+  const sheet = new URL(page.url()).pathname.replace(/(\/c\/[^/]+\/).*/, '$1')
+  await sitAtTable(page, null)
+  await page.route('**/api/tables/', route =>
+    route.fulfill({ json: { tables: [], away: [], awaySeats: [] } })
+  )
+  await page.goto(sheet)
+  const ways = page.getByRole('region', { name: 'Find a campaign' })
+  await expect(ways.getByRole('link', { name: 'Start a campaign' })).toBeVisible()
+  await ways.getByRole('button', { name: 'Open an invite link' }).click()
+  await ways.getByLabel('Invite link').fill('https://duality.town/campaigns/join/abcdef123456/')
+  await ways.getByRole('button', { name: 'Open', exact: true }).click()
+  await expect(page).toHaveURL(/\/campaigns\/join\/abcdef123456\/$/)
+
+  await page.goto(sheet)
+  await ways.getByRole('button', { name: 'I play solo' }).click()
+  await expect(ways).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('navigation', { name: 'Sheet pages' })).toBeVisible()
+  await expect(ways).toHaveCount(0)
+})

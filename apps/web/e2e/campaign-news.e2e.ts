@@ -152,3 +152,59 @@ test('a player is told what their GM changed while they were away, and can undo 
   await expect(marks(page, 'Hit Points')).toBeVisible()
   await expect(line.getByRole('status')).toHaveCount(0)
 })
+
+/** A campaign on Kith.town whose group has just played, with `more` of what is left to do about it. */
+async function played(page: Page, more: object) {
+  const now = Math.floor(Date.now() / 1000)
+  const session = { sessionId: 's1', startsAt: now - 90_000, recap: null, next: null }
+  const urls = { url: 'https://kith.town/s/s1', writeUrl: null, dateUrl: null }
+  await page.route(/\/api\/tables\/e2e\/kith\/(\?again)?$/, route =>
+    route.fulfill({
+      json: {
+        table: {
+          ...{ campaignId: 'wild', name: 'The Witherwild', url: 'https://kith.town/wild' },
+          ...{ member: true, runs: false, gm: false, next: null, channel: null },
+          ...{ calledOff: [], upcoming: [], recent: [] },
+          after: { ...session, ...urls, ...more }
+        }
+      }
+    })
+  )
+}
+
+test('after a session its GM is asked for the recap and the next date', async ({ page }) => {
+  await runIt(page, { kithCampaignId: 'wild' })
+  const [writeUrl, dateUrl] = ['https://kith.town/s/s1#write', 'https://kith.town/wild#find-a-date']
+  await played(page, { writeUrl, dateUrl })
+  await page.goto('/campaigns/g/abc12345/')
+  const card = page.getByRole('region', { name: /^You played / })
+  await expect(card.getByRole('link', { name: 'Write the recap' })).toHaveAttribute(
+    'href',
+    writeUrl
+  )
+  await expect(card.getByRole('link', { name: 'Pick the next date' })).toBeVisible()
+})
+
+test('after a session its players have the recap and the next date', async ({ page }) => {
+  await sitAt(page, { kithCampaignId: 'wild' })
+  await played(page, {
+    recap: { body: 'They crossed the river.' },
+    next: Math.floor(Date.now() / 1000) + 500_000
+  })
+  await page.goto('/campaigns/t/e2e/')
+  const line = page.locator('st-after-session')
+  await expect(line).toContainText('Last session')
+  await expect(line.getByRole('link', { name: 'Read the recap' })).toBeVisible()
+  await expect(line).toContainText('Next session')
+})
+
+test('a campaign nobody has joined leads with its invite link', async ({ page }) => {
+  const at = await runIt(page, { kithCampaignId: 'wild', invite: 'abcdef123456' })
+  at.table.seats = []
+  const encounters = [{ id: 'e1', name: 'Ambush', partySize: 4, tier: 1, choices: [], roster: [] }]
+  await savedCampaign(page, { name: at.table.name, fear: at.table.fear, encounters })
+  await page.goto('/campaigns/g/abc12345/')
+  const invite = page.getByRole('region', { name: 'Invite your players' })
+  await expect(invite.getByLabel('Invite link')).toHaveValue(/\/campaigns\/join\/abcdef123456\/$/)
+  await expect(page.getByRole('button', { name: 'Copy invite link' })).toHaveCount(0)
+})
