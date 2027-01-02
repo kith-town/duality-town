@@ -8,7 +8,13 @@
  * edition's text: it names the short address as canonical while that edition is the latest, and
  * itself after.
  */
-import { COLLECTIONS, type CollectionName, EDITION, type Entity } from 'daggerheart-reference'
+import {
+  COLLECTIONS,
+  type CollectionName,
+  EDITION,
+  type Entity,
+  playtest
+} from 'daggerheart-reference'
 import { collectionFile } from 'daggerheart-reference/api'
 
 /** The SRD versions with pages. The newest is also served unversioned. */
@@ -36,9 +42,18 @@ export function all<C extends CollectionName>(collection: C): Entity<C>[] {
   return items as Entity<C>[]
 }
 
-/** One entity by slug, or undefined. */
+/**
+ * The SRD's entries, then The Void's playtest ones, which the API doesn't serve. An address with an
+ * edition in it (`/2.0/classes/`) is that SRD's alone.
+ */
+export const withPlaytest = <C extends CollectionName>(
+  collection: C,
+  edition?: string
+): Entity<C>[] => (edition ? all(collection) : [...all(collection), ...playtest(collection)])
+
+/** One entity by slug, playtest or not, or undefined. */
 export function bySlug<C extends CollectionName>(collection: C, slug: string) {
-  return all(collection).find(e => e.slug === slug)
+  return withPlaytest(collection).find(e => e.slug === slug)
 }
 
 /** The URL of a reference page: a collection, an entity, or a rules section. */

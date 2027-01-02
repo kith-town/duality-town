@@ -14,6 +14,8 @@ import {
   useRef,
   useState
 } from 'react'
+import type { Page } from './data'
+import { citePage } from './Playtest'
 
 /** Shuts the note that is open: there is only ever one. */
 let shutOther: (() => void) | null = null
@@ -73,7 +75,7 @@ export function Note({
   lines?: string[]
   total?: ReactNode
   /** The SRD page it comes from, linked to its page on this site. */
-  page?: number | undefined
+  page?: Page | undefined
   href?: string | undefined
   /** Under the words, and not read out with them: what is pressed in play. */
   more?: ReactNode
@@ -234,7 +236,7 @@ export function Note({
           {(acts || page) && (
             <div className="tell-foot">
               {acts}
-              {page && (to ? <a href={to}>SRD page {page}</a> : <span>SRD page {page}</span>)}
+              {page && (to ? <a href={to}>{citePage(page)}</a> : <span>{citePage(page)}</span>)}
             </div>
           )}
         </div>

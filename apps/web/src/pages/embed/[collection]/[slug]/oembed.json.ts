@@ -1,12 +1,12 @@
 import type { APIRoute } from 'astro'
 import type { Entity } from 'daggerheart-reference'
-import { all } from '../../../../lib/srd'
+import { withPlaytest } from '../../../../lib/srd'
 import { EMBEDDABLE, type Embeddable, embedSize, embedSnippet, SITE } from '../../../../og/embed'
 import { ogPath } from '../../../../og/preview'
 
 export function getStaticPaths() {
   return EMBEDDABLE.flatMap(collection =>
-    all(collection).map(entity => ({
+    withPlaytest(collection).map(entity => ({
       params: { collection, slug: entity.slug },
       props: { collection, entity }
     }))

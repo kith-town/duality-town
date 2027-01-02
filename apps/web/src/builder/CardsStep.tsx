@@ -3,7 +3,7 @@ import { useContext } from 'react'
 import { cap } from '../lib/words'
 import { Block, isLong } from './Block'
 import { START_CARDS, startCards, toggleCard } from './character'
-import { DOMAIN_CARDS, DOMAIN_GLOSS, find } from './data'
+import { DOMAIN_CARDS, DOMAIN_GLOSS, find, pageOf } from './data'
 import { DomainIcon, Md } from './marks'
 import { href } from './store'
 import { Frame, PageFrame, type StepProps } from './wizardFrame'
@@ -60,7 +60,7 @@ export function CardsStep({ c, d }: StepProps) {
                     kind={cap(k.type)}
                     figure={{ name: 'Recall', value: k.recallCost }}
                     note={`Level 1 ${cap(domain)} ${k.type}. Its Recall Cost is ${k.recallCost}: the Stress you mark to bring it back from your vault outside a rest.`}
-                    page={k.source.page}
+                    page={pageOf(k)}
                     href={`/domain-cards/${k.slug}/`}
                     long={isLong(k.text)}
                     foot={

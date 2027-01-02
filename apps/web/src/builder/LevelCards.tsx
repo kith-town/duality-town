@@ -8,7 +8,7 @@ import { Facets } from '../lib/Facets'
 import { cap } from '../lib/words'
 import { Block, isLong } from './Block'
 import { levelOf, MAX_LEVEL } from './character'
-import { DOMAIN_CARDS, type DomainCard, find } from './data'
+import { DOMAIN_CARDS, type DomainCard, find, pageOf } from './data'
 import { cardAllowed, cardPool, exchangeable, exchangePool, TIER_TOP } from './leveling'
 import { type LevelProps, withAdvancement } from './levelUpSteps'
 import { DomainIcon, Md } from './marks'
@@ -119,7 +119,7 @@ function Card({ k, on, children }: { k: DomainCard; on: boolean; children?: Reac
       kind={cap(k.type)}
       figure={{ name: 'Recall', value: k.recallCost }}
       note={`Level ${k.level} ${cap(k.domain)} ${k.type}. Its Recall Cost is ${k.recallCost}: the Stress you mark to bring it back from your vault outside a rest.`}
-      page={k.source.page}
+      page={pageOf(k)}
       href={`/domain-cards/${k.slug}/`}
       long={isLong(k.text)}
       foot={children}

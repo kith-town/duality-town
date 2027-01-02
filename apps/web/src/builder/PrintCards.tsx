@@ -4,11 +4,13 @@
  * be, in the sheet's own blocks, never the printed game's cards (DPCGL §1.5): the size of a poker
  * card, nine to a page.
  */
+
 import { Fragment, type ReactNode, useState } from 'react'
 import { cap } from '../lib/words'
 import { inHand } from './Carried'
 import { type Character, type Derived, derive } from './character'
 import type { DomainCard } from './data'
+import { pageOf } from './data'
 import { Halves, PageName } from './Halves'
 import { Md } from './marks'
 import { PrintCard } from './PrintCard'
@@ -123,7 +125,7 @@ function cardsOf(c: Character): Cards {
                   sort={`Class, ${cls.domains.map(cap).join(' and ')}`}
                   {...domainColor(cls.domains[0])}
                   domains={cls.domains}
-                  page={cls.source.page}
+                  page={pageOf(cls)}
                 >
                   <Rules list={cls.classFeatures} />
                 </PrintCard>
@@ -136,7 +138,7 @@ function cardsOf(c: Character): Cards {
                   name={cls.hopeFeature.name}
                   sort={`${cls.name} Hope feature`}
                   color="var(--gold)"
-                  page={cls.source.page}
+                  page={pageOf(cls)}
                 >
                   <Md text={cls.hopeFeature.text} />
                 </PrintCard>
@@ -156,7 +158,7 @@ function cardsOf(c: Character): Cards {
                     : `Subclass ${sc.stage.toLowerCase()}`
                 }
                 {...domainColor(cls?.domains[0])}
-                page={subclass.source.page}
+                page={pageOf(subclass)}
               >
                 <Rules list={sc.features} />
               </PrintCard>
@@ -173,7 +175,7 @@ function cardsOf(c: Character): Cards {
                   sort={`Multiclass, ${cap(multi.domain)}`}
                   {...domainColor(multi.domain)}
                   domains={[multi.domain]}
-                  page={multi.cls.source.page}
+                  page={pageOf(multi.cls)}
                 >
                   <Rules list={multi.cls.classFeatures} />
                 </PrintCard>
@@ -186,7 +188,7 @@ function cardsOf(c: Character): Cards {
                   name={multi.subclass.name}
                   sort="Multiclass subclass foundation"
                   {...domainColor(multi.domain)}
-                  page={multi.subclass.source.page}
+                  page={pageOf(multi.subclass)}
                 >
                   <Rules list={multi.subclass.foundation} />
                 </PrintCard>
@@ -284,7 +286,7 @@ const domainCard = (k: DomainCard, deck: string) => ({
       {...domainColor(k.domain)}
       domains={[k.domain]}
       figure={{ num: k.recallCost, name: 'Recall' }}
-      page={k.source.page}
+      page={pageOf(k)}
     >
       <Md text={k.text} />
     </PrintCard>

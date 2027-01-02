@@ -1,0 +1,275 @@
+[
+  {
+    "slug": "blood-spike",
+    "name": "Blood Spike",
+    "source": {
+      "book": "The Void: Blood Hunter",
+      "page": 4
+    },
+    "domain": "blood",
+    "level": 1,
+    "type": "spell",
+    "recallCost": 1,
+    "text": "Make a **Spellcast Roll** against a target within Close range. On a success, **spend a Hope** to deal **d8+2** magic damage to the target using your Proficiency, and the target marks a Stress. If you have at least 3 Hit Points marked, the damage die is a **d10** instead."
+  },
+  {
+    "slug": "lifeblood-talisman",
+    "name": "Lifeblood Talisman",
+    "source": {
+      "book": "The Void: Blood Hunter",
+      "page": 4
+    },
+    "domain": "blood",
+    "level": 1,
+    "type": "spell",
+    "recallCost": 0,
+    "text": "**Mark a Hit Point** to conjure a talisman infused with your life essence. When the bearer of the talisman would take Severe or greater damage, they can destroy the talisman and reduce the damage by two thresholds. The talisman otherwise disappears when you take a rest or cast this spell again."
+  },
+  {
+    "slug": "power-through-pain",
+    "name": "Power Through Pain",
+    "source": {
+      "book": "The Void: Blood Hunter",
+      "page": 4
+    },
+    "domain": "blood",
+    "level": 1,
+    "type": "ability",
+    "recallCost": 1,
+    "text": "When you mark a Hit Point, place a token on this card. On a successful attack, you can spend any number of tokens from this card to gain a **1d6** damage bonus on the attack for each token spent. This card can hold a maximum number of tokens equal to your Spellcast trait. Clear all tokens from this card when you take a long rest."
+  },
+  {
+    "slug": "brand-of-castigation",
+    "name": "Brand of Castigation",
+    "source": {
+      "book": "The Void: Blood Hunter",
+      "page": 4
+    },
+    "domain": "blood",
+    "level": 2,
+    "type": "spell",
+    "recallCost": 1,
+    "text": "When you succeed on an attack roll against a target, you can **mark a Stress** to *Brand* them until you take a long rest or cast this spell again. You always know the direction of the *Branded* target. If the *Branded* target deals damage to you, you can remove the *Branded* condition to make them mark 2 Stress."
+  },
+  {
+    "slug": "palpitations",
+    "name": "Palpitations",
+    "source": {
+      "book": "The Void: Blood Hunter",
+      "page": 4
+    },
+    "domain": "blood",
+    "level": 2,
+    "type": "spell",
+    "recallCost": 2,
+    "text": "When you or an ally makes an action roll to frighten or intimidate a creature within Close range, you can **spend a Hope** to give the roll advantage. On a success, the target marks a Stress.\n\nAdditionally, once per long rest, you can **spend a Hope** to calm yourself or a willing creature within Close range, letting the target clear 2 Stress."
+  },
+  {
+    "slug": "blood-puppet",
+    "name": "Blood Puppet",
+    "source": {
+      "book": "The Void: Blood Hunter",
+      "page": 4
+    },
+    "domain": "blood",
+    "level": 3,
+    "type": "spell",
+    "recallCost": 2,
+    "text": "Make a **Spellcast Roll** against an adversary within Close range. On a success, spend a Hope to do any of following in the order you choose:\n\n- You move the target up to Close range from their current position. To move the target into dangerous terrain, you must spend another Hope.\n- The target makes a standard attack against another target of your choice within the attack’s range."
+  },
+  {
+    "slug": "burning-gore",
+    "name": "Burning Gore",
+    "source": {
+      "book": "The Void: Blood Hunter",
+      "page": 4
+    },
+    "domain": "blood",
+    "level": 3,
+    "type": "spell",
+    "recallCost": 3,
+    "text": "Make a **Spellcast Roll (13)**. On a success, **mark a Hit Point** to inflame a group’s lifeblood within Far range, making each target **mark a Hit Point**. If you have at least 3 Hit Points marked, each target marks 2 Hit Points instead."
+  },
+  {
+    "slug": "grisly-harpoon",
+    "name": "Grisly Harpoon",
+    "source": {
+      "book": "The Void: Blood Hunter",
+      "page": 4
+    },
+    "domain": "blood",
+    "level": 4,
+    "type": "spell",
+    "recallCost": 1,
+    "text": "Make a **Spellcast Roll** against a creature within Far range. On a success, **mark a Stress** to throw a conjured harpoon of magic blood at the target, dealing **d10** magic damage using your Proficiency. Then you can pull yourself into Melee range with the target or pull the target into Melee range with you.\n\nAlternatively, if you target an unheld object or terrain within Far range, make a **Spellcast Roll (13)**. On a success, you pull the object to you, or you pull yourself to the terrain."
+  },
+  {
+    "slug": "weave-the-flesh",
+    "name": "Weave the Flesh",
+    "source": {
+      "book": "The Void: Blood Hunter",
+      "page": 4
+    },
+    "domain": "blood",
+    "level": 4,
+    "type": "spell",
+    "recallCost": 1,
+    "text": "Once per long rest, you can **mark a Hit Point** to clot, suture, and fortify others with your own lifeblood. Each willing target within Very Close range clears a Hit Point and an Armor Slot."
+  },
+  {
+    "slug": "viscous-form",
+    "name": "Viscous Form",
+    "source": {
+      "book": "The Void: Blood Hunter",
+      "page": 5
+    },
+    "domain": "blood",
+    "level": 5,
+    "type": "spell",
+    "recallCost": 1,
+    "text": "**Mark a Stress** to place a number of tokens equal to your Spellcast trait onto this card and transform into a pool of blood. Remove a token each time you make an action roll or take damage. You drop out of this form when you remove the last token on this card. While in blood form, you gain resistance to physical damage and can slither through any space a liquid can traverse."
+  },
+  {
+    "slug": "parasite-of-the-will",
+    "name": "Parasite of the Will",
+    "source": {
+      "book": "The Void: Blood Hunter",
+      "page": 5
+    },
+    "domain": "blood",
+    "level": 5,
+    "type": "spell",
+    "recallCost": 2,
+    "text": "Make a **Spellcast Roll** against an adversary within Close range. Once per rest on a success, **mark a Hit Point** to *Infect* the target with a tiny magical bloodworm.\n\nPresence Rolls against the *Infected* target have advantage. When the *Infected* target makes an attack roll, you can **spend a Hope** to give the roll disadvantage. The *Infected* condition lasts until you take a rest or you sacrifice the bloodworm to make the *Infected* target mark a Hit Point."
+  },
+  {
+    "slug": "blood-bind",
+    "name": "Blood Bind",
+    "source": {
+      "book": "The Void: Blood Hunter",
+      "page": 5
+    },
+    "domain": "blood",
+    "level": 6,
+    "type": "spell",
+    "recallCost": 1,
+    "text": "Make a **Spellcast Roll** against an adversary within Close range. On a success, **mark a Stress** as you slow the target’s vitality. The target is temporarily *Restrained* and *Vulnerable.*\n\nEach time the target is spotlighted while either of these conditions persists on them, the target marks a Stress."
+  },
+  {
+    "slug": "life-link",
+    "name": "Life Link",
+    "source": {
+      "book": "The Void: Blood Hunter",
+      "page": 5
+    },
+    "domain": "blood",
+    "level": 6,
+    "type": "spell",
+    "recallCost": 0,
+    "text": "Make a **Spellcast Roll (14)**. Once per rest on a success, you conjure a magical tether between yourself and a willing target within Close range that lasts until the end of the scene.\n\nWhen either tethered creature would mark a Hit Point, the other tethered creature can mark a Hit Point instead."
+  },
+  {
+    "slug": "blood-touched",
+    "name": "Blood-Touched",
+    "source": {
+      "book": "The Void: Blood Hunter",
+      "page": 5
+    },
+    "domain": "blood",
+    "level": 7,
+    "type": "ability",
+    "recallCost": 2,
+    "text": "While 4 or more of the domain cards in your loadout are from the Blood domain, gain the following benefits:\n\n- You gain a Hope when you take Major or greater damage.\n- When you make a Spellcast Roll, you can **spend a Hope** to gain a bonus equal to the number of Hit Points you have marked."
+  },
+  {
+    "slug": "vampiric-strike",
+    "name": "Vampiric Strike",
+    "source": {
+      "book": "The Void: Blood Hunter",
+      "page": 5
+    },
+    "domain": "blood",
+    "level": 7,
+    "type": "ability",
+    "recallCost": 2,
+    "text": "When you deal Major or greater damage to an adversary within Close range, you can **mark a Stress** to clear a Hit Point."
+  },
+  {
+    "slug": "vital-ward",
+    "name": "Vital Ward",
+    "source": {
+      "book": "The Void: Blood Hunter",
+      "page": 5
+    },
+    "domain": "blood",
+    "level": 8,
+    "type": "spell",
+    "recallCost": 1,
+    "text": "Choose the physical or magic damage type, and make a **Spellcast Roll (15)**. On a success, you trace a Very Close circle of blood on the ground around you that grants creatures of your choice inside it resistance against that damage type.\n\nThe circle lasts until you take Major or greater damage, move outside the circle, or cast this spell again."
+  },
+  {
+    "slug": "bleeding-tree",
+    "name": "Bleeding Tree",
+    "source": {
+      "book": "The Void: Blood Hunter",
+      "page": 5
+    },
+    "domain": "blood",
+    "level": 8,
+    "type": "spell",
+    "recallCost": 2,
+    "text": "Once per long rest, when an adversary within Close range is defeated, you can cause their body to erupt with a twisting, veiny tree that oozes life force. Place a number of tokens on this card equal to your Spellcast trait.\n\nA PC within Melee range of the tree can spend a token from this card to siphon life force from the tree and clear a Hit Point."
+  },
+  {
+    "slug": "ichor-wave",
+    "name": "Ichor Wave",
+    "source": {
+      "book": "The Void: Blood Hunter",
+      "page": 5
+    },
+    "domain": "blood",
+    "level": 9,
+    "type": "spell",
+    "recallCost": 3,
+    "text": "**Mark a Hit Point** to make a **Spellcast Roll** against all targets within Close range in front of you. On a success, deal **d10** magic damage using the number of Hit Points you have marked instead of your Proficiency. On a failure, deal half damage."
+  },
+  {
+    "slug": "glyph-of-hemorrhaging",
+    "name": "Glyph of Hemorrhaging",
+    "source": {
+      "book": "The Void: Blood Hunter",
+      "page": 6
+    },
+    "domain": "blood",
+    "level": 9,
+    "type": "spell",
+    "recallCost": 3,
+    "text": "Make a **Spellcast Roll** against a target within Close range. On a success, **spend a Hope** to mark the target with a magical glyph that causes them to bleed profusely. Until the glyph fades, damage the target takes is increased by one threshold.\n\nThe glyph fades when you take a rest, you cast this spell again, or the target takes Severe or greater damage."
+  },
+  {
+    "slug": "scabrous-adamance",
+    "name": "Scabrous Adamance",
+    "source": {
+      "book": "The Void: Blood Hunter",
+      "page": 6
+    },
+    "domain": "blood",
+    "level": 10,
+    "type": "ability",
+    "recallCost": 1,
+    "text": "Your wounds seal into armored scabs. When you mark 2 or more Hit Points from an attack, clear an Armor Slot."
+  },
+  {
+    "slug": "sanguine-feast",
+    "name": "Sanguine Feast",
+    "source": {
+      "book": "The Void: Blood Hunter",
+      "page": 6
+    },
+    "domain": "blood",
+    "level": 10,
+    "type": "spell",
+    "recallCost": 2,
+    "text": "Make a **Spellcast Roll** against an adversary within Close range. Once per rest on a success, roll a number of **d6s** equal to the number of Hit Points you have marked, and you can mark an additional Hit Point to reroll any number of these dice. The target marks a Hit Point for each result of 4 or higher."
+  }
+]

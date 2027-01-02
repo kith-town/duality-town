@@ -102,8 +102,8 @@ describe('forms', () => {
     const c = wolf({ stress: 1 })
     const d = derive(c)
     expect(standingDice(c, d, 'attack')).toEqual([{ name: 'Wolf Form', count: 1, sides: 10 }])
-    expect(afterAction(c, d, c.play, 'hope').patch).toEqual({ stress: 2 })
-    expect(afterAction(c, d, c.play, 'fear').patch).toEqual({})
+    expect(afterAction(c, d, c.play, 'hope', 1).patch).toEqual({ stress: 2 })
+    expect(afterAction(c, d, c.play, 'fear', 0).patch).toEqual({})
     expect(endAtRest(c, d)).toEqual({
       patch: { counters: { 'transformation:Wolf Form': 0 } },
       lines: ['Wolf Form ended']
@@ -129,11 +129,11 @@ describe('forms', () => {
     const at = (n: number) =>
       make({ class: 'druid', cards: ['wild-surge'] }, { counters: { 'card:wild-surge': n } })
     const five = at(5)
-    expect(afterAction(five, derive(five), five.play, 'fear').patch).toEqual({
+    expect(afterAction(five, derive(five), five.play, 'fear', 0).patch).toEqual({
       counters: { 'card:wild-surge': 6 }
     })
     const six = at(6)
-    expect(afterAction(six, derive(six), six.play, 'fear').patch).toEqual({
+    expect(afterAction(six, derive(six), six.play, 'fear', 0).patch).toEqual({
       counters: { 'card:wild-surge': 0 },
       stress: 1
     })

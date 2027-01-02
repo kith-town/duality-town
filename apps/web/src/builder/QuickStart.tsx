@@ -5,6 +5,7 @@
  * to play at once or to change in the builder.
  */
 
+import { isPlaytest } from 'daggerheart-reference/playtest'
 import { Button } from 'kithtown/ui/react/button'
 import { useState } from 'react'
 import { newId } from '../lib/newId'
@@ -57,7 +58,9 @@ export default function QuickStart({ examples }: { examples: ExampleGroup[] }) {
             <PinSelect
               label="Class"
               value={pins.class}
-              options={CLASSES}
+              options={CLASSES.map(k =>
+                isPlaytest(k) ? { ...k, name: `${k.name} (Playtest)` } : k
+              )}
               onChange={v => pin('class', v)}
             />
             <PinSelect

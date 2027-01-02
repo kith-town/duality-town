@@ -27,7 +27,7 @@ export const GROUPS: { title: string; sections: Section[] }[] = [
   {
     title: 'Domains',
     sections: [
-      { collection: 'domains', title: 'Domains', blurb: 'The ten domains' },
+      { collection: 'domains', title: 'Domains', blurb: 'Two for each class' },
       { collection: 'domain-cards', title: 'Domain Cards', blurb: 'Abilities, spells, grimoires' }
     ]
   },

@@ -11,7 +11,7 @@ import {
   writeFilter
 } from '../listFilter'
 import { facetsFor, inLine, tokensFor } from '../listTools'
-import { all } from '../srd'
+import { all, withPlaytest } from '../srd'
 
 const active = (o: Record<string, string[]>) =>
   new Map(Object.entries(o).map(([k, v]) => [k, new Set(v)]))
@@ -42,7 +42,7 @@ describe('facets and tokens', () => {
       'beastforms',
       'domain-cards'
     ] as const) {
-      const rows = all(c).map(e => tokensFor(c, e).split(' '))
+      const rows = withPlaytest(c).map(e => tokensFor(c, e).split(' '))
       for (const f of facetsFor(c)) {
         for (const v of f.values) {
           expect(rows.some(r => r.includes(`${f.key}:${v.value}`))).toBe(true)

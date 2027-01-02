@@ -1,7 +1,16 @@
 import { describe, expect, test } from 'bun:test'
 import { COLLECTIONS, type CollectionName } from 'daggerheart-reference'
 import { collectionFile } from 'daggerheart-reference/api'
-import { all, canonicalOf, EDITION_SEGMENTS, LATEST, LATEST_ALIASES, ref } from '../srd'
+import { isPlaytest } from 'daggerheart-reference/playtest'
+import {
+  all,
+  canonicalOf,
+  EDITION_SEGMENTS,
+  LATEST,
+  LATEST_ALIASES,
+  ref,
+  withPlaytest
+} from '../srd'
 
 describe('reference pages follow the API', () => {
   test('pages read the API collection files', () => {
@@ -27,4 +36,11 @@ describe('reference pages follow the API', () => {
   test('the sitemap leaves out the latest edition’s addresses', () => {
     expect(LATEST_ALIASES).toBe('/2.0/*')
   })
+})
+
+test('The Void’s playtest entries join the latest pages, and never an edition’s', () => {
+  const slugs = (edition?: string) => withPlaytest('classes', edition).map(c => c.slug)
+  expect(slugs()).toContain('summoner')
+  expect(slugs('2.0')).not.toContain('summoner')
+  expect(all('classes').some(isPlaytest)).toBe(false)
 })

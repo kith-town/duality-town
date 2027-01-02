@@ -6,6 +6,7 @@
  * style, never the printed cards' (DPCGL §1.5), and carries the compatibility line.
  */
 import type { CollectionName, Entity } from 'daggerheart-reference'
+import { isPlaytest } from 'daggerheart-reference/playtest'
 import { an, SECTIONS, sectionOf, TIER_LEVELS } from '../lib/collections'
 import { cap } from '../lib/words'
 
@@ -270,7 +271,7 @@ const BODY_MAX = 260
 const th = (n: number | null) => (n === null ? '—' : String(n))
 
 export function previewOf(kind: PreviewKind, entity: unknown): Preview {
-  const e = entity as { name: string }
+  const e = entity as { name: string; source: { book: string } }
   const is = <C extends CollectionName>(c: C) => (kind === c ? (entity as Entity<C>) : undefined)
   const out = (
     p: Omit<Preview, 'title' | 'body' | 'stats'> & { body: string; stats?: Preview['stats'] }
@@ -278,6 +279,7 @@ export function previewOf(kind: PreviewKind, entity: unknown): Preview {
     title: e.name,
     stats: [],
     ...p,
+    kicker: isPlaytest(e) ? `Playtest · ${p.kicker}` : p.kicker,
     body: clip(plain(p.body), BODY_MAX)
   })
 

@@ -8,7 +8,7 @@ import { diffEditions } from 'daggerheart-reference/diff'
 import { editionPairs } from 'daggerheart-reference/editions'
 import { pairSlug } from '../lib/changelog'
 import { SECTIONS } from '../lib/collections'
-import { all } from '../lib/srd'
+import { all, withPlaytest } from '../lib/srd'
 import {
   CAMPAIGN_PREVIEW,
   changelogPreview,
@@ -29,7 +29,8 @@ export function* previews(): Generator<[string, Preview]> {
   yield [ogPath('invite'), INVITE_PREVIEW]
   yield [ogPath('campaign'), CAMPAIGN_PREVIEW]
   yield [ogPath('character'), characterPreview()]
-  for (const cls of all('classes')) yield [ogPath('character', cls.slug), characterPreview(cls)]
+  for (const cls of withPlaytest('classes'))
+    yield [ogPath('character', cls.slug), characterPreview(cls)]
   for (const name of Object.keys(PAGE_PREVIEWS) as PageName[])
     yield [ogPath('page', name), PAGE_PREVIEWS[name]]
   for (const section of SECTIONS)
@@ -44,5 +45,6 @@ export function* previews(): Generator<[string, Preview]> {
   }
   for (const r of all('rules')) yield [ogPath('rules', r.slug), previewOf('rules', r)]
   for (const { collection } of SECTIONS)
-    for (const e of all(collection)) yield [ogPath(collection, e.slug), previewOf(collection, e)]
+    for (const e of withPlaytest(collection))
+      yield [ogPath(collection, e.slug), previewOf(collection, e)]
 }

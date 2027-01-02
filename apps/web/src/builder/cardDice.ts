@@ -60,6 +60,14 @@ export function cardDice(text: string, x: DiceContext): CardDice[] {
     // Dice the card holds, or that stand in for the Hope Die, are not rolled on their own.
     if (/as your Hope Die|on this card/i.test(after) || /hold a number of $/i.test(before)) continue
 
+    // Power Through Pain: its tokens are spent on the attack's own damage (`classPools.ts`).
+    if (/^ damage bonus on the attack/i.test(after)) continue
+    // "The damage die is a d10 instead": the dice before it, in another size.
+    const last = out.at(-1)
+    if (last && /damage die is an? $/i.test(before) && /^ instead/i.test(after)) {
+      out.push({ ...last, sides: Number(m[2]) })
+      continue
+    }
     const rest = plain.slice(end).split('\n')[0] ?? ''
     const high = !!m[3] && /highest result|if any roll/i.test(rest)
     const tied: Record<string, number> = {
@@ -81,7 +89,11 @@ export function cardDice(text: string, x: DiceContext): CardDice[] {
     const times = known !== undefined ? tied[known] : undefined
     // At +0 or lower a Spellcast trait gives no dice at all.
     if (times !== undefined && times < 1) continue
-    const open = times === undefined && (each ?? (m[3] ? (equal ?? payment ?? 'Dice') : undefined))
+    // "Using the number of Hit Points you have marked instead of your Proficiency" (Ichor Wave).
+    const marked = after.match(/using the number of (.+?) you have marked/i)?.[1]
+    const counted = each ?? (marked && `${marked} marked`)
+    const open =
+      times === undefined && (counted ?? (m[3] ? (equal ?? payment ?? 'Dice') : undefined))
     const kind =
       after.match(/(magic|physical) damage/i)?.[1] ?? before.match(/(magic|physical) damage/i)?.[1]
     const gives = after.match(/^\s*(Stress|Hit Points?)/i)?.[1]

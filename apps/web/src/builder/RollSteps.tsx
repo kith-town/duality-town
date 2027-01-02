@@ -174,7 +174,7 @@ export function RollSteps({
   const onDamage = deals
     ? boosts.filter(b => fits(b, 'damage', true) && !(b.proficiency && rolled))
     : []
-  const standing = deals && !reaction ? standingDice(c, d, 'attack') : []
+  const standing = reaction ? [] : standingDice(c, d, deals ? 'attack' : 'action')
   const steady = deals && !reaction ? stanceAttack(d) : []
   const rollExtras = [...extrasOf(onRoll, spend), ...standing]
   const damageExtras = [
@@ -469,7 +469,12 @@ export function RollSteps({
         {ask.damage && !damage && extra && <ul className="dice-parts">{damageLine}</ul>}
         <div className="dice-actions">
           {rolled && swap.open && c.play.hope >= rolled.settled.hope && (
-            <InsteadOfHope {...{ c, d, mark }} gained={rolled.settled.hope} took={swap.take} />
+            <InsteadOfHope
+              {...{ c, d, mark }}
+              gained={rolled.settled.hope}
+              strained={rolled.settled.strained}
+              took={swap.take}
+            />
           )}
           {lucky.open && number !== null && (
             <LuckyNumber {...{ c, d, mark, number }} took={lucky.take} />

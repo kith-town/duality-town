@@ -9,6 +9,7 @@
  */
 import { MAX_FOCUS } from './abilities'
 import { type Character, type Derived, MAX_FEED, type Play, type Trait } from './character'
+import { entitiesIn } from './circles'
 import { type Ally, heldFeatures, RALLY_USE, ralliesFor } from './party'
 import type { Advantage, Extra } from './rolls'
 
@@ -140,10 +141,51 @@ export function boostsFor(c: Character, d: Derived, allies: Ally[]): Boost[] {
       title: 'Against the marked adversary: roll every die on the card, then clear them',
       pay: play => setCount(play, `card:${sigil.slug}`, 0)
     })
+  // The Void's playtest: a token a die, an Angel for its strike, a Death Knight that stays.
+  const pain = d.loadout.find(k => k.slug === 'power-through-pain')
+  const tokens = pain ? count(c, `card:${pain.slug}`) : 0
+  if (pain && tokens)
+    out.push({
+      key: 'pain',
+      name: pain.name,
+      sides: 6,
+      most: tokens,
+      on: { damage: true },
+      attack: true,
+      title: 'Spend any number of tokens on a successful attack’s damage',
+      pay: drain(`card:${pain.slug}`, tokens)
+    })
+  const angel = ownerOf(d, 'Second Circle — Angel')
+  const angels = angel ? count(c, angel) : 0
+  if (angel && angels)
+    out.push({
+      key: 'angel',
+      name: 'Hopeful Strike',
+      sides: ownerOf(d, 'Divine Commander') && entitiesIn(c.play.counters, 'Archangel') ? 12 : 10,
+      most: 1,
+      on: { damage: true },
+      attack: true,
+      title: 'If the attack succeeded with Hope: the Angel then disappears',
+      pay: drain(angel, angels)
+    })
+  if (ownerOf(d, 'Deathly Warrior') && entitiesIn(c.play.counters, 'Death Knight'))
+    out.push({
+      key: 'knight',
+      name: 'Deathly Warrior',
+      sides: 12,
+      most: 2,
+      all: true,
+      free: true,
+      on: { damage: true },
+      attack: true,
+      title: 'If the attack succeeded with Hope and you took it with Fear instead',
+      pay: () => ({})
+    })
   // As many dice as the tier, on an attack's damage, while the condition holds (SRD p.22, p.9).
   for (const [name, sides, title] of [
     ['Sneak Attack', 6, 'While you are Cloaked, or an ally is in Melee range of your target'],
-    ['Marked for Death', 4, 'Against the target you have Marked for Death']
+    ['Marked for Death', 4, 'Against the target you have Marked for Death'],
+    ['Crimson Rite', 4, 'With the weapon you enchanted']
   ] as const)
     if (ownerOf(d, name))
       out.push({
@@ -192,7 +234,7 @@ export function payAll(play: Play, boosts: Boost[], picked: Record<string, numbe
 /* ------------------------------------------------------ while it is on ---- */
 
 /** Something switched on that changes every roll until it ends. */
-export type Form = 'Wolf Form' | 'Patron’s Fury'
+export type Form = 'Wolf Form' | 'Patron’s Fury' | 'Hybrid Form'
 
 /** Where a form is kept, and whether it is on; null when the character has none. */
 export function formOf(c: Sheet, d: Derived, form: Form): { key: string; on: boolean } | null {
@@ -207,9 +249,19 @@ const SURGE = 'card:wild-surge'
 export const surgeOf = (c: Sheet, d: Derived) =>
   d.loadout.some(k => k.slug === 'wild-surge') ? Math.min(6, count(c, SURGE)) : 0
 
-/** Dice added without spending anything: Wolf Form's d10, Patron's Fury. */
-export function standingDice(c: Sheet, d: Derived, on: 'attack' | 'damage'): Extra[] {
+/** Hybrid Form's die, in The Void's playtest: larger with each of the Order of the Lycan's cards. */
+const hybridDie = (d: Derived) =>
+  ownerOf(d, 'Apex Hunter') ? 8 : ownerOf(d, 'Feral Empowerment') ? 6 : 4
+
+/** Dice added without spending anything: Wolf Form's d10, Patron's Fury, Hybrid Form's die. */
+export function standingDice(c: Sheet, d: Derived, on: 'action' | 'attack' | 'damage'): Extra[] {
+  const hybrid = formOf(c, d, 'Hybrid Form')?.on
+    ? [{ name: 'Hybrid Form', count: 1, sides: hybridDie(d) }]
+    : []
+  // Any other action roll: only Hybrid Form adds to those.
+  if (on === 'action') return hybrid
   return [
+    ...hybrid,
     ...(formOf(c, d, 'Wolf Form')?.on ? [{ name: 'Wolf Form', count: 1, sides: 10 }] : []),
     ...(on === 'damage' && formOf(c, d, 'Patron’s Fury')?.on
       ? [{ name: 'Patron’s Fury', count: d.tier, sides: patronDie(d) }]
@@ -235,13 +287,18 @@ function strain(play: Play, d: Derived, why: string): { patch: Partial<Play>; li
   }
 }
 
+/** Hybrid Form, by its key, when a Hope gained marked a Stress in it, and whether that ended it. */
+export type Strained = { key: string; ended: boolean }
+
 /** What an action roll sets off afterwards: the Wild Surge Die turns up, Wolf Form strains. */
 export function afterAction(
   c: Sheet,
   d: Derived,
   play: Play,
-  outcome: 'critical' | 'hope' | 'fear'
-): { patch: Partial<Play>; lines: string[] } {
+  outcome: 'critical' | 'hope' | 'fear',
+  /** The Hope the roll gave: none when it was full. */
+  gained: number
+): { patch: Partial<Play>; lines: string[]; strained?: Strained } {
   let patch: Partial<Play> = {}
   const lines: string[] = []
   const add = (more: Partial<Play>) => {
@@ -262,7 +319,25 @@ export function afterAction(
     add(s.patch)
     lines.push(s.line)
   }
+  // The Beast Within: the Stress comes with a Hope gained, and the last one ends the form.
+  const hybrid = formOf(c, d, 'Hybrid Form')
+  if (gained && hybrid?.on) {
+    const s = strain({ ...play, ...patch }, d, 'Hybrid Form, a Hope gained')
+    add(s.patch)
+    lines.push(s.line)
+    const ended = (s.patch.stress ?? 0) >= d.stress.value
+    return { patch, lines, strained: { key: hybrid.key, ended } }
+  }
   return { patch, lines }
+}
+
+/** Hybrid Form ends once every Stress is marked; `marks` as the sheet takes them. */
+export function dropHybrid(c: Sheet, d: Derived, marks: Partial<Play>): Partial<Play> {
+  const play = { ...c.play, ...marks }
+  const form = formOf({ play }, d, 'Hybrid Form')
+  return form?.on && play.stress >= d.stress.value
+    ? { ...marks, ...setCount(play, form.key, 0) }
+    : marks
 }
 
 /** The Unstoppable Die's face, added to damage (SRD p.19): 0 while it is off. */
@@ -277,7 +352,9 @@ const BARRED = ['Restrained', 'Vulnerable']
 
 /** Whether a condition can't be on this character now. */
 export const barredFrom = (c: Sheet, d: Derived, name: string) =>
-  BARRED.includes(name) && !!unstoppableOf(c, d)?.held
+  (BARRED.includes(name) && !!unstoppableOf(c, d)?.held) ||
+  // Order of the Specter, in The Void's playtest: only a full Stress makes them Vulnerable.
+  (name === 'Vulnerable' && !!ownerOf(d, 'Horror Honed') && c.play.stress < d.stress.value)
 
 /** The conditions in force: those marked, and Vulnerable while every Stress is (SRD p.40). */
 export function conditionsOf(c: Sheet, d: Derived): string[] {
@@ -314,10 +391,25 @@ export function insteadOfHope(c: Sheet, d: Derived): (Pool & { gain: string; whe
   ]
 }
 
-export const takeInstead = (play: Play, pool: Pool, hopeGained: number): Partial<Play> => ({
-  hope: Math.max(0, play.hope - hopeGained),
-  ...setCount(play, pool.key, pool.held + 1)
-})
+/** The Hope was never gained, so neither was The Beast Within's Stress (`strained`). */
+export const takeInstead = (
+  play: Play,
+  pool: Pool,
+  hopeGained: number,
+  strained: Strained | null = null
+): Partial<Play> => {
+  const back = strained
+    ? {
+        stress: Math.max(0, play.stress - 1),
+        ...(strained.ended ? setCount(play, strained.key, 1) : {})
+      }
+    : {}
+  return {
+    hope: Math.max(0, play.hope - hopeGained),
+    ...back,
+    ...setCount({ ...play, ...back }, pool.key, pool.held + 1)
+  }
+}
 
 /* ----------------------------------------------------------- Prayer Dice ---- */
 
@@ -361,7 +453,7 @@ export function endAtRest(c: Sheet, d: Derived): { patch: Partial<Play>; lines: 
     add(s.patch)
     lines.push(s.line)
   }
-  for (const name of ['Wolf Form', 'Patron’s Fury'] as const) {
+  for (const name of ['Wolf Form', 'Patron’s Fury', 'Hybrid Form'] as const) {
     const form = formOf(c, d, name)
     if (!form?.on) continue
     add(setCount(play, form.key, 0))

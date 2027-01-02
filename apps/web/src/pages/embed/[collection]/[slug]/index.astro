@@ -3,15 +3,16 @@ import type { Entity } from 'daggerheart-reference'
 import '../../../../styles/global.css'
 import '../../../../styles/halves.css'
 import '../../../../styles/reference.css'
+import { isPlaytest, PLAYTEST } from 'daggerheart-reference/playtest'
 import { firstLoadHeadScript } from 'kithtown/worker/errors/browser'
 import SrdCard from '../../../../components/SrdCard.astro'
-import { all, ref } from '../../../../lib/srd'
+import { ref, withPlaytest } from '../../../../lib/srd'
 import { EMBEDDABLE, type Embeddable, oembedPath } from '../../../../og/embed'
 import firstPaint from './_firstPaint.js?raw'
 
 export function getStaticPaths() {
   return EMBEDDABLE.flatMap(collection =>
-    all(collection).map(entity => ({
+    withPlaytest(collection).map(entity => ({
       params: { collection, slug: entity.slug },
       props: { collection, entity }
     }))
@@ -45,12 +46,12 @@ const card = collection === 'domain-cards'
     <main><SrdCard collection={collection} entity={entity} link={false} /></main>
     <footer class="embed-foot">
       <a href={page} rel="noopener">{entity.name} on <strong>Duality.town</strong> ↗</a>
-      <p>
+      {isPlaytest(entity) ? <p>{PLAYTEST.attribution}</p> : (<p>
         This product includes materials from the Daggerheart System Reference Document 2.0, © Critical Role, LLC.
         under the terms of the Darrington Press Community Gaming (DPCGL) License. More information can be found
         at{' '}<a href="https://www.daggerheart.com" rel="noopener">https://www.daggerheart.com</a>. There are no
         previous modifications by others.
-      </p>
+      </p>)}
     </footer>
     <script>
       // Tell the page that frames this one how tall it is, whenever that changes.

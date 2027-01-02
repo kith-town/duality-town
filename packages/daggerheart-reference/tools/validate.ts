@@ -15,7 +15,7 @@ import {
   formatDiagnostics
 } from 'kithtown'
 import { brokenErrata } from '../lib/errata'
-import { all } from '../lib/index'
+import { all, playtest, withPlaytest } from '../lib/index'
 import { brokenLinks, dataset } from '../lib/links'
 import { COLLECTIONS, type CollectionName } from '../lib/schemas'
 
@@ -24,7 +24,8 @@ const DATA = join(import.meta.dir, '..', 'data')
 let failed = 0
 for (const name of Object.keys(COLLECTIONS) as CollectionName[]) {
   try {
-    console.log(`✓ ${name}: ${all(name).length}`)
+    const extra = playtest(name).length
+    console.log(`✓ ${name}: ${all(name).length}${extra ? ` and ${extra} playtest` : ''}`)
   } catch (err) {
     failed++
     console.error(`✗ ${name}: ${err instanceof Error ? err.message : String(err)}`)
@@ -50,7 +51,7 @@ else if (!failed) console.log('✓ keys, slugs, citations')
 const small = failed
   ? []
   : (Object.keys(COLLECTIONS) as CollectionName[]).flatMap(collection =>
-      all(collection).flatMap(row => {
+      withPlaytest(collection).flatMap(row => {
         const headings = 'body' in row ? [...row.body.matchAll(/^#+ (.+)$/gm)].map(m => m[1]) : []
         return [row.name, ...headings]
           .filter(name => /\s\p{Ll}[\p{L}’']*$/u.test(name ?? ''))
@@ -59,8 +60,8 @@ const small = failed
     )
 for (const name of small) console.error(`✗ a name ends in a small word: ${name}`)
 // Words are set with the marks of print: “ ” and ’, and a true minus before a number (−2).
-const plain = readdirSync(DATA)
-  .filter(file => file.endsWith('.json'))
+const plain = readdirSync(DATA, { recursive: true, encoding: 'utf8' })
+  .filter(file => file.endsWith('.json') && !file.startsWith('editions'))
   .flatMap(file => {
     const found: string[] = []
     JSON.parse(readFileSync(join(DATA, file), 'utf8'), (_, value) => {

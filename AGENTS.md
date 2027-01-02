@@ -12,7 +12,8 @@ when in doubt, do what it does.
   source. In a cloud session attach it as a second repo, then `bun run rules:find <term>`.
 - **Licence:** the DPCGL in `kith-town/dh-rules` (`license/`) is the source of truth: read it before any
   decision about names, content, formats or attribution. [`LICENSE.md`](LICENSE.md) summarizes it. Only SRD content (Public Game Content under the DPCGL) may
-  appear on the site or in this repo. Never the core rulebook's own text, art, maps or trade dress.
+  appear on the site or in this repo, and The Void's playtest files in `data/playtest/`, always tagged
+  Playtest (Jrvs). Never the core rulebook's own text, art, maps or trade dress.
 
 ## Critical Rules
 

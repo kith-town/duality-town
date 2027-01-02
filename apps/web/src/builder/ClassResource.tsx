@@ -7,6 +7,7 @@
 import { pressable } from 'kithtown/ui/focus'
 import { Button } from 'kithtown/ui/react/button'
 import { counterFor } from './abilities'
+import { circleOf, entitiesElse } from './circles'
 import { prayerCount } from './classPools'
 import { Vital } from './DarkHalf'
 import type { Desk } from './desk'
@@ -21,11 +22,13 @@ const COUNTED = [
   'Stance Fighter',
   'Favor',
   'Strange Patterns',
-  'Prayer Dice'
+  'Prayer Dice',
+  'Hallowed Hope'
 ]
 
 /** Whether a feature's count is marked here, so its own block leaves it out. */
-export const countedHere = (feature: string) => COUNTED.includes(feature)
+export const countedHere = (feature: string) =>
+  COUNTED.includes(feature) || circleOf(feature) !== null
 
 /** The Prayer Dice as they fell (SRD p.24): each spent on a roll or against damage, or for Hope. */
 function PrayerDice({ desk: { c, d, play } }: { desk: Desk }) {
@@ -108,20 +111,25 @@ function Chosen({
 
 export function ClassResource({ desk }: { desk: Desk }) {
   const { d, deal } = desk
-  return heldFeatures(d)
+  const held = heldFeatures(d)
+  return held
     .filter(f => countedHere(f.name))
     .map(f => {
       const text = <Md text={f.text} />
       const counter = counterFor(f, deal.x)
       const value = counter ? (deal.counters[f.owner] ?? counter.start) : 0
+      // Every circle together holds as many Entities as the level.
+      const room = circleOf(f.name) ? d.level - entitiesElse(held, deal.counters, f.owner) : null
+      const max = Math.min(counter?.max ?? 0, room ?? Number.POSITIVE_INFINITY)
       if (counter?.max && counter.min === 0)
         return (
           <Vital
             key={f.owner}
             kind="dot"
             name={counter.label}
-            value={Math.min(counter.max, value)}
-            max={counter.max}
+            value={Math.min(max, value)}
+            max={Math.max(0, max)}
+            none="No room: your other circles are full"
             text={text}
             onChange={n => deal.setCounter(f.owner, n)}
           />

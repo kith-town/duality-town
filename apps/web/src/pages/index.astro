@@ -4,7 +4,7 @@ import Mark from '../components/Mark.astro'
 import Base from '../layouts/Base.astro'
 import { DOMAIN_SLUGS, GROUPS } from '../lib/collections'
 import { LAST } from '../lib/lastOpened'
-import { all, bySlug, ref } from '../lib/srd'
+import { all, bySlug, ref, withPlaytest } from '../lib/srd'
 import '../styles/reference.css'
 
 const rules = all('rules')
@@ -98,7 +98,7 @@ const columns = [
             <ul class="places">
               {g.sections.map(({ collection, title, blurb }) => (
                 <li>
-                  <a href={ref(collection)}>{title}</a> <span class="n">{all(collection).length}</span>
+                  <a href={ref(collection)}>{title}</a> <span class="n">{withPlaytest(collection).length}</span>
                   <small>{blurb}</small>
                 </li>
               ))}

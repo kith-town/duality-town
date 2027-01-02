@@ -1,13 +1,16 @@
 /** The wizard's first step: a class, and one of its subclasses. */
+
+import { isPlaytest } from 'daggerheart-reference/playtest'
 import { type CSSProperties, useContext, useState } from 'react'
 import { an } from '../lib/collections'
 import { cap } from '../lib/words'
 import { type Character, setClass, setSubclass, TRAITS } from './character'
 import { CLASS_LINE } from './classLines'
-import { CLASSES, DOMAIN_GLOSS, find, SUBCLASSES } from './data'
+import { CLASSES, DOMAIN_GLOSS, find, pageOf, SUBCLASSES } from './data'
 import { FeatureBlocks, Figures } from './EntryParts'
 import { Matrix, type Row } from './Matrix'
 import { DomainIcon, Md } from './marks'
+import { Playtest } from './Playtest'
 import { tint } from './tint'
 import { usePeek } from './usePeek'
 import { type Entry, Frame, PageFrame, type StepProps } from './wizardFrame'
@@ -58,7 +61,7 @@ export function ClassStep({ c, d }: StepProps) {
     onPick: () => pk.now(k.slug),
     cells: [
       <>
-        {k.name}
+        {k.name} {isPlaytest(k) && <Playtest />}
         <small>{CLASS_LINE[k.slug]}</small>
       </>,
       <span className="mx-domains">
@@ -89,7 +92,7 @@ export function ClassStep({ c, d }: StepProps) {
   const entry: Entry | undefined = cls && {
     name: cls.name,
     kind: 'Class',
-    page: cls.source.page,
+    page: pageOf(cls),
     href: `/classes/${cls.slug}/`,
     chosen,
     choose: chosen
@@ -110,6 +113,7 @@ export function ClassStep({ c, d }: StepProps) {
               `Changing class removes your class item, your story answers and any domain card ${an(cls.name)} can’t use. You can undo it.`}
           </p>
         )}
+        {isPlaytest(cls) && <Playtest />}
         <p className="wz-about">{cls.description}</p>
         <Figures
           list={[
@@ -129,7 +133,7 @@ export function ClassStep({ c, d }: StepProps) {
           list={[cls.hopeFeature, ...cls.classFeatures]}
           kind={`${cls.name} feature`}
           color={`var(--domain-${cls.domains[0]})`}
-          page={cls.source.page}
+          page={pageOf(cls)}
           href={`/classes/${cls.slug}/`}
         />
         <p className="wz-about">

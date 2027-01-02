@@ -13,6 +13,7 @@ import {
 } from 'react'
 import { type Character, type Derived, derive } from './character'
 import { ImportNotes } from './DemiplaneImport'
+import type { Page as CitedPage } from './data'
 import { Md } from './marks'
 import { Note } from './Note'
 import { StillHere, useGoToGap } from './StillToChoose'
@@ -53,7 +54,7 @@ export type Entry = {
   name: string
   /** What sort of thing it is, for the note on its name, with where the SRD has it. */
   kind: string
-  page?: number | undefined
+  page?: CitedPage | undefined
   href?: string | undefined
   /** Chosen already, or being read before choosing. */
   chosen: boolean

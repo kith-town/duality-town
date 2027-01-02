@@ -1,6 +1,6 @@
 /** What a Duality roll does to the sheet that made it, worked out in one step so Undo takes back all of it. */
 import type { Character, Derived, Play } from './character'
-import { afterAction, type Boost, focusOf, holdPool, payAll } from './classPools'
+import { afterAction, type Boost, focusOf, holdPool, payAll, type Strained } from './classPools'
 import type { Borrowed } from './party'
 import { type Duality, gains } from './rolls'
 
@@ -31,6 +31,8 @@ export type Settled = {
   fear: number
   /** The Hope the roll itself gave: none when Hope was full. */
   hope: number
+  /** The Stress that Hope marked, which goes with it if it is swapped. */
+  strained: Strained | null
 }
 
 /** The Hope a roll spends before it is rolled. */
@@ -57,7 +59,9 @@ export function settleRoll(c: Character, d: Derived, r: Duality, s: Stakes): Set
   play = { ...play, ...payAll(play, s.boosts, s.picked) }
   const focus = s.focus ? focusOf({ play }, d) : null
   if (focus) play = { ...play, ...holdPool(play, focus, focus.held - 1) }
-  const after = reaction ? { patch: {}, lines: [] } : afterAction(c, d, play, r.outcome)
+  const after: ReturnType<typeof afterAction> = reaction
+    ? { patch: {}, lines: [] }
+    : afterAction(c, d, play, r.outcome, hope - left)
   play = { ...play, ...after.patch }
   const fear = r.outcome === 'fear' && !reaction ? (team ? 2 : 1) : 0
   const { hp, stress, feed, counters } = play
@@ -94,6 +98,7 @@ export function settleRoll(c: Character, d: Derived, r: Duality, s: Stakes): Set
       ...(reaction ? ['Reaction roll: no Hope or Fear'] : [])
     ],
     fear,
-    hope: Math.max(0, hope - left)
+    hope: Math.max(0, hope - left),
+    strained: after.strained ?? null
   }
 }

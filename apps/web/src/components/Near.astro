@@ -2,7 +2,7 @@
 /** Where to go from a page, on its dark half: a line each, and a word on what is there. */
 interface Props {
   title: string
-  links: readonly { href: string; name: string; about?: string }[]
+  links: readonly { href: string; name: string; about?: string | undefined }[]
   /** The way to the whole list, after a few of it. */
   whole?: { href: string; name: string } | undefined
 }

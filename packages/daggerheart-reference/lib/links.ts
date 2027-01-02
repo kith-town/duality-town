@@ -1,5 +1,5 @@
 import { findBrokenLinks, type LinkRule } from 'kithtown'
-import { all } from './index'
+import { withPlaytest } from './index'
 import { COLLECTIONS, type CollectionName, type Entity } from './schemas'
 
 /** One kind of link, typed by the collection it starts from. */
@@ -18,9 +18,9 @@ const LINKS: LinkRule[] = [
   link('ancestries', 'ancestries', a => (a.variantOf ? [a.variantOf] : []))
 ]
 
-/** Every collection, as the kit's checks read a dataset. */
+/** Every collection, playtest entries too, as the kit's checks read a dataset. */
 export const dataset = (): Record<string, readonly unknown[]> =>
-  Object.fromEntries((Object.keys(COLLECTIONS) as CollectionName[]).map(c => [c, all(c)]))
+  Object.fromEntries((Object.keys(COLLECTIONS) as CollectionName[]).map(c => [c, withPlaytest(c)]))
 
 /** Links to an entity that does not exist, as `from/slug -> to/target`. */
 export function brokenLinks(): string[] {

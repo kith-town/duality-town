@@ -3,6 +3,7 @@
  * to each, then the campaign's own rules and the bonuses set by hand. A feature that is only a
  * number the sheet has counted already needs no block: they share a line, and a note has the rule.
  */
+
 import { Fragment, type ReactNode } from 'react'
 import { cap } from '../lib/words'
 import { abilities, addsOnly, counterFor } from './abilities'
@@ -11,6 +12,7 @@ import { BonusBox } from './BonusBox'
 import { classExtra } from './ClassFeatures'
 import { countedHere } from './ClassResource'
 import { MAX_LOADOUT } from './character'
+import { type Page, pageOf } from './data'
 import type { Desk } from './desk'
 import { Md } from './marks'
 import { Note } from './Note'
@@ -31,7 +33,7 @@ type Source = {
   /** What sort of feature it gives, for the note and for paper. */
   kind: string
   color?: string
-  page?: number | undefined
+  page?: Page | undefined
   href: string
   /** What a feature tracks or does that is kept elsewhere (Vampire's Feed). */
   extra: (name: string) => ReactNode
@@ -54,7 +56,7 @@ function sourcesOf(desk: Desk): Source[] {
             from: cls.name,
             kind: 'Class feature',
             ...domain(cls.domains[0]),
-            page: cls.source.page,
+            page: pageOf(cls),
             href: `/classes/${cls.slug}/`,
             extra
           }
@@ -67,7 +69,7 @@ function sourcesOf(desk: Desk): Source[] {
           from: subclass.name,
           kind: `${card.stage} feature`,
           ...domain(cls?.domains[0]),
-          page: subclass.source.page,
+          page: pageOf(subclass),
           href: `/subclasses/${subclass.slug}/`,
           extra
         }))
@@ -80,7 +82,7 @@ function sourcesOf(desk: Desk): Source[] {
             from: multi.cls.name,
             kind: 'Multiclass feature',
             ...domain(multi.domain),
-            page: multi.cls.source.page,
+            page: pageOf(multi.cls),
             href: `/classes/${multi.cls.slug}/`,
             extra
           },
@@ -90,7 +92,7 @@ function sourcesOf(desk: Desk): Source[] {
             from: multi.subclass.name,
             kind: 'Foundation feature',
             ...domain(multi.domain),
-            page: multi.subclass.source.page,
+            page: pageOf(multi.subclass),
             href: `/subclasses/${multi.subclass.slug}/`,
             extra
           }

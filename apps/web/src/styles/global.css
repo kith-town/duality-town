@@ -117,6 +117,8 @@
   --domain-valor: #e0782a;
   /* Dread is not in the spec yet: plum until it is chosen. */
   --domain-dread: #2e2147;
+  /* Blood is playtest material (The Void): a deep red, apart from Blade's. */
+  --domain-blood: #8f1027;
   /* A block of what belongs to a domain. Set by hand: one mix for all ten left Midnight and Bone
      grey, and three others alike. */
   --tint-arcana: #ebe0ff;
@@ -129,6 +131,7 @@
   --tint-splendor: #f5eac8;
   --tint-valor: #fce6d2;
   --tint-dread: #ecdbe8;
+  --tint-blood: #fbdce1;
 
   --font-heading: 'League Spartan', 'Eveleth Clean', 'League Spartan Fallback', sans-serif;
   --font-body: 'Montserrat', 'Montserrat Fallback', system-ui, sans-serif;
@@ -210,6 +213,7 @@
     --tone: 55%;
     --tone-to: #fff;
     --domain-dread: #7a68ad;
+    --domain-blood: #c43a52;
     --tint-arcana: #443261;
     --tint-blade: #57312e;
     --tint-bone: #3e4349;
@@ -220,6 +224,7 @@
     --tint-splendor: #483f23;
     --tint-valor: #513622;
     --tint-dread: #412f3d;
+    --tint-blood: #4d2530;
     color-scheme: dark;
   }
 }
@@ -344,6 +349,20 @@ kbd {
 }
 :where(.site-header, .site-footer, .band) :focus-visible {
   outline-color: var(--gold);
+}
+/* The tag on what comes from The Void: text in an outline, so it reads on any block and on paper. */
+.playtest {
+  justify-self: start;
+  display: inline-block;
+  padding: 0 0.4em;
+  border: 1px solid currentcolor;
+  border-radius: 4px;
+  color: inherit;
+  font: 600 var(--fs-note) / 1.5 var(--font-body);
+  letter-spacing: 0;
+  text-transform: none;
+  vertical-align: middle;
+  white-space: nowrap;
 }
 :where(button, .btn, .chip, .facet) {
   transition:

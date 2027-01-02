@@ -3,8 +3,8 @@ import { SECTIONS } from '../lib/collections'
 import { anchor, sections } from '../lib/md'
 import type { SearchRow } from '../lib/search'
 import { aliasRows, siteRows } from '../lib/searchAliases'
-import { featureRows } from '../lib/searchFeatures'
-import { all, bySlug, ref } from '../lib/srd'
+import { featureRows, tagOf } from '../lib/searchFeatures'
+import { all, bySlug, ref, withPlaytest } from '../lib/srd'
 
 /** The ⌘K search index: [name, section title, url, page]. Small enough to load on first open. */
 export const GET: APIRoute = () => {
@@ -25,7 +25,8 @@ export const GET: APIRoute = () => {
     )
   )
   for (const { collection, title } of SECTIONS)
-    for (const e of all(collection)) rows.push([e.name, title, ref(collection, e.slug)])
+    for (const e of withPlaytest(collection))
+      rows.push([e.name, `${title}${tagOf(e)}`, ref(collection, e.slug)])
   rows.push(...featureRows(), ...siteRows())
   return new Response(JSON.stringify(rows), {
     headers: { 'Content-Type': 'application/json; charset=utf-8' }

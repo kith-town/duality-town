@@ -4,6 +4,7 @@
  * description may say "Daggerheart™ Compatible".
  */
 import type { CollectionName, Entity } from 'daggerheart-reference'
+import { isPlaytest } from 'daggerheart-reference/playtest'
 import { clip, type PreviewKind, plain, previewOf } from '../og/preview'
 import { SECTIONS, type Section } from './collections'
 import { figuresOf, kindOf } from './entry'
@@ -36,7 +37,13 @@ export function entryDescription<C extends CollectionName>(
     ? featureOf(entity as Entity<'weapons'> | Entity<'armor'>)
     : previewOf(collection, entity).body
   return clip(
-    [`${entity.name}: ${kindOf(collection, entity)}.`, numbers, text].filter(Boolean).join(' '),
+    [
+      `${entity.name}: ${isPlaytest(entity) ? 'Playtest. ' : ''}${kindOf(collection, entity)}.`,
+      numbers,
+      text
+    ]
+      .filter(Boolean)
+      .join(' '),
     DESCRIPTION_MAX
   )
 }

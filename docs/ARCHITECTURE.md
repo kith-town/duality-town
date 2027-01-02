@@ -18,6 +18,10 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   optional rulesets (Supplemental Campaign Mechanics pp.190-205, the Witherwild frame pp.184-189) whole or rule
   by rule, plus rules the GM writes. They travel through the live table to each assigned
   character (`Character.campaign`, `table/seat.ts`), whose sheet shows them (`builder/RulesPanel.tsx`).
+- **Playtest** (`packages/daggerheart-reference/data/playtest/`): The Void's classes, subclasses and
+  Blood cards, apart from the SRD's files. `all()`, the dataset API and the edition pages (`/2.0/…`)
+  hold the SRD alone; `withPlaytest()` adds The Void's, and whatever shows an entry tags it Playtest
+  (`isPlaytest`, by its `source.book`). When one reaches the SRD, its playtest entry goes.
 - **SRD upkeep** (`packages/daggerheart-reference`): `data/errata.json` maps each official errata to
   the SRD entries it corrects and whether the SRD carries it (`lib/errata.ts`). The errata PDFs are
   not Public Game Content, so they are never quoted. Superseded

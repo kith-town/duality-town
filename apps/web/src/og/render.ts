@@ -49,7 +49,8 @@ const DOMAIN: Record<string, { color: string; tint: string }> = {
   sage: { color: '#3f9b58', tint: '#d8f0dc' },
   splendor: { color: '#d9a520', tint: '#f5eac8' },
   valor: { color: '#e0782a', tint: '#fce6d2' },
-  dread: { color: '#2e2147', tint: '#ecdbe8' }
+  dread: { color: '#2e2147', tint: '#ecdbe8' },
+  blood: { color: '#8f1027', tint: '#fbdce1' }
 }
 
 const font = (file: string) => packageFile(`@fontsource/${file}`, import.meta.url)

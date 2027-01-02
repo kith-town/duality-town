@@ -1,12 +1,15 @@
 ---
 import type { CollectionName } from 'daggerheart-reference'
 import { bySlug, ref } from '../lib/srd'
+import Playtest from './Playtest.astro'
 
 /** Entries by name in a line, each a link to its page: a class's subclasses, a domain's classes. */
 interface Props {
   collection: CollectionName
   slugs: string[]
+  /** Off where what they belong to is tagged already. */
+  tag?: boolean
 }
-const { collection, slugs } = Astro.props
+const { collection, slugs, tag = true } = Astro.props
 ---
-{slugs.map((slug, i) => <>{i > 0 && ', '}<a href={ref(collection, slug)}>{bySlug(collection, slug)?.name ?? slug}</a></>)}
+{slugs.map((slug, i) => <>{i > 0 && ', '}<a href={ref(collection, slug)}>{bySlug(collection, slug)?.name ?? slug}</a>{tag && <Playtest of={bySlug(collection, slug)} />}</>)}

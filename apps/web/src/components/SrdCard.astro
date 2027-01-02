@@ -1,7 +1,7 @@
 ---
 import type { CollectionName, Entity } from 'daggerheart-reference'
 import { kindOf } from '../lib/entry'
-import { all, ref } from '../lib/srd'
+import { ref, withPlaytest } from '../lib/srd'
 import { cap } from '../lib/words'
 import DomainCard from './DomainCard.astro'
 import EntryHead from './EntryHead.astro'
@@ -9,6 +9,7 @@ import EntryLinks from './EntryLinks.astro'
 import Features from './Features.astro'
 import Foes from './Foes.astro'
 import Md from './Md.astro'
+import Playtest from './Playtest.astro'
 
 /*
  * Any SRD entry as one self-contained card: everything you need to use it at the table. It is its
@@ -39,7 +40,7 @@ const env = is('environments')
 
 const tint = domain?.slug
 const classesOf = (d: string) =>
-  all('classes')
+  withPlaytest('classes')
     .filter(c => c.domains.includes(d))
     .map(c => c.slug)
 ---
@@ -53,7 +54,7 @@ const classesOf = (d: string) =>
           {tint && <span class="domain-icon" style={`--icon:url(/domains/${tint}.png)`}></span>}
           {link ? <a href={ref(collection, entity.slug)}>{entity.name}</a> : entity.name}
         </h1>
-        <span class="rcard-kicker">{kindOf(collection, entity)}</span>
+        <span class="rcard-kicker">{kindOf(collection, entity)}<Playtest of={entity} /></span>
       </div>
       <EntryHead collection={collection} entity={entity} />
     </header>
@@ -66,7 +67,7 @@ const classesOf = (d: string) =>
           <Features features={[cls.hopeFeature]} />
           <h2 class="scard-sub">Class features</h2>
           <Features features={cls.classFeatures} />
-          <p class="rcard-meta"><strong>Subclasses:</strong> <EntryLinks collection="subclasses" slugs={cls.subclasses} /></p>
+          <p class="rcard-meta"><strong>Subclasses:</strong> <EntryLinks collection="subclasses" slugs={cls.subclasses} tag={false} /></p>
         </>
       )}
       {sub && (

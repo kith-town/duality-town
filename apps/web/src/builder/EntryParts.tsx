@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react'
 import { abilities } from './abilities'
 import { Block } from './Block'
+import type { Page } from './data'
 import { Md } from './marks'
 
 export type Figure = [name: string, value: ReactNode, note?: ReactNode]
@@ -36,7 +37,7 @@ export function FeatureBlocks({
   /** "Class feature": what the note on a name says it is. */
   kind: string
   color?: string
-  page?: number | undefined
+  page?: Page | undefined
   href?: string
   /** What can be done with one, under its rules. */
   foot?: (i: number) => ReactNode

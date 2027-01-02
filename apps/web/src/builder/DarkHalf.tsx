@@ -18,6 +18,7 @@ import { ClassResource } from './ClassResource'
 import { callName, classLine, heritageLine } from './callName'
 import { CONDITIONS } from './character'
 import { barredFrom, conditionsOf } from './classPools'
+import { pageOf } from './data'
 import type { Desk } from './desk'
 import { LastMarks } from './LastMarks'
 import { Mark, type MarkKind, Md, Track, working } from './marks'
@@ -333,7 +334,7 @@ function Hope({ desk: { c, d, play, deal, readOnly } }: { desk: Desk }) {
               as="h3"
               title={feature.name}
               text="Your class’s Hope Feature."
-              page={d.cls?.source.page}
+              page={d.cls && pageOf(d.cls)}
               href={`/classes/${d.cls?.slug}/`}
             >
               {feature.name}

@@ -219,7 +219,7 @@ export function startList(): void {
     }
     say(
       count,
-      filtering ? `${found.size} of ${count?.dataset.count}` : `${count?.dataset.count} in the SRD`
+      filtering ? `${found.size} of ${count?.dataset.count}` : (count?.dataset.counted ?? '')
     )
     say(
       countToo,
