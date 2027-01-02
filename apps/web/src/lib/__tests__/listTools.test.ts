@@ -50,7 +50,7 @@ describe('facets and tokens', () => {
       }
     }
   })
-  test('a domain card is in the deck of each class with its domain', () => {
+  test('a domain card is found under each class with its domain', () => {
     const card = all('domain-cards').find(c => c.domain === 'codex')
     if (!card) throw new Error('no Codex card')
     const t = tokensFor('domain-cards', card).split(' ')

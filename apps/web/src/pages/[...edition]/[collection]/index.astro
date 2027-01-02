@@ -39,7 +39,7 @@ export function getStaticPaths() {
  * - look up by parent (subclasses by class, domain cards by domain).
  * The dark half holds what narrows the list, in view all the way down it; the light half is
  * the list, as a Table or as Cards (components/RefCard.astro; domain cards as
- * DomainCard, plus Deck). Full text lives on each entry's page.
+ * DomainCard). Full text lives on each entry's page.
  */
 
 const { collection } = Astro.props as { collection: CollectionName }
@@ -130,7 +130,6 @@ const official =
       <div class="view-toggle" role="group" aria-label="View as">
         <st-button native><button type="button" data-view="table" aria-pressed="true">Table</button></st-button>
         <st-button native><button type="button" data-view="cards" aria-pressed="false">Cards</button></st-button>
-        {cards && <st-button native><button type="button" data-view="deck" aria-pressed="false">Deck</button></st-button>}
       </div>
     </div>
     {facets.length > 0 && (
@@ -297,11 +296,11 @@ const official =
   )}
 
   {cards && all('domains').map(({ slug: d, ...of }) => (
-    <section class="by-domain" data-group id={d} style={`--domain:var(--domain-${d})`}>
+    <section data-group id={d} style={`--domain:var(--domain-${d})`}>
       <h2 class="group-head"><span class="domain-icon" style={`--icon:url(/domains/${d}.png)`}></span><a href={ref('domains', d)}>{cap(d)}</a><Playtest of={of} /></h2>
       <div class="card-grid view-cards">
         {cards.filter((c) => c.domain === d).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name)).map((c) => (
-          <div data-name={`${c.name} ${c.domain} ${c.type}`} data-f={tokens(c)} data-level={c.level} data-order={`${c.domain} ${c.name}`} data-slug={c.slug}><DomainCard card={c} /></div>
+          <div data-name={`${c.name} ${c.domain} ${c.type}`} data-f={tokens(c)} data-slug={c.slug}><DomainCard card={c} /></div>
         ))}
       </div>
       <div class="table-wrap view-rows">
@@ -322,8 +321,6 @@ const official =
       </div>
     </section>
   ))}
-
-  {cards && <div class="view-deck" data-deck></div>}
 
   {beasts && tiers.map((t) => (
     <ListPart id={`tier-${t}`} title={`Tier ${t}`} note={TIER_LEVELS[t]}>

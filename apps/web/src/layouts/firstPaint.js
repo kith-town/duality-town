@@ -21,13 +21,15 @@ try {
     )
   )
     document.documentElement.dataset.accountHere = ''
-  // Reference lists: Table (the default), Cards or Deck, for the whole site.
+  // Reference lists: Table (the default) or Cards, for the whole site.
   const old = localStorage.getItem('cardView')
   let view =
     new URLSearchParams(location.search).get('view') ||
     localStorage.getItem('duality.listView') ||
     (old === 'rows' ? 'table' : old)
   if (view === 'rows') view = 'table'
+  // Cards was once also laid out as a Deck: a pick or a link from then opens as Cards.
+  if (view === 'deck') view = 'cards'
   // Two lists too long for a phone's table open as cards there, until the reader picks.
   if (
     !view &&
@@ -35,5 +37,5 @@ try {
     matchMedia('(max-width: 40rem)').matches
   )
     view = 'cards'
-  if (view === 'cards' || view === 'deck') document.documentElement.dataset.listView = view
+  if (view === 'cards') document.documentElement.dataset.listView = view
 } catch {}
