@@ -1,11 +1,11 @@
 /** What a table's room is told and answers, for the Worker's side of it. */
 
 import type { StopHeard } from 'kithtown/kith/worker'
-import type { RollPage } from '../../table/protocol'
+import type { RollPage, RollSaid } from '../../table/protocol'
 import type { GmEdited } from '../gmSheets'
 import type { Played } from '../kithCharacter'
 import type { StopRaised, StopTurn } from './pause'
-import type { TableLogic } from './room'
+import type { Applied, TableLogic } from './room'
 
 export type Person = { accountId: string; name: string }
 
@@ -21,6 +21,9 @@ export type TableRoomApi = {
   dropCharacter(accountId: string, characterId: string): void
   gmEdited(accountId: string, character: GmEdited): void
   rollPage(before?: string): RollPage
+  gmRolled(gm: string, seat: string, m: { id: string; roll: RollSaid }): Applied
+  markOut(accountId: string, out: boolean): void
+  outToday(accountId: string): boolean
   forgetRolls(accountId: string): void
   addFear(change: number): void
   characterOf(accountId: string): string | null

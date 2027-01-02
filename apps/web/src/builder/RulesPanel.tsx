@@ -46,7 +46,7 @@ export function RulesPanel({
   d,
   play,
   quiet,
-  own
+  rolls
 }: {
   c: Character
   d: Derived
@@ -54,8 +54,8 @@ export function RulesPanel({
   play: PlayFn
   /** Typing: no undo step. */
   quiet: PlayFn
-  /** The player's own sheet: its dice are theirs to roll. */
-  own: boolean
+  /** Its dice are the reader's to roll. */
+  rolls: boolean
 }) {
   const r = c.campaign?.rules
   const marks = c.play.rules ?? {}
@@ -210,7 +210,7 @@ export function RulesPanel({
               takes your body.
             </p>
             <div className="rule-row">
-              {own && (
+              {rolls && (
                 <Button native size="sm">
                   <button type="button" className="mini" onClick={withered}>
                     Severe damage from the Withered

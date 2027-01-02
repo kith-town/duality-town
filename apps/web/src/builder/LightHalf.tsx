@@ -19,9 +19,9 @@ import { StoryPane } from './StoryPane'
 import { href, type SheetPage } from './store'
 import type { Printing } from './usePrinting'
 
-/** What the owner does with the whole sheet, or a reader. */
+/** What the owner does with the whole sheet, or a reader, or the GM while its player is out. */
 function Acts({
-  desk: { c, d, own },
+  desk: { c, d, own, rolls },
   ready,
   table,
   rest,
@@ -39,6 +39,11 @@ function Acts({
     return (
       <div className="acts">
         {table?.actions}
+        {rolls && (
+          <button type="button" className="act" onClick={rest}>
+            Rest
+          </button>
+        )}
         <button type="button" className="act" onClick={() => window.print()}>
           Print
         </button>

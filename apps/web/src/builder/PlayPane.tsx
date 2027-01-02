@@ -36,7 +36,7 @@ export function PlayPane({ desk }: { desk: Desk }) {
 }
 
 /** The six traits: the number over its name, and under it what it is rolled for. Pressed, one is rolled. */
-function Traits({ desk: { c, d, roll, own } }: { desk: Desk }) {
+function Traits({ desk: { c, d, roll, rolls } }: { desk: Desk }) {
   return (
     <ul className="trait-row" aria-label="Traits">
       {TRAITS.map(t => {
@@ -67,7 +67,7 @@ function Traits({ desk: { c, d, roll, own } }: { desk: Desk }) {
             {(d.beast?.trait === t || (d.beast && c.play.beastTrait === t)) && <BeastTag />}
           </>
         )
-        return !own ? (
+        return !rolls ? (
           <li key={t} className="figure" data-cast={spell || undefined}>
             <Note
               className="num"
@@ -102,7 +102,7 @@ function Traits({ desk: { c, d, roll, own } }: { desk: Desk }) {
 }
 
 /** Each Experience with its bonus. Pressed, one is added to a roll whose trait is still to choose. */
-function Experiences({ desk: { c, d, roll, own } }: { desk: Desk }) {
+function Experiences({ desk: { c, d, roll, rolls } }: { desk: Desk }) {
   return (
     <section className="exps" aria-label="Experiences">
       <Note as="h2" title="Experiences" text="Spend a Hope to add one to a roll it fits.">
@@ -124,7 +124,7 @@ function Experiences({ desk: { c, d, roll, own } }: { desk: Desk }) {
             }
             return (
               <li key={e.index}>
-                {!own ? (
+                {!rolls ? (
                   <>
                     <Note className="num" label={`${e.name} ${signed(e.value)}`} {...note}>
                       {signed(e.value)}
@@ -169,7 +169,7 @@ function proficiencySum(d: Derived): string[] {
 
 function Weapons({ desk }: { desk: Desk }) {
   const { c, d, own } = desk
-  const roll = own ? desk.roll : undefined
+  const roll = desk.rolls ? desk.roll : undefined
   const held = [d.primary?.name, d.secondary?.name].filter(Boolean)
   return (
     <section className="weapons" aria-label="Weapons">
@@ -274,7 +274,7 @@ function CardBlock({
             )}
             {classExtra(k.name, desk)}
             <Uses owner={key} text={k.text} {...deal.uses} />
-            {desk.own && <CardRoll card={k} desk={desk} />}
+            {desk.rolls && <CardRoll card={k} desk={desk} />}
             {!readOnly && (
               <button
                 type="button"

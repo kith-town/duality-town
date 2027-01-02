@@ -56,8 +56,8 @@ export function DiceTray({
   rolls: RollLog
   /** The campaign's other characters, when this one is assigned to a campaign. */
   party?: Party | null
-  /** Opens the death moves, in a window of their own. */
-  die: () => void
+  /** Opens the death moves, in a window of their own; null where they aren't the reader's to make. */
+  die: (() => void) | null
 }) {
   const [page, setPage] = useState<Page>('pick')
   /** Whether the ask has been rolled. */
@@ -88,7 +88,7 @@ export function DiceTray({
     if ('ask' in choice) return setAsk(choice.ask)
     if ('death' in choice) {
       close()
-      return die()
+      return die?.()
     }
     const { patch, line } = choice.toss()
     mark(patch, choice.name)
@@ -134,6 +134,7 @@ export function DiceTray({
         <RollPick
           c={c}
           d={d}
+          dies={die !== null}
           take={take}
           roll={setAsk}
           help={() => setPage('help')}

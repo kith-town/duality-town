@@ -79,7 +79,7 @@ export const HOW_TO: HowTo = {
         }
       ],
       notes: [
-        '**What others see:** your GM and the party can open your sheet, but not your notes. Your GM can edit it too, and your Log lists each GM edit.'
+        '**What others see:** your GM and the party can open your sheet, but not your notes. Your GM can edit it too, and your Log lists each GM edit. While you’re out of a session, they can also roll and rest for you.'
       ],
       action: { label: 'Open your campaigns', href: '/campaigns/' }
     },
@@ -134,6 +134,7 @@ export const HOW_TO: HowTo = {
       notes: [
         '**Each time you play,** press “Start session”. It resets once-per-session uses and adds today to your session log. It cannot be undone. A player has to join first.',
         '**When the party levels up,** press “Level up the party” on the Party tab. Each player’s sheet takes them through it, and you see who’s done.',
+        '**When a player is out,** open their sheet from the Party tab and press “GM edit” to roll and rest for them. Kith.town knows who said Out. If your campaign isn’t on Kith.town, press “Out today” on their sheet first.',
         '**Playing in person?** You can also add characters by name and level, so your players need no accounts.'
       ],
       action: { label: 'Go to Campaigns', href: '/campaigns/' }

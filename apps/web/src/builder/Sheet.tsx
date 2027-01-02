@@ -66,7 +66,8 @@ export type AtTable = {
 
 /**
  * `gm`: a player's sheet in their GM's hands (`campaigns/SeatSheet.tsx`). Every mark can be made,
- * and what is the player's own to do (roll, rest, level up, build, share) is not there.
+ * and what is the player's own to do (roll, rest, level up, build, share) is not there, but for
+ * rolls and rests while that player is out.
  * `readOnly`: someone else's sheet, opened from its shared link. Everything
  * reads as it does for the owner, but nothing can be marked or changed, and
  * the owner's own controls (rest, level up, edit, dice) are not there.
@@ -86,8 +87,8 @@ export default function Sheet({
 }: {
   c: Character
   readOnly?: boolean
-  /** The campaign's GM: the edits they made of it. */
-  gm?: { edits: readonly LogRow[] } | null
+  /** The campaign's GM: the edits they made of it, and whether they roll for its player. */
+  gm?: { edits: readonly LogRow[]; rolls: boolean } | null
   /** The GM's edits, as the Log lists them: on the player's own sheet, what their account has. */
   gmEdits?: readonly LogRow[] | null
   /** The other characters in the campaign this one is assigned to (`party.ts`). */
@@ -107,6 +108,7 @@ export default function Sheet({
 }) {
   const d = derive(c)
   const own = !readOnly && !gm
+  const mayRoll = !readOnly && (!gm || gm.rolls)
   /** The Party's own address keeps its tab while the campaign is still answering. */
   const pages = party || page === 'party' ? PARTY_PAGES : SHEET_PAGES
   /** What the dice tray has been asked to roll. */
@@ -130,6 +132,7 @@ export default function Sheet({
     d,
     readOnly,
     own,
+    rolls: mayRoll,
     party,
     play,
     quiet,
@@ -162,6 +165,13 @@ export default function Sheet({
     )
     ;[...next].find(x => x.offsetParent)?.focus()
   }, [dying])
+  // The player is back: what the GM had open for them doesn't open again by itself.
+  useEffect(() => {
+    if (mayRoll) return
+    setAsk(null)
+    setDiceOpen(false)
+    setResting(false)
+  }, [mayRoll])
   /** Over the sheet, on a phone: over its marks too, which come before the light half there. */
   const over = phone && notice
   return (
@@ -196,7 +206,7 @@ export default function Sheet({
           ready={stepsDone(c) === REQUIRED_STEPS.length}
           table={table}
           notice={over ? null : notice}
-          log={own ? rolls.log : []}
+          log={mayRoll ? rolls.log : []}
           gmEdits={gmEdits}
           printing={printing}
           rest={() => setResting(true)}
@@ -219,11 +229,11 @@ export default function Sheet({
                 </button>
               </Button>
             )}
-            {own && <DiceButton log={rolls.log} onOpen={() => setDiceOpen(true)} />}
+            {mayRoll && <DiceButton log={rolls.log} onOpen={() => setDiceOpen(true)} />}
           </span>
         </Afloat>
       )}
-      {own && (
+      {mayRoll && (
         <DiceTray
           c={c}
           d={d}
@@ -236,19 +246,20 @@ export default function Sheet({
           setOpen={setDiceOpen}
           rolls={rolls}
           party={party}
-          die={() => setDying(true)}
+          die={own ? () => setDying(true) : null}
         />
       )}
       {dying && last && (
         <DeathMove {...{ c, d, play, party }} keep={rolls.keep} close={() => setDying(false)} />
       )}
-      {resting && (
+      {resting && mayRoll && (
         <RestDialog
           c={c}
           d={d}
           mark={(patch, say) => play(patch, say, undefined, true)}
           close={() => setResting(false)}
           party={party}
+          sessions={own}
         />
       )}
       {toPrint && <PrintDialog c={c} close={() => setToPrint(false)} />}

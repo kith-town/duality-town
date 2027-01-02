@@ -3,23 +3,26 @@
  * everyone in the campaign can read every character the players brought, as
  * the room has it (notes are never sent). Its owner changes it in the Builder,
  * and the GM here: each GM edit is saved to the player's account and marked as
- * one on the sheet's Log (`gmCopy.ts`).
+ * one on the sheet's Log (`gmCopy.ts`). While its player is out the GM rolls and rests for them
+ * too (`absence.ts`).
  */
 
 import type { GmCopyState } from 'kithtown/saving/browser'
 import { Button } from 'kithtown/ui/react/button'
-import { useState, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { callName } from '../builder/callName'
-import type { Character } from '../builder/character'
+import { type Character, derive } from '../builder/character'
 import { Waiting } from '../builder/Halves'
 import { partyOf } from '../builder/party'
 import Sheet, { PAGE_NAMES } from '../builder/Sheet'
-import type { SheetPage } from '../builder/store'
+import { catchSession } from '../builder/sessions'
+import { type SheetPage, updateCharacter } from '../builder/store'
 import { SESSION_UNKNOWN, sessionState, signIn, subscribeSession } from '../lib/auth/session'
 import { usePageTitle } from '../lib/pageTitle'
 import type { TableSnapshot } from '../table/protocol'
 import { useTable } from '../table/socket'
 import { TableStop } from '../table/stop'
+import { type StandIn, useStandIn } from './absence'
 import type { Campaign } from './campaign'
 import { useGmCopy } from './gmCopy'
 import { GmSync, seatCharacters, useCampaignTable } from './LiveTable'
@@ -144,11 +147,21 @@ function SeatSheet({
   const own = table.you.accountId === account
   const campaign = table.name || 'Untitled campaign'
   const copy = useGmCopy(tableId, account, c, gm && !own)
+  const standIn = useStandIn(tableId, account, gm && !own)
   const shown = `${account}:${c?.id}`
   /** The sheet the GM pressed "GM edit" on; the next one they open is only read. */
   const [editing, setEditing] = useState<string | null>(null)
   /** The GM's copy, while they edit it. */
   const edited = editing === shown ? copy.item : null
+  const rolls = standIn.absence?.out === true
+  // The session their own page would have started, had they opened it.
+  useEffect(() => {
+    const seen = edited?.play.sessions?.[tableId]
+    if (!rolls || !edited || seen === undefined) return
+    const { allies } = partyOf(table, account, { campaign: '', sheet: () => '' })
+    const caught = catchSession(edited, derive(edited), tableId, table.session, allies)
+    if (caught) updateCharacter(edited.id, () => caught)
+  }, [rolls, edited, tableId, table, account])
   usePageTitle(
     page !== 'sheet' && PAGE_NAMES[page],
     c ? callName(c) : seat?.name,
@@ -167,14 +180,19 @@ function SeatSheet({
         <p>They have not chosen a character yet.</p>
       </Told>
     )
+  const party = partyOf(table, account, { campaign: back, sheet: pc })
   return (
     <div className="camp seat-sheet">
       <Sheet
         key={c.id}
         c={edited ?? c}
         readOnly={!edited}
-        gm={gm && !own ? { edits: copy.edits } : null}
-        party={partyOf(table, account, { campaign: back, sheet: pc })}
+        gm={gm && !own ? { edits: copy.edits, rolls } : null}
+        party={
+          gm && !own
+            ? { ...party, ...standIn.rolls, shown: (table.rolls ?? []).map(r => r.id) }
+            : party
+        }
         page={page}
         at={p => `${pc(account)}${p === 'sheet' ? '' : `${p}/`}`}
         table={{
@@ -191,6 +209,7 @@ function SeatSheet({
             <GmLead
               player={seat.name}
               copy={copy}
+              standIn={standIn}
               editing={edited !== null}
               setEditing={on => setEditing(on ? shown : null)}
             />
@@ -214,18 +233,25 @@ function SeatSheet({
 
 /* ---------------------------------------------------------------- GM ---- */
 
-/** Over a player's sheet, for the GM: the way into editing it, and whether it is saved. */
+/**
+ * Over a player's sheet, for the GM: the way into editing it, whether it is saved, and, in a
+ * campaign that isn't on Kith.town, whether its player is out.
+ */
 function GmLead({
   player,
   copy,
+  standIn: { absence, mark, failed, clear },
   editing,
   setEditing
 }: {
   player: string
   copy: GmCopyState<Character>
+  standIn: StandIn
   editing: boolean
   setEditing: (editing: boolean) => void
 }) {
+  /** Whether their own changes were saved comes first. */
+  const wrong = ['refused', 'failed', 'gone'].includes(copy.status) ? null : failed
   const said =
     copy.status === 'refused'
       ? `Not saved: ${copy.why}.`
@@ -239,16 +265,33 @@ function GmLead({
             ? copy.status === 'saving'
               ? 'Saving…'
               : 'Saved'
-            : `What you change is on ${player}’s Log as a GM edit.`
+            : absence?.out
+              ? `${player} is out. Press GM edit to roll and rest for them.`
+              : `What you change is on ${player}’s Log as a GM edit.`
   return (
     <div className="lead-row">
-      <p role="status">{said}</p>
+      <p role="status">{wrong ?? said}</p>
+      {absence?.byHand && (
+        <Button native>
+          <button
+            type="button"
+            className="facet"
+            aria-pressed={absence.out}
+            onClick={() => mark(!absence.out)}
+          >
+            Out today
+          </button>
+        </Button>
+      )}
       <Button native>
         <button
           type="button"
           className="btn"
           disabled={!editing && !copy.item}
-          onClick={() => setEditing(!editing)}
+          onClick={() => {
+            clear()
+            setEditing(!editing)
+          }}
         >
           {editing ? 'Done' : 'GM edit'}
         </button>

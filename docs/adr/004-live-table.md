@@ -59,8 +59,16 @@ PLAN.md's Phase 4, built the way salvageunion.io builds its Game rooms (SU-SRD A
   (`src/server/gmSheets.ts`, `handleGmEdit` of `kithtown/saving/d1`), which then shows the newer
   copy; the player's pages take it from the account. Each edit stays in the sheet's Log as a GM
   edit, which the player can undo there, and their sheet says what changed while they were away.
-  Rolls, rests, levels, the build, artwork and sharing stay the player's, and their private
+  Levels, death moves, the build, artwork and sharing stay the player's, and so do rolls and rests
+  but for the next point, and their private
   notes are never sent to the GM. The room's `suggestions` and `answers` tables stay, unwritten.
+- **While a player is out, the GM rolls and rests for them** (Jrvs, January 2027;
+  `src/server/absence.ts`, `campaigns/absence.ts`). Out is whoever said Out on Kith.town to the
+  session being played, from an hour before it until three hours after its end; with none on its
+  calendar nobody is out. In a campaign that isn't on Kith.town the GM marks them "Out today", which
+  the room keeps for twelve hours. The Worker checks it on every roll, which goes by HTTP and not
+  the GM's socket, and the room keeps it with the GM as who rolled and the player as the seat. A rest
+  is a GM edit like any other, so there only the page knows the difference.
 - **Rolls on a seated character's sheet show to the whole table** (`campaigns/RollFeed.tsx`), kept
   in the room (`MAX_ROLLS`) with who rolled, so an old session's are still there. The snapshot has
   the newest thirty and `GET /api/tables/<id>/rolls/` the older ones, a page at a time; names are as

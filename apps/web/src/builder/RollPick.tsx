@@ -38,6 +38,7 @@ function Toss({ pick, take }: { pick: Choice; take: (choice: Choice) => void }) 
 export function RollPick({
   c,
   d,
+  dies,
   take,
   roll,
   help,
@@ -45,6 +46,8 @@ export function RollPick({
 }: {
   c: Character
   d: Derived
+  /** Death moves are theirs to make. */
+  dies: boolean
   /** Any line but a trait's and the last two. */
   take: (choice: Choice) => void
   roll: (ask: RollAsk) => void
@@ -52,7 +55,7 @@ export function RollPick({
   dice: () => void
 }) {
   const id = useId()
-  const { above, below } = rollPicks(c, d)
+  const { above, below } = rollPicks(c, d, dies)
   const list = ({ name, picks }: ChoiceGroup) => (
     <section key={name} className="roll-group" aria-label={name}>
       <h3>{name}</h3>

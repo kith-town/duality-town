@@ -139,6 +139,68 @@ test('the GM edits a player’s sheet on a press, and the Log says what they cha
   expect(own).not.toContain('Petra')
 })
 
+test('the GM rolls and rests for a player who is out', async ({ page }) => {
+  await buildBard(page)
+  const character = await page.evaluate(
+    () => JSON.parse(localStorage.getItem('duality.characters.v1') ?? '[]')[0]
+  )
+  const item = { ...character, id: 'ally', name: 'Petra', updatedAt: 10 }
+  // The GM has started a session since Petra's player last looked.
+  item.play = { ...item.play, used: ['session:tag-team#0'], sessions: { e2e: 1 } }
+  const table = await sitAtTable(page, item)
+  table.session = 2
+  table.you = { accountId: 'gm', role: 'gm' }
+  const sheet = '**/api/tables/e2e/sheets/friend/'
+  await page.route(sheet, route => {
+    const ops = route.request().postDataJSON()?.ops as { patch: object }[] | undefined
+    for (const op of ops ?? []) Object.assign(item, op.patch, { updatedAt: item.updatedAt + 1 })
+    return route.fulfill({ json: ops ? { items: [item], edits: [] } : { item, edits: [] } })
+  })
+  let out = false
+  await page.route(`${sheet}out/`, route => {
+    out = route.request().postDataJSON()?.out ?? out
+    return route.fulfill({ json: { out, byHand: true } })
+  })
+  const rolled: { roll: { who: string } }[] = []
+  await page.route(`${sheet}roll/`, route => {
+    rolled.push(route.request().postDataJSON())
+    return route.fulfill(
+      rolled.length === 1
+        ? { json: {} }
+        : { status: 409, json: { errorMessage: 'They aren’t out' } }
+    )
+  })
+  await page.goto('/campaigns/t/e2e/pc/friend/')
+  const row = page.locator('.lead-row')
+  const dice = page.getByRole('button', { name: /^(Roll|Rest)\b/ })
+  await row.getByRole('button', { name: 'Out today' }).click()
+  await expect(row).toContainText('Rowan is out.')
+  await expect(dice).toHaveCount(0)
+  await row.getByRole('button', { name: 'GM edit' }).click()
+  await expect(page.getByRole('link', { name: 'Level up' })).toHaveCount(0)
+  await expect.poll(() => item.play).toMatchObject({ used: [], sessions: { e2e: 2 } })
+
+  await page.getByRole('button', { name: 'Rest', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Start a new session' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Take the short rest' }).click()
+  await page.getByRole('button', { name: 'Done' }).last().click()
+  await expect.poll(() => item.play.shortRests).toBe(1)
+
+  await page.getByRole('button', { name: /^Roll Agility/ }).click()
+  const tray = page.getByRole('region', { name: 'Dice' })
+  await tray.getByRole('button', { name: /^Roll/ }).click()
+  await expect.poll(() => rolled.length).toBe(1)
+  expect(rolled[0]?.roll.who).toBe('Petra')
+  await tray.getByRole('button', { name: 'Close the dice' }).click()
+
+  // Back before the second: it is refused, and the dice go.
+  await page.getByRole('button', { name: /^Roll Agility/ }).click()
+  out = false
+  await tray.getByRole('button', { name: /^Roll/ }).click()
+  await expect(row).toContainText('They aren’t out. Undo takes back')
+  await expect(dice).toHaveCount(0)
+})
+
 test('a GM at the players’ address is one press from the campaign', async ({ page }) => {
   const table = await sitAtTable(page, null)
   table.you = { accountId: 'gm', role: 'gm' }

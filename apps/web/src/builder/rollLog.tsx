@@ -106,6 +106,7 @@ function usePlaysAt(id: string | null): boolean {
 }
 
 const LOST = 'Not connected to the campaign: tell your GM about this roll.'
+const GM_LOST = 'The campaign didn’t get this roll.'
 
 /** Keeps a roll in the log, says it to a screen reader and shows it to the campaign's table, when the character plays at one. */
 export function useTableRolls(
@@ -141,16 +142,18 @@ export function useTableRolls(
     const t = setTimeout(() => setLate(true), TABLE_ANSWERS_MS)
     return () => clearTimeout(t)
   }, [sent, seen])
-  const lost = sent !== null && !seen && (late || sent.id === null)
+  const refused = sent?.id && party?.gm?.refused?.id === sent.id ? party.gm.refused.why : null
+  const lost = sent !== null && !seen && (late || sent.id === null || refused !== null)
+  const why = refused ?? (party?.gm ? GM_LOST : LOST)
   useEffect(() => {
-    if (lost) sayAloud(LOST)
-  }, [lost])
+    if (lost) sayAloud(why)
+  }, [lost, why])
   const told = sent && (
     <p className={lost ? 'dice-told lost' : 'dice-told'}>
       {seen
         ? `Everyone in ${party?.name || 'the campaign'} can see this roll.`
         : lost
-          ? LOST
+          ? why
           : 'Showing it to the campaign…'}
     </p>
   )

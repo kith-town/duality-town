@@ -1155,6 +1155,9 @@ button.th-band:hover:not(:disabled) {
   align-items: center;
   gap: 1rem;
 }
+.lead-row > p {
+  flex: 1;
+}
 .lead-row > :not(p) {
   flex: none;
 }

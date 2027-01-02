@@ -32,6 +32,8 @@ export type Party = {
   share?: (roll: RollSaid) => string | null
   /** The rolls the table has. */
   shown?: string[]
+  /** It is the GM who rolls, for a player who is out; and the roll that was refused, with why. */
+  gm?: { refused: { id: string; why: string } | null }
 }
 
 /** The seats' characters, by account, read as the Builder reads its own. */

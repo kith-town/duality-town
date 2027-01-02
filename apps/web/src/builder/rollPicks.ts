@@ -53,9 +53,9 @@ const bonus = (ask: RollAsk, d: Derived, more = 0) => {
 }
 
 /** What the moment asks for: the last Hit Point's move, and a new session's Prayer Dice. */
-function calledFor(c: Character, d: Derived): Choice[] {
+function calledFor(c: Character, d: Derived, dies: boolean): Choice[] {
   const { play } = c
-  const last = (d.hp?.value ?? 0) > 0 && play.hp >= (d.hp?.value ?? 0)
+  const last = dies && (d.hp?.value ?? 0) > 0 && play.hp >= (d.hp?.value ?? 0)
   const prayers = play.prayer ? 0 : (prayerCount(d) ?? 0)
   return [
     ...(last && !play.death
@@ -169,12 +169,14 @@ function features(c: Character, d: Derived): Choice[] {
 /** The groups above the six traits, and the one under them. Empty ones are left out. */
 export function rollPicks(
   c: Character,
-  d: Derived
+  d: Derived,
+  /** Whether a death move is this reader's to make: never the GM's, rolling for a player who is out. */
+  dies = true
 ): { above: ChoiceGroup[]; below: ChoiceGroup[] } {
   const full = (groups: ChoiceGroup[]) => groups.filter(g => g.picks.length)
   return {
     above: full([
-      { name: 'Called for now', picks: calledFor(c, d) },
+      { name: 'Called for now', picks: calledFor(c, d, dies) },
       { name: 'Attack', picks: attacks(c, d) },
       { name: 'Cast', picks: cards(d, 'Cast') },
       { name: 'Use a card', picks: cards(d, 'Use') }

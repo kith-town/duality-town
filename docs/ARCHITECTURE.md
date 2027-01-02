@@ -181,7 +181,8 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   change with a snapshot over hibernating WebSockets; D1 (`live_tables`, `table_seats`) says who
   may connect. The campaign itself stays the GM's, local-first. Everyone in a campaign opens each
   other's full sheets read-only (`campaigns/SeatSheet.tsx`); the GM edits them directly, each
-  change kept in the sheet's Log as a GM edit (`campaigns/gmCopy.ts`, `server/gmSheets.ts`). The table runs on Kith.town on its own (its GM can only hide its tab), whose
+  change kept in the sheet's Log as a GM edit (`campaigns/gmCopy.ts`, `server/gmSheets.ts`), and
+  rolls and rests for a player who is out (`server/absence.ts`). The table runs on Kith.town on its own (its GM can only hide its tab), whose
   next session then shows to everyone at it ([ADR-006](adr/006-kith-managed-tables.md),
   `server/kithTables.ts`; the kit answers its addresses, the same on every game site).
 - **Offline and install** (`apps/web/src/pwa`, `public/manifest.webmanifest`): the kit's

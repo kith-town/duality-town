@@ -29,21 +29,20 @@ import type { Countdown } from '../../campaigns/encounter'
 import { MAX_FEAR } from '../../campaigns/encounter'
 import { emptyRules } from '../../campaigns/rulesets'
 import { type LevelUp, levelIn, levelOwed, raised } from '../../table/levelUp'
-import {
-  type ClientMessage,
-  MAX_ROLLS,
-  type Role,
-  type RollPage,
-  type RollSaid,
-  type Seat,
-  type TableSnapshot
+import type {
+  ClientMessage,
+  Role,
+  RollPage,
+  RollSaid,
+  Seat,
+  TableSnapshot
 } from '../../table/protocol'
 import type { GmEdited } from '../gmSheets'
 import { type Played, playedOf } from '../kithCharacter'
 import type { Kept, Person } from './api'
 import type { StopRaised, StopTurn } from './pause'
-import { rollPage } from './rolls'
-import { type Meta, MIGRATIONS } from './schema'
+import { keepRoll, rollPage } from './rolls'
+import { type Meta, MIGRATIONS, OUT_MS } from './schema'
 
 /** The Durable Object's SQLite (the kit's `storageSql`), or `bun:sqlite` in a test. */
 export type { RoomSql }
@@ -249,6 +248,7 @@ export class TableLogic {
 
   /** A player leaves, or the GM removes them: their character goes with them. */
   unseat(accountId: string): void {
+    if (this.get('out')?.[accountId] !== undefined) this.markOut(accountId, false, 0)
     const character = this.characterOf(accountId)
     this.sql.exec('delete from seats where account_id = ?', accountId)
     if (character) this.settleLevelUp(character)
@@ -292,21 +292,8 @@ export class TableLogic {
     if (role === null) return 'refused'
     if (m.type === 'roll') {
       if (role !== 'player') return 'refused'
-      // Heard already: it is shown, and posted, once.
-      if (this.sql.exec('select 1 from rolls where id = ?', m.id).length > 0) return 'ignored'
-      this.sql.exec(
-        'insert into rolls (id, body, at, account_id, seat) values (?, ?, ?, ?, ?)',
-        m.id,
-        JSON.stringify(m.roll),
-        now,
-        accountId,
-        accountId
-      )
-      this.sql.exec(
-        'delete from rolls where rowid <= (select max(rowid) from rolls) - ?',
-        MAX_ROLLS
-      )
-      return 'changed'
+      const mine = { id: m.id, roll: m.roll, by: accountId, seat: accountId }
+      return keepRoll(this.sql, mine, now) ? 'changed' : 'ignored'
     }
     if (m.type === 'character') {
       if (role !== 'player') return 'refused'
@@ -362,10 +349,29 @@ export class TableLogic {
     return rollPage(this.sql, this.get('gm'), before)
   }
 
-  /** An account deleted here takes its rolls with it. False when it had none. */
+  /** The GM's roll for a player who is out, which the Worker has checked (`../absence.ts`). */
+  gmRolled(gm: string, seat: string, m: { id: string; roll: RollSaid }, now: number): Applied {
+    if (this.roleOf(gm) !== 'gm' || this.roleOf(seat) !== 'player') return 'refused'
+    return keepRoll(this.sql, { ...m, by: gm, seat }, now) ? 'changed' : 'ignored'
+  }
+
+  /** The GM says a player is out today, or back: for a campaign that isn't on Kith.town. */
+  markOut(accountId: string, out: boolean, now: number): void {
+    const { [accountId]: _, ...others } = this.get('out') ?? {}
+    if (this.roleOf(accountId) === 'player')
+      this.set('out', out ? { ...others, [accountId]: now } : others)
+  }
+
+  outToday(accountId: string, now: number): boolean {
+    const at = this.get('out')?.[accountId]
+    return at !== undefined && now - at < OUT_MS
+  }
+
+  /** An account deleted here takes its rolls with it, and those made for it. False when it had none. */
   forgetRolls(accountId: string): boolean {
     return (
-      this.sql.exec('delete from rolls where account_id = ? returning id', accountId).length > 0
+      this.sql.exec('delete from rolls where account_id = ?1 or seat = ?1 returning id', accountId)
+        .length > 0
     )
   }
 
