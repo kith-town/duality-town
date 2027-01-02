@@ -594,36 +594,26 @@
 .invite input {
   flex: 1 1 16rem;
 }
-/* What was rolled, newest first: gold came with Hope, lavender with Fear. */
+/* What was rolled (`<st-roll-list>`): gold came with Hope, lavender with Fear. */
 .roll-feed {
+  --st-line: transparent;
+  --st-text-md: var(--fs-small);
   max-height: 27rem;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
-/* To read, not to press. */
-.roll-feed > li {
-  padding-inline: 0;
-  background: none;
-}
-/* What it came to, and the Fear it gives under that. */
-.roll-end {
-  display: grid;
-  flex: none;
-  justify-items: end;
-  gap: 0.35rem;
-}
-.roll-result {
+.roll-feed::part(result) {
   padding: 0.15rem 0.6rem;
   border-radius: 6px;
   background: color-mix(in srgb, var(--ink) 9%, transparent);
-  font-size: var(--fs-small);
 }
-:is(.tone-hope, .tone-critical) .roll-result {
+.roll-feed::part(result-hope),
+.roll-feed::part(result-critical) {
   background: var(--gold);
   color: var(--on-gold);
 }
-.tone-fear .roll-result {
+.roll-feed::part(result-fear) {
   background: var(--plum-tint);
   color: var(--on-tint);
 }
@@ -698,6 +688,27 @@
 }
 .camp-safety st-safety::part(line) {
   min-block-size: 2.4rem;
+}
+
+/* How they hear about sessions (`<st-hear-how>`), as a block. */
+.hear-how:not(:defined) {
+  display: none;
+}
+.hear-how {
+  --st-text-md: var(--fs-small);
+  --st-raised: color-mix(in srgb, var(--ink) 9%, transparent);
+  --st-line-strong: transparent;
+}
+.hear-how::part(section) {
+  padding: 0.95rem 1.1rem 1.05rem;
+  border-radius: 12px;
+  background: var(--block);
+}
+.hear-how::part(heading) {
+  font: 800 var(--fs-block) / 1.2 var(--font-heading);
+}
+.link-kith {
+  justify-self: start;
 }
 
 /* Kith.town's own page fills the tab, in its colours, light or dark with the site's. */

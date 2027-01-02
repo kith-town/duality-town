@@ -23,6 +23,7 @@ import { callName, levelLine } from './callName'
 import { type Character, derive, REQUIRED_STEPS, stepsDone } from './character'
 import { find } from './data'
 import type { ExampleGroup } from './ExperiencesStep'
+import { GmEditsMissed, useGmEdits } from './GmEdits'
 import { Waiting } from './Halves'
 import { LevelReady } from './LevelReady'
 import LevelUp from './LevelUp'
@@ -187,6 +188,7 @@ function OwnSheet({ c, page }: { c: Character; page: SheetPage }) {
   const carried = useCarried(c)
   const kept = useCampaignOf(c)
   useCampaignLeft(c)
+  const edits = useGmEdits(c, page === 'log')
   return (
     <>
       <Stop c={c} />
@@ -194,6 +196,7 @@ function OwnSheet({ c, page }: { c: Character; page: SheetPage }) {
         c={c}
         party={at?.party ?? null}
         page={page}
+        gmEdits={edits.rows}
         campaign={
           at
             ? {
@@ -204,9 +207,12 @@ function OwnSheet({ c, page }: { c: Character; page: SheetPage }) {
             : (kept ?? undefined)
         }
         notice={
-          at
-            ? levelOwed(at.table.levelUp, c) !== null && <LevelReady c={c} table={at.table} />
-            : stepsDone(c) === REQUIRED_STEPS.length && <SeatWaiting c={c} />
+          <>
+            <GmEditsMissed id={c.id} missed={edits.missed} seen={edits.seen} />
+            {at
+              ? levelOwed(at.table.levelUp, c) !== null && <LevelReady c={c} table={at.table} />
+              : stepsDone(c) === REQUIRED_STEPS.length && <SeatWaiting c={c} />}
+          </>
         }
       />
       {at && !carried && <SeatSync table={at.id} />}

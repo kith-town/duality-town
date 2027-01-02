@@ -62,8 +62,18 @@ export type RollSaid = {
   /** The Fear it gives the GM, who adds it with one press; 0 once they have. */
   fear: number
 }
-export type TableRoll = RollSaid & { id: string; at: number }
-export const MAX_ROLLS = 30
+export type TableRoll = RollSaid & {
+  id: string
+  at: number
+  /** The player who rolled it, by their name now. Missing for one made before the room kept whose it was. */
+  player?: string
+}
+/** How many rolls the room keeps: years of them, for most campaigns. */
+export const MAX_ROLLS = 5000
+/** How many the room sends at once: the newest with every snapshot, and the older ones a page at a time. */
+export const ROLLS_PAGE = 30
+/** Rolls newest first (`GET /api/tables/<id>/rolls/?before=<roll id>`), and whether there are older ones. */
+export type RollPage = { rolls: TableRoll[]; more: boolean }
 
 /** Where the site asks its Discord bot to post a roll (`discord-bot`'s relay), and what it sends. */
 export const POST_ROLL_PATH = '/relay/post-roll'
@@ -112,8 +122,10 @@ export type TableSnapshot = {
   seats: Seat[]
   /** Always empty: a page opened before January 2027 reads it, and breaks without it. */
   suggestions: never[]
-  /** This session's rolls, newest first. Missing from a room not yet on this version. */
+  /** The latest rolls, newest first. Missing from a room not yet on this version. */
   rolls?: TableRoll[]
+  /** There are older ones to read. */
+  moreRolls?: true
   /**
    * How many sessions the GM has started here. A player's sheet that sees it
    * rise starts a new session itself (`builder/sessions.ts`).

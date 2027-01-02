@@ -3,7 +3,7 @@ import type { KithBinding } from 'kithtown/client'
 import { MEMBER_HEADER } from 'kithtown/kith/worker/rooms'
 import type { Countdown } from '../../campaigns/encounter'
 import type { TableInfo } from '../../table/protocol'
-import { readClientMessage } from '../../table/protocol'
+import { type RollSaid, readClientMessage } from '../../table/protocol'
 import type { Identity } from '../auth/index'
 import { forgetAccount } from '../auth/store'
 import { handleCharacters } from '../characters'
@@ -73,6 +73,8 @@ function world(kith?: KithBinding) {
     assign: async (a, c) => logic(id).assign(a, c),
     dropCharacter: async (a, c) => logic(id).dropCharacter(a, c),
     gmEdited: async (a, c) => logic(id).gmEdited(a, c),
+    rollPage: async before => logic(id).rollPage(before),
+    forgetRolls: async a => void logic(id).forgetRolls(a),
     addFear: async f => logic(id).addFear(f),
     characterOf: async a => logic(id).characterOf(a),
     played: async who => who.map(a => logic(id).playedBy(a)),
@@ -284,6 +286,32 @@ describe('live tables', () => {
     await giveUpTables({ sql, rooms: rooms, kith: undefined }, GM)
     await forgetAccount(sql, GM.accountId)
     expect(closed.sort()).toEqual([t.id, other.id].sort())
+  })
+
+  it('read their older rolls to whoever is in them, and lose a deleted account’s', async () => {
+    const { sql, call, open, rooms, logic } = world()
+    const t = await open()
+    await call(RAE, 'POST', 'join/', { invite: t.invite })
+    const said = { who: 'Mira', label: 'Agility', result: '9', detail: '', tone: 'hope', fear: 0 }
+    for (const id of ['one', 'two'])
+      logic(t.id).apply(RAE.accountId, { type: 'roll', id, roll: said as RollSaid }, 1)
+    const older = `${t.id}/rolls/?before=two`
+    expect(await (await call(RAE, 'GET', older)).json()).toMatchObject({
+      more: false,
+      rolls: [{ id: 'one', player: 'Rae', who: 'Mira' }]
+    })
+    expect((await call(KIT, 'GET', older)).status).toBe(404)
+    expect((await call(null, 'GET', older)).status).toBe(401)
+    // A room that can't forget them keeps the account, and its seat, for another try.
+    const down: TableRooms = id => ({
+      ...rooms(id),
+      forgetRolls: async () => Promise.reject(new Error('room down'))
+    })
+    const gone = (at: TableRooms) => giveUpTables({ sql, rooms: at, kith: undefined }, RAE)
+    await expect(gone(down)).rejects.toThrow('room down')
+    expect(logic(t.id).roleOf(RAE.accountId)).toBe('player')
+    await gone(rooms)
+    expect(logic(t.id).rollPage().rolls).toEqual([])
   })
 
   it('are found again when their room did not hear they were handed on', async () => {

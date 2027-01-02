@@ -240,10 +240,10 @@ export function StartSession({ c }: { c: Campaign }) {
     const sure = await ask({
       heading: started ? `Start session ${number} again?` : `Start session ${number}?`,
       message: started
-        ? 'Every player’s once-per-session uses come back again, and the roll list is cleared.'
+        ? 'Every player’s once-per-session uses come back again.'
         : logged
-          ? 'Every player’s once-per-session uses come back, and the roll list is cleared.'
-          : 'Every player’s once-per-session uses come back, the roll list is cleared, and today goes in your session log.',
+          ? 'Every player’s once-per-session uses come back.'
+          : 'Every player’s once-per-session uses come back, and today goes in your session log.',
       confirmLabel: started ? 'Start again' : `Start session ${number}`,
       danger: false
     })

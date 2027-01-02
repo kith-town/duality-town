@@ -8,11 +8,11 @@ import { Safety, type SafetySend } from 'kithtown/kith/ui/react/safety'
 import { useCallback } from 'react'
 import type { Campaign } from './campaign'
 import { InvitePress } from './Invite'
+import { AskGmToLink, LinkKith } from './LinkKith'
 import { OnceOpen } from './LiveTable'
+import { KITH_AWAY } from './parts'
 
 type Answer = { safety?: Awaited<ReturnType<SafetySend>>; errorMessage?: string }
-
-const AWAY = 'Kith.town can’t be reached just now: try again in a moment'
 
 /** The Safety tab of live table `id`. */
 export function TableSafety({ id, runs = false }: { id: string; runs?: boolean }) {
@@ -29,7 +29,7 @@ export function TableSafety({ id, runs = false }: { id: string; runs?: boolean }
         })
       }).catch(() => null)
       const said = (await res?.json().catch(() => null)) as Answer | null | undefined
-      if (!res?.ok || !said) throw new Error(said?.errorMessage ?? AWAY)
+      if (!res?.ok || !said) throw new Error(said?.errorMessage ?? KITH_AWAY)
       return said.safety ?? null
     },
     [id]
@@ -37,6 +37,7 @@ export function TableSafety({ id, runs = false }: { id: string; runs?: boolean }
   return (
     <section className="camp-safety" aria-label="Safety">
       <Safety xCard runs={runs} send={send} />
+      <AskGmToLink id={id} />
     </section>
   )
 }
@@ -61,7 +62,12 @@ export function CampaignSafety({ c }: { c: Campaign }) {
         </section>
       }
     >
-      {info => <TableSafety key={info.kithCampaignId ?? ''} id={info.id} runs />}
+      {info => (
+        <>
+          <TableSafety key={info.kithCampaignId ?? ''} id={info.id} runs />
+          <LinkKith info={info} name={c.name} />
+        </>
+      )}
     </OnceOpen>
   )
 }

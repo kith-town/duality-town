@@ -6,14 +6,19 @@
 import { LinkDialog } from 'kithtown/kith/ui/react/link-dialog'
 import type { Starting } from './useStartCampaign'
 
+/** What each side keeps, in this game's words. */
+export const LINK_TERMS = {
+  site: 'Duality.town',
+  keeps: 'Your account, your characters, and the Fear, countdowns and encounters you run.',
+  returns: 'characters go back to their owners'
+}
+
 export function StartDialog({ starting }: { starting: Starting }) {
   return (
     <LinkDialog
       className="link-dialog"
       open={starting.open}
-      site="Duality.town"
-      keeps="Your account, your characters, and the Fear, countdowns and encounters you run."
-      returns="characters go back to their owners"
+      {...LINK_TERMS}
       signedOut={starting.signedOut}
       linked={starting.start.linked}
       away={starting.start.away}

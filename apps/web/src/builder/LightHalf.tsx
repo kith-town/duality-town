@@ -93,7 +93,7 @@ export function LightHalf({
   /** The campaign that waits for the player's own character. */
   notice: React.ReactNode
   log: RollLog['log']
-  /** The GM's edits, where the GM is reading; the player's own sheet asks for them itself. */
+  /** The GM's edits, for the GM and the sheet's player; null for anybody else. */
   gmEdits: readonly LogRow[] | null
   printing: Printing
   rest: () => void

@@ -5,8 +5,8 @@
  * session and who is coming, the reader's answer, the Discord channel, what is coming up and the
  * last recaps (`/api/tables/<id>/kith/`, `src/server/kithTables.ts`). Kith.town keeps that schedule; the
  * campaign keeps its own seats and plays on without it, and the tab says why whenever Kith.town has
- * no campaign to show here. A campaign made here gets its Kith.town side on its own, so nobody
- * pastes or links anything.
+ * no campaign to show here. A campaign made here gets its Kith.town side on its own; an older
+ * one its GM links (`LinkKith.tsx`).
  *
  * The stop sign needs none of this (`table/stop.tsx`). Kith's times are unix seconds.
  */
@@ -18,12 +18,13 @@ import {
   type CampaignCardWaiting,
   memberCampaign
 } from 'kithtown/kith/ui/react/campaign-card'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { sessionState } from '../lib/auth/session'
 import { sawSection } from '../table/kithSection'
 import type { TableInfo } from '../table/protocol'
 import type { Campaign } from './campaign'
 import { InvitePress } from './Invite'
+import { LinkKith } from './LinkKith'
 import { OnceOpen, useCampaignTable } from './LiveTable'
 
 /** Loads the kit's element; a failed load (a stale deploy) leaves the wrapper's plain host. */
@@ -194,11 +195,14 @@ const Asking = () => (
 )
 
 /**
- * A campaign goes on Kith.town after its GM opens it here, once it has a name and
- * its GM has signed in there: often a minute, but nobody can promise when.
+ * A campaign goes on Kith.town after its GM opens it here, once it has a name and its GM has signed
+ * in there: often a minute, but nobody can promise when. An older one its GM links (`LinkKith.tsx`).
  */
-const NOT_THERE_YET =
-  'This campaign isn’t on Kith.town yet. It is added once it has a name and its GM has signed in at kith.town.'
+const NOT_THERE_YET = {
+  gm: 'This campaign isn’t on Kith.town yet.',
+  unnamed: 'This campaign isn’t on Kith.town yet. Give it a name first.',
+  player: 'This campaign isn’t on Kith.town yet. Ask your GM to link it, on their Kith.town tab.'
+}
 
 /** Kith.town won't show it: usually no seat there, but it may be gone from there too. */
 const STILL_WORKS = 'The campaign here still works.'
@@ -227,7 +231,15 @@ function Unread({ why, again }: { why: string; again: () => void }) {
 }
 
 /** The section with no campaign to show, and why. */
-function KithWhyNot({ why, gm = false }: { why: CampaignCardWaiting; gm?: boolean }) {
+function KithWhyNot({
+  why,
+  to = 'player',
+  children
+}: {
+  why: CampaignCardWaiting
+  to?: keyof typeof NOT_THERE_YET
+  children?: ReactNode
+}) {
   useEffect(() => {
     void define()
   }, [])
@@ -236,9 +248,10 @@ function KithWhyNot({ why, gm = false }: { why: CampaignCardWaiting; gm?: boolea
       <CampaignCard
         variant="member"
         waiting={why}
-        pendingLabel={NOT_THERE_YET}
-        unseatedLabel={gm ? NOT_SHOWN.gm : NOT_SHOWN.player}
+        pendingLabel={NOT_THERE_YET[to]}
+        unseatedLabel={to === 'player' ? NOT_SHOWN.player : NOT_SHOWN.gm}
       />
+      {children}
     </section>
   )
 }
@@ -340,7 +353,7 @@ export function useCampaignKith(c: Campaign): Kith {
 
 /**
  * The kit's Kith section once Kith.town links the table, as its players see it too: a GM can't take
- * a campaign off Kith.town, where every campaign is kept, nor hide it here. Nothing to link by hand.
+ * a campaign off Kith.town, where every campaign is kept, nor hide it here. One that isn't there yet they can link.
  */
 function GmKith({
   info,
@@ -369,7 +382,7 @@ function GmKith({
     // `name`: typed on, its side is made later.
   }, [waiting, info.id, name, setSide])
   // A campaign with no name yet: it is not asked for until it has one.
-  if (!name.trim() && !info.kithCampaignId) return <KithWhyNot why="setup" gm />
+  if (!name.trim() && !info.kithCampaignId) return <KithWhyNot why="setup" to="unnamed" />
   if (side === undefined) return <Asking />
   if ('failed' in side)
     return (
@@ -378,7 +391,12 @@ function GmKith({
       </section>
     )
   if (side.table) return <KithCard id={info.id} table={side.table} onSide={setSide} />
-  if (side.why) return <KithWhyNot why={side.why} gm />
+  if (side.why)
+    return (
+      <KithWhyNot why={side.why} to="gm">
+        <LinkKith info={info} name={name} />
+      </KithWhyNot>
+    )
   return (
     <section className="kith" aria-label="Kith.town">
       <p className="says">This campaign’s schedule is kept somewhere else.</p>

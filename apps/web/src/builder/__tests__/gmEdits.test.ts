@@ -2,7 +2,7 @@ import { expect, it } from 'bun:test'
 import type { LogRow } from 'kithtown/saving'
 import { createGmCopy } from 'kithtown/saving/browser'
 import { newCharacter } from '../character'
-import { editsOf } from '../GmEdits'
+import { changedIn, editsOf, withoutEdit } from '../GmEdits'
 import { allCharacters, characterNow, holdGmCopy, updateCharacter } from '../store'
 
 const row = (id: string, field: string, before: unknown, after: unknown): LogRow => ({
@@ -17,7 +17,7 @@ it('reads a GM’s edit in words, one entry for each edit', () => {
     row('two', 'description', null, 'Tall'),
     row('one', 'play', { ...play, notes: '' }, { ...play, notes: 'x' })
   ])
-  expect(edits).toEqual([
+  expect(edits.map(({ id, at, lines }) => ({ id, at, lines }))).toEqual([
     { id: 'two', at: 1, lines: ['Marked 2 Hit Points', 'Now Hidden', 'Description changed'] }
   ])
 })
@@ -26,6 +26,50 @@ it('reads an edit of a character saved before some marks existed', () => {
   const after = { ...newCharacter('c1').play, hp: 1 }
   const edits = editsOf([row('old', 'play', { hp: 0, hope: after.hope }, after)])
   expect(edits[0]?.lines).toEqual(['Marked a Hit Point'])
+})
+
+it('names what a GM changed, each thing once', () => {
+  const { play } = newCharacter('c1')
+  const rows = [
+    row('two', 'play', play, { ...play, hp: 2, beastform: 'x', beastTrait: 'agility' }),
+    row('two', 'primary', null, 'dagger'),
+    row('one', 'play', play, { ...play, hp: 1, gold: { ...play.gold, bags: 2 } })
+  ]
+  expect(changedIn(rows)).toEqual(['Hit Points', 'Beastform', 'primary weapon', 'gold'])
+})
+
+it('takes one GM edit back, and leaves what changed since', () => {
+  const was = newCharacter('c1')
+  const { play } = was
+  const edited = {
+    ...play,
+    ...{ hp: 2, stress: 1, conditions: ['Hidden'], gold: { ...play.gold, bags: 2 } }
+  }
+  const rows = [row('one', 'play', play, edited), row('one', 'description', null, 'Tall')]
+  const now = { ...was, description: 'Tall', play: { ...edited, notes: 'Mine' } }
+  expect(withoutEdit(now, rows)).toEqual({ ...was, play: { ...play, notes: 'Mine' } })
+
+  // The player marked another Hit Point, took a condition and spent a handful since.
+  const since = {
+    ...now.play,
+    ...{ hp: 3, conditions: ['Hidden', 'Restrained'], gold: { ...edited.gold, handfuls: 9 } }
+  }
+  expect(withoutEdit({ ...now, play: since }, rows).play).toEqual({
+    ...play,
+    ...{ hp: 3, conditions: ['Restrained'], gold: { ...play.gold, handfuls: 9 }, notes: 'Mine' }
+  })
+  // Taken back already, there is nothing left of it.
+  const back = withoutEdit(now, rows)
+  expect(withoutEdit(back, rows)).toBe(back)
+})
+
+it('takes back an answer under its own question', () => {
+  const was = { ...newCharacter('c1'), background: ['a', 'b'] }
+  const rows = [row('one', 'background', ['a', 'b'], ['x', 'b', 'c'])]
+  const now = (background: string[]) => withoutEdit({ ...was, background }, rows).background
+  expect(now(['x', 'b', 'c'])).toEqual(['a', 'b', ''])
+  expect(now(['z', 'b', 'c'])).toEqual(['z', 'b', ''])
+  expect(now(['a', 'b'])).toEqual(['a', 'b'])
 })
 
 it('a sheet a GM has open is never in their own list', () => {

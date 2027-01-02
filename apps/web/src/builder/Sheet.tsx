@@ -75,6 +75,7 @@ export default function Sheet({
   c,
   readOnly = false,
   gm = null,
+  gmEdits = gm?.edits ?? null,
   party = null,
   page = 'sheet',
   at = p => (p === 'sheet' ? href.sheet(c.id) : href.sheetPage(c.id, p)),
@@ -87,6 +88,8 @@ export default function Sheet({
   readOnly?: boolean
   /** The campaign's GM: the edits they made of it. */
   gm?: { edits: readonly LogRow[] } | null
+  /** The GM's edits, as the Log lists them: on the player's own sheet, what their account has. */
+  gmEdits?: readonly LogRow[] | null
   /** The other characters in the campaign this one is assigned to (`party.ts`). */
   party?: Party | null
   /** Which of the sheet's pages this address shows. */
@@ -194,7 +197,7 @@ export default function Sheet({
           table={table}
           notice={over ? null : notice}
           log={own ? rolls.log : []}
-          gmEdits={gm?.edits ?? null}
+          gmEdits={gmEdits}
           printing={printing}
           rest={() => setResting(true)}
           print={() => setToPrint(true)}

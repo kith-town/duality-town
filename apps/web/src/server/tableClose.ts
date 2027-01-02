@@ -35,6 +35,10 @@ export async function giveUpTables(deps: KithDeps, me: Identity): Promise<Respon
        where s.table_id = t.id and s.account_id = ?1)`,
     me.accountId
   )
+  // What it rolled goes first: once it has left a campaign, a second try would not find it there.
+  await Promise.all(
+    theirs.filter(({ gone }) => !gone).map(({ id }) => deps.rooms(id).forgetRolls(me.accountId))
+  )
   return refusedWith(
     async () => {
       // Its campaign was deleted before, though its table stayed: nobody's to take over.

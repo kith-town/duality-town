@@ -11,6 +11,7 @@ import { sessionState, subscribeSession } from '../lib/auth/session'
 import { navigate, subscribeRoute } from '../lib/router'
 import type { Campaign, Npc } from './campaign'
 import { InvitePress } from './Invite'
+import { AskGmToLink, LinkKith } from './LinkKith'
 import { OnceOpen, useCampaignTable } from './LiveTable'
 import { BASE, href } from './store'
 
@@ -45,6 +46,7 @@ export function TableWiki({ id, tab }: { id: string; tab: string }) {
         drafts={drafts}
         onStWikiGo={e => navigate(e.detail.href, e.detail.replace)}
       />
+      <AskGmToLink id={id} />
     </section>
   )
 }
@@ -71,11 +73,14 @@ export function CampaignWiki({ c }: { c: Campaign }) {
       }
     >
       {info => (
-        <TableWiki
-          key={info.kithCampaignId ?? ''}
-          id={info.id}
-          tab={href.campaignTab(c.id, 'wiki')}
-        />
+        <>
+          <TableWiki
+            key={info.kithCampaignId ?? ''}
+            id={info.id}
+            tab={href.campaignTab(c.id, 'wiki')}
+          />
+          <LinkKith info={info} name={c.name} />
+        </>
       )}
     </OnceOpen>
   )

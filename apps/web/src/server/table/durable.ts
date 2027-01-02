@@ -22,7 +22,13 @@ import {
   sendQuietly,
   storageSql
 } from 'kithtown/kith/worker/rooms'
-import { CLOSED, type RollSaid, readClientMessage, TABLE_PROTOCOL } from '../../table/protocol'
+import {
+  CLOSED,
+  type RollPage,
+  type RollSaid,
+  readClientMessage,
+  TABLE_PROTOCOL
+} from '../../table/protocol'
 import { d1Sql } from '../db'
 import type { Env } from '../env'
 import type { GmEdited } from '../gmSheets'
@@ -104,6 +110,16 @@ export class TableRoom extends DurableObject implements TableRoomApi {
   /** The GM edited a player's sheet (`../gmSheets.ts`): every open screen has it, the player's too. */
   gmEdited(accountId: string, character: GmEdited): void {
     if (this.logic.gmEdited(accountId, character)) this.broadcast()
+  }
+
+  /** Older rolls than the snapshot has (`../tables.ts`). */
+  rollPage(before?: string): RollPage {
+    return this.logic.rollPage(before)
+  }
+
+  /** An account deleted here (`../tableClose.ts`). */
+  forgetRolls(accountId: string): void {
+    if (this.logic.forgetRolls(accountId)) this.broadcast()
   }
 
   addFear(change: number): void {

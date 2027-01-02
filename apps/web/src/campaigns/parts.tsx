@@ -92,3 +92,5 @@ export function Told({
     </Halves>
   )
 }
+
+export const KITH_AWAY = 'Kith.town can’t be reached just now: try again in a moment'

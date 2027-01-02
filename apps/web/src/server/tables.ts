@@ -6,6 +6,7 @@
  *   - `POST /api/tables/` `{ campaignId, name, createdAt, fear, countdowns }` → the GM opens
  *     (or opens again) the table for one of their campaigns; answers it with its invite.
  *   - `/api/tables/<id>/stop/` → the stop sign (`./stop.ts`).
+ *   - `GET /api/tables/<id>/rolls/?before=<roll id>` → the campaign's rolls made before that one.
  *   - `GET /api/tables/<id>/socket/` (WebSocket) → the room, for the GM or a seated
  *     player; served by the Worker ahead of Astro (`src/worker.ts`).
  *
@@ -126,6 +127,14 @@ export async function handleTables(
     // A room set up in the shared database alone opens first, so it knows who presses.
     return handleStop(request, sql, me, row, rooms(stop), kith, bot, waitUntil, () =>
       wake(sql, stop, rooms)
+    )
+  }
+  const rolled = /^\/([a-z0-9]{8,40})\/rolls$/.exec(path.slice(TABLES_PATH.length))?.[1]
+  if (me !== null && rolled !== undefined && method === 'GET') {
+    if ((await campaigns.role(me, rolled)) === null)
+      return json({ errorMessage: 'No such campaign' }, 404)
+    return json(
+      (await rooms(rolled).rollPage(url.searchParams.get('before') ?? undefined)) as object
     )
   }
   return answerCampaigns(request, {
