@@ -3,7 +3,16 @@
  * d12s, sum them, and read the table at the total.
  */
 import { rollTable } from '@randsum/games/tables'
-import { ACCENT, type Button, type Card, die, FOOTER, sourceLine, title } from './components'
+import {
+  ACCENT,
+  type Button,
+  type Card,
+  CREDIT,
+  die,
+  FOOTER,
+  sourceLine,
+  title
+} from './components'
 import {
   discordMarkdown,
   entityOf,
@@ -56,7 +65,7 @@ export function lootCard(
         kind: 'buttons',
         buttons: [...buttons, { label: 'Open on Duality.town', url: urlOf(entry) }]
       },
-      FOOTER
+      CREDIT
     ]
   }
 }
