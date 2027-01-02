@@ -232,10 +232,12 @@ function Entry({ c }: { c: Character }) {
   )
 }
 
-/** A way to begin. */
-const Way = ({ name }: { name: string }) => (
+/** A way to begin: its name, and what it does in a line. */
+const Way = ({ name, does }: { name: string; does: string }) => (
   <>
-    <b>{name}</b>
+    <span>
+      <b>{name}</b> <span>{does}</span>
+    </span>
     <span aria-hidden="true">›</span>
   </>
 )
@@ -246,19 +248,22 @@ function Ways({ onSaid }: { onSaid: (said: DemiplaneSaidState | null) => void })
     <div className="roster-ways">
       <Button native>
         <button type="button" className="way first" onClick={create}>
-          <Way name="New character" />
+          <Way name="New character" does="Choose everything, one step at a time." />
         </button>
       </Button>
       <a className="way" href={href.quick}>
-        <Way name="Quick start" />
+        <Way name="Quick start" does="Roll one, or pick a ready-made one." />
       </a>
-      <DemiplaneButton onSaid={onSaid} way={<Way name="From a Demiplane PDF" />} />
+      <DemiplaneButton
+        onSaid={onSaid}
+        way={<Way name="From Demiplane" does="Use the PDF you export there." />}
+      />
       <BackupTools
         noun="characters"
         count={0}
         onExport={() => {}}
         onImport={importFile}
-        way={<Way name="Import a file" />}
+        way={<Way name="Import a file" does="A character saved from this site." />}
       />
     </div>
   )

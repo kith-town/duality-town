@@ -96,7 +96,8 @@ export function boostsFor(c: Character, d: Derived, allies: Ally[]): Boost[] {
       sides: patronDie(d),
       most: 1,
       on: { action: true },
-      title: 'Spend a Favor on an action roll within your patron’s sphere of influence',
+      title:
+        'Before making an action roll that relates to your patron’s sphere of influence, you can spend a Favor to call upon their aid, rolling your Patron Die and adding its result to the total.',
       pay: drain(favor.key, favor.held)
     })
   const focus = d.stance?.slug === 'honed' ? focusOf(c, d) : null
@@ -109,7 +110,8 @@ export function boostsFor(c: Character, d: Derived, allies: Ally[]): Boost[] {
       on: { action: true, damage: true },
       attack: true,
       proficiency: true,
-      title: 'Spend a Focus before the attack roll: one more of each of its damage dice',
+      title:
+        'Spend a Focus before you make an attack roll to gain a +1 bonus to your Proficiency for that attack.',
       pay: drain(focus.key, focus.held)
     })
   const slayer = slayerOf(c, d)
@@ -124,7 +126,9 @@ export function boostsFor(c: Character, d: Derived, allies: Ally[]): Boost[] {
         most: p.held,
         on: { action: true, damage: true },
         attack: true,
-        title: 'Spend any number on an attack roll or a damage roll',
+        title: p.trained
+          ? 'A PC with a Slayer Die can spend it to roll the die and add the result to an attack or damage roll of their choice.'
+          : 'When you make an attack roll or damage roll, you can spend any number of these Slayer Dice, rolling them and adding their result to the roll.',
         pay: drain(p.key, p.held)
       })
   const sigil = d.loadout.find(k => k.slug === 'sigil-of-retribution')
@@ -138,7 +142,8 @@ export function boostsFor(c: Character, d: Derived, allies: Ally[]): Boost[] {
       all: true,
       on: { damage: true },
       attack: true,
-      title: 'Against the marked adversary: roll every die on the card, then clear them',
+      title:
+        'When you successfully attack the marked adversary, roll the dice on this card and add the total to your damage roll, then clear the dice.',
       pay: play => setCount(play, `card:${sigil.slug}`, 0)
     })
   // The Void's playtest: a token a die, an Angel for its strike, a Death Knight that stays.
@@ -152,7 +157,8 @@ export function boostsFor(c: Character, d: Derived, allies: Ally[]): Boost[] {
       most: tokens,
       on: { damage: true },
       attack: true,
-      title: 'Spend any number of tokens on a successful attack’s damage',
+      title:
+        'On a successful attack, you can spend any number of tokens from this card to gain a 1d6 damage bonus on the attack for each token spent.',
       pay: drain(`card:${pain.slug}`, tokens)
     })
   const angel = ownerOf(d, 'Second Circle — Angel')
@@ -165,7 +171,8 @@ export function boostsFor(c: Character, d: Derived, allies: Ally[]): Boost[] {
       most: 1,
       on: { damage: true },
       attack: true,
-      title: 'If the attack succeeded with Hope: the Angel then disappears',
+      title:
+        'When you succeed with Hope on an attack roll, you can command one Angel to deal an extra 1d10 magic damage to the target. The Angel then disappears.',
       pay: drain(angel, angels)
     })
   if (ownerOf(d, 'Deathly Warrior') && entitiesIn(c.play.counters, 'Death Knight'))
@@ -178,14 +185,27 @@ export function boostsFor(c: Character, d: Derived, allies: Ally[]): Boost[] {
       free: true,
       on: { damage: true },
       attack: true,
-      title: 'If the attack succeeded with Hope and you took it with Fear instead',
+      title:
+        'When you succeed on an attack roll with Hope, you can instead succeed with Fear, causing your Death Knight to rush your target, add 2d12 to the attack’s damage, and then return to you.',
       pay: () => ({})
     })
   // As many dice as the tier, on an attack's damage, while the condition holds (SRD p.22, p.9).
   for (const [name, sides, title] of [
-    ['Sneak Attack', 6, 'While you are Cloaked, or an ally is in Melee range of your target'],
-    ['Marked for Death', 4, 'Against the target you have Marked for Death'],
-    ['Crimson Rite', 4, 'With the weapon you enchanted']
+    [
+      'Sneak Attack',
+      6,
+      'When you succeed on an attack while Cloaked or while an ally is within Melee range of your target, add a number of d6s equal to your tier to your damage roll.'
+    ],
+    [
+      'Marked for Death',
+      4,
+      'When you deal damage to a target you’ve Marked for Death, add a number of d4s equal to your tier to the damage roll.'
+    ],
+    [
+      'Crimson Rite',
+      4,
+      'When you succeed on an attack with the enchanted weapon, it deals an extra 1d4 magic damage. This extra damage increases to 2d4 at level 2, 3d4 at level 5, and 4d4 at level 8.'
+    ]
   ] as const)
     if (ownerOf(d, name))
       out.push({
@@ -209,9 +229,7 @@ export function boostsFor(c: Character, d: Derived, allies: Ally[]): Boost[] {
       on: { action: true, reaction: true, damage: true },
       who: r.name,
       title:
-        r.from === 'own'
-          ? 'Spend your own Rally Die: it is added to the roll'
-          : `Spend the Rally Die ${r.name} gave you: it is added to the roll`,
+        'A PC can spend their Rally Die to roll it, adding the result to their action roll, reaction roll, damage roll, or to clear a number of Stress equal to the result.',
       pay: play => ({ used: [...(play.used ?? []), RALLY_USE(r.from)] })
     })
   return out
@@ -383,10 +401,22 @@ export function insteadOfHope(c: Sheet, d: Derived): (Pool & { gain: string; whe
   const slayer = slayerOf(c, d)
   return [
     ...(favor && favor.held < favor.max
-      ? [{ ...favor, gain: 'a Favor', when: 'If the roll succeeded' }]
+      ? [
+          {
+            ...favor,
+            gain: 'a Favor',
+            when: 'When you succeed on an action roll with Hope, you can choose to gain a Favor instead of a Hope.'
+          }
+        ]
       : []),
     ...(slayer && !slayer.trained && slayer.held < slayer.max
-      ? [{ ...slayer, gain: 'a Slayer Die', when: 'On any roll with Hope' }]
+      ? [
+          {
+            ...slayer,
+            gain: 'a Slayer Die',
+            when: 'On a roll with Hope, you can place a d6 on this card instead of gaining a Hope, adding the die to the pool.'
+          }
+        ]
       : [])
   ]
 }

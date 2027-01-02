@@ -104,7 +104,7 @@ export function classExtra(name: string, desk: Desk): ReactNode {
       const focus = focusOf(c, d)
       return focus ? (
         <Mini
-          title="When you are targeted by an attack: the bonus is against that attack"
+          title="When you’re targeted by an attack, you can spend a Focus to gain a bonus to your Evasion equal to your tier against the attack."
           disabled={!focus.held}
           onClick={() =>
             play(holdPool(c.play, focus, focus.held - 1), `+${d.tier} Evasion against the attack`)

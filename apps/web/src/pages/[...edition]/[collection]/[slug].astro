@@ -222,7 +222,7 @@ const tier = stat?.tier ?? weapon?.tier ?? armor?.tier ?? beast?.tier
     ))}
     <footer class="from-book">
       <Citation class="source" book={entity.source.book} page={entity.source.page} />
-      {official && <OfficialLink file={{ title: official.book, url: official.url, date: '9 July 2026' }} label="Playtest PDF" />}
+      {official && <OfficialLink file={{ title: official.book, url: official.url, note: 'Playtest material, 9 July 2026.' }} label="Playtest PDF" />}
       {card && !official && <OfficialLink file={OFFICIAL.cards} label="Printable cards" />}
       {(cls || sub) && !official && <OfficialLink file={OFFICIAL.sheets} label="Character sheets" />}
     </footer>

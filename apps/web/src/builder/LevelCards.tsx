@@ -163,7 +163,10 @@ function Exchange({ c, draft, setDraft }: Pick<LevelProps, 'c' | 'draft' | 'setD
       <h3>
         Exchange a card <span className="of">Optional</span>
       </h3>
-      <p className="says">Trade one you hold for another of its level or lower.</p>
+      <p className="says">
+        You can also exchange one domain card you’ve previously acquired for a different domain card
+        of the same level or lower.
+      </p>
       <div className="fields">
         <label>
           Give up

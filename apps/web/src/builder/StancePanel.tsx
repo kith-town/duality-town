@@ -107,7 +107,7 @@ export function StancePanel({ desk }: { desk: Desk }) {
                   <StanceCosts desk={desk} focus={focus} />
                   <Mini
                     label={`Drop out of ${s.name}`}
-                    title="At the end of the scene; Severe damage and the last Hit Point do it for you"
+                    title="You drop out of your active stance at the end of the scene."
                     onClick={() => play({ stance: null })}
                   >
                     Drop

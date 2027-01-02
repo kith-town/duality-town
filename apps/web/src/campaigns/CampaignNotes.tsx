@@ -233,8 +233,8 @@ export function Npcs({ c }: { c: Campaign }) {
     >
       {c.npcs.length === 0 && (
         <p className="says">
-          An NPC needs a name, a description and a motive, and a Difficulty if the PCs might roll
-          against them.
+          The only essential elements for a NPC are their name, description, and motive. If it’s
+          likely that the PCs will roll actions against them, give them a Difficulty.
         </p>
       )}
       {c.npcs.map(n => (

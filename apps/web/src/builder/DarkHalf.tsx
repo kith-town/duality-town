@@ -203,9 +203,7 @@ function Guard({ desk: { c, d, play } }: { desk: Desk }) {
         onChange={n => play({ armor: n })}
       >
         {d.armorScore.value > 0 && c.play.armor >= d.armorScore.value && (
-          <p className="says screen-only">
-            Every Armor Slot is marked. Armor can’t lower damage until you clear one.
-          </p>
+          <p className="says screen-only">Every Armor Slot is marked.</p>
         )}
         {feature && (
           <p className={counted ? 'says print-only' : 'says'}>
@@ -311,10 +309,12 @@ function Hope({ desk: { c, d, play, deal, readOnly } }: { desk: Desk }) {
         text={
           <>
             <p>
-              Gain one when you roll with Hope. Spend one to add an Experience to a roll, or to help
-              an ally.
+              When you Utilize an Experience on a relevant roll, add its modifier to the result.
             </p>
-            <p>A scar crosses out a slot for good, when your GM or a feature says so.</p>
+            <p>
+              When you Help an Ally who is making an action roll, describe how you do so and roll an
+              advantage die.
+            </p>
           </>
         }
         acts={
@@ -395,13 +395,11 @@ function Pal({ desk: { c, d, play } }: { desk: Desk }) {
       label="Companion Stress"
       value={c.play.companionStress}
       max={s.stressSlots}
-      text={`Any damage ${name} takes marks one of these instead. An attack that rolls ${s.evasion} or more hits them.`}
+      text="When your companion would take any amount of damage, they mark a Stress."
       of={`Evasion ${s.evasion}`}
       onChange={companionStress => play({ companionStress })}
     >
-      {out && (
-        <p className="says">The last is marked: they leave the scene until your next long rest.</p>
-      )}
+      {out && <p className="says">When they mark their last Stress, they drop out of the scene.</p>}
     </Vital>
   )
 }

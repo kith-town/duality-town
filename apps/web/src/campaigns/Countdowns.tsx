@@ -100,7 +100,8 @@ function Line({
               </p>
               {c.loop && (
                 <p>
-                  Once it runs out it starts again.
+                  Loop countdowns reset to their starting value after their countdown effect is
+                  triggered.
                   {triggered > 0 && ` It has run out ${times(triggered)}.`}
                 </p>
               )}

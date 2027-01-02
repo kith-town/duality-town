@@ -69,7 +69,7 @@ export function companionAsk(c: Character, d: Derived): RollAsk | null {
   return {
     label: `${name}: Spellcast Roll`,
     name,
-    about: 'Commanded with a Spellcast Roll',
+    about: 'Make a Spellcast Roll to connect with your companion and command them to take action.',
     range: s.range,
     parts: [],
     traits: d.spellcastTraits,
@@ -194,7 +194,7 @@ export function featureRolls(c: Character, d: Derived): FeatureRoll[] {
           ? [
               {
                 ask: { label: name, parts: [], only: true, combo: true },
-                note: `After a Melee weapon’s damage: a Stress, ${d.comboDie}`
+                note: 'After rolling damage on a successful attack with a Melee weapon, you can mark a Stress to start a combo strike.'
               }
             ]
           : []
@@ -209,7 +209,9 @@ export function featureRolls(c: Character, d: Derived): FeatureRoll[] {
           ends: wolf.key,
           apart: true
         }
-        return [{ ask, note: 'When you mark your last Stress. Ends Wolf Form' }]
+        return [
+          { ask, note: 'When you mark your last Stress while in Wolf Form, you go into a rampage.' }
+        ]
       }
       case 'Deathless Embrace':
       case 'Otherworldly Ire':

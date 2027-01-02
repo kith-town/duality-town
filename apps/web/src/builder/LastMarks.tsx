@@ -196,8 +196,9 @@ export function DeathMove({
             </p>
             {has(c.campaign?.rules, 'school.less-lethal') && (
               <p className="says">
-                This campaign is less lethal: a move that would end the character sends them to the
-                infirmary for a while instead.
+                In a less lethal campaign, any death move that would normally lead to a character’s
+                demise instead puts them in the infirmary for a few weeks or sends them home for an
+                extended period of time.
               </p>
             )}
             <ul className="death-moves">
@@ -314,7 +315,7 @@ function Risked({
               type="button"
               className="mini"
               aria-pressed={stays}
-              title="Permanently mark a Hit Point to succeed instead"
+              title="You can permanently mark a Hit Point to succeed instead."
               onClick={() => setStays(!stays)}
             >
               Won’t Stay Dead

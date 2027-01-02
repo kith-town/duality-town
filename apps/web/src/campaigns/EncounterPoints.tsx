@@ -153,9 +153,12 @@ export function Points({
           title="Battle Points"
           text={
             <>
-              <p>Spend these on adversaries. Each type has its own cost.</p>
+              <p>Spend your Battle Points to add an adversary to the encounter.</p>
               {heavy && (
-                <p>+1 point with no Bruisers, Hordes, Leaders or Solos. This fight has one.</p>
+                <p>
+                  +1 if you don’t include any Bruisers, Hordes, Leaders, or Solos. This fight has
+                  one.
+                </p>
               )}
             </>
           }
@@ -220,7 +223,7 @@ export function Adjust({ b, e, patch }: { b: Budget; e: Encounter; patch: Patch 
         ))}
       </Facets>
       <Check checked={e.choices.damageBoost} onChange={damageBoost => choose({ damageBoost })}>
-        Adversaries deal +1d4 (or +2) damage, costs 2 points
+        Add +1d4 (or a static +2) to all adversaries’ damage rolls: −2
       </Check>
       {b.adjustments
         .filter(a => a.auto)

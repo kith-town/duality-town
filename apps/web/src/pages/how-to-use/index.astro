@@ -9,10 +9,8 @@ import { HOW_TO } from '../../lib/howTo'
 
 const description =
   'Short pages on using Duality.town: looking up a rule, making a character, joining a campaign and running one.'
-/** The topics by name alone: a topic's summary is for search engines, on its own page. */
-const index = howToIndexHtml(HOW_TO).replace(/<p>.*?<\/p>/g, '')
 ---
 <Base title="How to use" description={description}>
   <Side slot="side" title="How to use" />
-  <Fragment set:html={index} />
+  <Fragment set:html={howToIndexHtml(HOW_TO)} />
 </Base>

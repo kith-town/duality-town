@@ -112,7 +112,7 @@ export function BoostPicks({
               <button
                 type="button"
                 className="mini"
-                title="Roll the Rally Die and clear that many Stress, in place of adding it to a roll"
+                title="Clear a number of Stress equal to the result"
                 onClick={clearStress}
               >
                 Clear Stress with it instead
@@ -303,7 +303,7 @@ export function ComboStrike({
               type="button"
               className="btn ghost"
               disabled={play.stress >= d.stress.value}
-              title="Mark a Stress, then roll your Combo Die until a result is lower than the one before"
+              title="Roll your Combo Die and note the result, then continue rolling your Combo Die until the result of your latest roll is lower than the roll that preceded it."
               onClick={() => start(false)}
             >
               Combo strike: a Stress, {d.comboDie}
@@ -315,7 +315,7 @@ export function ComboStrike({
                 type="button"
                 className="btn ghost"
                 disabled={!focus.held}
-                title="Flow State: spend a Focus instead of marking a Stress"
+                title="You can spend a Focus instead of marking a Stress to start a combo strike."
                 onClick={() => start(true)}
               >
                 Combo strike: a Focus, {d.comboDie}
@@ -352,7 +352,10 @@ export function StandingLines({
       ))}
       {alone && (
         <li>
-          <span>Isolating stance: take advantage if no one else is near you or your target</span>
+          <span>
+            Isolating: Gain advantage on attack rolls when there are no other creatures within Very
+            Close range of you or your target.
+          </span>
         </li>
       )}
       {surge > 0 && (

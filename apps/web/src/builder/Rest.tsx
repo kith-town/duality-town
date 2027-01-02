@@ -215,8 +215,10 @@ export function RestDialog({
             {done.length === 0 && <li>No downtime moves taken.</li>}
           </ul>
           <p className="says">
-            {consequence(rest)} Effects that last until your next rest
-            {rest === 'long' ? ' or long rest' : ''} end.
+            {consequence(rest)}{' '}
+            {rest === 'long'
+              ? 'Any features or effects that last until your next rest or until your next long rest expire.'
+              : 'Any features or effects that last until your next rest expire.'}
           </p>
         </>
       ) : (
@@ -411,7 +413,7 @@ function ProjectChoice({
               type="button"
               className="facet"
               aria-pressed={fresh.roll}
-              title="The GM chooses: the move advances it by 1, or you make an action roll"
+              title="Each time a PC makes the Work on a Project move, they either advance their project’s countdown automatically or make an action roll to advance it (GM’s choice)."
               onClick={() => set({ fresh: { ...fresh, roll: !fresh.roll }, result: undefined })}
             >
               Action roll to advance

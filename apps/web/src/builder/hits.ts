@@ -11,6 +11,7 @@ import { slotsForStress, touched } from './cardCosts'
 import type { Character, Derived, Play } from './character'
 import { favorOf, spendFavor } from './classPools'
 import { MAX_BONUSES } from './handBonus'
+import { AFTER, ARMOR_AFTER, BEFORE } from './hitNotes'
 import { isOwn } from './homebrew'
 import { heldFeatures } from './party'
 import { useKey, usesOf } from './rests'
@@ -156,7 +157,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'shrug',
       name: 'Shrug It Off',
-      gives: 'a Stress, one step lower; a d6 may vault the card',
+      gives: 'a Stress, one step lower',
       steps: 1,
       stress: 1,
       frail: 'shrug-it-off'
@@ -218,7 +219,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'vitreous',
       name: 'Vitreous armor',
-      gives: '2 Armor Slots negate it; −5 to your thresholds until you repair it',
+      gives: '2 Armor Slots negate it, −5 to your thresholds',
       negates: 'any',
       oneOf: 'all',
       armor: 2,
@@ -540,34 +541,6 @@ export function hitFacts(c: Character, d: Derived, hit: Hit): string {
 export const stressFact = (c: Character, d: Derived) =>
   `${c.play.stress} of ${d.stress.value} Stress marked`
 
-/** What takes damage off before the player compares it with the thresholds. */
-const BEFORE: Record<string, string> = {
-  'Increased Fortitude': '3 Hope halve physical damage',
-  'Damage Sink': 'a Favor halves it',
-  'Rune Ward': 'a Hope takes off 1d8, for whoever holds the ward',
-  'Thorn Skin': 'each token takes off a d6',
-  'Dark Army': 'each token takes off a d8',
-  'Zone of Protection': 'inside it, take off the die’s value',
-  'Arcane Reflection': 'any number of Hope as d6s against magic: a 6 reflects it',
-  'Prayer Dice': 'a spent die takes off its value'
-}
-/** What a hit sets off after. */
-const AFTER: Record<string, string> = {
-  Revenge: '2 Stress: an attacker in Melee marks a Hit Point',
-  'Deadly Vengeance': 'a Favor: a Patron Die for each HP, 4 or more marks one on the attacker',
-  'Otherworldly Ire': 'any number of Favor: Patron Dice against those nearby',
-  'Never Upstaged': 'a Stress: a token for each HP you marked',
-  Spellcharge: 'magic damage: a token for each HP you marked',
-  'Arcane Charge': 'magic damage: you are Charged',
-  'Wolf Form': 'a Stress: enter your Wolf Form if you marked HP',
-  'Power Through Pain': 'a token for each HP you marked',
-  'Scabrous Adamance': 'clear an Armor Slot if an attack marked 2 or more HP'
-}
-const ARMOR_AFTER: Record<string, string> = {
-  Burning: 'an attacker in Melee marks a Stress',
-  Accursed: 'if you marked HP, a d4: on a 4 the attacker marks as much Stress'
-}
-
 const LIMITED = ['Damage Sink', 'Otherworldly Ire']
 
 export function notesFor(c: Character, d: Derived): { before: HitNote[]; after: HitNote[] } {
@@ -586,7 +559,14 @@ export function notesFor(c: Character, d: Derived): { before: HitNote[]; after: 
   return {
     before: [
       ...pick(BEFORE),
-      ...(parry ? [{ name: 'Parry', text: 'roll the weapon’s dice: matching ones cancel' }] : [])
+      ...(parry
+        ? [
+            {
+              name: 'Parry',
+              text: 'When you are attacked, roll this weapon’s damage dice. If any of the attacker’s damage dice rolled the same value as your dice, the matching results are discarded from the attacker’s damage dice before the damage you take is totaled.'
+            }
+          ]
+        : [])
     ],
     after: [...pick(AFTER), ...(own ? [{ name: `${feature} armor`, text: own }] : [])]
   }

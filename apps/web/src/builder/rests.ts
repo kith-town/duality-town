@@ -117,12 +117,17 @@ export function moveGain(id: MoveId, rest: Rest, tier: number): string {
   const m = MOVES[id]
   if (m.clears)
     return rest === 'long' ? `Clear all ${NOUN[m.clears]}` : `Clear 1d4+${tier} ${NOUN[m.clears]}`
-  if (id === 'prepare') return 'Gain a Hope, or 2 if you prepare with someone'
-  if (id === 'martial') return 'Train with the party: gain a d6 Slayer Die'
-  if (id === 'tribute') return 'Gain Favor equal to your Spellcast trait, up to 6'
-  if (id === 'shape') return 'Swap your ancestry for another, with Edit on the sheet'
-  if (id === 'skin') return 'Use your ancestry’s other feature, on its card'
-  return 'Advance a project’s countdown, or roll to, as the GM decides'
+  if (id === 'prepare')
+    return 'Describe how you prepare yourself for the path ahead, then gain a Hope. If you choose to Prepare with one or more members of your party, you each gain 2 Hope.'
+  if (id === 'martial')
+    return 'Describe how you instruct and train with your party. You and each ally who chooses this downtime move gain a d6 Slayer Die.'
+  if (id === 'tribute')
+    return 'You can use a downtime move to show tribute to your patron. Describe how and gain Favor equal to your Spellcast trait.'
+  if (id === 'shape')
+    return 'During a rest, you can use a downtime move to swap your current ancestry with another. When you do, describe how your appearance changes.'
+  if (id === 'skin')
+    return 'You can use a downtime move to choose a different feature from that ancestry.'
+  return 'Each time a PC makes the Work on a Project move, they either advance their project’s countdown automatically or make an action roll to advance it (GM’s choice).'
 }
 
 export type Choice = {
@@ -320,5 +325,5 @@ export function takeRest(
 /** What the GM gets from the rest (p.52), to say at the table. */
 export const consequence = (rest: Rest) =>
   rest === 'short'
-    ? 'The GM gains 1d4 Fear.'
-    : 'The GM gains Fear equal to 1d4 + the number of PCs, and can advance a long-term countdown.'
+    ? 'On a short rest, the GM gains 1d4 Fear.'
+    : 'On a short rest, the GM gains 1d4 Fear. On a long rest, they gain Fear equal to 1d4 + the number of PCs, and they can advance a long-term countdown of their choice.'

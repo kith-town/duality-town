@@ -131,7 +131,7 @@ function features(c: Character, d: Derived): Choice[] {
       ? [
           {
             name: 'Refocus',
-            note: `${instinct}d6: your Focus becomes the highest`,
+            note: 'Clear your Focus track, then roll a number of d6s equal to your Instinct and gain Focus equal to the highest result rolled.',
             off: used.includes(REFOCUSED)
               ? 'Used until you rest'
               : instinct
@@ -152,7 +152,7 @@ function features(c: Character, d: Derived): Choice[] {
       ? [
           {
             name: 'Invigorating stance',
-            note: 'After a successful attack: d4, and a 4 gives a Focus',
+            note: 'On a successful attack, roll a d4. On a result of 4, gain a Focus.',
             off: focus.held >= focus.max ? 'Your Focus is full' : undefined,
             toss: (): Thrown => {
               const n = rollDice('1d4').total
