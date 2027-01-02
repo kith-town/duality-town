@@ -159,13 +159,16 @@ export function message(card: Card, ephemeral = false): Message {
 export const FINE_PRINT = 'Daggerheart™ Compatible. Terms at Daggerheart.com.'
 
 /**
- * Every card's last line, the family's footer (`botFooter`, shared by every
+ * A card's last line, the family's footer (`botFooter`, shared by every
  * family bot): the site that summoned the bot, then the dice credit.
  */
 export const FOOTER_LINE = `-# ${botFooter('duality.town')}`
 
-/** The footer block every card ends with, below its buttons. */
+/** The footer block a card ends with, below its buttons. */
 export const FOOTER: Block = { kind: 'text', content: FOOTER_LINE }
+
+/** The dice credit alone: the footer under an "Open on Duality.town" button, which names the site already. */
+export const CREDIT: Block = { kind: 'text', content: '-# Rolls by [RANDSUM](https://randsum.dev)' }
 
 // ---- Shared pieces: every card is a title, a meta line, a body, and a footer ----------------
 
