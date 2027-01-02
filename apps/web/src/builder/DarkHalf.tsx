@@ -203,7 +203,9 @@ function Guard({ desk: { c, d, play } }: { desk: Desk }) {
         onChange={n => play({ armor: n })}
       >
         {d.armorScore.value > 0 && c.play.armor >= d.armorScore.value && (
-          <p className="says screen-only">Every Armor Slot is marked.</p>
+          <p className="says screen-only">
+            Every Armor Slot is marked, so you can’t mark one when you take damage.
+          </p>
         )}
         {feature && (
           <p className={counted ? 'says print-only' : 'says'}>
