@@ -1,5 +1,5 @@
 /**
- * The reference lists' power tools: filter chips by field, and the domain cards' deck view.
+ * The reference lists' power tools: filter chips by field.
  * The pages render the chips and tag each row with `data-f`; the page script narrows rows
  * with `matches`.
  */
@@ -121,7 +121,7 @@ export function facetsFor(
   }
 }
 
-/** The classes whose domains hold a domain: a card is in those classes' decks. */
+/** The classes whose domains hold a domain: the Class chips find a card by them. */
 export function classesOfDomain(domain: string): string[] {
   return withPlaytest('classes')
     .filter(c => c.domains.includes(domain))

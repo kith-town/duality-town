@@ -1,6 +1,6 @@
 /**
  * What a reference list does once its script is here (pages/[...edition]/[collection]/index.astro):
- * the text filter and the chips, Table, Cards or Deck, and on a phone its tiers, folded.
+ * the text filter and the chips, Table or Cards, and on a phone its tiers, folded.
  */
 import { prepareSearch, rankSearch } from 'discord-bot/search'
 import {
@@ -283,42 +283,13 @@ export function startList(): void {
     document.querySelector('.facet-groups')?.toggleAttribute('data-open', open)
   })
 
-  // Table or Cards on every list (domain cards add Deck), one choice for the whole
-  // site, settable with ?view=. Base.astro sets <html data-list-view> before the
-  // first paint; a list without Deck shows Deck as Cards. Deck lays the domain
-  // cards out by level, so with a class picked it reads as that class's deck from
-  // level 1 up. It is built from the Cards view on first use.
+  // Table or Cards on every list, one choice for the whole site, settable with ?view=.
+  // Base.astro sets <html data-list-view> before the first paint.
   const views = allOf<HTMLButtonElement>('[data-view]')
-  const hasDeck = views.some(b => b.dataset.view === 'deck')
-  function buildDeck() {
-    const deck = document.querySelector<HTMLElement>('[data-deck]')
-    if (!deck || deck.childElementCount) return
-    const cards = allOf('.view-cards > [data-level]')
-    for (let level = 1; level <= 10; level++) {
-      const at = cards
-        .filter(c => c.dataset.level === String(level))
-        .sort((a, b) => (a.dataset.order ?? '').localeCompare(b.dataset.order ?? ''))
-      if (!at.length) continue
-      const section = document.createElement('section')
-      section.dataset.group = ''
-      section.id = `level-${level}`
-      const head = document.createElement('h2')
-      head.className = 'group-head'
-      head.textContent = `Level ${level}`
-      const grid = document.createElement('div')
-      grid.className = 'card-grid'
-      for (const c of at) grid.appendChild(c.cloneNode(true))
-      section.appendChild(head)
-      section.appendChild(grid)
-      deck.appendChild(section)
-    }
-  }
   function setView(v: string, keep = false) {
-    if (v === 'deck' && hasDeck) buildDeck()
     if (v === 'table') delete document.documentElement.dataset.listView
     else document.documentElement.dataset.listView = v
-    const pressed = v === 'deck' && !hasDeck ? 'cards' : v
-    for (const b of views) b.setAttribute('aria-pressed', String(b.dataset.view === pressed))
+    for (const b of views) b.setAttribute('aria-pressed', String(b.dataset.view === v))
     if (keep) {
       // The pick wins over a link's `?view=` from here on.
       const params = new URLSearchParams(location.search)

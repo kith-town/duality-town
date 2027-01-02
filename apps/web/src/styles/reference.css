@@ -97,7 +97,7 @@
   flex-wrap: wrap;
   gap: 0.2rem 1rem;
 }
-/* Table, Cards or Deck: one track, the part you are on in the other half's colour. */
+/* Table or Cards: one track, the part you are on in the other half's colour. */
 .view-toggle {
   display: grid;
   grid-auto-flow: column;
@@ -225,7 +225,7 @@
 
 /* ---- Lists ---------------------------------------------------------------------------------- */
 
-:is(.light-in, .view-deck) > section + section:not([hidden]) {
+.light-in > section + section:not([hidden]) {
   margin-top: 1.9rem;
 }
 .group-head {
@@ -607,20 +607,9 @@ th.num > .hide-phone {
   display: none;
 }
 
-/* Table or Cards (and Deck on domain cards), <html data-list-view>. Table is the default and
-   what shows without script. A list without Deck shows Deck as Cards. */
-html:not([data-list-view='cards'], [data-list-view='deck']) .view-cards,
-html:is([data-list-view='cards'], [data-list-view='deck']) .view-rows {
-  display: none;
-}
-/* Domain cards: Deck lays the cards out by level instead of by domain. */
-.view-deck {
-  display: none;
-}
-html[data-list-view='deck'] .view-deck {
-  display: block;
-}
-html[data-list-view='deck'] .by-domain {
+/* Table or Cards, <html data-list-view>. Table is the default and what shows without script. */
+html:not([data-list-view='cards']) .view-cards,
+html[data-list-view='cards'] .view-rows {
   display: none;
 }
 
