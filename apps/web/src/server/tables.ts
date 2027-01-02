@@ -15,6 +15,7 @@
  * handing over, a new invite, deleting, and what Kith.town keeps of it. `GET /api/tables/` answers
  * `{ tables, away, awaySeats }`: the tables this account runs or sits at, and those hidden with
  * their Kith.town campaign (`./kithAway.ts`), which every other door answers as if not there.
+ * `GET /api/tables/waiting/` is what the header counts.
  */
 
 import type { RelayBinding } from 'kithtown/bot/relay'
@@ -24,7 +25,8 @@ import { toRoom } from 'kithtown/kith/worker/rooms'
 import type { TableInfo } from '../table/protocol'
 import { readClientMessage } from '../table/protocol'
 import { type Identity, json, sameOrigin } from './auth/index'
-import type { Sql } from './db'
+import type { SavedSql, Sql } from './db'
+import { editedCharacters } from './gmEdited'
 import { notAway } from './kithAway'
 import { kept } from './kithName'
 import { mayKeepNew } from './kithStart'
@@ -95,7 +97,7 @@ function info(row: Row, me: string): TableInfo {
 /** The answer for an `/api/tables*` request, or `null` for a path that is not one. */
 export async function handleTables(
   request: Request,
-  sql: Sql,
+  sql: SavedSql,
   who: (request: Request) => Promise<Identity | null>,
   rooms: TableRooms,
   now = Date.now(),
@@ -145,7 +147,8 @@ export async function handleTables(
       const row = await sql.first<Row>(`${TABLE} where t.id = ?`, id)
       return row && info(row, accountId)
     },
-    list: ({ accountId }) => list(sql, accountId)
+    list: ({ accountId }) => list(sql, accountId),
+    edits: ({ accountId }) => editedCharacters(sql, accountId)
   })
 }
 

@@ -3,7 +3,7 @@ import type { Identity } from '../auth/index'
 import { handleCharacters } from '../characters'
 import { handleGmSheet } from '../gmSheets'
 import { TableLogic } from '../table/room'
-import type { TableRooms } from '../tables'
+import { handleTables, type TableRooms } from '../tables'
 import { roomSql, testSql } from './db'
 
 /** A GM's edits of their players' sheets (`src/server/gmSheets.ts`). */
@@ -120,6 +120,27 @@ it('lists it for the player as a GM edit', async () => {
   expect(await res?.json()).toMatchObject({
     edits: [{ field: 'play', before: { hp: 0 }, after: { hp: 3 }, source: 'gm-edit' }]
   })
+})
+
+it('counts it for the player’s header, and for nobody else', async () => {
+  const waiting = async (me: Identity) =>
+    (
+      await handleTables(new Request(`${ORIGIN}/api/tables/waiting/`), sql, async () => me, rooms)
+    )?.json()
+  expect(await waiting(RAE)).toEqual({ account: RAE.accountId, items: [], edits: [] })
+  await call(GM, [hit(3, 10)])
+  sql.sqlite.query('update saved_ops set at = ?').run(Date.now())
+  // In no campaign, its sheet has nothing to say of a GM.
+  expect(await waiting(RAE)).toMatchObject({ edits: [] })
+  sql.sqlite
+    .query(`update characters set body = json_set(body, '$.campaign', json('{"table":"t"}'))`)
+    .run()
+  expect(await waiting(RAE)).toMatchObject({
+    edits: [{ id: ash.id, name: 'Ash', href: '/build/c/ash-1/' }]
+  })
+  expect(await waiting(GM)).toMatchObject({ edits: [] })
+  sql.sqlite.query('update characters set deleted_at = 1').run()
+  expect(await waiting(RAE)).toMatchObject({ edits: [] })
 })
 
 it('leaves the build, the artwork and the sharing to the player', async () => {

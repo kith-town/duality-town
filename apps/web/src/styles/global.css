@@ -641,9 +641,54 @@ st-prose.md {
   }
 }
 
-/* ---- Header search ---- */
+/* ---- Header search, and what waits on the reader before it ---- */
 .header-search {
   margin-left: auto;
+}
+.header-waiting {
+  margin-left: auto;
+  --st-brand: var(--gold);
+  --st-on-brand: var(--on-gold);
+}
+.header-waiting:is(:not(:defined), [empty]) {
+  display: none;
+}
+.header-waiting:not([empty]):defined + .header-search {
+  margin-left: 0;
+}
+.header-waiting::part(control) {
+  min-height: 34px;
+  padding: 0 0.6rem;
+  border: 1.5px solid var(--plum-tint);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--on-band);
+  font: 600 var(--fs-small) / 1 var(--font-body);
+}
+.header-waiting::part(control):hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.header-waiting::part(panel) {
+  border: 2px solid var(--frame);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+  color: var(--ink);
+}
+@media (max-width: 40rem) {
+  .header-waiting::part(control) {
+    min-height: 40px;
+  }
+}
+/* The smallest phones: the count alone, so it shares the row with the lockup and the rest. */
+@media (max-width: 30rem) {
+  .header-waiting::part(control) {
+    min-width: 2rem;
+    padding-inline: 0.2rem;
+  }
+  .header-waiting::part(icon) {
+    display: none;
+  }
 }
 .search-button {
   display: inline-flex;

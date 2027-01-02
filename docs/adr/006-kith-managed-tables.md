@@ -75,6 +75,12 @@ its own seats.
 - **On their own.** The kit's `<st-next-step>` leads the Overview of a campaign with nobody in it but
   its GM with the invite link (`InviteFirst` in `campaigns/Invite.tsx`), and a player's finished
   character, while they are in no campaign, with the ways into one (`builder/NextStep.tsx`).
+- **What waits on them.** The header counts what is in the reader's Kith.town Inbox and which of their
+  characters a GM edited since they last looked (the kit's `<st-waiting>`, `components/SignIn.astro`, from
+  `GET /api/tables/waiting/`; `src/server/gmEdited.ts`). Kith away, only the edits are counted.
+- **Playing again.** A GM makes the next campaign from a concluded one on Kith.town, and its players say
+  yes there. Its Overview offers a player the character they had in the one before (`follows` of its
+  Kith side, `campaigns/TableView.tsx`).
 - **Made on Kith.** A GM who makes a table on Kith and picks Daggerheart may have it made here
   too: Kith calls `KithSite.link` (`src/worker.ts`, by a service binding, which only a
   Worker on this Cloudflare account can make; its props name it `{ caller: "kith" }`), and it finds or

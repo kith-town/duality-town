@@ -93,6 +93,11 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
     if (live && mine && table) catchUp(id, table, mine.id)
   }, [id, live, mine, table?.session])
 
+  // A character they played in the campaign this one follows, to bring along.
+  const { side } = kith
+  const follows = side && 'table' in side ? side.follows : undefined
+  const before = follows ? characters.filter(c => c.campaign?.table === follows) : []
+
   const assign = (next: string) => {
     const c = characters.find(x => x.id === next)
     sendTo(id, { type: 'character', character: c ? forTable(c) : null })
@@ -238,6 +243,18 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
                 ) : (
                   <>
                     <p className="says">Pick your character. The GM and the party can see them.</p>
+                    {before.map(c => (
+                      <Button native key={c.id}>
+                        <button
+                          type="button"
+                          className="btn"
+                          disabled={!live}
+                          onClick={() => assign(c.id)}
+                        >
+                          Bring {callName(c)} from {c.campaign?.name.trim() || 'the last campaign'}
+                        </button>
+                      </Button>
+                    ))}
                     {/* Its finished sheet offers to play it here (`builder/SeatWaiting.tsx`). */}
                     <a
                       className={characters.length ? 'btn ghost' : 'btn'}

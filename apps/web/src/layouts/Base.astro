@@ -162,6 +162,9 @@ const builtOn = new Date().toISOString().slice(0, 10)
               <a href={href} aria-current={current(href, here)}><span>{label}</span></a>
             ))}
           </nav>
+          {/* What waits on them: their Kith.town Inbox, and characters their GM edited (docs/adr/006).
+              Before the search, so nothing at the right moves as it comes. */}
+          <st-waiting class="header-waiting js-only" src="/api/tables/waiting/"></st-waiting>
           <div class="header-search js-only"><Search client:idle /></div>
           <Theme />
           <SignIn />
