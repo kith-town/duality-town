@@ -201,7 +201,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'new-moon',
       name: 'New moon',
-      gives: 'spend a Hope, no Minor damage',
+      gives: 'a Hope negates Minor damage',
       when: 'if your phase is New',
       negates: 'minor',
       oneOf: 'minor',
