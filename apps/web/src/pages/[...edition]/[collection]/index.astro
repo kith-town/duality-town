@@ -224,7 +224,7 @@ const official =
           <RefCard href={ref('subclasses', s.slug)} name={s.name} slug={s.slug} kicker={`${c.name} subclass`} entity={s}
             stats={[{ name: 'Spellcast', value: s.spellcastTrait ? cap(s.spellcastTrait) : 'None' }]}
             data-name={`${s.name} ${c.name}`}>
-            <p><span data-label>Play it if you want to</span> {playIt(s.description).replace(/^./, (m) => m.toLowerCase())}</p>
+            {s.description && <p><span data-label>Play it if you want to</span> {playIt(s.description).replace(/^./, (m) => m.toLowerCase())}</p>}
             <p class="rcard-meta"><strong data-label>Foundation:</strong> {names(s.foundation)}</p>
           </RefCard>
         )))}
@@ -288,7 +288,7 @@ const official =
       <div class="ref-grid view-cards">
         {domains.map((d) => (
           <RefCard href={ref('domains', d.slug)} name={d.name} slug={d.slug} domain={d.slug} entity={d} data-name={d.name}>
-            <p>{first(d.description)}</p>
+            {d.description && <p>{first(d.description)}</p>}
             <p class="rcard-meta"><strong data-label>Classes:</strong> <EntryLinks collection="classes" slugs={classesOf(d.slug)} /></p>
           </RefCard>
         ))}

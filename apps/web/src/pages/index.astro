@@ -96,10 +96,9 @@ const columns = [
           <section>
             <h2>{g.title}</h2>
             <ul class="places">
-              {g.sections.map(({ collection, title, blurb }) => (
+              {g.sections.map(({ collection, title }) => (
                 <li>
                   <a href={ref(collection)}>{title}</a> <span class="n">{withPlaytest(collection).length}</span>
-                  <small>{blurb}</small>
                 </li>
               ))}
             </ul>

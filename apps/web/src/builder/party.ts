@@ -135,8 +135,6 @@ type Rule = {
   moment: Moment
   /** Hope the holder spends. */
   hope?: number
-  /** What it does for the ally, in our words. */
-  gives: string
 }
 
 /** Features one character holds that change another character's play (SRD 2.0). */
@@ -145,82 +143,71 @@ export const PARTY_FEATURES: Rule[] = [
     name: 'Rally',
     page: 10,
     href: '/classes/bard/',
-    moment: 'rally',
-    gives: 'Once per session gives you a Rally Die to add to a roll or clear Stress with'
+    moment: 'rally'
   },
   {
     name: 'Hallowed Aura',
     page: 32,
     href: '/ancestries/aetheris/',
-    moment: 'fear',
-    gives: 'Can turn your roll with Fear into a roll with Hope, once per long rest'
+    moment: 'fear'
   },
   {
     name: 'Luckbender',
     page: 34,
     href: '/ancestries/faerie/',
     moment: 'roll',
-    hope: 3,
-    gives: 'Can reroll your Duality Dice after an action roll, once per session'
+    hope: 3
   },
   {
     name: 'Reassurance',
     page: 221,
     href: '/domain-cards/reassurance/',
-    moment: 'roll',
-    gives: 'Can let you reroll your dice after an action roll, once per rest'
+    moment: 'roll'
   },
   {
     name: 'Adjust Reality',
     page: 207,
     href: '/domain-cards/adjust-reality/',
     moment: 'roll',
-    hope: 5,
-    gives: 'Can change the result of any roll you make to one of your choice'
+    hope: 5
   },
   {
     name: 'Witch’s Charm',
     page: 29,
     href: '/classes/witch/',
     moment: 'fail',
-    hope: 3,
-    gives: 'Can turn your failed action roll into a success with Fear'
+    hope: 3
   },
   {
     name: 'Support Tank',
     page: 223,
     href: '/domain-cards/support-tank/',
     moment: 'fail',
-    hope: 2,
-    gives: 'Can let you reroll your Hope or Fear Die after a failed roll'
+    hope: 2
   },
   {
     name: 'Tactician',
     page: 209,
     href: '/domain-cards/tactician/',
-    moment: 'help',
-    gives: 'When they Help you, you can spend a Hope to add one of their Experiences'
+    moment: 'help'
   },
   {
     name: 'Camaraderie',
     page: 28,
     href: '/subclasses/call-of-the-brave/',
-    moment: 'tagteam',
-    gives: 'A Tag Team Roll you start with them costs 2 Hope instead of 3'
+    moment: 'tagteam'
   },
   {
     name: 'Luckbringer',
     page: 36,
     href: '/ancestries/halfling/',
-    moment: 'session',
-    gives: 'You gain a Hope at the start of each session'
+    moment: 'session'
   },
   {
     name: 'Martial Preparation',
     page: 28,
     href: '/subclasses/call-of-the-slayer/',
-    moment: 'rest',
-    gives: 'You can take the Martial Preparation downtime move for a d6 Slayer Die'
+    moment: 'rest'
   }
 ]
 
@@ -230,9 +217,14 @@ export type Gift = {
   ally: Ally
   /** The holder's own use key owner, for their limited use. */
   owner: string
+  /** The feature's own words. */
+  text: string
   /** Why it is not available now: its use is spent, or the holder lacks the Hope. */
   blocked: string | null
 }
+
+/** Who holds a party feature, whose Hope it spends. */
+export const nameOf = (g: Gift) => g.ally.c.name || g.ally.player
 
 /** Every party feature the allies hold, in the order of `PARTY_FEATURES`. */
 export function giftsFrom(allies: Ally[]): Gift[] {
@@ -250,7 +242,7 @@ export function giftsFrom(allies: Ally[]): Gift[] {
           : rule.hope && ally.c.play.hope < rule.hope
             ? `${name} needs ${rule.hope} Hope, holds ${ally.c.play.hope}`
             : null
-      out.push({ rule, ally, owner: f.owner, blocked })
+      out.push({ rule, ally, owner: f.owner, text: f.text, blocked })
     }
   return out
 }

@@ -1,6 +1,8 @@
 /** How the dice tray shows a roll: its faces, its words for the log, and the log itself. */
 import type { ReactNode } from 'react'
 import type { helpersFor } from './helpers'
+import { Md } from './marks'
+import { nameOf } from './party'
 import type { RollLog } from './rollLog'
 import { type Advantage, type Damage, type Duality, headline } from './rolls'
 import { signed } from './stats'
@@ -128,13 +130,14 @@ export function PartyHelp({ helpers }: { helpers: ReturnType<typeof helpersFor> 
     <div className="dice-allies">
       <h3>The party can step in</h3>
       <ul>
-        {helpers.map(({ gift: g, when }) => (
+        {helpers.map(g => (
           <li key={`${g.ally.account}:${g.rule.name}`} className={g.blocked ? 'off' : ''}>
             <b>
-              {g.ally.c.name || g.ally.player}: {g.rule.name}
+              {nameOf(g)}: {g.rule.name}
             </b>
             <span>
-              {when}
+              <Md inline text={g.text} />
+              {g.rule.hope && ` Costs ${nameOf(g)} ${g.rule.hope} Hope.`}
               {g.blocked ? ` (${g.blocked})` : ''}
             </span>
           </li>

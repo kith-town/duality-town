@@ -45,12 +45,7 @@ const named = (h: HomebrewRule) => h.name || 'Untitled rule'
 /** The rules of a set that are on. */
 const on = (rules: Rules, s: Ruleset) => s.rules.filter(r => has(rules, r.id))
 
-const Said = ({ rules }: { rules: Rule[] }) =>
-  rules.map(r => (
-    <p key={r.id}>
-      <b>{r.name}:</b> {r.summary}
-    </p>
-  ))
+const Named = ({ rules }: { rules: Rule[] }) => <p>{rules.map(r => r.name).join(', ')}</p>
 
 /* ---- On the Prep tab, and the players' Rules tab ---- */
 
@@ -84,7 +79,7 @@ export function RulesList({ c }: { c: Campaign }) {
                 <Note
                   className="name"
                   title={s.name}
-                  text={<Said rules={on(c.rules, s)} />}
+                  text={<Named rules={on(c.rules, s)} />}
                   {...source(s)}
                 >
                   {s.name}
@@ -124,7 +119,7 @@ export function PlayerRules({ rules }: { rules: Rules }) {
         <div className="blocks">
           {sets.map(s => (
             <Block key={s.id} name={s.name} {...source(s)}>
-              <Said rules={on(rules, s)} />
+              <Named rules={on(rules, s)} />
             </Block>
           ))}
           {rules.homebrew.map(h => (
@@ -224,7 +219,6 @@ function RulesetBlock({ c, s }: { c: Campaign; s: Ruleset }) {
           onChange={yes => setRules(c, x => toggle(x, [r.id], yes))}
         >
           <b>{r.name}</b>
-          <small>{r.summary}</small>
           {r.sheet && <small>On sheets: {r.sheet}</small>}
         </Check>
       ))}

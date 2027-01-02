@@ -1,7 +1,7 @@
 import type { CollectionName } from 'daggerheart-reference'
 
-/** A reference section: its collection, page title and one-line blurb. */
-export type Section = { collection: CollectionName; title: string; blurb: string }
+/** A reference section: its collection and page title. */
+export type Section = { collection: CollectionName; title: string }
 
 /** The reference sections, grouped as on the home page and in the nav. Rules have their own pages. */
 export const GROUPS: { title: string; sections: Section[] }[] = [
@@ -10,41 +10,39 @@ export const GROUPS: { title: string; sections: Section[] }[] = [
     sections: [
       {
         collection: 'classes',
-        title: 'Classes',
-        blurb: 'Domains, Hit Points, Evasion and features'
+        title: 'Classes'
       },
       {
         collection: 'subclasses',
-        title: 'Subclasses',
-        blurb: 'Foundation, specialization and mastery'
+        title: 'Subclasses'
       },
-      { collection: 'ancestries', title: 'Ancestries', blurb: 'Two features each' },
-      { collection: 'communities', title: 'Communities', blurb: 'One feature each' },
-      { collection: 'transformations', title: 'Transformations', blurb: 'Optional, with your GM' },
-      { collection: 'beastforms', title: 'Beastforms', blurb: 'Druid shapes by tier' }
+      { collection: 'ancestries', title: 'Ancestries' },
+      { collection: 'communities', title: 'Communities' },
+      { collection: 'transformations', title: 'Transformations' },
+      { collection: 'beastforms', title: 'Beastforms' }
     ]
   },
   {
     title: 'Domains',
     sections: [
-      { collection: 'domains', title: 'Domains', blurb: 'Two for each class' },
-      { collection: 'domain-cards', title: 'Domain Cards', blurb: 'Abilities, spells, grimoires' }
+      { collection: 'domains', title: 'Domains' },
+      { collection: 'domain-cards', title: 'Domain Cards' }
     ]
   },
   {
     title: 'Equipment',
     sections: [
-      { collection: 'weapons', title: 'Weapons', blurb: 'Primary and secondary, by tier' },
-      { collection: 'armor', title: 'Armor', blurb: 'Thresholds and Armor Score' },
-      { collection: 'items', title: 'Items', blurb: 'Loot you keep' },
-      { collection: 'consumables', title: 'Consumables', blurb: 'Loot you use once' }
+      { collection: 'weapons', title: 'Weapons' },
+      { collection: 'armor', title: 'Armor' },
+      { collection: 'items', title: 'Items' },
+      { collection: 'consumables', title: 'Consumables' }
     ]
   },
   {
     title: 'Running the game',
     sections: [
-      { collection: 'adversaries', title: 'Adversaries', blurb: 'Stat blocks by tier' },
-      { collection: 'environments', title: 'Environments', blurb: 'Stat blocks for places' }
+      { collection: 'adversaries', title: 'Adversaries' },
+      { collection: 'environments', title: 'Environments' }
     ]
   }
 ]

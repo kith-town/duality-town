@@ -4,7 +4,7 @@
  * Every ruleset here is in SRD 2.0, which is Public Game Content: the
  * Supplemental Campaign Mechanics (pp.190-205) and the Witherwild frame's
  * Corruption mechanic (p.189; SRD p.1 names the frame Public Game Content).
- * The summaries are in our own words. A ruleset is a campaign style: a
+ * A rule has its name alone: what it does is read on the ruleset's page. A ruleset is a campaign style: a
  * Grimdark campaign takes some or all of the Grimdark rules. Rules marked
  * `sheet` change the sheets of the characters assigned to the campaign
  * (`builder/RulesPanel.tsx`); the rest are for the GM, with the rules page.
@@ -18,7 +18,6 @@ export type Rule = {
   /** `<ruleset>.<rule>`, as a campaign stores it. */
   id: string
   name: string
-  summary: string
   /** What it puts on the sheets of the campaign's characters, if anything. */
   sheet?: string
 }
@@ -57,8 +56,6 @@ export const RULESETS: Ruleset[] = [
     [
       {
         name: 'Massive damage',
-        summary:
-          'Damage equal to twice a character’s Severe threshold marks 4 Hit Points instead of 3.',
         sheet: 'a Massive threshold that marks 4 Hit Points'
       }
     ],
@@ -72,25 +69,17 @@ export const RULESETS: Ruleset[] = [
     [
       {
         name: 'Scars',
-        summary:
-          'Scars from Avoid Death (SRD p.53) each cross out a Hope slot. Each scar keeps a note of its lasting mark and how it might heal.',
         sheet: 'a place to add and heal scars'
       },
       {
-        name: 'Shadow-Touched adversaries',
-        summary:
-          'Adversaries can be Shadow-Touched: they critically succeed on attack rolls of 19-20.'
+        name: 'Shadow-Touched adversaries'
       },
       {
         name: 'Shadow-Touched PCs',
-        summary:
-          'A PC corrupted by dark magic adds their scars to their damage. When their last Hope slot is scarred, they give in to the dark instead of making a death move.',
         sheet: 'a Shadow-Touched switch'
       },
       {
         name: 'Sacred Bonfires',
-        summary:
-          'Magic pyres that keep most monsters away. They need kindling, and only a Sacred Torch relights one; when it is relit, each PC there gains 3 Hope.',
         sheet: 'a button for the 3 Hope'
       }
     ],
@@ -103,14 +92,10 @@ export const RULESETS: Ruleset[] = [
     'the-witherwild',
     [
       {
-        name: 'Withered adversaries',
-        summary:
-          'Adversaries and environments can gain the Withered type: describe how the Witherwild has changed them.'
+        name: 'Withered adversaries'
       },
       {
         name: 'Wither tokens',
-        summary:
-          'Severe damage from something Withered puts a Wither token on the PC, who then rolls their Fear Die: at or under their tokens, they gain a scar and clear the tokens. Tokens clear at the end of a session, for as much Fear.',
         sheet: 'Wither tokens and the Fear Die roll'
       }
     ],
@@ -123,22 +108,17 @@ export const RULESETS: Ruleset[] = [
     'tech-based-campaigns',
     [
       {
-        name: 'Tech damage',
-        summary: 'Tech damage replaces magic damage; reflavor magic attacks as technology.'
+        name: 'Tech damage'
       },
       {
-        name: 'Iconic weapons',
-        summary: 'Weapons, armor and tools work as the Iconic Weapon Sheet and its upgrades say.'
+        name: 'Iconic weapons'
       },
       {
         name: 'Credits and Scrap',
-        summary:
-          'No gold: PCs gather Scrap and trade it for Credits, starting with 5 Credits. 10 Credits are a handful, 100 a bag, 1000 a chest.',
         sheet: 'Credits and Scrap instead of gold'
       },
       {
         name: 'Tech Link',
-        summary: 'Each PC starts with a Tech Link, which they need to make downtime moves.',
         sheet: 'a line for the Tech Link'
       }
     ],
@@ -152,14 +132,10 @@ export const RULESETS: Ruleset[] = [
     [
       {
         name: 'Flight',
-        summary:
-          'Each PC makes a magic artifact to fly with. Flying, they move as usual within Close range, and roll a fitting trait to go farther or when moving is the action. Some threats can ground them for a while.',
         sheet: 'the artifact, and whether they are flying'
       },
       {
         name: 'Less lethal',
-        summary:
-          'A death move that would end the character sends them to the infirmary, or home, for a while instead.',
         sheet: 'a reminder with the death moves'
       }
     ],
@@ -173,17 +149,13 @@ export const RULESETS: Ruleset[] = [
     [
       {
         name: 'Curses',
-        summary:
-          'A cursed creature gains the Cursed condition, which only magic of some kind can clear.',
         sheet: 'the Cursed condition'
       },
       {
-        name: 'Transforming adversaries',
-        summary: 'An adversary can Transform between stat blocks around one primary stat block.'
+        name: 'Transforming adversaries'
       },
       {
-        name: 'Villains built together',
-        summary: 'Build the villain at session zero from prompts the players answer, pass or drop.'
+        name: 'Villains built together'
       }
     ],
     ['curses', 'transforming', 'villains']
@@ -195,21 +167,12 @@ export const RULESETS: Ruleset[] = [
     'monster-hunting-campaigns',
     [
       {
-        name: 'Hunting equipment and the hunt',
-        summary:
-          'Monster hunting equipment, the hunt, monsters and liminal clues. Transformations are already in the Builder.'
+        name: 'Hunting equipment and the hunt'
       }
     ],
     ['hunt']
   ),
-  set(
-    'western',
-    'Western',
-    197,
-    'western-campaigns',
-    [{ name: 'Weapons and loot', summary: 'Western weapons and loot.' }],
-    ['loot']
-  ),
+  set('western', 'Western', 197, 'western-campaigns', [{ name: 'Weapons and loot' }], ['loot']),
   set(
     'colossal',
     'Colossal Adversaries',
@@ -217,8 +180,7 @@ export const RULESETS: Ruleset[] = [
     'colossal-adversaries',
     [
       {
-        name: 'Colossus fights',
-        summary: 'Segments, scale, moving PCs around a colossus, and levelling by colossi defeated.'
+        name: 'Colossus fights'
       }
     ],
     ['fights']
@@ -230,21 +192,12 @@ export const RULESETS: Ruleset[] = [
     'hex-crawl-campaigns',
     [
       {
-        name: 'The hex crawl',
-        summary:
-          'Hex maps, travel days, endurance countdowns, resources and resting, encounter rolls and doom tracks.'
+        name: 'The hex crawl'
       }
     ],
     ['crawl']
   ),
-  set(
-    'feasts',
-    'Feasts',
-    192,
-    'feasts',
-    [{ name: 'Feasts', summary: 'Ingredients, flavors, making a feast and recording recipes.' }],
-    ['feasts']
-  ),
+  set('feasts', 'Feasts', 192, 'feasts', [{ name: 'Feasts' }], ['feasts']),
   set(
     'factions',
     'Factions',
@@ -252,9 +205,7 @@ export const RULESETS: Ruleset[] = [
     'faction-tracking',
     [
       {
-        name: 'Faction tracking',
-        summary:
-          'Faction cards, objective countdowns that step down each in-game week, and relationships from -3 to +3.'
+        name: 'Faction tracking'
       }
     ],
     ['tracking']
@@ -266,8 +217,7 @@ export const RULESETS: Ruleset[] = [
     'everyday-hero-starting-equipment',
     [
       {
-        name: 'Everyday hero starting equipment',
-        summary: 'Starting equipment for everyday heroes.'
+        name: 'Everyday hero starting equipment'
       }
     ],
     ['equipment']

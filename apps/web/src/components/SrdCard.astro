@@ -72,7 +72,7 @@ const classesOf = (d: string) =>
       )}
       {sub && (
         <>
-          <Md text={sub.description} />
+          {sub.description && <Md text={sub.description} />}
           <h2 class="scard-sub">Foundation</h2>
           <Features features={sub.foundation} />
           <h2 class="scard-sub">Specialization</h2>
@@ -83,7 +83,7 @@ const classesOf = (d: string) =>
       )}
       {domain && (
         <>
-          <Md text={domain.description} />
+          {domain.description && <Md text={domain.description} />}
           <p class="rcard-meta"><strong>Classes:</strong> <EntryLinks collection="classes" slugs={classesOf(domain.slug)} /></p>
         </>
       )}

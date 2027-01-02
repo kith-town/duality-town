@@ -20,7 +20,7 @@ import { OFFICIAL_GROUPS, OFFICIAL_PAGES } from '../lib/official'
           {g.files.map((f) => (
             <li>
               <a href={f.url} target="_blank" rel="noopener">{f.title}<span aria-hidden="true"> ↗</span></a>
-              <small>{f.note}</small>
+              <small>{f.date}</small>
             </li>
           ))}
         </ul>

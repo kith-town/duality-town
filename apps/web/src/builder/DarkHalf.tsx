@@ -217,11 +217,12 @@ function Guard({ desk: { c, d, play } }: { desk: Desk }) {
   )
 }
 
-/** What each standard condition does (SRD, "Conditions"), shown while it is on. */
-const MEANS: Record<string, string> = {
-  Hidden: 'Rolls against you have disadvantage, until you are seen or attack.',
-  Restrained: 'You can’t move, but you can still act from where you are.',
-  Vulnerable: 'All rolls targeting you have advantage.'
+/** What each standard condition does, in the SRD's words ("Conditions"), shown while it is on. */
+export const MEANS: Record<string, string> = {
+  Hidden: 'Any rolls against a Hidden creature have disadvantage.',
+  Restrained:
+    'Restrained characters can’t move, but you can still take actions from their current position.',
+  Vulnerable: 'When a creature is Vulnerable, all rolls targeting them have advantage.'
 }
 
 function Conditions({ desk: { c, d, play } }: { desk: Desk }) {
@@ -272,11 +273,16 @@ function Conditions({ desk: { c, d, play } }: { desk: Desk }) {
       </div>
       {inForce
         .filter(x => MEANS[x])
-        .map(x => (
-          <p key={x} className="says">
-            <a href="/rules/conditions/">{x}</a>: {MEANS[x]}
-          </p>
-        ))}
+        .map(x => {
+          const [before, after] = MEANS[x]?.split(x) ?? []
+          return (
+            <p key={x} className="says">
+              {before}
+              <a href="/rules/conditions/">{x}</a>
+              {after}
+            </p>
+          )
+        })}
     </div>
   )
 }
@@ -333,7 +339,6 @@ function Hope({ desk: { c, d, play, deal, readOnly } }: { desk: Desk }) {
             <Note
               as="h3"
               title={feature.name}
-              text="Your class’s Hope Feature."
               page={d.cls && pageOf(d.cls)}
               href={`/classes/${d.cls?.slug}/`}
             >
