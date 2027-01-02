@@ -13,6 +13,7 @@ import { roll } from '@randsum/roller'
 import { contextOf, countersAfter } from './abilities'
 import type { Character, Derived, Play } from './character'
 import { endSession, rollPrayer } from './classPools'
+import { newMoon, ownedNames } from './featurePicks'
 import { type Ally, giftsFrom, heldFeatures, vaultedCards } from './party'
 import { refreshed } from './rests'
 
@@ -34,7 +35,8 @@ export function newSession(
   c: Character,
   d: Derived,
   allies: Ally[],
-  d4 = () => roll('1d4').total
+  d4 = () => roll('1d4').total,
+  d6 = () => roll('1d6').total
 ): Partial<Play> {
   const slayer = endSession(c, d)
   const prayer = rollPrayer(d, d4)
@@ -51,6 +53,7 @@ export function newSession(
     hope: Math.min(d.hopeMax, c.play.hope + luck.length + slayer.hope),
     ...(tokens.lines.length || slayer.hope ? { counters: tokens.counters } : {}),
     // None to roll yet is not all spent: a trait raised later still rolls them.
+    ...newMoon(c.play, ownedNames(d), d6),
     ...(prayer ? { prayer: prayer.length ? prayer : undefined } : {})
   }
 }

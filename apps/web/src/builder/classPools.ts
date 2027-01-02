@@ -10,6 +10,7 @@
 import { MAX_FOCUS } from './abilities'
 import { type Character, type Derived, MAX_FEED, type Play, type Trait } from './character'
 import { entitiesIn } from './circles'
+import { picksAfterRest } from './featurePicks'
 import { type Ally, heldFeatures, RALLY_USE, ralliesFor } from './party'
 import type { Advantage, Extra } from './rolls'
 
@@ -469,6 +470,9 @@ export function endAtRest(c: Sheet, d: Derived): { patch: Partial<Play>; lines: 
     add({ stance: null })
     lines.push(`Dropped out of ${d.stance.name} stance`)
   }
+  const over = picksAfterRest(c.play)
+  add(over.patch)
+  lines.push(...over.lines)
   return { patch, lines }
 }
 

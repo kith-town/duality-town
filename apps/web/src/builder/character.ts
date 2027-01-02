@@ -21,10 +21,18 @@ import {
   type Subclass,
   type Transformation
 } from './data'
+import {
+  type Contact,
+  cleanContacts,
+  type PickEffects,
+  type Picks,
+  pickEffects
+} from './featurePicks'
 import { cleanBonuses, type HandBonus, handBonuses, handTraits } from './handBonus'
 import { handsFull } from './hands'
 import { armorOf, type Homebrew, isOwn, weaponOf } from './homebrew'
 import { cleanProjects, type Project } from './projects'
+import { itemBonuses } from './relics'
 import { type DeathMove, deathKept, withLostSlots } from './selfCare'
 import { type ActiveStance, activeStance, FIRST_STANCES, levelsSince, stanceLost } from './stances'
 import {
@@ -43,7 +51,14 @@ import {
   type Target
 } from './stats'
 import { traitsLeft } from './traitSpread'
-import { type Companion, type CompanionSheet, companionSheet, type Shape, shapeOf } from './wilds'
+import {
+  type Companion,
+  type CompanionSheet,
+  companionSheet,
+  type Hybrid,
+  type Shape,
+  shapeOf
+} from './wilds'
 
 export const TRAITS = [
   'agility',
@@ -134,12 +149,18 @@ export type Play = {
   beastBase: string | null
   /** Evolution: the trait raised by 1 until the form is dropped. */
   beastTrait: Trait | null
+  /** What a Legendary or Mythic Hybrid is made of, as last chosen. */
+  hybrid?: Hybrid | null
   /** Stress marked on a Beastbound Ranger's companion. */
   companionStress: number
   /** What an ability card counts, keyed as its uses are: "class:Unstoppable". See `abilities.ts`. */
   counters: Record<string, number>
   prayer?: number[]
   stance?: string | null
+  /** Choices that end, by feature: a mutagen, a Channeled element. See `featurePicks.ts`. */
+  picks?: Picks
+  /** Who a Syndicate Rogue knows (`featurePicks.ts`). */
+  contacts?: Contact[]
   /**
    * Scars (SRD p.53), each a crossed-out Hope slot, held as the note of its
    * lasting mark and how it might heal.
@@ -283,6 +304,8 @@ export type Character = {
   patron?: { name: string; sphere: string } | null
   /** What was chosen for the cards that change the sheet when taken. */
   cardChoices: CardChoices
+  /** What a feature has the player choose or write down for good, by its name (`featurePicks.ts`). */
+  picks?: Picks
   /** What an import (`demiplane.ts`) says to check, until the player deletes each one. */
   importNotes?: string[]
   /**
@@ -397,7 +420,8 @@ export function upgrade(c: Character): Character {
       inventory,
       scars,
       projects: cleanProjects(play.projects),
-      bonuses: cleanBonuses(play.bonuses)
+      bonuses: cleanBonuses(play.bonuses),
+      ...(play.contacts ? { contacts: cleanContacts(play.contacts) } : {})
     }
   }
 }
@@ -556,7 +580,11 @@ export type Derived = {
   trainingBonus: number
   /** Combo Strike's die: a d4, one step larger for each Combo Die advancement. Null without it. */
   comboDie: string | null
+  /** What the choices in effect add: a mutagen, a Channeled element, the moon's phase. */
+  picked: PickEffects
 }
+
+const sum = (parts: Part[]) => parts.reduce((n, p) => n + p.value, 0)
 
 /** Whether the class, or the one multiclassed into, has a class feature by this name. */
 const hasClassFeature = (c: Pick<Character, 'class' | 'levels'>, name: string): boolean =>
@@ -578,50 +606,6 @@ export function slotsUsed(levels: LevelUp[]): Record<string, number> {
       used[key] = (used[key] ?? 0) + 1
     }
   return used
-}
-
-/** The relic that gives a lasting +1 to each trait (SRD p.76). */
-export const TRAIT_RELICS: Record<Trait, string> = {
-  agility: 'Stride Relic',
-  strength: 'Bolster Relic',
-  finesse: 'Control Relic',
-  instinct: 'Attune Relic',
-  presence: 'Charm Relic',
-  knowledge: 'Enlighten Relic'
-}
-
-/**
- * Lasting trait bonuses from what the character carries: one trait relic,
- * matched by name ("You can only carry one relic", SRD p.76), and any other
- * item whose note is a lasting bonus in the SRD's own words, such as
- * "You gain a +1 bonus to your Knowledge." (a GM's homebrew item).
- */
-export function itemBonuses(
-  c: Pick<Character, 'play'>
-): { trait: Trait; name: string; value: number }[] {
-  const simple = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '')
-  const out: { trait: Trait; name: string; value: number }[] = []
-  let relic = false
-  for (const item of c.play?.inventory ?? []) {
-    const name = simple(item.name)
-    const t = TRAITS.find(x => name === simple(TRAIT_RELICS[x]))
-    if (t) {
-      if (!relic) out.push({ trait: t, name: TRAIT_RELICS[t], value: 1 })
-      relic = true
-      continue
-    }
-    const m =
-      /^you gain a \+(\d) bonus to your (agility|strength|finesse|instinct|presence|knowledge)\.?$/i.exec(
-        (item.note ?? '').trim()
-      )
-    if (m)
-      out.push({
-        trait: (m[2] as string).toLowerCase() as Trait,
-        name: item.name,
-        value: Number(m[1])
-      })
-  }
-  return out
 }
 
 export function derive(c: Character): Derived {
@@ -653,18 +637,20 @@ export function derive(c: Character): Derived {
   /** A weapon's damage with Gifted, Shadow-Touched and Combat Training added. */
   const boosted = (w: SheetWeapon | undefined): SheetWeapon | undefined => {
     if (!w) return w
-    const any = addFlat(w.damage, gifted + shadow + (stance?.damage ?? 0))
+    const any = addFlat(w.damage, gifted + shadow + (stance?.damage ?? 0) + sum(picked.damage))
     if (!training || !w.type.includes('physical')) return { ...w, damage: any }
     const damage = addFlat(any, training)
     return { ...w, damage, ...(w.type.includes('magic') ? { magic: any } : {}) }
   }
   const canBeast = hasClassFeature(c, 'Beastform')
-  const beast = canBeast ? shapeOf(c.play.beastform ?? null, c.play.beastBase ?? null) : null
+  const beast = canBeast
+    ? shapeOf(c.play.beastform ?? null, c.play.beastBase ?? null, c.play.hybrid)
+    : null
   const advs = c.levels.flatMap((l, i) => l.advancements.map(a => ({ ...a, level: i + 2 })))
   const count = (kind: AdvancementKind) => advs.filter(a => a.kind === kind).length
   const fromLevels = (kind: AdvancementKind): Part[] =>
     count(kind) ? [{ label: 'advancements', value: count(kind) }] : []
-  const proficiency =
+  const ownProficiency =
     1 + c.levels.filter((_, i) => isAchievementLevel(i + 2)).length + count('proficiency')
   const markedTraits = advs
     .filter(a => a.kind === 'traits' && tierOf(a.level) === tier)
@@ -704,6 +690,10 @@ export function derive(c: Character): Derived {
     : []
   const held = [...subclassCards.flatMap(s => s.features), ...(multi?.subclass.foundation ?? [])]
   const owned = held.map(f => f.name)
+  const picked = pickEffects(c.play, owned, ownProficiency)
+  const proficiency = ownProficiency + sum(picked.proficiency)
+  /** With what attacks and spells alone add to it. */
+  const striking = proficiency + sum(picked.attacks)
   for (const f of held) {
     const bonus = subclassBonus(f.name, c.play.counters)
     if (bonus) bonuses.push({ label: f.name, bonus })
@@ -722,11 +712,11 @@ export function derive(c: Character): Derived {
   const craft = holds('master-of-the-craft')
     ? [...new Set(c.cardChoices?.craft ?? [])].slice(0, 2)
     : []
-  bonuses.push(...handBonuses(c))
+  bonuses.push(...picked.bonuses, ...handBonuses(c))
   const fromBonus = (key: keyof Bonus): Part[] =>
     bonuses.flatMap(b => (b.bonus[key] ? [{ label: b.label, value: b.bonus[key] }] : []))
 
-  const carried = [...itemBonuses(c), ...handTraits(c)]
+  const carried = [...itemBonuses(c), ...picked.traits, ...handTraits(c)]
   const traits = Object.fromEntries(
     TRAITS.map(t => {
       const v = c.traits[t]
@@ -820,7 +810,7 @@ export function derive(c: Character): Derived {
         slug: null,
         trait: 'your choice',
         range: 'Melee',
-        damage: damageRoll('d8+d6', proficiency),
+        damage: damageRoll('d8+d6', striking),
         dice: 'd8+d6',
         type: 'physical',
         burden: '',
@@ -829,7 +819,7 @@ export function derive(c: Character): Derived {
         attackBonus: 0,
         notes: []
       }
-    : sheetWeapon(primaryW, proficiency)
+    : sheetWeapon(primaryW, striking)
 
   const boost = ancestryFeatures.some(f => f.name === 'Purposeful Design')
     ? c.boostedExperience
@@ -885,7 +875,9 @@ export function derive(c: Character): Derived {
     ancestryFeatures,
     spellcastTrait,
     spellcastTraits,
-    proficiency,
+    picked,
+    // Everything that rolls reads this one; the numbers above used the Proficiency alone.
+    proficiency: striking,
     // Gifted adds to every action and reaction roll, which a trait is rolled with,
     // so the shield shows it; Evasion and the rest above used the trait alone.
     traits:
@@ -922,7 +914,7 @@ export function derive(c: Character): Derived {
           slug: null,
           trait: beast.trait,
           range: beast.attack.range,
-          damage: damageRoll(beast.attack.dice, proficiency),
+          damage: damageRoll(beast.attack.dice, striking),
           dice: beast.attack.dice,
           type: beast.attack.type,
           burden: '',
@@ -951,7 +943,7 @@ export function derive(c: Character): Derived {
     major,
     severe: threshold('severe', major.value),
     primary: boosted(primary),
-    secondary: boosted(sheetWeapon(secondaryW, proficiency)),
+    secondary: boosted(sheetWeapon(secondaryW, striking)),
     armor,
     unarmored,
     loadout,

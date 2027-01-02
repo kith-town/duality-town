@@ -10,6 +10,7 @@
 import { slotsForStress, touched } from './cardCosts'
 import type { Character, Derived, Play } from './character'
 import { favorOf, spendFavor } from './classPools'
+import { lunarOf, picksAfterHit } from './featurePicks'
 import { MAX_BONUSES } from './handBonus'
 import { isOwn } from './homebrew'
 import { heldFeatures } from './party'
@@ -195,12 +196,13 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
       oneOf: 'minor',
       stress: 2
     })
-  if (has('Lunar Phases'))
+  const moon = lunarOf(c.play, ['Lunar Phases'])
+  if (has('Lunar Phases') && moon <= 1)
     out.push({
       key: 'new-moon',
       name: 'New moon',
       gives: 'a Hope negates Minor damage',
-      when: 'if your phase is New',
+      ...(moon ? {} : { when: 'if your phase is New' }),
       negates: 'minor',
       oneOf: 'minor',
       hope: 1
@@ -494,6 +496,7 @@ function settle(
   if (mends) lines.push('Valor-touched')
   // Severe damage drops a Martial Artist out of a stance (SRD p.13).
   if (severity >= 3 && d.stance) add({ stance: null })
+  add(picksAfterHit(play, severity))
   add({
     hp: Math.min(hpMax, c.play.hp + hp),
     armor: c.play.armor + marked - (mends ? 1 : 0),

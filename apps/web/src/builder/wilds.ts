@@ -21,17 +21,85 @@ const EVOLVED: Record<
   'legendary-beast': { baseTier: 1, damage: 6, trait: 1, evasion: 2, dieSteps: 0 },
   'mythic-beast': { baseTier: 2, damage: 9, trait: 2, evasion: 3, dieSteps: 1 }
 }
-/** The hybrids cost Stress on top of the transformation's own (p.18). */
-const EXTRA_STRESS: Record<string, number> = { 'legendary-hybrid': 1, 'mythic-hybrid': 2 }
+/**
+ * The hybrids (p.18): how many lower-tier forms one is made of and from which tiers, what it takes
+ * from them, and the Stress it costs on top of the transformation's own.
+ */
+const HYBRIDS: Record<
+  string,
+  { forms: number; tier: number; advantages: number; features: number; stress: number }
+> = {
+  'legendary-hybrid': { forms: 2, tier: 2, advantages: 4, features: 2, stress: 1 },
+  'mythic-hybrid': { forms: 3, tier: 3, advantages: 5, features: 3, stress: 2 }
+}
 
 export const isEvolved = (slug: string) => slug in EVOLVED
-export const isHybrid = (slug: string) => slug in EXTRA_STRESS
+export const isHybrid = (slug: string) => slug in HYBRIDS
 
 /** The forms a character of this tier can take. */
 export const formsFor = (tier: number) => BEASTFORMS.filter(b => b.tier <= tier)
 /** The forms a Legendary or Mythic Beast can be built on. */
 export const basesFor = (slug: string) =>
   BEASTFORMS.filter(b => b.tier <= (EVOLVED[slug]?.baseTier ?? 0) && b.attack)
+
+/** What a hybrid is made of: its forms by slug, its advantages, and its features as `featureKey`. */
+export type Hybrid = { forms: string[]; advantages: string[]; features: string[] }
+export const NO_HYBRID: Hybrid = { forms: [], advantages: [], features: [] }
+
+/** The forms a hybrid can be made of. */
+export const partsFor = (slug: string) =>
+  BEASTFORMS.filter(b => b.tier <= (HYBRIDS[slug]?.tier ?? 0) && b.attack && !isHybrid(b.slug))
+
+/** Two forms can share a feature's name with different rules, such as Carrier. */
+export type FormFeature = Feature & { key: string; from: string }
+
+/**
+ * What can be taken from the forms chosen, and how much of it the hybrid takes: all of it, where
+ * the forms share so much that there is less than the rules ask for.
+ */
+export function hybridOffers(slug: string, forms: string[]) {
+  const rule = HYBRIDS[slug]
+  const from = partsFor(slug).filter(b => forms.includes(b.slug))
+  const advantages = [...new Set(from.flatMap(b => b.advantages ?? []))]
+  const features: FormFeature[] = []
+  for (const b of from)
+    for (const f of b.features)
+      if (!features.some(x => x.name === f.name && x.text === f.text))
+        features.push({ name: f.name, text: f.text, key: `${b.slug}:${f.name}`, from: b.name })
+  return {
+    forms: rule?.forms ?? 0,
+    advantages,
+    features,
+    advantagesToTake: Math.min(rule?.advantages ?? 0, advantages.length),
+    featuresToTake: Math.min(rule?.features ?? 0, features.length)
+  }
+}
+
+/** The choices that still hold: a form put back takes what came from it. */
+export function trimHybrid(slug: string, x: Hybrid): Hybrid {
+  const parts = partsFor(slug).map(b => b.slug)
+  const most = HYBRIDS[slug]?.forms ?? 0
+  const forms = [...new Set(x.forms)].filter(f => parts.includes(f)).slice(0, most)
+  const o = hybridOffers(slug, forms)
+  return {
+    forms,
+    advantages: o.advantages.filter(a => x.advantages.includes(a)).slice(0, o.advantagesToTake),
+    features: o.features
+      .filter(f => x.features.includes(f.key))
+      .map(f => f.key)
+      .slice(0, o.featuresToTake)
+  }
+}
+
+/** Whether every choice a hybrid asks for is made. */
+export function hybridDone(slug: string, x: Hybrid): boolean {
+  const o = hybridOffers(slug, x.forms)
+  return (
+    x.forms.length === o.forms &&
+    x.advantages.length === o.advantagesToTake &&
+    x.features.length === o.featuresToTake
+  )
+}
 
 const DIE_SIZES = [4, 6, 8, 10, 12, 20]
 /** "d6+2" one size up is "d8+2". */
@@ -64,12 +132,21 @@ export type Shape = {
 }
 
 /** The form a character is in; null when the choice is not complete. */
-export function shapeOf(slug: string | null, baseSlug: string | null): Shape | null {
+export function shapeOf(
+  slug: string | null,
+  baseSlug: string | null,
+  hybrid?: Hybrid | null
+): Shape | null {
   const form = find.beastform(slug)
   if (!form) return null
   const evolved = EVOLVED[form.slug]
   const base = evolved ? basesFor(form.slug).find(b => b.slug === baseSlug) : form
   if (!base?.attack || !base.traitBonus) return null
+  // A hybrid with nothing chosen yet, as older saves have it, still says what to choose.
+  const made = hybrid && isHybrid(form.slug) ? trimHybrid(form.slug, hybrid) : null
+  const taken = made
+    ? hybridOffers(form.slug, made.forms).features.filter(f => made.features.includes(f.key))
+    : []
   return {
     slug: form.slug,
     name: evolved ? `${form.name}: ${base.name}` : form.name,
@@ -84,14 +161,18 @@ export function shapeOf(slug: string | null, baseSlug: string | null): Shape | n
       dice: plus(stepDie(base.attack.damage, evolved?.dieSteps ?? 0), evolved?.damage ?? 0),
       type: base.attack.damageType
     },
-    advantages: base.advantages ?? [],
-    features: evolved ? [...base.features, ...form.features] : form.features
+    advantages: made?.advantages ?? base.advantages ?? [],
+    features: evolved
+      ? [...base.features, ...form.features]
+      : taken.length
+        ? taken.map(f => ({ name: f.name, text: f.text }))
+        : form.features
   }
 }
 
 /** What transforming costs: a Stress, or 3 Hope with Evolution; hybrids add Stress. */
 export function transformCost(slug: string, evolution: boolean): { stress: number; hope: number } {
-  const extra = EXTRA_STRESS[slug] ?? 0
+  const extra = HYBRIDS[slug]?.stress ?? 0
   return evolution ? { stress: extra, hope: 3 } : { stress: 1 + extra, hope: 0 }
 }
 

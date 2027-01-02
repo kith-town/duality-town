@@ -8,8 +8,10 @@ import { type Character, setClass, setSubclass, TRAITS } from './character'
 import { CLASS_LINE } from './classLines'
 import { CLASSES, DOMAIN_GLOSS, find, pageOf, SUBCLASSES } from './data'
 import { FeatureBlocks, Figures } from './EntryParts'
+import { keptFields } from './featurePicks'
 import { Matrix, type Row } from './Matrix'
 import { DomainIcon, Md } from './marks'
+import { KeptHere } from './PickControls'
 import { Playtest } from './Playtest'
 import { tint } from './tint'
 import { usePeek } from './usePeek'
@@ -41,7 +43,7 @@ function classCost(before: Character, after: Character): string | null {
 
 const subclassesOf = (slug: string) => SUBCLASSES.filter(s => s.class === slug)
 
-export function ClassStep({ c, d }: StepProps) {
+export function ClassStep({ c, d, set }: StepProps) {
   const f = useContext(Frame)
   const pk = usePeek()
   const [asking, setAsking] = useState<string | null>(null)
@@ -160,6 +162,7 @@ export function ClassStep({ c, d }: StepProps) {
                   <div key={a.name}>
                     <h4>{a.name}</h4>
                     <Md text={a.text} />
+                    {on && keptFields(a.name) && <KeptHere name={a.name} c={c} set={set} />}
                   </div>
                 ))}
                 <footer className="blk-foot">

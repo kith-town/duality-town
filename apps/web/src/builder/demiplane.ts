@@ -23,13 +23,11 @@ import {
   type Item,
   isAchievementLevel,
   item,
-  itemBonuses,
   type LevelUp,
   MAX_LEVEL,
   newCharacter,
   startCards,
   TRAIT_POOL,
-  TRAIT_RELICS,
   TRAITS,
   type Trait,
   tierOf,
@@ -50,6 +48,7 @@ import {
 } from './data'
 import { byName, carriedWeapons, norm, type PdfFields, srdNote, text } from './demiplaneGear'
 import { applyLevelUp, levelUpProblems } from './leveling'
+import { itemBonuses, TRAIT_RELICS } from './relics'
 
 export type { PdfFields }
 

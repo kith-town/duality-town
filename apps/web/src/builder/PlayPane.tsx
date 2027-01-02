@@ -7,6 +7,7 @@ import { cap } from '../lib/words'
 import { counterFor } from './abilities'
 import { BeastBlock, BeastTag } from './Beast'
 import { Block, isLong } from './Block'
+import { classExtra } from './ClassFeatures'
 import { CompanionBlock } from './Companion'
 import { costsOf, shortOf, waitsFor } from './cardCosts'
 import { type Derived, TRAITS, VAULT_FOR_GOOD } from './character'
@@ -156,11 +157,13 @@ function Experiences({ desk: { c, d, roll, own } }: { desk: Desk }) {
 /** Where a Proficiency comes from. */
 function proficiencySum(d: Derived): string[] {
   const tiers = [2, 5, 8].filter(l => l <= d.level).length
-  const taken = d.proficiency - 1 - tiers
+  const extra = [...d.picked.proficiency, ...d.picked.attacks]
+  const taken = d.proficiency - 1 - tiers - extra.reduce((n, p) => n + p.value, 0)
   return [
     '1 level 1',
     ...(tiers ? [`+${tiers} tier achievements`] : []),
-    ...(taken ? [`+${taken} advancements`] : [])
+    ...(taken ? [`+${taken} advancements`] : []),
+    ...extra.map(p => `+${p.value} ${p.label}`)
   ]
 }
 
@@ -269,6 +272,7 @@ function CardBlock({
                 onChange={n => deal.setCounter(key, n)}
               />
             )}
+            {classExtra(k.name, desk)}
             <Uses owner={key} text={k.text} {...deal.uses} />
             {desk.own && <CardRoll card={k} desk={desk} />}
             {!readOnly && (

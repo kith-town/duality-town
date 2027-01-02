@@ -72,6 +72,28 @@ it('takes back an answer under its own question', () => {
   expect(now(['a', 'b'])).toEqual(['a', 'b'])
 })
 
+it('takes back what a GM wrote for a feature, and leaves the player’s own beside it', () => {
+  const c = newCharacter('c1')
+  const rows = [
+    row(
+      'one',
+      'picks',
+      { Dedicated: ['', 'two'] },
+      { Dedicated: ['GM', 'two'], Elementalist: ['Air'] }
+    )
+  ]
+  const now = (picks: Record<string, string[]>) => withoutEdit({ ...c, picks }, rows).picks
+  expect(now({ Dedicated: ['GM', 'two', 'three'], Elementalist: ['Air'] })).toEqual({
+    Dedicated: ['', 'two', 'three']
+  })
+  expect(now({ Dedicated: ['mine', 'two'], Elementalist: ['Fire'] })).toEqual({
+    Dedicated: ['mine', 'two'],
+    Elementalist: ['Fire']
+  })
+  const first = [row('one', 'picks', undefined, { Elementalist: ['Air'] })]
+  expect(withoutEdit({ ...c, picks: { Elementalist: ['Air'] } }, first)).toEqual(c)
+})
+
 it('a sheet a GM has open is never in their own list', () => {
   const copy = createGmCopy<ReturnType<typeof newCharacter>>({ api: '/x/', id: 'theirs' })
   const letGo = holdGmCopy('theirs', copy)

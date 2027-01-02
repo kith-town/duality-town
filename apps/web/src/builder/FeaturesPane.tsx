@@ -126,7 +126,9 @@ function sourcesOf(desk: Desk): Source[] {
             extra: (name: string) =>
               name === 'Found Family' ? (
                 <AllyExperiences party={party} readOnly={!own} />
-              ) : undefined
+              ) : (
+                extra(name)
+              )
           }
         ]
       : []),
