@@ -6,6 +6,7 @@ import { type LogRow, sameValue, takenBack } from 'kithtown/saving'
 import { readGmEdits, sawGmEdits, unseenGmEdits } from 'kithtown/saving/browser'
 import { GmEdits as Missed } from 'kithtown/ui/react/gm-edits'
 import { useEffect, useRef, useState } from 'react'
+import { SEEN } from '../lib/gmEditsSeen'
 import { navigate } from '../lib/router'
 import { sayAfter } from '../lib/sayAfter'
 import { cap } from '../lib/words'
@@ -213,9 +214,6 @@ export function GmEdits({ rows, c }: { rows: readonly LogRow[]; c?: Character })
   )
 }
 
-/** What a player has been told of their GM's edits, by character, in this browser. */
-const SEEN = 'duality.gm-edits.seen'
-
 /**
  * The GM's edits of the player's own character, as their account has them, and what of them to say
  * over the sheet: those made since they last saw any, worked out once, as the sheet opens. The Log
@@ -235,8 +233,10 @@ export function useGmEdits(c: Character, onLog: boolean) {
       edits => {
         if (!here) return
         setRows(edits)
-        if (onLog) sawGmEdits(SEEN, c.id, edits)
-        setMissed(onLog ? [] : changedIn(unseenGmEdits(SEEN, c.id, edits)))
+        const news = onLog ? [] : changedIn(unseenGmEdits(SEEN, c.id, edits))
+        // With nothing to say here, the header counts none either.
+        if (news.length === 0) sawGmEdits(SEEN, c.id, edits)
+        setMissed(news)
       },
       // The sheet stands without them.
       () => {}

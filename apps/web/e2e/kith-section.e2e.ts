@@ -242,3 +242,59 @@ test('an answer changed while the first is still being saved is the one that sta
   await expect(pick('Maybe')).toBeVisible()
   expect(sent).toEqual(['in', 'maybe'])
 })
+
+const bard = (id: string, name: string) => ({
+  id,
+  version: 1,
+  name,
+  class: 'bard',
+  updatedAt: 1,
+  levels: [],
+  play: { hp: 0, stress: 0, hope: 2 }
+})
+
+test('a player brings the character they had in the campaign before', async ({ page }) => {
+  await sitAtLinkedTable(page)
+  const characters = savedList('characters')
+  const link = { id: 'old', table: 'old', name: 'The Ember Court', rules: { on: [], homebrew: [] } }
+  characters.items.set('wren', { ...bard('wren', 'Wren'), campaign: link })
+  characters.items.set('bo', bard('bo', 'Bo'))
+  await page.route('**/api/characters/**', route => characters.answer(route))
+  await page.route(KITH_READ, route => route.fulfill({ json: { table: onKith(), follows: 'old' } }))
+  await page.goto('/campaigns/t/e2e/')
+  await expect(page.getByRole('button', { name: /^Bring/ })).toHaveCount(1)
+  await page.getByRole('button', { name: 'Bring Wren from The Ember Court' }).click()
+  await expect(page.getByRole('region', { name: 'Your character' })).toContainText('Wren')
+  await expect(page.getByRole('button', { name: /^Bring/ })).toHaveCount(0)
+})
+
+test('the header counts what waits on them, on one row', async ({ page }) => {
+  await sitAtLinkedTable(page)
+  await page.route('**/api/tables/waiting/', route =>
+    route.fulfill({
+      json: {
+        account: 'me',
+        items: [
+          {
+            id: 'a',
+            title: 'Are you coming to Session 4?',
+            campaign: 'The Witherwild',
+            at: 1,
+            url: 'https://kith.town/inbox#a'
+          }
+        ],
+        edits: [{ id: 'wren', name: 'Wren', at: Date.now(), href: '/build/c/wren/' }]
+      }
+    })
+  )
+  await page.goto('/license/')
+  const count = page.getByRole('button', { name: '2 waiting on you' })
+  const account = page.locator('header .account').first()
+  await expect(count).toBeVisible()
+  await expect(account).toBeVisible()
+  const [a, b] = [await count.boundingBox(), await account.boundingBox()]
+  expect(Math.abs((a?.y ?? 0) - (b?.y ?? 99))).toBeLessThan(12)
+  await count.click()
+  await expect(page.getByRole('link', { name: /Wren/ })).toHaveAttribute('href', '/build/c/wren/')
+  await expect(page.getByRole('link', { name: /Session 4/ })).toBeVisible()
+})

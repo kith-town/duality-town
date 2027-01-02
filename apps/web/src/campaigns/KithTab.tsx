@@ -50,6 +50,8 @@ const ASKED_AGAIN = '?again'
 type Side = {
   table: ManagedTable | null
   why?: CampaignCardWaiting
+  /** The live table of the concluded campaign this one follows, where the reader was in it too. */
+  follows?: string
 }
 
 async function kithSide(id: string, path: string, init: RequestInit = {}): Promise<Side> {
@@ -62,13 +64,15 @@ async function kithSide(id: string, path: string, init: RequestInit = {}): Promi
   const said = (await res.json().catch(() => ({}))) as {
     table?: ManagedTable | null
     why?: CampaignCardWaiting
+    follows?: string
     errorMessage?: string
   }
   if (!res.ok)
     throw new Error(said.errorMessage ?? `Kith.town could not be reached (${res.status})`)
   return {
     table: said.table ?? null,
-    ...(said.why === undefined ? {} : { why: said.why })
+    ...(said.why === undefined ? {} : { why: said.why }),
+    ...(said.follows === undefined ? {} : { follows: said.follows })
   }
 }
 

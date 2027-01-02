@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'bun:test'
 import type { Identity } from '../auth/index'
-import type { Sql } from '../db'
 import { handleTables, type TableRooms } from '../tables'
 import { GM, KIT, person, who, world } from './kithed'
 
@@ -32,7 +31,7 @@ function far(w: ReturnType<typeof world>) {
         }
       }
     })
-  const sql: Sql = away(w.sql)
+  const sql = away(w.sql)
   const rooms: TableRooms = id => away(w.rooms(id))
   const after: Promise<unknown>[] = []
   return async (me: Identity, method: string, path: string, body?: unknown) => {

@@ -5,7 +5,8 @@
  * site's own page for a new Kith.town account); signed in, the
  * player's avatar and name open a menu with Your account (/account/: download
  * or delete its data) and Sign out. Plain script, no
- * framework: the reference pages ship no React for it.
+ * framework: the reference pages ship no React for it. It also says who is here to the count of
+ * what waits on them (`st-waiting`, layouts/Base.astro).
  */
 ---
 
@@ -17,9 +18,11 @@
 <script>
   import 'kithtown/ui/account-menu'
   import type { StAccountMenu } from 'kithtown/ui/account-menu'
+  import type { StWaiting } from 'kithtown/kith/ui/waiting'
   import { isPlayed, pruneLast } from '../lib/lastOpened'
   import { sessionState, signInHref, signUpHref, subscribeSession } from '../lib/auth/session'
 
+  const waiting = document.querySelector<StWaiting>('st-waiting')
   const menu = document.querySelector<StAccountMenu>('[data-account]')
   if (menu) {
     const load = () => import('../lib/signOut')
@@ -57,6 +60,27 @@
         localStorage.removeItem('duality.accountWidth')
       } catch {}
     }
+    /** The count beside it, whose code is for whoever is signed in. */
+    const count = async (account: string) => {
+      if (!waiting) return
+      if (!account) {
+        waiting.account = ''
+        // What it kept of the last person here: its own code, which drops it, may not be loaded.
+        try {
+          sessionStorage.removeItem('st-waiting')
+        } catch {}
+        return
+      }
+      const [{ unseenGmEdits }, { SEEN }] = await Promise.all([
+        import('kithtown/saving/browser'),
+        import('../lib/gmEditsSeen'),
+        import('kithtown/kith/ui/waiting')
+      ])
+      const now = sessionState()
+      if (now.status !== 'signedIn' || now.account.account !== account) return
+      waiting.unseen = ({ id, at }) => unseenGmEdits(SEEN, id, [{ ts: at }]).length > 0
+      waiting.account = account
+    }
     let dropping = false
     const render = () => {
       const s = sessionState()
@@ -67,6 +91,7 @@
         menu.avatar = s.account.avatarUrl ?? undefined
         void keepWidth()
         keepHere()
+        void count(s.account.account).catch(() => undefined)
         // On any page, not only where the lists are drawn.
         if (!dropping && holdsAnothers(s.account.account)) {
           dropping = true
@@ -80,7 +105,10 @@
       } else {
         menu.name = undefined
         menu.avatar = undefined
-        if (s.status === 'signedOut') forgetWidth()
+        if (s.status === 'signedOut') {
+          forgetWidth()
+          void count('')
+        }
       }
     }
     // Back to the page the press was on: the links follow the address as it
@@ -238,10 +266,14 @@
     }
   }
   /* The smallest phones: tighter, so the lockup, Search and this still share one row. */
-  @media (max-width: 26rem) {
+  @media (max-width: 30rem) {
     .account {
       /* "Sign in", which stands here unseen until the answer is in, is this wide. */
       min-width: 4.3rem;
+    }
+    /* Signed in, the avatar: the room left is for what waits on them. */
+    :global(:root[data-account-here]) .account {
+      min-width: 2.65rem;
     }
     .account::part(control) {
       padding-inline: 0.55rem;
