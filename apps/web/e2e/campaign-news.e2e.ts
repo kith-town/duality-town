@@ -118,6 +118,8 @@ test('a player is told what their GM changed while they were away, and can undo 
   const mine = { ...c, play: { ...play, hp: 2 }, campaign: null }
   const characters = savedList('characters')
   characters.items.set('mine', mine)
+  // One edit, made once: a later time on every read would be another edit, said again.
+  const ts = Date.now() - 60_000
   await page.route('**/api/characters/**', route =>
     new URL(route.request().url()).pathname === '/api/characters/'
       ? characters.answer(route)
@@ -126,7 +128,7 @@ test('a player is told what their GM changed while they were away, and can undo 
             edits: [
               {
                 ...{ _id: 'one:play', field: 'play', before: play, after: mine.play },
-                ...{ ts: Date.now() - 60_000, kind: 'manual', source: 'gm-edit', state: 'applied' }
+                ...{ ts, kind: 'manual', source: 'gm-edit', state: 'applied' }
               }
             ]
           }
