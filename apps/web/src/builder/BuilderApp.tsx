@@ -27,6 +27,7 @@ import { GmEditsMissed, useGmEdits } from './GmEdits'
 import { Waiting } from './Halves'
 import { LevelReady } from './LevelReady'
 import LevelUp from './LevelUp'
+import { NextStep } from './NextStep'
 import PrintCards from './PrintCards'
 import QuickStart from './QuickStart'
 import Roster from './Roster'
@@ -211,7 +212,12 @@ function OwnSheet({ c, page }: { c: Character; page: SheetPage }) {
             <GmEditsMissed id={c.id} missed={edits.missed} seen={edits.seen} />
             {at
               ? levelOwed(at.table.levelUp, c) !== null && <LevelReady c={c} table={at.table} />
-              : stepsDone(c) === REQUIRED_STEPS.length && <SeatWaiting c={c} />}
+              : stepsDone(c) === REQUIRED_STEPS.length && (
+                  <>
+                    <SeatWaiting c={c} />
+                    {page === 'sheet' && <NextStep />}
+                  </>
+                )}
           </>
         }
       />

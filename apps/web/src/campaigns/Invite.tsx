@@ -4,6 +4,7 @@
  * removing anyone. Once it is made, the campaign's dark half has the link to copy, and the Party tab
  * the rest.
  */
+import { NextStep } from 'kithtown/kith/ui/react/next-step'
 import { Button } from 'kithtown/ui/react/button'
 import { type ReactNode, useState, useSyncExternalStore } from 'react'
 import { Part } from '../builder/Part'
@@ -148,6 +149,18 @@ export function InviteLink({ c, joined }: { c: Campaign; joined: boolean }) {
       {!joined && status !== 'signedOut' && (!info || info.invite) && <InviteHint />}
     </>
   )
+}
+
+/** Whether campaign `c` has a link to send and nobody in it but its GM. */
+export function useInviteFirst(c: Campaign): boolean {
+  const info = useCampaignTable(c)
+  return !!info?.invite && c.party.length === 0 && !info.waiting?.length
+}
+
+/** What a campaign with nobody in it but its GM leads with: its link (the kit's `<st-next-step>`). */
+export function InviteFirst({ c }: { c: Campaign }) {
+  const invite = useCampaignTable(c)?.invite
+  return invite ? <NextStep className="kith-block" invite={inviteLink(invite)} /> : null
 }
 
 /** On the Party tab: the press that makes a link, then the link itself and a new one in its place. */

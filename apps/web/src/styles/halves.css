@@ -72,6 +72,27 @@ main :has(.halves) {
 .light-in > :last-child {
   margin-bottom: 0;
 }
+/* What the kit asks over a page (`<st-hear-how>`, `<st-after-session>`, `<st-next-step>`), as a block. */
+.kith-block:not(:defined) {
+  display: none;
+}
+.kith-block {
+  --st-ink: var(--ink);
+  --st-brand: var(--gold);
+  --st-on-brand: var(--on-gold);
+  --st-text-md: var(--fs-small);
+  --st-raised: color-mix(in srgb, var(--ink) 9%, transparent);
+  --st-line-strong: transparent;
+}
+.kith-block::part(section) {
+  padding: 0.95rem 1.1rem 1.05rem;
+  border-radius: 12px;
+  background: var(--block);
+}
+.kith-block::part(heading),
+.kith-block::part(name) {
+  font: 800 var(--fs-block) / 1.2 var(--font-heading);
+}
 /* The dark half stays beside the light one. One taller than the window sticks by its foot
    (lib/tall.ts writes `--tall`). */
 .stay {

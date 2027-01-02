@@ -21,6 +21,7 @@ import { forTable, stamp, usePlayerSeat } from '../table/seat'
 import { sendTo, type TableState } from '../table/socket'
 import { TableStop } from '../table/stop'
 import { closeTable, useTables } from '../table/tables'
+import { AfterSession } from './AfterSession'
 import { CampaignFrame, TAB_NAMES, WhoIsIn } from './CampaignFrame'
 import { TableCountdowns } from './Countdowns'
 import { Hearing } from './Hearing'
@@ -186,6 +187,7 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
         <div className={tab === 'overview' ? 'pane-body two' : 'pane-body'}>
           {tab === 'overview' && (
             <div className="parts">
+              <AfterSession kith={kith} />
               <Part name="Your character">
                 <select
                   value={assigned?.id ?? ''}

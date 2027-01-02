@@ -1165,7 +1165,7 @@ button.th-band:hover:not(:disabled) {
   position: absolute;
 }
 /* A campaign's word to the player, with nothing to say. */
-.sheet-lead.of-gm:not(:has(p, section)) {
+.sheet-lead.of-gm:not(:has(p, section, .next-step)) {
   position: absolute;
   padding: 0;
   background: none;
@@ -1175,10 +1175,10 @@ button.th-band:hover:not(:disabled) {
   display: grid;
   gap: 0.6rem;
 }
-.seat-notice:not(:has(p, section)) {
+.seat-notice:not(:has(p, section, .next-step)) {
   position: absolute;
 }
-.half-light > .seat-notice:has(p, section) {
+.half-light > .seat-notice:has(p, section, .next-step) {
   padding-top: 1rem;
 }
 .halves .notice,
@@ -1225,6 +1225,11 @@ button.th-band:hover:not(:disabled) {
 }
 .sheet-lead .suggestion {
   background: color-mix(in srgb, #fff 17%, var(--dark));
+}
+/* The ways into a campaign: the band over a phone's sheet is its block. */
+.sheet-lead .next-step::part(section) {
+  padding: 0;
+  background: none;
 }
 /* What the GM changed while the player was away (`<st-gm-edits>`), as a suggestion is. */
 .gm-missed {

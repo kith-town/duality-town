@@ -22,6 +22,7 @@ import {
   sendQuietly,
   storageSql
 } from 'kithtown/kith/worker/rooms'
+import { reportError } from 'kithtown/worker/errors'
 import {
   CLOSED,
   type RollPage,
@@ -33,16 +34,20 @@ import { d1Sql } from '../db'
 import type { Env } from '../env'
 import type { GmEdited } from '../gmSheets'
 import type { Played } from '../kithCharacter'
+import { kithOf } from '../kithTables'
 import type { Kept, Person, TableRoomApi } from './api'
 import { type MomentsEnv, postMoments, postRoll, type RollToPost } from './moments'
 import type { StopRaised, StopTurn } from './pause'
 import { type Applied, TableLogic } from './room'
+import { tableRooms } from './rooms'
+import { QUIET_MS, Sittings, SOON_MS } from './sitting'
 
 type Socket = WebSocket
 
 export class TableRoom extends DurableObject implements TableRoomApi {
   private logic: TableLogic
   private readonly hub: RoomHub<Socket>
+  private readonly sittings: Sittings
 
   private readonly bindings: MomentsEnv & Pick<Env, 'KITH'>
 
@@ -51,6 +56,7 @@ export class TableRoom extends DurableObject implements TableRoomApi {
     this.bindings = env as MomentsEnv & Pick<Env, 'KITH'>
     this.hub = new RoomHub(ctx)
     this.logic = new TableLogic(storageSql(ctx.storage))
+    this.sittings = new Sittings(storageSql(ctx.storage))
     // A keep-alive the room answers without waking from hibernation.
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG))
   }
@@ -92,6 +98,8 @@ export class TableRoom extends DurableObject implements TableRoomApi {
     this.broadcast()
     // Everybody at the first copy may have sat here all along.
     if (!done.first) this.post(done.arrived.map(p => `${p.name} sat down at the table`))
+    // Linked just now: Kith.town has yet to hear of a session before it.
+    else if (this.sittings.all().length > 0) this.lookAt(Date.now() + SOON_MS)
   }
 
   letGo(): void {
@@ -109,7 +117,10 @@ export class TableRoom extends DurableObject implements TableRoomApi {
 
   /** The GM edited a player's sheet (`../gmSheets.ts`): every open screen has it, the player's too. */
   gmEdited(accountId: string, character: GmEdited): void {
-    if (this.logic.gmEdited(accountId, character)) this.broadcast()
+    const plays = this.sittings.marks(accountId, character)
+    if (!this.logic.gmEdited(accountId, character)) return
+    if (plays) this.sittings.played(null, Date.now())
+    this.broadcast()
   }
 
   /** Older rolls than the snapshot has (`../tables.ts`). */
@@ -121,6 +132,7 @@ export class TableRoom extends DurableObject implements TableRoomApi {
   gmRolled(gm: string, seat: string, m: { id: string; roll: RollSaid }): Applied {
     const applied = this.logic.gmRolled(gm, seat, m, Date.now())
     if (applied === 'changed') {
+      this.sittings.played(gm, Date.now())
       this.broadcast()
       this.postRoll({ roll: m.roll, byGm: true })
     }
@@ -137,11 +149,14 @@ export class TableRoom extends DurableObject implements TableRoomApi {
 
   /** An account deleted here (`../tableClose.ts`). */
   forgetRolls(accountId: string): void {
+    this.sittings.forget(accountId)
     if (this.logic.forgetRolls(accountId)) this.broadcast()
   }
 
   addFear(change: number): void {
-    if (this.logic.addFear(change)) this.broadcast()
+    if (!this.logic.addFear(change)) return
+    this.sittings.played(null, Date.now())
+    this.broadcast()
   }
 
   dump(): RoomDump {
@@ -233,6 +248,7 @@ export class TableRoom extends DurableObject implements TableRoomApi {
       return
     }
     const moments = this.logic.takeMoments(account, message)
+    const plays = this.sittings.isPlay(account, message)
     const applied = this.logic.apply(account, message)
     if (applied === 'refused') {
       sendQuietly(ws, JSON.stringify({ type: 'refused', reason: 'Not yours to change' }))
@@ -245,8 +261,36 @@ export class TableRoom extends DurableObject implements TableRoomApi {
       return
     }
     this.broadcast()
+    if (message.type === 'session') {
+      this.sittings.start(account, Date.now())
+      this.lookAt(Date.now() + QUIET_MS)
+    } else if (plays) this.sittings.played(account, Date.now())
     this.post(moments)
     if (message.type === 'roll') this.postRoll({ roll: message.roll })
+  }
+
+  /** A session may be over: Kith.town is told of it (`./sitting.ts`). One that fails is run again by itself. */
+  override async alarm(): Promise<void> {
+    const { SHARED, KITH } = this.bindings
+    const id = this.logic.tableId()
+    if (id === null || !SHARED) return
+    try {
+      const kith = kithOf({ sql: d1Sql(SHARED), rooms: tableRooms, kith: KITH })
+      const again = await this.sittings.tell(play => kith.played(id, play), Date.now())
+      if (again !== null) this.lookAt(again)
+    } catch (error) {
+      reportError('table: telling Kith.town of a session failed', { error: String(error) })
+      throw error
+    }
+  }
+
+  /** The room's one alarm: an earlier one comes back to this by itself. */
+  private lookAt(at: number): void {
+    const set = async () => {
+      const due = await this.ctx.storage.getAlarm()
+      if (due === null || due > at) await this.ctx.storage.setAlarm(at)
+    }
+    this.ctx.waitUntil(set())
   }
 
   /** Moments to the campaign's bound channel, after the table has them; never holds the room up. */
