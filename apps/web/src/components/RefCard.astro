@@ -1,6 +1,7 @@
 ---
 import type { Figure } from '../lib/entry'
 import Figures from './Figures.astro'
+import Playtest from './Playtest.astro'
 
 /*
  * One entry of a reference list in Cards view: its name and what it is, its numbers, then a short
@@ -15,10 +16,12 @@ interface Props {
   kicker?: string
   /** A domain slug tints the card with that domain, and gives it its icon. */
   domain?: string
+  /** The entry, for its tag if it is playtest material. */
+  entity?: { source: { book: string } }
   stats?: Figure[]
   [data: `data-${string}`]: string | undefined
 }
-const { href, name, slug, kicker, domain, stats = [], ...rest } = Astro.props
+const { href, name, slug, kicker, domain, entity, stats = [], ...rest } = Astro.props
 ---
 <article
   class="rcard blk"
@@ -32,6 +35,7 @@ const { href, name, slug, kicker, domain, stats = [], ...rest } = Astro.props
       {domain && <span class="domain-icon" style={`--icon:url(/domains/${domain}.png)`}></span>}
       {name}
     </a>
+    <Playtest of={entity} />
     {kicker && <span class="rcard-kicker">{kicker}</span>}
   </header>
   <Figures figures={stats} />

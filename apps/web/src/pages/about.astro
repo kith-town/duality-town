@@ -10,6 +10,7 @@
  * "Daggerheart™ Compatible", the attribution is the combined §4.1 block, and nothing implies
  * endorsement (§2.3, §6.4).
  */
+import { PLAYTEST } from 'daggerheart-reference/playtest'
 import { LLM_STATEMENT, loadAbout } from 'kithtown'
 import Side from '../components/Side.astro'
 import Base from '../layouts/Base.astro'
@@ -39,6 +40,7 @@ const about = await loadAbout()
         information can be found at <a href="https://www.daggerheart.com">https://www.daggerheart.com</a>.
         There are no previous modifications by others.
       </p>
+      <p>{PLAYTEST.attribution}</p>
       <p>
         More on the <a href="/license/">License</a> page. The{' '}
         <a href="/downloads/">official downloads</a> are free to print.
@@ -62,7 +64,8 @@ const about = await loadAbout()
       </p>
       <p>
         All rules text is sourced from the Daggerheart System Reference Document 2.0 by Darrington
-        Press. I am not the owner or publisher of this content. Daggerheart and all associated names, marks,
+        Press. Entries tagged Playtest are from{' '}
+        <a href={PLAYTEST.url} target="_blank" rel="noopener">The Void</a>, its playtest material. I am not the owner or publisher of this content. Daggerheart and all associated names, marks,
         characters, and artwork are the property of Critical Role, LLC. Game text and mechanics are used
         under the{' '}
         <a href={OFFICIAL_PAGES.license} target="_blank" rel="noopener">Darrington Press Community Gaming License</a>.

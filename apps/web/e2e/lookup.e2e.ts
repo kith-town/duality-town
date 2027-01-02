@@ -40,14 +40,14 @@ test('a list finds what an entry does, and says how many', async ({ page }) => {
   // A domain card's table row holds an excerpt; the whole card is searched.
   await page.goto('/domain-cards/')
   await filter(page).fill('restrained')
-  await expect(count(page)).toHaveText(/^[1-9]\d* of 210$/)
+  await expect(count(page)).toHaveText(/^[1-9]\d* of 231$/)
   await expect(page.locator('[data-empty]')).toBeHidden()
   // A domain's name finds its cards.
   await filter(page).fill('arcana')
-  await expect(count(page)).toHaveText('21 of 210')
+  await expect(count(page)).toHaveText('21 of 231')
   // What every card says (its tick box, its licence line) finds none of them.
   await filter(page).fill('compatible')
-  await expect(count(page)).toHaveText('0 of 210')
+  await expect(count(page)).toHaveText('0 of 231')
   for (const [list, word] of [
     ['environments', 'impulses'],
     ['subclasses', 'play it'],

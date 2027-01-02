@@ -1,7 +1,8 @@
 /**
  * The SRD collections the builder reads, imported as JSON so the island does not
  * pull zod or the collections it never shows (rules, adversaries, environments).
- * The `reference` gate has already parsed every file against its schema.
+ * The `reference` gate has already parsed every file against its schema. The Void's playtest entries
+ * follow the SRD's, and say so wherever they are offered (`isPlaytest`).
  */
 import type { Entity } from 'daggerheart-reference'
 import ancestriesJson from 'daggerheart-reference/data/ancestries.json'
@@ -13,9 +14,14 @@ import consumablesJson from 'daggerheart-reference/data/consumables.json'
 import domainCardsJson from 'daggerheart-reference/data/domain-cards.json'
 import domainsJson from 'daggerheart-reference/data/domains.json'
 import itemsJson from 'daggerheart-reference/data/items.json'
+import playtestClassesJson from 'daggerheart-reference/data/playtest/classes.json'
+import playtestCardsJson from 'daggerheart-reference/data/playtest/domain-cards.json'
+import playtestDomainsJson from 'daggerheart-reference/data/playtest/domains.json'
+import playtestSubclassesJson from 'daggerheart-reference/data/playtest/subclasses.json'
 import subclassesJson from 'daggerheart-reference/data/subclasses.json'
 import transformationsJson from 'daggerheart-reference/data/transformations.json'
 import weaponsJson from 'daggerheart-reference/data/weapons.json'
+import { isPlaytest } from 'daggerheart-reference/playtest'
 
 export type Class = Entity<'classes'>
 export type Subclass = Entity<'subclasses'>
@@ -27,8 +33,8 @@ export type Armor = Entity<'armor'>
 export type Transformation = Entity<'transformations'>
 export type Beastform = Entity<'beastforms'>
 
-export const CLASSES = classesJson as unknown as Class[]
-export const SUBCLASSES = subclassesJson as unknown as Subclass[]
+export const CLASSES = [...classesJson, ...playtestClassesJson] as unknown as Class[]
+export const SUBCLASSES = [...subclassesJson, ...playtestSubclassesJson] as unknown as Subclass[]
 /** Ancestries a character can take: Elemental Kin is only the heading for its four kinds. */
 export const ANCESTRIES = (ancestriesJson as unknown as Ancestry[])
   .filter(a => a.features.length === 2)
@@ -36,7 +42,7 @@ export const ANCESTRIES = (ancestriesJson as unknown as Ancestry[])
 export const COMMUNITIES = communitiesJson as unknown as Community[]
 /** What each domain is, in the SRD's first sentence about it. */
 export const DOMAIN_GLOSS: Record<string, string> = Object.fromEntries(
-  (domainsJson as unknown as Entity<'domains'>[]).map(x => [
+  ([...domainsJson, ...playtestDomainsJson] as unknown as Entity<'domains'>[]).map(x => [
     x.slug,
     x.description.match(/^.*?\.(\*\*)?(?=\s|$)/)?.[0] ?? ''
   ])
@@ -54,13 +60,21 @@ export const POTION_RULE = {
   health: consumable('minor-health-potion'),
   stamina: consumable('minor-stamina-potion')
 }
-export const DOMAIN_CARDS = domainCardsJson as unknown as DomainCard[]
+export const DOMAIN_CARDS = [...domainCardsJson, ...playtestCardsJson] as unknown as DomainCard[]
 export const WEAPONS = weaponsJson as unknown as Weapon[]
 export const ARMOR = armorJson as unknown as Armor[]
 /** Optional cards held beside heritage (SRD 2.0 p.42): at most one per character. */
 export const TRANSFORMATIONS = transformationsJson as unknown as Transformation[]
 /** The Druid's Beastform options (SRD 2.0 p.15-18), in the SRD's order. */
 export const BEASTFORMS = beastformsJson as unknown as Beastform[]
+
+/**
+ * Where an entry is, for its note and for paper: its SRD page, or the playtest file it is in and the
+ * page there, which the sheet tags (`Playtest.tsx`).
+ */
+export type Page = number | string
+export const pageOf = ({ source }: { source: { book: string; page: number } }): Page =>
+  isPlaytest({ source }) ? `${source.book} p.${source.page}` : source.page
 
 function index<T extends { slug: string }>(list: T[]): Map<string, T> {
   return new Map(list.map(e => [e.slug, e]))

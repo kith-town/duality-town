@@ -4,6 +4,7 @@
  */
 
 import { TRAITS, type Trait } from './character'
+import { entitiesIn } from './circles'
 import type { Weapon } from './data'
 import { GEAR_MOD } from './gearText'
 
@@ -97,7 +98,7 @@ export const ANCESTRY_BONUS: Record<string, Bonus> = {
   Nimble: { evasion: 1 }
 }
 /** Subclass features, on any of the three cards, by name. */
-export const SUBCLASS_BONUS: Record<string, Bonus> = {
+const SUBCLASS_BONUS: Record<string, Bonus> = {
   Rugged: { severe: 3 },
   Unwavering: { major: 1, severe: 1 },
   Unrelenting: { major: 2, severe: 2 },
@@ -107,6 +108,16 @@ export const SUBCLASS_BONUS: Record<string, Bonus> = {
   'Fleeting Shadow': { evasion: 1 },
   Ascendant: { severe: 4 }
 }
+/** What a subclass feature adds now: Ghostly Protectors, in The Void's playtest, needs a Ghost. */
+export const subclassBonus = (
+  name: string,
+  counters: Record<string, number> | undefined
+): Bonus | undefined =>
+  name === 'Ghostly Protectors'
+    ? entitiesIn(counters, 'Ghosts')
+      ? { evasion: 1 }
+      : undefined
+    : SUBCLASS_BONUS[name]
 /** Bare Bones (Valor 1): base thresholds while unarmored, by tier. */
 export const BARE_BONES = [
   { major: 9, severe: 19 },

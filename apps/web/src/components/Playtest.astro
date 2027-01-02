@@ -1,0 +1,10 @@
+---
+import { isPlaytest } from 'daggerheart-reference/playtest'
+
+/** The tag on an entry from The Void; nothing on one from the SRD. */
+interface Props {
+  of: { source: { book: string } } | undefined
+}
+const { of } = Astro.props
+---
+{of && isPlaytest(of) && <>{' '}<span class="playtest">Playtest</span></>}

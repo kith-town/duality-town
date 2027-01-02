@@ -1,0 +1,11 @@
+[
+  {
+    "slug": "blood",
+    "name": "Blood",
+    "source": {
+      "book": "The Void: Blood Hunter",
+      "page": 4
+    },
+    "description": "Blood is a playtest domain. It can be accessed by the **Blood Hunter** and **Summoner** classes."
+  }
+]

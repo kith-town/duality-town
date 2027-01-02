@@ -6,6 +6,7 @@
  */
 import type { Feature } from 'daggerheart-reference'
 import { castWith, type Derived, TRAITS, type Trait } from './character'
+import { circleOf } from './circles'
 import { GEAR_MOD } from './gearText'
 import type { Held } from './party'
 
@@ -120,6 +121,10 @@ const room = (max: number | null) => (max === null ? null : Math.max(1, max))
 
 /** The counter an ability tracks, or null. Keyed by name where the SRD gives it its own word. */
 export function counterFor(f: Feature, x: CounterContext): Counter | null {
+  // Summoner, in The Void's playtest: what stands in a circle. A Fourth Circle holds one.
+  const circle = circleOf(f.name)
+  if (circle)
+    return { label: circle.holds, max: circle.at === 'Fourth' ? 1 : x.level, min: 0, start: 0 }
   switch (f.name) {
     // Guardian (SRD p.19): the die's face, 0 while not Unstoppable; a d6 from level 5.
     case 'Unstoppable':
@@ -147,6 +152,9 @@ export function counterFor(f: Feature, x: CounterContext): Counter | null {
     // Wizard: a number from 1 to 12.
     case 'Strange Patterns':
       return { label: 'Number', max: 12, min: 1, start: 1 }
+    // Theurgy, in The Void's playtest.
+    case 'Hallowed Hope':
+      return { label: 'Hope Dice', max: 3, min: 0, start: 0 }
     // Feed keeps its own count (`play.feed`), and Prayer Dice their faces (`play.prayer`).
     case 'Feed':
     case 'Prayer Dice':
@@ -164,7 +172,7 @@ export type CounterChange = { counters: Record<string, number>; lines: string[] 
 const CLEARS = {
   short:
     /when you [^.]*take a rest, clear all[^.]*tokens|clear all tokens[^.]*when you take a rest/i,
-  long: /when you take a long rest, clear all[^.]*tokens/i,
+  long: /when you take a long rest, clear all[^.]*tokens|clear all tokens[^.]*when you take a long rest/i,
   session: /at the end of each session, clear all[^.]*tokens/i
 }
 const PLACES = {

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { editionPairs } from 'daggerheart-reference/editions'
 import { SECTIONS } from '../../lib/collections'
-import { all, bySlug } from '../../lib/srd'
+import { all, bySlug, withPlaytest } from '../../lib/srd'
 import { EMBEDDABLE, embedPath, embedSnippet, isEmbeddable } from '../embed'
 import {
   characterPreview,
@@ -35,12 +35,12 @@ describe('previews', () => {
     const paths = [...previews()].map(([p]) => p)
     const expected =
       4 +
-      all('classes').length +
+      withPlaytest('classes').length +
       Object.keys(PAGE_PREVIEWS).length +
       SECTIONS.length +
       editionPairs().length +
       all('rules').length +
-      SECTIONS.reduce((n, s) => n + all(s.collection).length, 0)
+      SECTIONS.reduce((n, s) => n + withPlaytest(s.collection).length, 0)
     expect(paths.length).toBe(expected)
     expect(new Set(paths).size).toBe(paths.length)
     expect(paths[0]).toBe(ogPath('site'))

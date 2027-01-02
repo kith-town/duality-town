@@ -52,6 +52,7 @@ export const ACCENT = {
 export const DOMAIN_ACCENT: Record<string, number> = {
   arcana: 0x7b4fd6,
   blade: 0xc4372f,
+  blood: 0x8f1027,
   bone: 0x8c939e,
   codex: 0x2f6fd0,
   dread: 0x2e2147,

@@ -1,0 +1,215 @@
+[
+  {
+    "slug": "order-of-the-lycan",
+    "name": "Order of the Lycan",
+    "source": {
+      "book": "The Void: Blood Hunter",
+      "page": 3
+    },
+    "class": "blood-hunter",
+    "description": "Play the Order of the Lycan if you want to fight in a wolflike Hybrid Form.",
+    "spellcastTrait": "strength",
+    "foundation": [
+      {
+        "name": "Hybrid Form",
+        "text": "You can take on a lupine Hybrid Form. **Mark a Stress** to enter that form until all your Stress is marked or the scene ends. While in the form, you gain a **1d4** bonus to your action and damage rolls."
+      },
+      {
+        "name": "The Beast Within",
+        "text": "When you gain a Hope while in Hybrid Form, you also mark a Stress."
+      }
+    ],
+    "specialization": [
+      {
+        "name": "Bestial Focus",
+        "text": "Once per rest, you can place a domain card into your vault, then clear a number of Stress equal to the card’s Recall Cost."
+      },
+      {
+        "name": "Feral Empowerment",
+        "text": "The bonus die from your Hybrid Form increases to **1d6**."
+      }
+    ],
+    "mastery": [
+      {
+        "name": "Apex Hunter",
+        "text": "The bonus die from your Hybrid Form increases to **1d8**."
+      },
+      {
+        "name": "Regeneration",
+        "text": "When you succeed with Hope while in your Hybrid Form, roll a **d4**. If the result is higher than your current number of unmarked Hit Points, clear a Hit Point."
+      }
+    ]
+  },
+  {
+    "slug": "order-of-the-mutant",
+    "name": "Order of the Mutant",
+    "source": {
+      "book": "The Void: Blood Hunter",
+      "page": 3
+    },
+    "class": "blood-hunter",
+    "description": "Play the Order of the Mutant if you want to enhance your abilities with toxins.",
+    "spellcastTrait": "agility",
+    "foundation": [
+      {
+        "name": "Mutagens",
+        "text": "You employ mutagenic toxins created to enhance your abilities. When you finish a rest, you can drink one such toxin to gain its effects, which last until you finish your next rest. These effects include a +1 bonus to one trait of your choice, a −1 penalty to a different trait of your choice, and your choice of one of the following benefits:\n\n- **Celerity.** If you are *Restrained* or *Vulnerable*, you can mark a Stress to end the condition on yourself.\n- **Durable.** Your Armor Score increases by 2.\n- **Hunter’s Senses.** You have advantage on any action roll you make to track a creature, and you can see in complete darkness."
+      }
+    ],
+    "specialization": [
+      {
+        "name": "Improved Mutagens",
+        "text": "When you choose a mutagen benefit, your options also include the following:\n\n- **Nerves of Steel.** Whenever you must mark a Stress, you can spend 2 Hope instead.\n- **Rapidity.** Your Evasion increases by 1.\n- **Ironskin.** Your Severe damage threshold increases by a number equal to your Proficiency."
+      },
+      {
+        "name": "Volatile Toxins",
+        "text": "You can choose two mutagen benefits instead of one. If you do, mark a Hit Point that can’t be cleared until you finish your next rest."
+      }
+    ],
+    "mastery": [
+      {
+        "name": "Mastered Mutagens",
+        "text": "The trait bonus and penalty you get from your Mutagens feature changes to +2 and −2, respectively. When you choose a mutagen benefit, your options also include the following:\n\n- **Aetherblood.** Within your line of sight, you can see creatures and objects that are invisible, and visual illusions appear transparent to you. If a creature or an object within your line of sight has been transformed by magic, you can see its true form.\n- **Fury.** When you make an attack roll, you can mark a Stress to gain a bonus to the roll equal to your Proficiency.\n- **Steelflesh.** Your Major damage threshold gains a bonus equal to your Proficiency."
+      }
+    ]
+  },
+  {
+    "slug": "order-of-the-specter",
+    "name": "Order of the Specter",
+    "source": {
+      "book": "The Void: Blood Hunter",
+      "page": 3
+    },
+    "class": "blood-hunter",
+    "description": "Play the Order of the Specter if you want to slip between the living and the dead.",
+    "spellcastTrait": "agility",
+    "foundation": [
+      {
+        "name": "Shadowed Grit",
+        "text": "When you succeed on an Action Roll with Fear, you can **spend a Hope** to clear a Stress."
+      },
+      {
+        "name": "Veilwalker",
+        "text": "You can briefly slip into the realm between the living and the dead. **Mark a Stress** to move up to Close range through creatures and objects."
+      }
+    ],
+    "specialization": [
+      {
+        "name": "Veilstalker",
+        "text": "When you use your Veilwalker feature, you can now move to a location within Far range, and you have advantage on the next action roll you make in this scene."
+      }
+    ],
+    "mastery": [
+      {
+        "name": "Horror Honed",
+        "text": "You cannot be made *Vulnerable* unless all your Stress is marked."
+      },
+      {
+        "name": "Spectral Form",
+        "text": "Once per long rest, when you would mark your last Hit Point, you can **mark a Stress** and enter your Spectral Form instead. While in this form, you can move through physical matter and have resistance to physical damage. Additionally, when you would mark a Hit Point, you mark a Stress instead. You drop out of this form if your last Stress is marked or you clear a Hit Point."
+      }
+    ]
+  },
+  {
+    "slug": "necromancy",
+    "name": "Necromancy",
+    "source": {
+      "book": "The Void: Summoner",
+      "page": 3
+    },
+    "class": "summoner",
+    "description": "Play Necromancy if you want to summon corpses, ghosts and a Death Knight.",
+    "spellcastTrait": "knowledge",
+    "foundation": [
+      {
+        "name": "Second Circle — Shambling Corpse",
+        "text": "You can summon Shambling Corpses using your Second Circle."
+      },
+      {
+        "name": "Hunger of the Grave",
+        "text": "Make a **Spellcast Roll** against a target within Far range. On a success, your Shambling Corpses move to attack the target, dealing 5 physical damage for each Shambling Corpse before returning to you. One Shambling Corpse then disappears."
+      },
+      {
+        "name": "Grim Harvest",
+        "text": "When an adversary within Far range marks its last Hit Point, you can summon one Shambling Corpse without marking a Stress."
+      }
+    ],
+    "specialization": [
+      {
+        "name": "Third Circle — Ghosts",
+        "text": "You can summon Ghosts using your Third Circle."
+      },
+      {
+        "name": "Ghostly Protectors",
+        "text": "While you have any Ghosts summoned, your Evasion has a +1 bonus as they swirl around you in protection."
+      },
+      {
+        "name": "Spectral Terror",
+        "text": "Make a **Spellcast Roll** against a target within Far range. On a success, one of your Ghosts flies to the target to scare it, causing it to mark a Stress. That Ghost then disappears."
+      }
+    ],
+    "mastery": [
+      {
+        "name": "Fourth Circle — Death Knight",
+        "text": "You can summon one Death Knight at a time using your Fourth Circle."
+      },
+      {
+        "name": "Deathly Warrior",
+        "text": "When you succeed on an attack roll with Hope, you can instead succeed with Fear, causing your Death Knight to rush your target, add **2d12** to the attack’s damage, and then return to you."
+      },
+      {
+        "name": "Knightly Bulwark",
+        "text": "When you take Severe damage, the Death Knight takes one of the Hit Points instead and then disappears."
+      }
+    ]
+  },
+  {
+    "slug": "theurgy",
+    "name": "Theurgy",
+    "source": {
+      "book": "The Void: Summoner",
+      "page": 3
+    },
+    "class": "summoner",
+    "description": "Play Theurgy if you want to summon angels and a Divine Manifestation.",
+    "spellcastTrait": "knowledge",
+    "foundation": [
+      {
+        "name": "Second Circle — Angel",
+        "text": "You can summon Angels using your Second Circle."
+      },
+      {
+        "name": "Angelic Presence",
+        "text": "While you have any Angels summoned, you have advantage on Presence rolls to influence others, as the angelic power around you inspires awe and fear."
+      },
+      {
+        "name": "Hopeful Strike",
+        "text": "When you succeed with Hope on an attack roll, you can command one Angel to deal an extra **1d10** magic damage to the target. The Angel then disappears."
+      }
+    ],
+    "specialization": [
+      {
+        "name": "Third Circle — Archangel",
+        "text": "You can summon Archangels using your Third Circle."
+      },
+      {
+        "name": "Divine Commander",
+        "text": "While you have any Archangels summoned, the extra damage of your Hopeful Strike is **1d12** instead of **1d10**."
+      },
+      {
+        "name": "Heavenly Aid",
+        "text": "You can command an Archangel to do one of the following:\n\n- Fly you or an ally within Very Close range to a location within Far range.\n- Help an Ally within Close range without spending Hope.\n\nThe Archangel then disappears."
+      }
+    ],
+    "mastery": [
+      {
+        "name": "Fourth Circle — Divine Manifestation",
+        "text": "You can summon one Divine Manifestation at a time using your Fourth Circle."
+      },
+      {
+        "name": "Hallowed Hope",
+        "text": "When you summon a Divine Manifestation, place three extra Hope dice on this card. When you make an action or a reaction roll, you can roll and expend one Hope die from this card, along with your normal Hope die, and use the Hope die with the highest result. When there are no dice left on this card, the Divine Manifestation disappears."
+      }
+    ]
+  }
+]

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { sayAfter } from '../lib/sayAfter'
 import { describeMarks, summarize } from './changes'
 import type { Character, Derived, Play } from './character'
+import { dropHybrid } from './classPools'
 import { type Hands, handsOf } from './hands'
 import type { PlayFn } from './Sheet'
 import { asMarked } from './selfCare'
@@ -61,7 +62,7 @@ export function useMarks(c: Character, d: Derived) {
   const own = useRef('')
   const play: PlayFn = (marks, say, hands, stays = false) => {
     const hpMax = d.hp?.value ?? 0
-    const patch = asMarked(c.play, marks, hpMax)
+    const patch = dropHybrid(c, d, asMarked(c.play, marks, hpMax))
     if (!hands && MARKED.every(k => !(k in patch) || patch[k] === c.play[k])) return
     const last = hpMax > 0 && c.play.hp < hpMax && (patch.hp ?? 0) >= hpMax
     const changes = describeMarks(c.play, patch, namer).map(line =>

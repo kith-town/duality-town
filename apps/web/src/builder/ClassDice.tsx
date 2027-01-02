@@ -3,7 +3,14 @@ import { roll } from '@randsum/roller'
 import { Button } from 'kithtown/ui/react/button'
 import { useEffect, useState } from 'react'
 import type { Character, Derived } from './character'
-import { type Boost, focusOf, holdPool, insteadOfHope, takeInstead } from './classPools'
+import {
+  type Boost,
+  focusOf,
+  holdPool,
+  insteadOfHope,
+  type Strained,
+  takeInstead
+} from './classPools'
 import { heldFeatures } from './party'
 import type { RollLog } from './rollLog'
 import type { Extra } from './rolls'
@@ -149,6 +156,7 @@ export function InsteadOfHope({
   c,
   d,
   gained,
+  strained,
   mark,
   took
 }: {
@@ -156,6 +164,8 @@ export function InsteadOfHope({
   d: Derived
   /** The Hope the roll gave. */
   gained: number
+  /** The Stress that Hope marked in Hybrid Form. */
+  strained: Strained | null
   mark: PlayFn
   /** One was taken: it can only be done once a roll. */
   took: () => void
@@ -169,7 +179,7 @@ export function InsteadOfHope({
             className="btn ghost"
             title={p.when}
             onClick={() => {
-              mark(takeInstead(c.play, p, gained), `Took ${p.gain}, not a Hope`)
+              mark(takeInstead(c.play, p, gained, strained), `Took ${p.gain}, not a Hope`)
               took()
             }}
           >

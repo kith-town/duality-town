@@ -3,6 +3,7 @@ import type { Entity } from 'daggerheart-reference'
 import { ref } from '../lib/srd'
 import Figures from './Figures.astro'
 import Md from './Md.astro'
+import Playtest from './Playtest.astro'
 
 interface Props {
   card: Entity<'domain-cards'>
@@ -26,7 +27,7 @@ const domain = card.domain.charAt(0).toUpperCase() + card.domain.slice(1)
       <span class="domain-icon" style={`--icon:url(/domains/${card.domain}.png)`} aria-hidden="true"></span>
       {link ? <a href={ref('domain-cards', card.slug)}>{card.name}</a> : card.name}
     </Name>
-    <p class="dcard-type">{domain} {card.type}</p>
+    <p class="dcard-type">{domain} {card.type}<Playtest of={card} /></p>
     <Figures figures={[{ name: 'Level', value: card.level }, { name: 'Recall', value: card.recallCost }]} />
   </header>}
   <div class="dcard-text"><Md text={card.text} /></div>

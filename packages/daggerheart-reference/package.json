@@ -27,6 +27,10 @@
     "./game": {
       "types": "./lib/game.ts",
       "default": "./lib/game.ts"
+    },
+    "./playtest": {
+      "types": "./lib/playtest.ts",
+      "default": "./lib/playtest.ts"
     }
   },
   "scripts": {

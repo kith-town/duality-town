@@ -4,7 +4,9 @@
  * its SRD page. One with a lot of text is drawn smaller until it fits.
  */
 import { type CSSProperties, type ReactNode, useLayoutEffect, useRef } from 'react'
+import type { Page } from './data'
 import { DomainIcon } from './marks'
+import { citePage, Playtest } from './Playtest'
 
 /** The largest and smallest a card's contents are drawn, as a share of the sheet's size. */
 const LARGEST = 0.95
@@ -27,7 +29,7 @@ export function PrintCard({
   domains?: string[]
   /** The number it is looked up for, over what it is. */
   figure?: { num: ReactNode; name: string }
-  page?: number | undefined
+  page?: Page | undefined
   children: ReactNode
 }) {
   const box = useRef<HTMLElement>(null)
@@ -55,7 +57,7 @@ export function PrintCard({
             {domains?.map(x => (
               <DomainIcon key={x} domain={x} />
             ))}
-            {sort}
+            {sort} {typeof page === 'string' && <Playtest />}
           </p>
           {figure && (
             <div className="figure">
@@ -66,7 +68,8 @@ export function PrintCard({
         </header>
         <div className="pp-rules">{children}</div>
         <footer className="compat-mark">
-          {page ? `SRD p.${page}. ` : ''}Daggerheart™ Compatible. Terms at Daggerheart.com.
+          {page ? `${citePage(page, 'SRD p.')}. ` : ''}Daggerheart™ Compatible. Terms at
+          Daggerheart.com.
         </footer>
       </article>
     </div>

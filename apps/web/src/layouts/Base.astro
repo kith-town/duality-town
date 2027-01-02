@@ -8,6 +8,7 @@ import '../styles/global.css'
 import '../styles/halves.css'
 import RollsBy from '@randsum/ui/astro/rolls-by'
 import { EDITION } from 'daggerheart-reference'
+import { PLAYTEST } from 'daggerheart-reference/playtest'
 import { longDay } from 'kithtown'
 import { componentEmbedScript, speculationRulesScript } from 'kithtown/astro/head-tags'
 import Footer from 'kithtown/ui/astro/footer'
@@ -210,6 +211,7 @@ const builtOn = new Date().toISOString().slice(0, 10)
             information can be found at <a href="https://www.daggerheart.com">https://www.daggerheart.com</a>.
             There are no previous modifications by others.
           </p>{' '}
+          <p class="dpcgl">{PLAYTEST.attribution}</p>{' '}
           <p class="dpcgl">
             Duality.town is an independent fan project. It is not endorsed or sponsored by, or associated
             with, Darrington Press or Critical Role.

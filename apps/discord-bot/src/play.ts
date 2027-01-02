@@ -25,6 +25,7 @@ import {
 } from '../../web/src/builder/character'
 import {
   afterAction,
+  dropHybrid,
   netAdvantage,
   standingDice,
   starved,
@@ -103,7 +104,7 @@ export async function savePlay(
   { c, d, at }: Loaded,
   patch: Partial<Play>
 ): Promise<Loaded | null> {
-  const marks = asMarked(c.play, patch, d.hp?.value ?? 0)
+  const marks = dropHybrid(c, d, asMarked(c.play, patch, d.hp?.value ?? 0))
   const clamped = clampPlay({ ...c, play: { ...c.play, ...marks } })
   const updatedAt = Math.max(Date.now(), (c.updatedAt || 0) + 1, at + 1)
   const next = { ...clamped, updatedAt }
@@ -331,13 +332,14 @@ export async function sheetRoll(
   const binding = req.reaction ? null : await campaignHere(store, account.accountId, c.id, where)
   if (isRefusal(binding)) return binding
   const surge = req.reaction ? 0 : surgeOf(c, d)
-  const extra = throwExtras(ask.damage && !req.reaction ? standingDice(c, d, 'attack') : [])
+  const standing = req.reaction ? [] : standingDice(c, d, ask.damage ? 'attack' : 'action')
+  const extra = throwExtras(standing)
   const parts = [
     ...ask.parts,
     ...(exp ? [{ label: asWritten(exp.name), value: exp.value }] : []),
     ...(ask.damage && !req.reaction ? stanceAttack(d) : []),
     ...(surge ? [{ label: 'Wild Surge Die', value: surge }] : []),
-    ...(extra.total ? [{ label: 'Wolf Form', value: extra.total }] : [])
+    ...(extra.total ? [{ label: standing.map(x => x.name).join(' and '), value: extra.total }] : [])
   ]
   const advantage = netAdvantage(req.advantage, starved(c, d))
   const modifier = parts.reduce((n, p) => n + p.value, 0)
@@ -349,7 +351,7 @@ export async function sheetRoll(
   const stress = Math.max(0, c.play.stress - gain.stress)
   const after = req.reaction
     ? { patch: {}, lines: [] }
-    : afterAction(c, d, { ...c.play, hope, stress }, r.outcome)
+    : afterAction(c, d, { ...c.play, hope, stress }, r.outcome, hope - (c.play.hope - spent))
   const patch = { hope, stress, ...after.patch }
   const changes = [
     ...(exp ? [`Spent a Hope on ${asWritten(exp.name)}`] : []),

@@ -5,11 +5,12 @@
 
 import { findRow, type TableRows } from '@randsum/games/tables'
 import {
-  all,
+  withPlaytest as all,
   COLLECTIONS,
   type CollectionName,
   type Entity,
-  type Feature
+  type Feature,
+  isPlaytest
 } from 'daggerheart-reference'
 import { cap } from '../../web/src/lib/words'
 import {
@@ -90,7 +91,9 @@ export function resolve(input: string): Entry | undefined {
 
 /** The choice an autocomplete offers: `Bard · Class`. */
 export function choiceOf(e: Entry): { name: string; value: string } {
-  return { name: `${e.name} · ${KIND[e.collection]}`.slice(0, 100), value: keyOf(e) }
+  const entity = entityOf(e)
+  const tag = entity && isPlaytest(entity) ? ' · Playtest' : ''
+  return { name: `${e.name} · ${KIND[e.collection]}${tag}`.slice(0, 100), value: keyOf(e) }
 }
 
 // ---- Markdown, as Discord reads it ---------------------------------------------------------
@@ -131,7 +134,13 @@ const nameOf = <C extends CollectionName>(c: C, slug: string) =>
  */
 export type Described = { meta: string[]; stats: string; body: string }
 
+/** An entry from The Void says so first, in its card's title line and in a list. */
 function describe(collection: CollectionName, e: Entity<CollectionName>): Described {
+  const d = describeEntry(collection, e)
+  return isPlaytest(e) ? { ...d, meta: ['Playtest', ...d.meta] } : d
+}
+
+function describeEntry(collection: CollectionName, e: Entity<CollectionName>): Described {
   switch (collection) {
     case 'rules': {
       const r = e as Entity<'rules'>

@@ -33,6 +33,18 @@ const COSTS: Record<string, string[]> = {
   'reapers-strike': ['1 Hope'],
   'battle-monster': ['4 Stress'],
   onslaught: ['Defend an ally: 1 Stress'],
+  // Blood (The Void, playtest)
+  'blood-spike': ['On a success: 1 Hope'],
+  'brand-of-castigation': ['1 Stress'],
+  palpitations: ['Give advantage: 1 Hope', 'Clear 2 Stress: 1 Hope'],
+  'blood-puppet': ['On a success: 1 Hope, 1 more for dangerous terrain'],
+  'grisly-harpoon': ['On a success: 1 Stress'],
+  'viscous-form': ['1 Stress'],
+  'parasite-of-the-will': ['Give disadvantage: 1 Hope'],
+  'blood-bind': ['On a success: 1 Stress'],
+  'blood-touched': ['Bonus to a Spellcast Roll: 1 Hope'],
+  'vampiric-strike': ['1 Stress'],
+  'glyph-of-hemorrhaging': ['On a success: 1 Hope'],
   // Bone
   'deft-maneuvers': ['1 Stress'],
   'i-see-it-coming': ['1 Stress'],

@@ -6,7 +6,7 @@
 
 import type { CollectionName, Entity } from 'daggerheart-reference'
 import type { Facet } from './listFilter'
-import { all } from './srd'
+import { all, withPlaytest } from './srd'
 import { cap, RANGES } from './words'
 
 /** `Very Close` → `very-close`: a token value never holds a space. */
@@ -34,7 +34,10 @@ const facetOf = (
 }
 
 /** The chip groups for a collection's list page, in the order they show. */
-export function facetsFor(collection: CollectionName): Facet[] {
+export function facetsFor(
+  collection: CollectionName,
+  of: <C extends CollectionName>(c: C) => Entity<C>[] = withPlaytest
+): Facet[] {
   switch (collection) {
     case 'adversaries':
       return [
@@ -86,12 +89,12 @@ export function facetsFor(collection: CollectionName): Facet[] {
     case 'beastforms':
       return [tierFacet]
     case 'domain-cards': {
-      const cards = all('domain-cards')
+      const cards = of('domain-cards')
       return [
         {
           key: 'class',
           label: 'Class',
-          values: all('classes').map(c => ({ value: c.slug, label: c.name }))
+          values: of('classes').map(c => ({ value: c.slug, label: c.name }))
         },
         facetOf(
           'domain',
@@ -120,7 +123,7 @@ export function facetsFor(collection: CollectionName): Facet[] {
 
 /** The classes whose domains hold a domain: a card is in those classes' decks. */
 export function classesOfDomain(domain: string): string[] {
-  return all('classes')
+  return withPlaytest('classes')
     .filter(c => c.domains.includes(domain))
     .map(c => c.slug)
 }

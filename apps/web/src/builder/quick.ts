@@ -9,6 +9,7 @@
  * The ready-made characters are written for this site. They are not the
  * pregenerated characters of any official quickstart, whose text is not in the SRD.
  */
+import { isPlaytest } from 'daggerheart-reference/playtest'
 import {
   type Character,
   newCharacter,
@@ -63,6 +64,9 @@ export const NAMES = [
 /** Weapons a random roll leaves out: a wheelchair is the player's own choice to make. */
 const NOT_RANDOM = /wheelchair/
 
+/** Playtest classes are only for a player who asks for one. */
+const SRD_CLASSES = CLASSES.filter(k => !isPlaytest(k))
+
 /** What the player asked for; anything left out is rolled. */
 export type Pins = { class?: string | null; ancestry?: string | null; community?: string | null }
 
@@ -79,7 +83,7 @@ export function quickCharacter(
   pins: Pins = {},
   rng: Rng = Math.random
 ): Character {
-  const cls = find.class(pins.class ?? null) ?? pick(CLASSES, rng)
+  const cls = find.class(pins.class ?? null) ?? pick(SRD_CLASSES, rng)
   const subclass = find.subclass(pick(cls.subclasses, rng))
   const cast = subclass?.spellcastTrait ?? null
   const usable = WEAPONS.filter(

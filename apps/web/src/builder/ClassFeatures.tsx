@@ -49,12 +49,14 @@ function PatronLines({ desk: { c, d, readOnly } }: { desk: Desk }) {
   )
 }
 
-/** A form that changes every roll until it ends: Wolf Form for a Stress, Patron's Fury for a Favor. */
+/** A form that changes every roll until it ends: Wolf Form and Hybrid Form for a Stress, Patron's Fury for a Favor. */
 function FormSwitch({ form, desk: { c, d, play } }: { form: Form; desk: Desk }) {
   const now = formOf(c, d, form)
   if (!now) return null
   const favor = form === 'Patron’s Fury' ? favorOf(c, d) : null
-  const broke = favor ? !favor.held : c.play.stress >= d.stress.value
+  // The last Stress ends Hybrid Form, so it can't be what enters it.
+  const last = d.stress.value - (form === 'Hybrid Form' ? 1 : 0)
+  const broke = favor ? !favor.held : c.play.stress >= last
   return (
     <span className="feed">
       {now.on ? (
@@ -129,6 +131,7 @@ export function classExtra(name: string, desk: Desk): ReactNode {
     case 'Patron’s Pact':
       return <PatronLines desk={desk} />
     case 'Wolf Form':
+    case 'Hybrid Form':
     case 'Patron’s Fury':
       return <FormSwitch form={name} desk={desk} />
     case 'Feed':

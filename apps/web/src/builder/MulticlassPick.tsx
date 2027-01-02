@@ -1,8 +1,11 @@
 /** A multiclass advancement's three choices: the class, one of its domains, one of its subclasses. */
+
+import { isPlaytest } from 'daggerheart-reference/playtest'
 import type { ReactNode } from 'react'
 import { cap } from '../lib/words'
 import type { Advancement } from './character'
 import { CLASSES, find, SUBCLASSES } from './data'
+import { Playtest } from './Playtest'
 
 type Second = NonNullable<Advancement['multiclass']>
 
@@ -21,7 +24,7 @@ export function MulticlassPick({
     <div className="pick-detail">
       <Choice
         name="Class"
-        list={CLASSES.filter(k => k.slug !== own).map(k => [k.slug, k.name])}
+        list={CLASSES.filter(k => k.slug !== own).map(k => [k.slug, k.name, isPlaytest(k)])}
         chosen={now.class}
         choose={slug => set({ class: slug, domain: null, subclass: null })}
       />
@@ -57,7 +60,7 @@ function Choice({
 }: {
   name: string
   of?: ReactNode
-  list: [slug: string, name: string][]
+  list: [slug: string, name: string, playtest?: boolean][]
   chosen: string | null
   choose: (slug: string) => void
 }) {
@@ -67,7 +70,7 @@ function Choice({
         {name} {of && <span className="of">{of}</span>}
       </legend>
       <div className="facets">
-        {list.map(([slug, label]) => (
+        {list.map(([slug, label, playtest]) => (
           <button
             key={slug}
             type="button"
@@ -75,7 +78,7 @@ function Choice({
             aria-pressed={chosen === slug}
             onClick={() => choose(slug)}
           >
-            {label}
+            {label} {playtest && <Playtest />}
           </button>
         ))}
       </div>

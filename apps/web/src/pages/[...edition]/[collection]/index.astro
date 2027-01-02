@@ -1,5 +1,6 @@
 ---
 import type { CollectionName, Entity } from 'daggerheart-reference'
+import { isPlaytest } from 'daggerheart-reference/playtest'
 import ArmorTable from '../../../components/ArmorTable.astro'
 import DomainCard from '../../../components/DomainCard.astro'
 import DomainChip from '../../../components/DomainChip.astro'
@@ -9,18 +10,19 @@ import ListPart from '../../../components/ListPart.astro'
 import LootTable from '../../../components/LootTable.astro'
 import Md from '../../../components/Md.astro'
 import OfficialLink from '../../../components/OfficialLink.astro'
+import Playtest from '../../../components/Playtest.astro'
 import RefCard from '../../../components/RefCard.astro'
 import Side from '../../../components/Side.astro'
 import TierHead from '../../../components/TierHead.astro'
 import WeaponTable from '../../../components/WeaponTable.astro'
 import Base from '../../../layouts/Base.astro'
-import { DOMAIN_SLUGS, SECTIONS, sectionOf, TIER_LEVELS } from '../../../lib/collections'
+import { SECTIONS, sectionOf, TIER_LEVELS } from '../../../lib/collections'
 import { figuresOf } from '../../../lib/entry'
 import { singular } from '../../../lib/listFilter'
 import { facetsFor, inLine, tokensFor } from '../../../lib/listTools'
 import { OFFICIAL } from '../../../lib/official'
 import { listDescription } from '../../../lib/seo'
-import { all, bySlug, EDITION_SEGMENTS, ref } from '../../../lib/srd'
+import { bySlug, EDITION_SEGMENTS, ref, withPlaytest } from '../../../lib/srd'
 import { cap } from '../../../lib/words'
 import '../../../styles/reference.css'
 
@@ -42,7 +44,12 @@ export function getStaticPaths() {
 
 const { collection } = Astro.props as { collection: CollectionName }
 const section = sectionOf(collection)
+const all = <C extends CollectionName>(c: C) => withPlaytest(c, Astro.params.edition)
 const entities = all(collection)
+const playtests = entities.filter(isPlaytest).length
+const inSrd = entities.length - playtests
+/** "13 in the SRD, 2 playtest": also what the page script puts back once nothing is filtered. */
+const counted = `${inSrd} in the SRD${playtests ? `, ${playtests} playtest` : ''}`
 const list = <C extends CollectionName>(c: C) =>
   collection === c ? (entities as Entity<C>[]) : undefined
 const byName = <T extends { name: string }>(xs: T[]) =>
@@ -88,7 +95,7 @@ const kindsOf = (slug: string) => byName(all('ancestries').filter(a => a.variant
 const difficulty = (d: number | string) => (typeof d === 'number' ? d : 'Special')
 
 // Chip groups that narrow the list (data-f on each row).
-const facets = facetsFor(collection)
+const facets = facetsFor(collection, all)
 const tokens = (e: Entity<CollectionName>) => tokensFor(collection, e)
 
 // The two loot tables, one after the other: the other lists' chips narrow to a part instead.
@@ -110,11 +117,11 @@ const official =
       ? OFFICIAL.sheets
       : undefined
 ---
-<Base title={section.title} description={listDescription(section, entities.length)}>
+<Base title={section.title} description={listDescription(section, inSrd)}>
   <Fragment slot="side">
     <Side back={{ href: '/', label: 'Reference' }} title={section.title}>
       <Fragment slot="about">
-        <p class="count"><span role="status" data-count={entities.length}>{entities.length} in the SRD</span> <button type="button" class="lnk facet-clear" data-clear hidden>Clear all</button></p>
+        <p class="count"><span role="status" data-count={entities.length} data-counted={counted}>{counted}</span> <button type="button" class="lnk facet-clear" data-clear hidden>Clear all</button></p>
         {rule && <p><a href={ref('rules', rule.slug)}>How {lower} work{lower === 'armor' ? 's' : ''}</a></p>}
       </Fragment>
     </Side>
@@ -165,11 +172,11 @@ const official =
           <tbody>
             {classes.map((c) => (
               <tr data-slug={c.slug} data-name={`${c.name} ${c.domains.join(' ')} ${c.subclasses.join(' ')}`}>
-                <td class="name"><a href={ref('classes', c.slug)}>{c.name}</a></td>
+                <td class="name"><a href={ref('classes', c.slug)}>{c.name}</a><Playtest of={c} /></td>
                 <td class="nowrap">{c.domains.map((d) => <DomainChip domain={d} />)}</td>
                 <td class="num" data-th="Evasion">{c.startingEvasion}</td>
                 <td class="num" data-th="Hit Points">{c.startingHitPoints}</td>
-                <td class="words"><EntryLinks collection="subclasses" slugs={c.subclasses} /></td>
+                <td class="words"><EntryLinks collection="subclasses" slugs={c.subclasses} tag={false} /></td>
               </tr>
             ))}
           </tbody>
@@ -177,13 +184,13 @@ const official =
       </div>
       <div class="ref-grid view-cards">
         {classes.map((c) => (
-          <RefCard href={ref('classes', c.slug)} name={c.name} slug={c.slug}
+          <RefCard href={ref('classes', c.slug)} name={c.name} slug={c.slug} entity={c}
             stats={[{ name: 'Evasion', value: c.startingEvasion }, { name: 'Hit Points', value: c.startingHitPoints }]}
             data-name={`${c.name} ${c.domains.join(' ')} ${c.subclasses.join(' ')}`}>
             <p class="chips">{c.domains.map((d) => <DomainChip domain={d} />)}</p>
             <p>{first(c.description)}</p>
             <p class="rcard-meta"><strong data-label>Hope:</strong> {c.hopeFeature.name}</p>
-            <p class="rcard-meta"><strong data-label>Subclasses:</strong> <EntryLinks collection="subclasses" slugs={c.subclasses} /></p>
+            <p class="rcard-meta"><strong data-label>Subclasses:</strong> <EntryLinks collection="subclasses" slugs={c.subclasses} tag={false} /></p>
           </RefCard>
         ))}
       </div>
@@ -202,7 +209,7 @@ const official =
                 {subs.map((s, i) => (
                   <tr data-slug={s.slug} data-name={`${s.name} ${c.name}`}>
                     {i === 0 && <th scope="rowgroup" rowspan={subs.length} class="name"><a href={ref('classes', c.slug)}>{c.name}</a></th>}
-                    <td class="name"><a href={ref('subclasses', s.slug)}>{s.name}</a></td>
+                    <td class="name"><a href={ref('subclasses', s.slug)}>{s.name}</a><Playtest of={s} /></td>
                     <td class="nowrap">{s.spellcastTrait ? cap(s.spellcastTrait) : 'None'}</td>
                     <td class="hide-sm">{playIt(s.description)}</td>
                   </tr>
@@ -214,7 +221,7 @@ const official =
       </div>
       <div class="ref-grid view-cards">
         {all('classes').flatMap((c) => subclasses.filter((s) => s.class === c.slug).map((s) => (
-          <RefCard href={ref('subclasses', s.slug)} name={s.name} slug={s.slug} kicker={`${c.name} subclass`}
+          <RefCard href={ref('subclasses', s.slug)} name={s.name} slug={s.slug} kicker={`${c.name} subclass`} entity={s}
             stats={[{ name: 'Spellcast', value: s.spellcastTrait ? cap(s.spellcastTrait) : 'None' }]}
             data-name={`${s.name} ${c.name}`}>
             <p><span data-label>Play it if you want to</span> {playIt(s.description).replace(/^./, (m) => m.toLowerCase())}</p>
@@ -269,7 +276,7 @@ const official =
           <tbody>
             {domains.map((d) => (
               <tr data-slug={d.slug} data-name={d.name}>
-                <td class="name"><DomainChip domain={d.slug} /></td>
+                <td class="name"><DomainChip domain={d.slug} /><Playtest of={d} /></td>
                 <td class="hide-sm">{first(d.description)}</td>
                 <td><EntryLinks collection="classes" slugs={classesOf(d.slug)} /></td>
                 <td class="num">{cardsIn(d.slug)}</td>
@@ -280,7 +287,7 @@ const official =
       </div>
       <div class="ref-grid view-cards">
         {domains.map((d) => (
-          <RefCard href={ref('domains', d.slug)} name={d.name} slug={d.slug} domain={d.slug} data-name={d.name}>
+          <RefCard href={ref('domains', d.slug)} name={d.name} slug={d.slug} domain={d.slug} entity={d} data-name={d.name}>
             <p>{first(d.description)}</p>
             <p class="rcard-meta"><strong data-label>Classes:</strong> <EntryLinks collection="classes" slugs={classesOf(d.slug)} /></p>
           </RefCard>
@@ -289,9 +296,9 @@ const official =
     </>
   )}
 
-  {cards && DOMAIN_SLUGS.map((d) => (
+  {cards && all('domains').map(({ slug: d, ...of }) => (
     <section class="by-domain" data-group id={d} style={`--domain:var(--domain-${d})`}>
-      <h2 class="group-head"><span class="domain-icon" style={`--icon:url(/domains/${d}.png)`}></span><a href={ref('domains', d)}>{cap(d)}</a></h2>
+      <h2 class="group-head"><span class="domain-icon" style={`--icon:url(/domains/${d}.png)`}></span><a href={ref('domains', d)}>{cap(d)}</a><Playtest of={of} /></h2>
       <div class="card-grid view-cards">
         {cards.filter((c) => c.domain === d).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name)).map((c) => (
           <div data-name={`${c.name} ${c.domain} ${c.type}`} data-f={tokens(c)} data-level={c.level} data-order={`${c.domain} ${c.name}`} data-slug={c.slug}><DomainCard card={c} /></div>
@@ -304,7 +311,7 @@ const official =
             {cards.filter((c) => c.domain === d).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name)).map((c) => (
               <tr data-slug={c.slug} data-name={`${c.name} ${c.domain} ${c.type}`} data-f={tokens(c)}>
                 <td class="num">{c.level}</td>
-                <td class="name"><a href={ref('domain-cards', c.slug)}>{c.name}</a></td>
+                <td class="name"><a href={ref('domain-cards', c.slug)}>{c.name}</a><Playtest of={c} /></td>
                 <td class="nowrap">{cap(c.type)}</td>
                 <td class="num">{c.recallCost}</td>
                 <td class="hide-sm"><Md text={inLine(c.text)} inline /></td>

@@ -5,7 +5,9 @@
  */
 import type { ReactNode } from 'react'
 import type { Figure } from '../lib/entry'
+import type { Page } from './data'
 import { Note } from './Note'
+import { citePage, Playtest } from './Playtest'
 import { tintOf } from './tint'
 
 /** Rules text too long to keep whole on paper: about a third of a page in one of its columns. */
@@ -40,7 +42,7 @@ export function Block({
   note?: ReactNode
   /** What paper has beside the name, which has no notes. */
   paper?: string | undefined
-  page?: number | undefined
+  page?: Page | undefined
   href?: string | undefined
   acts?: ReactNode
   /** What it tracks and what it does: counters, limited uses, its roll. */
@@ -61,6 +63,7 @@ export function Block({
           <Note as="h3" title={name} text={note} page={page} href={href} acts={acts}>
             {name}
           </Note>
+          {typeof page === 'string' && <Playtest />}
           {kind && <p className="says">{kind}</p>}
         </div>
         {figure && (
@@ -71,7 +74,7 @@ export function Block({
         {from && <span className="from">{from}</span>}
         {(paper || page) && (
           <span className="from print-only">
-            {[paper, page && `SRD p.${page}`].filter(Boolean).join(', ')}
+            {[paper, page && citePage(page, 'SRD p.')].filter(Boolean).join(', ')}
           </span>
         )}
       </header>

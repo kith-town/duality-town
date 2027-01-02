@@ -13,6 +13,7 @@ import { strategyFor } from './routes'
 const DOMAINS = [
   'arcana',
   'blade',
+  'blood',
   'bone',
   'codex',
   'dread',

@@ -1,0 +1,78 @@
+[
+  {
+    "slug": "blood-hunter",
+    "name": "Blood Hunter",
+    "source": {
+      "book": "The Void: Blood Hunter",
+      "page": 1
+    },
+    "subclasses": ["order-of-the-lycan", "order-of-the-mutant", "order-of-the-specter"],
+    "description": "As a blood hunter, you harness the power of hemocraft—that is, blood magic—in your relentless pursuit of evil creatures.",
+    "domains": ["blood", "bone"],
+    "startingEvasion": 11,
+    "startingHitPoints": 6,
+    "classItems": "A steel needle or a vial holding a foe’s blood",
+    "hopeFeature": {
+      "name": "Blood Maledict",
+      "text": "**Spend 3 Hope** when an adversary succeeds on an attack roll within Close range to make them reroll with disadvantage."
+    },
+    "classFeatures": [
+      {
+        "name": "Crimson Rite",
+        "text": "**Mark a Hit Point** to enchant one of your active weapons with bloodthirsty power until the end of your next rest or you use this feature again. When you succeed on an attack with the enchanted weapon, it deals an extra **1d4** magic damage. This extra damage increases to **2d4** at level 2, **3d4** at level 5, and **4d4** at level 8."
+      },
+      {
+        "name": "Grim Psychometry",
+        "text": "Make a **Spellcast Roll (12)** to inspect a location within Very Close range. On a success, you have a vision of the last creature that committed violence there. Until you take a long rest or use this feature again, you have advantage on action rolls to track them or recall information about them."
+      }
+    ],
+    "backgroundQuestions": [
+      "What circumstances brought you into the art of hemocraft, and how do they shape your craft today?",
+      "Which blood relative taught you an important lesson, and how has that lesson kept you alive?",
+      "Who or what was your first kill?"
+    ],
+    "connections": [
+      "What have you heard about blood magic that makes you afraid of me or concerned for my well-being?",
+      "What act of bloodshed brought us together?",
+      "You and I learned to hunt together. What technique are we known for in our party?"
+    ]
+  },
+  {
+    "slug": "summoner",
+    "name": "Summoner",
+    "source": {
+      "book": "The Void: Summoner",
+      "page": 1
+    },
+    "subclasses": ["necromancy", "theurgy"],
+    "description": "As a summoner, you harness your occult training to call forth and command otherworldly entities that act on your behalf.",
+    "domains": ["blood", "splendor"],
+    "startingEvasion": 10,
+    "startingHitPoints": 6,
+    "classItems": "A harmless spirit trapped inside a glass bottle or a pair of mysterious coins",
+    "hopeFeature": {
+      "name": "Aid of the Spirits",
+      "text": "**Spend 3 Hope** to conjure otherworldly aid. Distribute 2 Hope among one or more other PCs within Far range, and you clear a Stress."
+    },
+    "classFeatures": [
+      {
+        "name": "Summon Entity",
+        "text": "You can summon otherworldly Entities: Fate Spirits and other Entities from your subclass. Each Entity is associated with a summoning circle below. **Mark a Stress** to summon a number of your Entities equal to your tier, and add them to the appropriate circles. You can hold a total number of Entities equal to your level. Summoned Entities stay within Very Close range, can perform harmless tasks within that range, and cannot be targeted. If a task requires an action roll, make a Spellcast Roll to command the Entity."
+      },
+      {
+        "name": "First Circle — Fate Spirit",
+        "text": "After an adversary within Very Close range makes a successful attack roll, you can command a Fate Spirit to force the adversary to reroll the attack. The spirit then disappears."
+      }
+    ],
+    "backgroundQuestions": [
+      "Someone in your community forbade you from pursuing your magical practice. Who were they, and why did you reject their authority?",
+      "When you summon otherworldly entities, what precautions do you take to ensure nothing else crosses over?",
+      "You somehow lost control of an entity, which now wanders the world. What do you fear it might do before you banish it?"
+    ],
+    "connections": [
+      "You once asked me to research an occult ritual for you. Why did I refuse?",
+      "What question do you need my help to answer?",
+      "What part of yourself do you see in me? How do you treat me because of it?"
+    ]
+  }
+]

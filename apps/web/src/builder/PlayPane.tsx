@@ -12,6 +12,7 @@ import { costsOf, shortOf, waitsFor } from './cardCosts'
 import { type Derived, TRAITS, VAULT_FOR_GOOD } from './character'
 import { CardRoll, FromVault } from './DeckMoves'
 import type { DomainCard } from './data'
+import { pageOf } from './data'
 import type { Desk } from './desk'
 import { DomainIcon, Md, working } from './marks'
 import { Note } from './Note'
@@ -255,7 +256,7 @@ function CardBlock({
           : 'Moving it from your vault into your loadout is free.'
       }`}
       paper={`${sortOf(k)}, recall ${k.recallCost}`}
-      page={k.source.page}
+      page={pageOf(k)}
       href={`/domain-cards/${k.slug}/`}
       long={isLong(k.text)}
       foot={

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { all, COLLECTIONS, type CollectionName } from '../index'
+import { all, COLLECTIONS, type CollectionName, isPlaytest, playtest, withPlaytest } from '../index'
 import { brokenLinks } from '../links'
 
 describe('daggerheart-reference', () => {
@@ -20,6 +20,25 @@ describe('daggerheart-reference', () => {
     expect(all('domain-cards')).toHaveLength(210)
     for (const d of all('domains'))
       expect(all('domain-cards').filter(c => c.domain === d.slug)).toHaveLength(21)
+  })
+
+  test('The Void: two classes, their subclasses and the Blood domain, apart from the SRD', () => {
+    expect(playtest('classes').map(c => c.slug)).toEqual(['blood-hunter', 'summoner'])
+    for (const c of playtest('classes'))
+      expect(
+        playtest('subclasses')
+          .filter(s => s.class === c.slug)
+          .map(s => s.slug)
+      ).toEqual(c.subclasses)
+    const blood = playtest('domain-cards')
+    expect(blood).toHaveLength(21)
+    for (let level = 1; level <= 10; level++)
+      expect(blood.filter(c => c.level === level)).toHaveLength(level === 1 ? 3 : 2)
+    for (const name of Object.keys(COLLECTIONS) as CollectionName[]) {
+      expect(playtest(name).every(isPlaytest)).toBe(true)
+      expect(all(name).some(isPlaytest)).toBe(false)
+      expect(withPlaytest(name)).toHaveLength(all(name).length + playtest(name).length)
+    }
   })
 
   // SRD 2.0 p.1 names the Witherwild frame Public Game Content: it is one rules section.

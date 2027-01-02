@@ -59,7 +59,7 @@ describe('entry cards', () => {
       const text = textOf(msg)
       expect(text.length).toBeLessThanOrEqual(TEXT_LIMIT + 200)
       expect(text).toContain('Daggerheart™ Compatible. Terms at Daggerheart.com.')
-      expect(text).toMatch(/SRD 2\.0 p\.\d+/)
+      expect(text).toMatch(/SRD 2\.0 p\.\d+|Playtest[\s\S]*The Void: [\w ]+ p\.\d/)
       expect(msg.allowed_mentions).toEqual({ parse: [] })
     }
   })

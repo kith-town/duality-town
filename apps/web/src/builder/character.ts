@@ -37,9 +37,9 @@ import {
   type Part,
   type SheetWeapon,
   type Stat,
-  SUBCLASS_BONUS,
   sheetWeapon,
   stat,
+  subclassBonus,
   type Target
 } from './stats'
 import { traitsLeft } from './traitSpread'
@@ -705,7 +705,7 @@ export function derive(c: Character): Derived {
   const held = [...subclassCards.flatMap(s => s.features), ...(multi?.subclass.foundation ?? [])]
   const owned = held.map(f => f.name)
   for (const f of held) {
-    const bonus = SUBCLASS_BONUS[f.name]
+    const bonus = subclassBonus(f.name, c.play.counters)
     if (bonus) bonuses.push({ label: f.name, bonus })
   }
   // Vitality's two benefits last for good, wherever the card sits.

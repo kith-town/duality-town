@@ -10,7 +10,7 @@
  * tolerates any it doesn't find, so a change there never breaks a reply here.
  */
 
-import { all } from 'daggerheart-reference'
+import { withPlaytest } from 'daggerheart-reference'
 import { type Character, type Derived, derive, upgrade } from '../../web/src/builder/character'
 import { gearPath } from '../../web/src/builder/homebrew'
 import { MAX_FEAR } from '../../web/src/campaigns/encounter'
@@ -46,7 +46,10 @@ const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : n
 const nameIn = (
   collection: 'classes' | 'subclasses' | 'ancestries' | 'communities',
   slug: unknown
-) => (typeof slug === 'string' ? (all(collection).find(e => e.slug === slug)?.name ?? null) : null)
+) =>
+  typeof slug === 'string'
+    ? (withPlaytest(collection).find(e => e.slug === slug)?.name ?? null)
+    : null
 
 /** What a character card shows, read from its body. */
 export type CharacterSummary = {

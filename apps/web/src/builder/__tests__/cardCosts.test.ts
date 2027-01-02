@@ -14,6 +14,7 @@ const unique = (list: string[]): string[] => [...new Set(list)].sort()
 const PLAIN: Record<string, string[]> = {
   'rune-ward': ['0 Hope'],
   'avatar-of-terror': ['1 Hope'],
+  'blood-puppet': ['1 Hope'],
   splendortouched: ['1 Hope', '1 Stress']
 }
 

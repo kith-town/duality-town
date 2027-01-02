@@ -1,5 +1,6 @@
 ---
 import type { CollectionName, Entity } from 'daggerheart-reference'
+import { isPlaytest, playtestFile } from 'daggerheart-reference/playtest'
 import { entryEmbed } from 'discord-bot/embed'
 import Citation from 'kithtown/ui/astro/citation'
 import ArmorTable from '../../../components/ArmorTable.astro'
@@ -14,6 +15,7 @@ import LootTable from '../../../components/LootTable.astro'
 import Md from '../../../components/Md.astro'
 import Near from '../../../components/Near.astro'
 import OfficialLink from '../../../components/OfficialLink.astro'
+import Playtest from '../../../components/Playtest.astro'
 import Seal from '../../../components/Seal.astro'
 import Side from '../../../components/Side.astro'
 import WeaponTable from '../../../components/WeaponTable.astro'
@@ -23,7 +25,7 @@ import { kindOf } from '../../../lib/entry'
 import { anchor } from '../../../lib/md'
 import { OFFICIAL } from '../../../lib/official'
 import { entryDescription } from '../../../lib/seo'
-import { all, bySlug, EDITION_SEGMENTS, ref } from '../../../lib/srd'
+import { bySlug, EDITION_SEGMENTS, ref, withPlaytest } from '../../../lib/srd'
 import { attackFigures, beastAttackFigures } from '../../../lib/statBlock'
 import { cap } from '../../../lib/words'
 import { isEmbeddable, oembedPath } from '../../../og/embed'
@@ -33,7 +35,7 @@ import '../../../styles/reference.css'
 export function getStaticPaths() {
   return EDITION_SEGMENTS.flatMap(edition =>
     SECTIONS.flatMap(({ collection }) =>
-      all(collection).map(entity => ({
+      withPlaytest(collection, edition).map(entity => ({
         params: { edition, collection, slug: entity.slug },
         props: { collection, slug: entity.slug }
       }))
@@ -42,6 +44,7 @@ export function getStaticPaths() {
 }
 
 const { collection, slug } = Astro.props as { collection: CollectionName; slug: string }
+const all = <C extends CollectionName>(c: C) => withPlaytest(c, Astro.params.edition)
 const entity = bySlug(collection, slug)
 if (!entity) throw new Error(`${collection}/${slug} not found`)
 const section = sectionOf(collection)
@@ -91,7 +94,11 @@ const asked = cls
 /** A transformation's own, beside it. */
 const questions = heritage && 'questions' in heritage ? heritage.questions : undefined
 /* More entries like this one, a short walk from it. */
-type Like = { slug: string; name: string }
+type Like = { slug: string; name: string; source: { book: string } }
+/** What a link to another entry says after its name, unless this one is playtest too. */
+const tagOf = (e: Like) => (isPlaytest(e) && !official ? 'Playtest' : undefined)
+/** The Void's own file, for a playtest entry: none of the SRD's printables have it. */
+const official = playtestFile(entity)
 type Links = { title: string; items: Like[]; whole?: { href: string; name: string } }
 const byName = <T extends Like>(items: T[]) =>
   [...items].sort((a, b) => a.name.localeCompare(b.name))
@@ -127,9 +134,7 @@ const related: Links | undefined = sub
           title: `More tier ${stat.tier} ${lower}`,
           items: around(
             byName(
-              (all(collection) as { slug: string; name: string; tier: number }[]).filter(
-                e => e.tier === stat.tier
-              )
+              (all(collection) as (Like & { tier: number })[]).filter(e => e.tier === stat.tier)
             )
           )
         }
@@ -178,6 +183,7 @@ const tier = stat?.tier ?? weapon?.tier ?? armor?.tier ?? beast?.tier
   <Fragment slot="side">
     <Side back={{ href: ref(collection), label: section.title }} title={entity.name} kind={sub ? undefined : kindOf(collection, entity)}>
       <Fragment slot="about">
+        <Playtest of={entity} />
         {sub && <p class="kind"><a href={ref('classes', sub.class)}>{parentClass?.name}</a> subclass</p>}
         {weapon?.wheelchair && <p>Combat wheelchair, {weapon.wheelchair} frame</p>}
         {beast && <p>{beast.examples}</p>}
@@ -212,12 +218,13 @@ const tier = stat?.tier ?? weapon?.tier ?? armor?.tier ?? beast?.tier
     )}
     <ErrataNote collection={collection} slug={slug} />
     {near.map(({ title, items, whole }) => (
-      <Near title={title} links={items.map((e) => ({ href: ref(collection, e.slug), name: e.name }))} whole={whole} />
+      <Near title={title} links={items.map((e) => ({ href: ref(collection, e.slug), name: e.name, about: tagOf(e) }))} whole={whole} />
     ))}
     <footer class="from-book">
       <Citation class="source" book={entity.source.book} page={entity.source.page} />
-      {card && <OfficialLink file={OFFICIAL.cards} label="Printable cards" />}
-      {(cls || sub) && <OfficialLink file={OFFICIAL.sheets} label="Character sheets" />}
+      {official && <OfficialLink file={{ title: official.book, url: official.url, note: 'Playtest material, 9 July 2026.' }} label="Playtest PDF" />}
+      {card && !official && <OfficialLink file={OFFICIAL.cards} label="Printable cards" />}
+      {(cls || sub) && !official && <OfficialLink file={OFFICIAL.sheets} label="Character sheets" />}
     </footer>
   </Fragment>
   {tier && <Seal slot="seal" word="Tier" n={tier} />}

@@ -237,6 +237,36 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
               ]
             }
     })
+  // The Void's playtest.
+  if (has('Lifeblood Talisman') && band >= 3)
+    out.push({
+      key: 'lifeblood',
+      name: 'Lifeblood Talisman',
+      gives: 'two steps lower, and it’s gone',
+      when: 'if you hold it',
+      steps: 2
+    })
+  const knight = 'Fourth Circle — Death Knight'
+  if (has('Knightly Bulwark') && band >= 3 && count(knight) > 0)
+    out.push({
+      key: 'bulwark',
+      name: 'Knightly Bulwark',
+      gives: 'your Death Knight, 1 HP fewer',
+      fewer: 1,
+      pay: spendToken(knight)
+    })
+  const spectral = ready('Spectral Form')
+  if (has('Spectral Form') && spectral)
+    out.push({
+      key: 'spectral',
+      name: 'Spectral Form',
+      gives: 'a Stress in place of your last HP',
+      last: true,
+      stress: 1,
+      pay: spectral
+    })
+  if (touched(d, 'blood') && band >= 2)
+    out.push({ key: 'blood-touched', name: 'Blood-Touched', gives: 'gain a Hope', gainHope: 1 })
   const aegis = ready('Dark Aegis')
   if (aegis && favor?.held)
     out.push({
@@ -529,7 +559,9 @@ const AFTER: Record<string, string> = {
   'Never Upstaged': 'a Stress: a token for each HP you marked',
   Spellcharge: 'magic damage: a token for each HP you marked',
   'Arcane Charge': 'magic damage: you are Charged',
-  'Wolf Form': 'a Stress: enter your Wolf Form if you marked HP'
+  'Wolf Form': 'a Stress: enter your Wolf Form if you marked HP',
+  'Power Through Pain': 'a token for each HP you marked',
+  'Scabrous Adamance': 'clear an Armor Slot if an attack marked 2 or more HP'
 }
 const ARMOR_AFTER: Record<string, string> = {
   Burning: 'an attacker in Melee marks a Stress',

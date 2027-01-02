@@ -23,6 +23,8 @@
 import ancestries from 'daggerheart-reference/data/ancestries.json'
 import classes from 'daggerheart-reference/data/classes.json'
 import communities from 'daggerheart-reference/data/communities.json'
+import playtestClasses from 'daggerheart-reference/data/playtest/classes.json'
+import playtestSubclasses from 'daggerheart-reference/data/playtest/subclasses.json'
 import subclasses from 'daggerheart-reference/data/subclasses.json'
 import { ogPath } from '../og/preview'
 import type { Sql } from './db'
@@ -48,8 +50,8 @@ export interface Meta {
 
 const names = (list: { slug: string; name: string }[]) =>
   new Map(list.map(e => [e.slug, e.name] as const))
-const CLASS = names(classes)
-const SUBCLASS = names(subclasses)
+const CLASS = names([...classes, ...playtestClasses])
+const SUBCLASS = names([...subclasses, ...playtestSubclasses])
 const ANCESTRY = names(ancestries)
 const COMMUNITY = names(communities)
 
