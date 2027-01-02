@@ -6,6 +6,7 @@
 
 import type { Item, Play } from './character'
 import { START_FAVOR } from './classPools'
+import { picksSaid } from './featurePicks'
 import { HAND_STATS, type HandBonus } from './handBonus'
 import { signed } from './stats'
 
@@ -132,6 +133,21 @@ export function describeMarks(was: Play, patch: Partial<Play>, named: Namer = ()
         ? `Shifted into ${nameOf(now.stance, named)} stance`
         : `Dropped out of ${nameOf(was.stance ?? '', named)} stance`
     )
+  if (has('picks')) {
+    const of = (p: Play, name: string) => picksSaid(name, p.picks?.[name] ?? [])
+    const names = new Set([...Object.keys(was.picks ?? {}), ...Object.keys(now.picks ?? {})])
+    for (const name of names) {
+      const to = of(now, name)
+      if (to !== of(was, name)) lines.push(to ? `${name}: ${to}` : `${name} ended`)
+    }
+  }
+  if (has('contacts')) {
+    const met = (l: Play['contacts'] = []) => l.map(k => k.name)
+    const fresh = added(met(was.contacts), met(now.contacts))
+    const gone = removed(met(was.contacts), met(now.contacts))
+    lines.push(...fresh.map(n => `Added ${n}`), ...gone.map(n => `Removed ${n}`))
+    if (!fresh.length && !gone.length) lines.push('Contact updated')
+  }
   if (has('prayer')) {
     const faces = (l: number[] | undefined) => (l?.length ? l.join(', ') : 'none')
     lines.push(`Prayer Dice: ${faces(now.prayer)}`)

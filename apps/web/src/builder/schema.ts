@@ -11,6 +11,7 @@ import { z } from 'zod'
 import { RANGES } from '../lib/words'
 import { ADVANCEMENT_KINDS, type AdvancementKind } from './advancements'
 import { type Character, TRAITS } from './character'
+import { MAX_CONTACT_NAME, MAX_CONTACTS, MAX_PICK } from './featurePicks'
 import { HAND_STATS, type HandStat, MAX_BONUS, MAX_WHY } from './handBonus'
 import {
   DAMAGE_DICE,
@@ -33,6 +34,7 @@ const slug = z.string().describe('An SRD slug, as in the data API')
 const maybe = slug.nullable()
 const trait = z.enum(TRAITS)
 const count = z.number().int().min(0)
+const picks = z.record(z.string(), z.array(z.string().max(MAX_PICK)))
 const score = z.number().int().nullable()
 
 const own = {
@@ -137,9 +139,33 @@ const play = z.object({
   beastform: maybe,
   beastBase: maybe,
   beastTrait: trait.nullable(),
+  hybrid: z
+    .object({
+      forms: z.array(slug),
+      advantages: z.array(z.string()),
+      features: z.array(z.string()).describe('Each as "<form>:<feature>"')
+    })
+    .nullable()
+    .optional()
+    .describe('What a Legendary or Mythic Hybrid is made of'),
   companionStress: count,
   counters: z.record(z.string(), count),
   stance: maybe.optional().describe('The martial stance a Martial Artist is in'),
+  picks: picks
+    .optional()
+    .describe('Choices that end at a rest or a hit, by feature: a mutagen, a Channeled element'),
+  contacts: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(40),
+        name: z.string().min(1).max(MAX_CONTACT_NAME),
+        useful: z.string().max(MAX_PICK).describe('How they could be useful'),
+        fact: z.string().max(MAX_PICK).describe("The fact chosen from the feature's list")
+      })
+    )
+    .max(MAX_CONTACTS)
+    .optional()
+    .describe('Who a Syndicate Rogue knows (Well-Connected)'),
   prayer: z
     .array(z.number().int().min(1).max(4))
     .optional()
@@ -264,6 +290,9 @@ export const characterSchema = z
       vitality: z.array(z.enum(['stress', 'hp', 'thresholds'])).optional(),
       craft: z.array(count).optional()
     }),
+    picks: picks
+      .optional()
+      .describe('What a feature has the player choose or write down for good, by its name'),
     importNotes: z.array(z.string()).optional(),
     private: z.boolean().optional().describe('Nobody else reads this sheet from its address'),
     campaign: z

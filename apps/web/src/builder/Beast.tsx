@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import { cap } from '../lib/words'
 import { type Character, type Derived, type Play, TRAITS, type Trait } from './character'
 import type { Desk } from './desk'
+import { HybridPicks } from './HybridPicks'
 import { Note } from './Note'
 import { Uses } from './Rest'
 import { askTitle, beastAsk } from './rollAsks'
@@ -12,7 +13,18 @@ import { signed } from './stats'
 import { Facet, Opts } from './trayParts'
 import { AttackBlock, damageSum } from './Weapons'
 import { Window } from './Window'
-import { basesFor, formsFor, isEvolved, isHybrid, shapeOf, transformCost } from './wilds'
+import {
+  basesFor,
+  formsFor,
+  type Hybrid,
+  hybridDone,
+  isEvolved,
+  isHybrid,
+  NO_HYBRID,
+  shapeOf,
+  transformCost,
+  trimHybrid
+} from './wilds'
 
 type PlayFn = (patch: Partial<Play>) => void
 
@@ -121,17 +133,22 @@ function BeastPicker({
   const [slug, setSlug] = useState<string | null>(null)
   const [base, setBase] = useState<string | null>(null)
   const [trait, setTrait] = useState<Trait | null>(null)
+  const [hybrid, setHybrid] = useState<Hybrid>(c.play.hybrid ?? NO_HYBRID)
   const forms = formsFor(d.tier)
   const form = forms.find(f => f.slug === slug)
-  const shape = slug ? shapeOf(slug, base) : null
+  const mixed = !!slug && isHybrid(slug)
+  const made = mixed ? trimHybrid(slug, hybrid) : null
+  const shape = slug ? shapeOf(slug, base, made) : null
+  const ready = !!shape && (!made || hybridDone(shape.slug, made))
   const stressLeft = d.stress.value - c.play.stress
   const transform = (evolution: boolean) => {
-    if (!slug || !shape) return
+    if (!slug || !ready) return
     const cost = transformCost(slug, evolution)
     play({
       beastform: slug,
       beastBase: isEvolved(slug) ? base : null,
       beastTrait: evolution ? trait : null,
+      ...(made ? { hybrid: made } : {}),
       stress: c.play.stress + cost.stress,
       hope: c.play.hope - cost.hope
     })
@@ -187,17 +204,12 @@ function BeastPicker({
               </p>
             </>
           )}
-          {(shape?.features ?? form.features).map(f => (
+          {(made ? form.features : (shape?.features ?? form.features)).map(f => (
             <p key={f.name}>
               <b>{f.name}:</b> {plain(f.text)}
             </p>
           ))}
-          {isHybrid(form.slug) && (
-            <p className="says">
-              Note the advantages and features you choose for this form in your Notes: the sheet
-              does not track them.
-            </p>
-          )}
+          {made && <HybridPicks slug={form.slug} made={made} set={setHybrid} />}
           {hasEvolution && (
             <Opts
               legend={
@@ -217,7 +229,7 @@ function BeastPicker({
             <button
               type="button"
               className="btn"
-              disabled={!shape || (byStress?.stress ?? 0) > stressLeft}
+              disabled={!ready || (byStress?.stress ?? 0) > stressLeft}
               onClick={() => transform(false)}
             >
               Transform: mark {byStress?.stress} Stress
@@ -227,7 +239,7 @@ function BeastPicker({
                 type="button"
                 className="btn ghost"
                 disabled={
-                  !shape ||
+                  !ready ||
                   !trait ||
                   c.play.hope < (byHope?.hope ?? 0) ||
                   (byHope?.stress ?? 0) > stressLeft

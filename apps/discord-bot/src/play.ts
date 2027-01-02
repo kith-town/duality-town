@@ -31,6 +31,7 @@ import {
   starved,
   surgeOf
 } from '../../web/src/builder/classPools'
+import { picksAfterHit } from '../../web/src/builder/featurePicks'
 import {
   type Advantage,
   gains,
@@ -565,7 +566,12 @@ export async function takeDamage(
   if (dm.hp > 0) {
     const m = markPatch(loaded, 'hp', dm.hp)
     if (isRefusal(m)) return m
-    patch = { ...patch, ...m.patch, ...(dm.hp >= 3 && d.stance ? { stance: null } : {}) }
+    patch = {
+      ...patch,
+      ...m.patch,
+      ...(dm.hp >= 3 && d.stance ? { stance: null } : {}),
+      ...picksAfterHit(c.play, dm.hp)
+    }
     lines.push(...m.lines)
   } else lines.push('No Hit Points marked')
   const saved = Object.keys(patch).length

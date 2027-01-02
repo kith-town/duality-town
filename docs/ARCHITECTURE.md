@@ -65,7 +65,10 @@ What is true now. The roadmap is [PLAN.md](PLAN.md).
   tooltip, and is the only place a rule is written. Levels are a list of level-ups (`leveling.ts` checks a draft and appends it); multiclassing is an
   advancement from level 5 (`multiclassOf`), a level can exchange one held card (`LevelUp.exchange`,
   `ownedCards`), and the two cards that change the sheet when taken, Vitality and Master of the
-  Craft, keep their choices in `Character.cardChoices` and stay in the vault. The Builder's pages
+  Craft, keep their choices in `Character.cardChoices` and stay in the vault. What any other feature has a
+  player choose is in `featurePicks.ts`, read from its text and kept under its name: for good in
+  `Character.picks` (Elementalist), until it ends in `play.picks` (Mutagens), a hybrid beastform's
+  parts in `play.hybrid` (`wilds.ts`). The Builder's pages
   and the sheet draw what a character holds as one block (`Block.tsx`; `PrintCard.tsx` for paper), tinted with
   its domain's or class's colour. The symbols (`marks.tsx`) give each resource one shape: Hope a diamond, a Hit Point a rounded square, Stress a slanted
   box, an Armor Slot a shield, gold a coin. Each part has its own styles in

@@ -13,6 +13,7 @@ import { newId } from '../lib/newId'
 import type { Character, Derived, Play } from './character'
 import { endSession } from './classPools'
 import { RestCards } from './DeckMoves'
+import { lunarOf, phaseName } from './featurePicks'
 import { giftsFrom, heldFeatures, type Party } from './party'
 import {
   isDone,
@@ -127,6 +128,7 @@ export function RestDialog({
       sessions: { ...sessions, [OWN_SESSIONS]: (sessions[OWN_SESSIONS] ?? 0) + 1 }
     }
     mark(patch, 'New session started')
+    const moon = lunarOf(patch, mine)
     const gained = (patch.hope ?? c.play.hope) - c.play.hope
     const from = [
       ...(luck.length ? [`${luck.join(' and ')}'s Luckbringer`] : []),
@@ -135,13 +137,16 @@ export function RestDialog({
     setStarted(
       [
         from.length ? `Gained ${gained} Hope from ${from.join(' and ')}.` : 'New session started.',
+        ...(moon ? [`Lunar Phases: ${moon}, ${phaseName(moon)}.`] : []),
         ...(patch.prayer?.length ? [`Prayer Dice: ${patch.prayer.join(', ')}.`] : [])
       ].join(' ')
     )
   }
   const rollSession = useRoll(beginSession)
   const startSession = () =>
-    throwsDice(die => newSession(c, d, party?.allies ?? [], die)) ? rollSession() : beginSession()
+    throwsDice(die => newSession(c, d, party?.allies ?? [], die, die))
+      ? rollSession()
+      : beginSession()
 
   const pick = (r: Rest) => {
     setRest(r)

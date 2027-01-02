@@ -19,7 +19,7 @@ const HIDDEN = [['play', 'notes']] satisfies GmEdit<Identity>['hidden']
 /** What a sheet changes outside its Builder. The rest (class, levels, traits, artwork) is the player's. */
 const EDITABLE = new Set([
   ...['play', 'primary', 'secondary', 'carried', 'companion', 'patron', 'stances'],
-  ...['cardChoices', 'skinDeep', 'description', 'background', 'connections']
+  ...['cardChoices', 'picks', 'skinDeep', 'description', 'background', 'connections']
 ])
 
 /** The first field of the sent edits that is not a GM's to change. */

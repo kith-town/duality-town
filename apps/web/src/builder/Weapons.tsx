@@ -86,6 +86,7 @@ export const damageSum = (w: Dealt, d: Derived): string[] => [
   `${w.dice} ${w.name}`,
   ...(d.rollBonus ? [`${signed(d.rollBonus)} Gifted`] : []),
   ...(d.shadowBonus ? [`${signed(d.shadowBonus)} Shadow-Touched`] : []),
+  ...d.picked.damage.map(p => `${signed(p.value)} ${p.label}`),
   ...(d.stance?.damage ? [`${signed(d.stance.damage)} Favored stance`] : []),
   ...(d.trainingBonus && w.type.includes('physical')
     ? [`${signed(d.trainingBonus)} Combat Training${w.magic ? ', physical only' : ''}`]

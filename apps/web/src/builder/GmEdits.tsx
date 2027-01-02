@@ -127,6 +127,18 @@ function answersBack(now: readonly string[], before: readonly string[], after: r
   return back
 }
 
+type Lists = Record<string, string[]>
+
+/** The same for what each feature had the player write: a list to each. */
+function picksBack(now: Lists, before: Lists, after: Lists): Lists | undefined {
+  const names = [...new Set([now, before, after].flatMap(x => Object.keys(x)))]
+  const back = names.flatMap(name => {
+    const list = answersBack(now[name] ?? [], before[name] ?? [], after[name] ?? [])
+    return before[name] || list.some(Boolean) ? [[name, list] as const] : []
+  })
+  return back.length ? Object.fromEntries(back) : undefined
+}
+
 /** The character with one GM edit taken back; the same one when nothing of it still stands. */
 export function withoutEdit(c: Character, rows: readonly LogRow[]): Character {
   const blank = newCharacter(c.id)
@@ -138,7 +150,9 @@ export function withoutEdit(c: Character, rows: readonly LogRow[]): Character {
         ? { ...(wayBack(c.play, filled(before), filled(after)) as Play), notes: c.play.notes }
         : ANSWERS.includes(field)
           ? answersBack(c[key] as string[], (before ?? []) as string[], (after ?? []) as string[])
-          : wayBack(c[key], before ?? blank[key], after ?? blank[key])
+          : field === 'picks'
+            ? picksBack(c.picks ?? {}, (before ?? {}) as Lists, (after ?? {}) as Lists)
+            : wayBack(c[key], before ?? blank[key], after ?? blank[key])
     if (back === undefined) delete next[field]
     else next[field] = back
   }

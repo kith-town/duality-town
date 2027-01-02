@@ -3,8 +3,10 @@
 import { keepPlace, pressable } from 'kithtown/ui/focus'
 import { Button } from 'kithtown/ui/react/button'
 import { useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { type Item, item, MAX_QTY, type Play } from './character'
 import type { Desk } from './desk'
+import { ItemPicker } from './ItemPicker'
 import { Count, NoteIn, OwnForm } from './OwnForm'
 import { NOUN } from './rests'
 import { rollDamage } from './rolls'
@@ -67,6 +69,7 @@ function Drink({
 export function Inventory({ desk: { c, d, play, readOnly, own } }: { desk: Desk }) {
   /** Which item is open for changes, by its place in the bag. */
   const [editing, setEditing] = useState<number | null>(null)
+  const [picking, setPicking] = useState(false)
   const items = c.play.inventory
   const put = (next: Item[]) => play({ inventory: next })
   const drink = (name: string, taken: () => Partial<Play>, used?: () => void) =>
@@ -184,8 +187,20 @@ export function Inventory({ desk: { c, d, play, readOnly, own } }: { desk: Desk 
       {list(true)}
       {list(false)}
       {editing === null && !readOnly && (
-        <ItemForm label="Add an item" submit="Add" onSubmit={next => put([...items, next])} />
+        <>
+          <ItemForm label="Add an item" submit="Add" onSubmit={next => put([...items, next])} />
+          <div>
+            <button type="button" className="lnk" onClick={() => setPicking(true)}>
+              Choose from the SRD
+            </button>
+          </div>
+        </>
       )}
+      {picking &&
+        createPortal(
+          <ItemPicker items={items} put={put} close={() => setPicking(false)} />,
+          document.body
+        )}
     </div>
   )
 }
@@ -238,7 +253,7 @@ function ItemForm({
           fewer="One fewer"
           more="One more"
         />
-        <NoteIn value={note} set={setNote} max={200} />
+        <NoteIn value={note} set={setNote} max={400} />
       </div>
     </OwnForm>
   )

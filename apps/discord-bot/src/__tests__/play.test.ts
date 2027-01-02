@@ -225,6 +225,19 @@ describe('marks, damage and rests', () => {
     expect(after.armor).toBe(1)
   })
 
+  test('Severe damage ends a Druid’s Channeling, and less does not', async () => {
+    const left = async (amount: number) => {
+      const s = seeded(
+        { picks: { 'Elemental Incarnation': ['Fire'] } },
+        { class: 'druid', subclass: 'warden-of-the-elements' }
+      )
+      await handle(slash('damage', [opt('amount', amount, 4)]), s.ctx)
+      return (await s.sheet()).play.picks as unknown
+    }
+    expect(await left(40)).toEqual({})
+    expect(await left(1)).toEqual({ 'Elemental Incarnation': ['Fire'] })
+  })
+
   test('a long rest clears all Stress and says what the GM gains', async () => {
     const s = seeded({ stress: 4 })
     const text = textOf(

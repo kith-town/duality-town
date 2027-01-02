@@ -4,6 +4,7 @@ import { ANCESTRIES, COMMUNITIES, find, TRANSFORMATIONS } from './data'
 import { FeatureBlocks } from './EntryParts'
 import { Matrix, type Row, Rule } from './Matrix'
 import { Md } from './marks'
+import { KeptHere } from './PickControls'
 import { href } from './store'
 import { setTransformation } from './transform'
 import { usePeek } from './usePeek'
@@ -61,18 +62,21 @@ export function AncestryStep({ c, set }: StepProps) {
           kind="Ancestry feature"
           page={a.source.page}
           href={`/ancestries/${a.slug}/`}
-          foot={i =>
-            !whole && (
-              <button
-                type="button"
-                className="mini"
-                aria-pressed={taken[i] === a.slug}
-                onClick={() => takeOne(a.slug, i)}
-              >
-                {taken[i] === a.slug ? 'Taken ✓' : 'Take only this feature'}
-              </button>
-            )
-          }
+          foot={i => (
+            <>
+              {taken[i] === a.slug && <KeptHere name={a.features[i]?.name} c={c} set={set} />}
+              {!whole && (
+                <button
+                  type="button"
+                  className="mini"
+                  aria-pressed={taken[i] === a.slug}
+                  onClick={() => takeOne(a.slug, i)}
+                >
+                  {taken[i] === a.slug ? 'Taken ✓' : 'Take only this feature'}
+                </button>
+              )}
+            </>
+          )}
         />
         {!whole && (
           <p className="says">
@@ -133,6 +137,7 @@ export function CommunityStep({ c, set }: StepProps) {
           kind="Community feature"
           page={k.source.page}
           href={`/communities/${k.slug}/`}
+          foot={i => chosen && <KeptHere name={k.features[i]?.name} c={c} set={set} />}
         />
         <p className="wz-about">
           <b>Often:</b> {k.adjectives.join(', ')}.

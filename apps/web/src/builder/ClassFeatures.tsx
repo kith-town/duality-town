@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { type ReactNode, useId } from 'react'
+import { Contacts } from './Contacts'
 import { MAX_FEED } from './character'
 import {
   type Form,
@@ -11,8 +12,10 @@ import {
   switchForm
 } from './classPools'
 import type { Desk } from './desk'
+import { keptFields, SPHERES } from './featurePicks'
 import { Mini } from './Mini'
 import { Track } from './marks'
+import { Channel, Kept, Lunar, MutagenPick, TranscendencePick, WardType } from './PickControls'
 import { askTitle, canPay, featureAttack } from './rollAsks'
 import { StancePanel } from './StancePanel'
 import { updateCharacter } from './store'
@@ -20,6 +23,7 @@ import { updateCharacter } from './store'
 /** The patron's name and sphere of influence, which the SRD has a Warlock write on the sheet (p.26). */
 function PatronLines({ desk: { c, d, readOnly } }: { desk: Desk }) {
   const patron = c.patron ?? { name: '', sphere: '' }
+  const spheres = useId()
   const set = (patch: Partial<typeof patron>) =>
     updateCharacter(c.id, x => ({
       ...x,
@@ -38,10 +42,20 @@ function PatronLines({ desk: { c, d, readOnly } }: { desk: Desk }) {
         ) : (
           <label key={k}>
             {label}
-            <input value={patron[k]} maxLength={80} onChange={e => set({ [k]: e.target.value })} />
+            <input
+              value={patron[k]}
+              maxLength={80}
+              list={k === 'sphere' ? spheres : undefined}
+              onChange={e => set({ [k]: e.target.value })}
+            />
           </label>
         )
       })}
+      <datalist id={spheres}>
+        {SPHERES.map(s => (
+          <option key={s} value={s} />
+        ))}
+      </datalist>
       <span>
         Patron Die <b>d{patronDie(d)}</b>
       </span>
@@ -91,7 +105,28 @@ function FormSwitch({ form, desk: { c, d, play } }: { form: Form; desk: Desk }) 
 /** Whatever a feature's card does beyond its uses and its counter; null for most. */
 export function classExtra(name: string, desk: Desk): ReactNode {
   const { c, d, play, roll, own } = desk
+  if (keptFields(name))
+    return (
+      <Kept
+        name={name}
+        picks={c.picks}
+        readOnly={desk.readOnly}
+        set={picks => updateCharacter(c.id, x => ({ ...x, picks: picks(x.picks) }))}
+      />
+    )
   switch (name) {
+    case 'Mutagens':
+      return <MutagenPick desk={desk} />
+    case 'Elemental Incarnation':
+      return <Channel desk={desk} />
+    case 'Transcendence':
+      return <TranscendencePick desk={desk} />
+    case 'Lunar Phases':
+      return <Lunar desk={desk} />
+    case 'Vital Ward':
+      return <WardType desk={desk} />
+    case 'Well-Connected':
+      return <Contacts desk={desk} />
     case 'Combo Strike':
       return d.comboDie ? (
         <span className="feed">

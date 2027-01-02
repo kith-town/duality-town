@@ -42,7 +42,11 @@ export const diceContext = (d: Derived): DiceContext => ({
   level: d.level,
   // Gifted adds to rolls, not to the trait itself. A multiclass has two Spellcast traits: a roll starts from the better one.
   spellcast: Math.max(0, ...d.spellcastTraits.map(t => d.traits[t]?.value ?? 0)) - d.rollBonus,
-  damage: d.rollBonus + d.shadowBonus + (d.stance?.damage ?? 0),
+  damage:
+    d.rollBonus +
+    d.shadowBonus +
+    (d.stance?.damage ?? 0) +
+    d.picked.damage.reduce((n, p) => n + p.value, 0),
   physical: d.trainingBonus
 })
 

@@ -307,6 +307,7 @@ export function takeRest(
       shortRests: rest === 'short' ? (play.shortRests ?? 0) + 1 : 0,
       companionStress: companion,
       ...(sheet.ended?.patch.stance === null ? { stance: null } : {}),
+      ...(sheet.ended?.patch.picks ? { picks: sheet.ended.patch.picks } : {}),
       ...(fed ? { feed: feed - 1 } : {}),
       ...(Object.keys({ ...before, ...counters }).some(k => before[k] !== counters[k])
         ? { counters }

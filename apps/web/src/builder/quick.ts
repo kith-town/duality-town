@@ -21,6 +21,7 @@ import {
   TRAITS
 } from './character'
 import { ANCESTRIES, ARMOR, CLASSES, COMMUNITIES, DOMAIN_CARDS, find, WEAPONS } from './data'
+import { randomPicks } from './featurePicks'
 import { suggestTraits } from './traitSpread'
 
 /** A number in [0, 1), as Math.random gives. Tests pass their own. */
@@ -161,7 +162,10 @@ export function quickCharacter(
     experiences: [exp1, exp2],
     cards: cards.slice(0, startCards({ subclass: subclass?.slug ?? null }))
   }
-  return withTraits(c)
+  const ancestry = find.ancestry(c.ancestry)
+  const holds = [...(subclass?.foundation ?? []), ...(ancestry?.features ?? [])].map(f => f.name)
+  const picks = randomPicks(holds, list => pick(list, rng))
+  return withTraits({ ...c, ...(Object.keys(picks).length ? { picks } : {}) })
 }
 
 /** Give the build the site's suggested trait spread. */
