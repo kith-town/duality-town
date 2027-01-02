@@ -11,7 +11,7 @@ import { sessionState, subscribeSession } from '../lib/auth/session'
 import { isPlayed, pruneLast } from '../lib/lastOpened'
 import { keepAway, keptAway } from './awayCampaigns'
 import { forgetSections, keepSections } from './kithSection'
-import type { Invited, TableInfo } from './protocol'
+import type { Invited, RollPage, TableInfo } from './protocol'
 import { dropTable } from './socket'
 
 export type TablesState = {
@@ -217,6 +217,26 @@ export async function handOverTable(id: string, accountId: string): Promise<void
 export async function closeTable(id: string): Promise<void> {
   await call(`${id}/`, { method: 'DELETE' })
   forget(id)
+}
+
+/**
+ * Its GM puts a campaign of this site's own on Kith.town: whether it is there now. False: Kith.town
+ * has it ready, and links it once they sign in there.
+ */
+export async function linkTable(id: string): Promise<boolean> {
+  const side = (await (await call(`${id}/kith/link/`, { method: 'POST' })).json()) as {
+    campaignId: string | null
+  }
+  if (side.campaignId === null) return false
+  await refreshTables()
+  return true
+}
+
+/** The campaign's rolls made before the one with the id `before`. */
+export async function readRolls(id: string, before: string): Promise<RollPage> {
+  return (await (
+    await call(`${id}/rolls/?before=${encodeURIComponent(before)}`)
+  ).json()) as RollPage
 }
 
 function forget(id: string) {

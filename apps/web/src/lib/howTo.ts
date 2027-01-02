@@ -132,7 +132,7 @@ export const HOW_TO: HowTo = {
         }
       ],
       notes: [
-        '**Each time you play,** press “Start session”. It resets once-per-session uses, clears the roll list and adds today to your session log. It cannot be undone. A player has to join first.',
+        '**Each time you play,** press “Start session”. It resets once-per-session uses and adds today to your session log. It cannot be undone. A player has to join first.',
         '**When the party levels up,** press “Level up the party” on the Party tab. Each player’s sheet takes them through it, and you see who’s done.',
         '**Playing in person?** You can also add characters by name and level, so your players need no accounts.'
       ],

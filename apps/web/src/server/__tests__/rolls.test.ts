@@ -1,6 +1,13 @@
 import { Database } from 'bun:sqlite'
 import { expect, it } from 'bun:test'
-import { type ClientMessage, MAX_ROLLS, readClientMessage } from '../../table/protocol'
+import {
+  type ClientMessage,
+  MAX_ROLLS,
+  ROLLS_PAGE,
+  readClientMessage,
+  type TableRoll
+} from '../../table/protocol'
+import { joined, rowOf } from '../../table/rolls'
 import type { RoomSql } from '../table/room'
 import { TableLogic } from '../table/room'
 
@@ -20,7 +27,7 @@ function table() {
   let at = 100_000
   const say = (who: string, m: ClientMessage) => room.apply(who, m, ++at)
   const see = (who: string) => room.snapshot(who)
-  return { say, see }
+  return { room, say, see }
 }
 let n = 0
 const roll = (fear: number, label = 'Agility'): ClientMessage => ({
@@ -49,13 +56,68 @@ it('hears a roll sent twice once, so it posts once', () => {
   expect(t.see('gm')?.rolls?.length).toBe(1)
 })
 
-it('keeps the last rolls of the session, newest first', () => {
+const labels = (rolls: readonly TableRoll[] = []) => rolls.map(one => one.label)
+
+it('keeps every session’s rolls: the newest in the snapshot, the older ones a page at a time', () => {
   const t = table()
-  for (let n = 0; n < MAX_ROLLS + 5; n++) t.say('rae', roll(0, `r${n}`))
-  const kept = t.see('gm')?.rolls ?? []
-  expect([kept.length, kept[0]?.label]).toEqual([MAX_ROLLS, `r${MAX_ROLLS + 4}`])
+  const last = ROLLS_PAGE * 2
+  for (let i = 0; i <= last; i++) t.say('rae', roll(1, `r${i}`))
   t.say('gm', { type: 'session' })
+  const seen = t.see('gm')
+  expect(seen?.rolls?.length).toBe(ROLLS_PAGE)
+  expect(seen?.moreRolls).toBe(true)
+  expect(seen?.rolls?.[0]).toMatchObject({ label: `r${last}`, player: 'Rae' })
+  // Fear nobody added goes with its session.
+  expect(seen?.rolls?.some(one => one.fear > 0)).toBe(false)
+
+  const second = t.room.rollPage(seen?.rolls?.at(-1)?.id)
+  expect([second.more, second.rolls[0]?.label]).toEqual([true, `r${last - ROLLS_PAGE}`])
+  const third = t.room.rollPage(second.rolls.at(-1)?.id)
+  expect([third.more, labels(third.rolls)]).toEqual([false, ['r0']])
+  expect(t.room.rollPage('no such roll')).toEqual({ rolls: [], more: false })
+})
+
+it('lets go of the oldest past what it keeps', () => {
+  const t = table()
+  for (let i = 0; i < MAX_ROLLS + 5; i++) t.say('rae', roll(0, `r${i}`))
+  const counted: string[] = []
+  for (let page = t.room.rollPage(); ; page = t.room.rollPage(page.rolls.at(-1)?.id)) {
+    counted.push(...labels(page.rolls))
+    if (!page.more) break
+  }
+  expect([counted.length, counted.at(-1)]).toEqual([MAX_ROLLS, 'r5'])
+})
+
+it('names whoever rolled as they are called now, and forgets a deleted account’s', () => {
+  const t = table()
+  t.say('rae', roll(0))
+  t.room.seat({ accountId: 'rae', name: 'Rae B' }, 2)
+  expect(t.see('gm')?.rolls?.[0]?.player).toBe('Rae B')
+  t.room.unseat('rae')
+  expect(t.see('gm')?.rolls?.[0]).toMatchObject({ who: 'Mira', player: 'A former player' })
+  expect(t.room.forgetRolls('rae')).toBe(true)
   expect(t.see('gm')?.rolls).toEqual([])
+})
+
+it('lists older rolls under the room’s newest', () => {
+  const at = (id: number, fear = 0): TableRoll => ({
+    ...{ id: `${id}`, at: id, who: 'Mira', player: 'Rae', label: 'Agility', result: '9' },
+    ...{ detail: '', tone: 'fear' as const, fear }
+  })
+  const read = { rolls: [at(3), at(2, 1), at(1)], more: true, session: 1 }
+  const ids = (now: ReturnType<typeof joined>) => now?.rolls.map(one => one.id)
+  const now = { rolls: [at(4), at(3)], moreRolls: true as const, session: 1 }
+  expect(ids(joined(read, now))).toEqual(['4', '3', '2', '1'])
+  expect(joined(read, now)?.rolls[2]?.fear).toBe(1)
+  expect(joined(read, { ...now, session: 2 })?.rolls[2]?.fear).toBe(0)
+  // Away long enough that some are in neither: they are read again.
+  expect(joined(read, { ...now, rolls: [at(9), at(8)] })).toBeNull()
+  expect(rowOf(at(2, 1), true)).toMatchObject({
+    who: 'Rae',
+    character: 'Mira',
+    action: { label: '+1 Fear' }
+  })
+  expect(rowOf(at(2, 1), false).action).toBeUndefined()
 })
 
 it('reads only a whole roll', () => {

@@ -58,11 +58,15 @@ PLAN.md's Phase 4, built the way salvageunion.io builds its Game rooms (SU-SRD A
   the GM. An edit is saved to the player's own character in D1, not to the room
   (`src/server/gmSheets.ts`, `handleGmEdit` of `kithtown/saving/d1`), which then shows the newer
   copy; the player's pages take it from the account. Each edit stays in the sheet's Log as a GM
-  edit. Rolls, rests, levels, the build, artwork and sharing stay the player's, and their private
+  edit, which the player can undo there, and their sheet says what changed while they were away.
+  Rolls, rests, levels, the build, artwork and sharing stay the player's, and their private
   notes are never sent to the GM. The room's `suggestions` and `answers` tables stay, unwritten.
 - **Rolls on a seated character's sheet show to the whole table** (`campaigns/RollFeed.tsx`), kept
-  in the room until the next session starts, thirty at most. A roll with Fear does not raise the
-  Fear by itself: the GM adds it with one press (Jrvs, December 2026), once, whichever device.
+  in the room (`MAX_ROLLS`) with who rolled, so an old session's are still there. The snapshot has
+  the newest thirty and `GET /api/tables/<id>/rolls/` the older ones, a page at a time; names are as
+  they are now. A roll with Fear does not raise the
+  Fear by itself: the GM adds it with one press (Jrvs, December 2026), once, whichever device, until
+  the next session starts.
 
 ## Licence
 

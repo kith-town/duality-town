@@ -131,7 +131,7 @@ export function useTableRolls(
     })
   }
   const shown = !!sent?.id && !!party?.shown?.includes(sent.id)
-  // Said once: the table lets go of its rolls when the next session starts.
+  // Said once: the room sends only its newest rolls, and this one may not be among them for long.
   useEffect(() => {
     if (shown) setSent(s => s && { ...s, seen: true })
   }, [shown])

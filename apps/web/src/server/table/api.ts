@@ -1,6 +1,7 @@
 /** What a table's room is told and answers, for the Worker's side of it. */
 
 import type { StopHeard } from 'kithtown/kith/worker'
+import type { RollPage } from '../../table/protocol'
 import type { GmEdited } from '../gmSheets'
 import type { Played } from '../kithCharacter'
 import type { StopRaised, StopTurn } from './pause'
@@ -19,6 +20,8 @@ export type TableRoomApi = {
   assign(accountId: string, character: unknown): void
   dropCharacter(accountId: string, characterId: string): void
   gmEdited(accountId: string, character: GmEdited): void
+  rollPage(before?: string): RollPage
+  forgetRolls(accountId: string): void
   addFear(change: number): void
   characterOf(accountId: string): string | null
   played(accountIds: string[]): (Played | null)[] | null

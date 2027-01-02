@@ -3,7 +3,7 @@ import { cap } from '../lib/words'
 import { ADVANCEMENTS } from './advancements'
 import { type Advancement, type Character, isAchievementLevel } from './character'
 import { find } from './data'
-import { GmEdits, OwnGmEdits } from './GmEdits'
+import { GmEdits } from './GmEdits'
 import type { RollLog } from './rollLog'
 import { tint } from './tint'
 import { UndoLevel } from './UndoLevel'
@@ -107,7 +107,7 @@ export function SheetLog({
           </p>
         )}
       </div>
-      {own ? <OwnGmEdits c={c} /> : gmEdits && <GmEdits rows={gmEdits} />}
+      {gmEdits && <GmEdits rows={gmEdits} {...(own ? { c } : {})} />}
     </section>
   )
 }

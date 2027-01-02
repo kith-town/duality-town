@@ -58,5 +58,8 @@ export const MIGRATIONS = [
      account_id text not null,
      applied integer not null,
      at integer not null
-   );`
+   );`,
+  // Who rolled, and whose seat the roll was for.
+  `alter table rolls add column account_id text;
+   alter table rolls add column seat text;`
 ]

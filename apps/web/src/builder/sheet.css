@@ -1223,6 +1223,23 @@ button.th-band:hover:not(:disabled) {
 .sheet-lead .suggestion {
   background: color-mix(in srgb, #fff 17%, var(--dark));
 }
+/* What the GM changed while the player was away (`<st-gm-edits>`), as a suggestion is. */
+.gm-missed {
+  --st-ink: var(--ink);
+  --st-line: transparent;
+  --st-radius: 12px;
+  --st-sunken: color-mix(in srgb, var(--gold) 24%, var(--light));
+  --st-text-md: var(--fs-small);
+}
+.sheet-lead .gm-missed {
+  --st-ground: transparent;
+  --st-raised: transparent;
+  --st-sunken: color-mix(in srgb, #fff 17%, var(--dark));
+}
+/* Under the lines of the edit it takes back. */
+.level-ups > li > .log-undo {
+  grid-column: 2;
+}
 /* What has not reached the account yet: a strip the width of the window, over the halves. */
 .save-notice > p {
   margin: 0;

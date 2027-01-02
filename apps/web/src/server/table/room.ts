@@ -33,15 +33,16 @@ import {
   type ClientMessage,
   MAX_ROLLS,
   type Role,
+  type RollPage,
   type RollSaid,
   type Seat,
-  type TableRoll,
   type TableSnapshot
 } from '../../table/protocol'
 import type { GmEdited } from '../gmSheets'
 import { type Played, playedOf } from '../kithCharacter'
 import type { Kept, Person } from './api'
 import type { StopRaised, StopTurn } from './pause'
+import { rollPage } from './rolls'
 import { type Meta, MIGRATIONS } from './schema'
 
 /** The Durable Object's SQLite (the kit's `storageSql`), or `bun:sqlite` in a test. */
@@ -294,13 +295,15 @@ export class TableLogic {
       // Heard already: it is shown, and posted, once.
       if (this.sql.exec('select 1 from rolls where id = ?', m.id).length > 0) return 'ignored'
       this.sql.exec(
-        'insert into rolls (id, body, at) values (?, ?, ?)',
+        'insert into rolls (id, body, at, account_id, seat) values (?, ?, ?, ?, ?)',
         m.id,
         JSON.stringify(m.roll),
-        now
+        now,
+        accountId,
+        accountId
       )
       this.sql.exec(
-        'delete from rolls where id not in (select id from rolls order by at desc, id limit ?)',
+        'delete from rolls where rowid <= (select max(rowid) from rolls) - ?',
         MAX_ROLLS
       )
       return 'changed'
@@ -336,7 +339,10 @@ export class TableLogic {
     }
     if (m.type === 'session') {
       if (this.sessionJustStarted(now)) return 'ignored'
-      this.sql.exec('delete from rolls')
+      // The rolls stay. Fear nobody added from the last session's is not offered in this one.
+      this.sql.exec(
+        "update rolls set body = json_set(body, '$.fear', 0) where json_extract(body, '$.fear') > 0"
+      )
       this.set('session', (this.get('session') ?? 0) + 1)
       this.set('sessionAt', now)
       return 'changed'
@@ -349,6 +355,18 @@ export class TableLogic {
     else if (m.type === 'rules') this.set('rules', m.rules)
     else this.set('countdowns', m.countdowns)
     return 'changed'
+  }
+
+  /** The rolls made before the one with the id `before`, or the newest: a page of them, newest first. */
+  rollPage(before?: string): RollPage {
+    return rollPage(this.sql, this.get('gm'), before)
+  }
+
+  /** An account deleted here takes its rolls with it. False when it had none. */
+  forgetRolls(accountId: string): boolean {
+    return (
+      this.sql.exec('delete from rolls where account_id = ? returning id', accountId).length > 0
+    )
   }
 
   /**
@@ -548,11 +566,7 @@ export class TableLogic {
         })
       )
     const levelUp = this.get('levelUp')
-    const rolls = this.sql
-      .exec<{ id: string; body: string; at: number }>(
-        'select id, body, at from rolls order by at desc, id'
-      )
-      .map((r): TableRoll => ({ ...(JSON.parse(r.body) as RollSaid), id: r.id, at: r.at }))
+    const { rolls, more } = this.rollPage()
     return {
       type: 'table',
       id: this.get('id') ?? '',
@@ -565,6 +579,7 @@ export class TableLogic {
       seats,
       suggestions: [],
       rolls,
+      ...(more ? { moreRolls: true } : {}),
       session: this.get('session') ?? 0,
       ...(levelUp ? { levelUp } : {}),
       stop: stopSeen(this.stopState(), { account: you, runs: role === 'gm' }),

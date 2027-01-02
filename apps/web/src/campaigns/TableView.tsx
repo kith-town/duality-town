@@ -23,6 +23,7 @@ import { TableStop } from '../table/stop'
 import { closeTable, useTables } from '../table/tables'
 import { CampaignFrame, TAB_NAMES, WhoIsIn } from './CampaignFrame'
 import { TableCountdowns } from './Countdowns'
+import { Hearing } from './Hearing'
 import { answerWanted, PlayerKith, useKith } from './KithTab'
 import { PartyCard } from './PartyCard'
 import { NO_CHARACTER, NOT_IN_YET, Told } from './parts'
@@ -184,63 +185,69 @@ export function TableView({ id, tab }: { id: string; tab: PlayerTab }) {
       >
         <div className={tab === 'overview' ? 'pane-body two' : 'pane-body'}>
           {tab === 'overview' && (
-            <Part name="Your character">
-              <select
-                value={assigned?.id ?? ''}
-                aria-label="Assign one of your characters to this campaign"
-                disabled={!live}
-                onChange={e => assign(e.target.value)}
-              >
-                <option value="">
-                  {characters.length ? 'Assign a character…' : 'No characters yet'}
-                </option>
-                {assigned && !mine && (
-                  <option value={assigned.id}>
-                    {assigned.name || UNNAMED} (on another device)
+            <div className="parts">
+              <Part name="Your character">
+                <select
+                  value={assigned?.id ?? ''}
+                  aria-label="Assign one of your characters to this campaign"
+                  disabled={!live}
+                  onChange={e => assign(e.target.value)}
+                >
+                  <option value="">
+                    {characters.length ? 'Assign a character…' : 'No characters yet'}
                   </option>
-                )}
-                {characters.map(x => (
-                  <option key={x.id} value={x.id}>
-                    {callName(x)}
-                  </option>
-                ))}
-              </select>
-              {mine ? (
-                <>
-                  {phone && (
-                    <a className="btn" href={builder.sheet(mine.id)}>
-                      Open sheet
-                    </a>
+                  {assigned && !mine && (
+                    <option value={assigned.id}>
+                      {assigned.name || UNNAMED} (on another device)
+                    </option>
                   )}
-                  <PartyCard c={mine} own sheet={builder.sheet(mine.id)} />
-                  <div role="status">
-                    {atLastHitPoint(mine) && (
-                      <p className="notice">
-                        Last Hit Point marked.{' '}
-                        <a href={builder.sheet(mine.id)}>Make a death move on your sheet</a>.
-                      </p>
+                  {characters.map(x => (
+                    <option key={x.id} value={x.id}>
+                      {callName(x)}
+                    </option>
+                  ))}
+                </select>
+                {mine ? (
+                  <>
+                    {phone && (
+                      <a className="btn" href={builder.sheet(mine.id)}>
+                        Open sheet
+                      </a>
                     )}
-                  </div>
-                </>
-              ) : assigned ? (
-                <>
-                  <PartyCard c={upgrade(assigned)} />
-                  <p className="says">
-                    This character was made on another device. Open the{' '}
-                    <a href="/build/">Builder</a> on this device once while signed in, then you can
-                    play from its sheet.
-                  </p>
-                </>
-              ) : (
-                <>
-                  <p className="says">Pick your character. The GM and the party can see them.</p>
-                  {/* Its finished sheet offers to play it here (`builder/SeatWaiting.tsx`). */}
-                  <a className={characters.length ? 'btn ghost' : 'btn'} href={builder.start(null)}>
-                    New character for {table.name.trim() || 'this campaign'}
-                  </a>
-                </>
-              )}
-            </Part>
+                    <PartyCard c={mine} own sheet={builder.sheet(mine.id)} />
+                    <div role="status">
+                      {atLastHitPoint(mine) && (
+                        <p className="notice">
+                          Last Hit Point marked.{' '}
+                          <a href={builder.sheet(mine.id)}>Make a death move on your sheet</a>.
+                        </p>
+                      )}
+                    </div>
+                  </>
+                ) : assigned ? (
+                  <>
+                    <PartyCard c={upgrade(assigned)} />
+                    <p className="says">
+                      This character was made on another device. Open the{' '}
+                      <a href="/build/">Builder</a> on this device once while signed in, then you
+                      can play from its sheet.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="says">Pick your character. The GM and the party can see them.</p>
+                    {/* Its finished sheet offers to play it here (`builder/SeatWaiting.tsx`). */}
+                    <a
+                      className={characters.length ? 'btn ghost' : 'btn'}
+                      href={builder.start(null)}
+                    >
+                      New character for {table.name.trim() || 'this campaign'}
+                    </a>
+                  </>
+                )}
+              </Part>
+              {kithCampaignId && <Hearing id={id} />}
+            </div>
           )}
 
           {tab === 'party' && (
