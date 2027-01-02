@@ -182,7 +182,9 @@ function describeEntry(collection: CollectionName, e: Entity<CollectionName>): D
           `### Foundation\n${features(s.foundation)}`,
           `### Specialization\n${features(s.specialization)}`,
           `### Mastery\n${features(s.mastery)}`
-        ].join('\n\n')
+        ]
+          .filter(Boolean)
+          .join('\n\n')
       }
     }
     case 'beastforms': {

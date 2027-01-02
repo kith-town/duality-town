@@ -188,7 +188,7 @@ const tier = stat?.tier ?? weapon?.tier ?? armor?.tier ?? beast?.tier
         {weapon?.wheelchair && <p>Combat wheelchair, {weapon.wheelchair} frame</p>}
         {beast && <p>{beast.examples}</p>}
         {domain && <p><EntryLinks collection="classes" slugs={domainClasses} /></p>}
-        {(sub ?? domain) && <Md text={(sub ?? domain)?.description ?? ''} />}
+        {(sub ?? domain)?.description && <Md text={(sub ?? domain)?.description ?? ''} />}
         {stat && <p>{stat.description}</p>}
         {heritage && 'adjectives' in heritage && <p>Often {heritage.adjectives.join(', ')}.</p>}
       </Fragment>
@@ -239,7 +239,7 @@ const tier = stat?.tier ?? weapon?.tier ?? armor?.tier ?? beast?.tier
         {subclasses.map((s) => (
           <article class="blk">
             <header class="blk-head"><h3><a href={ref('subclasses', s.slug)}>{s.name}</a></h3></header>
-            <Md text={s.description} />
+            {s.description && <Md text={s.description} />}
           </article>
         ))}
       </div>

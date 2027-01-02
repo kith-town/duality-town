@@ -82,6 +82,16 @@ export function LastMarks({
   )
 }
 
+/** Each death move in the SRD's words ("Death"), its opening and what its roll does. */
+export const DEATH_MOVES = {
+  'Blaze of Glory':
+    'Take one final action. It automatically critically succeeds (with GM approval), and then you cross through the veil of death.',
+  'Avoid Death':
+    'Your character avoids death and faces the consequences. After your character falls unconscious, roll your Hope Die. If its value is equal to or less than your character’s level, they gain a scar.',
+  'Risk It All':
+    'Roll your Duality Dice. If the Hope Die is higher, your character stays on their feet and clears a number of Hit Points or Stress equal to the value of the Hope Die. If the Fear Die is higher, your character crosses through the veil of death. If the Duality Dice show matching results, your character stays up and clears all Hit Points and Stress.'
+}
+
 const AGAIN = 'Ready for a new death move'
 
 /** The three death moves in a window, and what the one taken came to. */
@@ -146,15 +156,10 @@ export function DeathMove({
     })
   })
 
-  const level = `at ${d.level} or under, gain a scar`
   const moves: readonly (readonly [string, string, () => void])[] = [
-    ['Blaze of Glory', 'One final action, a critical success. Then the character dies.', blaze],
-    ['Avoid Death', `Fall unconscious, and roll your Hope Die (d${hopeDie}): ${level}.`, avoid],
-    [
-      'Risk It All',
-      `Roll your Duality Dice (Hope d${hopeDie}, Fear d12). On Hope, clear marks. On Fear, die.`,
-      risk
-    ]
+    ['Blaze of Glory', DEATH_MOVES['Blaze of Glory'], blaze],
+    ['Avoid Death', DEATH_MOVES['Avoid Death'], avoid],
+    ['Risk It All', DEATH_MOVES['Risk It All'], risk]
   ]
   const body = useRef<HTMLDivElement>(null)
   // The button pressed is gone: the keyboard goes on from what came of it.
@@ -191,8 +196,9 @@ export function DeathMove({
             </p>
             {has(c.campaign?.rules, 'school.less-lethal') && (
               <p className="says">
-                This campaign is less lethal: a move that would end the character sends them to the
-                infirmary for a while instead.
+                In a less lethal campaign, any death move that would normally lead to a character’s
+                demise instead puts them in the infirmary for a few weeks or sends them home for an
+                extended period of time.
               </p>
             )}
             <ul className="death-moves">
@@ -309,7 +315,7 @@ function Risked({
               type="button"
               className="mini"
               aria-pressed={stays}
-              title="Permanently mark a Hit Point to succeed instead"
+              title="You can permanently mark a Hit Point to succeed instead."
               onClick={() => setStays(!stays)}
             >
               Won’t Stay Dead

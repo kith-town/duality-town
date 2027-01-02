@@ -345,7 +345,7 @@ function Fight({ c, e, patch }: { c: Campaign; e: Encounter; patch: Patch }) {
             <Note
               as="h2"
               title="Fear to spend"
-              text="How much Fear to spend, by how important the scene is."
+              text="The dramatic tension of a scene correlates with the amount of Fear you spend during it."
               page={88}
               href="/rules/core-gm-mechanics/#using-fear"
             >

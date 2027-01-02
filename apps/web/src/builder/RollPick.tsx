@@ -87,7 +87,7 @@ export function RollPick({
         <h3>Anything else</h3>
         <Row
           name="Help an Ally"
-          note="They add your d6 to their roll"
+          note="Describe how you do so and roll an advantage die"
           value="1 Hope"
           off={c.play.hope < 1 ? 'You have no Hope left' : undefined}
           onClick={help}

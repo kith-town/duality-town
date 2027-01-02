@@ -116,10 +116,7 @@ export function RulesPanel({
             }
           >
             {scars.length === 0 ? (
-              <p className="says">
-                None. Avoid Death can leave one: roll your Hope Die, and at or under your level you
-                gain a scar.
-              </p>
+              <p className="says">None.</p>
             ) : (
               <ol className="scar-list">
                 {scars.map((note, i) => (
@@ -175,9 +172,10 @@ export function RulesPanel({
             }
           >
             <p>
-              Corrupted by dark magic: add your scars to damage
-              {shadow ? ` (+${scars.length} on your weapons now)` : ''}. When your last Hope slot is
-              scarred, you give in to the dark instead of making a death move.
+              A <i>Shadow-Touched</i> PC gains a damage bonus equal to the number of scars they have
+              marked{shadow ? ` (+${scars.length} on your weapons now)` : ''}. When a{' '}
+              <i>Shadow-Touched</i> PC marks their last Hope slot with a scar, they succumb to
+              corruption and charge into the darkness instead of making a death move.
             </p>
           </Block>
         )}
@@ -205,9 +203,12 @@ export function RulesPanel({
         {has(r, 'witherwild.tokens') && (
           <Block name="Wither tokens" from="Witherwild" page={189}>
             <p>
-              Severe damage from something Withered: take a token and roll your Fear Die. At or
-              under your tokens, gain a scar and clear them. If you die with tokens, the Witherwild
-              takes your body.
+              Any time a PC takes Severe damage from a Withered adversary or environment, gain a
+              Wither token and place it on that PC’s character sheet. When you do, the PC must roll
+              their Fear Die. If they roll equal to or below the number of Wither tokens on their
+              sheet, they immediately gain a scar and clear all tokens, describing how the
+              Witherwild changes them permanently. If a character ever dies with Wither tokens on
+              their sheet, their body is permanently taken over by the Witherwild.
             </p>
             <div className="rule-row">
               {rolls && (
@@ -227,7 +228,7 @@ export function RulesPanel({
                 <button
                   type="button"
                   className="mini"
-                  title="At the end of a session: the GM gains as much Fear"
+                  title="At the end of each session, clear all Wither tokens from the PCs’ sheets and gain an equal amount of Fear."
                   {...pressable(tokens === 0, () => mark('wither', 0))}
                 >
                   Session ends: clear
@@ -265,11 +266,17 @@ export function RulesPanel({
                     onChange={n => mark('scrap', n)}
                   />
                 </div>
-                <p className="says">10 Credits are a handful of gold, 100 a bag, 1000 a chest.</p>
+                <p className="says">
+                  10 Credits = 1 handful of gold, 100 Credits = 1 bag of gold, 1000 Credits = 1
+                  chest of gold
+                </p>
               </>
             )}
             {has(r, 'tech.link') && (
-              <p>Tech Link: you need it on the network to make downtime moves.</p>
+              <p>
+                Tech Link: Each tech-based campaign setting includes a worldwide data and energy
+                network that a PC must connect to in order to perform downtime moves.
+              </p>
             )}
           </Block>
         )}
@@ -300,8 +307,9 @@ export function RulesPanel({
               onChange={e => quiet({ ruleText: { ...text, flight: e.target.value } })}
             />
             <p>
-              Move as usual within Close range; roll a fitting trait to fly farther, or when flying
-              is the action.
+              Flying PCs use the normal movement rules and can fly within Close range as part of an
+              action roll, but they must make an appropriate trait roll to move beyond Close range
+              or if movement is their primary action.
             </p>
           </Block>
         )}

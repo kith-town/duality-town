@@ -80,7 +80,7 @@ export function AncestryStep({ c, set }: StepProps) {
         />
         {!whole && (
           <p className="says">
-            For a Mixed Ancestry, take the first feature of one ancestry and the second of another.
+            You must choose the first feature from one ancestry and the second from another.
           </p>
         )}
       </>
@@ -264,8 +264,9 @@ export function TransformationStep({ c, set }: StepProps) {
             )}
             {held.slug === 'reanimated' && (
               <p className="says">
-                Your loadout starts at one card. Each downtime move spent on it raises it by one, up
-                to five: raise it from the sheet.
+                When a character gains the Reanimated transformation, their maximum loadout is
+                reduced to one. During a rest, they can use a downtime move to raise their maximum
+                loadout by one until they reach the normal maximum loadout of five.
               </p>
             )}
             <h3>Questions for the {held.name}</h3>

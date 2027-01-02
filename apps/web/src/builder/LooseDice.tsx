@@ -148,7 +148,7 @@ export function CardDiceRolls({
       {critical !== false && dice.some(x => x.damage) && (
         <Facet
           on={asCritical}
-          title="Damage from a critical success adds the highest the dice can roll"
+          title="Make the damage roll as usual, but add the maximum possible result of the damage dice to the final total."
           onClick={() => setAsCritical(!asCritical)}
         >
           Critical damage

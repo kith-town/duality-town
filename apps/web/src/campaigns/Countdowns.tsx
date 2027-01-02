@@ -27,20 +27,26 @@ import { updateCampaign } from './store'
 
 /** `takes`: how a roll takes it down, which the GM's own note has as buttons. */
 const KINDS: Record<CountdownKind, { name: string; is: string; takes?: string }> = {
-  standard: { name: 'Standard', is: 'Goes down by 1 whenever a player makes an action roll.' },
+  standard: {
+    name: 'Standard',
+    is: 'Standard countdowns advance every time a player makes an action roll.'
+  },
   progress: {
     name: 'Progress',
-    is: 'Counts toward something good.',
+    is: 'Progress countdowns are dynamic countdowns to positive effects.',
     takes:
       'An action roll takes it down: by 1 on a success with Fear, 2 on a success with Hope, 3 on a critical success.'
   },
   consequence: {
     name: 'Consequence',
-    is: 'Counts toward something bad.',
+    is: 'Consequence countdowns are dynamic countdowns to negative effects.',
     takes:
       'An action roll takes it down: by 1 on a success with Fear, 2 on a failure with Hope, 3 on a failure with Fear.'
   },
-  'long-term': { name: 'Long-term', is: 'Goes down after a rest, not after an action roll.' }
+  'long-term': {
+    name: 'Long-term',
+    is: 'Long-term countdowns that advance after rests instead of action rolls.'
+  }
 }
 
 /** A countdown as the table hears of it: a room of an older make leaves the last two out. */
@@ -94,7 +100,8 @@ function Line({
               </p>
               {c.loop && (
                 <p>
-                  Once it runs out it starts again.
+                  Loop countdowns reset to their starting value after their countdown effect is
+                  triggered.
                   {triggered > 0 && ` It has run out ${times(triggered)}.`}
                 </p>
               )}

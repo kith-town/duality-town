@@ -120,7 +120,7 @@ describe('features that reach an ally', () => {
       ally(pc('Pip', { ancestry: 'faerie' }))
     ])
     const names = (outcome: 'hope' | 'fear' | 'critical', reaction = false) =>
-      helpersFor(gifts, { outcome }, reaction).map(h => h.gift.rule.name)
+      helpersFor(gifts, { outcome }, reaction).map(g => g.rule.name)
     expect(names('fear')).toEqual(['Hallowed Aura', 'Luckbender'])
     expect(names('hope')).toEqual(['Luckbender'])
     expect(names('critical')).toEqual([])

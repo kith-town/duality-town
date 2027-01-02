@@ -234,7 +234,7 @@ export function DamageAsk({
               <b>{o.name}</b>{' '}
               <small>
                 {why ??
-                  `${o.when ? `${cap(o.when)}: ` : ''}${o.gives}${o.stress ? ` (${stressFact(c, d)})` : ''}`}
+                  `${o.when ? `${cap(o.when)}: ${o.gives}` : cap(o.gives)}${o.stress ? ` (${stressFact(c, d)})` : ''}`}
               </small>
             </button>
           )

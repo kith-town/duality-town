@@ -58,7 +58,7 @@ export function CompanionBlock({ desk: { c, d, roll, deal, readOnly, rolls } }: 
         <Note
           as="h3"
           title={k.name || 'Unnamed companion'}
-          text={`${k.animal || 'Animal companion'}. Make a Spellcast Roll to command them. They roll your Proficiency in damage dice. Any damage they take marks 1 Stress instead.`}
+          text={`${k.animal || 'Animal companion'}. Make a Spellcast Roll to connect with your companion and command them to take action. When your companion would take any amount of damage, they mark a Stress.`}
           page={21}
           href="/rules/ranger-companion/"
         >

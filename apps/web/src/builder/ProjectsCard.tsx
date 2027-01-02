@@ -78,7 +78,7 @@ export function Projects({
         <Note
           as="h2"
           title="Projects"
-          text="With your GM’s approval, use a downtime move in a long rest to work on a project. The GM sets its countdown."
+          text="With GM approval, a PC may pursue a long-term project, such as deciphering an ancient text or crafting a new weapon."
           page={52}
           href="/rules/downtime/"
         >
@@ -196,7 +196,7 @@ function ProjectForm({
           label="Countdown"
           fewer="Shorter countdown"
           more="Longer countdown"
-          title="The countdown the GM sets"
+          title="The first time they start a new project, assign it a countdown."
         >
           <span className="says">Countdown</span>
         </Count>
@@ -205,7 +205,7 @@ function ProjectForm({
             type="button"
             className="facet"
             aria-pressed={roll}
-            title="The GM chooses: each time you work on it, it advances by 1, or you make an action roll"
+            title="Each time a PC makes the Work on a Project move, they either advance their project’s countdown automatically or make an action roll to advance it (GM’s choice)."
             onClick={() => setRoll(!roll)}
           >
             Action roll to advance

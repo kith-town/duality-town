@@ -73,7 +73,7 @@ test('the last mark of a line says what happens next, and not before', async ({ 
   await openSheet(page, wizard)
   const side = page.locator('.half-dark')
   const says = [
-    /Every Armor Slot is marked\. Armor can’t lower damage/,
+    /Every Armor Slot is marked, so you can’t mark one/,
     /Every Stress is marked, so you are Vulnerable until you clear one\. If you must mark another/,
     /Last Hit Point marked/
   ]

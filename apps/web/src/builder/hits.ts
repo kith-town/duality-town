@@ -12,6 +12,7 @@ import type { Character, Derived, Play } from './character'
 import { favorOf, spendFavor } from './classPools'
 import { lunarOf, picksAfterHit } from './featurePicks'
 import { MAX_BONUSES } from './handBonus'
+import { AFTER, ARMOR_AFTER, BEFORE } from './hitNotes'
 import { isOwn } from './homebrew'
 import { heldFeatures } from './party'
 import { useKey, usesOf } from './rests'
@@ -109,7 +110,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'unstoppable',
       name: 'Unstoppable',
-      gives: 'one step lower',
+      gives: 'one threshold lower',
       kind: 'physical',
       steps: 1
     })
@@ -117,7 +118,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'iron-will',
       name: 'Iron Will',
-      gives: '2nd Armor Slot',
+      gives: 'use a 2nd Armor Slot',
       kind: 'physical',
       slots: 1
     })
@@ -125,7 +126,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'brace',
       name: 'Brace',
-      gives: 'a Stress, one more Armor Slot',
+      gives: 'mark a Stress, use one more Armor Slot',
       stress: 1,
       slots: 1
     })
@@ -133,7 +134,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'your-shield',
       name: 'I Am Your Shield',
-      gives: 'as many Armor Slots as it takes',
+      gives: 'use any number of Armor Slots',
       when: 'if you stepped in',
       slots: EVERY
     })
@@ -141,7 +142,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'shield-aura',
       name: 'Shield Aura',
-      gives: 'an Armor Slot takes one step more',
+      gives: 'your Armor Slot lowers it one more threshold',
       when: 'if it’s on you',
       slotSteps: 1
     })
@@ -149,7 +150,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'get-back-up',
       name: 'Get Back Up',
-      gives: 'a Stress, one step lower',
+      gives: 'mark a Stress, one threshold lower',
       steps: 1,
       stress: 1
     })
@@ -157,7 +158,8 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'shrug',
       name: 'Shrug It Off',
-      gives: 'a Stress, one step lower; a d6 may vault the card',
+      gives:
+        'mark a Stress, one threshold lower. On a d6 of 3 or lower, the card goes to your vault',
       steps: 1,
       stress: 1,
       frail: 'shrug-it-off'
@@ -166,7 +168,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'beetles',
       name: 'Armored Beetles',
-      gives: 'one step lower',
+      gives: 'one threshold lower',
       when: 'if conjured',
       steps: 1
     })
@@ -174,7 +176,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'scales',
       name: 'Scales',
-      gives: 'a Stress, 1 HP fewer',
+      gives: 'mark a Stress, 1 HP fewer',
       fewer: 1,
       stress: 1
     })
@@ -182,7 +184,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'lined',
       name: 'Lined armor',
-      gives: 'a Stress negates Minor damage',
+      gives: 'mark a Stress, no Minor damage',
       negates: 'minor',
       oneOf: 'minor',
       stress: 1
@@ -191,7 +193,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'thick-skin',
       name: 'Thick Skin',
-      gives: '2 Stress in place of a Minor hit’s HP',
+      gives: 'mark 2 Stress, no Minor damage',
       negates: 'minor',
       oneOf: 'minor',
       stress: 2
@@ -211,7 +213,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'talisman',
       name: 'Enchanted Talisman',
-      gives: 'a token, 1 HP fewer',
+      gives: 'spend a token, 1 HP fewer',
       when: 'if you hold it',
       fewer: 1,
       pay: spendToken('Enchanted Talisman')
@@ -220,7 +222,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'vitreous',
       name: 'Vitreous armor',
-      gives: '2 Armor Slots negate it; −5 to your thresholds until you repair it',
+      gives: 'mark 2 Armor Slots, no damage. −5 to your thresholds until you repair your armor',
       negates: 'any',
       oneOf: 'all',
       armor: 2,
@@ -244,7 +246,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'lifeblood',
       name: 'Lifeblood Talisman',
-      gives: 'two steps lower, and it’s gone',
+      gives: 'two thresholds lower, then it’s gone',
       when: 'if you hold it',
       steps: 2
     })
@@ -253,7 +255,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'bulwark',
       name: 'Knightly Bulwark',
-      gives: 'your Death Knight, 1 HP fewer',
+      gives: 'lose your Death Knight, 1 HP fewer',
       fewer: 1,
       pay: spendToken(knight)
     })
@@ -262,7 +264,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'spectral',
       name: 'Spectral Form',
-      gives: 'a Stress in place of your last HP',
+      gives: 'mark a Stress, not your last HP',
       last: true,
       stress: 1,
       pay: spectral
@@ -274,7 +276,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'dark-aegis',
       name: 'Dark Aegis',
-      gives: 'a Favor in place of the HP',
+      gives: 'spend a Favor, no damage',
       negates: 'any',
       oneOf: 'all',
       pay: play => ({ ...spendFavor(play, favor, 1), ...aegis(play) })
@@ -285,7 +287,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
       out.push({
         key: `splendor-${instead}`,
         name: 'Splendor-touched',
-        gives: `${instead === 'stress' ? 'mark Stress' : 'spend Hope'} in place of the HP`,
+        gives: `${instead === 'stress' ? 'mark Stress' : 'spend Hope'}, not HP`,
         instead,
         oneOf: 'all',
         pay: splendor
@@ -294,7 +296,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'impenetrable',
       name: 'Impenetrable armor',
-      gives: 'a Stress in place of your last HP',
+      gives: 'mark a Stress, not your last HP',
       last: true,
       stress: 1,
       pay: play => ({ used: [...(play.used ?? []), armorUse(d)] })
@@ -543,34 +545,6 @@ export function hitFacts(c: Character, d: Derived, hit: Hit): string {
 export const stressFact = (c: Character, d: Derived) =>
   `${c.play.stress} of ${d.stress.value} Stress marked`
 
-/** What takes damage off before the player compares it with the thresholds. */
-const BEFORE: Record<string, string> = {
-  'Increased Fortitude': '3 Hope halve physical damage',
-  'Damage Sink': 'a Favor halves it',
-  'Rune Ward': 'a Hope takes off 1d8, for whoever holds the ward',
-  'Thorn Skin': 'each token takes off a d6',
-  'Dark Army': 'each token takes off a d8',
-  'Zone of Protection': 'inside it, take off the die’s value',
-  'Arcane Reflection': 'any number of Hope as d6s against magic: a 6 reflects it',
-  'Prayer Dice': 'a spent die takes off its value'
-}
-/** What a hit sets off after. */
-const AFTER: Record<string, string> = {
-  Revenge: '2 Stress: an attacker in Melee marks a Hit Point',
-  'Deadly Vengeance': 'a Favor: a Patron Die for each HP, 4 or more marks one on the attacker',
-  'Otherworldly Ire': 'any number of Favor: Patron Dice against those nearby',
-  'Never Upstaged': 'a Stress: a token for each HP you marked',
-  Spellcharge: 'magic damage: a token for each HP you marked',
-  'Arcane Charge': 'magic damage: you are Charged',
-  'Wolf Form': 'a Stress: enter your Wolf Form if you marked HP',
-  'Power Through Pain': 'a token for each HP you marked',
-  'Scabrous Adamance': 'clear an Armor Slot if an attack marked 2 or more HP'
-}
-const ARMOR_AFTER: Record<string, string> = {
-  Burning: 'an attacker in Melee marks a Stress',
-  Accursed: 'if you marked HP, a d4: on a 4 the attacker marks as much Stress'
-}
-
 const LIMITED = ['Damage Sink', 'Otherworldly Ire']
 
 export function notesFor(c: Character, d: Derived): { before: HitNote[]; after: HitNote[] } {
@@ -589,7 +563,14 @@ export function notesFor(c: Character, d: Derived): { before: HitNote[]; after: 
   return {
     before: [
       ...pick(BEFORE),
-      ...(parry ? [{ name: 'Parry', text: 'roll the weapon’s dice: matching ones cancel' }] : [])
+      ...(parry
+        ? [
+            {
+              name: 'Parry',
+              text: 'When you are attacked, roll this weapon’s damage dice. If any of the attacker’s damage dice rolled the same value as your dice, the matching results are discarded from the attacker’s damage dice before the damage you take is totaled.'
+            }
+          ]
+        : [])
     ],
     after: [...pick(AFTER), ...(own ? [{ name: `${feature} armor`, text: own }] : [])]
   }

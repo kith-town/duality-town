@@ -127,7 +127,7 @@ export function ClassStep({ c, d, set }: StepProps) {
           {cls.domains.map(x => (
             <li key={x}>
               <DomainIcon domain={x} />
-              <Md inline text={DOMAIN_GLOSS[x] ?? cap(x)} />
+              <Md inline text={DOMAIN_GLOSS[x] || cap(x)} />
             </li>
           ))}
         </ul>
@@ -157,7 +157,7 @@ export function ClassStep({ c, d, set }: StepProps) {
                     {s.spellcastTrait ? `Spellcast ${cap(s.spellcastTrait)}` : 'No Spellcast'}
                   </span>
                 </header>
-                <p className="says">{s.description}</p>
+                {s.description && <p className="says">{s.description}</p>}
                 {s.foundation.map(a => (
                   <div key={a.name}>
                     <h4>{a.name}</h4>

@@ -105,7 +105,11 @@ function Traits({ desk: { c, d, roll, rolls } }: { desk: Desk }) {
 function Experiences({ desk: { c, d, roll, rolls } }: { desk: Desk }) {
   return (
     <section className="exps" aria-label="Experiences">
-      <Note as="h2" title="Experiences" text="Spend a Hope to add one to a roll it fits.">
+      <Note
+        as="h2"
+        title="Experiences"
+        text="When your PC makes a move, they can spend a Hope to add a relevant Experience’s modifier to an action or reaction roll."
+      >
         Experiences
       </Note>
       {d.experiences.length ? (
@@ -312,7 +316,9 @@ export function DeckPane({ desk }: { desk: Desk }) {
           </span>
         </div>
         {d.beast && d.loadout.length > 0 && (
-          <p className="says">You can’t cast spells from domain cards in Beastform.</p>
+          <p className="says">
+            While transformed, you can’t use weapons or cast spells from domain cards.
+          </p>
         )}
         <div className="blocks" data-deck="loadout">
           {d.loadout.map(k => (

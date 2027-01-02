@@ -112,7 +112,7 @@ export function RollWith({
       {reacts && (
         <Facet
           on={reaction}
-          title="A reaction roll gains no Hope and gives the GM no Fear"
+          title="Reaction rolls work like action rolls, except they don’t generate Hope or Fear."
           onClick={() => setReaction(!reaction)}
         >
           Reaction roll
@@ -121,7 +121,7 @@ export function RollWith({
       {feeds && (
         <Facet
           on={fed}
-          title="Spend a Feed token before an action roll: your Fear Die is a d20"
+          title="Before you make an action roll, you can spend a token to make your Fear Die a d20."
           onClick={() => setFed(!fed)}
         >
           Feed token: d20 Fear Die
@@ -129,7 +129,10 @@ export function RollWith({
       )}
       {children}
       {hungry && (
-        <small className="hint">No Feed tokens: disadvantage, which an advantage cancels.</small>
+        <small className="hint">
+          While there are no tokens on this card, you make action and reaction rolls with
+          disadvantage.
+        </small>
       )}
     </Opts>
   )

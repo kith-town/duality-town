@@ -181,12 +181,12 @@ export function WizardSide({
         <Figure
           name="Evasion"
           stat={d.evasion}
-          text="An attack must roll this or higher to hit you."
+          text="Evasion represents a character’s ability to avoid attacks and other unwanted effects."
         />
         <Figure
           name="Armor"
           stat={armored ? d.armorScore : null}
-          text="How many Armor Slots you have. Mark one when you take damage to mark one Hit Point fewer."
+          text="When you take damage, you can mark one Armor Slot to reduce the severity of the damage by one threshold."
         />
         <Figure name="Hit Points" stat={d.hp} />
         <Figure name="Stress" stat={d.stress} />

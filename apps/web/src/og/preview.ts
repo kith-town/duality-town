@@ -331,7 +331,8 @@ export function previewOf(kind: PreviewKind, entity: unknown): Preview {
   if (sub)
     return out({
       kicker: `${cap(sub.class)} Subclass${sub.spellcastTrait ? ` · Spellcast ${cap(sub.spellcastTrait)}` : ''}`,
-      body: sub.description
+      // The playtest gives its subclasses no words of their own: what they open with, then.
+      body: sub.description || sub.foundation.map(f => `${f.name}: ${f.text}`).join(' ')
     })
   const domain = is('domains')
   if (domain) return out({ kicker: 'Domain', body: domain.description, domain: domain.slug })

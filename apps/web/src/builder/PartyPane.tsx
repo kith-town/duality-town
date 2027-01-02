@@ -7,10 +7,9 @@
 import { PartyCard } from '../campaigns/PartyCard'
 import { Block } from './Block'
 import { derive } from './character'
-import { type Gift, giftsFrom, type Party, rallyDie } from './party'
+import { Md } from './marks'
+import { giftsFrom, nameOf, type Party, rallyDie } from './party'
 import { signed } from './stats'
-
-const nameOf = (g: Gift) => g.ally.c.name || g.ally.player
 
 /** `party` is null at the page's address with no campaign, or one that has not answered yet. */
 export function PartyPane({ party }: { party: Party | null }) {
@@ -54,12 +53,17 @@ export function PartyPane({ party }: { party: Party | null }) {
                   page={g.rule.page}
                   href={g.rule.href}
                 >
-                  <p>
-                    {g.rule.moment === 'rally'
-                      ? g.rule.gives.replace('a Rally Die', `a d${rallyDie(g.ally.c)} Rally Die`)
-                      : g.rule.gives}
-                    {g.rule.hope ? `, for ${g.rule.hope} of their Hope` : ''}.
-                  </p>
+                  <Md text={g.text} />
+                  {g.rule.hope && (
+                    <p>
+                      Costs {nameOf(g)} <b>{g.rule.hope}</b> Hope
+                    </p>
+                  )}
+                  {g.rule.moment === 'rally' && (
+                    <p>
+                      Their Rally Die: <b>d{rallyDie(g.ally.c)}</b>
+                    </p>
+                  )}
                   {g.blocked && <p className="says">{g.blocked}.</p>}
                 </Block>
               )

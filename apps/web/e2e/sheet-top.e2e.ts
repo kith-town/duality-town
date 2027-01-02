@@ -154,7 +154,7 @@ test('a condition says what it does while it is on', async ({ page }) => {
   const conditions = page.locator('.conds')
   await expect(conditions.locator('.says')).toHaveCount(0)
   await conditions.getByRole('button', { name: 'Restrained' }).click()
-  await expect(conditions.locator('.says')).toHaveText(/^Restrained: You can’t move/)
+  await expect(conditions.locator('.says')).toHaveText(/^Restrained characters can’t move/)
   await expect(conditions.locator('.says a')).toHaveAttribute('href', '/rules/conditions/')
 })
 

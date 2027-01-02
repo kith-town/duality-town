@@ -57,7 +57,7 @@ export function ExperiencesStep({ c, d, set, examples }: StepProps & { examples:
                 type="button"
                 className="facet"
                 aria-pressed={c.boostedExperience === i}
-                title="Clank, Purposeful Design: one Experience gains a permanent +1"
+                title="Choose one of your Experiences that best aligns with this purpose and gain a permanent +1 bonus to it."
                 onClick={() => set(x => ({ ...x, boostedExperience: i }))}
               >
                 +1 Purposeful Design
@@ -68,8 +68,8 @@ export function ExperiencesStep({ c, d, set, examples }: StepProps & { examples:
       </div>
       {clank && (
         <p className="says">
-          <b>Purposeful Design:</b> As a Clank, mark the Experience that fits your purpose: it is +3
-          for good.
+          <b>Purposeful Design:</b> Choose one of your Experiences that best aligns with this
+          purpose and gain a permanent +1 bonus to it.
         </p>
       )}
       <h3>

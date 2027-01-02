@@ -7,7 +7,7 @@
       "page": 3
     },
     "class": "blood-hunter",
-    "description": "Play the Order of the Lycan if you want to fight in a wolflike Hybrid Form.",
+    "description": "",
     "spellcastTrait": "strength",
     "foundation": [
       {
@@ -48,7 +48,7 @@
       "page": 3
     },
     "class": "blood-hunter",
-    "description": "Play the Order of the Mutant if you want to enhance your abilities with toxins.",
+    "description": "",
     "spellcastTrait": "agility",
     "foundation": [
       {
@@ -81,7 +81,7 @@
       "page": 3
     },
     "class": "blood-hunter",
-    "description": "Play the Order of the Specter if you want to slip between the living and the dead.",
+    "description": "",
     "spellcastTrait": "agility",
     "foundation": [
       {
@@ -118,7 +118,7 @@
       "page": 3
     },
     "class": "summoner",
-    "description": "Play Necromancy if you want to summon corpses, ghosts and a Death Knight.",
+    "description": "",
     "spellcastTrait": "knowledge",
     "foundation": [
       {
@@ -171,7 +171,7 @@
       "page": 3
     },
     "class": "summoner",
-    "description": "Play Theurgy if you want to summon angels and a Divine Manifestation.",
+    "description": "",
     "spellcastTrait": "knowledge",
     "foundation": [
       {

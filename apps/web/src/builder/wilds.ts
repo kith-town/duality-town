@@ -179,26 +179,46 @@ export function transformCost(slug: string, evolution: boolean): { stress: numbe
 /* ---- Companion ---- */
 
 export const TRAINING = {
-  intelligent: { name: 'Intelligent', gain: '+1 to a Companion Experience', repeat: true },
-  light: { name: 'Light in the Dark', gain: 'An additional Hope slot for you', repeat: false },
+  intelligent: {
+    name: 'Intelligent',
+    gain: 'Your companion gains a permanent +1 bonus to a Companion Experience of your choice.',
+    repeat: true
+  },
+  light: {
+    name: 'Light in the Dark',
+    gain: 'Use this as an additional Hope slot your character can mark.',
+    repeat: false
+  },
   comfort: {
     name: 'Creature Comfort',
-    gain: 'Once per rest, a quiet moment together: gain a Hope, or both clear a Stress',
+    gain: 'Once per rest, when you take time during a quiet moment to give your companion love and attention, you can gain a Hope or you can both clear a Stress.',
     repeat: false
   },
   armored: {
     name: 'Armored',
-    gain: 'Mark one of your Armor Slots instead of their Stress',
+    gain: 'When your companion takes damage, you can mark one of your Armor Slots instead of marking one of their Stress.',
     repeat: false
   },
-  vicious: { name: 'Vicious', gain: 'Damage die or range up one step', repeat: true },
-  resilient: { name: 'Resilient', gain: 'An additional Stress slot', repeat: true },
+  vicious: {
+    name: 'Vicious',
+    gain: 'Increase your companion’s damage dice or range by one step (d6 to d8, Close to Far, etc.).',
+    repeat: true
+  },
+  resilient: {
+    name: 'Resilient',
+    gain: 'Your companion gains an additional Stress slot.',
+    repeat: true
+  },
   bonded: {
     name: 'Bonded',
-    gain: 'At your last Hit Point they rush to you: roll d6s to get back up',
+    gain: 'When you mark your last Hit Point, your companion rushes to your side to comfort you. Roll a number of d6s equal to the unmarked Stress slots they have and mark them. If any roll a 6, your companion helps you up. Clear your last Hit Point and return to the scene.',
     repeat: false
   },
-  aware: { name: 'Aware', gain: '+2 to their Evasion', repeat: true }
+  aware: {
+    name: 'Aware',
+    gain: 'Your companion gains a permanent +2 bonus to their Evasion.',
+    repeat: true
+  }
 } as const
 export type TrainingId = keyof typeof TRAINING
 

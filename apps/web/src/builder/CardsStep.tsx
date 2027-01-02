@@ -45,9 +45,11 @@ export function CardsStep({ c, d }: StepProps) {
               <h3>
                 <DomainIcon domain={domain} /> {cap(domain)}
               </h3>
-              <p className="says">
-                <Md inline text={DOMAIN_GLOSS[domain] ?? ''} />
-              </p>
+              {DOMAIN_GLOSS[domain] && (
+                <p className="says">
+                  <Md inline text={DOMAIN_GLOSS[domain]} />
+                </p>
+              )}
               {DOMAIN_CARDS.filter(k => k.domain === domain && k.level === 1).map(k => {
                 const later = fromLevels.includes(k.slug)
                 const on = later || c.cards.includes(k.slug)

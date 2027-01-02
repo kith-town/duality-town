@@ -38,7 +38,7 @@ export function LevelSide({
     <p>
       <Note
         title="Level up"
-        text="The party levels up together, when your GM says you have reached a milestone."
+        text="Your party levels up whenever the GM decides you’ve reached a narrative milestone. All party members level up at the same time."
         page={53}
         href="/rules/leveling-up/"
       >
@@ -61,7 +61,7 @@ export function LevelSide({
           name="Evasion"
           stat={after.evasion}
           was={now.evasion?.value}
-          text="An attack must roll this or higher to hit you."
+          text="Evasion represents a character’s ability to avoid attacks and other unwanted effects."
         />
         <Figure name="Hit Points" stat={after.hp} was={now.hp?.value} />
         <Figure name="Stress" stat={after.stress} was={now.stress.value} />
@@ -69,7 +69,7 @@ export function LevelSide({
           name="Proficiency"
           stat={{ value: after.proficiency, parts: [] }}
           was={now.proficiency}
-          text="How many damage dice your weapon rolls."
+          text="Proficiency determines how many damage dice you roll."
         />
       </ul>
       <div className="lvl-harm">

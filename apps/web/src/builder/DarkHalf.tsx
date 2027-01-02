@@ -204,7 +204,7 @@ function Guard({ desk: { c, d, play } }: { desk: Desk }) {
       >
         {d.armorScore.value > 0 && c.play.armor >= d.armorScore.value && (
           <p className="says screen-only">
-            Every Armor Slot is marked. Armor can’t lower damage until you clear one.
+            Every Armor Slot is marked, so you can’t mark one when you take damage.
           </p>
         )}
         {feature && (
@@ -217,11 +217,12 @@ function Guard({ desk: { c, d, play } }: { desk: Desk }) {
   )
 }
 
-/** What each standard condition does (SRD, "Conditions"), shown while it is on. */
-const MEANS: Record<string, string> = {
-  Hidden: 'Rolls against you have disadvantage, until you are seen or attack.',
-  Restrained: 'You can’t move, but you can still act from where you are.',
-  Vulnerable: 'All rolls targeting you have advantage.'
+/** What each standard condition does, in the SRD's words ("Conditions"), shown while it is on. */
+export const MEANS: Record<string, string> = {
+  Hidden: 'Any rolls against a Hidden creature have disadvantage.',
+  Restrained:
+    'Restrained characters can’t move, but you can still take actions from their current position.',
+  Vulnerable: 'When a creature is Vulnerable, all rolls targeting them have advantage.'
 }
 
 function Conditions({ desk: { c, d, play } }: { desk: Desk }) {
@@ -272,11 +273,16 @@ function Conditions({ desk: { c, d, play } }: { desk: Desk }) {
       </div>
       {inForce
         .filter(x => MEANS[x])
-        .map(x => (
-          <p key={x} className="says">
-            <a href="/rules/conditions/">{x}</a>: {MEANS[x]}
-          </p>
-        ))}
+        .map(x => {
+          const [before, after] = MEANS[x]?.split(x) ?? []
+          return (
+            <p key={x} className="says">
+              {before}
+              <a href="/rules/conditions/">{x}</a>
+              {after}
+            </p>
+          )
+        })}
     </div>
   )
 }
@@ -304,11 +310,15 @@ function Hope({ desk: { c, d, play, deal, readOnly } }: { desk: Desk }) {
         max={d.hopeMax}
         text={
           <>
+            <p>Players can spend Hope to:</p>
             <p>
-              Gain one when you roll with Hope. Spend one to add an Experience to a roll, or to help
-              an ally.
+              <b>Utilize an Experience.</b> When you Utilize an Experience on a relevant roll, add
+              its modifier to the result.
             </p>
-            <p>A scar crosses out a slot for good, when your GM or a feature says so.</p>
+            <p>
+              <b>Help an Ally.</b> When you Help an Ally who is making an action roll, describe how
+              you do so and roll an advantage die.
+            </p>
           </>
         }
         acts={
@@ -333,7 +343,6 @@ function Hope({ desk: { c, d, play, deal, readOnly } }: { desk: Desk }) {
             <Note
               as="h3"
               title={feature.name}
-              text="Your class’s Hope Feature."
               page={d.cls && pageOf(d.cls)}
               href={`/classes/${d.cls?.slug}/`}
             >
@@ -390,12 +399,16 @@ function Pal({ desk: { c, d, play } }: { desk: Desk }) {
       label="Companion Stress"
       value={c.play.companionStress}
       max={s.stressSlots}
-      text={`Any damage ${name} takes marks one of these instead. An attack that rolls ${s.evasion} or more hits them.`}
+      text="When your companion would take any amount of damage, they mark a Stress."
       of={`Evasion ${s.evasion}`}
       onChange={companionStress => play({ companionStress })}
     >
       {out && (
-        <p className="says">The last is marked: they leave the scene until your next long rest.</p>
+        <p className="says">
+          When they mark their last Stress, they drop out of the scene (by hiding, fleeing, or a
+          similar action). They remain unavailable until the start of your next long rest, where
+          they return with 1 Stress cleared.
+        </p>
       )}
     </Vital>
   )

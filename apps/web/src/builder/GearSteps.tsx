@@ -145,7 +145,10 @@ export function WeaponStep({ c, d, slot }: StepProps & { slot: 'primary' | 'seco
         </>,
         <Rule
           key="rule"
-          f={{ name: 'I Am the Weapon', text: 'No Active Weapons; +1 to Evasion.' }}
+          f={{
+            name: 'I Am the Weapon',
+            text: 'While this weapon is active, you gain a +1 bonus to your Evasion.'
+          }}
           short={!f?.full}
         />
       ]
@@ -216,10 +219,7 @@ export function WeaponStep({ c, d, slot }: StepProps & { slot: 'primary' | 'seco
         {needsCast(read) ? (
           <p className="notice">Magic weapons need a Spellcast trait. A {d.cls?.name} has none.</p>
         ) : TRAITS.every(t => c.traits[t] === null) ? (
-          <p className="says">
-            Your traits are not assigned yet, so no attack modifier shows. A weapon attacks with the
-            trait it names.
-          </p>
+          <p className="says">Your traits are not assigned yet, so no attack modifier shows.</p>
         ) : (
           behind && (
             <p className="notice">
@@ -357,9 +357,9 @@ export function ArmorStep({ c, d, set }: StepProps) {
         <p className="says">
           {a
             ? `Its thresholds are ${a.thresholds.major} and ${a.thresholds.severe}, plus your level, ${d.level}. `
-            : 'Unarmored, your Major threshold is your level and your Severe threshold is twice your level. '}
-          Your Armor Score is how many Armor Slots you have: mark one when you take damage to mark
-          one Hit Point fewer.
+            : 'While unarmored, your character’s base Armor Score is 0, their Major threshold is equal to their level, and their Severe threshold is equal to twice their level. '}
+          When you take damage, you can mark one Armor Slot to reduce the severity of the damage by
+          one threshold.
         </p>
       </>
     )

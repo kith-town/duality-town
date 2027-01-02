@@ -51,12 +51,13 @@ export function entryDescription<C extends CollectionName>(
 const featureOf = ({ feature }: Entity<'weapons'> | Entity<'armor'>): string =>
   feature ? plain(`${feature.name}: ${feature.text}`) : ''
 
-/** Where the page opens on a list, what the list is of. */
+/** Where the page opens on a list: the sentence of its own that says what it is about. */
 const OPENS: Record<string, string> = {
-  classes: 'A class sets your domains, Hit Points, Evasion, class items, features and subclass.',
-  death: 'What to do when a character marks their last Hit Point, and the three death moves.',
+  classes:
+    'Each class is divided into two subclasses, each of which further defines and highlights one aspect of its class archetype.',
+  death: 'When a PC marks their last Hit Point, they must make a death move.',
   'leveling-up-your-companion':
-    'The options a companion can gain when its character levels up: choose one and mark it on the sheet.'
+    'When your character levels up, choose one available option for your companion.'
 }
 
 /**
