@@ -126,7 +126,7 @@ test('a Brawler starts a combo strike for a Stress', async ({ page }) => {
   await tray(page)
     .getByRole('button', { name: /^Combo Strike/ })
     .click()
-  await tray(page).getByRole('button', { name: 'Combo strike: a Stress, d4' }).click()
+  await tray(page).getByRole('button', { name: 'Combo strike: mark a Stress, d4' }).click()
   await expect(tray(page).locator('.dice-damage')).toContainText('combo strike')
   await expect(page.getByRole('toolbar', { name: /^Stress: 1 of/ })).toBeVisible()
 })

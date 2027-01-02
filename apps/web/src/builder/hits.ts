@@ -109,7 +109,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'unstoppable',
       name: 'Unstoppable',
-      gives: 'one step lower',
+      gives: 'one threshold lower',
       kind: 'physical',
       steps: 1
     })
@@ -117,7 +117,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'iron-will',
       name: 'Iron Will',
-      gives: '2nd Armor Slot',
+      gives: 'use a 2nd Armor Slot',
       kind: 'physical',
       slots: 1
     })
@@ -125,7 +125,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'brace',
       name: 'Brace',
-      gives: 'a Stress, one more Armor Slot',
+      gives: 'mark a Stress, use one more Armor Slot',
       stress: 1,
       slots: 1
     })
@@ -133,7 +133,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'your-shield',
       name: 'I Am Your Shield',
-      gives: 'as many Armor Slots as it takes',
+      gives: 'use any number of Armor Slots',
       when: 'if you stepped in',
       slots: EVERY
     })
@@ -141,7 +141,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'shield-aura',
       name: 'Shield Aura',
-      gives: 'an Armor Slot takes one step more',
+      gives: 'your Armor Slot lowers it one more threshold',
       when: 'if it’s on you',
       slotSteps: 1
     })
@@ -149,7 +149,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'get-back-up',
       name: 'Get Back Up',
-      gives: 'a Stress, one step lower',
+      gives: 'mark a Stress, one threshold lower',
       steps: 1,
       stress: 1
     })
@@ -158,7 +158,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
       key: 'shrug',
       name: 'Shrug It Off',
       gives:
-        'a Stress, one step lower; roll a d6. On a result of 3 or lower, place this card in your vault.',
+        'mark a Stress, one threshold lower. On a d6 of 3 or lower, the card goes to your vault',
       steps: 1,
       stress: 1,
       frail: 'shrug-it-off'
@@ -167,7 +167,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'beetles',
       name: 'Armored Beetles',
-      gives: 'one step lower',
+      gives: 'one threshold lower',
       when: 'if conjured',
       steps: 1
     })
@@ -175,7 +175,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'scales',
       name: 'Scales',
-      gives: 'a Stress, 1 HP fewer',
+      gives: 'mark a Stress, 1 HP fewer',
       fewer: 1,
       stress: 1
     })
@@ -183,7 +183,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'lined',
       name: 'Lined armor',
-      gives: 'a Stress negates Minor damage',
+      gives: 'mark a Stress, no Minor damage',
       negates: 'minor',
       oneOf: 'minor',
       stress: 1
@@ -192,7 +192,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'thick-skin',
       name: 'Thick Skin',
-      gives: '2 Stress in place of a Minor hit’s HP',
+      gives: 'mark 2 Stress, no Minor damage',
       negates: 'minor',
       oneOf: 'minor',
       stress: 2
@@ -201,7 +201,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'new-moon',
       name: 'New moon',
-      gives: 'a Hope negates Minor damage',
+      gives: 'spend a Hope, no Minor damage',
       when: 'if your phase is New',
       negates: 'minor',
       oneOf: 'minor',
@@ -211,7 +211,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'talisman',
       name: 'Enchanted Talisman',
-      gives: 'a token, 1 HP fewer',
+      gives: 'spend a token, 1 HP fewer',
       when: 'if you hold it',
       fewer: 1,
       pay: spendToken('Enchanted Talisman')
@@ -220,8 +220,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'vitreous',
       name: 'Vitreous armor',
-      gives:
-        '2 Armor Slots negate it, −5 to your thresholds until you choose to repair your armor as a downtime move',
+      gives: 'mark 2 Armor Slots, no damage. −5 to your thresholds until you repair your armor',
       negates: 'any',
       oneOf: 'all',
       armor: 2,
@@ -245,7 +244,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'lifeblood',
       name: 'Lifeblood Talisman',
-      gives: 'two steps lower, and it’s gone',
+      gives: 'two thresholds lower, then it’s gone',
       when: 'if you hold it',
       steps: 2
     })
@@ -254,7 +253,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'bulwark',
       name: 'Knightly Bulwark',
-      gives: 'your Death Knight, 1 HP fewer',
+      gives: 'lose your Death Knight, 1 HP fewer',
       fewer: 1,
       pay: spendToken(knight)
     })
@@ -263,7 +262,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'spectral',
       name: 'Spectral Form',
-      gives: 'a Stress in place of your last HP',
+      gives: 'mark a Stress, not your last HP',
       last: true,
       stress: 1,
       pay: spectral
@@ -275,7 +274,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'dark-aegis',
       name: 'Dark Aegis',
-      gives: 'a Favor in place of the HP',
+      gives: 'spend a Favor, no damage',
       negates: 'any',
       oneOf: 'all',
       pay: play => ({ ...spendFavor(play, favor, 1), ...aegis(play) })
@@ -286,7 +285,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
       out.push({
         key: `splendor-${instead}`,
         name: 'Splendor-touched',
-        gives: `${instead === 'stress' ? 'mark Stress' : 'spend Hope'} in place of the HP`,
+        gives: `${instead === 'stress' ? 'mark Stress' : 'spend Hope'}, not HP`,
         instead,
         oneOf: 'all',
         pay: splendor
@@ -295,7 +294,7 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'impenetrable',
       name: 'Impenetrable armor',
-      gives: 'a Stress in place of your last HP',
+      gives: 'mark a Stress, not your last HP',
       last: true,
       stress: 1,
       pay: play => ({ used: [...(play.used ?? []), armorUse(d)] })

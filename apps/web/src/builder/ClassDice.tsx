@@ -306,7 +306,7 @@ export function ComboStrike({
               title="Roll your Combo Die and note the result, then continue rolling your Combo Die until the result of your latest roll is lower than the roll that preceded it."
               onClick={() => start(false)}
             >
-              Combo strike: a Stress, {d.comboDie}
+              Combo strike: mark a Stress, {d.comboDie}
             </button>
           </Button>
           {focus && (
@@ -318,7 +318,7 @@ export function ComboStrike({
                 title="You can spend a Focus instead of marking a Stress to start a combo strike."
                 onClick={() => start(true)}
               >
-                Combo strike: a Focus, {d.comboDie}
+                Combo strike: spend a Focus, {d.comboDie}
               </button>
             </Button>
           )}

@@ -240,7 +240,13 @@ export function featureRolls(c: Character, d: Derived): FeatureRoll[] {
               ? undefined
               : 'No Favor held'
         return [
-          { ask, note: `d${patron.sides}s, ${once ? 'a Favor for them all' : 'a Favor each'}`, off }
+          {
+            ask,
+            note: once
+              ? `Spend a Favor, a d${patron.sides} for each HP`
+              : `Spend a Favor for each d${patron.sides}`,
+            off
+          }
         ]
       }
       default:
