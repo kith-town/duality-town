@@ -79,8 +79,8 @@ export function ruleDescription(rule: Entity<'rules'>): string {
 }
 
 /** A list page's description. */
-export const listDescription = ({ title }: Section, count: number): string =>
-  `All ${count} ${title.toLowerCase()} in the ${COMPATIBLE}.`
+export const listDescription = ({ title, blurb }: Section, count: number): string =>
+  `All ${count} ${title.toLowerCase()} in the ${COMPATIBLE}. ${blurb}.`
 
 /** The list a reference entry's page belongs to; undefined for a list's own page, and any other. */
 export function listOf(pathname: string): { title: string; path: string } | undefined {

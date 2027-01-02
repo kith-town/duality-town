@@ -308,12 +308,14 @@ function Hope({ desk: { c, d, play, deal, readOnly } }: { desk: Desk }) {
         max={d.hopeMax}
         text={
           <>
+            <p>Players can spend Hope to:</p>
             <p>
-              When you Utilize an Experience on a relevant roll, add its modifier to the result.
+              <b>Utilize an Experience.</b> When you Utilize an Experience on a relevant roll, add
+              its modifier to the result.
             </p>
             <p>
-              When you Help an Ally who is making an action roll, describe how you do so and roll an
-              advantage die.
+              <b>Help an Ally.</b> When you Help an Ally who is making an action roll, describe how
+              you do so and roll an advantage die.
             </p>
           </>
         }
@@ -399,7 +401,13 @@ function Pal({ desk: { c, d, play } }: { desk: Desk }) {
       of={`Evasion ${s.evasion}`}
       onChange={companionStress => play({ companionStress })}
     >
-      {out && <p className="says">When they mark their last Stress, they drop out of the scene.</p>}
+      {out && (
+        <p className="says">
+          When they mark their last Stress, they drop out of the scene (by hiding, fleeing, or a
+          similar action). They remain unavailable until the start of your next long rest, where
+          they return with 1 Stress cleared.
+        </p>
+      )}
     </Vital>
   )
 }

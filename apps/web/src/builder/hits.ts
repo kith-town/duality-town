@@ -157,7 +157,8 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'shrug',
       name: 'Shrug It Off',
-      gives: 'a Stress, one step lower',
+      gives:
+        'a Stress, one step lower; roll a d6. On a result of 3 or lower, place this card in your vault.',
       steps: 1,
       stress: 1,
       frail: 'shrug-it-off'
@@ -219,7 +220,8 @@ export function optionsFor(c: Character, d: Derived, band: number): HitOption[] 
     out.push({
       key: 'vitreous',
       name: 'Vitreous armor',
-      gives: '2 Armor Slots negate it, −5 to your thresholds',
+      gives:
+        '2 Armor Slots negate it, −5 to your thresholds until you choose to repair your armor as a downtime move',
       negates: 'any',
       oneOf: 'all',
       armor: 2,

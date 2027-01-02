@@ -57,7 +57,7 @@ function PrayerDice({ desk: { c, d, play } }: { desk: Desk }) {
           <Mini
             label={`Spend the ${v} on a roll or against damage`}
             title={
-              'You can use a spent die’s value to reduce incoming damage, add to a roll’s result after the roll is made, or gain Hope equal to the result.'
+              'You can use a spent die’s value to reduce incoming damage or add to a roll’s result after the roll is made.'
             }
             onClick={() => spend(i, false)}
           >

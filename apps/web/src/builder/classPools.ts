@@ -163,16 +163,18 @@ export function boostsFor(c: Character, d: Derived, allies: Ally[]): Boost[] {
     })
   const angel = ownerOf(d, 'Second Circle — Angel')
   const angels = angel ? count(c, angel) : 0
+  const greater = !!ownerOf(d, 'Divine Commander') && !!entitiesIn(c.play.counters, 'Archangel')
   if (angel && angels)
     out.push({
       key: 'angel',
       name: 'Hopeful Strike',
-      sides: ownerOf(d, 'Divine Commander') && entitiesIn(c.play.counters, 'Archangel') ? 12 : 10,
+      sides: greater ? 12 : 10,
       most: 1,
       on: { damage: true },
       attack: true,
-      title:
-        'When you succeed with Hope on an attack roll, you can command one Angel to deal an extra 1d10 magic damage to the target. The Angel then disappears.',
+      title: greater
+        ? 'While you have any Archangels summoned, the extra damage of your Hopeful Strike is 1d12 instead of 1d10.'
+        : 'When you succeed with Hope on an attack roll, you can command one Angel to deal an extra 1d10 magic damage to the target. The Angel then disappears.',
       pay: drain(angel, angels)
     })
   if (ownerOf(d, 'Deathly Warrior') && entitiesIn(c.play.counters, 'Death Knight'))
@@ -229,7 +231,7 @@ export function boostsFor(c: Character, d: Derived, allies: Ally[]): Boost[] {
       on: { action: true, reaction: true, damage: true },
       who: r.name,
       title:
-        'A PC can spend their Rally Die to roll it, adding the result to their action roll, reaction roll, damage roll, or to clear a number of Stress equal to the result.',
+        'A PC can spend their Rally Die to roll it, adding the result to their action roll, reaction roll, damage roll.',
       pay: play => ({ used: [...(play.used ?? []), RALLY_USE(r.from)] })
     })
   return out
