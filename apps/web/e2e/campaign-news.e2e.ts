@@ -118,6 +118,8 @@ test('a player is told what their GM changed while they were away, and can undo 
   const mine = { ...c, play: { ...play, hp: 2 }, campaign: null }
   const characters = savedList('characters')
   characters.items.set('mine', mine)
+  // One time for every read: a later one is an edit they have not seen.
+  const editedAt = Date.now() - 60_000
   await page.route('**/api/characters/**', route =>
     new URL(route.request().url()).pathname === '/api/characters/'
       ? characters.answer(route)
@@ -126,7 +128,7 @@ test('a player is told what their GM changed while they were away, and can undo 
             edits: [
               {
                 ...{ _id: 'one:play', field: 'play', before: play, after: mine.play },
-                ...{ ts: Date.now() - 60_000, kind: 'manual', source: 'gm-edit', state: 'applied' }
+                ...{ ts: editedAt, kind: 'manual', source: 'gm-edit', state: 'applied' }
               }
             ]
           }
@@ -144,7 +146,9 @@ test('a player is told what their GM changed while they were away, and can undo 
   await toTab(page, 'Play')
   await expect(marks(page, 'Hit Points')).toHaveAccessibleName(/: 0 of/)
   // Seen: it is not said again.
+  const readAgain = page.waitForResponse(/\/api\/characters\/mine\//)
   await page.reload()
+  await (await readAgain).finished()
   await expect(marks(page, 'Hit Points')).toBeVisible()
   await expect(line.getByRole('status')).toHaveCount(0)
 })
