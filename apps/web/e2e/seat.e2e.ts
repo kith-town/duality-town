@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { savedList } from './_saved'
 import { sitAtTable } from './_seat'
 import { marks, toTab } from './_sheet'
 import { buildBard } from './_wizard'
@@ -227,6 +228,7 @@ test('a finished character in no campaign is offered the ways into one', async (
   await page.route('**/api/tables/', route =>
     route.fulfill({ json: { tables: [], away: [], awaySeats: [] } })
   )
+  await page.route('**/api/campaigns/**', savedList('campaigns').answer)
   await page.goto(sheet)
   const ways = page.getByRole('region', { name: 'Find a campaign' })
   await expect(ways.getByRole('link', { name: 'Start a campaign' })).toBeVisible()
