@@ -11,7 +11,7 @@ import { sessionState, subscribeSession } from '../lib/auth/session'
 import { isPlayed, pruneLast } from '../lib/lastOpened'
 import { keepAway, keptAway } from './awayCampaigns'
 import { forgetSections, keepSections } from './kithSection'
-import type { Invited, RollPage, TableInfo } from './protocol'
+import type { Absence, Invited, RollPage, RollSaid, TableInfo } from './protocol'
 import { dropTable } from './socket'
 
 export type TablesState = {
@@ -237,6 +237,29 @@ export async function readRolls(id: string, before: string): Promise<RollPage> {
   return (await (
     await call(`${id}/rolls/?before=${encodeURIComponent(before)}`)
   ).json()) as RollPage
+}
+
+const sheetOf = (id: string, account: string) => `${id}/sheets/${encodeURIComponent(account)}/`
+
+/** Whether a player is out of the session being played, for their GM. */
+export async function readAbsence(id: string, account: string): Promise<Absence> {
+  return (await (await call(`${sheetOf(id, account)}out/`)).json()) as Absence
+}
+
+/** Their GM says a player is out today, or back. */
+export async function markOut(id: string, account: string, out: boolean): Promise<Absence> {
+  const init = { method: 'PUT', body: JSON.stringify({ out }) }
+  return (await (await call(`${sheetOf(id, account)}out/`, init)).json()) as Absence
+}
+
+/** The GM's roll for a player who is out. Rejects with why, when the campaign won't have it. */
+export async function rollFor(
+  id: string,
+  account: string,
+  said: { id: string; roll: RollSaid }
+): Promise<void> {
+  const init = { method: 'POST', body: JSON.stringify(said) }
+  await call(`${sheetOf(id, account)}roll/`, init)
 }
 
 function forget(id: string) {

@@ -104,7 +104,7 @@ function FormSwitch({ form, desk: { c, d, play } }: { form: Form; desk: Desk }) 
 
 /** Whatever a feature's card does beyond its uses and its counter; null for most. */
 export function classExtra(name: string, desk: Desk): ReactNode {
-  const { c, d, play, roll, own } = desk
+  const { c, d, play, roll, rolls } = desk
   if (keptFields(name))
     return (
       <Kept
@@ -151,7 +151,7 @@ export function classExtra(name: string, desk: Desk): ReactNode {
     }
     case 'Focus Cannon':
     case 'Fangs': {
-      const ask = own ? featureAttack(name, d) : null
+      const ask = rolls ? featureAttack(name, d) : null
       return ask ? (
         <Mini
           label={`Attack with ${name}`}

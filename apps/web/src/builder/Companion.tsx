@@ -18,7 +18,7 @@ import {
 } from './wilds'
 
 /** The companion as something to attack with. What is marked on it is on the sheet's dark half. */
-export function CompanionBlock({ desk: { c, d, roll, deal, readOnly, own } }: { desk: Desk }) {
+export function CompanionBlock({ desk: { c, d, roll, deal, readOnly, rolls } }: { desk: Desk }) {
   const [editing, setEditing] = useState(false)
   const k = c.companion
   const s = d.companion
@@ -70,7 +70,7 @@ export function CompanionBlock({ desk: { c, d, roll, deal, readOnly, own } }: { 
       sum={damageSum({ name, dice: s.die, type: k.damageType }, d)}
       how={`${k.attack ? `${k.attack}, ` : ''}${s.range}, Spellcast Roll, ${k.damageType}`}
       attack={
-        own
+        rolls
           ? {
               title: attack ? `Spellcast Roll to command: ${askTitle(attack, d)}` : undefined,
               press: attack && !out ? () => roll(attack) : undefined

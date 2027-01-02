@@ -55,6 +55,13 @@ describe('a roll from a sheet', () => {
     expect(posted[0]?.card).toContain('RANDSUM')
   })
 
+  test('says so when the GM rolled it', async () => {
+    const own = await send({ channelId: '1', roll })
+    expect(own.posted[0]?.card).not.toContain('Rolled by the GM')
+    const { posted } = await send({ channelId: '1', roll, byGm: true })
+    expect(posted[0]?.card).toContain('Agility · Rolled by the GM')
+  })
+
   test('refuses what is no roll, or no channel', async () => {
     for (const body of [null, { channelId: 'x', roll }, { channelId: '1', roll: { who: 'x' } }]) {
       const { status, posted } = await send(body)

@@ -24,12 +24,17 @@ export type Meta = {
   levelUp: LevelUp | null
   /** The highest `triggered` posted to Discord per countdown id (`takeMoments`), so none posts twice. */
   posted: Record<string, number>
+  /** The players their GM marked as out, by account, and when: each for `OUT_MS`. */
+  out: Record<string, number>
   /** The stop sign: a copy of Kith.town's, for a campaign linked there (`../stop.ts`). */
   stopSign: StopState
   /** The site's own bot's last stop sign post: when, and whether it went up, and for which pause (its `at`); then Kith.town's. */
   stopPost: { at: number; up: boolean; pause: number } | null
   stopKith: { up: boolean; pause: number }
 }
+
+/** How long "Out today" lasts. */
+export const OUT_MS = 12 * 60 * 60_000
 
 /** Each entry runs once, in order; the room's schema version is how many have run. */
 // `suggestions` and `answers` are from when a GM could only suggest a change to a player's sheet:

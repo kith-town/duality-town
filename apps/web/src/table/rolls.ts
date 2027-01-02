@@ -34,6 +34,7 @@ export const rowOf = (roll: TableRoll, gm: boolean): RollRow => ({
   result: roll.result,
   detail: roll.detail,
   tone: roll.tone,
+  ...(roll.byGm ? { byGm: true } : {}),
   ...(gm && roll.fear > 0
     ? {
         action: {

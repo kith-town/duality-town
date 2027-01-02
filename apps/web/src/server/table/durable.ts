@@ -34,9 +34,9 @@ import type { Env } from '../env'
 import type { GmEdited } from '../gmSheets'
 import type { Played } from '../kithCharacter'
 import type { Kept, Person, TableRoomApi } from './api'
-import { type MomentsEnv, postMoments, postRoll } from './moments'
+import { type MomentsEnv, postMoments, postRoll, type RollToPost } from './moments'
 import type { StopRaised, StopTurn } from './pause'
-import { TableLogic } from './room'
+import { type Applied, TableLogic } from './room'
 
 type Socket = WebSocket
 
@@ -115,6 +115,24 @@ export class TableRoom extends DurableObject implements TableRoomApi {
   /** Older rolls than the snapshot has (`../tables.ts`). */
   rollPage(before?: string): RollPage {
     return this.logic.rollPage(before)
+  }
+
+  /** The GM's roll for a player who is out (`../absence.ts`), shown and posted as the player's own is. */
+  gmRolled(gm: string, seat: string, m: { id: string; roll: RollSaid }): Applied {
+    const applied = this.logic.gmRolled(gm, seat, m, Date.now())
+    if (applied === 'changed') {
+      this.broadcast()
+      this.postRoll({ roll: m.roll, byGm: true })
+    }
+    return applied
+  }
+
+  markOut(accountId: string, out: boolean): void {
+    this.logic.markOut(accountId, out, Date.now())
+  }
+
+  outToday(accountId: string): boolean {
+    return this.logic.outToday(accountId, Date.now())
   }
 
   /** An account deleted here (`../tableClose.ts`). */
@@ -228,7 +246,7 @@ export class TableRoom extends DurableObject implements TableRoomApi {
     }
     this.broadcast()
     this.post(moments)
-    if (message.type === 'roll') this.postRoll(message.roll)
+    if (message.type === 'roll') this.postRoll({ roll: message.roll })
   }
 
   /** Moments to the campaign's bound channel, after the table has them; never holds the room up. */
@@ -241,8 +259,8 @@ export class TableRoom extends DurableObject implements TableRoomApi {
   /** The last roll on its way to Discord: a table's rolls post one at a time, in the order made. */
   private rolling: Promise<void> = Promise.resolve()
 
-  /** A player's roll to the campaign's rolls channel, after the table has it. */
-  private postRoll(roll: RollSaid): void {
+  /** A roll to the campaign's rolls channel, after the table has it. */
+  private postRoll(roll: RollToPost): void {
     const tableId = this.logic.tableId()
     const { SHARED, BOT } = this.bindings
     if (tableId === null || !SHARED) return

@@ -356,7 +356,7 @@ export function TranscendencePick({ desk: { c, d, play, readOnly } }: { desk: De
 }
 
 /** A Moon Witch's die: rolled as a session starts, or set to what fell at the table. */
-export function Lunar({ desk: { c, d, play, own } }: { desk: Desk }) {
+export function Lunar({ desk: { c, d, play, rolls } }: { desk: Desk }) {
   const face = lunarOf(c.play, ownedNames(d))
   const owner = heldFeatures(d).find(f => f.name === 'Lunar Phases')?.owner ?? ''
   const key = useKey('rest', owner, 0)
@@ -374,7 +374,7 @@ export function Lunar({ desk: { c, d, play, own } }: { desk: Desk }) {
       </span>
       <span className="feed">
         {face > 0 && <b>{phaseName(face)}</b>}
-        {!face && own && <Mini onClick={roll}>Roll the d6</Mini>}
+        {!face && rolls && <Mini onClick={roll}>Roll the d6</Mini>}
         {face > 0 && (
           <Mini
             label="Increase the die by one: a Hope"

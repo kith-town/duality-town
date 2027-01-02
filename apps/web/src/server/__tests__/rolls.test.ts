@@ -99,6 +99,39 @@ it('names whoever rolled as they are called now, and forgets a deleted account�
   expect(t.see('gm')?.rolls).toEqual([])
 })
 
+it('keeps the GM’s roll as the player’s, made by the GM, and forgets it with either', () => {
+  for (const gone of ['gm', 'rae']) {
+    const t = table()
+    const { id, roll: said } = roll(1) as Extract<ClientMessage, { type: 'roll' }>
+    expect(t.room.gmRolled('rae', 'rae', { id, roll: said }, 1)).toBe('refused')
+    expect(t.room.gmRolled('gm', 'stranger', { id, roll: said }, 1)).toBe('refused')
+    expect(t.room.gmRolled('gm', 'rae', { id, roll: said }, 1)).toBe('changed')
+    expect(t.room.gmRolled('gm', 'rae', { id, roll: said }, 2)).toBe('ignored')
+    const [kept] = t.see('rae')?.rolls ?? []
+    expect(kept).toMatchObject({ who: 'Mira', player: 'Rae', byGm: true })
+    expect(kept && rowOf(kept, false)).toMatchObject({ character: 'Mira', byGm: true })
+    t.say('rae', roll(0))
+    expect(t.see('rae')?.rolls?.[0]?.byGm).toBeUndefined()
+    t.room.forgetRolls(gone)
+    expect(t.see('rae')?.rolls?.length).toBe(gone === 'gm' ? 1 : 0)
+  }
+})
+
+it('has a player out for twelve hours, until the GM says otherwise or they leave', () => {
+  const { room } = table()
+  const later = 11 * 3_600_000
+  room.markOut('rae', true, 0)
+  room.markOut('stranger', true, 0)
+  expect([room.outToday('rae', later), room.outToday('stranger', later)]).toEqual([true, false])
+  expect(room.outToday('rae', later + 3_600_000)).toBe(false)
+  room.markOut('rae', false, later)
+  expect(room.outToday('rae', later)).toBe(false)
+  room.markOut('rae', true, 0)
+  room.unseat('rae')
+  room.seat({ accountId: 'rae', name: 'Rae' }, 1)
+  expect(room.outToday('rae', later)).toBe(false)
+})
+
 it('lists older rolls under the room’s newest', () => {
   const at = (id: number, fear = 0): TableRoll => ({
     ...{ id: `${id}`, at: id, who: 'Mira', player: 'Rae', label: 'Agility', result: '9' },

@@ -16,7 +16,7 @@
 
 import type { RelayBinding, RelayPostResult } from 'kithtown/bot/relay'
 import { relayClient } from 'kithtown/bot/relay'
-import { POST_ROLL_PATH, type PostRollRequest, type RollSaid } from '../../table/protocol'
+import { POST_ROLL_PATH, type PostRollRequest } from '../../table/protocol'
 import type { Sql } from '../db'
 
 /** What posting needs from the Worker's environment. */
@@ -85,19 +85,22 @@ export async function rollsChannel(sql: Sql, tableId: string): Promise<string | 
 /** How long Discord is given after it says the channel hears too much at once. */
 const AGAIN_MS = 3000
 
-/** A roll a player made on their sheet, as its own card: best effort, as a moment is. */
+/** A roll, and whether the GM made it for a player who is out. */
+export type RollToPost = Pick<PostRollRequest, 'roll' | 'byGm'>
+
+/** A roll made on a sheet, as its own card: best effort, as a moment is. */
 export async function postRoll(
   sql: Sql,
   bot: RelayBinding | undefined,
   tableId: string,
-  roll: RollSaid,
+  roll: RollToPost,
   againMs = AGAIN_MS
 ): Promise<void> {
   try {
     const channelId = await rollsChannel(sql, tableId)
     if (channelId === null) return
     const game = await nameWhereShared(sql, tableId, channelId)
-    const request: PostRollRequest = { channelId, roll, ...(game ? { game } : {}) }
+    const request: PostRollRequest = { channelId, ...roll, ...(game ? { game } : {}) }
     const post = () => relayClient(bot).post(POST_ROLL_PATH, request)
     let answer = await post()
     if (!answer.ok && answer.status === 429) {

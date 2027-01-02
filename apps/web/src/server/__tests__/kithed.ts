@@ -117,8 +117,11 @@ export function world() {
           else if (name === 'ensure') {
             room(id).ensure(said[0] as never, said[1] as never, at.now)
           } else if (name === 'keep') room(id).keep(said[0] as never, at.now)
+          else if (name === 'gmRolled' || name === 'markOut' || name === 'outToday')
+            return (room(id)[name] as (...a: unknown[]) => unknown)(...said, at.now)
           else if (name === 'seat') room(id).seat(said[0] as never, at.now)
-          else (room(id)[name as 'rename'] as (...a: never[]) => unknown)(...said)
+          else return (room(id)[name as 'rename'] as (...a: never[]) => unknown)(...said)
+          return undefined
         }
     })
   const ask = (method: string, path: string, body?: unknown) =>

@@ -66,14 +66,14 @@ function Drink({
 }
 
 /** Potions first, with what each does and its Use, then the rest. */
-export function Inventory({ desk: { c, d, play, readOnly, own } }: { desk: Desk }) {
+export function Inventory({ desk: { c, d, play, readOnly, rolls } }: { desk: Desk }) {
   /** Which item is open for changes, by its place in the bag. */
   const [editing, setEditing] = useState<number | null>(null)
   const [picking, setPicking] = useState(false)
   const items = c.play.inventory
   const put = (next: Item[]) => play({ inventory: next })
   const drink = (name: string, taken: () => Partial<Play>, used?: () => void) =>
-    own && (
+    rolls && (
       <Drink
         name={name}
         taken={taken}

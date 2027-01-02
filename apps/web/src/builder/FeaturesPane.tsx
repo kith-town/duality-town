@@ -291,7 +291,7 @@ export function FeaturesPane({ desk }: { desk: Desk }) {
       {held.length === 0 && (
         <p className="says">Class and heritage features appear here as you choose them.</p>
       )}
-      {hasRulesPanel(c) && <RulesPanel c={c} d={d} play={play} quiet={quiet} own={desk.own} />}
+      {hasRulesPanel(c) && <RulesPanel c={c} d={d} play={play} quiet={quiet} rolls={desk.rolls} />}
       <BonusBox desk={desk} />
     </fieldset>
   )

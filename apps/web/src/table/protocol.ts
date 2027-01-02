@@ -65,8 +65,16 @@ export type RollSaid = {
 export type TableRoll = RollSaid & {
   id: string
   at: number
-  /** The player who rolled it, by their name now. Missing for one made before the room kept whose it was. */
+  /** The player it is for, by their name now. Missing for one made before the room kept whose it was. */
   player?: string
+  /** The GM made it, while that player was out. */
+  byGm?: true
+}
+/** Whether a player is out of the session being played, as the GM is told on their sheet. */
+export type Absence = {
+  out: boolean
+  /** The campaign isn't on Kith.town, so its GM says who is. */
+  byHand: boolean
 }
 /** How many rolls the room keeps: years of them, for most campaigns. */
 export const MAX_ROLLS = 5000
@@ -77,8 +85,8 @@ export type RollPage = { rolls: TableRoll[]; more: boolean }
 
 /** Where the site asks its Discord bot to post a roll (`discord-bot`'s relay), and what it sends. */
 export const POST_ROLL_PATH = '/relay/post-roll'
-/** `game`: the campaign's name, where its channel is another's too. */
-export type PostRollRequest = { channelId: string; roll: RollSaid; game?: string }
+/** `game`: the campaign's name, where its channel is another's too. `byGm`: as in `TableRoll`. */
+export type PostRollRequest = { channelId: string; roll: RollSaid; game?: string; byGm?: true }
 
 /**
  * The stop sign while it is up, as one socket sees it. The table never learns

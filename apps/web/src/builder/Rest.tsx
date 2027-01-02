@@ -93,7 +93,8 @@ export function RestDialog({
   d,
   mark,
   close,
-  party
+  party,
+  sessions = true
 }: {
   c: Character
   d: Derived
@@ -102,6 +103,8 @@ export function RestDialog({
   close: () => void
   /** The campaign's other characters: their features can add a downtime move or a Hope. */
   party?: Party | null
+  /** Whether a new session can be started here: the GM starts the campaign's for everybody. */
+  sessions?: boolean
 }) {
   const mustBeLong = (c.play.shortRests ?? 0) >= SHORT_RESTS_IN_A_ROW
   const [rest, setRest] = useState<Rest>(mustBeLong ? 'long' : 'short')
@@ -330,7 +333,7 @@ export function RestDialog({
             <p className="says" role="status">
               {started}
             </p>
-          ) : (
+          ) : sessions ? (
             <p className="says">
               {sessionUses > 0 &&
                 `${sessionUses} once-per-session ${sessionUses === 1 ? 'use is' : 'uses are'} spent. `}
@@ -339,7 +342,7 @@ export function RestDialog({
                 Start a new session
               </button>
             </p>
-          )}
+          ) : null}
         </>
       )}
     </Window>

@@ -18,7 +18,10 @@ const TONE: Record<RollSaid['tone'], number> = {
 const line = (text: string) => asWritten(text.replace(/\s+/g, ' ').trim())
 
 /** The result, who rolled what, and the dice; and the campaign, where its channel is another's too. */
-export function rollPost(roll: RollSaid, game?: string): RelayMessage {
+export function rollPost(
+  roll: RollSaid,
+  { game, byGm }: { game?: string | undefined; byGm?: boolean } = {}
+): RelayMessage {
   const { allowed_mentions: _, ...card } = message({
     accent: TONE[roll.tone],
     blocks: [
@@ -28,7 +31,8 @@ export function rollPost(roll: RollSaid, game?: string): RelayMessage {
           title(line(roll.result), [
             ...(game ? [line(game)] : []),
             line(roll.who),
-            line(roll.label)
+            line(roll.label),
+            ...(byGm ? ['Rolled by the GM'] : [])
           ]),
           ...(roll.detail ? [line(roll.detail)] : [])
         ].join('\n')
@@ -40,11 +44,17 @@ export function rollPost(roll: RollSaid, game?: string): RelayMessage {
 }
 
 export const postRoll: RelayRoute = async (body, post) => {
-  const { channelId, roll, game } = (body ?? {}) as Partial<PostRollRequest>
+  const { channelId, roll, game, byGm } = (body ?? {}) as Partial<PostRollRequest>
   const said = rollSaid(roll)
   if (!isChannelId(channelId) || !said)
     return relayAnswer({ ok: false, status: null, message: 'That roll cannot be posted.' }, 400)
   return relayAnswer(
-    await post(channelId, rollPost(said, typeof game === 'string' ? game : undefined))
+    await post(
+      channelId,
+      rollPost(said, {
+        game: typeof game === 'string' ? game : undefined,
+        byGm: byGm === true
+      })
+    )
   )
 }

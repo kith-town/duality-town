@@ -10,10 +10,12 @@ export type Desk = {
   d: Derived
   readOnly: boolean
   /**
-   * The player's own sheet, in their hands: rolls, rests, death moves, notes and the way into the
-   * Builder are theirs. Neither readOnly nor own, a GM is editing it.
+   * The player's own sheet, in their hands: death moves, notes and the way into the Builder are
+   * theirs. Neither readOnly nor own, a GM is editing it.
    */
   own: boolean
+  /** Whoever holds it may roll its dice and rest: its player, or the GM while that player is out. */
+  rolls: boolean
   party: Party | null
   /** A mark at the table: one step Undo takes back. */
   play: PlayFn

@@ -132,10 +132,10 @@ describe('posting moments', () => {
       fear: 1
     } as const
     bind(sql, '333', 3, 't1')
-    await postRoll(sql, bot, 't1', roll)
+    await postRoll(sql, bot, 't1', { roll })
     expect(sent).toEqual([])
     bind(sql, '111', 1)
-    await postRoll(sql, bot, 't1', roll)
+    await postRoll(sql, bot, 't1', { roll })
     expect(sent).toEqual([['https://relay/relay/post-roll', { channelId: '111', roll }]])
   })
 
@@ -170,7 +170,7 @@ describe('posting moments', () => {
       }
     }
     const roll = { who: 'M', label: 'A', result: '9', detail: '', tone: 'hope', fear: 0 } as const
-    await postRoll(sql, bot, 't1', roll, 0)
+    await postRoll(sql, bot, 't1', { roll }, 0)
     expect(sent).toBe(2)
   })
 
@@ -210,7 +210,7 @@ describe('posting moments', () => {
     const roll = { who: 'M', label: 'A', result: '9', detail: '', tone: 'hope', fear: 0 } as const
     const post = async () => {
       sent.length = 0
-      await postRoll(sql, bot, 't1', roll)
+      await postRoll(sql, bot, 't1', { roll })
       await postMoments(sql, bot, 't1', ['A session started'])
       return sent.map(({ game }) => game)
     }

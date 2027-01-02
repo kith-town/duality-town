@@ -15,7 +15,7 @@ export const ALL: APIRoute = async ({ request, locals }) => {
   const e = env as unknown as Env
   const who = (r: Request) => identityOf(r, sql)
   const res =
-    (await handleGmSheet(request, sql, who, tableRooms)) ??
+    (await handleGmSheet(request, sql, who, tableRooms, Date.now(), e.KITH)) ??
     (await handleTables(
       request,
       sql,
